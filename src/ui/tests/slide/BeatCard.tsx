@@ -79,7 +79,7 @@ export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false
     const me = { pin: () => (inp.current.fp ? beatReadings(inp.current.fp) : null), noPv: () => !!hiddenNow()?.has('pv'), rec: record, span: BEAT_CARD_S, facts: () => feed.pastFacts() };
     setBeatCard(me);   // (a capture waits until the strip agrees with the numbers: beat-agree.ts)
     return () => { off(); tick(); want(); hold.current?.release(); hold.current = null; setBeatCard(me, true); };
-  }, [h]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [h]);
   // the header, as strings: a re-render only when a word changes
   const strained = useSlidePin((p) => p.live !== null);
   const pinned = useMemo(() => (fp && !strained ? beatReadings(fp) : null), [fp, strained]);

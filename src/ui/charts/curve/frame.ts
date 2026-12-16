@@ -18,7 +18,6 @@ import { caseCallouts } from '../../deck/from2d/card-tiles.js';
 import { hvpgBesideStent, PSG } from '../../../engine/hv-flag.ts';
 import { varixFloorWord } from '../../../shared/cuts.ts';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 /** The 2D tool object (a deck slide's `tool: { kind: 'curve', … }`), as the 2D app reads it. */
 export type CurveTool = Record<string, Any>;

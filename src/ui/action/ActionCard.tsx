@@ -220,7 +220,7 @@ export function ActionCard() {
   // a phone's sheet: Peek, Half (as tall as its words, capped) and Full, the one pull (a pull past Peek closes it) and the one grab bar (surface/use-sheet.ts)
   // (read so the card is placed again when a playing case's bar raises the foot it rests on: case/room.ts)
   const caseUp = useCaseBarUp();
-  const stops = useMemo(() => stopsFor(vp, device, PANEL_FITS.action), [vp, device, caseUp]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const stops = useMemo(() => stopsFor(vp, device, PANEL_FITS.action), [vp, device, caseUp]);
   const sheet = usePanelSheet({ ref, on: bottom && open, stops, close: closeCard, tag: 'action-sheet' });
   // the card's height (from its own resize observer, no layout read) is the room it takes from the figure while it stands over it as a sheet
   useLayoutEffect(() => {

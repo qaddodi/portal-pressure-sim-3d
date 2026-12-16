@@ -144,7 +144,7 @@ export function AbdomenPane({ square, noteAside = false, tight = false, side = f
       if (k.shown === k.goal) { off(); h.release(); }
     }, 0, { name: 'ab-dial knob' });
     return () => { off(); h.release(); };
-  }, [goal, pal, tab]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [goal, pal, tab]);
 
   if (!v) return <p className="ctl-sub">The model is not running yet.</p>;
   // A slide's data card: the screen alone, the belly as large as the card hands it (84 px high at least), the paracentesis lines under it.

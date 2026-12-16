@@ -36,9 +36,9 @@ test('each extra cut shows every row once across its two slides, keeps the words
     const tall = amendSplitPages(await uncut(deckId), SPLIT_PAGES), cut = amendSplitPages(await uncut(deckId), short);
     const tallN = SPLIT_PAGES[key] ?? 1;
     assert.equal(cut.slides.length, tall.slides.length + n - tallN, key);
-    const was = (await uncut(deckId)).slides.find((s) => s.id === id)! as Record<string, any>;   // eslint-disable-line @typescript-eslint/no-explicit-any
+    const was = (await uncut(deckId)).slides.find((s) => s.id === id)! as Record<string, any>;
     assert.equal(tall.slides.filter((s) => s.id === id || s.id.startsWith(`${id}-`)).length, tallN, `${key}: its tall cut`);
-    const parts = Array.from({ length: n }, (_, i) => cut.slides.find((s) => s.id === partId(id, i))! as Record<string, any>);   // eslint-disable-line @typescript-eslint/no-explicit-any
+    const parts = Array.from({ length: n }, (_, i) => cut.slides.find((s) => s.id === partId(id, i))! as Record<string, any>);
     if (Array.isArray(was.of)) {
       // a summary table: every row once across the parts, the words on both
       const rows = (was.of as unknown[]).length, seen = parts.flatMap((p) => Array.from({ length: p.window[1] - p.window[0] }, (_, k) => p.window[0] + k));
@@ -72,26 +72,26 @@ test('each extra cut shows every row once across its two slides, keeps the words
 test('Varices 8 on a short phone is one trial a slide: each part names a trial the pair held, in the pair\'s order, and the tall screen keeps the pair', async () => {
   const { withOverlay } = await import('../src/decks/overlay.ts');
   const tall = withOverlay(await uncut('varices'), false) as CopiedDeck, cut = amendSplitPages(withOverlay(await uncut('varices'), false) as CopiedDeck, short);
-  const pair = (tall.slides.find((s) => s.id === 'primary')! as Record<string, any>).tool;   // eslint-disable-line @typescript-eslint/no-explicit-any
+  const pair = (tall.slides.find((s) => s.id === 'primary')! as Record<string, any>).tool;
   assert.equal(pair.kind, 'trialpair');
-  const parts = ['primary', 'primary-2'].map((id) => cut.slides.find((s) => s.id === id)! as Record<string, any>);   // eslint-disable-line @typescript-eslint/no-explicit-any
+  const parts = ['primary', 'primary-2'].map((id) => cut.slides.find((s) => s.id === id)! as Record<string, any>);
   assert.deepEqual(parts.map((p) => p.tool.id), pair.ids, 'the pair\'s trials, in order');
   for (const p of parts) { assert.equal(p.tool.kind, 'trial'); assert.ok(trialOf(p.tool.id), p.tool.id); }
 });
 
 test('Gastric varices summary on a short phone: the words alone first, then the four table parts, each its table and its title; every row once; a tall screen keeps its four', async () => {
-  const key = 'gastric-varices/summary', was = (await uncut('gastric-varices')).slides.find((s) => s.id === 'summary')! as Record<string, any>;   // eslint-disable-line @typescript-eslint/no-explicit-any
+  const key = 'gastric-varices/summary', was = (await uncut('gastric-varices')).slides.find((s) => s.id === 'summary')! as Record<string, any>;
   const cut = amendSplitPages(await uncut('gastric-varices'), short), tall = amendSplitPages(await uncut('gastric-varices'), SPLIT_PAGES);
   assert.equal(SHORT_PHONE_PAGES[key], 5);
   assert.equal(cut.slides.length, tall.slides.length + 1);
-  const parts = Array.from({ length: 5 }, (_, i) => cut.slides.find((s) => s.id === partId('summary', i))! as Record<string, any>);   // eslint-disable-line @typescript-eslint/no-explicit-any
+  const parts = Array.from({ length: 5 }, (_, i) => cut.slides.find((s) => s.id === partId('summary', i))! as Record<string, any>);
   assert.equal(parts[0]!.line, was.line, 'the words, whole, on the first');
   for (const k of ['visual', 'of', 'cols', 'window']) assert.equal(parts[0]![k], undefined, `the words slide has no ${k}`);
   const rows = (was.of as unknown[]).length;
   const seen = parts.slice(1).flatMap((p) => Array.from({ length: p.window[1] - p.window[0] }, (_, k) => p.window[0] + k));
   assert.deepEqual([...new Set(seen)].sort((a, b) => a - b), Array.from({ length: rows }, (_, i) => i), 'every row on a table slide');
   for (const p of parts.slice(1)) { assert.equal(p.line, undefined, 'a table part carries its table and title only'); assert.equal(p.visual, 'table'); }
-  const tallParts = ['summary', 'summary-2', 'summary-3', 'summary-4'].map((id) => tall.slides.find((s) => s.id === id)! as Record<string, any>);   // eslint-disable-line @typescript-eslint/no-explicit-any
+  const tallParts = ['summary', 'summary-2', 'summary-3', 'summary-4'].map((id) => tall.slides.find((s) => s.id === id)! as Record<string, any>);
   parts.slice(1).forEach((p, i) => { assert.deepEqual(p.window, tallParts[i]!.window, `table part ${i + 1} cuts the rows as the tall screen does`); assert.equal(p.title, tallParts[i]!.title, `table part ${i + 1} has the tall screen's title`); });
   assert.equal(parts[0]!.title, was.title);
   for (const p of tallParts) assert.equal(p.line, was.line, 'a tall screen keeps the words on every part');

@@ -16,7 +16,7 @@ import { curveRuns } from '../src/ui/charts/profile/layout.generated.js';
 import { ensureChartsBaked } from './baked-decks.ts';
 ensureChartsBaked();
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 // (the chart's width and height as the cards give it: the iPhone's stacked card at its own height, the Mac's column card at the heights its room leaves)
 /** How much nearer its own line a name stands than any other (px), unless the two run together over it. */
 const MARGIN = 4;

@@ -330,7 +330,6 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
       el.removeEventListener('pz-chart-built', built); el.removeEventListener(CONTENT_RESIZED, built);
       offFonts(); off();
     };   // (the pass writes onto what it observes, its class and --pz-fit: never inside the observer's own delivery)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entry.key, Math.round(rect.w), remeasure]);
 
   // a card comes in only when its whole group can (every card measured at its final height, the fonts in), never on its own measure:
@@ -399,7 +398,6 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
     const els = [card, plate], reduce = reduced();
     if (phase === 'in') rail.enter(els, { dir, delay: data ? STAGGER : 0, par, reduce, fresh, done: () => setLive(true) });
     else if (phase === 'out' && leave) rail.leave(els, { dir, par, reduce, done: () => onGone(entry.key) });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, leave]);
   useLayoutEffect(() => () => { const card = cardRef.current, plate = plateRef.current; if (card && plate) rail.forget([card, plate]); }, []);
   // (the net, if the clock never reports a landing)

@@ -24,7 +24,7 @@ function useLeaving(key: string, node: ReactNode): ReactNode {
     setOut(was);
     const t = clock.after(() => setOut(null), KEY_FADE_MS + 40);
     return () => clock.cancel(t);
-  }, [key]);   // eslint-disable-line react-hooks/exhaustive-deps -- (the leaving key is the old render, taken when the key changes)
+  }, [key]);   // (the leaving key is the old render, taken when the key changes)
   return out && out.key !== key ? out.node : null;
 }
 

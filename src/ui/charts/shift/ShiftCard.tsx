@@ -33,8 +33,8 @@ export interface ShiftCardProps {
 export function ShiftCard({ stages, vals, trails, at, lit, whatIf, live, waitDays, lapse: lp, height }: ShiftCardProps) {
   // a time-lapse's days: its last state is the next one that ends a lapse; the first day is the trail's first row
   const li = lp ? lapseStage(stages, at) : -1, on = !!lp && li > 0;
-  const v2 = useMemo(() => (on ? vals.map((v, i) => (i === li - 1 ? (rowVals(lp!.trail[0]) as Readings) : v)) : vals), [on, vals, li, lp?.trail]);  // eslint-disable-line react-hooks/exhaustive-deps
-  const tr2 = useMemo(() => (on ? stages.map((_, i) => (i === li ? lp!.trail : trails?.[i] ?? null)) : trails), [on, stages, trails, li, lp?.trail]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const v2 = useMemo(() => (on ? vals.map((v, i) => (i === li - 1 ? (rowVals(lp!.trail[0]) as Readings) : v)) : vals), [on, vals, li, lp?.trail]);
+  const tr2 = useMemo(() => (on ? stages.map((_, i) => (i === li ? lp!.trail : trails?.[i] ?? null)) : trails), [on, stages, trails, li, lp?.trail]);
   const goal = on ? Math.max(0, Math.min(1, lp!.k)) : 1;
   const shown = useRef(goal), seen = useRef<unknown>(null);
   if (seen.current !== lp?.trail) { seen.current = lp?.trail; shown.current = on ? Math.min(shown.current, goal) : 1; }
@@ -54,7 +54,7 @@ export function ShiftCard({ stages, vals, trails, at, lit, whatIf, live, waitDay
       if (shown.current === goal) { off(); hold.release(); }
     }, 0, { name: 'ShiftCard' });
     return () => { off(); hold.release(); };
-  }, [goal, on, li]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [goal, on, li]);
 
   // (the chart's box stands from the first frame, drawn or not: a state not worked out yet draws the empty box at its height, never nothing.
   //  The card is measured and locked with what it holds when it lands: with no chart it was locked at its header and tiles alone,

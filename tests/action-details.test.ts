@@ -10,7 +10,6 @@ import type { Env } from '../src/ui/action/read.ts';
 import { frameByIds } from './frame-by-id.ts';
 import { EDGES as ALL_EDGES, isHepaticArteryProbe } from '../src/engine/hales/portal/topology.js';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type J = any;
 const fx: J = JSON.parse(readFileSync('tests/fixtures/details-2d.json', 'utf8'));
 // (the recorded frames are arrays in the engine's order before the junction table: laid out again by id, and what they cannot have comes from the engine's own frame, scripts/gen-actions-fresh.mjs)

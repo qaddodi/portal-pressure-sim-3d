@@ -18,7 +18,6 @@ import { readingsOf, type EndoOpt } from './readings.ts';
 /** The picture's side on the page, CSS px, and the pixel ratio the field is drawn at (about 300 dpi at 70 mm). */
 export const SCOPE_SIDE = 300, SCOPE_DPR = 3;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 /** What the scope's field is drawn from for a frame and a slide's options: the slide's own varix size where it pins one, else the model's. Null while the model has no varix to read. Pure. */

@@ -25,7 +25,7 @@ export function InteractControls({ slide, deck }: { slide: Slide; deck: Deck }) 
   const mine = st.key === key, done = mine && st.committed, answer = mine ? st.answer : null;
   const c = it.commit;
   const [guess, setGuess] = useState(c.kind === 'predict' ? (c.min + c.max) / 2 : 0);
-  useEffect(() => { if (c.kind === 'predict') setGuess((c.min + c.max) / 2); }, [key]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (c.kind === 'predict') setGuess((c.min + c.max) / 2); }, [key]);
   const right = done && wasRight(c, c.kind === 'predict' ? answer : answer);
   const commit = (a: number | null) => useInteract.getState().commit(key, a);
   const backAt = it.back ? deck.slides.findIndex((x) => x.id === it.back) : -1;

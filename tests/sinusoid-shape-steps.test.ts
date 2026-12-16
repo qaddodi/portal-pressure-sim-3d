@@ -12,7 +12,6 @@ import { CelScene } from '../src/scene/scene.ts';
 import { Sinusoid3D } from '../src/scene/micro3d/sinusoid3d.ts';
 import { STEP_WORK, meshWork } from '../src/scene/micro3d/cel3d.ts';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 const made = (): any => { const sc = new CelScene(); return new Sinusoid3D(sc.sinus, sc.shared); };
 
 test('every step of the sinusoid\'s shapes is at most two steps of the build meter, and the passes after the first grow no new arrays', () => {

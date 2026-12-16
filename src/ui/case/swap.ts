@@ -24,7 +24,6 @@ export function useSwap<T>(value: T, key: string, want: boolean): { shown: T; on
     if (s.key === key || !s.on) { if (!(s.on && s.key === key && s.shown === value)) put({ shown: value, key, on: true }); return; }
     put({ ...s, on: false });
     timer.current = clock.after(() => { timer.current = null; put({ shown: value, key, on: true }); }, OUT_MS, 'case-card-swap');
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, key, want]);
   useEffect(() => () => { clock.cancel(timer.current); }, []);
   return { shown: state.shown, on: state.on };

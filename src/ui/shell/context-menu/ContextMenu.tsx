@@ -55,7 +55,7 @@ export function ContextMenu() {
   const kept = useRef<{ at: NonNullable<typeof at>; target: NonNullable<typeof target> } | null>(null);
   if (at && target) kept.current = { at, target };
   const k = kept.current;
-  const card = useMemo(() => (k && k.target.sel ? cardFor(normalizeSel(k.target.sel)) : null), [k?.target]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const card = useMemo(() => (k && k.target.sel ? cardFor(normalizeSel(k.target.sel)) : null), [k?.target]);
   const kind: CmKind = card ? card.sel.type === 'edge' ? 'edge' : card.sel.type === 'lobule' ? 'lobule' : 'organ' : 'empty';
   const snap = useSnap(card);
   const view = useShell((s) => s.view);
@@ -112,7 +112,7 @@ export function ContextMenu() {
     const ro = new ResizeObserver((es) => { const b = es[0]?.borderBoxSize?.[0]; if (b) put(b.inlineSize, b.blockSize); });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [shown, sheet, n]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [shown, sheet, n]);
   // the list glides to the height of the pane showing, and the two panes slide (context-menu.css). Their heights are read from one observer's entries, which write only the list's height,
   // the box it does not observe, so each pane's own height is never disturbed.
   const mainIn = useRef<HTMLDivElement>(null), subIn = useRef<HTMLDivElement>(null);
@@ -155,7 +155,7 @@ export function ContextMenu() {
     const el = ref.current;
     el?.addEventListener('focusout', out);
     return () => { unhold(); el?.removeEventListener('focusout', out); };
-  }, [open, shown]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, shown]);
   useEffect(() => { if (open) ref.current?.querySelector<HTMLElement>('[data-hot="true"]')?.focus({ preventScroll: true }); }, [open, hot, n]);
   const root = useSheetRoot();
   if (!shown || !k || !root) return null;

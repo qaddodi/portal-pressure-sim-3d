@@ -1,6 +1,5 @@
 // A virtual clock for a run timed by the wall that must take no real time and come out the same every build (the lecture notes' procedure graphs, ui/charts/baked/notes-make.ts).
 // It stands in for performance.now and setInterval for the length of the run and puts them back after; it lives here because only src/clock/ touches the page's timers (tests/one-time.test.ts).
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 /** The worker's own clock on a virtual one, for a run of the live model that is timed by the wall (a procedure's graph: the frames after a change are posted every 99 ms of the clock the page's

@@ -16,7 +16,6 @@ export const glueUnits = (t: string): string => t.replace(new RegExp(`(\\d) (?=(
 
 export { PATHS, knownOf, litOf, outcomeOf, readingFor, chipsOf, patientFor, isLive, isCardKind, drawCard, WORST, OUTCOMES, CARD_WIDE_MIN };
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 export type Node = { id: string; t: string; r?: string; s?: string; tone: string; kids?: Node[]; act?: boolean };
 export type Spec = { tree: Node; algo: any; kick: string; foot: string; label: string; short: string; kind: string };
 export type Role = { weight: number; size: number; lh: number };

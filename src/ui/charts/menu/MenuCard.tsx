@@ -40,7 +40,6 @@ export function MenuCard({ rows, slide, id, height }: { rows?: readonly string[]
     waiting.add(key);
     void menuWork(key, rows ?? null, slide as SlideState).then((w) => { if (on && w) setWork(w); waiting.delete(key); }, () => { waiting.delete(key); });
     return () => { on = false; waiting.delete(key); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, !!slide]);
   const base = work?.base ?? (slide?.fp as MenuBase | undefined) ?? null, name = work?.name ?? (slide ? (baseName(slide.params) as string) : 'No treatment');
   const [label, setLabel] = useState('Treatment menu');

@@ -165,7 +165,6 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
       hostEl.toggleAttribute(WAITING_ATTR, !!frame.pending);
       if (!frame.pending) hostEl.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true }));
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [w, fit, look, type, device, ...deps]);
 
   // a live chart between renders: the newest build, at the newest numbers, on the clock (the same box, look and type; a new one of those re-runs the effect above first)

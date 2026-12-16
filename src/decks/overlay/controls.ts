@@ -11,7 +11,7 @@ import { expandFactsIn } from '../../clinical/expand.ts';
 import { fact } from '../../clinical/facts.ts';
 import { CHOICE_NOUNS } from './choice-nouns.ts';
 
-type Loose = Record<string, any>;   // eslint-disable-line @typescript-eslint/no-explicit-any
+type Loose = Record<string, any>;
 
 /** The HVPG falls the None, Usual and Strong buttons stand for (percent, from the slide `hvpgResp` names): the usual responder's, about 15%; and the cut-offs the
  *  None and Strong buttons are judged by (Mohammad, 6 Dec 2026, "judge by the response cut-offs"): None under the response rule's fall (fact nsbb.response.primary,

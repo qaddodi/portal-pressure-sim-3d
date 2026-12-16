@@ -25,7 +25,7 @@ import { useOutsidePress } from '../../surface/outside.ts';
 import { tipsReadKey } from './tips-read.ts';
 import { escOnly, openLayer } from '../../surface/layers.ts';
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 /** What the figure is drawn from, in the words it prints: a re-draw only when a printed tenth changes. */
 function stentSig(id: StentId): string {
   const s = stentState(latest.frame, id, shownParams() as Any);

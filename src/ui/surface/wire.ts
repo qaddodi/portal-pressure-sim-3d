@@ -140,7 +140,6 @@ export function usePanelShell(id: PanelId, open: boolean, own: RefObject<HTMLEle
     // (a still panel, the action card, publishes its box for the names and the floating controls but takes no room: the camera never moves for it, kinds.ts takesRoom)
     publishPanel(id, rect && place ? { rect, side: place.column === 'left' ? 'left' : 'right', ...(takesRoom(id) ? {} : { still: true }) } : null);
     return () => publishPanel(id, null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [float, id, key]);
   const px = (n: number) => `${Math.round(n)}px`;
   const vars = place ? {

@@ -17,7 +17,6 @@ import { PSG_TARGET } from '../../../engine/hales/portal/pressure-cuts.js';
 import { curveHeight } from '../curve/frame.ts';
 import { columnLabels, groupMarks, midline, nameLines, type LabelLine, type Placed } from '../dot-labels.ts';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 /** One treatment's dot: the model's reading for it, in shown units (menuPoints). */
 export interface MenuDot { id: string; name: string; short: string; ppg: number; shunt: number; liver?: number; stent?: boolean }

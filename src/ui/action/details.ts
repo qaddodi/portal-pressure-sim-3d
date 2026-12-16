@@ -35,7 +35,7 @@ const lpm = (v: number) => `${fmtFlow(v)} L/min`;
 // (the ends the app reads, the arterial plexus collapsed: the hepatic artery runs in from the artery and out at the sinusoids, engine/vessel-data.ts)
 const edges = FIGURE_EDGES as Edge[];
 const nodes = NODES as { id: string; label: string }[];
-type M = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+type M = Record<string, any>;
 const m = (env: Env): M => env.f.metrics as unknown as M;
 
 const PV_WHY = new Set(['PV_TRUNK', 'SMV_CONF', 'SV_CONF', 'PVH_R', 'PVH_L']);

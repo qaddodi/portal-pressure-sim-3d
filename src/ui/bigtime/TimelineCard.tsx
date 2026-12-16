@@ -83,7 +83,6 @@ export function TimelineCard() {
   const hasSpan = chartRecord.span() != null;
   useEffect(() => {
     if (preset && preset !== 'all' && !win) { const w = presetWindow(preset, view(useBig.getState().pin)); if (w) set({ win: slid(w, full) }); }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preset, win, hasSpan]);
   const goNow = () => { const h = chartRecord.head(); if (win && h != null) eased(toHeadPaced(win, h, axis(), full), useBig.getState().preset); };
 
@@ -234,7 +233,6 @@ export function TimelineCard() {
     plotEl.current = el;
     if (el) el.addEventListener('wheel', wheelHandler, { passive: false });
     plot.ref(el);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plot.ref]);
   // The plot is the Day slider: Left and Right move the pinned day (the approved sheet, docs/approved/chart-home.md: "a pin the chart makes (a tap ... an arrow key)"),
   // a fortieth of the window (Shift: a tenth), and the window follows a pin that leaves it. Alt with an arrow pans the window, as the strip's arrows do (07-interactions I-14).
@@ -311,7 +309,6 @@ export function TimelineCard() {
     set({ pin: day });
     const w = useBig.getState().win ?? full;
     if (day < w[0] || day > w[1]) eased(slid([day - (w[1] - w[0]) / 2, day + (w[1] - w[0]) / 2], full));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [full[0], full[1]]);
 
   // While the model runs and the window is at now, the plot and the strip redraw on the clock whenever the newest moment has moved a pixel (view.ts liveEvery), each time with the window

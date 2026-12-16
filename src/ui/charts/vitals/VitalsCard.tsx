@@ -107,7 +107,7 @@ export function VitalsCard({ tool, fp = null }: { tool: Rec; fp?: Rec | null }) 
     wall.current = clock.now();
     sync();
     return () => { off(); tick(); hd?.release(); release(); };
-  }, []);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => { dirty.current = true; clock.invalidate('vitals', DOM); }, [fp, ids, hold, rail]);
 
   return (

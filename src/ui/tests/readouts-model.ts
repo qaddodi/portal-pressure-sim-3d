@@ -53,7 +53,7 @@ const posOf = (S: readonly [number, number, ...unknown[]]) => (v: number) => pos
 export function tileStatics(): { group: string; label: string; tiles: Static[] }[] {
   return GROUP_LIST.map(([g, label]) => ({
     group: g, label,
-    tiles: (TILES as Array<Record<string, any>>).filter((t) => t.group === g).map((t) => { // eslint-disable-line @typescript-eslint/no-explicit-any
+    tiles: (TILES as Array<Record<string, any>>).filter((t) => t.group === g).map((t) => {
       const p = posOf(t.scale);
       return { id: t.id as string, name: t.k as string, short: (t.ks ?? t.k) as string, u: t.u as string, ux: (t.ux as string) ?? '', ticks: (t.ticks as number[]).map(p), zero: p(0), why: t.why as string | undefined, pane: t.pane as string | undefined, title: (t.title ?? t.k) as string, vital: false, bp: false };
     }),
@@ -87,7 +87,7 @@ export function changeFrom(t: { v(m: M): number; d: number }, now: number, then:
 export function tileRows(m: M, params: unknown, hidden: ReadonlySet<string> | null = null, then: M | null = null): { group: string; rows: Row[] }[] {
   return GROUP_LIST.map(([g]) => ({
     group: g,
-    rows: TILES.filter((t: { group: string }) => t.group === g).map((t: Record<string, any>) => { // eslint-disable-line @typescript-eslint/no-explicit-any
+    rows: TILES.filter((t: { group: string }) => t.group === g).map((t: Record<string, any>) => {
       const v = readoutValue(t as never, m, params, hidden);
       const lo = t.scale[0] as number, hi = t.scale[1] as number;
       const measured = v != null && !!hidden?.has(t.hideKey ?? '');
@@ -136,6 +136,7 @@ export function vitalRows(m: M, running: boolean, now: number, state: Record<str
 /** The tab's own reading: how many readouts are past a cut-off right now. (The 2D count also took the abdominal perfusion pressure, which has no cut-off, so a healthy patient read "1 abnormal": it is left out here.) */
 export function readoutsSummary(m: M, params: unknown): string {
   let n = 0;
-  for (const t of TILES as Array<Record<string, any>>) { const v = readoutValue(t as never, m, params); if (v == null) continue; const b = t.st(shown(v, t.d), m); if (b !== 'ok' && b !== 'none') n++; } // eslint-disable-line @typescript-eslint/no-explicit-any
+  // lint-ok long-line: as it stood; the line only lost its dead eslint-disable comment; lint-ok unsafe-cast: as it stood; the line only lost its dead eslint-disable comment
+  for (const t of TILES as Array<Record<string, any>>) { const v = readoutValue(t as never, m, params); if (v == null) continue; const b = t.st(shown(v, t.d), m); if (b !== 'ok' && b !== 'none') n++; }
   return n ? `${n} abnormal` : 'All normal';
 }

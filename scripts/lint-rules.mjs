@@ -898,6 +898,14 @@ export function storeTableProblems(made, doc) {
   return problems;
 }
 
+/** A directive for a linter this project does not run (16 Dec review PROC-08): there is no ESLint (no dependency, no config), so `eslint-disable` comments guard nothing and make a check look done that never ran.
+ *  Returns the lines holding one as a directive (a `//` or `/*` comment that begins with it, or trails code). A rule is a real lint rule here (scripts/lint-rules.mjs), silenced with `lint-ok <rule>: <why>`. */
+export function deadLintDirectives(text) {
+  const out = [];
+  text.split('\n').forEach((l, i) => { if (/(?:\/\/|\/\*)\s*eslint-(?:disable|enable)\b/.test(l)) out.push(i + 1); });
+  return out;
+}
+
 export function conflictMarkers(text) {
   const out = [];
   text.split('\n').forEach((l, i) => { if (/^(<{7}|>{7})( .*)?$/.test(l) || /^={7}$/.test(l)) out.push(i + 1); });

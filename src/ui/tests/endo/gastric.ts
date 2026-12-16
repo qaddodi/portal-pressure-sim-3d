@@ -13,7 +13,6 @@ import { ENDO } from '../../../scene/procedures/copied/proc-anim.js';
 import type { SarinType } from './gastric-layout.ts';
 import { varixGlued } from '../../../scene/procedures/copied/procedure-names.js';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 /** The two places the scope looks: down the esophagus, or turned back in the stomach (the figure's scope stands there too: scene/devices/probes/state.ts). */

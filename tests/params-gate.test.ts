@@ -19,7 +19,7 @@ import { chainOf } from '../src/decks/hp/numbers.ts';
 import { ownStepOf } from '../src/ui/talk/table-own.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 const presetOf = (id: string): Any => (PRESETS as { id: string; apply(p: unknown): unknown }[]).find((x) => x.id === id)!.apply(defaultParams());
 const spy = (): Env => ({ say: () => {}, select: () => {}, action: () => {} });
 const load = (id: string) => { const p = presetOf(id); setParams(p); presetStarted(id, p); };

@@ -18,7 +18,6 @@ function useHeld(next: Part[] | null): Part[] | null {
     if (sameShares(shown, next)) return;
     timer.current = clock.after(() => setShown(next), HOLD_MS);
     return () => clock.cancel(timer.current);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [next && next.map((p) => `${p.id}:${p.pct}`).join(',')]);
   return shown;
 }

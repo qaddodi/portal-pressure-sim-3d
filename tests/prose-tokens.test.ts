@@ -16,7 +16,7 @@ import { varixFloorRunning } from '../src/ui/cuts.ts';
 import { lineText } from '../src/ui/deck/line-text.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 
 /** A verb before a floored varix that says it grew: "reaches under 2.5 mm" states the opposite of growth. */
 const GROWS = /\b(reach(es|ed)?|ris(es|en)|rose|grows?|grew|enlarges?|increases?|swells?)( to)?\s*$/i;

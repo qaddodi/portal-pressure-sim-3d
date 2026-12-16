@@ -230,7 +230,7 @@ export function UMenu() {
   const patientId = useShell((s) => s.patientId);
   const now = useUi((s) => s.deck?.id ?? null);
   const version = useScripts((s) => s.version);
-  const mine = useMemo(() => readMine(), [version]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const mine = useMemo(() => readMine(), [version]);
   const [query, setQuery] = useState('');
   const [openRow, setOpenRow] = useState<string | null>(null);
   const [hover, setHover] = useState<{ k: string; el: HTMLElement } | null>(null);
@@ -249,11 +249,11 @@ export function UMenu() {
       if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(show); ro.observe(li); }
     }, D_SMALL * 0.25, 'menu-info-reach');
     return () => { clock.cancel(id); ro?.disconnect(); };
-  }, [openRow, sheet]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [openRow, sheet]);
   const hoverT = useRef<TimerId | null>(null), hideT = useRef<TimerId | null>(null);
 
   // a menu opened by a link carries its search (menuQuery); every other open starts empty
-  useEffect(() => { if (open) { setQuery(seed); setOpenRow(null); setHover(null); useShell.getState().setMenu({ menuQuery: '' }); } }, [open]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) { setQuery(seed); setOpenRow(null); setHover(null); useShell.getState().setMenu({ menuQuery: '' }); } }, [open]);
   // a sideways drag pages between Present, Patients and Histories (the one tab swipe, surface/tab-swipe.ts: the open list follows the finger, the next peeks in); the tab change plays
   // the list's entrance unless the swipe has already carried it in (menu.js setTab)
   useEffect(() => {
@@ -301,7 +301,7 @@ export function UMenu() {
     el.querySelector(`.um-col[data-col="${tab}"] .um-row[aria-current="true"]`)?.scrollIntoView({ block: 'nearest' });
     const list = el.querySelector<HTMLElement>(`.um-col[data-col="${tab}"]`);
     if (list) restOpenList(sheet ? el.querySelector<HTMLElement>('.um-cols') ?? list : list, list);   // (and rests on a row's top, so none is cut under the tabs)
-  }, [open]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const topics = useMemo(() => presentTopics(), []);
   const groups = useMemo(() => patientGroups(), []);

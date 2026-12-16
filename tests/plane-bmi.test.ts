@@ -28,7 +28,7 @@ test('the reading under the plot and the chart\'s spoken words say indeterminate
 
 test('every stiffness-plane case whose words give a BMI of 30 or more carries it to its card, and a card\'s BMI is the words\'', async () => {
   const bad: string[] = [];
-  for (const d of await copiedDecks()) for (const s of d.slides as Record<string, any>[]) { // eslint-disable-line @typescript-eslint/no-explicit-any
+  for (const d of await copiedDecks()) for (const s of d.slides as Record<string, any>[]) {
     const pl = s.tool?.kind === 'plane' ? planeOf(s.tool.plane ?? 'csph') : null;
     if (!pl || pl.x.key !== 'lsm' || pl.y.key !== 'plt') continue;
     const said = /\bBMI of (\d+)/.exec(`${s.vignette ?? ''} ${s.line ?? ''}`)?.[1];

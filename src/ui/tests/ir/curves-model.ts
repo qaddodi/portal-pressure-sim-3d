@@ -2,7 +2,6 @@
 // where the parameters leave it unset, so the dashed line has somewhere to stand), and the ring's live reading. Pure, so a test reads it.
 import type { StentId } from './store.ts';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 const GEOM_AT: Record<string, string> = { waist: 'waist', length: 'len' };
 

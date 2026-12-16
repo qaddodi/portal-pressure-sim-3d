@@ -9,7 +9,7 @@ import { chainOf } from '../src/decks/hp/numbers.ts';
 import { loadAgDeck } from '../src/decks/ag/index.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 
-type S = Record<string, any>;   // eslint-disable-line @typescript-eslint/no-explicit-any
+type S = Record<string, any>;
 const SLIDES: [string, string][] = [['ascites', 'lvp'], ['albumin', 'tap']];
 
 /** The slide's fingerprint a day after its tap given or not given albumin, run as the compare button runs it. */

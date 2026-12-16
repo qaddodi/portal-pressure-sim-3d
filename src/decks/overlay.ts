@@ -575,7 +575,7 @@ export const FIRST = [
 // (the question for the room is asked once, on the last part, after all the slide's words: a part never asks what its own words have not reached; 3 Dec review X1, D16.7)
 const LAST = ['caveat', 'cite', 'controls', 'compare', 'compareNoun', 'whatIf', 'sides', 'rail', 'causes', 'causesHead', 'ask'] as const;
 
-type Loose = Record<string, any>;   // eslint-disable-line @typescript-eslint/no-explicit-any
+type Loose = Record<string, any>;
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const share = (text: string, n: number, i: number): string => pageOf(sentences(text), n, i).join(' ');
 

@@ -17,7 +17,6 @@ import { probeSelected, vesselSelected } from '../src/ui/tests/from-orders.ts';
 import { goToSel, isWiredCommand, TESTS_PANE } from '../src/ui/search/wired.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type J = any;
 const preset = (id: string) => (PRESETS as { id: string; apply(p: unknown): unknown }[]).find((x) => x.id === id)!.apply(defaultParams());
 const load = (id: string) => { const p = preset(id); setParams(p); presetStarted(id, p); };

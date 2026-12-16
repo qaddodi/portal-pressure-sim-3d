@@ -84,7 +84,7 @@ export function useFrameSheet(kind: string, ref: RefObject<HTMLElement | null>, 
   const panel = kind in PANEL_FITS ? (kind as SheetPanel) : null;
   const vp = useUi((s) => s.vp), device = useUi((s) => s.device), sheet = useSurfaceMode() === 'sheet';
   const caseUp = useCaseBarUp();
-  const stops = useMemo(() => stopsFor(vp, device, PANEL_FITS[panel ?? 'compare']), [vp, device, panel, caseUp]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const stops = useMemo(() => stopsFor(vp, device, PANEL_FITS[panel ?? 'compare']), [vp, device, panel, caseUp]);
   const ctl = usePanelSheet({ ref, on: !!panel && sheet && open, stops, close: closeShell(kind), tag: `${kind}-sheet` });
   if (!panel) return null;
   // (`data`: the stop as the stylesheet reads it, only while it is a sheet)

@@ -51,7 +51,6 @@ function useChoiceRowFit<T extends HTMLElement>(deps: readonly unknown[]) {
     const ro = new ResizeObserver(() => { if (host.clientWidth !== w) { w = host.clientWidth; fit(); } });
     ro.observe(host);
     return () => { live = false; ro.disconnect(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, vw, vh]);
   return row;
 }

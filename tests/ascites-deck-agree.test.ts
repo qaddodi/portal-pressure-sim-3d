@@ -14,15 +14,15 @@ import { measure } from '../src/ui/charts/measure.ts';
 import { modelLines, LINE } from '../src/ui/charts/flowtime/model.ts';
 import type { TableSpec } from '../src/decks/schema.ts';
 
-type S = Record<string, any>;   // eslint-disable-line @typescript-eslint/no-explicit-any
+type S = Record<string, any>;
 const raw = ASCITES as unknown as { slides: S[] };
 const deck = amendAscites(ASCITES) as unknown as { slides: S[] };
 const slide = (d: { slides: S[] }, id: string) => d.slides.find((s) => s.id === id)!;
 
-let fps: Promise<Record<string, any>[]> | null = null;   // eslint-disable-line @typescript-eslint/no-explicit-any
+let fps: Promise<Record<string, any>[]> | null = null;
 /** [outline, ...slides] fingerprints of the amended deck, as the page's worker computes them. */
 const fpsOf = () => (fps ??= (async () => {
-  const out: Record<string, any>[] = [];   // eslint-disable-line @typescript-eslint/no-explicit-any
+  const out: Record<string, any>[] = [];
   const core = createCore((m: { type: string; i?: number; fp?: Record<string, unknown> }) => { if (m.type === 'seqStep') out[m.i!] = m.fp!; });
   core.handle({ type: 'run', running: false });
   await core.handle({ type: 'sequence', steps: chainOf(deck.slides as never), reqId: 1 });

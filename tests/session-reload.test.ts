@@ -9,7 +9,7 @@ import {
   SESSION_KEY, BUDGET, slimTimeline, encodeSession, decodeSession, restoreWanted, worthRestoring, type SavedFree, type SavedSession,
 } from '../src/ui/patients/session-store.ts';
 
-const snapOf = (id: string): Snap => { const e: any = new Engine(); e.loadPreset(id); return e.snapshot(); };   // eslint-disable-line @typescript-eslint/no-explicit-any
+const snapOf = (id: string): Snap => { const e: any = new Engine(); e.loadPreset(id); return e.snapshot(); };
 const entry = (id: number, extra: Partial<Entry> = {}): Entry => ({ id, kind: 'change', label: `Change ${id}`, t: id, day: 0, at: 0, ...extra });
 const free = (over: Partial<SavedFree> = {}): SavedFree => {
   const snap = snapOf('cirr-decomp-tips');
@@ -25,7 +25,7 @@ test('the record is this tab\'s own and has one name', () => {
 test('a moment the model saved goes through the record and the model takes it back as it was', () => {
   const f = free();
   const back = decodeSession(encodeSession({ v: 1, free: f, talk: null }))!.free!;
-  const a: any = new Engine(); a.loadPreset('healthy'); a.restore(back.snap);   // eslint-disable-line @typescript-eslint/no-explicit-any
+  const a: any = new Engine(); a.loadPreset('healthy'); a.restore(back.snap);
   assert.equal(JSON.stringify(a.snapshot()), JSON.stringify(f.snap), 'a moment that went through the record is the moment the model saved');
 });
 

@@ -11,7 +11,6 @@ import { heldToRoom } from '../profile/model.ts';
 import { count } from '../../text/count.ts';
 import { paperCourse } from './paper-course.ts';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 /** The 2D tool object of a course: `{ kind: 'course', reading, from, event, wait, after, then, words }`. */
 export type CourseTool = Record<string, Any>;

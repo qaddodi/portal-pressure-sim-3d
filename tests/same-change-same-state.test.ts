@@ -12,7 +12,7 @@ import { ensureChartsBaked } from './baked-decks.ts';
 
 ensureChartsBaked();
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 const READ = ['ra', 'co', 'pv', 'hvpg', 'ppg', 'map'] as const;
 /** The patient a change is made to: its readings, rounded as a tile prints them. */
 const who = (fp: Any): string => READ.map((k) => (typeof fp?.[k] === 'number' ? fp[k].toFixed(1) : '-')).join('/');

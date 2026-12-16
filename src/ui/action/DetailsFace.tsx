@@ -25,7 +25,6 @@ function useReads(d: Details): { texts: string[]; dir: readonly [string, string]
     run();
     const off = [useEngine.subscribe(run), useParamsTick.subscribe(run), useLens.subscribe(run)];
     return () => off.forEach((f) => f());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [d]);
   return r;
 }

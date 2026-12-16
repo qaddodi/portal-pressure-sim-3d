@@ -24,7 +24,6 @@ function verdictOf(params: unknown): Record<string, unknown> {
   return Object.fromEntries(VERDICT.map((k) => [k, m[k]]));
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type J = any;
 const RENAMED: Record<string, string> = { 'Take down shunt': 'Remove shunt', 'Open the lobule view': 'Open the lobule', 'Zoom into the sinusoid': 'Open the sinusoid', Endoscope: 'Endoscopy' };
 // (3 Dec 2026, owner picks C1 and C2: one term, red wale marks, and site words without hyphens; 2D's words are the old spellings. Only these exact phrases move.)

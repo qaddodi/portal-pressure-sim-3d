@@ -183,7 +183,7 @@ export function PhoneStopSheet({ cv, s, on, moved, back, onHeight }: { cv: CaseV
     const main = stopsFor(vp, device, { kind: 'words', h: Math.max(0, cardH - moreH) || Infinity });
     // (Half stops at least WANT_CLEAR under Full, as every sheet does: where Look closer is shorter than that, the card is one stop, its whole words at Half; 4 Dec bug hunt S1)
     return stopCardStops(whole, main, headH);
-  }, [vp, device, caseUp, cardH, moreH, headH]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [vp, device, caseUp, cardH, moreH, headH]);
   const shownH = (at: Detent) => (at === 'full' ? stops.full : at === 'peek' ? stops.peek : stops.half);
   const live = useRef({ stops, at: 'half' as Detent });
   const shown = () => { const g = live.current; return g.at === 'full' ? g.stops.full : g.at === 'peek' ? g.stops.peek : g.stops.half; };

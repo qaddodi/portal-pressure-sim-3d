@@ -62,7 +62,7 @@ export interface LiveDeps { shown: ShownLike; reduce(): boolean; later(fn: () =>
 export interface FeedCtx { running: boolean; hidden: ReadonlySet<string> | null; then: M | null; params: unknown; now: number }
 
 interface X {
-  id: string; t: Record<string, any> | null; vit: Record<string, any> | null; S: [number, number, number[]] | null; // eslint-disable-line @typescript-eslint/no-explicit-any
+  id: string; t: Record<string, any> | null; vit: Record<string, any> | null; S: [number, number, number[]] | null;
   d: number; scale: [number, number];
   sm: number | null; smT: number; eased: boolean; target: number | null; shown: number | null; fillSeen: boolean; followKey: string | null;
   hist: Array<[number, number]>; trend: '' | 'up' | 'down';
@@ -95,8 +95,9 @@ export class ReadoutsLive {
   private deps: LiveDeps;
   constructor(deps: LiveDeps) {
     this.deps = deps;
-    for (const t of TILES as Array<Record<string, any>>) this.add(t.id, t, null); // eslint-disable-line @typescript-eslint/no-explicit-any
-    for (const [id] of SYSTEMIC) { const v = (VITALS as Array<{ id: string }>).find((x) => x.id === id)!; this.add(id, null, v as unknown as Record<string, any>); } // eslint-disable-line @typescript-eslint/no-explicit-any
+    for (const t of TILES as Array<Record<string, any>>) this.add(t.id, t, null);
+    // lint-ok unsafe-cast: as it stood; the line only lost its dead eslint-disable comment
+    for (const [id] of SYSTEMIC) { const v = (VITALS as Array<{ id: string }>).find((x) => x.id === id)!; this.add(id, null, v as unknown as Record<string, any>); }
   }
   private add(id: string, t: X['t'], vit: X['vit']) {
     const S = vit ? ((SCALE as unknown as Record<string, [number, number, number[]]>)[id] ?? null) : null;

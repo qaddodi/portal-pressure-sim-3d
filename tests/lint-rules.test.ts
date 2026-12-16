@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits } from '../scripts/lint-rules.mjs';
+import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits } from '../scripts/lint-rules.mjs';
 
 type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
@@ -375,4 +375,9 @@ test('text-cloud: a text-shadow on the teaching card\'s words fails; elsewhere, 
   assert.equal(textCloud('.pz-text, .pz-data { text-shadow: 0 0 10px red; }').length, 1);
   assert.equal(textCloud('.a {}\n.pz-data { color: red; text-shadow: 0 0 4px red }').length, 1);
   assert.equal(textCloud('.pz-text { color: red; }\n.pz-step { text-shadow: 0 0 4px red; } /* .pz-text { text-shadow: x } */').length, 0);
+});
+
+test('a comment that silences ESLint is found (the project has no ESLint: it guards nothing)', () => {
+  assert.deepEqual(deadLintDirectives('a();\n// eslint-disable-next-line react-hooks/exhaustive-deps\nuseEffect(f, []);\nb(); // eslint-disable-line no-explicit-any\n/* eslint-disable */\n'), [2, 4, 5]);
+  assert.deepEqual(deadLintDirectives("const s = 'not a directive: eslint-disable'; // lint-ok raw-time: why\n"), []);
 });

@@ -24,7 +24,6 @@ const model = (P2: number): LobuleModel => ({
 } as LobuleModel);
 const ink = (P2: number) => ({ lens: 'pressure' as LensId, look: 'light' as const, model: model(P2), ref: new Float32Array(200).fill(5), fibSin: 0.6 });
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 function primed(): { flat: any; s3: any; n: Record<string, number>; now: () => number } {
   const shared = createShared(), flat: any = new SinusoidView(shared, { look: 'light' }), s3: any = new Sinusoid3D(flat, shared);
   flat.group.add(s3.group);

@@ -16,7 +16,7 @@ import { createCore } from '../src/engine/hales/host/worker-core.js';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { loadSource } from '../src/decks/source.ts';
 
-type S = Record<string, any>;   // eslint-disable-line @typescript-eslint/no-explicit-any
+type S = Record<string, any>;
 
 test('the rule: 6 to 8 g per liter removed over 5 L, optional at 5 L or less, worked from the litres as printed', () => {
   assert.deepEqual([LVP_OVER_L, ...ALBUMIN_PER_L], [5, 6, 8]);

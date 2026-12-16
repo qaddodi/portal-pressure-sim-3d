@@ -231,7 +231,7 @@ export function TreatCard() {
   }, [has]);
   // a phone's or an upright iPad's sheet: Peek, Half (as tall as its words, capped) and Full, the one pull and the one grab bar (surface/use-sheet.ts); Full while the Changes page stands
   const caseUp = useCaseBarUp();
-  const stops = useMemo(() => stopsFor(vp, device, { kind: 'words', h: Infinity }), [vp, device, caseUp]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const stops = useMemo(() => stopsFor(vp, device, { kind: 'words', h: Infinity }), [vp, device, caseUp]);
   const sheet = usePanelSheet({ ref, on: thumb && open, stops, close: closeTreat, tag: 'treat-sheet' });
   const setSheet = sheet.set;
   useEffect(() => { if (page && thumb) setSheet('full'); }, [page, thumb, setSheet]);

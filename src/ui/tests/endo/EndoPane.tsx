@@ -37,7 +37,6 @@ import { reduced } from '../../a11y/motion.ts';
 import { ActionRow, Button } from '../../surface/Button.tsx';
 import { Seg } from '../../surface/Seg.tsx';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 const still = reduced;
 /** own pace: the Esophagus | Stomach dive (endo.css --d-fly), longer than a word swap because two different pictures hand over. */
@@ -94,7 +93,7 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, bar
     const t = clock.on('tween', (fr) => tick(fr.time, fr.motionDt), 0, { name: 'EndoPane' });
     clock.invalidate('endo-scope', DOM);
     return () => { off(); t(); hold.current?.release(); hold.current = null; };
-  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   // a new patient lands where the model is (nothing eases across a jump)
   useEffect(() => { field.current.reset(); dirty.current = true; key.current = ''; clock.invalidate('endo-scope', DOM); }, [preset]);
   useEffect(() => { dirty.current = true; clock.invalidate('endo-scope', DOM); }, [look, square, opt.air, opt.red]);   // a slide's air or red: the field eases to it as it does to any change

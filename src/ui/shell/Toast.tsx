@@ -31,7 +31,7 @@ export function Toast() {
     setSwap(true);
     const h = clock.after(() => { swapped.current = true; setShown(next); setSwap(false); clock.after(() => { swapped.current = false; }, 100); }, TOAST_SWAP_MS);
     return () => clock.cancel(h);
-  }, [t?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [t?.id]);
   const label = view.label;
   const el = useRef<HTMLDivElement>(null);
   useReaderVars(el, TOAST_VARS);   // (the card's height, the stain pill's slot and the talk's note room are written here, on the note, never on <html>: foot-note.ts)
@@ -53,7 +53,7 @@ export function Toast() {
     const keys: Keyframe[] = grow ? [{ transform: `scaleX(${now})` }, { transform: `scaleX(${run.from})`, offset: grow }, { transform: 'scaleX(0)' }] : [{ transform: `scaleX(${run.from})` }, { transform: 'scaleX(0)' }];
     anim.current = r.animate(keys, { duration: run.ms, easing: 'linear', fill: 'forwards' });
     at.current = { from: grow ? now : run.from, to: 0 };
-  }, [run?.seq, run === null]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [run?.seq, run === null]);
   // (Esc lets the note go as one step of the page's Esc order, keys/escape.ts 'toast': one Esc closes one thing, I-20)
   const down = useRef<{ x: number; y: number } | null>(null);
   const cardH = useActionRoom((s) => s.h);   // (the note's rect is measured again when a docked card comes or goes: it stands above it)

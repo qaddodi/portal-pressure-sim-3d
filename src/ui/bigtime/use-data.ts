@@ -46,7 +46,6 @@ export function useBigData(on: boolean): Data {
   const last = record.days[record.days.length - 1];
   const sig = `${on}|${rev}|${record.daysVer}|${chartRecord.version}|${last ? `${last.day}:${Object.values(last.v).map((v) => Math.round(v * 10)).join(',')}` : ''}`;
   void tick;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(() => {
     const d = buildData({ calm: record.calm, entries: entriesNow(), labelsOf: getInterventionLabels(), hidden });
     // (the model's own readings at the head: the day record's newest point, rewritten by every frame; a line's end and What to graph say them at now, as the header and the dock do)

@@ -93,7 +93,7 @@ export function useMenu(id: MenuId, { state, from = id, align: wanted = 'start',
     const vv = window.visualViewport;
     addEventListener('resize', put); vv?.addEventListener('resize', put); vv?.addEventListener('scroll', put);
     return () => { removeEventListener('resize', put); vv?.removeEventListener('resize', put); vv?.removeEventListener('scroll', put); };
-  }, [shown, sheet, from, wanted, side, atKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [shown, sheet, from, wanted, side, atKey]);
   // a sheet follows a pull down and closes past a short one (2D util.js swipeSheet); it is in the page only while shown, and the hook wires whichever element is there
   useSheetSwipe(ref, close, () => sheet, shown);
   useMenuFocus(ref, open);

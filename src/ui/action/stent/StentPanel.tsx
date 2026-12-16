@@ -139,7 +139,7 @@ export function StentEditor({ id, lead = false }: StentEditorProps) {
       const done = () => { if (gen.current === at) setLeaving(''); };
       a.finished.then(done, done);
     } else setLeaving('');
-  }, [open]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open]);
   useEffect(() => () => { for (const a of anims.current) a.cancel(); }, []);
 
   // Esc puts an open row away while the focus is in the editor: a layer (surface/layers.ts), so a talk's or the card's Esc never takes it
@@ -200,7 +200,7 @@ function VesselKeys({ id }: { id: string }) {
   // (the three numbers as printed, read in the engine's selector: a frame that prints the same re-renders nothing, so the row is built once and only its figures change)
   const printed = useEngine((s) => {
     void s.frames;
-    const m = (latest.frame?.metrics ?? null) as Record<string, any> | null;   // eslint-disable-line @typescript-eslint/no-explicit-any
+    const m = (latest.frame?.metrics ?? null) as Record<string, any> | null;
     const st = m ? (id === 'DIPS' ? m.dips : m.tips) : null;
     return JSON.stringify(VESSEL_KEYS.map((t: { id: string; v(m: unknown, st: unknown): number | null; d: number }) => {
       const raw = m && (st || t.id === 'ppg') ? t.v(m, st) : null;

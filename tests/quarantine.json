@@ -1,11 +1,5 @@
 {
  "_note": "Known-red test files the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry: owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart). An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete its entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
- "tests/evgraph-labels.test.ts": {
-  "owner": "Fix red app tests (thread)",
-  "why": "The walk reports 7 graphs and calls itself vacuous; red at the integration branch tip on 13 Dec (found by the gate, not yet traced).",
-  "since": "2026-12-13",
-  "expires": "2026-12-20"
- },
  "tests/study-card.test.ts": {
   "owner": "Fix the 8 second deck-open delay (thread)",
   "why": "The paper-card render test dies in InteractControls (a store read answers undefined under the test's own module graph); red at the integration branch tip on 13 Dec before this push's change (checked with the change stashed), not yet traced.",
@@ -17,12 +11,6 @@
   "why": "tests/labels-frame-share.test.ts declares MAX_FRAMES = 20000 inline since that thread made the test deterministic (35351f9d9); the ceiling belongs in tests/budgets.json. Red at the integration branch tip on 13 Dec, not touched by the notes push.",
   "since": "2026-12-13",
   "expires": "2026-12-20"
- },
- "tests/part-state-trail.test.ts": {
-  "owner": "Rewrite notes prose as a textbook (thread), handed to Fix red app tests (thread)",
-  "why": "Asserts 'the walk found the time-lapse charts' and finds none: the hvpg talk has no baked states under node (bakedById('hvpg') is null). Red at the integration branch tip on 14 Dec with the notes change reverted (checked), not traced.",
-  "since": "2026-12-14",
-  "expires": "2026-12-21"
  },
  "tests/lapse-starts-everywhere.test.ts": {
   "owner": "Rewrite notes prose as a textbook (thread), handed to Fix red app tests (thread)",

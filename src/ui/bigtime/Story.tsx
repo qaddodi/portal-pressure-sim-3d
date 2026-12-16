@@ -43,7 +43,6 @@ function useView(on: boolean): View {
   const last = record.days[record.days.length - 1];
   const nv = chartRecord.visits().length;
   const sig = `${rev}|${record.daysVer}|${record.future.length}|${preset}|${nv}|${last ? `${last.day}:${Math.round((last.v.hvpg ?? 0) * 10)}:${Math.round((last.v.asc ?? 0) * 10)}` : ''}`;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(() => viewOf({
     tl: timeline, days: record.days, future: record.future, calm: record.calm, hidden, labelsOf: getInterventionLabels(), chapters: chaptersOf(preset), bedside: bedsideOf(chartRecord),
   }), [sig, hidden]);
@@ -249,7 +248,6 @@ export function Story({ onPick }: { onPick(day: number): void }) {
     const mine = () => { user.current = true; };
     root.addEventListener('pointerdown', mine, { passive: true }); root.addEventListener('wheel', mine, { passive: true }); root.addEventListener('keydown', mine);
     return () => { io.disconnect(); root.removeEventListener('pointerdown', mine); root.removeEventListener('wheel', mine); root.removeEventListener('keydown', mine); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [v]);
   // A pin the chart made (a tap on a mark or the plot, an arrow key) scrolls the story to the moment at that day; the story's own pin does not
   useEffect(() => {

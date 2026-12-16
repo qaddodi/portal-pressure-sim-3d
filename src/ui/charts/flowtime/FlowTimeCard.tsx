@@ -21,7 +21,7 @@ export function FlowTimeCard({ trail, k = 1, lines = MEAL_LINES, clock: ck = 'me
   /** reference ticks (model.ts refsOf) */
   refs?: readonly FlowRef[] }) {
   const key = JSON.stringify([ck, lines, given, view, trail?.[0], trail?.at(-1), trail?.length, ghost?.[0], ghost?.at(-1), ghost?.length]);
-  const ser = useMemo(() => flowTimeSeries(trail, ck, lines, given, view, ghost), [key]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const ser = useMemo(() => flowTimeSeries(trail, ck, lines, given, view, ghost), [key]);
   const painter = useRef<ChartPainter | null>(null);
   const ctx = useRef<ChartCtx | null>(null);
   const shown = useRef(0), seen = useRef<unknown>(null);
@@ -48,7 +48,7 @@ export function FlowTimeCard({ trail, k = 1, lines = MEAL_LINES, clock: ck = 'me
       if (shown.current === goal) { off(); hold.release(); }
     }, 0, { name: 'FlowTimeCard' });
     return () => { off(); hold.release(); };
-  }, [goal, ser]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [goal, ser]);
 
   return (
     <div className="pz-flowtime">
