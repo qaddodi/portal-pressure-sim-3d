@@ -98,7 +98,6 @@
    "teaching | of the | 1.3 L"
   ],
   "src/decks/ag/cause-treated.copied.ts": [
-   "case | fallen from | 15 to 9 kPa",
    "model | 15 and | 25 kPa",
    "teaching | persisted in | 78%",
    "teaching | of them | 24 weeks",
@@ -301,13 +300,11 @@
   "src/decks/hp/data/masld.copied.ts": [
    "teaching | LSM of | 27 kPa",
    "case | CSPH loses | 12%",
-   "case | falling from | 15 to 10 kPa",
    "teaching | HVPG is | 8 mmHg",
    "case | LSM of | 27 kPa",
    "teaching | can a | 12%",
    "case | line After | 1 year",
    "teaching | regular. The | 12%",
-   "case | falls from | 15 to 10 kPa",
    "teaching | PPG of | 12 mmHg",
    "teaching | HVPG of | 12 mmHg",
    "trial | year after | 12%"
@@ -826,8 +823,7 @@
    "case | by about | 2 mmHg",
    "teaching | to about | 2 mmHg",
    "teaching | … in | 24 hours",
-   "case | falls from | 16.5 to 15.5 mmHg",
-   "case | is a | 6%"
+   "case | more than | 10%"
   ],
   "src/decks/rw/copied/two-inflows.ts": [
    "case | has had | 3 days",
@@ -843,7 +839,6 @@
    "teaching | leave about | 58%"
   ],
   "src/decks/rw/copied/two-lesions.ts": [
-   "teaching | rises from | 4 to 16 mmHg",
    "teaching | HVPG of | 4 mmHg",
    "teaching | PPG of | 13 mmHg",
    "teaching | open at | 6 months"

@@ -18,8 +18,8 @@ test('a reading is a name, a number and a unit of its own: the unit is never ins
   const rows = readoutsOf(tiles(['pv', 'pvFlow', 'shunt']), fp({ pv: 20.84, pvFlow: 1.07, shunt: 0.88 }), null, none);
   assert.deepEqual(rows.map((r) => [r.name, r.value, r.unit, r.tight]), [['Portal vein pressure', '21', 'mmHg', false], ['Portal vein flow', '1.1', 'L/min', false], ['Blood shunted', '88', '%', true]]);
   const html = readoutsHTML(rows);
-  assert.match(html, /<span class="sl">Portal vein pressure<\/span> <span class="n">21<\/span> <span class="u">mmHg<\/span>/, 'a station prints whole on paper (his ruling, 14 Dec)');
-  assert.match(html, /<span class="n">88<\/span><span class="u t">%<\/span>/);
+  assert.match(html, /<span class="sl">Portal vein pressure<\/span> <span class="n">21<\/span><span class="nf"><\/span> <span class="u">mmHg<\/span>/, 'a station prints whole on paper (his ruling, 14 Dec)');
+  assert.match(html, /<span class="n">88<\/span><span class="nf"><\/span><span class="u t">%<\/span>/);
 });
 
 test('where a reading started stands beside it ("from 9.5"), and a blood pressure says its mean', () => {
@@ -79,7 +79,7 @@ test('every readout of every talk is one aligned row, named in plain words, with
     for (const block of html.split('<section class="slide">').slice(1)) for (const p of block.matchAll(/<p class="rd[^"]*">([\s\S]*?)<\/p>/g)) for (const st of p[1]!.split('<span class="st">').slice(1)) {
       rows++;
       const n = (re: RegExp): number => (st.match(re) ?? []).length;
-      if (n(/<span class="sl">/g) !== 1 || n(/class="(?:n|said)"/g) !== 1 || n(/<span class="u[ "]/g) !== 1 || n(/<span class="rule">/g) !== 1) bad.push(`${id}: ${st.slice(0, 120)}`);
+      if (n(/<span class="sl">/g) !== 1 || n(/class="(?:n|said)"/g) !== 1 || n(/class="nf"/g) !== 1 || n(/<span class="u[ "]/g) !== 1 || n(/<span class="rule">/g) !== 1) bad.push(`${id}: ${st.slice(0, 120)}`);
       const text = st.replace(/<[^>]+>/g, ' ');
       if (/\bmodel\b|simulat/i.test(text)) bad.push(`${id}: names the model: ${text.trim()}`);
       if (/\d(mmHg|kPa|L\/min|g\/dL|cm\/s|mm|cm)\b/.test(st.replace(/<[^>]+>/g, ''))) bad.push(`${id}: a unit run into its number: ${text.trim()}`);
@@ -104,5 +104,19 @@ test('a block that opens a new case prints no "from": a readout counts from this
 });
 
 test('a readout grid beside a plate\'s floats is as wide as its columns need (min-content), so it never takes the 0 mm left beside a full-width figure and prints its words past the sheet\'s edge', async () => {
-  assert.match(READOUT_CSS, /\.full\.paged \.screen \.rd \{ min-width: min-content; display: grid;/);
+  assert.match(READOUT_CSS, /\.full\.paged \.screen \.rd \{[^}]*min-width: min-content; display: grid;/);
+});
+
+test('a number is cut at its decimal point into a whole cell and a fraction cell, five cells a row, so every block\'s points stand in one place (15 Dec)', () => {
+  const rows = readoutsOf(tiles(['pv', 'pvFlow', 'shunt']), fp({ pv: 20.84, pvFlow: 1.07, shunt: 0.88 }), null, none);
+  const html = readoutsHTML(rows);
+  assert.match(html, /<span class="n">1<\/span><span class="nf">\.1<\/span> <span class="u">L\/min<\/span>/, 'the point leads the fraction');
+  assert.match(html, /<span class="n">21<\/span><span class="nf"><\/span>/, 'a whole number has an empty fraction cell, so its row keeps the grid');
+  // (every block has the same five columns, each with a least width that holds the longest value, unit and note, so the points, units and notes of every block stand in one place;
+  // a block with no note keeps its empty note cell, or its numbers would stand 27 mm further right than a block with one)
+  assert.match(READOUT_CSS, /grid-template-columns: 1fr var\(--rd-w\) var\(--rd-f\) var\(--rd-u\) var\(--rd-n\)/);
+  assert.match(READOUT_CSS, /--rd-n: minmax\(min\(27mm, 30%\), auto\)/);
+  assert.doesNotMatch(READOUT_CSS, /\.rd\.noted \{/, 'no second grid for a block with notes');
+  assert.match(READOUT_CSS, /\.rd \.nf \{ text-align: left; \}/);
+  assert.equal((html.match(/class="was"/g) ?? []).length, rows.length, 'a note cell on every row, empty where there is none');
 });

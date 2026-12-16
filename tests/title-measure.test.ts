@@ -11,7 +11,7 @@ import { ALL_TALKS } from './core-walk.ts';
 import { typeFor, type Viewport } from '../src/ui/layout/device.ts';
 import { widthOf } from '../src/ui/layout/plan.ts';
 import { cardPad } from '../src/ui/layout/rules2d.ts';
-import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST } from '../src/ui/type-faces.ts';
+import { DISPLAY_FAMILY, DISPLAY_GREEK_ADJUST, DISPLAY_SIZE_ADJUST } from '../src/ui/type-faces.ts';
 
 const read = (f: string) => readFileSync(f, 'utf8');
 const WIDTHS = JSON.parse(read('tests/fixtures/display-widths.json')) as { face: string; opsz: Record<string, Record<string, number>> };
@@ -29,7 +29,11 @@ test('the width fixture was made from the app\'s display face, and fonts.css dra
   const css = read('public/fonts/fonts.css');
   const blocks = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]!).filter((b) => b.includes(`font-family: '${DISPLAY_FAMILY}'`));
   assert.ok(blocks.length >= 3);
-  for (const b of blocks) assert.match(b, new RegExp(`size-adjust:\\s*${Math.round(DISPLAY_SIZE_ADJUST * 100)}%`), 'every display @font-face carries the size-adjust');
+  // (the lowercase Greek Inter lends the display face has its own, DISPLAY_GREEK_ADJUST: its x-height on the serif's, tests/font-coverage.test.ts)
+  for (const b of blocks) {
+    const lowerGreek = b.includes('url(inter-greek-ext.woff2)') || (b.includes('url(inter-greek.woff2)') && /unicode-range:\s*U\+0370/.test(b)), adj = lowerGreek ? DISPLAY_GREEK_ADJUST : DISPLAY_SIZE_ADJUST;
+    assert.match(b, new RegExp(`size-adjust:\\s*${Math.round(adj * 100)}%`), 'every display @font-face carries its size-adjust');
+  }
 });
 
 const SCREENS: Record<string, Viewport> = {

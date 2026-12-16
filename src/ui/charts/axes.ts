@@ -1,4 +1,5 @@
 // Scales and tick marks, the numbers every plot shares. Pure.
+import { fmt } from './fmt.ts';
 
 /** A linear map from a domain to a range (a range may run backwards: a y axis). */
 export function linear(d0: number, d1: number, r0: number, r1: number) {
@@ -22,3 +23,15 @@ export function tickStep(pxPerUnit: number, steps: readonly number[], min: numbe
 
 /** Of ticks `pitch` px apart, every how many to label so the labels stand at least `min` px apart (1: every tick). */
 export const tickStride = (pitch: number, min: number = TICK_PITCH_MIN): number => Math.max(1, Math.ceil((min - 0.01) / Math.max(1e-6, Math.abs(pitch))));
+
+/** The decimals ONE linear axis prints all its numbers to, so each tick is exact and the axis reads as one scale:
+ *  0 when every tick is whole (0, 5, 10, never 0.0, 5.0, 10.0), else the most any tick needs (1, then 2 or 3).
+ *  A whole number among fractions is not left bare: "11.5, 11, 10.5" and "0.5, 1, 1.5, 2" read as two scales,
+ *  and 3.75 rounded to one decimal printed "3.8" (15 Dec 2026, every chart's axis).
+ *  A ratio axis on a log scale (a forest plot's 0.1, 0.25, 0.5, 1, 2) keeps its customary bare ratios and does not use this. */
+export function tickDecimals(ticks: readonly number[]): number {
+  for (let d = 0; d < 3; d++) if (ticks.every((v) => Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-6)) return d;
+  return 3;
+}
+/** An axis number at the axis's decimals (tickDecimals of its ticks), with a true minus. */
+export const axisNumber = (v: number, d: number): string => fmt(v, d);

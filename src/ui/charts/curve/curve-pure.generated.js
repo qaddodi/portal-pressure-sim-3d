@@ -7,6 +7,7 @@ import { minusFixed as fmt, clamp } from '../looks2d/num.js';   // (a true minus
 import { airRatio } from '../../tests/copied/endo-size.copied.js';
 import { NODES } from '../../../engine/hales/portal/topology.js';
 import { measure } from '../measure.ts';
+import { tickDecimals, axisNumber } from '../axes.ts';
 import { safeParamPath, pathOf, getAt, patchOf, mergeOf } from '../../deck/from2d/import-safety.js';
 const CV_MIN = 12;   // (px on the screen: the smallest the chart's words are drawn)
 const MAX_PTS = 41;
@@ -207,11 +208,13 @@ export function rightScale(vals, n) {
   }
 }
 /** The x axis's ticks: its two ends and nice steps between, at most `most` of them. */
-/** A nice step that is a whole number (at least 1), for an axis printed in whole numbers (d 0): the 2.5 step printed 72.5, 75, 77.5, 80 as 73, 75, 78, 80 (4 Dec 2026, the shunted-share axis). */
+/** A nice step an axis printed to `d` decimals can show exactly: a whole number (at least 1) for d 0 (the 2.5 step printed 72.5, 75, 77.5, 80 as 73, 75, 78, 80: 4 Dec 2026, the shunted-share axis),
+ *  a multiple of 1/10^d for d 1 or more (the 0.25 step on a one-decimal axis printed 3.75 as "3.8" and 4.25 as "4.3": Bleed 72 h 5, blood volume, 15 Dec 2026). Any step when d is null. */
 /** @param {number} raw @param {number|null} [d] */
 export function wholeStep(raw, d = null) {
   let s = niceStep(raw);
   if (d === 0) { s = Math.max(1, s); while (Math.abs(s - Math.round(s)) > 1e-9) s = niceStep(s * 1.01); }
+  else if (d != null && d > 0) { const k = 10 ** d; s = Math.max(1 / k, s); while (Math.abs(s * k - Math.round(s * k)) > 1e-6) s = niceStep(s * 1.01); }
   return s;
 }
 /** @param {number} a @param {number} b @param {number} [most] @param {number|null} [d] */
@@ -222,8 +225,11 @@ export function xTicks(a, b, most = 6, d = null) {
     if (t.length <= most) return t;
   }
 }
-const dec = (sc) => (sc.ticks.some((v) => Math.abs(v * 10 - Math.round(v * 10)) > 1e-6) ? 2 : sc.ticks.some((v) => v % 1) ? 1 : 0);
-/** An axis number: a whole number stays whole whatever the axis's decimals (0, 5, 10, not 0.0, 5.0, 10.0). */
+// (one axis, one count of decimals: src/ui/charts/axes.ts tickDecimals / axisNumber)
+export const tickDec = tickDecimals;
+const dec = (sc) => tickDecimals(sc.ticks);
+export const axisTick = axisNumber;
+/** A number that is its own thing, not one of an axis's ticks: a whole number stays whole whatever the decimals given (0, 5, 10, not 0.0, 5.0, 10.0). */
 export const fmtTick = (v, d) => fmt(v, Math.abs(v - Math.round(v)) < 1e-6 ? 0 : d);
 // (a word's width as Inter draws it, laid out before it is drawn: measure(), never a guess from its letter count; lint rule guessed-text-width)
 const cw = (t, f, b) => measure(String(t), f, b ? 700 : 500);
@@ -248,7 +254,7 @@ export function xAxisRow(x0, x1, L, R, w, f, ax, most, last = false, paper = fal
   const nameW = cw(xAxisName(ax), f, 1), at = (v) => L + (R - L) * (v - x0) / ((x1 - x0) || 1), gap = paper ? Math.round(1.6 * f) : Math.max(6, Math.round(0.9 * f));   // (clear of each number by most of a letter's height: 6 px had the name touching the 0 and the 25; on paper by a word's space and more: it read jammed between the numbers, circulation 15)
   // (the widest gap between the numbers ts that holds the name, as its middle; null where none does)
   const nameIn = (ts) => {
-    const boxes = ts.map((v) => { const x = at(v), tw = cw(fmtTick(v, ax.d), f); return x <= L + 1 ? [x, x + tw] : x >= R - 1 ? [x - tw, x] : [x - tw / 2, x + tw / 2]; });
+    const td = tickDec(ts), boxes = ts.map((v) => { const x = at(v), tw = cw(axisTick(v, td), f); return x <= L + 1 ? [x, x + tw] : x >= R - 1 ? [x - tw, x] : [x - tw / 2, x + tw / 2]; });
     let best = null;
     for (const [a, b] of [...boxes.map((q, i) => [i ? boxes[i - 1][1] + gap : 8, q[0] - gap]), [boxes.at(-1)[1] + gap, w - 8]]) {
       if (b - a >= nameW && (!best || b - a > best[1] - best[0])) best = [a, b];

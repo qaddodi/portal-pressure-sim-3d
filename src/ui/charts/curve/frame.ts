@@ -54,7 +54,7 @@ const tokOf = (v: string) => v.replace(/^--/, '');
 const cw = (t: unknown, f: number, b?: unknown) => measure(String(t), f, b ? 700 : 500);
 /** A word's real width in Inter, for running one word on from another. */
 const mw = (t: string, f: number, bold = false) => measure(t, f, bold ? 700 : 500);
-const dec = (sc: { ticks: number[] }) => (sc.ticks.some((v) => Math.abs(v * 10 - Math.round(v * 10)) > 1e-6) ? 2 : sc.ticks.some((v) => v % 1) ? 1 : 0);
+const dec = (sc: { ticks: number[] }): number => P.tickDec(sc.ticks);
 const H = { host: 'curve' };
 const withA = (c: Rgba, a: number): Rgba => [c[0], c[1], c[2], c[3] * a];
 
@@ -115,7 +115,7 @@ export function curveGeo(t: CurveTool, ser: Any | null, dots: Any[], goal: Goal 
   const tickCuts = ticksOn ? P.yCutsOf(t, ls[0].k).filter((c: Any) => sL.ticks.some((v: number) => Math.abs(v - c.v) < 1e-6)) : [];
   const keys = keyLs.map((l: Any) => ({ ...l, w: (l.bare ? 0 : 22) + cw(l.name, f, 1) + 6 + cw(l.unit, f) + kvW }));
   const oneRow = keys.length < 2 || keys[0].w + keys[1].w + 2 * f <= w, rowH = 1.5 * f, legH = ((oneRow && !altBelow ? 1 : oneRow ? 1 + altRows.length : 2) + styRows) * rowH;
-  const tw = (sc: Any) => Math.max(...sc.ticks.map((v: number) => cw(P.fmtTick(v, dec(sc)), f)));
+  const tw = (sc: Any) => Math.max(...sc.ticks.map((v: number) => cw(P.axisTick(v, dec(sc)), f)));
   const most0 = Math.max(2, Math.min(7, Math.floor((w - 4 * f) / (3.2 * f))));
   const L = Math.ceil(tw(sL) + 14), R = Math.floor(w - (sR ? tw(sR) + 14 : 10));
   const { xt, nameAt } = P.xAxisRow(x0, x1, L, R, w, f, ax, most0, last, paper);
@@ -176,8 +176,8 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     const tc = G.tickCuts.find((q: Any) => Math.abs(q.v - v) < 1e-6), g = lk('plot.grid.line', { cut: false });
     gridShapes.push({ k: 'line', x1: L, x2: R, y1: YL(v), y2: YL(v), pen: { color: g.stroke!, w: g.width ?? 1 } });
     if (tc) { const s = lk('cv.stub', { tc: tc.rate }); gridShapes.push({ k: 'line', x1: L, x2: L + 0.9 * f, y1: YL(v), y2: YL(v), pen: stroke(s) }); }
-    say(gridShapes, L - 6, YL(v) + 0.35 * f, P.fmtTick(v, dec(sL)), tc ? lk('cv.tc', { tc: tc.rate }) : lk('time.grid.text', {}, G.ag ? '--text-2' : tickC), { anchor: 'end' });
-    if (sR) say(gridShapes, R + 6, YL(v) + 0.35 * f, P.fmtTick(sR.ticks[j], dec(sR)), lk('time.grid.text', {}, ls[1].c), { anchor: 'start' });
+    say(gridShapes, L - 6, YL(v) + 0.35 * f, P.axisTick(v, dec(sL)), tc ? lk('cv.tc', { tc: tc.rate }) : lk('time.grid.text', {}, G.ag ? '--text-2' : tickC), { anchor: 'end' });
+    if (sR) say(gridShapes, R + 6, YL(v) + 0.35 * f, P.axisTick(sR.ticks[j], dec(sR)), lk('time.grid.text', {}, ls[1].c), { anchor: 'start' });
   });
 
   // the first line's cut-offs, dashed in their rating's colour, where they fall inside its scale
@@ -254,7 +254,7 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   // the axis: its line, the numbers, the name
   const axl = lk('time.axis.line');
   axisShapes.push({ k: 'line', x1: L, x2: R, y1: B, y2: B, pen: { color: axl.stroke!, w: axl.width ?? 1 } });
-  xt.forEach((x: number) => say(axisShapes, X(x), B + 1.25 * f, P.fmtTick(x, ax.d), lk('time.tk'), { anchor: X(x) <= L + 1 ? 'start' : X(x) >= R - 1 ? 'end' : 'middle' }));
+  xt.forEach((x: number) => say(axisShapes, X(x), B + 1.25 * f, P.axisTick(x, P.tickDec(xt)), lk('time.tk'), { anchor: X(x) <= L + 1 ? 'start' : X(x) >= R - 1 ? 'end' : 'middle' }));
   const axName = P.xAxisName(ax);
   say(axisShapes, G.nameAt ?? Math.max(8 + cw(axName, f, 1) / 2, Math.min(G.w - 8 - cw(axName, f, 1) / 2, (L + R) / 2)), B + (G.nameAt == null ? 2.6 : 1.25) * f, axName, lk('cv.ax'), { anchor: 'middle' });
 
@@ -555,8 +555,22 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     if (end > x) out.push({ ...g, x1: x, x2: end });
     return out;
   });
+  // (an axis number a ring or a dot stands on, the case at the axis's end: Pregnancy 2 and 4, the ring on "3.5",
+  // is drawn again over it, its halo in the ground's colour, so the number reads through the mark)
+  const marks = dotShapes.filter((q) => q.k === 'circle');
+  const numbersOver: Shape[] = [...gridGapped, ...axisShapes].flatMap((q): Shape[] => {
+    if (q.k !== 'text' || q.rot) return [];
+    const tw = measure(q.s, q.size, q.weight ?? 500), x0 = q.anchor === 'end' ? q.x - tw : q.anchor === 'middle' ? q.x - tw / 2 : q.x;
+    const reach = (m: { cx: number; cy: number; r: number; pen?: { w: number } }): number => {
+      const nx = Math.max(x0, Math.min(m.cx, x0 + tw)), ny = Math.max(q.y - 0.8 * q.size, Math.min(m.cy, q.y + 0.2 * q.size));
+      return m.r + (m.pen?.w ?? 0) / 2 - Math.hypot(nx - m.cx, ny - m.cy);
+    };
+    const hit = marks.some((m) => m.k === 'circle' && reach(m) > 0);
+    return hit ? [{ ...q, halo: { color: lk('plot.bg').fill!, w: 3 } }] : [];
+  });
   const shapes: Shape[] = [...panelShapes, ...zoneShapes, ...gridGapped, ...cutShapes, ...xCutShapes, ...legendShapes,
-    ...(G.ag && !fits ? altShapes : []), ...axisShapes, ...stepShapes, ...atShapes, ...walkShapes, ...lineShapes, ...leadShapes, ...dotShapes, ...wordShapes];
+    ...(G.ag && !fits ? altShapes : []), ...axisShapes, ...stepShapes, ...atShapes, ...walkShapes, ...lineShapes, ...leadShapes, ...dotShapes,
+    ...numbersOver, ...wordShapes];
   // the walks sit under the lines in 2D's order (walks, arrows, lines, leads, dots, names): walks above are pushed with arrows; keep that order
   return { frame: { w, h, shapes, label }, G, fits, crowded, names: { placed: named2.placed, groups, dr } };
 }

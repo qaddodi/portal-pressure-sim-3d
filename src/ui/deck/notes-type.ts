@@ -57,13 +57,31 @@ export const glue = (t: string): string => t.replace(GLUE, (_m, d: string | unde
  *  inside is an abbreviation or a name, never broken), always with three letters or more on each side. */
 const PREFIX = /^(trans|porto|intra|extra|hepato|spleno|meso|gastro|esophago|supra|hyper|non|cortico|vaso|endo|nephro|cardio|veno)(?=[bcdfghjklmnpqrstvwxz][a-z]{5,}$)/i;
 const ENDING = /^(?:tion|sion|ment|ness|ology|ologic|ologist|itis|osis|pathy|graphy|scopy|emia|uria|genic|plasty|ectomy|otomy|ostomy|ative|ility|ically)s?$/;
+/** A medical suffix that begins with a vowel takes the consonant before it, as a dictionary syllabifies it ("cir-rhosis", "throm-bosis", "diag-nosis", "hepa-titis", "hypona-tremia", "his-tology"):
+ *  the page used to break before the vowel and strand the consonant ("cirrh-osis", "thromb-osis", "hepat-itis", "hist-ology"; 15 Dec, every talk). "-ative" and "-ility" break after their own vowel
+ *  ("alterna-tive", "probabil-ity"), and "-ectomy" before "tomy" ("splenec-tomy"). The consonant that goes over is one letter, or two where English opens a syllable with them (th, rh, tr, gl...). */
+const ONSET2 = /^(?:th|ch|sh|ph|rh|tr|cl|cr|dr|fl|gl|gr|pl|pr|br|bl)$/;
+const SUFFIX_V = /^(?:osis|itis|emia|ology|ologic|ologist)s?$/;
+const vowel = (c: string | undefined): boolean => !!c && /[aeiouy]/i.test(c);
+function shifted(w: string, i: number, floor: number): number {
+  const tail = w.slice(i);
+  if (/^ative/.test(tail) && ENDING.test(tail)) return i + 1;
+  if (/^ility/.test(tail) && ENDING.test(tail)) return i + 2;
+  if (/^ectomy/.test(tail) && ENDING.test(tail)) return i + 2;
+  // (a suffix that stands right after a prefix keeps its place: "hyper-emia")
+  if (!SUFFIX_V.test(tail) || vowel(w[i - 1]) || i === floor || w.slice(0, i) === 'hyper') return i;
+  const two = w.slice(i - 2, i).toLowerCase();
+  const take = !vowel(w[i - 2]) && ONSET2.test(two) ? 2 : 1;
+  return i - take;
+}
 /** The break points of one word, as letter counts from its start. */
 export function breakPoints(w: string): number[] {
   if (w.length < 8 || /[^A-Za-z]/.test(w)) return [];
   const at = new Set<number>();
   const pre = PREFIX.exec(w);
   if (pre) at.add(pre[1]!.length);
-  if (w.length >= 9 && w === w.toLowerCase()) for (let i = 3; i <= w.length - 3; i++) if (ENDING.test(w.slice(i))) at.add(i);
+  const floor = pre ? pre[1]!.length : -1;
+  if (w.length >= 9 && w === w.toLowerCase()) for (let i = 3; i <= w.length - 3; i++) if (ENDING.test(w.slice(i))) at.add(shifted(w, i, floor));
   // (and no piece between two breaks under three letters: "trans-fu-sion" keeps only its prefix break)
   const out: number[] = [];
   for (const i of [...at].filter((x) => x >= 3 && w.length - x >= 3).sort((x, y) => x - y)) if (i - (out.at(-1) ?? 0) >= 3) out.push(i);
@@ -78,6 +96,8 @@ export const softHyphens = (t: string): string => t.replace(/(?<![\p{L}\p{N}\u00
 
 /** A heading, a kicker, a label and a question's head are never hyphenated (design lead, 15 Dec). */
 export const HEADS = 'h1, h2, h3, h4, .lbl, .kick, .from, .q, .line-say, .eyebrow, .by, .meta';
+/** A table's cells and its heads: never hyphenated (a column wraps between words). */
+export const CELLS = 'table :is(th, td)';
 const UNIT_AFTER = new RegExp(`^ (?=${UNIT}(?![\\w/]))`);
 /** `glue` and `softHyphens` over every text of a laid-out page, in place (done on the page, not in the markup the notes are made from: the words in the markup stay as written).
  *  A number and its unit that stand in two elements ("<25" in bold, " kPa" after it) are joined across the two texts; an equation never breaks inside (every space in it holds). */
@@ -86,7 +106,8 @@ export function glueDom(root: Element): void {
   let before = '';
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const t = n.nodeValue ?? '', el = n.parentElement, inSvg = !!el?.closest('svg');
-    const head = !!el?.closest(HEADS);
+    // (a table's words never break inside a word either: a flag "Portal hyper-tension" in its narrow column, 15 Dec; a table's cell wraps between words)
+    const head = !!el?.closest(`${HEADS}, ${CELLS}`);
     let g = inSvg ? glue(t) : head ? glue(t) : softHyphens(glue(t));
     if (/\d$/.test(before) && UNIT_AFTER.test(g)) g = `\u00a0${g.slice(1)}`;
     if (el?.closest('.eq')) g = g.replace(/ /g, '\u00a0');

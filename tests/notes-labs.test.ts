@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
-import { labsHTML, labsCSS, LAB_KEYS } from '../src/ui/deck/notes-labs.ts';
+import { labsHTML, labsCSS, LAB_KEYS, LAB_SHARES, splitNumber } from '../src/ui/deck/notes-labs.ts';
 import { NOT_TEXTBOOK } from '../src/decks/say/textbook.ts';
 import { NOT_PLAIN } from '../src/decks/say/plain.ts';
 import { SCALE as SCALE_ANY } from '../src/ui/deck/from2d/table-marks.js';
@@ -22,7 +22,10 @@ ensureChartsBaked();
 
 const SCALE = SCALE_ANY as unknown as Record<string, [number, number, number[]]>;
 const slideWith = (keys: string[]): Slide => ({ tiles: { keys } } as unknown as Slide);
-const text = (h: string): string => h.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '|').replace(/\|+/g, '|').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+// (a result is three cells, its whole part, its fraction and its unit: read as the one reading "2.2 g/dL" it is)
+const joined = (h: string): string => h.replace(/<\/span><\/td><td class="lr ld[^"]*"><span class="n">/g, '').replace(/<\/span><\/td><td class="lr lu"><small>/g, '</span> <small>')
+  .replace(/<\/small><\/td>/g, '</small>').replace(/<\/span><\/td><td class="lr lu"><\/td>/g, '</span>');
+const text = (h: string): string => joined(h).replace(/<br>/g, ' ').replace(/<[^>]+>/g, '|').replace(/\|+/g, '|').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const FLUID = { asc: 5600, saag: 2.2, tp: 1.1, aalb: 0.6, salb: 2.8 };
 
 test('every laboratory reading has a tile to read its number, name and unit from', () => {
@@ -97,4 +100,28 @@ test('every talk: lab readings print once, as a table, in textbook words', { tim
   }
   assert.deepEqual(bad, []);
   assert.ok(tables > 20, `the talks print ${tables} lab tables`);
+});
+
+test('every result stands on its decimal point and its unit in one column: whole part right-aligned, fraction and unit left-aligned, the same column shares in every lab table (15 Dec)', () => {
+  assert.deepEqual(splitNumber('2.25'), { whole: '2', frac: '.25' });
+  assert.deepEqual(splitNumber('76'), { whole: '76', frac: '' });
+  assert.deepEqual(splitNumber('—'), { whole: '—', frac: '' });
+  assert.deepEqual(splitNumber('−1.5'), { whole: '−1', frac: '.5' });
+  const html = labsHTML(slideWith(['una', 'renin', 'hb', 'plt']), { una: 77, renin: 2.3, hb: 8.7, plt: 42, asc: 0 });
+  const rows = [...html.matchAll(/<tr><th scope="row">[\s\S]*?<\/tr>/g)].map((m) => m[0]);
+  assert.ok(rows.length >= 3, 'rows');
+  // (each row: a whole-part cell, a fraction cell, a unit cell, in this order, so the columns line up down the table)
+  for (const r of rows) assert.match(r, /<td class="lr lw[^"]*"><span class="n">[^<]*<\/span><\/td><td class="lr ld[^"]*"><span class="n">[^<]*<\/span><\/td><td class="lr lu">/, `three result cells: ${r.slice(0, 120)}`);
+  assert.match(html, /<th scope="col" class="lr" colspan="3">Result<\/th>/, 'one heading over the three');
+  // (the group titles span every cell)
+  const cells = (r: string): number => [...r.matchAll(/<t[dh]\b([^>]*)>/g)].reduce((n, m) => n + Number(/colspan="(\d+)"/.exec(m[1]!)?.[1] ?? 1), 0);
+  const head = /<thead><tr>[\s\S]*?<\/tr>/.exec(html)![0], title = /<tr class="lt">[\s\S]*?<\/tr>/.exec(html)![0];
+  assert.equal(cells(title), cells(head), 'a group title spans the whole head');
+  assert.equal(cells(rows[0]!), cells(head), 'a row has as many cells as the head');
+  // (the column shares: the same in every table that prints the same columns, and they add up)
+  for (const [k, w] of Object.entries(LAB_SHARES)) assert.equal(w.reduce((a, x) => a + x, 0), 100, `${k} shares add to 100`);
+  const col = (h: string): string => /<colgroup>[\s\S]*?<\/colgroup>/.exec(h)?.[0] ?? '';
+  assert.equal(col(labsHTML(slideWith(['una', 'renin']), { una: 77, renin: 2.3, asc: 0 })), col(labsHTML(slideWith(['una', 'renin']), { una: 80, renin: 4.8, asc: 0 })));
+  assert.equal([...col(html).matchAll(/<col /g)].length, cells(head), 'a column for each cell of a row');
+  assert.match(labsCSS('S'), /\.labs td\.ld \{[^}]*text-align: left/);
 });

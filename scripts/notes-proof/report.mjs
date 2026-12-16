@@ -13,15 +13,16 @@ const RULES = {
   clipped: 'Rule 8: a label cut by its own picture\'s edge',
   fonts: 'Rule 7: text set in a face the notes do not carry (the browser drew a fallback)',
   margin: 'Rule 6: text (a word, or a figure\'s own label) outside the sheet\'s safe margin',
+  heads: 'Rule 13: a head set under the type scale, or ending its last line on one word (title, kicker, label, section line, question, key line)',
   pending: 'A chart that printed its waiting words in place of its picture',
 };
 const at = (r) => (r ? `(${r.x0}, ${r.y0})` : '');
 
 /** The counts of one device's sheets. */
 export function counts(sheets) {
-  const c = { sheets: sheets.length, near: 0, holes: 0, balance: 0, cover: 0, figs: 0, margin: 0, ink: 0, clash: 0, initials: 0, pending: 0, plateNames: 0 };
+  const c = { sheets: sheets.length, near: 0, holes: 0, balance: 0, cover: 0, figs: 0, margin: 0, heads: 0, ink: 0, clash: 0, initials: 0, pending: 0, plateNames: 0 };
   for (const s of sheets) {
-    c.near += s.wordsNear.length; c.ink += s.onInk.filter((x) => !x.error).length; c.figs += s.figFaults.length; c.pending += s.pending.length; c.margin += s.margin?.length ?? 0;
+    c.near += s.wordsNear.length; c.ink += s.onInk.filter((x) => !x.error).length; c.figs += s.figFaults.length; c.pending += s.pending.length; c.margin += s.margin?.length ?? 0; c.heads += s.heads?.length ?? 0;
     c.initials += s.initials.filter((x) => x.faults.length).length; c.plateNames += s.onPlate.length; c.clash += s.clash?.length ?? 0;
     for (const h of s.holes ?? []) { if (h.balance) c.balance++; else if (h.cover) c.cover++; else c.holes++; }
   }
@@ -41,23 +42,23 @@ export function writeReport(run, out) {
   L.push('A figure\'s own caption is not held to rule 1. Names on a plate (tissue to its frame) are listed apart, not counted.'
     + ' Holes on the last sheet that reach the foot are listed as unbalanced columns.', '');
   L.push('Page pictures: `pages/<talk>-<device>-NN.jpg`; a sheet with faults also has `-marked.jpg`'
-    + ' (red: words too near; orange: name on a stroke; blue: hole; purple: figure, initial or chart fault).', '');
-  L.push('| Talk | Device | Sheets | Words near | Holes | Unbalanced end | Cover blanks | Figure faults | Names on strokes | Names overlap | Initials | Charts waiting | Capture misses |',
-    '|---|---|---|---|---|---|---|---|---|---|---|---|---|');
-  const total = { near: 0, holes: 0, balance: 0, cover: 0, figs: 0, ink: 0, clash: 0, initials: 0, pending: 0, misses: 0 };
+    + ' (red: words too near; orange: name on a stroke; blue: hole; purple: figure, initial or chart fault; green: a head).', '');
+  L.push('| Talk | Device | Sheets | Words near | Holes | Unbalanced end | Cover blanks | Figure faults | Names on strokes | Names overlap | Initials | Heads | Charts waiting | Capture misses |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+  const total = { near: 0, holes: 0, balance: 0, cover: 0, figs: 0, ink: 0, clash: 0, initials: 0, heads: 0, pending: 0, misses: 0 };
   for (const t of Object.values(run.talks)) {
     const miss = t.capture?.misses?.length ?? 0;
     total.misses += miss;
     for (const [dev, v] of Object.entries(t.devices ?? {})) {
-      if (v.error) { L.push(`| ${t.id} | ${dev} | FAILED: ${v.error.replace(/\|/g, '/')} | | | | | | | | | | ${miss} |`); continue; }
+      if (v.error) { L.push(`| ${t.id} | ${dev} | FAILED: ${v.error.replace(/\|/g, '/')} | | | | | | | | | | | ${miss} |`); continue; }
       const c = counts(v.sheets);
       for (const k of Object.keys(total)) if (k !== 'misses') total[k] += c[k];
-      const cells = [c.sheets, c.near, c.holes, c.balance, c.cover, c.figs, c.ink, c.clash, c.initials, c.pending, miss];
+      const cells = [c.sheets, c.near, c.holes, c.balance, c.cover, c.figs, c.ink, c.clash, c.initials, c.heads, c.pending, miss];
       L.push(`| ${t.id}${t.custom ? ' (custom)' : ''} | ${dev} | ${cells.join(' | ')} |`);
     }
   }
   const b = (k) => `**${total[k]}**`;
-  L.push(`| **All** | | | ${['near', 'holes', 'balance', 'cover', 'figs', 'ink', 'clash', 'initials', 'pending', 'misses'].map(b).join(' | ')} |`, '');
+  L.push(`| **All** | | | ${['near', 'holes', 'balance', 'cover', 'figs', 'ink', 'clash', 'initials', 'heads', 'pending', 'misses'].map(b).join(' | ')} |`, '');
   L.push('## Rules', '', ...Object.values(RULES).map((r) => `- ${r}`), '');
   for (const t of Object.values(run.talks)) {
     L.push(`## ${t.id}${t.custom ? ' (a talk of your own)' : ''}`, '');
@@ -93,6 +94,7 @@ export function writeReport(run, out) {
         for (const f of s.cut ?? []) rows.push(`- cut word: "${f.t}" at ${at(f.at)} runs ${f.by} mm past its box`);
         for (const f of s.widows ?? []) rows.push(`- widow: "${f.t}" alone on a paragraph's last line at ${at(f.at)} (in ${f.in})`);
         for (const f of s.fonts ?? []) rows.push(`- font: ${f.n} text(s) set in "${f.family}", a face the notes do not carry (first: "${f.first}")`);
+        for (const f of s.heads ?? []) rows.push(`- head: ${f.kind} "${f.text}" at ${at(f.at)}: ${f.faults.join('; ')}`);
         for (const f of s.pending) rows.push(`- chart waiting: "${f.words}" in ${f.title} at ${at(f.at)}`);
         if (s.noInk?.length) rows.push(`- (no ink grid on: ${s.noInk.join('; ')})`);
         if (s.onPlate?.length) rows.push(`- (names on a plate, not counted: ${s.onPlate.map((f) => `"${f.name}"`).join(', ')})`);

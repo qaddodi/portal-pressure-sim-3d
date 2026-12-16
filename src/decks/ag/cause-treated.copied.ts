@@ -29,7 +29,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "A high LSM often overestimates portal pressure in obesity, so ANTICIPATE-NASH, which adds the BMI, is used instead."
   ],
   [
-   "Two years after hepatitis C cure, his LSM has fallen from 15 to 9 kPa and his platelets have risen to 180K. " +
+   "Two years after hepatitis C cure, his LSM has fallen from {lsm@before} to {lsm@year2} and his platelets have risen to {plt@year2}. " +
     "He never decompensated. Has CSPH resolved, and what continues?",
    "Stiffness cannot say: Baveno VIII gives no non-invasive rule after cure in a patient who never decompensated (its cut-offs are for recompensated " +
     "patients), so the HVPG off carvedilol decides. HCC surveillance {fact:surveillance.every-6-months} continues in anyone who had cirrhosis. Sources: " +
