@@ -141,6 +141,7 @@ test('rules 10 to 12: overlapping texts, a word cut by its box, and a lone short
   assert.equal(widowLine([['a', 'b'], ['it']]), false, 'two lines are not judged');
   assert.equal(widowLine([['a'], ['b'], ['hepatic']]), false);
   assert.equal(widowLine([['a'], ['b'], ['c', 'd']]), false);
+});
 
 test('rule 13: a head is set on the type scale and never ends its last line on one word', async () => {
   const { HEAD_FLOOR_PT, headFaults } = await import('../scripts/notes-proof/checks.ts');

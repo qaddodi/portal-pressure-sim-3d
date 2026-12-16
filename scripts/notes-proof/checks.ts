@@ -308,6 +308,7 @@ export function widowLine(lines: readonly (readonly string[])[], max = 5): boole
   return last.length === 1 && last[0]!.replace(/[^\p{L}\p{N}]/gu, '').length <= max;
 }
 
+/**
  * Rule 13 (headings audit, 15 Dec 2026): every head, in every talk, is set on the type scale and ends on more than a word. A head is a title (h2), a kicker, a label, the section line over a
  * later question, a question's own line, or a key line. Two faults, each judged on the printed box: (a) its size is under the scale's own step for what it is (a review squeezed to fit once drew
  * its section line at 5.6 pt and its questions at 8.6 pt; the steps are notes-type.ts TYPE), (b) its last line is one word, where the head runs to two lines or more (the balance rule of
