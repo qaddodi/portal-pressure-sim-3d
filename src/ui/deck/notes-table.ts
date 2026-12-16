@@ -38,7 +38,7 @@ const markMm = (n: number | string | null | undefined): number => {
   const k = Math.min(2, Math.abs(Number(n)));
   return k === 0 || !Number.isFinite(k) ? textMm('•', PT.cell * 1.7) : k * (PT.arrow * ARROW_RATIO * (25.4 / 72)) + (k - 1) * ARROW_GAP_MM;
 };
-export const PT = { cell: 10.6, head: 7.6, site: 6.8, note: 7.6, arrow: 20, ref: 10.6 } as const;
+export const PT = { cell: 10.6, head: 7.6, site: 6.8, note: 7.6, arrow: 15, ref: 10.6 } as const;
 /** A summary table's columns, mm: the row names as wide as the longest (LABEL_MAX_MM at most, where they wrap), each column of numbers as wide as its widest row leaves at most
  *  EMPTY_MAX of it empty, and the table as wide as they add up to, never past the measure (design lead's A10 ruling, 14 Dec pm: tables at the width their content needs; set at the full
  *  measure, a table of three columns of arrows left each 90% empty). */

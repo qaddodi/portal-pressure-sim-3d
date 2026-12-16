@@ -422,8 +422,9 @@ export function columnAll(root: Element, stay = false): void {
  * column's edge, and each moved name's straight leader redrawn from its dot to the name's nearest side. `rightMm(y0, y1)` / `leftMm(y0, y1)`: how far a name may reach, mm from the figure's
  * left, between those heights (mm from its top): the words beside a plate.
  */
-export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number, pageWords = '', stay = false): void {
-  if (stay) stayOnPaper(svg, figMm, pageWords);
+export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number, pageWords = '', stay = false,
+  cut: Cut = NO_CUT): void {
+  if (stay) stayOnPaper(svg, figMm, pageWords, cut);
   else placeOnPaper(svg, figMm, rightMm, leftMm, pageWords);
   // (then every leader is seen on paper: seeAllLeaders)
   const vb = viewBoxOf(svg);
@@ -480,12 +481,21 @@ export function oneTextPerLine(svg: Element): void {
  * layNames staying put (PRINT_STAY): every name set on the one printed type scale where the app set it (printType), then the names that meet another slid along their leader, at most two
  * lines, or the less important left off (clearNames). No name is grown or shrunk to fit.
  */
-function stayOnPaper(svg: Element, figMm: number, pageWords: string): void {
+function stayOnPaper(svg: Element, figMm: number, pageWords: string, cut: Cut = NO_CUT): void {
   const vb = viewBoxOf(svg);
   if (!vb || !(figMm > 0) || !nameEls(svg).length) return;
   const unit = figMm / vb.w;
   printType(svg, unit);
-  clearNames(svg, picOf(svg, vb), pageWords, roomOf(vb, picOf(svg, vb), unit));
+  clearNames(svg, picOf(svg, vb), pageWords, cutRoom(roomOf(vb, picOf(svg, vb), unit), cut, unit));
+}
+
+/** How far a figure's drawing runs past the type area at each side, mm (a bled figure, notes-wrap.ts bleedOf): its names are kept inside the type area, only the drawing bleeds. */
+export interface Cut { l: number; r: number }
+export const NO_CUT: Cut = { l: 0, r: 0 };
+/** The names' room with the bled strip at each side taken off: no name stands in the margin or off the paper (owner, 15 Dec: "huge figures that bleed outside the paper", words in the type area). */
+export function cutRoom(room: Room, cut: Cut, unit: number): Room {
+  if (!(unit > 0)) return room;
+  return { ...room, x0: room.x0 + Math.max(0, cut.l) / unit, x1: room.x1 - Math.max(0, cut.r) / unit };
 }
 
 const r2 = (v: number): string => String(Math.round(v * 100) / 100);
@@ -621,6 +631,9 @@ export const CLEAR_LINES = 2;
 /** How far, in lines of a name, two names the page mentions are looked for a clear place before they are left met (CLEAR_LINES is the first reach). */
 export const FAR_LINES = 8;
 const CLEAR_STEP = 0.25;
+/** Names that meet or stand on one another's points are placed together, not one at a time: the most names looked for places at once, the directions each is tried in, the reach it grows by
+ *  (in its lines), the tries before the search lets go, and how much dearer moving a name that was not in the way is than one that was. */
+export const JOINT_MAX = 8, JOINT_DIRS = 24, JOINT_STEP = 0.5, JOINT_NODES = 20000, JOINT_BYSTANDER = 3;
 /** How far, in a name's lines, its leader and its words keep from the point another name names (the venule's leader grazing the arteriole's disc read as the arteriole's: design lead's N3, 15 Dec). */
 export const POINT_CLEAR = 0.6;
 /** The share of POINT_CLEAR a name's words keep from another name's point: a name beside the arteriole's tip read as the arteriole's (lobule Fig. 1a, design lead's N3 remainder). */
@@ -720,6 +733,15 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
   const minor = (i: number): number => (/^(?:hepatic )?lymph$|^lymphatic|^bile ductule$/i.test(structureOf(gs[i]!)) ? 1 : 0);
   const meet = (a: NameBox, b: NameBox): boolean => { const p = nameAir(a, b, pic.w); return a.x < b.x + b.w + p && b.x < a.x + a.w + p && a.y < b.y + b.h + p && b.y < a.y + a.h + p; };
   const leadOf = (i: number): Link | undefined => links.find((l) => l.name === i);
+  // (the leader a name now has, from its point to where it stands: the app's own, or the one drawn for it here)
+  const mine = new Map<number, { at: number; end: number }>();
+  const leaderOf = (j: number): [Pt, Pt] | null => { const l = leadOf(j); if (l) return ends[l.lead]!; const m = mine.get(j); return m ? ends[m.end]! : null; };
+  // (another name's leader runs through this box: a name never stands on a leader that is not its own)
+  const leaderThrough = (i: number, r: NameBox, free?: Set<number>): boolean => boxes.some((_, j) => {
+    if (j === i || off.has(j) || free?.has(j)) return false;
+    const l = leaderOf(j);
+    return !!l && through(l[0], l[1], r);
+  });
   // (the points the other names name, an organ's caption's excepted (a name may stand on an organ); one at its own point is its own)
   const fouled = (i: number, r: NameBox): number[] => {
     const a = anchors[i];
@@ -732,13 +754,18 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     });
   };
   const fouls = (i: number, r: NameBox): boolean => fouled(i, r).length > 0;
-  const fit = (i: number, r: NameBox, a: Pt, own: number | undefined): boolean => {
+  // (where each name stood once the type scale had set it and the room had taken it in: a name is looked for a place within CLEAR_LINES of its lines of that, never walked further by pass on pass)
+  let origin = boxes.map((b) => ({ ...b }));
+  const drift = (i: number, r: NameBox): number => Math.hypot(r.x + r.w / 2 - origin[i]!.x - origin[i]!.w / 2, r.y + r.h / 2 - origin[i]!.y - origin[i]!.h / 2) / (LINE_PITCH * r.f);
+  const fit = (i: number, r: NameBox, a: Pt, own: number | undefined, reach = CLEAR_LINES): boolean => {
+    if (drift(i, r) > reach + 0.01) return false;
     if (!within(r, room)) return false;
     if (a.x >= r.x && a.x <= r.x + r.w && a.y >= r.y && a.y <= r.y + r.h) return false;
     if (boxes.some((o, j) => j !== i && !off.has(j) && meet(r, o))) return false;
     const e = nearOn(a, r);
     if (ends.some((l, j) => j !== own && crosses(a, e, l[0], l[1]))) return false;
     if (boxes.some((o, j) => j !== i && !off.has(j) && through(a, e, o))) return false;
+    if (leaderThrough(i, r)) return false;
     return !fouls(i, r);
   };
   const slide = (i: number): { dx: number; dy: number } | null => {
@@ -774,7 +801,7 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     const line = LINE_PITCH * b.f, own = leadOf(i)?.lead;
     for (let k = 1; k <= FAR_LINES / CLEAR_STEP; k++) for (let q = 0; q < 24; q++) {
       const d = k * CLEAR_STEP * line, t = (q * Math.PI) / 12, m = { dx: d * Math.cos(t), dy: d * Math.sin(t) };
-      if (fit(i, { ...b, x: b.x + m.dx, y: b.y + m.dy }, a, own)) return m;
+      if (fit(i, { ...b, x: b.x + m.dx, y: b.y + m.dy }, a, own, FAR_LINES)) return m;
     }
     return null;
   };
@@ -788,9 +815,25 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     const e = nearOn(a, b), link = leadOf(i);
     // (its own leader now ends on its new edge; a name the app drew no leader for takes one from the point it names, in its ink, where that point is now off it)
     if (!link) {
+      // (a name moved again keeps the one leader it was given: its end on the name goes to the new edge, or the leader goes where the name now stands at its point)
+      const had = mine.get(i);
+      if (had != null) {
+        const lead = added[had.at]!;
+        if (Math.hypot(e.x - a.x, e.y - a.y) < 0.5 * b.h) {
+          added.splice(had.at, 1);
+          ends[had.end] = [{ ...a }, { ...a }];
+          mine.delete(i);
+          for (const m of mine.values()) if (m.at > had.at) m.at--;
+          return;
+        }
+        lead.setAttribute('x2', r1(e.x)); lead.setAttribute('y2', r1(e.y));
+        ends[had.end] = [{ ...a }, e];
+        return;
+      }
       if (Math.hypot(e.x - a.x, e.y - a.y) < 0.5 * b.h) return;
       const lead = make(svg, 'line', { x1: r1(a.x), y1: r1(a.y), x2: r1(e.x), y2: r1(e.y), stroke: nameInk(g), 'stroke-width': '1', 'stroke-linecap': 'round', 'data-cleared': '',
         'data-for': String(i) });
+      mine.set(i, { at: added.length, end: ends.length });
       added.push(lead);
       ends.push([{ ...a }, e]);
       return;
@@ -801,9 +844,102 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     const p = leadPaint(el);
     swap.set(el, make(svg, 'line', { x1: r1(from.x), y1: r1(from.y), x2: r1(e.x), y2: r1(e.y), stroke: p.color, 'stroke-width': p.w, 'stroke-linecap': 'round', opacity: p.op }));
   };
+  // (names that meet, or stand on another's point, are placed together: see JOINT_* and `together`)
+  const together = (seed: number[]): boolean => {
+    const line = (i: number): number => LINE_PITCH * boxes[i]!.f;
+    const gapTo = (a: NameBox, b: NameBox): number => Math.hypot(Math.max(0, a.x - b.x - b.w, b.x - a.x - a.w), Math.max(0, a.y - b.y - b.h, b.y - a.y - a.h));
+    // (how far a name of the set may be looked for a place: the nearest clear place first, within CLEAR_LINES of its lines if there is one, else as far as FAR_LINES)
+    const most = FAR_LINES;
+    // (the names that may move: those in the way and, nearest first, the ones around them that could make room; a name with no point to lead from is never moved)
+    const movable = seed.filter((i) => !!anchors[i] && !off.has(i));
+    const near = boxes.map((b, i) => [i, Math.min(...seed.map((k) => gapTo(b, boxes[k]!)))] as const)
+      .filter(([i, d]) => !!anchors[i] && !off.has(i) && !seed.includes(i) && d <= CLEAR_LINES * line(i) && !organCaption(gs[i]!)).sort((p, q) => p[1] - q[1]);
+    for (const [i] of near) if (movable.length < JOINT_MAX) movable.push(i);
+    if (!movable.length) return false;
+    const free = new Set(movable);
+    const own = (i: number): number | undefined => leadOf(i)?.lead ?? mine.get(i)?.end;
+    const mineEnds = new Set(movable.flatMap((i) => (own(i) != null ? [own(i)!] : [])));
+    // (alone: inside the room, off its own point, clear of every name that stays and of every leader that stays, its leader through no name that stays, no other name's point near it)
+    const alone = (i: number, r: NameBox): boolean => {
+      const a = anchors[i]!;
+      if (!within(r, room) || (a.x >= r.x && a.x <= r.x + r.w && a.y >= r.y && a.y <= r.y + r.h)) return false;
+      if (boxes.some((o, j) => j !== i && !free.has(j) && !off.has(j) && meet(r, o))) return false;
+      const e = nearOn(a, r);
+      if (ends.some((l, j) => !mineEnds.has(j) && crosses(a, e, l[0], l[1]))) return false;
+      if (boxes.some((o, j) => j !== i && !free.has(j) && !off.has(j) && through(a, e, o))) return false;
+      if (leaderThrough(i, r, free)) return false;
+      return !fouls(i, r);
+    };
+    // (two of the names placed together: apart, their leaders crossing nothing and passing through neither name)
+    const apart = (i: number, r: NameBox, j: number, o: NameBox): boolean => {
+      if (meet(r, o)) return false;
+      const a = anchors[i]!, p = anchors[j]!, e = nearOn(a, r), q = nearOn(p, o);
+      return !crosses(a, e, p, q) && !through(a, e, o) && !through(p, q, r);
+    };
+    // (every place each name may stand, by how far it is from where the type scale set it)
+    type Cand = { r: NameBox; cost: number; id: number };
+    let ids = 0;
+    const cands = new Map<number, Cand[]>();
+    for (const i of movable) {
+      const b = origin[i]!, a = anchors[i]!, ln = line(i), cx = b.x + b.w / 2, cy = b.y + b.h / 2, len = Math.hypot(cx - a.x, cy - a.y), reach = seed.includes(i) ? most : CLEAR_LINES;
+      const dirs: [number, number][] = [];
+      for (let q = 0; q < JOINT_DIRS; q++) dirs.push([Math.cos((q * 2 * Math.PI) / JOINT_DIRS), Math.sin((q * 2 * Math.PI) / JOINT_DIRS)]);
+      if (len > 0.5 * b.h) dirs.unshift([(cx - a.x) / len, (cy - a.y) / len], [-(cx - a.x) / len, -(cy - a.y) / len]);
+      const far = dirs.filter((_, q) => q % 2 === 0 || q < 2);
+      const out: Cand[] = [], seen = new Set<string>();
+      const add = (r: NameBox): void => {
+        const key = `${Math.round(r.x * 10)} ${Math.round(r.y * 10)}`;
+        if (seen.has(key) || !alone(i, r)) return;
+        seen.add(key);
+        out.push({ r, cost: drift(i, r), id: ids++ });
+      };
+      add({ ...b });
+      add({ ...boxes[i]! });
+      for (let k = 1; k * CLEAR_STEP <= reach + 1e-9; k += k * CLEAR_STEP >= CLEAR_LINES ? 2 : 1) {
+        const d = k * CLEAR_STEP * ln;
+        for (const [ux, uy] of k * CLEAR_STEP > CLEAR_LINES ? far : dirs) add({ ...b, x: b.x + ux * d, y: b.y + uy * d });
+      }
+      out.sort((p, q) => p.cost - q.cost);
+      cands.set(i, out);
+    }
+    const order = [...movable].sort((p, q) => cands.get(p)!.length - cands.get(q)!.length);
+    // (the nearest places first: each level of reach, the cheapest set of places that stand apart; a name that was not in the way is dear to move)
+    const memo = new Map<number, boolean>();
+    const compatible = (i: number, c: Cand, j: number, d: Cand): boolean => {
+      const key = c.id < d.id ? c.id * 65536 + d.id : d.id * 65536 + c.id;
+      let ok = memo.get(key);
+      if (ok === undefined) { ok = apart(i, c.r, j, d.r); memo.set(key, ok); }
+      return ok;
+    };
+    for (const reach of [1, CLEAR_LINES, 4, FAR_LINES].filter((r) => r <= most + 1e-9)) {
+      let best: Cand[] | null = null, bestCost = Infinity, nodes = 0;
+      const pick: Cand[] = [];
+      const go = (n: number, cost: number): void => {
+        if (cost >= bestCost || nodes > JOINT_NODES) return;
+        if (n === order.length) { best = [...pick]; bestCost = cost; return; }
+        const i = order[n]!, lim = seed.includes(i) ? reach : Math.min(reach, CLEAR_LINES);
+        for (const c of cands.get(i)!) {
+          if (c.cost > lim + 1e-9) break;
+          nodes++;
+          const add = c.cost * (seed.includes(i) ? 1 : JOINT_BYSTANDER);
+          if (cost + add >= bestCost) break;
+          if (pick.every((d, m) => compatible(i, c, order[m]!, d))) { pick[n] = c; go(n + 1, cost + add); pick.length = n; }
+        }
+      };
+      go(0, 0);
+      if (best) {
+        const chosen = best as Cand[];
+        order.forEach((i, n) => { const r = chosen[n]!.r, b = boxes[i]!; if (Math.abs(r.x - b.x) > 0.01 || Math.abs(r.y - b.y) > 0.01) move(i, { dx: r.x - b.x, dy: r.y - b.y }); });
+        return true;
+      }
+    }
+    return false;
+  };
   // (a name the type scale took past the figure's box, or into its edge's air, comes back wholly inside it, its leader with it: slid inward along its leader where it has one, else
   // straight in (a caption along its organ); the Sites and HVPG figures printed "STOMAC", "KIDNE", "SPLEEI" at their right edge, 15 Dec)
   boxes.forEach((b, i) => { const d = inward(b, room, anchors[i]); if (d) move(i, d); });
+  origin = boxes.map((b) => ({ ...b }));
+  const jointTried = new Set<string>();
   for (let pass = 0; pass < 4 * all.length; pass++) {
     let pair: [number, number] | null = null;
     for (let i = 0; i < boxes.length && !pair; i++) for (let j = i + 1; j < boxes.length; j++) {
@@ -812,6 +948,20 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
       break;
     }
     if (!pair) break;
+    // (first, the names in the way of each other placed together, each within CLEAR_LINES of where the type scale set it; only where that finds no place for them, one at a time as below)
+    const key = `${pair[0]} ${pair[1]}`;
+    if (!jointTried.has(key)) {
+      jointTried.add(key);
+      const set = new Set<number>(pair);
+      for (let grew = true; grew && set.size < JOINT_MAX;) {
+        grew = false;
+        for (const k of [...set]) boxes.forEach((o, j) => {
+          if (set.has(j) || off.has(j) || set.size >= JOINT_MAX) return;
+          if (meet(boxes[k]!, o) || fouled(k, boxes[k]!).includes(j) || fouled(j, o).includes(k)) { set.add(j); grew = true; }
+        });
+      }
+      if (together([...set])) continue;
+    }
     const order = [...pair].sort((a, b) => Number(kept[a]) - Number(kept[b]) || rank(a) - rank(b) || b - a);
     // (along its leader first, either name; then, before one is left off, any way within the same two lines, its leader drawn to where it stands)
     const tried = order.map((i) => [i, slide(i)] as const).find(([, d]) => !!d) ?? order.map((i) => [i, stepOff(i)] as const).find(([, d]) => !!d);
@@ -825,10 +975,13 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
   // less (a name with no reading beside a reading) and that the words do not mention is left off; two alike both stay)
   boxes.forEach((b, i) => {
     if (off.has(i) || !fouls(i, b)) return;
+    if (together([i, ...fouled(i, b)])) return;
     const d = stepOff(i);
     if (d) { move(i, d); return; }
     for (const j of fouled(i, b)) {
-      const less = rank(i) < rank(j) ? i : rank(j) < rank(i) ? j : minor(i) > minor(j) ? i : minor(j) > minor(i) ? j : -1;
+      // (of two alike, neither says less: the name whose words stand on the other's point goes, unless the page mentions it or both are readings, which are left met)
+      const alike = rank(i) < 2 && rank(j) < 2;
+      const less = rank(i) < rank(j) ? i : rank(j) < rank(i) ? j : minor(i) > minor(j) ? i : minor(j) > minor(i) ? j : alike ? i : -1;
       if (less >= 0 && !kept[less]) off.add(less);
       if (off.has(i)) return;
     }

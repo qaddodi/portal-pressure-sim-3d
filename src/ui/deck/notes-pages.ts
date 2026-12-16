@@ -13,7 +13,7 @@
 
 import { CREDIT } from '../shell/words.ts';
 import { readMetric, readPlace } from '../layout-snap.ts';
-import { PRINT_STAY, columnAll, layNames } from './figures/names-dom.ts';
+import { type Cut, NO_CUT, PRINT_STAY, columnAll, layNames } from './figures/names-dom.ts';
 import { finishSheets } from './notes-end.ts';
 import { featherSheets } from './notes-feather.ts';
 import { holdPictures } from './notes-hold.ts';
@@ -365,9 +365,6 @@ export interface Try extends Knobs {
   runOn?: boolean;
   /** false: no figure bleeds in this version (a figure kept inside the type area where a bled one leaves the sheet worse) */
   bleed?: boolean;
-  /** a plate's key line is set across the whole measure, not the 150 mm it is set at: two lines where three stood balanced over the left half of the sheet, the paper to their right blank
-   *  (Sites 1, 15 Dec: "upper right quadrant ... lots of empty space"), and the figure that much higher */
-  keyFull?: boolean;
   /** a plate's title and key line stand in the words' column beside the figure, which rises to the plate's top (plateEls sideHead): a figure as tall as its block's whole height, not under its head */
   sideHead?: boolean;
 }
@@ -385,8 +382,6 @@ export const TRIES: readonly Try[] = [
   { scale: 1, spill: true, runOn: true }, { scale: 0.86, spill: true, runOn: true },
   // (and the versions again with no figure bled, where a bled one leaves the sheet worse)
   { scale: 1, spill: true, bleed: false }, { scale: 0.86, spill: true, bleed: false }, { scale: 1.16, spill: true, bleed: false },
-  // (and with each plate's key line across the whole measure (Try.keyFull))
-  { scale: 1, spill: true, keyFull: true }, { scale: 1.16, spill: true, keyFull: true }, { scale: 0.86, spill: true, keyFull: true }, { scale: 1, spill: true, snug: false, keyFull: true },
   // (and the title and key line beside the figure, which then rises to the block's top (Try.sideHead))
   { scale: 1, spill: true, sideHead: true, snug: false }, { scale: 1.16, spill: true, sideHead: true, snug: false }, { scale: 1.32, spill: true, sideHead: true },
 ];
@@ -866,7 +861,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (design lead's ruling, 14 Dec pm: the waiting figure shrinks to its floor; one that cannot fit even there waits, as before))
     // (one set to wait for the head of the next column while the words fill this one (balance's `defer`) lets them by)
     while (held.length && !early.has(held[0]!) && held[0]!.from !== unit.from && fitHere(held[0]!)) held.shift();
-    if (held.length && !early.has(held[0]!) && held[0]!.from !== unit.from && !next()) return unit;
+    // (but text never waits for a figure (design lead, 15 Dec, the journal float rule): where the region has a next column, the chart that waits will head it, so the next block's
+    // heading and words fill the foot of this one first rather than leave it blank (Mohammad, 16 Dec, tips-doppler p5 and Ascites p1: "empty!!!!!"; the model's Letter column
+    // feet, 16 Dec: 61 of the 250 short columns stood over a chart that waited while the next block could not go ahead of it). Its own figures wait behind the chart, in order.
+    // At a region's last column the chart still heads the next sheet before anything of another block.)
+    if (held.length && !early.has(held[0]!) && held[0]!.from !== unit.from && !runAhead() && !next()) return unit;
     let u = unit;
     for (;;) {
       const fresh1 = empty();
@@ -909,6 +908,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     }
   }
 
+  /** Whether the next block's words may fill the foot of this column while a chart waits for the head of the next: the region has a next column, empty, that the chart fits. */
+  const runAhead = (): boolean => {
+    const nx = col.nextElementSibling as HTMLElement | null;
+    return !!nx && !nx.children.length && !empty();
+  };
   /** The figures laid to wait for the head of the next column while the words after them fill this one (relay's `defer`). */
   let early = new Set<Unit>();
   /** Lays `us` again in the current region at `h` mm of height (null: the room the sheet leaves it): true when they all fit in its columns, none running over. `defer`: the figures and
@@ -1017,7 +1021,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const svgOf = (e: HTMLElement): HTMLElement | null => (e.tagName.toLowerCase() === 'svg' ? e : kidsOf(e).map(svgOf).find(Boolean) ?? null);
     const svgEl = svgOf(s.fig) ?? undefined, bleedW0 = Math.min(figWMax(page.w, share), figShare(page.h) * s.aspect);
     // (names stop the bleed where they stop: text keeps the type area, only the drawing goes into the margin)
-    const bleed = big || t.bleed === false ? 0 : bleedOf(freeEdge(svgEl, side), bleedW0, o.box.pad[1], freeEdge(svgEl, side, 'names'));
+    const bleed = big || t.bleed === false ? 0 : bleedOf(freeEdge(svgEl, side), bleedW0);
     const pw = page.w + bleed;
     // (a hero is as tall as HERO_SHARE of the room and never made smaller by a version's scale: it is the page's picture)
     // (a group of tall panels, a 2 x 2 of a figure and its monitor, is as tall as GROUP_TALL_SHARE of the page where that lets it span the measure: at a hero's height it stood in the middle with
@@ -1031,7 +1035,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (!big && minH > full + 1e-6) return fail();
     const want = s.hero ? full : Math.max(Math.min(full * t.scale, big ? full : (headBeside ? SIDE_FIG_SHARE : MAX_FIG_SHARE) * page.h, figWMax(pw, share) / s.aspect), minH);
     // (the head first, alone, to know what height is left for the figure)
-    const trial = plateEls(s, plateOf(rows, s.aspect, pw, want, s.key, share, s.cap, bleed), side, bleed, t.keyFull === true, headBeside);
+    const trial = plateEls(s, plateOf(rows, s.aspect, pw, want, s.key, share, s.cap, bleed), side, bleed, headBeside);
     b.append(trial.plate);
     drop(trial.body);
     const can = avail - mm(readMetric(b, 'offsetHeight')) - PLATE_GAP_MM - (s.key ? (s.cap ? captionMm(s.cap, Math.min(figWMax(pw, share), want * s.aspect) - bleed) : KEY_MM) : 0) - FIT_MM;
@@ -1053,7 +1057,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // (the plate rule: names never under 6.5 pt, lines beside never past 112 mm; a figure that cannot keep both goes in a column (plateHolds). A hero or a group spans the page)
       if (!big && !plateHolds(g.figW, Math.max(0, ...rows), pw, s.floorW)) return null;
       const build = (): ReturnType<typeof plateEls> => {
-        const e = plateEls(s, g, side, bleed, t.keyFull === true, headBeside);
+        const e = plateEls(s, g, side, bleed, headBeside);
         // (a chart beside the figure keeps a column's width)
         e.text.style.setProperty('--col', `${colOf(page.w).toFixed(2)}mm`);
         for (const k of kidsOf(b)) drop(k);
@@ -2066,6 +2070,19 @@ function pageWords(fig: Element, seen: Map<Element, string>): string {
   seen.set(sheet, said);
   return said;
 }
+/** How far a figure runs past the type area, mm, at the side it bleeds: a plate's (plateEls `data-bleed` on its body: a plate at the right bleeds right, any other left), or any figure that
+ *  says it itself (`data-bleed` mm and `data-bleed-side` l or r on its `figure.fig`: a column figure grown past its outer column into the margin, COLUMN_BLEED_MM). None otherwise. */
+export function bledCut(el: Element | null | undefined): Cut {
+  if (!el) return NO_CUT;
+  const own = el.getAttribute('data-bleed-side');
+  if (own === 'l' || own === 'r') {
+    const b = Number(el.getAttribute('data-bleed')) || 0;
+    return b > 0 ? (own === 'r' ? { l: 0, r: b } : { l: b, r: 0 }) : NO_CUT;
+  }
+  const bl = hasCls(el, 'plate-body') ? Number(el.getAttribute('data-bleed')) || 0 : 0;
+  if (!(bl > 0)) return NO_CUT;
+  return el.parentElement && hasCls(el.parentElement, 'at-r') ? { l: 0, r: bl } : { l: bl, r: 0 };
+}
 /** Every figure's names grown toward a print size now that its printed width is known (grow.ts; the outside reviews, 13 Dec: names printed at 2.5 to 3.9 pt). Beside a plate's words a name
  *  never reaches past where the words start: the figure's right on a plate at the left, its left on one at the right. */
 function growAll(root: HTMLElement, seen = new Map<Element, string>()): void {
@@ -2074,9 +2091,11 @@ function growAll(root: HTMLElement, seen = new Map<Element, string>()): void {
     const svg = elKids(k)[0], figMm = pxMm(readMetric(k, 'clientWidth'));
     const body = k.parentElement?.parentElement, edge = body && hasCls(body, 'plate-body') ? wordsEdge(body) : [];
     const beside = (y0: number, y1: number): { w: number; r: boolean }[] => edge.filter((e) => e.top < y1 && e.top + e.h > y0);
+    // (a figure that says its own bleed (a column figure grown past its column) is read before its plate's)
+    const cut = k.parentElement?.getAttribute('data-bleed-side') ? bledCut(k.parentElement) : bledCut(body);
     if (svg) {
       layNames(svg, figMm, (y0, y1) => Math.min(figMm, ...beside(y0, y1).filter((e) => !e.r).map((e) => e.w)),
-        (y0, y1) => Math.max(0, ...beside(y0, y1).filter((e) => e.r).map((e) => figMm - e.w)), pageWords(k, seen), PRINT_STAY);
+        (y0, y1) => Math.max(0, ...beside(y0, y1).filter((e) => e.r).map((e) => figMm - e.w)), pageWords(k, seen), PRINT_STAY, cut);
     }
   }
 }

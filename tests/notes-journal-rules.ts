@@ -217,4 +217,22 @@ export function headWords(t: Laid): string[] {
   return out;
 }
 
-export const RULES = { figureWhole, captionGap, sourcesKept, questionsKept, caseClear, noStub, oneInitial, tableMeasure, pageBlank, noLoneColumn, headWords } as const;
+/** Text never waits for a figure, past a block's end too (Mohammad, 16 Dec, tips-doppler p5 and Ascites p1: "empty!!!!!"): a column that is not its region's last never ends over
+ *  FOOT_ROOM_MM of blank while the next column opens with a figure that waited for its head and the next block's words follow that figure there; they fill this column's foot first. */
+export const FOOT_ROOM_MM = 16;
+const pictureOnly = (e: El | undefined): boolean => !!e && (isFig(e) || (e.tagName === 'div' && has(e, 'top') && e.children.length > 0
+  && e.children.some(isFig) && e.children.every((k) => isFig(k) || (k.tagName === 'div' && has(k, 'eqs')))));
+export function wordsPastFigure(t: Laid): string[] {
+  const out: string[] = [];
+  t.sheets.forEach((s, i) => {
+    for (const r of regions(s)) r.children.forEach((c, j) => {
+      const nx = r.children[j + 1];
+      if (!nx || !pictureOnly(head(nx)) || !nx.children.slice(1).some((f) => f.children.some((k) => !pictureOnly(k)))) return;
+      const left = mm(r.clientHeight) - c.children.reduce((a, x) => a + mm(x.offsetHeight), 0);
+      if (c.children.length && left > FOOT_ROOM_MM) out.push(`${where(t, i)}: a column ends over ${left.toFixed(0)} mm of blank while the next opens with a waiting figure and the words after it`);
+    });
+  });
+  return out;
+}
+
+export const RULES = { wordsPastFigure, figureWhole, captionGap, sourcesKept, questionsKept, caseClear, noStub, oneInitial, tableMeasure, pageBlank, noLoneColumn, headWords } as const;

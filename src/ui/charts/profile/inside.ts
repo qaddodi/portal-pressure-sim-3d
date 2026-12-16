@@ -5,7 +5,7 @@
 import type { ChartCtx } from '../Chart.tsx';
 import type { Frame, Shape } from '../scene.ts';
 import { placeBrackets, BR_PAD, BR_GAP } from './layout.generated.js';
-import { profileGeo, numberSides, placePills, placeLineNames, clearOfReadings, twAt, fitType, type Goal, type Prof, type ProfilePlan, type Span } from './model.ts';
+import { heightFor, profileGeo, numberSides, placePills, placeLineNames, clearOfReadings, twAt, fitType, type Goal, type Prof, type ProfilePlan, type Span } from './model.ts';
 import { profileFrame } from './frame.ts';
 import type { View } from './glide.ts';
 import { vesselShapes, vesselScale, NAME_ROOM } from './vessel.ts';
@@ -25,7 +25,7 @@ export function planInside(w: number, h: number, f: number, goal: Goal, hl: Prof
   const G = { ...G0, brY: (k: number) => at[k] ?? G0.brY(k) };
   const names = clearOfReadings(placeLineNames(G, tw, goal, hl, bf, sides, null, bfName, pills), G, goal, hl, bf, sides);
   const size = `${Math.round(w)}x${Math.round(h)}|${f.toFixed(3)}|${spans.map(([k]) => k).join()}|inside`;
-  return { size, w, h, f, tw, G, goal, hl, bf, spans, sides, pills: null, names, bfName, rows: at } as ProfilePlan & { rows: number[] };
+  return { size, w, h, f, tw, G, goal, hl, bf, spans, sides, pills: null, names, bfName, rows: at, placed: rows != null } as ProfilePlan & { rows: number[]; placed: boolean };
 }
 
 // (the 2D layout's placer, its `prev` typed as the rows it takes)
@@ -92,4 +92,21 @@ export function belowFrame(plan: ProfilePlan, view: View, c: ChartCtx): Frame {
   const line = vesselShapes(view.shown.v, { xs, slot: G.slot, y0: top - NAME_ROOM, h: NAME_ROOM + th, k: vesselScale(plan.w) }, c.look, c.pal.tok('text'), c.pal.tok('surface'));
   shapes.splice(unclipAt >= 0 ? unclipAt : shapes.length, 0, ...line);
   return { ...bare, h, shapes };
+}
+
+/** The type of the ladder on paper, px at its 420 px layout: the card's own floor. A column's width then prints it larger than the same picture set narrower (a chart that stands at 77% of its column
+ *  prints its 13.6 px words at 6.6 pt; at the whole column 12 px prints 7.5 pt), and the shorter picture it makes fits the room beside a figure at the column's whole width. */
+export const PAPER_TYPE = 12;
+/** The chart as the page prints it: the brackets stand inside the plot at its foot, not in a band under it, and the type is the card's floor, so the
+ *  picture is as short as it can be with every bracket
+ *  clear. A printed ladder stands beside a figure, in the room the figure's height leaves, and the band under its plot kept it from the column's
+ *  width, indented from the words above it (Sites 1, 16 Dec,
+ *  "empty space", five times). The shortest box in which every bracket finds a clear place: not on the line, a number or a name. Null where none does (the card's own plan then stands). */
+export function planOnPaper(w: number, h: number, _f: number, goal: Goal, hl: Prof | null, bf: Prof | null, spans: Span[], bfName: string): ProfilePlan | null {
+  const f = PAPER_TYPE, hh = heightFor(w, f, spans, h > 0 ? h : undefined), need = Math.ceil(profileGeo(w, 0, f, twAt(f), true, spans).need);
+  for (let y = need; y <= hh; y += 2) {
+    const p = planInside(w, y, f, goal, hl, bf, spans, bfName) as (ProfilePlan & { placed: boolean }) | null;
+    if (p?.placed) return p;
+  }
+  return null;
 }

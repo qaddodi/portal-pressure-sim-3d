@@ -10,8 +10,9 @@ export interface Grow { k: number; dx: number; dy: number }
 
 /** The size a name's smallest letters are grown toward on paper, pt: the one printed type scale's (PRINT_NAME_PT, design lead 15 Dec 2026), never a second size, */
 const PT_MM = 25.4 / 72;
-export const NAME_PT = 7;
-/** A name within this share of NAME_PT is at size and is not grown: an organ's caption set at PRINT_CAPTION_PT (6.5 pt) keeps it. */
+/** 8 pt, the caption's own size (TYPE.note): a label in a figure is never smaller than the words under it (owner, 16 Dec 2026: "bigger font for those please", HVPG Figs 2, 3 and 5). */
+export const NAME_PT = 8;
+/** A name within this share of NAME_PT is at size and is not grown: an organ's caption set at PRINT_CAPTION_PT keeps it. */
 const AT_SIZE = 1.08;
 /** The growth that takes a name `f` units high, printed at `unitMm` mm a unit, to NAME_PT: 1 for a name already at its size on the type scale, never past GROW_MAX. */
 const toSize = (f: number, unitMm: number, pt = NAME_PT): number => { const k = (pt * PT_MM) / (f * unitMm); return k <= AT_SIZE ? 1 : Math.min(GROW_MAX, k); };
@@ -492,7 +493,7 @@ export const columnK = (f: number, unitMm: number, pt = NAME_PT): number => (uni
  * width; an organ's caption at PRINT_CAPTION_PT in tracked capitals. Nothing grows to fill space and nothing shrinks to fit: a name that then meets another is slid along its leader or
  * left off (names-dom.ts clearNames).
  */
-export const PRINT_NAME_PT = 7, PRINT_CAPTION_PT = 6.5;
+export const PRINT_NAME_PT = NAME_PT, PRINT_CAPTION_PT = 7.6;
 /** A numbered marker (the figure's step numbers, and the same in the words: handout.ts `.mk`) on paper: a disc this wide, mm, its numeral this size, pt (notes-type.ts TYPE.micro). */
 export const MARK_MM = 3.6, MARK_PT = 6.4;
 /** A caption's tracking, a share of its size, and the pitch of a name's lines, in its size. */

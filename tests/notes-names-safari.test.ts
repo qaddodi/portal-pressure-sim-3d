@@ -7,7 +7,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
-import { columnAll, layNames, PRINT_STAY, POINT_CLEAR, LEAD_NEED } from '../src/ui/deck/figures/names-dom.ts';
+import { PRINT_CAPTION_PT, PRINT_NAME_PT } from '../src/ui/deck/figures/grow.ts';
+import { columnAll, layNames, PRINT_STAY, POINT_CLEAR, LEAD_NEED, STUB, CLEAR_LINES, FAR_LINES } from '../src/ui/deck/figures/names-dom.ts';
 import { readFileSync } from 'node:fs';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 
@@ -207,7 +208,7 @@ const cross = (a: number[], b: number[], c: number[], d: number[]): boolean => {
 };
 const isCaption = (g: E): boolean => /^[A-Z]{4,}( [A-Z]+)*$/.test(deep(g.children.find((t) => t.tagName === 'text' && !t.children.some((r) => r.getAttribute('stroke') != null)) ?? g).trim());
 
-test('every printed figure is set on one type scale (design lead, 15 Dec 2026): every name and value 7 pt, every caption 6.5 pt, whatever the print width; no name grown or shrunk; a name that met another slid at most two lines along its leader or left off; no two leaders cross; no zero drop', () => {
+test('every printed figure is set on one type scale (design lead, 15 Dec 2026): every name and value PRINT_NAME_PT, every caption PRINT_CAPTION_PT, whatever the print width; no name grown or shrunk; a name that met another slid at most two lines along its leader or left off; no two leaders cross; no zero drop', () => {
   let judged = 0;
   for (const name of TYPE_CAPTURES) for (const mm of [70, 90, 110, 160]) {
     const { svg, root } = captured(name);
@@ -225,15 +226,21 @@ test('every printed figure is set on one type scale (design lead, 15 Dec 2026): 
       const runs = g.children.filter((t) => t.tagName === 'text').flatMap((t) => (t.children.length ? t.children : [t]));
       for (const r of runs) {
         const pt = (Number(r.getAttribute('font-size')) * unit) / PT;
-        assert.ok(pt >= 6.5 - 0.02 && pt <= 7.2, `${where}: "${deep(r)}" prints at ${pt.toFixed(2)} pt`);
+        assert.ok(pt >= PRINT_CAPTION_PT - 0.02 && pt <= PRINT_NAME_PT + 0.2, `${where}: "${deep(r)}" prints at ${pt.toFixed(2)} pt`);
         if (!isCaption(g)) sizes.add(Math.round(pt * 100) / 100);
       }
       for (const t of g.children.filter((t) => t.tagName === 'text' && !t.children.some((r) => r.getAttribute('stroke') != null))) {
         assert.ok(!/(^|\s)[+\u2212-]?0(\.0)?\s*(mmHg\s*)?(drop|above|below|vs)\b/.test(deep(t)), `${where}: no zero change prints ("${deep(t)}")`);
       }
-      // (where it stands: within two of its lines of where the app set it)
+      // (where it stands: within CLEAR_LINES of its lines of where the app set it; where the figure has no clear place that near (names the type scale made wider than the room round a crowded point
+      // has), at the nearest clear one, never past FAR_LINES, with a leader that runs from its point to it: a name is moved off its place, not left off (owner, 15 Dec 2026: "every element"))
       const [bx, by, bw, bh] = before.get(g)!.split(' ').map(Number) as [number, number, number, number], b = standsAt(g), f = Number(g.getAttribute('data-name')!.split(' ')[4]);
-      assert.ok(gap(b, { x: bx, y: by, w: bw, h: bh }) <= 2 * 1.25 * f + 0.5, `${where}: "${deep(g).slice(0, 30)}" stands within two lines of where the app set it`);
+      const away = gap(b, { x: bx, y: by, w: bw, h: bh }) / (1.25 * f);
+      assert.ok(away <= FAR_LINES + 0.02, `${where}: "${deep(g).slice(0, 30)}" stands within ${FAR_LINES} lines of where the app set it (${away.toFixed(1)})`);
+      if (away > CLEAR_LINES + 0.02) {
+        const a = anchorOf(g)!, led = leaderEnds(svg).some((l) => l.ends.some(([x, y]) => Math.hypot(x - a[0], y - a[1]) < 1.5) && l.ends.some(([x, y]) => gap({ x, y, w: 0, h: 0 }, b) < 1.5));
+        assert.ok(led, `${where}: "${deep(g).slice(0, 30)}" stands ${away.toFixed(1)} lines from where the app set it, with a leader from its point`);
+      }
       judged++;
     }
     assert.ok(sizes.size <= 1, `${where}: every name in the figure prints at one size (${[...sizes]})`);
@@ -311,6 +318,8 @@ test('the real Lobule and Sites captures, where names move (once the anchors are
       if (!a || !at) continue;
       const [bx, by, bw, bh] = at.split(' ').map(Number) as [number, number, number, number];
       if (Math.hypot(b.x + b.w / 2 - (bx + bw / 2), b.y + b.h / 2 - (by + bh / 2)) < bh) continue;
+      // (a name that stands at its point, within STUB of its heights, needs no leader: it would print a stub, names-dom.ts STUB; "HEPATOCYTE" at 8 pt, Lobule Fig. 20 at 70 mm)
+      if (gap({ x: a[0], y: a[1], w: 0, h: 0 }, b) < STUB * b.h) continue;
       const atAnchor = lines.filter((l) => l.ends.some(([x, y]) => Math.hypot(x - a[0], y - a[1]) < 1.5));
       const reaching = atAnchor.filter((l) => l.ends.some(([x, y]) => x >= b.x - 1 && x <= b.x + b.w + 1 && y >= b.y - 1 && y <= b.y + b.h + 1));
       assert.equal(reaching.length, 1, `${where}: "${deep(g).slice(0, 30)}" moved, and one leader runs from its anchor (${a}) to it (${JSON.stringify(b)})`);

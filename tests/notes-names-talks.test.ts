@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { PRINT_CAPTION_PT, PRINT_NAME_PT } from '../src/ui/deck/figures/grow.ts';
 import { columnAll, layNames, PRINT_STAY, EDGE_MM, WIDTH_SLACK, POINT_CLEAR, WORDS_CLEAR, PROBE_CLEAR, STUB } from '../src/ui/deck/figures/names-dom.ts';
 
 class E {
@@ -107,14 +108,14 @@ test('no name\'s words stand at another name\'s point, over every talk (N3)', ()
 
 // (design lead's N4, 15 Dec 2026: Sites Fig. 14 printed the left hepatic vein's "LHV" as an organ's caption (its halo and ink read as six capitals), at a caption's size with no leader, beside
 //  the middle vein's point; "DIPS" printed twice on one stent, its mark and its reading)
-test('a station\'s short capitals and a shunt\'s name are names, not organ captions: 7 pt, with a leader to their point (Sites Fig. 14, N4)', () => {
+test('a station\'s short capitals and a shunt\'s name are names, not organ captions: PRINT_NAME_PT, with a leader to their point (Sites Fig. 14, N4)', () => {
   let judged = 0;
   for (const key of KEYS) for (const mm of [80]) {
     const svg = laid(key, mm), unit = mm / Number(svg.getAttribute('viewBox')!.split(' ')[2]);
     for (const g of nameGroups(svg)) {
       if (!/^(?:[A-Z]{2,3}|TIPS|DIPS)\b/.test(said(g))) continue;
       const pt = (boxOf(g).f * unit) / PT;
-      assert.ok(Math.abs(pt - 7) < 0.05, `${key}: "${said(g)}" prints at ${pt.toFixed(2)} pt, a name's size`);
+      assert.ok(Math.abs(pt - PRINT_NAME_PT) < 0.05, `${key}: "${said(g)}" prints at ${pt.toFixed(2)} pt, a name's size`);
       judged++;
     }
   }
@@ -168,8 +169,8 @@ test('every probe reading prints level on one line, its number and unit, PROBE_C
 });
 
 // (fault 6 of the routing, 15 Dec 2026: the moving path (layNames when names move, after the lecture) grew names toward 8 pt and set a crowded figure's names smaller, down to 6 pt: a second
-//  scale. It grows each name to the one type scale's size, a name 7 pt, an organ's caption 6.5 pt, and never sets one smaller.)
-test('names that move on paper print on the one type scale too: 7 pt, organ captions 6.5 pt, at any print width, one figure per talk', () => {
+//  scale. It grows each name to the one type scale's size, a name PRINT_NAME_PT, an organ's caption PRINT_CAPTION_PT, and never sets one smaller.)
+test('names that move on paper print on the one type scale too: PRINT_NAME_PT, organ captions PRINT_CAPTION_PT, at any print width, one figure per talk', () => {
   let judged = 0;
   const firsts = [...new Map(KEYS.map((k) => [k.split('/')[0], k] as const)).values()];
   for (const key of firsts) for (const mm of [70, 110]) {
@@ -184,7 +185,7 @@ test('names that move on paper print on the one type scale too: 7 pt, organ capt
       for (const r of runs) {
         const pt = (Number(r.getAttribute('font-size') ?? r.parent?.getAttribute('font-size')) * k * unit) / PT;
         // (a name the screen set smaller than the scale's size is grown to it; one the screen set larger, at most GROW_MAX away, keeps its size and never shrinks)
-        assert.ok(pt >= (isCaption(g) ? 6.5 : 7) - 0.05 || (pt < 6.5 && k >= 2.99), `${key} at ${mm} mm: "${said(g)}" prints at ${pt.toFixed(2)} pt (k ${k}, ${r.getAttribute("font-size")})`);
+        assert.ok(pt >= (isCaption(g) ? PRINT_CAPTION_PT : PRINT_NAME_PT) - 0.05 || (pt < PRINT_CAPTION_PT && k >= 2.99), `${key} at ${mm} mm: "${said(g)}" prints at ${pt.toFixed(2)} pt (k ${k}, ${r.getAttribute("font-size")})`);
         judged++;
       }
     }
@@ -212,8 +213,11 @@ test('group panels: a later panel of the same view leaves panel a\'s names off; 
 test('no printed leader is a stub: a name standing at its point keeps no leader, over every talk (N7)', () => {
   let judged = 0;
   for (const key of KEYS) for (const mm of [70, 110]) {
-    const svg = laid(key, mm), f = Math.min(...nameGroups(svg).map((g) => boxOf(g).h), Infinity);
-    for (const l of svg.children.filter((k) => k.tagName === 'line' && k.getAttribute('data-halo') == null)) {
+    const svg = laid(key, mm), f = Math.min(...nameGroups(svg).map((g) => boxOf(g).h), Infinity), boxes = nameGroups(svg).map(boxOf);
+    // (a name's leader is a line that runs from the point the name names, its anchor: a figure's own drawn marks, a thrombus's strokes of 11 units, are not leaders and are not judged here)
+    const points = nameGroups(svg).flatMap((g) => { const a = anchorOf(g); return a ? [a] : []; });
+    const atPoint = (x: number, y: number): boolean => points.some((p) => Math.hypot(p[0] - x, p[1] - y) <= 1.5);
+    for (const l of svg.children.filter((k) => k.tagName === 'line' && k.getAttribute('data-halo') == null && (atPoint(Number(k.getAttribute('x1')), Number(k.getAttribute('y1'))) || atPoint(Number(k.getAttribute('x2')), Number(k.getAttribute('y2')))))) {
       const len = Math.hypot(Number(l.getAttribute('x2')) - Number(l.getAttribute('x1')), Number(l.getAttribute('y2')) - Number(l.getAttribute('y1')));
       assert.ok(len >= STUB * f - 0.5, `${key} at ${mm} mm: a leader ${len.toFixed(1)} long`);
       judged++;

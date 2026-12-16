@@ -22,7 +22,8 @@ test('every kind of head is balanced and never hyphenated, from the one list of 
   const balanced = rules.filter((r) => /text-wrap: balance/.test(r.body) && /hyphens: manual/.test(r.body)).map((r) => r.sel).join(' | ');
   for (const k of kinds) assert.ok(balanced.includes(k) || balanced.includes(`:is(${HEADS}`), `${k} is balanced and never hyphenated`);
   assert.ok(balanced.includes(HEADS), 'the list is HEADS itself, so a kind added to it is balanced too');
-  assert.ok(balanced.includes('.line-say p'), 'the key line\'s paragraph is balanced');
+  // (the key line is the one head set as the standfirst is, never hyphenated, every line full, the last the short one: balancing pulled it in from the right, owner, 15 Dec, notes-sizes.test.ts)
+  assert.ok(rules.some((r) => r.sel.includes(':is(.line-say, .line-say p)') && /text-wrap: wrap/.test(r.body) && /hyphens: manual/.test(r.body)), 'the key line is never hyphenated and fills its lines');
 });
 
 
