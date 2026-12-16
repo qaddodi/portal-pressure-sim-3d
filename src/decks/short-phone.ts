@@ -1,5 +1,5 @@
-// Which tables an upright short phone cuts once more, and the screen height it is decided from (moved out of overlay.ts 12 Dec so the baked charts' file name can ask it without the whole overlay:
-// a short phone's deck has other slides, so its charts, ladders and states are a file of their own, baked at build time: baked/store.ts chartsFile, scripts/bake-charts.mjs).
+// Which tables an upright short phone cuts once more, and the screen height it is decided from (moved out of overlay.ts 12 Dec). A short phone's deck has more slides than the file the build
+// baked for the talk; it reads that one file through its own slides (hp/baked-states.ts, baked/store.ts forScreen), so no screen's cut needs a file of its own (16 Dec).
 
 /** Slides cut one more time on a SHORT upright phone.
  *  Three summary tables (capture 3c89c597, an iPhone at 440 x 736: the cut above was measured at 844 high, and these three stood
@@ -41,8 +41,6 @@ export function shortPhonePagesAt(h: number | null): Readonly<Record<string, num
   return Object.fromEntries(Object.entries(SHORT_PHONE_PAGES).filter(([k]) => h < (SHORT_PHONE_NEEDS[k] ?? SHORT_PHONE_H)));
 }
 
-/** The deck's own cut on this screen: the extra cut of its summary table when this phone gets it. Its charts are a file of their own (`-short`), baked with that cut. */
-export const shortCutOf = (deckId: string, h: number | null = uprightPhoneHeight()): boolean => Object.keys(shortPhonePagesAt(h)).some((k) => k.startsWith(`${deckId}/`));
 
 /** Summary tables whose short-phone cut puts the WORDS on a slide of their own, ahead of the table parts ("words, then table"):
  *  the table is cut as on a tall screen and each part is the table and its own title.

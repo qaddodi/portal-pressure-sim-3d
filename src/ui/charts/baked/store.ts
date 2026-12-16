@@ -1,7 +1,7 @@
 // The chart data worked out at build time (scripts/bake-charts.mjs, make.ts), as the page reads it. Every chart asks here first and gets its numbers on the spot (no worker, no sweep, no empty first frame);
 // what is not here (a what-if slider's value, a learner's own patient, a deck edited since the bake) is worked out live as before, drawn over the baked state when there is one.
 // A deck's file is fetched when its talk opens (`loadBakedDeck`, bounded: a missing or late file only means the live path); under node (a test) it is read from disk.
-import { shortCutOf } from '../../../decks/short-phone.ts';
+import { bakedCutOf } from '../../../decks/hp/copied-of.ts';
 import { clock } from '../../../clock/frame.ts';
 import { BAKE_VERSION, engineKey, deckSig, fnv } from './key.ts';
 import type { Trace } from '../../talk/table-wave.ts';
@@ -41,7 +41,8 @@ const browser = typeof window !== 'undefined' && typeof fetch !== 'undefined';
 export const CHARTS_FETCH_MS = 6000;
 
 /** Where a deck's file is (its name carries the engine key, so a new engine is a new file and an old copy is never read for it). */
-export const chartsFile = (deckId: string): string => `baked/charts-${engineKey()}-${deckId}${shortCutOf(deckId) ? '-short' : ''}.json`;
+// (one file a talk for every screen: a screen that cuts a slide once more reads it through `forScreen`, below; review 16 Dec, lane 23)
+export const chartsFile = (deckId: string): string => `baked/charts-${engineKey()}-${deckId}.json`;
 
 /** Lays a parsed file in when it is the one for this engine (it is read only after `trustBaked` has matched it with the deck). */
 export function setBaked(id: string, b: BakedDeck | null): boolean {
@@ -113,11 +114,37 @@ function readDiskDeck(id: string): void {
 export function trustBaked(deck: { id: string; slides: readonly unknown[] }): boolean {
   readDiskDeck(deck.id);
   const b = fetched.get(deck.id);
-  if (b && b.sig === deckSig(deck)) { held.set(deck.id, b); waiting.delete(deck.id); return true; }
+  // (the file is made at the cuts every screen shares; this screen may cut a slide once more: the file is matched with the deck at the baked cuts, and read through this screen's slides)
+  const cut = bakedCutOf(deck.id), signed = cut && cut.slides !== deck.slides ? cut : null;
+  if (b && b.sig === deckSig(signed ?? deck)) { held.set(deck.id, signed ? forScreen(b, deck.id, signed.slides, deck.slides as readonly { id: string }[]) : b); waiting.delete(deck.id); return true; }
   held.delete(deck.id);
   if (!b) waiting.set(deck.id, deck);   // (no file yet: it may still come, lateIn)
   return false;
 }
+/** The file of a talk as a screen that cuts some slides once more reads it: each slide's state, curve, ladder, table and wave by its own id, a part the file does not have reading the slide it
+ *  was cut from (`ascites-3` reads `ascites`: a later part shows the patient and the chart of its slide). Pure. */
+export function forScreen(b: BakedDeck, deckId: string, cut: readonly { id: string }[], shown: readonly { id: string }[]): BakedDeck {
+  const at = new Map(cut.map((s, i) => [s.id, i] as const));
+  const srcOf = (id: string): string | null => (at.has(id) ? id : at.has(id.replace(/-\d+$/, '')) ? id.replace(/-\d+$/, '') : null);
+  const parts = new Map<string, string[]>();
+  for (const s of shown) { const k = srcOf(s.id); if (k && k !== s.id) parts.set(k, [...(parts.get(k) ?? []), s.id]); }
+  const alias = <T,>(rec: Record<string, T> | undefined): Record<string, T> => {
+    const o: Record<string, T> = { ...rec };
+    for (const [k, ids] of parts) if (rec && k in rec) for (const id of ids) o[id] = rec[k]!;
+    return o;
+  };
+  // (a curve's or a menu's key is [`<deck>/<slide>`, its tool or rows], curve/data.ts curveKey, menu/work.ts menuKey)
+  const curves: Record<string, unknown> = { ...b.curves };
+  for (const [key, v] of Object.entries(b.curves)) {
+    let k: unknown;
+    try { k = JSON.parse(key); } catch { continue; }
+    if (!Array.isArray(k) || typeof k[0] !== 'string' || !k[0].startsWith(`${deckId}/`)) continue;
+    for (const id of parts.get(k[0].slice(deckId.length + 1)) ?? []) curves[JSON.stringify([`${deckId}/${id}`, ...k.slice(1)])] = v;
+  }
+  const states = shown.map((s) => { const k = srcOf(s.id); return k == null ? null : b.states[at.get(k)!] ?? null; });
+  return { ...b, states, curves, cohort: alias(b.cohort), ladders: alias(b.ladders), tables: alias(b.tables), waves: alias(b.waves) };
+}
+
 /** A trusted deck's baked data, by the deck's id (null: none, or not for these words). */
 export const bakedById = (id: string): BakedDeck | null => held.get(id) ?? null;
 /** The baked curve (or course) for a card's key, from the deck its id names (`<deck>/<slide>`). */

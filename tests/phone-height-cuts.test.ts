@@ -27,12 +27,16 @@ test('at 402 x 874 the TIPS table shows three rows a slide, its words on both, s
   assert.ok(part < 566 - 100, `a part ${part} px in 566`);
 });
 
-test('a deck cut once more on a short phone has its own baked file (-short), the others do not', async () => {
-  const { shortCutOf } = await import('../src/decks/short-phone.ts');
-  assert.equal(shortCutOf('albumin', 736), true);
-  assert.equal(shortCutOf('albumin', 874), false);
-  assert.equal(shortCutOf('tips-candidacy', 874), true, 'its own height: cut under 920');
-  assert.equal(shortCutOf('tips-candidacy', 956), false);
-  assert.equal(shortCutOf('sites', 736), false);
-  assert.equal(shortCutOf('albumin', null), false, 'not an upright phone');
+test('a short phone reads the talk\'s one baked file: a part the file does not have reads the slide it was cut from', async () => {
+  const { forScreen, chartsFile } = await import('../src/ui/charts/baked/store.ts');
+  assert.doesNotMatch(chartsFile('albumin'), /-short/, 'one file a talk, for every screen');
+  const cut = [{ id: 'a' }, { id: 'summary' }], shown = [{ id: 'a' }, { id: 'summary' }, { id: 'summary-2' }];
+  const b = { v: 0, key: '', sig: '', states: [{ fp: { hvpg: 1 } }, { fp: { hvpg: 2 } }], curves: { [JSON.stringify(['albumin/summary', { kind: 'curve' }])]: 'C' },
+    cohort: {}, ladders: { summary: 'L' }, tables: { summary: [{ hvpg: 3 }] }, waves: { summary: [null] }, healthy: null, patients: {} } as never;
+  const s = forScreen(b, 'albumin', cut, shown);
+  assert.equal(s.states.length, 3);
+  assert.deepEqual(s.states[2], s.states[1]);
+  assert.equal(s.ladders['summary-2'], 'L');
+  assert.deepEqual(s.tables['summary-2'], [{ hvpg: 3 }]);
+  assert.equal(s.curves[JSON.stringify(['albumin/summary-2', { kind: 'curve' }])], 'C');
 });
