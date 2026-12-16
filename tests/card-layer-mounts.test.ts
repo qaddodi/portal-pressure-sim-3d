@@ -31,7 +31,7 @@ test('every stop and beat of every talk renders its cards without throwing, at e
     const { stopsOf, first, next, isLast } = await server.ssrLoadModule('/src/ui/deck/presenter-machine.ts');
     const ids: string[] = [...reg.builtinDecks().map((d: { id: string }) => d.id), ...reg.lazyDecks().map((d: { id: string }) => d.id)];
     assert.ok(ids.length >= 40, `the talks are registered (${ids.length})`);
-    const threw: string[] = [], bare: string[] = [], seen = new Set<string>();
+    const threw: string[] = [], bare: string[] = [], manyH1: string[] = [], seen = new Set<string>();
     let renders = 0;
     for (const id of ids) {
       const deck = await reg.loadBuiltin(id);
@@ -50,12 +50,15 @@ test('every stop and beat of every talk renders its cards without throwing, at e
           const cards = [...html.matchAll(/data-card="([^"]+)"/g)].map((m) => m[1]);
           for (const c of cards) seen.add(c);
           if (!cards.length && bare.length < 12) bare.push(where);
+          // (one h1 per screen: the title card's talk name is the h1 and its outline heading an h2, review 16 Dec INST-09)
+          if ((html.match(/<h1[\s>]/g) ?? []).length > 1 && manyH1.length < 12) manyH1.push(where);
           if (isLast(stops, pos)) break;
         }
       }
     }
     assert.deepEqual(threw, [], 'a render threw: no card shows on that slide');
     assert.deepEqual(bare, [], 'a slide rendered no card at all');
+    assert.deepEqual(manyH1, [], 'a screen rendered more than one h1');
     assert.ok(renders > 2000, `every stop was rendered (${renders})`);
     for (const kind of ['title', 'case', 'teach', 'check']) assert.ok(seen.has(kind), `a ${kind} card was rendered (saw ${[...seen].join(', ')})`);
   } finally {

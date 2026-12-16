@@ -11,7 +11,7 @@ export function TitleCard({ deck, page, pages }: { deck: Deck; page: number; pag
     <>
       <div className="pz-ph">
         {head && <h1 className="pz-dtitle">{deck.title}</h1>}
-        <h1 className="pz-h">{whole ? OUTLINE_TITLE : head ? OUTLINE_HEAD : OBJECTIVES_TITLE}</h1>
+        <h2 className="pz-h">{whole ? OUTLINE_TITLE : head ? OUTLINE_HEAD : OBJECTIVES_TITLE}</h2>
       </div>
       <div className="pz-outline">
         {head && (
