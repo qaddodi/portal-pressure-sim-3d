@@ -15,6 +15,7 @@ import { figurePlaces, shuntChange, shuntTargets } from './shunt-model.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
 import { SHUNT_WORDS, SHUNT_CREATED } from './shunt-words.copied.ts';
 import type { ShuntRule } from './shunt-rules.copied.ts';
+import { escOnly, openLayer } from '../surface/layers.ts';
 
 export interface Shunting { src: string; only: string | null; targets: ReadonlyMap<string, ShuntRule> }
 /** The shunt waiting for its target (null when none). */
@@ -90,9 +91,8 @@ export function startShunt(src?: string, o: { only?: string | null } = {}): bool
     else setLayer('tool', { marked: [...targets.keys()] });   // (another vessel: nothing happens, the targets stay lit)
   }));
   release.push(aim(from, targets));
-  const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); cancelShunt(); } };
-  window.addEventListener('keydown', esc, true);
-  release.push(() => window.removeEventListener('keydown', esc, true));
+  // (the shunt's wait is a layer: Esc cancels it first, before a talk or the page hears it, surface/layers.ts)
+  release.push(openLayer({ id: 'shunt', keeps: escOnly, close: () => cancelShunt() }));
   return true;
 }
 

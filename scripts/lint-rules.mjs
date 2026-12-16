@@ -174,6 +174,17 @@ export const RULES = {
       return o?.type === 'Identifier' && PATCH_DOORS.has(o.name) && !new RegExp(`\\b(?:const|let|var)\\s+${o.name}\\s*=\\s*create\\b`).test(text);
     },
   },
+  /** One owner of Esc (16 Dec, review INT-01): a thing that opens over the page asks the layer stack (`openLayer`, src/ui/surface/layers.ts) for Esc; it does not compare a key with 'Escape' in a listener of its own.
+   *  A listener added when a popup opens runs after the talk's, so Esc went to the talk (and ended it) or to the card under it, by registration order. The old tests of 'Escape' stand until the line is touched (TOUCHED_RULES);
+   *  the pure key tables (keys/keymap.ts, deck/clicker.ts, context-menu/model.ts) and the stack itself are the rule's own ground. */
+  'escape-outside-layers': {
+    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/debug') && !['src/ui/surface/layers.ts', 'src/ui/keys/keymap.ts', 'src/ui/deck/clicker.ts', 'src/ui/shell/context-menu/model.ts'].includes(p),
+    visit: (n) => {
+      const esc = (x) => { x = unwrap(x); return x?.type === 'Literal' && x.value === 'Escape'; };
+      if (n.type === 'BinaryExpression' && ['===', '==', '!==', '!='].includes(n.operator)) return esc(n.left) || esc(n.right);
+      return n.type === 'SwitchCase' && esc(n.test);
+    },
+  },
   /** One clock: requestAnimationFrame / cancelAnimationFrame only in src/clock/frame.ts (draw through clock.hold / clock.invalidate / Ease). */
   'raf-outside-clock': {
     applies: (p) => !vendored(p) && p !== 'src/clock/frame.ts',
@@ -806,7 +817,7 @@ export function judgeLegacy(counts, baseline) {
 /** Rules whose old hits are still in the code (13 Dec 2026: counts on 5 Dec to 13 Dec were raw-time 18, layout-read 252, reduced-motion-skip 5, unsafe-cast 307, raw-button 98, raw-colour 28).
  *  They are not counted in a file any more. A hit fails when it sits on a line the branch adds or changes (scripts/touched-lines.mjs), unless the line says `lint-ok <rule>: <why>`; the old hits
  *  stand until someone touches that line. Every other rule is strict: one hit fails. A new rule is strict unless it is added here, and a rule that reaches no hits is deleted from here. */
-export const TOUCHED_RULES = new Set(['raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-button', 'raw-colour', 'store-patch-set', 'scene-imports-ui']);
+export const TOUCHED_RULES = new Set(['raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-button', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers']);
 
 /** The hits of TOUCHED_RULES that fail: on a touched line, and not marked `lint-ok <rule>`. `touched` is touchedLines().touched (null: not known, nothing fails here: the caller reports that). `textOf(path)` is the file's text. */
 export function touchedHits(hits, touched, textOf, isTouched) {

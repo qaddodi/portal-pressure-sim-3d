@@ -81,7 +81,7 @@ test('Add shunt is wired: the card button runs the shunt feature, started at boo
   const sh = readFileSync(new URL('../src/ui/action/shunt.ts', import.meta.url), 'utf8');
   assert.match(sh, /registerFeature\('shunt'/);
   assert.match(sh, /holdScenePicks/);
-  assert.match(sh, /e\.key === 'Escape'/);
+  assert.match(sh, /openLayer\(\{ id: 'shunt'/);
   assert.match(sh, /else if \(!id\) cancelShunt\(\)/);
   const sel = readFileSync(new URL('../src/ui/action/selection.ts', import.meta.url), 'utf8');
   assert.match(sel, /if \(pickHold\) \{ pickHold\(id\); return; \}/);

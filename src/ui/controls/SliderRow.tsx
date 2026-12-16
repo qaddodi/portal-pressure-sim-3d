@@ -14,7 +14,8 @@ import { Button } from '../surface/Button.tsx';
 import { keyValue, snap, STEPPER_IDLE_MS, useScrub, type Range, type ScrubHands } from '../surface/gesture.ts';
 import { fingerHands } from './finger-track.ts';
 import { readBox, readStyle } from '../layout-snap.ts';
-import { holdKeys } from '../surface/dialog-stack.ts';
+import { escOnly, openLayer } from '../surface/layers.ts';
+import { commitLanded, foldWants, type FoldBy, type Want } from './slider-focus.ts';
 
 export interface SliderRowProps {
   name: ReactNode;
@@ -71,8 +72,8 @@ export function SliderRow(props: SliderRowProps) {
   const [steps, setSteps] = useState(false);               // − and + over the track (a tap of the value)
   const fresh = useRef(true);
   const idle = useRef<TimerId | undefined>(undefined);
-  const wrap = useRef<HTMLDivElement | null>(null);
   const input = useRef<HTMLInputElement | null>(null);
+  const steps_ = useRef<HTMLDivElement | null>(null);   // the − and + group
   const setInput = (el: HTMLInputElement | null) => {
     input.current = el;
     if (typeof inputRef === 'function') inputRef(el); else if (inputRef) inputRef.current = el;
@@ -119,31 +120,41 @@ export function SliderRow(props: SliderRowProps) {
     el.addEventListener('touchstart', hold, { passive: false });
     return () => el.removeEventListener('touchstart', hold);
   }, []);
-  // − and + stay while they are used and fold back after a while untouched; the range takes focus back if a step button had it
-  const fold = () => {
+  // − and + stay while they are used and fold back after a while untouched.
+  // Focus: the range is inert while − and + are up and the step buttons are inert once folded, so a focus call made before the commit that changes that lands on nothing and the focus falls
+  // to the page (review 16 Dec, INT-02: then Esc went to the card, or ended the talk). So focus moves AFTER the commit: into the steps when they open, back to the range when they fold.
+  const toFocus = useRef<Want>(null);
+  const fold = (by: FoldBy = 'idle') => {
     clock.cancel(idle.current);
-    if (wrap.current?.contains(document.activeElement) && document.activeElement !== input.current) input.current?.focus();
+    const a = document.activeElement, inSteps = !!a && !!steps_.current?.contains(a);
+    toFocus.current = foldWants(by, inSteps, !!blurOnLetGo);
     setSteps(false); letGo();
   };
-  const stay = () => { clock.cancel(idle.current); idle.current = clock.after(fold, STEPPER_IDLE_MS, 'slider-steps'); };
-  const openSteps = () => { if (steps) { fold(); return; } fresh.current = true; setSteps(true); stay(); };
+  const stay = () => { clock.cancel(idle.current); idle.current = clock.after(() => fold('idle'), STEPPER_IDLE_MS, 'slider-steps'); };
+  const openSteps = () => { if (steps) { fold('tap'); return; } fresh.current = true; toFocus.current = 'steps'; setSteps(true); stay(); };
   const stepBy = (by: 1 | -1) => { move(snap(v + by * step, r)); stay(); };
+  useEffect(() => {
+    const to = toFocus.current;
+    if (!commitLanded(to, steps)) return;   // (wait for the commit that has the steps up, or folded)
+    toFocus.current = null;
+    const el = to === 'range' ? input.current : [...(steps_.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((b) => !b.disabled);
+    el?.focus({ preventScroll: true });
+  }, [steps]);
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
-    // (Esc folds − and + and does nothing else: no Esc step of the page, no end of a talk, I-03)
-    if (e.key === 'Escape' && steps) { e.stopPropagation(); fold(); return; }
     const to = keyValue(e.key, e.shiftKey, v, r);
     if (to == null) return;
     e.preventDefault();
     if (!e.repeat) fresh.current = true;
     if (to !== v) move(to);
   };
-  // while − and + are open and the slider has the focus, its Esc is the slider's: a talk leaves it alone (the talk listens first, in the capture phase)
-  useEffect(() => (steps ? holdKeys((k) => k === 'Escape' && !!wrap.current?.contains(document.activeElement)) : undefined), [steps]);
+  // while − and + are open they are a layer (surface/layers.ts): Esc folds them first, whatever has the focus (the value button, a step, the range, or the page, where Safari leaves it after a tap),
+  // and neither the card or sheet under them nor a talk hears that Esc. They keep that one key; the arrows stay the range's.
+  useEffect(() => (steps ? openLayer({ id: 'slider-steps', keeps: escOnly, close: () => fold('esc') }) : undefined), [steps]);   // eslint-disable-line react-hooks/exhaustive-deps
   const style = { '--p': frac(v), ...(start != null ? { '--s': frac(start) } : null) } as CSSProperties;
   return (
     <div className={`sl-row${className ? ` ${className}` : ''}`} data-dim={dim || undefined} data-ctl={id}>
       <span className="sl-n">{name}</span>
-      <div className="sl-t" ref={wrap}>
+      <div className="sl-t">
         <div ref={track} className="range-wrap" style={style} {...fadeAttrs(!steps)}>
           {start != null ? <span className="sl-start" aria-hidden="true" /> : null}
           {band ? <span className="normal" title="Normal range" style={band} /> : null}
@@ -153,8 +164,7 @@ export function SliderRow(props: SliderRowProps) {
             onKeyDown={onKey} onKeyUp={() => { if (!pressed) setHeld(null); }}
             onChange={(e) => move(snap(parseFloat(e.target.value), r))} />
         </div>
-        <div className="sl-steps" role="group" aria-label={`${label}, a step at a time`} {...fadeAttrs(steps)}
-          onKeyDown={(e) => { if (e.key === 'Escape' && steps) { e.stopPropagation(); fold(); } }}>
+        <div className="sl-steps" ref={steps_} role="group" aria-label={`${label}, a step at a time`} {...fadeAttrs(steps)}>
           <Button kind="icon" icon="minus" aria-label={`Less ${label}`} disabled={v <= min} onClick={() => stepBy(-1)} />
           <Button kind="icon" icon="plus" aria-label={`More ${label}`} disabled={v >= max} onClick={() => stepBy(1)} />
         </div>

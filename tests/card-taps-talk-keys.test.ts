@@ -6,7 +6,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { emptyOnly } from '../src/ui/cards/card-zoom.ts';
 import { clickerKey, type ClickCtx } from '../src/ui/deck/clicker.ts';
-import { holdKeys, keyHeld, keyIsAbove } from '../src/ui/surface/dialog-stack.ts';
+import { keyIsAbove } from '../src/ui/surface/dialog-stack.ts';
+import { openLayer } from '../src/ui/surface/layers.ts';
 import { escStep, type EscState } from '../src/ui/keys/escape.ts';
 import { decideKey, type KeyCtx } from '../src/ui/keys/keymap.ts';
 import { isFinger, pinchStep, PINCH_FLOOR_PX, PINCH_STEP_MAX } from '../src/ui/surface/gesture.ts';
@@ -55,20 +56,17 @@ test('Esc is the talk\'s, in its order, even from a field or a slider (no accide
   const di = read('src/ui/deck/useDeckInput.ts');
   assert.match(di, /case 'escape': if \(ui\.black\) ui\.setBlack\(false\); else if \(cardZoom\.on\) void cardZoom\.close\(\); else if \(scopeLens\.isOpen\(\)\) scopeLens\.close\(\); else stopTalk\(\);/);
 });
-test('the talk asks the one dialog stack and every popup before it takes a key', () => {
+test('the talk asks the one layer stack before it takes a key: a popup keeps every key, a slider\'s open − and + keep only Esc', () => {
   assert.equal(keyIsAbove('Escape'), false);
-  const off = holdKeys();
-  assert.equal(keyHeld('ArrowRight'), true);
+  const off = openLayer({ id: 'popup', close() {} });
+  assert.equal(keyIsAbove('ArrowRight'), true);
   off();
-  const offEsc = holdKeys((k) => k === 'Escape');
-  assert.equal(keyHeld('Escape'), true);
-  assert.equal(keyHeld(' '), false, 'a slider\'s open − and + keep only Esc');
+  const offEsc = openLayer({ id: 'slider-steps', keeps: (k) => k === 'Escape', close() {} });
+  assert.equal(keyIsAbove('Escape'), true);
+  assert.equal(keyIsAbove(' '), false, 'a slider\'s open − and + keep only Esc');
   offEsc();
   assert.equal(keyIsAbove('Escape'), false);
   assert.match(read('src/ui/deck/useDeckInput.ts'), /if \(keyIsAbove\(e\.key\)\) return;/);
-  // every popup that listens on the window in the capture phase says it keeps the keys
-  for (const f of ['src/ui/tests/doppler/VesselMenu.tsx', 'src/ui/shell/context-menu/ContextMenu.tsx', 'src/ui/controls/SliderRow.tsx']) assert.match(read(f), /holdKeys\(/, f);
-  assert.match(read('src/ui/controls/SliderRow.tsx'), /if \(e\.key === 'Escape' && steps\) \{ e\.stopPropagation\(\); fold\(\); return; \}/);
 });
 
 // ── I-04, I-07, I-20, I-27, I-28: the page's keys by surface kind ──

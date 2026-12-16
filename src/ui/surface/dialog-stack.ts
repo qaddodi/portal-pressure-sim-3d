@@ -1,12 +1,14 @@
 // The open dialogs, top last, and the one place that answers Esc, a press outside and Tab for them (menu unification, stage 5: reports/menu-unification.md 3.2 "Dialog shell").
 // Before 27 Nov the deck dialogs and the case guard each caught Esc with a listener of their own, Search caught it in its field, the Reset dialog went through useKeys, and About and
 // the Guide each closed on their own backdrop or outside press. Now a dialog says only how it is cancelled; the shell does the rest:
-//   Esc      cancels the top dialog, and nothing else hears that key (a talk does not end, a toast stays): one Esc closes one thing, the dialog first (keys/escape.ts).
+//   Esc      cancels the top layer, which is the top dialog unless something opened over it (a slider's − and +, a menu): surface/layers.ts is the one
+// owner of Esc, a dialog is a layer there (16 Dec).
 //   a press  outside the top dialog (its scrim, or the dock below a phone's sheet) cancels it; the press is the cancel, so the scrim needs no handler of its own.
 //   Tab      walks the top dialog's controls and wraps (dialog-fit.ts trapStep).
 // The listeners are on the window, in the capture phase, only while a dialog is open.
 import { FOCUSABLE, trapStep, type CancelBy, type DialogId } from './dialog-fit.ts';
 import { pageBackdrop, type PageBackdrop } from './backdrop.ts';
+import { layerEscape, layerKeeps, openLayer } from './layers.ts';
 
 export interface OpenDialog {
   id: DialogId;
@@ -38,11 +40,8 @@ type Ev = { key?: string; shiftKey?: boolean; isComposing?: boolean; target?: un
 export function dialogKey(e: Ev, doc: { activeElement: Element | null } | null = typeof document === 'undefined' ? null : document): boolean {
   const top = topDialog();
   if (!top || e.isComposing) return false;
-  if (e.key === 'Escape') {
-    e.preventDefault(); e.stopImmediatePropagation();
-    top.cancel('esc');
-    return true;
-  }
+  // (Esc is the layer stack's: the top dialog unless a popup opened over it, surface/layers.ts)
+  if (e.key === 'Escape') return layerEscape(e, doc);   // lint-ok escape-outside-layers: the dialog shell's own way into the stack
   if (e.key !== 'Tab') return false;
   const box = top.box();
   if (!box) return false;
@@ -93,9 +92,11 @@ function holdBehind(): void {
 /** A dialog came up: it is the top one until it goes (or one opens over it). Returns its remover. */
 export function openDialog(d: OpenDialog): () => void {
   stack.push(d);
+  const leave = openLayer({ id: d.id, close: (by) => d.cancel(by) });
   listen(true);
   holdBehind();
   return () => {
+    leave();
     const i = stack.indexOf(d);
     if (i >= 0) stack.splice(i, 1);
     if (!stack.length) listen(false);
@@ -103,17 +104,8 @@ export function openDialog(d: OpenDialog): () => void {
   };
 }
 
-// ── popups that keep the keyboard (07-interactions I-02, I-03, I-29) ──
+// ── what keeps the keyboard (07-interactions I-02, I-03, I-29, INT-01) ──
 // A popup (the vessel list, the right-click menu) or a slider's open − and + listens on the window in the capture phase like a talk does, but it is added later, so the talk's listener heard
-// its keys first: Esc in the vessel list ended the talk, Home and End turned slides. Now the talk asks here before it takes a key, and a popup that is up keeps the keys it says it keeps.
-type Holder = (key: string) => boolean;
-const holders: Holder[] = [];
-/** A popup came up and keeps the keys `keeps` says (all of them by default). Returns its remover. */
-export function holdKeys(keeps: Holder = () => true): () => void {
-  holders.push(keeps);
-  return () => { const i = holders.indexOf(keeps); if (i >= 0) holders.splice(i, 1); };
-}
-/** Whether an open popup keeps this key (the talk leaves it alone). */
-export const keyHeld = (key: string): boolean => holders.some((h) => h(key));
-/** Whether a dialog is up or a popup keeps the key: the one question the talk asks before it takes a key. */
-export const keyIsAbove = (key: string): boolean => dialogOpen() || keyHeld(key);
+// its keys first. Now each is a layer (surface/layers.ts); the talk asks there before it takes a key, and Esc goes to the layer on top before anything else hears it.
+/** Whether a dialog or a popup keeps this key: the one question the talk asks before it takes a key. */
+export const keyIsAbove = (key: string): boolean => dialogOpen() || layerKeeps(key);

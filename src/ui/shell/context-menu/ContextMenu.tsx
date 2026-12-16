@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import { useSurfaceMode } from '../../surface/mode.ts';
 import { usePresence } from '../../surface/presence.ts';
 import { useOutsidePress } from '../../surface/outside.ts';
-import { holdKeys } from '../../surface/dialog-stack.ts';
+import { openLayer } from '../../surface/layers.ts';
 import { useSheetRoot } from '../SheetClip.tsx';
 import { stageBottom, stageTop } from '../place.ts';
 import { useShell } from '../store.ts';
@@ -93,6 +93,9 @@ export function ContextMenu() {
   const subGroups = subId && SUBMENUS[subId] ? [{ title: null, rows: [BACK_ROW] }, ...SUBMENUS[subId]!(show, showState)] : [];
   const rows = flatRows(page ? subGroups : groups);
   const close = closeContextMenu;
+  // Esc, from the layer stack: a submenu goes back to the list, the list goes away (read at the press, so it is the render's own page)
+  const escRef = useRef<() => void>(() => {});
+  escRef.current = () => { if (page) leaveSub(); else close(); };
   useOutsidePress(open && !sheet, [ref], close);
   // a new opening starts with Open card hot again
   useEffect(() => { setHot(0); if (open) { setPage(null); setLast(null); } }, [n, open]);
@@ -129,14 +132,13 @@ export function ContextMenu() {
     if (subIn.current) ro.observe(subIn.current);
     return () => ro.disconnect();
   }, [shown, n]);
-  // the keys: Esc puts it away (and only it: it is the topmost thing), the arrows walk the rows, Enter runs the hot one
+  // the keys: the arrows walk the rows, Enter runs the hot one (Esc is the layer stack's, below: a submenu goes back to the list, the list goes away)
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => {
       const sub = submenuKey(e.key, { page: !!page, hot: rows[hot] });
       if (sub === 'back') { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); leaveSub(); return; }
       if (sub === 'open') { e.preventDefault(); e.stopPropagation(); run(rows[hot]!.id); return; }
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); close(); return; }
       // (Tab takes the focus out of the menu: the menu goes with it, so its arrows and Enter never act on a page the person has moved on to, I-27)
       if (e.key === 'Tab') { close(); return; }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); setHot((h) => (h + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length); return; }
@@ -148,7 +150,7 @@ export function ContextMenu() {
   // while it is up the menu keeps the keyboard (a talk waits), and focus that leaves it for anything else on the page puts it away
   useEffect(() => {
     if (!open) return;
-    const unhold = holdKeys();
+    const unhold = openLayer({ id: 'context-menu', close: () => escRef.current() });
     const out = (e: FocusEvent) => { const to = e.relatedTarget as Node | null; if (to && ref.current && !ref.current.contains(to)) close(); };
     const el = ref.current;
     el?.addEventListener('focusout', out);

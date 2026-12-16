@@ -45,9 +45,9 @@ test('Pressure values off: a label is its name only, in the anatomy and in the c
   assert.match(src('src/scene/circuit/CircuitCaptions.tsx'), /\.value && useBlood\.getState\(\)\.chips \? v : ''/);
 });
 
-test('Esc calls off a shunt placement (capture phase, before the shell\'s own Esc), Settings > Advanced physiology has its rows, and Next during a lapse runs it out: already live, pinned', () => {
-  assert.match(src('src/ui/action/shunt.ts'), /e\.key === 'Escape'\) \{ e\.preventDefault\(\); e\.stopImmediatePropagation\(\); cancelShunt\(\); \}/);
-  assert.match(src('src/ui/action/shunt.ts'), /addEventListener\('keydown', esc, true\)/);
+test('Esc calls off a shunt placement (the layer stack capture listener, before the shell\'s own Esc), Settings > Advanced physiology has its rows, and Next during a lapse runs it out: already live, pinned', () => {
+  assert.match(src('src/ui/action/shunt.ts'), /openLayer\(\{ id: 'shunt', keeps: escOnly, close: \(\) => cancelShunt\(\) \}\)/);
+  assert.match(src('src/ui/surface/layers.ts'), /addEventListener\('keydown', \(e\) => \{ layerEscape\(e\); \}, true\)/);
   assert.match(src('src/ui/settings/SettingsSheet.tsx'), /body: <Advanced \/>/);
   assert.match(src('src/ui/ui-store.ts'), /m === 'next' && lapseNext\(\)/);
 });

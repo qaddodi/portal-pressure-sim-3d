@@ -10,7 +10,7 @@ import { readBox, readMetric, readStyle } from '../../layout-snap.ts';
 import { observeThenFit } from '../../layout/fit-later.ts';
 import { ICON_PATHS } from '../../shell/icon-paths.ts';
 import { CHECK } from '../../surface/Row.tsx';
-import { holdKeys } from '../../surface/dialog-stack.ts';   // (the chosen vessel is told by weight and the one check, as every list: owner's pick, 2 Dec)
+import { openLayer } from '../../surface/layers.ts';   // (the chosen vessel is told by weight and the one check, as every list: owner's pick, 2 Dec)
 
 /** `side` is the edge of the button the list lines up with: the Tests Doppler's sits at the left of its head ('start'); 'end' lines it up with a right-hand button. */
 export function VesselMenu({ value, onPick, side = 'end', className }: { value: string; onPick(id: string): void; side?: 'start' | 'end'; className?: string }): ReactNode {
@@ -48,7 +48,6 @@ export function VesselMenu({ value, onPick, side = 'end', className }: { value: 
     const items = () => [...(pop.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? [])];
     const shut = (back: boolean) => { setOpen(false); if (back) btn.current?.focus({ preventScroll: true }); };
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { shut(true); e.preventDefault(); e.stopImmediatePropagation(); return; }
       if (e.key === 'Tab') { shut(false); return; }
       // (the arrows walk the list, Home and End go to its ends; Enter and Space press the option focused, as any button)
       const to = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : e.key === 'Home' ? 'first' : e.key === 'End' ? 'last' : 0;
@@ -61,8 +60,8 @@ export function VesselMenu({ value, onPick, side = 'end', className }: { value: 
     // The menu is laid where the button was when it opened: if the page moves under it (the card moves, the window changes size) it would stand where nothing is, so it closes. A scroll inside
     // the menu's own list is the list's.
     const away = (e: Event) => { if (e.type === 'scroll' && pop.current && e.target instanceof Node && pop.current.contains(e.target)) return; setOpen(false); };
-    // (the list keeps the keyboard while it is up: a talk's Esc, arrows, Home and End wait, I-02)
-    const unhold = holdKeys();
+    // (the list keeps the keyboard while it is up: a talk's arrows, Home and End wait, I-02; Esc is the layer stack's: it shuts the list and the focus goes back to the button)
+    const unhold = openLayer({ id: 'vessel-menu', close: () => shut(true) });
     window.addEventListener('keydown', key, true);
     window.addEventListener('scroll', away, true);
     window.addEventListener('resize', away);

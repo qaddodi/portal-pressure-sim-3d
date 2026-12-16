@@ -6,6 +6,7 @@
 // (the other card, a slide, undo) is followed. The motion is transforms and opacity only (Web Animations, FLIP): what is below the open row rides to its place, the editor fades up; the boxes are read once on the tap.
 // (The stent's picture above the numbers is the charts thread's: src/ui/charts.)
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { escOnly, openLayer } from '../../surface/layers.ts';
 import { create } from 'zustand';
 import { SwitchNum } from '../../patients/SwitchNum.tsx';
 import { LUMEN_STEP, lumenShown, shareFor } from '../../../engine/hales/portal/stent-geom.js';
@@ -141,7 +142,10 @@ export function StentEditor({ id, lead = false }: StentEditorProps) {
   }, [open]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { for (const a of anims.current) a.cancel(); }, []);
 
-  const onKey = (e: React.KeyboardEvent) => { if (e.key === 'Escape' && open) { e.stopPropagation(); choose(open); } };
+  // Esc puts an open row away while the focus is in the editor: a layer (surface/layers.ts), so a talk's or the card's Esc never takes it
+  const shut = useRef(() => {});
+  shut.current = () => { if (open) choose(open); };
+  useEffect(() => (open ? openLayer({ id: 'stent-row', keeps: escOnly, within: () => root.current, close: () => shut.current() }) : undefined), [open]);
   const d = (ctl.find((c) => c.id === 'diameter')?.get(p) as number | undefined) ?? 10;
   // the folded line: the stent's narrowings as the rows read them (the diameter is left out: the card's picture shows it)
   const sum = (() => {
@@ -168,7 +172,7 @@ export function StentEditor({ id, lead = false }: StentEditorProps) {
   };
 
   return (
-    <div ref={root} className="se-zone tv-zone" onKeyDown={onKey}>
+    <div ref={root} className="se-zone tv-zone">
       <div className="stent-editor" role="group" aria-label="Edit stent" data-open={open} data-fold={folded ? 'true' : 'false'}>
         <div className="sr-rows" inert={folded}>
           {rows.map((r) => {
