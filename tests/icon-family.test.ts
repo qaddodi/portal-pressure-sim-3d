@@ -135,3 +135,93 @@ test('every glyph\'s ink sits near the centre of the grid (Treat\'s pill was 2.5
     assert.ok(Math.abs(cx - 12) <= 1.5 && Math.abs(cy - 12) <= 1.5, `${n} centres at ${cx.toFixed(1)}, ${cy.toFixed(1)}`);
   }
 });
+
+// One glyph, one meaning (review 16 Dec, ICON-01/03/04/08: Check for updates wore Search, Refresh wore Reset, Import wore Export's
+// download, both Complete Book rows wore the Guide's book, Exit full screen wore Enter's). The files that may name each glyph; a new
+// use of a glyph here, or a glyph named nowhere, fails until it is looked at.
+const useFiles = (n: string) => SRC.filter((p) => /\.(tsx?|js)$/.test(p) && !p.includes('icon-paths') && !p.includes('/debug/')
+  && new RegExp(`['"\`]${n}['"\`]`).test(read(p))).map((p) => p.replace(/\\/g, '/')).sort();
+test('a glyph stands for one thing: the five borrowed uses own their glyphs, and the glyphs they left are not reused', () => {
+  for (const n of ['upload', 'refresh', 'cloud-check', 'fullscreen-exit', 'book-stack']) assert.ok(n in ICON_PATHS, `${n} is drawn`);
+  const um = read('src/ui/menu/UMenu.tsx'), settings = read('src/ui/settings/SettingsSheet.tsx'), dlg = read('src/ui/deck/DeckDialogs.tsx');
+  assert.match(settings, /label: 'Check for updates'[^}]*icon: 'cloud-check'/, 'Check for updates is a cloud with a tick, not Search');
+  assert.match(settings, /label: action \?\? 'Refresh'[^}]*icon: 'refresh'/, 'Refresh is the reload arrows, not Reset');
+  assert.match(settings, /icon=\{fs\.on \? 'fullscreen-exit' : 'fullscreen'\}/, 'Exit full screen is not Enter full screen');
+  assert.match(um, /<I n="upload" \/><span>\{W\.yourScriptsImport\}/, 'Import is an upload');
+  assert.match(dlg, /icon="upload" onClick=\{\(\) => file\.current\?\.click\(\)\}>\{W\.importChoose\}/, 'Choose file is an upload');
+  assert.match(um, /<Btn icon="book-stack" label="Core 12 talks"/); assert.match(um, /<Btn icon="book-stack" label="All talks"/);
+  // download is Export, nowhere Import
+  assert.deepEqual([...um.matchAll(/n="download"|icon="download"/g)].length, 1, 'download has one use in the menu: Export script');
+  assert.ok(!/icon="download"/.test(dlg), 'Choose file is not a download');
+  // the Guide is the only open book; the old Updates stand-ins are not on those rows
+  const bookUses = SRC.filter((p) => /\.(tsx?|js)$/.test(p) && !p.includes('icon-paths') && /(?:\bn|\bicon)=["{]'?book['"}]|icon: 'book'/.test(read(p))).map((p) => p.replace(/\\/g, '/'));
+  assert.deepEqual(bookUses.filter((p) => p !== 'src/ui/shell/HelpSheets.tsx'), [], 'the open book is the Guide');
+  assert.ok(!/label: '(?:Check for updates|Refresh)'[^}]*icon: '(?:search|reset)'/.test(settings));
+  // Reset is a setting back to default and Reset everything, nowhere else (Updates' Refresh has its own)
+  const resetUses = SRC.filter((p) => /\.(tsx?|js)$/.test(p) && !p.includes('icon-paths') && /(?:\bn|\bicon)=["{]'?reset['"}]|icon: 'reset'/.test(read(p))).map((p) => p.replace(/\\/g, '/'));
+  assert.deepEqual(resetUses.filter((p) => !['src/ui/settings/Advanced.tsx', 'src/ui/settings/SettingsSheet.tsx'].includes(p)), []);
+  assert.ok(!/label: action \?\? 'Refresh'[^}]*icon: 'reset'/.test(settings));
+});
+
+test('every drawn glyph is named somewhere in the app (a drawing nobody asks for is dead weight)', () => {
+  const app = SRC.filter((p) => /\.(tsx?|js)$/.test(p) && !p.includes('icon-paths')).map(read).join('\n');
+  // glyphs a table or a built string reaches by a computed name
+  const COMPUTED = new Set<string>();
+  const unused = Object.keys(ICON_PATHS).filter((n) => !COMPUTED.has(n) && !new RegExp(`['"\`]${n}['"\`]|\\b${n.replace(/-/g, '\\-')}\\b\\s*:`).test(app) && !app.includes(`'${n}'`));
+  assert.deepEqual(unused, []);
+});
+
+// Centring for every glyph, from the drawn ink (curves and arcs sampled, so a bulge counts), not a hand-picked list of 11.
+function inkBox(d: string): { cx: number; cy: number } {
+  const pts: [number, number][] = []; let x = 0, y = 0, sx = 0, sy = 0, lc: [number, number] | null = null;
+  const num = (s: string) => (s.match(/-?\d*\.?\d+(?:e-?\d+)?/g) ?? []).map(Number);
+  // arc flags can run into the next number ("0 0 0-14.9" is fine, "00" is not used in this family), so numbers are read as written
+  for (const m of d.matchAll(/([MLHVCSAZmlhvcsaz])([^MLHVCSAZmlhvcsaz]*)/g)) {
+    const c = m[1]!, rel = c === c.toLowerCase(), v = num(m[2]!), C = c.toUpperCase();
+    const ox = rel ? x : 0, oy = rel ? y : 0; // (A reads these once per segment group; fixed below)
+    if (C === 'Z') { x = sx; y = sy; continue; }
+    if (C === 'M' || C === 'L') for (let i = 0; i + 1 < v.length; i += 2) { const px = (rel ? x : 0) + v[i]!, py = (rel ? y : 0) + v[i + 1]!; x = px; y = py; pts.push([x, y]); if (C === 'M' && i === 0) { sx = x; sy = y; } }
+    else if (C === 'H') for (const a of v) { x = (rel ? x : 0) + a; pts.push([x, y]); }
+    else if (C === 'V') for (const a of v) { y = (rel ? y : 0) + a; pts.push([x, y]); }
+    else if (C === 'C' || C === 'S') {
+      const n = C === 'C' ? 6 : 4;
+      for (let i = 0; i + n - 1 < v.length; i += n) {
+        const ax = rel ? x : 0, ay = rel ? y : 0, p0: [number, number] = [x, y];
+        const p1: [number, number] = C === 'C' ? [ax + v[i]!, ay + v[i + 1]!] : (lc ? [2 * x - lc[0], 2 * y - lc[1]] : p0);
+        const o = C === 'C' ? 2 : 0, p2: [number, number] = [ax + v[i + o]!, ay + v[i + o + 1]!], p3: [number, number] = [ax + v[i + o + 2]!, ay + v[i + o + 3]!];
+        for (let k = 1; k <= 16; k++) { const t = k / 16, u = 1 - t; pts.push([u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]); }
+        lc = p2; x = p3[0]; y = p3[1];
+      }
+    } else if (C === 'A') {
+      for (let i = 0; i + 6 < v.length; i += 7) {
+        const [rx0, ry0, , fa, fs, ex0, ey0] = [v[i]!, v[i + 1]!, v[i + 2]!, v[i + 3]!, v[i + 4]!, v[i + 5]!, v[i + 6]!], ex = (rel ? x : 0) + ex0, ey = (rel ? y : 0) + ey0;
+        let rx = Math.abs(rx0), ry = Math.abs(ry0); const dx = (x - ex) / 2, dy = (y - ey) / 2, l = dx * dx / (rx * rx) + dy * dy / (ry * ry);
+        if (l > 1) { rx *= Math.sqrt(l); ry *= Math.sqrt(l); }
+        const sq = Math.max(0, (rx * rx * ry * ry - rx * rx * dy * dy - ry * ry * dx * dx) / (rx * rx * dy * dy + ry * ry * dx * dx)) ** 0.5 * (fa === fs ? -1 : 1);
+        const cxp = sq * rx * dy / ry, cyp = -sq * ry * dx / rx, cx = cxp + (x + ex) / 2, cy = cyp + (y + ey) / 2;
+        const a0 = Math.atan2((y - cy) / ry, (x - cx) / rx); let da = Math.atan2((ey - cy) / ry, (ex - cx) / rx) - a0;
+        if (!fs && da > 0) da -= 2 * Math.PI; else if (fs && da < 0) da += 2 * Math.PI;
+        for (let k = 1; k <= 24; k++) pts.push([cx + rx * Math.cos(a0 + da * k / 24), cy + ry * Math.sin(a0 + da * k / 24)]);
+        x = ex; y = ey;
+      }
+    }
+    if (C !== 'C' && C !== 'S') lc = null;
+  }
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  return { cx: (Math.min(...xs) + Math.max(...xs)) / 2, cy: (Math.min(...ys) + Math.max(...ys)) / 2 };
+}
+
+test('every glyph\'s ink box is centred on the 24 grid, not 11 of them (outliers listed with the reason, the review\'s measured offsets)', () => {
+  // Left off the grid centre on purpose or measured off by the 16 Dec review (ICON-06); a glyph NOT on this list must sit within 1.25 units.
+  // `play` and the chevrons are optically centred; the rest are known look fixes waiting for an owner pick, so the list may shrink, never grow.
+  const KNOWN: Record<string, string> = {
+    play: 'a triangle is centred by its mass, not its box', 'chev-left': 'chevron', 'chev-right': 'chevron', 'chev-up': 'chevron', 'chev-down': 'chevron', check: 'tick',
+  };
+  const far: string[] = [];
+  for (const [n, d] of Object.entries(ICON_PATHS)) {
+    if (n in KNOWN) continue;
+    const { cx, cy } = inkBox(d);
+    if (Math.abs(cx - 12) > 1.25 || Math.abs(cy - 12) > 1.25) far.push(`${n} (${cx.toFixed(2)}, ${cy.toFixed(2)})`);
+  }
+  assert.deepEqual(far, []);
+});

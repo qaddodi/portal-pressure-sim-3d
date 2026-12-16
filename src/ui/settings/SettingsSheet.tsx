@@ -106,8 +106,8 @@ function BuildRow() {
   // The row's three actions, one button element: copy the commit, ask the host for the newest build, reload to the newest.
   const acts = [
     { id: 'copy', label: copied ? 'Build copied' : 'Copy build', title: 'Copy the build number', icon: copied ? 'check' : 'copy', text: null, run: copy },
-    { id: 'check', label: 'Check for updates', title: 'Ask the host for the newest build number', icon: 'search', text: null, run: check },
-    { id: 'reload', label: action ?? 'Refresh', title: BUILD_PILL_ROW.updateHint, icon: 'reset', text: action, run: reload },
+    { id: 'check', label: 'Check for updates', title: 'Ask the host for the newest build number', icon: 'cloud-check', text: null, run: check },
+    { id: 'reload', label: action ?? 'Refresh', title: BUILD_PILL_ROW.updateHint, icon: 'refresh', text: action, run: reload },
   ] as const;
   return (
     <div className={`menu-item menu-static build-row${newer !== null ? ' upd-ready' : ''}`} id="settings-build">
@@ -170,7 +170,7 @@ function Item({ row, push }: { row: Row; push(p: PageId): void }) {
   }
   if (l === 'Enter full screen') {
     if (!fs.can) return /iPhone|iPod/.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches ? <small className="mm-role-note fs-hint">{FULLSCREEN.iphone}</small> : null;
-    return <MenuItem icon="fullscreen" label={fs.on ? FULLSCREEN.exit : FULLSCREEN.enter} title={FULLSCREEN.hint} onClick={fs.toggle} />;
+    return <MenuItem icon={fs.on ? 'fullscreen-exit' : 'fullscreen'} label={fs.on ? FULLSCREEN.exit : FULLSCREEN.enter} title={FULLSCREEN.hint} onClick={fs.toggle} />;
   }
   const go = () => {
     if (l === 'Help') push('help');

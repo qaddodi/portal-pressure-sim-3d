@@ -35,7 +35,7 @@ function Body({ d }: { d: DeckDialog }) {
     case 'import': return (<>
       <h2>{W.importTitle}</h2><p>{W.importBody}</p>
       <input ref={file} type="file" hidden accept=".js,.mjs,.json,text/javascript,application/javascript,application/json" onChange={async (e) => { const f = e.target.files?.[0]; if (f) add(await f.text()); e.target.value = ''; }} />
-      <ActionRow className="sh-imp-pick"><Button kind="secondary" icon="download" onClick={() => file.current?.click()}>{W.importChoose}</Button></ActionRow>
+      <ActionRow className="sh-imp-pick"><Button kind="secondary" icon="upload" onClick={() => file.current?.click()}>{W.importChoose}</Button></ActionRow>
       <textarea ref={area} className="sh-imp" rows={8} spellCheck={false} autoCapitalize="off" autoComplete="off" aria-label="Deck file contents" placeholder={W.importPlaceholder} value={text} onChange={(e) => { setText(e.target.value); setErr(''); }} />
       {/* (the error fades in and out and gives its room back, 4 Dec M-24: it had mounted in one frame) */}
       <Fade on={!!err} as="p" axis="y" className="sh-err" role="alert">{errShown}</Fade>

@@ -210,6 +210,16 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   remove: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12h8',
   // Doppler invert display
   invert: 'M8 5v14M5 8l3-3 3 3M16 19V5M13 16l3 3 3-3',
+  // Import a file into the app, Choose file (the browser's file dialog: picking a file is an upload; Export keeps download)
+  upload: 'M12 15V4M8 8l4-4 4 4M5 20h14',
+  // Refresh / Update now: reload the page to the newest build
+  refresh: 'M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4',
+  // Check for updates: ask the host for the newest build (a cloud with a tick)
+  'cloud-check': 'M7 18.5h10a4 4 0 0 0 .6-7.95 5.5 5.5 0 0 0-10.7-.8A4.2 4.2 0 0 0 7 18.5zM9.5 14l2 2 3.5-3.5',
+  // Exit full screen (mirrors Enlarge and Shrink: the corners point in)
+  'fullscreen-exit': 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',
+  // Complete Book: a shelf of printed chapters (the Guide keeps the open book)
+  'book-stack': 'M3.5 4h3.5v16H3.5zM9 4h3.5v16H9zM14.7 5.3l3.4-.9 3 14.3-3.4.9z',
 };
 
 /** The stroke every glyph is drawn with (viewBox units of the 24 px grid). */

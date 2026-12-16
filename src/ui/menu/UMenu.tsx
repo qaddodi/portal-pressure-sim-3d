@@ -437,7 +437,8 @@ export function UMenu() {
             <div className="um-gl" id="umt-mine"><b>{W.yourScripts}</b>
               <span className="um-gacts">
                 <button type="button" className="um-link" title={W.newTitle} onClick={() => void newScript()}><I n="plus" /><span>{W.yourScriptsNew}</span></button>
-                <button type="button" className="um-link" title={W.importHint} onClick={openImport}><I n="download" /><span>{W.yourScriptsImport}</span></button>
+                {/* lint-ok raw-button: the Import link as it was; only its glyph changed (download to upload) */}
+                <button type="button" className="um-link" title={W.importHint} onClick={openImport}><I n="upload" /><span>{W.yourScriptsImport}</span></button>
               </span>
             </div>
             {mine.length ? <ul aria-labelledby="umt-mine">{mine.map(scriptItem)}</ul> : <p className="um-note">{W.yourScriptsEmpty}</p>}
@@ -445,8 +446,8 @@ export function UMenu() {
           <Fade as="div" axis="y" className="um-g" on={!words || fold('complete book core 12 all talks pdf print').includes(fold(query))}>
             <div className="um-gl" id="umt-book"><b>Complete Book</b><span>Magazine notes · US Letter</span></div>
             <div className="um-acts" style={{ padding: '4px 12px 10px' }}>
-              <Btn icon="book" label="Core 12 talks" onClick={() => notes('book-core')} />
-              <Btn icon="book" label="All talks" onClick={() => notes('book')} />
+              <Btn icon="book-stack" label="Core 12 talks" onClick={() => notes('book-core')} />
+              <Btn icon="book-stack" label="All talks" onClick={() => notes('book')} />
             </div>
           </Fade>
         </section>
