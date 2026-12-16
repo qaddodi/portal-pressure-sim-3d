@@ -326,7 +326,7 @@ const panoramaOf = (u: Unit): HTMLElement | null => {
  *  and charts that waited for the words laid beside it, then what was not reached), or null when it took nothing. */
 type Took = { next: Unit[]; all?: boolean } | null;
 /** The most figures or charts the words beside a plate run past (besideMore). */
-export const BESIDE_SKIP = 3;
+export const BESIDE_SKIP = 5;
 
 /** What is left of a story once its plate is laid, as units of the columns: fragments of the block (so they carry its classes and close with its rule), a slide's many pictures one by one. */
 function restUnits(s: Story, els: HTMLElement[]): Unit[] {
