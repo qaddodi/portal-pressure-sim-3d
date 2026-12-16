@@ -5,7 +5,8 @@ import { ctxLine } from '../stiff/context.ts';
 import type { ChartCtx } from '../Chart.tsx';
 import { linear } from '../axes.ts';
 import { look } from '../looks.ts';
-import type { Frame, Shape } from '../scene.ts';
+import type { Frame, Shape, TextShape } from '../scene.ts';
+import { measure } from '../measure.ts';
 
 /** The cut-offs, in kPa and K/µL. */
 export const BAVENO = { out: 15, in: 25, egd: 20, plt: 150 } as const;
@@ -32,6 +33,43 @@ export const bavenoHatch = (x: [number, number], y: [number, number]) => ({ x: [
 export const plotHeight = (W: number) => Math.round(W * (W < 420 ? 0.46 : 0.34));
 /** The corner radius of a plot w × h px: 10 px, less on a plot too small for it. */
 export const plotR = (w: number, h: number) => Math.max(0, Math.min(10, w / 4, h / 4));
+
+/** The patient dot's radius, px. */
+export const DOT_R = 5.5;
+/** The box of a word (its ink: cap height over its baseline, a descender under it). */
+export function wordBox(t: TextShape): { x0: number; x1: number; y0: number; y1: number } {
+  const w = measure(t.s, t.size, t.weight ?? 500), x0 = t.anchor === 'end' ? t.x - w : t.anchor === 'middle' ? t.x - w / 2 : t.x;
+  return { x0, x1: x0 + w, y0: t.y - 0.72 * t.size, y1: t.y + 0.2 * t.size };
+}
+const GAP = 4;
+type Box = { x0: number; x1: number; y0: number; y1: number };
+const hits = (a: Box, b: Box): boolean => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+const onDot = (b: Box, dot: { x: number; y: number }): boolean => {
+  const r = DOT_R + 1 + GAP / 2, nx = Math.max(b.x0, Math.min(dot.x, b.x1)), ny = Math.max(b.y0, Math.min(dot.y, b.y1));
+  return (nx - dot.x) ** 2 + (ny - dot.y) ** 2 < r * r;
+};
+/** The words, with each one the dot would cover moved to the nearest place clear of the dot, of every other word and inside the plot: beside the dot on the side it leans to, then the other
+ *  side, then under it, then over it. A word nothing frees stays where it was. Any word the dot does not touch is as it was. */
+export function clearOfDot(words: readonly TextShape[], dot: { x: number; y: number } | null, W: number, ph: number): TextShape[] {
+  const out = words.map((t) => ({ ...t }));
+  if (!dot) return out;
+  const r = DOT_R + 1 + GAP / 2;
+  out.forEach((t, i) => {
+    const b = wordBox(t);
+    if (!onDot(b, dot)) return;
+    const w = b.x1 - b.x0, h = b.y1 - b.y0, lean = (b.x0 + b.x1) / 2 >= dot.x;
+    const at = (x0: number, y: number): TextShape => ({ ...t, y, x: t.anchor === 'end' ? x0 + w : t.anchor === 'middle' ? x0 + w / 2 : x0 });
+    const right = at(dot.x + r + GAP, t.y), left = at(dot.x - r - GAP - w, t.y);
+    const under = at(Math.max(2, Math.min(W - w - 2, b.x0)), dot.y + r + GAP + 0.72 * t.size), over = at(Math.max(2, Math.min(W - w - 2, b.x0)), dot.y - r - GAP - 0.2 * t.size);
+    const free = (c: TextShape): boolean => {
+      const q = wordBox(c);
+      return q.x0 >= 2 && q.x1 <= W - 2 && q.y0 >= 2 && q.y1 <= ph - 2 && !onDot(q, dot) && out.every((o, j) => j === i || !hits(q, wordBox(o))) && h > 0;
+    };
+    const pick = (lean ? [right, left, under, over] : [left, right, under, over]).find(free);
+    if (pick) out[i] = pick;
+  });
+  return out;
+}
 
 export interface ZonesFig {
   x: [number, number]; y: [number, number]; zones: ZoneRect[]; hatch: { x: [number, number]; y: [number, number] } | null;
@@ -98,17 +136,21 @@ export function zonesFrame(fig: ZonesFig, c: ChartCtx, label: string, patient: {
     const l = lk('crit.word', { q: quiet });
     return { k: 'text', x, y, s, size, weight: l.weight, color: l.fill!, anchor, halo: l.halo };
   };
-  for (const z of fig.zones) if (z.name && z.at) shapes.push(word(X(z.at[0]), Y(z.at[1]) + fs * 0.36, z.name, false, 'middle', fs));
+  const words: Shape[] = [];
+  for (const z of fig.zones) if (z.name && z.at) words.push(word(X(z.at[0]), Y(z.at[1]) + fs * 0.36, z.name, false, 'middle', fs));
   const by = ph - 8;
-  for (const k of fig.xTicks) shapes.push(word(X(k), by, String(k), false, 'middle', sm));
-  shapes.push(word(W - 8, by, fig.xName, true, 'end', sm));
-  shapes.push(word(8, Y(fig.yTick[0]) + 4, fig.yTick[1], false, 'start', sm));
-  shapes.push(word(8, 8 + sm, fig.yName, true, 'start', sm));
+  for (const k of fig.xTicks) words.push(word(X(k), by, String(k), false, 'middle', sm));
+  words.push(word(W - 8, by, fig.xName, true, 'end', sm));
+  words.push(word(8, Y(fig.yTick[0]) + 4, fig.yTick[1], false, 'start', sm));
+  words.push(word(8, 8 + sm, fig.yName, true, 'start', sm));
   // the patient: a dot where his LSM and platelets stand (Stiffness 7, capture 52ef8e63: the slide classifies patients and classified none); held inside the plot by its radius
   const dot = patientDot(fig, patient, W, ph);
   // (where the rules do not apply to him, a congested or a vascular liver, the dot stays where his numbers stand, dimmed, and one line over the zones says so: charts/stiff/context.ts, rec 71)
-  if (dot) { const l = lk('crit.word', { q: !!ctx }); shapes.push({ k: 'circle', cx: dot.x, cy: dot.y, r: 5.5, fill: l.fill, pen: { color: l.halo?.color ?? l.fill!, w: 2 } }); }
-  if (dot && ctxLine(ctx)) shapes.push(word(W - 8, 8 + sm, ctxLine(ctx), false, 'end', sm));
+  if (dot && ctxLine(ctx)) words.push(word(W - 8, 8 + sm, ctxLine(ctx), false, 'end', sm));
+  // (a reading past the axes stands on the plot's edge, where the axis names stand: "PLT" had the dot of a 5 kPa, 300K patient on it, Stiffness 1 on paper.
+  // A word the dot would cover moves clear of it.)
+  shapes.push(...clearOfDot(words as TextShape[], dot, W, ph));
+  if (dot) { const l = lk('crit.word', { q: !!ctx }); shapes.push({ k: 'circle', cx: dot.x, cy: dot.y, r: DOT_R, fill: l.fill, pen: { color: l.halo?.color ?? l.fill!, w: 2 } }); }
   return { w: W, h: ph, shapes, label };
 }
 

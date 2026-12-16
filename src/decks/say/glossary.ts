@@ -11,22 +11,22 @@ import type { Deck, Slide } from '../schema.ts';
 
 /** Abbreviation to its long form. `a` is the article an abbreviation takes when it is said as a word ("a TIPS", "a SAAG");
  *  a spelled-out one takes "an" before a vowel letter's name (an HVPG, an LSM). */
-export const GLOSSARY: Readonly<Record<string, { long: string; a?: 'a' | 'an' }>> = {
-  HVPG: { long: 'hepatic venous pressure gradient' },
-  PPG: { long: 'portal pressure gradient' },
-  WHVP: { long: 'wedged hepatic venous pressure' },
-  FHVP: { long: 'free hepatic venous pressure' },
+export const GLOSSARY: Readonly<Record<string, { long: string; a?: 'a' | 'an'; the?: boolean }>> = {
+  HVPG: { long: 'hepatic venous pressure gradient', the: true },
+  PPG: { long: 'portal pressure gradient', the: true },
+  WHVP: { long: 'wedged hepatic venous pressure', the: true },
+  FHVP: { long: 'free hepatic venous pressure', the: true },
   CSPH: { long: 'clinically significant portal hypertension' },
   TIPS: { long: 'transjugular intrahepatic portosystemic shunt', a: 'a' },
   DIPS: { long: 'direct intrahepatic portosystemic shunt', a: 'a' },
   NSBB: { long: 'nonselective beta-blocker' },
-  LSM: { long: 'liver stiffness measurement' },
-  SSM: { long: 'spleen stiffness measurement' },
+  LSM: { long: 'liver stiffness measurement', the: true },
+  SSM: { long: 'spleen stiffness measurement', the: true },
   VCTE: { long: 'vibration-controlled transient elastography' },
   EVL: { long: 'endoscopic variceal ligation' },
   EGD: { long: 'upper endoscopy' },
   EUS: { long: 'endoscopic ultrasound' },
-  SAAG: { long: 'serum–ascites albumin gradient', a: 'a' },
+  SAAG: { long: 'serum–ascites albumin gradient', a: 'a', the: true },
   SBP: { long: 'spontaneous bacterial peritonitis' },
   LVP: { long: 'large-volume paracentesis' },
   'HRS-AKI': { long: 'hepatorenal syndrome with acute kidney injury' },
@@ -35,22 +35,22 @@ export const GLOSSARY: Readonly<Record<string, { long: string; a?: 'a' | 'an' }>
   OHE: { long: 'overt hepatic encephalopathy' },
   HCC: { long: 'hepatocellular carcinoma' },
   PVT: { long: 'portal vein thrombosis', a: 'a' },
-  IVC: { long: 'inferior vena cava' },
-  SVC: { long: 'superior vena cava' },
+  IVC: { long: 'inferior vena cava', the: true },
+  SVC: { long: 'superior vena cava', the: true },
   MASLD: { long: 'metabolic dysfunction–associated steatotic liver disease', a: 'a' },
   MASH: { long: 'metabolic dysfunction–associated steatohepatitis', a: 'a' },
-  BMI: { long: 'body mass index' },
-  MAP: { long: 'mean arterial pressure', a: 'a' },
-  IAP: { long: 'intra-abdominal pressure', a: 'an' },
-  APP: { long: 'abdominal perfusion pressure', a: 'an' },
-  JVP: { long: 'jugular venous pressure', a: 'a' },
+  BMI: { long: 'body mass index', the: true },
+  MAP: { long: 'mean arterial pressure', a: 'a', the: true },
+  IAP: { long: 'intra-abdominal pressure', a: 'an', the: true },
+  APP: { long: 'abdominal perfusion pressure', a: 'an', the: true },
+  JVP: { long: 'jugular venous pressure', a: 'a', the: true },
   DOAC: { long: 'direct oral anticoagulant', a: 'a' },
   LMWH: { long: 'low-molecular-weight heparin', a: 'an' },
   PMN: { long: 'polymorphonuclear neutrophil', a: 'a' },
   SOS: { long: 'sinusoidal obstruction syndrome', a: 'an' },
   PSVD: { long: 'porto-sinusoidal vascular disorder', a: 'a' },
   NCPH: { long: 'noncirrhotic portal hypertension', a: 'an' },
-  INR: { long: 'international normalized ratio', a: 'an' },
+  INR: { long: 'international normalized ratio', a: 'an', the: true },
 };
 
 /** The article before a spelled-out long form: "an" before a vowel letter ("an upper endoscopy"), else "a". */
@@ -74,6 +74,12 @@ function articleBefore(t: string, at: number): { from: number; word: string } | 
 }
 /** A sentence opens here (the start, or after a full stop, a question mark or a colon and a space). */
 const opensSentence = (t: string, at: number): boolean => /(?:^|[.?!:] |\n)$/.test(t.slice(Math.max(0, at - 3), at));
+
+/** Words after which a measure needs no "the" of its own: a determiner, a possessive, a join or a list comma. */
+const NO_THE = new Set([
+  'the', 'a', 'an', 'his', 'her', 'its', 'their', 'our', 'this', 'that', 'these', 'those', 'each', 'any', 'no', 'every', 'both',
+  'and', 'or', 'nor', 'than', 'vs', 'versus', 'plus', 'minus', 'not',
+]);
 
 /** One text of one scope: `done` is the set of abbreviations already spelled out in the scope, and it grows. */
 export function spellText(text: string, done: Set<string>): string {
@@ -103,10 +109,14 @@ function spellSegment(seg: string, done: Set<string>): string {
     done.add(k);
     if (defined) continue;
     const art = articleBefore(t, at);
+    // (a measure spelled out takes its "the" where nothing stands before it: "Read the serum–ascites albumin gradient (SAAG)", "The hepatic venous pressure gradient (HVPG) falls")
+    const prev = /([A-Za-z’']+)[ ]$/.exec(t.slice(Math.max(0, at - 20), at))?.[1]?.toLowerCase();
+    const bare = !art && !!GLOSSARY[k]!.the && (at === 0 || !prev ? at === 0 || /[.?!:] $|\n$/.test(t.slice(Math.max(0, at - 3), at)) : !NO_THE.has(prev));
     const lead = art ? art.from : at, said = opensSentence(t, lead) ? cap(plong) : plong;
     const article = art ? `${art.word[0] === 'A' ? cap(articleOfLong(long)) : articleOfLong(long)} ` : '';
     // (a sentence that opens with the abbreviation opens with the long form: "Hepatic venous pressure gradient (HVPG) is ...")
-    out += t.slice(last, lead) + article + (art ? plong : said) + ` (${k}${pl})`;
+    const named = bare ? (opensSentence(t, lead) ? `The ${plong}` : `the ${plong}`) : art ? plong : said;
+    out += t.slice(last, lead) + article + named + ` (${k}${pl})`;
     last = at + m[0].length;
   }
   return out + t.slice(last);

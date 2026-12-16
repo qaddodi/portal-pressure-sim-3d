@@ -34,6 +34,7 @@ test('a type is matched to a file of the right face, weight and optical size, an
   assert.deepEqual(chainOf(t(`600 42px "${DISPLAY_FAMILY}", Georgia, serif`, "'opsz' 72")).map((l) => l.id), ['display-600-72', 'symbols-600-14', 'inter-600-32']);
   assert.deepEqual(chainOf(t('600 9px Inter, system-ui, sans-serif')).map((l) => l.id), ['inter-600-14', 'symbols-600-14']);
   assert.equal(chainOf(t('500 12px "JetBrains Mono", monospace'))[0]!.id, 'mono-500');
+  assert.deepEqual(chainOf(t('400 15px "STIX Two Math", "Cambria Math", Fraunces, Georgia, serif')).map((l) => l.id), ['math-400', 'inter-400-14', 'symbols-400-14'], 'an equation is set in the maths face, as the page sets it');
   assert.equal(chainOf(t('700 10px Inter'))[0]!.id, 'inter-700-14');
   assert.equal(chainOf(t('460 10px Inter'))[0]!.id, 'inter-500-14', 'the nearest weight');
   assert.equal(chainOf(t(`400 18px "${DISPLAY_FAMILY}", serif`))[0]!.id, 'display-400-24', 'with no optical size set, the size is it, as the browser does: the nearest of the sizes made');
@@ -67,4 +68,12 @@ test('every character any talk\'s notes print has a glyph in the PDF\'s fonts: I
     }
   }
   assert.deepEqual([...lacking].map(([c, f]) => `${c} U+${c.codePointAt(0)!.toString(16)} (${f.length} faces)`), [], 'a character with no glyph prints as a gap in the PDF: add its file to scripts/gen-pdf-fonts.py');
+});
+
+test('the maths face carries what an equation sets: Latin and Greek letters, the signs, the dot operator, the mathematical italic letters and the bar over a letter', () => {
+  const d = data('math-400');
+  for (const cp of [0x50, 0x69, 0x3c3, 0x3c0, 0x394, 0x2212, 0xd7, 0xb7, 0x22c5, 0x2011, 0x2010, 0x1d443, 0x1d450, 0x1d456, 0x1d70b, 0x1d70e, 0x1d463, 0x304, 0x2264, 0x2265, 0x2248, 0x2192]) {
+    assert.ok(d.cmap[String(cp)] != null, `U+${cp.toString(16)} is in the maths face`);
+  }
+  assert.ok(manifest['math-400']!.bytes < 400_000, 'cut down: embedded once in every PDF that has an equation');
 });

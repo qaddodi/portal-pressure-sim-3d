@@ -294,8 +294,10 @@ export function extentOf(f: SvgFacts): Extent {
     const c0 = cols.indexOf(true), c1 = cols.lastIndexOf(true);
     if (c0 >= 0) { x0 = Math.min(x0, c0 / ink.w); x1 = Math.max(x1, (c1 + 1) / ink.w); }
   }
-  // (a name keeps the room it may grow into on paper, GROW_MAX times its stage size, either way: cut to its stage box, a grown name at the page's edge was cut off, Circulation Fig. 1)
-  const grow = (nw: number): number => (GROW_MAX - 1) * nw;
+  // (a name keeps the room it may grow into on paper, GROW_MAX times its stage size: cut to its stage box, a grown name at the page's edge was cut off, Circulation Fig. 1. A name grows
+  // about its middle (grow.ts growTransform), so each side gains half the extra width; the whole extra width each side kept two name-widths of paper beside an edge name, Circulation Fig. 3's
+  // 19 mm at its right, 15 Dec)
+  const grow = (nw: number): number => ((GROW_MAX - 1) / 2) * nw;
   for (const [nx, nw] of f.names) { x0 = Math.min(x0, (nx - grow(nw) - x) / w); x1 = Math.max(x1, (nx + nw + grow(nw) - x) / w); }
   return { a, b, x0: Math.max(0, x0 - TRIM_SIDE), x1: Math.min(1, x1 + TRIM_SIDE) };
 }
