@@ -175,8 +175,13 @@ const paper = (S: string): string => `
   ${S} .cover h1 { grid-area: 2 / 1 / 3 / -1; margin: 7.4mm 0 0 -.02em; font-size: ${TITLE_STEPS[0].pt}pt; line-height: 1.04; letter-spacing: ${TITLE_STEPS[0].track}em; }
   ${S} .cover.long h1 { font-size: ${TITLE_STEPS[1].pt}pt; letter-spacing: ${TITLE_STEPS[1].track}em; }
   ${S} .cover.longer h1 { font-size: ${TITLE_STEPS[2].pt}pt; letter-spacing: ${TITLE_STEPS[2].track}em; }
-  ${S} .sum { grid-area: 4 / 1 / 5 / -1; margin-top: ${GAPS.line}; max-width: 150mm; font-family: ${BODY.stack}; font-variation-settings: 'opsz' 12; font-size: ${TYPE.lede}; line-height: 17.4pt;
-    color: var(--ink-2); text-wrap: balance; -webkit-hyphens: manual; hyphens: manual; }
+  /* the standfirst runs the whole measure of the sheet it is on (owner, 16 Dec, three times: "why doesn't the subheading extend to this blank space"): no width of its own, which was 150 mm on
+     every paper, and no balancing or look-ahead, which pull a paragraph's lines in from the right margin (each line takes every word that fits; the last is the short one, as in any setting) */
+  /* (a title and its standfirst take every word that fits a line: the heads' balancing (below) is for a head set in a column, and the screen's own .sum rule (max-width: 62ch) is not the sheet's)
+     (the selector is one class deeper than the heads' rule, whose :is() counts its most specific member) */
+  ${S} .cover .cover-top h1 { text-wrap: wrap; }
+  ${S} .sum { grid-area: 4 / 1 / 5 / -1; margin-top: ${GAPS.line}; max-width: none; font-family: ${BODY.stack}; font-variation-settings: 'opsz' 12; font-size: ${TYPE.lede}; line-height: 17.4pt;
+    color: var(--ink-2); text-wrap: wrap; -webkit-hyphens: manual; hyphens: manual; }
   ${S} .cover .rail { grid-area: 5 / 1 / 6 / -1; margin-top: 5mm; }
   ${S} .plan { display: block; } ${S} .cover .plan { grid-area: 6 / 1 / 7 / -1; margin-top: 6mm; }
   /* the iPhone print dialog's sheet: a smaller opening, so the first block starts on page 1 */

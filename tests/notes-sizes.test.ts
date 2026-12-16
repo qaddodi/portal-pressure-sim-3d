@@ -37,7 +37,7 @@ test('the title\'s width is worked out from its letters to within 3% of what Chr
 test('every talk\'s title is one rule on every sheet: the largest step that fits one line in the sheet\'s measure, else the smallest', () => {
   const titles = new Map<string, string>();
   const reads = async (): Promise<void> => {
-    for (const d of [...builtinDecks(), ...lazyDecks()]) titles.set(d.id, d.title ?? (await loadBuiltin(d.id))?.title ?? '');
+    for (const d of [...builtinDecks(), ...lazyDecks()]) titles.set(d.id, (await loadBuiltin(d.id))?.title ?? '');
   };
   return reads().then(() => {
     assert.ok(titles.size >= TALKS.length * 0.9, 'every talk has a title');
@@ -86,4 +86,10 @@ test('a title the estimate puts a hair inside the measure is never one the brows
     const at = TITLE_STEPS.findIndex((s) => s.cls === titleStep(t, 170, true));
     assert.ok(ws[at]! <= 170, `${t}: the step chosen (${TITLE_STEPS[at]!.dialogPt} pt) is ${ws[at]} mm in 170`);
   }
+});
+
+test('the opening\'s standfirst and title use the whole measure of every sheet: no width of their own, no balancing (owner, 16 Dec: "extend the subheading", four times)', () => {
+  assert.match(CSS, /\.full\.paged \.sum \{[^}]*max-width: none;/, 'the standfirst has no 150 mm cap, and the screen\'s 62ch rule does not reach it');
+  assert.doesNotMatch(/\.full\.paged \.sum \{[^}]*\}/.exec(CSS)?.[0] ?? '', /max-width: \d|text-wrap: (balance|pretty)/, 'and it is neither balanced nor looked ahead');
+  assert.match(CSS, /\.full\.paged \.cover \.cover-top h1 \{ text-wrap: wrap; \}/, 'the title fills its lines (the heads\' balance rule is for heads in a column)');
 });
