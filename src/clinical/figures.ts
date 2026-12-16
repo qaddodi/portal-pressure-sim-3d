@@ -1802,7 +1802,7 @@ export const FIGURES = {
   "velocity.lt-16-cms": {
     text: "<16 cm/s", value: 16, unit: "cm/s",
     means: "Read in the talks as: “ocity is the mean along the vein; the published cut-offs use the peak velocity, <16 cm/s together with a dilated vein (Iranpour 2016; McNa”.",
-    source: { doc: "Iranpour, Ultrasonography 2016", ref: "low velocity with a widened portal vein is diagnostic of portal hypertension; McNaughton and Abu-Yousef 2011, Table 9", quote: null },
+    source: { doc: "Iranpour, Ultrasonography 2016", ref: "low velocity with a widened portal vein is diagnostic of portal hypertension (McNaughton and Abu-Yousef 2011 agrees)", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<16 cm/s(?![\\w/])"],

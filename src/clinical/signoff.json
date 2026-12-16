@@ -1273,10 +1273,10 @@
   "date": "2026-12-16",
   "hash": "c81076f1511e",
   "status": "partial",
-  "source": "EASL CPG on non-invasive tests, 2021 update (A1)",
-  "quote": "\"TE should be performed ... with the patient, fasting for at least 2 hours\"",
-  "evidence": "guideline recommendation, grade A1",
-  "note": "EASL says fast at least 2 hours. \"A meal raises LSM by a fifth or more for 2 to 3 hours\" is not stated in it. Baveno VII also says LSM is read under fasting conditions."
+  "source": "EASL CPG on non-invasive tests, 2021 update (J Hepatol 2021;75:659, full text sent by him 16 Dec 2026)",
+  "quote": "\"Meal ingestion increases liver stiffness values ... A minimum of 2 hours fasting was previously recommended. However, several studies have since shown that return to normal values required at least 3 hours. Therefore, a minimum of 3 hours fasting is required\"",
+  "evidence": "guideline text citing 3 studies",
+  "note": "The effect is real. EASL 2021 now says at least 3 hours, where the app says \"2 to 3 hours\". Proposed wording: \"for about 3 hours\". Needs his OK."
  },
  "interval.range-24-to-48-hours": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1397,7 +1397,7 @@
   "date": "2026-12-16",
   "hash": "88f51041aa6c",
   "status": "verified",
-  "source": "EASL CPG on non-invasive tests, 2021 update (recommendations carried over, A1), official supplement",
+  "source": "EASL CPG on non-invasive tests, 2021 update (recommendations carried over, A1; the supplement)",
   "quote": "\"Correct interpretation of TE results in clinical practice must consider ... IQR/median value (<30%)\"",
   "evidence": "guideline recommendation, grade A1"
  },
@@ -1515,10 +1515,10 @@
   "date": "2026-12-16",
   "hash": "0f425c44e833",
   "status": "partial",
-  "source": "EASL CPG on non-invasive tests, 2021 update; Baveno VIII",
-  "quote": "EASL: \"Rule-out advanced fibrosis: LSM by TE <8 kPa\"",
-  "evidence": "guideline recommendation",
-  "note": "No guideline I read calls <7 kPa \"normal\". EASL 2021 rules out advanced fibrosis at <8; Baveno gives 10 for compensated advanced disease. Needs his ruling on the word \"normal\"."
+  "source": "EASL CPG on non-invasive tests, 2021 update (full text)",
+  "quote": "\"a cut-off of <8 kPa (for NAFLD and ALD) or <7 kPa (for viral hepatitis) has >90% sensitivity for ruling out cACLD\"",
+  "evidence": "guideline text citing a validation study of over 5,500 patients",
+  "note": "<7 kPa is a rule-out cut-off for cACLD in viral hepatitis (<8 in NAFLD and alcohol), not a normal range. The slides say \"normal is <7 kPa\". Proposed wording: \"below 7 to 8 kPa rules out cACLD\". Needs his OK."
  },
  "lsm.range-10-to-15-kpa": {
   "name": "Source check (Claude, against the readable source text)",
@@ -2481,7 +2481,7 @@
  "velocity.lt-16-cms": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "101ffed7f0e9",
+  "hash": "bdd19a3c7f94",
   "status": "verified",
   "source": "Iranpour et al., Ultrasonography 2016;35:3 (open access); McNaughton and Abu-Yousef, RadioGraphics 2011;31:161 (PMID 21257940)",
   "quote": "\"A low flow velocity of <16 cm/sec in addition to a caliber increase in the MPV are diagnostic features of portal hypertension\"; McNaughton Table 9: \"Low portal venous velocity (<16 cm/sec)\"",
