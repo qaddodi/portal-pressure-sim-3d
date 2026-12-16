@@ -35,7 +35,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     summary: 'The HVPG is reliable when the resistance is sinusoidal, which is most of our patients. Anywhere else, measure the portal side and the absolute pressures.',
   },
   stiffness: {
-    measure: 'VCTE times a shear wave through the right lobe. The stiffer the liver, the faster it travels; normal is {fact:lsm.lt-7-kpa}.',
+    measure: 'VCTE times a shear wave through the right lobe. The stiffer the liver, the faster it travels; a reading {fact:lsm.range-7-to-8-kpa} rules out advanced disease.',
     fibrosis: 'Hepatitis B, lost to follow-up. His LSM falls between 10 and 15 kPa, suggestive of cACLD, with an HVPG below {fact:hvpg.below-10-mmhg}. Each step up the rule of 5 raises the risk.',
     'fibrosis-lobule': 'Collagen fills the space of Disse and bridges the portal tracts to the central veins. The sinusoids narrow, and stiffness and pressure rise together.',
     spleen: 'Her platelets fall a little more each year. A spleen enlarged by portal pressure holds them, so a falling count is a marker of CSPH.',
@@ -105,7 +105,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
   'next-bleed': {
     after: 'The bleed is controlled; the portal hypertension is not. Without secondary prophylaxis up to 60% rebleed within a year, most in the first 6 weeks.',
     bands: 'Banding {fact:bleed.evl.interval} to eradication shrinks the varices. The HVPG on the card does not fall.',
-    slough: 'Ask the room: will they come back on banding alone? Yes; the pressure behind them never fell. Endoscopy {fact:endoscopy.range-3-to-6-months} after eradication, then every 6 to 12.',
+    slough: 'Ask the room: will they come back on banding alone? Yes; the pressure behind them never fell. Endoscopy {fact:eradication.every-6-to-12-months} after eradication.',
     nsbb: 'Carvedilol lowers the pressure behind the varices. After a bleed the response is a bigger fall than before one: {fact:nsbb.response.after-bleed}.',
     'nsbb-paper': 'Ask the room what share rebled when the HVPG fell. Then the paper: very few, and none of those who reached the lower pressure.',
     secprop: 'Carvedilol with banding comes first. His ascites makes this a second decompensating event, so TIPS and transplant may be considered too.',

@@ -227,7 +227,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     probe: 'Above the baseline is flow toward the transducer, which for the portal vein means toward the liver. Normal is {fact:velocity.ge-15-cms}.',
     hepatic: 'Hepatic vein flow runs toward the heart, below the baseline: S and D waves, a small v, and a brief reversal with atrial contraction.',
     meal: 'Portal flow rises {fact:flow.range-40-to-80-pct} within 30 minutes of a meal. Scan fasting, or you overestimate the velocity and miss slow flow.',
-    slow: 'Sinusoidal resistance slows the portal flow. A main portal vein velocity {fact:velocity.lt-15-cms}, angle-corrected, supports portal hypertension.',
+    slow: 'Sinusoidal resistance slows the portal flow. A main portal vein velocity {fact:velocity.lt-16-cms} with a widened vein, angle-corrected, supports portal hypertension.',
     normal: 'Read every waveform in the same order: direction, then velocity, then shape. Normal is hepatopetal, continuous, with mild respiratory variation.',
     a1: 'Below the baseline: hepatofugal flow, out through a splenorenal shunt. It means a large spontaneous shunt and a worse prognosis.',
     a2: 'No signal at all: occlusive portal vein thrombosis. The resistance is prehepatic, so the HVPG stays normal.',

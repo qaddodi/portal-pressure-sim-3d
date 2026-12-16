@@ -16,7 +16,7 @@ const DECK_DATA: CopiedDeck = {
  "checks": [
   [
    "Four EVL sessions eradicated the varices, yet a year later they have recurred. Why?",
-   "EVL obliterates the varix but leaves the portal pressure behind it unchanged, so new varices form as the bands slough. Endoscopy {fact:endoscopy.range-3-to-6-months} after eradication, then {fact:eradication.every-6-to-12-months}, finds them and bands them again."
+   "EVL obliterates the varix but leaves the portal pressure behind it unchanged, so new varices form as the bands slough. Endoscopy {fact:eradication.every-6-to-12-months} after eradication finds them and bands them again."
   ],
   [
    "What is first-line secondary prophylaxis after a first esophageal variceal bleed?",
@@ -185,7 +185,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "EVL alone",
    "site": "sin",
    "title": "Ten months without surveillance",
-   "line": "Without surveillance for ten months, the varices regrow to {varix} while the HVPG stays high, at {hvpg}. So repeat endoscopy {fact:endoscopy.range-3-to-6-months} after eradication, then {fact:eradication.every-6-to-12-months}.",
+   "line": "Without surveillance for ten months, the varices regrow to {varix} while the HVPG stays high, at {hvpg}. So repeat endoscopy {fact:eradication.every-6-to-12-months} after eradication.",
    "notes": "EVL is a local treatment. As long as the portal pressure stays high, portal flow keeps reopening the left gastric (coronary) vein and the esophageal "
      + "collaterals, and new varices form where the old ones were. Surveillance endoscopy finds them and bands them again. This is why EVL alone is not enough "
      + "after a bleed. Post-banding ulcers form where the bands slough, and they can bleed. Baveno VIII calls this rare but serious. Management is "

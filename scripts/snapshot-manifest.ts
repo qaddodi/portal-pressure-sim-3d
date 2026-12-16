@@ -72,8 +72,8 @@ export const MICRO: SnapSet = {
   entries: [
     { target: M('lobule', 'lobule') },
     { target: M('lobule-trichrome', 'lobule', 'trichrome') },
-    // (the Sinusoid's 3D parts report motion on every frame, with the model paused and the flow at 0: found 12 Dec, open; it is named, not photographed)
-    { target: M('sinusoid', 'sinusoid'), expect: 'perpetual-motion' },
+    // (a paused Sinusoid rests since 16 Dec: it used to report motion on every frame with the model paused and the flow at 0, was refused as perpetual-motion, and is now photographed)
+    { target: M('sinusoid', 'sinusoid') },
     { target: M('lobule-again', 'lobule'), sameAs: 'lobule' },
   ],
 };
