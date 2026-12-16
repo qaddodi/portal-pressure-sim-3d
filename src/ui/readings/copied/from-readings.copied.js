@@ -214,7 +214,7 @@ export function createFromReadings(ctx) {
       if (num.textContent !== t) { if (first) num.textContent = t; else swapText(num, t); }
       first = false;
       // (the names are words since the humanized pass, humanized.css .fr-pill: a leading one bold, a ruled-out one struck through; the key says what is drawn, audit 10 Dec)
-      fine.textContent = res.ready ? 'Bold: closest match or about equal. Plain: possible. Struck through: does not match.' : `Bold once ${RESULT_MIN} readings are in. Struck through: does not match.`;
+      fine.textContent = res.ready ? 'Bold: closest or about equal. Plain: possible. Struck through: does not match.' : `Bold once ${RESULT_MIN} readings are in. Struck through: does not match.`;
     };
     return { el: root, update };
   }
