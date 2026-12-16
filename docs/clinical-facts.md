@@ -60,3 +60,9 @@ count of unreviewed facts: that list, by key, is the reviewer's worklist.
 - Keys are named by meaning. A renamed key stays in `RENAMED` (facts.ts) only while a talk still reads it.
 - Owner rulings: Q11 (3 Dec) the PPG 12 mmHg line is the post-TIPS target only (`psg.target`, Baveno VII 1.23); Q12 (3 Dec) the NSBB response is one rule in every talk, `{fact:nsbb.response}`
   ("a fall of 10% or more or an HVPG of 12 mmHg or less").
+
+### Source-check records (16 Dec 2026)
+
+A record may also carry `status`, `source`, `quote`, `evidence` and `note`: the source the fact was read against, the words read, the evidence level the source prints (LoE, SoR, agreement) and the verdict.
+`status` is `verified`, `recite` (the number is right, the statement the app cites does not hold it), `partial`, `mismatch`, `unsourced` (no readable source; includes guidelines whose text could not be read) or
+`model` (the app's own band or default, not a clinical claim). The test prints the tally. Records for AASLD 2021/2024 and EASL 2018 facts need those texts; read them before marking such a fact `verified`.
