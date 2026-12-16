@@ -298,7 +298,7 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
   try {
     // the look the notes print in (Light), the flow marks off and the figure's own detail pinned: in memory only, and put back below
     s.setUnsaved({ look: 'light' as LookChoice, lookChosen: true, autoDetail: false });
-    notesCamera.wholeRoute = true;
+    notesCamera.still = true;
     notesFrame.inset = frameInset;
     notesNames.on = true;
     if (marks.chevrons) { b.setUnsaved({ chevrons: false, keyChevrons: false }); sceneApi.setBlood({}); }
@@ -333,7 +333,7 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
       on.took(i, out);
     }
   } finally {
-    notesCamera.wholeRoute = false;
+    notesCamera.still = false;
     notesCamera.stationWiden = 1;
     notesFrame.inset = null;
     notesNames.on = false;

@@ -21,6 +21,7 @@ import { featherSheets } from './notes-feather.ts';
 import { holdPictures } from './notes-hold.ts';
 import { sameOn, watched, type Knobs } from './notes-knobs.ts';
 import { sheetBlank } from './notes-blank.ts';
+import { titleStep } from './notes-title.ts';
 import { keysOnce } from './figures/key-once.ts';
 import { GROW_MAX } from './figures/grow.ts';
 import {
@@ -361,6 +362,10 @@ function joined(us: readonly Unit[]): Unit[] {
   }
   return out;
 }
+
+/** The widest a plate's figure may be, as a share of the page: a part's hero or a group the hero width; a figure of a block with few words (a half plate) half of it in the versions at the
+ *  figure's own size or smaller, and the figure share in the larger ones, where the sheet has the room for it (Doppler p9, 16 Dec: a half figure left the blank under it). */
+export const plateShare = (big: boolean, half: boolean, scale: number): number => (big ? HERO_W_SHARE : half && scale <= 1 ? HALF_W_SHARE : FIG_W_SHARE);
 
 /** What a sheet is laid with (the magazine review, 13 Dec, rec 1: "compose each page, then pick the best of several"): its plates' figures at `scale` of the size the sheet gives them, and
  *  whether a plate that does not fit sets its block in the columns there (`spill`) or ends the sheet, for the next sheet to open with it. */
@@ -1015,7 +1020,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const side: 'l' | 'r' = !s.left ? 'l' : s.names ?? ((plates + laidPlates) % 2 === 1 && !s.lead ? 'r' : 'l');
     // (a group of panels is the page's width as a hero is, set smaller by a version's scale)
     const big = s.hero || s.group;
-    const rows = side === 'r' ? s.left! : s.rows, share = big ? HERO_W_SHARE : s.half ? HALF_W_SHARE : FIG_W_SHARE;
+    const rows = side === 'r' ? s.left! : s.rows, share = plateShare(big, s.half, t.scale);
     const page = roomOf(o.box), avail = room() - need;
     // (a figure beside its words may run past the type area at its outer side, into the margin and off the paper where it draws and names nothing there: the bigger it is printed, the more it
     // says, magazine style (owner, 15 Dec). `pw` is the width the figure may spread over, the bled side included; the words keep the measure they had)
@@ -2082,6 +2087,15 @@ const CHART_PAD = 4;
 /** The air a trimmed chart keeps under its drawing, in its own units. */
 const TRIM_AIR = 2;
 
+/** The opening's title takes the size class its sheet's measure gives it (notes-title.ts): the same rule on every paper. */
+export function setTitleStep(full: HTMLElement, box: Box): void {
+  const cover = full.querySelector<HTMLElement>('.cover'), h1 = cover?.querySelector('h1');
+  if (!cover || !h1) return;
+  cover.classList.remove('long', 'longer');
+  const cls = titleStep(h1.textContent ?? '', roomOf(box).w, box.paper == null).trim();
+  if (cls) cover.classList.add(cls);
+}
+
 /** Lays the full notes out as sheets of two columns, in place: `full` keeps its id and classes and gains `paged` and the sheets' box; its flowing contents move into the
  *  sheets. Returns the number of sheets. */
 export function paginate(doc: Document, full: HTMLElement, o: SheetsOf): number {
@@ -2115,6 +2129,7 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   const { band, units, colophon } = unitsOf(full);
   // (the iPhone print dialog's sheet, which iOS sizes itself, sets a smaller opening: handout.ts)
   full.classList.toggle('dialog', o.box.paper == null);
+  setTitleStep(full, o.box);
   const host = yield* lay(doc, full, band, units, 2, o, colophon);
   full.replaceChildren(host);
   full.classList.add('paged');
