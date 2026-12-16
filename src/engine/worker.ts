@@ -25,5 +25,5 @@ async function readBaked(): Promise<void> {
 
 // (only a preset the build bakes waits for the file; the healthy patient every visit opens with does not: baked-gate.ts)
 const presetDays = (id: string): number => PRESETS.find((p: { id: string; days?: number }) => p.id === id)?.days ?? 0;
-const route = bakedGate<Parameters<typeof core.handle>[0]>((m) => core.handle(m), readBaked, (m) => readsBaked(m, presetDays), (m) => m?.type === 'preset');
+const route = bakedGate<Parameters<typeof core.handle>[0]>((m) => core.handle(m), readBaked, (m) => readsBaked(m, presetDays), (m) => m?.type === 'preset' || readsBaked(m, presetDays));   // (a second engine's first message is a deck's chain, not a preset: it starts the fetch too)
 self.onmessage = (e: MessageEvent) => { route(e.data); };
