@@ -326,7 +326,7 @@ const panoramaOf = (u: Unit): HTMLElement | null => {
  *  and charts that waited for the words laid beside it, then what was not reached), or null when it took nothing. */
 type Took = { next: Unit[]; all?: boolean } | null;
 /** The most figures or charts the words beside a plate run past (besideMore). */
-export const BESIDE_SKIP = 5;
+export const BESIDE_SKIP = 3;
 
 /** What is left of a story once its plate is laid, as units of the columns: fragments of the block (so they carry its classes and close with its rule), a slide's many pictures one by one. */
 function restUnits(s: Story, els: HTMLElement[]): Unit[] {
@@ -1015,7 +1015,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const side: 'l' | 'r' = !s.left ? 'l' : s.names ?? ((plates + laidPlates) % 2 === 1 && !s.lead ? 'r' : 'l');
     // (a group of panels is the page's width as a hero is, set smaller by a version's scale)
     const big = s.hero || s.group;
-    const rows = side === 'r' ? s.left! : s.rows, share = big ? HERO_W_SHARE : s.half ? HALF_W_SHARE : FIG_W_SHARE;
+    const rows = side === 'r' ? s.left! : s.rows, share = big ? HERO_W_SHARE : s.half && t.scale <= 1 ? HALF_W_SHARE : FIG_W_SHARE;
     const page = roomOf(o.box), avail = room() - need;
     // (a figure beside its words may run past the type area at its outer side, into the margin and off the paper where it draws and names nothing there: the bigger it is printed, the more it
     // says, magazine style (owner, 15 Dec). `pw` is the width the figure may spread over, the bled side included; the words keep the measure they had)
