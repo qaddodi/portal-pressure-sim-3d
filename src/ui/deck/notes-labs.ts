@@ -13,6 +13,7 @@ import { NO_ASC, TILE } from './from2d/table-marks.js';
 import { IAP_BANDS, iapSev } from '../tests/copied/abdomen-slice.copied.js';
 import { factValue } from '../../clinical/facts.ts';
 import type { Sex } from '../../decks/case-sex.ts';
+import { ARROW_RATIO, oneArrow } from './notes-arrows.ts';
 
 const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
@@ -127,7 +128,7 @@ function rowHTML(c: Cell, cols: { ref: boolean; flag: boolean }): string {
   const unit = c.unit ? `<small>${esc(c.unit)}</small>` : '';
   const res = `<td class="lr lw${tone}"><span class="n">${esc(whole)}</span></td><td class="lr ld${tone}"><span class="n">${esc(frac)}</span></td><td class="lr lu">${unit}</td>`;
   const ref = cols.ref ? `<td class="lc">${c.ref.map(esc).join('<br>')}</td>` : '';
-  const flag = cols.flag ? `<td class="lg${c.flagged ? ' lf' : ''}">${c.arrow ? `<span class="la">${c.arrow}</span> ` : ''}${esc(c.word)}</td>` : '';
+  const flag = cols.flag ? `<td class="lg${c.flagged ? ' lf' : ''}">${c.arrow ? `<span class="la">${oneArrow(c.arrow === '↑' ? 'up' : 'down', ' ar-f')}</span> ` : ''}${esc(c.word)}</td>` : '';
   return `<tr>${name}${res}${ref}${flag}</tr>`;
 }
 
@@ -174,6 +175,9 @@ export function labsHTML(s: Slide, fp: Fp | null, said: ReadonlySet<string> = ne
   return `<table class="labs">${caption}${colsOf(cols)}<thead><tr>${head}</tr></thead>${groups.join('')}</table>`;
 }
 
+/** The labs table's type, pt (owner, 16 Dec: "MUCH BIGGER font" in the tables; the summary tables' sizes are PT in notes-table.ts):
+ *  the words, the result's number, the heads in spaced capitals, a line under a name. */
+export const LABS_PT = { cell: 9, result: 10.6, head: 6.8, sub: 7.6 } as const;
 /** The labs' ruling and type on paper, under a scope: a rule above and below the table and a hairline under its head and each row (as a journal rules a table), the title in small spaced capitals
  *  over it, the test in the reading face's sans at the notes' small size, the result's number tabular and bold where it is flagged. No fill, no border box, no round or sharp corner. */
 export const labsCSS = (S: string): string => `
@@ -181,23 +185,25 @@ export const labsCSS = (S: string): string => `
     font-family: Inter, system-ui, sans-serif; font-size: 8pt; line-height: 10.4pt; color: var(--ink-2); }
   ${S} .labs > caption .tk-no { margin-right: 2mm; font-weight: 600; color: var(--accent); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
   ${S} .labs { display: table; width: 100%; margin: 3.2mm 0 0; border-collapse: collapse;
-    border-top: .75pt solid var(--ink); border-bottom: .75pt solid var(--ink); font-size: 7.6pt; line-height: 9.6pt; color: var(--ink); }
+    border-top: .75pt solid var(--ink); border-bottom: .75pt solid var(--ink); font-size: ${LABS_PT.cell}pt; line-height: ${(LABS_PT.cell * 1.25).toFixed(1)}pt; color: var(--ink); }
   ${S} .screen .labs:first-child { margin-top: 0; } ${S} .screen > * + .labs { margin-top: 4mm; }
   ${S} .labs :is(th, td) { padding: 1.5mm 2mm 1.5mm 0; text-align: left; vertical-align: baseline; font-weight: 400; font-family: Inter, system-ui, sans-serif; }
   ${S} .labs thead th { padding-top: 1.4mm; padding-bottom: 1.2mm; border-bottom: .5pt solid var(--ink);
-    font-size: 6.4pt; line-height: 1.2; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+    font-size: ${LABS_PT.head}pt; line-height: 1.2; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
   ${S} .labs tbody tr + tr :is(th, td) { border-top: .5pt solid var(--rule); }
   ${S} .labs tbody + tbody tr.lt th { border-top: .5pt solid var(--ink); }
-  ${S} .labs tr.lt th { padding: 2mm 0 .6mm; font-size: 6.4pt; line-height: 1.2; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+  ${S} .labs tr.lt th { padding: 2mm 0 .6mm; font-size: ${LABS_PT.head}pt; line-height: 1.2; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
   ${S} .labs tr.lt + tr :is(th, td) { border-top: 0; padding-top: .8mm; }
   ${S} .labs tbody th { font-weight: 500; }
-  ${S} .labs .ls { display: block; margin-top: .3mm; font-size: 6.4pt; line-height: 8pt; font-weight: 400; color: var(--ink-3); }
+  ${S} .labs .ls { display: block; margin-top: .3mm; font-size: ${LABS_PT.sub}pt; line-height: ${(LABS_PT.sub * 1.25).toFixed(1)}pt; font-weight: 400; color: var(--ink-3); }
   /* (the result is three cells, the whole part right-aligned, the fraction and the unit left-aligned: every number of a column stands on its decimal point, every unit in one line) */
   ${S} .labs .lr { text-align: right; white-space: nowrap; padding-right: 3mm; font-variant-numeric: tabular-nums; }
   ${S} .labs td.lw { padding-right: 0; } ${S} .labs td.ld { padding-left: 0; padding-right: .8mm; text-align: left; } ${S} .labs td.lu { padding-left: .6mm; text-align: left; }
-  ${S} .labs td.lr .n { font-size: 9pt; font-weight: 500; letter-spacing: -.005em; }
-  ${S} .labs td.lr small { font-size: 6.4pt; font-weight: 400; color: var(--ink-2); }
+  ${S} .labs td.lr .n { font-size: ${LABS_PT.result}pt; font-weight: 500; letter-spacing: -.005em; }
+  ${S} .labs td.lr small { font-size: ${LABS_PT.sub}pt; font-weight: 400; color: var(--ink-2); }
   ${S} .labs .lc { white-space: nowrap; color: var(--ink-2); font-variant-numeric: tabular-nums; } ${S} .labs td.lg { color: var(--ink-3); }
   ${S} .labs td.lf .n { font-weight: 600; } ${S} .labs td.lg.lf { font-weight: 600; color: var(--ink); }
   ${S} .labs .la { display: inline-block; margin-right: .3mm; font-weight: 600; }
+  /* (a flag's arrow is the tables' own shape, notes-arrows.ts, a little taller than the words) */
+  ${S} .labs .ar.ar-f { display: inline-block; height: 1.25em; width: ${(1.25 * ARROW_RATIO).toFixed(3)}em; fill: currentColor; vertical-align: -.2em; }
 `;

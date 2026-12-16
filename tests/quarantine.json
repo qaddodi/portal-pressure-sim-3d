@@ -65,11 +65,5 @@
   "why": "Test 15 (the cover standfirst ends on more than one word) is red at the integration branch tip on 15 Dec, before the Doppler width change (checked: red on origin/claude/project-thread-ge1swr alone); the cover's standfirst balance. The Doppler spectrum test in the same file passes.",
   "since": "2026-12-15",
   "expires": "2026-12-22"
- },
- "tests/notes-type.test.ts": {
-  "owner": "Fix every table in notes (thread)",
-  "why": "The 'near-duplicate sizes' test names 7.4 pt as folded away, but the summary table's head and note cells set PT.head and PT.note to 7.4 (notes-table.ts, since the tables lane's arrows push); red at the integration branch tip on 16 Dec before the Letter-only change (the rule is in the tables lane's file, not touched here). The lane decides: a size on the scale or the test's list.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
  }
 }

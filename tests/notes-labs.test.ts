@@ -13,6 +13,7 @@ import { NOT_PLAIN } from '../src/decks/say/plain.ts';
 import { SCALE as SCALE_ANY } from '../src/ui/deck/from2d/table-marks.js';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
 import { SAAG_PORTAL, TP_HIGH, TP_SBP } from '../src/engine/hales/portal/ascites-cuts.js';
+import { marksAsText } from '../src/ui/deck/notes-arrows.ts';
 import { fpsOf } from './notes-repeats.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
 import type { Slide } from '../src/decks/schema.ts';
@@ -25,7 +26,7 @@ const slideWith = (keys: string[]): Slide => ({ tiles: { keys } } as unknown as 
 // (a result is three cells, its whole part, its fraction and its unit: read as the one reading "2.2 g/dL" it is)
 const joined = (h: string): string => h.replace(/<\/span><\/td><td class="lr ld[^"]*"><span class="n">/g, '').replace(/<\/span><\/td><td class="lr lu"><small>/g, '</span> <small>')
   .replace(/<\/small><\/td>/g, '</small>').replace(/<\/span><\/td><td class="lr lu"><\/td>/g, '</span>');
-const text = (h: string): string => joined(h).replace(/<br>/g, ' ').replace(/<[^>]+>/g, '|').replace(/\|+/g, '|').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+const text = (h: string): string => marksAsText(joined(h)).replace(/<br>/g, ' ').replace(/<[^>]+>/g, '|').replace(/\|+/g, '|').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const FLUID = { asc: 5600, saag: 2.2, tp: 1.1, aalb: 0.6, salb: 2.8 };
 
 test('every laboratory reading has a tile to read its number, name and unit from', () => {

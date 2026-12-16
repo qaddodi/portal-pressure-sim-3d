@@ -4,7 +4,7 @@
 // against its abstract) and every number from the two slides' states, written as the slides' tiles write them; nothing is typed here. A follow-up the abstract does not state says so.
 // Pure: the page writes it (handout.ts screenHTML), the sheets lay it out. The ruling is the labs table's (notes-labs.ts labsCSS).
 import { lcFirst } from '../shell/words.ts';
-import { tableCaption } from './notes-labs.ts';
+import { LABS_PT, tableCaption } from './notes-labs.ts';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import type { Fp } from '../talk/slide-states.ts';
 import { copiedOf } from '../../decks/hp/copied-of.ts';
@@ -81,5 +81,5 @@ export function trialsTableHTML(d: Deck, parts: readonly Slide[], fpAt: (id: str
 export const trialsCSS = (S: string): string => `
   ${S} .labs.trials td { text-align: left; white-space: normal; vertical-align: top; padding-right: 2.2mm; font-variant-numeric: tabular-nums; }
   ${S} .labs.trials th[scope="row"] { vertical-align: top; padding-right: 2.2mm; }
-  ${S} .labs.trials td .ls { display: block; margin-top: .3mm; font-size: 6.4pt; line-height: 8pt; color: var(--ink-3); }
+  ${S} .labs.trials td .ls { display: block; margin-top: .3mm; font-size: ${LABS_PT.sub}pt; line-height: ${(LABS_PT.sub * 1.25).toFixed(1)}pt; color: var(--ink-3); }
 `;
