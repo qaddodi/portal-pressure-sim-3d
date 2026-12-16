@@ -87,6 +87,7 @@ function DeckPv({ d, close }: { d: DeckMeta; close(): void }) {
       <div className="um-acts um-pv-go">
         {r ? <Btn primary icon="play" label={W.resumeAt(r.at + 1)} onClick={() => go(r.at)} /> : <Btn primary icon="play" label={W.present} onClick={() => go()} />}
         {r ? <Btn ghost={false} label={W.restart} onClick={() => go()} /> : null}
+        <Btn label="Pocket card" onClick={() => notes(d.id, { pocket: true })} />
       </div>
     </div>
   );
@@ -431,6 +432,12 @@ export function UMenu() {
               </span>
             </div>
             {mine.length ? <ul aria-labelledby="umt-mine">{mine.map(scriptItem)}</ul> : <p className="um-note">{W.yourScriptsEmpty}</p>}
+          </Fade>
+          <Fade as="div" axis="y" className="um-g" on={!words}>
+            <div className="um-gl" id="umt-book"><b>Complete Book</b><span>All talks · US Letter</span></div>
+            <div className="um-acts" style={{ padding: '4px 12px 10px' }}>
+              <Btn icon="print" label="Print Complete Book (all talks)" onClick={() => notes('book')} />
+            </div>
           </Fade>
         </section>
         <section className="um-col" data-col="patients" id="umcol-patients" role="tabpanel" aria-labelledby="umtab-patients">

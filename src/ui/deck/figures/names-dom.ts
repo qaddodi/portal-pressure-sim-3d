@@ -633,7 +633,7 @@ export const FAR_LINES = 8;
 const CLEAR_STEP = 0.25;
 /** Names that meet or stand on one another's points are placed together, not one at a time: the most names looked for places at once, the directions each is tried in, the reach it grows by
  *  (in its lines), the tries before the search lets go, and how much dearer moving a name that was not in the way is than one that was. */
-export const JOINT_MAX = 8, JOINT_DIRS = 24, JOINT_STEP = 0.5, JOINT_NODES = 20000, JOINT_BYSTANDER = 3;
+export const JOINT_MAX = 8, JOINT_DIRS = 24, JOINT_STEP = 0.5, JOINT_NODES = 32000, JOINT_BYSTANDER = 3;
 /** How far, in a name's lines, its leader and its words keep from the point another name names (the venule's leader grazing the arteriole's disc read as the arteriole's: design lead's N3, 15 Dec). */
 export const POINT_CLEAR = 0.6;
 /** The share of POINT_CLEAR a name's words keep from another name's point: a name beside the arteriole's tip read as the arteriole's (lobule Fig. 1a, design lead's N3 remainder). */
@@ -911,7 +911,7 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
       if (ok === undefined) { ok = apart(i, c.r, j, d.r); memo.set(key, ok); }
       return ok;
     };
-    for (const reach of [1, CLEAR_LINES, 4, FAR_LINES].filter((r) => r <= most + 1e-9)) {
+    for (const reach of [1, CLEAR_LINES, 4, 6, FAR_LINES].filter((r) => r <= most + 1e-9)) {
       let best: Cand[] | null = null, bestCost = Infinity, nodes = 0;
       const pick: Cand[] = [];
       const go = (n: number, cost: number): void => {

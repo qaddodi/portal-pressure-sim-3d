@@ -59,6 +59,19 @@ export async function primeKept(id: string, mine: object | null = null): Promise
 /** In the tap: whether talk `id`'s figures were found kept by `primeKept`. */
 export const keptNow = (id: string, mine: object | null = null): boolean => !!buildNow() && known.has(keepKey(buildNow(), id, mine));
 
+/** Pre-baked static figures hosted at `./baked/figures/<id>.json` (when CI or a build pre-renders them), or an empty Map if absent. */
+export async function readPrebakedFigures(id: string): Promise<Map<string, string>> {
+  if (typeof fetch !== 'function') return new Map();
+  try {
+    const r = await fetch(`./baked/figures/${encodeURIComponent(id)}.json`);
+    if (!r.ok) return new Map();
+    const raw = (await r.json()) as Record<string, unknown>;
+    const out = new Map<string, string>();
+    for (const [k, v] of Object.entries(raw)) if (typeof v === 'string' && v.startsWith('<svg')) out.set(k, v);
+    return out;
+  } catch { return new Map(); }
+}
+
 /** Talk `id`'s kept figures (block id to SVG), or null. */
 export async function readKept(id: string, mine: object | null = null): Promise<Map<string, string> | null> {
   const build = buildNow(), db = build ? await open() : null;

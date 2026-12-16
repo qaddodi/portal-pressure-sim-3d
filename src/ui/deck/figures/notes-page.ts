@@ -11,7 +11,7 @@ import { loadDeck } from '../deck-of.ts';
 import { W } from '../words.ts';
 import { drawFigures, type Run, type Walk, type WalkHooks } from './run.ts';
 import { isFigureMsg, isInstrumentKey, type FigureMsg } from './protocol.ts';
-import { readKept, keepFigures, readFigureSet, keepFigureSet } from './keep.ts';
+import { readKept, keepFigures, readFigureSet, keepFigureSet, readPrebakedFigures } from './keep.ts';
 import { figureKey } from './figure-key.ts';
 import { figureAsks, WIDE_FRAME, type FigureAsk } from './blocks.ts';
 import { readMine } from '../script-library.ts';
@@ -67,6 +67,25 @@ const why = (e: unknown): string => {
 /** Opens the notes page for talk `id`: the Mac-size frame under the sheet, the figures drawn in it, then the notes written into this page. `env` is the page (a stand-in in the tests). */
 export function runNotesPage(id: string, env: { doc: Document; win: Window } = { doc: document, win: window }): Run {
   const { doc, win } = env;
+  const qs = new URLSearchParams(win.location.search);
+  // Instant 1-page Bedside Pocket Card (?notes=<id>&pocket=1) or Complete Book (?notes=book): pure HTML, zero WebGL wait.
+  if (id === 'book' || qs.has('pocket')) {
+    let stopped = false;
+    const done = (async () => {
+      if (id === 'book') {
+        const [{ deckOrder, loadBuiltin }, { completeBookHTML }] = await Promise.all([import('../../../decks/registry.ts'), import('../notes-book.ts')]);
+        const loaded = (await Promise.all(deckOrder().map((k) => loadBuiltin(k)))).filter((d): d is Deck => !!d);
+        if (stopped) return;
+        doc.open(); doc.write(completeBookHTML(loaded)); doc.close();
+      } else {
+        const [d, { pocketCardHTML }] = await Promise.all([loadDeck(id).catch((): null => null), import('../notes-pocket.ts')]);
+        if (stopped || !d) return;
+        doc.open(); doc.write(pocketCardHTML(d)); doc.close();
+      }
+    })();
+    void done;
+    return { close: () => { stopped = true; } };
+  }
   const deck = loadDeck(id).catch((): null => null);
   if (!doc.getElementById('nf-frame-style')) {
     const st = doc.createElement('style'); st.id = 'nf-frame-style';
@@ -98,6 +117,9 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
     const mine = d.mine ? readMine().find((x) => x.id === d.id) ?? null : null;
     // (a talk of your own: kept whole by its words; a talk of the app's: each figure by its key, figures/keep.ts)
     const kept = mine ? await readKept(d.id, mine).catch((): null => null) ?? new Map<string, string>() : await readFigureSet(d.id, keysOf(d, asks)).catch(() => new Map<string, string>());
+    if (!mine && asks.some((a) => !kept.has(a.block))) {
+      for (const [k, v] of await readPrebakedFigures(d.id)) if (!kept.has(k)) kept.set(k, v);
+    }
     asks.forEach((a, i) => { if (kept.has(a.block)) { on.at(i); on.took(i, kept.get(a.block) ?? null); } });
     for (const [k, v] of kept) if (isInstrumentKey(k)) on.extra?.(k, v);
     const left = asks.map((a, i) => ({ a, i })).filter((x) => !kept.has(x.a.block));

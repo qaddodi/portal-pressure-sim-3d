@@ -118,9 +118,10 @@ export function present(id: string, at = 0): boolean {
  *  frame (or reads them back when this device kept them for this build) and lays out the notes. Owner, 14 Dec 2026: "when I click print note, it should open a new tab, and load the note". The tab
  *  is opened in the tap, which is the only place a browser lets one open; the app stays as it was in the tab behind. Only a browser that blocks the tab leaves the app for the notes in this tab
  *  (with a way back), as before. */
-export const notes = (id: string): void => {
-  if (!knownTalk(id)) { talkMissing(); return; }
-  const url = new URL(`./?notes=${encodeURIComponent(id)}`, location.href).href;
+export const notes = (id: string, o: { pocket?: boolean } = {}): void => {
+  if (id !== 'book' && !knownTalk(id)) { talkMissing(); return; }
+  const q = `?notes=${encodeURIComponent(id)}${o.pocket ? '&pocket=1' : ''}`;
+  const url = new URL(`./${q}`, location.href).href;
   const w = window.open(`${url}&tab`, '_blank');
   if (w) { try { w.opener = null; } catch { /* (a tab of another origin's rules) */ } return; }
   location.replace(url);
