@@ -558,7 +558,7 @@ const readingsIn = (line: string | undefined): string[] =>
  *  with the readings of the moment that no line already prints. Each line prints once on the page (owner, 1 Dec 2026: "NO repetitions. At all.") */
 function screenHTML(
   parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | null = null, others = '', labels: readonly string[] = [],
-  asks: readonly [string, string][] = [], held: { last: string[]; labs?: Set<string> } | null = null, deck: Deck | null = null, tables?: { n: number },
+  asks: readonly [string, string][] = [], held: { last: string[]; labs?: Set<string>; eqs?: Set<string> } | null = null, deck: Deck | null = null, tables?: { n: number },
 ): string {
   const rows: string[] = [];
   const c = caseOf(parts[0]!);
@@ -597,8 +597,10 @@ function screenHTML(
 
 /** The block's equations, part of its top, centred across the measure right under the key line (docs/approved/equation-centred.md, his "when we have equations we should center them").
  *  Inside what is on screen, an equation went where its case went: beside a figure, or under it at a column's head, left-set (Sites 2, HVPG 4, 8 and 9, 14 Dec). Each once. */
-function eqsHTML(parts: readonly Slide[]): string {
-  const eqs = [...new Set(parts.filter((s) => s.eq?.length).map((s) => eqHTML(s.eq!)))];
+function eqsHTML(parts: readonly Slide[], seen?: Set<string>): string {
+  // (an equation the notes printed in an earlier block of the talk is not printed again: HVPG p7 printed PPG = P portal vein − P IVC under heads 11 and 12, 16 Dec; `seen` is the talk's record)
+  const eqs = [...new Set(parts.filter((s) => s.eq?.length).map((s) => eqHTML(s.eq!)))].filter((e) => !seen?.has(e));
+  for (const e of eqs) seen?.add(e);
   return eqs.length ? `<div class="eqs">${eqs.map((e) => `<p class="eq">${e}</p>`).join('')}</div>` : '';
 }
 
@@ -1026,7 +1028,7 @@ interface BlockMarks {
   /** the block's figure is one the notes printed before, the same view with the same names and numbers (a talk that stays on one patient for several slides): printed once */
   same?: boolean;
   /** the readings the block before printed, shared by every block: a block whose readings read the same does not print them again */
-  held?: { last: string[]; labs?: Set<string> };
+  held?: { last: string[]; labs?: Set<string>; eqs?: Set<string> };
   /** a procedure's monitor at each of its steps, set under the panels of the block's figure group (figures/proc-steps.ts takeStepMonitors) */
   mons?: readonly string[];
   /** the summary tables printed so far, shared by every block: each is numbered in its own sequence, Table 1, Table 2 */
@@ -1061,7 +1063,7 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
   return `<section class="slide">
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
-${key ? `<div class="line-say">${key}</div>` : ''}${eqsHTML(b.parts)}
+${key ? `<div class="line-say">${key}</div>` : ''}${eqsHTML(b.parts, o.held?.eqs)}
 ${o.same ? '' : figureHTML(b, figures, o.fig, o.again, o.mons, panelReadings(b.parts.at(-1)!, fpAt), o.tell)}
 ${screen}
 ${tbl}
@@ -1133,7 +1135,7 @@ export function handoutHTML(talk: Deck, fpsIn: Fp[] = [], app = '',
   let figN = 0;
   const leadAt = blocks.findIndex((b) => b.background.map(forLearner).some(Boolean));
   // (the kicker only where the part changes; a figure's view (the view, its camera, lobule framing and lens) said once as a hero)
-  const views = new Set<string>(), held = { last: [] as string[], labs: new Set<string>() }, tables = { n: 0 };
+  const views = new Set<string>(), held = { last: [] as string[], labs: new Set<string>(), eqs: new Set<string>() }, tables = { n: 0 };
   let prevKick = '';
   const marks: BlockMarks[] = blocks.map((b, i) => {
     const svg = figureSvgOf(b, figures), sc = b.parts.at(-1)!.scene;

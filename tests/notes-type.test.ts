@@ -86,3 +86,24 @@ test('no word of any talk breaks between a suffix\'s consonant and its vowel, or
   assert.deepEqual(bad, [], 'a suffix that starts with a vowel takes the consonant before it (notes-type.ts shifted)');
   assert.ok(words.size > 1000, `${words.size} words read`);
 });
+
+test('a paragraph never ends on a word or two alone: its last words are held together until they are a third of a line (HVPG p4 ended on "it out.")', async () => {
+  const { tailGlue, TAIL_CHARS, glueDom } = await import('../src/ui/deck/notes-type.ts');
+  const tail = (t: string): string => tailGlue(t).split(' ').at(-1)!;
+  // (the words after the last ordinary space are the last line's least)
+  assert.equal(tail('An LSM ≤15 kPa with platelets ≥150K rules it out.').replace(/ /g, ' '), '≥150K rules it out.', 'three words are 13 characters: a fourth joins them');
+  assert.ok(tail('A long sentence that ends so it out.').replace(/ /g, ' ').length >= TAIL_CHARS, 'held to the length');
+  assert.equal(tailGlue('Short one.'), 'Short one.', 'a text of two words is left');
+  assert.equal(tailGlue('It is done. '), 'It is\u00a0done. ', 'the space after it stays');
+  // (a stand-in for a page: a paragraph's text and a heading's; only the paragraph's tail is held)
+  const mk = (value: string, tag: string) => {
+    const el = { tagName: tag, closest: (sel: string): unknown => (sel === 'p, li, dd' && tag === 'p' ? el : sel.includes('h2') && tag === 'h2' ? el : null) };
+    return { nodeValue: value, parentElement: el };
+  };
+  const para = mk('The LSM of the man with cirrhosis rules it out.', 'p'), head = mk('A heading that is long enough to wrap onto it out.', 'h2');
+  const nodes = [head, para];
+  let i = -1;
+  glueDom({ ownerDocument: { createTreeWalker: () => ({ nextNode: () => nodes[++i] ?? null }) } } as unknown as Element);
+  assert.match(para.nodeValue, /rules it out\.$/, 'the paragraph keeps its last words together');
+  assert.doesNotMatch(head.nodeValue, / it out/, 'a heading is balanced by the browser, not glued');
+});

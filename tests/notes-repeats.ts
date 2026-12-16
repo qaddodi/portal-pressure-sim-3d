@@ -50,6 +50,8 @@ export function factsOf(t: string): Set<string> {
 /** Sentences, then the clauses a semicolon or a colon divides (the colon of a time, "3:1", is not one). */
 export const piecesOf = (t: string): string[] => t.split(/(?<=[.?!])\s+(?=[A-Z(“"])/).flatMap((s) => s.split(/;\s+|:\s+(?=[a-zA-Z])/)).map((s) => s.trim()).filter((s) => /[a-z]/i.test(s));
 
+const piecesOfClauses = (t: string): string[] => piecesOf(t);
+
 /** How much of the shorter piece the longer one says: the share of its content words found in the other, and how many. */
 export const SAME_WORDS = 0.6, MIN_SHARED = 4, SAME_PAIRS = 0.25, MIN_PAIRS = 1;
 /** A quantity both pieces give repeats only when they give it about the same thing: a threshold that two different facts share ("HVPG 1 to 5 mmHg is normal", "from 10 mmHg
@@ -68,18 +70,22 @@ export function overlap(a: string, b: string): { share: number; n: number; pairs
 
 const text = (h: string): string => h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
-/** The pieces of one printed slide block, in the order they print. */
-export function blockPieces(block: string): Piece[] {
+/** The sentences of a text, whole (a semicolon or colon does not cut them). */
+export const sentencesOf = (t: string): string[] => t.split(/(?<=[.?!])\s+(?=[A-Z(“"])/).map((s) => s.trim()).filter((s) => /[a-z]/i.test(s));
+
+/** The pieces of one printed slide block, in the order they print: clauses, or with `whole` the sentences. */
+export function blockPieces(block: string, whole = false): Piece[] {
+  const cut = whole ? sentencesOf : piecesOfClauses;
   const out: Piece[] = [];
   const key = /<div class="line-say">([\s\S]*?)<\/div>/.exec(block)?.[1];
-  if (key) for (const p of piecesOf(text(key))) out.push({ where: 'key', text: p });
+  if (key) for (const p of cut(text(key))) out.push({ where: 'key', text: p });
   const screen = /<div class="screen">([\s\S]*?)<\/div>/.exec(block)?.[1];
   if (screen) for (const m of screen.matchAll(/<p( class="rd[^"]*")?[^>]*>([\s\S]*?)<\/p>/g)) {
     if (m[1]) for (const r of text(m[2]!).split(' · ')) out.push({ where: 'readings', text: r.trim() });
-    else for (const p of piecesOf(text(m[2]!))) out.push({ where: 'screen', text: p });
+    else for (const p of cut(text(m[2]!))) out.push({ where: 'screen', text: p });
   }
   const bg = /<div class="say">([\s\S]*?)<\/div>/.exec(block)?.[1];
-  if (bg) for (const m of bg.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)) for (const p of piecesOf(text(m[1]!))) out.push({ where: 'background', text: p });
+  if (bg) for (const m of bg.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)) for (const p of cut(text(m[1]!))) out.push({ where: 'background', text: p });
   return out;
 }
 
@@ -115,17 +121,33 @@ export function fpsOf(d: Deck): Fp[] {
 }
 
 /** A talk's printed slide blocks, each with its number and title. */
-export function blocksOfDeck(d: Deck): { slide: string; pieces: Piece[] }[] {
+export function blocksOfDeck(d: Deck, whole = false): { slide: string; pieces: Piece[] }[] {
   const html = handoutHTML(d, fpsOf(d));
   const blocks = html.split('<section class="slide">').slice(1).map((b) => b.slice(0, b.indexOf('</section>')));
   return blocks.map((b) => {
     const m = /<span class="hn n">([^<]*)<\/span>([^<]*)<\/h2>/.exec(b);
-    return { slide: m ? `${m[1]} ${text(m[2]!)}` : '?', pieces: blockPieces(b) };
+    return { slide: m ? `${m[1]} ${text(m[2]!)}` : '?', pieces: blockPieces(b, whole) };
   });
 }
 
 /** Every repeat of a talk's printed notes, by slide. */
 export const repeatsOfDeck = (d: Deck): Repeat[] => blocksOfDeck(d).flatMap((b) => repeatsOf(b.slide, b.pieces));
+
+/** A background sentence that retells an earlier slide's sentence of the same talk: two or more of the same quantities and most of the same content words (HVPG 7, 11 and 12 each gave the PPG
+ *  rule, 16 Dec). The slide's own card is printed as it is; only a background that comes later is judged, and a rule a later slide applies to its own patient is allowed with its reason. */
+export interface Across { a: Piece; b: Piece; from: string; to: string }
+export function repeatsAcross(d: Deck): Across[] {
+  const bl = blocksOfDeck(d, true), out: Across[] = [];
+  for (let i = 0; i < bl.length; i++) for (let j = i + 1; j < bl.length; j++) for (const b of bl[j]!.pieces) {
+    if (b.where !== 'background' || b.text.endsWith('?')) continue;
+    for (const a of bl[i]!.pieces) {
+      if (a.text.endsWith('?') || a.where === 'readings') continue;
+      const fa = factsOf(a.text), shared = [...factsOf(b.text)].filter((f) => fa.has(f)), o = overlap(a.text, b.text);
+      if (shared.length >= 2 && o.n >= 3 && o.share >= 0.6) out.push({ a, b, from: bl[i]!.slide, to: bl[j]!.slide });
+    }
+  }
+  return out;
+}
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { loadBuiltin, deckOrder } = await import('../src/decks/registry.ts');
