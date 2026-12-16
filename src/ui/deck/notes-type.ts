@@ -96,6 +96,8 @@ export const softHyphens = (t: string): string => t.replace(/(?<![\p{L}\p{N}\u00
 
 /** A heading, a kicker, a label and a question's head are never hyphenated (design lead, 15 Dec). */
 export const HEADS = 'h1, h2, h3, h4, .lbl, .kick, .from, .q, .line-say, .eyebrow, .by, .meta';
+/** A table's cells and its heads: never hyphenated (a column wraps between words). */
+export const CELLS = 'table :is(th, td)';
 const UNIT_AFTER = new RegExp(`^ (?=${UNIT}(?![\\w/]))`);
 /** `glue` and `softHyphens` over every text of a laid-out page, in place (done on the page, not in the markup the notes are made from: the words in the markup stay as written).
  *  A number and its unit that stand in two elements ("<25" in bold, " kPa" after it) are joined across the two texts; an equation never breaks inside (every space in it holds). */
@@ -104,7 +106,8 @@ export function glueDom(root: Element): void {
   let before = '';
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const t = n.nodeValue ?? '', el = n.parentElement, inSvg = !!el?.closest('svg');
-    const head = !!el?.closest(HEADS);
+    // (a table's words never break inside a word either: a flag "Portal hyper-tension" in its narrow column, 15 Dec; a table's cell wraps between words)
+    const head = !!el?.closest(`${HEADS}, ${CELLS}`);
     let g = inSvg ? glue(t) : head ? glue(t) : softHyphens(glue(t));
     if (/\d$/.test(before) && UNIT_AFTER.test(g)) g = `\u00a0${g.slice(1)}`;
     if (el?.closest('.eq')) g = g.replace(/ /g, '\u00a0');

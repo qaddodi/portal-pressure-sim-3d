@@ -108,3 +108,19 @@ test('a heading is never given a soft hyphen, and an apostrophe after a number i
   assert.equal(curlyQuotes("<p>AASLD 2024's rule and 5' tall</p>"), '<p>AASLD 2024’s rule and 5\' tall</p>');
   assert.equal(typeof glueDom, 'function');
 });
+
+test('a table\'s cell and head are never given a soft hyphen: a column wraps between words ("Portal hyper-tension" stood in the Flag column, 15 Dec)', async () => {
+  const { glueDom, CELLS } = await import('../src/ui/deck/notes-type.ts');
+  assert.match(CELLS, /\bth\b.*\btd\b/);
+  // (a stand-in for the page: one text node in a table cell, one in a paragraph; `closest` answers for the cell's selector as a browser would)
+  const mk = (value: string, inCell: boolean) => {
+    const el = { closest: (sel: string): unknown => (inCell && sel.includes(CELLS) ? el : null) };
+    return { nodeValue: value, parentElement: el };
+  };
+  const cell = mk('Portal hypertension and corticosteroids', true), para = mk('Portal hypertension and corticosteroids', false);
+  const nodes = [cell, para];
+  let i = -1;
+  glueDom({ ownerDocument: { createTreeWalker: () => ({ nextNode: () => nodes[++i] ?? null }) } } as unknown as Element);
+  assert.doesNotMatch(cell.nodeValue, /­/, 'no break inside a table cell');
+  assert.match(para.nodeValue, /­/, 'a paragraph keeps its named breaks');
+});

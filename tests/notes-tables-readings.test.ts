@@ -170,7 +170,9 @@ test('F2. the printed table\'s key and its cells agree: every ○ it prints is i
 // ---- F5: the laboratory table ------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 const slideWith = (keys: string[]): Slide => ({ tiles: { keys } } as unknown as Slide);
-const flat = (h: string): string => h.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
+// (a result is three cells, whole part, fraction and unit: read as the one reading it is)
+const flat = (h: string): string => h.replace(/<\/span><\/td><td class="lr ld[^"]*"><span class="n">/g, '').replace(/<\/span><\/td><td class="lr lu"><small>/g, '</span> <small>')
+  .replace(/<\/small><\/td>/g, '</small>').replace(/<\/span><\/td><td class="lr lu"><\/td>/g, '</span>').replace(/<br>/g, ' ').replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
 
 test('F5. an in-range result carries no flag word: an encephalopathy index of 0.00 is not "Low" in a lab table', () => {
   const t = flat(labsHTML(slideWith(['he', 'hb']), { he: 0, hb: 8.7 }, new Set(), '', 'woman'));
@@ -184,11 +186,12 @@ test('F5. an in-range result carries no flag word: an encephalopathy index of 0.
 test('F5. a column no row fills is not printed: no empty Reference or Flag column, and the group titles span what is there', () => {
   const plain = labsHTML(slideWith(['aalb']), { aalb: 0.6, asc: 5000 });
   assert.doesNotMatch(plain, /Reference|Flag/, 'one reading with no reference and no flag prints neither column');
-  assert.match(plain, /colspan="2"/);
+  // (Test, then the result's three cells: a title spans four)
+  assert.match(plain, /colspan="4"/);
   const full = labsHTML(slideWith(['saag', 'tp', 'aalb', 'salb']), { asc: 5600, saag: 2.2, tp: 1.1, aalb: 0.6, salb: 2.8 });
   assert.match(full, /Reference/);
   assert.match(full, /Flag/);
-  assert.match(full, /colspan="4"/);
+  assert.match(full, /colspan="6"/);
   // the SAAG's interpretation is kept where it is the finding (the tile says "Not portal"), the way a lab prints an interpreted result
   const low = flat(labsHTML(slideWith(['saag']), { asc: 3000, saag: 0.8 }));
   assert.match(low, /Not portal hypertension/);
