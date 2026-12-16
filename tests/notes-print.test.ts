@@ -165,8 +165,9 @@ test('an equation prints in the one maths face the notes carry (STIX Two Math), 
   assert.match(readFileSync(new URL('../public/fonts/fonts.css', import.meta.url), 'utf8'), /font-family: 'STIX Two Math'[^}]*stix-two-math\.woff2/);
 });
 
-test('every block of words on a sheet is set to avoid a lone short last word (pretty), every title, key line and question to balance: no block is left to the browser\'s default', async () => {
+test('every block of words on a sheet is set to avoid a lone short last word (pretty), every title and question to balance, a key line to fill its lines: no block is left to the browser\'s default', async () => {
   const { CSS } = await import('../src/ui/deck/handout.ts');
   assert.match(CSS, /\.full\.paged :is\(p, li, dd, td, th, \.fig-key \.fk-name\) \{ text-wrap: pretty; \}/);
-  assert.match(CSS, /\.full\.paged :is\(\.line-say, h1, h2, \.ask \.q, \.check \.q\) \{ text-wrap: balance; \}/);
+  assert.match(CSS, /\.full\.paged :is\(h1, h2, \.ask \.q, \.check \.q\) \{ text-wrap: balance; \}/);
+  assert.match(CSS, /\.full\.paged :is\(\.line-say, \.line-say p\) \{[^}]*text-wrap: wrap; \}/);
 });
