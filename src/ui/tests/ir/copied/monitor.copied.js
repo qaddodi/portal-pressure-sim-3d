@@ -304,6 +304,18 @@ function monOn({ ctx, w, h: hh }, S, st) {
     let lastRight = -Infinity;
     // (a narrow plot, a printed page's: the marks stay every two seconds, a number only at every fourth, so no two numbers stand a word's width apart)
     const every = R - AX < 420 ? 4 : 2;
+    // (The run is a shortened view: a stable wedge is held about 45 to 60 s at the bedside, this tracing about 2.4 s, so the axis says so at its right end, in the longest form the
+    // free room takes, and the numbers keep clear of it. Mohammad, 16 Dec 2026.)
+    const gap = axR - 4;
+    let lo = -Infinity; for (let k = 1; k < nTaken; k += 2) lo = Math.max(lo, TAKEN[k]);
+    for (const note of SHORT_AXIS) {
+      const w = ctx.measureText(note).width;
+      if (gap - w >= Math.max(AX, lo + 6)) {
+        ctx.fillStyle = C.text; ctx.textAlign = 'right'; ctx.fillText(note, gap, bot + FS + 3); ctx.textAlign = 'center';
+        if (nTaken < TAKEN.length) { TAKEN[nTaken++] = gap - w - 6; TAKEN[nTaken++] = gap + 2; }
+        break;
+      }
+    }
     for (let sec = 0; axT0 + sec * 1000 <= tNow; sec += 2) {
       const xs = X(axT0 + sec * 1000), word = `${sec} s`, hw = ctx.measureText(word).width / 2 + 4;
       ctx.fillStyle = C.line; ctx.fillRect(Math.round(xs) - 0.5, bot, 1, 4);
@@ -325,6 +337,8 @@ export function monitorAxisX(ctx, w) {
 }
 const AXIS_WIDEST = ['10', '15', '20', '25', '30', '35', '40', '45', '50'];
 const SWEEP_AIR = 3;
+/** The words the time axis carries to say its run is not at real speed, longest first (the HVPG tracing: hvpg-script.copied.js, secs). */
+export const SHORT_AXIS = ['time shortened', 'shortened'];
 const TAKEN = new Float64Array(16);   // (the x-extents of the step words drawn on the time axis this frame: [from, to] pairs)
 const cLv0 = cell(), cLv1 = cell(), cRes = { v: undefined, w: '', s: '' };
 
