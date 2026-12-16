@@ -3,6 +3,7 @@
 // (pdf-fonts.ts) at the place the layout gave it, joined into words and lines so the PDF's text reads, selects and searches as text; a figure's picture becomes an image.
 import { n3 } from './pdf-file.ts';
 import { PdfFonts, typeOf, type Link } from './pdf-fonts.ts';
+import { EQ_STROKE_EM } from '../type-faces.ts';
 
 /** A gradient: what `createLinearGradient` gives, for `fillStyle`. */
 export interface Gradient { addColorStop(offset: number, color: string): void }
@@ -86,6 +87,8 @@ interface Run {
   key: string; chain: Link[]; link: Link; size: number; slant: number; y: number; paint: Paint; items: { x: number; gid: number; adv: number }[]; pen: number; spaced: boolean;
   /** letters drawn as their outline (a name's halo, under its letters): the stroke's width and join */
   stroke?: number; join?: number;
+  /** the letters are filled AND outlined in their own colour (render mode 2): an equation's weight, when the face has only one (EQ_WEIGHT) */
+  heavy?: boolean;
 }
 
 /** One page being drawn: the content stream's text, and the images, shadings and transparencies it names. */
@@ -166,7 +169,7 @@ export class PdfDraw {
     }
     this.apply(r.paint.rgb, r.paint.alpha);
     // (the render mode is part of the graphics state and outlives the text object: once a page has drawn an outline, every run says which it is)
-    const how = r.stroke ? ` ${n3(r.stroke)} w ${r.join ?? 0} j ${r.paint.rgb} RG 1 Tr` : this.outlined ? ' 0 Tr' : '';
+    const how = r.stroke ? ` ${n3(r.stroke)} w ${r.join ?? 0} j ${r.paint.rgb} RG ${r.heavy ? 2 : 1} Tr` : this.outlined ? ' 0 Tr' : '';
     if (r.stroke) this.outlined = true;
     this.out.push(`BT /${res.name} ${n3(r.size)} Tf${how} 1 0 ${n3(r.slant)} -1 ${n3(first.x)} ${n3(r.y)} Tm [${tj.join(' ')}] TJ ET`);
   }
@@ -284,8 +287,10 @@ export class PdfDraw {
   /** a letter, or a word, with its baseline at y: set as text in the face the font names, joined to the letters beside it */
   fillText(text: string, x: number, y: number): void {
     const t = typeOf(this.font, this.variation, this.features), chain = this.fonts.chain(this.key()), c = this.textStroke ? parseColor(this.strokeStyle) : this.colour();
-    const stroke = this.textStroke ? this.lineWidth : 0, join = { miter: 0, round: 1, bevel: 2 }[this.lineJoin] ?? 0;
     if (!t || !chain || !c) { this.warnings.add(!c ? 'text in a colour not read' : 'text in a font not prepared'); return; }
+    // (an equation is set at EQ_WEIGHT and the maths face has one weight: its letters are outlined in their own colour, as a browser's synthetic bold thickens them)
+    const heavy = !this.textStroke && chain[0]!.id.startsWith('math') && t.weight >= 600;
+    const stroke = this.textStroke ? this.lineWidth : heavy ? t.size * EQ_STROKE_EM : 0, join = heavy ? 1 : ({ miter: 0, round: 1, bevel: 2 }[this.lineJoin] ?? 0);
     const alpha = Math.min(1, Math.max(0, c.a * this.globalAlpha)), rgb = rgb3(c);
     let pen = x;
     for (const ch of text) {
@@ -295,7 +300,7 @@ export class PdfDraw {
       const size = t.size * found.link.adj, adv = (found.adv * size) / this.fonts.face(found.link.id).upem;
       const r = this.run, slant = t.italic || found.slant ? 0.2 : 0;
       const near = !!r && r.key === this.key() && Math.abs(r.y - y) < 0.05 && r.paint.rgb === rgb && Math.abs(r.paint.alpha - alpha) < 1e-6 && r.slant === slant
-        && (r.stroke ?? 0) === stroke && (r.join ?? 0) === (stroke ? join : 0);
+        && (r.stroke ?? 0) === stroke && (r.join ?? 0) === (stroke ? join : 0) && !!r.heavy === heavy;
       const gap = r ? pen - r.pen : 0, joined = near && gap > -1 && gap < size * 1.5;
       // (a gap the width of a space is the space between two words: it is written as one, in the face of the word before it or of the one after, so the text reads "word word", not "wordword")
       const spaced = !!r && joined && gap - this.spacing > size * 0.12;
@@ -314,7 +319,8 @@ export class PdfDraw {
         const lead = r && spaced && !r.spaced ? spaceIn(chain, found.link) : null;
         this.flush();
         const items = lead ? [{ x: pen - lead.adv, gid: lead.gid, adv: lead.adv }, { x: pen, gid: found.gid, adv }] : [{ x: pen, gid: found.gid, adv }];
-        this.run = { key: this.key(), chain, link: found.link, size, slant, y, paint: { rgb, alpha }, items, pen: pen + adv, spaced: false, ...(stroke ? { stroke, join } : {}) };
+        const outline = stroke ? { stroke, join } : {};
+        this.run = { key: this.key(), chain, link: found.link, size, slant, y, paint: { rgb, alpha }, items, pen: pen + adv, spaced: false, ...outline, ...(heavy ? { heavy } : {}) };
       }
       pen += adv;
     }
