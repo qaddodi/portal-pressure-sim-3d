@@ -184,8 +184,6 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   restart: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4M10.5 9v6l4.5-3z',
   // Spleen
   spleen: 'M7 19c-3-3-3-9 1-12.5S17 3 19 5.5s-1 5-3.5 6.5c-1.5 1 0 3.5-1.5 5.5S9.5 21 7 19z',
-  // Serum albumin
-  tube: 'M9 3h6M10 3v14a2 2 0 0 0 4 0V3M10 11h4',
   // Open the lobule view
   'lobule-hex': 'M12 3.5l7.4 4.25v8.5L12 20.5l-7.4-4.25v-8.5zM12 10.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z',
   // Copy
@@ -212,10 +210,6 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   remove: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12h8',
   // Doppler invert display
   invert: 'M8 5v14M5 8l3-3 3 3M16 19V5M13 16l3 3 3-3',
-  // Import file into app
-  import: 'M12 15V4M8 8l4-4 4 4M5 20h14',
-  // Check for updates / refresh
-  refresh: 'M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4',
 };
 
 /** The stroke every glyph is drawn with (viewBox units of the 24 px grid). */

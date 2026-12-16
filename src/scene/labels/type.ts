@@ -137,8 +137,8 @@ export function lookVars(look: string, vp: Vp): Record<string, string> {
   const t = (LS.LOOKS as Record<string, Record<string, string>>)[look];
   if (!t) throw new Error(`no label ink for the look "${look}"`);
   return {
-    '--lb-halo': t['label-halo'], '--lb-leader': t['leader'], '--lb-rev': t['flow-reversed-ink'] ?? t['flow-reversed'], '--lb-ring-fill': t['stage-bg'],
-    '--lb-name': t['text-2'], '--lb-val': t['text'], '--lb-alert': t['danger-ink'] ?? t['danger'], '--lb-accent': t['accent-ink'],
+    '--lb-halo': t['label-halo'], '--lb-leader': t['leader'], '--lb-rev': t['flow-reversed'], '--lb-ring-fill': t['stage-bg'],
+    '--lb-name': t['text-2'], '--lb-val': t['text'], '--lb-alert': t['danger'], '--lb-accent': t['accent-ink'],
     '--lb-organ': t['text-3'],
   };
 }

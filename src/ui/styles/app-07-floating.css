@@ -194,6 +194,7 @@
 .menu-btn .brand-mark { width: 30px; height: 30px; }
 .menu-btn .chev { width: var(--ic-s); height: var(--ic-s); color: var(--text-3); flex: none; transition: rotate var(--d-flip) var(--ease); }
 .menu-btn[aria-expanded="true"] .chev { rotate: 180deg; }
+.menu-btn .tb-menu-ic { width: var(--ic-s); height: var(--ic-s); color: var(--text-3); flex: none; }
 .menu-btn { min-width: 0; text-align: left; }
 .menu-btn .brand-mark { flex: none; }
 
