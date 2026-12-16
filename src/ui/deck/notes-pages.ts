@@ -1514,6 +1514,13 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       }
     }
   };
+  /** The column figures grown back (growNarrow), each with the width it was set at: a version of a sheet that is not kept puts them back (unnarrow). */
+  const narrowed = new Map<HTMLElement, string>();
+  const unnarrow = (): void => {
+    const held0 = (e: HTMLElement | null): boolean => !!e && (e === host || held0(e.parentElement));
+    for (const [f, was] of narrowed) if (!held0(f)) { f.style.setProperty('width', was); narrowed.delete(f); }
+  };
+  const growNarrow = (): void => { growNarrowIn(sheet, colOf(roomOf(o.box).w), (f, was) => { if (!narrowed.has(f)) narrowed.set(f, was); }); };
   /** How much of a sheet's room it fills: its bands across the page and what its columns hold, as a share. */
   const sheetFill = (sh: HTMLElement): number => {
     const across = bandsOf(sh).reduce((a, b) => a + hOf(b), 0) * n;
@@ -1597,6 +1604,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false; frontKept = false;
     untall();
     unwide();
+    unnarrow();
     /** the pictures of figure groups that wait for the head of the next sheet */
     const floated: Unit[] = [];
     /** the waiting pictures already tried under their words on this sheet; the blocks whose headings ran ahead of them */
@@ -1815,7 +1823,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (regionEmpty() && regionsOf(sheet).length > 1 && under && (classed(under, 'plate-band') || classed(under, 'wide-band'))) drop(region);
     // (a sheet that kept room for the colophon and does not end the notes gives it back: the next sheet ends them)
     if (rest.length && colo?.parentElement === foot) drop(colo);
-    if (!last) { growTall(); growWide(); }
+    if (!last) { growTall(); growWide(); growNarrow(); }
     const lone = !!rest[0] && !rest[0].story && floats(rest[0]) && !!rest[1]?.story;
     // (whether the sheet holds anything of `q`: a plate, or a unit in its columns. Not read from what is left: a chart that waited heads what is left, the same unit `q` began with,
     // and what is left can be as long as `q` was, so a sheet of two plates passed for empty and its blocks printed again on the next sheet, 13 Dec)
@@ -1984,10 +1992,42 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   // (the running order's pages and the chapter review's scale: notes-end.ts)
   finishSheets(host);
   yield;
+  // (every sheet but the last: a column figure grows back into what the finished sheet leaves it (growNarrowIn))
+  elKids(host).slice(0, -1).forEach((sh) => growNarrowIn(sh, colOf(roomOf(o.box).w)));
   // (each column's foot shared out between its gaps, so the columns end level at the sheet's foot: notes-feather.ts)
   featherSheets(host);
   probe.remove();
   return host;
+}
+
+/**
+ * A figure set narrower than its column while the column was laid (fitHere, footFig, elastic, lone: each sets the width that fitted the room it had then) is grown back once its sheet is laid,
+ * and again once every sheet is finished, to the widest width up to the column's (`colW`, mm) that keeps its column whole, the sheet no taller and its foot where it stands (owner, 16 Dec,
+ * ten-years Letter p8 Fig. 17 at 55% of its column: "wtf empty. bigger figure"). What came after it in the column, or a later pass (notes-end.ts), may have left room it never got back.
+ * Stepped down from the column's width, not halved: a figure's words and the lines after it break at its width, so a wider one can come out shorter. `grew` hears each figure grown.
+ */
+export function growNarrowIn(sheet: HTMLElement, colW: number, grew: (f: HTMLElement, was: string) => void = () => {}): void {
+  const kids = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElement[];
+  const num = (e: HTMLElement, k: 'scrollHeight' | 'clientHeight' | 'offsetTop'): number => readMetric(e, k);
+  const over = (c: HTMLElement): boolean => num(c, 'scrollHeight') > num(c, 'clientHeight') + 0.5;
+  const foot = kids(sheet).find((k) => hasCls(k, 'sheet-foot'));
+  // (walked, not searched: the model's page has no selector search)
+  const walk = (e: HTMLElement): HTMLElement[] => (e.tagName.toLowerCase() === 'figure' ? [e] : kids(e).flatMap(walk));
+  for (const r of kids(sheet).filter((k) => hasCls(k, 'cols'))) {
+    for (const c of kids(r)) {
+      for (const f of kids(c).flatMap(walk).filter((x) => parseFloat(x.style.getPropertyValue('width')) < colW - 0.5)) {
+        const was = f.style.getPropertyValue('width'), w0 = parseFloat(was), sh0 = num(sheet, 'scrollHeight'), ft0 = foot ? num(foot, 'offsetTop') : 0;
+        const fits = (x: number): boolean => {
+          f.style.setProperty('width', `${x.toFixed(1)}mm`);
+          return !over(c) && num(sheet, 'scrollHeight') <= sh0 + 0.5 && (!foot || !Number.isFinite(ft0) || num(foot, 'offsetTop') <= ft0 + 0.5);
+        };
+        let lo = w0;
+        for (let x = colW; x > w0 + 0.5; x -= GROW_MM) if (fits(x)) { lo = x; break; }
+        f.style.setProperty('width', lo > w0 + 0.5 ? `${lo.toFixed(1)}mm` : was);
+        if (lo > w0 + 0.5) grew(f, was);
+      }
+    }
+  }
 }
 
 /** The article's last paragraph of background ends with the end mark (marks: its shell `data-fin`; a journal closes a feature with a small square): the last such paragraph laid. */

@@ -30,7 +30,7 @@ export class El {
   get classList() {
     const set = () => new Set(this.className.split(' ').filter(Boolean)), put = (k: Set<string>) => { this.className = [...k].join(' '); };
     const tokens = (): string[] => (this.#tokens ??= this.#cls.split(' ').filter(Boolean));
-    return { contains: (c: string) => tokens().includes(c), add: (c: string) => { const k = set(); k.add(c); put(k); },
+    return { contains: (c: string) => tokens().includes(c), add: (c: string) => { const k = set(); k.add(c); put(k); }, remove: (...cs: string[]) => { const k = set(); for (const c of cs) k.delete(c); put(k); },
       toggle: (c: string, on: boolean) => { const k = set(); if (on) k.add(c); else k.delete(c); put(k); } };
   }
   append(...xs: El[]) { this.ownerDocument.version++; for (const x of xs) { x.remove(); x.parentElement = this; this.children.push(x); } }
