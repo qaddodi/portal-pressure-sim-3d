@@ -6,8 +6,7 @@
 // tube, its narrowing and the Circuit's lane keep the shunt's own length (StentCourse.Ls). The one corner (the shunt enters the vein at an angle) is
 // rounded where it meets, within a few thousandths of both centrelines, so the wires turn in the lumen and do not kink.
 import { CatmullRomCurve3, Vector3 } from 'three';
-import { JUNCTION_ROWS } from '../../../engine/hales/portal/topology.js';
-import { DRAWN_AT } from '../../drawn-junctions.ts';
+import { shuntEndOf } from '../../drawn-junctions.ts';
 import { centrelineOf, type Centreline } from '../../vessels/centreline.ts';
 import { NETWORK_BY_ID } from '../../vessels/network.ts';
 import type { Vec3 } from '../../anatomy/vessels.ts';
@@ -34,13 +33,12 @@ const STEP = 0.004;
 
 /** The vein piece a shunt's far end is carried along and where the engine ends it, or null (no table row for this shunt, or the drawing has no cut to carry on from). */
 export function carryOf(shunt: string): { vein: string; uEnd: number } | null {
-  const row = JUNCTION_ROWS.find((r) => r.ends.some(([id, end]) => id === shunt && end === 'to'));
-  const cut = row ? DRAWN_AT[row.node] : undefined;
-  if (!row || cut === undefined || !(row.at > cut)) return null;
-  // (the drawing cuts the host at `cut`: the piece past it runs from there to the host's far end, so the engine's share of the host is this share of that piece)
+  const row = shuntEndOf(shunt);
+  if (!row || !(row.engineAt > row.drawnAt)) return null;
+  // (the drawing cuts the host at `drawnAt`: the piece past it runs from there to the host's far end, so the engine's share of the host is this share of that piece)
   const piece = [...NETWORK_BY_ID.values()].find((v) => v.host === row.host && v.from === row.node);
   if (!piece) return null;
-  return { vein: piece.id, uEnd: Math.min(1, (row.at - cut) / (1 - cut)) };
+  return { vein: piece.id, uEnd: Math.min(1, (row.engineAt - row.drawnAt) / (1 - row.drawnAt)) };
 }
 
 const lerp3 = (a: Vector3, b: Vector3, t: number): Vector3 => a.clone().lerp(b, t);
