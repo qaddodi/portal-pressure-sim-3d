@@ -11,6 +11,7 @@ import { GLOW_LAYER, GLOW_SIGMA, ORGAN_GLOW_LAYER } from '../src/scene/glow.ts';
 import { GlowFx, LAY_FS } from '../src/scene/glow-fx.ts';
 import { GLOW_A_MAX, GLOW_GAIN } from '../src/scene/glow.ts';
 import { sceneSource } from './helpers/scene-source.ts';
+import { shaderText } from './shader-text.ts';
 
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -56,8 +57,10 @@ test('the lay is the vessels\' own (same blur sigma and the same lay shader); th
 });
 
 test('the vessels\' lay and the organs\' are one shader, and its inside is coverage: any mask alpha of half a level up (a translucent join never takes the halo over its body)', () => {
-  assert.match(LAY_FS, /float inside = step\(0\.5 \/ 255\.0, texture2D\(tMask, vUv\)\.a\);/);
-  assert.doesNotMatch(LAY_FS, /float inside = smoothstep/);
+  // (the lay is glowLayAlpha(g, maskA), shared with the canvas's copy (post-aa.ts) since 537c3e838; main passes the mask's alpha in)
+  assert.match(shaderText(LAY_FS), /float inside = step\(0\.5 \/ 255\.0, maskA\);/);
+  assert.match(shaderText(LAY_FS), /glowLayAlpha\(g, texture2D\(tMask, vUv\)\.a\)/, 'the mask alpha it is given is the sharp mask\'s');
+  assert.doesNotMatch(shaderText(LAY_FS), /float inside = smoothstep/);
 });
 
 test('the lay parses as GLSL (pure JS parser, no browser)', async () => {

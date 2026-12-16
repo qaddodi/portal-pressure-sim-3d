@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Color, PerspectiveCamera, Scene, Mesh, BoxGeometry, ShaderMaterial, Vector3 } from 'three';
 import { OrganMap } from '../src/scene/organ-veil/organ-map.ts';
+import { ORGAN_VEIL_U } from '../src/scene/organ-veil/uniforms.ts';
+import { VEIL_DECL, SEE_DECL } from '../src/scene/organ-veil/glsl.ts';
+import { shaderText } from './shader-text.ts';
 import { sceneKey } from '../src/scene/organ-veil/scene-key.ts';
 import { ORGAN_MAP_LAYER } from '../src/scene/compositor.ts';
 import { organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
@@ -32,12 +35,25 @@ function sceneWithOrgan() {
 }
 const want = { veil: true, see: false };
 
-test('the map is drawn twice (the back mask settles), then kept while nothing moves; per-frame uniforms the organ program never reads do not move the key', () => {
+test('one draw per key is enough: both maps are drawn with the veil and the show-through off, so neither reads the other, and the back mask goes first', () => {
+  const seen: Array<[number, number]> = [];
+  const f = fakeGl(), map = new OrganMap(), { scene, cam } = sceneWithOrgan();
+  const gl = { ...(f.gl as object), render: () => seen.push([ORGAN_VEIL_U.ovlP.value.x, ORGAN_VEIL_U.seeP.value.x]) } as never;
+  ORGAN_VEIL_U.ovlP.value.x = 1; ORGAN_VEIL_U.seeP.value.x = 1;   // (what render.ts left from the frame before)
+  map.render(gl, cam, scene, 400, 300, { veil: true, see: true });
+  assert.ok(seen.length >= 1 && seen.every(([o, s]) => o === 0 && s === 0), `strengths while the maps draw: ${JSON.stringify(seen)}`);
+  // (and the vessels' and organs' shaders give nothing back at strength 0)
+  assert.match(shaderText(VEIL_DECL), /if \(ovlP\.x <= 0\.0\) return 0\.0;/);
+  assert.match(shaderText(SEE_DECL), /if \(seeP\.x <= 0\.0 \|\| seeOn <= 0\.0\) return 0\.0;/);
+  map.dispose();
+});
+
+test('the map is drawn once at a key, then kept while nothing moves; per-frame uniforms the organ program never reads do not move the key', () => {
   const f = fakeGl(), map = new OrganMap(), { scene, cam, m } = sceneWithOrgan();
   for (let i = 0; i < 10; i++) { m.uniforms.time!.value = i; map.render(f.gl, cam, scene, 400, 300, want); }
-  assert.equal(map.stats.drawn, 2, 'two draws, then kept');
-  assert.equal(map.stats.kept, 8);
-  assert.equal(f.renders(), 2);
+  assert.equal(map.stats.drawn, 1, 'one draw, then kept (a second draw at the same key is the regression this pins)');
+  assert.equal(map.stats.kept, 9);
+  assert.equal(f.renders(), 1, 'veil off, see off: only the colour map is a draw (want.see is false here)');
   map.dispose();
 });
 
@@ -75,7 +91,8 @@ test('a key it cannot make (an unknown uniform kind) is NaN: that frame is alway
 test('the maps are drawn again at least every KEEP_MAX frames even when the key never moves', () => {
   const f = fakeGl(), map = new OrganMap(), { scene, cam } = sceneWithOrgan();
   for (let i = 0; i < 200; i++) map.render(f.gl, cam, scene, 400, 300, want);
-  assert.ok(map.stats.drawn >= 2 + 3 && map.stats.drawn <= 8, `drawn ${map.stats.drawn}`);
+  // one draw, KEEP_MAX kept frames, one draw, ...: a draw every KEEP_MAX + 1 frames, the first one on frame 0
+  assert.equal(map.stats.drawn, Math.ceil(200 / (OrganMap.KEEP_MAX + 1)), `drawn ${map.stats.drawn}`);
   map.dispose();
 });
 

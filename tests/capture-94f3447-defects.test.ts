@@ -64,7 +64,7 @@ test('S15: a key names only the marks the table prints; a varix under the none c
   assert.equal(varix(0).kind, 'ref'); assert.equal(varix(0).text, 'None');
   assert.equal(varix(1).kind, 'floor', 'a row with no varix says so as the reference does, not with the level dash'); assert.equal(varix(1).text, 'None');
   assert.equal(varix(2).kind, 'dir'); assert.equal(m.rows[2]!.cells[0]!.arrow, 2);
-  assert.match(m.legend, /↑↑ past the red cut-off/);
+  assert.match(m.legend, /^↑ above normal; • within normal/, 'single arrows only since d8cbed254, 16 Dec: the key names ↑ and the dot, no double arrow');
   assert.doesNotMatch(m.legend, /↓/, 'no cell is below normal: the key does not explain ↓ or ↓↓');
   // only a row against normal and above it: one arrow, no double arrows, no dash
   const one = tableModel({ cols: ['hvpg'], asc: false, of: ['a', 'b'] }, [row('a', healthy), row('b', { ...healthy, hvpg: 7 })]);
