@@ -7,7 +7,8 @@ import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import type { Deck, Slide } from '../src/decks/schema.ts';
 import { figureAsks, patientStates, figKey, FIG_MAX, showsFigure, boxFor, BOX, NO_PATIENT_TOOLS } from '../src/ui/deck/figures/blocks.ts';
 import { figureSvg, figureWords, fontParts, nameGroups } from '../src/ui/deck/figures/svg.ts';
-import { GROW_MAX, NAME_PT, PLATE_AIR, evenName, growNames, growTransform, parseName, placeFit, placeNames, stackOf } from '../src/ui/deck/figures/grow.ts';
+import { TYPE } from '../src/ui/deck/notes-type.ts';
+import { GROW_MAX, NAME_PT, PRINT_CAPTION_PT, PRINT_NAME_PT, PLATE_AIR, evenName, growNames, growTransform, parseName, placeFit, placeNames, stackOf } from '../src/ui/deck/figures/grow.ts';
 import { legendOf, namesOf } from '../src/ui/deck/figures/legend.ts';
 import { keyModel } from '../src/scene/labels/key.ts';
 import { KEY_MM, captionMm } from '../src/ui/deck/notes-wrap.ts';
@@ -163,12 +164,12 @@ test('a name is kept whole on paper: its words, value and unit and the chip unde
   assert.equal(parseName('10 30 0 20 12'), null);
 });
 
-test('on paper a name grows to the type scale\'s 7 pt about its middle, never past the figure or the words beside it, and is never made smaller to clear another name', () => {
+test('on paper a name grows to the type scale\'s 8 pt about its middle, never past the figure or the words beside it, and is never made smaller to clear another name', () => {
   const stage = { w: 800, h: 600 }, unit = 100 / 800;   // a Mac's room printed 100 mm wide: 12 px names would print at 4.3 pt
   const lone = growNames([{ x: 380, y: 290, w: 40, h: 15, f: 12 }], stage, unit);
-  assert.ok(Math.abs(lone[0]!.k * 12 * unit - (NAME_PT * 25.4) / 72) < 0.01, 'a lone name reaches 7 pt');
+  assert.ok(Math.abs(lone[0]!.k * 12 * unit - (NAME_PT * 25.4) / 72) < 0.01, 'a lone name reaches the printed name size');
   assert.ok(growNames([{ x: 380, y: 290, w: 40, h: 15, f: 4 }], stage, unit)[0]!.k <= GROW_MAX);
-  assert.deepEqual(growNames([{ x: 100, y: 100, w: 40, h: 15, f: 20 }], stage, 1), [{ k: 1, dx: 0, dy: 0 }], 'a name already over 7 pt is left as it is');
+  assert.deepEqual(growNames([{ x: 100, y: 100, w: 40, h: 15, f: 20 }], stage, 1), [{ k: 1, dx: 0, dy: 0 }], 'a name already over 8 pt is left as it is');
   // (at the figure's edge it is moved in, not cut)
   const edge = growNames([{ x: 760, y: 0, w: 40, h: 15, f: 12 }], stage, unit)[0]!;
   const box = { x: 760, y: 0, w: 40, h: 15, f: 12 }, w = box.w * edge.k, x = box.x + box.w / 2 - w / 2 + edge.dx;
@@ -176,10 +177,10 @@ test('on paper a name grows to the type scale\'s 7 pt about its middle, never pa
   // (beside a plate's words: never past their edge)
   const r = growNames([box], stage, unit, () => 700)[0]!;
   assert.ok(box.x + box.w / 2 + (box.w * r.k) / 2 + r.dx <= 700 + 0.1);
-  // (two names close on the screen both grow to 7 pt, one size: where they then meet, names-dom.ts slides one or leaves it off, never sets them smaller)
+  // (two names close on the screen both grow to 8 pt, one size: where they then meet, names-dom.ts slides one or leaves it off, never sets them smaller)
   const two = [{ x: 100, y: 100, w: 60, h: 15, f: 12 }, { x: 100, y: 120, w: 60, h: 15, f: 12 }];
   const g = growNames(two, stage, unit);
-  assert.ok(g.every((x) => Math.abs(x.k - lone[0]!.k) < 0.001), 'both at 7 pt');
+  assert.ok(g.every((x) => Math.abs(x.k - lone[0]!.k) < 0.001), 'both at 8 pt');
   assert.equal(growTransform(two[0]!, { k: 2, dx: 0, dy: 0 }), 'translate(130 107.5) scale(2) translate(-130 -107.5)');
 });
 
@@ -275,7 +276,7 @@ test('a figure\'s names print at one size: a name is moved off the ink and the o
   const names = [0, 1, 2, 3].map((i) => ({ box: { x: 300 + i * 20, y: 300 + i * 6, w: 150, h: 17, f: 13.6 }, anchor: { x: 290 + i * 20, y: 330 + i * 6 } }));
   const laid = placeNames(names, stage, unit, { ink });
   assert.equal(new Set(laid.map((x) => x.k)).size, 1, 'one size for every name');
-  assert.ok(laid.every((x) => Math.abs(x.k - 1.296) < 0.01), 'at 7 pt, the one type scale (13.6 units at 0.14 mm a unit is 5.4 pt: grown by 1.30)');
+  assert.ok(laid.every((x) => Math.abs(x.k - 1.481) < 0.01), 'at 8 pt, the one type scale (13.6 units at 0.14 mm a unit is 5.4 pt: grown by 1.48)');
 });
 
 test('the figure frame is told apart by its name, and its storage writes are dropped while its reads work', () => {
@@ -301,8 +302,8 @@ test('a crowded figure never sets its names smaller to stand clear of the ink: o
   const unit = 100 / pic.w;
   const full = placeNames(names, pic, unit, { ink });
   const fit = placeFit(names, pic, unit, { ink });
-  assert.ok((full[0]!.cost ?? 0) > 0, 'at 7 pt the name has no clear ground');
-  assert.equal(fit.scale, 1, 'the figure keeps its names at 7 pt');
+  assert.ok((full[0]!.cost ?? 0) > 0, 'at 8 pt the name has no clear ground');
+  assert.equal(fit.scale, 1, 'the figure keeps its names at 8 pt');
 });
 
 test('a name no ground near it holds goes to clear ground anywhere when the figure has no column for it (a panel of a group)', () => {
@@ -405,4 +406,10 @@ test('a name the capture read letter by letter (Safari: "ortal vei n", "gast ri 
     ...letters('mmHg', 160, font, halo), ...letters('mmHg', 160, font, ink)];
   const runs = wordRuns(items) as { text: string }[];
   assert.deepEqual(runs.map((r) => r.text), ['Left gastric vein', 'Left gastric vein', '10', '10', 'mmHg', 'mmHg'], 'whole words; the halo and the ink each a run; number and unit their own');
+});
+
+test('a label in a printed figure is never smaller than the words under it: names at a caption\'s size, an organ\'s caption at the fine step (owner, 16 Dec 2026, "bigger font for those please")', () => {
+  assert.equal(PRINT_NAME_PT, Number.parseFloat(TYPE.note), 'a name prints at the caption\'s size');
+  assert.equal(NAME_PT, PRINT_NAME_PT, 'one size for a name to grow to');
+  assert.equal(PRINT_CAPTION_PT, Number.parseFloat(TYPE.fine), 'an organ\'s caption stands on the scale, never between two steps');
 });

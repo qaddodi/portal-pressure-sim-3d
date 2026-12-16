@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { columnAll, columnNames, FAR_LINES, FLOOR_PT, layNames, nameless, PRINT_STAY, splitCaptions } from '../src/ui/deck/figures/names-dom.ts';
+import { PRINT_CAPTION_PT, PRINT_NAME_PT } from '../src/ui/deck/figures/grow.ts';
 import { inkAttr, parseInkAttr } from '../src/ui/deck/figures/wrap.ts';
 
 class E {
@@ -388,7 +389,7 @@ test('the notes print every name on the one type scale where the app set it: no 
       assert.equal(g.getAttribute('data-col'), null, `figure ${f}: no name goes to a column`);
       assert.doesNotMatch(g.getAttribute('transform') ?? '', /scale/, `figure ${f}: no name is grown`);
       const [x, y, w, h, size] = boxes[i]!, [bx, by, bw, bh] = at.get(said(g))!.split(' ').map(Number) as [number, number, number, number];
-      assert.ok(Math.abs((size * unit * 72) / 25.4 - 7) < 0.05, `figure ${f}: "${said(g)}" prints at 7 pt`);
+      assert.ok(Math.abs((size * unit * 72) / 25.4 - PRINT_NAME_PT) < 0.05, `figure ${f}: "${said(g)}" prints at ${PRINT_NAME_PT} pt`);
       const off = Math.hypot(Math.max(0, x - bx - bw, bx - x - w), Math.max(0, y - by - bh, by - y - h));
       // (two lines for a name that met another; up to FAR_LINES for one the page mentions, which is never left off and never prints over another: owner, 15 Dec 2026, "every element")
       assert.ok(off <= FAR_LINES * 1.25 * size + 0.5, `figure ${f}: "${said(g)}" stands within ${FAR_LINES} lines of where the app set it (${off.toFixed(1)})`);
