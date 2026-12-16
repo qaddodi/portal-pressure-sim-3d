@@ -195,7 +195,7 @@ test('a summary table is set large: its words at the body size, its arrows and d
   assert.match(css, new RegExp(`figure\\.tbl \\.ar \\{[^}]*height: ${PT.arrow}pt; width: ${(PT.arrow * ARROW_RATIO).toFixed(2)}pt; fill: currentColor;`), 'each arrow is PT.arrow tall');
   // (the shaft is the run between the head's two inner corners, the head the run between its two outer ones)
   const heft = (d: string): number => { const h = [...d.matchAll(/H([\d.]+)/g)].map((m) => Number(m[1])); const tip = Number(/L([\d.]+) /.exec(d)![1]); return (h[0]! - h[1]!) / (tip - h[2]!); };
-  assert.ok(heft(ARROW_PATH.up) >= 0.4 && heft(ARROW_PATH.down) >= 0.4, 'the shaft is at least 40% of the head\'s width: no hairline arrow');
+  for (const d of [ARROW_PATH.up, ARROW_PATH.down]) assert.ok(heft(d) >= 0.25 && heft(d) <= 0.4, `the shaft is a third of the head's width, neither a hairline nor fat (${heft(d).toFixed(2)})`);
   assert.match(css, /\.labs\.tsum thead th \{ font-size: [\d.]+pt; \}/);
   const sizes = [...css.matchAll(/font-size: ([\d.]+)pt/g)].map((m) => Number(m[1]));
   assert.ok(sizes.length >= 5 && Math.min(...sizes) >= 6.6, `no rule of the table sets type under 6.6 pt (${sizes.join(' ')})`);
