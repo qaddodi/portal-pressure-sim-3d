@@ -5,7 +5,7 @@
 // A number is said once on the page: a reading the slide's words or its chart already print is left out (readoutsOf `printed`), and the HVPG fall a response slide shows is one row
 // that also says what it fell from, so the HVPG row does not say it again. The lab results are the lab table's (LAB_READINGS).
 import type { Slide } from '../../decks/schema.ts';
-import { LAB_KEYS } from './notes-labs.ts';
+import { LAB_KEYS, splitNumber } from './notes-labs.ts';
 import type { Fp } from '../talk/slide-states.ts';
 import { tileView, type TileView, type Fp as TileFp } from '../cards/tiles-2d.ts';
 import { withResponse } from '../../decks/hp/derived-tiles.ts';
@@ -156,9 +156,11 @@ export function readoutsHTML(rows: readonly Readout[]): string {
   const cells = rows.map((r) => {
     // (a value that is words, "not measurable", is set as words, the label's size and soft ink, never at the number's display size: Sites 7, 14 Dec)
     const said = !/\d/.test(r.value);
-    const num = said ? `<span class="said">${esc(r.value)}</span>` : `<${r.strong ? 'b' : 'span'} class="n">${esc(r.value)}</${r.strong ? 'b' : 'span'}>`;
+    // (a number is cut at its decimal point into two cells, the whole part right-aligned and the fraction left-aligned, so every block's numbers stand on their points: splitNumber, notes-labs.ts)
+    const tag = r.strong ? 'b' : 'span', { whole, frac } = splitNumber(r.value);
+    const num = said ? `<span class="said">${esc(r.value)}</span><span class="nf"></span>` : `<${tag} class="n">${esc(whole)}</${tag}><${tag} class="nf">${esc(frac)}</${tag}>`;
     const unit = `<span class="u${r.tight ? ' t' : ''}">${esc(r.unit)}</span>`;
-    const note = r.notes.length ? ` <span class="was">${esc(r.notes.join(', '))}</span>` : noted ? ' <span class="was"></span>' : '';
+    const note = r.notes.length ? ` <span class="was">${esc(r.notes.join(', '))}</span>` : ' <span class="was"></span>';
     return `<span class="st"><span class="sl">${esc(r.name)}</span> ${num}${r.tight ? '' : ' '}${unit}${note}<span class="rule"></span></span>`;
   });
   return `<p class="rd${noted ? ' noted' : ''}">${cells.join('<span class="sep"> &nbsp;·&nbsp; </span>')}</p>`;
@@ -170,15 +172,20 @@ export const READOUT_CSS = `
 .rd .rule { display: none; }
 /* (min-width: a readout grid beside the floats of a plate is set only where its columns fit; at its auto width it took the 0 mm left beside a
    full-width figure and printed its words past the sheet's edge, Doppler 3 on the iPhone sheet, 15 Dec 2026) */
-.full.paged .screen .rd { min-width: min-content; display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; margin-top: 4mm; border-top: .5pt solid var(--rule); }
-.full.paged .screen .rd.noted { grid-template-columns: 1fr auto auto auto; }
+/* (five columns in every block, the same in all: the name, the number's whole part, its fraction, the unit, the note, empty where a block has none. Each of the four has a least width that holds
+   the longest value, unit and note of the notes in a block of a column's width, so the decimal points, the units and the notes of every block stand in one place down the sheet; in a narrower
+   block the least width shrinks with it, and a column may still grow to its content (never a collision). It was the content that set the widths, each block its own: "121/60" and "144/80" stood
+   a hand apart, and "1.7 L/min" and "2.0 L" put their points three places, 15 Dec) */
+.full.paged .screen .rd { --rd-w: minmax(min(17.5mm, 20%), auto); --rd-f: minmax(min(6mm, 7%), auto); --rd-u: minmax(min(16mm, 18%), auto); --rd-n: minmax(min(27mm, 30%), auto);
+  min-width: min-content; display: grid; grid-template-columns: 1fr var(--rd-w) var(--rd-f) var(--rd-u) var(--rd-n); align-items: baseline; margin-top: 4mm; border-top: .5pt solid var(--rule); }
 .full.paged .screen .rd:first-child { margin-top: 0; }
 .full.paged .rd .sep { display: none; }
 .full.paged .rd .st { display: contents; }
 .full.paged .rd .st > * { padding: 2.2mm 0 2.4mm; }
 .full.paged .rd .rule { grid-column: 1 / -1; display: block; height: 0; padding: 0; border-bottom: .5pt solid var(--rule); }
 .full.paged .rd .sl { padding-right: 4mm; font-size: 6.4pt; line-height: 1.2; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
-.full.paged .rd .n { text-align: right; font-size: 14pt; line-height: 1; font-weight: 600; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.full.paged .rd :is(.n, .nf) { font-size: 14pt; line-height: 1; font-weight: 600; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.full.paged .rd .n { text-align: right; } .full.paged .rd .nf { text-align: left; }
 .full.paged .rd .said { text-align: right; font-size: 9pt; line-height: 1.2; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
 .full.paged .rd .u { text-align: left; padding-left: 1.2mm; font-size: 9pt; line-height: 1; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
 .full.paged .rd .u.t { padding-left: 0; }
