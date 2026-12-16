@@ -4,7 +4,7 @@
 // pushed every sheet onto a second page; now the page asks for its paper and no margin, and each sheet is the whole page with its own margins, head and foot. pack() is the filling rule; it is held here over columns whose units have known heights.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pack, paginate, sheetBox, pageCSS, paperOf, printsInDialog, PAPERS, GAP, type Columns, type Paper } from '../src/ui/deck/notes-pages.ts';
+import { pack, paginate, sheetBox, pageCSS, onIOS, PAPER, GAP, type Columns } from '../src/ui/deck/notes-pages.ts';
 import { CSS, handoutHTML } from '../src/ui/deck/handout.ts';
 import { FIG_STEPS } from '../src/ui/deck/notes-wrap.ts';
 import { AUTHOR, CREDIT } from '../src/ui/shell/words.ts';
@@ -111,33 +111,21 @@ function block(css: string, head: string): string {
 
 // On the owner's print preview of 1 Dec (Safari, Letter, @page margin 13 mm), Safari's header and footer took about 18 mm more above and below, so a 250 mm sheet ran onto a
 // second page: The portal circulation printed 12 pages for 6 sheets. With no page margin no browser has room for its own header or footer (WebKit draws them in the margin),
-// so a sheet can be the whole page. iOS and iPadOS ignore @page and print in the area their dialog gives: there the sheet must fit the smallest such area known, 216 mm high.
-const SAFARI_AREA = 216;
-
-test('every sheet is one page box: on Letter and on A4 the sheet is the paper with no page margin, and where the dialog sets the page it fits inside it', () => {
-  for (const paper of ['letter', 'a4'] as Paper[]) {
-    const P = PAPERS[paper], css = pageCSS(paper);
-    assert.ok(css.includes(`@page { size: ${P.w}mm ${P.h}mm; margin: 0; }`), `${paper}: the page asks for its paper and no margin`);
-    const b = sheetBox(paper, false);
-    assert.equal(b.w, P.w, `${paper}: the sheet is as wide as the paper`);
-    assert.ok(b.h <= P.h - 0.5 && b.h >= P.h - 1, `${paper}: the sheet is the paper's height less a hair (${b.h} of ${P.h} mm)`);
-    // (the printer's own unprintable edge, about a quarter inch, stays inside the sheet's margins)
-    assert.ok(Math.min(...b.pad) >= 6.35 + 6, `${paper}: margins clear a printer's edge`);
-    assert.ok((b.w - 2 * b.pad[1] - GAP) / 2 >= 82, `${paper}: a column is at least as wide as a printed chart (82 mm)`);
-    const d = sheetBox(paper, true);
-    assert.ok(d.h <= SAFARI_AREA - 2 && d.w <= PAPERS.a4.w - 2 * 6.35, 'iOS: the sheet fits the dialog\'s page');
-    assert.ok((d.w - 2 * d.pad[1] - GAP) / 2 >= 82, 'iOS: a column still holds a chart');
-    // (text keeps a safe margin on every sheet, the iOS dialog's too: it was 2 mm all round, 15 Dec 2026, "the page has no safe margins anymore")
-    assert.ok(d.pad[1] >= 8 && d.pad[0] >= 6 && d.pad[2] >= 6, `iOS: safe margins (${d.pad.join(', ')} mm)`);
-  }
-  assert.equal(paperOf('en-US'), 'letter'); assert.equal(paperOf('en-CA'), 'letter'); assert.equal(paperOf('es-MX'), 'letter'); assert.equal(paperOf('en'), 'letter');
-  assert.equal(paperOf('en-GB'), 'a4'); assert.equal(paperOf('de-DE'), 'a4'); assert.equal(paperOf('ar-JO'), 'a4'); assert.equal(paperOf('fr'), 'a4');
-  assert.ok(printsInDialog({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)' }));
-  assert.ok(printsInDialog({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', platform: 'MacIntel', maxTouchPoints: 5 }), 'an iPad says it is a Mac');
-  assert.ok(!printsInDialog({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', platform: 'MacIntel', maxTouchPoints: 0 }));
-  // (a saved file runs no script, adds no page rules, and keeps the margins of the flowing page)
-  assert.match(CSS, /@page \{ margin: 15mm 15mm 17mm; \}/);
-  assert.doesNotMatch(CSS, /@page \{[^}]*size:/, 'the static page names no paper; the notes tab adds the reader\'s');
+// so a sheet can be the whole page.
+test('every sheet is one page box: US Letter, the paper with no page margin, and Letter is the only paper', () => {
+  const css = pageCSS(), b = sheetBox();
+  assert.ok(css.includes(`@page { size: ${PAPER.w}mm ${PAPER.h}mm; margin: 0; }`), 'the page asks for Letter and no margin');
+  assert.equal(PAPER.w, 215.9); assert.equal(PAPER.h, 279.4);
+  assert.equal(b.w, PAPER.w, 'the sheet is as wide as the paper');
+  assert.ok(b.h <= PAPER.h - 0.5 && b.h >= PAPER.h - 1, `the sheet is the paper's height less a hair (${b.h} of ${PAPER.h} mm)`);
+  // (the printer's own unprintable edge, about a quarter inch, stays inside the sheet's margins)
+  assert.ok(Math.min(...b.pad) >= 6.35 + 6, 'margins clear a printer\'s edge');
+  assert.ok((b.w - 2 * b.pad[1] - GAP) / 2 >= 82, 'a column is at least as wide as a printed chart (82 mm)');
+  // (one paper: no other sheet is offered, whatever the reader's language or device; iOS only changes how the tab shows the sheet)
+  assert.equal(sheetBox.length, 0, 'the sheet takes no paper to choose');
+  assert.ok(onIOS({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)' }));
+  assert.ok(onIOS({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', platform: 'MacIntel', maxTouchPoints: 5 }), 'an iPad says it is a Mac');
+  assert.ok(!onIOS({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', platform: 'MacIntel', maxTouchPoints: 0 }));
 });
 
 test('on paper a sheet starts at the top of its page box and is printed as the tab measured it: no offset, no padding, no scaling, one sheet a page', () => {
@@ -237,7 +225,7 @@ test('every sheet the notes tab lays out carries its page number and the copyrig
     ...Array.from({ length: 6 }, () => el(doc, 'section', 'slide', 0, el(doc, 'div', 'top', 40),
       el(doc, 'div', 'say', 0, para(doc, 'One. Two. Three. Four. Five.')))));
   doc.body.append(el(doc, 'main', '', 0, full));
-  const box = sheetBox('letter', false);
+  const box = sheetBox();
   const n = paginate(doc as unknown as Document, full as unknown as HTMLElement, { box, head: 'The portal circulation', label: 'Lecture notes' });
   const sheets = full.children[0]!.children;
   assert.ok(n >= 3 && sheets.length === n, 'several sheets');
@@ -265,7 +253,7 @@ test('a running head never names the talk twice and its left is the same on ever
   });
   const full = el(doc, 'section', 'layout full', 0, el(doc, 'header', 'cover', 30), ...slides);
   doc.body.append(el(doc, 'main', '', 0, full));
-  paginate(doc as unknown as Document, full as unknown as HTMLElement, { box: sheetBox('letter', false), head: 'The portal circulation', label: 'Lecture notes' });
+  paginate(doc as unknown as Document, full as unknown as HTMLElement, { box: sheetBox(), head: 'The portal circulation', label: 'Lecture notes' });
   const heads = full.children[0]!.children.slice(1).map((s) => s.children[0]!).filter((h) => h.className === 'sheet-head')
     .map((h) => [h.children[0]!.textContent, h.children[1]?.textContent ?? '']);
   assert.ok(heads.some(([, part]) => part === '') && heads.some(([, part]) => part === 'Inside the liver'), 'both parts head a sheet, the one named as the talk unsaid');
@@ -280,7 +268,7 @@ test('the closing line never stands alone on a sheet: it is set in the last shee
     el(doc, 'section', 'check', 0, el(doc, 'h2', '', 5), el(doc, 'ol', '', 0, el(doc, 'li', '', 30), el(doc, 'li', '', 5))),
     Object.assign(para(doc, 'The numbers are the model\'s.'), { className: 'foot' }));
   doc.body.append(el(doc, 'main', '', 0, full));
-  paginate(doc as unknown as Document, full as unknown as HTMLElement, { box: sheetBox('letter', false) });
+  paginate(doc as unknown as Document, full as unknown as HTMLElement, { box: sheetBox() });
   const sheets = full.children[0]!.children;
   const colo = sheets.flatMap((s) => all(s).filter((e) => e.className === 'colophon'));
   assert.equal(colo.length, 1, 'the line once');

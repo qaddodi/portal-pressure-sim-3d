@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Photographs printed Lecture-notes pages of chosen talks, with real figures, and prints the path of every picture (for a person or another AI to look at).
-//   npm run notes-pages -- --talks <ids|all|random:N> --pages <all|first|last|middle|1,3,5-7|random:N> --device <letter|iphone|both> --out <dir>
+//   npm run notes-pages -- --talks <ids|all|random:N> --pages <all|first|last|middle|1,3,5-7|random:N> --device <letter> --out <dir>
 //   npm run notes-pages -- --list                       the talk ids
 // --talks      ids separated by commas or spaces, `all`, or `random:N` (N talks drawn at random).
 // --pages      per talk: `all`, `first`, `last`, `middle`, numbers and ranges (`1,3,5-7`), `random:N` (N pages), or a mix (`first,last,random:2`). Default `all`.
 // --random-pages N   instead of --pages: N pages drawn at random across the chosen talks (a talk may get none).
-// --device     letter (a Mac print), iphone (iOS's print sheet) or both. Default letter.
+// --device     letter (US Letter, the notes' one sheet). Default letter.
 // --out        a folder (default notes-pages-out/ next to the repo, outside git). Gets pdf/<talk>-<device>.pdf (the whole talk, a real print: Chromium's PDF of the notes as Print notes lays them),
 //              pages/<talk>-<device>-NN.jpg (the chosen pages cut from that PDF at 200 dpi), contact-<device>[-k].jpg, pages.json, notes-pages.md.
 // --seed S     makes `random:` repeatable (the run prints the seed it used). --fresh redraws the figures (otherwise a talk drawn already on this exact code is reused). --figure-s S one figure's time limit.
@@ -23,7 +23,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const USAGE = 'usage: npm run notes-pages -- --talks <ids|all|random:N> --pages <all|first|last|middle|1,3,5-7|random:N> --device <letter|iphone|both> --out <dir>\n'
+const USAGE = 'usage: npm run notes-pages -- --talks <ids|all|random:N> --pages <all|first|last|middle|1,3,5-7|random:N> --device <letter> --out <dir>\n'
   + '       npm run notes-pages -- --list';
 
 // ---------- arguments (pure: tests/notes-pages.test.ts) ----------
@@ -72,9 +72,9 @@ export function choosePages(spec, total, rand) {
 /** The devices: letter, iphone, both (or a comma list). */
 export function chooseDevices(spec) {
   const w = String(spec ?? 'letter').split(/[\s,]+/).filter(Boolean);
-  const out = w.includes('both') ? ['letter', 'iphone'] : w;
-  const bad = out.filter((d) => d !== 'letter' && d !== 'iphone');
-  if (bad.length || !out.length) throw new Error(`--device is letter, iphone or both (got "${spec}")`);
+  const out = w.includes('both') ? ['letter'] : w;
+  const bad = out.filter((d) => d !== 'letter');
+  if (bad.length || !out.length) throw new Error(`--device is letter (got "${spec}")`);
   return [...new Set(out)];
 }
 /** `--random-pages N` across talks: how many pages each talk gets (N draws over the talks; a talk may get 0). */
@@ -162,7 +162,7 @@ async function contactSheets(items, dir, device, chromium) {
   const browser = await chromium.launch({ args: ['--no-sandbox'] });
   try {
     for (let k = 0; k * per < items.length; k++) {
-      const part = items.slice(k * per, (k + 1) * per), cols = Math.min(4, part.length), w = device === 'iphone' ? 300 : 360;
+      const part = items.slice(k * per, (k + 1) * per), cols = Math.min(4, part.length), w = 360;
       const cells = part.map((it) => `<figure><img src="data:image/jpeg;base64,${readFileSync(it.file).toString('base64')}"><figcaption>${it.talk} · page ${it.n} of ${it.of}</figcaption></figure>`).join('');
       const html = `<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:14px;background:#e9e9ec;font:12px/1.3 system-ui,sans-serif;width:${cols * (w + 14) + 14}px;box-sizing:border-box}`
         + `main{display:grid;grid-template-columns:repeat(${cols},${w}px);gap:14px;align-items:start}figure{margin:0}img{width:${w}px;display:block;box-shadow:0 1px 4px #0004;background:#fff}figcaption{padding-top:4px;color:#222}</style><main>${cells}</main>`;

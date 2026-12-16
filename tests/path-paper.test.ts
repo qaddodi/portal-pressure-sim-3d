@@ -9,10 +9,10 @@ import { paletteOf } from '../src/ui/charts/palette.ts';
 import { chartType } from '../src/ui/charts/type.ts';
 // (notes-charts.ts PRINT_CHART_W; that module loads the cards, which plain node cannot)
 const PRINT_CHART_W = 420;
-import { PAPERS, MARGINS, GAP } from '../src/ui/deck/notes-pages.ts';
+import { PAPER, MARGINS, GAP } from '../src/ui/deck/notes-pages.ts';
 
-// (the narrowest printed column, mm: A4 less its margins and the gap, halved; at 96 px an inch a pt is 4/3 px)
-const COL_MM = (PAPERS.a4.w - 2 * MARGINS[1] - GAP) / 2, COL_PX = (COL_MM * 96) / 25.4;
+// (the narrowest printed column, mm: Letter less its margins and the gap, halved; at 96 px an inch a pt is 4/3 px)
+const COL_MM = (PAPER.w - 2 * MARGINS[1] - GAP) / 2, COL_PX = (COL_MM * 96) / 25.4;
 
 test('every algorithm prints its whole chart, never the small map, its smallest word 7 pt as printed in the narrowest column', () => {
   const ctx = { w: PRINT_CHART_W, pal: paletteOf('light'), type: chartType('desktop'), look: 'light', fit: 1, still: true } as never;
@@ -27,8 +27,8 @@ test('every algorithm prints its whole chart, never the small map, its smallest 
     assert.equal(Math.round(f.w), W, `${of}: drawn at ${W}`);
     assert.equal(!!f.wide, paperWidthOf(of) > PAPER_FLOW_W, `${of}: wide only where a column cannot hold it`);
     const words = f.shapes.filter((s) => s.k === 'text') as { size: number; s: string }[];
-    // (a wide one is set at its natural size across the A4 text width, smaller only where it is wider than that)
-    const BAND_PX = ((PAPERS.a4.w - 2 * MARGINS[1]) * 96) / 25.4;
+    // (a wide one is set at its natural size across the Letter text width, smaller only where it is wider than that)
+    const BAND_PX = ((PAPER.w - 2 * MARGINS[1]) * 96) / 25.4;
     const small = Math.min(...words.map((s) => s.size)) * (f.wide ? Math.min(1, BAND_PX / f.w) : COL_PX / f.w) * 0.75;
     assert.ok(small >= (f.wide ? 7.5 : 8), `${of}: smallest word ${small.toFixed(1)} pt as printed (a flowchart's words are 8 pt and more)`);
     // (every node of the tree prints its words: none of the small map's short labels in their place)

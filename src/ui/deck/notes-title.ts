@@ -5,11 +5,11 @@
 // the stylesheet (handout.ts) and by this rule, so they cannot part.
 import { textMm } from './notes-advance.ts';
 
-/** The steps of the title, largest first: the class on the opening (none, "long", "longer"), its size on a printed page and on the iPhone/iPad dialog's smaller sheet, pt, and its tracking, em. */
+/** The steps of the title, largest first: the class on the opening (none, "long", "longer"), its size, pt, and its tracking, em. */
 export const TITLE_STEPS = [
-  { cls: '', pt: 58, dialogPt: 40, track: -0.037 },
-  { cls: ' long', pt: 44, dialogPt: 32, track: -0.032 },
-  { cls: ' longer', pt: 36, dialogPt: 27, track: -0.028 },
+  { cls: '', pt: 58, track: -0.037 },
+  { cls: ' long', pt: 44, track: -0.032 },
+  { cls: ' longer', pt: 36, track: -0.028 },
 ] as const;
 /** The advances are those of the text face at its 14 pt cut; a display title is set at the face's large cut, which is this much narrower
  *  (measured over all 43 titles in Chromium, 15 Dec: 0.918 to 0.924). */
@@ -19,10 +19,10 @@ export const TITLE_OPSZ = 0.921;
 export const FIT_ROOM_MM = 4;
 
 /** How wide a title prints at a step, mm. */
-export const titleMm = (title: string, step: (typeof TITLE_STEPS)[number], dialog: boolean): number => textMm(title, dialog ? step.dialogPt : step.pt, step.track) * TITLE_OPSZ;
+export const titleMm = (title: string, step: (typeof TITLE_STEPS)[number]): number => textMm(title, step.pt, step.track) * TITLE_OPSZ;
 
 /** The opening's size class for `title` on a sheet whose measure is `measureMm`: the largest step that fits one line, else the smallest. */
-export function titleStep(title: string, measureMm: number, dialog: boolean): string {
-  const fit = TITLE_STEPS.find((s) => titleMm(title, s, dialog) + FIT_ROOM_MM <= measureMm);
+export function titleStep(title: string, measureMm: number): string {
+  const fit = TITLE_STEPS.find((s) => titleMm(title, s) + FIT_ROOM_MM <= measureMm);
   return (fit ?? TITLE_STEPS[TITLE_STEPS.length - 1]!).cls;
 }

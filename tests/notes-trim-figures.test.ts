@@ -41,8 +41,8 @@ test('trimFigures cuts every lone figure, in a block\'s top or in a piece that g
   assert.deepEqual(lone(root).map((s) => s.getAttribute('viewBox')), once, 'a figure already cut is left as it is');
 });
 
-test('every lone figure prints without the stage\'s empty bands on Letter, A4 and the iPhone dialog, whether it is laid as a plate or set in a column', () => {
-  for (const box of [sheetBox('letter', false), sheetBox('a4', false), sheetBox('letter', true)]) {
+test('every lone figure prints without the stage\'s empty bands on Letter, whether it is laid as a plate or set in a column', () => {
+  for (const box of [sheetBox()]) {
     const d = new Doc();
     // (short and long blocks, so some figures are plates and some go in the columns: a block that comes late on a sheet is set in a column, its figure a column wide)
     const says = [2, 30, 3, 60, 4, 2, 45, 3];

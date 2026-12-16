@@ -108,7 +108,7 @@ test('on screen the whole sheet fits the screen\'s width at every size, scaled o
   assert.match(html, /<section class="layout full" id="full">/, 'the section the scale is set on is the one the rule styles');
   const side = Number(/body \{ margin: 0; padding: 40px (\d+)px/.exec(CSS)?.[1]);
   assert.ok(side > 0, 'the page\'s side padding');
-  for (const box of [sheetBox('letter', false), sheetBox('a4', false), sheetBox('letter', true)]) {
+  for (const box of [sheetBox()]) {
     const px = (box.w * 96) / 25.4;
     for (let w = 300; w <= 2000; w += 5) {
       const f = sheetFit(w, box);
@@ -143,7 +143,7 @@ test('a phone fits the sheet to its screen as held, whatever wide width the page
   // (a desktop reports no screen as held: its layout width, which leaves out the scroll bar)
   assert.equal(screenWidth(1265, 1280, 0), 1265);
   assert.equal(screenWidth(0, 390, 0), 390);
-  const box = sheetBox('letter', true), px = (box.w * 96) / 25.4;
+  const box = sheetBox(), px = (box.w * 96) / 25.4;
   assert.ok(px * sheetFit(screenWidth(1280, 1280, 440), box) < 440, 'the whole sheet within a 440 px screen');
 });
 

@@ -7,25 +7,24 @@ const page = (n: number, over: Partial<NotesRun['talks'][0]['devices']['letter']
   page: n, of: 7, file: `pages/hvpg-letter-0${n}.jpg`, text: `text/hvpg-letter-0${n}.txt`, figures: n, charts: 0, figureNos: Array.from({ length: n }, (_, i) => `Fig. ${i + 1}`), picture: 'ok', ink: 0.2, ...over,
 });
 const RUN: NotesRun = {
-  build: 'abc1234', at: '2026-12-14T08:00:00.000Z', userAgent: 'Test/1', command: 'npm run notes-pages -- --talks hvpg,ascites --pages first,last', seed: '99', devices: ['letter', 'iphone'], asked: ['hvpg', 'ascites', 'kidney'], stopWhy: 'the Stop button was pressed',
+  build: 'abc1234', at: '2026-12-14T08:00:00.000Z', userAgent: 'Test/1', command: 'npm run notes-pages -- --talks hvpg,ascites --pages first,last', seed: '99', devices: ['letter'], asked: ['hvpg', 'ascites', 'kidney'], stopWhy: 'the Stop button was pressed',
   talks: [{
     id: 'hvpg', title: 'HVPG', figures: { asked: 12, drawn: 12, how: 'drawn now' },
     devices: {
-      letter: { sheets: 7, sheet: 'Letter 215.9 x 279.4 mm', html: 'html/hvpg-letter.html', pages: [page(1), { ...page(7), file: null, picture: 'the browser would not give the sheet\'s pixels back' }] },
-      iphone: { sheets: 11, sheet: 'iPhone print dialog sheet, 186 x 212 mm', html: 'html/hvpg-iphone.html', pages: [{ ...page(1), file: 'pages/hvpg-iphone-01.jpg', ink: 0.0001 }] },
+      letter: { sheets: 7, sheet: 'Letter 215.9 x 279.4 mm', html: 'html/hvpg-letter.html', pages: [{ ...page(1), ink: 0.0001 }, { ...page(7), file: null, picture: 'the browser would not give the sheet\'s pixels back' }] },
     },
   }],
   failed: { ascites: '3 of 9 figures were not drawn (a, b, c)' }, stopped: false, notes: ['--out is not used here: the zip is the answer'],
-  contact: { letter: ['contact-letter.jpg'], iphone: ['contact-iphone.jpg'] }, seconds: 91.4,
+  contact: { letter: ['contact-letter.jpg'] }, seconds: 91.4,
 };
 
 test('the manifest lists every page with its figure count, and counts the ones without a picture', () => {
   const m = JSON.parse(manifestJson(RUN));
   assert.equal(m.schema, SCHEMA);
-  assert.deepEqual(m.counts, { talks: 1, failedTalks: 1, pdfs: 0, pages: 3, pictures: 2, withoutPicture: 1 });
+  assert.deepEqual(m.counts, { talks: 1, failedTalks: 1, pdfs: 0, pages: 2, pictures: 1, withoutPicture: 1 });
   assert.equal(m.talks[0].devices.letter.pages[0].figures, 1);
   assert.deepEqual(m.talks[0].devices.letter.pages[0].figureNos, ['Fig. 1']);
-  assert.equal(m.talks[0].devices.iphone.sheet, 'iPhone print dialog sheet, 186 x 212 mm');
+  assert.equal(m.talks[0].devices.letter.sheet, 'Letter 215.9 x 279.4 mm');
   assert.equal(m.taken.command, RUN.command);
   assert.deepEqual(m.failed, RUN.failed);
 });
@@ -37,7 +36,7 @@ test('the README says what it is, how to read the zip, what it is not, and what 
   assert.match(r, /## Talks that gave no pages\n\n- ascites: 3 of 9 figures/);
   assert.match(r, /## Pages without a picture\n\n- hvpg letter page 7: the browser would not give/);
   assert.match(r, /## Pictures that look blank\n\n1 picture\(s\)/);
-  assert.match(r, /\*\*iphone\*\*: an iPhone print/);
+  assert.match(r, /\*\*letter\*\*: a US Letter print/);
   assert.ok(!/stopped early/.test(r) && /stopped early/.test(readmeFirst({ ...RUN, stopped: true })));
 });
 
@@ -49,8 +48,7 @@ test('pages.md lists a line a page, per device, and the failures', () => {
 
 test('names: the zip carries the build and the time, a page the talk, the device and a two-digit number', () => {
   assert.equal(notesZipName('abc 1234!', new Date(2026, 11, 14, 3, 4, 5)), 'portal-pressure-notes-pages-abc-1234--20261214-030405.zip');
-  assert.equal(pageStem('hvpg', 'iphone', 3), 'hvpg-iphone-03');
-  assert.equal(pageStem('hvpg', 'letter', 12), 'hvpg-letter-12');
+    assert.equal(pageStem('hvpg', 'letter', 12), 'hvpg-letter-12');
 });
 
 test('a talk the run never reached is named, with why the run ended, in the README and the manifest', () => {

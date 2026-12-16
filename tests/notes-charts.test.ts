@@ -9,8 +9,8 @@ import { ensureChartsBaked } from './baked-decks.ts';
 import { sheetBox, GAP, type Box } from '../src/ui/deck/notes-pages.ts';
 
 // (owner, 1 Dec 2026: "For the printed notes make sure the proportion of the cards make sense": every picture keeps its card's own shape, prints at one scale, fits its column and keeps its
-// words readable, on every page box the notes print in: Letter, A4, and the smaller sheet of an iPhone's or iPad's print dialog)
-const BOXES: Box[] = [sheetBox('letter', false), sheetBox('a4', false), sheetBox('letter', true)];
+// words readable, on the page box the notes print in: Letter)
+const BOXES: Box[] = [sheetBox()];
 /** A column of the two-column page, mm: its width, and its height under the running head and above the foot (their two lines and gaps, about 12 mm). */
 const colOf = (b: Box) => ({ w: (b.w - 2 * b.pad[1] - GAP) / 2, h: b.h - b.pad[0] - b.pad[2] - 12 });
 const NARROW = Math.min(...BOXES.map((b) => colOf(b).w));
