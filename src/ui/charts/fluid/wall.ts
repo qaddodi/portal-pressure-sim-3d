@@ -8,6 +8,7 @@ import type { Rgba } from '../colour.ts';
 import type { Shape } from '../scene.ts';
 import { measure } from '../measure.ts';
 import { measureMath, MI } from '../math-metrics.ts';
+import { EQ_WEIGHT } from '../../type-faces.ts';
 import { paperSize } from '../paper-ink.ts';
 import { pressureColour } from '../profile/pressure-colour.ts';
 import { NOT_SHOWN } from '../fmt.ts';
@@ -43,7 +44,8 @@ export function wallBlock(out: Shape[], F: Forces | null, c: ChartCtx, W: number
   const K = wallInks(c), S = F ? starlingShown(F) : null;
   const halo = { color: K.halo, w: HALO_W };
   const text = (x: number, y: number, s: string, size: number, weight: number, color: Rgba, anchor: 'start' | 'middle' | 'end' = 'start', o: { halo?: boolean; font?: 'math' } = {}) =>
-    out.push({ k: 'text', x, y, s, size, weight, color, anchor, baseline: 'alphabetic', ...(o.font ? { font: o.font } : {}), ...(o.halo ? { halo } : {}) });
+    // (an equation's letters are one weight wherever they are set: math-metrics.ts EQ_WEIGHT)
+    out.push({ k: 'text', x, y, s, size, weight: o.font === 'math' ? EQ_WEIGHT : weight, color, anchor, baseline: 'alphabetic', ...(o.font ? { font: o.font } : {}), ...(o.halo ? { halo } : {}) });
 
   // ── the equation, in symbols, centred (equation-centred.md); each term set on its own, centred on its measured width, so nothing strips the spaces round an operator ──
   const eqSize = paperSize(22 * u, c.paper), subK = 0.68, subSize = Math.max(12, eqSize * subK), subDy = eqSize * 0.22;

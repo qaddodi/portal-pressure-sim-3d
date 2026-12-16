@@ -21,6 +21,7 @@ import { featherSheets } from './notes-feather.ts';
 import { holdPictures } from './notes-hold.ts';
 import { sameOn, watched, type Knobs } from './notes-knobs.ts';
 import { sheetBlank } from './notes-blank.ts';
+import { titleStep } from './notes-title.ts';
 import { keysOnce } from './figures/key-once.ts';
 import { GROW_MAX } from './figures/grow.ts';
 import {
@@ -362,6 +363,10 @@ function joined(us: readonly Unit[]): Unit[] {
   return out;
 }
 
+/** The widest a plate's figure may be, as a share of the page: a part's hero or a group the hero width; a figure of a block with few words (a half plate) half of it in the versions at the
+ *  figure's own size or smaller, and the figure share in the larger ones, where the sheet has the room for it (Doppler p9, 16 Dec: a half figure left the blank under it). */
+export const plateShare = (big: boolean, half: boolean, scale: number): number => (big ? HERO_W_SHARE : half && scale <= 1 ? HALF_W_SHARE : FIG_W_SHARE);
+
 /** What a sheet is laid with (the magazine review, 13 Dec, rec 1: "compose each page, then pick the best of several"): its plates' figures at `scale` of the size the sheet gives them, and
  *  whether a plate that does not fit sets its block in the columns there (`spill`) or ends the sheet, for the next sheet to open with it. */
 export interface Try extends Knobs {
@@ -380,6 +385,8 @@ export interface Try extends Knobs {
   /** a plate's key line is set across the whole measure, not the 150 mm it is set at: two lines where three stood balanced over the left half of the sheet, the paper to their right blank
    *  (Sites 1, 15 Dec: "upper right quadrant ... lots of empty space"), and the figure that much higher */
   keyFull?: boolean;
+  /** a plate's title and key line stand in the words' column beside the figure, which rises to the plate's top (plateEls sideHead): a figure as tall as its block's whole height, not under its head */
+  sideHead?: boolean;
 }
 /** The versions of each sheet that are laid and judged, in order; the first that leaves the sheet near full is kept at once. */
 export const TRIES: readonly Try[] = [
@@ -397,6 +404,8 @@ export const TRIES: readonly Try[] = [
   { scale: 1, spill: true, bleed: false }, { scale: 0.86, spill: true, bleed: false }, { scale: 1.16, spill: true, bleed: false },
   // (and with each plate's key line across the whole measure (Try.keyFull))
   { scale: 1, spill: true, keyFull: true }, { scale: 1.16, spill: true, keyFull: true }, { scale: 0.86, spill: true, keyFull: true }, { scale: 1, spill: true, snug: false, keyFull: true },
+  // (and the title and key line beside the figure, which then rises to the block's top (Try.sideHead))
+  { scale: 1, spill: true, sideHead: true, snug: false }, { scale: 1.16, spill: true, sideHead: true, snug: false }, { scale: 1.32, spill: true, sideHead: true },
 ];
 /** How many units ahead a sheet looks for a chart a strip version could lay (Try.strip). */
 const STRIP_LOOK = 16;
@@ -1015,7 +1024,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const side: 'l' | 'r' = !s.left ? 'l' : s.names ?? ((plates + laidPlates) % 2 === 1 && !s.lead ? 'r' : 'l');
     // (a group of panels is the page's width as a hero is, set smaller by a version's scale)
     const big = s.hero || s.group;
-    const rows = side === 'r' ? s.left! : s.rows, share = big ? HERO_W_SHARE : s.half ? HALF_W_SHARE : FIG_W_SHARE;
+    const rows = side === 'r' ? s.left! : s.rows, share = plateShare(big, s.half, t.scale);
     const page = roomOf(o.box), avail = room() - need;
     // (a figure beside its words may run past the type area at its outer side, into the margin and off the paper where it draws and names nothing there: the bigger it is printed, the more it
     // says, magazine style (owner, 15 Dec). `pw` is the width the figure may spread over, the bled side included; the words keep the measure they had)
@@ -1035,8 +1044,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const ext = Math.max(0, ...rows), minW = big ? 0 : Math.max(s.floorW, ext > 0 ? (pw - AIR_MM - MAX_MEASURE_MM) / ext : 0), minH = minW / s.aspect;
     if (!big && minH > full + 1e-6) return fail();
     const want = s.hero ? full : Math.max(Math.min(full * t.scale, big ? full : MAX_FIG_SHARE * page.h, figWMax(pw, share) / s.aspect), minH);
+    // (the title beside the figure where the block is an ordinary plate with a title; the knob is read last, so a version that differs only in it lays the same sheet where this does not apply)
+    const headBeside = !big && !s.lead && !s.hero && s.head.length > 0 && t.sideHead === true;
     // (the head first, alone, to know what height is left for the figure)
-    const trial = plateEls(s, plateOf(rows, s.aspect, pw, want, s.key, share, s.cap, bleed), side, bleed, t.keyFull === true);
+    const trial = plateEls(s, plateOf(rows, s.aspect, pw, want, s.key, share, s.cap, bleed), side, bleed, t.keyFull === true, headBeside);
     b.append(trial.plate);
     drop(trial.body);
     const can = avail - mm(readMetric(b, 'offsetHeight')) - PLATE_GAP_MM - (s.key ? (s.cap ? captionMm(s.cap, Math.min(figWMax(pw, share), want * s.aspect) - bleed) : KEY_MM) : 0) - FIT_MM;
@@ -1058,7 +1069,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // (the plate rule: names never under 6.5 pt, lines beside never past 112 mm; a figure that cannot keep both goes in a column (plateHolds). A hero or a group spans the page)
       if (!big && !plateHolds(g.figW, Math.max(0, ...rows), pw, s.floorW)) return null;
       const build = (): ReturnType<typeof plateEls> => {
-        const e = plateEls(s, g, side, bleed, t.keyFull === true);
+        const e = plateEls(s, g, side, bleed, t.keyFull === true, headBeside);
         // (a chart beside the figure keeps a column's width)
         e.text.style.setProperty('--col', `${colOf(page.w).toFixed(2)}mm`);
         for (const k of kidsOf(b)) drop(k);
@@ -2083,6 +2094,15 @@ const CHART_PAD = 4;
 /** The air a trimmed chart keeps under its drawing, in its own units. */
 const TRIM_AIR = 2;
 
+/** The opening's title takes the size class its sheet's measure gives it (notes-title.ts): the same rule on every paper. */
+export function setTitleStep(full: HTMLElement, box: Box): void {
+  const cover = full.querySelector<HTMLElement>('.cover'), h1 = cover?.querySelector('h1');
+  if (!cover || !h1) return;
+  cover.classList.remove('long', 'longer');
+  const cls = titleStep(h1.textContent ?? '', roomOf(box).w, box.paper == null).trim();
+  if (cls) cover.classList.add(cls);
+}
+
 /** Lays the full notes out as sheets of two columns, in place: `full` keeps its id and classes and gains `paged` and the sheets' box; its flowing contents move into the
  *  sheets. Returns the number of sheets. */
 export function paginate(doc: Document, full: HTMLElement, o: SheetsOf): number {
@@ -2116,6 +2136,7 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   const { band, units, colophon } = unitsOf(full);
   // (the iPhone print dialog's sheet, which iOS sizes itself, sets a smaller opening: handout.ts)
   full.classList.toggle('dialog', o.box.paper == null);
+  setTitleStep(full, o.box);
   const host = yield* lay(doc, full, band, units, 2, o, colophon);
   full.replaceChildren(host);
   full.classList.add('paged');

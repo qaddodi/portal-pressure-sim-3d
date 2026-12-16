@@ -41,7 +41,8 @@ test('the review is set by one scale: every size of its questions, answers and k
   for (const rule of ['.check .q', '.check .a', '.later .from']) {
     const at = CSS.lastIndexOf(`.full.paged ${rule} {`);
     assert.ok(at > 0, `${rule} is set for the sheets`);
-    assert.match(CSS.slice(at, CSS.indexOf('}', at)), /font-size: calc\(var\(--e\)/, `${rule} follows --e`);
+    // (a head's size reads --e under a floor: max(<the scale's step>, calc(var(--e) ...)), tests/notes-heads.test.ts)
+    assert.match(CSS.slice(at, CSS.indexOf('}', at)), /font-size: (?:max\([\d.]+pt, )?calc\(var\(--e\)/, `${rule} follows --e`);
   }
   assert.deepEqual([...END_SCALES], [...END_SCALES].sort((a, b) => b - a));
   assert.ok(END_SCALES.every((s) => s > 1 && s <= 1.3), 'type at most a third larger: a short review stands in its own type, it does not shout');

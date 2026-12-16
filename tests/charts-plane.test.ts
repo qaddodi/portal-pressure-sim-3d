@@ -27,6 +27,8 @@ for (const k of ['hp', 'flow', 'cardHp']) {
 for (const [k, y] of [['hp', 207.8], ['cardHp', 169]] as const) {
   REF[k].nums = REF[k].nums.map((n: Mark) => (n[0] === '6' && n[3] === 'start' ? ['5', n[1], y, 'start'] : n));
 }
+// (an axis prints one count of decimals on every number (src/ui/charts/axes.ts tickDecimals, 16 Dec; tests/notes-chart-axes.test.ts): the flow plane's across axis, 0.5, 1, 1.5, 2 in the 2D, is 0.5, 1.0, 1.5, 2.0)
+REF.flow.nums = REF.flow.nums.map((n: Mark) => (n[3] === 'middle' && ['1', '2'].includes(n[0]) ? [`${n[0]}.0`, ...n.slice(1)] : n));
 // (the PPG's 12 was the horizontal cut-off of both PPG planes; the HVPG's vertical one stays)
 CUTS.hp = (CUTS.hp as number[][]).filter((c) => c[0] === c[2]); CUTS.flow = [];
 // (and with no line at 12 to step aside from, the flow plane's Cirrhosis name sits beside its dot, with no leader)
