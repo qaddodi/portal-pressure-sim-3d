@@ -8,6 +8,7 @@ import { lensPickable, shownLens } from '../../scene/lenses/in-view.ts';
 import { Menu } from '../surface/Menu.tsx';
 import { opener, OPENER_POPUP } from '../surface/kinds.ts';
 import { useTests, askTestsFocus } from '../tests/store.ts';
+import { useTreat } from '../treat/store.ts';
 import { I, Icon } from './icons.tsx';
 import { useUpdate } from '../../pwa/update-state.ts';
 import { VIEWS, pillViews, tapView, type ViewId } from './views.ts';
@@ -116,11 +117,12 @@ function ShowButton({ c }: { c: BarControl }) {
 function Act({ c, id, className = '' }: { c: BarControl; id: string; className?: string }) {
   // (Tests says whether its card is open, and a press from the keyboard or a screen reader moves focus into the card, tests/store.ts: 12 Dec 2026 outside review M2)
   const testsOpen = useTests((s) => s.open), isTests = c.id === 'tests';
+  const treatOpen = useTreat((s) => s.open), isTreat = c.id === 'treat';
   const press = (e: MouseEvent<HTMLButtonElement>) => { if (isTests && !testsOpen && e.detail === 0) askTestsFocus(); runFeature(c.feature!, c.word); };
   return (
     <button
       type="button" className={`${className} tb-act`.trim()} id={id} aria-label={c.word} title={c.tip ?? undefined}
-      {...(isTests ? opener('tests', testsOpen) : { 'aria-haspopup': OPENER_POPUP })} onClick={press}
+      {...(isTests ? opener('tests', testsOpen) : isTreat ? opener('treat', treatOpen) : { 'aria-haspopup': OPENER_POPUP })} onClick={press}
     >
       <I n={c.icon!} /><span>{c.word}</span>
     </button>
@@ -171,6 +173,7 @@ export function TopBar() {
       <div className="float-pill tb-id">
         <span className="tb-face" data-glass aria-hidden="true" />
         <button type="button" className="menu-btn" id="btnMenu" {...opener('menu', sheet === 'menu')} title={menu.title ?? undefined} onClick={() => useShell.getState().toggle('menu')}>
+          <I n="menu" className="tb-menu-ic" />
           <i className="brand-mark" aria-hidden="true" />
           <span className="scenario-v" id="scenarioName"><span className="sn-l">{patient}</span><span className="sn-s">{short}</span><span className="sn-c">{COMPACT[short] ?? short}</span></span>
           {/* (the name is the words on the button first, then what it does: "Healthy, Menu: presentations, patients and histories". WCAG 2.5.3: the visible words are in it, so voice control that says

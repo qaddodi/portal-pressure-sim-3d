@@ -303,8 +303,8 @@ export const TOKENS = {
     'tr-scler': '#8a8077',
     'grid': '#DACEB6',
     'axis': '#B7AA90',
-    'focus': '#3155D1',
-    'info': '#3155D1',
+    'focus': '#2E48AD',
+    'info': '#2E48AD',
     'color-scheme': 'light',
       // the gut a little stronger on the cream paper (organ picks, 20 Oct; raised with the rest, 20 Oct)
       // a mid straw, between the old deep amber and Light's faint wash: visible against the beige ground, still translucent

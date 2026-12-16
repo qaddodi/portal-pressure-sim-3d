@@ -2115,25 +2115,31 @@ export function fillSheets(host: HTMLElement, box: Box): void {
               if (wasBoth != null) body.setAttribute('data-bleed-both', wasBoth); else body.removeAttribute('data-bleed-both');
             }
           } else if (text && !hasCase(text) && (cur.foot > 2 || (cur.why['beside a plate'] ?? 0) > 0.02)) {
-            const maxW = Math.min(SIDE_W_SHARE * page.w + bleed, page.w + bleed - 44);
+            const maxW = Math.min(SIDE_W_SHARE * page.w + bleed, page.w + bleed - 52);
             if (maxW <= fw + 1) continue;
             const sps = elKids(text).filter((k) => hasCls(k, 'plate-sp'));
-            const origSp = sps.map((sp) => ({
-              sp, w: Number(sp.getAttribute('data-w')) || 0, h: Number(sp.getAttribute('data-h')) || 0, sw: sp.style.width, sh: sp.style.height,
-            }));
+            const origSp = sps.map((sp) => {
+              const w0 = Number(sp.getAttribute('data-w')) || 0;
+              const swNum = parseFloat(sp.style.width) || 0;
+              return { sp, w: w0, h: Number(sp.getAttribute('data-h')) || 0, sw: sp.style.width, sh: sp.style.height, dcExtra: Math.max(0, swNum - w0) };
+            });
             const wasFw = body.style.getPropertyValue('--fw'), wasFh = body.style.getPropertyValue('--fh');
+            const wasDcX = body.style.getPropertyValue('--dc-x');
             let hit = false;
             for (let w = maxW; w > fw + 1; w -= GROW_MM) {
               const sc = w / fw, newFh = w / ar + capH;
               body.style.setProperty('--fw', `${w.toFixed(2)}mm`);
               body.style.setProperty('--fh', `${newFh.toFixed(2)}mm`);
+              let firstNw: number | null = null;
               for (const o0 of origSp) {
                 const nw = Math.max(0, (o0.w + bleed) * sc - bleed), nh = o0.h * sc;
+                if (firstNw === null && o0.dcExtra > 0) firstNw = nw;
                 o0.sp.setAttribute('data-w', nw.toFixed(2));
                 o0.sp.setAttribute('data-h', nh.toFixed(2));
-                o0.sp.style.width = `${nw.toFixed(2)}mm`;
+                o0.sp.style.width = `${(nw + o0.dcExtra).toFixed(2)}mm`;
                 o0.sp.style.height = `${nh.toFixed(2)}mm`;
               }
+              if (wasDcX && firstNw !== null) body.style.setProperty('--dc-x', `${firstNw.toFixed(2)}mm`);
               const realH = hOf(fig);
               if (realH > newFh + 0.3) body.style.setProperty('--fh', `${(realH + 0.2).toFixed(2)}mm`);
               const fhNow = parseFloat(body.style.getPropertyValue('--fh')) || newFh;
@@ -2144,6 +2150,7 @@ export function fillSheets(host: HTMLElement, box: Box): void {
             else {
               body.style.setProperty('--fw', wasFw);
               body.style.setProperty('--fh', wasFh);
+              if (wasDcX) body.style.setProperty('--dc-x', wasDcX);
               for (const o0 of origSp) {
                 o0.sp.setAttribute('data-w', o0.w.toFixed(2));
                 o0.sp.setAttribute('data-h', o0.h.toFixed(2));

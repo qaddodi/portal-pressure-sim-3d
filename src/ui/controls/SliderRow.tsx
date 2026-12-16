@@ -153,13 +153,14 @@ export function SliderRow(props: SliderRowProps) {
             onKeyDown={onKey} onKeyUp={() => { if (!pressed) setHeld(null); }}
             onChange={(e) => move(snap(parseFloat(e.target.value), r))} />
         </div>
-        <div className="sl-steps" role="group" aria-label={`${label}, a step at a time`} {...fadeAttrs(steps)}>
+        <div className="sl-steps" role="group" aria-label={`${label}, a step at a time`} {...fadeAttrs(steps)}
+          onKeyDown={(e) => { if (e.key === 'Escape' && steps) { e.stopPropagation(); fold(); } }}>
           <Button kind="icon" icon="minus" aria-label={`Less ${label}`} disabled={v <= min} onClick={() => stepBy(-1)} />
           <Button kind="icon" icon="plus" aria-label={`More ${label}`} disabled={v >= max} onClick={() => stepBy(1)} />
         </div>
       </div>
       {/* (a slider that prints no value has no value to tap: its cell stays, empty) */}
-      {spoken == null ? <span className="sl-v" /> : <Button kind="text" className="sl-v" tabIndex={-1} aria-label={`${label} ${spoken ?? ''}: a step at a time`} aria-expanded={steps}
+      {spoken == null ? <span className="sl-v" /> : <Button kind="text" className="sl-v" aria-label={`${label} ${spoken ?? ''}: a step at a time`} aria-expanded={steps}
         onClick={openSteps}>{shown}</Button>}
       {after ? <div className="sl-after">{after}</div> : null}
     </div>

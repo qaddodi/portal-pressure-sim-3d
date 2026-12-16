@@ -69,7 +69,7 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   // Present tab, presenter view
   projector: 'M3.5 4.5h17v11h-17zM9 20h6M12 15.5V20',
   // Patients tab
-  scenario: 'M6 3.5v5a4 4 0 0 0 8 0v-5M10 12.5v1.5a4 4 0 0 0 8 0v-2M18 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  scenario: 'M5 4v5a4 4 0 0 0 8 0V4M9 13v1.5a4 4 0 0 0 8 0v-2M17 8.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
   // Profile tab
   activity: 'M3 12h4l2.5-6 4 12 2.5-6H21',
   // Readouts tab
@@ -159,7 +159,7 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   // Living fluid
   wave: 'M3 10c3-2 6 2 9 0s6-2 9 0M3 15c3-2 6 2 9 0s6-2 9 0',
   // Device shadows
-  shadow: 'M9 4h8v8H9zM9 12l-5 7h8.5l4.5-7',
+  shadow: 'M10.5 4h8v8h-8zM10.5 12l-5 7H14l4.5-7',
   // Organ depth
   shade: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM7.5 10a5 5 0 0 1 3-3.2',
   // Organ names (labels)
@@ -210,6 +210,12 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   'stent-waist': 'M3 5.5H7.5C10 5.5 10 9.5 12 9.5C14 9.5 14 5.5 16.5 5.5H21M3 18.5H7.5C10 18.5 10 14.5 12 14.5C14 14.5 14 18.5 16.5 18.5H21',
   // Remove, take down
   remove: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12h8',
+  // Doppler invert display
+  invert: 'M8 5v14M5 8l3-3 3 3M16 19V5M13 16l3 3 3-3',
+  // Import file into app
+  import: 'M12 15V4M8 8l4-4 4 4M5 20h14',
+  // Check for updates / refresh
+  refresh: 'M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4',
 };
 
 /** The stroke every glyph is drawn with (viewBox units of the 24 px grid). */

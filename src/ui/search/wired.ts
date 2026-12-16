@@ -12,8 +12,18 @@ const APP = new Set(['Home', 'Reset everything', 'Guide and shortcuts', 'Appeara
 
 const VIEW = new Set([...VIEWS.map((v) => viewCommandTitle(v.id)), 'Tests']);   // (every figure view, from the one list)
 
-/** The palette's Tests commands (2D palette.js): the Doppler's portal vein probe, and the endoscopy pane. */
-export const TESTS_PANE: Record<string, PaneId> = { 'Doppler of the portal vein': 'doppler', Endoscopy: 'endoscopy' };
+/** The palette's Tests commands: every built Tests pane. */
+export const TESTS_PANE: Record<string, PaneId> = {
+  'Doppler of the portal vein': 'doppler',
+  Endoscopy: 'endoscopy',
+  Kidney: 'kidney',
+  FibroScan: 'fibroscan',
+  'HVPG and IR': 'hvpg',
+  'Ascites and abdomen': 'abdomen',
+  'Pressure profile': 'profile',
+  Readouts: 'readouts',
+  Trials: 'trials',
+};
 /** The palette's Go to commands (2D palette.js): a vessel by its name, or one of six structures. "Ascites" opens the Tests card's Ascites pane (the selection does that). */
 const GO_ORGANS: Record<string, string> = { Liver: 'liver', 'Right heart': 'heart', 'Esophageal varices': 'varices', 'Fundal varices': 'gastric', Spleen: 'spleen', Ascites: 'abdomen' };
 const GO_EDGES = new Map<string, string>();

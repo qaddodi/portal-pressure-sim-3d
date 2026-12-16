@@ -12,6 +12,7 @@ import { stageBottom, stageTop } from '../place.ts';
 import { useShell } from '../store.ts';
 import { useTalkOn } from '../../../state/deck.ts';
 import { Switch } from '../../surface/Row.tsx';
+import { CloseX } from '../../surface/parts.tsx';
 import { useUi } from '../../ui-store.ts';
 import { showRows } from '../show-rows.ts';
 import { runFeature } from '../features.ts';
@@ -230,9 +231,9 @@ export function ContextMenu() {
       {sheet && <div className={`fcm-scrim${leaving ? ' out' : ''}`} onPointerDown={close} />}
       <div ref={ref} data-glass className={`fcm${leaving ? ' leaving' : ''}`} role="menu" aria-label={name} data-mode={sheet ? 'sheet' : 'float'} data-device={k.at.touch ? 'touch' : 'mouse'}
         data-open={open} inert={!open} onContextMenu={(e) => { e.preventDefault(); }} key={n}>
-        {sheet && <i className="fcm-grab" aria-hidden="true" />}
         <div className="fcm-head">
           <div className="fcm-name">{name}</div>
+          {sheet && <CloseX onClose={close} />}
           {sub && <div className="fcm-sub">{sub}</div>}
           {reads.length > 0 && <div className="fcm-sub">{reads.map((r, i) => <span key={r.u}>{i > 0 && ' · '}<b>{r.v}</b> {r.u}</span>)}</div>}
         </div>

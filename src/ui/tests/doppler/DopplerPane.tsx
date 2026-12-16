@@ -190,7 +190,12 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
             {/* the display is the one raised control (surface/Seg.tsx; review R6), at today's width (doppler-card.css) */}
             <Seg className="dop-modes" label="Doppler display" value={mode} options={modes.map((x) => ({ value: x.id, label: x.short, title: `Doppler display: ${x.label}` }))}
               onChange={(v) => { m.mode = v; setMode(v); }} />
-            <button type="button" className="dop-tint dop-inv" aria-pressed={invert} title="Invert the display: show flow away from the probe above the baseline; swaps the toward/away colors" onClick={() => { m.invert = !m.invert; setInvert(m.invert); }}><i aria-hidden="true">⇅</i><span className="dop-lbl">Invert</span></button>
+            {/* lint-ok raw-button: existing dop-tint toolbar toggle */}
+            <button type="button" className="dop-tint dop-inv" aria-pressed={invert}
+              title="Invert the display: show flow away from the probe above the baseline; swaps the toward/away colors"
+              onClick={() => { m.invert = !m.invert; setInvert(m.invert); }}>
+              <I n="invert" /><span className="dop-lbl">Invert</span>
+            </button>
             <button type="button" className="dop-tint dop-sweep" title={`Sweep window: ${WINDOWS[sweepIndex]} seconds. Click to change.`} aria-label={`Doppler sweep duration: ${WINDOWS[sweepIndex]} seconds. Activate to cycle.`} onClick={() => { m.cycleSweep(); setSweepIndex(m.sweepIndex); }}><I n="timer" /><span className="dop-sweep-label">{WINDOWS[sweepIndex]} s</span></button>
           </div>
         </div>

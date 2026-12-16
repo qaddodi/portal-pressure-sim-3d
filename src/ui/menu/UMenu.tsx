@@ -96,16 +96,22 @@ function ScriptPv({ s, close }: { s: Script; close(): void }) {
   const deck = deckOf(s.id);
   return (
     <div className="um-pv-in pt um-pv-talk">
-      <span className="um-pv-meta">{`${s.deck ? W.yourDeck : W.yourScript} · ${W.slides(deck ? deck.slides.length : 0)}`}</span>
-      <h3>{s.title}</h3>
+      <div className="um-pv-h">
+        <div className="um-pv-hl">
+          <span className="um-pv-meta">{`${s.deck ? W.yourDeck : W.yourScript} · ${W.slides(deck ? deck.slides.length : 0)}`}</span>
+          <h3>{s.title}</h3>
+        </div>
+        <div className="um-pv-tools">
+          <Button kind="icon" icon="share" aria-label={W.shareLink} title={W.shareLink} onClick={() => shareScript(s)} />
+          <Button kind="icon" icon="download" aria-label={W.exportScript} title={W.exportScript} onClick={() => exportScript(s)} />
+          <Button kind="icon" icon="print" aria-label={W.printNotes} title={W.printNotes} onClick={() => notes(s.id)} />
+        </div>
+      </div>
       {s.summary ? <p>{s.summary}</p> : null}
-      <div className="um-acts">
+      <div className="um-acts um-pv-go">
         <Btn primary ghost={false} icon="play" label={W.present} onClick={() => { close(); present(s.id); }} />
         {!s.deck ? <Btn ghost={false} label={W.addState} onClick={() => void addStep(s.id)} /> : null}
-        <Btn label={W.shareLink} onClick={() => shareScript(s)} />
-        <Btn label={W.exportScript} onClick={() => exportScript(s)} />
-        <Btn label={W.printNotes} onClick={() => notes(s.id)} />
-        <Btn label={W.del} onClick={() => void removeScript(s.id)} />
+        <Button kind="danger" onClick={() => void removeScript(s.id)}>{W.del}</Button>
       </div>
     </div>
   );
@@ -281,6 +287,7 @@ export function UMenu() {
     const typed = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (!ref.current || ref.current.contains(t) || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || e.key === ' ' || t?.closest?.(`${OWNS_DRAG}, .sf-layer`)) return;
+      if (e.key === '/') e.preventDefault();
       ref.current.querySelector<HTMLInputElement>('.um-q')?.focus();
     };
     addEventListener('keydown', typed, true);
@@ -342,7 +349,10 @@ export function UMenu() {
       const next: MenuTab = stepTab(tab, e.key === 'ArrowRight' ? 1 : -1);
       setTab(next);
       afterCommit(() => visible(el.querySelector(`.um-col[data-col="${next}"]`))[0]?.focus());
-    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== ' ') q.focus();
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== ' ') {
+      if (e.key === '/') e.preventDefault();
+      q.focus();
+    }
   };
 
   // the preview beside the panel: a mouse that rests on a row for 300 ms (120 ms when one is already up); it goes 220 ms after the mouse leaves both (surface/motion.ts)
@@ -432,10 +442,10 @@ export function UMenu() {
             </div>
             {mine.length ? <ul aria-labelledby="umt-mine">{mine.map(scriptItem)}</ul> : <p className="um-note">{W.yourScriptsEmpty}</p>}
           </Fade>
-          <Fade as="div" axis="y" className="um-g" on={!words}>
+          <Fade as="div" axis="y" className="um-g" on={!words || fold('complete book all talks pdf print').includes(fold(query))}>
             <div className="um-gl" id="umt-book"><b>Complete Book</b><span>All talks · US Letter</span></div>
             <div className="um-acts" style={{ padding: '4px 12px 10px' }}>
-              <Btn icon="print" label="Print Complete Book (all talks)" onClick={() => notes('book')} />
+              <Btn icon="book" label="Print Complete Book (all talks)" onClick={() => notes('book')} />
             </div>
           </Fade>
         </section>

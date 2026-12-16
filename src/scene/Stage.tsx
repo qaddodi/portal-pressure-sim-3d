@@ -440,7 +440,7 @@ function SceneBridge() {
         if (phoneDevice(useUi.getState().device)) {
           if (talkOn() || cel.view === 'sinusoid') return;
           if (cel.view === 'lobule') { const h = cel.pickLobule(x, y, raycaster.current); if (h) lobulePicked(lobuleSel(h), h); return; }
-          const hit = cel.pickTargetAt(x, y, raycaster.current, !!touch);
+          const hit = hitAt(x, y, !!touch);
           if (hit) tapSelect(hit, { picked: cel.highlight.picked, pick: (id) => sceneApi.pick(id), body: true }, false);
           return;
         }
@@ -456,7 +456,7 @@ function SceneBridge() {
           openContextMenu(x, y, !!touch, sel ? { sel, open: () => { const cur = useSelection.getState().sel; if (!(cur?.type === 'lobule' && cur.part === sel.part && cur.zone === sel.zone)) lobulePicked(sel, h); } } : none);
           return;
         }
-        const hit = cel.pickTargetAt(x, y, raycaster.current, !!touch);
+        const hit = hitAt(x, y, !!touch);
         if (!hit) { openContextMenu(x, y, !!touch, none); return; }
         const sel: Sel = hit.type === 'edge' ? { type: 'edge', id: hit.id } : { type: 'organ', id: hit.id, ...(hit.lobe ? { lobe: hit.lobe } : {}) };
         openContextMenu(x, y, !!touch, { sel, open: () => tapSelect(hit, { picked: cel.highlight.picked, pick: (id) => sceneApi.pick(id), body: true }, false) });

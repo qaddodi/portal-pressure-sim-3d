@@ -62,9 +62,11 @@ export function Line({ text, read, slide, fp, pill, still = false, seen, minus, 
         const eased = eases && !p.at && text !== VALUE_PENDING;
         const { tone, rate } = v == null || nm ? { tone: null, rate: null } : pillTone(p.key, p.at ? { ...fp, [p.key]: fp?.[`${p.key}@${p.at}`], mapFrom: undefined } : fp);
         // (its stop is set inside the reading's own box, right after the digits: the reserve is wider than a short value, and that spare width must fall after the stop, not before it)
-        return stopped(<span className="pz-nw"><span className={`pz-val dk-num${tone ? ' tone' : ''}`} data-rate={rate ?? undefined} data-k={p.key} style={style(tone)}><Roll text={text} at={p.key}
-          reserve={eased ? undefined : reserveOf(text, p.key, p.decimals === 0, stillHere, { seen: seenHere, minus, raises })}
-          alts={eased ? undefined : altsOf(text, stillHere, { seen: seenHere })} fit after={stop} /></span></span>, '', i, open, before);
+        const inkTone = tone?.startsWith('--tr-') && !tone.endsWith('-ink') ? `${tone}-ink` : tone;
+        return stopped(
+          <span className="pz-nw"><span className={`pz-val dk-num${inkTone ? ' tone' : ''}`} data-rate={rate ?? undefined} data-k={p.key} style={style(inkTone)}><Roll text={text} at={p.key}
+            reserve={eased ? undefined : reserveOf(text, p.key, p.decimals === 0, stillHere, { seen: seenHere, minus, raises })}
+            alts={eased ? undefined : altsOf(text, stillHere, { seen: seenHere })} fit after={stop} /></span></span>, '', i, open, before);
       }
     }
   });

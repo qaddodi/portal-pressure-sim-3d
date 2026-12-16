@@ -16,6 +16,7 @@ export function useGesture(onEnd: (g: Gesture, e: RPE) => void) {
   return useMemo(() => ({
     onPointerDown: (e: RPE) => {
       if (ownsPress(e.target, e.currentTarget)) { start.current = null; return; }
+      try { (e.currentTarget as Element).setPointerCapture?.(e.pointerId); } catch { /* synthetic event */ }
       start.current = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId };
     },
     onPointerUp: (e: RPE) => {

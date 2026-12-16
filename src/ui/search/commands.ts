@@ -81,6 +81,9 @@ export function buildCommands(start: (deckId: string) => void): Extra[] {
     if (!out.some((c) => c.group === 'View' && c.title === title)) add('View', title, work('View', title), VIEW_WORDS[v.id], null, '');
   }
   if (!out.some((c) => c.group === 'Go to' && c.title === 'Ascites')) add('Go to', 'Ascites', work('Go to', 'Ascites'), 'organ select', null, '');   // (2D lists it; the inventory's Go to rows stop at the spleen)
+  for (const [title, pane] of Object.entries(TESTS_PANE)) {
+    if (!out.some((c) => c.group === 'Tests' && c.title === title)) add('Tests', title, work('Tests', title), `tests pane ${pane}`, null, '');
+  }
   for (const p of UI.presets) add('Patient', p.label, () => { void loadPatient(p.id); }, `scenario preset ${p.group}`, null, '');
   for (const d of UI.decks) if (d.id in PLAYABLE) add('Present', d.short, () => start(d.id), `${d.title} ${d.summary} present presentation deck talk slides`, null, '');
   return out;

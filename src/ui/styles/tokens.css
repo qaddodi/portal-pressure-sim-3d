@@ -126,7 +126,7 @@
   /* layers: six named z-indices */
   --z-figure: 1; --z-hud: 5; --z-panel: 10; --z-popover: 60; --z-dialog: 80; --z-toast: 100; --z-cover: 200; /* (the boot cover over every layer of the app; the focus ring over every surface it can mark; the measuring panels and a boot error over both. One scale, no 2147483000s; the preview badge is injected at deploy and stays above all) */
   /* ink on filled controls and badges */
-  --on-caution: #1B1300;
+  --on-caution: #FFFFFF;
   /* light and shade in the anatomy (sheens, glints, occlusion) */
   --light-ink: #FFFFFF; --lit-lo-ink: #1A0D14;
   /* pathology and devices on the plate */
@@ -859,8 +859,8 @@
   --tr-scler: #8a8077;
   --grid: #DACEB6;
   --axis: #B7AA90;
-  --focus: #3155D1;
-  --info: #3155D1;
+  --focus: #2E48AD;
+  --info: #2E48AD;
   color-scheme: light;
   --knockout: rgba(221, 208, 185, .75);
   --casing-rgb: 51 37 26;

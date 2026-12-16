@@ -11,7 +11,7 @@ import { loadDeck } from '../deck-of.ts';
 import { W } from '../words.ts';
 import { drawFigures, type Run, type Walk, type WalkHooks } from './run.ts';
 import { isFigureMsg, isInstrumentKey, type FigureMsg } from './protocol.ts';
-import { readKept, keepFigures, readFigureSet, keepFigureSet, readPrebakedFigures } from './keep.ts';
+import { readKept, keepFigures, readFigureSet, keepFigureSet } from './keep.ts';
 import { figureKey } from './figure-key.ts';
 import { figureAsks, WIDE_FRAME, type FigureAsk } from './blocks.ts';
 import { readMine } from '../script-library.ts';
@@ -76,6 +76,8 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
         const loaded = (await Promise.all(deckOrder().map((k) => loadBuiltin(k)))).filter((d): d is Deck => !!d);
         if (stopped) return;
         doc.open(); doc.write(completeBookHTML(loaded)); doc.close();
+        doc.getElementById('book-print')?.addEventListener('click', () => win.print());
+        doc.getElementById('book-close')?.addEventListener('click', () => win.close());
       } catch {
         if (!stopped) doc.body.textContent = W.notesFailed;
       }
@@ -114,9 +116,6 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
     const mine = d.mine ? readMine().find((x) => x.id === d.id) ?? null : null;
     // (a talk of your own: kept whole by its words; a talk of the app's: each figure by its key, figures/keep.ts)
     const kept = mine ? await readKept(d.id, mine).catch((): null => null) ?? new Map<string, string>() : await readFigureSet(d.id, keysOf(d, asks)).catch(() => new Map<string, string>());
-    if (!mine && asks.some((a) => !kept.has(a.block))) {
-      for (const [k, v] of await readPrebakedFigures(d.id)) if (!kept.has(k)) kept.set(k, v);
-    }
     asks.forEach((a, i) => { if (kept.has(a.block)) { on.at(i); on.took(i, kept.get(a.block) ?? null); } });
     for (const [k, v] of kept) if (isInstrumentKey(k)) on.extra?.(k, v);
     const left = asks.map((a, i) => ({ a, i })).filter((x) => !kept.has(x.a.block));

@@ -141,7 +141,8 @@ export function vitalsFrame(spec: VitalsSpec, w: number, pal: Palette): Frame {
   cells.forEach((c, i) => {
     const x = L.cols[i]!, by = y0 + 12 + 6 + big, col = ink(c.id), p = printed(c), sm = small(big);
     const rw = widthOf(c.id === 'map' && p.mean ? '888/88' : c.d ? '88.8' : '888', big, 700), nw = widthOf(p.main, big, 700), mw = p.mean ? widthOf(meanSlot(spec.paper === true), sm, 700) + 4 : 0;
-    shapes.push({ k: 'text', x, y: y0 + 12, s: c.k, size: 12, weight: 600, color: c.bad ? alarm : col === bright ? text : col, key: `k-${c.id}` });
+    const lbl = c.bad ? `${c.k} ${c.id === 'hr' ? '▲' : '▼'}` : c.k;
+    shapes.push({ k: 'text', x, y: y0 + 12, s: lbl, size: 12, weight: 600, color: c.bad ? alarm : col === bright ? text : col, key: `k-${c.id}` });
     // the number stands in the room of the widest it can be, flush to its right edge, so the unit never moves as a reading changes;
     // an alarm is red digits and a red unit on the dark screen, no filled box (owner, 27 Nov, L5)
     shapes.push({ k: 'text', x: x + rw - nw, y: by, s: p.main, size: big, weight: 600, color: c.bad ? alarm : col, key: `v-${c.id}` });

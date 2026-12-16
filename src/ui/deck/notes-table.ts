@@ -206,6 +206,8 @@ export const summaryTableCSS = (S: string): string => `
   /* (the tone is the arrow's: the number stays in the text's ink) */
   ${S} .labs.tsum [data-rate="hi"] .ta, ${S} .labs.tsum [data-eff="bad"] .ta, ${S} .labs.tsum tr.ref [data-rate="hi"] { color: var(--accent); }
   ${S} .labs.tsum [data-eff="good"] .ta { color: var(--ok); }
+  ${S} .labs.tsum [data-eff="good"] .ta .ar { fill: none; }
+  ${S} .labs.tsum [data-eff="good"] .ta .ar path { stroke-width: 1.35; }
   ${S} .labs.tsum td .ls { text-align: right; }
   ${S} figure.tbl .pic-cap { margin-top: 1.6mm; }
 `;

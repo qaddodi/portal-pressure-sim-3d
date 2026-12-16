@@ -58,13 +58,21 @@ const toolOf = (s: CopiedSlide) => ((s as Any).tool ?? {}) as Record<string, Any
 
 /** One deck's states and charts. `patients` collects the patients no slide shows (the plane's rows). */
 type NotesOut = { hist: ReturnType<typeof historyEngine>; on(n: NotesDeck): void };
+let seqSink: ((m: Any) => void) | null = null;
+let sharedSeqCore: ReturnType<typeof createCore> | null = null;
+let seqReqId = 0;
+
 export async function bakeDeck(deck: CopiedDeck, eng: ReturnType<typeof nodeEngine>, healthy: BakedDeck['healthy'], notes?: NotesOut): Promise<BakedDeck> {
-  const seq = sequencer(1), steps = chainOf(deck.slides);
+  const reqId = ++seqReqId;
+  const seq = sequencer(reqId), steps = chainOf(deck.slides);
   const out: (StepResult | undefined)[] = [];
-  const core = createCore((m: Any) => { seq.message(m); if (m.type === 'seqStep' && m.i >= 1) out[m.i - 1] = seq.results[m.i]; });
-  core.handle({ type: 'run', running: false });
-  await core.handle({ type: 'sequence', steps, reqId: 1 });
-  core.dispose();
+  if (!sharedSeqCore) {
+    sharedSeqCore = createCore((m: Any) => { seqSink?.(m); });
+    sharedSeqCore.handle({ type: 'run', running: false });
+  }
+  seqSink = (m: Any) => { seq.message(m); if (m.type === 'seqStep' && m.i >= 1) out[m.i - 1] = seq.results[m.i]; };
+  await sharedSeqCore.handle({ type: 'sequence', steps, reqId });
+  seqSink = null;
   await seq.done;
   const states = out.map(light);
   const patients: BakedDeck['patients'] = {};

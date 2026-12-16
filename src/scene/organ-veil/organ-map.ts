@@ -9,7 +9,7 @@ import { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER, layerListsOf } from '../compositor.t
 /** The plain white every organ is drawn with into the back mask. Exported so the warm-up compiles its program under the splash
  *  (materials/warm.ts passMaterials): it linked at the first organ-map draw, 11 to 14 ms on a phone. */
 export const organMapMaterial = new MeshBasicMaterial({ color: 0xffffff, side: DoubleSide, fog: false });
-const tmp = new Color();
+const tmp = new Color(), c0 = new Color();
 
 export class OrganMap {
   private map: WebGLRenderTarget | null = null;
@@ -17,9 +17,7 @@ export class OrganMap {
   private w = 0; private h = 0;
   // What the maps were last drawn from (scene-key.ts). The maps depend only on the organs, the camera and the size, so while the key
   // stands still they are kept, not drawn again: a figure at rest draws the four big organ meshes twice fewer times a frame.
-  // `drawn` counts the draws made at the current key: two, not one, because the organs' draw into the colour map reads the back mask
-  // the PREVIOUS draw left (the show-through), so the first draw after a change is made with the old mask and only the second is
-  // the settled picture; a frame is skipped only after that one.
+  // The back mask (ORGAN_BACK_LAYER) is drawn before the colour map (ORGAN_MAP_LAYER), so the very first draw at a new key is already settled.
   private key = NaN; private drawn = 0; private kept = 0;
   /** Draws made, frames that kept the maps, and frames the key could not be made for (?perf). */
   readonly stats = { drawn: 0, kept: 0, unkeyed: 0 };
@@ -50,19 +48,20 @@ export class OrganMap {
     const key = sceneKey(scene, cam, mapMask, fullW, fullH, [+want.veil, +want.see, cc.r, cc.g, cc.b, gl.getClearAlpha()], lists.index.forMask(mapMask));
     if (Number.isNaN(key)) { this.stats.unkeyed++; this.key = NaN; this.drawn = 0; }
     else if (key !== this.key) { this.key = key; this.drawn = 0; this.kept = 0; }
-    if (this.drawn >= 2 && this.kept < OrganMap.KEEP_MAX) { this.kept++; this.stats.kept++; return; }
+    if (this.drawn >= 1 && this.kept < OrganMap.KEEP_MAX) { this.kept++; this.stats.kept++; return; }
     this.drawn++; this.kept = 0; this.stats.drawn++;
-    const rt0 = gl.getRenderTarget(), mask = cam.layers.mask, ac = gl.autoClear, a0 = gl.getClearAlpha(), c0 = gl.getClearColor(tmp).clone();
+    const rt0 = gl.getRenderTarget(), mask = cam.layers.mask, ac = gl.autoClear, a0 = gl.getClearAlpha();
+    c0.copy(cc);
     gl.autoClear = true;
-    if (want.veil && this.map) {
-      gl.setRenderTarget(this.map); gl.setClearColor(c0, 0);
-      cam.layers.set(ORGAN_MAP_LAYER);
-      lists.pass.render(gl, cam, 1 << ORGAN_MAP_LAYER);
-    }
     if (want.see && this.back) {
       gl.setRenderTarget(this.back); gl.setClearColor(0x000000, 0);
       cam.layers.set(ORGAN_BACK_LAYER);
       lists.pass.render(gl, cam, 1 << ORGAN_BACK_LAYER, organMapMaterial);
+    }
+    if (want.veil && this.map) {
+      gl.setRenderTarget(this.map); gl.setClearColor(c0, 0);
+      cam.layers.set(ORGAN_MAP_LAYER);
+      lists.pass.render(gl, cam, 1 << ORGAN_MAP_LAYER);
     }
     cam.layers.mask = mask; gl.autoClear = ac; gl.setClearColor(c0, a0); gl.setRenderTarget(rt0);
   }

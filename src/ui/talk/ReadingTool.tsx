@@ -2,7 +2,7 @@
 // following the procedure's own clock as the figure plays it: before the tip is in the monitor waits, each reading is a live trace the clock records, and the numbers are the ones the figure's callouts print.
 // Pure parts: reading-plan.ts. The clock is the scene's procedure player (`sceneApi.procedure.playing`: kind and ms), the same one the IR pane's Watch row and the presenter's Play button start. 
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { clock } from '../../clock/frame.ts';
+import { clock, DOM } from '../../clock/frame.ts';
 import { latest } from '../../engine/index.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { Monitor, type MonSource } from '../tests/ir/Monitor.tsx';
@@ -56,7 +56,7 @@ export function ReadingTool({ procedure, fp, of }: { procedure: unknown; fp: Rec
       // hold kept there woke the whole page every frame at every stop of a measuring procedure (EUS-guided gradient, HVPG 9: four stops of 1.5 s waits in a capture, each "moving: reading-tool").
       // A run (the Play button) is always moving; a step is moving until its clock lands.
       const moving = readingMoving(mine, sceneApi.procedure.driven);
-      if (moving) { if (!hold) hold = clock.hold('reading-tool'); } else if (hold) { hold.release(); hold = null; }
+      if (moving) { if (!hold) hold = clock.hold('reading-tool', DOM); } else if (hold) { hold.release(); hold = null; }
       run.set(moving);
       if (was !== moving) { was = moving; setN((x) => x + 1); }   // (the drawn frame once more where the clock stops, and once at the start)
       const key = JSON.stringify(run.tk);
