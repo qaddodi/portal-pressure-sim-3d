@@ -46,7 +46,7 @@ import { BODY_LINE_PT, CHART_SHARE, DC_BOX_PT, DC_PT, PLATE_GAP_MM } from './not
 import { CAPTION_GAP_MM, GAPS, LEAD, TYPE, glueDom } from './notes-type.ts';
 import { AUTHOR } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
-import { DISPLAY_FAMILY, DISPLAY_GREEK_ADJUST, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
+import { DISPLAY_FAMILY, DISPLAY_GREEK_ADJUST, EQ_WEIGHT, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
 import { ownFigure } from './figures/states.ts';
 import { noteOfSvg } from './figures/pair-alike.ts';
@@ -482,7 +482,7 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
   color: var(--ink-2); font-size: 13.5px; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .screen p { margin: 0; } .screen p + p { margin-top: 6px; } .screen b { color: var(--ink); font-weight: 600; }
 .eqs { margin: 14px 0 0; text-align: center; }
-.eq { font: 15px/1.4 'STIX Two Math', 'Cambria Math', ${DISPLAY_STACK}; color: var(--ink); } .eq sub { font-size: .72em; line-height: 0; }
+.eq { font: ${EQ_WEIGHT} 15px/1.4 'STIX Two Math', 'Cambria Math', ${DISPLAY_STACK}; color: var(--ink); } .eq sub { font-size: .72em; line-height: 0; }
 .screen .rd { color: var(--ink-3); font-size: 12.5px; } .screen .rd b { color: var(--ink-2); }
 /* the slide's figure as the room saw it, drawn by the app on this device with its own names as text (deck/figures, owner 13 Dec 2026), under the key line; its lens key under it */
 .fig .fig-pic { overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
