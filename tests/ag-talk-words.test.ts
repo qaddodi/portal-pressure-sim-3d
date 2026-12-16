@@ -18,7 +18,7 @@ import { AG_IDS } from '../src/decks/ag/index.ts';
 
 ensureChartsBaked();
 
-type S = Record<string, any>;   // eslint-disable-line @typescript-eslint/no-explicit-any
+type S = Record<string, any>;
 const WORDS = ['kicker', 'title', 'line', 'lineAhead', 'notes', 'ask', 'caseQ', 'caveat', 'vignette', 'question'] as const;
 const textsOf = (s: S): [string, string][] => WORDS.flatMap((f) => {
   const v = s[f];

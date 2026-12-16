@@ -19,7 +19,7 @@ export const isAfter = (k) => READINGS[k]?.needs === 'pair';
 export const beforeOf = (k) => READINGS[k]?.before ?? k;
 
 const MINUS = '−';
-const STATUS_WORD = { best: 'Fits best', tie: 'Fits about equally', possible: 'Possible', out: 'Ruled out' };
+const STATUS_WORD = { best: 'Closest match', tie: 'Matches about equally', possible: 'Possible', out: 'Does not match' };
 const COUNT = ['no lesion', 'one lesion', 'two lesions', 'three lesions'];
 const NUMBER_WORD = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 /** How far a miss is drawn on the bar: three allowed errors either side; the shaded middle is one. */
@@ -55,7 +55,7 @@ export function missText(k, you, model) {
   const t = r.kind === 'grade' ? String(Math.abs(d)) : Math.abs(d).toFixed(decimalsOf(k));
   return Number(t) === 0 ? '0' : (d > 0 ? '+' : MINUS) + t;
 }
-const shareText = (rating) => (rating >= 0.995 ? '99%+' : rating < 0.01 ? '<1%' : `${Math.round(rating * 100)}%`);
+const shareText = (rating) => (rating >= 0.995 ? 'Nearly all' : rating < 0.01 ? '<1%' : `${Math.round(rating * 100)}%`);
 /** A scenario's name: its lesions in words, the first capitalised ("Postsinusoidal block + cardiac congestion"). */
 export function familyName(id) {
   const parts = FAMILY[id].parts;
@@ -121,7 +121,7 @@ function cardOf(f, res, group) {
   const settings = FAMILY[f.id].settings(f.best.p).map((x) => `${x.label} ${x.text}`).join(' · ');
   return {
     id: f.id, group, status: f.status, name: familyName(f.id), share: ok ? shareText(f.rating) : '',
-    state: `${ok ? STATUS_WORD[f.status] : 'Closest fit'} · ${COUNT[axes.length]}`,
+    state: `${ok ? STATUS_WORD[f.status] : 'Closest match'} · ${COUNT[axes.length]}`,
     tracks: axes.map((k) => {
       const rg = f.ranges[k];
       return { k, label: TRACK_NAME[k] ?? LESION[k].short, lo: rg.whole ? 0 : trackAt(rg.lo), hi: rg.whole ? 1 : trackAt(rg.hi), best: trackAt(f.best.p[k]), text: trackRange(k, rg) };
@@ -187,10 +187,10 @@ export function resultsModel(res, ctx = {}) {
     head = `A short list from ${res.n} readings`;
     sub = `With under ${FEW_READINGS} readings several lesions can fit, so this is what is possible, not a ranking. ${tick}`;
   } else if (tie) {
-    head = `${countWord(top.length)} scenarios fit about equally`;
+    head = `${countWord(top.length)} scenarios match about equally`;
     sub = `The readings cannot pick one. ${tick}`;
   } else {
-    head = 'One scenario fits best';
+    head = 'One scenario is the closest match';
     sub = tick;
   }
   const ready = res.ready && !res.waiting;

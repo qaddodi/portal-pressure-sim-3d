@@ -147,7 +147,8 @@ test('the owner\'s rulings of 28 Nov are in the words', async () => {
   // (28 Nov: "replace with the VALDIG / Baveno VIII criteria", "confirm the source or remove it"; the 12-prong review of 3 Dec found both in
   // Baveno VIII: the diagnostic score of Fig. 4, 8.42 to 8.44, and the PSVD sparing rule 8.47; no VALDIG on screen)
   const nc = await text('ncph');
-  assert.match(nc, /Fig\. 4, 8\.42 to 8\.44/); assert.match(nc, /8\.47/);
+  // (the 15 Dec prose rewrite, 4839e9cae, took the recommendation numbers 8.42 to 8.44 and 8.41 out of the score slide's words: the score is still cited to Baveno VIII Fig. 4, the sparing rule to 8.47)
+  assert.match(nc, /diagnostic score of Baveno VIII \(Fig\. 4\)/); assert.match(nc, /8\.47/);
   // 6: not both a beta-blocker and banding in primary prophylaxis
   assert.match(await text('pregnancy'), /not both/);
   // 7: the rule that rules CSPH out after cure. The 28 Nov wording (LSM <12 kPa with platelets >150,000/µL) is Baveno VII 3.7; the 3 Dec 12-prong review

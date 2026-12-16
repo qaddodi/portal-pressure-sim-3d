@@ -11,7 +11,7 @@ import { route3d } from '../src/scene/procedures/route3d.ts';
 import { PLUG_LEN_K, plugProfile } from '../src/scene/devices/catheters/proc-catheter.ts';
 import type { ProcCatheter } from '../src/scene/devices/catheters/proc-catheter.ts';
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 const gv = (): Any => PRESETS.find((x: { id: string }) => x.id === 'gastric-varix')!.apply(defaultParams());
 
 test('PARTO and CARTO are plays of their own on BRTO\'s route: no balloon, a device that stays, the fill behind it', () => {

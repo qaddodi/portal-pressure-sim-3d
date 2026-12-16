@@ -152,7 +152,7 @@ test('storage stays bounded: the Pages artifact lives one day at most and is del
   const raw = obj(obj(wf.on).push)['paths-ignore'];
   assert.ok(Array.isArray(raw));
   const ignore = raw.map(str);
-  for (const f of ['docs/**', 'HANDOFF.md', 'AGENTS.md', 'CLAUDE.md', 'README.md']) assert.ok(ignore.includes(f), `${f} alone does not deploy`);
+  for (const f of ['docs/**', 'HANDOFF.md', 'AGENTS.md', 'CLAUDE.md', 'README.md', 'tests-record.json', 'tests-status.json']) assert.ok(ignore.includes(f), `${f} alone does not deploy`);
   assert.ok(!ignore.some((f) => f.includes('THIRD-PARTY')), 'THIRD-PARTY-NOTICES.md is copied into the site, so it must deploy');
   for (const j of ['deploy']) for (const r of runs(j)) assert.ok(!/gh cache delete[^\n]*--all/.test(r), 'never delete every cache');
 });

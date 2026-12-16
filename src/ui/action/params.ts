@@ -8,7 +8,6 @@ import { patient, useParamsTick, bumpParamsTick, patientStarted } from '../../en
 import { caseAsk, paramsKind } from '../case/guard.ts';
 
 /** The model's parameter record (engine/hales/portal/scenario.js defaultParams), as a loose tree: the engine is JavaScript. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Params = any;
 export interface Entry { params: Params; label: string }
 export interface UpdateOpts { label?: string; history?: boolean; settle?: boolean;

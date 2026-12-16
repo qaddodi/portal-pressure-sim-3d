@@ -1,0 +1,4 @@
+{
+ "_note": "The most characters of running words (line, case, question, caveat, citation) a slide's teaching card may carry (tests/card-words.ts, tests/no-card-pages.test.ts). It is the longest card in the app on 16 Dec 2026 (605: tipping/stable), each of which the headless paging walks (scripts/paging-probe.mjs) found fitting. It is a length proxy, not a measure: a card can still be too tall for a short screen with fewer words, which only the probe sees. FROZEN (scripts/frozen.mjs): it only goes down. A longer slide is cut into slides (decks/overlay.ts SPLIT_PAGES) after the probe, never a raise of this number.",
+ "chars": 610
+}

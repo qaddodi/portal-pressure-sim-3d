@@ -120,3 +120,32 @@ export function foldTimings(before, now) {
   for (const [f, s] of Object.entries(now)) out[f] = before[f] === undefined ? Math.round(s * 10) / 10 : Math.round(((before[f] + s) / 2) * 10) / 10;
   return out;
 }
+
+/**
+ * The tests a `node --test` run skipped, read from its TAP output (the form node prints into a pipe: `ok 3 - name # SKIP reason`, and the summary line `# skipped 3`). A gate that skips did not run
+ * what it is named for (review 2 Dec F-06; 16 Dec TEST-05: only the nightly turned a skip red, and the nightly did not run), so the pre-push gate reads this after every file and fails on a skip the file is not allowed.
+ * A `todo` is not a skip (it is a test that says it is not met yet, and still runs).
+ * @param {string} out  the run's stdout and stderr
+ * @returns {{ count: number, names: string[] }}  `count` is the larger of the named lines and the summary's number, so a skip nested under a name the pattern misses still counts
+ */
+export function skipsIn(out) {
+  const names = [...out.matchAll(/^[ \t]*ok \d+ - (.*?) # SKIP\b[ \t]*(.*)$/gim)].map((m) => (m[2] ? `${m[1]} (${m[2].trim()})` : m[1]));
+  const summary = [...out.matchAll(/^# skipped (\d+)\s*$/gm)].reduce((s, m) => s + Number(m[1]), 0);
+  return { count: Math.max(names.length, summary), names };
+}
+
+/**
+ * Whether a run's skips are allowed: a single test file may skip only when tests/may-skip.json names it (a key starting with `_` is prose); a group of files run in one process is judged file by file when it is run alone.
+ * @param {string} out  the run's output
+ * @param {string[]} files  the test files the run was given, `tests/x.test.ts`
+ * @param {Record<string, unknown>} maySkip  the parsed tests/may-skip.json
+ * @returns {string | null}  the sentence that fails the gate, or null
+ */
+export function unexpectedSkip(out, files, maySkip) {
+  const { count, names } = skipsIn(out);
+  if (!count) return null;
+  const may = new Set(Object.keys(maySkip ?? {}).filter((k) => !k.startsWith('_')));
+  if (files.length === 1 && may.has(files[0])) return null;
+  if (files.length > 1 && files.every((f) => may.has(f))) return null;
+  return `UNEXPECTED SKIP: ${count} test(s) did not run${names.length ? ` (${names.slice(0, 3).join('; ')}${names.length > 3 ? '; ...' : ''})` : ''}; a gate that skips did not run. Only the files in tests/may-skip.json may skip; fix what the skip waits for (a missing parser, a bake that did not run)`;
+}

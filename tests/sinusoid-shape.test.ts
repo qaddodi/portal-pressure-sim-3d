@@ -11,7 +11,6 @@ import { Sinusoid3D } from '../src/scene/micro3d/sinusoid3d.ts';
 import { REST_SHAPE, SHAPE_VS_APPLY } from '../src/scene/micro3d/sinusoid-shape.ts';
 import { UM } from '../src/scene/sinusoid/layout.ts';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 interface State { lum: number; pinch: number; col: number; xs: number }
 const HALF = (x: number, S: State): number => UM.lum * S.lum * (1 - S.pinch * Math.exp(-(((x - S.xs) / 11) ** 2))) + 0.15 * Math.sin(0.11 * x + 1.3);
 const DISSE = (x: number, S: State): number => UM.disse * (1 + 0.25 * S.col) + 0.2 * Math.sin(0.07 * x);

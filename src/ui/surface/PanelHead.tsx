@@ -77,8 +77,8 @@ export function PanelHead({ title, sub, meta, tabs, yieldTitle = false, closeLab
   };
   // (measured before the first paint, and again when the open tab, the title or the meta changes; then whenever the head or the title changes size)
   const metaKey = typeof meta?.text === 'string' ? meta.text : '';
-  useLayoutEffect(measure, [tabs?.value, tabs?.items.length, metaKey]);  // eslint-disable-line react-hooks/exhaustive-deps
-  useLayoutEffect(() => (tabs ? observeThenFit([headRef.current, titleRef.current], measure) : undefined), [!!tabs]);  // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(measure, [tabs?.value, tabs?.items.length, metaKey]);
+  useLayoutEffect(() => (tabs ? observeThenFit([headRef.current, titleRef.current], measure) : undefined), [!!tabs]);
 
   const strip = tabs ? <Tabs {...tabs} ref={stripAt} fit={row.fit} /> : null;
   const inHead = !!strip && row.inHead;

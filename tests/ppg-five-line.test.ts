@@ -14,7 +14,7 @@ import { CUT } from '../src/ui/deck/from2d/table-marks.js';
 import { TILES } from '../src/ui/tests/copied/dock-tiles.copied.js';
 import { INSTRUMENT_CARDS } from '../src/decks/overlay/instruments.ts';
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 
 test('the engine: the PPG is amber past 5, as the HVPG, and red from 10', () => {
   assert.equal(PPG_CUTS.amber, 5);

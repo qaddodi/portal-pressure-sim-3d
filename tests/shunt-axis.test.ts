@@ -19,7 +19,6 @@ import { LOOK_IDS } from '../src/looks/looks.ts';
 import { ctxOf, judge } from './charts-helpers.ts';
 import type { CircleShape, TextShape } from '../src/ui/charts/scene.ts';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const P: any = P0;
 type Rec = Record<string, unknown>;
 // (the decks as the app loads them: the overlay laid on)

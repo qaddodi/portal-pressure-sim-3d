@@ -80,7 +80,7 @@ test('it is wired: a tap on the empty part of a card, Esc first closes it', () =
   const layer = readFileSync(new URL('../src/ui/cards/CardLayer.tsx', import.meta.url), 'utf8');
   const input = readFileSync(new URL('../src/ui/deck/useDeckInput.ts', import.meta.url), 'utf8');
   assert.match(layer, /emptyTap/); assert.match(layer, /cardZoom\.close\(\{ reduce: reduceMotion\(\) \}\); \}, \[wordsKey/, 'a slide change glides it back');
-  assert.match(input, /cardZoom\.on\) void cardZoom\.close\(\)/);
+  assert.match(input, /cardZoom\.on\) \{ void cardZoom\.close\(\)/);
 });
 
 // Plan 43 (Mohammad, 23 Nov: "tap on cards and zoom on landscape iPad"): the gate named one layout, 'wide', and every iPad under 860 px tall is 'short'.

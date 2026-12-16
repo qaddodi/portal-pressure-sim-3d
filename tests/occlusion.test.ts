@@ -18,7 +18,7 @@ import { geo3 } from '../src/scene/procedures/route-placed.ts';
 import { UNITS_PER_SCENE as U } from '../src/scene/frame2d.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 
 test('every procedure that closes a vessel has a row, and the row names it as the procedures table does', () => {
   const seen = new Set<string>();

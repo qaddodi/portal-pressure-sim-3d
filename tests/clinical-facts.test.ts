@@ -169,7 +169,8 @@ test('the SSM rule-in cut is ">55 kPa" in the table, the model, the chart marks 
 });
 
 test('a reviewer\'s sign-off names a fact that exists and the fact as it was when read; a changed fact is listed as unreviewed', (t) => {
-  const signoff = JSON.parse(readFileSync(new URL('src/clinical/signoff.json', root), 'utf8')) as Record<string, { name: string; date: string; hash: string }>;
+  type Record1 = { name: string; date: string; hash: string; status?: string; source?: string; quote?: string };
+  const signoff = JSON.parse(readFileSync(new URL('src/clinical/signoff.json', root), 'utf8')) as Record<string, Record1>;
   const hash = (key: string) => createHash('sha256').update(JSON.stringify(fact(key as never))).digest('hex').slice(0, 12);
   const stale: string[] = [], unknown: string[] = [];
   for (const [key, s] of Object.entries(signoff)) {
@@ -182,5 +183,15 @@ test('a reviewer\'s sign-off names a fact that exists and the fact as it was whe
   // (the worklist an outside clinician is given, by key; it is printed with the run, never a failure)
   const todo = FACT_KEYS.filter((k) => !signoff[k]);
   t.diagnostic(`clinical facts: ${FACT_KEYS.length}; signed off: ${FACT_KEYS.length - todo.length}; unreviewed: ${todo.length}`);
+  // A source-check record (16 Dec 2026) carries its verdict: verified, recite (right number, wrong cite), partial, mismatch, unsourced or model (the app's own number).
+  const STATUS = ['verified', 'recite', 'partial', 'mismatch', 'unsourced', 'model'];
+  const tally: Record<string, number> = {};
+  for (const [key, s] of Object.entries(signoff)) {
+    if (s.status === undefined) continue;
+    assert.ok(STATUS.includes(s.status), `${key}: status is one of ${STATUS.join(', ')}`);
+    assert.ok(s.source && s.quote !== undefined, `${key}: a source-check record names its source and the words read`);
+    tally[s.status] = (tally[s.status] ?? 0) + 1;
+  }
+  t.diagnostic(`source checks: ${Object.entries(tally).map(([k, n]) => `${k} ${n}`).join(', ')}`);
   for (const k of FACT_KEYS.filter((k) => FACTS[k].check === 'conflict')) t.diagnostic(`CONFLICT for the owner: ${k}: ${FACTS[k].note}`);
 });

@@ -145,7 +145,8 @@ test('a summary table against normal: an arrow past the red cut-off is double an
   assert.match(hv(1).sr, /^well above normal, 16\.0 mmHg$/);
   assert.equal(m.rows[0].cells.at(-1)!.text, 'No ascites', 'no ascites: one cell across SAAG and protein');
   assert.equal(m.rows[1].cells.at(-2)!.k, 'saag'); assert.equal(m.rows[1].cells.at(-2)!.arrow, 1, 'SAAG ≥ the portal cut: up');
-  assert.match(m.legend, /^↑ above normal, ↓ below; ↑↑ past the red cut-off; • within normal/, 'the marks this table prints, no more (↓↓ is in no cell)');
+  // (single arrows only since d8cbed254, 16 Dec: past the red cut-off shows in the red colour (rate 'hi'), the arrow count no longer says it, so the key says what red is; it names only the marks the cells print)
+  assert.match(m.legend, /^↑ above normal, ↓ below; a red ↑ is past the red cut-off; • within normal/, 'the marks this table prints, no more (no double arrow is in any cell or the key)');
   assert.ok(m.cols.every((c) => c.label === (COLS as Record<string, string>)[c.k] || ['saag', 'tp'].includes(c.k)));
   assert.equal(dirAbs('hvpg', cirrhosis), 2);
   assert.ok(CUT.hvpg, 'a column names its cut-offs (tap a heading)');

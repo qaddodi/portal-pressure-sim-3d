@@ -102,8 +102,8 @@ test('one Esc closes by the table\'s order: a dialog, then a menu, then a panel,
     assert.equal(step, q === 'treat' || q === 'tests' ? q : 'sheet', `${p} then ${q}: the newest, ${q}, goes first`);
   }
   // the keys ask the table whether what stands in the menus' slot is a panel (the chart) or a menu
-  assert.match(code('src/ui/keys/useKeys.ts'), /sheetPanel: !sh\.sheet \|\| isPanel\(sh\.sheet\)/);
-  assert.match(code('src/ui/keys/useKeys.ts'), /import \{ isPanel \} from '\.\.\/surface\/kinds\.ts';/);
+  assert.match(code('src/ui/keys/esc-now.ts'), /sheetPanel: !sh\.sheet \|\| isPanel\(sh\.sheet\)/);
+  assert.match(code('src/ui/keys/esc-now.ts'), /import { isPanel \} from '\.\.\/surface\/kinds\.ts';/);
   assert.ok(isPanel('timeline') && !isPanel('settings'));
 });
 

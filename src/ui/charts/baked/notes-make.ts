@@ -16,7 +16,7 @@ import { procPlanOf, specFor } from '../../deck/procs-plan.ts';
 import { afterProcedureFp } from '../../deck/proc-after.ts';
 import { kindOf } from '../../tests/doppler/print-axis.ts';
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 /** Model seconds each recording holds (the Doppler's sweep is 3 s or 6 s; the beat card shows 5), and how many of the engine's 4 ms samples make a step of it. */
 export const DOP_SECS = 8, DOP_EVERY = 5, BEAT_SECS = 8, BEAT_EVERY = 3, STEP_S = 0.004;
 const r = (v: number, d: number): number => { const k = 10 ** d; return Math.round(v * k) / k; };

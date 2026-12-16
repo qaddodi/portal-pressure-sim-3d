@@ -277,10 +277,19 @@ export class SinusoidView {
     // (the traffic runs at trafficSpeed: the 3D scene asks for a little more pace, Mohammad 20 Nov 2026 "a little faster"; times the flow's one rate)
     const tsec = sec * this.trafficSpeed * this.flow;
     this.traffic.setDt(run ? tsec : 0);
+    // (what moved before the traffic did: an ease, a fade, the wash, a setter. None of that and the blood going round is all there is: no change a still picture waits for)
+    this.trafficAlone = !moving && run;
     if (run) { this.traffic.stepMovers(tsec); this.lifeT += tsec; moving = true; }
     this.spriteCount = this.traffic.sprites();
+    this.movedNow = moving;
     return moving;
   }
+  private movedNow = false;
+  /** What the last update returned: anything moved (an ease, a fade, the wash, a setter, the blood going round). The 3D sinusoid draws again only when this is true or it built something itself. */
+  get moved(): boolean { return this.movedNow; }
+  private trafficAlone = false;
+  /** True when the last update moved only the blood going round (no ease, fade, wash or setter): the motion that never ends, drawn at the ambient pace. */
+  get trafficOnly(): boolean { return this.trafficAlone; }
 
   // ---- places, for the names ----------------------------------------------------------------------------------------------------
 

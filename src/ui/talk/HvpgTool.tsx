@@ -95,7 +95,7 @@ export function HvpgTool({ fp, cath, catheter, forward }: { fp: Rec | null; cath
     let done = false;
     c.off = () => { if (done) return; done = true; off(); hold.release(); };
     return c.off;
-  }, [at, !!lv]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [at, !!lv]);
   useEffect(() => () => { kept = { at: L.current.at, t: L.current.t, at0: clock.now() }; }, []);
   // Next and Back on the slide (a card that takes its readings one Next at a time): ui/talk/tool-step.ts, asked by the presenter's move
   useEffect(() => {

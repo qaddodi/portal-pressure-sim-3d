@@ -117,6 +117,11 @@ export const scaledDelay = (ms: number, n: number): number => (ms <= 0 ? ms : Ma
 
 /** Frames a second for frames asked only by ambient motion (a phone: AMBIENT_FPS_PHONE). */
 export const AMBIENT_FPS = 30, AMBIENT_FPS_PHONE = 15;
+/**
+ * The pace of the Lobule's and the Sinusoid's own traffic when nothing else moves (review 16 Dec, GPU-01): a steady 30 a second on every device,
+ * never the display's rate, never the phone's 15 of the flow marks.
+ */
+export const MICRO_AMBIENT_FPS = 30;
 const RING = 240;      // frames of history kept for ?perf
 const FLOOR_SLACK_MS = 8;   // (the frame floor lets a frame through this much early: half a 60 Hz vsync)
 const SLOW_KEEP = 40;  // slowest frames listed (by the longer of their work and their gap)
@@ -190,6 +195,8 @@ export function createClock(env: Env) {
   let frameFig = false, inFrame = false, figureDraws = 0, domFrames = 0;   // (this frame draws the 3D; a frame is running; counts for ?perf)
   // (the page time the next ambient frame is due: it moves by whole intervals, so 24 a second on a 60 Hz display is 2 and 3 ticks in turn, not 20)
   let ambientDue = 0;
+  // (the shortest wait an ambient ask has named for itself (invalidate's `fps`), in the asks waiting and in the asks made while a frame ran; Infinity when none did)
+  let askedMs = Infinity, nextMs = Infinity;
   let deferred = 0;                          // (animation callbacks that waited for the ambient interval and drew nothing, for ?perf)
   let rafId = 0, running = false, last = 0, frame = 0, lastStart = 0;
   let floorMs = 0, floorAt = 0;   // (the frame floor: the lite figure's pacing, setFrameFloor)
@@ -226,11 +233,14 @@ export function createClock(env: Env) {
   function run() {
     rafId = 0;
     const start = now();
+    // (the ambient interval of this frame: the clock's own, or shorter when an ask named a faster pace for itself)
+    const paceMs = Math.min(ambientMs, askedMs, nextMs);
     // An ambient-only frame (asked, and only by ambient invalidations) waits for its interval: nothing is consumed or drawn, the next display tick asks again.
     // A hold, an ordinary invalidation or skip mode keep the display's rate.
     // (a frozen page keeps the display's rate too: its time never reaches the interval)
     const ambientOnly = holds.size === 0 && !askedFull && !nextFull && (asked.size > 0 || nextAsked.size > 0);
     if (last && !skipOn && frozenAt === null && ambientOnly && start < ambientDue - 1) { deferred++; rafId = env.raf(run); return; }
+    askedMs = Infinity; nextMs = Infinity;   // (answered by this frame)
     // The frame floor (lite figure): a vsync that falls inside the floor is let go by, the frame asked for waits for the next one. Real time, so the audit's
     // speed mode does not change it; half a vsync of slack, so 50 ms is every third frame at 60 Hz.
     if (floorMs > 0 && floorAt > 0) { const t = env.now(); if (t - floorAt < floorMs - FLOOR_SLACK_MS) { rafId = env.raf(run); return; } }
@@ -254,19 +264,19 @@ export function createClock(env: Env) {
       frameFig = false; nextFigFull = true; nextAsked.add('figure-behind'); behindNow = true;
     }
     if (frameFig) behindAt = start;
-    if (frameFig) figDue = figFull || !figDue ? start + ambientMs : Math.max(figDue + ambientMs, start + ambientMs * 0.5);
+    if (frameFig) figDue = figFull || !figDue ? start + paceMs : Math.max(figDue + paceMs, start + paceMs * 0.5);
     const dtRaw = last ? start - last : 0;
     const info: FrameInfo = {
       time: start, dt: dtRaw, frame: frame++, prevMs: last ? lastMs : 0, prevFig: last ? lastFig : false,
       motionDt: frozenAt !== null ? 0 : dtRaw > 0 ? Math.min(dtRaw, hitchCap(MOTION_HITCH_MS)) : 16,
       // (the gap before this frame was waited for on purpose when this frame or the one before it was ambient-only, and by the floor in the lite figure)
-      pace: Math.max(floorMs, hold0 && !lastAmbient ? 0 : ambientMs),
+      pace: Math.max(floorMs, hold0 && !lastAmbient ? 0 : paceMs),
     };
     last = start;
     // (the one stall rule as a time line: what each stalled frame did not count as motion, summed, so motionAt() is page time with the stalls cut out)
     if (!(skipOn && info.dt > SKIP_CHUNK * 1.5)) lost += Math.max(0, dtRaw - info.motionDt);
     // (a frame run for a hold or an ordinary ask restarts the count; an ambient one keeps to whole intervals, and never bursts after a stall)
-    ambientDue = hold0 ? start + ambientMs : Math.max(ambientDue + ambientMs, start + ambientMs * 0.5);
+    ambientDue = hold0 ? start + paceMs : Math.max(ambientDue + paceMs, start + paceMs * 0.5);
     asked.clear();
     // Skip mode (the audit's "Animations: Skipped"): a frame at a huge scale is seconds of page time, and the systems that integrate by dt clamp it (50 ms, 0.05 s), so a glide would still take many
     // frames. The frame's time is cut into steps of SKIP_CHUNK ms and the motion phases (not the render) run once per step, so every glide finishes inside one drawn frame.
@@ -419,9 +429,12 @@ export function createClock(env: Env) {
       if (t) { timers.delete(id.key); t.cancel(); }
     },
     /** Ask for exactly one more frame. */
-    invalidate(tag: string, o: { ambient?: boolean; draws?: Draws } = {}) {
+    invalidate(tag: string, o: { ambient?: boolean; draws?: Draws; fps?: number } = {}) {
       const full = !o.ambient, fig = o.draws !== 'dom';
+      // (an ambient ask may name the pace it needs, `fps`: the frame waits the shortest interval any of its asks named, never longer than the clock's ambient one)
+      const ms = !full && o.fps !== undefined && Number.isFinite(o.fps) && o.fps > 0 ? 1000 / o.fps : Infinity;
       if (running && rafId === 0) {
+        nextMs = Math.min(nextMs, ms);
         nextAsked.add(tag);
         if (full) nextFull = true;
         // (an ordinary ask for the figure made in a frame, before its render phase, makes this frame a figure frame too; an ambient one waits for its interval.
@@ -429,6 +442,7 @@ export function createClock(env: Env) {
         // camera phase, drew every frame under the Chart on a phone while the model played: 2422 of 2422 frames drew the figure, and the sheet's blur re-blurred each one.)
         if (fig) { if (full) { nextFigFull = true; if (!behindNow) frameFig = true; } else nextFigAmb = true; }
       } else {
+        askedMs = Math.min(askedMs, ms);
         asked.add(tag);
         if (full) askedFull = true;
         if (fig) { if (full) askedFigFull = true; else askedFigAmb = true; }

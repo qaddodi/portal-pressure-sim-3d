@@ -164,7 +164,9 @@ test('the TIPS and DIPS stents run their courses end to end (no bare tube past t
   for (const id of ['TIPS', 'DIPS'] as const) {
     const s = new StentDevice(id, shared), spec = s.specFor(null, 8), c = coursesOf(NETWORK_BY_ID.get(id)!, REST)[0]!.pts as V[];
     const p0 = spec.at(0, new Vector3()), p1 = spec.at(spec.A, new Vector3());
-    assert.ok(dist([p0.x, p0.y, p0.z], c[0]!) < 0.01 && dist([p1.x, p1.y, p1.z], c[c.length - 1]!) < 0.01, `${id}: the stent's ends are the course's ends (to its 2-unit inset)`);
+    // (the DIPS stent ends where its course does. The TIPS stent device goes on along the right hepatic vein to where the engine ends it, 0.95 of the vein (tips-course.ts, tests/tips-stent-reaches-cava.test.ts); the TIPS tube and the drawing's cut do not move)
+    const farEnd = id === 'TIPS' ? (centrelineOf('RHV_IVC')!.pointAt(0.894) as V) : c[c.length - 1]!;
+    assert.ok(dist([p0.x, p0.y, p0.z], c[0]!) < 0.01 && dist([p1.x, p1.y, p1.z], farEnd) < 0.01, `${id}: the stent's ends are the course's ends (to its 2-unit inset; the TIPS device's far end is the engine's)`);
   }
   const t = centrelineOf('TIPS')!, end = t.pointAt(1) as V;
   assert.ok(Math.min(...['RHV_IVC', 'RHV_IVC_1'].map((id) => drawnShare(id, end[0], end[1], end[2])!.share)) < 0.25, 'the TIPS ends inside the right hepatic vein\'s trunk');

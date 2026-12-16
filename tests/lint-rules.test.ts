@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits } from '../scripts/lint-rules.mjs';
+import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits } from '../scripts/lint-rules.mjs';
 
 type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
@@ -35,6 +35,8 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['unnamed-shader', 'src/scene/x.ts', 'const m = new ShaderMaterial({ vertexShader: v, fragmentShader: f });', 'const m = new ShaderMaterial({ name: "x", vertexShader: v }); const n = new ShaderMaterial({ name, vertexShader: v });'],
   ['raw-setparams', 'src/ui/x.ts', "engine().send({ type: 'setParams', params, settle: true });", "sendParams(params, { settle: true }); const m = { type: 'setParam' };"],
   ['use-before-declare', 'src/ui/x.tsx', "function mount() { const put = () => { sizes.clear(); }; put(); const sizes = new Map(); }", "function mount() { const sizes = new Map(); const put = () => { sizes.clear(); }; put(); const later = () => after; const after = 1; return later; }"],
+  ['hook-after-return', 'src/ui/x.tsx', "export function Chart({ print }: P) { const a = useRef(0); if (print) { return <svg />; } const rows = useMemo(() => [a], [a]); return <div>{rows}</div>; }",
+    "export function Chart({ print }: P) { const a = useRef(0); const rows = useMemo(() => [a], [a]); if (print) { return <svg />; } return <div>{rows}</div>; } function plain(x: number) { if (x) return 1; return useless(x); } const Row = () => { const r = useRef(1); return <i>{r}</i>; };"],
   ['discarded-unsubscribe', 'src/ui/x.ts', "function mount() { useThing.subscribe(run); }", "function mount() { const off = useThing.subscribe(run); return off; } function page() { useThing.subscribe(run); // (lives for the page)\n }"],
   ['canvas-own-loop', 'src/ui/x.tsx', 'export const A = () => <Canvas camera={c}><Scene /></Canvas>;', 'export const A = () => <Canvas frameloop="never"><Scene /></Canvas>;'],
   ['anatomy-through-source', 'src/scene/x.ts', "import { EDGE_PATH_2D } from './vessels/paths.copied.ts'; import { REGIONS } from '../decks/hp/regions.copied.ts';", "import { EDGE_PATH_2D } from './anatomy/source.ts'; // paths.copied.ts is the source's\nconst s = 'paths.copied.ts';"],
@@ -373,4 +375,9 @@ test('text-cloud: a text-shadow on the teaching card\'s words fails; elsewhere, 
   assert.equal(textCloud('.pz-text, .pz-data { text-shadow: 0 0 10px red; }').length, 1);
   assert.equal(textCloud('.a {}\n.pz-data { color: red; text-shadow: 0 0 4px red }').length, 1);
   assert.equal(textCloud('.pz-text { color: red; }\n.pz-step { text-shadow: 0 0 4px red; } /* .pz-text { text-shadow: x } */').length, 0);
+});
+
+test('a comment that silences ESLint is found (the project has no ESLint: it guards nothing)', () => {
+  assert.deepEqual(deadLintDirectives('a();\n// eslint-disable-next-line react-hooks/exhaustive-deps\nuseEffect(f, []);\nb(); // eslint-disable-line no-explicit-any\n/* eslint-disable */\n'), [2, 4, 5]);
+  assert.deepEqual(deadLintDirectives("const s = 'not a directive: eslint-disable'; // lint-ok raw-time: why\n"), []);
 });

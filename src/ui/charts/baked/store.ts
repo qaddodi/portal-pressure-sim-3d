@@ -136,7 +136,7 @@ export function bakedHealthy(): Record<string, number | null | undefined> | null
 // baked file, so a talk opens with every slide's state in hand and no slide waits on the second engine's chain. (1 Dec: "going from slide 6 to 7 in ascites takes sooooo long": the SAAG slide's
 // state was the fourth step of a chain that ran one step after the other, 3.3 s in node and ten times that on a phone, and the viewer was ahead of it.) The text keeps every digit the engine had
 // (the file's other numbers are cut to 8): the figure eases to the very state the live chain would have made, and a Float32Array comes back as one.
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 const KINDS: Record<string, new (a: number[]) => unknown> = { Float32Array, Float64Array, Int32Array, Uint8Array, Uint16Array, Int16Array, Uint32Array } as Any;
 
 /** What a deck's chain asks of the engine, as a short word: a file made from other steps (the chain's code moved) is not used. */

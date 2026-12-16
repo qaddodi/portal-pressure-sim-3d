@@ -50,11 +50,12 @@ test('a control that moves with the arrows keeps Left, Right, Home, End and the 
 });
 test('Esc is the talk\'s, in its order, even from a field or a slider (no accidental end through the page\'s Esc)', () => {
   assert.deepEqual(clickerKey({ key: 'Escape' }, { ...c0, inField: true }), { type: 'escape' });
-  const uk = read('src/ui/keys/useKeys.ts');
-  assert.match(uk, /else if \(step === 'talk'\) break;/);
-  assert.doesNotMatch(uk, /stopTalk\(\)/, 'only the talk\'s own Esc (black, then enlarged, then the scope view, then end) ends a talk');
+  const uk = read('src/ui/keys/esc-now.ts');
+  assert.match(uk, /\('talk': a talk ends only by its own Esc/);
+  assert.doesNotMatch(uk, /stopTalk\(\)/, 'only the talk\'s own Esc (black, then enlarged, then the scope view, then what is over the slide, then end) ends a talk');
   const di = read('src/ui/deck/useDeckInput.ts');
-  assert.match(di, /case 'escape': if \(ui\.black\) ui\.setBlack\(false\); else if \(cardZoom\.on\) void cardZoom\.close\(\); else if \(scopeLens\.isOpen\(\)\) scopeLens\.close\(\); else stopTalk\(\);/);
+  assert.match(di, /case 'escape': talkEscape\(ui\); break;/);
+  assert.match(di, /if \(isOver\(step, true\)\) closeEscStep\(step\); else stopTalk\(\);/);
 });
 test('the talk asks the one layer stack before it takes a key: a popup keeps every key, a slider\'s open − and + keep only Esc', () => {
   assert.equal(keyIsAbove('Escape'), false);

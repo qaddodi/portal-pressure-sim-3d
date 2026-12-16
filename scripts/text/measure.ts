@@ -6,18 +6,17 @@
 // Nothing here reads a page. tests/words-model.test.ts holds it to the browser's own line breaks recorded by scripts/card-drift-probe.mjs.
 import { readFileSync } from 'node:fs';
 
-export type Family = 'Inter' | 'Fraunces';
+/** The two faces the cards set words in, by role: `ui` (the body face, `--ui`) and `display` (the titles' face, `--display`, src/ui/type-faces.ts). */
+export type Family = 'ui' | 'display';
 /** A run's type: the family, its weight, its px size, its letter-spacing in px (CSS `letter-spacing`), tabular digits. */
 export interface Face { family: Family; weight: number; size: number; ls?: number; tnum?: boolean }
 
 interface Cut { adv: Record<string, number>; tnum: Record<string, number>; kern: Record<string, number> }
-interface FaceTable { weights: number[]; opsz: number[]; cuts: Record<string, Cut> }
+interface FaceTable { weights: number[]; opsz: number[]; adjust: number; axis: [number, number]; cuts: Record<string, Cut> }
 const TABLE: Record<Family, FaceTable> = JSON.parse(readFileSync(new URL('./metrics.generated.json', import.meta.url), 'utf8')).faces;
-/** The optical size axis of each face (the files' own: Inter 14 to 32, Fraunces 9 to 144). */
-const AXIS: Record<Family, readonly [number, number]> = { Inter: [14, 32], Fraunces: [9, 144] };
-/** The face's `size-adjust` in fonts.css (DISPLAY_SIZE_ADJUST for the display face; the table's advances already carry it). The browser's automatic optical size is the ADJUSTED size:
- *  Fraunces at 60 px is drawn at opsz 55.8 (measured against Chromium, 16 Dec: opsz = size gave a 60 px title 9 px too narrow, opsz = 0.93 x size matched to 0.1 px). */
-const ADJUST: Record<Family, number> = { Inter: 1, Fraunces: 0.93 };
+// (each face's optical size axis is the file's own, and its `size-adjust` the @font-face rule's (fonts.css; the display face's is type-faces.ts DISPLAY_SIZE_ADJUST): both written by the
+//  generator. The browser's automatic optical size is the ADJUSTED size: the display face at 60 px is drawn at opsz 55.8 (measured against Chromium, 16 Dec: opsz = size gave a
+//  60 px title 9 px too narrow, opsz = 0.93 x size matched to 0.1 px). The table's advances already carry the adjust.)
 /** A character the table does not hold (none in the decks: the generator takes every character they use) is set at this width, em. */
 const MISSING = 0.55;
 
@@ -33,8 +32,8 @@ function between(ladder: readonly number[], x: number): [number, number, number]
 type Em = { adv: (c: string) => number; kern: (a: string, b: string) => number };
 const cache = new Map<string, Em>();
 function emOf(f: Face): Em {
-  const t = TABLE[f.family], [lo, hi] = AXIS[f.family];
-  const opsz = Math.min(hi, Math.max(lo, f.size * ADJUST[f.family]));
+  const t = TABLE[f.family], [lo, hi] = t.axis;
+  const opsz = Math.min(hi, Math.max(lo, f.size * t.adjust));
   const key = `${f.family}/${f.weight}/${opsz.toFixed(2)}/${f.tnum ? 1 : 0}`;
   const had = cache.get(key);
   if (had) return had;

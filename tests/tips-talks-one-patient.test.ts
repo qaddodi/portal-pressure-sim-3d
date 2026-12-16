@@ -16,7 +16,7 @@ import { reading } from '../src/ui/charts/fmt.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 type Fp = Record<string, number | null | undefined>;
 ensureChartsBaked();
 

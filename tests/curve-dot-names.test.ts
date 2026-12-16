@@ -12,7 +12,7 @@ import { ctxOf, judge } from './charts-helpers.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
 ensureChartsBaked();
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 const SIZES = [[300, 'phone-portrait'], [350, 'phone-portrait'], [370, 'desktop'], [532, 'desktop'], [790, 'tablet-portrait']] as const;
 // The cards whose dots still carry numbers and a key at a width: no clean place for every name, even with the frame's last tries (curve/frame.ts
 // LAST_TRIES, 4 Dec 2026), where no name may stand on a line and no leader may cross a curve. Only goes down: a card that names its dots at a width

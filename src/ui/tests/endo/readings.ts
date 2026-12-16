@@ -6,7 +6,6 @@ import { ENDO_WORDS as W } from '../copied/endo-words.copied.js';
 import { metricsOf } from '../frame.ts';
 import { bandsPlaced } from '../../action/bands-on.ts';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 /** A slide's options for the scope (2D configure): the air's pressure in the lumen (mmHg; the varix is drawn and measured as seen at that pressure, the grade, the pressure inside it and the model are not touched),

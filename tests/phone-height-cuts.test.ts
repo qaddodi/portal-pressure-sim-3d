@@ -20,7 +20,7 @@ test('which tables an upright phone gets cut, by its screen height', () => {
 
 test('at 402 x 874 the TIPS table shows three rows a slide, its words on both, so its height is about half the rows\' share and stands inside the card with room', () => {
   const cut = amendSplitPages(structuredClone(TIPS_CANDIDACY), { ...SPLIT_PAGES, ...shortPhonePagesAt(874) });
-  const parts = [0, 1].map((i) => cut.slides.find((s) => s.id === partId('summary', i))! as Record<string, any>);   // eslint-disable-line @typescript-eslint/no-explicit-any
+  const parts = [0, 1].map((i) => cut.slides.find((s) => s.id === partId('summary', i))! as Record<string, any>);
   assert.deepEqual(parts.map((p) => p.window), [[0, 3], [3, 6]]);
   // the walk's measure: 6 rows, head and legend 590 px in a card 566 px tall; a part holds half the rows (the head and the legend stay), so 590 less 3 rows (3 x ~(590-150)/6 = 73) is 371
   const rowPx = (590 - 150) / 6, part = 150 + 3 * rowPx;

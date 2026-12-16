@@ -203,6 +203,10 @@ export const TOKENS = {
     'sv-fenestra-ink': 'color-mix(in srgb, var(--sv-fenestra) 95%, var(--text))',
     'sv-kupffer-ink': 'var(--sv-kupffer)',
     'albumin': '#E39A1E',
+    // (the Protein callout's word and the slide words that wear a colour: each takes the share of its colour that clears 4.5:1 on every card
+    //  and the page, lightness only, hue kept; review COL-04. site-k: the level name in a slide's kicker, pill and tab, --site toward the text;
+    //  lens-k: a lens's name in a slide's words, lensTone toward the text; tests/lens-words-contrast.test.ts)
+    'albumin-ink': 'color-mix(in srgb, var(--albumin) 50%, var(--text))', 'site-k': '66%', 'lens-k': '55%',
     // guided tour: portal and systemic sides
     'tour-portal': '#B8326F', 'tour-sys': '#3F7FCB',
     // lobule art (canvas): tract, congestion, nutmeg, acinar zone fills, cells, lymph, albumin beads, collagen
@@ -254,6 +258,8 @@ export const TOKENS = {
     'organ-a': '.52',
     'bg': '#DDD0B9',
     'flow-reversed-ink': 'color-mix(in srgb, var(--flow-reversed) 45%, var(--text))',   // (Oat's ground is darker: 4.6:1 on its darkest card at 45 %. ST-3, 3A)
+    // (Oat's cards are the darkest: the same words take a bigger step)
+    'albumin-ink': 'color-mix(in srgb, var(--albumin) 38%, var(--text))', 'site-k': '55%', 'lens-k': '40%',
     // (Oat's cards are darker still for the sinusoid's names: their twins take a third of the text colour, 3A)
     'sv-hepatocyte-ink': 'color-mix(in srgb, var(--sv-hepatocyte) 63%, var(--text))',
     'sv-hsc-ink': 'color-mix(in srgb, var(--sv-hsc) 68%, var(--text))',
@@ -346,6 +352,8 @@ export const TOKENS = {
     'ot-shunt': '#F0914A', 'ot-lsm': '#E08A6A', 'ot-asc': '#A3C060',   // (Over time, frame.ts colourOf: the dark looks' shunt, liver stiffness and ascites)
     'flow-normal': '#2CC5BD', 'flow-reversed': '#FF8C42',
     'flow-reversed-ink': 'var(--flow-reversed)',   // (6.8:1 on the dark ground already: the same orange)
+    // (the dark looks: the colour's own light; a step toward the text where a lens colour is dim, oxygen 4.97:1 on surface-3)
+    'albumin-ink': 'color-mix(in srgb, var(--albumin) 80%, var(--text))', 'lens-k': '60%',
     'tr-pv-ink': 'color-mix(in srgb, var(--tr-pv) 92%, var(--text))', 'tr-ppg-ink': 'var(--tr-ppg)', 'tr-hvpg-ink': 'color-mix(in srgb, var(--tr-hvpg) 70%, var(--text))', 'tr-wedge-ink': 'var(--tr-wedge)', 'tr-sin-ink': 'var(--tr-sin)', 'tr-hv-ink': 'var(--tr-hv)', 'tr-ra-ink': 'var(--tr-ra)', 'tr-ivc-ink': 'var(--tr-ivc)', 'tr-var-ink': 'var(--tr-var)', 'tr-cav-ink': 'var(--tr-cav)', 'tr-scler-ink': 'var(--tr-scler)',   // (the dark looks' traces are already light enough to read as words)
     'critical-ink': 'color-mix(in srgb, var(--critical) 75%, var(--text))',   // (ST-5: 4.2:1 on Dark's raised card, surface-3, at 12 %; 4.7 at 25)
     // lens ramps for a dark ground (visual-style C1): the light looks' ramps fall to dark ends that sink into the ground (a 30 mmHg vessel was 1.41:1).

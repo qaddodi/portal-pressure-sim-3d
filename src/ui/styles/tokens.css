@@ -456,6 +456,9 @@
   --sv-fenestra-ink: color-mix(in srgb, var(--sv-fenestra) 95%, var(--text));
   --sv-kupffer-ink: var(--sv-kupffer);
   --albumin: #E39A1E;
+  --albumin-ink: color-mix(in srgb, var(--albumin) 50%, var(--text));
+  --site-k: 66%;
+  --lens-k: 55%;
   --tour-portal: #B8326F;
   --tour-sys: #3F7FCB;
   --collagen: rgb(237, 222, 186);
@@ -561,6 +564,8 @@
   --flow-normal: #2CC5BD;
   --flow-reversed: #FF8C42;
   --flow-reversed-ink: var(--flow-reversed);
+  --albumin-ink: color-mix(in srgb, var(--albumin) 80%, var(--text));
+  --lens-k: 60%;
   --tr-pv-ink: color-mix(in srgb, var(--tr-pv) 92%, var(--text));
   --tr-ppg-ink: var(--tr-ppg);
   --tr-hvpg-ink: color-mix(in srgb, var(--tr-hvpg) 70%, var(--text));
@@ -799,6 +804,9 @@
   --organ-a: .52;
   --bg: #DDD0B9;
   --flow-reversed-ink: color-mix(in srgb, var(--flow-reversed) 45%, var(--text));
+  --albumin-ink: color-mix(in srgb, var(--albumin) 38%, var(--text));
+  --site-k: 55%;
+  --lens-k: 40%;
   --sv-hepatocyte-ink: color-mix(in srgb, var(--sv-hepatocyte) 63%, var(--text));
   --sv-hsc-ink: color-mix(in srgb, var(--sv-hsc) 68%, var(--text));
   --sv-disse-ink: color-mix(in srgb, var(--sv-disse) 69%, var(--text));

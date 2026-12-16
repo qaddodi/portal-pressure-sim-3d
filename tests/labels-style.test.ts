@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { LABEL_NAMES } from '../src/scene/labels/names.copied.ts';
-import { LS, fontPx, fluid, roleOf, lineSize, boxSize, stationRuns, organRun, baselineAt, haloPx, typeVars, lookVars } from '../src/scene/labels/type.ts';
+import { LS, fontPx, fluid, roleOf, lineSize, boxSize, stationRuns, organRun, baselineAt, haloPx, typeVars, lookVars, inkTwin } from '../src/scene/labels/type.ts';
 import { LabelController, NO_STATE, type LabelDeps } from '../src/scene/labels/controller.ts';
 import { STATIONS } from '../src/scene/labels/stations.ts';
 import { LOOKS, LOOK_IDS } from '../src/looks/looks.ts';
@@ -64,15 +64,21 @@ test('each look\'s label ink, halo, leader and ring are the 2D look\'s, and the 
   const fold = (c: string) => c.toLowerCase().replace(/\s+/g, '');
   for (const id of LOOK_IDS) {
     const t = (LS.LOOKS as Record<string, Record<string, string>>)[id], v = lookVars(id, LAPTOP), look = LOOKS[id];
-    assert.equal(v['--lb-halo'], t['label-halo']); assert.equal(v['--lb-leader'], t['leader']); assert.equal(v['--lb-rev'], t['flow-reversed']);
+    assert.equal(v['--lb-halo'], t['label-halo']); assert.equal(v['--lb-leader'], t['leader']);
+    // (the reversed mark and an alert are words: the look table's ink twins, never the raw stroke colour; 16 Dec review COL-01)
+    assert.equal(v['--lb-rev'], inkTwin(id, 'flow-reversed-ink', t)); assert.equal(v['--lb-alert'], inkTwin(id, 'danger-ink', t));
+    if (id === 'light' || id === 'soft') assert.notEqual(v['--lb-rev'], t['flow-reversed'], `${id}: on paper the reversed mark is not the raw orange (the dark looks' orange is 5.6:1 already)`);
     assert.equal(v['--lb-name'], t['text-2']); assert.equal(v['--lb-val'], t['text']);
     assert.equal(fold(look.text), fold(t['text']), `${id}: the 3D look's text is the 2D look's`);
     assert.equal(fold(look.text2), fold(t['text-2']), `${id}: text 2`);
     assert.equal(fold(look.text3), fold(t['text-3']), `${id}: text 3`);
     assert.match(t['label-halo'], /^rgba\(/, `${id}: the halo is translucent, as 2D's`);
   }
-  assert.match(lookVars('dark', PHONE)['--lb-organ'], /^color-mix\(in srgb, .* 68%, /, 'on a phone the organ names step back in ink');
-  assert.equal(lookVars('dark', LAPTOP)['--lb-organ'], (LS.LOOKS as Record<string, Record<string, string>>).dark['text-3']);
+  // Organ names wear the look's text-3 on every screen. The phone used to mix it 68% into the stage (looks review L8); that wash measured 2.49 to 3.91 against the halo, under AA, and was dropped
+  // with the WCAG picks of 16 Dec (review card 2A, "phone --lb-organ"; type.ts lookVars). The test records that rule, so a wash that comes back on a phone fails here.
+  for (const id of LOOK_IDS) for (const vp of [PHONE, LAPTOP]) {
+    assert.equal(lookVars(id, vp)['--lb-organ'], (LS.LOOKS as Record<string, Record<string, string>>)[id]['text-3'], `${id}: organ names are text-3 at ${vp.w} px wide, no wash`);
+  }
   assert.throws(() => lookVars('nonsense', LAPTOP), /no label ink/);
 });
 

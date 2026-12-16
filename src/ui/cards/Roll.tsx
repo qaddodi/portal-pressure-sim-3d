@@ -24,7 +24,6 @@ export function Roll({ text, className, still = false, reserve, alts, after, fit
     // (a roll that starts now joins this moment's batch: it starts one step later per station from the site of the change, roll-next.ts)
     if (shown.prev === null && shown.cur !== text) queueRoll(box.current, at, shown.cur, text);
     setShown((s) => rollNext(s, text));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, still]);
   const latest = shown.cur === text ? shown : { ...shown, cur: text };
   return (

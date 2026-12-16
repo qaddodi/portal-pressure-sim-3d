@@ -228,7 +228,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const keyReach = keyReachAt(stops, pos.stop, vp, keyHome);
   const keyOn0 = keyOnPillAt(stops, pos.stop, vp, keyHome), keyOnW = keyOn0?.w ?? 0, keyOnH = keyOn0?.h ?? 0;
   const keyOn = useMemo(() => (keyOnW || keyOnH ? { w: keyOnW, h: keyOnH } : null), [keyOnW, keyOnH]);
-  const plan: Plan = useMemo(() => planLayout(vp, needs, wallet.active, step, docked, aspect, keyReach, keyOn), [vp, aspect, keyReach, keyOn, wallet.active, step, docked, needs.map((n) => `${n.id}:${n.slot}:${n.h}:${n.want ?? ''}:${n.hold ? 'h' : ''}${n.keeps ? 'k' : ''}`).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+  // lint-ok long-line: as it stood; the line only lost its dead eslint-disable comment
+  const plan: Plan = useMemo(() => planLayout(vp, needs, wallet.active, step, docked, aspect, keyReach, keyOn), [vp, aspect, keyReach, keyOn, wallet.active, step, docked, needs.map((n) => `${n.id}:${n.slot}:${n.h}:${n.want ?? ''}:${n.hold ? 'h' : ''}${n.keeps ? 'k' : ''}`).join('|')]);
 
   // The dock glide sets off: the figure's room for where the card is going is told at once, with the glide's length, so the camera reframes with the card, not after it lands (2D presenter-zoom.js dockTo:
   // layout() then reframe(ms)). `plan` above is for the settled state only, and publishes when the card has come to rest.
@@ -314,7 +315,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // (and its height has stood still for SETTLE_MS: a row or a readout that mounts in the frame after the first measure, from an effect or a second render, has come by then, so the card is let in at the height it keeps)
   const [, setTick] = useState(0);
   const settleLeft = needs.reduce((m, n) => { const e = hit(n.slot === 'words' ? wordsKey : dataKey); return e ? Math.max(m, settleHoldMs() - (clock.nowReal() - e.t)) : m; }, 0);
-  useEffect(() => { if (settleLeft <= 0) return; const t = clock.afterReal(() => setTick((k) => k + 1), settleLeft + 1); return () => clock.cancel(t); }, [settleLeft, heights]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (settleLeft <= 0) return; const t = clock.afterReal(() => setTick((k) => k + 1), settleLeft + 1); return () => clock.cancel(t); }, [settleLeft, heights]);
   // (and every chart in a card is drawn once at its box: `open` is how many are not, so a chart never reaches its size while its card slides in; the 320 ms give-up is the net)
   const measured = needs.length > 0 && needs.every((n) => (n.h > 0 && (n.slot === 'data' || hit(wordsKey)?.sig === sig) && (hit(n.slot === 'words' ? wordsKey : dataKey)?.open ?? 0) === 0 && hit(n.slot === 'words' ? wordsKey : dataKey)?.f !== false && settleLeft <= 0) || (plan.docked && n.slot === 'data'));
   // (what is not measured yet, in words, for the arrival log: arrival-gate.ts. The rule is `measured` above and `go` below; the words follow them and never decide)
@@ -370,7 +371,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     fonts, growing: growWhy, numbers, numbersGaveUp: gaveUp === numbersKey, measured, measuredWhy, late: late === pagesKey, paneWaits, panesIn, paneLate: paneLate === pagesKey, placed,
   });
   const gateText = heldText(gate.held), netText = gate.net.join(' + ');
-  useEffect(() => { if (view) noteGate(wordsKey, gateText, netText); }, [wordsKey, gateText, netText]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (view) noteGate(wordsKey, gateText, netText); }, [wordsKey, gateText, netText]);
   useEffect(() => { if (go && view) liveWords.current = partsBase; });
   // The next slide's cards are built out of sight once this slide has landed and stood a moment.
   // Never while a card is leaving or zoomed, never on the audit's fast clock (a learner's page time is real time), and never a card whose build failed once (`failPre`).
@@ -382,7 +383,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const preSeen = useRef<ReadonlySet<string>>(new Set());   // (the hidden cards as the commit before this one left them)
   useEffect(() => {
     if (view) beginArrival(wordsKey, preSeen.current.has(wordsKey) || (!!view.data && preSeen.current.has(dataKey)), changeAt.current.t);
-  }, [wordsKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [wordsKey]);
   useEffect(() => { preSeen.current = new Set([...wordsStack.entries, ...dataStack.entries].filter((e) => e.phase === 'pre').map((e) => e.key)); });
   useEffect(() => { if (wordsStack.entries.some((e) => e.key === wordsKey && e.phase === 'in')) markMounted(wordsKey); });
   useEffect(() => { if (go) markReady(wordsKey); }, [go, wordsKey]);
@@ -453,7 +454,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const dataBox = dataShown?.rect;
   const zoomableData = zoomsHere && !!dataBox && !!zoomPlan({ left: dataBox.x, top: dataBox.y, width: dataBox.w, height: dataBox.h }, zoomArea(), zoomMargin(zoomArea(), plan.layout));
   // a slide change, a new size (the window's or a card's: the plan was made for the card's size at the tap) or a leaving layout glides the zoom back (nothing in the app snaps: Mohammad, 20 Nov), as the slide's own cards go out and come in on the rail
-  useEffect(() => { void cardZoom.close({ reduce: reduceMotion() }); }, [wordsKey, dataKey, vp.w, vp.h, zoomsHere, wordsShown?.rect.h, dataShown?.rect.h]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { void cardZoom.close({ reduce: reduceMotion() }); }, [wordsKey, dataKey, vp.w, vp.h, zoomsHere, wordsShown?.rect.h, dataShown?.rect.h]);
   useEffect(() => () => cardZoom.reset(), []);
 
   // the cards' boxes go to the scene once per layout change, when every card up has been measured
@@ -492,7 +493,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // does the same: docs/approved/landscape-phone.md. A new slide always starts on its words.)
   const dockable = ((plan.layout === 'stack' || plan.layout === 'tab') && (!plan.strip || plan.docked) || plan.sideways) && !!dataShown && !!wordsShown && !alone;
   useDockSwipe({ enabled: dockable && !cardZoom.on, locked: steppedSlide, docked: plan.docked || plan.scrolled, column: plan.sideways ? plan.scrollDy : undefined, onSettle: (closed) => setDocked(closed) });
-  useEffect(() => { if (useUi.getState().docked && isSideways(vp.w, vp.h)) setDocked(false); }, [pos.stop]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (useUi.getState().docked && isSideways(vp.w, vp.h)) setDocked(false); }, [pos.stop]);
   // a Mac trackpad's two-finger sideways swipe: one slide a gesture (the glide after the fingers lift never skips another)
   useDeckWheel(goTo);
   // phones: a vertical swipe on a card swaps the wallet; anywhere: a sideways swipe on a card moves the talk

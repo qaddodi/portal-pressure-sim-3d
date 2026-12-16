@@ -15,7 +15,7 @@ import { setSlidePin } from '../src/ui/tests/slide/pin.ts';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 const EN = (EDGES as unknown[]).length;
 const frame = () => ({ clock: 'hemo', running: true, speed: 1, settling: false, D: new Float32Array(EN).fill(12), Q: new Float32Array(EN), metrics: {} });
 const KEYS = ['t', 'ph', 'vel', 'pvVel', 'hvVel'] as const;

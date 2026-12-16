@@ -104,7 +104,7 @@ test('the bracket is one quiet line a little heavier than a hairline: a soft hal
 test('the stent device offers the waist\'s axis along its own curve', () => {
   const dev = readFileSync(new URL('../src/scene/devices/stent/stent-device.ts', import.meta.url), 'utf8');
   assert.match(dev, /waistAxis\(out: Vector3\[\]\)/);
-  assert.match(dev, /this\.curve\.getPointAt\(Math\.min\(1, Math\.max\(0, \(INSET \+ at \* A\) \/ this\.L\)\), out\[i\]!\)/);
+  assert.match(dev, /c\.curve\.getPointAt\(Math\.min\(1, Math\.max\(0, \(INSET \+ at \* A\) \/ c\.L\)\), out\[i\]!\)/);
 });
 
 import { readdirSync } from 'node:fs';

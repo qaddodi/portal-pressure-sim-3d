@@ -93,7 +93,7 @@ export function TilesHead({ deckId, slideId, onZoom }: { deckId: string; slideId
     let alive = true;
     if (typeof document !== 'undefined' && document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(() => { if (alive) write(); });
     return () => { alive = false; card.style.removeProperty('--dh-freed'); };
-  }, [noTitle, title, heads.length, vp.w, vp.h]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [noTitle, title, heads.length, vp.w, vp.h]);
   // The readings the chart calls out itself are not in the header (card-tiles.js shownBy), and the chart takes the row they stood in: a curve's header is measured once with them
   // (a hidden probe, named and sized as they were) and without, and the difference is `--dh-freed` on the card, which the chart adds to the height it wants, so the card keeps its size (3 Dec 2026).
   const gone = useMemo(() => {
@@ -119,7 +119,7 @@ export function TilesHead({ deckId, slideId, onZoom }: { deckId: string; slideId
     let alive = true;
     if (typeof document !== 'undefined' && document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(() => { if (alive) write(); });
     return () => { alive = false; card.style.removeProperty('--dh-freed'); };
-  }, [gone, heads.length, title, vp.w, vp.h]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [gone, heads.length, title, vp.w, vp.h]);
   if (!copied) return null;
   // (The Gut to Heart card has no title: the chart's own zone words say it (24 Nov, Mohammad: "GUT TO HEART title can drop"). The heading stays in the page for a screen reader but leaves the flow, and the chart
   //  takes the height it held: ProfileCard measures it, `.pz-dh.off`.)

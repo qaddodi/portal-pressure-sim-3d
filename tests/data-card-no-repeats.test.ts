@@ -109,7 +109,7 @@ import { ensureChartsBaked } from './baked-decks.ts';
 
 test('every varix / wall-stress chart calls out the case\'s HVPG, varix and wall stress on the chart, one source with the tiles, and its header holds none of them', async () => {
   ensureChartsBaked();
-  type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  type Any = any;
   let charts = 0, said = 0;
   for (const d of await allCopiedDecks()) {
     if (!trustBaked(d)) continue;

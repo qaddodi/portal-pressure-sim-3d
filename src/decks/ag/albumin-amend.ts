@@ -9,7 +9,7 @@
 // the belly then holds about 6.6 L and the pressures barely move (HVPG 15.3, was 15.8). The vignette says the same number as the ramp.
 import { PER_L_TEXT, lvpAlbuminText } from '../lvp-albumin.ts';
 
-type Loose = Record<string, any>;   // eslint-disable-line @typescript-eslint/no-explicit-any
+type Loose = Record<string, any>;
 
 /** The volume Albumin 3's paracentesis drains, in mL: the one source of the slide's litres and grams. */
 export const LVP_ML = 6000;

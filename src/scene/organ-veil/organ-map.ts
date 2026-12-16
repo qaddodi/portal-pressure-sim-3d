@@ -17,7 +17,8 @@ export class OrganMap {
   private w = 0; private h = 0;
   // What the maps were last drawn from (scene-key.ts). The maps depend only on the organs, the camera and the size, so while the key
   // stands still they are kept, not drawn again: a figure at rest draws the four big organ meshes twice fewer times a frame.
-  // The back mask (ORGAN_BACK_LAYER) is drawn before the colour map (ORGAN_MAP_LAYER), so the very first draw at a new key is already settled.
+  // One draw per key settles it: render sets ovlP.x and seeP.x to 0 while it draws, so neither map pass reads the other's texture
+  // (glsl.ts early-outs at 0), whatever the order. The back mask is still drawn first.
   private key = NaN; private drawn = 0; private kept = 0;
   /** Draws made, frames that kept the maps, and frames the key could not be made for (?perf). */
   readonly stats = { drawn: 0, kept: 0, unkeyed: 0 };
@@ -52,6 +53,9 @@ export class OrganMap {
     this.drawn++; this.kept = 0; this.stats.drawn++;
     const rt0 = gl.getRenderTarget(), mask = cam.layers.mask, ac = gl.autoClear, a0 = gl.getClearAlpha();
     c0.copy(cc);
+    // (the maps are drawn with the veil and the show-through OFF, so neither pass reads the other's texture and one draw per key is the settled picture:
+    // held here, whatever the caller left in the uniforms; render.ts gives them their strength after)
+    ORGAN_VEIL_U.ovlP.value.x = 0; ORGAN_VEIL_U.seeP.value.x = 0;
     gl.autoClear = true;
     if (want.see && this.back) {
       gl.setRenderTarget(this.back); gl.setClearColor(0x000000, 0);

@@ -180,9 +180,10 @@ export function BloodScreen({ v }: { v: KidneyView }) {
           </svg>
         </g>
         {b ? <>
-          {/* Baveno VIII 4.6 MAP 65 hold reference line on the shared mmHg axis */}
+          {/* Baveno VIII 4.6 MAP 65 floor reference line on the shared mmHg axis. 16 Dec: it said "hold", which read as advice to hold the beta-blocker; */}
+          {/* the line is the lower limit the MAP stays above. */}
           <line x1={12} x2="96%" y1={atMmHg(65)} y2={atMmHg(65)} stroke="var(--caution)" strokeWidth="1" strokeDasharray="3 3" opacity="0.55" />
-          <text x={50} y={atMmHg(65) - 4} className="kd-t" fill="var(--text-3)" opacity="0.75">MAP 65 hold</text>
+          <text x={50} y={atMmHg(65) - 4} className="kd-t" fill="var(--text-3)" opacity="0.75">MAP 65 floor</text>
           {/* the gap: a double arrow from vessel to vessel, its shaft a unit line stretched by a scale, its heads carried by translation */}
           <path className="kd-arrow kd-gap" d="M4,0 V1" vectorEffect="non-scaling-stroke" style={{ transform: `translateY(${(yA + 7).toFixed(2)}px) scaleY(${(yV - yA - 15).toFixed(3)})` }} />
           <path className="kd-arrow kd-gap" d="M1,3 L4,0 L7,3" style={ty(yA + 7)} /><path className="kd-arrow kd-gap" d="M1,-3 L4,0 L7,-3" style={ty(yV - 8)} />

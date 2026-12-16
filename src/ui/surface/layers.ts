@@ -22,6 +22,10 @@ export interface Layer {
 }
 
 const stack: Layer[] = [];
+const listeners = new Set<() => void>();
+const changed = () => { for (const f of [...listeners]) f(); };
+/** Tell `f` whenever a layer opens or goes (the history entry that holds Back for them, shell/talk-history.ts). Returns the remover. */
+export function onLayersChange(f: () => void): () => void { listeners.add(f); return () => { listeners.delete(f); }; }
 
 /** `keeps` for a layer that holds Esc and no other key (a slider's − and +, the shunt's wait, a menu's open row). */
 export const escOnly = (key: string): boolean => key === 'Escape';   // lint-ok escape-outside-layers: the stack's own
@@ -29,7 +33,8 @@ export const escOnly = (key: string): boolean => key === 'Escape';   // lint-ok 
 /** A thing came up over the page: it is the top layer until it goes (or another opens over it). Returns its remover. */
 export function openLayer(l: Layer): () => void {
   stack.push(l);
-  return () => { const i = stack.indexOf(l); if (i >= 0) stack.splice(i, 1); };
+  changed();
+  return () => { const i = stack.indexOf(l); if (i >= 0) { stack.splice(i, 1); changed(); } };
 }
 
 type Doc = { activeElement: Element | null };
@@ -46,6 +51,13 @@ export function topLayer(doc: Doc | null = here()): Layer | null {
 export const layerIds = (): string[] => stack.map((l) => l.id);
 /** Whether any layer is up. */
 export const layerOpen = (): boolean => stack.length > 0;
+/** Back (the browser's, an edge swipe) closes the layer that opened last, as Esc would, with no regard to where the focus is (a finger has none); false when none is up. */
+export function closeTopLayer(): boolean {
+  const top = stack[stack.length - 1];
+  if (!top) return false;
+  top.close('esc');
+  return true;
+}
 /** Whether an open layer keeps this key: the one question the talk asks before it takes a key (deck/useDeckInput.ts). */
 export const layerKeeps = (key: string): boolean => (key === 'Escape' ? topLayer() !== null : stack.some((l) => (l.keeps ? l.keeps(key) : true)));
 

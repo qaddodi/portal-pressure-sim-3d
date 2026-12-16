@@ -4,24 +4,20 @@
 import { focusByKeyboard, wireTabNav } from './tab-nav.ts';
 import { useEffect } from 'react';
 import { UI } from '../strings.generated.ts';
-import { useShell, LENS_IDS, anyShellPanel, openGuide } from '../shell/store.ts';
+import { useShell, LENS_IDS, openGuide } from '../shell/store.ts';
 import { useLens } from '../../scene/lenses/store.ts';
 import { lensesFor } from '../../scene/lenses/in-view.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { useSettings } from '../../state/settings.ts';
 import { decideKey, stepSpeed, type KeyAction, type Target } from './keymap.ts';
 import { runFeature } from '../shell/features.ts';
-import { refitFigure, flipView, zoomFigure, goToView } from '../shell/view-actions.ts';
+import { refitFigure, flipView, zoomFigure } from '../shell/view-actions.ts';
 import { settle, setSpeed, step, togglePlay } from '../shell/transport.ts';
-import { useTreat } from '../treat/store.ts';
-import { useSelection, selectStructure } from '../action/selection.ts';
 import { triggerCardVerb, cardIsOpen, removeFromCard } from '../action/card-keys.ts';
 import { SETTLED, lensToast, speedToast } from '../shell/words.ts';
-import { useTests } from '../tests/store.ts';
-import { escStep } from './escape.ts';
-import { panelOrder, closeNewestShellPanel } from '../surface/wire.ts';
+import { closeEscStep } from './esc-now.ts';
 import { isPanel } from '../surface/kinds.ts';
-import { dialogOpen, cancelTopDialog } from '../surface/dialog-stack.ts';
+import { dialogOpen } from '../surface/dialog-stack.ts';
 import { talkOn } from '../../state/deck.ts';
 import { isCaptureKey } from '../capture/capture-model.ts';
 import { isRecordKey, recordAvailable, toggleRecording, warmRecording } from '../capture/record-model.ts';
@@ -31,34 +27,12 @@ import { keyTarget } from '../surface/gesture.ts';
 /** Which keys the focused element keeps: the gesture table's answer (surface/gesture.ts keyTarget), one for the page's keys and the talk's. */
 export const targetOf = (el: EventTarget | null): Target => keyTarget(el as Element | null);
 
-/** For Esc: whether a menu or a panel of the shell is up (`sheet`: the menus' slot, History, Compare, Why), whether that is a panel rather than a menu, and which panel is
- *  newest of the right column (surface/wire.ts usePanelOrder). */
-function escPanels(sh: ReturnType<typeof useShell.getState>): { sheet: boolean; sheetPanel: boolean; newest: 'sheet' | 'treat' | 'tests' | null } {
-  const right = panelOrder().filter((p) => p !== 'action'), last = right[right.length - 1] ?? null;
-  return { sheet: !!sh.sheet || anyShellPanel(sh), sheetPanel: !sh.sheet || isPanel(sh.sheet), newest: last === 'treat' || last === 'tests' ? last : last ? 'sheet' : null };
-}
-
 export function carryOut(a: KeyAction): void {
   const sh = useShell.getState();
   switch (a.type) {
     case 'search-toggle': sh.toggle('search'); break;
     case 'search-open': sh.open('search'); break;
-    case 'close': {
-      const tests = useTests.getState();
-      const step = escStep({ dialog: dialogOpen() || !!sh.dialog, testsOpen: tests.open, testsFocus: tests.open && tests.state === 'focus', treatOpen: useTreat.getState().open,
-        sinusoid: sh.view === 'sinusoid', selection: !!useSelection.getState().sel, talk: talkOn(), toast: !!sh.toast, ...escPanels(sh) });
-      if (step === 'dialog') { if (!cancelTopDialog('esc')) useShell.getState().closeDialog(); }
-      // (a menu first; with none, the newest of the shell's panels)
-      else if (step === 'sheet') { if (sh.sheet && !isPanel(sh.sheet)) sh.close(); else closeNewestShellPanel(); }
-      else if (step === 'tests-focus' || step === 'tests') tests.back();   // (the Tests card; its Why? is the shared sheet above, closed first)
-      else if (step === 'treat') useTreat.getState().setOpen(false);
-      else if (step === 'toast') sh.dismissToast();
-      else if (step === 'selection') selectStructure(null);
-      else if (step === 'sinusoid') goToView('lobule');   // (2D: Esc in the sinusoid backs out to the lobule)
-      // (a talk ends only by its own Esc, deck/clicker.ts, in its order: the black screen, then the enlarged card, then the end. An Esc that reached here was a control's, I-03)
-      else if (step === 'talk') break;
-      break;
-    }
+    case 'close': closeEscStep(); break;   // (keys/esc-now.ts: the one order, escStep, and the one way it is carried out)
     case 'undo': runFeature('undo', UI.playbar.menu[2]); break;
     case 'redo': runFeature('redo', 'Redo'); break;
     case 'play-pause': togglePlay(); break;

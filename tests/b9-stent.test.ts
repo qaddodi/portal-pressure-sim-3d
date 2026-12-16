@@ -13,7 +13,6 @@ import { canUndo, currentParams, historyNow, updateParams } from '../src/ui/acti
 import { cardFor } from '../src/ui/action/cards.ts';
 import { lumenShown, shareFor } from '../src/engine/hales/portal/stent-geom.js';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type P = any;
 const fresh = (): P => { const p = defaultParams(); p.tips = { ...p.tips, on: true, d: 8 }; setParams(p); return p; };
 const ctl = (id: string, c: string) => stentControls(id).find((v: { id: string }) => v.id === c);

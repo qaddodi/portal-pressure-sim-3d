@@ -24,7 +24,6 @@ export async function runTestFiles(names, { concurrency = 4, onFile = () => {} }
   });
   stream.on('test:summary', (d) => { if (d.file) { const f = fileOf(d); if (f && !seen.has(f)) { seen.add(f); onFile(f); } } });
   // (the stream must be read to the end: it is the run)
-  // eslint-disable-next-line no-unused-vars
   for await (const _ of stream) { /* events are handled above */ }
   return { results: [...by.values()], seconds: (Date.now() - t0) / 1000 };
 }

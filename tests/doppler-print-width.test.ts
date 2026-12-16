@@ -18,7 +18,7 @@ import { paperPalette } from '../src/ui/charts/paper-ink.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { PAD_L, PAD_R } from '../src/ui/tests/doppler/copied/doppler-tables.copied.js';
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 ensureChartsBaked();
 const decks: Any[] = await Promise.all(SOURCE_IDS.map((id) => loadSource(id)));
 const pal = paperPalette(paletteOf('light'));

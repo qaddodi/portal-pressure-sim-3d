@@ -47,7 +47,7 @@ export interface ProfileCardProps {
 export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Before', spans: want, hold = false, blocked = false, height, cell, room, name }: ProfileCardProps) {
   const vpNow = useUi((st) => st.vp);   // (the ladder's height is the window's: a new height redraws it)
   const inp = useMemo(() => profileInputs(fp, healthy, before), [fp, healthy, before]);
-  const spans = useMemo(() => spansFor(want, fp, blocked), [want?.join(), fp, blocked]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const spans = useMemo(() => spansFor(want, fp, blocked), [want?.join(), fp, blocked]);
   const motion = useRef<ProfileMotion | null>(null);
   if (!motion.current) motion.current = new ProfileMotion();
   const painter = useRef<ChartPainter | null>(null), ctx = useRef<ChartCtx | null>(null), plan = useRef<ProfilePlan | null>(null), planKey = useRef('');
@@ -121,9 +121,9 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     const m = motion.current!, now = clock.now();
     m.setHold(hold, now);
     if (plan.current) { draw(now); kick(); }
-  }, [hold]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [hold]);
   // (a new last change: its line eases in, holds, and eases out, drawn frame by frame while it moves; the hold between asks for no frame, and the end comes as a new render)
-  useEffect(() => stop, []);  // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => stop, []);
 
   return (
     <div className="pz-prof" ref={root}>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The card text model's font table: scripts/text/metrics.generated.json (review 16 Dec, lane 23 CARD-01: one text measure).
 
-For every face the cards set words in (Inter, the display face), at each weight a card uses and at a ladder of optical sizes (both faces are drawn with
+For the two faces the cards set words in (the ui face and the display face, keyed by role), at each weight a card uses and at a ladder of optical sizes (both faces are drawn with
 `font-optical-sizing: auto`, so the browser sets opsz = the font size in px), it writes each character's advance and every kerning pair between the
 characters the decks use, in ems, as HarfBuzz shapes them with the page's own features (kern, cv11, ss01; and the tabular digits a reading's pill sets).
 A character the Latin file lacks is taken from the file fonts.css gives it (the Greek, the symbols), at that rule's size-adjust, as the browser does.
@@ -10,17 +10,20 @@ Run after a face, a weight or a deck's character set changes:   pip install font
 """
 import glob, hashlib, json, os, re
 import io
+import sys
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import display_font  # (the display face is never named in a script: tests/display-one-token.test.ts)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTS = os.path.join(ROOT, 'public/fonts')
 OUT = os.path.join(ROOT, 'scripts/text/metrics.generated.json')
 
-# (the faces, their weights, the optical sizes the table is cut at: the browser's opsz is the px size, clamped to the axis)
+# (the two roles the cards set words in, their weights, the optical sizes the table is cut at: the browser's opsz is the px size times the face's size-adjust, clamped to the axis)
 FACES = {
-    'Inter': {'weights': [400, 500, 600, 700], 'opsz': [14, 17, 20, 24, 28, 32]},
-    'Fraunces': {'weights': [400, 540, 600], 'opsz': [12, 16, 20, 24, 28, 32, 36, 42, 48, 56, 64, 72]},
+    'ui': {'family': 'Inter', 'weights': [400, 500, 600, 700], 'opsz': [14, 17, 20, 24, 28, 32]},
+    'display': {'family': display_font.family(), 'weights': [400, 540, 600], 'opsz': [12, 16, 20, 24, 28, 32, 36, 42, 48, 56, 64, 72]},
 }
 FEATURES = {'kern': True, 'cv11': True, 'ss01': True, 'pnum': True, 'lnum': True}
 
@@ -56,15 +59,19 @@ def deck_chars():
 _fonts = {}
 
 
+def open_sfnt(file):
+    # (HarfBuzz reads sfnt, not WOFF2: the file is unpacked in memory first)
+    ttf = io.BytesIO()
+    t = TTFont(os.path.join(FONTS, file))
+    t.flavor = None
+    t.save(ttf)
+    return ttf.getvalue()
+
+
 def font(file, wght, opsz):
     key = (file, wght, opsz)
     if key not in _fonts:
-        # (HarfBuzz reads sfnt, not WOFF2: the file is unpacked in memory first)
-        ttf = io.BytesIO()
-        t = TTFont(os.path.join(FONTS, file))
-        t.flavor = None
-        t.save(ttf)
-        blob = hb.Blob(ttf.getvalue())
+        blob = hb.Blob(open_sfnt(file))
         face = hb.Face(blob)
         f = hb.Font(face)
         axes = {a.tag: (a.min_value, a.max_value) for a in face.axis_infos}
@@ -88,7 +95,8 @@ def main():
     chars = deck_chars()
     out = {'v': 1, 'hash': '', 'faces': {}}
     h = hashlib.sha256()
-    for fam, spec in FACES.items():
+    for role, spec in FACES.items():
+        fam = spec['family']
         mine = [r for r in rs if r['family'] == fam]
         h.update(fam.encode())
         for r in mine:
@@ -125,7 +133,9 @@ def main():
                         if abs(k) > 0.0004:
                             kern[a + b] = round(k, 5)
                 cut[f'{wght}/{opsz}'] = {'adv': adv, 'tnum': tnum, 'kern': kern}
-        out['faces'][fam] = {'weights': spec['weights'], 'opsz': spec['opsz'], 'cuts': cut}
+        axis = [a for a in hb.Face(hb.Blob(open_sfnt(latin['file']))).axis_infos if a.tag == 'opsz']
+        out['faces'][role] = {'weights': spec['weights'], 'opsz': spec['opsz'], 'adjust': latin['adjust'],
+                              'axis': [axis[0].min_value, axis[0].max_value] if axis else [spec['opsz'][0], spec['opsz'][-1]], 'cuts': cut}
     out['hash'] = h.hexdigest()[:16]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf8') as fh:

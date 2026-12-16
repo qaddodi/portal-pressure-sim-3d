@@ -9,7 +9,7 @@ import { flowTimeSeries, flowGeo, flowTimeFit, TICK_PITCH_MIN, type Trail } from
 import { ensureChartsBaked } from './baked-decks.ts';
 ensureChartsBaked();
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 const decks = await allCopiedDecks();
 const cases: { id: string; clock: 'meal' | 'days'; keys: string[]; ser: NonNullable<ReturnType<typeof flowTimeSeries>> }[] = [];
 for (const d of decks) {

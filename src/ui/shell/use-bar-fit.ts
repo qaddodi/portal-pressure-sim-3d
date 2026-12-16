@@ -19,7 +19,6 @@ export function useBarFit(deps: DependencyList) {
     addEventListener('resize', soon);
     soon();
     return () => { ro.disconnect(); removeEventListener('resize', soon); clock.cancel(t); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
   return ref as React.RefObject<HTMLElement>;
 }

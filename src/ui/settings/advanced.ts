@@ -5,7 +5,6 @@ import { ADV_CONTROLS, ADV_SECTIONS, ADV_ACTS, type AdvControl, type AdvSlider }
 
 export { ADV_CONTROLS, ADV_SECTIONS, ADV_ACTS };
 export type { AdvControl, AdvSlider };
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Params = any;
 
 const leaf = (p: Params, path: readonly string[]): unknown => path.reduce((x, k) => (x == null ? undefined : x[k]), p);

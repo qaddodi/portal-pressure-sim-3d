@@ -39,7 +39,6 @@ const isQuiet = (quiet: readonly string[], key: string): boolean => [...ALWAYS_Q
 /** the metrics the course reads (the engine's record, loosely) */
 interface M { hvpg: number; ppg: number; pv?: number; ascites: { volume: number }; shuntFraction: number }
 /** The engine as the course drives it (the engine is JavaScript: its typed host protocol lives in the worker, and the course calls the same methods the worker's actions do). */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Eng = any;
 
 /** The patient a course starts with: its engine preset, or (when the course has its own `start`) that preset with the course's patch on it and, if it says so, its own years of disease. */

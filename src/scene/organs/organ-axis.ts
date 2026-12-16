@@ -25,12 +25,24 @@ export function poleEnds(g: BufferGeometry, a = new Vector3(), b = new Vector3()
   return [a, b];
 }
 
-/** Scales an organ's group by `s` about a point of the plate (the pivot, scene units, z 0): the one place that move is written, for the layer that draws it and for whatever reads where a point of
- *  the organ went (a caliper's pole). */
+/** Scales an organ's group by `s` about a point (the pivot, scene units): the one place that move is written, for the layer that draws it and for whatever reads where a point of
+ *  the organ went (a caliper's pole). The liver's pivot has z 0; the spleen's has its own depth. */
 export function scaleAbout(group: Group, pivot: Vector3, s: number): void {
   group.scale.setScalar(s);
-  group.position.set(pivot.x * (1 - s), pivot.y * (1 - s), 0);
+  group.position.set(pivot.x * (1 - s), pivot.y * (1 - s), pivot.z * (1 - s));
   group.updateMatrix();
+}
+
+/** THE SPLEEN GROWS FROM ITS UPPER POLE (Mohammad, 16 Dec, review LOOK-02: it grew about its centre, so its top rose into the diaphragm as it swelled).
+ *  The spleen lies under the left dome of the diaphragm against the 9th to 11th ribs (StatPearls "Anatomy, Abdomen and Pelvis, Spleen", PMID 29489170; "Splenomegaly", PMID 28613657),
+ *  so its top, its lateral wall and its back stay where they are and an enlarging spleen extends down, toward the midline and forward:
+ *  "in splenomegaly the superior border moves inferomedially" (TeachMeAnatomy, "Spleen").
+ *  The pivot is the corner of the mesh's own box that is highest, most lateral (the patient's left, +x on the figure) and furthest back (-z). A uniform scale about it keeps the top, the lateral wall
+ *  and the back exactly where they stood and sends every other point down, medially and forward. */
+export function growPivot(g: BufferGeometry, out = new Vector3()): Vector3 {
+  if (!g.boundingBox) g.computeBoundingBox();
+  const b = g.boundingBox!;
+  return out.set(b.max.x, b.max.y, b.min.z);
 }
 
 /** A mesh point where the organ's group draws it now, into `out` (scene units). */

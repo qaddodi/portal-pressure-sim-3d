@@ -8,7 +8,7 @@ import { quietOf } from '../camera/quiet.ts';
 import { glowGate } from '../highlight.ts';
 import { lookOf } from '../focus-reveal/reveal.ts';
 import { VESSEL_LAYER } from '../compositor.ts';
-import { clock, MOTION_HITCH_MS } from '../../clock/frame.ts';
+import { clock, MOTION_HITCH_MS, MICRO_AMBIENT_FPS } from '../../clock/frame.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
 import { smoothstep01, LOBULE_UNDER_FROM } from './shared.ts';
@@ -31,6 +31,8 @@ export const framePart = scenePart<CelScene>()({
     if (this.moving) { needs = true; this.moverIds.push('change'); }
     this.moving = false;
     this.ambientOnly = needs && this.moverIds.every((id) => this.ambientIds.has(id));
+    // (the pace the clock may answer this frame's ambient ask at: the Lobule's and the Sinusoid's traffic is a steady 30 a second even on a phone, where the flow marks go at 15; 0 is the clock's own)
+    this.ambientFps = this.ambientOnly && this.ambientIds.has('micro') ? MICRO_AMBIENT_FPS : 0;
     this.moverUpdates++;
     for (const id of this.moverIds) this.moverFrames[id] = (this.moverFrames[id] ?? 0) + 1;
     return needs;
@@ -103,7 +105,8 @@ export const framePart = scenePart<CelScene>()({
         if (skinPending) clock.invalidate(SKIN_BUILD_TAG);
         return anyMoving(this.skins?.sync() ?? false, skinPending, this.circuitSkins?.sync() ?? false, this.sutures?.sync(this.skins) ?? false);   // (only an arm whose own fade, highlight, lens position or colour changed reaches its skin)
       } },
-      { id: 'micro', step: ({ now }) => {
+      { id: 'micro', step: (c) => {
+        const { now } = c;
         // (each part's own time goes to the frame's breakdown: iPhone ?perf at 7c785a55, frame #3918, said "camera: scene micro 60 ms" and no more.
         //  Seven reads of the clock a frame)
         const laps: [string, number][] = [];
@@ -140,7 +143,12 @@ export const framePart = scenePart<CelScene>()({
         // (which parts moved, for the snapshot: only the sinusoid's and the lobule's own traffic is no change the picture waits for)
         const lobWhy = lob3 && (this.lobule3d.trafficOnly ? 'lobule3d-traffic' : `lobule3d:${this.lobule3d.busyWhy || 'traffic'}`);
         this.microWhy = [lobWhy, det3 && 'detail', sin3 && 'sinus3d', lobMoving && 'lobule', sinMoving && 'sinus', away && 'away'].filter(Boolean).join('+');
-        return anyMoving(lob3, det3, sin3, lobMoving, sinMoving, away);
+        const moving = anyMoving(lob3, det3, sin3, lobMoving, sinMoving, away);
+        // (the blood, lymph and bile going round and the cells' sway never end and no picture waits for them: ambient, drawn at the micro pace (MICRO_AMBIENT_FPS), not at the display's rate for ever.
+        //  Any change beside them (an ease, a build, a fade, a dive, a strand repaint) is no traffic and keeps the full rate. Review 16 Dec GPU-01)
+        const traffic = (!lob3 || this.lobule3d.trafficOnly) && (!sin3 || this.sinus3d.trafficOnly) && !det3 && !away && !lobMoving && (!sinMoving || this.sinus.trafficOnly);
+        if (moving && traffic) c.ambient.add('micro');
+        return moving;
       } },
       { id: 'procedures', step: ({ now }) => {
         const procMoving = this.procs.update(now);

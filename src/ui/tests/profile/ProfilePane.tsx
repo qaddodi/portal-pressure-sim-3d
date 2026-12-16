@@ -124,7 +124,7 @@ export function ProfilePane({ plot }: PaneProps) {
       if (now - spoke > 1000) { spoke = now; const items = profileLabel(itemsOf(inp), !!inp.hidden?.has('pv')) + (!inp.hidden?.has('pv') ? bracketSummary(inp) : ''); setLabel((o) => (o === items ? o : items)); }
     });
     return () => { off(); stop(); };
-  }, [h]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [h]);
 
   const aria = label || 'Pressure profile along the selected path';
   return (

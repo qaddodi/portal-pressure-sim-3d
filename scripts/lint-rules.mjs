@@ -408,6 +408,26 @@ export const RULES = {
       return f?.type === 'MemberExpression' && !f.computed && f.property.name === 'send' && callName(f.object) === 'engine';
     },
   },
+  /** Rules of hooks, the part that breaks silently (16 Dec review, PROC-08): the project has no ESLint installed, so `react-hooks/rules-of-hooks` never ran and 130 `eslint-disable` comments guarded nothing. A hook (`use…`) called after
+   *  an early `return` of its component or hook changes the number of hooks between renders (React throws, or reads another hook's slot): Chart.tsx called `useMemo` after its paper-branch return. Hit: a `use[A-Z]…(` call, not inside a closure,
+   *  that follows (at the function's top level) a statement that can return. Only functions named like a component (Capital) or a hook (`use…`). */
+  'hook-after-return': {
+    applies: (p) => !vendored(p) && /\.(tsx?|jsx?)$/.test(p),
+    visit: (n) => {
+      let name = '', fn = null;
+      if (n.type === 'FunctionDeclaration') { name = n.id?.name ?? ''; fn = n; }
+      else if (n.type === 'VariableDeclarator' && n.id?.type === 'Identifier') { const f = unwrap(n.init); if (f && (f.type === 'ArrowFunctionExpression' || f.type === 'FunctionExpression')) { name = n.id.name; fn = f; } }
+      if (!fn || !/^([A-Z]|use[A-Z])/.test(name) || fn.body?.type !== 'BlockStatement') return null;
+      const isFn = (x) => x.type === 'FunctionDeclaration' || x.type === 'FunctionExpression' || x.type === 'ArrowFunctionExpression';
+      const returns = (x) => { if (!x || typeof x.type !== 'string' || isFn(x)) return false; if (x.type === 'ReturnStatement') return true; for (const k in x) { const v = x[k]; if (Array.isArray(v) ? v.some((c) => c && returns(c)) : v && typeof v.type === 'string' && returns(v)) return true; } return false; };
+      const hooks = (x, out) => { if (!x || typeof x.type !== 'string' || isFn(x)) return out; if (x.type === 'CallExpression' && /^use[A-Z]/.test(callName(x))) out.push(x); for (const k in x) { const v = x[k]; if (Array.isArray(v)) v.forEach((c) => hooks(c, out)); else if (v && typeof v.type === 'string') hooks(v, out); } return out; };
+      const body = fn.body.body, first = body.findIndex((st) => returns(st));
+      if (first < 0) return null;
+      // (a hook inside the statement that returns runs on every render up to its return; only the statements after it can be skipped)
+      const later = body.slice(first + 1).flatMap((st) => hooks(st, []));
+      return later.length ? later : null;
+    },
+  },
   /** Plan 38 G6: a subscription made inside a function must be kept to be removed. A `.subscribe(`, `onFrame(`, `clock.on(`, `lookGlide.watch(` or `onParamsChange(` call used as a statement inside a function body
    *  throws its remover away; mark the ones that live for the page with `// (lives for the page)` on the line. A useEffect that adds an event listener and returns nothing never removes it. */
   'discarded-unsubscribe': {
@@ -876,6 +896,14 @@ export function storeTableProblems(made, doc) {
   for (const k of listed) if (!have.has(k)) problems.push(`docs/store-owners.md: the row ${k.split(' ')[0]} in ${k.split(' ')[1]} names a store that is not made there (moved or gone: fix the row)`);
   if (rows.length !== listed.size) problems.push('docs/store-owners.md: a store is listed twice');
   return problems;
+}
+
+/** A directive for a linter this project does not run (16 Dec review PROC-08): there is no ESLint (no dependency, no config), so `eslint-disable` comments guard nothing and make a check look done that never ran.
+ *  Returns the lines holding one as a directive (a `//` or `/*` comment that begins with it, or trails code). A rule is a real lint rule here (scripts/lint-rules.mjs), silenced with `lint-ok <rule>: <why>`. */
+export function deadLintDirectives(text) {
+  const out = [];
+  text.split('\n').forEach((l, i) => { if (/(?:\/\/|\/\*)\s*eslint-(?:disable|enable)\b/.test(l)) out.push(i + 1); });
+  return out;
 }
 
 export function conflictMarkers(text) {

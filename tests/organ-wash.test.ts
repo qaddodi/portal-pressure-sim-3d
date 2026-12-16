@@ -114,7 +114,7 @@ function twoDLiver(look: keyof typeof PALETTES, sp: Spot): V3 {
   return lerp3(rgbOf(PALETTES[look].bg), c, PALETTES[look].organLayer);
 }
 
-type U = Record<string, { value: any }>;   // eslint-disable-line @typescript-eslint/no-explicit-any
+type U = Record<string, { value: any }>;
 /** ORGAN_FS's arithmetic, on a material's uniforms, at a spot (the dither, the vertex paint and the live derivative aside): the colour blended on the page at the layer's opacity. */
 function shaderOrgan(u: U, page: V3, sp: Spot, turnRim = 0.95): V3 {
   const rgb = (x: { r: number; g: number; b: number }): V3 => [x.r, x.g, x.b];

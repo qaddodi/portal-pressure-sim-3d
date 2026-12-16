@@ -13,7 +13,6 @@ import { detectEvents } from '../src/engine/hales/portal/events.js';
 import { readdirSync } from 'node:fs';
 import type { Baked } from '../src/ui/histories/types.ts';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 interface Vx { present: boolean; redWale: boolean; ratio: number; ratioMean: number; d: number; grade: { label: string }; w: number; ptm: number }

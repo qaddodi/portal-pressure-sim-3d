@@ -33,7 +33,6 @@ const HIT = 44;
 /** How many times the lens that opens by itself looks for the ring before it gives up (the ring eases in: a slow device brings it later), about 200 ms apart. */
 const AUTO_TRIES = 24;
 const OPT = scopeOptions({});
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 interface Anchor { cx: number; cy: number; ux: number; uy: number; R: number; gap: number }
@@ -90,9 +89,10 @@ export function ScopeLens() {
     clock.cancel(L.autoT); L.autoT = null; L.autoDone = false; L.autoTries = 0; L.ringMoved = clock.now();
     L.gate = newGate(); L.pushed = '';
     look.current();
-  }, [key, want, grows, auto]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key, want, grows, auto]);
   useEffect(() => onFrame(() => look.current()), []);
-  useEffect(() => () => { clock.cancel(L.wake); clock.cancel(L.still); clock.cancel(L.shut); clock.cancel(L.autoT); sceneApi.setScopeRing(false, false); scopeClaims.setWants(false); scopeClaims.set([]); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  // lint-ok long-line: as it stood; the line only lost its dead eslint-disable comment
+  useEffect(() => () => { clock.cancel(L.wake); clock.cancel(L.still); clock.cancel(L.shut); clock.cancel(L.autoT); sceneApi.setScopeRing(false, false); scopeClaims.setWants(false); scopeClaims.set([]); }, []);
 
   // ── open and shut ──
   const place = () => {
@@ -209,7 +209,7 @@ export function ScopeLens() {
       L.lastMove = clock.now();
       if (!L.still) L.still = clock.after(() => { const w = L.lastMove + STILL_MS - clock.now(); if (w > 8) { L.still = clock.after(() => { L.still = null; settle(); }, w, 'scope-lens'); } else settle(); }, STILL_MS, 'scope-lens');
     }
-  }, 5, { name: 'ScopeLens' }), []);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, 5, { name: 'ScopeLens' }), []);
 
   // ── the caption follows the model while the lens is up ──
   useEffect(() => (placed ? onFrame((f) => setCap((o) => { const c = captionOf(f); return c === o ? o : c; })) : undefined), [placed]);
@@ -231,13 +231,13 @@ export function ScopeLens() {
     const on: [string, (e: PointerEvent) => void][] = [['pointerdown', pd], ['pointerup', pu], ['pointercancel', pc]];
     for (const [k, f] of on) window.addEventListener(k, f as EventListener, true);
     return () => { clock.cancel(wait); for (const [k, f] of on) window.removeEventListener(k, f as EventListener, true); };
-  }, [placed]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [placed]);
 
   // ── Escape shuts it (a talk's Esc order, deck/useDeckInput.ts) ──
   useEffect(() => {
     scopeLens.isOpen = () => L.open; scopeLens.close = () => closeRef.current();
     return () => { scopeLens.isOpen = () => false; scopeLens.close = () => undefined; };
-  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   useLayoutEffect(() => { if (placed && layer.current) { layer.current.style.transform = ''; } }, [placed]);
 

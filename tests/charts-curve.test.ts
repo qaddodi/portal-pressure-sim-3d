@@ -11,9 +11,8 @@ import { ctxOf, eachLook, judge } from './charts-helpers.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 import { measure } from '../src/ui/charts/measure.ts';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const P: any = P0, C: any = C0;
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 const words = (f: { shapes: readonly { k: string }[] }) => (f.shapes.filter((s) => s.k === 'text') as TextShape[]).map((s) => s.s);
 
 test('the sweep: the setting\'s values, and one step each carrying its whole patch', () => {

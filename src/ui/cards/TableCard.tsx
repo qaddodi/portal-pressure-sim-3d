@@ -23,8 +23,9 @@ export const Arrow = ({ n }: { n: number }) => (
 const None = () => <span className="pz-nm" aria-hidden="true" />;
 /** A legend line with its symbols drawn as the table's own (2D withArrows): arrows, the dash and the ring. */
 /** `rated`: the table's cells are rated against normal (not against a row), so a legend arrow wears the colour its cells do: one arrow past normal amber, two past the red cut-off red, below and level quiet (the cells' `data-rate`). */
-export const withArrows = (t: string, rated = false) => t.split(/(↑↑|↓↓|↑|↓|•|○)/).map((x, i) => {
+export const withArrows = (t: string, rated = false) => t.split(/(red ↑|↑↑|↓↓|↑|↓|•|○)/).map((x, i) => {
   const tone = (r: 'mid' | 'hi' | null, el: ReactNode) => (rated && r ? <span key={i} className="pz-lg" data-rate={r}>{el}</span> : el);
+  if (x === 'red ↑') return [<span key={`${i}r`}>red </span>, tone('hi', <Arrow key={`${i}a`} n={1} />)];   // (a red ↑ in the key wears the colour its cells do)
   return x === '↑↑' ? tone('hi', <Arrow key={i} n={2} />) : x === '↓↓' ? tone('hi', <Arrow key={i} n={-2} />) : x === '↑' ? tone('mid', <Arrow key={i} n={1} />) : x === '↓' ? <Arrow key={i} n={-1} /> : x === '•' ? <Arrow key={i} n={0} /> : x === '○' ? <None key={i} /> : x;
 });
 

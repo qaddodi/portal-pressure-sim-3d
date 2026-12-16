@@ -88,7 +88,7 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
     if (!pt || !m.gpu) return;
     pt.setUnder(spectrumUnder(() => (m.gpu ? m.spec : null), () => { m.gpu = false; dirty.current = true; clock.invalidate('doppler', DOM); }));
     return () => { painter.current?.setUnder(null); };
-  }, []);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     // the record opens full: the model reads the page's kept record, and the model's own past when that is short
     if (latest.frame) { m.ingest(latest.frame); refresh(); }
@@ -111,19 +111,19 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
     const tick = clock.on('tween', () => { if (dirty.current || hold) { dirty.current = false; draw(); } }, 0, { name: 'DopplerPane' });
     sync();
     return () => { off(); tick(); hold?.release(); release(); };
-  }, []);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => { dirty.current = true; clock.invalidate('doppler', DOM); }, [mode, invert, sweepIndex, h, probe, gate]);
   // a card zoom opened or went home: the canvas has a new pixel ratio, so the spectrum's grid is built again at it (the trace is rebuilt from time each frame, model.ts)
   useEffect(() => onZoomK(() => { dirty.current = true; clock.invalidate('doppler', DOM); }), []);
   // the slide's state changed (a what-if, a time-lapse day): the reading follows it at once, not at the next frame
-  useEffect(() => { refresh(); dirty.current = true; clock.invalidate('doppler', DOM); }, [pinN]);  // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { refresh(); dirty.current = true; clock.invalidate('doppler', DOM); }, [pinN]);
   // a slide's options change in place (the next slide, a compare button): the display goes back to Spectrum unless the slide names one
   const optKey = JSON.stringify(p.options ?? null);
   const firstOpt = useRef(true);
   useEffect(() => {
     if (firstOpt.current) { firstOpt.current = false; return; }
     m.configure(p.options); setMode(m.mode); refresh(); dirty.current = true; clock.invalidate('doppler', DOM);
-  }, [optKey]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [optKey]);
 
   const stripKey = `${rep?.dir}|${rep?.vel}|${rep?.pattern}|${rep?.none}|${rep?.acquiring}`;
   useLayoutEffect(() => {
@@ -140,7 +140,7 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
     put();
     if (typeof ResizeObserver !== 'function') return;
     return observeThenFit([rp, box], put);   // (after the observer's delivery: what it sets changes the size of a box above it)
-  }, [p.slide, stripKey, h]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [p.slide, stripKey, h]);
   useEffect(() => { dirty.current = true; clock.invalidate('doppler', DOM); }, [ovTop]);
 
   const modes = DOPPLER_MODES as { id: DopMode; label: string; short: string }[];
@@ -153,7 +153,7 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
     const el = trackRef.current;
     if (!el || typeof ResizeObserver !== 'function') return;
     return observeThenFit([el], () => { const w = el.getBoundingClientRect().width || 0; if (w && Math.abs(w - trackW) > 0.5) setTrackW(w); });   // (after the observer's delivery: what it sets changes the size of a box above it)
-  }, [!!g, trackW]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [!!g, trackW]);
   // the Tests card says the speed's usual range in words, a ruled row of the figures ("Usual speed 15 to 40", "≥30"); a slide's card keeps the gauge. (Mohammad, 25 Nov, mock Q: no bar.) The row fades with the range, and holds the last words while it does.
   const usualG = useRef<Gauge | null>(null);
   if (g) usualG.current = g;

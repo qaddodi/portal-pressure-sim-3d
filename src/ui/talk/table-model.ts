@@ -246,12 +246,16 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
   let neutral = waiting && cols.some((k) => neutralChange(k));
   for (const r of rowModels) for (const c of r.cells) if (c.kind === 'dir') { used.add(Math.sign(c.arrow)); if (c.eff) eff.add(c.eff); else if (rel && c.arrow !== 0) neutral = true; }
   const dir = (n: number) => used.has(n);
+  // (single arrows since d8cbed254: how far past normal a reading is shows in the cell's colour, amber then red, so the key says what red is.
+  //  Wording as the double arrow had it, "past the red cut-off".
+  //  A table against normal names it when a cell is red; while numbers are not in it names it anyway, the most the key can need, so the card never grows.)
+  const red = !rel && (waiting || rowModels.some((r) => r.cells.some((c) => c.rate === 'hi')));
   const against = perRow ? 'the row named under each' : refTitle;
   const upDown = (up: string, down: string) => [dir(1) ? up : '', dir(-1) ? down : ''].filter(Boolean).join(', ');
   // (the baseline is named once, after the first mark the key explains)
   const clauses = rel
     ? [[upDown('↑ higher', '↓ lower'), ' than'], [dir(0) ? '• unchanged' : '', ' from']] as const
-    : [[upDown('↑ above normal', '↓ below'), ''], [dir(0) ? '• within normal' : '', '']] as const;
+    : [[upDown('↑ above normal', '↓ below'), ''], [red ? 'a red ↑ is past the red cut-off' : '', ''], [dir(0) ? '• within normal' : '', '']] as const;
   let named = false;
   const parts = clauses.map(([text, join]) => {
     if (!text) return '';

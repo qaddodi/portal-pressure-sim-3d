@@ -1,11 +1,5 @@
 {
  "_note": "Known-red test files the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry: owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart). An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete its entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
- "tests/evgraph-labels.test.ts": {
-  "owner": "Fix red app tests (thread)",
-  "why": "The walk reports 7 graphs and calls itself vacuous; red at the integration branch tip on 13 Dec (found by the gate, not yet traced).",
-  "since": "2026-12-13",
-  "expires": "2026-12-20"
- },
  "tests/study-card.test.ts": {
   "owner": "Fix the 8 second deck-open delay (thread)",
   "why": "The paper-card render test dies in InteractControls (a store read answers undefined under the test's own module graph); red at the integration branch tip on 13 Dec before this push's change (checked with the change stashed), not yet traced.",
@@ -17,12 +11,6 @@
   "why": "tests/labels-frame-share.test.ts declares MAX_FRAMES = 20000 inline since that thread made the test deterministic (35351f9d9); the ceiling belongs in tests/budgets.json. Red at the integration branch tip on 13 Dec, not touched by the notes push.",
   "since": "2026-12-13",
   "expires": "2026-12-20"
- },
- "tests/part-state-trail.test.ts": {
-  "owner": "Rewrite notes prose as a textbook (thread), handed to Fix red app tests (thread)",
-  "why": "Asserts 'the walk found the time-lapse charts' and finds none: the hvpg talk has no baked states under node (bakedById('hvpg') is null). Red at the integration branch tip on 14 Dec with the notes change reverted (checked), not traced.",
-  "since": "2026-12-14",
-  "expires": "2026-12-21"
  },
  "tests/lapse-starts-everywhere.test.ts": {
   "owner": "Rewrite notes prose as a textbook (thread), handed to Fix red app tests (thread)",
@@ -78,24 +66,6 @@
   "since": "2026-12-16",
   "expires": "2026-12-23"
  },
- "tests/figure-dirty.test.ts": {
-  "owner": "Antigravity (b86a4db, features 3-6)",
-  "why": "Red at the integration branch tip b86a4db on 16 Dec with the Complete Book change stashed (checked), not touched by it; a file asking for page-only frames reaches the scene, likely the Stage.tsx hover change in b86a4db.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
- "tests/capture-94f3447-defects.test.ts": {
-  "owner": "Antigravity (d8cbed254, single arrows)",
-  "why": "Red at the integration branch tip b86a4db on 16 Dec with the Complete Book change stashed (checked), not touched by it; S15 key wording expects the old marks after the single-arrows change to summary tables.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
- "tests/b11-panes-2d.test.ts": {
-  "owner": "Antigravity (b86a4db, feature 6)",
-  "why": "Red at the integration branch tip b86a4db on 16 Dec with the Complete Book change stashed (checked), not touched by it; ir/CurvesView.tsx sets a padding inline (the What-If stent slider added in b86a4db).",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
  "tests/tips-width-monotone.test.ts": {
   "owner": "Add a fine TIPS width sweep test (thread), then Mohammad's ruling on the buffer",
   "why": "Red on purpose: the portal gradient rises as a TIPS widens in 12 of 17 presets (csph 6.1 to 6.3 mm +0.23 mmHg, cirr-comp, sos, pregnancy, masld-csph, svt, healthy, postprandial, ivc-web, constrictive, cirr-decomp-tips, pvt-acute). Review lane 18 ENG-05; Mohammad approved a fine sweep first and rules on the model after seeing it (keep and explain, soften the buffer's last rise, or keep with a tolerance). Cause: the hepatic arterial buffer's eighth-power term (engine HABR_FULL), shown by tests/tips-width-reversal.test.ts. Not a defect of the test; no engine change until he rules.",
@@ -108,10 +78,16 @@
   "since": "2026-12-16",
   "expires": "2026-12-30"
  },
- "tests/b12-presenter.test.ts": {
-  "owner": "Summary-table arrows change (d8cbed254), handed to the regression threads of the 16 Dec review",
-  "why": "Its summary-table test still expects the double arrow (↓↓) legend; d8cbed254 made the tables single-arrow only. Red at the integration branch tip on 16 Dec before the Esc change (checked on c2cb784d2), not traced to the test's own words.",
+ "tests/notes-blank-gate-red.test.ts": {
+  "owner": "notes layout model",
+  "why": "Its hard blank gate reads red for lobule (5 pages over 12%, ceiling 4), cause-treated (3 vs 2) and tips-candidacy (4 vs 3). Not a regression: the model reads exactly those numbers at every commit from the gate's first (a236c6d8a) to the tip ee1f2fd2a; the three ceilings were recorded lower than it ever read. Thresholds RUN_ON_SHARE and FREE_SHARE tried on all 43 talks: none fixes them without a talk (circulation) going over. The fix is the notes page-maker rebuild.  Only these three talks' cases are here (tests/notes-blank-gate-red.test.ts); the journal suite judges every other talk.",
   "since": "2026-12-16",
-  "expires": "2026-12-23"
+  "expires": "2026-12-30"
+ },
+ "tests/figure-faults-decks.test.ts": {
+  "owner": "Fix contradictions between cards and say lines (thread, 16 Dec); the next thread to touch deck words",
+  "why": "Reads 98 quantities in the talks' own words, the test wants more than 100; red at the integration branch tip since the 15 Dec prose rewrites (HEAD~150 reads 99, HEAD~250 passes), not from the say-line wording of 16 Dec (it reads card words, not say lines). Fix: re-count after the prose pass and move the floor to the number read, with a reason, or find the mentions the rewrite dropped.",
+  "since": "2026-12-16",
+  "expires": "2026-12-30"
  }
 }

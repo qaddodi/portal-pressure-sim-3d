@@ -28,7 +28,7 @@ export function samplerProblems(p: Program): string[] {
 
 // ---- (c) uniforms: present, and of the kind and length the shader declares ----
 const isNum = (v: unknown) => typeof v === 'number';
-const KINDS: Record<string, (v: any) => boolean> = {   // eslint-disable-line @typescript-eslint/no-explicit-any
+const KINDS: Record<string, (v: any) => boolean> = {
   float: isNum, int: isNum, uint: isNum, bool: (v) => typeof v === 'boolean' || isNum(v),
   vec2: (v) => v?.isVector2 === true, ivec2: (v) => v?.isVector2 === true, uvec2: (v) => v?.isVector2 === true,
   vec3: (v) => v?.isVector3 === true || v?.isColor === true, ivec3: (v) => v?.isVector3 === true, uvec3: (v) => v?.isVector3 === true,

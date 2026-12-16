@@ -27,7 +27,6 @@ import { varixGlued } from '../../../scene/procedures/copied/procedure-names.js'
 import { reduced } from '../../a11y/motion.ts';
 import { ActionRow, Button } from '../../surface/Button.tsx';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 const still = reduced;
 const EMPTY = { present: false, closed: false, glued: false, type: '—', typeOn: false, grade: '—', sev: 'ok', diam: '—', wall: '—', red: W.red.none, redOn: false, label: G.viewAria };
@@ -77,7 +76,7 @@ export function GastricView({ square, ghost = false, blur = false }: { square: n
     const t = clock.on('tween', (fr) => tick(fr.time, fr.motionDt), 0, { name: 'GastricView' });
     clock.invalidate('endo-scope', DOM);
     return () => { off(); t(); hold.current?.release(); hold.current = null; };
-  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   // a new patient lands where the model is (nothing eases across a jump)
   useEffect(() => { field.current.reset(); dirty.current = true; key.current = ''; clock.invalidate('endo-scope', DOM); }, [preset]);
   useEffect(() => { dirty.current = true; clock.invalidate('endo-scope', DOM); }, [look, square]);

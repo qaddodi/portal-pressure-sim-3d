@@ -64,7 +64,7 @@ test('the order is kept by the wire: what came up joins at the end, a panel open
   assert.match(wire, /order = \[\.\.\.order\.filter\(\(q\) => !away\.includes\(q\)\), p\]/);
   assert.match(wire, /if \(!open\.has\(p\) \|\| order\.includes\(p\)\) continue;/, 'a panel already in the order keeps its place');
   assert.match(wire, /putsAway\(p, order, surfaceModeNow\(\), fitsNow\(order\.includes\('action'\)\)\)/, 'the fit is the screen\'s (panel-place.ts fitsTogether)');
-  assert.match(readFileSync('src/ui/keys/useKeys.ts', 'utf8'), /\.\.\.escPanels\(sh\)/);
+  assert.match(readFileSync('src/ui/keys/esc-now.ts', 'utf8'), /...escPanels\(sh\)/);
 });
 
 test('Compare and Why have their own open flags: a menu opens over them, two stand together, and only a phone\'s menu still takes their place', async () => {

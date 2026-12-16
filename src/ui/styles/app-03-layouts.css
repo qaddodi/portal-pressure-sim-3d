@@ -279,7 +279,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .st-word { font-size: var(--t-body); font-weight: 600; color: var(--text-2); }
 .st-word.ok { color: var(--ok-ink); }
 .st-word.warn { color: var(--caution-ink); }
-.st-word.rev { color: color-mix(in srgb, var(--flow-reversed) 85%, var(--text)); }
+.st-word.rev { color: var(--flow-reversed-ink); }
 .st-word.bad { color: var(--danger-ink); }
 .mi-ic { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 /* The figure's own buttons (Fit, turn) ride above the sheet instead of under it. */

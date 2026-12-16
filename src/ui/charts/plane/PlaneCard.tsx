@@ -26,7 +26,7 @@ export interface PlaneCardProps {
 /** Two readings on one plane with a guideline's zones. A summary draws the slide's patients as named points; the data card draws the slide's own case as a dot that moves to each new reading, the trail of the slides before it, and the case's reading under the plot. */
 export function PlaneCard({ plane, points, ring, stops, room, height }: PlaneCardProps) {
   const card = ring !== undefined;
-  const pl = useMemo(() => (card ? toolPlane({ plane }) : planeOf(plane)), [card, JSON.stringify(plane ?? null)]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const pl = useMemo(() => (card ? toolPlane({ plane }) : planeOf(plane)), [card, JSON.stringify(plane ?? null)]);
   // the dot's way: kept between frames, started again when the trail or the plane changes
   const walk = useRef<WalkState & { key: string }>({ walk: [], armed: false, key: '' });
   const skey = JSON.stringify([plane ?? null, stops ?? null]);

@@ -15,7 +15,7 @@ import { ctxOf } from './charts-helpers.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
 ensureChartsBaked();
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 // (the chart's width on the iPhone 18 Pro Max and Pro, at the phone's one height for it, and on the Mac's column card)
 const SIZES = [[396, 'phone-portrait', 144], [360, 'phone-portrait', 144], [440, 'desktop', 0]] as const;
 

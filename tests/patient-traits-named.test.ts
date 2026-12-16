@@ -55,6 +55,8 @@ test('the rule: an unnamed trait is caught, one named on its slide or where its 
 
 test('no talk sets a patient trait its words do not name', async () => {
   const bad: string[] = [];
-  for (const id of SOURCE_IDS) bad.push(...unnamedTraits(id, (await loadSource(id)).slides as unknown as Slide[]));
+  let slides = 0;
+  for (const id of SOURCE_IDS) { const s = (await loadSource(id)).slides as unknown as Slide[]; slides += s.length; bad.push(...unnamedTraits(id, s)); }
+  assert.ok(slides > 300, `${slides} slides looked at`);
   assert.deepEqual(bad, [], bad.join('\n'));
 });

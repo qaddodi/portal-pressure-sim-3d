@@ -8,14 +8,14 @@
    Everything that changes colour or an underline eases on the app's one small duration (nothing steps). A choice is never underlined (it is told by weight, surface/Choice.tsx). tests/no-dot-pills.test.ts fails when a pill, chip, badge or dot comes back. */
 
 /* ── values and names inside a slide's words (2D .pz-val, .pz-dz, .pz-lens-t, .pz-site): bold words in their colour ── */
-.pz-val { background: none; box-shadow: none; border-radius: 0; padding-inline: 0; margin-inline: 0; text-decoration: underline 2px transparent; text-underline-offset: .16em; transition: color var(--d-small) var(--ease), text-decoration-color var(--d-small) var(--ease); }
-.pz-val.tone { transition: color var(--d-small) var(--ease), text-decoration-color var(--d-small) var(--ease); }
-/* a cut-off ({>=10 mmHg}) was an outline, this patient a fill: now the patient is bold and the rule is lighter with a fine line under it */
-.pz-val.cut { background: none; box-shadow: none; font-weight: 500; text-decoration: underline 1px color-mix(in srgb, var(--text) 45%, transparent); text-underline-offset: .2em; }
-/* the figure's highlight of a word on the slide: a rule under it that fades in (it was a ring) */
-.app.pz-hi .pz-val { background: none; box-shadow: none; text-decoration-color: color-mix(in srgb, var(--text) 55%, transparent); }
-.app.pz-hi .pz-val.tone { box-shadow: none; text-decoration-color: var(--tone); }
-.app.pz-hi .pz-val.cut { text-decoration-color: color-mix(in srgb, var(--text) 45%, transparent); }
+/* A value in a sentence is bold words in their colour and carries no underline (owner's ban on underlined words; review DES-05, 16 Dec 2026). The figure's highlight of a word (.pz-hi) is told by weight, as a choice is
+   (HUMANIZED-DESIGN.md, section 3): a hair of stroke in the word's own colour thickens its letters without moving a letter's advance, so the line never re-wraps and no number shifts. */
+.pz-val { background: none; box-shadow: none; border-radius: 0; padding-inline: 0; margin-inline: 0; -webkit-text-stroke: 0 currentColor; transition: color var(--d-small) var(--ease), -webkit-text-stroke-width var(--d-small) var(--ease); }
+.pz-val.tone { transition: color var(--d-small) var(--ease), -webkit-text-stroke-width var(--d-small) var(--ease); }
+/* a cut-off ({>=10 mmHg}) was an outline, this patient a fill: now the patient is bold and the cut-off is the lighter weight, no rule under it */
+.pz-val.cut { background: none; box-shadow: none; font-weight: 500; }
+.app.pz-hi .pz-val { background: none; box-shadow: none; -webkit-text-stroke-width: .035em; }
+.app.pz-hi .pz-val.tone { box-shadow: none; }
 .pz-term.pz-lens-t { display: inline; padding: 0; margin: 0; border-radius: 0; background: none; box-shadow: none; }
 .app.pz-hi .pz-term.pz-lens-t { box-shadow: none; }
 .pz-dz { padding-inline: 0; margin-inline: 0; border-radius: 0; background: none; box-shadow: none; }

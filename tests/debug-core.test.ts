@@ -12,8 +12,8 @@ import { isPreview } from '../src/ui/debug/gate.ts';
 import { LIMITS, WORDS_MIN_PX, TITLE_RATIO } from '../src/ui/debug/limits.ts';
 
 // The copied files are plain JS, so their defaults are typed narrowly; the tests pass the loose objects the tools pass.
-const buildRun = buildRunJs as (o: Record<string, unknown>) => any; // eslint-disable-line @typescript-eslint/no-explicit-any
-const finding = findingJs as (o: Record<string, unknown>) => any; // eslint-disable-line @typescript-eslint/no-explicit-any
+const buildRun = buildRunJs as (o: Record<string, unknown>) => any;
+const finding = findingJs as (o: Record<string, unknown>) => any;
 
 const dir = new URL('../src/ui/debug/core/', import.meta.url);
 

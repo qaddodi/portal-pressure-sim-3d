@@ -77,7 +77,6 @@ function ParamCurveCard({ tool, slide = null, live = null, fpOf, run, id, height
     let on = true;
     kept(key, () => curveWork(t, slide, run ?? engineRun(slide), fpOf)).then((w) => { if (on && w) setWork(w); }, () => undefined);
     return () => { on = false; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, !!slide, pending]);
 
   const goal = useMemo(() => goalOf(t, work?.s ?? null, slide, live), [t, work, slide, live]);
@@ -137,7 +136,6 @@ function CourseCard({ tool, slide = null, run, id, height, room }: CardProps) {
     // (the course is drawn on the patient the slide describes, a fresh model: it does not wait for the slide's own state)
     kept(key, () => courseWork(t, run ?? engineRun(slide))).then((s) => { if (on && s) setSer(s); }, () => undefined);
     return () => { on = false; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   const [label, setLabel] = useState('A course over the days');
   return (

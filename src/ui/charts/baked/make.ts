@@ -20,7 +20,7 @@ import { encodeResults, type BakedDeck, type BakedState } from './store.ts';
 import { bakeNotesDeck, historyEngine } from './notes-make.ts';
 import type { NotesDeck } from './notes.ts';
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 
 /** The engine's 'sequence' on this thread (the client's, in node): each step's seqStep, from `base` when one is given. One core, kept for the whole bake. */
 export function nodeEngine() {

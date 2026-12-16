@@ -6,7 +6,6 @@ import * as C from './course-pure.generated.js';
 import type { CurveTool, Goal } from './frame.ts';
 import { hvpgBesideStent } from '../../../engine/hv-flag.ts';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 export type Fp = Record<string, number | null | undefined> & { at?: { P?: ArrayLike<number> }; varixAir?: unknown };
 /** One state the worker worked out (a 'seqStep'): the fingerprint, and what a later run can start from. */

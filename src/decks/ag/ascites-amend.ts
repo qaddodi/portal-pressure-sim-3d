@@ -1,7 +1,7 @@
 // The 3D app's amendments to the copied ascites deck (the copy stays the 2D deck character for character; these are applied when it loads, by slide id, and tests/ascites-deck-agree.test.ts
 // holds each one and fails if a re-copy moves the words it anchors on). Each makes a slide agree with itself: a card and its chart measure the same thing, a colour means what it says.
 
-type Loose = Record<string, any>;   // eslint-disable-line @typescript-eslint/no-explicit-any
+type Loose = Record<string, any>;
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
 /** What each amendment says, kept apart so the test can read them. */

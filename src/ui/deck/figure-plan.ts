@@ -175,7 +175,6 @@ export function figurePlan(s: CopiedSlide): FigurePlan {
     if (organ) organs.set(organ, t.tone);
     const r = resOf(t); if (r) res.set(r, t.tone);
   }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const marksIn = list<unknown>((s.marks ?? s.mark) as unknown).filter((m): m is Record<string, any> => !!m && typeof m === 'object');
   // a mark that names the caudate lobe points at it, so the lobe is drawn whether or not the line says its name
   for (const m of marksIn) if (m.organ === 'caudate' && !organs.has('caudate') && !organs.has('caudate-lobe')) organs.set('caudate', TARGETS_FIG.caudate!.tone);

@@ -165,7 +165,6 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
       hostEl.toggleAttribute(WAITING_ATTR, !!frame.pending);
       if (!frame.pending) hostEl.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true }));
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [w, fit, look, type, device, ...deps]);
 
   // a live chart between renders: the newest build, at the newest numbers, on the clock (the same box, look and type; a new one of those re-runs the effect above first)
@@ -177,14 +176,16 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
     return () => clock.cancel(id);
   }, [every, w, fit, look, type, tag]);
 
+  // The numbers beside the picture, for a screen reader (table.ts): the image role would hide them, so they are its sibling, out of the way, never in the Tab order.
+  // (Every hook is called before the paper branch below returns: a hook after an early return changes the hook count if `env.print` ever changes for a mounted chart.)
+  const rows = useMemo(() => [...(table?.rows ?? []), ...(readings ?? []).map((r) => [r[0], r[1]])], [table, readings]);
+
   // On paper (rendered to markup, no effect runs): the frame the card would draw, at the print width, as one SVG picture, in the light look throughout (a monitor's bedside black too: paper-ink.ts).
   if (env?.print) {
     const pw = env.print.w, frame = paperCapped(build({ w: pw, pal: paperPalette(paletteOf(look)), type: chartType(device), look, fit: 1, still: true, paper: true }), pw, env.print.tall);
     // (the card's own drawing: its rounded corners, its words at the card's sizes, so nothing on paper looks worse than in the app; svg.ts)
     return frame.shapes.length ? <div data-print-chart="" dangerouslySetInnerHTML={{ __html: frameSvg(frame, `p${uid.replace(/\W+/g, '')}`, name) }} /> : null;
   }
-  // The picture is one image with a sentence; its numbers are in a hidden table beside it (table.ts): the image role would hide them from a screen reader, so the table is its sibling, out of the way, never in the Tab order.
-  const rows = useMemo(() => [...(table?.rows ?? []), ...(readings ?? []).map((r) => [r[0], r[1]])], [table, readings]);
   return (
     <>
       <div ref={host} data-chart="" className={className} role="img" aria-label={label} style={{ position: 'relative', width: '100%' }} />

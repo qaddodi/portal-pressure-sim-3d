@@ -8,7 +8,7 @@ import './chrome-3d.css';
 import './menu-motion.css';
 import './tap-cells.css';
 import { restoreFocus } from './talk-focus.ts';
-import { wireTalkHistory } from './talk-history.ts';
+import { wireTalkHistory } from './talk-history-wire.ts';
 import { DeckUiSlot } from './DeckUiSlot.tsx';
 import { useUi } from '../ui-store.ts';
 import { useShell, LENS_IDS, anyShellPanel } from './store.ts';
@@ -104,7 +104,6 @@ function useFreeCamera() {
     // (the screen changed (size, the phone turned): the figure is fitted again; a card or a sheet alone only pans it, never zooms it out (owner, 20 Nov))
     const screen = `${vp.w}x${vp.h}:${thumb}`, refit = screen !== lastScreen.current; lastScreen.current = screen;
     if (!entered.current) { entered.current = true; showView(useShell.getState().view); } else sceneApi.setRoom(room, undefined, false, refit);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, vp, thumb, testsPlace, caseUp, caseCut, panels]);
   useEffect(() => {
     if (mode !== 'free' || vp.w <= 0 || !entered.current) return;
@@ -118,7 +117,6 @@ function useFreeCamera() {
       if (r.w > 0 && r.h > 0) sceneApi.setRoom(r);
     }, 700);
     return () => clock.cancel(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, vp, testsPlace, probe, onBody]);
   const seen = useRef(refit);
   useEffect(() => { if (refit !== seen.current) { seen.current = refit; sceneApi.refit(); } }, [refit]);

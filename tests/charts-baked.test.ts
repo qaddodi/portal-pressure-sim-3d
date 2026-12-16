@@ -15,7 +15,7 @@ import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
 ensureChartsBaked();
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 const decks = await allCopiedDecks();
 const toolOf = (s: Any) => (s.tool ?? {}) as Any;
 /** An engine that never answers: whatever is returned, it did not come from the worker. */

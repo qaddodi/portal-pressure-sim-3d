@@ -10,7 +10,6 @@ import {
   type PathLayout, type PathOpts,
 } from './model.ts';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 const mul = (c: Rgba | undefined, a: number | undefined): Rgba | undefined => (c && a !== undefined && a < 1 ? [c[0], c[1], c[2], c[3] * a] : c);
 
 /** A closed outline of corner points with each corner rounded (path-cards.js roundedPath: at most half of either side), the Q corners cut into segments: [x0, y0, x1, y1, …]. */

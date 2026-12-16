@@ -2,7 +2,7 @@
 // pinched where the engine says (the waist mid stent, the end stenosis at the portal or the hepatic-vein end), and in only while the shunt is as wide as a stent (stentOpen: D >= 3 mm), eased in and out.
 // The vessel itself narrows with it (the `narrow` attribute of the vessel's shader), so the lumen's colour shows the pinch exactly where the wires pinch. Rebuilt only when the stent's shape changes
 // (an edit, a patient), never per frame; `update` only eases the amount.
-import { Color, BufferAttribute, type BufferGeometry, CatmullRomCurve3, Group, Mesh, Vector3 } from 'three';
+import { Color, BufferAttribute, type BufferGeometry, Group, Mesh, type Vector3 } from 'three';
 import type { CelShared } from '../../materials/cel.ts';
 import type { Palette } from '../../palette.ts';
 import { NETWORK_BY_ID, radiusOf, widthPx } from '../../vessels/network.ts';
@@ -15,6 +15,7 @@ import { DEVICE_SIDES, WIRE_SIDES, mergeTubes } from '../tube-rings.ts';
 import { rawColor } from '../../materials/cel.ts';
 import { bareHalfWidths, STENT_CHAMPAGNE, STENT_GLASS, STENT_FRONT_ALPHA, STENT_GOLD_ALPHA, stentCircuitLook } from './stent-look.ts';
 import { buildStent, RING_STEPS, WIRE_MAX_R, type StentPaths, type StentSpec } from './stent-build.ts';
+import { stentCourse, type StentCourse } from './tips-course.ts';
 import { EDGES, STENT_SITES } from '../../../engine/hales/portal/topology.js';
 import { endOf, endSiteOf, geomOf, kindOf, waistSpan } from '../../../engine/hales/portal/stent-geom.js';
 import { STENT_DEPLOY_MS, STENT_RETRACT_MS, stentDeploy } from './stent-deploy.ts';
@@ -62,7 +63,9 @@ export class StentDevice {
   private dq = 8;
   private geom: StentSpec['geom'] | null = null;
   private lastR = 0;
-  private readonly curve: CatmullRomCurve3;
+  /** the path the stent is drawn on: the shunt's own course, and for the TIPS on along its vein to the engine's end (tips-course.ts) */
+  private readonly course: StentCourse;
+  /** the shunt's own length (its tube and the Circuit's lane are this long) */
   private readonly L: number;
   private readonly fitOf: VesselFit;
   private vessel: VesselObject | null = null;
@@ -72,9 +75,9 @@ export class StentDevice {
   constructor(id: 'TIPS' | 'DIPS', shared: CelShared) {
     this.id = id;
     this.fitOf = vesselFit(id);
-    const pts = this.fitOf.pts.map((p) => new Vector3(...p));   // (the vessel's own drawn course: its depth, not the tier's)
-    this.curve = new CatmullRomCurve3(pts, false, 'centripetal');
-    this.L = this.curve.getLength();
+    // (the vessel's own drawn course: its depth, not the tier's)
+    this.course = stentCourse(id, this.fitOf.pts);
+    this.L = this.course.Ls;
     const empty = mergeTubes([], WIRE_RADIAL);
     this.graft = new DeviceObject(empty.clone(), 'graft', shared, { px: 0.8, order: 1, spec: 0, shadow: 1, depthTested: true }, stentGraftEdge);
     this.graft.setGlass(STENT_GLASS.fill, STENT_GLASS.rim);
@@ -107,14 +110,25 @@ export class StentDevice {
     const geom = geomOf(params, this.id, kind) as StentSpec['geom'];
     const site = (STENT_SITES as Record<string, number>)[endSiteOf(params, this.id) as string] ?? STENT_SITES.distal;
     const R = Math.max(1.2 / UNITS_PER_SCENE, radiusOf(widthPx(edge as never, Math.max(dMm, 1))) - 0.25 / UNITS_PER_SCENE);
-    const A = Math.max(0.01, this.L - 2 * INSET), curve = this.curve, L = this.L;
+    const c = this.course, A = this.armA(), L = c.L, tube = R + 0.25 / UNITS_PER_SCENE;
     return {
-      at: (a, out) => curve.getPointAt(Math.min(1, Math.max(0, (INSET + a) / L)), out),
-      tan: (a, out) => curve.getTangentAt(Math.min(1, Math.max(0, (INSET + a) / L)), out),
+      at: (a, out) => c.curve.getPointAt(Math.min(1, Math.max(0, (INSET + a) / L)), out),
+      tan: (a, out) => c.curve.getTangentAt(Math.min(1, Math.max(0, (INSET + a) / L)), out),
       A, R, lenCm: 8, geom, s: endOf(params, this.id) as number, site, covered: true,
-      fit: (a) => this.fitOf.at(Math.min(1, Math.max(0, (INSET + a) / L))),
+      // (the shunt's part of a stent carried on past it: what the engine's shape, the bare stretch and the labels' sites are shares of)
+      shuntA: Math.max(0.01, this.L - 2 * INSET),
+      fit: (a) => {
+        const s = INSET + a, own = this.fitOf.at(Math.min(1, Math.max(0, s / c.Ls))), v = c.veinR(s);
+        // (in the vein the lumen is the vein's, never wider than the stent: where the shunt's tube ends buried in it, the wider of the two)
+        return v === null ? own : Math.max(own, Math.min(1, v / tube));
+      },
     };
   }
+
+  /** The stent's length along its path (scene units): 2 units in from the shunt's portal end; at the far end 2 in from the shunt's end, or, carried on along its vein, to where the engine ends it. */
+  private armA(): number { return Math.max(0.01, this.course.vein ? this.course.L - INSET : this.course.L - 2 * INSET); }
+  /** The shunt's own part of that path: the waist, the end stenosis and the Doppler sites are shares of this one (the probe and the labels sit on the shunt's tube). */
+  private ownA(): number { return Math.max(0.01, this.L - 2 * INSET); }
 
   /** The engine's newest frame and the patient's params: in or out, and the shape. Returns true when something changed that needs a frame. */
   sync(frame: Frame | null, params: Params | null, instant = false): boolean {
@@ -188,8 +202,8 @@ export class StentDevice {
     if (!nar) return;
     for (let i = 0; i < nar.count; i++) {
       const a = uv.getX(i) * this.L - INSET;
-      if (a < 0 || a > spec.A) { nar.setX(i, 0); continue; }
-      const f = (a / spec.A) * (p.profile.length - 1), i0 = Math.min(p.profile.length - 2, Math.floor(f)), r = p.profile[i0]! + (p.profile[i0 + 1]! - p.profile[i0]!) * (f - i0);
+      if (a < 0 || a > (spec.shuntA ?? spec.A)) { nar.setX(i, 0); continue; }
+      const f = (a / (spec.shuntA ?? spec.A)) * (p.profile.length - 1), i0 = Math.min(p.profile.length - 2, Math.floor(f)), r = p.profile[i0]! + (p.profile[i0 + 1]! - p.profile[i0]!) * (f - i0);
       nar.setX(i, 1 - r);
     }
     nar.needsUpdate = true;
@@ -224,9 +238,9 @@ export class StentDevice {
   waistMark(a: Vector3, b: Vector3): { r: number; shown: number } | null {
     const g = this.geom;
     if (!g || !this.paths) return null;
-    const sp = waistSpan(g) as { a1: number; b1: number }, A = Math.max(0.01, this.L - 2 * INSET);
-    this.curve.getPointAt(Math.min(1, Math.max(0, (INSET + sp.a1 * A) / this.L)), a);
-    this.curve.getPointAt(Math.min(1, Math.max(0, (INSET + sp.b1 * A) / this.L)), b);
+    const sp = waistSpan(g) as { a1: number; b1: number }, A = this.ownA(), c = this.course;
+    c.curve.getPointAt(Math.min(1, Math.max(0, (INSET + sp.a1 * A) / c.L)), a);
+    c.curve.getPointAt(Math.min(1, Math.max(0, (INSET + sp.b1 * A) / c.L)), b);
     return { r: this.lastR, shown: this.amount * Math.min(1, Math.max(0, ((g.red || 0) - 0.004) / 0.03)) };
   }
 
@@ -235,10 +249,10 @@ export class StentDevice {
   waistAxis(out: Vector3[]): boolean {
     const g = this.geom;
     if (!g || !this.paths || out.length < 2) return false;
-    const sp = waistSpan(g) as { a1: number; b1: number }, A = Math.max(0.01, this.L - 2 * INSET), k = out.length - 1;
+    const sp = waistSpan(g) as { a1: number; b1: number }, A = this.ownA(), c = this.course, k = out.length - 1;
     for (let i = 0; i <= k; i++) {
       const at = sp.a1 + (sp.b1 - sp.a1) * (i / k);
-      this.curve.getPointAt(Math.min(1, Math.max(0, (INSET + at * A) / this.L)), out[i]!);
+      c.curve.getPointAt(Math.min(1, Math.max(0, (INSET + at * A) / c.L)), out[i]!);
     }
     return true;
   }

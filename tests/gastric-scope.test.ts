@@ -36,9 +36,7 @@ test('the Sarin type is what the model has: the fundal varix alone is IGV1, with
 
 test('the type is read from the model\'s two varices, not a preset flag: splenic vein thrombosis (no isolatedGV flag) reads IGV1, as in the clinic', () => {
   for (const id of ['svt', 'gastric-varix']) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const e: any = new Engine(); e.loadPreset(id); e.settle();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const m: any = computeMetrics(e);
     assert.equal(gastricType(m), 'IGV1', `${id}: ${m.gastricVarix.d.toFixed(1)} mm fundal, esophageal ${m.varix.present}`);
     assert.equal(siteOf({ metrics: m, params: e.params }), 'gas', `${id}: the scope opens in the stomach`);

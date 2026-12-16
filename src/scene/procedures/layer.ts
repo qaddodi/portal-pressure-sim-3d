@@ -2,6 +2,7 @@
 // objects, plays the 2D app's own choreography on the clock (`procFrame(kind, t)`, proc-anim.js: the same times, the same steps), and draws what that says. Nothing here is a loop of its own:
 // `update(now)` is called from the scene's frame and answers whether it needs another.
 import { liveShapeVersion } from '../vessels/live-shape.ts';
+import { publishProcedure } from '../../shared/procedure-state.ts';
 import { Group, type Vector3 } from 'three';
 import type { VesselObject } from '../vessels/vessel-object.ts';
 import { inVesselPass } from '../compositor.ts';
@@ -353,7 +354,7 @@ export class ProcedureLayer {
     const from = o.from ?? 0, to = o.to ?? spec.T.end;
     this.endReplaced();   // (one run on the figure: whatever stood there is stopped first, so its runner gives back the camera, the owner and the marks)
     this.run = { kind, t: from, t0: now, from, to, speed: o.speed ?? 1, rec: { ...this.frame } as Rec, onEnd: o.onEnd, onStop: o.onStop, onFrame: o.onFrame, keep: !!o.keep, pauseUntil: 0 };
-    this.dirty = true;
+    this.dirty = true; this.publish();
   }
 
   /** A procedure is on the figure: a run or a driven step is going, or a catheter stands out (the deck's HVPG states, a held last frame). The flow marks are quiet while it is. */
@@ -366,14 +367,14 @@ export class ProcedureLayer {
     this.endReplaced();
     const from = o.from ?? 0;
     this.step = { kind, clk: makeStepClock(from), rec: { ...this.frame } as Rec, arrived: true, rewind: false, pauseUntil: 0, moved: true, keep: !!o.keep, onFrame: o.onFrame, onArrive: o.onArrive, onEnd: o.onEnd, onStop: o.onStop };
-    this.dirty = true;
+    this.dirty = true; this.publish();
   }
   /** Run the driven procedure to a stop (forward at the sequence's pace, back a little faster; `rush` plays the rest out fast). A goal behind turns it round over FLIP_MS. */
   aimAt(goal: number, rush = false): boolean {
     const s = this.step;
     if (!s) return false;
     aimClock(s.clk, goal, rush);
-    s.rewind = goal <= 0; s.arrived = landed(s.clk) && !s.rewind; this.dirty = true;
+    s.rewind = goal <= 0; s.arrived = landed(s.clk) && !s.rewind; this.dirty = true; this.publish();
     return true;
   }
   /** Hold the driven procedure still until `until` (ms on the scene's clock): the camera is on its way to the step's shot, and no step starts with the camera moving (2D `still`). */
@@ -388,7 +389,7 @@ export class ProcedureLayer {
   /** End the move: clear the devices (or leave the last frame up with `keep`). */
   stop(keep = false): void {
     const r = this.run, d = this.step;
-    this.run = null; this.step = null;
+    this.run = null; this.step = null; this.publish();
     if (!keep) this.clear(LEAVE_MS);
     r?.onStop?.(); d?.onStop?.();   // (after the run is gone, so a runner that stops again from here finds nothing to stop)
   }
@@ -397,7 +398,7 @@ export class ProcedureLayer {
   private endReplaced(): void {
     const r = this.run, d = this.step;
     if (!r && !d) return;
-    this.run = null; this.step = null;
+    this.run = null; this.step = null; this.publish();
     r?.onStop?.(); d?.onStop?.();
   }
 
@@ -436,6 +437,13 @@ export class ProcedureLayer {
   get loopOnly(): boolean { return this.ringOnly; }
   private ringOnly = false;
   update(now: number): boolean {
+    const moving = this.advance(now);
+    this.publish();   // (what the frame left, for the page's cards: shared/procedure-state.ts)
+    return moving;
+  }
+  /** Tell the page what is on the figure (it must not reach into the scene to ask). */
+  private publish(): void { publishProcedure(this.playing, this.driven); }
+  private advance(now: number): boolean {
     this.ringOnly = false;
     const dt = this.lastTick < 0 ? 16 : Math.min(clock.hitchCap(100), now - this.lastTick); this.lastTick = now;
     // (a vessel the device lies in was drawn at another shape: the device is laid again on it, so a shunt that curves as it fills carries its catheter and column with it)

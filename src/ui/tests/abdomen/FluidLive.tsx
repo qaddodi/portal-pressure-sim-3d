@@ -22,10 +22,10 @@ export function FluidLive({ on = true }: { on?: boolean }) {
   const wasOn = useRef(on);
   let shown = inputs;
   if (on && !wasOn.current) { c.restart(); shown = read() ?? c.last ?? inputs; }
-  useEffect(() => { wasOn.current = on; if (on && c.last) setInputs(c.last); }, [on]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { wasOn.current = on; if (on && c.last) setInputs(c.last); }, [on]);
   // (every frame the engine makes, on or off: a new patient's frame must start the easing over even where the card looks at no frame between)
-  useEffect(() => onFrame((f) => c.note(f)), []);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => onFrame((f) => c.note(f)), []);
   const frames = useEngine((s) => (on ? s.frames : 0));
-  useEffect(() => { if (!on) return; const n = read(); if (n) setInputs(n); }, [frames, on]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!on) return; const n = read(); if (n) setInputs(n); }, [frames, on]);
   return <FluidCard inputs={shown} params={paramsNow()} window forces live />;
 }

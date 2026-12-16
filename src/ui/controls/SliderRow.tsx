@@ -149,7 +149,7 @@ export function SliderRow(props: SliderRowProps) {
   };
   // while − and + are open they are a layer (surface/layers.ts): Esc folds them first, whatever has the focus (the value button, a step, the range, or the page, where Safari leaves it after a tap),
   // and neither the card or sheet under them nor a talk hears that Esc. They keep that one key; the arrows stay the range's.
-  useEffect(() => (steps ? openLayer({ id: 'slider-steps', keeps: escOnly, close: () => fold('esc') }) : undefined), [steps]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => (steps ? openLayer({ id: 'slider-steps', keeps: escOnly, close: () => fold('esc') }) : undefined), [steps]);
   const style = { '--p': frac(v), ...(start != null ? { '--s': frac(start) } : null) } as CSSProperties;
   return (
     <div className={`sl-row${className ? ` ${className}` : ''}`} data-dim={dim || undefined} data-ctl={id}>

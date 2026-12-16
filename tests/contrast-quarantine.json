@@ -1,0 +1,11 @@
+{
+ "_note": "What the contrast walk (scripts/contrast-pairs.mjs) cannot judge, and nothing else. The 24 pairs read for the first time on 16 Dec 2026 (review COL-03: the figure labels' reversed and alert inks, and the level name's ink) were all brought to 4.5:1 the same day, lightness only, hue kept (the labels read the look table's ink twins, `--site-ink` and `--albumin-ink` with their own shares per look in theme-tokens.js), so `failing` is empty and stays empty: FROZEN (scripts/frozen.mjs), names only leave. `unjudged` lists the three inks that are any colour at run time (set per card or per number, so no sheet gives them one value); each reason names where it is set.",
+ "owner": "Colour lane COL-03 (the pair inventory); the palette is Mohammad's",
+ "since": "2026-12-16",
+ "failing": [],
+ "unjudged": {
+  "c-ink": "the custom tone of a figure label is any colour a slide gives it (--cl-tone, scene/labels/figure-cards.ts); its eight fixed tones are read and judged",
+  "vc": "a printed number wears its series ink, set per number at run time (ui/text/series-tone.ts)",
+  "lb-vtint": "a reading is tinted by the value it shows, set per reading at run time (scene/labels/roll.ts)"
+ }
+}

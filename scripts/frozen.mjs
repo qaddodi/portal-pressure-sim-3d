@@ -17,6 +17,9 @@ export const FROZEN = [
   'tests/tap-size-baseline.json',   // controls under 44 touch / 36 mouse, and by how much (tests/tap-size.test.ts)
   'tests/unreachable-allow.json',   // files under src/ that src/entry.ts cannot reach and that stay on purpose (scripts/reachability.mjs, the lint's reachability rule; dead-code audit 3 Dec)
   'tests/contrast-baseline.json',   // text colours under 4.5:1 on a ground, per look (scripts/contrast-pairs.mjs; review 4 Dec, C-17)
+  'tests/contrast-quarantine.json', // text colours the contrast walk read for the first time on 16 Dec and the inks it cannot judge, with an owner (scripts/contrast-pairs.mjs judgeContrast; review COL-03)
+  'tests/card-words-ceiling.json',  // the most running words a slide's card carries (tests/card-words.ts); only comes down
+  'tests/walk-count-baseline.json', // test files that walk decks without asserting how many (tests/walk-count.ts); names only leave
   'tests/budgets.json',            // every ceiling a test tolerates (counts, shares, ms, files, degrees), read by tests through tests/budgets.ts; tests/budgets-not-inline.test.ts fails on one declared inline (review 5 Dec, daab307cf raised three to get green)
   // (audit 10 Dec, 5.2: allowances the lint and tests read were not frozen, so a thread could raise them by hand; lint-allow.json and lint-long-lines.json left on 13 Dec: the lint now judges the lines a branch changes, scripts/touched-lines.mjs)
   'scripts/boot-budget.json',       // wire bytes a first visit downloads (scripts/boot-bytes.mjs): budgetKb only comes down

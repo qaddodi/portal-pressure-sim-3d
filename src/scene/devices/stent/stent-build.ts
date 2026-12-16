@@ -26,6 +26,10 @@ export interface StentSpec {
   fit?(a: number): number;
   /** a covered stent (the TIPS and DIPS: Viatorr) has a bare stretch at its portal end; false is open cells end to end */
   covered: boolean;
+  /** the length of the stent's own part, when the stent runs on past the shunt's course (the TIPS carried along its vein to the cava, tips-course.ts):
+      the bare stretch, the waist, the end stenosis and the Doppler's three sites are shares of it (the labels and the probe sit on the shunt's tube),
+      and past it the stent is a plain sleeve at full width; `A` when absent */
+  shuntA?: number;
 }
 
 export interface StentPaths {
@@ -71,14 +75,15 @@ const tmpC = new Vector3(), tmpN1 = new Vector3(), tmpN2 = new Vector3(), tmpT =
 export function buildStent(spec: StentSpec): StentPaths {
   const { A, R } = spec;
   const u = R / 12;   // the mocks' unit: a twelfth of the lumen's half width
-  const share = (a: number): number => lumenShare(spec, Math.min(1, Math.max(0, a / A)));
+  const own = spec.shuntA ?? A;   // (the shunt's part of the path: where the engine's shape is laid)
+  const share = (a: number): number => lumenShare(spec, Math.min(1, Math.max(0, a / own)));
   // (the stent lies INSIDE its vessel: at 0.9 of the lumen there, less the thickest thing drawn on it (the gold band), so no wire or edge reaches the wall at any tilt, bend or end)
   const wr = Math.min(Math.max(0.0012, 0.05 * R), WIRE_MAX_R);
   const radius = (a: number): number => { const lumen = R * share(a) * (spec.fit ? Math.max(0.2, spec.fit(a)) : 1); return Math.max(0.2 * lumen, 0.9 * lumen - 2.4 * wr); };
   const profile = new Float32Array(PROFILE_N);
-  for (let i = 0; i < PROFILE_N; i++) profile[i] = share((i / (PROFILE_N - 1)) * A);
+  for (let i = 0; i < PROFILE_N; i++) profile[i] = share((i / (PROFILE_N - 1)) * own);
 
-  const bare = spec.covered ? bareOf(A, spec.lenCm) : A;
+  const bare = spec.covered ? bareOf(own, spec.lenCm) : A;
   const covered = spec.covered && bare > 0.5 * u && bare < A - 4 * u;
   const SB = covered ? bare : A;
   const BOW = 1.5 * u;

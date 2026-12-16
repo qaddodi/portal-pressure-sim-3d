@@ -8,6 +8,7 @@ import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf, viewAt, lastSlideShot } from '../src/ui/deck/presenter-machine.ts';
 import { maxPages, sentences } from '../src/ui/cards/pages.ts';
+import { cardChars, overCeiling } from './card-words.ts';
 import { SPLIT_PAGES, partId, amendSplitPages, splitExtra, SPLIT_TITLES } from '../src/decks/overlay.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { AG_LOADERS } from '../src/decks/ag/raw.ts';
@@ -21,22 +22,26 @@ import type { CopiedDeck } from '../src/decks/hp/types.ts';
 
 const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('no card of any slide of any talk can page: the most pages a card of every stop and beat of every deck can have is one (the title and the quick check are not slides)', async () => {
-  let looked = 0;
+test('no card of any slide of any talk can page: only the title card and the quick check have more than one page (the function that says so)', () => {
+  assert.equal(maxPages('title'), 2);
+  assert.equal(maxPages('check', 4), 4);
+  for (const id of ['teach', 'visual', 'case', 'ladder', 'table']) assert.equal(maxPages(id, 9), 1, `${id}: a slide's card never pages`);
+});
+
+// (16 Dec review TEST-01: this test used to assert `maxPages(...) === 1` for every beat of every deck, but maxPages returns 1 for every card that is not the title or the check, so no card of any length could fail it.
+// Node cannot measure a card; what it can hold is the length: no slide carries more running words than the longest card the headless paging walk has found fitting, and the cut table names real slides.)
+test('no slide of any talk carries more running words than the longest card a headless paging walk found fitting, and every cut names a slide that exists and is cut', async () => {
+  const ceiling = JSON.parse(src('tests/card-words-ceiling.json')).chars as number;
+  const rows: { where: string; chars: number }[] = [];
   for (const { id } of UI.decks) {
-    const deck = (await loadBuiltin(id))!, stops = stopsOf(deck), shot = lastSlideShot(stops);
-    stops.forEach((st, stop) => {
-      if (st.kind !== 'slide') return;
-      for (let beat = 0; beat < st.beats; beat++) {
-        const v = viewAt(stops, { stop, beat }, shot);
-        if (v.words === 'title' || v.words === 'check') continue;
-        const items = v.words === 'visual' ? v.slide?.table?.of.length ?? 0 : 0;
-        assert.equal(maxPages(v.words, items), 1, `${id}/${st.slide.id} beat ${beat}: a ${v.words} card that can page`);
-        looked++;
-      }
-    });
+    const deck = (await loadBuiltin(id))!;
+    for (const st of stopsOf(deck)) if (st.kind === 'slide') rows.push({ where: `${id}/${st.slide.id}`, chars: cardChars(st.slide) });
   }
-  assert.ok(looked > 400, `${looked} cards looked at`);
+  assert.ok(rows.length > 500, `${rows.length} slides looked at`);
+  assert.deepEqual(overCeiling(rows, ceiling).slice(0, 8), [], 'a slide whose card carries more words than any card the paging probe has passed: run scripts/paging-probe.mjs on it and cut it into slides (decks/overlay.ts SPLIT_PAGES), do not raise the ceiling');
+  assert.ok(Math.max(...rows.map((r) => r.chars)) > ceiling - 40, 'the ceiling is within 40 characters of the longest card (a ceiling far above every card is no ceiling: lower tests/card-words-ceiling.json)');
+  const names = new Set(rows.map((r) => r.where));
+  for (const key of Object.keys(SPLIT_PAGES)) assert.ok(names.has(key), `SPLIT_PAGES names ${key}, which is no slide of any talk`);
 });
 
 test('the slide cards carry no page counter, and the layer asks for no page of them', () => {

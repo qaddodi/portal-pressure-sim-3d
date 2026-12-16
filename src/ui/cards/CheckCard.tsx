@@ -71,7 +71,6 @@ export function CheckCard({ deck, page = 0, pages = 1 }: { deck: Deck; page?: nu
       const dy = dys[i] ?? 0;
       if (dy && typeof e.animate === 'function') e.animate(stillFrames([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], !glide.travel), { duration: glide.ms, easing: ARRIVE_CSS });
     });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   return (

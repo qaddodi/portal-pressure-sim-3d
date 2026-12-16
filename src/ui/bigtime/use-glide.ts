@@ -16,7 +16,7 @@ export function useGlide(target: readonly [number, number], snap: boolean, ms = 
     A.to(target[0], { ms, curve: easeArrive }); B.to(target[1], { ms, curve: easeArrive });
     const off = clock.on('tween', () => { setV([A.value, B.value]); if (!A.moving && !B.moving) off(); }, 5, { name: 'use-glide' });
     return off;
-  }, [target[0], target[1], snap, ms]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [target[0], target[1], snap, ms]);
   useEffect(() => () => { a.current?.dispose(); b.current?.dispose(); }, []);
   return v;
 }

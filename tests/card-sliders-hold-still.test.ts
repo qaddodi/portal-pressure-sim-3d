@@ -11,7 +11,6 @@ import type { Env } from '../src/ui/action/read.ts';
 import { aboutLead, aboutNotes, blockOrder, blocksThatMoveSliders, hasSlider, layoutOf, variableBlocks } from '../src/ui/action/card-order.ts';
 import { frameByIds } from './frame-by-id.ts';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type J = any;
 const fx: J = JSON.parse(readFileSync('tests/fixtures/actions-2d.json', 'utf8'));
 const read = (f: string) => readFileSync(f, 'utf8');

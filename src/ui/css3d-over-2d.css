@@ -3,13 +3,19 @@
    same specificity wins by order. A rule that is new in 3D lives here too. Folding these into src/ui/styles is a later, visual-checked step. */
 
 /* ── app-04-presenter.css ── */
-.pz-kick { display: flex; align-items: center; gap: .55em; font: var(--caps-w) var(--s-cap)/1.2 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: color-mix(in srgb, var(--site, var(--text-3)) 76%, var(--text));   /* (the level name is words: its ink is the level colour drawn toward the text colour so it reads 4.5:1 on every look; the audit measured Sinusoidal at 4.26) */ }
-.pz-site { align-self: flex-start; display: inline-flex; align-items: center; gap: .45em; margin-bottom: -.15em; padding: .2em .6em; border-radius: var(--r-pill); font: 600 max(12px, calc(var(--s-cap) * .75))/1.1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; white-space: nowrap; color: color-mix(in srgb, var(--site) 66%, var(--text)); background: color-mix(in srgb, var(--site) 13%, transparent); }
-.pz-sitetab { position: absolute; top: 0; left: 0; z-index: 1; height: var(--pz-tabh); display: flex; align-items: center; padding: 0 calc(var(--pz-tabh) * .55) 0 calc(var(--pz-tabh) * .55 - .05em); border-radius: var(--pz-tab-ro, 0px) 0 calc(var(--pz-tabh) * .5) 0; background: color-mix(in srgb, var(--site) 16%, transparent); font: var(--caps-w) var(--pz-tabf)/1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; white-space: nowrap; color: color-mix(in srgb, var(--site) 66%, var(--text)); pointer-events: none; user-select: none; }
+/* A level's name in words (kicker, pill, tab, the tab's second half): the level colour (--site) mixed toward the text by the look's share (--site-k, 66 % and Soft's 55 %: 4.5:1 on every card and the page in all five looks).
+   Read as an ink by scripts/contrast-pairs.mjs, so a new level colour that does not clear it fails tests/contrast-pairs.test.ts. */
+.pz-kick, .pz-site, .pz-sitetab, .pz-tabalso { --site-ink: color-mix(in srgb, var(--site, var(--text-3)) var(--site-k), var(--text)); }
+.pz-kick { display: flex; align-items: center; gap: .55em; font: var(--caps-w) var(--s-cap)/1.2 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--site-ink);   /* (the level name is words: its ink is the level colour drawn toward the text colour so it reads 4.5:1 on every look: --site-ink, just above) */ }
+.pz-site { align-self: flex-start; display: inline-flex; align-items: center; gap: .45em; margin-bottom: -.15em; padding: .2em .6em; border-radius: var(--r-pill); font: 600 max(12px, calc(var(--s-cap) * .75))/1.1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; white-space: nowrap; color: var(--site-ink); background: color-mix(in srgb, var(--site) 13%, transparent); }
+.pz-sitetab { position: absolute; top: 0; left: 0; z-index: 1; height: var(--pz-tabh); display: flex; align-items: center; padding: 0 calc(var(--pz-tabh) * .55) 0 calc(var(--pz-tabh) * .55 - .05em); border-radius: var(--pz-tab-ro, 0px) 0 calc(var(--pz-tabh) * .5) 0; background: color-mix(in srgb, var(--site) 16%, transparent); font: var(--caps-w) var(--pz-tabf)/1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; white-space: nowrap; color: var(--site-ink); pointer-events: none; user-select: none; }
 .pz-stop :is(.pz-val, .pz-term) { margin-inline-end: .08em; }   /* (descendant, not child: a value's pill sits inside its no-break span, so "2.2 g/dL." kept the full .14em gap and read "2.2 g/dL .") */
 .pz-stop .pz-step { margin-inline-end: .1em; }
 .pz-term:not(.pz-lens-t) { display: inline; padding: 0; margin: 0; border-radius: 0; background: none; box-shadow: none; font-weight: 600; color: color-mix(in srgb, var(--tone-ink, var(--tone)) 66%, var(--text)); }
 .app.pz-hi .pz-term:not(.pz-lens-t) { box-shadow: none; color: color-mix(in srgb, var(--tone-ink, var(--tone)) 65%, var(--text)); }
+/* A lens's name in a slide's words wears the lens's key colour (Line.tsx writes it into --tone), mixed toward the text by the look's share (--lens-k: 55 % Light, 40 % Soft, 60 % the dark looks), so every lens reads 4.5:1
+   on the card, the raised fills and the page (review COL-04: it was a fixed 72 %, 2.38 to 4.34). tests/lens-words-contrast.test.ts walks every lens in every look. */
+.pz-term.pz-lens-t, .app.pz-hi .pz-term.pz-lens-t { color: color-mix(in srgb, var(--tone) var(--lens-k), var(--text)); }
 /* A procedure's steps: ONE row (Mohammad, 22 Nov, mock A, every procedure; ui/cards/ProcRow.tsx, ui/cards/proc-rail.ts). A round ink play button (R9, 3 Dec: time and progress are ink, mock A; docs/approved/colour-roles.md), a track with one dot
    per step, the step on show by name. The fill (the step the animation is on) and the ring (the step Next or Back has navigated to, his two marks, 13 Nov) move by transform
    and glide; the dots change colour with an ease; the name fades in. Nothing reflows: the track's width is set by the step count, the words take what is left on one line. */
@@ -216,7 +222,7 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
 .pz-sitetab[data-also] { padding-right: 0; overflow: hidden; }
 .pz-tabalso {
   align-self: stretch; display: flex; align-items: center; margin-left: calc(var(--pz-tabh) * .55); padding: 0 calc(var(--pz-tabh) * .55) 0 calc(var(--pz-tabh) * .45);
-  background: color-mix(in srgb, var(--site) 16%, transparent); color: color-mix(in srgb, var(--site) 66%, var(--text)); box-shadow: inset 1px 0 0 color-mix(in srgb, var(--text) 14%, transparent);
+  background: color-mix(in srgb, var(--site) 16%, transparent); color: var(--site-ink); box-shadow: inset 1px 0 0 color-mix(in srgb, var(--text) 14%, transparent);
 }
 .app.pz-hi .pz-tabalso { color: var(--text); }
 

@@ -159,7 +159,8 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
   const onPaper = !!useContext(ChartEnv)?.print, frame = onPaper ? null : latest.frame;
   // The slide's state as a chart takes it: ONE object while the state is the same. The body re-renders on every engine frame (the live model's charts follow its frames), and a state object made
   // fresh each time made the curve work out its goal again and the chart redraw on every one of them: the card flickered and the main thread never rested (Mohammad, 20 Nov: slide 10/11).
-  const slideState = useMemo(() => (fp ? { fp: fp as never, params, base: st?.base, snap: st?.snap, pending: !!(st as { baked?: boolean } | undefined)?.baked } : null), [fp, params, st?.base, st?.snap, st]);  // eslint-disable-line react-hooks/exhaustive-deps
+  // lint-ok long-line: as it stood; the line only lost its dead eslint-disable comment; lint-ok unsafe-cast: as it stood; the line only lost its dead eslint-disable comment
+  const slideState = useMemo(() => (fp ? { fp: fp as never, params, base: st?.base, snap: st?.snap, pending: !!(st as { baked?: boolean } | undefined)?.baked } : null), [fp, params, st?.base, st?.snap, st]);
   // the next two slides' curves and courses are worked out while this one is read, so they open drawn
   useEffect(() => {
     const t = clock.after(() => {
@@ -169,10 +170,9 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
       }
     }, 700);
     return () => clock.cancel(t);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i, deck.id, results]);
   const stateOf = useMemo(() => { let last = 0; return copied.slides.map((s, j) => (j === 0 || changes(s as CopiedSlide) ? (last = j) : last)); }, [copied]);
-  const before = useMemo(() => beforeOf(tool.from as string | boolean | undefined, { slides: copied.slides, index: i, fp, fpOf }), [tool.from, copied, i, fp, results]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const before = useMemo(() => beforeOf(tool.from as string | boolean | undefined, { slides: copied.slides, index: i, fp, fpOf }), [tool.from, copied, i, fp, results]);
 
   switch (kind) {
     case 'criteria': {
@@ -366,7 +366,7 @@ function useSummaryPoints(deck: Deck, cs: CopiedSlide, fpOf: (id: string) => Fp 
     if (now.length === planeRows(of, slides).length) { setPoints(now); return; }
     void loadPoints(of, slides, fps, engine() as never).then((p) => { if (on) setPoints(p); }, () => undefined);
     return () => { on = false; };
-  }, [deck, cs, states]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [deck, cs, states]);
   return points;
 }
 

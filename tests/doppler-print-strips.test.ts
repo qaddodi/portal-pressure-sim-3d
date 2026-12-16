@@ -25,7 +25,7 @@ import { SAY } from '../src/decks/say/index.ts';
 import { expandFactText } from '../src/clinical/expand.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Any = any;
 ensureChartsBaked();
 const decks: CopiedDeck[] = await Promise.all(SOURCE_IDS.map((id) => loadSource(id)));
 const toolOf = (s: unknown): Any => (s as { tool?: Any }).tool ?? {};

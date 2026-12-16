@@ -10,7 +10,6 @@ import { CelScene } from '../src/scene/scene.ts';
 import { Lobule3D } from '../src/scene/micro3d/lobule3d.ts';
 import { STEP_WORK, meshWork } from '../src/scene/micro3d/cel3d.ts';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 const made = (): any => { const sc = new CelScene(); return new Lobule3D(sc.lobule, sc.shared, true); };
 
 test('every step of the lobule\'s vessel build is at most two steps of the build meter', () => {

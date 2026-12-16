@@ -45,7 +45,6 @@ export function useHero(win: Win, atNow: boolean): Hero {
     const readThen = readAt(timeline.entries(), w[1]) ?? (hid?.has('hvBlocked') ? { hvpgValid: false } : null);
     const hidThen = then == null ? hid : hiddenOf({ presenting: talkOn(), measured: useMeasured.getState().hvpgMeasured, params: then, read: readThen });
     return heroOf(over.at != null ? over.at : hv, hidThen, measured, psgAt(chartRecord, w), over.change);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live, hid, measured, atNow, k0, k1, q, ver, hist]);
 }
 

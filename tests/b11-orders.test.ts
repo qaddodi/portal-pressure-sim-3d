@@ -17,7 +17,6 @@ import { probeSelected, vesselSelected } from '../src/ui/tests/from-orders.ts';
 import { goToSel, isWiredCommand, TESTS_PANE } from '../src/ui/search/wired.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type J = any;
 const preset = (id: string) => (PRESETS as { id: string; apply(p: unknown): unknown }[]).find((x) => x.id === id)!.apply(defaultParams());
 const load = (id: string) => { const p = preset(id); setParams(p); presetStarted(id, p); };
@@ -155,7 +154,11 @@ test('the search: Paracentesis drains at once (2D palette.js), Go to > Ascites o
   assert.ok(go.length > 40);
   for (const c of go) { assert.ok(goToSel(c.title), c.title); assert.equal(isWiredCommand('Go to', c.title), true); }
   assert.deepEqual(goToSel('Portal vein'), { type: 'edge', id: 'PV_TRUNK' });
-  assert.deepEqual(TESTS_PANE, { 'Doppler of the portal vein': 'doppler', Endoscopy: 'endoscopy' });
+  // every Tests pane has a search command (review pick 3A, 16 Dec: "all 9 Tests panes in Global Search"; it had been Doppler and Endoscopy only)
+  assert.deepEqual(TESTS_PANE, {
+    'Ascites and abdomen': 'abdomen', 'Doppler of the portal vein': 'doppler', 'HVPG and IR': 'hvpg', 'Pressure profile': 'profile', Endoscopy: 'endoscopy',
+    FibroScan: 'fibroscan', Kidney: 'kidney', Readouts: 'readouts', Trials: 'trials',
+  });
   assert.match(readFileSync('src/ui/search/commands.ts', 'utf8'), /'Doppler of the portal vein'\) setDopplerProbe\('PV_TRUNK'\)/);
 });
 

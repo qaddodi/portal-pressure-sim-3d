@@ -35,7 +35,7 @@ export async function retryImport<T>(load: () => Promise<T>, o: { delays?: reado
 
 const resets = new Set<() => void>();
 /** `React.lazy` that tries three times and can be asked again. The one place the app makes a lazy component (tests/lazy-retry.test.ts fails a bare `lazy(`). */
-export function lazyRetry<C extends ComponentType<any>>(load: () => Promise<{ default: C }>): C {   // eslint-disable-line @typescript-eslint/no-explicit-any
+export function lazyRetry<C extends ComponentType<any>>(load: () => Promise<{ default: C }>): C {
   let failed = false;
   const make = () => lazy(() => retryImport(load).catch((e: unknown) => { failed = true; throw e; }));
   let Inner = make();

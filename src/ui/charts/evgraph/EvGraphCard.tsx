@@ -45,7 +45,7 @@ export function EvGraphCard({ spec, before, end = null, run = null, height }: { 
     draw();
     const un = run.subscribe(chase);
     return () => { un(); stop(); };
-  }, [run, spec, before?.[0], before?.[1], end?.[0], end?.[1], height]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [run, spec, before?.[0], before?.[1], end?.[0], end?.[1], height]);
 
   return (
     <div className="pz-flowtime pz-evgraph">

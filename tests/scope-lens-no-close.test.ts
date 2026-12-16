@@ -22,7 +22,7 @@ test('the outside tap is read from pointer events, never click, and Escape reach
   assert.match(lens, /\['pointerup', pu\]/);
   assert.doesNotMatch(lens, /addEventListener\('click'|\['click',/, 'a touch on the figure sends no click (its touchstart is cancelled)');
   assert.match(read('src/scene/gesture/controller.ts'), /'touchstart'[^\n]*preventDefault/, 'the cause still stands: if the figure stops cancelling its touchstart, this test is worth a second look');
-  assert.match(read('src/ui/deck/useDeckInput.ts'), /cardZoom\.close\(\); else if \(scopeLens\.isOpen\(\)\) scopeLens\.close\(\); else stopTalk\(\)/);
+  assert.match(read('src/ui/deck/useDeckInput.ts'), /cardZoom\.close\(\); return; \}\n  if \(scopeLens\.isOpen\(\)\) \{ scopeLens\.close\(\); return; \}[\s\S]*?else stopTalk\(\)/);
   assert.equal(scopeLens.isOpen(), false);
 });
 

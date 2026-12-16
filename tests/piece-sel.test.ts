@@ -11,7 +11,6 @@ import { clotUniforms, pieceRanges } from '../src/scene/disease/clots.ts';
 import { drawnHost, swellsOf } from '../src/scene/disease/host.ts';
 import { presetState } from './b4-presets.ts';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type J = any;
 const pieces = Object.entries(JUNCTION_PIECES as Record<string, string[]>);
 const sliderOf = (id: string, key: string): Extract<Verb, { type: 'slider' }> => {

@@ -1,8 +1,11 @@
 // The page's recorded text nodes as scripts/text/measure.ts runs (scripts/card-drift-probe.mjs writes them; scripts/card-drift.mjs and tests read them).
-const FAMILY = { Inter: 'Inter', Fraunces: 'Fraunces' };
+import { DISPLAY_FAMILY } from '../src/ui/type-faces.ts';
+// (the page's family, as the measure's role: the display face's name is read from its one token, never typed)
+/** @type {(ff: string) => 'ui' | 'display'} */
+const roleOf = (ff) => (ff === DISPLAY_FAMILY ? 'display' : 'ui');
 /** The page's text nodes as measure.ts runs: one run per text node, a box (a pill, a chip) or a nowrap group whole. */
 export function runsFromPage(runs) {
-  const faceOf = (p) => ({ family: FAMILY[p.ff] ?? 'Inter', weight: p.fw, size: p.fs, ls: p.ls, tnum: p.tnum });
+  const faceOf = (p) => ({ family: roleOf(p.ff), weight: p.fw, size: p.fs, ls: p.ls, tnum: p.tnum });
   // (an unbreakable group is the outermost: a nowrap span, else an inline box; inside it, each box keeps its own padding and reserve)
   const groupOf = (p) => (p.nw ? `nw${p.nw}` : p.box ? `b${p.box}` : null);
   const boxes = (ps) => {

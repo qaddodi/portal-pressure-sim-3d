@@ -20,3 +20,10 @@ export const DRAWN_CHAINS: readonly Chain[] = (JUNCTION_CHAINS as Chain[]).map((
   for (let i = 1; i < at.length; i++) if (!(at[i]! > at[i - 1]!)) throw new Error(`the drawn cut of ${c.host} is out of the table's order at ${c.nodes[i]}`);
   return { ...c, at };
 });
+
+/** Where the engine ends a shunt in its host vein, and where the drawing cuts the same node; null when the shunt has no such row.
+ *  A stent DEVICE follows the engine's share (tips-course.ts): it is not a cut of the drawing. */
+export function shuntEndOf(shunt: string): { node: string; host: string; engineAt: number; drawnAt: number } | null {
+  const row = JUNCTION_ROWS.find((r) => r.ends.some(([id, end]) => id === shunt && end === 'to'));
+  return row ? { node: row.node, host: row.host, engineAt: row.at, drawnAt: DRAWN_AT[row.node] ?? row.at } : null;
+}
