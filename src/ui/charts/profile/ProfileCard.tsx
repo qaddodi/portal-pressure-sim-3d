@@ -8,6 +8,7 @@ import type { Frame } from '../scene.ts';
 import { profileFrame, type CellOpts } from './frame.ts';
 import { ProfileMotion } from './glide.ts';
 import { tableH } from '../../layout/chart-box.ts';
+import { planOnPaper } from './inside.ts';
 import { planProfile, profileWords, spansFor, layoutHeight, heldToRoom, fitType, heightFor, type Fp, type ProfilePlan } from './model.ts';
 import { useUi } from '../../ui-store.ts';
 import { layoutOf, isSideways } from '../../layout/rules2d.ts';
@@ -103,7 +104,8 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     const key = [c.w, f, own ?? '', cellKey, spans.map(([k]) => k).join(), fromLabel, inp.goal.v.join(), inp.goal.hvpg, inp.goal.ppg, inp.goal.eus, inp.goal.top, inp.hl?.v.join() ?? '', inp.bf?.v.join() ?? ''].join('|');
     if (key !== planKey.current) {
       planKey.current = key;
-      plan.current = planProfile(c.w, own ?? 0, f, inp.goal, inp.hl, inp.bf, spans, fromLabel);
+      plan.current = (c.paper ? planOnPaper(c.w, own ?? 0, f, inp.goal, inp.hl, inp.bf, spans, fromLabel) : null)
+        ?? planProfile(c.w, own ?? 0, f, inp.goal, inp.hl, inp.bf, spans, fromLabel);
       m.aim(inp.goal, plan.current, now, { held: hold });
       // a new look or width is drawn at once; a new state of the same box eases (the shown numbers follow the goal)
       m.tick(now);

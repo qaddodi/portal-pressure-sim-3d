@@ -5,7 +5,7 @@
 import type { ChartCtx } from '../Chart.tsx';
 import type { Frame, Shape } from '../scene.ts';
 import { placeBrackets, BR_PAD, BR_GAP } from './layout.generated.js';
-import { profileGeo, numberSides, placePills, placeLineNames, clearOfReadings, twAt, fitType, type Goal, type Prof, type ProfilePlan, type Span } from './model.ts';
+import { heightFor, profileGeo, numberSides, placePills, placeLineNames, clearOfReadings, twAt, fitType, type Goal, type Prof, type ProfilePlan, type Span } from './model.ts';
 import { profileFrame } from './frame.ts';
 import type { View } from './glide.ts';
 import { vesselShapes, vesselScale, NAME_ROOM } from './vessel.ts';
@@ -25,7 +25,7 @@ export function planInside(w: number, h: number, f: number, goal: Goal, hl: Prof
   const G = { ...G0, brY: (k: number) => at[k] ?? G0.brY(k) };
   const names = clearOfReadings(placeLineNames(G, tw, goal, hl, bf, sides, null, bfName, pills), G, goal, hl, bf, sides);
   const size = `${Math.round(w)}x${Math.round(h)}|${f.toFixed(3)}|${spans.map(([k]) => k).join()}|inside`;
-  return { size, w, h, f, tw, G, goal, hl, bf, spans, sides, pills: null, names, bfName, rows: at } as ProfilePlan & { rows: number[] };
+  return { size, w, h, f, tw, G, goal, hl, bf, spans, sides, pills: null, names, bfName, rows: at, placed: rows != null } as ProfilePlan & { rows: number[]; placed: boolean };
 }
 
 // (the 2D layout's placer, its `prev` typed as the rows it takes)
@@ -92,4 +92,17 @@ export function belowFrame(plan: ProfilePlan, view: View, c: ChartCtx): Frame {
   const line = vesselShapes(view.shown.v, { xs, slot: G.slot, y0: top - NAME_ROOM, h: NAME_ROOM + th, k: vesselScale(plan.w) }, c.look, c.pal.tok('text'), c.pal.tok('surface'));
   shapes.splice(unclipAt >= 0 ? unclipAt : shapes.length, 0, ...line);
   return { ...bare, h, shapes };
+}
+
+/** The chart as the page prints it: the brackets stand inside the plot at its foot, not in a band under it, so the picture is that band shorter at the same plot and words. A printed ladder stands beside a
+ *  figure, in the room the figure's height leaves, and the band under its plot kept it from a column's width, indented from the words above it (Sites 1, 16 Dec, "wtf is this blank space"). Null where the
+ *  box is too short for the inside brackets (the card's own plan then stands). */
+export function planOnPaper(w: number, h: number, f: number, goal: Goal, hl: Prof | null, bf: Prof | null, spans: Span[], bfName: string): ProfilePlan | null {
+  const hh = heightFor(w, f, spans, h > 0 ? h : undefined), need = Math.ceil(profileGeo(w, 0, f, twAt(f), true, spans).need);
+  // (the shortest box in which every bracket finds a clear place: not on the line, a number or a name; where none does, the band stays under the plot)
+  for (let y = Math.max(need, 0); y <= hh; y += 2) {
+    const p = planInside(w, y, f, goal, hl, bf, spans, bfName) as (ProfilePlan & { placed: boolean }) | null;
+    if (p?.placed) return p;
+  }
+  return null;
 }
