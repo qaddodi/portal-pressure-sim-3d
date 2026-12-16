@@ -1,10 +1,11 @@
 // The measurement card of a procedure slide (2D tool-reading.js, `tool: { kind: 'reading' }`): the one pressure monitor on the slide's measuring procedure (HVPG catheter, EUS-PPG, PPG by IR, PPG through a TIPS),
 // following the procedure's own clock as the figure plays it: before the tip is in the monitor waits, each reading is a live trace the clock records, and the numbers are the ones the figure's callouts print.
-// Pure parts: reading-plan.ts. The clock is the scene's procedure player (`sceneApi.procedure.playing`: kind and ms), the same one the IR pane's Watch row and the presenter's Play button start. 
+// Pure parts: reading-plan.ts. The clock is the scene's procedure player (`procedurePlaying()` in shared/procedure-state.ts, which the scene writes: kind and ms),
+// the same one the IR pane's Watch row and the presenter's Play button start.
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { clock, DOM } from '../../clock/frame.ts';
 import { latest } from '../../engine/index.ts';
-import { sceneApi } from '../../scene/api.ts';
+import { procedureDriven, procedurePlaying } from '../../shared/procedure-state.ts';
 import { Monitor, type MonSource } from '../tests/ir/Monitor.tsx';
 import { ChartEnv } from '../charts/Chart.tsx';
 import { monitorFrame, type MonitorState } from '../tests/ir/monitor.ts';
@@ -46,7 +47,7 @@ export function ReadingTool({ procedure, fp, of }: { procedure: unknown; fp: Rec
     for (const k of Object.keys(run.tk)) delete run.tk[k];
     let hold: { release(): void } | null = null, was = false, last = '';
     const read = () => {
-      const p = sceneApi.procedure.playing;
+      const p = procedurePlaying();
       const mine = !!p && script.kinds.includes(p.kind);
       if (mine) {
         if (p.kind === script.kinds[0]) for (let i = 1; i < script.kinds.length; i++) delete run.tk[script.kinds[i]!];
@@ -55,7 +56,7 @@ export function ReadingTool({ procedure, fp, of }: { procedure: unknown; fp: Rec
       // The clock is asked for only while the procedure MOVES: a step that has landed on its stop (the player keeps it, `playing` stays set, until Next or Back) draws nothing more, and a
       // hold kept there woke the whole page every frame at every stop of a measuring procedure (EUS-guided gradient, HVPG 9: four stops of 1.5 s waits in a capture, each "moving: reading-tool").
       // A run (the Play button) is always moving; a step is moving until its clock lands.
-      const moving = readingMoving(mine, sceneApi.procedure.driven);
+      const moving = readingMoving(mine, procedureDriven());
       if (moving) { if (!hold) hold = clock.hold('reading-tool', DOM); } else if (hold) { hold.release(); hold = null; }
       run.set(moving);
       if (was !== moving) { was = moving; setN((x) => x + 1); }   // (the drawn frame once more where the clock stops, and once at the start)
