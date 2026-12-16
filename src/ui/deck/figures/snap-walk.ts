@@ -103,7 +103,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
   try {
     // the look the notes print in (Light), the flow marks off and the figure's own detail pinned: in memory only, and put back below
     s.setUnsaved({ look: 'light' as LookChoice, lookChosen: true, autoDetail: false });
-    notesCamera.wholeRoute = true;
+    notesCamera.still = true;
     notesFrame.inset = frameInset;
     notesNames.on = true;
     if (marks.chevrons) { b.setUnsaved({ chevrons: false, keyChevrons: false }); sceneApi.setBlood({}); }
@@ -202,7 +202,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
     // (the instruments' pictures, at their slides' states; a failure here never costs a figure: instruments.ts)
     if (!on.stopped() && on.extra) await takeScopes({ api, plan, items, scopes, extra: on.extra, stopped: on.stopped, real: waitReal, limit: FIGURE_MS });
   } finally {
-    notesCamera.wholeRoute = false;
+    notesCamera.still = false;
     notesCamera.stationWiden = 1;
     notesFrame.inset = null;
     notesNames.on = false;
