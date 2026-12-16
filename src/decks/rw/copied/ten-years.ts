@@ -496,7 +496,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "kicker": "Year 8",
    "site": "sin",
    "title": "Year 8: what prevents the next bleed?",
-   "line": "Carvedilol keeps the HVPG at {hvpg}, and three banding sessions reduce the varix to {varix}.",
+   "line": "On carvedilol the HVPG is {hvpg}, up from {hvpg@bleed} at the bleed, and three banding sessions reduce the varix to {varix}.",
    "notes": "Banding obliterates the varices but leaves portal pressure unchanged; carvedilol lowers portal pressure but leaves the varices. Baveno VIII 4.8 combines them as first-line secondary prophylaxis, with carvedilol preferred, whether or not the patient was taking carvedilol before the bleed. Banding is repeated {fact:bleed.evl.interval} until eradication.",
    "ask": [
     "What is first-line prevention of variceal rebleeding?",

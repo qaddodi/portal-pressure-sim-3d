@@ -109,6 +109,98 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
       + 'In patients the overshoot is smaller and builds over hours.',
     'Blood given beyond the loss leaves the blood volume above baseline and the heart rate below it, a sign of volume overload; the overshoot builds over hours.',
   ],
+  // Said once (owner, 1 Dec: "NO repetitions. At all."; 16 Dec: every repeat the check finds is fixed where the pipeline says it): the background of a block keeps what the card's own
+  // line does not say. Each pair takes out the clause or the sentence that retells the card and leaves the rest of the background as it was; a number is kept by a group, never typed here.
+  // The hepatic venous pressure gradient (HVPG), the PPG and the wedge
+  [
+    'The portal pressure gradient (PPG), the portal vein pressure minus the IVC pressure, includes all resistance between the portal vein and the IVC.',
+    'The PPG includes all the resistance between those two points.',
+  ],
+  [
+    /Sinusoidal and postsinusoidal: the drop lies between the wedged and free positions, the segment the HVPG measures\./g,
+    'Sinusoidal and postsinusoidal: the drop lies in the segment the HVPG measures.',
+  ],
+  ['Pressure rises upstream of the thrombus, but the wedged hepatic venous pressure reflects the sinusoids, which lie downstream of it.', 'Pressure rises upstream of the thrombus.'],
+  ['In practice catheterization of the hepatic veins often fails, so the HVPG cannot be measured.', 'In practice catheterization of the hepatic veins often fails.'],
+  ['The injured sinusoids and small central veins lie upstream of the catheter tip, so the HVPG rises as it does in cirrhosis.', 'The HVPG rises as it does in cirrhosis.'],
+  ['The cases are ordered by the level of the largest pressure drop. ', ''],
+  [
+    'Because the systemic vascular resistance has fallen enough that even the higher output cannot raise the pressure.',
+    'Because the fall is large enough that even the higher output cannot raise the pressure.',
+  ],
+  // The lobule and the circulation
+  [
+    'Blood from a portal venule and a hepatic arteriole enters the sinusoids, runs along hepatocyte plates one cell thick, and drains to the '
+    + 'central vein, the terminal hepatic venule.',
+    'The sinusoids run along hepatocyte plates one cell thick, and the central vein is the terminal hepatic venule.',
+  ],
+  ['show only the collagen that disease adds.', 'show only the collagen that disease adds, and where each disease deposits it, not how far it has advanced.'],
+  [' The stains that follow show where each disease deposits collagen, not how far it has advanced.', ''],
+  [
+    'A portal system is a set of veins running between two capillary beds, here the intestinal and splenic capillaries and then the hepatic sinusoids.',
+    'A portal system is a set of veins running between two capillary beds.',
+  ],
+  ['and the mesenteric veins, and because the two beds lie in series, resistance in the liver raises the pressure in each of them.', 'and the mesenteric veins.'],
+  [/The drop equals the flow times the resistance, the analog of (Ohm.s law), so at a fixed resistance/g, 'It is the analog of $1: at a fixed resistance'],
+  [
+    'Blood passes from the splanchnic veins (the SMV, splenic vein and IMV) through the portal vein, both lobes of the liver and the sinusoids '
+    + 'to the three hepatic veins and the right atrium, and resistance at any point raises the pressure upstream of it.',
+    'The splanchnic veins are the SMV, the splenic vein and the IMV; the blood crosses both lobes of the liver and leaves by the three hepatic '
+    + 'veins. Resistance at any point raises the pressure upstream of it.',
+  ],
+  [/By (Laplace.s law), wall stress rises with the transmural pressure and the radius and falls as the wall thickens, so thin-walled/g, 'By $1, thin-walled'],
+  [
+    'The anastomosis is made at the Rex recess, the umbilical portion of the left portal vein, which lies in the umbilical fissure.',
+    'The recess lies in the umbilical fissure, where the anastomosis is made.',
+  ],
+  ['The veins below the web are congested, while the upper-body veins are not.', 'The upper-body veins are not congested.'],
+  // Portal vein thrombosis, the stent and its Doppler
+  [
+    'TIPS can be considered for main portal vein thrombosis that does not improve, in patients with complications of portal hypertension and in '
+    + 'transplant candidates.',
+    'In patients with complications of portal hypertension and in transplant candidates, TIPS can be considered.',
+  ],
+  [
+    'With a patent TIPS, hepatofugal flow in the left portal vein is the expected finding, a sign of a patent stent and not of advanced disease.',
+    'It is the expected finding, a sign of a patent stent and not of advanced disease.',
+  ],
+  [
+    'For an elective TIPS, Baveno VIII asks for a review of the encephalopathy history and medicines and for rifaximin to be considered, and '
+    + 'rifaximin is a strong recommendation; it adds that',
+    'The recommendation to consider rifaximin is strong, and Baveno VIII adds that',
+  ],
+  [
+    'Baveno VIII aims for the smallest diameter that gives an adequate response and advises stepwise dilation only if ascites persists.',
+    'Baveno VIII aims for the smallest diameter that gives an adequate response.',
+  ],
+  // Ascites, albumin, the kidney and the beta-blocker
+  ['Albumin is indicated for SBP, for AKI beyond stage 1A and for large-volume paracentesis, and with terlipressin for HRS-AKI. ', ''],
+  [/the risk of post-paracentesis circulatory dysfunction (may rise above)/g, 'the risk $1'],
+  ['Long-term albumin also applies when a TIPS is not enough.', 'The same applies when a TIPS is not enough.'],
+  [
+    /: a SAAG \S+ g\/dL supports a portal hypertensive mechanism, with about (\d+%) accuracy and whatever the cause of the portal hypertension\./g,
+    ': a gradient at that level is about $1 accurate for a portal hypertensive mechanism, whatever the cause of the portal hypertension.',
+  ],
+  ['This is the Baveno VIII algorithm for recurrent or refractory ascites, applied to this patient.', 'The algorithm is applied to this patient.'],
+  [/Baveno VIII recommends terlipressin with albumin for HRS-AKI (\(LoE \d, strong\)) and prefers the infusion/g, 'Baveno VIII makes this recommendation $1 and prefers the infusion'],
+  ['(HRS-AKI) it is given with albumin: Baveno VIII advises terlipressin and albumin for HRS-AKI, and terlipressin preferably', '(HRS-AKI) Baveno VIII advises terlipressin preferably'],
+  [/These response cut-offs \([^)]*\) are the statement Baveno VIII retains/g, 'Baveno VIII retains this statement'],
+  ['The rule that lets a beta-blocker stop comes from AASLD 2024\'s discussion', 'It comes from AASLD 2024\'s discussion'],
+  // The course of a patient
+  ['It carries a higher mortality than the first decompensation, and Baveno VIII recommends transplant evaluation.', 'It carries a higher mortality than the first decompensation.'],
+  [
+    'Decompensation is established by the first overt complication: ascites, variceal bleeding or overt hepatic encephalopathy.',
+    'Decompensation is established by the first overt complication of cirrhosis.',
+  ],
+  [
+    'Baveno VIII names these precipitants in separate statements: liver injury, infection and surgery, especially major surgery.',
+    'Baveno VIII names these precipitants in separate statements, especially major surgery.',
+  ],
+  [
+    'The question his ascitic protein raises, primary SBP prophylaxis, is separate from the Baveno VIII statement, covered by AASLD 2021 and '
+    + 'taken up next.',
+    'Primary SBP prophylaxis is separate from the Baveno VIII statement and is covered by AASLD 2021.',
+  ],
 ];
 
 /** The captions that say where the engine parts from patients ("Model limit: ..."): a slide carries one as a line of its caveat (decks/overlay/limits.ts). The notes keep the qualification
