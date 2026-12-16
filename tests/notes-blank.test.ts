@@ -12,7 +12,7 @@ const PX = 96 / 25.4;
 const box = (tag: string, cls: string, h: number, w: number, children: Box[] = [], attrs: Record<string, string> = {}): Box =>
   ({ tagName: tag, className: cls, children, attrs, h: h * PX, w: w * PX, getAttribute: (n) => attrs[n] ?? null, style: { getPropertyValue: () => '' } });
 const px: Metric = (e, k) => { const b = e as unknown as Box; return k === 'clientWidth' ? b.w : b.h; };
-const paper = sheetBox('letter', false), page = roomOf(paper), col = colOf(page.w);
+const paper = sheetBox(), page = roomOf(paper), col = colOf(page.w);
 /** A sheet of one region filling the page: the first column holds a figure `figW` mm wide and 80 mm tall and words to the foot; the second, words to the foot. */
 const sheetWith = (figW: number, inner: string | null = null): HTMLElement => {
   const svg = box('svg', '', 80, figW, [], inner ? { 'data-wrap': inner, 'data-wrap-l': inner } : {});

@@ -1,15 +1,14 @@
 // The proof's pages (scripts/notes-proof.mjs steps b and c): a talk's notes laid out by the app's own code from the captured figures, on Letter (a Mac, 1280 px wide) and on an iPhone
-// (iOS sets the page in its print dialog: notes-pages.ts DIALOG_SHEET), and every sheet judged against the owner's rules (scripts/notes-proof/checks.ts). The notes are written into a
+// (US Letter, the one sheet: notes-pages.ts PAPER), and every sheet judged against the owner's rules (scripts/notes-proof/checks.ts). The notes are written into a
 // blank page of the dev server's origin by handout.ts openHandout, the same call the notes page makes once its figures are drawn (figures/notes-page.ts), so the sheets are the app's.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 const require = createRequire(import.meta.url);
-const { chromium, devices } = require('playwright');
+const { chromium } = require('playwright');
 
 /** The devices the notes are judged on. */
 export const DEVICES = {
   letter: { viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 2, locale: 'en-US' },
-  iphone: { ...devices['iPhone 15 Pro Max'], locale: 'en-US' },
 };
 /** Cells a millimetre for the figures' ink and the hole check. */
 const CPM = 4;
@@ -337,12 +336,11 @@ export async function renderTalk({ base, id, figs, out, mine = [], say = console
         const els = await page.$$('.full.paged .sheet');
         const want = pick ? new Set(pick(els.length)) : null, pages = [];
         if (light) {
-          // (the real file: Chromium's print of the page, as Print notes makes it (the @page the notes add; iOS's print dialog box where the sheet is the dialog's); scripts/notes-pages.mjs cuts its pages into pictures)
+          // (the real file: Chromium's print of the page, as Print notes makes it (the @page the notes add); scripts/notes-pages.mjs cuts its pages into pictures)
           mkdirSync(`${out}pdf`, { recursive: true });
           const pdf = `${out}pdf/${id}-${dev}.pdf`;
           await page.emulateMedia({ media: 'print' });
-          const dialog = dev === 'iphone';
-          await page.pdf({ path: pdf, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 }, ...(dialog ? { width: '186mm', height: '212mm' } : { preferCSSPageSize: true }) });
+                    await page.pdf({ path: pdf, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 }, preferCSSPageSize: true });
           res[dev] = { sheets, total: els.length, pdf, ms: Date.now() - t0, errors: errs };
           say(`${id} ${dev}: ${els.length} sheets, pdf written in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
           continue;

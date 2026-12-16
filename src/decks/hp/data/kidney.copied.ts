@@ -320,7 +320,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Large-volume paracentesis",
    "site": "sin",
    "title": "Large-volume paracentesis with albumin lowers the IAP",
-   "line": "Large-volume paracentesis (LVP) drains the ascites to {asc}, so the IAP falls to {iap}. Albumin is given with it, and his blood pressure holds at {map}.",
+   "line": "Large-volume paracentesis (LVP) drains the ascites to {asc}, so the IAP falls to {iap}. Albumin is given with it, and his blood pressure stays close to before, {map} from {map@tense}.",
    "notes": "The IAP is back at its resting level. "
     + "Albumin is given with large-volume paracentesis because, without it, LVP can lower the effective arterial blood volume further and cause AKI, which "
     + "the model, with no creatinine, does not show. "

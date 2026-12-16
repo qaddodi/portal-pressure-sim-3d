@@ -22,6 +22,13 @@ export async function startServer({ port = 5213, figureMs = 0 } = {}) {
           res.end(readFileSync(resolve(REPO, 'public/fonts', font[1])));
           return;
         }
+        // (and the PDF's own static fonts, public/fonts/pdf/, which the app's PDF maker reads beside the page: scripts/notes-pdf-proof.mjs)
+        const pdfFont = /^\/__proof\/fonts\/pdf\/([\w.-]+\.(?:ttf|json))$/.exec(req.url?.split('?')[0] ?? '');
+        if (pdfFont) {
+          res.setHeader('content-type', pdfFont[1].endsWith('.json') ? 'application/json' : 'font/ttf');
+          res.end(readFileSync(resolve(REPO, 'public/fonts/pdf', pdfFont[1])));
+          return;
+        }
         if (req.url?.split('?')[0] !== '/__proof/blank.html') return next();
         res.setHeader('content-type', 'text/html; charset=utf-8');
         res.end(BLANK);

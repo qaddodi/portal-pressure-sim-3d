@@ -18,11 +18,12 @@ export function readTextRects(node: Text, from: number, to: number): DOMRect[] {
   return [...range.getClientRects()];
 }
 /** The box a letter is drawn in, of the boxes its one-letter range gives. A letter that opens a line where no space broke it (after a soft hyphen the line broke at, or a hyphen) starts
- *  at a place that is both the end of the line before and the start of its own: the browser gives a caret's box, no wider than a hair, at the line before's end, then the letter's own.
- *  The first box drew the letter there: "hepatom-egaly", the next line opening on a blank where the "m" was (Sites p6, 14 Dec). A letter is drawn in a box with width; a soft hyphen,
- *  which has none where the line did not break, keeps the first box that has any size. */
-export const glyphRect = <R extends { width: number; height: number }>(rs: readonly R[], soft: boolean): R | undefined =>
-  (soft ? undefined : rs.find((r) => r.width > 0.5)) ?? rs.find((r) => r.width > 0 || r.height > 0);
+ *  at a place that is both the end of the line before and the start of its own, and the browser gives a box on the line before first, then the letter's own: a caret's box, no wider than a hair
+ *  (the first box drew the letter there: "hepatom-egaly", the next line opening on a blank where the "m" was, Sites p6, 14 Dec), or the hyphen the line ended with, as wide as a hyphen
+ *  (the first box wide enough drew the letter beside the hyphen: "transj-" with "ugular" opening the next line, 6 breaks in Varices alone, 16 Dec). The letter is on the LATER line, so it is
+ *  the wide box that stands lowest; a letter with one box keeps it. A soft hyphen, which has none where the line did not break, keeps the first box that has any size. */
+export const glyphRect = <R extends { width: number; height: number; top?: number }>(rs: readonly R[], soft: boolean): R | undefined =>
+  (soft ? undefined : rs.reduce<R | undefined>((best, r) => (r.width > 0.5 && (!best || (r.top ?? 0) >= (best.top ?? 0)) ? r : best), undefined)) ?? rs.find((r) => r.width > 0 || r.height > 0);
 /** A layout metric of an element in layout px (offsetHeight, clientWidth, …): the size before any transform, as the card's own fit zoom leaves it. */
 export const readMetric = (el: HTMLElement, k: 'offsetHeight' | 'offsetWidth' | 'clientHeight' | 'clientWidth' | 'scrollHeight' | 'offsetTop'): number => el[k];
 /** An element's layout place and size (no transform in them), in CSS px, and the box it is placed in: offsetLeft/offsetTop are from `parent`'s padding edge. */

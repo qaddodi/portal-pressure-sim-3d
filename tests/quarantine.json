@@ -36,12 +36,6 @@
   "since": "2026-12-14",
   "expires": "2026-12-21"
  },
- "tests/notes-no-repeats.test.ts": {
-  "owner": "Fix the Sites lecture notes PDF (thread)",
-  "why": "The albumin talk's background says post-paracentesis circulatory dysfunction twice (63% the same words, 'Without it, splanchnic vasodilation\u2026' and 'the risk \u2026 may rise above 8 L'); red at the integration branch tip on 14 Dec with this thread's change stashed (checked). A clinical wording, left for his word rather than reworded here.",
-  "since": "2026-12-14",
-  "expires": "2026-12-21"
- },
  "tests/histories.test.ts": {
   "owner": "Fix red app tests (thread)",
   "why": "Times out in the gate (over its per-file budget beside the other tests); alone it passes, 18 of 18, in 177 s on 14 Dec. Not touched by the notes figure-names change that met it (figures/svg.ts, names-dom.ts). A test over 30 s is a test to fix.",
@@ -59,12 +53,6 @@
   "why": "Passes (160 of 160) but takes 294 s alone in the cloud container, over the gate's 150 s per-file limit; selected by a sinusoid caption change that touches no shader (14 Dec, figure names thread). Needs the build-once fix the gate's 30 s warning asks for.",
   "since": "2026-12-14",
   "expires": "2026-12-21"
- },
- "tests/notes-journal-iphone.test.ts": {
-  "owner": "Fix every word, sentence and comma in notes (thread)",
-  "why": "L7 (one drop cap a talk) is red on the iPhone sheet since bb4772303 (abbreviations spelled out at first use), found by bisect from the figure lane on 16 Dec.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
  },
  "tests/charts-plane.test.ts": {
   "owner": "Fix every chart, point and dot in notes (thread)",

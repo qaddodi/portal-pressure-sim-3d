@@ -30,15 +30,29 @@ export const LABEL_PAD_MM = 3, NUM_PAD_MM = 2.4;
 export { textMm } from './notes-advance.ts';
 import { textMm } from './notes-advance.ts';
 /** The sizes the table's words print at, pt (notes-labs.ts labsCSS, summaryTableCSS): a cell and a row's name, its heads in spaced capitals, a site over its rows. */
-const PT = { cell: 7.6, head: 6.4, site: 6 } as const;
+/** (owner, 16 Dec, on Variceal bleed Table 9: "MUCH BIGGER font and bigger bolder arrows in these tables": the table's words were 7.6 pt and its arrows a hair larger, set across the page's whole
+ *  measure with the room beside them empty. A summary table is the page's one quick-read comparison, so its words are the notes' body size and its arrows and dots are nearly twice that,
+ *  in the heaviest weight the PDF's symbols face has (the heavier stroke is the size). One source: the stylesheet below and the tests read these.) */
+/** How wide a mark prints, mm: its arrows (PT.arrow tall) side by side, or a dot. */
+const markMm = (n: number | string | null | undefined): number => {
+  const k = Math.min(2, Math.abs(Number(n)));
+  return k === 0 || !Number.isFinite(k) ? textMm('•', PT.cell * 1.7) : k * (PT.arrow * ARROW_RATIO * (25.4 / 72)) + (k - 1) * ARROW_GAP_MM;
+};
+export const PT = { cell: 10.6, head: 7.6, site: 6.8, note: 7.6, arrow: 15, ref: 10.6 } as const;
 /** A summary table's columns, mm: the row names as wide as the longest (LABEL_MAX_MM at most, where they wrap), each column of numbers as wide as its widest row leaves at most
  *  EMPTY_MAX of it empty, and the table as wide as they add up to, never past the measure (design lead's A10 ruling, 14 Dec pm: tables at the width their content needs; set at the full
  *  measure, a table of three columns of arrows left each 90% empty). */
 export function tableCols(m: { rowHead: string; cols: readonly { k: string; label: string; unit?: string | null }[]; rows: readonly { title: string; head?: string | null; cells: readonly Cell[] }[] },
   label: (c: { k: string; label: string }) => string = (c) => c.label, numbers: ReadonlySet<string> = new Set()): { label: number; cols: number[]; total: number } {
   const lab = Math.max(textMm(m.rowHead, PT.head, 0.12, true), ...m.rows.map((r) => Math.max(textMm(r.title, PT.cell), r.head ? textMm(r.head, PT.site, 0.12, true) : 0)));
-  const cell = (c: Cell | undefined, k: string): number => !c || c.kind === 'none' ? 0 : textMm(c.kind === 'ref' ? refText(c) : c.kind === 'blank' ? '○' : c.kind === 'removed' ? 'Removed'
-    : c.kind === 'floor' ? c.text : (numbers.has(k) && c.text ? `${paperNumber(k, c.text)} ` : '') + (ARROW[String(c.arrow)] ?? ''), PT.cell);
+  const cell = (c: Cell | undefined, k: string): number => {
+    if (!c || c.kind === 'none') return 0;
+    // (the arrows and dots stand at their own, larger size)
+    if (c.kind === 'ref') return textMm(refText(c), PT.ref);
+    if (c.kind === 'blank') return textMm('○', PT.arrow);
+    if (c.kind === 'removed' || c.kind === 'floor') return textMm(c.kind === 'floor' ? c.text : 'Removed', PT.cell);
+    return (numbers.has(k) && c.text ? textMm(`${paperNumber(k, c.text)} `, PT.cell) : 0) + markMm(c.arrow);
+  };
   const cols = m.cols.map((c, j) => Math.max(textMm(label(c), PT.head, 0.12, true), c.unit ? textMm(c.unit, PT.head) : 0, ...m.rows.map((r) => cell(r.cells[j], c.k))) * ROOM + NUM_PAD_MM);
   const nums = cols.reduce((a, x) => a + x, 0), labW = Math.max(20, Math.min(LABEL_MAX_MM, lab * ROOM, MEASURE_MM - nums - LABEL_PAD_MM)) + LABEL_PAD_MM;
   return { label: labW, cols, total: Math.min(MEASURE_MM, labW + nums) };
@@ -81,7 +95,10 @@ function normalRow(cols: readonly { k: string }[], asc: boolean): string {
 /** A line of the table's words never ends on a word alone: the last two stay together ("congestion of zone 3", not "…zone" over a stranded "3"; Lobule 11, review T3, 15 Dec). */
 export const noOrphan = (t: string): string => t.replace(/ (?=[^ ]+$)/, '\u00a0');
 
-const ARROW: Readonly<Record<string, string>> = { 2: '↑↑', 1: '↑', 0: '•', '-1': '↓', '-2': '↓↓' };
+export { ARROW_GAP_MM, ARROW_PATH, ARROW_RATIO, markHTML, marksAsText } from './notes-arrows.ts';
+import { ARROW_GAP_MM, ARROW_RATIO, markHTML, oneArrow } from './notes-arrows.ts';
+/** The card's legend as paper says it: each of its arrows (↑ ↓) is the table's own, small. */
+export const legendHTML = (t: string): string => esc(t).replace(/↑/g, oneArrow('up', ' ar-s')).replace(/↓/g, oneArrow('down', ' ar-s'));
 
 // (the row's own paper number, c.pv: a low station is its high one less the gradient, so the row's stations subtract; the cell's raw value alone where it has none)
 const refText = (c: Cell): string => (paperWholeKey(c.k) && c.k !== 'map' && c.pv != null && /\d/.test(c.text) ? String(c.pv)
@@ -103,7 +120,7 @@ function cellHTML(c: Cell, numbers: ReadonlySet<string> = new Set()): string {
       // (the arrow alone: "arrows only in tables no numbers", owner, 14 Dec 9:54 AM ET; "↑ 9" beside a reference row's 9 read as a fault. The number is the reference row's to carry)
       // (a column the deck names in `numbers` prints the patient's number, then its arrow, where arrows alone cannot tell rows apart: TIPS complete's 8, 10 and 12 mm stents, owner, 15 Dec)
       const num = numbers.has(c.k) && c.text ? `<span class="n">${esc(paperNumber(c.k, c.text, c.pv))}</span> ` : '';
-      return `<td class="tr${c.arrow === 0 ? ' tz' : ''}"${tone}>${num}<span class="ta">${ARROW[String(c.arrow)] ?? ''}</span>${c.miss ? `<span class="ls">${esc(c.miss)}</span>` : ''}</td>`;
+      return `<td class="tr${c.arrow === 0 ? ' tz' : ''}"${tone}>${num}<span class="ta">${markHTML(c.arrow)}</span>${c.miss ? `<span class="ls">${esc(c.miss)}</span>` : ''}</td>`;
     }
   }
 }
@@ -135,8 +152,8 @@ export function summaryTableHTML(d: Deck, parts: readonly Slide[], fpAt: (id: st
   }).join('');
   const normal = normalRow(m.cols, m.ascCols);
   const both = stented > 0 && stented < rows.length && m.cols.some((c) => c.k === 'ppg');
-  const legend = both ? `${m.legend} ${PSG.short}: the gradient with a shunt in.` : m.legend;
-  const cap = `<p class="pic-cap"><b class="tk-no">Table ${no}</b><span class="fk-name"> ${esc(legend)}</span></p>`;
+  const legend = legendHTML(both ? `${m.legend} ${PSG.short}: the gradient with a shunt in.` : m.legend);
+  const cap = `<p class="pic-cap"><b class="tk-no">Table ${no}</b><span class="fk-name"> ${legend}</span></p>`;
   // (one that fits a column is set in the column, the other column left to the words (A10 ruling); at its measure, flush left, its columns as its content plans them, each its share of
   // the measure (design lead, 15 Dec, L8: tables at 50 to 75% of the width left the rest of the measure blank in about every talk). `data-mm`: each column's planned width)
   const w = tableCols(m, label, numbers), mm = (x: number): string => `${x.toFixed(1)}mm`, sum = w.label + w.cols.reduce((a, x) => a + x, 0);
@@ -156,11 +173,15 @@ export const summaryTableCSS = (S: string): string => `
      column is set in a column (A10 ruling, 14 Dec pm: across the page its columns stood up to 90% empty). Its columns keep the shares its content plans (table-layout fixed) */
   ${S} figure.pic.tbl, ${S} .wide-band figure.pic.tbl { width: 100%; max-width: 100%; margin-left: 0; margin-right: 0; }
   ${S} figure.pic.tbl > .pic-cap { contain: inline-size; }
-  ${S} .labs.tsum { table-layout: fixed; max-width: 100%; }
+  /* (the type of a summary table, PT above: the words at the body's size, the heads larger, the marks and dots at 1.5 times the words in the heaviest weight the PDF's symbols face carries) */
+  ${S} .labs.tsum { table-layout: fixed; max-width: 100%; font-size: ${PT.cell}pt; line-height: ${(PT.cell * 1.25).toFixed(1)}pt; }
+  ${S} .labs.tsum thead th { font-size: ${PT.head}pt; }
+  ${S} .labs.tsum .ls { font-size: ${PT.note}pt; line-height: ${(PT.note * 1.25).toFixed(1)}pt; }
+  ${S} .labs.tsum tr.ref td .n { font-size: ${PT.ref}pt; }
   ${S} figure.pic.tbl.trials-tbl { width: 100%; }
   ${S} figure.tbl .labs { margin-top: 0; }
   ${S} .labs.tsum th[scope="row"] { vertical-align: top; padding-right: 3mm; }
-  ${S} .labs.tsum .th-site { display: block; margin-bottom: .3mm; font-size: 6pt; line-height: 1.2; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  ${S} .labs.tsum .th-site { display: block; margin-bottom: .3mm; font-size: ${PT.site}pt; line-height: 1.2; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
   ${S} .labs.tsum .tr { text-align: right; white-space: nowrap; padding-right: 2.4mm; font-variant-numeric: tabular-nums; }
   ${S} .labs.tsum thead tr.tu th { padding-top: 0; border-bottom: .5pt solid var(--ink); font-weight: 400; letter-spacing: 0; text-transform: none; }
   ${S} .labs.tsum thead tr:first-child th { border-bottom: 0; padding-bottom: .4mm; }
@@ -169,8 +190,17 @@ export const summaryTableCSS = (S: string): string => `
   /* (the normal ranges: the first row, in the label's soft ink, set apart from the patients by the table's ink rule under it) */
   ${S} .labs.tsum tr.nr :is(th, td) { color: var(--ink-2); }
   ${S} .labs.tsum tbody tr.nr + tr :is(th, td) { border-top: .5pt solid var(--ink); }
-  ${S} .labs.tsum .ta { font-weight: 600; }
-  ${S} .labs.tsum .n + .ta { font-size: .78em; }
+  /* (the arrows are SVG shapes, PT.arrow tall, filled in the cell's colour (the tone is the .ta's); a double arrow's two stand ARROW_GAP_MM apart; a dot is a text mark, larger than the words) */
+  ${S} figure.tbl .ar { display: inline-block; height: ${PT.arrow}pt; width: ${(PT.arrow * ARROW_RATIO).toFixed(2)}pt; fill: currentColor; vertical-align: middle; }
+  ${S} figure.tbl.pic .ar.ar + .ar { margin: 0 0 0 ${ARROW_GAP_MM}mm; }
+  /* (a row of arrows is read across its middle: its name and its marks stand on the row's centre line, the reference row and the ranges on their top as before) */
+  ${S} .labs.tsum tbody tr:not(.ref):not(.nr) th[scope="row"], ${S} .labs.tsum tbody tr:not(.ref):not(.nr) td.tr { vertical-align: middle; }
+  ${S} .labs.tsum .ta { line-height: 1; }
+  ${S} .labs.tsum .n + .ta .ar { height: ${(PT.arrow * 0.8).toFixed(1)}pt; width: ${(PT.arrow * 0.8 * ARROW_RATIO).toFixed(2)}pt; }
+  ${S} .labs.tsum .tz .ta { font-size: 1.7em; font-weight: 600; }
+  /* (the legend's arrows, in the caption's line) */
+  ${S} figure.tbl .ar.ar-s { height: 1.1em; width: ${(1.1 * ARROW_RATIO).toFixed(3)}em; margin: 0 .05em; vertical-align: -.14em; }
+  ${S} figure.tbl.pic .ar.ar-s.ar-s + .ar-s { margin: 0 .05em 0 .22em; }
   ${S} .labs.tsum .tz { color: var(--ink-3); }
   ${S} .labs.tsum .tw { color: var(--ink-2); }
   /* (the tone is the arrow's: the number stays in the text's ink) */

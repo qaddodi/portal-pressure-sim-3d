@@ -13,6 +13,7 @@ import { bpText, tableModel, UNCHANGED_UNDER, STEADY, circleKey, AFTER_SHUNT_LEG
 import { pendingRows } from '../src/ui/talk/table-rows.ts';
 import { atShown, fpv, STEP_REL } from '../src/ui/deck/from2d/table-marks.js';
 import { labsHTML } from '../src/ui/deck/notes-labs.ts';
+import { marksAsText } from '../src/ui/deck/notes-arrows.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 import type { Slide } from '../src/decks/schema.ts';
@@ -147,17 +148,17 @@ test('F2. a ○ is explained exactly where the table prints one, and means what 
 });
 
 test('F2. the printed table\'s key and its cells agree: every ○ it prints is in the key, every key symbol is printed', async () => {
-  const { summaryTableHTML } = await import('../src/ui/deck/notes-table.ts');
+  const { summaryTableHTML, marksAsText } = await import('../src/ui/deck/notes-table.ts');
   let printedTables = 0;
   for (const d of decks) {
     const fps = fpsOf(d);
     const at = (id: string) => fps[d.slides.findIndex((x) => x.id === id)] ?? null;
     const s = d.slides.find((x) => x.table?.of?.length);
     if (!s) continue;
-    const html = summaryTableHTML(d, [s], at, 1);
+    const html = marksAsText(summaryTableHTML(d, [s], at, 1));
     if (!html) continue;
     printedTables++;
-    const cap = /<span class="fk-name">([^<]*)<\/span>/.exec(html)?.[1] ?? '';
+    const cap = (/<span class="fk-name">([\s\S]*?)<\/span>/.exec(html)?.[1] ?? '').replace(/<[^>]+>/g, '');
     const body = html.replace(/<p class="pic-cap">[\s\S]*$/, '');
     const cells = [...body.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, '').trim());
     assert.equal(cap.includes('○'), cells.some((c) => c === '○'), `${d.id}: key ${cap.includes('○') ? 'lists' : 'omits'} ○, table ${cells.some((c) => c === '○') ? 'prints' : 'does not print'} one`);
@@ -171,7 +172,7 @@ test('F2. the printed table\'s key and its cells agree: every ○ it prints is i
 
 const slideWith = (keys: string[]): Slide => ({ tiles: { keys } } as unknown as Slide);
 // (a result is three cells, whole part, fraction and unit: read as the one reading it is)
-const flat = (h: string): string => h.replace(/<\/span><\/td><td class="lr ld[^"]*"><span class="n">/g, '').replace(/<\/span><\/td><td class="lr lu"><small>/g, '</span> <small>')
+const flat = (h: string): string => marksAsText(h).replace(/<\/span><\/td><td class="lr ld[^"]*"><span class="n">/g, '').replace(/<\/span><\/td><td class="lr lu"><small>/g, '</span> <small>')
   .replace(/<\/small><\/td>/g, '</small>').replace(/<\/span><\/td><td class="lr lu"><\/td>/g, '</span>').replace(/<br>/g, ' ').replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
 
 test('F5. an in-range result carries no flag word: an encephalopathy index of 0.00 is not "Low" in a lab table', () => {
@@ -349,7 +350,7 @@ test('TIPS complete prints the PSG number in the 8, 10 and 12 mm rows so the row
   const nums = ppg.map((c) => /<span class="n">([\d.]+)<\/span> <span class="ta">/.exec(c)?.[1]);
   assert.ok(nums.every(Boolean), `the PSG cell is the number, then the arrow: ${ppg.join(' | ')}`);
   assert.equal(new Set(nums).size >= 2, true, `the numbers tell the 8 mm and the 12 mm stents apart: ${nums.join(', ')}`);
-  for (const r of rows) for (const c of cellsOf(r[3]!).slice(1)) assert.doesNotMatch(c.replace(/<span class="ls">[^<]*<\/span>/, ''), /\d/, `the other columns stay arrows only: ${c}`);
+  for (const r of rows) for (const c of cellsOf(r[3]!).slice(1)) assert.doesNotMatch(c.replace(/<span class="ls">[^<]*<\/span>/, '').replace(/<svg[\s\S]*?<\/svg>/g, ''), /\d/, `the other columns stay arrows only: ${c}`);
   // (only a deck that names a column prints numbers: every other table's patient cells carry none, and a named column is one the table has)
   for (const { s: t, name } of tables) for (const k of t.table!.numbers ?? []) assert.ok((t.table!.cols ?? []).includes(k), `${name}: numbers names a column the table has (${k})`);
   assert.deepEqual(tables.filter((t) => t.s.table!.numbers).map((t) => t.name), ['tips-complete/summary'], 'one table asks for numbers');

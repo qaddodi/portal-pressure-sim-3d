@@ -7,6 +7,7 @@ import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
 import { sexAt } from '../src/decks/case-sex.ts';
 import { CASE_SEX } from '../src/decks/overlay/case-sex.ts';
 import { labsHTML } from '../src/ui/deck/notes-labs.ts';
+import { marksAsText } from '../src/ui/deck/notes-arrows.ts';
 import type { Slide } from '../src/decks/schema.ts';
 
 const MAN = /\b(man|men|boy|he|his|him|himself|male)\b/i, WOMAN = /\b(woman|women|girl|she|her|hers|herself|female)\b/i;
@@ -38,7 +39,7 @@ test('a slide belongs to the case the nearest recorded slide opened', () => {
 
 test('the printed hemoglobin reference follows the case: 13 for a man, 12 for a woman, both named where it is unknown', () => {
   const slide = { id: 's', tiles: { keys: ['hb'] } } as unknown as Slide;
-  const flat = (h: string) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const flat = (h: string) => marksAsText(h).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   assert.match(flat(labsHTML(slide, { hb: 14 }, new Set(), '', 'man')), /≥13/);
   assert.match(flat(labsHTML(slide, { hb: 14 }, new Set(), '', 'woman')), /≥12/);
   assert.match(flat(labsHTML(slide, { hb: 14 })), /≥12 \(women\) ≥13 \(men\)/);
