@@ -492,7 +492,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
      + "pressure. A TIPS also diverts portal flow from the liver, so she is monitored for hepatic encephalopathy. Sources: Baveno VIII 4.13; AASLD 2024.",
    "ask": [
     "After a TIPS her portosystemic gradient is {ppg}. Does she still need carvedilol for variceal bleeding?",
-    "Not by a stated rule. The gradient {fact:pressure.lt-12-mmhg} that lets a beta-blocker stop was written for gastric varices; " +
+    "Not by a stated rule. The gradient {fact:psg.target} that lets a beta-blocker stop was written for gastric varices; " +
      "for an esophageal bleed it is a judgment call, and in this example she is off carvedilol."
    ]
   },

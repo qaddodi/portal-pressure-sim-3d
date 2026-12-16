@@ -57,7 +57,7 @@ const VARICES_DATA: CopiedDeck = {
   ],
   [
    "On carvedilol the HVPG falls from 11.1 to 8.5 mmHg. Is the bleeding risk gone?",
-   "Much lower, not gone: the fall meets the response rule, {fact:nsbb.response}, but varices can still bleed at {fact:pressure.lt-12-mmhg}, so the carvedilol is continued."
+   "Much lower, not gone: the fall meets the response rule, {fact:nsbb.response}, but varices can still bleed at {fact:psg.target}, so the carvedilol is continued."
   ],
   [
    "What prevents a first variceal bleed in a patient with large varices, and what prevents rebleeding?",

@@ -814,7 +814,7 @@ const ASCITES_DATA: CopiedDeck = {
      + "usual contraindications are recurrent hepatic encephalopathy, heart failure, pulmonary hypertension and advanced liver failure. Before the procedure, "
      + "the history of overt hepatic encephalopathy and its treatment are reviewed, a prior episode is not an absolute contraindication, and rifaximin is a "
      + "strong recommendation. Resolution can take months, with diuretics continued at first. The model resolves it faster. No PSG target is set for ascites: "
-     + "Baveno VIII asks for the smallest diameter that works, dilated stepwise. For variceal bleeding {fact:pressure.lt-12-mmhg} is the "
+     + "Baveno VIII asks for the smallest diameter that works, dilated stepwise. For variceal bleeding {fact:psg.target} is the "
      + "reference (AASLD 2024: no beta-blocker is needed after a TIPS once the gradient is under {fact:gradient.under-12-mmhg}, stated for gastric varices). "
      + "The kidney tiles show the other half: with the stent the kidney stops retaining sodium, the urine sodium rises and the renin falls over the weeks, as "
      + "Quiroga and colleagues found a month after a TIPS for refractory ascites (Hepatology 1995). Sources: Baveno VIII 6.6, 6.14, 6.15; Quiroga, "

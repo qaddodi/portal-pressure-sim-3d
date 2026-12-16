@@ -49,7 +49,7 @@ export const FIGURES = {
   "albumin.gt-5-l": {
     text: ">5 L", value: 5, unit: "L",
     means: "Read in the talks as: “6.18). ], [ How much albumin goes with a large-volume paracentesis of >5 L?, … for every liter of”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.18", quote: null },
+    source: { doc: "AASLD 2021", ref: "albumin at a paracentesis of more than 5 L, 6 to 8 g per liter", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>5 L(?![\\w/])"],
@@ -65,7 +65,7 @@ export const FIGURES = {
   "anticipate.lt-75-pct": {
     text: "<75%", value: 75, unit: "%",
     means: "Read in the talks as: “ime. She feels well, with no ascites or bleeding. Her ANTICIPATE probability is <75%., caseQ: Where does she fall on the first-”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.16c", quote: null },
+    source: { doc: "Baveno VIII", ref: "1.16a", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<75%(?![\\w/])"],
@@ -73,7 +73,7 @@ export const FIGURES = {
   "anticipate.ormore-75-pct": {
     text: "75%", value: 75, unit: "%",
     means: "Read in the talks as: “CSPH present when a validated model such as ANTICIPATE puts its probability at 75% or more. Note: in the model the patient is off ca”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 2.13", quote: null },
+    source: { doc: "Baveno VIII", ref: "1.16a", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])75% or more\\b"],
@@ -81,7 +81,7 @@ export const FIGURES = {
   "anticoagulation.atleast-6-months": {
     text: "at least 6 months", value: 6, unit: "months",
     means: "Read in the talks as: “therapeutic anticoagulation is started at once (9.6) and continued for at least 6 months (9.8)., ask: [ What does Doppler show”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 9.6, 9.8, 9.10", quote: null },
+    source: { doc: "Baveno VIII", ref: "9.7, 9.20", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["\\bat least\\s+(?:about\\s+)?6 months(?![\\w/])"],
@@ -97,7 +97,7 @@ export const FIGURES = {
   "anticoagulation.within-6-months": {
     text: "within 6 months", value: 6, unit: "months",
     means: "Read in the talks as: “line: In cirrhosis, anticoagulation can recanalize the portal vein within 6 months; here the portal pressure falls to {pv}., no”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 9.18, 9.21", quote: null },
+    source: { doc: "Baveno VIII", ref: "9.9", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?6 months(?![\\w/])"],
@@ -532,7 +532,8 @@ export const FIGURES = {
   "hemoglobin.thresholdof-7-gdl": {
     text: "7 g/dL", value: 7, unit: "g/dL",
     means: "Read in the talks as: “globin has not yet equilibrated and reads high, so the restrictive threshold of 7 g/dL applies once he is stable, not to the first readi”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.21, 5.7", quote: null },
+    source: { doc: "Baveno VIII", ref: "5.4", quote: null },
+    also: [{ doc: 'Villanueva, N Engl J Med 2013', ref: 'transfusion below 7 g/dL against below 9 g/dL', quote: null }],
     check: 'unchecked',
     scope: 'words',
     guard: ["\\bthreshold of\\s+(?:about\\s+)?7 g/dL(?![\\w/])"],
@@ -1109,7 +1110,7 @@ export const FIGURES = {
   "pressure.below-65-mmhg": {
     text: "65 mmHg", value: 65, unit: "mmHg",
     means: "Read in the talks as: “lood pressure stays low (systolic below 90 mmHg or mean arterial pressure below 65 mmHg) and/or there is HRS-AKI. 4.7: it should be resta”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 4.7", quote: null },
+    source: { doc: "Baveno VIII", ref: "4.6", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["\\bbelow\\s+(?:about\\s+)?65 mmHg(?![\\w/])"],
@@ -1117,18 +1118,10 @@ export const FIGURES = {
   "pressure.below-90-mmhg": {
     text: "90 mmHg", value: 90, unit: "mmHg",
     means: "Read in the talks as: “dose-reduced or discontinued when the blood pressure stays low (systolic below 90 mmHg or mean arterial pressure below 65 mmHg) and/or t”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 4.7", quote: null },
+    source: { doc: "Baveno VIII", ref: "4.6", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["\\bbelow\\s+(?:about\\s+)?90 mmHg(?![\\w/])"],
-  },
-  "pressure.ge-10-mmhg": {
-    text: "≥10 mmHg", value: 10, unit: "mmHg",
-    means: "Read in the talks as: “y and less completely, and in some patients with CSPH before treatment it stays ≥10 mmHg. Whether carvedilol can be stopped once CSPH reso”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 3.10, 3.11", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])≥10 mmHg(?![\\w/])"],
   },
   "pressure.ge-2-mmhg": {
     text: "≥2 mmHg", value: 2, unit: "mmHg",
@@ -1177,14 +1170,6 @@ export const FIGURES = {
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<10 mmHg(?![\\w/])"],
-  },
-  "pressure.lt-12-mmhg": {
-    text: "<12 mmHg", value: 12, unit: "mmHg",
-    means: "Read in the talks as: “mallest diameter that works, dilated stepwise (6.5, 6.6). For variceal bleeding <12 mmHg is the reference (AASLD 2024: no beta-blocker is”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.5, 6.6", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])<12 mmHg(?![\\w/])"],
   },
   "pressure.lt-6-mmhg": {
     text: "<6 mmHg", value: 6, unit: "mmHg",
@@ -1293,14 +1278,6 @@ export const FIGURES = {
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])7 to 9 g/dL(?![\\w/])"],
-  },
-  "hemoglobin.transfusionat-7-gdl": {
-    text: "7 g/dL", value: 7, unit: "g/dL",
-    means: "Read in the talks as: “ask: [ Put these in order: band ligation, octreotide, transfusion at 7 g/dL, ceftriaxone., Octreotide and ceftriaxone a”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.37", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["\\btransfusion at\\s+(?:about\\s+)?7 g/dL(?![\\w/])"],
   },
   "rebleeding.within-1-year": {
     text: "within 1 year", value: 1, unit: "year",
@@ -1449,7 +1426,7 @@ export const FIGURES = {
   "share.lt-50-pct": {
     text: "<50%", value: 50, unit: "%",
     means: "Read in the talks as: “lumen of 40%. How is the occlusion graded?, Partial: the remnant lumen is <50% but not 0%. Minimal is ≥50%; complete is 0%.”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 9.18, 9.21, 9.19", quote: null },
+    source: { doc: "Baveno VIII", ref: "9.3, 9.19", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<50%(?![\\w/])"],

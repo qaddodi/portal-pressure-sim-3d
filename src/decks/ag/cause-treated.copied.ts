@@ -137,7 +137,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "title": "A year after cure: how far have the pressure and the LSM fallen?",
    "line": "The LSM is {lsm}, the platelet count has risen to {plt} and the HVPG has fallen to {hvpg}.",
    "notes": "After cure, hepatic inflammation resolves first, so the LSM falls faster than fibrosis regresses, and an early fall overstates fibrosis regression. " +
-    "The HVPG falls more slowly and less completely, and in some patients with CSPH before treatment it stays {fact:pressure.ge-10-mmhg}. In this " +
+    "The HVPG falls more slowly and less completely, and in some patients with CSPH before treatment it stays {fact:csph.hvpg}. In this " +
     "illustration the HVPG falls at the pace of the LSM, faster than in patients: in the largest prospective series, 226 patients with CSPH before " +
     "treatment, CSPH persisted in 78% of them 24 weeks after cure (Lens and colleagues, Gastroenterology 2017). In a Vienna cohort of 41 patients with a " +
     "baseline HVPG of {fact:hvpg.ormore-10-mmhg} or more, 24% had fallen below 10 at follow-up (Mandorfer and colleagues, J Hepatol 2016). Whether " +
@@ -216,7 +216,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Two years after cure: what has changed inside the lobule?",
    "line": "Inside the lobule the fibrous septa have thinned since before cure, and the HVPG has fallen to {hvpg}. Cirrhosis was present before the cure, so HCC surveillance continues.",
-   "notes": "After cure of hepatitis C, inflammation resolves first and fibrosis regresses slowly and incompletely, so a liver that was cirrhotic before treatment is not read as normal. The HVPG falls more slowly and less completely than the LSM, and in some patients with CSPH before treatment it stays {fact:pressure.ge-10-mmhg}. The surveillance interval is {fact:surveillance.intervalis-6-months}.",
+   "notes": "After cure of hepatitis C, inflammation resolves first and fibrosis regresses slowly and incompletely, so a liver that was cirrhotic before treatment is not read as normal. The HVPG falls more slowly and less completely than the LSM, and in some patients with CSPH before treatment it stays {fact:csph.hvpg}. The surveillance interval is {fact:surveillance.intervalis-6-months}.",
    "ask": [
     "Fibrosis has thinned two years after cure. Is HCC surveillance still needed?",
     "Yes, {fact:surveillance.every-6-months}: cirrhosis was present before the cure, and the HCC risk remains."

@@ -350,20 +350,22 @@ const HAND = {
   'varix.small': {
     text: `<${VARIX_LARGE_MM} mm`, value: VARIX_LARGE_MM, unit: 'mm',
     means: `An esophageal varix under ${VARIX_LARGE_MM} mm across is small (low risk when it has no red signs and the patient is not Child-Pugh C).`,
-    source: { doc: B8, ref: '7.5', quote: 'In patients with ascites and low-risk varices (small [<5 mm], no red signs, not Child-Pugh C)' },
+    source: { doc: 'Baveno VII', ref: '7.5', quote: 'In patients with ascites and low-risk varices (small [<5 mm], no red signs, not Child-Pugh C)' },
     also: [{ doc: 'AASLD 2024', ref: 'Fig. 2 (small and large varices, 5 mm)', quote: null }],
     check: 'unchecked',
-    note: 'Quote read in the Baveno VIII author manuscript (PMC11090185) on 14 Dec 2026. The AASLD 2024 full text could not be reached from the cloud.',
+    note: 'Quote read in the Baveno VII author manuscript (J Hepatol 2022, PMC11090185) on 14 Dec 2026. '
+      + 'Re-cited from Baveno VIII to Baveno VII on 16 Dec 2026 (Baveno VIII 7.5 and 7.6 are about recompensation). The AASLD 2024 full text could not be reached from the cloud.',
     scope: 'words',
     guard: ['(?<![\\w.,<>≥≤])<5 mm(?![\\w/])'],
   },
   'varix.large': {
     text: `≥${VARIX_LARGE_MM} mm`, value: VARIX_LARGE_MM, unit: 'mm',
     means: `An esophageal varix ${VARIX_LARGE_MM} mm or more across is large, a high-risk varix whatever its red signs.`,
-    source: { doc: B8, ref: '7.6', quote: 'In patients with ascites and high-risk varices (large varices [≥5 mm]), or red spot signs, or Child-Pugh C)' },
+    source: { doc: 'Baveno VII', ref: '7.6', quote: 'In patients with ascites and high-risk varices (large varices [≥5 mm]), or red spot signs, or Child-Pugh C)' },
     also: [{ doc: 'AASLD 2024', ref: 'Fig. 2 (small and large varices, 5 mm)', quote: null }],
     check: 'unchecked',
-    note: 'Quote read in the Baveno VIII author manuscript (PMC11090185) on 14 Dec 2026. The value is the engine\'s VARIX_LARGE_MM (portal/grades.js).',
+    note: 'Quote read in the Baveno VII author manuscript (J Hepatol 2022, PMC11090185) on 14 Dec 2026. '
+      + 'Re-cited from Baveno VIII to Baveno VII on 16 Dec 2026 (Baveno VIII 7.5 and 7.6 are about recompensation). The value is the engine\'s VARIX_LARGE_MM (portal/grades.js).',
     scope: 'words',
     guard: ['(?<![\\w.,<>≥≤])≥5 mm(?![\\w/])'],
   },

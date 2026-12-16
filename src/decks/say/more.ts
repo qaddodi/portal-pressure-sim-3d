@@ -185,7 +185,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     'high2-plane': 'Her trail also ends in the indeterminate zone, but her HVPG says CSPH. Carvedilol continues.',
     masld: 'A 12% weight loss over a year takes her LSM out of the indeterminate zone and her platelets up. CSPH is now ruled out.',
     alcohol: 'A year of abstinence lowers the HVPG and the LSM. A relapse would raise them again.',
-    allpatients: 'Four patients on one chart. The one who started highest is still {fact:pressure.ge-10-mmhg} two years on.',
+    allpatients: 'Four patients on one chart. The one who started highest is still {fact:csph.hvpg} two years on.',
     relation: 'Treating the cause moves a patient down the line but not off it, so where they start largely decides where they end up.',
     summary: 'Treating the cause is the best long-term treatment of portal hypertension. It works over years, and CSPH can persist when the HVPG starts high.',
   },
