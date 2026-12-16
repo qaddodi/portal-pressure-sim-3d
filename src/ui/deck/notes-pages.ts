@@ -2091,9 +2091,11 @@ function growAll(root: HTMLElement, seen = new Map<Element, string>()): void {
     const svg = elKids(k)[0], figMm = pxMm(readMetric(k, 'clientWidth'));
     const body = k.parentElement?.parentElement, edge = body && hasCls(body, 'plate-body') ? wordsEdge(body) : [];
     const beside = (y0: number, y1: number): { w: number; r: boolean }[] => edge.filter((e) => e.top < y1 && e.top + e.h > y0);
+    // (a figure that says its own bleed (a column figure grown past its column) is read before its plate's)
+    const cut = k.parentElement?.getAttribute('data-bleed-side') ? bledCut(k.parentElement) : bledCut(body);
     if (svg) {
       layNames(svg, figMm, (y0, y1) => Math.min(figMm, ...beside(y0, y1).filter((e) => !e.r).map((e) => e.w)),
-        (y0, y1) => Math.max(0, ...beside(y0, y1).filter((e) => e.r).map((e) => figMm - e.w)), pageWords(k, seen), PRINT_STAY, k.parentElement?.getAttribute('data-bleed-side') ? bledCut(k.parentElement) : bledCut(body));
+        (y0, y1) => Math.max(0, ...beside(y0, y1).filter((e) => e.r).map((e) => figMm - e.w)), pageWords(k, seen), PRINT_STAY, cut);
     }
   }
 }
