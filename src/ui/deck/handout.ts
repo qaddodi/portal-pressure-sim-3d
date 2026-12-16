@@ -41,7 +41,8 @@ import { takeStepMonitors } from './figures/proc-steps.ts';
 import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter, panelsOf, readArtery, readOther, readPanel, svgAspect,
   withOther, type ArteryShown, type OtherCase } from './figures/group.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
-import { GAP, MARGINS, pageCSS, paperOf, printsInDialog, sheetBox, paginate, paginateIn, type Box } from './notes-pages.ts';
+import { TITLE_STEPS, titleStep } from './notes-title.ts';
+import { GAP, MARGINS, PAPERS, pageCSS, paperOf, printsInDialog, sheetBox, paginate, paginateIn, type Box } from './notes-pages.ts';
 import { BODY_LINE_PT, CHART_SHARE, DC_BOX_PT, DC_PT, PLATE_GAP_MM } from './notes-wrap.ts';
 import { CAPTION_GAP_MM, GAPS, HEADS, LEAD, TYPE, glueDom } from './notes-type.ts';
 import { AUTHOR } from '../shell/words.ts';
@@ -171,14 +172,21 @@ const paper = (S: string): string => `
   /* the byline under the title, as a journal sets it (his ask, 14 Dec: "Mohammad Almeqdadi, MD" under each title; his name no longer in the running head, so it prints once) */
   ${S} .cover .by { grid-area: 3 / 1 / 4 / -1; margin: ${GAPS.half} 0 0; font-size: ${TYPE.note}; line-height: ${LEAD.note}; font-weight: 500; color: var(--ink); }
   ${S} .cover .meta { grid-column: 3; padding-left: 4mm; text-align: right; }
-  ${S} .cover h1 { grid-area: 2 / 1 / 3 / -1; margin: 7.4mm 0 0 -.02em; font-size: 58pt; line-height: 1.04; letter-spacing: -.037em; }
-  ${S} .cover.long h1 { font-size: 44pt; letter-spacing: -.032em; } ${S} .cover.longer h1 { font-size: 36pt; letter-spacing: -.028em; }
-  ${S} .sum { grid-area: 4 / 1 / 5 / -1; margin-top: ${GAPS.line}; max-width: 150mm; font-family: ${BODY.stack}; font-variation-settings: 'opsz' 12; font-size: ${TYPE.lede}; line-height: 17.4pt;
-    color: var(--ink-2); text-wrap: balance; -webkit-hyphens: manual; hyphens: manual; }
+  ${S} .cover h1 { grid-area: 2 / 1 / 3 / -1; margin: 7.4mm 0 0 -.02em; font-size: ${TITLE_STEPS[0].pt}pt; line-height: 1.04; letter-spacing: ${TITLE_STEPS[0].track}em; }
+  ${S} .cover.long h1 { font-size: ${TITLE_STEPS[1].pt}pt; letter-spacing: ${TITLE_STEPS[1].track}em; }
+  ${S} .cover.longer h1 { font-size: ${TITLE_STEPS[2].pt}pt; letter-spacing: ${TITLE_STEPS[2].track}em; }
+  /* the standfirst runs the whole measure of the sheet it is on (owner, 16 Dec, three times: "why doesn't the subheading extend to this blank space"): no width of its own, which was 150 mm on
+     every paper, and no balancing or look-ahead, which pull a paragraph's lines in from the right margin (each line takes every word that fits; the last is the short one, as in any setting) */
+  /* (a title and its standfirst take every word that fits a line: the heads' balancing (below) is for a head set in a column, and the screen's own .sum rule (max-width: 62ch) is not the sheet's)
+     (the selector is one class deeper than the heads' rule, whose :is() counts its most specific member) */
+  ${S} .cover .cover-top h1 { text-wrap: wrap; }
+  ${S} .sum { grid-area: 4 / 1 / 5 / -1; margin-top: ${GAPS.line}; max-width: none; font-family: ${BODY.stack}; font-variation-settings: 'opsz' 12; font-size: ${TYPE.lede}; line-height: 17.4pt;
+    color: var(--ink-2); text-wrap: wrap; -webkit-hyphens: manual; hyphens: manual; }
   ${S} .cover .rail { grid-area: 5 / 1 / 6 / -1; margin-top: 5mm; }
   ${S} .plan { display: block; } ${S} .cover .plan { grid-area: 6 / 1 / 7 / -1; margin-top: 6mm; }
   /* the iPhone print dialog's sheet: a smaller opening, so the first block starts on page 1 */
-  ${S}.dialog .cover h1 { margin-top: 5mm; font-size: 40pt; } ${S}.dialog .cover.long h1 { font-size: 32pt; } ${S}.dialog .cover.longer h1 { font-size: 27pt; }
+  ${S}.dialog .cover h1 { margin-top: 5mm; font-size: ${TITLE_STEPS[0].dialogPt}pt; }
+  ${S}.dialog .cover.long h1 { font-size: ${TITLE_STEPS[1].dialogPt}pt; } ${S}.dialog .cover.longer h1 { font-size: ${TITLE_STEPS[2].dialogPt}pt; }
   ${S}.dialog .sum { margin-top: 3mm; font-size: 11.6pt; line-height: 15.2pt; }
   ${S} .slide { padding: ${GAPS.line} 0 ${GAPS.half}; border-bottom: 0; }
   /* one marker over a title, the kicker, in the notes' one accent ink, as are the labels of the opening (rec 11) */
@@ -819,13 +827,9 @@ function withCites(sources: readonly string[], pics: string): string[] {
   return out;
 }
 
-const TITLE_CAP_W = 1.35;
-/** The opening title's size step (handout.ts paper: 58 pt on one line where it fits, a step smaller for a longer title, which never shrinks to fit a measure: the step is chosen from its
- *  length alone, about 22 lower-case letters a line at 58 pt across a Letter page's measure, 30 at 44 pt; a capital is about a third wider, so HVPG counts as more than four). */
-export const titleSize = (t: string): string => {
-  const n = [...t].reduce((w, c) => w + (c >= 'A' && c <= 'Z' ? TITLE_CAP_W : 1), 0);
-  return n <= 22.5 ? '' : n <= 30 ? ' long' : ' longer';
-};
+/** The opening title's size class as the page is first written (Letter's measure: a saved file runs no script, so it keeps this one). The notes tab sets it again for the sheet it lays out,
+ *  from that sheet's own measure (notes-title.ts titleStep; notes-pages.ts setTitleStep), so every paper gets the same rule. */
+export const titleSize = (t: string): string => titleStep(t, PAPERS.letter.w - 2 * MARGINS[1], false);
 const askHTML = ([q, a]: [string, string]): string => `<p class="q">${esc(q)}</p>${a ? `<p class="a">${esc(a)}</p>` : ''}`;
 const numText = (b: NoteBlock): string => (b.n === b.m ? String(b.n) : `${b.n}–${b.m}`);
 /** The questions a talk keeps for the end of the notes: every question but the picked ones, which stand under their slide. A talk with no picks (your own script) keeps each under its

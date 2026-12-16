@@ -21,6 +21,7 @@ import { featherSheets } from './notes-feather.ts';
 import { holdPictures } from './notes-hold.ts';
 import { sameOn, watched, type Knobs } from './notes-knobs.ts';
 import { sheetBlank } from './notes-blank.ts';
+import { titleStep } from './notes-title.ts';
 import { keysOnce } from './figures/key-once.ts';
 import { GROW_MAX } from './figures/grow.ts';
 import {
@@ -2086,6 +2087,15 @@ const CHART_PAD = 4;
 /** The air a trimmed chart keeps under its drawing, in its own units. */
 const TRIM_AIR = 2;
 
+/** The opening's title takes the size class its sheet's measure gives it (notes-title.ts): the same rule on every paper. */
+export function setTitleStep(full: HTMLElement, box: Box): void {
+  const cover = full.querySelector<HTMLElement>('.cover'), h1 = cover?.querySelector('h1');
+  if (!cover || !h1) return;
+  cover.classList.remove('long', 'longer');
+  const cls = titleStep(h1.textContent ?? '', roomOf(box).w, box.paper == null).trim();
+  if (cls) cover.classList.add(cls);
+}
+
 /** Lays the full notes out as sheets of two columns, in place: `full` keeps its id and classes and gains `paged` and the sheets' box; its flowing contents move into the
  *  sheets. Returns the number of sheets. */
 export function paginate(doc: Document, full: HTMLElement, o: SheetsOf): number {
@@ -2119,6 +2129,7 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   const { band, units, colophon } = unitsOf(full);
   // (the iPhone print dialog's sheet, which iOS sizes itself, sets a smaller opening: handout.ts)
   full.classList.toggle('dialog', o.box.paper == null);
+  setTitleStep(full, o.box);
   const host = yield* lay(doc, full, band, units, 2, o, colophon);
   full.replaceChildren(host);
   full.classList.add('paged');
