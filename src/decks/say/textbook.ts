@@ -363,7 +363,18 @@ export function textbookDeck(d: Deck): Deck {
   const askOf = (a: Slide['ask']): Slide['ask'] => (a && textbook(a[0]) ? [textbook(a[0]), textbook(a[1])] : undefined);
   // (a slide the deck itself calls a deliberate exaggeration prints no reading from its state: a textbook gives no number that was made to be too big, and says the point in words)
   const real = (s: Slide): Slide => { if (!isExaggerated(s)) return s; const { tiles: _tiles, ...rest } = s; return rest; };
-  const slides = d.slides.map((s0): Slide => { const s = real(learnerSlide(d.id, s0)); return {
+  // (a slide cut into cards (overlay.ts SPLIT_PAGES) hands each card the same note; the notes print it once, with the first card, whatever the words become after the pairs:
+  //  "The next slides show the bridge and the salvage TIPS." became a sentence under 40 letters, which `once` keeps, and Variceal bleed page 11 printed it twice)
+  const baseOf = (id: string): string => id.replace(/-\d+$/, '');
+  const slides = d.slides.map((s0, i): Slide => {
+    const prev = d.slides[i - 1], twin = !!prev && baseOf(prev.id) === baseOf(s0.id) && prev.id !== s0.id;
+    // (the same, or only sentences the card before already says: Same gradient's second card carries the first sentence of the first card's line)
+    const sentences = (t: string): string[] => t.split(/(?<=[.?!])\s+/).map((x) => x.trim()).filter(Boolean);
+    const same = (k: 'line' | 'caveat' | 'notes' | 'vignette'): boolean => twin && !!s0[k] && !!prev![k] && sentences(s0[k]!).every((x) => sentences(prev![k]!).includes(x));
+    const drop = (k: 'line' | 'notes' | 'caveat' | 'vignette'): object => (same(k) ? { [k]: k === 'line' ? '' : undefined } : {});
+    const own = { ...s0, ...drop('line'), ...drop('notes'), ...drop('caveat'), ...drop('vignette') };
+    const s = real(learnerSlide(d.id, own));
+    return {
     ...s, kicker: textbook(s.kicker), title: textbook(s.title), line: tb(s.line), caveat: tb(s.caveat), notes: tb(s.notes), cite: tb(s.cite), vignette: tb(s.vignette), question: tb(s.question),
     caseQ: tb(s.caseQ), ask: askOf(s.ask), interact: s.interact ? { ...s.interact, prompt: textbook(s.interact.prompt) } : s.interact,
   }; });
