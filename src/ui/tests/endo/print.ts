@@ -2,6 +2,7 @@
 // in the frame app (deck/figures/snap-walk.ts), where the slide's own state is the model's: the field is shaded by the 2D app's own shader on the charts' shared drawer (endo-under.ts), as the
 // pane does, and kept as a picture under the same bezel the card lays (frame.ts scopeFrame). It is a round picture of the lumen, no card around it. Written as an SVG the notes lay as a figure.
 import { latest } from '../../../engine/index.ts';
+import { gastricUp } from '../../../engine/hales/portal/scenario.js';
 import { paletteOf } from '../../charts/palette.ts';
 import { paperPalette } from '../../charts/paper-ink.ts';
 import { frameSvg } from '../../charts/svg.ts';
@@ -9,9 +10,9 @@ import { pictureOf } from '../../charts/gl.ts';
 import type { Frame } from '../../charts/scene.ts';
 import { metricsOf } from '../frame.ts';
 import { pinnedVarix } from '../slide/pin.ts';
-import { FieldMotion, scopeRatio, type ScopeIn } from './motion.ts';
+import { FieldMotion, OverlayMotion, scopeRatio, type ScopeIn } from './motion.ts';
 import { endoUnder } from './endo-under.ts';
-import { scopeFrame } from './frame.ts';
+import { scopeFrame, type OverlayState } from './frame.ts';
 import { readingsOf, type EndoOpt } from './readings.ts';
 
 /** The picture's side on the page, CSS px, and the pixel ratio the field is drawn at (about 300 dpi at 70 mm). */
@@ -27,14 +28,24 @@ export function scopeInput(f: Any, pin: { d: number } | null, opt: EndoOpt): Sco
   return { d: pin && Number.isFinite(pin.d) ? pin.d : vx.d, ratio: scopeRatio(vx), air: vx.air, bands: f.bands || 0, snap: true, airOpt: opt.air, redOpt: opt.red };
 }
 
-/** The caption, in a textbook's words: the view and what it shows (the size word and whether red wale marks are there; never a measurement, the slide's key line gives those). Pure. */
-export function scopeCaption(rd: { present: boolean; grade: string; redOn: boolean; bands: number }): string {
+/** What goes over the scope field in print (jet, blood pool, esophageal balloon), read from the model frame the same way EndoPane draws it. Pure. */
+export function scopeOverlay(f: Any, tearGrow: number): OverlayState {
+  const m = metricsOf(f), over = new OverlayMotion();
+  const bleedNow = !!(f?.bleed?.active && f.bleed.site === 'VAR');
+  const shut = gastricUp(f?.params || {});
+  over.step(0, { balloon: !!f?.params?.balloonEso, shut, bleedNow, total: f?.bleed?.total ?? 0, still: true });
+  return { balloon: over.bal, jet: over.jet, pool: over.pool, rate: m?.bleeding?.rate, hr: m?.vitals?.hr ?? m?.hr, seconds: 0.3, tearGrow };
+}
+
+/** The caption, in a textbook's words: the view and what it shows (the size word, red wale marks, active bleeding and bands; never a measurement, the slide's key line gives those). Pure. */
+export function scopeCaption(rd: { present: boolean; grade: string; redOn: boolean; bands: number }, bleeding = false): string {
   const head = 'Endoscopic view of the distal esophagus';
   if (!rd.present && rd.bands === 0) return `${head}: no varices.`;
   const size = rd.grade === 'None' ? 'varices flattened by banding' : `${rd.grade.toLowerCase()} varices`;
   const red = rd.present ? (rd.redOn ? ', with red wale marks' : ', without red wale marks') : '';
+  const bleed = bleeding ? '; active variceal bleeding' : '';
   const bands = rd.bands > 0 ? `; ${rd.bands === 1 ? 'one band is' : `${rd.bands} bands are`} in place` : '';
-  return `${head}: ${size}${red}${bands}.`;
+  return `${head}: ${size}${red}${bleed}${bands}.`;
 }
 
 /** The scope as an SVG for the notes, at the state the model is in now (the slide's), or null when the model has no varix or the picture cannot be drawn here. */
@@ -48,8 +59,9 @@ export async function scopePaperSvg(opt: EndoOpt, id: string): Promise<string | 
   const pal = paperPalette(paletteOf('light')), px = Math.round(SCOPE_SIDE * SCOPE_DPR);
   const href = await pictureOf(endoUnder(() => ({ st, size: SCOPE_SIDE })), px, px, 0.92);
   if (!href) return null;
-  const frame = scopeFrame({ field: st, over: { balloon: 0, jet: 0, pool: 0, seconds: 0.3, tearGrow: st.g } }, SCOPE_SIDE, pal, 'Endoscopic view of the distal esophagus');
+  const over = scopeOverlay(f, st.g);
+  const frame = scopeFrame({ field: st, over }, SCOPE_SIDE, pal, 'Endoscopic view of the distal esophagus');
   // (the picture is the whole box, round: the bezel over it covers its edge)
-  const shown: Frame = { ...frame, caption: scopeCaption(rd), picture: { href, x: 0, y: 0, w: SCOPE_SIDE, h: SCOPE_SIDE, r: SCOPE_SIDE / 2 } };
+  const shown: Frame = { ...frame, caption: scopeCaption(rd, over.jet > 0), picture: { href, x: 0, y: 0, w: SCOPE_SIDE, h: SCOPE_SIDE, r: SCOPE_SIDE / 2 } };
   return frameSvg(shown, id);
 }
