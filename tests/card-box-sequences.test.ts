@@ -8,6 +8,7 @@ import { planLayout, type CardId } from '../src/ui/layout/plan.ts';
 import { sliderStops } from '../src/decks/controls.ts';
 import { SCREENS } from './key-dock-helpers.ts';
 import { coreBeats, CORE } from './core-walk.ts';
+import { boxLifeProblems } from './box-life.ts';
 
 const K = 'teach:rhf|600|sig-a';
 /** Plays events through the reducer the way CardFrame does and returns the height the card is drawn at after each (what it last reported). */
@@ -127,27 +128,9 @@ test('the plan never resizes a card when the other card\'s height arrives or cha
   assert.deepEqual(silent.slice(0, 10), [], `${silent.length} plans resize a card without saying it is too tall`);
 });
 
-test('every beat of the twelve core talks lives its card\'s whole life with the box standing: readings tick, a compare button swaps the words, a slider drags, a font swaps, the screen does not change', async () => {
+test('every beat of every talk lives its card\'s whole life with the box standing: readings tick, a compare button swaps the words, a slider drags, a font swaps, the screen does not change (the heights are invented: the lock does not read them; whether a real card fits is no-card-pages and scripts/paging-probe.mjs)', async () => {
   const beats = await coreBeats();
-  let lives = 0;
-  for (const b of beats) {
-    const sl = b.view.slide;
-    if (!sl || !b.view.words) continue;
-    const base = 300 + (b.stop * 7) % 120, key = `${b.deck}:${sl.id}|390|${b.beat}`;
-    const compare = sl.controls?.compare?.opts.length ?? 0, slider = sl.controls?.whatIf ? sliderStops(sl.controls.whatIf).length : 0, reads = sl.tiles ? 40 : 4;
-    // what the beat's own slide can do to its card, as the heights the card measures: the words a compare button brings are shorter or longer, a slider reading is a character or two wider
-    const live: BoxEvent[] = [
-      ...Array.from({ length: reads }, (_, i) => m(i % 2 ? base - 26 : base, { key })),
-      ...Array.from({ length: compare }, (_, i) => m(base - 20 * (i + 1), { key })), m(base, { key }),
-      ...Array.from({ length: slider * 6 }, (_, i) => m(base - (i % 3) * 8, { key })), m(base, { key }),
-      m(base + 14, { key }),   // a taller measure than the box (a late font): never grows the box
-      m(base, { key }),
-    ];
-    const r = play([m(base - 40, { fresh: true, shown: false, key }), m(base, { shown: false, key }), { t: 'show', key }, ...live]);
-    const after = r.drawnAfter.slice(3);
-    lives++;
-    assert.ok(after.every((h) => h === base), `${b.where}: drawn heights after landing: ${[...new Set(after)]}`);
-    assert.ok(r.grew.every((px) => px === 14), `${b.where}: grew ${r.grew}`);
-  }
+  const { lives, problems } = boxLifeProblems(beats);
+  assert.deepEqual(problems.slice(0, 5), [], `${problems.length} beats whose card moved`);
   assert.ok(lives > 200, `beat lives walked: ${lives}`);
 });

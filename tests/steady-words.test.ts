@@ -21,6 +21,7 @@ const decks = await copiedDecks();
 
 test('a word that says a reading held is true of the model at the slide the card counts from', () => {
   const moved: string[] = [];
+  let judged = 0;
   for (const d of decks) {
     const st = bakedById(d.id)?.states;
     if (!st) continue;
@@ -34,12 +35,14 @@ test('a word that says a reading held is true of the model at the slide the card
         const t = (s as Record<string, unknown>)[f];
         if (typeof t !== 'string') continue;
         for (const m of t.matchAll(STEADY)) {
+          judged++;
           const k = m[1]!, a = paperNumber(k, st[ref]?.fp as never), b = paperNumber(k, st[i]?.fp as never);
           if (a != null && b != null && a !== b) moved.push(`${d.id}/${s.id} ${f} ${k}`);
         }
       }
     });
   }
+  assert.ok(judged > 0, `${judged} steady claims looked at`);
   assert.deepEqual(moved.filter((e) => !(e in STEADY_ASKED)), [], 'these words say a reading held while the model moves it: say what it did ("{hvpg}, up from {hvpg@bleed}")');
   assert.deepEqual(Object.keys(STEADY_ASKED).filter((e) => !moved.includes(e)), [], 'these are settled: take them off STEADY_ASKED');
 });

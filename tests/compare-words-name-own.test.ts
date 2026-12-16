@@ -19,8 +19,10 @@ const TRUE_FOR_EVERY: Readonly<Record<string, string>> = {
 
 const names = (o: CompareOpt): string[] => [o.label, o.short].filter((x): x is string => typeof x === 'string' && x.length >= 3).map((x) => x.toLowerCase());
 
+const JUDGED_MIN = 20;   // (35 on 16 Dec: a walk that finds fewer has lost its slides, and a walk with nothing to judge passes whatever the words say)
 test('a button that swaps the treatment the slide\'s words name brings its own words', async () => {
   const bad: string[] = [];
+  let judged = 0;
   for (const id of SOURCE_IDS) {
     const d = (await loadSource(id)) as unknown as { slides: CopiedSlide[] };
     for (const s of d.slides) {
@@ -28,11 +30,13 @@ test('a button that swaps the treatment the slide\'s words name brings its own w
       if (!own || TRUE_FOR_EVERY[`${id}/${s.id}`]) continue;
       const words = `${s.title ?? ''} ${s.line ?? ''}`.toLowerCase();
       if (!names(own).some((n) => words.includes(n))) continue;
+      judged++;
       for (const o of opts) {
         if (o.own || o.lens || o.gate || o.tool) continue;
         if (typeof o.line !== 'string' && typeof o.slide !== 'string') bad.push(`${id}/${s.id} "${o.label}" (the words name "${own.short ?? own.label}")`);
       }
     }
   }
+  assert.ok(judged > JUDGED_MIN, `${judged} slides whose words name their own button looked at: the walk found its slides`);
   assert.deepEqual(bad, [], `buttons that keep words naming another treatment:\n${bad.join('\n')}`);
 });

@@ -22,7 +22,7 @@ import { testPasses } from './serial-lane.mjs';
 import { DEEP_BUDGET_SECONDS, SLOW_WARN_SECONDS, addSweeps, areaSweeps, longestFirst, selectWithDepth, shareGroups, sharedSweeps, withinBudget } from './pre-push-select.mjs';
 import { affectedBy, buildGraph } from './import-graph.mjs';
 import { globalTests } from './global-checks.mjs';
-import { fitBudget, foldTimings, progressLine, readQuarantine, recordAge, resolveBase, splitByCharts } from './gate-lib.mjs';
+import { fitBudget, foldTimings, progressLine, readQuarantine, recordAge, resolveBase, splitByCharts, unexpectedSkip } from './gate-lib.mjs';
 import { cacheDir, restore, save } from './bake-cache.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -146,7 +146,9 @@ const notRunCharts = chartsOk ? [] : charts;
 if (!chartsOk) { mine = plain; say(`pre-push: NOT RUN, ${notRunCharts.length} test file(s) that read the baked chart data: ${staleDecks} deck(s) of it are stale (other threads' wording, or a fresh container) and baking that many takes minutes. \`npm run pre-push -- --bake\` bakes them and runs these tests; \`node scripts/bake-cache.mjs refresh\` does it once for everyone through the shared cache; the nightly runs them. ${notRunCharts.slice(0, 6).join(', ')}${notRunCharts.length > 6 ? ', ...' : ''}`); }
 
 // ---- the tests
-const nodeTest = (fs, sharedRun) => node(fs.length > 1 ? `${fs.length} sweep files` : fs[0], ['--test', '--test-force-exit', ...(sharedRun ? ['--experimental-test-isolation=none'] : []), ...fs.map((f) => `tests/${f}`)], { limit: TEST_TIMEOUT * (sharedRun ? 2 : 1), env: { PPS_BAKE_NO_AUTO: '1' } });
+const maySkip = json('tests/may-skip.json', {});
+/** One `node --test` run; a run that passed but skipped a test its file may not skip is a FAILED run (a gate that skips did not run: review 16 Dec TEST-05, scripts/gate-lib.mjs skipsIn). */
+const nodeTest = async (fs, sharedRun) => { const r = await node(fs.length > 1 ? `${fs.length} sweep files` : fs[0], ['--test', '--test-force-exit', ...(sharedRun ? ['--experimental-test-isolation=none'] : []), ...fs.map((f) => `tests/${f}`)], { limit: TEST_TIMEOUT * (sharedRun ? 2 : 1), env: { PPS_BAKE_NO_AUTO: '1' } }); const why = r.code === 0 ? unexpectedSkip(r.out, fs.map((f) => `tests/${f}`), maySkip) : null; return why ? { ...r, code: 1, out: `${r.out}\n${why}` } : r; };
 const failed = [], failedQuarantined = [], slow = [], passedQuarantined = [], observed = {};
 let doneCount = 0, total = 0;
 const live = new Set();

@@ -1,0 +1,36 @@
+{
+ "_note": "Text colours the contrast walk (scripts/contrast-pairs.mjs) read for the first time on 16 Dec 2026 (review COL-03: 95 inks were unread and never failed the test), and what it still cannot judge. FROZEN (scripts/frozen.mjs): names only leave. Nothing here is a verdict that the colour is wrong: the walk judges every ink on four generic grounds (card, raised fills, page), and the label inks (lb-*, co-ink) and the site ink (site) may paint on a halo or a dot instead; the colours are the owner's to rule on, none was changed. The closing condition is the review's pair inventory, which takes each rule's own ground (lanes/10-colour.md section 7 item 4).",
+ "owner": "Colour lane COL-03 (the pair inventory); the palette is Mohammad's",
+ "since": "2026-12-16",
+ "failing": [
+  "dark lb-alert on surface-3",
+  "dark site on surface-3",
+  "light lb-alert on bg",
+  "light lb-alert on surface-3",
+  "light lb-rev on bg",
+  "light lb-rev on surface",
+  "light lb-rev on surface-2",
+  "light lb-rev on surface-3",
+  "light site on bg",
+  "light site on surface",
+  "light site on surface-2",
+  "light site on surface-3",
+  "navy lb-alert on surface-3",
+  "navy site on surface-3",
+  "soft lb-alert on bg",
+  "soft lb-alert on surface-3",
+  "soft lb-rev on bg",
+  "soft lb-rev on surface",
+  "soft lb-rev on surface-2",
+  "soft lb-rev on surface-3",
+  "soft site on bg",
+  "soft site on surface",
+  "soft site on surface-2",
+  "soft site on surface-3"
+ ],
+ "unjudged": {
+  "c-ink": "the custom tone of a figure label is any colour a slide gives it (--cl-tone, scene/labels/figure-cards.ts); its eight fixed tones are read and judged",
+  "vc": "a printed number wears its series ink, set per number at run time (ui/text/series-tone.ts)",
+  "lb-vtint": "a reading is tinted by the value it shows, set per reading at run time (scene/labels/roll.ts)"
+ }
+}
