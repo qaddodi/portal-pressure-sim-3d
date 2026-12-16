@@ -98,3 +98,59 @@ test('slider focus (INT-02): Esc or focus on − or + folds back to the range, a
   assert.ok(commitLanded('range', false));
   assert.ok(!commitLanded(null, true) && !commitLanded(null, false));
 });
+
+// ── Esc and Back over a talk (16 Dec): what is over the page closes before the talk ends or goes back a slide ──
+import { isOver } from '../src/ui/keys/escape.ts';
+import { talkHistory } from '../src/ui/shell/talk-history.ts';
+
+test('what is over the page: a dialog, a menu or panel, the Tests and Treat cards, and in free play a selected structure; in a talk a selection, the sinusoid and a toast are the slide\'s', () => {
+  for (const step of ['dialog', 'sheet', 'tests-focus', 'tests', 'treat'] as const) assert.ok(isOver(step, true) && isOver(step, false), step);
+  assert.ok(isOver('selection', false) && !isOver('selection', true));
+  for (const step of ['sinusoid', 'toast', 'talk', null] as const) assert.ok(!isOver(step, true) && !isOver(step, false), String(step));
+});
+
+/** A browser history that fires popstate for the entry it drops, like the real one (a Back is async there; here it is at once, which is the harder order for the wiring). */
+function fakeBrowser() {
+  const stack: unknown[] = [null], fire: (() => void)[] = [];
+  const history = { get state() { return stack[stack.length - 1]; }, pushState(s: unknown) { stack.push(s); }, back() { if (stack.length > 1) { stack.pop(); fire.forEach((f) => f()); } } } as unknown as Pick<History, 'pushState' | 'back' | 'state'>;
+  return { stack, history, listen: (f: () => void) => { fire.push(f); return () => {}; }, href: () => '/x' };
+}
+
+test('Back with something over the page closes it and keeps the talk where it is; Back with nothing over goes back a slide; the entry is held only while something is up', () => {
+  const b = fakeBrowser();
+  let on = false, over = 0, slide = 5; const closed: string[] = [];
+  const h = talkHistory(b, { on: () => on, back: () => { slide--; }, clean() {}, over: () => over > 0, closeOver: () => { over--; closed.push('over'); } });
+  // free play: a menu opens: one entry; it closes by itself: the entry goes
+  over = 1; h.sync(); assert.equal(b.stack.length, 2, 'a menu is up: one entry');
+  over = 2; h.sync(); assert.equal(b.stack.length, 2, 'two things up: still one entry');
+  b.history.back(); assert.deepEqual(closed, ['over'], 'Back closes the top one'); assert.equal(b.stack.length, 2, 'one thing is still up: the entry is put back');
+  b.history.back(); assert.deepEqual(closed, ['over', 'over']); assert.equal(b.stack.length, 1, 'nothing is up: no entry; Back did not leave the app');
+  over = 1; h.sync(); over = 0; h.sync(); assert.equal(b.stack.length, 1, 'closed another way (Esc, a tap): the entry is taken off');
+  // a talk with a menu over it
+  on = true; h.sync(); assert.equal(b.stack.length, 2, 'the talk\'s entry');
+  over = 1; h.sync(); assert.equal(b.stack.length, 3, 'and the menu\'s');
+  b.history.back(); assert.equal(slide, 5, 'the menu closes; the slide stays'); assert.deepEqual(closed.slice(2), ['over']);
+  b.history.back(); assert.equal(slide, 4, 'nothing over now: back one slide');
+  assert.ok(b.stack.length >= 2, 'the talk\'s entry is back');
+  // the menu closes by Esc while the talk's entry is above it: nothing of it is left to cut
+  over = 1; h.sync(); over = 0; h.sync();
+  b.history.back(); assert.equal(slide, 3, 'Back lands on the spent entry or the talk\'s, and still means one slide back');
+  // the talk ends: its entries go, nothing moves back a slide
+  on = false; h.sync(); assert.equal(b.stack.length, 1, 'no talk, nothing over: no entry left'); assert.equal(slide, 3);
+  h.off();
+});
+
+test('a real browser\'s Back is asynchronous: an entry wanted again before it has come is pushed after it, never cut by it', async () => {
+  const stack: unknown[] = [null], fire: (() => void)[] = [];
+  const history = { get state() { return stack[stack.length - 1]; }, pushState(s: unknown) { stack.push(s); },
+    back() { queueMicrotask(() => { if (stack.length > 1) { stack.pop(); fire.forEach((f) => f()); } }); } } as unknown as Pick<History, 'pushState' | 'back' | 'state'>;
+  let over = 0;
+  const h = talkHistory({ history, listen: (f) => { fire.push(f); return () => {}; }, href: () => '/x' }, { on: () => false, back() {}, clean() {}, over: () => over > 0, closeOver: () => { over = 0; } });
+  over = 1; h.sync(); assert.equal(stack.length, 2);
+  over = 0; h.sync();                       // closed: its Back is asked for, not here yet
+  over = 1; h.sync();                       // opened again at once
+  assert.equal(stack.length, 2, 'nothing is pushed while the Back is on its way');
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(stack.length, 2, 'the Back came, and the entry for the new one is there');
+  h.off();
+});

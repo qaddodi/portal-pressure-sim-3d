@@ -52,7 +52,7 @@ test('Shift C is the lens key too, ? in a talk opens the guide at While presenti
   assert.equal(escStep({ ...none, sinusoid: true }), 'sinusoid');
   assert.equal(escStep({ ...none, sinusoid: true, selection: true }), 'selection');
   assert.equal(escStep({ ...none, sinusoid: true, treatOpen: true }), 'treat');
-  assert.match(keys, /step === 'sinusoid'\)\s*goToView\('lobule'\)/, 'and that step goes to the lobule');
+  assert.match(src('src/ui/keys/esc-now.ts'), /step === 'sinusoid'\)\s*goToView\('lobule'\)/, 'and that step goes to the lobule');
   assert.match(keys, /a\.type === 'zoom'/, 'a held + or - must not scroll the page behind');
   assert.equal(decideKey({ key: '?', code: 'Slash', shiftKey: true }, { ...ctx, talk: true })?.type, 'help', 'a talk keeps ? and /');
 });

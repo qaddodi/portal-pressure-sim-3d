@@ -157,7 +157,7 @@ test('Esc, the ✕, Finish and a swipe past the last slide leave through one ani
   assert.match(t, /dipIn\(who\)/);
   // (the address is cleaned by the talk's one history entry, shell/talk-history.ts, 4 Dec UI review K-21)
   assert.match(src('src/ui/shell/talk-history.ts'), /searchParams\.delete\('script'\); u\.searchParams\.delete\('slide'\)/);
-  assert.match(src('src/ui/deck/useDeckInput.ts'), /else stopTalk\(\); break;/);
+  assert.match(src('src/ui/deck/useDeckInput.ts'), /else stopTalk\(\);/);
   assert.match(src('src/ui/deck/PresenterBar.tsx'), /onClick=\{\(\) => stopTalk\(\)\}/);
   assert.match(src('src/ui/cards/finish.ts'), /stopTalk\(\)/);
   // (the page's Esc never ends a talk since 3 Dec, I-03: only the talk's own Esc, above, does)

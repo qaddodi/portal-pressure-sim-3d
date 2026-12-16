@@ -57,7 +57,7 @@ test('only the shell is a modal: no file outside src/ui/surface/ sets aria-modal
     assert.doesNotMatch(c, /addEventListener\('keydown'/, `${file}: no key listener of its own`);
   }
   // useKeys' dialog step goes through the same shell
-  const keys = read('src/ui/keys/useKeys.ts');
+  const keys = read('src/ui/keys/esc-now.ts');
   assert.match(keys, /escStep\(\{ dialog: dialogOpen\(\) \|\| !!sh\.dialog,/);
   assert.match(keys, /if \(step === 'dialog'\) \{ if \(!cancelTopDialog\('esc'\)\)/);
 });

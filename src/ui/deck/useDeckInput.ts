@@ -59,7 +59,20 @@ import { clock, type TimerId } from '../../clock/frame.ts';
 import { PRESSES, ARROW_KEYS, keyTarget } from '../surface/gesture.ts';
 import { keyIsAbove } from '../surface/dialog-stack.ts';
 import { focusByKeyboard, wireTabNav } from '../keys/tab-nav.ts';
+import { escNow, isOver, closeEscStep } from '../keys/esc-now.ts';
 const useDialogOpen = () => !!useDialogs.getState().dialog;
+
+/**
+ * The talk's Esc, in its order: the black screen, the enlarged card, the scope view, then anything over the slide (Tests, Treat: keys/esc-now.ts,
+ * the page's one order), and last the end. One Esc closes one thing.
+ */
+function talkEscape(ui: ReturnType<typeof useUi.getState>): void {
+  if (ui.black) { ui.setBlack(false); return; }
+  if (cardZoom.on) { void cardZoom.close(); return; }
+  if (scopeLens.isOpen()) { scopeLens.close(); return; }
+  const step = escNow();
+  if (isOver(step, true)) closeEscStep(step); else stopTalk();
+}
 
 function carryOut(a: ClickAct, ui: ReturnType<typeof useUi.getState>, sh: ReturnType<typeof useShell.getState>, laser: Laser, d: { digits(): string; set(v: string): void; clear(): void }): void {
   switch (a.type) {
@@ -75,6 +88,6 @@ function carryOut(a: ClickAct, ui: ReturnType<typeof useUi.getState>, sh: Return
     case 'laser': laser.toggle(); break;
     case 'swallow': if (a.clear) d.clear(); break;
     // (the scope view shuts before the talk ends: it has no close button, 4 Dec)
-    case 'escape': if (ui.black) ui.setBlack(false); else if (cardZoom.on) void cardZoom.close(); else if (scopeLens.isOpen()) scopeLens.close(); else stopTalk(); break;
+    case 'escape': talkEscape(ui); break;
   }
 }

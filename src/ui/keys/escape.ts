@@ -30,3 +30,8 @@ export function escStep(s: EscState): EscStep {
   if (s.talk) return 'talk';
   return null;
 }
+
+/** What sits over the page, for the Back that closes it and for the history entry that holds that Back: a dialog, a menu or panel, the Tests and Treat cards, and in free play a selected
+ *  structure's card. In a talk a selection and the sinusoid view are the slide's own, so they are not "over" it. */
+const OVER: readonly EscStep[] = ['dialog', 'sheet', 'tests-focus', 'tests', 'treat'];
+export const isOver = (step: EscStep, talk: boolean): boolean => OVER.includes(step) || (!talk && step === 'selection');

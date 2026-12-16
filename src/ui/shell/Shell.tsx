@@ -8,7 +8,7 @@ import './chrome-3d.css';
 import './menu-motion.css';
 import './tap-cells.css';
 import { restoreFocus } from './talk-focus.ts';
-import { wireTalkHistory } from './talk-history.ts';
+import { wireTalkHistory } from './talk-history-wire.ts';
 import { DeckUiSlot } from './DeckUiSlot.tsx';
 import { useUi } from '../ui-store.ts';
 import { useShell, LENS_IDS, anyShellPanel } from './store.ts';

@@ -1,9 +1,9 @@
+// Back and the edge swipe go through the same stack as Esc (16 Dec, INT-01): while anything is over the page one more entry is held, and its Back closes
+// the thing on top (surface/layers.ts, keys/esc-now.ts).
 // A talk keeps one entry of the browser's history of its own (4 Dec 2026 UI review K-21). In a Safari tab a swipe in from the left edge is the browser's Back; with no entry of the app's it
 // left the app for the page before, while the same swipe on a slide means Back one slide. So while a talk is on the address has one more entry (pushState, the same address), and its Back
 // (the edge swipe, the browser's button) comes back here as a popstate: the talk goes back one slide and the entry is put back. When the talk ends the entry is taken back off, and the
 // address it lands on is cleaned of the talk (talk.ts cleanAddress), so a reload never starts it again. The home-screen app has no edge gesture; nothing there changes.
-import { talkOn } from '../../state/deck.ts';
-import { useUi } from '../ui-store.ts';
 import { talkInHash } from './deep-link.ts';
 
 const KEY = 'ppsTalk';
@@ -34,25 +34,51 @@ export interface TalkHistoryApi {
   back(): void;
   /** the address carries no talk (talk.ts cleanAddress) */
   clean(): void;
+  /**
+   * something is up over the page: a layer (a menu, a slider's − and +), a dialog, a sheet, the Tests or Treat card (keys/esc-now.ts isOver,
+   * surface/layers.ts). Its Back closes it (16 Dec, INT-01).
+   */
+  over?(): boolean;
+  /** closes the one thing on top, as its Esc would */
+  closeOver?(): void;
 }
 
-/** Wires the talk's history entry; returns `sync` (call it whenever a talk starts or ends) and the remover. */
+// The entries this wiring has put on the browser's history, bottom first: the talk's ('talk') and the one that holds Back for whatever is over the page ('over'). An entry that is no longer wanted
+// but has another above it cannot be taken off from the middle; it stays as 'dead', is taken off when it reaches the top, and a Back that lands on it still means what the person meant.
+type Kind = 'talk' | 'over' | 'dead';
+
+/** Wires the history entries; returns `sync` (call it whenever a talk starts or ends, or something opens or closes over the page) and the remover. */
 export function talkHistory(env: TalkHistoryEnv, api: TalkHistoryApi): { sync(): void; off(): void } {
-  let armed = false;
-  const arm = () => { if (armed) return; try { env.history.pushState({ [KEY]: 1 }, '', env.href()); armed = true; } catch { /* no history here */ } };
+  const entries: Kind[] = [];
+  let skip = 0, later = false;   // the popstates of the Backs this wiring asked for itself, and a sync that waited for them
+  const push = (k: Kind) => { try { env.history.pushState({ [KEY]: k }, '', env.href()); entries.push(k); } catch { /* no history here */ } };
+  const wanted = (k: Kind) => (k === 'talk' ? api.on() : k === 'over' ? !!api.over?.() : false);
   const sync = () => {
-    if (api.on()) { arm(); return; }
-    if (!armed) return;
-    // (the talk ended another way: its entry is taken off; the popstate that brings is the one below with nothing armed)
-    armed = false;
-    try { if ((env.history.state as Record<string, unknown> | null)?.[KEY]) env.history.back(); } catch { /* no history here */ }
+    // (a Back asked for has not come back yet: an entry pushed now would be cut by it)
+    if (skip) { later = true; return; }
+    for (let i = 0; i < entries.length - 1; i++) if (!wanted(entries[i]!)) entries[i] = 'dead';
+    while (entries.length && !wanted(entries[entries.length - 1]!)) {
+      // (the entry on top is not wanted: taken off with the browser's own Back; the popstate it brings is the one below, skipped)
+      entries.pop(); skip++;
+      try { env.history.back(); } catch { skip--; }
+      if (skip) { later = true; return; }
+    }
+    if (api.on() && !entries.includes('talk')) push('talk');
+    if (api.over?.() && !entries.includes('over')) push('over');
   };
   const off = env.listen(() => {
-    if (!armed) { if (!api.on()) api.clean(); return; }
-    armed = false;
-    if (!api.on()) { api.clean(); return; }
-    api.back();
-    if (api.on()) arm();
+    if (skip) {
+      skip--;
+      if (!api.on()) api.clean();
+      if (!skip && later) { later = false; sync(); }
+      return;
+    }
+    const k = entries.pop();
+    if (!k) { if (!api.on()) api.clean(); return; }
+    if (api.over?.()) api.closeOver?.();   // (what is over the page closes first, whichever entry the Back took off)
+    else if (api.on() && (k === 'talk' || entries.includes('talk'))) api.back();
+    else if (!api.on()) api.clean();
+    sync();
   });
   return { sync, off };
 }
@@ -61,15 +87,3 @@ export function talkHistory(env: TalkHistoryEnv, api: TalkHistoryApi): { sync():
  *  that frame's popstate went Back one slide (12 Dec, audit with 5 sizes at once: six capture slides were moved one back by a neighbour frame's talk ending).
  *  A frame has no browser edge swipe to serve. */
 export const inFrame = (w: { self: unknown; top: unknown }): boolean => { try { return w.self !== w.top; } catch { return true; } };
-
-/** The talk's one entry, wired to the page (Shell.tsx, once): kept light, so the boot does not load the talk's own code (talk.ts) for it. Returns the remover. */
-export function wireTalkHistory(): () => void {
-  if (typeof window === 'undefined' || typeof history === 'undefined' || inFrame(window)) return () => {};
-  const h = talkHistory(
-    { history, listen: (f) => { window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f); }, href: () => location.href },
-    { on: talkOn, back: () => { useUi.getState().move('back'); }, clean: cleanAddress },
-  );
-  h.sync();
-  const unsub = useUi.subscribe((s, p) => { if ((s.deck === null) !== (p.deck === null)) h.sync(); });
-  return () => { unsub(); h.off(); };
-}
