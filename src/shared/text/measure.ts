@@ -15,6 +15,9 @@ interface FaceTable { weights: number[]; opsz: number[]; cuts: Record<string, Cu
 const TABLE = (METRICS as unknown as { faces: Record<Family, FaceTable> }).faces;
 /** The optical size axis of each face (the files' own: Inter 14 to 32, Fraunces 9 to 144). */
 const AXIS: Record<Family, readonly [number, number]> = { Inter: [14, 32], Fraunces: [9, 144] };
+/** The face's `size-adjust` in fonts.css (DISPLAY_SIZE_ADJUST for the display face; the table's advances already carry it). The browser's automatic optical size is the ADJUSTED size:
+ *  Fraunces at 60 px is drawn at opsz 55.8 (measured against Chromium, 16 Dec: opsz = size gave a 60 px title 9 px too narrow, opsz = 0.93 x size matched to 0.1 px). */
+const ADJUST: Record<Family, number> = { Inter: 1, Fraunces: 0.93 };
 /** A character the table does not hold (none in the decks: the generator takes every character they use) is set at this width, em. */
 const MISSING = 0.55;
 
@@ -31,7 +34,7 @@ type Em = { adv: (c: string) => number; kern: (a: string, b: string) => number }
 const cache = new Map<string, Em>();
 function emOf(f: Face): Em {
   const t = TABLE[f.family], [lo, hi] = AXIS[f.family];
-  const opsz = Math.min(hi, Math.max(lo, f.size));
+  const opsz = Math.min(hi, Math.max(lo, f.size * ADJUST[f.family]));
   const key = `${f.family}/${f.weight}/${opsz.toFixed(2)}/${f.tnum ? 1 : 0}`;
   const had = cache.get(key);
   if (had) return had;
@@ -73,13 +76,15 @@ export interface Run {
   /** a box set in more than one face (a nowrap group of a term and its stop): its pieces, in place of `text` for the width */
   parts?: readonly Run[];
   /** the text a reading's box keeps room for (its widest value, roll-reserve.ts): the box is as wide as this or its own text, whichever is wider */
-  reserve?: string;
+  reserve?: string | readonly string[];
+  /** the run opens with an atomic inline (an inline-block: a reading's pill, a step badge): a line may break just before it even after a no-break space, as Chromium and WebKit do */
+  atomic?: boolean;
 }
 
 /** The width of a run set whole: its text (or its parts, each a box of its own), as wide as its reserve, its own padding and margin round it. */
 export function boxWidth(r: Run): number {
   const own = r.parts ? r.parts.reduce((a, p) => a + boxWidth(p), 0) : textWidth(r.text, r.face);
-  const inner = Math.max(own, r.reserve ? textWidth(r.reserve, r.face) : 0);
+  const inner = Math.max(own, ...(r.reserve === undefined ? [] : typeof r.reserve === 'string' ? [r.reserve] : r.reserve).map((x) => textWidth(x, r.face)));
   return Math.max(r.minW ?? 0, inner + (r.padL ?? 0) + (r.padR ?? 0)) + (r.marginR ?? 0);
 }
 
@@ -99,6 +104,8 @@ function piecesOf(runs: readonly Run[]): Piece[] {
     // (two runs with no space between them stay one piece: the open piece carries on into the next run)
     if (r.nowrap || r.padL || r.padR || r.minW || r.parts || r.reserve) {
       const w = boxWidth(r);
+      // (a pill after "to\u00a0": the no-break space holds the word to nothing, the pill is a box the line may break before; measured on the page, Day 4 "and 7.8 mmHg")
+      if (cur && r.atomic) { (cur as Piece).breakAfter = true; push(); }
       if (cur) { (cur as Piece).w += w; } else cur = { w, space: 0, breakAfter: false };
       continue;
     }

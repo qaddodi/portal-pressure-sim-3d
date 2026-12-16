@@ -13,7 +13,11 @@ export function runsFromPage(runs) {
       let m = k;
       const inner = [];
       while (m < ps.length && ps[m].box === p.box) inner.push(ps[m++]);
-      out.push({ text: inner.map((x) => x.t).join(''), face: faceOf(p), parts: inner.map((x) => ({ text: x.t, face: faceOf(x) })), padL: p.boxPad, marginR: p.boxMr, minW: p.boxMin || 0, ...(p.sizer ? { reserve: p.sizer } : {}) });
+      // (a roll's layers stand in one cell: the shown value and the stop after it are the text; the sizer's texts are what the box keeps room for)
+      const shown = inner.filter((x) => x.layer === null || x.layer === 'cur');
+      const layers = new Map();
+      for (const x of inner) if (x.layer && x.layer !== 'cur' && x.layer !== 'out') layers.set(x.layer, (layers.get(x.layer) ?? '') + x.t);
+      out.push({ text: shown.map((x) => x.t).join(''), face: faceOf(p), parts: shown.map((x) => ({ text: x.t, face: faceOf(x) })), padL: p.boxPad, marginR: p.boxMr, minW: p.boxMin || 0, ...(layers.size ? { reserve: [...layers.values()] } : {}) });
       k = m;
     }
     return out;
@@ -25,7 +29,7 @@ export function runsFromPage(runs) {
     let j = i;
     while (j < runs.length && groupOf(runs[j]) === g) j++;
     const ps = runs.slice(i, j);
-    out.push({ text: ps.map((x) => x.t).join(''), face: faceOf(ps[0]), nowrap: true, parts: boxes(ps) });
+    out.push({ text: ps.map((x) => x.t).join(''), face: faceOf(ps[0]), nowrap: true, parts: boxes(ps), atomic: ps[0].box != null });
     i = j;
   }
   return out;

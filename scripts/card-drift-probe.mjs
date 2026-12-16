@@ -53,7 +53,7 @@ const READ = () => {
         r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
         const rs = r.getClientRects();
         if (!rs.length) continue;
-        out.push({ w: m[0], t: Math.round(rs[0].top), n: rs.length });
+        out.push({ w: m[0], t: Math.round(rs[0].top), n: rs.length, x0: rs[0].left, x1: rs[rs.length - 1].right });
       }
     }
     return out;
@@ -65,18 +65,21 @@ const READ = () => {
     const idOf = (e) => { if (!e) return null; if (!ids.has(e)) ids.set(e, ids.size + 1); return ids.get(e); };
     while ((n = walker.nextNode())) {
       const t = n.parentElement;
-      if (!t || t.closest('.dk-roll-sizer') || !n.textContent) continue;
+      if (!t || !n.textContent) continue;
+      // (a reading's roll stacks its layers in one cell: the sizer (its widest text, or each text it can show), the value going out and the value coming in; the box is the widest)
+      const roll = t.closest('.dk-roll'), layer = !roll ? null : t.closest('.dk-roll-sizer') ? (t.closest('.dk-roll-alts') ? `alt${[...t.closest('.dk-roll-alts').children].indexOf(t.closest('.dk-roll-alts > span'))}` : 'sizer') : t.closest('.dk-roll-out') ? 'out' : 'cur';
       const cs = getComputedStyle(t);
       let nw = null, box = null;
       for (let e = t; e && e !== el; e = e.parentElement) {
         const s = getComputedStyle(e);
-        if (!box && /inline-(block|grid|flex)/.test(s.display)) box = e;
+        // (the outermost inline box: a reading's pill, whose padding is the room round the roll inside it)
+        if (/inline-(block|grid|flex)/.test(s.display)) box = e;
         if (s.whiteSpace === 'nowrap' || s.textWrapMode === 'nowrap') nw = e;
       }
       const bs = box ? getComputedStyle(box) : null;
       out.push({ t: n.textContent, fw: Number(cs.fontWeight), fs: px(cs.fontSize), ff: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(), ls: px(cs.letterSpacing), tnum: /tabular/.test(cs.fontVariantNumeric),
         nw: idOf(nw), box: idOf(box), boxW: box ? box.getBoundingClientRect().width : null,
-        boxPad: bs ? px(bs.paddingLeft) + px(bs.paddingRight) + px(bs.borderLeftWidth) + px(bs.borderRightWidth) : 0, boxMr: bs ? px(bs.marginRight) + px(bs.marginLeft) : 0, boxMin: bs ? px(bs.minWidth) : 0, sizer: box?.querySelector('.dk-roll-sizer')?.textContent ?? null });
+        boxPad: bs ? px(bs.paddingLeft) + px(bs.paddingRight) + px(bs.borderLeftWidth) + px(bs.borderRightWidth) : 0, boxMr: bs ? px(bs.marginRight) + px(bs.marginLeft) : 0, boxMin: bs ? px(bs.minWidth) : 0, roll: idOf(roll), layer });
     }
     return out;
   };
@@ -96,7 +99,7 @@ const READ = () => {
       // (the zoom the card's fit laid over it: the product of every CSS zoom up to the card, so a height can be read back at full type)
       ez: (() => { let z = 1; for (let e = el; e && !e.classList?.contains('dk-card'); e = e.parentElement) z *= parseFloat(getComputedStyle(e).zoom) || 1; return z; })(),
       oh: el.offsetHeight,
-      breaks: ws.map((x) => lineOf(x.t)), words: ws.map((x) => x.w), runs: runsOf(el),
+      breaks: ws.map((x) => lineOf(x.t)), words: ws.map((x) => x.w), xs: ws.map((x) => [+(x.x0 - b.left).toFixed(2), +(x.x1 - b.left).toFixed(2)]), runs: runsOf(el),
     };
   };
   for (const c of document.querySelectorAll('.dk-card[data-card][data-phase="in"]')) {

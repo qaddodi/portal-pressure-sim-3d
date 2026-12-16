@@ -14,10 +14,12 @@ import { runsFromPage } from './card-drift-lib.mjs';
 
 const rows = [];
 for (const f of files) for (const line of readFileSync(f, 'utf8').split('\n')) { if (line.trim()) rows.push(JSON.parse(line)); }
-let n = 0, sameLines = 0, within2 = 0;
+let n = 0, sameLines = 0, within2 = 0, zoomed = 0;
 const bad = [];
 for (const r of rows) for (const c of r.cards ?? []) for (const t of c.texts ?? []) {
   if (!t.runs?.length || !t.cw) continue;
+  // (a card the old fit zoomed is set by the zoom's own rounding: not the full type the model is for; counted apart)
+  if (Math.abs((t.ez ?? 1) - 1) > 1e-3) { zoomed++; continue; }
   const runs = runsFromPage(t.runs);
   const lh = parseFloat(t.lh) || t.fs * 1.4;
   const got = breakLines(runs, t.cw);
@@ -29,5 +31,5 @@ for (const r of rows) for (const c of r.cards ?? []) for (const t of c.texts ?? 
   if (Math.abs(h - ph) <= 2) within2++;
   else bad.push({ at: `${r.size} ${r.deck}/${r.slide} ${t.cls}`, page: t.nLines, model: got.lines, ph: +ph.toFixed(1), mh: +h.toFixed(1), cw: +t.cw.toFixed(1), text: t.text.slice(0, 90) });
 }
-console.log(`${n} paragraphs: ${sameLines} same line count (${(100 * sameLines / Math.max(1, n)).toFixed(1)}%), ${within2} within 2 px (${(100 * within2 / Math.max(1, n)).toFixed(1)}%)`);
+console.log(`${zoomed} zoomed paragraphs left out; ${n} paragraphs: ${sameLines} same line count (${(100 * sameLines / Math.max(1, n)).toFixed(1)}%), ${within2} within 2 px (${(100 * within2 / Math.max(1, n)).toFixed(1)}%)`);
 for (const b of bad.slice(0, show)) console.log(JSON.stringify(b));
