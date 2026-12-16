@@ -34,6 +34,9 @@ on:
       - 'AGENTS.md'
       - 'CLAUDE.md'
       - 'README.md'
+      # (the nightly's record, scripts/nightly-push.mjs: a night's result changes nothing the site is built from, so it must not start a deploy)
+      - 'tests-record.json'
+      - 'tests-status.json'
   workflow_dispatch:
 
 permissions:

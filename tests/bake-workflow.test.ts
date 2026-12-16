@@ -28,6 +28,14 @@ test('a push never cancels a running bake: its own group, nothing cancelled in p
   assert.equal(obj(bake.permissions).actions, 'write', 'it starts the deploy and its next run, and prunes its caches');
 });
 
+test('the nightly\'s record push (tests-record.json, tests-status.json) starts neither a bake nor a deploy: a night\'s result changes nothing the site is made from', () => {
+  for (const [name, wf] of [['bake', bake], ['pages', pages]] as const) {
+    const ignore = obj(obj(wf.on).push)['paths-ignore'];
+    assert.ok(Array.isArray(ignore), `${name} has paths-ignore`);
+    for (const f of ['tests-record.json', 'tests-status.json']) assert.ok(ignore.map(str).includes(f), `${name}: ${f} alone does not run it`);
+  }
+});
+
 test('the bake run fits its job: the budget, the longest deck started just before it and the setup, inside the timeout with a fifth to spare', () => {
   const minutes = Number(obj(obj(bake.jobs).bake)['timeout-minutes']);
   const args = str(named(bake, 'bake', 'Bake the chart numbers').run);

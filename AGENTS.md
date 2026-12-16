@@ -98,6 +98,9 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 - **The full suite never runs on Actions or in a push thread.** `scripts/tests-daily.mjs` (every test file, up to 3 hours) is run by the nightly, or by hand on a Mac
   (`node scripts/tests-daily.mjs --push` commits the status file). Its count should read 0 before anything merges to main.
 - **The nightly** (`npm run nightly`, `scripts/nightly-check.mjs`) is run by ONE scheduled cloud task, never in a push thread, never on Actions, never with a browser.
+  The task is named "Nightly node-only release check" (2:37 AM Eastern, a new thread each night in THIS project: a scheduled task made in an earlier project stopped firing on 9 Dec, its next-run time stuck in the past,
+  and every night after it was missing; 16 Dec). Its sign of life is the newest row of `tests-record.json` (`npm run new-failures` and the pre-push gate print its age and warn past 2 days): a thread that sees a record
+  over 2 days old tells the coordinator, it does not wait. The record's push (`tests-record.json`, `tests-status.json`) is in the `paths-ignore` of `pages.yml` and `bake.yml`, so a night starts no deploy.
   It runs the four core checks across every talk (`tests/card-box-sequences.test.ts`, `tests/key-fits-card.test.ts`, `tests/catheter-ring-turns.test.ts`, `tests/core-asks-nothing.test.ts`;
   the walk is `tests/core-walk.ts`), then the whole suite (files that judge a wall-clock budget, listed in `tests/serial-lane.json`, run alone). It commits GREEN or RED to `tests-record.json`
   and `docs/nightly-record.md` and pushes that record to the integration branch (`scripts/nightly-push.mjs`). A red night is one thread.
