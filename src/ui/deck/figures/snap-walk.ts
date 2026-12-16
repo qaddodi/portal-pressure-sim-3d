@@ -32,7 +32,7 @@ import { sameAs, sameKey, stampState } from './states.ts';
 import { stampStep } from './proc-steps.ts';
 import { chartsAscites, foldAlike, keepsFor } from './pair-alike.ts';
 import type { ChoiceRef } from '../../debug/audit/capture-fast-plan.ts';
-import { allInstrumentSlides, takeScopes } from './instruments.ts';
+import { allInstrumentSlides, instrumentKey, takeScopes, type ScopeSlide } from './instruments.ts';
 
 /** The longest the page may take to draw its first figure before the host is called unavailable (then the old walk draws the notes' figures), ms of real time. */
 const READY_MS = 30000;
@@ -68,11 +68,12 @@ const waitReal = (ms: number): Promise<null> => new Promise((ok) => { clock.afte
 export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: WalkHooks, ratio: number, laps?: SnapLaps): Promise<void> {
   const t0 = clock.nowReal();
   const [{ createSnapshotApi }, plan, { stopsOf }, { procOfStop }, { prepareDeck }, { pagePrepare }, { setStaticLayout }, { setStaticApply }, { setCaptureStill }, { setCaptureSettle },
-    { holdCssStill }, { setModelBank }, { drawFigure }, { restoreStep }, { choicesNow }] = await Promise.all([
+    { setCaptureFigureOnly }, { holdCssStill }, { setModelBank }, { drawFigure }, { restoreStep }, { choicesNow }] = await Promise.all([
     import('../../../debug/snapshot/mount.ts'), import('../../debug/audit/capture-fast-plan.ts'), import('../presenter-machine.ts'), import('../../debug/audit/capture-proc.ts'),
     import('../../../debug/snapshot/prepare-deck.ts'), import('../../debug/audit/capture-prepare.ts'), import('../../../debug/snapshot/static/layout-once.ts'),
-    import('../../../debug/snapshot/static/apply-pos.ts'), import('../../../shared/a11y/motion.ts'), import('../../cards/arrival.ts'), import('../../debug/audit/capture-still-css.ts'),
-    import('../../talk/model-bank.ts'), import('./in-app.ts'), import('../../../debug/snapshot/host-press.ts'), import('../../debug/audit/capture-choices.ts'),
+    import('../../../debug/snapshot/static/apply-pos.ts'), import('../../../shared/a11y/motion.ts'), import('../../cards/arrival.ts'),
+    import('../../debug/audit/capture-settle.ts'), import('../../debug/audit/capture-still-css.ts'), import('../../talk/model-bank.ts'),
+    import('./in-app.ts'), import('../../../debug/snapshot/host-press.ts'), import('../../debug/audit/capture-choices.ts'),
   ]);
   // (the pictures to take: each figure's slide at the state a person is left on, as the capture plans a picked slide)
   const stops = stopsOf(deck);
@@ -97,7 +98,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
 
   const s = useSettings.getState(), look = { look: s.look, lookChosen: s.lookChosen, autoDetail: s.autoDetail };
   const b = useBlood.getState(), marks = { chevrons: b.chevrons, keyChevrons: b.keyChevrons };
-  setStaticLayout(true); setStaticApply(true); setCaptureStill(true); setCaptureSettle(true);
+  setStaticLayout(true); setStaticApply(true); setCaptureStill(true); setCaptureSettle(true); setCaptureFigureOnly(true);
   const unholdCss = holdCssStill();
   setModelBank(true);
   try {
@@ -124,6 +125,12 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
       if (sized) { sized.canvas.width = 0; sized.canvas.height = 0; }
     };
     const restOf = keepsFor(asks), kept = new Map<number, string>();
+    const scopeBySlide = new Map<string, ScopeSlide[]>();
+    for (const sc of scopes) { const list = scopeBySlide.get(sc.slide) ?? []; list.push(sc); scopeBySlide.set(sc.slide, list); }
+    const takenScopes = new Set<string>();
+    const scopeMods = scopes.length
+      ? await Promise.all([import('../../tests/endo/print.ts'), import('../../tests/endo/readings.ts'), import('../../tests/abdomen/print.ts')])
+      : null;
     // (a timeline's day 0 is drawn after the days done of its slide: timeline.ts walkOrder)
     for (const i of walkOrder(asks)) {
       if (on.stopped()) break;
@@ -167,7 +174,22 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
               }
               if ('why' in made) { console.warn(`[notes] ${a.slide} printed without a picture: ${made.why}`); return null; }
               const v = api.verify(ticket);
-              if (v.valid) return setting ? tagPanel(made.svg, { label: labelOf(setting, labelForm(deck.slides.find((x) => x.id === a.slide)!)), lens: a.lens }) : made.svg;
+              if (v.valid) {
+                // Capture any scope/abdomen instrument for this slide while its state is already prepared and settled (avoids a second api.prepare pass).
+                if (!press && a.at.k !== 'slider' && on.extra && scopeMods && scopeBySlide.has(a.slide)) {
+                  const [{ scopePaperSvg }, { scopeOptions }, { abdomenPaperSvg }] = scopeMods;
+                  for (const sc of scopeBySlide.get(a.slide)!) {
+                    const key = instrumentKey(sc);
+                    if (takenScopes.has(key)) continue;
+                    try {
+                      const id = `${sc.kind.slice(0, 2)}-${sc.slide}`;
+                      const scSvg = sc.kind === 'scope' ? await scopePaperSvg(scopeOptions(sc.tool), id) : abdomenPaperSvg(id);
+                      if (scSvg) { on.extra(key, scSvg); takenScopes.add(key); }
+                    } catch (e) { console.warn(`[notes] ${sc.slide}: the ${sc.kind}: ${String((e as Error)?.message ?? e)}`); }
+                  }
+                }
+                return setting ? tagPanel(made.svg, { label: labelOf(setting, labelForm(deck.slides.find((x) => x.id === a.slide)!)), lens: a.lens }) : made.svg;
+              }
               console.warn(`[notes] ${a.slide}: the page moved under the picture (${v.reasons.join('; ')})`);
             } finally {
               if (press && api.act) {
@@ -199,14 +221,17 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
       }
       on.took(i, out);
     }
-    // (the instruments' pictures, at their slides' states; a failure here never costs a figure: instruments.ts)
-    if (!on.stopped() && on.extra) await takeScopes({ api, plan, items, scopes, extra: on.extra, stopped: on.stopped, real: waitReal, limit: FIGURE_MS });
+    // (any remaining instruments on slides that had no 3D figure ask: instruments.ts)
+    const leftScopes = scopes.filter((sc) => !takenScopes.has(instrumentKey(sc)));
+    if (!on.stopped() && on.extra && leftScopes.length) {
+      await takeScopes({ api, plan, items, scopes: leftScopes, extra: on.extra, stopped: on.stopped, real: waitReal, limit: FIGURE_MS });
+    }
   } finally {
     notesCamera.still = false;
     notesCamera.stationWiden = 1;
     notesFrame.inset = null;
     notesNames.on = false;
-    setStaticLayout(false); setStaticApply(false); setCaptureStill(false); setCaptureSettle(false); unholdCss(); setModelBank(false);
+    setStaticLayout(false); setStaticApply(false); setCaptureStill(false); setCaptureSettle(false); setCaptureFigureOnly(false); unholdCss(); setModelBank(false);
     figureShot.release();
     useSettings.getState().setUnsaved(look);
     if (marks.chevrons) { useBlood.getState().setUnsaved(marks); sceneApi.setBlood({}); }

@@ -24,13 +24,14 @@ async function untilUp(): Promise<boolean> {
 
 /** Starts the frame's side: says hello once the app is up, then walks the one talk it is asked for. */
 export function runNotesFrame(): void {
-  let stopped = false, started = false;
+  let stopped = false, running = false;
   addEventListener('message', (e: MessageEvent) => {
     if (e.origin !== location.origin || e.source !== parent || !isFigureMsg(e.data)) return;
     const m = e.data;
     if (m.nf === 'stop') stopped = true;
-    else if (m.nf === 'start' && !started) {
-      started = true;
+    else if (m.nf === 'start' && !running) {
+      running = true;
+      stopped = false;
       void loadDeck(m.deck).then(async (d) => {
         if (!d) { post({ nf: 'failed', why: `no talk ${m.deck}` }); return; }
         // (`only`: the figures the page has no picture of (figures/keep.ts keeps each by its key); the others are not drawn)
@@ -53,7 +54,7 @@ export function runNotesFrame(): void {
           await walkInApp(d, asks, hooks, m.ratio);
         }
         post({ nf: 'done' });
-      }).catch((err: unknown) => post({ nf: 'failed', why: String((err as Error)?.message ?? err) }));
+      }).catch((err: unknown) => post({ nf: 'failed', why: String((err as Error)?.message ?? err) })).finally(() => { running = false; });
     }
   });
   void untilUp().then((up) => post(up ? { nf: 'hello' } : { nf: 'failed', why: 'the app did not start in the frame' }));

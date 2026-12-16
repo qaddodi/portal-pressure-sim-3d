@@ -53,6 +53,10 @@ export interface SettleKit {
 }
 export { MENU_ROWS } from '../../menu/menu-rows.ts';
 export const deckKit: SettleKit = { cardUp: () => !!document.querySelector('.dk-card[data-phase="in"], .dk-plate[data-phase="in"]') };
+/** True during notes 3D figure capture (snap-walk.ts): only the 3D scene and its labels are photographed, so hidden UI card/rail/strip animations are skipped. */
+let figureOnly = false;
+export const setCaptureFigureOnly = (on: boolean): void => { figureOnly = on; };
+
 export function arriving(clockToo = true, stripsToo = true, frames = 99, kit: SettleKit = deckKit): string {
   try {
     // (a chip, a toggle or a slider answers after its click: the engine works the patient out, the charts then read it, the figure then eases to it. Until it has, the page is showing the
@@ -61,35 +65,42 @@ export function arriving(clockToo = true, stripsToo = true, frames = 99, kit: Se
     if (cel.rig.isMoving) return WHY.camera;
     const turning = circuitChangeWaiting(cel.circuit);
     if (turning) return turning;
-    if (clockToo && clock.moving > 0) return `moving: ${clock.movingTags().join(', ')}`;   // (a glide, a tween, a card sliding, the labels placing: the clock's own list of what is in motion; the steady instruments, a live trace, are not in it)
+    if (clockToo && clock.moving > 0) {
+      const tags = figureOnly ? clock.movingTags().filter((t) => t !== 'card-rail') : clock.movingTags();
+      if (tags.length) return `moving: ${tags.join(', ')}`;
+    }   // (a glide, a tween, a card sliding, the labels placing: the clock's own list of what is in motion; the steady instruments, a live trace, are not in it)
     if (clockToo && latest.frame?.morphing) return 'the model is morphing';   // (a procedure's change runs in the engine for seconds of its own time: a paracentesis slide's litres read 5.9 on every step until it ended, Ascites 13, build 572259fd)
-    if (document.querySelector('.dk-card[data-phase="out"], .dk-plate[data-phase="out"]')) return 'a card is leaving';
+    if (!figureOnly && document.querySelector('.dk-card[data-phase="out"], .dk-plate[data-phase="out"]')) return 'a card is leaving';
     if (document.fonts && document.fonts.status === 'loading') return 'fonts are loading';
-    const blank = [...document.querySelectorAll('.dk-card .dk-roll-in, .dk-card .dk-roll-now')].find((e) => (e.textContent ?? '').trim() === '…');
-    // (named by its reading, so a reading that never comes says which: {ppg@narrow} in a button's words, round 5 of the 13 Dec headless loop)
-    if (blank) {
-      const k = blank.closest('[data-k]')?.getAttribute('data-k');
-      return k ? `${WHY.reading} [${k}]` : WHY.reading;
-    }   // (the line's blank gap, TIPS follow-up 5 "her PPG is …", build e4810ea9)
-    // (a chart still printing "Working this out for the patient on screen": its numbers are data that has not come, so the slide is not ready. The still check passed it and the final
-    //  word check failed the picture, his 12 Dec b057eeac run: Carvedilol 7, data-pending at 539 ms, twice)
-    if (chartsWaiting(document)) return WHY.chart;
-    if (clock.stats().holds.includes('chart:evgraph') || evRunPending()) return 'the procedure graph is still drawing to its end';   // (the card says the slide's end value while the plot's head is still on its way: Gastric varices 7, 19.4 against 18.1)
-    if (menuWaiting()) return WHY.menu;
-    if (beatCardWaiting()) return `${WHY.beat} [${beatCardFacts()}]`;
+    if (!figureOnly) {
+      const blank = [...document.querySelectorAll('.dk-card .dk-roll-in, .dk-card .dk-roll-now')].find((e) => (e.textContent ?? '').trim() === '…');
+      // (named by its reading, so a reading that never comes says which: {ppg@narrow} in a button's words, round 5 of the 13 Dec headless loop)
+      if (blank) {
+        const k = blank.closest('[data-k]')?.getAttribute('data-k');
+        return k ? `${WHY.reading} [${k}]` : WHY.reading;
+      }   // (the line's blank gap, TIPS follow-up 5 "her PPG is …", build e4810ea9)
+      // (a chart still printing "Working this out for the patient on screen": its numbers are data that has not come, so the slide is not ready. The still check passed it and the final
+      //  word check failed the picture, his 12 Dec b057eeac run: Carvedilol 7, data-pending at 539 ms, twice)
+      if (chartsWaiting(document)) return WHY.chart;
+      if (clock.stats().holds.includes('chart:evgraph') || evRunPending()) return 'the procedure graph is still drawing to its end';
+      if (menuWaiting()) return WHY.menu;
+      if (beatCardWaiting()) return `${WHY.beat} [${beatCardFacts()}]`;
+    }
     if (figureWaiting()) return WHY.figure;
-    if (document.querySelector('.sh-waitcue')) return WHY.cue;
-    if (stripsToo) {
+    if (!figureOnly && document.querySelector('.sh-waitcue')) return WHY.cue;
+    if (stripsToo && !figureOnly) {
       if (dopplerAcquiring()) return `the Doppler is acquiring [${feed.pastFacts()}]`;
       if (!kit.cardUp()) return WHY.noCard;
       if (frames < STRIP_FRAMES && clock.stats().holds.some((t) => LIVE.has(t))) return 'a live strip is still filling';
     }
-    for (const a of document.getAnimations()) {
-      if (a.playState !== 'running' || !(a.effect instanceof KeyframeEffect)) continue;
-      if (!Number.isFinite(a.effect.getTiming().iterations) || Number(a.effect.getComputedTiming().endTime) > 2500) continue;
-      const el = a.effect.target;
-      if (!el?.closest?.(CONTENT) || el.closest('[data-debug], [data-capture-skip], .sh-toast')) continue;
-      return `${(a as CSSAnimation).animationName ?? (a as CSSTransition).transitionProperty ?? 'an animation'} is running on ${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)}`;
+    if (!figureOnly) {
+      for (const a of document.getAnimations()) {
+        if (a.playState !== 'running' || !(a.effect instanceof KeyframeEffect)) continue;
+        if (!Number.isFinite(a.effect.getTiming().iterations) || Number(a.effect.getComputedTiming().endTime) > 2500) continue;
+        const el = a.effect.target;
+        if (!el?.closest?.(CONTENT) || el.closest('[data-debug], [data-capture-skip], .sh-toast')) continue;
+        return `${(a as CSSAnimation).animationName ?? (a as CSSTransition).transitionProperty ?? 'an animation'} is running on ${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)}`;
+      }
     }
   } catch { /* a page that will not say: taken as still */ }
   return '';

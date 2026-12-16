@@ -30,7 +30,7 @@ export function frameRatio(screenW: number, screenH: number, deviceRatio: number
 /** The walk, done by the app in the frame: the frame is asked for the talk once it is up, and each figure it posts is handed on. */
 export function frameWalk(
   frame: HTMLIFrameElement, win: Pick<Window, 'addEventListener' | 'removeEventListener'> & { location: { origin: string } }, ratio: number,
-  o: { only?: string[] } = {},
+  o: { only?: string[]; ready?: boolean } = {},
 ): Walk {
   return (deck: Deck, _asks, on) => new Promise<void>((done, fail) => {
     let timer = clock.afterReal(() => end(new Error('the app did not start in the frame')), HELLO_MS, 'notes-page');
@@ -42,10 +42,11 @@ export function frameWalk(
       win.removeEventListener('message', onMsg as EventListener);
       if (err) fail(err); else done();
     };
+    const start = (): void => { again(); send({ nf: 'start', deck: deck.id, ratio, ...(o.only ? { only: o.only } : {}) }); };
     const onMsg = (e: MessageEvent): void => {
       if (e.origin !== win.location.origin || e.source !== frame.contentWindow || !isFigureMsg(e.data)) return;
       const m = e.data;
-      if (m.nf === 'hello') { again(); send({ nf: 'start', deck: deck.id, ratio, ...(o.only ? { only: o.only } : {}) }); }
+      if (m.nf === 'hello') start();
       else if (m.nf === 'at') { again(); on.at(m.i); }
       else if (m.nf === 'shot' || m.nf === 'miss') { again(); on.took(m.i, m.nf === 'shot' ? m.svg : null); }
       else if (m.nf === 'extra') { again(); on.extra?.(m.key, m.svg); }
@@ -53,6 +54,7 @@ export function frameWalk(
       else if (m.nf === 'failed') end(new Error(m.why));
     };
     win.addEventListener('message', onMsg as EventListener);
+    if (o.ready) clock.afterReal(start, 50, 'notes-page');
   });
 }
 
@@ -100,17 +102,17 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
     for (const [k, v] of kept) if (isInstrumentKey(k)) on.extra?.(k, v);
     const left = asks.map((a, i) => ({ a, i })).filter((x) => !kept.has(x.a.block));
     if (!left.length) return;
-    // (only the figures not kept are drawn, by the app in the frame; it numbers them from 0 among those it was asked for, and each is handed on under its own number in the talk)
-    // (the views that lie across the stage are drawn in a frame as wide as they are, after the rest: one app at a time, the first frame let go before the second is made)
+    // (only the figures not kept are drawn, by the app in the frame; reuse the one booted iframe and resize it in place for wide figures instead of cold-booting a second app)
     const parts = [{ size: undefined, part: left.filter((x) => !x.a.wide) }, { size: WIDE_FRAME, part: left.filter((x) => x.a.wide) }].filter((x) => x.part.length);
     for (const { size, part } of parts) {
       if (on.stopped()) break;
-      if (frame) fadeAway(frame, D_SMALL, EASE_ARRIVE, (fn, ms) => clock.afterReal(fn, ms, 'notes-page'))();   // (under the sheet: nothing is seen go)
-      frame = makeFrame(size);
+      const reused = !!frame;
+      if (!frame) frame = makeFrame(size);
+      else if (size) { frame.style.width = `${size.w}px`; frame.style.height = `${size.h}px`; }
       // (a figure drawn in the wide frame is marked, so the page prints it across the sheet: notes-wrap.ts WIDE_MARK)
       const mark = (svg: string | null): string | null => (size && svg ? svg.replace(/^<svg /, '<svg data-wide="" ') : svg);
       const sub: WalkHooks = { ...on, at: (j) => on.at(part[j]?.i ?? j), took: (j, svg) => on.took(part[j]?.i ?? j, mark(svg)) };
-      await frameWalk(frame, win, ratio, part.length < asks.length ? { only: part.map((x) => x.a.block) } : {})(d, part.map((x) => x.a), sub);
+      await frameWalk(frame, win, ratio, { ...(part.length < asks.length ? { only: part.map((x) => x.a.block) } : {}), ready: reused })(d, part.map((x) => x.a), sub);
     }
   };
   const run: Run = drawFigures(deck, {
