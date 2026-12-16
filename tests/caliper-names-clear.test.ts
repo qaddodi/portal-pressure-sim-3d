@@ -6,10 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Group, Vector3 } from 'three';
 import { ORGAN_MESHES, setOrganData, organsReady } from '../src/scene/organs/meshes.ts';
-import { poleEnds, scaleAbout, placedPoint } from '../src/scene/organs/organ-axis.ts';
-import { planeMap, mapX, mapY } from '../src/scene/organs/placed-map.ts';
-import { SPLEEN_CENTER } from '../src/scene/disease/copied/anatomy-b4.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { poleEnds, scaleAbout, placedPoint, growPivot } from '../src/scene/organs/organ-axis.ts';
 import { crosses } from '../src/scene/labels/geometry.ts';
 import { loadDecks } from './helpers-slide-labels.ts';
 import { copiedSlideOf } from '../src/scene/labels/deck-link.ts';
@@ -18,8 +15,8 @@ import { cardsFigure, DEVICES } from './helpers-figure-cards.ts';
 const b = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
 setOrganData(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 await organsReady;
-const poles = poleEnds(ORGAN_MESHES['spleen']!());
-const m = planeMap('spleen'), pivot = new Vector3(mapX(m, x3(SPLEEN_CENTER[0])), mapY(m, y3(SPLEEN_CENTER[1])), 0);
+const spleenMesh = ORGAN_MESHES['spleen']!(), poles = poleEnds(spleenMesh);
+const pivot = growPivot(spleenMesh);
 // (a big spleen, as the slides that measure it have: the ruler is long and crosses the organs beside it)
 const grp = new Group(); scaleAbout(grp, pivot, 1.4);
 const organEnds = (id: string, a: Vector3, c: Vector3): boolean => {

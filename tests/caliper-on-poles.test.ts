@@ -7,10 +7,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Group, Vector3, type BufferGeometry } from 'three';
 import { ORGAN_MESHES, setOrganData, organsReady } from '../src/scene/organs/meshes.ts';
-import { poleEnds, scaleAbout, placedPoint } from '../src/scene/organs/organ-axis.ts';
-import { planeMap, mapX, mapY } from '../src/scene/organs/placed-map.ts';
-import { SPLEEN_CENTER } from '../src/scene/disease/copied/anatomy-b4.ts';
-import { SPLEEN_BASE_ML } from '../src/scene/disease/targets.ts';
+import { poleEnds, scaleAbout, placedPoint, growPivot } from '../src/scene/organs/organ-axis.ts';
+import { planeMap, mapX } from '../src/scene/organs/placed-map.ts';
+import { SPLEEN_BASE_CM } from '../src/scene/disease/targets.ts';
 import { x3, y3 } from '../src/scene/frame2d.ts';
 import { figureCalls } from '../src/ui/deck/figure-calls.ts';
 import { figurePlan } from '../src/ui/deck/figure-plan.ts';
@@ -68,14 +67,14 @@ test('the spleen\'s poles stand at its top and its bottom, inside its depth: the
 
 test('a spleen drawn at 16.8 cm: the caliper\'s ends are the poles of the scaled spleen, and its length is that reading over the base', () => {
   const g = spleen(), poles = poleEnds(g), L = poles[0].distanceTo(poles[1]);
-  const m = planeMap('spleen'), pv = new Vector3(mapX(m, x3(SPLEEN_CENTER[0])), mapY(m, y3(SPLEEN_CENTER[1])), 0);
-  for (const cm of [SPLEEN_BASE_ML, 16.8, 8]) {
-    const k = cm / SPLEEN_BASE_ML, grp = new Group();
+  const pv = growPivot(g);
+  for (const cm of [SPLEEN_BASE_CM, 16.8, 8]) {
+    const k = cm / SPLEEN_BASE_CM, grp = new Group();
     scaleAbout(grp, pv, k);
     const a = placedPoint(grp, poles[0], new Vector3()), c = placedPoint(grp, poles[1], new Vector3());
     assert.ok(Math.abs(a.distanceTo(c) - L * k) < 1e-6, `${cm} cm: the caliper is ${k.toFixed(3)} times the spleen at rest`);
     assert.ok(overshoot(g, [a, c], (v, o) => placedPoint(grp, v, o)) < 1e-6, `${cm} cm: no point of the drawn spleen reaches past a caliper end`);
-    // (it grows about the spleen's own pivot, so the pivot stays where it was and the poles move apart from it along the axis)
+    // (it grows from the spleen's upper pole, so the pivot stays where it was and the poles move apart from it along the axis)
     const was = new Vector3().copy(poles[0]).sub(pv).length(), now = a.clone().sub(pv).length();
     assert.ok(Math.abs(now - was * k) < 1e-6, `${cm} cm: grown about the pivot`);
   }

@@ -31,7 +31,7 @@ export interface BodyTargets {
   /** the dusk the congested liver takes, 0..0.5, from the sinusoidal pressure: clamp((psin - 8) / 16) * 0.5 */
   tint: number;
   liverScale: number;
-  /** the spleen's scale about its centre: slow.spleen / 11 */
+  /** the spleen's scale, grown from its upper pole (organ-axis.ts growPivot): slow.spleen / 11 */
   spleenScale: number;
   /** 0 none, 1 partial embolization (the lower part fades), 2 splenectomy (the organ is a ghost, 14% of itself) */
   splenicRx: 0 | 1 | 2;
@@ -45,7 +45,8 @@ export interface BodyTargets {
   bands: number;
 }
 
-export const SPLEEN_BASE_ML = 11;
+/** the normal spleen's length in cm (the engine's `slow.spleen` is a length in cm, hales/portal/explain.js) */
+export const SPLEEN_BASE_CM = 11;
 export const SPLENIC_GHOST = 0.14;
 
 /** The 2D figure's raw targets for one frame. `healthyP` is the healthy patient's node pressures (the congestion is the rise over them). */
@@ -59,7 +60,7 @@ export function bodyTargets(f: DiseaseFrame, p: DiseaseParams, healthyP: ArrayLi
   return {
     cirrhosis: c, congestion: g, tint: clamp((psin - 8) / 16, 0, 1) * 0.5,
     liverScale: liverShrink(c, g),
-    spleenScale: (f.slow?.spleen ?? SPLEEN_BASE_ML) / SPLEEN_BASE_ML,
+    spleenScale: (f.slow?.spleen ?? SPLEEN_BASE_CM) / SPLEEN_BASE_CM,
     splenicRx: (p.splenicRx === 2 ? 2 : p.splenicRx === 1 ? 1 : 0),
     ascites: f.slow?.ascites ?? 0,
     varix: { VAR: varixSize('VAR', m.varix?.d as number), GV: varixSize('GV', m.gastricVarix?.d as number) },

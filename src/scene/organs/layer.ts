@@ -19,7 +19,7 @@ import { ORGAN_VEIL_U } from '../organ-veil/uniforms.ts';
 import { FOCUS_REVEAL_U } from '../focus-reveal/uniforms.ts';
 import { FOCI, type FocusRule } from '../focus-reveal/config.ts';
 import { revealPassOf } from '../focus-reveal/glsl.ts';
-import { LIVER_PIVOT, SPLEEN_CENTER, LENS_GREY } from '../disease/copied/anatomy-b4.ts';
+import { LIVER_PIVOT, LENS_GREY } from '../disease/copied/anatomy-b4.ts';
 import { liverShrink, liverSurface } from '../disease/copied/liver-morph.js';
 import { Eased, LiverFollow } from '../disease/follow.ts';
 import { type BodyTargets, SPLENIC_GHOST, poolFill } from '../disease/targets.ts';
@@ -34,7 +34,7 @@ import { OrganArt } from './organ-art.ts';
 import { caudateAnchor3, caudateGeometry, caudateScale } from './caudate.ts';
 import { mapX, mapY, planeMap, unmapBox, unmapX, unmapY } from './placed-map.ts';
 import { ORGAN_PRE_FLAGS, PRE_DEPTH_MIN_FADE, organPreFs, organPreVs } from './organ-shader.ts';
-import { poleEnds, scaleAbout, placedPoint } from './organ-axis.ts';
+import { poleEnds, scaleAbout, placedPoint, growPivot } from './organ-axis.ts';
 /** Smoothing passes of the shade normal (the outline's own is 8: this one keeps the pillow's turn, a lighter hand). */
 
 import { whenQuiet } from '../../clock/idle.ts';
@@ -250,6 +250,8 @@ export class OrganLayer {
   private body: BodyTargets | null = null;
   private readonly liverFollow = new LiverFollow();
   private readonly spleenScale = new Eased(1, 0.25);
+  /** The spleen's growth pivot (organ-axis.ts growPivot), taken from its mesh once. */
+  private spleenPivot: Vector3 | null = null;
   private readonly ghost = new Eased(1, 0.24);
   private readonly dimmed = new Eased(1, 0.42);
   /** What dims the organs apart from the lens's grey (2D: a selection's dim, a slide spotlight's), eased like the lens: 1 now (nothing in the 3D app dims them yet). The ascites' pool follows this same value. */
@@ -501,7 +503,8 @@ export class OrganLayer {
     const sp = this.byId.get('spleen');
     if (sp) {
       moving = this.spleenScale.to(t.spleenScale, dt, inst) || moving;
-      const s = this.spleenScale.value, pv = pivot(SPLEEN_CENTER, 'spleen');
+      // (it grows from its upper pole: the top, the lateral wall and the back stay put, organ-axis.ts growPivot)
+      const s = this.spleenScale.value, pv = this.spleenPivot ??= growPivot(sp.toonMesh.geometry);
       scaleAbout(sp.group, pv, s);
       moving = this.ghost.to(t.splenicRx === 2 ? SPLENIC_GHOST : 1, dt, inst) || moving;
       moving = this.infarct.to(t.splenicRx === 1 ? 1 : 0, dt, inst) || moving;
