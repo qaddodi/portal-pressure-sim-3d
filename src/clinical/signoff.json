@@ -777,16 +777,6 @@
   "quote": "NITs for CSPH should be repeated every 12 months",
   "evidence": "1.9 LoE 3; SoR strong; 97%"
  },
- "endoscopy.range-3-to-6-months": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "3169a65792f3",
-  "status": "partial",
-  "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (after eradication; cyanoacrylate)",
-  "quote": "Banding: \"After eradication, periodic endoscopy should be repeated every 6-12 months\". Cyanoacrylate for gastric varices: \"repeat surveillance endoscopy should be performed within 3-6 months and thereafter annually\"",
-  "evidence": "practice guidance text (AASLD 2024)",
-  "note": "AASLD 2024 gives 3-6 months only after cyanoacrylate for gastric varices. For banding it gives 6-12 months after eradication. The 3-6 month first check is the older AASLD wording, which I could not read. Needs his ruling."
- },
  "endoscopy.within-12-hours": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
@@ -803,7 +793,8 @@
   "status": "verified",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (after eradication)",
   "quote": "\"After eradication, periodic endoscopy should be repeated every 6-12 months\"",
-  "evidence": "practice guidance text (AASLD 2024)"
+  "evidence": "practice guidance text (AASLD 2024)",
+  "note": "Followed on his yes (16 Dec 2026): after banding eradication the slides now say every 6 to 12 months and drop the first check at 3 to 6 months. AASLD 2017 (Garcia-Tsao, Hepatology 2017;65:310, read in full) said \"First EGD performed 3-6 months after eradication and every 6-12 months thereafter\"; AASLD 2024 says every 6-12 months."
  },
  "erythromycin.dose-250-mg": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1187,11 +1178,11 @@
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
   "hash": "f4f2a5580c43",
-  "status": "unsourced",
-  "source": "No source cited (mycophenolate stop before conception)",
-  "quote": "Neither Baveno nor KASL text mentions mycophenolate",
-  "evidence": "—",
-  "note": "This is drug-label/transplant-society advice; no source in the table."
+  "status": "verified",
+  "source": "2020 ACR Guideline for the Management of Reproductive Health in Rheumatic and Musculoskeletal Diseases, appendix 12 (GS120); AST pregnancy chapter 14 (2025)",
+  "quote": "\"We strongly recommend discontinuing mycophenolate mofetil/mycophenolic acid at least six weeks prior to attempting conception (GS120)\"; the REMS programme \"recommends discontinuation of mycophenolate medications at least 6 weeks prior to conception\"",
+  "evidence": "good practice statement (ACR 2020); transplant registry data (AST chapter)",
+  "note": "Both read in full on 16 Dec 2026 (rheumatology.org and myast.org PDFs). It is a rheumatology guideline applied to transplant patients; the AST chapter quotes the FDA/REMS 6 weeks and the registry. The ACR appendix also suggests 3-6 months where a flare risk exists."
  },
  "interval.every-15-days": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1281,11 +1272,11 @@
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
   "hash": "c81076f1511e",
-  "status": "unsourced",
-  "source": "No source cited (meal raises LSM)",
-  "quote": "Baveno VIII 1.4 only says fasting; no duration",
-  "evidence": "—",
-  "note": "The \"fifth or more for 2 to 3 hours\" figure is not in Baveno."
+  "status": "partial",
+  "source": "EASL CPG on non-invasive tests, 2021 update (A1)",
+  "quote": "\"TE should be performed ... with the patient, fasting for at least 2 hours\"",
+  "evidence": "guideline recommendation, grade A1",
+  "note": "EASL says fast at least 2 hours. \"A meal raises LSM by a fifth or more for 2 to 3 hours\" is not stated in it. Baveno VII also says LSM is read under fasting conditions."
  },
  "interval.range-24-to-48-hours": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1405,11 +1396,10 @@
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
   "hash": "88f51041aa6c",
-  "status": "unsourced",
-  "source": "No source cited (IQR/median <30% for valid VCTE)",
-  "quote": "—",
-  "evidence": "—",
-  "note": "Technical rule of the FibroScan manufacturer/EASL; not in Baveno text."
+  "status": "verified",
+  "source": "EASL CPG on non-invasive tests, 2021 update (recommendations carried over, A1), official supplement",
+  "quote": "\"Correct interpretation of TE results in clinical practice must consider ... IQR/median value (<30%)\"",
+  "evidence": "guideline recommendation, grade A1"
  },
  "lsm.below-25-kpa": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1524,11 +1514,11 @@
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
   "hash": "0f425c44e833",
-  "status": "unsourced",
-  "source": "No source cited (\"Normal LSM is <7 kPa\")",
-  "quote": "Baveno VIII 1.3: LSM <10 kPa in the absence of other signs rules out cACLD",
-  "evidence": "1.3 LoE 3; SoR strong",
-  "note": "The normal value 7 is the manufacturer/EASL figure; Baveno gives 10."
+  "status": "partial",
+  "source": "EASL CPG on non-invasive tests, 2021 update; Baveno VIII",
+  "quote": "EASL: \"Rule-out advanced fibrosis: LSM by TE <8 kPa\"",
+  "evidence": "guideline recommendation",
+  "note": "No guideline I read calls <7 kPa \"normal\". EASL 2021 rules out advanced fibrosis at <8; Baveno gives 10 for compensated advanced disease. Needs his ruling on the word \"normal\"."
  },
  "lsm.range-10-to-15-kpa": {
   "name": "Source check (Claude, against the readable source text)",
@@ -2331,7 +2321,7 @@
   "source": "No source cited (\"A normal liver measures 4 to 6 kPa\")",
   "quote": "Baveno VIII 1.3: <10 kPa rules out cACLD",
   "evidence": "—",
-  "note": "Manufacturer/EASL normal; not in Baveno."
+  "note": "EASL 2021 and Baveno were read; neither gives a normal range of 4 to 6 kPa. It is a textbook range with no guideline behind it."
  },
  "surveillance.every-6-months": {
   "name": "Source check (Claude, against the readable source text)",
@@ -2481,22 +2471,22 @@
  "velocity.lt-15-cms": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "053ad576a179",
+  "hash": "726c8807c4e3",
   "status": "partial",
   "source": "McNaughton and Abu-Yousef, RadioGraphics 2011;31:161 (PMID 21257940); Iranpour et al., Ultrasonography 2016;35:3 (open access); Stine, Liver Int 2018 (PMID 28632958)",
   "quote": "Low portal venous velocity is \"diagnostic for portal hypertension\" at <16 cm/sec (McNaughton Table 9); Stine: \"PV velocity <15 cm/s had a highly significant association with future PVT (HR 6.00)\"",
   "evidence": "narrative reviews; case-control (50 matched pairs)",
-  "note": "NEW EVIDENCE 16 Dec 2026, changes the earlier mismatch: the portal hypertension claim is supported, at <16 cm/s. <15 is the clot-risk cut in Stine and Zocco 2009. Fix proposed to him: print <16 with a dilated vein on the portal hypertension slides, keep <15 for clot risk. Not changed yet."
+  "note": "Resolved 16 Dec 2026 by his pick: the portal hypertension lines (Doppler talk, About say line) now print <16 cm/s with a widened vein (McNaughton Table 9, Iranpour). <15 stays where it is the clot-risk cut (Stine 2018; the Encephalopathy slide) and where it describes the model (its Doppler graph marks 15 and the model reaches it at an HVPG of about 19)."
  },
  "velocity.lt-16-cms": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "dfb8c80a2d1a",
+  "hash": "101ffed7f0e9",
   "status": "verified",
   "source": "Iranpour et al., Ultrasonography 2016;35:3 (open access); McNaughton and Abu-Yousef, RadioGraphics 2011;31:161 (PMID 21257940)",
   "quote": "\"A low flow velocity of <16 cm/sec in addition to a caliber increase in the MPV are diagnostic features of portal hypertension\"; McNaughton Table 9: \"Low portal venous velocity (<16 cm/sec)\"",
   "evidence": "narrative reviews (Iranpour 2016, McNaughton 2011)",
-  "note": "Both papers were read in full on 16 Dec 2026. They are reviews, not a diagnostic-accuracy study."
+  "note": "Both papers were read in full on 16 Dec 2026. They are reviews, not a diagnostic-accuracy study. Now the figure the portal hypertension slides print (16 Dec 2026)."
  },
  "velocity.lt-30-cms": {
   "name": "Source check (Claude, against the readable source text)",

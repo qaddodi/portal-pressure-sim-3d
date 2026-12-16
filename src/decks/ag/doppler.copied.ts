@@ -209,7 +209,7 @@ const DOPPLER_DATA: CopiedDeck = {
    "title": "What is an abnormal portal vein velocity?",
    "vignette": "A 62-year-old man with alcohol-associated cirrhosis has large esophageal varices, and his ascites is controlled on diuretics. He comes fasting for a Doppler ultrasound.",
    "caseQ": "What will his portal vein velocity be?",
-   "line": "Sinusoidal resistance slows portal flow to {pvVel}. A main portal vein velocity {fact:velocity.lt-15-cms|pill}, measured with the angle corrected, "
+   "line": "Sinusoidal resistance slows portal flow to {pvVel}. A main portal vein velocity {fact:velocity.lt-16-cms|pill}, with a widened vein and measured with the angle corrected, "
      + "supports portal hypertension; read it with the rest of the examination.",
    "notes": "As intrahepatic resistance rises, the portal vein also dilates (a main portal vein diameter >13 mm is a supportive but nonspecific sign). The "
      + "congestion index, cross-sectional area divided by mean velocity, is about 0.07 cm × s in health; >0.1 suggests portal hypertension. These signs are "
@@ -220,7 +220,7 @@ const DOPPLER_DATA: CopiedDeck = {
      + "under the cut-off can belong to a peak above it. At the scanner, read the cut-off against the peak velocity.",
    "ask": [
     "What portal vein velocity is abnormal?",
-    "A velocity {fact:velocity.lt-15-cms}."
+    "A velocity {fact:velocity.lt-16-cms}, with a widened portal vein."
    ]
   },
   {

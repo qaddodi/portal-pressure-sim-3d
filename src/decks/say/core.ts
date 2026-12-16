@@ -105,7 +105,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
   'next-bleed': {
     after: 'The bleed is controlled; the portal hypertension is not. Without secondary prophylaxis up to 60% rebleed within a year, most in the first 6 weeks.',
     bands: 'Banding {fact:bleed.evl.interval} to eradication shrinks the varices. The HVPG on the card does not fall.',
-    slough: 'Ask the room: will they come back on banding alone? Yes; the pressure behind them never fell. Endoscopy {fact:endoscopy.range-3-to-6-months} after eradication, then every 6 to 12.',
+    slough: 'Ask the room: will they come back on banding alone? Yes; the pressure behind them never fell. Endoscopy {fact:eradication.every-6-to-12-months} after eradication.',
     nsbb: 'Carvedilol lowers the pressure behind the varices. After a bleed the response is a bigger fall than before one: {fact:nsbb.response.after-bleed}.',
     'nsbb-paper': 'Ask the room what share rebled when the HVPG fell. Then the paper: very few, and none of those who reached the lower pressure.',
     secprop: 'Carvedilol with banding comes first. His ascites makes this a second decompensating event, so TIPS and transplant may be considered too.',

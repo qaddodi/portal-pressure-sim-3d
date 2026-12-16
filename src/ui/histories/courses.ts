@@ -300,7 +300,7 @@ export const COURSES: readonly Course[] = [
       { day: 20, id: 'band', act: 'band', detail: 'Banding at endoscopy: large varices, and no cirrhosis on the biopsy. The HVPG is normal because the obstruction is before the sinusoids, and it says nothing of the bleeding risk (Baveno VIII).' },
       { day: 24, id: 'carvedilol', set: { drugs: { ...vasoOff, carvedilol: true } }, detail: `Secondary prophylaxis: a beta-blocker with banding, ${factText('carvedilol.dose-12p5-mg')} a day.` },
       { day: 48, id: 'band2', act: 'band', detail: `Banding again, ${BLEED.evl.interval}, until the varices are gone.` },
-      { day: 76, id: 'band3', act: 'band', detail: `The third session: the varices are small and the program ends. Endoscopy again at ${factText('endoscopy.range-3-to-6-months')}, then every year.` },
+      { day: 76, id: 'band3', act: 'band', detail: `The third session: the varices are small and the program ends. Endoscopy again ${factText('eradication.every-6-to-12-months')}.` },
     ],
     story: 'Large varices bleed on Day {bleed} with an HVPG that is normal. A band and a vasoactive drug that day, carvedilol from Day {carvedilol}, and two more bands, to Day {band3}. The HVPG stays low, and the PPG, from the portal vein, stays high.',
     path: 'Bleed, band, carvedilol, more bands',

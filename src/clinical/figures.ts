@@ -320,14 +320,6 @@ export const FIGURES = {
     scope: 'words',
     guard: ["\\bin\\s+(?:about\\s+)?12 months(?![\\w/])"],
   },
-  "endoscopy.range-3-to-6-months": {
-    text: "3 to 6 months", value: [3, 6], unit: "months",
-    means: "Read in the talks as: “ressure behind it unchanged, so new varices form as the bands slough. Endoscopy 3 to 6 months after eradication, then every {fact:eradication.e”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])3 to 6 months(?![\\w/])"],
-  },
   "endoscopy.within-12-hours": {
     text: "within 12 hours", value: 12, unit: "hours",
     means: "Read in the talks as: “one, restrictive transfusion and, after initial resuscitation, endoscopy within 12 hours of presentation (as soon as feasible if instabili”.",
@@ -1802,7 +1794,7 @@ export const FIGURES = {
   "velocity.lt-15-cms": {
     text: "<15 cm/s", value: 15, unit: "cm/s",
     means: "Read in the talks as: “inusoidal resistance slows portal flow to {pvVel}. A main portal vein velocity {<15 cm/s}, measured with the angle corrected, supports por”.",
-    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
+    source: { doc: "Stine, Liver Int 2018 (PMID 28632958)", ref: "portal vein velocity under 15 cm/s and later portal vein thrombosis", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<15 cm/s(?![\\w/])"],
@@ -1810,7 +1802,7 @@ export const FIGURES = {
   "velocity.lt-16-cms": {
     text: "<16 cm/s", value: 16, unit: "cm/s",
     means: "Read in the talks as: “ocity is the mean along the vein; the published cut-offs use the peak velocity, <16 cm/s together with a dilated vein (Iranpour 2016; McNa”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
+    source: { doc: "Iranpour, Ultrasonography 2016", ref: "low velocity with a widened portal vein is diagnostic of portal hypertension; McNaughton and Abu-Yousef 2011, Table 9", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<16 cm/s(?![\\w/])"],

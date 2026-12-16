@@ -53,7 +53,7 @@ test('each voice rule fails the sentence that taught it and passes a plain round
     'voice-makes-possible': 'An HVPG ≥10 mmHg is CSPH; the decompensation it makes possible includes variceal bleeding and encephalopathy.',
     'voice-as-well-as': 'The decompensation includes variceal bleeding and encephalopathy as well as ascites.',
     'voice-that-of': 'The resistance on this plane is that of the whole portal circuit.',
-    'voice-written-connective': 'Hence endoscopy 3 to 6 months after eradication.',
+    'voice-written-connective': 'Hence endoscopy 6 to 12 months after eradication.',
     'voice-hedge-stack': 'Rifaximin may potentially help before an elective TIPS.',
     'voice-officialese': 'Besides the HVPG, CSPH is shown by a liver stiffness ≥25 kPa.',
     'voice-figure-of-speech': 'With albumin the urine sodium is higher and renin is lower, a smaller answer.',
@@ -61,7 +61,7 @@ test('each voice rule fails the sentence that taught it and passes a plain round
     'voice-us-spelling': 'The human sections came from one centre, and heptagons were the commonest shape.',
   };
   const plain = ['From there a patient can decompensate with ascites, variceal bleeding or encephalopathy.', 'Resistance here means the whole portal circuit.',
-    'So repeat endoscopy 3 to 6 months after eradication.', 'Intrahepatic resistance exceeds that of the collaterals.', 'Always record the right atrial pressure as well.',
+    'So repeat endoscopy 6 to 12 months after eradication.', 'Intrahepatic resistance exceeds that of the collaterals.', 'Always record the right atrial pressure as well.',
     'The ascites reaccumulates at the same rate with or without albumin.', 'How does carvedilol lower portal pressure?', 'What is the trade-off of every portosystemic shunt?', 'What does the liver lose when a TIPS clears ascites?',
     'Which treatment lowers the gradient the most, and what is its downside?', 'Why is a TIPS not the right first treatment?', 'What raised the HVPG?'];
   assert.deepEqual(VOICE.map((r) => r.id).sort(), Object.keys(bad).sort(), 'every rule has a sentence that fails it');
