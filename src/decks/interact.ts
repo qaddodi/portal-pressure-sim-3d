@@ -28,9 +28,6 @@ export interface Interact { prompt: string; commit: Commit; reveal?: string; bac
 /** The kinds of commit the card can draw. */
 export const COMMIT_KINDS = ['choose', 'predict'] as const;
 
-/** The first card's kicker for a slide that asks (a slide with a case or a question keeps those). */
-export const INTERACT_KICKER = 'Your turn';
-
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const text = (v: unknown): v is string => typeof v === 'string' && !!v.trim();
 

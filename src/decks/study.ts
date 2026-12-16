@@ -24,7 +24,6 @@ export const RESULT_WORDS = { value: 8, label: 40, what: 80 } as const;
 
 /** The facts in the order the card prints them, with the words that label each. */
 export const STUDY_ROWS = [['who', 'Who'], ['counted', 'Counted'], ['found', 'Found'], ['limit', 'Limit'], ['where', 'Where']] as const;
-export type StudyRow = (typeof STUDY_ROWS)[number][0];
 
 /** The least and most a fact may run to, in characters: a card holds a line or two of each, never a paragraph. */
 export const STUDY_WORDS = { min: 3, max: 260 } as const;

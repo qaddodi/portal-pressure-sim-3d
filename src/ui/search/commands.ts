@@ -51,7 +51,6 @@ export function work(group: string, title: string): ((n: number | null) => void)
     if (title === 'Tests') return () => { runFeature('tests', title); };   // (2D ctx.instruments: the Tests card, up or down)
   }
   if (group === 'App') {
-    if (title === 'Home') return () => sh().close();
     if (title === 'Reset everything') return () => sh().showDialog('reset');
     if (title === 'Guide and shortcuts') return () => openGuide(null);
     if (title === 'Appearance: light or dark') return () => { const s = useSettings.getState(); s.setLook(document.documentElement.dataset.look === 'light' || document.documentElement.dataset.look === 'soft' ? 'dark' : 'light'); };

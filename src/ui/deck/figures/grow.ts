@@ -18,8 +18,6 @@ const AT_SIZE = 1.08;
 const toSize = (f: number, unitMm: number, pt = NAME_PT): number => { const k = (pt * PT_MM) / (f * unitMm); return k <= AT_SIZE ? 1 : Math.min(GROW_MAX, k); };
 /** and the most a name is grown (a Mac's stage prints its names at a third of their size). */
 export const GROW_MAX = 3;
-/** The air kept round a grown name, mm. */
-export const NAME_AIR_MM = 0.6;
 /**
  * Each name's growth on a figure `stage` units big printed at `unitMm` mm a unit. `right(y0, y1)` is how far right a name may reach between those heights (the words' edge beside a plate),
  * the stage's width by default; `left(y0, y1)` how far left (a plate at the right of the page), 0 by default. A name that met another name on the screen is held as it was against

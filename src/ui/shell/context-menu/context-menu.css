@@ -27,7 +27,7 @@
   .fcm-pane[inert] { display: none; transition: opacity calc(var(--d-small) / 2) var(--ease), display calc(var(--d-small) / 2) allow-discrete; }
   @starting-style { .fcm-pane:not([inert]) { opacity: 0; } }
 }
-.fcm-head, .fcm-grab { flex: none; }
+.fcm-head { flex: none; }
 /* (no fill after the entrance, as the other menus' slide-from-edge: an opacity animation held in effect keeps the glass on its own opacity layer, and its blur must see the figure) */
 @keyframes fcm-in { from { opacity: 0; } }
 .sh-clip-in > .fcm, .sh-clip-in > .fcm-scrim { pointer-events: auto; }
@@ -67,7 +67,6 @@ html.thumb-ui .fcm[data-mode="sheet"] { --thumb-bot: max(var(--thumb-occ, 0px), 
 .fcm[data-mode="sheet"] .fcm-sub { font-size: var(--t-lab); }
 .fcm[data-mode="sheet"] .fcm-title { font-size: var(--t-cap); }
 .fcm[data-mode="sheet"] .fcm-row { height: 44px; font-size: var(--t-name); }
-.fcm-grab { display: block; width: var(--grab-w); height: var(--grab-h); border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); margin: 8px auto 0; }
 /* a finger on a wide screen (an iPad on its side): no dock to rest on, so the sheet stands at the foot as a card, centred, 8 px over the home bar with no empty band inside it
    (4 Dec UI review L-06: it stood 8 px from the screen's foot, over the home bar, and kept the base sheet's safe-b padding) */
 :where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .fcm[data-mode="sheet"] { left: 50%; right: auto; width: min(440px, calc(100vw - 16px)); translate: -50% 0;

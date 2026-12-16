@@ -29,6 +29,7 @@ import { LensFade } from '../lenses/fade.ts';
 import type { LensId } from '../lenses/model.ts';
 import type { Rgb } from '../lenses/oklab.ts';
 import { clock } from '../../clock/frame.ts';
+import { clamp } from '../../shared/num.ts';
 
 /** Micrometres across the stretch the shot frames (four hepatocytes of the 2D plate), and the plane's local units per micrometre. */
 export const SPAN_UM = 97.4;
@@ -44,7 +45,6 @@ export interface SinusoidViewOptions { look?: LookId; phone?: boolean; flowMode?
 
 interface Cur { por: number; col: number; bm: number; mv: number; act: number; lum: number; pinch: number; v: number; filt: number; prot: number; hct: number }
 const REST: Cur = { por: 1, col: 0, bm: 0, mv: 1, act: 0, lum: 1, pinch: 0, v: 1, filt: 1, prot: 1, hct: HCT_HEALTHY };
-const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 

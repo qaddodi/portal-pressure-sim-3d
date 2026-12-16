@@ -9,6 +9,7 @@ import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { UNITS_PER_SCENE } from '../frame2d.ts';
 import { placedRoute } from './route-placed.ts';
 import { smoothJoinsOn } from '../vessels/join-mode.ts';
+import { clamp } from '../../shared/num.ts';
 
 export type P2 = [number, number];
 export interface RoutePart { id: string | null; name: string; fa: number; fb: number; d0: number; d1: number; whole?: unknown; subs?: RoutePart[] }
@@ -37,7 +38,6 @@ export function lumenRadius(id: string, _f = 0.5): number {
 }
 
 const lenTo = (pts: P2[]): number[] => { const c = [0]; for (let i = 1; i < pts.length; i++) c.push(c[i - 1]! + Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1])); return c; };
-const clamp = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x));
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
 /** The vessels' courses meet at corners (the IVC turns into the hepatic vein at its side): the catheter bends through them as a wire does. Resampled evenly, then smoothed with a

@@ -8,7 +8,7 @@ import { GO_TO } from './goto.ts';
 import { VIEWS, viewCommandTitle } from '../shell/views.ts';
 
 const DAYS = new Set(['+1 week', '+1 month', '+6 months', '+1 year', 'Until something happens', 'Restart this patient', 'Undo the last change', 'Compare from here']);
-const APP = new Set(['Home', 'Reset everything', 'Guide and shortcuts', 'Appearance: light or dark', 'Copy link to this view']);
+const APP = new Set(['Reset everything', 'Guide and shortcuts', 'Appearance: light or dark', 'Copy link to this view']);
 
 const VIEW = new Set([...VIEWS.map((v) => viewCommandTitle(v.id)), 'Tests']);   // (every figure view, from the one list)
 

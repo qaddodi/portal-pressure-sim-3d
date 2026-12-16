@@ -9,8 +9,8 @@ import { SCALE, RATE, PRESS } from '../../deck/from2d/table-marks.js';
 import { LINE, lineValue } from '../flowtime/model.ts';
 import { END_APART, STRETCH_MAX } from '../plot/scales.ts';
 import { measure } from '../measure.ts';
+import { clamp } from '../../../shared/num.ts';
 
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 // (The clock: seconds before the change, seconds after it, the step between the clock's numbers.)
 export const PRE_S = 5, EVENT_S = 20, TICK_S = 5;

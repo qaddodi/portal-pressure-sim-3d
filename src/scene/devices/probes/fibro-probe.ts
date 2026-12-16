@@ -22,9 +22,9 @@ import { basisAt, newBasis, toPlate, towardCamera, type Basis, type Box, type Sc
 import type { RingRun } from './cover.ts';
 import { headCovered, scanTilt, scanTurnOf } from './fibro-place.ts';
 import type { FibroOrgan } from './state.ts';
+import { clamp } from '../../../shared/num.ts';
 
 const RAD = Math.PI / 180;
-const clamp = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x));
 /** The front's speed in px/s for a stiffness (scanSpeed). */
 export const waveSpeed = (kpa: number | null): number => SCAN.SPEED.base * (clamp(kpa ?? SCAN.SPEED.dflt, SCAN.SPEED.lo, SCAN.SPEED.hi) / SCAN.SPEED.ref) ** SCAN.SPEED.pow;
 const ARC_RINGS = 14;

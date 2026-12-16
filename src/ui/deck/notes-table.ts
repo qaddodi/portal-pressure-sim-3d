@@ -17,8 +17,6 @@ import { fmt } from '../charts/fmt.ts';
 
 const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
-/** The measure the table is set across, CSS px (both columns of a Letter or A4 sheet, and of the iPhone's sheet: 186 mm). */
-export const TABLE_W = 703;
 /** The measure, mm, and one of its two columns (notes-wrap.ts colOf: a 6 mm gutter). */
 export const MEASURE_MM = 186, COLUMN_MM = (MEASURE_MM - 6) / 2;
 /** The widest the row names stand before they wrap, mm; the most of a column its widest row may leave empty (design lead's A10 ruling, 14 Dec pm). */

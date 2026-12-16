@@ -15,6 +15,7 @@ import { PILL_GAP, placePillsInto, pillsClear } from './cath2d/cath-pill.copied.
 import { placeBeside } from './cath2d/cath-place.copied.js';
 import { planStack } from './cath2d/cath-leads.copied.js';
 import { segsCross, segHitsBox } from './cath2d/seg-hits.copied.js';
+import { clamp } from '../../shared/num.ts';
 
 const C = LS.CATH;
 export { PILL_GAP };
@@ -28,7 +29,6 @@ export type Measure = (text: string, size: number, weight: number, trackPx?: num
 export type Pt = readonly [number, number];
 
 const ceil2 = (n: number) => Math.ceil(n * 100) / 100;
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 // ── the type and the tag ──
 

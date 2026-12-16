@@ -142,18 +142,5 @@ export async function bakeDeck(deck: CopiedDeck, eng: ReturnType<typeof nodeEngi
   return b;
 }
 
-/** Every deck's file (a test, or one thread of the script). `only`: deck ids. */
-export async function bakeDecks(only?: readonly string[], on?: (d: CopiedDeck, b: BakedDeck) => void, onNotes?: (d: CopiedDeck, n: NotesDeck) => void): Promise<Record<string, BakedDeck>> {
-  const eng = nodeEngine(), hist = onNotes ? historyEngine() : null, out: Record<string, BakedDeck> = {};
-  const healthy = ((await eng.sequence([{ preset: 'healthy' }]))[0]?.fp ?? null) as BakedDeck['healthy'];
-  for (const d of await allCopiedDecks()) {
-    if (only && !only.includes(d.id)) continue;
-    out[d.id] = await bakeDeck(d, eng, healthy, hist ? { hist, on: (n) => onNotes!(d, n) } : undefined);
-    on?.(d, out[d.id]!);
-  }
-  eng.dispose(); hist?.dispose();
-  return out;
-}
-
 /** The file's text: numbers to 8 significant digits (the engine's own are 17: nothing a chart or a tile prints reads past the 5th). */
 export const encodeDeck = (b: BakedDeck): string => JSON.stringify(b, (_k, v) => (typeof v === 'number' && Number.isFinite(v) && !Number.isInteger(v) ? Number(v.toPrecision(8)) : v));

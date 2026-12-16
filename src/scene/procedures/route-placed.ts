@@ -14,6 +14,7 @@ import { UNITS_PER_SCENE as U, x2d, x3, y2d, y3 } from '../frame2d.ts';
 import { legSubs, pieceAt, procSpecs } from './copied/proc-routes.js';
 import { expandPieces } from './copied/part-names.js';
 import type { Route, RoutePart, P2 } from './route.ts';
+import { clamp } from '../../shared/num.ts';
 
 /** A point of the placed route geometry: figure x, figure y (down), depth (scene z in figure units). */
 export type P3 = [number, number, number];
@@ -63,7 +64,6 @@ export function rhvBranchIds(): string[] {
 export const WEDGE_ALONG = 0.8;
 
 const lenTo = (pts: readonly P3[]): number[] => { const c = [0]; for (let i = 1; i < pts.length; i++) c.push(c[i - 1]! + Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1], pts[i]![2] - pts[i - 1]![2])); return c; };
-const clamp = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x));
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const dist = (a: readonly number[], b: readonly number[]): number => Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, (a[2] ?? b[2] ?? 0) - (b[2] ?? a[2] ?? 0));
 

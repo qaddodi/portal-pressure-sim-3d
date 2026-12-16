@@ -88,17 +88,6 @@ const CAM_WORDS: Readonly<Record<string, string>> = {
 };
 const wordsOf = (sc: SlideScene | undefined | null): string | null => (sc?.lobuleCam ? CAM_WORDS[sc.lobuleCam] ?? null : null);
 
-/** What makes a slide's picture: the view, the camera, the lens, the names on it, the patient, the catheter and the time-lapse. Two slides with the same say the same picture.
- *  (The raw fields: a slide that names no patient keeps the one before it, which `pictureOf` below knows and this does not.) */
-export function pictureSig(s: Slide): string {
-  const sc = s.scene;
-  return JSON.stringify([
-    s.shot ?? null,
-    sc ? [sc.view, sc.shot, sc.lens, [...sc.labels].sort(), sc.lobuleCam, sc.circuit ?? null] : null,
-    s.model ?? null, s.cath ?? null, s.lapse ?? null, s.tool?.kind ?? null,
-  ]);
-}
-
 /** The cards that speak of people the figure is not: a paper's own cohort (a 1985 series, dogs, a trial's arms) and the pooled effects of several trials (the forest plot).
  *  The room keeps the last patient on the figure behind them, so on paper it would sit beside a text that is not about that patient
  *  (14 Dec 2026, Mohammad: "a lot of those figures make no sense based on text"; HVPG "HVPG and bleeding in 93 patients" printed the catheter in the wedged vein).

@@ -1,8 +1,8 @@
+import { clamp } from '../../../shared/num.ts';
 // Axis scales for the over-time charts (2D: flow-time.js). Each line is fitted tight to its own range with round steps; two lines on their own axes share one count of
 // steps so the gridlines are one set, and one axis is widened (never both) when the two lines would end or start at nearly the same height. Pure.
 export interface Scale { min: number; max: number; ticks: number[] }
 export interface ScaleOpt { pad?: number; scale?: readonly [number, number, number] }
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 const NICE = [1, 2, 2.5, 5, 10];
 export const niceStep = (raw: number) => { const p = Math.pow(10, Math.floor(Math.log10(raw))); return NICE.find((s) => s * p >= raw - 1e-9)! * p; };

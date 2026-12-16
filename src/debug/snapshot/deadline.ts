@@ -44,7 +44,6 @@ export function dependencyOf(why: string, f: DepFacts | null): string {
   return first;
 }
 
-export interface Charge { kind: WaitKind; dep: string; ms: number }
 export interface DeadlineCaps { data: number; camera: number; other: number }
 
 const r1 = (v: number): number => Math.round(v * 10) / 10;

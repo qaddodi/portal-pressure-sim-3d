@@ -32,9 +32,3 @@ export async function applyPos(stop: number, beat: number | null, r: Req, writte
   return atPos(p, want);
 }
 
-/** Puts a compiled state's stop and beat on the open talk in one step. The talk must be open on the state's deck (host-slide.ts opens it); when the pointer cannot be set, nothing is changed and
- *  the caller's walk reaches the slide as before. The model's moment is the pin's (host-pin.ts). */
-export async function applySlideState(state: SlideState, r: Req): Promise<void> {
-  if (state.refusal) return;
-  await applyPos(state.stop, state.beat, r);
-}

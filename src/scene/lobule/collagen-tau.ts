@@ -12,8 +12,8 @@ import { strandSets } from './collagen-paint.ts';
 import type { CollagenShape } from './collagen-paint.ts';
 import { EDGE_PLATE_PX, TRACT_FRONT_K, TRACT_RT_PX } from './collagen-edge.ts';
 import { TAU_LO, TAU_MAX, TAU_SPAN } from './growth.ts';
+import { clamp } from '../../shared/num.ts';
 
-const clamp = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x));
 /** The squared pre-test's margin (far above any rounding of hypot against a square root). */
 const OUT_MARGIN = 1 + 1e-6;
 /** A bundle's own share of its channel's growth (the rest is the order the bundles start in), and how far its strands' heads are ahead of the pixel they have just reached. */

@@ -38,7 +38,6 @@ export const markMounted = (key: string, now: number = clock.nowReal()): void =>
 /** The cards of the slide are let in. */
 export const markReady = (key: string, now: number = clock.nowReal()): void => stamp('ready', key, now);
 export function resetArrivalTiming(): void { rows = []; open = null; gate = null; }
-export const arrivalRows = (): readonly ArrivalRow[] => rows;
 
 const med = (v: number[]): number | null => { if (!v.length) return null; const s = [...v].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]!; };
 /** The ?perf lines: a median for the changes whose cards were built ahead and for those that were not, then one row per change (ms from the press).

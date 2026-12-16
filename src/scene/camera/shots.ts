@@ -116,18 +116,6 @@ export function viewReach(b: Box3, s: Pick<Shot, 'yaw' | 'pitch' | 'target'>): [
   }
   return [rx, ry];
 }
-/** How far points reach from a shot's target across the view, scene units (right, up): `viewReach` for a set of points (C-10, one way to measure a frame in the view plane: every frame builder,
- *  the catheter's close-ups and steps (ui/deck/cath-shot.ts), the stations a slide keeps (decks/hp/cams.ts withStations) and the whole figure, reads its half extents through the shot's turn). */
-export function viewReachOfPoints(points: readonly (readonly number[])[], s: Pick<Shot, 'yaw' | 'pitch' | 'target'>): [number, number] {
-  const { right, up } = viewAxes(s.yaw, s.pitch);
-  let rx = 0, ry = 0;
-  for (const p of points) {
-    const d = [p[0]! - s.target[0], p[1]! - s.target[1], (p[2] ?? s.target[2]) - s.target[2]] as const;
-    rx = Math.max(rx, Math.abs(d[0] * right[0] + d[1] * right[1] + d[2] * right[2]));
-    ry = Math.max(ry, Math.abs(d[0] * up[0] + d[1] * up[1] + d[2] * up[2]));
-  }
-  return [rx, ry];
-}
 /** A point's offset from a shot's target in the view plane, scene units (right, up; signed). */
 export function viewOffsetOf(p: readonly number[], s: Pick<Shot, 'yaw' | 'pitch' | 'target'>): [number, number] {
   const { right, up } = viewAxes(s.yaw, s.pitch), d = [p[0]! - s.target[0], p[1]! - s.target[1], (p[2] ?? s.target[2]) - s.target[2]] as const;

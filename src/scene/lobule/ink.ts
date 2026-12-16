@@ -16,7 +16,6 @@ import type { Lane, LaneSet, LobuleModel } from './model.ts';
 import { LOBULE_PALETTES } from './tones.ts';
 
 export type Seg = 'pv' | 'in' | 'sin' | 'cv' | 'art';
-const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** The lobule's own pressure steps are shown to the half mmHg, as the 2D painter does (qP). */
 const qP = (v: number) => Math.round(v * 2) / 2;
@@ -148,6 +147,7 @@ export function inkAcross(c: InkContext, seg: Seg, w: number, across: number, ou
  *  (teal, red) never shrinks to a sliver under its own softness. */
 export { STREAM_SOFT_EDGE, STREAM_FLOOR };
 import { pickStream } from './ink-pick.ts';
+import { clamp } from '../../shared/num.ts';
 export { pickStream };
 
 /** The three colours across a lobule vessel at `w` along it (written into `out`, 9 numbers), at LANE_X: `inkAcross` at three places. */

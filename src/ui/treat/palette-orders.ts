@@ -5,9 +5,9 @@ import { DRUGS } from '../../engine/hales/portal/scenario.js';
 import { updateParams, currentParams } from '../action/params.ts';
 import { SURGICAL, placeShunt, removeShunt, shuntName, procedures, giveFluid, type Env } from './orders.ts';
 import { TREAT_WORDS } from './treat.generated.ts';
+import { clamp } from '../../shared/num.ts';
 
 export type Work = (n: number | null) => void;
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const NO_ENV: Env = { say() {}, select() {}, action() {} };
 
 const VESSELS: readonly [string, string][] = [['PV_TRUNK', 'portal vein'], ['SV_CONF', 'splenic vein'], ['SMV_CONF', 'superior mesenteric vein'], ['RHV_IVC', 'right hepatic vein'], ['IVCS_RA', 'suprahepatic ivc']];

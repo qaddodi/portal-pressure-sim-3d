@@ -19,10 +19,6 @@ export const HVPG_REASON_WORDS: Readonly<Record<string, string>> = Object.freeze
   'vein-occluded': 'the hepatic vein the catheter is in is shut at its ostium',
   'no-accessible-hepatic-vein': 'every hepatic vein is shut at its ostium, so no catheter can be wedged',
 });
-/** The engine's caveats, as a card with room for one says them. */
-export const HVPG_CAVEAT_WORDS: Readonly<Record<string, string>> = Object.freeze({
-  'ostial-narrowing': 'read through a hepatic vein narrowed at its ostium: the free pressure sits above the cava, so the HVPG understates the liver\'s gradient',
-});
 // (any record the engine made: its metrics, a fingerprint, or a slide's readings; read by key)
 type Rec = object | null | undefined;
 const at = (r: Rec, k: string): unknown => (r ? (r as Record<string, unknown>)[k] : undefined);
