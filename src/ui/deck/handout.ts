@@ -173,13 +173,15 @@ const paper = (S: string): string => `
   ${S} .cover .by { grid-area: 3 / 1 / 4 / -1; margin: ${GAPS.half} 0 0; font-size: ${TYPE.note}; line-height: ${LEAD.note}; font-weight: 500; color: var(--ink); }
   ${S} .cover .meta { grid-column: 3; padding-left: 4mm; text-align: right; }
   ${S} .cover h1 { grid-area: 2 / 1 / 3 / -1; margin: 7.4mm 0 0 -.02em; font-size: ${TITLE_STEPS[0].pt}pt; line-height: 1.04; letter-spacing: ${TITLE_STEPS[0].track}em; }
-  ${S} .cover.long h1 { font-size: ${TITLE_STEPS[1].pt}pt; letter-spacing: ${TITLE_STEPS[1].track}em; } ${S} .cover.longer h1 { font-size: ${TITLE_STEPS[2].pt}pt; letter-spacing: ${TITLE_STEPS[2].track}em; }
+  ${S} .cover.long h1 { font-size: ${TITLE_STEPS[1].pt}pt; letter-spacing: ${TITLE_STEPS[1].track}em; }
+  ${S} .cover.longer h1 { font-size: ${TITLE_STEPS[2].pt}pt; letter-spacing: ${TITLE_STEPS[2].track}em; }
   ${S} .sum { grid-area: 4 / 1 / 5 / -1; margin-top: ${GAPS.line}; max-width: 150mm; font-family: ${BODY.stack}; font-variation-settings: 'opsz' 12; font-size: ${TYPE.lede}; line-height: 17.4pt;
     color: var(--ink-2); text-wrap: balance; -webkit-hyphens: manual; hyphens: manual; }
   ${S} .cover .rail { grid-area: 5 / 1 / 6 / -1; margin-top: 5mm; }
   ${S} .plan { display: block; } ${S} .cover .plan { grid-area: 6 / 1 / 7 / -1; margin-top: 6mm; }
   /* the iPhone print dialog's sheet: a smaller opening, so the first block starts on page 1 */
-  ${S}.dialog .cover h1 { margin-top: 5mm; font-size: ${TITLE_STEPS[0].dialogPt}pt; } ${S}.dialog .cover.long h1 { font-size: ${TITLE_STEPS[1].dialogPt}pt; } ${S}.dialog .cover.longer h1 { font-size: ${TITLE_STEPS[2].dialogPt}pt; }
+  ${S}.dialog .cover h1 { margin-top: 5mm; font-size: ${TITLE_STEPS[0].dialogPt}pt; }
+  ${S}.dialog .cover.long h1 { font-size: ${TITLE_STEPS[1].dialogPt}pt; } ${S}.dialog .cover.longer h1 { font-size: ${TITLE_STEPS[2].dialogPt}pt; }
   ${S}.dialog .sum { margin-top: 3mm; font-size: 11.6pt; line-height: 15.2pt; }
   ${S} .slide { padding: ${GAPS.line} 0 ${GAPS.half}; border-bottom: 0; }
   /* one marker over a title, the kicker, in the notes' one accent ink, as are the labels of the opening (rec 11) */

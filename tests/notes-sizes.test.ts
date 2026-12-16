@@ -7,7 +7,7 @@ import { TALKS, PAPERS as BOXES } from './notes-model-dom.ts';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { PAPERS, MARGINS, sheetBox } from '../src/ui/deck/notes-pages.ts';
 import { roomOf } from '../src/ui/deck/notes-wrap.ts';
-import { TITLE_STEPS, titleMm, titleStep } from '../src/ui/deck/notes-title.ts';
+import { FIT_ROOM_MM, TITLE_STEPS, titleMm, titleStep } from '../src/ui/deck/notes-title.ts';
 import { CSS } from '../src/ui/deck/handout.ts';
 
 /** The three sheets, with the paper each prints on. */
@@ -44,8 +44,8 @@ test('every talk\'s title is one rule on every sheet: the largest step that fits
     for (const [id, title] of titles) for (const sh of SHEETS) {
       const m = measureOf(sh.box), cls = titleStep(title, m, sh.dialog), at = TITLE_STEPS.findIndex((s) => s.cls === cls);
       const w = (i: number): number => titleMm(title, TITLE_STEPS[i]!, sh.dialog);
-      if (at < TITLE_STEPS.length - 1) assert.ok(w(at) <= m + 1, `${id} on ${sh.name}: step ${at} is ${w(at).toFixed(0)} mm in a measure of ${m.toFixed(0)}`);
-      if (at > 0) assert.ok(w(at - 1) > m + 1, `${id} on ${sh.name}: the larger step (${w(at - 1).toFixed(0)} mm) would fit the measure of ${m.toFixed(0)}`);
+      if (at < TITLE_STEPS.length - 1) assert.ok(w(at) + FIT_ROOM_MM <= m, `${id} on ${sh.name}: step ${at} is ${w(at).toFixed(0)} mm in a measure of ${m.toFixed(0)}`);
+      if (at > 0) assert.ok(w(at - 1) + FIT_ROOM_MM > m, `${id} on ${sh.name}: the larger step (${w(at - 1).toFixed(0)} mm) would fit the measure of ${m.toFixed(0)}`);
     }
   });
 });
@@ -74,4 +74,16 @@ test('the sheets\' boxes are the ones every rule reads: the measure is the page 
   assert.equal(measureOf(SHEETS[1].box).toFixed(1), (PAPERS.a4.w - 2 * MARGINS[1]).toFixed(1));
   assert.equal(measureOf(SHEETS[2].box), 170);
   assert.equal(BOXES.iphone.w, 186);
+});
+
+test('a title the estimate puts a hair inside the measure is never one the browser wrapped (Chromium widths, 15 Dec)', () => {
+  // (each is the width Chromium set on the iPhone sheet's steps, 40, 32 and 27 pt)
+  const real: readonly [string, readonly number[]][] = [
+    ['Children with portal vein thrombosis', [211.8, 171.45, 146.07]],
+    ['Budd–Chiari syndrome, step by step', [212.33, 171.76, 146.25]],
+  ];
+  for (const [t, ws] of real) {
+    const at = TITLE_STEPS.findIndex((s) => s.cls === titleStep(t, 170, true));
+    assert.ok(ws[at]! <= 170, `${t}: the step chosen (${TITLE_STEPS[at]!.dialogPt} pt) is ${ws[at]} mm in 170`);
+  }
 });
