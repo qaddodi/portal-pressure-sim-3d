@@ -37,7 +37,8 @@ export function chartSubject(svg: string, slide?: { title?: string } | null): st
   return named ? midSentence(unesc(named)) : slide ? slideCause(slide) : '';
 }
 
-/** What each view draws, as the title names it, and as the sentence says it: the sentence says how it is seen and never the title's own words again ("Liver lobule. A liver lobule in section"; tests/notes-captions.test.ts). */
+/** What each view draws, as the title names it, and as the sentence says it: the sentence says how it is seen and never the title's own words again
+ *  ("Liver lobule. A liver lobule in section"; tests/notes-captions.test.ts). */
 const VIEW: Record<string, { title: string; seen: string }> = {
   body: { title: 'Portal circulation', seen: 'The portal veins in the abdomen, seen from the front' },
   lobule: { title: 'Liver lobule', seen: 'Seen in section' },
