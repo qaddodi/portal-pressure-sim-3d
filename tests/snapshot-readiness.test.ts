@@ -48,10 +48,13 @@ test('a short phone reads the talk\'s baked states: the extra table cut takes th
   const base = [slide('a'), slide('summary')], phone = [slide('a'), slide('summary'), slide('summary-2')];
   const res = base.map((_, i) => ({ fp: { hvpg: i }, snap: { i } }) as never);
   const baked = encodeResults(chainOf(base), res);
+  // (the deck at the cuts the build baked, kept beside the screen's when the talk loads: decks/overlay.ts cutFor)
+  const { setBakedCut } = await import('../src/decks/hp/copied-of.ts');
+  setBakedCut({ id: 'albumin', slides: base } as never);
   const out = decodeBakedStates({ id: 'albumin', slides: phone } as never, baked);
   assert.equal(out?.length, 3);
   assert.deepEqual(out?.[2], out?.[1]);
-  assert.equal(decodeBakedStates({ id: 'sites', slides: phone } as never, baked), null, 'a talk with no short-phone cut is not guessed at');
+  assert.equal(decodeBakedStates({ id: 'sites', slides: phone } as never, baked), null, 'a talk whose baked cut is not known is not guessed at');
 });
 
 // (12 Dec, next-bleed 10: "the HVPG, and ten months later it is back at 7.3 mm" was read as an HVPG of 7.3 beside the ladder's 13.5; kPa and percent words the same)

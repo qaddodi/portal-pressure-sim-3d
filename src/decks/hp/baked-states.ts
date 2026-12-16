@@ -1,10 +1,11 @@
-// A talk's states from the file the build baked (decodeResults), also on a short phone. The build bakes a talk with the cuts every screen gets (SPLIT_PAGES); an upright phone under 800 px high
-// is cut once more (overlay.ts SHORT_PHONE_PAGES: Albumin 14, Treatment, Who should get a TIPS 16), so its slide count is one more than the file's and the whole file was refused: the talk's states
-// were worked out live, 13 to 18 s before the first card (12 Dec, iPhone 440 x 736, Albumin 8 and Who should get a TIPS 16). A later part of a table cut is the table's own state again, so the
-// file is read with those parts left out and each takes the result of the part before it.
+// A talk's states from the file the build baked (decodeResults). The build bakes each talk once, at the cuts every screen shares (overlay.ts SPLIT_PAGES); a screen that cuts a slide once more
+// (an upright phone under 800 px high: overlay.ts SHORT_PHONE_PAGES) plays more slides than the file has. Before, its whole file was refused and the talk's states were worked out live, 13 to
+// 18 s before the first card (12 Dec, iPhone 440 x 736, Albumin 8 and Who should get a TIPS 16), and then a file of its own was baked for it. Now the file is decoded against the deck at the
+// baked cuts (hp/copied-of.ts bakedCutOf) and every slide the screen shows takes its state by id: a part the file does not have takes the state of the slide it was cut from (a later part's own
+// step changes nothing: amendSplitPages leaves the patient on the first part).
 import { chainOf, type StepResult } from './numbers.ts';
 import { decodeResults } from '../../ui/charts/baked/store.ts';
-import { SHORT_PHONE_PAGES } from '../overlay.ts';
+import { bakedCutOf } from './copied-of.ts';
 import type { CopiedDeck } from './types.ts';
 
 type Baked = Parameters<typeof decodeResults>[0];
@@ -12,16 +13,17 @@ type Baked = Parameters<typeof decodeResults>[0];
 export function decodeBakedStates(deck: CopiedDeck, results: Baked): StepResult[] | null {
   const direct = decodeResults(results, chainOf(deck.slides), deck.slides.length);
   if (direct) return direct;
-  const cuts = new Set(Object.keys(SHORT_PHONE_PAGES).filter((k) => k.startsWith(`${deck.id}/`)).map((k) => `${k.slice(deck.id.length + 1)}-2`));
-  const keep = deck.slides.filter((s) => !cuts.has(s.id));
-  if (!cuts.size || keep.length === deck.slides.length) return null;
-  const base = decodeResults(results, chainOf(keep), keep.length);
+  const cut = bakedCutOf(deck.id);
+  if (!cut || cut === deck) return null;
+  const base = decodeResults(results, chainOf(cut.slides), cut.slides.length);
   if (!base) return null;
-  const out: StepResult[] = [];
-  let k = 0;
+  const at = new Map(cut.slides.map((s, i) => [s.id, i] as const));
+  const used = new Set<number>(), out: StepResult[] = [];
   for (const s of deck.slides) {
-    if (cuts.has(s.id) && out.length) out.push(structuredClone(out[out.length - 1]!));
-    else out.push(base[k++]!);
+    const i = at.get(s.id) ?? at.get(s.id.replace(/-\d+$/, ''));
+    if (i === undefined) return null;
+    out.push(used.has(i) ? structuredClone(base[i]!) : base[i]!);
+    used.add(i);
   }
   return out;
 }

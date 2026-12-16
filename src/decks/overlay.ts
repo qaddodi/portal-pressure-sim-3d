@@ -27,6 +27,7 @@ import { amendLobule } from './overlay/lobule.ts';
 import { amendLimits } from './overlay/limits.ts';
 import { amendSex } from './overlay/case-sex.ts';
 import { expandTalksIn } from './talk-links.ts';
+import { setBakedCut } from './hp/copied-of.ts';
 
 /** The 3D fields a slide may carry beyond the 2D deck's own. */
 export interface SlideOverlay {
@@ -412,13 +413,20 @@ export function withOverlay(cIn: CopiedDeck, cut = true): CopiedDeck {
   // (and each case's sex on the slide that opens it: decks/overlay/case-sex.ts)
   const c = amendSex(amendLimits(amendLobule(amendStentCurves(amendInstruments(amendLadder(amendControls(c1)))))));
   const mine = Object.entries(OVERLAY).filter(([k]) => k.startsWith(`${c.id}/`));
-  if (!mine.length) return cut ? amendSplitPages(c) : c;
+  if (!mine.length) return cut ? cutFor(c) : c;
   const ids = new Set(c.slides.map((s) => s.id));
   for (const [k] of mine) if (!ids.has(k.slice(c.id.length + 1))) throw new Error(`the 3D overlay has an entry for "${k}", and deck "${c.id}" has no such slide`);
   const by = new Map(mine.map(([k, v]) => [k.slice(c.id.length + 1), v] as const));
   // (and last, a slide whose words do not fit its card becomes more slides: overlay.ts)
   const laid = { ...c, slides: holdFrames(c.id, c.slides.map((s): CopiedSlide => (by.has(s.id) ? { ...s, ...by.get(s.id) } : s))) };
-  return cut ? amendSplitPages(laid) : laid;
+  return cut ? cutFor(laid) : laid;
+}
+
+/** The deck cut for this screen, and kept beside it at the cuts the build baked (every screen's, SPLIT_PAGES), whose file this screen reads (hp/copied-of.ts bakedCutOf). */
+function cutFor(c: CopiedDeck): CopiedDeck {
+  const table = splitPages(), shown = amendSplitPages(c, table);
+  setBakedCut(table === SPLIT_PAGES ? shown : amendSplitPages(c, SPLIT_PAGES));
+  return shown;
 }
 
 /** A slide whose frame is HOLD takes the camera the slide before it shows, in order, so a run of held slides keeps one picture (camera audit item 17). It holds the camera as the slide before
