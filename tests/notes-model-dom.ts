@@ -1,7 +1,7 @@
 // A model of a real talk's printed notes in node, with no browser (the layout lane, 15 Dec 2026): every talk's notes page as handout.ts writes it, its figures and charts as stand-ins of
 // their real shapes, read into the fake document of tests/notes-wrap-dom.ts, where each box is as tall as its words are at the width it is set at (letters a line by the type it is set in,
 // lines by its leading), a figure as tall as its shape at its width, and a sheet's columns hold what its bands leave. Then the sheets are laid by the app's own page maker (notes-pages.ts
-// paginate) on Letter and on the iPhone print dialog's sheet, and each sheet's blank is measured: columns short of their region, paper beside a figure its words did not reach, air beside a
+// paginate) on Letter, and each sheet's blank is measured: columns short of their region, paper beside a figure its words did not reach, air beside a
 // figure set narrower than its column, paper under the last row. The numbers are the model's, not a printed page's: type is measured by its letters' average width, not shaped.
 import { Doc, El } from './notes-wrap-dom.ts';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
@@ -22,8 +22,8 @@ export const PX = 96 / 25.4;
 const PT = 25.4 / 72;
 /** Every talk the notes print. */
 export const TALKS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
-/** The two sheets judged: Letter, and the iPhone print dialog's. */
-export const PAPERS = { letter: sheetBox('letter', false), iphone: sheetBox('letter', true) } as const;
+/** The sheet judged: Letter, the notes' only paper. */
+export const PAPERS = { letter: sheetBox() } as const;
 export type PaperName = keyof typeof PAPERS;
 
 // ---------- reading the page's markup into the fake document ----------
@@ -79,11 +79,11 @@ const face = (size: number, lead: number, em = 0.5): Face => ({ cw: em * size * 
 const BODY = face(9.3, 13.2, 0.49), SMALL = face(9, 12.6, 0.53), NOTE = face(8, 10.4, 0.5), FINE = face(7.6, 10.2, 0.5), CAPS = face(6.8, 8.2, 0.68);
 const has = (e: El, c: string): boolean => e.hasClass(c);
 const within = (e: El, c: string): boolean => { for (let x: El | null = e; x; x = x.parentElement) if (has(x, c)) return true; return false; };
-function faceOf(e: El, dialog: boolean): Face {
+function faceOf(e: El): Face {
   const t = e.tagName;
-  if (t === 'h1') return dialog ? face(40, 41.6, 0.52) : face(58, 60.3, 0.52);
+  if (t === 'h1') return face(58, 60.3, 0.52);
   if (t === 'h2') return within(e, 'check') ? face(20, 22.4, 0.53) : face(19, 21.3, 0.53);
-  if (has(e, 'sum')) return dialog ? face(11.6, 15.2, 0.47) : face(13.3, 17.4, 0.47);
+  if (has(e, 'sum')) return face(13.3, 17.4, 0.47);
   if (['eyebrow', 'meta', 'kick', 'lbl', 'from'].some((c) => has(e, c))) return CAPS;
   if (has(e, 'by')) return face(8, 10.6);
   if (within(e, 'line-say')) return face(10.6, 15.4, 0.53);
@@ -169,7 +169,7 @@ const vbOf = (e: El): [number, number] | null => {
 
 /** The model: what each box measures, laid on a sheet of `box`. Heights, widths and tops in px, as a browser gives them. */
 export function modelOf(box: Box, doc: Doc): NonNullable<Doc['model']> {
-  const page = roomOf(box), col = colOf(page.w), dialog = box.paper == null;
+  const page = roomOf(box), col = colOf(page.w);
   // (what was measured, kept while the document does not change)
   let at = -1;
   const hs = new Map<El, number>(), ws = new Map<El, number>();
@@ -207,14 +207,14 @@ export function modelOf(box: Box, doc: Doc): NonNullable<Doc['model']> {
       return mt + mb + grid + sum(e.children.filter((c) => !has(c, 'gp-grid')));
     }
     if (t === 'tr') {
-      const cells = e.children, w = widthMm(e) / Math.max(1, cells.length), f = faceOf(cells[0] ?? e, dialog);
+      const cells = e.children, w = widthMm(e) / Math.max(1, cells.length), f = faceOf(cells[0] ?? e);
       return 1.2 + f.lead * Math.max(1, ...cells.map((c) => Math.ceil(((c.textContent.length || 1) * f.cw) / Math.max(8, w - 2))));
     }
     const text = !e.children.length || e.children.every((c) => INLINE.has(c.tagName));
     if (text && t !== 'div' && t !== 'section' && t !== 'figure') {
       const words = e.textContent.replace(/\s+/g, ' ').trim();
       if (!words) return mt + mb;
-      const f = faceOf(e, dialog), w = Math.max(10, widthMm(e) - airOf(e)[2]);
+      const f = faceOf(e), w = Math.max(10, widthMm(e) - airOf(e)[2]);
       return mt + mb + f.lead * Math.ceil((words.length * f.cw) / w);
     }
     return mt + mb + sum(e.children);

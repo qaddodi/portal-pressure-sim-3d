@@ -42,7 +42,7 @@ import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter
   withOther, type ArteryShown, type OtherCase } from './figures/group.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { TITLE_STEPS, titleStep } from './notes-title.ts';
-import { GAP, MARGINS, PAPERS, pageCSS, paperOf, printsInDialog, sheetBox, paginate, paginateIn, type Box } from './notes-pages.ts';
+import { GAP, MARGINS, PAPER, pageCSS, onIOS, sheetBox, paginate, paginateIn, type Box } from './notes-pages.ts';
 import { BODY_LINE_PT, CHART_SHARE, DC_BOX_PT, DC_PT, PLATE_GAP_MM } from './notes-wrap.ts';
 import { CAPTION_GAP_MM, GAPS, HEADS, LEAD, TYPE, glueDom } from './notes-type.ts';
 import { AUTHOR } from '../shell/words.ts';
@@ -184,10 +184,6 @@ const paper = (S: string): string => `
     color: var(--ink-2); text-wrap: wrap; -webkit-hyphens: manual; hyphens: manual; }
   ${S} .cover .rail { grid-area: 5 / 1 / 6 / -1; margin-top: 5mm; }
   ${S} .plan { display: block; } ${S} .cover .plan { grid-area: 6 / 1 / 7 / -1; margin-top: 6mm; }
-  /* the iPhone print dialog's sheet: a smaller opening, so the first block starts on page 1 */
-  ${S}.dialog .cover h1 { margin-top: 5mm; font-size: ${TITLE_STEPS[0].dialogPt}pt; }
-  ${S}.dialog .cover.long h1 { font-size: ${TITLE_STEPS[1].dialogPt}pt; } ${S}.dialog .cover.longer h1 { font-size: ${TITLE_STEPS[2].dialogPt}pt; }
-  ${S}.dialog .sum { margin-top: 3mm; font-size: 11.6pt; line-height: 15.2pt; }
   ${S} .slide { padding: ${GAPS.line} 0 ${GAPS.half}; border-bottom: 0; }
   /* one marker over a title, the kicker, in the notes' one accent ink, as are the labels of the opening (rec 11) */
   ${S} :is(.kick, .lbl) { margin: 0 0 ${GAPS.half}; font-size: ${TYPE.label}; line-height: 1.2; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
@@ -830,7 +826,7 @@ function withCites(sources: readonly string[], pics: string): string[] {
 
 /** The opening title's size class as the page is first written (Letter's measure: a saved file runs no script, so it keeps this one). The notes tab sets it again for the sheet it lays out,
  *  from that sheet's own measure (notes-title.ts titleStep; notes-pages.ts setTitleStep), so every paper gets the same rule. */
-export const titleSize = (t: string): string => titleStep(t, PAPERS.letter.w - 2 * MARGINS[1], false);
+export const titleSize = (t: string): string => titleStep(t, PAPER.w - 2 * MARGINS[1]);
 const askHTML = ([q, a]: [string, string]): string => `<p class="q">${esc(q)}</p>${a ? `<p class="a">${esc(a)}</p>` : ''}`;
 const numText = (b: NoteBlock): string => (b.n === b.m ? String(b.n) : `${b.n}–${b.m}`);
 /** The questions a talk keeps for the end of the notes: every question but the picked ones, which stand under their slide. A talk with no picks (your own script) keeps each under its
@@ -1193,18 +1189,16 @@ function wirePage(w: Window, back?: string): void {
 
 /** The full notes as sheets of two columns (notes-pages.ts: Safari prints CSS columns as one column), laid out once the page's own fonts are in, so they are measured in the
  *  type they print in. A narrow screen shows the sheets scaled to its width; paper prints them at their size. */
-export function layOutSheets(w: Window, as?: { dialog?: boolean; rest?: () => Promise<void> | void }): Promise<void> {
+export function layOutSheets(w: Window, as?: { rest?: () => Promise<void> | void }): Promise<void> {
   const doc = w.document, full = doc.getElementById('full');
   if (!full) return Promise.resolve();
   const faces = ['400 10pt Inter', '600 10pt Inter', displayLoad(600, '12pt'), displayLoad(400, '10pt')];
   const loaded = doc.fonts ? Promise.all(faces.map((f) => doc.fonts.load(f).catch(() => []))).then(() => doc.fonts.ready) : Promise.resolve();
   return loaded.catch(() => undefined).then(async () => {
     if (full.classList.contains('paged')) return;
-    // (the reader's paper, and no page margin, so the browser prints no header or footer of its own; iOS sets the page in its print dialog, and gets a smaller sheet)
-    // (`as.dialog` says which sheet is wanted when it is not this device's own: the audit's notes pages make the iPhone's sheet on a Mac and the Mac's on an iPhone)
-    const nav = w.navigator, dialog = as?.dialog ?? printsInDialog(nav), paper = paperOf(nav?.language);
-    if (!dialog) { const st = doc.createElement('style'); st.id = 'page-box'; st.textContent = pageCSS(paper); doc.head.append(st); }
-    const head = full.querySelector('h1')?.textContent ?? '', box = sheetBox(paper, dialog);
+    // (Letter, and no page margin, so the browser prints no header or footer of its own)
+    const doc2 = doc.createElement('style'); doc2.id = 'page-box'; doc2.textContent = pageCSS(); doc.head.append(doc2);
+    const head = full.querySelector('h1')?.textContent ?? '', box = sheetBox(), ios = onIOS(w.navigator);
     // (a number keeps its unit on one line before the words are measured into columns)
     glueDom(full);
     const sheetsOf = { box, head, label: LEARNER.name };
@@ -1218,7 +1212,7 @@ export function layOutSheets(w: Window, as?: { dialog?: boolean; rest?: () => Pr
     // size, cut at the right edge, 14 Dec, his iPhone, Sites 3)
     const fit = (): void => {
       const own = readMetric(doc.documentElement, 'clientWidth'), scr = w.screen, wide = w.matchMedia?.('(orientation: landscape)').matches ?? false;
-      const held = dialog && scr ? (wide ? Math.max(scr.width, scr.height) : Math.min(scr.width, scr.height)) : 0;
+      const held = ios && scr ? (wide ? Math.max(scr.width, scr.height) : Math.min(scr.width, scr.height)) : 0;
       full.style.setProperty('--sheet-fit', String(sheetFit(screenWidth(own, w.innerWidth, held), box)));
     };
     fit();

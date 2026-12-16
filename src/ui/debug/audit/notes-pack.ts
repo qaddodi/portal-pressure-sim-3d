@@ -28,7 +28,7 @@ export interface PageRec {
 }
 export interface DeviceRec {
   sheets: number;
-  /** what sheet it is: Letter, A4 or the iPhone print dialog's */
+  /** what sheet it is: Letter */
   sheet: string;
   /** the talk's laid-out notes as one page you can open and print, in the zip */
   html: string | null;
@@ -131,7 +131,7 @@ export function pagesMd(r: NotesRun): string {
 
 const PDF_LINE = '`pdf/<talk>.pdf`: each talk\'s notes as one PDF, made by the app on this device the way Print notes makes it '
   + '(real text that can be selected and searched, the app\'s own fonts embedded, the 3D figures as pictures). Open one with any PDF viewer.';
-const SHEET_WORDS: Record<string, string> = { letter: 'a Mac print (Letter, or A4 where the language is not US English)', iphone: 'an iPhone print (iOS\'s print dialog sheet, 186 x 212 mm)' };
+const SHEET_WORDS: Record<string, string> = { letter: 'a US Letter print' };
 
 /** README-FIRST.md: what is in the zip, how it was made, and what it is not. Written for the reader who gets only this file. */
 export function readmeFirst(r: NotesRun): string {

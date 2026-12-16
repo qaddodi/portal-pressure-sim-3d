@@ -7,7 +7,7 @@ import { layTalk, type PaperName } from './notes-model-dom.ts';
 import type { El } from './notes-wrap-dom.ts';
 
 const TALKS = ['variceal-bleed', 'gastric-varices', 'next-bleed', 'outflow', 'hvpg', 'encephalopathy'];
-const PAPERS: PaperName[] = ['letter', 'iphone'];
+const PAPERS: PaperName[] = ['letter'];
 const MOST = 1.3;
 const walk = (e: El, f: (x: El) => void): void => { f(e); e.children.forEach((k) => walk(k, f)); };
 

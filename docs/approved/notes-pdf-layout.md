@@ -79,3 +79,6 @@ A block with a figure opens with a plate across both columns, the figure melted 
 
 ## Not built
 
+
+## One paper (16 Dec 2026)
+Owner: "notes should be standardized pdf letter size ONLY". The notes print on US Letter, 215.9 x 279.4 mm, 15/15/17 mm margins, and nowhere else: no A4 chosen from the reader's language, no smaller 186 x 212 mm sheet for the iOS print dialog (the PDF is made by the app, `notes-pdf.ts`, and is Letter on every device). `tests/notes-sizes.test.ts` pins it.

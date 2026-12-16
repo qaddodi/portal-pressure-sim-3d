@@ -1,6 +1,6 @@
 // ?audit, Notes pages: the run. For each talk of the plan it does what Print notes does (the figures drawn by the app in a Mac-size frame, kept on this device for this build; the
 // notes made and laid out
-// as sheets by handout.ts), once for each device asked (a Mac's Letter sheet and an iPhone's print-dialog sheet, whatever this device is), then makes a picture of each sheet the plan
+// as sheets by handout.ts), once for each device asked (Letter, the one sheet, whatever this device is), then makes a picture of each sheet the plan
 // took (notes-sheets.ts)
 // and the files a reviewer reads (notes-pack.ts). It never prints a stand-in: a talk whose figures were not all drawn, or whose charts printed their waiting words, gives no pages and says why.
 import { loadDeck } from '../../deck/deck-of.ts';
@@ -9,7 +9,7 @@ import { frameWalk, frameRatio } from '../../deck/figures/notes-page.ts';
 import { readKept, keepFigures } from '../../deck/figures/keep.ts';
 import { handoutPage, layOutSheets, NotesError } from '../../deck/handout.ts';
 import { fontFilesAt, notesPdf, type PdfStats } from '../../deck/notes-pdf.ts';
-import { paperOf, PAPERS } from '../../deck/notes-pages.ts';
+import { PAPER } from '../../deck/notes-pages.ts';
 import { readMine } from '../../deck/script-library.ts';
 import { NOTES_FRAME } from '../../../boot/started.ts';
 import { buildInfo } from '../build-info.ts';
@@ -93,7 +93,7 @@ async function onDevice(o: DeviceJob): Promise<DeviceRec | null> {
   const { host, plan, deck, device, lay } = o, fw = lay.contentWindow!, id = deck.id;
   host.say(`${deck.title}: laying out the ${device} sheets`);
   fw.document.open(); fw.document.write(o.html); fw.document.close();
-  await layOutSheets(fw, { dialog: device === 'iphone' });
+  await layOutSheets(fw);
   await fw.document.fonts.ready;
   const full = fw.document.getElementById('full');
   if (!full) throw new Error(`${device}: the notes had no page to lay out`);
@@ -113,11 +113,7 @@ async function onDevice(o: DeviceJob): Promise<DeviceRec | null> {
   }
   const css = [...fw.document.querySelectorAll('style')].map((s) => s.textContent ?? '').join('\n');
   const fonts = await inlineFonts(css, fontBytes);
-  const sheetWords = (): string => {
-    if (device === 'iphone') return 'iPhone print dialog sheet, 186 x 212 mm';
-    const p = paperOf(fw.navigator.language);
-    return `${p === 'a4' ? 'A4' : 'Letter'} ${PAPERS[p].w} x ${PAPERS[p].h} mm`;
-  };
+  const sheetWords = (): string => `Letter ${PAPER.w} x ${PAPER.h} mm`;
   const paper = sheetWords();
   const pages: PageRec[] = [];
   for (const n of want) {
@@ -158,7 +154,7 @@ async function onDevice(o: DeviceJob): Promise<DeviceRec | null> {
 /** Runs a plan: every talk, every device. Never throws for a talk: a talk that gives no pages is listed with why. */
 export async function runNotesPages(plan: Plan, host: NotesHost): Promise<NotesDone> {
   const t0 = clock.nowReal(), files: ZipFile[] = [], talks: TalkRec[] = [], failed: Record<string, string> = {}, notes: string[] = [...plan.notes];
-  const contact: Record<Device, { thumb: HTMLCanvasElement; label: string }[]> = { letter: [], iphone: [] };
+  const contact: Record<Device, { thumb: HTMLCanvasElement; label: string }[]> = { letter: [] };
   const lay = host.doc.createElement('iframe');
   // (the laid-out sheets, wide so they lie at their own size; on screen's edge, never in view, and not hidden so their words can be read back)
   lay.setAttribute('aria-hidden', 'true'); lay.tabIndex = -1; lay.title = 'The notes being laid out';
@@ -196,7 +192,7 @@ export async function runNotesPages(plan: Plan, host: NotesHost): Promise<NotesD
           // (the talk as one PDF, made by the code Print notes uses; never a stand-in: a PDF that cannot be made fails the talk with its reason)
           const got: { stats: PdfStats | null } = { stats: null };
           const bytes = await notesPdf(html, deck.title, {
-            doc: host.doc, files: fontFilesAt(new URL('./fonts/pdf/', host.win.location.href).href), lay: (w) => layOutSheets(w, { dialog: false }),
+            doc: host.doc, files: fontFilesAt(new URL('./fonts/pdf/', host.win.location.href).href), lay: (w) => layOutSheets(w),
             progress: (_done, words) => { host.say(`${deck.title}: ${words}`); },
             stats: (t) => { got.stats = t; },
           });

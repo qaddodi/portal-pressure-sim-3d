@@ -1,6 +1,5 @@
-// The printed notes as a journal page (one paper per test file, so the gate lays the two papers side by side: tests/notes-journal-letter.test.ts, notes-journal-iphone.test.ts)
-// (design lead's rulings, 15 Dec 2026, "Page"; routing faults L1 to L8): every talk laid by the app's own page maker on Letter and on the iPhone print
-// dialog's sheet, in the model of tests/notes-model-dom.ts (each box as tall as its words at its width, figures and charts as stand-ins of their real shapes), and each rule judged on
+// The printed notes as a journal page (one paper: Letter, tests/notes-journal-letter.test.ts)
+// (design lead's rulings, 15 Dec 2026, "Page"; routing faults L1 to L8): every talk laid by the app's own page maker on Letter, in the model of tests/notes-model-dom.ts (each box as tall as its words at its width, figures and charts as stand-ins of their real shapes), and each rule judged on
 // every page (tests/notes-journal-rules.ts). The numbers are the model's, never a printed page's: the real pages are measured with a browser, which a test does not run.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -38,7 +37,7 @@ test('the mean page stays under its goal of blank paper (model numbers: a ratche
   const f = meanBlank(laid, paper);
   assert.deepEqual(f, [], `${f.length} faults`);
 });
-test('text never waits for a figure: no heading ends a column over room for its words while they go on in a later column', { todo: 'four left (iPhone: gastric-varices p11, stiffness p3, history p1, p3)' }, () => judge(RULES.headWords));
+test('text never waits for a figure: no heading ends a column over room for its words while they go on in a later column', { todo: 'not yet met on every talk' }, () => judge(RULES.headWords));
 test('no region with one column empty beside a full one', { todo: 'not yet built' }, () => judge(RULES.noLoneColumn));
 test('every page at most 5% blank, the last included (model numbers)', { todo: 'the journal page maker is not yet at 5% on every page' }, () => judge(RULES.pageBlank));
 }

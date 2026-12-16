@@ -1,14 +1,14 @@
 // The wrap design of the Lecture notes (owner, 13 Dec 2026: he picked direction A, Wrap: the figure's edge melts into the paper with no box, and the words run down its right, each line stopping
 // where the figure does; then "didn't wrap shit ... Has to be like a magazine": every block with a figure wraps, however long;
 // docs/approved/notes-wrap.md). Judged in node: the alpha and the outline over synthetic pictures (figures/wrap.ts), the SVG that carries them (figures/svg.ts), the
-// geometry on Letter, A4 and the iPhone print dialog's sheet (notes-wrap.ts), and the sheets built from a stand-in of the notes tab's document (notes-pages.ts paginate).
+// geometry on Letter (notes-wrap.ts), and the sheets built from a stand-in of the notes tab's document (notes-pages.ts paginate).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GROUND_FULL, GROUND_WHITE, ROWS, figureAlpha, nameRects, parseColour, parseWrapAttr, whitenGround, wrapAttr, wrapRows } from '../src/ui/deck/figures/wrap.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
 import {
   AIR_MM, BAND_MM, BODY_LINE_PT, FIG_STEPS, DC_LINES, HERO_ASPECT, KEY_MM, MAX_MEASURE_MM, MIN_MEASURE_MM,
-  NAME_SIDE_RATIO, NUM_W_MM, SNAP_MM, colOf, dcRoom, figWMax, figShare, fill, nameSide, plateEls, plateOf, roomOf, storyOf,
+  HERO_W_SHARE, NAME_SIDE_RATIO, NUM_W_MM, SNAP_MM, colOf, dcRoom, figWMax, figShare, fill, nameSide, plateEls, plateOf, roomOf, storyOf,
   TRIM_ROWS, TRIM_SIDE, trimEmpty, CHART_SHARE, chartWidest,
 } from '../src/ui/deck/notes-wrap.ts';
 import { FREE_SHARE, OVERLEAF, PARTED, TRIES, gridShift, paginate, paginateIn, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
@@ -111,7 +111,7 @@ test('the figure SVG masks only the picture, so its names stay real text, and ca
   assert.doesNotMatch(figureSvg(FIG), /mask|data-wrap/, 'a figure with no wrap is as before');
 });
 
-const BOXES = [['Letter', sheetBox('letter', false)], ['A4', sheetBox('a4', false)], ['iPhone dialog', sheetBox('letter', true)]] as const;
+const BOXES = [['Letter', sheetBox()]] as const;
 const hexagon = Array.from({ length: ROWS }, (_, r) => Math.round((0.55 + 0.38 * (1 - Math.abs(r - 23.5) / 24)) * 100) / 100);
 const PROFILES: [string, number[]][] = [['even', Array.from({ length: ROWS }, () => 0.9)], ['hexagon', hexagon], ['spike', Array.from({ length: ROWS }, (_, r) => (r === 20 ? 1 : 0.6))],
   ['full', Array.from({ length: ROWS }, () => 1)]];
@@ -137,7 +137,7 @@ test('on every paper the figure is a journal\'s one-and-a-half-column figure and
 });
 
 // ---- the plate of a block, and the sheets ----
-const letter = roomOf(sheetBox('letter', false));
+const letter = roomOf(sheetBox());
 const asEl = (e: El): HTMLElement => e as unknown as HTMLElement;
 const dropEl = (e: HTMLElement): void => (e as unknown as El).remove();
 
@@ -215,7 +215,7 @@ test('the drop cap stays on the opening paragraph only: beside the figure, on th
 test('beside the figure the opening paragraph opens with an initial three lines deep: the first three floats widened by its room, the letter set over them at the first line\'s start (rec 7)', () => {
   const d = new Doc(), sec = block(d, { fig: {}, say: 9 });
   all(sec).find((e) => e.className === 'say')!.children[0]!.className = 'lead';
-  const s = storyOf(asEl(sec))!, room = roomOf(sheetBox('letter', false));
+  const s = storyOf(asEl(sec))!, room = roomOf(sheetBox());
   const g = plateOf(s.rows, s.aspect, room.w, figShare(room.h), s.key);
   const els = plateEls(s, g), body = els.body as unknown as El;
   const sentencesIn = (e: El): number => all(e).filter((x) => x.tagName === 'p').reduce((a, p) => a + (p.text ? p.text.split(/(?<=[.?!])\s+/).length : 0), 0);
@@ -265,7 +265,7 @@ test('a caption that is the figure\'s number alone keeps a narrow band clear und
   cap(numOnly).append(el(d, 'span', 'fk-no', 0));
   assert.equal(storyOf(asEl(withKey))!.key, true);
   assert.equal(storyOf(asEl(numOnly))!.key, NUM_W_MM);
-  const rows = Array.from({ length: ROWS }, () => 0.3), room = roomOf(sheetBox('letter', false));
+  const rows = Array.from({ length: ROWS }, () => 0.3), room = roomOf(sheetBox());
   const wide = plateOf(rows, 1.25, room.w, figShare(room.h), true), narrow = plateOf(rows, 1.25, room.w, figShare(room.h), NUM_W_MM);
   const tall = (g: typeof wide): number => g.steps.reduce((a, x) => a + x.h, 0);
   assert.ok(Math.abs(tall(narrow) - (narrow.figH + KEY_MM)) < 0.01 && Math.abs(tall(wide) - (wide.figH + KEY_MM)) < 0.01, 'both keep a line under the figure for the caption');
@@ -284,7 +284,7 @@ const regionsOf = (s: El): El[] => s.children.filter((c) => c.className === 'col
 const bandsOf = (s: El): El[] => s.children.filter((c) => c.classList.contains('band'));
 const sentenceCount = (e: El): number => all(e).filter((x) => x.tagName === 'p' && !x.children.length && /Sentence number/.test(x.text)).reduce((a, p) => a + p.text.split(/(?<=[.?!])\s+/).length, 0);
 
-test('every block with a figure wraps, however long, on Letter, A4 and the iPhone dialog: its plate across the sheet, the rest in the columns under it; nothing runs over and nothing is lost', () => {
+test('every block with a figure wraps, however long, on Letter: its plate across the sheet, the rest in the columns under it; nothing runs over and nothing is lost', () => {
   for (const [name, box] of BOXES) {
     const d = new Doc();
     const says = [6, 3, 40, 5, 90, 8, 2];
@@ -312,7 +312,7 @@ test('a plate under a sheet\'s columns closes them balanced: the region above it
   const d = new Doc();
   // (a wide figure whose drawing reaches its edge: the plate rule (plateHolds) lets it stand under a short block on page 1)
   const full = notes(d, [block(d, { say: 1 }), block(d, { fig: { aspect: 1.7, rows: Array(48).fill(1).join(',') }, say: 3 })]);
-  paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
+  paginate(d as unknown as Document, asEl(full), { box: sheetBox(), head: 'Talk' });
   const first = sheetsOf(full)[0]!;
   const kinds = first.children.map((c) => c.className);
   const at = kinds.indexOf('band plate-band');
@@ -325,7 +325,7 @@ test('a plate under a sheet\'s columns closes them balanced: the region above it
 });
 
 test('a figure is made smaller when that keeps its whole block on the sheet, never narrower than the plate rule allows (lines beside it at most 112 mm); one that cannot be kept is not made smaller for it', () => {
-  const box = sheetBox('letter', true), room = roomOf(box);
+  const box = sheetBox(), room = roomOf(box);
   const want = Math.min(figShare(room.h), figWMax(room.w) / 1.25), fullW = want * 1.25;
   const lay = (picH: number) => {
     // (words enough for a full plate: a block of few words is a column plate, notes-wrap.ts SHORT_CHARS)
@@ -339,9 +339,10 @@ test('a figure is made smaller when that keeps its whole block on the sheet, nev
   const roomy = lay(190);
   // (a figure whose words end above its foot is set to their depth, never under the last of FIG_STEPS of its size: notes-pages.ts SNUG_TRIES)
   const snug = FIG_STEPS.at(-1)! * fullW - 0.1;
-  assert.ok(roomy.figW <= fullW + 0.1 && roomy.figW >= snug && roomy.onPlateSheet, `with room, the figure (${roomy.figW.toFixed(1)} of ${fullW.toFixed(1)} mm) and the chart under it`);
-  // (a chart that fits with its Sources line under it: the line keeps with it (L3, 15 Dec); at 450 px only the chart fitted, its Sources line alone overleaf)
-  const tight = lay(440);
+  // (a plate with room may grow past the one-column figure, to the widest the page allows: notes-pages.ts plateShare)
+  assert.ok(roomy.figW <= figWMax(room.w, HERO_W_SHARE) + 0.1 && roomy.figW >= snug && roomy.onPlateSheet, `with room, the figure (${roomy.figW.toFixed(1)} of ${fullW.toFixed(1)} mm) and the chart under it`);
+  // (a chart that fits with its Sources line under it: the line keeps with it (L3, 15 Dec); at 450 px only the chart fitted; at 500 px the figure steps down to its least, its Sources line alone overleaf)
+  const tight = lay(450);
   // (in every version, whatever its scale: never so narrow that the words beside its widest line (the outline reaches 0.9 of its width) run past MAX_MEASURE_MM (design lead, 14 Dec))
   const least = (room.w - AIR_MM - MAX_MEASURE_MM) / 0.9;
   assert.ok(tight.figW < roomy.figW - 1 && tight.figW >= least - 0.01, `a smaller figure (${tight.figW.toFixed(1)} of ${fullW.toFixed(1)} mm, least ${least.toFixed(1)}) keeps the chart on its sheet`);
@@ -376,7 +377,7 @@ test('a question never breaks from its answer between columns', () => {
 });
 
 test('under a tall opening page 1 still holds the first block: a plate that keeps the plate rule, or where none can, the block in the columns with its figure a column wide; never the cover alone', () => {
-  const box = sheetBox('letter', true), room = roomOf(box);
+  const box = sheetBox(), room = roomOf(box);
   for (const cover of [600, 300]) {
     const d = new Doc(), full = notes(d, [block(d, { fig: {}, say: 3 })]);
     full.children[0]!.h = cover;
@@ -394,7 +395,7 @@ test('under a tall opening page 1 still holds the first block: a plate that keep
 });
 
 test('a plate that lays out a little taller than its room was worked out to be takes the largest size that fits, never prints its figure in a column', () => {
-  const box = sheetBox('letter', true);
+  const box = sheetBox();
   // (covers that leave a plate room for the least size the plate rule allows: a cover that leaves less sets the block in the columns, the test above)
   for (const [over, cover] of [[30, 300], [60, 260], [60, 300]] as const) {
     const d = new Doc();
@@ -410,7 +411,7 @@ test('a plate that lays out a little taller than its room was worked out to be t
 test('a sheet the next plate leaves ends balanced: its last columns level, never the case and the chart down one column beside an empty one', () => {
   const d = new Doc();
   const full = notes(d, [block(d, { fig: {}, say: 10, picH: 190 }), block(d, { fig: {}, say: 3, picH: 190 })]);
-  paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false) });
+  paginate(d as unknown as Document, asEl(full), { box: sheetBox() });
   const sheets = sheetsOf(full);
   assert.ok(sheets.length >= 2, 'the second plate opens the next sheet');
   const last = sheets[0]!.children.filter((c) => c.className === 'cols').at(-1)!;
@@ -422,14 +423,14 @@ test('a sheet the next plate leaves ends balanced: its last columns level, never
 test('with no room for its plate, a block goes on in the columns there with its figure a whole column wide, never shrunk to a thumbnail, rather than open a new sheet under a blank third (run10, "those still suck")', () => {
   for (const say of [11, 12, 13]) {
     const d = new Doc(), full = notes(d, [block(d, { say }), block(d, { fig: {}, say: 3, picH: 190 })]);
-    paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
+    paginate(d as unknown as Document, asEl(full), { box: sheetBox(), head: 'Talk' });
     const fig = all(full).find((e) => e.classList.contains('fig'))!, plated = all(sheetsOf(full)[0]!).some((e) => e.className === 'plate-body');
     // (the plate on the first sheet with a smaller figure; where even its least does not fit, the block goes on in the columns there with its figure a whole column wide, never shrunk)
     assert.ok(plated || (fig.closest('.col') && !fig.style.getPropertyValue('width')), `${say} sentences before it: a plate on the first sheet or a column-wide figure, not a second sheet under a blank third`);
   }
   // (with the sheet nearly full (under FREE_SHARE of it free), the sheet ends balanced and the plate opens the next one, as before)
   const d = new Doc(), full = notes(d, [block(d, { say: 23 }), block(d, { fig: {}, say: 3, picH: 190 })]);
-  paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
+  paginate(d as unknown as Document, asEl(full), { box: sheetBox(), head: 'Talk' });
   assert.equal(all(full).filter((e) => e.className === 'plate-body').length, 1);
   assert.ok(FREE_SHARE === 0.08);
 });
@@ -444,7 +445,7 @@ test('a chart too tall for what is left of a column waits for the head of the ne
   top.parentElement!.insertBefore(pic, top.nextElementSibling); b2.insertBefore(pic2, all(b2).find((e) => e.className === 'top')!.nextElementSibling);
   const filler = block(d, { say: 16 }), head2 = all(b2).find((e) => e.tagName === 'h2')!;
   const full = notes(d, [filler, b, b2, block(d, { say: 30 })]);
-  paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false) });
+  paginate(d as unknown as Document, asEl(full), { box: sheetBox() });
   const caps = all(full).filter((e) => e.className === 'pic-cap');
   const at = (e: El) => all(full).indexOf(e);
   assert.ok(at(caps[0]!) < at(caps[1]!), 'the first chart still prints before the second');
@@ -484,7 +485,7 @@ test('the white space: over many talks on Letter, A4 and the iPhone sheet, sheet
 test('a sheet whose charts wait for the columns under its next plate is not taken for an empty one: no block prints twice (13 Dec, ten-years and five more talks)', () => {
   // (what is left after such a sheet begins with the chart that waited, the very unit the sheet began with, and was as long as what it began from: the sheet passed for one that laid
   // nothing and its two plates printed again on the next sheet; these eight blocks on A4 and the iPhone sheet did that)
-  for (const box of [sheetBox('a4', false), sheetBox('letter', true)]) {
+  for (const box of [sheetBox()]) {
     let seed = 56;
     const rnd = (): number => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const d = new Doc();
@@ -499,7 +500,7 @@ test('a sheet whose charts wait for the columns under its next plate is not take
 
 test('the cover still opens page 1, and a plate goes under it', () => {
   const d = new Doc(), full = notes(d, [block(d, { fig: {}, say: 3 })]);
-  paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false) });
+  paginate(d as unknown as Document, asEl(full), { box: sheetBox() });
   const first = sheetsOf(full)[0]!;
   assert.deepEqual(bandsOf(first).map((b) => b.className), ['band', 'band plate-band']);
 });
@@ -512,7 +513,7 @@ test('a chart is trimmed to what it draws: its ground ends under its last mark, 
   (svg as unknown as { getBBox: () => { x: number; y: number; width: number; height: number } }).getBBox = () => ({ x: 10, y: 4, width: 280, height: 120 });
   pic.append(svg);
   const full = notes(d, [b]);
-  paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false) });
+  paginate(d as unknown as Document, asEl(full), { box: sheetBox() });
   assert.equal(svg.getAttribute('viewBox'), '0.00 0.00 300.00 128.00', 'from its top to four units under its lowest mark');
   assert.equal(svg.vars['aspect-ratio'], '300.00 / 128.00', 'and its box as tall as that');
 });
@@ -552,7 +553,7 @@ test('the magazine page (owner 13 Dec: "Make notes better magazine like"): a jou
   assert.equal(titleSize('Measuring HVPG and PPG'), ' long', 'capitals are wider: a title of capitals takes the step down to stay on one line');
   assert.equal(titleSize('Sites and causes of portal hypertension'), ' longer');
   assert.match(CSS, /\nh1, h2 \{ font-weight: 600; \}/, 'titles and heads in the sans: no display face on them');
-  assert.match(CSS, /\.full\.paged\.dialog \.cover h1 \{[^}]*font-size: 40pt;/, 'smaller on the iPhone dialog\'s sheet, so block 1 starts on page 1');
+  assert.doesNotMatch(CSS, /\.dialog/, 'no other sheet: the iPhone dialog\'s smaller opening is gone');
   assert.match(CSS, /\.full\.paged \.cover-top, \.full\.paged \.cover-top > div \{ display: contents; \}/, 'the opening set in the journal\'s order by its grid');
   assert.match(CSS, /\.full\.paged \.say:not\(\.cont\) > p\.lead:first-child::first-letter \{ float: left;[^}]*font-size: 51\.6pt; line-height: 36pt;/,
     'the drop cap three lines deep, never on a paragraph that goes on');
@@ -757,7 +758,7 @@ test('a block whose table cannot stand under level columns opens in the column b
   const wide = el(d, 'figure', 'pic wide tbl', 220), h2 = el(d, 'h2', '', 26);
   const b = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, h2, el(d, 'div', 'line-say', 56), wide), el(d, 'div', 'say', 0, para(d, sentences(5))));
   const full = notes(d, [a, b, block(d, { say: 8 })]);
-  paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
+  paginate(d as unknown as Document, asEl(full), { box: sheetBox(), head: 'Talk' });
   const sheets = sheetsOf(full), chart = all(a).find((e) => e.className === 'pic');
   const chartSheet = sheets.find((s) => all(s).some((e) => e.className === 'pic' && e.h === 450))!;
   const heads = all(chartSheet).filter((e) => e.tagName === 'h2' && e.closest('.col'));
@@ -777,7 +778,7 @@ test('a heading whose picture cannot stand in what is left of a column keeps its
   const b = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'h2', '', 26), el(d, 'div', 'line-say', 56), el(d, 'figure', 'pic', 460)),
     el(d, 'div', 'say', 0, para(d, sentences(6))));
   const full = notes(d, [filler, b, block(d, { say: 10 })]);
-  paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
+  paginate(d as unknown as Document, asEl(full), { box: sheetBox(), head: 'Talk' });
   // (the composer lays copies: the filler's heading is the first laid, this block's the second; its words are the only ones that reach a sixth sentence... of six)
   const heads = all(full).filter((e) => e.tagName === 'h2' && e.closest('.col'));
   const headCol = heads[1]!.closest('.col')!, fillerCol = heads[0]!.closest('.col')!;
@@ -1373,7 +1374,7 @@ test('the sheets laid in turns (paginateIn) are the sheets laid in one go, and t
     return { d, full: notes(d, [6, 3, 40, 5, 90, 8, 2].map((n, i) => block(d, { say: n, ...([true, false, true, true, true, false, false][i] ? { fig: {} } : {}) }))) };
   };
   const shape = (full: El): string => all(full).map((e) => `${e.tagName}.${e.className}`).join('|');
-  const a = build(), b = build(), box = sheetBox('letter', false);
+  const a = build(), b = build(), box = sheetBox();
   const nA = paginate(a.d as unknown as Document, asEl(a.full), { box, head: 'Talk', label: 'Lecture notes' });
   let rests = 0;
   const nB = await paginateIn(b.d as unknown as Document, asEl(b.full), { box, head: 'Talk', label: 'Lecture notes' }, () => { rests++; });

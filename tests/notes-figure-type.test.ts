@@ -13,7 +13,7 @@ after(() => server.close());
 const H2_PT = Number.parseFloat(TYPE.key);
 const PT = 72 / 25.4;
 /** The widest column the notes set a picture in, mm (Letter's, the widest of the sheets). */
-const COL_MM = Math.max(...[sheetBox('letter', false), sheetBox('a4', false), sheetBox('letter', true)].map((b) => (b.w - 2 * b.pad[1] - GAP) / 2));
+const COL_MM = Math.max(...[sheetBox()].map((b) => (b.w - 2 * b.pad[1] - GAP) / 2));
 
 test('a paper vitals monitor draws its numerals at a figure\'s size, under the headings, and its mean has room for three digits', async () => {
   const m = await server.ssrLoadModule('/src/ui/charts/vitals/model.ts') as typeof import('../src/ui/charts/vitals/model.ts');
