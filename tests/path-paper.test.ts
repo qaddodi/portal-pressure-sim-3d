@@ -46,5 +46,5 @@ test('every algorithm prints its whole chart, never the small map, its smallest 
 
 test('the print width here is the notes\' own', async () => {
   const { readFileSync } = await import('node:fs');
-  assert.match(readFileSync('src/ui/deck/notes-charts.ts', 'utf8'), new RegExp(`export const PRINT_CHART_W = ${PRINT_CHART_W};`));
+  assert.match(readFileSync('src/ui/deck/chart-widths.ts', 'utf8'), new RegExp(`export const PRINT_CHART_W = ${PRINT_CHART_W};`));
 });
