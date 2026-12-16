@@ -1,9 +1,8 @@
 // Complete Book PDF compiler (all built-in talks in canonical order):
-// book cover, master Table of Contents, and structured US Letter chapters with QR deep-links to each interactive 3D talk.
+// book cover, master Table of Contents, and structured US Letter chapters.
 import type { Deck } from '../../decks/schema.ts';
 import { textbook } from '../../decks/say/textbook.ts';
 import { CREDIT } from '../shell/words.ts';
-import { qrSvg, talkQrUrl, TALK_QR_BASE } from './notes-qr.ts';
 import { curlyQuotes } from './notes-quotes.ts';
 import { pageCSS } from './notes-pages.ts';
 
@@ -11,7 +10,7 @@ const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"]/g, (c) => ({
 const clean = (t: string): string => textbook(t).replace(/\{[^}]+\}/g, '').replace(/\s+/g, ' ').trim();
 
 // lint-ok raw-colour: standalone print stylesheet for Complete Book PDF
-const BOOK_CSS = ` // lint-ok raw-colour: standalone print stylesheet
+const BOOK_CSS = `
 ${pageCSS()}
 /* lint-ok raw-colour: standalone print stylesheet */
 :root { --ink: #161614; --muted: #57554d; --sub: #44433d; --accent: #7f1d1d; --bg: #ecebe6; --card: #f7f6f2; --paper: #fff; }
@@ -27,9 +26,6 @@ body { margin: 0; background: var(--bg); font: 9pt/1.4 "Inter", -apple-system, B
 .b-sub { font-size: 13pt; line-height: 1.4; color: var(--sub); max-width: 145mm; }
 .b-meta { display: flex; justify-content: space-between; align-items: flex-end; border-top: 1.5pt solid var(--ink); padding-top: 5mm; }
 .b-meta .b-cr { color: var(--muted); font-size: 8.5pt; }
-.b-qr { width: 20mm; text-align: center; }
-.b-qr .qr-svg { width: 20mm; height: 20mm; display: block; }
-.b-qr span { display: block; margin-top: 1mm; font-size: 6.5pt; color: var(--muted); }
 .b-toc h2 { font-size: 18pt; margin: 0 0 5mm; border-bottom: 1.5pt solid var(--ink); padding-bottom: 2.5mm; }
 .b-toc ol { columns: 2; column-gap: 8mm; margin: 0; padding-left: 6mm; font-size: 8.6pt; }
 .b-toc li { margin-bottom: 2mm; break-inside: avoid; }
@@ -68,7 +64,6 @@ export function completeBookHTML(decks: readonly Deck[]): string {
           <h2>${esc(d.title)}</h2>
           ${d.summary ? `<p class="b-ch-sum">${esc(clean(d.summary))}</p>` : ''}
         </div>
-        <div class="b-qr">${qrSvg(talkQrUrl(d.id))}<span>Interactive 3D</span></div>
       </header>
       <div class="b-ch-cols">${slides}${checks}</div>
     </section>`;
@@ -82,11 +77,10 @@ export function completeBookHTML(decks: readonly Deck[]): string {
     <div>
       <p class="b-kicker">Complete Curriculum Compendium · US Letter</p>
       <h1>Portal Hypertension<br>Lecture Notes</h1>
-      <p class="b-sub">All ${decks.length} interactive teaching modules compiled into a single printable reference, with chapter reviews and QR deep-links to every 3D simulation.</p>
+      <p class="b-sub">All ${decks.length} interactive teaching modules compiled into a single printable reference, with chapter reviews.</p>
     </div>
     <div class="b-meta">
       <div><strong>Mohammad Almeqdadi, MD</strong><br><span class="b-cr">${esc(CREDIT)}</span></div>
-      <div class="b-qr">${qrSvg(TALK_QR_BASE, 'Open Portal Pressure Simulator')}<span>Open 3D App</span></div>
     </div>
   </section>
   <section class="b-toc">

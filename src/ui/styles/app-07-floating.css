@@ -326,7 +326,7 @@
 .um-pv-hl { flex: 1; min-width: 0; }
 .um-pv-talk .um-pv-h + p { font-size: var(--t-lab); }
 .um-pv-tools { display: flex; flex: none; }
-.um-pv-go { flex-wrap: nowrap; gap: var(--sp-2); }
+.um-pv-go { flex-wrap: wrap; gap: var(--sp-2); }
 .um-inline .um-pv-talk .um-pv-h { padding-top: var(--sp-2); }
 .um-inline { flex: 1 1 100%; display: grid; grid-template-rows: 0fr; overflow: hidden; transition: opacity var(--d-small) var(--ease); opacity: 0; }   /* (opens and shuts by transform: menu.js toggleInline, fold-slide.js) */
 .um-inline.on { grid-template-rows: 1fr; opacity: 1; }

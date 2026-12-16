@@ -1,10 +1,9 @@
 // 1-Page Bedside Pocket Card (US Letter quick-reference handout for any talk):
-// title, QR deep-link to the interactive 3D talk, key clinical rules/takeaways, objectives, and quick review pearls.
+// title, key clinical rules/takeaways, objectives, and quick review pearls.
 // Pure HTML generator (zero WebGL wait, prints on a single US Letter sheet).
 import type { Deck } from '../../decks/schema.ts';
 import { textbook } from '../../decks/say/textbook.ts';
 import { CREDIT } from '../shell/words.ts';
-import { qrSvg, talkQrUrl } from './notes-qr.ts';
 import { curlyQuotes } from './notes-quotes.ts';
 import { pageCSS } from './notes-pages.ts';
 
@@ -12,7 +11,7 @@ const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"]/g, (c) => ({
 const clean = (t: string): string => textbook(t).replace(/\{[^}]+\}/g, '').replace(/\s+/g, ' ').trim();
 
 // lint-ok raw-colour: standalone print stylesheet for 1-Page Bedside Pocket Card
-const POCKET_CSS = ` // lint-ok raw-colour: standalone print stylesheet
+const POCKET_CSS = `
 ${pageCSS()}
 /* lint-ok raw-colour: standalone print stylesheet */
 :root { --ink: #161614; --muted: #57554d; --sub: #44433d; --body: #262522; --accent: #7f1d1d; --bg: #ecebe6; --card: #f7f6f2; --rule: #e2e0d8; --foot-r: #d4d2c8; --paper: #fff; }
@@ -21,13 +20,10 @@ body { margin: 0; background: var(--bg); font: 8.4pt/1.32 "Inter", -apple-system
 .bar { position: sticky; top: 0; z-index: 9; display: flex; gap: 10px; justify-content: center; padding: 10px; background: var(--ink); color: var(--paper); }
 .bar button { padding: 6px 14px; border: 0; border-radius: 6px; font: 600 13px/1.2 inherit; cursor: pointer; background: var(--paper); color: var(--ink); }
 .sheet { width: 215.9mm; min-height: 278.8mm; margin: 12px auto; padding: 12mm 13mm 12mm; background: var(--paper); box-shadow: 0 4px 18px rgb(0 0 0 / 12%); display: flex; flex-direction: column; }
-.pk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6mm; border-bottom: 1.5pt solid var(--ink); padding-bottom: 3.5mm; margin-bottom: 4mm; }
+.pk-head { border-bottom: 1.5pt solid var(--ink); padding-bottom: 3.5mm; margin-bottom: 4mm; }
 .pk-kicker { margin: 0 0 1mm; font-size: 6.8pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
 .pk-head h1 { margin: 0; font-size: 18pt; line-height: 1.1; letter-spacing: -.015em; }
 .pk-sum { margin: 1.5mm 0 0; font-size: 8.8pt; color: var(--sub); }
-.pk-qr { flex: none; width: 15mm; text-align: center; }
-.pk-qr .qr-svg { display: block; width: 15mm; height: 15mm; }
-.pk-qr span { display: block; margin-top: .6mm; font-size: 6pt; color: var(--muted); }
 .pk-cols { columns: 2; column-gap: 6mm; flex: 1 1 auto; }
 .pk-sec { break-inside: avoid; margin-bottom: 3mm; padding-bottom: 2.2mm; border-bottom: .4pt solid var(--rule); }
 .pk-sec h2 { margin: 0 0 .8mm; font-size: 9pt; font-weight: 600; color: var(--ink); }
@@ -69,12 +65,9 @@ export function pocketCardHTML(d: Deck): string {
 <div class="bar"><button type="button" onclick="window.print()">Print or save as PDF</button><button type="button" onclick="window.close()">Close</button></div>
 <section class="sheet">
   <header class="pk-head">
-    <div>
-      <p class="pk-kicker">1-Page Bedside Pocket Card · Portal Hypertension</p>
-      <h1>${esc(d.title)}</h1>
-      ${d.summary ? `<p class="pk-sum">${esc(clean(d.summary))}</p>` : ''}
-    </div>
-    ${d.mine ? '' : `<div class="pk-qr">${qrSvg(talkQrUrl(d.id))}<span>Interactive 3D</span></div>`}
+    <p class="pk-kicker">1-Page Bedside Pocket Card · Portal Hypertension</p>
+    <h1>${esc(d.title)}</h1>
+    ${d.summary ? `<p class="pk-sum">${esc(clean(d.summary))}</p>` : ''}
   </header>
   <div class="pk-cols">${items}${obj}${checks}</div>
   <footer class="pk-foot"><span>${esc(CREDIT)}</span><span>1-Page Bedside Quick Reference · US Letter</span></footer>

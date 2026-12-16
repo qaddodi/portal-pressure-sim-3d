@@ -15,7 +15,6 @@
 import { cropGroup } from './figures/group-crop.ts';
 import { MARK_MM } from './figures/grow.ts';
 import { curlyQuotes } from './notes-quotes.ts';
-import { qrSvg, talkQrUrl } from './notes-qr.ts';
 import type { Deck, Slide, EqPart } from '../../decks/schema.ts';
 import { parseLine, type Piece } from '../text/line.ts';
 import { reading, lineText } from './line-text.ts';
@@ -181,9 +180,6 @@ const paper = (S: string): string => `
   /* (a title and its standfirst take every word that fits a line: the heads' balancing (below) is for a head set in a column, and the screen's own .sum rule (max-width: 62ch) is not the sheet's)
      (the selector is one class deeper than the heads' rule, whose :is() counts its most specific member) */
   ${S} .cover .cover-top h1 { text-wrap: wrap; }
-  ${S} .cover .cover-qr { flex: none; width: 15mm; text-align: center; margin-top: 2mm; color: var(--ink); }
-  ${S} .cover .cover-qr .qr-svg { display: block; width: 15mm; height: 15mm; }
-  ${S} .cover .cover-qr span { display: block; margin-top: .8mm; font-size: ${TYPE.label}; line-height: 1.1; color: var(--muted); }
   ${S} .sum { grid-area: 4 / 1 / 5 / -1; margin-top: ${GAPS.line}; max-width: none; font-family: ${BODY.stack}; font-variation-settings: 'opsz' 12; font-size: ${TYPE.lede}; line-height: 17.4pt;
     color: var(--ink-2); text-wrap: wrap; -webkit-hyphens: manual; hyphens: manual; }
   ${S} .cover .rail { grid-area: 5 / 1 / 6 / -1; margin-top: 5mm; }
@@ -1175,8 +1171,7 @@ export function handoutHTML(talk: Deck, fpsIn: Fp[] = [], app = '',
 <div class="bar" id="bar" hidden><button type="button" id="print" hidden>Print or save as PDF</button> <button type="button" id="back" hidden>Back to the app</button></div>
 <section class="layout full" id="full">
 <header class="cover${titleSize(d.title)}"><div class="cover-top"><div><p class="eyebrow">${LEARNER.name}</p><h1>${esc(d.title)}</h1>\
-<p class="by">${esc(AUTHOR)}</p><p class="meta">${esc(meta)}</p></div>\
-${d.mine ? '' : `<div class="cover-qr">${qrSvg(talkQrUrl(d.id))}<span>Interactive 3D</span></div>`}</div>
+<p class="by">${esc(AUTHOR)}</p><p class="meta">${esc(meta)}</p></div></div>
 ${d.summary ? `<p class="sum">${esc(plain(d.summary))}</p>` : ''}
 ${outline.length ? `<nav class="rail"><p class="lbl">${LEARNER.toc}</p><ol>${outline.map((k, i) => outlineItem(k, i, startOf(k))).join('')}</ol></nav>` : ''}
 ${d.objectives.length ? `<div class="plan aims"><section><p class="lbl">${esc(OBJECTIVES_HEAD)}</p><ol data-count="${d.objectives.length}">\

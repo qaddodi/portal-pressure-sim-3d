@@ -72,15 +72,20 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
   if (id === 'book' || qs.has('pocket')) {
     let stopped = false;
     const done = (async () => {
-      if (id === 'book') {
-        const [{ deckOrder, loadBuiltin }, { completeBookHTML }] = await Promise.all([import('../../../decks/registry.ts'), import('../notes-book.ts')]);
-        const loaded = (await Promise.all(deckOrder().map((k) => loadBuiltin(k)))).filter((d): d is Deck => !!d);
-        if (stopped) return;
-        doc.open(); doc.write(completeBookHTML(loaded)); doc.close();
-      } else {
-        const [d, { pocketCardHTML }] = await Promise.all([loadDeck(id).catch((): null => null), import('../notes-pocket.ts')]);
-        if (stopped || !d) return;
-        doc.open(); doc.write(pocketCardHTML(d)); doc.close();
+      try {
+        if (id === 'book') {
+          const [{ deckOrder, loadBuiltin }, { completeBookHTML }] = await Promise.all([import('../../../decks/registry.ts'), import('../notes-book.ts')]);
+          const loaded = (await Promise.all(deckOrder().map((k) => loadBuiltin(k)))).filter((d): d is Deck => !!d);
+          if (stopped) return;
+          doc.open(); doc.write(completeBookHTML(loaded)); doc.close();
+        } else {
+          const [d, { pocketCardHTML }] = await Promise.all([loadDeck(id).catch((): null => null), import('../notes-pocket.ts')]);
+          if (stopped) return;
+          if (!d) { doc.body.textContent = W.notFound; return; }
+          doc.open(); doc.write(pocketCardHTML(d)); doc.close();
+        }
+      } catch {
+        if (!stopped) doc.body.textContent = W.notesFailed;
       }
     })();
     void done;
