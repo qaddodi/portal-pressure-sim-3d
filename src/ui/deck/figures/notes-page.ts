@@ -9,12 +9,16 @@ import { D_SMALL, EASE_ARRIVE } from '../../motion.ts';
 import type { Deck } from '../../../decks/schema.ts';
 import { loadDeck } from '../deck-of.ts';
 import { W } from '../words.ts';
-import { drawFigures, type Run, type Walk, type WalkHooks } from './run.ts';
+import { drawFigures, sheetStyle, type Run, type Walk, type WalkHooks } from './run.ts';
 import { isFigureMsg, isInstrumentKey, type FigureMsg } from './protocol.ts';
 import { readKept, keepFigures, readFigureSet, keepFigureSet } from './keep.ts';
 import { figureKey } from './figure-key.ts';
 import { figureAsks, WIDE_FRAME, type FigureAsk } from './blocks.ts';
 import { readMine } from '../script-library.ts';
+import type { BookId } from '../notes-book.ts';
+
+/** The Complete Book's two ids (menu › Complete Book; notes-book.ts, loaded only when a book is asked for). */
+const isBook = (id: string): id is BookId => id === 'book' || id === 'book-core';
 
 /** The Mac the figures are framed for: the app's own default screen (ui-store.ts vp). */
 export const MAC = { w: 1280, h: 800 } as const;
@@ -64,67 +68,10 @@ const why = (e: unknown): string => {
   return w === 'no-talk' ? W.notFound : w === 'numbers' ? W.notesNumbers : W.notesFailed;
 };
 
-/** Opens the notes page for talk `id`: the Mac-size frame under the sheet, the figures drawn in it, then the notes written into this page. `env` is the page (a stand-in in the tests). */
-export function runNotesPage(id: string, env: { doc: Document; win: Window } = { doc: document, win: window }): Run {
+/** The figures' walk of the notes page, one frame for every talk it walks (a book walks many): the figures this device kept for this build are read back, the others drawn by the app in the
+ *  Mac-size frame, made only when one must be drawn. `release` lets the frame's app go (before the notes' own numbers are worked out: never two engines at once). */
+function pageWalk(env: { doc: Document; win: Window }): { walk: Walk; release(): void; keysOf(d: Deck, asks: readonly FigureAsk[]): Map<string, string> } {
   const { doc, win } = env;
-  // Magazine-rendered Complete Book (?notes=book or ?notes=book-core): compiles each talk with the real handoutPage + paginate magazine engine.
-  if (id === 'book' || id === 'book-core') {
-    let stopped = false;
-    const done = (async () => {
-      try {
-        const [{ deckOrder, loadBuiltin }, { CORE_TALKS }, { handoutPage }, { paginate, sheetBox }] = await Promise.all([
-          import('../../../decks/registry.ts'), import('../../menu/library.ts'), import('../handout.ts'), import('../notes-pages.ts'),
-        ]);
-        const ids = id === 'book-core' ? [...CORE_TALKS] : deckOrder();
-        const loaded = (await Promise.all(ids.map((k) => loadBuiltin(k)))).filter((d): d is Deck => !!d);
-        if (stopped) return;
-        const status = doc.createElement('div');
-        status.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;'
-          + 'font:500 15px/1.4 Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);z-index:9999';
-        status.textContent = `Preparing magazine book (0 of ${loaded.length} chapters)…`;
-        doc.body.replaceChildren(status);
-        const chapterBodies: string[] = [];
-        let sharedHead = '';
-        for (let i = 0; i < loaded.length; i++) {
-          if (stopped) return;
-          const d = loaded[i]!;
-          status.textContent = `Compiling chapter ${i + 1} of ${loaded.length}: ${d.title}…`;
-          const asks = figureAsks(d);
-          const keys = new Map(asks.map((a) => [a.block, figureKey(d, a)]));
-          const kept = await readFigureSet(d.id, keys).catch(() => new Map<string, string>());
-          const html = await handoutPage(d, kept).catch(() => null);
-          if (!html) continue;
-          if (!sharedHead) {
-            const hm = html.match(/<head[^>]*>([\s\S]*?)<\/head>/i);
-            if (hm) sharedHead = hm[1]!;
-          }
-          const sm = html.match(/<section class="layout full" id="full">([\s\S]*?)<\/section>/i);
-          if (sm) chapterBodies.push(`<section class="layout full book-ch" data-ch="${i + 1}" data-title="${d.title.replace(/"/g, '&quot;')}">${sm[1]!}</section>`);
-        }
-        if (stopped) return;
-        const title = id === 'book-core' ? `Portal Hypertension — Core ${loaded.length} Talks` : `Portal Hypertension — Complete Book (${loaded.length} Talks)`;
-        const bookDoc = `<!doctype html><html lang="en"><head>${sharedHead}<title>${title}</title>
-          <style>.book-bar{position:sticky;top:0;z-index:99;display:flex;gap:10px;justify-content:center;padding:10px;background:var(--ink);color:var(--paper)}
-          .book-bar button{padding:6px 14px;border:0;border-radius:6px;font:600 13px/1.2 Inter,system-ui,sans-serif;cursor:pointer;background:var(--paper);color:var(--ink)}
-          .book-ch{page-break-after:always;break-after:page}@media print{.book-bar{display:none}}</style></head>
-          <body><div class="book-bar"><button type="button" id="book-print">Print or save as PDF</button><button type="button" id="book-close">Close</button></div>
-          ${chapterBodies.join('\n')}</body></html>`;
-        doc.open(); doc.write(bookDoc); doc.close();
-        doc.getElementById('book-print')?.addEventListener('click', () => win.print());
-        doc.getElementById('book-close')?.addEventListener('click', () => win.close());
-        await doc.fonts?.ready;
-        for (const sec of [...doc.querySelectorAll<HTMLElement>('section.book-ch')]) {
-          if (stopped) return;
-          paginate(doc, sec, { box: sheetBox(), head: sec.dataset.title ?? title, foot: title });
-        }
-      } catch {
-        if (!stopped) doc.body.textContent = W.notesFailed;
-      }
-    })();
-    void done;
-    return { close: () => { stopped = true; } };
-  }
-  const deck = loadDeck(id).catch((): null => null);
   if (!doc.getElementById('nf-frame-style')) {
     const st = doc.createElement('style'); st.id = 'nf-frame-style';
     // (on the screen and under the sheet, at the Mac's size: the part past a small screen's edge is drawn all the same)
@@ -145,9 +92,6 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
     doc.body.classList.add('nf-drawing');
     return f;
   };
-  // (a page opened as a tab of its own (talk/library.ts, &tab) leaves the app in the tab it came from: it has no way back, the reader goes back to that tab)
-  const tab = new URLSearchParams(win.location.search).has('tab');
-  const back = tab ? undefined : new URL('./', win.location.href).href;
   const ratio = frameRatio(win.innerWidth, win.innerHeight, win.devicePixelRatio);
   /** each figure's key (figure-key.ts), for a talk of the app's own: a figure is kept on this device by it, until its slide view changes */
   const keysOf = (d: Deck, asks: readonly FigureAsk[]): Map<string, string> => new Map(asks.map((a) => [a.block, figureKey(d, a)]));
@@ -165,13 +109,31 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
       if (on.stopped()) break;
       const reused = !!frame;
       if (!frame) frame = makeFrame(size);
-      else if (size) { frame.style.width = `${size.w}px`; frame.style.height = `${size.h}px`; }
+      // (the frame at this part's shape, set each time: a book walks talk after talk in the one frame, and a talk after a wide part is drawn at the Mac's size again)
+      else { frame.style.width = `${(size ?? MAC).w}px`; frame.style.height = `${(size ?? MAC).h}px`; }
       // (a figure drawn in the wide frame is marked, so the page prints it across the sheet: notes-wrap.ts WIDE_MARK)
       const mark = (svg: string | null): string | null => (size && svg ? svg.replace(/^<svg /, '<svg data-wide="" ') : svg);
       const sub: WalkHooks = { ...on, at: (j) => on.at(part[j]?.i ?? j), took: (j, svg) => on.took(part[j]?.i ?? j, mark(svg)) };
       await frameWalk(frame, win, ratio, { ...(part.length < asks.length ? { only: part.map((x) => x.a.block) } : {}), ready: reused })(d, part.map((x) => x.a), sub);
     }
   };
+  const release = (): void => {
+    if (frame) fadeAway(frame, D_SMALL, EASE_ARRIVE, (fn, ms) => clock.afterReal(fn, ms, 'notes-page'))();   // (under the sheet: nothing is seen go)
+    frame = null;
+  };
+  return { walk, release, keysOf };
+}
+
+/** Opens the notes page for talk `id`: the Mac-size frame under the sheet, the figures drawn in it, then the notes written into this page. `env` is the page (a stand-in in the tests). */
+export function runNotesPage(id: string, env: { doc: Document; win: Window } = { doc: document, win: window }): Run {
+  const { doc, win } = env;
+  // (the Complete Book: every chapter one talk's notes, made the way this page makes a talk's own; runBook)
+  if (isBook(id)) return runBook(id, env);
+  const deck = loadDeck(id).catch((): null => null);
+  // (a page opened as a tab of its own (talk/library.ts, &tab) leaves the app in the tab it came from: it has no way back, the reader goes back to that tab)
+  const tab = new URLSearchParams(win.location.search).has('tab');
+  const back = tab ? undefined : new URL('./', win.location.href).href;
+  const { walk, release, keysOf } = pageWalk(env);
   const run: Run = drawFigures(deck, {
     doc, walk, auto: true,
     // (every figure drawn: kept on this device, each by its key (a talk of your own whole, by its words), so the next Print notes of this talk draws none of them)
@@ -184,7 +146,7 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
     },
   }, (figures) => {
     // (the frame's app is let go before the notes' own numbers are worked out: never two engines at once)
-    if (frame) fadeAway(frame, D_SMALL, EASE_ARRIVE, (fn, ms) => clock.afterReal(fn, ms, 'notes-page'))();   // (under the sheet: nothing is seen go)
+    release();
     // (a notes tab of its own goes straight to the notes as a PDF, made here and shown by the browser's own viewer (notes-pdf.ts, owner 14 Dec: "just have the notes open as PDF right away");
     //  where a PDF could not be made, or in this tab with the app (no tab of its own), the notes page with its Print button, as before)
     const page = (): Promise<void> => import('../handout.ts').then((h) => h.openHandout(deck, win, figures, back));
@@ -210,4 +172,88 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
     doc.querySelector('.nf-acts')?.append(a);
   };
   return run;
+}
+
+/** The words of the book's sheet (plain, a person's; HUMANIZED-DESIGN.md). */
+export const BOOK_WORDS = {
+  eyebrow: 'Complete Book',
+  title: 'Preparing the book',
+  opening: 'Opening the talks…',
+  figure: (c: number, of: number, talk: string, n: number, figs: number) => `Chapter ${c} of ${of}, ${talk}: figure ${n} of ${figs}`,
+  laying: 'Laying out the chapters',
+  failed: 'The book couldn’t be made',
+  noPdf: 'The PDF could not be made on this device. Print each talk’s notes from the menu instead.',
+  left: (talks: string) => `Left out, its notes could not be made: ${talks}`,
+} as const;
+
+/** The Complete Book (?notes=book-core, ?notes=book): each chapter one talk's notes made by the very steps a talk's own notes are made by on this page: its figures by the same walk in the same
+ *  Mac-size frame (pageWalk, kept by the same keys, so a talk printed before draws none), its page by handout.ts handoutPage, its sheets by notes-pdf.ts notesPdf, all in one PDF the tab then shows.
+ *  So a chapter is that talk's printed notes, page for page (owner, 16 Dec 2026: "it should print the notes of those chapters really well (like rendered notes)"; tests/notes-book.test.ts). */
+function runBook(id: BookId, env: { doc: Document; win: Window }): Run {
+  const { doc, win } = env;
+  sheetStyle(doc);
+  const mk = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = ''): HTMLElementTagNameMap[K] => {
+    const e = doc.createElement(tag); e.className = cls; if (text) e.textContent = text; return e;
+  };
+  const sheet = mk('div', 'nf-sheet'), col = mk('div', 'nf-col'), title = mk('h2', 'nf-title', BOOK_WORDS.title), say = mk('p', 'nf-say', BOOK_WORDS.opening);
+  const stage = mk('div', 'nf-stage'), track = mk('div', 'nf-track'), fill = mk('div', 'nf-fill'), pct = mk('p', 'nf-pct', '0%');
+  sheet.setAttribute('role', 'region'); sheet.setAttribute('aria-labelledby', 'nf-title'); title.id = 'nf-title'; say.setAttribute('aria-live', 'polite');
+  fill.setAttribute('role', 'progressbar'); fill.setAttribute('aria-labelledby', 'nf-title'); fill.setAttribute('aria-valuemin', '0'); fill.setAttribute('aria-valuemax', '100');
+  track.append(fill); stage.append(track, pct); col.append(mk('p', 'nf-eyebrow', BOOK_WORDS.eyebrow), title, say, stage); sheet.append(col); doc.body.append(sheet);
+  let high = 0, stopped = false;
+  /** the bar at `p` (0..1), monotonic, with its words */
+  const bar = (p: number, words?: string): void => {
+    high = Math.max(high, Math.min(1, Math.max(0, p)));
+    fill.style.transform = `scaleX(${high.toFixed(3)})`; fill.setAttribute('aria-valuenow', String(Math.round(high * 100))); pct.textContent = `${Math.round(high * 100)}%`;
+    if (words !== undefined) say.textContent = words;
+  };
+  /** the figures' share of the bar; the laying out of the chapters and the PDF take the rest */
+  const FIGS = 0.7;
+  const { walk, release, keysOf } = pageWalk(env);
+  void (async () => {
+    try {
+      const [{ deckOrder }, { bookTalks, bookTitle }] = await Promise.all([import('../../../decks/registry.ts'), import('../notes-book.ts')]);
+      const ids = bookTalks(id, deckOrder());
+      const decks = (await Promise.all(ids.map((t) => loadDeck(t).catch((): null => null)))).filter((d): d is Deck => !!d);
+      if (!decks.length) throw new Error('no talk to print');
+      const parts: { deck: Deck; figures: Map<string, string> }[] = [];
+      for (let c = 0; c < decks.length && !stopped; c++) {
+        const d = decks[c]!, asks = figureAsks(d), figures = new Map<string, string>();
+        const at = (n: number): number => (FIGS * (c + (asks.length ? Math.min(n, asks.length) / asks.length : 1))) / decks.length;
+        bar(at(0), BOOK_WORDS.figure(c + 1, decks.length, d.title, 1, asks.length));
+        // (the same hooks drawFigures gives the walk for one talk: figure.block → its SVG, an instrument's picture by its key)
+        const hooks: WalkHooks = {
+          at: (i) => bar(at(i), BOOK_WORDS.figure(c + 1, decks.length, d.title, i + 1, asks.length)),
+          took: (i, svg) => { bar(at(i + 1)); if (svg != null) figures.set(asks[i]!.block, svg); },
+          extra: (key, svg) => { figures.set(key, svg); },
+          stopped: () => stopped,
+        };
+        if (asks.length) await walk(d, asks, hooks).catch((e: unknown) => console.warn(`[notes] book: the figures of ${d.id} could not be drawn:`, e));
+        // (kept as a talk's own Print notes keeps them, so printing the talk alone later draws none)
+        if (asks.length && asks.every((a) => figures.has(a.block))) void keepFigureSet(d.id, keysOf(d, asks), figures, isInstrumentKey);
+        parts.push({ deck: d, figures });
+      }
+      // (the frame's app is let go before the notes' own numbers are worked out: never two engines at once)
+      release();
+      if (stopped) return;
+      title.textContent = BOOK_WORDS.laying;
+      const m = await import('../notes-pdf.ts');
+      const left: string[] = [];
+      const made = await m.makePartsPdf(parts, win, {
+        talk: id, title: bookTitle(id, decks.length),
+        progress: (done, words) => bar(FIGS + (1 - FIGS) * done, words),
+        // (a talk whose notes cannot be made (its numbers did not come) is left out, and said, rather than costing the reader the whole book)
+        lacking: (d) => { left.push(d?.title ?? 'a talk'); },
+      });
+      if (stopped) return;
+      if (left.length) console.warn(`[notes] book: ${BOOK_WORDS.left(left.join(', '))}`);
+      if (!made) { title.textContent = BOOK_WORDS.failed; say.textContent = BOOK_WORDS.noPdf; return; }
+      await m.showPdf(win, made.bytes, made.talk, made.title);
+    } catch (e) {
+      console.warn('[notes] book: not made:', e);
+      release();
+      if (!stopped) { title.textContent = BOOK_WORDS.failed; say.textContent = why(e); }
+    }
+  })();
+  return { close: () => { stopped = true; release(); }, progress: (p, words) => bar(p, words) };
 }

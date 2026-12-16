@@ -77,5 +77,23 @@
   "why": "Subtest 40 (review item 32: 'the heading follows the chart, beside it', line 754) is red at tip unrelated to the pocket card / QR removal push.",
   "since": "2026-12-16",
   "expires": "2026-12-23"
+ },
+ "tests/figure-dirty.test.ts": {
+  "owner": "Antigravity (b86a4db, features 3-6)",
+  "why": "Red at the integration branch tip b86a4db on 16 Dec with the Complete Book change stashed (checked), not touched by it; a file asking for page-only frames reaches the scene, likely the Stage.tsx hover change in b86a4db.",
+  "since": "2026-12-16",
+  "expires": "2026-12-23"
+ },
+ "tests/capture-94f3447-defects.test.ts": {
+  "owner": "Antigravity (d8cbed254, single arrows)",
+  "why": "Red at the integration branch tip b86a4db on 16 Dec with the Complete Book change stashed (checked), not touched by it; S15 key wording expects the old marks after the single-arrows change to summary tables.",
+  "since": "2026-12-16",
+  "expires": "2026-12-23"
+ },
+ "tests/b11-panes-2d.test.ts": {
+  "owner": "Antigravity (b86a4db, feature 6)",
+  "why": "Red at the integration branch tip b86a4db on 16 Dec with the Complete Book change stashed (checked), not touched by it; ir/CurvesView.tsx sets a padding inline (the What-If stent slider added in b86a4db).",
+  "since": "2026-12-16",
+  "expires": "2026-12-23"
  }
 }

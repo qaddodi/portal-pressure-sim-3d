@@ -87,6 +87,11 @@ const CSS = `
 @keyframes nf-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .nf-sheet { animation: none; } .nf-fill { transition: none; } }`;
 
+/** The sheet's style, put in `doc` once (the Complete Book's sheet wears it too: notes-page.ts runBook). */
+export function sheetStyle(doc: Document): void {
+  if (!doc.getElementById(STYLE_ID)) { const st = doc.createElement('style'); st.id = STYLE_ID; st.textContent = CSS; doc.head.append(st); }
+}
+
 /** The one fade's attributes on a plain element (fade.tsx fadeAttrs): shown, or easing away and inert at once. */
 function fade(e: HTMLElement, on: boolean, axis: FadeAxis): void {
   const a = fadeAttrs(on, axis);
@@ -107,7 +112,7 @@ function el<K extends keyof HTMLElementTagNameMap>(doc: Document, tag: K, cls: s
  */
 export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figures: ReadonlyMap<string, string>) => void, gone?: (why: string) => void): Run {
   const { doc } = env;
-  if (!doc.getElementById(STYLE_ID)) { const st = doc.createElement('style'); st.id = STYLE_ID; st.textContent = CSS; doc.head.append(st); }
+  sheetStyle(doc);
   const sheet = el(doc, 'div', 'nf-sheet'), col = el(doc, 'div', 'nf-col');
   // (a cover, not a dialog: the app under it is made inert while it stands, so nothing behind it is reached by a tap, the keyboard or a screen reader; the walk moves it by its stores)
   sheet.setAttribute('role', 'region'); sheet.setAttribute('aria-labelledby', 'nf-title');
