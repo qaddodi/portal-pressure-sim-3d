@@ -90,7 +90,7 @@ export interface View {
   number: number; of: number;
 }
 
-const dataOf = (s: Slide): CardId | null => (s.ladder || s.tiles || hasToolChart(s) ? 'ladder' : s.table || hasVisualChart(s) ? 'table' : null);
+const dataOf = (s: Slide): CardId | null => (s.cardLater ? null : s.ladder || s.tiles || hasToolChart(s) ? 'ladder' : s.table || hasVisualChart(s) ? 'table' : null);
 
 export function viewAt(stops: Stop[], p: Pos, lastShot: ShotName | Shot = lastSlideShot(stops)): View {
   const s = stops[p.stop];

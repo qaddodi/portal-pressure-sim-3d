@@ -28,3 +28,13 @@ This is the model. Step 0 (this file's first push) changes nothing in the app: i
 ## Known
 - The title's one-line fit (`CardFrame` `oneLineSize`, pick B 12 Dec) never takes effect on the page (its inline-block measure is stretched by the flex column); the model leaves it out.
   Under "text never shrinks" it goes, rather than being mended.
+
+## The per-screen split table (step 2b)
+`node scripts/gen-screen-cuts.mjs --walks <dir>` reads the layout walks (`scripts/card-drift-probe.mjs <size>`, one per screen) into `tests/fixtures/screen-cut-inputs.json`
+and writes `src/decks/screen-cuts.generated.ts`; without `--walks` it remakes the table from the inputs, `--check` says whether it is current.
+Each class (`phone-short`, `phone`, `tablet-tall`, `wide-short`, `wide`, `src/decks/screen-cuts.ts`) is decided at its smallest screen, the narrowest width with the lowest height,
+with each card as tall as any walked screen of the class drew it. A slide whose pair does not fit at full type is cut by sentences into the fewest slides that fit; where no such cut
+fits beside the card, the words come first and the data card stands on the last part (`cardLast`, `Slide.cardLater` on the earlier parts; never for a slide whose card plays with its
+first words: a procedure, a time-lapse, the catheter, a case, a question). A part keeps its slide's title (no new wording). The slides it cannot help are printed: a data card past its
+room alone (the next step cuts the card at a row), and a last part whose controls, caveat and cite with one sentence are past the room. Run the walks from a frozen copy
+(`git worktree add`): the walk's page reloads on every edit to the working tree.

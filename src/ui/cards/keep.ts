@@ -64,10 +64,11 @@ export function dataKeys(deck: Deck, stops: Stop[]): (DataAt | null)[] {
   stops.forEach((st, i) => {
     if (st.kind !== 'slide') { out.push(null); prev = null; prevSlide = null; held = null; return; }
     const f = fieldsOf(deck, st.slide), s = st.slide;
-    const kind = s.ladder || s.tiles || hasToolChart(s) ? 'ladder' : s.table || hasVisualChart(s) ? 'table' : null;
+    const kind = s.cardLater ? null : s.ladder || s.tiles || hasToolChart(s) ? 'ladder' : s.table || hasVisualChart(s) ? 'table' : null;
     if (!kind) {
       // no instrument of its own: the one on screen stays unless this slide needs the screen
-      const needs = OWN.some((k) => f[k]) || swaps(f);
+      // (an earlier part of a slide cut words first holds no card over either: its own card comes with the last part, decks/screen-cuts.ts)
+      const needs = OWN.some((k) => f[k]) || swaps(f) || !!s.cardLater;
       if (held && !needs) { out.push(held); return; }
       out.push(null); prev = null; held = null; return;
     }

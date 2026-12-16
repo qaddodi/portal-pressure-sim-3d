@@ -52,6 +52,7 @@ export const NOT_PIN_DERIVED = {
   'gen-rw-numbers-3d.mjs': 'one of the four departure records: run by gen-engine-departures.mjs',
   'gen-advanced-numbers-3d.mjs': 'one of the four departure records: run by gen-engine-departures.mjs',
   'gen-lumen-mask.mjs': 'the stomach mesh, not the engine',
+  'gen-screen-cuts.mjs': 'the per-screen split table: card heights from layout walks and the words model, not engine numbers (node scripts/gen-screen-cuts.mjs --check)',
   'gen-placed-organs.mjs': 'the approved organ placement, not the engine',
   'gen-sewn-courses.mjs': 'organ and vessel geometry, not the engine',
   'gen-shunt-courses.mjs': 'organ and vessel geometry, not the engine',

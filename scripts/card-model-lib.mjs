@@ -1,7 +1,7 @@
 // Node helpers for the words card model's checks: a slide's readings from the baked chart file (public/baked), as the page reads them.
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { copiedOf } from '../src/decks/hp/copied-of.ts';
+import { copiedOf, bakedCutOf } from '../src/decks/hp/copied-of.ts';
 import { wordsInOf as base, lapseSeen } from './text/words-model.ts';
 
 const BAKED = fileURLToPath(new URL('../public/baked/', import.meta.url));
@@ -14,15 +14,18 @@ export function statesOf(deckId) {
   return files.get(deckId);
 }
 /** read(key, at) for a slide: its own state's reading, or the reading at another slide of the deck. */
+// (the baked states are in the order of the cut the build baked, every screen's: hp/copied-of.ts bakedCutOf; a part that cut does not have reads its slide's first part)
+const bakedIds = (deck) => (bakedCutOf(deck.id) ?? copiedOf(deck.id) ?? deck).slides.map((s) => s.id);
+const bakedAt = (ids, id) => { const i = ids.indexOf(id); return i >= 0 ? i : ids.indexOf(id.replace(/-\d+$/, '')); };
 export async function readingsFor(deck, slide) {
-  const st = statesOf(deck.id), ids = (copiedOf(deck.id)?.slides ?? deck.slides).map((s) => s.id);
-  const fpAt = (id) => { const i = ids.indexOf(id); return i >= 0 ? st?.[i]?.fp ?? null : null; };
+  const st = statesOf(deck.id), ids = bakedIds(deck);
+  const fpAt = (id) => { const i = bakedAt(ids, id); return i >= 0 ? st?.[i]?.fp ?? null : null; };
   return (key, at) => { const fp = fpAt(at ?? slide.id); const v = fp?.[key]; return typeof v === 'number' ? v : null; };
 }
 
 /** The slide's words as the model takes them, with its readings and a time-lapse's seen values from the baked states. */
 export async function wordsInOf(deck, slide) {
-  const st = statesOf(deck.id), copied = copiedOf(deck.id)?.slides ?? deck.slides, i = copied.findIndex((s) => s.id === slide.id);
+  const st = statesOf(deck.id), copied = (bakedCutOf(deck.id) ?? copiedOf(deck.id) ?? deck).slides, i = bakedAt(copied.map((s) => s.id), slide.id);
   const seen = i >= 0 ? lapseSeen(slide, st?.[i], i > 0 ? st?.[i - 1] : undefined, copied[i]?.tool?.lines) : undefined;
   return base(deck, slide, await readingsFor(deck, slide), seen);
 }

@@ -1,0 +1,170 @@
+#!/usr/bin/env node
+// The per-screen split table (src/decks/screen-cuts.generated.ts; review 16 Dec, lane 23, root cause A; Mohammad's ruling of 16 Dec: text never shrinks, a slide whose cards do not fit at
+// full type is split, decided per screen from a model). For each class of screen and each teaching slide: the words card's height at full type from the slide's own words
+// (scripts/text/words-model.ts), the rows that are not words and the data card's full height from a walk at that class's screens (scripts/card-drift-probe.mjs, the recorded height
+// taken back out of its zoom), the pair laid out by the planner (ui/layout/plan.ts) at the class's smallest screen. A slide whose pair does not fit is cut by sentences into the fewest
+// slides that fit (decks/overlay.ts amendSplitPages, the cut the page lays on); where no cut of the words fits beside the card, the words come first and the card stands on the part with
+// the last words (`cardLast`, the coordinator's call of 16 Dec). A slide whose data card alone is past its room is listed: a cut of the words cannot help it (its card is cut by rows).
+//   node scripts/gen-screen-cuts.mjs --walks <dir>   the walk inputs (tests/fixtures/screen-cut-inputs.json) from <dir>/<size>.jsonl, then the table
+//   node scripts/gen-screen-cuts.mjs                 the table from the inputs
+//   node scripts/gen-screen-cuts.mjs --check         exit 1 when the table is not the one the inputs make
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { loadBuiltin } from '../src/decks/registry.ts';
+import { loadSource } from '../src/decks/source.ts';
+import { toDeck } from '../src/decks/hp/deck.ts';
+import { copiedOf, setCopied } from '../src/decks/hp/copied-of.ts';
+import { amendSplitPages, SPLIT_PAGES, partId } from '../src/decks/overlay.ts';
+import { planLayout } from '../src/ui/layout/plan.ts';
+import { wordsHeight, wordsSheet } from './text/words-model.ts';
+import { wordsInOf } from './card-model-lib.mjs';
+
+const root = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
+const INPUTS = root('tests/fixtures/screen-cut-inputs.json'), OUT = root('src/decks/screen-cuts.generated.ts');
+/** Each class, decided at its smallest screen (css px), from the walks of its screens (a card's height is the tallest any of them drew). */
+export const CLASSES = {
+  'phone-short': { vp: [402, 736], walks: ['iphone', 'iphone-short'] },
+  phone: { vp: [402, 874], walks: ['iphone'] },
+  'tablet-tall': { vp: [820, 1180], walks: ['ipad-portrait'] },
+  'wide-short': { vp: [1180, 780], walks: ['ipad', 'mac-short'] },
+  wide: { vp: [1440, 900], walks: ['mac'] },
+};
+const WORD_BLOCKS = new Set(['pz-tabname', 'pz-sitetab', 'dk-tabgap', 'pz-h', 'pz-line', 'pz-vars', 'pz-caveat', 'pz-cite']);
+// (the rows the cut gives the first part only, and the last part only: decks/overlay.ts FIRST and LAST)
+const FIRST_BLOCKS = new Set(['pz-eq', 'dp-eqnote', 'pz-int', 'pz-lapse']), LAST_BLOCKS = new Set(['pz-abg', 'pz-wi', 'pz-prail-box', 'pz-study-ask']);
+const num = (v) => (v === '' || v == null ? 1 : Number(v));
+const r1 = (x) => Math.round(x * 10) / 10;
+const MAX_N = 5;
+
+/** A walk's records, a re-walk of some decks (<size>-re.jsonl) standing in for those decks. */
+function walkRows(dir, size) {
+  const read = (f) => (existsSync(f) ? readFileSync(f, 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l)) : []);
+  const merged = existsSync(`${dir}/${size}-m.jsonl`) ? `${dir}/${size}-m.jsonl` : `${dir}/${size}.jsonl`;
+  const re = read(`${dir}/${size}-re.jsonl`), redone = new Set(re.map((r) => r.deck));
+  return [...read(merged).filter((r) => !redone.has(r.deck)), ...re];
+}
+
+/** The inputs the table is made from, per class and walked slide: the rows that are not words, a tab, the key's rise, the data card (id, full height). */
+function inputsFrom(dir) {
+  const out = {};
+  for (const [cls, { walks }] of Object.entries(CLASSES)) {
+    const by = {};
+    for (const size of walks) for (const r of walkRows(dir, size)) {
+      const w = r.cards?.find((c) => c.slot === 'words' && c.id === 'teach'), d = r.cards?.find((c) => c.slot === 'data');
+      if (!w || !r.landed) continue;
+      const wz = num(w.vars?.['--pz-fit']);
+      const rows = w.blocks.filter((b) => !WORD_BLOCKS.has(b.cls.split(' ')[0])).map((b) => [b.cls.split(' ')[0], r1((b.h + b.mt + b.mb) / wz)]);
+      const padB = w.pad[2], dataH = d ? r1(d.h / num(d.vars?.['--pz-fit'])) : 0;
+      const at = `${r.deck}/${r.slide}`, had = by[at];
+      const rowSum = (x) => x.rows.reduce((a, b) => a + b[1], 0);
+      const mine = { rows, tab: w.blocks.some((b) => b.cls.startsWith('dk-tabgap')), padB, data: d ? { id: d.id, h: dataH } : null };
+      // (a slide walked on two screens, or at two beats: the taller of each)
+      if (!had) { by[at] = mine; continue; }
+      if (rowSum(mine) > rowSum(had)) { had.rows = mine.rows; had.tab = mine.tab; }
+      had.padB = Math.max(had.padB, mine.padB);
+      if (mine.data && (!had.data || mine.data.h > had.data.h)) had.data = mine.data;
+    }
+    out[cls] = Object.fromEntries(Object.entries(by).sort(([a], [b]) => (a < b ? -1 : 1)));
+  }
+  return out;
+}
+
+const decksCache = new Map(), sources = new Map();
+const sourceOf = async (id) => { if (!sources.has(id)) sources.set(id, await loadSource(id, false)); return sources.get(id); };
+/** Fields of a slide that play its data card with its first words (ui/cards/keep.ts OWN). */
+const PLAYS = ['procedure', 'lapse', 'cath', 'monitor', 'vignette', 'question', 'hold', 'visual'];
+const deckOf = async (id) => { if (!decksCache.has(id)) decksCache.set(id, await loadBuiltin(id)); return decksCache.get(id); };
+
+/** The slide's parts as the page would show them cut into `n` (words first when `last`): the Slide of each part, from the deck cut that way. */
+async function partsOf(deckId, slideId, n, last) {
+  const key = `${deckId}/${slideId}`, keep = copiedOf(deckId);
+  const cut = amendSplitPages(await sourceOf(deckId), { ...SPLIT_PAGES, [key]: n }, last ? new Set([key]) : new Set());
+  const deck = toDeck(cut);
+  // (toDeck records the cut it was given as the deck's copy; the deck the page reads is put back)
+  if (keep) setCopied(keep);
+  return Array.from({ length: n }, (_, i) => deck.slides.find((s) => s.id === partId(slideId, i)));
+}
+
+/** The table for one class: the cut of each slide whose pair does not fit at full type, and the slides whose data card alone is past its room. */
+async function cutsFor(cls, inputs) {
+  const [w, h] = CLASSES[cls].vp, vp = { w, h, safe: { top: 0, right: 0, bottom: 0, left: 0 } }, sheet = wordsSheet(vp);
+  const cuts = {}, alone = [];
+  const fits = (wordsH, data) => {
+    const p = planLayout(vp, [{ id: 'teach', slot: 'words', h: wordsH }, ...(data ? [{ id: data.id, slot: 'data', h: data.h }] : [])]);
+    return { ok: p.overflow.length === 0 && !p.short, p };
+  };
+  // (the slides walked, by the slide they are parts of: a slide SPLIT_PAGES already cuts is judged as a whole)
+  const bases = new Map();
+  for (const at of Object.keys(inputs)) {
+    const [deckId, id] = at.split('/');
+    const base = SPLIT_PAGES[`${deckId}/${id.replace(/-\d+$/, '')}`] ? id.replace(/-\d+$/, '') : id;
+    const k = `${deckId}/${base}`;
+    if (!bases.has(k)) bases.set(k, []);
+    bases.get(k).push(inputs[at]);
+  }
+  for (const [key, walked] of bases) {
+    const [deckId, slideId] = key.split('/');
+    const deck = await deckOf(deckId);
+    if (!deck?.slides.some((s) => s.id === slideId)) continue;
+    const k = SPLIT_PAGES[key] ?? 1;
+    // (a part's rows: the first part's on every part but the last, which has the controls and the rest of the last part's)
+    const first = walked[0], lastIn = walked[walked.length - 1];
+    const rowsAll = [...first.rows.filter(([c]) => !LAST_BLOCKS.has(c)), ...lastIn.rows.filter(([c]) => LAST_BLOCKS.has(c))];
+    const rowsOf = (i, n) => rowsAll.filter(([c]) => !(i > 0 && FIRST_BLOCKS.has(c)) && !(i < n - 1 && LAST_BLOCKS.has(c))).map(([, hh]) => hh);
+    const data = walked.map((x) => x.data).filter(Boolean).sort((a, b) => b.h - a.h)[0] ?? null;
+    const judge = async (n, last) => {
+      const parts = await partsOf(deckId, slideId, n, last);
+      if (parts.some((p) => !p)) return { ok: false, hs: [] };
+      const hs = [];
+      for (let i = 0; i < n; i++) {
+        const inp = i === n - 1 ? lastIn : first, s = parts[i];
+        const base = { ...(await wordsInOf(deck, s)), rows: rowsOf(i, n), tab: inp.tab, keyRise: Math.max(0, inp.padB - sheet.padB) };
+        hs.push(wordsHeight(base, vp, sheet).h);
+      }
+      const ok = hs.every((hh, i) => fits(hh, last && i < n - 1 ? null : data).ok);
+      return { ok, hs };
+    };
+    if ((await judge(k, false)).ok) continue;
+    if (data && fits(0, data).p.overflow.includes(data.id)) { alone.push({ at: key, data: Math.round(data.h), room: Math.round(fits(0, data).p.maxH.data) }); continue; }
+    let got = null;
+    for (let n = k + 1; n <= MAX_N && !got; n++) if ((await judge(n, false)).ok) got = { n };
+    // (words first only where the card is the slide's alone: a procedure, a time-lapse, the catheter, a case or a question plays its card with the first words)
+    const copied = (await sourceOf(deckId)).slides.find((s) => s.id === slideId);
+    const plays = PLAYS.some((f) => copied?.[f]);
+    if (data && !plays) for (let n = Math.max(2, k); n <= MAX_N && !got; n++) if ((await judge(n, true)).ok) got = { n, cardLast: true };
+    if (process.env.CUT_DEBUG === key) for (let n = k; n <= MAX_N; n++) for (const l of [false, true]) {
+      const j = await judge(n, l);
+      console.log(key, n, l ? 'words first' : '', j.hs.map(Math.round).join('/'), 'rooms', JSON.stringify(fits(j.hs[0] ?? 0, data).p.maxH), 'data', data?.h);
+    }
+    if (got) cuts[key] = got;
+    else alone.push({ at: key, words: true });
+  }
+  return { cuts, alone };
+}
+
+const args = process.argv.slice(2), at = args.indexOf('--walks');
+if (at >= 0) writeFileSync(INPUTS, `${JSON.stringify(inputsFrom(args[at + 1]))}\n`);
+const inputs = JSON.parse(readFileSync(INPUTS, 'utf8'));
+const table = {}, report = [];
+for (const cls of Object.keys(CLASSES)) {
+  if (!inputs[cls] || !Object.keys(inputs[cls]).length) continue;
+  const { cuts, alone } = await cutsFor(cls, inputs[cls]);
+  table[cls] = cuts;
+  report.push(`${cls} (${CLASSES[cls].vp.join(' x ')}): ${Object.keys(cuts).length} slides cut, ${alone.length} the cut cannot fit`);
+  for (const a of alone) report.push(`  ${a.at}: ${a.words ? 'no cut of the words fits' : `data card ${a.data} px in ${a.room}`}`);
+}
+const body = Object.entries(table).map(([cls, cuts]) => `  '${cls}': {\n${Object.entries(cuts).map(([k, c]) => `    '${k}': { n: ${c.n}${c.cardLast ? ', cardLast: true' : ''} },`).join('\n')}\n  },`).join('\n');
+const text = `// Made by scripts/gen-screen-cuts.mjs from tests/fixtures/screen-cut-inputs.json: never edit by hand (screen-cuts.ts says what it is).
+import type { ScreenClass, ScreenCut } from './screen-cuts.ts';
+
+export const CUTS: Readonly<Partial<Record<ScreenClass, Readonly<Record<string, ScreenCut>>>>> = {
+${body}
+};
+`;
+console.log(report.join('\n'));
+if (args.includes('--check')) {
+  const same = existsSync(OUT) && readFileSync(OUT, 'utf8') === text;
+  console.log(same ? 'screen cuts: current' : 'screen cuts: STALE (node scripts/gen-screen-cuts.mjs)');
+  process.exit(same ? 0 : 1);
+}
+writeFileSync(OUT, text);

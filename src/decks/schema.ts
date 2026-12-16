@@ -79,6 +79,8 @@ export interface Slide {
   /** A procedure slide whose line prints readings the procedure changes: the words until the figure shows the result,
    *  in the future tense, printing no reading the state on show does not yet hold (ui/deck/step-words.ts). */
   lineAhead?: string;
+  /** An earlier part of a slide cut words first (decks/overlay.ts amendSplitPages, screen-cuts.ts): no data card here; the card stands with the last part's words. */
+  cardLater?: true;
   /** the step of the slide's procedure on which `line` takes over from `lineAhead` */
   aheadUntil?: number;
   /** A case opens the slide on its own card first (a beat before the slide). */

@@ -28,6 +28,7 @@ import { amendLimits } from './overlay/limits.ts';
 import { amendSex } from './overlay/case-sex.ts';
 import { expandTalksIn } from './talk-links.ts';
 import { setBakedCut } from './hp/copied-of.ts';
+import { screenClass, screenCutsAt } from './screen-cuts.ts';
 
 /** The 3D fields a slide may carry beyond the 2D deck's own. */
 export interface SlideOverlay {
@@ -499,11 +500,18 @@ export const SHORT_PHONE_TITLES: Readonly<Record<string, string>> = {
 export const SHORT_PHONE_TOOLS: Readonly<Record<string, readonly { kind: string; id: string }[]>> = {
   'varices/primary': [{ kind: 'trial', id: 'tripathi' }, { kind: 'trial', id: 'shah' }],
 };
-/** The table of cuts for this screen: the table above, and on an upright phone the extra ones its height asks for. */
+/** The table of cuts for this screen: the table above, on an upright phone the extra ones its height asks for, and the ones the model decided for this class of screen (screen-cuts.ts),
+ *  each slide cut into the most slides any of them asks. */
 export const splitPages = (): Readonly<Record<string, number>> => {
-  const extra = shortPhonePagesAt(uprightPhoneHeight());
-  return Object.keys(extra).length ? { ...SPLIT_PAGES, ...extra } : SPLIT_PAGES;
+  const extra = shortPhonePagesAt(uprightPhoneHeight()), model = screenCutsAt(screenClass());
+  if (!Object.keys(extra).length && !Object.keys(model).length) return SPLIT_PAGES;
+  const out: Record<string, number> = { ...SPLIT_PAGES, ...extra };
+  for (const [k, c] of Object.entries(model)) out[k] = Math.max(out[k] ?? 1, c.n);
+  return out;
 };
+/** The slides whose data card stands on the last of their slides only on this screen (the words first: screen-cuts.ts `cardLast`), where the model's cut is the one laid on. */
+export const cardLastPages = (table: Readonly<Record<string, number>> = splitPages()): ReadonlySet<string> =>
+  new Set(Object.entries(screenCutsAt(screenClass())).filter(([k, c]) => c.cardLast && table[k] === c.n).map(([k]) => k));
 
 /** The title of a part where it differs from the slide it was cut from, by "deck/part id" (owner, 3 Dec 2026, C6: a part that says something else says it under its own title).
  *  Every later part has one (tests/split-titles.test.ts): a part's words are the next sentences of the slide, so the slide's title fits at most one of them. A first part has one where the slide's
@@ -598,7 +606,7 @@ function lastWords(o: Loose, ref: (id: string) => CopiedSlide | undefined, n: nu
 }
 
 /** The deck with its slides cut where SPLIT_PAGES says (a copy; the loaded module is never changed). A key that names a slide the deck does not have is an error. */
-export function amendSplitPages(c: CopiedDeck, table: Readonly<Record<string, number>> = splitPages()): CopiedDeck {
+export function amendSplitPages(c: CopiedDeck, table: Readonly<Record<string, number>> = splitPages(), cardLast: ReadonlySet<string> = cardLastPages(table)): CopiedDeck {
   const mine = Object.entries(table).filter(([k]) => k.startsWith(`${c.id}/`));
   if (!mine.length) return c;
   const ids = new Set(c.slides.map((s) => s.id));
@@ -624,6 +632,9 @@ export function amendSplitPages(c: CopiedDeck, table: Readonly<Record<string, nu
       const ownTool = SHORT_PHONE_PAGES[`${c.id}/${s.id}`] === n ? SHORT_PHONE_TOOLS[`${c.id}/${s.id}`]?.[i] : undefined;
       if (ownTool) p.tool = { ...ownTool };
       for (const k of FIRST) if (i > 0) delete p[k];
+      // (the words first, the data card with the last of them: an earlier part shows no data card, and holds none over from the slide before it, ui/cards/keep.ts; it keeps the card's
+      //  fields, so its patient's step is the slide's own, hp/numbers.ts stepOf)
+      if (i < n - 1 && cardLast.has(`${c.id}/${s.id}`)) p.cardLater = true;
       // (the procedure's graph is drawn from the procedure it follows: a later part names it in `follows`, where it is read to draw, and not in `procedure`, where it would play again)
       if (i > 0 && typeof (s as Loose).procedure === 'string') p.follows = (s as Loose).procedure;
       if (i < n - 1) for (const k of LAST) delete p[k];

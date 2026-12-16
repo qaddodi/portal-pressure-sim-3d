@@ -16,7 +16,9 @@ export const TAB_MAX = 24;
 export function outlineOf(d: Pick<Deck, 'slides' | 'sections'>): string[] {
   const groups = [...new Set(d.slides.map((s) => s.kicker).filter((k) => k && k !== 'Summary'))];
   const secs = d.sections ?? (groups.length >= 3 && groups.length <= 5 ? groups.map((g) => [g, [g]] as const) : null);
-  return secs ? secs.map(([n]) => n) : d.slides.filter((s) => s.kicker !== 'Summary').map((s) => s.title);
+  // (a slide cut into several for a screen keeps its title on each part, decks/screen-cuts.ts: the outline names it once, the same on every screen)
+  const titles = d.slides.filter((s) => s.kicker !== 'Summary').map((s) => s.title);
+  return secs ? secs.map(([n]) => n) : titles.filter((t, i) => titles.indexOf(t) === i);
 }
 
 /** The name in the tab at a card's top right: the deck's short name, else its title when that is short enough, else none. `known` is the 2D menu's name for it. */
