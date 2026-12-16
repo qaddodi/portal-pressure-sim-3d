@@ -1,15 +1,14 @@
 // The proof's pages (scripts/notes-proof.mjs steps b and c): a talk's notes laid out by the app's own code from the captured figures, on Letter (a Mac, 1280 px wide) and on an iPhone
-// (iOS sets the page in its print dialog: notes-pages.ts DIALOG_SHEET), and every sheet judged against the owner's rules (scripts/notes-proof/checks.ts). The notes are written into a
+// (US Letter, the one sheet: notes-pages.ts PAPER), and every sheet judged against the owner's rules (scripts/notes-proof/checks.ts). The notes are written into a
 // blank page of the dev server's origin by handout.ts openHandout, the same call the notes page makes once its figures are drawn (figures/notes-page.ts), so the sheets are the app's.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 const require = createRequire(import.meta.url);
-const { chromium, devices } = require('playwright');
+const { chromium } = require('playwright');
 
 /** The devices the notes are judged on. */
 export const DEVICES = {
   letter: { viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 2, locale: 'en-US' },
-  iphone: { ...devices['iPhone 15 Pro Max'], locale: 'en-US' },
 };
 /** Cells a millimetre for the figures' ink and the hole check. */
 const CPM = 4;
@@ -164,6 +163,31 @@ async function probeSheets([cpm, inkSeen]) {
       if (over > 0.3) clash.push({ figure: a.f.title, figNo: a.f.no, names: [a.text, b.text], mm2: r1(over), at: box({ x0: Math.min(a.r.x0, b.r.x0), y0: Math.min(a.r.y0, b.r.y0),
         x1: Math.max(a.r.x1, b.r.x1), y1: Math.max(a.r.y1, b.r.y1) }) });
     }
+    // rule 13: every head on the type scale, none ending on a word alone (the kind of a head is its class: a title is an h2, a key line the paragraph under .line-say)
+    const headKind = (e) => (e.tagName === 'H2' ? 'h2' : e.matches('.line-say p') ? 'key' : e.matches('.kick') ? 'kick' : e.matches('.lbl') ? 'lbl' : e.matches('.from') ? 'from' : e.matches('.q') ? 'q' : '');
+    const heads = [];
+    for (const e of sh.querySelectorAll('h2, .line-say p, .kick, .lbl, .from, .q')) {
+      const kind = headKind(e);
+      if (!kind || e.closest('.sheet-head, .sheet-foot, svg')) continue;
+      const rg = document.createRange();
+      rg.selectNodeContents(e);
+      const rows = [];
+      for (const q of rg.getClientRects()) if (q.width > 1 && q.height > 1) { const row = rows.find((y) => Math.abs(y.t - q.top) < q.height * 0.5); if (row) { row.l = Math.min(row.l, q.left); row.r = Math.max(row.r, q.right); } else rows.push({ t: q.top, l: q.left, r: q.right }); }
+      if (!rows.length) continue;
+      rows.sort((a, b) => a.t - b.t);
+      let lastWords = 0, lastWord = '';
+      if (rows.length > 1) {
+        const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+        for (let n = tw.nextNode(); n; n = tw.nextNode()) for (const m of n.data.matchAll(/\S+/g)) {
+          const r2 = document.createRange(); r2.setStart(n, m.index); r2.setEnd(n, m.index + m[0].length);
+          const q = r2.getClientRects()[0];
+          if (q && Math.abs(q.top - rows.at(-1).t) < q.height * 0.5) { lastWords++; lastWord = m[0]; }
+        }
+      }
+      const fact = { kind, text: (e.textContent ?? '').trim().slice(0, 60), pt: r1(parseFloat(getComputedStyle(e).fontSize) * 0.75), lines: rows.length, lastWords, lastWord, at: mm(e.getBoundingClientRect()) };
+      const faults = C.headFaults(fact);
+      if (faults.length) heads.push({ ...fact, at: box(fact.at), faults });
+    }
     // (a chart that printed its waiting words in place of its picture: its numbers were not ready when the notes were laid out)
     const pending = [...sh.querySelectorAll('p, div, span, text')].filter((e) => !e.children.length && !e.closest('.pic-cap, .fig-key') && /^\s*Working this out\b/.test(e.textContent ?? ''))
       .map((e) => ({ title: titleOf(e), words: (e.textContent ?? '').trim(), at: box(mm(e.getBoundingClientRect())) }));
@@ -208,12 +232,16 @@ async function probeSheets([cpm, inkSeen]) {
     const keyed = new Map(), ids = [];
     const idOf = (k) => { if (!keyed.has(k)) keyed.set(k, keyed.size); return keyed.get(k); };
     for (const w of words) if (!w.foot && w.el && !String(w.t).startsWith('initial ')) ids.push({ t: w.t, r: w.r, id: idOf(`b${[...sh.querySelectorAll('*')].indexOf(w.el.closest('p, li, h1, h2, h3, h4, td, th, figcaption') ?? w.el)}`) });
+    // (a text the picture does not show, opacity 0, hidden or no fill, is no text on paper)
+    const shown = (e) => { for (let x = e; x && x !== sh; x = x.parentElement) { const c = getComputedStyle(x); if (c.display === 'none' || c.visibility === 'hidden' || Number(c.opacity) === 0) return false; } const c = getComputedStyle(e); return !(c.fill === 'none' && c.stroke === 'none') && Number(c.fillOpacity) > 0; };
     for (const e of sh.querySelectorAll('svg text')) {
-      if (e.closest('defs') || !(e.textContent ?? '').trim()) continue;
+      if (e.closest('defs') || !(e.textContent ?? '').trim() || !shown(e)) continue;
       const r = mm(e.getBoundingClientRect());
-      if (r.x1 > r.x0) ids.push({ t: (e.textContent ?? '').trim().slice(0, 40), r, id: idOf(`s${(e.textContent ?? '').trim()}|${Math.round(r.x0)}|${Math.round(r.y0)}`) });
+      if (r.x1 > r.x0) ids.push({ t: (e.textContent ?? '').trim().slice(0, 40), r, id: idOf(`s${(e.textContent ?? '').trim()}|${Math.round(r.x0)}|${Math.round(r.y0)}`), kind: e.closest('[data-name]') ? 'name' : e.closest('svg')?.closest('.chart, [data-chart]') ? 'chart' : 'label' });
     }
-    const overlaps = C.overlappingTexts(ids.filter((x) => !/[\u{1D400}-\u{1D7FF}]/u.test(x.t))).map((o) => ({ ...o, at: box(o.at) }));
+    const kindOf = new Map(ids.map((x) => [x.t, x.kind ?? 'text']));
+    const seenO = new Set();
+    const overlaps = C.overlappingTexts(ids.filter((x) => !/[\u{1D400}-\u{1D7FF}]/u.test(x.t))).filter((o) => { const k = `${o.a}|${o.b}|${Math.round(o.at.x0)}|${Math.round(o.at.y0)}`; if (seenO.has(k)) return false; seenO.add(k); return true; }).map((o) => ({ ...o, at: box(o.at), kinds: `${kindOf.get(o.a)}/${kindOf.get(o.b)}` }));
     const clipOf = (e) => { for (let x = e.parentElement; x && x !== sh; x = x.parentElement) { const c = getComputedStyle(x); if (c.overflowX !== 'visible' || c.overflowY !== 'visible') return mm(x.getBoundingClientRect()); } return null; };
     const cut = C.cutWords(words.filter((w) => !w.foot && w.el).map((w) => ({ t: w.t, r: w.r, clip: clipOf(w.el) }))).map((c) => ({ ...c, at: box(c.at) }));
     const byBlock = new Map();
@@ -230,7 +258,7 @@ async function probeSheets([cpm, inkSeen]) {
     const held = si === sheets.length - 1 ? C.afterLast(cols, content, area.y1) : [];
     out.push({ sheet: si + 1, wMm: r1(wMm), hMm: r1(hMm), area: box(area), held: held.map((h) => ({ ...h, y0: Number.isFinite(h.y0) ? h.y0 : area.y0 })),
       figures: figs.map((f) => ({ title: f.title, no: f.no, at: box(f.r), inkShare: f.inkShare ?? null, inkFailed: !!f.inkFailed })),
-      wordsNear, onInk, onPlate, clash, pending, figFaults, noInk, margin, fonts, clipped, marks, overlaps, cut, widows, cover: band ? box(mm(band.getBoundingClientRect())) : null,
+      wordsNear, onInk, onPlate, clash, heads, pending, figFaults, noInk, margin, fonts, clipped, marks, overlaps, cut, widows, cover: band ? box(mm(band.getBoundingClientRect())) : null,
       initials: initials.map((x) => ({ kind: x.kind, letter: x.letter, title: x.title, at: box(x.r), faults: x.faults })) });
   }
   return out;
@@ -308,12 +336,11 @@ export async function renderTalk({ base, id, figs, out, mine = [], say = console
         const els = await page.$$('.full.paged .sheet');
         const want = pick ? new Set(pick(els.length)) : null, pages = [];
         if (light) {
-          // (the real file: Chromium's print of the page, as Print notes makes it (the @page the notes add; iOS's print dialog box where the sheet is the dialog's); scripts/notes-pages.mjs cuts its pages into pictures)
+          // (the real file: Chromium's print of the page, as Print notes makes it (the @page the notes add); scripts/notes-pages.mjs cuts its pages into pictures)
           mkdirSync(`${out}pdf`, { recursive: true });
           const pdf = `${out}pdf/${id}-${dev}.pdf`;
           await page.emulateMedia({ media: 'print' });
-          const dialog = dev === 'iphone';
-          await page.pdf({ path: pdf, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 }, ...(dialog ? { width: '186mm', height: '212mm' } : { preferCSSPageSize: true }) });
+                    await page.pdf({ path: pdf, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 }, preferCSSPageSize: true });
           res[dev] = { sheets, total: els.length, pdf, ms: Date.now() - t0, errors: errs };
           say(`${id} ${dev}: ${els.length} sheets, pdf written in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
           continue;
@@ -347,7 +374,7 @@ export async function renderTalk({ base, id, figs, out, mine = [], say = console
             ...s.wordsNear.map((f) => ({ ...f.word_at, c: '#e00000' })), ...s.onInk.filter((f) => f.at).map((f) => ({ ...f.at, c: '#ff8c00' })), ...s.clash.map((f) => ({ ...f.at, c: '#ff8c00' })),
             ...s.holes.map((h) => ({ x0: h.x0, y0: h.y0, x1: h.x0 + h.w, y1: h.y0 + h.h, c: '#0060ff' })),
             ...s.figFaults.map((f) => ({ ...f.at, c: '#9b00d0' })), ...s.pending.map((f) => ({ ...f.at, c: '#9b00d0' })),
-            ...s.margin.map((f) => ({ ...f.at, c: '#e00000' })), ...s.clipped.map((f) => ({ ...f.at, c: '#e00000' })), ...s.initials.filter((x) => x.faults.length).map((x) => ({ ...x.at, c: '#9b00d0' }))];
+            ...s.margin.map((f) => ({ ...f.at, c: '#e00000' })), ...s.heads.map((f) => ({ ...f.at, c: '#00a050' })), ...s.clipped.map((f) => ({ ...f.at, c: '#e00000' })), ...s.initials.filter((x) => x.faults.length).map((x) => ({ ...x.at, c: '#9b00d0' }))];
           if (!boxes.length) continue;
           await page.evaluate(mark, [i, boxes]);
           await els[i].screenshot({ path: `${out}pages/${id}-${dev}-${String(i + 1).padStart(2, '0')}-marked.jpg`, type: 'jpeg', quality: 82 });

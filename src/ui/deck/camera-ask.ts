@@ -20,11 +20,13 @@ export interface CameraAsk {
 }
 
 /**
- * Print notes (14 Dec, the critic: "HVPG Fig. 1 is a pink box with an unlabeled catheter"): the route step's figure is the whole way in, neck to hepatic vein, as the slide's own shot frames it.
- * The chase camera that glides in behind the tip while the catheter advances would stop that figure on a close-up of the vein over bare tissue. The notes' walks turn this on for their
- * pictures only (figures/snap-walk.ts, in-app.ts); the reader's own app never does, so the chase is unchanged there.
+ * Print notes take stills, so no figure is shot by the chase camera (`still`). The chase is a motion camera: it glides in behind the tip at the approved phone's distance (chase.ts), which
+ * knows nothing of the subject's extent or the tile it prints in. On paper that left the route step a close-up of the vein over bare tissue (14 Dec, the critic's HVPG Fig. 1) and every
+ * tip step (free, wedged, the result, a blocked vein: HVPG Figs. 2, 3, 5) a vein crossing a tile of empty liver (16 Dec). With `still` each step is framed as a shot by what it shows: the
+ * route the slide's own shot, the whole way in; a tip step its close-up (cath-shot.ts tipCloseShot: the vein's mouth, the balloon and the vein ahead), fitted to the tile with the notes'
+ * air (notes-frame.ts). The notes' walks turn this on for their pictures only (figures/snap-walk.ts, in-app.ts); the reader's own app never does, so the chase is unchanged there.
  */
-export const notesCamera = { wholeRoute: false, stationWiden: 1 };
+export const notesCamera = { still: false, stationWiden: 1 };
 
 /**
  * Print notes (15 Dec, "the lobule is cut off on the sides"): the central-vein and sinusoid stations frame 0.7 to 0.76 lobule radii each way, so a picture of one slices the hexagon's corners (or
@@ -56,5 +58,5 @@ export function cameraAsk(v: View, at: CathState | null): CameraAsk {
   const own = v.shot && typeof v.shot === 'object' ? widened(v.shot, notesCamera.stationWiden) : null;
   const wide = !station ? null : v.scene?.lobuleCam === 'lobule:sinusoid' ? lobuleShot('lobule') : own;
   const shot = wide ?? (close ? tipCloseShot(close) : null) ?? v.shot;
-  return { view, shot, chase: body && at !== null && !(notesCamera.wholeRoute && at === 'route'), own: wide ? true : shot === v.shot };
+  return { view, shot, chase: body && at !== null && !notesCamera.still, own: wide ? true : shot === v.shot };
 }

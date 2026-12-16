@@ -43,7 +43,7 @@ export function notesUi(doc: Document, kit: NotesKit, initial = ''): { el: HTMLE
   const hint = doc.createElement('div'); hint.style.cssText = 'font-size:12px;opacity:.6;margin:0 0 8px';
   hint.textContent = 'Paste the notes-pages command. The pages of the printed Lecture notes come back as one zip of pictures, '
     + 'with the notes as text and a list of every page, for an outside AI to review. '
-    + '--talks ids|all|random:N, --pages first,middle,last,1,3-5, --random-pages N, --device letter|iphone|both, --seed S, --fresh (draw the figures again), --list. '
+    + '--talks ids|all|random:N, --pages first,middle,last,1,3-5, --random-pages N, --device letter, --seed S, --fresh (draw the figures again), --list. '
     + 'Add --pdf for each talk as one PDF (the one Print notes opens), or press Make every talk\'s PDF for all of them in one zip.';
   const box = doc.createElement('textarea');
   box.rows = 3; box.placeholder = EXAMPLE; box.value = initial; box.spellcheck = false;

@@ -8,7 +8,7 @@ import { ensureChartsBaked } from './baked-decks.ts';
 import { sheetBox, GAP } from '../src/ui/deck/notes-pages.ts';
 import { TYPE } from '../src/ui/deck/notes-type.ts';
 
-const BOXES = [sheetBox('letter', false), sheetBox('a4', false), sheetBox('letter', true)];
+const BOXES = [sheetBox()];
 const cols = BOXES.map((b) => (b.w - 2 * b.pad[1] - GAP) / 2);
 const WIDEST = Math.max(...cols), NARROW = Math.min(...cols);
 const PT = 72 / 25.4, KEY_PT = Number.parseFloat(TYPE.key), MIN_PT = 6;

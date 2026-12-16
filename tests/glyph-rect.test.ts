@@ -23,3 +23,11 @@ test('a soft hyphen keeps the first box with any size: none wide where the line 
   assert.equal(glyphRect([box(0, 0, 0, 0)], false), undefined);
   assert.equal(glyphRect([], false), undefined);
 });
+
+test('a letter after a soft hyphen the line broke at is drawn in its own box on the later line, not in the hyphen\'s box that ends the line before (Varices p4 printed "transj-" and "ugular")', () => {
+  // (Chromium's one-letter range of the "j" of "trans\u00adjugular": the hyphen the first line ended with, 5.2 wide, then the letter's own box on the next line)
+  const hyphenBox = box(606.7, 3461.4, 5.2, 14), own = box(288.7, 3479, 3.8, 14);
+  assert.equal(glyphRect([hyphenBox, own], false), own);
+  assert.equal(glyphRect([own, hyphenBox], false), own, 'whatever order the browser gives them in');
+  assert.equal(glyphRect([box(606.7, 3461.4, 0, 14), hyphenBox, own], false), own);
+});

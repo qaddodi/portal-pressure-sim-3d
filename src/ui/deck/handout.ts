@@ -41,12 +41,13 @@ import { takeStepMonitors } from './figures/proc-steps.ts';
 import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter, panelsOf, readArtery, readOther, readPanel, svgAspect,
   withOther, type ArteryShown, type OtherCase } from './figures/group.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
-import { GAP, MARGINS, pageCSS, paperOf, printsInDialog, sheetBox, paginate, paginateIn, type Box } from './notes-pages.ts';
+import { TITLE_STEPS, titleStep } from './notes-title.ts';
+import { GAP, MARGINS, PAPER, pageCSS, onIOS, sheetBox, paginate, paginateIn, type Box } from './notes-pages.ts';
 import { BODY_LINE_PT, CHART_SHARE, DC_BOX_PT, DC_PT, PLATE_GAP_MM } from './notes-wrap.ts';
-import { CAPTION_GAP_MM, GAPS, LEAD, TYPE, glueDom } from './notes-type.ts';
+import { CAPTION_GAP_MM, GAPS, HEADS, LEAD, TYPE, glueDom } from './notes-type.ts';
 import { AUTHOR } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
-import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
+import { DISPLAY_FAMILY, DISPLAY_GREEK_ADJUST, EQ_WEIGHT, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
 import { ownFigure } from './figures/states.ts';
 import { noteOfSvg } from './figures/pair-alike.ts';
@@ -103,6 +104,9 @@ export function eqHTML(parts: readonly EqPart[]): string {
 // (the app's own faces and ranges, as public/fonts/fonts.css declares them; tests/notes-print.test.ts holds the two lists the same)
 const GREEK_EXT = 'U+1F00-1FFF';
 const GREEK = 'U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF';
+// (the display face's Greek is Inter's, in two rules: the lowercase at DISPLAY_GREEK_ADJUST so its x-height is the serif's, the capitals at the face's own size-adjust; fonts.css has the same two)
+const GREEK_LOWER = 'U+0370-0377, U+037A-037F, U+0384-0385, U+0387, U+0390, U+03AC-03FF';
+const GREEK_CAPS = 'U+0386, U+0388-038A, U+038C, U+038E-038F, U+0391-03A1, U+03A3-03AB';
 const LATIN_EXT = [
   'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329',
   'U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F',
@@ -119,7 +123,7 @@ const SYMBOLS = [
   'U+2325, U+25B2, U+25BC, U+25CB, U+2713, U+2714, U+2715, U+27F2',
 ].join(', ');
 const MATH_RANGE = 'U+0-10FFFF';
-const FONTS: [string, string, string][] = [
+const FONTS: [string, string, string, number?][] = [
   ['Inter', 'inter-greek-ext.woff2', GREEK_EXT],
   ['Inter', 'inter-greek.woff2', GREEK],
   ['Inter', 'inter-latin-ext.woff2', LATIN_EXT],
@@ -128,14 +132,19 @@ const FONTS: [string, string, string][] = [
   [DISPLAY_FAMILY, 'fraunces-latin.woff2', LATIN],
   ['Inter', 'inter-symbols.woff2', SYMBOLS],
   [DISPLAY_FAMILY, 'inter-symbols.woff2', SYMBOLS],
+  // (the display face has no Greek: fonts.css gives it Inter's Greek files at its own size-adjust, so "α1 blockade", "β1", "σ" and "ΔP" in the reading text are drawn in the app's faces;
+  // the notes' list had left these two out, and the browser drew every Greek letter of a talk's words from a system face (Liberation Serif, Times, Georgia), 15 Dec 2026)
+  [DISPLAY_FAMILY, 'inter-greek-ext.woff2', GREEK_EXT, DISPLAY_GREEK_ADJUST],
+  [DISPLAY_FAMILY, 'inter-greek.woff2', GREEK_LOWER, DISPLAY_GREEK_ADJUST],
+  [DISPLAY_FAMILY, 'inter-greek.woff2', GREEK_CAPS],
   // (an equation's letters: the one maths exception, carried so an equation prints the same on every device; fetched only where one is drawn)
   ['STIX Two Math', 'stix-two-math.woff2', MATH_RANGE],
 ];
 /** The app's own two typefaces, from its own fonts folder, so the page sets in Inter and the display face on any computer (no font is fetched from anywhere else). */
 const fontFaces = (fonts: string): string => (fonts && /^https?:\/\/[^"'()\s]+$/.test(fonts)
-  ? FONTS.map(([f, file, range]) => {
-    // (the display face is drawn at its size-adjust here as in the app: type-faces.ts)
-    const adjust = f === DISPLAY_FAMILY ? `size-adjust: ${Math.round(DISPLAY_SIZE_ADJUST * 100)}%; ` : '';
+  ? FONTS.map(([f, file, range, size]) => {
+    // (the display face is drawn at its size-adjust here as in the app: type-faces.ts; its Greek lowercase at its own)
+    const adjust = f === DISPLAY_FAMILY ? `size-adjust: ${Math.round((size ?? DISPLAY_SIZE_ADJUST) * 100)}%; ` : '';
     return `@font-face { font-family: '${f}'; font-style: normal; font-weight: ${f === 'STIX Two Math' ? '400' : '400 700'}; font-display: block; ${adjust}`
     + `src: url(${fonts}${file}) format('woff2'); unicode-range: ${range}; }`;
   }).join('\n')
@@ -163,15 +172,18 @@ const paper = (S: string): string => `
   /* the byline under the title, as a journal sets it (his ask, 14 Dec: "Mohammad Almeqdadi, MD" under each title; his name no longer in the running head, so it prints once) */
   ${S} .cover .by { grid-area: 3 / 1 / 4 / -1; margin: ${GAPS.half} 0 0; font-size: ${TYPE.note}; line-height: ${LEAD.note}; font-weight: 500; color: var(--ink); }
   ${S} .cover .meta { grid-column: 3; padding-left: 4mm; text-align: right; }
-  ${S} .cover h1 { grid-area: 2 / 1 / 3 / -1; margin: 7.4mm 0 0 -.02em; font-size: 58pt; line-height: 1.04; letter-spacing: -.037em; }
-  ${S} .cover.long h1 { font-size: 44pt; letter-spacing: -.032em; } ${S} .cover.longer h1 { font-size: 36pt; letter-spacing: -.028em; }
-  ${S} .sum { grid-area: 4 / 1 / 5 / -1; margin-top: ${GAPS.line}; max-width: 150mm; font-family: ${BODY.stack}; font-variation-settings: 'opsz' 12; font-size: ${TYPE.lede}; line-height: 17.4pt;
-    color: var(--ink-2); text-wrap: balance; -webkit-hyphens: manual; hyphens: manual; }
+  ${S} .cover h1 { grid-area: 2 / 1 / 3 / -1; margin: 7.4mm 0 0 -.02em; font-size: ${TITLE_STEPS[0].pt}pt; line-height: 1.04; letter-spacing: ${TITLE_STEPS[0].track}em; }
+  ${S} .cover.long h1 { font-size: ${TITLE_STEPS[1].pt}pt; letter-spacing: ${TITLE_STEPS[1].track}em; }
+  ${S} .cover.longer h1 { font-size: ${TITLE_STEPS[2].pt}pt; letter-spacing: ${TITLE_STEPS[2].track}em; }
+  /* the standfirst runs the whole measure of the sheet it is on (owner, 16 Dec, three times: "why doesn't the subheading extend to this blank space"): no width of its own, which was 150 mm on
+     every paper, and no balancing or look-ahead, which pull a paragraph's lines in from the right margin (each line takes every word that fits; the last is the short one, as in any setting) */
+  /* (a title and its standfirst take every word that fits a line: the heads' balancing (below) is for a head set in a column, and the screen's own .sum rule (max-width: 62ch) is not the sheet's)
+     (the selector is one class deeper than the heads' rule, whose :is() counts its most specific member) */
+  ${S} .cover .cover-top h1 { text-wrap: wrap; }
+  ${S} .sum { grid-area: 4 / 1 / 5 / -1; margin-top: ${GAPS.line}; max-width: none; font-family: ${BODY.stack}; font-variation-settings: 'opsz' 12; font-size: ${TYPE.lede}; line-height: 17.4pt;
+    color: var(--ink-2); text-wrap: wrap; -webkit-hyphens: manual; hyphens: manual; }
   ${S} .cover .rail { grid-area: 5 / 1 / 6 / -1; margin-top: 5mm; }
   ${S} .plan { display: block; } ${S} .cover .plan { grid-area: 6 / 1 / 7 / -1; margin-top: 6mm; }
-  /* the iPhone print dialog's sheet: a smaller opening, so the first block starts on page 1 */
-  ${S}.dialog .cover h1 { margin-top: 5mm; font-size: 40pt; } ${S}.dialog .cover.long h1 { font-size: 32pt; } ${S}.dialog .cover.longer h1 { font-size: 27pt; }
-  ${S}.dialog .sum { margin-top: 3mm; font-size: 11.6pt; line-height: 15.2pt; }
   ${S} .slide { padding: ${GAPS.line} 0 ${GAPS.half}; border-bottom: 0; }
   /* one marker over a title, the kicker, in the notes' one accent ink, as are the labels of the opening (rec 11) */
   ${S} :is(.kick, .lbl) { margin: 0 0 ${GAPS.half}; font-size: ${TYPE.label}; line-height: 1.2; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
@@ -366,8 +378,9 @@ ${paper('.full.paged')}
 /* (a break leaves three letters before it and four after, in words of seven or more, so no line starts on a stub like "sis";
    no more than two lines in a row end in one: rec 12; ragged right, never justified) */
 .full.paged :is(.say, .ask) { hyphenate-limit-chars: 7 3 4; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 4; -webkit-hyphenate-limit-lines: 2; }
-/* (a key line or a title, set large, is never hyphenated, and its lines are balanced: rec 12) */
-.full.paged :is(.line-say, h1, h2, .ask .q, .check .q) { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
+/* (a head of any kind, a key line, a question and the section line over a later question are never hyphenated, and their lines are balanced, so none ends on a word alone: rec 12; one list, HEADS,
+   for every kind of head, since the review's questions and its "Section N" lines stood outside it and left a last line of one word on 216 questions and 462 section lines, 15 Dec) */
+.full.paged :is(${HEADS}, .line-say p, .aims li) { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
 /* (every other block of words: no lone short word on a paragraph's last line, wherever the block stands: the aims, a list's items, a review question's answer, a caption) */
 .full.paged :is(p, li, dd, td, th, .fig-key .fk-name) { text-wrap: pretty; }
 .full.paged :is(.line-say, h1, h2, .ask .q, .check .q) { text-wrap: balance; }
@@ -418,12 +431,14 @@ ${READOUT_CSS}
 .full.paged .col > .check > ol > li.cont, .full.paged .check li.cont { border-top: 0; padding-top: 0; } .full.paged .check li.cont::before { content: none; }
 .full.paged .check li::before { position: absolute; left: 0; top: calc(var(--e) * var(--g) * 3.1mm); font-size: calc(var(--e) * 12.5pt); line-height: 1; }
 .full.paged .check .qhead li::before, .full.paged .col > .check > ol:first-child > li::before { top: calc(var(--e) * 1.5mm); }
-.full.paged .check .q { margin: 0; font-size: calc(var(--e) * 9.8pt); line-height: calc(var(--e) * 13pt); font-weight: 600; letter-spacing: -.003em; color: var(--ink); }
+.full.paged .check .q { margin: 0; font-size: calc(var(--e) * 9.8pt); line-height: calc(var(--e) * 13pt);
+  font-weight: 600; letter-spacing: -.003em; color: var(--ink); }
 .full.paged .check .a { margin: calc(var(--e) * 1.3mm) 0 0; font-family: ${BODY.stack}; font-variation-settings: ${BODY.axes};
   font-size: calc(var(--e) * ${BODY.size}); line-height: calc(var(--e) * ${BODY.line});
   letter-spacing: .003em; color: var(--ink-2); }
 /* (the section a later question is from, a small line of capitals over it: the number stands level with the question) */
-.full.paged .later .from { display: block; margin: 0 0 calc(var(--e) * .7mm); font-size: calc(var(--e) * 6.4pt); line-height: calc(var(--e) * 8pt); font-weight: 600;
+/* (never under micro, whatever the review is squeezed to: at --e .88 it drew at 5.6 pt, under the scale's smallest step, in 25 talk and sheet pairs; headings audit, his pick 15 Dec) */
+.full.paged .later .from { display: block; margin: 0 0 calc(var(--e) * .7mm); font-size: max(${TYPE.micro}, calc(var(--e) * 6.4pt)); line-height: max(8pt, calc(var(--e) * 8pt)); font-weight: 600;
   letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
 .full.paged .later li::before { top: calc(var(--e) * (var(--g) * 3.1mm + 2.3mm)); }
 .full.paged .later .qhead li::before, .full.paged .col > .later > ol:first-child > li::before { top: calc(var(--e) * 3.8mm); }
@@ -474,7 +489,7 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
   color: var(--ink-2); font-size: 13.5px; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .screen p { margin: 0; } .screen p + p { margin-top: 6px; } .screen b { color: var(--ink); font-weight: 600; }
 .eqs { margin: 14px 0 0; text-align: center; }
-.eq { font: 15px/1.4 'STIX Two Math', 'Cambria Math', ${DISPLAY_STACK}; color: var(--ink); } .eq sub { font-size: .72em; line-height: 0; }
+.eq { font: ${EQ_WEIGHT} 15px/1.4 'STIX Two Math', 'Cambria Math', ${DISPLAY_STACK}; color: var(--ink); } .eq sub { font-size: .72em; line-height: 0; }
 .screen .rd { color: var(--ink-3); font-size: 12.5px; } .screen .rd b { color: var(--ink-2); }
 /* the slide's figure as the room saw it, drawn by the app on this device with its own names as text (deck/figures, owner 13 Dec 2026), under the key line; its lens key under it */
 .fig .fig-pic { overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -809,13 +824,9 @@ function withCites(sources: readonly string[], pics: string): string[] {
   return out;
 }
 
-const TITLE_CAP_W = 1.35;
-/** The opening title's size step (handout.ts paper: 58 pt on one line where it fits, a step smaller for a longer title, which never shrinks to fit a measure: the step is chosen from its
- *  length alone, about 22 lower-case letters a line at 58 pt across a Letter page's measure, 30 at 44 pt; a capital is about a third wider, so HVPG counts as more than four). */
-export const titleSize = (t: string): string => {
-  const n = [...t].reduce((w, c) => w + (c >= 'A' && c <= 'Z' ? TITLE_CAP_W : 1), 0);
-  return n <= 22.5 ? '' : n <= 30 ? ' long' : ' longer';
-};
+/** The opening title's size class as the page is first written (Letter's measure: a saved file runs no script, so it keeps this one). The notes tab sets it again for the sheet it lays out,
+ *  from that sheet's own measure (notes-title.ts titleStep; notes-pages.ts setTitleStep), so every paper gets the same rule. */
+export const titleSize = (t: string): string => titleStep(t, PAPER.w - 2 * MARGINS[1]);
 const askHTML = ([q, a]: [string, string]): string => `<p class="q">${esc(q)}</p>${a ? `<p class="a">${esc(a)}</p>` : ''}`;
 const numText = (b: NoteBlock): string => (b.n === b.m ? String(b.n) : `${b.n}–${b.m}`);
 /** The questions a talk keeps for the end of the notes: every question but the picked ones, which stand under their slide. A talk with no picks (your own script) keeps each under its
@@ -1178,18 +1189,16 @@ function wirePage(w: Window, back?: string): void {
 
 /** The full notes as sheets of two columns (notes-pages.ts: Safari prints CSS columns as one column), laid out once the page's own fonts are in, so they are measured in the
  *  type they print in. A narrow screen shows the sheets scaled to its width; paper prints them at their size. */
-export function layOutSheets(w: Window, as?: { dialog?: boolean; rest?: () => Promise<void> | void }): Promise<void> {
+export function layOutSheets(w: Window, as?: { rest?: () => Promise<void> | void }): Promise<void> {
   const doc = w.document, full = doc.getElementById('full');
   if (!full) return Promise.resolve();
   const faces = ['400 10pt Inter', '600 10pt Inter', displayLoad(600, '12pt'), displayLoad(400, '10pt')];
   const loaded = doc.fonts ? Promise.all(faces.map((f) => doc.fonts.load(f).catch(() => []))).then(() => doc.fonts.ready) : Promise.resolve();
   return loaded.catch(() => undefined).then(async () => {
     if (full.classList.contains('paged')) return;
-    // (the reader's paper, and no page margin, so the browser prints no header or footer of its own; iOS sets the page in its print dialog, and gets a smaller sheet)
-    // (`as.dialog` says which sheet is wanted when it is not this device's own: the audit's notes pages make the iPhone's sheet on a Mac and the Mac's on an iPhone)
-    const nav = w.navigator, dialog = as?.dialog ?? printsInDialog(nav), paper = paperOf(nav?.language);
-    if (!dialog) { const st = doc.createElement('style'); st.id = 'page-box'; st.textContent = pageCSS(paper); doc.head.append(st); }
-    const head = full.querySelector('h1')?.textContent ?? '', box = sheetBox(paper, dialog);
+    // (Letter, and no page margin, so the browser prints no header or footer of its own)
+    const doc2 = doc.createElement('style'); doc2.id = 'page-box'; doc2.textContent = pageCSS(); doc.head.append(doc2);
+    const head = full.querySelector('h1')?.textContent ?? '', box = sheetBox(), ios = onIOS(w.navigator);
     // (a number keeps its unit on one line before the words are measured into columns)
     glueDom(full);
     const sheetsOf = { box, head, label: LEARNER.name };
@@ -1203,7 +1212,7 @@ export function layOutSheets(w: Window, as?: { dialog?: boolean; rest?: () => Pr
     // size, cut at the right edge, 14 Dec, his iPhone, Sites 3)
     const fit = (): void => {
       const own = readMetric(doc.documentElement, 'clientWidth'), scr = w.screen, wide = w.matchMedia?.('(orientation: landscape)').matches ?? false;
-      const held = dialog && scr ? (wide ? Math.max(scr.width, scr.height) : Math.min(scr.width, scr.height)) : 0;
+      const held = ios && scr ? (wide ? Math.max(scr.width, scr.height) : Math.min(scr.width, scr.height)) : 0;
       full.style.setProperty('--sheet-fit', String(sheetFit(screenWidth(own, w.innerWidth, held), box)));
     };
     fit();

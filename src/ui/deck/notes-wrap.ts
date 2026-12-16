@@ -294,8 +294,10 @@ export function extentOf(f: SvgFacts): Extent {
     const c0 = cols.indexOf(true), c1 = cols.lastIndexOf(true);
     if (c0 >= 0) { x0 = Math.min(x0, c0 / ink.w); x1 = Math.max(x1, (c1 + 1) / ink.w); }
   }
-  // (a name keeps the room it may grow into on paper, GROW_MAX times its stage size, either way: cut to its stage box, a grown name at the page's edge was cut off, Circulation Fig. 1)
-  const grow = (nw: number): number => (GROW_MAX - 1) * nw;
+  // (a name keeps the room it may grow into on paper, GROW_MAX times its stage size: cut to its stage box, a grown name at the page's edge was cut off, Circulation Fig. 1. A name grows
+  // about its middle (grow.ts growTransform), so each side gains half the extra width; the whole extra width each side kept two name-widths of paper beside an edge name, Circulation Fig. 3's
+  // 19 mm at its right, 15 Dec)
+  const grow = (nw: number): number => ((GROW_MAX - 1) / 2) * nw;
   for (const [nx, nw] of f.names) { x0 = Math.min(x0, (nx - grow(nw) - x) / w); x1 = Math.max(x1, (nx + nw + grow(nw) - x) / w); }
   return { a, b, x0: Math.max(0, x0 - TRIM_SIDE), x1: Math.min(1, x1 + TRIM_SIDE) };
 }
@@ -442,7 +444,7 @@ export function paraEl(s: Story, text: string, cont = false, lead = false): HTML
 
 /** The plate's elements for a story at a figure size: the section (`slide plate`), its head (the kicker and title across), its body (the figure at the left, out of the flow and behind the
  *  words, as tall as `--fh`), and the words' box beside it with the floats in it (the key line goes in the head, across). The background and the questions are added by the one who measures (fill). */
-export function plateEls(s: Story, g: Plate, side: 'l' | 'r' = 'l', bleed = 0, keyFull = false): { plate: HTMLElement; head: HTMLElement; body: HTMLElement; text: HTMLElement } {
+export function plateEls(s: Story, g: Plate, side: 'l' | 'r' = 'l', bleed = 0, keyFull = false, sideHead = false): { plate: HTMLElement; head: HTMLElement; body: HTMLElement; text: HTMLElement } {
   const plate = make(s.sec, 'section', `${s.sec.className} plate${side === 'r' ? ' at-r' : ''}`), head = make(s.sec, 'div', 'plate-head');
   // (the key line across, under the title, before the figure: it never wraps round it, rec 2)
   const line = s.line ? copy(s.line) : null;
@@ -484,7 +486,8 @@ export function plateEls(s: Story, g: Plate, side: 'l' | 'r' = 'l', bleed = 0, k
     }
   }
   body.append(copy(s.fig), text);
-  plate.append(head, body);
+  // (`sideHead`: the title and its key line are set in the words' column, beside the figure, which then starts at the plate's top: the figure rises by the head's height, magazine style)
+  if (sideHead) { text.append(head); plate.append(body); } else plate.append(head, body);
   return { plate, head, body, text };
 }
 

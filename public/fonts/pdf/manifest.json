@@ -3,9 +3,9 @@
   "family": "inter",
   "wght": 400,
   "opsz": 14,
-  "bytes": 168260,
+  "bytes": 168272,
   "glyphs": 1541,
-  "chars": 1055,
+  "chars": 1057,
   "features": [
    "tnum"
   ]
@@ -14,9 +14,9 @@
   "family": "inter",
   "wght": 500,
   "opsz": 14,
-  "bytes": 168712,
+  "bytes": 168724,
   "glyphs": 1541,
-  "chars": 1055,
+  "chars": 1057,
   "features": [
    "tnum"
   ]
@@ -25,9 +25,9 @@
   "family": "inter",
   "wght": 600,
   "opsz": 14,
-  "bytes": 169136,
+  "bytes": 169148,
   "glyphs": 1541,
-  "chars": 1055,
+  "chars": 1057,
   "features": [
    "tnum"
   ]
@@ -36,9 +36,9 @@
   "family": "inter",
   "wght": 700,
   "opsz": 14,
-  "bytes": 169428,
+  "bytes": 169440,
   "glyphs": 1541,
-  "chars": 1055,
+  "chars": 1057,
   "features": [
    "tnum"
   ]
@@ -47,9 +47,9 @@
   "family": "inter",
   "wght": 600,
   "opsz": 32,
-  "bytes": 168260,
+  "bytes": 168272,
   "glyphs": 1541,
-  "chars": 1055,
+  "chars": 1057,
   "features": [
    "tnum"
   ]
@@ -76,81 +76,90 @@
   "family": "display",
   "wght": 400,
   "opsz": 10,
-  "bytes": 76240,
+  "bytes": 76252,
   "glyphs": 634,
-  "chars": 502,
+  "chars": 504,
   "features": []
  },
  "display-400-12": {
   "family": "display",
   "wght": 400,
   "opsz": 12,
-  "bytes": 76248,
+  "bytes": 76260,
   "glyphs": 634,
-  "chars": 502,
+  "chars": 504,
   "features": []
  },
  "display-400-24": {
   "family": "display",
   "wght": 400,
   "opsz": 24,
-  "bytes": 76132,
+  "bytes": 76144,
   "glyphs": 634,
-  "chars": 502,
+  "chars": 504,
   "features": []
  },
  "display-400-72": {
   "family": "display",
   "wght": 400,
   "opsz": 72,
-  "bytes": 76076,
+  "bytes": 76088,
   "glyphs": 634,
-  "chars": 502,
+  "chars": 504,
   "features": []
  },
  "display-600-10": {
   "family": "display",
   "wght": 600,
   "opsz": 10,
-  "bytes": 76272,
+  "bytes": 76284,
   "glyphs": 634,
-  "chars": 502,
+  "chars": 504,
   "features": []
  },
  "display-600-12": {
   "family": "display",
   "wght": 600,
   "opsz": 12,
-  "bytes": 76276,
+  "bytes": 76288,
   "glyphs": 634,
-  "chars": 502,
+  "chars": 504,
   "features": []
  },
  "display-600-24": {
   "family": "display",
   "wght": 600,
   "opsz": 24,
-  "bytes": 76164,
+  "bytes": 76176,
   "glyphs": 634,
-  "chars": 502,
+  "chars": 504,
   "features": []
  },
  "display-600-72": {
   "family": "display",
   "wght": 600,
   "opsz": 72,
-  "bytes": 76180,
+  "bytes": 76192,
   "glyphs": 634,
-  "chars": 502,
+  "chars": 504,
   "features": []
  },
  "mono-500": {
   "family": "mono",
   "wght": 500,
   "opsz": null,
-  "bytes": 83488,
+  "bytes": 83500,
   "glyphs": 769,
-  "chars": 482,
+  "chars": 484,
+  "features": []
+ },
+ "math-400": {
+  "family": "math",
+  "wght": 400,
+  "opsz": null,
+  "bytes": 221144,
+  "glyphs": 1813,
+  "chars": 1798,
   "features": []
  }
 }

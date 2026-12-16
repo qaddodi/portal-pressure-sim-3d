@@ -26,7 +26,7 @@ const press = async (m: ReturnType<typeof mount>): Promise<void> => { m.go.oncli
 test('the box has a caption, a hint that names the flags, one text area with the example and one button; an address can fill it', () => {
   const m = mount({}, 'npm run notes-pages -- --talks hvpg');
   assert.match(m.el.text, /NOTES PAGES/);
-  assert.match(m.el.text, /--talks ids\|all\|random:N, --pages first,middle,last,1,3-5, --random-pages N, --device letter\|iphone\|both/);
+  assert.match(m.el.text, /--talks ids\|all\|random:N, --pages first,middle,last,1,3-5, --random-pages N, --device letter/);
   assert.equal(m.el.querySelectorAll('textarea').length, 1);
   assert.equal(m.box.value, 'npm run notes-pages -- --talks hvpg');
   assert.equal(m.go.textContent, 'Make notes pages');

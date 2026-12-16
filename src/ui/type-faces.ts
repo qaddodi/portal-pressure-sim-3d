@@ -18,3 +18,15 @@ export const DISPLAY_STACK = `'${DISPLAY_FAMILY}', Georgia, serif`;
 export const DISPLAY_SIZE_ADJUST = 0.93;
 /** A `document.fonts.load` string for the display face at a weight and a size, so a loader waits for the face a title uses. */
 export const displayLoad = (weight: number, size: string): string => `${weight} ${size} "${DISPLAY_FAMILY}"`;
+/** The size-adjust of the lowercase Greek the display face is given from Inter's files (it has none of its own): Inter's x-height (0.546 em) set against Fraunces's (0.482) at the display face's own
+ *  93%, so an α or a σ in a serif line stands as tall as its neighbours (at 93% it stood 13% taller). The capitals keep DISPLAY_SIZE_ADJUST (their cap heights agree). It is the `size-adjust` of the
+ *  Greek rules in public/fonts/fonts.css and in the notes' font list (handout.ts), and the PDF painter's (pdf-fonts.ts); tests/font-coverage.test.ts holds the three. */
+export const DISPLAY_GREEK_ADJUST = 0.82;
+
+/** The weight an equation is set at, everywhere: the app's chart, the notes' figures and equations, the PDF (Mohammad, 16 Dec 2026, on the Starling equation above Ascites Fig. 1:
+ *  "equation should be bold"; set at STIX Two Math's regular beside the figure's 600-weight labels it read as faint). STIX Two Math ships one weight, so a browser draws 700 by
+ *  emboldening the outline and the PDF's painter by a stroke of EQ_STROKE_EM in the letter's own colour (pdf-draw.ts): the same weight in every place an equation is set,
+ *  with no second font file. tests/notes-equation-bold.test.ts holds it. */
+export const EQ_WEIGHT = 700;
+/** The stroke a PDF lays round an equation's letters to match what a browser's synthetic bold does to STIX Two Math, em. */
+export const EQ_STROKE_EM = 0.04;

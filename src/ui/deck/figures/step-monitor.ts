@@ -21,6 +21,6 @@ const CARD_WORDS_PX = 12, WORDS_PT = 6.75, MM_PER_PT = 25.4 / 72, PX_MM = 25.4 /
 export function stepChartW(panelMm: number): number {
   return Math.max(STEP_CHART_W, Math.round((CARD_WORDS_PX * PX_MM * panelMm) / (WORDS_PT * MM_PER_PT * PX_MM)));
 }
-/** The width the notes lay a step's monitor out at, px (notes-charts.ts stepCharts): the least panel its group prints at (PANEL_MIN_SHARE of the narrower sheet's measure, the iPhone
- *  dialog's), so its words print at the design lead's 6.5 to 7 pt there and larger in a wider panel, and the plot is laid out no smaller than that panel needs (K5, ten-years Fig 22). */
-export const stepW = (): number => stepChartW(PANEL_MIN_SHARE * roomOf(sheetBox('letter', true)).w);
+/** The width the notes lay a step's monitor out at, px (notes-charts.ts stepCharts): the least panel its group prints at (PANEL_MIN_SHARE of the Letter sheet's measure),
+ *  so its words print at the design lead's 6.5 to 7 pt there and larger in a wider panel, and the plot is laid out no smaller than that panel needs (K5, ten-years Fig 22). */
+export const stepW = (): number => stepChartW(PANEL_MIN_SHARE * roomOf(sheetBox()).w);
