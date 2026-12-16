@@ -38,7 +38,7 @@
  },
  "tests/notes-no-repeats.test.ts": {
   "owner": "Fix the Sites lecture notes PDF (thread)",
-  "why": "The albumin talk's background says post-paracentesis circulatory dysfunction twice (63% the same words, 'Without it, splanchnic vasodilation…' and 'the risk … may rise above 8 L'); red at the integration branch tip on 14 Dec with this thread's change stashed (checked). A clinical wording, left for his word rather than reworded here.",
+  "why": "The albumin talk's background says post-paracentesis circulatory dysfunction twice (63% the same words, 'Without it, splanchnic vasodilation\u2026' and 'the risk \u2026 may rise above 8 L'); red at the integration branch tip on 14 Dec with this thread's change stashed (checked). A clinical wording, left for his word rather than reworded here.",
   "since": "2026-12-14",
   "expires": "2026-12-21"
  },
@@ -71,5 +71,11 @@
   "why": "The summary-plane test expects the flow axis numbers '1' and '2' where 21cd0e0bd (one decimal count per axis) now prints '1.0' and '2.0'; red at the integration branch tip on 16 Dec, not touched by the zone-chart push. The fixture or the rule needs the chart lane's ruling.",
   "since": "2026-12-16",
   "expires": "2026-12-23"
+ },
+ "tests/notes-captions.test.ts": {
+  "owner": "Fix every word, sentence and comma in notes (thread)",
+  "why": "Test 15 (the cover standfirst ends on more than one word) is red at the integration branch tip on 15 Dec, before the Doppler width change (checked: red on origin/claude/project-thread-ge1swr alone); the cover's standfirst balance. The Doppler spectrum test in the same file passes.",
+  "since": "2026-12-15",
+  "expires": "2026-12-22"
  }
 }

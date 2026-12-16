@@ -176,16 +176,16 @@ async function probeSheets([cpm, inkSeen]) {
       for (const q of rg.getClientRects()) if (q.width > 1 && q.height > 1) { const row = rows.find((y) => Math.abs(y.t - q.top) < q.height * 0.5); if (row) { row.l = Math.min(row.l, q.left); row.r = Math.max(row.r, q.right); } else rows.push({ t: q.top, l: q.left, r: q.right }); }
       if (!rows.length) continue;
       rows.sort((a, b) => a.t - b.t);
-      let lastWords = 0;
+      let lastWords = 0, lastWord = '';
       if (rows.length > 1) {
         const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
         for (let n = tw.nextNode(); n; n = tw.nextNode()) for (const m of n.data.matchAll(/\S+/g)) {
           const r2 = document.createRange(); r2.setStart(n, m.index); r2.setEnd(n, m.index + m[0].length);
           const q = r2.getClientRects()[0];
-          if (q && Math.abs(q.top - rows.at(-1).t) < q.height * 0.5) lastWords++;
+          if (q && Math.abs(q.top - rows.at(-1).t) < q.height * 0.5) { lastWords++; lastWord = m[0]; }
         }
       }
-      const fact = { kind, text: (e.textContent ?? '').trim().slice(0, 60), pt: r1(parseFloat(getComputedStyle(e).fontSize) * 0.75), lines: rows.length, lastWords, at: mm(e.getBoundingClientRect()) };
+      const fact = { kind, text: (e.textContent ?? '').trim().slice(0, 60), pt: r1(parseFloat(getComputedStyle(e).fontSize) * 0.75), lines: rows.length, lastWords, lastWord, at: mm(e.getBoundingClientRect()) };
       const faults = C.headFaults(fact);
       if (faults.length) heads.push({ ...fact, at: box(fact.at), faults });
     }
@@ -233,12 +233,16 @@ async function probeSheets([cpm, inkSeen]) {
     const keyed = new Map(), ids = [];
     const idOf = (k) => { if (!keyed.has(k)) keyed.set(k, keyed.size); return keyed.get(k); };
     for (const w of words) if (!w.foot && w.el && !String(w.t).startsWith('initial ')) ids.push({ t: w.t, r: w.r, id: idOf(`b${[...sh.querySelectorAll('*')].indexOf(w.el.closest('p, li, h1, h2, h3, h4, td, th, figcaption') ?? w.el)}`) });
+    // (a text the picture does not show, opacity 0, hidden or no fill, is no text on paper)
+    const shown = (e) => { for (let x = e; x && x !== sh; x = x.parentElement) { const c = getComputedStyle(x); if (c.display === 'none' || c.visibility === 'hidden' || Number(c.opacity) === 0) return false; } const c = getComputedStyle(e); return !(c.fill === 'none' && c.stroke === 'none') && Number(c.fillOpacity) > 0; };
     for (const e of sh.querySelectorAll('svg text')) {
-      if (e.closest('defs') || !(e.textContent ?? '').trim()) continue;
+      if (e.closest('defs') || !(e.textContent ?? '').trim() || !shown(e)) continue;
       const r = mm(e.getBoundingClientRect());
-      if (r.x1 > r.x0) ids.push({ t: (e.textContent ?? '').trim().slice(0, 40), r, id: idOf(`s${(e.textContent ?? '').trim()}|${Math.round(r.x0)}|${Math.round(r.y0)}`) });
+      if (r.x1 > r.x0) ids.push({ t: (e.textContent ?? '').trim().slice(0, 40), r, id: idOf(`s${(e.textContent ?? '').trim()}|${Math.round(r.x0)}|${Math.round(r.y0)}`), kind: e.closest('[data-name]') ? 'name' : e.closest('svg')?.closest('.chart, [data-chart]') ? 'chart' : 'label' });
     }
-    const overlaps = C.overlappingTexts(ids.filter((x) => !/[\u{1D400}-\u{1D7FF}]/u.test(x.t))).map((o) => ({ ...o, at: box(o.at) }));
+    const kindOf = new Map(ids.map((x) => [x.t, x.kind ?? 'text']));
+    const seenO = new Set();
+    const overlaps = C.overlappingTexts(ids.filter((x) => !/[\u{1D400}-\u{1D7FF}]/u.test(x.t))).filter((o) => { const k = `${o.a}|${o.b}|${Math.round(o.at.x0)}|${Math.round(o.at.y0)}`; if (seenO.has(k)) return false; seenO.add(k); return true; }).map((o) => ({ ...o, at: box(o.at), kinds: `${kindOf.get(o.a)}/${kindOf.get(o.b)}` }));
     const clipOf = (e) => { for (let x = e.parentElement; x && x !== sh; x = x.parentElement) { const c = getComputedStyle(x); if (c.overflowX !== 'visible' || c.overflowY !== 'visible') return mm(x.getBoundingClientRect()); } return null; };
     const cut = C.cutWords(words.filter((w) => !w.foot && w.el).map((w) => ({ t: w.t, r: w.r, clip: clipOf(w.el) }))).map((c) => ({ ...c, at: box(c.at) }));
     const byBlock = new Map();

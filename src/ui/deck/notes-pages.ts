@@ -385,6 +385,8 @@ export interface Try extends Knobs {
   /** a plate's key line is set across the whole measure, not the 150 mm it is set at: two lines where three stood balanced over the left half of the sheet, the paper to their right blank
    *  (Sites 1, 15 Dec: "upper right quadrant ... lots of empty space"), and the figure that much higher */
   keyFull?: boolean;
+  /** a plate's title and key line stand in the words' column beside the figure, which rises to the plate's top (plateEls sideHead): a figure as tall as its block's whole height, not under its head */
+  sideHead?: boolean;
 }
 /** The versions of each sheet that are laid and judged, in order; the first that leaves the sheet near full is kept at once. */
 export const TRIES: readonly Try[] = [
@@ -402,6 +404,8 @@ export const TRIES: readonly Try[] = [
   { scale: 1, spill: true, bleed: false }, { scale: 0.86, spill: true, bleed: false }, { scale: 1.16, spill: true, bleed: false },
   // (and with each plate's key line across the whole measure (Try.keyFull))
   { scale: 1, spill: true, keyFull: true }, { scale: 1.16, spill: true, keyFull: true }, { scale: 0.86, spill: true, keyFull: true }, { scale: 1, spill: true, snug: false, keyFull: true },
+  // (and the title and key line beside the figure, which then rises to the block's top (Try.sideHead))
+  { scale: 1, spill: true, sideHead: true, snug: false }, { scale: 1.16, spill: true, sideHead: true, snug: false }, { scale: 1.32, spill: true, sideHead: true },
 ];
 /** How many units ahead a sheet looks for a chart a strip version could lay (Try.strip). */
 const STRIP_LOOK = 16;
@@ -1040,8 +1044,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const ext = Math.max(0, ...rows), minW = big ? 0 : Math.max(s.floorW, ext > 0 ? (pw - AIR_MM - MAX_MEASURE_MM) / ext : 0), minH = minW / s.aspect;
     if (!big && minH > full + 1e-6) return fail();
     const want = s.hero ? full : Math.max(Math.min(full * t.scale, big ? full : MAX_FIG_SHARE * page.h, figWMax(pw, share) / s.aspect), minH);
+    // (the title beside the figure where the block is an ordinary plate with a title; the knob is read last, so a version that differs only in it lays the same sheet where this does not apply)
+    const headBeside = !big && !s.lead && !s.hero && s.head.length > 0 && t.sideHead === true;
     // (the head first, alone, to know what height is left for the figure)
-    const trial = plateEls(s, plateOf(rows, s.aspect, pw, want, s.key, share, s.cap, bleed), side, bleed, t.keyFull === true);
+    const trial = plateEls(s, plateOf(rows, s.aspect, pw, want, s.key, share, s.cap, bleed), side, bleed, t.keyFull === true, headBeside);
     b.append(trial.plate);
     drop(trial.body);
     const can = avail - mm(readMetric(b, 'offsetHeight')) - PLATE_GAP_MM - (s.key ? (s.cap ? captionMm(s.cap, Math.min(figWMax(pw, share), want * s.aspect) - bleed) : KEY_MM) : 0) - FIT_MM;
@@ -1063,7 +1069,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // (the plate rule: names never under 6.5 pt, lines beside never past 112 mm; a figure that cannot keep both goes in a column (plateHolds). A hero or a group spans the page)
       if (!big && !plateHolds(g.figW, Math.max(0, ...rows), pw, s.floorW)) return null;
       const build = (): ReturnType<typeof plateEls> => {
-        const e = plateEls(s, g, side, bleed, t.keyFull === true);
+        const e = plateEls(s, g, side, bleed, t.keyFull === true, headBeside);
         // (a chart beside the figure keeps a column's width)
         e.text.style.setProperty('--col', `${colOf(page.w).toFixed(2)}mm`);
         for (const k of kidsOf(b)) drop(k);

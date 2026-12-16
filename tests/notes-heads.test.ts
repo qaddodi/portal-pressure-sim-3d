@@ -25,3 +25,13 @@ test('every kind of head is balanced and never hyphenated, from the one list of 
   assert.ok(balanced.includes('.line-say p'), 'the key line\'s paragraph is balanced');
 });
 
+
+test('a section line over a later question is never set under the scale\'s smallest step, whatever the review is squeezed to', async () => {
+  const rules = await rulesOf();
+  const body = rules.filter((r) => r.sel === '.full.paged .later .from').map((r) => r.body).join(' ');
+  assert.ok(body.includes(`font-size: max(${TYPE.micro},`), 'a section line is never under micro (6.4 pt; at --e .88 it drew at 5.6 pt)');
+  assert.ok(body.includes('line-height: max('), 'and its leading keeps a floor');
+  // (the review's title grows with --e only, and the proof's rule 13 holds every kind of head to its floor on real pages: tests/notes-checks.test.ts)
+  const h2 = rules.filter((r) => r.sel === '.full.paged .check h2').map((r) => r.body).join(' ');
+  assert.ok(!/- var\(--e\)/.test(h2), 'a title never shrinks with --e');
+});
