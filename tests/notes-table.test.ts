@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
-import { COLUMN_MM, MEASURE_MM, summaryTableHTML } from '../src/ui/deck/notes-table.ts';
+import { COLUMN_MM, MEASURE_MM, PT, summaryTableHTML, summaryTableCSS } from '../src/ui/deck/notes-table.ts';
 import { readFileSync } from 'node:fs';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { TABLE_SLOT } from '../src/ui/deck/notes-labs.ts';
@@ -160,11 +160,15 @@ test('a summary table is as wide as its content needs: its columns hold their wi
       for (const [, tag, attrs, inner] of cells) {
         const span = Number(/colspan="(\d)"/.exec(attrs!)?.[1] ?? 1), t = strip(inner!);
         const head = /<thead>[\s\S]*$/.test(html.slice(0, html.indexOf(body!))) && !html.slice(0, html.indexOf(body!)).includes('<tbody>');
-        const w = head ? realMm(t, 6.4, cls === ' class="tu"' ? 400 : 600, cls === ' class="tu"' ? 0 : 0.12, cls !== ' class="tu"')
-          : realMm(t, 7.6, tag === 'th' ? 500 : cls === ' class="ref"' ? 600 : 400);
+        // (the sizes are the table's own, PT: its words, its heads, the reference row's numbers and the arrows and dots)
+        const arrows = /^[↑↓•○\s]+$/.test(t);
+        // (a cell of a number and its arrow: the number at the words' size, the arrow at its own)
+        const runs = tag === 'th' || arrows ? [t] : t.split(/([↑↓•○]+)/).filter(Boolean);
+        const w = head ? realMm(t, PT.head, cls === ' class="tu"' ? 400 : 600, cls === ' class="tu"' ? 0 : 0.12, cls !== ' class="tu"')
+          : runs.reduce((a, r) => a + (/^[↑↓•○]+$/.test(r) ? realMm(r, PT.arrow, 600) : realMm(r, cls === ' class="ref"' && tag === 'td' ? PT.ref : PT.cell, tag === 'th' ? 500 : cls === ' class="ref"' ? 600 : 400)), 0);
         // (a site's name over its rows, in small spaced capitals, stands in the row names' column too)
         const site = /<span class="th-site">([\s\S]*?)<\/span>/.exec(inner!)?.[1];
-        if (span === 1) widest[j] = Math.max(widest[j]!, w, site ? realMm(strip(site), 6, 600, 0.12, true) : 0);
+        if (span === 1) widest[j] = Math.max(widest[j]!, w, site ? realMm(strip(site), PT.site, 600, 0.12, true) : 0);
         j += span;
       }
     }
@@ -176,4 +180,23 @@ test('a summary table is as wide as its content needs: its columns hold their wi
     });
   }
   assert.ok(n >= 20, `the talks' tables are read (${n})`);
+});
+
+test('a summary table is set large: its words at the body size, its arrows and dots much larger and heavy, on both sheets (owner, 16 Dec: "MUCH BIGGER font and bigger bolder arrows in these tables")', async () => {
+  // (the sizes are one object, PT; the stylesheet and the planned column widths read it, and the iPhone sheet's tables are the same markup under the same stylesheet)
+  assert.ok(PT.cell >= 10, `the words are 10 pt or more (${PT.cell})`);
+  assert.ok(PT.head >= 7.2 && PT.site >= 6.6 && PT.note >= 7.2, 'the heads, the sites over their rows and the notes under a name are over 7 pt, never the 6 pt they were');
+  assert.ok(PT.arrow >= 1.6 * PT.cell, `an arrow is at least 1.6 times the words (${PT.arrow} pt)`);
+  const css = summaryTableCSS('.S');
+  assert.match(css, new RegExp(`\\.labs\\.tsum \\{[^}]*font-size: ${PT.cell}pt`), 'the table is set at PT.cell');
+  assert.match(css, new RegExp(`\\.labs\\.tsum \\.ta \\{ font-size: ${(PT.arrow / PT.cell).toFixed(2)}em; line-height: 1; font-weight: 600; \\}`), 'the arrows are large and in the heaviest weight the PDF carries');
+  assert.match(css, /\.labs\.tsum thead th \{ font-size: [\d.]+pt; \}/);
+  const sizes = [...css.matchAll(/font-size: ([\d.]+)pt/g)].map((m) => Number(m[1]));
+  assert.ok(sizes.length >= 5 && Math.min(...sizes) >= 6.6, `no rule of the table sets type under 6.6 pt (${sizes.join(' ')})`);
+  // (the arrows and dots are the table's marks in every talk: a table that prints at all prints them in `.ta`, which this size governs)
+  const d = (await loadBuiltin('sites'))!;
+  const s = d.slides.find((x) => x.table?.of.length)!;
+  const html = summaryTableHTML(d, [s], () => sick(20, 12), 1, () => healthy);
+  assert.match(html, /<span class="ta">↑/);
+  assert.doesNotMatch(html, /font-size/, 'no inline size overrides the table\'s type');
 });
