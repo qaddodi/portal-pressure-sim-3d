@@ -8,9 +8,12 @@ import { GO_TO } from './goto.ts';
 import { VIEWS, viewCommandTitle } from '../shell/views.ts';
 
 const DAYS = new Set(['+1 week', '+1 month', '+6 months', '+1 year', 'Until something happens', 'Restart this patient', 'Undo the last change', 'Compare from here']);
-const APP = new Set(['Home', 'Reset everything', 'Guide and shortcuts', 'Appearance: light or dark', 'Copy link to this view']);
+const APP = new Set([
+  'Home', 'Reset everything', 'Guide and shortcuts', 'Appearance: light or dark', 'Copy link to this view',
+  'From readings', 'Complete Book: Core 12 talks', 'Complete Book: All talks',
+]);
 
-const VIEW = new Set([...VIEWS.map((v) => viewCommandTitle(v.id)), 'Tests']);   // (every figure view, from the one list)
+const VIEW = new Set([...VIEWS.map((v) => viewCommandTitle(v.id)), 'Tests', 'Over time']);   // (every figure view, from the one list)
 
 /** The palette's Tests commands: every built Tests pane. */
 export const TESTS_PANE: Record<string, PaneId> = {
@@ -38,7 +41,7 @@ export function isWiredCommand(group: string, title: string): boolean {
   if (group === 'Time') return DAYS.has(title);
   if (group === 'View') return VIEW.has(title) || UI.lenses.some((l) => title === `Colored by ${l.name.toLowerCase()}`);
   if (group === 'App') return APP.has(title) || UI.looks.some((l) => title === `Appearance: ${l.name}`);
-  if (group === 'Patient' || group === 'Present') return true;
+  if (group === 'Patient' || group === 'Present' || group === 'History') return true;
   if (group === 'Go to') return GO_TO.has(title);   // (B6: select the vessel or organ, as 2D's palette does)
   if (group === 'Treat' || group === 'Change') return isOrderCommand(group, title);   // (B9: the orders)
   return false;

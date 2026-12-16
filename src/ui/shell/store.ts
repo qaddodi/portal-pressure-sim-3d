@@ -9,6 +9,7 @@ import type { LensId } from '../../scene/lenses/model.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { UNIT_IDS, type UnitId } from '../../scene/lobule/geometry.ts';
 import { loadSheets, sheetsPending } from './sheets-load.ts';
+import { SURFACES, kindOf, type SurfaceId } from '../surface/kinds.ts';
 /** What stands in the menus' one slot: a menu (or the timeline chart, until it is a panel). Opening one closes the one before it. */
 export type Sheet = 'menu' | 'settings' | 'search' | 'help' | 'guide' | 'show' | 'lens' | 'speed' | 'jump' | 'readings' | 'timeline' | null;
 /** The panels of the shell that stood in the menus' slot until stage 2 of the menu unification: each has its own flag (`panels`), so a menu opens over them;
@@ -46,6 +47,9 @@ interface ShellState {
   /** the views the scene can draw (Anatomy now; the Circuit and the lobule batches turn theirs on with `markViewReady`) */
   ready: Record<ViewId, boolean>;
   sheet: Sheet;
+  /** the first menu of the chain this sheet was opened through (Settings, the main menu): a menu opened from inside another stands by that one's opener, not by a fixed button
+   *  (surface/Menu.tsx anchorFor); null when opened by a key, a link or a panel */
+  openedFrom: Place | null;
   /** which panels of the shell are open (Compare, Why), each on its own */
   panels: Record<ShellPanelId, boolean>;
   /** a small dialog over everything (Reset everything?) */
@@ -137,13 +141,18 @@ const reopenedByTail = (sheet: Place): boolean => {
 };
 
 const NO_PANELS: Record<ShellPanelId, boolean> = { compare: false, why: false };
-type Up = Pick<ShellState, 'sheet' | 'panels'>;
+type Up = Pick<ShellState, 'sheet' | 'panels' | 'openedFrom'>;
 /** Whether `p` is up: a panel by its flag, a sheet by the slot. */
 export const isUp = (s: Up, p: Place): boolean => (isShellPanel(p) ? s.panels[p] : s.sheet === p);
 /** Any panel of the shell is up. */
 export const anyShellPanel = (s: Pick<ShellState, 'panels'>): boolean => s.panels.compare || s.panels.why;
 /** The state that shows `p`: a panel joins the panels up and the sheet it was chosen from goes; a sheet takes the slot. */
-const showing = (s: Up, p: Place): Partial<ShellState> => (isShellPanel(p) ? { panels: { ...s.panels, [p]: true }, sheet: null } : { sheet: p });
+const showing = (s: Up, p: Place): Partial<ShellState> => {
+  if (isShellPanel(p)) return { panels: { ...s.panels, [p]: true }, sheet: null, openedFrom: null };
+  // (a menu opened while another menu is up keeps the chain: Help from the main menu's foot stands by the main menu's button, Help from Settings by the gear)
+  const from = s.sheet && s.sheet !== p && p in SURFACES && kindOf(p as SurfaceId) === 'menu' && s.sheet in SURFACES && kindOf(s.sheet as SurfaceId) === 'menu' ? (s.openedFrom ?? s.sheet) : null;
+  return { sheet: p, openedFrom: from };
+};
 /** The state that puts `p` away (nothing changes when it is not up). */
 const hiding = (s: Up, p: Place): Partial<ShellState> => (!isUp(s, p) ? {} : isShellPanel(p) ? { panels: { ...s.panels, [p]: false } } : { sheet: null });
 
@@ -151,7 +160,7 @@ export const useShell = create<ShellState>((set, get) => ({
   view: 'anatomic',
   landed: 'anatomic',
   ready: { circuit: true, anatomic: true, lobule: true, sinusoid: true },
-  sheet: null, panels: NO_PANELS, dialog: null, aboutSection: null, menuTab: 'present', menuQuery: '', helpSection: null, toast: null, toastRun: null,
+  sheet: null, openedFrom: null, panels: NO_PANELS, dialog: null, aboutSection: null, menuTab: 'present', menuQuery: '', helpSection: null, toast: null, toastRun: null,
   figure: loadFigure(),
   transport: { running: false, speed: 1, lapse: 0, time: '0:00', day: 0 },
   patientId: 'healthy',

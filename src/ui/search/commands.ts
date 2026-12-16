@@ -9,7 +9,7 @@ import { isWiredCommand, TESTS_PANE } from './wired.ts';
 import { useSettings } from '../../state/settings.ts';
 import { LOOK_IDS, type LookId } from '../../looks/looks.ts';
 import { runFeature, type FeatureId } from '../shell/features.ts';
-import { goToView } from '../shell/view-actions.ts';
+import { goToView, refitFigure } from '../shell/view-actions.ts';
 import { VIEWS, VIEW_WORDS, viewCommandTitle } from '../shell/views.ts';
 import { jump, restart } from '../shell/transport.ts';
 import { loadPatient } from '../patients/index.ts';
@@ -22,7 +22,10 @@ import { BUILT_PANES } from '../tests/panes.ts';
 import { commandWork, commandOffered } from '../treat/palette-orders.ts';
 import { appEnv } from '../treat/env.ts';
 import { goTo, GO_TO } from './goto.ts';
-import { shareView } from '../talk/library.ts';
+import { shareView, notes } from '../talk/library.ts';
+import { HISTORIES } from '../histories/index.generated.ts';
+import { stopTalk } from '../shell/talk.ts';
+import { talkOn } from '../../state/deck.ts';
 export interface Extra extends Command { wired: boolean }
 
 const DAYS: Record<string, number> = { '+1 week': 7, '+1 month': 30, '+6 months': 180, '+1 year': 365 };
@@ -51,7 +54,8 @@ export function work(group: string, title: string): ((n: number | null) => void)
     if (title === 'Tests') return () => { runFeature('tests', title); };   // (2D ctx.instruments: the Tests card, up or down)
   }
   if (group === 'App') {
-    if (title === 'Home') return () => sh().close();
+    // Home: back to the start of free play, from wherever the person is (a talk ends, the sheets close, the figure is the body again, fitted)
+    if (title === 'Home') return () => { if (talkOn()) { stopTalk(); return; } sh().closeAll(); goToView('anatomic'); refitFigure(); };
     if (title === 'Reset everything') return () => sh().showDialog('reset');
     if (title === 'Guide and shortcuts') return () => openGuide(null);
     if (title === 'Appearance: light or dark') return () => { const s = useSettings.getState(); s.setLook(document.documentElement.dataset.look === 'light' || document.documentElement.dataset.look === 'soft' ? 'dark' : 'light'); };
@@ -84,6 +88,13 @@ export function buildCommands(start: (deckId: string) => void): Extra[] {
   for (const [title, pane] of Object.entries(TESTS_PANE)) {
     if (!out.some((c) => c.group === 'Tests' && c.title === title)) add('Tests', title, work('Tests', title), `tests pane ${pane}`, null, '');
   }
+  // What the menus hold that the 2D list does not: every history, From readings, the Complete Book and the Over time chart (tests/search-everything.test.ts keeps the list whole)
+  const openHistory = (id: string) => () => { void import('../histories/HistoryPv.tsx').then((m) => m.openFromMenu(id, false)); };
+  for (const h of HISTORIES) add('History', h.name, openHistory(h.id), `histories story course ${h.group} ${h.where} ${h.path}`, null, '');
+  add('App', 'From readings', () => { void import('../readings/FromReadings.tsx').then((m) => m.openFromReadings()); }, 'work backward fit readings hvpg doppler patient from measurements', null, '');
+  add('App', 'Complete Book: Core 12 talks', () => notes('book-core'), 'book print notes magazine pdf core 12 talks', null, '');
+  add('App', 'Complete Book: All talks', () => notes('book'), 'book print notes magazine pdf all talks', null, '');
+  add('View', 'Over time', null, 'chart graph timeline record story days history', null, '', 'chart');   // (the Chart's one control: runFeature)
   for (const p of UI.presets) add('Patient', p.label, () => { void loadPatient(p.id); }, `scenario preset ${p.group}`, null, '');
   for (const d of UI.decks) if (d.id in PLAYABLE) add('Present', d.short, () => start(d.id), `${d.title} ${d.summary} present presentation deck talk slides`, null, '');
   return out;

@@ -17,6 +17,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useShell } from '../shell/store.ts';
+import { readBox } from '../layout-snap.ts';
 import { useSheetSwipe } from '../shell/use-sheet-swipe.ts';
 import { placeAt, placePopover, stageTop, type PlaceOpts } from '../shell/place.ts';
 import { pushPage, type Push } from './page-push.ts';
@@ -37,7 +38,9 @@ import './menu.css';
 export type { MenuId, MenuSkin, MenuWidth };
 
 /** The button that opened this menu: the first visible control that says `data-opens` for it (the top bar's, the thumb bar's tab, the presenter pill's gear). */
-function anchorFor(from: string): HTMLElement | null {
+function anchorFor(from: string, first?: string | null): HTMLElement | null {
+  // (a menu opened from inside another one stands by that one's opener: the shell's `openedFrom`; `from` is where it stands when nothing opened it, a key or a link)
+  if (first) { const a = anchorFor(first); if (a) return a; }
   const all = [...document.querySelectorAll<HTMLElement>(`[data-opens="${from}"]`)];
   const seen = all.filter((e) => e.getClientRects().length > 0);
   return seen.find((e) => e.closest('.dk-settings')) ?? seen[0] ?? null;
@@ -59,7 +62,7 @@ export interface MenuCtl {
 }
 
 /** The shell's state, placement, outside press and pull for one menu. A menu whose own hooks need it (the main menu) calls this and hands the result to <Menu ctl>. */
-export function useMenu(id: MenuId, { state, from = id, align = 'start', side = 'below', at }: MenuPlace & { state?: MenuState } = {}): MenuCtl {
+export function useMenu(id: MenuId, { state, from = id, align: wanted = 'start', side = 'below', at }: MenuPlace & { state?: MenuState } = {}): MenuCtl {
   const ref = useRef<HTMLDivElement | null>(null);
   const shellOpen = useShell((s) => s.sheet === id);
   const open = state ? state.open : shellOpen;
@@ -77,7 +80,11 @@ export function useMenu(id: MenuId, { state, from = id, align = 'start', side = 
     if (!shown || !el) return;
     if (sheet) { el.style.translate = ''; el.style.maxHeight = ''; return; }
     const put = () => {
-      const a = anchorFor(from);
+      const first = useShell.getState().openedFrom;
+      const a = anchorFor(from, first);
+      // (held to the edge its opener is nearest, so a menu opened from the left-hand button does not jump to the right)
+      const box = a && first ? readBox(a) : null;
+      const align = box && wanted === 'end' && box.left + box.width / 2 < innerWidth / 2 ? 'start' : wanted;
       if (!a) centre(el);
       else if (at) placeAt(el, a, at);
       else placePopover(el, a, { align, place: side });
@@ -86,7 +93,7 @@ export function useMenu(id: MenuId, { state, from = id, align = 'start', side = 
     const vv = window.visualViewport;
     addEventListener('resize', put); vv?.addEventListener('resize', put); vv?.addEventListener('scroll', put);
     return () => { removeEventListener('resize', put); vv?.removeEventListener('resize', put); vv?.removeEventListener('scroll', put); };
-  }, [shown, sheet, from, align, side, atKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [shown, sheet, from, wanted, side, atKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   // a sheet follows a pull down and closes past a short one (2D util.js swipeSheet); it is in the page only while shown, and the hook wires whichever element is there
   useSheetSwipe(ref, close, () => sheet, shown);
   useMenuFocus(ref, open);

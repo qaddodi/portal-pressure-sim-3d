@@ -166,6 +166,6 @@ test('glide runs its frames to 1 and then says it is done; follow writes the num
 test('the Patients list is headed by 2D\'s From readings door (menu.js onFromReadings), which opens the readings sheet', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../src/ui/menu/UMenu.tsx', import.meta.url), 'utf8');
-  assert.match(src, /className="um-row um-fromread"[^>]*onClick=\{\(\) => \{ close\(\); openFromReadings\(\); \}\}/);
+  assert.match(src, /className="um-row um-fromread"[^>]*onClick=\{\(\) => openFromReadings\(\)\}/);
   assert.ok(src.indexOf('um-fromread') < src.indexOf('groups.map((g) => (\n            <Fade key={g.group}'), 'the door comes before the patient groups');
 });
