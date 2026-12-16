@@ -69,7 +69,7 @@ const Btn = ({ icon, label, primary, ghost = true, title, onClick }: { icon?: st
  *  buttons on the name's line; the summary; then Resume (when the talk was left part way) and Restart, or Present, on one row. The objectives are not shown here (the title card carries them). */
 function DeckPv({ d, close }: { d: DeckMeta; close(): void }) {
   const n = slideCount(d.id), r = resumeFor(d.id, n);
-  const go = (at?: number) => { close(); present(d.id, at); };
+  const go = (at?: number, slide: string | null = null) => { close(); present(d.id, at, slide); };
   return (
     <div className="um-pv-in pt um-pv-talk">
       <div className="um-pv-h">
@@ -78,14 +78,16 @@ function DeckPv({ d, close }: { d: DeckMeta; close(): void }) {
           <h3>{d.title}</h3>
         </div>
         <div className="um-pv-tools">
-          {canPresenterView() ? <Button kind="icon" icon="projector" aria-label={W.presenterView} title={W.presenterViewTitle} onClick={() => { presenterView(d.id, r?.at ?? 0); close(); }} /> : null}
+          {canPresenterView() ? (
+            <Button kind="icon" icon="projector" aria-label={W.presenterView} title={W.presenterViewTitle} onClick={() => { presenterView(d.id, r?.at ?? 0, r?.slide ?? null); close(); }} />
+          ) : null}
           <Button kind="icon" icon="share" aria-label={W.copyLink} title={W.copyLink} onClick={() => shareDeck(d.id)} />
           <Button kind="icon" icon="print" aria-label={W.printNotes} title={W.printNotesTitle} onClick={() => notes(d.id)} />
         </div>
       </div>
       {d.summary ? <p>{d.summary}</p> : null}
       <div className="um-acts um-pv-go">
-        {r ? <Btn primary icon="play" label={W.resumeAt(r.at + 1)} onClick={() => go(r.at)} /> : <Btn primary icon="play" label={W.present} onClick={() => go()} />}
+        {r ? <Btn primary icon="play" label={W.resumeAt(r.at + 1)} onClick={() => go(r.at, r.slide)} /> : <Btn primary icon="play" label={W.present} onClick={() => go()} />}
         {r ? <Btn ghost={false} label={W.restart} onClick={() => go()} /> : null}
       </div>
     </div>
@@ -369,7 +371,7 @@ export function UMenu() {
   const pv = usePresence(pvOn, PV_LEAVE_MS);
   const pvLast = useRef<{ k: string; el: HTMLElement } | null>(null);
   if (!shown) return null;
-  const startDeck = (id: string, at: number) => { close(); present(id, at); };
+  const startDeck = (id: string, at: number, slide: string | null = null) => { close(); present(id, at, slide); };
   const pvFor = (k: string): ReactNode => {
     const id = k.slice(2);
     if (k[0] === 'd') { const d = topics.flatMap((t) => t.decks).find((x) => x.id === id); return d ? <DeckPv d={d} close={close} /> : null; }
@@ -389,7 +391,8 @@ export function UMenu() {
   const deckItem = (d: DeckMeta) => {
     const k = 'd:' + d.id, r = now === d.id ? null : resumeFor(d.id, slideCount(d.id)), name = d.short || d.title;
     return (
-      <Item key={k} k={k} row={rowOf(k)} filtered={!shownP.has(k)} current={now === d.id} info={name} open={openRow === k} onInfo={() => toggleInfo(k)} onHover={onHover(k)} onPress={() => startDeck(d.id, r?.at ?? 0)}
+      <Item key={k} k={k} row={rowOf(k)} filtered={!shownP.has(k)} current={now === d.id} info={name} open={openRow === k} onInfo={() => toggleInfo(k)} onHover={onHover(k)}
+        onPress={() => startDeck(d.id, r?.at ?? 0, r?.slide ?? null)}
         text={name}
         metas={r ? <span className="um-m um-res">{startedWord(r.at, r.n)}</span> : <span className="um-m">{d.minutes} min</span>}
         pv={<DeckPv d={d} close={close} />} />

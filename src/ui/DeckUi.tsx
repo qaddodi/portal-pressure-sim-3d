@@ -5,7 +5,7 @@ import './deck-ui.css';
 import { useEngine } from '../engine/index.ts';
 import { useUi } from './ui-store.ts';
 import { stopsOf } from './deck/presenter-machine.ts';
-import { stopOfSlide } from './deck/slide-at.ts';
+import { stopOfSlide, slideIdAt } from './deck/slide-at.ts';
 import { layoutClassOf } from './layout/rules2d.ts';
 import { slideClasses, slideVars } from './layout/slide-scale.ts';
 import { CardLayer } from './cards/CardLayer.tsx';
@@ -49,7 +49,7 @@ export function DeckUi() {
     const named = stopOfSlide(stops, useUi.getState().startSlide);
     const at = named ?? landOn(deck.id, useUi.getState().startAt, stops.length);
     useUi.getState().setStops(stops, at);
-    const note = () => { const s = useUi.getState(); noteResume(deck.id, s.pos.stop, s.stops.length); };
+    const note = () => { const s = useUi.getState(); noteResume(deck.id, s.pos.stop, s.stops.length, slideIdAt(s.stops, s.pos.stop)); };
     return useUi.subscribe((s, prev) => { if (s.pos.stop !== prev.pos.stop) note(); });
   }, [deck, nonce]);
 
