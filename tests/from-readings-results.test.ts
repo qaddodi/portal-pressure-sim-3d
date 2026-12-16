@@ -95,10 +95,10 @@ test('the scenarios the readings cannot tell apart stand under one rule, with th
   assert.equal(rule.children[0]!.textContent, 'Your readings cannot tell these apart');
   assert.deepEqual(rule.qa('article.frr-card').map((a) => a.getAttribute('data-f')), res.play.map((f: { id: string }) => f.id), 'every tied scenario, best first, under it');
   assert.ok(rule.qa('p.fr-fine').some((p) => p.textContent === res.tieNotes[0].text), 'the tie text under the rule');
-  assert.equal(el.q('p.frr-head').textContent, 'Two scenarios fit about equally');
+  assert.equal(el.q('p.frr-head').textContent, 'Two scenarios match about equally');
   for (const a of el.qa('article.frr-card')) if (!rule.qa('article.frr-card').includes(a)) assert.notEqual(a.getAttribute('data-s'), 'tie', 'no tied scenario outside the rule');
   const states = rule.qa('span.frr-st').map((s) => s.textContent);
-  assert.ok(states[0]!.startsWith('Fits best · ') && states.slice(1).every((s) => s.startsWith('Fits about equally · ')));
+  assert.ok(states[0]!.startsWith('Closest match · ') && states.slice(1).every((s) => s.startsWith('Matches about equally · ')));
 });
 
 test('Open as patient is secondary on every scenario card, and the results carry no primary', () => {
@@ -114,7 +114,7 @@ test('one scenario alone stands with no rule', () => {
   const c = CASES.find((x) => x.id === 'compensated')!, res = rank(c.readings, LIB);
   const { el } = mount(res);
   assert.equal(el.qa('section.frr-tie').length, 0);
-  assert.equal(el.q('p.frr-head').textContent, 'One scenario fits best');
+  assert.equal(el.q('p.frr-head').textContent, 'One scenario is the closest match');
 });
 
 test('every fitted range and best-fit tick sits inside its track, on every textbook case and his patient', () => {
@@ -227,4 +227,14 @@ test('paired TIPS readings: an after reading is a row of its own, "<reading> aft
   assert.equal(readingName('whvpAfter'), 'WHVP after TIPS');
   assert.equal(readingName('whvp'), 'WHVP');
   assert.deepEqual(rowKeys({ whvp: 14, ra: 7, raAfter: 6, whvpAfter: 9 }), ['whvp', 'ra', 'whvpAfter', 'raAfter']);
+});
+
+test('From readings makes no certainty claim: no "99%+", "Fits best" or "Ruled out" in its words, and "education only" stands where the numbers are typed', () => {
+  const files = ['src/ui/readings/results-view.js', 'src/ui/readings/copied/from-readings.copied.js'];
+  for (const f of files) {
+    const code = readFileSync(f, 'utf8').split('\n').filter((l) => !/^\s*(\/\/|\/\*|\*)/.test(l)).join('\n');
+    for (const bad of ['99%+', 'Fits best', 'fits best', 'Ruled out', 'ruled out', 'Fits about equally', 'fit about equally']) assert.ok(!code.includes(bad), `${f} says "${bad}"`);
+  }
+  const typed = readFileSync(files[1]!, 'utf8');
+  assert.equal(typed.split('For education only.').length - 1, 2, 'on the entry steps and the review');
 });

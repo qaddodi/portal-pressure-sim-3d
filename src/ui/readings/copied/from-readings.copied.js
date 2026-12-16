@@ -101,7 +101,7 @@ const tolText = (k) => { const r = READINGS[k]; return r.kind === 'grade' ? '' :
 const RESULT_MIN = MIN_READINGS;
 
 /** Words for a family's status in the chips and cards. */
-const STATUS_WORD = { best: 'Fits best', tie: 'Fits about equally', possible: 'Possible', out: 'Ruled out' };
+const STATUS_WORD = { best: 'Closest match', tie: 'Matches about equally', possible: 'Possible', out: 'Does not match' };
 
 /** The state of the flow, kept for the page's life so the sheet can be closed and opened again where it was left. */
 const state = { step: 0, raw: {}, view: 'steps', edit: false, back: null, open: new Set(), caseId: null, guess: new Set(), guessed: false };   // view: 'steps' | 'review' | 'results' | 'cases' | 'guess' (a case to guess before the scenarios; caseId the case, guess the lesions picked, guessed that they were revealed); edit: a step opened from the review (back: 'review') or from the results (back: 'results') to change one reading; open: the scenario rows that are open   // raw: what was typed, by reading key (a string, or a grade index for asc and varix)
@@ -214,7 +214,7 @@ export function createFromReadings(ctx) {
       if (num.textContent !== t) { if (first) num.textContent = t; else swapText(num, t); }
       first = false;
       // (the names are words since the humanized pass, humanized.css .fr-pill: a leading one bold, a ruled-out one struck through; the key says what is drawn, audit 10 Dec)
-      fine.textContent = res.ready ? 'Bold: fits best or about equally. Plain: possible. Struck through: ruled out.' : `Bold once ${RESULT_MIN} readings are in. Struck through: ruled out.`;
+      fine.textContent = res.ready ? 'Bold: closest match or about equal. Plain: possible. Struck through: does not match.' : `Bold once ${RESULT_MIN} readings are in. Struck through: does not match.`;
     };
     return { el: root, update };
   }
@@ -361,7 +361,7 @@ export function createFromReadings(ctx) {
       state.step === 0 && !state.edit && !Object.keys(state.raw).length ? h('button', { type: 'button', class: 'fr-try', onclick: () => { state.view = 'cases'; show(); } }, h('span', {}, h('b', {}, 'No patient to enter?'), h('i', {}, 'Try a textbook case, or guess one')), svgIcon('chev-right', 'fr-chev')) : null,
       pair ? pairGrid(st.keys) : h('div', { class: 'fr-rows' }, rows),
       st.id === 'facts' ? factsBox() : null,
-      h('p', { class: 'fr-fine' }, h('b', {}, 'Model scenarios, not diagnoses.')),
+      h('p', { class: 'fr-fine' }, h('b', {}, 'For education only.'), ' Model scenarios, not diagnoses; not for patient care.'),
       // (the foot stays on screen while the rows scroll, so Next is never below the fold or under the keyboard: review U6)
       h('div', { class: 'fr-foot' }, h('p', { class: 'fr-need' }, needText(n)),
         h('div', { class: 'fr-btns' }, state.step > 0 && !state.edit ? h('button', { type: 'button', class: 'ui-b ui-b-secondary', onclick: () => go(-1) }, 'Back') : null, nextBtn)),
@@ -473,7 +473,7 @@ export function createFromReadings(ctx) {
       notes(res),
       missing.length ? h('div', { class: 'fr-miss' }, h('p', { class: 'fr-sub' }, 'Not entered: tap to add'), h('div', { class: 'fr-chips' }, missing.map((k) => h('button', { type: 'button', class: 'fr-rc', 'data-k': k, onclick: () => editReading(k, 'review') }, ROWS[k].short)))) : null,
       disclosure('How readings are compared', compareView),
-      h('p', { class: 'fr-fine' }, h('b', {}, 'Model scenarios, not diagnoses.')),
+      h('p', { class: 'fr-fine' }, h('b', {}, 'For education only.'), ' Model scenarios, not diagnoses; not for patient care.'),
       h('div', { class: 'fr-foot' }, h('p', { class: 'fr-need' }, needText(res.n)),
         h('div', { class: 'fr-btns' }, h('button', { type: 'button', class: 'ui-b ui-b-secondary', onclick: () => { state.step = STEPS.length - 1; state.view = 'steps'; state.edit = false; show(); } }, 'Back'), go2)));
   }
@@ -492,7 +492,7 @@ export function createFromReadings(ctx) {
     if (outIds.has('none')) parts.push('a normal liver');
     if (words.length) parts.push(`any mix with ${list}`);
     if (rest.length) parts.push(`${rest.length} other ${rest.length === 1 ? 'mix' : 'mixes'}`);
-    return parts.length ? `Ruled out by your readings: ${parts.join(', and ')}.` : null;
+    return parts.length ? `Does not match your readings: ${parts.join(', and ')}.` : null;
   }
   // (Pressures that cannot all be true together are kept and said, quietly: a wrong zero level or a slip is not a disease. Review E8.)
   const notes = (res) => (res.warnings?.length ? h('div', { class: 'fr-notes' }, res.warnings.map((w) => h('p', { class: 'fr-note' }, w.text))) : null);
