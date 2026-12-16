@@ -70,6 +70,7 @@ const Btn = ({ icon, label, primary, ghost = true, title, onClick }: { icon?: st
 function DeckPv({ d, close }: { d: DeckMeta; close(): void }) {
   const n = slideCount(d.id), r = resumeFor(d.id, n);
   const go = (at?: number, slide: string | null = null) => { close(); present(d.id, at, slide); };
+  const pv = () => { presenterView(d.id, r?.at ?? 0, r?.slide ?? null); close(); };
   return (
     <div className="um-pv-in pt um-pv-talk">
       <div className="um-pv-h">
@@ -78,9 +79,7 @@ function DeckPv({ d, close }: { d: DeckMeta; close(): void }) {
           <h3>{d.title}</h3>
         </div>
         <div className="um-pv-tools">
-          {canPresenterView() ? (
-            <Button kind="icon" icon="projector" aria-label={W.presenterView} title={W.presenterViewTitle} onClick={() => { presenterView(d.id, r?.at ?? 0, r?.slide ?? null); close(); }} />
-          ) : null}
+          {canPresenterView() ? <Button kind="icon" icon="projector" aria-label={W.presenterView} title={W.presenterViewTitle} onClick={pv} /> : null}
           <Button kind="icon" icon="share" aria-label={W.copyLink} title={W.copyLink} onClick={() => shareDeck(d.id)} />
           <Button kind="icon" icon="print" aria-label={W.printNotes} title={W.printNotesTitle} onClick={() => notes(d.id)} />
         </div>

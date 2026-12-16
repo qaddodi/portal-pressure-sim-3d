@@ -86,7 +86,5 @@ export function windowUv(uv: readonly [number, number], d: readonly [number, num
   return [(uv[0] - d[0]) / d[2], 1 - ((1 - uv[1]) - d[1]) / d[2]];
 }
 
-/** What the page keeps of the window: which strands it holds (the key), what it covers, and how much of it shows now. */
-export interface DetailState { key: string; win: DetailWindow | null; k: number }
 /** The window's fade, a step of dt ms toward `to` (1 shown, 0 gone). */
 export const stepDetailFade = (k: number, to: number, dtMs: number): number => (to > k ? Math.min(to, k + dtMs / DETAIL_FADE_MS) : Math.max(to, k - dtMs / DETAIL_FADE_MS));

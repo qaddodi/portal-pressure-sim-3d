@@ -6,8 +6,8 @@ import { endSiteOf, geomOf, kindOf, profileAt } from '../../../engine/hales/port
 import { D_SMALL } from '../../motion.ts';
 import { measure } from '../measure.ts';
 import { piecesOf } from '../../../scene/anatomy/whole-pieces.ts';
+import { clamp } from '../../../shared/num.ts';
 
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 export interface LumenParams { stenosis?: Record<string, number>; thrombus?: Record<string, number>; stentGeom?: Record<string, unknown>; stenosisSite?: Record<string, string> }
 
 // ── How the picture follows the model: a stream of small steps (a time-lapse, a slider) is followed in a straight line over the stream's own interval; a jump glides ──

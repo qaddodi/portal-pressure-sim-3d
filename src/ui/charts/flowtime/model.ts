@@ -8,8 +8,8 @@ import { TICK_PITCH_MIN } from '../axes.ts';
 import { withUnit as joinUnit } from '../fmt.ts';
 import { PSG } from '../../../engine/hv-flag.ts';
 import { varixFloorWord } from '../../../shared/cuts.ts';
+import { clamp } from '../../../shared/num.ts';
 
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const tokOf = (v: string) => v.replace(/^--/, '');
 export const cw = (t: string, f: number, bold = false) => measure(t, f, bold ? 700 : 500);
 

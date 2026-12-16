@@ -922,7 +922,7 @@ const ABOUT_DATA: Page = {
      {
       "t": "li",
       "k": [
-       "Directly measured portal pressure gradient and variceal hemorrhage in patients undergoing TIPS: bleeding occurred at {fact:pressure.lt-12-mmhg}. ",
+       "Directly measured portal pressure gradient and variceal hemorrhage in patients undergoing TIPS: bleeding occurred at {fact:psg.target}. ",
        {
         "t": "a",
         "p": {

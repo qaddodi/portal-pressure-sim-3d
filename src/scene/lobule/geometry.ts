@@ -10,6 +10,7 @@ import { lymphRuns, resampleRun, lyTaper } from './lymph.ts';
 import { RS0, SIN_NARROW, DUCT_R, AN_K } from './sizes.ts';
 import { SCREEN_DITHER_GLSL } from '../materials/shaders.ts';
 import { bendNetSteps } from './weld-bend.ts';
+import { clamp } from '../../shared/num.ts';
 
 export type P2 = [number, number];
 
@@ -59,7 +60,6 @@ export const TRIAD_D = 0.09, TRIAD_A = 0.98;
 export { RS0, SIN_NARROW, DUCT_R, AN_K };
 const TAU = Math.PI * 2;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 export function rng(seed: number): () => number { let q = seed >>> 0; return () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; }; }

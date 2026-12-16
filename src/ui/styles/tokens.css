@@ -459,6 +459,9 @@
   --albumin-ink: color-mix(in srgb, var(--albumin) 50%, var(--text));
   --site-k: 66%;
   --lens-k: 55%;
+  --tr-sv-ink: color-mix(in srgb, var(--tr-sv) 80%, var(--text));
+  --tr-smv-ink: color-mix(in srgb, var(--tr-smv) 50%, var(--text));
+  --tr-imv-ink: color-mix(in srgb, var(--tr-imv) 62%, var(--text));
   --tour-portal: #B8326F;
   --tour-sys: #3F7FCB;
   --collagen: rgb(237, 222, 186);
@@ -566,6 +569,9 @@
   --flow-reversed-ink: var(--flow-reversed);
   --albumin-ink: color-mix(in srgb, var(--albumin) 80%, var(--text));
   --lens-k: 60%;
+  --tr-sv-ink: color-mix(in srgb, var(--tr-sv) 62%, var(--text));
+  --tr-smv-ink: var(--tr-smv);
+  --tr-imv-ink: color-mix(in srgb, var(--tr-imv) 80%, var(--text));
   --tr-pv-ink: color-mix(in srgb, var(--tr-pv) 92%, var(--text));
   --tr-ppg-ink: var(--tr-ppg);
   --tr-hvpg-ink: color-mix(in srgb, var(--tr-hvpg) 70%, var(--text));
@@ -658,7 +664,7 @@
   --dop-face: #F1ECE2;
   --dop-head-rim: #FFFFFF;
   --dop-head-ink: #000000;
-  --vel-ink: 72%;
+  --vel-ink: 60%;
   --s1: #3987e5;
   --s2: #d95926;
   --s3: #199e70;
@@ -807,6 +813,10 @@
   --albumin-ink: color-mix(in srgb, var(--albumin) 38%, var(--text));
   --site-k: 55%;
   --lens-k: 40%;
+  --vel-ink: 40%;
+  --tr-sv-ink: color-mix(in srgb, var(--tr-sv) 62%, var(--text));
+  --tr-smv-ink: color-mix(in srgb, var(--tr-smv) 38%, var(--text));
+  --tr-imv-ink: color-mix(in srgb, var(--tr-imv) 50%, var(--text));
   --sv-hepatocyte-ink: color-mix(in srgb, var(--sv-hepatocyte) 63%, var(--text));
   --sv-hsc-ink: color-mix(in srgb, var(--sv-hsc) 68%, var(--text));
   --sv-disse-ink: color-mix(in srgb, var(--sv-disse) 69%, var(--text));

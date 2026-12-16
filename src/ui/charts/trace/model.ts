@@ -7,8 +7,8 @@ import { measure } from '../measure.ts';
 import { tickStep } from '../axes.ts';
 import { traceWhen } from '../../tests/copied/trace-labels.copied.js';
 import { READING_COLOUR } from '../plot/reading-colours.generated.js';
+import { clamp } from '../../../shared/num.ts';
 
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 /** The wedged pressure's colour on the charts that draw it against the portal pressure: READING_COLOUR's whvp, as everywhere else it is printed (L13; it wore the HVPG's violet, C-03 4 Dec). */
 export const WEDGE_C = READING_COLOUR.whvp;
 /** The HVPG's colour (the band between the WHVP and the FHVP, its row of readings): READING_COLOUR's hvpg. */

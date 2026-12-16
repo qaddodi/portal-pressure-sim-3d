@@ -6,8 +6,6 @@ let tabbed = true;
 let wired = false;
 /** The focus was last moved by Tab (not by a press). */
 export const focusByKeyboard = (): boolean => tabbed;
-/** Node tests: set the flag as a Tab (true) or a press (false) would. */
-export const setFocusByKeyboard = (on: boolean): void => { tabbed = on; };
 /** Listens once, on the window in the capture phase, before any key or press reaches a control. */
 export function wireTabNav(win: Pick<Window, 'addEventListener'> | null = typeof window === 'undefined' ? null : window): void {
   if (wired || !win) return;

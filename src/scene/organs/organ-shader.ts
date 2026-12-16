@@ -348,7 +348,6 @@ ${cutA ? 'varying float vCut;\n' : ''}void main() {
   if (vA * fade < ${PRE_DEPTH_MIN_FADE.toFixed(1)}) discard;
 ${cutA ? `  ${CUT_DISCARD}\n` : ''}  gl_FragColor = vec4(0.0);
 }`;
-export const ORGAN_PRE_FS = organPreFs(false);
 /** The flags the depth pass is made with (layer.ts, and the program stand-ins that compile it, materials/prototypes.ts: the same constant on both sides). */
 export const ORGAN_PRE_FLAGS = { colorWrite: false, depthWrite: true, transparent: true } as const;
 /** Every (esoA, cutA) pair a gut part's depth pass can be made for: the stand-ins compile each under the splash.

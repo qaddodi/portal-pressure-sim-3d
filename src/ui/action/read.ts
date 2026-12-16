@@ -13,6 +13,8 @@ import type { EngineFrame } from '../../engine/hales/host/protocol.d.ts';
 import type { HealthyRef } from '../../engine/store.ts';
 import type { Params } from './params.ts';
 import type { ViewId } from '../shell/views.ts';
+import { clamp } from '../../shared/num.ts';
+export { clamp };
 
 /** What a card reads from: a frame, the patient's parameters, the healthy reference, the lens, and the figure's view now (a verb that goes to a view hides itself while it is that view: snap.ts). */
 export interface Env { f: EngineFrame; p: Params; ref: HealthyRef | null; lens?: string; view?: ViewId }
@@ -36,7 +38,6 @@ export function fmtFlow(v: number): string {
   if (a > 0.0005 && a < 0.05) return v < 0 ? '−< 0.1' : '< 0.1';
   return fmt(v, 1);
 }
-export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const mm = (x: number) => fmt(x, x >= 9.95 ? 0 : 1);
 
 // ── a vessel's station: the portal vein names the confluence (labels read the same) ──

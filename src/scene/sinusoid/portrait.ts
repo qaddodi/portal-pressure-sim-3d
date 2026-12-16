@@ -4,6 +4,7 @@
 // (Mohammad 20 Nov 2026: a plane turned alone, inside the dive, "flips only the sinusoid, not the lobule"). Pure numbers, no GPU: tests/scene-sinusoid-portrait.test.ts.
 import { FILL } from '../camera/room.ts';
 import { SEED, kupfferClear } from './layout.ts';
+import { clamp } from '../../shared/num.ts';
 
 
 /** 2D's rule: a stage narrower than 0.95 of its height is a portrait stage (W < H * 0.95). */
@@ -21,7 +22,6 @@ export function xkFor(portrait: boolean): number {
   return kupfferClear(portrait ? XK.tall : XK.wide, SEED.nucDn);
 }
 
-const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 

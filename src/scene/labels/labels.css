@@ -103,7 +103,7 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 .cl[data-tone="ok"] { --c: var(--cl-ok); --c-ink: var(--cl-ok-ink); }
 .cl[data-tone="caution"] { --c: var(--cl-caution); --c-ink: var(--cl-caution-ink); }
 .cl[data-tone="danger"] { --c: var(--cl-danger); --c-ink: var(--cl-danger-ink); }
-.cl[data-tone="custom"] { --c: var(--cl-tone); --c-ink: color-mix(in srgb, var(--cl-tone) 78%, var(--cl-text)); }
+.cl[data-tone="custom"] { --c: var(--cl-tone); --c-ink: var(--cl-tone-ink, color-mix(in srgb, var(--cl-tone) 78%, var(--cl-text))); }   /* (the words wear the tone's ink twin, figure-cards.ts toneOf) */
 .cl[data-tone="note"] { --c: var(--cl-text); --c-ink: var(--cl-text); }
 .cl > * { opacity: 0; }
 .cl > small, .cl > b, .cl > span { line-height: 1; -webkit-text-stroke: var(--lb-halo-w) var(--lb-halo); paint-order: stroke fill; stroke-linejoin: round; }

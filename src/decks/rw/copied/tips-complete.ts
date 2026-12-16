@@ -369,7 +369,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "kicker": "Placing the stent",
    "site": "sin",
    "title": "After a TIPS, the gradient read is the PSG: portal vein minus IVC",
-   "line": "The catheter reads the portal pressure through the 8 mm stent, then the IVC pressure. For a variceal bleed the reference is {fact:pressure.lt-12-mmhg|pill}.",
+   "line": "The catheter reads the portal pressure through the 8 mm stent, then the IVC pressure. For a variceal bleed the reference is {fact:psg.target|pill}.",
    "notes": "Press Next to take the measurement. The HVPG is not used after a TIPS. AASLD 2024 does not require a nonselective beta-blocker after a TIPS once the " +
     "portosystemic gradient is below the variceal reference (stated for gastric varices). For ascites no gradient target is set: Baveno VIII judges the " +
     "response, with the smallest diameter that works. Earlier Baveno consensus, which Baveno VIII keeps, adds that the immediate reading can be changed by " +
@@ -377,7 +377,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
     "2024 adds that after a preemptive TIPS no further measures to prevent rebleeding are needed. Sources: Baveno VIII 6.5, 6.6; AASLD 2024.",
    "ask": [
     "After a TIPS placed for variceal bleeding, which gradient is read, and what is the reference?",
-    "The PSG, the portal vein pressure minus the IVC pressure: {fact:pressure.lt-12-mmhg}. It is not the HVPG, and not the pressure drop across the stent."
+    "The PSG, the portal vein pressure minus the IVC pressure: {fact:psg.target}. It is not the HVPG, and not the pressure drop across the stent."
    ]
   },
   {

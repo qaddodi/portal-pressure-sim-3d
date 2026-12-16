@@ -7,6 +7,7 @@
 // Everything here is pure geometry in the sinusoid's frame (µm; y down as 2D's, z toward the viewer): the scene (sinusoid3d.ts) puts it in the plane (y up) and gives it colours and shaders.
 import { MeshBuilder, Pacer, meshWork } from './cel3d.ts';
 import { SEED, nucAt } from '../sinusoid/layout.ts';
+import { clamp } from '../../shared/num.ts';
 
 /** The lumen's depth as a share of its half width (the same as sinusoid3d's Z.trough: tests/micro3d-wall.test.ts holds the two together). */
 export const TROUGH_K = 0.92;
@@ -25,7 +26,6 @@ export const WALL = {
   fadeFrom: 0.22,
 } as const;
 
-const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 /** What the wall reads of the host: the lumen's half width and the wall's outer face (µm from the axis), at x. */

@@ -219,8 +219,6 @@ export const splitTwinPatient = (): { frame: EngineFrame | null; params: unknown
 
 /** For tests: the state without the page. */
 export const splitDebug = (): { twin: boolean; building: boolean; job: boolean } => ({ twin: twin !== null, building, job: job !== null });
-/** For tests: the twin whose scene is being made in the idle slices, null with none. */
-export const splitPending = (): Twin | null => pending;
 
 /** The room the page's camera is fitted to while a twin is up (the right half of `room`), else `room`: what `roomIs` compares against. */
 export function splitMainRoom(room: Room): Room { return twin && !twin.disposed ? halveRoom(room).main : room; }

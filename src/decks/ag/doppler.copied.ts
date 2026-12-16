@@ -471,7 +471,8 @@ const DOPPLER_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Ascites back six months after TIPS",
    "line": "Left portal vein flow is hepatopetal again: the stent no longer draws flow out of the branch. The TIPS has stenosed, and the portosystemic gradient (PSG) has risen to {ppg}.",
-   "notes": "With a patent TIPS, flow in the intrahepatic portal branches is hepatofugal. Signs of TIPS stenosis besides the hepatopetal branch: a stent "
+   "notes": "With a patent TIPS, flow in the intrahepatic portal branches is hepatofugal. Signs of TIPS stenosis besides the hepatopetal branch (the conventional criteria, "
+     + "set on bare stents and varying with stent size): a stent "
      + "velocity <90 or {fact:velocity.gt-190-cms} at the proximal, mid or distal stent, a change of {fact:velocity.gt-50-cms} from the baseline study, and a "
      + "main portal vein velocity {fact:velocity.lt-30-cms}. Stenoses form mostly at the hepatic vein end, where a jet exceeds {fact:velocity.exceed-190-cms} "
      + "while velocity in the rest of the stent is low. TIPS venography with a portosystemic gradient is the definitive test for stenosis, and angioplasty or "

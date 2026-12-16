@@ -38,5 +38,3 @@ export function stepsOf(make: () => Generator<void, unknown, void>): () => boole
 export function* nothing(): Generator<void, void, void> { /* (nothing to make) */ }
 /** The caches not filled yet. */
 export const preparePending = (): number => queue.length;
-/** Fills them all now (a test standing in for the background). */
-export function prepareAll(): void { while (prepareStep()); }

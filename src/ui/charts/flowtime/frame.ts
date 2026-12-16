@@ -8,9 +8,9 @@ import { yOf, decOf } from '../plot/scales.ts';
 import { MINUTES, type FlowRef, clockTicks, cw, flowGeo, flowTimeFit, headLeft, lineValue, linesOf, legendOf, showsOf, startPlan, xAt, rxGap } from './model.ts';
 import type { FlowSeries, Geo, LineRow } from './model.ts';
 import { count } from '../../text/count.ts';
+import { clamp } from '../../../shared/num.ts';
 
 export const RX = RX0 as unknown as Record<string, [name: string, on: (params: unknown) => boolean, tone: string]>;
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const tokOf = (v: string) => v.replace(/^--/, '');
 
 export interface FlowSpec {

@@ -8,6 +8,7 @@ import { type Pore, CELL, KUP_HALF, SEED, UM, calloutPore, canaliculusAt, cellAt
 import { placeFenDisse } from './fen-place.copied.js';
 import { calloutOf } from './legend.ts';
 import { KUP_REACH, bordersHit, circlesHit, structuresOf, toPx } from './structures.ts';
+import { clamp } from '../../shared/num.ts';
 
 /** The sinusoid's lymph is the liver's own (the lobule's "Hepatic lymph"), not the whole body's lymph formed that the Fluid balance card totals.
  *  The short form stands only where no clean place holds the full one. */
@@ -74,7 +75,6 @@ export interface NamePlacement {
 
 /** The central vein's arrow, from its name to its tip (px, names.css .sv-end-arrow plus its gap). */
 const ARROW_PX = 36;
-const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** 2D's rule for when a name gets a leader: past LEAD_ON px from what it names, kept until it comes within LEAD_OFF (label-place.js). */
 export const LEAD_ON = 12, LEAD_OFF = 8;

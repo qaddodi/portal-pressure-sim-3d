@@ -8,6 +8,8 @@
 //
 // Units are the 2D figure's (x right, y DOWN, 1400 x 1000): the layer turns them to the scene with x3 / y3. Nothing here allocates once the buffers are made.
 import { x3, y3 } from '../frame2d.ts';
+import { clamp } from '../../shared/num.ts';
+export { clamp };
 
 export const JET_SEG = 24;                       // rings along the stream (25 rings)
 export const JET_RAD = 14;                       // sides of the stream (7 read as a faceted rod with a hexagonal cap: capture review of 94f3447)
@@ -51,7 +53,6 @@ export function makeJetBuffers(): JetBuffers {
   return { pos: new Float32Array(VERTS * 3), nor: new Float32Array(VERTS * 3), tang: new Float32Array(VERTS * 3), ik: new Float32Array(VERTS) };
 }
 
-export const clamp = (x: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, x));
 export const smooth = (e0: number, e1: number, x: number): number => { const u = clamp((x - e0) / (e1 - e0), 0, 1); return u * u * (3 - 2 * u); };
 const frac = (x: number): number => x - Math.floor(x);
 /** A fixed pseudo-random 0..1 for an integer (a drop's own size, side and phase never change). */

@@ -1022,7 +1022,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
      + "After treatment failure, bridge with a covered stent or balloon tamponade and consider a salvage TIPS in every patient, whatever the age, Child–Pugh "
      + "class or MELD score, case by case. Assess transplant candidacy at once. Sources: Baveno VIII 5.37.",
    "ask": [
-    "Put these in order: band ligation, octreotide, transfusion at {fact:hemoglobin.transfusionat-7-gdl}, ceftriaxone.",
+    "Put these in order: band ligation, octreotide, transfusion at {fact:hemoglobin.thresholdof-7-gdl}, ceftriaxone.",
     "Octreotide and ceftriaxone at once, transfusion as needed, band ligation {fact:endoscopy.within-12-hours}."
    ]
   }

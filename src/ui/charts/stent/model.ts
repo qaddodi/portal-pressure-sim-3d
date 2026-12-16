@@ -6,8 +6,8 @@ import { geomFix, geomOf, profileAt } from '../../../engine/hales/portal/stent-g
 import { STENT_SITES, STENT_SPANS, stentSite, dopplerK, edgeById } from '../../../engine/hales/portal/topology.js';
 import { stentTrace, makeTrace, TRACE_N } from '../../../engine/hales/portal/stent-trace.js';
 import { stentNormal as stentNormal2D, velPos as velPos2D } from '../../../scene/lenses/vel-normal.copied.js';
+import { clamp } from '../../../shared/num.ts';
 
-const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
 export { TRACE_N, makeTrace, smooth01, STENT_SPANS };
 

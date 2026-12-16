@@ -1,6 +1,6 @@
+import { clamp } from '../../shared/num.ts';
 // How the fibrosis grows (Plan 25b, Mohammad 22 Nov: "I want the fibrosis to grow organically in steps ... growing and falling back"): the collagen is painted once at full strength with an arrival time per pixel (collagen-tau.ts),
 // and each channel's growth p (septa, portal tracts, the central vein's cuff and ring) reveals the pixels whose arrival time it has passed. A change of fibrosis repaints nothing: p eases, the GPU shows more or less.
-const clamp = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x));
 
 /** The front's half width, in growth units. At GROW_RATE and 60 fps a pixel crosses its front in about three frames (1.5 / (2 H) x 2 / 60 = 0.38 of alpha a frame at most): a sweep the eye follows, never a pop. */
 export const GROW_H = 0.065;

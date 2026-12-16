@@ -125,9 +125,4 @@ export const notes = (id: string): void => {
   if (w) { try { w.opener = null; } catch { /* (a tab of another origin's rules) */ } return; }
   location.replace(url);
 };
-export const presenterView = (id: string, at = 0, slide: string | null = null): void => {
-  if (!canPresenterView()) return;
-  const ok = openPresenterView();
-  if (!ok) say(W.noNotesWindow, 'bad');
-  present(id, at, slide);
-};
+export const presenterView = (id: string, at = 0, s: string | null = null): void => { if (!canPresenterView()) return; if (!openPresenterView()) say(W.noNotesWindow, 'bad'); present(id, at, s); };

@@ -546,7 +546,8 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
    "title": "Doppler after TIPS",
    "line": "Findings that raise suspicion for stenosis: a stent velocity outside {fact:velocity.range-90-to-190-cms}, a main portal vein velocity " +
      "{fact:velocity.lt-30-cms}, or hepatopetal left portal vein flow. No one sign is reliable alone.",
-   "notes": "Interpret every TIPS Doppler against the baseline study. In a patent stent all three stent points read within the normal range, the main portal vein " +
+   "notes": "Interpret every TIPS Doppler against the baseline study. The {fact:velocity.range-90-to-190-cms} band is the conventional published criterion (McNaughton and Abu-Yousef, RadioGraphics 2011); " +
+    "it was set on bare stents and varies with the stent size. In a patent stent all three stent points read within the normal range, the main portal vein " +
     "velocity is higher than before, and the intrahepatic branches flow toward the stent. A change of {fact:velocity.gt-50-cms} in stent velocity also " +
     "suggests stenosis. In the table, the PV velocity column is the main portal vein velocity. The Doppler column draws the stent velocity over eight " +
     "seconds of breaths and beats, so its highest beat can pass the top of the {fact:velocity.range-90-to-190-cms} band: the band judges one peak reading " +

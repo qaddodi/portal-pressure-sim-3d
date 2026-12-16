@@ -66,3 +66,6 @@ count of unreviewed facts: that list, by key, is the reviewer's worklist.
 A record may also carry `status`, `source`, `quote`, `evidence` and `note`: the source the fact was read against, the words read, the evidence level the source prints (LoE, SoR, agreement) and the verdict.
 `status` is `verified`, `recite` (the number is right, the statement the app cites does not hold it), `partial`, `mismatch`, `unsourced` (no readable source; includes guidelines whose text could not be read) or
 `model` (the app's own band or default, not a clinical claim). The test prints the tally. Records for AASLD 2021/2024 and EASL 2018 facts need those texts; read them before marking such a fact `verified`.
+
+After 16 Dec 2026 (second pass) the AASLD 2021 and 2024 and EASL 2018 and 2016 texts were read, so most `unsourced` facts became `verified`. The AASLD and EASL copies were society-hosted PDFs of the published text, not the publisher page.
+The `recite` status is no longer in use: a wrong statement number is corrected in the table (`source.ref`) and the fact becomes `verified`.
