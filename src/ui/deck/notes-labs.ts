@@ -177,7 +177,7 @@ export function labsHTML(s: Slide, fp: Fp | null, said: ReadonlySet<string> = ne
 
 /** The labs table's type, pt (owner, 16 Dec: "MUCH BIGGER font" in the tables; the summary tables' sizes are PT in notes-table.ts):
  *  the words, the result's number, the heads in spaced capitals, a line under a name. */
-export const LABS_PT = { cell: 9, result: 11, head: 6.8, sub: 7 } as const;
+export const LABS_PT = { cell: 9, result: 10.6, head: 6.8, sub: 7.6 } as const;
 /** The labs' ruling and type on paper, under a scope: a rule above and below the table and a hairline under its head and each row (as a journal rules a table), the title in small spaced capitals
  *  over it, the test in the reading face's sans at the notes' small size, the result's number tabular and bold where it is flagged. No fill, no border box, no round or sharp corner. */
 export const labsCSS = (S: string): string => `

@@ -3,6 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
+import { TYPE } from '../src/ui/deck/notes-type.ts';
+import { LABS_PT } from '../src/ui/deck/notes-labs.ts';
 import { ARROW_GAP_MM, ARROW_PATH, ARROW_RATIO, COLUMN_MM, MEASURE_MM, PT, marksAsText, summaryTableHTML, summaryTableCSS } from '../src/ui/deck/notes-table.ts';
 import { readFileSync } from 'node:fs';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
@@ -186,6 +188,9 @@ test('a summary table is as wide as its content needs: its columns hold their wi
 
 test('a summary table is set large: its words at the body size, its arrows and dots much larger and heavy, on both sheets (owner, 16 Dec: "MUCH BIGGER font and bigger bolder arrows in these tables")', async () => {
   // (the sizes are one object, PT; the stylesheet and the planned column widths read it, and the iPhone sheet's tables are the same markup under the same stylesheet)
+  // (every type size a table sets is a step of the notes' scale, never its own: the sizes thread removed 7.4 pt)
+  const steps = new Set(Object.values(TYPE).map(parseFloat));
+  for (const [of, t] of [['PT', PT], ['LABS_PT', LABS_PT]] as const) for (const [k, v] of Object.entries(t)) if (k !== 'arrow') assert.ok(steps.has(v), `${of}.${k} ${v} pt is a step of the type scale`);
   assert.ok(PT.cell >= 10, `the words are 10 pt or more (${PT.cell})`);
   assert.ok(PT.head >= 7.2 && PT.site >= 6.6 && PT.note >= 7.2, 'the heads, the sites over their rows and the notes under a name are over 7 pt, never the 6 pt they were');
   assert.ok(PT.arrow >= 1.4 * PT.cell, `a mark is at least 1.4 times the words (${PT.arrow} pt)`);
