@@ -239,19 +239,19 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
   // (While a cell's number is not in yet its mark is not known: the key then names them all, the most it can need, so the card
   //  is measured at its tallest and never grows when the numbers arrive.)
   const waiting = rowModels.some((r) => r.cells.some((c) => c.kind === 'pend'));
-  const used = new Set<number>(waiting ? [-2, -1, 0, 1, 2] : []);
+  const used = new Set<number>(waiting ? [-1, 0, 1] : []);
   // (the colours a comparison table's arrows wear are the colours its key names: "Green better" over a table with no green arrow, and a dark arrow nothing explained, were the Day 8 faults
   //  of the 13 Dec review. While the numbers are not in, the key names every colour a column can wear, the most it can need, so the card never grows when they arrive.)
   const eff = new Set<string>(waiting && cols.some((k) => k !== 'pvFlow') ? ['good', 'bad'] : []);
   let neutral = waiting && cols.some((k) => neutralChange(k));
-  for (const r of rowModels) for (const c of r.cells) if (c.kind === 'dir') { used.add(c.arrow); if (c.eff) eff.add(c.eff); else if (rel && c.arrow !== 0) neutral = true; }
-  const dir = (n: number) => used.has(n), big = [dir(2) ? '↑↑' : '', dir(-2) ? '↓↓' : ''].filter(Boolean).join(' ');
+  for (const r of rowModels) for (const c of r.cells) if (c.kind === 'dir') { used.add(Math.sign(c.arrow)); if (c.eff) eff.add(c.eff); else if (rel && c.arrow !== 0) neutral = true; }
+  const dir = (n: number) => used.has(n);
   const against = perRow ? 'the row named under each' : refTitle;
   const upDown = (up: string, down: string) => [dir(1) ? up : '', dir(-1) ? down : ''].filter(Boolean).join(', ');
   // (the baseline is named once, after the first mark the key explains)
   const clauses = rel
-    ? [[upDown('↑ higher', '↓ lower'), ' than'], [big && `${big} a relative change of ≥40%`, ' from'], [dir(0) ? '• unchanged' : '', ' from']] as const
-    : [[upDown('↑ above normal', '↓ below'), ''], [big && `${big} past the red cut-off`, ''], [dir(0) ? '• within normal' : '', '']] as const;
+    ? [[upDown('↑ higher', '↓ lower'), ' than'], [dir(0) ? '• unchanged' : '', ' from']] as const
+    : [[upDown('↑ above normal', '↓ below'), ''], [dir(0) ? '• within normal' : '', '']] as const;
   let named = false;
   const parts = clauses.map(([text, join]) => {
     if (!text) return '';

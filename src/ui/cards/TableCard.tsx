@@ -17,10 +17,9 @@ import { chooseHeads, wrapFits, roomFits, HEAD_AIR_PX, slantPitch, slantHeight, 
 import { unitRuns, bandNeeds, bandFits } from './table-heads.ts';
 
 /** 2D's purpose-drawn arrow (styles `.pz-arr`): one arrow, two, or the level dash for a cell within normal. */
-export const Arrow = ({ n }: { n: number }) => {
-  const m = Math.abs(n);
-  return <span className={`pz-arr${n < 0 ? ' dn' : ''}${n === 0 ? ' zero' : ''}${m === 2 ? ' two' : ''}`} aria-hidden="true"><i className="pz-ag">{Array.from({ length: Math.max(1, m) }, (_, k) => <i key={k} />)}</i></span>;
-};
+export const Arrow = ({ n }: { n: number }) => (
+  <span className={`pz-arr${n < 0 ? ' dn' : ''}${n === 0 ? ' zero' : ''}`} aria-hidden="true"><i className="pz-ag"><i /></i></span>
+);
 const None = () => <span className="pz-nm" aria-hidden="true" />;
 /** A legend line with its symbols drawn as the table's own (2D withArrows): arrows, the dash and the ring. */
 /** `rated`: the table's cells are rated against normal (not against a row), so a legend arrow wears the colour its cells do: one arrow past normal amber, two past the red cut-off red, below and level quiet (the cells' `data-rate`). */

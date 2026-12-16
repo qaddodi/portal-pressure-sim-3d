@@ -35,8 +35,8 @@ import { textMm } from './notes-advance.ts';
  *  in the heaviest weight the PDF's symbols face has (the heavier stroke is the size). One source: the stylesheet below and the tests read these.) */
 /** How wide a mark prints, mm: its arrows (PT.arrow tall) side by side, or a dot. */
 const markMm = (n: number | string | null | undefined): number => {
-  const k = Math.min(2, Math.abs(Number(n)));
-  return k === 0 || !Number.isFinite(k) ? textMm('•', PT.cell * 1.7) : k * (PT.arrow * ARROW_RATIO * (25.4 / 72)) + (k - 1) * ARROW_GAP_MM;
+  const k = Math.min(1, Math.abs(Number(n)));
+  return k === 0 || !Number.isFinite(k) ? textMm('•', PT.cell * 1.7) : PT.arrow * ARROW_RATIO * (25.4 / 72);
 };
 export const PT = { cell: 10.6, head: 7.6, site: 6.8, note: 7.6, arrow: 15, ref: 10.6 } as const;
 /** A summary table's columns, mm: the row names as wide as the longest (LABEL_MAX_MM at most, where they wrap), each column of numbers as wide as its widest row leaves at most
@@ -182,7 +182,7 @@ export const summaryTableCSS = (S: string): string => `
   ${S} figure.tbl .labs { margin-top: 0; }
   ${S} .labs.tsum th[scope="row"] { vertical-align: top; padding-right: 3mm; }
   ${S} .labs.tsum .th-site { display: block; margin-bottom: .3mm; font-size: ${PT.site}pt; line-height: 1.2; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
-  ${S} .labs.tsum .tr { text-align: right; white-space: nowrap; padding-right: 2.4mm; font-variant-numeric: tabular-nums; }
+  ${S} .labs.tsum .tr { text-align: center; white-space: nowrap; padding-left: 1.2mm; padding-right: 1.2mm; font-variant-numeric: tabular-nums; }
   ${S} .labs.tsum thead tr.tu th { padding-top: 0; border-bottom: .5pt solid var(--ink); font-weight: 400; letter-spacing: 0; text-transform: none; }
   ${S} .labs.tsum thead tr:first-child th { border-bottom: 0; padding-bottom: .4mm; }
   ${S} .labs.tsum thead tr:only-child th { border-bottom: .5pt solid var(--ink); padding-bottom: 1.2mm; }
@@ -190,7 +190,7 @@ export const summaryTableCSS = (S: string): string => `
   /* (the normal ranges: the first row, in the label's soft ink, set apart from the patients by the table's ink rule under it) */
   ${S} .labs.tsum tr.nr :is(th, td) { color: var(--ink-2); }
   ${S} .labs.tsum tbody tr.nr + tr :is(th, td) { border-top: .5pt solid var(--ink); }
-  /* (the arrows are SVG shapes, PT.arrow tall, filled in the cell's colour (the tone is the .ta's); a double arrow's two stand ARROW_GAP_MM apart; a dot is a text mark, larger than the words) */
+  /* (the arrows are SVG shapes, PT.arrow tall, filled in the cell's colour (the tone is the .ta's); a dot is a text mark, larger than the words) */
   ${S} figure.tbl .ar { display: inline-block; height: ${PT.arrow}pt; width: ${(PT.arrow * ARROW_RATIO).toFixed(2)}pt; fill: currentColor; vertical-align: middle; }
   ${S} figure.tbl.pic .ar.ar + .ar { margin: 0 0 0 ${ARROW_GAP_MM}mm; }
   /* (a row of arrows is read across its middle: its name and its marks stand on the row's centre line, the reference row and the ranges on their top as before) */
@@ -208,6 +208,6 @@ export const summaryTableCSS = (S: string): string => `
   ${S} .labs.tsum [data-eff="good"] .ta { color: var(--ok); }
   ${S} .labs.tsum [data-eff="good"] .ta .ar { fill: none; }
   ${S} .labs.tsum [data-eff="good"] .ta .ar path { stroke-width: 1.35; }
-  ${S} .labs.tsum td .ls { text-align: right; }
+  ${S} .labs.tsum td .ls { text-align: center; }
   ${S} figure.tbl .pic-cap { margin-top: 1.6mm; }
 `;

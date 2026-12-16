@@ -17,7 +17,7 @@ export const oneArrow = (dir: 'up' | 'down', cls = ''): string =>
 export function markHTML(n: number | string | null | undefined, cls = ''): string {
   const k = Number(n);
   if (k === 0 || !Number.isFinite(k)) return k === 0 ? '•' : '';
-  return oneArrow(k > 0 ? 'up' : 'down', cls).repeat(Math.min(2, Math.abs(k)));
+  return oneArrow(k > 0 ? 'up' : 'down', cls);
 }
 /** A table's markup with its arrows said as the text arrows they stand for (↑ ↓), for a test or a reader of the words: the shapes carry no text. */
 export const marksAsText = (h: string): string => h.replace(/<svg class="ar up[^"]*"[\s\S]*?<\/svg>/g, '↑').replace(/<svg class="ar down[^"]*"[\s\S]*?<\/svg>/g, '↓');

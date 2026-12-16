@@ -186,7 +186,7 @@ function controlWords(ctl: Record<string, unknown>, results: TileResults, i: num
 }
 
 type TileResults = readonly ({ fp: TileFp; params?: unknown } | undefined)[];
-const ARROW: Readonly<Record<number, string>> = { 2: '↑↑', 1: '↑', 0: '•', [-1]: '↓', [-2]: '↓↓' };
+const ARROW: Readonly<Record<number, string>> = { 2: '↑', 1: '↑', 0: '•', [-1]: '↓', [-2]: '↓' };
 /** A table cell as the card shows it: a blank is the ring (not measurable, or the HVPG after a stent), a compared cell its arrow with the number the hover gives. */
 function cellText(c: Cell): string {
   switch (c.kind) {
