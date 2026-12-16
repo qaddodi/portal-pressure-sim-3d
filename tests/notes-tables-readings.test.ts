@@ -147,17 +147,17 @@ test('F2. a ○ is explained exactly where the table prints one, and means what 
 });
 
 test('F2. the printed table\'s key and its cells agree: every ○ it prints is in the key, every key symbol is printed', async () => {
-  const { summaryTableHTML } = await import('../src/ui/deck/notes-table.ts');
+  const { summaryTableHTML, marksAsText } = await import('../src/ui/deck/notes-table.ts');
   let printedTables = 0;
   for (const d of decks) {
     const fps = fpsOf(d);
     const at = (id: string) => fps[d.slides.findIndex((x) => x.id === id)] ?? null;
     const s = d.slides.find((x) => x.table?.of?.length);
     if (!s) continue;
-    const html = summaryTableHTML(d, [s], at, 1);
+    const html = marksAsText(summaryTableHTML(d, [s], at, 1));
     if (!html) continue;
     printedTables++;
-    const cap = /<span class="fk-name">([^<]*)<\/span>/.exec(html)?.[1] ?? '';
+    const cap = (/<span class="fk-name">([\s\S]*?)<\/span>/.exec(html)?.[1] ?? '').replace(/<[^>]+>/g, '');
     const body = html.replace(/<p class="pic-cap">[\s\S]*$/, '');
     const cells = [...body.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, '').trim());
     assert.equal(cap.includes('○'), cells.some((c) => c === '○'), `${d.id}: key ${cap.includes('○') ? 'lists' : 'omits'} ○, table ${cells.some((c) => c === '○') ? 'prints' : 'does not print'} one`);
@@ -349,7 +349,7 @@ test('TIPS complete prints the PSG number in the 8, 10 and 12 mm rows so the row
   const nums = ppg.map((c) => /<span class="n">([\d.]+)<\/span> <span class="ta">/.exec(c)?.[1]);
   assert.ok(nums.every(Boolean), `the PSG cell is the number, then the arrow: ${ppg.join(' | ')}`);
   assert.equal(new Set(nums).size >= 2, true, `the numbers tell the 8 mm and the 12 mm stents apart: ${nums.join(', ')}`);
-  for (const r of rows) for (const c of cellsOf(r[3]!).slice(1)) assert.doesNotMatch(c.replace(/<span class="ls">[^<]*<\/span>/, ''), /\d/, `the other columns stay arrows only: ${c}`);
+  for (const r of rows) for (const c of cellsOf(r[3]!).slice(1)) assert.doesNotMatch(c.replace(/<span class="ls">[^<]*<\/span>/, '').replace(/<svg[\s\S]*?<\/svg>/g, ''), /\d/, `the other columns stay arrows only: ${c}`);
   // (only a deck that names a column prints numbers: every other table's patient cells carry none, and a named column is one the table has)
   for (const { s: t, name } of tables) for (const k of t.table!.numbers ?? []) assert.ok((t.table!.cols ?? []).includes(k), `${name}: numbers names a column the table has (${k})`);
   assert.deepEqual(tables.filter((t) => t.s.table!.numbers).map((t) => t.name), ['tips-complete/summary'], 'one table asks for numbers');
