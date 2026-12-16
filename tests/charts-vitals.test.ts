@@ -216,3 +216,17 @@ test('a pressure inside its cut-off is not drawn in red; past it, the alarm ink 
   assert.notDeepEqual(v.color, pal.tok('mon-art'));
   assert.notDeepEqual(v.color, pal.tok('mon-alarm'));
 });
+
+test('the alarm arrow follows each vital\'s own definition: ▼ where a low value is the bad one, ▲ where a high one is, for every vital the card knows', async () => {
+  const { VITALS } = await import('../src/ui/tests/copied/vital-read.copied.js');
+  const { alarmArrow } = await import('../src/ui/charts/vitals/model.ts');
+  const pal = paletteOf('light' as never);
+  for (const def of VITALS as { id: string; k: string; low?: boolean }[]) {
+    const want = def.low ? '▼' : '▲';
+    assert.equal(alarmArrow(def.id), want, `${def.id} alarms ${def.low ? 'low' : 'high'}`);
+    const cell: Cell = { id: def.id, k: def.k, title: def.k, u: '', d: 0, v: 1, s: NaN, dia: NaN, bad: true };
+    const f = vitalsFrame({ cells: [cell], hold: false, rail: null, strip: null } as never, 360, pal);
+    assert.equal(words(f).find((t) => t.startsWith(def.k)), `${def.k} ${want}`, `${def.id} label`);
+  }
+  assert.equal(alarmArrow('co'), '▲', 'a high cardiac output is an up arrow');
+});

@@ -45,6 +45,8 @@ export const metricsOfFp = (fp: Record<string, unknown>) => ({
 export interface Cell { id: string; k: string; title: string; u: string; d: number; v: number; s: number; dia: number; bad: boolean }
 type Vital = (typeof VITALS)[number];
 const defOf = (id: string): Vital => VITALS.find((v: Vital) => v.id === id)!;
+/** The alarm's arrow: ▼ for a vital that alarms when it is low (its own definition's `low`), ▲ for one that alarms when it is high. Display only; the cut-offs are the definition's. */
+export const alarmArrow = (id: string): '▲' | '▼' => (defOf(id).low ? '▼' : '▲');
 
 /** The cells to print: each vital with the bottom bar's hold and hysteresis (`xs` keeps each vital's state between calls). With no metrics yet, the names alone. */
 export function vitalCells(m: unknown, ids: readonly string[], xs: Map<string, { v: Vital; cell?: Cell }>, running: boolean, now: number): Cell[] {
@@ -141,7 +143,7 @@ export function vitalsFrame(spec: VitalsSpec, w: number, pal: Palette): Frame {
   cells.forEach((c, i) => {
     const x = L.cols[i]!, by = y0 + 12 + 6 + big, col = ink(c.id), p = printed(c), sm = small(big);
     const rw = widthOf(c.id === 'map' && p.mean ? '888/88' : c.d ? '88.8' : '888', big, 700), nw = widthOf(p.main, big, 700), mw = p.mean ? widthOf(meanSlot(spec.paper === true), sm, 700) + 4 : 0;
-    const lbl = c.bad ? `${c.k} ${c.id === 'hr' ? '▲' : '▼'}` : c.k;
+    const lbl = c.bad ? `${c.k} ${alarmArrow(c.id)}` : c.k;
     shapes.push({ k: 'text', x, y: y0 + 12, s: lbl, size: 12, weight: 600, color: c.bad ? alarm : col === bright ? text : col, key: `k-${c.id}` });
     // the number stands in the room of the widest it can be, flush to its right edge, so the unit never moves as a reading changes;
     // an alarm is red digits and a red unit on the dark screen, no filled box (owner, 27 Nov, L5)
