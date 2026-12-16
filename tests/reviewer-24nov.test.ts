@@ -26,9 +26,9 @@ test('the contact sheet header says "1 slide" and wraps a long title inside the 
   assert.deepEqual(sheetHeaderLines('Outflow · 1 slide', 400, w), ['Outflow · 1 slide']);
 });
 
-test('the table legend names the units for the whole table and says what the double arrows are', () => {
+test('the table legend names the units for the whole table and says what the arrows are (single arrows only since d8cbed254)', () => {
   const m = tableModel({ cols: ['he', 'ppg'], asc: false, vs: 'first' } as never, [{ spec: { ref: true }, f: null, i: 0, title: 'Healthy', kicker: 'Reference' }] as never);
-  assert.match(m.legend, /relative change of ≥40%/); assert.ok(!/Top row/.test(m.legend));
+  assert.match(m.legend, /^↑ higher, ↓ lower than the baseline; • unchanged/); assert.ok(!/↑↑|↓↓|Top row/.test(m.legend));
   // (the units stand under the heads since 5 Dec 2026, his pick; what the HE index is stays in the legend)
   assert.ok(m.legend.includes("HE risk is the model's own index, 0 to 1, not a probability") && !m.legend.includes('Units:'), m.legend);
   assert.deepEqual(m.cols.map((c) => c.unit), ['index', 'mmHg']);

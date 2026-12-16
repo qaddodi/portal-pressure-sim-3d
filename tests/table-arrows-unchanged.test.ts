@@ -121,7 +121,7 @@ test('the legend still reads right with arrows only: the arrow key is as it was,
   const t = tables.find((x) => /^The HVPG rises only with sinusoidal/.test(x.s.title ?? ''));
   assert.ok(t, 'the Sites and causes summary table (the one Mohammad captured)');
   const sites = tableModel(t.s.table!, pendingRows(t.d, t.s));
-  assert.match(sites.legend, /^↑ above normal, ↓ below; • within normal(\. ○ [^.]+)?\.$/, 'single arrows only since d8cbed254, 16 Dec');
+  assert.match(sites.legend, /^↑ above normal, ↓ below(; a red ↑ is past the red cut-off)?; • within normal(\. ○ [^.]+)?\.$/, 'single arrows only since d8cbed254, 16 Dec');
   assert.deepEqual(sites.cols.map((c) => c.unit), [...sites.cols.filter((c) => !/^(saag|tp)$/.test(c.k)).map(() => 'mmHg'), ...sites.cols.filter((c) => /^(saag|tp)$/.test(c.k)).map(() => 'g/dL')], 'its pressures say mmHg, the SAAG and protein g/dL, under their heads');
 });
 
