@@ -315,11 +315,13 @@ export function widowLine(lines: readonly (readonly string[])[], max = 5): boole
  * handout.ts covers every kind of head: a one-word last line means a kind of head was left out of it).
  */
 export const HEAD_FLOOR_PT: Readonly<Record<string, number>> = { h2: 19, kick: 6.8, lbl: 6.8, from: 6.4, q: 8, key: 10.6 };
-export interface HeadFact { kind: string; text: string; pt: number; lines: number; lastWords: number; at: Rect }
+/** `lastWord`: the word alone on the last line (a long word alone, "decompensation", is a balanced break, not a stranded one: HEAD_LONE_MAX letters or fewer is a fault). */
+export const HEAD_LONE_MAX = 7;
+export interface HeadFact { kind: string; text: string; pt: number; lines: number; lastWords: number; lastWord?: string; at: Rect }
 export function headFaults(h: HeadFact, tol = 0.15): string[] {
   const out: string[] = [];
   const floor = HEAD_FLOOR_PT[h.kind];
   if (floor !== undefined && h.pt < floor - tol) out.push(`set at ${h.pt} pt, under the scale's ${floor} pt for a ${h.kind}`);
-  if (h.lines > 1 && h.lastWords === 1) out.push(`its last line is one word (${h.lines} lines)`);
+  if (h.lines > 1 && h.lastWords === 1 && (h.lastWord ?? '').replace(/[^\p{L}\p{N}]/gu, '').length <= HEAD_LONE_MAX) out.push(`its last line is one word (${h.lines} lines)`);
   return out;
 }

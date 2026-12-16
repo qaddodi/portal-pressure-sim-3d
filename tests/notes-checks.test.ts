@@ -159,7 +159,8 @@ test('rule 13: a head is set on the type scale and never ends its last line on o
   assert.deepEqual(headFaults(fact('q', 8.6)), []);
   assert.deepEqual(headFaults(fact('q', 12.7)), []);
   // (a head of two lines or more whose last line is a word alone is a fault; one line of one word is not)
-  assert.deepEqual(headFaults(fact('q', 9.8, 2, 1)), ['its last line is one word (2 lines)']);
+  assert.deepEqual(headFaults({ ...fact('q', 9.8, 2, 1), lastWord: 'misses?' }), ['its last line is one word (2 lines)']);
+  assert.deepEqual(headFaults({ ...fact('h2', 19, 2, 1), lastWord: 'decompensation' }), [], 'a long word alone is a balanced break');
   assert.deepEqual(headFaults(fact('h2', 19, 1, 1)), []);
   assert.deepEqual(headFaults(fact('h2', 19, 3, 2)), []);
 });
