@@ -137,3 +137,5 @@
 
 /* (its figures are tabular, so a changing digit moves nothing: `data-tnum` on the element, numbers.css's one attribute rule) */
 }
+
+.ir-try { padding-top: var(--sp-2); border-top: 1px solid var(--hairline); }
