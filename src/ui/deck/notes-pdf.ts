@@ -108,6 +108,7 @@ export async function notesPdf(
     }
     await turn.rest();
     await fonts.embed();
+    env.progress(1, 'Opening the PDF…');
     env.stats?.(total);
     return closePdf(pdf, pagesId, pages, title);
   } finally { fadeAway(frame, D_SMALL, EASE_ARRIVE, (fn, ms) => clock.afterReal(fn, ms, 'notes-pdf'))(); }   // (the frame is hidden: nothing is seen go)

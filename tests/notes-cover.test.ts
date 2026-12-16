@@ -44,5 +44,7 @@ test('the cover\'s column and bar are the sheet\'s: the same width, height and s
   assert.match(rule('html[data-page="notes"] #boot .boot-prog'), new RegExp(`width: ${barW}px`));
   assert.match(rule('html[data-page="notes"] #boot .boot-bar'), /height: 4px/);
   assert.match(rule('html[data-page="notes"] #boot .boot-bar b'), new RegExp(`scaleX\\(${String(opening / 2).replace(/^0/, '').replace('.', '\\.')}\\)`), 'it stands where the sheet\'s bar starts');
+  assert.match(rule('html[data-page="notes"] #boot.done'), /transition: none/, 'the cover hands off to the sheet without a fade that shows two bars at once');
+  assert.match(rule('html[data-page="notes"] #boot.done .boot-in'), /transform: none/, 'the cover does not slide off the sheet while handing over');
   assert.match(rule('html[data-page="notes"] .nf-sheet'), /animation: none/, 'the sheet does not fade in under a cover of its own look');
 });

@@ -59,6 +59,8 @@ export interface RunEnv {
 export interface Run {
   /** the reader closed the sheet (Cancel, or after Open the notes) */
   close(): void;
+  /** advance the same bar and percentage readout monotonically (0..1) with optional status words */
+  progress?(p: number, words?: string): void;
 }
 
 /** The bar's share for the talk's opening, and where it stands once the figures are in and the notes are being laid out. */
@@ -76,7 +78,8 @@ const CSS = `
 .nf-say { margin: 0; min-height: 2.9em; font-size: 15px; line-height: 1.45; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .nf-stage { width: ${BAR_W}px; max-width: 100%; padding: 6px 0 10px; }
 .nf-track { height: 4px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--text) 12%, transparent); }
-.nf-fill { height: 100%; border-radius: 2px; background: var(--text); transform-origin: 0 50%; transform: scaleX(0); transition: transform var(--d-small) var(--ease-arrive); }
+.nf-fill { height: 100%; border-radius: 2px; background: var(--text); transform-origin: 0 50%; transform: scaleX(0); transition: transform 280ms var(--ease-arrive); }
+.nf-pct { margin: 8px 0 0; font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--text-2); font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
 .nf-acts { display: flex; justify-content: center; } .nf-btn + .nf-btn { margin-inline-start: 10px; }
 .nf-btn { min-height: 44px; padding: 0 20px; border-radius: var(--r-control); border: 0; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
   background: var(--text); color: var(--bg); }
@@ -113,10 +116,10 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
   const title = el(doc, 'h2', 'nf-title', FIG_WORDS.title); title.id = 'nf-title';
   const say = el(doc, 'p', 'nf-say', FIG_WORDS.opening); say.setAttribute('aria-live', 'polite');
   // (the progress bar: how far the notes have got, never the figures themselves; it eases along by its transform, and gives its height back, easing, only when a talk has no figure; fade.tsx)
-  const stage = el(doc, 'div', 'nf-stage'), track = el(doc, 'div', 'nf-track'), fill = el(doc, 'div', 'nf-fill');
+  const stage = el(doc, 'div', 'nf-stage'), track = el(doc, 'div', 'nf-track'), fill = el(doc, 'div', 'nf-fill'), pct = el(doc, 'p', 'nf-pct', '6%');
   fill.setAttribute('role', 'progressbar'); fill.setAttribute('aria-labelledby', 'nf-title'); fill.setAttribute('aria-valuemin', '0'); fill.setAttribute('aria-valuemax', '100');
   fade(stage, true, 'y');
-  track.append(fill); stage.append(track);
+  track.append(fill); stage.append(track, pct);
   const acts = el(doc, 'div', 'nf-acts'), cancel = el(doc, 'button', 'nf-btn nf-quiet'), go = el(doc, 'button', 'nf-btn');
   // (Open the notes comes in once the figures are drawn, its room easing open as Cancel's gives way; fade.tsx)
   cancel.append(el(doc, 'span', 'fade-in', env.auto ? FIG_WORDS.skip : FIG_WORDS.cancel)); fade(cancel, true, 'x');
@@ -128,12 +131,16 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
   doc.body.append(sheet);
 
   const figures = new Map<string, string>();
-  let asks: FigureAsk[] = [], drawn = 0, stopped = false, closed = false;
+  let asks: FigureAsk[] = [], drawn = 0, stopped = false, closed = false, high = 0;
   const after = (fn: () => void, ms: number): unknown => clock.afterReal(fn, ms, 'notes-figures');
-  /** the bar at `p` (0..1): its transform only, eased by the sheet's own transition */
+  /** the bar at `p` (0..1): monotonic, its transform only, eased by the sheet's own transition, with tabular % readout */
   const bar = (p: number): void => {
-    const v = Math.max(0, Math.min(1, p));
-    fill.style.transform = `scaleX(${v.toFixed(3)})`; fill.setAttribute('aria-valuenow', String(Math.round(v * 100)));
+    const v = Math.max(high, Math.max(0, Math.min(1, p)));
+    high = v;
+    const n = Math.round(v * 100);
+    fill.style.transform = `scaleX(${v.toFixed(3)})`;
+    fill.setAttribute('aria-valuenow', String(n));
+    pct.textContent = `${n}%`;
   };
   bar(OPENING_SHARE / 2);
   const finish = (words: string): void => {
@@ -186,5 +193,11 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
       finish(FIG_WORDS.failed);
     });
   }, () => { if (!closed) { if (!env.auto) close(); gone?.('no-talk'); } });
-  return { close };
+  return {
+    close,
+    progress: (p: number, words?: string) => {
+      if (words !== undefined) say.textContent = words;
+      bar(p);
+    },
+  };
 }

@@ -156,11 +156,14 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
     const pdf = tab ? import('../notes-pdf.ts').then((m) => m.openNotesPdf(deck, win, figures, { progress: pdfProgress })) : Promise.resolve(false);
     void pdf.then((made) => (made ? undefined : page())).catch((e: unknown) => say(why(e)));
   }, () => say(W.notFound));
-  /** the PDF's progress, on the sheet's own line and bar: from where the notes were laid out (the bar's share 0.94) to the end */
+  /** the PDF's progress, on the sheet's own line, bar and % readout: from where the notes were laid out (0.94) to 100% */
   const pdfProgress = (done: number, words: string): void => {
-    const line = doc.querySelector('.nf-say'), fill = doc.querySelector<HTMLElement>('.nf-fill');
+    const p = 0.94 + 0.06 * Math.min(1, Math.max(0, done));
+    if (run.progress) { run.progress(p, words); return; }
+    const line = doc.querySelector('.nf-say'), fill = doc.querySelector<HTMLElement>('.nf-fill'), pct = doc.querySelector('.nf-pct');
     if (line) line.textContent = words;
-    if (fill) fill.style.transform = `scaleX(${(0.94 + 0.06 * Math.min(1, Math.max(0, done))).toFixed(3)})`;
+    if (fill) { fill.style.transform = `scaleX(${p.toFixed(3)})`; fill.setAttribute('aria-valuenow', String(Math.round(p * 100))); }
+    if (pct) pct.textContent = `${Math.round(p * 100)}%`;
   };
   /** a failure, said on the sheet (its words line), with the way back */
   const say = (words: string): void => {
