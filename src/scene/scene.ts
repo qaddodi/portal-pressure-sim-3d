@@ -332,6 +332,8 @@ export class CelScene {
   readonly ambientIds = new Set<string>();
   /** The last update asked for frames only because the flow marks (and the cells riding them) go round: the clock draws such frames at the ambient rate. */
   ambientOnly = false;
+  /** The pace the last ambient-only update asks at, frames a second (0: the clock's ambient pace). The Lobule and the Sinusoid, whose traffic is steady, ask for MICRO_AMBIENT_FPS. */
+  ambientFps = 0;
   lastGrow = -1;
   readonly grownIds: readonly string[] = NETWORK.filter((v) => v.kind === 'liver' && stageOf(v.id)).map((v) => v.id);
 

@@ -171,6 +171,10 @@ interface Flat {
   endShown: [number, number];
   dive: number | null;
   lifeTime: number;
+  /** The last update moved only the blood going round (SinusoidView.trafficOnly). */
+  readonly trafficOnly: boolean;
+  /** The last update moved anything at all (SinusoidView.moved). */
+  readonly moved: boolean;
   readonly pxPerUm: number;
   look: LookId;
   spriteCount: number;
@@ -372,6 +376,7 @@ export class Sinusoid3D {
     const f = this.flat;
     const changed = on !== this.on;
     this.on = on;
+    this.traffic = false;
     const shown = force || (on && f.isVisible);
     // (paused, the blood stands still: the red cells and the albumin stop with the simulation, Mohammad 20 Nov 2026; `rate` is the scene's one eased pause/play rate, so they ease to a stop and back up)
     f.trafficSpeed = Math.min(1, Math.max(0, rate)) * (on ? PACE : 1);
@@ -395,31 +400,43 @@ export class Sinusoid3D {
     //  caught up in the background slot, a piece a step, never all in one frame: the first shown frame was 11.5 ms in node, iPhone ?perf at 6425ffe6 "sinusoid 3d update 20".
     //  A dive that sees it before the slot is done builds the rest here, as before)
     if (!force && this.fade.value <= 0 && this.keyedDue(P)) { this.askCatchUp(); return changed; }
+    let built = changed || d != null || this.tailGen != null || this.wallGen != null || this.poreGen != null;   // (anything made in this frame is a change the picture waits for, not traffic)
     const key = shapeKey(S, f.geo.xk);
-    if (key !== this.builtKey) { this.builtKey = key; this.tailKey = tailKey(S); this.tailGen = null; this.buildTail(); this.kupT = Number.NaN; this.stepLife(true); this.gapKey = -1; }
-    else if (tailKey(S) !== this.tailKey) { this.tailKey = tailKey(S); this.tailGen = null; this.buildTail(); }
+    if (key !== this.builtKey) { built = true; this.builtKey = key; this.tailKey = tailKey(S); this.tailGen = null; this.buildTail(); this.kupT = Number.NaN; this.stepLife(true); this.gapKey = -1; }
+    else if (tailKey(S) !== this.tailKey) { built = true; this.tailKey = tailKey(S); this.tailGen = null; this.buildTail(); }
     else if (this.tailGen) { while (!this.tailGen.next().done); this.tailGen = null; }   // (what the background catch-up had still to build)
     if (upTo < 2) return changed;   // (the idle priming does one piece a step, `upTo` 1..4: each piece is keyed, so the next call skips what is done and nothing is built twice)
     // (the colours are the palette's: the stellate cell's activation tints only the stellate cell, `colourHsc`; before, an activation different from the one the idle priming saw repainted the whole wall's
     //  per-vertex colours inside the first shown frame, 8 ms on a laptop, 100 ms and more on an iPhone)
     if (this.wallGen) { while (!this.wallGen.next().done); this.wallGen = null; }   // (what the background catch-up had still to paint)
     const lk = this.lookOf(P);
-    if (lk !== this.lookKey) { this.lookKey = lk; this.look = f.look; this.hscKey = -1; this.colour(P); }
-    else if (this.wallOf(P) !== this.wallKey) { this.lastPal = P; this.wallKey = this.wallOf(P); this.paintWall(); }   // (the catch-up's colours left the wall to a step of its own)
+    if (lk !== this.lookKey) { built = true; this.lookKey = lk; this.look = f.look; this.hscKey = -1; this.colour(P); }
+    else if (this.wallOf(P) !== this.wallKey) { built = true; this.lastPal = P; this.wallKey = this.wallOf(P); this.paintWall(); }   // (the catch-up's colours left the wall to a step of its own)
     if (upTo < 3) return changed;
     const ak = q(S.act);
-    if (ak !== this.hscKey) { this.hscKey = ak; this.colourHsc(P, S.act); }
+    if (ak !== this.hscKey) { built = true; this.hscKey = ak; this.colourHsc(P, S.act); }
     if (upTo < 4) return changed;
     if (this.poreGen) { while (!this.poreGen.next().done); this.poreGen = null; }   // (the pores the background catch-up was still boring)
+    const gap = this.gapKey;
     this.stepPores(S.por);
+    if (this.gapKey !== gap) built = true;
     this.stepLife();
     this.stepAlbumin();
     this.stepRbc();
     this.stepWashAndHaze(P);
     this.stepArrows(P);
     this.bm.setOpacity(clamp(S.bm, 0, 1) * (dark ? 0.6 : 0.8));
-    return true;
+    this.traffic = !built && f.trafficOnly && this.fade.value >= 1;
+    // (everything this scene draws follows the flat view's state, its dive or what was built just now: with none of them moving, nothing changed,
+    //  and a paused figure asks for no frame; it asked for one every tick before)
+    return built || f.moved;
   }
+  private traffic = false;
+  /**
+   * True when the last update moved only the blood going round and the cells' slow sway: nothing was built, the state is at rest and no dive is on.
+   * That motion never ends and no picture waits for it.
+   */
+  get trafficOnly(): boolean { return this.traffic; }
 
   private palOf(dark: boolean): Pal { return this.flat.pal.palette(dark) as unknown as Pal; }
   private wallOf(P: Pal): string { return `${P.cEndo.join(',')}|${P.cEndoS.join(',')}`; }
