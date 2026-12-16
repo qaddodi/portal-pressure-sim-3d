@@ -207,6 +207,10 @@ export const TOKENS = {
     //  and the page, lightness only, hue kept; review COL-04. site-k: the level name in a slide's kicker, pill and tab, --site toward the text;
     //  lens-k: a lens's name in a slide's words, lensTone toward the text; tests/lens-words-contrast.test.ts)
     'albumin-ink': 'color-mix(in srgb, var(--albumin) 50%, var(--text))', 'site-k': '66%', 'lens-k': '55%',
+    // (the spleen, the mesenteric and the inferior mesenteric station colours as words, a figure card's custom tone: each as much of its colour as clears 4.5:1, review run-time inks)
+    'tr-sv-ink': 'color-mix(in srgb, var(--tr-sv) 80%, var(--text))',
+    'tr-smv-ink': 'color-mix(in srgb, var(--tr-smv) 50%, var(--text))',
+    'tr-imv-ink': 'color-mix(in srgb, var(--tr-imv) 62%, var(--text))',
     // guided tour: portal and systemic sides
     'tour-portal': '#B8326F', 'tour-sys': '#3F7FCB',
     // lobule art (canvas): tract, congestion, nutmeg, acinar zone fills, cells, lymph, albumin beads, collagen
@@ -259,7 +263,10 @@ export const TOKENS = {
     'bg': '#DDD0B9',
     'flow-reversed-ink': 'color-mix(in srgb, var(--flow-reversed) 45%, var(--text))',   // (Oat's ground is darker: 4.6:1 on its darkest card at 45 %. ST-3, 3A)
     // (Oat's cards are the darkest: the same words take a bigger step)
-    'albumin-ink': 'color-mix(in srgb, var(--albumin) 38%, var(--text))', 'site-k': '55%', 'lens-k': '40%',
+    'albumin-ink': 'color-mix(in srgb, var(--albumin) 38%, var(--text))', 'site-k': '55%', 'lens-k': '40%', 'vel-ink': '40%',
+    'tr-sv-ink': 'color-mix(in srgb, var(--tr-sv) 62%, var(--text))',
+    'tr-smv-ink': 'color-mix(in srgb, var(--tr-smv) 38%, var(--text))',
+    'tr-imv-ink': 'color-mix(in srgb, var(--tr-imv) 50%, var(--text))',
     // (Oat's cards are darker still for the sinusoid's names: their twins take a third of the text colour, 3A)
     'sv-hepatocyte-ink': 'color-mix(in srgb, var(--sv-hepatocyte) 63%, var(--text))',
     'sv-hsc-ink': 'color-mix(in srgb, var(--sv-hsc) 68%, var(--text))',
@@ -354,6 +361,7 @@ export const TOKENS = {
     'flow-reversed-ink': 'var(--flow-reversed)',   // (6.8:1 on the dark ground already: the same orange)
     // (the dark looks: the colour's own light; a step toward the text where a lens colour is dim, oxygen 4.97:1 on surface-3)
     'albumin-ink': 'color-mix(in srgb, var(--albumin) 80%, var(--text))', 'lens-k': '60%',
+    'tr-sv-ink': 'color-mix(in srgb, var(--tr-sv) 62%, var(--text))', 'tr-smv-ink': 'var(--tr-smv)', 'tr-imv-ink': 'color-mix(in srgb, var(--tr-imv) 80%, var(--text))',
     'tr-pv-ink': 'color-mix(in srgb, var(--tr-pv) 92%, var(--text))', 'tr-ppg-ink': 'var(--tr-ppg)', 'tr-hvpg-ink': 'color-mix(in srgb, var(--tr-hvpg) 70%, var(--text))', 'tr-wedge-ink': 'var(--tr-wedge)', 'tr-sin-ink': 'var(--tr-sin)', 'tr-hv-ink': 'var(--tr-hv)', 'tr-ra-ink': 'var(--tr-ra)', 'tr-ivc-ink': 'var(--tr-ivc)', 'tr-var-ink': 'var(--tr-var)', 'tr-cav-ink': 'var(--tr-cav)', 'tr-scler-ink': 'var(--tr-scler)',   // (the dark looks' traces are already light enough to read as words)
     'critical-ink': 'color-mix(in srgb, var(--critical) 75%, var(--text))',   // (ST-5: 4.2:1 on Dark's raised card, surface-3, at 12 %; 4.7 at 25)
     // lens ramps for a dark ground (visual-style C1): the light looks' ramps fall to dark ends that sink into the ground (a 30 mmHg vessel was 1.41:1).
@@ -382,7 +390,7 @@ export const TOKENS = {
     'organ-body': '#262421', 'organ-body-line': '#3A3733',
     'organ-liver': '#A88C82', 'organ-spleen': '#93889A', 'organ-gut': '#ac9289', 'organ-stomach': '#A99088', 'organ-heart': '#AE8387',
     'organ-kidney': '#A07E8E', 'organ-lung': '#6E7A8C', 'organ-pancreas': '#AFA286', 'organ-gb': '#8C9A7E', 'organ-aorta': '#6E6470', 'organ-a': '.3', 'organ-tint': '20%', 'diaphragm': '#9C8C84',
-    'artery': '#E4606C', 'artery-wall-k': '.5', 'casing-rgb': '14 11 9', 'casing-a': '.3', 'vessel-casing': 'rgb(var(--casing-rgb) / var(--casing-a))', 'ascites': '#F0C67A', 'ascites-a': '.24', 'stage-grid': 'rgba(255, 240, 220, .05)', 'leader': 'rgba(236, 228, 214, .42)', 'vein-portal': 'var(--tour-portal)', 'vein-systemic': 'var(--tour-sys)', 'arrow-ink': 'rgba(238, 235, 229, .82)', 'label-halo': 'rgba(26, 25, 23, .9)', 'label-panel': 'rgba(26, 25, 23, .72)', 'doppler': '#3EE0A5', 'dop-glow': '#F4F6FF', 'dop-face': '#F1ECE2', 'dop-head-rim': '#FFFFFF', 'dop-head-ink': '#000000', 'vel-ink': '72%',
+    'artery': '#E4606C', 'artery-wall-k': '.5', 'casing-rgb': '14 11 9', 'casing-a': '.3', 'vessel-casing': 'rgb(var(--casing-rgb) / var(--casing-a))', 'ascites': '#F0C67A', 'ascites-a': '.24', 'stage-grid': 'rgba(255, 240, 220, .05)', 'leader': 'rgba(236, 228, 214, .42)', 'vein-portal': 'var(--tour-portal)', 'vein-systemic': 'var(--tour-sys)', 'arrow-ink': 'rgba(238, 235, 229, .82)', 'label-halo': 'rgba(26, 25, 23, .9)', 'label-panel': 'rgba(26, 25, 23, .72)', 'doppler': '#3EE0A5', 'dop-glow': '#F4F6FF', 'dop-face': '#F1ECE2', 'dop-head-rim': '#FFFFFF', 'dop-head-ink': '#000000', 'vel-ink': '60%',
     's1': '#3987e5', 's2': '#d95926', 's3': '#199e70', 's4': '#c98500', 's5': '#d55181', 's6': '#17A317', 's7': '#9085e9', 's8': '#e66767',
     'grid': '#2B2926', 'axis': '#4A4641',
     'tr-pv': DARK_TRACE.pv, 'tr-ppg': '#FFD166', 'tr-hvpg': '#8466E8', 'tr-wedge': DARK_TRACE.wedge, 'tr-sin': '#DA7EDD', 'tr-hv': DARK_TRACE.hv, 'tr-ra': '#B7B1A8', 'tr-ivc': DARK_TRACE.ivc, 'tr-var': '#F28A56', 'tr-cav': '#A9CC55', 'tr-sv': 'var(--origin-spleen)', 'tr-smv': 'var(--origin-smv)', 'tr-imv': 'var(--origin-imv)', 'tr-scler': '#B7C2D4',

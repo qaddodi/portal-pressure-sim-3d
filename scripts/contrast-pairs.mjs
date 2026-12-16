@@ -57,7 +57,7 @@ export function resolve(value, vars, depth = 0) {
     const [a, b] = args(mix[1]);
     if (!a || !b) return null;
     // (a share can be a look token, `var(--site-k)` = 66%, so a word whose mix is written once reads each look's own number)
-    const share = (s) => s.replace(/\s+var\(\s*--([\w-]+)\s*\)$/, (m, k) => (/^[\d.]+%$/.test(vars[k] ?? '') ? ` ${vars[k]}` : m));
+    const share = (s) => s.replace(/\s+var\(\s*--([\w-]+)\s*(?:,\s*([\d.]+%)\s*)?\)$/, (m, k, fb) => (/^[\d.]+%$/.test(vars[k] ?? '') ? ` ${vars[k]}` : fb ? ` ${fb}` : m));
     const part = (s) => { const m = /^([\s\S]+?)\s+([\d.]+)%$/.exec(share(s)); return m ? [m[1], +m[2] / 100] : [s, null]; };
     const [ca, pa] = part(a), [cb, pb] = part(b);
     const p = pa ?? (pb == null ? 0.5 : 1 - pb);
@@ -110,6 +110,26 @@ export function colours(name, vars, scoped) {
 /** An ink a component sheet only ever sets to one of the on-a-fill inks (`--na-own-ink: var(--on-straw)`): it is words on that fill too, judged where `on-straw` is judged (ON_A_FILL). */
 export const aliasOfFill = (ink, scoped) => !!scoped[ink]?.length && scoped[ink].every((v) => { const m = /^var\(\s*--([\w-]+)\s*\)$/.exec(v); return !!m && m[1] in ON_A_FILL; });
 
+/**
+ * The inks that are set at run time, each with every value it can be set to in one look (16 Dec review, the three that were "unjudged"). A word that wears one is judged on the worst of them:
+ *  c-ink   a figure card's custom tone as words: the ink twin of every station colour (`--tr-*`: toneOf in scene/labels/figure-cards.ts reads `--tr-<tone>-ink`) and the accent's;
+ *  vc      a printed number's series ink, `var(--tr-x-ink)` for every series of the charts' table (ui/text/series-tone.ts);
+ *  lb-vtint a stent point's number tinted by its velocity (scene/labels/stent-reads.ts pointTint): swept over the velocity lens's whole ramp against several normal ranges.
+ * An ink a new station or series adds without a twin that clears 4.5:1 fails here.
+ */
+export async function runtimeInks(look, vars) {
+  const { READING_COLOUR } = await import('../src/ui/charts/plot/reading-colours.generated.js');
+  const { pointTint } = await import('../src/scene/labels/stent-reads.ts');
+  const trs = Object.keys(vars).filter((k) => /^tr-[a-z]+$/.test(k));
+  const tints = [];
+  for (let vel = 0; vel <= 200; vel += 4) for (const nv of [[10, 40], [20, 60], [30, 100], [5, 15]]) { const t = pointTint(vel, nv, look); if (t) tints.push(t); }
+  return {
+    'c-ink': [...trs.map((t) => (`${t}-ink` in vars ? `var(--${t}-ink)` : `var(--${t})`)), 'var(--accent-ink)'],
+    vc: [...new Set(Object.values(READING_COLOUR))].map((t) => `var(${t}-ink)`),
+    'lb-vtint': tints,
+  };
+}
+
 /** Every ink on every ground in every look: { rows: [{ look, ink, ground, ratio }], unread: [look ink] }. */
 export async function contrastPairs(root = '.') {
   const files = execFileSync('git', ['ls-files', 'src/*.css', 'src/**/*.css'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
@@ -123,8 +143,10 @@ export async function contrastPairs(root = '.') {
     const tokens = Object.fromEntries(Object.entries(tokensOfLook(look)).filter(([, v]) => v != null));
     // (the inks the code writes from a look get the setters' own values, so a component rule that reads one, `--c-ink: var(--cl-hv-ink)`, resolves)
     const vars = { ...base, ...tokens, ...Object.fromEntries(Object.entries({ ...lookVars(look, {}), ...cathLook(look) }).map(([k, v]) => [k.slice(2), v])), 'cc-ink': tokens[CAPTION_INK] };
+    const runtime = await runtimeInks(look, vars);
     for (const ink of inks.filter((k) => !(k in ON_A_FILL) && !aliasOfFill(k, scoped))) {
-      const { found, lost } = colours(ink, vars, scoped);
+      let { found, lost } = colours(ink, vars, scoped);
+      if (runtime[ink]) { const rt = runtime[ink].map((v) => resolve(v, vars)); found = [...(ink === 'c-ink' ? found : []), ...rt.filter(Boolean)]; lost = rt.filter((c) => !c).length; }
       if (!found.length || lost) { unread.push(`${look} ${ink}`); if (!found.length) continue; }
       for (const g of ON_OWN_GROUND[ink] ? [ON_OWN_GROUND[ink]] : GROUNDS) {
         const bg = resolve(`var(--${g})`, vars);

@@ -972,6 +972,7 @@ export class FigureCards {
       const tone = toneOf(c.tone);
       if (lead.root.dataset.tone !== tone.attr) restyle(lead.root, () => { lead.root.dataset.tone = tone.attr; }, was);
       if (tone.css) lead.root.style.setProperty('--cl-tone', tone.css); else lead.root.style.removeProperty('--cl-tone');
+      if (tone.ink) lead.root.style.setProperty('--cl-tone-ink', tone.ink); else lead.root.style.removeProperty('--cl-tone-ink');
     }
   }
 
@@ -1031,8 +1032,14 @@ export class FigureCards {
           r.card.text = text; r.look = look;
           r.card.k.textContent = k; r.card.n.textContent = n; r.card.u.textContent = u;
           r.card.root.dataset.tone = step ? 'free' : tone.attr;
-          if (step) r.root.style.setProperty('--cl-tone', 'var(--text)');
-          else if (tone.css) r.card.root.style.setProperty('--cl-tone', tone.css); else r.card.root.style.removeProperty('--cl-tone');
+          if (step) { r.root.style.setProperty('--cl-tone', 'var(--text)'); r.root.style.setProperty('--cl-tone-ink', 'var(--text)'); }
+          else if (tone.css) {
+            r.card.root.style.setProperty('--cl-tone', tone.css);
+            r.card.root.style.setProperty('--cl-tone-ink', tone.ink ?? tone.css);
+          } else {
+            r.card.root.style.removeProperty('--cl-tone');
+            r.card.root.style.removeProperty('--cl-tone-ink');
+          }
         }, painted(r.card));
       }
       size(r.card, sz.w, sz.h);
@@ -1159,9 +1166,13 @@ function fadeRing(co: Ring, a: number): void {
   if (co.ring.style.opacity !== o) { co.ring.style.opacity = o; co.line.style.opacity = o; }
 }
 
-/** A card tone: block is the danger red, treat the accent, note the quiet ink; any other token is a station colour. */
-export function toneOf(tone: string): { attr: string; css: string | null } {
-  if (tone === 'block') return { attr: 'danger', css: null };
-  if (tone === 'note') return { attr: 'note', css: null };
-  return { attr: 'custom', css: tone === 'treat' || tone === 'accent' ? 'var(--accent)' : tone.startsWith('--') ? `var(${tone})` : `var(--tr-${tone})` };
+/** A card tone: block is the danger red, treat the accent, note the quiet ink; any other token is a station colour.
+ *  `css` is the colour (rings, leaders, glows); `ink` is the same colour as WORDS, its ink twin from the look table
+ *  (4.5:1 on every card and the page: scripts/contrast-pairs.mjs walks every twin a tone can take). */
+export function toneOf(tone: string): { attr: string; css: string | null; ink: string | null } {
+  if (tone === 'block') return { attr: 'danger', css: null, ink: null };
+  if (tone === 'note') return { attr: 'note', css: null, ink: null };
+  if (tone === 'treat' || tone === 'accent') return { attr: 'custom', css: 'var(--accent)', ink: 'var(--accent-ink)' };
+  const css = tone.startsWith('--') ? `var(${tone})` : `var(--tr-${tone})`;
+  return { attr: 'custom', css, ink: `var(${tone.startsWith('--') ? tone : `--tr-${tone}`}-ink, ${css})` };
 }
