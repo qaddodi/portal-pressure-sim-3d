@@ -29,13 +29,13 @@ const ROOM = 1.25;
 export const LABEL_PAD_MM = 3, NUM_PAD_MM = 2.4;
 /** The advances of the table's sans (Inter 600, the widest weight it prints in), em, for the letters a table prints: read from the face the PDF embeds
  *  (public/fonts/pdf/inter-600-14.json; tests/notes-table.test.ts checks every talk's table against it). A letter not listed counts as an arrow's width. */
-const ADV_CHARS = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u2013\u2014\u00b7\u00d7\u00b1\u2264\u2265\u00b5\u00b0";
+const ADV_CHARS = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u2013\u2014\u00b7\u00d7\u00b1\u2264\u2265\u00b5\u00b0\u2191\u2193\u2022\u25cb";
 const ADV_EM = [
   0.252, 0.321, 0.523, 0.644, 0.65, 1.004, 0.663, 0.326, 0.373, 0.373, 0.54, 0.673, 0.319, 0.465, 0.319, 0.379, 0.66, 0.423, 0.623, 0.636, 0.666, 0.612, 0.64, 0.576,
   0.64, 0.64, 0.319, 0.329, 0.673, 0.673, 0.673, 0.543, 0.999, 0.728, 0.659, 0.737, 0.722, 0.605, 0.588, 0.749, 0.746, 0.277, 0.58, 0.703, 0.565, 0.922, 0.759, 0.769,
   0.645, 0.773, 0.652, 0.65, 0.66, 0.736, 0.728, 1.02, 0.72, 0.713, 0.652, 0.373, 0.379, 0.373, 0.481, 0.469, 0.351, 0.574, 0.624, 0.583, 0.624, 0.591, 0.389, 0.625,
   0.612, 0.262, 0.262, 0.569, 0.262, 0.9, 0.612, 0.609, 0.624, 0.624, 0.397, 0.549, 0.353, 0.612, 0.587, 0.839, 0.569, 0.588, 0.566, 0.455, 0.359, 0.455, 0.673, 0.5,
-  1.0, 0.319, 0.673, 0.673, 0.6, 0.6, 0.614, 0.458,
+  1.0, 0.319, 0.673, 0.673, 0.6, 0.6, 0.614, 0.458, 0.881, 0.881, 0.503, 0.914,
 ];
 const advOf = (c: string): number => { const i = ADV_CHARS.indexOf(c); return i >= 0 ? ADV_EM[i]! : 0.84; };
 /** How wide a run of the table's words prints, mm, at `pt`; `track`, its letter-spacing in em (the small capitals of the heads); `caps`, set in capitals. */
@@ -45,15 +45,24 @@ export function textMm(t: string, pt: number, track = 0, caps = false): number {
   return em * pt * (25.4 / 72);
 }
 /** The sizes the table's words print at, pt (notes-labs.ts labsCSS, summaryTableCSS): a cell and a row's name, its heads in spaced capitals, a site over its rows. */
-const PT = { cell: 7.6, head: 6.4, site: 6 } as const;
+/** (owner, 16 Dec, on Variceal bleed Table 9: "MUCH BIGGER font and bigger bolder arrows in these tables": the table's words were 7.6 pt and its arrows a hair larger, set across the page's whole
+ *  measure with the room beside them empty. A summary table is the page's one quick-read comparison, so its words are the notes' body size and its arrows and dots are nearly twice that,
+ *  in the heaviest weight the PDF's symbols face has (the heavier stroke is the size). One source: the stylesheet below and the tests read these.) */
+export const PT = { cell: 10, head: 7.4, site: 6.8, note: 7.4, arrow: 19, ref: 11 } as const;
 /** A summary table's columns, mm: the row names as wide as the longest (LABEL_MAX_MM at most, where they wrap), each column of numbers as wide as its widest row leaves at most
  *  EMPTY_MAX of it empty, and the table as wide as they add up to, never past the measure (design lead's A10 ruling, 14 Dec pm: tables at the width their content needs; set at the full
  *  measure, a table of three columns of arrows left each 90% empty). */
 export function tableCols(m: { rowHead: string; cols: readonly { k: string; label: string; unit?: string | null }[]; rows: readonly { title: string; head?: string | null; cells: readonly Cell[] }[] },
   label: (c: { k: string; label: string }) => string = (c) => c.label, numbers: ReadonlySet<string> = new Set()): { label: number; cols: number[]; total: number } {
   const lab = Math.max(textMm(m.rowHead, PT.head, 0.12, true), ...m.rows.map((r) => Math.max(textMm(r.title, PT.cell), r.head ? textMm(r.head, PT.site, 0.12, true) : 0)));
-  const cell = (c: Cell | undefined, k: string): number => !c || c.kind === 'none' ? 0 : textMm(c.kind === 'ref' ? refText(c) : c.kind === 'blank' ? '○' : c.kind === 'removed' ? 'Removed'
-    : c.kind === 'floor' ? c.text : (numbers.has(k) && c.text ? `${paperNumber(k, c.text)} ` : '') + (ARROW[String(c.arrow)] ?? ''), PT.cell);
+  const cell = (c: Cell | undefined, k: string): number => {
+    if (!c || c.kind === 'none') return 0;
+    // (the arrows and dots stand at their own, larger size)
+    if (c.kind === 'ref') return textMm(refText(c), PT.ref);
+    if (c.kind === 'blank') return textMm('○', PT.arrow);
+    if (c.kind === 'removed' || c.kind === 'floor') return textMm(c.kind === 'floor' ? c.text : 'Removed', PT.cell);
+    return (numbers.has(k) && c.text ? textMm(`${paperNumber(k, c.text)} `, PT.cell) : 0) + textMm(ARROW[String(c.arrow)] ?? '', PT.arrow);
+  };
   const cols = m.cols.map((c, j) => Math.max(textMm(label(c), PT.head, 0.12, true), c.unit ? textMm(c.unit, PT.head) : 0, ...m.rows.map((r) => cell(r.cells[j], c.k))) * ROOM + NUM_PAD_MM);
   const nums = cols.reduce((a, x) => a + x, 0), labW = Math.max(20, Math.min(LABEL_MAX_MM, lab * ROOM, MEASURE_MM - nums - LABEL_PAD_MM)) + LABEL_PAD_MM;
   return { label: labW, cols, total: Math.min(MEASURE_MM, labW + nums) };
@@ -171,11 +180,15 @@ export const summaryTableCSS = (S: string): string => `
      column is set in a column (A10 ruling, 14 Dec pm: across the page its columns stood up to 90% empty). Its columns keep the shares its content plans (table-layout fixed) */
   ${S} figure.pic.tbl, ${S} .wide-band figure.pic.tbl { width: 100%; max-width: 100%; margin-left: 0; margin-right: 0; }
   ${S} figure.pic.tbl > .pic-cap { contain: inline-size; }
-  ${S} .labs.tsum { table-layout: fixed; max-width: 100%; }
+  /* (the type of a summary table, PT above: the words at the body's size, the heads larger, the arrows and dots at 1.9 times the words in the heaviest weight the PDF's symbols face carries) */
+  ${S} .labs.tsum { table-layout: fixed; max-width: 100%; font-size: ${PT.cell}pt; line-height: ${(PT.cell * 1.25).toFixed(1)}pt; }
+  ${S} .labs.tsum thead th { font-size: ${PT.head}pt; }
+  ${S} .labs.tsum .ls { font-size: ${PT.note}pt; line-height: ${(PT.note * 1.25).toFixed(1)}pt; }
+  ${S} .labs.tsum tr.ref td .n { font-size: ${PT.ref}pt; }
   ${S} figure.pic.tbl.trials-tbl { width: 100%; }
   ${S} figure.tbl .labs { margin-top: 0; }
   ${S} .labs.tsum th[scope="row"] { vertical-align: top; padding-right: 3mm; }
-  ${S} .labs.tsum .th-site { display: block; margin-bottom: .3mm; font-size: 6pt; line-height: 1.2; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  ${S} .labs.tsum .th-site { display: block; margin-bottom: .3mm; font-size: ${PT.site}pt; line-height: 1.2; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
   ${S} .labs.tsum .tr { text-align: right; white-space: nowrap; padding-right: 2.4mm; font-variant-numeric: tabular-nums; }
   ${S} .labs.tsum thead tr.tu th { padding-top: 0; border-bottom: .5pt solid var(--ink); font-weight: 400; letter-spacing: 0; text-transform: none; }
   ${S} .labs.tsum thead tr:first-child th { border-bottom: 0; padding-bottom: .4mm; }
@@ -184,8 +197,10 @@ export const summaryTableCSS = (S: string): string => `
   /* (the normal ranges: the first row, in the label's soft ink, set apart from the patients by the table's ink rule under it) */
   ${S} .labs.tsum tr.nr :is(th, td) { color: var(--ink-2); }
   ${S} .labs.tsum tbody tr.nr + tr :is(th, td) { border-top: .5pt solid var(--ink); }
-  ${S} .labs.tsum .ta { font-weight: 600; }
-  ${S} .labs.tsum .n + .ta { font-size: .78em; }
+  ${S} .labs.tsum .ta { font-size: ${(PT.arrow / PT.cell).toFixed(2)}em; line-height: 1; font-weight: 600; }
+  ${S} .labs.tsum .n + .ta { font-size: 1.3em; }
+  /* (a dot is a heavier mark than an arrow of the same size: set smaller, it carries the same weight on the line) */
+  ${S} .labs.tsum .tz .ta { font-size: 1.25em; }
   ${S} .labs.tsum .tz { color: var(--ink-3); }
   ${S} .labs.tsum .tw { color: var(--ink-2); }
   /* (the tone is the arrow's: the number stays in the text's ink) */
