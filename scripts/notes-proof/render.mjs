@@ -176,16 +176,16 @@ async function probeSheets([cpm, inkSeen]) {
       for (const q of rg.getClientRects()) if (q.width > 1 && q.height > 1) { const row = rows.find((y) => Math.abs(y.t - q.top) < q.height * 0.5); if (row) { row.l = Math.min(row.l, q.left); row.r = Math.max(row.r, q.right); } else rows.push({ t: q.top, l: q.left, r: q.right }); }
       if (!rows.length) continue;
       rows.sort((a, b) => a.t - b.t);
-      let lastWords = 0;
+      let lastWords = 0, lastWord = '';
       if (rows.length > 1) {
         const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
         for (let n = tw.nextNode(); n; n = tw.nextNode()) for (const m of n.data.matchAll(/\S+/g)) {
           const r2 = document.createRange(); r2.setStart(n, m.index); r2.setEnd(n, m.index + m[0].length);
           const q = r2.getClientRects()[0];
-          if (q && Math.abs(q.top - rows.at(-1).t) < q.height * 0.5) lastWords++;
+          if (q && Math.abs(q.top - rows.at(-1).t) < q.height * 0.5) { lastWords++; lastWord = m[0]; }
         }
       }
-      const fact = { kind, text: (e.textContent ?? '').trim().slice(0, 60), pt: r1(parseFloat(getComputedStyle(e).fontSize) * 0.75), lines: rows.length, lastWords, at: mm(e.getBoundingClientRect()) };
+      const fact = { kind, text: (e.textContent ?? '').trim().slice(0, 60), pt: r1(parseFloat(getComputedStyle(e).fontSize) * 0.75), lines: rows.length, lastWords, lastWord, at: mm(e.getBoundingClientRect()) };
       const faults = C.headFaults(fact);
       if (faults.length) heads.push({ ...fact, at: box(fact.at), faults });
     }
