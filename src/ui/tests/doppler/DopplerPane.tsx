@@ -3,7 +3,6 @@
 // the portal vein's congestion index, a stent's three gates). The vessel menu, the display (Spectrum, Color, Variance), Invert and the sweep window are the 2D controls.
 // The words and judgements are the 2D app's (copied: copied/doppler-*.copied.js); the spectrum is drawn on the GPU by the shared chart drawer (model.ts says how).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useCompare } from '../../compare/store.ts';
 import './doppler-card.css';
 import { I } from '../../shell/icons.tsx';
 import { clock, DOM } from '../../../clock/frame.ts';
@@ -236,25 +235,8 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
             {!p.slide && <div className="dop-usual" title={usualG.current?.title} {...fadeAttrs(!!g)}><dt>Usual speed</dt><dd className="tnum">{usualWords}</dd></div>}
           </dl>
           <p className="dop-note">{rep?.note || ''}</p>
-          {!p.slide && <DopplerCompare nowVel={rep && !rep.acquiring ? parseFloat(String(rep.vel)) : NaN} />}
         </div>
       </div>
-    </div>
-  );
-}
-
-function DopplerCompare({ nowVel }: { nowVel: number }) {
-  const snap = useCompare((s) => s.snap);
-  if (!snap?.metrics || !Number.isFinite(nowVel)) return null;
-  const m = snap.metrics as Record<string, unknown>;
-  const was = Number(m.pvVel ?? (m.pv as { vel?: number } | undefined)?.vel);
-  if (!Number.isFinite(was)) return null;
-  const d = Math.round((nowVel - was) * 10) / 10;
-  const arrow = Math.abs(d) < 0.5 ? '·' : d > 0 ? `▲ ${d.toFixed(0)} cm/s` : `▼ ${Math.abs(d).toFixed(0)} cm/s`;
-  return (
-    <div className="rp-cmp tnum" style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 6, marginTop: 6, borderTop: '1px solid var(--border)' }}>
-      <span>vs {snap.label}</span>
-      <strong>{Math.round(was)} → {Math.round(nowVel)} cm/s · {arrow}</strong>
     </div>
   );
 }
