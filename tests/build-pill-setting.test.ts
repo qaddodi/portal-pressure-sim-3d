@@ -74,7 +74,7 @@ test('the build and the update are ONE row, the very first row of Settings (ever
   assert.equal([...row.matchAll(/\{ id: '(copy|check|reload)'/g)].length, 3, 'exactly three actions: copy, check and refresh');
   assert.match(row, /<div className=\{`menu-item menu-static build-row[^`]*`\} id="settings-build">/);
   assert.match(row, /id: 'copy', label: copied \? 'Build copied' : 'Copy build'[^\n]*icon: copied \? 'check' : 'copy'/, 'the copy icon, a check for a moment after');
-  assert.match(row, /id: 'reload', label: action \?\? 'Refresh'[^\n]*icon: 'reset', text: action/, 'the refresh icon, naming itself Update now when a newer build is out');
+  assert.match(row, /id: 'reload', label: action \?\? 'Refresh'[^\n]*icon: 'refresh', text: action/, 'the refresh icon, naming itself Update now when a newer build is out');
   assert.match(row, /copyText\(commit \|\| 'local'\)/, 'copies the build number itself (shell/copy-text.ts)');
   assert.match(row, /clock\.after\(/, 'the check goes back on the clock, not a raw timer');
   assert.ok(!/useSettings|showBuildPill/.test(row), 'the row does not depend on the pill switch');
