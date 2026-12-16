@@ -38,14 +38,32 @@ FILES = {
     'symbols': faces_of(CSS, 'Inter', lambda f: 'symbols' in f),
     'display': faces_of(CSS, DISPLAY, lambda f: not f.startswith('inter')),   # the display family's own files (its CSS also lists Inter's symbols and Greek for its fallback)
     'mono': faces_of(CSS, 'JetBrains Mono', latin_greek),
+    'math': faces_of(CSS, 'STIX Two Math', lambda f: True),   # the one maths exception (an equation's letters, the notes' .eq): cut down to the characters a lecture's equations use, below
 }
 # the instances the notes' type uses (handout.ts: body and titles in the display face at its optical sizes 10, 12 and 72, labels and figure words in Inter, a figure's readings in the mono face)
 INSTANCES = (
     [('inter', w, 14) for w in (400, 500, 600, 700)] + [('inter', 600, 32)] +
     [('symbols', w, 14) for w in (400, 600)] +
     [('display', w, o) for w in (400, 600) for o in (10, 12, 24, 72)] +
-    [('mono', 500, None)]
+    [('mono', 500, None)] +
+    [('math', 400, None)]
 )
+
+# the characters of an equation kept from STIX Two Math (its MATH table and layout tables are not needed by a PDF): Latin, Greek, accents, punctuation, arrows, operators, the mathematical alphabets
+MATH_KEEP = (list(range(0x20, 0x7F)) + list(range(0xA0, 0x100)) + list(range(0x300, 0x400)) + list(range(0x2000, 0x2070)) + list(range(0x2190, 0x2300))
+             + list(range(0x1D400, 0x1D800)) + [0x210E, 0x2113, 0x25A0, 0x25B2, 0x25BC, 0x25CB, 0x25CF])
+
+def math_subset(font):
+    from fontTools import subset
+    o = subset.Options()
+    o.layout_features = []
+    o.drop_tables += ['MATH', 'GPOS', 'GSUB', 'GDEF', 'fpgm', 'prep', 'cvt ', 'gasp']
+    o.hinting = False
+    o.notdef_outline = True
+    sub = subset.Subsetter(o)
+    sub.populate(unicodes=MATH_KEEP)
+    sub.subset(font)
+    return font
 
 def instance(path, axes):
     f = TTFont(path)
@@ -86,7 +104,7 @@ def make(fam, wght, opsz, tmp):
         f = instance(os.path.join(SRC, n + '.woff2'), {'wght': wght, 'opsz': opsz} if opsz else {'wght': wght})
         p = os.path.join(tmp, f'{n}-{wght}-{opsz}.ttf'); f.save(p); paths.append(p)
     font = merge.Merger().merge(paths) if len(paths) > 1 else TTFont(paths[0])
-    return font
+    return math_subset(font) if fam == 'math' else font
 
 def main():
     os.makedirs(OUT, exist_ok=True)

@@ -337,6 +337,23 @@ function plainSentence(s: string): string {
   return s;
 }
 
+/** The guidelines whose figures the words cite. */
+const GUIDELINES = /Baveno VIII|AASLD 2024/g;
+/** A figure of a guideline is never read as this handout's own ("Fig. 3" of the notes is the one the page prints, numbered by the page maker: notes-pages.ts renumber). Every "Fig. N" in the words
+ *  is the source's, so it says whose: "(Fig. 3)" after the guideline is named in its sentence is "(its Fig. 3)", any other (a "footnote of Fig. 3") is "Baveno VIII Fig. 3", the guideline last named
+ *  before it. A "Sources:" line names its guideline first and is left as written; a reference already carrying its source ("Baveno VIII Fig. 5", "its Fig. 3") is left. Said once, for every talk
+ *  and every surface (tests/notes-words.test.ts, tests/notes-fig-refs.test.ts). */
+export function guidelineFigures(t: string): string {
+  return t.replace(/\bFigs?\. \d/g, (m, at: number) => {
+    const before = t.slice(0, at), start = [...before.matchAll(/(?<!Figs?)[.?!]\s/g)].at(-1)?.index ?? 0;
+    const sentence = before.slice(start);
+    if (/(?:Baveno VIII|AASLD 2024|its|supplement) ?$/.test(before) || /^\W*Sources?:/.test(sentence)) return m;
+    const named = [...sentence.matchAll(GUIDELINES)].at(-1)?.[0], last = named ?? [...before.matchAll(GUIDELINES)].at(-1)?.[0];
+    if (!last) return m;
+    return named && /\($/.test(before) ? `its ${m}` : `${last} ${m}`;
+  });
+}
+
 /** The notes' words for a talk's words: TEXTBOOK's pairs, then the general pass, sentence by sentence. Text with no app words comes back as it was. */
 export function textbook(t: string): string {
   if (!t) return t;
@@ -350,7 +367,7 @@ export function textbook(t: string): string {
   for (const [re, to] of US_SPELLING) out = out.replace(re, to);
   for (const [re, to] of TYPOGRAPHY) out = typeof to === 'string' ? out.replace(re, to) : out.replace(re, to);
   // (a figure of the guideline is never read as this handout's own: "Baveno VIII (Fig. 3)" is "Baveno VIII (its Fig. 3)", "(9.10a, Fig. 5)" is "(9.10a, Baveno VIII Fig. 5)")
-  out = out.replace(/Baveno VIII \((Figs?\. \d)/g, 'Baveno VIII (its $1').replace(/(\(\d+\.\d+[a-z]?, )(Figs?\. \d)/g, '$1Baveno VIII $2');
+  out = guidelineFigures(out.replace(/(\(\d+\.\d+[a-z]?, )(Figs?\. \d)/g, '$1Baveno VIII $2'));
   const parts = out.split(/(?<=[.?!])\s+(?=[A-Z(“])/).map(plainSentence).filter((x) => x.trim());
   return parts.join(' ').replace(/\s{2,}/g, ' ').trim();
 }
@@ -363,7 +380,18 @@ export function textbookDeck(d: Deck): Deck {
   const askOf = (a: Slide['ask']): Slide['ask'] => (a && textbook(a[0]) ? [textbook(a[0]), textbook(a[1])] : undefined);
   // (a slide the deck itself calls a deliberate exaggeration prints no reading from its state: a textbook gives no number that was made to be too big, and says the point in words)
   const real = (s: Slide): Slide => { if (!isExaggerated(s)) return s; const { tiles: _tiles, ...rest } = s; return rest; };
-  const slides = d.slides.map((s0): Slide => { const s = real(learnerSlide(d.id, s0)); return {
+  // (a slide cut into cards (overlay.ts SPLIT_PAGES) hands each card the same note; the notes print it once, with the first card, whatever the words become after the pairs:
+  //  "The next slides show the bridge and the salvage TIPS." became a sentence under 40 letters, which `once` keeps, and Variceal bleed page 11 printed it twice)
+  const baseOf = (id: string): string => id.replace(/-\d+$/, '');
+  const slides = d.slides.map((s0, i): Slide => {
+    const prev = d.slides[i - 1], twin = !!prev && baseOf(prev.id) === baseOf(s0.id) && prev.id !== s0.id;
+    // (the same, or only sentences the card before already says: Same gradient's second card carries the first sentence of the first card's line)
+    const sentences = (t: string): string[] => t.split(/(?<=[.?!])\s+/).map((x) => x.trim()).filter(Boolean);
+    const same = (k: 'line' | 'caveat' | 'notes' | 'vignette'): boolean => twin && !!s0[k] && !!prev![k] && sentences(s0[k]!).every((x) => sentences(prev![k]!).includes(x));
+    const drop = (k: 'line' | 'notes' | 'caveat' | 'vignette'): object => (same(k) ? { [k]: k === 'line' ? '' : undefined } : {});
+    const own = { ...s0, ...drop('line'), ...drop('notes'), ...drop('caveat'), ...drop('vignette') };
+    const s = real(learnerSlide(d.id, own));
+    return {
     ...s, kicker: textbook(s.kicker), title: textbook(s.title), line: tb(s.line), caveat: tb(s.caveat), notes: tb(s.notes), cite: tb(s.cite), vignette: tb(s.vignette), question: tb(s.question),
     caseQ: tb(s.caseQ), ask: askOf(s.ask), interact: s.interact ? { ...s.interact, prompt: textbook(s.interact.prompt) } : s.interact,
   }; });

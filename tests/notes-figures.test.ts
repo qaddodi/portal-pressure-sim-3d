@@ -239,7 +239,7 @@ test('a figure\'s legend: its number, a short title and one sentence that says w
   // (the title says the measure; the sentence does not say it again: audit item 9, 14 Dec 2026)
   assert.equal(l.sentence, 'The portal veins in the abdomen, seen from the front; IVC is the inferior vena cava.');
   assert.equal(legendOf({ view: 'lobule', lens: null, key: null, names: [] }).title, 'Liver lobule');
-  assert.equal(legendOf({ view: 'lobule', lens: null, key: null, names: [] }).sentence, 'A liver lobule in section.');
+  assert.equal(legendOf({ view: 'lobule', lens: null, key: null, names: [] }).sentence, 'Seen in section.');
   assert.equal(legendOf({ view: null, shot: 'wedge', lens: null, key: null, names: [] }).title, 'Wedged catheter');
   assert.match(legendOf({ view: 'body', lens: 'origin', key: keyModel('origin', 'light'), names: [] }).sentence, /each vein keeps the color of its source\.$/);
   // (a legend with no word of clinical claim: only the view, the lens and the names the figure carries)
