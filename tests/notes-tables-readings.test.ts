@@ -13,6 +13,7 @@ import { bpText, tableModel, UNCHANGED_UNDER, STEADY, circleKey, AFTER_SHUNT_LEG
 import { pendingRows } from '../src/ui/talk/table-rows.ts';
 import { atShown, fpv, STEP_REL } from '../src/ui/deck/from2d/table-marks.js';
 import { labsHTML } from '../src/ui/deck/notes-labs.ts';
+import { marksAsText } from '../src/ui/deck/notes-arrows.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 import type { Slide } from '../src/decks/schema.ts';
@@ -171,7 +172,7 @@ test('F2. the printed table\'s key and its cells agree: every ○ it prints is i
 
 const slideWith = (keys: string[]): Slide => ({ tiles: { keys } } as unknown as Slide);
 // (a result is three cells, whole part, fraction and unit: read as the one reading it is)
-const flat = (h: string): string => h.replace(/<\/span><\/td><td class="lr ld[^"]*"><span class="n">/g, '').replace(/<\/span><\/td><td class="lr lu"><small>/g, '</span> <small>')
+const flat = (h: string): string => marksAsText(h).replace(/<\/span><\/td><td class="lr ld[^"]*"><span class="n">/g, '').replace(/<\/span><\/td><td class="lr lu"><small>/g, '</span> <small>')
   .replace(/<\/small><\/td>/g, '</small>').replace(/<\/span><\/td><td class="lr lu"><\/td>/g, '</span>').replace(/<br>/g, ' ').replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
 
 test('F5. an in-range result carries no flag word: an encephalopathy index of 0.00 is not "Low" in a lab table', () => {
