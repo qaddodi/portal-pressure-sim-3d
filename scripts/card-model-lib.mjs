@@ -2,11 +2,11 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { copiedOf } from '../src/decks/hp/copied-of.ts';
-import { wordsInOf as base, lapseSeen } from '../src/ui/cards/words-model.ts';
+import { wordsInOf as base, lapseSeen } from './text/words-model.ts';
 
 const BAKED = fileURLToPath(new URL('../public/baked/', import.meta.url));
 const files = new Map();
-function statesOf(deckId) {
+export function statesOf(deckId) {
   if (!files.has(deckId)) {
     const name = readdirSync(BAKED).find((f) => f.startsWith('charts-') && f.endsWith(`-${deckId}.json`));
     files.set(deckId, name ? JSON.parse(readFileSync(BAKED + name, 'utf8')).states : null);

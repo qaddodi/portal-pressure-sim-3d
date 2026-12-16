@@ -1,10 +1,10 @@
-// The one text measure the cards (and later the printed notes) share in node and in the browser (review 16 Dec, lane 23 CARD-01 and lane 11 FontMeasurer):
+// The one text measure for the cards (and later the printed notes), in node (review 16 Dec, lane 23 CARD-01 and lane 11 FontMeasurer):
 // how wide a run of words is, and where a browser's greedy wrap breaks a paragraph, from the app's own faces with no page.
 // The widths are HarfBuzz's, cut from the very WOFF2 files the page loads (scripts/gen-text-metrics.py -> metrics.generated.json): every character's advance and every kerning pair, with the
 // page's features (cv11, ss01, proportional lining digits; tabular digits on request), at each weight a card uses and at a ladder of optical sizes, which this file interpolates
 // between (both faces are drawn with `font-optical-sizing: auto`, so the browser's opsz is the px size).
-// Nothing here reads a page. tests/text-measure.test.ts holds it to the browser's own line breaks recorded by scripts/card-drift-probe.mjs.
-import METRICS from './metrics.generated.json' with { type: 'json' };
+// Nothing here reads a page. tests/words-model.test.ts holds it to the browser's own line breaks recorded by scripts/card-drift-probe.mjs.
+import { readFileSync } from 'node:fs';
 
 export type Family = 'Inter' | 'Fraunces';
 /** A run's type: the family, its weight, its px size, its letter-spacing in px (CSS `letter-spacing`), tabular digits. */
@@ -12,7 +12,7 @@ export interface Face { family: Family; weight: number; size: number; ls?: numbe
 
 interface Cut { adv: Record<string, number>; tnum: Record<string, number>; kern: Record<string, number> }
 interface FaceTable { weights: number[]; opsz: number[]; cuts: Record<string, Cut> }
-const TABLE = (METRICS as unknown as { faces: Record<Family, FaceTable> }).faces;
+const TABLE: Record<Family, FaceTable> = JSON.parse(readFileSync(new URL('./metrics.generated.json', import.meta.url), 'utf8')).faces;
 /** The optical size axis of each face (the files' own: Inter 14 to 32, Fraunces 9 to 144). */
 const AXIS: Record<Family, readonly [number, number]> = { Inter: [14, 32], Fraunces: [9, 144] };
 /** The face's `size-adjust` in fonts.css (DISPLAY_SIZE_ADJUST for the display face; the table's advances already carry it). The browser's automatic optical size is the ADJUSTED size:

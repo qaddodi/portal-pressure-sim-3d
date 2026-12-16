@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// The gap between the words card model (src/ui/cards/words-model.ts) and the page, card by card: reads what scripts/card-drift-probe.mjs recorded, builds each teaching card's height from
+// The gap between the words card model (scripts/text/words-model.ts) and the page, card by card: reads what scripts/card-drift-probe.mjs recorded, builds each teaching card's height from
 // its slide alone (the words; the rows that are not words taken from the record) and prints how far the model stands from the card the page drew, at full type (cards the old fit zoomed or
 // stepped are counted apart: their page height is not full type).
 //   node scripts/card-model-drift.mjs <file.jsonl> [...] [--show N] [--json out.json]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { loadBuiltin } from '../src/decks/registry.ts';
-import { wordsHeight, wordsSheet } from '../src/ui/cards/words-model.ts';
+import { wordsHeight, wordsSheet } from './text/words-model.ts';
 import { wordsInOf } from './card-model-lib.mjs';
 
 const args = process.argv.slice(2);

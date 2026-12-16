@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""The card text model's font table: src/shared/text/metrics.generated.json (review 16 Dec, lane 23 CARD-01: one text measure that node and the browser share).
+"""The card text model's font table: scripts/text/metrics.generated.json (review 16 Dec, lane 23 CARD-01: one text measure).
 
 For every face the cards set words in (Inter, the display face), at each weight a card uses and at a ladder of optical sizes (both faces are drawn with
 `font-optical-sizing: auto`, so the browser sets opsz = the font size in px), it writes each character's advance and every kerning pair between the
 characters the decks use, in ems, as HarfBuzz shapes them with the page's own features (kern, cv11, ss01; and the tabular digits a reading's pill sets).
 A character the Latin file lacks is taken from the file fonts.css gives it (the Greek, the symbols), at that rule's size-adjust, as the browser does.
-src/shared/text/measure.ts reads it and interpolates between optical sizes.
+scripts/text/measure.ts reads it and interpolates between optical sizes.
 Run after a face, a weight or a deck's character set changes:   pip install fonttools brotli uharfbuzz;  python3 scripts/gen-text-metrics.py
 """
 import glob, hashlib, json, os, re
@@ -15,7 +15,7 @@ from fontTools.ttLib import TTFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTS = os.path.join(ROOT, 'public/fonts')
-OUT = os.path.join(ROOT, 'src/shared/text/metrics.generated.json')
+OUT = os.path.join(ROOT, 'scripts/text/metrics.generated.json')
 
 # (the faces, their weights, the optical sizes the table is cut at: the browser's opsz is the px size, clamped to the axis)
 FACES = {

@@ -1,4 +1,4 @@
-// The page's recorded text nodes as src/shared/text/measure.ts runs (scripts/card-drift-probe.mjs writes them; scripts/card-drift.mjs and tests read them).
+// The page's recorded text nodes as scripts/text/measure.ts runs (scripts/card-drift-probe.mjs writes them; scripts/card-drift.mjs and tests read them).
 const FAMILY = { Inter: 'Inter', Fraunces: 'Fraunces' };
 /** The page's text nodes as measure.ts runs: one run per text node, a box (a pill, a chip) or a nowrap group whole. */
 export function runsFromPage(runs) {
@@ -35,3 +35,18 @@ export function runsFromPage(runs) {
   return out;
 }
 
+
+/** The width a recorded paragraph was set in: its clientWidth, a whole number, or its own fractional width where that is the same box. A one-line heading that shrinks to its
+ *  words (the title card's "Outline and objectives", 196.44 px wide with a clientWidth of 196) was never set in a width at all: its box is its words, so it is judged unbounded. */
+export const widthOf = (t) => {
+  const end = Math.max(0, ...(t.xs ?? []).map((x) => x[1]));
+  if (t.nLines === 1 && t.w > 0 && Math.abs(t.w - end) < 0.5) return Infinity;
+  return t.w > t.cw && t.w - t.cw < 1 ? t.w : t.cw;
+};
+
+/** The lines a recorded paragraph stands in. Records made before the probe counted a broken word's second line are one short where the last word broke at its hyphen
+ *  (HVPG wedge on an iPhone: "time-" ends a line, "compressed." stands alone on the last): a word that ends left of where it starts stood on two lines. */
+export const linesOf = (t) => {
+  const last = t.xs?.[t.xs.length - 1];
+  return t.nLines + (last && last[1] < last[0] && t.breaks?.[t.breaks.length - 1] === t.nLines - 1 ? 1 : 0);
+};

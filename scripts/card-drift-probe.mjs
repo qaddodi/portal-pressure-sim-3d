@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// What the page sets on every words card, so the node card model (src/shared/text/measure.ts, src/ui/cards/words-model.ts) can be judged against it (review 16 Dec, lane 23 CARD-01, step 0:
+// What the page sets on every words card, so the node card model (scripts/text/measure.ts, scripts/text/words-model.ts) can be judged against it (review 16 Dec, lane 23 CARD-01, step 0:
 // "run the model beside the DOM and log the gap"). Opens every talk in the no-GPU layout page at one screen size, goes to each stop, waits for the cards to land and settle, and writes
 // one JSON line per stop: the words card's box, its padding, gap and fit knobs, and for each block in it (title, line, caveat, cite, rows) its height, width, type and the line each word
 // fell on; the data card's height and planned room. Nothing is judged here: tests/words-model-drift.test.ts and `node scripts/card-drift.mjs` read the file.
@@ -39,7 +39,7 @@ const READ = () => {
   const px = (v) => parseFloat(v) || 0;
   const words = [];
   const lineTops = (el) => {
-    // each word's line: the top of its first client rect, grouped (a line's words share a top within 2 px)
+    // each word's line: the top of its first client rect (and of its last), grouped (a line's words share a top within 2 px)
     const out = [], walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let n;
     const r = document.createRange();
@@ -53,7 +53,7 @@ const READ = () => {
         r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
         const rs = r.getClientRects();
         if (!rs.length) continue;
-        out.push({ w: m[0], t: Math.round(rs[0].top), n: rs.length, x0: rs[0].left, x1: rs[rs.length - 1].right });
+        out.push({ w: m[0], t: Math.round(rs[0].top), tl: Math.round(rs[rs.length - 1].top), n: rs.length, x0: rs[0].left, x1: rs[rs.length - 1].right });
       }
     }
     return out;
@@ -86,7 +86,8 @@ const READ = () => {
   const block = (el) => {
     const cs = getComputedStyle(el), b = el.getBoundingClientRect();
     const ws = lineTops(el);
-    const tops = [...new Set(ws.map((x) => x.t))].sort((a, b) => a - b);
+    // (a word broken at its hyphen stands on two lines: its last rect's line counts too)
+    const tops = [...new Set(ws.flatMap((x) => [x.t, x.tl]))].sort((a, b) => a - b);
     const lines = [];
     for (const t of tops) if (!lines.length || t - lines[lines.length - 1] > 2) lines.push(t);
     const lineOf = (t) => lines.findIndex((l, i) => t >= l - 2 && (i === lines.length - 1 || t < lines[i + 1] - 2));

@@ -1,27 +1,27 @@
 // A teaching card's height decided from the slide and the screen, before anything is drawn (review 16 Dec, lane 23 CARD-01, Mohammad's ruling of 16 Dec: "text never shrinks; a slide that does
-// not fit at full type is split, per screen"). Pure: node and the browser run the same code. The words are set by src/shared/text/measure.ts from the app's own faces; the card's padding,
+// not fit at full type is split, per screen"). Pure (node; the split table it decides is what the app reads). The words are set by scripts/text/measure.ts from the app's own faces; the card's padding,
 // gaps and type are the stylesheet's own formulas, read from the one type table (layout/device.ts typeFor, rules2d.ts). What is not words (a time-lapse row, a slider, the answer
 // buttons, a procedure's rail, an equation) stands in `rows`, a height the caller hands in (scripts/card-drift-probe.mjs records them per screen).
 // The model is judged against the page by scripts/card-drift.mjs (every paragraph and every card of every talk, on four screens) and tests/words-model.test.ts (a recorded sample).
-import { breakLines, type Face, type Run } from '../../shared/text/measure.ts';
-import { typeFor, type Viewport } from '../layout/device.ts';
-import { layoutOf, cardPad, pzh, clamp } from '../layout/rules2d.ts';
-import { widthOf, pillRoom, credRow } from '../layout/plan.ts';
-import { rolePx } from '../../shared/type-roles.ts';
-import { parseLine, gluePieces } from '../text/line.ts';
-import { nb } from '../text/glue.ts';
-import { typesetter, type RichSlide, type Node } from '../text/rich.ts';
-import { valueText, meanPart, VALUE_PENDING } from '../text/tokens.ts';
-import { reserveOf, raisesOnly, altsOf, printedEnds, readingsApart, readingsEase } from './roll-reserve.ts';
-import { modelLines } from '../charts/flowtime/model.ts';
-import { variantsOf } from './variants.ts';
-import { cardFields } from './card-fields.ts';
-import { sentences } from './pages.ts';
-import { richOf } from '../text/rich.ts';
-import { movesReadings } from '../../decks/controls.ts';
-import type { Deck, Slide } from '../../decks/schema.ts';
-import { titleText, titleEms } from './title-breaks.ts';
-import { titleRatioFor, titleSecondPx } from '../layout/device.ts';
+import { breakLines, type Face, type Run } from './measure.ts';
+import { typeFor, type Viewport } from '../../src/ui/layout/device.ts';
+import { layoutOf, cardPad, pzh, clamp } from '../../src/ui/layout/rules2d.ts';
+import { widthOf, pillRoom, credRow } from '../../src/ui/layout/plan.ts';
+import { rolePx } from '../../src/shared/type-roles.ts';
+import { parseLine, gluePieces } from '../../src/ui/text/line.ts';
+import { nb } from '../../src/ui/text/glue.ts';
+import { typesetter, type RichSlide, type Node } from '../../src/ui/text/rich.ts';
+import { valueText, meanPart, VALUE_PENDING } from '../../src/ui/text/tokens.ts';
+import { reserveOf, raisesOnly, altsOf, printedEnds, readingsApart, readingsEase } from '../../src/ui/cards/roll-reserve.ts';
+import { modelLines } from '../../src/ui/charts/flowtime/model.ts';
+import { variantsOf } from '../../src/ui/cards/variants.ts';
+import { cardFields } from '../../src/ui/cards/card-fields.ts';
+import { sentences } from '../../src/ui/cards/pages.ts';
+import { richOf } from '../../src/ui/text/rich.ts';
+import { movesReadings } from '../../src/decks/controls.ts';
+import type { Deck, Slide } from '../../src/decks/schema.ts';
+import { titleText, titleEms } from '../../src/ui/cards/title-breaks.ts';
+import { titleRatioFor, titleSecondPx } from '../../src/ui/layout/device.ts';
 
 /** What the words of a teaching card are set in on one screen, and the card's own room round them (the stylesheet's formulas: app-04-presenter.css, app-05, app-11, deck-ui.css). */
 export interface WordsSheet {
