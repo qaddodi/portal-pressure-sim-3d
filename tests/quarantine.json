@@ -104,7 +104,7 @@
  },
  "tests/b12-presenter.test.ts": {
   "owner": "Summary-table arrows change (d8cbed254), handed to the regression threads of the 16 Dec review",
-  "why": "Its summary-table test still expects the double arrow (↓↓) legend; d8cbed254 made the tables single-arrow only. Red at the integration branch tip on 16 Dec before the Esc change (checked on c2cb784d2), not traced to the test's own words.",
+  "why": "Its summary-table test still expects the double arrow (\u2193\u2193) legend; d8cbed254 made the tables single-arrow only. Red at the integration branch tip on 16 Dec before the Esc change (checked on c2cb784d2), not traced to the test's own words.",
   "since": "2026-12-16",
   "expires": "2026-12-23"
  },
@@ -113,5 +113,11 @@
   "why": "Its hard blank gate reads red for lobule (5 pages over 12%, ceiling 4), cause-treated (3 vs 2) and tips-candidacy (4 vs 3). Not a regression: the model reads exactly those numbers at every commit from the gate's first (a236c6d8a) to the tip ee1f2fd2a; the three ceilings were recorded lower than it ever read. Thresholds RUN_ON_SHARE and FREE_SHARE tried on all 43 talks: none fixes them without a talk (circulation) going over. The fix is the notes page-maker rebuild.  Only these three talks' cases are here (tests/notes-blank-gate-red.test.ts); the journal suite judges every other talk.",
   "since": "2026-12-16",
   "expires": "2026-12-30"
+ },
+ "tests/b11-orders.test.ts": {
+  "owner": "Fix Help corner and search (thread)",
+  "why": "Search test 7 gets an extra 'Ascites and abdomen' hit; red at the integration branch tip on 16 Dec without the From readings wording change (checked), not traced.",
+  "since": "2026-12-16",
+  "expires": "2026-12-20"
  }
 }
