@@ -9,6 +9,7 @@ import { registerPaper } from '../talk/paper-cards.ts';
 import { HVPG_STEPS, stepsOf } from '../talk/hvpg-plan.ts';
 import { makeElastograms } from '../tests/fibro/print-gl.ts';
 import { whoseMap } from '../tests/fibro/print.tsx';
+import { PRINT_CHART_W, TALL_WIDTHS, SPECTRUM_WIDTHS } from './chart-widths.ts';
 import { DopplerPaper, prepareSpectrum, dopplerFlow, dopplerNoFlowLine, dopplerAxisOf, type Tool as DopTool } from '../tests/doppler/print.tsx';
 import { paperPalette } from '../charts/paper-ink.ts';
 import { paletteOf } from '../charts/palette.ts';
@@ -28,9 +29,8 @@ import type { PrintStep } from '../charts/print-step.ts';
 import { emptyMap } from './figures/pair-alike.ts';
 import { inkWords } from './notes-ink.ts';
 
-/** The width a printed chart is laid out at, px. The card's words keep the sizes the card gives them (12 to 13.6 px, its type floor), and the picture is set to its column: laid out at 420 px a
- *  chart's smallest word prints at 7 pt in the narrowest column (87 mm), a journal figure's labels, where laid out at the 330 px of a side card on a Mac they printed at 9 pt, as large as the body. */
-export const PRINT_CHART_W = 420;
+// (the layout widths a printed chart is drawn at: chart-widths.ts, a .ts file node tests read)
+export { PRINT_CHART_W, TALL_WIDTHS, SPECTRUM_WIDTHS };
 
 const PRINT = { look: 'light', device: 'desktop', print: { w: PRINT_CHART_W } } as const;
 
@@ -42,9 +42,6 @@ export const TIME_AXIS_KINDS: readonly string[] = ['trace', 'reading'];
  *  apart (owner, 14 Dec: "the full width ladder looks like shit"), and the flows bar, a fixed set of vessels, stretched the same way. A new kind is a column chart unless it is listed here. */
 export const STRIP_KINDS: readonly string[] = TIME_AXIS_KINDS;
 const STRIP = { ...PRINT, print: { w: STRIP_W } } as const;
-/** The layout widths a chart is also drawn at, px, widest first (`data-tall`): a narrower layout is a taller picture with larger words. The least width is where the card's largest word
- *  (13.6 px) prints at the key line's size (10.5 pt) in the widest column. */
-export const TALL_WIDTHS: readonly number[] = [370, 345, 320];
 const widthOf = (svg: string): number => Number(/^<svg [^>]*viewBox="[-\d.]+ [-\d.]+ ([\d.]+) [\d.]+"/.exec(svg)?.[1]);
 const heightOf = (svg: string): number => Number(/^<svg [^>]*viewBox="[-\d.]+ [-\d.]+ [\d.]+ ([\d.]+)"/.exec(svg)?.[1]);
 const attr = (v: string): string => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -283,7 +280,10 @@ async function spectraOf(deck: Deck): Promise<void> {
   for (const [i, s] of deck.slides.entries()) {
     const tool = (cs.slides[i] as { tool?: { kind?: unknown } } | undefined)?.tool, note = n.doppler[s.id];
     if (tool?.kind !== 'doppler' || !note || dopplerFlow(note) !== 'flow') continue;
-    try { await prepareSpectrum(note, tool as DopTool, PRINT_CHART_W, pal, dopplerAxisOf(deck.id, s.id)); } catch { /* the stand-in prints */ }
+    // (one picture for every layout width the notes draw the chart at: PRINT_CHART_W and the taller, narrower TALL_WIDTHS; a picture set at another width is squeezed off its scale)
+    for (const w of SPECTRUM_WIDTHS) {
+      try { await prepareSpectrum(note, tool as DopTool, w, pal, dopplerAxisOf(deck.id, s.id)); } catch { /* the stand-in prints */ }
+    }
   }
 }
 

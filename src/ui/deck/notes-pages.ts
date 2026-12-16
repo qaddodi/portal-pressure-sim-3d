@@ -363,6 +363,8 @@ function joined(us: readonly Unit[]): Unit[] {
   return out;
 }
 
+/** A plate whose title stands beside its figure (Try.sideHead): the figure up to this share of the page wide, and of its height. */
+export const SIDE_W_SHARE = 0.8, SIDE_FIG_SHARE = 0.7;
 /** The widest a plate's figure may be, as a share of the page: a part's hero or a group the hero width; a figure of a block with few words (a half plate) half of it in the versions at the
  *  figure's own size or smaller, and the figure share in the larger ones, where the sheet has the room for it (Doppler p9, 16 Dec: a half figure left the blank under it). */
 export const plateShare = (big: boolean, half: boolean, scale: number): number => (big ? HERO_W_SHARE : half && scale <= 1 ? HALF_W_SHARE : FIG_W_SHARE);
@@ -385,6 +387,8 @@ export interface Try extends Knobs {
   /** a plate's key line is set across the whole measure, not the 150 mm it is set at: two lines where three stood balanced over the left half of the sheet, the paper to their right blank
    *  (Sites 1, 15 Dec: "upper right quadrant ... lots of empty space"), and the figure that much higher */
   keyFull?: boolean;
+  /** a plate's title and key line stand in the words' column beside the figure, which rises to the plate's top (plateEls sideHead): a figure as tall as its block's whole height, not under its head */
+  sideHead?: boolean;
 }
 /** The versions of each sheet that are laid and judged, in order; the first that leaves the sheet near full is kept at once. */
 export const TRIES: readonly Try[] = [
@@ -402,6 +406,8 @@ export const TRIES: readonly Try[] = [
   { scale: 1, spill: true, bleed: false }, { scale: 0.86, spill: true, bleed: false }, { scale: 1.16, spill: true, bleed: false },
   // (and with each plate's key line across the whole measure (Try.keyFull))
   { scale: 1, spill: true, keyFull: true }, { scale: 1.16, spill: true, keyFull: true }, { scale: 0.86, spill: true, keyFull: true }, { scale: 1, spill: true, snug: false, keyFull: true },
+  // (and the title and key line beside the figure, which then rises to the block's top (Try.sideHead))
+  { scale: 1, spill: true, sideHead: true, snug: false }, { scale: 1.16, spill: true, sideHead: true, snug: false }, { scale: 1.32, spill: true, sideHead: true },
 ];
 /** How many units ahead a sheet looks for a chart a strip version could lay (Try.strip). */
 const STRIP_LOOK = 16;
@@ -1020,7 +1026,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const side: 'l' | 'r' = !s.left ? 'l' : s.names ?? ((plates + laidPlates) % 2 === 1 && !s.lead ? 'r' : 'l');
     // (a group of panels is the page's width as a hero is, set smaller by a version's scale)
     const big = s.hero || s.group;
-    const rows = side === 'r' ? s.left! : s.rows, share = plateShare(big, s.half, t.scale);
+    // (the title beside the figure where the block is an ordinary plate with a title; the knob is read last, so a version that differs only in it lays the same sheet where this does not apply)
+    const headBeside = !big && !s.lead && !s.hero && s.head.length > 0 && t.sideHead === true;
+    // (beside its title the figure may be as large as the room allows: up to SIDE_W_SHARE of the page wide and SIDE_FIG_SHARE of its height, the words narrowing beside it to fill, owner 16 Dec)
+    const rows = side === 'r' ? s.left! : s.rows, share = headBeside ? SIDE_W_SHARE : plateShare(big, s.half, t.scale);
     const page = roomOf(o.box), avail = room() - need;
     // (a figure beside its words may run past the type area at its outer side, into the margin and off the paper where it draws and names nothing there: the bigger it is printed, the more it
     // says, magazine style (owner, 15 Dec). `pw` is the width the figure may spread over, the bled side included; the words keep the measure they had)
@@ -1033,15 +1042,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (a group of tall panels, a 2 x 2 of a figure and its monitor, is as tall as GROUP_TALL_SHARE of the page where that lets it span the measure: at a hero's height it stood in the middle with
     // 45% of the width blank, outside audit 14 Dec item 10)
     const heroH = s.group ? Math.max(HERO_SHARE * page.h, Math.min(GROUP_TALL_SHARE * page.h, figWMax(page.w, share) / s.aspect)) : HERO_SHARE * page.h;
-    const full = Math.min(big ? heroH : figShare(page.h), figWMax(pw, share) / s.aspect);
+    const full = Math.min(big ? heroH : headBeside ? SIDE_FIG_SHARE * page.h : figShare(page.h), figWMax(pw, share) / s.aspect);
     // (the plate rule's least height (design lead, 14 Dec, items 13 and 31; plateHolds): a figure beside words no narrower than its names allow at 6.5 pt, nor than leaves its words a line of
     // 112 mm at its widest. It replaces the shares a figure was shrunk to (60%, 40% under the cover); a version's smaller scale never takes a figure under it. Where even the largest size
     // cannot keep it, the block is set in the columns, its figure a column wide)
     const ext = Math.max(0, ...rows), minW = big ? 0 : Math.max(s.floorW, ext > 0 ? (pw - AIR_MM - MAX_MEASURE_MM) / ext : 0), minH = minW / s.aspect;
     if (!big && minH > full + 1e-6) return fail();
-    const want = s.hero ? full : Math.max(Math.min(full * t.scale, big ? full : MAX_FIG_SHARE * page.h, figWMax(pw, share) / s.aspect), minH);
+    const want = s.hero ? full : Math.max(Math.min(full * t.scale, big ? full : (headBeside ? SIDE_FIG_SHARE : MAX_FIG_SHARE) * page.h, figWMax(pw, share) / s.aspect), minH);
     // (the head first, alone, to know what height is left for the figure)
-    const trial = plateEls(s, plateOf(rows, s.aspect, pw, want, s.key, share, s.cap, bleed), side, bleed, t.keyFull === true);
+    const trial = plateEls(s, plateOf(rows, s.aspect, pw, want, s.key, share, s.cap, bleed), side, bleed, t.keyFull === true, headBeside);
     b.append(trial.plate);
     drop(trial.body);
     const can = avail - mm(readMetric(b, 'offsetHeight')) - PLATE_GAP_MM - (s.key ? (s.cap ? captionMm(s.cap, Math.min(figWMax(pw, share), want * s.aspect) - bleed) : KEY_MM) : 0) - FIT_MM;
@@ -1063,7 +1072,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // (the plate rule: names never under 6.5 pt, lines beside never past 112 mm; a figure that cannot keep both goes in a column (plateHolds). A hero or a group spans the page)
       if (!big && !plateHolds(g.figW, Math.max(0, ...rows), pw, s.floorW)) return null;
       const build = (): ReturnType<typeof plateEls> => {
-        const e = plateEls(s, g, side, bleed, t.keyFull === true);
+        const e = plateEls(s, g, side, bleed, t.keyFull === true, headBeside);
         // (a chart beside the figure keeps a column's width)
         e.text.style.setProperty('--col', `${colOf(page.w).toFixed(2)}mm`);
         for (const k of kidsOf(b)) drop(k);
@@ -2096,7 +2105,8 @@ function growAll(root: HTMLElement, seen = new Map<Element, string>()): void {
 function trimCharts(root: HTMLElement): void {
   for (const k of elKids(root)) {
     if (k.tagName.toLowerCase() !== 'svg') { trimCharts(k); continue; }
-    if (!k.closest('figure.pic')) continue;
+    // (an arrow of a table's cell or legend (notes-table.ts ARROW_PATH) is no chart: its box is its drawing, and cut with air round it it printed at 0.7 of its size)
+    if (!k.closest('figure.pic') || k.closest('table') || k.classList.contains('ar')) continue;
     const vb = (k.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number), read = (k as Element & { getBBox?: () => { x: number; y: number; width: number; height: number } }).getBBox;
     if (vb.length !== 4 || vb.some((v) => !Number.isFinite(v)) || !read) continue;
     const bb = read.call(k);
