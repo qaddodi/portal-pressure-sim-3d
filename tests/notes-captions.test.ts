@@ -75,7 +75,7 @@ test('a close shot is not captioned as the whole abdomen, and the stent is named
   const key = keyModel('velocity', 'light');
   const stent = legendOf({ view: 'body', lens: 'velocity', key, names: [], tool: 'stent', close: true });
   assert.equal(stent.title, 'TIPS stent, velocity');
-  assert.match(stent.sentence, /^The stent in the liver, seen close up from the front/);
+  assert.match(stent.sentence, /^In the liver, seen close up from the front/);
   assert.ok(!/in the abdomen/.test(stent.sentence));
   const close = legendOf({ view: 'body', lens: 'flow', key: keyModel('flow', 'light'), names: ['portal vein'], close: true });
   assert.match(close.sentence, /^A close view of the portal veins/);
@@ -288,4 +288,14 @@ test('a study\'s card is a table of the study: "Table N", the citation and what 
     assert.ok(tables.every((m) => /^ \S+ \d{4}, [^.]+\. \S/.test(m[2]!)), 'each says its citation and then what it found');
     assert.doesNotMatch(html, /<b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> (?:Lebrec|Garcia-Tsao) /, 'no study is a figure');
   } finally { await server.close(); }
+});
+
+test('a legend\'s sentence says how the view is seen, never the title\'s own words again ("Liver lobule. A liver lobule in section")', () => {
+  const none = { lens: null, key: null, names: [] as string[] };
+  const ins = [{ view: 'lobule' }, { view: 'sinusoid' }, { view: 'circuit' }, { shot: 'route' }, { shot: 'free' }, { shot: 'wedge' }, { shot: 'hvpg' }, { tool: 'stent', view: 'body', close: true }];
+  for (const i of ins) {
+    const l = legendOf({ ...none, ...i } as Parameters<typeof legendOf>[0]);
+    const long = l.title.toLowerCase().split(/\W+/).filter((w) => w.length >= 5);
+    for (const w of long) assert.ok(!l.sentence.toLowerCase().includes(w), `"${w}" of the title "${l.title}" is said again: ${l.sentence}`);
+  }
 });

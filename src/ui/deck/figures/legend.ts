@@ -37,19 +37,19 @@ export function chartSubject(svg: string, slide?: { title?: string } | null): st
   return named ? midSentence(unesc(named)) : slide ? slideCause(slide) : '';
 }
 
-/** What each view draws, as the title names it, and as the sentence says it. */
+/** What each view draws, as the title names it, and as the sentence says it: the sentence says how it is seen and never the title's own words again ("Liver lobule. A liver lobule in section"; tests/notes-captions.test.ts). */
 const VIEW: Record<string, { title: string; seen: string }> = {
   body: { title: 'Portal circulation', seen: 'The portal veins in the abdomen, seen from the front' },
-  lobule: { title: 'Liver lobule', seen: 'A liver lobule in section' },
-  sinusoid: { title: 'Hepatic sinusoid', seen: 'A hepatic sinusoid and the cells that line it, in section' },
-  circuit: { title: 'Portal circuit', seen: 'The portal circuit as a diagram' },
+  lobule: { title: 'Liver lobule', seen: 'Seen in section' },
+  sinusoid: { title: 'Hepatic sinusoid', seen: 'Seen in section, with the cells that line it' },
+  circuit: { title: 'Portal circuit', seen: 'Drawn as a diagram' },
 };
 /** A slide with no scene but a named shot (the catheter slides). */
 const SHOT: Record<string, { title: string; seen: string }> = {
-  route: { title: 'Catheter route', seen: 'The catheter\'s route from the neck to the hepatic veins' },
-  free: { title: 'Hepatic veins', seen: 'The hepatic veins and the inferior vena cava with the catheter tip free' },
-  wedge: { title: 'Wedged catheter', seen: 'The balloon catheter wedged in a hepatic vein' },
-  hvpg: { title: 'Hepatic vein catheter', seen: 'The catheter in the hepatic veins for the HVPG' },
+  route: { title: 'Catheter route', seen: 'From the neck to the hepatic veins' },
+  free: { title: 'Hepatic veins', seen: 'With the inferior vena cava and the catheter tip free' },
+  wedge: { title: 'Wedged catheter', seen: 'The balloon blown up in a hepatic vein' },
+  hvpg: { title: 'Hepatic vein catheter', seen: 'Placed in the liver\'s veins for the HVPG' },
 };
 
 /** The short names the colour keys use, said in full under the figure (a key's swatch reads "Superior mesenteric", not "SMV"; handout.ts figKeyHTML) and in a legend's list. */
@@ -140,7 +140,7 @@ export function legendOf(i: LegendIn): Legend {
     v = { title: cap(list(shown)), seen: 'Shown close up' };
   }
   // (the stent's slides frame the stent in the liver, and any other close shot of the body a part of it: the sentence says the view that is drawn, audit item 28, 14 Dec 2026)
-  else if (v === VIEW.body && i.tool === 'stent') v = { title: 'TIPS stent', seen: 'The stent in the liver, seen close up from the front' };
+  else if (v === VIEW.body && i.tool === 'stent') v = { title: 'TIPS stent', seen: 'In the liver, seen close up from the front' };
   else if (v === VIEW.body && i.close) v = { title: v.title, seen: 'A close view of the portal veins, seen from the front' };
   // (a slide that measures stiffness draws the probe and its shear wave: the legend says that, not the portal veins in the abdomen; audit item 6d, 14 Dec 2026)
   if (v === VIEW.body && i.tool === 'fibroscan')
