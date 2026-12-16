@@ -150,6 +150,10 @@ const LEAD_MIN_MM = 0.2, HALO_MM = 0.16, LEAD_HALO = 'rgba(255, 255, 255, 0.85)'
 const PT_MM = 25.4 / 72;
 /** The least a name may print at once it has been made smaller to clear another name (grow.ts SHRINK_FLOOR of 8 pt): under it, the name that matters least is left off the figure instead. */
 export const FLOOR_PT = 6;
+/** Dense wide microscope views (sinusoid, data-wide with 6+ labels) step down cleanly to 6.5 pt (above FLOOR_PT) so labels fit without crowding or long crossing leaders. */
+export const DENSE_WIDE_NAME_PT = 6.5;
+const namePtOf = (svg: Element, cap: boolean, count: number): number =>
+  cap ? PRINT_CAPTION_PT : svg.getAttribute('data-wide') != null && count >= 6 ? DENSE_WIDE_NAME_PT : PRINT_NAME_PT;
 
 /** The words of a name as the page reads them (each text once: a name drawn twice, halo and fill, is read once). */
 export function nameWords(g: Element): string {
@@ -532,11 +536,12 @@ const FIGURE_FACE = 'Inter, "Inter Fallback", system-ui, -apple-system, "Segoe U
  * The name's box is its new one. Done once.
  */
 export function printType(svg: Element, unit: number): void {
-  for (const g of nameEls(svg)) {
+  const allNames = nameEls(svg);
+  for (const g of allNames) {
     if (g.getAttribute('data-typed') != null) continue;
     g.setAttribute('data-typed', '');
     if (g.getAttribute('data-marker') != null) { stepDisc(g, unit); continue; }
-    const cap = organCaption(g), size = ((cap ? PRINT_CAPTION_PT : PRINT_NAME_PT) * PT_MM) / unit;
+    const cap = organCaption(g), size = (namePtOf(svg, cap, allNames.length) * PT_MM) / unit;
     const b = parseName(g.getAttribute('data-name')), texts = kids(g).filter((t) => tag(t) === 'text');
     if (!b || !texts.length) continue;
     const resize = (t: Element): void => {
@@ -1035,13 +1040,13 @@ function placeOnPaper(svg: Element, figMm: number, rightMm?: (y0: number, y1: nu
   for (const g of groups) {
     const col = /^[lr] (-?[\d.]+) (-?[\d.]+)$/.exec(g.getAttribute('data-col') ?? ''), b = parseName(g.getAttribute('data-name'));
     if (!col || !b) continue;
-    const k = columnK(b.f, unit, organCaption(g) ? PRINT_CAPTION_PT : PRINT_NAME_PT);
+    const k = columnK(b.f, unit, namePtOf(svg, organCaption(g), groups.length));
     if (k > 1) g.setAttribute('transform', aboutTransform({ x: Number(col[1]), y: Number(col[2]) }, k));
   }
-  // (each grown to its size on the one type scale: a name to PRINT_NAME_PT, an organ's caption to PRINT_CAPTION_PT, grow.ts toSize)
+  // (each grown to its size on the one type scale: a name to PRINT_NAME_PT or DENSE_WIDE_NAME_PT on dense wide views, an organ's caption to PRINT_CAPTION_PT, grow.ts toSize)
   const ok = groups.flatMap((g) => {
     const b = g.getAttribute('data-col') == null ? parseName(g.getAttribute('data-name')) : null;
-    return b ? [{ b: { ...b, pt: organCaption(g) ? PRINT_CAPTION_PT : PRINT_NAME_PT }, g }] : [];
+    return b ? [{ b: { ...b, pt: namePtOf(svg, organCaption(g), groups.length) }, g }] : [];
   });
   if (!ok.length) return;
   const names: NameIn[] = ok.map(({ b, g }) => ({ box: b, two: stackFor(g, b), anchor: anchorOf(g) }));
