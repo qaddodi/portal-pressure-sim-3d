@@ -21,6 +21,7 @@ import { richOf } from '../text/rich.ts';
 import { movesReadings } from '../../decks/controls.ts';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { titleText, titleEms } from './title-breaks.ts';
+import { titleRatioFor, titleSecondPx } from '../layout/device.ts';
 
 /** What the words of a teaching card are set in on one screen, and the card's own room round them (the stylesheet's formulas: app-04-presenter.css, app-05, app-11, deck-ui.css). */
 export interface WordsSheet {
@@ -153,12 +154,29 @@ export interface WordsIn {
   keyRise?: number;
 }
 
+/** A title's size and height, as CardFrame decides them before the card lands (markLong, fitTitles; owner, 3 Dec: "One second size, reword the rest"): the card's size, or where that sets in
+ *  more than two lines (or 2D's long step, past 2.4 lines on a floating card) ONE second size, the body x the title ratio. The title's own padding below it is in ems of the size it is set at. */
+export function titleBlock(text: string, sheet: WordsSheet, vp: Viewport): { px: number; lines: number; h: number } {
+  const f = sheet.title, lead = f.lh / f.size, padEm = (f.pb - 2) / f.size, lsEm = (f.ls ?? 0) / f.size;
+  const at = (px: number) => ({ ...f, size: px, ls: lsEm * px });
+  const linesAt = (px: number) => breakLines([{ text, face: at(px) }], sheet.cw).lines;
+  const hOf = (px: number, n: number) => ({ px, lines: n, h: n * lead * px + padEm * px + 2 });
+  const full = linesAt(f.size), lay = layoutOf(vp.w, vp.h), stacked = lay === 'stack' || lay === 'tab';
+  const long = !stacked && full * f.lh + f.pb > 2.4 * f.lh;
+  const second = titleSecondPx(sheet.line.size, titleRatioFor(vp.w, vp.h));
+  // (CardFrame's one-line fit on a narrow line (nearOneLine, pick B 12 Dec) never takes on the page: it measures the title as an inline-block, which a flex column stretches to the card's
+  //  width, so the unbroken width it reads is the card's and oneLineSize declines. The model sets what the page sets. Flagged 16 Dec: under "text never shrinks" it should go, not be fixed.)
+  if (!long && full <= 2) return hOf(f.size, full);
+  const px = Math.min(f.size, second);
+  return hOf(px, linesAt(px));
+}
+
 /** How tall a teaching card stands on this screen, px, and each block's share. */
 export function wordsHeight(inp: WordsIn, vp: Viewport, sheet: WordsSheet = wordsSheet(vp)): { h: number; blocks: { kind: string; h: number }[] } {
   const ems = titleEms(vp);
   const blocks: { kind: string; h: number }[] = [];
   if (inp.tab) blocks.push({ kind: 'tabgap', h: sheet.tabGap });
-  const titleH = Math.max(0, ...inp.titles.map((t) => breakLines([{ text: titleText(t, ems), face: sheet.title }], sheet.cw).lines * sheet.title.lh + sheet.title.pb));
+  const titleH = Math.max(0, ...inp.titles.map((t) => titleBlock(titleText(t, ems), sheet, vp).h));
   if (inp.titles.length) blocks.push({ kind: 'title', h: titleH });
   const lineH = Math.max(0, ...inp.lines.filter(Boolean).map((l) => breakLines(lineRuns(l, sheet.line, inp.rich, inp.readings, inp.pill), sheet.cw).lines * sheet.line.lh));
   if (inp.lines.some(Boolean)) blocks.push({ kind: 'line', h: lineH });
