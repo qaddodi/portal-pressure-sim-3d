@@ -98,9 +98,9 @@ html[data-noglass] .vdock > .vd-face { display: none; }
 body[data-zoom2d] .dk-card { background-color: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; contain: none; }
 
 /* A stronger frost over the lobule and the sinusoid (his yes, 9 Dec 2026, capture 9369d93e): their strands are tall bright bars, and through the 66 percent frost they stood as vertical stripes behind a card's words.
-   Scoped to glass surfaces (not :root) so transitioning --pz-frost never restyles the whole page on dive. docs/approved/glass.md. */
-:where([data-glass]), .dk-bar::before, .vdock > .vd-face { transition: --pz-frost var(--d-surface) var(--ease); }
-:root[data-fig-view="lobule"] :where([data-glass]), :root[data-fig-view="sinusoid"] :where([data-glass]),
-:root[data-fig-view="lobule"] .dk-bar::before, :root[data-fig-view="sinusoid"] .dk-bar::before,
-:root[data-fig-view="lobule"] .vdock > .vd-face, :root[data-fig-view="sinusoid"] .vdock > .vd-face { --pz-frost: 78%; }
+   Scoped to glass surfaces (not :root) so transitioning --pz-frost never restyles the whole page on dive. docs/approved/glass.md.
+   Each of these boxes derives --glass-tint from its own --pz-frost, and eases it, in app-03-layouts.css (the one frost): a box that sets --pz-frost without that paints the root's 66 percent (tests/glass-frost-derive.test.ts). */
+:root:is([data-fig-view="lobule"], [data-fig-view="sinusoid"]) :where([data-glass]),
+:root:is([data-fig-view="lobule"], [data-fig-view="sinusoid"]) .dk-bar::before,
+:root:is([data-fig-view="lobule"], [data-fig-view="sinusoid"]) .vdock > .vd-face { --pz-frost: 78%; }
 }

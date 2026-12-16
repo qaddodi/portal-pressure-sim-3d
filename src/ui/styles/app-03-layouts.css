@@ -561,6 +561,12 @@ button.finding { cursor: pointer; }
    dialog and the palette declares its --gl-tint as this, the surface at --pz-frost (glass-gl.js CARD.tint, the GPU's own). Declared where --surface is
    (the page, and the figure's colour-map wrap, which has its own surface), so each resolves it with the surface it stands on. */
 :root, .stage-wrap.cmap { --glass-tint: color-mix(in srgb, var(--surface) var(--pz-frost, 66%), transparent); --glass-edge: var(--hairline); --glass-shadow: 0 10px 24px -8px rgb(var(--shadow-rgb) / var(--card-shadow-a)); }
+/* The tint is derived again on every glass box (16 Dec 2026, review GPU-14 / PERF-02 / VIS-24). A custom property that reads var() is resolved where it is declared, so the root's tint above is a finished
+   66 percent colour that every box inherits, whatever --pz-frost the box itself carries; the 78 percent over the Lobule and the Sinusoid (glass.css, docs/approved/glass.md) is set on the boxes, not on :root
+   (a transition on :root restyles the whole page every frame of a dive), so each glass box and the two faces that stand for a glass (the slide pill's, the dock's) re-reads --pz-frost for itself.
+   The one rule: whatever sets --pz-frost must also derive --glass-tint on that same element (tests/glass-frost-derive.test.ts). The ease of the frost is declared here too, at no weight (:where), so a box's own transition
+   (a toast's fade, a card's glide) wins and is never taken over: a shorthand in the later `humanized` layer wiped every one of them (the toast's opacity and the pill face's, 16 Dec). */
+:where([data-glass]), :where(.dk-bar)::before, :where(.vdock > .vd-face) { --glass-tint: color-mix(in srgb, var(--surface) var(--pz-frost, 66%), transparent); transition: --pz-frost var(--d-surface) var(--ease); }
 /* (13 Nov 2026, Mohammad: "Everything should have same glass parameters. Every UI. ... No types. Everything is same glass parameters.") One glass:
    the tint above, a hairline edge (--glass-edge) and one soft lift (--glass-shadow). The lift is the one cheap shadow (19 Nov 2026, Mohammad picked B, "Soft lift"
    from card-shadow-mocks): a single drop, 0 10px 24px -8px, in the shadow ink at --card-shadow-a (tokens.css: .45, Soft .5, the dark looks .75). The GPU draws it with
