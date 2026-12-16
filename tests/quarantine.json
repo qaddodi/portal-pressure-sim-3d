@@ -65,5 +65,17 @@
   "why": "gastric-varices/relation notes: 5575a85d4 made \"2.0 to 8.5 mm\" \"none (…) to 8.5 mm\"; the baked curve now tops at 9.3 mm, so 8.5 is stale. Model number, his word.",
   "since": "2026-12-15",
   "expires": "2026-12-22"
+ },
+ "tests/notes-wrap.test.ts": {
+  "owner": "Check every number against the model (thread)",
+  "why": "Test 'two voices' is red since d97086cec (four case questions read from the model), found by bisect from the figure lane on 16 Dec; the figure lane's own tests in this file pass.",
+  "since": "2026-12-16",
+  "expires": "2026-12-23"
+ },
+ "tests/notes-journal-iphone.test.ts": {
+  "owner": "Fix every word, sentence and comma in notes (thread)",
+  "why": "L7 (one drop cap a talk) is red on the iPhone sheet since bb4772303 (abbreviations spelled out at first use), found by bisect from the figure lane on 16 Dec.",
+  "since": "2026-12-16",
+  "expires": "2026-12-23"
  }
 }
