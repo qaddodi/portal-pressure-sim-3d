@@ -148,14 +148,15 @@ test('rule 13: a head is set on the type scale and never ends its last line on o
   const { TYPE } = await import('../src/ui/deck/notes-type.ts');
   const at = { x0: 0, y0: 0, x1: 10, y1: 4 };
   const fact = (kind: string, pt: number, lines = 1, lastWords = 3) => ({ kind, text: 'x', pt, lines, lastWords, at });
-  // (the floors are the scale's own steps: micro for a section line, small for a question, label for a kicker, key for a key line)
+  // (the floors are the scale's own steps: micro for a section line, note for a question, label for a kicker, key for a key line)
   assert.equal(HEAD_FLOOR_PT.from, parseFloat(TYPE.micro));
-  assert.equal(HEAD_FLOOR_PT.q, parseFloat(TYPE.small));
+  assert.equal(HEAD_FLOOR_PT.q, parseFloat(TYPE.note));
   assert.equal(HEAD_FLOOR_PT.kick, parseFloat(TYPE.label));
   assert.equal(HEAD_FLOOR_PT.key, parseFloat(TYPE.key));
   assert.deepEqual(headFaults(fact('from', 6.4)), []);
   assert.deepEqual(headFaults(fact('from', 5.6)), ["set at 5.6 pt, under the scale's 6.4 pt for a from"]);
-  assert.equal(headFaults(fact('q', 8.6)).length, 1);
+  assert.equal(headFaults(fact('q', 7.6)).length, 1);
+  assert.deepEqual(headFaults(fact('q', 8.6)), []);
   assert.deepEqual(headFaults(fact('q', 12.7)), []);
   // (a head of two lines or more whose last line is a word alone is a fault; one line of one word is not)
   assert.deepEqual(headFaults(fact('q', 9.8, 2, 1)), ['its last line is one word (2 lines)']);

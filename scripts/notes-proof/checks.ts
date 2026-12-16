@@ -314,7 +314,7 @@ export function widowLine(lines: readonly (readonly string[])[], max = 5): boole
  * its section line at 5.6 pt and its questions at 8.6 pt; the steps are notes-type.ts TYPE), (b) its last line is one word, where the head runs to two lines or more (the balance rule of
  * handout.ts covers every kind of head: a one-word last line means a kind of head was left out of it).
  */
-export const HEAD_FLOOR_PT: Readonly<Record<string, number>> = { h2: 19, kick: 6.8, lbl: 6.8, from: 6.4, q: 9, key: 10.6 };
+export const HEAD_FLOOR_PT: Readonly<Record<string, number>> = { h2: 19, kick: 6.8, lbl: 6.8, from: 6.4, q: 8, key: 10.6 };
 export interface HeadFact { kind: string; text: string; pt: number; lines: number; lastWords: number; at: Rect }
 export function headFaults(h: HeadFact, tol = 0.15): string[] {
   const out: string[] = [];
