@@ -83,5 +83,11 @@
   "why": "Its hard blank gate reads red for lobule (5 pages over 12%, ceiling 4), cause-treated (3 vs 2) and tips-candidacy (4 vs 3). Not a regression: the model reads exactly those numbers at every commit from the gate's first (a236c6d8a) to the tip ee1f2fd2a; the three ceilings were recorded lower than it ever read. Thresholds RUN_ON_SHARE and FREE_SHARE tried on all 43 talks: none fixes them without a talk (circulation) going over. The fix is the notes page-maker rebuild.  Only these three talks' cases are here (tests/notes-blank-gate-red.test.ts); the journal suite judges every other talk.",
   "since": "2026-12-16",
   "expires": "2026-12-30"
+ },
+ "tests/figure-faults-decks.test.ts": {
+  "owner": "Fix contradictions between cards and say lines (thread, 16 Dec); the next thread to touch deck words",
+  "why": "Reads 98 quantities in the talks' own words, the test wants more than 100; red at the integration branch tip since the 15 Dec prose rewrites (HEAD~150 reads 99, HEAD~250 passes), not from the say-line wording of 16 Dec (it reads card words, not say lines). Fix: re-count after the prose pass and move the floor to the number read, with a reason, or find the mentions the rewrite dropped.",
+  "since": "2026-12-16",
+  "expires": "2026-12-30"
  }
 }

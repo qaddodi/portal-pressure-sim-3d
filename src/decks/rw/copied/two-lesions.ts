@@ -232,7 +232,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    "line": "Right heart failure raises the right atrial pressure to {ra}. The FHVP follows to {fhvp}, the WHVP to {whvp}, and the HVPG stays at {hvpg}.",
    "notes": "He now has right heart failure from severe tricuspid regurgitation, with the sodium and water retention of heart failure, and takes diuretics. The "
      + "right atrial pressure is transmitted to the FHVP one for one, and the WHVP, which reflects the sinusoidal pressure, rises with it, so the congestion "
-     + "appears in the absolute pressures but not in the HVPG. In this example cardiac output falls and so does portal inflow, which lowers both gradients. "
+     + "appears in the absolute pressures but not in the HVPG. In this example cardiac output falls and so does portal inflow, which lowers the PPG while the HVPG holds where it was. "
      + "Ascites and liver stiffness rise with the congestion. A raised jugular venous pressure and a mosaic pattern on imaging point to the heart, and an "
      + "echocardiogram shows the right ventricle and the tricuspid valve. Constrictive pericarditis raises the venous pressures in the same way but is rare; "
      + "when it is suspected, a hemodynamic study is advised. Sources: EASL 2025.",
