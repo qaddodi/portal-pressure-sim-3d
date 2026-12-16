@@ -829,11 +829,10 @@
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
   "hash": "9b39c5b76471",
-  "status": "unsourced",
-  "source": "No source cited",
-  "quote": "Baveno VIII: RAP can be measured to rule out a post-hepatic component; no 2 mmHg figure",
-  "evidence": "—",
-  "note": "Clinical practice rule for venography; I found no source."
+  "status": "verified",
+  "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (society-hosted copy)",
+  "quote": "\"FHVP and IVC pressure should be almost identical; if the FHVP exceeds > 2 mm Hg the IVC, obtain a venography to rule out any obstruction\"",
+  "evidence": "practice guidance (AASLD 2024, HVPG technique box)"
  },
  "figure.within-1-year": {
   "name": "Source check (Claude, against the readable source text)",
@@ -877,11 +876,11 @@
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
   "hash": "50ac3b0beda4",
-  "status": "unsourced",
-  "source": "No source cited",
-  "quote": "—",
-  "evidence": "—",
-  "note": "Postprandial portal flow rise; not in a source I read."
+  "status": "partial",
+  "source": "Fisher et al., Radiology 1998;207:711 (PMID 9609894)",
+  "quote": "portal venous flow rose from 144.2 to 201.7 mL/min and from 209.2 to 331.9 mL/min 30 minutes after a liquid meal (+40% and +59%) in 14 healthy volunteers",
+  "evidence": "prospective, 14 healthy volunteers",
+  "note": "The lower end and the middle of the range are in the abstract. The upper end (about +79% at 30 minutes) I saw only in a search summary of another healthy-volunteer study. In cirrhosis the rise is blunted (Radiology 1996, PMID 8939220), which the slides do not say."
  },
  "followup.every-6-months": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1073,11 +1072,11 @@
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
   "hash": "2a87c469b22c",
-  "status": "unsourced",
-  "source": "No source cited (\"LSM cannot track an HVPG >12 mmHg\")",
-  "quote": "—",
-  "evidence": "—",
-  "note": "The reasoning that stiffness plateaus above about 10–12 mmHg is not in Baveno VII/VIII text."
+  "status": "partial",
+  "source": "AASLD 2024 (statement on spleen stiffness); EASL 2021",
+  "quote": "AASLD: \"When HVPG values exceed 10 mm Hg, spleen stiffness measurements (SSM) by TE show a stronger correlation with HVPG than LSM\"; EASL 2021: LSM \"linear correlation with HVPG is good but not excellent (AUROC 0.67-0.86)\"",
+  "evidence": "practice guidance text",
+  "note": "The guidance says above 10 mmHg, the slide says above 12. A 2D shear-wave study (PMC7790429) found a linear LSM-HVPG relation up to 30 mmHg, so the plateau is contested."
  },
  "hvpg.lt-10-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1150,11 +1149,11 @@
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
   "hash": "a69ac59eac83",
-  "status": "unsourced",
-  "source": "No source cited",
-  "quote": "—",
-  "evidence": "—",
-  "note": "Physiology teaching point; no source."
+  "status": "partial",
+  "source": "AASLD 2024 (statement on spleen stiffness)",
+  "quote": "\"When HVPG values exceed 10 mm Hg, spleen stiffness ... show a stronger correlation with HVPG than LSM\"",
+  "evidence": "practice guidance text",
+  "note": "The guidance gives 10, not 10 to 12. The slide's mechanism (inflow and tone above that range) is the talk's own."
  },
  "imaging.every-3-months": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1268,15 +1267,15 @@
   "quote": "NITs for CSPH should be repeated every 12 months (1.9); re-evaluation at 12 months may be the preferred strategy for the indeterminate range (1.17)",
   "evidence": "1.9 LoE 3; SoR strong; 97%. 1.17 LoE 4; SoR weak; 88%"
  },
- "interval.range-2-to-3-hours": {
+ "interval.atleast-3-hours": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "c81076f1511e",
-  "status": "partial",
+  "hash": "e29907e45dc0",
+  "status": "verified",
   "source": "EASL CPG on non-invasive tests, 2021 update (J Hepatol 2021;75:659, full text sent by him 16 Dec 2026)",
-  "quote": "\"Meal ingestion increases liver stiffness values ... A minimum of 2 hours fasting was previously recommended. However, several studies have since shown that return to normal values required at least 3 hours. Therefore, a minimum of 3 hours fasting is required\"",
+  "quote": "\"return to normal values required at least 3 hours. Therefore, a minimum of 3 hours fasting is required for a correct measurement and interpretation\"",
   "evidence": "guideline text citing 3 studies",
-  "note": "The effect is real. EASL 2021 now says at least 3 hours, where the app says \"2 to 3 hours\". Proposed wording: \"for about 3 hours\". Needs his OK."
+  "note": "Replaces \"2 to 3 hours\" and the unsourced \"a fifth or more\" (16 Dec 2026)."
  },
  "interval.range-24-to-48-hours": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1292,20 +1291,20 @@
   "date": "2026-12-16",
   "hash": "cea7eca24071",
   "status": "unsourced",
-  "source": "No source cited (haemoglobin lags after bleeding)",
+  "source": "No primary study found",
   "quote": "—",
   "evidence": "—",
-  "note": "Physiology teaching point."
+  "note": "Two educational pages give 24 to 72 hours for hemodilution; no primary paper or guideline does. APASL 2025 gives no window."
  },
  "interval.range-4-to-6-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
   "hash": "da66cd7cd7ce",
   "status": "unsourced",
-  "source": "No source cited (\"in patients it takes 4 to 6 months, about 80% clear it\")",
+  "source": "Gines et al., Gastroenterology 2002 (PMID 12454841) was checked",
   "quote": "—",
   "evidence": "—",
-  "note": "Not in KASL or Baveno text I read."
+  "note": "The RCT shows TIPS lowers ascites recurrence but gives no time to resolution or an 80% figure."
  },
  "interval.range-6-to-12-weeks": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1369,10 +1368,10 @@
   "date": "2026-12-16",
   "hash": "af04ed9f5145",
   "status": "unsourced",
-  "source": "No source cited (cavernous transformation timing)",
+  "source": "EASL 2016 and Plessier 2010 (PMID 19821530) were checked",
   "quote": "—",
   "evidence": "—",
-  "note": "Not in Baveno VIII text."
+  "note": "Plessier: recanalisation in 39% of portal veins after a median 234 days. The timing of cavernous transformation is not stated in what I read."
  },
  "interval.within-6-weeks": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1510,15 +1509,15 @@
   "quote": "unless LSM is <20 kPa and PLT ≥150K (the source writes 150 G/L), or SSM <40 kPa",
   "evidence": "LoE 1; SoR strong; agreement 100%"
  },
- "lsm.lt-7-kpa": {
+ "lsm.range-7-to-8-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "0f425c44e833",
-  "status": "partial",
-  "source": "EASL CPG on non-invasive tests, 2021 update (full text)",
+  "hash": "e9cdc2bbb8e5",
+  "status": "verified",
+  "source": "EASL CPG on non-invasive tests, 2021 update (J Hepatol 2021;75:659, full text sent by him 16 Dec 2026)",
   "quote": "\"a cut-off of <8 kPa (for NAFLD and ALD) or <7 kPa (for viral hepatitis) has >90% sensitivity for ruling out cACLD\"",
   "evidence": "guideline text citing a validation study of over 5,500 patients",
-  "note": "<7 kPa is a rule-out cut-off for cACLD in viral hepatitis (<8 in NAFLD and alcohol), not a normal range. The slides say \"normal is <7 kPa\". Proposed wording: \"below 7 to 8 kPa rules out cACLD\". Needs his OK."
+  "note": "Replaces \"normal LSM is <7 kPa\" (16 Dec 2026)."
  },
  "lsm.range-10-to-15-kpa": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1687,11 +1686,11 @@
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
   "hash": "4c2a97e123cb",
-  "status": "unsourced",
-  "source": "No source cited (BRTO raises portal pressure by ≥2 mmHg)",
-  "quote": "—",
-  "evidence": "—",
-  "note": "Not in Baveno text I read; needs a study."
+  "status": "partial",
+  "source": "Hepatic venous pressure gradient after BRTO, BMC Gastroenterol 2022 (PMID 36550416)",
+  "quote": "\"Post-HVPG increased compared to pre-HVPG in 21 out of 36 patients (58%), and post-HVPG was overall significantly higher compared to pre-HVPG (P = 0.009)\"",
+  "evidence": "retrospective, 36 patients",
+  "note": "The direction is supported. The size, 2 mmHg or more, is not in the abstract."
  },
  "pressure.gt-12-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
@@ -2103,10 +2102,10 @@
   "date": "2026-12-16",
   "hash": "441afbb73bbf",
   "status": "unsourced",
-  "source": "No source cited (recanalisation 62% within a week of symptoms, <20% later)",
+  "source": "Plessier 2010 and Turnes 2008 (PMID 19081529) were checked",
   "quote": "—",
   "evidence": "—",
-  "note": "The study is not named; not in Baveno text."
+  "note": "The \"62% within a week, under 20% later\" figures are from EASL 2025 as the talk cites it, which I could not read. Turnes: recanalisation depends on early heparin, no 62% in the abstract. Plessier gives the 39/80/73% the same note quotes."
  },
  "share.under-50-pct": {
   "name": "Source check (Claude, against the readable source text)",
@@ -2317,11 +2316,11 @@
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
   "hash": "f0122a1b751a",
-  "status": "unsourced",
-  "source": "No source cited (\"A normal liver measures 4 to 6 kPa\")",
-  "quote": "Baveno VIII 1.3: <10 kPa rules out cACLD",
-  "evidence": "—",
-  "note": "EASL 2021 and Baveno were read; neither gives a normal range of 4 to 6 kPa. It is a textbook range with no guideline behind it."
+  "status": "partial",
+  "source": "Healthy-donor reference studies (Roulot, Hepatology 2008; Kim, Liver Int 2010), seen as search summaries only",
+  "quote": "means of 5.6 and 5.05 kPa (men, women) in blood donors; a 5th to 95th percentile range of 3.9 to 5.3 kPa in Korean donors",
+  "evidence": "reference-range studies",
+  "note": "Consistent with 4 to 6 kPa, but I did not read the papers. EASL 2021 gives rule-out cut-offs, not a normal range."
  },
  "surveillance.every-6-months": {
   "name": "Source check (Claude, against the readable source text)",

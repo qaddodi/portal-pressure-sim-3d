@@ -755,13 +755,13 @@ export const FIGURES = {
     scope: 'words',
     guard: ["\\bin\\s+(?:about\\s+)?12 months(?![\\w/])"],
   },
-  "interval.range-2-to-3-hours": {
-    text: "2 to 3 hours", value: [2, 3], unit: "hours",
-    means: "Read in the talks as: “y to cACLD, with LSM measured fasting: a meal raises LSM by a fifth or more for 2 to 3 hours, and a hepatitis flare raises it too, so repeat t”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
+  "interval.atleast-3-hours": {
+    text: "at least 3 hours", value: 3, unit: "hours",
+    means: "A meal raises liver stiffness, and it takes at least 3 hours to return to its fasting value, so LSM is measured after at least 3 hours of fasting.",
+    source: { doc: "EASL 2021", ref: "non-invasive tests: a minimum of 3 hours fasting", quote: null },
     check: 'unchecked',
     scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])2 to 3 hours(?![\\w/])"],
+    guard: ["\\bat least 3 hours(?![\\w/])"],
   },
   "interval.range-24-to-48-hours": {
     text: "24 to 48 hours", value: [24, 48], unit: "hours",
@@ -964,13 +964,13 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<20 kPa(?![\\w/])"],
   },
-  "lsm.lt-7-kpa": {
-    text: "<7 kPa", value: 7, unit: "kPa",
-    means: "Read in the talks as: “it travels, the stiffer the liver. Normal liver stiffness measurement (LSM) is <7 kPa., notes: VCTE (FibroScan) reports the LSM”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
+  "lsm.range-7-to-8-kpa": {
+    text: "below 7 to 8 kPa", value: [7, 8], unit: "kPa",
+    means: "An LSM by transient elastography below 7 kPa (viral hepatitis) or 8 kPa (fatty liver, alcohol) rules out compensated advanced chronic liver disease.",
+    source: { doc: "EASL 2021", ref: "non-invasive tests: rule-out of cACLD, below 8 kPa (below 7 kPa in viral hepatitis)", quote: null },
     check: 'unchecked',
     scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])<7 kPa(?![\\w/])"],
+    guard: ["(?<![\\w.,<>≥≤])below 7 to 8 kPa(?![\\w/])"],
   },
   "lsm.range-10-to-15-kpa": {
     text: "10 to 15 kPa", value: [10, 15], unit: "kPa",

@@ -35,7 +35,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     summary: 'The HVPG is reliable when the resistance is sinusoidal, which is most of our patients. Anywhere else, measure the portal side and the absolute pressures.',
   },
   stiffness: {
-    measure: 'VCTE times a shear wave through the right lobe. The stiffer the liver, the faster it travels; normal is {fact:lsm.lt-7-kpa}.',
+    measure: 'VCTE times a shear wave through the right lobe. The stiffer the liver, the faster it travels; a reading {fact:lsm.range-7-to-8-kpa} rules out advanced disease.',
     fibrosis: 'Hepatitis B, lost to follow-up. His LSM falls between 10 and 15 kPa, suggestive of cACLD, with an HVPG below {fact:hvpg.below-10-mmhg}. Each step up the rule of 5 raises the risk.',
     'fibrosis-lobule': 'Collagen fills the space of Disse and bridges the portal tracts to the central veins. The sinusoids narrow, and stiffness and pressure rise together.',
     spleen: 'Her platelets fall a little more each year. A spleen enlarged by portal pressure holds them, so a falling count is a marker of CSPH.',
