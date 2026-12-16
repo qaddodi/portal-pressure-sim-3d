@@ -67,7 +67,7 @@ test('the label layer gates the varices as 2D does: VAR only with varices, GV (t
 test('the Details face keeps its head and scrolls what is under it, never sideways, scrollbar hidden (2D .ad-scroll); the face itself does not scroll', () => {
   const css = readFileSync('src/ui/action/action.css', 'utf8');
   const rule = (sel: string) => css.split('\n').find((l) => l.startsWith(`${sel} {`)) ?? '';
-  assert.match(rule('.ad-scroll'), /overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y/);
+  assert.match(rule('.ad-scroll'), /overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var\(--text-3\) transparent; touch-action: pan-y/);
   assert.match(rule('.ac-details'), /overflow: hidden/);
   const face = readFileSync('src/ui/action/DetailsFace.tsx', 'utf8');
   assert.ok(face.indexOf('ac-dhead') < face.indexOf('ad-scroll'), 'the head is above the scroller');

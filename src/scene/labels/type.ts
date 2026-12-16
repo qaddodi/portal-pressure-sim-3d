@@ -2,6 +2,8 @@
 // halo (the look's own halo colour round every letter), a small name in the quiet ink and the reading large and bold. Sizes are the 2D roles
 // (reading, name, caption) at this screen's short side; gaps and the line height scale as the 2D app's do. Pure: node judges all of it.
 import { LABEL_NAMES } from './names.copied.ts';
+// lint-ok scene-imports-ui: the label inks read the one look table's ink twins, as lenses/tokens.copied.ts reads its ramps (tests/palette-one-source.test.ts)
+import { tokensOfLook } from '../../ui/charts/looks2d/theme-tokens.js';
 
 export const LS = LABEL_NAMES.LABEL_STYLE;
 export type Role = 'cap' | 'lab' | 'val';
@@ -132,13 +134,23 @@ export function typeVars(vp: Vp): Record<string, string> {
   };
 }
 
+/** A colour's ink twin from the one look table (`flow-reversed-ink`, `danger-ink`: the colour mixed toward the text, 4.5:1 as a word),
+ *  as one concrete value: the table's recipe with its var()s read from this look's own row. */
+export function inkTwin(look: string, name: string, row: Record<string, string>): string {
+  const recipe = (tokensOfLook(look) as Record<string, string>)[name];
+  if (!recipe) throw new Error(`no ink "${name}" in the look "${look}"`);
+  return recipe.replace(/var\(--([\w-]+)\)/g, (_m, k: string) => row[k] ?? `var(--${k})`);
+}
+
 /** The ink, halo and ring colours of a look at this screen, as the custom properties the stylesheet reads. */
 export function lookVars(look: string, vp: Vp): Record<string, string> {
   const t = (LS.LOOKS as Record<string, Record<string, string>>)[look];
   if (!t) throw new Error(`no label ink for the look "${look}"`);
   return {
-    '--lb-halo': t['label-halo'], '--lb-leader': t['leader'], '--lb-rev': t['flow-reversed'], '--lb-ring-fill': t['stage-bg'],
-    '--lb-name': t['text-2'], '--lb-val': t['text'], '--lb-alert': t['danger'], '--lb-accent': t['accent-ink'],
+    // (the reversed-flow mark and an alert are WORDS: each wears its colour's ink twin from the one look table, 4.5:1 on every card
+    //  and the page; the strokes keep the raw colour)
+    '--lb-halo': t['label-halo'], '--lb-leader': t['leader'], '--lb-rev': inkTwin(look, 'flow-reversed-ink', t), '--lb-ring-fill': t['stage-bg'],
+    '--lb-name': t['text-2'], '--lb-val': t['text'], '--lb-alert': inkTwin(look, 'danger-ink', t), '--lb-accent': t['accent-ink'],
     '--lb-organ': t['text-3'],
   };
 }

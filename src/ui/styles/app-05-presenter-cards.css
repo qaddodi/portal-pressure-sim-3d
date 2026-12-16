@@ -245,7 +245,7 @@
 /* (A phone: the slider takes a line of its own at the card's width, its end words at the track's ends; on one line with the label the track was a stub.) */
 /* (Its value sits at the right of the label's row, near the eye, and the track takes the line under both: one row fewer, C2 17 Oct.) */
 /* The quick check: numbered questions; a tap opens the answer under its question (it eases open, never jumps). */
-.pz-check { margin: 0; padding: 0; list-style: none; counter-reset: pzc; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; overflow: auto; --pzc-fs: var(--s-body); font: 400 var(--pzc-fs)/1.35 var(--font-display); color: var(--text); }
+.pz-check { margin: 0; padding: 0; list-style: none; counter-reset: pzc; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; overflow: auto; --pzc-fs: var(--s-body); font: 400 var(--pzc-fs)/1.35 var(--font-ui); color: var(--text); }
 .pz.stack .pz-check { --pzc-fs: var(--s-lab); font-size: var(--pzc-fs); }   /* (a phone: the controls' pill sits below the card now, so the list keeps no room for it: 48 px of it left an empty band under the last question, sweep 16 Oct) */
 .pz-check li { position: relative; grid-column: 1; counter-increment: pzc; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
 .pz-check li:first-child { border-top: 0; }

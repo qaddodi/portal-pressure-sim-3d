@@ -56,7 +56,9 @@ export function resolve(value, vars, depth = 0) {
   if (mix) {
     const [a, b] = args(mix[1]);
     if (!a || !b) return null;
-    const part = (s) => { const m = /^([\s\S]+?)\s+([\d.]+)%$/.exec(s); return m ? [m[1], +m[2] / 100] : [s, null]; };
+    // (a share can be a look token, `var(--site-k)` = 66%, so a word whose mix is written once reads each look's own number)
+    const share = (s) => s.replace(/\s+var\(\s*--([\w-]+)\s*\)$/, (m, k) => (/^[\d.]+%$/.test(vars[k] ?? '') ? ` ${vars[k]}` : m));
+    const part = (s) => { const m = /^([\s\S]+?)\s+([\d.]+)%$/.exec(share(s)); return m ? [m[1], +m[2] / 100] : [s, null]; };
     const [ca, pa] = part(a), [cb, pb] = part(b);
     const p = pa ?? (pb == null ? 0.5 : 1 - pb);
     const A = resolve(ca, vars, depth + 1), B = resolve(cb, vars, depth + 1);

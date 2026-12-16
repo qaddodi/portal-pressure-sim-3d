@@ -47,7 +47,7 @@ test('every row\'s chevron is centred on the first line of its question, at ever
   assert.equal(hint['height'], 'calc(1.35 * var(--pzc-fs, var(--s-body)))', 'one line of the list\'s own line height (1.35)');
   const list = decls('.pz-check');
   assert.equal(list['--pzc-fs'], 'var(--s-body)');
-  assert.equal(list['font'], '400 var(--pzc-fs)/1.35 var(--font-display)', 'the list sets its size from the same variable');
+  assert.equal(list['font'], '400 var(--pzc-fs)/1.35 var(--font-ui)', 'the list sets its size from the same variable');
   // every place that re-sizes the list sets the variable with it
   for (const m of css.matchAll(/(?:^|\n)([^{}\n]*\.pz-check)\s*\{([^}]*)\}/g)) {
     const names = m[2]!.split(';').map((d) => d.split(':')[0]!.trim());
