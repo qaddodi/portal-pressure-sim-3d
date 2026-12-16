@@ -15,10 +15,7 @@ ensureChartsBaked();
 /** "keeps the HVPG at {hvpg}", "holds at {map}", "stays at {hvpg}", "remains {pv}": the verb, up to three words, then the token read at this slide (no @). */
 export const STEADY = /\b(?:keeps?|holds?|stays?|remains?)\s+(?:(?:the|his|her|its|at)\s+|[A-Za-z]+\s+){0,3}\{(\w+)\}/gi;
 /** Wordings waiting on the owner's ruling (16 Dec), with what the model does. */
-const STEADY_ASKED: Record<string, string> = {
-  'ten-years/bands line hvpg': 'carvedilol "keeps" the HVPG at 16 mmHg after the bleed at 15 mmHg (model 15.3 to 16.2)',
-  'kidney/tap line map': 'blood pressure "holds" at 87 mmHg after 89 before the tap (model 89.1 to 86.7)',
-};
+const STEADY_ASKED: Record<string, string> = {};
 
 const decks = await copiedDecks();
 
