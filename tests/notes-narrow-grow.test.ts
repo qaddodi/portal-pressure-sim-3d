@@ -8,7 +8,7 @@ import { GROW_MM, growNarrowIn, paginate, sheetBox } from '../src/ui/deck/notes-
 import { Doc, El, all, block, el } from './notes-wrap-dom.ts';
 
 const asEl = (e: El): HTMLElement => e as unknown as HTMLElement;
-const box = sheetBox('letter', false), colW = colOf(roomOf(box).w);
+const box = sheetBox(), colW = colOf(roomOf(box).w);
 const num = (e: El, k: string): number => Number((e as unknown as Record<string, unknown>)[k]) || 0;
 const over = (c: El): boolean => num(c, 'scrollHeight') > num(c, 'clientHeight') + 0.5;
 
