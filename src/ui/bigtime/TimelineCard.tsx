@@ -5,7 +5,7 @@
 // scroll pan, a double-tap or double-click zooms in 4x, a tap on a bedside visit opens it, the keys pan and zoom, the strip under the chart moves the window, and the header's presets and Now
 // jump (Header.tsx); the window follows the live edge only while it ends there (follow.ts).
 import { Fade, fadeAttrs } from '../fade.tsx';
-import { latest, useEngine } from '../../engine/index.ts';
+import { holdTraces, latest, useEngine } from '../../engine/index.ts';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { Chart, type ChartCtx } from '../charts/Chart.tsx';
@@ -318,6 +318,8 @@ export function TimelineCard() {
   // slid to the record's head (liveWin); the page's own renders (4 a second, use-data.ts) catch up to the same window, so nothing jumps back
   const runsLive = running && atNow && !drag && plot.w > 0;
   const every = runsLive ? liveEvery(w1 - w0, plot.w, compact ? LIVE_PHONE_MS : LIVE_FAST_MS) : 0;
+  // the window slides with the record's head, which moves with every frame of samples: the engine posts a frame at every check while the chart's live end is on screen (engine/boot.ts holdTraces)
+  useEffect(() => (runsLive ? holdTraces('chart') : undefined), [runsLive]);
   // a phone's Chart covers the figure: the figure under it draws five times a second while the sheet is up (the engine and the chart keep their rate)
   useEffect(() => (compact ? clock.setFigureBehind('bigtime', FIGURE_BEHIND_PHONE_MS) : undefined), [compact]);
   const liveIn = (i: BigIn): BigIn => (runsLive ? { ...i, ...liveWin(i.win, i.full, chartRecord.head(), win == null) } : i);

@@ -5,7 +5,7 @@
 import { useSettings } from '../state/settings.ts';
 import type { LookChoice } from '../looks/looks.ts';
 import { useShell } from '../ui/shell/store.ts';
-import { useEngine } from '../engine/index.ts';
+import { holdTraces, useEngine } from '../engine/index.ts';
 import { clock } from '../clock/frame.ts';
 import { cel, sceneApi } from '../scene/api.ts';
 import { useBlood } from '../scene/blood/options.ts';
@@ -44,8 +44,10 @@ async function apply(s: Partial<LookState> & { chevrons?: boolean }) {
   await until(() => useEngine.getState().status === 'ready' && useEngine.getState().frames > 0, 60000);
   if (s.preset && s.preset !== useEngine.getState().presetId) {
     const f0 = useEngine.getState().frames;
+    const unhold = holdTraces('look-app');   // (a settled patient posts a frame a second: this waits for three, so it asks for one at every check while it waits)
     await loadPatient(s.preset); cur.preset = s.preset;
-    await until(() => useEngine.getState().frames >= f0 + 3, 15000);   // (the new patient's own frames reach the figure before the model is paused)
+    await until(() => useEngine.getState().frames >= f0 + 3, 15000);
+    unhold();   // (the new patient's own frames reach the figure before the model is paused)
   }
   play(false);   // the model stands still, so two captures of one state are the same picture
   await sleep(250);

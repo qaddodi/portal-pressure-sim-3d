@@ -7,7 +7,11 @@ import { EvRun, EVENT_S, type EvSpec } from './model.ts';
 
 /** Where the frames come from: the newest one, and a tap on each new one. */
 /** `run`: sets the model going on its own clock at real time (2D liveSet's LIVE_RUN): a paused model, or one on the disease clock, gives no seconds after the change. */
-export interface FrameSource { now(): EngineFrame | null; on(fn: (f: EngineFrame) => void): () => void; run(): void }
+export interface FrameSource {
+  now(): EngineFrame | null; on(fn: (f: EngineFrame) => void): () => void; run(): void;
+  /** the run reads a reading every 100 ms of model time: while its feed stands the engine must post a frame at every check, not only its heartbeat (engine/boot.ts holdTraces). Returns the release. */
+  hold?(): () => void;
+}
 /** One reading per this many model seconds (2D polled every 100 ms of the model's own clock). */
 export const FEED_DT = 0.1;
 
@@ -16,8 +20,10 @@ let run: EvRun | null = null;
 let stash: ReturnType<EvRun['kept']> = null;
 let stashKey = '';
 let off: (() => void) | null = null;
+/** the release of the source's hold, while the feed stands */
+let unhold: (() => void) | null = null;
 
-const stopFeed = (): void => { off?.(); off = null; };
+const stopFeed = (): void => { off?.(); off = null; unhold?.(); unhold = null; };
 
 /** Whether the slide's run has started and its graph's seconds have not all run (the model's own clock, 20 s). The head's hold ('chart:evgraph') lets go each time the head has caught the newest reading, a hundred
  *  milliseconds of model time apart, so it is not a sign that the run is over: the capture took Gastric varices 8 at +1 s with the PPG on its way to 19.4 (capture 52ef8e63). */
@@ -37,6 +43,7 @@ export function startEvRun(k: string, spec: EvSpec, settled: Fp | null | (() => 
   const feeder = evFeeder(r, spec, settled, params), f0 = src.now();
   feeder.start(f0?.t ?? 0);
   let last = -Infinity;
+  unhold = src.hold?.() ?? null;
   off = src.on((fr) => {
     if (!Number.isFinite(fr.t) || fr.t - last < FEED_DT) return;
     last = fr.t;

@@ -3,7 +3,7 @@
 // capture's own wait (capture-settle.ts stillPage), and pauses the model so two runs of one build give one picture. Every scene starts from the free figure on its own patient:
 // what the scene before left open is closed first, so a scene never depends on the one before it. Loaded only on a preview page with ?capture (look-app.ts).
 import { useShell } from '../ui/shell/store.ts';
-import { useEngine } from '../engine/index.ts';
+import { holdTraces, useEngine } from '../engine/index.ts';
 import { useTests } from '../ui/tests/store.ts';
 import { useTreat } from '../ui/treat/store.ts';
 import { useCase } from '../ui/case/store.ts';
@@ -50,8 +50,10 @@ async function patient(id: string): Promise<void> {
   if (useEngine.getState().presetId === id) return;
   const { loadPatient } = await import('../ui/patients/index.ts');
   const f0 = useEngine.getState().frames;
+  const unhold = holdTraces('daily-stage');   // (a settled patient posts a frame a second: this waits for three, so it asks for one at every check while it waits)
   await loadPatient(id);
   await until(() => useEngine.getState().frames >= f0 + 3, 15000);
+  unhold();
 }
 
 /** The Lobule is made once per page and on a software GPU that takes minutes (the weld plan read in, the first plate painted in the worker): it is asked for when the page's first

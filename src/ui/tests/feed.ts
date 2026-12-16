@@ -5,7 +5,7 @@
 //   vel  the Doppler probe's velocity (cm/s)    pvVel, hvVel  the portal and right hepatic vein velocities
 //   whvp, hvpg  the true wedged pressure and HVPG (the model's, whatever the catheter has measured)
 //   RA IVCS RHV CONF SIN_R VAR AO SV SMV  node pressures (mmHg)
-import { onFrame, engine } from '../../engine/index.ts';
+import { onFrame, engine, holdTraces } from '../../engine/index.ts';
 import type { EngineFrame } from '../../engine/index.ts';
 import { createBeatClock } from './copied/ekg.copied.js';
 import { bandsPlaced } from '../action/bands-on.ts';
@@ -234,12 +234,14 @@ export class SampleFeed {
   want(tag: string, secs: number, landed?: () => void): () => void {
     const mine = { secs, landed };
     this.wants.set(tag, mine);
+    // (a trace on screen scrolls with the samples, so it asks the engine for a frame at every check while it stays: engine/boot.ts holdTraces; a settled model posts its heartbeat only)
+    const unhold = holdTraces(`feed:${tag}`);
     // (an instrument that opens on a model at rest has no frame coming to ask on: asked now, on the frame the record last had)
     if (this.lastF) this.wantPast(this.lastF);
     this.guard();
     // (only its own: a card that leaves after the next one came in, a beat card on a slide that follows a beat card, let go of the tag the new card holds, and the new card's past was never asked,
     //  "0 samples, past not asked" for the 15 s of two pictures of Variceal bleed 2 and 16, 13 Dec run of eaf2ff76)
-    return () => { if (this.wants.get(tag) === mine) this.wants.delete(tag); };
+    return () => { unhold(); if (this.wants.get(tag) === mine) this.wants.delete(tag); };
   }
   private wanted(): number { let m = 0; for (const w of this.wants.values()) if (w.secs > m) m = w.secs; return m; }
   /** A record that has just begun on a landed state (the slide's easing is over) holds none of the past the instruments show: ask the engine for it once. (It answers empty while the model eases,

@@ -170,6 +170,22 @@ test('G7: the speed pill follows the frame after a rupture, a lapse end and a mo
   assert.equal(tr().speed, 1, 'and from then the frame is the truth again');
 });
 
+test('the play bar\'s seconds go on between the frames of a settled model (a frame a second, not ten), once a second, never backwards', () => {
+  const tr = () => useShell.getState().transport;
+  const f = (o: object) => ({ t: 5, day: 0, running: true, speed: 1, clock: 'hemo' as const, ...o });
+  mirrorTransport(f({ t: 5 }), 0);
+  assert.equal(tr().time, '0:05');
+  mirrorTransport(f({ t: 5 }), 0.25); assert.equal(tr().time, '0:05');
+  mirrorTransport(f({ t: 5 }), 0.75); assert.equal(tr().time, '0:05');
+  mirrorTransport(f({ t: 5 }), 1.0); assert.equal(tr().time, '0:06', 'the next second shows on time, before the next frame');
+  mirrorTransport(f({ t: 5 }), 99); assert.equal(tr().time, '0:06', 'a stalled worker stops the count at the carry limit, it does not run on (0:06.5)');
+  mirrorTransport(f({ t: 6.03 }), 0); assert.equal(tr().time, '0:06', 'the frame that comes a hair late does not take a second back');
+  mirrorTransport(f({ t: 7.05 }), 0); assert.equal(tr().time, '0:07');
+  mirrorTransport(f({ t: 7.05, running: false }), 0.9); assert.equal(tr().time, '0:07', 'a paused model is not carried on');
+  mirrorTransport(f({ t: 0.2 }), 0); assert.equal(tr().time, '0:00', 'a restart goes back to the start');
+  mirrorTransport(f({ t: 3, day: 2, speed: 30, clock: 'disease' }), 5); assert.equal(tr().time, 'Day 2');
+});
+
 test('W6: togglePlay reads the live model, not the shown (pinned or forged) frame', () => {
   const sent: unknown[] = [];
   live.frame = { ...(frame() as object), running: false } as never;

@@ -52,15 +52,32 @@ export const step = (): void => {
 };
 
 /** Start mirroring the engine into the store (call once, after the engine has booted). The clock's engine phase reads the newest frame; the store changes only
- *  when the running state, the speed or the clock's words do. Returns the remover. */
+ *  when the running state, the speed or the clock's words do. A settled model posts a frame once a second (its heartbeat), not at every check, so a quarter-second tick
+ *  carries the seconds on between the frames (`mirrorTransport` `since`). Returns the remover. */
 export function syncTransport(): () => void {
-  return clock.on('engine', () => { if (live.frame) mirrorTransport(live.frame); }, 0, { name: 'transport' });   // (the model's own frame, whatever the figure shows)
+  let seen: { f: object; at: number } | null = null;
+  const since = (): number => { const f = live.frame; if (!f) return 0; if (seen?.f !== f) seen = { f, at: clock.nowReal() }; return (clock.nowReal() - seen.at) / 1000; };
+  const off = clock.on('engine', () => { if (live.frame) mirrorTransport(live.frame, since()); }, 0, { name: 'transport' });   // (the model's own frame, whatever the figure shows)
+  const tick = clock.every(() => { if (live.frame?.running) mirrorTransport(live.frame, since()); }, SECONDS_TICK_MS, 'transport-seconds');
+  return () => { off(); clock.cancel(tick); };
 }
+/** How often the play bar's seconds are looked at between frames, ms of real time. */
+const SECONDS_TICK_MS = 250;
+/** The longest the seconds are carried on without a new frame, s (a frame comes at least every second; a stalled worker stops the count rather than run on). */
+const CARRY_MAX_S = 1.5;
+let shownT = -Infinity;
 /** The play bar's words from one engine frame. The worker owns the speed and the clock: it puts both back on a rupture, when a lapse ends, on every morph and on a `lapse` message,
  *  so the pill follows the frame (audit W6); a speed just asked for stands until a frame agrees or ASK_MS runs out. */
-export function mirrorTransport(f: Pick<EngineFrame, 't' | 'day' | 'running' | 'speed' | 'clock'>): void {
+export function mirrorTransport(f: Pick<EngineFrame, 't' | 'day' | 'running' | 'speed' | 'clock'>, since = 0): void {
   const s = useShell.getState().transport;
-  const time = fmtClock(f.t, f.day);
+  // (the seconds of a bedside clock that runs are carried on from the frame by the time since it came, never backwards by less than 2 s: the next frame says where the model really is)
+  let t = f.t;
+  if (f.running && f.clock === 'hemo' && f.day === 0) {
+    t = f.t + Math.min(Math.max(0, since), CARRY_MAX_S) * (f.speed || 1);
+    if (t < shownT && shownT - t < 2) t = shownT;
+    shownT = t;
+  } else shownT = -Infinity;
+  const time = fmtClock(t, f.day);
   let { speed, lapse } = s;
   if (asked && (clock.now() > asked.until || (f.clock === asked.clock && f.speed === asked.speed))) asked = null;
   if (!asked) { if (f.clock === 'disease') lapse = f.speed; else { speed = f.speed; lapse = 0; } }
