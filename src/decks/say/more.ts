@@ -87,7 +87,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     loss: 'Ask the room what a liter of blood loss does. The portal pressure falls with the blood pressure; the heart rate shows it first, the hemoglobin hours later.',
     over: 'Eight units overshoot her starting volume, and the portal pressure ends above where it began. That is why the target is {fact:hb.transfuse.target}.',
     relation: 'Along the line, as the HVPG rises, cardiac output rises and the arterial pressure changes little. Decompensated cirrhosis shows all of it.',
-    summary: 'The hyperdynamic circulation grows with the portal pressure. It explains the low blood pressure, the sodium retention, and why a bleed lowers the portal pressure.',
+    summary: 'The hyperdynamic circulation grows with the portal pressure. It explains the lower blood pressure, the sodium retention, and why a bleed lowers the portal pressure.',
   },
   'meso-rex': {
     child: 'A 6-year-old with hematemesis, an umbilical venous catheter as a newborn, a big spleen and normal liver tests. Think chronic portal vein thrombosis.',

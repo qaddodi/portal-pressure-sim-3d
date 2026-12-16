@@ -51,6 +51,7 @@ const PINNED: ReadonlyArray<{ talk: string; slide: string; says: RegExp; notSays
   { talk: 'pregnancy', slide: 'before', says: /starts propranolol/, notSays: /would start now|we hold it/, why: 'the card says she begins propranolol at this visit' },
   { talk: 'ten-years', slide: 'path-ladder-end', says: /began at the first/, notSays: /^He ends/, why: 'the first card says where he began; the line covers both cards' },
   { talk: 'budd-chiari', slide: 'shunt', says: /For him/, notSays: /another patient/, why: 'the card goes on with the same patient' },
+  { talk: 'hyperdynamic', slide: 'summary', says: /lower blood pressure/, notSays: /low blood pressure/, why: 'the model\'s MAP falls only about 7 mmHg from health, the relation slide says it changes little' },
   { talk: 'ascites', slide: 'saag', says: /supports portal hypertension/, notSays: /means portal hypertension/, why: 'the card says a SAAG of 1.1 or more supports portal hypertension' },
 ];
 test('the card/say contradictions found in the 16 Dec review stay fixed', () => {
@@ -59,4 +60,13 @@ test('the card/say contradictions found in the 16 Dec review stay fixed', () => 
     assert.match(say, p.says, `${p.talk}/${p.slide}: ${p.why}`);
     assert.doesNotMatch(say, p.notSays, `${p.talk}/${p.slide}: ${p.why}`);
   }
+});
+
+// (Two slides of one talk say the arterial pressure in two ways when one says "falls" and the other "changes little" about the same model reading, 16 Dec 2026: the relation curve's MAP
+//  dips about 5 mmHg and comes back, and the circulation summary compares health with decompensated cirrhosis, 91.4 to 84.5 mmHg: both are "a little", and so are both slides' lines.)
+test('the hyperdynamic relation and summary slides both call the arterial pressure change small', async () => {
+  const d = (await loadBuiltin('hyperdynamic'))!;
+  const line = (id: string): string => String((d.slides.find((x) => x.id === id) as { line?: string }).line);
+  assert.match(line('relation'), /arterial pressure changes little/);
+  assert.match(line('summary'), /arterial pressure falls only a little/);
 });
