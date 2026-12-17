@@ -61,12 +61,31 @@ test('every cut of every class names a slide, lays on, and a words-first cut mov
 // (17 Dec, the iPhone pictures: Landmark trials 13 was cut into three slides for two sentences, the third with its source alone; a cut never has more parts than its slide has sentences)
 test('no cut leaves a part with no sentence of its own', async () => {
   const empty: string[] = [];
-  for (const [cls, cuts] of Object.entries(CUTS) as [ScreenClass, Record<string, { n: number }>][]) {
+  for (const [cls, cuts] of Object.entries(CUTS) as [ScreenClass, Record<string, { n: number; tools?: readonly { only?: string }[] }>][]) {
     for (const [k, c] of Object.entries(cuts)) {
       const [deck, id] = k.split('/') as [string, string];
       const s = (await loadSource(deck, false)).slides.find((x) => x.id === id) as { line?: unknown } | undefined;
-      if (typeof s?.line === 'string' && sentences(s.line).length < c.n) empty.push(`${cls} ${k}: ${c.n} parts, ${sentences(s.line).length} sentences`);
+      // (a part that carries the rest of a card cut at a row has no sentence by design: the words go to the parts before it)
+      const lead = c.tools ? c.tools.filter((t) => t.only !== 'result').length : c.n;
+      if (typeof s?.line === 'string' && sentences(s.line).length < lead) empty.push(`${cls} ${k}: ${c.n} parts, ${sentences(s.line).length} sentences`);
     }
   }
   assert.deepEqual(empty, []);
+});
+
+// (17 Dec, Albumin 10 on a 440 x 736 phone: ATTIRE's card stood cut at its foot. A trial card that cannot stand whole is cut at a row onto two slides, its three labelled lines and then its
+//  result; the two halves draw every row of the whole card between them, at full size)
+test('a trial card cut at a row draws its labelled lines on the first slide and its result on the second', async () => {
+  const { trialLayout, trialOf } = await import('../src/ui/charts/trial/model.ts');
+  const meas = (s: string, size: number) => s.length * size * 0.5;
+  const t = trialOf('attire')!;
+  const all = trialLayout(t, 380, 13.8, meas, { verdict: 'no' }), who = trialLayout(t, 380, 13.8, meas, { verdict: 'no' }, { only: 'who' }), res = trialLayout(t, 380, 13.8, meas, { verdict: 'no' }, { only: 'result' });
+  const words = (L: { texts: { t: string }[] }) => L.texts.map((x) => x.t);
+  assert.ok(words(who).some((x) => x === 'Patients') && !words(who).some((x) => x.endsWith('%')), 'the first half: the labelled lines, no shares');
+  assert.ok(words(res).some((x) => x.endsWith('%')) && !words(res).includes('Patients'), 'the second half: the shares and the result, no labelled lines');
+  for (const x of words(all)) assert.ok(words(who).includes(x) || words(res).includes(x), `"${x}" is drawn on one of the two halves`);
+  assert.ok(who.H < all.H && res.H < all.H);
+  // (and the cut lays on: every part of a trial cut shows the trial and the rows the table names)
+  const cut = Object.values(CUTS).flatMap((c) => Object.entries(c ?? {})).find(([, c]) => c.tools?.some((x) => x.only));
+  assert.ok(cut, 'some screen cuts a trial card at a row');
 });

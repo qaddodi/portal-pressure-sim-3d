@@ -28,7 +28,7 @@ import { amendLimits } from './overlay/limits.ts';
 import { amendSex } from './overlay/case-sex.ts';
 import { expandTalksIn } from './talk-links.ts';
 import { setBakedCut } from './hp/copied-of.ts';
-import { screenClass, screenCutsAt, eachPagesAt, eachTool } from './screen-cuts.ts';
+import { screenClass, screenCutsAt, eachPagesAt, eachTool, toolPartsAt, type ToolPart } from './screen-cuts.ts';
 
 /** The 3D fields a slide may carry beyond the 2D deck's own. */
 export interface SlideOverlay {
@@ -513,6 +513,10 @@ export const splitPages = (): Readonly<Record<string, number>> => {
 export const cardLastPages = (table: Readonly<Record<string, number>> = splitPages()): ReadonlySet<string> =>
   new Set(Object.entries(screenCutsAt(screenClass())).filter(([k, c]) => c.cardLast && table[k] === c.n).map(([k]) => k));
 
+/** The cards of each part where this screen's cut names them (screen-cuts.ts `tools`), where the model's cut is the one laid on. */
+export const toolPartsOf = (table: Readonly<Record<string, number>> = splitPages()): ReadonlyMap<string, readonly ToolPart[]> =>
+  new Map([...toolPartsAt(screenClass())].filter(([k, t]) => table[k] === t.length));
+
 /** The slides whose card is cut into its own items on this screen (screen-cuts.ts `each`), where the model's cut is the one laid on. */
 export const eachPages = (table: Readonly<Record<string, number>> = splitPages()): ReadonlySet<string> =>
   new Set([...eachPagesAt(screenClass())].filter((k) => table[k] === screenCutsAt(screenClass())[k]?.n));
@@ -612,6 +616,7 @@ function lastWords(o: Loose, ref: (id: string) => CopiedSlide | undefined, n: nu
 /** The deck with its slides cut where SPLIT_PAGES says (a copy; the loaded module is never changed). A key that names a slide the deck does not have is an error. */
 export function amendSplitPages(
   c: CopiedDeck, table: Readonly<Record<string, number>> = splitPages(), cardLast: ReadonlySet<string> = cardLastPages(table), each: ReadonlySet<string> = eachPages(table),
+  toolParts: ReadonlyMap<string, readonly ToolPart[]> = toolPartsOf(table),
 ): CopiedDeck {
   const mine = Object.entries(table).filter(([k]) => k.startsWith(`${c.id}/`));
   if (!mine.length) return c;
@@ -637,8 +642,12 @@ export function amendSplitPages(
       // (a slide cut for a short phone whose card is one thing per part: each part its own, as the table above says)
       const ownTool = SHORT_PHONE_PAGES[`${c.id}/${s.id}`] === n ? SHORT_PHONE_TOOLS[`${c.id}/${s.id}`]?.[i] : undefined;
       // (or the model's cut for this screen: the card's own items one a part, two trials read across become one trial a slide: screen-cuts.ts `each`)
-      const eachOwn = !ownTool && each.has(`${c.id}/${s.id}`) ? eachTool((s as Loose).tool, i) : null;
-      if (ownTool ?? eachOwn) p.tool = { ...(ownTool ?? eachOwn)! };
+      const parts = toolParts.get(`${c.id}/${s.id}`), partTool = parts?.length === n ? parts[i] : undefined;
+      const eachOwn = !ownTool && !partTool && each.has(`${c.id}/${s.id}`) ? eachTool((s as Loose).tool, i) : null;
+      // (a part's own card from the cut: the slide's tool with that trial, and the rows it draws)
+      if (partTool) p.tool = { ...((s as Loose).tool as object), ...partTool, ...(partTool.only ? {} : { only: undefined }) };
+      else if (ownTool ?? eachOwn) p.tool = { ...(ownTool ?? eachOwn)! };
+      if (p.tool && 'ids' in p.tool && partTool) delete p.tool.ids;
       for (const k of FIRST) if (i > 0) delete p[k];
       // (the words first, the data card with the last of them: an earlier part shows no data card, and holds none over from the slide before it, ui/cards/keep.ts; it keeps the card's
       //  fields, so its patient's step is the slide's own, hp/numbers.ts stepOf)
@@ -654,7 +663,9 @@ export function amendSplitPages(
           else { delete p.line; p.window = tableCuts(rowRefs((s as Loose).of as RowLike[], (s as Loose).vs), n - 1)[i - 1] ?? [rows, rows]; }
         } else p.window = tableCuts(rowRefs((s as Loose).of as RowLike[], (s as Loose).vs), n)[i] ?? [rows, rows];
       } else {
-        if (typeof s.line === 'string') p.line = share(s.line, n, i);
+        // (a part that only carries the rest of its card, cut at a row, has no sentence of its own: the words are shared over the parts before it)
+        const lead = parts?.length === n ? [...Array(n).keys()].filter((j) => parts[j]!.only !== 'result') : null;
+        if (typeof s.line === 'string') p.line = lead ? (lead.includes(i) ? share(s.line, lead.length, lead.indexOf(i)) : '') : share(s.line, n, i);
         // (the words ahead of a procedure's result stand on the slide that plays it, shared out the same way: ui/deck/step-words.ts)
         if (typeof s.lineAhead === 'string' && i === 0) p.lineAhead = share(s.lineAhead, n, 0);
         if (i === n - 1 && p.controls?.compare?.opts) p.controls.compare.opts = p.controls.compare.opts.map((o: Loose) => lastWords(o, ref, n));
