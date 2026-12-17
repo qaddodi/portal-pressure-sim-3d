@@ -1,0 +1,8 @@
+# row-cut-cards-whole-on-own-part
+
+Logged: 17 Dec 2026 11:24 AM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** on a 402 x 874 iPhone (18 Pro) three slides still shrank their words or their card: Landmark trials "What do two more units do" (transfusion-arms), Pregnancy "second-trimester EGD" (scope) and Tips complete "When HE persists" (reduce). The scope and the stent card cannot be cut at a row (the picture is the card), and no cut of the words fits beside them, so the page zoomed or squeezed. The stent drawing was squeezed until its labels ran together.
+**Fix:** the coordinator's call ("cut the cards at a row"): the words come first, on a slide of their own with the caveat, the source and each button's words; the card then stands whole, full size, on the next slide with the title and the buttons and no sentence (`ToolPart` kind `card`, `screen-cuts.ts`; `overlay.ts` amendSplitPages keeps the caveat and the source under the words and shares the buttons' words over the parts that have words; `scripts/gen-screen-cuts.mjs` `cardApart` tries it for scope, stent and trial cards when no other cut fits). Table regenerated: the three slides on the 402 x 874 phone, also Endoscopy red, Covered arms and Rifaximin on the short phone/wide-short where no cut fit. Root cause: a card with no row to cut was left to the zoom.
+**To test:** open Landmark trials 8, Pregnancy 5 and Tips complete 15 on a 402 x 874 phone: words on one slide, the full-size card on the next. `node --test tests/screen-cuts.test.ts`.

@@ -167,7 +167,8 @@ async function cutsFor(cls, inputs) {
     const first = walked[0], lastIn = walked[walked.length - 1];
     const rowsAll = [...first.rows.filter(([c]) => !LAST_BLOCKS.has(c)), ...lastIn.rows.filter(([c]) => LAST_BLOCKS.has(c))];
     // (the compare row stands on every part where each button has its words to share: his pick of 17 Dec, overlay.ts buttonsOnEveryPart)
-    const spread = buttonsOnEveryPart((await sourceOf(deckId)).slides.find((s) => s.id === slideId) ?? {});
+    const slide0 = (await sourceOf(deckId)).slides.find((s) => s.id === slideId) ?? {};
+    let spread = buttonsOnEveryPart(slide0);
     const rowsOf = (i, n) => rowsAll.filter(([c]) => !(i > 0 && FIRST_BLOCKS.has(c)) && !(i < n - 1 && LAST_BLOCKS.has(c) && !(spread && c === 'pz-abg'))).map(([, hh]) => hh);
     const data = walked.map((x) => x.data).filter(Boolean).sort((a, b) => b.h - a.h)[0] ?? null;
     // (a fluid card's half is what the frame draws at this width plus what the slide's card adds round it; a criteria card's part shares the card's rows by the lines each takes,
@@ -177,6 +178,7 @@ async function cutsFor(cls, inputs) {
     slack = tool0?.kind === 'fluid' || tool0?.kind === 'criteria' ? SLACK : 0;
     const partHeight = (t, i, n) => {
       if (!data) return 0;
+      if (t.kind === 'card') return data.h;
       if (t.kind === 'fluid') return data.h - fluidDrawn(widthOf(vp) - 32, w, h) + fluidDrawn(widthOf(vp) - 32, w, h, t.only);
       const wts = rowWeights(tool0, widthOf(vp) - 32, TF), tot = wts.reduce((a, b) => a + b, 0), mine = wts.slice(t.span[0], t.span[1]).reduce((a, b) => a + b, 0);
       const top = tool0?.lead || tool0?.rule ? CRIT_TOP : 0, foot = tool0?.verdict ? CRIT_FOOT : 0;
@@ -186,8 +188,8 @@ async function cutsFor(cls, inputs) {
     const judge = async (n, last, each = false, tools = null) => {
       const parts = await partsOf(deckId, slideId, n, last, each, tools);
       if (parts.some((p) => !p)) return { ok: false, hs: [] };
-      // (a part with no sentence of its own is never a cut: a slide of two sentences is never three slides, the last with its source alone; a part that carries the rest of its card is the one kind)
-      if (parts.some((p, i) => typeof p.line === 'string' && !p.line.trim() && !(tools?.[i] && isBare(tools[i])))) return { ok: false, hs: [] };
+      // (a part with no sentence of its own is never a cut, but the last of words-first parts: the words, then the card with its title, his pick of 17 Dec)
+      if (parts.some((p, i) => typeof p.line === 'string' && !p.line.trim() && !(tools?.[i] && isBare(tools[i])) && !(last && i === n - 1))) return { ok: false, hs: [] };
       const hs = [];
       for (let i = 0; i < n; i++) {
         const inp = i === n - 1 ? lastIn : first, s = parts[i];
@@ -248,6 +250,17 @@ async function cutsFor(cls, inputs) {
       }
       return false;
     };
+    // (a card that cannot be cut at a row, a scope, a stent, a trial that stands whole: the words come first, and the card stands on a last part that has no sentence of its own, with the title,
+    //  the buttons and the source; the coordinator's call of 17 Dec, the cut is at the row between the words and the card)
+    const cardApart = async () => {
+      if (!data || !['scope', 'stent', 'trial'].includes(tool0?.kind) || PLAYS.some((f) => (copied0 ?? {})[f])) return false;
+      for (let n = Math.max(2, k) + (k > 1 ? 0 : 0); n <= MAX_N; n++) {
+        const t = Array.from({ length: n }, (_, i) => (i === n - 1 ? { kind: 'card', bare: true } : { kind: 'card' }));
+        spread = buttonsOnEveryPart(slide0, true);
+        if ((await judge(n, true, false, t)).ok) { cuts[key] = { n, cardLast: true, tools: t }; return true; }
+      }
+      return false;
+    };
     if (data && fits(0, data).p.overflow.includes(data.id)) {
       if (await rowCut()) continue;
       alone.push({ at: key, data: Math.round(data.h), room: Math.round(fits(0, data).p.maxH.data) });
@@ -266,7 +279,7 @@ async function cutsFor(cls, inputs) {
       console.log(key, n, l ? 'words first' : '', j.hs.map(Math.round).join('/'), 'rooms', JSON.stringify(fits(j.hs[0] ?? 0, data).p.maxH), 'data', data?.h);
     }
     if (got) cuts[key] = got;
-    else if (!(await rowCut())) alone.push({ at: key, words: true });
+    else if (!(await rowCut()) && !(await cardApart())) alone.push({ at: key, words: true });
   }
   return { cuts, alone };
 }

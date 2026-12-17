@@ -34,7 +34,7 @@ import { leaveRest, reachRest } from './lapse-rest.ts';
 import { walkOrder } from './timeline.ts';
 import { chartsAscites, foldAlike, foldButtons, foldRepeat, keepsFor } from './pair-alike.ts';
 import { figureSvg, figureWords } from './svg.ts';
-import { GRID_W, INK_W, ISLAND_W, MICRO_FEATHER, ROWS, WHOLE_FEATHER, bakedAlpha, edged, figureAlpha, groundFaults, inkAttr, inkBox, inkCrop,
+import { GRID_W, INK_W, ISLAND_W, MICRO_FEATHER, ROWS, WHOLE_FEATHER, bakedAlpha, collagenKeep, edged, figureAlpha, groundFaults, inkAttr, inkBox, inkCrop,
   inkGrid, inkWithBody, isPlate, islandSoft, nameRects, stainCut, parseColour, whitenGround, wrapRows,
   wrapRowsLeft, type Rect } from './wrap.ts';
 import type { WalkHooks } from './run.ts';
@@ -94,14 +94,16 @@ function alphaPng(alpha: Float32Array, w: number, h: number): string {
 }
 /** `island`: the outline the words are laid against; `soft`: the island's own shape on the coarse copy it was found on, which the picture is cut with at full size (wrap.ts bakedAlpha). */
 type Wrap = {
-  id: string; mask: string; rows: number[]; left: number[]; plate?: boolean; field?: boolean; island?: Float32Array; soft?: { data: Float32Array; w: number; h: number };
+  id: string; mask: string; rows: number[]; left: number[]; plate?: boolean; field?: boolean; island?: Float32Array;
+  soft?: { data: Float32Array; w: number; h: number }; body?: { data: Float32Array; w: number; h: number };
   /** the fade at the picture's frame where it is not wrap.ts FEATHER (a figure cropped to its subject: WHOLE_FEATHER) */
   feather?: number;
 };
 
 /** An island's ink grid with its whole body set (wrap.ts inkWithBody); any other figure's grid as it is. */
 function bodied(grid: Uint8Array, px: { w: number; h: number }, wrap: Wrap | null | undefined): Uint8Array {
-  return wrap?.soft ? inkWithBody(grid, px.w, px.h, wrap.soft.data, wrap.soft.w, wrap.soft.h) : grid;
+  const b = wrap?.body ?? wrap?.soft;
+  return b ? inkWithBody(grid, px.w, px.h, b.data, b.w, b.h) : grid;
 }
 function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], id: string, feather?: number): Wrap | null {
   const w = GRID_W, h = Math.max(8, Math.round((out.height * w) / out.width));
@@ -122,9 +124,12 @@ function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], 
     // (a drawing standing as one island on the ground is cut to its own shape, at ISLAND_W cells: no wash, glow or streak of the stage's ground round it; its outline is that shape)
     const soft = stain ? stain.soft : big ? islandSoft(big, rgb) : null;
     if (big && soft) {
-      const cut = edged(soft, big.w, big.h, feather), rows = wrapRows(cut, big.w, big.h, names), left = wrapRowsLeft(cut, big.w, big.h, names);
+      // (the shape the words keep clear of holds the tract's collar too: the picture's own cut, `soft`, does not, so the collar is never cut by it)
+      const body = stain ? soft : islandSoft(big, rgb, true) ?? soft;
+      const cut = edged(body, big.w, big.h, feather), rows = wrapRows(cut, big.w, big.h, names), left = wrapRowsLeft(cut, big.w, big.h, names);
       if (rows.some((v) => v > 0)) {
-        return { id, mask: '', rows, left, island: cut, soft: { data: soft, w: big.w, h: big.h }, ...(stain ? { field: true } : {}), ...(feather != null ? { feather } : {}) };
+        const size = { w: big.w, h: big.h };
+        return { id, mask: '', rows, left, island: cut, soft: { data: soft, ...size }, body: { data: body, ...size }, ...(stain ? { field: true } : {}), ...(feather != null ? { feather } : {}) };
       }
     }
     const alpha = figureAlpha({ data: px.data, w, h }, rgb, feather), rows = wrapRows(alpha, w, h, names), left = wrapRowsLeft(alpha, w, h, names);
@@ -141,9 +146,11 @@ function paperPicture(out: HTMLCanvasElement, ground: string, wrap: Wrap): void 
   if (!g || !rgb) return;
   try {
     const px = g.getImageData(0, 0, out.width, out.height), d = px.data;
+    // (the tract's collar is told from the ground's own shading by its hue against the ground, so it is read before the ground turns to paper)
+    const keep = wrap.soft && !wrap.field ? collagenKeep({ data: d, w: out.width, h: out.height }, rgb) : undefined;
     // (a drawing on its own field is cut by its shape alone: whitening the field's colour would hollow the drawing's own pink)
     if (!wrap.field) whitenGround(d, rgb);
-    const alpha = bakedAlpha(wrap.soft ?? null, out.width, out.height, wrap.feather);
+    const alpha = bakedAlpha(wrap.soft ?? null, out.width, out.height, wrap.feather, keep);
     for (let i = 0, n = out.width * out.height; i < n; i++) {
       const a = alpha[i]!;
       if (a >= 1) continue;
