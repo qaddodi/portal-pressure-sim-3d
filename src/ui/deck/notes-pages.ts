@@ -414,6 +414,9 @@ export interface Try extends Knobs {
   capAcross?: boolean;
   /** or its caption and keys stand in the words' column after the words, beside the figure (capBeside), where the words run shorter than the figure */
   capBeside?: boolean;
+  /** a lab table that does not fit the foot of a column waits for the head of the next column like a figure, the words after it filling the foot (ascites p15: 47 mm blank under a
+   *  heading while Table 5 and the paragraph after it stood in the next column) */
+  tableWaits?: boolean;
 }
 /** The versions of each sheet that are laid and judged, in order; the first that leaves the sheet near full is kept at once. */
 export const TRIES: readonly Try[] = [
@@ -439,6 +442,8 @@ export const TRIES: readonly Try[] = [
   // (and a plate's caption across its foot where the words beside its figure run shorter than figure and caption together: prehepatic p3 and p12, 17 Dec)
   { scale: 1, spill: true, capAcross: true }, { scale: 1.16, spill: true, capAcross: true },
   { scale: 1, spill: true, capBeside: true }, { scale: 1.16, spill: true, capBeside: true },
+  // (and a lab table that waits for the next column's head like a figure, the words after it filling the foot: ascites p15)
+  { scale: 1, spill: true, tableWaits: true }, { scale: 1.16, spill: true, tableWaits: true }, { scale: 0.86, spill: true, tableWaits: true },
 ];
 /** The most a page-wide picture gives up, mm, for a heading to stand in the foot of a short column (Try.give): a line and a third of the background, a twentieth of a hero's height. */
 export const GIVE_MM = 6;
@@ -675,9 +680,18 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   const empty = (): boolean => !col.children.length;
   // (a column under a band, or under another region, is short)
   const whole = (): boolean => !bandsOf(sheet).length && regionsOf(sheet).length === 1;
+  /** The version being laid, read only when a lab table asks whether it waits (so a sheet with no lab table never reads tableWaits, notes-knobs.ts). */
+  let tableT: Try | null = null;
+  /** A lab table alone in its block's piece: a screen holding one `table.labs` (the Tests card's results, printed with its caption). */
+  const labTable = (e: HTMLElement): boolean => e.matches('div.screen') && e.children.length === 1 && e.firstElementChild!.matches('table.labs');
   /** A chart (or a figure set in a column) that may wait for the head of the next column while the words after it fill this one, as a journal places a figure. */
-  const floats = (u: Unit): boolean => !!u.from && !u.story && (u.el.matches('figure.pic') || u.el.matches('div.pic-last')
-    || (u.el.matches('div.top') && u.el.children.length === 1 && (u.el.firstElementChild!.matches('figure.fig') || u.el.firstElementChild!.matches('figure.pic'))));
+  const floats = (u: Unit): boolean => {
+    if (!u.from || u.story) return false;
+    if (u.el.matches('figure.pic') || u.el.matches('div.pic-last')) return true;
+    if (!u.el.matches('div.top') || u.el.children.length !== 1) return false;
+    const only = u.el.firstElementChild as HTMLElement;
+    return only.matches('figure.fig') || only.matches('figure.pic') || (labTable(only) && !!col.nextElementSibling && !!tableT?.tableWaits);
+  };
   /** A paragraph of background breaks between sentences, as a journal column breaks it: the longest run of its sentences that fits stays (put), the rest is returned, or null when no head fits.
    *  A unit taller than a whole column on its own (`alone`), or a block's top that runs over a column which holds something, breaks between its parts instead: its title and key line here, its
    *  picture heading the next column. A question never breaks from its answer, nor a chart or a figure from its caption. */
@@ -1824,6 +1838,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   };
   /** Lays one sheet from `q` (the units still to place, in order) with version `t`: what is left for the next sheet, and the marks the sheet is judged by. */
   const laySheet = function* (q: readonly Unit[], t: Try, close = false): Generator<void, { rest: Unit[]; marks: SheetMarks }> {
+    tableT = t;
     laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false; frontKept = false; giveWant = 0;
     untall();
     unwide();
