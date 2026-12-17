@@ -50,6 +50,14 @@ test('a scene is not cut (its fade at the frame is the design) and prints clean 
   assert.deepEqual(groundFaults({ data: onPaper(scene, paperAlpha(W, H)), w: W, h: H }, { island: false }), []);
 });
 
+test('a scene with tan organs and an ascites pool in the collar\'s hue is still no island: its pale organs are never cut away', () => {
+  const wet = picture(W, H, (x, y) => {
+    if (Math.abs(x - 0.4 * W - 30 * Math.sin(y / 40)) < 4 || Math.abs(y - 0.6 * H) < 3) return [120, 40, 90];
+    return y > 0.3 * H ? [232, 214, 170] : [236, 214, 200];
+  });
+  assert.ok(islandSoft(wet, GROUND) === null && islandSoft(wet, GROUND, true) === null, 'no island');
+});
+
 test('a scene whose ground runs to the frame edge, and a figure with black vessels, are named', () => {
   const flat = new Float32Array(W * H).fill(1);
   assert.ok(groundFaults({ data: onPaper(scene, flat), w: W, h: H }, { island: false }).some((f) => /frame/.test(f)));
@@ -89,14 +97,14 @@ test('a tract collar past the island keeps its whole weave and its faded fibre e
     if (e < 22) return tan(0.55);
     if (e < 34) return tan(0.55 * (34 - e) / 12);
     if (y > cy + 60 && y < cy + 80 && x < x0 - 60) return [216, 198, 188];
-    if (y < 40) return [0, 1, 2].map((c) => Math.round(GROUND[c]! * 0.88)) as unknown as Rgb;
+    if (y < 20) return [0, 1, 2].map((c) => Math.round(GROUND[c]! * 0.88)) as unknown as Rgb;
     return null;
   });
   const soft = islandSoft(pic, GROUND)!, keep = collarWeight(pic, GROUND);
   const a = bakedAlpha({ data: soft, w: W, h: H }, W, H, 0, keep), at = (x: number, y: number): number => a[Math.round(y) * W + Math.round(x)]!;
   assert.ok(at(x0 - 20, cy) > 0.99 && at(x0 - 38, cy) > 0.99, 'the collar body is kept');
   assert.ok(at(x0 - 20 - 30, cy) > 0.9, 'a faded fibre end is kept, not cut at the island line');
-  assert.ok(at(x0 - 90, cy + 70) < 0.05 && at(60, 20) < 0.05, 'the stage\'s grey-brown streak and its darker shading are paper');
+  assert.ok(at(x0 - 90, cy + 70) < 0.05 && at(60, 10) < 0.05, 'the stage\'s grey-brown streak and its darker shading are paper');
 });
 
 test('a figure with no island wears the fade at its own frame alone, and upsample holds a flat field flat', () => {

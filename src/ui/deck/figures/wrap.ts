@@ -321,10 +321,10 @@ export function inkCore(px: Pixels, ground: Rgb, close = 3, collar = false): Flo
 
 /** An island drawing's own shape as a soft alpha at the picture's size (its core, one cell more, a one-cell feather), without the fade at the picture's edge; null when the picture is a scene. */
 export function islandSoft(px: Pixels, ground: Rgb, collar = false): Float32Array | null {
-  // (whether it is an island counts the collar as drawn; the shape is the strong ink alone unless the collar is asked for)
-  const { w, h, data } = px, whole = inkCore(px, ground, 3, true), core = collar ? whole : inkCore(px, ground);
+  // (an island is judged on its strong ink alone: a scene's tan organs and ascites read as collar, and counting them made the scene an island, its pale organs cut away)
+  const { w, h, data } = px, strong = inkCore(px, ground), core = collar ? inkCore(px, ground, 3, true) : strong;
   let seen = 0, inside = 0;
-  for (let i = 0; i < w * h; i++) if (inkOf(data, i, ground) > SEEN_INK) { seen++; if (whole[i]) inside++; }
+  for (let i = 0; i < w * h; i++) if (inkOf(data, i, ground) > SEEN_INK) { seen++; if (strong[i]) inside++; }
   if (!seen || inside < ISLAND_SHARE * seen) return null;
   return blur(blur(grow(core, w, h, 1), w, h, 1, true), w, h, 1, false);
 }
