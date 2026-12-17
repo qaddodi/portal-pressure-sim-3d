@@ -347,6 +347,8 @@ async function main() {
   try {
     say(`browser ${browser.version()} · ${dev.w} x ${dev.h} at ${dev.dpr}x · set ${o.set} · build ${commit} · sandbox ${sandbox ? 'on' : 'off'}`);
     let P = await openPage(browser, base, dev, entries[0].target, o);
+    // (every face the page declares is read in before the first picture, whatever the set: a face first used by a figure's own names loaded while that picture was photographed)
+    await P.page.evaluate(() => window.__snapshot.faces?.());
     // (page start: the set's talks read in once, so a slide's time is the slide's, not its talk's first fetch: the 12 Dec run spent 2.9 s of circ-ladder there)
     const decksOpened = [...new Set(entries.map((e) => e.target).filter((x) => x.kind === 'slide').map((x) => x.deck))];
     if (decksOpened.length) {

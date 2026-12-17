@@ -100,6 +100,8 @@ export interface SnapshotApi {
   /** part of page start: the talks a run will open are read in (their code and words fetched once) and `open`, the first, is opened, so no slide's own time holds a talk's first
    *  load; the figure's drawing is then held for the requests' commits. Optional for older pages. */
   /** Page start: the talks read in, the first opened, the dive's parts made when a talk has one; says what it made. */
+  /** Every face the page declares, loaded (the runner calls it at page start, whatever the set). */
+  faces?(): Promise<unknown>;
   warm?(decks: string[], open?: string, slides?: ReadonlySet<string>): Promise<string | void>;
 }
 
