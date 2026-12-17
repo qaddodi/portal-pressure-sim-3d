@@ -14,7 +14,7 @@ import { loadBuiltin } from '../src/decks/registry.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { toDeck } from '../src/decks/hp/deck.ts';
 import { copiedOf, setCopied } from '../src/decks/hp/copied-of.ts';
-import { amendSplitPages, SPLIT_PAGES, partId } from '../src/decks/overlay.ts';
+import { amendSplitPages, buttonsOnEveryPart, SPLIT_PAGES, partId } from '../src/decks/overlay.ts';
 import { planLayout, widthOf } from '../src/ui/layout/plan.ts';
 import { trialLayout, trialOf as trialById } from '../src/ui/charts/trial/model.ts';
 import { slideType } from '../src/ui/charts/type.ts';
@@ -137,7 +137,9 @@ async function cutsFor(cls, inputs) {
     // (a part's rows: the first part's on every part but the last, which has the controls and the rest of the last part's)
     const first = walked[0], lastIn = walked[walked.length - 1];
     const rowsAll = [...first.rows.filter(([c]) => !LAST_BLOCKS.has(c)), ...lastIn.rows.filter(([c]) => LAST_BLOCKS.has(c))];
-    const rowsOf = (i, n) => rowsAll.filter(([c]) => !(i > 0 && FIRST_BLOCKS.has(c)) && !(i < n - 1 && LAST_BLOCKS.has(c))).map(([, hh]) => hh);
+    // (the compare row stands on every part where each button has its words to share: his pick of 17 Dec, overlay.ts buttonsOnEveryPart)
+    const spread = buttonsOnEveryPart((await sourceOf(deckId)).slides.find((s) => s.id === slideId) ?? {});
+    const rowsOf = (i, n) => rowsAll.filter(([c]) => !(i > 0 && FIRST_BLOCKS.has(c)) && !(i < n - 1 && LAST_BLOCKS.has(c) && !(spread && c === 'pz-abg'))).map(([, hh]) => hh);
     const data = walked.map((x) => x.data).filter(Boolean).sort((a, b) => b.h - a.h)[0] ?? null;
     const judge = async (n, last, each = false, tools = null) => {
       const parts = await partsOf(deckId, slideId, n, last, each, tools);

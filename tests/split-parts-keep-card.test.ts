@@ -54,3 +54,20 @@ test('a later part that draws a procedure graph is always on a kept card (its ow
     for (const p of parts.slice(1)) assert.equal(eventGraphOf(p as never), null, `${k}: ${p.id} has no procedure of its own: it is only ever the first part's card`);
   }
 });
+
+// (his pick of 17 Dec, "Cut each button's words too": the button pressed on one part stays pressed on the others; any other slide lets it go)
+test('a button pressed on one part of a cut slide stays pressed on its other parts, and only there', async () => {
+  const { partPress, notePartPress, partShown } = await import('../src/ui/cards/part-press.ts');
+  const key = Object.keys(SPLIT_PAGES).find((k) => SPLIT_PAGES[k]! >= 2)!, deckId = key.split('/')[0]!, id = key.slice(deckId.length + 1);
+  assert.equal(partPress(deckId, id, 0), 0, 'a slide opens with its own button');
+  notePartPress(deckId, id, 2, 0);
+  assert.equal(partPress(deckId, partId(id, 1), 0), 2, 'its next part opens with the button pressed');
+  assert.equal(partPress(deckId, partId(id, 1), 0), 2, 'however often the card is built');
+  partShown(deckId, partId(id, 1));
+  assert.equal(partPress(deckId, id, 0), 2, 'and back again');
+  partShown(deckId, 'some-other-slide');
+  assert.equal(partPress(deckId, partId(id, 1), 0), 0, 'once the talk has shown another slide, its parts start with their own');
+  notePartPress(deckId, id, 2, 0);
+  notePartPress(deckId, id, 0, 0);
+  assert.equal(partPress(deckId, partId(id, 1), 0), 0, 'the own button pressed again keeps nothing');
+});

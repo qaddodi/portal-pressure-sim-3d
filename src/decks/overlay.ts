@@ -597,20 +597,32 @@ export const FIRST = [
   'days', 'relax', 'sameAs', 'ramp', 'lapse', 'procedure', 'lineAhead',
 ] as const;
 // (the question for the room is asked once, on the last part, after all the slide's words: a part never asks what its own words have not reached; 3 Dec review X1, D16.7)
-const LAST = ['caveat', 'cite', 'controls', 'compare', 'compareNoun', 'whatIf', 'sides', 'rail', 'causes', 'causesHead', 'ask'] as const;
+// (the compare buttons stand on every part, each part with its share of each button's words: his pick of 17 Dec, "Cut each button's words too"; partWords)
+const LAST = ['caveat', 'cite', 'controls', 'whatIf', 'sides', 'rail', 'causes', 'causesHead', 'ask'] as const;
 
 type Loose = Record<string, any>;
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const share = (text: string, n: number, i: number): string => pageOf(sentences(text), n, i).join(' ');
 
-/** One compare button's words on the last slide: its own words, or the words of the slide it names, by the share the last slide holds (the slide's own button keeps the slide's words). */
-function lastWords(o: Loose, ref: (id: string) => CopiedSlide | undefined, n: number): Loose {
+/** Do a cut slide's compare buttons stand on every part? Only a row where every button that changes the model has words of its own (or names a slide whose words it takes): a button that
+ *  speaks the slide's own words would stand beside a share that names another treatment (tests/compare-words-name-own.test.ts). Any other row stands on the last part, as before. */
+export function buttonsOnEveryPart(s: { compare?: unknown }): boolean {
+  const opts = Array.isArray(s.compare) ? (s.compare as Loose[]) : [];
+  return opts.some((o) => typeof o?.line === 'string') && opts.every((o) => o?.own || o?.lens || o?.gate || o?.tool || typeof o?.line === 'string' || typeof o?.slide === 'string');
+}
+
+/** Part `i` of `n` of a button's words: its sentences shared out as the slide's are, each part with at least one (a button with fewer sentences than the slide has parts says its
+ *  nearest one again rather than leave a part with none of its words). */
+function partShare(text: string, n: number, i: number): string {
+  const all = sentences(text);
+  if (all.length >= n) return pageOf(all, n, i).join(' ');
+  return all[Math.min(all.length - 1, Math.floor((i * all.length) / n))] ?? text;
+}
+/** One compare button's words on part `i` of `n`: its own words, or the words of the slide it names, by that part's share (the slide's own button keeps the slide's words, already shared). */
+function partWords(o: Loose, ref: (id: string) => CopiedSlide | undefined, n: number, i: number): Loose {
   if (o.own) return o;
   const from = typeof o.line === 'string' ? o.line : typeof o.slide === 'string' ? ref(o.slide)?.line : undefined;
-  if (typeof from !== 'string') return o;
-  const all = sentences(from);
-  // (a button with fewer sentences than the slide has slides says all of them on the last one: no slide is left with no words)
-  return { ...o, line: all.length < n ? from : share(from, n, n - 1) };
+  return typeof from === 'string' ? { ...o, line: partShare(from, n, i) } : o;
 }
 
 /** The deck with its slides cut where SPLIT_PAGES says (a copy; the loaded module is never changed). A key that names a slide the deck does not have is an error. */
@@ -655,6 +667,7 @@ export function amendSplitPages(
       // (the procedure's graph is drawn from the procedure it follows: a later part names it in `follows`, where it is read to draw, and not in `procedure`, where it would play again)
       if (i > 0 && typeof (s as Loose).procedure === 'string') p.follows = (s as Loose).procedure;
       if (i < n - 1) for (const k of LAST) delete p[k];
+      if (i < n - 1 && !buttonsOnEveryPart(s as Loose)) { delete p.compare; delete p.compareNoun; }
       if (rows) {
         // (a summary table: the words stand on every slide, the rows are shared out, each part with the rows its own read against: partRowsOf)
         if (wordsFirst) {
@@ -668,7 +681,10 @@ export function amendSplitPages(
         if (typeof s.line === 'string') p.line = lead ? (lead.includes(i) ? share(s.line, lead.length, lead.indexOf(i)) : '') : share(s.line, n, i);
         // (the words ahead of a procedure's result stand on the slide that plays it, shared out the same way: ui/deck/step-words.ts)
         if (typeof s.lineAhead === 'string' && i === 0) p.lineAhead = share(s.lineAhead, n, 0);
-        if (i === n - 1 && p.controls?.compare?.opts) p.controls.compare.opts = p.controls.compare.opts.map((o: Loose) => lastWords(o, ref, n));
+        // (every part's buttons say that part's share of their words: the copied deck's row, a beta-blocker row's own lines, or a built row)
+        if (Array.isArray(p.compare) && buttonsOnEveryPart(s as Loose)) p.compare = p.compare.map((o: Loose) => (o && typeof o === 'object' ? partWords(o, ref, n, i) : o));
+        if (Array.isArray(p.responseLines)) p.responseLines = p.responseLines.map((l: unknown) => (typeof l === 'string' ? partShare(l, n, i) : l));
+        if (i === n - 1 && p.controls?.compare?.opts) p.controls.compare.opts = p.controls.compare.opts.map((o: Loose) => partWords(o, ref, n, i));
       }
       slides.push(p as CopiedSlide);
     }

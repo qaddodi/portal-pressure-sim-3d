@@ -8,6 +8,7 @@ import type { Deck, Slide } from '../../decks/schema.ts';
 import { useLapse, lapseText } from '../../decks/hp/lapse.ts';
 import { pickCompare, dragWhatIf, whatIfStart, pickScale, dragToolOption, toolOptionStart, strainHold } from '../talk/controls-run.ts';
 import { useVariant } from '../talk/variant-words.ts';
+import { notePartPress, partPress } from './part-press.ts';
 import { useStates } from '../../decks/hp/calc.ts';
 import { SliderRow } from '../controls/SliderRow.tsx';
 import { midSentence } from './what-if-name.ts';
@@ -60,15 +61,22 @@ function Compare({ slide, deck, i }: { slide: Slide; deck: Deck; i: number }) {
   const { opts, name, noun } = slide.controls!.compare!;
   const own = Math.max(0, opts.findIndex((o) => o.own));
   const [on, setOn] = useState(own);
-  // a slide shown again starts with its own words and its own button
-  useEffect(() => { setOn(own); useVariant.getState().set(`${deck.id}/${slide.id}`, null); }, [slide.id, own, deck.id]);
+  // a slide shown again starts with its own words and its own button; a part of a cut slide opens with the button pressed on the part before it (part-press.ts)
+  useEffect(() => {
+    const k = partPress(deck.id, slide.id, own);
+    setOn(k); useVariant.getState().set(`${deck.id}/${slide.id}`, null);
+    const o = opts[k];
+    if (k !== own && o) void pickCompare(deck, i, o);
+  }, [slide.id, own, deck.id]);   // (the row's buttons are the slide's: a new slide id brings them)
   const row = useChoiceRowFit<HTMLDivElement>([slide.id, opts]);
   // the noun above the row says what the buttons change (B3, docs/approved/choice-noun.md): noun and row are one group, so the row's fit and zoom rules stay on the row alone
   const buttons = (
     <div ref={row} className="pz-ab" role="group" aria-label={name}>
       {opts.map((o, k) => (
         <button key={k} type="button" className="pz-abb" aria-pressed={on === k} {...(o.short ? { 'data-full': o.label, 'data-short': o.short, 'aria-label': o.label, title: o.label } : {})}
-          onClick={() => { setOn(k); void pickCompare(deck, i, o); }}>{o.short ? <><span className="ab-f">{o.label}</span><span className="ab-s" aria-hidden="true">{o.short}</span></> : o.label}</button>
+          onClick={() => { setOn(k); notePartPress(deck.id, slide.id, k, own); void pickCompare(deck, i, o); }}>
+          {o.short ? <><span className="ab-f">{o.label}</span><span className="ab-s" aria-hidden="true">{o.short}</span></> : o.label}
+        </button>
       ))}
     </div>
   );
