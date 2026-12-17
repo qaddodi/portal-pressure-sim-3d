@@ -53,6 +53,8 @@ export class El {
     if (deep) e.append(...this.children.map((c) => c.cloneNode(true)));
     return e;
   }
+  /** Markup set as the element's children, read by the document's `parseInto` (the model of a real talk, notes-model-dom.ts); without one the setter keeps nothing. */
+  set innerHTML(v: string) { this.ownerDocument.parseInto?.(this, v); }
   get firstElementChild(): El | null { return this.children[0] ?? null; }
   get lastElementChild(): El | null { return this.children.at(-1) ?? null; }
   get nextElementSibling(): El | null { const p = this.parentElement; return p ? p.children[p.children.indexOf(this) + 1] ?? null : null; }
@@ -64,6 +66,7 @@ export class El {
   removeAttribute(k: string) { delete this.attrs[k]; this.ownerDocument.version++; }
   matches(sel: string) { const [tag, ...cls] = sel.split('.'); return (!tag || tag === this.tagName) && cls.every((c) => this.classList.contains(c)); }
   querySelector(sel: string): El | null { for (const c of this.children) { if (c.matches(sel)) return c; const f = c.querySelector(sel); if (f) return f; } return null; }
+  contains(x: El | null): boolean { for (let e = x; e; e = e.parentElement) if (e === this) return true; return false; }
   closest(sel: string): El | null { let e: El | null = this; while (e && !e.matches(sel)) e = e.parentElement; return e; }
   get height(): number {
     // (the model of a real talk's page (notes-model-dom.ts): heights from the words' letters at the width an element is set at)
@@ -104,7 +107,7 @@ export class El {
   get offsetHeight() { return this.height; }
   /** A region of columns set to a height (a balanced one) is that tall; the last one holds what the bands and the set regions leave of the sheet's inner height; a column is as tall as its region. */
   get clientHeight(): number {
-    if (this.ownerDocument.model && this.classList.contains('cols') && !this.vars.height) return this.ownerDocument.model.room(this);
+    if (this.ownerDocument.model && (this.classList.contains('sheet') || (this.classList.contains('cols') && !this.vars.height))) return this.ownerDocument.model.room(this);
     if (this.classList.contains('col')) return this.parentElement ? this.parentElement.clientHeight : 0;
     if (this.classList.contains('cols')) {
       const set = (e: El): number | null => (e.vars.height ? Number.parseFloat(e.vars.height) * 96 / 25.4 : null);
@@ -129,6 +132,8 @@ export class Doc {
   lineChars = 0;
   /** the model of a real talk's page, where heights come from the words (notes-model-dom.ts); null: the stand-in heights above */
   model: { height(e: El): number; width(e: El): number; top(e: El): number; room(e: El): number } | null = null;
+  /** reads markup into an element's children (set by notes-model-dom.ts) */
+  parseInto: ((e: El, html: string) => void) | null = null;
   createElement(tag: string) { return new El(tag, this); }
   createElementNS(_ns: string, tag: string) { return new El(tag, this); }
 }

@@ -32,9 +32,9 @@ import { settingHere } from './slider-step.ts';
 import { stampStep } from './proc-steps.ts';
 import { leaveRest, reachRest } from './lapse-rest.ts';
 import { walkOrder } from './timeline.ts';
-import { chartsAscites, foldAlike, foldRepeat, keepsFor } from './pair-alike.ts';
+import { chartsAscites, foldAlike, foldButtons, foldRepeat, keepsFor } from './pair-alike.ts';
 import { figureSvg, figureWords } from './svg.ts';
-import { GRID_W, INK_W, ISLAND_W, ROWS, WHOLE_FEATHER, bakedAlpha, edged, figureAlpha, groundFaults, inkAttr, inkBox, inkCrop,
+import { GRID_W, INK_W, ISLAND_W, MICRO_FEATHER, ROWS, WHOLE_FEATHER, bakedAlpha, edged, figureAlpha, groundFaults, inkAttr, inkBox, inkCrop,
   inkGrid, inkWithBody, isPlate, islandSoft, nameRects, stainCut, parseColour, whitenGround, wrapRows,
   wrapRowsLeft, type Rect } from './wrap.ts';
 import type { WalkHooks } from './run.ts';
@@ -211,7 +211,7 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
     //  and its fade narrows to the paper's edge; one the room cuts is left. Only a figure alone in its block: the panels of a group share one stage and one scale, group.ts)
     const cut = tight ? cropTo(out, ground, nameRects(items, room), room, shot, k, g) : null;
     let feather: number | undefined;
-    if (cut) { free(out); out = cut.out; room = cut.room; feather = WHOLE_FEATHER; }
+    if (cut) { free(out); out = cut.out; room = cut.room; feather = WHOLE_FEATHER; } else if (quality === MICRO_QUALITY) feather = MICRO_FEATHER;
     await nextTask();
     // (the wrap design: the picture's alpha and outline, from the picture before it is encoded; the names count as part of the figure's outline)
     const wrap = wrapOf(out, ground, nameRects(items, room), id, feather);
@@ -312,6 +312,7 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
     if (talkId() !== deck.id && !startTalk(deck.id, 0)) throw new Error(`the talk ${deck.id} would not open`);
     if (!(await untilReal(() => talkId() === deck.id && useUi.getState().stops.length > 0, OPEN_WAIT_MS))) throw new Error('the talk did not open');
     const restOf = keepsFor(asks), kept = new Map<number, string>(), recent: { block: string; svg: string }[] = [];
+    const keptButtons = new Map<number, string>(), foldedButtons = new Map<number, string[]>();
     for (const i of walkOrder(asks)) {
       if (on.stopped()) break;
       const a = asks[i]!;
@@ -333,6 +334,8 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
         out = await foldAlike(asks, i, out, kept, on.took, apart);
         if (out?.startsWith('<svg') && !out.startsWith('<svg data-same')) kept.set(i, out);
       }
+      // (a compare button whose picture looks like another button's of its slide is kept as a mark of it, with a note on the one that prints: pair-alike.ts foldButtons)
+      out = await foldButtons(asks, i, out, keptButtons, foldedButtons, on.took);
       // (a block's one picture that only repeats an earlier block's, the same picture with names it already has: kept as a mark of that figure, never printed twice)
       out = await foldRepeat(asks, i, out, recent);
       on.took(i, out);

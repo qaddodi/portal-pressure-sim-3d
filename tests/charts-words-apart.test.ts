@@ -37,3 +37,12 @@ test('a shadow twin, a turned word and a maths word are not judged; no overlap r
   const list = [a, twin, turned, maths];
   assert.equal(apartWords(list, 200, 100), list);
 });
+
+test('a word is never parted onto an axis or rule it was clear of', () => {
+  const axis = { k: 'line', x1: 0, y1: 100, x2: 300, y2: 100, pen: { color: [0, 0, 0, 1], w: 2 } } as const;
+  const a = word('HVPG 5 mmHg', 20, 90), b = word('Response', 40, 92);
+  const out = apartWords([axis, a, b], 300, 120) as TextShape[];
+  const bw = out[2]!;
+  const wb = wordBox(bw)!;
+  assert.ok(!(wb.y0 < 101 && wb.y1 > 99), 'the parted word does not stand on the axis');
+});

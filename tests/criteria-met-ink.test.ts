@@ -18,3 +18,18 @@ test('a met row says "meets it" in ink with a green tick; a row that counts agai
   } finally { await server.close(); }
   // (the colours themselves are held by tests/colour-roles-everywhere.test.ts and the lint's rating-ink rule)
 });
+
+// (17 Dec, Tipping 5: a card cut at a row onto two slides, screen-cuts.ts `tools`: each part its own rows, the lead and rule on the first, the verdict on the last)
+test('a criteria card cut at a row shows its own rows, the lead and rule on the first part and the verdict on the last', { timeout: 120_000 }, async () => {
+  const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
+  try {
+    const { CriteriaCard } = await server.ssrLoadModule('/src/ui/charts/criteria/CriteriaCard.tsx');
+    const tool = { kind: 'criteria', title: 'Two questions', lead: 'Two different questions.', rule: 'Baveno VIII 4.12', rows: ['First row', 'Second row', 'Third row'], verdict: 'Both: the answer.' };
+    const part = (span: [number, number]) => renderToString(createElement(CriteriaCard, { tool: { ...tool, span } }));
+    const [a, b] = [part([0, 2]), part([2, 3])];
+    assert.ok(/First row/.test(a) && /Second row/.test(a) && !/Third row/.test(a), 'the first part: its two rows');
+    assert.ok(/Third row/.test(b) && !/First row/.test(b), 'the second part: the rest');
+    assert.ok(/Two different questions/.test(a) && /Baveno VIII 4\.12/.test(a) && !/Two different questions/.test(b), 'the lead and the rule are on the first part');
+    assert.ok(/Both:/.test(b) && !/Both:/.test(a), 'the verdict is on the last part');
+  } finally { await server.close(); }
+});
