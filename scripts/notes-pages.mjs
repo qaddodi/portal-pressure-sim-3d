@@ -89,7 +89,7 @@ export function parseArgs(argv) {
     const a = argv[i];
     if (!a.startsWith('--')) { o._.push(a); continue; }
     const k = a.slice(2), nxt = argv[i + 1];
-    if (['list', 'fresh', 'help'].includes(k)) o[k] = true;
+    if (['list', 'fresh', 'help', 'pdf', 'with-pdf'].includes(k)) o[k] = true;
     else if (nxt === undefined || nxt.startsWith('--')) throw new Error(`--${k} needs a value\n${USAGE}`);
     else { o[k] = nxt; i++; }
   }

@@ -211,7 +211,7 @@ test('the question card carries the paper over the question and the reveal says 
     assert.ok(after.includes('None of the 49 who had bled'));
     assert.doesNotMatch(after, /Press Next to see what the model gives/, 'a paper\'s number is not the model\'s');
     // a paper that gives its numbers: the reveal shows them large, in the same cell before and after, and does not say the sentence that repeats them
-    const ASK_R: Interact = { prompt: 'What share on propranolol were free of rebleeding at one year?', commit: { kind: 'choose', options: [{ text: '65%', why: 'Too low.' }, { text: '96%', right: true, why: 'Right.' }] } };
+    const ASK_R: Interact = { prompt: 'What share on propranolol were free of rebleeding at one year?', commit: { kind: 'choose', options: [{ text: '65%', why: 'Too low.' }, { text: '96%', right: true, why: 'Nearly everyone on propranolol in this small trial stayed free of rebleeding.' }] } };
     const dR = play(author('my-paper-r', 'Mine', { slides: [{ id: 'a', title: 'A', line: 'a' }, { id: 'b', title: 'Propranolol', line: 'The line.', tool: { kind: 'study', ...PAPER_R }, interact: ASK_R }] }).deck);
     const controlsR = (st: { answer: number | null; committed: boolean }) => { useInteract.setState({ key: `${dR.id}/b`, ...st }); return renderToStaticMarkup(createElement(InteractControls, { slide: dR.slides[1], deck: dR })); };
     for (const html of [controlsR({ answer: null, committed: false }), controlsR({ answer: 1, committed: true })]) {

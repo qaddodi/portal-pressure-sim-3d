@@ -1,6 +1,6 @@
-// The cause of the rise the sweep finds (green, and stays true whatever Mohammad rules): the gradient rises with the stent only where the hepatic arterial
-// buffer is opening the artery and the portal blood into the liver is falling. With the buffer off, none of these patients rises at any width from 3 to 12 mm.
-// If he softens the buffer's last part so that the gradient never rises, the "wherever it rises" test then has nothing to check and passes; the buffer-off test holds either way.
+// The cause of the rise the fine sweep found, kept as a guard (green): the portal gradient rose with the stent only where the hepatic arterial buffer was opening the artery and the portal blood into the liver
+// was falling. With the buffer off, none of these patients rises at any width from 3 to 12 mm. Since the engine's bufferLoss (hales-engine PR 107, his pick B, 16 Dec 2026) the gradient no longer rises
+// anywhere (the law files), so the "wherever it rises" test below has nothing left to check on the default patient; it stays for a future engine that brings the rise back.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rises, sweepTips } from './tips-width-sweep.ts';

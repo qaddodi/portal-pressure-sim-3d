@@ -44,6 +44,7 @@ import { ORGAN_STYLE, GUT_GROUP } from './organ-style.ts';
 import { clock } from '../../clock/frame.ts';
 import { lapTimer } from '../any-moving.ts';
 import { captureStillOn } from '../../shared/a11y/motion.ts';
+import { setLiverLaying } from '../../shared/figure-pending.ts';
 export { ORGAN_STYLE, GUT_GROUP };
 
 /** The layer opacity an organ sits at in a look. */
@@ -517,6 +518,7 @@ export class OrganLayer {
     if (scarred && slice === 0 && shape && !shape.warmed) shape.warm(0);
     const holdLiver = scarred && (shape && !shape.warmed ? (shape.warm(slice), true) : lv!.toon.uniforms.nodTex!.value === NO_TEX && !this.layNodTexture(lv!, slice || Infinity));
     lap('organs: liver hold');
+    setLiverLaying(this, holdLiver);   // (a still of the figure waits while the liver is held smooth: shared/figure-pending.ts)
     if (inst) this.liverSnap = true;
     if (holdLiver) { moving = true; this.dirtyColours = true; } else { moving = this.liverFollow.follow(t, dt, this.liverSnap) || moving; this.liverSnap = false; }
     const ls = this.liverFollow.shown;
@@ -767,5 +769,5 @@ export class OrganLayer {
   /** The 2D organs this layer draws, for the parity table. */
   get ids(): string[] { return [...this.byId.keys()]; }
 
-  dispose(): void { for (const o of this.objects) o.dispose(); for (const m of this.seats.values()) m.dispose(); this.art.dispose(); }
+  dispose(): void { setLiverLaying(this, false); for (const o of this.objects) o.dispose(); for (const m of this.seats.values()) m.dispose(); this.art.dispose(); }
 }

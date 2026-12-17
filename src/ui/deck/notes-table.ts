@@ -6,6 +6,7 @@
 // the reference row and the normal ranges carry the numbers. The table is set across both columns
 // (`figure.pic.wide`, notes-pages.ts wideStep), numbered in a sequence of its own ("Table 1"), its legend as its caption. A table whose numbers are not all known prints nothing: never a stand-in.
 // The trial tables keep their own form (notes-trials.ts); the Doppler column is a trace the paper has no picture of, so it is left off.
+import { paperWords } from '../charts/svg.ts';
 import type { Deck, Slide, TableRowSpec, TableSpec } from '../../decks/schema.ts';
 import { tableModel, type Cell, type Fp, type ResolvedRow } from '../talk/table-model.ts';
 import { bakedById } from '../charts/baked/store.ts';
@@ -95,6 +96,9 @@ export const noOrphan = (t: string): string => t.replace(/ (?=[^ ]+$)/, '\u00a0'
 
 export { ARROW_GAP_MM, ARROW_PATH, ARROW_RATIO, markHTML, marksAsText } from './notes-arrows.ts';
 import { ARROW_GAP_MM, ARROW_RATIO, markHTML, oneArrow } from './notes-arrows.ts';
+/** The card's own notes in the words of a textbook: "HE risk is the model's own index, 0 to 1" is "HE risk is an index from 0 to 1" (no "model" in print, owner 14 Dec). */
+export const paperLegend = (t: string): string => paperWords(t).replace(/\bthe model['’]s own index, 0 to 1,/g, 'an index from 0 to 1,').replace(/\bthe model['’]s (?:own )?(?=\w)/g, '');
+
 /** The card's legend as paper says it: each of its arrows (↑ ↓) is the table's own, small. */
 export const legendHTML = (t: string): string => esc(t).replace(/↑/g, oneArrow('up', ' ar-s')).replace(/↓/g, oneArrow('down', ' ar-s'));
 
@@ -138,7 +142,7 @@ export function summaryTableHTML(d: Deck, parts: readonly Slide[], fpAt: (id: st
   // (once a stent is in, the gradient is the PSG (his pick, 14 Dec 9:18 AM ET: "PSG once a stent is in"): the column is named for what its rows read, both where a row before the stent
   // stands with those after it)
   const stented = rows.filter((r) => hvpgBesideStent(r.f)).length, label = (c: { k: string; label: string }): string =>
-    (c.k !== 'ppg' || !stented ? c.label : stented === rows.length ? PSG.short : `${c.label} · ${PSG.short}`);
+    paperWords(c.k !== 'ppg' || !stented ? c.label : stented === rows.length ? PSG.short : `${c.label} · ${PSG.short}`);
   const head = `<thead><tr><th scope="col">${esc(m.rowHead)}</th>${m.cols.map((c) => `<th scope="col" class="tr">${esc(label(c))}</th>`).join('')}</tr>`
     // (each unit under its own heading, set like it: one "mmHg" centred over six columns stood between two headings and belonged to neither (Ascites 6, Table 1, review item 33, 14 Dec))
     + (units ? `<tr class="tu"><th></th>${m.cols.map((c) => `<th class="tr">${esc(c.unit)}</th>`).join('')}</tr>` : '')
@@ -150,7 +154,7 @@ export function summaryTableHTML(d: Deck, parts: readonly Slide[], fpAt: (id: st
   }).join('');
   const normal = normalRow(m.cols, m.ascCols);
   const both = stented > 0 && stented < rows.length && m.cols.some((c) => c.k === 'ppg');
-  const legend = legendHTML(both ? `${m.legend} ${PSG.short}: the gradient with a shunt in.` : m.legend);
+  const legend = legendHTML(paperLegend(both ? `${m.legend} ${PSG.short}: the gradient with a shunt in.` : m.legend));
   const cap = `<p class="pic-cap"><b class="tk-no">Table ${no}</b><span class="fk-name"> ${legend}</span></p>`;
   // (one that fits a column is set in the column, the other column left to the words (A10 ruling); at its measure, flush left, its columns as its content plans them, each its share of
   // the measure (design lead, 15 Dec, L8: tables at 50 to 75% of the width left the rest of the measure blank in about every talk). `data-mm`: each column's planned width)

@@ -12,7 +12,7 @@ import { bedsideMean } from '../../../engine/hales/portal/bedside-mean.js';
 
 /** A number and its unit stay on one line ("72 h" never leaves the h alone): a no-break space between them, where the wrap splits on plain spaces. */
 const U1 = 'h|hr|hours?|days?|weeks?|months?|years?|min|s|mmHg|mm|cm|mL|dL|L|mg|g|kg|mEq|kPa|bpm|%';
-export const glueUnits = (t: string): string => t.replace(new RegExp(`(\\d) (?=(?:${U1})(?:/(?:${U1}))*(?![\\w/]))`, 'g'), '$1\u00a0');
+export const glueUnits = (t: string): string => t.replace(new RegExp(`(\\d) (?=(?:${U1})(?:/(?:${U1}))*(?![\\w/]))`, 'g'), '$1\u00a0').replace(/(?<=[\p{L}\p{N})]) (?=[<>≤≥]\d)/gu, '\u00a0');
 
 export { PATHS, knownOf, litOf, outcomeOf, readingFor, chipsOf, patientFor, isLive, isCardKind, drawCard, WORST, OUTCOMES, CARD_WIDE_MIN };
 
@@ -54,10 +54,12 @@ interface Run { text: string; weight: number; size: number }
 interface Line { w: number; runs: { run: number; text: string; x: number; w: number }[] }
 /** Runs laid out in a column of `width`, broken as the browser breaks them (a greedy fill). */
 export function layoutParagraph(runs: Run[], width: number): { lines: Line[] } {
-  const cells: { ch: string; run: number; w: number }[] = [];
-  runs.forEach((r, ri) => { for (const ch of String(r.text)) cells.push({ ch, run: ri, w: measure(ch, r.size, r.weight) }); });
+  const cells: { ch: string; run: number; w: number; br: string }[] = [];
+  // (a number keeps its unit here for every chart that breaks lines, whichever wrapper called: "SSM >55" over "kPa" parted in the ladder, Circulation p6, 17 Dec. The space between them is
+  // read as a no-break space to find the breaks only; the words come out as they went in)
+  runs.forEach((r, ri) => { const raw = [...String(r.text)], glued = [...glueUnits(String(r.text))]; raw.forEach((ch, i) => cells.push({ ch, run: ri, w: measure(ch, r.size, r.weight), br: glued[i] ?? ch })); });
   const n = cells.length, ok = new Uint8Array(n + 1), pre = new Float64Array(n + 1);
-  for (let b = 1; b < n; b++) ok[b] = mayBreak(cells[b - 1]!.ch, cells[b]!.ch, b > 1 ? cells[b - 2]!.ch : '') ? 1 : 0;
+  for (let b = 1; b < n; b++) ok[b] = mayBreak(cells[b - 1]!.br, cells[b]!.br, b > 1 ? cells[b - 2]!.br : '') ? 1 : 0;
   for (let k = 0; k < n; k++) pre[k + 1] = pre[k]! + cells[k]!.w;
   const fit = (s0: number, e: number) => { let t = e; while (t > s0 && cells[t - 1]!.ch === ' ') t--; return pre[t]! - pre[s0]!; };
   const spans: { start: number; end: number }[] = [];

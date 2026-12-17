@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "4deb36d15a5b9b4030abc5a8879293a488563420"
+    "commit": "2485359d898cdd471996cb70f69455009e7aa200"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -11,14 +11,14 @@
     "hales/core/physiology.js": "2361f3288bffdbb40a5e83378ab46cacb05339f957a50da697bfb68b54e65175",
     "hales/host/protocol.d.ts": "ba8451c6a12da4ff9f9a0be659ef63f7a36682d69afbd68dbce85d8fe1025e8c",
     "hales/host/worker-core.d.ts": "26b958559bb73fc65ec229c8d0ad87b36f29ca8edeefdb3cbcd54023132fd0d6",
-    "hales/host/worker-core.js": "7a0707690dcb7d887cff15f3a142e9649474c604306972358919a1d2bdb26e0e",
+    "hales/host/worker-core.js": "df6c9000264ddf21cacc6d4551d886e0caaa3e52b05053a854c114fbee501b40",
     "hales/portal/albumin.js": "3e3d1584033696622c312e73c103e2ba5c8a01cc060e7b73a47ddd477630684c",
     "hales/portal/ascites-cuts.js": "2c6d4c43ba48e1ccfdb98891bab2bbeff647b9e4cf8ff01996b82f458e0f9d4e",
     "hales/portal/bedside-mean.js": "cb58c2dca1688dc952e885df98d3b6347e44e401c4dbf31a3e804e90b6a3163e",
     "hales/portal/bedside-rest.js": "45b9506665e806cfca8bab3cbb73b6832c724337219ec06de490e7a39b8113df",
     "hales/portal/change-events.js": "f25e06a42083474c447c1b1b52a7133db3f9d419a390160775ecde4c0833e646",
     "hales/portal/display-mean.js": "ea83113f93323a0992d469b151f8d83abc59b551ad0c613ed8556e098f15a1ca",
-    "hales/portal/engine.js": "cc72432dacca951a7852552f3a4a7a10e5d7298a2b0e44cb69822eb6c12bfb67",
+    "hales/portal/engine.js": "52b1d1240070241d49b0db6c22bf111500c3c85bab6cb430a601da769598bba5",
     "hales/portal/events.js": "f9fde618d655a2baeac2f0f9428e0ea8266e9d55885506acbbfc9ea0e8d9721a",
     "hales/portal/explain-ids.js": "cfce11d62056055b0d8a23f3996cef6a13f7c3295eb8ec53ae02d026d7e2c61f",
     "hales/portal/explain.js": "6176ccd37abd9d4e299c130aa2a353f538c09c8d0098d3db3aa49048c598cc45",
@@ -27,7 +27,7 @@
     "hales/portal/grades.js": "33b0c024b1dd5d35971d3a8bee4a949428159143f84e1bea57f22071e72682c1",
     "hales/portal/hb-refill.js": "e2e824d6abf074860f3aa53976649bbc7653925c479adbd417b4263c288ead22",
     "hales/portal/inverse-families.js": "f5ae1f6c74435b01ac7b304d23e05f3492f971f8d2bae0da59ef952a64c0bd69",
-    "hales/portal/inverse-library.js": "087ce3d16e06e5f9893f62e5764d652a63d64cf5b6acb41bff72770e5c124298",
+    "hales/portal/inverse-library.js": "736a0d66f6d49ef6076d47fb74045f7fbe3d951347d668b942b4ab8dbe596c0c",
     "hales/portal/inverse-run.js": "08bd3f6f0a7036a5eab401fb5e2b52f9dbb8462614d9f3b646ad7c79c7cda211",
     "hales/portal/inverse-try-cases.js": "09ca9162c72bd2a607896967068bc1004cfdc785ba573953798d097c02c59422",
     "hales/portal/inverse-try-readings.js": "940ca8db9262c361f989e87b23201dbde010dfb95ac26ebe510c6d1057408705",
