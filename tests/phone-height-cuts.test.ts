@@ -11,10 +11,11 @@ test('which tables an upright phone gets cut, by its screen height', () => {
   assert.deepEqual(at(null), [], 'a Mac, an iPad: nothing extra');
   assert.deepEqual(at(736), all, 'the short phone (440 x 736): all three');
   assert.deepEqual(at(799), all);
-  assert.deepEqual(at(844), ['tips-candidacy/summary'], 'iPhone 390 x 844: the TIPS table only');
-  assert.deepEqual(at(874), ['tips-candidacy/summary'], 'iPhone 18 Pro, 402 x 874: the TIPS table only (the other two fitted in the walk)');
-  assert.deepEqual(at(919), ['tips-candidacy/summary']);
-  assert.deepEqual(at(956), [], 'iPhone 18 Pro Max, 440 x 956: today\'s slides (every table fitted in the walk)');
+  // (the protein walls, Ascites 11, are cut one panel a slide on every upright phone, 17 Dec: its two panels and their words zoomed to 0.76 at 402 x 874 and 0.89 at 440 x 956)
+  assert.deepEqual(at(844), ['ascites/walls', 'tips-candidacy/summary'], 'iPhone 390 x 844: the TIPS table and the walls');
+  assert.deepEqual(at(874), ['ascites/walls', 'tips-candidacy/summary'], 'iPhone 18 Pro, 402 x 874: the TIPS table and the walls (the other tables fitted in the walk)');
+  assert.deepEqual(at(919), ['ascites/walls', 'tips-candidacy/summary']);
+  assert.deepEqual(at(956), ['ascites/walls'], 'iPhone 18 Pro Max, 440 x 956: the walls alone');
   for (const k of Object.keys(SHORT_PHONE_NEEDS)) assert.ok(SHORT_PHONE_NEEDS[k]! > SHORT_PHONE_H && k in SHORT_PHONE_PAGES && SPLIT_PAGES[k] === undefined, k);
 });
 
