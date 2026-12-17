@@ -62,9 +62,6 @@ export interface Item {
   /** A name whose figure fills the view with vessels (the lobule's net): a far spot with a vessel under it is allowed, at its line cost, before the name is given up, as 2D's lobule orders
    *  append the unclear spots after the clear ones (stage-label-solve.js `{ gap: near, leader: false }, { gap: far, leader: true }`). The Anatomy and Circuit "every far spot is clear" rule (5316a81e) does not apply to it. */
   looseFar?: boolean;
-  /** A name of one of a group of structures that stand close together (the lobule's vein, venule and sinusoid): it stands nearer its own dot than any other `own` item's dot,
-   *  on every pass but a `must` name's last resort. The owner, 17 Dec 2026, Sites Fig. 10: "Portal venule is NOT in the center and central vein is not in the portal triad".
-   *  The venule's name stood at the bottom of the hexagon, under the vein's, each nearer the other's dot. */
   own?: boolean;
   clearLines?: boolean;
   /**
@@ -431,7 +428,6 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
       // (the other dots a box of this form could stand within 9 px of: none further than the widest spot of the search, so the per-spot test asks these few, not every item)
       const reach = RING_REACH + f.w + f.h;
       // (an organ's anchor is no dot: its name is drawn on the organ with no ring or leader, so nothing marks the point; counting it kept "Left sinusoids" off the one clear spot near the spleen's middle)
-      // (the dots of the other `own` items: a box of this name stands nearer its own dot than any of them, until the last resort)
       const strangers = it.own && relax < 2 ? items.filter((o) => o !== it && o.own && !gone.has(o.id)) : [];
       const dots = relax < 2 ? items.filter((o) => o !== it && !o.region && !gone.has(o.id) && Math.abs(o.ax - it.ax) < reach && Math.abs(o.ay - it.ay) < reach) : [];
       {
