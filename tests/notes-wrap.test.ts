@@ -8,11 +8,12 @@ import { GROUND_FULL, GROUND_WHITE, ROWS, figureAlpha, nameRects, parseColour, p
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
 import {
   AIR_MM, BAND_MM, BODY_LINE_PT, FIG_STEPS, DC_LINES, HERO_ASPECT, KEY_MM, MAX_MEASURE_MM, MIN_MEASURE_MM,
-  HERO_W_SHARE, NAME_SIDE_RATIO, NUM_W_MM, SNAP_MM, colOf, dcRoom, figWMax, figShare, fill, nameSide, plateEls, plateOf, roomOf, storyOf,
+  HERO_W_SHARE, CAP_MIN_MM, NAME_SIDE_RATIO, NUM_W_MM, SNAP_MM, colOf, dcRoom, figWMax, figShare, fill, nameSide, plateEls, plateOf, roomOf, storyOf,
   TRIM_ROWS, TRIM_SIDE, trimEmpty, CHART_SHARE, chartWidest,
 } from '../src/ui/deck/notes-wrap.ts';
 import { FREE_SHARE, OVERLEAF, PARTED, TRIES, gridShift, paginate, paginateIn, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
 import { GROW_MAX } from '../src/ui/deck/figures/grow.ts';
+import { CSS } from '../src/ui/deck/handout.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 import { Doc, El, LINE_PX, all, block, el, para, sentences } from './notes-wrap-dom.ts';
 
@@ -271,6 +272,24 @@ test('a caption that is the figure\'s number alone keeps a narrow band clear und
   assert.ok(Math.abs(tall(narrow) - (narrow.figH + KEY_MM)) < 0.01 && Math.abs(tall(wide) - (wide.figH + KEY_MM)) < 0.01, 'both keep a line under the figure for the caption');
   assert.ok(wide.steps.at(-1)!.w >= wide.figW + AIR_MM - 1e-6, `the key's line, the figure's width with its key at the right, is clear of it (${wide.steps.at(-1)!.w} mm)`);
   assert.ok(narrow.steps.at(-1)!.w <= wide.steps.at(-1)!.w, `the number alone lends the words more room than a key (${narrow.steps.at(-1)!.w}, ${wide.steps.at(-1)!.w} mm)`);
+});
+
+test('a named caption under a small figure is set at least CAP_MIN_MM wide, in a second step of the words\' edge; a larger figure, a number alone and a bled figure keep theirs (17 Dec, kind L)', () => {
+  const rows = Array.from({ length: ROWS }, () => 0.9), room = roomOf(sheetBox());
+  const small = plateOf(rows, 1.25, room.w, 30, true), big = plateOf(rows, 1.25, room.w, figShare(room.h), true);
+  assert.ok(small.figW < CAP_MIN_MM - 1, `the figure is small (${small.figW} mm)`);
+  assert.equal(small.capW, CAP_MIN_MM, 'the caption is as wide as the least');
+  assert.equal(small.steps.length, 2, 'the picture, then the caption: two steps');
+  assert.ok(Math.abs(small.steps[0]!.h - small.figH) < 0.01 && small.steps[1]!.w >= CAP_MIN_MM + AIR_MM - 1e-6 && small.steps[1]!.w > small.steps[0]!.w, 'the caption\'s band is wider than the picture\'s');
+  assert.ok(room.w - small.steps[1]!.w >= MIN_MEASURE_MM - 1e-6, 'the words beside the caption keep their measure');
+  assert.equal(big.capW, 0, 'a figure wider than the least keeps its own width');
+  assert.equal(plateOf(rows, 1.25, room.w, 30, NUM_W_MM).capW, 0, 'a number alone stays narrow');
+  assert.equal(plateOf(rows, 1.25, room.w, 30, true, undefined, null, 4).capW, 0, 'a bled figure\'s caption is set in from its bled side');
+});
+
+test('the notes\' CSS sets a caption as wide as its column under a figure narrower than it, and as wide as --cw under a plate\'s small figure', () => {
+  assert.match(CSS, /\.cols:not\(\.lone\) \.col figure:is\(\.fig:not\(\.group\), \.pic\) > :is\(\.fig-key, \.pic-cap\) \{ width: var\(--colw/, 'a column figure\'s caption takes the column\'s width');
+  assert.match(CSS, /\.plate-body\[data-cw\] \.fig > :not\(\.fig-pic\) \{ width: var\(--cw\)/, 'a plate\'s wider caption takes --cw');
 });
 
 function notes(d: Doc, blocks: El[]): El {
@@ -718,6 +737,8 @@ test('a figure that goes overleaf to head the next sheet costs less than one pri
   assert.ok(Math.abs(sheetScore({ ...m, overleaf: 0 }) - 2 * PARTED) < 1e-9);
   // (the heading and first lines of a section under a figure band, its figures overleaf, beat a quarter of the page left blank)
   assert.ok(sheetScore({ ...m, empty: 0.13, spilled: 1, holes: 1, overleaf: 2 }) < sheetScore({ ...m, empty: 0.28, holes: 2, parted: 0 }));
+  // (ascites p10, 17 Dec: a run-on page with two short column feet (empty 0.12, holes 2) beat a 73 mm blank foot (empty 0.33, holes 2); it scored 0.85 against 0.83 at OVERLEAF 0.1)
+  assert.ok(sheetScore({ ...m, empty: 0.12, spilled: 1, holes: 2, overleaf: 2 }) < sheetScore({ ...m, empty: 0.33, holes: 2, parted: 0 }));
 });
 
 test('a figure\'s top is never cut into a name or ink the outline missed (Sites 12 and 15 on iPhone, 14 Dec: the atrium cut off at the top)', () => {

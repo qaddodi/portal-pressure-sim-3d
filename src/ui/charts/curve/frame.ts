@@ -613,8 +613,9 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
 type LastTry = { near: number; free?: boolean };
 const LAST_TRIES: readonly LastTry[] = [{ near: 1 }, { near: 2 }, { near: 3 }, { near: 1, free: true }, { near: 2, free: true }, { near: 3, free: true }];
 export function curveFrame(spec: CurveSpec, c: ChartCtx): CurveOut {
-  const f = c.type.sm, w = Math.max(160, c.w), own = paperAsk(fitHeight(spec.height ?? curveHeight(w, f), c) + fitHeight(spec.freed ?? 0, c), c);
-  const h = Math.round(Math.max(8 * f, heldToRoom(own, fitRoom(spec.room, c), f)!));
+  const f = c.type.sm, w = Math.max(160, c.w), base = fitHeight(spec.height ?? curveHeight(w, f), c) + fitHeight(spec.freed ?? 0, c), own = paperAsk(base, c);
+  // (a page that asks the chart taller is not held to the room the screen's card leaves it)
+  const h = Math.round(Math.max(8 * f, heldToRoom(own, own > base ? undefined : fitRoom(spec.room, c), f)!));
   let out = drawOnce(spec, c, w, h, f, false, false);
   // a crowd of names, before the numbers and key: the last tries (LAST_TRIES). Only a chart whose names found no place reaches them, so every name that stands today stands where it did
   for (const lt of LAST_TRIES) { if (!out.crowded) break; const l = drawOnce(spec, c, w, h, f, false, false, lt); if (!l.crowded) out = l; }

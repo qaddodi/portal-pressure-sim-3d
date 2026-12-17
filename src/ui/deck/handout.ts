@@ -291,6 +291,8 @@ const SHEETS = `
 .full.paged .cols { grid-template-columns: 1fr 1fr; column-gap: ${GAP}mm; }
 .full.paged .cols.lone { grid-template-columns: 1fr; } .full.paged .cols.lone > .col:empty { display: none; } .full.paged .cols.lone figure.pic { margin-inline: auto; }
 .paged .col { min-width: 0; min-height: 0; overflow: hidden; }
+/* a figure or chart set narrower than its column keeps its caption as wide as the column, never its own 30 to 45 mm (17 Dec, kind L), from the picture's edge */
+.full.paged .cols:not(.lone) .col figure:is(.fig:not(.group), .pic) > :is(.fig-key, .pic-cap) { width: var(--colw, auto); max-width: none; box-sizing: border-box; }
 .paged .sheet-head, .paged .sheet-foot { display: flex; justify-content: space-between; gap: 4mm; font-size: ${TYPE.label}; line-height: 1.3; color: var(--ink-3); }
 /* the running head as the approved samples set it (14 Dec): the notes' name and the talk's title in small spaced capitals at the left, the part of the talk at the right
    in the accent, over a hairline */
@@ -339,6 +341,9 @@ ${paper('.full.paged')}
 .full.paged .plate { padding-top: ${GAPS.line}; }
 .full.paged .plate-body { position: relative; z-index: 0; display: flow-root; min-height: var(--fh); margin: ${PLATE_GAP_MM / 2}mm 0 ${PLATE_GAP_MM / 2}mm; }
 .full.paged .plate .fig { position: absolute; z-index: -1; left: 0; top: 0; width: var(--fw); max-width: none; margin: 0; }
+/* a caption set wider than its small figure (notes-wrap.ts CAP_MIN_MM): --cw wide, under the picture and past its edge (the words keep a step round it) */
+.full.paged .plate-body[data-cw] .fig > :not(.fig-pic) { width: var(--cw); }
+.full.paged .plate.at-r .plate-body[data-cw] .fig > :not(.fig-pic) { margin-left: calc(var(--fw) - var(--cw)); }
 /* (each float carries its own box as its shape: Chromium then sets a line beside the floats it meets; with plain floats, a narrow float under a wide one and over two wider ones lent its
    lines the middle one's width, 14 Dec. A print that ignores shapes, Safari's, wraps the same boxes) */
 .full.paged .plate-sp { float: left; clear: left; shape-outside: inset(0); }
@@ -772,7 +777,7 @@ const titleSentence = (t: string): string => { const w = t.trim().replace(/\s*\(
 
 /** The slide's own words that tell a caption from its twin: its title as a sentence, and a title that is a question as the question the picture is for (a kicker, the part of the talk's name, is a
  *  label and never a caption: "Spontaneous shunts.", "Treatment menu.", "Before pregnancy." stood after captions, 15 Dec 2026). */
-const tellOf = (t: string): string => titleSentence(t) || (/^[^?]{3,100}\?$/.test(t.trim()) ? `For the question “${t.trim()}”` : '');
+const tellOf = (t: string): string => titleSentence(t);
 
 /** The caption of each block's pictures, as the talk prints them (audit item 2, 14 Dec 2026: "No two captions in one talk may read the same").
  *  A caption says what is drawn, then for whom: the case the
@@ -793,12 +798,20 @@ export function captionsOf(blocks: readonly NoteBlock[], charts: ReadonlyMap<str
   const told = (r: typeof rows[number], i: number, say: string): string => (say && !stage1[i]!.toLowerCase().includes(say.toLowerCase().replace(/[.]$/, '')) ? `${stage1[i]} ${say}` : '');
   const stage2 = rows.map((r, i) => told(r, i, tellOf(r.b.title)));
   const d1 = dup(stage1), d2 = dup(rows.map((_, i) => (d1.has(stage1[i]!) ? stage2[i] || stage1[i]! : '')));
-  return new Map(rows.map((r, i) => {
-    if (!d1.has(stage1[i]!)) return [r.id, stage1[i]!];
+  const named = rows.map((r, i) => {
+    if (!d1.has(stage1[i]!)) return stage1[i]!;
     const c = stage2[i] || stage1[i]!;
-    return [r.id, d2.has(c) || !stage2[i] ? `${c} In section ${numText(r.b)}.` : c];
+    return d2.has(c) || !stage2[i] ? `${c} In section ${numText(r.b)}.` : c;
+  });
+  // (a caption that still reads as an earlier one's, its slide's title being a question, is told apart by its place, never by the slide's question: a talk's slide is not a reference on paper)
+  const seen = new Map<string, number>();
+  return new Map(rows.map((r, i) => {
+    const k = (seen.get(named[i]!) ?? 0) + 1;
+    seen.set(named[i]!, k);
+    return [r.id, k === 1 ? named[i]! : `${named[i]!.replace(/\.$/, '')} (${ORDINALS[k] ?? `no. ${k}`} view).`];
   }));
 }
+const ORDINALS: Record<number, string> = { 2: 'second', 3: 'third', 4: 'fourth', 5: 'fifth', 6: 'sixth', 7: 'seventh', 8: 'eighth', 9: 'ninth' };
 
 /** What a chart says, as the clauses of its own sentence ("Pressure from gut to heart", "Intestine 26", "HVPG 3.2"…), and the case it names, if any. */
 const claimsOf = (svg: string): { head: string; name: string; says: Set<string> } => {
