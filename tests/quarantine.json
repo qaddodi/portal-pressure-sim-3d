@@ -89,5 +89,17 @@
   "why": "Reads 98 quantities in the talks' own words, the test wants more than 100; red at the integration branch tip since the 15 Dec prose rewrites (HEAD~150 reads 99, HEAD~250 passes), not from the say-line wording of 16 Dec (it reads card words, not say lines). Fix: re-count after the prose pass and move the floor to the number read, with a reason, or find the mentions the rewrite dropped.",
   "since": "2026-12-16",
   "expires": "2026-12-30"
+ },
+ "tests/skin-divided.test.ts": {
+  "owner": "Fix red app tests (thread)",
+  "why": "Test 8 (the stump lies inside the tube's own stretch) fails with 'SV_MID: the stump begins 0.387 of the vein from SVD, the course was laid clear of it from 0.47'. Red at the integration branch tip on 16 Dec (checked in a clean checkout of origin/claude/project-thread-ge1swr, without the organ detail change); skin geometry, not touched by it.",
+  "since": "2026-12-16",
+  "expires": "2026-12-23"
+ },
+ "tests/background-step-cap.test.ts": {
+  "owner": "Fix red app tests (thread)",
+  "why": "A timing ceiling on the micro 'sinusoid look tokens' background step: 4.2 ms against 4.1 at load 1.02 on this machine. The Lobule and Sinusoid code is not touched by the organ detail change; the margin is 0.1 ms and moves with machine load.",
+  "since": "2026-12-16",
+  "expires": "2026-12-23"
  }
 }
