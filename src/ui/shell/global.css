@@ -35,6 +35,9 @@ body {
 /* The page font of a page with no base sheets (the plain pages, src/entry.ts). The app's page font is the base sheets' (styles/app-01-chrome.css body, --t-body, the same role):
    this one has zero weight, so the base rule wins whatever the order. */
 :where(body) { font: 400 var(--t-body)/1.5 var(--ui); font-variant-numeric: lining-nums tabular-nums; }
+/* A page that is not the app (src/entry.ts plainPage: the audit's frames page, the promotion and stress pages, the look board, the printed notes) is a document, and scrolls when it is longer
+   than the screen. The app's body above never scrolls (a fixed #root draws it); on the audit's Mac page the same rule held its whole form out of reach (17 Dec, owner: "the ?audit page does NOT scroll"). */
+body.pps-plain { overflow: auto; overscroll-behavior: auto; }
 #root { position: fixed; inset: 0; }
 
 /* Nothing in the figure, the bars or the cards is selectable, callable or flashed (owner, 19 Nov 2026: "text is selectable, should not be"; kept 25 Nov, F14 of the independent review asked for selectable card words and the owner has not said yes).
