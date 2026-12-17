@@ -260,8 +260,10 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const pairOver = ladOn && (plan.overflow.length > 0 || plan.short) && wordsHit?.sig === sig && dataHit?.sig === sig;
   const ladBusy = pairOver && (!ladBase[pagesKey] || lad < cands.length - 1);
   // (a card that keeps its size is fitted only when the figure's give has been spent and it still stands past its box: zoomed, never cut off; the split table keeps that rare)
+  // (while it is still past its box the cards wait, as for any other step: they come in whole)
+  const flexWait = flexes && flexFloorMap[pagesKey] === undefined && dataHit?.sig === sig && dataHit.f !== false && dataHit.open === 0 && dataHit.h > plan.maxH.data + 0.5;
   // (a card whose drawing follows its room is not zoomed while its plot flexes to the room, keeps-size.ts flexesToRoom; once it went no smaller, its fit is the last resort as for any card)
-  const fitBusy = pairOver && !ladBusy && !(flexes && flexFloorMap[pagesKey] === undefined) && fitK === undefined && plan.overflow.includes(view?.data ?? 'ladder');
+  const fitBusy = pairOver && !ladBusy && !flexWait && fitK === undefined && plan.overflow.includes(view?.data ?? 'ladder');
   const tooTall = !!view && plan.overflow.includes(view.words) && wordsHit?.sig === sig && !ladBusy && !fitBusy;
   // (a phone on its side, a table card past its room at its one width: its rows sit closer, one last step; the type never shrinks)
   // (and an upright phone as short as the capture's 440 x 736, whose tables are cut for 844: Gastric varices 19, Treatment 22 and six more stood 13 to 81 px past their card, capture 3c89c597)
@@ -299,8 +301,6 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // (the fit has been made, the card was measured at it, and it still stands taller than its room: it cannot go smaller)
   const spent = ladOn && fitK !== undefined && !holdMap[pagesKey] && dataHit?.sig === sig && dataHit.f !== false && dataHit.open === 0 && dataHit.h > plan.maxH.data + 0.5;
   useLayoutEffect(() => { if (spent) setHoldMap((m) => ({ ...m, [pagesKey]: true })); }, [spent, pagesKey]);
-  // (while it is still past its box the cards wait, as for any other step: they come in whole)
-  const flexWait = flexes && flexFloorMap[pagesKey] === undefined && dataHit?.sig === sig && dataHit.f !== false && dataHit.open === 0 && dataHit.h > plan.maxH.data + 0.5;
   const flexSpent = flexWait && clock.nowReal() - dataHit.t >= settleHoldMs();
   useLayoutEffect(() => { if (flexSpent && dataHit) setFlexFloorMap((m) => ({ ...m, [pagesKey]: Math.ceil(dataHit.h) })); }, [flexSpent, dataHit, pagesKey]);
   const wordsMeasured = wordsHit?.sig === sig && wordsHit.f !== false && wordsHit.open === 0;
