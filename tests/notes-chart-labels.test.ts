@@ -41,6 +41,22 @@ export function labelFaults(svg: string): string[] {
   return bad;
 }
 
+/** A curve chart's axis is its lowest solid, opaque rule of 100 px or more; a word that touches it (a zone's name parted off a cut-off's name by a step down: Treatment 18) is a fault. */
+export function wordOnAxis(svg: string): string[] {
+  if (!/aria-label="[^"]* against [^"]*, [-\d.]+ to [-\d.]+ /.test(svg)) return [];
+  const axes = [...svg.matchAll(/<line ([^>]*)\/>/g)].filter((m) => !str(m[1]!, 'stroke-dasharray') && !/,0?\.[0-8]\d*\)$/.test(str(m[1]!, 'stroke') ?? ''))
+    .map((m) => ({ x0: num(m[1]!, 'x1'), y0: num(m[1]!, 'y1'), x1: num(m[1]!, 'x2'), y1: num(m[1]!, 'y2') })).filter((r) => r.y0 === r.y1 && r.x1 - r.x0 >= 100).sort((a, b) => b.y0 - a.y0);
+  const axis = axes[0];
+  return axis ? wordBoxes(svg).filter((b) => touches(axis, b)).map((b) => `"${b.s}" stands on the axis`) : [];
+}
+
+test('the checker finds a name standing on a curve chart\'s axis', () => {
+  const t = (y: number) => `<text x="20" y="${y}" font-size="12" font-weight="500" text-anchor="start" dominant-baseline="alphabetic" fill="#000">Response</text>`;
+  const svg = (y: number) => `<svg viewBox="0 0 300 120" aria-label="A against B, 0 to 20 mmHg"><line x1="0" y1="100" x2="300" y2="100" stroke="rgba(90,83,71,1)" stroke-width="1.5"/>${t(y)}</svg>`;
+  assert.equal(wordOnAxis(svg(101)).length, 1);
+  assert.deepEqual(wordOnAxis(svg(90)), []);
+});
+
 test('the checker finds an overlap and a struck word, and leaves a clear chart alone', () => {
   const t = (x: number, y: number, s: string) => `<text x="${x}" y="${y}" font-size="12" font-weight="500" text-anchor="start" dominant-baseline="alphabetic" fill="#000">${s}</text>`;
   const svg = (inner: string) => `<svg viewBox="0 0 200 100">${inner}</svg>`;
@@ -137,6 +153,8 @@ test('no printed chart of any talk has two words on each other, or a rule throug
       const tall = !pics.includes(svg);
       const f = [...labelFaults(svg), ...(tall ? [] : [...hatchUnderNumbers(svg), ...nameOnDashedLine(svg)])].filter((m) => !tall || / overlaps /.test(m));
       if (f.length && !OPEN.includes(`${id}/${sid}`)) bad.push(`${id}/${sid}: ${f.slice(0, 3).join('; ')}`);
+      const onAxis = wordOnAxis(svg);
+      if (onAxis.length) bad.push(`${id}/${sid}: ${onAxis.join('; ')}`);
       const dec = decimalPressures(svg);
       if (dec.length) frac.push(`${id}/${sid}: ${dec.slice(0, 3).join('; ')}`);
     }
