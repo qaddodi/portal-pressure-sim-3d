@@ -126,6 +126,8 @@ async function cutsFor(cls, inputs) {
     const judge = async (n, last, each = false) => {
       const parts = await partsOf(deckId, slideId, n, last, each);
       if (parts.some((p) => !p)) return { ok: false, hs: [] };
+      // (a part with no sentence of its own is never a cut: a slide of two sentences is never three slides, the last with its source alone)
+      if (parts.some((p) => typeof p.line === 'string' && !p.line.trim())) return { ok: false, hs: [] };
       const hs = [];
       for (let i = 0; i < n; i++) {
         const inp = i === n - 1 ? lastIn : first, s = parts[i];
@@ -142,8 +144,11 @@ async function cutsFor(cls, inputs) {
     const copied0 = (await sourceOf(deckId)).slides.find((s) => s.id === slideId);
     if (data && trialH && copied0?.tool?.kind === 'trialpair') {
       // (a pair of trials whose slide does not fit whole: one trial a part, the words shared out over them, screen-cuts.ts `each`)
-      let n = Math.max(2, k, copied0.tool.ids?.length ?? 2);
+      const n0 = Math.max(2, k, copied0.tool.ids?.length ?? 2);
+      let n = n0;
       while (n < MAX_N && !(await judge(n, false, true)).ok) n++;
+      // (no cut of the words fits beside one trial: one trial a part all the same, the fewest parts, which is still nearer full size than the pair)
+      if (!(await judge(n, false, true)).ok) n = n0;
       if (process.env.CUT_DEBUG === key) for (let m = 2; m <= MAX_N; m++) { const j = await judge(m, false, true); console.log(key, m, 'each', j.hs.map(Math.round).join('/'), 'trial', trialH, JSON.stringify(fits(j.hs[0] ?? 0, { id: data.id, h: trialH }).p.maxH)); }
       cuts[key] = { n, each: true };
       if (!(await judge(n, false, true)).ok) alone.push({ at: key, words: true });
