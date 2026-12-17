@@ -109,9 +109,9 @@ const PLAYS = ['procedure', 'lapse', 'cath', 'monitor', 'vignette', 'question', 
 const deckOf = async (id) => { if (!decksCache.has(id)) decksCache.set(id, await loadBuiltin(id)); return decksCache.get(id); };
 
 /** The slide's parts as the page would show them cut into `n` (words first when `last`): the Slide of each part, from the deck cut that way. */
-async function partsOf(deckId, slideId, n, last, each = false, tools = null) {
+async function partsOf(deckId, slideId, n, last, each = false, tools = null, first = false) {
   const key = `${deckId}/${slideId}`, keep = copiedOf(deckId);
-  const cut = amendSplitPages(await sourceOf(deckId), { ...SPLIT_PAGES, [key]: n }, last ? new Set([key]) : new Set(), each ? new Set([key]) : new Set(), tools ? new Map([[key, tools]]) : new Map());
+  const cut = amendSplitPages(await sourceOf(deckId), { ...SPLIT_PAGES, [key]: n }, last ? new Set([key]) : new Set(), each ? new Set([key]) : new Set(), tools ? new Map([[key, tools]]) : new Map(), first ? new Set([key]) : new Set());
   const deck = toDeck(cut);
   // (toDeck records the cut it was given as the deck's copy; the deck the page reads is put back)
   if (keep) setCopied(keep);
@@ -185,8 +185,8 @@ async function cutsFor(cls, inputs) {
       const rowsH = data.h - CRIT_AROUND - top - foot;
       return CRIT_AROUND + (i === 0 ? top : 0) + (i === n - 1 ? foot : 0) + rowsH * (mine / tot) + CRIT_SAFE;
     };
-    const judge = async (n, last, each = false, tools = null) => {
-      const parts = await partsOf(deckId, slideId, n, last, each, tools);
+    const judge = async (n, last, each = false, tools = null, first = false) => {
+      const parts = await partsOf(deckId, slideId, n, last, each, tools, first);
       if (parts.some((p) => !p)) return { ok: false, hs: [] };
       // (a part with no sentence of its own is never a cut, but the last of words-first parts: the words, then the card with its title, his pick of 17 Dec)
       if (parts.some((p, i) => typeof p.line === 'string' && !p.line.trim() && !(tools?.[i] && isBare(tools[i])) && !(last && i === n - 1))) return { ok: false, hs: [] };
@@ -201,7 +201,7 @@ async function cutsFor(cls, inputs) {
       // (one trial a part: that trial's own card where it was walked on its own slide, else the tallest trial card)
       const ids = (await sourceOf(deckId)).slides.find((s) => s.id === slideId)?.tool?.ids ?? [];
       const card = (i) => (tools?.[0].kind === 'trial' ? { id: data.id, h: trialCard(tools[i].id, tools[i].only) } : tools ? { id: data.id, h: partHeight(tools[i], i, tools.length) } : each ? { id: data.id, h: trialOf.get(ids[Math.min(i, ids.length - 1)]) ?? trialH } : data);
-      const ok = hs.every((hh, i) => fits(hh, last && i < n - 1 ? null : card(i)).ok);
+      const ok = hs.every((hh, i) => fits(hh, (last && i < n - 1) || (first && i > 0) ? null : card(i)).ok);
       return { ok, hs };
     };
     if ((await judge(k, false)).ok) continue;
@@ -278,8 +278,14 @@ async function cutsFor(cls, inputs) {
       const j = await judge(n, l);
       console.log(key, n, l ? 'words first' : '', j.hs.map(Math.round).join('/'), 'rooms', JSON.stringify(fits(j.hs[0] ?? 0, data).p.maxH), 'data', data?.h);
     }
+    // (the last cut tried: the card stays on the first part, where it plays with the first words, and the later parts are the words alone)
+    const cardFirst = async () => {
+      if (!data || !own) return false;
+      for (let n = Math.max(2, k); n <= MAX_N; n++) if ((await judge(n, false, false, null, true)).ok) { cuts[key] = { n, cardFirst: true }; return true; }
+      return false;
+    };
     if (got) cuts[key] = got;
-    else if (!(await rowCut()) && !(await cardApart())) alone.push({ at: key, words: true });
+    else if (!(await rowCut()) && !(await cardApart()) && !(await cardFirst())) alone.push({ at: key, words: true });
   }
   return { cuts, alone };
 }
@@ -299,7 +305,7 @@ for (const cls of Object.keys(CLASSES)) {
 const partLists = new Map();
 const listOf = (tools) => { const k = JSON.stringify(tools); if (!partLists.has(k)) partLists.set(k, `P${partLists.size + 1}`); return partLists.get(k); };
 const tool = (t) => `  ${JSON.stringify(t).replace(/"(\w+)":/g, '$1: ').replace(/"/g, "'").replace(/,/g, ', ')},`;
-const entry = ([k, c]) => `    '${k}': { n: ${c.n}${c.cardLast ? ', cardLast: true' : ''}${c.each ? ', each: true' : ''}${c.tools ? `, tools: ${listOf(c.tools)}` : ''} },`;
+const entry = ([k, c]) => `    '${k}': { n: ${c.n}${c.cardLast ? ', cardLast: true' : ''}${c.cardFirst ? ', cardFirst: true' : ''}${c.each ? ', each: true' : ''}${c.tools ? `, tools: ${listOf(c.tools)}` : ''} },`;
 const body = Object.entries(table).map(([cls, cuts]) => `  '${cls}': {\n${Object.entries(cuts).map(entry).join('\n')}\n  },`).join('\n');
 const lists = [...partLists].map(([k, name]) => `const ${name}: readonly ToolPart[] = [\n${JSON.parse(k).map(tool).join('\n')}\n];`).join('\n');
 const text = `// Made by scripts/gen-screen-cuts.mjs from tests/fixtures/screen-cut-inputs.json: never edit by hand (screen-cuts.ts says what it is).
