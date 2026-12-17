@@ -4,8 +4,7 @@
 // tenth, and the chart, the phone strip, the pills, the plane, the table and what a screen reader hears all print the same text for the same site.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chainOf } from '../src/decks/hp/numbers.ts';
-import { runStepsNode } from '../src/decks/rw/numbers-node.ts';
+import { fingerprintsOf } from './chain-results.ts';
 import { SITES } from '../src/decks/rw/copied/sites.ts';
 import { SPANS, STATIONS, SPOKEN, spansFor, goalOf, planProfile, profileOf, profileWords, pillReadings, type Fp } from '../src/ui/charts/profile/model.ts';
 import { profileFrameAtRest } from '../src/ui/charts/profile/frame.ts';
@@ -25,7 +24,7 @@ const TABLE_KEYS = ['pv', 'whvp', 'fhvp', 'ivc', 'ra'];
 
 type Row = { id: string; fp: Fp };
 async function causes(): Promise<{ rows: Row[]; healthy: Fp; all: Fp[] }> {
-  const fps = (await runStepsNode(chainOf(SITES.slides as never) as never)) as unknown as Fp[];
+  const fps = (await fingerprintsOf(SITES.slides as never)) as unknown as Fp[];
   const rows = SITES.slides.map((s, i) => ({ id: s.id as string, fp: fps[i + 1]! })).filter((r) => r.fp && Number.isFinite(r.fp.hvpg as number));
   return { rows, healthy: rows.find((r) => r.id === 'healthy')!.fp, all: fps };
 }

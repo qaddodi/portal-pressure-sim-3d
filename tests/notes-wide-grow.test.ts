@@ -30,3 +30,32 @@ test('a wide algorithm is grown to fill the blank under it, never past a third l
   assert.deepEqual(bad, []);
   assert.ok(seen >= 4 && grown >= 1, `the walk is not vacuous (${seen} wide pictures, ${grown} grown)`);
 });
+
+// (and a figure with no words beside it grows to a hero's size, centred, and a picture alone in its region is set in the middle (docs/decisions.md, 17 Dec: figures take the blank))
+const CENTRED_TALKS = ['varices', 'sites', 'circulation'];
+const cls = (e: El, c: string): boolean => e.className.split(' ').includes(c);
+test('a plate with no words beside its figure is a centred hero; a picture alone in its region stands in the middle', { timeout: 900_000 }, async () => {
+  const bad: string[] = [];
+  let plates = 0;
+  for (const id of CENTRED_TALKS) {
+    const laid = await layTalk(id, 'letter', true);
+    laid.sheets.forEach((sheet, i) => walk(sheet, (e) => {
+      if (cls(e, 'plate') && e.tagName === 'section') {
+        plates++;
+        const body = e.children.find((k) => cls(k, 'plate-body')), text = body?.children.find((k) => cls(k, 'plate-text'));
+        const fig = body?.children.find((k) => k.tagName === 'figure');
+        const words = text ? text.children.filter((k) => !cls(k, 'plate-sp')).length : 0;
+        if (fig && !cls(fig, 'group') && !words && !cls(e, 'at-c')) bad.push(`${id} p${i + 1}: a plate with nothing beside its figure is not centred`);
+      }
+      if (cls(e, 'cols') && !cls(e, 'lone') && e.children.length === 2 && i < laid.sheets.length - 1) {
+        const full = e.children.filter((c) => c.children.length);
+        const one = full.length === 1 && full[0]!.children.length === 1 ? full[0]!.children[0]! : null;
+        const pics: El[] = [];
+        if (one) walk(one, (x) => { if (x.tagName === 'figure') pics.push(x); });
+        if (pics.length === 1 && cls(pics[0]!, 'pic') && !cls(pics[0]!, 'wide')) bad.push(`${id} p${i + 1}: a picture alone beside an empty column`);
+      }
+    }));
+  }
+  assert.deepEqual(bad, []);
+  assert.ok(plates >= 3, `the walk is not vacuous (${plates} plates)`);
+});

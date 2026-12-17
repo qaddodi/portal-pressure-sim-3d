@@ -13,8 +13,7 @@ import { loadSource, SOURCE_IDS } from '../src/decks/source.ts';
 import { NW_IDS } from '../src/decks/nw/raw.ts';
 import { interactProblems } from '../src/decks/interact.ts';
 import { studyProblems } from '../src/decks/study.ts';
-import { chainOf } from '../src/decks/hp/numbers.ts';
-import { runStepsNode } from '../src/decks/rw/numbers-node.ts';
+import { fingerprintsOf } from './chain-results.ts';
 import { PLAYABLE } from '../src/ui/menu/library.ts';
 
 const ID = 'history';
@@ -47,7 +46,7 @@ test('the history talk is a built-in talk: listed with its count, loaded by the 
 
 test('the figure is set to each paper\'s finding', { timeout: 300_000 }, async () => {
   const d = await loadSource(ID);
-  const fps = await runStepsNode(chainOf(d.slides));
+  const fps = await fingerprintsOf(d.slides as never);
   const at = (id: string) => fps[d.slides.findIndex((s) => s.id === id) + 1] as Record<string, number>;
   assert.ok(at('garcia-tsao').hvpg > 12, `1985: the man stands over the line (${at('garcia-tsao').hvpg})`);
   assert.ok(at('groszmann').hvpg <= 12, `1990: propranolol takes him to 12 or less (${at('groszmann').hvpg})`);

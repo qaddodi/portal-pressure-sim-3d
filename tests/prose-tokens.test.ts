@@ -9,7 +9,8 @@ import { trustBaked } from '../src/ui/charts/baked/store.ts';
 import { nodeEngine } from '../src/ui/charts/baked/make.ts';
 import { chainOf, sequencer, type StepResult } from '../src/decks/hp/numbers.ts';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
-import { buttonStates, deckResults } from '../src/ui/debug/export/lecture.ts';
+import { deckResults } from '../src/ui/debug/export/lecture.ts';
+import { pressedStates } from './button-states-memo.ts';
 import { tokensOf, valueText, proseGoneWord, PROSE_BESIDE_STENT, PROSE_NOT_MEASURABLE, type Fp } from '../src/ui/text/tokens.ts';
 import { readingGoneWord, PSG, HV_READINGS } from '../src/engine/hv-flag.ts';
 import { varixFloorRunning } from '../src/ui/cuts.ts';
@@ -132,7 +133,7 @@ test('every slide\'s words, notes and question, and every compare button\'s word
       const check = (where: string, text: string | undefined, fp: Fp | null, before: Fp | null = null) => {
         if (text) for (const b of [...proseFaults(text, fp, fpAt), ...signFaults(text, fp, fpAt, before)]) bad.push(`${id}/${where}: ${b}`);
       };
-      const buttons = await buttonStates(deck, copied, results, eng.sequence, asks);
+      const buttons = await pressedStates(deck, copied, results, eng.sequence, asks);
       deck.slides.forEach((s, i) => {
         const fp = fps[i] ?? null, cs = copied.slides[i] as { delta?: unknown; preset?: unknown; tool?: { delta?: unknown } } | undefined;
         // (the state the slide's change is read against: its delta or its tool's (TIPS Doppler backup reads against the patent stent, mpv), else the slide before when the patient is the same one)

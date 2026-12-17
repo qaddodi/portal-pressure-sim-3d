@@ -7,7 +7,8 @@ import { SOURCE_IDS, loadSource } from '../src/decks/source.ts';
 import { toDeck } from '../src/decks/hp/deck.ts';
 import { trustBaked } from '../src/ui/charts/baked/store.ts';
 import { nodeEngine } from '../src/ui/charts/baked/make.ts';
-import { buttonStates, deckResults } from '../src/ui/debug/export/lecture.ts';
+import { deckResults } from '../src/ui/debug/export/lecture.ts';
+import { pressedStates } from './button-states-memo.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
 
 ensureChartsBaked();
@@ -31,7 +32,7 @@ test('the same change to the same patient reads the same on a slide and on a but
         const before = results[i - 1]?.fp, fp = results[i]?.fp;
         if (before && fp) slides.set(`${who(before)}|${JSON.stringify(s.params)}`, { at: `${id}/${s.id}`, fp });
       });
-      const buttons = await buttonStates(deck, copied, results, eng.sequence);
+      const buttons = await pressedStates(deck, copied, results, eng.sequence);
       copied.slides.forEach((s: Any, i: number) => {
         const own = results[i]?.fp;
         for (const o of s.compare ?? []) {

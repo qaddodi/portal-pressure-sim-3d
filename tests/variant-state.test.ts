@@ -15,7 +15,7 @@ import { deepMerge, sanitizeParams } from '../src/engine/hales/portal/scenario.j
 import { RW_LOADERS, RW_IDS } from '../src/decks/rw/copied/index.ts';
 import { HP_IDS, isHpDeck, loadHpDeck } from '../src/decks/hp/index.ts';
 import { AG_IDS, loadAgDeck, type AgId } from '../src/decks/ag/index.ts';
-import { chainOf, sequencer } from '../src/decks/hp/numbers.ts';
+import { chainResults } from './chain-results.ts';
 import { controlsOf, type CompareOpt } from '../src/decks/controls.ts';
 import { variantStateOf, sliderOpt, type Own, type Picked, type Seq } from '../src/ui/talk/variant-state.ts';
 import { reading } from '../src/ui/charts/fmt.ts';
@@ -38,11 +38,7 @@ const nodeSeq: Seq = async (steps, base) => {
 
 /** The slide's own state at the end of the chain up to it (decks/hp/calc.ts's chain). */
 async function ownState(slides: readonly CopiedSlide[], i: number): Promise<Own> {
-  const seq = sequencer(1), core = createCore((m: never) => seq.message(m));
-  core.handle({ type: 'run', running: false });
-  await core.handle({ type: 'sequence', steps: chainOf(slides.slice(0, i + 1)), reqId: 1 });
-  core.dispose();
-  return seq.results[i + 1] as unknown as Own;
+  return (await chainResults(slides))[i] as unknown as Own;   // (the whole chain once a deck, from its baked file when it has one: a chain for each slide ran n chains of n steps)
 }
 
 /** The model of a snapshot (or a base with a change), read at the bedside as the figure shows it. */

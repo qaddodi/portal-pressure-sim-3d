@@ -55,7 +55,18 @@ test('every cut of every class names a slide, lays on, and a words-first cut mov
     }
   }
   assert.ok(judged > 50, `${judged} cuts judged`);
-  assert.ok(wordsFirst > 0, `${wordsFirst} words-first cuts judged`);
+  // (the table may hold no words-first cut, the drawings that follow their room giving the words theirs: the rule is held on a cut laid on here)
+  if (!wordsFirst) {
+    await loadBuiltin('ascites');
+    const keep = copiedOf('ascites'), key = 'ascites/where';
+    const deck = toDeck(amendSplitPages(await loadSource('ascites', false), { ...SPLIT_PAGES, [key]: 2 }, new Set([key])));
+    if (keep) setCopied(keep);
+    const stops = stopsOf(deck), keys = dataKeys(deck, stops);
+    const at = [0, 1].map((i) => stops.findIndex((s) => s.kind === 'slide' && s.slide.id === partId('where', i)));
+    assert.ok(at.every((i) => i >= 0), 'ascites/where is cut in two');
+    assert.equal(viewAt(stops, { stop: at[0]!, beat: 0 }).data, null, 'the first part shows no data card');
+    assert.ok(keys[at[1]!], 'the last part has the card');
+  }
 });
 
 // (17 Dec, the iPhone pictures: Landmark trials 13 was cut into three slides for two sentences, the third with its source alone; a cut never has more parts than its slide has sentences)
