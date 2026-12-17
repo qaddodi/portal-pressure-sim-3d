@@ -1,0 +1,8 @@
+# sw-holds-every-chunk
+
+Logged: 17 Dec 2026 1:03 PM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** the deeper cause of "Preparing the menu…" for ever (after 1227 words and 1242 reload). A tab keeps running the build it loaded; the worker held only the boot list at install and filled the parts opened later when the page was quiet, and a new worker taking over cut a fill short. With a deploy every few minutes, the old build's cache lacked the menu's file, the host had deleted it, so the menu could not open (and a presenter in a talk, where no reload is allowed, got only words).
+**Fix:** `scripts/pwa.mjs`: the install holds the boot list (a failure there still fails it), then every part opened later, for at most 45 s (`INSTALL_FILL_MS`, so a slow link still goes on as before), skipped on Save-Data / 2g exactly as the fill is. So a worker takes over only once its build is whole in its cache, and an old tab can open every part until it reloads. The 1242 reload stays as the last resort. Boot list and the wait bar's bytes are unchanged. Proved headless on two local builds with the real worker: deploy B while a tab runs A; before, Sheets-A answered 404; after, the cache of A holds all 575 files, Sheets-A is served by the worker (200), the menu opens, the tab never reloads.
+**To test:** `node --test --test-force-exit tests/pwa.test.ts`. On a device: leave the app open across a push and tap the menu: it opens as usual. Not covered: a deploy landing in the first minute after a page loads (the install is still running); the reload takes that case. Not done, his call: keeping the previous build's files on the host (a bigger deploy).

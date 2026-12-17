@@ -124,7 +124,15 @@ const holdAll = async (list, must) => { const c = await caches.open(NAME); let i
 let filling;
 const fillOnce = () => (filling ??= holdAll(LATER, false).then((n) => (n === 0 ? 'filled' : 'partial'), () => 'partial').finally(() => { filling = undefined; }));
 
-self.addEventListener('install', (e) => { e.waitUntil(holdAll(BOOT, true).then(() => self.skipWaiting())); });
+// The install holds the boot list (a failure there fails it), then the parts opened later too, for at most INSTALL_FILL_MS (a link too slow for it goes on as before: the page asks for the rest when it is quiet).
+// A tab keeps running the build it loaded: when a deploy removes that build's files from the host, every file the worker holds is one that tab can still open (17 Dec: the menu's file was gone, the menu never opened).
+const INSTALL_FILL_MS = 45000;
+const holdRest = () => {
+  if (!LATER.length || lowData()) return undefined;
+  let t;
+  return Promise.race([fillOnce(), new Promise((r) => { t = setTimeout(r, INSTALL_FILL_MS); })]).finally(() => clearTimeout(t));
+};
+self.addEventListener('install', (e) => { e.waitUntil(holdAll(BOOT, true).then(holdRest).then(() => self.skipWaiting())); });
 
 // The builds the open tabs of this scope run, each asked on its own port; null when a tab does not answer in time (one that predates the question: nothing is dropped on that guess).
 const ASK_MS = 1500;
