@@ -24,7 +24,7 @@ import { keysOnce } from './figures/key-once.ts';
 import { GROW_MAX } from './figures/grow.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, MAX_MEASURE_MM, plateHolds, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
-  bleedOf, captionMm, COLUMN_BLEED_MM, figWMax, figShare, fill, freeEdge, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf, LINES_CHARS, WIDOW_CHARS,
+  BLEED_MAX_MM, bleedOf, bleedRoom, captionMm, COLUMN_BLEED_MM, figWMax, figShare, fill, freeEdge, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf, LINES_CHARS, WIDOW_CHARS,
   isWideFig, storyOf, STRIP_W, chartWidest, trimEmpty, type Plate, type Story,
 } from './notes-wrap.ts';
 
@@ -376,6 +376,9 @@ export const TRIES: readonly Try[] = [
   { scale: 1.16, spill: true, snug: false }, { scale: 1, spill: true, snug: false },
   // (and grown between the steps to fill the sheet's foot, Day 2, 14 Dec)
   { scale: 1, spill: true, grow: true }, { scale: 1, spill: true, snug: false, grow: true },
+  // (and at the larger scales too: their sizes step a tenth apart under the room, so the plate whose largest size just missed the sheet stood a step smaller, 10 to 25 mm of paper under it
+  // (core 12 review, 17 Dec, kind C: circulation p2, the opening plate at 107 of the 122 mm the sheet had))
+  { scale: 1.16, spill: true, grow: true }, { scale: 1.32, spill: true, grow: true }, { scale: 1.16, spill: true, snug: false, grow: true },
   // (a tracing across the page, under its words, where alone in a column it left paper beside it: a textbook's strip (Day 4, 14 Dec))
   { scale: 1, spill: true, strip: true }, { scale: 1, spill: false, strip: true },
   // (and the block that does not fit runs on in the columns, its figure overleaf (Try.runOn))
@@ -446,6 +449,8 @@ export interface SheetMarks {
   overleaf?: number;
   /** the opening sheet holds no word of the talk's opening paragraph, so not its initial (L7) */
   leadless?: boolean;
+  /** algorithms drawn for both columns (figure.pic.wide, data-wide) that stand in one column on this sheet, their words shrunk to about 5 pt (17 Dec review, kind H) */
+  squeezed?: number;
 }
 /** The tallest blank a column may leave on a sheet that does not end the talk, mm: three lines of the background (owner, 13 Dec 2026 evening: "empty areas like lands of emptiness"). */
 export const HOLE_MM = 3 * BAND_MM;
@@ -465,7 +470,10 @@ export const PARTED = 0.3;
 export const OVERLEAF = 0.1;
 export const sheetScore = (m: SheetMarks): number =>
   m.empty + 0.1 * m.shrunk + 0.03 * m.spilled + (m.stranded ? 0.15 : 0) + (m.lone ? 0.08 : 0) + (m.aimsOff ? 0.1 : 0) + 0.25 * (m.holes ?? 0) + PARTED * ((m.parted ?? 0) - (m.overleaf ?? 0))
-  + OVERLEAF * (m.overleaf ?? 0) + (m.leadless ? LEADLESS : 0);
+  + OVERLEAF * (m.overleaf ?? 0) + (m.leadless ? LEADLESS : 0) + SQUEEZED * (m.squeezed ?? 0);
+/** What a wide algorithm shrunk into one column costs a version: more than the blank a band across the sheet can leave (a flowchart's words never print under the notes' own caption size, owner's
+ *  rule through the 17 Dec review, kind H: carvedilol 9, next-bleed 5, ascites 15 and 18 at 5 to 6 pt). */
+export const SQUEEZED = 0.6;
 /** What an opening page without the talk's opening words costs a version (L7, design lead 15 Dec: the drop cap missing on the opening page of five talks, endoscopy p1 with no opening
  *  paragraph): more than a figure set smaller, so the opening plate gives a few lines of room where any version can. */
 export const LEADLESS = 0.5;
@@ -865,13 +873,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // heading and words fill the foot of this one first rather than leave it blank (Mohammad, 16 Dec, tips-doppler p5 and Ascites p1: "empty!!!!!"; the model's Letter column
     // feet, 16 Dec: 61 of the 250 short columns stood over a chart that waited while the next block could not go ahead of it). Its own figures wait behind the chart, in order.
     // At a region's last column the chart still heads the next sheet before anything of another block.)
-    if (held.length && !early.has(held[0]!) && held[0]!.from !== unit.from && !runAhead() && !next()) return unit;
+    // (the front matter never runs ahead: the objectives and the running order follow all of block 1, its waiting figure and its sources too (design lead's A4, 14 Dec), core 12 review 17 Dec)
+    const front = classed(unit.el, 'aims') || classed(unit.el, 'rail');
+    if (held.length && !early.has(held[0]!) && held[0]!.from !== unit.from && (front || !runAhead()) && !next()) return unit;
     let u = unit;
     for (;;) {
       const fresh1 = empty();
       put(u);
       // (a heading alone in its unit stays at a column's foot only with three lines of its own words under it (design lead ruling, 14 Dec pm): else it heads the next column)
-      if ((!over() || shrink(u)) && (fresh1 || !headOnly(u) || roomFor(after1))) return 'ok';
+      if ((!over() || shrink(u)) && (fresh1 || !headOnly(u) || roomFor(after1)) ) return 'ok';
       undo(u);
       if (fresh1) {
         const rest = split(u, true);
@@ -1564,14 +1574,19 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** A block's heading top (its small line, title and key line, then its figure or group) that runs ahead of a waiting picture: its heading here, its figure waiting behind the picture,
    *  so figures still print in their order. Null when the top is not that, or no words of its block follow it to stand under the heading. */
   const headAhead = (u: Unit, next: Unit | undefined, w: Unit): { head: Unit; fig: Unit } | null => {
-    const ks = kidsOf(u.el), f = ks.at(-1);
+    const ks = kidsOf(u.el);
     if (!next) return null;
-    if (u.story || !u.el.matches('div.top') || ks.length < 2 || !f || !(f.matches('figure.fig') || f.matches('figure.pic')) || f.matches('figure.pic.wide')) return null;
+    // (what waits is the top's figure, or what is on screen when it holds a table, with anything after it (core 12 review, 17 Dec, kind C: carvedilol p5, 170 mm blank beside the
+    // ascites group because block 7's top ended on its lab table, so its heading could not run ahead and the sheet ended): the table follows right after the picture (ruling 14 Dec pm))
+    const at = ks.findIndex((k) => !wordsOnly(k)), f = ks[at];
+    if (u.story || !u.el.matches('div.top') || at < 1 || !f || f.matches('figure.pic.wide')) return null;
+    if (!(f.matches('figure.fig') || f.matches('figure.pic') || (f.matches('div.screen') && !!f.querySelector('table')))) return null;
+    if (ks.slice(at).some((k) => k.matches('figure.pic.wide') || (!k.matches('figure.fig') && !k.matches('figure.pic') && !k.matches('div.screen')))) return null;
     // (its heading parts, then what is on screen when that is words alone (a case): the case runs ahead under its heading too, the figure after it waits (15 Dec, text never waits))
     // (and any words of the top between them, an equation among them (hvpg 12, 15 Dec: "PPG = P portal vein − P IVC" under the key line kept the block's words from running on,
     // and the column beside them stood three quarters blank))
-    const lead = ks.slice(0, -1);
-    if (!headish(lead[0]!) || !lead.every(wordsOnly)) return null;
+    const lead = ks.slice(0, at);
+    if (!headish(lead[0]!)) return null;
     if (next.from !== u.from || !texty(next) || !ahead(next, w)) return null;
     const shell = (kids: HTMLElement[], cont: boolean): HTMLElement => {
       const e = u.el.cloneNode(false) as HTMLElement;
@@ -1580,7 +1595,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       return e;
     };
     // (a group's picture keeps its band: it is set across the sheet after the one it waits behind)
-    return { head: { ...u, el: shell(ks.slice(0, -1), classed(u.el, 'cont')), last: false, band: undefined, tail: undefined }, fig: { ...u, el: shell([f], true), first: false, goesOn: true } };
+    return { head: { ...u, el: shell(lead, classed(u.el, 'cont')), last: false, band: undefined, tail: undefined }, fig: { ...u, el: shell(ks.slice(at), true), first: false, goesOn: true } };
   };
   /** A piece of a block that waits behind a waiting picture when its block's heading ran ahead: a figure or chart, or what is on screen when it holds a table (its lab table, ruling
    *  of 14 Dec pm: the case's words run ahead, the table follows right after the picture). Never a plate, a band or a wide table, which end the run. */
@@ -1640,7 +1655,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           const x = held.shift()!; const r = flow(x, false);
           // (before a block set as a plate, a chart that finds no room left waits for the next sheet's head as a group's picture does, and the block's heading and words run on
           // here ahead of it, its figure behind it (text never waits for a figure, design lead 15 Dec: a chart too tall for the room under a group left 52 mm blank, Ascites 5, lobule 2))
-          if (r === x && queue[0]?.story && floats(x)) { floated.push(x, ...held); held = []; break; }
+          // (and before the next block's group picture, which waits or is laid in turn: stiffness p3, the elastography trace and the lobule group both too tall for the 76 mm left)
+          if (r === x && (queue[0]?.story || (queue[0]?.band && blockOf(queue[0]) !== blockOf(x))) && floats(x)) { floated.push(x, ...held); held = []; break; }
           if (r !== 'ok') { queue.unshift(r, ...held); held = []; break out; }
         }
         if (!queue.length) break;
@@ -1654,6 +1670,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         if (!triedUnder.has(floated[0]!) && underAgain()) continue;
         // (a chart or figure of a block whose heading ran ahead waits behind the picture too, and the block's words go on)
         if (ranAhead.has(blockOf(u)) && waits(u)) { floated.push(queue.shift()!); continue; }
+        // (and a picture with no heading of its own (its block's heading printed before, a group or a chart that goes on from it) waits behind the picture in its order, so the words after
+        // it run on here (core 12 review, 17 Dec, kind C: stiffness p3, the elastography trace and then the lobule group, both too tall for the 76 mm under Fig. 3, held the case
+        // and the words after them overleaf))
+        if (!u.story && u.el.matches('div.top.cont') && !kidsOf(u.el).some(headish) && (!!u.band || floats(u))) { floated.push(queue.shift()!); continue; }
         // (words of another block that run on past the picture: their block's figure, when it comes, waits behind the picture too, and its words after it go on)
         if (ahead(u, floated[0]!)) ranAhead.add(blockOf(u));
         if (!ahead(u, floated[0]!)) {
@@ -1735,7 +1755,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           // 14 Dec pm: the table that did not fit ended the sheet over a column half blank, hvpg p12, where-resistance p10))
           let n = 1;
           while (queue[n] && queue[n]!.from === u.from && queue[n]!.el.matches('p.src')) n++;
-          if (queue[n] && ahead(queue[n]!, u)) { floated.push(...queue.splice(0, n)); continue; }
+          if (queue[n] && ahead(queue[n]!, u)) {
+            floated.push(...queue.splice(0, n));
+            // (where this column holds only the charts that waited for its head, the words that run ahead fill the column before it first, under the words above them, as they would
+            // have run on past the waiting chart (runAhead) (core 12 review, 17 Dec, kind C: next-bleed p8, 102 mm blank under the summary's words, the endoscopic view at the head of
+            // the column beside, the review questions after it and the table overleaf))
+            const prev = col.previousElementSibling as HTMLElement | null, mine = placed.filter((x) => within(x.el, col));
+            if (prev && prev.children.length && mine.length && mine.every(floats) && !overCol(prev)) col = prev;
+            continue;
+          }
           break;
         }
       }
@@ -1801,7 +1829,14 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         if (!over() || elastic(f, () => !over())) { queue.shift(); continue; }
         undo(u);
       }
-      if (r === u && floats(u) && w2 && (w2.story || ahead(w2, u)) && blockOf(w2) !== blockOf(u)) {
+      // (its own block's words too, a case or a paragraph, never its Sources line: a figure or chart too tall for the room left under a plate heads the next sheet and the words after it
+      // fill this one, as a journal's words run on past a figure set overleaf (core 12 review, 17 Dec, kind C: stiffness p3, 79 mm blank under Fig. 3 while the elastography trace waited
+      // with the case after it))
+      const own = !!w2 && !w2.story && blockOf(w2) === blockOf(u) && ahead(w2, u) && !w2.el.matches('p.src') && texty(w2);
+      // (and past the next block's picture that waits too (its group or figure, laid or set to wait in turn as the loop comes to it), so the words after both fill the room: stiffness p3,
+      // the elastography trace then the lobule group, both too tall for the 76 mm left, the case after them overleaf)
+      const next = !!w2 && !w2.story && blockOf(w2) !== blockOf(u) && (!!w2.band || floats(w2));
+      if (r === u && floats(u) && w2 && (((w2.story || ahead(w2, u)) && blockOf(w2) !== blockOf(u)) || own || next)) {
         floated.push(queue.shift()!);
         continue;
       }
@@ -1844,7 +1879,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     let overleaf = 0;
     while (overleaf < rest.length && gone(rest[overleaf]!) && rest[overleaf]!.from === lastFrom) overleaf++;
     const leadless = kept === 0 && !sheet.querySelector('p.lead');
-    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none, parted, overleaf, leadless };
+    // (a wide algorithm left in a column, scaled to it: the band ones keep their natural size)
+    const squeezed = regionsOf(sheet).flatMap((r) => colsIn(r)).flatMap((c) => kidsOf(c))
+      .filter((k) => k.matches('figure.pic.wide') || !!kidsOf(k).at(-1)?.matches('figure.pic.wide')).length;
+    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none, parted, overleaf, leadless, squeezed };
     return { rest, marks };
   };
 
@@ -2082,7 +2120,11 @@ export function fillSheets(host: HTMLElement, box: Box): void {
           const wordsEls = text ? elKids(text).filter((k) => !hasCls(k, 'plate-sp')) : [];
           const cur = sheetBlank(sh, box, false, px, false);
           if (!wordsEls.length) {
-            const symCap = !isGroup ? Math.max(page.w + bleed, PAPER.w) : page.w;
+            // (a figure with no words beside it may spread past the type area only over strips it leaves free of its drawing, at most BLEED_MAX_MM each side, so nothing it draws reaches
+            // the paper's edge: a bled plate keeps the bleed it was given, a plate at the centre may bleed at both sides by what both of its sides leave free (17 Dec, kind B, his Safari PDFs))
+            const sv = isGroup ? undefined : findSvg(fig) ?? undefined;
+            const bothRoom = (w: number): number => Math.min(bleedRoom(freeEdge(sv, 'l'), w), bleedRoom(freeEdge(sv, 'r'), w));
+            const symCap = isGroup ? page.w : bleed ? page.w + bleed : page.w + 2 * BLEED_MAX_MM;
             const targetW = Math.min(symCap, Math.max(fw, (fh + cur.foot - capH) * ar));
             if (targetW <= fw + 1) continue;
             const wasFw = body.style.getPropertyValue('--fw'), wasFh = body.style.getPropertyValue('--fh'), wasFx = body.style.getPropertyValue('--fx');
@@ -2092,6 +2134,7 @@ export function fillSheets(host: HTMLElement, box: Box): void {
               const newFh = w / ar + capH;
               body.style.setProperty('--fw', `${w.toFixed(2)}mm`);
               body.style.setProperty('--fh', `${newFh.toFixed(2)}mm`);
+              if (w > page.w + 0.5 && !bleed && (w - page.w) / 2 > bothRoom(w) + 1e-6) continue;
               if (w > page.w + 0.5 && !bleed) {
                 const bls = (w - page.w) / 2;
                 body.style.setProperty('--bl-s', `${bls.toFixed(2)}mm`);

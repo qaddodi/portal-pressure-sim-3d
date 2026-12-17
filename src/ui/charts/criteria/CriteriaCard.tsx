@@ -9,6 +9,8 @@ import '../charts.css';
 
 interface CriteriaTool {
   rows?: unknown; title?: string; lead?: string; rule?: string; ticks?: boolean; ordered?: boolean; against?: boolean; verdict?: string; key?: unknown[]; zones?: keyof typeof ZONES | string;
+  // (false: the zones are the rule only, no dot for the model's patient: a rules slide with no case of its own, whose healthy patient stood in the corner unnamed)
+  patient?: boolean;
 }
 
 const bold = (parts: string[]) => parts.map((t, i) => (i % 2 ? <b key={i}>{t}</b> : <Fragment key={i}>{t}</Fragment>)).filter((x) => x.key !== null);
@@ -84,7 +86,13 @@ export function CriteriaCard({ tool, fp }: { tool: CriteriaTool; fp?: Fingerprin
           })}
         </ul>
       )}
-      {fig && <div className="pzc-zones"><Chart tag="chart:criteria" label={tool.title ?? 'Stiffness and platelets zones'} deps={[fig, tool.title, fp?.lsm, fp?.plt, ctx]} build={(c) => zonesFrame(fig, c, `${tool.title ?? 'Stiffness and platelets zones'}${ctx ? `. ${ctxLine(ctx)}` : ''}`, { lsm: fp?.lsm, plt: fp?.plt }, ctx)} /></div>}
+      {fig && (
+        <div className="pzc-zones">
+          <Chart tag="chart:criteria" label={tool.title ?? 'Stiffness and platelets zones'} deps={[fig, tool.title, fp?.lsm, fp?.plt, ctx]}
+            build={(c) => zonesFrame(fig, c, `${tool.title ?? 'Stiffness and platelets zones'}${ctx ? `. ${ctxLine(ctx)}` : ''}`,
+              tool.patient === false ? null : { lsm: fp?.lsm, plt: fp?.plt }, ctx)} />
+        </div>
+      )}
       {keys.length > 0 && <div className="pzc-key">{keys.map((k, i) => <p key={i} className="pzc-kl">{k.swatch ? <span className="pzc-sw" aria-hidden="true" /> : null}<span>{bold(k.parts)}</span></p>)}</div>}
       {/* (the verdict comes in by the one fade and gives its room back as it goes: review A8-05) */}
       <p className="pzc-verdict" {...fadeAttrs(!!v, 'y')}><span className="fade-in">{vShown?.bold ? <b>{vShown.bold}</b> : null}{vShown?.bold ? ' ' : null}{vShown?.rest}</span></p>

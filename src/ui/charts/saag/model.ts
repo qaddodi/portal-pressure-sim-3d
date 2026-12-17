@@ -81,7 +81,8 @@ export function saagLayout(W: number, f: number, meas: Measure, pts: readonly Pt
   for (const p of pTicks) say(X(p), T + ph + tk * 1.15, axisNumber(p, pd), 'saag.ax', p === TP_MAX ? 'end' : p === 0 ? 'start' : 'middle');
   say(L, axl * 0.9, 'SAAG, g/dL', 'saag.axl');
   say(L + pw / 2, T + ph + tk * 1.15 + axl * 1.35, 'Ascitic protein, g/dL', 'saag.axl', 'middle');
-  let y = T + ph + tk * 1.15 + axl * 1.35 + f * 0.3;
+  // (the reading or the why lines under the plane stand a clear line below the axis title, never touching it: Ascites Fig. 16 on paper, 17 Dec review)
+  let y = T + ph + tk * 1.15 + axl * 1.35 + f * (read || whys ? 1.3 : 0.3);
   // (a cause's name is its long one, "Right heart failure", unless that takes more than 45 % of the plot's width: then its short one, "Heart failure"; src/decks/names.ts)
   const labelOf = (p: Pt) => (p.short && mt(p.name, 'saag.pl') > pw * 0.45 ? p.short : p.name);
   type Side = 'start' | 'end' | 'middle';

@@ -50,7 +50,17 @@ export function nbrMatesOf(id: string): readonly string[] {
 }
 
 interface MateAxis { P: readonly (readonly number[])[]; R: number[]; n: number }
+// (a mate's axis at rest is the same every time: its course, then a radius at each point. The wall data of a clot read it once a lateral of every vein, 9 times 3 times in one frame of the
+//  Budd-Chiari patient; only a live shape is made again)
+const restAxes = new Map<string, MateAxis | null>();
 function axisOf(id: string, state: ShapeState): MateAxis | null {
+  if (state !== REST) return axisMade(id, state);
+  // (by the join mode too: a course is faired with Smooth vessel joins on and not without)
+  const key = `${id}|${smoothJoinsOn() ? 1 : 0}`;
+  if (!restAxes.has(key)) restAxes.set(key, axisMade(id, state));
+  return restAxes.get(key)!;
+}
+function axisMade(id: string, state: ShapeState): MateAxis | null {
   const md = NETWORK_BY_ID.get(id);
   if (!md) return null;
   const c = coursesOf(md, state).reduce((a, b) => (b.radius > a.radius ? b : a));

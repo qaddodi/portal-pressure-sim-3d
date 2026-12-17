@@ -68,6 +68,25 @@ export function tagArtery(svg: string, kind: ArteryShown | null): string {
   const r = root.replace(/\sdata-artery="[^"]*"/, '').replace(/>$/, kind ? ` data-artery="${kind}">` : '>');
   return r + svg.slice(root.length);
 }
+/** Which view and lens the figure was in when the picture was drawn (scene/api.ts figureView, lenses/store.ts: body, lobule, sinusoid or circuit; the lens id), on its root as `data-view` and
+ *  `data-drawn-lens`. A figure's legend and key say what the picture shows, so they read these, never the view and lens its slide asks for: a slide's beats change both, and a camera that could
+ *  not arrive leaves a picture that is not the slide's base scene (notes audit, 17 Dec 2026: Ascites Figs 3, 9 and 15 captioned "seen in section" under the whole abdomen). `data-lens` is the
+ *  panel's tag (tagPanel) and is left to it. */
+export type ViewShown = 'body' | 'lobule' | 'sinusoid' | 'circuit';
+const VIEWS_SHOWN: readonly string[] = ['body', 'lobule', 'sinusoid', 'circuit'];
+export function tagView(svg: string, view: string | null | undefined, lens?: string | null): string {
+  const root = rootOf(svg);
+  if (!root) return svg;
+  let r = root.replace(/\sdata-view="[^"]*"/, '').replace(/\sdata-drawn-lens="[^"]*"/, '');
+  r = r.replace(/>$/, `${view && VIEWS_SHOWN.includes(view) ? ` data-view="${view}"` : ''}${lens ? ` data-drawn-lens="${attr(lens)}"` : ''}>`);
+  return r + svg.slice(root.length);
+}
+export function readView(svg: string): ViewShown | null {
+  const v = /\sdata-view="([^"]*)"/.exec(rootOf(svg))?.[1];
+  return v && VIEWS_SHOWN.includes(v) ? (v as ViewShown) : null;
+}
+export const readDrawnLens = (svg: string): string | null => /\sdata-drawn-lens="([^"]*)"/.exec(rootOf(svg))?.[1] ?? null;
+
 export function readArtery(svg: string): ArteryShown | null {
   const v = /\sdata-artery="([^"]*)"/.exec(rootOf(svg))?.[1];
   return v === 'artery' || v === 'arteriole' ? v : null;

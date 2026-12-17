@@ -14,10 +14,11 @@ export const WHY = {
   beat: "the pressure strip has not caught up with the slide's numbers (its history is still coming, or the model is still easing to the slide)",
   figure: "the figure has not reached the slide's state yet (its labels would print the slide before's patient)",
   cue: 'a "Preparing…" cue is up (the lobule, a pane or a dive is still being made)',
+  liver: "the liver's scars are still being laid (it is drawn smooth until they are)",
   noCard: 'no card is up yet',
 } as const;
 const WHY_KIND: Record<keyof typeof WHY, 'data' | 'camera'> = {
-  press: 'data', camera: 'camera', reading: 'data', chart: 'data', menu: 'data', beat: 'data', figure: 'data', cue: 'data', noCard: 'data',
+  press: 'data', camera: 'camera', reading: 'data', chart: 'data', menu: 'data', beat: 'data', figure: 'data', cue: 'data', liver: 'data', noCard: 'data',
 };
 const CAMERA_TOO = [circuitChangeWaiting({ moving: true })];
 /** The kind of one reason `arriving` gave ('' when it is motion or not one of its own); a joined reason takes its first part's kind. */

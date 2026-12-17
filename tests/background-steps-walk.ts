@@ -43,7 +43,7 @@ export async function walkSteps(): Promise<StepsWalk> {
   for (let i = 0; i < 120; i++) frame();   // (the boot frames, under the splash)
   // what the app starts after its first picture (Stage.tsx), the jobs node can run: the lazy caches, the Circuit's skins, the micro views; then the label solver's warm-up (LabelLayer.tsx)
   for (const k of ROUTE_KINDS) route3d(k);
-  for (const [tag, run] of [...s.procs.prepareJobs(), ...s.probes.prepareJobs()]) prepareAhead(tag, run);
+  for (const [tag, run] of [...s.procs.prepareJobs(), ...s.probes.prepareJobs(), ...s.disease.prepareJobs()]) prepareAhead(tag, run);
   whenQuiet(() => !prepareStep(), { tag: 'prepare', budgetMs: 0, label: () => prepareMod.preparedLast });
   s.startCircuitSkins();
   s.buildMicroIdle();

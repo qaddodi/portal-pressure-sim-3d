@@ -159,7 +159,8 @@ export function instrumentCaption(kind: string, label: string, head = '', who: {
     return 'Catheter pressure tracing: pressure (mmHg) against time.';
   }
   if (kind === 'fibroscan') {
-    const what = /^Spleen/i.test(label) ? 'Spleen' : 'Liver';
+    // (the bar's sentence opens with the organ, "Spleen stiffness 50.4 kPa"; the map's names the device first, "Simulated FibroScan, spleen: 50.4 kilopascals")
+    const what = /^(?:Simulated FibroScan,\s*)?spleen/i.test(label) ? 'Spleen' : 'Liver';
     if (head === 'map') {
       return `${what} elastogram by transient elastography${who.named ?? ''}: the shear wave's path (depth in mm against time in ms) and the stiffness it gives (kPa), `
         + `below it read against the Baveno VIII rule of five${who.zone ?? ''}.`;

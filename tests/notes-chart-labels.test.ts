@@ -4,7 +4,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { ensureChartsBaked } from './baked-decks.ts';
-import { wordBoxes, ruleSegs, guideSegs, dataSegs, touches, strikes, crosses, overlap, str, num, type Box } from './helpers-chart-svg.ts';
+import { wordBoxes, ruleSegs, guideSegs, dataSegs, touches, strikes, crosses, overlap, str, num, withTall, type Box } from './helpers-chart-svg.ts';
 
 const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false } });
 after(() => server.close());
@@ -131,9 +131,11 @@ test('no printed chart of any talk has two words on each other, or a rule throug
     const d = await reg.loadBuiltin(id);
     if (!d) continue;
     const charts: Map<string, string[]> = await nc.deckCharts(d);
-    for (const [sid, pics] of charts) for (const svg of pics) {
+    for (const [sid, pics] of charts) for (const svg of pics.flatMap(withTall)) {
       n++;
-      const f = [...labelFaults(svg), ...hatchUnderNumbers(svg), ...nameOnDashedLine(svg)];
+      // (the narrower drawings the page may pick, data-tall, are judged for words on each other, which `apartWords` parts; their rules through words are another test's)
+      const tall = !pics.includes(svg);
+      const f = [...labelFaults(svg), ...(tall ? [] : [...hatchUnderNumbers(svg), ...nameOnDashedLine(svg)])].filter((m) => !tall || / overlaps /.test(m));
       if (f.length && !OPEN.includes(`${id}/${sid}`)) bad.push(`${id}/${sid}: ${f.slice(0, 3).join('; ')}`);
       const dec = decimalPressures(svg);
       if (dec.length) frac.push(`${id}/${sid}: ${dec.slice(0, 3).join('; ')}`);

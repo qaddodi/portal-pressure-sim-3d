@@ -50,6 +50,14 @@ function resolved(src: Readonly<Record<string, unknown>>): Record<string, unknow
 const r4 = (x: number) => Math.round(x * 1e4) / 1e4;
 /** Every token of a look that is one colour, as numbers (to 4 places, as the charts have always drawn them). A ramp, a length or a token left with a var() it cannot fill is not a colour. */
 export function chartTokens(id: LookId): Record<string, Rgba> {
+  const kept = tokenMemo.get(id);
+  if (kept) return kept;
+  const out = chartTokensMade(id);
+  tokenMemo.set(id, out);
+  return out;
+}
+const tokenMemo = new Map<LookId, Record<string, Rgba>>();
+function chartTokensMade(id: LookId): Record<string, Rgba> {
   const out: Record<string, Rgba> = {};
   for (const [k, v] of Object.entries(resolved(tokensOfLook(id)))) {
     if (typeof v !== 'string' || v.includes('var(') || k === 'color-scheme') continue;

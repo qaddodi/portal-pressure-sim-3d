@@ -11,7 +11,9 @@ const RULES = {
   clash: 'Rule 4: two names of one figure whose letters run into each other',
   initials: 'Rule 5: an initial beside empty space (or touching its words)',
   clipped: 'Rule 8: a label cut by its own picture\'s edge',
+  smallAlgos: 'Rule 14: a flowchart whose words print under 8 pt',
   fonts: 'Rule 7: text set in a face the notes do not carry (the browser drew a fallback)',
+  edge: 'Rule 14: a drawing or label in the outer 5 mm of the paper, where a home printer prints nothing',
   margin: 'Rule 6: text (a word, or a figure\'s own label) outside the sheet\'s safe margin',
   heads: 'Rule 13: a head set under the type scale, or ending its last line on one word (title, kicker, label, section line, question, key line)',
   pending: 'A chart that printed its waiting words in place of its picture',
@@ -20,9 +22,9 @@ const at = (r) => (r ? `(${r.x0}, ${r.y0})` : '');
 
 /** The counts of one device's sheets. */
 export function counts(sheets) {
-  const c = { sheets: sheets.length, near: 0, holes: 0, balance: 0, cover: 0, figs: 0, margin: 0, heads: 0, ink: 0, clash: 0, initials: 0, pending: 0, plateNames: 0 };
+  const c = { sheets: sheets.length, near: 0, holes: 0, balance: 0, cover: 0, figs: 0, margin: 0, edge: 0, heads: 0, ink: 0, clash: 0, initials: 0, pending: 0, plateNames: 0 };
   for (const s of sheets) {
-    c.near += s.wordsNear.length; c.ink += s.onInk.filter((x) => !x.error).length; c.figs += s.figFaults.length; c.pending += s.pending.length; c.margin += s.margin?.length ?? 0; c.heads += s.heads?.length ?? 0;
+    c.near += s.wordsNear.length; c.ink += s.onInk.filter((x) => !x.error).length; c.figs += s.figFaults.length; c.pending += s.pending.length; c.margin += s.margin?.length ?? 0; c.edge += s.edge?.length ?? 0; c.heads += s.heads?.length ?? 0;
     c.initials += s.initials.filter((x) => x.faults.length).length; c.plateNames += s.onPlate.length; c.clash += s.clash?.length ?? 0;
     for (const h of s.holes ?? []) { if (h.balance) c.balance++; else if (h.cover) c.cover++; else c.holes++; }
   }
@@ -87,8 +89,10 @@ export function writeReport(run, out) {
             : `- name on a stroke: "${f.name}" on ${f.figNo} ${f.figure} at ${at(f.at)}: ${f.cells} of ${f.of} cells (${f.share}%)`);
         }
         for (const x of s.initials) for (const f of x.faults) rows.push(`- initial "${x.letter}" (${x.kind}, ${x.title}) at ${at(x.at)}: ${f}`);
+        for (const f of s.edge ?? []) rows.push(`- edge: ${f.figNo ? `Fig. ${f.figNo} ` : ''}"${f.figure}" prints ink in the outer 5 mm of the paper at ${at(f.at)} (${f.cells} cells)`);
         for (const f of s.margin ?? []) rows.push(`- margin: "${f.t}"${f.fig ? ' (a figure label)' : ''} at ${at(f.at)} is ${f.out}${f.in ? ` (in ${f.in})` : ''}`);
         for (const f of s.clipped ?? []) rows.push(`- cut label: "${f.t}" on ${f.no} ${f.figure} at ${at(f.at)} runs ${f.by} mm past its picture's edge${f.name ? ` (its name box "${f.name}")` : ''}`);
+        for (const f of s.smallAlgos ?? []) rows.push(`- small flowchart: ${f.no} prints its words at ${f.pt} pt (least 8) at ${at(f.at)}`);
         for (const f of s.marks ?? []) rows.push(`- text: ${f.kind}: "${f.at}"`);
         for (const f of s.overlaps ?? []) rows.push(`- overlap: "${f.a}" over "${f.b}" at ${at(f.at)} (${f.kinds})`);
         for (const f of s.cut ?? []) rows.push(`- cut word: "${f.t}" at ${at(f.at)} runs ${f.by} mm past its box`);

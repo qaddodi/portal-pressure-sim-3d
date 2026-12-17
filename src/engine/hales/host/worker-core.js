@@ -8,7 +8,7 @@ import { computeMetrics } from '../portal/metrics.js';
 import { fingerprintOf } from '../portal/fingerprint.js';
 import { detectEvents } from '../portal/events.js';
 import { explain } from '../portal/explain.js';
-import { healthyAtBedside, restingEngine } from '../portal/bedside-rest.js';
+import { healthyAtBedside, healthyReading, restingEngine } from '../portal/bedside-rest.js';
 import { deepMerge, acceptParams, acceptSnapshot, acceptRampReport, rampAt, PRESETS } from '../portal/scenario.js';
 const acceptRamp = (ramp, base) => (ramp ? acceptRampReport(ramp, base).ramp : ramp);
 import { EDGES } from '../portal/topology.js';
@@ -580,6 +580,10 @@ export function createCore(post, { baked } = {}) {
       // (Healthy, with no days, is the bedside's rest itself: its readings hold still from the first frame and equal the reference, bedside-rest.js.)
       if (id === 'healthy' && days == null) { const seed = eng.params.seed; eng = restingEngine(); eng.params.seed = seed; }
       else {
+        // (A patient is loaded on a fresh resting engine, the one the build bakes on (restingEngine, scripts/bake-patients.mjs in the app), never on the engine that has been running: the load rebuilds the
+        // params and the kidney's books, but not the solver's starting pressures and flows, the shown means or the vitals' filters, so the same patient came out a hair different (up to 6e-3 mmHg, every
+        // preset) by how long the page had run before the pick. Healthy above does the same. The seed is kept: it is part of the kept key.)
+        { const seed = eng.params.seed; eng = restingEngine(); eng.params.seed = seed; }
         // (16 Nov 2026, style play-test: "loading a patient freezes the sim clock for 5-8 s" on a slow laptop. The settle and the years of disease are the
         // cost, about 1.3 s a load of Decompensated on a fast machine; a patient loaded before comes back from its kept snapshot, as a deck's chain has it,
         // so picking the same patient again, or one a slide or a "work backward" fit loaded already, is not paid for twice.)
@@ -737,8 +741,7 @@ export function createCore(post, { baked } = {}) {
     whatIfOf({ snap, patch, reqId }) { post({ type: 'whatIf', reqId, result: whatIfFrom(snap, patch) }); },
     healthyProfile({ reqId }) {
       // (The healthy patient as the model shows it at rest, the shown means: what the live healthy patient reads, so "Healthy" and the reference agree, bedside-rest.js.)
-      const h = healthyAtBedside().eng;
-      post({ type: 'healthy', reqId, P: Array.from(h.Pf), Q: Array.from(h.Qf), D: h.edges.map((e) => h.diameterShown(e.id)), metrics: computeMetrics(h) });
+      post({ type: 'healthy', reqId, ...healthyReading() });
     },
     // The presenter tour's fingerprint: the live state, or each listed preset loaded fresh.
     metrics({ reqId }) { post({ type: 'metrics', reqId, result: fingerprint(computeMetrics(eng), eng) }); },

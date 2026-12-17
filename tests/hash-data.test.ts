@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { hashData, DATA_FILES } from '../scripts/hash-data.mjs';
+import { hashData, DATA_FILES, BOOT_PRELOAD } from '../scripts/hash-data.mjs';
 import { isLate } from '../scripts/pwa.mjs';
 
 function fakeDist(chunk: string, data: Record<string, string> = {}) {
@@ -57,4 +57,9 @@ test('the page\'s head preloads the boot data (organs, skins, art) by their hash
   assert.ok(!page.includes(r['anatomy/circuit-skins.bin']!), 'the Circuit\'s skins are not on the boot path: not preloaded');
   assert.ok(!page.includes('organ-art'), 'a file the build lacks has no tag');
   assert.ok(page.indexOf('preload') < page.indexOf('</head>'));
+});
+
+test('the organs\' second level is a hashed data file the boot does not preload (it is read after the first picture)', () => {
+  assert.ok(DATA_FILES.includes('anatomy/organs-lod.bin'));
+  assert.ok(!BOOT_PRELOAD.includes('anatomy/organs-lod.bin'));
 });

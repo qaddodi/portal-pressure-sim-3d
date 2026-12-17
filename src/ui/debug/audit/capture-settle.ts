@@ -5,7 +5,7 @@ import { cel } from '../../../scene/api.ts';
 import { BLOCKED_SAYS } from '../../../scene/labels/cath-show.ts';
 import { clock } from '../../../clock/frame.ts';
 import { latest } from '../../../engine/index.ts';
-import { figureWaiting } from '../../deck/figure-pending.ts';
+import { figureWaiting, liverLaying } from '../../deck/figure-pending.ts';
 import { pressWaiting, pressWhat } from '../../talk/press-pending.ts';
 import { feed } from '../../tests/feed.ts';
 import { beatCardFacts, beatCardWaiting } from '../../tests/slide/beat-agree.ts';
@@ -63,6 +63,8 @@ export function arriving(clockToo = true, stripsToo = true, frames = 99, kit: Se
     // slide before the press: capture 36b7deac, Sites and causes 10, five chips and one chart)
     if (pressWaiting()) return `${WHY.press} (${pressWhat()})`;
     if (cel.rig.isMoving) return WHY.camera;
+    // (before the clock's own list: a liver held smooth keeps the clock moving, and that is motion a picture may be taken in; its scars are the patient's, so they are waited for)
+    if (liverLaying()) return WHY.liver;
     const turning = circuitChangeWaiting(cel.circuit);
     if (turning) return turning;
     if (clockToo && clock.moving > 0) {

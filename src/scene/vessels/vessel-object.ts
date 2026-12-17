@@ -94,6 +94,13 @@ export interface ReshapeFrame { arrays: Map<string, Float32Array>; length: numbe
 /** What a blend between two key frames touches, worked out once for the pair (vessel-object.ts lerpPlanSteps). */
 export interface LerpPlan { a: ReshapeFrame; b: ReshapeFrame; spans: { name: string; lo: number; hi: number; dir: boolean }[]; sphere: { c: [number, number, number]; r: number } | null }
 
+/**
+ * Which faces every copy of a tube draws (the fill, the glow's mask, the crossing shadow, the veil copy). VESSEL_FS drops every back face (DROP(8), in the body shared by all four programs, before
+ * any of them writes), so a copy that rasterised both sides ran the whole fragment program on the far wall of each tube only to throw it away (review 16 Dec, MESH-04: the shadow's 59 draws and
+ * every picked glow). Front faces only, one rule for all four; the inspector's "why dropped" paints the back faces, so it draws both. tests/vessel-single-sided.test.ts.
+ */
+export const VESSEL_SIDE = INSPECT ? DoubleSide : FrontSide;
+
 export { FAINT_ONLY_LAYER };   // (numbered in compositor.ts, with every other camera layer)
 /** The draw order of a vessel's veil copy (over the organs, after the vessels): what a clot in a vein behind the organs follows (disease/clots.ts). */
 export const VEIL_ORDER = ORDER.vesselVeil;
@@ -120,7 +127,7 @@ export class VesselObject extends CelObject {
       fragmentShader: VESSEL_FS,
       precision: 'highp',   // the ink's lateral distance is a device-pixel difference of two large clip-space numbers: never mediump (a phone's default for a missing statement)
       // (the front faces only: VESSEL_FS drops every back face, DROP(8), before it writes anything; the inspector's "why dropped" paints them, so it draws both)
-      side: INSPECT ? DoubleSide : FrontSide,
+      side: VESSEL_SIDE,
       uniforms: {
         ...u,
         inkColor: { value: new Color() }, shadeK: { value: 0.62 }, dotted: { value: 0 }, inkOn: { value: 1 },
@@ -155,7 +162,8 @@ export class VesselObject extends CelObject {
     for (const k of ['hiOn', 'hiDir', 'hiOffset', 'hiAhead', 'hiBehind', 'hiEnds', 'hiFade', 'hiPx']) iu[k] = tu[k]!;
     // THE GLOW'S MASK (glow.ts, glow-fx.ts): the same geometry and the very same uniforms (so every width, fade, join and pick weight is the tube's own), through the program built with GLOW: the vessel as it is drawn, in its
     // colour, premultiplied by its pick weight, painted by MAX into the mask texture on the glow's own layer. Hidden until a pick.
-    const glow = new ShaderMaterial({ name: 'vessel glow', vertexShader: VESSEL_VS, fragmentShader: VESSEL_FS, precision: 'highp', side: DoubleSide, transparent: true, depthWrite: false, depthTest: false, defines: { GLOW: 1 }, uniforms: tu,
+    const glow = new ShaderMaterial({ name: 'vessel glow', vertexShader: VESSEL_VS, fragmentShader: VESSEL_FS,
+        precision: 'highp', side: VESSEL_SIDE, transparent: true, depthWrite: false, depthTest: false, defines: { GLOW: 1 }, uniforms: tu,
       blending: CustomBlending, blendEquation: MaxEquation, blendSrc: OneFactor, blendDst: OneFactor });
     const gm = (this.glowMesh = new Mesh(this.toonMesh.geometry, glow));
     this.bounds.add(gm, this.reach); gm.visible = false; gm.name = 'highlight/glow'; gm.renderOrder = ORDER.glow;
@@ -164,7 +172,8 @@ export class VesselObject extends CelObject {
     // THE CROSSING SHADOW (cel-ink.ts SHADOW): the same geometry and uniforms once more, through the program built with SHADOW: the tube made SHADOW_PX wider than its line, laid behind its own depth, blended over what is behind it.
     // After every opaque tube of the vessels' pass (transparent, so the sort puts it last), depth test on, no depth write; it takes the tube's fades, reveal and cuts, so it eases with the vessel it belongs to.
     if (opts.shadow) {
-      const mat = shadowStencil(new ShaderMaterial({ name: 'vessel crossing shadow', vertexShader: VESSEL_VS, fragmentShader: VESSEL_FS, precision: 'highp', side: DoubleSide, transparent: true, depthWrite: false, depthTest: true, defines: { SHADOW: 1 }, uniforms: tu }));
+      const mat = shadowStencil(new ShaderMaterial({ name: 'vessel crossing shadow', vertexShader: VESSEL_VS, fragmentShader: VESSEL_FS,
+          precision: 'highp', side: VESSEL_SIDE, transparent: true, depthWrite: false, depthTest: true, defines: { SHADOW: 1 }, uniforms: tu }));
       const sm = (this.shadowMesh = new Mesh(this.toonMesh.geometry, mat));
       this.bounds.add(sm, this.reach); sm.name = 'crossing/shadow'; sm.renderOrder = ORDER.crossingShadow;
       sm.raycast = () => {};   // (the pick is the tube's)
@@ -537,7 +546,8 @@ export class VesselObject extends CelObject {
     if (this.veil) return;
     // (the occlusion table's cava rule: where an organ covers it on screen the veil reads it as deep behind the organ, whatever the depth says; scene/compositor.ts OCCLUSION)
     this.toon.uniforms.ovlSink!.value = sinks(this.edge?.id ?? '') ? 1 : 0;
-    const mat = markVesselStencil(markBlends(new ShaderMaterial({ name: 'vessel veil', vertexShader: this.toon.vertexShader, fragmentShader: this.toon.fragmentShader, uniforms: this.toon.uniforms, precision: 'highp', side: DoubleSide, transparent: false, depthWrite: true, defines: { VEIL: 1, ...vdbgDefines() } })));
+    const mat = markVesselStencil(markBlends(new ShaderMaterial({ name: 'vessel veil', vertexShader: this.toon.vertexShader, fragmentShader: this.toon.fragmentShader,
+        uniforms: this.toon.uniforms, precision: 'highp', side: VESSEL_SIDE, transparent: false, depthWrite: true, defines: { VEIL: 1, ...vdbgDefines() } })));
     if (this.tip) setBlendState(mat, true);   // (a fade zone blends; nothing else does)
     const mesh = new Mesh(this.toonMesh.geometry, mat);
     mesh.matrixAutoUpdate = true; mesh.renderOrder = VEIL_ORDER; this.bounds.add(mesh, this.reach);

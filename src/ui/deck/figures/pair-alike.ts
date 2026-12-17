@@ -5,6 +5,7 @@
 import type { FigureAsk } from './blocks.ts';
 import { figKey } from './group.ts';
 import { sameAs } from './states.ts';
+import { slideOfKey } from './protocol.ts';
 import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 import { copiedOf } from '../../../decks/hp/copied-of.ts';
 
@@ -115,3 +116,57 @@ export async function foldAlike(
 
 /** The asks whose figures a walk keeps for `foldAlike`: those of a block that has a timeline rest. */
 export const keepsFor = (asks: readonly Pick<FigureAsk, 'of' | 'at'>[]): Set<string> => new Set(asks.filter((x) => x.at.k === 'rest').map((x) => x.of));
+
+/** How many of the figures kept before a block's own one it is compared with (blocks.ts LOOK_BACK: one printed more pages ago is told again, a reader cannot look back that far). */
+export const REPEAT_BACK = 4;
+
+/** The numbers a figure's names print: its aria label after the slide's own words ("When is the portal pressure too high?: Portal vein 19.4 ..."), where a number of the title is no name. */
+export function nameNumbers(svg: string): number[] {
+  const label = /\saria-label="([^"]*)"/.exec(svg.slice(0, 2000))?.[1] ?? '';
+  const at = label.indexOf(': ');
+  return [...(at >= 0 ? label.slice(at + 2) : label).matchAll(/(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0]));
+}
+
+/** Whether `later` only repeats `earlier`: the picture looks the same (the colours, as for a timeline's pair) and every number its names print is a name of `earlier` too (it adds nothing
+ *  to say). 17 Dec review, kind I: Circulation printed the one picture of the portal bed twice, a page apart, the second with fewer names. Pure: the stats come from `pictureStats`. */
+export function repeatsOf(stats: PictureStats | null, earlier: string, later: string): boolean {
+  if (!stats || stats.mean >= MEAN_MAX || stats.share >= SHARE_MAX) return false;
+  const had = nameNumbers(earlier);
+  return nameNumbers(later).every((v) => had.some((u) => Math.abs(u - v) < 0.05));
+}
+
+/** The ask is the one figure of its block, at the slide's end: no timeline, button, view, step or slider among the block's figures (those are told by their own rules and always print). */
+export const isSingle = (asks: readonly Pick<FigureAsk, 'of' | 'at' | 'button' | 'label'>[], i: number): boolean => {
+  const a = asks[i]!;
+  return a.at.k === 'end' && !a.button && !a.label && asks.filter((x) => x.of === a.of).length === 1;
+};
+
+/** What a walk hands over for the single figure of ask `i` once drawn: the figure, or the mark of an earlier block's figure it only repeats (states.ts `sameAs`: the notes then print no picture
+ *  for this block and number the rest on). `recent` holds the single figures kept so far, in order; a repeated one is not added. */
+export async function foldRepeat(
+  asks: readonly Pick<FigureAsk, 'block' | 'of' | 'at' | 'button' | 'label'>[], i: number, svg: string | null, recent: { block: string; svg: string }[],
+): Promise<string | null> {
+  if (!svg || !svg.startsWith('<svg') || svg.startsWith('<svg data-same') || !isSingle(asks, i)) return svg;
+  for (const r of recent.slice(-REPEAT_BACK)) {
+    if (repeatsOf(await pictureStats(r.svg, svg), r.svg, svg)) return sameAs(r.block);
+  }
+  recent.push({ block: asks[i]!.block, svg });
+  return svg;
+}
+
+/** The figures of a walk without the scope pictures that only repeat an earlier slide's (17 Dec review, kind I: variceal-bleed printed the endoscopy circle five times, Figs. 2, 4, 7, 11 and 13,
+ *  each drawn from the same scene). `order` is the talk's slides in order, so the first of a run keeps its place; a scope picture that looks like one already kept (the colours, as `repeatsOf`
+ *  judges) is dropped, its slide's words standing. Other figures and the abdomen's pictures are left as they were. `stats` is injected for the tests. */
+export async function foldInstruments(
+  order: readonly string[], figures: ReadonlyMap<string, string>, stats: (a: string, b: string) => Promise<PictureStats | null> = pictureStats,
+): Promise<Map<string, string>> {
+  const out = new Map(figures), kept: string[] = [], rank = (k: string): number => { const i = order.indexOf(slideOfKey(k)); return i < 0 ? order.length : i; };
+  const scopes = [...figures.keys()].filter((k) => k.startsWith('scope:')).sort((a, b) => rank(a) - rank(b));
+  for (const k of scopes) {
+    const svg = figures.get(k)!;
+    let same = false;
+    for (const e of kept) if (repeatsOf(await stats(e, svg), e, svg)) { same = true; break; }
+    if (same) out.delete(k); else kept.push(svg);
+  }
+  return out;
+}

@@ -15,13 +15,15 @@ export interface NotesCommand {
   list: boolean;
   /** `--pdf` (this page's own flag, owner 14 Dec 2026: "put it in audit"): each talk as one real-text PDF, the one Print notes opens, instead of pictures of its pages */
   pdf: boolean;
+  /** page pictures too: true unless `--pdf` stands alone; `--with-pdf` is the pictures AND each talk's PDF (what the terminal command makes, and the form's default) */
+  pictures: boolean;
   /** what was said about words that were left out (flags the terminal has and a page does not) */
   notes: string[];
 }
 
 export const EXAMPLE = 'npm run notes-pages -- --talks random:3 --pages first,middle,last --device both';
 const VALUE_FLAGS = ['talks', 'pages', 'device', 'devices', 'random-pages', 'seed', 'out', 'port', 'figure-s'] as const;
-const BOOL_FLAGS = ['fresh', 'list', 'pdf', 'help'] as const;
+const BOOL_FLAGS = ['fresh', 'list', 'pdf', 'with-pdf', 'help'] as const;
 /** Flags the terminal takes that mean nothing in a page: said, never an error, so a line pasted from the terminal runs as it is. */
 const NOT_HERE: Record<string, string> = {
   out: '--out is not used here: the zip is the answer',
@@ -77,7 +79,8 @@ export function readCommand(text: string): Read {
   if (!list && !o.talks) return { ok: false, error: `--talks is needed: talk ids, \`all\` or \`random:N\`. Example: ${EXAMPLE}` };
   return { ok: true, cmd: {
     talks: String(o.talks ?? ''), pages: String(o.pages ?? 'all'), devices: String(o.devices ?? o.device ?? 'letter'),
-    randomPages: rp === undefined ? null : Number(rp), seed: o.seed === undefined ? null : String(o.seed), fresh: o.fresh === true, list, pdf: o.pdf === true, notes,
+    randomPages: rp === undefined ? null : Number(rp), seed: o.seed === undefined ? null : String(o.seed), fresh: o.fresh === true, list,
+    pdf: o.pdf === true || o['with-pdf'] === true, pictures: o.pdf !== true, notes,
   } };
 }
 
@@ -147,8 +150,10 @@ export interface Plan {
   perTalk: Record<string, number> | null;
   seed: string;
   fresh: boolean;
-  /** each talk is one PDF (`--pdf`); no page pictures, and the devices are not used */
+  /** each talk as one PDF too (`--pdf`, `--with-pdf`) */
   pdf: boolean;
+  /** the page pictures (every line but a bare `--pdf`); false: the PDFs only, and the devices are not used */
+  pictures: boolean;
   rand: () => number;
   /** the command as it was read, for the manifest */
   command: string;
@@ -159,7 +164,7 @@ export function planOf(cmd: NotesCommand, all: readonly string[], seedIfNone: st
   const seed = cmd.seed ?? seedIfNone, rand = rng(seedNumber(seed));
   const devices = chooseDevices(cmd.devices), talks = chooseTalks(cmd.talks, all, rand);
   const perTalk = cmd.randomPages !== null ? spreadRandomPages(cmd.randomPages, talks, rand) : null;
-  return { talks, devices, pages: cmd.pages, perTalk, seed, fresh: cmd.fresh, pdf: cmd.pdf, rand, command: line.trim().replace(/\s+/g, ' '), notes: cmd.notes };
+  return { talks, devices, pages: cmd.pages, perTalk, seed, fresh: cmd.fresh, pdf: cmd.pdf, pictures: cmd.pictures, rand, command: line.trim().replace(/\s+/g, ' '), notes: cmd.notes };
 }
 /** The sheets (1-based) of talk `id` that a plan takes, of `total`. A talk the random draw gave none takes none. */
 export function pagesOf(plan: Plan, id: string, total: number): number[] {

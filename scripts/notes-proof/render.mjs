@@ -96,7 +96,7 @@ async function probeSheets([cpm, inkSeen]) {
     })).filter((n) => n.texts.length);
 
     // rule 1: each figure's ink, as it prints (the svg drawn whole: the picture through its mask, its leaders and names), and the words near it
-    const near = [];
+    const near = [], edge = [];
     for (const f of figs) {
       const W = Math.max(1, Math.round((f.r.x1 - f.r.x0) * cpm)), H = Math.max(1, Math.round((f.r.y1 - f.r.y0) * cpm));
       const clone = f.svg.cloneNode(true);
@@ -108,6 +108,9 @@ async function probeSheets([cpm, inkSeen]) {
       g.drawImage(img, 0, 0, W, H);
       const mask = C.inkMask(g.getImageData(0, 0, W, H).data, W, H, inkSeen), s = C.sums(mask, W, H);
       f.inkShare = r1((100 * C.countIn(s, W, H, 0, 0, W, H)) / (W * H));
+      // rule 14: no ink in the printer's dead band at the paper's edge
+      const dead = C.edgeInk(mask, W, H, f.r, cpm, wMm);
+      if (dead) edge.push({ figure: f.title, figNo: f.no, cells: dead.cells, at: box(dead.at) });
       for (const w of words) {
         if (w.own === f.fig || C.rectGap(w.r, f.r) >= C.WORD_AIR_MM) continue;
         const cell = { x0: (w.r.x0 - f.r.x0) * cpm, y0: (w.r.y0 - f.r.y0) * cpm, x1: (w.r.x1 - f.r.x0) * cpm, y1: (w.r.y1 - f.r.y0) * cpm };
@@ -253,12 +256,17 @@ async function probeSheets([cpm, inkSeen]) {
       const lines = [...rows.entries()].sort((a, c) => a[0] - c[0]).map((x) => x[1]);
       if (C.widowLine(lines)) widows.push({ t: lines.at(-1).join(' '), at: box(ws.at(-1).r), in: where(b) });
     }
+    // (Rule 14, 17 Dec review kind H: an algorithm (a flowchart, drawn for both columns: svg data-wide) prints its 12 px words at no less than ALGO_MIN_PT, whether across the sheet or in a column)
+    const smallAlgos = [...sh.querySelectorAll('figure.pic svg[data-wide]')].flatMap((svg) => {
+      const vb = svg.viewBox.baseVal, k = vb.width ? svg.getBoundingClientRect().width / vb.width : 1, pt = 12 * k * 0.75;
+      return pt < C.ALGO_MIN_PT ? [{ no: svg.closest('figure.pic')?.querySelector('.fk-no')?.textContent?.trim() ?? '', pt: r1(pt), at: box(mm(svg.getBoundingClientRect())) }] : [];
+    });
     const content = [...words.filter((w) => !w.foot).map((w) => w.r), ...figs.map((f) => f.r),
       ...[...sh.querySelectorAll('svg, hr')].filter((e) => !e.parentElement.closest('svg') && !e.closest('.sheet-head, .sheet-foot')).map((e) => mm(e.getBoundingClientRect()))];
     const held = si === sheets.length - 1 ? C.afterLast(cols, content, area.y1) : [];
     out.push({ sheet: si + 1, wMm: r1(wMm), hMm: r1(hMm), area: box(area), held: held.map((h) => ({ ...h, y0: Number.isFinite(h.y0) ? h.y0 : area.y0 })),
       figures: figs.map((f) => ({ title: f.title, no: f.no, at: box(f.r), inkShare: f.inkShare ?? null, inkFailed: !!f.inkFailed })),
-      wordsNear, onInk, onPlate, clash, heads, pending, figFaults, noInk, margin, fonts, clipped, marks, overlaps, cut, widows, cover: band ? box(mm(band.getBoundingClientRect())) : null,
+      wordsNear, edge, onInk, onPlate, clash, heads, pending, figFaults, noInk, margin, fonts, clipped, marks, overlaps, cut, widows, smallAlgos, cover: band ? box(mm(band.getBoundingClientRect())) : null,
       initials: initials.map((x) => ({ kind: x.kind, letter: x.letter, title: x.title, at: box(x.r), faults: x.faults })) });
   }
   return out;

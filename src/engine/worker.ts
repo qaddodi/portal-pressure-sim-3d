@@ -4,11 +4,13 @@
 // days of disease. No signature, a failed fetch or a bad file: nothing baked, and every patient is loaded the slow way, as before. Messages that arrive while the file is
 // awaited queue behind it, in order.
 import { createCore } from './hales/host/worker-core.js';
+import { handRest } from './rest.ts';
 import { bakedPatientsUrl } from './baked-url.ts';
 import { PRESETS } from './hales/portal/scenario.js';
 import { bakedGate, readsBaked } from './baked-gate.ts';
 
 const baked = new Map<string, unknown>();
+handRest();   // (the healthy rest the host would run for 40 s at its start is baked: engine/rest.ts)
 const core = createCore((msg: unknown, transfer?: Transferable[]) => self.postMessage(msg, transfer ?? []), { baked });
 
 const env = (import.meta as unknown as { env?: { VITE_PATIENTS?: string } }).env;

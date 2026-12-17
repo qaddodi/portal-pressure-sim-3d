@@ -14,6 +14,7 @@ import { CelScene } from '../src/scene/scene.ts';
 import { bodyTargets } from '../src/scene/disease/targets.ts';
 import { fixedSource } from '../src/scene/model-source.ts';
 import { presetState } from './b4-presets.ts';
+import { slotPending } from '../src/clock/idle.ts';
 
 /** A renderer that only counts: the map's own targets are made by three without a GL context. */
 function fakeGl() {
@@ -108,6 +109,12 @@ test('the real figure: the key of the organ layers stands still at rest while th
   let now = 1000;
   const step = (n: number, tick: boolean) => { for (let i = 0; i < n; i++) { now += 16; if (tick && i % 2 === 0) { src.set({ ...p.frame, running: true, t: now / 1000 } as never); s.dataChanged(); } s.update(now); } };
   step(400, false);
+  // (at rest means the background work that settles the figure is done too: the liver's texture is laid a few rows a turn in the page's one slot, so a fixed count of frames is
+  //  enough alone and not beside other tests, where the key read while it was still going moved: 3 of 5 gate runs, 16 Dec. The slot's own count says when it is done.)
+  const t0 = performance.now();
+  while (slotPending() > 0 && performance.now() - t0 < 120_000) { step(1, false); await new Promise((r) => setTimeout(r, 2)); }
+  assert.equal(slotPending(), 0, 'the background work that settles the figure finished');
+  step(10, false);
   const cam = s.rig.camera, layers = (1 << ORGAN_MAP_LAYER) | (1 << 4);
   const key = () => { cam.updateMatrixWorld(); s.scene.updateMatrixWorld(true); return sceneKey(s.scene, cam, layers, 800, 600); };
   const k0 = key(); assert.ok(!Number.isNaN(k0), 'the organs can be keyed (every uniform kind is known)');

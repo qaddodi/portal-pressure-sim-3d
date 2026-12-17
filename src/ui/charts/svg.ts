@@ -5,6 +5,7 @@ import type { Frame, Pen, Shape, TextShape } from './scene.ts';
 import type { Rgba } from './colour.ts';
 import { DISPLAY_STACK } from '../type-faces.ts';
 import { MATH_STACK } from './math-metrics.ts';
+import { apartWords } from './words-apart.ts';
 
 const n = (v: number): string => String(Math.round(v * 100) / 100);
 const ch = (v: number): number => Math.round(Math.min(1, Math.max(0, v)) * 255);
@@ -27,13 +28,16 @@ const poly = (pts: readonly number[]): string => {
 /** The two families the app sets its words in (the page that holds the picture loads them: the notes page does, from the app's own fonts folder). */
 const FACE = { ui: "Inter, system-ui, sans-serif", display: DISPLAY_STACK, math: MATH_STACK.replace(/"/g, "'") } as const;
 
+/** The screen's honesty tag on a name, "HE risk (model)", is not a textbook's word (owner, 14 Dec: no "model" in the notes): paper prints the name alone. */
+export const paperWords = (t: string): string => t.replace(/\s*\((?:model|the model)\)/gi, '');
+
 function textOf(s: TextShape): string {
   // (white-space kept: a unit set apart from its name is its own word, " mmHg", and its leading space is the gap the layout measured)
   const base = ` x="${n(s.x)}" y="${n(s.y)}" xml:space="preserve" style="white-space:pre" font-family="${FACE[s.font ?? 'ui']}" font-size="${n(s.size)}" font-weight="${s.weight ?? 500}"`
     + ` text-anchor="${s.anchor ?? 'start'}" dominant-baseline="${s.baseline === 'middle' ? 'central' : s.baseline === 'top' ? 'hanging' : 'alphabetic'}"`
     + `${s.italic ? ' font-style="italic"' : ''}${s.ls ? ` letter-spacing="${n(s.ls * s.size)}"` : ''}${s.tab ? ' font-variant-numeric="tabular-nums"' : ''}`
     + `${s.alpha != null && s.alpha < 1 ? ` opacity="${n(Math.max(0, s.alpha))}"` : ''}${s.rot ? ` transform="rotate(${n(s.rot)} ${n(s.x)} ${n(s.y)})"` : ''}`;
-  const words = esc(s.upper ? s.s.toUpperCase() : s.s);
+  const said = paperWords(s.s), words = esc(s.upper ? said.toUpperCase() : said);
   // (the halo is a stroke laid under the letters: drawn as its own copy first, as paint-order is not read everywhere a PDF is made)
   const halo = s.halo && s.halo.w > 0
     ? `<text${base} fill="${svgColour(s.halo.color)}" stroke="${svgColour(s.halo.color)}" stroke-width="${n(s.halo.w)}" stroke-linejoin="round">${words}</text>` : '';
@@ -55,7 +59,8 @@ export function frameSvg(f: Frame, id = 'c', name = ''): string {
     out.push(`<clipPath id="${c}"><rect x="${n(q.x)}" y="${n(q.y)}" width="${n(q.w)}" height="${n(q.h)}" rx="${n(q.r ?? 0)}"/></clipPath>`
       + `<image href="${q.href}" x="${n(q.x)}" y="${n(q.y)}" width="${n(q.w)}" height="${n(q.h)}" preserveAspectRatio="none" clip-path="url(#${c})"/>`);
   }
-  for (const s of f.shapes as readonly Shape[]) {
+  // (no two words on paper stand on each other, whatever family placed them: words-apart.ts)
+  for (const s of apartWords(f.shapes, f.w, f.h)) {
     switch (s.k) {
       case 'rect': {
         const box = `x="${n(s.x)}" y="${n(s.y)}" width="${n(Math.max(0, s.w))}" height="${n(Math.max(0, s.h))}"${s.r ? ` rx="${n(s.r)}"` : ''}`;

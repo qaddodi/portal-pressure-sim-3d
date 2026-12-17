@@ -1,7 +1,7 @@
 // The printed notes' page checks (scripts/notes-proof/checks.ts), each rule over small synthetic pages: the proof (scripts/notes-proof.mjs) runs them on every sheet of every talk.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HOLE_H_MM, HOLE_W_MM, MARGIN_TOL_MM, WORD_AIR_MM, afterLast, marginFaults, countIn, figureFaults, holes, initialFaults, inkMask, linesOf, nameInk, nearestInk, rectGap, sums } from '../scripts/notes-proof/checks.ts';
+import { EDGE_MIN_CELLS, EDGE_SAFE_MM, HOLE_H_MM, edgeInk, HOLE_W_MM, MARGIN_TOL_MM, WORD_AIR_MM, afterLast, marginFaults, countIn, figureFaults, holes, initialFaults, inkMask, linesOf, nameInk, nearestInk, rectGap, sums } from '../scripts/notes-proof/checks.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
 import { inkAttr } from '../src/ui/deck/figures/wrap.ts';
 
@@ -163,4 +163,18 @@ test('rule 13: a head is set on the type scale and never ends its last line on o
   assert.deepEqual(headFaults({ ...fact('h2', 19, 2, 1), lastWord: 'decompensation' }), [], 'a long word alone is a balanced break');
   assert.deepEqual(headFaults(fact('h2', 19, 1, 1)), []);
   assert.deepEqual(headFaults(fact('h2', 19, 3, 2)), []);
+});
+
+test('rule 14: no drawing or label prints in the outer 5 mm of the paper (a home printer prints nothing there)', () => {
+  // a figure 40 mm wide at 2 cells a mm, standing 10 mm in from the paper's left edge: ink in its first 4 mm is 14 mm from the edge, clean
+  const w = 80, h = 20, mask = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < 8; x++) mask[y * w + x] = 1;
+  assert.equal(edgeInk(mask, w, h, { x0: 10, y0: 0, x1: 50, y1: 10 }, 2, 215.9), null);
+  // the same figure 1 mm from the edge: its ink stands in the dead band (the paper edge at 0, the band to 5 mm), and the report names where
+  const hit = edgeInk(mask, w, h, { x0: 1, y0: 20, x1: 41, y1: 30 }, 2, 215.9);
+  assert.ok(hit && hit.cells >= EDGE_MIN_CELLS && hit.at.x0 < EDGE_SAFE_MM && hit.at.y0 >= 20);
+  // at the right edge too, and a stray cell alone is not a fault
+  assert.ok(edgeInk(mask, w, h, { x0: 215.9 - 6, y0: 0, x1: 215.9 + 34, y1: 10 }, 2, 215.9));
+  const one = new Uint8Array(w * h); one[0] = 1;
+  assert.equal(edgeInk(one, w, h, { x0: 0, y0: 0, x1: 40, y1: 10 }, 2, 215.9), null);
 });

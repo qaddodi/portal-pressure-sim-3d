@@ -97,6 +97,8 @@ jobs:
             preview/public/anatomy/circuit-skins.bin.sig
             preview/public/anatomy/organs-baked.bin
             preview/public/anatomy/organs-baked.bin.sig
+            preview/public/anatomy/organs-lod.bin
+            preview/public/anatomy/organs-lod.bin.sig
           key: bakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           # (each run saves under its own key: a second build of the same commit, started to bake what the first one's budget left (scripts/build.mjs BAKE_BUDGET_S), must be able to save what it adds)
           restore-keys: |
@@ -133,7 +135,7 @@ jobs:
       # (path + size + modified time of every bake output, before and after the build: the bake cache is saved only when they differ, not on every run)
       - name: Fingerprint the baked files before the build
         id: bakes_before
-        run: echo "fp=$(find preview/public/patients preview/public/lobule preview/public/anatomy/skins.bin preview/public/anatomy/skins.bin.sig preview/public/anatomy/circuit-skins.bin preview/public/anatomy/circuit-skins.bin.sig preview/public/anatomy/organs-baked.bin preview/public/anatomy/organs-baked.bin.sig -type f -printf '%p %s %T@\n' 2>/dev/null | sort | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+        run: echo "fp=$(find preview/public/patients preview/public/lobule preview/public/anatomy/skins.bin preview/public/anatomy/skins.bin.sig preview/public/anatomy/circuit-skins.bin preview/public/anatomy/circuit-skins.bin.sig preview/public/anatomy/organs-baked.bin preview/public/anatomy/organs-baked.bin.sig preview/public/anatomy/organs-lod.bin preview/public/anatomy/organs-lod.bin.sig -type f -printf '%p %s %T@\n' 2>/dev/null | sort | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Build the preview (integration branch) into site/preview
         if: steps.hold.outputs.held != 'true'
         working-directory: preview
@@ -150,7 +152,7 @@ jobs:
       - name: Fingerprint the baked files after the build
         id: bakes_after
         if: always()
-        run: echo "fp=$(find preview/public/patients preview/public/lobule preview/public/anatomy/skins.bin preview/public/anatomy/skins.bin.sig preview/public/anatomy/circuit-skins.bin preview/public/anatomy/circuit-skins.bin.sig preview/public/anatomy/organs-baked.bin preview/public/anatomy/organs-baked.bin.sig -type f -printf '%p %s %T@\n' 2>/dev/null | sort | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+        run: echo "fp=$(find preview/public/patients preview/public/lobule preview/public/anatomy/skins.bin preview/public/anatomy/skins.bin.sig preview/public/anatomy/circuit-skins.bin preview/public/anatomy/circuit-skins.bin.sig preview/public/anatomy/organs-baked.bin preview/public/anatomy/organs-baked.bin.sig preview/public/anatomy/organs-lod.bin preview/public/anatomy/organs-lod.bin.sig -type f -printf '%p %s %T@\n' 2>/dev/null | sort | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Save the baked files
         if: always() && steps.bakes_after.outputs.fp != steps.bakes_before.outputs.fp
         uses: actions/cache/save@v4
@@ -164,6 +166,8 @@ jobs:
             preview/public/anatomy/circuit-skins.bin.sig
             preview/public/anatomy/organs-baked.bin
             preview/public/anatomy/organs-baked.bin.sig
+            preview/public/anatomy/organs-lod.bin
+            preview/public/anatomy/organs-lod.bin.sig
           key: bakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
       # The live site (main) gets the same two caches as the preview (10 Dec audit 1.2): node_modules keyed on main's own lock file, and main's own bakes under their own key
       # prefix, so a preview bake never stands in for a live one (each bake still checks its signature). Whether main has an app is decided first; without one nothing is restored.
@@ -196,6 +200,8 @@ jobs:
             live/public/anatomy/circuit-skins.bin.sig
             live/public/anatomy/organs-baked.bin
             live/public/anatomy/organs-baked.bin.sig
+            live/public/anatomy/organs-lod.bin
+            live/public/anatomy/organs-lod.bin.sig
           key: live-bakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             live-bakes-
@@ -212,7 +218,7 @@ jobs:
       - name: Fingerprint main's baked files before the build
         id: live_bakes_before
         if: steps.live.outputs.app == 'true'
-        run: echo "fp=$(find live/public/baked live/public/lobule live/public/anatomy/skins.bin live/public/anatomy/skins.bin.sig live/public/anatomy/circuit-skins.bin live/public/anatomy/circuit-skins.bin.sig live/public/anatomy/organs-baked.bin live/public/anatomy/organs-baked.bin.sig -type f -printf '%p %s %T@\n' 2>/dev/null | sort | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+        run: echo "fp=$(find live/public/baked live/public/lobule live/public/anatomy/skins.bin live/public/anatomy/skins.bin.sig live/public/anatomy/circuit-skins.bin live/public/anatomy/circuit-skins.bin.sig live/public/anatomy/organs-baked.bin live/public/anatomy/organs-baked.bin.sig live/public/anatomy/organs-lod.bin live/public/anatomy/organs-lod.bin.sig -type f -printf '%p %s %T@\n' 2>/dev/null | sort | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Build the live site (main) into site/
         id: live_build
         if: steps.hold.outputs.held != 'true'
@@ -231,7 +237,7 @@ jobs:
       - name: Fingerprint main's baked files after the build
         id: live_bakes_after
         if: always() && steps.live.outputs.app == 'true'
-        run: echo "fp=$(find live/public/baked live/public/lobule live/public/anatomy/skins.bin live/public/anatomy/skins.bin.sig live/public/anatomy/circuit-skins.bin live/public/anatomy/circuit-skins.bin.sig live/public/anatomy/organs-baked.bin live/public/anatomy/organs-baked.bin.sig -type f -printf '%p %s %T@\n' 2>/dev/null | sort | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+        run: echo "fp=$(find live/public/baked live/public/lobule live/public/anatomy/skins.bin live/public/anatomy/skins.bin.sig live/public/anatomy/circuit-skins.bin live/public/anatomy/circuit-skins.bin.sig live/public/anatomy/organs-baked.bin live/public/anatomy/organs-baked.bin.sig live/public/anatomy/organs-lod.bin live/public/anatomy/organs-lod.bin.sig -type f -printf '%p %s %T@\n' 2>/dev/null | sort | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Save main's baked files
         if: always() && steps.live.outputs.app == 'true' && steps.live_bakes_after.outputs.fp != steps.live_bakes_before.outputs.fp
         uses: actions/cache/save@v4
@@ -245,6 +251,8 @@ jobs:
             live/public/anatomy/circuit-skins.bin.sig
             live/public/anatomy/organs-baked.bin
             live/public/anatomy/organs-baked.bin.sig
+            live/public/anatomy/organs-lod.bin
+            live/public/anatomy/organs-lod.bin.sig
           key: live-bakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
       # The artifact's name carries the attempt: a re-run of a run (Re-run failed jobs) uploads again into the SAME run, and two artifacts named "github-pages" made deploy-pages stop with
       # "Multiple artifacts named github-pages were unexpectedly found" (25 Nov, a16515d0). One name per attempt, handed to deploy-pages below, so a re-run always deploys its own.

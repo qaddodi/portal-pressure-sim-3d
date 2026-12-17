@@ -6,6 +6,7 @@
 // "this one is not the app". tests/boot-route.test.ts holds the rule: nothing but the light gate and flag tables is imported here.
 import './boot/started.ts';
 import { appStylesReady } from './boot/styles.ts';
+import { plainPage } from './boot/plain-page.ts';
 import { isPreview } from './ui/debug/gate.ts';
 import { flagOn, flagValue, debugPage, auditPage } from './ui/debug/flags.ts';
 
@@ -15,15 +16,6 @@ const DEBUG = import.meta.env.VITE_CHANNEL !== 'live';
 
 /** What index.html's inline boot script puts on the window (the cover's lift, its failure note and the errors it has kept). */
 type Cover = Window & { ppsBootLift?: () => void; ppsBootFail?: () => void; ppsBootErrors?: string[] };
-
-/** A page that is not the app (the device frame, the look board, the self-test) puts nothing in #root, so the loading cover (index.html #boot) would stay over it for 20 s and take every click, and the saved look's
- *  colour scheme would turn its form controls dark on its own light page. It lifts the cover at once, gives the page the browser's own scheme and takes the empty full-screen #root out of the way of its clicks (tests/debug-audit.test.ts holds the three callers). */
-function plainPage() {
-  (window as Cover).ppsBootLift?.();
-  document.documentElement.style.colorScheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  // (#root is position:fixed over the whole screen (global.css): empty, it still paints above the page's own unpositioned content and takes every click)
-  const root = document.getElementById('root'); if (root) root.style.display = 'none';
-}
 
 /** Which page: opens a page that is not the app and returns true, or returns false (the app). */
 async function plain(): Promise<boolean> {
