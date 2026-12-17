@@ -168,3 +168,14 @@ test('a stent card, a forest card or a trial card cut apart draws all of it betw
   }
   assert.ok(seen.stent && seen.forest && seen.apart, JSON.stringify(seen));
 });
+
+test('a trial card cut apart shows its card on its own parts and not on the words before them', async () => {
+  await loadBuiltin('landmark-trials');
+  const src = await loadSource('landmark-trials', false), key = 'landmark-trials/predesci-arms';
+  const parts: ToolPart[] = [{ kind: 'card' }, { kind: 'trial', id: 'predesci', only: 'who', bare: true }, { kind: 'trial', id: 'predesci', only: 'result', bare: true }];
+  const cut = amendSplitPages(src, { ...SPLIT_PAGES, [key]: 3 }, new Set([key]), new Set(), new Map([[key, parts]]));
+  const at = [0, 1, 2].map((i) => cut.slides.find((s) => s.id === partId('predesci-arms', i)) as Record<string, any>);
+  assert.deepEqual(at.map((s) => !!s.cardLater), [true, false, false], 'the card waits for its own parts');
+  assert.deepEqual(at.slice(1).map((s) => s.tool.only), ['who', 'result']);
+  assert.ok(at[0]!.caveat || at[0]!.cite, 'the source stands under the words');
+});

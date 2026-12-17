@@ -679,7 +679,7 @@ export function amendSplitPages(
       for (const k of FIRST) if (i > 0) delete p[k];
       // (the words first, the data card with the last of them: an earlier part shows no data card, and holds none over from the slide before it, ui/cards/keep.ts; it keeps the card's
       //  fields, so its patient's step is the slide's own, hp/numbers.ts stepOf)
-      if (i < n - 1 && cardLast.has(`${c.id}/${s.id}`)) p.cardLater = true;
+      if (i < n - 1 && cardLast.has(`${c.id}/${s.id}`) && !(partTool && partTool.kind !== 'card')) p.cardLater = true;
       // (the procedure's graph is drawn from the procedure it follows: a later part names it in `follows`, where it is read to draw, and not in `procedure`, where it would play again)
       if (i > 0 && typeof (s as Loose).procedure === 'string') p.follows = (s as Loose).procedure;
       for (const k of LAST) if (i !== (apart && (k === 'caveat' || k === 'cite') ? sayAt : n - 1) && (i < n - 1 || apart)) delete p[k];
