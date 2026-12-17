@@ -22,7 +22,7 @@ import type { SkinDraw } from './skin-set.ts';
 import { skinKOf } from './sdf.ts';
 import { armRuleOf } from './fade-rule.ts';
 import { skinDebugOn, skinLeaveOut } from './joins-mode.ts';
-import { markVesselStencil } from '../cel-ink.ts';
+import { markVesselStencil } from '../stencil-mark.ts';
 import type { BoundsKeeper } from '../../bounds.ts';
 import { attributeMax, skinDisplacement } from '../../bounds.ts';
 import { vdbgDefines, vdbgUniforms } from '../debug-view.ts';

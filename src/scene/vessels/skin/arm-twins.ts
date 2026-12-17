@@ -3,7 +3,7 @@
 // they read plain numbers, never a three.js object, so a node test pins them.
 
 import { WEDGE_ABSENT } from '../wedge-glsl.ts';
-import { TUBE_SAG } from '../shaders.ts';
+import { TUBE_SAG } from '../tubes.ts';
 
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 const sstep = (a: number, b: number, x: number): number => { const t = clamp01((x - a) / (b - a || 1e-9)); return t * t * (3 - 2 * t); };

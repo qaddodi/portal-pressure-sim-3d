@@ -51,10 +51,13 @@ import type { Camera } from 'three';
 import { easeGrow, growGoal } from '../lobule/growth.ts';
 import { CV_FILL, CV_MESH_IN, CV_WALL, cvScarGrowth } from '../lobule/cv-intima.ts';
 import { cvGeom } from '../lobule/cv-band.ts';
-import { CellClient, CellPlate, HEPATOCYTE_LOOK, deadAmount } from '../lobule/hepatocytes.ts';
+import { CellClient, HEPATOCYTE_LOOK, deadAmount } from '../lobule/hepatocytes.ts';
+import { CellPlate } from '../lobule/hepatocyte-plate.ts';
 import { LINE_MIN_HALF_PX, lineColours, paintStrands, paintStrandTimes, septaG, strandLines, tractRingG, veinRingG } from '../lobule/strands.ts';
 import type { LineBuffers } from '../lobule/strand-lines.ts';
-import { LOBULE_PLATE_FS, LOBULE_PLATE_VS, LOBULE_SCAR_VS, PLATE_BOX, paintPlateWorld, defaultCanvas, PLATE_PX, PLATE_S, type PlateState, plateInput, plateKey, plateQuantizer, plateShape, tissuePlate, fanPlate, type LobClipUniforms } from '../lobule/plate.ts';
+import { LOBULE_PLATE_FS, LOBULE_PLATE_VS, LOBULE_SCAR_VS, PLATE_BOX, paintPlateWorld, defaultCanvas, PLATE_PX, PLATE_S, type PlateState, plateInput, plateKey, plateQuantizer, plateShape, tissuePlate,
+  type LobClipUniforms } from '../lobule/plate.ts';
+import { fanPlate } from '../lobule/plate-gl.ts';
 import { tissueInk } from '../lobule/cel.ts';
 import { hexToRgb01 } from '../lenses/oklab.ts';
 import { WASH_AMOUNT, washAmount, washFront } from '../lobule/wash.ts';

@@ -6,7 +6,7 @@ import { COURSES } from '../src/scene/circuit/course.ts';
 import { attachRuns, slicesFor } from '../src/scene/circuit/geometry.ts';
 import { MAPPED } from '../src/scene/vessels/network.ts';
 import { REST, coursesOf, tubularOf } from '../src/scene/vessels/shape.ts';
-import { buildTubes } from '../src/scene/vessels/tubes.ts';
+import { buildTubes } from '../src/scene/vessels/tubes-gl.ts';
 
 const STATES = [{}, { bands: 1 }, { bands: 4 }, { rec: 0 }, { rec: 0.5 }, { live: 0 }, { bead: 0.35, wig: 1, spr: 0.4 }, { bands: 2.5, rec: 0.2, live: 0.3, bead: 0.2 }];
 

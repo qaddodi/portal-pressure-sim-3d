@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LOB_CLIP_FS_GLSL, UNIT_CLIPS, unitShape } from '../src/scene/lobule/geometry.ts';
-import { lobClipUniforms, LOBULE_PLATE_FS, LOBULE_PLATE_VS, LOBULE_SCAR_VS } from '../src/scene/lobule/plate.ts';
+import { LOBULE_PLATE_FS, LOBULE_PLATE_VS, LOBULE_SCAR_VS } from '../src/scene/lobule/plate.ts';
+import { lobClipUniforms } from '../src/scene/lobule/plate-gl.ts';
 import { CELLS_FS, CELLS_VS } from '../src/scene/lobule/hepatocytes.ts';
 import { STRAND_LINES_FS, STRAND_LINES_VS } from '../src/scene/lobule/strands.ts';
 import { MICRO_FS, MICRO_INK_FS, MICRO_INK_VS, MICRO_VS } from '../src/scene/micro3d/cel3d.ts';

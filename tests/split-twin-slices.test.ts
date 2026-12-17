@@ -8,7 +8,7 @@ import { Twin, healthyFrame, liveTwins } from '../src/scene/twin/twin.ts';
 import { NETWORK } from '../src/scene/vessels/network.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { fixedSource } from '../src/scene/model-source.ts';
-import { VesselData } from '../src/engine/vessel-data.ts';
+import { VesselData } from '../src/engine/vessel-texture.ts';
 import { programPrototypes } from '../src/scene/materials/prototypes.ts';
 import { programsOf } from '../src/scene/materials/program-key.ts';
 import { createShared } from '../src/scene/materials/cel.ts';

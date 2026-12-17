@@ -38,9 +38,11 @@ test('the peel slope is the derivative of the peel with the rank', () => {
   assert.equal(peelSlope(0, 0.5), 0); assert.equal(peelSlope(1, 0.5), 0);
 });
 
+const three = (p: { x: number; y: number; z: number }): Vector3 => new Vector3(p.x, p.y, p.z);
+
 /** The shader's centreline direction (shader.ts circuitMorph), written in TS: the derivative along the vessel of the moving centreline. */
 function shaderTangent(id: string, t: number, s: number): Vector3 {
-  const g = COURSES.get(id)!, A = g.curveA.getPointAt(s), C = g.curveC.getPointAt(s), tang = g.curveA.getTangentAt(s), tC = g.curveC.getTangentAt(s);
+  const g = COURSES.get(id)!, A = three(g.curveA.getPointAt(s)), C = three(g.curveC.getPointAt(s)), tang = three(g.curveA.getTangentAt(s)), tC = three(g.curveC.getTangentAt(s));
   const rank = peelRank((C.x - 0) / 0.0065 + 700 - 0 + 0);   // (replaced below by the exact map x)
   void rank;
   const mx = 30 + 1360 / 2 + (C.x - 0) / 0.0065;
@@ -49,7 +51,7 @@ function shaderTangent(id: string, t: number, s: number): Vector3 {
   return new Vector3().addScaledVector(tang, (1 - w) * g.lenA).addScaledVector(tC, w * g.lenC).addScaledVector(C.clone().sub(A), peelSlope(t, r) * rs);
 }
 function centreAt(id: string, t: number, s: number): Vector3 {
-  const g = COURSES.get(id)!, A = g.curveA.getPointAt(s), C = g.curveC.getPointAt(s);
+  const g = COURSES.get(id)!, A = three(g.curveA.getPointAt(s)), C = three(g.curveC.getPointAt(s));
   const mx = 30 + 1360 / 2 + C.x / 0.0065;
   return A.clone().lerp(C, peelAt(t, peelRank(mx)));
 }
@@ -63,7 +65,7 @@ test('the tangent the shader builds is the true direction of the moving centreli
       const h = 1e-4, fd = centreAt(id, t, s + h).sub(centreAt(id, t, s - h)).normalize(), got = shaderTangent(id, t, s).normalize();
       worst = Math.min(worst, got.dot(fd));
       const w = peelAt(t, peelRank(30 + 680 + g.curveC.getPointAt(s).x / 0.0065));
-      const plain = g.curveA.getTangentAt(s).clone().lerp(g.curveC.getTangentAt(s), w).normalize();
+      const plain = three(g.curveA.getTangentAt(s)).lerp(three(g.curveC.getTangentAt(s)), w).normalize();
       plainWorst = Math.min(plainWorst, plain.dot(fd));
     }
   }

@@ -14,7 +14,8 @@
 // `skin-build` is the name the scene gives the clock for the frames this asks for (?perf lists it among the askers), and `stats` keeps the cost of the last and the worst rebuild.
 // On the page (12-prong review P10-01, 3 Dec) the planning and meshing of a rebuild are made in a worker (skin-aside.ts): the step asks, and swaps the answer in when it comes, in one call as above;
 // the old skin stays drawn meanwhile. A rebuild in the step cost 30 ms to 6.5 s of one frame in node. Without a worker (node tests) every rebuild is still made in the step.
-import type { BufferGeometry, Color, Object3D } from 'three';
+import type { Color, Object3D } from 'three';
+import type { ReadGeometry } from '../../math/mesh-data.ts';
 import { NETWORK, NETWORK_BY_ID } from '../network.ts';
 import { REST, seamState, type ShapeState } from '../shape.ts';
 import { PIN_MARGIN, type Pin } from '../coil.ts';
@@ -25,6 +26,7 @@ import { armWalk, isThroughPair, neverTogether, planSkins, type ArmTube, type Hu
 import { BULGE_AIM, BULGE_MAX, PACES, buildSkinSteady, creased, hullCovers, onWall, searchBulge } from './mesh.ts';
 import { skinsDigest, type BakedSkin, type BakedSkins, type PlainBake } from './baked.ts';
 import { sdArm, skinKOf, type Capsule } from './sdf.ts';
+import { SKIN_FIGURE_UNITS, SKIN_HOLD_TO_K } from './types.ts';
 import { SKIN_CUT_NONE, armR, SKIN_GROWERS, SKIN_HIDDEN, SKIN_HOLE_NONE, SkinBuildError, type SkinCut, type SkinJunction, type SkinMesh, type Vec3 } from './types.ts';
 import { partKey, partOf, partSpecs, plainOf, weldOf, type PlainPlan } from './plain.ts';
 import { certainlyDivided } from '../divide.ts';
@@ -33,7 +35,6 @@ import { armKept, othersThereFor } from './arm-keep.ts';
 import { armPresenceAt, hiWeightAt, lensUAt, liveFadeAt, uFadeOf, wedgeSeamD, type FadeState, type HiState } from './arm-twins.ts';
 import type { VesselObject } from '../vessel-object.ts';
 import type { ArmAxis, ArmColour } from './skin-object.ts';
-import { SKIN_FIGURE_UNITS, SKIN_HOLD_TO_K } from './shaders.ts';
 import { weldThrough } from './through.ts';
 import { armTube, strandCutU } from './braid-arm.ts';
 
@@ -166,7 +167,7 @@ interface Built {
 }
 
 /** The seam ring's vertices and normals of one arm, read from the tube `buildTubes` made (spec 4.4: not recomputed): `RADIAL` of them, in the tube's ring order. */
-export function ringOf(g: BufferGeometry, ring: number, radius: number): { pos: Float32Array; nor: Float32Array; rest: Float32Array } {
+export function ringOf(g: ReadGeometry, ring: number, radius: number): { pos: Float32Array; nor: Float32Array; rest: Float32Array } {
   const p = g.getAttribute('position'), n = g.getAttribute('normal'), rk = g.getAttribute('rk');
   const pos = new Float32Array(TUBE_RADIAL * 3), nor = new Float32Array(TUBE_RADIAL * 3), rest = new Float32Array(TUBE_RADIAL);
   for (let j = 0; j < TUBE_RADIAL; j++) {
@@ -179,7 +180,7 @@ export function ringOf(g: BufferGeometry, ring: number, radius: number): { pos: 
 }
 
 /** The centre of a tube's ring and its mean radius. */
-function ringCentre(g: BufferGeometry, ring: number): { c: Vec3; r: number } {
+function ringCentre(g: ReadGeometry, ring: number): { c: Vec3; r: number } {
   const p = g.getAttribute('position');
   let x = 0, y = 0, z = 0;
   for (let j = 0; j < TUBE_RADIAL; j++) { const i = ring * (TUBE_RADIAL + 1) + j; x += p.getX(i); y += p.getY(i); z += p.getZ(i); }
@@ -189,7 +190,7 @@ function ringCentre(g: BufferGeometry, ring: number): { c: Vec3; r: number } {
   return { c: [x, y, z], r: r / TUBE_RADIAL };
 }
 /** The unit normal of a tube ring's plane (the sum of the cross products of its radial vectors), or null when the ring is degenerate. */
-function ringPlaneNormal(g: BufferGeometry, ring: number): Vec3 | null {
+function ringPlaneNormal(g: ReadGeometry, ring: number): Vec3 | null {
   const { c } = ringCentre(g, ring), p = g.getAttribute('position');
   let nx = 0, ny = 0, nz = 0;
   for (let j = 0; j < TUBE_RADIAL; j++) {

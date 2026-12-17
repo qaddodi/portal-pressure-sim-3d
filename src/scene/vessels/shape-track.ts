@@ -7,7 +7,7 @@ import { CoilState, LOOK_SITE, type Pin, varixGrowth, varixSize, varixSpreadK } 
 /** The least beading of the esophageal varices (share of a strand's radius), at their full size; the 2D figure's own (varix-bead.js BEAD_MAX 0.35) takes over once it is larger. */
 export const VARIX_BEAD_FLOOR = 0.16;
 import { REST, type ShapeState, coursesOf, seamState, bodyTubularOf, varixPressRamp } from './shape.ts';
-import { type BuiltTubes, buildTubesSteps } from './tubes.ts';
+import { type BuiltTubes, buildTubesSteps } from './tubes-gl.ts';
 import { BEAD_SITE, varixBead } from './varix-bead.copied.js';
 import { bandsStep } from './band-ease.copied.js';
 import { slicesFor } from '../circuit/geometry.ts';

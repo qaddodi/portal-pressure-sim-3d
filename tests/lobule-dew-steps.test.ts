@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { Vector2 } from 'three';
 import { LobuleDew, lobuleDew } from '../src/scene/lobule/dew.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
-import { lobClipUniforms } from '../src/scene/lobule/plate.ts';
+import { lobClipUniforms } from '../src/scene/lobule/plate-gl.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { LobuleView } from '../src/scene/lobule/view.ts';
 import { Lobule3D } from '../src/scene/micro3d/lobule3d.ts';

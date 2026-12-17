@@ -2,7 +2,8 @@
 // and 1.97 mm in the landing frame, measured on Variceal bleed, Bridge to Rescue) took their landed width in one frame: a snap. Rule: the landing is glided like the change itself.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { VesselData, EDGE_COUNT } from '../src/engine/vessel-data.ts';
+import { EDGE_COUNT } from '../src/engine/vessel-data.ts';
+import { VesselData } from '../src/engine/vessel-texture.ts';
 
 const frame = (D: number, morphing: boolean, jump = false) => ({ Pf: new Float32Array(200).fill(10), Qf: new Float32Array(EDGE_COUNT).fill(2), D: new Float32Array(EDGE_COUNT).fill(D), morphing, jump }) as never;
 

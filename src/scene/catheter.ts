@@ -1,7 +1,8 @@
 import { CatmullRomCurve3, Group, Quaternion, SphereGeometry, Vector3 } from 'three';
 import { CelObject, type CelShared } from './materials/cel.ts';
 import type { Palette } from './palette.ts';
-import { type Vec3, buildTube } from './anatomy/vessels.ts';
+import type { Vec3 } from './anatomy/vessels.ts';
+import { buildTube } from './anatomy/vessel-tube.ts';
 import { blob } from './anatomy/placeholder.ts';
 import { catheterRoute } from './catheter-route.ts';
 import { NETWORK_BY_ID } from './vessels/network.ts';

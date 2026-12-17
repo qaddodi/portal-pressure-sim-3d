@@ -14,7 +14,7 @@
 import { SkinBuildError, type SkinArm, type SkinCut, type SkinJunction, type SkinMesh } from '../vessels/skin/types.ts';
 import { buildSkin, ringHull, GENTLE, type BuildPace } from '../vessels/skin/mesh.ts';
 import { sdArm, skinKOf, type Capsule } from '../vessels/skin/sdf.ts';
-import { tubeFrames } from '../micro3d/cel3d.ts';
+import { tubeFrames } from '../micro3d/tube-frames.ts';
 import { splayCourses } from './weld-splay.ts';
 import { findNodes, refineEnds, TOUCH, REFINE_FIRST_R, REFINE_GROW, REFINE_OVER_R, type Node } from './weld-nodes.ts';
 export { refineEnds, REFINE_FIRST_R, REFINE_GROW, REFINE_OVER_R };

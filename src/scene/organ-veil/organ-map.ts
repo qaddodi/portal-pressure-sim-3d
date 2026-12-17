@@ -4,7 +4,8 @@
 import { Color, DepthStencilFormat, DepthTexture, LinearFilter, MeshBasicMaterial, DoubleSide, NearestFilter, UnsignedByteType, UnsignedInt248Type, WebGLRenderTarget, type Camera, type Scene, type WebGLRenderer } from 'three';
 import { ORGAN_VEIL_U, resetOrganVeil } from './uniforms.ts';
 import { sceneKey } from './scene-key.ts';
-import { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER, layerListsOf } from '../compositor.ts';
+import { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER } from '../compositor.ts';
+import { layerListsOf } from '../layer-pass.ts';
 
 /** The plain white every organ is drawn with into the back mask. Exported so the warm-up compiles its program under the splash
  *  (materials/warm.ts passMaterials): it linked at the first organ-map draw, 11 to 14 ms on a phone. */

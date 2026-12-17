@@ -1,6 +1,6 @@
 // The neighbours' tile in a worker (field.ts FieldClient): 2D's tile painter (field-tile.generated.js) draws one state of the quiet copy into an OffscreenCanvas, the canvas is read back and
 // blurred (wrapping round the repeat), and the bytes go to the page moved, not copied. Pure: it reads no page; the look's colours are a table (lz-colours.ts).
-import { FIELD_TILE_R, paintFieldTile, type FieldAsk } from './field.ts';
+import { FIELD_TILE_R, paintFieldTile, type FieldAsk } from './field-tile.ts';
 
 self.onmessage = (e: MessageEvent<FieldAsk>) => {
   const { id, look, fs, stain } = e.data;

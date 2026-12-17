@@ -43,7 +43,7 @@ import { CEL_STYLE } from '../../cel-style.ts';
 import { MAP_K, MAP_CENTRE, CIRC_C } from '../../circuit/map.ts';
 import { PEEL_DL, PEEL_SPAN } from '../../circuit/peel.ts';
 import { VB_CIRC } from '../../circuit/data.copied.ts';
-import { SKIN_CIRC_IN, SKIN_CIRC_SPAN } from './types.ts';
+import { SKIN_CIRC_IN, SKIN_CIRC_SPAN, SKIN_FIGURE_UNITS, SKIN_HOLD_TO_K } from './types.ts';
 import { skinNormalGlsl, skinTubeKeepGlsl, SKIN_SHADE_K, SKIN_SHADE_FLOOR_PX } from './exact-normal.ts';
 import { HEAD_WALL_GLSL, SKIN_WALL_GLSL } from './head-wall.ts';
 import { CAVA_RAMP_R } from '../fade-alpha.ts';
@@ -56,13 +56,12 @@ export const SKIN_ARMS = 6;
 /** The points of an arm's axis the fragment stage draws its ink from: the node J (the bridge over the art's gap, spec 10.5), the straight line's start, the seam, the far point. */
 export const SKIN_AXIS_PTS = 4;
 /** The figure's units in one scene unit on the body (the tube's vU at circShare 0, vessels/shaders.ts): the 2D figure's width and line rules are written in them. tests/skin-shaders.test.ts holds this to the vessel's own text. */
-export const SKIN_FIGURE_UNITS = 300;
+export { SKIN_FIGURE_UNITS, SKIN_HOLD_TO_K };
 /** An arm whose live width share (its width times its growth) is under this is held out of the skin's outline, smoothly: a width of nothing is a line, not a vessel (the thorns on the SMV, Mohammad 20 Nov). */
 export const SKIN_ARM_ABSENT = 0.3;
 /** The depth hold-out's ramp (skinArmHeld), in shares of the blend width k of 3D gap between a pixel's rest surface and an arm's wall: an arm is not held out of the outline within SKIN_HOLD_FROM_K of it, wholly from SKIN_HOLD_TO_K. It was 0.25 to 1; the FILLET spans the whole of k, so
  *  a pixel a quarter k from an arm already lies in the smooth union of the mesh and was held out of the outline's: the stem's edge was inked inside the fillet, the two lines that ran on into the azygos (Plan 16C, 22 Nov, node numbers: 281 pixels of ink inside the union at the azygos landing, 0 from 1 to 2). */
 export const SKIN_HOLD_FROM_K = 1;
-export const SKIN_HOLD_TO_K = 2;
 /**
  * ON THE SEAM RING OF A GROWING ARM the ramp ends at 1.25 k, not 2 k. A growing arm's ring stands at least k from the host it lands on,
  * and the fillet (k wide) does not reach it: at 1.2 k an arm that overlaps it on the screen was only 5 % held,

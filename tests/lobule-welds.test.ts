@@ -12,7 +12,7 @@ import { bileWeldCourses, bloodWeldCourses } from '../src/scene/lobule/weld-cour
 import { planWelds, TOUCH, type V3, type WeldCourse, type WeldPlan } from '../src/scene/lobule/welds.ts';
 import { decodePlan, encodePlan, weldDigest } from '../src/scene/lobule/weld-codec.ts';
 import { samePrint } from '../src/scene/fingerprint.ts';
-import { tubeFrames } from '../src/scene/micro3d/cel3d.ts';
+import { tubeFrames } from '../src/scene/micro3d/tube-frames.ts';
 import { joinsMode } from '../src/scene/vessels/skin/joins-mode.ts';
 
 const R = 3, HEIGHTS = { R, over: OVER_Z, tube: LZ.tube, bile: LZ.cellTop + 0.001 }, SEGS = { vessel: TUBE_SEG, bile: 6 };
