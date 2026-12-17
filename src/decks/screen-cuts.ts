@@ -12,7 +12,7 @@ import { CUTS } from './screen-cuts.generated.ts';
 export type ScreenClass = 'phone-short' | 'phone' | 'tablet-tall' | 'wide-short' | 'wide';
 /** A slide's cut on a class: its number of slides, whether its data card stands on the last only, and whether each part shows one of the card's own items (`each`: two trials
  *  read across become one trial a part, the card the single-trial slides use, where the pair cannot stand at full size: the coordinator's call of 17 Dec, a card of words alone is cut). */
-export interface ScreenCut { n: number; cardLast?: true; cardFirst?: true; each?: true; tools?: readonly ToolPart[] }
+export interface ScreenCut { n: number; cardLast?: true; cardFirst?: true; buttonsLast?: true; each?: true; tools?: readonly ToolPart[] }
 /** The card of one part where the cut names each part's card (`tools`): one trial of a pair, or one trial cut at a row onto two slides where it cannot stand whole at full size
  *  ('who' its three labelled lines, 'result' the rest: the coordinator's call of 17 Dec, the figure gives room first, then the card is cut at a row). A 'result' part carries no sentence
  *  of the slide's own: the words go to the parts before it. */
