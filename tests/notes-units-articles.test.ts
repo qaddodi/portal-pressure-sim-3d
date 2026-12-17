@@ -18,6 +18,7 @@ test('a chart never breaks a line between a number and its unit', () => {
     for (const l of lines) {
       const s = l.runs.map((r) => r.text).join('');
       assert.doesNotMatch(s, /^(?:kPa|cm\/s|h|mmHg)\b/, `width ${w}: a line starts on a unit: ${s}`);
+      assert.doesNotMatch(s, /^[<>≤≥]\d/, `width ${w}: a line starts on a comparison: ${s}`);
     }
   }
 });
@@ -50,4 +51,20 @@ test('paper words never carry the screen\'s "(model)" tag or "the model\'s own i
   const note = paperLegend('HE risk is the model\'s own index, 0 to 1, not a probability');
   assert.equal(note, 'HE risk is an index from 0 to 1, not a probability');
   assert.doesNotMatch(note, /model/i);
+});
+
+test('a rise over healthy prints "+9 mmHg" on a figure, the unit moved by what the sign adds', async () => {
+  const { riseSigned } = await import('../src/ui/deck/figures/svg.ts');
+  const t = (text: string, x: number, w: number, y = 100) => ({ k: 'text' as const, text, x, y, w, font: 'normal 500 12px Inter', fill: '#333', halo: '', haloW: 0, spacing: 0, rot: 0, alpha: 1 });
+  const out = riseSigned([t('Portal venule', 10, 80), t('9', 94, 8, 99), t(' mmHg above healthy', 104, 100)]) as { text: string; x: number; w: number }[];
+  assert.deepEqual(out.map((o) => o.text), ['Portal venule', '+9', ' mmHg']);
+  assert.ok(out[2]!.x > 104 && out[2]!.x < 104 + 10, 'the unit moves right by the sign');
+  assert.ok(out[2]!.w < 100, 'the unit is shorter');
+  const joined = riseSigned([t('9 mmHg above healthy', 104, 120)]) as { text: string; w: number }[];
+  assert.equal(joined[0]!.text, '+9 mmHg');
+  assert.ok(joined[0]!.w < 120);
+  // (a figure with no number before the unit, or a "vs healthy" change, is left as it is)
+  const same = riseSigned([t(' mmHg above healthy', 104, 100)]) as { text: string }[];
+  assert.equal(same[0]!.text, ' mmHg above healthy');
+  assert.equal((riseSigned([t('PV', 10, 20), t('+763%', 34, 30), t(' vs healthy', 66, 60)]) as { text: string }[])[2]!.text, ' vs healthy');
 });

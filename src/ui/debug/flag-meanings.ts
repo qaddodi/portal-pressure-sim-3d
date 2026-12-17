@@ -84,6 +84,9 @@ export const FLAG_MEANINGS: Readonly<Record<string, string>> = Object.freeze({
     + "but draws no figure, so a browser with no graphics card "
     + "runs the app in a few seconds. Cards, labels, menus and the copyright line are real DOM and are judged by the self-test as usual; colours of the figure, shapes and shaders are NOT checked. "
     + "Use with ?audit=here (npm run layout-check does).",
+  lod:
+    "Organ detail: lod=0 keeps the finest organ meshes at every zoom, lod=1 the coarser ones (stomach, spleen, left kidney, right atrium) at every zoom; "
+    + "left off, the figure picks by how large it is drawn (src/scene/organs/lod.ts). For before and after stills.",
   noglass:
     "The self-test: noglass=1 turns the frosted-glass blur off for the run (html[data-noglass]), so a second run shows what the glass costs the talk-open "
     + "frame rate.",

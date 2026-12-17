@@ -241,6 +241,12 @@ export class OrganArt {
     return true;
   }
 
+  /** The same per-vertex attributes `attach` gives an organ's geometry, for another level of the same organ (organs/lod.ts): the stomach's oesophagus gradient, laid by each vertex's
+   *  place on the 2D figure. */
+  decorate(id: string, g: BufferGeometry): void {
+    if (id === 'stomach' && data && !g.getAttribute('esoA')) esoAttributes(g, data.eso, planeMap(id));
+  }
+
   /** The look's tones: every texture is painted again (a look change is rare; nothing is painted per frame). */
   applyLook(p: Palette): void {
     this.palette = p;
