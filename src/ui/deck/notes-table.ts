@@ -100,7 +100,8 @@ import { ARROW_GAP_MM, ARROW_PT, ARROW_RATIO, markHTML, oneArrow } from './notes
 export const paperLegend = (t: string): string => paperWords(t).replace(/\bthe model['’]s own index, 0 to 1,/g, 'an index from 0 to 1,').replace(/\bthe model['’]s (?:own )?(?=\w)/g, '');
 
 /** The card's legend as paper says it: each of its arrows (↑ ↓) is the table's own, small. */
-export const legendHTML = (t: string): string => esc(t).replace(/↑/g, oneArrow('up', ' ar-s')).replace(/↓/g, oneArrow('down', ' ar-s'));
+export const legendHTML = (t: string): string => esc(t).replace(/(a red )([↑↓])/g, (_m, w: string, a: string) => w + oneArrow(a === '↑' ? 'up' : 'down', ' ar-s ar-red'))
+  .replace(/↑/g, oneArrow('up', ' ar-s')).replace(/↓/g, oneArrow('down', ' ar-s'));
 
 // (the row's own paper number, c.pv: a low station is its high one less the gradient, so the row's stations subtract; the cell's raw value alone where it has none)
 const refText = (c: Cell): string => (paperWholeKey(c.k) && c.k !== 'map' && c.pv != null && /\d/.test(c.text) ? String(c.pv)
@@ -201,6 +202,8 @@ export const summaryTableCSS = (S: string): string => `
   ${S} .labs.tsum .tz .ta { font-size: 1.7em; font-weight: 600; }
   /* (the legend's arrows, in the caption's line: the same size as the cells' they key, never a smaller stand-in; only their gaps and the line they stand on are the caption's) */
   ${S} figure.tbl .ar.ar-s { margin: 0 .1em; vertical-align: middle; }
+  /* (the legend's "a red" arrow is red, as the cells it keys are) */
+  ${S} figure.tbl .ar.ar-red { color: var(--accent); }
   ${S} figure.tbl.pic .ar.ar-s.ar-s + .ar-s { margin: 0 .1em 0 .3em; }
   ${S} .labs.tsum .tz { color: var(--ink-3); }
   ${S} .labs.tsum .tw { color: var(--ink-2); }
