@@ -69,3 +69,22 @@ test('the lobule figures: where the hexagon is whole, "Central vein" names its m
   }
   assert.ok(judged >= 1, `${judged} lobule figures judged`);
 });
+
+/** A name's box is one line (its height under 1.5 of its type size: a name set in two lines is 2.5). */
+const oneLine = (g: E): boolean => { const [, , , h, f] = g.getAttribute('data-name')!.split(' ').map(Number) as number[]; return h! < 1.5 * f!; };
+
+// (owner's PDF, 17 Dec 2026, Circulation Figs. 3 and 5: each name stood in the clear beside its vein on a short leader, and 2537144bf set them down on the veins in two lines with the leaders gone. A name
+// that is nearer its own point than any other's is left where it is: only one that reads as another's is set again)
+test('Circulation Figs. 3 and 5: names that read as their own stay in one line on their leaders, none is set down on a vein', () => {
+  for (const [file, said1] of [['circulation-fig3', ['Right hepatic vein', 'Sinusoids', 'Portal vein']], ['circulation-fig5', ['Right hepatic vein', 'Sinusoids', 'Portal vein', 'IVC']]] as const) {
+    const raw = readFileSync(new URL(`./fixtures/notes-captures/${file}.svg`, import.meta.url), 'utf8');
+    FIGS[file] = raw;
+    const svg = laid(file, 110), gs = names(svg).filter((g) => at(g));
+    assert.deepEqual(strangers(svg), [], `${file}: a name stands nearer another name's point than its own`);
+    for (const start of said1) {
+      const g = gs.find((n) => said(n).startsWith(start));
+      assert.ok(g, `${file}: "${start}" is named`);
+      assert.ok(oneLine(g!), `${file}: "${said(g!)}" is set in one line`);
+    }
+  }
+});
