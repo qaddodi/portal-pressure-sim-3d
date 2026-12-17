@@ -8,7 +8,7 @@ import { computeMetrics } from '../portal/metrics.js';
 import { fingerprintOf } from '../portal/fingerprint.js';
 import { detectEvents } from '../portal/events.js';
 import { explain } from '../portal/explain.js';
-import { healthyAtBedside, restingEngine } from '../portal/bedside-rest.js';
+import { healthyAtBedside, healthyReading, restingEngine } from '../portal/bedside-rest.js';
 import { deepMerge, acceptParams, acceptSnapshot, acceptRampReport, rampAt, PRESETS } from '../portal/scenario.js';
 const acceptRamp = (ramp, base) => (ramp ? acceptRampReport(ramp, base).ramp : ramp);
 import { EDGES } from '../portal/topology.js';
@@ -741,8 +741,7 @@ export function createCore(post, { baked } = {}) {
     whatIfOf({ snap, patch, reqId }) { post({ type: 'whatIf', reqId, result: whatIfFrom(snap, patch) }); },
     healthyProfile({ reqId }) {
       // (The healthy patient as the model shows it at rest, the shown means: what the live healthy patient reads, so "Healthy" and the reference agree, bedside-rest.js.)
-      const h = healthyAtBedside().eng;
-      post({ type: 'healthy', reqId, P: Array.from(h.Pf), Q: Array.from(h.Qf), D: h.edges.map((e) => h.diameterShown(e.id)), metrics: computeMetrics(h) });
+      post({ type: 'healthy', reqId, ...healthyReading() });
     },
     // The presenter tour's fingerprint: the live state, or each listed preset loaded fresh.
     metrics({ reqId }) { post({ type: 'metrics', reqId, result: fingerprint(computeMetrics(eng), eng) }); },
