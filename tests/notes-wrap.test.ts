@@ -11,7 +11,7 @@ import {
   HERO_W_SHARE, CAP_MIN_MM, NAME_SIDE_RATIO, NUM_W_MM, SNAP_MM, colOf, dcRoom, figWMax, figShare, fill, nameSide, plateEls, plateOf, roomOf, storyOf,
   TRIM_ROWS, TRIM_SIDE, trimEmpty, CHART_SHARE, chartWidest,
 } from '../src/ui/deck/notes-wrap.ts';
-import { FREE_SHARE, OVERLEAF, PARTED, TRIES, gridShift, paginate, paginateIn, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
+import { BALANCE_SLACK_MM, FREE_SHARE, OVERLEAF, PARTED, TRIES, gridShift, paginate, paginateIn, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
 import { GROW_MAX } from '../src/ui/deck/figures/grow.ts';
 import { CSS } from '../src/ui/deck/handout.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
@@ -335,12 +335,13 @@ test('a plate under a sheet\'s columns closes them balanced: the region above it
   const first = sheetsOf(full)[0]!;
   const kinds = first.children.map((c) => c.className);
   const at = kinds.indexOf('band plate-band');
-  assert.ok(at > 0 && kinds[at - 1] === 'cols' && kinds[at + 1] === 'cols', `the plate stands between two regions of columns on page 1: ${kinds.join(', ')}`);
+  // (since 17 Dec the plate's few words stand beside its figure, so no region of columns follows it: the region above it is what closes balanced)
+  assert.ok(at > 0 && kinds[at - 1] === 'cols', `the plate stands under a region of columns on page 1: ${kinds.join(', ')}`);
   const above = first.children[at - 1]!;
   assert.match(above.vars.height ?? '', /mm$/, 'the region above is set to its balanced height');
   const [a, b] = above.children.map((c) => c.scrollHeight) as [number, number];
   assert.ok(Math.max(a, b) <= above.clientHeight + 0.5, 'both columns fit it');
-  assert.ok(above.clientHeight - Math.max(a, b) < 0.5 * 96 / 25.4 + 1e-6, 'and it is no taller than the taller column needs, to half a millimetre');
+  assert.ok(above.clientHeight - Math.max(a, b) < BALANCE_SLACK_MM * 96 / 25.4 + 1e-6, 'and it is no taller than the taller column needs, to the balance slack');
 });
 
 test('a figure is made smaller when that keeps its whole block on the sheet, never narrower than the plate rule allows (lines beside it at most 112 mm); one that cannot be kept is not made smaller for it', () => {
@@ -623,15 +624,15 @@ test('charts are figures of the article: numbered in one sequence with the figur
   const d = (await loadBuiltin('sites'))!, asks = figureAsks(d).filter((a) => !a.button || a.button.k === 0);
   const rows = Array.from({ length: ROWS }, () => 0.8);
   const figures = new Map(asks.map((a) => [a.block, figureSvg({ ...FIG_NUM, wrap: { id: `${d.id}-${a.block}`, mask: 'data:image/png;base64,BB', rows } })]));
-  // (one chart a slide, and six pictures on the third slide)
+  // (one chart a slide, and six pictures of one chart on the third slide: pictures of different kinds are figures of their own, picturesApart)
   const named = (i: number): string => (i === 4 ? ' aria-label="Pressure from gut to heart: Intestine 14, Portal vein 10"' : i === 5 ? ' aria-label="Across the lobule, pressure 9.5 mmHg"'
     : i === 0 ? ' aria-label="Hepatic inflow, now"' : i === 2 ? ' aria-label="Six patients"' : '');
-  const charts = new Map(d.slides.map((sl, i) => [sl.id, i === 2 ? Array.from({ length: 6 }, (_, k) => `<svg data-k="${i}-${k}"${k ? '' : named(i)}></svg>`) : [`<svg data-k="${i}"${named(i)}></svg>`]]));
+  const charts = new Map(d.slides.map((sl, i) => [sl.id, i === 2 ? Array.from({ length: 6 }, (_, k) => `<svg data-k="${i}-${k}"${named(i)}></svg>`) : [`<svg data-k="${i}"${named(i)}></svg>`]]));
   const html = handoutHTML(d, [], '', charts, figures);
   const every = [...html.matchAll(/<b class="fk-no">Fig\. (\d+)<\/b>/g)].map((m) => Number(m[1]));
   assert.ok(every.length > asks.length, 'the charts carry numbers too');
   assert.deepEqual(every, every.map((_, k) => k + 1), 'one sequence, in the order they print');
-  assert.match(html, /<div class="pic-last"><svg data-k="2-5"><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> Six patients\.<\/span><\/p><\/div><\/figure>/,
+  assert.match(html, /<div class="pic-last"><svg data-k="2-5"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> Six patients\.<\/span><\/p><\/div><\/figure>/,
     'the number goes with the last of many pictures');
   assert.match(html, /<svg data-k="0"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> Hepatic inflow\.<\/span><\/p><\/figure>/, 'and under a single chart (a head ending ", now" is the screen\'s moment: the caption leaves it, handout.ts chartName)');
   assert.match(html, /<svg data-k="4"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> Pressure from gut to heart\.<\/span><\/p>/, 'the caption names the chart, from its own sentence');
@@ -785,8 +786,9 @@ test('a block whose table cannot stand under level columns opens in the column b
   const band = all(full).find((e) => e.className.includes('wide-band'))!;
   assert.ok(band && all(band).some((e) => e.className === 'pic wide tbl'), 'the table is laid across the sheet');
   const order = all(full);
-  const bHead = order.filter((e) => e.tagName === 'h2').find((e) => order.indexOf(e) > order.indexOf(chartSheet) && e.closest('.col') && e.closest('.sheet') === chartSheet && order.indexOf(e) > order.findIndex((x) => x.className === 'pic' && x.h === 450));
-  assert.ok(bHead, 'the heading follows the chart, beside it');
+  // (the heading stands in the foot of the column a waiting chart left short, ahead of the chart, never after its words: notes-pages.ts headUp, 17 Dec)
+  const bHead = heads[1];
+  assert.ok(bHead, 'the heading is set on the chart\'s sheet, beside the chart');
   assert.ok(order.indexOf(bHead!) < order.indexOf(band), 'and comes before its table');
 });
 

@@ -19,8 +19,8 @@
   "expires": "2026-12-22"
  },
  "tests/notes-wrap.test.ts": {
-  "owner": "Make printed notes publication-ready (thread)",
-  "why": "Subtest 40 (review item 32: 'the heading follows the chart, beside it', line 754) is red at tip unrelated to the pocket card / QR removal push. Also subtest 33 (charts numbered in one sequence with the figures), red at tip 83240a450 with the voids change not applied.",
+  "owner": "Notes blank headings and short columns (thread): its push b15d59621",
+  "why": "One subtest left red: 'a figure's names face the margin' (Letter: the six figure-and-words blocks all stand as at-c hero plates, none at-l/at-r). Green at 487c9fa55, red from b15d59621 (headUp tries, 17 Dec). The balanced-plate, charts-are-figures and item 32 subtests were stale test premises and are updated (17 Dec).",
   "since": "2026-12-16",
   "expires": "2026-12-23"
  },
