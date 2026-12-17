@@ -1681,6 +1681,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           // (design lead, 14 Dec pm). Blocks after it run on too, headings and words, until the columns are full; never past the part's end, never a chart or a table)
           const pieces = u.story && !wideOf(floated[0]!) ? u.fallback ?? [] : [u, ...queue.slice(1)];
           const words1 = pieces[0] ? wordsPast(pieces[0], pieces.slice(1)) : undefined, sp = pieces[0] ? headAhead(pieces[0], words1, floated[0]!) : null;
+          // (a block that opens on its wide table: its heading and words run ahead too, the table behind the picture, heading the next sheet after it (besideFirst) (core 12 review,
+          // 17 Dec, kind C: tips-complete p13, the summary's heading stopped behind the waiting group picture and 81 mm of the column stood blank))
+          const late = !sp && !u.story && !u.later && wideOf(u) ? besideFirst(u, queue) : null;
+          if (late) { queue.splice(0, late.n, ...late.units); continue; }
           if (!sp) { if (underAgain()) continue; break; }
           after1 = words1!;
           const r = flow(sp.head, true);
