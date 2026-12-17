@@ -139,8 +139,8 @@ async function cutsFor(cls, inputs) {
     };
     if ((await judge(k, false)).ok) continue;
     const copied0 = (await sourceOf(deckId)).slides.find((s) => s.id === slideId);
-    if (data && trialH && copied0?.tool?.kind === 'trialpair' && fits(0, data).p.overflow.includes(data.id)) {
-      // (a pair of trials past its room: one trial a part, the words shared out over them, screen-cuts.ts `each`)
+    if (data && trialH && copied0?.tool?.kind === 'trialpair') {
+      // (a pair of trials whose slide does not fit whole: one trial a part, the words shared out over them, screen-cuts.ts `each`)
       let n = Math.max(2, k, copied0.tool.ids?.length ?? 2);
       while (n < MAX_N && !(await judge(n, false, true)).ok) n++;
       if (process.env.CUT_DEBUG === key) for (let m = 2; m <= MAX_N; m++) { const j = await judge(m, false, true); console.log(key, m, 'each', j.hs.map(Math.round).join('/'), 'trial', trialH, JSON.stringify(fits(j.hs[0] ?? 0, { id: data.id, h: trialH }).p.maxH)); }

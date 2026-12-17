@@ -10,4 +10,5 @@ import type { PairStep } from './pair-ladder.ts';
 export const keepsSize = (tool: { kind?: unknown } | null | undefined): boolean => typeof tool?.kind === 'string' && tool.kind !== '';
 
 /** The pair's steps for such a card: the words' title steps only, never a smaller block step for the data card. */
-export const stepsKeeping = (steps: readonly PairStep[], keeps: boolean): PairStep[] => (keeps ? steps.filter((s) => s.dk === 1) : [...steps]);
+// (and the title keeps its size too, 17 Dec: a pair that does not fit at full type is cut by the split table, ui/decks/screen-cuts.ts, so no step is left but the first, none at all)
+export const stepsKeeping = (steps: readonly PairStep[], keeps: boolean): PairStep[] => (keeps ? steps.filter((s) => s.dk === 1 && s.tk === 1) : [...steps]);
