@@ -99,18 +99,21 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     const base0 = height != null ? fh(height) : (cell ? undefined : table), base = base0 == null || height != null ? base0 : base0 + fh(freed)!;
     const f = cell ? f0 : fitType(c.w, base, f0);   // (a wide card's chart sets its words larger, up to 18 px)
     const own = height != null ? fh(height) : (cell ? fh(cell.h) : heldToRoom(base, fh(room), f));
+    // (on paper a page may ask the chart taller, its words kept: decisions.md, figures take the blank)
+    const asked = c.paper && c.paperH ? c.paperH : own;
     // (readings not worked out yet: the empty box at the height the drawn chart takes, so the card is measured and locked at its full height, pendingFrame)
     // (height 0 asks for the chart's own height: the empty box stands at it too, so the card lands at its full height)
-    const waitH = own === 0 ? heightFor(c.w, f, spans) : own ?? base ?? 0;
+    const waitH = asked === 0 ? heightFor(c.w, f, spans) : asked ?? base ?? 0;
     if (!inp) { plan.current = null; planKey.current = ''; return pendingFrame(`profile|${cellKey}`, c.w, waitH, '', c); }
     const m = motion.current!, now = clock.now();
     // (on paper the chart stands at rest: its red blocks in, its numbers at their goal, nothing mid-fade)
     m.reduce = !!c.still;
-    const key = [c.w, f, own ?? '', cellKey, spans.map(([k]) => k).join(), fromLabel, inp.goal.v.join(), inp.goal.hvpg, inp.goal.ppg, inp.goal.eus, inp.goal.top, inp.hl?.v.join() ?? '', inp.bf?.v.join() ?? ''].join('|');
+    const key = [c.w, f, asked ?? '', cellKey, spans.map(([k]) => k).join(), fromLabel, inp.goal.v.join(), inp.goal.hvpg, inp.goal.ppg, inp.goal.eus, inp.goal.top,
+      inp.hl?.v.join() ?? '', inp.bf?.v.join() ?? ''].join('|');
     if (key !== planKey.current) {
       planKey.current = key;
-      plan.current = (c.paper ? planOnPaper(c.w, own ?? 0, f, inp.goal, inp.hl, inp.bf, spans, fromLabel) : null)
-        ?? planProfile(c.w, own ?? 0, f, inp.goal, inp.hl, inp.bf, spans, fromLabel);
+      plan.current = (c.paper ? planOnPaper(c.w, asked ?? 0, f, inp.goal, inp.hl, inp.bf, spans, fromLabel, c.paperH) : null)
+        ?? planProfile(c.w, asked ?? 0, f, inp.goal, inp.hl, inp.bf, spans, fromLabel);
       m.aim(inp.goal, plan.current, now, { held: hold });
       // a new look or width is drawn at once; a new state of the same box eases (the shown numbers follow the goal)
       m.tick(now);

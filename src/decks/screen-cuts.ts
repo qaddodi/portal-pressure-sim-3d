@@ -12,7 +12,11 @@ import { CUTS } from './screen-cuts.generated.ts';
 export type ScreenClass = 'phone-short' | 'phone' | 'tablet-tall' | 'wide-short' | 'wide';
 /** A slide's cut on a class: its number of slides, whether its data card stands on the last only, and whether each part shows one of the card's own items (`each`: two trials
  *  read across become one trial a part, the card the single-trial slides use, where the pair cannot stand at full size: the coordinator's call of 17 Dec, a card of words alone is cut). */
-export interface ScreenCut { n: number; cardLast?: true; each?: true }
+export interface ScreenCut { n: number; cardLast?: true; each?: true; tools?: readonly ToolPart[] }
+/** The card of one part where the cut names each part's card (`tools`): one trial of a pair, or one trial cut at a row onto two slides where it cannot stand whole at full size
+ *  ('who' its three labelled lines, 'result' the rest: the coordinator's call of 17 Dec, the figure gives room first, then the card is cut at a row). A 'result' part carries no sentence
+ *  of the slide's own: the words go to the parts before it. */
+export interface ToolPart { kind: 'trial'; id: string; only?: 'who' | 'result' }
 
 /** The class of a screen `w` x `h` css px (null: a phone on its side). Pure. */
 export function screenClassAt(w: number, h: number): ScreenClass | null {
@@ -39,3 +43,6 @@ export function eachTool(tool: unknown, i: number): { kind: string; id: string }
   const id = t.ids[Math.min(i, t.ids.length - 1)];
   return typeof id === 'string' ? { kind: 'trial', id } : null;
 }
+/** The card of each part, by "deck/slide", where this screen's cut names them (`tools`). */
+export const toolPartsAt = (c: ScreenClass | null): ReadonlyMap<string, readonly ToolPart[]> =>
+  new Map(Object.entries(screenCutsAt(c)).filter(([, x]) => x.tools?.length).map(([k, x]) => [k, x.tools!] as const));

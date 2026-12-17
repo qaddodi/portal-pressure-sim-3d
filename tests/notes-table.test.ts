@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
 import { TYPE } from '../src/ui/deck/notes-type.ts';
 import { LABS_PT } from '../src/ui/deck/notes-labs.ts';
-import { ARROW_GAP_MM, ARROW_PATH, ARROW_RATIO, COLUMN_MM, MEASURE_MM, PT, marksAsText, summaryTableHTML, summaryTableCSS } from '../src/ui/deck/notes-table.ts';
+import { ARROW_GAP_MM, ARROW_PATH, ARROW_PT, ARROW_RATIO, COLUMN_MM, MEASURE_MM, PT, legendHTML, marksAsText, summaryTableHTML, summaryTableCSS } from '../src/ui/deck/notes-table.ts';
 import { readFileSync } from 'node:fs';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { TABLE_SLOT } from '../src/ui/deck/notes-labs.ts';
@@ -215,4 +215,25 @@ test('a summary table is set large: its words at the body size, its arrows and d
   const html = summaryTableHTML(d, [s], () => sick(20, 12), 1, () => healthy);
   assert.match(html, /<span class="ta"><svg class="ar up"/);
   assert.doesNotMatch(html, /font-size/, 'no inline size overrides the table\'s type');
+});
+
+// (owner, 17 Dec 2026, on Sites Table 1: "the arrows are not all the same size"): the numbered cells were set at 0.8 of a cell's arrow and the legend's at 1.1 em, so one table showed three sizes.
+test('every arrow of a summary table, in a cell, beside its number and in its legend, is one size: ARROW_PT tall and ARROW_RATIO of that wide', () => {
+  assert.equal(PT.arrow, ARROW_PT, 'PT.arrow is the one size');
+  const css = summaryTableCSS('.S');
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1]!.replace(/\/\*[\s\S]*?\*\//g, '').trim(), body: m[2]! }));
+  const sizing = rules.filter((r) => /\.ar\b/.test(r.sel) && /(?<![-\w])(height|width|font-size|transform|scale|zoom)\s*:/.test(r.body));
+  assert.ok(sizing.length >= 1, 'the stylesheet sizes the arrows');
+  for (const r of sizing) {
+    assert.match(r.body, new RegExp(`height: ${ARROW_PT}pt; width: ${(ARROW_PT * ARROW_RATIO).toFixed(2)}pt`), `${r.sel} sets the one size, not its own`);
+    assert.doesNotMatch(r.body, /(?<![-\w])(font-size|transform|scale|zoom)\s*:/, `${r.sel} does not scale the arrow`);
+  }
+  // (the legend's arrows and a numbered cell's arrow take the same rule as an arrow alone: none of them has a size rule of its own)
+  assert.doesNotMatch(css, /\.ar-s\s*\{[^}]*\b(height|width)\b/, 'the legend arrow has no size of its own');
+  assert.doesNotMatch(css, /\.n \+ \.ta \.ar/, 'a numbered cell\'s arrow has no size of its own');
+  // (the legend's "a red" arrow is red, as the cells it keys are; the other two are the caption's ink)
+  const legend = legendHTML('↑ above normal, ↓ below; a red ↑ is past the red cut-off');
+  assert.equal([...legend.matchAll(/class="ar (?:up|down) ar-s"/g)].length, 2);
+  assert.match(legend, /a red <svg class="ar up ar-s ar-red"/);
+  assert.match(css, /figure\.tbl \.ar\.ar-red \{ color: var\(--accent\); \}/);
 });

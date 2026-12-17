@@ -1,0 +1,5 @@
+# Match notes captions to their pictures
+
+Logged: 16 Dec 2026 10:11 PM Eastern (moved here from HANDOFF.md's log on 17 Dec 2026; the first commit of this file is its push).
+
+17 Dec 2026 9:50 PM Eastern (Claude, thread "Match notes captions to their pictures", second review 781e6ba3 kinds D/K, pushed, not yet seen): (1) Stiffness Fig 9: the first-visit zones chart of the slide "What does a first visit decide?" (no case, preset healthy) drew the model's healthy patient as an unnamed dot in the plot's corner, which printed beside another slide's case. The tool says `patient: false` (copied/stiffness.ts), CriteriaCard passes no patient, picture-prints no longer lists LSM and platelets for it; a slide with a case keeps its dot. This also removes the dot on that slide on screen. (2) Next-bleed Fig 11: where the HVPG numbers alternate over both lines of the course chart's readings rows, the line with no PV − WHVP row named nothing (numbers loose): that line now names HVPG (trace/frame.ts). (3) Varices Fig 10 caption was already fixed by 83240a450 (the review's build 781e6ba3 was earlier). Tests: tests/zones-no-case-no-dot.test.ts, tests/trace-hvpg-rows-named.test.ts.

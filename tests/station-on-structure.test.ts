@@ -9,9 +9,10 @@ import { CameraRig } from '../src/scene/camera/rig.ts';
 import { LabelController, NO_STATE, type LabelDeps } from '../src/scene/labels/controller.ts';
 import { NO_EXTRAS } from '../src/scene/labels/readings.ts';
 import { notesNames } from '../src/scene/labels/notes-names.ts';
-import { STATIONS, seenAt } from '../src/scene/labels/stations.ts';
+import { STATIONS, seenAt, nodeAt } from '../src/scene/labels/stations.ts';
 import { TARGETS_FIG } from '../src/scene/labels/figure2d.copied.ts';
 import { silhouettes, onOrgan } from '../src/scene/labels/organ-screen.ts';
+import { stationDot } from '../src/decks/hp/cams.ts';
 import { x3, y3 } from '../src/scene/frame2d.ts';
 import { MAPPED } from '../src/scene/vessels/network.ts';
 import { REST, coursesOf } from '../src/scene/vessels/shape.ts';
@@ -77,4 +78,15 @@ test('the right atrium\'s name points at the heart, not at the cava, on every sc
     }
   }
   assert.ok(judged >= 6, `${judged} judged`);
+});
+
+// A name moved onto its organ moves no slide frame: the frame keeps the node (9019a51d3 shifted figures 24 px).
+test('the frame holds the atrium node, not the name on the heart', () => {
+  const st = STATIONS.find((s) => s.id === 'RA')!, dot = st.at(st.u0, new Vector3()), node = nodeAt('RA');
+  assert.ok(Math.hypot(dot.x - node[0], dot.y - node[1], dot.z - node[2]) > 0.02);
+  assert.deepEqual(stationDot('RA'), [...node]);
+  for (const s of STATIONS.filter((x) => !x.frameAt)) {
+    const d = stationDot(s.id), v = s.at(s.u0, new Vector3());
+    if (d) assert.deepEqual(d, [v.x, v.y, v.z], s.id);
+  }
 });

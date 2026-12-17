@@ -1,0 +1,5 @@
+# Restart the stopped nightly test run
+
+Logged: 16 Dec 2026 11:39 PM Eastern (rebased from HANDOFF.md's log during the move to one file per push, 17 Dec 2026).
+
+17 Dec 2026 Eastern (Claude, thread "Restart the stopped nightly test run", pushed, not yet seen): frame-cost-walk, the walk with the background made first, now passes (camera worst 92 to 46 ms against 47.8). `HullLayout.lay` (the pool's hull, laid on every level change) tries the previous vertex's nearest wall segment first and skips a segment whose box lies farther: the same minimum, so the same vertices (tests/hull-lay-same.test.ts pins a digest of its arrays at 35 levels, made with the plain scan; the pool eases exactly as before). A clotted patient writes one hepatic vein's cava wall data a frame instead of three in one (a frame's wait on the 2nd and 3rd clot, which grow from nothing). The walk without the background still fails on the first ascites made cold (numbers in tests/quarantine.json). To test: `node --test tests/hull-lay-same.test.ts tests/clot-warm.test.ts tests/ascites-parity.test.ts`.

@@ -37,6 +37,8 @@ export interface Station {
   at2d?: readonly [number, number];
   /** The dot's course in the scene (a vessel) or its fixed point. */
   at: (u: number, out: Vector3) => Vector3;
+  /** Where a slide's frame holds a point station whose name stands on its organ: the node it always kept, so the name's move re-frames nothing (cams.ts `stationDot`). */
+  frameAt?: readonly [number, number, number];
   /** Whether the dot may slide along a course. */
   slides: boolean;
   /** Where along the course the dot stands at rest (0..1): the middle (the 2D app's LABEL_VESSEL), or the nearest clear place to it where the middle is within `DOT_UNITS` of a more important
@@ -115,7 +117,8 @@ const organOfTarget = (id: string): [number, number, number] | null => {
   const t = TARGETS_FIG[id];
   return t?.organ && !t.edges?.length && ORGAN_POINTS[t.organ] ? [...ORGAN_POINTS[t.organ]!] : null;
 };
-const POINTS: Record<string, [number, number, number]> = Object.fromEntries(['RA', 'SIN_R', 'VAR', 'GV'].map((id) => [id, organOfTarget(id) ?? pointAt(id)]));
+const NODES: Record<string, [number, number, number]> = Object.fromEntries(['RA', 'SIN_R', 'VAR', 'GV'].map((id) => [id, pointAt(id)]));
+const POINTS: Record<string, [number, number, number]> = Object.fromEntries(['RA', 'SIN_R', 'VAR', 'GV'].map((id) => [id, organOfTarget(id) ?? NODES[id]!]));
 
 const DIRS: Record<string, readonly Dir[]> = {
   CONF: ['W', 'SW', 'E'], SV: ['S', 'SE', 'E'], SMV: ['E', 'SE', 'W'], SIN_R: ['W', 'SW', 'NW'], RHV: ['W', 'NW', 'N'], IVCS: ['E', 'NE', 'SE'],
@@ -143,6 +146,7 @@ function pointStation(id: string): Station | null {
   return {
     id, kind: 'point', name: names[id] ?? id, abbr: abbrs[id] ?? null, vessel: null, pri: pri[id] ?? 5, core: chips.has(id) && !extra.has(id),
     node: id, dirs: DIRS[id] ?? [], at: (_u, out) => out.set(p[0], p[1], p[2]), slides: false, u0: 0.5,
+    ...(p !== NODES[id] ? { frameAt: NODES[id]! } : {}),
     tone: id === 'RA' ? 'sys' : 'portal',
   };
 }

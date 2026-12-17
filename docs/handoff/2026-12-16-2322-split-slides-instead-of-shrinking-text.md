@@ -1,0 +1,5 @@
+# Split slides instead of shrinking text
+
+Logged: 16 Dec 2026 11:22 PM Eastern (moved here from HANDOFF.md's log on 17 Dec 2026; the first commit of this file is its push).
+
+16 Dec 11:50 PM Eastern (Claude, thread "Split slides instead of shrinking text", pushed, not yet seen): two faults in d76be0747 found from before/after pictures. (1) Some cuts had more parts than the slide has sentences, so a part showed its title and source alone (Landmark trials 13 into three for two sentences; 21 such cuts on a short iPhone). Cause: the generator tried part counts past the sentence count. Now a cut never leaves a part with no sentence (gen-screen-cuts judge; tests/screen-cuts.test.ts pins it). (2) A kept card taller than its box after the figure's give stood cut at its foot (Albumin 9's ATTIRE card at 440 x 736). It is now zoomed as before in that case only (CardLayer fitBusy), never cut. curve-points quarantined (red on the tip: gastric-varices/relation says 9.3 mm, the chart gives 9.24; not this work). Test: node --test tests/screen-cuts.test.ts; on a phone, Landmark trials 12 to 14 and Albumin 9 and 10.
