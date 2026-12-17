@@ -22,6 +22,8 @@ const KEEP = 0.025, FALL = 0.075;
  *  on every side, so the cut ends softly and everything else keeps its own crisp edge (owner, 13 Dec 2026 evening, on the proofs: "Some background from the figure is like something we
  *  choose ... Why does it have to bleed"; at 0.2, three times this, every figure melted into a haze a fifth of its width deep, its veins greying out before they reached the edge). */
 export const FEATHER = 0.08;
+/** A microscope tile's fade where the frame cuts its tissue: twice the usual, so a tissue edge the picture's height long ends softly (17 Dec review, lobule Fig. 1 a, b). */
+export const MICRO_FEATHER = 0.16;
 /** Where the outline is read: the alpha above this is what is drawn (and the little kept round it). The fade lives in the air between it and the words, never in the outline (notes critique,
  *  13 Dec 2026, rec 2: read at 0.18, far out in the fade, every line beside a figure started at a different place). */
 export const EDGE = 0.6;

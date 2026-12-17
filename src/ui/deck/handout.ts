@@ -1009,8 +1009,10 @@ export function groupHTML(drawn: readonly string[], no = 0, last: Slide | null =
   // (a slider's panels say which quantity they step, from the first value to the last: "None ¼ ½ ¾ Occlusive" alone never named it, B3, 14 Dec 2026)
   const sets = panels.slice(0, n).map(settingOf), stepped = sets.every((x) => x && x.name === sets[0]?.name) && n > 1 ? sets : null;
   const steps = stepped ? ` The panels step the ${midSentence(stepped[0]!.name)} from ${midSentence(stepped[0]!.value)} to ${midSentence(stepped.at(-1)!.value)}.` : '';
-  const told = tell ? ` ${esc(tell)}` : '';
-  const words = lg ? `<b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${esc(under)}${esc(steps)}${told}` : esc(`${steps}${told}`.trim());
+  // (buttons whose pictures look alike printed once say so under the group: figures/pair-alike.ts foldButtons)
+  const noted = [...new Set(panels.slice(0, n).map(noteOfSvg).filter(Boolean))].map((t) => ` ${esc(t)}`).join('');
+  const told = `${noted}${tell ? ` ${esc(tell)}` : ''}`;
+  const words = lg ? `<b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${esc(under)}${esc(steps)}${told}` : `${esc(steps)}${told}`.trim();
   const what = `<span class="fk-name">${words}<span class="fk-same"></span></span>`;
   // (the legend of the panels on a line of its own, like a key row: the caption's first line is nowrap, its words share the line with the number only)
   // (panels whose names are the names of their lens keys ("Oxygen", "Pressure") are said once, by the keys, which carry their letters)
