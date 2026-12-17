@@ -538,8 +538,8 @@ export function plateEls(
   // (`across`: the figure keeps its picture, its caption and keys stand as a row of their own across the plate's foot)
   const fig = copy(s.fig), capRow = across ? copy(s.fig) : null;
   if (capRow) {
-    for (const k of kids(fig)) if (!has(k, 'fig-pic')) k.remove();
-    for (const k of kids(capRow)) if (has(k, 'fig-pic')) k.remove();
+    const [pics, rest] = [kids(fig).filter((k) => has(k, 'fig-pic')), kids(capRow).filter((k) => !has(k, 'fig-pic'))];
+    fig.replaceChildren(...pics); capRow.replaceChildren(...rest);
     capRow.classList.add('cap-row');
   }
   body.append(fig, text);
