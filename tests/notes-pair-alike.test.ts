@@ -1,7 +1,7 @@
 // A timeline whose day 0 looks like its days done prints one figure with a note (14 Dec 2026, critic round 7: Budd-Chiari anticoagulation, the meal slides).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lookAlike, noteOf, noteOfSvg, numbersOf, partnerOf, withNote } from '../src/ui/deck/figures/pair-alike.ts';
+import { alikeNamed, lookAlike, noteOf, noteOfSvg, numbersOf, partnerOf, withNote } from '../src/ui/deck/figures/pair-alike.ts';
 import { panelsOf } from '../src/ui/deck/figures/group.ts';
 import { sameAs, ownFigure } from '../src/ui/deck/figures/states.ts';
 
@@ -110,4 +110,20 @@ test('a scope picture that only repeats an earlier slide\'s is dropped, in the t
   const alike = (a: string, b: string) => Promise.resolve(a.includes('<i>2</i>') && b.includes('<i>1</i>') ? { mean: 0.5, share: 0 } : { mean: 20, share: 0.5 });
   const out = await foldInstruments(['early', 'other', 'late'], figures, alike);
   assert.deepEqual([...out.keys()].sort(), ['abdomen:early', 'plain', 'scope:early', 'scope:other']);
+});
+
+test('compare buttons whose pictures look alike print once, the kept one carrying the note of every button it stands for (Day Fig. 7)', async () => {
+  const { foldButtons } = await import('../src/ui/deck/figures/pair-alike.ts');
+  const asks = [0, 1, 2].map((k) => ({ block: k ? `breath#${k + 1}` : 'breath', of: 'breath', label: ['Quiet breathing', 'Deep breathing', 'Strain'][k]!, button: { k, of: 3, label: '', own: k === 1 } }));
+  const panel = (k: number, n: number): string => `<svg data-panel="${asks[k]!.label}" aria-label="Pressure: Portal, vein, ${n}"><rect/></svg>`;
+  const kept = new Map<number, string>(), folded = new Map<number, string[]>(), took = new Map<number, string | null>();
+  const same = async (): Promise<{ mean: number; share: number }> => ({ mean: 0, share: 0 });
+  const run = (i: number, svg: string) => foldButtons(asks, i, svg, kept, folded, (j, v) => { took.set(j, v); }, same);
+  assert.equal(await run(0, panel(0, 19)), panel(0, 19));
+  assert.equal(await run(1, panel(1, 19)), sameAs('breath', true));
+  assert.equal(noteOfSvg(took.get(0)!), 'The drawing looks the same for quiet breathing and deep breathing.');
+  assert.equal(await run(2, panel(2, 19)), sameAs('breath'));
+  assert.equal(noteOfSvg(took.get(0)!), 'The drawing looks the same for quiet breathing, deep breathing and strain.');
+  assert.equal(await run(2, panel(2, 25)), panel(2, 25), 'a button whose names read other numbers stays');
+  assert.equal(alikeNamed(still, fig('What treats the cause?: S, P'), fig('What treats the cause?, Partial embolization, 4 weeks on: S, P')), true, 'a number in the button\'s own words is no name');
 });

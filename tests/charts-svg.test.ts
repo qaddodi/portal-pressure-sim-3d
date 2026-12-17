@@ -64,3 +64,18 @@ test('on paper a chart is the card\'s own drawing: its rounded corners and every
   assert.match(svg, /^<svg [^>]*data-name="Portal vein thrombosis"/, 'the case it is of, for the notes to print over it');
   assert.doesNotMatch(frameSvg(f), /data-name/, 'none where the card names none');
 });
+
+test('on paper no filled box or band of a chart has a square corner (owner 13 Dec: rounded or faded, never sharp)', () => {
+  let boxes = 0, bands = 0;
+  for (const k of CHARTS) for (const sp of k.specimens ?? []) {
+    const svg = frameSvg(sp.build(ctxOf('light', 330)), 'x').replace(/<clipPath\b[\s\S]*?<\/clipPath>/g, '');
+    for (const m of svg.matchAll(/<rect\b([^>]*)\/>/g)) {
+      const w = Number(/width="([\d.]+)"/.exec(m[1]!)?.[1]), h = Number(/height="([\d.]+)"/.exec(m[1]!)?.[1]);
+      if (Math.min(w, h) < 4) continue;
+      boxes++;
+      assert.match(m[1]!, /rx="[\d.]+"/, `${k.kind}/${sp.id}: a ${w} x ${h} box with square corners`);
+    }
+    bands += (svg.match(/<g clip-path=/g) ?? []).length;
+  }
+  assert.ok(boxes > 20 && bands > 0, 'the specimens draw boxes and clipped bands');
+});

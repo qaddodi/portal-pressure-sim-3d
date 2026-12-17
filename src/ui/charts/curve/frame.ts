@@ -158,11 +158,12 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   panelShapes.push({ k: 'rect', x: 0, y: py, w, h: ph, r: pr, fill: lk('plot.bg').fill });
 
   // the zone
-  let zoneLab: { tw: number; text: string } | null = null;
+  let zoneLab: { tw: number; text: string } | null = null, zonePts: number[][] = [];
   const edge = P.zoneEdge(t.zone, G.x0, G.x1);
   if (edge) {
     const pts = edge.map(([x, y]: number[]) => [X(x), YL(clamp(y, sL.min, sL.max))]);
     const flat = pts.flatMap((p: number[]) => p);
+    zonePts = pts;
     zoneShapes.push({ k: 'path', pts: [...flat, pts.at(-1)![0], B, pts[0][0], B], closed: true, fill: lk('cv.zone.fill').fill });
     const e = lk('cv.zone.edge');
     zoneShapes.push({ k: 'path', pts: flat, pen: stroke(e) });
@@ -536,6 +537,22 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   if (zoneLab) {
     const cands: Any[] = [];
     for (const dy of [0.7, 1.9, 3.1]) cands.push({ x: G.R - 0.6 * f, y: G.B - dy * f, anchor: 'end' }, { x: G.L + 0.6 * f, y: G.B - dy * f, anchor: 'start' }, { x: (G.L + G.R) / 2, y: G.B - dy * f, anchor: 'middle' });
+    // (rows between those, inside the zone, for a chart whose foot is crowded: Treatment 18; the name never lands on a word or the axis)
+    const edgeAt = (x: number): number => {
+      for (let i = 1; i < zonePts.length; i++) {
+        const [xa, ya] = zonePts[i - 1]!, [xb, yb] = zonePts[i]!;
+        if (x >= xa! && x <= xb!) return xb === xa ? Math.min(ya!, yb!) : ya! + ((yb! - ya!) * (x - xa!)) / (xb! - xa!);
+      }
+      return zonePts.length ? (x < zonePts[0]![0]! ? zonePts[0]![1]! : zonePts.at(-1)![1]!) : G.T;
+    };
+    const inZone = (c: Any): boolean => {
+      const x0 = c.anchor === 'end' ? c.x - zoneLab.tw : c.anchor === 'middle' ? c.x - zoneLab.tw / 2 : c.x;
+      return [0, 0.25, 0.5, 0.75, 1].every((k) => c.y - 0.85 * f - 1 >= edgeAt(x0 + k * zoneLab!.tw) + 2);
+    };
+    for (let dy = 0.7; dy <= 9; dy += 0.1) for (const [x, anchor] of [[G.R - 0.6 * f, 'end'], [G.L + 0.6 * f, 'start'], [(G.L + G.R) / 2, 'middle']] as const) {
+      const c = { x, y: G.B - dy * f, anchor };
+      if (!cands.some((q) => Math.abs(q.y - c.y) < 0.05 && q.anchor === anchor) && inZone(c)) cands.push(c);
+    }
     const pl = P.placeWord(cands, zoneLab.tw, f, { ...ob, boxes });
     boxes.push(pl.box);
     say(wordShapes, pl.x, pl.y, zoneLab.text, lk('cv.zone.t'), { anchor: pl.anchor });
@@ -596,8 +613,9 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
 type LastTry = { near: number; free?: boolean };
 const LAST_TRIES: readonly LastTry[] = [{ near: 1 }, { near: 2 }, { near: 3 }, { near: 1, free: true }, { near: 2, free: true }, { near: 3, free: true }];
 export function curveFrame(spec: CurveSpec, c: ChartCtx): CurveOut {
-  const f = c.type.sm, w = Math.max(160, c.w), own = paperAsk(fitHeight(spec.height ?? curveHeight(w, f), c) + fitHeight(spec.freed ?? 0, c), c);
-  const h = Math.round(Math.max(8 * f, heldToRoom(own, fitRoom(spec.room, c), f)!));
+  const f = c.type.sm, w = Math.max(160, c.w), base = fitHeight(spec.height ?? curveHeight(w, f), c) + fitHeight(spec.freed ?? 0, c), own = paperAsk(base, c);
+  // (a page that asks the chart taller is not held to the room the screen's card leaves it)
+  const h = Math.round(Math.max(8 * f, heldToRoom(own, own > base ? undefined : fitRoom(spec.room, c), f)!));
   let out = drawOnce(spec, c, w, h, f, false, false);
   // a crowd of names, before the numbers and key: the last tries (LAST_TRIES). Only a chart whose names found no place reaches them, so every name that stands today stands where it did
   for (const lt of LAST_TRIES) { if (!out.crowded) break; const l = drawOnce(spec, c, w, h, f, false, false, lt); if (!l.crowded) out = l; }

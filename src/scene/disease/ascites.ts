@@ -13,8 +13,8 @@ import { BufferGeometry, DataTexture, FloatType, FrontSide, BackSide, Group, Mat
 import { fluidBase, fluidLevel, poolFade } from './copied/fluid-step.js';
 import { HULL, HullLayout, hullHit, hullThickness } from './ascites-hull.ts';
 import { HULL_FS, HULL_VS } from './ascites-hull-glsl.ts';
-import { EDGE_STEPS, FLUID_COLS, NO_LIVER, liverCut, liverEdgeTable, liverScaleOf } from './liver-edge.ts';
-import { ASCITES_INK, FLUID_RGBA, LIVING_TAU, POOL_ORDER, RIPPLE_PERIOD, RIPPLE_WRAP, bulgeStep, crossings, hexTo01, polyOf, sloshStep, type Slosh } from './ascites-pool.ts';
+import { EDGE_STEPS, FLUID_COLS, NO_LIVER, liverCut, liverEdgeTable, liverScaleOf, meshEdgeSteps } from './liver-edge.ts';
+import { ASCITES_INK, FLUID_RGBA, LIVING_TAU, POOL_ORDER, RIPPLE_PERIOD, RIPPLE_WRAP, bulgeStep, crossings, gutEdgesStepwise, hexTo01, polyOf, sloshStep, type Slosh } from './ascites-pool.ts';
 import type { CelShared } from '../materials/cel.ts';
 import type { LookId } from '../../looks/looks.ts';
 
@@ -35,6 +35,8 @@ export class AscitesLayer {
   private shared: CelShared | null = null;
   private lastH = NaN; private lastStep = -1;
   private body = 1; private poolA = 0;
+  /** How far a pool held back for its making has come in, 0..1. */
+  private arrive = 1;
   private ink = new Vector3(FLUID_RGBA[0], FLUID_RGBA[1], FLUID_RGBA[2]);
   private readonly uniforms = {
     uInk: { value: this.ink }, uInkA: { value: FLUID_RGBA[3] as number }, uOpacity: { value: 0 },
@@ -110,7 +112,7 @@ export class AscitesLayer {
   private apply(): void {
     this.fill.visible = this.poolA > 0 && this.body > 0.001 && this.dim > 0.001;
     this.syncBack();
-    this.uniforms.uOpacity.value = this.poolA * this.body * this.dim;
+    this.uniforms.uOpacity.value = this.poolA * this.body * this.dim * this.arrive;
   }
   /** The back sheet is drawn while there is water and the living switch is not fully off (off is 2D's flat pool: nothing behind it). */
   private syncBack(): void { this.back.visible = this.fill.visible && this.uniforms.uLiving.value > 0.002; }
@@ -126,6 +128,7 @@ export class AscitesLayer {
     const gl = this.livingGoal - u.uLiving.value;
     if (gl !== 0) { u.uLiving.value = Math.abs(gl) < 0.002 ? this.livingGoal : u.uLiving.value + gl * -Math.expm1(-dt / LIVING_TAU); }
     let moving = gl !== 0;
+    if (this.arrive < 1) { this.arrive = Math.min(1, this.arrive + dt / (D_SMALL / 1000)); this.apply(); moving = true; }
     this.rippleOnly = false;
     if (gl !== 0) { this.syncBack(); this.applyThick(); }
     if (!shown) { this.levelWas = NaN; return moving; }
@@ -182,6 +185,18 @@ export class AscitesLayer {
     this.applyThick();
     return relay || Math.abs(this.thick.tf - was) > 1e-5;
   }
+  /** The first pool's cold work (gut edges, liver edge, outline, a scratch lay of the hull) a step at a time; index.ts runs it a frame at a time while the pool is held back. */
+  *warmSteps(ml: number): Generator<void, void, void> {
+    yield* gutEdgesStepwise();
+    yield* meshEdgeSteps();
+    const poly = polyOf(bulgeStep(ml)), h = fluidLevel(ml).h;
+    yield;
+    let ymin = Infinity; for (const q of poly) ymin = Math.min(ymin, q[1]);
+    const scratch = new HullLayout();
+    try { yield* scratch.laySteps(poly, (x) => Math.max(fluidBase(x, h), ymin)); } finally { scratch.dispose(); }
+  }
+  /** The pool was held back while `warmSteps` ran: it eases in over D_SMALL. */
+  holdBack(): void { this.arrive = 0; this.apply(); }
   /** Whether a 2D point is in the pool: inside the belly's wall and below the surface (2D stage-hover.js organAt: `wy > fluidSurf(wx)` inside the abdomen). False while there is none. */
   holds(x: number, y: number): boolean {
     if (this.poolA <= 0 || this.body < 0.5 || !Number.isFinite(this.lastH)) return false;

@@ -7,6 +7,7 @@ import type { Fp } from '../../talk/slide-states.ts';
 import { movesFigure } from './states.ts';
 import { reading } from '../line-text.ts';
 import { nameOf } from '../notes-trials.ts';
+import { readingName } from '../../../decks/say/prose.ts';
 
 /** The panels' extra caption words by the button's caption (what the panel is tagged with), or null where the slide has no compare row to read or a button has no state to read. */
 export function panelReadings(s: Slide, fpAt: (id: string) => Fp | null): ReadonlyMap<string, string> | null {
@@ -17,7 +18,7 @@ export function panelReadings(s: Slide, fpAt: (id: string) => Fp | null): Readon
     const at = k === own ? s.id : o.slide;
     const v = at ? reading(key, at, false, null, fpAt, false, 'paper') : '—';
     if (v === '—') return null;
-    out.set(o.note ?? o.label, `${nameOf(key).replace(/^([A-Z])([a-z])/, (_m, a: string, b: string) => `${a.toLowerCase()}${b}`)} ${v}`);
+    out.set(o.note ?? o.label, `${readingName(nameOf(key)).replace(/^([A-Z])([a-z])/, (_m, a: string, b: string) => `${a.toLowerCase()}${b}`)} ${v}`);
   }
   return out;
 }

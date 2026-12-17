@@ -23,21 +23,23 @@ export interface FluidCardProps {
   inputs?: { f: Fluid | null; forces: Forces | null } | null;
   /** the numbers run live (FluidLive): tabular figures written in place, no blend between builds */
   live?: boolean;
+  /** one half of the day card where it is cut onto two slides (screen-cuts.ts `tools`) */
+  only?: 'forces' | 'day';
 }
 
 /** The fluid balance on a slide's data card (tool kind 'fluid'): the flow picture, or with `window` the day card; `forces` adds the forces across the sinusoid wall. */
 export function FluidCard({
-  fp = null, frame = null, params = null, window: win = false, forces: wantForces = false, caveat = false, compare = null, inputs = null, live: running = false,
+  fp = null, frame = null, params = null, window: win = false, forces: wantForces = false, caveat = false, compare = null, inputs = null, live: running = false, only,
 }: FluidCardProps) {
   const avg = useRef(new ForcesAverage());
   const live = useMemo(() => (inputs ? { ...inputs, pinned: true } : fluidInputs(fp, frame, params)), [fp, frame, params, inputs]);
   // a live push is eased; a pinned one is the slide's own
   const F: Forces | null = live.forces && !live.pinned ? avg.current.next(live.forces, typeof performance !== 'undefined' ? clock.now() : 0, frame?.gen) : live.forces;
-  const o = { window: win, forces: wantForces, caveat: wantsCaveat({ caveat }, params, compare), live: running };
+  const o = { window: win, forces: wantForces, caveat: wantsCaveat({ caveat }, params, compare), live: running, only };
   const key = cardKey(live.f, F);
   return (
     <div className="pz-fluid" data-kind="fluid">
-      <Chart tag="chart:fluid" glide={!running} deps={[key, win, wantForces, o.caveat, running]} label={fluidLabel(live.f, o, F)} build={(c) => fluidFrame(live.f, F, c, o)} />
+      <Chart tag="chart:fluid" glide={!running} deps={[key, win, wantForces, o.caveat, running, only]} label={fluidLabel(live.f, o, F)} build={(c) => fluidFrame(live.f, F, c, o)} />
     </div>
   );
 }

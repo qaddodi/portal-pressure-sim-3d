@@ -396,6 +396,8 @@ export interface Try extends Knobs {
   bleed?: boolean;
   /** a plate's title and key line stand in the words' column beside the figure, which rises to the plate's top (plateEls sideHead): a figure as tall as its block's whole height, not under its head */
   sideHead?: boolean;
+  /** a plate's title and key line stand in the foot of a column that a waiting chart left short, the figure then a plate with no title (headUp) */
+  headUp?: boolean;
 }
 /** The versions of each sheet that are laid and judged, in order; the first that leaves the sheet near full is kept at once. */
 export const TRIES: readonly Try[] = [
@@ -416,6 +418,8 @@ export const TRIES: readonly Try[] = [
   { scale: 1, spill: true, bleed: false }, { scale: 0.86, spill: true, bleed: false }, { scale: 1.16, spill: true, bleed: false },
   // (and the title and key line beside the figure, which then rises to the block's top (Try.sideHead))
   { scale: 1, spill: true, sideHead: true, snug: false }, { scale: 1.16, spill: true, sideHead: true, snug: false }, { scale: 1.32, spill: true, sideHead: true },
+  // (and a plate's title up in the short column beside a chart that waited, the paper there otherwise blank: where-resistance p3, hyperdynamic p2, 17 Dec)
+  { scale: 1, spill: true, headUp: true }, { scale: 1.16, spill: true, headUp: true }, { scale: 1, spill: true, snug: false, headUp: true },
 ];
 /** How many units ahead a sheet looks for a chart a strip version could lay (Try.strip). */
 const STRIP_LOOK = 16;
@@ -547,6 +551,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   const newRegion = (): void => {
     region = doc.createElement('div');
     region.className = 'cols';
+    // (a column's width, for the caption of a figure set narrower than its column: handout.ts)
+    region.style.setProperty('--colw', `${(n > 1 ? colOf(roomOf(o.box).w) : roomOf(o.box).w).toFixed(2)}mm`);
     for (let i = 0; i < n; i++) { const c = doc.createElement('div'); c.className = 'col'; region.append(c); }
     sheet.insertBefore(region, tail());
     col = region.firstElementChild as HTMLElement;
@@ -1561,7 +1567,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   };
   /** The charts set taller (growTall), each with the drawing it printed before: a version of a sheet that is not kept puts them back (untall). */
   const talled = new Map<HTMLElement, Element>();
-  /** The drawings of a chart at the layout widths of TALL_WIDTHS, shortest first (notes-charts.ts `data-tall`), or none. */
+  /** The drawings of a chart taller at its own layout width, shortest first, its words kept (notes-charts.ts `data-tall`), or none. */
   const talls = (orig: Element): string[] => {
     try { const a = JSON.parse(orig.getAttribute('data-tall') ?? '[]') as unknown; return Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string') : []; } catch { return []; }
   };
@@ -1571,7 +1577,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   };
   /**
    * A column that ends with a blank over HOLE_MM gets its charts set taller (owner, 15 Dec: "if gaps are big make the figure bigger to fill"): a chart in a column is as wide as the column,
-   * so the way to a bigger one is a chart drawn at a narrower layout width, which is taller and sets its words larger (notes-charts.ts TALL_WIDTHS, `data-tall`). The last chart of the column first,
+   * so the way to a bigger one is the same chart drawn taller at its own layout width, its words kept (notes-charts.ts `data-tall`). The last chart of the column first,
    * the tallest drawing that leaves the column whole. A chart that is not in a column of its own (a plate's, a strip across the page) stays as drawn.
    */
   const growTall = (): boolean => {
@@ -1743,6 +1749,25 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     nextUnits = [];
     return ok;
   };
+  /** A plate's heading stood in the foot of the region's shortest column, which a chart beside it left short (Try.headUp): the story without its heading, or null. */
+  const headUp = (u: Unit): Unit | null => {
+    const s = u.story!, pieces = u.fallback ?? [];
+    if (!s.head.length || s.lead || regionEmpty()) return null;
+    const sp = pieces[0] ? headAhead(pieces[0], wordsPast(pieces[0], pieces.slice(1)), pieces[0]) : null;
+    const into = colsIn(region).filter((c) => c.children.length).sort((a, b) => held1(a) - held1(b))[0];
+    if (!sp || !into) return null;
+    const was = col;
+    col = into;
+    put(sp.head);
+    const fits = !over();
+    if (!fits) undo(sp.head);
+    col = was;
+    if (!fits) return null;
+    // (laid again in this order, the heading follows the words of its column, before the chart that stands in the next)
+    placed = placed.filter((x) => x !== sp.head);
+    placed.splice(placed.findLastIndex((x) => within(x.el, into)) + 1, 0, sp.head);
+    return { ...u, story: { ...s, head: [], line: null, eqs: null }, fallback: [sp.fig, ...pieces.slice(1)] };
+  };
   /** Lays one sheet from `q` (the units still to place, in order) with version `t`: what is left for the next sheet, and the marks the sheet is judged by. */
   const laySheet = function* (q: readonly Unit[], t: Try, close = false): Generator<void, { rest: Unit[]; marks: SheetMarks }> {
     laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false; frontKept = false;
@@ -1773,6 +1798,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       yield;
       // (a chart still waiting takes the next room there is before a plate or the end of the notes)
       if (!queue.length || queue[0]!.story || wideOf(queue[0]!)) {
+        if (queue[0]?.story && !floated.length && t.headUp) queue[0] = headUp(queue[0]) ?? queue[0];
         // (one that does not fit ends the sheet: it and the ones after it open the next, in their order)
         while (held.length) {
           if (fitHere(held[0]!)) { held.shift(); continue; }

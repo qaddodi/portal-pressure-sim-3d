@@ -46,7 +46,9 @@ export function flattenPath(d: string, n = 14): number[] {
 export const endText = (v: number, unit: string): string => withUnit(v < 0.05 ? '0' : v.toFixed(1), unit);
 
 export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: Any; labels: Any } {
-  const f = c.type.sm, w = Math.max(160, c.w), own = paperAsk(fitHeight(spec.height ?? curveHeight(w, f), c), c), h = Math.round(Math.max(8 * f, heldToRoom(own, fitRoom(spec.room, c), f)!));
+  const f = c.type.sm, w = Math.max(160, c.w), base = fitHeight(spec.height ?? curveHeight(w, f), c), own = paperAsk(base, c);
+  // (a page that asks the chart taller is not held to the room the screen's card leaves it)
+  const h = Math.round(Math.max(8 * f, heldToRoom(own, own > base ? undefined : fitRoom(spec.room, c), f)!));
   const co = C.courseOf(spec.tool), ser = spec.ser;
   // The ascites grades are volumes, not ratings (reviewer, 24 Nov; owner picked mock B, 3 Dec): the bands are one neutral grey
   // that deepens with the grade, and each grade is named in the left margin inside its own band.

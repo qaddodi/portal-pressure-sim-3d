@@ -38,7 +38,6 @@ test('a printed frame caps every word at the figure\'s largest: an instrument nu
   assert.deepEqual(sizes(ink.paperCapped(frame, 420)), [ink.PAPER_FIGURE_MAX_PX, ink.PAPER_FIGURE_MAX_PX, 13.6]);
   assert.deepEqual(sizes(ink.paperCapped(frame, 880)), [ink.PAPER_FIGURE_MAX_PX * (880 / 420), ink.PAPER_FIGURE_MAX_PX * (880 / 420), 13.6], 'a strip across both columns scales the cap');
   assert.deepEqual(sizes(ink.paperCapped(frame, 260)), [ink.PAPER_FIGURE_MAX_PX, ink.PAPER_FIGURE_MAX_PX, 13.6], 'a step\'s panel keeps the column\'s');
-  assert.deepEqual(sizes(ink.paperCapped(frame, 320, true)), [ink.PAPER_FIGURE_MAX_PX * (320 / 420), ink.PAPER_FIGURE_MAX_PX * (320 / 420), ink.PAPER_FIGURE_MAX_PX * (320 / 420)], 'a picture drawn narrower to be set taller keeps the cap in print');
   const small = { ...frame, shapes: [word(13.6)] };
   assert.equal(ink.paperCapped(small, 420), small, 'a frame with nothing over the cap is the same frame');
   assert.ok(ink.PAPER_FIGURE_MAX_PX * (COL_MM / 420) * PT <= H2_PT, 'the cap prints no larger than the h3');

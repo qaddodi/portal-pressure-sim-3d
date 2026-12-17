@@ -1,5 +1,5 @@
 // A printed Doppler's spectrum picture is made at the layout width it is set at (owner, 15 Dec 2026: "check every Doppler spectrum in the printed notes").
-// Root cause found: the notes draw each chart at 420 px and again at the narrower, taller TALL_WIDTHS (370, 345, 320: notes-charts.ts), and a page that wants a taller figure takes the narrow drawing.
+// Root cause found: the notes drew each chart at 420 px and again at narrower, taller widths (since removed, 17 Dec), and a page that wanted a taller figure took the narrow drawing.
 // The spectrum was made once, at 420 px, and kept by the recording alone, so the 320 px plate laid that picture squeezed a quarter: the trace ran 24 px past the baseline's end, under the scale's
 // labels (-20, -40, -60), and began 7 px before it (Doppler Figs 4 and 6 on Letter). Rule, for every Doppler of every talk at every width the notes draw it: a picture is the one made for that width;
 // a width with none prints the shapes' stand-in, never another width's picture stretched.
@@ -13,7 +13,7 @@ import { keep } from '../src/ui/tests/doppler/print-gl.ts';
 import { dopplerPaperFrame } from '../src/ui/tests/doppler/print-frame.ts';
 import { dopplerFlow, type Tool } from '../src/ui/tests/doppler/print-build.ts';
 import { build, BOX_H } from '../src/ui/tests/doppler/print-build.ts';
-import { SPECTRUM_WIDTHS, PRINT_CHART_W, TALL_WIDTHS } from '../src/ui/deck/chart-widths.ts';
+import { SPECTRUM_WIDTHS, PRINT_CHART_W } from '../src/ui/deck/chart-widths.ts';
 import { paperPalette } from '../src/ui/charts/paper-ink.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { PAD_L, PAD_R } from '../src/ui/tests/doppler/copied/doppler-tables.copied.js';
@@ -24,8 +24,7 @@ const decks: Any[] = await Promise.all(SOURCE_IDS.map((id) => loadSource(id)));
 const pal = paperPalette(paletteOf('light'));
 
 test('a spectrum is made for every layout width the notes draw a chart at', () => {
-  assert.deepEqual([...SPECTRUM_WIDTHS], [PRINT_CHART_W, ...TALL_WIDTHS]);
-  assert.ok(SPECTRUM_WIDTHS.length >= 4);
+  assert.deepEqual([...SPECTRUM_WIDTHS], [PRINT_CHART_W], 'one layout width: a chart is drawn taller at it, never at a narrower one (one type scale)');
 });
 
 test('every printed Doppler lays the picture made for its own width, never another width\'s, and its trace edges are its own width\'s', () => {
