@@ -54,10 +54,12 @@ interface Run { text: string; weight: number; size: number }
 interface Line { w: number; runs: { run: number; text: string; x: number; w: number }[] }
 /** Runs laid out in a column of `width`, broken as the browser breaks them (a greedy fill). */
 export function layoutParagraph(runs: Run[], width: number): { lines: Line[] } {
-  const cells: { ch: string; run: number; w: number }[] = [];
-  runs.forEach((r, ri) => { for (const ch of String(r.text)) cells.push({ ch, run: ri, w: measure(ch, r.size, r.weight) }); });
+  const cells: { ch: string; run: number; w: number; br: string }[] = [];
+  // (a number keeps its unit here for every chart that breaks lines, whichever wrapper called: "SSM >55" over "kPa" parted in the ladder, Circulation p6, 17 Dec. The space between them is
+  // read as a no-break space to find the breaks only; the words come out as they went in)
+  runs.forEach((r, ri) => { const raw = [...String(r.text)], glued = [...glueUnits(String(r.text))]; raw.forEach((ch, i) => cells.push({ ch, run: ri, w: measure(ch, r.size, r.weight), br: glued[i] ?? ch })); });
   const n = cells.length, ok = new Uint8Array(n + 1), pre = new Float64Array(n + 1);
-  for (let b = 1; b < n; b++) ok[b] = mayBreak(cells[b - 1]!.ch, cells[b]!.ch, b > 1 ? cells[b - 2]!.ch : '') ? 1 : 0;
+  for (let b = 1; b < n; b++) ok[b] = mayBreak(cells[b - 1]!.br, cells[b]!.br, b > 1 ? cells[b - 2]!.br : '') ? 1 : 0;
   for (let k = 0; k < n; k++) pre[k + 1] = pre[k]! + cells[k]!.w;
   const fit = (s0: number, e: number) => { let t = e; while (t > s0 && cells[t - 1]!.ch === ' ') t--; return pre[t]! - pre[s0]!; };
   const spans: { start: number; end: number }[] = [];
