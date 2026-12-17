@@ -279,6 +279,9 @@ export const CORE_INK = 90;
 export const SEEN_INK = 12;
 /** A drawing is an island when the filled outline of its strong ink holds this share of all its seen pixels (the lobule 0.94; the anatomy scenes 0.24 to 0.29). */
 export const ISLAND_SHARE = 0.6;
+/** How far off the ground a pixel is to be firm ink, not neighbour wash (50 at its darkest on a lobule's streaks),
+ *  and the share of the firm ink that may lie outside the drawing's core. */
+export const WASH_INK = 64, WASH_STRAY = 0.02;
 
 const inkOf = (data: ArrayLike<number>, i: number, ground: Rgb): number =>
   Math.max(Math.abs(data[i * 4]! - ground[0]), Math.abs(data[i * 4 + 1]! - ground[1]), Math.abs(data[i * 4 + 2]! - ground[2]));
@@ -320,12 +323,18 @@ export function inkCore(px: Pixels, ground: Rgb, close = 3, collar = false): Flo
 }
 
 /** An island drawing's own shape as a soft alpha at the picture's size (its core, one cell more, a one-cell feather), without the fade at the picture's edge; null when the picture is a scene. */
-export function islandSoft(px: Pixels, ground: Rgb, collar = false): Float32Array | null {
+export function islandSoft(px: Pixels, ground: Rgb, collar = false, wash = false): Float32Array | null {
   // (an island is judged on its strong ink alone: a scene's tan organs and ascites read as collar, and counting them made the scene an island, its pale organs cut away)
-  const { w, h, data } = px, strong = inkCore(px, ground), core = collar ? inkCore(px, ground, 3, true) : strong;
-  let seen = 0, inside = 0;
-  for (let i = 0; i < w * h; i++) if (inkOf(data, i, ground) > SEEN_INK) { seen++; if (strong[i]) inside++; }
-  if (!seen || inside < ISLAND_SHARE * seen) return null;
+  const { w, h, data } = px, strong = inkCore(px, ground), whole = collar || wash ? inkCore(px, ground, 3, true) : strong, core = collar ? whole : strong;
+  let seen = 0, inside = 0, firm = 0, firmIn = 0;
+  for (let i = 0; i < w * h; i++) {
+    const ink = inkOf(data, i, ground);
+    if (ink > SEEN_INK) { seen++; if (strong[i]) inside++; }
+    if (wash && ink > WASH_INK) { firm++; if (whole[i]) firmIn++; }
+  }
+  // (a lobule's neighbour tissue is a pale wash that can outweigh the drawing: an island when only wash lies outside it)
+  const washOnly = wash && firm > 0 && firmIn >= (1 - WASH_STRAY) * firm;
+  if (!seen || (inside < ISLAND_SHARE * seen && !washOnly)) return null;
   return blur(blur(grow(core, w, h, 1), w, h, 1, true), w, h, 1, false);
 }
 

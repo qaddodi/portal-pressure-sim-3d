@@ -107,6 +107,22 @@ test('a tract collar past the island keeps its whole weave and its faded fibre e
   assert.ok(at(x0 - 90, cy + 70) < 0.05 && at(60, 10) < 0.05, 'the stage\'s grey-brown streak and its darker shading are paper');
 });
 
+// His 17 Dec Budd-Chiari panel: the neighbour tissue round the hexagon is a pale wash wider than the drawing, so the island test failed and the wash printed as brown haze.
+test('a lobule drawing on a wide pale neighbour wash is cut to its shape when asked, and the wash goes to paper', () => {
+  const wash = picture(W, H, (x, y) => {
+    const d = Math.hypot(x - cx, y - cy);
+    if (d < 100) return (Math.floor(x / 12) + Math.floor(y / 12)) % 2 ? [90, 120, 220] : [230, 150, 140];
+    return (x + y) % 7 < 5 ? [225, 205, 200] : [214, 192, 186];
+  });
+  assert.ok(islandSoft(wash, GROUND) === null, 'the wash outweighs the drawing in the plain test');
+  const soft = islandSoft(wash, GROUND, false, true);
+  assert.ok(soft, 'with only wash outside it the drawing is an island');
+  const a = bakedAlpha({ data: soft, w: W, h: H }, W, H, 0), at = (x: number, y: number): number => a[Math.round(y) * W + Math.round(x)]!;
+  assert.ok(at(cx, cy) > 0.99 && at(cx + 150, cy) < 0.02 && at(30, 30) < 0.02, 'the drawing stays and the wash is paper');
+  const streaks = picture(W, H, (x, y) => (Math.hypot(x - cx, y - cy) < 100 ? [90, 120, 220] : y > cy + 110 && y < cy + 135 ? [172, 168, 166] : [225, 205, 200]));
+  assert.ok(islandSoft(streaks, GROUND, false, true) === null, 'firm ink outside the drawing is not wash');
+});
+
 test('a figure with no island wears the fade at its own frame alone, and upsample holds a flat field flat', () => {
   const a = bakedAlpha(null, 120, 90), p = paperAlpha(120, 90);
   assert.equal(a.length, p.length);

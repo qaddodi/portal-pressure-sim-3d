@@ -176,6 +176,8 @@ export const sceneApi = {
   setLobuleUnit(u: UnitId): void { cel.setLobuleUnit(u); clock.invalidate('lobule-unit'); },
   /** Which view the figure is in now (body, lobule, sinusoid, circuit). */
   get figureView(): FigureView { return cel.view; },
+  /** Whether the lobule is drawn as a unit (Portal, Acinus, Voronoi), whose blurred neighbours are part of the picture. */
+  get lobuleUnitDrawn(): boolean { return !!cel.lobule.unitDrawn; },
   /** The wedge's wash on the lobule and the sinusoid (a slide that says `wash`); `landedAtMs` is when the view lands, the wash begins a beat after it. */
   setWash(on: boolean, landedAtMs?: number): void { cel.setWash(on, landedAtMs); clock.invalidate('wash'); },
   /** The veins a slide shows stented (edge ids): a stent comes in over each, and goes out of the ones left off the list. Returns the ids the scene could stent. */
