@@ -1137,6 +1137,24 @@ test('the talk\'s wide table with no room left at a sheet\'s foot heads the next
   }
 });
 
+test('a wide algorithm with no room left at a sheet\'s foot heads the next sheet, and the next block\'s words fill the columns here (ten-years p12, 17 Dec)', () => {
+  for (const [name, box] of BOXES) for (const pre of [6, 12, 18, 24]) {
+    const d = new Doc();
+    d.lineChars = 60;
+    const algo = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'h2', '', 26), el(d, 'div', 'line-say', 56), el(d, 'figure', 'pic wide', 420)), el(d, 'div', 'say', 0, para(d, sentences(8))));
+    const full = notes(d, [block(d, { say: pre }), block(d, { say: 6 }), algo, block(d, { say: 40 }), block(d, { say: 40 })]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const sheets = sheetsOf(full), at = sheets.findIndex((sh) => all(sh).some((e) => e.matches('figure.pic.wide')));
+    if (at > 0) {
+      for (const c of regionsOf(sheets[at - 1]!).at(-1)!.children) {
+        const left = c.clientHeight - c.scrollHeight;
+        assert.ok(left < 150, `${name}, ${pre}: the sheet before the algorithm leaves ${Math.round(left)} px of a column blank`);
+      }
+    }
+    assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
+  }
+});
+
 /** A block whose figure is a group of two panels across (`aspect`, the group's width over its height), each naming things at their smallest so the group prints its names at 6.5 pt
  *  at `floorMm` wide; its heading's title is marked by its height (27). */
 const groupBlock = (d: Doc, aspect: number, floorMm: number, say: number): El => {
