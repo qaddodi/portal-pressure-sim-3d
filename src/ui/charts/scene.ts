@@ -102,6 +102,8 @@ export interface Frame {
 export const fitHeight = (h: number, c: { fit?: number }): number => (c.fit && c.fit > 0 && c.fit < 1 ? h * c.fit : h);
 
 /** The same for a room the card leaves (a length that may be absent: absent stays absent). */
+/** On paper, the height the page asks of a chart where it is taller than the chart's own (decisions.md, figures take the blank); else its own. */
+export const paperAsk = (own: number, c: { paper?: boolean; paperH?: number }): number => (c.paper && c.paperH && c.paperH > own ? c.paperH : own);
 export const fitRoom = (r: number | undefined, c: { fit?: number }): number | undefined => (r === undefined ? r : fitHeight(r, c));
 
 export const pen = (color: Rgba, w = 1, extra: Partial<Pen> = {}): Pen => ({ color, w, ...extra });

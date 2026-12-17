@@ -54,3 +54,10 @@ test('every drawing a chart carries taller is a taller shape, in steps, with its
     assert.ok(pictures >= 20 && tall >= 10 && stretched >= 1, `the walk is not vacuous (${pictures} pictures, ${tall} tall drawings, ${stretched} stretched)`);
   } finally { await server.close(); }
 });
+
+test('on paper a chart family that sizes itself from its own height takes the taller height the page asks, and never a shorter one', async () => {
+  const { paperAsk } = await import('../src/ui/charts/scene.ts');
+  assert.equal(paperAsk(200, { paper: true, paperH: 260 }), 260);
+  assert.equal(paperAsk(200, { paper: true, paperH: 150 }), 200);
+  assert.equal(paperAsk(200, { paperH: 260 }), 200);
+});

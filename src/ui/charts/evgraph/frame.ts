@@ -4,7 +4,7 @@
 import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
-import { fitHeight, type Frame, type RectShape, type Shape, type TextShape } from '../scene.ts';
+import { fitHeight, paperAsk, type Frame, type RectShape, type Shape, type TextShape } from '../scene.ts';
 import { pushSlab } from '../slab.ts';
 import { LINE, cw as cwReal, lineValue } from '../flowtime/model.ts';
 import { EVENT_S, PRE_S, TICK_S, evCw, evGeo, evHeight, evLabel, evX, evY, eventScales, fmtN, goalSpot, valAt, type EvRun, type EvSpec } from './model.ts';
@@ -24,7 +24,7 @@ export interface EvInput {
 }
 
 /** The graph's height in this box: the one number the drawn graph and the empty one before it both take. */
-export const evBoxHeight = (c: ChartCtx, height?: number): number => Math.round(Math.max(8 * c.type.sm, fitHeight(height ?? evHeight(Math.max(160, c.w), c.type.sm), c)));
+export const evBoxHeight = (c: ChartCtx, height?: number): number => Math.round(Math.max(8 * c.type.sm, paperAsk(fitHeight(height ?? evHeight(Math.max(160, c.w), c.type.sm), c), c)));
 
 /** The graph's box with nothing drawn in it yet (the slide's numbers have not come): the height the drawn graph takes, so a card measured and locked now is the card it will be. */
 export const evPendingFrame = (spec: EvSpec, c: ChartCtx, height?: number): Frame => ({ w: Math.max(160, c.w), h: evBoxHeight(c, height), shapes: [], label: `${spec.lines.length} readings, not in yet` });
