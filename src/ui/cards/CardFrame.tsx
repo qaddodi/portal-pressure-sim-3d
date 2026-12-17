@@ -66,6 +66,8 @@ interface Props {
   remeasure?: string;
   /** the card is on one of several pages (a summary table that paged by whole rows): its fit never zooms, the pages take the strain, so every page has the same size of lettering */
   paged?: boolean;
+  /** the card can still take another page (the opening card's outline, the quick check's questions): its fit does not zoom it, it is measured whole and the layer cuts it into one more page first */
+  canPage?: boolean;
 }
 
 /** 2D's markLong (presenter.js): a title that sets in more than 2.4 lines is a long one and takes the smaller step (`.pz-h.long`, --s-big), so a long title never fills the card.
@@ -149,7 +151,8 @@ const PRE_PLATE = { className: 'dk-pre-plate', 'data-phase': undefined };
 const PRE_CARD = (surface: string) => ({ className: `dk-pre-card ${surface}`, 'data-card': undefined, 'data-phase': undefined });
 
 /** One card: placed by transform, sized exactly to its content with a glide, invisible until its words are laid out, then it rises in. */
-export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children, label, pointer, overflow, extra, onTap, visual, go = true, data = false, fresh = false, zoomable = false, swap = false, tuck = false, lift, vars, remeasure, paged = false }: Props) {
+// lint-ok long-line: the props of one signature, one more (canPage)
+export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children, label, pointer, overflow, extra, onTap, visual, go = true, data = false, fresh = false, zoomable = false, swap = false, tuck = false, lift, vars, remeasure, paged = false, canPage = false }: Props) {
   const vp = useUi((s) => s.vp);
   const r = CARD_R;
   // the words card on an iPhone with rounded corners takes the screen's own corner (less its inset) at its bottom two corners
@@ -276,7 +279,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
         // (every panel's floor is its own smallest lettering, never a teaching line's: a table's 12 px heads, a chart's ticks or an outline's kicker would otherwise be zoomed under 12 px,
         //  review 3 Dec P-11; a table that pages never zooms, text-floor.ts)
         const smallest = smallestPx(card);
-        const floor = visual === 'table' && paged ? 1 : floorOf(Number.isFinite(smallest) ? smallest : 0);
+        const floor = (visual === 'table' && paged) || canPage ? 1 : floorOf(Number.isFinite(smallest) ? smallest : 0);
         let k = full ? 1 : cur, hgt = size();
         for (let n = 0; n < 8 && hgt > room && k > floor; n++) { k = Math.max(floor, k * Math.min(0.97, (room / hgt) ** 0.9)); card.style.setProperty('--pz-fit', k.toFixed(3)); hgt = size(); }
       }

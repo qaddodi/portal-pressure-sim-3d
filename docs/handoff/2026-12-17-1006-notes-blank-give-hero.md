@@ -1,0 +1,10 @@
+# notes blank give hero
+
+Logged: 17 Dec 2026 10:40 AM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** printed notes, landmark-trials p9: 51 mm blank under a short question beside a taller table. The next block's title and key line (headUp) missed the foot of that column by 4 mm (55 mm of heading, 51 mm of room), so the whole block went overleaf. Prehepatic p8: 65 mm blank under a question; the next heading (84 mm) has a key line of two paragraphs and leadBreak could only break inside one paragraph.
+**Fix:** (1) `headUp` notes how far a heading missed the foot (SheetMarks.give, up to GIVE_MM 6 mm); the sheet is laid again with its page-wide pictures (hero or group) that many mm lower (knob `Try.give`, notes-knobs.ts) and the judge keeps the better version. Landmark p9: the group figure is 4 mm lower (4%) and the heading, key line and first words stand under the question. (2) `leadBreak` breaks a key line of several paragraphs between them (first paragraphs kept at 3 lines or more, the rest a `line-say.cont.paras` at the next column's head, joined() gives them back). Prehepatic p8 fills.
+**Measured** (blank runs of 25 mm or more in a column, last page ignored, same figures before and after): landmark-trials 171 to 140 mm (p9 gone; 48 mm now at the foot of p11, review questions), prehepatic 176 to 176 (p8's 65 mm gone, a 65 mm blank beside Fig. 23 on p12 appears), where-resistance, hyperdynamic, ascites, hvpg, tips-complete unchanged.
+**Not fixed:** prehepatic p3 (34 mm under the question beside Fig. 4's caption) and p12 (beside Fig. 23): the words beside a plate are shorter than the figure and the heading that follows (with a wide chart) cannot start beside it with its gap and three lines of words. A heading run on beside a plate with a wide chart (tried) fits only with no gap above it. Needs a different plate (caption across the page) or a smaller figure: his pick.
+**To test:** `node --test tests/notes-knobs.test.ts`; `npm run notes-pages -- --talks landmark-trials,prehepatic --pages 9,8` (both fill).

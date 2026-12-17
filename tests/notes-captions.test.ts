@@ -129,6 +129,8 @@ test('over every talk, no two chart captions of one talk read the same, and a pr
       // (C2: no machine string: "Section 6.", "(model)", "the patient's path lit")
       for (const c of caps) if (/\bSection \d|path lit|\(model\)/.test(c)) bad.push(`${id}: machine words: ${c}`);
       for (const c of caps) if (!/^[\p{Lu}\d“"]/u.test(c) || /\b(?:ppg|hvpg|psg|whvp|fhvp|lsm)\b|\(model\)|,\s*(?:mmHg|kPa|L\/min|K\/µL|g\/dL)\b/.test(c)) bad.push(`${id}: ${c}`);
+      // (a talk's question is no reference on paper: no caption ends "For the question ...", figure or chart, 17 Dec)
+      for (const m of html.matchAll(/<span class="fk-name">([^<]*For the question[^<]*)<\/span>/g)) bad.push(`${id}: a caption names a slide's question: ${m[1]!.trim()}`);
       const seen = new Set<string>();
       for (const c of caps) { if (seen.has(c)) same.push(`${id}: ${c}`); seen.add(c); }
       // (more than one profile in a talk: each says whose it is, or is the one for no named patient, the healthy reference)

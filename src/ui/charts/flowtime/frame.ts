@@ -2,7 +2,7 @@
 import type { ChartCtx } from '../Chart.tsx';
 import { type Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
-import type { Frame, Shape } from '../scene.ts';
+import { paperAsk, type Frame, type Shape } from '../scene.ts';
 import { RX as RX0 } from '../plot/rx-bands.generated.js';
 import { yOf, decOf } from '../plot/scales.ts';
 import { MINUTES, type FlowRef, clockTicks, cw, flowGeo, flowTimeFit, headLeft, lineValue, linesOf, legendOf, showsOf, startPlan, xAt, rxGap } from './model.ts';
@@ -34,7 +34,7 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
   const { pal } = c, f = c.type.sm, w = Math.max(160, c.w), { ser, clock, keys } = spec, rx = spec.rx ?? [];
   const H = { host: 'flowtime' };
   const lk = (key: string, state: Record<string, unknown> = {}, tone?: string, name = 'c'): Look => look(c, H, key, state, tone ? { [name]: tone } : {});
-  const ax = ser.ax, bandEm = rx.length ? 1.4 + 0.32 * rx.length : 0, h = Math.round(spec.height ?? flowTimeFit(w, f, keys, bandEm, spec.room, spec.cap, ser.pScale.ticks.length));
+  const ax = ser.ax, bandEm = rx.length ? 1.4 + 0.32 * rx.length : 0, h = Math.round(paperAsk(spec.height ?? flowTimeFit(w, f, keys, bandEm, spec.room, spec.cap, ser.pScale.ticks.length), c));
   const want = spec.height == null && !spec.cap ? flowTimeFit(w, f, keys, bandEm, 0, 0) : h;   // (what it would be given no room: the card judges its pair by it)
   const G = flowGeo(ser, clock, keys, rx.length, w, h, f), LINES: LineRow[] = linesOf(keys, spec.stented);
   const { L, R, T, B, meal } = G, X = (mm: number) => xAt(G, ax, mm);

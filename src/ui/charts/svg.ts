@@ -6,6 +6,7 @@ import type { Rgba } from './colour.ts';
 import { DISPLAY_STACK } from '../type-faces.ts';
 import { MATH_STACK } from './math-metrics.ts';
 import { apartWords } from './words-apart.ts';
+import { offStrokes } from './words-off-strokes.ts';
 
 const n = (v: number): string => String(Math.round(v * 100) / 100);
 const ch = (v: number): number => Math.round(Math.min(1, Math.max(0, v)) * 255);
@@ -66,8 +67,9 @@ export function frameSvg(f: Frame, id = 'c', name = ''): string {
     out.push(`<clipPath id="${c}"><rect x="${n(q.x)}" y="${n(q.y)}" width="${n(q.w)}" height="${n(q.h)}" rx="${n(q.r ?? 0)}"/></clipPath>`
       + `<image href="${q.href}" x="${n(q.x)}" y="${n(q.y)}" width="${n(q.w)}" height="${n(q.h)}" preserveAspectRatio="none" clip-path="url(#${c})"/>`);
   }
-  // (no two words on paper stand on each other, whatever family placed them: words-apart.ts)
-  for (const s of apartWords(f.shapes, f.w, f.h)) {
+  // (no two words on paper stand on each other, and no line runs through one, whatever family placed them: words-apart.ts, words-off-strokes.ts)
+  const curve = / against [^"]*, [-\d.]+ to [-\d.]+ /.test(f.label);
+  for (const s of offStrokes(apartWords(f.shapes, f.w, f.h), f.w, f.h, curve)) {
     switch (s.k) {
       case 'rect': {
         const r = s.r || paperCorner(s.w, s.h);

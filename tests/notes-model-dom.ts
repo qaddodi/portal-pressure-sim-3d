@@ -15,7 +15,7 @@ import { sheetBlank } from '../src/ui/deck/notes-blank.ts';
 import { AIR_MM, colOf, roomOf } from '../src/ui/deck/notes-wrap.ts';
 import { CAPTION_GAP_MM, LINE_MM } from '../src/ui/deck/notes-type.ts';
 import { ROWS } from '../src/ui/deck/figures/wrap.ts';
-import { TALL_WIDTHS, STRETCH, STRETCH_MAX_RATIO, TIME_AXIS_KINDS } from '../src/ui/deck/chart-widths.ts';
+import { PRINT_CHART_W, STRETCH, STRETCH_MAX_RATIO, TIME_AXIS_KINDS } from '../src/ui/deck/chart-widths.ts';
 import type { Deck } from '../src/decks/schema.ts';
 import type { Fp } from '../src/ui/talk/slide-states.ts';
 
@@ -266,19 +266,15 @@ function figuresOf(d: Deck): Map<string, string> {
   });
   return out;
 }
-/** The drawings a chart of `kind`, `h` px tall at 420 px, carries taller (notes-charts.ts withTall): the layout widths narrower, then the stretching families drawn taller at the narrowest, as the real ones are. */
+/** The drawings a chart of `kind`, `h` px tall at 420 px, carries taller (notes-charts.ts withTall): the stretching families drawn taller at the same width, words kept. */
 function tallOf(kind: string, h: number): string[] {
   const box = (w: number, hh: number): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${hh}" width="${w}" height="${hh}" role="img" aria-label="${kind}"></svg>`;
-  // (a chart of time is a record that reads longer, not a taller picture: it carries no narrower drawing)
-  if (TIME_AXIS_KINDS.includes(kind)) return [];
-  const out = TALL_WIDTHS.map((w) => box(w, h));
-  if (STRETCHING.has(kind)) {
-    const w = TALL_WIDTHS.at(-1)!, ratio = h / w;
-    out.push(...STRETCH.map((k) => Math.round(h * k)).filter((x) => x / w > ratio + 0.02 && x / w <= STRETCH_MAX_RATIO).map((x) => box(w, x)));
-  }
-  return out;
+  // (a chart of time is a record that reads longer, not a taller picture)
+  if (TIME_AXIS_KINDS.includes(kind) || !STRETCHING.has(kind)) return [];
+  const w = PRINT_CHART_W, ratio = h / w;
+  return STRETCH.map((k) => Math.round(h * k)).filter((x) => x / w > ratio + 0.02 && x / w <= STRETCH_MAX_RATIO).map((x) => box(w, x));
 }
-const STRETCHING = new Set(['profile', 'curve', 'course', 'menu', 'evgraph']);
+const STRETCHING = new Set(['profile', 'curve', 'course', 'menu', 'evgraph', 'flowtime', 'shift', 'flows']);
 /** A chart's height in its 420 px card, by its kind; the kinds that keep their height when wider carry a strip of themselves (notes-charts.ts STRIP_KINDS). */
 const CHART_H: Record<string, number> = { trace: 170, reading: 170, doppler: 210, hvpg: 230 };
 const STRIP = new Set(['trace', 'reading']);
@@ -293,7 +289,7 @@ function chartsOf(d: Deck, algorithms = false): Map<string, string[]> {
     if (algorithms && kind === 'path') { out.set(s.id, [svg(640).replace('<svg ', '<svg data-wide="640" ')]); continue; }
     const esc = (x: string): string => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     let one = STRIP.has(kind) ? svg(420).replace('<svg ', `<svg data-strip="${esc(svg(880))}" `) : svg(420);
-    // (the real chart carries itself drawn at the narrower layout widths and, in the stretching families, taller still: notes-charts.ts withTall)
+    // (the real chart, in the stretching families, carries itself drawn taller: notes-charts.ts withTall)
     const talls = tallOf(kind, h);
     if (talls.length) one = one.replace('<svg ', `<svg data-tall="${esc(JSON.stringify(talls))}"`);
     out.set(s.id, [one]);

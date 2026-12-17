@@ -69,6 +69,9 @@ export const COVER_FIG_SHARE = 0.4;
 export const FIG_STEPS = [0.92, 0.84, 0.76, 0.68] as const;
 /** The room under the figure for its caption, mm: "Fig. N." and the lens's name on one line, its legend on the next (7 pt). */
 export const KEY_MM = 8.5;
+/** The least a figure's caption is set wide, mm (about 40 characters of its 8 pt face): beside a small figure it stands in a column at least this wide, under the picture and past its edge,
+ *  never in the picture's own 30 mm (17 Dec, the 31 other talks' review, kind L: Meso-Rex Fig. 4, Masld 4, Prehepatic 9, Two lesions 14, Day 9, Ten years 16 had 6 to 9 short lines). */
+export const CAP_MIN_MM = 60;
 /** The width of a caption that is the figure's number alone ("Fig. 12"), mm. */
 export const NUM_W_MM = 14;
 /** A figure's legend as the notes size it (handout.ts figureHTML: the number, a title and one sentence at 8 pt, then a colour key line): its letters, and whether a key line follows. */
@@ -96,6 +99,8 @@ export interface Step { /** mm of height */ h: number; /** mm of left clearance 
 export interface Plate {
   /** the figure's width and height, mm */
   figW: number; figH: number;
+  /** the caption's width, mm, where it is set wider than the figure (CAP_MIN_MM); 0 where it is as wide as the figure */
+  capW: number;
   /** the stack of floats: from the top, each `h` tall and `w` wide, equal neighbours joined; the last covers the lens key when there is one */
   steps: Step[];
 }
@@ -118,11 +123,17 @@ export function plateOf(rows: readonly number[], aspect: number, w: number, maxH
   // (the words beside the figure keep one straight edge, AIR_MM clear of the widest that the figure draws and names, down its height and its caption's: a rectangle, never a staircase
   // that follows its contour line by line (design lead, 15 Dec, from his Circulation p3: "the text follows the figure's diagonal edge", review item 21))
   const keyW = key === true ? figW : key || 0;
-  const keyH = cap && keyW ? captionMm(cap, figW - inset) : KEY_MM;
+  // (a named caption under a small figure is set as wide as CAP_MIN_MM, where the room beside it keeps the words their measure: the figure's own step is as it was, the caption's band a step wider;
+  // not on a figure that bleeds, whose caption is set in from its bled side)
+  const capW = key === true && !hero && !inset && figW < CAP_MIN_MM - 1 ? Math.min(CAP_MIN_MM, far - AIR_MM) : 0;
+  const keyH = cap && keyW ? captionMm(cap, (capW > figW ? capW : figW) - inset) : KEY_MM;
   const x0 = Math.max(ext * figW, Math.min(figW, keyW)) + AIR_MM;
   const x = Math.min(Math.ceil(x0 / SNAP_MM - 1e-9) * SNAP_MM, far), edge = hero && w - x < MIN_MEASURE_MM ? w : x;
-  const steps: Step[] = [{ h: figH + (keyW ? keyH : 0), w: Math.round(edge * 100) / 100 }];
-  return { figW, figH, steps };
+  const wide = capW > figW + 1 ? Math.min(Math.ceil((capW + AIR_MM) / SNAP_MM - 1e-9) * SNAP_MM, far) : 0;
+  const steps: Step[] = wide > edge + 0.5
+    ? [{ h: figH, w: Math.round(edge * 100) / 100 }, { h: keyH, w: Math.round(wide * 100) / 100 }]
+    : [{ h: figH + (keyW ? keyH : 0), w: Math.round(edge * 100) / 100 }];
+  return { figW, figH, capW: wide > edge + 0.5 ? capW : 0, steps };
 }
 
 /** What the sheet gives a plate: the page's width inside its margins and the height inside them less the head and foot, mm. */
@@ -484,6 +495,8 @@ export function plateEls(s: Story, g: Plate, side: 'l' | 'r' = 'l', bleedAsked =
   head.append(...s.head.map(copy), ...(line ? [line] : []), ...(s.eqs ? [copy(s.eqs)] : []));
   const body = make(s.sec, 'div', 'plate-body'), text = make(s.sec, 'div', 'plate-text');
   body.style.setProperty('--fw', `${g.figW.toFixed(2)}mm`);
+  // (a caption wider than its figure: the plate's CSS sets it that wide, under the picture and past its edge)
+  if (g.capW > g.figW && bleed === 0) { body.style.setProperty('--cw', `${g.capW.toFixed(2)}mm`); body.setAttribute('data-cw', ''); }
   // (a figure that bleeds: its box runs `bleed` mm past the type area at its outer side, and the words keep the measure they had, so each float is that much shorter from the plate's own edge)
   if (bleed > 0) { body.style.setProperty('--bl', `${bleed.toFixed(2)}mm`); body.setAttribute('data-bleed', bleed.toFixed(2)); }
   body.style.setProperty('--fh', `${g.steps.reduce((a, x) => a + x.h, 0).toFixed(2)}mm`);

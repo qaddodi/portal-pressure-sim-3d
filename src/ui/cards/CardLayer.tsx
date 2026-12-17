@@ -29,6 +29,7 @@ import { PreFence } from './CardBoundary.tsx';
 import { beginArrival, markMounted, markReady, noteGate } from './arrival-timing.ts';
 import { aheadOf, gatedAt, viewOf, type Ahead } from './next-cards.ts';
 import { TitleCard } from './TitleCard.tsx';
+import { outlineOf } from '../../decks/outline.ts';
 import { CaseCard } from './CaseCard.tsx';
 import { TeachingCard } from './TeachingCard.tsx';
 import { LadderCard } from './LadderCard.tsx';
@@ -165,7 +166,9 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const hit = (key: string) => heights[`${key}@${wide}`];
   const h = (key: string) => hit(key)?.h ?? 0;
   // (what a card splits into: the quick check's questions, a summary table's rows; every other card its sentences)
-  const itemsOf = (v: NonNullable<typeof view>) => (v.words === 'check' ? deck.checks.length : v.words === 'visual' ? v.slide?.table?.of.length ?? 0 : 0);
+  // (and the opening card's outline, cut over more parts where it is too long for the screen)
+  const itemsOf = (v: NonNullable<typeof view>) =>
+    (v.words === 'check' ? deck.checks.length : v.words === 'title' ? outlineOf(deck).length : v.words === 'visual' ? v.slide?.table?.of.length ?? 0 : 0);
   const capOf = (v: NonNullable<typeof view>) => maxPages(v.words, itemsOf(v));
   const pages = view ? Math.min(pagesMap[pagesKey] ?? 1, capOf(view)) : 1;
   // A card that pages is one height on every page (Mohammad, 25 Nov: a card never changes size on screen; Carvedilol 10, iPhone: page 2 of 2 was a line longer than page 1 and the card grew 30 px on the turn). Before a words card lands
@@ -587,6 +590,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     // a card showing for the first time on a phone measures first (it is at height 0 until then)
     const frame = (
       <CardFrame key={e.key} entry={e} rect={{ ...rect, w: rect.w || wide }} onHeight={onHeight} onOutgrown={alone ? undefined : outgrown} onGone={stack.gone} label={labelOf(e.id)}
+        canPage={slot === 'words' && !!view && pages < capOf(view)}
         pointer={swipe} go={go} data={slot === 'data'} vars={fp.vars as never} remeasure={fp.sig} paged={pages > 1} fresh={fresh} swap={slot === 'data' && swapping} tuck={slot === 'data' && plan.docked} lift={plan.scrolled ? plan.scrollDy : undefined} zoomable={zoomsHere && e.phase === 'in'} onTap={plan.sideways && plan.scrollDy > 0 && e.phase === 'in' && (slot === 'data' ? !plan.scrolled : plan.scrolled) ? () => { if (!justDocked() && !justDragged()) goColumn(slot === 'data' ? 1 : 0, plan.scrollDy, setDocked); } : slot === 'data' && plan.docked && e.phase === 'in' ? () => { if (!justDocked()) openDock(setDocked); } : e.id === 'case' && e.phase === 'in' ? () => { if (!justDragged() && !unanswered(view?.slide)) move('next'); } : zoomsOn(plan.layout, plan.sideways) && e.phase === 'in' && (zoomsHere || view.slide?.visual === 'ladders') ? zoomTap : undefined} visual={fp.visual} overflow={plan.overflow.includes(e.id) && e.phase === 'in'} extra={slot === 'data' ? [dataClass(e), zoomableData && e.phase === 'in' ? 'pz-zoomable' : ''].filter(Boolean).join(' ') || undefined : wordsClasses(e.id, fp, !!nameTabOf(deck))}>
         {slot === 'data' ? <DataCap.Provider value={fp.cap ?? 0}>{content(e)}</DataCap.Provider>
           // (a chart in a centred panel keeps inside what the panel leaves it, as one in a data card does: only past its floor does the panel's fit zoom take over)
