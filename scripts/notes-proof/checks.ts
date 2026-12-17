@@ -61,6 +61,25 @@ export function countIn(s: Uint32Array, w: number, h: number, x0: number, y0: nu
   return s[d * W + c]! - s[b * W + c]! - s[d * W + a]! + s[b * W + a]!;
 }
 
+/** Rule 14: the clear paper kept at each side of the sheet, mm: a home printer cannot print into the outer 5 mm (notes-wrap.ts SAFE_EDGE_MM, the most a figure's bleed may reach). */
+export const EDGE_SAFE_MM = 5;
+/** Rule 14: the fewest ink cells in the printer's dead band that count as a fault (a stray anti-aliased cell is not one). */
+export const EDGE_MIN_CELLS = 3;
+/**
+ * Rule 14 (kind B of the 17 Dec core review: figures cut by the paper's edge): no drawing or label prints in the outer `safe` mm of the paper, left or right. `mask` is a figure's ink as it prints
+ * (inkMask, `w` x `h` cells of 1/`cpm` mm), `box` where the figure stands on the sheet (mm from its top left) and `paperW` the sheet's width. Returns the ink's box in the dead band, or null.
+ */
+export function edgeInk(mask: ArrayLike<number>, w: number, h: number, box: Rect, cpm: number, paperW: number, safe = EDGE_SAFE_MM): { at: Rect; cells: number } | null {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, n = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!mask[y * w + x]) continue;
+    const sx = box.x0 + (x + 0.5) / cpm;
+    if (sx >= safe && sx <= paperW - safe) continue;
+    n++; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, box.y0 + y / cpm); y1 = Math.max(y1, box.y0 + (y + 1) / cpm);
+  }
+  return n >= EDGE_MIN_CELLS ? { at: { x0, y0, x1, y1 }, cells: n } : null;
+}
+
 /** Rule 1: the nearest ink cell to a box (in cells), looked for no farther than `reach` cells; its distance (from the cell's middle to the box) and where it is, or null when none is that near. */
 export function nearestInk(mask: Uint8Array, s: Uint32Array, w: number, h: number, box: Rect, reach: number): { d: number; x: number; y: number } | null {
   if (!countIn(s, w, h, box.x0 - reach, box.y0 - reach, box.x1 + reach, box.y1 + reach)) return null;

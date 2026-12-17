@@ -332,11 +332,20 @@ function nameXs(svg: Element): [number, number][] {
   return Array.from(svg.children ?? []).map((g) => (g.getAttribute('data-name') ?? '').split(' ').map(Number)).filter((b) => b.length >= 4 && b[2]! > 0).map((b) => [b[0]!, b[2]!]);
 }
 
-/** How far a plate figure's box runs past the type area at its bled side, mm: through the margin and off the paper (the drawing only: its names stay in the type area). */
-export const BLEED_MAX_MM = 22;
+/** The least clear paper kept between a printer's edge and anything a figure draws, mm: a home printer cannot print into the outer 5 mm (its dead band). */
+export const SAFE_EDGE_MM = 5;
+/** The outer margin of the notes' sheet, mm (notes-pages.ts MARGINS, left and right; tests/notes-bleed.test.ts keeps the two equal). */
+export const OUTER_MARGIN_MM = 15;
+/** How far a plate figure's box runs past the type area at its bled side, mm: into the margin, never nearer the paper's edge than SAFE_EDGE_MM. */
+export const BLEED_MAX_MM = OUTER_MARGIN_MM - SAFE_EDGE_MM;
+/** The clear paper kept between what a figure draws or names and the edge of its bled strip, mm. */
+export const BLEED_AIR_MM = 1;
+/** A bleed under this is not worth a figure's box running into the margin. */
+export const BLEED_MIN_MM = 2;
 /**
- * The share of a figure's width that is free at its `side` ('l' or 'r') of anything that says something: its strong ink (`data-ink`) and its names, each grown as far as names grow (as extentOf reads
- * them). The faint drawing round them (the pale tissue, the fade) is not counted: it carries no point of the figure. -1 where the figure does not say (no ink grid, no view): it never bleeds.
+ * The share of a figure's width that is free at its `side` ('l' or 'r') of anything the figure draws or says: its strong ink (`data-ink`), its outline (`data-wrap` read from the left, `data-wrap-l`
+ * from the right: where it draws anything, the organ's tissue included, though not the fade round it, which is under EDGE) and its names, each grown as far as names grow (as extentOf reads
+ * them). -1 where the figure does not say (no ink grid, no outline at that side, no view): it never bleeds.
  */
 export function freeEdge(svg: Element | undefined, side: 'l' | 'r', what: 'all' | 'names' = 'all'): number {
   if (!svg) return -1;
@@ -347,22 +356,45 @@ export function freeEdge(svg: Element | undefined, side: 'l' | 'r', what: 'all' 
   const cols = Array.from({ length: ink.w }, (_, i) => Array.from({ length: ink.h }, (_, j) => ink.grid[j * ink.w + i]!).some((v) => v > 0));
   const c0 = cols.indexOf(true), c1 = cols.lastIndexOf(true);
   if (c0 >= 0 && what === 'all') { x0 = c0 / ink.w; x1 = (c1 + 1) / ink.w; }
+  if (what === 'all') {
+    // (the outline of the whole drawing, pale tissue too: a bled strip never cuts an organ, only the fade round it)
+    const r = parseWrapAttr(svg.getAttribute('data-wrap')), l = parseWrapAttr(svg.getAttribute('data-wrap-l'));
+    const own = side === 'l' ? l : r;
+    if (!own) return -1;
+    for (const v of own) if (v > 0.01) { if (side === 'l') x0 = Math.min(x0, 1 - v); else x1 = Math.max(x1, v); }
+  }
   for (const [nx, nw] of nameXs(svg)) { const g = (GROW_MAX - 1) * nw; x0 = Math.min(x0, (nx - g - x) / w); x1 = Math.max(x1, (nx + nw + g - x) / w); }
   if (x1 < x0) return what === 'names' ? 1 : -1;
   return Math.max(0, Math.min(1, side === 'l' ? x0 : 1 - x1));
 }
 /**
- * How far, mm, a plate's figure runs past the type area at its outer side: its box is wider by that and its outer part lies in the margin and, past the paper's edge, is cropped there, the
- * words beside it keeping their measure. Every plate figure that says where it draws (`free`, freeEdge, not negative) bleeds the full BLEED_MAX_MM: a magazine page, huge figures that bleed off
- * the paper (owner, 15 Dec 2026: "perfect letter magazine style looks w huge figures that bleed outside the paper when needed"). Only the drawing bleeds: its names are kept inside the type
- * area where they print (names-dom.ts cutRoom, notes-pages.ts bledCut), so no word enters the margin ("the page has no safe margins anymore, for text I mean").
+ * How far, mm, a figure of width `figW` (its box, the bled strip included) may run past the type area at its outer side: no further than the strip of it that is free of what it draws and names
+ * (`free`, freeEdge, less BLEED_AIR_MM), and no further than BLEED_MAX_MM, which keeps SAFE_EDGE_MM of paper round it. A bled strip carries no label and no organ, only paper and the fade.
+ */
+export function bleedRoom(free: number, figW: number): number {
+  if (!(free >= 0) || !(figW > 0)) return 0;
+  const room = Math.min(BLEED_MAX_MM, free * figW - BLEED_AIR_MM);
+  return room >= BLEED_MIN_MM ? room : 0;
+}
+/**
+ * How far, mm, a plate's figure runs past the type area at its outer side (owner, 15 Dec 2026: "perfect letter magazine style looks w huge figures that bleed outside the paper when needed"; 17 Dec:
+ * only where the strip is empty): its box is wider by that and its outer part lies in the margin, the words beside it keeping their measure. `w0` is the width the figure has without a bleed; the
+ * bleed widens it, so the strip is free where `free * (w0 + b) - air >= b`. A figure that says nothing of where it draws never bleeds. plateEls asks again with the width the figure ends up at.
  */
 export function bleedOf(free: number, w0: number): number {
-  return free >= 0 && w0 > 0 ? BLEED_MAX_MM : 0;
+  if (!(free >= 0) || !(w0 > 0) || free >= 1) return free >= 1 && w0 > 0 ? BLEED_MAX_MM : 0;
+  return bleedRoom(free, w0 + Math.min(BLEED_MAX_MM, Math.max(0, (free * w0 - BLEED_AIR_MM) / (1 - free))));
 }
 /** How far a column figure in the first or last column may grow past its column into the outer margin and off the paper, mm: the plates' bleed. A figure that does sets `data-bleed` (mm) and
  *  `data-bleed-side` (l or r) on its `figure.fig`, so its names are kept inside the type area (notes-pages.ts bledCut); its caption keeps the column. */
 export const COLUMN_BLEED_MM = BLEED_MAX_MM;
+
+/** The first svg in an element, or in its descendants. */
+function svgIn(e: Element): Element | undefined {
+  if (e.tagName.toLowerCase() === 'svg') return e;
+  for (const k of Array.from(e.children)) { const f = svgIn(k); if (f) return f; }
+  return undefined;
+}
 
 /** The heights of every text an svg draws (its names), in its own units. */
 function textYs(e: Element): number[] {
@@ -443,7 +475,9 @@ export function paraEl(s: Story, text: string, cont = false, lead = false): HTML
 
 /** The plate's elements for a story at a figure size: the section (`slide plate`), its head (the kicker and title across), its body (the figure at the left, out of the flow and behind the
  *  words, as tall as `--fh`), and the words' box beside it with the floats in it (the key line goes in the head, across). The background and the questions are added by the one who measures (fill). */
-export function plateEls(s: Story, g: Plate, side: 'l' | 'r' = 'l', bleed = 0, sideHead = false): { plate: HTMLElement; head: HTMLElement; body: HTMLElement; text: HTMLElement } {
+export function plateEls(s: Story, g: Plate, side: 'l' | 'r' = 'l', bleedAsked = 0, sideHead = false): { plate: HTMLElement; head: HTMLElement; body: HTMLElement; text: HTMLElement } {
+  // (the bleed is judged again against the width the figure ends up at: its bled strip is free of what it draws, or it does not bleed, so no label or organ is ever cut by the margin)
+  const bleed = bleedAsked > 0 ? Math.min(bleedAsked, bleedRoom(freeEdge(svgIn(s.fig), side), g.figW)) : 0;
   const plate = make(s.sec, 'section', `${s.sec.className} plate${side === 'r' ? ' at-r' : ''}`), head = make(s.sec, 'div', 'plate-head');
   // (the key line across, under the title, before the figure: it never wraps round it, rec 2)
   const line = s.line ? copy(s.line) : null;
