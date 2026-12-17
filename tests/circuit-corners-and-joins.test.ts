@@ -13,7 +13,7 @@ import { CelScene } from '../src/scene/scene.ts';
 import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts';
 import { NETWORK, NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { REST, STRAND_RINGS_MAX, STRAND_RING_K, coursesOf, tubularOf, type ShapeState } from '../src/scene/vessels/shape.ts';
-import { buildTubes } from '../src/scene/vessels/tubes.ts';
+import { buildTubes } from '../src/scene/vessels/tubes-gl.ts';
 import { COURSES } from '../src/scene/circuit/course.ts';
 import { slicesFor } from '../src/scene/circuit/geometry.ts';
 import { MAP_K } from '../src/scene/circuit/map.ts';

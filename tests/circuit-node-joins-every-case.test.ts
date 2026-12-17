@@ -12,7 +12,7 @@ import { CIRCUIT_MATES } from '../src/scene/circuit/mates.ts';
 import { ELBOW_DEG, MAP_CAPSULES, elbowOf, mapCapsulesOf, sewnEnds, weldedEnds } from '../src/scene/circuit/map-sewn.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { REST, coursesOf, bodyTubularOf } from '../src/scene/vessels/shape.ts';
-import { buildTubes } from '../src/scene/vessels/tubes.ts';
+import { buildTubes } from '../src/scene/vessels/tubes-gl.ts';
 
 test('a lane\'s map radius share is never over 1, whatever the shape does to its body radius (every vessel with a map course, a strand engorged to twice its calibre)', () => {
   let checked = 0;

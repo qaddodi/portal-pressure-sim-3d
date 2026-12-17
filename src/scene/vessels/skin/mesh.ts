@@ -2,8 +2,8 @@
 // rings (minus the rings' own caps), subdivided on a regular grid, projected onto the smooth union of the arms and relaxed. Pure: numbers in, typed arrays out; the
 // only three.js it touches is `Vector3` and `ConvexHull`. Never marching cubes: an irregular mesh makes the cel bands wobble.
 import { sdfSheet } from './sheet.ts';
-import { Vector3 } from 'three';
-import { ConvexHull } from 'three/examples/jsm/math/ConvexHull.js';
+import { Vector3 } from '../../math/plain3.ts';
+import { ConvexHull } from '../../math/hull.ts';
 import { SkinBuildError, type SkinCut, type SkinJunction, type SkinMesh, type Vec3 } from './types.ts';
 import { ARM_REACH, MAX_SKIN_ARMS, closestOnArm, gradient, localRadius, sdUnionGrad, skinKOf, weights, type Capsule } from './sdf.ts';
 

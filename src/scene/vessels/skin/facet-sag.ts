@@ -4,7 +4,7 @@
 // trims a mesh that is too wide, it cannot widen one that is too narrow): scallops with a barb at every vertex. A chord of length e on a surface of radius R sags e^2 / 8R, so each vertex is pushed out by the
 // sag of its LONGEST incident edge (never less than the ring's own TUBE_SAG, which a seam ring keeps exactly: the tube's corners and the skin's meet). Pushing a vertex too far costs nothing: the fragment's
 // outline trims whatever is wider than the band; a facet too narrow is the only fault.
-import { TUBE_SAG } from '../shaders.ts';
+import { TUBE_SAG } from '../tubes.ts';
 
 /** More than the sag itself: the edge's bend along the axis and a saddle's curvature add to it. */
 export const SAG_MARGIN = 1.3;

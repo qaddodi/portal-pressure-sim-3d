@@ -1,7 +1,8 @@
 // The page's side of the strand detail window (strand-detail.ts): asks the worker for a window once the camera rests on a zoomed view, shows it over the plate's strands (plate.ts uDet), fades it
 // out when what it holds stops being what the screen wears (a look, a stain or a crossfade), and lets it go when the view zooms back out.
 import type { Camera, Object3D, Texture, Vector4 } from 'three';
-import { DETAIL_REST_MS, stepDetailFade, visibleUvRect, wantWindow, windowServes, type DetailWindow } from './strand-detail.ts';
+import { DETAIL_REST_MS, stepDetailFade, wantWindow, windowServes, type DetailWindow } from './strand-detail.ts';
+import { visibleUvRect } from './strand-window.ts';
 import type { DetailAsk, DetailReply, DetailTissue } from './strand-detail-worker.ts';
 import type { PicturePixels } from './mip-chain.ts';
 import { bytesTexture, layIn, sendAhead, stepUpload, type TextureUploader } from '../materials/warm.ts';

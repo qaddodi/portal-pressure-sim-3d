@@ -1,19 +1,16 @@
 // A vessel's tube, carried to the map: the body's tube (buildTube) gets the attributes the vertex shader morphs it by (shader.ts): the map course's centre and direction at
 // each vertex's place along the vessel, the vertex's offset in the frame fixed by the direction (frame.ts), and its flow rank and place along the course. The two courses
 // are read at the same arc-length share, so the tube is one mesh in both views and the morph is only a move of its vertices. Nothing is built per frame.
-import { BufferAttribute, type BufferGeometry, type Vector3 } from 'three';
-import type { VesselGeometry } from '../anatomy/vessels.ts';
+import { BufferAttribute, type BufferGeometry } from 'three';
+import type { VesselGeometry } from '../anatomy/vessel-tube.ts';
 import { COURSES, type CircuitCourse } from './course.ts';
 import { encode } from './frame.ts';
 import { sceneToMap } from './map.ts';
 import { peelRank } from './peel.ts';
 import type { TubeRun } from '../vessels/tubes.ts';
 
-/** Slices a tube needs for its map course to keep its rounded corners: 24 to a scene unit of the longer course (the body's own is 30 to a unit of its course). */
-export function slicesFor(id: string): number {
-  const c = COURSES.get(id);
-  return c ? Math.min(360, Math.max(16, Math.ceil(c.lenC * 24))) : 0;
-}
+type Pt3 = { x: number; y: number; z: number };
+export { slicesFor } from './course.ts';
 
 export const CIRCUIT_ATTRIBUTES = ['cC', 'tC', 'fr', 'pk', 'cl', 'turn'] as const;
 /** The floats each morph attribute carries per vertex. */
@@ -41,7 +38,7 @@ export function attachRuns(g: BufferGeometry, runs: readonly TubeRun[], course: 
   const pos = g.getAttribute('position'), tan = g.getAttribute('tang'), rkA = g.getAttribute('rk');
   const n = pos.count;
   const cC = new Float32Array(n * 3), tC = new Float32Array(n * 3), fr = new Float32Array(n * 3), pk = new Float32Array(n * 2), cl = new Float32Array(n * 2), turn = new Float32Array(n);
-  const write = (v: number, s: number, ca: Vector3, ta: readonly [number, number, number], cc: Vector3, tc: Vector3, rank: number, turnAt: number) => {
+  const write = (v: number, s: number, ca: Pt3, ta: readonly [number, number, number], cc: Pt3, tc: Pt3, rank: number, turnAt: number) => {
     const r = radius * (rkA ? rkA.getX(v) : 1);
     // (a tube of no radius, rk 0, is never drawn: its offset is none, not a division by nothing)
     const o: [number, number, number] = r > 0 ? [(pos.getX(v) - ca.x) / r, (pos.getY(v) - ca.y) / r, (pos.getZ(v) - ca.z) / r] : [0, 0, 0];

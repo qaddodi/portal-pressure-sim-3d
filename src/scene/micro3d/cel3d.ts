@@ -20,9 +20,11 @@ import { FADE_GLSL } from '../materials/shaders.ts';
 import { PREMULT_OVER } from '../materials/premult.ts';
 import { CEL_LIGHT_UNIT } from '../cel-glsl.ts';
 import { RET_LUMEN_S, RET_CEN_MAX, STROMA_GLSL, STROMA_N, WALL_TISSUE, type WallTissue } from '../lobule/trichrome.ts';
+import { tubeFrames } from './tube-frames.ts';
 import { SHAPE_VS_APPLY, SHAPE_VS_DECL, shapeUniform } from './sinusoid-shape.ts';
 import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL } from '../lobule/geometry.ts';
-import { lobClipUniforms, type LobClipUniforms } from '../lobule/plate.ts';
+import type { LobClipUniforms } from '../lobule/plate.ts';
+import { lobClipUniforms } from '../lobule/plate-gl.ts';
 import { LOBULE_R } from '../lobule/shots.ts';
 /** The lobule's radius in local units, as the warp's GLSL reads it (plate units to the part's). */
 const LOBULE_R_GL = LOBULE_R.toFixed(4);
@@ -1081,27 +1083,6 @@ export function tube(b: MeshBuilder, path: readonly (readonly [number, number, n
 
 /** Which rings of a path `tube` builds (the whole path's own frames, so a cut piece's rings are the whole tube's), and which of its ends get a round cap. */
 export interface TubeRange { i0: number; i1: number; capStart?: boolean; capEnd?: boolean }
-
-/** A tube's frames along its path: the unit tangent, and the two unit vectors square to it (`N`, `Bn`) that a ring's vertices are laid out on (a frame that turns as little as it can: parallel transport, starting square to the first segment and to z where it can). */
-export function tubeFrames(path: readonly (readonly [number, number, number])[]): { T: [number, number, number][]; N: [number, number, number][]; Bn: [number, number, number][] } {
-  const m = path.length;
-  const T: [number, number, number][] = [], N: [number, number, number][] = [], Bn: [number, number, number][] = [];
-  for (let i = 0; i < m; i++) {
-    const a = path[Math.max(0, i - 1)]!, c = path[Math.min(m - 1, i + 1)]!;
-    let tx = c[0] - a[0], ty = c[1] - a[1], tz = c[2] - a[2];
-    const l = Math.hypot(tx, ty, tz) || 1; tx /= l; ty /= l; tz /= l;
-    T.push([tx, ty, tz]);
-  }
-  const cross = (u: readonly number[], v: readonly number[]): [number, number, number] => [u[1]! * v[2]! - u[2]! * v[1]!, u[2]! * v[0]! - u[0]! * v[2]!, u[0]! * v[1]! - u[1]! * v[0]!];
-  const norm = (u: [number, number, number]): [number, number, number] => { const l = Math.hypot(u[0], u[1], u[2]) || 1; return [u[0] / l, u[1] / l, u[2] / l]; };
-  let up: [number, number, number] = Math.abs(T[0]![2]) > 0.9 ? [1, 0, 0] : [0, 0, 1];
-  for (let i = 0; i < m; i++) {
-    const t = T[i]!;
-    const bn = norm(cross(t, up)), nn = norm(cross(bn, t));
-    N.push(nn); Bn.push(bn); up = nn;
-  }
-  return { T, N, Bn };
-}
 
 /** A unit sphere (radius 1), for instanced round things (albumin, pores, nuclei). */
 export function unitSphere(seg = 14, rings = 8): BufferGeometry {

@@ -7,7 +7,7 @@ import { Float32BufferAttribute, Group, Vector3 } from 'three';
 import { peelAt, peelRank } from './peel.ts';
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
 import { indexOf, hasVessel } from '../../engine/vessel-data.ts';
-import { buildTube } from '../anatomy/vessels.ts';
+import { buildTube } from '../anatomy/vessel-tube.ts';
 import type { BloodShared } from '../blood/field.ts';
 import { markSpeed } from '../flow.ts';
 import { len3 } from '../frame2d.ts';

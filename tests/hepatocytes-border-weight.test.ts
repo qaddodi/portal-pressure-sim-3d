@@ -5,7 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { MICRO_DPR } from '../src/scene/micro3d/cel3d.ts';
-import { CellPlate, borderHalfPx, BORDER_FAR_HALF_CSS, BORDER_FAR_DL, BORDER_FAR_FROM_CSS, BORDER_FAR_TO_CSS } from '../src/scene/lobule/hepatocytes.ts';
+import { CellPlate } from '../src/scene/lobule/hepatocyte-plate.ts';
+import { borderHalfPx, BORDER_FAR_HALF_CSS, BORDER_FAR_DL, BORDER_FAR_FROM_CSS, BORDER_FAR_TO_CSS } from '../src/scene/lobule/hepatocytes.ts';
 import { ratioLadder } from '../src/scene/quality.ts';
 
 test('far border: the same width on every screen ratio at the same zoom (plate px per CSS px k, so a canvas px is k / ratio)', () => {

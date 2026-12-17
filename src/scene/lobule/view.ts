@@ -32,7 +32,8 @@ import { focusCorners, hexAbout, lobUnwarp, lobWarp, unitShape, type UnitId, typ
 import { VORONOI_MS } from './field.ts';
 import { DISC_R, DUCT_R, LT_R, RS_N, congShare, inletRadius, lyTaper, sinRadius, twigR } from './widths.ts';
 import { endTaper } from './lymph.ts';
-import { defaultCanvas, lobClipUniforms, type MakeCanvas } from './plate.ts';
+import { defaultCanvas, type MakeCanvas } from './plate.ts';
+import { lobClipUniforms } from './plate-gl.ts';
 import { LobuleFade, LobuleRoot } from './one-fade.ts';
 import { type CalloutSpot, calloutSpot, isCalloutName, CV_RING_AIR, TRACT_RING_R } from './callout-spot.ts';
 import type { StainKind } from './trichrome.ts';

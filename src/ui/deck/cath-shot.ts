@@ -42,7 +42,7 @@ export function tipCloseShot(mode: 'tip' | 'ostium' = 'tip'): Shot | null {
   // The viewer sees the way in (a stretch of the cava, the vein's mouth) and where the tip sits in the vein, not a macro of the balloon (Mohammad, 20 Nov: "far too tight, the vein fills the screen"):
   // the frame starts a few radii before the vein's mouth and holds the balloon and the vein ahead of the tip.
   const mouth = r3.tipD(OSTIUM_U);
-  const a = r3.point(Math.max(0, Math.min(d - R * BEHIND_RADII, mouth - R * 6))), b = r3.point(Math.min(r.total, d + R * AHEAD_RADII));
+  const a = r3.point(Math.max(0, Math.min(d - R * BEHIND_RADII, mouth - R * 6)), new Vector3()), b = r3.point(Math.min(r.total, d + R * AHEAD_RADII), new Vector3());
   const pad = (R / UNITS_PER_SCENE) * 4, v = viewBounds([a, b]);
   const half: [number, number] = [Math.max(0.3, v.half[0] + pad), Math.max(0.25, v.half[1] + pad)];
   const shot: Shot = { yaw: YAW, pitch: PITCH, r: lensDistance(0.3), target: v.mid, half };

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NETWORK } from '../src/scene/vessels/network.ts';
 import { REST, coursesOf, tubularOf } from '../src/scene/vessels/shape.ts';
-import { buildTubes } from '../src/scene/vessels/tubes.ts';
+import { buildTubes } from '../src/scene/vessels/tubes-gl.ts';
 import { COURSES } from '../src/scene/circuit/course.ts';
 import { slicesFor } from '../src/scene/circuit/geometry.ts';
 import { sewOnMap } from '../src/scene/circuit/map-sewn.ts';
