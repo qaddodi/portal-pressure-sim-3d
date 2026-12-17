@@ -18,6 +18,13 @@ interface Inside { shapes: ShapeTracks; skins: SkinSet | null }
 type Item = { v: { id: string }; shown: number; spread: number; strandsOn: boolean; state: ShapeState };
 const GROWN: Partial<ShapeState> = { wig: 6, spr: 1.6, strandsOn: true, bead: 0.3 };
 
+/** Runs `fn` with the shapes' budget clock turned by hand, `readMs` a read: what a step builds is then the same on every machine, however busy. */
+function onHandClock<T>(fn: () => T, readMs = 1): T {
+  let t = 1000;
+  driveClockTime(() => (t += readMs));
+  try { return fn(); } finally { driveClockTime(null); }
+}
+
 function rig() {
   const was = smoothJoinsOn(); setSmoothJoins(true);
   const scene = new CelScene({ joins: 'mesh2' });
@@ -162,10 +169,13 @@ test('a collateral easing open is BLENDED between key frames of its shape, not r
     const shapes = r.inside.shapes, coils = r.items.filter((it) => NETWORK_BY_ID.get(it.v.id)?.plan?.kind === 'coil');
     for (const it of r.items) { it.shown = 1; it.spread = 1; it.strandsOn = true; }
     const b0 = shapes.stats.builds, w0 = shapes.stats.blends;
-    for (let f = 0; f < 120; f++) {
-      const moving = shapes.step(16);
-      if (!moving && f > 3) break;
-    }
+    // (0.25 ms a read is a quiet machine's 8 strands a frame; at 1 ms only 2 fit and the blends bunch at the end, 10 from 26 builds)
+    onHandClock(() => {
+      for (let f = 0; f < 120; f++) {
+        const moving = shapes.step(16);
+        if (!moving && f > 3) break;
+      }
+    }, 0.25);
     const builds = shapes.stats.builds - b0, blends = shapes.stats.blends - w0;
     assert.ok(blends > builds * 4, `${blends} blends from ${builds} builds`);
     assert.ok(builds <= coils.length * 6, `${builds} builds for ${coils.length} coiling vessels`);
@@ -237,23 +247,24 @@ test('a coil easing open builds one key frame in a frame, never two, and ends as
   try {
     const shapes = r.inside.shapes, c4 = r.items.find((it) => it.v.id === 'C4')!;
     for (const it of r.items) { it.shown = 0; it.spread = 1; it.strandsOn = false; }
-    // (what the other vessels were still settling from is built before the count starts: until they are settled, not for a fixed 5 frames. A step rebuilds within SHAPE_BUDGET_MS of the WALL clock, so on a loaded machine
-    //  (pre-push runs four test files at once) only one fits a frame, the rest were still due when the count began, and "2 builds in one frame" was another vessel's: the flake of 22 Nov, named 23 Nov)
+    // (the others settle first, on the hand-turned clock, so one frame's builds are only this vessel's)
     let busy = true;
-    for (let f = 0; f < 400 && (busy || f < 5); f++) busy = shapes.step(16);
+    onHandClock(() => { for (let f = 0; f < 400 && (busy || f < 5); f++) busy = shapes.step(16); });
     assert.equal(busy, false, 'the others settled before the count');
     c4.shown = 1; c4.strandsOn = true;
     let most = 0, moved = false;
-    for (let f = 0; f < 150; f++) {
-      const b0 = shapes.stats.builds;
-      const moving = shapes.step(16);
-      most = Math.max(most, shapes.stats.builds - b0);
-      moved ||= moving;
-      if (!moving && f > 5) break;
-    }
-    assert.ok(moved, 'the coil moved');
+    onHandClock(() => {
+      for (let f = 0; f < 150; f++) {
+        const b0 = shapes.stats.builds;
+        const moving = shapes.step(16);
+        most = Math.max(most, shapes.stats.builds - b0);
+        moved ||= moving;
+        if (!moving && f > 5) break;
+      }
+    });
     assert.ok(most <= 1, `${most} builds in one frame for one vessel`);
-    assert.equal(shapes.step(16), false, 'settled');
+    assert.ok(moved, 'the coil moved');
+    assert.equal(onHandClock(() => shapes.step(16)), false, 'settled');
     const live = (r.scene.vesselObject('C4') as unknown as { toonMesh: { geometry: { getAttribute(n: string): { array: Float32Array } } } }).toonMesh.geometry.getAttribute('position').array;
     const want = buildTubes(armTubeCourses('C4', c4.state), tubularOfId('C4'), NETWORK_BY_ID.get('C4')!.radius).geometry.getAttribute('position').array as Float32Array;
     assert.equal(live.length, want.length);

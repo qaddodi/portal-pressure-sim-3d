@@ -32,9 +32,9 @@
  },
  "tests/frame-cost-walk.test.ts": {
   "owner": "Fix red app tests (thread)",
-  "why": "The walk with the background made first PASSES (17 Dec: the clots and the liver's lower edge are made ahead in the quiet background, the hull's lay is quicker with the same vertices, tests/hull-lay-same.test.ts). The walk with the background NOT run still fails: the first ascites made cold in one frame (the gut's edges 8 ms, the belly outline, the hull lay and the liver edge: camera 65 against 47.4, 'camera: scene disease: fluid' 24 ms in a cirr-decomp engine frame); a clotted patient's three hepatic veins now write one a frame (27 ms to about 10). Making the first pool ahead in that walk would change when the pool first appears, so it is left (an ascites owner's call, with a before/after of the easing). The whole test takes 6.5 minutes alone, past the gate's 150 s per-file budget, so the gate names it NOT RUN. No ceiling was raised.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
+  "why": "The first ascites pool is no longer a frame of its own (17 Dec: gut edges, liver edge and a scratch hull lay are made 2 ms a frame, the pool eases in; race worst frame was 89 ms with 'fluid' 36 ms, ahead had 'fluid' 21 ms, both gone). The walk is still red on other cold first asks that are red on the tree before that change too: ahead: probes (Doppler on PV_TRUNK 15 ms against 7.1), procedures at cirr-decomp-tips (27 against 16.6), the liver's shape and eases at cirr-decomp-tips; race: the clots at budd-chiari (23 ms) and the FibroScan edge (29 against 22.8). Each is its own first-ask cost for its own owner. The whole test is 8 minutes, past the gate's 150 s per-file budget, so the gate names it NOT RUN. No ceiling was raised.",
+  "since": "2026-12-17",
+  "expires": "2026-12-31"
  },
  "tests/notes-no-repeats.test.ts": {
   "owner": "Wording threads (review kinds E/F, core 12 notes review)",
@@ -53,11 +53,5 @@
   "why": "red on the integration tip, not from the split work: gastric-varices/relation's words say 9.3 mm and the chart now gives 9.24 (end). The words or the curve entry need the chart's number, a wording/clinical call.",
   "since": "2026-12-17",
   "expires": "2026-12-24"
- },
- "tests/shape-pin.test.ts": {
-  "owner": "Drop duplicate 3D library from workers (thread), handed to the coordinator",
-  "why": "its blends-versus-builds count runs on a real 4 ms build budget (shape-track.ts SHAPE_BUDGET_MS), so it fails whenever the machine is busy: 61 blends from 28 builds on the unchanged tree with three heavy test files beside it, and 65 to 97 blends from 29 to 31 builds in the gate; alone it passes. Not touched by the workers push (tube building is faster there, 55 against 62 ms a pass).",
-  "since": "2026-12-17",
-  "expires": "2026-12-31"
  }
 }

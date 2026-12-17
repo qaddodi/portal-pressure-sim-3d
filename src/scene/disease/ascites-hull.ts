@@ -161,6 +161,10 @@ export class HullLayout {
   get sheet(): number { return SHEET; }
   /** Lays the hull for the cavity `poly` (2D units) under the surface `surfaceY(x)` (2D units, clamped to the wall top by the caller). */
   lay(poly: readonly (readonly [number, number])[], surfaceY: (x: number) => number): void {
+    for (const _ of this.laySteps(poly, surfaceY)) { /* (all of it at once) */ }
+  }
+  /** `lay` in steps of 16 columns, for the first pool made ahead (ascites.ts warmSteps): cold it is 10 ms in node. */
+  *laySteps(poly: readonly (readonly [number, number])[], surfaceY: (x: number) => number): Generator<void, void, void> {
     const pts = wallBelow(poly, surfaceY), n = pts.length;
     if (n < 2) { this.radius = 0; this.half = 0; this.wallN = 0; this.geometry.setDrawRange(0, 0); return; }
     if (this.wx.length < n) { const c = n + 32; this.wx = new Float64Array(c); this.wy = new Float64Array(c); this.cum = new Float64Array(c); this.wall = new Float64Array(2 * c); }
@@ -227,8 +231,10 @@ export class HullLayout {
         this.copyVertex(v, v + SHEET);
         if (j === 0) for (let k = 0; k < NK; k++) { const w = 2 * SHEET + i * NK + k; this.copyVertex(v, w); this.aD[w] = 0; }
       }
+      if (i % 16 === 15) yield;
     }
     this.radius = R;
+    yield;
     // the round glass: each vertex's share of the reach and its slope (scene units: per scene unit across x and up y), capped as the old profile's was (8 / R)
     const cap = (8 * UNITS_PER_SCENE) / Math.max(R, 1e-3), at = (x: number, y: number): number => this.profAt(x, y);
     // (the front sheet only: the back sheet and the lid repeat its 2D points, so they take its numbers; forward differences, one unit)
