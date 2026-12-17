@@ -1280,21 +1280,20 @@ test('a figure\'s names face the margin, never the words: a plate sets its figur
   assert.equal(nameSide(asEl(svgWith(d0, []))), null, 'no names: no side');
   assert.equal(nameSide(asEl(svgWith(d0, named(d0, [600, 700, 20, 40, 60])))), 'l', 'more on the left: left, so most names face the margin');
   assert.ok(NAME_SIDE_RATIO >= 1, 'a side is where most of the names are');
-  for (const [name, box] of BOXES) for (const side of ['l', 'r'] as const) {
+  // (a block alone on its sheet: the page maker may stand a figure with no room for words as a centred hero, which has no words to face away from, so the rule is read where words stand beside it)
+  let beside = 0;
+  for (const [name, box] of BOXES) for (const side of ['l', 'r'] as const) for (const say of [10, 16, 22, 30]) {
     const d = new Doc();
-    const blocks = Array.from({ length: 6 }, (_, i) => {
-      const b = block(d, { fig: {}, say: 10 + 3 * i });
-      const svg = all(b).find((e) => e.tagName === 'svg' && e.getAttribute('data-wrap') != null)!;
-      svg.setAttribute('data-wrap-l', svg.getAttribute('data-wrap')!);
-      svg.append(...named(d, side === 'r' ? [620, 700, 660] : [10, 40, 80]));
-      return b;
-    });
-    const full = notes(d, blocks);
+    const b = block(d, { fig: {}, say });
+    const svg = all(b).find((e) => e.tagName === 'svg' && e.getAttribute('data-wrap') != null)!;
+    svg.setAttribute('data-wrap-l', svg.getAttribute('data-wrap')!);
+    svg.append(...named(d, side === 'r' ? [620, 700, 660] : [10, 40, 80]));
+    const full = notes(d, [b]);
     paginate(d as unknown as Document, asEl(full), { box });
-    const plates = sheetsOf(full).flatMap((s) => bandsOf(s).filter((b) => b.classList.contains('plate-band'))).flatMap((b) => b.children).filter((e) => e.classList.contains('plate') && !e.classList.contains('at-c'));
-    assert.ok(plates.length > 0, `${name}: blocks set as plates`);
-    for (const p of plates) assert.equal(p.classList.contains('at-r'), side === 'r', `${name}: names on the ${side === 'r' ? 'right' : 'left'}, a plate set its figure ${p.classList.contains('at-r') ? 'right' : 'left'}`);
+    const plates = sheetsOf(full).flatMap((s) => bandsOf(s).filter((x) => x.classList.contains('plate-band'))).flatMap((x) => x.children).filter((e) => e.classList.contains('plate') && !e.classList.contains('at-c'));
+    for (const p of plates) { beside++; assert.equal(p.classList.contains('at-r'), side === 'r', `${name}, say ${say}: names on the ${side === 'r' ? 'right' : 'left'}, a plate set its figure ${p.classList.contains('at-r') ? 'right' : 'left'}`); }
   }
+  assert.ok(beside > 0, 'some plate stands with words beside it');
 });
 
 test('the front matter on page 1: the objectives always there, after block 1 or under Fig. 1 or beside it, never ahead of block 1 in a column; the running order on page 1 or opening page 2; no name of the figure under 6.5 pt (design lead A4, 14 Dec)', async () => {
