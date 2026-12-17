@@ -429,7 +429,7 @@ function cutFor(c: CopiedDeck): CopiedDeck {
   const table = splitPages(), shown = amendSplitPages(c, table);
   // (the cut the build baked is the table's own, with none of this screen's model cuts laid on: the build runs where no screen class is, so a card cut for this class would give this deck
   //  another signature than its file's, trustBaked would drop the file and the whole talk's charts would be worked out live, 17 Dec: Landmark trials on the notes' sheet)
-  setBakedCut(table === SPLIT_PAGES ? shown : amendSplitPages(c, SPLIT_PAGES, new Set(), new Set(), new Map()));
+  setBakedCut(table === SPLIT_PAGES ? shown : amendSplitPages(c, SPLIT_PAGES, new Set(), new Set(), new Map(), new Set()));
   return shown;
 }
 
