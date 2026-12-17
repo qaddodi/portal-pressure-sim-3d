@@ -156,7 +156,11 @@ function LadderChart({ r, healthy, chart }: { r: LadderRow; healthy: Fp | null; 
 /** The six levels side by side (2D visual: 'ladders'): each case in a cell of its own, the site and cause in its first row, its Gut to heart chart under it. A phone draws each case on one
  *  line (the strip) with the stations named once over the six; a wide screen's cell holds `chart`, the profile chart for the row (the `profile` chart; absent, the cell shows the strip).
  *  slide: the slide with its `of` rows; deck: the deck it is in (a row names a slide of it); data: the rows when the caller has them (a specimen, a test); run: how to ask the model. */
-export function LaddersCard({ slide, deck, data: given, run = engineRun, chart = inCell }: { slide: { id: string; of?: readonly OfRow[] }; deck: CopiedDeck; data?: LadderData | null; run?: RunSteps; chart?: (row: LadderRow, healthy: Fp | null, lad: number, h?: number) => ReactNode }) {
+type LaddersProps = {
+  slide: { id: string; of?: readonly OfRow[]; window?: readonly [number, number] }; deck: CopiedDeck; data?: LadderData | null; run?: RunSteps;
+  chart?: (row: LadderRow, healthy: Fp | null, lad: number, h?: number) => ReactNode;
+};
+export function LaddersCard({ slide, deck, data: given, run = engineRun, chart = inCell }: LaddersProps) {
   const [got, setGot] = useState<LadderData | null>(null);
   // (a file that came after this card was drawn is read again: it holds the rows, and the live run it was waiting on is let go)
   const [fileIn, setFileIn] = useState(0);
@@ -189,7 +193,9 @@ export function LaddersCard({ slide, deck, data: given, run = engineRun, chart =
   // On a phone the rows' names stand at once and the numbers fill in (the strip forms are held at their height), so the card lands at its final size.
   // The wide form's charts have no height before they draw, so there the card waits (`data-pending-tool`) for its rows.
   const held = !data && !paper && strip === true;
-  const rows = data?.rows ?? (held ? holdRows(slide.of ?? [], deck.slides) : []);
+  // (a part of a cut slide draws the first case, which the others read against, and its own [from, to): decks/short-phone.ts SHORT_PHONE_WINDOWS)
+  const all = data?.rows ?? (held ? holdRows(slide.of ?? [], deck.slides) : []);
+  const rows = slide.window ? all.filter((_, i) => i === 0 || (i >= slide.window![0] && i < slide.window![1])) : all;
   const pending = strip === null ? !paper : !data && !held;
   // The charts' room: every chart is drawn as much shorter as the lowest one runs past its cell or the card (cell-fit.ts fitLadderRoom), again when the card, the grid or a holder changes size.
   useLayoutEffect(() => {

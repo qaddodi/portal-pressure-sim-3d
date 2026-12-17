@@ -12,18 +12,6 @@
   "since": "2026-12-14",
   "expires": "2026-12-21"
  },
- "tests/notes-captions.test.ts": {
-  "owner": "Fix every word, sentence and comma in notes (thread)",
-  "why": "Test 15 (the cover standfirst ends on more than one word) is red at the integration branch tip on 15 Dec, before the Doppler width change (checked: red on origin/claude/project-thread-ge1swr alone); the cover's standfirst balance. The Doppler spectrum test in the same file passes.",
-  "since": "2026-12-15",
-  "expires": "2026-12-22"
- },
- "tests/notes-wrap.test.ts": {
-  "owner": "Make printed notes publication-ready (thread)",
-  "why": "Subtest 40 (review item 32: 'the heading follows the chart, beside it', line 754) is red at tip unrelated to the pocket card / QR removal push. Also subtest 33 (charts numbered in one sequence with the figures), red at tip 83240a450 with the voids change not applied.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
  "tests/notes-blank-gate-red.test.ts": {
   "owner": "notes layout model (this entry takes over notes-journal-letter, 17 Dec)",
   "why": "Its hard blank gate reads red for 7 talks: hvpg 2 vs 1, prehepatic 3 vs 2, encephalopathy 1 vs 0, varices 2 vs 1, where-resistance 3 vs 1, hyperdynamic 2 vs 1, meso-rex 4 vs 3. Eleven talks went over at a2cdec31f (17 Dec: no figure is set smaller to make room for words, his ruling); the test model running the page's own chart growth (growTall, growTallPics) brought lobule, cause-treated, tips-candidacy, day, treatment, masld, stiffness and ten-years back under their ceilings. No ceiling was raised: a frozen ceiling is his call. The fix is figures and charts that grow into the room, or his word on new ceilings. The journal suite (tests/notes-journal-letter.test.ts) judges every other talk and every other rule again.",

@@ -64,3 +64,27 @@ test('a word an event line runs through is stepped clear of it, a haloed axis nu
   const on = word('57%', 70, 84), moved = offStrokes([curve, on], 300, 120)[1] as TextShape;
   assert.ok(!struck(moved, wordBox(moved)!, strokesOf([curve]), false), 'a word on a data line is set off it');
 });
+
+test('a word within two pixels of a dot or an arrowhead, or of a dashed line it does not stand on, is given room; a dot with air round it is left', () => {
+  const dot = { k: 'circle', cx: 60, cy: 52, r: 4, fill: [0, 0, 0, 1] } as const;
+  const near = word('57%', 62, 50), far = word('57%', 62, 30);
+  const out = offStrokes([dot, near], 300, 120)[1] as TextShape;
+  assert.ok(!struck(out, wordBox(out)!, strokesOf([dot]), false), 'set clear of the dot');
+  const keep: Shape[] = [dot, far];
+  assert.equal(offStrokes(keep, 300, 120), keep, 'a word with air round the dot stays');
+  const dashed = { k: 'line', x1: 0, y1: 60, x2: 300, y2: 60, pen: { color: [0, 0, 0, 1], w: 1.5, dash: [4, 3] } } as const;
+  const grazing = word('57%', 100, 62.5), moved = offStrokes([dashed, grazing], 300, 120)[1] as TextShape;
+  assert.ok(!struck(moved, wordBox(moved)!, strokesOf([dashed]), false), 'a word whose foot touches a dashed line is lifted off it');
+});
+
+test('a threshold name in a gap too small for it keeps to its own line, never over another colour\'s line, and a long line that ends in a word still strikes it', () => {
+  const pen = (c: readonly [number, number, number, number]) => ({ color: c, w: 2.4, dash: [6, 4] });
+  const red = [0.62, 0.22, 0.15, 1] as const, green = [0.05, 0.5, 0.35, 1] as const;
+  const up = { k: 'line', x1: 32, y1: 40, x2: 300, y2: 40, pen: pen(green) } as const, low = { k: 'line', x1: 32, y1: 55, x2: 300, y2: 55, pen: pen(red) } as const;
+  const ten = word('10', 36, 50, { size: 13.6, color: red, halo: { color: [1, 1, 1, 1], w: 3 } });
+  const out = offStrokes([up, low, ten], 320, 140, true)[2] as TextShape;
+  assert.ok(out.y > 55, 'set below its own red line, not hopped above the green');
+  assert.ok(!struck(out, wordBox(out)!, strokesOf([up, low]), true), 'clear of both');
+  const edge = word('10', 20, 55, { size: 13.6 });
+  assert.ok(struck(edge, wordBox(edge)!, strokesOf([low]), false), 'a long rule that starts inside the word strikes it');
+});

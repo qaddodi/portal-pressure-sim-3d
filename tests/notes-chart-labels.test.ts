@@ -10,11 +10,12 @@ const server = await createServer({ configFile: false, root: new URL('..', impor
 after(() => server.close());
 
 /** The faults of one picture: pairs of words that overlap, words a rule runs through. */
-export function labelFaults(svg: string): string[] {
-  const boxes = wordBoxes(svg), rules = ruleSegs(svg), bad: string[] = [];
+export function labelFaults(svg: string, air = 0): string[] {
+  // (`air`: each word's box grown this many px, so a line or an overlap that stops short of its ink still counts: a word is judged with room round it)
+  const boxes = wordBoxes(svg).map((b) => (air ? { ...b, x0: b.x0 - air, x1: b.x1 + air, y0: b.y0 - air, y1: b.y1 + air } : b)), rules = ruleSegs(svg), bad: string[] = [];
   // (a curve card's picture says so in its label: "A and B against x, 0 to 20 mmHg"; an axis number alone is let off on a gridline)
   const curve = /aria-label="[^"]* against [^"]*, [-\d.]+ to [-\d.]+ /.test(svg);
-  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) if (overlap(boxes[i]!, boxes[j]!, 0.5)) bad.push(`"${boxes[i]!.s}" overlaps "${boxes[j]!.s}"`);
+  if (!air) for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) if (overlap(boxes[i]!, boxes[j]!, 0.5)) bad.push(`"${boxes[i]!.s}" overlaps "${boxes[j]!.s}"`);
   // (a word with a halo is only let off for an axis number or a name: the halo breaks the line round it. A reading with its unit never stands on a gridline: kidney Fig 6, "84 mmHg" on the 75 line)
   const reading = (b: Box): boolean => /\d\s*(mmHg|kPa|L\/min|L|mm|cm)\b/.test(b.s);
   // (a threshold's own name stands on its dashed line, the halo breaking it: that is the cut-off's label, not a reading struck through)
@@ -34,11 +35,29 @@ export function labelFaults(svg: string): string[] {
     }
   }
   const guides = guideSegs(svg);
-  for (const b of boxes) if (!b.halo || !reading(b)) for (const r of guides) if (strikes(r, b)) { bad.push(`a guide line runs through "${b.s}"`); break; }
+  // (a guide of 60 px or more is a threshold or an event's line, never a leader: it runs through a word it starts in, Treatment's "10" at the plot's edge)
+  for (const b of boxes) if (!b.halo || !reading(b)) for (const r of guides) if (strikes(r, b) || (Math.hypot(r.x1 - r.x0, r.y1 - r.y0) >= 60 && touches(r, b))) { bad.push(`a guide line runs through "${b.s}"`); break; }
   // (a data line through a word: the curve is drawn over the name, or the name stands on the curve: pregnancy 2/4/11, varices 12 "HVPG 17")
   const data = dataSegs(svg);
   for (const b of boxes) if (data.some((r) => touches(r, b))) bad.push(`a data line runs through "${b.s}"`);
   return bad;
+}
+
+/** Words with a dot, ring or arrowhead on them (or within `air` px): a marker (a circle of 12 px or less, a small filled triangle) a word is set against. */
+export function wordOnMarker(svg: string, air = 0): string[] {
+  const marks: { cx: number; cy: number; r: number; box: boolean; x0: number; y0: number; x1: number; y1: number }[] = [];
+  for (const m of svg.matchAll(/<circle ([^>]*)\/>/g)) {
+    const r = num(m[1]!, 'r') + (num(m[1]!, 'stroke-width') || 0) / 2;
+    if (r >= 1.2 && r <= 12) marks.push({ cx: num(m[1]!, 'cx'), cy: num(m[1]!, 'cy'), r, box: false, x0: 0, y0: 0, x1: 0, y1: 0 });
+  }
+  for (const m of svg.matchAll(/<path ([^>]*)\/>/g)) {
+    const d = str(m[1]!, 'd') ?? '', pts = [...d.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)].map((q) => [Number(q[1]), Number(q[2])] as const);
+    if (!/Z$/.test(d) || (str(m[1]!, 'fill') ?? 'none') === 'none' || pts.length !== 3) continue;
+    const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    if (x1 - x0 <= 14 && y1 - y0 <= 14) marks.push({ cx: 0, cy: 0, r: 0, box: true, x0, y0, x1, y1 });
+  }
+  return wordBoxes(svg).filter((b) => marks.some((k) => (k.box ? k.x0 < b.x1 + air && b.x0 - air < k.x1 && k.y0 < b.y1 + air && b.y0 - air < k.y1
+    : Math.hypot(Math.max(b.x0 - k.cx, 0, k.cx - b.x1), Math.max(b.y0 - k.cy, 0, k.cy - b.y1)) < k.r + air))).map((b) => `"${b.s}" stands on a dot or arrow`);
 }
 
 /** A curve chart's axis is its lowest solid, opaque rule of 100 px or more; a word that touches it (a zone's name parted off a cut-off's name by a step down: Treatment 18) is a fault. */
@@ -65,7 +84,7 @@ test('the checker finds an overlap and a struck word, and leaves a clear chart a
   assert.equal(labelFaults(svg(`${t(10, 20, 'Fundal')}<line x1="0" y1="16" x2="200" y2="16" stroke="grey"/>`)).length, 1, 'a rule through a word');
   assert.deepEqual(labelFaults(svg(`${t(10, 20, 'Fundal')}<line x1="0" y1="30" x2="200" y2="30" stroke="grey"/>`)), [], 'a rule under it');
   assert.equal(labelFaults(svg(`${t(10, 20, 'Fundal')}<path d="M0 10L200 30" fill="none" stroke="grey" stroke-width="1" stroke-dasharray="3 3"/>`)).length, 1, 'a dashed guide through a word');
-  assert.deepEqual(labelFaults(svg(`${t(10, 20, 'Fundal')}<path d="M0 90L30 17" fill="none" stroke="grey" stroke-width="1"/>`)), [], 'a leader that ends at the word');
+  assert.deepEqual(labelFaults(svg(`${t(10, 20, 'Fundal')}<path d="M25 60L30 17" fill="none" stroke="grey" stroke-width="1"/>`)), [], 'a leader that ends at the word');
   const curve = (y: number) => `<path d="M0 ${y}L40 ${y}L80 ${y}" fill="none" stroke="red" stroke-width="2.5"/>`;
   assert.equal(labelFaults(svg(`${t(10, 20, 'Fundal')}${curve(16)}`)).length, 1, 'a data line through a word');
   assert.deepEqual(labelFaults(svg(`${t(10, 20, 'Fundal')}${curve(40)}`)), [], 'a data line under it');
@@ -133,10 +152,8 @@ export function nameOnDashedLine(svg: string): string[] {
     .filter((b) => segs.some((q) => touches(q, { ...b, x0: b.x0 - 1.5, x1: b.x1 + 1.5, y0: b.y0 - 1.5, y1: b.y1 + 1.5 }))).map((b) => `"${b.s}" stands on a dashed line`);
 }
 
-/** Pictures known to have a reading on a rule, to be fixed (each is one reading in one chart; a new fault anywhere else fails the test). None: tipping/antibiotic's first values stand clear of each other's leaders. */
+/** Pictures known to have a word touching a line or marker, to be fixed (a new fault anywhere else fails the test). None. */
 const OPEN: string[] = [];
-/** The narrow drawings of the SAAG map where "Peritoneal carcinomatosis" is wider than the room between the plot's axis and the cut-off line (a name is never wrapped on paper): the axis runs behind its halo. */
-const OPEN_TALL = ['ascites/hf', 'ascites/map', 'first-tap/peritoneum', 'first-tap/tb', 'first-tap/infection', 'first-tap/summary'];
 
 test('no printed chart of any talk has two words on each other, or a rule through a word', { timeout: 600_000 }, async () => {
   ensureChartsBaked();
@@ -151,10 +168,10 @@ test('no printed chart of any talk has two words on each other, or a rule throug
     const charts: Map<string, string[]> = await nc.deckCharts(d);
     for (const [sid, pics] of charts) for (const svg of pics.flatMap(withTall)) {
       n++;
-      // the narrower drawings the page may pick (data-tall) are judged for every fault: words-apart.ts and words-off-strokes.ts part them
+      // the taller drawings the page may pick (data-tall) are judged for every fault: words-apart.ts and words-off-strokes.ts part them
       const tall = !pics.includes(svg);
-      const f = [...labelFaults(svg), ...(tall ? [] : [...hatchUnderNumbers(svg), ...nameOnDashedLine(svg)])];
-      if (f.length && !OPEN.includes(`${id}/${sid}`) && !(tall && OPEN_TALL.includes(`${id}/${sid}`))) bad.push(`${id}/${sid}: ${f.slice(0, 3).join('; ')}`);
+      const f = [...labelFaults(svg), ...labelFaults(svg, 1.5).filter((m) => !/ overlaps /.test(m)).map((m) => `${m} (within 1.5 px)`), ...wordOnMarker(svg), ...(tall ? [] : [...hatchUnderNumbers(svg), ...nameOnDashedLine(svg)])];
+      if (f.length && !OPEN.includes(`${id}/${sid}`)) bad.push(`${id}/${sid}: ${f.slice(0, 3).join('; ')}`);
       const onAxis = wordOnAxis(svg);
       if (onAxis.length) bad.push(`${id}/${sid}: ${onAxis.join('; ')}`);
       const dec = decimalPressures(svg);
