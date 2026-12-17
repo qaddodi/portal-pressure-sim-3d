@@ -434,7 +434,7 @@ export function groundFaults(shown: Pixels, opts: { island: boolean; plate?: boo
   const thick = shrink(dark, w, h, BLACK_THICK);
   let black = 0;
   for (let i = 0; i < w * h; i++) if (thick[i]) black++;
-  if (black > BLACK_SHARE * seen) out.push(`near-black areas (${((black / seen) * 100).toFixed(1)}% of the ink): a vessel drawn without its colour`);
+  if (black > BLACK_SHARE * seen) out.push(`near-black areas (${((black / seen) * 100).toFixed(1)}% of the ink): a vessel drawn without its color`);
   return out;
 }
 

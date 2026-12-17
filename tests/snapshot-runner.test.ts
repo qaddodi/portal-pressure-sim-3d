@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs, summary, sameStateReasons, writeAtomic, deviceOf, contactSheet, runCounts, countsLine } from '../scripts/snapshot-lib.mjs';
 import { DEVICES } from '../src/ui/debug/devices.ts';
+import { SETS } from '../scripts/snapshot-manifest.ts';
 
 test('parseArgs: the defaults', () => {
   assert.deepEqual(parseArgs([]), { base: '', set: 'smoke', device: 'desktop', benchmark: false, out: '', baseline: '', shots: 20, boots: 1, probes: true, noSandbox: false, startCapMs: 300000, shotCapMs: 120000, microCapMs: 1020000, dpr: 0, headed: false });
@@ -21,7 +22,9 @@ test('parseArgs: each option', () => {
 });
 
 test('parseArgs: a wrong choice throws a plain sentence', () => {
-  assert.throws(() => parseArgs(['--set', 'big']), /^Error: unknown set big \(known: smoke, slides, micro, steps\)$/);
+  const known = SETS.map((x) => x.id).join(', ');   // (the sets the manifest holds: a new set is a new word in the sentence, not a failing test)
+  assert.ok(known.startsWith('smoke, slides, micro, steps'), 'the four first sets stay in their order');
+  assert.throws(() => parseArgs(['--set', 'big']), (e: Error) => e.message === `unknown set big (known: ${known})`);
   assert.throws(() => parseArgs(['--device', 'toaster']), /unknown device toaster \(known: desktop, /);
   assert.throws(() => parseArgs(['--wat']), /unknown option --wat/);
   assert.throws(() => parseArgs(['--out']), /--out needs a value/);

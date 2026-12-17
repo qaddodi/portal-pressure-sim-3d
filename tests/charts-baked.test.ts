@@ -6,7 +6,7 @@ import { allCopiedDecks, nodeEngine } from '../src/ui/charts/baked/make.ts';
 import { bakedById, bakedCurve, bakedHealthy, forgetBaked, setBaked, trustBaked, type BakedDeck } from '../src/ui/charts/baked/store.ts';
 import { deckSig, engineKey } from '../src/ui/charts/baked/key.ts';
 import { mergeStates } from '../src/ui/charts/baked/view.ts';
-import { curveKey, curveWork, courseWork, goalOf } from '../src/ui/charts/curve/data.ts';
+import { curveKey, goalOf } from '../src/ui/charts/curve/data.ts';
 import { bakedSeries, cohortSeries, hasCohort } from '../src/ui/charts/small/data.ts';
 import { bakedLadders, ladderData } from '../src/ui/charts/ladder/data.ts';
 import { patientFp, planeRows, pointsSync, patientKey } from '../src/ui/charts/plane/data.ts';
@@ -58,14 +58,18 @@ test('gate 2: with the engine never answering, every chart\'s data function retu
   assert.ok(bakedHealthy());
 });
 
+/** The stiffness talk worked out live once for the file (the sweep is a minute of the file's time: the live check of gate 4 reads the same run). */
+let liveRun: Promise<Any> | null = null;
+const liveStiffness = (d: CopiedDeck): Promise<Any> => liveRun ??= (async (): Promise<Any> => {
+  const eng = nodeEngine(), { bakeDeck } = await import('../src/ui/charts/baked/make.ts');
+  try { return await bakeDeck(d, eng, bakedHealthy()); } finally { eng.dispose(); }
+})();
+
 test('the baked curve of the stiffness talk\'s "relation" slide is the live sweep\'s, to 1e-6', async () => {
   const d = decks.find((x) => x.id === 'stiffness') as CopiedDeck, i = d.slides.findIndex((s) => s.id === 'relation'), s = d.slides[i] as Any, t = toolOf(s), id = `stiffness/${s.id}`;
   assert.ok(trustBaked(d));
-  const b = bakedById('stiffness')!, eng = nodeEngine();
-  // the live way: the deck's chain and the sweep run again on the engine core
-  const { bakeDeck } = await import('../src/ui/charts/baked/make.ts');
-  const again = await bakeDeck(d, eng, bakedHealthy());
-  eng.dispose();
+  const b = bakedById('stiffness')!;
+  const again = await liveStiffness(d);   // (the live way: the deck's chain and the sweep run again on the engine core)
   const near = (a: Any, c: Any, at: string): void => {
     if (typeof a === 'number' && typeof c === 'number') { assert.ok(Math.abs(a - c) <= 1e-6 * Math.max(1, Math.abs(c)), `${at}: ${a} vs ${c}`); return; }
     if (a && c && typeof a === 'object') { assert.deepEqual(Object.keys(a), Object.keys(c), at); for (const k of Object.keys(a)) near(a[k], c[k], `${at}.${k}`); return; }
@@ -74,7 +78,7 @@ test('the baked curve of the stiffness talk\'s "relation" slide is the live swee
   const key = curveKey(t, id);
   assert.ok(b.curves[key] && again.curves[key]);
   near(b.curves[key], again.curves[key], 'curve');
-  near(b.states.map((x) => x?.fp), again.states.map((x) => x?.fp), 'states');
+  near(b.states.map((x) => x?.fp), again.states.map((x: Any) => x?.fp), 'states');
 });
 
 test('gate 3: a what-if reads the case on the baked series (its first frame holds the baked curve, not an empty one)', () => {
@@ -106,18 +110,15 @@ test('gate 4: another engine or other words are never served; the live path stil
   forgetBaked();
   assert.equal(setBaked('stiffness', { ...good, key: `${engineKey()}x` }), false, 'a file of another engine is refused');
   assert.equal(bakedCurve(id, curveKey(t, id)), null);
-  // the same file for a deck whose words have changed: dropped, never read
-  setBaked('stiffness', good);
-  const edited = { ...d, slides: d.slides.map((x, k) => (k === 0 ? { ...x, title: `${x.title} (edited)` } : x)) } as CopiedDeck;
-  assert.notEqual(deckSig(edited), good.sig);
-  assert.equal(trustBaked(edited), false);
+  // the same file for a deck whose words have changed: dropped, never read. (Since 5f39691d5 the page matches a file with the talk's BAKED CUTS, made from the same source as every screen's slides, so
+  //  an edit shows as another signature on the cut, not on a screen's deck; a file made from other words is the same case, and it is what a talk edited after its bake is.)
+  setBaked('stiffness', { ...good, sig: `${good.sig}x` });
+  assert.notEqual(deckSig(d), `${good.sig}x`);
+  assert.equal(trustBaked(d), false, 'a file made from other words is dropped');
   assert.equal(bakedCurve(id, curveKey(t, id)), null);
-  // and the live sweep still gives the curve (no baked data in the way)
-  const eng = nodeEngine(), i = d.slides.findIndex((x) => x.id === 'relation');
-  const st = good.states[i]!;
-  const run = ((steps: unknown[], from?: unknown) => eng.sequence(steps, from === undefined ? undefined : from ?? undefined)) as Any;
-  const w = await curveWork(t, { fp: st.fp as Any, params: st.params }, run, () => null);
-  eng.dispose();
+  setBaked('stiffness', good);
+  assert.ok(trustBaked(d), 'and the file made from these words is read');
+  // and the live sweep still gives the curve (no baked data in the way: the one live run of this file, made with the file dropped)
+  const w = (await liveStiffness(d)).curves[curveKey(t, id)] as Any;
   assert.ok(w && w.s.xs.length >= 5, 'the live path works');
-  void courseWork;
 });

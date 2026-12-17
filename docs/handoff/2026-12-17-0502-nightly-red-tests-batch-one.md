@@ -1,0 +1,8 @@
+# nightly red tests batch one
+
+Logged: 17 Dec 2026 5:02 AM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** the 17 Dec nightly was red (26 of 10,773). Ten of the 14 files were stale or wrong: the anatomy dump lacked RA's `frameAt`, the tutorial PDFs were not rebuilt after the last repin, `--albumin-line` was set and never read, snapshot-runner and learner-words judged old text, liver-shape stepped a fixed 400 frames on a wall-clock texture lay (322 to 421 needed), charts-baked gate 4 judged an edited screen deck the page no longer matches, bigtime's strip drew square-cornered shade slabs, and on Choose treatment 9 (Mac) the atrium name stood on a heart off the picture, so it was not drawn.
+**Fix:** rewrote the anatomy dump; rebuilt the tutorial PDFs; removed the unread token; test follows the manifest's sets; wording rules now read words, not `${}` holes or CSS comments, and the learner strings say "couldn't" and "color"; liver settle steps until laid; gate 4 judges a file made from other words; the strip's shade is one rounded slab (`pushSlab`); a point station whose organ is off the picture stands on its node (`controller.ts` anchorOf); rest-baked and scene-audit judge wall time so they join the serial lane.
+**To test:** `node --test tests/anatomy-source.test.ts tests/tutorial.test.ts tests/unread-props.test.ts tests/snapshot-runner.test.ts tests/learner-words.test.ts tests/liver-shape-own-per-figure.test.ts tests/charts-baked.test.ts tests/bigtime.test.ts tests/labels-asked-drawn.test.ts`

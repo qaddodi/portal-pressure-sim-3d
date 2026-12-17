@@ -43,7 +43,7 @@ export function below(pts: readonly number[], y0: number): number[] {
 /** The caption, a textbook's: what the drawing is and how to read it; never a reading (the slide's key line gives them). Pure. */
 export function abdomenCaption(v: Pick<AbView, 'fluid'>): string {
   return v.fluid
-    ? 'Abdomen with ascites: the fluid fills the belly to a level that shows its volume (litres), '
+    ? 'Abdomen with ascites: the fluid fills the abdomen to a level that shows its volume (litres), '
       + 'and the scale beside it shows the intra-abdominal pressure (mmHg) against the 12 and 20 mmHg cut-offs.'
     : 'Abdomen with no free fluid: the scale beside it shows the intra-abdominal pressure (mmHg) against the 12 and 20 mmHg cut-offs.';
 }

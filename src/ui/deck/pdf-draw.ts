@@ -79,7 +79,7 @@ class Grad implements Gradient {
   stops: [number, Rgba][] = [];
   readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number;
   constructor(x0: number, y0: number, x1: number, y1: number) { this.x0 = x0; this.y0 = y0; this.x1 = x1; this.y1 = y1; }
-  addColorStop(offset: number, color: string): void { const c = parseColor(color); if (!c) throw new Error('a colour not read'); this.stops.push([offset, c]); }
+  addColorStop(offset: number, color: string): void { const c = parseColor(color); if (!c) throw new Error('a color not read'); this.stops.push([offset, c]); }
 }
 
 interface Paint { rgb: string; alpha: number }
@@ -182,11 +182,11 @@ export class PdfDraw {
     const c = this.colour();
     if (typeof this.fillStyle !== 'string') {
       const g: unknown = this.fillStyle;
-      if (!(g instanceof Grad) || g.stops.length < 2) { this.warnings.add('a gradient with fewer than two colours is not drawn'); return; }
+      if (!(g instanceof Grad) || g.stops.length < 2) { this.warnings.add('a gradient with fewer than two colors is not drawn'); return; }
       this.out.push('q', `${path} W n`, `/${this.shading(g)} sh`, 'Q');
       return;
     }
-    if (!c) { this.warnings.add(`a colour not read: ${String(this.fillStyle).slice(0, 40)}`); return; }
+    if (!c) { this.warnings.add(`a color not read: ${String(this.fillStyle).slice(0, 40)}`); return; }
     if (c.a * this.globalAlpha <= 0) return;
     this.apply(rgb3(c), Math.min(1, Math.max(0, c.a * this.globalAlpha)));
     this.out.push(`${path} ${op}`);
@@ -235,7 +235,7 @@ export class PdfDraw {
     this.flush();
     const c = parseColor(this.strokeStyle), path = this.path.trim();
     if (!path || this.lineWidth <= 0) return;
-    if (!c) { this.warnings.add(`a colour not read: ${this.strokeStyle.slice(0, 40)}`); return; }
+    if (!c) { this.warnings.add(`a color not read: ${this.strokeStyle.slice(0, 40)}`); return; }
     const a = Math.min(1, Math.max(0, c.a * this.globalAlpha));
     if (a <= 0) return;
     const cap = { butt: 0, round: 1, square: 2 }[this.lineCap] ?? 0, join = { miter: 0, round: 1, bevel: 2 }[this.lineJoin] ?? 0;
@@ -258,7 +258,7 @@ export class PdfDraw {
   drawImage(img: CanvasImageSource, x: number, y: number, w: number, h: number): void {
     this.flush();
     const px = this.raster(img, w, h);
-    if (!px) { this.warnings.add('a picture could not be read'); return; }
+    if (!px) { this.warnings.add('a picture couldn\u2019t be read'); return; }
     const name = `I${this.images.length + 1}`;
     this.images.push({ name, px });
     if (this.globalAlpha < 1) { this.out.push('q', `/${this.alphaName(this.globalAlpha)} gs`); this.painted.alpha = this.globalAlpha; }
@@ -290,7 +290,7 @@ export class PdfDraw {
   /** a letter, or a word, with its baseline at y: set as text in the face the font names, joined to the letters beside it */
   fillText(text: string, x: number, y: number): void {
     const t = typeOf(this.font, this.variation, this.features), chain = this.fonts.chain(this.key()), c = this.textStroke ? parseColor(this.strokeStyle) : this.colour();
-    if (!t || !chain || !c) { this.warnings.add(!c ? 'text in a colour not read' : 'text in a font not prepared'); return; }
+    if (!t || !chain || !c) { this.warnings.add(!c ? 'text in a color not read' : 'text in a font not prepared'); return; }
     // (an equation is set at EQ_WEIGHT and the maths face has one weight: its letters are outlined in their own colour, as a browser's synthetic bold thickens them)
     const heavy = !this.textStroke && chain[0]!.id.startsWith('math') && t.weight >= 600;
     const stroke = this.textStroke ? this.lineWidth : heavy ? t.size * EQ_STROKE_EM : 0, join = heavy ? 1 : ({ miter: 0, round: 1, bevel: 2 }[this.lineJoin] ?? 0);

@@ -45,7 +45,7 @@ const ctm = (el: SVGGraphicsElement): M => { const m = el.getScreenCTM(); return
 function shapeSteps(el: Element): PathStep[] {
   const a = (n: string, d = 0): number => num(el.getAttribute(n), d);
   switch (el.localName) {
-    case 'path': return pathSteps(el.getAttribute('d') ?? '') ?? no('a path that could not be read');
+    case 'path': return pathSteps(el.getAttribute('d') ?? '') ?? no('a path that couldn\u2019t be read');
     case 'line': return [{ k: 'M', x: a('x1'), y: a('y1') }, { k: 'L', x: a('x2'), y: a('y2') }];
     case 'polyline': case 'polygon': {
       const p = (el.getAttribute('points') ?? '').trim().split(/[\s,]+/).map(Number);
@@ -103,7 +103,7 @@ function gradientOf(doc: Document, fill: string, box: { x: number; y: number; wi
     const cs = readStyle(s), o = s.getAttribute('offset') ?? '0';
     return [Math.min(1, Math.max(0, o.endsWith('%') ? num(o) / 100 : num(o))), cs.stopColor] as const;
   });
-  if (stops.length < 2) return no('a gradient with fewer than two colours');
+  if (stops.length < 2) return no('a gradient with fewer than two colors');
   return { from: at(x1, y1), to: at(x2, y2), stops };
 }
 
@@ -239,7 +239,7 @@ export function svgPdf(svg: SVGSVGElement, alpha: number, kit: TypeKit, why?: (w
     const x = num(el.getAttribute('x')), y = num(el.getAttribute('y')), w = num(el.getAttribute('width')), h = num(el.getAttribute('height'));
     if (w <= 0 || h <= 0) return;
     let bytes = bytesOf(href), info = bytes ? jpegInfo(bytes) : null;
-    if (!bytes || !info) return no('a JPEG that could not be read');
+    if (!bytes || !info) return no('a JPEG that couldn\u2019t be read');
     // (a picture drawn into a box of another shape is fitted only when told to stretch: the figures' pictures are always written to their own box)
     if (par !== 'none' && Math.abs(info.w / info.h - w / h) > 0.02) no('a picture whose shape is not its box\'s');
     const m = ctm(el), mk = none(cs.mask) ? null : maskImage(doc, cs.mask), clip = none(cs.clipPath) ? null : clipSteps(doc, cs.clipPath);
@@ -251,7 +251,7 @@ export function svgPdf(svg: SVGSVGElement, alpha: number, kit: TypeKit, why?: (w
     }
     out.ops.push(pdf((g) => {
       const alphaPx = mk ? alphaOf(doc, mk) : null;
-      if (mk && !alphaPx) throw new Error('a figure\'s mask could not be read');
+      if (mk && !alphaPx) throw new Error('a figure\'s mask couldn\u2019t be read');
       g.save(); g.transform(m.a, m.b, m.c, m.d, m.e, m.f);
       if (clip) { trace(g, clip); g.clip(); }
       g.globalAlpha = a;

@@ -182,8 +182,8 @@ export const BOOK_WORDS = {
   figure: (c: number, of: number, talk: string, n: number, figs: number) => `Chapter ${c} of ${of}, ${talk}: figure ${n} of ${figs}`,
   laying: 'Laying out the chapters',
   failed: 'The book couldn’t be made',
-  noPdf: 'The PDF could not be made on this device. Print each talk’s notes from the menu instead.',
-  left: (talks: string) => `Left out, its notes could not be made: ${talks}`,
+  noPdf: 'The PDF couldn’t be made on this device. Print each talk’s notes from the menu instead.',
+  left: (talks: string) => `Left out, its notes couldn’t be made: ${talks}`,
 } as const;
 
 /** The Complete Book (?notes=book-core, ?notes=book): each chapter one talk's notes made by the very steps a talk's own notes are made by on this page: its figures by the same walk in the same

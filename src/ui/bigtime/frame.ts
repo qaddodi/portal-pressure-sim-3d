@@ -4,6 +4,7 @@ import type { ChartCtx } from '../charts/Chart.tsx';
 import { contrast, type Rgba } from '../charts/colour.ts';
 import { measure } from '../charts/measure.ts';
 import { pen, type Frame, type Shape } from '../charts/scene.ts';
+import { pushSlab } from '../charts/slab.ts';
 import { M as SHELL } from '../shell/metrics.ts';
 import type { Palette } from '../charts/palette.ts';
 import { HVPG_CUTS } from '../../engine/hales/portal/pressure-cuts.js';
@@ -795,8 +796,8 @@ export function stripFrame(inp: BigIn, c: ChartCtx, lead: { L: number; R: number
   let a = X(inp.win[0]), b = X(inp.win[1]);
   if (b - a < STRIP_MIN_PX) { const m = (a + b) / 2; a = Math.max(L, Math.min(W - R - STRIP_MIN_PX, m - STRIP_MIN_PX / 2)); b = a + STRIP_MIN_PX; }
   const shade = pal.alpha(pal.tok('surface'), 0.62);
-  if (a > L) shapes.push({ k: 'rect', x: L, y: 0, w: a - L, h: H, fill: shade });
-  if (b < W - R) shapes.push({ k: 'rect', x: b, y: 0, w: W - R - b, h: H, fill: shade });
+  // (the two shaded ends are one slab with the strip's rounded outer corners, never a rectangle with square ones: his rule, 13 Dec)
+  pushSlab(shapes, [...(a > L ? [{ k: 'rect' as const, x: L, y: 0, w: a - L, h: H, fill: shade }] : []), ...(b < W - R ? [{ k: 'rect' as const, x: b, y: 0, w: W - R - b, h: H, fill: shade }] : [])]);
   shapes.push({ k: 'line', x1: a, y1: 0.5, x2: b, y2: 0.5, pen: pen(pal.alpha(pal.tok('text-3'), 0.6), 1) }, { k: 'line', x1: a, y1: H - 0.5, x2: b, y2: H - 0.5, pen: pen(pal.alpha(pal.tok('text-3'), 0.6), 1) });
   // (the one grip of the controls system, surface/gesture.ts gripReach: 6 x 24 drawn, half the tap size taken either side)
   for (const x of [a, b]) shapes.push({ k: 'rect', x: x - GRIP_W / 2, y: H / 2 - GRIP_H / 2, w: GRIP_W, h: GRIP_H, r: GRIP_W / 2, fill: pal.alpha(pal.tok('text-2'), 0.85) });

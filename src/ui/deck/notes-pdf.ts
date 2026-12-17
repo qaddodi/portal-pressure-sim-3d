@@ -121,7 +121,7 @@ export async function notesPdf(
         for (const w of report.asPicture ?? []) total.why.add(w);
         total.sheets++; total.letters += report.letters; total.drawn += report.drawn; total.lost += report.lost ?? 0; total.failed += report.failed ?? 0;
         if (!report.ok) throw new Error(`page ${i + 1}${at}: ${report.reasons.join('; ')}`);
-        if (draw.warnings.has('a picture could not be read')) throw new Error(`page ${i + 1}${at}: a figure's picture could not be read`);
+        if (draw.warnings.has('a picture couldn\u2019t be read')) throw new Error(`page ${i + 1}${at}: a figure's picture could not be read`);
         const box = readBox(sheets[i]!);
         if (box.width < 100 || box.height < 100) throw new Error(`page ${i + 1}${at} has no size`);
         pages.push(await addPage(pdf, pagesId, draw, { jpeg: (px) => jpegOfPixels(doc, px), turn }));

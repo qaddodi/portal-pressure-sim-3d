@@ -358,7 +358,7 @@ function figureImage(s: Sink, svg: Element, box: DOMRect, css: string): { img: H
   s.pics.push(img);
   s.imgs.push(new Promise<void>((ok) => {
     img.onload = () => { ok(); };
-    img.onerror = () => { s.warnings.push('a figure could not be drawn as a picture'); ok(); };
+    img.onerror = () => { s.warnings.push('a figure couldn\u2019t be drawn as a picture'); ok(); };
   }));
   img.src = `data:image/svg+xml;base64,${base64(new TextEncoder().encode(text))}`;
   return { img };
@@ -424,7 +424,7 @@ function* child(s: Sink, ce: HTMLElement, a: number, fontCss: string, hidden: bo
     const ccs = readStyle(ce), b = readBox(ce);
     if (ccs.display !== 'none' && ccs.visibility !== 'hidden' && b.width > 0) {
       s.figures++; s.figuresDrawn++; s.figBoxes.push(b);
-      s.ops.push((g) => { g.globalAlpha = a; try { g.drawImage(ce as HTMLImageElement, b.left, b.top, b.width, b.height); } catch { s.warnings.push(`a <${name}> could not be drawn`); } });
+      s.ops.push((g) => { g.globalAlpha = a; try { g.drawImage(ce as HTMLImageElement, b.left, b.top, b.width, b.height); } catch { s.warnings.push(`a <${name}> couldn\u2019t be drawn`); } });
     }
     return;
   }
@@ -567,7 +567,7 @@ export async function paintSheet(sheet: HTMLElement, o: { scale: number; fontCss
   letGo(s);
   const reasons: string[] = [];
   if (s.letters && s.drawn / s.letters < 0.98) reasons.push(`only ${s.drawn} of ${s.letters} letters of the page were found a box to be drawn in`);
-  if (s.figuresDrawn < s.figures) reasons.push(`${s.figures - s.figuresDrawn} of ${s.figures} figures could not be drawn`);
+  if (s.figuresDrawn < s.figures) reasons.push(`${s.figures - s.figuresDrawn} of ${s.figures} figures couldn\u2019t be drawn`);
   if (missing.length) reasons.push(`the page's fonts were not loaded for ${missing.slice(0, 2).join('; ')}`);
   // (the check against the page's own lines of words: each line the layout holds has ink where it lies)
   const pick = s.lines.filter((l) => l.width > 6 && l.height > 4);
@@ -607,7 +607,7 @@ export async function paintSheetPdf(
   letGo(s);
   const reasons: string[] = [];
   if (s.letters && s.drawn / s.letters < PDF_LETTERS_FOUND) reasons.push(`only ${s.drawn} of ${s.letters} letters of the page were found a box to be drawn in`);
-  if (s.figuresDrawn < s.figures) reasons.push(`${s.figures - s.figuresDrawn} of ${s.figures} figures could not be drawn`);
+  if (s.figuresDrawn < s.figures) reasons.push(`${s.figures - s.figuresDrawn} of ${s.figures} figures couldn\u2019t be drawn`);
   // (a step that threw left its letters or figure out of the page, and a page with something left out is not written: the reader would find the letters missing)
   if (failed) {
     reasons.push(`${failed} drawing step${failed === 1 ? '' : 's'} failed (${s.warnings.find((w) => w.startsWith('a drawing step failed')) ?? ''})`);

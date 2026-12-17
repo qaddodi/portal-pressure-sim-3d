@@ -25,7 +25,8 @@ const pos = (g: BufferGeometry) => g.getAttribute('position').array as Float32Ar
 /** A layer on the baked organs with its liver at cirrhosis `c`, settled (the scarred liver's ease waits for its texture, which is laid a few ms a step). */
 function settle(l: InstanceType<typeof OrganLayer>, c: number): void {
   l.setBody(targetsFor(c), true);
-  for (let i = 0, now = 0; i < 400; i++) { now += 16; l.update(now); if (l.liverShown.cirrhosis === c) break; }
+  // (the texture is laid 3 ms of wall time a frame (NOD_STEP_MS), so a frame count that fits one machine is short on a slower one: 322 to 421 frames here, a cap of 400 failed the nightly; step until it is laid, the cap only stops an endless loop)
+  for (let i = 0, now = 0; i < 20000; i++) { now += 16; l.update(now); if (l.liverShown.cirrhosis === c) break; }
   assert.equal(l.liverShown.cirrhosis, c, 'the liver reached its cirrhosis');
 }
 /** The shape one patient's liver must have: a LiverShape of its own on a private copy of the baked liver. */

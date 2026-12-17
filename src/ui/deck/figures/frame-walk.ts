@@ -57,5 +57,5 @@ export function runNotesFrame(): void {
       }).catch((err: unknown) => post({ nf: 'failed', why: String((err as Error)?.message ?? err) })).finally(() => { running = false; });
     }
   });
-  void untilUp().then((up) => post(up ? { nf: 'hello' } : { nf: 'failed', why: 'the app did not start in the frame' }));
+  void untilUp().then((up) => post(up ? { nf: 'hello' } : { nf: 'failed', why: 'the app didn\u2019t start in the frame' }));
 }

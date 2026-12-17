@@ -14,6 +14,16 @@ import { WORDING } from '../src/ui/debug/selfcheck/rules-wording.ts';
 const SOURCE_RULES = WORDING.filter((w) => !['wording-em-dash', 'wording-no-number', 'wording-open-token'].includes(w.id));
 /** Where a rule does not apply: the trial summaries report what a trial found ("did not prevent"), the search keywords carry the British spellings on purpose so a UK reader finds the row. */
 const ALLOWED = (id: string, f: string): boolean => (id === 'wording-could-not' && /\/charts\/trial\//.test(f)) || (id === 'wording-british' && /\/search\/commands\.ts$/.test(f));
+/** A literal's text with its `${...}` holes (an identifier such as `colour` is code) and its `/* ... *\/` comments taken out. */
+const wordsOf = (t: string): string => {
+  let out = '', depth = 0;
+  for (let i = 0; i < t.length; i++) {
+    if (depth === 0 && t[i] === '$' && t[i + 1] === '{') { depth = 1; i++; continue; }
+    if (depth > 0) { if (t[i] === '{') depth++; else if (t[i] === '}') depth--; if (depth === 0) out += ' '; continue; }
+    out += t[i];
+  }
+  return out.replace(/\/\*[\s\S]*?\*\//g, ' ');
+};
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 test('no learner-facing string breaks the word rules (lay words, British spelling, "could not", Pre-emptive, Child-Pugh with a hyphen)', () => {
@@ -25,7 +35,8 @@ test('no learner-facing string breaks the word rules (lay words, British spellin
       if (/^[a-z0-9-]+$/.test(l.text) || l.text.startsWith('[')) continue;   // (a class name, a key, a console tag)
       const lineText = readFileSync(f, 'utf8').split('\n')[l.line - 1] ?? '';
       if (/console\.(warn|error|log)|new Error\(/.test(lineText)) continue;   // (a note to the developer, not to the learner)
-      for (const w of SOURCE_RULES) if (w.re.test(l.text) && !ALLOWED(w.id, f)) hits.push(`${f.slice(ROOT.length)}:${l.line}  ${w.id}: "${l.text.slice(0, 80)}"`);
+      const said = wordsOf(l.text);   // (what a learner reads: the holes of a template and the comments of a style sheet in it are code, not words)
+      for (const w of SOURCE_RULES) if (w.re.test(said) && !ALLOWED(w.id, f)) hits.push(`${f.slice(ROOT.length)}:${l.line}  ${w.id}: "${l.text.slice(0, 80)}"`);
     }
   }
   assert.deepEqual(hits, [], `${hits.length} learner strings break a word rule (rewrite them; the rules are in src/ui/debug/selfcheck/rules-wording.ts)`);
@@ -43,4 +54,9 @@ test('the rules catch what the review found', () => {
   assert.ok(say('The model could not calculate this right now.').includes('wording-could-not'));
   assert.ok(say('red wale signs on the varix').includes('wording-red-wale'));
   assert.deepEqual(say('Tap or click any vessel.'), [], 'tap as a touch is fine');
+});
+
+test('the scan reads a learner\'s words, not a template\'s code', () => {
+  assert.equal(wordsOf('vessels colored by ${COLOUR[lens] ?? k.name}: ${list(a.map((s) => s.colour))}').replace(/\s+/g, ' '), 'vessels colored by : ');
+  assert.equal(wordsOf('a { color: red; /* a colour comment */ } b').replace(/\s+/g, ' '), 'a { color: red; } b');
 });

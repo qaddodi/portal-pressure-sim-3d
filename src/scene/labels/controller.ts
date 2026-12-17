@@ -284,6 +284,7 @@ export class LabelController {
   private readonly at2 = new Vector3();
   private readonly pt = { x: 0, y: 0 };
   private readonly pt2 = { x: 0, y: 0 };
+  private readonly pa = { x: 0, y: 0 };
   private firstTick = true;
   private keySize: { w: number; h: number } | null = null;
   /** The room each drawn label has now (0 under a card or past the edge, 1 clear), eased over FADE.roomMs (2D roomFade). */
@@ -496,7 +497,13 @@ export class LabelController {
   }
 
   private anchorOf(m: Meta, u: number, out: Vector3): Vector3 | null {
-    return m.station.at(u, out);
+    const p = m.station.at(u, out), f = m.station.frameAt;
+    if (!p || !f) return p;
+    // (a name on its organ, the atrium's on the heart, with that organ off the picture stands on the node the frame keeps)
+    const a = this.deps.project(p, this.pa), v = this.deps.view();
+    const off = a.x < v.x0 || a.x > v.x1 || a.y < v.y0 || a.y > v.y1;
+    if (Number.isFinite(a.x) && Number.isFinite(a.y) && off) return out.set(f[0], f[1], f[2]);
+    return p;
   }
 
   /** Advance one frame (the clock's `tags` phase). Returns true while labels still need frames (fading, crossing, or waiting to come back). */

@@ -185,7 +185,7 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
   // (the renderer is set to the picture's ratio once, at the first figure, and kept there for the walk: no resize down and back up, and no second full draw, per figure.
   // walkInApp puts the resting ratio back once, when it ends; the sheet covers the page, so its picture is never seen at the other size)
   const shot = figureShot.take(ratio, { keepSize: true, restore: false });
-  if (!shot) return { why: 'the figure could not be drawn' };
+  if (!shot) return { why: 'the figure couldn\u2019t be drawn' };
   let room = roomOf(shot.css, useUi.getState().boxes.free);
   const k = shot.canvas.width / shot.css.w;
   // (the artery the scene drew in the room, read as the picture was drawn: a printed scale key names it, handout.ts figKeyHTML)
@@ -227,7 +227,7 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
       : undefined;
     if (faults.length) console.warn(`[notes] ${id}: ${faults.join('; ')}`);
     const blob = await new Promise<Blob | null>((ok) => out.toBlob(ok, 'image/jpeg', quality));
-    if (!blob) return { why: 'the figure could not be encoded' };
+    if (!blob) return { why: 'the figure couldn\u2019t be encoded' };
     const picture = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
     const words = figureWords(items, room);
     const { island: _cut, soft: _soft, field: _field, feather: _feather, ...kept } = wrap ?? { island: undefined, soft: undefined };

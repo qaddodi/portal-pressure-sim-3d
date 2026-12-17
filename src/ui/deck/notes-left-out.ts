@@ -28,7 +28,7 @@ export const reasonOf = (e: unknown): string => String((e as Error)?.message ?? 
 /** The words of the page that names what was left out. */
 export const LEFT_OUT_WORDS = {
   title: 'Left out of this book',
-  lead: 'The notes of these talks could not be made into pages, so they are not in this book. Print each talk\'s own notes from its menu to try again.',
+  lead: 'The notes of these talks couldn’t be made into pages, so they are not in this book. Print each talk\'s own notes from its menu to try again.',
 } as const;
 
 const PAGE = { left: 0, top: 0, width: 816, height: 1056 } as const, MARGIN = 72;

@@ -139,7 +139,7 @@ test('the abdomen is a drawing of the belly: its outline stays in its box, the f
   assert.deepEqual(ab.below(pts, 201), [], 'a level under the belly holds none');
   const v = abView({ ascites: { volume: 5900, grade: 3, iap: 14, ratePerDay: 0, totalProtein: 1.2, albumin: 1.0 } }, { albumin: 3 }, null, null)!;
   const svg = fsvg(ab.abdomenFrame(v, paperPalette(paletteOf('light'))), 'ab1');
-  assert.match(svg, /data-caption="Abdomen with ascites: the fluid fills the belly/);
+  assert.match(svg, /data-caption="Abdomen with ascites: the fluid fills the abdomen/);
   assert.match(svg, /5\.9 L/);
   assert.match(svg, />mmHg</, 'the pressure scale is drawn beside it');
   assert.doesNotMatch(ab.abdomenCaption(v), /\b(card|tile|button|slider|tap|dial|slide|model)\b/i, 'textbook words');

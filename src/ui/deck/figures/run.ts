@@ -25,7 +25,7 @@ export const FIG_WORDS = {
   progress: (n: number, of: number) => `Figure ${n} of ${of}`,
   done: (n: number, of: number) => (n === of ? `All ${of} figures are drawn.` : `${n} of ${of} figures are drawn; the others print without a picture.`),
   none: 'This talk has no figures to draw.',
-  failed: 'The figures could not be drawn on this device. The notes print without them.',
+  failed: 'The figures couldn’t be drawn on this device. The notes print without them.',
   stopping: 'Putting the app back as it was…',
   laying: 'Laying out the notes',
   open: 'Open the notes',

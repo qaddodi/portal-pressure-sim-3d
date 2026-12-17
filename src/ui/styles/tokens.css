@@ -146,7 +146,7 @@
   /* colour Doppler (both themes): variance map laminar to turbulent, the spectrum's bright end (toward and away: theme-tokens.js, dop-toward and dop-away) */
   /* pure inks: shadows, glass edges and sheens take these with an alpha (rgb(var(--black-rgb) / .2)) */
   --white: #FFFFFF; --black: #000000; --white-rgb: 255 255 255; --black-rgb: 0 0 0; --night-rgb: 20 22 30;
-  --albumin-line: rgba(120, 64, 0, .5); --pz-hepatocyte: #C58B5C;
+  --pz-hepatocyte: #C58B5C;
   /* timeline time-lapse, and a wrong answer in the exam review */
   --lapse: var(--text); --lapse-ink: var(--text);
   /* catheter's contact shadow (the device materials, --dev-*, are per look: src/ui/theme-tokens.js), FibroScan probe, Doppler mode chips */
