@@ -100,3 +100,30 @@ test('a trial card cut at a row draws its labelled lines on the first slide and 
   const cut = Object.values(CUTS).flatMap((c) => Object.entries(c ?? {})).find(([, c]) => c.tools?.some((x) => x.kind === 'trial' && x.only));
   assert.ok(cut, 'some screen cuts a trial card at a row');
 });
+
+// (17 Dec, Ascites 6 and 7, Tipping 5: the fluid card is cut at a row onto two slides, the forces across the wall and then the day's rows; the criteria card's rows are shared out, each part its own rows)
+test('a fluid card cut at a row draws the forces on the first slide and the day on the second, and a criteria card shares its rows', async () => {
+  const { fluidFrame } = await import('../src/ui/charts/fluid/frame.ts');
+  const { fluidOf } = await import('../src/ui/charts/fluid/model.ts');
+  const { ctxOf } = await import('./charts-helpers.ts');
+  const f = fluidOf({ hepLymph: 3.2, splLymph: 1.6, lymphCap: 4, lymphOver: 0.8, lymphBack: 0.3, lymphNet: 0.5 })!;
+  const pic = 25 * (3.8 / 4), pii = 0.9 * 0.6 * pic;
+  const forces = { pc: 15.2, pi: 5, out: 10.2, sigma: 0.4, pic, pii, pull: 0.4 * (pic - pii), sin: 18.4, cv: 7.8 };
+  const draw = (only?: 'forces' | 'day') => fluidFrame(f, forces, ctxOf('light', 354), { window: true, forces: true, only });
+  const words = (fr: ReturnType<typeof draw>) => fr.shapes.flatMap((s) => (s.k === 'text' ? [s.s] : []));
+  const [all, wall, day] = [draw(), draw('forces'), draw('day')];
+  assert.ok(words(wall).includes('Net filtration') && !words(wall).includes('Lymph formed'), 'the first half: the wall, no day rows');
+  assert.ok(words(day).includes('Lymph formed') && !words(day).includes('Net filtration'), 'the second half: the day rows, no wall');
+  for (const x of words(all)) assert.ok(words(wall).includes(x) || words(day).includes(x), `"${x}" is drawn on one of the two halves`);
+  assert.ok(wall.h < all.h && day.h < all.h && wall.h + day.h >= all.h - 24, 'the halves are shorter than the card and together as tall as it');
+  // (every cut that names a fluid or criteria card names all of it: both halves, or rows that run from 0 to the end with no gap)
+  for (const cuts of Object.values(CUTS)) for (const c of Object.values(cuts ?? {})) {
+    if (c.tools?.[0]?.kind === 'fluid') assert.deepEqual(c.tools.map((t) => (t.kind === 'fluid' ? t.only : '')), ['forces', 'day']);
+    if (c.tools?.[0]?.kind === 'criteria') {
+      const spans = c.tools.flatMap((t) => (t.kind === 'criteria' ? [t.span] : []));
+      assert.equal(spans[0]![0], 0);
+      spans.forEach((sp, i) => i && assert.equal(sp[0], spans[i - 1]![1], 'no row is dropped or shown twice'));
+    }
+  }
+  assert.ok(!isBare({ kind: 'fluid', only: 'forces' }) && isBare({ kind: 'fluid', only: 'day', bare: true }) && isBare({ kind: 'trial', id: 'x', only: 'result' }));
+});

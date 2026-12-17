@@ -1,0 +1,9 @@
+# The fluid card and the criteria card split per screen instead of shrinking (Claude, thread "Split Ascites fluid and Tipping cards")
+
+Logged: 17 Dec 2026 9:50 AM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** on an iPhone the Ascites fluid card (Where 6, Where-sin 7, Diuretics, Lymph, Circulation Wall) stood 391 to 409 px tall and the Tipping criteria cards (Tipping 5 and 6, Tips-complete Beyond) 357 to 416 px, so the words beside them had 220 to 265 px and either shrank or could not be split (one sentence a part was still too tall).
+**Fix:** the split table can now cut these two cards at a row, as it already cut a trial: the fluid card into its two halves (the forces across the sinusoid wall, then the day's rows: `FluidCard only`), the criteria card's rows into two or three parts (`CriteriaCard span`; lead and rule on the first part, verdict on the last). A slide with one sentence leaves its last part bare (title and card, no words: `bare`, `isBare`). `scripts/gen-screen-cuts.mjs` draws the fluid halves in node and shares the criteria rows by the lines each takes, with 6 px of margin for these two cards (Lymph stood 6 px past the model on 440 x 736). Root cause: only the trial card could be cut at a row.
+Walked headless (no GPU) at 402 x 874 and 440 x 736, Ascites, Circulation, Tipping, Tips-complete, Ten-years, Variceal bleed, Lobule: none of these slides sets a zoom (`--pz-fit`) any more. Still zoomed in those talks, not these two cards: Ascites Walls, LVP, Tips-complete Reduce/Waist/Cost, Choose-treatment Menu, Tipping Check, Variceal bleed Bridge (the other thread's list).
+**To test:** `node --test tests/screen-cuts.test.ts tests/criteria-met-ink.test.ts`; on iPhone open Ascites "Why is ascites uncommon in schistosomiasis?" (the wall, then Next: the day rows), Ascites Diuretics, and Tipping "No long-term antibiotic": each part at full size, no zoom.
