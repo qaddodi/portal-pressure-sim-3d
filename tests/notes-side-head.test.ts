@@ -41,3 +41,8 @@ test('the headUp knob is a knob, and some version of a sheet stands a plate titl
   assert.ok(KNOB_NAMES.includes('headUp'));
   assert.ok(TRIES.some((t) => t.headUp === true));
 });
+
+test('the tableWaits knob is a knob, and some version of a sheet lets a lab table wait for the next column while the words fill the foot', () => {
+  assert.ok(KNOB_NAMES.includes('tableWaits'));
+  assert.ok(TRIES.some((t) => t.tableWaits === true));
+});

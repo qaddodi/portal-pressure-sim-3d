@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COLL_TRACT_EASE, COLL_TRACT_REACH, collagenKeep } from '../src/scene/lobule/collagen-edge.ts';
 import { PLATE_BOX } from '../src/scene/lobule/plate.ts';
-import { CUT_PX, ISLAND_W, bakedAlpha, groundFaults, islandAlpha, islandSoft, onPaper, paperAlpha, stainCut, upsample, type Rgb } from '../src/ui/deck/figures/wrap.ts';
+import { CUT_PX, ISLAND_W, bakedAlpha, collagenKeep as collarWeight, groundFaults, islandAlpha, islandSoft, onPaper, paperAlpha, stainCut, upsample, type Rgb } from '../src/ui/deck/figures/wrap.ts';
 
 const GROUND: Rgb = [244, 240, 232];
 type Px = { data: Uint8ClampedArray; w: number; h: number };
@@ -77,6 +77,26 @@ test('an island is cut at the full size of the picture with an edge about CUT_PX
   assert.ok(a[row + Math.round(w / 2)]! > 0.999, 'the middle is kept');
   assert.ok(a[row + Math.round(w / 2 + 109 * scale)]! < 0.001, 'the glow round it is paper');
   assert.ok(a[0]! < 0.001 && a[w * h - 1]! < 0.001, 'the corners of the frame are paper');
+});
+
+// A tract's pale collar lies partly outside the strong ink's shape: the cut kept only what crossed CORE_INK, so its fibre ends were chopped in a ragged edge (owner, 17 Dec, Treatment Fig. 16: "the fibrosis looks like shit (the cropping").
+test('a tract collar past the island keeps its whole weave and its faded fibre ends, while a grey-brown streak goes to paper', () => {
+  const x0 = cx - 100, tan = (a: number): Rgb => [0, 1, 2].map((c) => Math.round(GROUND[c]! + ([210, 184, 140][c]! - GROUND[c]!) * a)) as unknown as Rgb;
+  const pic = picture(W, H, (x, y) => {
+    const d = Math.hypot(x - cx, y - cy);
+    if (d < 100) return (Math.floor(x / 12) + Math.floor(y / 12)) % 2 ? [90, 120, 220] : [230, 150, 140];
+    const e = Math.hypot(x - (x0 - 20), y - cy);
+    if (e < 22) return tan(0.55);
+    if (e < 34) return tan(0.55 * (34 - e) / 12);
+    if (y > cy + 60 && y < cy + 80 && x < x0 - 60) return [216, 198, 188];
+    if (y < 40) return [0, 1, 2].map((c) => Math.round(GROUND[c]! * 0.88)) as unknown as Rgb;
+    return null;
+  });
+  const soft = islandSoft(pic, GROUND)!, keep = collarWeight(pic, GROUND);
+  const a = bakedAlpha({ data: soft, w: W, h: H }, W, H, 0, keep), at = (x: number, y: number): number => a[Math.round(y) * W + Math.round(x)]!;
+  assert.ok(at(x0 - 20, cy) > 0.99 && at(x0 - 38, cy) > 0.99, 'the collar body is kept');
+  assert.ok(at(x0 - 20 - 30, cy) > 0.9, 'a faded fibre end is kept, not cut at the island line');
+  assert.ok(at(x0 - 90, cy + 70) < 0.05 && at(60, 20) < 0.05, 'the stage\'s grey-brown streak and its darker shading are paper');
 });
 
 test('a figure with no island wears the fade at its own frame alone, and upsample holds a flat field flat', () => {

@@ -612,9 +612,10 @@ const share = (text: string, n: number, i: number): string => pageOf(sentences(t
 
 /** Do a cut slide's compare buttons stand on every part? Only a row where every button that changes the model has words of its own (or names a slide whose words it takes): a button that
  *  speaks the slide's own words would stand beside a share that names another treatment (tests/compare-words-name-own.test.ts). Any other row stands on the last part, as before. */
-export function buttonsOnEveryPart(s: { compare?: unknown }): boolean {
+export function buttonsOnEveryPart(s: { compare?: unknown }, apart = false): boolean {
   const opts = Array.isArray(s.compare) ? (s.compare as Loose[]) : [];
-  return opts.some((o) => typeof o?.line === 'string') && opts.every((o) => o?.own || o?.lens || o?.gate || o?.tool || typeof o?.line === 'string' || typeof o?.slide === 'string');
+  const says = (o: Loose) => typeof o?.line === 'string' || (apart && typeof o?.slide === 'string');
+  return opts.some(says) && opts.every((o) => o?.own || o?.lens || o?.gate || o?.tool || typeof o?.line === 'string' || typeof o?.slide === 'string');
 }
 
 /** Part `i` of `n` of a button's words: its sentences shared out as the slide's are, each part with at least one (a button with fewer sentences than the slide has parts says its
@@ -668,18 +669,20 @@ export function amendSplitPages(
       const parts = toolParts.get(`${c.id}/${s.id}`), partTool = parts?.length === n ? parts[i] : undefined;
       const eachOwn = !ownTool && !partTool && each.has(`${c.id}/${s.id}`) ? eachTool((s as Loose).tool, i) : null;
       // (a part's own card from the cut: the slide's tool with that trial, and the rows it draws)
-      if (partTool) p.tool = { ...((s as Loose).tool as object), ...partTool, ...('only' in partTool && partTool.only ? {} : { only: undefined }) };
+      if (partTool && partTool.kind !== 'card') p.tool = { ...((s as Loose).tool as object), ...partTool, ...('only' in partTool && partTool.only ? {} : { only: undefined }) };
       if (p.tool && partTool && 'bare' in partTool) delete p.tool.bare;
       else if (ownTool ?? eachOwn) p.tool = { ...(ownTool ?? eachOwn)! };
-      if (p.tool && 'ids' in p.tool && partTool) delete p.tool.ids;
+      if (p.tool && 'ids' in p.tool && partTool && partTool.kind !== 'card') delete p.tool.ids;
+      // (a card that stands whole on a part of its own: the caveat and the source stay under the words, the card's part has its title and buttons, the words of each button on the parts before it)
+      const apart = parts?.length === n && parts[n - 1]!.kind === 'card';
       for (const k of FIRST) if (i > 0) delete p[k];
       // (the words first, the data card with the last of them: an earlier part shows no data card, and holds none over from the slide before it, ui/cards/keep.ts; it keeps the card's
       //  fields, so its patient's step is the slide's own, hp/numbers.ts stepOf)
       if (i < n - 1 && cardLast.has(`${c.id}/${s.id}`)) p.cardLater = true;
       // (the procedure's graph is drawn from the procedure it follows: a later part names it in `follows`, where it is read to draw, and not in `procedure`, where it would play again)
       if (i > 0 && typeof (s as Loose).procedure === 'string') p.follows = (s as Loose).procedure;
-      if (i < n - 1) for (const k of LAST) delete p[k];
-      if (i < n - 1 && !buttonsOnEveryPart(s as Loose)) { delete p.compare; delete p.compareNoun; }
+      for (const k of LAST) if (i !== (apart && (k === 'caveat' || k === 'cite') ? n - 2 : n - 1) && (i < n - 1 || apart)) delete p[k];
+      if (i < n - 1 && !buttonsOnEveryPart(s as Loose, apart)) { delete p.compare; delete p.compareNoun; }
       if (rows) {
         // (a summary table: the words stand on every slide, the rows are shared out, each part with the rows its own read against: partRowsOf)
         if (wordsFirst) {
@@ -693,10 +696,12 @@ export function amendSplitPages(
         if (typeof s.line === 'string') p.line = lead ? (lead.includes(i) ? share(s.line, lead.length, lead.indexOf(i)) : '') : share(s.line, n, i);
         // (the words ahead of a procedure's result stand on the slide that plays it, shared out the same way: ui/deck/step-words.ts)
         if (typeof s.lineAhead === 'string' && i === 0) p.lineAhead = share(s.lineAhead, n, 0);
-        // (every part's buttons say that part's share of their words: the copied deck's row, a beta-blocker row's own lines, or a built row)
-        if (Array.isArray(p.compare) && buttonsOnEveryPart(s as Loose)) p.compare = p.compare.map((o: Loose) => (o && typeof o === 'object' ? partWords(o, ref, n, i) : o));
+        // (every part's buttons say that part's share of their words, over the parts that have words, none on a part that carries the card alone)
+        const at = lead ? lead.indexOf(i) : i, of = lead ? lead.length : n;
+        const buttonWords = (o: Loose) => (at < 0 && !o.own ? { ...o, line: '' } : partWords(o, ref, of, Math.max(0, at)));
+        if (Array.isArray(p.compare) && buttonsOnEveryPart(s as Loose, apart)) p.compare = p.compare.map((o: Loose) => (o && typeof o === 'object' ? buttonWords(o) : o));
         if (Array.isArray(p.responseLines)) p.responseLines = p.responseLines.map((l: unknown) => (typeof l === 'string' ? partShare(l, n, i) : l));
-        if (i === n - 1 && p.controls?.compare?.opts) p.controls.compare.opts = p.controls.compare.opts.map((o: Loose) => partWords(o, ref, n, i));
+        if (i === n - 1 && p.controls?.compare?.opts) p.controls.compare.opts = p.controls.compare.opts.map(buttonWords);
       }
       slides.push(p as CopiedSlide);
     }

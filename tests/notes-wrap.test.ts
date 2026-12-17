@@ -287,6 +287,17 @@ test('a named caption under a small figure is set at least CAP_MIN_MM wide, in a
   assert.equal(plateOf(rows, 1.25, room.w, 30, true, undefined, null, 4).capW, 0, 'a bled figure\'s caption is set in from its bled side');
 });
 
+test('a caption set across the plate (17 Dec, prehepatic p3 and p12) takes no room from the words: the float stack is the figure alone, and plateEls hands the caption back in its own row', () => {
+  const d = new Doc(), b = block(d, { fig: {} });
+  const rows = Array.from({ length: ROWS }, () => 0.5), room = roomOf(sheetBox());
+  const inside = plateOf(rows, 1.25, room.w, figShare(room.h), true), across = plateOf(rows, 1.25, room.w, figShare(room.h), true, undefined, null, 0, true);
+  assert.equal(across.steps.length, 1, 'the picture alone');
+  assert.ok(Math.abs(across.steps[0]!.h - across.figH) < 0.01, 'no caption line under it');
+  assert.ok(inside.steps.reduce((a, x) => a + x.h, 0) > across.steps[0]!.h, 'the caption beside the figure stood under it');
+  const g = plateEls(storyOf(asEl(b))!, across, undefined, undefined, undefined, 'text') as unknown as Record<string, El | null>;
+  assert.ok(g.cap && String(g.cap.className).includes('cap-row'), 'the caption row is its own element');
+});
+
 test('the notes\' CSS sets a caption as wide as its column under a figure narrower than it, and as wide as --cw under a plate\'s small figure', () => {
   assert.match(CSS, /\.cols:not\(\.lone\) \.col figure:is\(\.fig:not\(\.group\), \.pic\) > :is\(\.fig-key, \.pic-cap\) \{ width: var\(--colw/, 'a column figure\'s caption takes the column\'s width');
   assert.match(CSS, /\.plate-body\[data-cw\] \.fig > :not\(\.fig-pic\) \{ width: var\(--cw\)/, 'a plate\'s wider caption takes --cw');
@@ -1126,6 +1137,24 @@ test('the talk\'s wide table with no room left at a sheet\'s foot heads the next
   }
 });
 
+test('a wide algorithm with no room left at a sheet\'s foot heads the next sheet, and the next block\'s words fill the columns here (ten-years p12, 17 Dec)', () => {
+  for (const [name, box] of BOXES) for (const pre of [6, 12, 18, 24]) {
+    const d = new Doc();
+    d.lineChars = 60;
+    const algo = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'h2', '', 26), el(d, 'div', 'line-say', 56), el(d, 'figure', 'pic wide', 420)), el(d, 'div', 'say', 0, para(d, sentences(8))));
+    const full = notes(d, [block(d, { say: pre }), block(d, { say: 6 }), algo, block(d, { say: 40 }), block(d, { say: 40 })]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const sheets = sheetsOf(full), at = sheets.findIndex((sh) => all(sh).some((e) => e.matches('figure.pic.wide')));
+    if (at > 0) {
+      for (const c of regionsOf(sheets[at - 1]!).at(-1)!.children) {
+        const left = c.clientHeight - c.scrollHeight;
+        assert.ok(left < 150, `${name}, ${pre}: the sheet before the algorithm leaves ${Math.round(left)} px of a column blank`);
+      }
+    }
+    assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
+  }
+});
+
 /** A block whose figure is a group of two panels across (`aspect`, the group's width over its height), each naming things at their smallest so the group prints its names at 6.5 pt
  *  at `floorMm` wide; its heading's title is marked by its height (27). */
 const groupBlock = (d: Doc, aspect: number, floorMm: number, say: number): El => {
@@ -1280,21 +1309,20 @@ test('a figure\'s names face the margin, never the words: a plate sets its figur
   assert.equal(nameSide(asEl(svgWith(d0, []))), null, 'no names: no side');
   assert.equal(nameSide(asEl(svgWith(d0, named(d0, [600, 700, 20, 40, 60])))), 'l', 'more on the left: left, so most names face the margin');
   assert.ok(NAME_SIDE_RATIO >= 1, 'a side is where most of the names are');
-  for (const [name, box] of BOXES) for (const side of ['l', 'r'] as const) {
+  // (a block alone on its sheet: the page maker may stand a figure with no room for words as a centred hero, which has no words to face away from, so the rule is read where words stand beside it)
+  let beside = 0;
+  for (const [name, box] of BOXES) for (const side of ['l', 'r'] as const) for (const say of [10, 16, 22, 30]) {
     const d = new Doc();
-    const blocks = Array.from({ length: 6 }, (_, i) => {
-      const b = block(d, { fig: {}, say: 10 + 3 * i });
-      const svg = all(b).find((e) => e.tagName === 'svg' && e.getAttribute('data-wrap') != null)!;
-      svg.setAttribute('data-wrap-l', svg.getAttribute('data-wrap')!);
-      svg.append(...named(d, side === 'r' ? [620, 700, 660] : [10, 40, 80]));
-      return b;
-    });
-    const full = notes(d, blocks);
+    const b = block(d, { fig: {}, say });
+    const svg = all(b).find((e) => e.tagName === 'svg' && e.getAttribute('data-wrap') != null)!;
+    svg.setAttribute('data-wrap-l', svg.getAttribute('data-wrap')!);
+    svg.append(...named(d, side === 'r' ? [620, 700, 660] : [10, 40, 80]));
+    const full = notes(d, [b]);
     paginate(d as unknown as Document, asEl(full), { box });
-    const plates = sheetsOf(full).flatMap((s) => bandsOf(s).filter((b) => b.classList.contains('plate-band'))).flatMap((b) => b.children).filter((e) => e.classList.contains('plate') && !e.classList.contains('at-c'));
-    assert.ok(plates.length > 0, `${name}: blocks set as plates`);
-    for (const p of plates) assert.equal(p.classList.contains('at-r'), side === 'r', `${name}: names on the ${side === 'r' ? 'right' : 'left'}, a plate set its figure ${p.classList.contains('at-r') ? 'right' : 'left'}`);
+    const plates = sheetsOf(full).flatMap((s) => bandsOf(s).filter((x) => x.classList.contains('plate-band'))).flatMap((x) => x.children).filter((e) => e.classList.contains('plate') && !e.classList.contains('at-c'));
+    for (const p of plates) { beside++; assert.equal(p.classList.contains('at-r'), side === 'r', `${name}, say ${say}: names on the ${side === 'r' ? 'right' : 'left'}, a plate set its figure ${p.classList.contains('at-r') ? 'right' : 'left'}`); }
   }
+  assert.ok(beside > 0, 'some plate stands with words beside it');
 });
 
 test('the front matter on page 1: the objectives always there, after block 1 or under Fig. 1 or beside it, never ahead of block 1 in a column; the running order on page 1 or opening page 2; no name of the figure under 6.5 pt (design lead A4, 14 Dec)', async () => {
