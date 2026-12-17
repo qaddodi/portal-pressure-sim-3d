@@ -9,7 +9,7 @@ import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf, viewAt, lastSlideShot } from '../src/ui/deck/presenter-machine.ts';
 import { maxPages, sentences } from '../src/ui/cards/pages.ts';
 import { cardChars, overCeiling } from './card-words.ts';
-import { SPLIT_PAGES, partId, amendSplitPages, splitExtra, SPLIT_TITLES } from '../src/decks/overlay.ts';
+import { SPLIT_PAGES, partId, amendSplitPages, splitExtra, SPLIT_TITLES, buttonsOnEveryPart } from '../src/decks/overlay.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { AG_LOADERS } from '../src/decks/ag/raw.ts';
 import { HP_LOADERS } from '../src/decks/hp/raw.ts';
@@ -83,9 +83,9 @@ test('a slide cut by split-pages keeps every word: the parts say, in order, exac
     assert.deepEqual(now.slice(at, at + n).map((s) => s.id), parts.map((p) => p.id), `${key}: the parts are not in a row`);
     for (const [i, p] of parts.entries()) {
       for (const k of ['preset', 'params', 'action', 'days', 'lapse', 'procedure', 'question', 'vignette', 'eq']) if (i > 0) assert.equal(p[k] ?? undefined, undefined, `${key}: ${k} on part ${i + 1}`);
-      for (const k of ['caveat', 'cite', 'controls', 'whatIf']) if (i < n - 1) assert.equal(p[k] ?? undefined, undefined, `${key}: ${k} before the last part`);
+      for (const k of buttonsOnEveryPart(was) ? ['caveat', 'cite', 'controls', 'whatIf'] : ['caveat', 'cite', 'controls', 'whatIf', 'compare']) if (i < n - 1) assert.equal(p[k] ?? undefined, undefined, `${key}: ${k} before the last part`);
       // (the buttons stand on every part, each part saying its share of each button's words: his pick of 17 Dec)
-      if (Array.isArray(was.compare)) assert.deepEqual((p.compare as { label: string }[]).map((o) => o.label), (was.compare as { label: string }[]).map((o) => o.label), `${key}: the buttons on part ${i + 1}`);
+      if (buttonsOnEveryPart(was)) assert.deepEqual((p.compare as { label: string }[]).map((o) => o.label), (was.compare as { label: string }[]).map((o) => o.label), `${key}: the buttons on part ${i + 1}`);
       assert.equal(p.title, SPLIT_TITLES[`${deckId}/${p.id}`] ?? was.title, `${key}: one title, unless the part has its own (SPLIT_TITLES, C6)`);
       assert.equal(p.notes, was.notes, `${key}: the same notes`);
       assert.deepEqual(p.tool, parts[0]!.tool, `${key}: the same instrument`);

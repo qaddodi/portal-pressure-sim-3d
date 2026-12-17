@@ -16,7 +16,7 @@ export function partShown(deckId: string, slideId: string | null): void {
 function watch(): void {
   if (watching) return;
   watching = true;
-  useUi.subscribe((s, p) => {
+  useUi.subscribe((s, p) => {   // (lives for the page): one watcher, made at the first press
     if (s.pos === p.pos && s.deck === p.deck) return;
     const st = s.stops[s.pos.stop];
     partShown(s.deck?.id ?? '', s.deck && st?.kind === 'slide' ? st.slide.id : null);

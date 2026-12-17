@@ -604,6 +604,13 @@ type Loose = Record<string, any>;
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const share = (text: string, n: number, i: number): string => pageOf(sentences(text), n, i).join(' ');
 
+/** Do a cut slide's compare buttons stand on every part? Only a row where every button that changes the model has words of its own (or names a slide whose words it takes): a button that
+ *  speaks the slide's own words would stand beside a share that names another treatment (tests/compare-words-name-own.test.ts). Any other row stands on the last part, as before. */
+export function buttonsOnEveryPart(s: { compare?: unknown }): boolean {
+  const opts = Array.isArray(s.compare) ? (s.compare as Loose[]) : [];
+  return opts.some((o) => typeof o?.line === 'string') && opts.every((o) => o?.own || o?.lens || o?.gate || o?.tool || typeof o?.line === 'string' || typeof o?.slide === 'string');
+}
+
 /** Part `i` of `n` of a button's words: its sentences shared out as the slide's are, each part with at least one (a button with fewer sentences than the slide has parts says its
  *  nearest one again rather than leave a part with none of its words). */
 function partShare(text: string, n: number, i: number): string {
@@ -660,6 +667,7 @@ export function amendSplitPages(
       // (the procedure's graph is drawn from the procedure it follows: a later part names it in `follows`, where it is read to draw, and not in `procedure`, where it would play again)
       if (i > 0 && typeof (s as Loose).procedure === 'string') p.follows = (s as Loose).procedure;
       if (i < n - 1) for (const k of LAST) delete p[k];
+      if (i < n - 1 && !buttonsOnEveryPart(s as Loose)) { delete p.compare; delete p.compareNoun; }
       if (rows) {
         // (a summary table: the words stand on every slide, the rows are shared out, each part with the rows its own read against: partRowsOf)
         if (wordsFirst) {
@@ -674,7 +682,7 @@ export function amendSplitPages(
         // (the words ahead of a procedure's result stand on the slide that plays it, shared out the same way: ui/deck/step-words.ts)
         if (typeof s.lineAhead === 'string' && i === 0) p.lineAhead = share(s.lineAhead, n, 0);
         // (every part's buttons say that part's share of their words: the copied deck's row, a beta-blocker row's own lines, or a built row)
-        if (Array.isArray(p.compare)) p.compare = p.compare.map((o: Loose) => (o && typeof o === 'object' ? partWords(o, ref, n, i) : o));
+        if (Array.isArray(p.compare) && buttonsOnEveryPart(s as Loose)) p.compare = p.compare.map((o: Loose) => (o && typeof o === 'object' ? partWords(o, ref, n, i) : o));
         if (Array.isArray(p.responseLines)) p.responseLines = p.responseLines.map((l: unknown) => (typeof l === 'string' ? partShare(l, n, i) : l));
         if (i === n - 1 && p.controls?.compare?.opts) p.controls.compare.opts = p.controls.compare.opts.map((o: Loose) => partWords(o, ref, n, i));
       }
