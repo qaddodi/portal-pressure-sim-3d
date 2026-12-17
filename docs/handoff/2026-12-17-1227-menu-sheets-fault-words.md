@@ -1,0 +1,8 @@
+# menu-sheets-fault-words
+
+Logged: 17 Dec 2026 12:27 PM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** "Preparing the menu…" appeared on opening the menu, stayed for ever, and no menu opened after it (Mac app, 17 Dec). Every sheet, menu and dialog is one lazy chunk (ui/shell/Sheets.tsx, read by SheetsSlot). When that read fails after its three tries (a tab left open across deploys whose chunk is gone, a drop in the network) or never ends, SheetsSlot had no failure path: the wait cue stayed up, no words, no button, and every later tap asked the same failing read again.
+**Fix:** the cue and a hold (`holdSheets`, sheets-load.ts) start together. A failed read, or one still not in after 15 s, ends the cue and says so in the shell's toast with one button (Reload when a newer build may be out, Try again when offline or on a plain failure; back online it asks again by itself). Words come from the shared chunk problem (`sheetsFaultNote`, same wording as every other lazy part). Reproduced headless (vite dev, SwiftShader, the Sheets file blocked): before, the cue still stood at 22 s; after, it is gone at 6 s and the toast reads "The menu didn't load. Try again, or reload." Not proven: why his read failed. A stale tab after the day's ~30 deploys is the likely one; the built Sheets chunk itself imports fine (checked in a local vite build).
+**To test:** `node --test tests/wait-cue.test.ts`. On a device: reload the preview once; the menu opens as before. A tab left open across a deploy now says "A newer version is out. Reload to get it." instead of spinning.
