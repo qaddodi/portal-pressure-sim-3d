@@ -1,7 +1,8 @@
 # Working instructions for all coding agents (portal-pressure-sim-3d)
 
 **First, read `HANDOFF.md` at the repo root.** It is the running handoff for every agent (Claude, Codex, anyone): the rules in short form, where things stand,
-what is open, and the newest pushes. **Every push adds one dated line to its log (section 6)**: hash, what was wrong, how it was fixed, how to test, "pushed, not yet seen".
+what is open, and the newest pushes. **Every push adds one file to `docs/handoff/`** (`npm run handoff -- new <words>`; never edit HANDOFF.md for a push): what was wrong, how it was fixed,
+how to test, "pushed, not yet seen"; the commit that adds it is the push, so no hash is written and no second commit is needed. `npm run handoff -- list` shows the newest.
 
 The 3D cel-shaded rebuild of the portal pressure simulator. The owner is a hepatologist teaching US physicians and tests every change on iPhone, iPad and Mac.
 Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everything eases, plain words), `docs/look-and-feel.md` and `docs/slice-plan.md` first;
@@ -87,6 +88,10 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 - **Ratchets keep no number in a file** (13 Dec). A stylesheet may not gain a raw px corner or typed shadow, an off-scale space, a px size or off-ladder weight, an instrument class outside its folder or a Reduce Motion jump;
   a `.js`, `.copied.` or `.generated.` file may not gain a rule hit; a test file may not gain a raw-source grep; a file may not gain a raw width/height/orientation media query, an `!important`, an off-ladder weight or em size in code, or a chosen-state paint rule outside `src/ui/surface/`. Each is judged against the file's own version at the fork point with the integration branch
   (`scripts/fork-counts.mjs`, run by the lint): nothing is stored, nothing to lower, nothing to conflict on. A new file starts clean.
+- **Two rules that slow the growth** (17 Dec, his pick; both judged against the fork point, so old excess stands and only new growth fails):
+  a new guard for a bug is **one more `test(...)` case in the feature's existing test file**; a new `tests/**/*.test.ts` is for a new feature and starts with `// new-feature: <its folder or docs/approved sheet>` (`scripts/test-growth.mjs`, run by the lint).
+  A **comment says why in two lines**: a file may not have more comment lines past the second of a run than at the fork point (rule `comment-lines`, `scripts/comment-lines.mjs`, src/, tests/ and scripts/). The story of a fix goes in the commit message
+  and the push's `docs/handoff/` file; his ruling goes in `docs/decisions.md` (one line, dated) or the feature's sheet under `docs/approved/`, and the code keeps a one-clause why that names it. Shorten a long comment while you are in the file; do not purge old ones in a sweep.
 - **Duplicate code blocks** are judged the same way (`scripts/dup-blocks.mjs`: a file may not have more lines in copied blocks than at the fork point).
 - **Frozen allowances** (named exceptions and ceilings that are left in files): `tests/pop-allow.json`, `tests/snap-allow.json`, `tests/unreachable-allow.json`, `tests/contrast-baseline.json`, `tests/global-slow.json`, `tests/may-skip.json`, `tests/tap-size-baseline.json` and `tests/budgets.json`
   (every ceiling a test tolerates: read with `budgets(import.meta.url)` from `tests/budgets.ts`, never declared inline; `tests/budgets-not-inline.test.ts` fails on a `MAX`/`CEILING`/`CAP`/`BUDGET`/`LIMIT`/`PER_SLIDE`/`BASELINE`

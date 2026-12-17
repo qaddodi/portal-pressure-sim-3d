@@ -9,6 +9,8 @@ import { checkFrozen, skipGit } from './frozen.mjs';
 import { touchedLines, isTouched } from './touched-lines.mjs';
 import { forkContext, versus } from './fork-counts.mjs';
 import { TEXT_RATCHETS, countText } from './text-ratchets.mjs';
+import { commentJudged } from './comment-lines.mjs';
+import { newTestFileProblems } from './test-growth.mjs';
 import { checkDup } from './dup-blocks.mjs';
 import { reachability, judge as judgeReach, readAllowed } from './reachability.mjs';
 import { countGreps, judgeGreps, grepExempt } from './source-grep-ratchet.mjs';
@@ -138,7 +140,9 @@ for (const f of tracked.filter((x) => x.endsWith('.css') && x.startsWith('src/')
 // The stylesheet ratchets (rules raw-space, type-ladder, instrument-prefix; scripts/css-ratchets.mjs) and the Reduce Motion ratchet (rule reduced-motion-jump): a stylesheet may not gain a hit against the fork point.
 const ratchets = RATCHET_KEYS.map((k) => { const v = versus(fk, cssFiles, (list) => ratchetCounts(list)[k]); return { k, ...judgeRatchet(v.now, v.then) }; });
 // The text ratchets (scripts/text-ratchets.mjs): raw size media queries, !important, type written in code, chosen-state paint outside the surface parts. Same rule: no more than at the fork point.
-const textRatchets = TEXT_RATCHETS.map((r) => { const v = versus(fk, [...files, ...cssFiles], (list) => countText(r, list)); return { r, ...judgeRatchet(v.now, v.then) }; });
+// (the comment-lines ratchet also reads the tests and scripts this branch changed: only those are read, never the whole tree)
+const outsideSrc = fk.changed ? [...fk.changed.keys()].filter((p) => /^(tests|scripts)\//.test(p) && commentJudged(p) && existsSync(join(root, p))).map((path) => ({ path, text: readFileSync(join(root, path), 'utf8') })) : [];
+const textRatchets = TEXT_RATCHETS.map((r) => { const v = versus(fk, [...files, ...cssFiles, ...outsideSrc], (list) => countText(r, list)); return { r, ...judgeRatchet(v.now, v.then) }; });
 const rmVs = versus(fk, cssFiles, reducedMotionCounts);
 const rm = judgeReducedMotion(rmVs.now, rmVs.then);
 
@@ -148,6 +152,8 @@ for (const o of legacy.over) {
 }
 for (const o of shape.over) problems.push(`${o.kind === 'box-shadow' ? 'raw-shadow' : 'raw-radius'}: ${o.path} has ${o.count} raw ${o.kind} declaration(s), ${o.allowed} at the fork point (a corner is --r-control, --r-inner, --r-card or --r-pill; a shadow is a --shadow-* token, tokens.css)`);
 for (const r of ratchets) for (const o of r.over) problems.push(`${RATCHET_RULE[r.k]}: ${o.path}${o.kind ? ` ${o.kind}` : ''} has ${o.count}, ${o.allowed} at the fork point (${RATCHET_HINT[r.k]})`);
+// A new guard is one more case in the feature's own test file; a new test file is for a new feature and names it (scripts/test-growth.mjs).
+if (fk.changed) problems.push(...newTestFileProblems([...fk.changed].filter(([, old]) => old === null).map(([p]) => p), (p) => readFileSync(join(root, p), 'utf8'), (p) => existsSync(join(root, p))));
 for (const { r, over } of textRatchets) for (const o of over) problems.push(`${r.id}: ${o.path}${o.kind ? ` ${o.kind}` : ''} has ${o.count}, ${o.allowed} at the fork point (${r.hint})`);
 for (const o of rm.over) problems.push(`reduced-motion-jump: ${o.path} has ${o.count} transition(s) set to none or 0s inside a reduced-motion block, ${o.allowed} at the fork point (a fade is not motion: keep its time and remove only transform, translate, scale or rotate; a11y/motion.ts)`);
 for (const h of longTouched) problems.push(`long-line: ${h.path}:${h.line} is ${h.len} characters, over ${LONG_LINE} (a line you add or change: put the comment on its own line above the code, split the expression, or say \`lint-ok long-line: <why>\` on it)`);

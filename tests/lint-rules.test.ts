@@ -4,6 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits } from '../scripts/lint-rules.mjs';
+import { commentRuns, commentExcess, commentJudged } from '../scripts/comment-lines.mjs';
+import { newTestFileProblems } from '../scripts/test-growth.mjs';
+import { TEXT_RATCHETS, countText } from '../scripts/text-ratchets.mjs';
+import { judgeRatchet } from '../scripts/css-ratchets.mjs';
 
 type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
@@ -383,4 +387,42 @@ test('text-cloud: a text-shadow on the teaching card\'s words fails; elsewhere, 
 test('a comment that silences ESLint is found (the project has no ESLint: it guards nothing)', () => {
   assert.deepEqual(deadLintDirectives('a();\n// eslint-disable-next-line react-hooks/exhaustive-deps\nuseEffect(f, []);\nb(); // eslint-disable-line no-explicit-any\n/* eslint-disable */\n'), [2, 4, 5]);
   assert.deepEqual(deadLintDirectives("const s = 'not a directive: eslint-disable'; // lint-ok raw-time: why\n"), []);
+});
+
+// 17 Dec 2026, the two growth rules (docs/decisions.md): a comment says why in two lines, and a new guard is a case in an existing test file.
+const COMMENT = TEXT_RATCHETS.find((r) => r.id === 'comment-lines')!;
+const excess = (path: string, text: string): number => (countText(COMMENT, [{ path, text }]) as Record<string, number>)[path] ?? 0;
+
+test('comment-lines: only the lines of a comment run past the second count; code, trailing comments and short runs do not', () => {
+  assert.deepEqual(commentRuns('// a\n// b\n// c\ncode();\n// d\n\n// e\n// f\n// g\n// h'), [3, 1, 4]);
+  assert.equal(commentExcess('// a\n// b\n'), 0);
+  assert.equal(commentExcess('// a\n// b\n// c\n'), 1);
+  assert.equal(commentExcess('code(); // a long trailing comment\n// one\n// two\ncode(); // more\n'), 0);
+  assert.equal(commentExcess('/**\n * one\n * two\n * three\n */\nfn();'), 3);
+  assert.equal(commentExcess('/* a */\n/* b */ x();\n/* c */\n'), 0);
+  assert.equal(commentExcess('.a { }\n/* one\n   two */\n.b { }\n/* x */ .c { }\n'), 0);
+  assert.equal(commentExcess('// a\n/* b\n c */\n// d\nx();'), 2);
+  assert.equal(commentExcess('const url = "https://x"; const g = "/*";\nx();'), 0);
+});
+
+test('comment-lines: judged against the file at the fork point: shorter or the same passes, longer fails; engine and copied files are not judged', () => {
+  const old: Record<string, number> = { 'src/ui/a.ts': excess('src/ui/a.ts', '// 1\n// 2\n// 3\n// 4\nx();') };
+  assert.equal(old['src/ui/a.ts'], 2);
+  const same = excess('src/ui/a.ts', '// 1 reworded\n// 2\n// 3\n// 4\nx();\ny();');
+  const grown = excess('src/ui/a.ts', '// 1\n// 2\n// 3\n// 4\n// 5\nx();');
+  assert.equal(judgeRatchet({ 'src/ui/a.ts': same }, old).over.length, 0);
+  assert.equal(judgeRatchet({ 'src/ui/a.ts': grown }, old).over.length, 1);
+  assert.equal(judgeRatchet({ 'src/ui/new.ts': excess('src/ui/new.ts', '// 1\n// 2\n// 3\n') }, {}).over.length, 1);   // a new file starts clean
+  for (const p of ['src/engine/hales/x.ts', 'src/ui/x.copied.ts', 'src/ui/x.generated.ts', 'src/ui/x.d.ts', 'docs/x.ts', 'tests/fixtures/x.json']) assert.equal(commentJudged(p), false, p);
+  for (const p of ['src/ui/x.ts', 'src/ui/x.css', 'tests/x.test.ts', 'scripts/x.mjs']) assert.equal(commentJudged(p), true, p);
+});
+
+test('new-test-file: a new tests/**/*.test.ts must name its feature with a path that exists; old files and other new files are not judged', () => {
+  const read = (p: string) => (p.includes('named') ? '// header\n// new-feature: src/ui/cards/\nimport x' : p.includes('bad') ? '// new-feature: nowhere\n' : 'import x\n// late: new-feature: src/ui/\n');
+  const exists = (p: string) => p === 'src/ui/cards';
+  assert.deepEqual(newTestFileProblems(['tests/named.test.ts', 'tests/sub/named2.test.ts'], read, exists), []);
+  assert.equal(newTestFileProblems(['tests/guard.test.ts'], read, exists).length, 1);
+  assert.match(newTestFileProblems(['tests/bad.test.ts'], read, exists)[0]!, /not a path in this repo/);
+  assert.deepEqual(newTestFileProblems(['tests/helper.ts', 'tests/data.json', 'src/x.test.ts', 'scripts/new.mjs'], read, exists), []);
+  assert.equal(newTestFileProblems(['tests/x/y/guard.test.ts'], read, exists).length, 1);
 });

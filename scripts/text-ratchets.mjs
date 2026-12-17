@@ -4,6 +4,7 @@ import { cssRawQueries, tsRawQueries } from './raw-media.mjs';
 import { importantIn } from './css-layers.mjs';
 import { JUDGED, codeWeights, emSizes } from './type-in-code.mjs';
 import { OWNERS, chosenPaintRules } from './chosen-paint.mjs';
+import { commentJudged, commentExcess } from './comment-lines.mjs';
 
 const isCss = (p) => p.endsWith('.css');
 const isSrc = (p) => p.startsWith('src/') && !p.startsWith('src/engine/');
@@ -22,6 +23,10 @@ export const TEXT_RATCHETS = [
     hint: 'weights 400, 500, 600 and sizes from the role ladder (docs/approved/type.md)',
   },
   { id: 'chosen-paint', applies: (p) => isSrc(p) && isCss(p) && !OWNERS.has(p), count: (p, t) => chosenPaintRules(t).length, hint: 'use Row, Choice, the switch or Seg (src/ui/surface/) instead of painting a chosen state in a feature sheet' },
+  {
+    id: 'comment-lines', applies: commentJudged, count: (p, t) => commentExcess(t),
+    hint: 'a comment says why in two lines; the story of a fix is the commit message, an owner ruling is a line in docs/decisions.md or the feature sheet under docs/approved/ (pointed to from the code), and a push is logged in docs/handoff/',
+  },
 ];
 
 /** { path: n | { kind: n } } for a list of { path, text }, a file with no hit left out (the shape judgeRatchet in scripts/css-ratchets.mjs reads). */
