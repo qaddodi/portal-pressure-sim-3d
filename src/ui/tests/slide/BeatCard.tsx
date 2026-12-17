@@ -15,6 +15,7 @@ import { beatFrame, beatReadings, BEAT_CARD_S, type BeatReadings } from './beat-
 import { setBeatCard } from './beat-agree.ts';
 import { slideLive, useSlidePin } from './pin.ts';
 import { useRoomFit } from '../../talk/room-fit.ts';
+import { useToolRoomValue } from '../../talk/tool-room.ts';
 
 type Fp = Record<string, unknown> | null;
 
@@ -31,8 +32,6 @@ export interface BeatCardProps {
   bp?: boolean;
   /** the plot's height asked for (px) */
   h?: number;
-  /** the room the data card leaves the instrument (box px, ui/talk/tool-room.ts): the plot gives up height to stand in it, never the words (Mohammad 16 Dec: text never shrinks) */
-  room?: number;
   /** the printed notes: the recording the build made of the slide's own state, drawn in place of the live record (nothing live is read or kept) */
   recorded?: RecPack | null;
 }
@@ -44,8 +43,9 @@ export function recordedOf(p: RecPack): { rec: ReturnType<typeof recordOf>; head
   return { rec: recordOf(f), head: f.last };
 }
 
-export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false, h: asked = 250, room = 0, recorded = null }: BeatCardProps) {
-  const root = useRef<HTMLDivElement>(null), h = useRoomFit(root, room, asked);
+export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false, h: asked = 250, recorded = null }: BeatCardProps) {
+  // (on a slide the plot gives up height to stand in the room the data card leaves it, never the words: talk/tool-room.ts; Mohammad 16 Dec, text never shrinks)
+  const root = useRef<HTMLDivElement>(null), room = useToolRoomValue(), h = useRoomFit(root, recorded ? 0 : room, asked);
   const rec0 = useMemo(() => (recorded ? recordedOf(recorded) : null), [recorded]);
   useEffect(() => { startFeed(); }, []);
   const hid = hiddenNow();

@@ -6,13 +6,13 @@ export interface FitStep { size: number; h: number }
 
 /** The next size to try: `asked` when it fits, else the size whose height meets `room`, from the last two (size, height) pairs (a slope of one when there is only one), kept between FIT_MIN and `asked`.
  *  Null when the height does not follow the size (the pictures stand beside the readings: nothing to fit) or the room is none. */
-export function nextFit(room: number, asked: number, cur: FitStep, prev: FitStep | null): number | null {
+export function nextFit(room: number, asked: number, cur: FitStep, prev: FitStep | null, min = FIT_MIN): number | null {
   if (!(room > 0)) return null;
   if (cur.h <= room + 0.5 && cur.size >= asked) return null;
   let slope = 1;
   if (prev && Math.abs(prev.size - cur.size) >= 1) slope = (cur.h - prev.h) / (cur.size - prev.size);
   if (!(slope > 0.2)) return null;
-  const want = Math.round(Math.max(FIT_MIN, Math.min(asked, cur.size + (room - cur.h) / slope)));
+  const want = Math.round(Math.max(min, Math.min(asked, cur.size + (room - cur.h) / slope)));
   return want === cur.size ? null : want;
 }
 
@@ -43,4 +43,32 @@ export function useRoomFit(host: RefObject<HTMLElement | null>, room: number, as
     return observeThenFit([el], apply);
   }, [host, room, asked, size]);
   return room > 0 ? size : asked;
+}
+
+/** The least share of its full width a picture is narrowed to (useWidthFit): under it the picture is too small to read, and the card keeps its last resort. */
+export const WIDTH_MIN = 0.6;
+/** The width (px) a card of pictures whose height follows their width is drawn at so the card `host` meets the `room` the data card leaves it (null: its full width). The pictures are built at that
+ *  width, so their words stay at their own size and only the drawing is smaller (Mohammad 16 Dec: text never shrinks; the coordinator's call: the plot flexes). Walked like useRoomFit. */
+export function useWidthFit(host: RefObject<HTMLElement | null>, room: number): number | null {
+  const [w, setW] = useState<number | null>(null);
+  const st = useRef<{ prev: FitStep | null; steps: number; room: number; full: number }>({ prev: null, steps: 0, room: 0, full: 0 });
+  useLayoutEffect(() => {
+    const el = host.current;
+    if (!el || !(room > 0)) { setW(null); return; }
+    const S = st.current;
+    if (S.room !== room) { S.prev = null; S.steps = 0; S.room = room; S.full = 0; if (w !== null) { setW(null); return; } }
+    const apply = () => {
+      if (S.steps >= MAX_STEPS) return;
+      const here: FitStep = { size: readMetric(el, 'offsetWidth'), h: readMetric(el, 'offsetHeight') };
+      if (!S.full) S.full = here.size;
+      if (!(S.full > 0)) return;
+      const n = nextFit(room, S.full, here, S.prev, Math.round(WIDTH_MIN * S.full));
+      S.prev = here;
+      if (n == null) return;
+      S.steps++; setW(n >= S.full ? null : n);
+    };
+    apply();
+    return observeThenFit([el], apply);
+  }, [host, room, w]);
+  return room > 0 ? w : null;
 }
