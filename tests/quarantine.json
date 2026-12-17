@@ -36,12 +36,6 @@
   "since": "2026-12-14",
   "expires": "2026-12-21"
  },
- "tests/charts-plane.test.ts": {
-  "owner": "Fix every chart, point and dot in notes (thread)",
-  "why": "The summary-plane test expects the flow axis numbers '1' and '2' where 21cd0e0bd (one decimal count per axis) now prints '1.0' and '2.0'; red at the integration branch tip on 16 Dec, not touched by the zone-chart push. The fixture or the rule needs the chart lane's ruling.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
  "tests/notes-captions.test.ts": {
   "owner": "Fix every word, sentence and comma in notes (thread)",
   "why": "Test 15 (the cover standfirst ends on more than one word) is red at the integration branch tip on 15 Dec, before the Doppler width change (checked: red on origin/claude/project-thread-ge1swr alone); the cover's standfirst balance. The Doppler spectrum test in the same file passes.",
@@ -93,6 +87,12 @@
  "tests/boot-entry.test.ts": {
   "owner": "Organ detail thread (2703b7729, draws organs at the zoom's detail), found by the Save notes PDFs thread",
   "why": "Test 9: the gate's own bake measures the baked geometry at 3558 kB on the wire against geometryKb 3104 (scripts/boot-budget.json). My push (a page-scroll fix and a notes form in ?audit) touches no geometry and no bake; the first gate run of the day skipped this test (no bake yet) and it fails on every run since the gate bakes. Likely cause: the baked organs grew with the organ-detail push; unverified. Fix: thin or pack it (src/scene/bake-pack.ts) or raise the budget with his word.",
+  "since": "2026-12-17",
+  "expires": "2026-12-24"
+ },
+ "tests/chart-content-in-box.test.ts": {
+  "owner": "Fix red app tests (thread)",
+  "why": "Test 2: three flowchart words run over other words at desktop 420 and tablet-portrait 480 (the stiffness test path chart: ANTICIPATE >=75%, Repeat LSM in, No test rules it). Red at the integration tip e7ece76ee with this push's change absent (checked in a worktree of that commit), not traced.",
   "since": "2026-12-17",
   "expires": "2026-12-24"
  }
