@@ -71,10 +71,13 @@ const plural = (n: number, w: string): string => `${n} ${w}${n === 1 ? '' : 's'}
 /** The talks the command named that the run neither made nor failed: it ended before them. */
 export const notReached = (r: NotesRun): string[] => r.asked.filter((id) => !r.talks.some((t) => t.id === id) && !(id in r.failed));
 
-/** The zip's name: the build and the time, as the audit's other zips are. */
-export const notesZipName = (build: string, at: Date, pdf = false): string =>
-  `portal-pressure-notes-${pdf ? 'pdfs' : 'pages'}-${build.replace(/[^\w.-]+/g, '-') || 'dev'}-${at.getFullYear()}${p2(at.getMonth() + 1)}${p2(at.getDate())}`
-  + `-${p2(at.getHours())}${p2(at.getMinutes())}${p2(at.getSeconds())}.zip`;
+/** The zip's name: the build and the time, as the audit's other zips are. `kind`: page pictures, PDFs, or both (`true` and `false` are the older pdf flag). */
+export type ZipKind = 'pages' | 'pdfs' | 'both';
+export const notesZipName = (build: string, at: Date, kind: ZipKind | boolean = 'pages'): string => {
+  const what = kind === true ? 'pdfs' : kind === false ? 'pages' : kind === 'both' ? 'pages-pdfs' : kind;
+  const day = `${at.getFullYear()}${p2(at.getMonth() + 1)}${p2(at.getDate())}`, time = `${p2(at.getHours())}${p2(at.getMinutes())}${p2(at.getSeconds())}`;
+  return `portal-pressure-notes-${what}-${build.replace(/[^\w.-]+/g, '-') || 'dev'}-${day}-${time}.zip`;
+};
 /** A page's file stem: the talk, the device and the sheet number. */
 export const pageStem = (talk: string, device: Device, n: number): string => `${talk}-${device}-${p2(n)}`;
 
@@ -136,7 +139,7 @@ const SHEET_WORDS: Record<string, string> = { letter: 'a US Letter print' };
 /** README-FIRST.md: what is in the zip, how it was made, and what it is not. Written for the reader who gets only this file. */
 export function readmeFirst(r: NotesRun): string {
   const pages = pagesOf(r), shot = pages.filter((x) => x.p.file).length, pdfCount = r.talks.filter((t) => t.pdf).length;
-  const what = pdfCount ? plural(pdfCount, 'PDF') : plural(shot, 'page picture');
+  const what = pdfCount && shot ? `${plural(pdfCount, 'PDF')} and ${plural(shot, 'page picture')}` : pdfCount ? plural(pdfCount, 'PDF') : plural(shot, 'page picture');
   const l: string[] = [
     '# Printed lecture notes: pages to review', '',
     `Build ${r.build}, made ${r.at}${r.stopped ? ' (stopped early: only what was finished is here)' : ''}.`,
