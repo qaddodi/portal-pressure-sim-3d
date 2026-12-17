@@ -2068,6 +2068,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       wordsNext = false;
       after1 = null;
       if (r === 'ok') { queue.shift(); continue; }
+      // (a chart of the block above that waits for the next sheet's head leaves the last column's foot to this block's heading and words, as past a waiting picture: ten-years p9, 86 mm blank)
+      if (r === u && held.length && !floated.length && !!words1 && words1.from === u.from && !words1.story && texty(words1) && held[0]!.from !== u.from && ahead(u, held[0]!)
+        && !classed(u.el, 'aims') && !classed(u.el, 'rail') && freeShare() > RUN_ON_SHARE) { floated.push(...held); held = []; continue; }
       // (a figure or chart taller than any column left on the sheet waits for the next sheet's head, and what follows runs on here ahead of it: the next block's heading and words,
       // its own figure behind it, so figures keep their order (the journal float rule: text never waits for a figure, design lead 15 Dec; a chart too tall for the region under
       // a group left it blank, 52 mm, Ascites 5, lobule 2))
