@@ -2,10 +2,11 @@
 
 One line a night from `npm run nightly` (node only: the four core checks, then the whole suite). Green means the four checks passed (every talk since 1 Dec: the core twelve and the other thirty), the full suite had 0 failing and no test skipped that `tests/may-skip.json` does not allow. A red night is one thread. Times are Eastern.
 
-**Latest: RED** at 81e7106e, 9 Dec 5:51 AM.
+**Latest: RED** at ac14a4cb, 17 Dec 4:20 AM.
 
 | Night | Commit | Result | No size change | Nothing outside its card | Every tube smooth | Nothing asks unprompted | Full suite | Skips |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 17 Dec 4:20 AM | ac14a4cb | RED | pass | pass | pass | pass | 26 failing of 10773 (101 min) | 1 |
 | 9 Dec 5:51 AM | 81e7106e | RED | pass | pass | pass | pass | 26 failing of 8967 (113 min) | 1 |
 | 8 Dec 3:49 AM | cc8184bb | RED | pass | pass | pass | pass | 5 failing of 8702 (61 min) | 1 |
 | 7 Dec 4:07 AM | b8be4116 | RED | pass | pass | pass | pass | 21 failing of 8693 (62 min) | 1 |
@@ -20,23 +21,23 @@ One line a night from `npm run nightly` (node only: the four core checks, then t
 
 ## Failing in the latest night (20 of 26)
 
-- `tests/compare-words-name-own.test.ts:22`  a button that swaps the treatment the slide's words name brings its own words
-- `tests/controls-effect-c.test.ts:6`  share 3: every button and slider changes what the slide shows (tips-complete, lobule)
-- `tests/css-layers.test.ts:38`  every stylesheet puts all its rules in one layer, as its first and last line (an unlayered rule would beat every layered one)
-- `tests/css-layers.test.ts:57`  the layers come in the order a person would ask: tokens, base, shell, components, humanized, numbers, reduce, a11y (the later wins; for !important the earlier)
-- `tests/deck-author.test.ts:12`  every built-in deck, written out as your own, plays as the same slides with nothing left out
-- `tests/deck-card-fields.test.ts:32`  every field of every slide of every deck is classified: none can be dropped quietly
-- `tests/deck-readiness.test.ts:30`  every field of every slide is one the app has a home for
-- `tests/doppler-hv-waves.test.ts:71`  a hepatic vein slide replays its patient with its waves: the same pattern as the live record, the four waves named on the healthy one
-- `tests/edge-words.test.ts:6`  E-13: a link and a restored session name the slide by id, which still opens it after the talk is edited
-- `tests/engine-numbers.test.ts:23`  the slice patient (csph) reads the same numbers through the host as the recorded fingerprint (equal to the 2D app's)
-- `tests/histories.test.ts:19`  the files that ship are what the courses play on the engine pinned here
-- `tests/instrument-cards.test.ts:19`  R5: every slide whose card is tiles alone is on KEEP_TILES or PENDING, with a reason, and each listed slide is still on tiles
-- `tests/junction-ends.test.ts:39`  every junction node is drawn at its table share along its host (the host's pieces chained)
-- `tests/notes-live-numbers.test.ts:49`  a note holds no hand-typed model number: a quantity is a token, a threshold, or listed with its reason
+- `tests/anatomy-source.test.ts:12`  every reader of the anatomy gets exactly what it got before (the frozen dump)
+- `tests/bigtime.test.ts:117`  the frame, every look and width: words 12 px and over, in the box, readable on the card, a lane for each unit, a line for each event in the window
+- `tests/budgets-not-inline.test.ts:48`  no test file declares a ceiling inline: every one is in tests/budgets.json, which is frozen
+- `tests/chart-content-in-box.test.ts:78`  no chart sets words over other words, at every device and width
+- `tests/charts-baked.test.ts:102`  gate 4: another engine or other words are never served; the live path still works
+- `tests/curve-points.test.ts:70`  every number read off a chart says how it is read, and says what the chart draws
+- `tests/labels-asked-drawn.test.ts:19`  every station a slide names is drawn, phone and Mac, every slide of every talk
+- `tests/learner-words.test.ts:19`  no learner-facing string breaks the word rules (lay words, British spelling, "could not", Pre-emptive, Child-Pugh with a hyphen)
+- `tests/liver-shape-own-per-figure.test.ts:50`  every preset: its liver is the shape of its own cirrhosis whichever figure steps first, beside a fully cirrhotic one
+- `tests/notes-captions.test.ts:220`  the cover standfirst balances its lines, a bold question head never hyphenates, and the objectives stand in columns by their count (B7)
+- `tests/notes-charts.test.ts:32`  every chart card of every slide of every talk prints its own picture on the notes, once, from the card's own numbers
+- `tests/notes-journal-suite.ts:32`  L1: a figure and its caption are one unit, never split and never cut off at a column's, a page's or a plate's foot
+- `tests/notes-journal-suite.ts:43`  the hard blank gate: no talk has more Letter pages over the blank limit than its ceiling (tests/page-blank-ceiling.json, a frozen file that only goes down; the talks in BLANK_GATE_RED are judged in tests/notes-blank-gate-red.test.ts)
 - `tests/notes-no-repeats.test.ts:45`  no talk's notes say anything twice within a slide
-- `tests/organ-map-keep.test.ts:82`  the real figure: the key of the organ layers stands still at rest while the engine ticks, and moves when the patient changes
-- `tests/press-not-queued.test.ts:17`  a press is answered by the live engine while the answer worked out ahead is still queued, for every model-moving compare button of every deck
-- `tests/scalex-no-shadow.test.ts:19`  a line is found by its transform-origin: any 1px-wide rule scaled from the left is on the list
-- `tests/scene-audit.test.ts:44`  GATE: the full node scene audit has no pop candidate, no stuck ease, no rebuild storm and no frame over the budget
-- `tests/shelved-switches.test.ts:35`  no always-off switch is kept without a date
+- `tests/notes-wrap.test.ts:311`  a plate under a sheet's columns closes them balanced: the region above it is set to a height and its two columns end level
+- `tests/notes-wrap.test.ts:600`  charts are figures of the article: numbered in one sequence with the figures, the number under the chart; a slide of many pictures keeps it with its last picture
+- `tests/notes-wrap.test.ts:754`  a block whose table cannot stand under level columns opens in the column beside the chart above it: its heading and words there, the table after them across the sheet (review item 32)
+- `tests/rest-baked.test.ts:13`  a worker start from the baked rest runs no step of the 40 s, and answers healthyProfile from the bake
+- `tests/scene-audit.test.ts:45`  GATE: the full node scene audit has no pop candidate, no stuck ease, no rebuild storm and no frame over the budget
+- `tests/snapshot-runner.test.ts:23`  parseArgs: a wrong choice throws a plain sentence

@@ -1,93 +1,87 @@
 {
-  "commit": "81e7106e",
-  "date": "2026-12-09T10:51:17.004Z",
-  "total": 8967,
+  "commit": "ac14a4cb",
+  "date": "2026-12-17T09:20:37.738Z",
+  "total": 10773,
   "failing": 26,
-  "minutes": 113,
+  "minutes": 101,
   "failuresTotal": 26,
   "failures": [
     {
-      "file": "tests/compare-words-name-own.test.ts",
-      "line": 22,
-      "name": "a button that swaps the treatment the slide's words name brings its own words",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/controls-effect-c.test.ts",
-      "line": 6,
-      "name": "share 3: every button and slider changes what the slide shows (tips-complete, lobule)",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/css-layers.test.ts",
-      "line": 38,
-      "name": "every stylesheet puts all its rules in one layer, as its first and last line (an unlayered rule would beat every layered one)",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/css-layers.test.ts",
-      "line": 57,
-      "name": "the layers come in the order a person would ask: tokens, base, shell, components, humanized, numbers, reduce, a11y (the later wins; for !important the earlier)",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/deck-author.test.ts",
+      "file": "tests/anatomy-source.test.ts",
       "line": 12,
-      "name": "every built-in deck, written out as your own, plays as the same slides with nothing left out",
+      "name": "every reader of the anatomy gets exactly what it got before (the frozen dump)",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/deck-card-fields.test.ts",
+      "file": "tests/bigtime.test.ts",
+      "line": 117,
+      "name": "the frame, every look and width: words 12 px and over, in the box, readable on the card, a lane for each unit, a line for each event in the window",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/budgets-not-inline.test.ts",
+      "line": 48,
+      "name": "no test file declares a ceiling inline: every one is in tests/budgets.json, which is frozen",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/chart-content-in-box.test.ts",
+      "line": 78,
+      "name": "no chart sets words over other words, at every device and width",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/charts-baked.test.ts",
+      "line": 102,
+      "name": "gate 4: another engine or other words are never served; the live path still works",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/curve-points.test.ts",
+      "line": 70,
+      "name": "every number read off a chart says how it is read, and says what the chart draws",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/labels-asked-drawn.test.ts",
+      "line": 19,
+      "name": "every station a slide names is drawn, phone and Mac, every slide of every talk",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/learner-words.test.ts",
+      "line": 19,
+      "name": "no learner-facing string breaks the word rules (lay words, British spelling, \"could not\", Pre-emptive, Child-Pugh with a hyphen)",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/liver-shape-own-per-figure.test.ts",
+      "line": 50,
+      "name": "every preset: its liver is the shape of its own cirrhosis whichever figure steps first, beside a fully cirrhotic one",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/notes-captions.test.ts",
+      "line": 220,
+      "name": "the cover standfirst balances its lines, a bold question head never hyphenates, and the objectives stand in columns by their count (B7)",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/notes-charts.test.ts",
       "line": 32,
-      "name": "every field of every slide of every deck is classified: none can be dropped quietly",
+      "name": "every chart card of every slide of every talk prints its own picture on the notes, once, from the card's own numbers",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/deck-readiness.test.ts",
-      "line": 30,
-      "name": "every field of every slide is one the app has a home for",
+      "file": "tests/notes-journal-suite.ts",
+      "line": 32,
+      "name": "L1: a figure and its caption are one unit, never split and never cut off at a column's, a page's or a plate's foot",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/doppler-hv-waves.test.ts",
-      "line": 71,
-      "name": "a hepatic vein slide replays its patient with its waves: the same pattern as the live record, the four waves named on the healthy one",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/edge-words.test.ts",
-      "line": 6,
-      "name": "E-13: a link and a restored session name the slide by id, which still opens it after the talk is edited",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/engine-numbers.test.ts",
-      "line": 23,
-      "name": "the slice patient (csph) reads the same numbers through the host as the recorded fingerprint (equal to the 2D app's)",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/histories.test.ts",
-      "line": 19,
-      "name": "the files that ship are what the courses play on the engine pinned here",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/instrument-cards.test.ts",
-      "line": 19,
-      "name": "R5: every slide whose card is tiles alone is on KEEP_TILES or PENDING, with a reason, and each listed slide is still on tiles",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/junction-ends.test.ts",
-      "line": 39,
-      "name": "every junction node is drawn at its table share along its host (the host's pieces chained)",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/notes-live-numbers.test.ts",
-      "line": 49,
-      "name": "a note holds no hand-typed model number: a quantity is a token, a threshold, or listed with its reason",
+      "file": "tests/notes-journal-suite.ts",
+      "line": 43,
+      "name": "the hard blank gate: no talk has more Letter pages over the blank limit than its ceiling (tests/page-blank-ceiling.json, a frozen file that only goes down; the talks in BLANK_GATE_RED are judged in tests/notes-blank-gate-red.test.ts)",
       "kind": "testCodeFailure"
     },
     {
@@ -97,69 +91,75 @@
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/organ-map-keep.test.ts",
-      "line": 82,
-      "name": "the real figure: the key of the organ layers stands still at rest while the engine ticks, and moves when the patient changes",
+      "file": "tests/notes-wrap.test.ts",
+      "line": 311,
+      "name": "a plate under a sheet's columns closes them balanced: the region above it is set to a height and its two columns end level",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/press-not-queued.test.ts",
-      "line": 17,
-      "name": "a press is answered by the live engine while the answer worked out ahead is still queued, for every model-moving compare button of every deck",
+      "file": "tests/notes-wrap.test.ts",
+      "line": 600,
+      "name": "charts are figures of the article: numbered in one sequence with the figures, the number under the chart; a slide of many pictures keeps it with its last picture",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/scalex-no-shadow.test.ts",
-      "line": 19,
-      "name": "a line is found by its transform-origin: any 1px-wide rule scaled from the left is on the list",
+      "file": "tests/notes-wrap.test.ts",
+      "line": 754,
+      "name": "a block whose table cannot stand under level columns opens in the column beside the chart above it: its heading and words there, the table after them across the sheet (review item 32)",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/rest-baked.test.ts",
+      "line": 13,
+      "name": "a worker start from the baked rest runs no step of the 40 s, and answers healthyProfile from the bake",
       "kind": "testCodeFailure"
     },
     {
       "file": "tests/scene-audit.test.ts",
-      "line": 44,
+      "line": 45,
       "name": "GATE: the full node scene audit has no pop candidate, no stuck ease, no rebuild storm and no frame over the budget",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/shelved-switches.test.ts",
-      "line": 35,
-      "name": "no always-off switch is kept without a date",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/step-markers-look.test.ts",
-      "line": 9,
-      "name": "a figure step is a bold numeral centred in its box with the names' halo, and has no face",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/tiles-2d.test.ts",
-      "line": 129,
-      "name": "lobule: every tile of every slide is the 2D app's (name, number, unit, rating word and colour, scale bar, \"from\" line), on the 2D engine's numbers",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/timelines-start-at-day-zero.test.ts",
-      "line": 13,
-      "name": "every time-lapse slide of every deck plays its days, and each one that has its own patient has params, so the engine keeps its start",
+      "file": "tests/snapshot-runner.test.ts",
+      "line": 23,
+      "name": "parseArgs: a wrong choice throws a plain sentence",
       "kind": "testCodeFailure"
     },
     {
       "file": "tests/tutorial.test.ts",
-      "line": 84,
-      "name": "the numbers in tutorial/data.json are what the model gives now",
+      "line": 73,
+      "name": "the two PDFs are built from the sources as they stand",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/ascites-hull.test.ts",
-      "line": 110,
-      "name": "budget: layHull median <= 1 ms at 8500 mL, and the arrays are never reallocated",
+      "file": "tests/unread-props.test.ts",
+      "line": 16,
+      "name": "every custom property a stylesheet sets is read somewhere",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/skin-mesh.test.ts",
-      "line": 1,
-      "name": "tests/skin-mesh.test.ts",
+      "file": "tests/background-step-cap.test.ts",
+      "line": 44,
+      "name": "every background job is registered, and every one node can run runs to its end",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/first-open-spikes.test.ts",
+      "line": 24,
+      "name": "every first open of a device, a procedure and a view stays inside a frame once the background has made what it makes ahead",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/frame-cost-walk.test.ts",
+      "line": 65,
+      "name": "every frame of the walk (background made first) holds every part to its budget or its measured ceiling",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/frame-cost-walk.test.ts",
+      "line": 65,
+      "name": "every frame of the walk (background not run) holds every part to its budget or its measured ceiling",
       "kind": "testCodeFailure"
     }
   ],

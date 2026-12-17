@@ -1,5 +1,124 @@
 [
   {
+    "date": "2026-12-17T09:20:37.738Z",
+    "commit": "ac14a4cb",
+    "result": "red",
+    "core": {
+      "tests/card-box-sequences.test.ts": true,
+      "tests/key-fits-card.test.ts": true,
+      "tests/catheter-ring-turns.test.ts": true,
+      "tests/core-asks-nothing.test.ts": true
+    },
+    "total": 10773,
+    "failing": 26,
+    "minutes": 101,
+    "skipped": 1,
+    "unexpectedSkips": 0,
+    "skipNames": [],
+    "failures": [
+      {
+        "file": "tests/anatomy-source.test.ts",
+        "line": 12,
+        "name": "every reader of the anatomy gets exactly what it got before (the frozen dump)"
+      },
+      {
+        "file": "tests/bigtime.test.ts",
+        "line": 117,
+        "name": "the frame, every look and width: words 12 px and over, in the box, readable on the card, a lane for each unit, a line for each event in the window"
+      },
+      {
+        "file": "tests/budgets-not-inline.test.ts",
+        "line": 48,
+        "name": "no test file declares a ceiling inline: every one is in tests/budgets.json, which is frozen"
+      },
+      {
+        "file": "tests/chart-content-in-box.test.ts",
+        "line": 78,
+        "name": "no chart sets words over other words, at every device and width"
+      },
+      {
+        "file": "tests/charts-baked.test.ts",
+        "line": 102,
+        "name": "gate 4: another engine or other words are never served; the live path still works"
+      },
+      {
+        "file": "tests/curve-points.test.ts",
+        "line": 70,
+        "name": "every number read off a chart says how it is read, and says what the chart draws"
+      },
+      {
+        "file": "tests/labels-asked-drawn.test.ts",
+        "line": 19,
+        "name": "every station a slide names is drawn, phone and Mac, every slide of every talk"
+      },
+      {
+        "file": "tests/learner-words.test.ts",
+        "line": 19,
+        "name": "no learner-facing string breaks the word rules (lay words, British spelling, \"could not\", Pre-emptive, Child-Pugh with a hyphen)"
+      },
+      {
+        "file": "tests/liver-shape-own-per-figure.test.ts",
+        "line": 50,
+        "name": "every preset: its liver is the shape of its own cirrhosis whichever figure steps first, beside a fully cirrhotic one"
+      },
+      {
+        "file": "tests/notes-captions.test.ts",
+        "line": 220,
+        "name": "the cover standfirst balances its lines, a bold question head never hyphenates, and the objectives stand in columns by their count (B7)"
+      },
+      {
+        "file": "tests/notes-charts.test.ts",
+        "line": 32,
+        "name": "every chart card of every slide of every talk prints its own picture on the notes, once, from the card's own numbers"
+      },
+      {
+        "file": "tests/notes-journal-suite.ts",
+        "line": 32,
+        "name": "L1: a figure and its caption are one unit, never split and never cut off at a column's, a page's or a plate's foot"
+      },
+      {
+        "file": "tests/notes-journal-suite.ts",
+        "line": 43,
+        "name": "the hard blank gate: no talk has more Letter pages over the blank limit than its ceiling (tests/page-blank-ceiling.json, a frozen file that only goes down; the talks in BLANK_GATE_RED are judged in tests/notes-blank-gate-red.test.ts)"
+      },
+      {
+        "file": "tests/notes-no-repeats.test.ts",
+        "line": 45,
+        "name": "no talk's notes say anything twice within a slide"
+      },
+      {
+        "file": "tests/notes-wrap.test.ts",
+        "line": 311,
+        "name": "a plate under a sheet's columns closes them balanced: the region above it is set to a height and its two columns end level"
+      },
+      {
+        "file": "tests/notes-wrap.test.ts",
+        "line": 600,
+        "name": "charts are figures of the article: numbered in one sequence with the figures, the number under the chart; a slide of many pictures keeps it with its last picture"
+      },
+      {
+        "file": "tests/notes-wrap.test.ts",
+        "line": 754,
+        "name": "a block whose table cannot stand under level columns opens in the column beside the chart above it: its heading and words there, the table after them across the sheet (review item 32)"
+      },
+      {
+        "file": "tests/rest-baked.test.ts",
+        "line": 13,
+        "name": "a worker start from the baked rest runs no step of the 40 s, and answers healthyProfile from the bake"
+      },
+      {
+        "file": "tests/scene-audit.test.ts",
+        "line": 45,
+        "name": "GATE: the full node scene audit has no pop candidate, no stuck ease, no rebuild storm and no frame over the budget"
+      },
+      {
+        "file": "tests/snapshot-runner.test.ts",
+        "line": 23,
+        "name": "parseArgs: a wrong choice throws a plain sentence"
+      }
+    ]
+  },
+  {
     "date": "2026-12-09T10:51:17.004Z",
     "commit": "81e7106e",
     "result": "red",
