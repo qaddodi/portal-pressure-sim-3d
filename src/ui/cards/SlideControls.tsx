@@ -74,7 +74,9 @@ function Compare({ slide, deck, i }: { slide: Slide; deck: Deck; i: number }) {
     <div ref={row} className="pz-ab" role="group" aria-label={name}>
       {opts.map((o, k) => (
         <button key={k} type="button" className="pz-abb" aria-pressed={on === k} {...(o.short ? { 'data-full': o.label, 'data-short': o.short, 'aria-label': o.label, title: o.label } : {})}
-          onClick={() => { setOn(k); notePartPress(deck.id, slide.id, k, own); void pickCompare(deck, i, o); }}>{o.short ? <><span className="ab-f">{o.label}</span><span className="ab-s" aria-hidden="true">{o.short}</span></> : o.label}</button>
+          onClick={() => { setOn(k); notePartPress(deck.id, slide.id, k, own); void pickCompare(deck, i, o); }}>
+          {o.short ? <><span className="ab-f">{o.label}</span><span className="ab-s" aria-hidden="true">{o.short}</span></> : o.label}
+        </button>
       ))}
     </div>
   );
