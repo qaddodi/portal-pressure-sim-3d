@@ -13,21 +13,26 @@ export interface OrganMask { x0: number; y0: number; w: number; h: number; cover
 export function bakeMask(pos: ArrayLike<number>, index: ArrayLike<number>, cell = EDGE_CELL): OrganMask {
   return drain(bakeMaskSteps(pos, index, cell));
 }
-/** bakeMask a step at a time (every few thousand triangles: the liver's took 15 to 20 ms in node in one go, a step of the quiet background; prepare.ts). The same mask. */
+/** bakeMask a step at a time (every 12,000 cells it covers: the liver's took 15 to 20 ms in node in one go, a step of the quiet background; prepare.ts). The same mask. */
 export function* bakeMaskSteps(pos: ArrayLike<number>, index: ArrayLike<number>, cell = EDGE_CELL): Generator<void, OrganMask, void> {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (let i = 0; i < pos.length; i += 3) { x0 = Math.min(x0, pos[i]!); x1 = Math.max(x1, pos[i]!); y0 = Math.min(y0, pos[i + 1]!); y1 = Math.max(y1, pos[i + 1]!); }
+  for (let i = 0; i < pos.length; i += 3) {
+    if (i % 24000 === 23997) yield;
+    x0 = Math.min(x0, pos[i]!); x1 = Math.max(x1, pos[i]!); y0 = Math.min(y0, pos[i + 1]!); y1 = Math.max(y1, pos[i + 1]!);
+  }
   const w = Math.max(1, Math.ceil((x1 - x0) / cell) + 1), h = Math.max(1, Math.ceil((y1 - y0) / cell) + 1);
   const lo = new Float32Array(w * h).fill(Infinity), hi = new Float32Array(w * h).fill(-Infinity);
   yield;
+  let work = 0;
   for (let t = 0; t < index.length; t += 3) {
-    if (t % 6000 === 5997) yield;
+    if (work > 12000) { work = 0; yield; }
     const a = index[t]! * 3, b = index[t + 1]! * 3, c = index[t + 2]! * 3;
     const ax = pos[a]!, ay = pos[a + 1]!, az = pos[a + 2]!, bx = pos[b]!, by = pos[b + 1]!, bz = pos[b + 2]!, cx = pos[c]!, cy = pos[c + 1]!, cz = pos[c + 2]!;
     const den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
     if (Math.abs(den) < 1e-12) continue;
     const gx0 = Math.max(0, Math.floor((Math.min(ax, bx, cx) - x0) / cell)), gx1 = Math.min(w - 1, Math.ceil((Math.max(ax, bx, cx) - x0) / cell));
     const gy0 = Math.max(0, Math.floor((Math.min(ay, by, cy) - y0) / cell)), gy1 = Math.min(h - 1, Math.ceil((Math.max(ay, by, cy) - y0) / cell));
+    work += 12 + (gx1 - gx0 + 1) * (gy1 - gy0 + 1);
     for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) {
       const px = x0 + gx * cell, py = y0 + gy * cell;
       const l1 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / den, l2 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / den, l3 = 1 - l1 - l2;
@@ -37,6 +42,7 @@ export function* bakeMaskSteps(pos: ArrayLike<number>, index: ArrayLike<number>,
       if (z > hi[k]!) hi[k] = z;
     }
   }
+  yield;
   const cover = new Uint8Array(w * h), z = new Float32Array(w * h);
   for (let k = 0; k < z.length; k++) if (hi[k]! >= lo[k]!) { cover[k] = 1; z[k] = (lo[k]! + hi[k]!) / 2; }
   return { x0, y0, w, h, cover, z };

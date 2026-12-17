@@ -124,6 +124,8 @@ export interface BendLimit {
   tolerance?: number;
   /** SETTLED (the path's units): the passes stop once no sample moved farther than this in a pass (default 0: they go on until a pass moves nothing at all). See route3d's live path. */
   settle?: number;
+  /** limitBendSteps: the passes in one step (default: the whole relaxation is one step) */
+  yieldEvery?: number;
 }
 
 /** Passes `limitBend` has made (tests count the work a path takes). */
@@ -137,6 +139,11 @@ export const bendPasses = { n: 0 };
  * still names the same place along it, so a caller that tracks lengths by index keeps its lengths); the input is not changed.
  */
 export function limitBend(pts: readonly V3[], o: BendLimit): V3[] {
+  const g = limitBendSteps(pts, o);
+  for (;;) { const s = g.next(); if (s.done) return s.value; }
+}
+/** limitBend a step at a time: a step ends every `o.yieldEvery` passes (none when it is not given), so the quiet background can lay a long relaxation ahead. The same path. */
+export function* limitBendSteps(pts: readonly V3[], o: BendLimit): Generator<void, V3[], void> {
   const n = pts.length;
   const P = pts.map((p) => [p[0], p[1], p[2]] as [number, number, number]);
   if (n < 3) return P;
@@ -145,6 +152,7 @@ export function limitBend(pts: readonly V3[], o: BendLimit): V3[] {
   const room = (i: number): number => (o.room == null ? Infinity : typeof o.room === 'number' ? o.room : o.room[i] ?? Infinity);
   const lo = pin ? 1 : 0, hi = pin ? n - 1 : n;
   for (let pass = 0; pass < passes; pass++) {
+    if (o.yieldEvery && pass > 0 && pass % o.yieldEvery === 0) yield;
     bendPasses.n++;
     const cum = arcOf(P), r = bendRadii(P, h, cum);
     let worst = Infinity;

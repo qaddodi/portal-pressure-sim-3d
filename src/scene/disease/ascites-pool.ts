@@ -3,7 +3,7 @@
 import { ORDER } from '../compositor.ts';
 import { LIVER_CUT_FS } from './liver-edge.ts';
 import { PLACED_ORGAN_RINGS } from '../anatomy/placed-organs.generated.ts';
-import { gutEdges, placedCavity } from './ascites-cavity.ts';
+import { gutEdges, gutEdgesSteps, placedCavity } from './ascites-cavity.ts';
 import type { LookId } from '../../looks/looks.ts';
 
 /** 2D paints the pool over the organ plate and the vessels (veins-gl.js fluidAt), so it is drawn after every organ and its ink (organs run to renderOrder 2 * 9 + 1) and ignores depth: the pool washes what lies in it, as in 2D. */
@@ -52,6 +52,12 @@ const POLYS = new Map<number, [number, number][]>();
 let edges: ReturnType<typeof gutEdges> | null = null;
 /** The gut edges, read once (the quiet background reads them in a step of their own before the outlines: procedures/layer.ts prepareJobs). */
 export const gutEdgesOnce = (): ReturnType<typeof gutEdges> => (edges ??= gutEdges({ colon: PLACED_ORGAN_RINGS['colon']![0]!, bowel: PLACED_ORGAN_RINGS['bowel']![0]! }));
+/** The same read in steps for the quiet background; an ask that came first leaves nothing to do. */
+export function* gutEdgesStepwise(): Generator<void, void, void> {
+  if (edges) return;
+  const g = gutEdgesSteps({ colon: PLACED_ORGAN_RINGS['colon']![0]!, bowel: PLACED_ORGAN_RINGS['bowel']![0]! });
+  for (;;) { const r = g.next(); if (r.done) { edges ??= r.value; return; } yield; }
+}
 export const polyOf = (step: number) => POLYS.get(step) ?? (POLYS.set(step, placedCavity(step, gutEdgesOnce())), POLYS.get(step)!);
 
 /** Where a vertical line at x crosses the polygon: its lowest and highest y (2D, y down), or null outside it. */

@@ -99,6 +99,7 @@ export class El {
   get clientWidth(): number { return this.ownerDocument.model ? this.ownerDocument.model.width(this) : Number.NaN; }
   /** Where a box starts in its parent, px: the model's (the boxes before it, floats taking none), else none. */
   get offsetTop(): number { return this.ownerDocument.model ? this.ownerDocument.model.top(this) : Number.NaN; }
+  get offsetWidth(): number { return this.clientWidth; }
   get scrollHeight() { return this.height; }
   get offsetHeight() { return this.height; }
   /** A region of columns set to a height (a balanced one) is that tall; the last one holds what the bands and the set regions leave of the sheet's inner height; a column is as tall as its region. */

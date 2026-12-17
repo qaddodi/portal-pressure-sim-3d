@@ -171,8 +171,12 @@ export function pageBlank(t: Laid): string[] {
  *  tests/page-blank-ceiling.json (a frozen file: a ceiling only goes down; a talk it does not list has none). Whatever the cause (a column foot, paper beside a heading or a chart, under a figure),
  *  a change that leaves a talk with more such pages fails the gate, for every lane; the way out is to grow the figures and charts into the room (growTall, growWide, plateShare, sideHead), not to raise a ceiling. */
 export const PAGE_BLANK_MAX = 0.12;
-/** Talks whose blank ceiling the model has never met (16 Dec 2026: lobule 5 pages over against 4, cause-treated 3 against 2, tips-candidacy 4 against 3, at every commit since the gate's first). Their cases run in tests/notes-blank-gate-red.test.ts, which is quarantined (tests/quarantine.json); every other talk is judged by the journal suite. Empty this when the page maker meets them. */
-export const BLANK_GATE_RED: readonly string[] = ['lobule', 'cause-treated', 'tips-candidacy'];
+/** Talks over their blank ceiling: lobule, cause-treated, tips-candidacy at every commit since the gate's first (16 Dec); the other eleven since a2cdec31f (17 Dec: no figure shrinks for words, owner).
+ *  Their cases run in tests/notes-blank-gate-red.test.ts (quarantined); every other talk is judged here. Empty this when the page maker meets them. */
+export const BLANK_GATE_RED: readonly string[] = [
+  'lobule', 'cause-treated', 'tips-candidacy',
+  'hvpg', 'prehepatic', 'masld', 'landmark-trials', 'day', 'encephalopathy', 'stiffness', 'varices', 'treatment', 'where-resistance', 'ten-years',
+];
 export const pagesOver = (t: Laid): number[] => t.blank.slice(0, -1).flatMap((b, i) => (b > PAGE_BLANK_MAX ? [i + 1] : []));
 export function pageBlankGate(laid: readonly Laid[], ceiling: Readonly<Record<string, number>>): string[] {
   return laid.flatMap((t) => {

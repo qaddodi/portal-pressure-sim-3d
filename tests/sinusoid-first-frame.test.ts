@@ -43,7 +43,7 @@ function primed(): { flat: any; s3: any; n: Record<string, number>; now: () => n
   // (the pores bored whole in a frame (stepPores) or a part a step by the catch-up: both run poreSteps)
   const sp = s3.poreSteps.bind(s3);
   s3.poreSteps = function* (p: number) { const a = bores.getAttribute('position'), v = a?.version; yield* sp(p); const b = bores.getAttribute('position'); if (b !== a || b?.version !== v) n.bores!++; };
-  const sl = s3.stepLife.bind(s3); s3.stepLife = (force?: boolean) => { if (force) n.life!++; sl(force); };
+  const sl = s3.stepLife.bind(s3); s3.stepLife = (force?: boolean, part?: string) => { if (force) n.life!++; sl(force, part); };
   return { flat, s3, n, now: () => (t += 16) };
 }
 const zero = (n: Record<string, number>) => { for (const k of Object.keys(n)) n[k] = 0; };
