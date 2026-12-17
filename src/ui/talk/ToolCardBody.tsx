@@ -186,11 +186,11 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
     case 'profile': return <ProfileCard fp={fp as never} healthy={healthy as never} before={before as never} fromLabel={typeof tool.fromLabel === 'string' ? tool.fromLabel : 'Before'} spans={tool.spans as string[] | undefined} hold={!!cs.hold} blocked={catheterBlocked(cs)} room={room} />;
     case 'curve': case 'course': return <CurveCard tool={tool as never} slide={slideState} fpOf={fpOf as never} id={`${deck.id}/${slide.id}`} room={room} />;
     case 'menu': return <MenuCard rows={Array.isArray(tool.rows) ? (tool.rows as string[]) : null} slide={slideState} id={`${deck.id}/${slide.id}`} />;
-    case 'fluid':
-      return (
-        <FluidCard fp={fp as never} frame={frame as never} params={(params ?? patient.params) as never} window={!!tool.window} forces={!!tool.forces} caveat={!!tool.caveat}
-          compare={(cs.compare as never) ?? null} only={tool.only === 'forces' || tool.only === 'day' ? tool.only : undefined} />
-      );
+    case 'fluid': {
+      // lint-ok unsafe-cast: the same fingerprint cast the chart cards around it make
+      const live = { fp: fp as never, frame: frame as never, params: (params ?? patient.params) as never, compare: (cs.compare as never) ?? null };
+      return <FluidCard {...live} window={!!tool.window} forces={!!tool.forces} caveat={!!tool.caveat} only={tool.only === 'forces' || tool.only === 'day' ? tool.only : undefined} />;
+    }
     case 'stent': return <StentCard vessel={tool.vessel as never} show={tool.show as never} lens={tool.lens as never} color={tool.color as never} colorSwitch={tool.colorSwitch !== false} pick={tool.pick as never} panels={tool.panels as never} to={tool.to as never} max={tool.max as number | undefined} gate={tool.gate as never} fp={fp as never} frame={frame as never} params={params ?? patient.params} />;
     case 'lumen': return <LumenCard params={((x) => (isParams(x) ? x : null))(params ?? patient.params)} vessel={(tool.vessel as string | undefined) ?? 'PV_TRUNK'} site={(tool.site as string | undefined) ?? null} name={(tool.name as string | undefined) ?? null} ghost={typeof tool.was === 'string' ? ghostThrombus(results?.[copied.slides.findIndex((x) => x.id === tool.was)]?.params, (tool.vessel as string | undefined) ?? 'PV_TRUNK') : null} />;
     // (the slide's own fingerprint, as 2D's tool-flows reads it (fp.at.Q): never the live frame, whose flows pulse with every beat and made the bar jump between 57 % and 81 %)
