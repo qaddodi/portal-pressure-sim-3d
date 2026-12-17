@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { apartWords, wordBox, APART_LINES } from '../src/ui/charts/words-apart.ts';
-import type { TextShape } from '../src/ui/charts/scene.ts';
+import type { Shape, TextShape } from '../src/ui/charts/scene.ts';
+import { offStrokes, struck, strokesOf } from '../src/ui/charts/words-off-strokes.ts';
 
 const word = (s: string, x: number, y: number, extra: Partial<TextShape> = {}): TextShape => ({ k: 'text', s, x, y, size: 12, weight: 700, color: [0, 0, 0, 1], ...extra });
 const overlapping = (a: TextShape, b: TextShape): boolean => {
@@ -45,4 +46,21 @@ test('a word is never parted onto an axis or rule it was clear of', () => {
   const bw = out[2]!;
   const wb = wordBox(bw)!;
   assert.ok(!(wb.y0 < 101 && wb.y1 > 99), 'the parted word does not stand on the axis');
+});
+
+test('a word an event line runs through is stepped clear of it, a haloed axis number on a gridline stays, and nothing struck returns the same list', () => {
+  const dash = { k: 'line', x1: 100, y1: 10, x2: 100, y2: 110, pen: { color: [0, 0, 0, 1], w: 1.5, dash: [4, 3] } } as const;
+  const fasting = word('1.2 L/min', 85, 60), clear = word('Healthy', 10, 20);
+  const list: Shape[] = [dash, fasting, clear];
+  const out = offStrokes(list, 300, 120) as TextShape[];
+  assert.ok(struck(fasting, wordBox(fasting)!, strokesOf(list), false), 'the line runs through it as given');
+  assert.ok(!struck(out[1]!, wordBox(out[1]!)!, strokesOf(list), false), 'and not once moved');
+  assert.equal(out[2], clear, 'a word clear of every line stays');
+  const grid = { k: 'line', x1: 0, y1: 50, x2: 300, y2: 50, pen: { color: [0, 0, 0, 0.2], w: 1 } } as const;
+  const tick = word('20', 30, 54, { halo: { color: [1, 1, 1, 1], w: 3 } });
+  const keep: Shape[] = [grid, tick];
+  assert.equal(offStrokes(keep, 300, 120), keep, 'a haloed axis number on a gridline is let off');
+  const curve = { k: 'path', pts: [0, 90, 80, 80, 160, 70], pen: { color: [1, 0, 0, 1], w: 2.5 } } as const;
+  const on = word('57%', 70, 84), moved = offStrokes([curve, on], 300, 120)[1] as TextShape;
+  assert.ok(!struck(moved, wordBox(moved)!, strokesOf([curve]), false), 'a word on a data line is set off it');
 });

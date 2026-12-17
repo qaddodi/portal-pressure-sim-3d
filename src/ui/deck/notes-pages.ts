@@ -368,7 +368,14 @@ function joined(us: readonly Unit[]): Unit[] {
       const ks = [...prev.el.children].map((k) => k.cloneNode(true) as HTMLElement), more = [...u.el.children].map((k) => k.cloneNode(true) as HTMLElement);
       // (a key line broken between columns (leadBreak) is one key line again)
       const pa = ks.at(-1)?.matches('div.line-say') ? ks.at(-1)!.firstElementChild : null, pb = more[0]?.matches('div.line-say.cont') ? more[0].firstElementChild : null;
-      if (pa && pb) { pa.append(...Array.from(pb.childNodes)); more.shift(); }
+      // (a key line broken between its paragraphs gives them back as they were)
+      if (pa && more[0]?.matches('div.line-say.paras')) {
+        ks.at(-1)!.append(...Array.from(more[0].children));
+        more.shift();
+      } else if (pa && pb) {
+        pa.append(...Array.from(pb.childNodes));
+        more.shift();
+      }
       el.append(...ks, ...more);
     }
     out[out.length - 1] = { ...prev, el, last: u.last, tail: u.tail };
@@ -401,6 +408,8 @@ export interface Try extends Knobs {
   sideHead?: boolean;
   /** a plate's title and key line stand in the foot of a column that a waiting chart left short, the figure then a plate with no title (headUp) */
   headUp?: boolean;
+  /** mm a page-wide picture (a hero or a group) gives up of its height, so that a heading headUp found a few mm too tall for the foot of a short column stands there (give) */
+  give?: number;
 }
 /** The versions of each sheet that are laid and judged, in order; the first that leaves the sheet near full is kept at once. */
 export const TRIES: readonly Try[] = [
@@ -424,6 +433,8 @@ export const TRIES: readonly Try[] = [
   // (and a plate's title up in the short column beside a chart that waited, the paper there otherwise blank: where-resistance p3, hyperdynamic p2, 17 Dec)
   { scale: 1, spill: true, headUp: true }, { scale: 1.16, spill: true, headUp: true }, { scale: 1, spill: true, snug: false, headUp: true },
 ];
+/** The most a page-wide picture gives up, mm, for a heading to stand in the foot of a short column (Try.give): a line and a third of the background, a twentieth of a hero's height. */
+export const GIVE_MM = 6;
 /** How many units ahead a sheet looks for a chart a strip version could lay (Try.strip). */
 const STRIP_LOOK = 16;
 /** A chart's own figure in a unit: the unit itself, or the one figure it holds. */
@@ -481,6 +492,8 @@ export interface SheetMarks {
   holes?: number;
   /** the sheet holds nothing of what it was laid from (pagination moves on by one unit so nothing loops) */
   none?: boolean;
+  /** mm a heading headUp tried to stand in a short column's foot overshot it by, when that is within GIVE_MM: the sheet is laid again with its page-wide pictures that much lower */
+  give?: number;
   /** figures and charts that go overleaf, a page from their block's words or heading on this sheet */
   parted?: number;
   /** of those, the ones that head the next sheet, nothing of another block printed before them: a textbook's figure overleaf, at the top of the page turned to */
@@ -505,7 +518,7 @@ export const gridShift = (gap: number, line: number = BAND_MM): number => {
 /** What a figure or chart printed a page from its section costs a sheet's version, as a share of a page left empty. */
 export const PARTED = 0.3;
 /** What one costs that heads the next sheet (SheetMarks.overleaf): less than the blank it saves when a section's heading and first lines fill the foot under a figure (Ascites 6, 14 Dec). */
-export const OVERLEAF = 0.1;
+export const OVERLEAF = 0.03;
 export const sheetScore = (m: SheetMarks): number =>
   m.empty + 0.1 * m.shrunk + 0.03 * m.spilled + (m.stranded ? 0.15 : 0) + (m.lone ? 0.08 : 0) + (m.aimsOff ? 0.1 : 0) + 0.25 * (m.holes ?? 0) + PARTED * ((m.parted ?? 0) - (m.overleaf ?? 0))
   + OVERLEAF * (m.overleaf ?? 0) + (m.leadless ? LEADLESS : 0) + SQUEEZED * (m.squeezed ?? 0);
@@ -536,6 +549,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   // (the sheets kept so far, the plates on them (they alternate sides), and the version being laid now: its plates, the figures set smaller, the blocks spilled into the columns)
   /** the scale the chapter review is set at on the sheets laid now (tailReview), null for fitEnd's own */
   let endE: number | null = null;
+  let giveWant = 0;
   let kept = 0, plates = 0, laidPlates = 0, shrunk = 0, spilled = 0, aimsOut = !aims && !toc, aimsOff = false, frontKept = false;
   const classed = (e: Element, cls: string): boolean => e.className.split(' ').includes(cls);
   const kidsOf = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElement[];
@@ -693,8 +707,30 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
    *  need not leave a column's foot blank when only its whole head (small line, title, key line) does not fit (TIPS 3, HVPG 2: 40 to 50 mm blank at the column's foot, 17 Dec). */
   const leadBreak = (u: Unit, kids: HTMLElement[], at: number): Unit | null => {
     if (typeof getComputedStyle !== 'function') return null;
-    const say = kids[at], p = say && kidsOf(say).length === 1 ? kidsOf(say)[0]! : null;
-    if (!say || !p || p.tagName.toLowerCase() !== 'p' || !kids.slice(0, at).some((k) => k.tagName.toLowerCase() === 'h2') || !kids.slice(0, at).every(headish)) return null;
+    const say = kids[at], paras = say ? kidsOf(say) : [], p = paras.length === 1 ? paras[0]! : null;
+    if (!say || !paras.length || !kids.slice(0, at).some((k) => k.tagName.toLowerCase() === 'h2') || !kids.slice(0, at).every(headish)) return null;
+    // (a key line of several paragraphs breaks between them, the first LEAD_HERE_LINES lines or more stay: the rest is a key line of its own at the head of the next column)
+    if (paras.length > 1) {
+      if (paras.some((x) => x.tagName.toLowerCase() !== 'p')) return null;
+      for (let j = paras.length - 1; j >= 1; j--) {
+        const el = u.el.cloneNode(false) as HTMLElement, line = say.cloneNode(false) as HTMLElement;
+        line.append(...paras.slice(0, j).map((x) => x.cloneNode(true) as HTMLElement));
+        el.append(...kids.slice(0, at).map((x) => x.cloneNode(true) as HTMLElement), line);
+        if (classed(u.el, 'cont')) el.classList.add('cont');
+        const head: Unit = { ...u, el, last: false, tail: undefined };
+        put(head);
+        const lh = parseFloat(readStyle(line).lineHeight);
+        if (over() || !(lh > 0) || readMetric(line, 'offsetHeight') / lh < LEAD_HERE_LINES - 0.5) { undo(head); continue; }
+        const el2 = u.el.cloneNode(false) as HTMLElement, line2 = say.cloneNode(false) as HTMLElement;
+        line2.classList.add('cont', 'paras');
+        line2.append(...paras.slice(j).map((x) => x.cloneNode(true) as HTMLElement));
+        el2.append(line2, ...kids.slice(at + 1).map((x) => x.cloneNode(true) as HTMLElement));
+        el2.classList.add('cont');
+        return { ...u, el: el2, first: false, goesOn: true };
+      }
+      return null;
+    }
+    if (!p || p.tagName.toLowerCase() !== 'p') return null;
     const text = p.textContent ?? '', cuts: number[] = [];
     for (let i = 0; i < text.length; i++) if (text[i] === ' ') cuts.push(i + 1);
     const cont = classed(u.el, 'cont');
@@ -1135,7 +1171,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (a group of tall panels, a 2 x 2 of a figure and its monitor, is as tall as GROUP_TALL_SHARE of the page where that lets it span the measure: at a hero's height it stood in the middle with
     // 45% of the width blank, outside audit 14 Dec item 10)
     const heroH = s.group ? Math.max(HERO_SHARE * page.h, Math.min(GROUP_TALL_SHARE * page.h, figWMax(page.w, share) / s.aspect)) : HERO_SHARE * page.h;
-    const full = Math.min(big ? heroH : headBeside ? SIDE_FIG_SHARE * page.h : figShare(page.h), figWMax(pw, share) / s.aspect);
+    const full = Math.min(big ? heroH : headBeside ? SIDE_FIG_SHARE * page.h : figShare(page.h), figWMax(pw, share) / s.aspect) - (big ? t.give ?? 0 : 0);
     // (the plate rule's least height (design lead, 14 Dec, items 13 and 31; plateHolds): a figure beside words no narrower than its names allow at 6.5 pt, nor than leaves its words a line of
     // 112 mm at its widest. It replaces the shares a figure was shrunk to (60%, 40% under the cover); a version's smaller scale never takes a figure under it. Where even the largest size
     // cannot keep it, the block is set in the columns, its figure a column wide)
@@ -1763,9 +1799,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     col = into;
     put(sp.head);
     const fits = !over();
+    const missed = mm(readMetric(col, 'scrollHeight') - readMetric(col, 'clientHeight'));
     if (!fits) undo(sp.head);
     col = was;
-    if (!fits) return null;
+    if (!fits) { if (missed <= GIVE_MM) giveWant = Math.max(giveWant, missed); return null; }
     // (laid again in this order, the heading follows the words of its column, before the chart that stands in the next)
     placed = placed.filter((x) => x !== sp.head);
     placed.splice(placed.findLastIndex((x) => within(x.el, into)) + 1, 0, sp.head);
@@ -1773,7 +1810,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   };
   /** Lays one sheet from `q` (the units still to place, in order) with version `t`: what is left for the next sheet, and the marks the sheet is judged by. */
   const laySheet = function* (q: readonly Unit[], t: Try, close = false): Generator<void, { rest: Unit[]; marks: SheetMarks }> {
-    laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false; frontKept = false;
+    laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false; frontKept = false; giveWant = 0;
     untall();
     unwide();
     unnarrow();
@@ -2045,7 +2082,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (a wide algorithm left in a column, scaled to it: the band ones keep their natural size)
     const squeezed = regionsOf(sheet).flatMap((r) => colsIn(r)).flatMap((c) => kidsOf(c))
       .filter((k) => k.matches('figure.pic.wide') || !!kidsOf(k).at(-1)?.matches('figure.pic.wide')).length;
-    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none, parted, overleaf, leadless, squeezed };
+    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none, parted, overleaf, leadless, squeezed, give: giveWant };
     return { rest, marks };
   };
 
@@ -2065,7 +2102,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           let best: { t: Try; score: number } | null = null, got: { rest: Unit[]; marks?: SheetMarks } | null = null, onPage = false;
           // (what each version laid read of itself: a version that agrees with one laid on all of that, and on nothing else, would lay the sheet just as it did, so it is not laid, notes-knobs.ts)
           const laidTries: { t: Try; used: ReadonlySet<keyof Try> }[] = [];
-          for (const t of fixed ? [fixed] : guard === 0 ? tries : TRIES) {
+          const todo: Try[] = [...(fixed ? [fixed] : guard === 0 ? tries : TRIES)];
+          for (let ti = 0; ti < todo.length; ti++) {
+            const t = todo[ti]!;
             // (the strip versions only where a chart that carries a strip is near: elsewhere they lay the sheet as the version before them did)
             if (t.strip && !fixed && !q.slice(0, STRIP_LOOK).some(strippable)) continue;
             if (!fixed && laidTries.some((l) => sameOn(l.t, t, l.used))) continue;
@@ -2073,6 +2112,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
             const watch = watched(t);
             const r = yield* laySheet(q, watch.probe);
             laidTries.push({ t, used: watch.used });
+            // (a heading that missed a short column's foot by a few mm: this version again with the page-wide pictures that much lower (Try.give))
+            if (r.marks.give && !t.give && !fixed) todo.splice(ti + 1, 0, { ...t, give: Math.ceil((r.marks.give + 0.6) * 10) / 10 });
             // (a version that places nothing is never kept while another places something)
             const s = sheetScore(r.marks) + (r.marks.none ? 10 : 0);
             if (!best || s < best.score - 1e-6) { best = { t, score: s }; got = r; }

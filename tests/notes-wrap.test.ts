@@ -738,6 +738,8 @@ test('a figure that goes overleaf to head the next sheet costs less than one pri
   assert.ok(Math.abs(sheetScore({ ...m, overleaf: 0 }) - 2 * PARTED) < 1e-9);
   // (the heading and first lines of a section under a figure band, its figures overleaf, beat a quarter of the page left blank)
   assert.ok(sheetScore({ ...m, empty: 0.13, spilled: 1, holes: 1, overleaf: 2 }) < sheetScore({ ...m, empty: 0.28, holes: 2, parted: 0 }));
+  // (ascites p10, 17 Dec: a run-on page with two short column feet (empty 0.12, holes 2) beat a 73 mm blank foot (empty 0.33, holes 2); it scored 0.85 against 0.83 at OVERLEAF 0.1)
+  assert.ok(sheetScore({ ...m, empty: 0.12, spilled: 1, holes: 2, overleaf: 2 }) < sheetScore({ ...m, empty: 0.33, holes: 2, parted: 0 }));
 });
 
 test('a figure\'s top is never cut into a name or ink the outline missed (Sites 12 and 15 on iPhone, 14 Dec: the atrium cut off at the top)', () => {
