@@ -19,3 +19,13 @@ test('a comparison of several pictures on one slide still prints whole', () => {
   const out = onceEach(blocks('s1'), new Map([['s1', [a, b]]]));
   assert.equal(out.get('s1')!.length, 2);
 });
+
+// The endoscopy circle drawn again holds the same image to the byte: it prints once in a talk (17 Dec review, kind I: variceal-bleed Figs. 2, 4, 7, 11, 13).
+const scope = (slide: string, img: string): string => `<svg xmlns="http://www.w3.org/2000/svg" aria-label="Endoscopic view of the distal esophagus" viewBox="0 0 100 100"><image id="en-${slide}" href="data:image/jpeg;base64,${img}"/></svg>`;
+
+test('the same endoscopy image on a later slide is left out, a different one stays, also beside a slide\'s own chart', () => {
+  const a = 'A'.repeat(2400), b = 'B'.repeat(2400), chart = '<svg aria-label="Pressure from gut to heart: Intestine 23"></svg>';
+  const out = onceEach(blocks('s1', 's2', 's3', 's4'), new Map([['s1', [scope('s1', a)]], ['s2', [scope('s2', a)]], ['s3', [scope('s3', b)]], ['s4', [chart, scope('s4', a)]]]));
+  assert.deepEqual([...out.keys()], ['s1', 's3', 's4']);
+  assert.deepEqual(out.get('s4'), [chart], 'the circle beside a slide\'s own chart goes; the chart stays');
+});

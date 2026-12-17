@@ -50,7 +50,7 @@ import { readMetric } from '../layout-snap.ts';
 import { DISPLAY_FAMILY, DISPLAY_GREEK_ADJUST, EQ_WEIGHT, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
 import { ownFigure } from './figures/states.ts';
-import { noteOfSvg } from './figures/pair-alike.ts';
+import { foldInstruments, noteOfSvg } from './figures/pair-alike.ts';
 import { withInstruments } from './figures/instrument-merge.ts';
 import { withoutBlankFigures, withoutFlatReadings } from './figures/fit.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
@@ -838,19 +838,26 @@ export function sameNumbers(svg: string): string {
 const LIT_LABEL = /^<svg [^>]*aria-label="([^"]*?), the patient's path lit\b/;
 export const algorithmOf = (svg: string): string => LIT_LABEL.exec(svg)?.[1]?.replace(/&amp;/g, '&') ?? '';
 
+/** The raster a picture carries (the endoscopy circle's drawing), or '' for a vector chart: two pictures with the same image are the one picture, whatever slide or name they sit under. */
+export const imageOf = (svg: string): string => /[\s:]href="(data:image\/[a-z]+;base64,[^"]{2000,})"/.exec(svg)?.[1] ?? '';
+
 /** Each chart picture once in the notes: a picture an earlier block already printed is left out of the later ones (run7 proof, 13 Dec: Circulation printed the same gut-to-heart
  *  ladder as Fig. 4 and Fig. 6, a page apart; his "NO repetitions. At all."), a chart that says the numbers of one printed before is left out under any name (sameNumbers),
  *  and a chart a later one says in full is left out (supersededCharts). */
 export function onceEach(blocks: readonly NoteBlock[], charts: ReadonlyMap<string, readonly string[]>): Map<string, string[]> {
   const parts = blocks.flatMap((b) => b.parts), gone = supersededCharts(parts.flatMap((s) => charts.get(s.id) ?? []));
-  const seen = new Set<string>(), said = new Set<string>(), out = new Map<string, string[]>(), algos = new Set<string>();
+  const seen = new Set<string>(), said = new Set<string>(), out = new Map<string, string[]>(), algos = new Set<string>(), images = new Set<string>();
   for (const s of parts) {
     // (a slide of several pictures is a comparison and prints whole, a panel shown before included: treatment Fig. 13 kept 2 of its 6 ladders and same-gradient Fig. 10 2 of 4, the words
     // pointing at the missing ones (design lead ruling A8, 14 Dec: "a repeat is allowed inside a comparison"). Its panels still count as printed for the slides after it; a picture a later
     // chart says in full (supersededCharts: a trial's table inside a comparison of two trials) still goes)
     const own = charts.get(s.id) ?? [], group = own.length > 1;
+    const before = new Set(images);
     const fresh = own.filter((svg) => {
-      const k = samePicture(svg), n = sameNumbers(svg), algo = algorithmOf(svg);
+      const k = samePicture(svg), n = sameNumbers(svg), algo = algorithmOf(svg), img = imageOf(svg);
+      // (the endoscopy circle drawn again: variceal-bleed Figs. 2, 4, 7, 11 and 13 and varices Fig. 5 to 7 hold the same image to the byte. The first prints, also out of a slide's several pictures)
+      if (img && before.has(img)) return false;
+      if (img) images.add(img);
       // (an algorithm is one chart however many slides light a path on it: carvedilol Figs. 12 and 13 were the one flowchart, only the lit branch differing, and the Ascites flowchart printed again
       // as Fig. 25, 17 Dec review kind I. The first prints; every branch is on it, and each slide's own words say its answer)
       if (gone.has(svg) || (!group && (seen.has(k) || (n && said.has(n)) || (algo && algos.has(algo))))) return false;
@@ -1304,7 +1311,9 @@ export async function handoutPage(deck: Deck | Promise<Deck | null>, figures?: R
   // (a talk whose chart numbers are not in yet: not made with a chart gone and its words standing, "The graph follows…"; the notes say the numbers did not come)
   if (charts && nc?.chartsLacking(d.id)) throw new NotesError('numbers');
   // (the instruments drawn with the figures, the scope, are laid with their slides' charts: figures/instrument-merge.ts)
-  const laid = withInstruments(charts, figures);
+  // (a scope picture that only repeats an earlier slide's is left out, in the talk's order: figures/pair-alike.ts foldInstruments; where the pictures cannot be read none is)
+  const unrepeated = figures ? await foldInstruments(d.slides.map((x) => x.id), figures).catch(() => figures) : figures;
+  const laid = withInstruments(charts, unrepeated);
   return handoutHTML(d, fps, new URL('./', location.href).href, laid.charts, laid.figures, charts ? nc?.noFlowLines(d.id) : undefined);
 }
 

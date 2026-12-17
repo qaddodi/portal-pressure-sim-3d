@@ -5,6 +5,7 @@
 import type { FigureAsk } from './blocks.ts';
 import { figKey } from './group.ts';
 import { sameAs } from './states.ts';
+import { slideOfKey } from './protocol.ts';
 import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 import { copiedOf } from '../../../decks/hp/copied-of.ts';
 
@@ -151,4 +152,21 @@ export async function foldRepeat(
   }
   recent.push({ block: asks[i]!.block, svg });
   return svg;
+}
+
+/** The figures of a walk without the scope pictures that only repeat an earlier slide's (17 Dec review, kind I: variceal-bleed printed the endoscopy circle five times, Figs. 2, 4, 7, 11 and 13,
+ *  each drawn from the same scene). `order` is the talk's slides in order, so the first of a run keeps its place; a scope picture that looks like one already kept (the colours, as `repeatsOf`
+ *  judges) is dropped, its slide's words standing. Other figures and the abdomen's pictures are left as they were. `stats` is injected for the tests. */
+export async function foldInstruments(
+  order: readonly string[], figures: ReadonlyMap<string, string>, stats: (a: string, b: string) => Promise<PictureStats | null> = pictureStats,
+): Promise<Map<string, string>> {
+  const out = new Map(figures), kept: string[] = [], rank = (k: string): number => { const i = order.indexOf(slideOfKey(k)); return i < 0 ? order.length : i; };
+  const scopes = [...figures.keys()].filter((k) => k.startsWith('scope:')).sort((a, b) => rank(a) - rank(b));
+  for (const k of scopes) {
+    const svg = figures.get(k)!;
+    let same = false;
+    for (const e of kept) if (repeatsOf(await stats(e, svg), e, svg)) { same = true; break; }
+    if (same) out.delete(k); else kept.push(svg);
+  }
+  return out;
 }
