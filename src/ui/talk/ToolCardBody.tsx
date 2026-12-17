@@ -212,11 +212,11 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
     case 'stiffness': return <StiffCard lsm={(fp?.lsm as number | null | undefined) ?? null} plt={(fp?.plt as number | null | undefined) ?? null} ctx={stiffCtxOf(fp, null)} note />;
     case 'trace':
       // beat by beat: the live record on EKG paper, the numbers the slide's own, the state before its event as two dotted lines (2D pressure-time.js on a slide)
-      if (tool.range === 'beats') return <BeatCard fp={fp as never} before={(refOf(cs as never, i, copied.slides as never, fpOf, stateOf) as never) ?? null} deltaLabel={typeof tool.deltaLabel === 'string' ? tool.deltaLabel : undefined} ekg={tool.ekg !== false} bp={tool.bp === true} recorded={onPaper ? notesOf(deck.id)?.beats[slide.id] ?? null : null} />;
+      if (tool.range === 'beats') return <BeatCard fp={fp as never} before={(refOf(cs as never, i, copied.slides as never, fpOf, stateOf) as never) ?? null} deltaLabel={typeof tool.deltaLabel === 'string' ? tool.deltaLabel : undefined} ekg={tool.ekg !== false} bp={tool.bp === true} recorded={onPaper ? notesOf(deck.id)?.beats[slide.id] ?? null : null} room={onPaper ? 0 : room} />;
       return (
         <TraceCard
           chain={chainFor(copied.slides as never, stateOf, (results ?? []).map((r) => r && { fp: r.fp as never, params: r.params }), i, tool as never)} {...traceProps(tool as never)}
-          cited={citedHvpg(copied.slides, stateOf, cs.line)}
+          cited={citedHvpg(copied.slides, stateOf, cs.line)} room={room}
         />
       );
     case 'shift': return <Shift deck={deck} i={i} lit={(cs.key as string[] | undefined) ?? undefined} live={fp as never} />;

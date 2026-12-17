@@ -25,6 +25,8 @@ export interface TraceSpec {
   cited?: readonly string[] | null;
   /** the box's height: the card's (default: the height the chart wants) */
   height?: number;
+  /** the room the data card leaves the chart (box px, ui/talk/tool-room.ts): a chart that wants more gives up plot height to stand in it, never its words (Mohammad 16 Dec: text never shrinks) */
+  room?: number;
 }
 export const gapNameOf = (gap: string | null | undefined) => (typeof gap === 'string' && gap.trim() ? gap.trim() : 'PV − WHVP');
 /** The treatments' runs over the states (rx-bands.js bandRuns). */
@@ -41,7 +43,8 @@ const stationEnd = (c: ChartCtx, fp: Readonly<Record<string, unknown>>, key: str
 export function traceFrame(spec: TraceSpec, c: ChartCtx): Frame {
   const pts = spec.pts.filter((p) => p.fp), f = c.type.sm, W = Math.max(160, c.w), gapName = gapNameOf(spec.gap), runs = runsOf(pts, spec.bands);
   const miles = spec.style === 'milestones';
-  const HT = Math.round(fitHeight(spec.height ?? (miles ? milesHeight(pts, W, f, runs) : talkHeight(pts, W, f, runs, gapName)), c));
+  const want = miles ? milesHeight(pts, W, f, runs) : talkHeight(pts, W, f, runs, gapName);
+  const HT = Math.round(spec.height != null ? fitHeight(spec.height, c) : spec.room && spec.room > 0 ? Math.min(want, fitHeight(spec.room, c)) : want);
   return miles ? milesFrame(pts, runs, W, HT, f, c) : fullFrame(pts, runs, gapName, W, HT, f, c, spec.cited ?? null);
 }
 
