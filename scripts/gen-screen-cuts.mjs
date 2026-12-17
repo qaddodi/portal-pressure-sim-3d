@@ -90,7 +90,8 @@ async function cutsFor(cls, inputs) {
   const [w, h] = CLASSES[cls].vp, vp = { w, h, safe: { top: 0, right: 0, bottom: 0, left: 0 } }, sheet = wordsSheet(vp);
   const cuts = {}, alone = [];
   const fits = (wordsH, data) => {
-    const p = planLayout(vp, [{ id: 'teach', slot: 'words', h: wordsH }, ...(data ? [{ id: data.id, slot: 'data', h: data.h }] : [])]);
+    // (a data card keeps its size, as the page does: ui/cards/keeps-size.ts; what it lacks comes off the figure's floor, plan.ts FIG_GIVE)
+    const p = planLayout(vp, [{ id: 'teach', slot: 'words', h: wordsH }, ...(data ? [{ id: data.id, slot: 'data', h: data.h, keeps: true, hold: true }] : [])]);
     return { ok: p.overflow.length === 0 && !p.short, p };
   };
   // (the slides walked, by the slide they are parts of: a slide SPLIT_PAGES already cuts is judged as a whole)
@@ -131,7 +132,9 @@ async function cutsFor(cls, inputs) {
     // (words first only where the card is the slide's alone: a procedure, a time-lapse, the catheter, a case or a question plays its card with the first words)
     const copied = (await sourceOf(deckId)).slides.find((s) => s.id === slideId);
     const plays = PLAYS.some((f) => copied?.[f]);
-    if (data && !plays) for (let n = Math.max(2, k); n <= MAX_N && !got; n++) if ((await judge(n, true)).ok) got = { n, cardLast: true };
+    // (and only where the card is the slide's own: a card held over from the slide before stands on the first part, ui/cards/keep.ts)
+    const own = !!(copied?.tool || copied?.visual);
+    if (data && own && !plays) for (let n = Math.max(2, k); n <= MAX_N && !got; n++) if ((await judge(n, true)).ok) got = { n, cardLast: true };
     if (process.env.CUT_DEBUG === key) for (let n = k; n <= MAX_N; n++) for (const l of [false, true]) {
       const j = await judge(n, l);
       console.log(key, n, l ? 'words first' : '', j.hs.map(Math.round).join('/'), 'rooms', JSON.stringify(fits(j.hs[0] ?? 0, data).p.maxH), 'data', data?.h);
