@@ -1,0 +1,9 @@
+# Ascites p14: a block's Sources line may stand under its words, ahead of its question
+
+Logged: 17 Dec 2026 11:45 AM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** Ascites p14 opened with block 24's last words (3 lines) and its review question, above the page-wide plate of 25-26. The question cannot break and carries its Sources line, so the right column held 38 mm and the left 12 mm: 37 mm blank under the words. Letting the question wait for the next column (tried, reverted) changed no sheet: the next unit is the wide plate, whose heading is 10 mm too tall for that foot, and a heading standing before the previous block's question breaks the reading order.
+**Fix:** new version knob `Try.srcUp` (notes-pages.ts, three versions in TRIES, read lazily): where a block's last words are followed by its question carrying a Sources line (within the next 4 units), the Sources line goes with the words instead, so the question is the one tall unit and the other column holds words plus Sources. The order of the units is unchanged except that Sources stands before the question; the sheet judge keeps it only where it scores better. Real render (Letter, 100 dpi, longest blank run per column): Ascites p14 left column 37 -> 17 mm (the gap left is the Sources line's own spacing under the words), Ascites total 586 -> 566 mm; hvpg, variceal-bleed, varices and encephalopathy pages identical, byte for byte.
+**Left alone:** Encephalopathy p9 right column 26 mm (question 6 too tall for the foot; questions keep their numbers, so none can fill it).
+**To test:** `node --test tests/notes-side-head.test.ts`; `npm run notes-pages -- --talks ascites --pages 14 --device letter --out /tmp/x`: words then Sources in the left column, the question beside it, the plate under both. Pictures: /mnt/project-files/ascites-holes-17dec/p14-before-after.jpg.

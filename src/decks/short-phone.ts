@@ -17,7 +17,7 @@
 // (written as entries: tests/deck-overlay.test.ts keeps every "deck/slide": line out of the app, but the overlay)
 export const SHORT_PHONE_PAGES: Readonly<Record<string, number>> = Object.fromEntries([
   ['albumin/summary', 2], ['treatment/summary', 2], ['tips-candidacy/summary', 2], ['ncph/path-psvdscore', 2], ['pregnancy/scope', 2],
-  ['same-gradient/summary', 3], ['varices/primary', 2], ['ascites/walls', 3], ['gastric-varices/summary', 5], ['treatment/lad', 2],
+  ['same-gradient/summary', 3], ['varices/primary', 2], ['ascites/walls', 3], ['gastric-varices/summary', 5], ['treatment/lad', 2], ['cause-treated/allpatients', 2],
 ]);
 /** An upright phone shorter than this (css px) gets the extra cuts above, unless the table has its own height below. */
 export const SHORT_PHONE_H = 800;

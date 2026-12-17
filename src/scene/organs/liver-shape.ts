@@ -13,6 +13,8 @@ import { clock } from '../../clock/frame.ts';
 export const NODULE_HEIGHT = 0.011;
 /** How far a nodule at the liver's rim stands out of its outline at full scarring, scene units (about 4 units of the 2D figure: a scalloped edge, never inward, so the vessels keep their margin). */
 export const RIM_HEIGHT = 0.014;
+/** Vertices `warm` finds between two looks at the clock: 256 ran 4 to 8 ms past a 3 ms slice, cold. */
+const WARM_CHUNK = 32;
 
 /** How much of a nodule's sideways push a vertex takes: 0 where its normal lies in the figure's plane (the rim), 1 where it faces the viewer (|n.z| from 0.3 to 0.75). */
 export function edgeFree(nz: number): number {
@@ -62,7 +64,7 @@ export class LiverShape {
     if (!this.nb) { this.nb = new Float32Array(cnt); this.nbk = new Float32Array(cnt); this.rk = new Float32Array(cnt); }
     const t0 = clock.nowReal();
     while (this.baked < cnt) {
-      for (let e = Math.min(cnt, this.baked + 256); this.baked < e; this.baked++) {
+      for (let e = Math.min(cnt, this.baked + WARM_CHUNK); this.baked < e; this.baked++) {
         const v = this.baked, i = v * 3, x2 = x2d(unmapX(this.map, r[i]!)), y2 = y2d(unmapY(this.map, r[i + 1]!)), h = noduleBumpAt(x2, y2), k = edgeFree(Math.abs(n[i + 2]!)), m = Math.hypot(n[i]!, n[i + 1]!);
         this.nb[v] = h; this.nbk[v] = h * k;
         this.rk[v] = m > 1e-3 ? ((1 - k) * rimDomeAt(x2, y2)) / m : 0;
@@ -71,6 +73,30 @@ export class LiverShape {
     }
     return this.baked >= cnt;
   }
+  /** One vertex's place for scarring `c`, written into `pos` (the apply loop's body; `rehearse` runs it on scratch). */
+  private put(pos: Float32Array, v: number, i: number, c: number, bump: number, rim: number): void {
+    const r = this.rest, n = this.normals, m = this.map, nb = this.nb!, nbk = this.nbk, rk = this.rk;
+    const f = liverField(x2d(unmapX(m, r[i]!)), y2d(unmapY(m, r[i + 1]!)), c);
+    let x = mapX(m, x3(f[0]!)), y = mapY(m, y3(f[1]!));
+    if (bump > 0) {
+      // bumps push along the normal, not sideways at the edge (nbk, edgeFree); the rim stands out the same dome (rk, Mohammad 20 Nov)
+      const hk = bump * nbk[v]!, rr = rim * rk[v]!;
+      x += n[i]! * (hk + rr); y += n[i + 1]! * (hk + rr);
+      pos[i + 2] = r[i + 2]! + n[i + 2]! * bump * nb[v]!;
+    } else pos[i + 2] = r[i + 2]!;
+    pos[i] = x; pos[i + 1] = y;
+  }
+  private scratch: Float32Array | null = null; private rehearsed = 0;
+  /** Runs `put` for the vertices `warm` has done onto scratch, for about `ms`, so the first scarred `apply` finds its code hot (cold it was 8 ms in one frame). Nothing drawn changes. */
+  rehearse(ms: number): void {
+    const cnt = this.baked;
+    if (!this.nb || this.rehearsed >= cnt) return;
+    const pos = (this.scratch ??= new Float32Array(this.rest.length)), nodS = liverSurface(0.5).nod, bump = nodS * NODULE_HEIGHT, rim = RIM_HEIGHT * rimScale() * nodS, t0 = clock.nowReal();
+    while (this.rehearsed < cnt) {
+      for (let e = Math.min(cnt, this.rehearsed + WARM_CHUNK); this.rehearsed < e; this.rehearsed++) this.put(pos, this.rehearsed, this.rehearsed * 3, 0.5, bump, rim);
+      if (clock.nowReal() - t0 >= ms) break;
+    }
+  }
   /** Writes the shape for scarring `c` (0..1) into the position buffer; false when nothing changed (the caller recomputes normals only on true). */
   apply(c: number): boolean {
     if (c === this.lastC) return false;
@@ -78,18 +104,8 @@ export class LiverShape {
     const pos = this.position.array, r = this.rest, n = this.normals;
     const nodS = liverSurface(c).nod, bump = nodS * NODULE_HEIGHT;
     if (bump > 0) this.warm();
-    const nb = this.nb!, nbk = this.nbk, rk = this.rk, rim = bump > 0 ? RIM_HEIGHT * rimScale() * nodS : 0;
-    for (let v = 0, i = 0; i < r.length; v++, i += 3) {
-      const m = this.map, f = liverField(x2d(unmapX(m, r[i]!)), y2d(unmapY(m, r[i + 1]!)), c);
-      let x = mapX(m, x3(f[0]!)), y = mapY(m, y3(f[1]!));
-      if (bump > 0) {
-        // the bumps push along the normal, but not sideways at the edge (nbk: the nodule's height times the share of its sideways push, edgeFree), and the outline is nodular too (Mohammad 20 Nov): at the rim the nodules stand out along the in-plane normal by the same dome (rk), outward only
-        const hk = bump * nbk[v]!, rr = rim * rk[v]!;
-        x += n[i]! * (hk + rr); y += n[i + 1]! * (hk + rr);
-        pos[i + 2] = r[i + 2]! + n[i + 2]! * bump * nb[v]!;
-      } else pos[i + 2] = r[i + 2]!;
-      pos[i] = x; pos[i + 1] = y;
-    }
+    const rim = bump > 0 ? RIM_HEIGHT * rimScale() * nodS : 0;
+    for (let v = 0, i = 0; i < r.length; v++, i += 3) this.put(pos, v, i, c, bump, rim);
     this.position.needsUpdate = true;
     return true;
   }

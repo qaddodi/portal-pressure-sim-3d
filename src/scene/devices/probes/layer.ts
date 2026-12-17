@@ -17,6 +17,10 @@ import { basisAt, newBasis, type Box } from './screen.ts';
 import { probeClaims } from '../../labels/probe-claims.ts';
 import { opensOf } from '../../compositor.ts';
 import { clock } from '../../../clock/frame.ts';
+import { captureStillOn } from '../../../shared/a11y/motion.ts';
+
+/** How long a frame spends making the organ's edge mask the FibroScan rests on (ms of real time). */
+const EDGE_MASK_MS = 2;
 
 /** What the layer asks of the scene: an organ's box in the figure (null while it is not built), and the stiffness the FibroScan reads (kPa). */
 export interface ProbeEnv { organBox(organ: FibroOrgan): Box3 | null; /** where an organ's silhouette is on a line (organ-edge.ts): the FibroScan tip rests there; tests leave it out */ organEdge?: OrganEdge; /** the organ's mask baked a step at a time (organ-edge.ts maskSteps), for the quiet background */ organMask?(organ: FibroOrgan): Generator<void, unknown, void> | null; kpa(organ: FibroOrgan): number | null; /** the screen the devices keep clear of the cards on (the scene's; tests leave it out) */ screen?: ScreenEnv; /** the EUS-PPG's procedure frame while it plays (null otherwise): the echoendoscope follows it */ eus?(): EusDrive | null; /** the procedure catheter's shaft while it stands out: labels keep clear of it as of the scope's */ catheter?(): { runs: readonly RingRun[]; alpha: number; at: Vector3 } | null }
@@ -52,7 +56,9 @@ export class ProbeLayer {
     const s = useProbes.getState();
     const on = (b: boolean) => b && !away;
     const a = this.doppler.update(dt, on(s.doppler.on), s.doppler.edge, s.doppler.seg, this.env.screen ?? null, now);
-    const f = this.fibro.update(dt, now, on(s.fibro.on), s.fibro.organ, this.env.organBox, this.env.kpa(s.fibro.organ), this.env.screen ?? null, this.env.organEdge ?? null);
+    // (the organ's edge mask the tip rests on is made 2 ms a frame when the background has not: made in the opening frame it was 29 ms in node; the probe comes in when it is made)
+    const wait = on(s.fibro.on) && !this.edgeReady(s.fibro.organ);
+    const f = this.fibro.update(dt, now, on(s.fibro.on) && !wait, s.fibro.organ, this.env.organBox, this.env.kpa(s.fibro.organ), this.env.screen ?? null, this.env.organEdge ?? null) || wait;
     let e: boolean;
     if (drive) {
       // the glue slide's procedure plays the scope (the procedure layer's frame: the 2D record, not the Tests card's store); the figure leaving the body takes it too
@@ -74,6 +80,18 @@ export class ProbeLayer {
     return a || f || e;
   }
   private loop = false;
+  private readonly maskJobs = new Map<FibroOrgan, Generator<void, unknown, void> | true>();
+  /** True once the organ's edge mask is made; until then a slice of its making (`captureStillOn`: all of it). Tests with no `organMask` have none to wait for. */
+  private edgeReady(organ: FibroOrgan): boolean {
+    let job = this.maskJobs.get(organ);
+    if (job === true) return true;
+    job ??= this.env.organMask?.(organ) ?? undefined;
+    if (!job) return true;
+    const end = clock.nowReal() + EDGE_MASK_MS;
+    do { if (job.next().done) { this.maskJobs.set(organ, true); return true; } } while (captureStillOn() || clock.nowReal() < end);
+    this.maskJobs.set(organ, job);
+    return false;
+  }
   /** The last update moved only the FibroScan probe's tap and waves: a loop that never rests, no change a still picture waits for. */
   get loopOnly(): boolean { return this.loop; }
 

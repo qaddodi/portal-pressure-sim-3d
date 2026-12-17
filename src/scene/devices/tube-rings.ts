@@ -144,8 +144,14 @@ export function showRings(g: BufferGeometry, i0: number, i1: number, radialArg: 
 
 /** One geometry from several tubes (the stent's wires: dozens of rings, one draw). Each path is a list of rings; every path gets `radial` vertices round. Attributes as `allocTube`'s. */
 export function mergeTubes(paths: readonly (readonly Ring[])[], radial: number): BufferGeometry {
+  const g = mergeTubesSteps(paths, radial);
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
+}
+/** mergeTubes with a yield after every two paths written, for a build a few ms a frame (the stent's wires: 8 to 10 ms in one go, cold). The same geometry. */
+export function* mergeTubesSteps(paths: readonly (readonly Ring[])[], radial: number): Generator<void, BufferGeometry, void> {
   const live = paths.filter((p) => p.length >= 2);
-  const parts = live.map((p) => { const g = allocTube(p.length, radial); writeRings(g, p, radial); return g; });
+  const parts: BufferGeometry[] = [];
+  for (const p of live) { const g = allocTube(p.length, radial); writeRings(g, p, radial); parts.push(g); if (parts.length % 2 === 0) yield; }
   if (!parts.length) { const g = allocTube(2, radial); writeRings(g, makeRings(2), radial); g.setDrawRange(0, 0); return g; }
   let vTotal = 0, iTotal = 0;
   for (const g of parts) { vTotal += g.getAttribute('position').count; iTotal += g.index!.count; }

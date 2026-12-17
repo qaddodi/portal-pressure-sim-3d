@@ -15,9 +15,9 @@ const plotR = (w: number, h: number) => Math.max(0, Math.min(10, w / 4, h / 4));
 export interface AllPatientsOut { frame: Frame; G: Geo }
 
 /** The chart for a card c.w px wide. ser: the four patients' series, or null for the frame alone (the numbers are still being worked out). foot: the small print under the chart. */
-export function allPatientsFrame(ser: Series | null, foot: readonly string[], c: ChartCtx): AllPatientsOut {
+export function allPatientsFrame(ser: Series | null, foot: readonly string[], c: ChartCtx, maxH = 0): AllPatientsOut {
   const W = Math.max(200, Math.round(c.w));
-  const G = layout(W, ser, foot.map((t) => (c.paper ? paperFoot(t) : t)), ser ? (f) => keyNeed(ser, f, c) : null);
+  const G = layout(W, ser, foot.map((t) => (c.paper ? paperFoot(t) : t)), ser ? (f) => keyNeed(ser, f, c) : null, maxH);
   const { f, r, X, Y, B, T, L, R, plotW, py } = G;
   const H = { host: 'curve', px: f };   // (the type the layout was made for is the base an em is in: 2D gl.setCtx({ px: G.f }))
   const lk = (key: string, state: Record<string, unknown> = {}, tone?: string, name = 'c'): Look => look(c, H, key, state, tone ? { [name]: tone } : {});
