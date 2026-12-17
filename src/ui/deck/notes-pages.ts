@@ -417,6 +417,8 @@ export interface Try extends Knobs {
   /** a lab table that does not fit the foot of a column waits for the head of the next column like a figure, the words after it filling the foot (ascites p15: 47 mm blank under a
    *  heading while Table 5 and the paragraph after it stood in the next column) */
   tableWaits?: boolean;
+  /** a block's Sources line stands under its words, ahead of its question, where that evens the two columns above a page-wide plate (srcUp) */
+  srcUp?: boolean;
 }
 /** The versions of each sheet that are laid and judged, in order; the first that leaves the sheet near full is kept at once. */
 export const TRIES: readonly Try[] = [
@@ -444,11 +446,14 @@ export const TRIES: readonly Try[] = [
   { scale: 1, spill: true, capBeside: true }, { scale: 1.16, spill: true, capBeside: true },
   // (and a lab table that waits for the next column's head like a figure, the words after it filling the foot: ascites p15)
   { scale: 1, spill: true, tableWaits: true }, { scale: 1.16, spill: true, tableWaits: true }, { scale: 0.86, spill: true, tableWaits: true },
+  { scale: 1, spill: true, srcUp: true }, { scale: 1.16, spill: true, srcUp: true }, { scale: 1, spill: true, srcUp: true, grow: true },
 ];
 /** The most a page-wide picture gives up, mm, for a heading to stand in the foot of a short column (Try.give): a line and a third of the background, a twentieth of a hero's height. */
 export const GIVE_MM = 6;
 /** How many units ahead a sheet looks for a chart a strip version could lay (Try.strip). */
 const STRIP_LOOK = 16;
+/** How many units ahead a sheet looks for a question whose Sources line may move up (Try.srcUp). */
+const SRC_LOOK = 4;
 /** A chart's own figure in a unit: the unit itself, or the one figure it holds. */
 const picOf = (u: Unit): HTMLElement | null => (u.story ? null : u.el.matches('figure.pic') ? u.el
   : u.el.children.length === 1 && (u.el.firstElementChild as HTMLElement).matches('figure.pic') ? u.el.firstElementChild as HTMLElement : null);
@@ -1836,9 +1841,20 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     placed.splice(placed.findLastIndex((x) => within(x.el, into)) + 1, 0, sp.head);
     return { ...u, story: { ...s, head: [], line: null, eqs: null }, fallback: [sp.fig, ...pieces.slice(1)] };
   };
+  /** Version `srcUp`: a block's Sources line stands under its words, ahead of its question, so the question (kept whole) is the one tall unit (ascites p14). */
+  const srcUp = (q: readonly Unit[], t: Try): readonly Unit[] => {
+    const words = (u: Unit | undefined, to: Unit): boolean => !!u && u.from === to.from && !u.tail && !u.story && u.el.matches('div.say');
+    const i = q.slice(0, SRC_LOOK).findIndex((u, k) => k > 0 && !!u.tail && u.el.matches('div.ask') && words(q[k - 1], u));
+    if (i < 0 || !t.srcUp) return q;
+    const out = [...q];
+    out[i - 1] = { ...q[i - 1]!, tail: q[i]!.tail };
+    out[i] = { ...q[i]!, tail: undefined };
+    return out;
+  };
   /** Lays one sheet from `q` (the units still to place, in order) with version `t`: what is left for the next sheet, and the marks the sheet is judged by. */
-  const laySheet = function* (q: readonly Unit[], t: Try, close = false): Generator<void, { rest: Unit[]; marks: SheetMarks }> {
+  const laySheet = function* (q0: readonly Unit[], t: Try, close = false): Generator<void, { rest: Unit[]; marks: SheetMarks }> {
     tableT = t;
+    const q = srcUp(q0, t);
     laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false; frontKept = false; giveWant = 0;
     untall();
     unwide();
