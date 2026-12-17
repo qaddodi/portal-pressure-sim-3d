@@ -229,7 +229,7 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
     case 'visual:plane': return <PlaneVisual deck={deck} cs={cs} fpOf={fpOf} />;
     case 'visual:ladders': return <LaddersCard slide={cs as never} deck={copied as never} />;
     case 'visual:allpatients': return <AllPatientsCard slide={cs as never} deck={copied as never} />;
-    case 'visual:walls': return <WallsCard />;
+    case 'visual:walls': return <WallsCard only={(cs as Rec).panel} />;
     case 'visual:ranked': return <RankedVisual deck={deck} cs={cs} fpOf={fpOf} />;
     case 'doppler': case 'fibroscan': case 'abdomen': case 'hvpg': case 'scope': {
       const ghost = ghostOf(cs as never, i, copied.slides as never, fpOf as never, stateOf);

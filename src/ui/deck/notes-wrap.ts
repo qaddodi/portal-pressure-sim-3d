@@ -113,7 +113,9 @@ export const figShare = (room: number): number => FIG_SHARE * room;
  * most `maxH` mm of height for the figure: the figure as large as FIG_W_SHARE of the page and `maxH` allow, and no wider than leaves the words MIN_MEASURE_MM beside its widest line; then
  * one straight edge where the words beside it start, AIR_MM clear of the widest it draws, in whole SNAP_MM steps.
  */
-export function plateOf(rows: readonly number[], aspect: number, w: number, maxH: number, key: boolean | number = false, share: number = FIG_W_SHARE, cap: Cap | null = null, inset = 0): Plate {
+export function plateOf(
+  rows: readonly number[], aspect: number, w: number, maxH: number, key: boolean | number = false, share: number = FIG_W_SHARE, cap: Cap | null = null, inset = 0, across = false,
+): Plate {
   // (a hero, the full width: a band its outline leaves too narrow for a line's measure is shut, the words go under it; any other figure leaves every band a measure)
   const hero = share >= HERO_W_SHARE, ext = Math.max(0, ...rows), far = hero ? w : w - MIN_MEASURE_MM;
   const figW = Math.max(30, Math.min(figWMax(w, share), maxH * aspect, ext > 0 && !hero ? (far - AIR_MM) / ext : Infinity,
@@ -130,6 +132,8 @@ export function plateOf(rows: readonly number[], aspect: number, w: number, maxH
   const x0 = Math.max(ext * figW, Math.min(figW, keyW)) + AIR_MM;
   const x = Math.min(Math.ceil(x0 / SNAP_MM - 1e-9) * SNAP_MM, far), edge = hero && w - x < MIN_MEASURE_MM ? w : x;
   const wide = capW > figW + 1 ? Math.min(Math.ceil((capW + AIR_MM) / SNAP_MM - 1e-9) * SNAP_MM, far) : 0;
+  // (a caption across the page under the plate (Try.capAcross): the words beside the figure keep its height alone, the caption's rows leave the stack)
+  if (across && key === true && !hero) return { figW, figH, capW: 0, steps: [{ h: figH, w: Math.round(edge * 100) / 100 }] };
   const steps: Step[] = wide > edge + 0.5
     ? [{ h: figH, w: Math.round(edge * 100) / 100 }, { h: keyH, w: Math.round(wide * 100) / 100 }]
     : [{ h: figH + (keyW ? keyH : 0), w: Math.round(edge * 100) / 100 }];
@@ -486,7 +490,9 @@ export function paraEl(s: Story, text: string, cont = false, lead = false): HTML
 
 /** The plate's elements for a story at a figure size: the section (`slide plate`), its head (the kicker and title across), its body (the figure at the left, out of the flow and behind the
  *  words, as tall as `--fh`), and the words' box beside it with the floats in it (the key line goes in the head, across). The background and the questions are added by the one who measures (fill). */
-export function plateEls(s: Story, g: Plate, side: 'l' | 'r' = 'l', bleedAsked = 0, sideHead = false): { plate: HTMLElement; head: HTMLElement; body: HTMLElement; text: HTMLElement } {
+export function plateEls(
+  s: Story, g: Plate, side: 'l' | 'r' = 'l', bleedAsked = 0, sideHead = false, across: false | 'foot' | 'text' = false,
+): { plate: HTMLElement; head: HTMLElement; body: HTMLElement; text: HTMLElement; cap: HTMLElement | null } {
   // (the bleed is judged again against the width the figure ends up at: its bled strip is free of what it draws, or it does not bleed, so no label or organ is ever cut by the margin)
   const bleed = bleedAsked > 0 ? Math.min(bleedAsked, bleedRoom(freeEdge(svgIn(s.fig), side), g.figW)) : 0;
   const plate = make(s.sec, 'section', `${s.sec.className} plate${side === 'r' ? ' at-r' : ''}`), head = make(s.sec, 'div', 'plate-head');
@@ -529,10 +535,18 @@ export function plateEls(s: Story, g: Plate, side: 'l' | 'r' = 'l', bleedAsked =
       t -= h;
     }
   }
-  body.append(copy(s.fig), text);
+  // (`across`: the figure keeps its picture, its caption and keys stand as a row of their own across the plate's foot)
+  const fig = copy(s.fig), capRow = across ? copy(s.fig) : null;
+  if (capRow) {
+    const [pics, rest] = [kids(fig).filter((k) => has(k, 'fig-pic')), kids(capRow).filter((k) => !has(k, 'fig-pic'))];
+    fig.replaceChildren(...pics); capRow.replaceChildren(...rest);
+    capRow.classList.add('cap-row');
+  }
+  body.append(fig, text);
   // (`sideHead`: the title and its key line are set in the words' column, beside the figure, which then starts at the plate's top: the figure rises by the head's height, magazine style)
   if (sideHead) { text.append(head); plate.append(body); } else plate.append(head, body);
-  return { plate, head, body, text };
+  if (capRow && across === 'foot') plate.append(capRow);
+  return { plate, head, body, text, cap: across === 'text' ? capRow : null };
 }
 
 /** How finely a chart beside a plate's figure is sized between its narrowest and a column: a share of a column. */

@@ -19,6 +19,7 @@ import { amendStain } from './lobule-stain.ts';
 import { amendSliderDays } from './slider-days.ts';
 import { amendNoteLabels } from './note-labels.ts';
 import { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, SHORT_PHONE_WORDS_FIRST, shortPhonePagesAt, uprightPhoneHeight, isShortPhone } from './short-phone.ts';
+import { SHORT_PHONE_PANELS, SHORT_PHONE_WINDOWS } from './short-phone.ts';
 export { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, SHORT_PHONE_WORDS_FIRST, shortPhonePagesAt, isShortPhone };
 import { amendControls } from './overlay/controls.ts';
 import { amendLadder } from './overlay/ladder.ts';
@@ -490,6 +491,7 @@ export const SHORT_PHONE_TITLES: Readonly<Record<string, string>> = {
   'varices/primary-2': 'When is band ligation used instead of a beta-blocker?',
   'ascites/walls-2': 'Why is congestive ascites protein-rich?',
   'ascites/walls-3': 'Why does cirrhosis keep the ascites protein-poor?',
+  'treatment/lad-2': 'Where does the pressure fall with terlipressin, octreotide and a TIPS?',
   // (Gastric varices' summary on a short phone: the words first under the table's own title, then the four table parts under the tall screen's titles)
   'gastric-varices/summary': 'Gastric varices: each treatment against its own starting point',
   'gastric-varices/summary-2': 'Gastric varices: before treatment, and a TIPS',
@@ -655,6 +657,11 @@ export function amendSplitPages(
       Object.assign(p, SPLIT_OWN[`${c.id}/${p.id}`] ?? {});
       // (a slide cut for a short phone whose card is one thing per part: each part its own, as the table above says)
       const ownTool = SHORT_PHONE_PAGES[`${c.id}/${s.id}`] === n ? SHORT_PHONE_TOOLS[`${c.id}/${s.id}`]?.[i] : undefined;
+      // (and which drawing of the chart it shows: a cut walls slide, one panel a part)
+      const panel = SHORT_PHONE_PAGES[`${c.id}/${s.id}`] === n ? SHORT_PHONE_PANELS[`${c.id}/${s.id}`]?.[i] : undefined;
+      if (panel) p.panel = panel;
+      const win = SHORT_PHONE_PAGES[`${c.id}/${s.id}`] === n && s.visual !== 'table' ? SHORT_PHONE_WINDOWS[`${c.id}/${s.id}`]?.[i] : undefined;
+      if (win) p.window = [...win];
       // (or the model's cut for this screen: the card's own items one a part, two trials read across become one trial a slide: screen-cuts.ts `each`)
       const parts = toolParts.get(`${c.id}/${s.id}`), partTool = parts?.length === n ? parts[i] : undefined;
       const eachOwn = !ownTool && !partTool && each.has(`${c.id}/${s.id}`) ? eachTool((s as Loose).tool, i) : null;
