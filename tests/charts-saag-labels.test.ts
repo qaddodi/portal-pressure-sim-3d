@@ -46,3 +46,15 @@ test('two causes anywhere in the portal-hypertension half, at any distance, neve
   }
   assert.ok(ZONE_WORDS.none.length > 0);
 });
+
+// The why lines under the plane stand clear of its axis title (17 Dec review, Ascites Fig. 16 on paper: the first line touched "Ascitic protein, g/dL").
+test('the lines under the plane stand a line clear below the axis title, at every width and type size', () => {
+  for (const W of [300, 420, 558, 700]) for (const f of [12, 13, 16]) {
+    const L = saagLayout(W, f, measure, [], { whys: true });
+    const title = L.texts.find((t) => t.t === 'Ascitic protein, g/dL')!, first = L.texts.find((t) => t.look === 'saag.read')!;
+    const readPx = Math.max(12, 0.92 * f);
+    // (the title's descender to the first line's cap top)
+    const gap = (first.y - readPx * 0.72) - (title.y + Math.max(12, 0.92 * f) * 0.22);
+    assert.ok(gap >= f * 0.9, `W ${W} f ${f}: only ${gap.toFixed(1)} px between the axis title and the first line`);
+  }
+});
