@@ -18,7 +18,7 @@ import { Tamponade } from '../devices/balloons/tamponade.ts';
 import { tamponadeAt } from '../devices/balloons/tamponade-shape.ts';
 import { sharedTubeLineSteps } from '../devices/balloons/tamponade-path.ts';
 import { stepsOf } from '../prepare.ts';
-import { BULGE_STEPS, gutEdgesOnce, polyOf } from '../disease/ascites-pool.ts';
+import { BULGE_STEPS, gutEdgesStepwise, polyOf } from '../disease/ascites-pool.ts';
 import { ParacentesisNeedle } from '../devices/paracentesis.ts';
 import { dipsFrame, paracentesisAt, paracentesisFluidAt } from './instrument-frames.ts';
 import { Bands } from '../devices/bands.ts';
@@ -145,12 +145,12 @@ export class ProcedureLayer {
       const rk = this.routeKindOf(k), key = `${rk}|${(specOf(k) as { balloonSpan?: string } | null)?.balloonSpan ?? ''}`;
       if (!rk || seen.has(key)) return [];
       seen.add(key);
-      return [[`catheter ${k}`, () => { if (!this.gone) this.catheterFor(k); }]];
+      return [[`catheter ${k}`, this.catheterSteps(k)]];
     }).concat([
       // (the tamponade tube's line on the stomach mesh: its GE junction found from the mesh, 256 ms in node inside the balloon's first frame; in steps, 395 ms in one on an iPhone)
       ['tamponade line', stepsOf(() => sharedTubeLineSteps())],
       // (the belly's outline at each of its 69 fluid steps: the paracentesis needle meets the wall at the volume it drains to, a new step every few frames, 10 to 14 ms the first time each)
-      ['gut edges', () => { gutEdgesOnce(); }],
+      ['gut edges', stepsOf(gutEdgesStepwise)],
       ...Array.from({ length: BULGE_STEPS + 1 }, (_, i): [string, () => boolean | void] => [`belly outline ${i}`, () => { polyOf(i); }]),
     ]);
   }
@@ -273,6 +273,32 @@ export class ProcedureLayer {
     return route3d(k) ? k : null;
   }
 
+  /** One catheter made ahead a step at a time (ProcCatheter assembles in steps); one a frame asked for first is the one used, and this job finds it made. */
+  private catheterSteps(kind: string): () => boolean {
+    let steps: { g?: Generator<void, void, void> } | null = null, c: ProcCatheter | null = null, routed = false;
+    let lay: Generator<void, void, void> | null = null;
+    return () => {
+      const rk = this.routeKindOf(kind), key = `${rk}|${(specOf(kind) as { balloonSpan?: string } | null)?.balloonSpan ?? ''}`;
+      if (lay) return !lay.next().done;
+      if (this.gone || !rk || this.caths.has(key)) return false;
+      if (!steps) {
+        if (!routed) { routed = !!route3d(rk); return true; }   // (the route is one step of its own: it is cached for every catheter that rides it)
+        steps = {}; c = new ProcCatheter(route3d(rk)!, this.shared, (specOf(kind) as { balloonSpan?: string } | null)?.balloonSpan ?? null, steps);
+      }
+      if (!steps.g!.next().done) return true;
+      this.keepCatheter(key, c!);
+      // (the shaft's narrowed path, laid ahead too: the first shown frame laid it, 7 to 22 ms)
+      lay = route3d(rk)!.prepareLive();
+      return true;
+    };
+  }
+  private keepCatheter(key: string, c: ProcCatheter): void {
+    c.setLive(this.liveD);
+    if (this.palette) c.applyPalette(this.palette);
+    c.setPhone(this.phone);
+    this.group.add(inVesselPass(c.group));
+    this.caths.set(key, c);
+  }
   private catheterFor(kind: string): ProcCatheter | null {
     const rk = this.routeKindOf(kind);
     if (!rk) return null;
@@ -281,11 +307,7 @@ export class ProcedureLayer {
     if (!c) {
       const r3 = route3d(rk)!;
       c = new ProcCatheter(r3, this.shared, (specOf(kind) as { balloonSpan?: string } | null)?.balloonSpan ?? null);
-      c.setLive(this.liveD);
-      if (this.palette) c.applyPalette(this.palette);
-      c.setPhone(this.phone);
-      this.group.add(inVesselPass(c.group));
-      this.caths.set(key, c);
+      this.keepCatheter(key, c);
     }
     return c;
   }

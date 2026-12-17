@@ -55,6 +55,11 @@ const bez = (a: readonly number[], b: readonly number[], c: readonly number[], d
 
 /** The gut's smoothed left and right edge at every row (2D y = TOP + i * DY), from the rings. Cached by the caller. */
 export function gutEdges(rings: GutRings): { left: number[]; right: number[] } {
+  const g = gutEdgesSteps(rings);
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
+}
+/** The same edges made in three steps (the rows, then each smoothed side), for the quiet background. */
+export function* gutEdgesSteps(rings: GutRings): Generator<void, { left: number[]; right: number[] }, void> {
   const { TOP, DY, GUT_FROM, GUT_BOTTOM, SIGMA } = CAVITY, n = Math.floor((GUT_BOTTOM - TOP) / DY) + 1;
   const gl: number[] = [], gr: number[] = [];
   for (let i = 0; i < n; i++) {
@@ -69,7 +74,10 @@ export function gutEdges(rings: GutRings): { left: number[]; right: number[] } {
     for (let j = 0; j < n; j++) { if (!Number.isFinite(a[j]!)) continue; const d = (j - i) * DY, k = Math.exp(-(d * d) / (2 * SIGMA * SIGMA)); w += k; t += k * a[j]!; }
     return t / w;
   });
-  return { left: smooth(gl), right: smooth(gr) };
+  yield;
+  const left = smooth(gl);
+  yield;
+  return { left, right: smooth(gr) };
 }
 
 /** The cavity's outline for a bulge step (0..68) as a polygon in 2D units: top left corner, down the left wall, the floor, up the right wall, top right corner (the same order as 2D's outline: landmarks.ts drops the two corners for the flank line). */

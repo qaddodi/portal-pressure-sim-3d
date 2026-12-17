@@ -25,10 +25,10 @@
   "expires": "2026-12-23"
  },
  "tests/notes-blank-gate-red.test.ts": {
-  "owner": "notes layout model",
-  "why": "Its hard blank gate reads red for lobule (5 pages over 12%, ceiling 4), cause-treated (3 vs 2) and tips-candidacy (4 vs 3). Not a regression: the model reads exactly those numbers at every commit from the gate's first (a236c6d8a) to the tip ee1f2fd2a; the three ceilings were recorded lower than it ever read. Thresholds RUN_ON_SHARE and FREE_SHARE tried on all 43 talks: none fixes them without a talk (circulation) going over. The fix is the notes page-maker rebuild.  Only these three talks' cases are here (tests/notes-blank-gate-red.test.ts); the journal suite judges every other talk.",
-  "since": "2026-12-16",
-  "expires": "2026-12-30"
+  "owner": "notes layout model (this entry takes over notes-journal-letter, 17 Dec)",
+  "why": "Its hard blank gate reads red for 14 talks. lobule (5 pages over 12% blank, ceiling 4), cause-treated (3 vs 2) and tips-candidacy (4 vs 3) at every commit from the gate's first; since a2cdec31f (17 Dec: no figure is set smaller to make room for words, his ruling) eleven more are over: hvpg 4 vs 1, prehepatic 3 vs 2, masld 3 vs 1, landmark-trials 5 vs 3, day 3 vs 2, encephalopathy 1 vs 0, stiffness 3 vs 1, varices 2 vs 1, treatment 7 vs 3, where-resistance 3 vs 1, ten-years 3 vs 2 (1bd11f8f8 had 2 over, a2cdec31f 11). The ceilings were recorded when figures could shrink. No ceiling was raised: a frozen ceiling is his call. The fix is figures and charts that grow into the room, or his word on new ceilings. The journal suite (tests/notes-journal-letter.test.ts) judges every other talk and every other rule again.",
+  "since": "2026-12-17",
+  "expires": "2026-12-31"
  },
  "tests/frame-cost-walk.test.ts": {
   "owner": "Fix red app tests (thread)",
@@ -39,12 +39,6 @@
  "tests/notes-no-repeats.test.ts": {
   "owner": "Wording threads (review kinds E/F, core 12 notes review)",
   "why": "hyperdynamic slide 10: the key line and the background say the same thing (64% the same words); red at the integration branch tip before the caption push (08dc2a2a7), a deck wording fix, not a caption or picture fault.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
- "tests/notes-journal-letter.test.ts": {
-  "owner": "Fill blank areas and fix orphans in notes (thread)",
-  "why": "Subtest 10, the hard blank gate: masld reads 3 Letter pages over 12% blank (ceiling 1: p2 26%, p3 18%, p4 17%). Red at the integration tip 83240a450 before the voids pushes (checked with that commit's notes-pages.ts); the pages moved with another thread's chart or caption change. This thread fixes the voids and lifts this.",
   "since": "2026-12-16",
   "expires": "2026-12-23"
  },

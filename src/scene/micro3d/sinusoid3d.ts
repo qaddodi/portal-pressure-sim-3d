@@ -486,7 +486,9 @@ export class Sinusoid3D {
     if (poreKey(S.por) !== this.gapKey) this.poreGen = this.poreSteps(S.por);
     if (this.poreGen) { if (this.poreGen.next().done) this.poreGen = null; return false; }   // (a side a step, then the bores' mesh)
     this.caughtUp = 'Kupffer cell';
-    if (Number.isNaN(this.kupT)) { this.stepLife(true); return false; }
+    if (Number.isNaN(this.kupT)) { this.stepLife(true, 'cell'); this.villiDue = true; return false; }
+    this.caughtUp = 'microvilli';
+    if (this.villiDue) { this.villiDue = false; this.stepLife(true, 'villi'); return false; }
     this.caughtUp = '';
     return true;
   }
@@ -501,12 +503,18 @@ export class Sinusoid3D {
 
   private kupT = Number.NaN;
   private readonly kupB = new MeshBuilder(); private readonly kupBn = new MeshBuilder();
-  private stepLife(force = false): void {
+  private stepLife(force = false, part: 'cell' | 'villi' | 'both' = 'both'): void {
     const f = this.flat, t = f.lifeTime;
     if (!force && t === this.kupT) return;
-    this.kupT = t;
-    const g = f.g, S = f.cur;
-    // the Kupffer cell: on the lower lining at xk, its arms reaching into the stream, each swaying slowly (a period of 7 to 11 s, a few degrees, more toward its tip)
+    if (part !== 'villi') this.kupT = t;
+    if (part !== 'villi') this.lifeKupffer(t);
+    if (part !== 'cell') this.lifeVilli(part === 'villi' ? this.kupT : t);
+  }
+  /** Whether the catch-up still owes the microvilli (its step after the Kupffer cell's: they were one 4 to 5 ms step in node). */
+  private villiDue = false;
+  /** The Kupffer cell: on the lower lining at xk, its arms reaching into the stream, each swaying slowly (a period of 7 to 11 s, a few degrees, more toward its tip). */
+  private lifeKupffer(t: number): void {
+    const f = this.flat, g = f.g;
     {
       const b = this.kupB.reset(), bn = this.kupBn.reset();
       // (smaller and see-through, so it sits in the stream without stopping the eye: Mohammad 20 Nov 2026, "a bit transparent translucent and smaller so it's not too disruptive")
@@ -526,7 +534,10 @@ export class Sinusoid3D {
       ellipsoid(bn, x - 0.6 * K, Y(yd + 0.3 * K), z + 0.75 * K, 1.55 * K, 1.15 * K, 1.25 * K, 0.3, undefined, 16, 8);
       b.build(this.kup.geometry); bn.build(this.kupN.geometry);
     }
-    // the microvilli: short fingers off each plate's face into Disse (they flatten in cirrhosis: 2D's mv), each waving a few degrees on its own slow phase (a period of about 9 s)
+  }
+  /** The microvilli: short fingers off each plate's face into Disse (they flatten in cirrhosis: 2D's mv), each waving a few degrees on its own slow phase (a period of about 9 s). */
+  private lifeVilli(t: number): void {
+    const f = this.flat, g = f.g, S = f.cur;
     {
       let n = 0;
       const mv = clamp(S.mv, 0, 1), len = 0.25 + 0.55 * mv;   // (short fine bristles, Mohammad 20 Nov 2026: the outlined ones read "huge")

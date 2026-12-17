@@ -252,8 +252,8 @@ export const groundStays = (body: number): number => {
 };
 
 /** Whether two colour arrays hold the same floats. */
-/** The priming's ink steps end every this many vertices plus one (4096 vertices: 8192 was 4.1 to 4.6 ms in node's step walk, over its 4 ms cap). */
-const INK_YIELD = 4095;
+/** The priming's ink steps end every this many vertices plus one (2048 vertices: 4096 was 4 to 5 ms in node's step walk, over its 4 ms cap). */
+const INK_YIELD = 2047;
 /** Under the lane lenses (Blood origin, First pass) a vertex is a melted stream pick (lobule/ink-pick.ts), about 0.8 us in node: a step is 1024 vertices (about 1 ms), or 256 skin vertices. */
 const INK_YIELD_LANES = 1024;
 /** What a tube vertex costs on the build meter besides its write: its colour place, ink radius, flow and place across (flowAux, acrossFor), about three times a plain vertex
@@ -921,6 +921,7 @@ export class Lobule3D {
    *  Under the lane lenses a vertex costs a melted stream pick, so a step is a quarter as long. */
   private *inkSteps(ctx: InkContext): Generator<void, void, void> {
     const lut = this.inkLutOf(ctx), read = inkReader(lut), share = lut.lanes ? INK_YIELD_LANES : INK_YIELD + 1;
+    yield;
     for (const e of this.coloured) {
       const col = e.part.geometry.getAttribute('color') as BufferAttribute | undefined;
       if (!col) continue;

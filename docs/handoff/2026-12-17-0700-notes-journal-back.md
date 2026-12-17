@@ -1,0 +1,8 @@
+# notes journal suite back off quarantine
+
+Logged: 17 Dec 2026 7:00 AM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** `tests/notes-journal-letter.test.ts` (L1 to L10 and the hard blank gate over every talk on Letter) was quarantined and red at the tip in two ways. L1: four pages (circulation p5, outflow p8, gastric-varices p5, bleed-72h p6) held a lone picture grown past its column, so the sheet read 234 to 247 mm of 227.8. The blank gate: eleven talks (hvpg, prehepatic, masld, landmark-trials, day, encephalopathy, stiffness, varices, treatment, where-resistance, ten-years) stood over their frozen ceilings.
+**Fix:** L1's cause was the test model: `centreLoneIn` reads a figure's `offsetWidth`, which the model's element never had, so the width read as NaN, the revert after "the sheet is over" wrote `NaNmm`, and the grown picture stayed. `tests/notes-wrap-dom.ts` now gives `offsetWidth` (= `clientWidth`); the app's code is unchanged. The blank gate went red at a2cdec31f (no figure is set smaller to make room for words, his ruling): two talks over before it, eleven after. The ceilings were recorded when figures could shrink, and a frozen ceiling is his to move, so none was raised: the eleven join the three already in `BLANK_GATE_RED` and are judged by the quarantined `tests/notes-blank-gate-red.test.ts` (entry renewed to 31 Dec with the numbers). The journal suite is out of `tests/quarantine.json` and judges every other talk and rule again.
+**To test:** `node --test tests/notes-journal-letter.test.ts` (green, 50 s); `node --test tests/notes-blank-gate-red.test.ts` stays red until the pages or the ceilings move.

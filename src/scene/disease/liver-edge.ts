@@ -110,7 +110,8 @@ export function* meshEdgeSteps(): Generator<void, void, void> {
   const n = idx ? idx.count : pos.count;
   for (let t = 0; t + 2 < n; t += 3) {
     lowerEdgeInto([P(idx ? idx.getX(t) : t), P(idx ? idx.getX(t + 1) : t + 1), P(idx ? idx.getX(t + 2) : t + 2)], edge);
-    if (t > 0 && (t / 3) % EDGE_TRIANGLES_PER_STEP === 0) yield;
+    // (the first step is a quarter long: cold, 4000 triangles took 6 ms in node)
+    if (t > 0 && ((t / 3) % EDGE_TRIANGLES_PER_STEP === 0 || t / 3 === EDGE_TRIANGLES_PER_STEP >> 2)) yield;
   }
   meshKept ??= edge;
 }

@@ -130,18 +130,18 @@ export const BALLOON_SHAFT_HOLE = 0;
 export class ProcCatheter {
   readonly group = new Group();
   readonly objects: DeviceObject[] = [];
-  private readonly rc: number;
-  private readonly n: number;
-  private readonly shaft: DeviceObject;
-  private readonly needle: DeviceObject; private readonly needleCone: DeviceObject; private readonly wire: DeviceObject;
-  private readonly column: DeviceObject; private readonly columnGeo: BufferGeometry;
-  private readonly shaftGeo: BufferGeometry; private readonly shaftRings: ReturnType<typeof makeRings>; private readonly shaftU: Float32Array; private shaftAt = -1;
-  private readonly balloon: DeviceObject; private readonly balloonGeo: BufferGeometry; private readonly balloonBands: DeviceObject[]; private readonly glints: { g: BufferGeometry; o: DeviceObject }[];
+  private rc!: number;
+  private n!: number;
+  private shaft!: DeviceObject;
+  private needle!: DeviceObject; private needleCone!: DeviceObject; private wire!: DeviceObject;
+  private column!: DeviceObject; private columnGeo!: BufferGeometry;
+  private shaftGeo!: BufferGeometry; private shaftRings!: ReturnType<typeof makeRings>; private shaftU!: Float32Array; private shaftAt = -1;
+  private balloon!: DeviceObject; private balloonGeo!: BufferGeometry; private balloonBands!: DeviceObject[]; private glints!: { g: BufferGeometry; o: DeviceObject }[];
   private readonly rings: DeviceObject[] = [];
   /** the portal hit's flashback: the needle's own length filled with portal blood (a sleeve of the needle's course in the portal vein's colour), never a flat ring */
-  private readonly flashback: DeviceObject; private readonly flashbackGeo: BufferGeometry;
-  private readonly coil: DeviceObject | null; private readonly coilGeo: BufferGeometry | null; 
-  private readonly plug: DeviceObject | null; private readonly plugGeo: BufferGeometry | null;
+  private flashback!: DeviceObject; private flashbackGeo!: BufferGeometry;
+  private coil!: DeviceObject | null; private coilGeo!: BufferGeometry | null; 
+  private plug!: DeviceObject | null; private plugGeo!: BufferGeometry | null;
   private last: CatheterState = { ...CATHETER_IDLE };
   /** The last `set` showed the catheter (its parts fade in and out on their own: `group` stays drawn until the last of them is gone). */
   private active = false;
@@ -156,8 +156,15 @@ export class ProcCatheter {
   readonly r3: Route3D;
   readonly span: string | null;
 
-  constructor(r3: Route3D, shared: CelShared, span: string | null = null) {
+  constructor(r3: Route3D, shared: CelShared, span: string | null = null, steps?: { g?: Generator<void, void, void> }) {
     this.r3 = r3; this.span = span;
+    // (a catheter made in the quiet background is assembled a step at a time (prepare.ts); one made in a frame, at once, as always)
+    const g = this.assemble(shared);
+    if (steps) steps.g = g; else while (!g.next().done) { /* (all of it, now) */ }
+  }
+
+  private *assemble(shared: CelShared): Generator<void, void, void> {
+    const { r3 } = this;
     const r = r3.route, rc = (this.rc = r3.rc);
     const nS = (this.n = Math.max(24, Math.ceil(r.total / 2.4)));
     const mk = (g: BufferGeometry, tone: DeviceTone, order: number, edge: EdgeRule = 'ink', px = 0.9, more: { bands?: 2 | 3; tubeTones?: boolean; fat?: number; shadow?: number } = {}): DeviceObject => {
@@ -178,25 +185,31 @@ export class ProcCatheter {
     // (the parts laid once along the whole route: laid again by `follow` when the vessel they lie in is drawn at another shape)
     const keep = (rs: typeof rings, g: BufferGeometry, sides: number, radius: (i: number, d: number) => number): void => { this.statics.push({ rs, g, sides, radius }); };
     fill(rings, () => rc);
+    yield;
     const sg = allocTube(nS, SHAFT_RADIAL); writeRings(sg, rings, SHAFT_RADIAL);
+    yield;
     this.shaftGeo = sg; this.shaftRings = rings; this.shaftU = new Float32Array(nS);
     // the column of wedged blood or sclerosant lies under everything, as wide as the vein it fills
     const cr = makeRings(nS), colR = (_i: number, d: number): number => r3.lumen(d) * 0.94; fill(cr, colR);
     this.columnGeo = allocTube(nS, DEVICE_SIDES); writeRings(this.columnGeo, cr, DEVICE_SIDES); keep(cr, this.columnGeo, DEVICE_SIDES, colR);
     this.column = mk(this.columnGeo, 'trWedge', 0, 'ink', 0.5);
+    yield;
     // the needle and the wire: the shaft's own course, finer, shown from the catheter's tip on to where they are
     const nw0 = needleRadius(rc);
     const needleRings = makeRings(nS), nwR = (): number => nw0; fill(needleRings, nwR);
     const ng = allocTube(nS, WIRE_SIDES + 4); writeRings(ng, needleRings, WIRE_SIDES + 4); keep(needleRings, ng, WIRE_SIDES + 4, nwR);
     this.needle = mk(ng, 'steel', 2, 'ink', 0.45);
+    yield;
     const fr = makeRings(nS), frR = (): number => nw0 * FLASHBACK_K; fill(fr, frR);
     this.flashbackGeo = allocTube(nS, WIRE_SIDES + 4); writeRings(this.flashbackGeo, fr, WIRE_SIDES + 4); keep(fr, this.flashbackGeo, WIRE_SIDES + 4, frR);
     this.flashback = mk(this.flashbackGeo, 'trPv', 3, 'none', 0);
+    yield;
     // (the needle's bevelled point: a cone along +X, base on the needle's end, apex ahead. It had an apex radius of 0.01 against a base of 0.0015 (an inverted cone: a wide 8-sided disc) and its axis on Z where `orient` lays an X-axis part, so it stood end-on: a grey octagonal knob on the wire where the needle ends; owner, 22 Nov: "wtf is this circle in tips")
     this.needleCone = mk(withTang(needlePoint(rc, nw0)), 'steel', 2, 'ink', 0.4);
     const wireRings = makeRings(nS), wR = (): number => Math.max(rc * 0.16, 0.0009); fill(wireRings, wR);
     const wg = allocTube(nS, WIRE_SIDES); writeRings(wg, wireRings, WIRE_SIDES); keep(wireRings, wg, WIRE_SIDES, wR);
     this.wire = mk(wg, 'steel', 1, 'ink', 0.5);
+    yield;
     // (lit by the world with a highlight, three bands: a round polymer line, not the vessels' flat screen tones, which read as a ribbon)
     this.shaft = mk(sg, 'poly', 4, CATH_EDGE, 0.7, { bands: 3, tubeTones: false, fat: 0.7, shadow: rc });
     // the lead-in above the figure fades out as a gradient (the catheter's free end), shaft, needle and wire alike
@@ -206,6 +219,7 @@ export class ProcCatheter {
     this.balloonGeo = allocTube(BALLOON_N + 1, BALLOON_RADIAL);
     this.balloon = mk(this.balloonGeo, 'nylon', 7, BALLOON_EDGE, 0.7);
     this.balloon.setGlass(1.4, 0.4);
+    yield;
     this.glints = [0, 1].map(() => { const g = allocTube(GLINT_N, GLINT_SIDES); return { g, o: mk(g, 'graft', 9, 'none', 0, { fat: 0.4 }) }; });   // (a specular streak of light: no ink round it, or it read as a dark bar inside the glass)
     // the two small dark collars where the balloon is bonded to the shaft
     // (no collars or marker bands inside the glass: the solid dark bars Mohammad saw through the balloon, 21 Nov; the balloon is glass, the shaft seen through it, and its streaks of light)
@@ -213,6 +227,7 @@ export class ProcCatheter {
     for (let i = 0; i < 2; i++) {
       this.rings.push(mk(withTang(new RingGeometry(0.8, 1, 72)), 'monFree', 9, 'ink', 0));
     }
+    yield;
     // the coil of a TIPS that coils the coronary vein, curling on up the vein past the tip
     if (r.coilAt) {
       this.coilGeo = allocTube(COIL_RINGS, WIRE_SIDES);
@@ -221,6 +236,7 @@ export class ProcCatheter {
       this.plugGeo = allocTube(PLUG_RINGS, DEVICE_SIDES);
       this.plug = mk(this.plugGeo, 'steel', 3, 'ink', 0.7);
     } else { this.coil = null; this.coilGeo = null; this.plug = null; this.plugGeo = null; }
+    yield;
     this.set({ ...CATHETER_IDLE });
   }
 

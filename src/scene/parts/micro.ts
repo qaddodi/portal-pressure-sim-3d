@@ -111,7 +111,8 @@ export const microPart = scenePart<CelScene>()({
         // (the first plate, the longest wait of the priming: 20 s or more of the worker's time on a phone, iPhone ?perf at 7c785a55, "micro primed" at 36.6 s for 2.1 s of steps.
         //  Asked now, for the model as it is, so the worker paints beside the weld plan, the vessels, the tiles and the ink, not after them.
         //  The tiles' own snap below still runs: a model that moved meanwhile asks its own plate, as ever)
-        this.plateAsked = true; this.microWhat = 'first plate asked'; this.snapMicroToModel(); this.micro.lobule.askFirstPlate();
+        if (!this.plateSnapped) { this.plateSnapped = true; this.microWhat = 'first plate snap'; this.snapMicroToModel(); }
+        else { this.plateAsked = true; this.microWhat = 'first plate asked'; this.micro.lobule.askFirstPlate(); }
       }
       else if (this.micro.lobule.weldsWait) {
         // (the vessels are built once, welded, so they wait for the plan: ask for it if a person is waiting, and stand down; the job is made again when the plan is in,
