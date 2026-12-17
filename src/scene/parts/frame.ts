@@ -169,7 +169,9 @@ export const framePart = scenePart<CelScene>()({
   },
   /** The snapshot tool's finish for the flow marks' own easing (debug/snapshot): the next frame takes the streams and the chain to where they are going. A paused figure's flow is otherwise
    *  eased over many frames of its own time (a slow screen draws few of them) and keeps the clock awake. Asks for that one frame. */
-  finishFlow(): void { this.blood.streams.finishOnce(); this.blood.chain.finishOnce(); clock.invalidate('snapshot-finish'); },
+  finishFlow(): void { this.blood.streams.finishOnce(); this.blood.chain.finishOnce(); this.disease.landAtOnce(); clock.invalidate('snapshot-finish'); },
+  /** The figure's eases land in the next frame (no frame asked): the snapshot's commit draw, so a lens set after the settle's finish still shows its colours. */
+  landEases(): void { this.disease.landAtOnce(); },
   /** What the disease layer puts on the vessels (clots, plexus strands, the bleed) is drawn with them, over the organs (the layers are made as the states come on, so they are tagged as they move). */
   tagOverOrgans(): void {
     const d = this.disease;

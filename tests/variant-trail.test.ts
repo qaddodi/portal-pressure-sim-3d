@@ -5,7 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
-import { chainOf, sequencer, stepOf } from '../src/decks/hp/numbers.ts';
+import { stepOf } from '../src/decks/hp/numbers.ts';
+import { chainResults } from './chain-results.ts';
 import { controlsOf, type CompareOpt } from '../src/decks/controls.ts';
 import { replayOf, variantStateOf, type Own, type Picked, type Replay, type Seq } from '../src/ui/talk/variant-state.ts';
 import { trailKeys } from '../src/ui/charts/flowtime/model.ts';
@@ -22,11 +23,7 @@ const nodeSeq: Seq = async (steps, base) => {
 };
 
 async function chain(slides: readonly CopiedSlide[], upto: number): Promise<Own[]> {
-  const seq = sequencer(1), core = createCore((m: never) => seq.message(m));
-  core.handle({ type: 'run', running: false });
-  await core.handle({ type: 'sequence', steps: chainOf(slides.slice(0, upto + 1)), reqId: 1 });
-  core.dispose();
-  return (seq.results as unknown as Own[]).slice(1);
+  return (await chainResults(slides, upto)) as unknown as Own[];
 }
 
 type Trail = readonly (readonly number[])[];

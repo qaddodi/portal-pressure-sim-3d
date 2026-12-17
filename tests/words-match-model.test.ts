@@ -7,8 +7,7 @@
 // Node only: the engine's own chain for a deck's states, no browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createCore } from '../src/engine/hales/host/worker-core.js';
-import { chainOf, sequencer } from '../src/decks/hp/numbers.ts';
+import { chainResults } from './chain-results.ts';
 import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
 import { copiedOf } from '../src/decks/hp/deck.ts';
 import { spansFor, spansOf, catheterBlocked, HEPATIC_VEIN_SPANS, planProfile, goalOf, profileOf, profileWords, SPANS, type Fp } from '../src/ui/charts/profile/model.ts';
@@ -35,21 +34,9 @@ function decks(): Promise<CopiedDeck[]> {
   return all;
 }
 /** The engine's state at each slide of a deck (index i is slide i), by the host's own `sequence`; one chain a deck, shared by every test. */
-const chains = new Map<string, { n: number; run: Promise<Record<string, number | null>[]> }>();
 /** The engine's state at each slide of a deck up to slide `upto` (index i is slide i), by the host's own `sequence`; one chain a deck, kept for the next test and run again only for a later slide. */
-function statesOf(d: CopiedDeck, upto = d.slides.length - 1): Promise<Record<string, number | null>[]> {
-  const had = chains.get(d.id);
-  if (had && had.n >= upto) return had.run;
-  const run = (async () => {
-    const seq = sequencer(1);
-    const core = createCore((m: never) => seq.message(m));
-    core.handle({ type: 'run', running: false });
-    await core.handle({ type: 'sequence', steps: chainOf(d.slides.slice(0, upto + 1) as never), reqId: 1 });
-    core.dispose();
-    return d.slides.slice(0, upto + 1).map((_, i) => (seq.results[i + 1]?.fp ?? {}) as Record<string, number | null>);
-  })();
-  chains.set(d.id, { n: upto, run });
-  return run;
+async function statesOf(d: CopiedDeck, upto = d.slides.length - 1): Promise<Record<string, number | null>[]> {
+  return (await chainResults(d.slides, upto)).map((r) => (r?.fp ?? {}) as Record<string, number | null>);
 }
 const words = (s: CopiedSlide): string => [s.title, s.line, ...((s.ask as string[] | undefined) ?? [])].join(' ');
 

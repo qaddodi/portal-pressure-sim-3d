@@ -6,27 +6,9 @@
   "since": "2026-12-13",
   "expires": "2026-12-20"
  },
- "tests/lapse-starts-everywhere.test.ts": {
-  "owner": "Rewrite notes prose as a textbook (thread), handed to Fix red app tests (thread)",
-  "why": "Times out at its 150 s budget in the gate (a deck walk of every talk, 150 s alone). Red at the integration branch tip on 14 Dec, not touched by the notes prose change.",
-  "since": "2026-12-14",
-  "expires": "2026-12-21"
- },
  "tests/notes-charts.test.ts": {
   "owner": "Print notes wait for every chart's numbers (thread)",
   "why": "Finds three menu cards that print no chart (choose-treatment/menu, encephalopathy/menu, tips-complete/cost); red at the integration branch tip on 14 Dec with my notes change not applied (checked at origin tip), not traced.",
-  "since": "2026-12-14",
-  "expires": "2026-12-21"
- },
- "tests/histories.test.ts": {
-  "owner": "Fix red app tests (thread)",
-  "why": "Times out in the gate (over its per-file budget beside the other tests); alone it passes, 18 of 18, in 177 s on 14 Dec. Not touched by the notes figure-names change that met it (figures/svg.ts, names-dom.ts). A test over 30 s is a test to fix.",
-  "since": "2026-12-14",
-  "expires": "2026-12-21"
- },
- "tests/doppler-pin.test.ts": {
-  "owner": "Fix red app tests (thread)",
-  "why": "Times out at the gate's 150 s budget: it walks every Doppler slide of every talk through the engine and takes 142 s alone at the integration branch tip on 14 Dec with the Doppler print change absent (checked in a clean worktree at 8df5c88e9); it passes 3 of 3 when run alone. Not caused by the Doppler strips push.",
   "since": "2026-12-14",
   "expires": "2026-12-21"
  },

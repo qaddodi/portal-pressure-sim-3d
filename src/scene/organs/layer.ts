@@ -472,6 +472,8 @@ export class OrganLayer {
     const lv = this.byId.get('liver');
     return lv && this.liverGeometry ? { group: lv.group, geometry: this.liverGeometry, fade: lv.toon.uniforms.fade as { value: number } } : null;
   }
+  /** The next frame lands every ease at once (the snapshot's finish: a lens's grey from the slide before is not left half way). */
+  landAtOnce(): void { this.instant = true; }
   /** A lens other than Pressure greys the organs (organ-dim.js: saturation 0.12, opacity 0.72) and eases in 420 ms (D_SURFACE). */
   setLensGrey(on: boolean): void { this.grey = on; }
   /** The turn's quiet depth (0..1 in steps): the organs' wash eases toward the page; repaints only when the step changes. */
