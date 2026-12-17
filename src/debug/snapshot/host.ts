@@ -380,6 +380,7 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
         }
         return;
       }
+      cel.landEases();
       const d0 = lookCapture.draws;
       // the drawing back on, one ordinary figure invalidation; the draw that answers it, then the tags phase after that draw (the labels place themselves there), and one more frame of the
       // page only (no figure draw: the picture is the one just drawn), so a name the labels' pass moved is laid out before the quiet wait looks
