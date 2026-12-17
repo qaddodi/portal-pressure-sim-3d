@@ -59,3 +59,28 @@ test('a plate with no words beside its figure is a centred hero; a picture alone
   assert.deepEqual(bad, []);
   assert.ok(plates >= 3, `the walk is not vacuous (${plates} plates)`);
 });
+
+test('a sheet holding one word-less plate stands it in the middle of the type area, a sheet with words is left alone', async () => {
+  const { plateAloneIn } = await import('../src/ui/deck/notes-pages.ts');
+  type F = { tagName: string; cls: string; children: F[]; parentElement: F | null; offsetTop: number; offsetHeight: number; offsetLeft: number; offsetWidth: number; offsetParent: null;
+    props: Record<string, string>; added: string[]; getAttribute: (k: string) => string | null; style: { setProperty: (k: string, v: string) => void; removeProperty: (k: string) => void };
+    classList: { add: (c: string) => void } };
+  const el = (tagName: string, cls: string, top: number, h: number, children: F[] = []): F => {
+    const e: F = { tagName, cls, children, parentElement: null, offsetTop: top, offsetHeight: h, offsetLeft: 0, offsetWidth: 700, offsetParent: null, props: {}, added: [],
+      getAttribute: (k) => (k === 'class' ? e.cls : null), style: { setProperty: (k, v) => { e.props[k] = v; }, removeProperty: (k) => { delete e.props[k]; } }, classList: { add: (c) => e.added.push(c) } };
+    children.forEach((k) => { k.parentElement = e; });
+    return e;
+  };
+  const sheet = (words: boolean): { s: F; band: F } => {
+    const fig = el('figure', 'fig group', 0, 700), text = el('div', 'plate-text', 0, 0, [el('div', words ? 'say' : 'plate-sp', 0, 18)]);
+    const band = el('div', 'band plate-band', 30, 750, [el('section', 'slide plate at-c', 30, 750, [el('div', 'plate-body', 30, 700, [fig, text])])]);
+    return { s: el('div', 'sheet', 0, 1000, [el('div', 'sheet-head', 0, 22), band, el('div', 'cols', 780, 100, [el('div', 'col', 780, 100), el('div', 'col', 780, 100)]), el('p', 'sheet-foot', 900, 18)]), band };
+  };
+  const alone = sheet(false);
+  plateAloneIn(alone.s as unknown as HTMLElement, () => false); // lint-ok as-unknown: a hand-built sheet stands in for the DOM
+  assert.ok(alone.s.added.includes('plate-page'));
+  assert.match(alone.band.props['margin-top'] ?? '', /^[\d.]+mm$/);
+  const said = sheet(true);
+  plateAloneIn(said.s as unknown as HTMLElement, () => false); // lint-ok as-unknown: a hand-built sheet stands in for the DOM
+  assert.deepEqual(said.s.added, []);
+});
