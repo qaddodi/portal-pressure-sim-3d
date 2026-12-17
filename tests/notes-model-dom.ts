@@ -274,7 +274,7 @@ function tallOf(kind: string, h: number): string[] {
   const w = PRINT_CHART_W, ratio = h / w;
   return STRETCH.map((k) => Math.round(h * k)).filter((x) => x / w > ratio + 0.02 && x / w <= STRETCH_MAX_RATIO).map((x) => box(w, x));
 }
-const STRETCHING = new Set(['profile', 'curve', 'course', 'menu', 'evgraph', 'flowtime', 'shift']);
+const STRETCHING = new Set(['profile', 'curve', 'course', 'menu', 'evgraph', 'flowtime', 'shift', 'flows']);
 /** A chart's height in its 420 px card, by its kind; the kinds that keep their height when wider carry a strip of themselves (notes-charts.ts STRIP_KINDS). */
 const CHART_H: Record<string, number> = { trace: 170, reading: 170, doppler: 210, hvpg: 230 };
 const STRIP = new Set(['trace', 'reading']);

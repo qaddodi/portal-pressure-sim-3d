@@ -4,10 +4,10 @@ import type { ChartCtx } from '../Chart.tsx';
 import { measure } from '../measure.ts';
 import { contrast, withAlpha, type Rgba } from '../colour.ts';
 import { look } from '../looks.ts';
-import type { Frame, Shape } from '../scene.ts';
+import { paperAsk, type Frame, type Shape } from '../scene.ts';
 import { flowsLink } from '../link.ts';
 import { LIVER, OTHER, ROUTES, INFLOW, barOrder, flowsSummary, type Part } from './parts.ts';
-import { inflowGeo, inflowLabels, inflowMarker, inflowSpans, routeGeo, routeLayout, routeHeight, INFLOW_SHORT, VAL_W, type Tiers } from './layout.ts';
+import { inflowGeo, inflowLabels, inflowMarker, inflowSpans, routeGeo, routeLayout, routeHeight, INFLOW_SHORT, VAL_W, BAR_EXTRA_MAX, type Tiers } from './layout.ts';
 
 const PORTAL_IDS = [LIVER, ...ROUTES.map(([id, name, tone]) => [id, name, tone] as const), OTHER];
 const NAME = new Map<string, string>([...PORTAL_IDS, ...INFLOW].map(([id, name]) => [id, name]));
@@ -41,7 +41,10 @@ function routesFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
   const f = c.type.sm, w = Math.max(160, c.w);
   const lk = (key: string, tone?: string) => look(c, { host: 'flows' }, key, {}, tone ? { tone } : {});
   const geo0 = routeGeo(f), hh = geo0.pillsT + MAX_PILL_ROWS * geo0.ph + (MAX_PILL_ROWS - 1) * geo0.pg;
-  const lay = routeLayout(a.parts, w, hh, f, measure, a.healthy, a.tiers);
+  const own = routeLayout(a.parts, w, hh, f, measure, a.healthy, a.tiers), own0 = Math.ceil(routeHeight(own.rows, own.geo)) + 2;
+  // (on paper a page that asks the chart taller gets a thicker bar, its words kept: decisions.md, figures take the blank)
+  const extra = Math.min(Math.max(0, paperAsk(own0, c) - own0), BAR_EXTRA_MAX * f);
+  const lay = extra > 0 ? routeLayout(a.parts, w, hh + extra, f, measure, a.healthy, a.tiers, extra) : own;
   const { geo, spans, tiers, pills, mark } = lay;
   const h = Math.ceil(routeHeight(lay.rows, geo)) + 2, yT = geo.barT;
   const nameL = lk('flows.lab.n'), valL = lk('flows.lab.v'), mkLine = lk('flows.mk.line'), mkText = lk('flows.mk.text'), pillText = lk('flows.pill.text'), lead = lk('flows.lead');
@@ -92,7 +95,8 @@ function routesFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
 export const pillTop = (py: number, ph: number, f: number, size: number): number => py + ph / 2 + 0.36 * f - 0.72 * size - 2;
 
 function inflowFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
-  const f = c.type.sm, w = Math.max(160, c.w), geo = inflowGeo(f);
+  const f = c.type.sm, w = Math.max(160, c.w), own = inflowGeo(f);
+  const geo = inflowGeo(f, Math.min(Math.max(0, paperAsk(Math.ceil(own.h) + 2, c) - Math.ceil(own.h) - 2), BAR_EXTRA_MAX * f));
   const lk = (key: string, tone?: string) => look(c, { host: 'flows' }, key, {}, tone ? { tone } : {});
   const nameL = lk('flows.lab.n'), valL = lk('flows.lab.v'), mkLine = lk('flows.mk.line'), mkText = lk('flows.mk.text'), lead = lk('flows.lead');
   const now = a.parts.find((p) => p.id === 'portal')?.pct;

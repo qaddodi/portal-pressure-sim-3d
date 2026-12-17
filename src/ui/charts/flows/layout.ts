@@ -15,9 +15,11 @@ export const INFLOW_SHORT: Record<string, string> = { portal: 'Portal', artery: 
 export type Tiers = Record<string, number>;
 
 // ── the liver's inflow: one bar, portal and arterial ──
-export function inflowGeo(f: number) {
-  const g = Math.max(LABEL_GAP, 0.34 * f), barH = 2.7 * f, top = 1.75 * f;
-  return { f, g, barH, mc: Math.max(6, 0.5 * f), base: 1.05 * f, top, bottom: top + barH, h: top + barH + 0.5 * f, n1: 1.15 * f, n2: 2.27 * f, mid: barH / 2 + 0.36 * f };
+/** The most a page may thicken a bar, in em (f): twice its own thickness. `extra` below is px added to it, the words keeping their size and staying centred. */
+export const BAR_EXTRA_MAX = 2.7;
+export function inflowGeo(f: number, extra = 0) {
+  const g = Math.max(LABEL_GAP, 0.34 * f), barH = 2.7 * f + extra, top = 1.75 * f;
+  return { f, g, barH, mc: Math.max(6, 0.5 * f), base: 1.05 * f, top, bottom: top + barH, h: top + barH + 0.5 * f, n1: 1.15 * f + extra / 2, n2: 2.27 * f + extra / 2, mid: barH / 2 + 0.36 * f };
 }
 export type InflowGeo = ReturnType<typeof inflowGeo>;
 export interface Span { id: string; pct: number; a: number; b: number; name?: string }
@@ -58,9 +60,10 @@ export function inflowLabels(spans: readonly Span[], w: number, geo: InflowGeo, 
 }
 
 // ── where the portal blood goes: one bar; a part too narrow for its name is named under the bar, on a leader ──
-export function routeGeo(f: number) {
-  const g = Math.max(LABEL_GAP, 0.34 * f), barH = 2.7 * f, barT = 2.1 * f, barB = barT + barH;
-  return { f, g, barH, base: 1.05 * f, brY: 1.45 * f, brTick: 0.4 * f, barT, barB, pillsT: barB + 0.65 * f, ph: 1.6 * f, pg: 0.4 * f, gx: Math.max(g, 0.5 * f), px: 0, n1: 1.15 * f, n2: 2.27 * f, mid: barH / 2 + 0.36 * f };
+export function routeGeo(f: number, extra = 0) {
+  const g = Math.max(LABEL_GAP, 0.34 * f), barH = 2.7 * f + extra, barT = 2.1 * f, barB = barT + barH;
+  const ink = { n1: 1.15 * f + extra / 2, n2: 2.27 * f + extra / 2, mid: barH / 2 + 0.36 * f };
+  return { f, g, barH, base: 1.05 * f, brY: 1.45 * f, brTick: 0.4 * f, barT, barB, pillsT: barB + 0.65 * f, ph: 1.6 * f, pg: 0.4 * f, gx: Math.max(g, 0.5 * f), px: 0, ...ink };
 }
 export type RouteGeo = ReturnType<typeof routeGeo>;
 export const routeHeight = (rows: number, geo: RouteGeo) => (rows ? geo.pillsT + rows * geo.ph + (rows - 1) * geo.pg : geo.barB);
@@ -117,20 +120,20 @@ export interface RouteLayout {
 }
 /** The whole card's layout for parts at width w, height hh (Infinity: as tall as it needs), font size f. Tier 0: name and percent on the segment; 3: neither on it, the name and
  *  percent under the bar on a leader (one treatment: never a percent alone, never a name without its number). If the rows the card holds are not enough the smallest routes join Other until they are. */
-export function routeLayout(parts: readonly Part[], w: number, hh: number, f: number, measure: Measure, hParts: readonly Part[] | null = null, prev: Tiers | null = null): RouteLayout {
-  let use = [...parts], lay = routeOnce(use, w, hh, f, measure, hParts, prev);
+export function routeLayout(parts: readonly Part[], w: number, hh: number, f: number, measure: Measure, hParts: readonly Part[] | null = null, prev: Tiers | null = null, extra = 0): RouteLayout {
+  let use = [...parts], lay = routeOnce(use, w, hh, f, measure, hParts, prev, extra);
   while (!lay.ok) {
     const routes = barOrder(use).filter((p) => p.id !== 'liver' && p.id !== 'other');
     // (the last named route folds too: on a narrow card a long name that cannot stand as a pill on any row joins "Other" rather than leave the bar unlaid, circuit/parallel at 260, 6 Dec)
     if (routes.length < 1) break;
     const small = routes.at(-1)!, o = use.find((p) => p.id === 'other');
     use = [...use.filter((p) => p !== small && p !== o), { id: OTHER[0], name: OTHER[1], tone: OTHER[2], pct: (o?.pct || 0) + small.pct }];
-    lay = routeOnce(use, w, hh, f, measure, hParts, prev);
+    lay = routeOnce(use, w, hh, f, measure, hParts, prev, extra);
   }
   return { ...lay, parts: use };
 }
-function routeOnce(parts: readonly Part[], w: number, hh: number, f: number, measure: Measure, hParts: readonly Part[] | null, prev: Tiers | null) {
-  const geo = routeGeo(f), g = geo.g;
+function routeOnce(parts: readonly Part[], w: number, hh: number, f: number, measure: Measure, hParts: readonly Part[] | null, prev: Tiers | null, extra: number) {
+  const geo = routeGeo(f, extra), g = geo.g;
   let acc = 0;
   const spans: Span[] = barOrder(parts).map((p) => { const a = (acc / 100) * w; acc += p.pct; return { id: p.id, name: p.name, pct: p.pct, a, b: (acc / 100) * w }; });
   const tiers = spans.map((s) => {
