@@ -10,6 +10,7 @@ test('the same document\'s statement numbers merge, in order, once, a number a r
   assert.deepEqual(mergeSources(['Baveno VIII 5.4; PMID 23281973', 'Baveno VIII 5.3, 5.4; Villanueva, NEJM 2013']), ['Baveno VIII 5.3, 5.4', 'PMID 23281973', 'Villanueva, NEJM 2013']);
   assert.deepEqual(mergeSources(['Baveno VIII 5.22 to 5.24, 5.7', 'Baveno VIII 5.23, RA5.7']), ['Baveno VIII 5.7, 5.22 to 5.24, RA5.7']);
   assert.deepEqual(mergeSources(['AASLD 2024 statement 5', 'AASLD 2024 statements 7, 12']), ['AASLD 2024 statements 5, 7, 12']);
+  assert.deepEqual(mergeSources(['AASLD 2024 statements 12']), ['AASLD 2024 statement 12']);
   assert.deepEqual(mergeSources(['AASLD 2024 Fig. 2, p. 1193', 'Lechowicz 2015']), ['AASLD 2024 Fig. 2, p. 1193', 'Lechowicz 2015']);
 });
 

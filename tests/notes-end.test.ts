@@ -127,3 +127,23 @@ test('the chapter review is one size on every sheet it runs over, and its air op
   assert.equal(one.vars['--e'], String(END_SCALES[0]));
   assert.ok(Number(one.vars['--g']) <= 1.5, 'air at most half as much again');
 });
+
+// A line of "In this chapter" printed no page when its section keys named no slide (Treatment, Varices) or its slide was the second of a joined block "5–6" (Kidney, 17 Dec).
+test('every line of every talk\'s running order is given the page of the block it starts at', async () => {
+  const bad: string[] = [];
+  for (const id of IDS) {
+    const rail = /<nav class="rail">[\s\S]*?<\/nav>/.exec(handoutHTML((await loadBuiltin(id))!))?.[0] ?? '';
+    for (const m of rail.matchAll(/<li data-n="(\d+)"( data-at="\d+")?>/g)) if (!m[2]) bad.push(`${id}: line ${m[1]}`);
+  }
+  assert.deepEqual(bad, [], 'fix the keys of that section in the talk, or find the line by every slide of a joined block (handout.ts startOf)');
+});
+
+// An answer that ended in "Sources: Baveno VIII 7.19." printed the citation as words of the answer (eight talks, 17 Dec).
+test('no printed answer or question carries its own "Sources:" line inside the words', async () => {
+  const bad: string[] = [];
+  for (const id of IDS) {
+    const html = handoutHTML((await loadBuiltin(id))!);
+    for (const m of html.matchAll(/<p class="[aq]">([^<]*\bSources?:[^<]*)</g)) bad.push(`${id}: ${m[1]!.slice(-50)}`);
+  }
+  assert.deepEqual(bad, [], 'answerHTML (handout.ts) sets the citation apart');
+});

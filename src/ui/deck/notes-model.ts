@@ -81,7 +81,9 @@ export function mergeSources(list: readonly string[]): string[] {
     if (typeof x === 'string') return x;
     const ranges = x.locs.filter((l) => / to /.test(l)).map((l) => l.split(' to ') as [string, string]);
     const locs = x.locs.filter((l) => / to /.test(l) || !ranges.some(([a, b]) => cmp(a, l) <= 0 && cmp(l, b) <= 0));
-    return `${x.doc} ${locs.sort((a, b) => cmp(a, b)).join(', ')}`;
+    // (one statement is "statement 12", not "statements 12": Lowering portal pressure p11)
+    const doc = locs.length === 1 && !/ to /.test(locs[0]!) ? x.doc.replace(/\bstatements$/, 'statement') : x.doc;
+    return `${doc} ${locs.sort((a, b) => cmp(a, b)).join(', ')}`;
   });
 }
 

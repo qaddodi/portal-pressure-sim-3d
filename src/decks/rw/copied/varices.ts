@@ -30,7 +30,7 @@ const VARICES_DATA: CopiedDeck = {
   [
    "Heart failure",
    [
-    "Heart failure"
+    "Right heart failure (Rt HF)"
    ]
   ]
  ],

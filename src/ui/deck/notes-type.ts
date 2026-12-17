@@ -46,7 +46,8 @@ const GLUE = new RegExp(`(\\d) (?=${UNIT}(?![\\w/]))|\\b(Figs?\\.|Sections?|pp?\
 /** A unit joined to the unit before it by a times sign ("cm × s", "mmHg × min") and a "·" between two facts never end a line alone:
  *  the signs stay with the word before, a no-break hyphen holds a run of capitals ("HRS‑AKI"). */
 const TIMES = / ([×·]) (?=\S)/g;
-const CAPS_HYPHEN = /\b([A-Z]{2,})-(?=[A-Z]{2,}\b)/g;
+// (a lower-case prefix before a capitalised name is one word too: "meso-Rex" never ends a line on "meso-", 17 Dec)
+const CAPS_HYPHEN = /\b([A-Z]{2,}|[a-z]{2,})-(?=[A-Z]{2,}\b|[A-Z][a-z])/g;
 export const glue = (t: string): string => t.replace(GLUE, (_m, d: string | undefined, w: string | undefined) => `${d ?? w ?? ''}\u00a0`)
   .replace(TIMES, '\u00a0$1 ').replace(CAPS_HYPHEN, '$1\u2011');
 

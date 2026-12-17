@@ -40,7 +40,7 @@ import { panelReadings } from './figures/panel-readings.ts';
 import { takeStepMonitors } from './figures/proc-steps.ts';
 import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter, panelsOf, readArtery, readDrawnLens, readOther, readPanel, readView, svgAspect,
   withOther, type ArteryShown, type OtherCase } from './figures/group.ts';
-import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
+import { notesOf, blocksOf, minuteAt, splitSources, sectionOf, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { TITLE_STEPS, titleStep } from './notes-title.ts';
 import { GAP, MARGINS, PAPER, pageCSS, onIOS, sheetBox, paginate, paginateIn, type Box } from './notes-pages.ts';
 import { BODY_LINE_PT, CHART_SHARE, DC_BOX_PT, DC_PT, PLATE_GAP_MM } from './notes-wrap.ts';
@@ -886,7 +886,12 @@ function withCites(sources: readonly string[], pics: string): string[] {
 /** The opening title's size class as the page is first written (Letter's measure: a saved file runs no script, so it keeps this one). The notes tab sets it again for the sheet it lays out,
  *  from that sheet's own measure (notes-title.ts titleStep; notes-pages.ts setTitleStep), so every paper gets the same rule. */
 export const titleSize = (t: string): string => titleStep(t, PAPER.w - 2 * MARGINS[1]);
-const askHTML = ([q, a]: [string, string]): string => `<p class="q">${esc(q)}</p>${a ? `<p class="a">${esc(a)}</p>` : ''}`;
+/** An answer, its citation set apart under it as a note's is ("… has resolved. Sources: Baveno VIII 7.19." printed as words of the answer in eight talks, 17 Dec). */
+const answerHTML = (a: string): string => {
+  const m = /^([\s\S]*?)\s*\bSources?:\s*([^<]*?)\s*$/.exec(a);
+  return m ? `<p class="a">${esc(m[1]!)}</p><p class="src">${NW.sources}: ${esc(m[2]!.replace(/\.$/, ''))}</p>` : `<p class="a">${esc(a)}</p>`;
+};
+const askHTML = ([q, a]: [string, string]): string => `<p class="q">${esc(q)}</p>${a ? answerHTML(a) : ''}`;
 const numText = (b: NoteBlock): string => (b.n === b.m ? String(b.n) : `${b.n}–${b.m}`);
 /** The questions a talk keeps for the end of the notes: every question but the picked ones, which stand under their slide. A talk with no picks (your own script) keeps each under its
  *  slide. */
@@ -1192,7 +1197,8 @@ export function handoutHTML(talk: Deck, fpsIn: Fp[] = [], app = '',
     }
   }
   // (the number of the block each line of the running order starts at: its page is found once the sheets are laid)
-  const startOf = (name: string): number | null => blocks.find((b) => (b.section ?? b.title) === name)?.n ?? null;
+  // (a block that joins slides, "5–6", is found by each of its slides' lines, so the second line of the running order has its page too)
+  const startOf = (name: string): number | null => blocks.find((b) => b.parts.some((p) => (sectionOf(d, p) ?? (p.title || 'Slide')) === name))?.n ?? null;
   const charts = drawn && onceEach(blocks, drawn), captions = charts ? captionsOf(blocks, charts) : undefined;
   // (a procedure's steps print the figure and the monitor as that step leaves it; the slide's one monitor is the last step's, so it is not printed again: figures/proc-steps.ts)
   const stepMons = charts && drawn ? takeStepMonitors(blocks, drawn, charts, (id) => panelsOf(figures, id)) : new Map<string, string[]>();
@@ -1238,7 +1244,7 @@ ${blocks.map((b, i) => blockHTML(d, b, fps, fpAt, charts, figures, marks[i], lin
 ${later.length ? `<section class="check later"><p class="lbl">${LEARNER.laterKick}</p><h2>${LEARNER.later}</h2><ol>${
   later.map(([b, x], i) => `<li data-n="${i + 1}"><p class="from">Section ${numText(b)} · ${esc(b.title)}</p>${askHTML(x)}</li>`).join('')}</ol></section>` : ''}
 ${checks.length ? `<section class="check"><p class="lbl">${LEARNER.check}</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
-  checks.map(([q, a], i) => `<li data-n="${i + 1}"><p class="q">${esc(checkText(q, q))}</p><p class="a">${esc(checkText(a, q))}</p></li>`).join('')}</ol></section>` : ''}
+  checks.map(([q, a], i) => `<li data-n="${i + 1}"><p class="q">${esc(checkText(q, q))}</p>${answerHTML(checkText(a, q))}</li>`).join('')}</ol></section>` : ''}
 <p class="foot">${ILLUSTRATIVE}
 For education only; not for clinical decisions.</p>
 </section>

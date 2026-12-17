@@ -38,6 +38,7 @@ test('a unit over a unit, a times sign and a run of capitals hold together (G1)'
   assert.equal(no('cm × s and A · B'), 'cm~× s and A~· B');
   assert.equal(glue('HRS-AKI'), 'HRS‑AKI');
   assert.equal(glue('non-selective'), 'non-selective');
+  assert.equal(glue('the meso-Rex bypass'), 'the meso‑Rex bypass');
   assert.ok(softHyphens('corticosteroids and nonselective').includes('cortico­steroids') && softHyphens('nonselective').includes('non­selective'));
 });
 

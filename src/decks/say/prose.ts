@@ -19,6 +19,14 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   [/ ?None of those three has an abstract on PubMed, so only their titles were read and none of their details are given here\./g, ''],
   [/ That status was checked on \d+ \w+ \d{4} and changes quickly\./g, ' That status changes quickly.'],
   [/\bThe abstract gives\b/g, 'The paper gives'],
+  // (a formula in brackets is not an apposition between two commas: Two inflows and Doppler, 17 Dec review of the other talks)
+  ['the resistive index, (peak systolic − end-diastolic velocity) / peak systolic, falls', 'the resistive index (peak systolic − end-diastolic velocity) / peak systolic falls'],
+  ['A pulsatility index, (Vmax − Vmin) / Vmax, of', 'A pulsatility index (Vmax − Vmin) / Vmax of'],
+  // (a paper named by its title alone, and a sentence about a picture the notes do not print: Endoscopy 4 and 5, 17 Dec; the source is listed under the words)
+  [' (Clinicopathological features and treatment of ectopic varices with portal hypertension)', ''],
+  [' The figure shows the rectal veins carrying portal flow to the systemic veins.', ' Rectal varices carry portal flow to the systemic veins.'],
+  // (the talk's own beats are not a textbook's words: History 4)
+  ['The question beat shows his HVPG before the drug; the answer shows it at 3 months,', 'His HVPG before the drug and at 3 months:'],
   // Ascites
   ['Compare the first lymph section, where the same lymphatics drained almost all the filtrate.', 'Earlier, the same lymphatics drained almost all the filtrate.'],
   [', more than in the first lymph section,', ', more than before,'],

@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { layoutParagraph } from '../src/ui/charts/path/model.ts';
 import { GLOSSARY, spellText } from '../src/decks/say/glossary.ts';
-import { paperWords } from '../src/ui/charts/svg.ts';
+import { paperWords, paperFoot } from '../src/ui/charts/svg.ts';
 import { paperLegend } from '../src/ui/deck/notes-table.ts';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { textbookDeck } from '../src/decks/say/textbook.ts';
@@ -48,6 +48,8 @@ test('in every talk the glossary writes no article before an article-qualified a
 test('paper words never carry the screen\'s "(model)" tag or "the model\'s own index"', () => {
   assert.equal(paperWords('HE risk (model)'), 'HE risk');
   assert.equal(paperWords('Varix wall stress (model)'), 'Varix wall stress');
+  assert.equal(paperWords('HVPG, mmHg · model'), 'HVPG, mmHg');
+  assert.equal(paperFoot('* Dotted: the second year, projected by the model at the rate; no slide shows it.'), '* Dotted: the second year, projected at the rate.');
   const note = paperLegend('HE risk is the model\'s own index, 0 to 1, not a probability');
   assert.equal(note, 'HE risk is an index from 0 to 1, not a probability');
   assert.doesNotMatch(note, /model/i);

@@ -73,8 +73,8 @@ const TREATMENT_DATA: CopiedDeck = {
   [
    "Bleeding and HRS-AKI",
    [
-    "Acute variceal bleeding",
-    "Hepatorenal syndrome"
+    "Octreotide",
+    "Terlipressin"
    ]
   ],
   [

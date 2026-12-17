@@ -29,7 +29,10 @@ const poly = (pts: readonly number[]): string => {
 const FACE = { ui: "Inter, system-ui, sans-serif", display: DISPLAY_STACK, math: MATH_STACK.replace(/"/g, "'") } as const;
 
 /** The screen's honesty tag on a name, "HE risk (model)", is not a textbook's word (owner, 14 Dec: no "model" in the notes): paper prints the name alone. */
-export const paperWords = (t: string): string => t.replace(/\s*\((?:model|the model)\)/gi, '');
+export const paperWords = (t: string): string => t.replace(/\s*\((?:model|the model)\)/gi, '').replace(/\s*·\s*model\b/gi, '');
+
+/** The small print under a chart on paper: no word of the machine or the slides ("projected by the model at the first year's rate; no slide shows it", cause-treated Fig. 17). */
+export const paperFoot = (t: string): string => paperWords(t).replace(/;\s*no slide shows it/i, '').replace(/\bprojected by the model\b/i, 'projected');
 
 function textOf(s: TextShape): string {
   // (white-space kept: a unit set apart from its name is its own word, " mmHg", and its leading space is the gap the layout measured)
