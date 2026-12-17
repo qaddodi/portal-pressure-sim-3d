@@ -61,6 +61,7 @@ async function pickCompareRun(deck: Deck, i: number, o: CompareOpt): Promise<voi
     if (speaks(slide.controls?.compare?.opts ?? [])) useVariant.getState().set(key, o.own ? null : variantWords(slide, o, null), null);
     return;
   }
+  if (o.how === 'stain') { pickStain(o.stain); return; }
   if (o.how === 'lens') {
     const own = slide.scene?.lens ?? DEFAULT_LENS;
     const lens = o.own && !(LENS_IDS as readonly string[]).includes(o.lens ?? '') ? own : o.lens!;
@@ -119,7 +120,7 @@ const warming = new Map<string, Promise<void>>();
 /** The slide's buttons are being worked out ahead right now: resolves when they are (null when they are not). */
 export const warmPending = (key: string): Promise<void> | null => warming.get(key) ?? null;
 /** The buttons of a compare row that move the model (not a lens, a Doppler gate or an instrument option). */
-export const movesModel = (o: CompareOpt): boolean => o.how !== 'lens' && o.how !== 'unit' && !o.gate && !o.tool;
+export const movesModel = (o: CompareOpt): boolean => o.how !== 'lens' && o.how !== 'unit' && o.how !== 'stain' && !o.gate && !o.tool;
 /** Work out every model-moving button's state, and a what-if slider's ends and the points between, for slide i (once, when its own state is in). The
  *  slider's are the states a drag settles at (`dragWhatIf`: the same
  *  call, so the same cached answer), so a reading a slider cannot move keeps only its own width, and one it moves holds the widest it takes: no gap stands after either (roll-reserve.ts `seen`). */
@@ -196,6 +197,13 @@ export function pickUnit(u: string | undefined): void {
   sceneApi.setLobuleUnit(u as UnitId);
   const room = useUi.getState().boxes.free;
   if (room.w > 0 && room.h > 0) sceneApi.showView('lobule', room, unitCam(u as UnitId));
+}
+
+/** A stain button (Sites 5, Cirrhosis): the lobule is stained as the button says, for this slide only. The scene's own ease crosses from one stain to the other; the viewer's own stain pick
+ *  (the shell's figure) is not written, so the pick ends with the slide (procs-link.ts lays the next slide's layers). */
+export function pickStain(v: string | undefined): void {
+  if (v !== 'gross' && v !== 'trichrome' && v !== 'hne' && v !== 'reticulin') return;
+  sceneApi.setLobuleLayers({ trichrome: v === 'trichrome', reticulin: v === 'reticulin', hne: v === 'hne' });
 }
 
 /** The scale pill: the anatomy (the slide's own shot), the lobule or the sinusoid. */

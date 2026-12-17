@@ -399,7 +399,7 @@ export const OVERLAY: Readonly<Record<string, SlideOverlay>> = (() => {
 
 /** Word amendments by deck: these make a slide agree with itself, anchored on its words (a test fails when an edit to the words moves an anchor). */
 const AMEND: Readonly<Record<string, (c: CopiedDeck) => CopiedDeck>> = {
-  ascites: amendAscites, albumin: amendAlbumin, stiffness: amendStain, masld: amendStain,
+  ascites: amendAscites, albumin: amendAlbumin, stiffness: amendStain, masld: amendStain, sites: amendStain,
   'budd-chiari': (c) => amendNoteLabels(amendSliderDays(c)), 'tips-complete': amendNoteLabels,
 };
 
