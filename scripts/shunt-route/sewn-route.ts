@@ -112,10 +112,10 @@ export const DSRS_STUMP = DIVIDED.find(([shunt]) => shunt === 'S_DSR')![1];
  *  next junction's seam by fitStump). The course is laid to clear the stump from here on; tests/sewn-courses.test.ts fails if the stump the app draws starts nearer SVD than this. */
 export const DSRS_STUMP_FROM = 0.47;
 /** The least gap, wall to wall, between the course `P` (radius `r`) and the drawn stump: the divided vein from DSRS_STUMP_FROM of its length on. */
-export function stumpGap(space: RouteSpace, P: readonly V[], r: number, from: number = DSRS_STUMP_FROM): number {
+export function stumpGap(space: RouteSpace, P: readonly V[], r: number): number {
   const st = space.byId.get(DSRS_STUMP)!, sp = st.pts, ss = arcOf(sp), L = ss[ss.length - 1]!;
   let g = Infinity;
-  for (const p of P) for (let k = 0; k < sp.length; k++) if (ss[k]! >= from * L) g = Math.min(g, len(sub(p, sp[k]!)) - r - st.radius);
+  for (const p of P) for (let k = 0; k < sp.length; k++) if (ss[k]! >= DSRS_STUMP_FROM * L) g = Math.min(g, len(sub(p, sp[k]!)) - r - st.radius);
   return g;
 }
 /** The distal splenorenal shunt: one cubic from SVD, leaving along the splenic vein's heading there leaned the least of DSRS_LEANS that clears the stump, onto the front of the renal

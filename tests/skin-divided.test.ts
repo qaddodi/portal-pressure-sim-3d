@@ -16,7 +16,7 @@ import { foldedTriangles } from '../src/scene/vessels/skin/mesh.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { DIVIDED, divideOf, fitStump, stumpOf } from '../src/scene/vessels/divide.ts';
 import { PINCH_W } from '../src/scene/vessels/glsl-shared.ts';
-import { stumpGap } from '../scripts/shunt-route/sewn-route.ts';
+import { DSRS_STUMP } from '../scripts/shunt-route/sewn-route.ts';
 import { ORGAN_GRID, RouteSpace, arcOf, type RouteVessel, type V } from '../scripts/shunt-route/shunt-router.ts';
 import { bodyGrid, buildOrganFields } from '../scripts/shunt-route/organ-field.ts';
 import { organMeshes, sewnInputs } from '../scripts/shunt-courses-lib.mjs';
@@ -30,6 +30,14 @@ const routeSpace = (): Promise<RouteSpace> => routeSpaceOnce ??= (async () => {
   const { vessels } = (await sewnInputs()) as { vessels: RouteVessel[] };
   return new RouteSpace(buildOrganFields(await organMeshes(), bodyGrid(ORGAN_GRID)), vessels);
 })();
+/** The least gap, wall to wall, between a course `P` (radius `r`) and the divided vein's stump from `from` of the vein's length on: sewn-route.ts stumpGap, with the share given
+ *  (that file is part of the courses' signature, tests/sewn-courses.test.ts, so it is not edited to take a parameter). */
+function stumpGapFrom(space: RouteSpace, P: readonly V[], r: number, from: number): number {
+  const st = space.byId.get(DSRS_STUMP)!, sp = st.pts, ss = arcOf(sp), L = ss[ss.length - 1]!;
+  let g = Infinity;
+  for (const p of P) for (let k = 0; k < sp.length; k++) if (ss[k]! >= from * L) g = Math.min(g, Math.hypot(p[0] - sp[k]![0], p[1] - sp[k]![1], p[2] - sp[k]![2]) - r - st.radius);
+  return g;
+}
 const on = <T>(f: () => T): T => { const was = smoothJoinsOn(); setSmoothJoins(true); try { return f(); } finally { setSmoothJoins(was); } };
 
 function built(divided: (s: string) => boolean): { scene: CelScene; set: SkinSet; draws: SkinObject[]; axes: Map<SkinObject, readonly ArmAxis[]>; was: boolean } {
@@ -278,7 +286,7 @@ test('the stump lies inside the tube\'s own stretch: its round end and its tie e
       //  vein into the splenic vein further along since 3446b4dc7, which moved the fitted cut from 0.47 to 0.39 of it with the course unmoved and still clear)
       if (shunt === 'S_DSR' && end === 0) {
         const space = await routeSpace(), arc = arcOf(space.byId.get(vein)!.pts), drawnFrom = cut / UNITS_PER_SCENE / arc[arc.length - 1]!;
-        const gap = stumpGap(space, NETWORK_BY_ID.get('S_DSR')!.pts as V[], NETWORK_BY_ID.get('S_DSR')!.radius, drawnFrom);
+        const gap = stumpGapFrom(space, NETWORK_BY_ID.get('S_DSR')!.pts as V[], NETWORK_BY_ID.get('S_DSR')!.radius, drawnFrom);
         assert.ok(gap >= 0, `${vein}: the course is ${gap.toFixed(4)} from the stump's wall where the stump is drawn (from ${drawnFrom.toFixed(3)} of the vein, SVD end)`);
       }
     }
