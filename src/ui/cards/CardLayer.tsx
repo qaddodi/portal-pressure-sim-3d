@@ -434,7 +434,9 @@ export function CardLayer({ deck }: { deck: Deck }) {
       reduce: reduceMotion(), veil: zveilRef.current, mark: document.body, flat: flatCarriers([card]),
     });
   };
-  // a tap while a zoom is up (or on its way) puts it back, wherever it lands; else on a panel of a grid it zooms that panel; else on the card's empty part it zooms the card
+  // a tap on a card's empty part while a zoom is up (or on its way) puts it back; else
+  // (CardFrame's gate, emptyOnly, lets only a tap on an empty part reach here: never a control, never the click a slider or strip drag lets go with)
+  // on a panel of a grid it zooms that panel; else on the card's empty part it zooms the card
   const zoomTap = (e: React.MouseEvent<HTMLDivElement>) => {
     const card = e.currentTarget;
     if (justDragged()) return;

@@ -11,7 +11,7 @@ import { follow, glide, type Glide } from '../menu/motion.ts';
 import { reduced, D_FLIP } from '../a11y/motion.ts';
 
 import { clock } from '../../clock/frame.ts';
-import { ownsDrag, AXIS_AT, PAGE_BACK_AXIS_RATIO } from './gesture.ts';
+import { ownsDrag, AXIS_AT, PAGE_BACK_AXIS_RATIO, capturePointer } from './gesture.ts';
 export const PAGE_AWAY = 0.3;   // (how far, as a share of the page's width, what it covers slides back as the page comes in)
 
 export interface Push { pop(v?: number): void; at(): number; popped(): boolean; dispose(): void }
@@ -96,7 +96,7 @@ export function pushPage(page: HTMLElement, away: HTMLElement[], width: number, 
       backTo(1);
       s.on = true; s.x = e.clientX - x; s.t = clock.now();
       held = follow(apply, tag);
-      try { page.setPointerCapture(e.pointerId); } catch { /* the pointer is gone */ }
+      capturePointer(page, e.pointerId);
     }
     const raw = e.clientX - s.x;
     s.dx = raw > 0 ? Math.min(W, raw) : 0;   // (never further open than it stands)

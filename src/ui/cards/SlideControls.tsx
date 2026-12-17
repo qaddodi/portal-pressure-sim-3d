@@ -11,6 +11,7 @@ import { useVariant } from '../talk/variant-words.ts';
 import { useStates } from '../../decks/hp/calc.ts';
 import { SliderRow } from '../controls/SliderRow.tsx';
 import { midSentence } from './what-if-name.ts';
+import { capturePointer } from '../surface/gesture.ts';
 
 /** 2D shows no scale pill (Anatomy, Lobule, Sinusoid) in a talk; kept off here the same. */
 export const SCALE_PILL = false;
@@ -108,7 +109,7 @@ function Strain({ label, slideKey }: { label: string; slideKey: string }) {
     <div className="pz-ab pz-strain" role="group" aria-label="Strain on the live model" data-own="">
       {/* lint-ok raw-button: a hold button reads the pointer going down and up, which the shared button does not carry */}
       <button type="button" className="pz-abb pz-strain-b" data-hold="" aria-pressed={down} aria-label={`${label}: press and hold, let go to recover`} title="Press and hold"
-        onPointerDown={(e) => { if (e.button) return; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* (no capture: the leave and cancel events below let go) */ } press(); }}
+        onPointerDown={(e) => { if (e.button) return; capturePointer(e.currentTarget, e.pointerId); press(); }}
         onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onBlur={release} onContextMenu={(e) => e.preventDefault()}
         onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } }} onKeyUp={(e) => { if (e.key === ' ' || e.key === 'Enter') release(); }}>{label}</button>
     </div>
