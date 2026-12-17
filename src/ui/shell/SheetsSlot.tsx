@@ -4,6 +4,7 @@ import { createElement, useEffect, useState } from 'react';
 import { sheetsPart, loadSheets, slotStands, askedWord, holdSheets, sheetsFaultNote } from './sheets-load.ts';
 import { clock } from '../../clock/frame.ts';
 import { reloadKeepingState } from '../../boot/reload.ts';
+import { reloadOnGoneChunk } from '../../boot/chunk-reload.ts';
 import { waitCue, type Cue } from './wait-cue.ts';
 import { useShell, anyShellPanel } from './store.ts';
 import { useSelection } from '../action/selection.ts';
@@ -45,6 +46,7 @@ export function SheetsSlot() {
     const online = typeof navigator === 'undefined' || navigator.onLine !== false;
     const note = sheetsFaultNote(sheetsPart.failure(), online);
     const again = (): void => { setFault((f) => ({ n: f.n, muted: false })); };
+    if (!note.again && reloadOnGoneChunk()) return;   // (the file is gone with the deploy: the newest build has it)
     useShell.getState().say(note.text, 'bad', note.again ? { label: 'Try again', run: again } : { label: 'Reload', run: () => { void reloadKeepingState(); } }, true);
     addEventListener('online', again, { once: true });
     return () => removeEventListener('online', again);

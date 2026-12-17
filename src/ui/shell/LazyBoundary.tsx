@@ -3,6 +3,7 @@ import './shell.css';
 import { chunkProblem, retryFailedChunks, LAZY_WORDS } from '../../boot/lazy-retry.ts';
 import { reloadKeepingState } from '../../boot/reload.ts';
 import { noteFault } from '../../boot/crash-net.ts';
+import { reloadOnGoneChunk } from '../../boot/chunk-reload.ts';
 import { APP_CRASH } from './words.ts';
 import { Button } from '../surface/Button.tsx';
 import { waitCue } from './wait-cue.ts';
@@ -18,7 +19,11 @@ export class LazyBoundary extends Component<{ children: ReactNode; resetKey?: st
   private markLate = () => { this.late = true; };
   private isLate = () => this.late;
   static getDerivedStateFromError(error: unknown) { return { error, failed: true }; }
-  componentDidCatch(e: unknown) { noteFault('react:lazy', e); console.warn('[lazy] a part failed to load or render', e); window.addEventListener('online', this.again, { once: true }); }
+  componentDidCatch(e: unknown) {
+    noteFault('react:lazy', e); console.warn('[lazy] a part failed to load or render', e);
+    window.addEventListener('online', this.again, { once: true });
+    if (chunkProblem(e).reload) reloadOnGoneChunk();
+  }
   componentDidUpdate(prev: { resetKey?: string }) { if (this.state.failed && prev.resetKey !== this.props.resetKey) this.again(); }
   componentWillUnmount() { window.removeEventListener('online', this.again); }
   again = () => { window.removeEventListener('online', this.again); retryFailedChunks(); this.setState({ error: null, failed: false }); };

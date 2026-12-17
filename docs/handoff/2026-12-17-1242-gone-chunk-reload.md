@@ -1,0 +1,8 @@
+# gone-chunk-reload
+
+Logged: 17 Dec 2026 12:42 PM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** the root of "Preparing the menu…" for ever (follows 1227). Proved locally with the real service worker and two builds: a tab on build A opens the menu after build B is deployed; the page asks for `Sheets-<A hash>.js`, the new site has deleted it, the worker holds no copy (the cache of A is filled only "when quiet", and a new worker taking over ends a fill still running, so with a deploy every few minutes the later chunks are often not held), the host answers 404 and the import FAILS (it does not hang; three tries, about 3 s). The same 404 hits every other lazy part (Doppler pane, strand-lines).
+**Fix:** `src/boot/chunk-reload.ts`: when a part a person is waiting on cannot be read and the words say Reload (the menus: SheetsSlot; a pane: LazyBoundary), the page goes once onto the newest build keeping what is on the screen (reloadKeepingState). Once per build this tab runs (a second failure on the same build says it in words, no loop); never while a talk plays or offline. The 1227 toast stays as the fallback. Proved headless on two local builds: before, the tab stayed on A with 404s; after, it reloaded onto B at about 12 s with its state in the address.
+**To test:** `node --test tests/lazy-retry.test.ts tests/wait-cue.test.ts`. On a device: leave the app open across a push, tap the menu: after a few seconds the page reloads onto the new build (the menu is closed after it; tap again). Not covered: a talk playing (it shows the words and Reload, as before).

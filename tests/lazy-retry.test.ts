@@ -61,3 +61,15 @@ test('main.tsx hears vite:preloadError without swallowing it, and offers the upd
   assert.ok(!/preventDefault/.test(m.slice(m.indexOf('vite:preloadError'), m.indexOf('vite:preloadError') + 500)), 'the rejection reaches lazyRetry and the pane boundary');
   assert.match(m, /markStale\(\)/); assert.match(m, /UPDATE_TOAST/);
 });
+
+test('a part a person waits on whose file is gone with a deploy reloads onto the newest build once per build, never in a talk, offline or in a loop (17 Dec)', async () => {
+  const { reloadForGoneChunk, GONE_KEY } = await import('../src/boot/chunk-reload.ts');
+  const mem = new Map<string, string>(); const store = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => { mem.set(k, v); } };
+  let went = 0; const env = (o: object = {}) => ({ online: true, talk: false, build: 'aaa', store, reload: () => { went++; }, ...o });
+  assert.equal(reloadForGoneChunk(env({ talk: true })), false); assert.equal(reloadForGoneChunk(env({ online: false })), false); assert.equal(reloadForGoneChunk(env({ store: null })), false);
+  assert.equal(went, 0);
+  assert.equal(reloadForGoneChunk(env()), true); assert.equal(mem.get(GONE_KEY), 'aaa');
+  assert.equal(reloadForGoneChunk(env()), false, 'the same build again: words, not a loop');
+  assert.equal(reloadForGoneChunk(env({ build: 'bbb' })), true, 'a newer build that lost its file in turn goes on once more');
+  assert.equal(went, 2);
+});
