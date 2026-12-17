@@ -674,6 +674,8 @@ export const STROKE_CELLS = 3, INK_LINES = 3;
  *  HOME_INK a stroke cell's cost in lines. */
 /** A stroke the app drew that is smaller than this share of the figure's width, and no leader, is a mark names keep off (MARK_AIR: how close). */
 export const MARK_SHARE = 0.12, MARK_AIR = 1;
+/** A name nearer another name's point than its own is set again within OWN_LINES of its lines of its own point (settleMeets), where no point is nearer than OWN_RATIO of its own's distance. */
+export const OWN_LINES = 5, OWN_RATIO = 1, OWN_INK = 0.01, TWO_COST = 0.5, SPRAWL_LINES = 6, SPRAWL_SHARE = 0.75;
 export const HOME_FAR_LINES = 4, HOME_SHARE = 0.6, HOME_MET = 0.6, HOME_INK = 0.15;
 /** The share of POINT_CLEAR a name's words keep from another name's point: a name beside the arteriole's tip read as the arteriole's (lobule Fig. 1a, design lead's N3 remainder). */
 export const WORDS_CLEAR = 0.5;
@@ -740,17 +742,24 @@ export function inward(b: NameBox, room: Room, a: Pt | null): { dx: number; dy: 
  */
 function breakWideNames(svg: Element, maxW: number): void {
   for (const g of nameEls(svg)) {
-    const b = parseName(g.getAttribute('data-name')), ks = kids(g);
-    if (!b || !ks.every((t) => tag(t) === 'text' && num(t, 'font-size') > 0 && !turned(t))) continue;
-    const br = breakWide(b, textsOf(g), maxW);
-    if (!br) continue;
-    ks.forEach((t) => {
-      if (num(t, 'x') < br.x1 - 0.01) return;
-      t.setAttribute('x', r1(num(t, 'x') - br.x1 + b.x));
-      t.setAttribute('y', r1(num(t, 'y') + br.l1));
-    });
-    g.setAttribute('data-name', boxAttr(br.box));
+    const b = parseName(g.getAttribute('data-name'));
+    const br = b ? breakOf(g, b, maxW) : null;
+    if (b && br) breakApply(g, b, br);
   }
+}
+type Break = NonNullable<ReturnType<typeof breakWide>>;
+/** The break of a name in two lines at a run's start, or null where it is not all text, or no break leaves both lines within `maxW`. */
+function breakOf(g: Element, b: NameBox, maxW: number): Break | null {
+  return kids(g).every((t) => tag(t) === 'text' && num(t, 'font-size') > 0 && !turned(t)) ? breakWide(b, textsOf(g), maxW) : null;
+}
+/** Sets the name's texts in the two lines of `br`, the second under the first from the box's left, and keeps the new box on the group. */
+function breakApply(g: Element, b: NameBox, br: Break): void {
+  kids(g).forEach((t) => {
+    if (num(t, 'x') < br.x1 - 0.01) return;
+    t.setAttribute('x', r1(num(t, 'x') - br.x1 + b.x));
+    t.setAttribute('y', r1(num(t, 'y') + br.l1));
+  });
+  g.setAttribute('data-name', boxAttr(br.box));
 }
 
 /**
@@ -1161,6 +1170,51 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
       };
       const mover = [i, across].map((k) => ({ k, to: place(k, 2, near(k), FAR_LINES) })).filter((m) => !!m.to).sort((p, q) => p.to!.cost - q.to!.cost)[0];
       if (mover) move(mover.k, mover.to!);
+    }
+    // (and every name stands nearer the structure it names than any other name's structure: the owner, 17 Dec 2026, Sites Fig. 10, "Portal venule is NOT in the center and central vein is not in the
+    // portal triad". The app set "Portal venule" at the bottom and "Central vein" lower left, each nearer a stranger's point than its own, so the words read under the wrong structure. A name nearer
+    // another name's point than its own is set again round its own point, OWN_LINES of its lines at most, clear of the names, marks and leaders, the nearest place where no stranger's point is
+    // as near as its own; none in one line, then in two lines)
+    const gapTo = (p: Pt, r: NameBox): number => { const e = nearOn(p, r); return Math.hypot(e.x - p.x, e.y - p.y); };
+    const strangerGap = (i: number, r: NameBox): number => anchors.reduce((m, p, j) => (p && j !== i && !off.has(j) && !organCaption(gs[j]!) ? Math.min(m, gapTo(p, r)) : m), Infinity);
+    const readsAsOther = (i: number, r: NameBox): boolean => strangerGap(i, r) < OWN_RATIO * gapTo(anchors[i]!, r);
+    const ownPlace = (i: number, dims: NameBox): { r: NameBox; cost: number } | null => {
+      const a = anchors[i]!, line = LINE_PITCH * dims.f, own = leadOf(i)?.lead ?? mine.get(i)?.end;
+      let best: { r: NameBox; cost: number } | null = null;
+      for (let k = 0; k * CLEAR_STEP <= OWN_LINES; k++) for (let q = 0; q < SETTLE_DIRS; q++) {
+        const t = (q * 2 * Math.PI) / SETTLE_DIRS, d = k * CLEAR_STEP * line, ux = Math.cos(t), uy = Math.sin(t);
+        const half = Math.abs(ux) * dims.w / 2 + Math.abs(uy) * dims.h / 2, r = { ...dims, x: a.x + ux * (d + half) - dims.w / 2, y: a.y + uy * (d + half) - dims.h / 2 };
+        if (!within(r, room) || onMark(r) || boxes.some((o, j) => j !== i && !off.has(j) && hit(r, o)) || readsAsOther(i, r)) continue;
+        if (a.x >= r.x && a.x <= r.x + r.w && a.y >= r.y && a.y <= r.y + r.h) continue;
+        const e = nearOn(a, r);
+        if (boxes.some((o, j) => j !== i && !off.has(j) && through(a, e, o)) || ends.some((l, j) => j !== own && crosses(a, e, l[0], l[1]))) continue;
+        // (nor does another name's leader run through where it would stand)
+        if (anchors.some((p, j) => !!p && j !== i && !off.has(j) && through(p, nearOn(p, boxes[j]!), r))) continue;
+        const clear = WORDS_CLEAR * POINT_CLEAR * LINE_PITCH * r.f;
+        if (anchors.some((p, j) => !!p && j !== i && !off.has(j) && !organCaption(gs[j]!) && gapTo(p, r) < clear)) continue;
+        // (dearer the farther its middle stands from the point: a long name beside a corner reaches the centre; and a little for each stroke cell it covers)
+        const cost = Math.hypot(r.x + r.w / 2 - a.x, r.y + r.h / 2 - a.y) / line + strokes(r) * OWN_INK;
+        if (!best || cost < best.cost) best = { r, cost };
+      }
+      return best;
+    };
+    // (a long name set one line beside a corner reaches across the figure: "Portal venule +16 mmHg" stood from the hexagon's middle to its corner and read as the middle's. Where its far end is
+    // SPRAWL_LINES of its lines from its point, a two-line form that ends nearer is taken)
+    const reachFar = (p: Pt, r: NameBox): number => Math.max(...[r.x, r.x + r.w].flatMap((x) => [r.y, r.y + r.h].map((y) => Math.hypot(x - p.x, y - p.y))));
+    for (let round = 0; round < 2; round++) for (let i = 0; i < boxes.length; i++) {
+      if (!anchors[i] || off.has(i) || organCaption(gs[i]!)) continue;
+      const a = anchors[i]!, sprawls = reachFar(a, boxes[i]!) > SPRAWL_LINES * LINE_PITCH * boxes[i]!.f;
+      if (!readsAsOther(i, boxes[i]!) && !sprawls) continue;
+      const b0 = { ...boxes[i]! }, one = readsAsOther(i, b0) ? ownPlace(i, b0) : null, two = twoLines.has(i) ? null : breakOf(gs[i]!, b0, b0.w - 1), pair = two ? ownPlace(i, two.box) : null;
+      // (two lines are taken when the one-line name finds no place, or its place is TWO_COST lines dearer; a name that only sprawls takes them when they end nearer its point)
+      const stack = !!two && !!pair && (one ? pair.cost + TWO_COST < one.cost : !readsAsOther(i, b0) ? reachFar(a, pair.r) < SPRAWL_SHARE * reachFar(a, b0) : true), at = stack ? pair!.r : one?.r;
+      if (!at) continue;
+      if (stack) {
+        breakApply(gs[i]!, b0, two!);
+        twoLines.add(i);
+        Object.assign(boxes[i]!, two!.box);
+      }
+      move(i, { dx: at.x - boxes[i]!.x, dy: at.y - boxes[i]!.y });
     }
   };
   settleMeets();

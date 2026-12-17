@@ -1,0 +1,71 @@
+// Every printed name stands nearer the structure it names than any other name's structure (owner, 17 Dec 2026, Sites Fig. 10: "Portal venule is NOT in the center and central vein is not
+// in the portal triad"). The app set "Portal venule" at the bottom of the hexagon and "Central vein" lower left, each nearer another name's point than its own, and print kept them there, so
+// the words read under the wrong structure. names-dom.ts settleMeets (ownPlace) sets such a name again round its own point. Judged on every captured figure, laid as the notes lay it, and on the
+// lobule figures' own structures: the central vein's point is the hexagon's middle, the portal venule's a corner's tract.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { columnAll, layNames, PRINT_STAY } from '../src/ui/deck/figures/names-dom.ts';
+import { E, parse } from './helpers-svg-dom.ts';
+
+const FIGS = JSON.parse(gunzipSync(readFileSync(new URL('./fixtures/notes-captures/talks-15dec.json.gz', import.meta.url))).toString('utf8')) as Record<string, string>;
+const KEYS = Object.keys(FIGS).filter((k) => /viewBox="/.test(FIGS[k]!.slice(0, 300)));
+const deep = (e: E): string => e.textContent ?? e.children.map(deep).join('');
+const said = (g: E): string => g.children.filter((t) => t.tagName === 'text' && !(t.children.length ? t.children : [t]).some((r) => r.getAttribute('stroke') != null)).map(deep).join(' ').trim();
+const names = (svg: E): E[] => svg.children.filter((g) => g.getAttribute('data-name') != null);
+const rect = (g: E): { x: number; y: number; w: number; h: number } => { const [x, y, w, h] = g.getAttribute('data-name')!.split(' ').map(Number) as number[]; return { x: x!, y: y!, w: w!, h: h! }; };
+const at = (g: E): [number, number] | null => { const m = /^(-?[\d.]+) (-?[\d.]+)$/.exec(g.getAttribute('data-anchor') ?? ''); return m ? [Number(m[1]), Number(m[2])] : null; };
+const gap = (p: [number, number], r: { x: number; y: number; w: number; h: number }): number => Math.hypot(p[0] - Math.max(r.x, Math.min(r.x + r.w, p[0])), p[1] - Math.max(r.y, Math.min(r.y + r.h, p[1])));
+
+function laid(key: string, mm: number): E {
+  const svg = parse(FIGS[key]!), d = svg.ownerDocument, pic = new E('div', d), root = new E('div', d);
+  pic.className = 'fig-pic'; pic.append(svg); root.append(pic);
+  columnAll(root as unknown as Element, PRINT_STAY);
+  layNames(svg as unknown as Element, mm, undefined, undefined, names(parse(FIGS[key]!)).map(said).join(' '), PRINT_STAY);
+  return svg;
+}
+/** The names that stand nearer another name's point than their own. */
+function strangers(svg: E): string[] {
+  const gs = names(svg).filter((g) => at(g) && !/^[A-Z][A-Z ./-]{3,}$/.test(said(g)));
+  return gs.flatMap((g) => {
+    const a = at(g)!, own = gap(a, rect(g)), r = rect(g);
+    const near = gs.find((o) => o !== g && gap(at(o)!, r) < own - 0.5);
+    return near ? [`"${said(g)}" stands ${gap(at(near)!, r).toFixed(0)} from "${said(near)}"'s point and ${own.toFixed(0)} from its own`] : [];
+  });
+}
+
+/** The few figures whose crowded tract (four names within 70 units, the lobule seen with its corner at the left, or the lymph's name beside the venule's point) leaves no clear place within OWN_LINES: a name stands
+ *  nearer a neighbour's point than its own there, with its leader to its own. Not to grow: a figure not listed here must have none. */
+const CROWDED = new Set(['ascites/where', 'ascites/where#2', 'ascites/where#3', 'ascites/where#4', 'sites/sin']);
+
+test('every printed name stands nearer the structure it names than any other name\'s structure, in every captured figure (the few crowded lobule tracts listed apart)', () => {
+  let judged = 0;
+  const bad: string[] = [];
+  for (const key of KEYS) {
+    const s = strangers(laid(key, 110));
+    if (s.length && !CROWDED.has(key.replace('\\#', '#'))) bad.push(`${key}: ${s.join('; ')}`);
+    judged++;
+  }
+  assert.deepEqual(bad, []);
+  assert.ok(judged > 600, `${judged} figures laid`);
+});
+
+test('the lobule figures: where the hexagon is whole, "Central vein" names its middle and "Portal venule" a corner tract, and each of the two stands nearer its own structure than the other\'s', () => {
+  let judged = 0;
+  for (const key of KEYS) {
+    const svg = parse(FIGS[key]!), vb = svg.getAttribute('viewBox')!.split(' ').map(Number) as number[];
+    const cv = names(svg).find((g) => /^Central vein/.test(said(g)) && at(g)), pv = names(svg).find((g) => /^Portal venule/.test(said(g)) && at(g));
+    if (!cv || !pv || !/hexagon|lobule/i.test(svg.getAttribute('aria-label') ?? '') && !/sites|lobule/.test(key)) continue;
+    const mid: [number, number] = [vb[2]! / 2, vb[3]! / 2], c = at(cv)!, p = at(pv)!;
+    // (the whole hexagon is drawn when the central vein's point is its middle; a close-up of the lobule has the vein off to a side)
+    const whole = Math.hypot(c[0] - mid[0], c[1] - mid[1]) < 0.06 * vb[2]!;
+    if (whole) assert.ok(Math.hypot(p[0] - mid[0], p[1] - mid[1]) > 0.25 * vb[2]!, `${key}: the portal venule's point is at a corner tract, away from the middle`);
+    if (CROWDED.has(key)) continue;
+    const laidSvg = laid(key, 110), cb = rect(names(laidSvg).find((g) => /^Central vein/.test(said(g)))!), pb = rect(names(laidSvg).find((g) => /^Portal venule/.test(said(g)))!);
+    assert.ok(gap(c, cb) < gap(p, cb), `${key}: "Central vein" stands nearer the middle than the corner tract`);
+    assert.ok(gap(p, pb) < gap(c, pb), `${key}: "Portal venule" stands nearer its corner tract than the middle`);
+    if (whole) judged++;
+  }
+  assert.ok(judged >= 1, `${judged} lobule figures judged`);
+});

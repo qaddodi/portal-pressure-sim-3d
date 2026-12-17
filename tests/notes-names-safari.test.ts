@@ -241,7 +241,10 @@ test('every printed figure is set on one type scale (design lead, 15 Dec 2026): 
         const a = anchorOf(g)!, led = leaderEnds(svg).some((l) => l.ends.some(([x, y]) => Math.hypot(x - a[0], y - a[1]) < 1.5) && l.ends.some(([x, y]) => gap({ x, y, w: 0, h: 0 }, b) < 1.5));
         // (or stands at its point, where a leader would print as a stub: a name brought home to the structure it names, names-dom.ts homeOne)
         const home = gap({ x: a[0], y: a[1], w: 0, h: 0 }, b) < 0.5 * 1.25 * f;
-        assert.ok(led || home, `${where}: "${deep(g).slice(0, 30)}" stands ${away.toFixed(1)} lines from where the app set it, with a leader from its point`);
+        // (or was set again round its own point because the app stood it nearer another name's point than its own, names-dom.ts ownPlace: now half as near its point, within two lines of it)
+        const was = gap({ x: a[0], y: a[1], w: 0, h: 0 }, { x: bx, y: by, w: bw, h: bh }), now = gap({ x: a[0], y: a[1], w: 0, h: 0 }, b);
+        const own = now <= 0.5 * was && now <= 2 * 1.25 * f;
+        assert.ok(led || home || own, `${where}: "${deep(g).slice(0, 30)}" stands ${away.toFixed(1)} lines from where the app set it, with a leader from its point`);
       }
       judged++;
     }
