@@ -61,9 +61,16 @@ export function opensIntoCava(id: string): boolean {
 export const cavaPieceOf = (id: string): string => (id === CAUDATE_VEIN_ID ? CAUDATE_HOST : cavaPieceAt(edgeById.get(id)?.to));
 /** The cava's piece a vein ending at `node` meets: the cava piece that STARTS there (the lower cava's two pieces at a junction or at the renal veins' node), else the piece that ends
  *  there (the hepatic veins' node IVCS). Read from the engine's pieces. */
+const cavaPieceAtNode = new Map<string | undefined, string>();
 function cavaPieceAt(node: string | undefined): string {
-  const pieces = CAVA_HOSTS.flatMap((h) => piecesOf(h)).map((id) => edgeById.get(id)!);
-  return (pieces.find((e) => e.from === node) ?? pieces.find((e) => e.to === node))?.id ?? lastPieceOf('IVC_IS');
+  // (read from the engine's fixed topology, so once a node: a clot asks it of every vein at every frame, 65 of the walk's 230 ms in a clot's step)
+  let id = cavaPieceAtNode.get(node);
+  if (id === undefined) {
+    const pieces = CAVA_HOSTS.flatMap((h) => piecesOf(h)).map((q) => edgeById.get(q)!);
+    id = (pieces.find((e) => e.from === node) ?? pieces.find((e) => e.to === node))?.id ?? lastPieceOf('IVC_IS');
+    cavaPieceAtNode.set(node, id);
+  }
+  return id;
 }
 /** THE OSTIUM, read from the topology as drawn (never from the engine's node alone): the vein whose wall vein `id` opens into. The cava's piece for a vein that opens into the cava; on
  *  the placed anatomy the common trunk for the middle hepatic vein, whose

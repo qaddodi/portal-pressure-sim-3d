@@ -224,7 +224,7 @@ function SceneBridge() {
       const primer = new ProgramPrimer(() => gl.info.programs);
       whenQuiet(() => { let more = false; try { more = primer.step(); } catch { /* left to its own first draw */ } return !more; }, { tag: 'prime-programs', budgetMs: 0 });
       // (what the devices and procedures make at their first use, made ahead one a quiet slice: scene/prepare.ts; tests/first-open-spikes.test.ts holds every first open to a frame's budget)
-      for (const [tag, run] of [...cel.procs.prepareJobs(), ...cel.probes.prepareJobs()]) prepareAhead(tag, run);
+      for (const [tag, run] of [...cel.procs.prepareJobs(), ...cel.probes.prepareJobs(), ...cel.disease.prepareJobs()]) prepareAhead(tag, run);
       whenQuiet(() => !prepareStep(), { tag: 'prepare', budgetMs: 0, label: () => preparedLast });
       cel.onMicroPrimed = () => {
         stamp('micro');

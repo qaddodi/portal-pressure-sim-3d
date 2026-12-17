@@ -54,21 +54,9 @@
   "since": "2026-12-16",
   "expires": "2026-12-30"
  },
- "tests/skin-divided.test.ts": {
-  "owner": "Fix red app tests (thread)",
-  "why": "Test 8 (the stump lies inside the tube's own stretch) fails with 'SV_MID: the stump begins 0.387 of the vein from SVD, the course was laid clear of it from 0.47'. Red at the integration branch tip on 16 Dec (checked in a clean checkout of origin/claude/project-thread-ge1swr, without the organ detail change); skin geometry, not touched by it.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
  "tests/frame-cost-walk.test.ts": {
   "owner": "Fix red app tests (thread)",
-  "why": "Fails in both walks with parts over their ceilings (camera: scene disease clots 27 to 30 ms, scene disease fluid, liver texture) and takes 7 minutes alone on this machine, past the gate's 150 s budget. The same two walks fail the same way in a clean checkout of origin/claude/project-thread-ge1swr (camera worst 77.9 ms against 48.1, Budd-Chiari), without the organ detail change; the walk does not draw, so the organ detail swap is not in it.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
- "tests/organ-map-keep.test.ts": {
-  "owner": "Fix red app tests (thread)",
-  "why": "Test 7 (the real figure's organ key stands still at rest) fails in about half the gate runs on this 4-core machine (3 of 5 on 16 Dec: 'engine ticks, flow marks and the pool ripple do not move the organ key', 40 s instead of 18 s) and passes alone every time, so the background work that settles the figure (liver texture) is still going when the key is read. It builds live organs, where the organ detail swap (baked file only) does not exist.",
+  "why": "Two parts left (17 Dec, after the clot fix: the Budd-Chiari patient's three clots no longer read the cava's wall in one frame, 37 ms to about 0 with the background made first, and the cava axis is kept). The background-made-first walk passed in one full run and sits 2 to 3 ms over its camera ceiling (50 against 47.8) in another; the background-not-run walk is over on `camera: scene disease: fluid` (the first ascites in a cirr-decomp engine frame: liverEdgeTable 10 ms, gutEdges 8 ms, the hull laid 12 ms; the camera total 68 to 80 against 47). The whole test takes 6.5 minutes alone, past the gate's 150 s per-file budget, so the gate names it NOT RUN. Needs its own thread for the ascites build.",
   "since": "2026-12-16",
   "expires": "2026-12-23"
  },

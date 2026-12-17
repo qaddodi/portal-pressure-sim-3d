@@ -147,22 +147,37 @@ export function cavaWallShare(h: Host, cavaSwell = 1): number | null {
   return nb ? wallArcOf(h.s, nb, 0, cavaSwell) / h.length : null;
 }
 
+/** The wall's sampled lines across the vein: the points per lateral (`m`: the vein's own, then the end carried on) and the arc length at each (`sx`). */
+function sideRows(h: Host): { n: number; m: number; sx: number[]; tx: number; ty: number; Re: number } {
+  const n = h.pts.length, m = n + WALL_EXTEND_N, e = h.pts[n - 1]!, p = h.pts[n - 2]!, tl = Math.hypot(e.x - p.x, e.y - p.y) || 1, tx = (e.x - p.x) / tl, ty = (e.y - p.y) / tl, Re = h.R[n - 1]!;
+  const sx: number[] = h.s.slice();
+  for (let q = 1; q <= WALL_EXTEND_N; q++) sx.push(h.s[n - 1]! + Re * WALL_EXTEND_R * q / WALL_EXTEND_N);
+  return { n, m, sx, tx, ty, Re };
+}
+/** Every lateral's points, one after the other (`WALL_LATERALS.length` x `m` points, xyz). */
+export function sideFlat(h: Host): Float32Array {
+  const { n, m, tx, ty, Re } = sideRows(h);
+  const flat = new Float32Array(WALL_LATERALS.length * m * 3);
+  for (let i = 0; i < m; i++) {
+    const i0 = Math.min(i, n - 1), a = h.pts[Math.max(i0 - 1, 0)]!, b = h.pts[Math.min(i0 + 1, n - 1)]!, c = i < n ? 0 : (i - n + 1) * Re * WALL_EXTEND_R / WALL_EXTEND_N;
+    const dl = Math.hypot(b.x - a.x, b.y - a.y) || 1, hx = i < n ? (b.x - a.x) / dl : tx, hy = i < n ? (b.y - a.y) / dl : ty;   // (the heading; past the end, the end's)
+    WALL_LATERALS.forEach((l, j) => {
+      const o = (j * m + i) * 3;
+      flat[o] = h.pts[i0]!.x + hx * c - hy * l * h.R[i0]!; flat[o + 1] = h.pts[i0]!.y + hy * c + hx * l * h.R[i0]!; flat[o + 2] = h.pts[i0]!.z;
+    });
+  }
+  return flat;
+}
+
 /** THE WALL ACROSS THE VEIN'S WIDTH (plan 34e). A vein meets the cava obliquely, so the cava's wall crosses the vein's width on a slant: its centre line reaches the wall at `cavaWallShare`, one silhouette earlier and the other later (0.15 to 0.75 vein widths in the
  *  hepatic veins, measured), and on the late side it can lie past the drawn vein's end (up to 0.25 widths: the end is carried on straight, WALL_EXTEND_R radii). This is the LAST share of the vein's arc (it may pass 1) at which any line across the vein's lumen
  *  (`veinSwell`: its live width over the built one) is still outside the cava: the far side of the slant. Null for a vein that does not open into the cava. */
 export function cavaFarWallShare(h: Host, cavaSwell = 1, veinSwell = 1): number | null {
   const last = h.pieces[h.pieces.length - 1];
   if (!last || !ostiumHostOf(last.id)) return null;
-  const n = h.pts.length, m = n + WALL_EXTEND_N, e = h.pts[n - 1]!, p = h.pts[n - 2]!, tl = Math.hypot(e.x - p.x, e.y - p.y) || 1, tx = (e.x - p.x) / tl, ty = (e.y - p.y) / tl, Re = h.R[n - 1]!;
-  const sx: number[] = h.s.slice();
-  for (let q = 1; q <= WALL_EXTEND_N; q++) sx.push(h.s[n - 1]! + Re * WALL_EXTEND_R * q / WALL_EXTEND_N);
+  const { m, sx } = sideRows(h);
   if (!nbSideCache.has(h.id)) {
-    const flat = new Float32Array(WALL_LATERALS.length * m * 3);
-    for (let i = 0; i < m; i++) {
-      const i0 = Math.min(i, n - 1), a = h.pts[Math.max(i0 - 1, 0)]!, b = h.pts[Math.min(i0 + 1, n - 1)]!, c = i < n ? 0 : (i - n + 1) * Re * WALL_EXTEND_R / WALL_EXTEND_N;
-      const dl = Math.hypot(b.x - a.x, b.y - a.y) || 1, hx = i < n ? (b.x - a.x) / dl : tx, hy = i < n ? (b.y - a.y) / dl : ty;   // (the heading; past the end, the end's)
-      WALL_LATERALS.forEach((l, j) => { const o = (j * m + i) * 3; flat[o] = h.pts[i0]!.x + hx * c - hy * l * h.R[i0]!; flat[o + 1] = h.pts[i0]!.y + hy * c + hx * l * h.R[i0]!; flat[o + 2] = h.pts[i0]!.z; });
-    }
+    const flat = sideFlat(h);
     nbSideCache.set(h.id, neighbourAttr(last.id, flat));
   }
   const nb = nbSideCache.get(h.id);
@@ -174,6 +189,28 @@ export function cavaFarWallShare(h: Host, cavaSwell = 1, veinSwell = 1): number 
     return X[k]! + (X[k + 1]! - X[k]!) * (x - L[k]!) / (L[k + 1]! - L[k]!);
   };
   return Math.min(sx[m - 1]!, Math.max(at(-veinSwell), at(veinSwell), X[Math.floor(WALL_LATERALS.length / 2)]!)) / h.length;
+}
+
+/**
+ * A vein's wall data made ahead, a step at a time (the quiet background: scene/prepare.ts; clots.ts clotPrepareJobs). The Budd-Chiari patient clots three hepatic veins in one frame, and each
+ * one's first write read the cava's wall at the vein's end and across its width (neighbourAttr: 6 to 10 ms a vein in node), 37 ms in one frame of the first-open walk with the background
+ * made first. The same arrays as the first ask makes, in the same caches: the wall at the vein's own axis, then each lateral of the silhouettes a step of its own (a vertex's neighbour data
+ * reads only its own position, so the laterals made one at a time are the whole made at once: tests/clot-warm.test.ts).
+ */
+export function* warmWalls(h: Host): Generator<void, void, void> {
+  const last = h.pieces[h.pieces.length - 1];
+  if (!last || !ostiumHostOf(last.id)) return;
+  cavaWallShare(h);
+  yield;
+  if (nbSideCache.has(h.id)) return;
+  const { m } = sideRows(h), flat = sideFlat(h), per = m * 3, out = new Float32Array(WALL_LATERALS.length * m * NBR_STRIDE);
+  for (let j = 0; j < WALL_LATERALS.length; j++) {
+    const nb = neighbourAttr(last.id, flat.subarray(j * per, (j + 1) * per));
+    if (!nb) { nbSideCache.set(h.id, null); return; }
+    out.set(nb, j * m * NBR_STRIDE);
+    yield;
+  }
+  if (!nbSideCache.has(h.id)) nbSideCache.set(h.id, out);
 }
 
 /** The lumen's radius (built width, scene units) at a share of the drawn vein. */

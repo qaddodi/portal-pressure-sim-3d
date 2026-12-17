@@ -136,7 +136,7 @@ export async function walk(budget: number, stepBudget: number, mode: Mode = null
   counting = true;   // (the lift: from here every frame is held to the budget)
   // what the app does after its first picture: the routes from their worker (route-client.ts), then the quiet background's jobs (Stage.tsx)
   for (const k of ROUTE_KINDS) route3d(k);
-  for (const [tag, run] of [...s.procs.prepareJobs(), ...s.probes.prepareJobs()]) prepareAhead(tag, run);
+  for (const [tag, run] of [...s.procs.prepareJobs(), ...s.probes.prepareJobs(), ...s.disease.prepareJobs()]) prepareAhead(tag, run);
   // (each step of the quiet background timed: a step is a task of its own between two frames, so one over the budget is a held page, iPhone ?perf at 6425ffe6: 395 ms)
   // (`race`: the background never ran, so every cache is still to make when it is first asked for)
   const slowSteps: string[] = [];

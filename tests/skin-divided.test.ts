@@ -16,11 +16,20 @@ import { foldedTriangles } from '../src/scene/vessels/skin/mesh.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { DIVIDED, divideOf, fitStump, stumpOf } from '../src/scene/vessels/divide.ts';
 import { PINCH_W } from '../src/scene/vessels/glsl-shared.ts';
-import { DSRS_STUMP_FROM } from '../scripts/shunt-route/sewn-route.ts';
+import { stumpGap } from '../scripts/shunt-route/sewn-route.ts';
+import { ORGAN_GRID, RouteSpace, arcOf, type RouteVessel, type V } from '../scripts/shunt-route/shunt-router.ts';
+import { bodyGrid, buildOrganFields } from '../scripts/shunt-route/organ-field.ts';
+import { organMeshes, sewnInputs } from '../scripts/shunt-courses-lib.mjs';
 import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
 import type { VesselObject } from '../src/scene/vessels/vessel-object.ts';
 import { skinKey, membersOf, partKeyOf, partIdsOf, expectedPartKeys, PART_FOLDED } from './skin-names-lib.ts';
 
+let routeSpaceOnce: Promise<RouteSpace> | null = null;
+/** The shunt router's space, as the courses were laid in it (built once, only where a test judges a course against the drawn stump). */
+const routeSpace = (): Promise<RouteSpace> => routeSpaceOnce ??= (async () => {
+  const { vessels } = (await sewnInputs()) as { vessels: RouteVessel[] };
+  return new RouteSpace(buildOrganFields(await organMeshes(), bodyGrid(ORGAN_GRID)), vessels);
+})();
 const on = <T>(f: () => T): T => { const was = smoothJoinsOn(); setSmoothJoins(true); try { return f(); } finally { setSmoothJoins(was); } };
 
 function built(divided: (s: string) => boolean): { scene: CelScene; set: SkinSet; draws: SkinObject[]; axes: Map<SkinObject, readonly ArmAxis[]>; was: boolean } {
@@ -238,7 +247,7 @@ test('partOf / partSpecs: the leave part takes the leaving arms out and nothing 
   assert.deepEqual(partOf(farG, [3], true)!.keep, [0, 1, 3]);
 });
 
-test('the stump lies inside the tube\'s own stretch: its round end and its tie end before the far skin\'s seam, so the skin\'s open ring is never the end (27 Nov: the tied-off splenic vein ended in a flat disc)', () => {
+test('the stump lies inside the tube\'s own stretch: its round end and its tie end before the far skin\'s seam, so the skin\'s open ring is never the end (27 Nov: the tied-off splenic vein ended in a flat disc)', async () => {
   // the rule: a stump that overran the seam is brought back so the tie's pinch ends a unit before it; one that fits is left alone
   assert.deepEqual(fitStump(10, 20, 100), [10, 20], 'a stump that fits is not moved');
   const [c, t] = fitStump(45.3, 57.5, 43.1);
@@ -265,7 +274,13 @@ test('the stump lies inside the tube\'s own stretch: its round end and its tie e
       if (Number.isFinite(seam)) assert.ok(tie + PINCH_W <= seam * len + 1e-6, `${vein}: the tie's pinch ends at ${(tie + PINCH_W).toFixed(1)}, the skin's seam is at ${(seam * len).toFixed(1)}`);
       assert.ok(tie - cut >= R + PINCH_W - 1e-9, `${vein}: the tie stays past the round end`);
       // the distal splenorenal shunt's course was laid to clear the splenic stump from DSRS_STUMP_FROM of the vein on (scripts/shunt-route/sewn-route.ts): the stump drawn begins there or further
-      if (shunt === 'S_DSR' && end === 0) assert.ok(cut / len >= DSRS_STUMP_FROM, `${vein}: the stump begins ${(cut / len).toFixed(3)} of the vein from SVD, the course was laid clear of it from ${DSRS_STUMP_FROM}`);
+      // (judged on the stump where it is drawn, in units from SVD against the route space's own arc of the vein, not on a typed share of the drawn piece: the figure draws the inferior mesenteric
+      //  vein into the splenic vein further along since 3446b4dc7, which moved the fitted cut from 0.47 to 0.39 of it with the course unmoved and still clear)
+      if (shunt === 'S_DSR' && end === 0) {
+        const space = await routeSpace(), arc = arcOf(space.byId.get(vein)!.pts), drawnFrom = cut / UNITS_PER_SCENE / arc[arc.length - 1]!;
+        const gap = stumpGap(space, NETWORK_BY_ID.get('S_DSR')!.pts as V[], NETWORK_BY_ID.get('S_DSR')!.radius, drawnFrom);
+        assert.ok(gap >= 0, `${vein}: the course is ${gap.toFixed(4)} from the stump's wall where the stump is drawn (from ${drawnFrom.toFixed(3)} of the vein, SVD end)`);
+      }
     }
   } finally { done(b); }
 });
