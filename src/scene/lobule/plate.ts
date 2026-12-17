@@ -16,6 +16,7 @@ import { lookColours } from './lz-colours.ts';
 import { cvBandGlsl } from './cv-band.ts';
 import { DISC_R } from './widths.ts';
 import { GROW_H } from './growth.ts';
+import { COLL_TRACT_EASE, COLL_TRACT_REACH } from './collagen-edge.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { OKLAB_GLSL } from './oklab-glsl.ts';
 import { retPlateRgb, hnePlateRgb, STROMA_GLSL } from './trichrome.ts';
@@ -308,6 +309,11 @@ float triHex(vec2 uv) {
   for (int k = 0; k < 6; k++) { float a = 0.5235988 + float(k) * 1.0471976; m = max(m, (l.x * cos(a) + l.y * sin(a)) / 0.8660254); }
   return m;
 }
+float tractKeep(vec2 uv) {
+  vec2 l = (uv - 0.5) * ${(2 * PLATE_BOX).toFixed(4)}; float d = 9.0;
+  for (int k = 0; k < 6; k++) { float a = float(k) * 1.0471976; d = min(d, length(l - vec2(cos(a), sin(a)))); }
+  return 1.0 - smoothstep(${COLL_TRACT_REACH.toFixed(5)}, ${(COLL_TRACT_REACH * COLL_TRACT_EASE).toFixed(5)}, d);
+}
 vec3 triRelief(vec3 c, float s) { return liftL(c, s > 0.0 ? 0.09 * s : 0.12 * s); }
 void main() {
   // (every derivative first, before the dissolve's discard and the empty-texel return: a quad whose other pixels were dropped gives a garbage fwidth on a device that drops the lane,
@@ -336,7 +342,8 @@ void main() {
   }
   // (the collagen fades into the lobule, Mohammad 14 Dec 2026: "just fade into the lobule": whole inside the hexagon, gone by COLL_HEX_FADE of a radius past its edge,
   //  so no tan arcs float on the ground outside it)
-  float hexOut = 1.0 - smoothstep(1.0, 1.0 + ${COLL_HEX_FADE.toFixed(3)}, triHex(uvC));
+  float hexIn = 1.0 - smoothstep(1.0, 1.0 + ${COLL_HEX_FADE.toFixed(3)}, triHex(uvC));
+  float hexOut = max(hexIn, tractKeep(uvC));
   kl *= hexOut; cov *= hexOut;
   vec3 c = p.rgb / max(p.a, 1e-4);
   vec4 m = plateTexLod(vUv, 3.0);

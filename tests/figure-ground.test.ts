@@ -3,6 +3,8 @@
 // Judged on synthetic pictures the size the page reads them at (ISLAND_W).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { COLL_TRACT_EASE, COLL_TRACT_REACH, collagenKeep } from '../src/scene/lobule/collagen-edge.ts';
+import { PLATE_BOX } from '../src/scene/lobule/plate.ts';
 import { CUT_PX, ISLAND_W, bakedAlpha, groundFaults, islandAlpha, islandSoft, onPaper, paperAlpha, stainCut, upsample, type Rgb } from '../src/ui/deck/figures/wrap.ts';
 
 const GROUND: Rgb = [244, 240, 232];
@@ -125,4 +127,28 @@ test('the lobule plate fades its collagen out past the hexagon (owner, 14 Dec: "
   const { COLL_HEX_FADE, LOBULE_PLATE_FS } = await import('../src/scene/lobule/plate.ts') as { COLL_HEX_FADE: number; LOBULE_PLATE_FS?: string };
   assert.ok(COLL_HEX_FADE > 0.05 && COLL_HEX_FADE < 0.4, 'a soft fade, neither a cut nor a wide apron');
   if (LOBULE_PLATE_FS) assert.ok(LOBULE_PLATE_FS.includes('hexOut'), 'the shader lays the fade over the collagen');
+});
+
+// a tract's own collar is whole past the hexagon (owner, 17 Dec: "why hiding half the portal truss and fibrosis")
+test('every corner keeps its whole collar, past the hexagon too, and the keep eases away beyond the collar', () => {
+  for (let k = 0; k < 6; k++) {
+    const a = (k * Math.PI) / 3, cx = Math.cos(a), cy = Math.sin(a);
+    assert.equal(collagenKeep(cx, cy), 1, 'the tract itself');
+    // outward from the lobule's centre: the part that used to fade (past the hexagon edge)
+    for (const f of [0.5, 0.9, 1]) assert.equal(collagenKeep(cx * (1 + f * COLL_TRACT_REACH), cy * (1 + f * COLL_TRACT_REACH)), f === 1 ? collagenKeep(cx * (1 + COLL_TRACT_REACH), cy * (1 + COLL_TRACT_REACH)) : 1, `collar ${f}`);
+    assert.ok(collagenKeep(cx * (1 + COLL_TRACT_REACH), cy * (1 + COLL_TRACT_REACH)) > 0.99, 'the collar edge itself');
+    assert.equal(collagenKeep(cx * (1 + COLL_TRACT_REACH * COLL_TRACT_EASE), cy * (1 + COLL_TRACT_REACH * COLL_TRACT_EASE)), 0, 'gone past the ease');
+  }
+  assert.equal(collagenKeep(0, 0), 0, 'the rule keeps nothing in the lobule (the hexagon rule does)');
+  assert.equal(collagenKeep(1.0, 0.5), collagenKeep(1.0, -0.5), 'symmetric');
+});
+
+test('the collar lies inside the plate, and a bundle that is not a tract\'s still fades past the hexagon', async () => {
+  const { COLL_HEX_FADE, LOBULE_PLATE_FS } = await import('../src/scene/lobule/plate.ts') as { COLL_HEX_FADE: number; LOBULE_PLATE_FS?: string };
+  assert.ok(1 + COLL_TRACT_REACH <= PLATE_BOX + 0.03, 'the collar\'s reach is within the canvas');
+  assert.ok(COLL_HEX_FADE > 0.05);
+  // half way along a hexagon side, past the edge: no corner near, so the tract rule keeps nothing
+  const mid = (Math.cos(0) + Math.cos(Math.PI / 3)) / 2, midY = (Math.sin(0) + Math.sin(Math.PI / 3)) / 2;
+  assert.equal(collagenKeep(mid * 1.1, midY * 1.1), 0);
+  if (LOBULE_PLATE_FS) assert.ok(LOBULE_PLATE_FS.includes('tractKeep(uvC)'), 'the shader reads the same rule');
 });

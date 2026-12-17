@@ -24,3 +24,13 @@ export const tractRadiusPx = (p: number): number => TRACT_FRONT_K * tractFrontPx
 export const tractSoftPx = (p: number): number => TRACT_SOFT * tractRadiusPx(p);
 /** The tract's signed edge distance (plate px, + inside) of a pixel r plate px from the tract's centre. */
 export const tractEdge = (p: number, r: number): number => tractRadiusPx(p) - r;
+
+// A tract's own collar is spared the plate's fade past the hexagon (docs/approved/fibrosis.md "Except a tract's own collar"): whole to its reach, easing away by COLL_TRACT_EASE times it.
+export const COLL_TRACT_REACH = TRACT_REACH_PX / PX_PER_R, COLL_TRACT_EASE = 1.2;
+/** The share kept at a plate point (lobule radii) by that rule alone; plate.ts tractKeep is its twin. */
+export function collagenKeep(x: number, y: number): number {
+  let d = Infinity;
+  for (let k = 0; k < 6; k++) { const a = (k * Math.PI) / 3; d = Math.min(d, Math.hypot(x - Math.cos(a), y - Math.sin(a))); }
+  const t = Math.min(1, Math.max(0, (d - COLL_TRACT_REACH) / (COLL_TRACT_REACH * (COLL_TRACT_EASE - 1))));
+  return 1 - t * t * (3 - 2 * t);
+}
