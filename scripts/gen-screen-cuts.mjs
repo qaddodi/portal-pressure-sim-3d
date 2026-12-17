@@ -45,6 +45,8 @@ const FIRST_BLOCKS = new Set(['pz-eq', 'dp-eqnote', 'pz-int', 'pz-lapse']), LAST
 const num = (v) => (v === '' || v == null ? 1 : Number(v));
 const r1 = (x) => Math.round(x * 10) / 10;
 const MAX_N = 5;
+// (px a pair may stand over its room in the model before it counts as past it: a walked page differed by 6 px from the model's room at one knife edge, 17 Dec, ascites/lymph on 440 x 736)
+const SLACK = 6;
 // (a criteria card: what is round its rows (header, padding), the lead and rule band, the verdict band, and a margin on each part; px at 13 px type, from the cards walked)
 const CRIT_AROUND = 56, CRIT_TOP = 30, CRIT_FOOT = 36, CRIT_SAFE = 8;
 
@@ -120,9 +122,10 @@ async function partsOf(deckId, slideId, n, last, each = false, tools = null) {
 async function cutsFor(cls, inputs) {
   const [w, h] = CLASSES[cls].vp, vp = { w, h, safe: CLASSES[cls].safe ?? { top: 0, right: 0, bottom: 0, left: 0 } }, sheet = wordsSheet(vp);
   const cuts = {}, alone = [];
+  let slack = 0;
   const fits = (wordsH, data) => {
     // (a data card keeps its size, as the page does: ui/cards/keeps-size.ts; what it lacks comes off the figure's floor, plan.ts FIG_GIVE)
-    const p = planLayout(vp, [{ id: 'teach', slot: 'words', h: wordsH }, ...(data ? [{ id: data.id, slot: 'data', h: data.h, keeps: true, hold: true }] : [])]);
+    const p = planLayout(vp, [{ id: 'teach', slot: 'words', h: wordsH + slack }, ...(data ? [{ id: data.id, slot: 'data', h: data.h, keeps: true, hold: true }] : [])]);
     return { ok: p.overflow.length === 0 && !p.short, p };
   };
   // (the slides walked, by the slide they are parts of: a slide SPLIT_PAGES already cuts is judged as a whole)
@@ -170,6 +173,8 @@ async function cutsFor(cls, inputs) {
     // (a fluid card's half is what the frame draws at this width plus what the slide's card adds round it; a criteria card's part shares the card's rows by the lines each takes,
     //  the lead and the rule on the first part, the verdict on the last; the walk of the cut slides is the proof, 17 Dec)
     const tool0 = (await sourceOf(deckId)).slides.find((x) => x.id === slideId)?.tool;
+    // (the fluid and criteria cards: judged with a margin, the walked page of one stood 6 px past the model at a knife edge)
+    slack = tool0?.kind === 'fluid' || tool0?.kind === 'criteria' ? SLACK : 0;
     const partHeight = (t, i, n) => {
       if (!data) return 0;
       if (t.kind === 'fluid') return data.h - fluidDrawn(widthOf(vp) - 32, w, h) + fluidDrawn(widthOf(vp) - 32, w, h, t.only);
