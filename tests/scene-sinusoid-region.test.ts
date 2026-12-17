@@ -69,8 +69,8 @@ test('the leader\'s dot is 2D\'s: radius 2.4 with a 1.3 ring on a halo of radius
   assert.match(names, /box-shadow: 0 0 0 var\(--sv-dot-halo\) var\(--lb-ring-fill\)/);
 });
 
-test('the accessory names (cells, bands, protein) rank under the pressures: medium weight and a quiet opacity, sparing exactly the readings\' names (owner, 17 Dec 2026)', () => {
-  const spared = (/\.sv-region:not\(:is\(([^)]*)\)\) \{ font-weight: 500; \}\n\.sv-region:not\(:is\(\1\)\) > \* \{ opacity: \.85; \}/.exec(css) ?? [])[1];
+test('the accessory names (cells, bands, protein) are quiet annotations: sentence case, regular weight and a quiet opacity, sparing exactly the readings\' names (owner, 17 Dec 2026)', () => {
+  const spared = (/\.sv-region:not\(:is\(([^)]*)\)\) \{ text-transform: none; letter-spacing: 0; font-weight: 400;[^}]*\}\n\.sv-region:not\(:is\(\1\)\) > \* \{ opacity: \.85; \}/.exec(css) ?? [])[1];
   assert.deepEqual((spared ?? '').split(',').map((x) => x.trim().replace('.sv-region-', '')).sort(), ['fen', 'lymph', 'sin']);
 });
 

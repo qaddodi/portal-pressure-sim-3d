@@ -6,15 +6,16 @@ import { createShared } from '../src/scene/materials/cel.ts';
 import { SinusoidView } from '../src/scene/sinusoid/view.ts';
 import { type NameKey, type NamePlacement, END_NAMES, SV_NOTE, SV_TARGET, explainHit, targetOf } from '../src/scene/sinusoid/names.ts';
 import { restScale } from '../src/scene/sinusoid/portrait.ts';
+import { QUIET_KEYS } from '../src/scene/sinusoid/region.ts';
 import { UM } from '../src/scene/sinusoid/layout.ts';
 import { EDGE } from '../src/scene/sinusoid/names.ts';
 import type { SinusoidTargets } from '../src/scene/lobule/model.ts';
 
 const targets = (o: Partial<SinusoidTargets> = {}): SinusoidTargets => ({ por: 1, col: 0, bm: 0, mv: 1, act: 0, lum: 1, pinch: 0, v: 1, filt: 1, prot: 1, ...o });
-/** A name's size in px as a 12 px capitals label would be: 8 px a letter, 16 px a line, the readings a line each. */
-const measure = (_k: NameKey, name: string, value: string): [number, number] => {
+/** A name's size in px: 8 px a letter, 16 px a line, the readings a line each; an accessory name is sentence case, 6.5 px a letter. */
+const measure = (k: NameKey, name: string, value: string): [number, number] => {
   const lines = [...name.split('\n'), ...(value ? value.split(' · ') : [])];
-  return [Math.max(...lines.map((l) => l.replace('~', ' ').length)) * 8 + 16, lines.length * 16 + 8];
+  return [Math.max(...lines.map((l) => l.replace('~', ' ').length)) * (QUIET_KEYS.includes(k) ? 6.5 : 8) + 16, lines.length * 16 + 8];
 };
 const TEXT = { inValue: '17.0~mmHg', outValue: '3.0~mmHg', sin: '10.0~mmHg', fen: '100%~open', lymph: '0.5~L/day · Protein 91%', lymphTall: '0.5~L/day · Protein 91%' };
 function layout(W: number, H: number, opt: { act?: number; lit?: string[] } = {}) {

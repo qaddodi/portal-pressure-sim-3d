@@ -76,6 +76,8 @@ export interface NamePlacement {
 /** The central vein's arrow, from its name to its tip (px, names.css .sv-end-arrow plus its gap). */
 const ARROW_PX = 36;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+/** How far (µm) an accessory name stands off the lining, in the plate, so it never lies on the Disse stripe or a cell (owner, 17 Dec 2026). */
+const QUIET_AIR = 2.5;
 /** 2D's rule for when a name gets a leader: past LEAD_ON px from what it names, kept until it comes within LEAD_OFF (label-place.js). */
 export const LEAD_ON = 12, LEAD_OFF = 8;
 /** The least a name stands from the screen's side edges (px): the same 12 the figure's names keep (solver VIEW_INSET 8 plus the leader's ring). */
@@ -320,13 +322,14 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
     const { w, hh } = meas(key, name, '');
     // (how far the box reaches across the plate, µm: its height on a wide screen, its width on a tall one; its near edge keeps 0.5 µm off the face on Disse)
     const ext = (V ? w : hh) / 2 / k;
+    const air = V ? 0 : QUIET_AIR;
     const K = toPx(structuresOf(g, lo - 30, hi + 30), toScreen, k);
     const others = out.filter((n) => n.key !== key).map((n) => ({ b: { x0: n.cx - n.w / 2, x1: n.cx + n.w / 2, y0: n.cy - n.hh / 2, y1: n.cy + n.hh / 2 }, air: n.end ? 30 : 6 }));
     const kup = K.circles.find((c) => c.kind === 'kupffer')!;
     type Pick = { x: number; y: number; ax: number; ay: number; score: number };
     let best: Pick | null = null;
     for (const tier of [3, 2, 1, 0] as const) {
-      for (let x = lo; x <= hi; x += 0.75) for (let d = ext + 0.5; d <= ext + 15; d += 0.8) {
+      for (let x = lo; x <= hi; x += 0.75) for (let d = ext + 0.5 + air; d <= ext + 15 + air; d += 0.8) {
         const y = sign * (g.hepIn(x) + d), [cx, cy] = toScreen(x, y);
         const b = { x0: cx - w / 2, x1: cx + w / 2, y0: cy - hh / 2, y1: cy + hh / 2 };
         if (b.x0 < fe.l || b.x1 > fe.r || b.y0 < fe.t || b.y1 > fe.b) continue;
@@ -412,16 +415,16 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
   let xc = (mid - C[0]) / k;
   if (Math.abs(xc - g.xk) < sinW + kupHalf) xc = g.xk + (xc < g.xk ? -1 : 1) * (sinW + kupHalf);
   region('sin', 'Sinusoid', m.sin, xc, 0, { along: true });
-  // the Kupffer cell on one line just above it, clear of its highest process, in the lumen, never over its body
-  const kupTop = g.halfW(g.xk) - 6.6 * clamp(g.halfW(g.xk) / 5.2, 0.6, 1);
-  // (a name that has had to step aside, for an end's name or the room's edge, is tied to the cell by a leader)
-  leader(region('kup', 'Kupffer cell', '', g.xk, kupTop - 0.8, { along: true, side: -1 }), g.xk, kupTop);
+  // the Kupffer cell named in the plate beside it, off the lumen and the lining, a short leader across the lining to its body (owner, 17 Dec 2026: the name lay over the cell)
+  const kupBody = g.halfW(g.xk) - 2.5 * clamp(g.halfW(g.xk) / 5.2, 0.6, 1);
+  leader(region('kup', 'Kupffer cell', '', g.xk, g.hepIn(g.xk) + 1 + QUIET_AIR, { side: 1 }), g.xk, kupBody);
   // the stellate cell named just beyond its body; the fenestrae in the same plate well clear of it (120 px), with a short callout straight down to an open fenestra, clear of the stellate
   // cell's name, of the Space of Disse's and of the callout's own line (fen-place.js)
-  const hs = region('hsc', stellate ? 'Activated stellate cell' : 'Stellate cell', '', g.xs, -(g.hepIn(g.xs) + 1), { side: -1 });
+  const hs = region('hsc', stellate ? 'Activated stellate cell' : 'Stellate cell', '', g.xs, -(g.hepIn(g.xs) + 1 + QUIET_AIR), { side: -1 });
+  leader(hs, g.xs, -(disX(g.xs) + 0.6));
   const fp = 16 / k, hsHalf = hs.w / 2 / k, hsx = hs.x, hshalf = half(hs);
   const fenR = (xp: number, dx: number) => region('fen', 'Fenestrae', m.fen, xp + dx, -(g.hepIn(xp) + 1), { side: -1 });
-  const disseR = (x: number) => region('disse', 'Space of Disse', '', x, -(g.wallIn(x) + g.disseW(x) * 0.5), { along: true });
+  const disseR = (x: number) => { const R = region('disse', 'Space of Disse', '', x, -(g.hepIn(x) + 1 + QUIET_AIR), { side: -1 }); leader(R, x, -disX(x)); return R; };
   const lymphR = (x: number) => region('lymph', LYMPH_NAME, m.lymph, x, g.hepIn(x) + 1.2, { side: 1 });
   const hepR = (x: number) => region('hep', 'Hepatocyte', '', x, g.hepIn(x) + UM.hep * (hepNv < 0.5 ? 0.78 : 0.22));
   let hepNv = 0.5;
@@ -459,6 +462,13 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
     hl = hepR(clamp(ly.x + d * (half(ly) + half(hl) + pad), hc.x0 + half(hl), hc.x1 - half(hl)));
     if (Math.abs(hl.x - ly.x) - half(hl) - half(ly) < pad) { out.splice(out.indexOf(ly), 1); ly = lymphR(hl.x - d * (half(hl) + half(ly) + pad)); }
   }
+  // (the hepatocyte's name steps aside, within its cell, from the Kupffer cell's)
+  const kn = by.kup!;
+  if (Math.abs(hl.x - kn.x) - half(hl) - half(kn) < pad) {
+    const d = hl.x >= kn.x ? 1 : -1;
+    out.splice(out.indexOf(hl), 1);
+    hl = hepR(clamp(kn.x + d * (half(kn) + half(hl) + pad), hc.x0 + half(hl), hc.x1 - half(hl)));
+  }
   leader(ly, ly.x, g.wallIn(ly.x) + g.disseW(ly.x) * 0.5);
   // a bile canaliculus named in the far plate, just beyond it, with a short leader to it
   {
@@ -466,6 +476,13 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
     leader(region('bc', 'Bile canaliculus', '', xe, yd + sg * 3, { side: 1 }), xe, yd + sg * 1.4);
   }
   keyCallout('alb', calloutOf('alb')!.word, 1, pickTags(0.04), pickTags(0.96));
+  // (a room too short for the plate to hold the Kupffer cell's name beside another: it stands in the lumen above the cell, as it did, rather than be dropped)
+  const kr = by.kup!;
+  if (out.some((o) => o !== kr && Math.abs(o.cx - kr.cx) < (o.w + kr.w) / 2 + 4 && Math.abs(o.cy - kr.cy) < (o.hh + kr.hh) / 2 + 4)) {
+    out.splice(out.indexOf(kr), 1);
+    const kupTop = g.halfW(g.xk) - 6.6 * clamp(g.halfW(g.xk) / 5.2, 0.6, 1);
+    leader(region('kup', 'Kupffer cell', '', g.xk, kupTop - 0.8, { along: true, side: -1 }), g.xk, kupTop);
+  }
   return giveWay(settle(out));
 }
 

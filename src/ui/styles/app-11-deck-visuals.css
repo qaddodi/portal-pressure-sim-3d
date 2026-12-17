@@ -382,7 +382,8 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
 /* (Which digits are tabular is decided in numbers.css, the `numbers` layer: one universal proportional rule and a short list of columns and live counters; 2 Nov 2026 asked that live numbers not jiggle, and the list is that.) */
 
 /* Lobule and sinusoid names at rest: the theme's label ink (--cap-ink) over the theme's --label-halo, exactly as Anatomy and Circuit labels. */
-:root:root:root:root:root:root :is(.sv-region, .sv-region .v, .sv-region > span:first-child) { color: var(--cap-ink); }   /* (at rest: the theme's one label ink on its halo, as Anatomy and Circuit; only a lit term, below, takes its colour. 4 Nov 2026: the term-coloured rest ink was the 3 Nov rule, superseded by "one style everywhere") */
+:root:root:root:root:root:root :is(.sv-region, .sv-region .v, .sv-region > span:first-child) { color: var(--cap-ink); }
+:root:root:root:root:root:root :is(.sv-region[data-rank="quiet"], .sv-region[data-rank="quiet"] > span:first-child) { color: var(--text-2); }   /* (at rest: the theme's one label ink on its halo, as Anatomy and Circuit; only a lit term, below, takes its colour. 4 Nov 2026: the term-coloured rest ink was the 3 Nov rule, superseded by "one style everywhere") */
 
 /* A slide's lit term, in every view, is the Circuit's way: its words in the term's colour with the same outline, no pill or box behind (Mohammad, 3 Nov 2026: "the
    text colour, keep the outlines"). The outline stays the theme's --label-halo; only the ink changes. */

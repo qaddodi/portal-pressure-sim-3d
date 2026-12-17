@@ -187,6 +187,8 @@ const namePtOf = (svg: Element, cap: boolean, count: number, quiet = false): num
   return quiet ? Math.min(pt, QUIET_PT) : pt;
 };
 const quietOf = (g: Element): boolean => g.getAttribute('data-rank') === 'quiet';
+/** A name the app already stood in clean ground (an organ's caption, an accessory name) is not slid on paper. */
+const stays = (g: Element): boolean => organCaption(g) || quietOf(g);
 
 /** The words of a name as the page reads them (each text once: a name drawn twice, halo and fill, is read once). */
 export function nameWords(g: Element): string {
@@ -1237,7 +1239,7 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     const reachOf = (i: number): number => { const a = anchors[i]!, e = nearOn(a, boxes[i]!); return Math.hypot(e.x - a.x, e.y - a.y); };
     const homeOne = (i: number): void => {
       const b = boxes[i]!, a = anchors[i], line = LINE_PITCH * b.f, link = leadOf(i), own = link?.lead ?? mine.get(i)?.end;
-      if (!a || off.has(i) || organCaption(gs[i]!)) return;
+      if (!a || off.has(i) || stays(gs[i]!)) return;
       const far = reachOf(i);
       if (far < HOME_FAR_LINES * line) return;
       const hold = HOME_MET * line, crowded = boxes.some((o, j) => j !== i && !off.has(j) && hit({ ...b, x: b.x - hold, y: b.y - hold, w: b.w + 2 * hold, h: b.h + 2 * hold }, o));
@@ -1263,7 +1265,7 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     // "Portal venule". A name moved here keeps clear of strokes as far as it can)
     for (let i = 0; i < boxes.length; i++) {
       const a = anchors[i];
-      if (!a || off.has(i) || organCaption(gs[i]!)) continue;
+      if (!a || off.has(i) || stays(gs[i]!)) continue;
       const e = nearOn(a, boxes[i]!), across = boxes.findIndex((o, j) => j !== i && !off.has(j) && through(a, e, o));
       if (across < 0) continue;
       // (it may not end farther from its own point than it stood, or than a few lines: the cure is never a leader across the figure)
@@ -1303,7 +1305,7 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     // (only a name that reads as another's is set again: a long name beside its own point reaches many lines across with no stranger's point nearer, and Circulation Fig. 3's names, each in the
     // clear on its short leader, were set down on the veins in two lines with their leaders gone)
     for (let round = 0; round < 2; round++) for (let i = 0; i < boxes.length; i++) {
-      if (!anchors[i] || off.has(i) || organCaption(gs[i]!) || !readsAsOther(i, boxes[i]!)) continue;
+      if (!anchors[i] || off.has(i) || stays(gs[i]!) || !readsAsOther(i, boxes[i]!)) continue;
       const b0 = { ...boxes[i]! }, one = ownPlace(i, b0), two = twoLines.has(i) ? null : breakOf(gs[i]!, b0, b0.w - 1), pair = two ? ownPlace(i, two.box) : null;
       // (two lines are taken when the one-line name finds no place, or its place is TWO_COST lines dearer)
       const stack = !!two && !!pair && (one ? pair.cost + TWO_COST < one.cost : true), at = stack ? pair!.r : one?.r;
@@ -1322,7 +1324,7 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     // (a name still on a vessel that found no calm place in one line is set in two, narrower, where none lies under it: on the side of its point it stood and no farther,
     // so Varices Fig. 7's name never crosses to the vessels; Sites Fig. 14b "Middle hepatic vein +13 mmHg" stood across the red IVC)
     if (!bare) for (const [i] of over) {
-      if (!anchors[i] || off.has(i) || organCaption(gs[i]!) || twoLines.has(i) || strokes(boxes[i]!) < ACROSS_CELLS) continue;
+      if (!anchors[i] || off.has(i) || stays(gs[i]!) || twoLines.has(i) || strokes(boxes[i]!) < ACROSS_CELLS) continue;
       const b0 = { ...boxes[i]! }, two = breakOf(gs[i]!, b0, b0.w - 1), slack = ACROSS_SLACK * LINE_PITCH * b0.f;
       const calm = (r: NameBox): boolean => strokes(r) < STROKE_CELLS && sameSide(i, b0, r) && gapTo(anchors[i]!, r) <= gapTo(anchors[i]!, b0) + slack;
       const at = two ? ownPlace(i, two.box, calm) : null;
@@ -1340,7 +1342,7 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     };
     if (!bare) for (let i = 0; i < boxes.length; i++) {
       const a = anchors[i], b = boxes[i]!;
-      if (!a || off.has(i) || organCaption(gs[i]!) || strokes(b) >= STROKE_CELLS || !touches(b)) continue;
+      if (!a || off.has(i) || stays(gs[i]!) || strokes(b) >= STROKE_CELLS || !touches(b)) continue;
       const line = LINE_PITCH * b.f, e = nearOn(a, b), ex = Math.abs(e.x - a.x) >= Math.abs(e.y - a.y);
       const sx = Math.sign(b.x + b.w / 2 - a.x) || 1, sy = Math.sign(b.y + b.h / 2 - a.y) || 1, own = leadOf(i)?.lead ?? mine.get(i)?.end;
       for (let k = 1; k <= TOUCH_LINES / CLEAR_STEP; k++) {

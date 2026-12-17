@@ -84,11 +84,11 @@ test('outside a talk, and on nothing, a tap is not taken', () => {
   assert.equal(sinusoidTap(-500, -500, true), false);
 });
 
-test('a leader ends in 2D\'s ringed dot on the part it names: the layer draws one at every leader\'s end, and across a wide screen the names that stand on their part (the cells, the Disse) have none', async () => {
+test('a leader ends in 2D\'s ringed dot on the part it names: the layer draws one at every leader\'s end, and across a wide screen the accessory names stand beside their part with a short leader (owner, 17 Dec 2026)', async () => {
   const { placed } = build(1440, 900);
   const led = placed.filter((p) => p.leader).map((p) => p.key).sort();
-  for (const k of led) assert.ok(['fen', 'lymph', 'bc', 'alb'].includes(k), `${k} has a leader across a wide screen`);   // (2D: layoutTags gives the lymph and the fenestrae one, the bile canaliculus's own function its short one)
-  assert.ok(led.includes('fen'), 'the fenestrae are tied to their pore');
+  for (const k of led) assert.ok(['fen', 'lymph', 'bc', 'alb', 'kup', 'hsc', 'disse'].includes(k), `${k} has a leader across a wide screen`);
+  assert.ok(led.includes('fen') && led.includes('hsc') && led.includes('disse'), 'the fenestrae, the stellate cell and the Disse are tied to what they name');
   assert.ok(led.includes('alb'), 'the Protein is a callout: tied to what it names');
   assert.ok(!led.includes('sin'), 'the Sinusoid stands inside the lumen with its reading, no leader (Mohammad, 26 Nov: "keep sinusoid with number INSIDE the sinusoid as it was always")');
   for (const p of placed.filter((q) => q.leader)) assert.ok(Number.isFinite(p.leader!.x2) && Number.isFinite(p.leader!.y2), `${p.key}'s dot has a place`);
