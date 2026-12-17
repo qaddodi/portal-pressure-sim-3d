@@ -4,3 +4,8 @@
 export const PRINT_CHART_W = 420;
 /** The layout width a printed chart is drawn at, and so the one a picture it lays under its shapes (the Doppler's spectrum) is made at. A chart fills a blank by being drawn taller, its words kept. */
 export const SPECTRUM_WIDTHS: readonly number[] = [PRINT_CHART_W];
+/** How much taller than drawn a picture may be asked to be, its words kept, and the tallest shape (height over width) it may take (decisions.md, figures take the blank). */
+export const STRETCH: readonly number[] = [1.15, 1.3, 1.45, 1.6, 1.8, 2, 2.3, 2.6], STRETCH_MAX_RATIO = 1.2;
+
+/** The cards whose x axis is time: a record that reads longer, never distorted, when it is wider (the pressure trace over the talk or its beats, the catheter's reading as it is taken). */
+export const TIME_AXIS_KINDS: readonly string[] = ['trace', 'reading'];

@@ -85,3 +85,14 @@ test('the printed liver-function note keeps every word at a narrow width; the sc
   assert.ok(words(true, 160).includes('when a sodium is given.'));
   assert.ok(words(false, 160).includes('…'), 'the screen card keeps its four-line cut');
 });
+
+test('on the notes\' pass the guideline footnote is told once: under the first slide whose card asks, again under that slide only (17 Dec review, ten-years, bleed-72h)', async () => {
+  const { passOfNotes, printsNote } = await import('../src/ui/charts/scores/paper-note.ts');
+  assert.equal(printsNote('pn3x'), true, 'outside a pass every card prints it');
+  passOfNotes(true);
+  assert.equal(printsNote(':pn3xR1:'), true, 'the first slide to ask keeps it');
+  assert.equal(printsNote(':pn3xk1_2R2:'), true, 'a step or a wider print of the same slide too');
+  assert.equal(printsNote(':pn9xR1:'), false, 'a later slide does not');
+  passOfNotes(false);
+  assert.equal(printsNote(':pn9xR1:'), true, 'the pass closes');
+});

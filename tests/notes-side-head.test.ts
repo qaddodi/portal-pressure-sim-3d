@@ -36,3 +36,8 @@ test('a plate keeps its title across its top or in its words\' column, never bot
   assert.ok(across >= 3, `plates with a title across their top: ${across}`);
   console.log('plates with the title beside the figure in the model:', beside);
 });
+
+test('the headUp knob is a knob, and some version of a sheet stands a plate title in a short column', () => {
+  assert.ok(KNOB_NAMES.includes('headUp'));
+  assert.ok(TRIES.some((t) => t.headUp === true));
+});

@@ -84,3 +84,18 @@ test('a sheet holding one word-less plate stands it in the middle of the type ar
   plateAloneIn(said.s as unknown as HTMLElement, () => false); // lint-ok as-unknown: a hand-built sheet stands in for the DOM
   assert.deepEqual(said.s.added, []);
 });
+
+// (and a chart in a column that ends short is set to a taller drawing of itself once the sheet is laid, notes-pages.ts growTallPics, never past its column)
+test('a chart in a short column is set to a taller drawing, and no column holds more than its region', { timeout: 900_000 }, async () => {
+  const bad: string[] = [];
+  let taller = 0;
+  for (const id of ['treatment', 'where-resistance', 'masld']) {
+    const laid = await layTalk(id, 'letter');
+    laid.sheets.forEach((sheet, i) => walk(sheet, (e) => {
+      if (e.tagName === 'svg' && Number(/^0 0 (\d+)/.exec(e.getAttribute('viewBox') ?? '')?.[1]) < 420 && e.getAttribute('data-tall') == null && e.getAttribute('aria-label')?.includes(':')) taller++;
+      if (cls(e, 'col') && e.height > e.clientHeight + 0.5 * 96 / 25.4) bad.push(`${id} p${i + 1}: a column holds more than its region`);
+    }));
+  }
+  assert.deepEqual(bad, []);
+  assert.ok(taller >= 3, `the walk is not vacuous (${taller} charts drawn taller)`);
+});

@@ -9,7 +9,7 @@ import { registerPaper } from '../talk/paper-cards.ts';
 import { HVPG_STEPS, stepsOf } from '../talk/hvpg-plan.ts';
 import { makeElastograms } from '../tests/fibro/print-gl.ts';
 import { whoseMap } from '../tests/fibro/print.tsx';
-import { PRINT_CHART_W, SPECTRUM_WIDTHS } from './chart-widths.ts';
+import { PRINT_CHART_W, SPECTRUM_WIDTHS, STRETCH, STRETCH_MAX_RATIO, TIME_AXIS_KINDS } from './chart-widths.ts';
 import { DopplerPaper, prepareSpectrum, dopplerFlow, dopplerNoFlowLine, dopplerAxisOf, type Tool as DopTool } from '../tests/doppler/print.tsx';
 import { paperPalette } from '../charts/paper-ink.ts';
 import { paletteOf } from '../charts/palette.ts';
@@ -20,6 +20,7 @@ import { ToolCard } from '../talk/ToolCardBody.tsx';
 import { loadBakedDeckWhole, trustBaked } from '../charts/baked/store.ts';
 import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { idPrefix } from '../charts/svg.ts';
+import { passOfNotes } from '../charts/scores/paper-note.ts';
 import { INSTRUMENT_TOOLS } from '../../decks/charts.ts';
 import { WAIT_WORDS } from '../charts/fit.ts';
 import { STRIP_W } from './notes-wrap.ts';
@@ -30,15 +31,11 @@ import { emptyMap } from './figures/pair-alike.ts';
 import { inkWords } from './notes-ink.ts';
 
 // (the layout widths a printed chart is drawn at: chart-widths.ts, a .ts file node tests read)
-export { PRINT_CHART_W, SPECTRUM_WIDTHS };
+export { PRINT_CHART_W, SPECTRUM_WIDTHS, STRETCH, TIME_AXIS_KINDS };
 
 const PRINT = { look: 'light', device: 'desktop', print: { w: PRINT_CHART_W } } as const;
-/** How much taller than drawn a picture may be asked to be, its words kept, and the tallest shape (height over width) it may take (decisions.md, figures take the blank). */
-export const STRETCH: readonly number[] = [1.15, 1.3, 1.45, 1.6, 1.8, 2, 2.3, 2.6], STRETCH_MAX_RATIO = 1.2;
 
 
-/** The cards whose x axis is time: a record that reads longer, never distorted, when it is wider (the pressure trace over the talk or its beats, the catheter's reading as it is taken). */
-export const TIME_AXIS_KINDS: readonly string[] = ['trace', 'reading'];
 /** The cards drawn again as a strip across both columns: only a chart of time (his pick on the ladder mocks, 14 Dec 8:57 AM ET, "A Column width"). A chart of fixed categories keeps its own
  *  shape at a column's width, as the app draws it: stretched to the strip's 880 px with its height capped (249 px), the profile printed 3.5 to 1, its pressure drop flattened, its stations 23 mm
  *  apart (owner, 14 Dec: "the full width ladder looks like shit"), and the flows bar, a fixed set of vessels, stretched the same way. A new kind is a column chart unless it is listed here. */
@@ -293,7 +290,7 @@ async function spectraOf(deck: Deck): Promise<void> {
   for (const [i, s] of deck.slides.entries()) {
     const tool = (cs.slides[i] as { tool?: { kind?: unknown } } | undefined)?.tool, note = n.doppler[s.id];
     if (tool?.kind !== 'doppler' || !note || dopplerFlow(note) !== 'flow') continue;
-    // (one picture for every layout width the notes draw the chart at: PRINT_CHART_W and the taller, narrower TALL_WIDTHS; a picture set at another width is squeezed off its scale)
+    // (one picture for the layout width the notes draw the chart at, PRINT_CHART_W; a picture set at another width is squeezed off its scale)
     for (const w of SPECTRUM_WIDTHS) {
       try { await prepareSpectrum(note, tool as DopTool, w, pal, dopplerAxisOf(deck.id, s.id)); } catch { /* the stand-in prints */ }
     }
@@ -345,6 +342,7 @@ export async function deckCharts(deck: Deck): Promise<Map<string, string[]>> {
   await spectraOf(deck);
   await mapsOf(deck);
   const out = new Map<string, string[]>();
+  passOfNotes(true);
   const early = earlierSteps(deck, copied);
   const waiting = { n: 0 };
   for (const s of deck.slides) {
@@ -354,6 +352,7 @@ export async function deckCharts(deck: Deck): Promise<Map<string, string[]>> {
     const steps = p.length ? stepCharts(deck, s) : null;
     if (steps) out.set(stepsKey(s.id), steps);
   }
+  passOfNotes(false);
   lacking.set(deck.id, held ? 0 : waiting.n);
   return out;
 }
