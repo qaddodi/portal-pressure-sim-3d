@@ -78,7 +78,18 @@ export const MICRO: SnapSet = {
   ],
 };
 
-export const SETS: readonly SnapSet[] = Object.freeze([SMOKE, SLIDES, MICRO, STEPS]);
+/** The lobule's names on the Sites talk's two lobule slides (Cirrhosis, Sinusoidal obstruction syndrome): the venule's name at its tract, the vein's at the middle (17 Dec 2026). */
+export const LOBULE_NAMES: SnapSet = {
+  id: 'lobule-names',
+  title: 'Sites: the lobule slides, and the whole Lobule, vein and venule names',
+  entries: [
+    { target: S('sites-sin', 'sites', 'sin', 'rest') },
+    { target: S('sites-postsin', 'sites', 'postsin', 'rest') },
+    { target: M('lobule', 'lobule') },
+  ],
+};
+
+export const SETS: readonly SnapSet[] = Object.freeze([SMOKE, SLIDES, MICRO, STEPS, LOBULE_NAMES]);
 export const setOf = (id: string): SnapSet | undefined => SETS.find((s) => s.id === id);
 
 /** The screens a set can be taken on. `desktop` is the timing size (1200 x 820, pixel ratio 1); the others are the repository's own device list (src/ui/debug/devices.ts), read by the runner. */

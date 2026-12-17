@@ -1,0 +1,5 @@
+# Fill blank areas and fix orphans in notes
+
+Logged: 16 Dec 2026 9:59 PM Eastern (moved here from HANDOFF.md's log on 17 Dec 2026; the first commit of this file is its push).
+
+16 Dec 10:15 PM Eastern (Claude, thread "Fill blank areas and fix orphans in notes", core-12 kind C, pushed, not yet seen): carvedilol p5 stood 170 mm blank beside the ascites group: block 7's top ended on its lab table, and a heading may run ahead of a waiting picture only when its top ends on a figure (headAhead in notes-pages.ts). Now the words before the first figure or table go ahead and everything from it on waits behind the picture (ruling 14 Dec pm: the case's words run ahead, the table follows the picture). Carvedilol 14 -> 13 pages, p5 170 -> 39 mm, p8 and p12 holes gone; encephalopathy p5-p10 relaid (section 8's heading now runs ahead of section 7's group). Void pages on 11 core talks 36 -> 34 (real render). Quarantined notes-journal-letter (masld over its blank ceiling at tip 83240a450, before this; this thread owns it). Crops: /mnt/project-files/core12-notes-review/fixed/C-carvedilol-*. Test: Print notes, Carvedilol, pages 5 and 6.

@@ -41,3 +41,33 @@ for (const doc of DOCS) {
     assert.deepEqual([...new Set(missing)], [], `${doc} names things that are not in the repo: fix the document`);
   });
 }
+
+// The handoff log is one file per push (17 Dec 2026, docs/decisions.md): HANDOFF.md takes no line from a push, so two pushes never conflict on it.
+import { entryProblems, entries, easternNow, fileName, template, slugOf, NAME } from '../scripts/handoff.mjs';
+
+test('docs/handoff: every entry is named by date and time, titled, says how to test, and is small', () => {
+  const names = entries('.');
+  assert.ok(names.length >= 14, 'the newest 14 pushes were moved here from HANDOFF.md');
+  assert.deepEqual(names.flatMap((n: string) => entryProblems(n, readFileSync(join('docs/handoff', n), 'utf8'))), []);
+  assert.deepEqual(readdirSync('docs/handoff').filter((n) => !NAME.test(n)), [], 'only entry files live in docs/handoff');
+});
+
+test('docs/handoff: a file made by `npm run handoff -- new` passes, one with a bad name, no title, no test line or a long body fails', () => {
+  const now = new Date('2026-12-17T04:31:48Z');   // 11:31 PM on 16 Dec in Eastern
+  assert.equal(fileName('Split the handoff log per push!', now), '2026-12-16-2331-split-the-handoff-log-per-push.md');
+  assert.match(easternNow(now).human, /^16 Dec 2026 11:31 PM Eastern$/);
+  assert.deepEqual(entryProblems(fileName('x y', now), template('x y', now)), []);
+  assert.equal(entryProblems('notes.md', '# t\nTo test: x').length, 1);
+  assert.equal(entryProblems('2026-12-16-2331-a.md', 'no title\nTo test: x').length, 1);
+  assert.equal(entryProblems('2026-12-16-2331-a.md', '# t\nthe fix').length, 1);
+  assert.equal(entryProblems('2026-12-16-2331-a.md', `# t\nTo test: x ${'y'.repeat(6000)}`).length, 1);
+  assert.equal(slugOf('  A/B: the "log"  '), 'a-b-the-log');
+});
+
+test('HANDOFF.md holds no push lines and stays a short read-first page; AGENTS.md tells agents to write a file per push', () => {
+  const h = readFileSync('HANDOFF.md', 'utf8');
+  assert.deepEqual(h.split('\n').filter((l) => /^- \d{1,2} (Dec|Jan|Nov) /.test(l)), [], 'a push is a file in docs/handoff/, not a line here');
+  assert.ok(Buffer.byteLength(h) < 24000, 'HANDOFF.md is rules, state and open questions: move what grew to docs/ or /mnt/project-files/');
+  assert.match(h, /docs\/handoff\//);
+  assert.match(readFileSync('AGENTS.md', 'utf8'), /adds one file to `docs\/handoff\/`/);
+});

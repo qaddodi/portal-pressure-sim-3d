@@ -69,6 +69,7 @@ export const STATION_AIR = 0.05;
 export function stationDot(id: string): [number, number, number] | null {
   const st = STATIONS.find((x) => x.id === id);
   if (!st) return null;
+  if (st.frameAt) return [...st.frameAt];
   try {
     const v = st.at(st.u0, new Vector3());
     return Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z) ? [v.x, v.y, v.z] : null;

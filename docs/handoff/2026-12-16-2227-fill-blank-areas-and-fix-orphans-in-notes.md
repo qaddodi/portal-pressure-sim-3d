@@ -1,0 +1,5 @@
+# Fill blank areas and fix orphans in notes
+
+Logged: 16 Dec 2026 10:27 PM Eastern (moved here from HANDOFF.md's log on 17 Dec 2026; the first commit of this file is its push).
+
+16 Dec 11:05 PM Eastern (Claude, thread "Fill blank areas and fix orphans in notes", review R4, pushed, not yet seen): next-bleed grew 9 -> 10 pages with p8 102 mm blank. Traced by reverting each candidate: 2abdf0a0e (the bleed fix: figures no longer run 22 mm into the margin) is what moved it; 28f4e6c and 3fca247 are not. Cause in the page maker: the summary's wide table found no room, the review questions ran ahead of it (ruling C), but the endoscopic view waiting for the next column had already been set at its head, so they went after it and the column under the summary's words stood blank. Now, where the column holds only the charts that waited for its head, the run-ahead words fill the column before it first. next-bleed 10 -> 9 pages; no other core talk changes (void pages 34 -> 32). Crop: fixed/C-next-bleed-p08-before-after.jpg. Test: Print notes, Preventing the next variceal bleed, page 8.

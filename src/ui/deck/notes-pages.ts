@@ -690,8 +690,13 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // (nor a title, its small line or its key line at a column's foot without what they head: the head reaches past the key line to the figure, readings or chart, or it does not break
       // here (Day 2, 14 Dec: the title in one column, the key line alone in the next, the figure overleaf))
       const say1 = kids.findIndex((k) => k.matches('div.line-say'));
+      // (but a head that keeps its key line, opening a column with the next column of the region beside it, may let its case go on at that column's head: what it heads
+      // is beside it on the same paper, not overleaf (stiffness p7, 17 Dec: block 8's title, key line and case stood in one column over a wide chart, the other column 78 mm blank))
+      const beside = alone && !!col.nextElementSibling && empty();
       const bare = (k: number): boolean => {
         const hs = kids.slice(0, k);
+        if (beside && hs.some((x) => x.matches('div.line-say')) && hs.some((x) => x.tagName.toLowerCase() === 'h2')
+          && kids.slice(k).every((x) => x.matches('div.screen') && !!x.querySelector('p.case'))) return false;
         return hs.some(headish) && (hs.every(headish) || (say1 >= 0 && k <= say1 && hs.some((x) => x.tagName.toLowerCase() === 'h2')));
       };
       // (a heading whose figure or chart is all that follows it in its top, with its block's words next in line, may stand without it: the words go on under the heading and the picture

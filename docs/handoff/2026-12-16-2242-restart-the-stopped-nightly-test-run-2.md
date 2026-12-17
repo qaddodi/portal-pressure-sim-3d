@@ -1,0 +1,5 @@
+# Restart the stopped nightly test run
+
+Logged: 16 Dec 2026 10:42 PM Eastern (moved here from HANDOFF.md's log on 17 Dec 2026; the first commit of this file is its push).
+
+17 Dec 2026 Eastern (Claude, thread "Restart the stopped nightly test run", pushed, not yet seen): `nbr-end-plane` test 2 (SV_MID past V_IMV's end: 38 samples whose shade pull the vertex blend moved by up to 0.3) was red since 3446b4dc7 drew the inferior mesenteric vein in nearer the splenic vein's axis. Root cause: `neighbourAttr` carried x, a mate's distance, as the distance to the mate's END POINT past its end, a cone, which is not linear in position, so the GPU's blend of two vertices is not the exact value; only the cava (and z) had been made linear. Past an end of ANY mate x is now the distance to the end's line, as for the cava, so the blend is exact at every fork's open end (the pull still ends by z). Out of quarantine. To test: `node --test tests/nbr-end-plane.test.ts`. Not looked at on a screen: the shade band beside a fork's open end moves by a few thousandths of a unit.

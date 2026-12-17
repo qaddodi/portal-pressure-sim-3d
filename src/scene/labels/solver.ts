@@ -62,6 +62,7 @@ export interface Item {
   /** A name whose figure fills the view with vessels (the lobule's net): a far spot with a vessel under it is allowed, at its line cost, before the name is given up, as 2D's lobule orders
    *  append the unclear spots after the clear ones (stage-label-solve.js `{ gap: near, leader: false }, { gap: far, leader: true }`). The Anatomy and Circuit "every far spot is clear" rule (5316a81e) does not apply to it. */
   looseFar?: boolean;
+  own?: boolean;
   clearLines?: boolean;
   /**
    * For a `clearLines` name: the longest leader (px from the dot) at which a spot wholly clear of the lines is taken. Past it the name stands by the ordinary rules,
@@ -427,6 +428,7 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
       // (the other dots a box of this form could stand within 9 px of: none further than the widest spot of the search, so the per-spot test asks these few, not every item)
       const reach = RING_REACH + f.w + f.h;
       // (an organ's anchor is no dot: its name is drawn on the organ with no ring or leader, so nothing marks the point; counting it kept "Left sinusoids" off the one clear spot near the spleen's middle)
+      const strangers = it.own && relax < 2 ? items.filter((o) => o !== it && o.own && !gone.has(o.id)) : [];
       const dots = relax < 2 ? items.filter((o) => o !== it && !o.region && !gone.has(o.id) && Math.abs(o.ax - it.ax) < reach && Math.abs(o.ay - it.ay) < reach) : [];
       {
         yield;
@@ -455,6 +457,10 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
           if (bad) continue;
           // the dot's own place: a label never covers its own dot (a region's name, drawn on what it names, has none)
           if (!it.region && boxGap(box, it.ax, it.ay) < 3) { if (tally) no(c, 'ownDot'); continue; }
+          if (strangers.length) {
+            const mine = boxGap(box, it.ax, it.ay), near = strangers.find((o) => boxGap(box, o.ax, o.ay) < mine);
+            if (near) { if (tally) no(c, 'stranger:' + near.id); continue; }
+          }
           // (measured from the vessel's edge as drawn, not from its middle: a label hugging a fat vein has no line)
           const gap = it.region ? 0 : boxGap(box, it.ax, it.ay) - (it.vw ?? 0);
           if (it.minLead && !it.region && relax < 2 && gap < it.minLead) { if (tally) no(c, 'minLead'); continue; }
