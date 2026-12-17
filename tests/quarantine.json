@@ -35,5 +35,11 @@
   "why": "red on the integration tip, not from the split work: gastric-varices/relation's words say 9.3 mm and the chart now gives 9.24 (end). The words or the curve entry need the chart's number, a wording/clinical call.",
   "since": "2026-12-17",
   "expires": "2026-12-24"
+ },
+ "tests/notes-wrap.test.ts": {
+  "owner": "Notes layout threads (Try.srcUp and table-waits pushes, 17 Dec)",
+  "why": "Two cases red at the integration tip eb8943d9d without this push's change (checked by laying the tip alone): 'every block with a figure wraps... the 40- and 90-sentence ones too' and 'figures float and words flow... a column holds 61% of its room'. Came in with the srcUp / tableWaits versions, not traced.",
+  "since": "2026-12-17",
+  "expires": "2026-12-24"
  }
 }
