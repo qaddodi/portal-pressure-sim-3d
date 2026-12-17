@@ -16,14 +16,25 @@ import { tilesAt, tileView, type Fp } from '../src/ui/cards/tiles-2d.ts';
 import { TILE, SCALE, UNA_TARGET } from '../src/ui/deck/from2d/table-marks.js';
 import { NO_NORMAL } from '../src/ui/cards/ratings.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';
+import { memo } from './disk-memo.ts';
 
 const KEYS = ['una', 'renin', 'renalPerf', 'rbf'] as const;
 interface M { kidney: Record<string, number>; ascites: { volume: number; iap: number } }
+const held = new Map<string, { fp: Fp; m: M }>();
+// A preset's settled state is the same every run: kept per process and on disk by the engine's code (PPS_NO_MEMO=1 runs it live).
 const stateOf = (preset: string, days = 0): { fp: Fp; m: M } => {
-  const e = new Engine(); e.loadPreset(preset);
-  if (days) { e.advanceDays(days, { noRupture: true, silent: true }); e.settle(); }
-  const m = computeMetrics(e);
-  return { fp: Object.fromEntries(Object.entries(fingerprintOf(m)).filter(([, v]) => typeof v === 'number' || v === null)), m: m as M };
+  const key = `${preset}-${days}`;
+  let got = held.get(key);
+  if (!got) {
+    got = memo(`kidney-state-${key}`, ['src/engine/hales/portal/engine.js', 'src/engine/hales/portal/metrics.js', 'src/engine/hales/portal/fingerprint.js'], () => {
+      const e = new Engine(); e.loadPreset(preset);
+      if (days) { e.advanceDays(days, { noRupture: true, silent: true }); e.settle(); }
+      const m = computeMetrics(e);
+      return { fp: Object.fromEntries(Object.entries(fingerprintOf(m)).filter(([, v]) => typeof v === 'number' || v === null)) as Fp, m: m as M };
+    });
+    held.set(key, got);
+  }
+  return got;
 };
 
 test('the fingerprint carries the kidney readings, the same numbers Tests > Kidney reads', () => {

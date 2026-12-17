@@ -9,6 +9,25 @@ import { acceptSnapshot } from '../src/engine/hales/portal/scenario.js';
 import { NODES } from '../src/engine/hales/portal/topology.js';
 import { atRest, REST_P_ARTERY } from '../src/scene/labels/settled.ts';
 import { copiedDecks, resultsOf } from './helpers-deck-chain.ts';
+import { createHash } from 'node:crypto';
+import { memo } from './disk-memo.ts';
+
+type Moment = { P: ArrayLike<number>; Pf: ArrayLike<number>; Q: ArrayLike<number>; Qf: ArrayLike<number> };
+const copy = (a: ArrayLike<number>): ArrayLike<number> => (a as Float64Array).slice();
+/** The live engine's four readings (every 1.6 s of the 1x clock) from a slide's state, kept on disk by the engine's code and the state; atRest below still judges them live. */
+function movesOf(deck: string, slide: string, r: { snap?: unknown; params?: unknown }): Moment[] {
+  const salt = createHash('sha256').update(JSON.stringify([r.snap, r.params])).digest('hex');
+  return memo(`rest-${deck}-${slide}`, ['src/engine/hales/portal/engine.js', 'src/engine/hales/portal/scenario.js'], () => {
+    const e = new Engine({ params: r.params as never });
+    e.restore(acceptSnapshot(r.snap));
+    const out: Moment[] = [];
+    for (let m = 0; m < 4; m++) {
+      for (let k = 0; k < 400; k++) e.step(0.004);   // 1.6 s of the 1x clock each, 6.4 s in all
+      out.push({ P: copy(e.P), Pf: copy(e.Pf || e.P), Q: copy(e.Q), Qf: copy(e.Qf || e.Q) });
+    }
+    return out;
+  }, salt);
+}
 
 // ONLY=deck/slide,deck/slide narrows the run (the full sweep takes about 25 minutes)
 const ONLY = process.env.ONLY?.split(',');
@@ -20,11 +39,9 @@ test('every slide of every deck stays at rest on its own state with no input', {
     for (let i = 0; i < res.length; i++) {
       const r = res[i];
       if (!r?.snap || !r.fp?.at?.P || (ONLY && !ONLY.includes(`${d.id}/${d.slides[i]!.id}`))) continue;
-      const e = new Engine({ params: r.params as never });
-      e.restore(acceptSnapshot(r.snap));
+      const seen = movesOf(d.id, d.slides[i]!.id, r);
       for (let m = 0; m < 4; m++) {
-        for (let k = 0; k < 400; k++) e.step(0.004);   // 1.6 s of the 1x clock each, 6.4 s in all
-        if (!atRest({ P: e.P, Pf: e.Pf || e.P, Q: e.Q, Qf: e.Qf || e.Q }, r.fp as never)) { bad.push(`${d.id}/${d.slides[i]!.id} @${((m + 1) * 1.6).toFixed(1)}s`); break; }
+        if (!atRest(seen[m]! as never, r.fp as never)) { bad.push(`${d.id}/${d.slides[i]!.id} @${((m + 1) * 1.6).toFixed(1)}s`); break; }
       }
       n++;
     }

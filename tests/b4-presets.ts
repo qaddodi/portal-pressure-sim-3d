@@ -1,5 +1,6 @@
 // Real engine state for the B4 tests: the frame, the patient's parameters and the healthy pressures of a preset, run in node (no worker, no browser).
 import { createCore } from '../src/engine/hales/host/worker-core.js';
+import { memoAsync } from './disk-memo.ts';
 import type { DiseaseFrame, DiseaseParams } from '../src/scene/disease/targets.ts';
 
 export type PresetFrame = DiseaseFrame & { Q: ArrayLike<number>; Qf?: ArrayLike<number>; D: ArrayLike<number> };
@@ -15,7 +16,10 @@ export async function presetIds(): Promise<string[]> {
   return (out.find((m) => m.type === 'presets')!.presets as { id: string }[]).map((p) => p.id);
 }
 
-export async function presetState(id: string): Promise<PresetState> {
+// A run of the engine files alone, so its result is kept on disk (disk-memo.ts) for the 23 files that read one.
+export const presetState = (id: string): Promise<PresetState> => memoAsync(`preset-state-${id}`, ['src/engine/hales/host/worker-core.js'], () => liveState(id));
+
+async function liveState(id: string): Promise<PresetState> {
   const out: Msg[] = [];
   const core = createCore((m: never) => out.push(m));
   await core.handle({ type: 'init' });
