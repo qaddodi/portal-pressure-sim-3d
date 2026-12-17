@@ -7,7 +7,8 @@ import { ChartGL, type Under } from './gl.ts';
 import { onZoomK } from '../cards/zoom-k.ts';
 import { tessellate } from './geometry.ts';
 import { blend } from './morph.ts';
-import type { Frame } from './scene.ts';
+import { backScale } from './fit-frame.ts';
+import { scaleFrame, type Frame } from './scene.ts';
 import { TextLayer } from './text-layer.ts';
 import { legible } from './legible.ts';
 import { paletteOf } from './palette.ts';
@@ -68,9 +69,16 @@ export class ChartPainter {
   get frame_(): Frame | null { return this.shown; }
   get words(): string[] { return this.text.words; }
 
+  /** The zoom the box lives under, when the chart is built at the screen's width (fit-frame.ts): every frame shown is scaled back by 1 / fit, so its words keep their size. 1: none. */
+  private k = 1;
+  private bw = 0;
+  /** `k` the zoom, `bw` the width the chart was built at (the box's, in the screen's pixels): a frame wider than that (a family's least width) is scaled to the box instead. */
+  setFit(k: number, bw = 0) { if (k > 0) { this.k = k; this.bw = bw; } }
+
   /** Show a frame. glide: blend from the one now shown (when there is one). */
   show(next: Frame, glide = true) {
     next = this.legible(next);
+    if (this.k !== 1) next = scaleFrame(next, backScale(this.k, this.bw, next.w));
     // (the height the chart wants, written where the card reads it with the box's real height: card-want.ts)
     if (next.want != null && next.want > next.h + 0.5) this.box.dataset.wantGap = String(Math.round(next.want - next.h)); else delete this.box.dataset.wantGap;
     this.box.style.height = `${Math.round(next.h)}px`;

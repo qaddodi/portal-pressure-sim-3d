@@ -96,9 +96,13 @@ export interface Frame {
   picture?: { href: string; x: number; y: number; w: number; h: number; r?: number };
 }
 
-/** The height a chart takes by its own aspect (a plot so many tenths of its width), under its card's fit (2D `.pz-curve { height: cv-h * var(--pz-fit) }`). A card's `zoom` lays the box out at width / fit,
- *  so a height read off that width came out, once zoomed, as tall as at fit 1 and the chart stood past the card's foot however far the fit went (iPhone: 53 px cut on the stent slides). Times the fit it shrinks with the card. */
+/** A length of the chart's box under its card's fit (2D `.pz-curve { height: cv-h * var(--pz-fit) }`): a height by the chart's own aspect, or one the card gives it.
+ *  A chart under a fit is built at the screen's width and scaled back (fit-frame.ts buildFitted), so its words keep their size; a length in the box's own pixels is then times the fit, in the
+ *  built frame's pixels, so the picture keeps the room the card's fit gave it (iPhone: 53 px cut on the stent slides, a height read off the unzoomed width). */
 export const fitHeight = (h: number, c: { fit?: number }): number => (c.fit && c.fit > 0 && c.fit < 1 ? h * c.fit : h);
+
+/** The same for a room the card leaves (a length that may be absent: absent stays absent). */
+export const fitRoom = (r: number | undefined, c: { fit?: number }): number | undefined => (r === undefined ? r : fitHeight(r, c));
 
 export const pen = (color: Rgba, w = 1, extra: Partial<Pen> = {}): Pen => ({ color, w, ...extra });
 
@@ -122,5 +126,5 @@ export function scaleFrame(f: Frame, k: number): Frame {
       case 'text': return { ...s, x: s.x * k, y: s.y * k, size: s.size * k, ...(s.halo ? { halo: { ...s.halo, w: s.halo.w * k } } : {}) };
     }
   };
-  return { ...f, w: f.w * k, h: f.h * k, shapes: f.shapes.map(one) };
+  return { ...f, w: f.w * k, h: f.h * k, ...(f.want !== undefined ? { want: f.want * k } : {}), shapes: f.shapes.map(one) };
 }

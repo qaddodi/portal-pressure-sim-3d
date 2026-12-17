@@ -13,6 +13,7 @@ import { ChartPainter } from './painter.ts';
 import type { Frame } from './scene.ts';
 import { frameTable, tableKey, type DataTable } from './table.ts';
 import { frameSvg } from './svg.ts';
+import { backScale, builtCtx, builtScale } from './fit-frame.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { onResync } from '../layout/resync.ts';
 
@@ -24,8 +25,8 @@ export interface ChartCtx {
   still?: boolean;
   /** on paper (the notes): a card with a printed form of its own draws that (the trial card is a textbook table) */
   paper?: boolean;
-  /** the zoom the box lives under (the card's fit, 1 when none): a chart whose words may never be under 12 px on the screen
-   *  lays itself out at w × fit and scales by 1 / fit (scaleFrame) */
+  /** the zoom the box lives under (the card's fit, 1 when none). The host builds a chart under a fit at the screen's width (`w × fit`) and scales the frame back by 1 / fit (fit-frame.ts),
+   *  so no family's words ever shrink with the card; `w` is then the screen's width, and a length the card gives in the box's own pixels (a height, a room) is times this (fitHeight). */
   fit?: number;
 }
 
@@ -149,13 +150,16 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   useLayoutEffect(() => {
     const p = painter.current;
     if (!p || w <= 0) return;
-    const frame = build({ w, pal: paletteOf(look), type, look, fit });
+    // (under a card fit the chart is built at the screen's width and shown scaled back by 1 / fit: fit-frame.ts; the painter scales every frame a card draws)
+    const k = builtScale(fit), bc = builtCtx({ w, pal: paletteOf(look), type, look, fit });
+    const frame = build(bc);
+    p.setFit(k, bc.w);
     // a new width or look is set at once; the same chart with new numbers glides
     const key = `${w}|${look}|${device}|${type.sm}|${fit}`;
     p.show(frame, glide && !first.current && key === lastKey.current);
-    if (memo && frame.shapes.length) rememberBox(memo, w, frame.h);
-    const t = frameTable(frame), k = tableKey(t);
-    setTable((o) => (o && tableKey(o) === k && o.caption === t.caption ? o : t));
+    if (memo && frame.shapes.length) rememberBox(memo, w, frame.h * backScale(k, bc.w, frame.w));
+    const t = frameTable(frame), tk = tableKey(t);
+    setTable((o) => (o && tableKey(o) === tk && o.caption === t.caption ? o : t));
     first.current = false;
     lastKey.current = key;
     if (host.current && !host.current.hasAttribute('data-built')) { host.current.setAttribute('data-built', ''); host.current.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true })); }   // (a card that holds this chart comes in only once it is drawn at its final box: cards/card-want.ts openCharts)
@@ -172,7 +176,10 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   buildNow.current = build;
   useEffect(() => {
     if (!every || w <= 0) return;
-    const id = clock.every(() => { const p = painter.current; if (p) p.show(buildNow.current({ w, pal: paletteOf(look), type, look, fit }), false); }, every, `${tag}-live`);
+    const id = clock.every(() => {
+      const p = painter.current, bc = builtCtx({ w, pal: paletteOf(look), type, look, fit });
+      if (p) { p.setFit(builtScale(fit), bc.w); p.show(buildNow.current(bc), false); }
+    }, every, `${tag}-live`);
     return () => clock.cancel(id);
   }, [every, w, fit, look, type, tag]);
 
