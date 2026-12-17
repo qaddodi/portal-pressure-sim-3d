@@ -4,7 +4,7 @@ import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
 import { measure } from '../measure.ts';
 import { tickStride } from '../axes.ts';
-import type { Frame, Shape } from '../scene.ts';
+import { paperAsk, type Frame, type Shape } from '../scene.ts';
 import {
   SHIFT_KEYS, SHIFT_LINE, SHIFT_LOW, SHIFT_TOP, SHIFT_MIN, endsLapse, fmtV, keepClear, lapseHead, lapsePts, litOf, monotone, pinStage, rowVals, shiftColour, shiftGeo, shiftScales, shiftY,
   shownCount, spread, stageNameX, thin, type Geo, type LapseState, type Readings, type Scales, type ShiftInput, type Trail,
@@ -31,7 +31,7 @@ export function shiftLabel(inp: ShiftInput, n: number, at: (i: number) => Readin
 
 export function shiftFrame(spec: ShiftSpec, c: ChartCtx): ShiftOut {
   const { stages, vals, trails = [], lapse = null } = spec;
-  const f = Math.max(SHIFT_MIN, c.type.sm), w = Math.max(200, c.w), h = Math.max(9 * f, spec.height ?? 220);
+  const f = Math.max(SHIFT_MIN, c.type.sm), w = Math.max(200, c.w), h = Math.max(9 * f, paperAsk(spec.height ?? 220, c));
   const H = { host: 'shift', px: f };
   const lk = (key: string, state: Record<string, unknown> = {}, tone?: string): Look => look(c, H, key, state, tone ? { c: tone } : {});
   if (!vals[0]) return { frame: { w, h, shapes: [], label: 'Change from healthy' }, G: shiftGeo(w, h, f, stages.length, tw), S: null as unknown as Scales, n: 0 };

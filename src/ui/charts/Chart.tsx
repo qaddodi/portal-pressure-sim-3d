@@ -34,7 +34,7 @@ export interface ChartCtx {
 
 /** A look and a device class forced on the charts below (the ?charts gallery shows every look at every width at once). Absent: the app's own.
  *  `print`: the charts below are written as SVG pictures `w` px wide, from the same build, instead of drawn on a canvas (the speaker notes, rendered to markup: deck/notes-charts.ts). */
-export const ChartEnv = createContext<{ look?: LookId; device?: DeviceClass; print?: { w: number; step?: PrintStep; tall?: boolean; h?: number } } | null>(null);
+export const ChartEnv = createContext<{ look?: LookId; device?: DeviceClass; print?: { w: number; step?: PrintStep; h?: number } } | null>(null);
 
 /** The look in force now ('system' follows the device): the one the page and the figure wear, so a chart changes with them (looks/use-look.ts). */
 export function useLookId(): LookId { const id = useAppLook(); return LOOK_IDS.includes(id) ? id : 'light'; }
@@ -192,7 +192,7 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   // On paper (rendered to markup, no effect runs): the frame the card would draw, at the print width, as one SVG picture, in the light look throughout (a monitor's bedside black too: paper-ink.ts).
   if (env?.print) {
     const pw = env.print.w, ctx: ChartCtx = { w: pw, pal: paperPalette(paletteOf(look)), type: chartType(device), look, fit: 1, still: true, paper: true, paperH: env.print.h };
-    const frame = paperCapped(build(ctx), pw, env.print.tall);
+    const frame = paperCapped(build(ctx), pw);
     // (the card's own drawing: its rounded corners, its words at the card's sizes, so nothing on paper looks worse than in the app; svg.ts)
     return frame.shapes.length ? <div data-print-chart="" dangerouslySetInnerHTML={{ __html: frameSvg(frame, `p${uid.replace(/\W+/g, '')}`, name) }} /> : null;
   }

@@ -4,11 +4,10 @@
 // (sentences and pageOf live in decks/overlay.ts, where the cut of a slide into slides is made, so the boot entry gains no file for them: tests/boot-entry.test.ts)
 export { sentences, pageOf } from '../../decks/overlay.ts';
 
-/** The most pages a card can have: the title card two (the talk, then its objectives) and the quick check one per question, the two cards that are not a slide's words. A slide's words never page
- *  (Mohammad, 28 Nov): the line, a case and a summary table that do not fit are cut into more slides (decks/overlay.ts amendSplitPages),
- *  so a slide's card is one size from its first frame to its last. */
+/** The most pages a card can have: the title card two, or the outline over up to four parts and the objectives (`items` its sections), the quick check one per question; a slide's words never page
+ *  (Mohammad, 28 Nov): a line, a case or a table that does not fit is cut into more slides (decks/overlay.ts amendSplitPages), so a card is one size from its first frame to its last. */
 export function maxPages(id: string, items = 0): number {
-  if (id === 'title') return 2;
+  if (id === 'title') return items > 0 ? 1 + Math.min(items, 4) : 2;
   if (id === 'check') return Math.max(1, items);   // the quick check pages by whole questions (2D HVPG has four; a phone on its side holds two)
   return 1;
 }

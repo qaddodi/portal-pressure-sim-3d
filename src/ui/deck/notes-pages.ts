@@ -554,6 +554,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   const newRegion = (): void => {
     region = doc.createElement('div');
     region.className = 'cols';
+    // (a column's width, for the caption of a figure set narrower than its column: handout.ts)
+    region.style.setProperty('--colw', `${(n > 1 ? colOf(roomOf(o.box).w) : roomOf(o.box).w).toFixed(2)}mm`);
     for (let i = 0; i < n; i++) { const c = doc.createElement('div'); c.className = 'col'; region.append(c); }
     sheet.insertBefore(region, tail());
     col = region.firstElementChild as HTMLElement;
@@ -1568,7 +1570,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   };
   /** The charts set taller (growTall), each with the drawing it printed before: a version of a sheet that is not kept puts them back (untall). */
   const talled = new Map<HTMLElement, Element>();
-  /** The drawings of a chart at the layout widths of TALL_WIDTHS, shortest first (notes-charts.ts `data-tall`), or none. */
+  /** The drawings of a chart taller at its own layout width, shortest first, its words kept (notes-charts.ts `data-tall`), or none. */
   const talls = (orig: Element): string[] => {
     try { const a = JSON.parse(orig.getAttribute('data-tall') ?? '[]') as unknown; return Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string') : []; } catch { return []; }
   };
@@ -1578,7 +1580,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   };
   /**
    * A column that ends with a blank over HOLE_MM gets its charts set taller (owner, 15 Dec: "if gaps are big make the figure bigger to fill"): a chart in a column is as wide as the column,
-   * so the way to a bigger one is a chart drawn at a narrower layout width, which is taller and sets its words larger (notes-charts.ts TALL_WIDTHS, `data-tall`). The last chart of the column first,
+   * so the way to a bigger one is the same chart drawn taller at its own layout width, its words kept (notes-charts.ts `data-tall`). The last chart of the column first,
    * the tallest drawing that leaves the column whole. A chart that is not in a column of its own (a plate's, a strip across the page) stays as drawn.
    */
   const growTall = (): boolean => {

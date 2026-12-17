@@ -17,7 +17,7 @@ const under = spectrumUnder(() => now, () => { failed = true; });
 const made = new WeakMap<object, Map<string, string>>();
 /** A picture is of one display at one layout width: the trace's edges, the scale's labels and the baseline are laid at that width.
  *  A picture drawn at 420 px and set in a plate laid at 320 px is squeezed a quarter, and its trace runs past the baseline under the scale
- *  (Doppler Figs 4 and 6, 15 Dec 2026: the notes also draw each chart at the narrower, taller widths of TALL_WIDTHS). */
+ *  (Doppler Figs 4 and 6, 15 Dec 2026: the notes then also drew each chart at narrower, taller widths; now one width, PRINT_CHART_W). */
 const slot = (mode: number, w: number): string => `${mode}@${Math.round(w)}`;
 
 /** Keeps a picture for a recording in a display at the layout width w. */
