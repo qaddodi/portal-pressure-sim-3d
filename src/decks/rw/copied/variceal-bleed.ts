@@ -2,6 +2,7 @@
 // The 2D deck "variceal-bleed" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
+import { DRAWS } from '../../study-draws.ts';
 
 const VARICEAL_BLEED_DATA: CopiedDeck = {
  "id": "variceal-bleed",
@@ -322,6 +323,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "cam": "bleed",
    "tool": {
     "kind": "study",
+    "draw": DRAWS.blood,
     "authors": "Villanueva",
     "year": 2013,
     "journal": "N Engl J Med",

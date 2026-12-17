@@ -3,6 +3,7 @@
 import type { CopiedDeck } from '../types.ts';
 import { EUS_LADDER } from '../../shared-slides.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
+import { DRAWS } from '../../study-draws.ts';
 
 const DECK_DATA: CopiedDeck = {
  "id": "hvpg",
@@ -193,6 +194,7 @@ const DECK_DATA: CopiedDeck = {
    "cath": "result",
    "tool": {
     "kind": "study",
+    "draw": DRAWS.hvpg,
     "authors": "Garcia-Tsao",
     "year": 1985,
     "journal": "Hepatology",

@@ -13,6 +13,7 @@ import { useInteract } from '../deck/interact-state.ts';
 import { useUi } from '../ui-store.ts';
 import { studyOfSlide } from './study-of.ts';
 import { StudyResult } from './StudyAsk.tsx';
+import { StudyScale } from './StudyScale.tsx';
 import { Icon } from '../shell/icons.tsx';
 
 const LETTERS = 'ABCD';
@@ -55,8 +56,12 @@ export function InteractControls({ slide, deck }: { slide: Slide; deck: Deck }) 
           ))}
         </div>
       ) : null}
+      {/* (a paper's numbers drawn: the axis stands empty while the room is asked and fills once it has answered, in this one place, so the card keeps its size) */}
+      {study?.draw && c.kind === 'choose' ? <StudyScale draw={study.draw} done={!!done} options={c.options.map((o) => o.text)} /> : null}
       <div className="pz-int-stack">
         <div className="pz-int-ask" aria-hidden={done ? true : undefined} inert={done || undefined}>
+          {/* (what the paper counted, while the room chooses; the verdict takes its place, so the card does not change size) */}
+          {study?.draw && c.kind === 'choose' ? <p className="pz-study-foot"><span className="pz-study-cap">Counted</span>{study.counted}</p> : null}
           {c.kind === 'predict' ? (
             <div className="pz-int-guess">
               <SliderRow name="Your guess" label={`Your guess for ${c.reading ?? 'the paper\'s number'}`} min={c.min} max={c.max} step={c.step ?? 1} value={guess}
