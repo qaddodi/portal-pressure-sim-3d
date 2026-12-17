@@ -12,3 +12,16 @@ export const STRETCH: readonly number[] = [1.15, 1.3, 1.45, 1.6, 1.8, 2, 2.3, 2.
 
 /** The cards whose x axis is time: a record that reads longer, never distorted, when it is wider (the pressure trace over the talk or its beats, the catheter's reading as it is taken). */
 export const TIME_AXIS_KINDS: readonly string[] = ['trace', 'reading'];
+
+/** The most of its figure's width a picture that fills only the middle of its box (the lumen's circle) may be grown to (notes-pages.ts growNarrowIn). */
+export const ROUND_CAP = 0.8;
+/** A picture that fills only the middle of its box (the lumen's circle), cut to its square, set at the share of the figure it filled, `data-round`: the page grows it into a blank. */
+export function roundCrop(svg: string): string {
+  const m = /^<svg ([^>]*?)viewBox="0 0 ([\d.]+) ([\d.]+)" width="[\d.]+" height="[\d.]+" style="aspect-ratio: [\d.]+ \/ [\d.]+"/.exec(svg);
+  if (!m) return svg;
+  const w = Number(m[2]), h = Number(m[3]);
+  if (!(w > h + 2)) return svg;
+  const share = h / w, x0 = (w - h) / 2, pct = (share * 100).toFixed(1);
+  const open = `<svg data-round="${share.toFixed(4)}" ${m[1]}viewBox="${x0} 0 ${h} ${h}" width="${h}" height="${h}" style="aspect-ratio: 1 / 1; width: ${pct}%; margin-inline: auto"`;
+  return open + svg.slice(m[0].length);
+}

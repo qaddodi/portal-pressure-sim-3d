@@ -9,7 +9,7 @@ import { registerPaper } from '../talk/paper-cards.ts';
 import { HVPG_STEPS, stepsOf } from '../talk/hvpg-plan.ts';
 import { makeElastograms } from '../tests/fibro/print-gl.ts';
 import { whoseMap } from '../tests/fibro/print.tsx';
-import { PRINT_CHART_W, TALL_WIDTHS, SPECTRUM_WIDTHS, STRETCH, STRETCH_MAX_RATIO, TIME_AXIS_KINDS } from './chart-widths.ts';
+import { PRINT_CHART_W, TALL_WIDTHS, SPECTRUM_WIDTHS, STRETCH, STRETCH_MAX_RATIO, TIME_AXIS_KINDS, roundCrop } from './chart-widths.ts';
 import { DopplerPaper, prepareSpectrum, dopplerFlow, dopplerNoFlowLine, dopplerAxisOf, type Tool as DopTool } from '../tests/doppler/print.tsx';
 import { paperPalette } from '../charts/paper-ink.ts';
 import { paletteOf } from '../charts/palette.ts';
@@ -43,6 +43,8 @@ export const STRIP_KINDS: readonly string[] = TIME_AXIS_KINDS;
 const STRIP = { ...PRINT, print: { w: STRIP_W } } as const;
 const widthOf = (svg: string): number => Number(/^<svg [^>]*viewBox="[-\d.]+ [-\d.]+ ([\d.]+) [\d.]+"/.exec(svg)?.[1]);
 const heightOf = (svg: string): number => Number(/^<svg [^>]*viewBox="[-\d.]+ [-\d.]+ [\d.]+ ([\d.]+)"/.exec(svg)?.[1]);
+/** A picture's height over its figure's width, as printed: its box's, times the share of the figure's width it is set at (a cropped roundel, data-round). */
+const ratioOf = (svg: string): number => (heightOf(svg) / widthOf(svg)) * (Number(/^<svg [^>]*data-round="([\d.]+)"/.exec(svg)?.[1]) || 1);
 const attr = (v: string): string => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const PICTURE = /<div data-print-chart="">(<svg[\s\S]*?<\/svg>)<\/div>/g;
@@ -229,18 +231,18 @@ export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, s
     const drawn = TALL_WIDTHS.map((w, k) => ({ w, r: render({ ...PRINT, print: { w, tall: true } }, `${idPrefix(i)}t${k}`) }));
     return base.map((one, j) => {
       // (each a taller shape than the one before it, the picture itself first: a card whose height is fixed has no use for the narrower ones)
-      let was = heightOf(one) / widthOf(one);
+      let was = ratioOf(one);
       let at: { svg: string; w: number; tall: boolean } = { svg: one, w: PRINT_CHART_W, tall: false };
       const alts = drawn.flatMap(({ w, r }) => {
         const g = r?.got.filter((x) => !still(x)).map((x) => finish(x));
-        if (!g || g.length !== base.length || !(heightOf(g[j]!) / widthOf(g[j]!) > was + 0.02)) return [];
-        was = heightOf(g[j]!) / widthOf(g[j]!);
+        if (!g || g.length !== base.length || !(ratioOf(g[j]!) > was + 0.02)) return [];
+        was = ratioOf(g[j]!);
         at = { svg: g[j]!, w, tall: true };
         return [g[j]!];
       });
       // (then the picture drawn taller at its own width, its words kept, where its family can: decisions.md, figures take the blank)
       // (stretched from the tallest drawing so far, at its layout width, so its words stay as large as they got)
-      const hs = base.length === 1 ? stretches(at.svg, was) : [], ratio = (x: string): number => heightOf(x) / widthOf(x);
+      const hs = base.length === 1 ? stretches(at.svg, was) : [], ratio = ratioOf;
       const draw = (h: number, k: number): string | null => {
         const g = render({ ...PRINT, print: { w: at.w, tall: at.tall, h } }, `${idPrefix(i)}h${k}`)?.got.filter((x) => !still(x)).map((x) => finish(x));
         return g && g.length === 1 ? g[0]! : null;
@@ -268,6 +270,7 @@ export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, s
     if (kind === 'hvpg' || kind === 'reading') return withCaption(dropHead(svg), instrumentCaption(kind, labelOf(svg), headOf(svg)));
     if (kind === 'fibroscan') return withCaption(svg, instrumentCaption(kind, labelOf(svg), svg.includes('<image') ? 'map' : '', whoseMap(slide, zone)));
     if (kind === 'forest') return withCaption(svg, instrumentCaption(kind, labelOf(svg)));
+    if (kind === 'lumen') return roundCrop(svg);
     return svg;
   }
 }
