@@ -2,15 +2,14 @@
 // another slide's case as if it were hers (notes review 17 Dec 2026, Stiffness Fig. 9). A slide that has a case keeps its dot.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadBuiltin } from '../src/decks/registry.ts';
+import { STIFFNESS } from '../src/decks/rw/copied/stiffness.ts';
 import { printsOf } from '../src/ui/cards/picture-prints.ts';
 import { ZONES, zonesFrame } from '../src/ui/charts/criteria/zones.ts';
 import { ctxOf } from './charts-helpers.ts';
 
-test('a zones chart on a slide with no patient of its own says patient: false, prints no LSM or platelets, and a patient still draws its dot', async () => {
-  const d = (await loadBuiltin('stiffness'))!;
+test('a zones chart on a slide with no patient of its own says patient: false, prints no LSM or platelets, and a patient still draws its dot', () => {
   let looked = 0;
-  for (const s of d.slides) {
+  for (const s of STIFFNESS.slides) {
     const t = s.tool as unknown as { kind?: string; zones?: string; patient?: boolean } | undefined;
     if (t?.kind !== 'criteria' || !t.zones) continue;
     looked++;
