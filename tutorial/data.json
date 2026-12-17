@@ -1,6 +1,6 @@
 {
  "note": "Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.",
- "engine": "4deb36d15a5b9b4030abc5a8879293a488563420",
+ "engine": "bd883c1c0f0d4625262e93bdffcc0314d3b355c0",
  "author": "Mohammad Almeqdadi, MD",
  "credit": "© 2026 Mohammad Almeqdadi, MD",
  "numbers": {
@@ -158,7 +158,7 @@
    "ivc": 8.3,
    "map": 85.7,
    "lsm": 44.1,
-   "pvVel": -11.7
+   "pvVel": -11.6
   },
   "gastric-varix": {
    "pv": 27.5,

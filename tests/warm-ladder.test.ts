@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { deckNeedsMaths } from '../src/ui/type-faces.ts';
 import { RUNGS, MODULE_ORDER, runLadder, type Rung, type Slot } from '../src/boot/warm.ts';
 import { LOADERS } from '../src/ui/tests/dock/lazy.ts';
 import { PROGRAM_SETS, NOT_WARMED, warmProgram, takeWarm, clearWarm, warmHeld, SPECTRUM_PROGRAM, type Prog } from '../src/boot/warm-programs.ts';
@@ -49,6 +50,12 @@ test('every instrument module and the talk\'s charts are on the ladder, in the l
   for (const s of PROGRAM_SETS) assert.ok(ids.includes(`programs:${s.name}`));
   assert.equal(new Set(ids).size, ids.length);
   assert.match(readFileSync('src/boot/warm.ts', 'utf8'), /loadToolCard\(\)/);
+});
+
+test('a talk start asks for the maths face only when a slide has an equation or the fluid chart (it is not in the install list: scripts/pwa.mjs LATE; boot/fonts-ahead.ts reads it after the cover for every other case)', () => {
+  assert.equal(deckNeedsMaths({ slides: [{}, { eq: [{}] }] }), true);
+  assert.equal(deckNeedsMaths({ slides: [{ tool: { kind: 'fluid' } }] }), true);
+  assert.equal(deckNeedsMaths({ slides: [{ eq: [] }, { tool: { kind: 'curve' } }] }), false);
 });
 
 test('every instrument program in the ?gl list is compiled by the ladder, or named as not needing it; the sources are the ?gl list\'s', async () => {

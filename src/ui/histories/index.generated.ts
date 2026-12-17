@@ -154,9 +154,9 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "Diuretics from the start, raised to the maximum by Day 21, and the fluid still came back within four weeks of each paracentesis with albumin: Day 35, 65 and 95. A TIPS on Day 110.",
   "path": "Diuretics, paracentesis, TIPS",
   "pv": [
-   27.2, 27.2, 27.2, 27.2, 27.2, 27.2, 27.2, 27.2, 27.2, 27.2, 26.4, 26.7, 26.6, 26.7, 26.9, 27,
-   27.1, 25.6, 26.5, 26.7, 26.7, 26.8, 26.9, 27, 27.1, 26, 26.5, 26.8, 26.8, 20.7, 20.3, 20.3,
-   19.7, 18.8, 17.9, 17, 16.3, 15.9, 15.7, 15.7
+   27.2, 27.2, 27.2, 27.2, 27.2, 27.2, 27.2, 27.2, 27.2, 27.2, 26.1, 26.4, 26.6, 26.8, 26.9, 27,
+   27, 25.2, 26.2, 26.4, 26.6, 26.8, 26.9, 27, 27, 25.7, 26.3, 26.5, 26.6, 20.7, 20.1, 20,
+   19.4, 18.5, 17.6, 16.7, 16.1, 15.8, 15.7, 15.6
   ],
   "days": 150,
   "max": 28,
@@ -254,7 +254,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
    ]
   },
   "counts": {
-   "events": 7,
+   "events": 6,
    "medicines": 1
   }
  },
@@ -502,11 +502,11 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "TIPS 8 mm"
    },
    {
-    "text": "PSG 16.2 · high",
+    "text": "PSG 16.3 · high",
     "tone": "danger"
    },
    {
-    "text": "ascites 1.5 L"
+    "text": "ascites 1.4 L"
    }
   ],
   "story": "A TIPS on Day 10 for fluid that diuretics did not control. Months later the stent narrows and the pressure and the fluid climb back; Doppler shows it on Day 140.",
@@ -514,7 +514,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "pv": [
    24.7, 24.7, 24.7, 17.5, 17, 16.3, 15.5, 15.2, 15, 14.9, 14.8, 14.8, 14.8, 14.8, 14.8, 14.8,
    14.8, 14.9, 14.9, 15, 15.2, 15.4, 15.6, 15.9, 16.3, 16.8, 17.3, 17.9, 18.5, 19.1, 19.7, 20.2,
-   20.9, 21.4, 22, 22.2, 22.4, 22.8, 22.9, 22.9
+   20.7, 21, 21.5, 21.9, 22.3, 22.7, 22.9, 22.9
   ],
   "days": 190,
   "max": 28,

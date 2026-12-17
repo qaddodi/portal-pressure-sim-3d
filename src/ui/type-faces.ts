@@ -18,6 +18,21 @@ export const DISPLAY_STACK = `'${DISPLAY_FAMILY}', Georgia, serif`;
 export const DISPLAY_SIZE_ADJUST = 0.93;
 /** A `document.fonts.load` string for the display face at a weight and a size, so a loader waits for the face a title uses. */
 export const displayLoad = (weight: number, size: string): string => `${weight} ${size} "${DISPLAY_FAMILY}"`;
+/** The maths face's family name, as public/fonts/fonts.css declares it (the one maths exception to the two families). */
+export const MATHS_FAMILY = 'STIX Two Math';
+let mathsLoad: Promise<unknown> | null = null;
+/** Starts the maths face's download (403 kB, not in the install list: scripts/pwa.mjs LATE) and resolves when it is in or has failed; asked again it returns the same promise.
+ *  Called under a talk's start cover when a slide of the talk has an equation (shell/talk.ts), so an equation's letters are set in it from the first frame;
+ *  boot/fonts-ahead.ts reads it behind the first picture for every other case.
+ *  Its glyph widths are a table (charts/math-metrics.ts), so a chart's layout never waits on the file; only the letters' shapes do. */
+export const loadMaths = (): Promise<unknown> => {
+  if (typeof document === 'undefined' || !document.fonts?.load) return Promise.resolve();
+  return (mathsLoad ??= document.fonts.load(`400 16px "${MATHS_FAMILY}"`, 'x\u{1d465}\u03c3').catch(() => undefined));
+};
+/** Whether a talk draws equation letters: a slide with an equation (the teaching card's MathML) or the fluid chart (its Starling equation and the wall's symbols, charts/fluid/wall.ts). */
+type MathsSlide = { eq?: readonly unknown[]; tool?: { kind: string } };
+export const deckNeedsMaths = (deck: { slides: readonly MathsSlide[] }): boolean =>
+  deck.slides.some((s) => (s.eq?.length ?? 0) > 0 || s.tool?.kind === 'fluid');
 /** The size-adjust of the lowercase Greek the display face is given from Inter's files (it has none of its own): Inter's x-height (0.546 em) set against Fraunces's (0.482) at the display face's own
  *  93%, so an α or a σ in a serif line stands as tall as its neighbours (at 93% it stood 13% taller). The capitals keep DISPLAY_SIZE_ADJUST (their cap heights agree). It is the `size-adjust` of the
  *  Greek rules in public/fonts/fonts.css and in the notes' font list (handout.ts), and the PDF painter's (pdf-fonts.ts); tests/font-coverage.test.ts holds the three. */
