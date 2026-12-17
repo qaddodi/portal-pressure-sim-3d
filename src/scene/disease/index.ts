@@ -17,7 +17,7 @@ import { Landmarks } from './landmarks.ts';
 import { ScopeRing } from './scope-ring.ts';
 import { EmbolMarks } from './embol-marks.ts';
 import { varixWale } from '../vessels/varix-bead.copied.js';
-import { ClotLayer } from './clots.ts';
+import { ClotLayer, clotPrepareJobs } from './clots.ts';
 import { bloodColour } from './paint.ts';
 import { Eased, FluidFollow } from './follow.ts';
 import { StrandLayer } from './strands.ts';
@@ -91,6 +91,8 @@ export class DiseaseLayer {
   applyLook(look: LookId, p: Palette): void {
     this.organs.applyLook(p); this.organs.setBlood(bloodColour()); this.clots.applyLook(look, p); this.strands.applyLook(p, look); this.bleed.applyLook(look, p); this.landmarks.applyLook(look); this.scopeRing.applyLook(look); this.embolMarks.applyLook(look); this.ascites.applyLook(look); this.weep.applyLook(look); this.moving = true;
   }
+  /** What the layer makes ahead in the quiet background (scene/prepare.ts): the hepatic veins' wall data, so the first clot on a vein reads it made. */
+  prepareJobs(): [string, () => boolean | void][] { return clotPrepareJobs(); }
   setPhone(phone: boolean): void { this.organs.setPhone(phone); this.clots.setPhone(phone); this.strands.setPhone(phone); this.moving = true; }
 
   /** The newest model state. `params` are the patient's parameters (null until the first preset loads); `healthyP` the healthy node pressures. */

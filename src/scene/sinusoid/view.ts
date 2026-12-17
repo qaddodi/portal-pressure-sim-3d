@@ -7,7 +7,8 @@
 import type { Group } from 'three';
 import type { CelObject, CelShared } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
-import { paletteOf } from '../../ui/charts/palette.ts';
+// lint-ok scene-imports-ui: the sinusoid already read this module's paletteOf here; moving the palette below the scene is docs/layers.md's list
+import { chartTokens, paletteOf } from '../../ui/charts/palette.ts';
 import { parseColour } from '../../ui/charts/colour.ts';
 import { samplerFor } from '../lenses/model.ts';
 import { type FlowMarkMode, DEFAULT_FLOW_MODE } from '../flow.ts';
@@ -132,8 +133,11 @@ export class SinusoidView {
 
   private static readonly ALIAS: Record<string, string> = { '--sv-gl-bile': '--bile-duct', '--sv-gl-albumin': ALBUMIN_TOKENS.fill };
   private static readonly FIXED: Record<string, string> = { '--sv-gl-shade': '#2A2430' };
-  /** Resolves the look's tokens now (cached app-wide by look), so the palette's first read after it does not: the sinusoid's background catch-up reads them as a step of their own. */
-  warmTokens(): void { paletteOf(this.look); }
+  /**
+   * Resolves the look's tokens now (cached app-wide by look), so the palette's first read after it does little: the sinusoid's background catch-up reads them as a step of their own, and
+   * the palette (the look's own colours and tints over them) the step after. Together they were 4.5 ms in node against the 4.1 ms step cap (tests/background-step-cap.test.ts, 17 Dec).
+   */
+  warmTokens(): void { chartTokens(this.look); }
   private token(n: string, d?: string): string {
     const p = paletteOf(this.look);
     if (p.has(n.slice(2))) return n;

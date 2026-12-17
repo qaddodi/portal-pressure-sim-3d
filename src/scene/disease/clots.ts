@@ -6,7 +6,9 @@
 import { Group } from 'three';
 import type { LookId } from '../../looks/looks.ts';
 import type { Palette } from '../palette.ts';
-import { type Host, type Swells, radiusAtShare, cavaWallShare, cavaFarWallShare, drawnHost, swellsOf } from './host.ts';
+import { type Host, type Swells, radiusAtShare, cavaWallShare, cavaFarWallShare, drawnHost, swellsOf, warmWalls } from './host.ts';
+import { HEPATIC_VEINS } from '../vessels/fades.ts';
+import { stepsOf } from '../prepare.ts';
 import { CAUDATE_VEIN_ID } from '../vessels/caudate-veins.ts';
 import { PLACED_HV_TRUNK } from '../anatomy/placed-network.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
@@ -110,4 +112,12 @@ export class ClotLayer {
   /** The clots drawn now, by vein, with their shown occlusion. */
   shown(): Record<string, number> { const o: Record<string, number> = {}; for (const c of this.clots.values()) if (c.cur > CLOT_V_FROM) o[c.id] = c.cur; return o; }
   dispose(): void { this.sinks.clear(); }
+}
+
+/**
+ * Each hepatic vein's drawn course and the cava's wall at it made ahead, one vein a job (scene/prepare.ts, the quiet background after the first picture): the first clot written on a vein
+ * read them in the frame, three veins at once for the Budd-Chiari patient (37 ms in node, tests/frame-cost-walk.test.ts). Safe to run when the first ask has made them.
+ */
+export function clotPrepareJobs(): [string, () => boolean | void][] {
+  return [...HEPATIC_VEINS].map((id): [string, () => boolean | void] => [`clot wall ${id}`, stepsOf(function* () { const h = drawnHost(id); if (h) yield* warmWalls(h); })]);
 }
