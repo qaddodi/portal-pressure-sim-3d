@@ -174,7 +174,7 @@ export const PAGE_BLANK_MAX = 0.12;
 /** Talks over their blank ceiling since a2cdec31f (17 Dec: no figure shrinks for words, owner); lobule, cause-treated, tips-candidacy, day, treatment, masld, stiffness and ten-years came back under it once the model ran the page's own chart
  *  growth (growTall, growTallPics); hyperdynamic and meso-rex were over at the tip already (2 vs 1, 4 vs 3). Their cases run in tests/notes-blank-gate-red.test.ts (quarantined); every other talk is judged here. Empty this when the page maker meets them. */
 export const BLANK_GATE_RED: readonly string[] = [
-  'hvpg', 'prehepatic', 'landmark-trials', 'encephalopathy', 'varices', 'where-resistance', 'hyperdynamic', 'meso-rex',
+  'hvpg', 'prehepatic', 'encephalopathy', 'varices', 'where-resistance', 'hyperdynamic', 'meso-rex',
 ];
 export const pagesOver = (t: Laid): number[] => t.blank.slice(0, -1).flatMap((b, i) => (b > PAGE_BLANK_MAX ? [i + 1] : []));
 export function pageBlankGate(laid: readonly Laid[], ceiling: Readonly<Record<string, number>>): string[] {
