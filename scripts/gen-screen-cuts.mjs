@@ -189,7 +189,7 @@ async function cutsFor(cls, inputs) {
       const parts = await partsOf(deckId, slideId, n, last, each, tools, first);
       if (parts.some((p) => !p)) return { ok: false, hs: [] };
       // (a part with no sentence of its own is never a cut, but the last of words-first parts: the words, then the card with its title, his pick of 17 Dec)
-      if (parts.some((p, i) => typeof p.line === 'string' && !p.line.trim() && !(tools?.[i] && isBare(tools[i])) && !(last && i === n - 1))) return { ok: false, hs: [] };
+      if (parts.some((p, i) => typeof p.line === 'string' && !p.line.trim() && !(tools?.[i] && isBare(tools[i])) && !((last || first) && i === n - 1))) return { ok: false, hs: [] };
       const hs = [];
       for (let i = 0; i < n; i++) {
         const inp = i === n - 1 ? lastIn : first, s = parts[i];
