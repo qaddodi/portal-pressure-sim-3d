@@ -11,6 +11,9 @@ const B = budgets(import.meta.url);
 const { decodeOrgans, LOD_SUFFIX } = await import('../src/scene/organs/baked.ts');
 const bb = gunzipSync(readFileSync(new URL('../public/anatomy/organs-baked.bin', import.meta.url)));
 const baked = decodeOrgans(bb.buffer.slice(bb.byteOffset, bb.byteOffset + bb.byteLength) as ArrayBuffer)!;
+// (the second levels are a file of their own, read after the first picture: the page's layers take them on arrival, organs/meshes.ts onOrganLod; here they are in before the scene is made)
+const lb = gunzipSync(readFileSync(new URL('../public/anatomy/organs-lod.bin', import.meta.url)));
+Object.assign(baked.lod, decodeOrgans(lb.buffer.slice(lb.byteOffset, lb.byteOffset + lb.byteLength) as ArrayBuffer)!.lod);
 const { OrganLod, shellOf, stateOf, sameKind, levelFor, PPU_MAX, TILT_MAX, HYST } = await import('../src/scene/organs/lod.ts');
 const { nearestOnSurface } = await import('../src/scene/organs/lod-resample.ts');
 /** A level-1 vertex within this of the finest surface is on it (the figure's units). */
@@ -19,9 +22,12 @@ const IDS = ['stomach', 'spleen', 'kidney-l', 'heart-ra'];
 const fine = (id: string): BufferGeometry => baked.organs.find(([i]) => i === id)![1];
 const tris = (g: BufferGeometry): number => g.index!.count / 3;
 
-test('the baked file keeps a second level for four organs, apart from the finished set', () => {
+test('the second levels are a file of their own for four organs, apart from the finished set', () => {
   assert.deepEqual(Object.keys(baked.lod).sort(), [...IDS].sort());
   assert.ok(!baked.organs.some(([id]) => id.endsWith(LOD_SUFFIX)), 'no level-1 entry is left among the organs');
+  const first = decodeOrgans(bb.buffer.slice(bb.byteOffset, bb.byteOffset + bb.byteLength) as ArrayBuffer)!;
+  assert.deepEqual(Object.keys(first.lod), [], 'the first file (the boot\'s) carries no second level');
+  assert.equal(decodeOrgans(lb.buffer.slice(lb.byteOffset, lb.byteOffset + lb.byteLength) as ArrayBuffer)!.digest, first.digest, 'both files are one bake');
 });
 
 test('each second level has fewer triangles, the same attributes and the same kind of surface', () => {

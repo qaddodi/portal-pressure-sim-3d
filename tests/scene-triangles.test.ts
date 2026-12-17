@@ -12,6 +12,9 @@ setOrganData(f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength) as ArrayB
 const { decodeOrgans } = await import('../src/scene/organs/baked.ts');
 const bb = gunzipSync(readFileSync(new URL('../public/anatomy/organs-baked.bin', import.meta.url)));
 const baked = decodeOrgans(bb.buffer.slice(bb.byteOffset, bb.byteOffset + bb.byteLength) as ArrayBuffer)!;
+// (the second levels are a file of their own, read after the first picture: the page's layers take them on arrival, organs/meshes.ts onOrganLod; here they are in before the scene is made)
+const lb = gunzipSync(readFileSync(new URL('../public/anatomy/organs-lod.bin', import.meta.url)));
+Object.assign(baked.lod, decodeOrgans(lb.buffer.slice(lb.byteOffset, lb.byteOffset + lb.byteLength) as ArrayBuffer)!.lod);
 const { CelScene } = await import('../src/scene/scene.ts');
 const B = budgets(import.meta.url);
 const CSS_W = 440, CSS_H = 894, DPR = 1.5;   // an iPhone's Anatomy

@@ -29,7 +29,7 @@ export function listFiles(dir) {
 }
 
 /** The figure's data files, which the build names by content under assets/ (scripts/hash-data.mjs): a script that names one needs it, as it needed the fixed name before. */
-const DATA = /^assets\/(?:organs-baked|skins|circuit-skins|organs|organ-art)-[\w-]{8}\.(?:bin|json)$/;
+const DATA = /^assets\/(?:organs-baked|organs-lod|skins|circuit-skins|organs|organ-art)-[\w-]{8}\.(?:bin|json)$/;
 const isText = (f) => /\.(html|js|mjs|css)$/.test(f);
 /** What one built file needs before it can run: a page's scripts, preloads, style sheets and icons; a script's static imports, its workers (`new URL(…, import.meta.url)`) and
  *  the public files it names (the organ data); a style sheet's `url(…)` files. A dynamic `import(…)` is not a need: that is a part opened later. */
@@ -53,7 +53,7 @@ export const ON_DEVICE = [/^brand\/launch\//];
 /** Files the first picture does not need, kept out of the install list whatever names them (a boot script's string or `new URL` names them, but the page asks for them only later, or never on most devices):
  *  the Lobule's baked weld plan and the worker that plans it when there is none (read in by the quiet ladder once the cover is up, boot/warm.ts rung `welds`, or by the first dive into the Lobule), and the fonts' other alphabets
  *  (the browser fetches one only when a character in its range is drawn) and STIX Two Math (403 kB, the face of an equation's letters: asked by a talk with an equation under its start cover, talk.ts fontsIn, and read in behind the first picture with every other face, boot/fonts-ahead.ts; 16 Dec review PERF-04). They are filled when the page is quiet, and a page that asks first is served from the network and keeps the copy. */
-export const LATE = [...ON_DEVICE, /^lobule\//, /^patients\//, /^assets\/circuit-skins-[\w-]{8}\.bin$/, /^assets\/organs-[\w-]{8}\.bin$/, /^assets\/(?:weld|field|cell|ink)-worker-[^/]*\.js$/, /^fonts\/.*-(?:latin-ext|greek|greek-ext|cyrillic|cyrillic-ext|vietnamese)\.woff2$/, /^fonts\/stix-two-math\.woff2$/];
+export const LATE = [...ON_DEVICE, /^lobule\//, /^patients\//, /^assets\/circuit-skins-[\w-]{8}\.bin$/, /^assets\/organs-lod-[\w-]{8}\.bin$/, /^assets\/organs-[\w-]{8}\.bin$/, /^assets\/(?:weld|field|cell|ink)-worker-[^/]*\.js$/, /^fonts\/.*-(?:latin-ext|greek|greek-ext|cyrillic|cyrillic-ext|vietnamese)\.woff2$/, /^fonts\/stix-two-math\.woff2$/];
 export const isLate = (f) => LATE.some((re) => re.test(f));
 
 /** Files the build ships but the worker never fetches ahead: the organs file as the 2D app had it (1.4 MB), which the page reads only when the baked organs cannot be used (a browser that cannot unzip, a bake that failed): every

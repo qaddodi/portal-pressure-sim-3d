@@ -54,7 +54,7 @@ test('the deploy caches node_modules and the baked files, never waits on a fixed
   assert.deepEqual(lines(bakes['restore-keys']), ['bakes-${{ github.sha }}-', 'bakes-']);
   const paths = lines(bakes.path);
   // (public/baked is the Bake workflow's, restored by its own step below; public/patients was never cached and the menu's patients were baked again, ~97 s, on every deploy)
-  for (const f of ['preview/public/patients', 'preview/public/lobule', 'skins.bin', 'skins.bin.sig', 'circuit-skins.bin', 'circuit-skins.bin.sig', 'organs-baked.bin', 'organs-baked.bin.sig']) assert.ok(paths.some((p) => p.endsWith(f)), `${f} is cached`);
+  for (const f of ['preview/public/patients', 'preview/public/lobule', 'skins.bin', 'skins.bin.sig', 'circuit-skins.bin', 'circuit-skins.bin.sig', 'organs-baked.bin', 'organs-baked.bin.sig', 'organs-lod.bin', 'organs-lod.bin.sig']) assert.ok(paths.some((p) => p.endsWith(f)), `${f} is cached`);
   // (a restore must never replace a checked-in source file)
   assert.ok(!paths.some((p) => p === 'preview/public/anatomy/organs.bin' || p.includes('*') || p === 'preview/public/anatomy'));
   assert.ok(!paths.includes('preview/public/baked'), 'the chart numbers are not this cache\'s: a deploy that saved them could overwrite a newer bake with its older copy');

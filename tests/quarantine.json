@@ -89,11 +89,5 @@
   "why": "hyperdynamic slide 10: the key line and the background say the same thing (64% the same words); red at the integration branch tip before the caption push (08dc2a2a7), a deck wording fix, not a caption or picture fault.",
   "since": "2026-12-16",
   "expires": "2026-12-23"
- },
- "tests/boot-entry.test.ts": {
-  "owner": "Cut sub-pixel triangles from organ meshes (thread)",
-  "why": "Subtest 9: the baked organ geometry is 3558 kB on the wire against its 3104 kB budget, red at the integration tip 83240a450 after 2703b7729 (organs drawn at the detail the zoom needs). Not touched by the notes page-maker push (notes-pages.ts only).",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
  }
 }
