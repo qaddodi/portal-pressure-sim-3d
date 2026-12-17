@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
 import { TYPE } from '../src/ui/deck/notes-type.ts';
 import { LABS_PT } from '../src/ui/deck/notes-labs.ts';
-import { ARROW_GAP_MM, ARROW_PATH, ARROW_PT, ARROW_RATIO, COLUMN_MM, MEASURE_MM, PT, marksAsText, summaryTableHTML, summaryTableCSS } from '../src/ui/deck/notes-table.ts';
+import { ARROW_GAP_MM, ARROW_PATH, ARROW_PT, ARROW_RATIO, COLUMN_MM, MEASURE_MM, PT, legendHTML, marksAsText, summaryTableHTML, summaryTableCSS } from '../src/ui/deck/notes-table.ts';
 import { readFileSync } from 'node:fs';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { TABLE_SLOT } from '../src/ui/deck/notes-labs.ts';
@@ -231,4 +231,9 @@ test('every arrow of a summary table, in a cell, beside its number and in its le
   // (the legend's arrows and a numbered cell's arrow take the same rule as an arrow alone: none of them has a size rule of its own)
   assert.doesNotMatch(css, /\.ar-s\s*\{[^}]*\b(height|width)\b/, 'the legend arrow has no size of its own');
   assert.doesNotMatch(css, /\.n \+ \.ta \.ar/, 'a numbered cell\'s arrow has no size of its own');
+  // (the legend's "a red" arrow is red, as the cells it keys are; the other two are the caption's ink)
+  const legend = legendHTML('↑ above normal, ↓ below; a red ↑ is past the red cut-off');
+  assert.equal([...legend.matchAll(/class="ar (?:up|down) ar-s"/g)].length, 2);
+  assert.match(legend, /a red <svg class="ar up ar-s ar-red"/);
+  assert.match(css, /figure\.tbl \.ar\.ar-red \{ color: var\(--accent\); \}/);
 });
