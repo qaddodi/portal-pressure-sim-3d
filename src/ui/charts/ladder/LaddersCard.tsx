@@ -17,6 +17,7 @@ import { NOT_MEASURABLE } from '../../../engine/hv-flag.ts';
 import { readMetric } from '../../layout-snap.ts';
 import { carrierZoomOf, readThenWrite, scaleOf } from '../fit.ts';
 import '../charts.css';
+import { NA } from '../../../shared/na.ts';
 
 export { fitLadderChart };
 // lint-ok unsafe-cast: the line is unchanged but for `export` (the capture's prepare step asks with the same run, so its kept answers are the card's)
@@ -105,7 +106,7 @@ function CellHead({ r, hold = false }: { r: LadderRow; hold?: boolean }) {
       <div ref={t} className="pz-cell-t">{r.name}</div>
       <div ref={pills} className="pz-gpills">{pl.map((q) => {
         const gone = q.v === NOT_MEASURABLE;   // (one short word on every size: the long one wrapped the Budd–Chiari case's head onto a line of its own on a phone)
-        return <span key={q.k} className="pz-gpill" data-k={q.k} data-rate={q.rate} title={gone ? q.v : undefined}><span className="k">{q.name} </span>{gone ? 'n/a' : q.v}</span>;
+        return <span key={q.k} className="pz-gpill" data-k={q.k} data-rate={q.rate} title={gone ? q.v : undefined}><span className="k">{q.name} </span>{gone ? NA : q.v}</span>;
       })}</div>
     </div>
   );
