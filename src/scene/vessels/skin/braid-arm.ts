@@ -6,10 +6,10 @@
 // A strand that is longer than the arm's tube is cut a little earlier along its own share, never later: its start is then inside the skin, never short of it.
 // The ends where the strands part at once (the braid's far ends, which rejoin the trunk at an angle; the cavernoma's channels, which fan out of the node as six separate tubes) are not one bundle and keep the fork method: `braidRootEnds`
 // lists the ends that are, from the courses themselves (never a list of ids), and tests/skin-strands.test.ts pins them by name.
-import { CatmullRomCurve3, Vector3 } from 'three';
+import { CatmullRomCurve3, Vector3 } from '../../math/plain3.ts';
 import { REST, coursesOf, tubularOf, type ShapeState } from '../shape.ts';
 import { radiusAtU, type Course } from '../tubes.ts';
-import { slicesFor } from '../../circuit/geometry.ts';
+import { slicesFor } from '../../circuit/course.ts';
 import type { NetVessel } from '../network.ts';
 import type { Vec3 } from './types.ts';
 

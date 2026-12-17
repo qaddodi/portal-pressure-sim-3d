@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { Raycaster, Vector3 } from 'three';
 import { MAPPED } from '../src/scene/vessels/network.ts';
-import { buildVessel } from '../src/scene/anatomy/vessels.ts';
+import { buildVessel } from '../src/scene/anatomy/vessel-tube.ts';
 import { COURSES, N_TRACK } from '../src/scene/circuit/course.ts';
 import { CIRCUIT_ATTRIBUTES, attachCircuit, slicesFor } from '../src/scene/circuit/geometry.ts';
 import { cross, decode, encode, frameN } from '../src/scene/circuit/frame.ts';

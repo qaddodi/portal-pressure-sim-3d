@@ -157,7 +157,7 @@ const SITES: Record<string, { n: number; how: 'graph' | 'micro' | 'stand-in' | '
   'scene/lobule/mark.ts': { n: 1, how: 'micro', why: 'the lobule unit\'s ink (Classic, Portal, Acinus), made in the lobule\'s constructor with the marks plate, so it compiles under the splash with the views' },
   'scene/micro3d/lobule3d.ts': { n: 2, how: 'micro', why: 'the marks plate and the central vein\'s scar (Plan 24), both made in the lobule\'s constructor with the group, so both compile under the splash with the views (the first test names both programs)' },
   // (V1's hepatocytes, loaded on the lobule's first priming, not at boot (the boot entry's file ceiling): its one program compiles when the plate first fades in over the tiles, which still cover the lobule then)
-  'scene/lobule/hepatocytes.ts': { n: 1, how: 'micro', why: 'the lobule\'s cell plate (V1), made in the idle priming after its module loads; it fades in over the tiles, so a first compile shows nothing missing' },
+  'scene/lobule/hepatocyte-plate.ts': { n: 1, how: 'micro', why: 'the lobule\'s cell plate (V1), made in the idle priming after its module loads; it fades in over the tiles, so a first compile shows nothing missing' },
   'scene/micro3d/cel3d.ts': { n: 2, how: 'micro', why: 'microMaterials: every part of both views' },
   'scene/devices/contact-shadow.ts': { n: 1, how: 'graph', why: 'the soft shadow of a device tube (the balloon\'s and the catheters\' are made with them)' },
   // (the strands' thin lines: made when the worker's first plate brings the centre lines, after the splash; their stand-in wears their shaders from strands.ts (on the boot graph already), so the lines' module stays lazy.

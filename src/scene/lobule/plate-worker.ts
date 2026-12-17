@@ -5,7 +5,7 @@ import { buildLobule } from './geometry.ts';
 import { PLATE_BOX, PLATE_PX, PLATE_S, paintPlateWorld, plateInput, plateShape } from './plate.ts';
 import { lookColours } from './lz-colours.ts';
 import { paintStrands, paintStrandTimes, strandLines } from './strands.ts';
-import { packStrandLines } from './strand-lines.ts';
+import { packStrandLines } from './strand-pack.ts';
 import { createPlateRunner, type PlateAsk, type PlatePainter } from './plate-runner.ts';
 import { sinRadius } from './widths.ts';
 

@@ -1,7 +1,7 @@
 // Several tubes in one geometry (a trunk with its strands, a fan of tributaries): one mesh, so one draw call. A course's vertex count is fixed by its `tubular`
 // (chosen once from the course's resting length with room to spare), so a shape that changes (a collateral coiling) rewrites the positions in place.
-import { BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, SphereGeometry, TubeGeometry, Vector3 } from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { CatmullRomCurve3, Vector3 } from '../math/plain3.ts';
+import { MeshData, mergeData, sphereData, tubeData } from '../math/mesh-data.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
 import { beadRadius } from './varix-bead.copied.js';
 import { PIN_RAMP } from './coil.ts';
@@ -157,6 +157,8 @@ export const flareAdd = (f: { add: number; wall: number; span: number } | null |
 };
 
 export const TUBE_RADIAL = 14;
+/** How far a tube's facets sag inside its true circle (the skins' arms and the shaders read it). */
+export const TUBE_SAG = 1 / Math.cos(Math.PI / TUBE_RADIAL) - 1;
 
 const smooth01 = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 /** The pinned stretch's weight at `u`: 0 inside the held stretch, 1 past its ramp (coil.ts PIN_RAMP, the same ramp the courses use). */
@@ -175,14 +177,17 @@ class HeldCurve extends CatmullRomCurve3 {
 }
 const RADIAL = TUBE_RADIAL;
 
+/** What the map's morph reads of a tube's spline: its points, tangents and length (a plain curve here, three's where a vessel is built whole). */
+export interface CurveLike { getPointAt(u: number, target?: Vector3): Vector3; getTangentAt(u: number, target?: Vector3): Vector3; getLength(): number }
+
 /** The tubes, each with round caps, in one geometry: uv.x runs 0 to 1 along each, uv.y round it; `tang` is the unit tangent; `rk` the tube's radius against `radius0`. */
 /** Where one course sits in the merged geometry: its tube's vertices, then its two caps' (the Circuit's morph reads this layout). */
-export interface TubeRun { curve: CatmullRomCurve3; tubular: number; radial: number; tubeStart: number; tubeCount: number; capStart: number; capCount: number }
+export interface TubeRun { curve: CurveLike; tubular: number; radial: number; tubeStart: number; tubeCount: number; capStart: number; capCount: number }
 
 /** The width a course of no radius is built at: finite, and never drawn (rk 0). */
 const HAIR = 1e-6;
 
-export interface BuiltTubes { geometry: BufferGeometry; length: number; runs: TubeRun[] }
+export interface BuiltTubes { geometry: MeshData; length: number; runs: TubeRun[] }
 
 /** The tubes built to the end, in one go. */
 export function buildTubes(courses: readonly Course[], tubular: readonly number[], radius0: number): BuiltTubes {
@@ -197,7 +202,7 @@ export function buildTubes(courses: readonly Course[], tubular: readonly number[
  * Each `yield` is a place to stop; the result is exactly what `buildTubes` returns.
  */
 export function* buildTubesSteps(courses: readonly Course[], tubular: readonly number[], radius0: number): Generator<void, BuiltTubes, void> {
-  const parts: BufferGeometry[] = [];
+  const parts: MeshData[] = [];
   const runs: TubeRun[] = [];
   let length = 0, at = 0;
   for (let i = 0; i < courses.length; i++) {
@@ -213,10 +218,10 @@ export function* buildTubesSteps(courses: readonly Course[], tubular: readonly n
     const open = c.radius > 0, R0 = open ? c.radius : HAIR;
     // the fillet's collar, never wider than the trunk it ends on (smooth joins: a bulb wider than the trunk reads as a blob at the junction)
     const collar = (end: number, d: number): number => { const a = flareAdd(c.flare?.[end], d), cl = c.clamp?.[end]; return cl?.ceil != null ? Math.min(a, Math.max(0, cl.ceil - c.radius)) : a; };
-    const tube = new TubeGeometry(curve, seg, R0, RADIAL, false);
+    const tube = tubeData(curve, seg, R0, RADIAL);
     const rks: number[] = [], rkcs: number[] = [], tks: number[] = [];
     const clen = curve.getLength();
-    const P = new Vector3(), pos = tube.attributes.position as Float32BufferAttribute;
+    const P = new Vector3(), pos = tube.attributes.position!;
     for (let k = 0; k <= seg; k++) {
       // (u: the ring's share of the course, its uv.x; ua: the share of the arc it sits at, through a held remap: its distances to the ends are ua * clen)
       const u = ringShare(k / seg, seg, c.dense), ua = curve.at(k / seg);
@@ -251,20 +256,20 @@ export function* buildTubesSteps(courses: readonly Course[], tubular: readonly n
     }
     // (a dense course's uv.x is each ring's true share, never its index share: the shaders measure the stump along uv.x)
     if (c.dense) {
-      const uvA = tube.attributes.uv as Float32BufferAttribute;
+      const uvA = tube.attributes.uv!;
       for (let k = 0; k <= seg; k++) { const u = ringShare(k / seg, seg, c.dense); for (let j = 0; j <= RADIAL; j++) uvA.setX(k * (RADIAL + 1) + j, u); }
     }
-    tube.setAttribute('rk', new Float32BufferAttribute(rks, 1));
+    tube.setAttribute('rk', rks, 1);
     // (`lensR`: from and span of the ramp stretch this course wears; (0, 0) = the vessel's own)
     const lensRange = [c.lens ? c.lens[0] : 0, c.lens ? c.lens[1] - c.lens[0] : 0];
-    tube.setAttribute('lensR', new Float32BufferAttribute(Array.from({ length: (seg + 1) * (RADIAL + 1) }, () => lensRange).flat(), 2));
+    tube.setAttribute('lensR', Array.from({ length: (seg + 1) * (RADIAL + 1) }, () => lensRange).flat(), 2);
     // (`rkc`: the radius share on the Circuit's map, the course's own: the body's tapers, collars, beads and buried ends are the 3D figure's, and the map draws a vessel one width along its length)
-    tube.setAttribute('rkc', new Float32BufferAttribute(rkcs, 1));
+    tube.setAttribute('rkc', rkcs, 1);
     // (`tipK`: how much of this vertex's alpha a fan's free tip has taken off, 0 to 1; a vessel with no fading tip carries 0)
-    tube.setAttribute('tipK', new Float32BufferAttribute(tks, 1));
+    tube.setAttribute('tipK', tks, 1);
     const tang: number[] = [];
     for (let k = 0; k <= seg; k++) { const t = curve.getTangentAt(k / seg); for (let j = 0; j <= RADIAL; j++) tang.push(t.x, t.y, t.z); }
-    tube.setAttribute('tang', new Float32BufferAttribute(tang, 3));
+    tube.setAttribute('tang', tang, 3);
     // the radius a round cap is built at: the tube's own at that end (the collar's, a buried end's held inside its trunk, a free end's tip); none at an end that carries on
     const capRadius = (end: number): number => {
       let r = open && !c.capless?.[end] ? c.radius * withAlong(c, factorAt(c.taper, end), end) * sewnAt(c.sewn?.[end], end, 0) + collar(end, 0) : HAIR;
@@ -280,27 +285,27 @@ export function* buildTubesSteps(courses: readonly Course[], tubular: readonly n
       if (open && r > HAIR && c.point?.[end]) r *= TIP_K;
       return r;
     };
-    const group: BufferGeometry[] = [tube];
+    const group: MeshData[] = [tube];
     for (const end of [0, 1]) {
       const capR = capRadius(end);
-      const s = new SphereGeometry(capR, 14, 10);
+      const s = sphereData(capR, 14, 10);
       const pos = curve.getPointAt(end), t = curve.getTangentAt(end);
       s.translate(pos.x, pos.y, pos.z);
       const n = s.attributes.position!.count, uv: number[] = [], tg: number[] = [];
       for (let k = 0; k < n; k++) { uv.push(end, 0.5); tg.push(t.x, t.y, t.z); }
-      s.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-      s.setAttribute('tang', new Float32BufferAttribute(tg, 3));
+      s.setAttribute('uv', uv, 2);
+      s.setAttribute('tang', tg, 3);
       group.push(s);
     }
-    for (const e of [1, 2]) group[e]!.setAttribute('lensR', new Float32BufferAttribute(Array.from({ length: group[e]!.attributes.position!.count }, () => lensRange).flat(), 2));
-    for (const e of [1, 2]) group[e]!.setAttribute('tipK', new Float32BufferAttribute(new Float32Array(group[e]!.attributes.position!.count).fill(tipK(c.tipFade, e - 1)), 1));
-    for (const e of [1, 2]) group[e]!.setAttribute('rk', new Float32BufferAttribute(new Float32Array(group[e]!.attributes.position!.count).fill(open && !c.capless?.[e - 1] ? capRadius(e - 1) / radius0 : 0), 1));
-    for (const e of [1, 2]) group[e]!.setAttribute('rkc', new Float32BufferAttribute(new Float32Array(group[e]!.attributes.position!.count).fill(open && !c.capless?.[e - 1] ? Math.min(1, c.radius / radius0) : 0), 1));
+    for (const e of [1, 2]) group[e]!.setAttribute('lensR', Array.from({ length: group[e]!.attributes.position!.count }, () => lensRange).flat(), 2);
+    for (const e of [1, 2]) group[e]!.setAttribute('tipK', new Float32Array(group[e]!.attributes.position!.count).fill(tipK(c.tipFade, e - 1)), 1);
+    for (const e of [1, 2]) group[e]!.setAttribute('rk', new Float32Array(group[e]!.attributes.position!.count).fill(open && !c.capless?.[e - 1] ? capRadius(e - 1) / radius0 : 0), 1);
+    for (const e of [1, 2]) group[e]!.setAttribute('rkc', new Float32Array(group[e]!.attributes.position!.count).fill(open && !c.capless?.[e - 1] ? Math.min(1, c.radius / radius0) : 0), 1);
     const tubeCount = tube.attributes.position!.count, capCount = group[1]!.attributes.position!.count;
     runs.push({ curve, tubular: seg, radial: RADIAL, tubeStart: at, tubeCount, capStart: at + tubeCount, capCount });
     at += tubeCount + 2 * capCount;
     parts.push(...group);
     yield;
   }
-  return { geometry: parts.length > 1 ? mergeGeometries(parts, false)! : parts[0]!, length, runs };
+  return { geometry: parts.length > 1 ? mergeData(parts) : parts[0]!, length, runs };
 }

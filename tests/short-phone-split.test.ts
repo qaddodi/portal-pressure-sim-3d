@@ -2,7 +2,7 @@
 // the card. Node only: the cut is made where the tall screens' cut is (decks/overlay.ts amendSplitPages), with the extra table.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SPLIT_PAGES, SPLIT_TITLES, SHORT_PHONE_PAGES, SHORT_PHONE_TITLES, SHORT_PHONE_WORDS_FIRST, SHORT_PHONE_TOOLS, SHORT_PHONE_H, amendSplitPages, splitExtra, splitPages, partId, partBaseOf } from '../src/decks/overlay.ts';
+import { SPLIT_PAGES, SPLIT_TITLES, SHORT_PHONE_PAGES, SHORT_PHONE_TITLES, SHORT_PHONE_WORDS_FIRST, SHORT_PHONE_TOOLS, SHORT_PHONE_H, amendSplitPages, splitExtra, splitPages, partId, partBaseOf, buttonsOnEveryPart } from '../src/decks/overlay.ts';
 import { HP_LOADERS } from '../src/decks/hp/raw.ts';
 import { AG_LOADERS } from '../src/decks/ag/raw.ts';
 import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
@@ -46,10 +46,11 @@ test('each extra cut shows every row once across its two slides, keeps the words
       for (const p of parts) assert.equal(p.line, was.line, `${key}: the words stand on both`);
       assert.deepEqual(parts[n - 1]!.caveat, was.caveat);
     } else {
-      // a words slide: every sentence once across the parts, in order; the foot (cite, compare, ask) only on the last
+      // a words slide: every sentence once across the parts, in order; the foot (cite, ask) only on the last; the buttons on every part, each with its share of its words (17 Dec)
       assert.equal(parts.map((p) => p.line).join(' '), was.line, `${key}: every sentence on one slide, in order`);
       for (const p of parts) assert.ok(p.line.length > 0, `${key}: no part is left with no words`);
-      for (const k of ['cite', 'compare', 'ask']) {
+      if (buttonsOnEveryPart(was)) for (const p of parts) assert.deepEqual(p.compare.map((o: Record<string, unknown>) => o.label), was.compare.map((o: Record<string, unknown>) => o.label), `${key}: the buttons on every part`);
+      for (const k of buttonsOnEveryPart(was) ? ['cite', 'ask'] : ['cite', 'compare', 'ask']) {
         if (was[k] === undefined) continue;
         assert.equal(parts[0]![k], undefined, `${key}: ${k} waits for the last part`);
         assert.deepEqual(parts[n - 1]![k], was[k], `${key}: ${k} on the last part`);

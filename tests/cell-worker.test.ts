@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Texture } from 'three';
-import { CellClient, CellPlate, cellWorkers, MORPH_FRAMES, cellDataBuffers, cellDataSteps, cellFirstBuffers, cellMorphBuffers, type CellData, type CellReply, type CellWorkerLike } from '../src/scene/lobule/hepatocytes.ts';
+import { CellPlate } from '../src/scene/lobule/hepatocyte-plate.ts';
+import { CellClient, cellWorkers, MORPH_FRAMES, cellDataBuffers, cellDataSteps, cellFirstBuffers, cellMorphBuffers, type CellData, type CellReply, type CellWorkerLike } from '../src/scene/lobule/hepatocytes.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 
 const net = buildLobule();

@@ -130,3 +130,8 @@ export type SkinFailReason = 'no-ring' | 'folds' | 'hull-misses';
 
 /** The tube's `skinCut` when a merged skin replaces the vessel whole (rule 1c: PV_TRUNK_1 between CONF and PVT_L): every u is below 2, so none of it is drawn. */
 export const SKIN_HIDDEN: readonly [number, number] = [2, -1];
+
+/** The figure's units in one scene unit on the body (shaders.ts re-exports it: the worker reads it without the shader text). */
+export const SKIN_FIGURE_UNITS = 300;
+/** Where an arm is held out of the outline wholly, in blend widths k (shaders.ts SKIN_HOLD_FROM_K starts the ramp). */
+export const SKIN_HOLD_TO_K = 2;

@@ -135,6 +135,8 @@ export const WORDS_MM = 30;
 /** The least share of a column a figure is set at where neither its names nor its words say its floor (floorOf); and the least room, mm, worth setting a figure smaller in at a
  *  sheet's foot (footFig). */
 export const FIG_FLOOR_SHARE = 0.6, FOOT_ROOM_MM = 30;
+/** The share of its width a figure keeps when set smaller to stay in a column that runs over (shrink): a sixth off at most, never down to its names' floor. */
+export const SHRINK_KEEP = 5 / 6;
 /** The widths, as shares of a column, a figure taller than a whole column on its own is set at, the first that fits: never cut off at the page's foot (gastric-varices Figs 7 and 8, 14 Dec pm). */
 export const LONE_FIG_STEPS = [0.76, 0.68, 0.6, 0.52, 0.44, 0.36] as const;
 /** Columns that cannot be balanced still take a plate under them when one ends no more than this short of the other, mm (a figure that cannot be shared, beside the words after it). */
@@ -773,6 +775,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     put(part(0, lo, own));
     return part(lo, said.length, true);
   };
+  /** The share shrink keeps: SHRINK_KEEP, but 0 where a laid column is laid again as it was (relay at its natural height), which must reproduce any width it held (it lost a figure). */
+  let keep = SHRINK_KEEP;
   /** A figure in a column that runs over it, set a little smaller (at most a sixth) to stay beside its words; or, for the last piece of a block, the block's figure already in this column. */
   const shrink = (u: Unit): boolean => {
     const own = ownFig(u);
@@ -781,14 +785,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const f = own ?? (u.last && u.from ? mine() : undefined);
     if (!f) return false;
     const w = colOf(roomOf(o.box).w), was = f.style.getPropertyValue('width');
-    return elastic(f, () => !overCol(col), was ? parseFloat(was) / w : 1);
+    const share = was ? parseFloat(was) / w : 1;
+    return elastic(f, () => !overCol(col), share, share * keep);
   };
   /**
    * Sets a figure `f` in a column smaller, a twentieth of the column at a time below `from` of it, down to its names' floor (floorOf), until `fits`: true at the first width that does; false,
    * its width as it was, where none does. Figures are elastic (design lead rule 3, 15 Dec): one shrinks into room that would go blank, before anything moves to the next column or page.
    */
-  const elastic = (f: HTMLElement, fits: () => boolean, from = 1): boolean => {
-    const w = colOf(roomOf(o.box).w), floor = floorOf(f), was = f.style.getPropertyValue('width');
+  const elastic = (f: HTMLElement, fits: () => boolean, from = 1, least = 0): boolean => {
+    const w = colOf(roomOf(o.box).w), floor = Math.max(floorOf(f), least * w), was = f.style.getPropertyValue('width');
     const widths: string[] = [];
     for (let k = Math.min(0.95, from - 0.05); k > 0.3 - 1e-9 && k * w >= floor - 1e-6; k -= 0.05) widths.push(`${(k * w).toFixed(1)}mm`);
     // (a narrower figure is never taller, so the widest width that fits is found by halving, a layout for each halving, not for each width: 14 widths were 14 forced layouts)
@@ -940,6 +945,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     col = region.firstElementChild as HTMLElement;
     placed = [];
     const outer = held, outerEarly = early;
+    const outerKeep = keep;
+    keep = h == null ? 0 : SHRINK_KEEP;
     let from = 0;
     if (defer) while (from < us.length - 1 && floats(us[from]!)) from++;
     held = us.slice(0, from);
@@ -955,7 +962,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       held = [];
       for (const u of last) if (flow(u, false) !== 'ok') return false;
       return held.length === 0 && colsIn(region).every((c) => !overCol(c));
-    } finally { held = outer; early = outerEarly; }
+    } finally { held = outer; early = outerEarly; keep = outerKeep; }
   };
   /** Whether the region's columns came out near level (what each column holds, not its box): no column holding under a third of the fullest, or ending more than LONE_MM short of it
    *  (a unit that cannot be shared may stand beside the words after it). */
@@ -1183,6 +1190,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       loose = p > 0;
       tried = p === 2 ? toFloor : p === 4 ? leadSizes : sizes;
       for (const [i, h] of tried.entries()) {
+        // (the opening figure is not set smaller than SHRINK_KEEP of its size for the objectives: they go beside it, in stage 3)
+        if (opening && p < 3 && h < SHRINK_KEEP * top - 1e-6) continue;
         const a = attempt(h);
         if (!a) continue;
         if (fits == null) { fits = h; at = i; }
@@ -1334,6 +1343,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // (text never waits for a figure: Sites 4, 15 Dec, a chart next in line left the third of the page beside the lobule blank))
       if (carriesFig(u.el, 8) || !wordsOnly(u.el)) {
         if (skipped.length >= BESIDE_SKIP) break;
+        // (a unit that carries its block's heading is taken apart: the heading goes on in the stream, its figure waits; passed whole, its words printed before it (tips-complete p2, kind J))
+        if (kidsOf(u.el).some(headish)) {
+          const sp = headAhead(u, wordsPast(u, list.slice(i + 1)), u);
+          if (!sp) break;
+          list.splice(i, 1, sp.head);
+          grown.push({ at: i, n: 1, u });
+          pass(sp.fig, i);
+          continue;
+        }
         pass(u, i);
         i++;
         continue;
@@ -1533,14 +1551,24 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       const fig = within(b);
       const was = fig && !classed(fig, 'row') && kidsOf(fig).some((k) => k.tagName.toLowerCase() === 'svg') ? fig.style.getPropertyValue('--wide') : '';
       if (!fig || !was || !(Number(was) > 0)) continue;
-      const h0 = hOf(fig);
+      const h0 = hOf(fig), svgW = kidsOf(fig).find((k) => k.tagName.toLowerCase() === 'svg'), nat = Number(svgW?.getAttribute('data-wide')) || Number(was);
+      // (never past WIDE_GROW[0] of its natural width, however many times it is grown: levelUnderWide grows it again)
       for (const k of WIDE_GROW) {
-        fig.style.setProperty('--wide', String(Math.round(Number(was) * k)));
+        const to = Math.min(Math.round(Number(was) * k), Math.round(nat * WIDE_GROW[0]!));
+        if (to <= Number(was)) continue;
+        fig.style.setProperty('--wide', String(to));
         if (!sheetOver() && readMetric(foot, 'offsetTop') <= footTop + 0.5 && hOf(fig) > h0 + 1) { wided.set(fig, was); grew = true; break; }
         fig.style.setProperty('--wide', was);
       }
     }
     return grew;
+  };
+  /** The region under a page-wide algorithm, its columns uneven, set level so the algorithm grows into the room that frees (growWide); laid as it was where it cannot grow (decisions.md). */
+  const levelUnderWide = (): void => {
+    const prev = region.previousElementSibling as HTMLElement | null, hs = colsIn(region).map(held1);
+    if (!prev || !classed(prev, 'wide-band') || Math.max(...hs) - Math.min(...hs) <= HOLE_MM || !placed.length) return;
+    const us = joined(placed);
+    if (balance() && !growWide()) relay(us, null);
   };
   /** The column figures grown back (growNarrow), each with the width it was set at: a version of a sheet that is not kept puts them back (unnarrow). */
   const narrowed = new Map<HTMLElement, string>();
@@ -1891,7 +1919,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (regionEmpty() && regionsOf(sheet).length > 1 && under && (classed(under, 'plate-band') || classed(under, 'wide-band'))) drop(region);
     // (a sheet that kept room for the colophon and does not end the notes gives it back: the next sheet ends them)
     if (rest.length && colo?.parentElement === foot) drop(colo);
-    if (!last) { growTall(); growWide(); growNarrow(); }
+    if (!last) { growTall(); growWide(); levelUnderWide(); growNarrow(); }
     const lone = !!rest[0] && !rest[0].story && floats(rest[0]) && !!rest[1]?.story;
     // (whether the sheet holds anything of `q`: a plate, or a unit in its columns. Not read from what is left: a chart that waited heads what is left, the same unit `q` began with,
     // and what is left can be as long as `q` was, so a sheet of two plates passed for empty and its blocks printed again on the next sheet, 13 Dec)
@@ -2293,7 +2321,26 @@ export function fillSheets(host: HTMLElement, box: Box): void {
       else if (locked && lastR) lastR.style.height = locked;
       if (!changed) break;
     }
+    plateAloneIn(sh, () => sheetOver(sh));
   }
+}
+
+/** A sheet that holds one plate and no words, its figure already as large as the measure allows, stands in the middle of the type area, not over a blank foot (decisions.md). */
+export function plateAloneIn(sheet: HTMLElement, over: () => boolean): void {
+  const kids = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElement[], has = (e: Element, c: string): boolean => (e.getAttribute('class') ?? '').split(' ').includes(c);
+  const body = kids(sheet).filter((k) => !has(k, 'sheet-head') && !has(k, 'sheet-foot') && !(has(k, 'cols') && kids(k).every((c) => !c.children.length)));
+  const b = body[0];
+  if (body.length !== 1 || !b || !has(b, 'plate-band') || has(b, 'at-foot')) return;
+  const deep = (e: HTMLElement): HTMLElement[] => [e, ...kids(e).flatMap(deep)];
+  if (deep(b).some((e) => has(e, 'plate-text') && kids(e).some((k) => !has(k, 'plate-sp')))) return;
+  const head = kids(sheet).find((k) => has(k, 'sheet-head')), foot = kids(sheet).find((k) => has(k, 'sheet-foot')), fig = deep(b).find((e) => e.tagName.toLowerCase() === 'figure');
+  const pb = fig?.parentElement;
+  if (!head || !foot || !fig || !pb) return;
+  const top = (e: HTMLElement): number => readPlace(e).top, inkTop = top(pb) + top(fig), inkEnd = inkTop + readMetric(fig, 'offsetHeight');
+  const shift = (top(foot) - inkEnd - (inkTop - top(head) - readMetric(head, 'offsetHeight'))) / 2;
+  if (!(shift > 2)) return;
+  b.style.setProperty('margin-top', `${pxMm(shift).toFixed(2)}mm`);
+  if (over()) b.style.removeProperty('margin-top'); else sheet.classList.add('plate-page');
 }
 
 /** The article's last paragraph of background ends with the end mark (marks: its shell `data-fin`; a journal closes a feature with a small square): the last such paragraph laid. */

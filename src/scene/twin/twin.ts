@@ -3,7 +3,7 @@
 // no canvas, no pass of its own. Nothing here asks for a frame; the page's scene steps it from its own update.
 import { WebGLRenderTarget, type WebGLRenderer } from 'three';
 import { GeometryUploader, TextureUploader, type TextureRenderer, type UploadRenderer } from '../materials/warm.ts';
-import { VesselData } from '../../engine/vessel-data.ts';
+import { VesselData } from '../../engine/vessel-texture.ts';
 import type { EngineFrame } from '../../engine/hales/host/protocol.d.ts';
 import type { HealthyRef } from '../../engine/store.ts';
 import { fixedSource } from '../model-source.ts';

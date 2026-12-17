@@ -14,7 +14,8 @@ import type { MapGuest } from '../circuit/map-sewn.ts';
 import { LENS_SHARED, LENS_TOKENS } from '../lenses/tokens.copied.ts';
 import type { LookId } from '../palette.ts';
 import { CIRCUIT_ATTRIBUTES, withCircuitAttributes } from '../circuit/geometry.ts';
-import { CASING, RIM_A, RIM_INK, markVesselStencil, shadowStencil, SHADOW, SHADOW_DEPTH, SHADOW_DEPTH_MAP, SHADOW_PX } from './cel-ink.ts';
+import { CASING, RIM_A, RIM_INK, SHADOW, SHADOW_DEPTH, SHADOW_DEPTH_MAP, SHADOW_PX } from './cel-ink.ts';
+import { markVesselStencil, shadowStencil } from './stencil-mark.ts';
 import type { SeamCurve } from './seams.ts';
 import { CEL_STYLE } from '../cel-style.ts';
 import type { CircuitShared } from '../circuit/uniforms.ts';
@@ -23,6 +24,7 @@ import { SKIN_CUT_C_NONE, SKIN_CUT_NONE, SKIN_HIDDEN, SKIN_HOLE_NONE } from './s
 import { GLOW_LAYER } from '../glow.ts';
 import type { BoundsKeeper, Displacement } from '../bounds.ts';
 import { attributeMax, tubeDisplacement } from '../bounds.ts';
+type Pt3 = { x: number; y: number; z: number };
 
 /** Uniforms every vessel shares: the two lens textures held for the crossfade, their stream colours, and the cross-fade itself. */
 export interface LensShared {
@@ -229,7 +231,7 @@ export class VesselObject extends CelObject {
   }
 
   /** A liver branch drawing on with the change (circuit/grow.ts): the points its two courses start from, and how squeezed toward them it is now (0 whole). */
-  setStretchAnchors(body: Vector3, map: Vector3): void { (this.toon.uniforms.circAnchA!.value as Vector3).copy(body); (this.toon.uniforms.circAnchC!.value as Vector3).copy(map); }
+  setStretchAnchors(body: Pt3, map: Pt3): void { (this.toon.uniforms.circAnchA!.value as Vector3).copy(body); (this.toon.uniforms.circAnchC!.value as Vector3).copy(map); }
   setFlat(flat: number): void { this.toon.uniforms.circFlat!.value = flat; }
 
   /** The Circuit rounds this vessel's start and/or end (1 each): the ends no drawn vessel meets. */

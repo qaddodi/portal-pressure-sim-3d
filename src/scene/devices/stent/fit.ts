@@ -4,7 +4,7 @@ import type { Vec3 } from '../../anatomy/vessels.ts';
 import { courseOf, NETWORK_BY_ID } from '../../vessels/network.ts';
 import { REST, coursesOf } from '../../vessels/shape.ts';
 import { smoothJoinsOn } from '../../vessels/join-mode.ts';
-import { buildTubes } from '../../vessels/tubes.ts';
+import { buildTubes } from '../../vessels/tubes-gl.ts';
 
 export interface VesselFit {
   /** the vessel's course, scene units (z at the vessel's own depth) */

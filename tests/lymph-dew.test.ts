@@ -36,7 +36,7 @@ import { GL_PROGRAMS as LOBULE_PROGRAMS, LOBULE_DEW_PX, LOBULE_DROP_MIN_PT, LOBU
   from '../src/scene/lobule/dew.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { DISC_R, inletRadius } from '../src/scene/lobule/widths.ts';
-import { lobClipUniforms } from '../src/scene/lobule/plate.ts';
+import { lobClipUniforms } from '../src/scene/lobule/plate-gl.ts';
 import { block, shaderText } from './shader-text.ts';
 import { CROSSING, CROSSING_HALF_PX, GL_PROGRAMS, LIVER_DEW_PX, LiverWeep, RUNNERS, beadNow, facing, liverDew, meshOutline, trailNow, weepingEdge } from '../src/scene/disease/weep.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';

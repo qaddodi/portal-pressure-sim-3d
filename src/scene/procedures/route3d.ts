@@ -1,7 +1,7 @@
 // A route in the scene: the 2D route (route.ts, the figure's world units) carried by the one linear map of frame2d.ts, with a depth for each sample from the tier of the vessel it runs in, so a
 // device sits exactly where the vessel it travels is and stays registered with it as the figure turns. Lengths stay in figure units (they are the 2D app's: `d` below is a length along the route
 // in those units, `u` is a share), radii and positions are scene units.
-import { Vector3 } from 'three';
+import { Vector3 } from '../math/plain3.ts';
 import { NETWORK_BY_ID, type NetVessel } from '../vessels/network.ts';
 import { REST, coursesOf } from '../vessels/shape.ts';
 import { smoothJoinsOn } from '../vessels/join-mode.ts';
@@ -125,6 +125,9 @@ let liveSettle = LIVE_SETTLE;
 /** For tests: the share the live path settles at (0: the full run, until a pass moves nothing); null restores LIVE_SETTLE. */
 export function setLiveSettle(v: number | null): void { liveSettle = v ?? LIVE_SETTLE; }
 
+/** A vector the caller owns, three's or ours: the route writes into it and hands the same one back. */
+export interface VecOut { x: number; y: number; z: number; set(x: number, y: number, z?: number): unknown }
+
 export interface Route3D {
   route: Route;
   /** one scene point per smoothed route sample, and its depth */
@@ -134,10 +137,10 @@ export interface Route3D {
   /** where the tip stands when `u` of its way is done (u: 0 at the route's `start`, 1 at `free`), as a length */
   tipD(u: number): number;
   /** the scene point at length d, and the unit direction there */
-  point(d: number, out?: Vector3): Vector3;
-  dir(d: number, out?: Vector3): Vector3;
+  point<V extends VecOut = Vector3>(d: number, out?: V): V;
+  dir<V extends VecOut = Vector3>(d: number, out?: V): V;
   /** the scene point at length d ON the vessel's own centreline (the shaft is rounded off it at the corners; a balloon that fills the lumen is not) */
-  centre(d: number, out?: Vector3): Vector3;
+  centre<V extends VecOut = Vector3>(d: number, out?: V): V;
   /** the vessel's lumen radius at d as it is drawn NOW (the nominal radius, the tube's own taper, and the engine's live width: `setLive`), in scene units */
   lumen(d: number): number;
   /** The engine's diameters (per edge, mm) the veins are drawn at (null: as built). Every vessel of the route is drawn at its live width (the vessel shader's rule, live-width.ts), so the device follows it: `point`, `dir`, `lumen` and
@@ -430,15 +433,15 @@ export function route3d(kind: string): Route3D | null {
   const out: Route3D = {
     route: r, z, pos,
     tipD: (u) => r.start + (r.free - r.start) * Math.min(1, Math.max(0, u)),
-    point, centre,
+    point: point as Route3D['point'], centre: centre as Route3D['centre'],
     // the direction is the path's own (a difference across the smoothed samples), so a ring's frame follows the bend the tube is swept through
-    dir(d, o = new Vector3()) {
+    dir: ((d: number, o: Vector3 = new Vector3()) => {
       const e = 2.4, lo = Math.max(0, d - e), hi = Math.min(r.total, d + e);
       if (hi - lo < 1e-6) return o.set(1, 0, 0);
       point(lo, A); point(hi, B);
       o.subVectors(B, A);
       return o.lengthSq() > 1e-12 ? o.normalize() : o.set(1, 0, 0);
-    },
+    }) as Route3D['dir'],
     lumen(d) { routeAt(r, d, pt); return Math.min(pt.r / UNITS_PER_SCENE, drawnAt(d)) * swellAt(d); },
     swellAt, liveVersion: () => version, follow, followVersion: () => followVer,
     setLive(D) {

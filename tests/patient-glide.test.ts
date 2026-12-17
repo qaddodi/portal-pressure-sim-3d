@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { VesselData, EDGE_COUNT, PATIENT_EASE_MS } from '../src/engine/vessel-data.ts';
+import { EDGE_COUNT } from '../src/engine/vessel-data.ts';
+import { VesselData, PATIENT_EASE_MS } from '../src/engine/vessel-texture.ts';
 import { useSwitching, switchBegins, switchLands, switchEnds, SWITCH_WINDOW_MS } from '../src/ui/patients/switching.ts';
 import { sceneSource } from './helpers/scene-source.ts';
 

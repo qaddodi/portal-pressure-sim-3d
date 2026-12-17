@@ -1,0 +1,8 @@
+# circulation figures keep their size
+
+Logged: 17 Dec 2026 1:27 AM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** his ruling, 17 Dec: "figures should take up blank space when there isn't enough text"; a figure is never set smaller to make room for words. In the saved Circulation PDF Fig. 1 (p1) and Fig. 5 (p2) were that: the opening plate shrank Fig. 1 to about 62% (95 mm of 114) to fit the objectives under it (before 2abdf0a0e a 22 mm bleed let the objectives stand beside it), and `shrink()` (notes-pages.ts) took a column figure down to its names' floor, though its doc says a sixth at most.
+**Fix:** `SHRINK_KEEP` (5/6): `shrink()` keeps at least that share of the figure's width (elastic `least`), and the opening plate's stages 0 to 2 skip any size under that share of the figure, so the objectives go beside it in stage 3. The 5 mm paper edge (2abdf0a0e) is untouched. A column laid again as it was (`relay` at its natural height) keeps no limit: with the limit it could not reproduce a width the foot paths (`fitHere`, `footFig`) had set, and dropped Carvedilol's endoscopy picture from the print. Pinned in the journal suite: L9 every figure is printed (it fails on the tree before: landmark-trials 24 in, 23 on the sheets), L10 Circulation's opening figure over 100 mm (95 before, 116 now).
+**To test:** `node --test tests/notes-journal-letter.test.ts` (L9, L10 ok; the blank gate and the TODO rules were red before), `npm run notes-pages -- --talks circulation,hvpg,sites --pages 1-3 --device letter --out <dir>`. Pictures: /mnt/project-files/circulation-regression/round2/. Hvpg now runs 13 pages (12 before): its figures are larger and the words run on.

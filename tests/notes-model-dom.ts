@@ -285,7 +285,9 @@ function chartsOf(d: Deck, algorithms = false): Map<string, string[]> {
 const fpsOf = (d: Deck): Fp[] => d.slides.map(() => new Proxy({}, { get: (_t, k) => (typeof k === 'string' && k !== 'then' ? 12.3 : undefined), has: () => true }) as Fp);
 
 // ---------- laying a talk and measuring its sheets ----------
-export interface Laid { id: string; paper: PaperName; sheets: El[]; blank: number[]; lastFill: number; why: Record<string, number>[] }
+/** The figures and charts under `e` (a picture and its caption, laid or not yet). */
+export const countFigs = (e: El): number => (e.tagName === 'figure' && (e.hasClass('fig') || e.hasClass('pic')) ? 1 : 0) + e.children.reduce((a, k) => a + countFigs(k), 0);
+export interface Laid { id: string; paper: PaperName; sheets: El[]; blank: number[]; lastFill: number; why: Record<string, number>[]; figsIn: number }
 const decks = new Map<string, Deck>();
 /** A talk's notes laid on a paper by the app's page maker, in the model; each sheet's blank share (the last measured down to where the notes end) and how much of its page the last fills. */
 export async function layTalk(id: string, paper: PaperName, algorithms = false): Promise<Laid> {
@@ -295,12 +297,13 @@ export async function layTalk(id: string, paper: PaperName, algorithms = false):
   const html = handoutHTML(d, fpsOf(d), '', chartsOf(d, algorithms), figuresOf(d));
   const full = find(parse(doc, html), 'full')!;
   flatten(full);
+  const figsIn = countFigs(full);
   doc.model = modelOf(box, doc);
   doc.body.append(full);
   paginate(doc as unknown as Document, full as unknown as HTMLElement, { box, head: d.title, label: 'Lecture notes' });
   const sheets = full.children[0]!.children;
   const m = sheets.map((s, i) => measure(s, box, i === sheets.length - 1));
-  return { id, paper, sheets, blank: m.map((x) => x.blank), lastFill: m.at(-1)?.fill ?? 0, why: m.map((x) => x.why) };
+  return { id, paper, sheets, blank: m.map((x) => x.blank), lastFill: m.at(-1)?.fill ?? 0, why: m.map((x) => x.why), figsIn };
 }
 
 /** The blank of one sheet, as a share of its type area (the page inside its margins less its head and foot): columns short of their region, paper beside a plate's figure its words did not

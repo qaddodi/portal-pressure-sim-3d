@@ -5,7 +5,7 @@ import { NETWORK, NETWORK_BY_ID, type NetVessel } from '../vessels/network.ts';
 import { CAPUT_FAN_ID, FAN_FRONT } from '../vessels/feeder-fan.ts';
 import { SEWN_IDS, seamsFor } from '../vessels/seams.ts';
 import { coursesOf, REST, bodyTubularOf } from '../vessels/shape.ts';
-import { buildTubes } from '../vessels/tubes.ts';
+import { buildTubes } from '../vessels/tubes-gl.ts';
 import { smoothJoinsOn, setSmoothJoins } from '../vessels/join-mode.ts';
 import { skinAside } from '../vessels/skin/skin-aside.ts';
 import { SkinSet } from '../vessels/skin/skin-set.ts';

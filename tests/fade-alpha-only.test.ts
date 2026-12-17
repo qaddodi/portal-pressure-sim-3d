@@ -43,7 +43,7 @@ test('the shared premultiplied blend is One / OneMinusSrcAlpha for colour and al
 /** Every file under src/scene that has a fragment shader writing colour x alpha. Each must say how it blends: One factors (or the shared PREMULT_OVER) in the same file. */
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : /\.ts$/.test(p) ? [p] : []; });
 /** A shader file whose material is built in another file. */
-const MATERIAL_IN: Record<string, string> = { 'src/scene/lobule/plate.ts': 'src/scene/micro3d/lobule3d.ts' };
+const MATERIAL_IN: Record<string, string> = { 'src/scene/lobule/plate.ts': 'src/scene/micro3d/lobule3d.ts', 'src/scene/lobule/hepatocytes.ts': 'src/scene/lobule/hepatocyte-plate.ts' };
 const PREMULT_WRITE = /gl_FragColor\s*=\s*(?:vec4\([^;\n]*?\*\s*(?:o|opacity|uOpacity|mapA)\s*,|[a-z]+\s*\*\s*(?:uOpacity|mapA|opacity)\s*;|vec4\([^;\n]*\bkl\.a\b[^;\n]*\)\s*\*\s*opacity)/;
 
 test('every shader that writes colour x alpha is drawn with One factors (no second multiply, no unblended darkening)', () => {

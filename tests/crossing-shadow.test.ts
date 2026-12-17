@@ -166,7 +166,8 @@ test('the band starts at the line the vertex stage really drew: the artery\'s he
 import { MeshBasicMaterial, AlwaysStencilFunc, EqualStencilFunc, ReplaceStencilOp, KeepStencilOp } from 'three';
 import { readFileSync } from 'node:fs';
 import { STENCIL } from '../src/scene/compositor.ts';
-import { VESSEL_STENCIL, markVesselStencil, shadowStencil } from '../src/scene/vessels/cel-ink.ts';
+import { VESSEL_STENCIL } from '../src/scene/vessels/cel-ink.ts';
+import { markVesselStencil, shadowStencil } from '../src/scene/vessels/stencil-mark.ts';
 import { partOf } from '../src/engine/hales/portal/topology.js';
 
 test('the shadow draws only where a vessel surface wrote the vessel bit, and writes nothing', () => {

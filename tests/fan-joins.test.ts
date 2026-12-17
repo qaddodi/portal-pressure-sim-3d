@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { coursesOf, REST } from '../src/scene/vessels/shape.ts';
 import { fanCaps, fanLensRanges } from '../src/scene/vessels/feeder-fan.ts';
-import { buildTubes } from '../src/scene/vessels/tubes.ts';
+import { buildTubes } from '../src/scene/vessels/tubes-gl.ts';
 import { sceneSource } from './helpers/scene-source.ts';
 
 const fanV = NETWORK_BY_ID.get('C3~F:caput')!;

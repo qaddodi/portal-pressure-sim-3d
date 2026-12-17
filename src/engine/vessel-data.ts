@@ -8,14 +8,11 @@
 //   texel a = pressure at the downstream end          (mmHg, eased)
 //
 // The vessel's name is its topology edge id (PV_TRUNK, SMV, SV…); `indexOf(id)` is the mapping from engine to mesh.
-import { DataTexture, FloatType, NearestFilter, RGBAFormat } from 'three';
 import { EDGES, NODES } from './hales/portal/topology.js';
 import type { EngineFrame } from './hales/host/protocol.d.ts';
-import { easeInOutCubic } from '../clock/tween.ts';
-
 import { clock } from '../clock/frame.ts';
 import { cappedShuntIds, drawnShuntD } from './shunt-source.ts';
-import { drawnDiameterIds, drawnDiameterVersion, drawnWidthD, hasDrawnDiameters } from './tract-override.ts';
+import { drawnDiameterIds, drawnWidthD, hasDrawnDiameters } from './tract-override.ts';
 
 // The ends the app reads an engine edge between. The engine models the lobes' arterial plexus (PBP_R, PBP_L, engine topology ARTERIAL_PLEXUS) inside the hepatic
 // artery's bed: the lobar artery runs into it, and the plexus feeds the sinusoids and the diffuse arterioportal shunt. The app reads the plexus collapsed, as the
@@ -86,67 +83,6 @@ export function fillVesselData(f: Pick<EngineFrame, 'Pf' | 'Qf' | 'D'>, out: Flo
   for (let i = 0; i < EDGE_COUNT; i++) if (!going.has(i) && out[i * 4 + 2]! > 0) lastOpenD[i] = out[i * 4 + 2]!;
   for (const [id, e] of embolWidthIds()) { const k = indexById.get(id); if (k !== undefined) out[k * 4 + 2] = embolDrawnD(out[k * 4 + 2]!, lastOpenD[k]!, e); }
   return out;
-}
-
-/** How long what is drawn takes to travel from the old patient's numbers to the new one's (the 2D app's surface time). */
-export const PATIENT_EASE_MS = 420;
-const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/** The texture the scene's materials sample. Created once; `update` is called from the clock's engine phase.
- *  The model's numbers are never blended (a new patient's first frame is a `jump`: nothing the model reports blends across it). What is DRAWN does: the texture holds the display's copy,
- *  which glides from the old patient's numbers to the new one's (pressure, flow, width) over PATIENT_EASE_MS while the model's own are already the new patient's. */
-export class VesselData {
-  readonly data = new Float32Array(EDGE_COUNT * 4);
-  readonly texture = new DataTexture(this.data, TEXTURE_WIDTH, 1, RGBAFormat, FloatType);
-  private readonly target = new Float32Array(EDGE_COUNT * 4);
-  private readonly from = new Float32Array(EDGE_COUNT * 4);
-  private seen = -1;
-  private ovSeen = 0;
-  private ovOn = false;
-  private last: EngineFrame | null = null;
-  private had = false;
-  private t0 = 0;
-  private gliding = false;
-  private wasMorphing = false;
-  /** Whether the last `update` took a newer frame (the scene's other layers then read it too), as opposed to only stepping the glide. */
-  fresh = false;
-  constructor() {
-    this.texture.minFilter = NearestFilter; this.texture.magFilter = NearestFilter;
-    this.texture.generateMipmaps = false; this.texture.needsUpdate = true;
-  }
-  /** True while the drawn numbers are still travelling to the new patient's (the clock goes on asking for frames). */
-  get easing(): boolean { return this.gliding; }
-  /** Adopt a frame if it is newer than the one already in the texture, and step the glide. Returns whether the texture changed. */
-  update(frame: EngineFrame | null, version: number, now: number = clock.now()): boolean {
-    this.fresh = false;
-    let changed = false;
-    // (a drawn diameter moved: the width is refilled from the same frame; the scene is told only when a vessel comes or goes, since its presence is the one thing that needs more than the texture)
-    const ov = drawnDiameterVersion() + embolWidthVersion() * 4096, ovMoved = ov !== this.ovSeen && !!frame;
-    if (frame) this.last = frame;
-    if (frame && (version !== this.seen || ovMoved)) {
-      const newer = version !== this.seen, on = hasDrawnDiameters();
-      this.seen = version; this.ovSeen = ov; changed = true;
-      if (newer || on !== this.ovOn) this.fresh = true;
-      this.ovOn = on;
-      fillVesselData(frame, this.target);
-      // (a slide's change of patient lands as it ends: the vessels the blend could not carry on the way, a collateral's width among them, take their landed width in that one frame, so it is
-      // glided like the change itself, never a snap: measured in node, a collateral 1.37 to 1.97 mm in one frame, tests/vessel-data-landing.test.ts)
-      const landing = this.wasMorphing && !frame.morphing;
-      if (newer) this.wasMorphing = !!frame.morphing;
-      if (newer && (frame.jump || landing) && this.had && !reduced()) { this.from.set(this.data); this.t0 = now; this.gliding = true; }
-      else if (!this.gliding) this.data.set(this.target);
-      this.had = true;
-    }
-    if (this.gliding) {
-      const k = Math.min(1, Math.max(0, (now - this.t0) / PATIENT_EASE_MS)), e = easeInOutCubic(k);
-      for (let i = 0; i < this.data.length; i++) this.data[i] = this.from[i]! + (this.target[i]! - this.from[i]!) * e;
-      if (k >= 1) this.gliding = false;
-      changed = true;
-    }
-    if (changed) this.texture.needsUpdate = true;
-    return changed;
-  }
-  dispose() { this.texture.dispose(); }
 }
 
 // How wide an EMBOLIZED vessel is drawn while it thins (docs/approved/embolized-vessel.md). The model closes an occluded collateral at once; what is drawn eases from the width it had to the thinnest

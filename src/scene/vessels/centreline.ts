@@ -1,7 +1,7 @@
 // One accessor for a vessel's drawn centreline and radius, for anything that must lie IN a vessel: the HVPG wedge column and balloon, a catheter, a probe, a highlight (Mohammad, 20 Nov: "the yellow orange column that highlights the
 // vein is not highlighting the vein, it goes out of the vein downwards": it was drawn from the vein's old 2D geometry, and the veins were rebuilt as one tube each). It is the same course and the same radius the tube is built from
 // (shape.ts coursesOf, tubes.ts radiusAtU), at the shape the vessel has now, so it cannot disagree with what is drawn.
-import { CatmullRomCurve3, Vector3 } from 'three';
+import { CatmullRomCurve3, Vector3 } from '../math/plain3.ts';
 import { NETWORK_BY_ID } from './network.ts';
 import { REST, coursesOf, type ShapeState } from './shape.ts';
 import { radiusAtU } from './tubes.ts';
