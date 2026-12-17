@@ -18,6 +18,8 @@ import { ScopeRing } from './scope-ring.ts';
 import { EmbolMarks } from './embol-marks.ts';
 import { varixWale } from '../vessels/varix-bead.copied.js';
 import { ClotLayer, clotPrepareJobs } from './clots.ts';
+import { meshEdgeSteps } from './liver-edge.ts';
+import { stepsOf } from '../prepare.ts';
 import { bloodColour } from './paint.ts';
 import { Eased, FluidFollow } from './follow.ts';
 import { StrandLayer } from './strands.ts';
@@ -91,8 +93,11 @@ export class DiseaseLayer {
   applyLook(look: LookId, p: Palette): void {
     this.organs.applyLook(p); this.organs.setBlood(bloodColour()); this.clots.applyLook(look, p); this.strands.applyLook(p, look); this.bleed.applyLook(look, p); this.landmarks.applyLook(look); this.scopeRing.applyLook(look); this.embolMarks.applyLook(look); this.ascites.applyLook(look); this.weep.applyLook(look); this.moving = true;
   }
-  /** What the layer makes ahead in the quiet background (scene/prepare.ts): the hepatic veins' wall data, so the first clot on a vein reads it made. */
-  prepareJobs(): [string, () => boolean | void][] { return clotPrepareJobs(); }
+  /**
+   * What the layer makes ahead in the quiet background (scene/prepare.ts): the hepatic veins' wall data, so the first clot on a vein reads it made, and the liver's lower edge, which the
+   * first ascites read in its frame. Each is safe to run when its first ask made it.
+   */
+  prepareJobs(): [string, () => boolean | void][] { return [...clotPrepareJobs(), ['liver edge', stepsOf(meshEdgeSteps)]]; }
   setPhone(phone: boolean): void { this.organs.setPhone(phone); this.clots.setPhone(phone); this.strands.setPhone(phone); this.moving = true; }
 
   /** The newest model state. `params` are the patient's parameters (null until the first preset loads); `healthyP` the healthy node pressures. */

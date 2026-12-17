@@ -56,7 +56,7 @@
  },
  "tests/frame-cost-walk.test.ts": {
   "owner": "Fix red app tests (thread)",
-  "why": "Two parts left (17 Dec, after the clot fix: the Budd-Chiari patient's three clots no longer read the cava's wall in one frame, 37 ms to about 0 with the background made first, and the cava axis is kept). The background-made-first walk passed in one full run and sits 2 to 3 ms over its camera ceiling (50 against 47.8) in another; the background-not-run walk is over on `camera: scene disease: fluid` (the first ascites in a cirr-decomp engine frame: liverEdgeTable 10 ms, gutEdges 8 ms, the hull laid 12 ms; the camera total 68 to 80 against 47). The whole test takes 6.5 minutes alone, past the gate's 150 s per-file budget, so the gate names it NOT RUN. Needs its own thread for the ascites build.",
+  "why": "Not green yet (17 Dec, after the clot and liver-edge fixes: the Budd-Chiari clots and the liver's lower edge are now made ahead in the quiet background, in steps under the 4 ms cap). Left: the ascites hull is laid whole on every frame its level changes (HullLayout.lay: 8 to 13 ms in node, the slice table and the nearest-wall distance of every vertex), so a cirr-decomp engine frame is camera 50 ms against the 47.8 ceiling in the walk with the background made first, and 68 to 80 ms in the walk without it. The ceilings are not raised. The whole test takes 6.5 minutes alone, past the gate's 150 s per-file budget, so the gate names it NOT RUN. Needs the hull's lay cut (cache the slice table per cavity outline, lay a share of the columns a frame), which changes how the pool eases: a decision for the ascites owner.",
   "since": "2026-12-16",
   "expires": "2026-12-23"
  },

@@ -57,7 +57,12 @@ export function InteractControls({ slide, deck }: { slide: Slide; deck: Deck }) 
         </div>
       ) : null}
       {/* (a paper's numbers drawn: the axis stands empty while the room is asked and fills once it has answered, in this one place, so the card keeps its size) */}
-      {study?.draw && c.kind === 'choose' ? <StudyScale draw={study.draw} done={!!done} options={c.options.map((o) => o.text)} /> : null}
+      {study?.draw && c.kind === 'choose' ? (
+        <div className="pz-study-side">
+          <StudyScale draw={study.draw} done={!!done} options={c.options.map((o) => o.text)} />
+          <p className="pz-study-method pz-study-foot" aria-hidden="true"><span className="pz-study-cap">Counted</span>{study.counted}</p>
+        </div>
+      ) : null}
       <div className="pz-int-stack">
         <div className="pz-int-ask" aria-hidden={done ? true : undefined} inert={done || undefined}>
           {/* (what the paper counted, while the room chooses; the verdict takes its place, so the card does not change size) */}

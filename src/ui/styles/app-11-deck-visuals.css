@@ -543,11 +543,13 @@ body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
 .pz-study-title { margin: 0 -.7em; line-height: 1.2; font-weight: 500; color: var(--text-3); }
 .pz-study-plot { position: relative; padding-top: .4em; }
 .pz-study-scale[data-mark] .pz-study-plot { padding-top: 1.7em; }
-.pz-study-row { margin-bottom: .4em; transition: opacity var(--d-small) var(--ease); }
+.pz-study-row { margin-bottom: .4em; }
+.pz-study-rl, .pz-study-spread, .pz-study-mean { transition: opacity var(--d-small) var(--ease); }
 .pz-study-rl { margin: 0 0 .15em; line-height: 1.2; margin-left: min(var(--p, 0%), calc(100% - 15em)); font-weight: 400; white-space: nowrap; }
 .pz-study-rl b { font-weight: 600; color: var(--text); transition: opacity var(--d-small) var(--ease); }
 .pz-study-row[data-lead] .pz-study-rl b { color: var(--accent-ink, var(--accent)); }
 .pz-study-track { position: relative; height: .75em; }
+.pz-study-scale[data-kind="mean"] .pz-study-track::before { content: ''; position: absolute; inset-inline: 0; top: 50%; height: 1px; background: color-mix(in srgb, var(--text) 10%, transparent); }
 .pz-study-scale[data-kind="share"] .pz-study-track { height: .65em; border-radius: var(--r-inner); background: color-mix(in srgb, var(--text) 9%, transparent); }
 .pz-study-fill { position: absolute; inset-block: 0; left: 0; width: var(--w); border-radius: var(--r-inner); background: color-mix(in srgb, var(--text-3) 42%, transparent); transition: opacity var(--d-surface) var(--ease); }
 .pz-study-row[data-lead] .pz-study-fill { background: color-mix(in srgb, var(--accent) 85%, transparent); }
@@ -561,21 +563,34 @@ body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
 .pz-study-axis { position: relative; height: 1.5em; margin-top: .1em; border-top: 2px solid color-mix(in srgb, var(--text) 16%, transparent); }
 .pz-study-axis span { position: absolute; left: var(--p); top: .3em; translate: -50% 0; font: 500 var(--t-cap)/1.2 var(--font-ui); color: var(--text-3); }
 /* asked: the axis stands empty (a mean axis lettered where the answers fall); answered: the numbers fade in, the letters out */
-.pz-study-scale:not([data-done])[data-kind="mean"] .pz-study-row, .pz-study-scale:not([data-done]) .pz-study-cut, .pz-study-scale:not([data-done]) .pz-study-cutn { opacity: 0; }
+.pz-study-scale:not([data-done])[data-kind="mean"] :is(.pz-study-rl, .pz-study-spread, .pz-study-mean), .pz-study-scale:not([data-done]) .pz-study-cut, .pz-study-scale:not([data-done]) .pz-study-cutn { opacity: 0; }
 .pz-study-scale:not([data-done])[data-kind="share"] .pz-study-fill, .pz-study-scale:not([data-done])[data-kind="share"] .pz-study-rl b { opacity: 0; }
 .pz-study-scale[data-done] .pz-study-let { opacity: 0; }
 .pz-study-result[data-with-draw] { display: none; }
 /* a card that does not fit its room (CaseCard measures it, `data-tight`) keeps the large numbers and drops the axis: the card must fit, and text never shrinks */
 /* (CaseCard decides `data-tight` in a layout effect, before the card is painted, and again when the screen changes size; each part carries the card's opacity ease) */
-.pz-study-scale, .pz-study-split, .pz-study-groups, .pz-study-result { transition: opacity var(--d-small) var(--ease); }
+.pz-study-scale, .pz-study-split, .pz-study-groups, .pz-study-result, .pz-study-ask { transition: opacity var(--d-small) var(--ease); }
 .pz-study-card[data-tight] .pz-study-scale { display: none; }
 .pz-study-card[data-tight] .pz-study-split, .pz-study-card[data-tight] .pz-study-groups { display: none; }
 .pz-study-card[data-tight] { grid-template-areas: 'src' 'cohort' 'q' 'opts' 'slot'; }
 .pz-study-card[data-tight] .pz-study-result[data-with-draw] { display: flex; }
+/* step two: the spacing closes up (the words keep their size) */
+.pz-study-card[data-tight="compact"] .pz-study-ask, .pz-study-card[data-tight="brief"] .pz-study-ask { margin-top: var(--sp-2); }
+.pz-case .pz-study-card[data-tight="compact"] .pz-case-p[data-study], .pz-case .pz-study-card[data-tight="brief"] .pz-case-p[data-study] { margin-top: var(--sp-3); }
+.pz-case .pz-study-card[data-tight="compact"] .pz-int .pz-ab.pz-int-opts, .pz-case .pz-study-card[data-tight="brief"] .pz-int .pz-ab.pz-int-opts { margin-top: var(--sp-2); }
+.pz-study-card[data-tight="compact"] .pz-int-stack, .pz-study-card[data-tight="brief"] .pz-int-stack { margin-top: var(--sp-2); }
+/* step three: the people's sentence goes */
+.pz-study-card[data-tight="brief"] .pz-study-ask { display: none; }
+/* the method line beside the scale: only on a wide card, where the second column would stand empty while asked; the one under the answers gives way to it */
+.pz-study-method { display: none; }
+.pz-study-side { display: contents; }
 @container (min-width: 640px) {
   .pz-study-card[data-draw] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--sp-12); grid-template-areas: 'src cohort' 'q scale' 'opts scale' 'slot scale'; }
+  .pz-study-card[data-draw]:not([data-tight]) .pz-study-side { display: block; grid-area: scale; align-self: start; margin-top: var(--sp-6); }
+  .pz-study-card[data-draw]:not([data-tight]) .pz-study-method { display: block; margin: var(--sp-6) 0 0 .7em; }
+  .pz-study-card[data-draw]:not([data-tight]) .pz-int-ask .pz-study-foot { opacity: 0; }
   .pz-study-card[data-draw] .pz-study-ask { margin-top: 0; }
-  .pz-study-card[data-draw] .pz-study-scale { align-self: start; margin-top: var(--sp-6); }
+  .pz-study-card[data-draw] .pz-study-scale { margin-top: 0; }
 }
 /* The reveal of a paper that gives its numbers (11 Dec, his pick A: the numbers lead): what was counted, then the numbers large side by side, the first one in the accent. Drawn in the reveal's own cell, so the
    card keeps its size when the room answers. */
