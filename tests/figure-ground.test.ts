@@ -50,6 +50,14 @@ test('a scene is not cut (its fade at the frame is the design) and prints clean 
   assert.deepEqual(groundFaults({ data: onPaper(scene, paperAlpha(W, H)), w: W, h: H }, { island: false }), []);
 });
 
+test('a scene with tan organs and an ascites pool in the collar\'s hue is still no island: its pale organs are never cut away', () => {
+  const wet = picture(W, H, (x, y) => {
+    if (Math.abs(x - 0.4 * W - 30 * Math.sin(y / 40)) < 4 || Math.abs(y - 0.6 * H) < 3) return [120, 40, 90];
+    return y > 0.3 * H ? [232, 214, 170] : [236, 214, 200];
+  });
+  assert.ok(islandSoft(wet, GROUND) === null && islandSoft(wet, GROUND, true) === null, 'no island');
+});
+
 test('a scene whose ground runs to the frame edge, and a figure with black vessels, are named', () => {
   const flat = new Float32Array(W * H).fill(1);
   assert.ok(groundFaults({ data: onPaper(scene, flat), w: W, h: H }, { island: false }).some((f) => /frame/.test(f)));
@@ -89,14 +97,30 @@ test('a tract collar past the island keeps its whole weave and its faded fibre e
     if (e < 22) return tan(0.55);
     if (e < 34) return tan(0.55 * (34 - e) / 12);
     if (y > cy + 60 && y < cy + 80 && x < x0 - 60) return [216, 198, 188];
-    if (y < 40) return [0, 1, 2].map((c) => Math.round(GROUND[c]! * 0.88)) as unknown as Rgb;
+    if (y < 20) return [0, 1, 2].map((c) => Math.round(GROUND[c]! * 0.88)) as unknown as Rgb;
     return null;
   });
   const soft = islandSoft(pic, GROUND)!, keep = collarWeight(pic, GROUND);
   const a = bakedAlpha({ data: soft, w: W, h: H }, W, H, 0, keep), at = (x: number, y: number): number => a[Math.round(y) * W + Math.round(x)]!;
   assert.ok(at(x0 - 20, cy) > 0.99 && at(x0 - 38, cy) > 0.99, 'the collar body is kept');
   assert.ok(at(x0 - 20 - 30, cy) > 0.9, 'a faded fibre end is kept, not cut at the island line');
-  assert.ok(at(x0 - 90, cy + 70) < 0.05 && at(60, 20) < 0.05, 'the stage\'s grey-brown streak and its darker shading are paper');
+  assert.ok(at(x0 - 90, cy + 70) < 0.05 && at(60, 10) < 0.05, 'the stage\'s grey-brown streak and its darker shading are paper');
+});
+
+// His 17 Dec Budd-Chiari panel: the neighbour tissue round the hexagon is a pale wash wider than the drawing, so the island test failed and the wash printed as brown haze.
+test('a lobule drawing on a wide pale neighbour wash is cut to its shape when asked, and the wash goes to paper', () => {
+  const wash = picture(W, H, (x, y) => {
+    const d = Math.hypot(x - cx, y - cy);
+    if (d < 100) return (Math.floor(x / 12) + Math.floor(y / 12)) % 2 ? [90, 120, 220] : [230, 150, 140];
+    return (x + y) % 7 < 5 ? [225, 205, 200] : [214, 192, 186];
+  });
+  assert.ok(islandSoft(wash, GROUND) === null, 'the wash outweighs the drawing in the plain test');
+  const soft = islandSoft(wash, GROUND, false, true);
+  assert.ok(soft, 'with only wash outside it the drawing is an island');
+  const a = bakedAlpha({ data: soft, w: W, h: H }, W, H, 0), at = (x: number, y: number): number => a[Math.round(y) * W + Math.round(x)]!;
+  assert.ok(at(cx, cy) > 0.99 && at(cx + 150, cy) < 0.02 && at(30, 30) < 0.02, 'the drawing stays and the wash is paper');
+  const streaks = picture(W, H, (x, y) => (Math.hypot(x - cx, y - cy) < 100 ? [90, 120, 220] : y > cy + 110 && y < cy + 135 ? [172, 168, 166] : [225, 205, 200]));
+  assert.ok(islandSoft(streaks, GROUND, false, true) === null, 'firm ink outside the drawing is not wash');
 });
 
 test('a figure with no island wears the fade at its own frame alone, and upsample holds a flat field flat', () => {

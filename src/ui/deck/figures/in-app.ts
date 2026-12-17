@@ -105,7 +105,7 @@ function bodied(grid: Uint8Array, px: { w: number; h: number }, wrap: Wrap | nul
   const b = wrap?.body ?? wrap?.soft;
   return b ? inkWithBody(grid, px.w, px.h, b.data, b.w, b.h) : grid;
 }
-function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], id: string, feather?: number): Wrap | null {
+function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], id: string, feather?: number, wash = false): Wrap | null {
   const w = GRID_W, h = Math.max(8, Math.round((out.height * w) / out.width));
   const small = Object.assign(document.createElement('canvas'), { width: w, height: h });
   try {
@@ -122,10 +122,10 @@ function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], 
     const stain = plate && big ? stainCut(big) : null;
     if (plate && !stain) { const box = Array.from({ length: ROWS }, () => 1); return { id, mask: '', rows: box, left: box, plate: true }; }
     // (a drawing standing as one island on the ground is cut to its own shape, at ISLAND_W cells: no wash, glow or streak of the stage's ground round it; its outline is that shape)
-    const soft = stain ? stain.soft : big ? islandSoft(big, rgb) : null;
+    const soft = stain ? stain.soft : big ? islandSoft(big, rgb, false, wash) : null;
     if (big && soft) {
       // (the shape the words keep clear of holds the tract's collar too: the picture's own cut, `soft`, does not, so the collar is never cut by it)
-      const body = stain ? soft : islandSoft(big, rgb, true) ?? soft;
+      const body = stain ? soft : islandSoft(big, rgb, true, wash) ?? soft;
       const cut = edged(body, big.w, big.h, feather), rows = wrapRows(cut, big.w, big.h, names), left = wrapRowsLeft(cut, big.w, big.h, names);
       if (rows.some((v) => v > 0)) {
         const size = { w: big.w, h: big.h };
@@ -221,7 +221,7 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
     if (cut) { free(out); out = cut.out; room = cut.room; feather = WHOLE_FEATHER; } else if (quality === MICRO_QUALITY) feather = MICRO_FEATHER;
     await nextTask();
     // (the wrap design: the picture's alpha and outline, from the picture before it is encoded; the names count as part of the figure's outline)
-    const wrap = wrapOf(out, ground, nameRects(items, room), id, feather);
+    const wrap = wrapOf(out, ground, nameRects(items, room), id, feather, view === 'lobule' && !sceneApi.lobuleUnitDrawn);
     await nextTask();
     // (then the print copy's ground turned to paper white, so the fade softens only the drawing's cut edges: critique rec 8; the alpha above was read from the picture as drawn)
     if (wrap && !wrap.plate) { paperPicture(out, ground, wrap); await nextTask(); }
