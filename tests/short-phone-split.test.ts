@@ -13,7 +13,7 @@ import { trialOf } from '../src/ui/charts/trial/model.ts';
 const uncut = async (id: string) => expandTalksIn(await (({ ...AG_LOADERS, ...HP_LOADERS, ...RW_LOADERS } as Record<string, () => Promise<unknown>>)[id]!() as Promise<CopiedDeck>));
 const short = { ...SPLIT_PAGES, ...SHORT_PHONE_PAGES };
 
-test('a tall screen keeps today\'s cuts; the short phone adds exactly the extra ten, none of them cut into fewer there than on a tall screen', () => {
+test('a tall screen keeps today\'s cuts; the short phone adds exactly the extra eleven, none of them cut into fewer there than on a tall screen', () => {
   assert.equal(SHORT_PHONE_H, 800);
   assert.deepEqual(splitPages(), SPLIT_PAGES, 'no window in node: the tall table');
   for (const [k, n] of Object.entries(SHORT_PHONE_PAGES)) assert.ok(n > (SPLIT_PAGES[k] ?? 1), `${k} is cut more on a short phone`);
@@ -26,7 +26,8 @@ test('a tall screen keeps today\'s cuts; the short phone adds exactly the extra 
   assert.equal(splitExtra('varices', short) - splitExtra('varices', SPLIT_PAGES), 1, 'Varices 8: one trial a slide');
   assert.equal(splitExtra('ascites', short) - splitExtra('ascites', SPLIT_PAGES), 2, 'Ascites 11 (the protein walls): one sentence a slide, three slides');
   assert.equal(splitExtra('gastric-varices', short) - splitExtra('gastric-varices', SPLIT_PAGES), 1, 'Gastric varices summary: the words first, then its four parts');
-  assert.equal(Object.keys(SHORT_PHONE_PAGES).length, 10);
+  assert.equal(splitExtra('cause-treated', short) - splitExtra('cause-treated', SPLIT_PAGES), 1, 'the four patients on one chart: its two sentences over two slides');
+  assert.equal(Object.keys(SHORT_PHONE_PAGES).length, 11);
 });
 
 test('a chart cut for a phone draws its own part: the walls one panel a part, the ladders three cases with the first on both (17 Dec: a chart panel never zooms its words)', async () => {
@@ -68,7 +69,7 @@ test('each extra cut shows every row once across its two slides, keeps the words
       if (own) parts.forEach((p, i) => assert.deepEqual(p.tool, own[i], `${key}: part ${i + 1} has its own card`));
       else for (const p of parts) assert.deepEqual(p.tool, was.tool, `${key}: the data card stands on both`);
     }
-    assert.equal(parts[0]!.title, SPLIT_TITLES[`${deckId}/${id}`] ?? was.title);
+    assert.equal(parts[0]!.title, SHORT_PHONE_TITLES[key] ?? SPLIT_TITLES[`${deckId}/${id}`] ?? was.title);   // (a first part may carry a shorter title of its own)
     for (let i = 1; i < n; i++) {
       assert.equal(parts[i]!.title, SHORT_PHONE_TITLES[`${deckId}/${partId(id, i)}`], `${key}: part ${i + 1} has its own title`);
       assert.notEqual(parts[i]!.title, was.title);
@@ -76,7 +77,7 @@ test('each extra cut shows every row once across its two slides, keeps the words
     if (tallN === 1) assert.equal(partBaseOf(deckId, partId(id, n - 1)), null, 'a tall screen does not know the part');
   }
   const wanted = Object.entries(SHORT_PHONE_PAGES).filter(([k]) => !SHORT_PHONE_WORDS_FIRST.has(k)).flatMap(([k, n]) => Array.from({ length: n - 1 }, (_, i) => `${k}-${i + 2}`));
-  assert.deepEqual(Object.keys(SHORT_PHONE_TITLES).filter((k) => !k.startsWith('gastric-varices/summary')).sort(), wanted.sort());
+  assert.deepEqual(Object.keys(SHORT_PHONE_TITLES).filter((k) => !k.startsWith('gastric-varices/summary') && !(k in SHORT_PHONE_PAGES)).sort(), wanted.sort());
 });
 
 test('Varices 8 on a short phone is one trial a slide: each part names a trial the pair held, in the pair\'s order, and the tall screen keeps the pair', async () => {

@@ -131,7 +131,9 @@ const LO = 2, HI = 16;
 
 /** The geometry for a card W px wide (the height follows from it): the chart's frame and scales, the words on it, and the key. Units are px; f is the type size.
  *  ser: the series, or null (the frame alone). foot: the small print, a list of sentences, under the chart (a phone: under the key). */
-export function layout(W, ser, foot = [], need = null) {
+/** The least a phone's plot is drawn (px) where its card has no more room. */
+export const PLOT_MIN = 150;
+export function layout(W, ser, foot = [], need = null, maxH = 0) {
   const phone = W < PHONE_W;
   const f = phone ? 12 : clamp(Math.round(W / 66 * 2) / 2, 12, 15.5), lh = 1.34 * f;
   const cap = 1.7 * f, foot_h = 2.1 * f, r = Math.max(3.5, 0.3 * f);
@@ -146,9 +148,12 @@ export function layout(W, ser, foot = [], need = null) {
   const noteLines = (px) => foot.flatMap((t) => wrap(t, px, f)), nlh = 1.3 * f;
   if (phone) {
     plotW = W; chartH = clamp(Math.round(0.74 * W), 230, 310);
-    const lines = noteLines(W - 0.4 * f), y0 = chartH + 1.0 * f + krows * blockH + (krows - 1) * 0.9 * f + 0.5 * f;
+    const lines = noteLines(W - 0.4 * f), below = 1.0 * f + krows * blockH + (krows - 1) * 0.9 * f + 0.5 * f, tall = (ch) => Math.round(ch + below + lines.length * nlh + 0.3 * f);
+    // (a card with less room than the chart's own height draws the plot lower, never under PLOT_MIN: the words and the key keep their sizes, 17 Dec)
+    if (maxH > 0 && tall(chartH) > maxH) chartH = Math.max(PLOT_MIN, chartH - (tall(chartH) - maxH));
+    const y0 = chartH + below;
     note = { x: 0.2 * f, y: y0, lines, lh: nlh };
-    H = Math.round(y0 + lines.length * nlh + 0.3 * f);
+    H = tall(chartH);
   } else {
     const KW = 17.4 * f, gap = 1.6 * f;
     plotW = W - KW - gap;
