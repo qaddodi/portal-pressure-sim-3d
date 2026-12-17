@@ -1,7 +1,5 @@
-// A deterministic run a test needs and that no change to its inputs can alter, kept on disk and read back by the next process: the engine plays the same courses and presses the same buttons whoever asks
-// (tests/histories.test.ts, tests/same-change-same-state.test.ts). The key is the sha256 of the files the run imports (scripts/bake-sig.mjs, the bake's own walk) with the lock file and the node version,
-// so any change to the engine, the app code or the data it reads is a miss and the run happens live as before. A value is kept only when it reads back deep-strict-equal to what was made (typed arrays by
-// their bytes, NaN and -0 kept), so a memo can never hand a test something other than the run. `PPS_NO_MEMO=1` runs everything live.
+// Keeps a deterministic run on disk for the next process, keyed on the sha256 of the files it imports (scripts/bake-sig.mjs), the lock file, the node version and a salt for what no import names: any change is a miss and it runs live.
+// A value is kept only when it reads back deep-strict-equal to what was made (typed arrays by bytes, NaN and -0 kept); `PPS_NO_MEMO=1` runs everything live.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';

@@ -1,5 +1,5 @@
-// The state each compare button of a deck gives (src/ui/debug/export/lecture.ts buttonStates): an engine run for every button of every slide, the same for every test that asks about the deck, so it is made once for the same engine, code and words
-// (disk-memo.ts). `want` filters as buttonStates does: a button it leaves out has no state.
+// The state each compare button of a deck gives (lecture.ts buttonStates, an engine run per button) is the same for every test, so it is made once for the same engine, code and words (disk-memo.ts).
+// `want` filters as buttonStates does: a button it leaves out has no state.
 import { createHash } from 'node:crypto';
 import { buttonStates, type ButtonState } from '../src/ui/debug/export/lecture.ts';
 import { memoAsync } from './disk-memo.ts';

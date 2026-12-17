@@ -1,6 +1,5 @@
-// The engine's own state at each slide, in node, by the host's `sequence` (no browser). One chain for the same steps, kept for the next ask and run again only for a later slide. The chain of a talk that has a baked chart file is READ from it
-// (the same run, made once at bake time with every digit kept, store.ts encodeResults, found by the chain's own signature, so words that changed since the bake are run live): a test process that walked 40 talks used to run them all again
-// (8 minutes of CPU each, in 34 files; tests/helpers-deck-chain.ts and the tests that ask for one deck's state at a slide use this).
+// The engine's result at each slide of any slide list, run once per chain and, when the talk has a baked chart file, READ from it (the same run, every digit kept, store.ts encodeResults; found by chain signature).
+// Words changed since the bake run live; proved digit for digit equal to a live run.
 import { createCore } from '../src/engine/hales/host/worker-core.js';
 import { chainOf, sequencer } from '../src/decks/hp/numbers.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';
