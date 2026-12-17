@@ -43,21 +43,25 @@ export function ladderCut(excess: number, sk: number, ccH: number): number {
  *  the card then stood at that height, held the cut for good and judged the next pass against itself
  *  (Sites 11, 1851 x 1153: the card 668 px of 1008 and every chart 2.6 wide to 1 high, drawn 1.7 to 1).
  *  Reads at no cut, then writes: one pass, no net change in the layout it leaves. Returns the cut (px) written, null where no chart is drawn (a phone's strip). */
-export function fitLadderRoom(grid: HTMLElement, room: number): number | null {
+export function fitLadderRoom(grid: HTMLElement, room: number, grow = false): number | null {
   const ccs = [...grid.querySelectorAll<HTMLElement>(':scope > .pz-cell > .pz-cc')].filter((c) => readMetric(c, 'offsetHeight') > 0);
   if (!ccs.length) return fitStripGap(grid);
   if (grid.style.getPropertyValue('--lad-cut')) grid.style.removeProperty('--lad-cut');
+  if (grid.style.getPropertyValue('--lad-grow')) grid.style.removeProperty('--lad-grow');
   const g = readRect(grid), z = readMetric(grid, 'offsetHeight') > 0 && g.height > 0 ? g.height / readMetric(grid, 'offsetHeight') : 1;
   const panel = grid.closest<HTMLElement>('.pz-panel');
   const pr = panel ? readRect(panel) : undefined, padB = panel ? parseFloat(readStyle(panel).paddingBottom) || 0 : 0;
   // (the card's room: its top plus the tallest it may be, in the screen's px (its scale from its own box), less its foot padding)
   const ph = panel ? readMetric(panel, 'offsetHeight') : 0, ps = pr && ph > 0 ? pr.height / ph : 1;
   const pbot = panel && pr ? pr.top + (room - padB) * ps : Infinity;
-  let excess = 0, sk = 1, ccH = 0;
+  let excess = 0, sk = 1, ccH = 0, lowest = 0;
+  const rowTops = new Set<number>();
   for (const cc of ccs) {
     const cell = cc.parentElement as HTMLElement, cr = readRect(cell), br = readRect(cc);
     const own = br.bottom - (cr.bottom - (parseFloat(readStyle(cell).paddingBottom) || 0) * z);
     const held = cr.bottom - pbot;
+    lowest = Math.max(lowest, cr.bottom);
+    rowTops.add(Math.round(cr.top));
     const e = Math.max(own, held) / z;
     if (e > excess) {
       excess = e; ccH = br.height / z;
@@ -66,7 +70,27 @@ export function fitLadderRoom(grid: HTMLElement, room: number): number | null {
   }
   const cut = ladderCut(excess, sk, ccH || readMetric(ccs[0], 'offsetHeight'));
   if (cut > 0) grid.style.setProperty('--lad-cut', `${cut.toFixed(2)}px`);
+  else if (grow && pr) {
+    // (spare = room less the content's height at no grow: the card's own height is held from the last measure)
+    const c0 = ccs[0]!, num = (k: string) => parseFloat(c0.style.getPropertyValue(k)) || 1;
+    const spare = (room * ps - (lowest - pr.top) - padB * ps) / z;
+    const up = ladderGrow(spare, rowTops.size, num('--lad-s') * num('--lad-k'), readRect(c0).height / z);
+    if (up > 0) grid.style.setProperty('--lad-grow', `${up.toFixed(2)}px`);
+    return -up;
+  }
   return cut;
+}
+
+/** The most a chart may be drawn taller than its own formula (a share of its height): the plot keeps the instrument's look, only roomier. */
+export const LADDER_GROW_MAX = 0.3;
+/** The least a card keeps clear of its foot when the charts take its spare room (px): a rounding never pushes the lowest cell past the card's room. */
+export const LADDER_GROW_MARGIN = 6;
+/** How much taller (px, in the instrument's own units) each chart is drawn so the rows use the card's spare height: `slack` is the room less the content's height, `rows` the rows sharing it,
+ *  `sk` the chart's height factor, `ccH` a holder's height on the screen. Pure. */
+export function ladderGrow(slack: number, rows: number, sk: number, ccH: number): number {
+  const spare = slack - LADDER_GROW_MARGIN;
+  if (!(spare > 1) || !(rows > 0) || !(sk > 0) || !(ccH > 0)) return 0;
+  return Math.min(spare / rows / sk, (LADDER_GROW_MAX * ccH) / sk);
 }
 
 /** The least the gap between a phone's six case strips may be (px): the grid's own clamp floor (app-04-presenter.css `.pz-grid`). */

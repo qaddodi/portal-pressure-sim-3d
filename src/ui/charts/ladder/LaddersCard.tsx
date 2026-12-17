@@ -204,8 +204,10 @@ export function LaddersCard({ slide, deck, data: given, run = engineRun, chart =
     if (!el || (!forms.cell && !forms.strip)) return;
     // (the tallest the card may stand on this screen: what the card layer fits the panel to, never the height it stands at now: cell-fit.ts fitLadderRoom)
     const room = centredBox(vp, 'panel', 'ladders').maxH;
-    fitLadderRoom(el, room);
-    return observeThenFit([el, el.closest('.pz-panel'), ...el.querySelectorAll('.pz-cc')], () => { fitLadderRoom(el, room); });
+    // (a card whose slide has no words above the charts has room to spare: the charts take it, cell-fit.ts ladderGrow)
+    const spare = () => !el.closest('.pz-panel')?.querySelector('.pz-ph .pz-line');
+    fitLadderRoom(el, room, spare());
+    return observeThenFit([el, el.closest('.pz-panel'), ...el.querySelectorAll('.pz-cc')], () => { fitLadderRoom(el, room, spare()); });
   }, [forms.cell, forms.strip, !!data, rows.length, vp.w, vp.h]);
   useLayoutEffect(() => { if (!pending) grid.current?.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true })); }, [pending]);
   return (

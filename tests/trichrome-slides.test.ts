@@ -56,4 +56,15 @@ test('Sites Cirrhosis carries a Gross / Trichrome stain row (17 Dec 2026): the p
   const { buttonStates } = await import('../src/ui/deck/figures/states.ts');
   const st = buttonStates({ controls: controlsOf(slide(sites)), scene: undefined } as never)!;
   assert.deepEqual(st.map((b) => [b.label, b.own, b.other]), [['Gross', true, null], ['Trichrome', false, null]], 'two figures print, both the same patient');
+  // (the stained panel is keyed by tissue: no pressure readings beside its names, the scale kept to panel a, its own two colours named)
+  const { stampState, withoutPressures } = await import('../src/ui/deck/figures/states.ts');
+  assert.equal(st[1]!.lens, 'stain');
+  assert.notEqual(st[0]!.lens, 'stain');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><g data-name="1 2 3 4 5"><text>Sinusoids</text><text>+16 mmHg</text></g></svg>';
+  assert.equal(withoutPressures(svg).includes('mmHg'), false);
+  assert.ok(withoutPressures(svg).includes('Sinusoids'));
+  const ask = { block: 'sin#2', of: 'sin', slide: 'sin', lens: 'stain', at: { k: 'end' }, label: 'Trichrome', button: { k: 1, of: 2, label: 'Trichrome', own: false } };
+  assert.ok(!stampState(svg, ask as never).includes('mmHg'));
+  const { figKeyHTML } = await import('../src/ui/deck/handout.ts');
+  assert.match(figKeyHTML('stain'), /Collagen[\s\S]*Hepatocytes/);
 });
