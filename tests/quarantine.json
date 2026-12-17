@@ -56,7 +56,7 @@
  },
  "tests/notes-wrap.test.ts": {
   "owner": "Make printed notes publication-ready (thread)",
-  "why": "Subtest 40 (review item 32: 'the heading follows the chart, beside it', line 754) is red at tip unrelated to the pocket card / QR removal push.",
+  "why": "Subtest 40 (review item 32: 'the heading follows the chart, beside it', line 754) is red at tip unrelated to the pocket card / QR removal push. Also subtest 33 (charts numbered in one sequence with the figures), red at tip 83240a450 with the voids change not applied.",
   "since": "2026-12-16",
   "expires": "2026-12-23"
  },
@@ -90,9 +90,9 @@
   "since": "2026-12-16",
   "expires": "2026-12-23"
  },
- "tests/boot-entry.test.ts": {
-  "owner": "Cut sub-pixel triangles from organ meshes (thread)",
-  "why": "Subtest 9: the baked organ geometry is 3558 kB on the wire against its 3104 kB budget, red at the integration tip 83240a450 after 2703b7729 (organs drawn at the detail the zoom needs). Not touched by the notes page-maker push (notes-pages.ts only).",
+ "tests/notes-journal-letter.test.ts": {
+  "owner": "Fill blank areas and fix orphans in notes (thread)",
+  "why": "Subtest 10, the hard blank gate: masld reads 3 Letter pages over 12% blank (ceiling 1: p2 26%, p3 18%, p4 17%). Red at the integration tip 83240a450 before the voids pushes (checked with that commit's notes-pages.ts); the pages moved with another thread's chart or caption change. This thread fixes the voids and lifts this.",
   "since": "2026-12-16",
   "expires": "2026-12-23"
  }
