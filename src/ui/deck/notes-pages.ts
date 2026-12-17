@@ -12,7 +12,7 @@
 // paragraph, then the question and the sources; a slide of more than two pictures gives each picture its own unit; the questions after the talk flow by question.
 
 import { CREDIT } from '../shell/words.ts';
-import { readMetric, readPlace } from '../layout-snap.ts';
+import { readMetric, readPlace, readStyle } from '../layout-snap.ts';
 import { type Cut, NO_CUT, PRINT_STAY, columnAll, layNames } from './figures/names-dom.ts';
 import { finishSheets } from './notes-end.ts';
 import { featherSheets } from './notes-feather.ts';
@@ -151,6 +151,8 @@ const SNUG_TRIES = 3, SNUG_MM = 6;
 /** A plate that cannot fit the room left on a sheet sets its block in the columns there while more than this share of the sheet's column area is free
  *  (rec 1c; a fifth after the outside reviews, 13 Dec; under a tenth since "still some wasted space", owner 13 Dec evening). */
 export const FREE_SHARE = 0.08;
+/** Lines of a heading's key line kept under it at a column's foot, and lines that go on, when the key line breaks (leadBreak). */
+const LEAD_HERE_LINES = 3, LEAD_NEXT_LINES = 2;
 /** The share of a sheet's columns that must stand free for a block whose plate does not fit there to run on in them, its figure heading the next sheet. */
 export const RUN_ON_SHARE = 0.05;
 /** The widow and three-line limits of a break: one rule with the plate's (notes-wrap.ts breakToFit). */
@@ -329,6 +331,25 @@ function restUnits(s: Story, els: HTMLElement[]): Unit[] {
   return tailed(flat.map((el, i): Unit => ({ el, from: el.classList.contains('rail') ? null : s.sec, first: false, last: i === flat.length - 1, breaks: el.matches('div.say') })));
 }
 
+/** Keeps characters [from, to) of an element's text (inline marks stay where their words do) in a clone of it. */
+export const textSlice = (p: HTMLElement, from: number, to: number): HTMLElement => {
+  let n = 0;
+  const cut = (e: Node, root: boolean): Node | null => {
+    if (e.nodeType === 3) {
+      const t = e.nodeValue ?? '', a = Math.max(from, n) - n, b = Math.min(to, n + t.length) - n;
+      n += t.length;
+      if (b <= a) return null;
+      const c = e.cloneNode(false);
+      c.nodeValue = t.slice(a, b);
+      return c;
+    }
+    const c = e.cloneNode(false) as HTMLElement;
+    for (const k of Array.from(e.childNodes ?? [])) { const r = cut(k, false); if (r) c.append(r); }
+    return root || c.childNodes.length ? c : null;
+  };
+  return cut(p, true) as HTMLElement;
+};
+
 /** Two halves of a unit broken between columns, joined again (a paragraph's sentences, or a block top's parts), so the columns can be laid again from the whole. */
 function joined(us: readonly Unit[]): Unit[] {
   const out: Unit[] = [];
@@ -340,7 +361,13 @@ function joined(us: readonly Unit[]): Unit[] {
       const a = prev.el.firstElementChild, b = u.el.firstElementChild, p = (a ?? b)!.cloneNode(false) as HTMLElement;
       p.textContent = [a?.textContent ?? '', b?.textContent ?? ''].filter(Boolean).join(' ');
       el.append(p);
-    } else el.append(...[...prev.el.children, ...u.el.children].map((k) => k.cloneNode(true)));
+    } else {
+      const ks = [...prev.el.children].map((k) => k.cloneNode(true) as HTMLElement), more = [...u.el.children].map((k) => k.cloneNode(true) as HTMLElement);
+      // (a key line broken between columns (leadBreak) is one key line again)
+      const pa = ks.at(-1)?.matches('div.line-say') ? ks.at(-1)!.firstElementChild : null, pb = more[0]?.matches('div.line-say.cont') ? more[0].firstElementChild : null;
+      if (pa && pb) { pa.append(...Array.from(pb.childNodes)); more.shift(); }
+      el.append(...ks, ...more);
+    }
     out[out.length - 1] = { ...prev, el, last: u.last, tail: u.tail };
   }
   return out;
@@ -653,6 +680,53 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const c = sc.firstElementChild as HTMLElement;
     return c.tagName.toLowerCase() === 'p' && !c.children.length ? [sc, c] : null;
   };
+  /** A heading top whose key line is too long for the room left breaks inside the key line, between words: LEAD_HERE_LINES stay under the heading and LEAD_NEXT_LINES or more go on, so a heading
+   *  need not leave a column's foot blank when only its whole head (small line, title, key line) does not fit (TIPS 3, HVPG 2: 40 to 50 mm blank at the column's foot, 17 Dec). */
+  const leadBreak = (u: Unit, kids: HTMLElement[], at: number): Unit | null => {
+    if (typeof getComputedStyle !== 'function') return null;
+    const say = kids[at], p = say && kidsOf(say).length === 1 ? kidsOf(say)[0]! : null;
+    if (!say || !p || p.tagName.toLowerCase() !== 'p' || !kids.slice(0, at).some((k) => k.tagName.toLowerCase() === 'h2') || !kids.slice(0, at).every(headish)) return null;
+    const text = p.textContent ?? '', cuts: number[] = [];
+    for (let i = 0; i < text.length; i++) if (text[i] === ' ') cuts.push(i + 1);
+    const cont = classed(u.el, 'cont');
+    const piece = (k: number): Unit => {
+      const el = u.el.cloneNode(false) as HTMLElement, line = say.cloneNode(false) as HTMLElement;
+      line.append(textSlice(p, 0, k));
+      el.append(...kids.slice(0, at).map((x) => x.cloneNode(true) as HTMLElement), line);
+      if (cont) el.classList.add('cont');
+      return { ...u, el, last: false, tail: undefined };
+    };
+    const linesOf = (x: Unit): number => {
+      const q = kidsOf(kidsOf(x.el).at(-1)!)[0]!, lh = parseFloat(readStyle(q).lineHeight);
+      return lh > 0 ? Math.round(readMetric(q, 'offsetHeight') / lh) : 0;
+    };
+    let a = -1, b = cuts.length - 1;
+    while (a < b) {
+      const m = Math.ceil((a + b) / 2), head = piece(cuts[m]!);
+      put(head);
+      const o1 = over();
+      undo(head);
+      if (o1) b = m - 1; else a = m;
+    }
+    if (a < 0) return null;
+    let k = cuts[a]!, head = piece(k);
+    put(head);
+    let here = linesOf(head);
+    undo(head);
+    // (the tail keeps at least two lines: its length against the average line of the head)
+    const avg = k / Math.max(1, here);
+    while (a > 0 && text.length - k < LEAD_NEXT_LINES * avg * 0.8) { k = cuts[--a]!; }
+    head = piece(k);
+    put(head);
+    here = linesOf(head);
+    if (over() || here < LEAD_HERE_LINES || text.length - k < LEAD_NEXT_LINES * avg * 0.8) { undo(head); return null; }
+    const el = u.el.cloneNode(false) as HTMLElement, line = say.cloneNode(false) as HTMLElement;
+    line.classList.add('cont');
+    line.append(textSlice(p, k, text.length));
+    el.append(line, ...kids.slice(at + 1).map((x) => x.cloneNode(true) as HTMLElement));
+    el.classList.add('cont');
+    return { ...u, el, first: false, goesOn: true };
+  };
   const split = (u: Unit, alone = false): Unit | null => {
     // (a review's question never parts from its answer, nor its heading from its first question (design lead, 15 Dec, L4: the question at one column's foot and its answer at the next
     // column's head, albumin p8, hvpg p16, outflow p12): the heading and the whole first question go on together. Only a first question taller than a whole column on its own
@@ -715,7 +789,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         if (!over() && (!bare(k) || roomFor(after1))) return part(k, kids.length, true);
         undo(head);
       }
-      return null;
+      return top ? leadBreak(u, kids, say1) : null;
     }
     // (a paragraph of the background, or the case on screen: a patient's story is words and breaks between sentences as the background does, so a heading need not leave the
     // column's foot blank over a case that is longer than the room left (15 Dec, the text never waits: a third of the short columns on the 8 talks stood over a case))
@@ -1739,8 +1813,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           after1 = words1!;
           const r = flow(sp.head, true);
           after1 = null;
-          if (r !== 'ok') { if (underAgain()) continue; break; }
-          if (u.story) queue.splice(0, 1, ...pieces.slice(1)); else queue.shift();
+          // (a heading whose key line broke at the foot (leadBreak) leaves the rest of the key line to head the next sheet, its figure waiting behind the picture)
+          if (r !== 'ok' && r === sp.head) { if (underAgain()) continue; break; }
+          if (u.story) queue.splice(0, 1, ...(r === 'ok' ? [] : [r]), ...pieces.slice(1)); else if (r === 'ok') queue.shift(); else queue[0] = r;
           floated.push(sp.fig);
           ranAhead.add(blockOf(sp.head));
           continue;
