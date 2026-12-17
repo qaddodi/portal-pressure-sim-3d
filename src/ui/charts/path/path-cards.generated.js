@@ -350,11 +350,30 @@ function drawLadder(spec, W, compact, p, H) {
       y = yy + Math.max(name.h, ch, ROLE.sn.lh) + 4;
     });
   } else if (!compact) {
-    const cw = (W - STEP_GAP * (n - 1)) / n;
+    const cw = (W - STEP_GAP * (n - 1)) / n, glue = H.glueUnits || ((t) => t);
+    // (a step keeps room for its widest glued token, borrowing slack from wider steps)
+    const need = spec.steps.map((st) => Math.ceil(Math.max(
+      ...glue(st[1] || '').split(' ').map((w) => wOf(H, 't', w)),
+      ...glue(st[2] || '').split(' ').map((w) => wOf(H, 'sw', w)),
+    ) + 2));
+    const ws = spec.steps.map(() => cw);
+    if (need.reduce((a, b) => a + b, 0) + STEP_GAP * (n - 1) <= W) {
+      for (let i = 0; i < n; i++) {
+        const lack = need[i] - ws[i];
+        if (lack <= 0) continue;
+        const slack = ws.map((w, j) => (j === i ? 0 : Math.max(0, w - need[j]))), total = slack.reduce((a, b) => a + b, 0);
+        if (total >= lack) {
+          for (let j = 0; j < n; j++) ws[j] -= (lack * slack[j]) / total;
+          ws[i] = need[i];
+        }
+      }
+    }
+    let x = 0;
     spec.steps.forEach((st, i) => {
-      const x = i * (cw + STEP_GAP), top = (n - 1 - i) * STAIR;
-      ops.push(line('path.step', x, top + 1.5, x + cw, top + 1.5, i === s, TOKEN[st[3]]));
-      y = Math.max(y, top + 3 + 8 + stepWords(st, i, x, top + 3 + 8, cw, true));
+      const w = ws[i], top = (n - 1 - i) * STAIR;
+      ops.push(line('path.step', x, top + 1.5, x + w, top + 1.5, i === s, TOKEN[st[3]]));
+      y = Math.max(y, top + 3 + 8 + stepWords(st, i, x, top + 3 + 8, w, true));
+      x += w + STEP_GAP;
     });
   } else {
     // the small layout (a phone, an iPad held upright): the lit stage in full, every other stage one line, its number and its name (their criteria

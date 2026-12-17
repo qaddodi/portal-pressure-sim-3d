@@ -209,7 +209,7 @@ export function mapPlaceWords(tree: Node, W: number, k = 1, oy = 0, tight = fals
     const text = wordsOf(nd), x = X(nd.id);
     if (!text) { nodes.set(nd.id, { x, y: 0, words: null }); lines.set(nd.id, 0); continue; }
     const dist = Math.min(...byDepth.get(d)!.filter((id) => id !== nd.id).map((id) => Math.abs(X(id) - x)), 170), w = Math.max(56, Math.min(dist - 6, 150));
-    if (text.split(' ').some((wd) => textWidth(wd, { weight: 500, size: 12 * k }) > w * 0.97 - 1)) return null;
+    if (glueUnits(text).split(' ').some((wd) => textWidth(wd, { weight: 500, size: 12 * k }) > w * 0.97 - 1)) return null;
     const ls = flow([[{ text, face: 'word' }]], w, { align: 'center', roles: role }).items.map((i) => i.text);
     nodes.set(nd.id, { x, y: 0, words: ls }); lines.set(nd.id, ls.length);
   }
@@ -278,7 +278,7 @@ export const readParas = (r: { head: string; why: string; next: string }, headOn
 /** The first-visit path on a phone keeps its verdict headline and leaves the explanation under it out (Mohammad, 24 Nov, "1": Stiffness 8.2 and 9, the card stood over half the screen and left the figure no room). */
 export const headOnlyOn = (of: string, phone: boolean): boolean => phone && of === 'first-visit';
 /** What path-cards.generated.js lays a score card, grid or ladder out with. Kept one object: the card layouts memoise their lines against it. */
-export const CARD_HELPERS = { flow, ROLE, textWidth, readParas, TOKEN, svg: null as unknown };
+export const CARD_HELPERS = { flow, ROLE, textWidth, readParas, TOKEN, glueUnits, svg: null as unknown };
 
 // ── the fit (L12, owner 27 Nov: "fit-zoom the whole path into the card"; the 12 px floor still holds) ──
 // A path that stands taller than the room its card has first stands its rows closer (`tight`), then draws the small map; past that,

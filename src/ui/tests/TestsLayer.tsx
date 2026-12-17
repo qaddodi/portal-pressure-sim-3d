@@ -47,7 +47,7 @@ import { useCaseBarUp } from '../case/room.ts';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
 import { LazyBoundary } from '../shell/LazyBoundary.tsx';
 import { observeThenFit } from '../layout/fit-later.ts';
-import { Fade } from '../fade.tsx';
+import { Fade, fadeAttrs } from '../fade.tsx';
 
 // each instrument is its own file in its own folder (a thread works in one folder; the stubs say "not in the 3D app yet" until the instrument lands)
 // (the loaders are dock/lazy.ts's: one import each, so a tab touched, a card opened or an idle moment asks for the code before the pane is wanted)
@@ -319,7 +319,8 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
     <SheetClip id="tests"><div ref={posRef} className="t-pos" data-open={open} data-cold={open && swap.cold ? "true" : undefined} data-live={open} data-narrow={narrow} data-kind={place.kind} data-thumb={thumb} data-device={device} data-away={away || undefined} style={style}>
       <section ref={cardRef} data-glass className={`t-card dock instrument-workspace float-ui stage-blocker${side ? ' side' : ''}${picking ? ' picking' : ''}${place.kind === 'sheet' && sheetSize === 0 ? ' sheet-half' : ''}`} id="dock" role={PANEL_ROLE} aria-label="Tests" data-state={tstate} data-peek={peeking || undefined} data-safe={side ? 'right' : 'bottom'} inert={!open} style={card} onKeyDown={onCardKey}>
         <SheetGrab className="sheet-grab" label="Resize the Tests card" onGrab={onGrab} one={place.kind === 'sheet' && !!place.stops && oneStop({ half: place.stops[0], full: place.stops[1] })} />
-        <div ref={dividerRef} className="workspace-divider" role="separator" tabIndex={0} aria-label="Instruments size" aria-orientation={side ? 'vertical' : 'horizontal'} aria-valuemin={dividerMin} aria-valuemax={dividerMax} aria-valuenow={dividerNow} hidden={tstate !== 'open' || (side && device !== 'phone-landscape')}><span /></div>
+        <div ref={dividerRef} className="workspace-divider" role="separator" tabIndex={0} aria-label="Instruments size" aria-orientation={side ? 'vertical' : 'horizontal'}
+          aria-valuemin={dividerMin} aria-valuemax={dividerMax} aria-valuenow={dividerNow} {...fadeAttrs(!(tstate !== 'open' || (side && device !== 'phone-landscape')))}><span /></div>
         <PanelHead className="dock-head" titleClass="dock-title" title="Tests" yieldTitle
           meta={{ text: status.text, className: 'workspace-live', state: status.state, live: 'off' }}
           tabs={{ variant: 'icon', className: 'ws-tabs', label: 'Tests', items: tabItems, value: tab, onPick: (id) => onTab(id as PaneId), onWarm: (id) => { need(id as PaneId); } }}

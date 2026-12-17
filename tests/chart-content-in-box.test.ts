@@ -190,3 +190,12 @@ test('the card and its chart take their sizes from a rect with the card zoom div
   assert.match(chart, /ownWidth\(el, z\)/);
   assert.match(chart, /sizeStyleMoved\(recs, el\)/);
 });
+
+test('glued clinical expressions like ANTICIPATE >=75% never overlap in first-visit map or ladder columns', () => {
+  const path = CHARTS.find((k) => k.kind === 'path')!;
+  for (const [id, w, dev] of [['first-visit', 480, 'tablet-portrait'], ['ladder', 420, 'desktop']] as const) {
+    const f = path.specimens.find((s) => s.id === id)!.build(ctxOf('light', w, dev));
+    assert.deepEqual(collisions(f), [], `${id} ${dev} ${w}: collisions`);
+    assert.deepEqual(outside(f), [], `${id} ${dev} ${w}: outside`);
+  }
+});

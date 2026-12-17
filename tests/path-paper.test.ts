@@ -32,12 +32,12 @@ test('every algorithm prints its whole chart, never the small map, its smallest 
     const small = Math.min(...words.map((s) => s.size)) * (f.wide ? Math.min(1, BAND_PX / f.w) : COL_PX / f.w) * 0.75;
     assert.ok(small >= (f.wide ? 7.5 : 8), `${of}: smallest word ${small.toFixed(1)} pt as printed (a flowchart's words are 8 pt and more)`);
     // (every node of the tree prints its words: none of the small map's short labels in their place)
-    const all = words.map((w) => w.s).join(' ');
+    const all = words.map((w) => w.s).join(' '), flat = all.replace(/- /g, '-');
     const big = pathFrame({ of, patient, opts: { whole: true } }, { ...(ctx as object), w: W } as never);
     // (its source, the foot's "Fig. 2" and "Baveno VIII", leaves the chart on paper for the block's source line: carried as the frame's cite)
     assert.ok(f.cite && !/Fig\. \d/.test(all), `${of}: the source goes to the block's source line (${f.cite})`);
     // (a word the screen's narrow stage column hyphenates ("decompensa-" and "tion") prints whole in the paper's table rows)
-    const said = (t: string): boolean => all.includes(t) || (t.endsWith('-') && all.includes(t.slice(0, -1)));
+    const said = (t: string): boolean => all.includes(t) || flat.includes(t) || (t.endsWith('-') && (all.includes(t.slice(0, -1)) || flat.includes(t.slice(0, -1))));
     // (the screen's chips line is the one thing that stays off the paper: tests/notes-path-no-chips.test.ts)
     const chipsBottom = L.chipsH;
     for (const s of big.shapes) if (s.k === 'text' && (s as { y: number }).y > chipsBottom && !f.cite.includes((s as { s: string }).s)) assert.ok(said((s as { s: string }).s), `${of}: "${(s as { s: string }).s}" prints`);

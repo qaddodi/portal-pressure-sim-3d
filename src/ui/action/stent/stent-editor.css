@@ -40,7 +40,6 @@
 /* (the T3 words keep their look; each box is --hit tall, 44 on touch, with no ring: 3 Dec review 06 F2) */
 .sr-panel .sr-seg button[aria-pressed="true"] { color: var(--text); font-weight: 600; }
 
-.stent-editor[data-fold="true"] > .sr-rows { display: none; }   /* (the folded line, F39: the Tests view's editor is on screen; its rules are 2D's .se-summary) */
 /* The card stands a little taller than the others while it holds the editor (its figure, three rows, the open row's controls and the actions all stay in view: nothing scrolls inside it, 22 Nov 2026). A phone's sheet has its own room (data-bottom). */
 .ac-card:not([data-bottom]):has(.stent-editor) { max-height: min(560px, calc(100% - var(--sh-pad-top, 8px) - 52px - 84px)); }
 
