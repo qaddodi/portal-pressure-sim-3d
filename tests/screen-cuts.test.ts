@@ -72,12 +72,12 @@ test('every cut of every class names a slide, lays on, and a words-first cut mov
 // (17 Dec, the iPhone pictures: Landmark trials 13 was cut into three slides for two sentences, the third with its source alone; a cut never has more parts than its slide has sentences)
 test('no cut leaves a part with no sentence of its own', async () => {
   const empty: string[] = [];
-  for (const [cls, cuts] of Object.entries(CUTS) as [ScreenClass, Record<string, { n: number; tools?: readonly ToolPart[] }>][]) {
+  for (const [cls, cuts] of Object.entries(CUTS) as [ScreenClass, Record<string, { n: number; cardLast?: true; tools?: readonly ToolPart[] }>][]) {
     for (const [k, c] of Object.entries(cuts)) {
       const [deck, id] = k.split('/') as [string, string];
       const s = (await loadSource(deck, false)).slides.find((x) => x.id === id) as { line?: unknown } | undefined;
-      // (a part that carries the rest of a card cut at a row has no sentence by design: the words go to the parts before it)
-      const lead = c.tools ? c.tools.filter((t) => !isBare(t)).length : c.n;
+      // (a part that carries the rest of a card cut at a row has no sentence by design, and the words-first cut's last part holds the card with its title: the words go to the parts before it)
+      const lead = c.tools ? c.tools.filter((t) => !isBare(t)).length : c.cardLast ? c.n - 1 : c.n;
       if (typeof s?.line === 'string' && sentences(s.line).length < lead) empty.push(`${cls} ${k}: ${c.n} parts, ${sentences(s.line).length} sentences`);
     }
   }
