@@ -137,6 +137,7 @@ test('a drawing on a flat stained field is cut to its own shape, a drawing that 
   assert.ok(cut!.soft[2 * W + 2]! < 0.02, 'the field is cut away');
   assert.equal(stainCut(stain(145, 250)), null, 'a drawing that runs into the frame stays a plate');
   assert.equal(stainCut(stain(100)), null, 'a small drawing (a third of the picture or less) stays a plate');
+  assert.ok(stainCut(stain(133)), 'the whole lobule of Sites 5 (38% of the picture, off the frame) is cut like the close-up');
 });
 test('tissue to its frame has no one-colour band, so it stays a plate', () => {
   const tissue = picture(W, H, (x, y) => ((Math.floor(x / 7) * 31 + Math.floor(y / 5) * 17) % 5 < 2 ? [120, 60, 70] : [235, 200, 190]));

@@ -42,7 +42,10 @@ export function buttonStates(s: Pick<Slide, 'controls' | 'scene'>): ButtonState[
   if (!row || row.length < 2 || !row.every(movesFigure)) return null;
   const own = Math.max(0, row.findIndex((o) => o.own));
   const base = s.scene?.lens ?? null;
-  return row.map((o, k) => ({ k, label: o.note ?? o.label, own: k === own, how: o.how, lens: o.how === 'lens' && !o.own && o.lens ? o.lens : base, other: otherOf(o, k === own) }));
+  // (a stained panel is coloured by tissue, not by the slide's lens: its key says so, and the lens's scale keeps to the unstained panels)
+  const stained = (o: CompareOpt, k: number): boolean => o.how === 'stain' && k !== own && o.stain !== 'gross';
+  const lensOf = (o: CompareOpt, k: number): string | null => (o.how === 'lens' && !o.own && o.lens ? o.lens : stained(o, k) ? STAIN_LENS : base);
+  return row.map((o, k) => ({ k, label: o.note ?? o.label, own: k === own, how: o.how, lens: lensOf(o, k), other: otherOf(o, k === own) }));
 }
 
 /** The asks of a talk with its buttons' figures put in: a block whose slide has such a row is asked for as a group, one figure for each button of the row in the row's order, the slide's own
@@ -66,9 +69,15 @@ export function withStates(d: Pick<Deck, 'id' | 'slides'>, asks: readonly Figure
   return out;
 }
 
+/** The lens a stained panel is marked with: no scale of its own, a tissue key (handout.ts figKeyHTML). */
+export const STAIN_LENS = 'stain';
+/** A stained panel's SVG without the pressure readings beside its names ("+16 mmHg" says how far the colour is above healthy, and the stain has no such colour): the structure names stay. */
+export const withoutPressures = (svg: string): string => svg.replace(/<text\b[^>]*>[+\u2212-]?\d+(?:\.\d+)? mmHg<\/text>/g, '');
+
 /** The figure's SVG marked as the picture of a button: its caption words (what was chosen) and the lens its colours are read by (group.ts tagPanel reads the same two). */
 export function stampState(svg: string, a: FigureAsk): string {
   if (!a.button) return svg;
+  if (a.lens === STAIN_LENS) svg = withoutPressures(svg);
   const label = a.button.label.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   return svg.replace(/^<svg /, `<svg data-panel="${label}"${a.lens ? ` data-lens="${a.lens}"` : ''}${a.button.own ? ' data-own=""' : ''}${a.button.other ? ` data-other="${a.button.other}"` : ''} `);
 }

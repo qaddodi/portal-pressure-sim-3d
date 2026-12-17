@@ -49,7 +49,8 @@ import { AUTHOR } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
 import { DISPLAY_FAMILY, DISPLAY_GREEK_ADJUST, EQ_WEIGHT, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
-import { ownFigure } from './figures/states.ts';
+import { ownFigure, STAIN_LENS } from './figures/states.ts';
+import { TRI_HEX } from '../../scene/lobule/trichrome.ts';
 import { foldInstruments, noteOfSvg } from './figures/pair-alike.ts';
 import { withInstruments } from './figures/instrument-merge.ts';
 import { withoutBlankFigures, withoutFlatReadings } from './figures/fit.ts';
@@ -932,6 +933,7 @@ const ILLUSTRATIVE = 'Patient values and figures are illustrative.';
 /** A figure's lens key, under its legend: the lens's own colours (scene/labels/key.ts keyModel, the Light look the figure is drawn in) with their end numbers, small. What the colours count is
  *  said in the legend above it (figures/legend.ts), so colour always comes with words on paper. */
 export function figKeyHTML(lens: string | null | undefined, artery: ArteryShown | null = null): string {
+  if (lens === STAIN_LENS) return tissueKeyHTML();
   const k = keyOf(lens);
   if (!k) return '';
   if (k.scale) {
@@ -947,6 +949,10 @@ export function figKeyHTML(lens: string | null | undefined, artery: ArteryShown 
   const dots = (k.swatches ?? []).map((w) => `<span><span class="fk-dot" style="background: ${esc(w.colour)}"></span>${esc(SWATCH_WORDS[w.label] ?? w.label)}</span>`).join(' ');
   return dots ? `<p class="fig-key fig-scale" data-key="${esc(k.lens)}"><span class="fk-legend">${dots}</span></p>` : '';
 }
+/** The key of a stained panel: the trichrome's own two colours, each named (colour never stands alone on paper). */
+const tissueKeyHTML = (): string => [['Collagen', TRI_HEX.collagen], ['Hepatocytes', TRI_HEX.cyto1]]
+  .reduce((t, [w, c]) => `${t}${t ? ' ' : ''}<span><span class="fk-dot" style="background: ${c}"></span>${w}</span>`, '')
+  .replace(/^(.*)$/, (m) => `<p class="fig-key fig-scale" data-key="stain"><span class="fk-legend">${m}</span></p>`);
 /** The lens's key model, or null for a lens that does not colour the figure. */
 const keyOf = (lens: string | null | undefined): ReturnType<typeof keyModel> => (!lens || !lensColours(lens as LensId) || !KEY_LENSES.includes(lens) ? null : keyModel(lens, 'light'));
 
@@ -1000,7 +1006,7 @@ export function groupHTML(drawn: readonly string[], no = 0, last: Slide | null =
   const keys = lenses.map((l) => {
     const k = figKeyHTML(l.lens, arteryOf(l.lens));
     // (panels of different lenses: each key says which panels it colours, and what it counts, since the one legend sentence cannot say both)
-    const name = keyOf(l.lens)?.name ?? '';
+    const name = l.lens === STAIN_LENS ? 'Trichrome stain' : keyOf(l.lens)?.name ?? '';
     const head = `<p class="fig-key fig-scale"><b class="gp-for">${l.letters.join(', ')}</b><span class="fk-name">${esc(name)}</span>`;
     return k && lenses.length > 1 ? k.replace(/<p class="fig-key fig-scale"[^>]*>/, head) : k;
   }).filter(Boolean);

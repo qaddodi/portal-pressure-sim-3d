@@ -329,10 +329,9 @@ export function islandSoft(px: Pixels, ground: Rgb, collar = false): Float32Arra
   return blur(blur(grow(core, w, h, 1), w, h, 1, true), w, h, 1, false);
 }
 
-/** A drawing laid on a stained field (the trichrome stain: a hexagon of lobule on one flat pink) is cut to its own shape only when that shape is most of the picture and hardly touches its frame:
- *  the sinusoid's tissue plate has a one-colour band too (its lumen) but its drawing is a third of the picture and runs into the frame
- *  (0.31 and 0.12 against 0.57 and 0.04 to 0.06). */
-export const STAIN_AREA = 0.45, STAIN_CONTACT = 0.08;
+/** A drawing on a stained field (the trichrome's lobule on one flat field) is cut to its own shape only when that shape is over a third of the picture and hardly touches its frame:
+ *  the sinusoid's tissue plate has a one-colour band too, but runs into the frame (area 0.31, contact 0.12, against 0.38 to 0.61 and 0 to 0.06; Sites 5's whole lobule is 0.38 and 0). */
+export const STAIN_AREA = 0.35, STAIN_CONTACT = 0.08;
 /** The field a plate's drawing lies on and the drawing's own soft shape on it (as islandSoft, with the field as the ground),
  *  or null when the picture is tissue to its frame, not a drawing on a field. */
 export function stainCut(px: Pixels): { field: Rgb; soft: Float32Array } | null {
