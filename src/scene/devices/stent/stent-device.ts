@@ -11,10 +11,10 @@ import type { VesselObject } from '../../vessels/vessel-object.ts';
 import { UNITS_PER_SCENE } from '../../frame2d.ts';
 import { DeviceObject } from '../device-object.ts';
 import { stentGraftEdge, stentGoldEdge, stentWireEdge } from './stent-look.ts';
-import { DEVICE_SIDES, WIRE_SIDES, mergeTubes } from '../tube-rings.ts';
+import { DEVICE_SIDES, WIRE_SIDES, mergeTubes, mergeTubesSteps } from '../tube-rings.ts';
 import { rawColor } from '../../materials/cel.ts';
 import { bareHalfWidths, STENT_CHAMPAGNE, STENT_GLASS, STENT_FRONT_ALPHA, STENT_GOLD_ALPHA, stentCircuitLook } from './stent-look.ts';
-import { buildStent, RING_STEPS, WIRE_MAX_R, type StentPaths, type StentSpec } from './stent-build.ts';
+import { buildStentSteps, RING_STEPS, WIRE_MAX_R, type StentPaths, type StentSpec } from './stent-build.ts';
 import { stentCourse, type StentCourse } from './tips-course.ts';
 import { EDGES, STENT_SITES } from '../../../engine/hales/portal/topology.js';
 import { endOf, endSiteOf, geomOf, kindOf, waistSpan } from '../../../engine/hales/portal/stent-geom.js';
@@ -174,17 +174,17 @@ export class StentDevice {
   }
   /** The same pieces the stent was built from in one go, each a step; the five tubes go on together at the end, so a frame never shows half a stent. */
   private *rebuildSteps(spec: StentSpec): Generator<void, void, void> {
-    const p = buildStent(spec);
+    const p = yield* buildStentSteps(spec);
     yield;
     const wr = Math.min(p.wireR, WIRE_MAX_R), near = p.wires.map((w) => w.slice(0, RING_STEPS + 1)), far = p.wires.map((w) => w.slice(RING_STEPS));
-    const wires = mergeTubes(near.map((w) => w.map((r) => ({ ...r, r: wr }))), WIRE_RADIAL);
+    const wires = yield* mergeTubesSteps(near.map((w) => w.map((r) => ({ ...r, r: wr }))), WIRE_RADIAL);
     yield;
-    const back = mergeTubes(far.map((w) => w.map((r) => ({ ...r, r: wr * BACK_R }))), WIRE_RADIAL);
+    const back = yield* mergeTubesSteps(far.map((w) => w.map((r) => ({ ...r, r: wr * BACK_R }))), WIRE_RADIAL);
     yield;
-    const glint = mergeTubes(near.map((w) => w.map((r) => ({ ...r, r: wr * GLINT_R }))), WIRE_RADIAL);
+    const glint = yield* mergeTubesSteps(near.map((w) => w.map((r) => ({ ...r, r: wr * GLINT_R }))), WIRE_RADIAL);
     yield;
-    const graft = mergeTubes([p.graft], GRAFT_RADIAL);
-    const gold = mergeTubes([p.band.map((r) => ({ ...r, r: wr * 2.2 })), p.tab.map((r) => ({ ...r, r: wr * 1.8 }))], GOLD_RADIAL);
+    const graft = yield* mergeTubesSteps([p.graft], GRAFT_RADIAL);
+    const gold = yield* mergeTubesSteps([p.band.map((r) => ({ ...r, r: wr * 2.2 })), p.tab.map((r) => ({ ...r, r: wr * 1.8 }))], GOLD_RADIAL);
     yield;
     this.paths = p;
     swap(this.wires, wires); swap(this.back, back); swap(this.glint, glint); swap(this.graft, graft);

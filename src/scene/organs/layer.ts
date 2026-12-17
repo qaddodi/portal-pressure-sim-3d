@@ -531,6 +531,7 @@ export class OrganLayer {
     const slice = captureStillOn() ? 0 : NOD_STEP_MS;
     if (scarred && slice === 0 && shape && !shape.warmed) shape.warm(0);
     const holdLiver = scarred && (shape && !shape.warmed ? (shape.warm(slice), true) : lv!.toon.uniforms.nodTex!.value === NO_TEX && !this.layNodTexture(lv!, slice || Infinity));
+    if (holdLiver && shape?.warmed && slice > 0) shape.rehearse(1);   // (the first scarred apply's code run hot on scratch while the liver is held)
     lap('organs: liver hold');
     setLiverLaying(this, holdLiver);   // (a still of the figure waits while the liver is held smooth: shared/figure-pending.ts)
     if (inst) this.liverSnap = true;
