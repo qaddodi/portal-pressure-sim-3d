@@ -102,6 +102,14 @@ export function hullThickness(R: number, living: number, half = R): { tf: number
   return { tf: Math.min(HULL.TF_MAX, HULL.ASPECT_F * r) * k, tb: Math.min(HULL.TB_MAX, HULL.ASPECT_B * r) * k };
 }
 
+/** The squared distance from (x, y) to the wall's segment `k` (from point k - 1 to point k). */
+function segD2(wx: Float64Array, wy: Float64Array, k: number, x: number, y: number): number {
+  const ax = wx[k - 1]!, ay = wy[k - 1]!, bx = wx[k]! - ax, by = wy[k]! - ay, l2 = bx * bx + by * by;
+  const tt = l2 > 0 ? Math.min(1, Math.max(0, ((x - ax) * bx + (y - ay) * by) / l2)) : 0;
+  const px = ax + tt * bx, py = ay + tt * by;
+  return (x - px) * (x - px) + (y - py) * (y - py);
+}
+
 export class HullLayout {
   readonly geometry = new BufferGeometry();
   /** The attributes' arrays, kept for the tests (and never reallocated). */
@@ -186,7 +194,7 @@ export class HullLayout {
     }
     this.slY0 = y0; this.slRows = rows; this.half = A0;
     const rd = A.ROW_DEPTHS, nd = rd.length;
-    let R = 0;
+    let R = 0, hint = 0;
     for (let i = 0; i < COLS; i++) {
       const dx = this.ex[i]! - this.sx[i]!, dy = this.ey[i]! - this.sy[i]!, L = Math.hypot(dx, dy);
       const t5 = L > 0 ? Math.min(1, rd[nd - 1]! / L) : 1;
@@ -198,15 +206,19 @@ export class HullLayout {
         const x = this.sx[i]! + dx * t, y = this.sy[i]! + dy * t, v = i * NT + j;
         // the distance to the nearest wall point (2D). Only the distance: the slope (aG) is the round glass's, written for every vertex below (a direction away from the wall was worked
         // out here and written, then always overwritten there; audit 10 Dec, 2.2). A segment whose nearer end in y is already farther than the best so far cannot win: skipped.
-        let best = Infinity;
+        // (the nearest segment of the vertex before it is tried first: a vertex's neighbour is nearly always nearest the same stretch of wall, which makes `best` small at once, and a segment whose
+        //  bounding box lies farther than `best` is skipped without its distance; the minimum over the same segments, so the same number)
+        let best = Infinity, bk = hint;
+        if (hint > 0 && hint < n) { const d2 = segD2(wx, wy, hint, x, y); if (d2 < best) best = d2; }
         for (let k = 1; k < n; k++) {
           const ay = wy[k - 1]!, cy = wy[k]!, gap = y < ay && y < cy ? Math.min(ay, cy) - y : y > ay && y > cy ? y - Math.max(ay, cy) : 0;
           if (gap * gap >= best) continue;
-          const ax = wx[k - 1]!, bx = wx[k]! - ax, by = cy - ay, l2 = bx * bx + by * by;
-          const tt = l2 > 0 ? Math.min(1, Math.max(0, ((x - ax) * bx + (y - ay) * by) / l2)) : 0;
-          const px = ax + tt * bx, py = ay + tt * by, d2 = (x - px) * (x - px) + (y - py) * (y - py);
-          if (d2 < best) best = d2;
+          const ax0 = wx[k - 1]!, cx = wx[k]!, gx = x < ax0 && x < cx ? Math.min(ax0, cx) - x : x > ax0 && x > cx ? x - Math.max(ax0, cx) : 0;
+          if (gx * gx >= best) continue;
+          const d2 = segD2(wx, wy, k, x, y);
+          if (d2 < best) { best = d2; bk = k; }
         }
+        hint = bk;
         let d = Math.sqrt(best);
         if (j === NT - 1 || i === 0 || i === NS) d = 0;
         this.setVertex(v, x, y, Math.max(0, y - surfaceY(x)), d);

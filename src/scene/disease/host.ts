@@ -191,6 +191,12 @@ export function cavaFarWallShare(h: Host, cavaSwell = 1, veinSwell = 1): number 
   return Math.min(sx[m - 1]!, Math.max(at(-veinSwell), at(veinSwell), X[Math.floor(WALL_LATERALS.length / 2)]!)) / h.length;
 }
 
+/** Whether the cava's wall data at this vein's end is still to be made (a vein that opens into the cava; the first clot written on it makes it, 6 to 10 ms in node a vein). */
+export function wallsCold(h: Host): boolean {
+  const last = h.pieces[h.pieces.length - 1];
+  return !!last && !!ostiumHostOf(last.id) && !(nbCache.has(h.id) && nbSideCache.has(h.id));
+}
+
 /**
  * A vein's wall data made ahead, a step at a time (the quiet background: scene/prepare.ts; clots.ts clotPrepareJobs). The Budd-Chiari patient clots three hepatic veins in one frame, and each
  * one's first write read the cava's wall at the vein's end and across its width (neighbourAttr: 6 to 10 ms a vein in node), 37 ms in one frame of the first-open walk with the background
