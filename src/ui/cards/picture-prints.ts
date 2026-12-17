@@ -65,7 +65,7 @@ export const PICTURES: Readonly<Record<string, Picture>> = {
   // A slide's belly prints its litres.
   abdomen: { prints: () => ['asc'], namesItself: false },
   // The criteria card's live rows print each keyed reading with its gauge; its zones graph prints the case's LSM and platelets (CriteriaCard End, zones) (4 Dec, W1).
-  criteria: { prints: (t) => [...criteriaRows(t as { rows?: unknown }).flatMap((r) => (r.key ? [r.key] : [])), ...(t.zones ? ['lsm', 'plt'] : [])], namesItself: false },
+  criteria: { prints: (t) => [...criteriaRows(t as { rows?: unknown }).flatMap((r) => (r.key ? [r.key] : [])), ...(t.zones && t.patient !== false ? ['lsm', 'plt'] : [])], namesItself: false },
   // The Doppler's strip prints the probed vessel's velocity (4 Dec, W2); its monitor is the card (28 Nov: no title, "maximize the monitor area"). The scope as probe (EUS) prints none.
   doppler: { prints: (t) => { const k = t.probe === 'scope' ? undefined : STRIP_TILE[typeof t.vessel === 'string' && t.vessel ? t.vessel : 'PV_TRUNK']; return k ? [k] : []; }, namesItself: true },
   // The cross-section prints its vessel's name inside the circle (lumen/frame.ts) (4 Dec, W3).
