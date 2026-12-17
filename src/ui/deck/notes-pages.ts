@@ -2312,7 +2312,26 @@ export function fillSheets(host: HTMLElement, box: Box): void {
       else if (locked && lastR) lastR.style.height = locked;
       if (!changed) break;
     }
+    plateAloneIn(sh, () => sheetOver(sh));
   }
+}
+
+/** A sheet that holds one plate and no words, its figure already as large as the measure allows, stands in the middle of the type area, not over a blank foot (decisions.md). */
+export function plateAloneIn(sheet: HTMLElement, over: () => boolean): void {
+  const kids = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElement[], has = (e: Element, c: string): boolean => (e.getAttribute('class') ?? '').split(' ').includes(c);
+  const body = kids(sheet).filter((k) => !has(k, 'sheet-head') && !has(k, 'sheet-foot') && !(has(k, 'cols') && kids(k).every((c) => !c.children.length)));
+  const b = body[0];
+  if (body.length !== 1 || !b || !has(b, 'plate-band') || has(b, 'at-foot')) return;
+  const deep = (e: HTMLElement): HTMLElement[] => [e, ...kids(e).flatMap(deep)];
+  if (deep(b).some((e) => has(e, 'plate-text') && kids(e).some((k) => !has(k, 'plate-sp')))) return;
+  const head = kids(sheet).find((k) => has(k, 'sheet-head')), foot = kids(sheet).find((k) => has(k, 'sheet-foot')), fig = deep(b).find((e) => e.tagName.toLowerCase() === 'figure');
+  const pb = fig?.parentElement;
+  if (!head || !foot || !fig || !pb) return;
+  const top = (e: HTMLElement): number => readPlace(e).top, inkTop = top(pb) + top(fig), inkEnd = inkTop + readMetric(fig, 'offsetHeight');
+  const shift = (top(foot) - inkEnd - (inkTop - top(head) - readMetric(head, 'offsetHeight'))) / 2;
+  if (!(shift > 2)) return;
+  b.style.setProperty('margin-top', `${pxMm(shift).toFixed(2)}mm`);
+  if (over()) b.style.removeProperty('margin-top'); else sheet.classList.add('plate-page');
 }
 
 /** The article's last paragraph of background ends with the end mark (marks: its shell `data-fin`; a journal closes a feature with a small square): the last such paragraph laid. */
