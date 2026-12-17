@@ -127,3 +127,24 @@ test('a fluid card cut at a row draws the forces on the first slide and the day 
   }
   assert.ok(!isBare({ kind: 'fluid', only: 'forces' }) && isBare({ kind: 'fluid', only: 'day', bare: true }) && isBare({ kind: 'trial', id: 'x', only: 'result' }));
 });
+
+// (17 Dec, Landmark trials 8, Pregnancy 5, Tips complete 15 on a 402 x 874 phone: a card that cannot be cut at a row stands whole on a part of its own, the words on the part before it)
+test('a card that stands whole on its own part: the words, the caveat and the source and the buttons\' words stand on the part before it, the card part has the title, the buttons and the card', async () => {
+  await loadBuiltin('landmark-trials');
+  const src = await loadSource('landmark-trials', false);
+  const key = 'landmark-trials/transfusion-arms', parts: ToolPart[] = [{ kind: 'card' }, { kind: 'card', bare: true }];
+  const cut = amendSplitPages(src, { ...SPLIT_PAGES, [key]: 2 }, new Set([key]), new Set(), new Map([[key, parts]]));
+  const [a, b] = [0, 1].map((i) => cut.slides.find((s) => s.id === partId('transfusion-arms', i)) as Record<string, any>);
+  const whole = src.slides.find((s) => s.id === 'transfusion-arms') as Record<string, any>;
+  assert.equal(a.line, whole.line, 'the words stand whole on the first part');
+  assert.equal(a.caveat, whole.caveat); assert.equal(a.cite, whole.cite);
+  assert.ok(a.cardLater, 'no card on the first part');
+  assert.equal(b.line, '', 'the card part has no sentence of its own');
+  assert.ok(!b.caveat && !b.cite, 'the caveat and the source stay under the words');
+  assert.deepEqual(b.tool, whole.tool, 'the card is the slide\'s own, whole');
+  assert.ok(Array.isArray(b.compare) && b.compare.every((o: Record<string, unknown>) => o.own || o.line === ''), 'the buttons on the card part say nothing');
+  assert.ok(Array.isArray(a.compare) && a.compare.length === whole.compare.length, 'the buttons stand on the first part with their words');
+  assert.ok(isBare(parts[1]!) && !isBare(parts[0]!));
+  // (and the table cuts the three slides this way on the 402 x 874 phone)
+  for (const k of ['pregnancy/scope', 'tips-complete/reduce', key]) assert.ok(CUTS.phone?.[k]?.tools?.some((t) => t.kind === 'card' && t.bare), `${k}: cut so on the phone`);
+});
