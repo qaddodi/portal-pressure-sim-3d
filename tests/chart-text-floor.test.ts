@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CHARTS } from '../src/ui/charts/registry.ts';
 import { PATHS, patientOf } from '../src/ui/charts/path/model.ts';
+import { buildFitted } from '../src/ui/charts/fit-frame.ts';
 import { pathFrame } from '../src/ui/charts/path/frame.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 import { ctxOf } from './charts-helpers.ts';
@@ -24,7 +25,9 @@ test('every chart specimen, three widths, two looks: no word under 12 px', () =>
 test('the guideline path chart holds 12 px on the screen under every card fit, every path, every width', () => {
   let n = 0;
   for (const of of Object.keys(PATHS)) for (const w of [330, 520, 760]) for (const fit of [1, 0.85, 0.7, 0.55]) {
-    const f = pathFrame({ of, patient: patientOf(of, {}, null) }, { ...ctxOf('light', w), fit } as never);
+    // (a box narrower than the chart's own least layout, 200 px, gets that layout scaled to the box: not a word-size question, judged in tests/chart-words-keep-size.test.ts)
+    if (w * fit < 200) continue;
+    const f = buildFitted((c) => pathFrame({ of, patient: patientOf(of, {}, null) }, c), { ...ctxOf('light', w), fit } as never);
     for (const t of textOf(f)) { n++; assert.ok(t.size * fit >= 11.99, `${of} at ${w}, fit ${fit}: "${t.s}" is ${(t.size * fit).toFixed(1)} px on the screen`); }
   }
   assert.ok(n > 1000);
