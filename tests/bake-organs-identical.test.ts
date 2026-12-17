@@ -16,7 +16,7 @@ setOrganData(f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength) as ArrayB
 const bake = (): string => {
   const made = prepareOrgans({ ...ORGAN_MESHES, caudate: caudateGeometry });
   const raw = encodeOrgans(made, 'identical-test', RAW_IDS.map((id) => [id, ORGAN_MESHES[id]()]));
-  return createHash('sha256').update(new Uint8Array(raw as ArrayBuffer)).digest('hex');
+  return createHash('sha256').update(raw).digest('hex');
 };
 
 test('two organ bakes in one process are byte-identical', () => {

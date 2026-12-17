@@ -5,14 +5,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-const { createCore, bedsideRun } = await import('../src/engine/hales/host/worker-core.js');
+const host: Record<string, unknown> = await import('../src/engine/hales/host/worker-core.js');
+const createCore = host.createCore as (post: (m: { type: string; D?: number[] }) => void) => { handle(m: object): Promise<void>; engine(): { snapshot(): unknown }; dispose(): void };
+const bedsideRun = host.bedsideRun as (e: unknown) => Iterable<void>;
 const { restingEngine } = await import('../src/engine/hales/portal/bedside-rest.js');
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** The state and drawn widths a load leaves after the page ran `ranMs` as the healthy patient (the page's own messages: run on, run off, pick). */
 async function loaded(id: string, ranMs: number): Promise<{ snap: Record<string, unknown>; D: number[] }> {
   const frames: { D: number[] }[] = [];
-  const core = createCore((m: { type: string; D?: number[] }) => { if (m.type === 'frame') frames.push(m as { D: number[] }); });
+  const core = createCore((m) => { if (m.type === 'frame') frames.push(m as { D: number[] }); });
   if (ranMs) { await core.handle({ type: 'run', running: true }); await sleep(ranMs); }
   await core.handle({ type: 'run', running: false });
   await core.handle({ type: 'preset', id, reqId: 1 });
