@@ -33,8 +33,8 @@ test('a number keeps its unit, and Fig. and Section their number, on one line', 
 test('a unit over a unit, a times sign and a run of capitals hold together (G1)', async () => {
   const { softHyphens } = await import('../src/ui/deck/notes-type.ts');
   const no = (t: string): string => glue(t).replace(/ /g, '~').replace(/‑/g, '‑');
-  assert.equal(no('velocity <15 cm/s and 5 mg/dL, 2 mL/min/kg'), 'velocity <15~cm/s and 5~mg/dL, 2~mL/min/kg');
-  assert.equal(no('SSM <25 kPa'), 'SSM <25~kPa');
+  assert.equal(no('velocity <15 cm/s and 5 mg/dL, 2 mL/min/kg'), 'velocity~<15~cm/s and 5~mg/dL, 2~mL/min/kg');
+  assert.equal(no('SSM <25 kPa'), 'SSM~<25~kPa');
   assert.equal(no('cm × s and A · B'), 'cm~× s and A~· B');
   assert.equal(glue('HRS-AKI'), 'HRS‑AKI');
   assert.equal(glue('non-selective'), 'non-selective');

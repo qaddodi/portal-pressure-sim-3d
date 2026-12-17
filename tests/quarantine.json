@@ -1,81 +1,75 @@
 {
- "_note": "Known-red test files the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry: owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart). An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete its entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
- "tests/study-card.test.ts": {
-  "owner": "Fix the 8 second deck-open delay (thread)",
-  "why": "The paper-card render test dies in InteractControls (a store read answers undefined under the test's own module graph); red at the integration branch tip on 13 Dec before this push's change (checked with the change stashed), not yet traced.",
-  "since": "2026-12-13",
-  "expires": "2026-12-20"
- },
- "tests/budgets-not-inline.test.ts": {
-  "owner": "Audit false readings (thread)",
-  "why": "tests/labels-frame-share.test.ts declares MAX_FRAMES = 20000 inline since that thread made the test deterministic (35351f9d9); the ceiling belongs in tests/budgets.json. Red at the integration branch tip on 13 Dec, not touched by the notes push.",
-  "since": "2026-12-13",
-  "expires": "2026-12-20"
- },
- "tests/lapse-starts-everywhere.test.ts": {
-  "owner": "Rewrite notes prose as a textbook (thread), handed to Fix red app tests (thread)",
-  "why": "Times out at its 150 s budget in the gate (a deck walk of every talk, 150 s alone). Red at the integration branch tip on 14 Dec, not touched by the notes prose change.",
-  "since": "2026-12-14",
-  "expires": "2026-12-21"
- },
- "tests/notes-charts.test.ts": {
-  "owner": "Print notes wait for every chart's numbers (thread)",
-  "why": "Finds three menu cards that print no chart (choose-treatment/menu, encephalopathy/menu, tips-complete/cost); red at the integration branch tip on 14 Dec with my notes change not applied (checked at origin tip), not traced.",
-  "since": "2026-12-14",
-  "expires": "2026-12-21"
- },
- "tests/histories.test.ts": {
-  "owner": "Fix red app tests (thread)",
-  "why": "Times out in the gate (over its per-file budget beside the other tests); alone it passes, 18 of 18, in 177 s on 14 Dec. Not touched by the notes figure-names change that met it (figures/svg.ts, names-dom.ts). A test over 30 s is a test to fix.",
-  "since": "2026-12-14",
-  "expires": "2026-12-21"
- },
- "tests/doppler-pin.test.ts": {
-  "owner": "Fix red app tests (thread)",
-  "why": "Times out at the gate's 150 s budget: it walks every Doppler slide of every talk through the engine and takes 142 s alone at the integration branch tip on 14 Dec with the Doppler print change absent (checked in a clean worktree at 8df5c88e9); it passes 3 of 3 when run alone. Not caused by the Doppler strips push.",
-  "since": "2026-12-14",
-  "expires": "2026-12-21"
- },
- "tests/glsl-compile.test.ts": {
-  "owner": "Fix red app tests (thread)",
-  "why": "Passes (160 of 160) but takes 294 s alone in the cloud container, over the gate's 150 s per-file limit; selected by a sinusoid caption change that touches no shader (14 Dec, figure names thread). Needs the build-once fix the gate's 30 s warning asks for.",
-  "since": "2026-12-14",
-  "expires": "2026-12-21"
- },
- "tests/charts-plane.test.ts": {
-  "owner": "Fix every chart, point and dot in notes (thread)",
-  "why": "The summary-plane test expects the flow axis numbers '1' and '2' where 21cd0e0bd (one decimal count per axis) now prints '1.0' and '2.0'; red at the integration branch tip on 16 Dec, not touched by the zone-chart push. The fixture or the rule needs the chart lane's ruling.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
- "tests/notes-captions.test.ts": {
-  "owner": "Fix every word, sentence and comma in notes (thread)",
-  "why": "Test 15 (the cover standfirst ends on more than one word) is red at the integration branch tip on 15 Dec, before the Doppler width change (checked: red on origin/claude/project-thread-ge1swr alone); the cover's standfirst balance. The Doppler spectrum test in the same file passes.",
-  "since": "2026-12-15",
-  "expires": "2026-12-22"
- },
- "tests/notes-names-safari.test.ts": {
-  "owner": "Fix every figure's size and crop in notes (thread)",
-  "why": "'lobule-fig7 at 70 mm: \"Hepatic arteriole\" stands within two lines of where the app set it' (the one type scale test) fails at the integration branch tip ae4950fa3 with the bleed push's change absent (checked in a worktree); not traced yet.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
- "tests/notes-wrap.test.ts": {
-  "owner": "Make printed notes publication-ready (thread)",
-  "why": "Subtest 40 (review item 32: 'the heading follows the chart, beside it', line 754) is red at tip unrelated to the pocket card / QR removal push.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
- "tests/notes-blank-gate-red.test.ts": {
-  "owner": "notes layout model",
-  "why": "Its hard blank gate reads red for lobule (5 pages over 12%, ceiling 4), cause-treated (3 vs 2) and tips-candidacy (4 vs 3). Not a regression: the model reads exactly those numbers at every commit from the gate's first (a236c6d8a) to the tip ee1f2fd2a; the three ceilings were recorded lower than it ever read. Thresholds RUN_ON_SHARE and FREE_SHARE tried on all 43 talks: none fixes them without a talk (circulation) going over. The fix is the notes page-maker rebuild.  Only these three talks' cases are here (tests/notes-blank-gate-red.test.ts); the journal suite judges every other talk.",
-  "since": "2026-12-16",
-  "expires": "2026-12-30"
- },
- "tests/figure-faults-decks.test.ts": {
-  "owner": "Fix contradictions between cards and say lines (thread, 16 Dec); the next thread to touch deck words",
-  "why": "Reads 98 quantities in the talks' own words, the test wants more than 100; red at the integration branch tip since the 15 Dec prose rewrites (HEAD~150 reads 99, HEAD~250 passes), not from the say-line wording of 16 Dec (it reads card words, not say lines). Fix: re-count after the prose pass and move the floor to the number read, with a reason, or find the mentions the rewrite dropped.",
-  "since": "2026-12-16",
-  "expires": "2026-12-30"
- }
+  "_note": "Known-red test files the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry: owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart). An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete its entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
+  "tests/study-card.test.ts": {
+    "owner": "Fix the 8 second deck-open delay (thread)",
+    "why": "The paper-card render test dies in InteractControls (a store read answers undefined under the test's own module graph); red at the integration branch tip on 13 Dec before this push's change (checked with the change stashed), not yet traced.",
+    "since": "2026-12-13",
+    "expires": "2026-12-20"
+  },
+  "tests/budgets-not-inline.test.ts": {
+    "owner": "Audit false readings (thread)",
+    "why": "tests/labels-frame-share.test.ts declares MAX_FRAMES = 20000 inline since that thread made the test deterministic (35351f9d9); the ceiling belongs in tests/budgets.json. Red at the integration branch tip on 13 Dec, not touched by the notes push.",
+    "since": "2026-12-13",
+    "expires": "2026-12-20"
+  },
+  "tests/lapse-starts-everywhere.test.ts": {
+    "owner": "Rewrite notes prose as a textbook (thread), handed to Fix red app tests (thread)",
+    "why": "Times out at its 150 s budget in the gate (a deck walk of every talk, 150 s alone). Red at the integration branch tip on 14 Dec, not touched by the notes prose change.",
+    "since": "2026-12-14",
+    "expires": "2026-12-21"
+  },
+  "tests/notes-charts.test.ts": {
+    "owner": "Print notes wait for every chart's numbers (thread)",
+    "why": "Finds three menu cards that print no chart (choose-treatment/menu, encephalopathy/menu, tips-complete/cost); red at the integration branch tip on 14 Dec with my notes change not applied (checked at origin tip), not traced.",
+    "since": "2026-12-14",
+    "expires": "2026-12-21"
+  },
+  "tests/histories.test.ts": {
+    "owner": "Fix red app tests (thread)",
+    "why": "Times out in the gate (over its per-file budget beside the other tests); alone it passes, 18 of 18, in 177 s on 14 Dec. Not touched by the notes figure-names change that met it (figures/svg.ts, names-dom.ts). A test over 30 s is a test to fix.",
+    "since": "2026-12-14",
+    "expires": "2026-12-21"
+  },
+  "tests/doppler-pin.test.ts": {
+    "owner": "Fix red app tests (thread)",
+    "why": "Times out at the gate's 150 s budget: it walks every Doppler slide of every talk through the engine and takes 142 s alone at the integration branch tip on 14 Dec with the Doppler print change absent (checked in a clean worktree at 8df5c88e9); it passes 3 of 3 when run alone. Not caused by the Doppler strips push.",
+    "since": "2026-12-14",
+    "expires": "2026-12-21"
+  },
+  "tests/glsl-compile.test.ts": {
+    "owner": "Fix red app tests (thread)",
+    "why": "Passes (160 of 160) but takes 294 s alone in the cloud container, over the gate's 150 s per-file limit; selected by a sinusoid caption change that touches no shader (14 Dec, figure names thread). Needs the build-once fix the gate's 30 s warning asks for.",
+    "since": "2026-12-14",
+    "expires": "2026-12-21"
+  },
+  "tests/charts-plane.test.ts": {
+    "owner": "Fix every chart, point and dot in notes (thread)",
+    "why": "The summary-plane test expects the flow axis numbers '1' and '2' where 21cd0e0bd (one decimal count per axis) now prints '1.0' and '2.0'; red at the integration branch tip on 16 Dec, not touched by the zone-chart push. The fixture or the rule needs the chart lane's ruling.",
+    "since": "2026-12-16",
+    "expires": "2026-12-23"
+  },
+  "tests/notes-captions.test.ts": {
+    "owner": "Fix every word, sentence and comma in notes (thread)",
+    "why": "Test 15 (the cover standfirst ends on more than one word) is red at the integration branch tip on 15 Dec, before the Doppler width change (checked: red on origin/claude/project-thread-ge1swr alone); the cover's standfirst balance. The Doppler spectrum test in the same file passes.",
+    "since": "2026-12-15",
+    "expires": "2026-12-22"
+  },
+  "tests/notes-wrap.test.ts": {
+    "owner": "Make printed notes publication-ready (thread)",
+    "why": "Subtest 40 (review item 32: 'the heading follows the chart, beside it', line 754) is red at tip unrelated to the pocket card / QR removal push.",
+    "since": "2026-12-16",
+    "expires": "2026-12-23"
+  },
+  "tests/notes-blank-gate-red.test.ts": {
+    "owner": "notes layout model",
+    "why": "Its hard blank gate reads red for lobule (5 pages over 12%, ceiling 4), cause-treated (3 vs 2) and tips-candidacy (4 vs 3). Not a regression: the model reads exactly those numbers at every commit from the gate's first (a236c6d8a) to the tip ee1f2fd2a; the three ceilings were recorded lower than it ever read. Thresholds RUN_ON_SHARE and FREE_SHARE tried on all 43 talks: none fixes them without a talk (circulation) going over. The fix is the notes page-maker rebuild.  Only these three talks' cases are here (tests/notes-blank-gate-red.test.ts); the journal suite judges every other talk.",
+    "since": "2026-12-16",
+    "expires": "2026-12-30"
+  },
+  "tests/figure-faults-decks.test.ts": {
+    "owner": "Fix contradictions between cards and say lines (thread, 16 Dec); the next thread to touch deck words",
+    "why": "Reads 98 quantities in the talks' own words, the test wants more than 100; red at the integration branch tip since the 15 Dec prose rewrites (HEAD~150 reads 99, HEAD~250 passes), not from the say-line wording of 16 Dec (it reads card words, not say lines). Fix: re-count after the prose pass and move the floor to the number read, with a reason, or find the mentions the rewrite dropped.",
+    "since": "2026-12-16",
+    "expires": "2026-12-30"
+  }
 }
