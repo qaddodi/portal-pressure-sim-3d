@@ -83,7 +83,9 @@ test('a slide cut by split-pages keeps every word: the parts say, in order, exac
     assert.deepEqual(now.slice(at, at + n).map((s) => s.id), parts.map((p) => p.id), `${key}: the parts are not in a row`);
     for (const [i, p] of parts.entries()) {
       for (const k of ['preset', 'params', 'action', 'days', 'lapse', 'procedure', 'question', 'vignette', 'eq']) if (i > 0) assert.equal(p[k] ?? undefined, undefined, `${key}: ${k} on part ${i + 1}`);
-      for (const k of ['caveat', 'cite', 'controls', 'whatIf', 'compare']) if (i < n - 1) assert.equal(p[k] ?? undefined, undefined, `${key}: ${k} before the last part`);
+      for (const k of ['caveat', 'cite', 'controls', 'whatIf']) if (i < n - 1) assert.equal(p[k] ?? undefined, undefined, `${key}: ${k} before the last part`);
+      // (the buttons stand on every part, each part saying its share of each button's words: his pick of 17 Dec)
+      if (Array.isArray(was.compare)) assert.deepEqual((p.compare as { label: string }[]).map((o) => o.label), (was.compare as { label: string }[]).map((o) => o.label), `${key}: the buttons on part ${i + 1}`);
       assert.equal(p.title, SPLIT_TITLES[`${deckId}/${p.id}`] ?? was.title, `${key}: one title, unless the part has its own (SPLIT_TITLES, C6)`);
       assert.equal(p.notes, was.notes, `${key}: the same notes`);
       assert.deepEqual(p.tool, parts[0]!.tool, `${key}: the same instrument`);
@@ -97,6 +99,11 @@ test('a slide cut by split-pages keeps every word: the parts say, in order, exac
     } else {
       assert.deepEqual(parts.flatMap((p) => sentences(p.line ?? '')), sentences(was.line ?? ''), `${key}: the sentences, in order, none lost`);
       for (const [i, p] of parts.entries()) assert.ok(sentences(p.line ?? '').length >= 1, `${key}: part ${i + 1} has words`);
+      // (each button says its words across the parts, in order, none lost, when it has as many sentences as the slide has parts)
+      for (const [k, o] of ((was.compare ?? []) as { line?: string }[]).entries()) {
+        if (typeof o.line !== 'string' || sentences(o.line).length < n) continue;
+        assert.deepEqual(parts.flatMap((p) => sentences((p.compare as { line?: string }[])[k]!.line ?? '')), sentences(o.line), `${key}: button ${k + 1}'s words, in order`);
+      }
     }
     cut++;
   }
