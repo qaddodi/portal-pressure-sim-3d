@@ -429,6 +429,8 @@ export const GOOD_ENOUGH = 0.05;
 export const PANEL_MIN_SHARE = 0.3;
 /** The tallest a group of panels may stand, as a share of the page's height, to span the measure when its panels are tall. */
 export const GROUP_TALL_SHARE = 0.84;
+/** The widths, as shares of a column, a picture alone in its region is grown to, the largest first (centreLone). */
+export const LONE_GROW: readonly number[] = [1.3, 1.2, 1.1];
 /** A panel's width as a share of the measure, for a group of the width `figW` mm. */
 const panelShare = (s: Story, figW: number, w: number): number => (figW * (Number(s.fig.getAttribute('data-pw')) || 1)) / Math.max(1, w);
 
@@ -996,6 +998,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** A story's plate on this sheet: under what the current region holds (balanced) or across its empty head, its figure as large as the room left allows (times the version's scale) and no
    *  smaller than `least` of that, its words filled beside the figure; the units that go on under it, or null (the sheet as it was) when it does not fit. A plate alternates sides, the opening one
    *  at the left for its initial; a block of few words, or one whose view was printed before, is a column plate (half the width), its words and chart down the other column. */
+  let heroOff = false;
   const tryPlate = (s: Story, t: Try, least = MIN_FIG_SHARE, under = false, atFoot = false): HTMLElement[] | null => {
     const above = region, aboveUnits = joined(placed);
     // (`atFoot`: a figure with no words of its own (headless) set at the sheet's foot, under the region that holds the words before it, which go on filling that region over it
@@ -1218,6 +1221,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       laid = attempt(was) ?? laid;
       break;
     }
+    // (a figure with no words beside it grows to a hero's size, centred: decisions.md, figures take the blank when there is not enough text (varices p5))
+    if (!heroOff && !big && !headBeside && !opening && !atFoot && !under && !laid.took && !(wordsDeep(laid.plate) > 0)) {
+      drop(laid.plate);
+      fail();
+      const hero = tryPlate({ ...s, hero: true }, t, least, under, atFoot);
+      if (hero) return hero;
+      heroOff = true;
+      try { return tryPlate(s, t, least, under, atFoot); } finally { heroOff = false; }
+    }
     const { plate, rest, g } = laid;
     tookBeside = laid.took;
     plate.classList.toggle('open', rest.length > 0);
@@ -1234,7 +1246,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       if (shift > 0.05) goesOn.style.setProperty('margin-top', `${shift.toFixed(2)}mm`); else goesOn.style.removeProperty('margin-top');
     }
     // (a group with no words beside it stands in the middle of the measure, not at one side of blank paper: critic round 5, Budd-Chiari Fig. 1)
-    const centred = s.group && !(wordsDeep(plate) > 0);
+    const centred = (s.group || s.hero) && !(wordsDeep(plate) > 0);
     plate.classList.toggle('at-c', centred);
     if (centred) plate.style.setProperty('--fx', `${Math.max(0, (page.w - g.figW) / 2).toFixed(2)}mm`);
     laidPlates++;
@@ -2058,6 +2070,28 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   return host;
 }
 
+/** A region whose only content is one picture in one column, the other empty: set in the middle of the measure and grown to LONE_GROW of a column while the sheet holds it (decisions.md). */
+export function centreLoneIn(sheet: HTMLElement, colW: number, over: () => boolean): void {
+  const kids = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElement[];
+  const only = (e: HTMLElement, f: HTMLElement): boolean => e === f || (kids(e).length === 1 && only(kids(e)[0]!, f));
+  for (const r of kids(sheet).filter((k) => k.className.split(' ').includes('cols'))) {
+    const cs = kids(r), full = cs.filter((c) => c.children.length);
+    if (cs.length !== 2 || full.length !== 1 || full[0]!.children.length !== 1) continue;
+    const holder = full[0]!.firstElementChild as HTMLElement, figsIn = (e: HTMLElement): HTMLElement[] => (e.tagName.toLowerCase() === 'figure' ? [e] : kids(e).flatMap(figsIn)), pics = figsIn(holder);
+    const f = pics[0];
+    if (pics.length !== 1 || !f || !f.className.split(' ').includes('pic') || f.className.split(' ').includes('wide') || !only(holder, f)) continue;
+    const now = `${pxMm(readMetric(f, 'offsetWidth')).toFixed(1)}mm`;
+    r.classList.add('lone');
+    cs[0]!.append(holder);
+    f.style.setProperty('width', now);
+    for (const k of LONE_GROW) {
+      if (colW * k <= parseFloat(now)) break;
+      f.style.setProperty('width', `${(colW * k).toFixed(1)}mm`);
+      if (!over()) break;
+      f.style.setProperty('width', now);
+    }
+  }
+}
 /**
  * A figure set narrower than its column while the column was laid (fitHere, footFig, elastic, lone: each sets the width that fitted the room it had then) is grown back once its sheet is laid,
  * and again once every sheet is finished, to the widest width up to the column's (`colW`, mm) that keeps its column whole, the sheet no taller and its foot where it stands (owner, 16 Dec,
@@ -2105,6 +2139,7 @@ export function fillSheets(host: HTMLElement, box: Box): void {
   const walkFigs = (e: HTMLElement): HTMLElement[] => (e.tagName.toLowerCase() === 'figure' && hasCls(e, 'fig') && !hasCls(e, 'group') ? [e] : elKids(e).flatMap(walkFigs));
 
   for (const sh of elKids(host).slice(0, -1)) {
+    centreLoneIn(sh, colW, () => sheetOver(sh));
     for (let pass = 0; pass < 4; pass++) {
       let changed = false;
       // 1. Grow plate bands into page foot, tightened slack columns, or beside-plate blank space.

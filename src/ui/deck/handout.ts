@@ -289,6 +289,7 @@ const SHEETS = `
 .paged .band, .paged .sheet-head, .paged .sheet-foot { flex: none; }
 .paged .cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
 .full.paged .cols { grid-template-columns: 1fr 1fr; column-gap: ${GAP}mm; }
+.full.paged .cols.lone { grid-template-columns: 1fr; } .full.paged .cols.lone > .col:empty { display: none; } .full.paged .cols.lone figure.pic { margin-inline: auto; }
 .paged .col { min-width: 0; min-height: 0; overflow: hidden; }
 .paged .sheet-head, .paged .sheet-foot { display: flex; justify-content: space-between; gap: 4mm; font-size: ${TYPE.label}; line-height: 1.3; color: var(--ink-3); }
 /* the running head as the approved samples set it (14 Dec): the notes' name and the talk's title in small spaced capitals at the left, the part of the talk at the right
