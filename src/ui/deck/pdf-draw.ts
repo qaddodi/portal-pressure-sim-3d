@@ -93,7 +93,10 @@ interface Run {
 
 /** One page being drawn: the content stream's text, and the images, shadings and transparencies it names. */
 export class PdfDraw {
-  font = ''; variation = ''; features = ''; spacing = 0; globalAlpha = 1; textBaseline: CanvasTextBaseline = 'alphabetic';
+  font = ''; variation = ''; features = ''; spacing = 0; globalAlpha = 1;
+  /** the size the font string names is drawn this many times as large: 1 for every sheet, and for a figure's word whose style the browser reported at a size other
+   *  than the one it laid the letters out at (notes-svg-pdf.ts layoutScale) */
+  sizeScale = 1; textBaseline: CanvasTextBaseline = 'alphabetic';
   // (black until a step sets its colour, as a canvas's first state)
   fillStyle: string | Gradient | CanvasPattern = 'rgb(0, 0, 0)'; // lint-ok raw-colour: a drawing surface's own default, no look
   // (the stroke, for a figure's lines and names drawn as shapes, notes-svg-pdf.ts)
@@ -279,9 +282,9 @@ export class PdfDraw {
   measureText(text: string): Pick<TextMetrics, 'width' | 'fontBoundingBoxAscent' | 'fontBoundingBoxDescent'> {
     const t = typeOf(this.font, this.variation, this.features), chain = this.fonts.chain(this.key());
     if (!t || !chain) return { width: 0, fontBoundingBoxAscent: 0, fontBoundingBoxDescent: 0 };
-    const d = this.fonts.face(chain[0]!.id), s = (t.size * chain[0]!.adj) / d.upem;
+    const d = this.fonts.face(chain[0]!.id), s = (t.size * this.sizeScale * chain[0]!.adj) / d.upem;
     let width = 0;
-    for (const ch of text) { const f = this.fonts.find(chain, ch.codePointAt(0)!, t.features); if (f) width += (f.adv * t.size * f.link.adj) / this.fonts.face(f.link.id).upem; }
+    for (const ch of text) { const f = this.fonts.find(chain, ch.codePointAt(0)!, t.features); if (f) width += (f.adv * t.size * this.sizeScale * f.link.adj) / this.fonts.face(f.link.id).upem; }
     return { width, fontBoundingBoxAscent: d.asc * s, fontBoundingBoxDescent: d.desc * s };
   }
   /** a letter, or a word, with its baseline at y: set as text in the face the font names, joined to the letters beside it */
@@ -297,7 +300,7 @@ export class PdfDraw {
       this.letters++;
       const found = this.fonts.find(chain, ch.codePointAt(0)!, t.features);
       if (!found) { this.lost++; continue; }
-      const size = t.size * found.link.adj, adv = (found.adv * size) / this.fonts.face(found.link.id).upem;
+      const size = t.size * this.sizeScale * found.link.adj, adv = (found.adv * size) / this.fonts.face(found.link.id).upem;
       const r = this.run, slant = t.italic || found.slant ? 0.2 : 0;
       const near = !!r && r.key === this.key() && Math.abs(r.y - y) < 0.05 && r.paint.rgb === rgb && Math.abs(r.paint.alpha - alpha) < 1e-6 && r.slant === slant
         && (r.stroke ?? 0) === stroke && (r.join ?? 0) === (stroke ? join : 0) && !!r.heavy === heavy;
