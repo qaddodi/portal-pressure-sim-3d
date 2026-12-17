@@ -77,7 +77,7 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
   if (axed) shapes.push({ k: 'rect', x: 0, y: 0, w: W, h: plotH, r: plotR(W, plotH), fill: lk('plot.bg').fill });
   else {
     shapes.push({ k: 'clip', x: 0, y: 0, w: W, h: plotH, r: plotR(W, plotH) });
-    for (const z of L.fills) shapes.push({ k: 'rect', x: z.x, y: z.y, w: z.w, h: z.h, fill: (L.guide ? lk('crit.zone', { rate: z.rate }) : lk('plane.zone', { tone: z.tone })).fill });
+    for (const z of L.fills) shapes.push({ k: 'rect', x: z.x, y: z.y, w: z.w, h: z.h, zone: true, fill: (L.guide ? lk('crit.zone', { rate: z.rate }) : lk('plane.zone', { tone: z.tone })).fill });
     if (L.hatch) { const hf = lk('crit.hatch').fill!; for (const pts of hatchSlivers(L.hatch.x, L.hatch.y, L.hatch.w, L.hatch.h)) shapes.push({ k: 'path', pts, closed: true, fill: hf }); }
     shapes.push({ k: 'unclip' });
   }

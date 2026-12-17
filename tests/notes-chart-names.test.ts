@@ -80,6 +80,8 @@ export function grounds(svg: string, W: number): string[] {
   const out: string[] = [];
   for (const m of svg.matchAll(/<rect ([^>]*?)\/>/g)) {
     const a = m[1]!, fill = str(a, 'fill');
+    // (a plane's zone tint is data, named by its key: only the card's plate and a plot's panel are grounds)
+    if (/data-zone=/.test(a)) continue;
     const round = num(a, 'rx') > 0 && num(a, 'x') <= 0.5 && num(a, 'width') >= W - 1 && num(a, 'height') >= 24;
     if (round && fill && fill !== 'none' && (str(a, 'stroke') ?? 'none') === 'none') out.push(`a tinted rounded ground ${Math.round(num(a, 'width'))} by ${Math.round(num(a, 'height'))}`);
   }

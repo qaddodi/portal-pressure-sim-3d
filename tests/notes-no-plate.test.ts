@@ -17,7 +17,7 @@ export function plates(svg: string): string[] {
   return [...svg.matchAll(/<rect ([^>]*?)\/>/g)].filter((m) => {
     const g = (k: string): number => Number(new RegExp(`(?:^|\\s)${k}="([-\\d.]+)"`).exec(m[1]!)?.[1]);
     const fill = /(?:^|\s)fill="([^"]*)"/.exec(m[1]!)?.[1];
-    return g('rx') > 0 && g('width') * g('height') > 0.5 * W * H && !!fill && fill !== 'none';
+    return g('rx') > 0 && g('width') * g('height') > 0.5 * W * H && !!fill && fill !== 'none' && !/data-zone=/.test(m[1]!);
   }).map((m) => m[0]);
 }
 
@@ -31,6 +31,10 @@ test('the card ground goes from any picture: a rounded filled rect across it, wh
   const sharp = `${head}<rect x="0" y="0" width="420" height="200" fill="none" stroke="grey"/></svg>`;
   assert.equal(onThePage(sharp), sharp, 'a bare box (no fill) is not a ground');
   assert.deepEqual(plates(`${head}${ground}</svg>`).length, 1, 'the checker sees the ground');
+  // (a plane's zone tint is data, drawn across the picture too: it stays, and the checker does not call it a ground)
+  const zone = '<rect x="0" y="0" width="420" height="200" data-zone="1" rx="6" fill="rgba(224,185,213,1)" stroke="none"/>';
+  assert.equal(onThePage(`${head}${zone}</svg>`), `${head}${zone}</svg>`);
+  assert.equal(plates(`${head}${zone}</svg>`).length, 0);
 });
 
 test('no printed chart of any talk keeps a filled rounded rect over half of its box', { timeout: 600_000 }, async () => {

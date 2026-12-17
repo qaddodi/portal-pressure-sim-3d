@@ -160,3 +160,16 @@ test('a trail stop past the axes stands whole inside the plot, clear of the axis
     assert.ok(L.trail.names[0], `the ring at ${s.x}, ${s.y} has no name`);
   }
 });
+
+test('on paper a long name stands by its own dot with no leader, and the zone tints are kept as data (Sites, "PPG against HVPG")', () => {
+  const pts: PlanePoint[] = [{ f: { hvpg: 12.5, ppg: 11.1 }, name: 'Sinusoidal obstruction syndrome' }, { f: { hvpg: 2, ppg: 14.3 }, name: 'PVT' }, { f: { hvpg: 16.6, ppg: 17.5 }, name: 'Cirrhosis' }];
+  const L = planeLayout({ plane: PLANES['hvpg-ppg']!, W: 420, H: 272, fs: 13, points: pts, oneLine: true });
+  const i = L.at.findIndex((p) => p.name.startsWith('Sinusoidal')), n = L.names[i]!, p = L.at[i]!;
+  assert.equal(n.lines.length, 1);
+  assert.equal(n.lead, null, 'no leader: the name is one ring away');
+  const gap = Math.max(0, n.box[1] - p.y, p.y - n.box[3], n.box[0] - p.x, p.x - n.box[2]);
+  assert.ok(gap <= L.pr + 6, `the name stands ${gap} px from its dot`);
+  assert.ok(n.box[0] >= L.fr.L && n.box[2] <= L.fr.R, 'inside the plot');
+  const f = planeFrame({ plane: PLANES['hvpg-ppg']!, points: pts }, ctxOf('light', 420, 'desktop')).frame;
+  assert.equal(f.shapes.filter((s) => s.k === 'rect' && s.zone).length, 4, 'the four zones are drawn as zones');
+});
