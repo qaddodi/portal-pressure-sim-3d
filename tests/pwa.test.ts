@@ -274,6 +274,12 @@ test('the Lobule\'s baked weld plan, its planner worker and the fonts\' other al
   assert.ok(isLate('lobule/welds.bin') && !isLate('anatomy/skins.bin') && !isLate('fonts/inter-latin.woff2'));
 });
 
+test('the organs\' second level (0.5 MB) is filled when quiet, never held at install: the first picture draws at level 0 without it (boot/warm.ts rung organs-lod)', () => {
+  assert.ok(isLate('assets/organs-lod-Ab12Cd34.bin'));
+  assert.ok(!isLate('assets/organs-baked-Ab12Cd34.bin'), 'the finished organs stay in the install');
+  assert.ok(!isFallback('assets/organs-lod-Ab12Cd34.bin'));
+});
+
 test('STIX Two Math (403 kB) is filled when quiet, never held at install; the face a first screen draws with stays in it (16 Dec review PERF-04: the boot was 5,449 kB against 5,300 kB with it)', () => {
   assert.ok(isLate('fonts/stix-two-math.woff2'));
   for (const f of ['fonts/inter-latin.woff2', 'fonts/fraunces-latin.woff2', 'fonts/inter-symbols.woff2', 'fonts/jetbrains-mono-latin.woff2']) assert.ok(!isLate(f), `${f} is a boot face`);

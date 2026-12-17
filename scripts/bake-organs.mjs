@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { BAKED_ORGANS_FILE, ORGAN_DATA, bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
+import { BAKED_ORGANS_FILE, BAKED_ORGANS_LOD_FILE, ORGAN_DATA, bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
 
 import { bakeSig, isCurrent, writeSig } from './bake-sig.mjs';
 
@@ -18,7 +18,7 @@ const sig = bakeSig(fileURLToPath(import.meta.url), ORGAN_DATA);
 // (whether the file on disk carries this build's digest: what the page itself checks, meshes.ts, so a skip can never ship a file the page throws away)
 const current = () => bakedOrgansCurrent(digest);
 // (the signature alone is never trusted: the skip also asks the page's own question, a fraction of a second)
-if (!process.argv.includes('--check') && !process.argv.includes('--force') && isCurrent([out], sig) && (await current())) { console.log(`organs: unchanged since the last bake (signature and digest), skipped; digest ${digest}`); process.exit(0); }
+if (!process.argv.includes('--check') && !process.argv.includes('--force') && isCurrent([out, BAKED_ORGANS_LOD_FILE], sig) && (await current())) { console.log(`organs: unchanged since the last bake (signature and digest), skipped; digest ${digest}`); process.exit(0); }
 else {
   if (process.argv.includes('--check')) {
     const ok = await current();
@@ -36,11 +36,14 @@ else {
     // (the second level of the organs that have one, with the first's fields read at its vertices: organs/lod.ts)
     const t1 = Date.now();
     const level1 = prepareLevelOne(new Map(made), LOD_MESHES).map(([id, g]) => [id + LOD_SUFFIX, g]);
-    const raw = encodeOrgans([...made, ...level1], digest, RAW_IDS.map((id) => [id, ORGAN_MESHES[id]()])), gz = gzipSync(raw, { level: 9 });
+    // (two files: the first picture needs the level-0 organs only; the second level is read once the page is up, organs/lod-late.ts, and the organs draw at level 0 until it is in)
+    const raw = encodeOrgans(made, digest, RAW_IDS.map((id) => [id, ORGAN_MESHES[id]()])), gz = gzipSync(raw, { level: 9 });
+    const rawLod = encodeOrgans(level1, digest), gzLod = gzipSync(rawLod, { level: 9 });
     console.log(`organs: level 1 of ${level1.length} organs prepared in ${Date.now() - t1} ms`);
     writeFileSync(out, gz);
-    writeSig([out], sig);
-    console.log(`organs: ${made.length} organs (+${level1.length} at level 1) prepared in ${Date.now() - t} ms, ${Math.round(raw.length / 1024)} kB, ${Math.round(gz.length / 1024)} kB gzipped, digest ${digest} -> public/anatomy/${name}`);
+    writeFileSync(BAKED_ORGANS_LOD_FILE, gzLod);
+    writeSig([out, BAKED_ORGANS_LOD_FILE], sig);
+    console.log(`organs: ${made.length} organs prepared in ${Date.now() - t} ms, ${Math.round(raw.length / 1024)} kB, ${Math.round(gz.length / 1024)} kB gzipped, digest ${digest} -> ${out.replace(/^.*public\//, 'public/')}; level 1 of ${level1.length}: ${Math.round(gzLod.length / 1024)} kB gzipped -> public/anatomy/organs-lod.bin`);
     process.exit(0);
   }
 }
