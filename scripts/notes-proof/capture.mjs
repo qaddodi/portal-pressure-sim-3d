@@ -3,6 +3,7 @@
 // A figure that comes back as a miss (in-app.ts FIGURE_MS passed on a busy machine) is drawn again, alone, by the same walk in the app itself, up to `tries` times; one still missing is
 // named in the result, never dropped quietly.
 import { createRequire } from 'node:module';
+import { placeShots } from './shot-map.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -67,9 +68,7 @@ async function notesPass(browser, base, id, mine, say, capMs) {
     if (!parts.length) parts = [asks0.filter((a) => !a.wide), asks0.filter((a) => a.wide)].filter((x) => x.length);
     const blocks = asks0.map((a) => a.block);
     const { seq, extras } = await page.evaluate(() => ({ seq: window.__seq, extras: window.__extras }));
-    const shots = { ...extras }, misses = [], got = {};
-    // (a message's number is its place in its part, as notes-page.ts maps it back to the talk's asks)
-    for (const x of seq) { const b = parts[x.part]?.[x.i]?.block; if (b != null && x.svg) got[b] = x.svg; }
+    const shots = { ...extras }, misses = [], got = placeShots(seq, parts);
     for (const b of blocks) { if (got[b]) shots[b] = got[b]; else misses.push(b); }
     if (!blocks.length) say('this talk prints no 3D figure (every slide is a table, a card, or a paper\'s own patients: blocks.ts showsFigure), so nothing is drawn');
     else if (!st?.done) say(`the walk did not finish (${st?.failed ? 'failed' : st?.gaveUp ? 'the notes page let its frame go' : 'time limit'}): ${misses.length} not drawn`);
