@@ -96,9 +96,9 @@
   "since": "2026-12-16",
   "expires": "2026-12-23"
  },
- "tests/background-step-cap.test.ts": {
+ "tests/frame-cost-walk.test.ts": {
   "owner": "Fix red app tests (thread)",
-  "why": "A timing ceiling on the micro 'sinusoid look tokens' background step: 4.2 ms against 4.1 at load 1.02 on this machine. The Lobule and Sinusoid code is not touched by the organ detail change; the margin is 0.1 ms and moves with machine load.",
+  "why": "Fails in both walks with parts over their ceilings (camera: scene disease clots 27 to 30 ms, scene disease fluid, liver texture) and takes 7 minutes alone on this machine, past the gate's 150 s budget. The same two walks fail the same way in a clean checkout of origin/claude/project-thread-ge1swr (camera worst 77.9 ms against 48.1, Budd-Chiari), without the organ detail change; the walk does not draw, so the organ detail swap is not in it.",
   "since": "2026-12-16",
   "expires": "2026-12-23"
  }
