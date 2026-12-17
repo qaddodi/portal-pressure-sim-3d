@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits } from '../scripts/lint-rules.mjs';
+import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, naSpellingHits } from '../scripts/lint-rules.mjs';
 import { commentRuns, commentExcess, commentJudged } from '../scripts/comment-lines.mjs';
 import { newTestFileProblems } from '../scripts/test-growth.mjs';
 import { TEXT_RATCHETS, countText } from '../scripts/text-ratchets.mjs';
@@ -284,6 +284,13 @@ test('focus-ring: an outline that draws a ring is var(--focus), never --accent o
   assert.deepEqual(focusRingHits('.a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .b { outline: none; } .c { outline: 0; } @media (forced-colors: active) { .d { outline: 2px solid Highlight; } } /* outline: 2px solid red; */'), []);
   assert.equal(focusRingHits('.a { outline: 2px solid var(--accent); }').length, 1);
   assert.equal(focusRingHits('.a { outline: 2px solid #3155D1; } .b { outline-color: var(--accent, currentColor); }').length, 2);
+});
+
+test('na-capitals: n/a, N/a and n/A fail; N/A, a path and a URL pass (17 Dec)', () => {
+  assert.equal(naSpellingHits("const w = gone ? 'n/a' : v;").length, 1);
+  assert.equal(naSpellingHits('.pz-nm::before { content: "N/a"; }').length, 1);
+  assert.equal(naSpellingHits('<td>n/A</td>').length, 1);
+  assert.deepEqual(naSpellingHits("import { x } from '../action/act.ts'; const w = 'N/A'; // https://a.org/n/a-b"), []);
 });
 
 test('css-chevron: a chevron drawn as two rotated borders fails; the family icon, a rule, a box, or a corner that is not turned passes (5 Dec)', () => {

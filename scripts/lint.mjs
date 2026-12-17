@@ -15,7 +15,7 @@ import { checkDup } from './dup-blocks.mjs';
 import { reachability, judge as judgeReach, readAllowed } from './reachability.mjs';
 import { countGreps, judgeGreps, grepExempt } from './source-grep-ratchet.mjs';
 import { ratchetCounts, judgeRatchet, RATCHET_KEYS, RATCHET_RULE, RATCHET_HINT } from './css-ratchets.mjs';
-import { legacyFile, legacyCounts, judgeLegacy, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, judgeCssShape, reducedMotionCounts, judgeReducedMotion, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits , storesMade, storeTableProblems } from './lint-rules.mjs';
+import { legacyFile, legacyCounts, judgeLegacy, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, judgeCssShape, reducedMotionCounts, judgeReducedMotion, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, naSpellingHits, storesMade, storeTableProblems } from './lint-rules.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const problems = [];
@@ -119,6 +119,8 @@ const cssFiles = tracked.filter((f) => f.endsWith('.css') && f.startsWith('src/'
 const shapeVs = versus(fk, cssFiles, cssShape);
 const shape = judgeCssShape(shapeVs.now, shapeVs.then);
 for (const f of tracked.filter((x) => x.endsWith('.css') && x.startsWith('src/') && !x.endsWith('ui/styles/tokens.css'))) for (const h of focusRingHits(readFileSync(join(root, f), 'utf8'))) problems.push(`focus-ring: ${f}: \`${h}\` (a ring is \`var(--focus)\`, the one token)`);
+// N/A in capitals (rule na-capitals, strict; owner, 17 Dec 2026): what the app ships (not the vendored engine, not the audit tools that print for an AI reader).
+for (const f of tracked.filter((x) => /^(src|public|tutorial)\//.test(x) && !/^src\/(engine|debug|ui\/debug)\//.test(x) && /\.(m?[jt]sx?|css|html|json)$/.test(x))) for (const h of naSpellingHits(readFileSync(join(root, f), 'utf8'))) problems.push(`na-capitals: ${f}:${h} (write N/A in capitals: src/shared/na.ts)`);
 // One chevron (rule css-chevron, strict: no allowance): a chevron is the family icon, never two rotated borders of a box (see borderChevronHits).
 for (const f of tracked.filter((x) => x.endsWith('.css') && x.startsWith('src/'))) for (const h of borderChevronHits(readFileSync(join(root, f), 'utf8'))) problems.push(`css-chevron: ${f}: ${h} (draw a chevron with the family icon: <I n="chev-down" className="chev" />, docs/approved/icons.md)`);
 

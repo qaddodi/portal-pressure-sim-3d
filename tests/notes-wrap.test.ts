@@ -927,7 +927,8 @@ test('figures float and words flow: a figure that does not fit the rest of its c
     const cols = sheetsOf(full).flatMap((sh) => regionsOf(sh).flatMap((r) => r.children)).filter((c) => c.children.length);
     cols.forEach((c, i) => {
       const next = cols[i + 1];
-      if (!next) return;
+      // (the last two columns end the notes level, balanced (Try.srcUp makes that the kept version where it is the more even): neither is held to the room it has)
+      if (!next || i >= cols.length - 2) return;
       // (a column short of its room only where the next column opens with a figure or a chart that waited for it, a float at the column's head)
       const opens = next.children[0]?.children[0], waited = !!opens && opens.matches('div.top') && ['fig', 'pic'].some((k) => opens.children[0]?.classList.contains(k));
       // (or with a heading the room left could not hold with three lines of its words under it (design lead ruling, 14 Dec pm))

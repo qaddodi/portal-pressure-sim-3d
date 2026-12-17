@@ -63,3 +63,32 @@ test('A4: a lazy part shows a quiet placeholder at its pane\'s height and fades 
     assert.equal(src.split('<LazyBoundary height={p.plot}>').length - 1, n, `${f}: each pane tells the boundary its height`);
   }
 });
+
+test('a sheet asked for while the sheets cannot come ends in words, never in a cue that stands for ever (17 Dec: "Preparing the menu…" and no menu worked)', async () => {
+  const { holdSheets, sheetsFaultNote, SHEETS_STALL_MS } = await import('../src/ui/shell/sheets-load.ts');
+  const { ChunkError } = await import('../src/boot/lazy-retry.ts');
+  const timers: { fn: () => void; ms: number; live: boolean }[] = [];
+  const deps = (load: () => Promise<boolean>, faults: string[]) => ({ load, onFault: (w: string) => { faults.push(w); }, after: (fn: () => void, ms: number) => { const t = { fn, ms, live: true }; timers.push(t); return t; }, cancel: (h: unknown) => { (h as { live: boolean }).live = false; } });
+  const fire = () => { for (const t of timers) if (t.live) { t.live = false; t.fn(); } };
+  // a read that failed after its tries: told at once
+  let faults: string[] = [];
+  holdSheets(deps(() => Promise.resolve(false), faults)); await wait(0);
+  assert.deepEqual(faults, ['failed']);
+  // a read that never ends: told when the stall time passes
+  faults = []; timers.length = 0;
+  holdSheets(deps(() => new Promise<boolean>(() => undefined), faults)); await wait(0);
+  assert.deepEqual(faults, []); assert.equal(timers[0]!.ms, SHEETS_STALL_MS); fire();
+  assert.deepEqual(faults, ['stalled']);
+  // a read that arrives: nothing is told, the watchdog is cancelled; stopping early cancels it too, and a late failure after a stop says nothing
+  faults = []; timers.length = 0;
+  holdSheets(deps(() => Promise.resolve(true), faults)); await wait(0); fire();
+  assert.deepEqual(faults, []);
+  let late!: (ok: boolean) => void;
+  const stop = holdSheets(deps(() => new Promise<boolean>((r) => { late = r; }), faults)); stop(); late(false); await wait(0); fire();
+  assert.deepEqual(faults, []);
+  // the words: a newer build says Reload, offline says Try again, a stall with no error says the plain failure with Reload
+  assert.equal(sheetsFaultNote(new ChunkError('x', true, false), false).again, true);
+  assert.match(sheetsFaultNote(new ChunkError('x', true, false), false).text, /^The menu isn’t saved on this device yet/);
+  assert.equal(sheetsFaultNote(new ChunkError('x', false, true), true).again, false);
+  assert.match(sheetsFaultNote(null, true).text, /^The menu didn’t load/);
+});

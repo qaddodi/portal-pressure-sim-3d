@@ -4,6 +4,7 @@
 // Kept apart from Sheets.tsx so the shell asks for the chunk without importing the component.
 import type { ComponentType } from 'react';
 import { lazyPart } from '../../boot/lazy-part.ts';
+import { ChunkError, chunkProblem } from '../../boot/lazy-retry.ts';
 
 export const sheetsPart = lazyPart<ComponentType>(() => import('./Sheets.tsx').then((m) => m.Sheets));
 export const loadSheets = (): Promise<boolean> => sheetsPart.load();
@@ -20,3 +21,27 @@ export const slotStands = (on: boolean): void => { slotUp = on; };
 export const sheetsPending = (): boolean => slotUp && !sheetsPart.ready();
 /** What the wait cue says it is preparing while a sheet is asked for and the sheets are not in. */
 export const askedWord = (sheet: string | null): string => (sheet === 'menu' ? 'the menu' : sheet === 'settings' ? 'Settings' : 'this');
+
+/** How long a sheet may stand asked for with the sheets not in before the cue gives way to words (a read that hangs neither arrives nor fails). */
+export const SHEETS_STALL_MS = 15_000;
+/** What went wrong with a sheets read: it failed (three tries) or it is still not in. */
+export type SheetsFault = 'failed' | 'stalled';
+export interface SheetsHoldDeps {
+  load(): Promise<boolean>;
+  after(fn: () => void, ms: number): unknown;
+  cancel(h: unknown): void;
+  onFault(why: SheetsFault): void;
+  stallMs?: number;
+}
+/** A sheet is asked for and the sheets are not in: a failed read or a stall ends in words, never a cue for ever (17 Dec). Returns what stops the hold. */
+export function holdSheets(d: SheetsHoldDeps): () => void {
+  let over = false;
+  const stall = d.after(() => { if (!over) { over = true; d.onFault('stalled'); } }, d.stallMs ?? SHEETS_STALL_MS);
+  void d.load().then((ok) => { if (over) return; over = true; d.cancel(stall); if (!ok) d.onFault('failed'); });
+  return () => { if (!over) { over = true; d.cancel(stall); } };
+}
+/** The note for a fault: the words of the shared chunk problem, and the one button (Reload when a newer build may be out, else Try again). */
+export function sheetsFaultNote(err: unknown, online: boolean): { text: string; again: boolean } {
+  const p = chunkProblem(err ?? new ChunkError('The sheets were not in after the wait', !online, false), { online }, 'The menu');
+  return { text: p.text, again: !p.reload };
+}

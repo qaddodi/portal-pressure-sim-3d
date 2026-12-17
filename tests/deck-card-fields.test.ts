@@ -214,7 +214,7 @@ test('compare buttons: each says what it does; a button that switches the patien
   for (const { id, s, c } of everySlide()) {
     const opts = s.controls?.compare?.opts;
     if (!opts || c.response === true) continue;
-    opts.forEach((o) => { assert.ok(['lens', 'state', 'params', 'unit'].includes(o.how), `${id}/${s.id}`); kinds.add(o.how); });
+    opts.forEach((o) => { assert.ok(['lens', 'state', 'params', 'unit', 'stain'].includes(o.how), `${id}/${s.id}`); kinds.add(o.how); });
     const raw = c.compare as Record<string, unknown>[];
     raw.forEach((o, k) => {
       assert.equal(opts[k]!.how, howOf(raw as never, k));
@@ -223,7 +223,7 @@ test('compare buttons: each says what it does; a button that switches the patien
       if (typeof o.line === 'string') assert.equal(opts[k]!.line, o.line);
     });
   }
-  assert.deepEqual([...kinds].sort(), ['lens', 'params', 'state', 'unit']);
+  assert.deepEqual([...kinds].sort(), ['lens', 'params', 'stain', 'state', 'unit']);
   assert.ok(words >= 2, `buttons that bring words (${words})`);
   const shunt = loaded.find((l) => l.id === 'budd-chiari')!.deck.slides.find((s) => s.id === 'shunt')!;
   const [tips, dips] = shunt.controls!.compare!.opts;

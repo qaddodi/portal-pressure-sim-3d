@@ -25,7 +25,7 @@ export interface ButtonState { k: number; label: string; own: boolean; how: Comp
  *  at another way), a time point of the slide's talk (`slide`: the same patient at another stage) and a button that patches the model's parameters (a treatment, a dose, a stent: the same patient with
  *  another thing done, which the panel's own words name; "another case" over the same patient's other stent was wrong, tips-complete Fig. 16, design lead 15 Dec 2026). */
 export function otherOf(o: CompareOpt, own: boolean): OtherCase | null {
-  if (own || o.how === 'lens' || o.how === 'unit') return null;
+  if (own || o.how === 'lens' || o.how === 'unit' || o.how === 'stain') return null;
   return o.preset || o.patient ? 'patient' : null;
 }
 

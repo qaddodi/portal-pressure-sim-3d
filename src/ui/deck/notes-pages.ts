@@ -2158,6 +2158,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           // (what each version laid read of itself: a version that agrees with one laid on all of that, and on nothing else, would lay the sheet just as it did, so it is not laid, notes-knobs.ts)
           const laidTries: { t: Try; used: ReadonlySet<keyof Try> }[] = [];
           const todo: Try[] = [...(fixed ? [fixed] : guard === 0 ? tries : TRIES)];
+          let firstPlates = -1;
           for (let ti = 0; ti < todo.length; ti++) {
             const t = todo[ti]!;
             // (the strip versions only where a chart that carries a strip is near: elsewhere they lay the sheet as the version before them did)
@@ -2167,10 +2168,13 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
             const watch = watched(t);
             const r = yield* laySheet(q, watch.probe);
             laidTries.push({ t, used: watch.used });
+            // (a version that sets a plate's block in the columns, its figure smaller, is not one the Sources line's move may buy: srcUp keeps the plates the first version laid)
+            const lp = laidPlates;
+            if (firstPlates < 0) firstPlates = lp;
             // (a heading that missed a short column's foot by a few mm: this version again with the page-wide pictures that much lower (Try.give))
             if (r.marks.give && !t.give && !fixed) todo.splice(ti + 1, 0, { ...t, give: Math.ceil((r.marks.give + 0.6) * 10) / 10 });
             // (a version that places nothing is never kept while another places something)
-            const s = sheetScore(r.marks) + (r.marks.none ? 10 : 0);
+            const s = sheetScore(r.marks) + (r.marks.none ? 10 : 0) + (t.srcUp && lp < firstPlates ? 10 : 0);
             if (!best || s < best.score - 1e-6) { best = { t, score: s }; got = r; }
             if (s <= GOOD_ENOUGH || fixed) { onPage = true; break; }
             drop(sheet);
