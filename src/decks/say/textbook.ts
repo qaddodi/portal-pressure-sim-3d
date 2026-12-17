@@ -288,8 +288,6 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['Tap Normal heart and the whole profile returns to the dashed healthy line.', 'With a normal heart, the whole profile lies on the dashed healthy line.'],
   ['Tap a patient to see the pressure from gut to heart.', ''],
   ['Read each ladder from gut to heart: the biggest drop marks the resistance.', 'Read each profile from gut to heart: the biggest drop marks the resistance.'],
-  // (the key line above says it: "Read each profile from gut to heart")
-  ['Read each ladder from left to right. ', ''],
   [
     'The “Where is the resistance?” talk gives six unnamed patients to place on these same sites, as practice after this one.',
     'Six unnamed patients to place on these same sites, as practice, are in “Where is the resistance?”.',
