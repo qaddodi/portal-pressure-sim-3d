@@ -1762,10 +1762,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** A question of the review after the talk. */
   const review = (u: Unit): boolean => !!u.from && classed(u.from, 'check');
   /** Whether `u` may print ahead of `w`, a picture or a table that waits for the head of the next sheet, as a journal's words run on past a figure set overleaf (design lead rulings A and C,
-   *  14 Dec pm): words only, never a figure or a table; past a group's picture, the next block's words while the part of the talk goes on; past the talk's wide table, its review questions. */
+   *  14 Dec pm): words only, never a figure or a table; past a group's picture, the next block's words while the part goes on; past a wide algorithm or table, any words (ten-years p12). */
   // (across a part's heading too, the heading never apart from that part's first words (headAhead): text never waits for a figure, design lead, 15 Dec)
   const ahead = (u: Unit, w: Unit): boolean => !u.story && !u.band && !wideOf(u) && wordsOnly(u.el)
-    && (wideOf(w) ? review(u) : !review(u));
+    && (!!wideOf(w) || !review(u));
   /** A block's heading top (its small line, title and key line, then its figure or group) that runs ahead of a waiting picture: its heading here, its figure waiting behind the picture,
    *  so figures still print in their order. Null when the top is not that, or no words of its block follow it to stand under the heading. */
   const headAhead = (u: Unit, next: Unit | undefined, w: Unit): { head: Unit; fig: Unit } | null => {

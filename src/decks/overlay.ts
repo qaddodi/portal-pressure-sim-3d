@@ -492,6 +492,8 @@ export const SHORT_PHONE_TITLES: Readonly<Record<string, string>> = {
   'ascites/walls-2': 'Why is congestive ascites protein-rich?',
   'ascites/walls-3': 'Why does cirrhosis keep the ascites protein-poor?',
   'treatment/lad-2': 'Where does the pressure fall with terlipressin, octreotide and a TIPS?',
+  'cause-treated/allpatients': 'Who still has CSPH?',
+  'cause-treated/allpatients-2': 'Who sits on the CSPH line?',
   // (Gastric varices' summary on a short phone: the words first under the table's own title, then the four table parts under the tall screen's titles)
   'gastric-varices/summary': 'Gastric varices: each treatment against its own starting point',
   'gastric-varices/summary-2': 'Gastric varices: before treatment, and a TIPS',

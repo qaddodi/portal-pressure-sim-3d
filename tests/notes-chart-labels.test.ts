@@ -35,7 +35,8 @@ export function labelFaults(svg: string, air = 0): string[] {
     }
   }
   const guides = guideSegs(svg);
-  for (const b of boxes) if (!b.halo || !reading(b)) for (const r of guides) if (strikes(r, b)) { bad.push(`a guide line runs through "${b.s}"`); break; }
+  // (a guide of 60 px or more is a threshold or an event's line, never a leader: it runs through a word it starts in, Treatment's "10" at the plot's edge)
+  for (const b of boxes) if (!b.halo || !reading(b)) for (const r of guides) if (strikes(r, b) || (Math.hypot(r.x1 - r.x0, r.y1 - r.y0) >= 60 && touches(r, b))) { bad.push(`a guide line runs through "${b.s}"`); break; }
   // (a data line through a word: the curve is drawn over the name, or the name stands on the curve: pregnancy 2/4/11, varices 12 "HVPG 17")
   const data = dataSegs(svg);
   for (const b of boxes) if (data.some((r) => touches(r, b))) bad.push(`a data line runs through "${b.s}"`);
@@ -83,7 +84,7 @@ test('the checker finds an overlap and a struck word, and leaves a clear chart a
   assert.equal(labelFaults(svg(`${t(10, 20, 'Fundal')}<line x1="0" y1="16" x2="200" y2="16" stroke="grey"/>`)).length, 1, 'a rule through a word');
   assert.deepEqual(labelFaults(svg(`${t(10, 20, 'Fundal')}<line x1="0" y1="30" x2="200" y2="30" stroke="grey"/>`)), [], 'a rule under it');
   assert.equal(labelFaults(svg(`${t(10, 20, 'Fundal')}<path d="M0 10L200 30" fill="none" stroke="grey" stroke-width="1" stroke-dasharray="3 3"/>`)).length, 1, 'a dashed guide through a word');
-  assert.deepEqual(labelFaults(svg(`${t(10, 20, 'Fundal')}<path d="M0 90L30 17" fill="none" stroke="grey" stroke-width="1"/>`)), [], 'a leader that ends at the word');
+  assert.deepEqual(labelFaults(svg(`${t(10, 20, 'Fundal')}<path d="M25 60L30 17" fill="none" stroke="grey" stroke-width="1"/>`)), [], 'a leader that ends at the word');
   const curve = (y: number) => `<path d="M0 ${y}L40 ${y}L80 ${y}" fill="none" stroke="red" stroke-width="2.5"/>`;
   assert.equal(labelFaults(svg(`${t(10, 20, 'Fundal')}${curve(16)}`)).length, 1, 'a data line through a word');
   assert.deepEqual(labelFaults(svg(`${t(10, 20, 'Fundal')}${curve(40)}`)), [], 'a data line under it');
@@ -151,8 +152,8 @@ export function nameOnDashedLine(svg: string): string[] {
     .filter((b) => segs.some((q) => touches(q, { ...b, x0: b.x0 - 1.5, x1: b.x1 + 1.5, y0: b.y0 - 1.5, y1: b.y1 + 1.5 }))).map((b) => `"${b.s}" stands on a dashed line`);
 }
 
-/** Pictures known to have a word touching a marker, to be fixed (a new fault anywhere else fails the test): Prehepatic's stacked bars ("Anticoagulation" over the bar's dot, no room above), Ten years' TIPS step ("6 mmHg"). */
-const OPEN = ['prehepatic/course', 'ten-years/tips#steps'];
+/** Pictures known to have a word touching a line or marker, to be fixed (a new fault anywhere else fails the test). None. */
+const OPEN: string[] = [];
 
 test('no printed chart of any talk has two words on each other, or a rule through a word', { timeout: 600_000 }, async () => {
   ensureChartsBaked();
