@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GROW_MAX, REACH, edgeColumns, fadeInset, inkCost, linkLeaders, placeNames, stackOf, stackedAt, widenRows, type Ink, type NameBox, type Rect } from '../src/ui/deck/figures/grow.ts';
-import { columnNames, dropRepeats, evenNames, layNames, orphan, organCaption, zeroRise } from '../src/ui/deck/figures/names-dom.ts';
+import { DENSE_WIDE_CAPTION_PT, QUIET_PT, columnNames, dropRepeats, evenNames, layNames, orphan, organCaption, printType, zeroRise } from '../src/ui/deck/figures/names-dom.ts';
 import { FEATHER, GRID_W, SEAM, inkAttr, inkGrid } from '../src/ui/deck/figures/wrap.ts';
 
 const PIC = { w: 818, h: 792 }, UNIT = 70 / 818;   // a figure printed 70 mm wide: 13.6-unit names print near 3.3 pt and grow
@@ -272,4 +272,31 @@ test('the panels of a group name a structure once: a name with no reading that p
   assert.equal(names[0]!.children.map((t) => t.textContent).includes('11.4'), true, 'the reading stays');
   assert.equal(b.children.filter((k) => k.tagName === 'line').length, 1, 'its leader went with it');
   assert.equal(b.children.filter((k) => k.tagName === 'rect').length, 1, 'and its dot');
+});
+
+test('on a dense wide view (the sinusoid) a caption prints below the names, never bigger than the pressures (owner, 17 Dec 2026)', () => {
+  const d = new D(), UNIT_MM = 0.25, pt = (px: number): number => (px * UNIT_MM * 72) / 25.4;
+  const text = (x: number, t: string, a: Record<string, string | number> = {}): E => { const e = el(d, 'text', { x, y: 20, 'font-size': 12, ...a }); e.textContent = t; return e; };
+  const name = (y: number, ...w: E[]): E => el(d, 'g', { 'data-name': `0 ${y} 200 15 12` }, ...w);
+  const svg = el(d, 'svg', { viewBox: '0 0 800 400', 'data-wide': '' },
+    name(0, text(0, 'Sinusoid'), text(60, '18.4')), name(20, text(0, 'Portal venule'), text(80, '19.1')), name(40, text(0, 'Central vein'), text(80, '8.2')),
+    name(60, text(0, 'Fenestrae'), text(60, '40%')), name(80, text(0, 'Hepatic lymph'), text(80, '3,760')), name(100, text(0, 'Protein'), text(50, '58%')),
+    name(120, text(0, 'KUPFFER CELL', { 'letter-spacing': 0.7 })));
+  printType(asEl(svg), UNIT_MM);
+  const sizes = svg.children.map((g) => pt(Number(g.children[0]!.getAttribute('font-size'))));
+  assert.ok(Math.abs(sizes[0]! - 6.5) < 0.05, 'the pressures print at the dense step');
+  assert.ok(Math.abs(sizes[6]! - DENSE_WIDE_CAPTION_PT) < 0.05 && sizes[6]! < sizes[0]!, 'the caption prints under them');
+});
+
+test('an accessory name (data-rank quiet) prints on the label step, under the pressures and under an organ\'s caption; an organ caption is unchanged', () => {
+  const d = new D(), UNIT_MM = 0.25, pt = (px: number): number => (px * UNIT_MM * 72) / 25.4;
+  const text = (x: number, t: string, a: Record<string, string | number> = {}): E => { const e = el(d, 'text', { x, y: 20, 'font-size': 12, ...a }); e.textContent = t; return e; };
+  const name = (y: number, a: Record<string, string>, ...w: E[]): E => el(d, 'g', { 'data-name': `0 ${y} 200 15 12`, ...a }, ...w);
+  const svg = el(d, 'svg', { viewBox: '0 0 800 400' },
+    name(0, {}, text(0, 'Sinusoid'), text(60, '18.4')),
+    name(20, { 'data-rank': 'quiet' }, text(0, 'KUPFFER CELL', { 'letter-spacing': 0.7 })), name(40, {}, text(0, 'SPLEEN', { 'letter-spacing': 0.7 })));
+  printType(asEl(svg), UNIT_MM);
+  const [pressure, quiet, organ] = svg.children.map((g) => pt(Number(g.children[0]!.getAttribute('font-size'))));
+  assert.ok(Math.abs(pressure! - 8) < 0.05 && Math.abs(quiet! - QUIET_PT) < 0.05 && quiet! < organ!, 'quiet 6.8, below the 7.6 caption and the 8 pt name');
+  assert.ok(Math.abs(organ! - 7.6) < 0.05, 'an organ\'s caption keeps the fine step');
 });

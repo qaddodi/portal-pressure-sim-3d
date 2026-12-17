@@ -177,8 +177,16 @@ const PT_MM = 25.4 / 72;
 export const FLOOR_PT = 6;
 /** Dense wide microscope views (sinusoid, data-wide with 6+ labels) step down cleanly to 6.5 pt (above FLOOR_PT) so labels fit without crowding or long crossing leaders. */
 export const DENSE_WIDE_NAME_PT = 6.5;
-const namePtOf = (svg: Element, cap: boolean, count: number): number =>
-  cap ? PRINT_CAPTION_PT : svg.getAttribute('data-wide') != null && count >= 6 ? DENSE_WIDE_NAME_PT : PRINT_NAME_PT;
+/** A caption on a dense wide view prints below that view's names (owner, 17 Dec 2026: the sinusoid's structure names read bigger than its pressures). */
+export const DENSE_WIDE_CAPTION_PT = 6;
+/** An accessory name (data-rank, the sinusoid's cells and bands) prints on the label step (TYPE.label), under the pressures it stands beside (owner, 17 Dec 2026). */
+export const QUIET_PT = 6.8;
+const namePtOf = (svg: Element, cap: boolean, count: number, quiet = false): number => {
+  const dense = svg.getAttribute('data-wide') != null && count >= 6;
+  const pt = cap ? (dense ? DENSE_WIDE_CAPTION_PT : PRINT_CAPTION_PT) : dense ? DENSE_WIDE_NAME_PT : PRINT_NAME_PT;
+  return quiet ? Math.min(pt, QUIET_PT) : pt;
+};
+const quietOf = (g: Element): boolean => g.getAttribute('data-rank') === 'quiet';
 
 /** The words of a name as the page reads them (each text once: a name drawn twice, halo and fill, is read once). */
 export function nameWords(g: Element): string {
@@ -409,7 +417,7 @@ export function splitCaptions(svg: Element): void {
       const x1 = Math.max(...ts.map((t) => num(t, 'x') + wide(t) * fit));
       return { x, y: y0, w: Math.max(1, Math.min(x1, b.x + b.w) - x), h: y1 - y0, f };
     };
-    const caption = make(svg, 'g', { 'data-name': boxAttr(boxOf(cap)) });
+    const caption = make(svg, 'g', { 'data-name': boxAttr(boxOf(cap)), ...(quietOf(e) ? { 'data-rank': 'quiet' } : {}) });
     const boxRest = boxOf(rest);
     caption.append(...cap);
     e.replaceChildren(...rest);
@@ -628,7 +636,7 @@ export function printType(svg: Element, unit: number): void {
     if (g.getAttribute('data-typed') != null) continue;
     g.setAttribute('data-typed', '');
     if (g.getAttribute('data-marker') != null) { stepDisc(g, unit); continue; }
-    const cap = organCaption(g), size = (namePtOf(svg, cap, allNames.length) * PT_MM) / unit;
+    const cap = organCaption(g), size = (namePtOf(svg, cap, allNames.length, quietOf(g)) * PT_MM) / unit;
     const b = parseName(g.getAttribute('data-name')), texts = kids(g).filter((t) => tag(t) === 'text');
     if (!b || !texts.length) continue;
     const resize = (t: Element): void => {
@@ -1396,13 +1404,13 @@ function placeOnPaper(svg: Element, figMm: number, rightMm?: (y0: number, y1: nu
   for (const g of groups) {
     const col = /^[lr] (-?[\d.]+) (-?[\d.]+)$/.exec(g.getAttribute('data-col') ?? ''), b = parseName(g.getAttribute('data-name'));
     if (!col || !b) continue;
-    const k = columnK(b.f, unit, namePtOf(svg, organCaption(g), groups.length));
+    const k = columnK(b.f, unit, namePtOf(svg, organCaption(g), groups.length, quietOf(g)));
     if (k > 1) g.setAttribute('transform', aboutTransform({ x: Number(col[1]), y: Number(col[2]) }, k));
   }
   // (each grown to its size on the one type scale: a name to PRINT_NAME_PT or DENSE_WIDE_NAME_PT on dense wide views, an organ's caption to PRINT_CAPTION_PT, grow.ts toSize)
   const ok = groups.flatMap((g) => {
     const b = g.getAttribute('data-col') == null ? parseName(g.getAttribute('data-name')) : null;
-    return b ? [{ b: { ...b, pt: namePtOf(svg, organCaption(g), groups.length) }, g }] : [];
+    return b ? [{ b: { ...b, pt: namePtOf(svg, organCaption(g), groups.length, quietOf(g)) }, g }] : [];
   });
   if (!ok.length) return;
   const names: NameIn[] = ok.map(({ b, g }) => ({ box: b, two: stackFor(g, b), anchor: anchorOf(g) }));

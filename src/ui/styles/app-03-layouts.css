@@ -538,6 +538,9 @@ button.finding { cursor: pointer; }
 .sv-region-kup { font-size: calc(var(--t-cap) * var(--label-scale, 1)); color: var(--sv-kupffer-ink); } .sv-region-kup > * { opacity: .85; }
 .sv-region-hep { color: var(--sv-hepatocyte-ink); }
 .sv-region-bc { font-size: calc(var(--t-cap) * var(--label-scale, 1)); color: color-mix(in srgb, var(--bile-duct) 80%, var(--text)); } .sv-region-bc > * { opacity: .9; }
+/* The accessory names (cells, bands, protein) rank under the pressures: medium, not bold, at one quiet opacity, at the caps' 12 px floor (owner, 17 Dec 2026: they read bigger than Portal venule and Sinusoid). */
+.sv-region:not(:is(.sv-region-sin, .sv-region-fen, .sv-region-lymph)) { font-weight: 500; }
+.sv-region:not(:is(.sv-region-sin, .sv-region-fen, .sv-region-lymph)) > * { opacity: .85; }
 /* The sinusoid view is a focused mode: only the way back to the lobule and the lens key stay (every lens to pick, lenses/in-view.ts; locked: .lens-fixed). The zoom pill keeps its place at the bottom right: its minus and fit step back out to the lobule, its plus rests (there is nothing closer to go to). */
 #zoomPill .ib:disabled { opacity: var(--dim-off); pointer-events: none; }
 #app.sin-focus :is(#btnLobuleLayers, #btnBlood, #btnInspector, #btnTreat, #tabInstruments, .top-right .tb-sep) { display: none !important; }   /* (the top bar's own: topbar-motion.js fades each out as a ghost and glides the rest) */
