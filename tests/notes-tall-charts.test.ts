@@ -56,6 +56,7 @@ test('every drawing a chart carries taller is a taller shape, in steps, with its
     assert.deepEqual(bad, []);
     // (the meal chart's card is held to the room the screen leaves it, which the page's ask is not: it is drawn taller on paper like the pressure profile)
     assert.ok(carry.has('circuit/meal') && carry.has('circuit/both'), 'the meal charts carry taller drawings, as the profile does');
+    assert.ok(carry.has('circuit/parallel'), 'the where-it-goes bar carries a thicker drawing');
     assert.ok(pictures >= 20 && tall >= 10 && stretched >= 1, `the walk is not vacuous (${pictures} pictures, ${tall} tall drawings, ${stretched} stretched)`);
   } finally { await server.close(); }
 });
