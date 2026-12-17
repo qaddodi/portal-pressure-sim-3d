@@ -10,7 +10,7 @@ import { releaseSpeed, carryCurve, cssCurve, isFlick, D_SMALL, SHEET_FLICK_MIN, 
 import { follow, glide, type Glide } from '../menu/motion.ts';
 
 import { clock } from '../../clock/frame.ts';
-import { ownsDrag, AXIS_AT, CLICK_SWALLOW_MS } from '../surface/gesture.ts';
+import { ownsDrag, AXIS_AT, CLICK_SWALLOW_MS, capturePointer } from '../surface/gesture.ts';
 export interface SwipeOpts {
   /** the sheet is to be closed (the let-go is a close) */
   onClose(): void;
@@ -84,7 +84,7 @@ export function attachSheetSwipe(panel: HTMLElement, o: SwipeOpts): () => void {
       panel.dataset.pulling = '1'; panel.dataset.pulled = '1';   // (the stylesheet's entrance, if it is still playing, gives way to the finger: pulled stays, so it is not played again when the finger lets go)
       s.m = follow(write(panel, o.prop), 'sheet-swipe');
       s.m.set(s.here);
-      if (s.via === 'pointer') { try { panel.setPointerCapture(s.id); } catch { /* the touch is gone */ } }
+      if (s.via === 'pointer') capturePointer(panel, s.id);
     }
     const raw = y - s.y;
     s.dy = raw >= 0 ? raw : raw * STRETCH;   // (past its own height a pull up stretches with resistance, as a card does past Full)

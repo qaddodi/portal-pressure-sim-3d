@@ -207,18 +207,19 @@ test('a vertical pull settles the sheet at Peek, Half or Full, or closes it past
   off();
 });
 
-test('the divider: arrow keys, Home and End size the card\'s width on a sideways phone and a sheet\'s height; a fixed side card has none', () => {
+test('the divider: the track keys size the card (Right and Up larger, Left and Down smaller), Home and End the bounds; a fixed side card has none', () => {
   const d = el(), got: { w?: number | null; h?: number | null }[] = [];
   let side = true, fixed = false;
   const off = attachDivider(d as unknown as HTMLElement, {
     side: () => side, fixed: () => fixed, card: () => ({ x: 400, y: 70, w: 380, h: 200 }), stage: () => ({ W: 844, H: 390, sheetMax: 300 }), widthPx: () => null, heightRatio: () => 0.5, set: (o) => got.push(o),
   });
-  const key = (k: string) => d.fire('keydown', { key: k, preventDefault() {} });
-  key('ArrowLeft'); key('ArrowRight'); key('Home'); key('End');
-  assert.deepEqual(got.map((o) => o.w), [420, 340 < 320 ? 320 : 340, 360, Math.max(360, 844 * 0.62)].map((w) => Math.max(320, w)), 'wider to the left, narrower to the right, 360 px, 62 % of the stage');
+  const key = (k: string) => d.fire('keydown', { key: k, shiftKey: false, preventDefault() {} });
+  // (07 interactions I-31: the number a screen reader says is the card's size, so the arrows that raise a slider raise it: Right and Up larger)
+  key('ArrowRight'); key('ArrowLeft'); key('PageUp'); key('Home'); key('End');
+  assert.deepEqual(got.map((o) => o.w), [420, 340, 844 * 0.62, 360, 844 * 0.62].map((w) => Math.max(320, w)), 'wider to the right, narrower to the left, five steps a page (held to the 62 % most), 360 px, 62 % of the stage');
   got.length = 0; side = false;
-  key('ArrowUp'); key('ArrowDown'); key('Home'); key('End');
-  assert.deepEqual(got.map((o) => o.h), [0.55, 0.45, 0.25, 0.75].map((x) => x), 'a tenth more, less; the bounds');
+  key('ArrowUp'); key('ArrowDown'); key('ArrowRight'); key('PageDown'); key('Home'); key('End');
+  assert.deepEqual(got.map((o) => o.h), [0.55, 0.45, 0.55, 0.25, 0.25, 0.75], 'a tenth more, less; the bounds');
   got.length = 0; side = true; fixed = true; key('ArrowLeft');
   assert.deepEqual(got, [], 'the fixed width on a Mac and an iPad on its side is not dragged (owner, 6 Nov 2026)');
   assert.equal(sheetHeightOf(844, 600, 0.25), 211); assert.equal(sheetHeightOf(844, 300, 0.75), 300); assert.equal(sheetHeightOf(400, 600, 0.25), 180);

@@ -7,7 +7,7 @@ import { clamp } from '../copied/num.copied.js';
 import { sidewaysWidth } from '../place.ts';
 
 import { clock, type TimerId } from '../../../clock/frame.ts';
-import { scrub } from '../../surface/gesture.ts';
+import { scrub, type TrackKey } from '../../surface/gesture.ts';
 export interface DividerEnv {
   /** the card now: its box and whether it is on the right; the stage's size; the least a sheet leaves above it */
   side(): boolean;
@@ -21,7 +21,7 @@ export interface DividerEnv {
 
 /** The sheet's height from a share of the stage (dock.js sheetHeight). */
 export const sheetHeightOf = (H: number, max: number, ratio: number): number => Math.max(140, Math.min(max, Math.max(180, H * ratio)));
-export const RATIO_MIN = 0.25, RATIO_MAX = 0.75, STEP = 40, RATIO_STEP = 0.05;
+export const RATIO_MIN = 0.25, RATIO_MAX = 0.75, STEP = 40, RATIO_STEP = 0.05, PAGE_STEPS = 5;
 
 let guide: HTMLElement | null = null;
 let layerT: TimerId | null = null;
@@ -67,15 +67,16 @@ export function attachDivider(divider: HTMLElement, env: DividerEnv): () => void
     if (d.side && d.wNew != null) env.set({ w: d.wNew });
     else if (!d.side && d.hNew != null) env.set({ h: d.hNew });
   };
-  const onKey = (e: KeyboardEvent): boolean => {
-    const grow = e.key === 'ArrowUp' || e.key === 'ArrowLeft', shrink = e.key === 'ArrowDown' || e.key === 'ArrowRight';
-    if ((!grow && !shrink && e.key !== 'Home' && e.key !== 'End') || env.fixed()) return false;
-    const { W, H } = env.stage(), c = env.card();
-    if (env.side()) env.set({ w: sidewaysWidth(W, e.key === 'Home' ? 360 : e.key === 'End' ? W * 0.62 : c.w + (grow ? STEP : -STEP)) });
-    else env.set({ h: e.key === 'Home' ? RATIO_MIN : e.key === 'End' ? RATIO_MAX : clamp((env.heightRatio() ?? c.h / H) + (grow ? RATIO_STEP : -RATIO_STEP), RATIO_MIN, RATIO_MAX) });
+  // The keys are the track's (surface/gesture.ts trackKey), read against the value the separator announces (aria-valuenow: the card's size): Right and Up make the card larger, Left and Down
+  // smaller, Home the least, End the most, Page Up and Down five steps. (Before, Left grew it and Right shrank it, against the number a screen reader said: 07 interactions I-31.)
+  const onKey = (k: TrackKey): boolean => {
+    if (!k || env.fixed()) return false;
+    const { W, H } = env.stage(), c = env.card(), n = k.kind === 'page' ? PAGE_STEPS : 1, by = k.by;
+    if (env.side()) env.set({ w: sidewaysWidth(W, k.kind === 'start' ? 360 : k.kind === 'end' ? W * 0.62 : c.w + by * n * STEP) });
+    else env.set({ h: k.kind === 'start' ? RATIO_MIN : k.kind === 'end' ? RATIO_MAX : clamp((env.heightRatio() ?? c.h / H) + by * n * RATIO_STEP, RATIO_MIN, RATIO_MAX) });
     return true;
   };
-  const off = scrub(divider, () => ({ down: onDown, move: onMove, up: (_e, done) => onUp(done), key: onKey }));
+  const off = scrub(divider, () => ({ down: onDown, move: onMove, up: (_e, done) => onUp(done), key: (_e, k) => onKey(k) }));
   return () => {
     off();
     onUp(); removeGuide();

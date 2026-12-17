@@ -12,7 +12,7 @@
 import { releaseSpeed, carryCurve, cssCurve, D_SMALL, EASE_ARRIVE } from '../tests/copied/ease.copied.js';
 import { follow, glide, type Glide } from '../menu/motion.ts';
 import { PULL_AWAY_FALLBACK_MS } from './motion.ts';
-import { ownsDrag, axisFrom, AXIS_AT, CLICK_SWALLOW_MS } from './gesture.ts';
+import { ownsDrag, axisFrom, AXIS_AT, CLICK_SWALLOW_MS, capturePointer } from './gesture.ts';
 import { readStyle } from '../layout-snap.ts';
 import { clock } from '../../clock/frame.ts';
 import { releaseTo, type Detent } from './sheet-stops.ts';
@@ -111,7 +111,7 @@ export function attachSheetPull(card: HTMLElement, pos: HTMLElement, api: PullAp
       if (!sheetsMove(s, dy)) { st = null; return; }
       s.moved = true; s.m = follow(ty(pos), tag);
       tail(pos, upRoom(s.h) + RUBBER - Math.min(0, s.carry));
-      try { card.setPointerCapture(e.pointerId); } catch { /* (a pointer that is not down: nothing to capture) */ }
+      capturePointer(card, e.pointerId);
     }
     s.dy = dy;
     s.trail.push([clock.now(), e.clientY]); if (s.trail.length > 8) s.trail.shift();

@@ -69,3 +69,4 @@ A record may also carry `status`, `source`, `quote`, `evidence` and `note`: the 
 
 After 16 Dec 2026 (second pass) the AASLD 2021 and 2024 and EASL 2018 and 2016 texts were read, so most `unsourced` facts became `verified`. The AASLD and EASL copies were society-hosted PDFs of the published text, not the publisher page.
 The `recite` status is no longer in use: a wrong statement number is corrected in the table (`source.ref`) and the fact becomes `verified`.
+A record may also carry `files`: the names of the source PDFs in the private engine repo's `literature/pdf/` (each with a `.txt` text layer; `literature/index.md` there lists every file and the fact keys it backs). Read the text there instead of searching for the source again.
