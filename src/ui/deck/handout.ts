@@ -317,6 +317,7 @@ const SHEETS = `
 .full.paged .col > :first-child, .full.paged .col > :first-child > :first-child, .full.paged .col > :first-child > :first-child > :first-child { margin-top: 0; padding-top: 0; }
 .full.paged .col > .slide:first-child > .screen.cont:first-child { margin-top: 0; }
 .full.paged .pic + .pic { margin-top: 1.6mm; } .full.paged .check ol + ol { margin-top: 0; } .full.paged .say.cont, .full.paged .slide .say.cont { margin-top: 0; }
+.full.paged .line-say.cont { margin-top: 0; }
 /* one fixed gap after every caption (design lead, 15 Dec, L2): whatever follows a figure or a chart in its column, a paragraph that goes on, a Sources line, the next chart or the next top,
    starts CAPTION_GAP_MM under the caption (it was 0, 1.6, 2.2 or 2.3 mm, 160 captions on the 43 talks), and so does a block that goes on in the column under it (its first child's
    margin collapses into the gap). Never a plate's own figure, whose words stand beside it */

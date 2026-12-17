@@ -9,7 +9,7 @@ import { registerPaper } from '../talk/paper-cards.ts';
 import { HVPG_STEPS, stepsOf } from '../talk/hvpg-plan.ts';
 import { makeElastograms } from '../tests/fibro/print-gl.ts';
 import { whoseMap } from '../tests/fibro/print.tsx';
-import { PRINT_CHART_W, TALL_WIDTHS, SPECTRUM_WIDTHS } from './chart-widths.ts';
+import { PRINT_CHART_W, TALL_WIDTHS, SPECTRUM_WIDTHS, STRETCH, STRETCH_MAX_RATIO, TIME_AXIS_KINDS } from './chart-widths.ts';
 import { DopplerPaper, prepareSpectrum, dopplerFlow, dopplerNoFlowLine, dopplerAxisOf, type Tool as DopTool } from '../tests/doppler/print.tsx';
 import { paperPalette } from '../charts/paper-ink.ts';
 import { paletteOf } from '../charts/palette.ts';
@@ -31,15 +31,11 @@ import { emptyMap } from './figures/pair-alike.ts';
 import { inkWords } from './notes-ink.ts';
 
 // (the layout widths a printed chart is drawn at: chart-widths.ts, a .ts file node tests read)
-export { PRINT_CHART_W, TALL_WIDTHS, SPECTRUM_WIDTHS };
+export { PRINT_CHART_W, TALL_WIDTHS, SPECTRUM_WIDTHS, STRETCH, TIME_AXIS_KINDS };
 
 const PRINT = { look: 'light', device: 'desktop', print: { w: PRINT_CHART_W } } as const;
-/** How much taller than drawn a picture may be asked to be, its words kept, and the tallest shape (height over width) it may take (decisions.md, figures take the blank). */
-export const STRETCH: readonly number[] = [1.15, 1.3, 1.45, 1.6, 1.8, 2, 2.3, 2.6], STRETCH_MAX_RATIO = 1.2;
 
 
-/** The cards whose x axis is time: a record that reads longer, never distorted, when it is wider (the pressure trace over the talk or its beats, the catheter's reading as it is taken). */
-export const TIME_AXIS_KINDS: readonly string[] = ['trace', 'reading'];
 /** The cards drawn again as a strip across both columns: only a chart of time (his pick on the ladder mocks, 14 Dec 8:57 AM ET, "A Column width"). A chart of fixed categories keeps its own
  *  shape at a column's width, as the app draws it: stretched to the strip's 880 px with its height capped (249 px), the profile printed 3.5 to 1, its pressure drop flattened, its stations 23 mm
  *  apart (owner, 14 Dec: "the full width ladder looks like shit"), and the flows bar, a fixed set of vessels, stretched the same way. A new kind is a column chart unless it is listed here. */
