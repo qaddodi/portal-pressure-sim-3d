@@ -1533,14 +1533,24 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       const fig = within(b);
       const was = fig && !classed(fig, 'row') && kidsOf(fig).some((k) => k.tagName.toLowerCase() === 'svg') ? fig.style.getPropertyValue('--wide') : '';
       if (!fig || !was || !(Number(was) > 0)) continue;
-      const h0 = hOf(fig);
+      const h0 = hOf(fig), svgW = kidsOf(fig).find((k) => k.tagName.toLowerCase() === 'svg'), nat = Number(svgW?.getAttribute('data-wide')) || Number(was);
+      // (never past WIDE_GROW[0] of its natural width, however many times it is grown: levelUnderWide grows it again)
       for (const k of WIDE_GROW) {
-        fig.style.setProperty('--wide', String(Math.round(Number(was) * k)));
+        const to = Math.min(Math.round(Number(was) * k), Math.round(nat * WIDE_GROW[0]!));
+        if (to <= Number(was)) continue;
+        fig.style.setProperty('--wide', String(to));
         if (!sheetOver() && readMetric(foot, 'offsetTop') <= footTop + 0.5 && hOf(fig) > h0 + 1) { wided.set(fig, was); grew = true; break; }
         fig.style.setProperty('--wide', was);
       }
     }
     return grew;
+  };
+  /** The region under a page-wide algorithm, its columns uneven, set level so the algorithm grows into the room that frees (growWide); laid as it was where it cannot grow (decisions.md). */
+  const levelUnderWide = (): void => {
+    const prev = region.previousElementSibling as HTMLElement | null, hs = colsIn(region).map(held1);
+    if (!prev || !classed(prev, 'wide-band') || Math.max(...hs) - Math.min(...hs) <= HOLE_MM || !placed.length) return;
+    const us = joined(placed);
+    if (balance() && !growWide()) relay(us, null);
   };
   /** The column figures grown back (growNarrow), each with the width it was set at: a version of a sheet that is not kept puts them back (unnarrow). */
   const narrowed = new Map<HTMLElement, string>();
@@ -1891,7 +1901,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (regionEmpty() && regionsOf(sheet).length > 1 && under && (classed(under, 'plate-band') || classed(under, 'wide-band'))) drop(region);
     // (a sheet that kept room for the colophon and does not end the notes gives it back: the next sheet ends them)
     if (rest.length && colo?.parentElement === foot) drop(colo);
-    if (!last) { growTall(); growWide(); growNarrow(); }
+    if (!last) { growTall(); growWide(); levelUnderWide(); growNarrow(); }
     const lone = !!rest[0] && !rest[0].story && floats(rest[0]) && !!rest[1]?.story;
     // (whether the sheet holds anything of `q`: a plate, or a unit in its columns. Not read from what is left: a chart that waited heads what is left, the same unit `q` began with,
     // and what is left can be as long as `q` was, so a sheet of two plates passed for empty and its blocks printed again on the next sheet, 13 Dec)
