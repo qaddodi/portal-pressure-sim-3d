@@ -102,9 +102,10 @@ export const PAPER_TYPE = 12;
  *  clear. A printed ladder stands beside a figure, in the room the figure's height leaves, and the band under its plot kept it from the column's
  *  width, indented from the words above it (Sites 1, 16 Dec,
  *  "empty space", five times). The shortest box in which every bracket finds a clear place: not on the line, a number or a name. Null where none does (the card's own plan then stands). */
-export function planOnPaper(w: number, h: number, _f: number, goal: Goal, hl: Prof | null, bf: Prof | null, spans: Span[], bfName: string): ProfilePlan | null {
-  const f = PAPER_TYPE, hh = heightFor(w, f, spans, h > 0 ? h : undefined), need = Math.ceil(profileGeo(w, 0, f, twAt(f), true, spans).need);
-  for (let y = need; y <= hh; y += 2) {
+export function planOnPaper(w: number, h: number, _f: number, goal: Goal, hl: Prof | null, bf: Prof | null, spans: Span[], bfName: string, atLeast = 0): ProfilePlan | null {
+  const f = PAPER_TYPE, hh = Math.max(atLeast, heightFor(w, f, spans, h > 0 ? h : undefined)), need = Math.ceil(profileGeo(w, 0, f, twAt(f), true, spans).need);
+  // (`atLeast`: a page that asks the chart taller (Chart paperH) gets the plot that tall, its words kept)
+  for (let y = Math.max(need, Math.round(atLeast)); y <= hh; y += 2) {
     const p = planInside(w, y, f, goal, hl, bf, spans, bfName) as (ProfilePlan & { placed: boolean }) | null;
     if (p?.placed) return p;
   }

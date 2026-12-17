@@ -89,3 +89,17 @@ test('every bake script wires the signature: checks it before the heavy imports,
     assert.match(s, /--force/, `${b} can be forced`);
   }
 });
+
+// (tests/disk-memo.ts keeps a deterministic run for the next process, keyed on the same walk of imports: it hands back exactly what was made or nothing)
+test('a kept run reads back as it was made: typed arrays by their bytes, NaN, the infinities and -0 kept; a value that would not read back equal is never kept', async () => {
+  const { encode, decode, memo } = await import('./disk-memo.ts');
+  const made = { a: [0, -0, NaN, Infinity, -Infinity, 1.5], f: new Float32Array([-0, 1, NaN]), d: new Float64Array([0.1, 1 / 3]), n: { s: 'x', u: null } };
+  const back = decode<typeof made>(encode(made));
+  assert.ok(Object.is(back.a[1], -0) && Number.isNaN(back.a[2]) && back.a[3] === Infinity && back.a[4] === -Infinity);
+  assert.ok(back.f instanceof Float32Array && Object.is(back.f[0], -0) && Number.isNaN(back.f[2]));
+  assert.deepEqual([...back.d], [0.1, 1 / 3]);
+  let made2 = 0;
+  const make = () => { made2++; return new Map([[1, 2]]); };
+  memo('unit-refused', ['scripts/bake-sig.mjs'], make); memo('unit-refused', ['scripts/bake-sig.mjs'], make);
+  assert.equal(made2, 2, 'a Map reads back as an object, so it is made again each time and never served from disk');
+});

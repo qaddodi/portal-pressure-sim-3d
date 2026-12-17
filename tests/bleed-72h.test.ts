@@ -11,8 +11,7 @@ import { createServer, type Plugin } from 'vite';
 import { loadSource, SOURCE_IDS } from '../src/decks/source.ts';
 import { NW_IDS } from '../src/decks/nw/raw.ts';
 import { interactProblems } from '../src/decks/interact.ts';
-import { chainOf } from '../src/decks/hp/numbers.ts';
-import { runStepsNode } from '../src/decks/rw/numbers-node.ts';
+import { fingerprintsOf } from './chain-results.ts';
 import { PLAYABLE } from '../src/ui/menu/library.ts';
 
 const ID = 'bleed-72h';
@@ -36,7 +35,7 @@ test('the 72 hours is a built-in talk: listed with its count, loaded by the one 
 
 test('the model tells the story the words tell, slide by slide', { timeout: 300_000 }, async () => {
   const d = await loadSource(ID);
-  const fps = await runStepsNode(chainOf(d.slides));
+  const fps = await fingerprintsOf(d.slides as never);
   const at = (id: string) => fps[d.slides.findIndex((s) => s.id === id) + 1] as Record<string, number>;
   const door = at('door'), first = at('first-hour'), volume = at('volume'), scope = at('scope'), slot = at('slot');
   const rebleed = at('rebleed'), salvage = at('salvage'), week = at('week');

@@ -1334,6 +1334,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // (text never waits for a figure: Sites 4, 15 Dec, a chart next in line left the third of the page beside the lobule blank))
       if (carriesFig(u.el, 8) || !wordsOnly(u.el)) {
         if (skipped.length >= BESIDE_SKIP) break;
+        // (a unit that carries its block's heading is taken apart: the heading goes on in the stream, its figure waits; passed whole, its words printed before it (tips-complete p2, kind J))
+        if (kidsOf(u.el).some(headish)) {
+          const sp = headAhead(u, wordsPast(u, list.slice(i + 1)), u);
+          if (!sp) break;
+          list.splice(i, 1, sp.head);
+          grown.push({ at: i, n: 1, u });
+          pass(sp.fig, i);
+          continue;
+        }
         pass(u, i);
         i++;
         continue;
@@ -1533,14 +1542,24 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       const fig = within(b);
       const was = fig && !classed(fig, 'row') && kidsOf(fig).some((k) => k.tagName.toLowerCase() === 'svg') ? fig.style.getPropertyValue('--wide') : '';
       if (!fig || !was || !(Number(was) > 0)) continue;
-      const h0 = hOf(fig);
+      const h0 = hOf(fig), svgW = kidsOf(fig).find((k) => k.tagName.toLowerCase() === 'svg'), nat = Number(svgW?.getAttribute('data-wide')) || Number(was);
+      // (never past WIDE_GROW[0] of its natural width, however many times it is grown: levelUnderWide grows it again)
       for (const k of WIDE_GROW) {
-        fig.style.setProperty('--wide', String(Math.round(Number(was) * k)));
+        const to = Math.min(Math.round(Number(was) * k), Math.round(nat * WIDE_GROW[0]!));
+        if (to <= Number(was)) continue;
+        fig.style.setProperty('--wide', String(to));
         if (!sheetOver() && readMetric(foot, 'offsetTop') <= footTop + 0.5 && hOf(fig) > h0 + 1) { wided.set(fig, was); grew = true; break; }
         fig.style.setProperty('--wide', was);
       }
     }
     return grew;
+  };
+  /** The region under a page-wide algorithm, its columns uneven, set level so the algorithm grows into the room that frees (growWide); laid as it was where it cannot grow (decisions.md). */
+  const levelUnderWide = (): void => {
+    const prev = region.previousElementSibling as HTMLElement | null, hs = colsIn(region).map(held1);
+    if (!prev || !classed(prev, 'wide-band') || Math.max(...hs) - Math.min(...hs) <= HOLE_MM || !placed.length) return;
+    const us = joined(placed);
+    if (balance() && !growWide()) relay(us, null);
   };
   /** The column figures grown back (growNarrow), each with the width it was set at: a version of a sheet that is not kept puts them back (unnarrow). */
   const narrowed = new Map<HTMLElement, string>();
@@ -1618,9 +1637,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
    *  of 14 Dec pm: the case's words run ahead, the table follows right after the picture). Never a plate, a band or a wide table, which end the run. */
   const waits = (u: Unit): boolean => !u.story && !u.band && !wideOf(u) && (floats(u) || !wordsOnly(u.el));
   /** The first words of `u`'s block in `rest` that may stand under its heading, past the pieces that wait (waits). */
+  /** A picture or chart set across the page (not a table): it waits behind a waiting picture as a column figure does, in its order (tips-complete p6). */
+  const wideFig = (u: Unit): boolean => !u.story && !u.band && wideOf(u)?.tagName.toLowerCase() === 'figure';
   const wordsPast = (u: Unit, rest: readonly Unit[]): Unit | undefined => {
     let j = 0;
-    while (rest[j] && rest[j]!.from === u.from && waits(rest[j]!)) j++;
+    while (rest[j] && rest[j]!.from === u.from && (waits(rest[j]!) || wideFig(rest[j]!))) j++;
     return rest[j];
   };
   /** A group's picture that waited for the next sheet, set under its block's words on this one, as large as the room left allows and down to where its names print at NAME_FLOOR_PT
@@ -1686,7 +1707,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       if (floated.length && blockOf(u) !== blockOf(floated[0]!)) {
         if (!triedUnder.has(floated[0]!) && underAgain()) continue;
         // (a chart or figure of a block whose heading ran ahead waits behind the picture too, and the block's words go on)
-        if (ranAhead.has(blockOf(u)) && waits(u)) { floated.push(queue.shift()!); continue; }
+        if (ranAhead.has(blockOf(u)) && (waits(u) || wideFig(u))) { floated.push(queue.shift()!); continue; }
         // (and a picture with no heading of its own (its block's heading printed before, a group or a chart that goes on from it) waits behind the picture in its order, so the words after
         // it run on here (core 12 review, 17 Dec, kind C: stiffness p3, the elastography trace and then the lobule group, both too tall for the 76 mm under Fig. 3, held the case
         // and the words after them overleaf))
@@ -1889,7 +1910,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (regionEmpty() && regionsOf(sheet).length > 1 && under && (classed(under, 'plate-band') || classed(under, 'wide-band'))) drop(region);
     // (a sheet that kept room for the colophon and does not end the notes gives it back: the next sheet ends them)
     if (rest.length && colo?.parentElement === foot) drop(colo);
-    if (!last) { growTall(); growWide(); growNarrow(); }
+    if (!last) { growTall(); growWide(); levelUnderWide(); growNarrow(); }
     const lone = !!rest[0] && !rest[0].story && floats(rest[0]) && !!rest[1]?.story;
     // (whether the sheet holds anything of `q`: a plate, or a unit in its columns. Not read from what is left: a chart that waited heads what is left, the same unit `q` began with,
     // and what is left can be as long as `q` was, so a sheet of two plates passed for empty and its blocks printed again on the next sheet, 13 Dec)

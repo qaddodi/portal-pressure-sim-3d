@@ -11,8 +11,7 @@ import { createServer, type Plugin } from 'vite';
 import { loadSource, SOURCE_IDS } from '../src/decks/source.ts';
 import { NW_IDS } from '../src/decks/nw/raw.ts';
 import { interactProblems } from '../src/decks/interact.ts';
-import { chainOf } from '../src/decks/hp/numbers.ts';
-import { runStepsNode } from '../src/decks/rw/numbers-node.ts';
+import { fingerprintsOf } from './chain-results.ts';
 import { PLAYABLE } from '../src/ui/menu/library.ts';
 import { CARCINOMATOSIS, TUBERCULOSIS } from '../src/decks/nw/first-tap.ts';
 import { plainText } from '../src/ui/text/tokens.ts';
@@ -41,7 +40,7 @@ test('the first tap is a built-in talk: listed with its count, loaded by the one
 
 test('each fluid the model makes is given to the room as the model makes it, to a tenth; the fluids it cannot make are the same on the map as in the question', { timeout: 300_000 }, async () => {
   const d = await loadSource(ID);
-  const fps = await runStepsNode(chainOf(d.slides));
+  const fps = await fingerprintsOf(d.slides as never);
   const modelled = ['cirrhosis', 'heart', 'veins', 'infection'];
   for (const id of modelled) {
     const i = d.slides.findIndex((s) => s.id === id), s = d.slides[i]!, fp = fps[i + 1] as Record<string, number>;

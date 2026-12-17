@@ -472,6 +472,8 @@ export class OrganLayer {
     const lv = this.byId.get('liver');
     return lv && this.liverGeometry ? { group: lv.group, geometry: this.liverGeometry, fade: lv.toon.uniforms.fade as { value: number } } : null;
   }
+  /** The next frame lands every ease at once (the snapshot's finish: a lens's grey from the slide before is not left half way). */
+  landAtOnce(): void { this.instant = true; }
   /** A lens other than Pressure greys the organs (organ-dim.js: saturation 0.12, opacity 0.72) and eases in 420 ms (D_SURFACE). */
   setLensGrey(on: boolean): void { this.grey = on; }
   /** The turn's quiet depth (0..1 in steps): the organs' wash eases toward the page; repaints only when the step changes. */
@@ -516,8 +518,8 @@ export class OrganLayer {
     // (the static capture (the audit's snapshot method, Print notes' figures) draws a state once with no frames between: every ease lands in that frame, or the organs kept the grey of
     //  the slide before's lens, Circulation 3 after the origin view, 14 Dec. captureStillOn says the figure lands each state at once; the liver's shape snaps with it below)
     const inst = this.instant || captureStillOn(); this.instant = false;
-    // (an ease that lands at once says it is not moving (Eased.to): what it changed is painted all the same, or a lens's grey came and went with no repaint)
-    const landed = inst ? this.easedNow() : null;
+    // (a frame that lands an ease says it is not moving (Eased.to): what it changed is painted all the same, or the last step stayed unpainted, a lens's grey after a long frame)
+    const landed = this.easedNow();
     let moving = false;
     // (a scarred liver whose texture the idle slots have not finished: the texture is laid a few ms a frame and the liver's own
     //  ease starts when it is whole, so the scars arrive by the morph they always had and no frame pays for the texture)
@@ -559,7 +561,7 @@ export class OrganLayer {
     if (t.bleed.active) moving = this.pool.to(poolFill(t.bleed.total), dt, inst) || moving;
     moving = this.ripple.to(t.bleed.active ? 1 : 0, dt, inst) || moving;
     lap('organs: eases');
-    if (landed && this.easedNow().some((v, i) => v !== landed[i])) this.dirtyColours = true;
+    if (this.easedNow().some((v, i) => v !== landed[i])) this.dirtyColours = true;
     if (moving || this.dirtyColours) { this.paint(); this.dirtyColours = false; }
     lap('organs: paint');
     const rip = this.stepRipple(now);
