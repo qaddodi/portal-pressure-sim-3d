@@ -1519,6 +1519,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
             if (!next) continue;
             now.replaceWith(next);
             if (overCol(c)) { next.replaceWith(now); continue; }
+            // (the drawing keeps its list, so the final fill pass may set a taller one where room has come free (fillSheets))
+            const list = orig.getAttribute('data-tall');
+            if (list) next.setAttribute('data-tall', list);
             talled.set(f, orig);
             grew = true;
             break;
@@ -2168,6 +2171,42 @@ export function fillSheets(host: HTMLElement, box: Box): void {
   const hasCase = (e: HTMLElement): boolean => hasCls(e, 'case') || elKids(e).some(hasCase);
   const walkFigs = (e: HTMLElement): HTMLElement[] => (e.tagName.toLowerCase() === 'figure' && hasCls(e, 'fig') && !hasCls(e, 'group') ? [e] : elKids(e).flatMap(walkFigs));
 
+  const tallAlts = (svg: HTMLElement): string[] => {
+    try { const a = JSON.parse(svg.getAttribute('data-tall') ?? '[]') as unknown; return Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string') : []; } catch { return []; }
+  };
+  const picsIn = (e: HTMLElement): HTMLElement[] => (e.tagName.toLowerCase() === 'figure' && hasCls(e, 'pic') && !hasCls(e, 'wide') ? [e] : elKids(e).flatMap(picsIn));
+  const textsIn = (e: HTMLElement): HTMLElement[] => (hasCls(e, 'plate-text') ? [e] : elKids(e).flatMap(textsIn));
+  /** A chart drawn taller (`data-tall`) in a column or beside a plate's words takes the blank under it, the sheet and its foot kept (docs/decisions.md, 17 Dec). */
+  const growTallPics = (sh: HTMLElement): boolean => {
+    let grew = false;
+    const foot = elKids(sh).find((k) => hasCls(k, 'sheet-foot')), ft0 = foot ? readMetric(foot, 'offsetTop') : 0;
+    const areas: { at: HTMLElement; whole: () => boolean }[] = [];
+    for (const b of elKids(sh)) {
+      if (hasCls(b, 'cols')) for (const c of elKids(b)) areas.push({ at: c, whole: () => !overCol(c) });
+      else if (hasCls(b, 'plate-band')) for (const t of textsIn(b)) {
+        const body = t.parentElement, h0 = body ? hOf(body) : 0;
+        if (body) areas.push({ at: t, whole: () => hOf(body) <= h0 + 0.5 });
+      }
+    }
+    for (const { at, whole } of areas) {
+      for (const f of picsIn(at).reverse()) {
+        const now = findSvg(f), alts = now ? tallAlts(now) : [];
+        if (!now || !alts.length) continue;
+        const h0 = hOf(f);
+        for (let k = alts.length - 1; k >= 0; k--) {
+          const tmp = f.ownerDocument.createElement('div');
+          tmp.innerHTML = alts[k]!;
+          const next = tmp.firstElementChild;
+          if (!next) continue;
+          now.replaceWith(next);
+          if (hOf(f) > h0 + 1 && whole() && !sheetOver(sh) && (!foot || readMetric(foot, 'offsetTop') <= ft0 + 0.5)) { grew = true; break; }
+          next.replaceWith(now);
+        }
+      }
+    }
+    return grew;
+  };
+
   for (const sh of elKids(host).slice(0, -1)) {
     centreLoneIn(sh, colW, () => sheetOver(sh));
     for (let pass = 0; pass < 4; pass++) {
@@ -2317,6 +2356,7 @@ export function fillSheets(host: HTMLElement, box: Box): void {
           }
         });
       }
+      if (growTallPics(sh)) colGrew = true;
       if (colGrew) changed = true;
       else if (locked && lastR) lastR.style.height = locked;
       if (!changed) break;

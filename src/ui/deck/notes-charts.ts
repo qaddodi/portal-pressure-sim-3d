@@ -34,7 +34,7 @@ export { PRINT_CHART_W, TALL_WIDTHS, SPECTRUM_WIDTHS };
 
 const PRINT = { look: 'light', device: 'desktop', print: { w: PRINT_CHART_W } } as const;
 /** How much taller than drawn a picture may be asked to be, its words kept, and the tallest shape (height over width) it may take (decisions.md, figures take the blank). */
-export const STRETCH: readonly number[] = [1.15, 1.3, 1.45, 1.6, 1.8, 2], STRETCH_MAX_RATIO = 1;
+export const STRETCH: readonly number[] = [1.15, 1.3, 1.45, 1.6, 1.8, 2, 2.3, 2.6], STRETCH_MAX_RATIO = 1.2;
 
 
 /** The cards whose x axis is time: a record that reads longer, never distorted, when it is wider (the pressure trace over the talk or its beats, the catheter's reading as it is taken). */

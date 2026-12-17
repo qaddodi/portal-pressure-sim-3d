@@ -40,7 +40,7 @@ test('every drawing a chart carries taller is a taller shape, in steps, with its
             if (!(b.h / b.w > was + 0.0199)) bad.push(`${at}: a drawing no taller than the one before it`);
             was = b.h / b.w;
             // (a drawing at the width of the one before it is that one stretched, its words kept: decisions.md, figures take the blank)
-            if (Math.abs(b.w - wasW) < 0.5) stretched++;
+            if (Math.abs(b.w - wasW) < 0.5) { stretched++; if (b.h / b.w > nc.STRETCH_MAX_RATIO + 0.001) bad.push(`${at}: a stretched drawing taller than ${nc.STRETCH_MAX_RATIO} of its width`); }
             wasW = b.w;
             if (b.w > nc.PRINT_CHART_W || b.w < Math.min(...nc.TALL_WIDTHS) - 0.5) bad.push(`${at}: laid out ${b.w} px`);
             const big = Math.max(...sizes) * (WIDEST / b.w) * PT, small = Math.min(...sizes) * (NARROW / b.w) * PT;
