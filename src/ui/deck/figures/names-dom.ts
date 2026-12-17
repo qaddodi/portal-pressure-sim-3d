@@ -670,6 +670,9 @@ export const POINT_CLEAR = 0.6;
 export const SETTLE_LINES = 12, SETTLE_DIRS = 24;
 /** A name over this many cells of the strong-ink grid sits on a vessel stroke (the notes proof's rule 4), and is looked for a spot within INK_LINES of its lines that covers fewer. */
 export const STROKE_CELLS = 3, INK_LINES = 3;
+/** A name with no calm place within INK_LINES looks as far as FAR_INK_LINES, never past FAR_LINES of where the app set it (an organ's caption, CAPTION_FAR_LINES),
+ *  then for the quietest spot: at most RELIEF of its strokes. */
+export const FAR_INK_LINES = 7, CAPTION_FAR_LINES = 4, RELIEF = [0.25, 0.5, 0.75] as const;
 /** A name this many lines from its point, crowded or crossed, is looked for a place nearer it: at most HOME_SHARE of the way it stood; HOME_MET how close to another name is crowded;
  *  HOME_INK a stroke cell's cost in lines. */
 /** A stroke the app drew that is smaller than this share of the figure's width, and no leader, is a mark names keep off (MARK_AIR: how close). */
@@ -764,6 +767,31 @@ function breakApply(g: Element, b: NameBox, br: Break): void {
     t.setAttribute('y', r1(num(t, 'y') + br.l1));
   });
   g.setAttribute('data-name', boxAttr(br.box));
+}
+
+/** An organ's caption of two words ("RIGHT ATRIUM": one run, so breakOf finds no break) as two lines of one word, from the same left: its box and the call that sets it; narrower, it clears a rod. */
+function capBreak(g: Element, b: NameBox): { box: NameBox; apply: () => void } | null {
+  const ts = kids(g);
+  if (!ts.length || ts.some((t) => tag(t) !== 'text' || t.getAttribute('transform') != null || t.children.length)) return null;
+  const words = (ts[0]!.textContent ?? '').trim().split(/\s+/);
+  if (words.length !== 2 || ts.some((t) => (t.textContent ?? '').trim() !== words.join(' '))) return null;
+  const track = Number(ts[0]!.getAttribute('letter-spacing')) || 0, pitch = LINE_PITCH * b.f;
+  const wide = Math.max(...words.map((w) => emOf(w) * b.f + track * [...w].length));
+  const box = { x: b.x, y: b.y, w: Math.min(b.w, wide), h: 2 * pitch, f: b.f };
+  return {
+    box,
+    apply: () => {
+      for (const t of ts) {
+        const two = t.ownerDocument.createElementNS(SVG_NS, 'text');
+        for (const k of t.getAttributeNames()) two.setAttribute(k, t.getAttribute(k)!);
+        t.textContent = words[0]!;
+        two.textContent = words[1]!;
+        two.setAttribute('y', r2(num(t, 'y') + pitch));
+        g.append(two);
+      }
+      g.setAttribute('data-name', boxAttr(box));
+    },
+  };
 }
 
 /**
@@ -1104,6 +1132,9 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     // (then no name sits on a vessel: a name over STROKE_CELLS or more cells of the figure's strong-ink grid (wrap.ts inkGrid; the notes proof's rule 4) is looked for a spot within INK_LINES
     // of its lines that covers fewer, clear of every other name and of the other leaders and points; none such, it stays where it is.
     // A plate is picture to its frame, strokes everywhere: its names are left)
+    const gapTo = (p: Pt, r: NameBox): number => { const e = nearOn(p, r); return Math.hypot(e.x - p.x, e.y - p.y); };
+    const strangerGap = (i: number, r: NameBox): number => anchors.reduce((m, p, j) => (p && j !== i && !off.has(j) && !organCaption(gs[j]!) ? Math.min(m, gapTo(p, r)) : m), Infinity);
+    const readsAsOther = (i: number, r: NameBox): boolean => strangerGap(i, r) < OWN_RATIO * gapTo(anchors[i]!, r);
     const grid = parseInkAttr(svg.getAttribute('data-ink'));
     const bare = !grid || svg.getAttribute('data-plate') != null;
     const strokes = (r: NameBox): number => {
@@ -1121,13 +1152,47 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     };
     const over = boxes.map((b, i) => [i, strokes(b) + (strokesOff.length && onMark(b) ? STROKE_CELLS : 0)] as const)
       .filter(([i, n]) => n >= STROKE_CELLS && !off.has(i) && (!bare || onMark(boxes[i]!))).sort((p, q) => q[1] - p[1]);
+    const inkReach = (i: number): number => (organCaption(gs[i]!) ? CAPTION_FAR_LINES : FAR_LINES);
+    const relieved = new Set<number>();
     for (const [i] of over) {
       const calm = (r: NameBox): boolean => strokes(r) < STROKE_CELLS;
       // (a name on a mark is moved at any cost to its leader's tidiness: a bracket through letters reads worse than a leader over a word)
-      const to = place(i, 2, calm, INK_LINES) ?? (onMark(boxes[i]!) ? place(i, 1, calm, INK_LINES) ?? place(i, 0, () => true, INK_LINES) : null);
-      if (!to) continue;
+      // (none that near: further off, within inkReach of where the app set it)
+      const far = (r: NameBox): boolean => calm(r) && drift(i, r) <= inkReach(i);
+      const farther = anchors[i] || organCaption(gs[i]!) ? place(i, 2, far, FAR_INK_LINES) : null;
+      const onAMark = onMark(boxes[i]!) ? place(i, 1, calm, INK_LINES) ?? place(i, 0, () => true, INK_LINES) : null;
+      const to = place(i, 2, calm, INK_LINES) ?? farther ?? onAMark;
+      if (!to) { relieved.add(i); continue; }
       const h = home(i);
       if (h) { anchors[i] = h.dot; links.push(h); }
+      move(i, to);
+    }
+    // (no calm place, tissue under every spot: the quietest clear one, never one that reads as another's name)
+    for (const i of relieved) {
+      if (off.has(i) || !(anchors[i] || organCaption(gs[i]!))) continue;
+      const s0 = strokes(boxes[i]!);
+      for (const share of RELIEF) {
+        const quiet = (r: NameBox): boolean => strokes(r) <= share * s0 && drift(i, r) <= inkReach(i);
+        const to = place(i, 2, (r) => quiet(r) && (!anchors[i] || organCaption(gs[i]!) || !readsAsOther(i, r)), INK_LINES * 2);
+        if (!to) continue;
+        const h = home(i);
+        if (h) { anchors[i] = h.dot; links.push(h); }
+        move(i, to);
+        break;
+      }
+    }
+    // (an organ's caption still on a stroke is set in two lines, narrower, where none lies under it)
+    if (!bare) for (const i of relieved) {
+      if (off.has(i) || !organCaption(gs[i]!) || twoLines.has(i) || strokes(boxes[i]!) < STROKE_CELLS) continue;
+      const b0 = { ...boxes[i]! }, two = capBreak(gs[i]!, b0);
+      if (!two) continue;
+      boxes[i] = { ...two.box };
+      const to = place(i, 2, (r) => strokes(r) < STROKE_CELLS && drift(i, r) <= CAPTION_FAR_LINES, INK_LINES * 2);
+      boxes[i] = b0;
+      if (!to) continue;
+      two.apply();
+      twoLines.add(i);
+      Object.assign(boxes[i]!, two.box);
       move(i, to);
     }
     // (then a name that stands far from the structure it names, crowded against another name or with its leader crossing another, is brought home: the nearest clear place around its own
@@ -1179,9 +1244,6 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     // portal triad". The app set "Portal venule" at the bottom and "Central vein" lower left, each nearer a stranger's point than its own, so the words read under the wrong structure. A name nearer
     // another name's point than its own is set again round its own point, OWN_LINES of its lines at most, clear of the names, marks and leaders, the nearest place where no stranger's point is
     // as near as its own; none in one line, then in two lines)
-    const gapTo = (p: Pt, r: NameBox): number => { const e = nearOn(p, r); return Math.hypot(e.x - p.x, e.y - p.y); };
-    const strangerGap = (i: number, r: NameBox): number => anchors.reduce((m, p, j) => (p && j !== i && !off.has(j) && !organCaption(gs[j]!) ? Math.min(m, gapTo(p, r)) : m), Infinity);
-    const readsAsOther = (i: number, r: NameBox): boolean => strangerGap(i, r) < OWN_RATIO * gapTo(anchors[i]!, r);
     const ownPlace = (i: number, dims: NameBox, accept: (r: NameBox) => boolean = () => true): { r: NameBox; cost: number } | null => {
       const a = anchors[i]!, line = LINE_PITCH * dims.f, own = leadOf(i)?.lead ?? mine.get(i)?.end;
       let best: { r: NameBox; cost: number } | null = null;

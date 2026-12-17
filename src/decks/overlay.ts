@@ -28,7 +28,7 @@ import { amendLimits } from './overlay/limits.ts';
 import { amendSex } from './overlay/case-sex.ts';
 import { expandTalksIn } from './talk-links.ts';
 import { setBakedCut } from './hp/copied-of.ts';
-import { screenClass, screenCutsAt, eachPagesAt, eachTool, toolPartsAt, type ToolPart } from './screen-cuts.ts';
+import { screenClass, screenCutsAt, eachPagesAt, eachTool, toolPartsAt, isBare, type ToolPart } from './screen-cuts.ts';
 
 /** The 3D fields a slide may carry beyond the 2D deck's own. */
 export interface SlideOverlay {
@@ -659,7 +659,8 @@ export function amendSplitPages(
       const parts = toolParts.get(`${c.id}/${s.id}`), partTool = parts?.length === n ? parts[i] : undefined;
       const eachOwn = !ownTool && !partTool && each.has(`${c.id}/${s.id}`) ? eachTool((s as Loose).tool, i) : null;
       // (a part's own card from the cut: the slide's tool with that trial, and the rows it draws)
-      if (partTool) p.tool = { ...((s as Loose).tool as object), ...partTool, ...(partTool.only ? {} : { only: undefined }) };
+      if (partTool) p.tool = { ...((s as Loose).tool as object), ...partTool, ...('only' in partTool && partTool.only ? {} : { only: undefined }) };
+      if (p.tool && partTool && 'bare' in partTool) delete p.tool.bare;
       else if (ownTool ?? eachOwn) p.tool = { ...(ownTool ?? eachOwn)! };
       if (p.tool && 'ids' in p.tool && partTool) delete p.tool.ids;
       for (const k of FIRST) if (i > 0) delete p[k];
@@ -679,7 +680,7 @@ export function amendSplitPages(
         } else p.window = tableCuts(rowRefs((s as Loose).of as RowLike[], (s as Loose).vs), n)[i] ?? [rows, rows];
       } else {
         // (a part that only carries the rest of its card, cut at a row, has no sentence of its own: the words are shared over the parts before it)
-        const lead = parts?.length === n ? [...Array(n).keys()].filter((j) => parts[j]!.only !== 'result') : null;
+        const lead = parts?.length === n ? [...Array(n).keys()].filter((j) => !isBare(parts[j]!)) : null;
         if (typeof s.line === 'string') p.line = lead ? (lead.includes(i) ? share(s.line, lead.length, lead.indexOf(i)) : '') : share(s.line, n, i);
         // (the words ahead of a procedure's result stand on the slide that plays it, shared out the same way: ui/deck/step-words.ts)
         if (typeof s.lineAhead === 'string' && i === 0) p.lineAhead = share(s.lineAhead, n, 0);

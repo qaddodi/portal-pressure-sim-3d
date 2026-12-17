@@ -18,7 +18,8 @@ import { ScopeRing } from './scope-ring.ts';
 import { EmbolMarks } from './embol-marks.ts';
 import { varixWale } from '../vessels/varix-bead.copied.js';
 import { ClotLayer, clotPrepareJobs } from './clots.ts';
-import { meshEdgeSteps } from './liver-edge.ts';
+import { liverCut, meshEdgeSteps } from './liver-edge.ts';
+import { poolFade } from './copied/fluid-step.js';
 import { stepsOf } from '../prepare.ts';
 import { bloodColour } from './paint.ts';
 import { Eased, FluidFollow } from './follow.ts';
@@ -32,6 +33,8 @@ import { lapTimer } from '../any-moving.ts';
 export type { BodyTargets, DiseaseFrame, DiseaseParams };
 export { bodyTargets } from './targets.ts';
 
+/** How long a frame spends making the first pool (ms of real time; the step that crosses it still runs). */
+const POOL_WARM_MS = 2;
 type FrameData = DiseaseFrame & { Q: ArrayLike<number>; Qf?: ArrayLike<number>; D: ArrayLike<number> };
 export interface FeedContext {
   /** a new patient or the first frame: nothing eases across it */
@@ -146,13 +149,16 @@ export class DiseaseLayer {
     lap(`disease: organs ${this.organs.whyMoving}`);
     this.embolMarks.setSpleen(this.organs.spleenMark(), this.organs.spleenGone);   // (the removed spleen's ring and X follow the ghost's own ease)
     this.ascites.setDim(this.organs.figureDim);   // (the pool dims with the organs, on their own eased value)
-    { const ls = this.organs.liverShown; this.ascites.setLiver(ls.cirrhosis, ls.congestion); }   // (2D's liver cut: the straw stays off a congested liver)
-    moving = this.fluid.follow(t.ascites, dt, inst) || moving;
-    this.ascites.set(this.fluid.shown);
+    const ls = this.organs.liverShown;
+    // (the first pool is made a step a frame and held back until then: made in one frame it was 29 ms in node; a capture's still frame makes it whole)
+    const made = !(poolFade(Math.max(t.ascites, this.fluid.shown)) > 0 || liverCut(ls.congestion) > 0) || this.warmPool(t.ascites, captureStillOn());
+    if (made) this.ascites.setLiver(ls.cirrhosis, ls.congestion);   // (2D's liver cut: the straw stays off a congested liver)
+    moving = this.fluid.follow(t.ascites, dt, inst) || moving || !made;
+    this.ascites.set(made ? this.fluid.shown : 0);
     lap('disease: fluid');
     const rippling = this.ascites.step(dt, flowRate);   // (the ripple runs with the eased flow rate, the slosh with the level's speed, the Living fluid switch glides)
     this.organs.setBowelLift(this.ascites.bulge / 34 * 26);
-    this.landmarks.setAscites(this.fluid.shown);
+    this.landmarks.setAscites(made ? this.fluid.shown : 0);
     moving = this.landmarks.setCaput(ctx.recruit('C3', f), dt, inst) || moving;
     lap('disease: ascites');
     moving = this.clots.set(t.thrombus, dt, inst, f.D) || moving;
@@ -184,6 +190,21 @@ export class DiseaseLayer {
     if (!this.firstMover) this.firstMover = rippling ? `disease: ascites ${this.ascites.rippleOnly ? 'ripple' : 'slosh'}` : quiet;
     this.ambientOnly = !moving && (rippling || weeping.cycling || poolRipple) && (!rippling || this.ascites.rippleOnly);
     return moving || rippling || weeping.cycling || poolRipple;
+  }
+  private poolWarm: Generator<void, void, void> | null = null;
+  private poolMade = false;
+  private poolHeld = false;
+  /** The first pool's making (ascites.ts warmSteps) for `ml`, 2 ms a frame, or `whole` now; true once made. */
+  private warmPool(ml: number, whole: boolean): boolean {
+    if (this.poolMade) return true;
+    this.poolWarm ??= this.ascites.warmSteps(ml);
+    const until = clock.nowReal() + POOL_WARM_MS;
+    while (!this.poolWarm.next().done) {
+      if (!whole && clock.nowReal() >= until) { this.poolHeld = true; return false; }
+    }
+    this.poolMade = true; this.poolWarm = null;
+    if (this.poolHeld) this.ascites.holdBack();
+    return true;
   }
   /** The liver's weeping, one frame: laid on the liver once it is built, its amount following the liver's lymph overflow (metrics.ascites) and nothing else: free play and every slide of
    *  every talk weep as the patient does (his "No dew" on free play, 9 Dec 2026). */

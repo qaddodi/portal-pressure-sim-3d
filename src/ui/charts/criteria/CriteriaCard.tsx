@@ -1,6 +1,6 @@
 import { Fragment, useMemo } from 'react';
 import { Chart } from '../Chart.tsx';
-import { criteriaCaseHead, criteriaGauge, criteriaHasCase, criteriaMet, criteriaReading, criteriaRows, cutParts, noteMark, keyLine, verdictParts, type Row } from './rows.ts';
+import { criteriaCaseHead, criteriaGauge, criteriaMet, criteriaReading, criteriaRows, cutParts, noteMark, keyLine, verdictParts, type Row } from './rows.ts';
 import { ZONES, zonesFrame } from './zones.ts';
 import type { Fingerprint } from '../fmt.ts';
 import { ctxLine, ctxOfFp } from '../stiff/context.ts';
@@ -11,6 +11,8 @@ interface CriteriaTool {
   rows?: unknown; title?: string; lead?: string; rule?: string; ticks?: boolean; ordered?: boolean; against?: boolean; verdict?: string; key?: unknown[]; zones?: keyof typeof ZONES | string;
   // (false: the zones are the rule only, no dot for the model's patient: a rules slide with no case of its own, whose healthy patient stood in the corner unnamed)
   patient?: boolean;
+  // (a card cut at a row onto several slides, screen-cuts.ts `tools`: the rows from, to; the lead and the rule stand on the first part, the verdict on the last)
+  span?: [number, number];
 }
 
 const bold = (parts: string[]) => parts.map((t, i) => (i % 2 ? <b key={i}>{t}</b> : <Fragment key={i}>{t}</Fragment>)).filter((x) => x.key !== null);
@@ -54,15 +56,18 @@ function Gauge({ r, fp }: { r: Row; fp: Fingerprint | null | undefined }) {
 
 /** The criteria card: a guideline's rule list (up to four rows, live rows read from the model) or its zones graph, a lead, the rule's source and a verdict. */
 export function CriteriaCard({ tool, fp }: { tool: CriteriaTool; fp?: Fingerprint | null }) {
-  const rows = useMemo(() => criteriaRows(tool), [tool]);
+  const all = useMemo(() => criteriaRows(tool), [tool]);
+  const span = Array.isArray(tool.span) ? tool.span : null;
+  const rows = useMemo(() => (span ? all.slice(span[0], span[1]) : all), [all, span?.[0], span?.[1]]);
+  const first = !span || span[0] <= 0, last = !span || span[1] >= all.length;
   const ticks = tool.ticks !== false;
-  const hasCase = criteriaHasCase(tool), hasCut = rows.some((r) => r.cut), hasLit = rows.some((r) => r.lit);
+  const hasCase = rows.some((r) => r.note || r.key), hasCut = rows.some((r) => r.cut), hasLit = rows.some((r) => r.lit);
   const fig = tool.zones ? ZONES[tool.zones] ?? null : null;
   const keys = (Array.isArray(tool.key) ? tool.key : []).map(keyLine).filter((x): x is NonNullable<typeof x> => !!x);
-  const v = verdictParts(tool.verdict), vShown = useLast(v);
+  const v = last ? verdictParts(tool.verdict) : null, vShown = useLast(v);
   // (the zones read the case against Baveno VIII's stiffness rules: where they do not apply to it, a congested or a vascular liver, the figure says so, charts/stiff/context.ts)
   const ctx = fig ? ctxOfFp(fp) : null;
-  const lead = tool.lead?.trim(), rule = tool.rule?.trim();
+  const lead = first ? tool.lead?.trim() : undefined, rule = first ? tool.rule?.trim() : undefined;
   const cls = ['pz-crit', !ticks && 'no-ticks', hasCase && 'has-case', hasCut && 'has-cut', hasLit && 'has-lit', tool.ordered && 'ordered', fig && 'has-zones'].filter(Boolean).join(' ');
   return (
     <div className={cls}>
