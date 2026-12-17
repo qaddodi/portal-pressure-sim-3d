@@ -83,7 +83,10 @@ class Pic {
   line(pts: readonly number[], key: string, o = 1) { this.shapes.push({ k: 'path', pts: pts.slice(), pen: this.penOf(this.lk(key), o) }); }
   poly(pts: readonly number[], key: string, o = 1) { const l = this.lk(key); this.shapes.push({ k: 'path', pts: pts.slice(), closed: true, ...(l.fill && l.fill[3] > 0 ? { fill: this.fillOf(l, o) } : {}), ...(l.stroke ? { pen: this.penOf(l, o) } : {}) }); }
   fillPoly(pts: readonly number[], colour: Rgba) { this.shapes.push({ k: 'path', pts: pts.slice(), closed: true, fill: colour }); }
-  rect(x: number, y: number, w: number, h: number, key: string, o = 1) { const l = this.lk(key); this.shapes.push({ k: 'rect', x, y, w: Math.max(0, w), h, fill: this.fillOf(l, o), ...(l.stroke ? { pen: this.penOf(l, o) } : {}) }); }
+  rect(x: number, y: number, w: number, h: number, key: string, o = 1, r = 0) {
+    const l = this.lk(key);
+    this.shapes.push({ k: 'rect', x, y, w: Math.max(0, w), h, ...(r > 0 ? { r: Math.min(r, w / 2, h / 2) } : {}), fill: this.fillOf(l, o), ...(l.stroke ? { pen: this.penOf(l, o) } : {}) });
+  }
   rectFill(x: number, y: number, w: number, h: number, colour: Rgba) { this.shapes.push({ k: 'rect', x, y, w, h, fill: colour }); }
   dot(cx: number, cy: number, r: number, key: string, o = 1) { const l = this.lk(key); this.shapes.push({ k: 'circle', cx, cy, r, ...(l.fill && l.fill[3] > 0 ? { fill: this.fillOf(l, o) } : {}), ...(l.stroke ? { pen: this.penOf(l, o) } : {}) }); }
   text(x: number, y: number, s: string, key: string, size: number, anchor: 'start' | 'middle' | 'end', o = 1) {
@@ -115,7 +118,7 @@ export function tipsFigureFrame(st: StentState, c: ChartCtx, o: FigOpts): Frame 
 
   // the Doppler's slide third, a band behind everything else on the stent
   const band = o.gate ? STENT_SPANS[o.gate] : null;
-  if (band) p.rect(x0 + band[0] * span, L.brY! + 5, (band[1] - band[0]) * span, L.gateY! - 8 - (L.brY! + 5), 'stent.gate.band', ex);
+  if (band) p.rect(x0 + band[0] * span, L.brY! + 5, (band[1] - band[0]) * span, L.gateY! - 8 - (L.brY! + 5), 'stent.gate.band', ex, 6);
 
   // the veins either side, neutral; in the pressure lens their own pressure fades in over them. Each vein's OUTER end fades to nothing over FADE px (an open end just fades, no cap: a vein that
   // stopped at the box's edge read as cut off, owner 1 Dec 2026); the end at the stent stays whole.
@@ -312,7 +315,7 @@ function paintLadder(p: Pic, st: StentState, o: ReturnType<typeof traceFor>, L: 
     return cv ? [cv[0], cv[1], cv[2], 1] : [0.5, 0.5, 0.5, 1];
   };
   // (the usual range, behind the line, over the stent)
-  if (vel) p.rect(L.x0!, yv(hi), L.x1! - L.x0!, Math.max(0, yv(lo) - yv(hi)), 'tf.band', ap);
+  if (vel) p.rect(L.x0!, yv(hi), L.x1! - L.x0!, Math.max(0, yv(lo) - yv(hi)), 'tf.band', ap, 6);
   const ln = pl('prof.line'), fillK = pl('prof.fill').opacity ?? 0.16, STEP = 4;
   for (let i = 0; i < TRACE_N; i += STEP) {
     const j = Math.min(TRACE_N, i + STEP), xa = X(o.x[i]!), xb = X(o.x[j]!), col = colAt(i, j);

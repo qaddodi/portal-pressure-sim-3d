@@ -112,3 +112,13 @@ export function touches(r: { x0: number; y0: number; x1: number; y1: number }, b
   }
   return t0 <= t1;
 }
+
+/** A printed chart and the taller drawings it carries for the page to choose (`data-tall`, notes-charts.ts TALL_WIDTHS: a narrower layout, larger words): every one is a chart on paper and is judged. */
+export function withTall(svg: string): string[] {
+  const m = /^<svg data-tall="([^"]*)"/.exec(svg);
+  if (!m) return [svg];
+  try {
+    const alts = JSON.parse(unesc(m[1]!)) as unknown;
+    return [svg, ...(Array.isArray(alts) ? alts.filter((a): a is string => typeof a === 'string') : [])];
+  } catch { return [svg]; }
+}

@@ -164,6 +164,18 @@ test('a name is kept whole on paper: its words, value and unit and the chip unde
   assert.equal(parseName('10 30 0 20 12'), null);
 });
 
+test('two names that each carry their own point stay two names however near the screen set them, and the texts of one name that share a point stay one (Sites Fig. 10: "Portal venule" under "Central vein")', () => {
+  const at = { x: 0, y: 0 };
+  const lab = (x: number, y: number) => ({ x, y });
+  const items: Item[] = [
+    text({ text: 'Central vein', x: 100, y: 100, w: 80, lab: lab(300, 200) }),
+    text({ text: '+10 mmHg', x: 184, y: 100, w: 60, lab: lab(300, 200) }),
+    text({ text: 'Portal venule', x: 100, y: 114, w: 90, lab: lab(700, 90) }),
+    text({ text: '+9 mmHg', x: 194, y: 114, w: 54, lab: lab(700, 90) }),
+  ];
+  assert.deepEqual(nameGroups(items, at).map((g) => g.of), [[0, 1], [2, 3]], 'one name per point, the name and its value together');
+});
+
 test('on paper a name grows to the type scale\'s 8 pt about its middle, never past the figure or the words beside it, and is never made smaller to clear another name', () => {
   const stage = { w: 800, h: 600 }, unit = 100 / 800;   // a Mac's room printed 100 mm wide: 12 px names would print at 4.3 pt
   const lone = growNames([{ x: 380, y: 290, w: 40, h: 15, f: 12 }], stage, unit);

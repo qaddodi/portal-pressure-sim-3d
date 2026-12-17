@@ -190,7 +190,7 @@ export function hbPlot(now: number, to: number, x0: number, y0: number, x1: numb
   out.push({ k: 'rect', x: x0, y: base, w: x1 - x0, h: 1, fill: grid, key: 'hb-axis' });
   for (const t of HB_TICKS) out.push({ k: 'rect', x: X(t) - 0.5, y: top, w: 1, h: base - top, fill: faint, key: `hb-tick-${t}` });
   const bt = Y(TRANSFUSE.hi), bb = Y(TRANSFUSE.lo);
-  out.push({ k: 'rect', x: x0, y: bt, w: x1 - x0, h: bb - bt, fill: tint(ecg, 0.3), key: 'target' });
+  out.push({ k: 'rect', x: x0, y: bt, w: x1 - x0, h: bb - bt, r: Math.max(0, Math.min(5, (bb - bt) / 2)), fill: tint(ecg, 0.3), key: 'target' });
   const tw = `Target ${TRANSFUSE.lo} to ${TRANSFUSE.hi}`, twW = widthOf(tw, 12, 600), ty = bb - (bb - bt - 12) / 2 - 2;
   type Box = { x0: number; x1: number; y0: number; y1: number };
   const boxOf = (x: number, y: number, s: string): Box => ({ x0: x - 2, x1: x + widthOf(s, 12, 600) + 2, y0: y - 11, y1: y + 3 });

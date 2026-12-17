@@ -23,6 +23,9 @@ export const BAKED_Q = 8000;
 export const SNORM = 1023;
 /** The organs kept as the organs file has them, besides the finished ones: the scope fits its esophagus to the raw stomach (devices/probes/scope.ts), and with the file laid in the page never fetches organs.bin. */
 export const RAW_IDS: readonly string[] = ['stomach'];
+/** An organ's second, coarser level is kept in the file under its id and this suffix (organs/placed.ts LEVELS, meshes.ts LOD_IDS): the same arrays as any organ, made by prepareOrgans
+ *  on the level-1 table. */
+export const LOD_SUFFIX = '@1';
 
 interface Head { digest: string; organs: { id: string; /** the organ's arrays by name (q, ix, depthAo, ringD, rimD, rimC, shadeN, hullN, esoA, nrm, and each EXTRA_ATTRS name) */ a: Record<string, PackRef>; verts: number; indices: number; wide: boolean; eso: boolean; /** a subdivided organ keeps only its parent triangles (this many indices); the children are made on load */ sub?: number; /** the rim strip's profile (rim-profile.ts), when the organ has one */ prof?: number[]; /** further per-vertex floats it carries (EXTRA_ATTRS: the placed stomach's cut, the duodenum's share of the stomach's look) */ extra?: string[]; /** its surface normal is kept in the file, not made again from the triangles: a gut tube's round one, or one the file's grid cannot give back (the placed stomach's twice-split esophagus has triangles a few grid steps wide) */ nrm?: true; /** a gut tube (prepare.ts userData.tube) */ tube?: true }[]; raw: { id: string; verts: number; indices: number; /** the finished organ whose positions and triangles these are (no arrays of its own) */ of?: string; a?: { q: PackRef; ix: PackRef } }[] }
 const pad4 = (n: number) => (n + 3) & ~3;
@@ -108,7 +111,14 @@ function gridKeepsNormals(q: Int16Array, idx: ArrayLike<number>, live: ArrayLike
   return true;
 }
 
-export interface BakedOrgans { digest: string; organs: [string, BufferGeometry][]; /** the organs as the organs file has them (before prepare), by id: made on first ask */ raw: Record<string, () => BufferGeometry> }
+export interface BakedOrgans {
+  digest: string;
+  organs: [string, BufferGeometry][];
+  /** the coarser level of the organs that have one (LOD_IDS), by id: the same attributes as the organ's own, other vertices and triangles */
+  lod: Record<string, BufferGeometry>;
+  /** the organs as the organs file has them (before prepare), by id: made on first ask */
+  raw: Record<string, () => BufferGeometry>;
+}
 
 /** The organs in a baked file (finished geometries, what prepareOrgans makes), or null when the bytes are not one. Whether it is the file for THIS build is the caller's: `digest`. */
 export function decodeOrgans(buf: ArrayBuffer): BakedOrgans | null {
@@ -149,6 +159,9 @@ export function decodeOrgans(buf: ArrayBuffer): BakedOrgans | null {
       const q = twin ? twin.q : get<Int16Array>(r.a?.q), ix = twin ? twin.ix : get<Uint16Array>(r.a?.ix);
       raw[r.id] = () => { const g = new BufferGeometry(), pos = new Float32Array(q.length); for (let i = 0; i < pos.length; i++) pos[i] = q[i]! / BAKED_Q; g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setIndex(new Uint16BufferAttribute(ix.slice(), 1)); g.computeVertexNormals(); return g; };
     }
-    return { digest: head.digest, organs, raw };
+    const lod: Record<string, BufferGeometry> = {};
+    const own1 = organs.filter(([id]) => !id.endsWith(LOD_SUFFIX));
+    for (const [id, g] of organs) if (id.endsWith(LOD_SUFFIX)) lod[id.slice(0, -LOD_SUFFIX.length)] = g;
+    return { digest: head.digest, organs: own1, lod, raw };
   } catch { return null; }
 }

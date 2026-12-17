@@ -128,6 +128,8 @@ export function notesUi(doc: Document, kit: NotesKit, initial = ''): { el: HTMLE
       if (mine !== gen) return;
       save.disabled = false; save.textContent = `Save notes ${kind === 'pdfs' ? 'PDFs' : kind === 'both' ? 'PDFs and pages' : 'pages'} (${sizeWords(z.size)})`;
       save.onclick = () => { void saveFiles([new File([z], name, { type: 'application/zip' })]); };
+      // (the form above is long: the Save button is brought into view when it is ready, so it is not left under the fold)
+      save.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
     } catch (e) { save.hidden = true; say(`${out.textContent}\nThe zip could not be made: ${String((e as Error)?.message ?? e)}`); }
   };
 

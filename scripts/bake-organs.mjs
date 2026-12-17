@@ -25,18 +25,22 @@ else {
     console.log(ok ? `${name} is for ${digest}` : `${name} is missing or not for ${digest}`);
     process.exit(ok ? 0 : 1);
   } else {
-    const { setOrganData, ORGAN_MESHES } = await import('../src/scene/organs/meshes.ts');
+    const { setOrganData, ORGAN_MESHES, LOD_MESHES } = await import('../src/scene/organs/meshes.ts');
     const { caudateGeometry } = await import('../src/scene/organs/caudate.ts');
-    const { prepareOrgans } = await import('../src/scene/organs/prepare.ts');
-    const { RAW_IDS, encodeOrgans } = await import('../src/scene/organs/baked.ts');
+    const { prepareOrgans, prepareLevelOne } = await import('../src/scene/organs/prepare.ts');
+    const { RAW_IDS, LOD_SUFFIX, encodeOrgans } = await import('../src/scene/organs/baked.ts');
     const f = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
     setOrganData(f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength));
     const t = Date.now();
     const made = prepareOrgans({ ...ORGAN_MESHES, caudate: caudateGeometry });   // (the page's own table: layer.ts build())
-    const raw = encodeOrgans(made, digest, RAW_IDS.map((id) => [id, ORGAN_MESHES[id]()])), gz = gzipSync(raw, { level: 9 });
+    // (the second level of the organs that have one, with the first's fields read at its vertices: organs/lod.ts)
+    const t1 = Date.now();
+    const level1 = prepareLevelOne(new Map(made), LOD_MESHES).map(([id, g]) => [id + LOD_SUFFIX, g]);
+    const raw = encodeOrgans([...made, ...level1], digest, RAW_IDS.map((id) => [id, ORGAN_MESHES[id]()])), gz = gzipSync(raw, { level: 9 });
+    console.log(`organs: level 1 of ${level1.length} organs prepared in ${Date.now() - t1} ms`);
     writeFileSync(out, gz);
     writeSig([out], sig);
-    console.log(`organs: ${made.length} organs prepared in ${Date.now() - t} ms, ${Math.round(raw.length / 1024)} kB, ${Math.round(gz.length / 1024)} kB gzipped, digest ${digest} -> public/anatomy/${name}`);
+    console.log(`organs: ${made.length} organs (+${level1.length} at level 1) prepared in ${Date.now() - t} ms, ${Math.round(raw.length / 1024)} kB, ${Math.round(gz.length / 1024)} kB gzipped, digest ${digest} -> public/anatomy/${name}`);
     process.exit(0);
   }
 }

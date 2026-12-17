@@ -24,6 +24,7 @@ const LEDGER_NOTE = 'Written by the generators in scripts/pin-derived.mjs (npm r
  *   seconds  what it costs on a laptop, for the plan `repin` prints
  */
 export const DERIVED = [
+  { id: 'healthy-rest', label: "the healthy patient's 40 s bedside rest the worker is handed at its start (src/engine/rest-baked.json)", command: ['scripts/gen-rest.mjs'], writes: ['src/engine/rest-baked.json'], seconds: 5 },
   { id: 'actions-fresh', label: "the engine's own frame in today's node order (the 2D action fixtures' `fresh`)", command: ['scripts/gen-actions-fresh.mjs'], writes: ['tests/fixtures/actions-2d.json'], seconds: 10 },
   { id: 'engine-fixture', label: 'the csph fingerprint (tests/engine-numbers.test.ts)', command: ['scripts/gen-engine-fixture.mjs'], writes: ['tests/fixtures/csph-fingerprint.json'], seconds: 5 },
   { id: 'departures', label: 'where the engine departs from the 2D numbers: the four *-3d.json records', command: ['scripts/gen-engine-departures.mjs'],

@@ -1,5 +1,11 @@
 {
  "_note": "Known-red test files the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry: owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart). An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete its entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
+ "tests/boot-entry.test.ts": {
+  "owner": "Cut sub-pixel triangles from organ meshes (thread)",
+  "why": "'the baked geometry is 3558 kB on the wire (budget 3104 kB)': red at the integration tip bc6dfbb9e too (checked in a worktree), before the notes label change; the organ-detail pushes (2703b7729, 517405a00) changed the baked geometry.",
+  "since": "2026-12-17",
+  "expires": "2026-12-24"
+ },
  "tests/budgets-not-inline.test.ts": {
   "owner": "Audit false readings (thread)",
   "why": "tests/labels-frame-share.test.ts declares MAX_FRAMES = 20000 inline since that thread made the test deterministic (35351f9d9); the ceiling belongs in tests/budgets.json. Red at the integration branch tip on 13 Dec, not touched by the notes push.",
@@ -36,27 +42,15 @@
   "since": "2026-12-14",
   "expires": "2026-12-21"
  },
- "tests/charts-plane.test.ts": {
-  "owner": "Fix every chart, point and dot in notes (thread)",
-  "why": "The summary-plane test expects the flow axis numbers '1' and '2' where 21cd0e0bd (one decimal count per axis) now prints '1.0' and '2.0'; red at the integration branch tip on 16 Dec, not touched by the zone-chart push. The fixture or the rule needs the chart lane's ruling.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
  "tests/notes-captions.test.ts": {
   "owner": "Fix every word, sentence and comma in notes (thread)",
   "why": "Test 15 (the cover standfirst ends on more than one word) is red at the integration branch tip on 15 Dec, before the Doppler width change (checked: red on origin/claude/project-thread-ge1swr alone); the cover's standfirst balance. The Doppler spectrum test in the same file passes.",
   "since": "2026-12-15",
   "expires": "2026-12-22"
  },
- "tests/notes-names-safari.test.ts": {
-  "owner": "Fix every figure's size and crop in notes (thread)",
-  "why": "'lobule-fig7 at 70 mm: \"Hepatic arteriole\" stands within two lines of where the app set it' (the one type scale test) fails at the integration branch tip ae4950fa3 with the bleed push's change absent (checked in a worktree); not traced yet.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
  "tests/notes-wrap.test.ts": {
   "owner": "Make printed notes publication-ready (thread)",
-  "why": "Subtest 40 (review item 32: 'the heading follows the chart, beside it', line 754) is red at tip unrelated to the pocket card / QR removal push.",
+  "why": "Subtest 40 (review item 32: 'the heading follows the chart, beside it', line 754) is red at tip unrelated to the pocket card / QR removal push. Also subtest 33 (charts numbered in one sequence with the figures), red at tip 83240a450 with the voids change not applied.",
   "since": "2026-12-16",
   "expires": "2026-12-23"
  },
@@ -65,5 +59,41 @@
   "why": "Its hard blank gate reads red for lobule (5 pages over 12%, ceiling 4), cause-treated (3 vs 2) and tips-candidacy (4 vs 3). Not a regression: the model reads exactly those numbers at every commit from the gate's first (a236c6d8a) to the tip ee1f2fd2a; the three ceilings were recorded lower than it ever read. Thresholds RUN_ON_SHARE and FREE_SHARE tried on all 43 talks: none fixes them without a talk (circulation) going over. The fix is the notes page-maker rebuild.  Only these three talks' cases are here (tests/notes-blank-gate-red.test.ts); the journal suite judges every other talk.",
   "since": "2026-12-16",
   "expires": "2026-12-30"
+ },
+ "tests/skin-divided.test.ts": {
+  "owner": "Fix red app tests (thread)",
+  "why": "Test 8 (the stump lies inside the tube's own stretch) fails with 'SV_MID: the stump begins 0.387 of the vein from SVD, the course was laid clear of it from 0.47'. Red at the integration branch tip on 16 Dec (checked in a clean checkout of origin/claude/project-thread-ge1swr, without the organ detail change); skin geometry, not touched by it.",
+  "since": "2026-12-16",
+  "expires": "2026-12-23"
+ },
+ "tests/frame-cost-walk.test.ts": {
+  "owner": "Fix red app tests (thread)",
+  "why": "Fails in both walks with parts over their ceilings (camera: scene disease clots 27 to 30 ms, scene disease fluid, liver texture) and takes 7 minutes alone on this machine, past the gate's 150 s budget. The same two walks fail the same way in a clean checkout of origin/claude/project-thread-ge1swr (camera worst 77.9 ms against 48.1, Budd-Chiari), without the organ detail change; the walk does not draw, so the organ detail swap is not in it.",
+  "since": "2026-12-16",
+  "expires": "2026-12-23"
+ },
+ "tests/organ-map-keep.test.ts": {
+  "owner": "Fix red app tests (thread)",
+  "why": "Test 7 (the real figure's organ key stands still at rest) fails in about half the gate runs on this 4-core machine (3 of 5 on 16 Dec: 'engine ticks, flow marks and the pool ripple do not move the organ key', 40 s instead of 18 s) and passes alone every time, so the background work that settles the figure (liver texture) is still going when the key is read. It builds live organs, where the organ detail swap (baked file only) does not exist.",
+  "since": "2026-12-16",
+  "expires": "2026-12-23"
+ },
+ "tests/notes-no-repeats.test.ts": {
+  "owner": "Wording threads (review kinds E/F, core 12 notes review)",
+  "why": "hyperdynamic slide 10: the key line and the background say the same thing (64% the same words); red at the integration branch tip before the caption push (08dc2a2a7), a deck wording fix, not a caption or picture fault.",
+  "since": "2026-12-16",
+  "expires": "2026-12-23"
+ },
+ "tests/notes-journal-letter.test.ts": {
+  "owner": "Fill blank areas and fix orphans in notes (thread)",
+  "why": "Subtest 10, the hard blank gate: masld reads 3 Letter pages over 12% blank (ceiling 1: p2 26%, p3 18%, p4 17%). Red at the integration tip 83240a450 before the voids pushes (checked with that commit's notes-pages.ts); the pages moved with another thread's chart or caption change. This thread fixes the voids and lifts this.",
+  "since": "2026-12-16",
+  "expires": "2026-12-23"
+ },
+ "tests/chart-content-in-box.test.ts": {
+  "owner": "Fix red app tests (thread)",
+  "why": "Test 2: three flowchart words run over other words at desktop 420 and tablet-portrait 480 (the stiffness test path chart: ANTICIPATE >=75%, Repeat LSM in, No test rules it). Red at the integration tip e7ece76ee with this push's change absent (checked in a worktree of that commit), not traced.",
+  "since": "2026-12-17",
+  "expires": "2026-12-24"
  }
 }

@@ -8,19 +8,53 @@
 // reference is now this model's own rest, and the live model starts from it, so a healthy patient at rest holds still and equals its reference.
 
 import { Engine } from './engine.js';
+import { computeMetrics } from './metrics.js';
 
 // (The means have settled by 40 s. 20 ms steps land within 0.02 mmHg of the bedside clock's 4 ms; coarser ones drift the baroreflex's slow state off by 0.06 mmHg and more.)
 const RUNS = [[0.02, 40]];
 let kept = null;
+let bakedData = null;
 
-/** { eng, snap, P, Q }: a healthy model run at the bedside for 40 s (its readings are the shown means), its snapshot and its mean pressures and flows. Made once. */
+/** The rest at its settled instant, made by the 40 s run itself: { eng, snap, P, Q, vit }. */
+function run() {
+  const eng = new Engine();
+  for (const [dt, secs] of RUNS) for (let t = 0; t < secs - 1e-9; t += dt) eng.step(dt);
+  return { eng, snap: eng.snapshot(), P: Float64Array.from(eng.Pf), Q: Float64Array.from(eng.Qf), vit: { COf: eng.COf, pvQm: eng.pvQm, pvVm: eng.pvVm, vitM: [...eng.vitM], vitM1: [...eng.vitM1] } };   // (and the means: a snapshot holds the instant, not the shown means)
+}
+/** The same record from a baked copy of it (`bedsideRestData`, through JSON): `snap`, `P`, `Q` and `vit` are all `restingEngine` reads, so a restore is a few milliseconds. `eng`, the engine that ran, is NOT rebuilt from the
+ *  snapshot (a restored engine reads the same pressures but a few derived readings, the portal vein's velocity and the renal flow among them, a little off the live one's): whoever asks for it (`explain`'s
+ *  live reading) gets the run, made then. What the page asks of it at every start, `healthyReading`, is baked with it. */
+function fromData(d) {
+  let eng = null;
+  return { get eng() { return (eng ??= run().eng); }, snap: d.snap, P: Float64Array.from(d.P), Q: Float64Array.from(d.Q), vit: d.vit, reading: d.reading };
+}
+
+/** { eng, snap, P, Q }: a healthy model run at the bedside for 40 s (its readings are the shown means), its snapshot and its mean pressures and flows. Made once: by the run, or, when a build baked it
+ *  and the page handed it in (`useBakedRest`), restored from the bake in a few milliseconds. */
 export function healthyAtBedside() {
-  if (!kept) {
-    const eng = new Engine();
-    for (const [dt, secs] of RUNS) for (let t = 0; t < secs - 1e-9; t += dt) eng.step(dt);
-    kept = { eng, snap: eng.snapshot(), P: Float64Array.from(eng.Pf), Q: Float64Array.from(eng.Qf), vit: { COf: eng.COf, pvQm: eng.pvQm, pvVm: eng.pvVm, vitM: [...eng.vitM], vitM1: [...eng.vitM1] } };   // (and the means: a snapshot holds the instant's pressures, and the vitals' and the portal flow's averages start over from them)
-  }
+  if (!kept) kept = bakedData ? fromData(bakedData) : run();
   return kept;
+}
+
+/** The healthy patient as the model shows it at rest (the shown means): pressures, flows, vessel diameters and the metrics, what the host's `healthyProfile` answers at every page start. From the bake when one was handed in. */
+export function healthyReading() {
+  const h = healthyAtBedside();
+  if (h.reading) return h.reading;
+  const e = h.eng;
+  return { P: Array.from(e.Pf), Q: Array.from(e.Qf), D: e.edges.map((x) => e.diameterShown(x.id)), metrics: computeMetrics(e) };
+}
+
+/** The rest as plain data (numbers, arrays and the snapshot: it survives JSON to the last digit) for a build to bake beside the page. Runs the 40 s once if it has not run. */
+export function bedsideRestData() {
+  const h = healthyAtBedside();
+  return { snap: h.snap, P: Array.from(h.P), Q: Array.from(h.Q), reading: healthyReading(), vit: { COf: h.vit.COf, pvQm: h.vit.pvQm, pvVm: h.vit.pvVm, vitM: [...h.vit.vitM], vitM1: [...h.vit.vitM1] } };
+}
+
+/** Hands in a baked rest (`bedsideRestData`, read back from JSON) before the first `healthyAtBedside` / `restingEngine`: the 40 s run (1.5 to 2 s a start) is then not made. Throws once the rest exists
+ *  (a late call would change nothing and say so). The bake and the live run give the same numbers to the last digit: test/baked-rest.mjs. */
+export function useBakedRest(data) {
+  if (kept) throw new Error('useBakedRest: the healthy rest was made already');
+  bakedData = data;
 }
 
 /** A new healthy model, standing at its bedside rest: the clock at zero, no events (as a load starts them over). */

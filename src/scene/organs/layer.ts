@@ -10,6 +10,7 @@ import { organDisplacement } from '../bounds.ts';
 import { ORGAN_FS, ORGAN_INK_VS, ORGAN_VS } from './organ-shader.ts';
 import type { OrganTones2D } from '../../looks/organ-tones.copied.ts';
 import { ORGAN_MESHES, bakedOrgans } from './meshes.ts';
+import { OrganLod, levelFor, seenFrom, shellOf, stateOf, sameKind } from './lod.ts';
 import { prepareOrgans } from './prepare.ts';
 import { CelObject, type CelShared } from '../materials/cel.ts';
 import { INK_FS } from '../materials/shaders.ts';
@@ -241,6 +242,7 @@ export function buildFocusReveal(rule: FocusRule, byId: ReadonlyMap<string, CelO
 /** A 2D point an organ scales about, in the scene, where its organ is (placed-map.ts: the identity with the switch off). */
 const pivot = (c: readonly [number, number], id: string) => { const m = planeMap(id); return new Vector3(mapX(m, x3(c[0])), mapY(m, y3(c[1])), 0); };
 
+const DETAIL_AT = new Vector3();
 export class OrganLayer {
   readonly group = new Group();
   readonly objects: CelObject[] = [];
@@ -305,9 +307,11 @@ export class OrganLayer {
     this.built = true;
     // the finished organs: from the build's baked file when the page has it (organs/baked.ts), else made here from the organs file (prepare.ts: the rim, the depth term, the smoothed normals, about 2 s of CPU)
     const made = (meshes === ORGAN_MESHES ? bakedOrgans()?.organs : null) ?? prepareOrgans(meshes === ORGAN_MESHES ? { ...meshes, caudate: caudateGeometry } : meshes);   // (the lobe is built from 2D's outline, not shipped in the organs file)
+    const coarse = meshes === ORGAN_MESHES ? bakedOrgans()?.lod : undefined;   // (the second level of the organs that have one: lod.ts)
     for (const [id, baked] of made) {
-      // (the one organ a layer reshapes: its own copy of the shape, never the file's, which every figure on the page shares)
-      const g = id === 'liver' ? ownLiverGeometry(baked) : baked;
+      // (the one organ a layer reshapes: its own copy of the shape, never the file's, which every figure on the page shares; an organ with a second level, a geometry of its own over
+      // the file's arrays, which lod.ts swaps in place)
+      const g = id === 'liver' ? ownLiverGeometry(baked) : coarse?.[id] ? shellOf(baked) : baked;
       const st = ORGAN_STYLE[id]!;
       if (id === 'liver') {   // the surface's texture (liver-texture.ts): each vertex's place in it is its rest place in the 2D figure
         const pos = g.getAttribute('position'), uv = new Float32Array(pos.count * 2), lm = planeMap('liver');   // (the placed liver is moved: its place on the 2D figure is the move undone, placed-map.ts)
@@ -322,6 +326,8 @@ export class OrganLayer {
       // (the hull's reach on the geometry's rest sphere, bounds.ts: the outline and the seat are the only vertex work; the fill never moves)
       this.shared.bounds.add(o.group.children[0] as Mesh, organDisplacement(o.ink, seat));
       this.art.attach(id, o.toon, o.ink, g, seat);
+      const g1 = coarse?.[id];
+      if (g1) this.addLod(id, o, g, g1);
       if (this.phone) o.setPhone(true);
       o.ink.uniforms.px!.value = ORGAN_STYLE[id]!.px;
       this.objects.push(o); this.byId.set(id, o); this.group.add(o.group);
@@ -342,6 +348,28 @@ export class OrganLayer {
     if (this.body) this.prebakeLiver(this.body);
     this.applyLobe();
   }
+
+  /** The organs that have a second level, by id (lod.ts). */
+  private readonly lods = new Map<string, { lod: OrganLod; obj: CelObject }>();
+  private addLod(id: string, o: CelObject, g: BufferGeometry, g1: BufferGeometry): void {
+    if (!g1.getAttribute('normal')) g1.computeVertexNormals();
+    this.art.decorate(id, g1);
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    const why = sameKind(stateOf(g), stateOf(g1));
+    if (why) { console.warn(`[organs] ${id}: second level not used (${why})`); return; }
+    this.lods.set(id, { lod: new OrganLod(g, stateOf(g), stateOf(g1)), obj: o });
+  }
+  /** The level each organ with two is drawn at, from where the camera has it (lod.ts levelFor): called once a frame before anything is drawn (parts/render.ts), with the drawing
+   *  buffer's height in device pixels. Nothing moves
+   *  and nothing is asked of the clock: a frame that draws the figure picks its level on the way. */
+  setDetail(cam: Camera, bufferH: number): void {
+    for (const { lod, obj } of this.lods.values()) {
+      const s = lod.geometry.boundingSphere!, c = DETAIL_AT.copy(s.center).applyMatrix4(obj.group.matrixWorld);
+      lod.set(levelFor(seenFrom(cam, c, bufferH), lod.level));
+    }
+  }
+  /** The level each organ with two is drawn at now, by id (tests, ?perf). */
+  get detail(): Record<string, 0 | 1> { return Object.fromEntries([...this.lods].map(([id, l]) => [id, l.lod.level])); }
 
   /** The gut's tubes (the duodenum's funnel, the bowel, the colon) are one surface, so they are painted in ONE box, the box round all three: the gradient and the volume's radial run on across the tube's joins
    *  instead of starting again in each part's own box (a step of 20 to 30/255 where the funnel meets the bowel and the bowel the colon). The stomach keeps its own box (2D's), and the funnel eases into it by `tos`. */

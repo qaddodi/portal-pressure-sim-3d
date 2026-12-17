@@ -101,9 +101,16 @@ export function nameGroups(items: readonly Item[], at: { x: number; y: number })
     const pad = a.f && b.f ? 0.5 * Math.min(a.f, b.f) : 0;
     return a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
   };
+  // (two texts that each carry a label's own point, and not the same one, are two names however near the screen set them: "Central vein" and "Portal venule" stood one under the other, joined,
+  // and printed as one name with the first one's point, the portal venule's leader running across the figure from under the central vein; owner, 17 Dec 2026, Sites Fig. 10)
+  const labKey = (i: number): string | null => {
+    const it = items[i]!, l = it.k === 'text' ? it.lab : undefined;
+    return l && Number.isFinite(l.x) && Number.isFinite(l.y) ? `${Math.round(l.x * 2)} ${Math.round(l.y * 2)}` : null;
+  };
   for (let i = 0; i < boxes.length; i++) {
     for (let j = i + 1; j < boxes.length; j++) {
-      const a = boxes[i], b = boxes[j];
+      const a = boxes[i], b = boxes[j], la = labKey(i), lb = labKey(j);
+      if (la && lb && la !== lb) continue;
       // (a turned text joins only a text turned the same way, and never a ground: a ground is the chip of an upright name)
       if (a && b && (a.f || b.f) && (a.rot || b.rot ? a.f > 0 && b.f > 0 && Math.abs(a.rot - b.rot) < 0.01 : true) && touch(a, b)) up[root(i)] = root(j);
     }

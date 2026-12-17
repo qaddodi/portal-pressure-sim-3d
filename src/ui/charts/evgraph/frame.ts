@@ -4,7 +4,8 @@
 import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
-import { fitHeight, type Frame, type Shape, type TextShape } from '../scene.ts';
+import { fitHeight, type Frame, type RectShape, type Shape, type TextShape } from '../scene.ts';
+import { pushSlab } from '../slab.ts';
 import { LINE, cw as cwReal, lineValue } from '../flowtime/model.ts';
 import { EVENT_S, PRE_S, TICK_S, evCw, evGeo, evHeight, evLabel, evX, evY, eventScales, fmtN, goalSpot, valAt, type EvRun, type EvSpec } from './model.ts';
 
@@ -60,10 +61,11 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
   lines.forEach((l) => {
     const sc = scales[l.j]!, left = l.j === 0, px = left ? L - 6 : R + 6, anchor = left ? 'end' : 'start', taken: number[] = [];
     const room = (y: number) => taken.every((q) => Math.abs(q - y) >= 1.15 * f);
-    for (const z of left ? sc.zones : []) {
+    // (the zones' tints are one slab with the plot's rounded corners: slab.ts)
+    pushSlab(shapes, (left ? sc.zones : []).map((z): RectShape => {
       const y0 = l.Y(z.b), y1 = l.Y(z.a), zl = z.target ? lk('cv.zone.fill') : lk('co.z', { rate: z.rate });
-      shapes.push({ k: 'rect', x: L, y: y0, w: Math.max(1, R - L), h: Math.max(0, y1 - y0), fill: fillOf(zl) });
-    }
+      return { k: 'rect', x: L, y: y0, w: Math.max(1, R - L), h: Math.max(0, y1 - y0), fill: fillOf(zl) };
+    }));
     for (const cut of sc.cuts) {
       const y = l.Y(cut.v), tgt = sc.zones.some((z) => z.target);
       // (on paper a head's value keeps off the gridlines: a reading on one reads struck through, Same pressure different kidney 6)

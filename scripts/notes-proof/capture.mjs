@@ -3,6 +3,7 @@
 // A figure that comes back as a miss (in-app.ts FIGURE_MS passed on a busy machine) is drawn again, alone, by the same walk in the app itself, up to `tries` times; one still missing is
 // named in the result, never dropped quietly.
 import { createRequire } from 'node:module';
+import { placeShots } from './shot-map.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -18,14 +19,16 @@ async function newPage(browser, view, mine, say) {
   const page = await ctx.newPage();
   await page.addInitScript(([key, list]) => {
     if (list.length) try { localStorage.setItem(key, JSON.stringify(list)); } catch { /* (a frame that may not write) */ }
-    window.__shots = {}; window.__extras = {}; window.__miss = []; window.__log = [];
+    window.__shots = {}; window.__extras = {}; window.__miss = []; window.__log = []; window.__parts = 0; window.__seq = [];
     addEventListener('message', (e) => {
       const m = e.data;
       if (!m || !m.nf) return;
       window.__log.push(m.nf + (m.i ?? ''));
-      if (m.nf === 'shot') window.__shots[m.i] = m.svg;
+      // (the frame numbers each figure inside the part it is walking (notes-page.ts: the Mac-size ones, then the wide ones), so a message is kept with the part it came in, and mapped back below)
+      if (m.nf === 'done') window.__parts++;
+      if (m.nf === 'shot') window.__seq.push({ part: window.__parts, i: m.i, svg: m.svg });
+      if (m.nf === 'miss') window.__seq.push({ part: window.__parts, i: m.i, svg: null });
       if (m.nf === 'extra' && m.key) window.__extras[m.key] = m.svg;
-      if (m.nf === 'miss') window.__miss.push(m.i);
     });
   }, [KEY, mine]);
   page.on('pageerror', (e) => say(`pageerror ${String(e.message).slice(0, 200)}`));
@@ -38,7 +41,7 @@ const asksIn = (page, id) => page.evaluate(async (id) => {
   const { loadDeck } = await import('/src/ui/deck/deck-of.ts');
   const { figureAsks } = await import('/src/ui/deck/figures/blocks.ts');
   const d = await loadDeck(id);
-  return d ? figureAsks(d).map((a) => a.block) : null;
+  return d ? figureAsks(d).map((a) => ({ block: a.block, wide: !!a.wide })) : null;
 }, id);
 
 /** The first pass: the notes page draws every figure in its frame. Resolves with { blocks, shots: {block: svg}, misses: [block] }. */
@@ -48,20 +51,25 @@ async function notesPass(browser, base, id, mine, say, capMs) {
     await page.goto(`${base}?notes=${encodeURIComponent(id)}`, { waitUntil: 'commit' });
     const t0 = Date.now();
     let last = '', st = null;
+    // (the notes page walks the Mac-size figures, then the wide ones, each part's frame numbering its own: the walk is whole when every part has said done)
+    let asks0 = null, parts = [];
     while (Date.now() - t0 < capMs) {
       await sleep(3000);
+      if (!asks0) { try { asks0 = await asksIn(page, id); } catch { continue; } parts = asks0 ? [asks0.filter((a) => !a.wide), asks0.filter((a) => a.wide)].filter((x) => x.length) : []; }
       // (the walk ends with its 'done'; the notes page may also give up on its frame (notes-page.ts: no word from it for its FIGURE_MS) and lay the notes out without the rest)
-      try { st = await page.evaluate(() => ({ log: window.__log.slice(-3).join(','), n: Object.keys(window.__shots).length, miss: window.__miss.length, done: window.__log.includes('done'),
-        failed: window.__log.some((l) => l.startsWith('failed')), gaveUp: document.querySelectorAll('.paged .sheet').length > 0 })); } catch { continue; }
+      try { st = await page.evaluate((want) => ({ log: window.__log.slice(-3).join(','), n: window.__seq.filter((x) => x.svg).length, miss: window.__seq.filter((x) => !x.svg).length, done: window.__parts >= want,
+        failed: window.__log.some((l) => l.startsWith('failed')), gaveUp: document.querySelectorAll('.paged .sheet').length > 0 }), Math.max(1, parts.length)); } catch { continue; }
       const s = `${st.n} drawn, ${st.miss} missed, ${st.log}`;
       if (s !== last) { say(s); last = s; }
       if (st.done || st.failed || st.gaveUp) break;
     }
-    const blocks = await asksIn(page, id);
-    if (!blocks) throw new Error(`no talk ${id}`);
-    const { got, extras } = await page.evaluate(() => ({ got: window.__shots, extras: window.__extras }));
-    const shots = { ...extras }, misses = [];
-    blocks.forEach((b, i) => { if (got[i]) shots[b] = got[i]; else misses.push(b); });
+    asks0 ??= await asksIn(page, id).catch(() => null);
+    if (!asks0) throw new Error(`no talk ${id}`);
+    if (!parts.length) parts = [asks0.filter((a) => !a.wide), asks0.filter((a) => a.wide)].filter((x) => x.length);
+    const blocks = asks0.map((a) => a.block);
+    const { seq, extras } = await page.evaluate(() => ({ seq: window.__seq, extras: window.__extras }));
+    const shots = { ...extras }, misses = [], got = placeShots(seq, parts);
+    for (const b of blocks) { if (got[b]) shots[b] = got[b]; else misses.push(b); }
     if (!blocks.length) say('this talk prints no 3D figure (every slide is a table, a card, or a paper\'s own patients: blocks.ts showsFigure), so nothing is drawn');
     else if (!st?.done) say(`the walk did not finish (${st?.failed ? 'failed' : st?.gaveUp ? 'the notes page let its frame go' : 'time limit'}): ${misses.length} not drawn`);
     return { blocks, shots, misses };
