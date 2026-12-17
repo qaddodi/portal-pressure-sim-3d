@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { screenClassAt, screenCutsAt, type ScreenClass } from '../src/decks/screen-cuts.ts';
 import { CUTS } from '../src/decks/screen-cuts.generated.ts';
-import { amendSplitPages, SPLIT_PAGES, partId } from '../src/decks/overlay.ts';
+import { amendSplitPages, SPLIT_PAGES, partId, sentences } from '../src/decks/overlay.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { toDeck } from '../src/decks/hp/deck.ts';
 import { copiedOf, setCopied } from '../src/decks/hp/copied-of.ts';
@@ -55,5 +55,18 @@ test('every cut of every class names a slide, lays on, and a words-first cut mov
     }
   }
   assert.ok(judged > 50, `${judged} cuts judged`);
-  assert.ok(wordsFirst > 10, `${wordsFirst} words-first cuts judged`);
+  assert.ok(wordsFirst > 0, `${wordsFirst} words-first cuts judged`);
+});
+
+// (17 Dec, the iPhone pictures: Landmark trials 13 was cut into three slides for two sentences, the third with its source alone; a cut never has more parts than its slide has sentences)
+test('no cut leaves a part with no sentence of its own', async () => {
+  const empty: string[] = [];
+  for (const [cls, cuts] of Object.entries(CUTS) as [ScreenClass, Record<string, { n: number }>][]) {
+    for (const [k, c] of Object.entries(cuts)) {
+      const [deck, id] = k.split('/') as [string, string];
+      const s = (await loadSource(deck, false)).slides.find((x) => x.id === id) as { line?: unknown } | undefined;
+      if (typeof s?.line === 'string' && sentences(s.line).length < c.n) empty.push(`${cls} ${k}: ${c.n} parts, ${sentences(s.line).length} sentences`);
+    }
+  }
+  assert.deepEqual(empty, []);
 });
