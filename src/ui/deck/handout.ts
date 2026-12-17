@@ -311,6 +311,10 @@ const SHEETS = `
 .paged .sheet-foot .n b { margin-right: 2.2mm; font-weight: 600; color: var(--ink); }
 .paged .sheet:nth-child(odd) .sheet-foot { flex-direction: row-reverse; } .paged .sheet-foot > span:not(.n) { font-size: ${TYPE.micro}; }
 .full.paged .slide.cont, .full.paged .check.cont { padding-top: 0; } .full.paged .slide.open { padding-bottom: 0; border-bottom: 0; }
+/* every column starts at the same line: what heads a column (a block's piece, its heading, a paragraph that opens there) keeps no space above it, so the two columns' first lines are level
+   (core 12 review, 17 Dec, kind J: a paragraph opening at a column's head kept its 4.7 mm gap between blocks, and the columns started 1 to 4.7 mm apart, tips-complete p3, circulation p6) */
+.full.paged .col > :first-child, .full.paged .col > :first-child > :first-child, .full.paged .col > :first-child > :first-child > :first-child { margin-top: 0; padding-top: 0; }
+.full.paged .col > .slide:first-child > .screen.cont:first-child { margin-top: 0; }
 .full.paged .pic + .pic { margin-top: 1.6mm; } .full.paged .check ol + ol { margin-top: 0; } .full.paged .say.cont, .full.paged .slide .say.cont { margin-top: 0; }
 /* one fixed gap after every caption (design lead, 15 Dec, L2): whatever follows a figure or a chart in its column, a paragraph that goes on, a Sources line, the next chart or the next top,
    starts CAPTION_GAP_MM under the caption (it was 0, 1.6, 2.2 or 2.3 mm, 160 captions on the 43 talks), and so does a block that goes on in the column under it (its first child's
