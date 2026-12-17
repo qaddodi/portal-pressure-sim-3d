@@ -256,7 +256,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // first, 2D's order, before a chart is held short)
   const pairOver = ladOn && (plan.overflow.length > 0 || plan.short) && wordsHit?.sig === sig && dataHit?.sig === sig;
   const ladBusy = pairOver && (!ladBase[pagesKey] || lad < cands.length - 1);
-  const fitBusy = pairOver && !keeps && !ladBusy && fitK === undefined && plan.overflow.includes(view?.data ?? 'ladder');
+  // (a card that keeps its size is fitted only when the figure's give has been spent and it still stands past its box: zoomed, never cut off; the split table keeps that rare)
+  const fitBusy = pairOver && !ladBusy && fitK === undefined && plan.overflow.includes(view?.data ?? 'ladder');
   const tooTall = !!view && plan.overflow.includes(view.words) && wordsHit?.sig === sig && !ladBusy && !fitBusy;
   // (a phone on its side, a table card past its room at its one width: its rows sit closer, one last step; the type never shrinks)
   // (and an upright phone as short as the capture's 440 x 736, whose tables are cut for 844: Gastric varices 19, Treatment 22 and six more stood 13 to 81 px past their card, capture 3c89c597)

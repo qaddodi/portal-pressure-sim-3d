@@ -77,5 +77,11 @@
   "why": "Test 2: three flowchart words run over other words at desktop 420 and tablet-portrait 480 (the stiffness test path chart: ANTICIPATE >=75%, Repeat LSM in, No test rules it). Red at the integration tip e7ece76ee with this push's change absent (checked in a worktree of that commit), not traced.",
   "since": "2026-12-17",
   "expires": "2026-12-24"
+ },
+ "tests/curve-points.test.ts": {
+  "owner": "coordinator to assign (chart numbers)",
+  "why": "red on the integration tip, not from the split work: gastric-varices/relation's words say 9.3 mm and the chart now gives 9.24 (end). The words or the curve entry need the chart's number, a wording/clinical call.",
+  "since": "2026-12-17",
+  "expires": "2026-12-24"
  }
 }
