@@ -32,7 +32,7 @@ interface Props {
   /** Where the card goes (its height is the one measured; 0 until measured). */
   rect: Rect;
   /** Reports the natural height of the content (px, border included) whenever it changes, and `want`: that height with every picture held to its room at the height it wanted (Plan 43; = h when none is held). */
-  onHeight(key: string, width: number, h: number, want?: number, open?: number): void;
+  onHeight(key: string, width: number, h: number, want?: number, open?: number, el?: Element | null): void;
   onGone(key: string): void;
   /** a kept data card's new slide needs a taller box than it landed with: the layer replaces it with a fresh card at its final size instead of growing it */
   onOutgrown?(key: string): boolean;
@@ -295,18 +295,18 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
         box.current = taken.state; noteGrew({ card: entry.id, slide: entry.key, px: out.grew });
         grownN.current++;
         growNow(h);
-        onHeight(entry.key, Math.round(rect.w), h, h + heldBy(el), openCharts(el));
+        onHeight(entry.key, Math.round(rect.w), h, h + heldBy(el), openCharts(el), el);
         return;
       }
       box.current = out.state;
       if (out.grew) noteGrew({ card: entry.id, slide: entry.key, px: out.grew });
       if (!out.report) {
         // (a measure the lock swallowed still tells the layer the card is measured at this slide's signature, at the height it stands: the camera and the new words wait for it)
-        if (tellsLayer(fresh, sameStepPass, box.current.h)) onHeight(entry.key, Math.round(rect.w), box.current.h, box.current.h + heldBy(el), openCharts(el));
+        if (tellsLayer(fresh, sameStepPass, box.current.h)) onHeight(entry.key, Math.round(rect.w), box.current.h, box.current.h + heldBy(el), openCharts(el), el);
         return;
       }
       growNow(h); shrinkNow(h);
-      onHeight(entry.key, Math.round(rect.w), h, h + heldBy(el), openCharts(el));
+      onHeight(entry.key, Math.round(rect.w), h, h + heldBy(el), openCharts(el), el);
     };
     // (a kept data card's slide change is a new signature but the same step: judged as an observer's measure, the lock stands)
     const sameStep = lastStep.current === stepKey && lastStep.current !== null && gate.current;

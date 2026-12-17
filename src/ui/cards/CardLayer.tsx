@@ -68,6 +68,7 @@ import { gapOf } from './ladder-model.ts';
 import { hvpgGone } from '../cuts.ts';
 import { maxPages, clampPage, nextToMeasure, tallestPage } from './pages.ts';
 import { outgrownOf } from './box-lock.ts';
+import { cardFontsLoaded } from './card-fonts.ts';
 import { cardKey, wordsCardKey } from './card-key.ts';
 import { wordsFitOf } from './card-fit.ts';
 import { frameProps, wordsClasses, tightensTable, sigOf, type FrameLive } from './frame-props.ts';
@@ -128,8 +129,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // heights are tagged with the page they were measured on, so a card that has just been split is never judged by its whole height
   const [heights, setHeights] = useState<Record<string, { h: number; want: number; open: number; sig: string; f: boolean; t: number }>>({});
   const sigRef = useRef('');
-  const onHeight = useCallback((key: string, w: number, h: number, want = h, open = 0) => {
-    const sig = sigRef.current, f = fontsLoaded();   // (a height measured while a font was still loading is not final: the card is not let in on it, 24 Nov)
+  const onHeight = useCallback((key: string, w: number, h: number, want = h, open = 0, el?: Element | null) => {
+    const sig = sigRef.current, f = el ? cardFontsLoaded([el]) : fontsLoaded();   // (a height measured while a font was still loading is not final: the card is not let in on it, 24 Nov)
     setHeights((m) => { const o = m[`${key}@${w}`]; return o && o.h === h && o.want === want && o.open === open && o.sig === sig && o.f === f ? m : { ...m, [`${key}@${w}`]: { h, want, open, sig, f, t: clock.nowReal() } }; });
   }, []);
   const [pagesMap, setPagesMap] = useState<Record<string, number>>({});
