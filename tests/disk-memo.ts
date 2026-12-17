@@ -16,6 +16,7 @@ export function encode(value: unknown): string {
   return JSON.stringify(value, (_k, v) => {
     if (ArrayBuffer.isView(v) && !(v instanceof DataView)) return { $t: v.constructor.name, b: Buffer.from(v.buffer, v.byteOffset, v.byteLength).toString('base64') };
     if (typeof v === 'number' && (!Number.isFinite(v) || Object.is(v, -0))) return { $n: Object.is(v, -0) ? '-0' : String(v) };
+    if (Array.isArray(v) && Object.keys(v).length !== v.length) return { $s: v.length, e: Object.entries(v) };   // (a sparse array: the holes stay holes)
     return v;
   });
 }
@@ -24,6 +25,7 @@ export function decode<T>(text: string): T {
     if (v && typeof v === 'object') {
       if (typeof v.$t === 'string' && typeof v.b === 'string' && KINDS[v.$t]) { const b = Buffer.from(v.b, 'base64'); return new KINDS[v.$t]!(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer); }
       if (typeof v.$n === 'string' && Object.keys(v).length === 1) return v.$n === '-0' ? -0 : Number(v.$n);
+      if (typeof v.$s === 'number' && Array.isArray(v.e)) { const a: unknown[] = new Array(v.$s); for (const [k, x] of v.e) a[Number(k)] = x; return a; }
     }
     return v;
   }) as T;
