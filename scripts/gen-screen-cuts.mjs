@@ -16,7 +16,6 @@ import { toDeck } from '../src/decks/hp/deck.ts';
 import { copiedOf, setCopied } from '../src/decks/hp/copied-of.ts';
 import { amendSplitPages, SPLIT_PAGES, partId } from '../src/decks/overlay.ts';
 import { planLayout, widthOf } from '../src/ui/layout/plan.ts';
-import { flexesToRoom } from '../src/ui/cards/keeps-size.ts';
 import { trialLayout, trialOf as trialById } from '../src/ui/charts/trial/model.ts';
 import { slideType } from '../src/ui/charts/type.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
@@ -97,9 +96,8 @@ async function cutsFor(cls, inputs) {
   const cuts = {}, alone = [];
   const fits = (wordsH, data) => {
     // (a data card keeps its size, as the page does: ui/cards/keeps-size.ts; what it lacks comes off the figure's floor, plan.ts FIG_GIVE)
-    const p = planLayout(vp, [{ id: 'teach', slot: 'words', h: wordsH }, ...(data ? [{ id: data.id, slot: 'data', h: data.h, keeps: true, hold: true, flexes: !!data.flexes }] : [])]);
-    // (a drawing that follows its room stands in what it is given: only the words are judged beside it)
-    return { ok: p.overflow.filter((id) => !(data?.flexes && id === data.id)).length === 0 && !p.short, p };
+    const p = planLayout(vp, [{ id: 'teach', slot: 'words', h: wordsH }, ...(data ? [{ id: data.id, slot: 'data', h: data.h, keeps: true, hold: true }] : [])]);
+    return { ok: p.overflow.length === 0 && !p.short, p };
   };
   // (the slides walked, by the slide they are parts of: a slide SPLIT_PAGES already cuts is judged as a whole)
   const bases = new Map();
@@ -140,9 +138,7 @@ async function cutsFor(cls, inputs) {
     const first = walked[0], lastIn = walked[walked.length - 1];
     const rowsAll = [...first.rows.filter(([c]) => !LAST_BLOCKS.has(c)), ...lastIn.rows.filter(([c]) => LAST_BLOCKS.has(c))];
     const rowsOf = (i, n) => rowsAll.filter(([c]) => !(i > 0 && FIRST_BLOCKS.has(c)) && !(i < n - 1 && LAST_BLOCKS.has(c))).map(([, hh]) => hh);
-    const tallest = walked.map((x) => x.data).filter(Boolean).sort((a, b) => b.h - a.h)[0] ?? null;
-    // (a card whose drawing follows its room gives the words what they lack, as the page does: cards/keeps-size.ts flexesToRoom)
-    const data = tallest && { ...tallest, flexes: flexesToRoom((await sourceOf(deckId)).slides.find((s) => s.id === slideId)?.tool) };
+    const data = walked.map((x) => x.data).filter(Boolean).sort((a, b) => b.h - a.h)[0] ?? null;
     const judge = async (n, last, each = false, tools = null) => {
       const parts = await partsOf(deckId, slideId, n, last, each, tools);
       if (parts.some((p) => !p)) return { ok: false, hs: [] };

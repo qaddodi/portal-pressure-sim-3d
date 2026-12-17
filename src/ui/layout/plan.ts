@@ -26,7 +26,7 @@ export type CardId = 'title' | 'case' | 'teach' | 'ladder' | 'table' | 'check' |
 /** `words` is the left or top card (title, case, teaching line, quick check); `data` is the card of numbers. */
 export type Slot = 'words' | 'data';
 
-export interface Need { id: CardId; slot: Slot; /** a `visual` card's 2D visual (table, plane, walls…): its width is that kind's */ visual?: string; /** natural height at this plan's width for it (px); 0 until measured */ h: number; /** a data card whose instrument was held to its room: the height it would stand at with every picture at the height it wants (Plan 43); absent: its own h */ want?: number; /** a data card whose content cannot go smaller (its fit is spent and it still stands taller than its room): it keeps its measured height and the words page instead (Mohammad's rule: nothing clipped; Variceal bleed 14, stress capture c0d955e1) */ hold?: boolean; /** a data card that keeps its own size on every slide (cards/keeps-size.ts): it is never boxed under its content; the figure gives up the room it lacks, down to FIG_GIVE of its floor, then the card is held as a `hold` card is */ keeps?: boolean; /** a kept data card whose drawing follows its room (cards/keeps-size.ts flexesToRoom): what the words still lack at full type comes off it, down to 40% of the column */ flexes?: boolean; /** such a card's height where its drawing went no smaller (measured, held still): the words are given no more than it leaves */ floor?: number }
+export interface Need { id: CardId; slot: Slot; /** a `visual` card's 2D visual (table, plane, walls…): its width is that kind's */ visual?: string; /** natural height at this plan's width for it (px); 0 until measured */ h: number; /** a data card whose instrument was held to its room: the height it would stand at with every picture at the height it wants (Plan 43); absent: its own h */ want?: number; /** a data card whose content cannot go smaller (its fit is spent and it still stands taller than its room): it keeps its measured height and the words page instead (Mohammad's rule: nothing clipped; Variceal bleed 14, stress capture c0d955e1) */ hold?: boolean; /** a data card that keeps its own size on every slide (cards/keeps-size.ts): it is never boxed under its content; the figure gives up the room it lacks, down to FIG_GIVE of its floor, then the card is held as a `hold` card is */ keeps?: boolean }
 export interface Placed { id: CardId; slot: Slot; rect: Rect }
 export interface Strip { id: CardId; slot: Slot; rect: Rect }
 export interface Plan {
@@ -360,11 +360,6 @@ export function planLayout(
         figGive += Math.round(Math.min(lack, Math.max(0, FIG_GIVE * figFloorOf(vp.h) - figGive)));
       }
       maxH.words = Math.round(col - Math.min(dh, maxH.data) + figGive);
-      // (a card whose drawing follows its room gives the words what they still lack, down to 40% of the column: its plot flexes, the text stays full size, his 17 Dec rule)
-      if (data.keeps && data.flexes && wh > maxH.words) {
-        const has = Math.min(dh, maxH.data), take = Math.round(Math.min(wh - maxH.words, Math.max(0, has - Math.max(dataFloor, data.floor ?? 0))));
-        maxH.data = has - take; maxH.words += take;
-      }
     } else {
       // (a card standing alone: the words never take the figure's floor, whatever their own height asks; phonePlan's cap follows the words' height when there is no data card)
       maxH.words = Math.round(Math.min(plan.cap, bottom - dtop - figFloorOf(vp.h) - CARD_GAP));
