@@ -80,7 +80,8 @@ function runOf(d: string): Pt[] | null {
   for (const part of parts) {
     const cmd = part[0]!, nums = (part.slice(1).match(/-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? []).map(Number), last = pts.at(-1);
     if (cmd === 'M' || cmd === 'L') {
-      if (!nums.length || nums.length % 2) return null;
+      // (one run: a second M starts another stroke, a brace or a bracket's stem, not a leader)
+      if (!nums.length || nums.length % 2 || (cmd === 'M' && pts.length)) return null;
       for (let i = 0; i < nums.length; i += 2) pts.push({ x: nums[i]!, y: nums[i + 1]! });
     } else if ((cmd === 'H' || cmd === 'V') && last && nums.length) {
       for (const v of nums) pts.push(cmd === 'H' ? { x: v, y: pts.at(-1)!.y } : { x: pts.at(-1)!.x, y: v });
@@ -111,7 +112,7 @@ function pathLeader(e: Element): [Pt, Pt] | null {
 
 /** The leaders' dots and the leaders (each its element and two ends) the app drew straight on the figure: a line, a thin box, or a straight path (the catheter stack's leaders and dots are paths,
  *  capture-dom.ts svgShape), so a name that is slid on paper keeps its leader whichever way the app drew it. */
-function marksOf(svg: Element): { dots: Pt[]; leads: { el: Element; ends: readonly [Pt, Pt] }[] } {
+export function marksOf(svg: Element): { dots: Pt[]; leads: { el: Element; ends: readonly [Pt, Pt] }[] } {
   const dots: Pt[] = [], leads: { el: Element; ends: readonly [Pt, Pt] }[] = [];
   for (const e of kids(svg)) {
     if (tag(e) === 'line') leads.push({ el: e, ends: [{ x: num(e, 'x1'), y: num(e, 'y1') }, { x: num(e, 'x2'), y: num(e, 'y2') }] });
@@ -125,6 +126,30 @@ function marksOf(svg: Element): { dots: Pt[]; leads: { el: Element; ends: readon
     else if (w <= 1.5 && h > 3) leads.push({ el: e, ends: [{ x: x + w / 2, y }, { x: x + w / 2, y: y + h }] });
   }
   return { dots, leads };
+}
+/**
+ * The small strokes the app drew that are no leader of a name: a catheter's bracket or brace, a tick. A name never stands on one (hvpg Fig. 5: the bracket's foot printed through the "H" of
+ * "HVPG", carvedilol Fig. 5 alike). Each is the box of the points of a path of absolute M, L, H and V, in the figure's units, that is stroked and not filled and is under `limit` each way.
+ */
+export function markBoxes(svg: Element, led: ReadonlySet<Element>, limit: number): NameBox[] {
+  const out: NameBox[] = [];
+  for (const e of kids(svg)) {
+    if (tag(e) !== 'path' || led.has(e) || (e.getAttribute('fill') ?? 'none') !== 'none' || (e.getAttribute('stroke') ?? 'none') === 'none') continue;
+    const at = pathPlace(e), parts = (e.getAttribute('d') ?? '').match(/[A-Za-z][^A-Za-z]*/g);
+    if (!at || !parts) continue;
+    const pts: Pt[] = [];
+    let ok = true;
+    for (const part of parts) {
+      const cmd = part[0]!, nums = (part.slice(1).match(/-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? []).map(Number);
+      if ((cmd === 'M' || cmd === 'L') && nums.length >= 2 && nums.length % 2 === 0) for (let i = 0; i < nums.length; i += 2) pts.push({ x: nums[i]!, y: nums[i + 1]! });
+      else if ((cmd === 'H' || cmd === 'V') && pts.length && nums.length) for (const v of nums) pts.push(cmd === 'H' ? { x: v, y: pts.at(-1)!.y } : { x: pts.at(-1)!.x, y: v });
+      else ok = false;
+    }
+    if (!ok || pts.length < 2) continue;
+    const q = pts.map((t) => at.at(t.x, t.y)), x0 = Math.min(...q.map((t) => t.x)), x1 = Math.max(...q.map((t) => t.x)), y0 = Math.min(...q.map((t) => t.y)), y1 = Math.max(...q.map((t) => t.y));
+    if (x1 - x0 <= limit && y1 - y0 <= limit && Math.max(x1 - x0, y1 - y0) > 3) out.push({ x: x0, y: y0, w: x1 - x0, h: y1 - y0, f: 0 });
+  }
+  return out;
 }
 /** A leader's paint, whichever way the app drew it: a line's or a path's stroke (a path's width in its own units, made the figure's), a thin box's fill. */
 function leadPaint(el: Element): { color: string; w: string; op: string | null } {
@@ -647,6 +672,8 @@ export const SETTLE_LINES = 12, SETTLE_DIRS = 24;
 export const STROKE_CELLS = 3, INK_LINES = 3;
 /** A name this many lines from its point, crowded or crossed, is looked for a place nearer it: at most HOME_SHARE of the way it stood; HOME_MET how close to another name is crowded;
  *  HOME_INK a stroke cell's cost in lines. */
+/** A stroke the app drew that is smaller than this share of the figure's width, and no leader, is a mark names keep off (MARK_AIR: how close). */
+export const MARK_SHARE = 0.12, MARK_AIR = 1;
 export const HOME_FAR_LINES = 4, HOME_SHARE = 0.6, HOME_MET = 0.6, HOME_INK = 0.15;
 /** The share of POINT_CLEAR a name's words keep from another name's point: a name beside the arteriole's tip read as the arteriole's (lobule Fig. 1a, design lead's N3 remainder). */
 export const WORDS_CLEAR = 0.5;
@@ -740,6 +767,7 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
   const gs = all.map((o) => o.g), boxes = all.map((o) => ({ ...o.b })), anchors = gs.map(anchorOf), said = pageWords.toLowerCase(), kept = gs.map((g) => mentions(said, g));
   const { dots, leads } = marksOf(svg), ends = leads.map((l) => [...l.ends] as [Pt, Pt]);
   const links = linkLeaders(boxes, dots, ends, pic.w, anchors, true), off = new Set<number>(), met = new Set<string>();
+  const strokesOff = markBoxes(svg, new Set(leads.map((l) => l.el)), MARK_SHARE * pic.w);
   const rank = (i: number): number => { const w = nameWords(gs[i]!); return organCaption(gs[i]!) ? 0 : /\b(?:HVPG|PPG|PSG|EUS)\b/.test(w) ? 3 : /\d/.test(w) ? 2 : 1; };
   // (of two names alike at a portal tract's corner, the lymphatic and the bile ductule say less than the venule and the arteriole that carry the blood: the corner stack, N3)
   const minor = (i: number): number => (/^(?:hepatic )?lymph$|^lymphatic|^bile ductule$/i.test(structureOf(gs[i]!)) ? 1 : 0);
@@ -1002,6 +1030,8 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
   // names, and a name the page mentions, or one the app gave no point, was left met where nothing within its reach was clear. Every pair still met is now settled here, whatever the name is:
   // the one that can reach clear paper nearest stands there, its leader redrawn from its point (a name the app gave no point takes the dot of the leader the app drew for it), or none where
   // it has none; first with its leader kept clear of other leaders and points, then clear of every other name, then, as a last resort, with its leader over another name)
+  // (a name on a small stroke of the app's that is no leader: a bracket's foot through its letters)
+  const onMark = (r: NameBox): boolean => strokesOff.some((m) => r.x < m.x + m.w + MARK_AIR && m.x < r.x + r.w + MARK_AIR && r.y < m.y + m.h + MARK_AIR && m.y < r.y + r.h + MARK_AIR);
   const settleMeets = (): void => {
     const home = (i: number): Link | null => {
       if (anchors[i] || leadOf(i)) return null;
@@ -1014,7 +1044,7 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
       const b = boxes[i]!, line = LINE_PITCH * b.f, guess = home(i), a = anchors[i] ?? guess?.dot ?? null, own = leadOf(i)?.lead ?? mine.get(i)?.end ?? guess?.lead;
       for (let k = 1; k <= reach / CLEAR_STEP; k++) for (let q = 0; q < SETTLE_DIRS; q++) {
         const d = k * CLEAR_STEP * line, t = (q * 2 * Math.PI) / SETTLE_DIRS, r = { ...b, x: b.x + d * Math.cos(t), y: b.y + d * Math.sin(t) };
-        if (!within(r, room) || !accept(r) || boxes.some((o, j) => j !== i && !off.has(j) && hit(r, o))) continue;
+        if (!within(r, room) || !accept(r) || onMark(r) || boxes.some((o, j) => j !== i && !off.has(j) && hit(r, o))) continue;
         if (a) {
           if (a.x >= r.x && a.x <= r.x + r.w && a.y >= r.y && a.y <= r.y + r.h) continue;
           const e = nearOn(a, r);
@@ -1076,9 +1106,12 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
       }
       return n;
     };
-    const over = bare ? [] : boxes.map((b, i) => [i, strokes(b)] as const).filter(([i, n]) => n >= STROKE_CELLS && !off.has(i)).sort((p, q) => q[1] - p[1]);
+    const over = boxes.map((b, i) => [i, strokes(b) + (strokesOff.length && onMark(b) ? STROKE_CELLS : 0)] as const)
+      .filter(([i, n]) => n >= STROKE_CELLS && !off.has(i) && (!bare || onMark(boxes[i]!))).sort((p, q) => q[1] - p[1]);
     for (const [i] of over) {
-      const to = place(i, 2, (r) => strokes(r) < STROKE_CELLS, INK_LINES);
+      const calm = (r: NameBox): boolean => strokes(r) < STROKE_CELLS;
+      // (a name on a mark is moved at any cost to its leader's tidiness: a bracket through letters reads worse than a leader over a word)
+      const to = place(i, 2, calm, INK_LINES) ?? (onMark(boxes[i]!) ? place(i, 1, calm, INK_LINES) ?? place(i, 0, () => true, INK_LINES) : null);
       if (!to) continue;
       const h = home(i);
       if (h) { anchors[i] = h.dot; links.push(h); }
@@ -1101,7 +1134,7 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
         const t = (q * 2 * Math.PI) / SETTLE_DIRS, d = k * CLEAR_STEP * line, ux = Math.cos(t), uy = Math.sin(t);
         // (the box is set with its near edge d from the point: its centre further out by its own half extent along the direction)
         const half = Math.abs(ux) * b.w / 2 + Math.abs(uy) * b.h / 2, r = { ...b, x: a.x + ux * (d + half) - b.w / 2, y: a.y + uy * (d + half) - b.h / 2 };
-        if (!within(r, room) || boxes.some((o, j) => j !== i && !off.has(j) && hit(r, o)) || (a.x >= r.x && a.x <= r.x + r.w && a.y >= r.y && a.y <= r.y + r.h)) continue;
+        if (!within(r, room) || onMark(r) || boxes.some((o, j) => j !== i && !off.has(j) && hit(r, o)) || (a.x >= r.x && a.x <= r.x + r.w && a.y >= r.y && a.y <= r.y + r.h)) continue;
         const e = nearOn(a, r), reach = Math.hypot(e.x - a.x, e.y - a.y);
         if (reach >= far * HOME_SHARE || boxes.some((o, j) => j !== i && !off.has(j) && through(a, e, o)) || ends.some((l, j) => j !== own && crosses(a, e, l[0], l[1]))) continue;
         const clear = WORDS_CLEAR * POINT_CLEAR * LINE_PITCH * r.f;

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { columnAll, layNames, PRINT_STAY, WIDTH_SLACK } from '../src/ui/deck/figures/names-dom.ts';
+import { columnAll, layNames, markBoxes, marksOf, MARK_SHARE, PRINT_STAY, WIDTH_SLACK } from '../src/ui/deck/figures/names-dom.ts';
 import { E, parse } from './helpers-svg-dom.ts';
 
 const FIGS = JSON.parse(gunzipSync(readFileSync(new URL('./fixtures/notes-captures/talks-15dec.json.gz', import.meta.url))).toString('utf8')) as Record<string, string>;
@@ -58,4 +58,25 @@ test('the catheter\'s WHVP, FHVP and HVPG readings (no point of their own, three
     }
   }
   assert.ok(judged >= 20, `${judged} figures judged`);
+});
+
+test('no name stands on the catheter\'s bracket (a small stroke that is no leader): its foot printed through the "H" of "HVPG" in hvpg Fig. 5 and carvedilol Fig. 5', () => {
+  let judged = 0, marks = 0;
+  for (const key of KEYS) {
+    if (!/>WHVP</.test(FIGS[key]!) || !/>HVPG</.test(FIGS[key]!)) continue;
+    for (const mm of [100, 130, 150]) {
+      const svg = laid(key, mm, 'WHVP FHVP HVPG'), vb = svg.getAttribute('viewBox')!.split(' ').map(Number);
+      // (the marks as the app drew them, before any leader is redrawn)
+      const first = parse(FIGS[key]!) as unknown as Element, ms = markBoxes(first, new Set(marksOf(first).leads.map((l) => l.el)), MARK_SHARE * vb[2]!);
+      marks += ms.length;
+      for (const g of names(svg)) {
+        // (the name's own box, not the width the page's font may set it at: the mark is a hair's width)
+        const [bx, by, bw, bh] = g.getAttribute('data-name')!.split(' ').map(Number) as [number, number, number, number], b = { x: bx, y: by, w: bw, h: bh };
+        const hit = ms.find((m) => b.x < m.x + m.w && m.x < b.x + b.w && b.y < m.y + m.h && m.y < b.y + b.h);
+        assert.ok(!hit, `${key} at ${mm} mm: "${said(g)}" stands on a mark at ${hit?.x.toFixed(0)},${hit?.y.toFixed(0)}`);
+      }
+      judged++;
+    }
+  }
+  assert.ok(judged >= 30 && marks > 0, `${judged} figures judged, ${marks} marks`);
 });
