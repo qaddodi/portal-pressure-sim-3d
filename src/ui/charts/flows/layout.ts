@@ -62,7 +62,8 @@ export function inflowLabels(spans: readonly Span[], w: number, geo: InflowGeo, 
 // ── where the portal blood goes: one bar; a part too narrow for its name is named under the bar, on a leader ──
 export function routeGeo(f: number, extra = 0) {
   const g = Math.max(LABEL_GAP, 0.34 * f), barH = 2.7 * f + extra, barT = 2.1 * f, barB = barT + barH;
-  return { f, g, barH, base: 1.05 * f, brY: 1.45 * f, brTick: 0.4 * f, barT, barB, pillsT: barB + 0.65 * f, ph: 1.6 * f, pg: 0.4 * f, gx: Math.max(g, 0.5 * f), px: 0, n1: 1.15 * f + extra / 2, n2: 2.27 * f + extra / 2, mid: barH / 2 + 0.36 * f };
+  const ink = { n1: 1.15 * f + extra / 2, n2: 2.27 * f + extra / 2, mid: barH / 2 + 0.36 * f };
+  return { f, g, barH, base: 1.05 * f, brY: 1.45 * f, brTick: 0.4 * f, barT, barB, pillsT: barB + 0.65 * f, ph: 1.6 * f, pg: 0.4 * f, gx: Math.max(g, 0.5 * f), px: 0, ...ink };
 }
 export type RouteGeo = ReturnType<typeof routeGeo>;
 export const routeHeight = (rows: number, geo: RouteGeo) => (rows ? geo.pillsT + rows * geo.ph + (rows - 1) * geo.pg : geo.barB);
