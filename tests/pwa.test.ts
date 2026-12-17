@@ -196,15 +196,18 @@ test('the page never asks the host for a newer worker while a talk plays', () =>
   assert.equal(n, 1, 'and not twice in a breath');
 });
 
-test('install holds the boot files in order and skips what an earlier attempt already holds; the fill holds the rest', async () => {
+test('install holds the boot files in order, skips what an earlier attempt already holds, then holds the parts opened later too (a Save-Data link keeps them for the page\'s own fill)', async () => {
   const sw = buildSw({ build: 'b2', files: [], boot: ['index.html', 'assets/a.js', 'assets/b.js'], later: ['assets/late.js'] });
   const w = runSw(sw, []);
   (await (async () => { w.store.set('pps3d@/app/@b2', new Map([['https://x.test/app/assets/a.js', {}]])); })());
   await w.fire('install');
-  assert.deepEqual(w.fetched, ['https://x.test/app/index.html', 'https://x.test/app/assets/b.js']);
-  await w.fire('message', { data: 'pps:fill', ports: [] });
-  assert.equal(w.fetched.at(-1), 'https://x.test/app/assets/late.js');
+  assert.deepEqual(w.fetched, ['https://x.test/app/index.html', 'https://x.test/app/assets/b.js', 'https://x.test/app/assets/late.js'], 'a tab on this build can open every part after a deploy took the files from the host');
   assert.equal(w.store.get('pps3d@/app/@b2')!.size, 4);
+  const lean = runSw(sw, [], { navigator: { connection: { saveData: true } } });
+  await lean.fire('install');
+  assert.deepEqual(lean.fetched, ['https://x.test/app/index.html', 'https://x.test/app/assets/a.js', 'https://x.test/app/assets/b.js']);
+  await lean.fire('message', { data: 'pps:fill', ports: [] });
+  assert.equal(lean.fetched.length, 3, 'and the fill is not asked on that link either');
 });
 
 test('the worker is registered: main.tsx calls registerPwa after the app is rendered, and only a built page outside a frame or an embed installs it', () => {

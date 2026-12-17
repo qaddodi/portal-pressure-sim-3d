@@ -3,7 +3,7 @@
 // so scaling to the cell's width never shortened it, and the card's zoom stops at the same floor. Node only: the page is stood in for by plain objects.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ladderCut, fitLadderRoom, LADDER_CUT_MAX } from '../src/ui/charts/ladder/cell-fit.ts';
+import { ladderCut, fitLadderRoom, ladderGrow, LADDER_CUT_MAX, LADDER_GROW_MAX, LADDER_GROW_MARGIN } from '../src/ui/charts/ladder/cell-fit.ts';
 
 type R = { top: number; bottom: number; height: number };
 const rect = (top: number, bottom: number): R => ({ top, bottom, height: bottom - top });
@@ -69,4 +69,20 @@ test('the room is where a chart is cut: content past the card\'s tallest is cut 
   const { grid } = page({ panelBottom: 900, panelPad: 20, rows: [{ cellBottom: 440, ccBottom: 432, ccH: 280, pad: 8 }, { cellBottom: 758, ccBottom: 750, ccH: 280, pad: 8 }] });
   const cut = fitLadderRoom(grid, 700)!;
   assert.ok(Math.abs(cut - 38 / 0.8) < 1e-6, `cut ${cut}`);
+});
+
+test('a card with room to spare gives it to the charts, split over its rows and never past the cap; no room, no grow', () => {
+  assert.equal(ladderGrow(LADDER_GROW_MARGIN, 2, 0.8, 200), 0, 'the margin alone is not spare room');
+  assert.ok(Math.abs(ladderGrow(86, 2, 0.8, 200) - (86 - LADDER_GROW_MARGIN) / 2 / 0.8) < 1e-9);
+  assert.equal(ladderGrow(900, 2, 0.8, 200), (LADDER_GROW_MAX * 200) / 0.8, 'the plot keeps the instrument\'s look');
+  const spare = page({ panelBottom: 900, panelPad: 20, rows: [{ cellBottom: 440, ccBottom: 432, ccH: 280, pad: 8 }, { cellBottom: 720, ccBottom: 712, ccH: 280, pad: 8 }] });
+  assert.equal(fitLadderRoom(spare.grid, spare.room, false), 0);
+  assert.equal(spare.props.has('--lad-grow'), false, 'a card with words above is left as it was');
+});
+
+test('a card with no words above its charts writes the grow and returns it negative', () => {
+  const p = page({ room: 800, panelBottom: 900, panelPad: 20, rows: [{ cellBottom: 440, ccBottom: 432, ccH: 280, pad: 8 }, { cellBottom: 720, ccBottom: 712, ccH: 280, pad: 8 }] });
+  const got = fitLadderRoom(p.grid, p.room, true)!;
+  assert.ok(got < 0 && p.props.get('--lad-grow') === `${(-got).toFixed(2)}px`, `${got}`);
+  assert.equal(p.props.has('--lad-cut'), false);
 });
