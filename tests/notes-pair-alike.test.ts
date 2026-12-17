@@ -82,3 +82,22 @@ test('a question slide whose SAAG map names no case prints no map (first tap, au
   assert.equal(emptyMap({ kind: 'saag' }, false), false);
   assert.equal(emptyMap({ kind: 'trace' }, true), false);
 });
+
+// A block's one picture that only repeats an earlier block's prints no second time (17 Dec 2026 review, kind I: Circulation's portal bed twice, the second with fewer names).
+import { isSingle, nameNumbers, repeatsOf } from '../src/ui/deck/figures/pair-alike.ts';
+
+test('a later picture repeats an earlier one when it looks the same and its names are all names the earlier has', () => {
+  const early = fig('When is the portal pressure too high?: Portal, vein, 19.4, Sinusoids, 18.1, Varices, 16.2, RA, 4.3');
+  assert.deepEqual(nameNumbers(early), [19.4, 18.1, 16.2, 4.3], 'the title is no name: the numbers are read after its colon');
+  assert.equal(repeatsOf({ mean: 0, share: 0 }, early, fig('The HVPG crosses 5, then 10 mmHg, as fibrosis progresses: Portal, vein, 19.4, Sinusoids, 18.1, RA, 4.3')), true);
+  assert.equal(repeatsOf({ mean: 0, share: 0 }, early, fig('Another: Portal, vein, 19.4, Sinusoids, 18.1, Spleen, 22.0')), false, 'a name the earlier does not have is news');
+  assert.equal(repeatsOf({ mean: 5, share: 0.05 }, early, early), false, 'a picture that moved is another picture');
+  assert.equal(repeatsOf(null, early, early), false);
+});
+
+test('only the one figure of a block is folded: a timeline, button, view or step figure always prints', () => {
+  const end = { of: 'a', at: { k: 'end' }, button: undefined, label: null } as never;
+  assert.equal(isSingle([end], 0), true);
+  assert.equal(isSingle([end, { of: 'a', at: { k: 'end' }, label: 'Portal tract' } as never], 0), false);
+  assert.equal(isSingle([{ of: 'a', at: { k: 'rest', rest: 'start' }, label: null } as never], 0), false);
+});

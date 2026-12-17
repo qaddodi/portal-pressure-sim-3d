@@ -449,6 +449,8 @@ export interface SheetMarks {
   overleaf?: number;
   /** the opening sheet holds no word of the talk's opening paragraph, so not its initial (L7) */
   leadless?: boolean;
+  /** algorithms drawn for both columns (figure.pic.wide, data-wide) that stand in one column on this sheet, their words shrunk to about 5 pt (17 Dec review, kind H) */
+  squeezed?: number;
 }
 /** The tallest blank a column may leave on a sheet that does not end the talk, mm: three lines of the background (owner, 13 Dec 2026 evening: "empty areas like lands of emptiness"). */
 export const HOLE_MM = 3 * BAND_MM;
@@ -468,7 +470,10 @@ export const PARTED = 0.3;
 export const OVERLEAF = 0.1;
 export const sheetScore = (m: SheetMarks): number =>
   m.empty + 0.1 * m.shrunk + 0.03 * m.spilled + (m.stranded ? 0.15 : 0) + (m.lone ? 0.08 : 0) + (m.aimsOff ? 0.1 : 0) + 0.25 * (m.holes ?? 0) + PARTED * ((m.parted ?? 0) - (m.overleaf ?? 0))
-  + OVERLEAF * (m.overleaf ?? 0) + (m.leadless ? LEADLESS : 0);
+  + OVERLEAF * (m.overleaf ?? 0) + (m.leadless ? LEADLESS : 0) + SQUEEZED * (m.squeezed ?? 0);
+/** What a wide algorithm shrunk into one column costs a version: more than the blank a band across the sheet can leave (a flowchart's words never print under the notes' own caption size, owner's
+ *  rule through the 17 Dec review, kind H: carvedilol 9, next-bleed 5, ascites 15 and 18 at 5 to 6 pt). */
+export const SQUEEZED = 0.6;
 /** What an opening page without the talk's opening words costs a version (L7, design lead 15 Dec: the drop cap missing on the opening page of five talks, endoscopy p1 with no opening
  *  paragraph): more than a figure set smaller, so the opening plate gives a few lines of room where any version can. */
 export const LEADLESS = 0.5;
@@ -1569,14 +1574,19 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** A block's heading top (its small line, title and key line, then its figure or group) that runs ahead of a waiting picture: its heading here, its figure waiting behind the picture,
    *  so figures still print in their order. Null when the top is not that, or no words of its block follow it to stand under the heading. */
   const headAhead = (u: Unit, next: Unit | undefined, w: Unit): { head: Unit; fig: Unit } | null => {
-    const ks = kidsOf(u.el), f = ks.at(-1);
+    const ks = kidsOf(u.el);
     if (!next) return null;
-    if (u.story || !u.el.matches('div.top') || ks.length < 2 || !f || !(f.matches('figure.fig') || f.matches('figure.pic')) || f.matches('figure.pic.wide')) return null;
+    // (what waits is the top's figure, or what is on screen when it holds a table, with anything after it (core 12 review, 17 Dec, kind C: carvedilol p5, 170 mm blank beside the
+    // ascites group because block 7's top ended on its lab table, so its heading could not run ahead and the sheet ended): the table follows right after the picture (ruling 14 Dec pm))
+    const at = ks.findIndex((k) => !wordsOnly(k)), f = ks[at];
+    if (u.story || !u.el.matches('div.top') || at < 1 || !f || f.matches('figure.pic.wide')) return null;
+    if (!(f.matches('figure.fig') || f.matches('figure.pic') || (f.matches('div.screen') && !!f.querySelector('table')))) return null;
+    if (ks.slice(at).some((k) => k.matches('figure.pic.wide') || (!k.matches('figure.fig') && !k.matches('figure.pic') && !k.matches('div.screen')))) return null;
     // (its heading parts, then what is on screen when that is words alone (a case): the case runs ahead under its heading too, the figure after it waits (15 Dec, text never waits))
     // (and any words of the top between them, an equation among them (hvpg 12, 15 Dec: "PPG = P portal vein − P IVC" under the key line kept the block's words from running on,
     // and the column beside them stood three quarters blank))
-    const lead = ks.slice(0, -1);
-    if (!headish(lead[0]!) || !lead.every(wordsOnly)) return null;
+    const lead = ks.slice(0, at);
+    if (!headish(lead[0]!)) return null;
     if (next.from !== u.from || !texty(next) || !ahead(next, w)) return null;
     const shell = (kids: HTMLElement[], cont: boolean): HTMLElement => {
       const e = u.el.cloneNode(false) as HTMLElement;
@@ -1585,7 +1595,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       return e;
     };
     // (a group's picture keeps its band: it is set across the sheet after the one it waits behind)
-    return { head: { ...u, el: shell(ks.slice(0, -1), classed(u.el, 'cont')), last: false, band: undefined, tail: undefined }, fig: { ...u, el: shell([f], true), first: false, goesOn: true } };
+    return { head: { ...u, el: shell(lead, classed(u.el, 'cont')), last: false, band: undefined, tail: undefined }, fig: { ...u, el: shell(ks.slice(at), true), first: false, goesOn: true } };
   };
   /** A piece of a block that waits behind a waiting picture when its block's heading ran ahead: a figure or chart, or what is on screen when it holds a table (its lab table, ruling
    *  of 14 Dec pm: the case's words run ahead, the table follows right after the picture). Never a plate, a band or a wide table, which end the run. */
@@ -1861,7 +1871,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     let overleaf = 0;
     while (overleaf < rest.length && gone(rest[overleaf]!) && rest[overleaf]!.from === lastFrom) overleaf++;
     const leadless = kept === 0 && !sheet.querySelector('p.lead');
-    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none, parted, overleaf, leadless };
+    // (a wide algorithm left in a column, scaled to it: the band ones keep their natural size)
+    const squeezed = regionsOf(sheet).flatMap((r) => colsIn(r)).flatMap((c) => kidsOf(c))
+      .filter((k) => k.matches('figure.pic.wide') || !!kidsOf(k).at(-1)?.matches('figure.pic.wide')).length;
+    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none, parted, overleaf, leadless, squeezed };
     return { rest, marks };
   };
 

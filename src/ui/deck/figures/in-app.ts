@@ -32,7 +32,7 @@ import { settingHere } from './slider-step.ts';
 import { stampStep } from './proc-steps.ts';
 import { leaveRest, reachRest } from './lapse-rest.ts';
 import { walkOrder } from './timeline.ts';
-import { chartsAscites, foldAlike, keepsFor } from './pair-alike.ts';
+import { chartsAscites, foldAlike, foldRepeat, keepsFor } from './pair-alike.ts';
 import { figureSvg, figureWords } from './svg.ts';
 import { GRID_W, INK_W, ISLAND_W, ROWS, WHOLE_FEATHER, bakedAlpha, edged, figureAlpha, groundFaults, inkAttr, inkBox, inkCrop,
   inkGrid, inkWithBody, isPlate, islandSoft, nameRects, stainCut, parseColour, whitenGround, wrapRows,
@@ -311,7 +311,7 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
     useShell.getState().closeAll();
     if (talkId() !== deck.id && !startTalk(deck.id, 0)) throw new Error(`the talk ${deck.id} would not open`);
     if (!(await untilReal(() => talkId() === deck.id && useUi.getState().stops.length > 0, OPEN_WAIT_MS))) throw new Error('the talk did not open');
-    const restOf = keepsFor(asks), kept = new Map<number, string>();
+    const restOf = keepsFor(asks), kept = new Map<number, string>(), recent: { block: string; svg: string }[] = [];
     for (const i of walkOrder(asks)) {
       if (on.stopped()) break;
       const a = asks[i]!;
@@ -333,6 +333,8 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
         out = await foldAlike(asks, i, out, kept, on.took, apart);
         if (out?.startsWith('<svg') && !out.startsWith('<svg data-same')) kept.set(i, out);
       }
+      // (a block's one picture that only repeats an earlier block's, the same picture with names it already has: kept as a mark of that figure, never printed twice)
+      out = await foldRepeat(asks, i, out, recent);
       on.took(i, out);
     }
   } finally {
