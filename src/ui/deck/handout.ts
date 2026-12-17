@@ -38,7 +38,7 @@ import { trialsTableHTML, trialsCSS } from './notes-trials.ts';
 import { summaryTableHTML, summaryTableCSS } from './notes-table.ts';
 import { panelReadings } from './figures/panel-readings.ts';
 import { takeStepMonitors } from './figures/proc-steps.ts';
-import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter, panelsOf, readArtery, readOther, readPanel, svgAspect,
+import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter, panelsOf, readArtery, readDrawnLens, readOther, readPanel, readView, svgAspect,
   withOther, type ArteryShown, type OtherCase } from './figures/group.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { TITLE_STEPS, titleStep } from './notes-title.ts';
@@ -731,7 +731,10 @@ export function pictureCaption(svgs: readonly string[], who: readonly string[], 
     const names = who.length <= 3 ? `${who.slice(0, -1).join(', ')}${who.length > 2 ? ',' : ''} and ${who.at(-1)}` : `${NUMBER_WORDS[who.length] ?? who.length} cases`;
     return h ? ` ${h} in ${names}.` : each[0];
   }
-  return each[0];
+  // (pictures of different kinds under one number, a spleen's elastogram, its stiffness bar and the scope: each says what it is, in the order they print; the caption of the first alone
+  // stood under all three, so the endoscopy printed as "Liver elastogram by transient elastography", notes review 17 Dec 2026, Stiffness Fig. 8)
+  const said = each.filter((t, i) => !!t && each.findIndex((u) => bare(u) === bare(t)) === i);
+  return said.length > 1 ? said.map((t) => ` ${bare(t)}.`).join('') : each[0];
 }
 const NUMBER_WORDS: Record<number, string> = { 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine' };
 
@@ -907,6 +910,8 @@ export function groupHTML(drawn: readonly string[], no = 0, last: Slide | null =
   // (the panels cut to the box that holds all their drawings and names, as one stage: figures/group-crop.ts)
   const panels = cropGroup(drawn);
   const tags = panels.map(readPanel), n = Math.min(panels.length, FIG_MAX), fa = svgAspect(panels[0]!) || 340 / 280, blockLens = last?.scene?.lens ?? null;
+  // (the lens the pictures wear, as drawn: a slide whose beats change the lens leaves its end picture in the last beat's)
+  const shownLens = readDrawnLens(panels[0]!) ?? blockLens;
   // (a procedure's steps: each panel is the figure with the step's monitor under it, so the panel is as much taller as the monitor is; the monitors of one group share one shape)
   const mons = monitors && monitors.length >= n ? monitors.slice(0, n).map((m) => m.replace(/<text\b[^>]*><\/text>/g, '')) : null;
   // (a step whose monitor is the one before's has none of its own: its slot stays, so the panels of a row stand level)
@@ -919,7 +924,8 @@ export function groupHTML(drawn: readonly string[], no = 0, last: Slide | null =
   const mg = apart ? gridOf(shown.length, ma * (g0.pw / (g0.pw - GP_LETTER))) : null;
   const g = mg ? { ...g0, aspect: 1 / (1 / g0.aspect + g0.gap + (Math.ceil(shown.length / g0.cols) * (g0.pw - GP_LETTER)) / ma
     + (Math.ceil(shown.length / g0.cols) - 1) * g0.gap) } : g0;
-  const lenses = lensesOf(tags.slice(0, n).map((t) => t.lens ?? blockLens)), legend = panelLegend(withReadings(tags.slice(0, n).map((t) => t.label), says, panels.slice(0, n).map(readOther)));
+  const lenses = lensesOf(tags.slice(0, n).map((t, i) => t.lens ?? readDrawnLens(panels[i]!) ?? blockLens));
+  const legend = panelLegend(withReadings(tags.slice(0, n).map((t) => t.label), says, panels.slice(0, n).map(readOther)));
   // (the artery a panel of the lens shows: the lens's key names it once for all its panels)
   const arteryOf = (lens: string): ArteryShown | null => {
     const shown = panels.slice(0, n).map((p, i) => ((tags[i]!.lens ?? blockLens) === lens ? readArtery(p) : null)).filter((x): x is ArteryShown => !!x);
@@ -943,8 +949,10 @@ export function groupHTML(drawn: readonly string[], no = 0, last: Slide | null =
   // (the caption says the artery keeps its own red where a scale key under it names the artery: one lens's, or any of the panels' lenses')
   const scaledArtery = lenses.map((l) => (keyOf(l.lens)?.scale ? arteryOf(l.lens) : null)).find(Boolean) ?? null;
   const same = lenses.length < 2, lg = last
-    ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? blockLens : null, key: same ? keyOf(blockLens) : null, names: namesOf(panels[0]!),
-        tool: last.tool?.kind ?? null, artery: scaledArtery, close: isCloseShot(last.scene?.shot), organ: last.scene?.terms?.includes('spleen') ? 'spleen' : null }) : null;
+    ? legendOf({
+        view: readView(panels[0]!) ?? last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? lenses[0]?.lens ?? shownLens : null,
+        key: same ? keyOf(lenses[0]?.lens ?? shownLens) : null, names: namesOf(panels[0]!),
+        tool: last.tool?.kind ?? null, artery: scaledArtery, close: isCloseShot(endScene(last)?.shot), organ: last.scene?.terms?.includes('spleen') ? 'spleen' : null }) : null;
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a procedure's steps carry their monitor under each panel: the caption says so once)
   const all = ' Under each panel, the pressure recording at that step.';
@@ -976,19 +984,22 @@ export function groupHTML(drawn: readonly string[], no = 0, last: Slide | null =
     + `<div class="gp-grid" data-cols="${colsOf(n)}">${pics}</div>${cap}${keys.join('')}</figure>`;
 }
 
+/** The scene a slide leaves its picture in: the last of its beats' cameras, else its own (blocks.ts pictureOf at the end). */
+const endScene = (s: Slide): Slide['scene'] => (s.beats?.length ? s.beats[s.beats.length - 1] : s.scene);
+
 /** The block's figure with its legend under it: the figure's number, as a journal numbers its figures ("Fig. 3", owner 13 Dec 2026: "Make notes better magazine like"), a short title and one
  *  sentence that says what it shows (figures/legend.ts), then its colour key; nothing for a block that has none. */
 function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefined, no = 0, again = false, monitors?: readonly string[], says?: ReadonlyMap<string, string> | null, tell = ''): string {
   const svg = figureSvgOf(b, figures);
   if (!svg) return '';
-  const last = b.parts.at(-1)!, lens = last.scene?.lens ?? null;
+  const last = b.parts.at(-1)!, lens = readDrawnLens(svg) ?? last.scene?.lens ?? null;
   // (a block with several figures prints them as one group: timeline moments, a slider's steps, a control's states)
   const panels = panelsOf(figures, b.parts[0]!.id);
   if (panels.length >= 2) return groupHTML(panels, no, last, monitors, says, tell);
   // (the artery is named where a scale key stands under the figure, legend.ts arteryKey)
   const artery = keyOf(lens)?.scale ? readArtery(svg) : null;
-  const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null, artery,
-    close: isCloseShot(last.scene?.shot), organ: last.scene?.terms?.includes('spleen') ? 'spleen' : null });
+  const lg = legendOf({ view: readView(svg) ?? last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null, artery,
+    close: isCloseShot(endScene(last)?.shot), organ: last.scene?.terms?.includes('spleen') ? 'spleen' : null });
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a timeline whose day 0 looked like its days done printed once: its legend says so, figures/pair-alike.ts)
   const note = noteOfSvg(svg), said = `${note ? ` ${esc(note)}` : ''}${tell ? ` ${esc(tell)}` : ''}`;

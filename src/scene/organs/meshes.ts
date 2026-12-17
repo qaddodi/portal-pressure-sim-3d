@@ -84,3 +84,14 @@ const fileMesh = (id: string) => (): BufferGeometry => {
   return g;
 };
 export const ORGAN_MESHES: Record<string, () => BufferGeometry> = Object.fromEntries(ORGAN_IDS.map((id) => [id, make(id)]));
+/** The organs that have a coarser second level (placed.ts LEVELS: the same surface split where it bends by about a pixel, not by a third of one) for a figure drawn small. The liver is
+ *  not one of them: the scarring reshapes
+  *  it vertex by vertex (liver-shape.ts) and its triangles are already 3 to 4 px; the heart's second level saves a sixth of it. The rest of the figure's organs are tubes and the lobe's
+  *  egg, made at one level. */
+export const LOD_IDS: readonly string[] = ['stomach', 'spleen', 'kidney-l', 'heart-ra'];
+/** The LOD organs' second-level meshes (placed.ts LEVELS[1]): the surface only; prepare.ts prepareLevelOne gives them the first level's fields. */
+const levelOne = (id: string) => (): BufferGeometry => {
+  if (!buf) throw new Error('organs: data not loaded (await organsReady)');
+  return placedMesh(id, fileMesh(id), 1)!;
+};
+export const LOD_MESHES: Record<string, () => BufferGeometry> = Object.fromEntries(LOD_IDS.map((id) => [id, levelOne(id)]));

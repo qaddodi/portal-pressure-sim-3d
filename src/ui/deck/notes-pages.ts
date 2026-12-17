@@ -376,6 +376,9 @@ export const TRIES: readonly Try[] = [
   { scale: 1.16, spill: true, snug: false }, { scale: 1, spill: true, snug: false },
   // (and grown between the steps to fill the sheet's foot, Day 2, 14 Dec)
   { scale: 1, spill: true, grow: true }, { scale: 1, spill: true, snug: false, grow: true },
+  // (and at the larger scales too: their sizes step a tenth apart under the room, so the plate whose largest size just missed the sheet stood a step smaller, 10 to 25 mm of paper under it
+  // (core 12 review, 17 Dec, kind C: circulation p2, the opening plate at 107 of the 122 mm the sheet had))
+  { scale: 1.16, spill: true, grow: true }, { scale: 1.32, spill: true, grow: true }, { scale: 1.16, spill: true, snug: false, grow: true },
   // (a tracing across the page, under its words, where alone in a column it left paper beside it: a textbook's strip (Day 4, 14 Dec))
   { scale: 1, spill: true, strip: true }, { scale: 1, spill: false, strip: true },
   // (and the block that does not fit runs on in the columns, its figure overleaf (Try.runOn))
@@ -865,13 +868,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // heading and words fill the foot of this one first rather than leave it blank (Mohammad, 16 Dec, tips-doppler p5 and Ascites p1: "empty!!!!!"; the model's Letter column
     // feet, 16 Dec: 61 of the 250 short columns stood over a chart that waited while the next block could not go ahead of it). Its own figures wait behind the chart, in order.
     // At a region's last column the chart still heads the next sheet before anything of another block.)
-    if (held.length && !early.has(held[0]!) && held[0]!.from !== unit.from && !runAhead() && !next()) return unit;
+    // (the front matter never runs ahead: the objectives and the running order follow all of block 1, its waiting figure and its sources too (design lead's A4, 14 Dec), core 12 review 17 Dec)
+    const front = classed(unit.el, 'aims') || classed(unit.el, 'rail');
+    if (held.length && !early.has(held[0]!) && held[0]!.from !== unit.from && (front || !runAhead()) && !next()) return unit;
     let u = unit;
     for (;;) {
       const fresh1 = empty();
       put(u);
       // (a heading alone in its unit stays at a column's foot only with three lines of its own words under it (design lead ruling, 14 Dec pm): else it heads the next column)
-      if ((!over() || shrink(u)) && (fresh1 || !headOnly(u) || roomFor(after1))) return 'ok';
+      if ((!over() || shrink(u)) && (fresh1 || !headOnly(u) || roomFor(after1)) ) return 'ok';
       undo(u);
       if (fresh1) {
         const rest = split(u, true);
@@ -1640,7 +1645,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           const x = held.shift()!; const r = flow(x, false);
           // (before a block set as a plate, a chart that finds no room left waits for the next sheet's head as a group's picture does, and the block's heading and words run on
           // here ahead of it, its figure behind it (text never waits for a figure, design lead 15 Dec: a chart too tall for the room under a group left 52 mm blank, Ascites 5, lobule 2))
-          if (r === x && queue[0]?.story && floats(x)) { floated.push(x, ...held); held = []; break; }
+          // (and before the next block's group picture, which waits or is laid in turn: stiffness p3, the elastography trace and the lobule group both too tall for the 76 mm left)
+          if (r === x && (queue[0]?.story || (queue[0]?.band && blockOf(queue[0]) !== blockOf(x))) && floats(x)) { floated.push(x, ...held); held = []; break; }
           if (r !== 'ok') { queue.unshift(r, ...held); held = []; break out; }
         }
         if (!queue.length) break;
@@ -1654,6 +1660,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         if (!triedUnder.has(floated[0]!) && underAgain()) continue;
         // (a chart or figure of a block whose heading ran ahead waits behind the picture too, and the block's words go on)
         if (ranAhead.has(blockOf(u)) && waits(u)) { floated.push(queue.shift()!); continue; }
+        // (and a picture with no heading of its own (its block's heading printed before, a group or a chart that goes on from it) waits behind the picture in its order, so the words after
+        // it run on here (core 12 review, 17 Dec, kind C: stiffness p3, the elastography trace and then the lobule group, both too tall for the 76 mm under Fig. 3, held the case
+        // and the words after them overleaf))
+        if (!u.story && u.el.matches('div.top.cont') && !kidsOf(u.el).some(headish) && (!!u.band || floats(u))) { floated.push(queue.shift()!); continue; }
         // (words of another block that run on past the picture: their block's figure, when it comes, waits behind the picture too, and its words after it go on)
         if (ahead(u, floated[0]!)) ranAhead.add(blockOf(u));
         if (!ahead(u, floated[0]!)) {
@@ -1801,7 +1811,14 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         if (!over() || elastic(f, () => !over())) { queue.shift(); continue; }
         undo(u);
       }
-      if (r === u && floats(u) && w2 && (w2.story || ahead(w2, u)) && blockOf(w2) !== blockOf(u)) {
+      // (its own block's words too, a case or a paragraph, never its Sources line: a figure or chart too tall for the room left under a plate heads the next sheet and the words after it
+      // fill this one, as a journal's words run on past a figure set overleaf (core 12 review, 17 Dec, kind C: stiffness p3, 79 mm blank under Fig. 3 while the elastography trace waited
+      // with the case after it))
+      const own = !!w2 && !w2.story && blockOf(w2) === blockOf(u) && ahead(w2, u) && !w2.el.matches('p.src') && texty(w2);
+      // (and past the next block's picture that waits too (its group or figure, laid or set to wait in turn as the loop comes to it), so the words after both fill the room: stiffness p3,
+      // the elastography trace then the lobule group, both too tall for the 76 mm left, the case after them overleaf)
+      const next = !!w2 && !w2.story && blockOf(w2) !== blockOf(u) && (!!w2.band || floats(w2));
+      if (r === u && floats(u) && w2 && (((w2.story || ahead(w2, u)) && blockOf(w2) !== blockOf(u)) || own || next)) {
         floated.push(queue.shift()!);
         continue;
       }

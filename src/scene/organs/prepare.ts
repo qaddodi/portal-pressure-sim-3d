@@ -10,7 +10,8 @@ import { bakeOrganDepth, meanEdge, smooth } from './organ-depth.ts';
 import { RIM_ZONE, fitRimProfile, rimOffsetByte, rimProfileAt } from './rim-profile.ts';
 import { smoothRestNormals } from './normal-smooth.ts';
 import { ORGAN_Z } from './z.ts';
-import { TUBE_IDS, stomachCut } from './placed.ts';
+import { TUBE_IDS, cutAttribute, stomachCut } from './placed.ts';
+import { nearestOnSurface, sampleFields } from './lod-resample.ts';
 import { INFLATED_IDS } from './placed-map.ts';
 
 /** Passes of smoothing of the normals the outline is pushed along (the hull's edge, a sawtooth otherwise). */
@@ -50,6 +51,31 @@ export function prepareOrgans(meshes: Record<string, () => BufferGeometry>): [st
     if (!g.userData.tube && !INFLATED_IDS.includes(id)) rimStrip(g);
   }
   return made;
+}
+
+/** The second level of the organs in `level1` (placed.ts LEVELS[1], organs/lod.ts): the coarser surface of each, and the FIRST level's baked fields read at its vertices
+ *  (lod-resample.ts), so the two draw the same smooth shade, outline
+  *  direction and contact darkening and differ only by the coarser triangles. The rim steps `ringD` are the one field made again: they count rows from the outline, which is what the
+  *  line's anti-aliasing measures the pixels in
+ *  (INK_FS: a distance over its own gradient, the same whatever the rows' spacing). The stomach's cut is a function of x, laid on exactly. `level0` is what `prepareOrgans` returned. */
+export function prepareLevelOne(level0: ReadonlyMap<string, BufferGeometry>, level1: Record<string, () => BufferGeometry>): [string, BufferGeometry][] {
+  const out: [string, BufferGeometry][] = [];
+  for (const [id, make] of Object.entries(level1)) {
+    const f = level0.get(id);
+    if (!f) continue;
+    const g = make(), hits = nearestOnSurface(f.getAttribute('position').array, f.index!.array, g.getAttribute('position').array);
+    const got = sampleFields(hits, [
+      { name: 'shadeN', width: 3, unit: true, src: f.getAttribute('shadeN').array }, { name: 'hullN', width: 3, unit: true, src: f.getAttribute('hullN').array },
+      { name: 'depthAo', width: 1, src: f.getAttribute('depthAo').array },
+    ]);
+    g.setAttribute('depthAo', new BufferAttribute(Uint8Array.from(got.depthAo!, (v) => Math.round(v)), 1, true));
+    g.setAttribute('shadeN', new Float32BufferAttribute(got.shadeN!, 3));
+    g.setAttribute('ringD', new Float32BufferAttribute(ringDistance(g), 1));
+    g.setAttribute('hullN', new Float32BufferAttribute(got.hullN!, 3));
+    if (f.getAttribute('cutA')) cutAttribute(g);
+    out.push([id, g]);
+  }
+  return out;
 }
 
 /** `parts` with the parts `ids` joined into one (bakeOrganDepth then takes them as one organ, which never darkens itself), and `split`, which hands the bake's bytes back to each of them. */

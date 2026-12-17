@@ -37,15 +37,20 @@ export function scopeOverlay(f: Any, tearGrow: number): OverlayState {
 }
 
 /** The caption, in a textbook's words: the view and what it shows (the size word, red wale marks, active bleeding and bands; never a measurement, the slide's key line gives those). Pure. */
-export function scopeCaption(rd: { present: boolean; grade: string; redOn: boolean; bands: number }, bleeding = false): string {
+export function scopeCaption(rd: { present: boolean; grade: string; redOn: boolean; bands: number; redFaint?: boolean }, bleeding = false): string {
   const head = 'Endoscopic view of the distal esophagus';
   if (!rd.present && rd.bands === 0) return `${head}: no varices.`;
   const size = rd.grade === 'None' ? 'varices flattened by banding' : `${rd.grade.toLowerCase()} varices`;
-  const red = rd.present ? (rd.redOn ? ', with red wale marks' : ', without red wale marks') : '';
+  const red = rd.present ? (rd.redOn ? ', with red wale marks' : rd.redFaint ? ', with faint red wale marks' : ', without red wale marks') : '';
   const bleed = bleeding ? '; active variceal bleeding' : '';
   const bands = rd.bands > 0 ? `; ${rd.bands === 1 ? 'one band is' : `${rd.bands} bands are`} in place` : '';
   return `${head}: ${size}${red}${bleed}${bands}.`;
 }
+
+/** How much red the picture is drawn with (the field's `red`, 0 to 1: motion.ts follows the wall stress from 0.55 of the wall's share, full near 0.9, so marks show before the model's
+ *  red-wale flag turns on at 0.7). The caption says what is drawn, never the flag: a picture with streaks on it was captioned "without red wale marks" (notes review 17 Dec 2026, Varices Fig. 10). */
+export const RED_SEEN = 0.1, RED_FULL = 0.6;
+export const redDrawn = (red: number): { redOn: boolean; redFaint: boolean } => ({ redOn: red >= RED_FULL, redFaint: red >= RED_SEEN && red < RED_FULL });
 
 /** The scope as an SVG for the notes, at the state the model is in now (the slide's), or null when the model has no varix or the picture cannot be drawn here. */
 export async function scopePaperSvg(opt: EndoOpt, id: string): Promise<string | null> {
@@ -61,6 +66,6 @@ export async function scopePaperSvg(opt: EndoOpt, id: string): Promise<string | 
   const over = scopeOverlay(f, st.g);
   const frame = scopeFrame({ field: st, over }, SCOPE_SIDE, pal, 'Endoscopic view of the distal esophagus');
   // (the picture is the whole box, round: the bezel over it covers its edge)
-  const shown: Frame = { ...frame, caption: scopeCaption(rd, over.jet > 0), picture: { href, x: 0, y: 0, w: SCOPE_SIDE, h: SCOPE_SIDE, r: SCOPE_SIDE / 2 } };
+  const shown: Frame = { ...frame, caption: scopeCaption({ ...rd, ...redDrawn(st.red) }, over.jet > 0), picture: { href, x: 0, y: 0, w: SCOPE_SIDE, h: SCOPE_SIDE, r: SCOPE_SIDE / 2 } };
   return frameSvg(shown, id);
 }
