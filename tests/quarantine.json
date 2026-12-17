@@ -65,5 +65,11 @@
   "why": "red on the integration tip, not from the split work: gastric-varices/relation's words say 9.3 mm and the chart now gives 9.24 (end). The words or the curve entry need the chart's number, a wording/clinical call.",
   "since": "2026-12-17",
   "expires": "2026-12-24"
+ },
+ "tests/shape-pin.test.ts": {
+  "owner": "Drop duplicate 3D library from workers (thread), handed to the coordinator",
+  "why": "its blends-versus-builds count runs on a real 4 ms build budget (shape-track.ts SHAPE_BUDGET_MS), so it fails whenever the machine is busy: 61 blends from 28 builds on the unchanged tree with three heavy test files beside it, and 65 to 97 blends from 29 to 31 builds in the gate; alone it passes. Not touched by the workers push (tube building is faster there, 55 against 62 ms a pass).",
+  "since": "2026-12-17",
+  "expires": "2026-12-31"
  }
 }
