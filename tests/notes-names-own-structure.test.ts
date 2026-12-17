@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { columnAll, layNames, PRINT_STAY } from '../src/ui/deck/figures/names-dom.ts';
 import { E, parse } from './helpers-svg-dom.ts';
+import { parseInkAttr } from '../src/ui/deck/figures/wrap.ts';
 
 const FIGS = JSON.parse(gunzipSync(readFileSync(new URL('./fixtures/notes-captures/talks-15dec.json.gz', import.meta.url))).toString('utf8')) as Record<string, string>;
 const KEYS = Object.keys(FIGS).filter((k) => /viewBox="/.test(FIGS[k]!.slice(0, 300)));
@@ -92,4 +93,22 @@ test('Circulation Figs. 3 and 5: names that read as their own stay in one line o
 test('a name the app did not set nearer another name\'s point stays where it stood: Varices 26 stays left of its varix, not stacked on the vessels (Varices Fig. 7)', () => {
   const svg = laid('varices/burst', 110), g = names(svg).find((n) => /^Varices/.test(said(n)))!, r = rect(g), a = at(g)!;
   assert.ok(r.x + r.w <= a[0] + 1, `the name stands left of its point (box ${r.x.toFixed(0)}..${(r.x + r.w).toFixed(0)}, point ${a[0]})`);
+});
+
+// (owner's PDF, 17 Dec 2026, Sites p7 Fig. 14b: "Middle hepatic vein +13 mmHg" stood across the red IVC and "IVC +13 mmHg" touched it)
+test('Sites Fig. 14b: no name stands over a vessel or touches one; the middle hepatic vein name is set in two lines beside its point', () => {
+  FIGS['sites-fig14b'] = readFileSync(new URL('./fixtures/notes-captures/sites-fig14b.svg', import.meta.url), 'utf8');
+  const svg = laid('sites-fig14b', 100), grid = parseInkAttr(svg.getAttribute('data-ink'))!, vb = svg.getAttribute('viewBox')!.split(' ').map(Number);
+  const ink = (r: { x: number; y: number; w: number; h: number }, pad: number): number => {
+    let n = 0;
+    for (let j = 0; j < grid.h; j++) for (let i = 0; i < grid.w; i++) {
+      const cx = ((i + 0.5) * vb[2]!) / grid.w, cy = ((j + 0.5) * vb[3]!) / grid.h;
+      if (grid.grid[j * grid.w + i] && cx >= r.x - pad && cx <= r.x + r.w + pad && cy >= r.y - pad && cy <= r.y + r.h + pad) n++;
+    }
+    return n;
+  };
+  const mhv = names(svg).find((g) => /^Middle hepatic/.test(said(g)))!, ivc = names(svg).find((g) => /^IVC/.test(said(g)))!;
+  assert.ok(rect(mhv).h > 1.5 * Number(mhv.getAttribute('data-name')!.split(' ')[4]), 'the middle hepatic vein name is set in two lines');
+  assert.ok(ink(rect(mhv), 0) < 3, 'the middle hepatic vein name is clear of the vessels');
+  assert.equal(ink(rect(ivc), 10) - ink(rect(ivc), 0), 0, 'the IVC name keeps off the vessel it names');
 });

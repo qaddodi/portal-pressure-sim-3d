@@ -69,6 +69,8 @@ export class DiseaseLayer {
   private ctx: FeedContext | null = null;
   private targets: BodyTargets | null = null;
   private instant = true;
+  /** The next frame lands every ease at once (the snapshot's finish). */
+  landAtOnce(): void { this.instant = true; this.organs.landAtOnce(); }
   private lastNow = -1;
   private moving = true;
   private lensGrey = false;

@@ -676,6 +676,10 @@ export const STROKE_CELLS = 3, INK_LINES = 3;
 export const MARK_SHARE = 0.12, MARK_AIR = 1;
 /** A name nearer another name's point than its own is set again within OWN_LINES of its lines of its own point (settleMeets), where no point is nearer than OWN_RATIO of its own's distance. */
 export const OWN_LINES = 5, OWN_RATIO = 1, OWN_INK = 0.01, TWO_COST = 0.5;
+/** How close (in strong-ink cells) a name's words may come to a vessel, and how far (in its lines) it is moved from one (settleMeets). */
+export const TOUCH_CELLS = 2, TOUCH_LINES = 1;
+/** A one-line name over this many cells of strong ink, with no calm place in one line, is set in two lines where none lies under it (settleMeets). */
+export const ACROSS_CELLS = 20, ACROSS_SLACK = 0.25;
 export const HOME_FAR_LINES = 4, HOME_SHARE = 0.6, HOME_MET = 0.6, HOME_INK = 0.15;
 /** The share of POINT_CLEAR a name's words keep from another name's point: a name beside the arteriole's tip read as the arteriole's (lobule Fig. 1a, design lead's N3 remainder). */
 export const WORDS_CLEAR = 0.5;
@@ -1178,13 +1182,13 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     const gapTo = (p: Pt, r: NameBox): number => { const e = nearOn(p, r); return Math.hypot(e.x - p.x, e.y - p.y); };
     const strangerGap = (i: number, r: NameBox): number => anchors.reduce((m, p, j) => (p && j !== i && !off.has(j) && !organCaption(gs[j]!) ? Math.min(m, gapTo(p, r)) : m), Infinity);
     const readsAsOther = (i: number, r: NameBox): boolean => strangerGap(i, r) < OWN_RATIO * gapTo(anchors[i]!, r);
-    const ownPlace = (i: number, dims: NameBox): { r: NameBox; cost: number } | null => {
+    const ownPlace = (i: number, dims: NameBox, accept: (r: NameBox) => boolean = () => true): { r: NameBox; cost: number } | null => {
       const a = anchors[i]!, line = LINE_PITCH * dims.f, own = leadOf(i)?.lead ?? mine.get(i)?.end;
       let best: { r: NameBox; cost: number } | null = null;
       for (let k = 0; k * CLEAR_STEP <= OWN_LINES; k++) for (let q = 0; q < SETTLE_DIRS; q++) {
         const t = (q * 2 * Math.PI) / SETTLE_DIRS, d = k * CLEAR_STEP * line, ux = Math.cos(t), uy = Math.sin(t);
         const half = Math.abs(ux) * dims.w / 2 + Math.abs(uy) * dims.h / 2, r = { ...dims, x: a.x + ux * (d + half) - dims.w / 2, y: a.y + uy * (d + half) - dims.h / 2 };
-        if (!within(r, room) || onMark(r) || boxes.some((o, j) => j !== i && !off.has(j) && hit(r, o)) || readsAsOther(i, r)) continue;
+        if (!within(r, room) || !accept(r) || onMark(r) || boxes.some((o, j) => j !== i && !off.has(j) && hit(r, o)) || readsAsOther(i, r)) continue;
         if (a.x >= r.x && a.x <= r.x + r.w && a.y >= r.y && a.y <= r.y + r.h) continue;
         const e = nearOn(a, r);
         if (boxes.some((o, j) => j !== i && !off.has(j) && through(a, e, o)) || ends.some((l, j) => j !== own && crosses(a, e, l[0], l[1]))) continue;
@@ -1212,6 +1216,44 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
         Object.assign(boxes[i]!, two!.box);
       }
       move(i, { dx: at.x - boxes[i]!.x, dy: at.y - boxes[i]!.y });
+    }
+    const sameSide = (i: number, was: NameBox, r: NameBox): boolean => {
+      const a = anchors[i]!;
+      return (was.x + was.w / 2 - a.x) * (r.x + r.w / 2 - a.x) + (was.y + was.h / 2 - a.y) * (r.y + r.h / 2 - a.y) > 0;
+    };
+    // (a name still on a vessel that found no calm place in one line is set in two, narrower, where none lies under it: on the side of its point it stood and no farther,
+    // so Varices Fig. 7's name never crosses to the vessels; Sites Fig. 14b "Middle hepatic vein +13 mmHg" stood across the red IVC)
+    if (!bare) for (const [i] of over) {
+      if (!anchors[i] || off.has(i) || organCaption(gs[i]!) || twoLines.has(i) || strokes(boxes[i]!) < ACROSS_CELLS) continue;
+      const b0 = { ...boxes[i]! }, two = breakOf(gs[i]!, b0, b0.w - 1), slack = ACROSS_SLACK * LINE_PITCH * b0.f;
+      const calm = (r: NameBox): boolean => strokes(r) < STROKE_CELLS && sameSide(i, b0, r) && gapTo(anchors[i]!, r) <= gapTo(anchors[i]!, b0) + slack;
+      const at = two ? ownPlace(i, two.box, calm) : null;
+      if (!two || !at) continue;
+      breakApply(gs[i]!, b0, two);
+      twoLines.add(i);
+      Object.assign(boxes[i]!, two.box);
+      move(i, { dx: at.r.x - boxes[i]!.x, dy: at.r.y - boxes[i]!.y });
+    }
+    // (and no name's words touch a vessel: ink within TOUCH_CELLS of its box, none under it, moves it straight away from its point, up to TOUCH_LINES; Sites Fig. 14b)
+    const touches = (r: NameBox): boolean => {
+      if (!grid) return false;
+      const px = (TOUCH_CELLS * pic.w) / grid.w, py = (TOUCH_CELLS * pic.h) / grid.h;
+      return strokes({ ...r, x: r.x - px, y: r.y - py, w: r.w + 2 * px, h: r.h + 2 * py }) > strokes(r);
+    };
+    if (!bare) for (let i = 0; i < boxes.length; i++) {
+      const a = anchors[i], b = boxes[i]!;
+      if (!a || off.has(i) || organCaption(gs[i]!) || strokes(b) >= STROKE_CELLS || !touches(b)) continue;
+      const line = LINE_PITCH * b.f, e = nearOn(a, b), ex = Math.abs(e.x - a.x) >= Math.abs(e.y - a.y);
+      const sx = Math.sign(b.x + b.w / 2 - a.x) || 1, sy = Math.sign(b.y + b.h / 2 - a.y) || 1, own = leadOf(i)?.lead ?? mine.get(i)?.end;
+      for (let k = 1; k <= TOUCH_LINES / CLEAR_STEP; k++) {
+        const r = { ...b, x: b.x + (ex ? sx * k * CLEAR_STEP * line : 0), y: b.y + (ex ? 0 : sy * k * CLEAR_STEP * line) };
+        if (!within(r, room) || onMark(r) || strokes(r) >= STROKE_CELLS || boxes.some((o, j) => j !== i && !off.has(j) && hit(r, o)) || readsAsOther(i, r)) continue;
+        if (touches(r)) continue;
+        const q = nearOn(a, r);
+        if (boxes.some((o, j) => j !== i && !off.has(j) && through(a, q, o)) || ends.some((l, j) => j !== own && crosses(a, q, l[0], l[1]))) continue;
+        move(i, { dx: r.x - b.x, dy: r.y - b.y });
+        break;
+      }
     }
   };
   settleMeets();
