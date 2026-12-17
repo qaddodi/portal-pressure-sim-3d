@@ -11,8 +11,21 @@ import type { Frame, TextShape } from '../src/ui/charts/scene.ts';
 export const ctxOf = (look: LookId, w = 330, device: 'desktop' | 'phone-portrait' | 'phone-landscape' | 'tablet-portrait' = 'desktop'): ChartCtx => ({ w, pal: paletteOf(look), type: chartType(device), look });
 export const eachLook = (fn: (look: LookId) => void) => { for (const l of LOOK_IDS) fn(l); };
 
+/** The big filled rectangles of a frame with square corners, that no rounded clip holds: on paper a grey slab with sharp corners (his rule, 13 Dec: no sharp-cornered rectangle in a figure,
+ *  rounded or faded; Ascites Fig. 17, 17 Dec review). A rule line, a bar, a tube's end or one strip of a fade is under `minW` x `minH` px and not counted (a slab is a tinted area); a rect that is clipped by a plot's rounded `clip` is. */
+export function squareSlabs(f: Frame, minW = 48, minH = 24): string[] {
+  const out: string[] = [];
+  let rounded = false;
+  for (const s of f.shapes) {
+    if (s.k === 'clip') rounded = !!s.r && s.r >= 3;
+    else if (s.k === 'unclip') rounded = false;
+    else if (s.k === 'rect' && s.fill && s.fill[3] > 0.02 && s.w >= minW && s.h >= minH && !(s.r && s.r >= 3) && !rounded) out.push(`${Math.round(s.w)}x${Math.round(s.h)} at ${Math.round(s.x)},${Math.round(s.y)}`);
+  }
+  return out;
+}
+
 /** Every frame: words at least 12 px, nothing drawn outside the box (beyond a pen's half width), every colour finite, and words that read on the card (4.5:1) unless they sit on a tint. */
-export function judge(f: Frame, look: LookId, opts: { onCard?: boolean; slack?: number } = {}) {
+export function judge(f: Frame, look: LookId, opts: { onCard?: boolean; slack?: number; tubes?: boolean } = {}) {
   const words = f.shapes.filter((s): s is TextShape => s.k === 'text');
   for (const t of words) {
     assert.ok(t.size >= 12, `${look}: "${t.s}" is ${t.size} px, under the 12 px floor`);
@@ -29,5 +42,8 @@ export function judge(f: Frame, look: LookId, opts: { onCard?: boolean; slack?: 
     assert.ok(b.x0 >= -s && b.y0 >= -s && b.x1 <= f.w + s && b.y1 <= f.h + s, `${look}: drawn outside the box ${JSON.stringify(b)} vs ${f.w}×${f.h}`);
   }
   for (const v of m.verts) assert.ok(Number.isFinite(v), `${look}: a vertex is not a number`);
+  // (`tubes`: a figure of veins drawn as rectangles (the TIPS card's two veins, faded at their outer ends): its tubes are not slabs)
+  const slabs = opts.tubes ? [] : squareSlabs(f);
+  assert.equal(slabs.length, 0, `${look}: a filled rectangle with square corners (${slabs.join('; ')}): round it with the plot's clip (plotR) or give it a radius`);
   return { words, mesh: m };
 }

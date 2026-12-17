@@ -6,6 +6,7 @@
 import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
 import type { Shape } from '../scene.ts';
+import { slabR } from '../slab.ts';
 import { measure } from '../measure.ts';
 import { measureMath, MI } from '../math-metrics.ts';
 import { EQ_WEIGHT } from '../../type-faces.ts';
@@ -88,6 +89,8 @@ export function wallBlock(out: Shape[], F: Forces | null, c: ChartCtx, W: number
   // ── the sinusoid ──
   const vy = y0 + 87 * u, vh = 46 * u, wall = vy + vh, disseH = 11 * u, hepH = 26 * u;
   const shut = F ? Math.min(1, Math.max(0, (F.sigma - 0.1) / 0.5)) : 0;
+  // (the lumen and the two tissue bands reach the picture's sides: one rounded clip over them, no square-cornered slab in the figure (slab.ts))
+  out.push({ k: 'clip', x: 0, y: vy, w: W, h: vh + disseH + hepH, r: slabR(W, vh + disseH + hepH) });
   out.push({ k: 'rect', x: 0, y: wall, w: W, h: disseH, fill: a(K.disse, 0.14) });
   out.push({ k: 'rect', x: 0, y: wall + disseH, w: W, h: hepH, fill: a(K.hep, 0.2) });
   const cells = Math.max(3, Math.round(W / (34 * u)));
@@ -100,6 +103,7 @@ export function wallBlock(out: Shape[], F: Forces | null, c: ChartCtx, W: number
   }
   out.push({ k: 'grid', rows: 2, xs, ys, cs });
   out.push({ k: 'line', x1: 0, y1: vy + 1, x2: W, y2: vy + 1, pen: { color: K.endo, w: 2 } });
+  out.push({ k: 'unclip' });
   // the endothelium, a band across the wall; under it the basement membrane, as dense as the wall is capillarized
   out.push({ k: 'rect', x: 0, y: wall - 3 * u, w: W, h: 6 * u, fill: K.endo });
   if (shut > 0.02) out.push({ k: 'rect', x: 0, y: wall + 4 * u, w: W, h: 2 * u, fill: a(K.base, Math.min(0.85, shut)) });

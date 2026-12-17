@@ -1,5 +1,11 @@
 {
  "_note": "Known-red test files the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry: owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart). An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete its entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
+ "tests/boot-entry.test.ts": {
+  "owner": "Cut sub-pixel triangles from organ meshes (thread)",
+  "why": "'the baked geometry is 3558 kB on the wire (budget 3104 kB)': red at the integration tip bc6dfbb9e too (checked in a worktree), before the notes label change; the organ-detail pushes (2703b7729, 517405a00) changed the baked geometry.",
+  "since": "2026-12-17",
+  "expires": "2026-12-24"
+ },
  "tests/budgets-not-inline.test.ts": {
   "owner": "Audit false readings (thread)",
   "why": "tests/labels-frame-share.test.ts declares MAX_FRAMES = 20000 inline since that thread made the test deterministic (35351f9d9); the ceiling belongs in tests/budgets.json. Red at the integration branch tip on 13 Dec, not touched by the notes push.",
@@ -36,27 +42,15 @@
   "since": "2026-12-14",
   "expires": "2026-12-21"
  },
- "tests/charts-plane.test.ts": {
-  "owner": "Fix every chart, point and dot in notes (thread)",
-  "why": "The summary-plane test expects the flow axis numbers '1' and '2' where 21cd0e0bd (one decimal count per axis) now prints '1.0' and '2.0'; red at the integration branch tip on 16 Dec, not touched by the zone-chart push. The fixture or the rule needs the chart lane's ruling.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
  "tests/notes-captions.test.ts": {
   "owner": "Fix every word, sentence and comma in notes (thread)",
   "why": "Test 15 (the cover standfirst ends on more than one word) is red at the integration branch tip on 15 Dec, before the Doppler width change (checked: red on origin/claude/project-thread-ge1swr alone); the cover's standfirst balance. The Doppler spectrum test in the same file passes.",
   "since": "2026-12-15",
   "expires": "2026-12-22"
  },
- "tests/notes-names-safari.test.ts": {
-  "owner": "Fix every figure's size and crop in notes (thread)",
-  "why": "'lobule-fig7 at 70 mm: \"Hepatic arteriole\" stands within two lines of where the app set it' (the one type scale test) fails at the integration branch tip ae4950fa3 with the bleed push's change absent (checked in a worktree); not traced yet.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
  "tests/notes-wrap.test.ts": {
   "owner": "Make printed notes publication-ready (thread)",
-  "why": "Subtest 40 (review item 32: 'the heading follows the chart, beside it', line 754) is red at tip unrelated to the pocket card / QR removal push.",
+  "why": "Subtest 40 (review item 32: 'the heading follows the chart, beside it', line 754) is red at tip unrelated to the pocket card / QR removal push. Also subtest 33 (charts numbered in one sequence with the figures), red at tip 83240a450 with the voids change not applied.",
   "since": "2026-12-16",
   "expires": "2026-12-23"
  },
@@ -90,17 +84,16 @@
   "since": "2026-12-16",
   "expires": "2026-12-23"
  },
- "tests/boot-entry.test.ts": {
-<<<<<<< HEAD
-  "owner": "Cut sub-pixel triangles from organ meshes (thread)",
-  "why": "Subtest 9: the baked organ geometry is 3558 kB on the wire against its 3104 kB budget, red at the integration tip 83240a450 after 2703b7729 (organs drawn at the detail the zoom needs). Not touched by the notes page-maker push (notes-pages.ts only).",
+ "tests/notes-journal-letter.test.ts": {
+  "owner": "Fill blank areas and fix orphans in notes (thread)",
+  "why": "Subtest 10, the hard blank gate: masld reads 3 Letter pages over 12% blank (ceiling 1: p2 26%, p3 18%, p4 17%). Red at the integration tip 83240a450 before the voids pushes (checked with that commit's notes-pages.ts); the pages moved with another thread's chart or caption change. This thread fixes the voids and lifts this.",
   "since": "2026-12-16",
   "expires": "2026-12-23"
-=======
-  "owner": "Organ detail thread (2703b7729, draws organs at the zoom's detail), found by the Save notes PDFs thread",
-  "why": "Test 9: the gate's own bake measures the baked geometry at 3558 kB on the wire against geometryKb 3104 (scripts/boot-budget.json). My push (a page-scroll fix and a notes form in ?audit) touches no geometry and no bake; the first gate run of the day skipped this test (no bake yet) and it fails on every run since the gate bakes. Likely cause: the baked organs grew with the organ-detail push; unverified. Fix: thin or pack it (src/scene/bake-pack.ts) or raise the budget with his word.",
+ },
+ "tests/chart-content-in-box.test.ts": {
+  "owner": "Fix red app tests (thread)",
+  "why": "Test 2: three flowchart words run over other words at desktop 420 and tablet-portrait 480 (the stiffness test path chart: ANTICIPATE >=75%, Repeat LSM in, No test rules it). Red at the integration tip e7ece76ee with this push's change absent (checked in a worktree of that commit), not traced.",
   "since": "2026-12-17",
   "expires": "2026-12-24"
->>>>>>> 986906c6e (Quarantine boot-entry: baked geometry 3558 kB over its 3104 budget at the tip, not touched by the audit scroll fix)
  }
 }

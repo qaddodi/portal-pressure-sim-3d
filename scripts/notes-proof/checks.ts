@@ -23,6 +23,8 @@ export const PAPER_WHITE = 250;
 export const NAME_INK_CELLS = 3;
 /** Rule 5: the most air between an initial and a line beside it, mm (the letter's own margin is about 1.4 mm), and how deep the initial is, lines. */
 export const DC_AIR_MM = 2.5, DC_DEPTH = 3;
+/** The least size, pt, an algorithm's 12 px words print at: the notes' caption size and over (notes-type.ts TYPE.note is 8 pt; 17 Dec review kind H: flowcharts at 5 to 6 pt). */
+export const ALGO_MIN_PT = 8;
 
 /** The straight-line gap between two boxes, 0 when they touch or overlap. */
 export function rectGap(a: Rect, b: Rect): number {
