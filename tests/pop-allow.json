@@ -1,7 +1,7 @@
 {
  "_note": "Plan 39 gate G5: the starting allowance (22 Nov 2026). Only goes down: ease a site (src/ui/fade.tsx, an opacity ease, ease.css) and delete its entry or lower its count; never add one for a node anyone sees (the one exception, 27 Nov: ui/cards/title-balance.ts removes its own visibility:hidden measuring probe, which nothing could ever see pop). 30 Nov 2026 (item 22): the net now reads every stylesheet (src/ui/styles included) and counts `visibility: hidden` as well as `display: none`; a rule that eases itself (an opacity fade with `visibility` stepped after it) is not a hit. The state rules (c) are all eased now (src/ui/styles/ease-states.css). What stands in `display` is the 2D sheets' inherited layout: (1) fit ladders and modes that only hide a part to make room (topbar data-fit, .readouts:not(.all), .pz.stack, thumb docks, data-compact); (2) the instrument tabs' view swaps (HVPG tips and its compare/curves, the menu's patient/present columns), which still change in one frame and are the real remaining pops; (3) five that nothing sees: a static hit area (.sf-grab), a hold-open spacer (.ab-tap-hold), a wrapper whose card eases (.t-pos[data-away]), and the deck rail's wait phase, whose opacity and transform the rail writes on its own clock (.dk-card and .dk-strip wait). scene/labels/ride.ts: the 3 removes are the crossing ghosts, taken away after their fade ends.",
  "code": {
-  "entry.ts": 1,
+  "boot/plain-page.ts": 1,
   "scene/circuit/CircuitCaptions.tsx": 2,
   "scene/labels/LabelLayer.tsx": 1,
   "scene/labels/cath-dom.ts": 1,

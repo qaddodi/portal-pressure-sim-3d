@@ -7,7 +7,7 @@ import { Doc } from './notes-wrap-dom.ts';
 import { modelOf, PAPERS, parse } from './notes-model-dom.ts';
 import { fillSheets, sheetBox } from '../src/ui/deck/notes-pages.ts';
 import { sheetBlank } from '../src/ui/deck/notes-blank.ts';
-import { inkAttr } from '../src/ui/deck/figures/wrap.ts';
+import { inkAttr, wrapAttr } from '../src/ui/deck/figures/wrap.ts';
 
 const box = sheetBox();
 const px = (e: HTMLElement, k: 'offsetHeight' | 'clientHeight' | 'clientWidth'): number => (e as unknown as Record<string, number>)[k] ?? 0;
@@ -54,12 +54,14 @@ test('fillSheets bleeds an outer-column figure into the margin when its column h
   const grid = new Uint8Array(100);
   for (let y = 2; y < 8; y++) for (let x = 2; x < 8; x++) grid[y * 10 + x] = 1;
   const ink = inkAttr(grid, 10, 10);
+  // (the outline from each edge reaches 0.8 of the width: 0.2 of it is free at the left, the bled side; a figure that says nothing of its outline never bleeds)
+  const outline = (v: number): string => wrapAttr(Array(8).fill(v));
   const host = parse(doc, `
     <div class="sheets">
       <div class="sheet">
         <div class="cols">
           <div class="col">
-            <figure class="fig"><div class="fig-pic"><svg viewBox="0 0 300 250" data-ink="${ink}"></svg></div><figcaption class="fig-key">Caption</figcaption></figure>
+            <figure class="fig"><div class="fig-pic"><svg viewBox="0 0 300 250" data-ink="${ink}" data-wrap="${outline(0.8)}" data-wrap-l="${outline(0.8)}"></svg></div><figcaption class="fig-key">Caption</figcaption></figure>
           </div>
           <div class="col"><p>Right column text</p></div>
         </div>

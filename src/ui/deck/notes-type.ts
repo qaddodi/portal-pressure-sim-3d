@@ -41,12 +41,13 @@ const UNITS = 'mmHg|mm|cm|nm|µm|mL|dL|L|mg|g|kg|µg|ng|mEq|mmol|IU|U|min|h|hr|h
 // (a rate or a concentration is a unit over a unit, "cm/s", "mg/dL", "mL/min/kg": the whole of it must follow the number,
 // so a slash is no reason to leave the unit behind: SSM <25 / kPa, <15 / cm/s, 14 Dec)
 const UNIT = `(?:${UNITS})(?:/(?:${UNITS}))*`;
-const GLUE = new RegExp(`(\\d) (?=${UNIT}(?![\\w/]))|\\b(Figs?\\.|Sections?|pp?\\.) (?=\\d)`, 'g');
+// (a comparison sign keeps its word: "SSM <25 kPa" never ends a line on "SSM" with "<25 kPa" on the next, Carvedilol p11, 17 Dec)
+const GLUE = new RegExp(`(\\d) (?=${UNIT}(?![\\w/]))|\\b(Figs?\\.|Sections?|pp?\\.) (?=\\d)|(?<=[\\p{L}\\p{N})]) (?=[<>≤≥]\\d)`, 'gu');
 /** A unit joined to the unit before it by a times sign ("cm × s", "mmHg × min") and a "·" between two facts never end a line alone:
  *  the signs stay with the word before, a no-break hyphen holds a run of capitals ("HRS‑AKI"). */
 const TIMES = / ([×·]) (?=\S)/g;
 const CAPS_HYPHEN = /\b([A-Z]{2,})-(?=[A-Z]{2,}\b)/g;
-export const glue = (t: string): string => t.replace(GLUE, (_m, d: string | undefined, w: string | undefined) => `${d ?? w}\u00a0`)
+export const glue = (t: string): string => t.replace(GLUE, (_m, d: string | undefined, w: string | undefined) => `${d ?? w ?? ''}\u00a0`)
   .replace(TIMES, '\u00a0$1 ').replace(CAPS_HYPHEN, '$1\u2011');
 
 /** Where a long word may break, as a textbook breaks it ("trans-jugular", "porto-systemic", "infec-tion"): the browser's own dictionary broke "tran-sjugular", "rec-ommendation" and "cre-atinine"

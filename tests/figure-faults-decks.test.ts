@@ -30,6 +30,9 @@ test('the number check on every talk\'s own words: it reads a few hundred quanti
     }
   }
   assert.ok(slides > 300, `${slides} slides read`);
-  assert.ok(mentions > 100, `${mentions} quantities read`);
+  // (a reading guard: the reader must still find quantities, or "under 3%" would hold for nothing. The floor was 100 when 152 were typed in the words (13 Dec); since 15 Dec the model's
+  // numbers in the words are live tokens ({pvFlow}, {hvpg}: Treatment alone went from 10 typed quantities to 0, by the rule "a note holds no hand-typed model number"), 98 are typed now,
+  // and a token's value is only known on the page, so the 13 Dec floor counted numbers that were taken out on purpose.)
+  assert.ok(mentions > 70, `${mentions} quantities read`);
   assert.ok(flagged.length / slides < 0.03, `${flagged.length} of ${slides} slides say a quantity two ways: ${flagged.join(', ')}`);
 });

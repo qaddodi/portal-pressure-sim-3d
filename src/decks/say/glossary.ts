@@ -79,7 +79,12 @@ const opensSentence = (t: string, at: number): boolean => /(?:^|[.?!:] |\n)$/.te
 const NO_THE = new Set([
   'the', 'a', 'an', 'his', 'her', 'its', 'their', 'our', 'this', 'that', 'these', 'those', 'each', 'any', 'no', 'every', 'both',
   'and', 'or', 'nor', 'than', 'vs', 'versus', 'plus', 'minus', 'not',
+  // (an adjective or a noun that qualifies the measure: "an elevated jugular venous pressure (JVP)", never "an elevated the ...": sites 7, stiffness 11, varices 9, 17 Dec)
+  'elevated', 'raised', 'high', 'higher', 'highest', 'low', 'lower', 'lowest', 'normal', 'abnormal', 'different', 'same', 'other', 'another', 'half', 'whole', 'total', 'mean',
+  'patient', 'patients', 'guided', 'falling', 'rising', 'mm', 'criteria', 'new', 'similar', 'such', 'single', 'true', 'near', 'baseline', 'resting',
 ]);
+/** A word that can only qualify a noun ("-ous", "-ic", "-al", "-ive", a possessive): the measure after it takes no "the". */
+const QUALIFIES = /(?:ous|ic|al|ive|['’]s)$/;
 
 /** One text of one scope: `done` is the set of abbreviations already spelled out in the scope, and it grows. */
 export function spellText(text: string, done: Set<string>): string {
@@ -111,7 +116,7 @@ function spellSegment(seg: string, done: Set<string>): string {
     const art = articleBefore(t, at);
     // (a measure spelled out takes its "the" where nothing stands before it: "Read the serum–ascites albumin gradient (SAAG)", "The hepatic venous pressure gradient (HVPG) falls")
     const prev = /([A-Za-z’']+)[ ]$/.exec(t.slice(Math.max(0, at - 20), at))?.[1]?.toLowerCase();
-    const bare = !art && !!GLOSSARY[k]!.the && (at === 0 || !prev ? at === 0 || /[.?!:] $|\n$/.test(t.slice(Math.max(0, at - 3), at)) : !NO_THE.has(prev));
+    const bare = !art && !!GLOSSARY[k]!.the && (at === 0 || !prev ? at === 0 || /[.?!:] $|\n$/.test(t.slice(Math.max(0, at - 3), at)) : !NO_THE.has(prev) && !QUALIFIES.test(prev));
     const lead = art ? art.from : at, said = opensSentence(t, lead) ? cap(plong) : plong;
     const article = art ? `${art.word[0] === 'A' ? cap(articleOfLong(long)) : articleOfLong(long)} ` : '';
     // (a sentence that opens with the abbreviation opens with the long form: "Hepatic venous pressure gradient (HVPG) is ...")

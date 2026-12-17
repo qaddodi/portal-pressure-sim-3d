@@ -35,6 +35,7 @@ export const renderPart = scenePart<CelScene>()({
     const cam = this.rig.camera, mask = cam.layers.mask, ac = gl.autoClear;
     // the scene's matrices once, here: the mask passes draw from the layer lists (compositor.ts), which never update them, and the bounds below read them
     this.scene.updateMatrixWorld();
+    this.disease.organs.setDetail(cam, this.shared.res.value.y * dpr);   // (which level of each organ that has two this frame draws: organs/lod.ts)
     // every displaced mesh's bounding sphere for this frame, and culling off where the Circuit has the vertices on the map (bounds.ts)
     this.shared.bounds.update(cam, this.shared.res.value.y, this.circuit.t);
     const inspectEnd = this.inspectBegin();   // (the inspector's hidden layers and wireframes: null, and nothing done, on every page without the panel)
@@ -136,6 +137,7 @@ export const renderPart = scenePart<CelScene>()({
     this.shared.dpr.value = dpr; this.blood.shared.dpr.value = dpr; this.disease.organs.setDpr(dpr); MICRO_DPR.value = dpr;
     const cam = this.rig.camera, mask = cam.layers.mask, ac = gl.autoClear;
     this.scene.updateMatrixWorld();
+    this.disease.organs.setDetail(cam, this.shared.res.value.y * dpr);
     this.shared.bounds.update(cam, this.shared.res.value.y, this.circuit.t);
     gl.setClearColor(this.clearColor());
     confine(into, region); gl.setRenderTarget(into);

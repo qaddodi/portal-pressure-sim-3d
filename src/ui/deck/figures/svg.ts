@@ -265,6 +265,43 @@ export function noDash(name: readonly Item[]): Item[] {
   });
 }
 
+/**
+ * A rise over healthy reads "+9 mmHg" on paper, not "9 mmHg above healthy" (owner, 16 Dec 2026, Sites Fig. 10: "should read better, smaller, like +9 mmHg"): the key says what the colour counts
+ * from. The sign goes on the number, the unit loses its words, and the unit (and any text after it) moves by what the sign adds and the words take away, so nothing overprints.
+ */
+const RISE_UNIT = /^(\s*mmHg)\s+above\s+healthy\s*$/;
+const BARE_NUMBER = /^\d+(?:\.\d+)?$/;
+export function riseSigned(name: readonly Item[]): Item[] {
+  const out = name.map((i) => ({ ...i }));
+  for (const i of out) {
+    if (!isText(i) || i.rot) continue;
+    // (the number and its unit set as one text, the usual form on a figure: "9 mmHg above healthy")
+    const one = /^(\d+(?:\.\d+)?) mmHg above healthy$/.exec(i.text);
+    if (one) {
+      const was = i.text, now = `+${one[1]} mmHg`;
+      i.text = now;
+      i.w *= [...now].length / [...was].length;
+      continue;
+    }
+    const m = RISE_UNIT.exec(i.text);
+    if (!m) continue;
+    // (the number of the same copy, on the same line, nearest before the unit)
+    const same = (j: Item): j is TextItem => isText(j) && !j.rot && j.halo === i.halo && j.haloW === i.haloW;
+    const num = out.filter((j): j is TextItem => same(j) && j !== i && BARE_NUMBER.test(j.text.trim()) && j.x < i.x && Math.abs(j.y - i.y) < sizeOf(i) * 1.5).sort((a, b) => b.x - a.x)[0];
+    if (!num) continue;
+    const sign = num.w / Math.max(1, [...num.text].length), wasW = i.w, keep = m[1]!;
+    num.text = `+${num.text.trim()}`;
+    num.w += sign;
+    i.text = keep;
+    i.w = wasW * ([...keep].length / Math.max(1, [...m[0]].length));
+    const move = sign;
+    i.x += move;
+    const shift = move - (wasW - i.w);
+    for (const j of out) if (j !== i && same(j) && Math.abs(j.y - i.y) < 0.35 * sizeOf(i) && j.x > i.x - move + 0.01 && j !== num) j.x += shift;
+  }
+  return out;
+}
+
 const CHANGE_WORD = /\b(?:drop|above|below|vs|since|change|rise|fall|healthy)\b/i;
 // (one row of a name: texts of the same copy whose heights overlap. The app sets a station's number larger than its unit, so the number's middle sits a few units above the unit's,
 // "0" at y 636.6 and 20.8 px beside "mmHg drop" at 639.6 and 12 px; a row read as y within half a unit split them and the zero drop printed, prehepatic Fig. gradients 2, 15 Dec)
@@ -347,7 +384,7 @@ export function figureSvg(f: FigureIn): string {
   const defs: string[] = [];
   const items = lostDots(figureItems(f.items, f.stage)), groups = nameGroups(items, f.stage), named = new Set(groups.flatMap((g) => g.of)), pressure = readsPressure(items);
   // (each name's letters set as words and its words as runs first, so every later rule reads words, never letters: wordRuns)
-  const shaped = groups.map((g) => reversedInWords(noZeroChange(noDash(stationsWhole(wordRuns(g.of.map((k) => items[k]!)), pressure)))));
+  const shaped = groups.map((g) => reversedInWords(riseSigned(noZeroChange(noDash(stationsWhole(wordRuns(g.of.map((k) => items[k]!)), pressure))))));
   // (a figure that prints a gradient beside its two stations prints them so they subtract: the low station takes the rounding difference, tokens.ts PAPER_GRADIENT)
   lowStationsSubtract(shaped);
   const smallest = Math.min(...items.filter(isText).map((t) => fontParts(t.font)?.size ?? Infinity));

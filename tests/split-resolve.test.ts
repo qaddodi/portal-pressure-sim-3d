@@ -70,7 +70,7 @@ test('the real drawShared (the twin\'s two passes) makes no resolve of its own, 
   // (the parts of a scene drawShared touches; the rest of a scene is not in this path)
   const self = {
     rig: { placed: true, camera: cam }, scene, shared: { dpr: uniform, res: { value: { y: 100 } }, bounds: { update() {} } }, blood: { shared: { dpr: uniform } },
-    disease: { organs: { setDpr() {} } }, circuit: { t: 0 }, clearColor: () => 0x000000,
+    disease: { organs: { setDpr() {}, setDetail() {} } }, circuit: { t: 0 }, clearColor: () => 0x000000,
   };
   renderer.setRenderTarget(into);
   renderPart.drawShared.call(self as never, renderer, into, { x: 0, y: 0, w: 40, h: 100 }, 1);
