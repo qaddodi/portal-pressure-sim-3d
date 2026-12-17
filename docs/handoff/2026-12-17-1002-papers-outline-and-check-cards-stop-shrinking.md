@@ -1,0 +1,10 @@
+# Papers, outline and check cards stop shrinking (Claude, thread "Stop iPhone slides shrinking their words")
+
+Logged: 17 Dec 2026 10:02 AM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** a walk of all 43 talks at 402 x 874 found slides still shrinking: Kidney injury 3 (the dogs paper) stood 50 px past its room, its foot cut, and four History papers (Groszmann, Rössle, Early TIPS, Ginès 1987) the same; the opening card of Kidney injury and of Endoscopy was zoomed to 0.69 and 0.78; the quick check of Albumin and Where resistance to 0.97 and 0.94.
+**Fix:** (1) A paper's question card now takes its tighten steps (spacing, then the people's sentence) whether or not the paper has a picture, and before the words ease (CaseCard; before, only a paper with a `draw` did, so the dogs went straight to the ease and was still cut). (2) A card that can still take a page is never zoomed by its frame (CardFrame `canPage`, floor 1): the layer pages it first; the zoom stays the last page's last resort. (3) The opening card's outline pages over as many parts as it needs, up to four, the numbers going on, the objectives last (`maxPages('title', items)`, TitleCard). Root cause of (2) and (3): the panel zoom ran before the card could page, so the outline never reached its second page.
+Seen headless (no GPU), 402 x 874 and 440 x 736: Kidney title in three parts at full type; Kidney 3 and the four History papers whole; the checks unzoomed. Re-walk of Kidney, Endoscopy, Albumin, Where resistance, History at 402 x 874: nothing shrinks.
+**Not done:** on 440 x 736 three History papers still ease their question to 15 px (the reserved reveal is tall). At 402 x 874 still shrinking: Ascites walls, Treatment ranked, Same gradient ladders (chart panels), Landmark trials transfusion 2, Pregnancy scope, Tips-complete reduce (no cut of the words fits beside the card), plus the fluid and criteria cards (other thread).
+**To test:** `node --test tests/no-card-pages.test.ts`; on an iPhone 18 Pro, open Kidney injury: the first card is three parts (Next), slide 3 is whole after answering.
