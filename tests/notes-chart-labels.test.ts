@@ -135,6 +135,8 @@ export function nameOnDashedLine(svg: string): string[] {
 
 /** Pictures known to have a reading on a rule, to be fixed (each is one reading in one chart; a new fault anywhere else fails the test). None: tipping/antibiotic's first values stand clear of each other's leaders. */
 const OPEN: string[] = [];
+/** The narrow drawings of the SAAG map where "Peritoneal carcinomatosis" is wider than the room between the plot's axis and the cut-off line (a name is never wrapped on paper): the axis runs behind its halo. */
+const OPEN_TALL = ['ascites/hf', 'ascites/map', 'first-tap/peritoneum', 'first-tap/tb', 'first-tap/infection', 'first-tap/summary'];
 
 test('no printed chart of any talk has two words on each other, or a rule through a word', { timeout: 600_000 }, async () => {
   ensureChartsBaked();
@@ -149,10 +151,10 @@ test('no printed chart of any talk has two words on each other, or a rule throug
     const charts: Map<string, string[]> = await nc.deckCharts(d);
     for (const [sid, pics] of charts) for (const svg of pics.flatMap(withTall)) {
       n++;
-      // (the narrower drawings the page may pick, data-tall, are judged for words on each other, which `apartWords` parts; their rules through words are another test's)
+      // the narrower drawings the page may pick (data-tall) are judged for every fault: words-apart.ts and words-off-strokes.ts part them
       const tall = !pics.includes(svg);
-      const f = [...labelFaults(svg), ...(tall ? [] : [...hatchUnderNumbers(svg), ...nameOnDashedLine(svg)])].filter((m) => !tall || / overlaps /.test(m));
-      if (f.length && !OPEN.includes(`${id}/${sid}`)) bad.push(`${id}/${sid}: ${f.slice(0, 3).join('; ')}`);
+      const f = [...labelFaults(svg), ...(tall ? [] : [...hatchUnderNumbers(svg), ...nameOnDashedLine(svg)])];
+      if (f.length && !OPEN.includes(`${id}/${sid}`) && !(tall && OPEN_TALL.includes(`${id}/${sid}`))) bad.push(`${id}/${sid}: ${f.slice(0, 3).join('; ')}`);
       const onAxis = wordOnAxis(svg);
       if (onAxis.length) bad.push(`${id}/${sid}: ${onAxis.join('; ')}`);
       const dec = decimalPressures(svg);

@@ -28,3 +28,10 @@ test('the versions that stay: no version is dropped when every knob was read', (
   const seen = TRIES.filter((u, i) => TRIES.slice(0, i).every((p) => !sameOn(p, u, all)));
   assert.equal(seen.length, TRIES.length, 'every listed version differs from every earlier one in some knob');
 });
+
+test('a version that lowers the page-wide pictures (give) is laid again only where a laying read that knob', () => {
+  assert.ok(KNOB_NAMES.includes('give'));
+  const a = { scale: 1, spill: true }, b = { scale: 1, spill: true, give: 4.6 };
+  assert.ok(!sameOn(a, b, new Set(['give'])), 'a sheet with a hero plate reads it, so the lowered version is laid');
+  assert.ok(sameOn(a, b, new Set(['scale'])), 'a sheet with no hero plate never reads it, so the version is skipped');
+});

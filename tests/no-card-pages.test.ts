@@ -4,6 +4,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import React, { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
 import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf, viewAt, lastSlideShot } from '../src/ui/deck/presenter-machine.ts';
@@ -116,4 +119,51 @@ test('laying the cut on twice changes nothing, a key that names no slide is an e
   assert.throws(() => amendSplitPages(d, { 'variceal-bleed/nope': 2 }), /no such slide/);
   assert.equal(splitExtra('variceal-bleed'), 3);   // (path, path2, summary: bridge folded back 3 Dec 2026, the summary cut 5 Dec)
   assert.equal(splitExtra('gastric-varices'), 4);   // (brto 1, summary 3: each part shows the rows it reads against, tests/table-parts.test.ts)
+});
+
+test('the title card pages as far as its outline is long: two with no outline, up to four outline parts and the objectives with one', () => {
+  assert.equal(maxPages('title'), 2, 'the name and outline, then the objectives');
+  assert.equal(maxPages('title', 1), 2);
+  assert.equal(maxPages('title', 3), 4);
+  assert.equal(maxPages('title', 12), 5, 'four parts of the outline and the objectives, never more');
+});
+
+test('a card that can still take a page is never zoomed by its frame: the layer pages it first (the zoom is only the last page\'s last resort)', () => {
+  const frame = src('src/ui/cards/CardFrame.tsx'), layer = src('src/ui/cards/CardLayer.tsx');
+  assert.match(frame, /\(visual === 'table' && paged\) \|\| canPage \? 1 :/, 'the frame\'s fit floor is 1 while a page is left');
+  assert.match(layer, /canPage=\{slot === 'words' && !!view && pages < capOf\(view\)\}/, 'the layer says whether a page is left');
+  assert.match(layer, /v\.words === 'title' \? outlineOf\(deck\)\.length/, 'the title card is given its outline length, so it can take the parts');
+});
+
+test('the title card cut over three parts: the sections in order with the numbers going on, each section once, the objectives last, the name on the first', { timeout: 120_000 }, async () => {
+  const live = React.useSyncExternalStore;
+  (React as { useSyncExternalStore: typeof live }).useSyncExternalStore = (sub, get) => live(sub, get, get);
+  const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
+  try {
+    const { TitleCard } = await server.ssrLoadModule('/src/ui/cards/TitleCard.tsx');
+    const { loadBuiltin } = await server.ssrLoadModule('/src/decks/registry.ts');
+    const { outlineOf } = await server.ssrLoadModule('/src/decks/outline.ts');
+    const deck = await loadBuiltin('kidney');
+    const all: string[] = outlineOf(deck);
+    assert.ok(all.length >= 10, `${all.length} sections`);
+    const parts = 3, htmls = [0, 1, 2].map((page) => renderToStaticMarkup(createElement(TitleCard, { deck, page, pages: parts })));
+    const rows = htmls.map((h) => [...h.matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1]!.replace(/&#x27;/g, "'")));
+    const text = (s: string) => s.replace(/&amp;/g, '&').replace(/&#x27;/g, "'");
+    assert.deepEqual([...rows[0]!, ...rows[1]!].map(text), all.map(text), 'the two outline parts hold every section once, in order');
+    assert.equal(rows[2]!.length, deck.objectives.length, 'the last part is the objectives');
+    assert.match(htmls[0]!, /pz-dtitle/, 'the name stands on the first part'); assert.doesNotMatch(htmls[1]!, /pz-dtitle/); assert.doesNotMatch(htmls[2]!, /pz-dtitle/);
+    assert.doesNotMatch(htmls[0]!, /counter-reset/); assert.match(htmls[1]!, new RegExp(`counter-reset:pzo ${rows[0]!.length}`), 'the second part goes on counting');
+    // (whole it is the one card it was: both, no counter)
+    const whole = renderToStaticMarkup(createElement(TitleCard, { deck, page: 0, pages: 1 }));
+    assert.equal([...whole.matchAll(/<li>/g)].length, all.length + deck.objectives.length);
+    // (two pages are the old two: the outline whole, then the objectives)
+    assert.equal([...renderToStaticMarkup(createElement(TitleCard, { deck, page: 0, pages: 2 })).matchAll(/<li>/g)].length, all.length);
+  } finally { await server.close(); }
+});
+
+test('a paper\'s question card takes its tighten steps whether or not the paper has a picture, before the words ease (the dogs of Kidney injury 3 and four History papers stood past their room, their foot cut)', () => {
+  const card = src('src/ui/cards/CaseCard.tsx');
+  assert.match(card, /if \(over\(\)\) for \(const step of \['', 'compact', 'brief'\]\)/, 'every paper takes the steps');
+  assert.doesNotMatch(card, /hasAttribute\('data-draw'\) && over\(\)/, 'no longer only a paper with a drawing');
+  assert.ok(card.indexOf("'compact', 'brief'") < card.indexOf('for (let k = '), 'the steps come before the ease');
 });

@@ -9,7 +9,7 @@ import { registerPaper } from '../talk/paper-cards.ts';
 import { HVPG_STEPS, stepsOf } from '../talk/hvpg-plan.ts';
 import { makeElastograms } from '../tests/fibro/print-gl.ts';
 import { whoseMap } from '../tests/fibro/print.tsx';
-import { PRINT_CHART_W, TALL_WIDTHS, SPECTRUM_WIDTHS, STRETCH, STRETCH_MAX_RATIO, TIME_AXIS_KINDS } from './chart-widths.ts';
+import { PRINT_CHART_W, SPECTRUM_WIDTHS, STRETCH, STRETCH_MAX_RATIO, TIME_AXIS_KINDS, roundCrop } from './chart-widths.ts';
 import { DopplerPaper, prepareSpectrum, dopplerFlow, dopplerNoFlowLine, dopplerAxisOf, type Tool as DopTool } from '../tests/doppler/print.tsx';
 import { paperPalette } from '../charts/paper-ink.ts';
 import { paletteOf } from '../charts/palette.ts';
@@ -31,7 +31,7 @@ import { emptyMap } from './figures/pair-alike.ts';
 import { inkWords } from './notes-ink.ts';
 
 // (the layout widths a printed chart is drawn at: chart-widths.ts, a .ts file node tests read)
-export { PRINT_CHART_W, TALL_WIDTHS, SPECTRUM_WIDTHS, STRETCH, TIME_AXIS_KINDS };
+export { PRINT_CHART_W, SPECTRUM_WIDTHS, STRETCH, TIME_AXIS_KINDS };
 
 const PRINT = { look: 'light', device: 'desktop', print: { w: PRINT_CHART_W } } as const;
 
@@ -224,38 +224,25 @@ export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, s
   wide = strip.got.filter((g) => !still(g)).map((g) => finish(g));
   const one = pics[0]!, w = wide[0];
   return w && wide.length === 1 && Math.abs(heightOf(w) - heightOf(one)) < 1 ? [one.replace(/^<svg /, `<svg data-strip="${attr(w)}" `)] : pics;
-  /** Each picture with the drawings of it at the layout widths of TALL_WIDTHS (a narrower layout is a taller picture, its words larger), those that are taller than it is. */
+  /** Each picture with the drawings of it a page may set it at where a column would end with a blank under it: the same chart drawn taller at its own layout width, its words kept (one type scale,
+   *  docs/decisions.md 17 Dec: a chart is never drawn at a narrower layout to print larger). A chart whose family cannot be drawn taller carries none and keeps its size. */
   function withTall(base: string[]): string[] {
-    const drawn = TALL_WIDTHS.map((w, k) => ({ w, r: render({ ...PRINT, print: { w, tall: true } }, `${idPrefix(i)}t${k}`) }));
-    return base.map((one, j) => {
-      // (each a taller shape than the one before it, the picture itself first: a card whose height is fixed has no use for the narrower ones)
-      let was = heightOf(one) / widthOf(one);
-      let at: { svg: string; w: number; tall: boolean } = { svg: one, w: PRINT_CHART_W, tall: false };
-      const alts = drawn.flatMap(({ w, r }) => {
-        const g = r?.got.filter((x) => !still(x)).map((x) => finish(x));
-        if (!g || g.length !== base.length || !(heightOf(g[j]!) / widthOf(g[j]!) > was + 0.02)) return [];
-        was = heightOf(g[j]!) / widthOf(g[j]!);
-        at = { svg: g[j]!, w, tall: true };
-        return [g[j]!];
-      });
-      // (then the picture drawn taller at its own width, its words kept, where its family can: decisions.md, figures take the blank)
-      // (stretched from the tallest drawing so far, at its layout width, so its words stay as large as they got)
-      const hs = base.length === 1 ? stretches(at.svg, was) : [], ratio = (x: string): number => heightOf(x) / widthOf(x);
-      const draw = (h: number, k: number): string | null => {
-        const g = render({ ...PRINT, print: { w: at.w, tall: at.tall, h } }, `${idPrefix(i)}h${k}`)?.got.filter((x) => !still(x)).map((x) => finish(x));
-        return g && g.length === 1 ? g[0]! : null;
-      };
-      // (the tallest asked first: a family that cannot stretch costs one render)
-      const top = hs.length ? draw(hs.at(-1)!, hs.length - 1) : null;
-      if (top && ratio(top) > was + 0.02) {
-        for (const [k, h] of hs.slice(0, -1).entries()) {
-          const g = draw(h, k);
-          if (g && ratio(g) > was + 0.02 && ratio(g) < ratio(top) - 0.02) { was = ratio(g); alts.push(g); }
-        }
-        alts.push(top);
-      }
-      return alts.length ? one.replace(/^<svg /, `<svg data-tall="${attr(JSON.stringify(alts))}" `) : one;
-    });
+    if (base.length !== 1) return base;
+    const one = base[0]!, ratio = (x: string): number => heightOf(x) / widthOf(x), was = ratio(one), hs = stretches(one, was);
+    const draw = (h: number, k: number): string | null => {
+      const g = render({ ...PRINT, print: { w: PRINT_CHART_W, h } }, `${idPrefix(i)}h${k}`)?.got.filter((x) => !still(x)).map((x) => finish(x));
+      return g && g.length === 1 ? g[0]! : null;
+    };
+    // (the tallest asked first: a family that cannot stretch costs one render)
+    const top = hs.length ? draw(hs.at(-1)!, hs.length - 1) : null, alts: string[] = [];
+    if (!top || !(ratio(top) > was + 0.02)) return base;
+    let at = was;
+    for (const [k, h] of hs.slice(0, -1).entries()) {
+      const g = draw(h, k);
+      if (g && ratio(g) > at + 0.02 && ratio(g) < ratio(top) - 0.02) { at = ratio(g); alts.push(g); }
+    }
+    alts.push(top);
+    return [one.replace(/^<svg /, `<svg data-tall="${attr(JSON.stringify(alts))}" `)];
   }
   /** The heights, px at the layout width, a picture is asked to be drawn at past `was` (its tallest shape so far), shortest first. */
   function stretches(one: string, was: number): number[] {
@@ -268,6 +255,7 @@ export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, s
     if (kind === 'hvpg' || kind === 'reading') return withCaption(dropHead(svg), instrumentCaption(kind, labelOf(svg), headOf(svg)));
     if (kind === 'fibroscan') return withCaption(svg, instrumentCaption(kind, labelOf(svg), svg.includes('<image') ? 'map' : '', whoseMap(slide, zone)));
     if (kind === 'forest') return withCaption(svg, instrumentCaption(kind, labelOf(svg)));
+    if (kind === 'lumen') return roundCrop(svg);
     return svg;
   }
 }
@@ -303,7 +291,7 @@ async function spectraOf(deck: Deck): Promise<void> {
   for (const [i, s] of deck.slides.entries()) {
     const tool = (cs.slides[i] as { tool?: { kind?: unknown } } | undefined)?.tool, note = n.doppler[s.id];
     if (tool?.kind !== 'doppler' || !note || dopplerFlow(note) !== 'flow') continue;
-    // (one picture for every layout width the notes draw the chart at: PRINT_CHART_W and the taller, narrower TALL_WIDTHS; a picture set at another width is squeezed off its scale)
+    // (one picture for the layout width the notes draw the chart at, PRINT_CHART_W; a picture set at another width is squeezed off its scale)
     for (const w of SPECTRUM_WIDTHS) {
       try { await prepareSpectrum(note, tool as DopTool, w, pal, dopplerAxisOf(deck.id, s.id)); } catch { /* the stand-in prints */ }
     }

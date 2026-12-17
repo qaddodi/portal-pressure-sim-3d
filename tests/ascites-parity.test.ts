@@ -109,6 +109,7 @@ test('the pool\'s opacity is poolA x body x the organs\' dim, which it takes fro
   const d = new DiseaseLayer(createShared(), []), p = await presetState('cirr-decomp'), t = bodyTargets(p.frame, p.params, p.healthyP);
   d.feed(p.frame, p.params, p.healthyP, { instant: true, presence: () => 1, recruit: () => 0 }, true);
   let now = 1000; d.update(now);
+  for (let i = 0; i < 90; i++) { now += 16.7; d.update(now); }   // (the first pool is made a few frames and eases in)
   const op = () => uni(d.ascites).uOpacity!.value, full = op();
   assert.ok(t.ascites > 0 && full > 0, 'the preset has a pool');
   d.organs.setFigureDim(0.6);

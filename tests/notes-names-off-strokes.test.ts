@@ -2,15 +2,15 @@
 // its letters). names-dom.ts clearNames, once no two names meet, slides a name that is on a stroke to the nearest spot within INK_LINES of its lines that covers fewer, its leader redrawn.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { columnAll, layNames, PRINT_STAY, STROKE_CELLS } from '../src/ui/deck/figures/names-dom.ts';
+import { columnAll, FAR_LINES, layNames, PRINT_STAY, STROKE_CELLS } from '../src/ui/deck/figures/names-dom.ts';
 import { parseInkAttr } from '../src/ui/deck/figures/wrap.ts';
 import { E, parse } from './helpers-svg-dom.ts';
 
 const W = 160, H = 155;
 /** A figure 818 x 792 whose strong-ink grid is one vertical stripe (columns 78 to 81, a vessel), with one name standing on the stripe, its point on the stripe too. */
-function figure(): string {
+function figure(cols: number[] = [78, 79, 80, 81]): string {
   const bits = new Uint8Array(Math.ceil((W * H) / 8));
-  for (let y = 0; y < H; y++) for (const x of [78, 79, 80, 81]) { const i = y * W + x; bits[i >> 3]! |= 1 << (i & 7); }
+  for (let y = 0; y < H; y++) for (const x of cols) { const i = y * W + x; bits[i >> 3]! |= 1 << (i & 7); }
   const ink = `${W},${H},${Buffer.from(bits).toString('base64')}`;
   const text = (halo: boolean): string => `<text x="372" y="312" font-size="13" font-weight="600" fill="${halo ? 'rgba(255,255,255,0.9)' : '#222'}"${halo ? ' stroke="#fff" stroke-width="3"' : ''}>Hepatic vein 7</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 818 792" width="818" height="792" data-ink="${ink}"><image href="x" x="0" y="0" width="818" height="792"/>`
@@ -26,8 +26,8 @@ const cells = (svg: E): number => {
   }
   return n;
 };
-function laid(mm: number): E {
-  const svg = parse(figure()), d = svg.ownerDocument, pic = new E('div', d), root = new E('div', d);
+function laid(mm: number, cols?: number[]): E {
+  const svg = parse(figure(cols)), d = svg.ownerDocument, pic = new E('div', d), root = new E('div', d);
   pic.className = 'fig-pic'; pic.append(svg); root.append(pic);
   columnAll(root as unknown as Element, PRINT_STAY);
   layNames(svg as unknown as Element, mm, undefined, undefined, '', PRINT_STAY);
@@ -45,5 +45,41 @@ test('a name on a vessel stroke is slid off it, keeps a leader to its point, and
     assert.ok(cells(svg) < STROKE_CELLS, `at ${mm} mm: ${cells(svg)} cells under the name`);
     const g = svg.children.find((k) => k.getAttribute('data-name') != null)!;
     assert.ok(svg.children.some((k) => k.tagName === 'line' && k.getAttribute('data-for') != null) || g.getAttribute('data-anchor') != null, 'the name still points at its vessel');
+  }
+});
+
+test('a name whose calm place lies further than INK_LINES (a broad band of ink, 20 cells wide) is still slid off it, within FAR_LINES of where the app set it, its leader kept (17 Dec 2026, non-core notes review: names left on vessels and tissue)', () => {
+  const band = Array.from({ length: 20 }, (_, k) => 70 + k);
+  for (const mm of [80, 110]) {
+    const svg = laid(mm, band), g = svg.children.find((k) => k.getAttribute('data-name') != null)!;
+    assert.ok(cells(svg) < STROKE_CELLS, `at ${mm} mm: ${cells(svg)} cells under the name`);
+    const [x, y, w, h] = g.getAttribute('data-name')!.split(' ').map(Number) as [number, number, number, number], f = Number(g.getAttribute('data-name')!.split(' ')[4]);
+    const moved = Math.hypot(x + w / 2 - (370 + 52), y + h / 2 - (299 + 8.5)) / (1.25 * f);
+    assert.ok(moved <= FAR_LINES + 0.05, `at ${mm} mm: moved ${moved.toFixed(1)} lines`);
+    assert.ok(svg.children.some((k) => k.tagName === 'line' && k.getAttribute('data-for') != null) || g.getAttribute('data-anchor') != null, 'the name still points at its vessel');
+  }
+});
+
+/** An organ's caption ("RIGHT ATRIUM", one text each for halo and ink, letter-spaced capitals) with a vertical stripe of ink, `cols` wide, through its middle. */
+function captionFigure(cols: number[]): string {
+  const bits = new Uint8Array(Math.ceil((W * H) / 8));
+  for (let y = 0; y < H; y++) for (const x of cols) { const i = y * W + x; bits[i >> 3]! |= 1 << (i & 7); }
+  const ink = `${W},${H},${Buffer.from(bits).toString('base64')}`;
+  const text = (halo: boolean): string => `<text x="370" y="312" dominant-baseline="central" font-weight="600" font-size="12" fill="${halo ? 'rgba(0,0,0,0)' : '#222'}"${halo ? ' stroke="#fff" stroke-width="4.5"' : ''} letter-spacing="0.7">RIGHT ATRIUM</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 818 792" width="818" height="792" data-ink="${ink}"><image href="x" x="0" y="0" width="818" height="792"/>`
+    + `<g data-name="370 304.5 95.3 15 12" data-anchor="417 312">${text(true)}${text(false)}</g></svg>`;
+}
+
+test('an organ caption of two words that is wide over a rod too broad for a slide of one line is set in two lines, narrower, beside the rod, still on its organ (17 Dec 2026: "RIGHT ATRIUM" across the catheter)', () => {
+  const rod = Array.from({ length: 12 }, (_, k) => 76 + k);
+  for (const mm of [90, 110]) {
+    const svg = parse(captionFigure(rod)), d = svg.ownerDocument, pic = new E('div', d), root = new E('div', d);
+    pic.className = 'fig-pic'; pic.append(svg); root.append(pic);
+    columnAll(root as unknown as Element, PRINT_STAY);
+    layNames(svg as unknown as Element, mm, undefined, undefined, '', PRINT_STAY);
+    const g = svg.children.find((k) => k.getAttribute('data-name') != null)!;
+    assert.ok(cells(svg) < STROKE_CELLS, `at ${mm} mm: ${cells(svg)} cells under the caption`);
+    const words = g.children.map((t) => (t.children.length ? t.children.map((r) => r.textContent).join('') : t.textContent) ?? '').filter(Boolean);
+    assert.ok(words.length >= 4 || g.children.length >= 4, `the caption stands in two lines: ${g.children.length} texts`);
   }
 });
