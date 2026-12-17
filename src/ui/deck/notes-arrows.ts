@@ -9,6 +9,8 @@
 export const ARROW_PATH = {
   up: 'M8 1L14.2 8.8L9.3 7.6V17H6.7V7.6L1.8 8.8Z', down: 'M8 17L14.2 9.2L9.3 10.4V1H6.7V10.4L1.8 9.2Z',
 } as const;
+/** How tall every summary-table arrow prints, pt: cells, numbered cells and legend alike (17 Dec, "the arrows are not all the same size"); the lab flags keep their row's scale. */
+export const ARROW_PT = 15;
 /** A mark's proportions: width over height, the gap between a double mark's two (mm). */
 export const ARROW_RATIO = 16 / 18, ARROW_GAP_MM = 1.1;
 export const oneArrow = (dir: 'up' | 'down', cls = ''): string =>

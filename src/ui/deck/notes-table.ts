@@ -37,7 +37,7 @@ const markMm = (n: number | string | null | undefined): number => {
   const k = Math.min(1, Math.abs(Number(n)));
   return k === 0 || !Number.isFinite(k) ? textMm('•', PT.cell * 1.7) : PT.arrow * ARROW_RATIO * (25.4 / 72);
 };
-export const PT = { cell: 10.6, head: 7.6, site: 6.8, note: 7.6, arrow: 15, ref: 10.6 } as const;
+export const PT = { cell: 10.6, head: 7.6, site: 6.8, note: 7.6, arrow: ARROW_PT, ref: 10.6 } as const;
 /** A summary table's columns, mm: the row names as wide as the longest (LABEL_MAX_MM at most, where they wrap), each column of numbers as wide as its widest row leaves at most
  *  EMPTY_MAX of it empty, and the table as wide as they add up to, never past the measure (design lead's A10 ruling, 14 Dec pm: tables at the width their content needs; set at the full
  *  measure, a table of three columns of arrows left each 90% empty). */
@@ -94,8 +94,8 @@ function normalRow(cols: readonly { k: string }[], asc: boolean): string {
 /** A line of the table's words never ends on a word alone: the last two stay together ("congestion of zone 3", not "…zone" over a stranded "3"; Lobule 11, review T3, 15 Dec). */
 export const noOrphan = (t: string): string => t.replace(/ (?=[^ ]+$)/, '\u00a0');
 
-export { ARROW_GAP_MM, ARROW_PATH, ARROW_RATIO, markHTML, marksAsText } from './notes-arrows.ts';
-import { ARROW_GAP_MM, ARROW_RATIO, markHTML, oneArrow } from './notes-arrows.ts';
+export { ARROW_GAP_MM, ARROW_PATH, ARROW_PT, ARROW_RATIO, markHTML, marksAsText } from './notes-arrows.ts';
+import { ARROW_GAP_MM, ARROW_PT, ARROW_RATIO, markHTML, oneArrow } from './notes-arrows.ts';
 /** The card's own notes in the words of a textbook: "HE risk is the model's own index, 0 to 1" is "HE risk is an index from 0 to 1" (no "model" in print, owner 14 Dec). */
 export const paperLegend = (t: string): string => paperWords(t).replace(/\bthe model['’]s own index, 0 to 1,/g, 'an index from 0 to 1,').replace(/\bthe model['’]s (?:own )?(?=\w)/g, '');
 
@@ -198,11 +198,10 @@ export const summaryTableCSS = (S: string): string => `
   /* (a row of arrows is read across its middle: its name and its marks stand on the row's centre line, the reference row and the ranges on their top as before) */
   ${S} .labs.tsum tbody tr:not(.ref):not(.nr) th[scope="row"], ${S} .labs.tsum tbody tr:not(.ref):not(.nr) td.tr { vertical-align: middle; }
   ${S} .labs.tsum .ta { line-height: 1; }
-  ${S} .labs.tsum .n + .ta .ar { height: ${(PT.arrow * 0.8).toFixed(1)}pt; width: ${(PT.arrow * 0.8 * ARROW_RATIO).toFixed(2)}pt; }
   ${S} .labs.tsum .tz .ta { font-size: 1.7em; font-weight: 600; }
-  /* (the legend's arrows, in the caption's line) */
-  ${S} figure.tbl .ar.ar-s { height: 1.1em; width: ${(1.1 * ARROW_RATIO).toFixed(3)}em; margin: 0 .05em; vertical-align: -.14em; }
-  ${S} figure.tbl.pic .ar.ar-s.ar-s + .ar-s { margin: 0 .05em 0 .22em; }
+  /* (the legend's arrows, in the caption's line: the same size as the cells' they key, never a smaller stand-in; only their gaps and the line they stand on are the caption's) */
+  ${S} figure.tbl .ar.ar-s { margin: 0 .1em; vertical-align: middle; }
+  ${S} figure.tbl.pic .ar.ar-s.ar-s + .ar-s { margin: 0 .1em 0 .3em; }
   ${S} .labs.tsum .tz { color: var(--ink-3); }
   ${S} .labs.tsum .tw { color: var(--ink-2); }
   /* (the tone is the arrow's: the number stays in the text's ink) */
