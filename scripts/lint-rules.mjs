@@ -720,6 +720,12 @@ export const RULES = {
       return texts.some((t) => t.split(',').filter((part) => kind.test(part.trim())).length >= 2);
     },
   },
+  /** One way to take a pointer (review 16 Dec, INT-07: nine recognisers each captured and released their own way, with the guard and without). `setPointerCapture` and `releasePointerCapture` are called
+   *  in one place, src/shared/gesture.ts (`capturePointer`, `uncapturePointer`); everything else asks it. */
+  'pointer-capture-through-gesture': {
+    applies: (p) => (under(p, 'src/ui') || under(p, 'src/scene')) && !under(p, 'src/ui/debug') && !under(p, 'src/engine'),
+    visit: (n) => n.type === 'CallExpression' && ['setPointerCapture', 'releasePointerCapture'].includes(callName(n)),
+  },
   /** A track a finger or the arrows move (`role="slider"` or `role="separator"` on an element) takes its press and its keys from surface/gesture.ts (useScrub's ref) and nowhere else
    *  (controls review M3 and C3, 2 Dec 2026): it carries a ref and no press or key handler of its own. Before it the Chart's strip took focus and no key moved it, the plot read a
    *  cancelled touch as a tap, and a second finger's let-go ended the first one's drag. */

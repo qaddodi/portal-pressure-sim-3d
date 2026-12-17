@@ -37,6 +37,8 @@ export interface Host {
   /** wait a short real moment and say whether the figure drew in it (a late label or a panel that moved the camera draws again) */
   quiet(r: Req): Promise<boolean>;
   draws(): number;
+  /** who asked for frames so far, by tag (the clock's `askedBy`): the reason a picture drew while it was photographed names the askers. Optional. */
+  asked?(): readonly (readonly [string, number])[];
   /** a line in the page's own log as each phase starts and ends (a run stopped by the runner's cap reads where the time went). Optional. */
   mark?(line: string): void;
   keys(): Keys;
@@ -56,7 +58,7 @@ export const DEFAULT_LIMITS: Limits = { phaseMs: { reset: 8000, model: 60000, ui
 
 export function createCoordinator(host: Host, limits: Limits = DEFAULT_LIMITS) {
   let revision = 0;
-  interface Owner { ticket: Ticket | null; ends: (() => void)[]; revision: number; req: Req; target: Target }
+  interface Owner { askedAt?: readonly (readonly [string, number])[]; ticket: Ticket | null; ends: (() => void)[]; revision: number; req: Req; target: Target }
   let owner: Owner | null = null;
   const stat: Stats = { draws: 0, phases: {}, revision: 0, busyRejects: 0 };
 
@@ -111,7 +113,7 @@ export function createCoordinator(host: Host, limits: Limits = DEFAULT_LIMITS) {
       if (k.actualView !== target.view) throw new SnapshotError('wrong-view', 'commit', `asked for ${target.view}, the page shows ${k.actualView}`);
       if (k.actualPreset !== target.preset) throw new SnapshotError('wrong-patient', 'commit', `asked for ${target.preset}, the page shows ${k.actualPreset}`);
     }
-    me.ticket = ticket; stat.draws = host.draws();
+    me.ticket = ticket; stat.draws = host.draws(); me.askedAt = host.asked?.();
     return ticket;
   }
 
@@ -141,13 +143,21 @@ export function createCoordinator(host: Host, limits: Limits = DEFAULT_LIMITS) {
     }
   }
 
+  /** The tags that asked for frames since the ticket, with how many more asks each made (" (asked by: lobule-cells +1)"); empty when the host cannot say. */
+  function askedSince(then: readonly (readonly [string, number])[] | undefined, now: readonly (readonly [string, number])[] | undefined): string {
+    if (!then || !now) return '';
+    const was = new Map(then);
+    const by = now.map(([k, n]) => [k, n - (was.get(k) ?? 0)] as const).filter(([, d]) => d > 0);
+    return by.length ? ` (asked by: ${by.map(([k, d]) => `${k} +${d}`).join(', ')})` : '';
+  }
+
   function verify(ticket: Ticket): Verdict {
     const reasons: string[] = [];
     if (!owner || owner.ticket === null) reasons.push('no ticket is held');
     else if (owner.ticket.revision !== ticket.revision || owner.ticket.id !== ticket.id) reasons.push('the ticket is not the held one');
     if (reasons.length) return { valid: false, reasons };
     const now = host.keys();
-    if (host.draws() !== ticket.draw) reasons.push(`the figure drew ${host.draws() - ticket.draw} more time(s) while it was photographed`);
+    if (host.draws() !== ticket.draw) reasons.push(`the figure drew ${host.draws() - ticket.draw} more time(s) while it was photographed${askedSince(owner?.askedAt, host.asked?.())}`);
     if (now.modelKey !== ticket.modelKey) reasons.push('the model moved');
     if (now.renderKey !== ticket.renderKey) reasons.push('the camera, size or look changed');
     if (now.layoutKey !== ticket.layoutKey) reasons.push('the cards or the window moved');

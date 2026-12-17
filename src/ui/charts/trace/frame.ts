@@ -41,7 +41,7 @@ const stationEnd = (c: ChartCtx, fp: Readonly<Record<string, unknown>>, key: str
 export function traceFrame(spec: TraceSpec, c: ChartCtx): Frame {
   const pts = spec.pts.filter((p) => p.fp), f = c.type.sm, W = Math.max(160, c.w), gapName = gapNameOf(spec.gap), runs = runsOf(pts, spec.bands);
   const miles = spec.style === 'milestones';
-  const HT = Math.round(spec.height ?? fitHeight(miles ? milesHeight(pts, W, f, runs) : talkHeight(pts, W, f, runs, gapName), c));
+  const HT = Math.round(fitHeight(spec.height ?? (miles ? milesHeight(pts, W, f, runs) : talkHeight(pts, W, f, runs, gapName)), c));
   return miles ? milesFrame(pts, runs, W, HT, f, c) : fullFrame(pts, runs, gapName, W, HT, f, c, spec.cited ?? null);
 }
 

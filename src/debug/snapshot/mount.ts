@@ -19,7 +19,18 @@ import { slotState, slotStats } from '../../clock/idle.ts';
 /** How long page start waits for the lobule and the sinusoid to be made, ms of real time (about 60 s cold on a software renderer). */
 const MICRO_WARM_MS = 120000;
 
+/**
+ * Every face the page declares, loaded now. A face is read in only when text first uses it: the Lobule's first visit loaded JetBrains Mono while it was photographed,
+ * and the label layer's answer to a loaded face is a draw (16 Dec: "the figure drew 1 more time while it was photographed (asked by: labels-fonts +1)", on the base too).
+ */
+const loadFaces = (): Promise<unknown> => {
+  if (!document.fonts) return Promise.resolve();
+  return Promise.all([...document.fonts].map((f) => f.load().catch(() => undefined))).then(() => document.fonts.ready);
+};
+
+
 /** Modes that own the page's state or its frame: a snapshot beside any of them would be two coordinators. */
+
 export const CONFLICTS = ['layout', 'audit', 'stress', 'look', 'sweep', 'promotion', 'debug', 'gallery', 'check', 'req'] as const;
 
 /** (`?look=dark` is the capture address's own look; only a bare `?look` is the look board, entry.ts) */
@@ -74,13 +85,13 @@ export function createSnapshotApi(o: { liveDraw?: boolean; direct?: boolean; sta
     trace: traceLines,
     beginPicture, endPicture, waits: () => deadlineNow().waits(),
     // (every chunk a first talk waits on, fetched once here: the talk's words, the talk's own UI, its charts' card and the case runner the reset reads; each was a slide's cold fetch before)
+    /** Every face the page declares, read in (the runner calls it at page start for every set: `warm` does it beside the talks, and a set with no slide never called that). */
+    faces: () => loadFaces(),
     async warm(decks, open, slides) {
       const w0 = clock.nowReal();
       // (every face the page declares, read in now: a face first used by a slide's words began loading after the draw, 12 Dec, and the shot was refused. Read beside the chunks, not after
       //  them: the two share no work, and the run's start waited for the sum of both)
-      const faces = document.fonts
-        ? Promise.all([...document.fonts].map((f) => f.load().catch(() => undefined))).then(() => document.fonts.ready)
-        : Promise.resolve();
+      const faces = loadFaces();
       const [read] = await Promise.all([Promise.all(decks.map((d) => loadBuiltin(d))), loadDeckUi(), loadToolCard(), import('../../ui/patients/index.ts'), faces]);
       const w1 = clock.nowReal();
       // (no talk's patient states are started here: the second engine runs one request at a time, so a prestart of every picked talk queued a slide's own patient (patientStart,

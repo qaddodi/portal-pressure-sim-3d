@@ -6,6 +6,7 @@ import { PATHS, litOf, outcomeOf, readingFor, chipsOf, patientOf, slots, treeBox
 import { pathFrame, roundedPts } from '../src/ui/charts/path/frame.ts';
 import { pathFingerprint, phoneLayout } from '../src/ui/charts/path/data.ts';
 import { pathEntry } from '../src/ui/charts/path/entry.ts';
+import { buildFitted } from '../src/ui/charts/fit-frame.ts';
 import { scaleFrame, type TextShape } from '../src/ui/charts/scene.ts';
 import { ctxOf, eachLook, judge } from './charts-helpers.ts';
 
@@ -184,7 +185,7 @@ test('under a card zoom the flowchart is laid out at the screen\'s own width and
   const ctx = (w: number, fit: number) => ({ ...ctxOf('light', w), fit });
   const spec = { of: 'holdcarv', patient: { held: false, sbp: 84, hrs: true } };
   const fit = 0.7, W = 480;
-  const zoomed = pathFrame(spec, ctx(W, fit)), plain = pathFrame(spec, ctx(W, 1));
+  const zoomed = buildFitted((c) => pathFrame(spec, c), ctx(W, fit)), plain = pathFrame(spec, ctx(W, 1));
   const sizes = (f: typeof zoomed) => f.shapes.filter((s) => s.k === 'text').map((s) => (s as { size: number }).size);
   const onScreen = sizes(zoomed).map((z) => z * fit);
   assert.ok(onScreen.length > 5);

@@ -138,7 +138,7 @@ export interface MenuOut { frame: Frame; G: Any; crowded: boolean; short: boolea
 /** The full names when they all stand clear, else the short ones; on a card too narrow even for those (a 320 px phone) the chart grows a little, never its words shrinking,
  *  unless the slide fixed its height. Until the treatments are worked out (`dots` empty) the frame shows alone with the ring named, and the dots come in over it. */
 function bestOf(spec: MenuSpec, c: ChartCtx) {
-  const f = c.type.sm, w = Math.max(160, c.w), h0 = Math.round(Math.max(8 * f, spec.height ?? fitHeight(curveHeight(w, f), c)));
+  const f = c.type.sm, w = Math.max(160, c.w), h0 = Math.round(Math.max(8 * f, fitHeight(spec.height ?? curveHeight(w, f), c)));
   const grow = spec.height == null ? [1, 1.08, 1.15, 1.3] : [1];
   let last: ReturnType<typeof drawOnce> | null = null, short = false;
   for (const k of grow) {

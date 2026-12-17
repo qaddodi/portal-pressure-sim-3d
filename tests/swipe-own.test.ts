@@ -38,14 +38,17 @@ test('a vertical swipe the dock took is never also the wallet\'s swap', async ()
 
 // Mohammad, 23 Nov: "when there is a timeline or a procedure steps in the teaching card, swiping to right should NOT make the cards move". One shared rule: a strip a finger moves along is marked
 // `data-scrub` and `ownsTouch` leaves it alone, so the card recogniser, the dock swipe and the wheel never take a touch that starts on it.
-test('a touch that starts on a scrub strip (the step rail) is its own; elsewhere on the card it is a swipe', async () => {
+// The procedure's step rail is NOT such a strip (16 Dec, 07 interactions INT-08 d, open since 3 Dec I-22): nothing on it moves under a finger, so marking it left a swipe that started on it with no owner, and
+// it did nothing. Its swipe is the slide's like everywhere else on the card, and on a slide with steps that is "step through the steps, no card moves" (24 Nov, below).
+test('a touch that starts on a scrub strip is its own; the step rail is not one, so a swipe from it steps the procedure like the rest of the card', async () => {
   const { ownsTouch } = await import('../src/ui/cards/swipe-own.ts');
   const strip = { closest: (s: string) => (s.includes('[data-scrub]') ? {} : null) } as unknown as Element;
   const plain = { closest: () => null } as unknown as Element;
   assert.equal(ownsTouch(strip), true);
   assert.equal(ownsTouch(plain), false);
   const read = (f: string) => readFileSync(new URL(f, import.meta.url), 'utf8');
-  assert.match(read('../src/ui/cards/ProcRow.tsx'), /pz-prail-track" data-scrub=""/);
+  const rail = read('../src/ui/cards/ProcRow.tsx');
+  assert.doesNotMatch(rail, /data-scrub|data-own|data-no-swipe/, 'the rail takes no touch for itself: a swipe that starts on it is the slide\'s');
 });
 
 // Mohammad, 24 Nov: "on slides where there is a procedure with steps, swiping shouldn't move the teaching card or instrument card. Just steps through the steps."
