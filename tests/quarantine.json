@@ -83,11 +83,5 @@
   "why": "red on the integration tip, not from the split work: gastric-varices/relation's words say 9.3 mm and the chart now gives 9.24 (end). The words or the curve entry need the chart's number, a wording/clinical call.",
   "since": "2026-12-17",
   "expires": "2026-12-24"
- },
- "tests/labels-everywhere.test.ts": {
-  "owner": "coordinator to assign (app labels)",
-  "why": "Red at the integration tip before this change (checked): 71 asked names on a vessel against a budget of 57 on the phone slides, and a leaders test; no lobule name is among them. Not caused by the lobule own rule.",
-  "since": "2026-12-17",
-  "expires": "2026-12-24"
  }
 }

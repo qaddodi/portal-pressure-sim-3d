@@ -675,7 +675,7 @@ export const STROKE_CELLS = 3, INK_LINES = 3;
 /** A stroke the app drew that is smaller than this share of the figure's width, and no leader, is a mark names keep off (MARK_AIR: how close). */
 export const MARK_SHARE = 0.12, MARK_AIR = 1;
 /** A name nearer another name's point than its own is set again within OWN_LINES of its lines of its own point (settleMeets), where no point is nearer than OWN_RATIO of its own's distance. */
-export const OWN_LINES = 5, OWN_RATIO = 1, OWN_INK = 0.01, TWO_COST = 0.5, SPRAWL_LINES = 6, SPRAWL_SHARE = 0.75;
+export const OWN_LINES = 5, OWN_RATIO = 1, OWN_INK = 0.01, TWO_COST = 0.5;
 export const HOME_FAR_LINES = 4, HOME_SHARE = 0.6, HOME_MET = 0.6, HOME_INK = 0.15;
 /** The share of POINT_CLEAR a name's words keep from another name's point: a name beside the arteriole's tip read as the arteriole's (lobule Fig. 1a, design lead's N3 remainder). */
 export const WORDS_CLEAR = 0.5;
@@ -1198,16 +1198,13 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
       }
       return best;
     };
-    // (a long name set one line beside a corner reaches across the figure: "Portal venule +16 mmHg" stood from the hexagon's middle to its corner and read as the middle's. Where its far end is
-    // SPRAWL_LINES of its lines from its point, a two-line form that ends nearer is taken)
-    const reachFar = (p: Pt, r: NameBox): number => Math.max(...[r.x, r.x + r.w].flatMap((x) => [r.y, r.y + r.h].map((y) => Math.hypot(x - p.x, y - p.y))));
+    // (only a name that reads as another's is set again: a long name beside its own point reaches many lines across with no stranger's point nearer, and Circulation Fig. 3's names, each in the
+    // clear on its short leader, were set down on the veins in two lines with their leaders gone)
     for (let round = 0; round < 2; round++) for (let i = 0; i < boxes.length; i++) {
-      if (!anchors[i] || off.has(i) || organCaption(gs[i]!)) continue;
-      const a = anchors[i]!, sprawls = reachFar(a, boxes[i]!) > SPRAWL_LINES * LINE_PITCH * boxes[i]!.f;
-      if (!readsAsOther(i, boxes[i]!) && !sprawls) continue;
-      const b0 = { ...boxes[i]! }, one = readsAsOther(i, b0) ? ownPlace(i, b0) : null, two = twoLines.has(i) ? null : breakOf(gs[i]!, b0, b0.w - 1), pair = two ? ownPlace(i, two.box) : null;
-      // (two lines are taken when the one-line name finds no place, or its place is TWO_COST lines dearer; a name that only sprawls takes them when they end nearer its point)
-      const stack = !!two && !!pair && (one ? pair.cost + TWO_COST < one.cost : !readsAsOther(i, b0) ? reachFar(a, pair.r) < SPRAWL_SHARE * reachFar(a, b0) : true), at = stack ? pair!.r : one?.r;
+      if (!anchors[i] || off.has(i) || organCaption(gs[i]!) || !readsAsOther(i, boxes[i]!)) continue;
+      const b0 = { ...boxes[i]! }, one = ownPlace(i, b0), two = twoLines.has(i) ? null : breakOf(gs[i]!, b0, b0.w - 1), pair = two ? ownPlace(i, two.box) : null;
+      // (two lines are taken when the one-line name finds no place, or its place is TWO_COST lines dearer)
+      const stack = !!two && !!pair && (one ? pair.cost + TWO_COST < one.cost : true), at = stack ? pair!.r : one?.r;
       if (!at) continue;
       if (stack) {
         breakApply(gs[i]!, b0, two!);
