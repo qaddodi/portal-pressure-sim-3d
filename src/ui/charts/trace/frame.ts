@@ -159,6 +159,9 @@ function fullFrame(pts: readonly TalkPoint[], runs: readonly Run[], gapName: str
   const sw = (y: number, tone: string) => shapes.push({ k: 'rect', x: sx, y: y - 0.7 * fs, w: 8, h: 8, r: 2, fill: fillOf(lk('talk.swatch.gap', {}, tone)) });
   if (gapY != null && showGap) { sw(gapY, 'tr-pv'); say(tx, gapY, rowName, lk('talk.read.name')); }
   if (hvY != null) { sw(hvY, tokName(HVPG_C)); say(tx, hvY, 'HVPG', lk('talk.read.name')); }
+  // (the HVPG alternating over both lines of the rows: the line with no PV − WHVP row to name it names the HVPG too, so no number stands loose,
+  //  notes review 17 Dec, Preventing the next variceal bleed Fig. 11)
+  if (twoLines && gapY != null) { sw(gapY, tokName(HVPG_C)); say(tx, gapY, 'HVPG', lk('talk.read.name')); }
   // The stage names, then the treatments.
   if (mode === 'names') {
     pts.forEach((_, i) => {

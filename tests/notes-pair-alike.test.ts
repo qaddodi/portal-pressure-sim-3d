@@ -101,3 +101,13 @@ test('only the one figure of a block is folded: a timeline, button, view or step
   assert.equal(isSingle([end, { of: 'a', at: { k: 'end' }, label: 'Portal tract' } as never], 0), false);
   assert.equal(isSingle([{ of: 'a', at: { k: 'rest', rest: 'start' }, label: null } as never], 0), false);
 });
+
+// The endoscopy circle drawn again from the same scene prints once (17 Dec review, kind I: variceal-bleed Figs. 2, 4, 7, 11, 13): the first slide in the talk's order keeps it.
+test('a scope picture that only repeats an earlier slide\'s is dropped, in the talk\'s order, the first kept', async () => {
+  const { foldInstruments } = await import('../src/ui/deck/figures/pair-alike.ts');
+  const scope = (n: string): string => `<svg aria-label="Endoscopic view of the distal esophagus"><i>${n}</i></svg>`;
+  const figures = new Map([['scope:late', scope('1')], ['scope:early', scope('2')], ['scope:other', scope('3')], ['abdomen:early', '<svg aria-label="x"></svg>'], ['plain', '<svg></svg>']]);
+  const alike = (a: string, b: string) => Promise.resolve(a.includes('<i>2</i>') && b.includes('<i>1</i>') ? { mean: 0.5, share: 0 } : { mean: 20, share: 0.5 });
+  const out = await foldInstruments(['early', 'other', 'late'], figures, alike);
+  assert.deepEqual([...out.keys()].sort(), ['abdomen:early', 'plain', 'scope:early', 'scope:other']);
+});

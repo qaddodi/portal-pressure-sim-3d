@@ -248,6 +248,7 @@ const STIFFNESS_DATA: CopiedDeck = {
     "lead": "Fasting LSM + CBC.",
     "rule": "Baveno VIII 1.15, 1.16, 1.19",
     "zones": "first-visit",
+    "patient": false,
     "key": [
      {
       "text": "**Hatched:** off an NSBB, can skip EGD",
