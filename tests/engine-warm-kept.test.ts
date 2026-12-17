@@ -42,10 +42,12 @@ test('a baked patient with its warm snapshot runs no run-in on its first switch,
     const core = createCore<{ type: string }>(() => {}, { baked: new Map([[key, entry]]) });
     await core.handle({ type: 'run', running: false });
     let steps = 0; const step = Engine.prototype.step; Engine.prototype.step = function (this: unknown, ...a: [number]) { steps++; return step.apply(this, a); };
+    // (a load starts from a fresh resting engine, hales-engine PR 108: making one is `fresh` steps of the engine's own constructor, never the run-in's 3,200)
+    restingEngine(); const fresh = steps; steps = 0;
     try { await core.handle({ type: 'preset', id }); } finally { Engine.prototype.step = step; }
     const s = (core.engine() as { snapshot(): Record<string, unknown> }).snapshot();
     core.dispose();
-    return { steps, s };
+    return { steps: steps - fresh, s };
   };
   const live = await first(snap), fast = await first({ snap, warm });
   assert.ok(live.steps >= 3200, `the bare snapshot still runs its run-in (${live.steps} steps)`);
