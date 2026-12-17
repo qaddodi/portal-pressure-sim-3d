@@ -16,6 +16,7 @@ import { toDeck } from '../src/decks/hp/deck.ts';
 import { copiedOf, setCopied } from '../src/decks/hp/copied-of.ts';
 import { amendSplitPages, SPLIT_PAGES, partId } from '../src/decks/overlay.ts';
 import { planLayout, widthOf } from '../src/ui/layout/plan.ts';
+import { flexesToRoom } from '../src/ui/cards/keeps-size.ts';
 import { trialLayout, trialOf as trialById } from '../src/ui/charts/trial/model.ts';
 import { slideType } from '../src/ui/charts/type.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
@@ -96,8 +97,9 @@ async function cutsFor(cls, inputs) {
   const cuts = {}, alone = [];
   const fits = (wordsH, data) => {
     // (a data card keeps its size, as the page does: ui/cards/keeps-size.ts; what it lacks comes off the figure's floor, plan.ts FIG_GIVE)
-    const p = planLayout(vp, [{ id: 'teach', slot: 'words', h: wordsH }, ...(data ? [{ id: data.id, slot: 'data', h: data.h, keeps: true, hold: true }] : [])]);
-    return { ok: p.overflow.length === 0 && !p.short, p };
+    const p = planLayout(vp, [{ id: 'teach', slot: 'words', h: wordsH }, ...(data ? [{ id: data.id, slot: 'data', h: data.h, keeps: true, hold: true, flexes: !!data.flexes }] : [])]);
+    // (a drawing that follows its room stands in what it is given: only the words are judged beside it)
+    return { ok: p.overflow.filter((id) => !(data?.flexes && id === data.id)).length === 0 && !p.short, p };
   };
   // (the slides walked, by the slide they are parts of: a slide SPLIT_PAGES already cuts is judged as a whole)
   const bases = new Map();
@@ -138,7 +140,9 @@ async function cutsFor(cls, inputs) {
     const first = walked[0], lastIn = walked[walked.length - 1];
     const rowsAll = [...first.rows.filter(([c]) => !LAST_BLOCKS.has(c)), ...lastIn.rows.filter(([c]) => LAST_BLOCKS.has(c))];
     const rowsOf = (i, n) => rowsAll.filter(([c]) => !(i > 0 && FIRST_BLOCKS.has(c)) && !(i < n - 1 && LAST_BLOCKS.has(c))).map(([, hh]) => hh);
-    const data = walked.map((x) => x.data).filter(Boolean).sort((a, b) => b.h - a.h)[0] ?? null;
+    const tallest = walked.map((x) => x.data).filter(Boolean).sort((a, b) => b.h - a.h)[0] ?? null;
+    // (a card whose drawing follows its room gives the words what they lack, as the page does: cards/keeps-size.ts flexesToRoom)
+    const data = tallest && { ...tallest, flexes: flexesToRoom((await sourceOf(deckId)).slides.find((s) => s.id === slideId)?.tool) };
     const judge = async (n, last, each = false, tools = null) => {
       const parts = await partsOf(deckId, slideId, n, last, each, tools);
       if (parts.some((p) => !p)) return { ok: false, hs: [] };
@@ -148,7 +152,9 @@ async function cutsFor(cls, inputs) {
       for (let i = 0; i < n; i++) {
         const inp = i === n - 1 ? lastIn : first, s = parts[i];
         const base = { ...(await wordsInOf(deck, s)), rows: rowsOf(i, n), tab: inp.tab, keyRise: Math.max(0, inp.padB - sheet.padB) };
-        hs.push(wordsHeight(base, vp, sheet).h);
+        const wh = wordsHeight(base, vp, sheet);
+        if (process.env.CUT_BLOCKS === key) console.log(key, n, i, JSON.stringify(wh.blocks), JSON.stringify(base.lines));
+        hs.push(wh.h);
       }
       // (one trial a part: that trial's own card where it was walked on its own slide, else the tallest trial card)
       const ids = (await sourceOf(deckId)).slides.find((s) => s.id === slideId)?.tool?.ids ?? [];
@@ -167,12 +173,23 @@ async function cutsFor(cls, inputs) {
       const tools = tids.flatMap((id) => (tall(id) ? [{ kind: 'trial', id, only: 'who' }, { kind: 'trial', id, only: 'result' }] : [{ kind: 'trial', id }]));
       const pick = tools.length > 1 ? tools : null;
       if (process.env.CUT_DEBUG === key) console.log(key, 'trials', tids.map((id) => `${id} ${trialCard(id)} (${trialCard(id, 'who')} + ${trialCard(id, 'result')})`).join(', '), 'around', around, JSON.stringify(pick));
-      if (pick && (pick !== whole || tkind === 'trialpair')) {
-        const j = await judge(pick.length, false, false, pick);
-        cuts[key] = { n: pick.length, tools: pick };
+      // (a trial that stands whole beside no cut of the words is cut at a row too: words first, never smaller)
+      const rowCut = tids.flatMap((id) => [{ kind: 'trial', id, only: 'who' }, { kind: 'trial', id, only: 'result' }]);
+      let wordsFit = false;
+      if (!pick) for (let n = k + 1; n <= MAX_N && !wordsFit; n++) wordsFit = (await judge(n, false)).ok;
+      const tries = pick ? [pick, ...(JSON.stringify(pick) === JSON.stringify(rowCut) ? [] : [rowCut])] : wordsFit ? [] : [rowCut];
+      let done = false;
+      for (const t of tries) {
+        if (t === whole && tkind !== 'trialpair') continue;
+        const j = await judge(t.length, false, false, t);
+        // (the row cut added for the words is taken only where it lets them stand: elsewhere the trial stays whole)
+        if (!j.ok && (t !== tries[tries.length - 1] || t !== pick)) continue;
+        cuts[key] = { n: t.length, tools: t };
         if (!j.ok) alone.push({ at: key, words: true });
-        continue;
+        done = true;
+        break;
       }
+      if (done) continue;
     }
     if (data && fits(0, data).p.overflow.includes(data.id)) { alone.push({ at: key, data: Math.round(data.h), room: Math.round(fits(0, data).p.maxH.data) }); continue; }
     let got = null;

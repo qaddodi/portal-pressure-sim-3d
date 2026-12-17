@@ -14,7 +14,7 @@ import { useDockSwipe, openDock, goColumn, justDocked } from './useDockSwipe.ts'
 import { viewAt, lastSlideShot, cathPlace } from '../deck/presenter-machine.ts';
 import { cameraAsk } from '../deck/camera-ask.ts';
 import { DataCap } from '../talk/tool-room.ts';
-import { stepsKeeping } from './keeps-size.ts';
+import { flexesToRoom, stepsKeeping } from './keeps-size.ts';
 import { usePaneIn, paneOf } from '../talk/pane-load.ts';
 import { pairSteps, stepVars, dataFitOf, type PairBase } from './pair-ladder.ts';
 import { planLayout, bareRoomOn, figureAspect, widthOf, centredKind, centredBox, panelVisual, noteRoom, type CardId, type Need, type Plan } from '../layout/plan.ts';
@@ -190,6 +190,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // (a data card that keeps its size, keeps-size.ts: the words' title steps only, no block step and no fit for it)
   // (every data card: an instrument's, and the readings' row a slide with no instrument shows, 17 Dec: text never shrinks; keeps-size.ts)
   const keeps = !!view?.data;
+  const flexes = keeps && flexesToRoom(carried?.tool as { kind?: unknown } | undefined);
   const cands = useMemo(() => (ladBase[pagesKey] ? stepsKeeping(pairSteps(ladBase[pagesKey]), keeps) : []), [ladBase, pagesKey, keeps]);
   const lad = ladOn ? Math.min(ladMap[pagesKey] ?? 0, Math.max(0, cands.length - 1)) : 0;
   const ladVars = ladOn ? stepVars(cands[lad]) : undefined;
@@ -220,7 +221,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const dataKey = rekeys[baseKey] ? `${baseKey}~${rekeys[baseKey]}` : baseKey;
   // (a words card replaced by a fresh one at its final size stands at the height of the one it replaces until the fresh one has measured: the pair does not rearrange meanwhile)
   const wordsH = h(wordsKey) || h(wordsBase) || (parted ? h(partsBase) : 0);
-  const needs: Need[] = view ? [{ id: view.words, slot: 'words', visual: view.slide?.visual, h: wordsH > 0 ? Math.max(wordsH, pageMax) : 0, hold: !!wordsHoldMap[pagesKey] }, ...(view.data ? [{ id: view.data, slot: 'data' as const, h: h(dataKey), want: hit(dataKey)?.want ?? 0, hold: !!holdMap[pagesKey] || keeps, keeps }] : [])] : [];
+  const needs: Need[] = view ? [{ id: view.words, slot: 'words', visual: view.slide?.visual, h: wordsH > 0 ? Math.max(wordsH, pageMax) : 0, hold: !!wordsHoldMap[pagesKey] }, ...(view.data ? [{ id: view.data, slot: 'data' as const, h: h(dataKey), want: hit(dataKey)?.want ?? 0, hold: !!holdMap[pagesKey] || keeps, keeps, flexes }] : [])] : [];
   // (a body slide's room fits the shape of the shot the camera is really asked for, camera audit D2: camera-ask.ts, the one place, so a catheter slide's room fits the tip's close-up, not the
   // slide's own, C-21)
   const asked = view ? cameraAsk(view, cathPlace(stops, pos)).shot : undefined;
@@ -257,7 +258,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const pairOver = ladOn && (plan.overflow.length > 0 || plan.short) && wordsHit?.sig === sig && dataHit?.sig === sig;
   const ladBusy = pairOver && (!ladBase[pagesKey] || lad < cands.length - 1);
   // (a card that keeps its size is fitted only when the figure's give has been spent and it still stands past its box: zoomed, never cut off; the split table keeps that rare)
-  const fitBusy = pairOver && !ladBusy && fitK === undefined && plan.overflow.includes(view?.data ?? 'ladder');
+  // (a card whose drawing follows its room is never zoomed: its plot flexes to the room, keeps-size.ts flexesToRoom)
+  const fitBusy = pairOver && !ladBusy && !flexes && fitK === undefined && plan.overflow.includes(view?.data ?? 'ladder');
   const tooTall = !!view && plan.overflow.includes(view.words) && wordsHit?.sig === sig && !ladBusy && !fitBusy;
   // (a phone on its side, a table card past its room at its one width: its rows sit closer, one last step; the type never shrinks)
   // (and an upright phone as short as the capture's 440 x 736, whose tables are cut for 844: Gastric varices 19, Treatment 22 and six more stood 13 to 81 px past their card, capture 3c89c597)
