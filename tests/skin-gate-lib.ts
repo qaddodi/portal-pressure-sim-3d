@@ -13,6 +13,7 @@ import type { ArmAxis } from '../src/scene/vessels/skin/skin-object.ts';
 import { skinArmNearestSeg, skinArmTwinSd, skinNormalTwin, type TwinArm } from '../src/scene/vessels/skin/exact-normal.ts';
 import { SKIN_ARM_ABSENT } from '../src/scene/vessels/skin/shaders.ts';
 import type { SkinMesh } from '../src/scene/vessels/skin/types.ts';
+import { exactSkins } from './skins-exact.ts';
 
 export interface GateSkin { node: string; mesh: SkinMesh; axes: readonly ArmAxis[] }
 export interface GateStat { node: string; pixels: number; lumen: number; line: number; dropped: number; /** pixels whose outline the depth rule moved by more than a pixel */ held: number }
@@ -25,6 +26,7 @@ export function gateSkins(): { scene: CelScene; skins: GateSkin[]; /** the parts
     vessel: (id) => scene.vesselObject(id), stateOf: () => undefined,
     make: (mesh, axes) => { const d = { node: mesh.junction.node, mesh, axes, object: new Group(), setArm() {}, setArc() {}, setPres() {}, setArmCopy() {}, setTransparent() {}, dispose() {} }; draws.push(d); return d; },
     add: (o) => parent.add(o), remove: (o) => parent.remove(o), warn: () => {},
+    baked: exactSkins,
   });
   set.build(2);
   const live = new Set<unknown>(set.liveDraws());

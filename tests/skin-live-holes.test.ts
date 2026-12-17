@@ -4,12 +4,12 @@
 // The same cause held at every skin with a growing arm (SVD, CONF, LRV_S, S_PC1/C90, the azygos). Never reverts b9154a0c (the rest capsule), which is right.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createCore } from '../src/engine/hales/host/worker-core.js';
 import { collateralOpen } from '../src/scene/vessels/network.ts';
 import { gateSkins } from './skin-gate-lib.ts';
 import { closeCamera, rasterLive, swellOf } from './skin-live-lib.ts';
 import { skinKeysWithArm } from './skin-names-lib.ts';
 import { budgets } from './budgets.ts';
+import { presetFrame } from './preset-frame.ts';
 
 /** The lower cava's wall skin: the skin the portocaval shunt and the lumbar vein both land on, found by its arms (it is the cluster of the table's take-offs along the cava, keyed by their nodes: never typed here). */
 const cavaWall = <T extends { node: string; mesh: Parameters<typeof skinKeysWithArm>[0][number]['mesh'] }>(skins: readonly T[]): T => {
@@ -24,12 +24,7 @@ const OLD_RAMP = [0.25, 1] as const;
 /** The skin's pixels the live union calls vessel and no fragment is kept at, past what the skin has with every arm there (a sliver of the mesh's outer edge, by design). */
 const EXTRA_HOLE_MAX = budgets(import.meta.url).EXTRA_HOLE_MAX;
 
-async function frameOf(preset: string): Promise<{ D: ArrayLike<number>; Q: ArrayLike<number>; Qf: ArrayLike<number> }> {
-  const out: { type: string }[] = [], core = createCore((m: { type: string }) => out.push(m));
-  await core.handle({ type: 'init' }); await core.handle({ type: 'preset', id: preset, reqId: 1 });
-  core.dispose();
-  return out.filter((m) => m.type === 'frame').at(-1) as never;
-}
+const frameOf = presetFrame;
 
 test('a growing arm that is not there leaves no hole in its host: every skin, at the live swells of the presets, has no more unpainted vessel than with every arm there', async () => {
   const g = gateSkins();

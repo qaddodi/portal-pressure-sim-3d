@@ -17,7 +17,7 @@ function built() {
   const scene = new CelScene({ joins: 'old' });
   const draws: SkinObject[] = [];
   const parent = new Group();
-  const set = new SkinSet({
+  const set = new SkinSet({ baked: exactSkins,
     vessel: (id) => scene.vesselObject(id), stateOf: () => undefined,
     make: (mesh, axes, arms) => { const d = new SkinObject(mesh, arms[0]!, axes, arms); draws.push(d); return d; },
     add: (o: Object3D) => parent.add(o), remove: (o: Object3D) => parent.remove(o), warn: () => {},
@@ -73,6 +73,7 @@ test('every skin takes its arms\' presence: whole when the arms are, only as muc
 
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { EMBOL_FADE, setEmbolized } from '../src/scene/vessels/embolized.ts';
+import { exactSkins } from './skins-exact.ts';
 test('a faded EMBOLIZED arm keeps its weld and its presence at the junction (the join stays whole) and its skin takes the arm\'s alpha with it: every collateral that is an arm of a skin', () => {
   const { scene, set, draws, was } = built();
   try {

@@ -17,13 +17,14 @@ import { NETWORK } from '../src/scene/vessels/network.ts';
 import { GROWER_KINDS } from '../src/scene/vessels/skin/inventory.ts';
 import { partKeyOf, skinKey, skinKeysWithArm } from './skin-names-lib.ts';
 import type { VesselObject } from '../src/scene/vessels/vessel-object.ts';
+import { exactSkins } from './skins-exact.ts';
 
 type Presence = 'shown' | 'hidden' | 'ghost';
 /** The body with the closed shunts and collaterals as a preset leaves them: `open` shown, every other one `closed`; skins built and handed over once. */
 function body(open: readonly string[], closed: Presence = 'hidden') {
   const was = smoothJoinsOn(); setSmoothJoins(true);
   const scene = new CelScene({ joins: 'old' }), parent = new Group(), draws: SkinObject[] = [];
-  const set = new SkinSet({
+  const set = new SkinSet({ baked: exactSkins,
     vessel: (id) => scene.vesselObject(id), stateOf: () => undefined,
     make: (mesh, axes, arms) => { const d = new SkinObject(mesh, arms[0]!, axes, arms); draws.push(d); return d; },
     add: (o: Object3D) => parent.add(o), remove: (o: Object3D) => parent.remove(o), warn: () => {},
