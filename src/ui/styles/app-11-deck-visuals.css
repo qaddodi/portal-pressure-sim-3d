@@ -551,7 +551,7 @@ body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
 .pz-study-scale[data-kind="share"] .pz-study-track { height: .65em; border-radius: var(--r-inner); background: color-mix(in srgb, var(--text) 9%, transparent); }
 .pz-study-fill { position: absolute; inset-block: 0; left: 0; width: var(--w); border-radius: var(--r-inner); background: color-mix(in srgb, var(--text-3) 42%, transparent); transition: opacity var(--d-surface) var(--ease); }
 .pz-study-row[data-lead] .pz-study-fill { background: color-mix(in srgb, var(--accent) 85%, transparent); }
-.pz-study-spread { position: absolute; top: 50%; height: .3em; left: var(--a); right: calc(100% - var(--b)); translate: 0 -50%; border-radius: var(--r-inner); background: color-mix(in srgb, var(--text-2) 38%, transparent); }
+.pz-study-spread { position: absolute; top: 50%; height: .3em; left: var(--a); width: calc(var(--b) - var(--a)); translate: 0 -50%; border-radius: var(--r-inner); background: color-mix(in srgb, var(--text-2) 38%, transparent); }
 .pz-study-row[data-lead] .pz-study-spread { background: color-mix(in srgb, var(--accent) 38%, transparent); }
 .pz-study-mean { position: absolute; top: 0; bottom: 0; left: var(--p); width: .28em; translate: -50% 0; border-radius: var(--r-inner); background: var(--text-2); }
 .pz-study-row[data-lead] .pz-study-mean { background: var(--accent); }
@@ -566,6 +566,8 @@ body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
 .pz-study-scale[data-done] .pz-study-let { opacity: 0; }
 .pz-study-result[data-with-draw] { display: none; }
 /* a card that does not fit its room (CaseCard measures it, `data-tight`) keeps the large numbers and drops the axis: the card must fit, and text never shrinks */
+/* (CaseCard decides `data-tight` in a layout effect, before the card is painted, and again when the screen changes size; each part carries the card's opacity ease) */
+.pz-study-scale, .pz-study-split, .pz-study-groups, .pz-study-result { transition: opacity var(--d-small) var(--ease); }
 .pz-study-card[data-tight] .pz-study-scale { display: none; }
 .pz-study-card[data-tight] .pz-study-split, .pz-study-card[data-tight] .pz-study-groups { display: none; }
 .pz-study-card[data-tight] { grid-template-areas: 'src' 'cohort' 'q' 'opts' 'slot'; }

@@ -849,9 +849,9 @@
    "teaching | 1.9 albumin | 2.8 g/dL",
    "case | pressure 100 | 60 mmHg",
    "case | hemoglobin of | 13.5 g/dL",
+   "teaching | the unit | 1 L",
    "teaching | early as | 24 hours",
    "teaching | rest about | 1.5 mmHg",
-   "teaching | the unit | 1 L",
    "trial | survival at | 6 weeks",
    "trial | weeks was | 95%",
    "trial | strategy and | 91%",
@@ -913,9 +913,9 @@
   "src/decks/say/more.ts": [
    "case | LSM of | 5.6 kPa",
    "teaching | 'Mediastinal radiation | 20 years",
-   "teaching | volume rises | 30%",
-   "teaching | 30% to | 50%",
-   "teaching | peaks around | 32 weeks",
+   "case | volume rises | 30%",
+   "case | 30% to | 50%",
+   "case | peaks around | 32 weeks",
    "trial | was randomized | ≥20 mmHg",
    "trial | survival was | 93%",
    "model | Rifaximin started | 14 days",
@@ -928,6 +928,18 @@
    "teaching | HVPG about | 2 mmHg",
    "teaching | 'At about | 50%",
    "teaching | at about | 60%"
+  ],
+  "src/decks/study-draws.ts": [
+   "teaching | HVPG fell | 20%",
+   "teaching | more at | 3 months",
+   "teaching | 'HVPG fell | 20%",
+   "teaching | 'Alive at | 6 weeks",
+   "teaching | text ' | 95%",
+   "teaching | text ' | 91%",
+   "teaching | text ' | 10%",
+   "teaching | text ' | 29%",
+   "teaching | text ' | 13%",
+   "teaching | text ' | 44%"
   ],
   "src/decks/study.ts": [
    "teaching | such as | 96%"
