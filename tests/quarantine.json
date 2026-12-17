@@ -1,5 +1,11 @@
 {
  "_note": "Known-red test files the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry: owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart). An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete its entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
+ "tests/boot-entry.test.ts": {
+  "owner": "Cut sub-pixel triangles from organ meshes (thread)",
+  "why": "'the baked geometry is 3558 kB on the wire (budget 3104 kB)': red at the integration tip bc6dfbb9e too (checked in a worktree), before the notes label change; the organ-detail pushes (2703b7729, 517405a00) changed the baked geometry.",
+  "since": "2026-12-17",
+  "expires": "2026-12-24"
+ },
  "tests/budgets-not-inline.test.ts": {
   "owner": "Audit false readings (thread)",
   "why": "tests/labels-frame-share.test.ts declares MAX_FRAMES = 20000 inline since that thread made the test deterministic (35351f9d9); the ceiling belongs in tests/budgets.json. Red at the integration branch tip on 13 Dec, not touched by the notes push.",
