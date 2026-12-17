@@ -410,6 +410,10 @@ export interface Try extends Knobs {
   headUp?: boolean;
   /** mm a page-wide picture (a hero or a group) gives up of its height, so that a heading headUp found a few mm too tall for the foot of a short column stands there (give) */
   give?: number;
+  /** a plate's caption and keys stand across the plate's foot, not under its figure, so the words beside the figure that run shorter than figure and caption leave no blank (capAcross) */
+  capAcross?: boolean;
+  /** or its caption and keys stand in the words' column after the words, beside the figure (capBeside), where the words run shorter than the figure */
+  capBeside?: boolean;
 }
 /** The versions of each sheet that are laid and judged, in order; the first that leaves the sheet near full is kept at once. */
 export const TRIES: readonly Try[] = [
@@ -432,6 +436,9 @@ export const TRIES: readonly Try[] = [
   { scale: 1, spill: true, sideHead: true, snug: false }, { scale: 1.16, spill: true, sideHead: true, snug: false }, { scale: 1.32, spill: true, sideHead: true },
   // (and a plate's title up in the short column beside a chart that waited, the paper there otherwise blank: where-resistance p3, hyperdynamic p2, 17 Dec)
   { scale: 1, spill: true, headUp: true }, { scale: 1.16, spill: true, headUp: true }, { scale: 1, spill: true, snug: false, headUp: true },
+  // (and a plate's caption across its foot where the words beside its figure run shorter than figure and caption together: prehepatic p3 and p12, 17 Dec)
+  { scale: 1, spill: true, capAcross: true }, { scale: 1.16, spill: true, capAcross: true },
+  { scale: 1, spill: true, capBeside: true }, { scale: 1.16, spill: true, capBeside: true },
 ];
 /** The most a page-wide picture gives up, mm, for a heading to stand in the foot of a short column (Try.give): a line and a third of the background, a twentieth of a hero's height. */
 export const GIVE_MM = 6;
@@ -1179,10 +1186,12 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (!big && minH > full + 1e-6) return fail();
     const want = s.hero ? full : Math.max(Math.min(full * t.scale, big ? full : (headBeside ? SIDE_FIG_SHARE : MAX_FIG_SHARE) * page.h, figWMax(pw, share) / s.aspect), minH);
     // (the head first, alone, to know what height is left for the figure)
-    const trial = plateEls(s, plateOf(rows, s.aspect, pw, want, s.key, share, s.cap, bleed), side, bleed, headBeside);
+    const capAt = !big && s.key === true ? (t.capAcross ? 'foot' : t.capBeside ? 'text' : false) as false | 'foot' | 'text' : false, across = capAt !== false;
+    const trial = plateEls(s, plateOf(rows, s.aspect, pw, want, s.key, share, s.cap, bleed, across), side, bleed, headBeside, capAt);
     b.append(trial.plate);
     drop(trial.body);
-    const can = avail - mm(readMetric(b, 'offsetHeight')) - PLATE_GAP_MM - (s.key ? (s.cap ? captionMm(s.cap, Math.min(figWMax(pw, share), want * s.aspect) - bleed) : KEY_MM) : 0) - FIT_MM;
+    const capW = across ? pw : Math.min(figWMax(pw, share), want * s.aspect) - bleed;
+    const can = avail - mm(readMetric(b, 'offsetHeight')) - PLATE_GAP_MM - (s.key ? (s.cap ? captionMm(s.cap, capW) : KEY_MM) : 0) - FIT_MM;
     drop(trial.plate);
     // (`under`: a group's picture that waited, set under its block's words, as small as its names allow at NAME_FLOOR_PT: the floor is the hard rule there, the panels' least share
     // gives way to it (design lead ruling A, 14 Dec pm). A group whose panels name nothing keeps the least share)
@@ -1197,11 +1206,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (a figure of height h, its words filled beside it: null when the plate leaves the columns no room)
     let loose = false, stage = 0;
     const attempt = (h: number): { plate: HTMLElement; rest: HTMLElement[]; g: Plate; took: Took } | null => {
-      let g = plateOf(rows, s.aspect, pw, h, s.key, share, s.cap, bleed);
+      let g = plateOf(rows, s.aspect, pw, h, s.key, share, s.cap, bleed, across);
       // (the plate rule: names never under 6.5 pt, lines beside never past 112 mm; a figure that cannot keep both goes in a column (plateHolds). A hero or a group spans the page)
       if (!big && !plateHolds(g.figW, Math.max(0, ...rows), pw, s.floorW)) return null;
       const build = (): ReturnType<typeof plateEls> => {
-        const e = plateEls(s, g, side, bleed, headBeside);
+        const e = plateEls(s, g, side, bleed, headBeside, capAt);
         // (a chart beside the figure keeps a column's width)
         e.text.style.setProperty('--col', `${colOf(page.w).toFixed(2)}mm`);
         for (const k of kidsOf(b)) drop(k);
@@ -1213,7 +1222,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // its scale and artery keys ran past the plan, and past the page's foot, unseen by every measure (gastric-varices Figs 7 and 8, 14 Dec pm). The figure as printed is measured, and
       // where it runs past the plan the plan is made again with its legend as tall as it prints)
       const real = mm(readMetric(els.body.firstElementChild as HTMLElement, 'offsetHeight')), plan = g.steps.reduce((a, x) => a + x.h, 0);
-      if (s.key && real > plan + 0.3) {
+      if (s.key && !across && real > plan + 0.3) {
         g = plateOf(rows, s.aspect, pw, h, s.key, share, { ...(s.cap ?? { chars: 0, row: false }), mm: real - g.figH }, bleed);
         els = build();
       }
@@ -1228,6 +1237,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       const beside = aside && !!aims!.parentElement;
       const st = { ...s, ...(toc && !aimsOut ? { after: [...s.after, toc] } : {}), ...(beside ? { raised: true } : {}) };
       let rest = fill(st, els.text, over, drop);
+      // (the caption after the words beside the figure: where it does not fit there, this version does not hold)
+      if (els.cap) {
+        els.text.append(els.cap);
+        if (over()) return null;
+      }
       // (page 1's objectives a band across the sheet under the opening plate (his pick on the outside reviews, 13 Dec, "Figure first"; the samples' band, 14 Dec), counted in the room the
       // columns keep, so the figure is sized with them on the sheet; the running order that found no room beside the figure joins the band, at its right, rather than go on alone overleaf)
       // (under the plate the objectives stood between block 1's words beside it and the rest of them, its sources, in the columns under the band (design lead's A4, 14 Dec): the band

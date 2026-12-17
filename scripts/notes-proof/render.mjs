@@ -333,7 +333,7 @@ export async function renderTalk({ base, id, figs, out, mine = [], say = console
       try {
         await page.goto(`${base}__proof/blank.html`);
         await page.evaluate(writeNotes, [id, figs]);
-        await page.waitForFunction(() => window.__notesErr || document.querySelectorAll('.full.paged .sheet').length > 0, null, { timeout: 600000, polling: 500 });
+        await page.waitForFunction(() => window.__notesErr || document.querySelectorAll('.full.paged:not([aria-hidden]) .sheet').length > 0, null, { timeout: 600000, polling: 500 });
         const err = await page.evaluate(() => window.__notesErr);
         if (err) throw new Error(`the notes could not be made: ${err}`);
         await page.evaluate(() => document.fonts.ready);

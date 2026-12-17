@@ -341,6 +341,10 @@ ${paper('.full.paged')}
 .full.paged .plate { padding-top: ${GAPS.line}; }
 .full.paged .plate-body { position: relative; z-index: 0; display: flow-root; min-height: var(--fh); margin: ${PLATE_GAP_MM / 2}mm 0 ${PLATE_GAP_MM / 2}mm; }
 .full.paged .plate .fig { position: absolute; z-index: -1; left: 0; top: 0; width: var(--fw); max-width: none; margin: 0; }
+/* a caption set across the plate's foot (notes-pages.ts Try.capAcross): a row of its own, the plate's width */
+.full.paged .plate .fig.cap-row { position: static; z-index: auto; width: auto; }
+.full.paged .plate-text > .fig.cap-row { margin-top: ${GAPS.half}; }
+.full.paged .plate-body + .fig.cap-row { margin-bottom: ${PLATE_GAP_MM / 2}mm; }
 /* a caption set wider than its small figure (notes-wrap.ts CAP_MIN_MM): --cw wide, under the picture and past its edge (the words keep a step round it) */
 .full.paged .plate-body[data-cw] .fig > :not(.fig-pic) { width: var(--cw); }
 .full.paged .plate.at-r .plate-body[data-cw] .fig > :not(.fig-pic) { margin-left: calc(var(--fw) - var(--cw)); }

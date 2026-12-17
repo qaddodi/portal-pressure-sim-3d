@@ -287,6 +287,17 @@ test('a named caption under a small figure is set at least CAP_MIN_MM wide, in a
   assert.equal(plateOf(rows, 1.25, room.w, 30, true, undefined, null, 4).capW, 0, 'a bled figure\'s caption is set in from its bled side');
 });
 
+test('a caption set across the plate (17 Dec, prehepatic p3 and p12) takes no room from the words: the float stack is the figure alone, and plateEls hands the caption back in its own row', () => {
+  const d = new Doc(), b = block(d, { fig: {} });
+  const rows = Array.from({ length: ROWS }, () => 0.5), room = roomOf(sheetBox());
+  const inside = plateOf(rows, 1.25, room.w, figShare(room.h), true), across = plateOf(rows, 1.25, room.w, figShare(room.h), true, undefined, null, 0, true);
+  assert.equal(across.steps.length, 1, 'the picture alone');
+  assert.ok(Math.abs(across.steps[0]!.h - across.figH) < 0.01, 'no caption line under it');
+  assert.ok(inside.steps.reduce((a, x) => a + x.h, 0) > across.steps[0]!.h, 'the caption beside the figure stood under it');
+  const g = plateEls(storyOf(asEl(b))!, across, undefined, undefined, undefined, 'text') as unknown as Record<string, El | null>;
+  assert.ok(g.cap && String(g.cap.className).includes('cap-row'), 'the caption row is its own element');
+});
+
 test('the notes\' CSS sets a caption as wide as its column under a figure narrower than it, and as wide as --cw under a plate\'s small figure', () => {
   assert.match(CSS, /\.cols:not\(\.lone\) \.col figure:is\(\.fig:not\(\.group\), \.pic\) > :is\(\.fig-key, \.pic-cap\) \{ width: var\(--colw/, 'a column figure\'s caption takes the column\'s width');
   assert.match(CSS, /\.plate-body\[data-cw\] \.fig > :not\(\.fig-pic\) \{ width: var\(--cw\)/, 'a plate\'s wider caption takes --cw');
