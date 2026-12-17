@@ -426,3 +426,19 @@ test('a name wider than the room is broken in two lines at the run that leaves b
   assert.equal(breakWide(box, [texts[0]!], 800), null, 'one run has nowhere to break');
   assert.equal(breakWide(box, [texts[0]!, { x: 330, y: 520, size: 39.2 }], 800), null, 'a name already on two lines is left');
 });
+
+test('a catheter\'s three names with no point of their own: grown to the print type they stay apart, and the HVPG reading stays beside its bracket (prehepatic and hvpg Fig. 4, 17 Dec)', () => {
+  const nm = (x: number, y: number, word: string, val: string, w: number): E => el('g', { 'data-name': `${x} ${y} ${w} 26 12` },
+    text(x, y + 15.5, word, 13.6), text(x + 48.7, y + 13, val, 20.8, { 'data-val': '' }), text(x + 61.2, y + 16, 'mmHg', 12));
+  const bracket = el('path', { d: 'M423.2 596 L441 596 L441 636 M423.2 636 L441 636', fill: 'none', stroke: '#444', 'stroke-width': 1.5, transform: 'translate(0 0) matrix(1 0 0 1 0 0)' });
+  const svg = el('svg', { viewBox: '0 0 818 792', width: 818, height: 792 }, el('image', { x: 0, y: 0, width: 818, height: 792 }), bracket,
+    nm(293.2, 619.4, 'WHVP', '8', 116.5), nm(293.2, 579.6, 'FHVP', '6', 113.6), nm(449.2, 599.5, 'HVPG', '2', 118.1));
+  layNames(asEl(svg), 90, undefined, undefined, '', PRINT_STAY);
+  const box = (word: string): number[] => names(svg).find((g) => said(g).startsWith(word))!.getAttribute('data-name')!.split(' ').map(Number);
+  const [wx, wy, ww, wh] = box('WHVP') as [number, number, number, number], [fx, fy, fw, fh] = box('FHVP') as [number, number, number, number], [hx, hy, , hh] = box('HVPG') as [number, number, number, number];
+  assert.ok(fy + fh <= wy + 0.5 || wy + wh <= fy + 0.5, 'FHVP and WHVP do not share a line');
+  assert.ok(Math.abs(wy - 619.4) < 40 && Math.abs(fy - 579.6) < 40, 'neither was sent lines away from where the app stood it');
+  assert.ok(hx >= 441 && hx - 441 < 40, `HVPG stands just right of the bracket (${hx})`);
+  assert.ok(Math.abs(hy + hh / 2 - 616) < hh, `and level with it (${hy})`);
+  assert.ok(fx + fw <= hx + 1 && wx + ww <= hx + 1 + 20, 'the two names to its left end before it');
+});

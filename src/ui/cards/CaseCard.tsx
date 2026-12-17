@@ -39,7 +39,7 @@ export function CaseCard({ slide, deck, read }: { slide: Slide; deck: Deck; read
     const over = (): boolean => inner.getBoundingClientRect().height + pad + 2 > room;
     if (paper) {
       paper.removeAttribute('data-tight');
-      if (over()) for (const step of ['', 'compact', 'brief']) { paper.setAttribute('data-tight', step); if (!over()) break; }
+      if (over()) for (const step of ['', 'compact', 'brief', 'bare']) { paper.setAttribute('data-tight', step); if (!over()) break; }
     }
     for (let k = parseFloat(cs.getPropertyValue('--case-max')) || 2.5; k > 1.2 && inner.getBoundingClientRect().height + pad + 2 > room; k -= 0.1) card.style.setProperty('--case-k', k.toFixed(1));
   }, [slide.id, text, vp.w, vp.h, fonts]);

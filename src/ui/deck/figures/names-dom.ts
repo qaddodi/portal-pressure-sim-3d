@@ -528,8 +528,56 @@ function stayOnPaper(svg: Element, figMm: number, pageWords: string, cut: Cut = 
   const vb = viewBoxOf(svg);
   if (!vb || !(figMm > 0) || !nameEls(svg).length) return;
   const unit = figMm / vb.w;
+  const pre = new Map(nameEls(svg).map((g) => [g, parseName(g.getAttribute('data-name'))] as const));
   printType(svg, unit);
+  standOffMarks(svg, pre, MARK_SHARE * (picOf(svg, vb)?.w ?? vb.w));
+  standOffNames(svg, pre, picOf(svg, vb)?.w ?? vb.w);
   clearNames(svg, picOf(svg, vb), pageWords, cutRoom(roomOf(vb, picOf(svg, vb), unit), cut, unit));
+}
+
+/** A name grown onto a bracket it stood clear of is slid back off it, so the placing does not send it away (prehepatic Fig. 4). */
+function standOffMarks(svg: Element, pre: ReadonlyMap<Element, NameBox | null>, limit: number): void {
+  const marks = markBoxes(svg, new Set(marksOf(svg).leads.map((l) => l.el)), limit);
+  const hit = (a: NameBox, m: NameBox): boolean => a.x < m.x + m.w + MARK_AIR && m.x < a.x + a.w + MARK_AIR && a.y < m.y + m.h + MARK_AIR && m.y < a.y + a.h + MARK_AIR;
+  for (const g of nameEls(svg)) {
+    const was = pre.get(g), now = parseName(g.getAttribute('data-name'));
+    if (!was || !now) continue;
+    for (const m of marks) {
+      if (!hit(now, m) || hit(was, m)) continue;
+      const right = was.x + was.w / 2 > m.x + m.w / 2, dx = right ? m.x + m.w + MARK_AIR - now.x : -(now.x + now.w + MARK_AIR - m.x);
+      shift(g, dx, 0);
+      g.setAttribute('data-name', boxAttr({ ...now, x: now.x + dx }));
+      break;
+    }
+  }
+}
+
+/** Two pointless names that grew into each other are slid apart by half what they lack, before the placing (Fig. 4 FHVP, WHVP). */
+function standOffNames(svg: Element, pre: ReadonlyMap<Element, NameBox | null>, picW: number): void {
+  const gs = nameEls(svg), wide = (b: NameBox): NameBox => ({ ...b, w: b.w * (1 + WIDTH_SLACK) });
+  const gap = (a: NameBox, b: NameBox): { x: number; y: number } => {
+    const p = nameAir(a, b, picW);
+    return { x: Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) + p, y: Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) + p };
+  };
+  for (let pass = 0; pass < gs.length; pass++) {
+    let moved = false;
+    for (let i = 0; i < gs.length; i++) for (let j = i + 1; j < gs.length; j++) {
+      const wa = pre.get(gs[i]!), wb = pre.get(gs[j]!), a = parseName(gs[i]!.getAttribute('data-name')), b = parseName(gs[j]!.getAttribute('data-name'));
+      if (!wa || !wb || !a || !b || anchorOf(gs[i]!) || anchorOf(gs[j]!)) continue;
+      const was = gap(wide(wa), wide(wb)), now = gap(wide(a), wide(b));
+      if (now.x <= 0 || now.y <= 0 || (was.x > 0 && was.y > 0)) continue;
+      const alongY = now.y <= now.x, d = alongY ? now.y : now.x, sgn = (alongY ? a.y + a.h / 2 <= b.y + b.h / 2 : a.x + a.w / 2 <= b.x + b.w / 2) ? -1 : 1;
+      const mv = (g: Element, n: NameBox, k: number): void => {
+        const dx = alongY ? 0 : k, dy = alongY ? k : 0;
+        shift(g, dx, dy);
+        g.setAttribute('data-name', boxAttr({ ...n, x: n.x + dx, y: n.y + dy }));
+      };
+      mv(gs[i]!, a, (sgn * d) / 2);
+      mv(gs[j]!, b, (-sgn * d) / 2);
+      moved = true;
+    }
+    if (!moved) break;
+  }
 }
 
 /** How far a figure's drawing runs past the type area at each side, mm (a bled figure, notes-wrap.ts bleedOf): its names are kept inside the type area, only the drawing bleeds. */
@@ -691,6 +739,8 @@ export const FAR_INK_LINES = 4, AWAY_LINES = 5, RELIEF = [0.25, 0.5, 0.75] as co
  *  HOME_INK a stroke cell's cost in lines. */
 /** A stroke the app drew that is smaller than this share of the figure's width, and no leader, is a mark names keep off (MARK_AIR: how close). */
 export const MARK_SHARE = 0.12, MARK_AIR = 1;
+/** How near a bracket, in a name's lines, a name is its reading. */
+export const BESIDE_LINES = 0.5;
 /** A name nearer another name's point than its own is set again within OWN_LINES of its lines of its own point (settleMeets), where no point is nearer than OWN_RATIO of its own's distance. */
 export const OWN_LINES = 5, OWN_RATIO = 1, OWN_INK = 0.01, TWO_COST = 0.5;
 /** How close (in strong-ink cells) a name's words may come to a vessel, and how far (in its lines) it is moved from one (settleMeets). */
@@ -1139,8 +1189,10 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
       }
       return n;
     };
+    // (a name right beside a bracket is its reading: never moved off vessels, it would stand apart from it)
+    const besideMark = (r: NameBox): boolean => strokesOff.some((m) => r.y < m.y + m.h && m.y < r.y + r.h && r.x < m.x + m.w + BESIDE_LINES * LINE_PITCH * r.f && m.x < r.x + r.w);
     const over = boxes.map((b, i) => [i, strokes(b) + (strokesOff.length && onMark(b) ? STROKE_CELLS : 0)] as const)
-      .filter(([i, n]) => n >= STROKE_CELLS && !off.has(i) && (!bare || onMark(boxes[i]!))).sort((p, q) => q[1] - p[1]);
+      .filter(([i, n]) => n >= STROKE_CELLS && !off.has(i) && !besideMark(boxes[i]!) && (!bare || onMark(boxes[i]!))).sort((p, q) => q[1] - p[1]);
     // (a name stands on the structure it names within AWAY_LINES of its point: it stays there; only one further off, on a stroke that is not its own, is moved on)
     const awayFromPoint = (i: number): boolean => !!anchors[i] && !organCaption(gs[i]!) && gapTo(anchors[i]!, boxes[i]!) >= AWAY_LINES * LINE_PITCH * boxes[i]!.f;
     const relieved = new Set<number>();

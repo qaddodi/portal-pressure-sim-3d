@@ -20,7 +20,7 @@ test('a press is answered by the live engine while the answer worked out ahead i
     const deck = await loadBuiltin(d.id);
     if (!deck) continue;
     for (const s of deck.slides) for (const o of s.controls?.compare?.opts ?? []) {
-      if (o.how === 'lens' || o.how === 'unit' || o.gate || o.tool || o.own || o.how === 'state' && !o.preset) continue;
+      if (o.how === 'lens' || o.how === 'unit' || o.how === 'stain' || o.gate || o.tool || o.own || o.how === 'state' && !o.preset) continue;
       const cache = new Map<string, Promise<Picked>>(), ctx: { slideKey: string; press?: boolean } = { slideKey: `${deck.id}/${s.id}` };
       void variantStateOf(stuck, cache, ctx, o as CompareOpt, own, undefined);   // (warmed on the second engine, never arrives)
       const got: Picked | null | 'waited' = await Promise.race([

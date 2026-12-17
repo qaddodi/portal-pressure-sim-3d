@@ -41,6 +41,7 @@ export const CHOICE_NOUNS: Readonly<Record<string, string>> = {
   'recompensation/ascites': 'Drug',
   'recompensation/path-stopcarv': 'Drug',
   'sites/cardiac': 'Right heart',
+  'sites/sin': 'Stain',
   'sites/steps': 'Cause',
   'ten-years/ascites': 'Drug',
   'tipping/stable': 'Timing',

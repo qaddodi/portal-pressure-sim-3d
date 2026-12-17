@@ -7,8 +7,25 @@ import type { CopiedDeck } from './hp/types.ts';
 /** The slides, by deck and id, that show the lobule under the trichrome stain. */
 const STAINED: Readonly<Record<string, readonly string[]>> = { stiffness: ['fibrosis-lobule'], masld: ['regress-lobule'] };
 
+/** Cirrhosis lobule slides with no row of their own get a Gross / Trichrome row, the presenter's pick (his word on the printed Sites Fig. 8, 17 Dec 2026).
+ *  The notes print one figure for each button, so both stains print side by side. */
+const STAIN_CHOICE: Readonly<Record<string, readonly string[]>> = { sites: ['sin'] };
+const CHOICE_ROW = [{ label: 'Gross', stain: 'gross', own: true }, { label: 'Trichrome', stain: 'trichrome' }] as const;
+
 /** The deck with the stain turned on for its slides in STAINED (a copy; a slide that already names layers keeps them and gains the stain). */
 export function amendStain(c: CopiedDeck): CopiedDeck {
+  const pick = STAIN_CHOICE[c.id];
+  if (pick) {
+    const known = new Set(c.slides.map((s) => s.id));
+    for (const id of pick) if (!known.has(id)) throw new Error(`a stain choice is asked for "${c.id}/${id}", and the deck has no such slide`);
+    c = { ...c, slides: c.slides.map((s) => {
+      if (!pick.includes(s.id)) return s;
+      const had = Array.isArray(s.compare) ? (s.compare as { stain?: unknown }[]) : null;
+      if (had?.length && had.every((o) => o.stain)) return s;   // (laid on twice: the deck may be loaded through the overlay already)
+      if (s.compare) throw new Error(`"${c.id}/${s.id}" has a row of buttons already, so it cannot take the stain choice`);
+      return { ...s, compare: CHOICE_ROW.map((o) => ({ ...o })) };
+    }) };
+  }
   const ids = STAINED[c.id];
   if (!ids) return c;
   const known = new Set(c.slides.map((s) => s.id));

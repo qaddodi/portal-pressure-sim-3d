@@ -247,7 +247,7 @@ test('a compare panel that is not the slide\'s own case says so in its caption, 
       const opt = s.controls!.compare!.opts[st.k]!;
       // (the ask carries what the state says; the own button, a lens and a unit are the slide's own case looked at: no mark)
       assert.equal(a.button!.other ?? null, st.other, `${id}/${a.slide}/${st.label}: the ask carries the button's mark`);
-      if (st.own || opt.how === 'lens' || opt.how === 'unit') { assert.equal(st.other, null, `${id}/${a.slide}/${st.label}: the slide's own case needs no mark`); own++; continue; }
+      if (st.own || opt.how === 'lens' || opt.how === 'unit' || opt.how === 'stain') { assert.equal(st.other, null, `${id}/${a.slide}/${st.label}: the slide's own case needs no mark`); own++; continue; }
       if (opt.preset || opt.patient) assert.equal(st.other, 'patient', `${id}/${a.slide}/${st.label}: a patient of its own says so`);
       else assert.equal(st.other, null, `${id}/${a.slide}/${st.label}: the same patient with another thing done is named by its own words, not marked as another patient`);
       if (st.other) {

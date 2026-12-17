@@ -40,3 +40,20 @@ test('the slides that name the stain are the trichrome teaching slides, each in 
     assert.ok(readiness(s as never).wired, `${k} plays whole`);
   }
 });
+
+test('Sites Cirrhosis carries a Gross / Trichrome stain row (17 Dec 2026): the presenter picks, the model is left alone, the notes print one figure for each', async () => {
+  const sites = withOverlay((await loadSource('sites')) as never), twice = withOverlay(sites);
+  const slide = (d: CopiedDeck) => d.slides.find((s) => s.id === 'sin')!;
+  assert.deepEqual(slide(twice).compare, slide(sites).compare, 'laid on twice, the row is laid once');
+  const { controlsOf, howOf } = await import('../src/decks/controls.ts');
+  const c = controlsOf(slide(sites))!.compare!;
+  assert.deepEqual(c.opts.map((o) => [o.label, o.how, o.stain, !!o.own]), [['Gross', 'stain', 'gross', true], ['Trichrome', 'stain', 'trichrome', false]]);
+  assert.equal(c.noun, 'Stain');
+  assert.equal(howOf(slide(sites).compare as never, 1), 'stain');
+  const { movesModel } = await import('../src/ui/talk/controls-run.ts');
+  assert.ok(c.opts.every((o) => !movesModel(o)), 'a stain button never moves the model');
+  assert.ok(!layersOf(slide(sites)).includes('trichrome'), 'the slide itself opens unstained: the pick is the presenter\'s');
+  const { buttonStates } = await import('../src/ui/deck/figures/states.ts');
+  const st = buttonStates({ controls: controlsOf(slide(sites)), scene: undefined } as never)!;
+  assert.deepEqual(st.map((b) => [b.label, b.own, b.other]), [['Gross', true, null], ['Trichrome', false, null]], 'two figures print, both the same patient');
+});
