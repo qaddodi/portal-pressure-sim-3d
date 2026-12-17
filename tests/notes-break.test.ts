@@ -55,3 +55,27 @@ test('beside a plate the words fill by the same rule: a long sentence no longer 
   assert.ok(first.length >= LINES_CHARS && first.length <= 290, `kept ${first.length}`);
   assert.equal(`${first} ${rest[0]!.textContent}`, words);
 });
+
+// A heading's key line breaks between words at a column's foot (leadBreak), the two halves keep their inline marks and together give the line back.
+class Nd {
+  nodeType: number; nodeValue: string | null; childNodes: Nd[]; parent: Nd | null = null;
+  constructor(nodeType: number, nodeValue: string | null, childNodes: Nd[] = []) { this.nodeType = nodeType; this.nodeValue = nodeValue; this.childNodes = childNodes; for (const c of childNodes) c.parent = this; }
+  get textContent(): string { return this.nodeType === 3 ? this.nodeValue ?? '' : this.childNodes.map((c) => c.textContent).join(''); }
+  cloneNode(deep: boolean): Nd { return new Nd(this.nodeType, this.nodeValue, deep ? this.childNodes.map((c) => c.cloneNode(true)) : []); }
+  append(n: Nd): void { this.childNodes.push(n); n.parent = this; }
+}
+const txt = (s: string): Nd => new Nd(3, s);
+
+test('the key line broken in two keeps its bold words and gives the line back', async () => {
+  const { textSlice } = await import('../src/ui/deck/notes-pages.ts');
+  const p = new Nd(1, null, [txt('In this patient the HVPG is '), new Nd(1, null, [txt('11 mmHg')]), txt(' (≥10 mmHg): clinically significant portal hypertension.')]);
+  const whole = p.textContent;
+  for (const at of [10, 28, 30, 36, whole.length - 5]) {
+    const a = textSlice(p as never, 0, at) as unknown as Nd, b = textSlice(p as never, at, whole.length) as unknown as Nd;
+    assert.equal(a.textContent + b.textContent, whole, `cut at ${at}`);
+    assert.equal(a.textContent, whole.slice(0, at));
+    assert.ok(a.childNodes.every((c) => c.textContent.length > 0) && b.childNodes.every((c) => c.textContent.length > 0), `no empty node left at ${at}`);
+  }
+  const b = textSlice(p as never, 35, whole.length) as unknown as Nd;
+  assert.equal(b.childNodes[0]!.nodeType, 3, 'the bold run ended before the cut, so only plain text is left');
+});
