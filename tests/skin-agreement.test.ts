@@ -24,6 +24,7 @@ import { waistNarrow, waistSigma } from '../src/scene/disease/clamps.ts';
 import type { SkinMesh } from '../src/scene/vessels/skin/types.ts';
 import { Group, type Object3D } from 'three';
 import type { VesselObject } from '../src/scene/vessels/vessel-object.ts';
+import { exactSkins } from './skins-exact.ts';
 
 const RADIAL = TUBE_RADIAL;
 const SWELLS = [0.6, 1, 1.4] as const;
@@ -35,7 +36,7 @@ function built(): { scene: CelScene; set: SkinSet; draws: Rec[]; was: boolean } 
   const scene = new CelScene();
   const draws: Rec[] = [];
   const parent = new Group();
-  const set = new SkinSet({
+  const set = new SkinSet({ baked: exactSkins,
     vessel: (id) => scene.vesselObject(id), stateOf: () => undefined,
     make: (mesh) => { const got: Rec['got'] = []; const d: Rec = { mesh, got, object: new Group(), setArm(i, _f, _h, _l, _c, narrow) { got.push({ i, narrow }); }, setArc() {}, setPres() {}, setArmCopy() {}, setTransparent() {}, dispose() {} }; draws.push(d); return d; },
     add: (o: Object3D) => parent.add(o), remove: (o: Object3D) => parent.remove(o), warn: () => {},

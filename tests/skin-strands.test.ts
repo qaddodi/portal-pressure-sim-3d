@@ -20,6 +20,7 @@ import { sdUnion, skinKOf, type Capsule } from '../src/scene/vessels/skin/sdf.ts
 import type { ArmAxis } from '../src/scene/vessels/skin/skin-object.ts';
 import type { SkinMesh } from '../src/scene/vessels/skin/types.ts';
 import { FAR_PLACED } from './skin-names-lib.ts';
+import { exactSkins } from './skins-exact.ts';
 
 /** The braid roots (`id:end`): the ends where the strands leave a node as one bundle, worked out from the braids themselves (braid-arm.ts braidRootEnds), and the node each lands on, which is the network's own `from`/`to` (they follow the engine's junction table). */
 const BRAIDS = ['C1a', 'C2', 'C4', 'C7', 'C8'];
@@ -71,7 +72,7 @@ function built() {
   const was = smoothJoinsOn(); setSmoothJoins(true);
   const scene = new CelScene({ joins: 'old' });
   const draws: SkinObject[] = [], axes = new Map<SkinObject, readonly ArmAxis[]>(), parent = new Group(), warnings: string[] = [];
-  const set = new SkinSet({
+  const set = new SkinSet({ baked: exactSkins,
     vessel: (id) => scene.vesselObject(id), stateOf: () => undefined,
     make: (mesh, ax, arms) => { const d = new SkinObject(mesh, arms[0]!, ax, arms); draws.push(d); axes.set(d, ax); return d; },
     add: (o: Object3D) => parent.add(o), remove: (o: Object3D) => parent.remove(o), warn: (m) => warnings.push(m),

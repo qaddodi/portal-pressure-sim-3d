@@ -12,18 +12,13 @@
 // union calls lumen has no unpainted pixel; and the old rule (`oldPres`) does leave them at the SVC's epigastric landing, so the test bites.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createCore } from '../src/engine/hales/host/worker-core.js';
 import { collateralOpen } from '../src/scene/vessels/network.ts';
 import { ROUTE_ARMS } from '../src/scene/vessels/skin/arm-keep.ts';
 import { gateSkins } from './skin-gate-lib.ts';
 import { closeCamera, rasterLive, swellOf } from './skin-live-lib.ts';
+import { presetFrame } from './preset-frame.ts';
 
-async function frameOf(preset: string): Promise<{ D: ArrayLike<number>; Q: ArrayLike<number>; Qf: ArrayLike<number> }> {
-  const out: { type: string }[] = [], core = createCore((m: { type: string }) => out.push(m));
-  await core.handle({ type: 'init' }); await core.handle({ type: 'preset', id: preset, reqId: 1 });
-  core.dispose();
-  return out.filter((m) => m.type === 'frame').at(-1) as never;
-}
+const frameOf = presetFrame;
 
 test('an arm that is not there leaves no hole in its host, seen from either side: every skin with such an arm, the arm left out', async () => {
   const g = gateSkins();

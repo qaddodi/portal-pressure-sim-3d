@@ -16,6 +16,7 @@ import { MIN_STUB_R } from '../src/scene/vessels/skin/cuts.ts';
 import { centrelineOf } from '../src/scene/vessels/centreline.ts';
 import { sdArm, sdUnion, smin, type Capsule } from '../src/scene/vessels/skin/sdf.ts';
 import type { SkinMesh } from '../src/scene/vessels/skin/types.ts';
+import { exactSkins } from './skins-exact.ts';
 
 type V3 = [number, number, number];
 /** An arm that leaves the node (the origin) along `dir`: its heading line starts 0.1 from the node, its seam is 0.2 out, its far point 0.6; radius r (rest, no taper). */
@@ -104,7 +105,7 @@ function built(): { scene: CelScene; set: SkinSet; draws: SkinObject[]; axes: Ma
   const was = smoothJoinsOn(); setSmoothJoins(true);
   const scene = new CelScene({ joins: 'old' });
   const draws: SkinObject[] = [], axes = new Map<SkinObject, readonly ArmAxis[]>(), parent = new Group();
-  const set = new SkinSet({
+  const set = new SkinSet({ baked: exactSkins,
     vessel: (id) => scene.vesselObject(id), stateOf: () => undefined,
     make: (mesh, ax, arms) => { const d = new SkinObject(mesh, arms[0]!, ax, arms); draws.push(d); axes.set(d, ax); return d; },
     add: (o: Object3D) => parent.add(o), remove: (o: Object3D) => parent.remove(o), warn: () => {},

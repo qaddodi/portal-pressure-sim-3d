@@ -14,6 +14,7 @@ const KINDS: Record<string, new (b: ArrayBuffer) => unknown> = { Float32Array, F
 /** The value as text: typed arrays as their bytes, a number JSON cannot hold (NaN, the infinities, -0) by name. */
 export function encode(value: unknown): string {
   return JSON.stringify(value, (_k, v) => {
+    if (v === undefined) return { $u: 1 };
     if (ArrayBuffer.isView(v) && !(v instanceof DataView)) return { $t: v.constructor.name, b: Buffer.from(v.buffer, v.byteOffset, v.byteLength).toString('base64') };
     if (typeof v === 'number' && (!Number.isFinite(v) || Object.is(v, -0))) return { $n: Object.is(v, -0) ? '-0' : String(v) };
     if (Array.isArray(v) && Object.keys(v).length !== v.length) return { $s: v.length, e: Object.entries(v) };   // (a sparse array: the holes stay holes)
@@ -21,14 +22,19 @@ export function encode(value: unknown): string {
   });
 }
 export function decode<T>(text: string): T {
-  return JSON.parse(text, (_k, v) => {
-    if (v && typeof v === 'object') {
-      if (typeof v.$t === 'string' && typeof v.b === 'string' && KINDS[v.$t]) { const b = Buffer.from(v.b, 'base64'); return new KINDS[v.$t]!(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer); }
-      if (typeof v.$n === 'string' && Object.keys(v).length === 1) return v.$n === '-0' ? -0 : Number(v.$n);
-      if (typeof v.$s === 'number' && Array.isArray(v.e)) { const a: unknown[] = new Array(v.$s); for (const [k, x] of v.e) a[Number(k)] = x; return a; }
-    }
-    return v;
-  }) as T;
+  const walk = (v: any): any => {
+    if (!v || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(walk);
+    if (typeof v.$t === 'string' && typeof v.b === 'string' && KINDS[v.$t]) { const b = Buffer.from(v.b, 'base64'); return new KINDS[v.$t]!(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer); }
+    const keys = Object.keys(v);
+    if (keys.length === 1 && v.$u === 1) return undefined;
+    if (keys.length === 1 && typeof v.$n === 'string') return v.$n === '-0' ? -0 : Number(v.$n);
+    if (typeof v.$s === 'number' && Array.isArray(v.e)) { const a: unknown[] = new Array(v.$s); for (const [k, x] of v.e) a[Number(k)] = walk(x); return a; }
+    const o: Record<string, unknown> = {};
+    for (const k of keys) o[k] = walk(v[k]);
+    return o;
+  };
+  return walk(JSON.parse(text)) as T;
 }
 
 const dir = (): string => {

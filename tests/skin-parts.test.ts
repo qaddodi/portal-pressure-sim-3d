@@ -5,7 +5,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Group, type Object3D } from 'three';
-import { createCore } from '../src/engine/hales/host/worker-core.js';
 import { CelScene } from '../src/scene/scene.ts';
 import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts';
 import { SkinSet } from '../src/scene/vessels/skin/skin-set.ts';
@@ -14,16 +13,13 @@ import { partKey, partOf, partSets, plainOf } from '../src/scene/vessels/skin/pl
 import { NETWORK } from '../src/scene/vessels/network.ts';
 import { GROWER_KINDS } from '../src/scene/vessels/skin/inventory.ts';
 import { gateSkins } from './skin-gate-lib.ts';
+import { exactSkins } from './skins-exact.ts';
 import { closeCamera, rasterLive } from './skin-live-lib.ts';
 import { drawnSkins, offUnion } from './skin-parts-lib.ts';
 import { expectedPartKeys, partKeyOf, skinKeysWithArm, PART_FOLDED } from './skin-names-lib.ts';
+import { presetFrame } from './preset-frame.ts';
 
-async function frameOf(preset: string): Promise<{ D: ArrayLike<number>; Q: ArrayLike<number>; Qf: ArrayLike<number> }> {
-  const out: { type: string }[] = [], core = createCore((m: { type: string }) => out.push(m));
-  await core.handle({ type: 'init' }); await core.handle({ type: 'preset', id: preset, reqId: 1 });
-  core.dispose();
-  return out.filter((m) => m.type === 'frame').at(-1) as never;
-}
+const frameOf = presetFrame;
 // (the skins are named by what they hold, never by a typed key: the lower cava's skin is the one that has the portocaval shunt and the lumbar vein as arms (a cluster of the table's take-offs, `IVCI+IVC_M+IVC_C+IVC_P`), the azygos's the one with the varices' C1b,
 //  which has one grower since Plan 16D: the lumbar vein runs on into the arch's start, tests/azygos-origin.test.ts)
 const keyWith = (g: { skins: readonly { node: string; mesh: { junction: { arms: readonly { vesselId: string }[] } } }[] }, id: string): string => skinKeysWithArm(g.skins as never, id)[0]!;
@@ -91,6 +87,7 @@ function body(open: readonly string[], fade: Record<string, number> = {}) {
     vessel: (id) => scene.vesselObject(id), stateOf: () => undefined,
     make: (mesh, axes, arms) => { const d = new SkinObject(mesh, arms[0]!, axes, arms); draws.push(d); return d; },
     add: (o: Object3D) => parent.add(o), remove: (o: Object3D) => parent.remove(o), warn: () => {},
+    baked: exactSkins,
   });
   set.build(2);
   const presence = (scene as unknown as { presence: { set(id: string, goal: 'shown' | 'hidden', instant: boolean): void } }).presence;

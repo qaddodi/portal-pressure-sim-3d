@@ -10,6 +10,9 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { memo } from './disk-memo.ts';
 import { createGlslang } from 'glslang-wasm';
 import { loadAllPrograms } from './gl-all-programs.ts';
 import { type Program, ES3_FLOOR, assemble, budget, declarations, THREE_FRAGMENT_NAMES, THREE_VERTEX_NAMES } from '../src/debug/gl-programs.ts';
@@ -30,6 +33,7 @@ const { programs, auto } = await loadAllPrograms();
 // same type) is checked here, because glslang-wasm cannot link two stages as the `glslangValidator -l` command did.
 const glslang = await createGlslang();
 const SKIP = false;
+const parserVersion = (createRequire(import.meta.url)('@shaderfrog/glsl-parser/package.json') as { version: string }).version;
 
 /** The `out` (vertex) or `in` (fragment) varyings of one stage's text as name -> type; layout and precision qualifiers are dropped. */
 function varyings(glsl: string, dir: 'in' | 'out'): Map<string, string> {
@@ -86,9 +90,8 @@ test('glslang refuses a name three.js already declares for a ShaderMaterial, a t
   assert.ok((await compile('#version 300 es\nvoid main() { gl_Position = vec4(0.0); }', '#version 300 es\nuniform sampler2D t; out vec4 o; void main() { o = texture(t, vec2(0.0)); }')).length > 0, 'a fragment shader with no float precision');
 });
 
-// Plan 28: the lobule plate sampled `mapCB` and never declared it; the device refused the program and the whole tissue vanished. A syntax parse cannot see that and glslang is not
-// installed in the cloud, so this one always runs: every name a program uses resolves to a declaration (scope chain), a GLSL builtin or three.js' prefix, and every sampler call names a declared sampler.
-test('every name every program uses is declared, and every texture call names a declared sampler (no glslang needed)', () => {
+/** Every program's undeclared names, bad sampler calls and use-before-declaration findings, as the lines the test prints. */
+function declaredFaults(): string[] {
   const bad: string[] = [];
   for (const p of programs) for (const stage of ['vertex', 'fragment'] as const) {
     const glsl = stage === 'vertex' ? p.vertexGlsl : p.fragmentGlsl;
@@ -97,6 +100,15 @@ test('every name every program uses is declared, and every texture call names a 
     for (const n of badSamplers(glsl)) bad.push(`${p.name} (${stage}): a texture call samples ${n}, which is no declared sampler`);
     for (const u of usedBeforeDeclared(glsl)) bad.push(`${p.name} (${stage}): ${u} is used above the line that declares it (a chunk injected before the declaration it needs)`);
   }
+  return bad;
+}
+
+// Plan 28: the lobule plate sampled `mapCB` and never declared it; the device refused the program and the whole tissue vanished. A syntax parse cannot see that and glslang is not
+// installed in the cloud, so this one always runs: every name a program uses resolves to a declaration (scope chain), a GLSL builtin or three.js' prefix, and every sampler call names a declared sampler.
+test('every name every program uses is declared, and every texture call names a declared sampler (no glslang needed)', () => {
+  // The parse is the slow part (about 0.5 s a program text): its verdict is kept on disk, keyed on every program's text, the checks' code and the parser's version.
+  const salt = createHash('sha256').update(JSON.stringify([programs.map((p) => [p.name, p.kind, p.vertexGlsl, p.fragmentGlsl]), parserVersion])).digest('hex');
+  const bad = memo('glsl-declared', ['tests/gl-undeclared.ts'], () => declaredFaults(), salt);
   assert.deepEqual(bad, [], 'a real GPU refuses the program, and everything drawn with it is missing');
   assert.ok(programs.length > 40, `${programs.length} programs checked`);
   assert.ok(programs.some((p) => p.name === 'lobule plate'), 'the lobule plate is among them (it is mounted only with the lobule view, so the registry gives it by hand)');
