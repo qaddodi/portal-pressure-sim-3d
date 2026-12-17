@@ -1755,7 +1755,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           // 14 Dec pm: the table that did not fit ended the sheet over a column half blank, hvpg p12, where-resistance p10))
           let n = 1;
           while (queue[n] && queue[n]!.from === u.from && queue[n]!.el.matches('p.src')) n++;
-          if (queue[n] && ahead(queue[n]!, u)) { floated.push(...queue.splice(0, n)); continue; }
+          if (queue[n] && ahead(queue[n]!, u)) {
+            floated.push(...queue.splice(0, n));
+            // (where this column holds only the charts that waited for its head, the words that run ahead fill the column before it first, under the words above them, as they would
+            // have run on past the waiting chart (runAhead) (core 12 review, 17 Dec, kind C: next-bleed p8, 102 mm blank under the summary's words, the endoscopic view at the head of
+            // the column beside, the review questions after it and the table overleaf))
+            const prev = col.previousElementSibling as HTMLElement | null, mine = placed.filter((x) => within(x.el, col));
+            if (prev && prev.children.length && mine.length && mine.every(floats) && !overCol(prev)) col = prev;
+            continue;
+          }
           break;
         }
       }
