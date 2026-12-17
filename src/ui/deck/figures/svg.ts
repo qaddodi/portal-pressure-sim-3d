@@ -405,7 +405,8 @@ export function figureSvg(f: FigureIn): string {
   const body = items.map((i, k) => (named.has(k) ? '' : itemSvg(isText(i) && i.rot ? stationsWhole([i], pressure)[0]! : i, f.stage, defs))).join('')
     + groups.map((g, gi) => {
       const box = [g.box.x, g.box.y, g.box.w, g.box.h, g.box.f].map(n).join(' '), marker = steps.has(gi) ? ' data-marker=""' : '';
-      return `<g data-name="${box}"${anchorAttr(g.of.map((k) => items[k]!), f.stage)}${marker}>${nameSvg(gi)}</g>`;
+      const rank = g.of.some((k) => { const i = items[k]!; return isText(i) && i.lab?.rank === 'quiet'; }) ? ' data-rank="quiet"' : '';
+      return `<g data-name="${box}"${anchorAttr(g.of.map((k) => items[k]!), f.stage)}${marker}${rank}>${nameSvg(gi)}</g>`;
     }).join('');
   const w = n(f.stage.w), h = n(f.stage.h);
   // (the wrap design: only the picture is masked, so the names over it stay real text; a mask laid on the whole figure would make a PDF of its names a picture)

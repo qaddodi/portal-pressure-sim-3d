@@ -36,7 +36,7 @@ import { chromeClaims } from '../labels/chrome-claims.ts';
 import { creditClaim } from '../labels/credit-claim.ts';
 import { calloutClaims } from '../labels/callout-claims.ts';
 import { capOf, buildSinusoidNames, namesFree, namesOn, placeOf, readingOf, readingsSig } from './captions.ts';
-import { type RNode, dotCss, regionClass, regionTree, treeKey } from './region.ts';
+import { type RNode, QUIET_KEYS, dotCss, regionClass, regionTree, treeKey } from './region.ts';
 import { U } from './view.ts';
 import { framePoint } from './portrait.ts';
 import { MARK_PX, calloutOf } from './legend.ts';
@@ -114,6 +114,7 @@ export function SinusoidCaptions() {
       const r = document.createElement('div');
       r.className = regionClass(id as NameKey);   // (2D's own caption: its stylesheet sets the type, the case and the colour)
       r.dataset.target = `sinusoid:${id}`;
+      if (QUIET_KEYS.includes(id as NameKey)) r.dataset.rank = 'quiet';
       root.appendChild(r);
       const lead = document.createElement('i'); lead.className = 'lb-lead'; root.appendChild(lead);
       // (no ring at the leader's end: 2D's paper-and-ink dot read as a white circle on the cell it names, mistaken for a nucleus, Mohammad 20 Nov 2026 "there is a white circle in it ... not

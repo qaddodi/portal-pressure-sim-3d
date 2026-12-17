@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readings } from '../src/scene/sinusoid/captions.ts';
-import { SENTENCE_KEYS, dotCss, regionClass, regionTree, treeKey } from '../src/scene/sinusoid/region.ts';
+import { QUIET_KEYS, SENTENCE_KEYS, dotCss, regionClass, regionTree, treeKey } from '../src/scene/sinusoid/region.ts';
 import { LEAD_LOOK } from '../src/scene/sinusoid/lead-look.copied.ts';
 import type { NameKey } from '../src/scene/sinusoid/names.ts';
 
@@ -67,4 +67,13 @@ test('the leader\'s dot is 2D\'s: radius 2.4 with a 1.3 ring on a halo of radius
   const names = readFileSync(new URL('../src/scene/sinusoid/names.css', import.meta.url), 'utf8');
   assert.match(names, /border: var\(--sv-dot-w\) solid var\(--text-2\)/);
   assert.match(names, /box-shadow: 0 0 0 var\(--sv-dot-halo\) var\(--lb-ring-fill\)/);
+});
+
+test('the accessory names (cells, bands, protein) rank under the pressures: medium weight and a quiet opacity, sparing exactly the readings\' names (owner, 17 Dec 2026)', () => {
+  const spared = (/\.sv-region:not\(:is\(([^)]*)\)\) \{ font-weight: 500; \}\n\.sv-region:not\(:is\(\1\)\) > \* \{ opacity: \.85; \}/.exec(css) ?? [])[1];
+  assert.deepEqual((spared ?? '').split(',').map((x) => x.trim().replace('.sv-region-', '')).sort(), ['fen', 'lymph', 'sin']);
+});
+
+test('the accessory names are exactly the ones that are not readings\' names or ends (QUIET_KEYS carries them to the printed notes)', () => {
+  assert.deepEqual([...QUIET_KEYS].sort(), [...KEYS, 'alb' as NameKey].filter((k) => !SENTENCE_KEYS.includes(k)).sort());
 });

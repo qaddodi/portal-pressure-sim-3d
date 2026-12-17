@@ -256,8 +256,8 @@ const inOrder = (kids: HTMLCollection): Element[] => paintOrder(Array.from(kids)
 /** An element and its subtree; a figure label that carries what the printed notes need (scene/labels/LabelLayer.tsx notesTags: the point it names, its reading whole) passes it to every
  *  text read under it, `lab` (page CSS px), so figures/svg.ts draws each leader to that point and prints the reading once rounded. */
 function visit(el: Element, c: Ctx, above: number, clips: ClipRect[], k: number, pclip: Clip | undefined): void {
-  const at = el.getAttribute('data-anchor'), whole = el.getAttribute('data-whole');
-  if (at == null && whole == null) { visitEl(el, c, above, clips, k, pclip); return; }
+  const at = el.getAttribute('data-anchor'), whole = el.getAttribute('data-whole'), quiet = el.getAttribute('data-rank') === 'quiet';
+  if (at == null && whole == null && !quiet) { visitEl(el, c, above, clips, k, pclip); return; }
   const start = c.out.length;
   visitEl(el, c, above, clips, k, pclip);
   // (the anchor stands on the label's root, from its box's corner; the whole reading on the number's own element, so the change line under it keeps its own number)
@@ -267,7 +267,8 @@ function visit(el: Element, c: Ctx, above: number, clips: ClipRect[], k: number,
     const it = c.out[i]!;
     if (it.k !== 'text') continue;
     const was = it.lab;
-    c.out[i] = { ...it, lab: { x: point?.x ?? was?.x ?? NaN, y: point?.y ?? was?.y ?? NaN, ...(whole ? { whole } : was?.whole ? { whole: was.whole } : {}) } };
+    const rank = quiet || was?.rank ? { rank: 'quiet' as const } : {};
+    c.out[i] = { ...it, lab: { x: point?.x ?? was?.x ?? NaN, y: point?.y ?? was?.y ?? NaN, ...(whole ? { whole } : was?.whole ? { whole: was.whole } : {}), ...rank } };
   }
 }
 function visitEl(el: Element, c: Ctx, above: number, clips: ClipRect[], k: number, pclip: Clip | undefined): void {
