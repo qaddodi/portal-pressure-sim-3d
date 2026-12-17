@@ -8,6 +8,8 @@ import { measure } from './measure.ts';
 
 /** The most a word is moved to clear another, in lines of its own size. */
 export const APART_LINES = 1.3;
+/** An x overlap under this many lines of the smaller word is a join (a subscript against its base), not a collision. */
+const JOIN_SLIVER = 0.25;
 /** A word's ink box (the one tests/helpers-chart-svg.ts wordBoxes reads: 0.72 of its size above the baseline, 0.2 below; a middle baseline 0.36 each side). Null for a word that has none to judge. */
 export function wordBox(s: TextShape): { x0: number; y0: number; x1: number; y1: number } | null {
   if (!s.s.trim() || s.rot || s.font === 'math' || (s.alpha != null && s.alpha <= 0) || !Number.isFinite(s.x) || !Number.isFinite(s.y)) return null;
@@ -38,6 +40,8 @@ export function apartWords(shapes: readonly Shape[], w: number, h: number, pad =
       const a = at[i]!, b = at[j]!;
       if (!meets(a.b, b.b, pad) || twin(a.s, b.s)) continue;
       const ox = Math.min(a.b.x1, b.b.x1) - Math.max(a.b.x0, b.b.x0) + 1, oy = Math.min(a.b.y1, b.b.y1) - Math.max(a.b.y0, b.b.y0) + 1;
+      // A sub- or superscript is set against its base letter's edge by design (P then c): a sliver of side-bearing is a join, not a collision.
+      if (ox < JOIN_SLIVER * Math.min(a.s.size, b.s.size)) continue;
       const reach = APART_LINES * b.s.size, bw = b.b.x1 - b.b.x0, bh = b.b.y1 - b.b.y0;
       const steps = [{ dx: 0, dy: -oy }, { dx: 0, dy: oy }, { dx: -ox, dy: 0 }, { dx: ox, dy: 0 }].filter((m) => Math.hypot(m.dx, m.dy) <= reach)
         .sort((p, q) => Math.hypot(p.dx, p.dy) - Math.hypot(q.dx, q.dy));

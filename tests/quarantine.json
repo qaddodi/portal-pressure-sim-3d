@@ -48,12 +48,6 @@
   "since": "2026-12-15",
   "expires": "2026-12-22"
  },
- "tests/notes-names-safari.test.ts": {
-  "owner": "Fix every figure's size and crop in notes (thread)",
-  "why": "'lobule-fig7 at 70 mm: \"Hepatic arteriole\" stands within two lines of where the app set it' (the one type scale test) fails at the integration branch tip ae4950fa3 with the bleed push's change absent (checked in a worktree); not traced yet.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
  "tests/notes-wrap.test.ts": {
   "owner": "Make printed notes publication-ready (thread)",
   "why": "Subtest 40 (review item 32: 'the heading follows the chart, beside it', line 754) is red at tip unrelated to the pocket card / QR removal push.",
