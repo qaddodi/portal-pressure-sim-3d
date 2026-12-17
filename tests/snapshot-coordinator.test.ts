@@ -259,3 +259,18 @@ test('act runs a step on the held page and makes no ticket: the page stays held 
   co.release(t);
   assert.equal(co.busy, false);
 });
+
+// A picture that drew while it was photographed names who asked for the frame (16 Dec: the Lobule's first visit was refused with no hint; it was the label layer laying its names out again for a late face)
+test('a draw during the screenshot names the askers since the ticket, when the host can say', async () => {
+  const f = fakeHost();
+  let asked: [string, number][] = [['scene', 40], ['labels-tests', 2]];
+  f.host.asked = () => asked;
+  const co = createCoordinator(f.host);
+  const t = await take(f, co);
+  f.h.drawn++;
+  asked = [['scene', 40], ['labels-tests', 2], ['labels-fonts', 1]];
+  assert.deepEqual(co.verify(t), { valid: false, reasons: ['the figure drew 1 more time(s) while it was photographed (asked by: labels-fonts +1)'] });
+  const g = fakeHost(), c2 = createCoordinator(g.host);   // (no host.asked: the reason is as it was)
+  const t2 = await take(g, c2); g.h.drawn++;
+  assert.deepEqual(c2.verify(t2), { valid: false, reasons: ['the figure drew 1 more time(s) while it was photographed'] });
+});

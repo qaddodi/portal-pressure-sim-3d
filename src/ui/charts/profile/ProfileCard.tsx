@@ -4,7 +4,8 @@ import { clock, DOM } from '../../../clock/frame.ts';
 import { Chart, type ChartCtx } from '../Chart.tsx';
 import { pendingFrame } from '../fit.ts';
 import type { ChartPainter } from '../painter.ts';
-import type { Frame } from '../scene.ts';
+import { fitHeight, type Frame } from '../scene.ts';
+import { FIT_BELOW } from '../fit-frame.ts';
 import { profileFrame, type CellOpts } from './frame.ts';
 import { ProfileMotion } from './glide.ts';
 import { tableH } from '../../layout/chart-box.ts';
@@ -91,9 +92,13 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     // (the box this layout gives the ladder, as 2D's CSS does; a cell of the six ladders has its own, and an explicit height wins)
     // (`base` is what the chart WANTS: the screen's table height (layout/card-size.ts; a phone on its side keeps 2D's own); `own` what its card's room gives it: held down to the room, never grown into what the words leave over)
     const vp = useUi.getState().vp, lay = layoutOf(vp.w, vp.h), side = isSideways(vp.w, vp.h);
-    const base0 = height ?? (cell ? undefined : tableH() ?? layoutHeight(c.w, f0, lay, side, pzhOf(vp))), base = base0 == null || height != null ? base0 : base0 + freed;
+    // (under the card's fit the chart is built at the screen's width, its words at their own size (fit-frame.ts): the lengths the card gives, and the 2D layout's height taken at the box's own width,
+    //  are in the box's own pixels, so times the fit; the picture keeps the room the fit gave it, never the type)
+    const k = c.fit && c.fit > 0 && c.fit < FIT_BELOW ? c.fit : 1, fh = (v: number | undefined) => (v === undefined ? v : fitHeight(v, c));
+    const table = fh(tableH() ?? layoutHeight(c.w / k, f0, lay, side, pzhOf(vp)));
+    const base0 = height != null ? fh(height) : (cell ? undefined : table), base = base0 == null || height != null ? base0 : base0 + fh(freed)!;
     const f = cell ? f0 : fitType(c.w, base, f0);   // (a wide card's chart sets its words larger, up to 18 px)
-    const own = height ?? (cell ? cell.h : heldToRoom(base, room, f));
+    const own = height != null ? fh(height) : (cell ? fh(cell.h) : heldToRoom(base, fh(room), f));
     // (readings not worked out yet: the empty box at the height the drawn chart takes, so the card is measured and locked at its full height, pendingFrame)
     // (height 0 asks for the chart's own height: the empty box stands at it too, so the card lands at its full height)
     const waitH = own === 0 ? heightFor(c.w, f, spans) : own ?? base ?? 0;

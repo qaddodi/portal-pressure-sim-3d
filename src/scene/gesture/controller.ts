@@ -9,7 +9,7 @@ import {
   FIT_K, IDENTITY, K_MAX, K_MIN, type Pt, type Rect, anchorAt, clamp, hardPan, homePan, limitK, panFor, restingView, sameView, softK, softPan, unsoftPan, zoomAbout,
 } from './view.ts';
 import { createWheelGlide, isPadWheel } from './wheel-glide.ts';
-import { TAP_SLOP_TOUCH, TAP_SLOP_MOUSE, DOUBLE_TAP_MS, DOUBLE_TAP_PX, HOLD_MS, claimPointer, releasePointer, isFinger, TURN_HOME_MS as HOME_AFTER_MS } from '../../shared/gesture.ts';
+import { TAP_SLOP_TOUCH, TAP_SLOP_MOUSE, DOUBLE_TAP_MS, DOUBLE_TAP_PX, HOLD_MS, claimPointer, releasePointer, capturePointer, isFinger, TURN_HOME_MS as HOME_AFTER_MS } from '../../shared/gesture.ts';
 import { clock } from '../../clock/frame.ts';
 /** The figure's name in the gesture table's claims: a finger it zooms with (the double tap's hold-and-slide, a pinch) is no other recogniser's (07 interactions I-09). */
 export const FIGURE_CLAIM = 'figure';
@@ -391,7 +391,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     pointers.set(ev.pointerId, [ev.clientX, ev.clientY]);
     fit = null;
     host.holdHand(); stopAnim(); stopFlick(); stopOrbitMomentum(); stopOrbitHome(); wheelGlide.cancel(); hand.begin(); env.clearTimer(settleT);
-    (el as GestureTarget).setPointerCapture?.(ev.pointerId);
+    capturePointer(el as GestureTarget, ev.pointerId);
     // The context menu is the pick's: a right press, a trackpad's two-finger click, and a Mac's Control-click (a left press with Control,
     // which Mac browsers also send as a context menu). It opens on the press itself, so a browser that is slow to send the contextmenu
     // event, or never sends it, cannot leave a right click doing nothing; the event that follows only keeps the browser's own menu away.

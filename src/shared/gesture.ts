@@ -182,18 +182,38 @@ export interface ScrubOpts {
   fingers?: 1 | 2;
 }
 
+/** Takes a pointer for `el` so its moves and its lift come to `el` wherever the finger goes (07 interactions INT-07: nine recognisers each wrote this, with and without the guard).
+ *  A pointer that is gone already (a lifted finger, a synthetic event) is not an error: its lift or cancel still comes.
+ *  The only place `setPointerCapture` is called (lint `pointer-capture-through-gesture`). */
+export function capturePointer(el: { setPointerCapture?(id: number): void } | null | undefined, id: number): void {
+  try { el?.setPointerCapture?.(id); } catch { /* (the pointer is gone: its up or cancel still comes) */ }
+}
+/** Gives a pointer back (`capturePointer`'s pair); nothing held is not an error. */
+export function uncapturePointer(el: { releasePointerCapture?(id: number): void } | null | undefined, id: number): void {
+  try { el?.releasePointerCapture?.(id); } catch { /* (no capture held) */ }
+}
+
+/** When a track's drag last let go (the event's time stamp, ms), for the click that lift sends. */
+let trackDragEnd = -1e9;
+/** Whether a click at `at` (its event's time stamp) is the one a track's drag let go with: it is not a tap, on the track or on whatever the card behind it is. */
+export const clickAfterTrackDrag = (at: number): boolean => at >= trackDragEnd && at - trackDragEnd < CLICK_SWALLOW_MS;
 /** Wires a track; returns the remover. `hands` is read at each event, so a component's latest handlers answer. */
 export function scrub(el: HTMLElement, hands: () => ScrubHands, opts: ScrubOpts = {}): () => void {
-  const held = new Set<number>(), most = opts.fingers ?? 1;
+  const held = new Set<number>(), most = opts.fingers ?? 1, from = new Map<number, [number, number]>();
   const down = (e: PointerEvent) => {
     if ((e.pointerType === 'mouse' && e.button !== 0) || held.has(e.pointerId) || held.size >= most) return;
     if (hands().down(e) === false) return;
     held.add(e.pointerId);
-    try { el.setPointerCapture(e.pointerId); } catch { /* (the pointer is gone already: its up or cancel still comes) */ }
+    from.set(e.pointerId, [e.clientX, e.clientY]);
+    capturePointer(el, e.pointerId);
   };
   const move = (e: PointerEvent) => { if (held.has(e.pointerId)) hands().move?.(e); else if (!held.size) hands().hover?.(e); };
   const end = (done: boolean) => (e: PointerEvent) => {
     if (!held.delete(e.pointerId)) return;   // (a lost capture after the let-go, or a pointer that was never this track's)
+    // a drag that went past a tap's slop leaves a click behind that is not a tap (a card reads it as a tap on its empty part: 07 interactions I-18)
+    const at = from.get(e.pointerId);
+    from.delete(e.pointerId);
+    if (at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > tapSlop(e.pointerType)) trackDragEnd = e.timeStamp;
     hands().up?.(e, done);
   };
   const up = end(true), cancel = end(false);

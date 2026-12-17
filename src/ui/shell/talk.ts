@@ -4,7 +4,7 @@ import { plateOf } from '../cards/card-window.ts';
 import { talkOn } from '../../state/deck.ts';
 import { useShell } from './store.ts';
 import { useUi } from '../ui-store.ts';
-import { displayLoad } from '../type-faces.ts';
+import { displayLoad, loadMaths, deckNeedsMaths } from '../type-faces.ts';
 import { cel } from '../../scene/api.ts';
 import { openById, cancelOpen, isAlias } from '../deck/deck-of.ts';
 import { W } from '../deck/words.ts';
@@ -40,9 +40,14 @@ const wait = (ms: number) => new Promise<void>((r) => clock.after(r, ms));
 /** A wait on the network (the fonts' files), in REAL time: the audit's speed mode must not shorten it (rule `race-page-time`). */
 const waitReal = (ms: number) => new Promise<void>((r) => clock.afterReal(r, ms));
 /** The slides' fonts, every subset they draw from, loaded under the start's cover (2D fontsIn): a subset is otherwise fetched on its first use and its words show in a stand-in first, then swap and change size. */
-const fontsIn = (): Promise<unknown> => (typeof document !== 'undefined' && document.fonts?.load
-  ? Promise.race([Promise.all(['400 16px Inter', '600 16px Inter', displayLoad(600, '32px')].map((f) => document.fonts.load(f, 'Aāαἀ').catch(() => undefined))), waitReal(1500)])
-  : Promise.resolve());
+const fontsIn = (deck: Deck): Promise<unknown> => {
+  if (typeof document === 'undefined' || !document.fonts?.load) return Promise.resolve();
+  const faces: Promise<unknown>[] = ['400 16px Inter', '600 16px Inter', displayLoad(600, '32px')].map((f) => document.fonts.load(f, 'Aāαἀ').catch(() => undefined));
+  // (STIX Two Math is not in the install list: a talk with an equation has it in under the cover, so no card is measured while it loads
+  // and its letters are never swapped in late; a talk with none never asks for it)
+  if (deckNeedsMaths(deck)) faces.push(loadMaths());
+  return Promise.race([Promise.all(faces), waitReal(1500)]);
+};
 
 /** A talk that is not there (a mistyped link, a session whose talk was deleted): the menu opens at Present, where the talks are, and says so,
  *  as a missing patient opens Patients (4 Dec review E-12). */
@@ -82,7 +87,7 @@ function show(deck: Deck, at: number, slideId: string | null, mine: number): voi
  *  up under it, and it fades away once the first slide has landed (the camera still, its cards in). */
 async function begin(deck: Deck, at: number, slideId: string | null, mine: number): Promise<void> {
   if (mine !== startGen) return;
-  await Promise.all([coverUp(deck.title), fontsIn()]);
+  await Promise.all([coverUp(deck.title), fontsIn(deck)]);
   if (mine !== startGen) return;
   mark('talk:cover-up');
   rememberFocus(typeof document !== 'undefined' ? document.activeElement : null, talkOn());   // (focus returns here when the talk ends: talk-focus.ts)

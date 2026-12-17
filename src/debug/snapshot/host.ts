@@ -119,6 +119,7 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
     now: () => clock.nowReal(),
     after: afterReal,
     draws: () => lookCapture.draws,
+    asked: () => clock.askedAll(),
     laps: lapsNow, lapsClear,
     // (the request's log begins as its first phase does: the talk's own load in `accept` is in it)
     mark: (line) => {

@@ -3,6 +3,7 @@
 // Debug only: a read of layout per call, never per frame (the recorder's sampler reads the same way, only while it is on).
 
 import { srOnlyStyle } from '../sr-only.ts';
+import { cardFontsLoaded } from '../../cards/card-fonts.ts';
 import { reducedOn } from '../../a11y/motion.ts';
 
 export interface RawText { role: 'kicker' | 'title' | 'body' | 'data' | 'other'; px: number; text: string; left: number; top: number; right: number; bottom: number }
@@ -147,7 +148,8 @@ export function collectDom(doc: Document = document, win: Window = window): RawD
   const strip = doc.querySelector<HTMLElement>('.dk-strip');
   const sb = strip?.getBoundingClientRect();
   return {
-    cards: collectCards(doc, win), readouts: collectReadouts(doc), labels: collectLabels(doc, win), cues: collectCues(doc), a11y: collectA11y(doc, win), fontsLoaded: !doc.fonts || doc.fonts.status === 'loaded',
+    cards: collectCards(doc, win), readouts: collectReadouts(doc), labels: collectLabels(doc, win), cues: collectCues(doc), a11y: collectA11y(doc, win), 
+    fontsLoaded: cardFontsLoaded(Array.from(doc.querySelectorAll('.dk-card')), doc.fonts),
     strip: strip && sb ? { x: r1(sb.left), y: r1(sb.top), w: r1(sb.width), h: r1(sb.height), opacity: num(win.getComputedStyle(strip).opacity) } : null,
   };
 }

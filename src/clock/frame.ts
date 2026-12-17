@@ -452,6 +452,8 @@ export function createClock(env: Env) {
     /** The frame rate for frames asked only by ambient motion (30 by default, 24 on a phone). Held and ordinary frames are never limited. */
     setAmbientFps(fps: number) { ambientMs = Number.isFinite(fps) && fps > 0 ? 1000 / fps : 1000 / AMBIENT_FPS; },
     get ambientFps() { return 1000 / ambientMs; },
+    /** Every asker's frame count since Reset, whole (`stats().askedBy` keeps the top 14): the snapshot names who asked for a frame it did not expect. */
+    askedAll(): [string, number][] { return [...askCounts]; },
     /**
      * Whether the frame now running (or the last one that ran) is for the 3D figure: the render phase draws it only then (clock/r3f.tsx).
      * False for a frame asked only by the page around it (`draws: 'dom'`).

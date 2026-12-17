@@ -4,7 +4,8 @@
 import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
-import { scaleFrame, type Frame, type Shape } from '../scene.ts';
+import type { Frame, Shape } from '../scene.ts';
+import { FIT_BELOW } from '../fit-frame.ts';
 import {
   helpersAt, isCardKind, PATHS, PILL_H, PILL_PAD, ROLE, TOKEN, chipsOf, drawCard, edgesOf, flat, flow, paperWidthOf, litOf, outcomeOf, pathLayout, pathWords, readParas, headOnlyOn, readingFor,
   type PathLayout, type PathOpts,
@@ -40,8 +41,8 @@ export function pathFrame(spec: PathSpec, c: ChartCtx): Frame {
     // it prints across both columns at its natural size, its words 9 pt, as large as the app's)
     return need > PAPER_FLOW_W ? { ...pathFrame(level, { ...c, w: need }), wide: need } : pathFrame(level, { ...c, w: PAPER_FLOW_W });
   }
-  // (the flowchart's words are 12 px at the least ON THE SCREEN: under the card's fit zoom they would shrink with it, so the chart is laid out at the screen's own width and scaled back up by 1 / fit)
-  if (c.fit && c.fit > 0 && c.fit < 0.99) { const o = spec.opts; return scaleFrame(pathFrame(o?.room ? { ...spec, opts: { ...o, room: o.room * c.fit, ...(o.formRoom ? { formRoom: o.formRoom * c.fit } : {}) } } : spec, { ...c, w: c.w * c.fit, fit: 1 }), 1 / c.fit); }
+  // (a fitted card is built at the screen's width by the chart host, so the words keep their size: fit-frame.ts; the room the card gives is in the box's own pixels, so times the fit)
+  if (c.fit && c.fit > 0 && c.fit < FIT_BELOW) { const o = spec.opts; if (o?.room) spec = { ...spec, opts: { ...o, room: o.room * c.fit, ...(o.formRoom ? { formRoom: o.formRoom * c.fit } : {}) } }; }
   const W = Math.max(200, c.w), of = spec.of, patient = spec.patient;
   const L = pathLayout(of, patient, W, spec.opts);
   const memo = new Map<string, Look>();

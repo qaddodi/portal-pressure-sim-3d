@@ -5,7 +5,7 @@ import type { Move } from '../deck/presenter-machine.ts';
 import { ownsTouch, axisStart, axisOf, axisEnd } from './swipe-own.ts';
 
 import { clock } from '../../clock/frame.ts';
-import { CLICK_SWALLOW_MS, claimedBy, isControl } from '../surface/gesture.ts';
+import { CLICK_SWALLOW_MS, claimedBy, isControl, capturePointer, uncapturePointer } from '../surface/gesture.ts';
 /** What the recogniser reads of a pointer event (a window's and a React card's both fit). */
 interface Pe { clientX: number; clientY: number; timeStamp: number; pointerId: number; pointerType: string; target: EventTarget | null; isPrimary?: boolean }
 
@@ -47,7 +47,7 @@ export function useCardDrag(o: Opts) {
   const opts = useRef(o); opts.current = o;
   const st = useRef<{ x: number; y: number; t: number; id: number; touch: boolean; on: boolean; card: boolean; veil: boolean; el: Element | null; pts: [number, number][]; cards: { els: HTMLElement[]; data: boolean }[]; f: Pt } | null>(null);
   const fns = useMemo(() => {
-    const drop = (g: NonNullable<typeof st.current>) => { try { g.el?.releasePointerCapture?.(g.id); } catch { /* (no capture held) */ } };
+    const drop = (g: NonNullable<typeof st.current>) => { uncapturePointer(g.el, g.id); };
     const down = (e: Pe) => {
       const t = e.target as Element | null, touch = e.pointerType !== 'mouse';
       if (touch ? ownsTouch(t) : isControl(t)) { st.current = null; return; }
@@ -62,7 +62,7 @@ export function useCardDrag(o: Opts) {
         if (claimedBy(g.id)) { st.current = null; return; }   // (the figure zooms with this finger: the gesture table's claims)
         if (axisOf(g.id, dx, dy) !== 'x' || !opts.current.can(dx)) return;
         g.on = true; if (opts.current.stays?.(dx)) g.cards = []; else { const keep = opts.current.keeps(dx); g.cards = opts.current.cards().filter((c) => !(c.data ? keep.data : keep.words)); }
-        try { g.el?.setPointerCapture?.(e.pointerId); } catch { /* (the touch is gone) */ }
+        capturePointer(g.el, e.pointerId);
       }
       g.pts.push([e.clientX, e.timeStamp]);
       while (g.pts.length > 2 && e.timeStamp - g.pts[0]![1] > 120) g.pts.shift();

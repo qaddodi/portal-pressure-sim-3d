@@ -20,6 +20,7 @@ import { wantWelds } from '../scene/lobule/weld-want.ts';
 import { clock } from '../clock/frame.ts';
 import { whenQuietOnce } from '../clock/idle.ts';
 import { stamp } from './timeline.ts';
+import { fontsAhead } from './fonts-ahead.ts';
 
 /** `load` (optional) fetches and reads in what `run` needs, and is awaited BEFORE the rung's slot (it touches no GL and builds nothing); `run` then does the rung's CPU or GL work inside the slot's own turn, with what `load` gave. */
 export interface Rung { id: string; load?: () => Promise<unknown>; run: (loaded?: unknown) => unknown }
@@ -69,8 +70,15 @@ export const COVER_RETRY_MS = 500;
 /** Never while the cover is up: the figure's first frame is what the person waits for, and a phone has one CPU to give it (a rung reading six instruments in and making a second WebGL context in the middle of the boot slowed the cover's lift: 22 Nov). */
 export const quietSlot: Slot = (go) => { const wait = (): void => { if (splashHeld()) clock.after(wait, COVER_RETRY_MS); else whenQuietOnce(go, { tag: 'ladder', maxWaitMs: 20000 }); }; wait(); };
 
+/** What the page starts a little after it loads: the preload ladder, and the page's faces read in once the cover is up
+ *  (fonts-ahead.ts: a network read, so it does not wait for a quiet slot). Parts are injectable for the test. */
+export function startWarm(o: { ladder?: () => Promise<unknown>; fonts?: () => Promise<unknown>; cover?: () => Promise<void> } = {}): Promise<unknown>[] {
+  const cover = o.cover ?? afterCover, fonts = o.fonts ?? (() => fontsAhead());
+  return [(o.ladder ?? runLadder)().then(() => stamp('instruments')), cover().then(() => fonts())];
+}
+
 export function warmLater(delayMs = 3000): void {
   if (typeof window === 'undefined') return;
-  const go = () => clock.after(() => { void runLadder().then(() => stamp('instruments')); }, delayMs);
+  const go = () => clock.after(() => { void startWarm(); }, delayMs);
   if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
 }
