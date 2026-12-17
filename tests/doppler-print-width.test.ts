@@ -13,7 +13,7 @@ import { keep } from '../src/ui/tests/doppler/print-gl.ts';
 import { dopplerPaperFrame } from '../src/ui/tests/doppler/print-frame.ts';
 import { dopplerFlow, type Tool } from '../src/ui/tests/doppler/print-build.ts';
 import { build, BOX_H } from '../src/ui/tests/doppler/print-build.ts';
-import { SPECTRUM_WIDTHS, PRINT_CHART_W, TALL_WIDTHS } from '../src/ui/deck/chart-widths.ts';
+import { SPECTRUM_WIDTHS, PRINT_CHART_W } from '../src/ui/deck/chart-widths.ts';
 import { paperPalette } from '../src/ui/charts/paper-ink.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { PAD_L, PAD_R } from '../src/ui/tests/doppler/copied/doppler-tables.copied.js';
@@ -24,8 +24,7 @@ const decks: Any[] = await Promise.all(SOURCE_IDS.map((id) => loadSource(id)));
 const pal = paperPalette(paletteOf('light'));
 
 test('a spectrum is made for every layout width the notes draw a chart at', () => {
-  assert.deepEqual([...SPECTRUM_WIDTHS], [PRINT_CHART_W, ...TALL_WIDTHS]);
-  assert.ok(SPECTRUM_WIDTHS.length >= 4);
+  assert.deepEqual([...SPECTRUM_WIDTHS], [PRINT_CHART_W], 'one layout width: a chart is drawn taller at it, never at a narrower one (one type scale)');
 });
 
 test('every printed Doppler lays the picture made for its own width, never another width\'s, and its trace edges are its own width\'s', () => {
