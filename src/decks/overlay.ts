@@ -670,16 +670,17 @@ export function amendSplitPages(
       if (partTool && partTool.kind !== 'card') p.tool = { ...((s as Loose).tool as object), ...partTool, ...('only' in partTool && partTool.only ? {} : { only: undefined }) };
       if (p.tool && partTool && 'bare' in partTool) delete p.tool.bare;
       else if (ownTool ?? eachOwn) p.tool = { ...(ownTool ?? eachOwn)! };
-      if (p.tool && 'ids' in p.tool && partTool && partTool.kind !== 'card') delete p.tool.ids;
+      if (p.tool && 'ids' in p.tool && partTool && partTool.kind === 'trial') delete p.tool.ids;
       // (a card that stands whole on a part of its own: the caveat and the source stay under the words, the card's part has its title and buttons, the words of each button on the parts before it)
-      const apart = parts?.length === n && parts[n - 1]!.kind === 'card';
+      const apart = parts?.length === n && cardLast.has(`${c.id}/${s.id}`) && isBare(parts[n - 1]!);
+      const sayAt = parts ? Math.max(0, parts.findLastIndex((x) => !isBare(x))) : n - 1;
       for (const k of FIRST) if (i > 0) delete p[k];
       // (the words first, the data card with the last of them: an earlier part shows no data card, and holds none over from the slide before it, ui/cards/keep.ts; it keeps the card's
       //  fields, so its patient's step is the slide's own, hp/numbers.ts stepOf)
       if (i < n - 1 && cardLast.has(`${c.id}/${s.id}`)) p.cardLater = true;
       // (the procedure's graph is drawn from the procedure it follows: a later part names it in `follows`, where it is read to draw, and not in `procedure`, where it would play again)
       if (i > 0 && typeof (s as Loose).procedure === 'string') p.follows = (s as Loose).procedure;
-      for (const k of LAST) if (i !== (apart && (k === 'caveat' || k === 'cite') ? n - 2 : n - 1) && (i < n - 1 || apart)) delete p[k];
+      for (const k of LAST) if (i !== (apart && (k === 'caveat' || k === 'cite') ? sayAt : n - 1) && (i < n - 1 || apart)) delete p[k];
       if (i < n - 1 && !buttonsOnEveryPart(s as Loose, apart)) { delete p.compare; delete p.compareNoun; }
       if (rows) {
         // (a summary table: the words stand on every slide, the rows are shared out, each part with the rows its own read against: partRowsOf)

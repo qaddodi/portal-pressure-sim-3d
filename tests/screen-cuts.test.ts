@@ -148,3 +148,23 @@ test('a card that stands whole on its own part: the words, the caveat and the so
   // (and the table cuts the three slides this way on the 402 x 874 phone)
   for (const k of ['pregnancy/scope', 'tips-complete/reduce', key]) assert.ok(CUTS.phone?.[k]?.tools?.some((t) => t.kind === 'card' && t.bare), `${k}: cut so on the phone`);
 });
+
+// (17 Dec, the short phone: a stent card cut into its side view and its loss chart, a forest card's trials shared out, a trial card's lines and result each on a part of their own after the words)
+test('a stent card, a forest card or a trial card cut apart draws all of it between its parts, and lays on', async () => {
+  const seen = { stent: 0, forest: 0, apart: 0 };
+  for (const cuts of Object.values(CUTS)) for (const [k, c] of Object.entries(cuts ?? {})) {
+    const [deck, id] = k.split('/') as [string, string];
+    const tool = ((await loadSource(deck, false)).slides.find((x) => x.id === id) as { tool?: { ids?: string[] } } | undefined)?.tool;
+    const parts = c.tools ?? [];
+    if (parts[0]?.kind === 'stent') { seen.stent++; assert.deepEqual(parts.flatMap((t) => (t.kind === 'stent' ? t.show : [])), ['lumen', 'loss'], `${k}: both pictures of the stent card`); }
+    if (parts[0]?.kind === 'forest') {
+      seen.forest++;
+      assert.deepEqual(parts.flatMap((t) => (t.kind === 'forest' ? t.ids : [])), tool?.ids, `${k}: every trial of the forest card, once, in order`);
+    }
+    if (c.cardLast && parts.some(isBare)) {
+      seen.apart++;
+      assert.ok(isBare(parts[parts.length - 1]!) && !isBare(parts[0]!), `${k}: words first, the card's parts last`);
+    }
+  }
+  assert.ok(seen.stent && seen.forest && seen.apart, JSON.stringify(seen));
+});

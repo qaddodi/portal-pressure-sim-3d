@@ -17,14 +17,18 @@ export interface ScreenCut { n: number; cardLast?: true; each?: true; tools?: re
  *  ('who' its three labelled lines, 'result' the rest: the coordinator's call of 17 Dec, the figure gives room first, then the card is cut at a row). A 'result' part carries no sentence
  *  of the slide's own: the words go to the parts before it. */
 export type ToolPart =
-  | { kind: 'trial'; id: string; only?: 'who' | 'result' }
+  | { kind: 'trial'; id: string; only?: 'who' | 'result'; bare?: true }
   // (the fluid card's two halves: the forces across the sinusoid wall, then the day's rows; the criteria card's rows from, to)
   | { kind: 'fluid'; only: 'forces' | 'day'; bare?: true }
   | { kind: 'criteria'; span: readonly [number, number]; bare?: true }
   // (a card that cannot be cut at a row, a scope or a stent: it stands whole on the last part, the part before it is words alone)
-  | { kind: 'card'; bare?: true };
+  | { kind: 'card'; bare?: true }
+  // (the stent card's two pictures, the side view and the loss chart, one a part: the tool's own `show` cut to the part's)
+  // (the forest card's trials, shared out a part each)
+  | { kind: 'forest'; ids: readonly string[]; bare?: true }
+  | { kind: 'stent'; show: readonly ('lumen' | 'loss')[]; bare?: true };
 /** Whether a part carries no sentence of the slide's own (the rest of its card: a trial's result, or a part the slide has no sentence for). Pure. */
-export const isBare = (p: ToolPart): boolean => (p.kind === 'trial' ? p.only === 'result' : !!p.bare);
+export const isBare = (p: ToolPart): boolean => (p.kind === 'trial' ? p.only === 'result' || !!p.bare : !!p.bare);
 
 /** The class of a screen `w` x `h` css px (null: a phone on its side). Pure. */
 export function screenClassAt(w: number, h: number): ScreenClass | null {

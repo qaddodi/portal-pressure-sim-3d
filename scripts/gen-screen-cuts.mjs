@@ -18,6 +18,7 @@ import { amendSplitPages, buttonsOnEveryPart, SPLIT_PAGES, partId, sentences } f
 import { isBare } from '../src/decks/screen-cuts.ts';
 import { planLayout, widthOf } from '../src/ui/layout/plan.ts';
 import { trialLayout, trialOf as trialById } from '../src/ui/charts/trial/model.ts';
+import { forestLayout } from '../src/ui/charts/forest/model.ts';
 import { slideType } from '../src/ui/charts/type.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { fluidFrame } from '../src/ui/charts/fluid/frame.ts';
@@ -179,6 +180,11 @@ async function cutsFor(cls, inputs) {
     const partHeight = (t, i, n) => {
       if (!data) return 0;
       if (t.kind === 'card') return data.h;
+      if (t.kind === 'trial') return trialCard(t.id, t.only);
+      // (a forest card's rows at this width, and what the slide's card adds round them, from the whole card walked on this class)
+      if (t.kind === 'forest') { const H = (ids) => forestLayout(ids.map((id) => trialById(id)), TW, TF, meas).H; return data.h - H(tool0.ids) + H(t.ids); }
+      // (the stent card's side view, 204 px of a 383 px card walked on the short phone, and its loss chart, 237: each with the card's header)
+      if (t.kind === 'stent') return data.h * (t.show[0] === 'lumen' ? 0.55 : 0.64);
       if (t.kind === 'fluid') return data.h - fluidDrawn(widthOf(vp) - 32, w, h) + fluidDrawn(widthOf(vp) - 32, w, h, t.only);
       const wts = rowWeights(tool0, widthOf(vp) - 32, TF), tot = wts.reduce((a, b) => a + b, 0), mine = wts.slice(t.span[0], t.span[1]).reduce((a, b) => a + b, 0);
       const top = tool0?.lead || tool0?.rule ? CRIT_TOP : 0, foot = tool0?.verdict ? CRIT_FOOT : 0;
@@ -237,6 +243,8 @@ async function cutsFor(cls, inputs) {
     const rowCut = async () => {
       const cands = [];
       if (tool0?.kind === 'fluid' && tool0.window && tool0.forces) cands.push([{ kind: 'fluid', only: 'forces' }, { kind: 'fluid', only: 'day' }]);
+      if (tool0?.kind === 'stent' && tool0.show?.includes('lumen') && tool0.show.includes('loss')) cands.push([{ kind: 'stent', show: ['lumen'] }, { kind: 'stent', show: ['loss'] }]);
+      if (tool0?.kind === 'forest' && (tool0.ids ?? []).length >= 2 && (tool0.ids ?? []).every((id) => trialById(id))) { const h = Math.ceil(tool0.ids.length / 2); cands.push([{ kind: 'forest', ids: tool0.ids.slice(0, h) }, { kind: 'forest', ids: tool0.ids.slice(h) }]); }
       if (tool0?.kind === 'criteria') for (const n of [2, 3]) { const sp = criteriaRows(tool0).length >= n ? criteriaSpans(rowWeights(tool0, widthOf(vp) - 32, TF), n) : null; if (sp) cands.push(sp.map((span) => ({ kind: 'criteria', span }))); }
       // (a slide with fewer sentences than parts leaves its last parts bare: the card's rest with the title, as a trial's result part is)
       const said = sentences(String((await sourceOf(deckId)).slides.find((x) => x.id === slideId)?.line ?? '')).length;
@@ -253,11 +261,19 @@ async function cutsFor(cls, inputs) {
     // (a card that cannot be cut at a row, a scope, a stent, a trial that stands whole: the words come first, and the card stands on a last part that has no sentence of its own, with the title,
     //  the buttons and the source; the coordinator's call of 17 Dec, the cut is at the row between the words and the card)
     const cardApart = async () => {
-      if (!data || !['scope', 'stent', 'trial'].includes(tool0?.kind) || PLAYS.some((f) => (copied0 ?? {})[f])) return false;
+      if (!data || !['scope', 'stent', 'trial', 'menu'].includes(tool0?.kind) || PLAYS.some((f) => (copied0 ?? {})[f])) return false;
       for (let n = Math.max(2, k) + (k > 1 ? 0 : 0); n <= MAX_N; n++) {
         const t = Array.from({ length: n }, (_, i) => (i === n - 1 ? { kind: 'card', bare: true } : { kind: 'card' }));
         spread = buttonsOnEveryPart(slide0, true);
         if ((await judge(n, true, false, t)).ok) { cuts[key] = { n, cardLast: true, tools: t }; return true; }
+      }
+      // (a trial card that is tall even whole on its own part: the words, then its labelled lines and its result a part each, every part with the title and the buttons)
+      if (tool0.kind === 'trial' && trialById(tool0.id)) {
+        for (let n = Math.max(2, k) + 1; n <= MAX_N; n++) {
+          const t = Array.from({ length: n }, (_, i) => (i < n - 2 ? { kind: 'card' } : { kind: 'trial', id: tool0.id, only: i === n - 2 ? 'who' : 'result', bare: true }));
+          spread = buttonsOnEveryPart(slide0, true);
+          if ((await judge(n, true, false, t)).ok) { cuts[key] = { n, cardLast: true, tools: t }; return true; }
+        }
       }
       return false;
     };
@@ -279,7 +295,7 @@ async function cutsFor(cls, inputs) {
       console.log(key, n, l ? 'words first' : '', j.hs.map(Math.round).join('/'), 'rooms', JSON.stringify(fits(j.hs[0] ?? 0, data).p.maxH), 'data', data?.h);
     }
     if (got) cuts[key] = got;
-    else if (!(await rowCut()) && !(await cardApart())) alone.push({ at: key, words: true });
+    else if (!(await cardApart()) && !(await rowCut())) alone.push({ at: key, words: true });
   }
   return { cuts, alone };
 }
