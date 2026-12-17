@@ -12,8 +12,11 @@ import { widthSwell } from '../vessels/live-width.ts';
 import { drawnWidthD } from '../../engine/tract-override.ts';
 import { indexOf } from '../../engine/vessel-data.ts';
 import { liveWidest, liveShapeVersion } from '../vessels/live-shape.ts';
-import { DEVICE_BEND_RADII, limitBend, type V3 } from '../devices/bend-path.ts';
+import { DEVICE_BEND_RADII, limitBend, limitBendSteps, type V3 } from '../devices/bend-path.ts';
 import { nearBound, nearestSeg, segRuns, type SegRuns } from './segment-near.ts';
+
+/** limitBend's passes in one prepare step (about 1 ms in node). */
+const PREPARE_PASSES = 20;
 
 // (one map per join mode, read by id: no key string is built per lookup, as these are asked for every sample of every pass of a live catheter path)
 const linesBy = { true: new Map<string, SegRuns>(), false: new Map<string, SegRuns>() };
@@ -146,6 +149,8 @@ export interface Route3D {
   /** The engine's diameters (per edge, mm) the veins are drawn at (null: as built). Every vessel of the route is drawn at its live width (the vessel shader's rule, live-width.ts), so the device follows it: `point`, `dir`, `lumen` and
    *  `swellAt` answer for the vessels as drawn. True when the answer changed. */
   setLive(D: ArrayLike<number> | null | undefined): boolean;
+  /** Lays the narrowed path (the live widths' shaft) a step at a time, as the first shown frame would; nothing when it is laid. */
+  prepareLive(): Generator<void, void, void>;
   /** counts the changes `setLive` has made (a device that shares the route compares it with the one it drew at) */
   liveVersion(): number;
   /** The live width over the built width at d (1 as built; the vein of a cirrhotic liver is narrower), blurred along the route so it never steps at a joint */
@@ -412,19 +417,24 @@ export function route3d(kind: string): Route3D | null {
   // as thin as the narrowest vein
   // lets it be, so its least radius is that of the narrowest live share). A sample may move only where the live lumen (the drawn lumen scaled by the share) still holds the axis.
   const narrowedPath = (): Float32Array => {
+    const g = narrowedSteps(0);
+    for (;;) { const s = g.next(); if (s.done) return s.value; }
+  };
+  const narrowedSteps = function* (every: number): Generator<void, Float32Array, void> {
     const kk = (i: number): number => Math.min(1, sw[i]!), base = (i: number): V3 => [x3(r.pts[i]![0]), y3(r.pts[i]![1]), 0];
-    const L: V3[] = [], C0: V3[] = [], share0 = new Float64Array(n);
+    const L: V3[] = [], C0: V3[] = [], share0 = new Float64Array(n).fill(-1);
     let kMin = 1;
     for (let i = 0; i < n; i++) {
       const b = base(i), k = kk(i);
       const c: V3 = [b[0] + offX0[i]!, b[1] + offY0[i]!, z0[i]!], p: V3 = [b[0] + offX[i]!, b[1] + offY[i]!, z[i]!];
       C0.push(c); L.push([c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k, c[2] + (p[2] - c[2]) * k]);
       if (r.cum[i]! <= r.free) kMin = Math.min(kMin, k);
-      share0[i] = lumenShare(vessels, L[i]![0], L[i]![1], L[i]![2]);
     }
-    const P = limitBend(L, {
-      minR: rcS * DEVICE_BEND_RADII.catheter, window: rcS * BEND_WINDOW_RC, anchor: C0, settle: rcS * liveSettleAt,
-      allow: (i, p) => within(p[0], p[1], p[2], Math.max(CORNER_COMFORT, share0[i]!) + 1e-9),
+    // (a sample's share is read only when a move of it is checked: most samples of a path never move, and each read finds the nearest piece of every vessel)
+    const shareOf = (i: number): number => (share0[i]! >= 0 ? share0[i]! : (share0[i] = lumenShare(vessels, L[i]![0], L[i]![1], L[i]![2])));
+    const P = yield* limitBendSteps(L, {
+      yieldEvery: every, minR: rcS * DEVICE_BEND_RADII.catheter, window: rcS * BEND_WINDOW_RC, anchor: C0, settle: rcS * liveSettleAt,
+      allow: (i, p) => within(p[0], p[1], p[2], Math.max(CORNER_COMFORT, shareOf(i)) + 1e-9),
     });
     const out = new Float32Array(3 * n);
     for (let i = 0; i < n; i++) { out[3 * i] = P[i]![0]; out[3 * i + 1] = P[i]![1]; out[3 * i + 2] = P[i]![2]; }
@@ -443,6 +453,17 @@ export function route3d(kind: string): Route3D | null {
       return o.lengthSq() > 1e-12 ? o.normalize() : o.set(1, 0, 0);
     }) as Route3D['dir'],
     lumen(d) { routeAt(r, d, pt); return Math.min(pt.r / UNITS_PER_SCENE, drawnAt(d)) * swellAt(d); },
+    // (the narrowed path laid a step at a time ahead of the first shown frame (scene/prepare.ts): dropped if the widths moved meanwhile, or a frame laid it first)
+    *prepareLive() {
+      if (!liveDue) return;
+      const at = liveKey, g = narrowedSteps(PREPARE_PASSES);
+      for (;;) {
+        const s = g.next();
+        if (liveKey !== at || !liveDue) return;
+        if (s.done) { liveDue = false; live = anyNarrow ? s.value : null; return; }
+        yield;
+      }
+    },
     swellAt, liveVersion: () => version, follow, followVersion: () => followVer,
     setLive(D) {
       const by = new Map<string, number>();
