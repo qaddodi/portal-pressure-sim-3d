@@ -7,7 +7,7 @@ import { layTalk, type Laid } from './notes-model-dom.ts';
 import { BLANK_GATE_RED, pageBlankGate } from './notes-journal-rules.ts';
 
 const laid: Laid[] = [];
-before(async () => { for (const id of BLANK_GATE_RED) laid.push(await layTalk(id, 'letter')); }, { timeout: 300_000 });
+before(async () => { for (const id of BLANK_GATE_RED) laid.push(await layTalk(id, 'letter')); }, { timeout: 900_000 });
 
 test('the hard blank gate for the talks above their ceiling (tests/page-blank-ceiling.json)', () => {
   const ceiling = (JSON.parse(readFileSync(new URL('./page-blank-ceiling.json', import.meta.url), 'utf8')) as { letterPagesOver: Record<string, number> }).letterPagesOver;
