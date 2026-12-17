@@ -990,7 +990,7 @@ test('a section that ends while its figure waits sets the figure smaller in the 
   }
 });
 
-test('a heading needs three lines of its own words under it, not its whole first paragraph: a long sentence breaks between words at a column\'s foot (design lead ruling, 14 Dec pm)', () => {
+test('a heading needs two lines of its own words under it (owner, 17 Dec; three before), not its whole first paragraph: a long sentence breaks between words at a column\'s foot (design lead ruling, 14 Dec pm)', () => {
   const long = `${Array.from({ length: 90 }, (_, i) => `word${i}`).join(' ')}.`;
   for (const [name, box] of BOXES) for (const pre of [10, 11, 12, 13, 14, 15, 16, 17, 18]) {
     const d = new Doc();
@@ -1003,8 +1003,8 @@ test('a heading needs three lines of its own words under it, not its whole first
     cols.forEach((c, i) => {
       const opens = cols[i + 1]?.children[0]?.children[0];
       if (!opens || !opens.matches('div.top') || !opens.children.some((k) => k.tagName === 'h2')) return;
-      const left = c.clientHeight - c.scrollHeight, need = 26 + 56 + 4 * LINE_PX;
-      assert.ok(left < need, `${name}, ${pre}: a heading went on with ${Math.round(left)} px left, room for it and three lines (${need} px)`);
+      const left = c.clientHeight - c.scrollHeight, need = 26 + 56 + 3 * LINE_PX;
+      assert.ok(left < need, `${name}, ${pre}: a heading went on with ${Math.round(left)} px left, room for it and two lines (${need} px)`);
     });
     // (nor a heading left at a column's foot with none of its words under it)
     for (const c of cols) {
@@ -1487,4 +1487,105 @@ test('a key line runs the whole measure it stands in, a plate sets no measure of
   const g = plateOf(s.rows, s.aspect, letter.w, figShare(letter.h), s.key);
   const line = (plateEls(s, g, 'l', 0) as unknown as Record<string, El>).head!.children.find((c) => c.className === 'line-say')!;
   assert.equal(line.vars['max-width'], undefined, 'a plate sets no width of its own on its key line');
+});
+
+test('a review question stays whole and its answer goes on in the next column: pieces print the answer once, two lines at least each (owner, 17 Dec)', () => {
+  let broke = 0;
+  const words = (n: number, w: string): string => `${Array.from({ length: n }, (_, i) => `${w}${i}`).join(' ')}.`;
+  for (const [name, box] of BOXES) for (const pre of [4, 8, 12, 16, 20]) {
+    const d = new Doc();
+    d.lineChars = 60;
+    const li = el(d, 'li', '', 0, el(d, 'p', 'q', 0), el(d, 'p', 'a', 0));
+    li.setAttribute('data-n', '2');
+    li.children[0]!.text = words(8, 'ask');
+    li.children[1]!.text = words(60, 'ans');
+    const check = el(d, 'section', 'check later', 0, el(d, 'p', 'lbl', 14), el(d, 'h2', '', 26), el(d, 'ol', '', 0,
+      el(d, 'li', '', 0, el(d, 'p', 'q', 0), el(d, 'p', 'a', 0)), li));
+    check.children.at(-1)!.children[0]!.children[0]!.text = words(8, 'first');
+    check.children.at(-1)!.children[0]!.children[1]!.text = words(6, 'one');
+    const full = notes(d, [block(d, { say: pre }), block(d, { say: 6 })]);
+    full.insertBefore(check, full.children.at(-1)!);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const qs = all(full).filter((e) => e.className === 'q' && /ask\d/.test(e.text)), as = all(full).filter((e) => e.className === 'a' && /ans\d/.test(e.text));
+    assert.equal(qs.length, 1, `${name}, ${pre}: the question prints once, whole`);
+    assert.equal(as.map((e) => e.text).join(' '), words(60, 'ans'), `${name}, ${pre}: the answer prints whole, once`);
+    if (as.length > 1) broke++;
+    for (const a of as) assert.ok(as.length === 1 || a.text.length >= 75, `${name}, ${pre}: a piece of the answer holds two lines`);
+    assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
+  }
+  assert.ok(broke > 0, 'the walk meets an answer that goes on (not vacuous)');
+});
+
+test('a split review at the end of the notes keeps every question and answer whole through last-sheet balance (joined)', () => {
+  let broke = 0;
+  const words = (n: number, w: string): string => `${Array.from({ length: n }, (_, i) => `${w}${i}`).join(' ')}.`;
+  for (const [name, box] of BOXES) for (const pre of [8, 12, 16, 20, 24, 28, 32, 36]) {
+    const d = new Doc();
+    d.lineChars = 60;
+    const items = [0, 1, 2].map((k) => {
+      const li = el(d, 'li', '', 0, el(d, 'p', 'q', 0), el(d, 'p', 'a', 0), el(d, 'p', 'src', 14));
+      li.setAttribute('data-n', String(k + 1));
+      li.children[0]!.text = words(10, `q${k}x`);
+      li.children[1]!.text = words(k < 2 ? 120 : 25, `a${k}x`);
+      return li;
+    });
+    const check = el(d, 'section', 'check', 0, el(d, 'p', 'lbl', 14), el(d, 'h2', '', 26), el(d, 'ol', '', 0, ...items));
+    const full = notes(d, [block(d, { say: pre }), check]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    for (let k = 0; k < 3; k++) {
+      const qs = all(full).filter((e) => e.className === 'q' && e.text.includes(`q${k}x0`));
+      const as = all(full).filter((e) => e.className === 'a' && e.text.includes(`a${k}x`));
+      assert.equal(qs.length, 1, `${name}, ${pre}, q${k}: prints once`);
+      assert.equal(as.map((e) => e.text).join(' '), words(k < 2 ? 120 : 25, `a${k}x`), `${name}, ${pre}, a${k}: answer prints once after balance`);
+      if (as.length > 1) broke++;
+    }
+    assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
+  }
+  assert.ok(broke > 0, 'last-sheet review meets an answer split before balance');
+});
+
+test('splitting an answer between words never leaves a comparison sign dangling at a column\'s foot', () => {
+  let broke = 0;
+  const text = `${Array.from({ length: 8 }, () => 'Criteria apply when HVPG ≥ 10 mmHg or LSM ≥ 25 kPa in practice').join('. ')}.`;
+  for (const pre of [4, 8, 12, 16, 20, 24]) {
+    const d = new Doc();
+    d.lineChars = 60;
+    const li = el(d, 'li', '', 0, el(d, 'p', 'q', 0), el(d, 'p', 'a', 0));
+    li.children[0]!.text = 'Which threshold applies here in patients with cACLD?';
+    li.children[1]!.text = text;
+    const check = el(d, 'section', 'check', 0, el(d, 'p', 'lbl', 14), el(d, 'h2', '', 26), el(d, 'ol', '', 0, li));
+    const full = notes(d, [block(d, { say: pre }), check, block(d, { say: 4 })]);
+    paginate(d as unknown as Document, asEl(full), { box: sheetBox() });
+    const as = all(full).filter((e) => e.className === 'a' && e.text.includes('Criteria'));
+    assert.equal(as.map((e) => e.text).join(' '), text, `${pre}: full text kept`);
+    if (as.length > 1) {
+      broke++;
+      for (const a of as) assert.doesNotMatch(a.text, /[<>≤≥=±≈~]$/, `${pre}: piece "${a.text.slice(-12)}" ends on a comparison sign`);
+    }
+  }
+  assert.ok(broke > 0, 'meets sign-bearing answer split');
+});
+
+test('an inline ask question stays whole while its long answer continues in the next column, including at the end of notes', () => {
+  let broke = 0;
+  const words = (n: number, w: string): string => `${Array.from({ length: n }, (_, i) => `${w}${i}`).join(' ')}.`;
+  for (const [name, box] of BOXES) for (const pre of [4, 6, 8, 10, 12]) {
+    const d = new Doc();
+    d.lineChars = 60;
+    const ask = el(d, 'div', 'ask', 0, el(d, 'p', 'lbl', 14), el(d, 'p', 'q', 0), el(d, 'p', 'a', 0));
+    ask.children[1]!.text = words(8, 'askq');
+    ask.children[2]!.text = words(400, 'aska');
+    const sec = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'h2', '', 26), el(d, 'div', 'line-say', 56)), ask, el(d, 'p', 'src', 14));
+    const full = notes(d, [block(d, { say: pre }), sec]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const qs = all(full).filter((e) => e.className === 'q' && /askq\d/.test(e.text));
+    const as = all(full).filter((e) => e.className === 'a' && /aska\d/.test(e.text));
+    const conts = all(full).filter((e) => e.hasClass('ask') && e.hasClass('cont'));
+    assert.equal(qs.length, 1, `${name}, ${pre}: inline ask question prints once`);
+    assert.equal(as.map((e) => e.text).join(' '), words(400, 'aska'), `${name}, ${pre}: inline ask answer prints once`);
+    for (const c of conts) assert.ok(!c.children.some((k) => k.className === 'q'), `${name}, ${pre}: continued ask holds no duplicate question`);
+    if (as.length > 1) broke++;
+    assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
+  }
+  assert.ok(broke > 0, 'the walk meets an inline ask answer that continues');
 });

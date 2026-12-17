@@ -443,6 +443,9 @@ ${READOUT_CSS}
 .full.paged .ask { position: relative; padding-left: 5mm; }
 .full.paged .ask .lbl { display: none; }
 .full.paged .ask::before { content: 'Q'; position: absolute; left: 0; top: 2.6mm; font-size: 10pt; line-height: 12pt; font-weight: 600; color: var(--accent); }
+.full.paged .ask.cont { padding-top: 0; margin-top: 0; }
+.full.paged .ask.cont::before { content: none; }
+.full.paged .ask.cont .a { margin-top: 0; }
 /* the end of the chapter, set as a textbook sets its review (owner brief 14 Dec: "the end-of-chapter review section of a great medical textbook"): each question in the sans, semibold, black,
    its answer under it in the reading face in the second ink, the number large in the accent at the left, a hairline between questions. --e is the scale the end is set at: 1, or what
    notes-end.ts fitEnd found the last sheet takes, so a short review fills its page in larger type instead of standing in a corner over blank paper. */
@@ -456,6 +459,7 @@ ${READOUT_CSS}
 .full.paged .check .qhead { margin-bottom: 0; }
 /* a question's answer that goes on after a column's break (notes-pages.ts split): no number, no rule, no air over it */
 .full.paged .col > .check > ol > li.cont, .full.paged .check li.cont { border-top: 0; padding-top: 0; } .full.paged .check li.cont::before { content: none; }
+.full.paged .check li.cont .a { margin-top: 0; }
 .full.paged .check li::before { position: absolute; left: 0; top: calc(var(--e) * var(--g) * 3.1mm); font-size: calc(var(--e) * 12.5pt); line-height: 1; }
 .full.paged .check .qhead li::before, .full.paged .col > .check > ol:first-child > li::before { top: calc(var(--e) * 1.5mm); }
 .full.paged .check .q { margin: 0; font-size: calc(var(--e) * 9.8pt); line-height: calc(var(--e) * 13pt);

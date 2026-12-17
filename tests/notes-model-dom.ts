@@ -134,7 +134,7 @@ function airBase(e: El): Air {
   if (t === 'section' && has(e, 'slide')) return has(e, 'plate') ? [0, 0, 0, LINE_MM, 0] : [0, 0, 0, cont ? 0 : L, has(e, 'open') ? 0 : H];
   if (t === 'section' && has(e, 'check')) return [0, 0, 0, cont ? 0 : Math.max(CAPTION_GAP_MM, 4.4 * endOf(e).e), 0];
   if (has(e, 'say')) return m(cont || inPlate ? 0 : L);
-  if (has(e, 'ask')) return [first ? 0 : inPlate ? 3 : L, 0, 5, H, 0];
+  if (has(e, 'ask')) return [first || cont ? 0 : inPlate ? 3 : L, 0, 5, cont ? 0 : H, 0];
   if (has(e, 'src')) return m(H);
   if (has(e, 'screen')) return m(first ? 0 : cont ? T : L);
   if (has(e, 'case')) return [0, 0, 0, H, H];
@@ -302,7 +302,7 @@ const fpsOf = (d: Deck): Fp[] => d.slides.map(() => new Proxy({}, { get: (_t, k)
 
 // ---------- laying a talk and measuring its sheets ----------
 /** The figures and charts under `e` (a picture and its caption, laid or not yet). */
-export const countFigs = (e: El): number => (e.tagName === 'figure' && (e.hasClass('fig') || e.hasClass('pic')) ? 1 : 0) + e.children.reduce((a, k) => a + countFigs(k), 0);
+export const countFigs = (e: El): number => (e.tagName === 'figure' && (e.hasClass('fig') || e.hasClass('pic')) && !e.hasClass('cap-row') ? 1 : 0) + e.children.reduce((a, k) => a + countFigs(k), 0);
 export interface Laid { id: string; paper: PaperName; sheets: El[]; blank: number[]; lastFill: number; why: Record<string, number>[]; figsIn: number }
 const decks = new Map<string, Deck>();
 /** A talk's notes laid on a paper by the app's page maker, in the model; each sheet's blank share (the last measured down to where the notes end) and how much of its page the last fills. */

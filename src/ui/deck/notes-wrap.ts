@@ -595,6 +595,8 @@ export const WIDOW_CHARS = 120;
 /** Three lines of a column, characters: what a break between words must keep here over a break between sentences; the piece it keeps is more than two lines,
  *  WIDOW_CHARS (design lead ruling, 14 Dec pm). */
 export const LINES_CHARS = 180;
+/** Two lines of a column, characters: the least under a heading at a column's foot or in each piece of a split answer (owner, 17 Dec). */
+export const HEAD_CHARS = 75;
 
 /**
  * Where a paragraph breaks when only part of it fits (`fits`, whether a head of it does): between sentences, the most that fit, less the last when that would leave one short sentence

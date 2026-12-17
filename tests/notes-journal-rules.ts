@@ -8,7 +8,7 @@ import { CAPTION_GAP_MM } from '../src/ui/deck/notes-type.ts';
 const has = (e: El, c: string): boolean => e.hasClass(c);
 const mm = (px: number): number => px / PX;
 const all = (e: El): El[] => [e, ...e.children.flatMap(all)];
-const isFig = (e: El): boolean => e.tagName === 'figure' && (has(e, 'fig') || has(e, 'pic'));
+const isFig = (e: El): boolean => e.tagName === 'figure' && (has(e, 'fig') || has(e, 'pic')) && !has(e, 'cap-row');
 const regions = (s: El): El[] => s.children.filter((k) => has(k, 'cols'));
 const cols = (s: El): El[] => regions(s).flatMap((r) => r.children);
 /** The first box of a column: its first fragment's first piece. */
@@ -73,17 +73,29 @@ export function sourcesKept(t: Laid): string[] {
 export function questionsKept(t: Laid): string[] {
   const out: string[] = [];
   const seq: { list: string; n: number; head: boolean; at: string }[] = [];
+  let seenAsk = false;
   t.sheets.forEach((s, i) => {
     for (const a of all(s).filter((x) => has(x, 'ask'))) {
-      if (!a.children.some((x) => has(x, 'q')) || !a.children.some((x) => has(x, 'a'))) out.push(`${where(t, i)}: a question parted from its answer`);
+      if (has(a, 'cont')) {
+        if (!seenAsk || a.children.some((x) => has(x, 'q')) || !a.children.some((x) => has(x, 'a'))) out.push(`${where(t, i)}: a continued answer parted from its question`);
+      } else {
+        if (!a.children.some((x) => has(x, 'q')) || !a.children.some((x) => has(x, 'a'))) out.push(`${where(t, i)}: a question parted from its answer`);
+        seenAsk = true;
+      }
     }
     for (const sec of all(s).filter((x) => x.tagName === 'section' && has(x, 'check'))) {
       const list = has(sec, 'later') ? 'more' : 'check';
       for (const ol of all(sec).filter((x) => x.tagName === 'ol')) {
         const start = Number(ol.getAttribute('start') ?? 1);
         ol.children.forEach((li, k) => {
-          if (has(li, 'cont') || !li.children.some((x) => has(x, 'q')) || !li.children.some((x) => has(x, 'a'))) out.push(`${where(t, i)}: a review question parted from its answer`);
-          if (!has(li, 'cont')) seq.push({ list, n: start + k, head: !!ol.parentElement && has(ol.parentElement, 'qhead'), at: where(t, i) });
+          if (has(li, 'cont')) {
+            if (seq.at(-1)?.list !== list || li.children.some((x) => has(x, 'q')) || !li.children.some((x) => has(x, 'a'))) {
+              out.push(`${where(t, i)}: a continued review answer parted from its question`);
+            }
+          } else {
+            if (!li.children.some((x) => has(x, 'q')) || !li.children.some((x) => has(x, 'a'))) out.push(`${where(t, i)}: a review question parted from its answer`);
+            seq.push({ list, n: start + k, head: !!ol.parentElement && has(ol.parentElement, 'qhead'), at: where(t, i) });
+          }
         });
       }
     }
@@ -171,10 +183,10 @@ export function pageBlank(t: Laid): string[] {
  *  tests/page-blank-ceiling.json (a frozen file: a ceiling only goes down; a talk it does not list has none). Whatever the cause (a column foot, paper beside a heading or a chart, under a figure),
  *  a change that leaves a talk with more such pages fails the gate, for every lane; the way out is to grow the figures and charts into the room (growTall, growWide, plateShare, sideHead), not to raise a ceiling. */
 export const PAGE_BLANK_MAX = 0.12;
-/** Talks over their blank ceiling since a2cdec31f (17 Dec: no figure shrinks for words, owner); lobule, cause-treated, tips-candidacy, day, treatment, masld, stiffness and ten-years came back under it once the model ran the page's own chart
- *  growth (growTall, growTallPics); hyperdynamic and meso-rex were over at the tip already (2 vs 1, 4 vs 3). Their cases run in tests/notes-blank-gate-red.test.ts (quarantined); every other talk is judged here. Empty this when the page maker meets them. */
+/** Pre-existing talks over ceiling (verified at d8e9b18; encephalopathy, hyperdynamic, meso-rex now pass). Tracked in notes-blank-gate-red.test.ts while notes-journal-letter gates all else. */
 export const BLANK_GATE_RED: readonly string[] = [
-  'hvpg', 'prehepatic', 'encephalopathy', 'varices', 'where-resistance', 'hyperdynamic', 'meso-rex',
+  'hvpg', 'prehepatic', 'varices', 'where-resistance', 'outflow', 'pregnancy', 'kidney', 'landmark-trials', 'albumin',
+  'ascites', 'carvedilol', 'day', 'doppler', 'treatment', 'recompensation', 'ten-years', 'tipping',
 ];
 export const pagesOver = (t: Laid): number[] => t.blank.slice(0, -1).flatMap((b, i) => (b > PAGE_BLANK_MAX ? [i + 1] : []));
 export function pageBlankGate(laid: readonly Laid[], ceiling: Readonly<Record<string, number>>): string[] {

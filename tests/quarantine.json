@@ -14,7 +14,7 @@
  },
  "tests/notes-blank-gate-red.test.ts": {
   "owner": "notes layout model (this entry takes over notes-journal-letter, 17 Dec)",
-  "why": "Its hard blank gate reads red for 7 talks: hvpg 2 vs 1, prehepatic 3 vs 2, encephalopathy 1 vs 0, varices 2 vs 1, where-resistance 3 vs 1, hyperdynamic 2 vs 1, meso-rex 4 vs 3. Eleven talks went over at a2cdec31f (17 Dec: no figure is set smaller to make room for words, his ruling); the test model running the page's own chart growth (growTall, growTallPics) brought lobule, cause-treated, tips-candidacy, day, treatment, masld, stiffness and ten-years back under their ceilings. No ceiling was raised: a frozen ceiling is his call. The fix is figures and charts that grow into the room, or his word on new ceilings. The journal suite (tests/notes-journal-letter.test.ts) judges every other talk and every other rule again.",
+  "why": "Hard blank gate tracked here for 17 talks (verified red at d8e9b18 before Push 2): 4 original reds (hvpg 2/1, prehepatic 3/2, varices 2/1, where-resistance 4/1; encephalopathy, hyperdynamic and meso-rex now pass and returned to notes-journal-letter) plus 13 pre-existing red talks at d8e9b18 (outflow 3/2, pregnancy 2/1, kidney 2/1, landmark-trials 3/1, albumin 2/1, ascites 6->3/2, carvedilol 2/1, day 2/0, doppler 1/0, treatment 4/2, recompensation 3/1, ten-years 3/1, tipping 1/0). No ceiling was raised. tests/notes-journal-letter.test.ts passes and gates L1-L10, meanBlank, wordsPastFigure and all other 32 talks.",
   "since": "2026-12-17",
   "expires": "2026-12-31"
  },

@@ -25,7 +25,7 @@ import { GROW_MAX } from './figures/grow.ts';
 import { ROUND_CAP } from './chart-widths.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, MAX_MEASURE_MM, plateHolds, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
-  BLEED_MAX_MM, bleedOf, bleedRoom, captionMm, COLUMN_BLEED_MM, figWMax, figShare, fill, freeEdge, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf, LINES_CHARS, WIDOW_CHARS,
+  BLEED_MAX_MM, bleedOf, bleedRoom, captionMm, COLUMN_BLEED_MM, figWMax, figShare, fill, freeEdge, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf, LINES_CHARS, WIDOW_CHARS, HEAD_CHARS,
   isWideFig, storyOf, STRIP_W, chartWidest, trimEmpty, type Plate, type Story,
 } from './notes-wrap.ts';
 
@@ -155,11 +155,12 @@ const SNUG_TRIES = 3, SNUG_MM = 6;
  *  (rec 1c; a fifth after the outside reviews, 13 Dec; under a tenth since "still some wasted space", owner 13 Dec evening). */
 export const FREE_SHARE = 0.08;
 /** Lines of a heading's key line kept under it at a column's foot, and lines that go on, when the key line breaks (leadBreak). */
-const LEAD_HERE_LINES = 3, LEAD_NEXT_LINES = 2;
+const LEAD_HERE_LINES = 2, LEAD_NEXT_LINES = 2;
 /** The share of a sheet's columns that must stand free for a block whose plate does not fit there to run on in them, its figure heading the next sheet. */
 export const RUN_ON_SHARE = 0.05;
-/** The widow and three-line limits of a break: one rule with the plate's (notes-wrap.ts breakToFit). */
-export { LINES_CHARS, WIDOW_CHARS } from './notes-wrap.ts';
+/** The widow, head and three-line limits of a break: one rule with the plate's (notes-wrap.ts breakToFit). */
+export { HEAD_CHARS, LINES_CHARS, WIDOW_CHARS } from './notes-wrap.ts';
+const wordBits = (s: string): string[] => s.split(/(?<![<>≤≥=±≈~]) /);
 
 /** One piece of the notes: the element to place, and the section it came from (its fragment carries that section's classes, so it is styled as before). A block with a wrap figure (notes-wrap.ts)
  *  is a story: its plate goes across the sheet and the rest of it fills the columns under it; `fallback` is the pieces it is made of, for the one case no sheet can take its plate.
@@ -358,7 +359,30 @@ function joined(us: readonly Unit[]): Unit[] {
   const out: Unit[] = [];
   for (const u of us) {
     const prev = out.at(-1);
-    if (!u.goesOn || !prev || prev.from !== u.from || prev.el.tagName !== u.el.tagName || !!prev.breaks !== !!u.breaks) { out.push(u); continue; }
+    if (!u.goesOn || !prev || prev.from !== u.from) { out.push(u); continue; }
+    const contLi = u.el.matches('ol') ? (u.el.firstElementChild as HTMLElement | null) : null;
+    if (contLi?.matches('li.cont') && (prev.el.matches('div.qhead') || prev.el.matches('ol'))) {
+      const el = prev.el.cloneNode(true) as HTMLElement, ol = el.matches('div.qhead') ? (el.lastElementChild as HTMLElement | null) : el;
+      const li = ol?.firstElementChild as HTMLElement | null, a1 = li ? ([...li.children] as HTMLElement[]).find((k) => k.matches('p.a')) : null;
+      const ks = [...contLi.children] as HTMLElement[], a2 = ks[0]?.matches('p.a') ? ks[0] : null;
+      if (li && a2) {
+        if (a1) { a1.textContent = [a1.textContent ?? '', a2.textContent ?? ''].filter(Boolean).join(' '); li.append(...ks.slice(1).map((k) => k.cloneNode(true) as HTMLElement)); }
+        else li.append(...ks.map((k) => k.cloneNode(true) as HTMLElement));
+        out[out.length - 1] = { ...prev, el, last: u.last, tail: u.tail };
+        continue;
+      }
+    }
+    if (u.el.matches('div.ask.cont') && prev.el.matches('div.ask')) {
+      const el = prev.el.cloneNode(true) as HTMLElement, a1 = ([...el.children] as HTMLElement[]).find((k) => k.matches('p.a'));
+      const ks = [...u.el.children] as HTMLElement[], a2 = ks[0]?.matches('p.a') ? ks[0] : null;
+      if (a1 && a2) {
+        a1.textContent = [a1.textContent ?? '', a2.textContent ?? ''].filter(Boolean).join(' ');
+        el.append(...ks.slice(1).map((k) => k.cloneNode(true) as HTMLElement));
+        out[out.length - 1] = { ...prev, el, last: u.last, tail: u.tail };
+        continue;
+      }
+    }
+    if (prev.el.tagName !== u.el.tagName || !!prev.breaks !== !!u.breaks) { out.push(u); continue; }
     const el = prev.el.cloneNode(false) as HTMLElement;
     if (u.breaks) {
       const a = prev.el.firstElementChild, b = u.el.firstElementChild, p = (a ?? b)!.cloneNode(false) as HTMLElement;
@@ -804,10 +828,51 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     el.classList.add('cont');
     return { ...u, el, first: false, goesOn: true };
   };
+  /** A question kept whole with at least two lines of its answer (HEAD_CHARS), the rest going on at the next column's head (owner, 17 Dec). */
+  const splitAnswer = (u: Unit): Unit | null => {
+    const isAsk = u.el.matches('div.ask'), wrap = !isAsk && u.el.matches('div.qhead');
+    const ol = !isAsk ? (wrap ? kidsOf(u.el).at(-1) : u.el) : null;
+    const li = ol && ol.tagName.toLowerCase() === 'ol' ? kidsOf(ol)[0] : undefined;
+    const box = isAsk ? u.el : li, isCont = isAsk ? u.el.matches('div.ask.cont') : !!li?.matches('li.cont');
+    if (!box) return null;
+    const kids = kidsOf(box), at = kids.findIndex((k) => k.matches('p.a'));
+    if (at < 0 || (!isCont && (at < 1 || !kids.slice(0, at).some((k) => k.matches('p.q'))))) return null;
+    const para = kids[at]!, words = wordBits(para.textContent ?? ''), said = (a: number, b: number): string => words.slice(a, b).join(' ');
+    const dup = <T extends HTMLElement>(e: T): T => e.cloneNode(false) as T, copy = (e: HTMLElement): HTMLElement => e.cloneNode(true) as HTMLElement;
+    const head = (k: number): Unit => {
+      const box1 = dup(box), a1 = dup(para);
+      a1.textContent = said(0, k);
+      box1.append(...kids.slice(0, at).map(copy), a1);
+      if (isAsk) return { ...u, el: box1, last: false, tail: undefined };
+      const ol1 = dup(ol!); ol1.append(box1);
+      const el = wrap ? dup(u.el) : ol1;
+      if (wrap) el.append(...kidsOf(u.el).slice(0, -1).map(copy), ol1);
+      return { ...u, el, last: false, tail: undefined };
+    };
+    const rest = (k: number): Unit => {
+      const box2 = dup(box), a2 = dup(para);
+      a2.textContent = said(k, words.length);
+      box2.classList.add('cont');
+      box2.append(a2, ...kids.slice(at + 1).map(copy));
+      if (isAsk) return { ...u, el: box2, first: false, goesOn: true };
+      box2.removeAttribute('data-n');
+      const ol2 = dup(ol!); ol2.append(box2);
+      return { ...u, el: ol2, first: false, goesOn: true };
+    };
+    let lo = 1, hi = words.length - 1;
+    while (lo <= hi && said(0, lo).length < HEAD_CHARS) lo++;
+    while (hi >= lo && said(hi, words.length).length < HEAD_CHARS) hi--;
+    if (lo > hi) return null;
+    const fits = (k: number): boolean => { const h = head(k); put(h); const o1 = over(); undo(h); return !o1; };
+    if (!fits(lo)) return null;
+    while (lo < hi) { const k = Math.ceil((lo + hi) / 2); if (fits(k)) lo = k; else hi = k - 1; }
+    put(head(lo));
+    return rest(lo);
+  };
   const split = (u: Unit, alone = false): Unit | null => {
-    // (a review's question never parts from its answer, nor its heading from its first question (design lead, 15 Dec, L4: the question at one column's foot and its answer at the next
-    // column's head, albumin p8, hvpg p16, outflow p12): the heading and the whole first question go on together. Only a first question taller than a whole column on its own
-    // (`alone`) breaks there, its heading and question line here, its answer heading the next column, as the 14 Dec ruling set every one)
+    const answered = u.el.matches('div.qhead') || u.el.matches('ol') || u.el.matches('div.ask') ? splitAnswer(u) : null;
+    if (answered) return answered;
+    // (a review's question never parts from its answer nor its heading from its first question; only a whole-column first question breaks to the next column)
     if (u.el.matches('div.qhead') && !(alone && whole())) return null;
     if (u.el.matches('div.qhead')) {
       const kids = kidsOf(u.el), ol = kids.at(-1), li = ol ? kidsOf(ol)[0] : undefined;
@@ -825,7 +890,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       ol2.append(li2);
       const first: Unit = { ...u, el: head, last: false, tail: undefined };
       put(first);
-      if (!over()) return { ...u, el: ol2, first: false };
+      if (!over()) return { ...u, el: ol2, first: false, goesOn: true };
       undo(first);
       return null;
     }
@@ -887,9 +952,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     };
     const part = (from: number, to: number, cont: boolean): Unit => piece(said.slice(from, to).join(' '), cont, from > 0, to === said.length);
     const own = u.el.classList.contains('cont');
-    // (and between words, as a journal column breaks its lines, where that keeps at least LINES_CHARS more of the paragraph here than its sentences can, and leaves WIDOW_CHARS or more to go on:
-    // a heading needs three lines of its own words under it, and a long sentence that did not fit left the room under the heading blank (design lead ruling, 14 Dec pm))
-    const words = text.split(' ');
+    // (a piece under a heading at the column's foot needs two lines (owner, 17 Dec); elsewhere more than two, broken at word boundaries)
+    const lastIn = placed.at(-1), minHead = lastIn && within(lastIn.el, col) && lastIn.from === u.from && headOnly(lastIn) ? HEAD_CHARS : WIDOW_CHARS;
+    const words = wordBits(text);
     const byWords = (atLeast: number): Unit | null => {
       let a = 0, b = words.length - 1;
       while (a < b) {
@@ -900,15 +965,13 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         if (o1) b = k - 1; else a = k;
       }
       const head = words.slice(0, a).join(' '), tail = words.slice(a).join(' ');
-      // (where no sentence break is had, a piece of more than two lines (WIDOW_CHARS) is enough: asking three left four lines under a heading blank, its words in the next column, hvpg p7)
-      if (head.length <= WIDOW_CHARS || (atLeast > 0 && head.length < atLeast + LINES_CHARS) || tail.length < WIDOW_CHARS) return null;
+      if (head.length <= minHead || (atLeast > 0 && head.length < atLeast + LINES_CHARS) || tail.length < WIDOW_CHARS) return null;
       put(piece(head, own, false));
       return piece(tail, true, true);
     };
     if (said.length < 2) return byWords(0);
-    // (no widow at a column's foot or head, the reviews' "no 1-line splits": a piece of one short sentence never stands alone there, while one long sentence (two lines or more) may,
-    // so a column's foot under a plate takes the paragraph's opening sentence rather than stand blank (Tipping 3, 14 Dec: two sentences were asked for there, one of five lines fitted))
-    const widow = (from: number, to: number): boolean => to - from < 2 && (said[from]?.length ?? 0) < WIDOW_CHARS;
+    // (no 1-line widow at foot/head, except HEAD_CHARS under a heading)
+    const widow = (from: number, to: number): boolean => to - from < 2 && (said[from]?.length ?? 0) < (from === 0 ? minHead : WIDOW_CHARS);
     let lo = 0, hi = said.length - 1;
     while (lo < hi) {
       const k = Math.ceil((lo + hi) / 2), head = part(0, k, u.el.classList.contains('cont'));
@@ -1553,11 +1616,12 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         }
         return lo;
       };
-      const said = sentencesOf(text0), words = text0.split(' ');
+      const minHead = headOnly(u) ? HEAD_CHARS : WIDOW_CHARS;
+      const said = sentencesOf(text0), words = wordBits(text0);
       const s1 = said.length > 1 ? most(said) : 0;
-      const bySaid = s1 >= 1 && !(s1 < 2 && said[0]!.length < WIDOW_CHARS) && !(said.length - s1 < 2 && said.at(-1)!.length < WIDOW_CHARS);
+      const bySaid = s1 >= 1 && !(s1 < 2 && said[0]!.length < minHead) && !(said.length - s1 < 2 && said.at(-1)!.length < WIDOW_CHARS);
       const w1 = most(words), wHead = words.slice(0, w1).join(' '), wTail = words.slice(w1).join(' ');
-      const byWords = wHead.length > WIDOW_CHARS && wTail.length >= WIDOW_CHARS && wHead.length >= (bySaid ? said.slice(0, s1).join(' ').length : 0) + LINES_CHARS;
+      const byWords = wHead.length > minHead && wTail.length >= WIDOW_CHARS && wHead.length >= (bySaid ? said.slice(0, s1).join(' ').length : 0) + LINES_CHARS;
       if (!bySaid && !byWords) { for (const q of before) drop(q); break; }
       const [head, tail] = byWords ? [wHead, wTail] : [said.slice(0, s1).join(' '), said.slice(s1).join(' ')];
       text.append(shell(head, classed(last.el, 'cont')));
