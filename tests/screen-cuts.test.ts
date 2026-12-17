@@ -75,9 +75,10 @@ test('no cut leaves a part with no sentence of its own', async () => {
   for (const [cls, cuts] of Object.entries(CUTS) as [ScreenClass, Record<string, { n: number; cardLast?: true; cardFirst?: true; tools?: readonly ToolPart[] }>][]) {
     for (const [k, c] of Object.entries(cuts)) {
       const [deck, id] = k.split('/') as [string, string];
-      const s = (await loadSource(deck, false)).slides.find((x) => x.id === id) as { line?: unknown } | undefined;
-      // (a part that carries the rest of a card cut at a row has no sentence by design, and the words-first cut's last part holds the card with its title: the words go to the parts before it)
+      const s = (await loadSource(deck, false)).slides.find((x) => x.id === id) as { line?: unknown; visual?: unknown } | undefined;
+      // (a summary table's words come first and its table parts have the title alone; a part that carries the rest of a card cut at a row has no sentence by design, and the words-first cut's last part holds the card with its title: the words go to the parts before it)
       const lead = c.tools ? c.tools.filter((t) => !isBare(t)).length : c.cardLast || c.cardFirst ? c.n - 1 : c.n;
+      if (s?.visual === 'table' && c.cardLast) continue;
       if (typeof s?.line === 'string' && sentences(s.line).length < lead) empty.push(`${cls} ${k}: ${c.n} parts, ${sentences(s.line).length} sentences`);
     }
   }

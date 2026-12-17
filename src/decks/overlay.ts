@@ -657,7 +657,7 @@ export function amendSplitPages(
     const n = by.get(s.id);
     if (!n || n < 2) { slides.push(s); continue; }
     const rows = s.visual === 'table' && Array.isArray((s as Loose).of) ? ((s as Loose).of as unknown[]).length : 0;
-    const wordsFirst = !!rows && SHORT_PHONE_WORDS_FIRST.has(`${c.id}/${s.id}`) && SHORT_PHONE_PAGES[`${c.id}/${s.id}`] === n;
+    const wordsFirst = !!rows && ((SHORT_PHONE_WORDS_FIRST.has(`${c.id}/${s.id}`) && SHORT_PHONE_PAGES[`${c.id}/${s.id}`] === n) || cardLast.has(`${c.id}/${s.id}`));
     for (let i = 0; i < n; i++) {
       const p = clone(s) as Loose;
       p.id = partId(s.id, i);

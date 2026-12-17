@@ -195,7 +195,7 @@ async function cutsFor(cls, inputs) {
       const parts = await partsOf(deckId, slideId, n, last, each, tools, cardFirst, buttonsLast);
       if (parts.some((p) => !p)) return { ok: false, hs: [] };
       // (a part with no sentence of its own is never a cut, but the last of words-first parts: the words, then the card with its title, his pick of 17 Dec)
-      if (parts.some((p, i) => typeof p.line === 'string' && !p.line.trim() && !(tools?.[i] && isBare(tools[i])) && !((last || cardFirst) && i === n - 1))) return { ok: false, hs: [] };
+      if (parts.some((p, i) => typeof p.line === 'string' && !p.line.trim() && !(tools?.[i] && isBare(tools[i])) && !((last || cardFirst) && i === n - 1) && !(last && slide0.visual === 'table' && i > 0))) return { ok: false, hs: [] };
       const hs = [];
       for (let i = 0; i < n; i++) {
         const inp = i === n - 1 ? lastIn : first, s = parts[i];
@@ -305,11 +305,18 @@ async function cutsFor(cls, inputs) {
     const plays = PLAYS.some((f) => copied?.[f]);
     // (and only where the card is the slide's own: a card held over from the slide before stands on the first part, ui/cards/keep.ts)
     const own = !!(copied?.tool || copied?.visual);
+    // (a summary table's words first: the words alone, then the table over the slides it was cut into, each with its title, overlay.ts wordsFirst)
+    const tableSlide = slide0.visual === 'table' && Array.isArray(slide0.of);
     if (data && own && !plays) for (let n = Math.max(2, k); n <= MAX_N && !got; n++) if ((await judge(n, true)).ok) got = { n, cardLast: true };
     if (process.env.CUT_DEBUG === key) for (let n = k; n <= MAX_N; n++) for (const l of [false, true]) {
       const j = await judge(n, l);
       console.log(key, n, l ? 'words first' : '', j.hs.map(Math.round).join('/'), 'rooms', JSON.stringify(fits(j.hs[0] ?? 0, data).p.maxH), 'data', data?.h);
     }
+    const tryTableWordsFirst = async () => {
+      if (!data || !tableSlide) return false;
+      for (let n = k + 1; n <= MAX_N + 1; n++) if ((await judge(n, true)).ok) { cuts[key] = { n, cardLast: true }; return true; }
+      return false;
+    };
     // (the last cut tried: the card stays on the first part, where it plays with the first words, and the later parts are the words alone)
     const tryCardFirst = async () => {
       if (!data || !own) return false;
@@ -328,7 +335,7 @@ async function cutsFor(cls, inputs) {
       return false;
     };
     if (got) cuts[key] = got;
-    else if (!(await cardApart()) && !(await rowCut()) && !(await tryCardFirst()) && !(await tryButtonsLast())) alone.push({ at: key, words: true });
+    else if (!(await cardApart()) && !(await rowCut()) && !(await tryCardFirst()) && !(await tryButtonsLast()) && !(await tryTableWordsFirst())) alone.push({ at: key, words: true });
   }
   return { cuts, alone };
 }
