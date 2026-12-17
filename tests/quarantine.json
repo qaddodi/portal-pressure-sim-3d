@@ -77,11 +77,5 @@
   "why": "Test 2: three flowchart words run over other words at desktop 420 and tablet-portrait 480 (the stiffness test path chart: ANTICIPATE >=75%, Repeat LSM in, No test rules it). Red at the integration tip e7ece76ee with this push's change absent (checked in a worktree of that commit), not traced.",
   "since": "2026-12-17",
   "expires": "2026-12-24"
- },
- "tests/nbr-end-plane.test.ts": {
-  "owner": "Draw the IMV into the splenic vein (thread), found by Restart the stopped nightly test run",
-  "why": "Test 2 (SV_MID reads exactly past V_IMV's end): 38 samples of the splenic vein's shade pull differ by more than 0.2 between the vertices' blend and the exact end plane. Red since 3446b4dc7 drew the inferior mesenteric vein into the splenic vein near the confluence (green before it; the new junction meets SV_MID at an angle the vertex blend of the end plane z does not follow). Whether it shows as a pale step on the figure at that junction is not checked. Not touched by the clot, test or table changes of 17 Dec (red at the branch tip without them).",
-  "since": "2026-12-17",
-  "expires": "2026-12-24"
  }
 }
