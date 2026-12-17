@@ -81,6 +81,13 @@ test('the organs: the liver follows cirrhosis and congestion, the spleen its siz
     const landed = colour();
     for (let i = 0; i < 80; i++) o.update(26100 + i * 33);
     assert.equal(colour(), landed, 'nothing was left to ease after the landing frame');
+    // the frame that lands the ease paints its last step (it says it is not moving, and was left unpainted): one long frame of motion lands it
+    o.setLensGrey(true); for (let i = 0; i < 40; i++) o.update(27000 + i * 33, 33);
+    o.setLensGrey(false); o.update(28000, 100);
+    const half = colour(); o.update(28100, 5000);
+    const after = colour(); for (let i = 0; i < 20; i++) o.update(40000 + i * 33, 33);
+    assert.notEqual(after, half, 'the long frame moved it');
+    assert.equal(colour(), after, 'the frame that landed the ease painted its colours');
   }
   o.dispose(); s.dispose?.();
 });
