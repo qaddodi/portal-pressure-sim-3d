@@ -33,6 +33,8 @@ import { inkWords } from './notes-ink.ts';
 export { PRINT_CHART_W, TALL_WIDTHS, SPECTRUM_WIDTHS };
 
 const PRINT = { look: 'light', device: 'desktop', print: { w: PRINT_CHART_W } } as const;
+/** How much taller than drawn a picture may be asked to be, its words kept, and the tallest shape (height over width) it may take (decisions.md, figures take the blank). */
+export const STRETCH: readonly number[] = [1.15, 1.3, 1.45, 1.6, 1.8, 2], STRETCH_MAX_RATIO = 1;
 
 
 /** The cards whose x axis is time: a record that reads longer, never distorted, when it is wider (the pressure trace over the talk or its beats, the catheter's reading as it is taken). */
@@ -231,14 +233,37 @@ export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, s
     return base.map((one, j) => {
       // (each a taller shape than the one before it, the picture itself first: a card whose height is fixed has no use for the narrower ones)
       let was = heightOf(one) / widthOf(one);
-      const alts = drawn.flatMap(({ r }) => {
+      let at: { svg: string; w: number; tall: boolean } = { svg: one, w: PRINT_CHART_W, tall: false };
+      const alts = drawn.flatMap(({ w, r }) => {
         const g = r?.got.filter((x) => !still(x)).map((x) => finish(x));
         if (!g || g.length !== base.length || !(heightOf(g[j]!) / widthOf(g[j]!) > was + 0.02)) return [];
         was = heightOf(g[j]!) / widthOf(g[j]!);
+        at = { svg: g[j]!, w, tall: true };
         return [g[j]!];
       });
+      // (then the picture drawn taller at its own width, its words kept, where its family can: decisions.md, figures take the blank)
+      // (stretched from the tallest drawing so far, at its layout width, so its words stay as large as they got)
+      const hs = base.length === 1 ? stretches(at.svg, was) : [], ratio = (x: string): number => heightOf(x) / widthOf(x);
+      const draw = (h: number, k: number): string | null => {
+        const g = render({ ...PRINT, print: { w: at.w, tall: at.tall, h } }, `${idPrefix(i)}h${k}`)?.got.filter((x) => !still(x)).map((x) => finish(x));
+        return g && g.length === 1 ? g[0]! : null;
+      };
+      // (the tallest asked first: a family that cannot stretch costs one render)
+      const top = hs.length ? draw(hs.at(-1)!, hs.length - 1) : null;
+      if (top && ratio(top) > was + 0.02) {
+        for (const [k, h] of hs.slice(0, -1).entries()) {
+          const g = draw(h, k);
+          if (g && ratio(g) > was + 0.02 && ratio(g) < ratio(top) - 0.02) { was = ratio(g); alts.push(g); }
+        }
+        alts.push(top);
+      }
       return alts.length ? one.replace(/^<svg /, `<svg data-tall="${attr(JSON.stringify(alts))}" `) : one;
     });
+  }
+  /** The heights, px at the layout width, a picture is asked to be drawn at past `was` (its tallest shape so far), shortest first. */
+  function stretches(one: string, was: number): number[] {
+    const w = widthOf(one), h0 = heightOf(one);
+    return STRETCH.map((k) => Math.round(h0 * k)).filter((h) => h / w > was + 0.02 && h / w <= STRETCH_MAX_RATIO);
   }
   function finish(drawn: string): string {
     // (every picture stands on the page with no card ground behind it: onThePage)

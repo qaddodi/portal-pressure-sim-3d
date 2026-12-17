@@ -22,7 +22,7 @@ test('every drawing a chart carries taller is a taller shape, in steps, with its
     const nc = await server.ssrLoadModule('/src/ui/deck/notes-charts.ts');
     const reg = await server.ssrLoadModule('/src/decks/registry.ts');
     const bad: string[] = [];
-    let tall = 0, pictures = 0;
+    let tall = 0, pictures = 0, stretched = 0;
     for (const id of DECKS) {
       const d = await reg.loadBuiltin(id);
       for (const s of d.slides as { id: string }[]) {
@@ -32,14 +32,17 @@ test('every drawing a chart carries taller is a taller shape, in steps, with its
           if (!m) continue;
           const alts: string[] = JSON.parse(m[1]!.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
           const at = `${id}/${s.id}`, base = box(pic);
-          let was = base.h / base.w;
-          assert.ok(alts.length > 0 && alts.length <= nc.TALL_WIDTHS.length, `${at}: a chart that carries a tall drawing carries at least one`);
+          let was = base.h / base.w, wasW = base.w;
+          assert.ok(alts.length > 0 && alts.length <= nc.TALL_WIDTHS.length + nc.STRETCH.length, `${at}: a chart that carries a tall drawing carries at least one`);
           for (const a of alts) {
             tall++;
             const b = box(a), sizes = [...a.matchAll(/font-size="([\d.]+)"/g)].map((x) => Number(x[1]));
             if (!(b.h / b.w > was + 0.0199)) bad.push(`${at}: a drawing no taller than the one before it`);
             was = b.h / b.w;
-            if (b.w >= nc.PRINT_CHART_W || b.w < Math.min(...nc.TALL_WIDTHS) - 0.5) bad.push(`${at}: laid out ${b.w} px`);
+            // (a drawing at the width of the one before it is that one stretched, its words kept: decisions.md, figures take the blank)
+            if (Math.abs(b.w - wasW) < 0.5) stretched++;
+            wasW = b.w;
+            if (b.w > nc.PRINT_CHART_W || b.w < Math.min(...nc.TALL_WIDTHS) - 0.5) bad.push(`${at}: laid out ${b.w} px`);
             const big = Math.max(...sizes) * (WIDEST / b.w) * PT, small = Math.min(...sizes) * (NARROW / b.w) * PT;
             if (big > KEY_PT + 0.05) bad.push(`${at}: a word prints at ${big.toFixed(1)} pt, over the key line's ${KEY_PT} pt`);
             if (small < MIN_PT) bad.push(`${at}: a word prints at ${small.toFixed(1)} pt`);
@@ -48,6 +51,6 @@ test('every drawing a chart carries taller is a taller shape, in steps, with its
       }
     }
     assert.deepEqual(bad, []);
-    assert.ok(pictures >= 20 && tall >= 10, `the walk is not vacuous (${pictures} pictures, ${tall} tall drawings)`);
+    assert.ok(pictures >= 20 && tall >= 10 && stretched >= 1, `the walk is not vacuous (${pictures} pictures, ${tall} tall drawings, ${stretched} stretched)`);
   } finally { await server.close(); }
 });
