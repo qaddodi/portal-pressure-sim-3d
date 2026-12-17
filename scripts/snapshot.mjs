@@ -183,7 +183,18 @@ export async function takeShot(P, target, o, dir, method) {
   rec.trace = await P.page.evaluate(() => window.__snapshot.trace()).catch(() => lastTrace?.trace ?? []);
   if (lastTrace) rec.phasesAtStop = lastTrace.stats?.phases;
   if (!prep.ok) { rec.reason = `${prep.code} in ${prep.phase || 'page'}: ${prep.message}`; rec.code = prep.code; return rec; }
-  const ticket = rec.ticket = prep.v;
+  let ticket = rec.ticket = prep.v;
+  // (--press <label>: the slide's compare button of that name is clicked, as a finger does, and the page is waited for until it settles; the picture is of the pressed state)
+  if (o.press) {
+    const pressed = await call(P.page, (x) => window.__snapshot.again(x.ticket, async () => {
+      const el = [...document.querySelectorAll('.pz-ab:not(.pz-strain) > .pz-abb')].find((b) => (b.textContent || '').trim() === x.label);
+      if (!el) throw new Error(`no button called ${x.label}`);
+      el.click();
+      await new Promise((r) => setTimeout(r, 4000));
+    }), { ticket, label: o.press });
+    if (!pressed.ok) { rec.reason = `press ${o.press}: ${pressed.message}`; rec.code = 'press'; return rec; }
+    ticket = rec.ticket = pressed.v;
+  }
   rec.phases = (await call(P.page, () => window.__snapshot.stats())).v.phases;
   try {
     const ts = t();

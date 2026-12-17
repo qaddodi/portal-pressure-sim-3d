@@ -20,6 +20,7 @@ import { UNIT_IDS, type UnitId } from '../../scene/lobule/geometry.ts';
 import { camPlan } from '../../decks/hp/cams.ts';
 import { useUi } from '../ui-store.ts';
 import { pressLens } from '../../scene/labels/deck-link.ts';
+import { STAIN_KEY } from '../../scene/labels/key.ts';
 import { useToolPatch } from './tool-options.ts';
 import { useDopplerProbe, type Gate } from '../tests/doppler/probe-state.ts';
 import type { Deck } from '../../decks/schema.ts';
@@ -61,7 +62,7 @@ async function pickCompareRun(deck: Deck, i: number, o: CompareOpt): Promise<voi
     if (speaks(slide.controls?.compare?.opts ?? [])) useVariant.getState().set(key, o.own ? null : variantWords(slide, o, null), null);
     return;
   }
-  if (o.how === 'stain') { pickStain(o.stain); return; }
+  if (o.how === 'stain') { pickStain(o.stain, slide.scene?.lens ?? DEFAULT_LENS); return; }
   if (o.how === 'lens') {
     const own = slide.scene?.lens ?? DEFAULT_LENS;
     const lens = o.own && !(LENS_IDS as readonly string[]).includes(o.lens ?? '') ? own : o.lens!;
@@ -201,9 +202,11 @@ export function pickUnit(u: string | undefined): void {
 
 /** A stain button (Sites 5, Cirrhosis): the lobule is stained as the button says, for this slide only. The scene's own ease crosses from one stain to the other; the viewer's own stain pick
  *  (the shell's figure) is not written, so the pick ends with the slide (procs-link.ts lays the next slide's layers). */
-export function pickStain(v: string | undefined): void {
+export function pickStain(v: string | undefined, ownLens: string): void {
   if (v !== 'gross' && v !== 'trichrome' && v !== 'hne' && v !== 'reticulin') return;
   sceneApi.setLobuleLayers({ trichrome: v === 'trichrome', reticulin: v === 'reticulin', hne: v === 'hne' });
+  // (the key under the figure follows: the stain's own where the Trichrome is on, the slide's lens key where it is not)
+  pressLens(v === 'trichrome' ? STAIN_KEY : ownLens);
 }
 
 /** The scale pill: the anatomy (the slide's own shot), the lobule or the sinusoid. */

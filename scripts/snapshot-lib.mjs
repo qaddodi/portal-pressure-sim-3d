@@ -33,6 +33,7 @@ export function parseArgs(argv) {
     else if (a === '--micro-cap') o.microCapMs = Math.max(60, Number(next()) || 1020) * 1000;
     else if (a === '--shot-cap') o.shotCapMs = Math.max(10, Number(next()) || 120) * 1000;
     else if (a === '--only') o.only = next();
+    else if (a === '--press') o.press = next();
     else if (a === '--cap-ms') o.shotCapMs = Math.max(1, Number(next()) || 1000);
     else if (a === '--profile') o.profile = true;
     else if (a === '--trace') o.trace = true;

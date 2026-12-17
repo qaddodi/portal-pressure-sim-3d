@@ -8,7 +8,7 @@ import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { figurePlan } from '../../ui/deck/figure-plan.ts';
 import { stationsOfTerms } from './stations.ts';
 import { useLabels } from './store.ts';
-import { KEY_LENSES, keyPlace, keyModel, keyNameShown } from './key.ts';
+import { KEY_LENSES, STAIN_KEY, keyPlace, keyModel, keyNameShown } from './key.ts';
 import { keyRise, keySizeOf, keyFormOf } from './key-dock.ts';
 import type { Viewport } from '../../shared/layout/device.ts';
 import { isSideways } from '../../shared/layout/rules2d.ts';
@@ -59,7 +59,10 @@ const ownKeyAt = (stops: Stop[], i: number): string | null => {
   return s && s.kind === 'slide' ? keyAtStop(stops, i, s.slide.vignette || s.slide.question ? 1 : 0) : null;
 };
 /** Whether a slide has lens buttons (a button that puts a lens on the figure). */
-const hasLensButtons = (stops: Stop[], i: number): boolean => { const s = stops[i]; return !!s && s.kind === 'slide' && !!s.slide.controls?.compare?.opts.some((o) => o.how === 'lens'); };
+const hasLensButtons = (stops: Stop[], i: number): boolean => {
+  const s = stops[i];
+  return !!s && s.kind === 'slide' && !!s.slide.controls?.compare?.opts.some((o) => o.how === 'lens' || o.how === 'stain');
+};
 
 export interface KeyIn {
   /** the lens the slide itself draws (keyAtStop), null for none */
@@ -76,7 +79,7 @@ export interface KeyIn {
  *  Exactly one of the two is ever set: a key is never drawn twice and never nowhere, in whatever order the buttons were pressed.
  *  Root cause of the double: pickCompare wrote the pressed lens to the dock's key whatever its place, so Origin pressed again stood in the card (cardKeyFollows) AND in the dock. */
 export function keyHomes(i: KeyIn): { card: string | null; dock: string | null } {
-  const lens = i.buttons && i.pressed !== null ? (KEY_LENSES.includes(i.pressed) ? i.pressed : null) : i.own;
+  const lens = i.buttons && i.pressed !== null ? (KEY_LENSES.includes(i.pressed) || i.pressed === STAIN_KEY ? i.pressed : null) : i.own;
   if (!lens) return { card: null, dock: null };
   return keyPlace(lens) === 'card' && i.cardStands ? { card: lens, dock: null } : { card: null, dock: lens };
 }
@@ -104,7 +107,12 @@ export function dockLensesAt(stops: Stop[], i: number, cardStands: boolean): str
   const s = stops[i];
   if (!s || s.kind !== 'slide') return [];
   const own = Array.from({ length: Math.max(1, s.beats) }, (_, b) => keyAtStop(stops, i, b));
-  const pressed = (s.slide.controls?.compare?.opts ?? []).filter((o) => o.how === 'lens').map((o) => (o.own && !KEY_LENSES.includes(o.lens ?? '') ? own[0] : o.lens ?? null));
+  const opts = s.slide.controls?.compare?.opts ?? [];
+  const pressed = [
+    ...opts.filter((o) => o.how === 'lens').map((o) => (o.own && !KEY_LENSES.includes(o.lens ?? '') ? own[0] : o.lens ?? null)),
+    // (a stain button puts the stain's key where the lens key stood: the slide's own lens key again on the unstained one)
+    ...opts.filter((o) => o.how === 'stain').map((o) => (o.stain === 'trichrome' ? STAIN_KEY : own[0] ?? null)),
+  ];
   const docks = [
     ...own.map((l) => keyHomes({ own: l, buttons: false, pressed: null, cardStands }).dock),
     ...pressed.map((l) => (l ? keyHomes({ own: null, buttons: true, pressed: l, cardStands }).dock : null)),

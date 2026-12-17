@@ -5,6 +5,7 @@ import { LABEL_NAMES } from './names.copied.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { rampStops as lensRampStops, deltaStops, legendFor, LG_MAX } from '../lenses/legend.ts';
 import type { LensId } from '../lenses/model.ts';
+import { TRI_HEX } from '../lobule/trichrome.ts';
 
 export interface KeyModel {
   lens: string;
@@ -46,6 +47,10 @@ function halves(stops: [string, number][]): [string, string] {
  */
 export function keyModel(lens: string | null, look: LookId): KeyModel | null {
   if (!lens) return null;
+  if (lens === STAIN_KEY) {
+    const swatches = [{ colour: TRI_HEX.collagen, label: 'Collagen' }, { colour: TRI_HEX.cyto1, label: 'Hepatocytes' }];
+    return { lens, name: 'Trichrome', scale: null, swatches, unit: null, aria: `Trichrome stain: ${swatches.map((w) => w.label.toLowerCase()).join(', ')}` };
+  }
   if (!KEY_LENSES.includes(lens)) throw new Error(`no figure key for the lens "${lens}"`);
   const g = legendFor(lens as LensId, look), name = KEY_NAME[lens] ?? g.name;
   // (Congestion counts from a reference: its unit is the title's, "mmHg above healthy"; every other ramp's is the caption's)
@@ -66,6 +71,9 @@ export function keyModel(lens: string | null, look: LookId): KeyModel | null {
     aria: `Vessels colored by ${name.toLowerCase()}: ${dots.map((d) => d.name).join(', ')}`,
   };
 }
+
+/** The key of a stained lobule (a slide's Stain button): not a lens, so it is in no lens list, and stands in the lens key's place while the stain is on (Sites 5, 17 Dec 2026). */
+export const STAIN_KEY = 'stain';
 
 /** The lenses the 2D app's key table names (names.copied.ts), then the two it never did, that the figure wears all the same. */
 export const KEY_LENSES_2D: readonly string[] = Object.keys(LABEL_NAMES.LENS_KEY);
