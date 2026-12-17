@@ -24,7 +24,8 @@ const INPUTS = root('tests/fixtures/screen-cut-inputs.json'), OUT = root('src/de
 /** Each class, decided at its smallest screen (css px), from the walks of its screens (a card's height is the tallest any of them drew). */
 export const CLASSES = {
   'phone-short': { vp: [402, 736], walks: ['iphone', 'iphone-short'] },
-  phone: { vp: [402, 874], walks: ['iphone'] },
+  // (a tall phone is the home-screen app, the screen's own safe areas inside the page: an iPhone 18 Pro's, as tests/teach-card-room.test.ts holds it)
+  phone: { vp: [402, 874], walks: ['iphone'], safe: { top: 62, right: 0, bottom: 34, left: 0 } },
   'tablet-tall': { vp: [820, 1180], walks: ['ipad-portrait'] },
   'wide-short': { vp: [1180, 780], walks: ['ipad', 'mac-short'] },
   wide: { vp: [1440, 900], walks: ['mac'] },
@@ -87,7 +88,7 @@ async function partsOf(deckId, slideId, n, last, each = false) {
 
 /** The table for one class: the cut of each slide whose pair does not fit at full type, and the slides whose data card alone is past its room. */
 async function cutsFor(cls, inputs) {
-  const [w, h] = CLASSES[cls].vp, vp = { w, h, safe: { top: 0, right: 0, bottom: 0, left: 0 } }, sheet = wordsSheet(vp);
+  const [w, h] = CLASSES[cls].vp, vp = { w, h, safe: CLASSES[cls].safe ?? { top: 0, right: 0, bottom: 0, left: 0 } }, sheet = wordsSheet(vp);
   const cuts = {}, alone = [];
   const fits = (wordsH, data) => {
     // (a data card keeps its size, as the page does: ui/cards/keeps-size.ts; what it lacks comes off the figure's floor, plan.ts FIG_GIVE)

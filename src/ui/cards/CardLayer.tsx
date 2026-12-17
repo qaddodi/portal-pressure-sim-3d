@@ -14,7 +14,7 @@ import { useDockSwipe, openDock, goColumn, justDocked } from './useDockSwipe.ts'
 import { viewAt, lastSlideShot, cathPlace } from '../deck/presenter-machine.ts';
 import { cameraAsk } from '../deck/camera-ask.ts';
 import { DataCap } from '../talk/tool-room.ts';
-import { keepsSize, stepsKeeping } from './keeps-size.ts';
+import { stepsKeeping } from './keeps-size.ts';
 import { usePaneIn, paneOf } from '../talk/pane-load.ts';
 import { pairSteps, stepVars, dataFitOf, type PairBase } from './pair-ladder.ts';
 import { planLayout, bareRoomOn, figureAspect, widthOf, centredKind, centredBox, panelVisual, noteRoom, type CardId, type Need, type Plan } from '../layout/plan.ts';
@@ -188,7 +188,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const wordsKey = rekeys[wordsBase] ? `${wordsBase}~${rekeys[wordsBase]}` : wordsBase;
   const ladOn = pair && !!view && !centredKind(view.words);
   // (a data card that keeps its size, keeps-size.ts: the words' title steps only, no block step and no fit for it)
-  const keeps = keepsSize(carried?.tool as { kind?: unknown } | undefined);
+  // (every data card: an instrument's, and the readings' row a slide with no instrument shows, 17 Dec: text never shrinks; keeps-size.ts)
+  const keeps = !!view?.data;
   const cands = useMemo(() => (ladBase[pagesKey] ? stepsKeeping(pairSteps(ladBase[pagesKey]), keeps) : []), [ladBase, pagesKey, keeps]);
   const lad = ladOn ? Math.min(ladMap[pagesKey] ?? 0, Math.max(0, cands.length - 1)) : 0;
   const ladVars = ladOn ? stepVars(cands[lad]) : undefined;
