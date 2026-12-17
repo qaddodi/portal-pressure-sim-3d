@@ -1014,6 +1014,13 @@ export function focusRingHits(text) {
   }
   return out;
 }
+/** Rule `na-capitals` (strict; owner, 17 Dec 2026): "not applicable" is written N/A (src/shared/na.ts), never n/a, N/a or n/A. Returns one description per bad spelling (line, text). */
+export function naSpellingHits(text) {
+  const out = [];
+  text.split('\n').forEach((l, i) => { for (const m of l.matchAll(/(?<![\w./:@#%-])[nN]\/[aA](?![\w/-])/g)) if (m[0] !== 'N/A') out.push(`${i + 1}: "${m[0]}"`); });
+  return out;
+}
+
 /** Rule `css-chevron` (strict, no allowance; 5 Dec, chevron diagnosis): a chevron is the family's icon (`chev-down`, `chev-right`, ... drawn by `<I n=...>`/`<Icon n=...>`: the 24 grid, 1.8 stroke, round caps), never a corner of a CSS box.
  *  A rule that gives a box exactly two ADJACENT drawn borders (`border-width: 0 2px 2px 0`, or `border-right` with `border-bottom`) and also turns it to a diagonal, an odd multiple of 45 degrees (`rotate: 45deg`, `transform: rotate(-135deg)`),
  *  is that corner chevron: it has square ends, a different weight on a 2x and a 3x screen, and a pivot that had to be nudged by hand (the quick-check hint, 4 Dec). Returns one description per offending rule. */
