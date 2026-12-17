@@ -16,9 +16,10 @@ export const figurePending = (): boolean => since >= 0;
  *  the labels then printed the patient of the slide before, Who should get a TIPS 9 RAP 3.2 and PV 14.1 against 28.2 and 40.6, Doppler 5 25 against 12 cm/s). The capture waits on this one. */
 export const figureWaiting = (): boolean => since >= 0;
 
-// The scarred liver's surface is laid a few ms a frame (scene/organs/layer.ts): until it is whole the liver is drawn smooth, on the patient's own cirrhosis. A picture taken in that time is of a liver the patient
-// does not have (16 Dec 2026: the same Soft patient, shot nine times on one page, had a smooth liver in the first four and a nodular one in the rest, and the snapshot called the smooth ones taken because the
-// hold counted as decorative motion). Each organ layer says when it is holding its liver; a layer that is gone says so too (the page's figure and the split orbit's twin are two layers).
+// The scarred liver's surface is laid a few ms a frame (scene/organs/layer.ts): until it is whole the liver is drawn smooth, on the patient's own cirrhosis.
+// A picture taken in that time is of a liver the patient does not have (16 Dec 2026: the same Soft patient, shot nine times on one page, had a smooth liver
+// in the first four and a nodular one in the rest, and the snapshot called the smooth ones taken because the hold counted as decorative motion).
+// Each organ layer says when it is holding its liver; a layer that is gone says so too (the page's figure and the split orbit's twin are two layers).
 const layingLiver = new Set<object>();
 /** An organ layer says whether it is still laying its scarred liver's shape or surface (it holds the liver smooth until it has). */
 export function setLiverLaying(owner: object, on: boolean): void { if (on) layingLiver.add(owner); else layingLiver.delete(owner); }

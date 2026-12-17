@@ -44,7 +44,8 @@ test('a baked load is the same patient as the slow load, runs no run-in, and is 
   // (only the shown means' breath window starts over, a few 1e-5 mmHg: engine-warm-kept.test.ts; the pressures, flows and volumes are the run-in's own, to the last bit)
   const a = JSON.parse(fast.snap) as Record<string, unknown>, b = JSON.parse(slow.snap) as Record<string, unknown>;
   for (const k of ['P', 'Q', 'V', 't', 'cyc', 'rng']) assert.deepEqual(a[k], b[k], `${k}: the live run-in's, to the last bit`);
-  assert.ok(steps < 200, `a baked patient runs no run-in (${steps} steps; the resting engine's own few are not it)`);
+  // (the core's resting engine and the load's fresh one, hales-engine PR 108, are 150 steps each, the engine constructor's own; the run-in is 3,200)
+  assert.ok(steps < 1000, `a baked patient runs no run-in (${steps} steps; the resting engines' own few are not it)`);
   assert.ok(fast.ms < slow.ms, `baked ${fast.ms.toFixed(0)} ms, slow ${slow.ms.toFixed(0)} ms`);
 });
 
