@@ -75,6 +75,12 @@ test('the organs: the liver follows cirrhosis and congestion, the spleen its siz
     assert.notEqual(colour(), plain, 'a removed spleen is a ghost: its colour moves to the plate');
     o.setLensGrey(true); for (let i = 0; i < 60; i++) o.update(25000 + i * 33);
     assert.notEqual((o.byId.get('liver')!.toon.uniforms.color!.value as { r: number }).r, 0, 'grey lens repaints');
+    // the snapshot's landing: a grey lens turned off lands its colours in one frame, not half way (Circulation 2 after the origin slide)
+    o.setLensGrey(true); o.landAtOnce(); o.update(26000);
+    o.setLensGrey(false); o.landAtOnce(); o.update(26033);
+    const landed = colour();
+    for (let i = 0; i < 80; i++) o.update(26100 + i * 33);
+    assert.equal(colour(), landed, 'nothing was left to ease after the landing frame');
   }
   o.dispose(); s.dispose?.();
 });

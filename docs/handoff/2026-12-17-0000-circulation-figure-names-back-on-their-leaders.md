@@ -1,0 +1,8 @@
+# circulation figure names back on their leaders
+
+Logged: 17 Dec 2026 12:00 AM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** his saved Circulation PDF (real regression): Fig. 3 and Fig. 5 names stood on the veins in two lines ("Right hepatic vein / 6", "Sinusoids / 8", "Portal vein / 10") with their leaders gone; Fig. 1 had the same wraps ("Splenic vein / 10 mmHg").
+**Fix:** the cause is the print half of 2537144bf (`settleMeets`, names-dom.ts): its sprawl trigger re-set any name whose far corner stood 6 lines from its point, though no other name's point was nearer, so names sitting in the clear on a short leader were set down on the veins. The sprawl trigger (SPRAWL_LINES/SHARE, reachFar) is removed; only a name nearer another name's point than its own is set again (the lobule case it was made for; its 662-figure test and the lobule test still pass). Pinned on the captured Circulation Figs. 3 and 5 (tests/fixtures/notes-captures/circulation-fig3.svg, -fig5.svg; the case fails without the fix).
+**To test:** `node --test tests/notes-names-own-structure.test.ts`; `npm run notes-pages -- --talks circulation --pages 1-3 --device letter --out <dir>`. Before/after: /mnt/project-files/circulation-regression/. Left over (not names): page 1's Fig. 1 plate is smaller since 2abdf0a0e (bleed only over an empty strip, his 17 Dec rule, so the plate has no bleed and the objectives moved to a band), and page 2's Fig. 5 is about 60% of its old size since the words were let fill the column (447772576, voids thread); see the thread report.

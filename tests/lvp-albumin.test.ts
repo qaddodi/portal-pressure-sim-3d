@@ -11,8 +11,7 @@ import { AMEND, LVP_ML, CASE_ALBUMIN, amendAlbumin } from '../src/decks/ag/album
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
-import { chainOf } from '../src/decks/hp/numbers.ts';
-import { createCore } from '../src/engine/hales/host/worker-core.js';
+import { fingerprintsOf } from './chain-results.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { loadSource } from '../src/decks/source.ts';
 
@@ -82,12 +81,8 @@ const dosesIn = (t: string): string[] => [...t.matchAll(/(\d+) to (\d+) g\b(?![/
 async function tapsOf(deck: CopiedDeck): Promise<{ slide: S; before: number; own: number }[]> {
   const slides = deck.slides as unknown as S[], last = slides.reduce((n, s, i) => (s.action?.kind === 'paracentesis' ? i : n), -1);
   if (last < 0) return [];
-  const fps: S[] = [];
-  const core = createCore((m: { type: string; i?: number; fp?: S }) => { if (m.type === 'seqStep') fps[m.i!] = m.fp!; });
-  core.handle({ type: 'run', running: false });
-  await core.handle({ type: 'sequence', steps: chainOf(deck.slides).slice(0, last + 2), reqId: 1 });
-  core.dispose();
-  // (fps[0] is the outline's; slide i is fps[i + 1])
+  const fps = (await fingerprintsOf(deck.slides, last)) as S[];
+  // (slide i is fps[i + 1])
   return slides.flatMap((s, i) => (s.action?.kind === 'paracentesis' && i > 0 ? [{ slide: s, before: fps[i]!.asc as number, own: fps[i + 1]!.asc as number }] : []));
 }
 
