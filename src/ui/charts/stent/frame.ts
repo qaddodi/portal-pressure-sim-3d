@@ -37,7 +37,11 @@ class Pic {
   /** a closed outline in units, filled by the look (and edged by it when it has a stroke) */
   poly(pts: readonly number[], key: string, o = 1) { const l = this.lk(key); this.shapes.push({ k: 'path', pts: this.sc(pts), closed: true, ...(l.fill && l.fill[3] > 0 ? { fill: this.fillOf(l, o) } : {}), ...(l.stroke ? { pen: this.pen(l, o) } : {}) }); }
   polyFill(pts: readonly number[], colour: Rgba) { this.shapes.push({ k: 'path', pts: this.sc(pts), closed: true, fill: colour }); }
-  rect(x: number, y: number, w: number, h: number, key: string, o = 1) { const l = this.lk(key), k = this.k; this.shapes.push({ k: 'rect', x: x * k, y: y * k, w: Math.max(0, w) * k, h: h * k, fill: this.fillOf(l, o), ...(l.stroke ? { pen: this.pen(l, o) } : {}) }); }
+  rect(x: number, y: number, w: number, h: number, key: string, o = 1, r = 0) {
+    const l = this.lk(key), k = this.k;
+    this.shapes.push({ k: 'rect', x: x * k, y: y * k, w: Math.max(0, w) * k, h: h * k, ...(r > 0 ? { r: Math.min(r, w / 2, h / 2) * k } : {}),
+      fill: this.fillOf(l, o), ...(l.stroke ? { pen: this.pen(l, o) } : {}) });
+  }
   rectFill(x: number, y: number, w: number, h: number, colour: Rgba) { const k = this.k; this.shapes.push({ k: 'rect', x: x * k, y: y * k, w: w * k, h: h * k, fill: colour }); }
   dot(cx: number, cy: number, r: number, key: string, o = 1) { const l = this.lk(key), k = this.k; this.shapes.push({ k: 'circle', cx: cx * k, cy: cy * k, r: r * k, ...(l.fill && l.fill[3] > 0 ? { fill: this.fillOf(l, o) } : {}), ...(l.stroke ? { pen: this.pen(l, o) } : {}) }); }
   /** a word in units: size in units (px = size × k, never under 12) */

@@ -446,6 +446,8 @@ export interface SheetMarks {
   overleaf?: number;
   /** the opening sheet holds no word of the talk's opening paragraph, so not its initial (L7) */
   leadless?: boolean;
+  /** algorithms drawn for both columns (figure.pic.wide, data-wide) that stand in one column on this sheet, their words shrunk to about 5 pt (17 Dec review, kind H) */
+  squeezed?: number;
 }
 /** The tallest blank a column may leave on a sheet that does not end the talk, mm: three lines of the background (owner, 13 Dec 2026 evening: "empty areas like lands of emptiness"). */
 export const HOLE_MM = 3 * BAND_MM;
@@ -465,7 +467,10 @@ export const PARTED = 0.3;
 export const OVERLEAF = 0.1;
 export const sheetScore = (m: SheetMarks): number =>
   m.empty + 0.1 * m.shrunk + 0.03 * m.spilled + (m.stranded ? 0.15 : 0) + (m.lone ? 0.08 : 0) + (m.aimsOff ? 0.1 : 0) + 0.25 * (m.holes ?? 0) + PARTED * ((m.parted ?? 0) - (m.overleaf ?? 0))
-  + OVERLEAF * (m.overleaf ?? 0) + (m.leadless ? LEADLESS : 0);
+  + OVERLEAF * (m.overleaf ?? 0) + (m.leadless ? LEADLESS : 0) + SQUEEZED * (m.squeezed ?? 0);
+/** What a wide algorithm shrunk into one column costs a version: more than the blank a band across the sheet can leave (a flowchart's words never print under the notes' own caption size, owner's
+ *  rule through the 17 Dec review, kind H: carvedilol 9, next-bleed 5, ascites 15 and 18 at 5 to 6 pt). */
+export const SQUEEZED = 0.6;
 /** What an opening page without the talk's opening words costs a version (L7, design lead 15 Dec: the drop cap missing on the opening page of five talks, endoscopy p1 with no opening
  *  paragraph): more than a figure set smaller, so the opening plate gives a few lines of room where any version can. */
 export const LEADLESS = 0.5;
@@ -1844,7 +1849,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     let overleaf = 0;
     while (overleaf < rest.length && gone(rest[overleaf]!) && rest[overleaf]!.from === lastFrom) overleaf++;
     const leadless = kept === 0 && !sheet.querySelector('p.lead');
-    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none, parted, overleaf, leadless };
+    // (a wide algorithm left in a column, scaled to it: the band ones keep their natural size)
+    const squeezed = regionsOf(sheet).flatMap((r) => colsIn(r)).flatMap((c) => kidsOf(c))
+      .filter((k) => k.matches('figure.pic.wide') || !!kidsOf(k).at(-1)?.matches('figure.pic.wide')).length;
+    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none, parted, overleaf, leadless, squeezed };
     return { rest, marks };
   };
 

@@ -30,7 +30,7 @@ export { endOf, itemFor };
 import { pressOption } from './press-opt.ts';
 import { sameAs, sameKey, stampState } from './states.ts';
 import { stampStep } from './proc-steps.ts';
-import { chartsAscites, foldAlike, keepsFor } from './pair-alike.ts';
+import { chartsAscites, foldAlike, foldRepeat, keepsFor } from './pair-alike.ts';
 import type { ChoiceRef } from '../../debug/audit/capture-fast-plan.ts';
 import { allInstrumentSlides, instrumentKey, takeScopes, type ScopeSlide } from './instruments.ts';
 
@@ -124,7 +124,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
       const sized = figureShot.take(want, { keepSize: true, restore: false });
       if (sized) { sized.canvas.width = 0; sized.canvas.height = 0; }
     };
-    const restOf = keepsFor(asks), kept = new Map<number, string>();
+    const restOf = keepsFor(asks), kept = new Map<number, string>(), recent: { block: string; svg: string }[] = [];
     const scopeBySlide = new Map<string, ScopeSlide[]>();
     for (const sc of scopes) { const list = scopeBySlide.get(sc.slide) ?? []; list.push(sc); scopeBySlide.set(sc.slide, list); }
     const takenScopes = new Set<string>();
@@ -219,6 +219,8 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
         out = await foldAlike(asks, i, out, kept, on.took, apart);
         if (out?.startsWith('<svg') && !out.startsWith('<svg data-same')) kept.set(i, out);
       }
+      // (a block's one picture that only repeats an earlier block's, the same picture with names it already has: kept as a mark of that figure, never printed twice)
+      out = await foldRepeat(asks, i, out, recent);
       on.took(i, out);
     }
     // (any remaining instruments on slides that had no 3D figure ask: instruments.ts)

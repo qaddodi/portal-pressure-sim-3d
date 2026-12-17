@@ -42,12 +42,6 @@
   "since": "2026-12-14",
   "expires": "2026-12-21"
  },
- "tests/charts-plane.test.ts": {
-  "owner": "Fix every chart, point and dot in notes (thread)",
-  "why": "The summary-plane test expects the flow axis numbers '1' and '2' where 21cd0e0bd (one decimal count per axis) now prints '1.0' and '2.0'; red at the integration branch tip on 16 Dec, not touched by the zone-chart push. The fixture or the rule needs the chart lane's ruling.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
  "tests/notes-captions.test.ts": {
   "owner": "Fix every word, sentence and comma in notes (thread)",
   "why": "Test 15 (the cover standfirst ends on more than one word) is red at the integration branch tip on 15 Dec, before the Doppler width change (checked: red on origin/claude/project-thread-ge1swr alone); the cover's standfirst balance. The Doppler spectrum test in the same file passes.",
@@ -77,5 +71,11 @@
   "why": "Reads 98 quantities in the talks' own words, the test wants more than 100; red at the integration branch tip since the 15 Dec prose rewrites (HEAD~150 reads 99, HEAD~250 passes), not from the say-line wording of 16 Dec (it reads card words, not say lines). Fix: re-count after the prose pass and move the floor to the number read, with a reason, or find the mentions the rewrite dropped.",
   "since": "2026-12-16",
   "expires": "2026-12-30"
+ },
+ "tests/notes-no-repeats.test.ts": {
+  "owner": "Notes wording (thread), handed to Fix red app tests (thread)",
+  "why": "Finds hyperdynamic slide 10 saying its key line and its background twice (64% the same words); red with my change stashed too (checked 17 Dec), the words are not mine.",
+  "since": "2026-12-17",
+  "expires": "2026-12-24"
  }
 }

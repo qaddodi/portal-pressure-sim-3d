@@ -11,6 +11,7 @@ const RULES = {
   clash: 'Rule 4: two names of one figure whose letters run into each other',
   initials: 'Rule 5: an initial beside empty space (or touching its words)',
   clipped: 'Rule 8: a label cut by its own picture\'s edge',
+  smallAlgos: 'Rule 14: a flowchart whose words print under 8 pt',
   fonts: 'Rule 7: text set in a face the notes do not carry (the browser drew a fallback)',
   margin: 'Rule 6: text (a word, or a figure\'s own label) outside the sheet\'s safe margin',
   heads: 'Rule 13: a head set under the type scale, or ending its last line on one word (title, kicker, label, section line, question, key line)',
@@ -89,6 +90,7 @@ export function writeReport(run, out) {
         for (const x of s.initials) for (const f of x.faults) rows.push(`- initial "${x.letter}" (${x.kind}, ${x.title}) at ${at(x.at)}: ${f}`);
         for (const f of s.margin ?? []) rows.push(`- margin: "${f.t}"${f.fig ? ' (a figure label)' : ''} at ${at(f.at)} is ${f.out}${f.in ? ` (in ${f.in})` : ''}`);
         for (const f of s.clipped ?? []) rows.push(`- cut label: "${f.t}" on ${f.no} ${f.figure} at ${at(f.at)} runs ${f.by} mm past its picture's edge${f.name ? ` (its name box "${f.name}")` : ''}`);
+        for (const f of s.smallAlgos ?? []) rows.push(`- small flowchart: ${f.no} prints its words at ${f.pt} pt (least 8) at ${at(f.at)}`);
         for (const f of s.marks ?? []) rows.push(`- text: ${f.kind}: "${f.at}"`);
         for (const f of s.overlaps ?? []) rows.push(`- overlap: "${f.a}" over "${f.b}" at ${at(f.at)} (${f.kinds})`);
         for (const f of s.cut ?? []) rows.push(`- cut word: "${f.t}" at ${at(f.at)} runs ${f.by} mm past its box`);
