@@ -66,18 +66,6 @@
   "since": "2026-12-16",
   "expires": "2026-12-23"
  },
- "tests/tips-width-monotone.test.ts": {
-  "owner": "Add a fine TIPS width sweep test (thread), then Mohammad's ruling on the buffer",
-  "why": "Red on purpose: the portal gradient rises as a TIPS widens in 12 of 17 presets (csph 6.1 to 6.3 mm +0.23 mmHg, cirr-comp, sos, pregnancy, masld-csph, svt, healthy, postprandial, ivc-web, constrictive, cirr-decomp-tips, pvt-acute). Review lane 18 ENG-05; Mohammad approved a fine sweep first and rules on the model after seeing it (keep and explain, soften the buffer's last rise, or keep with a tolerance). Cause: the hepatic arterial buffer's eighth-power term (engine HABR_FULL), shown by tests/tips-width-reversal.test.ts. Not a defect of the test; no engine change until he rules.",
-  "since": "2026-12-16",
-  "expires": "2026-12-30"
- },
- "tests/tips-width-monotone-slow.test.ts": {
-  "owner": "Add a fine TIPS width sweep test (thread), then Mohammad's ruling on the buffer",
-  "why": "Red on purpose: the portal gradient rises as a TIPS widens in cirr-decomp (4.6 to 4.7 mm, +0.36 mmHg), gastric-varix (4.3 to 4.4 mm, +0.34) and budd-chiari (slow, +0.59 over 4 to 12 mm). Review lane 18 ENG-05; Mohammad approved a fine sweep first and rules on the model after seeing it (keep and explain, soften the buffer's last rise, or keep with a tolerance). Cause: the hepatic arterial buffer's eighth-power term (engine HABR_FULL), shown by tests/tips-width-reversal.test.ts. Not a defect of the test; no engine change until he rules.",
-  "since": "2026-12-16",
-  "expires": "2026-12-30"
- },
  "tests/notes-blank-gate-red.test.ts": {
   "owner": "notes layout model",
   "why": "Its hard blank gate reads red for lobule (5 pages over 12%, ceiling 4), cause-treated (3 vs 2) and tips-candidacy (4 vs 3). Not a regression: the model reads exactly those numbers at every commit from the gate's first (a236c6d8a) to the tip ee1f2fd2a; the three ceilings were recorded lower than it ever read. Thresholds RUN_ON_SHARE and FREE_SHARE tried on all 43 talks: none fixes them without a talk (circulation) going over. The fix is the notes page-maker rebuild.  Only these three talks' cases are here (tests/notes-blank-gate-red.test.ts); the journal suite judges every other talk.",
