@@ -11,7 +11,8 @@ import { trustBaked } from '../src/ui/charts/baked/store.ts';
 import { nodeEngine } from '../src/ui/charts/baked/make.ts';
 import { chainOf, sequencer, type StepResult } from '../src/decks/hp/numbers.ts';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
-import { buttonStates, deckResults } from '../src/ui/debug/export/lecture.ts';
+import { deckResults } from '../src/ui/debug/export/lecture.ts';
+import { pressedStates } from './button-states-memo.ts';
 import { reading } from '../src/ui/charts/fmt.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
@@ -41,7 +42,7 @@ async function readingsOf(id: string, slide: string, button?: string): Promise<F
   if (!button) return (results[i]?.fp ?? {}) as Fp;
   const eng = nodeEngine();
   try {
-    const got = (await buttonStates(deck, copied, results, eng.sequence))[slide] ?? [];
+    const got = (await pressedStates(deck, copied, results, eng.sequence))[slide] ?? [];
     const b = got.find((x) => x.label === button);
     assert.ok(b?.fp, `${id}/${slide} has a "${button}" button with a state`);
     return b!.fp as Fp;

@@ -5,13 +5,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { COURSES, storyOf } from '../src/ui/histories/courses.ts';
+import { memo } from './disk-memo.ts';
 import { playCourse, metaOf } from '../src/ui/histories/play.ts';
 import { render } from '../src/ui/histories/render.ts';
 import { CLOT_LYSIS } from '../src/engine/hales/portal/engine.js';
 import { stateOf, stateLine, lengthWords } from '../src/ui/histories/state-words.ts';
 import type { Baked, EntryOut } from '../src/ui/histories/types.ts';
 
-const played = COURSES.map((c) => { const b = playCourse(c); return { c, b, meta: metaOf(c, b) }; });
+// (the courses are played on the engine once for every run of the same engine and code: tests/disk-memo.ts keys it on every file play.ts imports; the test below that plays one again live proves the two agree)
+const baked = memo('histories-played', ['src/ui/histories/play.ts'], () => COURSES.map((c) => playCourse(c)));
+const played = COURSES.map((c, i) => ({ c, b: baked[i]!, meta: metaOf(c, baked[i]!) }));
 const by = (id: string) => played.find((p) => p.c.id === id)!.b;
 const find = (b: Baked, f: (e: EntryOut) => boolean) => b.entries.find(f);
 const at = (b: Baked, day: number) => b.days.filter((d) => d.day === day).pop()!.v;

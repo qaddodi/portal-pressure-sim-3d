@@ -4,12 +4,11 @@
 // engine in node, a live record of a DIFFERENT patient (healthy), and the model must read the pin. Node only, no browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createCore } from '../src/engine/hales/host/worker-core.js';
 import { loadAgDeck, AG_IDS } from '../src/decks/ag/index.ts';
 import { loadHpDeck, HP_IDS } from '../src/decks/hp/index.ts';
 import { RW_IDS } from '../src/decks/rw/copied/index.ts';
 import { DECKS as RW } from '../src/decks/rw/copied/all.ts';
-import { chainOf, sequencer } from '../src/decks/hp/numbers.ts';
+import { chainResults } from './chain-results.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { SampleFeed } from '../src/ui/tests/feed.ts';
 import { DopplerModel } from '../src/ui/tests/doppler/model.ts';
@@ -39,13 +38,9 @@ test('every Doppler slide of every tour reads its own patient from the first fra
     const idx = d.slides.map((s, i) => ({ s, i })).filter((x) => (x.s.tool as { kind?: string } | undefined)?.kind === 'doppler');
     if (!idx.length) continue;
     const last = idx[idx.length - 1]!.i;
-    const seq = sequencer(1);
-    const core = createCore((m: never) => seq.message(m));
-    core.handle({ type: 'run', running: false });
-    await core.handle({ type: 'sequence', steps: chainOf(d.slides.slice(0, last + 1)), reqId: 1 });
-    core.dispose();
+    const res = await chainResults(d.slides, last);
     for (const { s, i } of idx) {
-      const fp = seq.results[i + 1]?.fp as Record<string, unknown> | undefined;
+      const fp = res[i]?.fp as Record<string, unknown> | undefined;
       const at = fp?.at as { Q?: ArrayLike<number>; D?: ArrayLike<number> } | undefined;
       assert.ok(at?.Q && at.D, `${d.id}/${s.id}: the slide's state has flows and widths`);
       hits.push({ deck: d.id, slide: s.id, probe: planOf('doppler', s.tool as never).doppler!.vessel, at: at as never, fp: fp! });
