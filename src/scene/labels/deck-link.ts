@@ -37,8 +37,10 @@ const NONE = (cath: CathState | null = null, key: string | null = null): LabelsA
  *  view cannot show falls back to Pressure, and so does the key). Only a slide with no figure behind its words has none: a title, a case card, a centred
  *  panel (table or chart), the quick check; and a lens with no key (Anatomy). The earlier rule (pressure only with lens buttons or a profile) let
  *  Encephalopathy 11, Albumin 3 and Budd-Chiari 2 wear pressure colours with no key. */
-export function keyOfSlide(slide: Slide | null, lens: string | undefined, words: string, view?: SlideScene['view']): string | null {
+export function keyOfSlide(slide: Slide | null, lens: string | undefined, words: string, view?: SlideScene['view'], stained = false): string | null {
   if (!slide || words === 'case' || words === 'visual' || words === 'title' || words === 'check') return null;
+  // (a slide that stains the lobule shows the stain's key where the lens key would stand: Mohammad, 17 Dec 2026, "consistent")
+  if (stained) return STAIN_KEY;
   const asked = (lens ?? DEFAULT_LENS) as LensId;
   const drawn = view ? shownLens(view === 'body' ? 'anatomic' : view, asked) : asked;
   return KEY_LENSES.includes(drawn) ? drawn : null;
@@ -51,7 +53,7 @@ export function keyAtStop(stops: Stop[], i: number, beat = 0): string | null {
   const s = stops[i];
   if (!s || s.kind !== 'slide') return null;
   const v = viewAt(stops, { stop: i, beat }, lastSlideShot(stops));
-  return keyOfSlide(v.slide, v.scene?.lens, v.words, v.scene?.view);
+  return keyOfSlide(v.slide, v.scene?.lens, v.words, v.scene?.view, v.scene?.stained === true);
 }
 /** The slide's own key lens at a stop and beat, in whichever place it stands (a case card's slide asks at its second beat: the first has no figure behind it). */
 const ownKeyAt = (stops: Stop[], i: number): string | null => {

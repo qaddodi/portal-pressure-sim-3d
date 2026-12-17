@@ -6,7 +6,7 @@ import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf, viewAt, lastSlideShot } from '../src/ui/deck/presenter-machine.ts';
 import { keyOfSlide, keyAtStop, cardKeyAt, cardHoldsKey, copiedSlideOf, labelsAt } from '../src/scene/labels/deck-link.ts';
-import { KEY_LENSES, keyPlace, keyModel, lensColours } from '../src/scene/labels/key.ts';
+import { KEY_LENSES, STAIN_KEY, keyPlace, keyModel, lensColours } from '../src/scene/labels/key.ts';
 import { LENS_IDS } from '../src/scene/lenses/model.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 import type { Slide } from '../src/decks/schema.ts';
@@ -38,7 +38,7 @@ test('in the decks: slides on another lens show their key, every key is a lens t
     const stops = stopsOf(d);
     stops.forEach((st, i) => {
       const l = labelsAt(stops, { stop: i, beat: st.kind === 'slide' && (st.slide.vignette || st.slide.question) ? 1 : 0 }, id);
-      if (l.key) { keyed++; assert.ok(KEY_LENSES.includes(l.key), `${id}/${i}: ${l.key}`); }
+      if (l.key) { keyed++; assert.ok(KEY_LENSES.includes(l.key) || l.key === STAIN_KEY, `${id}/${i}: ${l.key}`); }
       if (l.panel) panels++;
       if (st.kind === 'slide' && st.slide.table) assert.ok(l.panel, `${id}/${st.slide.id}: a table is a centred panel, the figure's names stand aside`);
     });
@@ -122,4 +122,19 @@ test('the general rule: every lens that colours the figure has a key, in every l
     for (const look of LOOK_IDS) { const m = keyModel(l, look); assert.ok(m && (m.scale || m.swatches), `${l} ${look}`); }
   }
   assert.ok(!lensColours('neutral'));
+});
+
+test('every slide that stains the lobule shows the stain key, and no other slide does', async () => {
+  const got: string[] = [];
+  for (const { id } of UI.decks) {
+    const d = (await loadBuiltin(id))!, stops = stopsOf(d);
+    stops.forEach((st, i) => {
+      if (st.kind !== 'slide') return;
+      const l = labelsAt(stops, { stop: i, beat: st.slide.vignette || st.slide.question ? 1 : 0 }, id), c = copiedSlideOf(id, st.slide);
+      const stained = Array.isArray(c?.layers) && (c.layers as unknown[]).includes('trichrome');
+      if (stained && st.slide.scene?.view !== 'body' && !l.panel) { got.push(`${id}/${st.slide.id}`); assert.equal(l.key, STAIN_KEY, `${id}/${st.slide.id}`); }
+      else if (l.key === STAIN_KEY) assert.fail(`${id}/${st.slide.id}: the stain key on a slide that is not stained`);
+    });
+  }
+  assert.ok(got.length >= 4, `stained slides (${got.join(', ')})`);
 });

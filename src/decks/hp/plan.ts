@@ -7,6 +7,7 @@ import { DEFAULT_LENS, LENS_IDS, type LensId } from '../../scene/lenses/model.ts
 import { STATIONS, TERM_STATIONS } from '../../scene/labels/stations.ts';
 import { RES_KEYS, type ResKey } from '../../scene/circuit/res-model.ts';
 import { camPlan, slideCam, turnedShot, type CamPlan } from './cams.ts';
+import { layersOf } from '../../ui/deck/procs-plan.ts';
 import { keyStationsOf } from '../../ui/deck/figure-plan.ts';
 import { needsOf, readiness, missingStations, missingTerms, type Readiness } from './hooks.ts';
 import { stepOf, type Step } from './numbers.ts';
@@ -26,6 +27,8 @@ export interface SceneDirective {
   labels: string[];
   /** Figure parts the slide's words point at (the 2D term targets: ra, ivc, lobule:sinusoid …), for the labels and the lobule's lit parts. */
   terms: string[];
+  /** The slide draws the lobule under the trichrome stain (its `layers` name it): the dock's key is the stain's, not a lens's. */
+  stained?: boolean;
   /** A Circuit slide: the part of the map it frames (circuit units), the resistors it draws (its `sites`) and whether it is about the caudate lobe (its lane shows). Null off the Circuit. */
   circuit: CircuitDirective | null;
 }
@@ -113,6 +116,7 @@ export function planSlide(deck: string, s: CopiedSlide, index: number): SlidePla
   const scene: SceneDirective = {
     shot, lobuleCam: cam.kind === 'lobule' ? cam.name : null, view,
     lens: lensOf(s.lens), labels, terms: termList(s.terms),
+    stained: layersOf(s).includes('trichrome'),
     circuit: cam.kind === 'circuit' ? { box: cam.box, kMax: typeof s.kMax === 'number' ? s.kMax : null, resistors: resistorsOf(s), caudate: caudateOf(s) } : null,
   };
   return { deck, id: s.id, index, cam, scene, step: stepOf(s), needs: needsOf(s), readiness: readiness(s), missing: { stations: missingStations(s), terms: missingTerms(s) } };

@@ -27,6 +27,8 @@ export interface SlideScene {
   labels: string[];
   /** figure parts the words point at (2D term targets) */
   terms: string[];
+  /** the slide draws the lobule under the trichrome stain: its key is the stain's (hp/plan.ts) */
+  stained?: boolean;
   /** a Circuit slide: the part of the map it frames, the resistors it draws, the caudate lane (hp/plan.ts CircuitDirective); null off the Circuit */
   circuit?: { box: readonly [number, number, number, number]; kMax: number | null; resistors: string[]; caudate: boolean } | null;
 }
