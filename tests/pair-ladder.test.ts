@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { pairSteps, stepVars, dataFitOf, DK } from '../src/ui/cards/pair-ladder.ts';
+import { pairSteps, stepVars, DK } from '../src/ui/cards/pair-ladder.ts';
 import { WIDE, titleFloorK, dkFloorOf } from '../src/ui/layout/rules2d.ts';
 
 // A stacked pair too tall for the screen takes 2D's steps (presenter-ladders.js): the title first, then the data card's blocks, the title ladder run again under each (shunts 3, 4 and 6,
@@ -43,26 +43,14 @@ test('the card layer takes the steps before the words page, and writes them on b
   assert.match(layer, /ladOn = pair && !!view/, 'every screen takes the ladder, an iPhone on its side too: its one column width asks for the ladder\'s steps, then the words page (landscape-phone.md)');
   assert.match(frame, /style=\{\{ \.\.\.vars, width: rect\.w/);
   assert.match(frame, /\}, \[entry\.key, Math\.round\(rect\.w\), remeasure\]\);/, 'a step that changes no height is still judged afresh');
-  assert.match(layer, /ladBusy, fitBusy, lad, cands\.length,/, 'the effect runs again when the ladder\'s sizes arrive, or it never takes its first step (the first pass only reads them)');
+  assert.match(layer, /ladBusy, lad, cands\.length,/, 'the effect runs again when the ladder\'s sizes arrive, or it never takes its first step (the first pass only reads them)');
 });
 
-test('the data card\'s own fit is the last step: to its room, never under 12 px', () => {
-  assert.equal(dataFitOf(400, 500, 14), 1, 'it fits: no fit');
-  assert.equal(dataFitOf(0, 500, 14), 1);
-  assert.equal(dataFitOf(462, 383, 16), Math.max(12 / 16, (383 / 462) * 0.985), 'zoomed to its room');
-  assert.equal(dataFitOf(900, 383, 16), 0.5, 'past the 12 px floor the half is the last resort: no row is cut off (Recompensation 7, capture 2c00c0ce)');
-  assert.equal(dataFitOf(500, 383, 16), (383 / 500) * 0.985, 'a card the 12 px floor can hold is zoomed only as far as its room asks');
-  assert.equal(dataFitOf(900, 383, 12), 0.5, 'lettering already at 12 px: 2D\'s last resort, half (dataFloor)');
-  assert.equal(dataFitOf(462, 437, 12), (437 / 462) * 0.985, 'Shunts 4 at 1024 x 768: the pair\'s 25 px come off the data card');
-  assert.equal(dataFitOf(900, 383, 8), 0.5);
-  assert.equal(dataFitOf(900, 383, Infinity), 1);
+test('no card is zoomed: the words and the data card take the ladder\'s steps, never a fit', () => {
   const layer = readFileSync(new URL('../src/ui/cards/CardLayer.tsx', import.meta.url), 'utf8');
-  assert.match(layer, /dataFitOf\(dataHit\?\.h \?\? 0, plan\.maxH\.data, minPx\)/);
-  // (the words zoom only as the last resort past their last page, where the alternative is a clipped card: card-fit.ts wordsFitOf, tests/card-fit-rule.test.ts)
   // (wordsLive: the words' vars and the lens key's rise, key-dock.ts keyRise, which is room under the words and never a fit)
-  assert.match(layer, /vars: \(slot === 'data' \? dataVars : wordsLive\) as CSSProperties/, 'the fit is the data card\'s; the words\' only past their last page');
-  assert.match(layer, /const wordsVars = wfitK != null && wfitK < 1 \? \{ \.\.\.ladVars, '--pz-fit': wfitK \} : ladVars/);
-  assert.match(layer, /!ladBusy && !fitBusy;/, 'the words page only when the fit is spent too');
+  assert.match(layer, /vars: \(slot === 'data' \? ladVars : wordsLive\) as CSSProperties/, 'both cards take the ladder\'s vars and nothing else');
+  assert.doesNotMatch(layer, /--pz-fit/, 'a words or data card is cut into more slides, never zoomed (17 Dec)');
 });
 
 // Root of the Mac audit's card-fit findings (21 Nov, e93a825a): the ladder read its base sizes with the first match in the page, which during a slide change is the card still leaving,

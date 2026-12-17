@@ -85,13 +85,12 @@ test('a table panel past its room sheds its air on every screen, once, and only 
   assert.match(rd('src/ui/deck-ui.css'), /\.pz\.stack \.pz-panel\.pz-tight \{ gap: var\(--sp-2\); padding-bottom: var\(--sp-3\); \}/);
 });
 
-// NCPH 11 and 12, Pregnancy 5 and 6 (13 Dec, no-GPU run): the kept data card stood 354, then 290, then 347 px as the next part's words fitted, because the words' own fit (`wfitK`) was part of the data card's lock key.
-test('the data card\'s lock key is its own steps: the words\' fit and tightness never change it, its pages, ladder step, fit and screen do', () => {
+// NCPH 11 and 12, Pregnancy 5 and 6 (13 Dec, no-GPU run): the kept data card stood 354, then 290, then 347 px as the next part's words fitted, because the words' own step was part of the data card's lock key.
+test('the data card\'s lock key is its own steps: the words\' tightness never changes it, its pages, ladder step and screen do', () => {
   const base = { wordsKey: 'ncph/teach:path-psvdscore', pages: 1, at: 1, w: 440, h: 736, lad: 0, tight: false };
   const key = (o: Partial<Parameters<typeof sigOf>[0]> = {}) => dataStepOf(sigOf({ ...base, ...o }));
   assert.equal(key(), key({ wordsKey: 'ncph/teach:path-psvdscore-2' }), 'the next part of a cut slide is the same step');
-  assert.equal(key(), key({ wfitK: 0.93 }), 'the words zooming to their room is a step of the words');
   assert.equal(key(), key({ tight: true }), 'so is a tight table');
-  for (const o of [{ pages: 2 }, { at: 2 }, { w: 402, h: 874 }, { lad: 1 }, { fitK: 0.9 }] as const) assert.notEqual(key(), key(o), JSON.stringify(o));
+  for (const o of [{ pages: 2 }, { at: 2 }, { w: 402, h: 874 }, { lad: 1 }] as const) assert.notEqual(key(), key(o), JSON.stringify(o));
   assert.equal(dataStepOf(undefined), '');
 });

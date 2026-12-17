@@ -11,7 +11,7 @@ import { parseLine, plainLine } from '../src/ui/text/line.ts';
 import { typeFor } from '../src/ui/layout/device.ts';
 import { cardPad, layoutOf } from '../src/ui/layout/rules2d.ts';
 import { planLayout, widthOf, credRow } from '../src/ui/layout/plan.ts';
-import { floorOf, fitToRoom, wordsFitOf, FLOOR_PX } from '../src/ui/cards/card-fit.ts';
+import { floorOf, FLOOR_PX } from '../src/ui/cards/card-fit.ts';
 import { sentences, pageOf } from '../src/ui/cards/pages.ts';
 
 const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -44,19 +44,6 @@ test('the fit: never under the 12 px floor, never over 1, never a card that grow
   // every panel's floor is its own smallest lettering, so floor x smallest is never under 12 px
   for (const px of [12, 13, 14, 16, 18, 22, 28]) assert.ok(floorOf(px) * px >= FLOOR_PX - 1e-9, `${px} px lettering zooms no further than 12 px`);
   assert.match(src('src/ui/cards/CardFrame.tsx'), /const smallest = smallestPx\(card\);/, 'the panel fit reads the smallest lettering of every panel, not only a table\'s');
-  let fits = 0, floored = 0;
-  for (const body of [12, 13, 14, 15, 16, 17, 18, 20, 24]) for (let h = 100; h <= 1400; h += 37) for (let room = 80; room <= 1100; room += 41) {
-    const k = fitToRoom(h, room, body), at = `body ${body} h ${h} room ${room}`;
-    assert.ok(k <= 1 && k >= floorOf(body) - 1e-9, `k ${k}: ${at}`);
-    if (h <= room) assert.equal(k, 1, `fits: no zoom, ${at}`);
-    // the body lettering on the screen is never under 12 px unless it was to begin with
-    if (body > FLOOR_PX) assert.ok(body * k >= FLOOR_PX - 0.02, `lettering ${body * k}px: ${at}`);
-    if (h > room) { if (h * k <= room + 0.5) fits++; else { floored++; assert.ok(k - floorOf(body) < 1e-9, `short of the room but not at the floor: ${at}`); } }
-  }
-  assert.ok(fits > 1000 && floored > 100, `${fits} fitted, ${floored} stopped at the floor`);
-  // the words fit only past their last page: before it they page, they never shrink first
-  assert.equal(wordsFitOf(500, 300, 16, false), 1);
-  assert.ok(wordsFitOf(500, 300, 16, true) < 1);
 });
 
 test('every teaching slide on every screen: a pair taller than its room is clamped inside the screen, never drawn taller than its content, and the plan names every card it holds short', async () => {
@@ -88,7 +75,7 @@ test('every teaching slide on every screen: a pair taller than its room is clamp
               ok = tallest <= p.maxH.words + 0.5;
             }
             if (ok) fitsAfterPaging++;
-            else { const k = fitToRoom(wh / Math.max(1, list.length), p.maxH.words, typeFor(vp.w, vp.h).body); if (!(wh / Math.max(1, list.length) * k <= p.maxH.words)) needsLook.push(`${id}.${i + 1} ${vp.n}`); }
+            else needsLook.push(`${id}.${i + 1} ${vp.n}`);
           }
         }
       }
@@ -125,11 +112,9 @@ test('the card code applies the rule to every kind: the panel fits to the box it
   // case: the ease is judged again once the fonts are in
   assert.match(cs, /document\.fonts\.ready\.then\(\(\) => setFonts\(true\)\)/);
   assert.match(cs, /\[slide\.id, text, vp\.w, vp\.h, fonts\]/);
-  // words: the last resort sits after the last page; paging comes first
-  assert.match(layer, /const wfitBusy = tooTall && !alone && !tightens && !!view && pages >= capOf\(view\) && wfitK === undefined;/);
-  assert.match(layer, /wordsFitOf\(wordsHit\?\.h \?\? 0, plan\.maxH\.words, px\('words', '\.pz-line, p'\), true\)/);
-  assert.ok(layer.indexOf('if (wfitBusy) {') < layer.indexOf('if (tooTall && pages < cap)'), 'the fit step is judged before a page is asked for, and only on the last page (wfitBusy needs pages >= cap)');
-  assert.match(layer, /const growing = ladBusy \|\| fitBusy \|\| wfitBusy \|\|/, 'cards wait for the fit: none lands half-negotiated');
+  // words and data: no last-resort zoom (17 Dec: text never shrinks, the split table cuts a slide that does not fit); only a centred panel fits (CardFrame)
+  assert.doesNotMatch(layer, /--pz-fit|wfitK|fitK|fitBusy|wordsFitOf|dataFitOf/, 'a words or data card is never zoomed');
+  assert.match(layer, /const growing = ladBusy \|\|/, 'cards wait for the ladder: none lands half-negotiated');
   // a words card or an instrument that grew past its lock is replaced by a fresh card at its final size, never grown (a panel is not: the same words would be the same height)
   assert.match(layer, /onOutgrown=\{alone \? undefined : outgrown\}/);
   assert.match(css, /\.deck-ui \.pz-table \.pz-foot \{ position: static; \}/);

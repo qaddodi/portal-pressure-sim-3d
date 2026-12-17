@@ -16,7 +16,7 @@ import { cameraAsk } from '../deck/camera-ask.ts';
 import { DataCap } from '../talk/tool-room.ts';
 import { stepsKeeping } from './keeps-size.ts';
 import { usePaneIn, paneOf } from '../talk/pane-load.ts';
-import { pairSteps, stepVars, dataFitOf, type PairBase } from './pair-ladder.ts';
+import { pairSteps, stepVars, type PairBase } from './pair-ladder.ts';
 import { planLayout, bareRoomOn, figureAspect, widthOf, centredKind, centredBox, panelVisual, noteRoom, type CardId, type Need, type Plan } from '../layout/plan.ts';
 import { SHOTS } from '../../scene/camera/shots.ts';
 import { phoneView } from './phone-panel.ts';
@@ -71,7 +71,6 @@ import { maxPages, clampPage, nextToMeasure, tallestPage } from './pages.ts';
 import { outgrownOf } from './box-lock.ts';
 import { cardFontsLoaded } from './card-fonts.ts';
 import { cardKey, wordsCardKey } from './card-key.ts';
-import { wordsFitOf } from './card-fit.ts';
 import { frameProps, wordsClasses, tightensTable, sigOf, type FrameLive } from './frame-props.ts';
 
 import { clock } from '../../clock/frame.ts';
@@ -157,8 +156,6 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // 2D's steps for a stacked pair too tall for the screen (pair-ladder.ts): the title, then the data card's blocks; one index per slide and size, taken before the words page
   const [ladMap, setLadMap] = useState<Record<string, number>>({});
   const [ladBase, setLadBase] = useState<Record<string, PairBase>>({});
-  // the last step, when even the smallest blocks leave the data card too tall: its own fit (2D presenter-zoom.js fitEach: its zoom, --pz-fit, never under 12 px on the screen)
-  const [fitMap, setFitMap] = useState<Record<string, number>>({});
   // (an iPhone on its side has one width, its side column, and the same steps a Mac pair has: the title, the data card's blocks, its fit, then the words page; the old wallet's wider columns are gone)
   const step = 0, trim = false;
   const alone = view && !view.data ? centredKind(view.words) : null;   // the outline, the quick check and a case stand alone in the middle at 2D's own width
@@ -196,26 +193,13 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const cands = useMemo(() => (ladBase[pagesKey] ? stepsKeeping(pairSteps(ladBase[pagesKey]), keeps) : []), [ladBase, pagesKey, keeps]);
   const lad = ladOn ? Math.min(ladMap[pagesKey] ?? 0, Math.max(0, cands.length - 1)) : 0;
   const ladVars = ladOn ? stepVars(cands[lad]) : undefined;
-  const fitK = ladOn ? fitMap[pagesKey] : undefined;
-  // A data card whose fit is spent and still stands taller than its room keeps its height and the words page instead (a path's words are held at 12 px, so zooming it
-  // does not shorten it: Variceal bleed 14, stress capture c0d955e1, 360 px in 304). Sticky for the slide, so the plan does not swing between the two.
-  const [holdMap, setHoldMap] = useState<Record<string, boolean>>({});
-  // (and the words' own: their fit is made, they were measured at it, and they still stand taller than their room;
-  //  the plan lets them take a few px of the figure's floor, never the pill's room: plan.ts WORDS_SPARE)
-  const [wordsHoldMap, setWordsHoldMap] = useState<Record<string, boolean>>({});
-  const dataVars = fitK != null && fitK < 1 ? { ...ladVars, '--pz-fit': fitK } : ladVars;
   // (a phone on its side, a table card past its room after every step: its rows sit closer, one last step; the type never shrinks)
   const [tightMap, setTightMap] = useState<Record<string, boolean>>({});
   const tight = !!tightMap[pagesKey];
-  // The words' last resort (card-fit.ts): past their last page they still stand taller than their room, so their contents zoom to it (--pz-fit, never
-  // under the 12 px floor) rather than stand clipped. Before the last page they page.
-  const [wfitMap, setWfitMap] = useState<Record<string, number>>({});
-  const wfitK = alone ? undefined : wfitMap[pagesKey];
   // (the room the lens key beside a phone's pill takes above the pill, where it is taller than the card's foot keeps: key-dock.ts keyRise; 0 almost always)
   const keyRiseNow = keyRiseAt(stops, pos.stop, vp, keyHome);
-  const wordsVars = wfitK != null && wfitK < 1 ? { ...ladVars, '--pz-fit': wfitK } : ladVars;
-  const wordsLive = keyRiseNow > 0 ? { ...wordsVars, '--key-rise': `${keyRiseNow}px` } : wordsVars;
-  const sig = sigOf({ wordsKey, pages, at, w: vp.w, h: vp.h, lad, fitK, tight, wfitK });
+  const wordsLive = keyRiseNow > 0 ? { ...ladVars, '--key-rise': `${keyRiseNow}px` } : ladVars;
+  const sig = sigOf({ wordsKey, pages, at, w: vp.w, h: vp.h, lad, tight });
   sigRef.current = sig;
 
   // A kept data card whose new slide needs a taller box than it landed with is replaced like the words' (above).
@@ -223,7 +207,10 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const dataKey = rekeys[baseKey] ? `${baseKey}~${rekeys[baseKey]}` : baseKey;
   // (a words card replaced by a fresh one at its final size stands at the height of the one it replaces until the fresh one has measured: the pair does not rearrange meanwhile)
   const wordsH = h(wordsKey) || h(wordsBase) || (parted ? h(partsBase) : 0);
-  const needs: Need[] = view ? [{ id: view.words, slot: 'words', visual: view.slide?.visual, h: wordsH > 0 ? Math.max(wordsH, pageMax) : 0, hold: !!wordsHoldMap[pagesKey] }, ...(view.data ? [{ id: view.data, slot: 'data' as const, h: h(dataKey), want: hit(dataKey)?.want ?? 0, hold: !!holdMap[pagesKey] || keeps, keeps }] : [])] : [];
+  const dataNeed: Need[] = view?.data ? [{ id: view.data, slot: 'data' as const, h: h(dataKey), want: hit(dataKey)?.want ?? 0, hold: keeps, keeps }] : [];
+  const needs: Need[] = view ? [
+    { id: view.words, slot: 'words', visual: view.slide?.visual, h: wordsH > 0 ? Math.max(wordsH, pageMax) : 0, hold: false }, ...dataNeed,
+  ] : [];
   // (a body slide's room fits the shape of the shot the camera is really asked for, camera audit D2: camera-ask.ts, the one place, so a catheter slide's room fits the tip's close-up, not the
   // slide's own, C-21)
   const asked = view ? cameraAsk(view, cathPlace(stops, pos)).shot : undefined;
@@ -259,13 +246,10 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // first, 2D's order, before a chart is held short)
   const pairOver = ladOn && (plan.overflow.length > 0 || plan.short) && wordsHit?.sig === sig && dataHit?.sig === sig;
   const ladBusy = pairOver && (!ladBase[pagesKey] || lad < cands.length - 1);
-  // (a card that keeps its size is fitted only when the figure's give has been spent and it still stands past its box: zoomed, never cut off; the split table keeps that rare)
-  const fitBusy = pairOver && !ladBusy && fitK === undefined && plan.overflow.includes(view?.data ?? 'ladder');
-  const tooTall = !!view && plan.overflow.includes(view.words) && wordsHit?.sig === sig && !ladBusy && !fitBusy;
+  const tooTall = !!view && plan.overflow.includes(view.words) && wordsHit?.sig === sig && !ladBusy;
   // (a phone on its side, a table card past its room at its one width: its rows sit closer, one last step; the type never shrinks)
   // (and an upright phone as short as the capture's 440 x 736, whose tables are cut for 844: Gastric varices 19, Treatment 22 and six more stood 13 to 81 px past their card, capture 3c89c597)
   const tightens = !!view && tightensTable({ tooTall, tight, pages, cap: capOf(view), visual: view.slide?.visual });
-  const wfitBusy = tooTall && !alone && !tightens && !!view && pages >= capOf(view) && wfitK === undefined;
   useLayoutEffect(() => {
     if (!view) return;
     // (the size of a card's lettering where it stands now: the ladder's base sizes, and the words' fit floor)
@@ -278,29 +262,10 @@ export function CardLayer({ deck }: { deck: Deck }) {
       } else setLadMap((m) => ({ ...m, [pagesKey]: lad + 1 }));
       return;
     }
-    if (fitBusy) {
-      // the data card's zoom, from its measured height against its cap, never so far that its smallest words go under 12 px (2D: the card's floor)
-      const card = liveCard('data')?.querySelector<HTMLElement>('.dk-in') ?? null;
-      let minPx = Infinity;
-      if (card) { const w = document.createTreeWalker(card, NodeFilter.SHOW_TEXT); let n = 0; for (let t = w.nextNode(); t && n < 400; t = w.nextNode(), n++) { if (t.textContent?.trim() && t.parentElement) minPx = Math.min(minPx, parseFloat(getComputedStyle(t.parentElement).fontSize) || Infinity); } }
-      const k = dataFitOf(dataHit?.h ?? 0, plan.maxH.data, minPx);
-      setFitMap((m) => ({ ...m, [pagesKey]: k }));
-      return;
-    }
-    if (wfitBusy) {
-      setWfitMap((m) => ({ ...m, [pagesKey]: wordsFitOf(wordsHit?.h ?? 0, plan.maxH.words, px('words', '.pz-line, p'), true) }));
-      return;
-    }
     const cap = capOf(view);
     if (tooTall && pages < cap) setPagesMap((m) => ({ ...m, [pagesKey]: pages + 1 }));
     else if (tightens) setTightMap((m) => ({ ...m, [pagesKey]: true }));
-  }, [tightens, tooTall, wfitBusy, ladBusy, fitBusy, lad, cands.length, pages, pagesKey, view, deck.checks.length]);
-  // (the fit has been made, the card was measured at it, and it still stands taller than its room: it cannot go smaller)
-  const spent = ladOn && fitK !== undefined && !holdMap[pagesKey] && dataHit?.sig === sig && dataHit.f !== false && dataHit.open === 0 && dataHit.h > plan.maxH.data + 0.5;
-  useLayoutEffect(() => { if (spent) setHoldMap((m) => ({ ...m, [pagesKey]: true })); }, [spent, pagesKey]);
-  const wordsMeasured = wordsHit?.sig === sig && wordsHit.f !== false && wordsHit.open === 0;
-  const wordsSpent = ladOn && wfitK !== undefined && !wordsHoldMap[pagesKey] && wordsMeasured && (wordsHit?.h ?? 0) > plan.maxH.words + 0.5;
-  useLayoutEffect(() => { if (wordsSpent) setWordsHoldMap((m) => ({ ...m, [pagesKey]: true })); }, [wordsSpent, pagesKey]);
+  }, [tightens, tooTall, ladBusy, lad, cands.length, pages, pagesKey, view, deck.checks.length]);
   useLayoutEffect(() => { setPageCount(pages); }, [pages, setPageCount, wordsKey]);
 
   // a leaving card stays where it was while it goes
@@ -316,8 +281,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // and the fonts are in (a card that came in on its own measure then grew, and the second card showed up after the first). A slow measure never
   // holds a slide back for good: past NET_MS the cards come in as they are.
   const fonts = useFontsReady();
-  const growing = ladBusy || fitBusy || wfitBusy || (tooTall && pages < (view ? capOf(view) : 1)) || tightens || surveying;
-  const growWhy = ladBusy ? 'ladder' : fitBusy ? 'data fit' : wfitBusy ? 'words fit' : tooTall && pages < (view ? capOf(view) : 1) ? 'pages' : tightens ? 'rows' : surveying ? 'page walk' : '';
+  const growing = ladBusy || (tooTall && pages < (view ? capOf(view) : 1)) || tightens || surveying;
+  const growWhy = ladBusy ? 'ladder' : tooTall && pages < (view ? capOf(view) : 1) ? 'pages' : tightens ? 'rows' : surveying ? 'page walk' : '';
   // (and its height has stood still for SETTLE_MS: a row or a readout that mounts in the frame after the first measure, from an effect or a second render, has come by then, so the card is let in at the height it keeps)
   const [, setTick] = useState(0);
   const settleLeft = needs.reduce((m, n) => { const e = hit(n.slot === 'words' ? wordsKey : dataKey); return e ? Math.max(m, settleHoldMs() - (clock.nowReal() - e.t)) : m; }, 0);
@@ -338,7 +303,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // a slow screen (a heavy figure, a phone) takes many seconds over those steps, and a net on the wall clock let the card in half-negotiated,
   // its words short of their last lines and its instrument past its room (Portal day 3, Carvedilol 5, Mac, 25 Nov).
   // A hard cap keeps a card that never stops changing from hiding the talk. Real time both (tests/card-readiness-real-time.test.ts).
-  const progress = [wordsHit?.h, wordsHit?.sig, dataHit?.h, dataHit?.sig, lad, fitK, wfitK, pages, tight, got?.join(',')].join('|');
+  const progress = [wordsHit?.h, wordsHit?.sig, dataHit?.h, dataHit?.sig, lad, pages, tight, got?.join(',')].join('|');
   useEffect(() => giveUpAfter(setLate, pagesKey, NET_MS), [pagesKey, progress]);
   useEffect(() => giveUpAfter(setLate, pagesKey, HARD_MS), [pagesKey]);
   // (the instrument's numbers: a card with a chart waits for its slide's step from the second engine, and asks for it again if the first run failed)
@@ -584,7 +549,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     // Each card is drawn from what it was let in with (frame-props.ts): a card on its way out keeps its own step, visual and signature, never the new slide's, so it is not re-spaced or measured while it goes
     const isCurrent = e.phase === 'in' && e.key === wantedKey;
     const cap = slot === 'data' ? (alone || !(wordsHit && wordsHit.h > 0) ? 0 : plan.maxH.data) : alone === 'panel' && e.id === 'visual' ? plan.maxH.words : 0;
-    const live: FrameLive = { vars: (slot === 'data' ? dataVars : wordsLive) as CSSProperties | undefined, visual: view.slide?.visual, sig, tight, cap };
+    const live: FrameLive = { vars: (slot === 'data' ? ladVars : wordsLive) as CSSProperties | undefined, visual: view.slide?.visual, sig, tight, cap };
     if (isCurrent) frameSnap.current[e.key] = live;
     const fp = frameProps(isCurrent, live, frameSnap.current[e.key]);
     // a card showing for the first time on a phone measures first (it is at height 0 until then)
