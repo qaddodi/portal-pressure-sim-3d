@@ -163,7 +163,10 @@ test('the title card cut over three parts: the sections in order with the number
 
 test('a paper\'s question card takes its tighten steps whether or not the paper has a picture, before the words ease (the dogs of Kidney injury 3 and four History papers stood past their room, their foot cut)', () => {
   const card = src('src/ui/cards/CaseCard.tsx');
-  assert.match(card, /if \(over\(\)\) for \(const step of \['', 'compact', 'brief'\]\)/, 'every paper takes the steps');
+  assert.match(card, /if \(over\(\)\) for \(const step of \['', 'compact', 'brief', 'bare'\]\)/, 'every paper takes the steps');
   assert.doesNotMatch(card, /hasAttribute\('data-draw'\) && over\(\)/, 'no longer only a paper with a drawing');
   assert.ok(card.indexOf("'compact', 'brief'") < card.indexOf('for (let k = '), 'the steps come before the ease');
+  // (17 Dec, History 6, 8, 9 on a 440 x 736 phone: the last step takes the numbers off the reveal, the finding stands on the data card at the next stop, so the question keeps its size)
+  const css = src('src/ui/styles/app-11-deck-visuals.css');
+  assert.match(css, /\.pz-study-card\[data-tight="bare"\] \.pz-study-result\[data-n\] \{ display: none; \}/, 'the bare step hides the numbers');
 });

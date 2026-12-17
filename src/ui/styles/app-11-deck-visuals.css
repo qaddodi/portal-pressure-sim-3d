@@ -575,12 +575,14 @@ body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
 .pz-study-card[data-tight] { grid-template-areas: 'src' 'cohort' 'q' 'opts' 'slot'; }
 .pz-study-card[data-tight] .pz-study-result[data-with-draw] { display: flex; }
 /* step two: the spacing closes up (the words keep their size) */
-.pz-study-card[data-tight="compact"] .pz-study-ask, .pz-study-card[data-tight="brief"] .pz-study-ask { margin-top: var(--sp-2); }
-.pz-case .pz-study-card[data-tight="compact"] .pz-case-p[data-study], .pz-case .pz-study-card[data-tight="brief"] .pz-case-p[data-study] { margin-top: var(--sp-3); }
-.pz-case .pz-study-card[data-tight="compact"] .pz-int .pz-ab.pz-int-opts, .pz-case .pz-study-card[data-tight="brief"] .pz-int .pz-ab.pz-int-opts { margin-top: var(--sp-2); }
-.pz-study-card[data-tight="compact"] .pz-int-stack, .pz-study-card[data-tight="brief"] .pz-int-stack { margin-top: var(--sp-2); }
+.pz-study-card[data-tight="compact"] .pz-study-ask, .pz-study-card[data-tight="brief"] .pz-study-ask, .pz-study-card[data-tight="bare"] .pz-study-ask { margin-top: var(--sp-2); }
+.pz-case .pz-study-card[data-tight="compact"] .pz-case-p[data-study], .pz-case .pz-study-card[data-tight="brief"] .pz-case-p[data-study], .pz-case .pz-study-card[data-tight="bare"] .pz-case-p[data-study] { margin-top: var(--sp-3); }
+.pz-case .pz-study-card[data-tight="compact"] .pz-int .pz-ab.pz-int-opts, .pz-case .pz-study-card[data-tight="brief"] .pz-int .pz-ab.pz-int-opts, .pz-case .pz-study-card[data-tight="bare"] .pz-int .pz-ab.pz-int-opts { margin-top: var(--sp-2); }
+.pz-study-card[data-tight="compact"] .pz-int-stack, .pz-study-card[data-tight="brief"] .pz-int-stack, .pz-study-card[data-tight="bare"] .pz-int-stack { margin-top: var(--sp-2); }
 /* step three: the people's sentence goes */
-.pz-study-card[data-tight="brief"] .pz-study-ask { display: none; }
+.pz-study-card[data-tight="brief"] .pz-study-ask, .pz-study-card[data-tight="bare"] .pz-study-ask { display: none; }
+/* step four: the numbers go; the finding is on the data card at the next stop, so nothing is lost and the question keeps its size */
+.pz-study-card[data-tight="bare"] .pz-study-result[data-n] { display: none; }
 /* the method line beside the scale: only on a wide card, where the second column would stand empty while asked; the one under the answers gives way to it */
 .pz-study-method { display: none; }
 .pz-study-side { display: contents; }
