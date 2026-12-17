@@ -580,6 +580,10 @@ export function createCore(post, { baked } = {}) {
       // (Healthy, with no days, is the bedside's rest itself: its readings hold still from the first frame and equal the reference, bedside-rest.js.)
       if (id === 'healthy' && days == null) { const seed = eng.params.seed; eng = restingEngine(); eng.params.seed = seed; }
       else {
+        // (A patient is loaded on a fresh resting engine, the one the build bakes on (restingEngine, scripts/bake-patients.mjs in the app), never on the engine that has been running: the load rebuilds the
+        // params and the kidney's books, but not the solver's starting pressures and flows, the shown means or the vitals' filters, so the same patient came out a hair different (up to 6e-3 mmHg, every
+        // preset) by how long the page had run before the pick. Healthy above does the same. The seed is kept: it is part of the kept key.)
+        { const seed = eng.params.seed; eng = restingEngine(); eng.params.seed = seed; }
         // (16 Nov 2026, style play-test: "loading a patient freezes the sim clock for 5-8 s" on a slow laptop. The settle and the years of disease are the
         // cost, about 1.3 s a load of Decompensated on a fast machine; a patient loaded before comes back from its kept snapshot, as a deck's chain has it,
         // so picking the same patient again, or one a slide or a "work backward" fit loaded already, is not paid for twice.)
