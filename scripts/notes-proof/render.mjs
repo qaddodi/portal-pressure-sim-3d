@@ -256,12 +256,17 @@ async function probeSheets([cpm, inkSeen]) {
       const lines = [...rows.entries()].sort((a, c) => a[0] - c[0]).map((x) => x[1]);
       if (C.widowLine(lines)) widows.push({ t: lines.at(-1).join(' '), at: box(ws.at(-1).r), in: where(b) });
     }
+    // (Rule 14, 17 Dec review kind H: an algorithm (a flowchart, drawn for both columns: svg data-wide) prints its 12 px words at no less than ALGO_MIN_PT, whether across the sheet or in a column)
+    const smallAlgos = [...sh.querySelectorAll('figure.pic svg[data-wide]')].flatMap((svg) => {
+      const vb = svg.viewBox.baseVal, k = vb.width ? svg.getBoundingClientRect().width / vb.width : 1, pt = 12 * k * 0.75;
+      return pt < C.ALGO_MIN_PT ? [{ no: svg.closest('figure.pic')?.querySelector('.fk-no')?.textContent?.trim() ?? '', pt: r1(pt), at: box(mm(svg.getBoundingClientRect())) }] : [];
+    });
     const content = [...words.filter((w) => !w.foot).map((w) => w.r), ...figs.map((f) => f.r),
       ...[...sh.querySelectorAll('svg, hr')].filter((e) => !e.parentElement.closest('svg') && !e.closest('.sheet-head, .sheet-foot')).map((e) => mm(e.getBoundingClientRect()))];
     const held = si === sheets.length - 1 ? C.afterLast(cols, content, area.y1) : [];
     out.push({ sheet: si + 1, wMm: r1(wMm), hMm: r1(hMm), area: box(area), held: held.map((h) => ({ ...h, y0: Number.isFinite(h.y0) ? h.y0 : area.y0 })),
       figures: figs.map((f) => ({ title: f.title, no: f.no, at: box(f.r), inkShare: f.inkShare ?? null, inkFailed: !!f.inkFailed })),
-      wordsNear, edge, onInk, onPlate, clash, heads, pending, figFaults, noInk, margin, fonts, clipped, marks, overlaps, cut, widows, cover: band ? box(mm(band.getBoundingClientRect())) : null,
+      wordsNear, edge, onInk, onPlate, clash, heads, pending, figFaults, noInk, margin, fonts, clipped, marks, overlaps, cut, widows, smallAlgos, cover: band ? box(mm(band.getBoundingClientRect())) : null,
       initials: initials.map((x) => ({ kind: x.kind, letter: x.letter, title: x.title, at: box(x.r), faults: x.faults })) });
   }
   return out;

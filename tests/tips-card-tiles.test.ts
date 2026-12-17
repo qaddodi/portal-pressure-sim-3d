@@ -70,7 +70,7 @@ test('the card figure renders at every width, look and state without throwing, w
   for (const st of states) eachLook((look) => {
     for (const [w, d] of [[240, 'phone-portrait'], [300, 'phone-portrait'], [360, 'phone-portrait'], [460, 'tablet-portrait'], [560, 'desktop']] as const) for (const lens of ['velocity', 'pressure'] as const) {
       const f = tipsFigureFrame(st, ctxOf(look, w, d), { lens, labels: true, chart: false, card: true });
-      judge(f, look, { onCard: false, slack: 6 });
+      judge(f, look, { onCard: false, slack: 6, tubes: true });
       const hvH = (13 * Math.max(200, w)) / (10 * 10.6); void CARD_ROWS;
       assert.ok(Math.abs(f.h - (41 + hvH)) <= 1.5, `${look} ${w}: height ${f.h} vs the reserved ${41 + hvH}`);
       for (const sh of f.shapes as unknown as { pts?: number[]; x?: number; y?: number }[]) { for (const v of sh.pts ?? []) assert.ok(Number.isFinite(v), 'a finite point'); if (sh.x !== undefined) assert.ok(Number.isFinite(sh.x) && Number.isFinite(sh.y)); }
