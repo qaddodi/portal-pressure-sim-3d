@@ -1,5 +1,5 @@
 // new-feature: tests/charts-baked.test.ts
-// The file the build bakes for a talk is matched with the talk by its words (trustBaked). The build runs where no screen class is; a screen's own cuts (screen-cuts.ts: a card cut into parts,
+// The file the build bakes for a talk is matched with the talk by its words (the store's trust check). The build runs where no screen class is; a screen's own cuts (screen-cuts.ts: a card cut into parts,
 // words shared out) must therefore never reach the cut kept as "the one the build baked" (overlay.ts cutFor, bakedCutOf), or that screen drops the file and works every chart live
 // (17 Dec: Landmark trials on an iPhone and on the notes' sheet: "the numbers did not come").
 import { test } from 'node:test';
