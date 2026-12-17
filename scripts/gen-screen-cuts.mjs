@@ -14,10 +14,15 @@ import { loadBuiltin } from '../src/decks/registry.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { toDeck } from '../src/decks/hp/deck.ts';
 import { copiedOf, setCopied } from '../src/decks/hp/copied-of.ts';
-import { amendSplitPages, buttonsOnEveryPart, SPLIT_PAGES, partId } from '../src/decks/overlay.ts';
+import { amendSplitPages, buttonsOnEveryPart, SPLIT_PAGES, partId, sentences } from '../src/decks/overlay.ts';
+import { isBare } from '../src/decks/screen-cuts.ts';
 import { planLayout, widthOf } from '../src/ui/layout/plan.ts';
 import { trialLayout, trialOf as trialById } from '../src/ui/charts/trial/model.ts';
 import { slideType } from '../src/ui/charts/type.ts';
+import { paletteOf } from '../src/ui/charts/palette.ts';
+import { fluidFrame } from '../src/ui/charts/fluid/frame.ts';
+import { fluidOf } from '../src/ui/charts/fluid/model.ts';
+import { criteriaRows } from '../src/ui/charts/criteria/rows.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
 import { textWidth } from './text/measure.ts';
 import { wordsHeight, wordsSheet } from './text/words-model.ts';
@@ -40,6 +45,8 @@ const FIRST_BLOCKS = new Set(['pz-eq', 'dp-eqnote', 'pz-int', 'pz-lapse']), LAST
 const num = (v) => (v === '' || v == null ? 1 : Number(v));
 const r1 = (x) => Math.round(x * 10) / 10;
 const MAX_N = 5;
+// (a criteria card: what is round its rows (header, padding), the lead and rule band, the verdict band, and a margin on each part; px at 13 px type, from the cards walked)
+const CRIT_AROUND = 56, CRIT_TOP = 30, CRIT_FOOT = 36, CRIT_SAFE = 8;
 
 /** A walk's records, a re-walk of some decks (<size>-re.jsonl) standing in for those decks. */
 function walkRows(dir, size) {
@@ -72,6 +79,25 @@ function inputsFrom(dir) {
     out[cls] = Object.fromEntries(Object.entries(by).sort(([a], [b]) => (a < b ? -1 : 1)));
   }
   return out;
+}
+
+
+// (the fluid card's two halves drawn in node at a class's card width, with made-up numbers: its height does not follow them, the card is laid out for its widest figures)
+const FLUID_F = fluidOf({ hepLymph: 3.2, splLymph: 1.6, lymphCap: 4, lymphOver: 0.8, lymphBack: 0.3, lymphNet: 0.5 });
+const FLUID_PIC = 25 * (3.8 / 4), FLUID_PII = 0.9 * 0.6 * FLUID_PIC;
+const FLUID_FORCES = { pc: 15.2, pi: 5, out: 10.2, sigma: 0.4, pic: FLUID_PIC, pii: FLUID_PII, pull: 0.4 * (FLUID_PIC - FLUID_PII), sin: 18.4, cv: 7.8 };
+const fluidDrawn = (W, w, h, only) => fluidFrame(FLUID_F, FLUID_FORCES, { w: W, pal: paletteOf('light'), type: slideType(w, h, deviceClass(w, h)), look: 'light' }, { window: true, forces: true, only }).h;
+/** The criteria card's rows' weights (lines each takes at the card's width, a live row or a row with a note one more), and the cut of 2 or 3 contiguous parts that makes the tallest part shortest. */
+const rowWeights = (tool, W, size) => criteriaRows(tool).map((r) => Math.max(1, Math.ceil(textWidth(r.text, { family: 'ui', weight: 500, size }) / (W * 0.6))) + (r.key || r.note ? 1 : 0));
+function criteriaSpans(weights, n) {
+  const L = weights.length;
+  let best = null;
+  const walk = (from, left, acc) => {
+    if (left === 1) { const w = weights.slice(from).reduce((a, b) => a + b, 0), parts = [...acc, [from, L]], top = Math.max(...parts.map(([a, b]) => weights.slice(a, b).reduce((x, y) => x + y, 0))); if (!best || top < best.top) best = { top, parts }; void w; return; }
+    for (let i = from + 1; i <= L - (left - 1); i++) walk(i, left - 1, [...acc, [from, i]]);
+  };
+  walk(0, n, []);
+  return best?.parts ?? null;
 }
 
 const decksCache = new Map(), sources = new Map();
@@ -141,11 +167,22 @@ async function cutsFor(cls, inputs) {
     const spread = buttonsOnEveryPart((await sourceOf(deckId)).slides.find((s) => s.id === slideId) ?? {});
     const rowsOf = (i, n) => rowsAll.filter(([c]) => !(i > 0 && FIRST_BLOCKS.has(c)) && !(i < n - 1 && LAST_BLOCKS.has(c) && !(spread && c === 'pz-abg'))).map(([, hh]) => hh);
     const data = walked.map((x) => x.data).filter(Boolean).sort((a, b) => b.h - a.h)[0] ?? null;
+    // (a fluid card's half is what the frame draws at this width plus what the slide's card adds round it; a criteria card's part shares the card's rows by the lines each takes,
+    //  the lead and the rule on the first part, the verdict on the last; the walk of the cut slides is the proof, 17 Dec)
+    const tool0 = (await sourceOf(deckId)).slides.find((x) => x.id === slideId)?.tool;
+    const partHeight = (t, i, n) => {
+      if (!data) return 0;
+      if (t.kind === 'fluid') return data.h - fluidDrawn(widthOf(vp) - 32, w, h) + fluidDrawn(widthOf(vp) - 32, w, h, t.only);
+      const wts = rowWeights(tool0, widthOf(vp) - 32, TF), tot = wts.reduce((a, b) => a + b, 0), mine = wts.slice(t.span[0], t.span[1]).reduce((a, b) => a + b, 0);
+      const top = tool0?.lead || tool0?.rule ? CRIT_TOP : 0, foot = tool0?.verdict ? CRIT_FOOT : 0;
+      const rowsH = data.h - CRIT_AROUND - top - foot;
+      return CRIT_AROUND + (i === 0 ? top : 0) + (i === n - 1 ? foot : 0) + rowsH * (mine / tot) + CRIT_SAFE;
+    };
     const judge = async (n, last, each = false, tools = null) => {
       const parts = await partsOf(deckId, slideId, n, last, each, tools);
       if (parts.some((p) => !p)) return { ok: false, hs: [] };
       // (a part with no sentence of its own is never a cut: a slide of two sentences is never three slides, the last with its source alone; a part that carries the rest of its card is the one kind)
-      if (parts.some((p, i) => typeof p.line === 'string' && !p.line.trim() && tools?.[i]?.only !== 'result')) return { ok: false, hs: [] };
+      if (parts.some((p, i) => typeof p.line === 'string' && !p.line.trim() && !(tools?.[i] && isBare(tools[i])))) return { ok: false, hs: [] };
       const hs = [];
       for (let i = 0; i < n; i++) {
         const inp = i === n - 1 ? lastIn : first, s = parts[i];
@@ -156,7 +193,7 @@ async function cutsFor(cls, inputs) {
       }
       // (one trial a part: that trial's own card where it was walked on its own slide, else the tallest trial card)
       const ids = (await sourceOf(deckId)).slides.find((s) => s.id === slideId)?.tool?.ids ?? [];
-      const card = (i) => (tools ? { id: data.id, h: trialCard(tools[i].id, tools[i].only) } : each ? { id: data.id, h: trialOf.get(ids[Math.min(i, ids.length - 1)]) ?? trialH } : data);
+      const card = (i) => (tools?.[0].kind === 'trial' ? { id: data.id, h: trialCard(tools[i].id, tools[i].only) } : tools ? { id: data.id, h: partHeight(tools[i], i, tools.length) } : each ? { id: data.id, h: trialOf.get(ids[Math.min(i, ids.length - 1)]) ?? trialH } : data);
       const ok = hs.every((hh, i) => fits(hh, last && i < n - 1 ? null : card(i)).ok);
       return { ok, hs };
     };
@@ -189,7 +226,28 @@ async function cutsFor(cls, inputs) {
       }
       if (done) continue;
     }
-    if (data && fits(0, data).p.overflow.includes(data.id)) { alone.push({ at: key, data: Math.round(data.h), room: Math.round(fits(0, data).p.maxH.data) }); continue; }
+    // (a fluid card's two halves, or a criteria card's rows in two or three parts, one a slide, where the card alone is past its room or no cut of the words fits beside it)
+    const rowCut = async () => {
+      const cands = [];
+      if (tool0?.kind === 'fluid' && tool0.window && tool0.forces) cands.push([{ kind: 'fluid', only: 'forces' }, { kind: 'fluid', only: 'day' }]);
+      if (tool0?.kind === 'criteria') for (const n of [2, 3]) { const sp = criteriaRows(tool0).length >= n ? criteriaSpans(rowWeights(tool0, widthOf(vp) - 32, TF), n) : null; if (sp) cands.push(sp.map((span) => ({ kind: 'criteria', span }))); }
+      // (a slide with fewer sentences than parts leaves its last parts bare: the card's rest with the title, as a trial's result part is)
+      const said = sentences(String((await sourceOf(deckId)).slides.find((x) => x.id === slideId)?.line ?? '')).length;
+      if (process.env.CUT_DEBUG === key) for (const t of cands.map((c) => (c.length > said ? c.map((x, i) => (i >= Math.max(1, said) ? { ...x, bare: true } : x)) : c))) {
+        const j = await judge(t.length, false, false, t);
+        console.log(key, 'row cut', JSON.stringify(t), j.ok, j.hs.map(Math.round).join('/'), 'cards', t.map((x, i) => Math.round(partHeight(x, i, t.length))).join('/'), 'rooms', j.hs.map((hh, i) => JSON.stringify(fits(hh, { id: data.id, h: partHeight(t[i], i, t.length) }).p.maxH) + (fits(hh, { id: data.id, h: partHeight(t[i], i, t.length) }).ok ? ' ok' : ' NO')).join(' | '));
+      }
+      for (const t of data ? cands : []) {
+        const bare = t.length > said ? t.map((x, i) => (i >= Math.max(1, said) ? { ...x, bare: true } : x)) : null;
+        for (const c of [t, ...(bare ? [bare] : [])]) if ((await judge(c.length, false, false, c)).ok) { cuts[key] = { n: c.length, tools: c }; return true; }
+      }
+      return false;
+    };
+    if (data && fits(0, data).p.overflow.includes(data.id)) {
+      if (await rowCut()) continue;
+      alone.push({ at: key, data: Math.round(data.h), room: Math.round(fits(0, data).p.maxH.data) });
+      continue;
+    }
     let got = null;
     for (let n = k + 1; n <= MAX_N && !got; n++) if ((await judge(n, false)).ok) got = { n };
     // (words first only where the card is the slide's alone: a procedure, a time-lapse, the catheter, a case or a question plays its card with the first words)
@@ -203,7 +261,7 @@ async function cutsFor(cls, inputs) {
       console.log(key, n, l ? 'words first' : '', j.hs.map(Math.round).join('/'), 'rooms', JSON.stringify(fits(j.hs[0] ?? 0, data).p.maxH), 'data', data?.h);
     }
     if (got) cuts[key] = got;
-    else alone.push({ at: key, words: true });
+    else if (!(await rowCut())) alone.push({ at: key, words: true });
   }
   return { cuts, alone };
 }

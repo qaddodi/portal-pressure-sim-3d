@@ -24,6 +24,8 @@ export interface FluidOpts {
   /** the numbers run live (the Tests card's Fluid balance view): the figures are drawn tabular, one width each (measure.ts measures every digit so),
    *  written in place with no roll, so nothing reflows as they change */
   live?: boolean;
+  /** one of the day card's two halves where the card is cut onto two slides (screen-cuts.ts `tools`): the forces across the wall, or the day's rows under them */
+  only?: 'forces' | 'day';
 }
 
 /** The day card's row type, px, for a card W px wide: the chart's own small size, or a thirtieth of the card's width where that is larger (a Mac's wide card), never under 13.
@@ -126,7 +128,11 @@ function fluidBuild(f: Fluid | null, forces: Forces | null, c: ChartCtx, o: Flui
     // ── the day card (Mohammad's pick, 9 Dec 2026, round 4 variation 4; docs/approved/fluid-balance-card.md): with the forces, the Starling equation and the drawn sinusoid on top;
     //    then the lymph formed against the lymphatics' capacity, where the rest goes, and the answer. Every row is always there, so the card keeps its height. ──
     const u = fluidRowPx(W, em) / 13, d = fluidDay(f), sw = dayWords(d);
-    if (o.forces) {
+    if (o.only === 'forces') {
+      y += wallBlock(shapes, forces, c, W, u, y, f?.prot ?? null);
+      return { w: W, h: Math.ceil(y + 1), shapes, label: dayLabel(f, o, forces) };
+    }
+    if (o.forces && o.only !== 'day') {
       y += wallBlock(shapes, forces, c, W, u, y, f?.prot ?? null);
       y += 12 * u;
       shapes.push({ k: 'line', x1: 0, y1: y + 0.5, x2: W, y2: y + 0.5, pen: { color: a(text, 0.14), w: 1 } });
@@ -242,10 +248,11 @@ function fluidBuild(f: Fluid | null, forces: Forces | null, c: ChartCtx, o: Flui
 /** The day card's sentence for a screen reader: what the card shows, the wall's forces and the lymph's protein with `forces`. The one source: the frame's own label and `fluidLabel` both read it. */
 export function dayLabel(f: Fluid, o: FluidOpts = {}, forces: Forces | null = null): string {
   const d = fluidDay(f), sw = dayWords(d), returnedSaid = d.over > 0 ? 'lymphatics returning at capacity' : 'all returned by lymphatics';
-  return `${o.forces && forces ? `${wallLabel(forces)} ` : ''}Fluid balance, mL/day: ${sw.title}${d.net ? `, ${mlInt(Math.abs(d.net))}` : ''}. `
+  if (o.only === 'forces') return forces ? wallLabel(forces) + (f.prot != null ? ` The lymph carries ${Math.round(f.prot * 100)} % of the plasma's protein.` : '') : '';
+  return `${o.forces && forces && o.only !== 'day' ? `${wallLabel(forces)} ` : ''}Fluid balance, mL/day: ${sw.title}${d.net ? `, ${mlInt(Math.abs(d.net))}` : ''}. `
     + `Lymph formed ${mlInt(d.made)} (hepatic ${mlInt(d.liver)}, splanchnic ${mlInt(d.gut)}); ${returnedSaid}, capacity ${mlInt(d.limit)}. `
     + `Transudation into the peritoneum ${mlInt(d.over)}; peritoneal reabsorption ${mlInt(d.back)}.`
-    + (o.forces && f.prot != null ? ` The lymph carries ${Math.round(f.prot * 100)} % of the plasma's protein.` : '');
+    + (o.forces && o.only !== 'day' && f.prot != null ? ` The lymph carries ${Math.round(f.prot * 100)} % of the plasma's protein.` : '');
 }
 
 /** The card's sentence for a screen reader (`forces`: the wall's forces the card draws, null where it has none). */
