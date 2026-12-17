@@ -2,6 +2,7 @@
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
+import { DRAWS } from '../../study-draws.ts';
 
 const DECK_DATA: CopiedDeck = {
  "id": "next-bleed",
@@ -254,6 +255,7 @@ const DECK_DATA: CopiedDeck = {
    "cam": "varices",
    "tool": {
     "kind": "study",
+    "draw": DRAWS.feu,
     "authors": "Feu",
     "year": 1995,
     "journal": "Lancet",

@@ -2,6 +2,7 @@
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
 import { expandFactsIn } from '../../clinical/expand.ts';
+import { DRAWS } from '../study-draws.ts';
 
 const ALBUMIN_DATA: CopiedDeck = {
  "id": "albumin",
@@ -168,6 +169,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "cam": "fit",
    "tool": {
     "kind": "study",
+    "draw": DRAWS.gines,
     "authors": "Gines",
     "year": 1988,
     "journal": "Gastroenterology",
@@ -220,6 +222,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "cam": "fit",
    "tool": {
     "kind": "study",
+    "draw": DRAWS.sort,
     "authors": "Sort",
     "year": 1999,
     "journal": "N Engl J Med",

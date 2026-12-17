@@ -5,9 +5,8 @@ import { centredBox } from '../layout/plan.ts';
 import { sentences } from './pages.ts';
 import { glueShort } from '../text/glue-short.ts';
 import { InteractControls } from './InteractControls.tsx';
-import { StudyAsk } from './StudyAsk.tsx';
+import { StudyAsk, StudySource } from './StudyAsk.tsx';
 import { studyOfSlide } from './study-of.ts';
-import { studyKicker } from '../../decks/study.ts';
 import { Line } from './Line.tsx';
 
 /** A case's words as they print: a text with a reading's brace is typeset by the line's own setter (the reading's number, its unit glued); one without is the text as it stands. */
@@ -29,17 +28,41 @@ export function CaseCard({ slide, deck, read }: { slide: Slide; deck: Deck; read
   useEffect(() => { if (!fonts) void document.fonts.ready.then(() => setFonts(true)); }, [fonts]);
   // 2D (presenter-case.js cardUp): the words run 2.5x the teaching card's (2x on a phone) and ease down, a tenth at a time, only as far as the card's room needs, never under 1.2x
   useLayoutEffect(() => {
-    const inner = mark.current?.parentElement, card = inner?.parentElement;
+    const inner = mark.current?.closest<HTMLElement>('.dk-in'), card = inner?.parentElement;
     if (!inner || !card) return;
     card.style.removeProperty('--case-k');
     const cs = getComputedStyle(card), pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0), room = centredBox(vp, 'case').maxH;
+    // (a paper's picture that would push the card past its room is left out and the large numbers stand in its place: text never shrinks and a card is never taller than its room, his
+    // pick B, 17 Dec 2026)
+    const paper = inner.querySelector<HTMLElement>('.pz-study-card');
+    if (paper) {
+      paper.removeAttribute('data-tight');
+      // lint-ok layout-read: the card's own height, read once per layout change like the loop below
+      if (paper.hasAttribute('data-draw') && inner.getBoundingClientRect().height + pad + 2 > room) paper.setAttribute('data-tight', '');
+    }
     for (let k = parseFloat(cs.getPropertyValue('--case-max')) || 2.5; k > 1.2 && inner.getBoundingClientRect().height + pad + 2 > room; k -= 0.1) card.style.setProperty('--case-k', k.toFixed(1));
   }, [slide.id, text, vp.w, vp.h, fonts]);
+  const q = <p className="pz-case-p" data-study={study ? '' : undefined}>{words(text, read)}</p>;
+  // (the frame is the width the card's columns are judged against: a container query cannot style its own container)
+  // (a paper's question: one grid, the source line, the paper's people, the question, the answers, the paper's numbers, then the verdict; on a wide card the people and the numbers
+  // stand in a second column, his pick B, 17 Dec 2026)
+  if (study) {
+    return (
+      <div className="pz-study-frame">
+       <div className="pz-study-card" data-draw={study.draw ? '' : undefined}>
+        <span ref={mark} className="pz-site pz-case-tag" data-study=""><StudySource study={study} /></span>
+        <StudyAsk study={study} />
+        {q}
+        {slide.caseQ ? <p className="pz-case-p pz-case-q">{words(glueShort(slide.caseQ), read)}</p> : null}
+        {slide.interact && deck ? <InteractControls slide={slide} deck={deck} /> : null}
+       </div>
+      </div>
+    );
+  }
   return (
     <>
-      <span ref={mark} className="pz-site pz-case-tag">{study ? studyKicker(study) : c.kicker}</span>
-      {study ? <StudyAsk study={study} /> : null}
-      <p className="pz-case-p">{words(text, read)}</p>
+      <span ref={mark} className="pz-site pz-case-tag">{c.kicker}</span>
+      {q}
       {slide.caseQ ? <p className="pz-case-p pz-case-q">{words(glueShort(slide.caseQ), read)}</p> : null}
       {slide.interact && deck ? <InteractControls slide={slide} deck={deck} /> : null}
     </>

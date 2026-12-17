@@ -2,6 +2,7 @@
 // The 2D deck "tips-complete" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
+import { DRAWS } from '../../study-draws.ts';
 
 const TIPS_COMPLETE_DATA: CopiedDeck = {
  "id": "tips-complete",
@@ -194,6 +195,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ],
    "tool": {
     "kind": "study",
+    "draw": DRAWS.tips,
     "authors": "Bureau",
     "year": 2004,
     "journal": "Gastroenterology",

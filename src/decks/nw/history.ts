@@ -3,6 +3,7 @@
 // the list, and the papers left out for want of an abstract, are in the project's history-talk-11dec/papers.md. The figure's numbers are the engine's.
 import type { CopiedDeck } from '../hp/types.ts';
 import { expandFactsIn } from '../../clinical/expand.ts';
+import { DRAWS } from '../study-draws.ts';
 
 // A paper's slide: the room picks one of three or four answers (interact choose; Mohammad 11 Dec: multiple choice, never a slider),
 // then the card (tool kind 'study', decks/study.ts) and the figure set to the finding.
@@ -90,6 +91,7 @@ const HISTORY_DATA: CopiedDeck = {
       key: ['hvpg'],
       tool: {
         kind: 'study', authors: 'Garcia-Tsao', year: 1985, journal: 'Hepatology', pmid: '3873388',
+        draw: DRAWS.hvpg,
         who: '93 patients with alcohol-associated cirrhosis: 49 had bled from varices, 44 had not.',
         counted: 'HVPG by hepatic vein catheterization, against varices, their size and variceal bleeding.',
         found: 'No one who had bled had an HVPG of less than 12 mmHg. All 72 with varices were over 12.',
@@ -172,6 +174,7 @@ const HISTORY_DATA: CopiedDeck = {
       key: ['hvpg'],
       tool: {
         kind: 'study', authors: 'Feu', year: 1995, journal: 'Lancet', pmid: '7564785',
+        draw: DRAWS.feu,
         who: '69 patients with cirrhosis on propranolol after a variceal bleed.',
         counted: 'HVPG before and after 3 months of propranolol, then rebleeding over 28 months on average.',
         found: 'Rebleeding in 2 of 25 whose HVPG fell 20% or more, against 23 of 44 with smaller falls.',
@@ -301,6 +304,7 @@ const HISTORY_DATA: CopiedDeck = {
       key: ['ppg'],
       tool: {
         kind: 'study', authors: 'Bureau', year: 2004, journal: 'Gastroenterology', pmid: '14762784',
+        draw: DRAWS.tips,
         who: '80 patients with cirrhosis and uncontrolled or recurrent bleeding or refractory ascites: covered stent (39) or bare (41).',
         counted: 'Shunt dysfunction (lumen narrowed by more than half, or a gradient over 12 mmHg) over a median 300 days.',
         found: 'Dysfunction in 13% with the covered stent and 44% with the bare one; clinical relapse 8% and 29%.',
@@ -429,6 +433,7 @@ const HISTORY_DATA: CopiedDeck = {
       key: ['asc'],
       tool: {
         kind: 'study', authors: 'Ginès', year: 1988, journal: 'Gastroenterology', pmid: '3360270',
+        draw: DRAWS.gines,
         who: '105 patients with cirrhosis and tense ascites, paracentesis with albumin after each one (52) or without (53).',
         counted: 'Renal function, plasma renin and aldosterone, serum sodium, and survival.',
         found: 'Renal impairment or severe hyponatremia in 1 with albumin and 11 without; renin and aldosterone rose only without it.',
@@ -470,6 +475,7 @@ const HISTORY_DATA: CopiedDeck = {
       key: ['map'],
       tool: {
         kind: 'study', authors: 'Sort', year: 1999, journal: 'N Engl J Med', pmid: '10432325',
+        draw: DRAWS.sort,
         who: '126 patients with cirrhosis and SBP, all on cefotaxime: albumin added (63) or not (63).',
         counted: 'Renal impairment that did not reverse in hospital, and death in hospital and at 3 months.',
         found: 'Renal impairment 10% with albumin and 33% without; death in hospital 10% and 29%.',

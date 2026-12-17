@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import React, { createElement } from 'react';
 import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import { createServer, type Plugin } from 'vite';
-import { studyProblems, studyOf, studyTitle, studyKicker, studyWords, placeStated, STUDY_ROWS, STUDY_WORDS, type Study } from '../src/decks/study.ts';
+import { studyProblems, drawProblems, drawTotal, studyOf, studyTitle, studySource, studyWords, placeStated, STUDY_ROWS, STUDY_WORDS, type Study } from '../src/decks/study.ts';
+import { DRAWS } from '../src/decks/study-draws.ts';
 import { interactProblems, wasRight, type Interact } from '../src/decks/interact.ts';
 import { authorDeck } from '../src/decks/author.ts';
 import { toDeck } from '../src/decks/hp/deck.ts';
@@ -69,7 +70,7 @@ test('a paper is seven plain facts, and the rule says in plain words what is wro
 test('one record gives the title, the kicker and the spoken card; a tool that is not a study gives none', () => {
   const s = studyOf({ kind: 'study', ...PAPER })!;
   assert.equal(studyTitle(s), 'Garcia-Tsao 1985');
-  assert.equal(studyKicker(s), '1985 · Hepatology');
+  assert.deepEqual(studySource(s), { who: 'Garcia-Tsao et al.', where: 'Hepatology · 1985' });
   const said = studyWords(s);
   for (const [k] of STUDY_ROWS) if (k !== 'where') assert.ok(said.includes(String(PAPER[k]).replace(/[.!?]+$/, '')), `${k} is said`);
   assert.ok(!said.includes('Not stated'), 'a place the paper does not give is not said');
@@ -229,7 +230,8 @@ test('the question card carries the paper over the question and the reveal says 
       useUi.setState({ pos: { stop: 2, beat: 0 } });
       const ask = renderToString(createElement(CardLayer, { deck: d }));
       assert.match(ask, /data-card="case"/);
-      assert.match(ask, /1985 · Hepatology/, 'the kicker is the paper\'s year and journal');
+      assert.ok(ask.includes('Garcia-Tsao et al.') && ask.includes('Hepatology · 1985'), 'the source line is who, the journal and the year (his pick B, 17 Dec 2026)');
+      assert.match(ask, /pz-study-card/);
       assert.match(ask, /pz-study-ask/);
       assert.ok(ask.replace(/<!-- -->/g, '').includes(PAPER.who) && ask.replace(/<!-- -->/g, '').includes('Counted: the hepatic venous pressure gradient'), 'who and what was counted stand over the question, as one paragraph');
       assert.ok(ask.includes(ASK.prompt));
@@ -239,6 +241,104 @@ test('the question card carries the paper over the question and the reveal says 
       const data = renderToString(createElement(CardLayer, { deck: d }));
       assert.match(data, /Garcia\u2011Tsao 1985/, `the data card is titled by the paper (${size.w})`);
       assert.match(data, /data-kind="study"/, 'and it is the paper card');
+    }
+  } finally {
+    (React as { useSyncExternalStore: typeof live }).useSyncExternalStore = live;
+    await server.close();
+  }
+});
+
+// ---- the picture on the question card (his pick B, 17 Dec 2026, /mnt/project-files/question-card-mocks/) ----
+test('a picture is the paper\'s own two groups and two numbers, and the rule says in plain words what is wrong', () => {
+  assert.deepEqual(drawProblems(DRAWS.hvpg), []);
+  const has = (x: unknown, re: RegExp) => assert.ok(drawProblems(x).some((p) => re.test(p)), `${JSON.stringify(x).slice(0, 70)} → ${re}`);
+  has(null, /draw/);
+  has({ ...DRAWS.hvpg, of: '' }, /draw\.of/);
+  has({ ...DRAWS.hvpg, groups: [DRAWS.hvpg.groups[0]] }, /two groups/);
+  has({ ...DRAWS.hvpg, groups: [{ label: 'a', n: 0 }, { label: 'b', n: 3 }] }, /whole number of people/);
+  has({ ...DRAWS.hvpg, scale: { ...DRAWS.hvpg.scale, kind: 'bars' } }, /kind/);
+  has({ ...DRAWS.hvpg, scale: { ...DRAWS.hvpg.scale, max: 0 } }, /max above min/);
+  has({ ...DRAWS.hvpg, scale: { ...DRAWS.hvpg.scale, ticks: [0, 90] } }, /ticks/);
+  has({ ...DRAWS.hvpg, scale: { ...DRAWS.hvpg.scale, mark: { at: 99, label: 'x' } } }, /mark/);
+  has({ ...DRAWS.hvpg, scale: { ...DRAWS.hvpg.scale, rows: [DRAWS.hvpg.scale.rows[0]] } }, /two rows/);
+  has({ ...DRAWS.hvpg, scale: { ...DRAWS.hvpg.scale, rows: [DRAWS.hvpg.scale.rows[0], { ...DRAWS.hvpg.scale.rows[1], value: 400 }] } }, /two rows/);
+  assert.deepEqual(studyProblems({ ...PAPER, draw: { ...DRAWS.hvpg, of: '' } }).length, 1, 'a study with a broken picture is not drawn');
+  assert.equal(studyOf({ kind: 'study', ...PAPER, draw: DRAWS.hvpg })!.draw!.groups[0].n, 49);
+  assert.equal(drawTotal(DRAWS.hvpg), 93);
+});
+
+/** Every slide of the decks that stand on a paper, by the paper's PMID, with its picture. */
+async function pictured(): Promise<{ deck: string; id: string; tool: Study & { draw: NonNullable<Study['draw']> }; said: string }[]> {
+  const mods = await Promise.all([
+    import('../src/decks/hp/data/hvpg.copied.ts'), import('../src/decks/hp/data/next-bleed.copied.ts'), import('../src/decks/ag/albumin.copied.ts'),
+    import('../src/decks/rw/copied/variceal-bleed.ts'), import('../src/decks/rw/copied/tips-complete.ts'), import('../src/decks/nw/history.ts'),
+  ]);
+  const out: { deck: string; id: string; tool: Study & { draw: NonNullable<Study['draw']> }; said: string }[] = [];
+  for (const m of mods) for (const v of Object.values(m) as { id?: string; slides?: { id: string; tool?: Study & { kind?: string }; interact?: { commit?: { options?: { why?: string }[] } } }[] }[]) {
+    if (!v || !Array.isArray(v.slides)) continue;
+    for (const sl of v.slides) if (sl.tool?.kind === 'study' && sl.tool.draw) out.push({ deck: v.id ?? '?', id: sl.id, tool: sl.tool as never, said: (sl.interact?.commit?.options ?? []).map((o) => o.why ?? '').join(' ') });
+  }
+  return out;
+}
+
+test('every picture is the record\'s own numbers: groups add to the people, rows are the paper\'s words, a share bar is its share', async () => {
+  const all = await pictured();
+  const seen = new Set<string>();
+  for (const { deck, id, tool, said } of all) {
+    const at = `${deck}/${id}`, d = tool.draw;
+    assert.deepEqual(studyProblems(tool), [], at);
+    const words = [tool.who, tool.found, said, ...(tool.result ? tool.result.numbers.map((n) => `${n.value} ${n.label}`) : [])].join(' ');
+    for (const n of [drawTotal(d), d.groups[0].n, d.groups[1].n]) assert.match(words, new RegExp(`\\b${n}\\b`), `${at}: ${n} people are in the record's own sentences`);
+    for (const r of d.scale.rows) {
+      const m = /^(\d+) of (\d+)$/.exec(r.text);
+      if (m) { assert.ok(words.includes(r.text) || new RegExp(`\\b${m[1]} (?:with|without|of)\\b|\\b${m[1]} of ${m[2]}`).test(words), `${at}: “${r.text}” is in the record`); assert.ok(Math.abs(r.value - (Number(m[1]) / Number(m[2])) * 100) < 0.06, `${at}: ${r.text} is ${r.value}%`); }
+      else if (d.scale.kind === 'share') { assert.match(r.text, /^\d+%$/); assert.equal(r.value, parseInt(r.text, 10), `${at}: ${r.text}`); assert.ok(words.includes(r.text), `${at}: ${r.text} is in the record`); }
+      else { assert.equal(r.text, r.value.toFixed(1), at); assert.ok(words.includes(r.text), `${at}: ${r.text} is in the record`); }
+    }
+    for (const [k, v] of Object.entries(DRAWS)) if (v.scale.title === d.scale.title && v.of === d.of) seen.add(k);
+  }
+  assert.deepEqual([...seen].sort(), Object.keys(DRAWS).sort(), 'every paper\'s picture is used by a slide');
+  assert.ok(all.length >= 6, 'the six papers are pictured');
+});
+
+test('the question card draws the picture asked and answered in one place, the axis empty before and filled after', { timeout: 120_000 }, async () => {
+  const live = React.useSyncExternalStore;
+  (React as { useSyncExternalStore: typeof live }).useSyncExternalStore = (sub, get) => live(sub, get, get);
+  const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', plugins: [stackNow], server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
+  try {
+    const { authorDeck: author } = await server.ssrLoadModule('/src/decks/author.ts');
+    const { toDeck: play } = await server.ssrLoadModule('/src/decks/hp/deck.ts');
+    const { stopsOf: stopsIn } = await server.ssrLoadModule('/src/ui/deck/presenter-machine.ts');
+    const { useInteract } = await server.ssrLoadModule('/src/ui/deck/interact-state.ts');
+    const { CardLayer } = await server.ssrLoadModule('/src/ui/cards/CardLayer.tsx');
+    const { useUi } = await server.ssrLoadModule('/src/ui/ui-store.ts');
+    const ASK_D: Interact = { prompt: 'Which HVPG did the paper report that none of the 49 who bled fell below?', commit: { kind: 'choose', options: [
+      { text: '8 mmHg', why: 'Higher than that.' }, { text: '10 mmHg', why: 'Higher than that.' }, { text: '12 mmHg', right: true, why: 'None of the 49 who bled had an HVPG less than 12 mmHg.' }, { text: '16 mmHg', why: 'Lower than that.' }] } };
+    const tool = { kind: 'study', ...PAPER, draw: DRAWS.hvpg, result: { what: 'Mean HVPG, mmHg', numbers: [{ value: '20.4', label: 'in the 49 who bled' }, { value: '16.0', label: 'in the 44 who had not' }] } };
+    const d = play(author('my-paper-d', 'Mine', { slides: [{ id: 'a', title: 'A', line: 'a' }, { id: 'b', title: 'The twelve line', line: 'The line.', tool, interact: ASK_D }] }).deck);
+    useUi.getState().setStops(stopsIn(d));
+    const clean = (h: string) => h.replace(/<!-- -->/g, '');
+    for (const size of [{ w: 1440, h: 900 }, { w: 402, h: 874 }, { w: 440, h: 736 }]) {
+      useUi.getState().setViewport({ ...size, safe: { top: 0, right: 0, bottom: 0, left: 0 } });
+      useUi.setState({ pos: { stop: 2, beat: 0 } });
+      useInteract.setState({ key: `${d.id}/b`, answer: null, committed: false });
+      const asked = clean(renderToString(createElement(CardLayer, { deck: d })));
+      useInteract.setState({ key: `${d.id}/b`, answer: 2, committed: true });
+      const done = clean(renderToString(createElement(CardLayer, { deck: d })));
+      const at = `${size.w}x${size.h}`;
+      for (const html of [asked, done]) {
+        assert.match(html, /pz-study-card" data-draw/, at);
+        assert.ok(html.includes('<b class="pz-study-who">Garcia-Tsao et al.</b><span class="pz-study-where">Hepatology · 1985</span>'), `${at}: the source line`);
+        assert.ok(html.includes('<b>93</b> patients with alcohol-associated cirrhosis'), `${at}: the total and who they were`);
+        assert.ok(html.includes('<b>49</b> had bled from varices') && html.includes('<b>44</b> had not'), `${at}: the two groups under the bar`);
+        assert.match(html, /pz-study-split/); assert.match(html, /pz-study-scale/);
+        assert.ok(html.includes('<b>20.4</b> in the 49 who bled') && html.includes('<b>16.0</b> in the 44 who had not'), `${at}: the numbers are in their place before and after, so the card keeps its size`);
+        assert.ok(html.includes(ASK_D.prompt), `${at}: the question's words are kept as they were`);
+      }
+      assert.doesNotMatch(asked, /pz-study-scale"[^>]*data-done/, `${at}: the axis is empty while asked`);
+      assert.match(done, /pz-study-scale"[^>]*data-done/, `${at}: and filled once answered`);
+      assert.ok(asked.includes('class="pz-study-let"') && asked.includes('>A</span>'), `${at}: the answers are lettered on the axis while asked`);
+      assert.ok(asked.includes('<span class="pz-study-cap">Counted</span>The hepatic venous pressure gradient'), `${at}: what was counted stands in the verdict's place while asked`);
     }
   } finally {
     (React as { useSyncExternalStore: typeof live }).useSyncExternalStore = live;
