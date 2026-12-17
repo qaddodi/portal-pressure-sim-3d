@@ -32,13 +32,15 @@ export function CaseCard({ slide, deck, read }: { slide: Slide; deck: Deck; read
     if (!inner || !card) return;
     card.style.removeProperty('--case-k');
     const cs = getComputedStyle(card), pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0), room = centredBox(vp, 'case').maxH;
-    // (a paper's picture that would push the card past its room is left out and the large numbers stand in its place: text never shrinks and a card is never taller than its room, his
-    // pick B, 17 Dec 2026)
+    // (a paper's picture that would push the card past its room is given up a step at a time, never the words' size: first the scale and the split bar (the reveal's large numbers stand
+    // in), then the spacing closes up, then the people's sentence goes (the question says who in most), and the first step that fits stays;
+    // a card is never taller than its room, his pick B, 17 Dec 2026)
     const paper = inner.querySelector<HTMLElement>('.pz-study-card');
+    // lint-ok layout-read: the card's own height, read once per step on a layout change like the loop below
+    const over = (): boolean => inner.getBoundingClientRect().height + pad + 2 > room;
     if (paper) {
       paper.removeAttribute('data-tight');
-      // lint-ok layout-read: the card's own height, read once per layout change like the loop below
-      if (paper.hasAttribute('data-draw') && inner.getBoundingClientRect().height + pad + 2 > room) paper.setAttribute('data-tight', '');
+      if (paper.hasAttribute('data-draw') && over()) for (const step of ['', 'compact', 'brief']) { paper.setAttribute('data-tight', step); if (!over()) break; }
     }
     for (let k = parseFloat(cs.getPropertyValue('--case-max')) || 2.5; k > 1.2 && inner.getBoundingClientRect().height + pad + 2 > room; k -= 0.1) card.style.setProperty('--case-k', k.toFixed(1));
   }, [slide.id, text, vp.w, vp.h, fonts]);
