@@ -12,12 +12,6 @@
   "since": "2026-12-14",
   "expires": "2026-12-21"
  },
- "tests/glsl-compile.test.ts": {
-  "owner": "Fix red app tests (thread)",
-  "why": "Passes (160 of 160) but takes 294 s alone in the cloud container, over the gate's 150 s per-file limit; selected by a sinusoid caption change that touches no shader (14 Dec, figure names thread). Needs the build-once fix the gate's 30 s warning asks for.",
-  "since": "2026-12-14",
-  "expires": "2026-12-21"
- },
  "tests/notes-captions.test.ts": {
   "owner": "Fix every word, sentence and comma in notes (thread)",
   "why": "Test 15 (the cover standfirst ends on more than one word) is red at the integration branch tip on 15 Dec, before the Doppler width change (checked: red on origin/claude/project-thread-ge1swr alone); the cover's standfirst balance. The Doppler spectrum test in the same file passes.",
