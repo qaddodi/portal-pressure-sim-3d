@@ -1,5 +1,5 @@
 import { snapPx } from '../snap-px.ts';
-import { readRect, readStyle } from '../layout-snap.ts';
+import { readRect, readStyle, readMetric } from '../layout-snap.ts';
 import { oneLineSize, glueFits, titleEms } from './title-breaks.ts';
 import { titleSecondPx, titleRatioFor } from '../layout/device.ts';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type PointerEventHandler, type MouseEvent } from 'react';
@@ -23,6 +23,7 @@ import { onFontsLoaded } from './font-recheck.ts';
 import { waitsForCharts, boxOf, noteGrew, freezeOf, tellsLayer, BOX_START, type Frozen } from './box-lock.ts';
 import { dataStepOf } from './frame-props.ts';
 import { floorOf } from './card-fit.ts';
+import { isChartPanel, flexesArt, artWidth } from './art-flex.ts';
 import { smallestPx } from './text-floor.ts';
 
 import { clock } from '../../clock/frame.ts';
@@ -278,10 +279,21 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
         if (full) card.style.removeProperty('--pz-fit');
         // (every panel's floor is its own smallest lettering, never a teaching line's: a table's 12 px heads, a chart's ticks or an outline's kicker would otherwise be zoomed under 12 px,
         //  review 3 Dec P-11; a table that pages never zooms, text-floor.ts)
-        const smallest = smallestPx(card);
-        const floor = (visual === 'table' && paged) || canPage ? 1 : floorOf(Number.isFinite(smallest) ? smallest : 0);
-        let k = full ? 1 : cur, hgt = size();
-        for (let n = 0; n < 8 && hgt > room && k > floor; n++) { k = Math.max(floor, k * Math.min(0.97, (room / hgt) ** 0.9)); card.style.setProperty('--pz-fit', k.toFixed(3)); hgt = size(); }
+        if (entry.id === 'visual' && isChartPanel(visual)) {   // (a chart panel never zooms its words: its drawings take the room, art-flex.ts)
+          card.style.removeProperty('--pz-fit');
+          const arts = flexesArt(visual) ? [...card.querySelectorAll<HTMLElement>('[data-art]')] : [];
+          if (arts.length) {
+            const fullW = readMetric(arts[0]!.parentElement!, 'clientWidth'), ratio = parseFloat(arts[0]!.dataset.art ?? '') || 0.46;
+            const set = (w: number) => { card.style.setProperty('--pz-art-w', `${w.toFixed(1)}px`); return size(); };
+            const total = set(fullW);
+            if (total > room) set(artWidth(total, room, arts.length, ratio, fullW));
+          }
+        } else {
+          const smallest = smallestPx(card);
+          const floor = (visual === 'table' && paged) || canPage ? 1 : floorOf(Number.isFinite(smallest) ? smallest : 0);
+          let k = full ? 1 : cur, hgt = size();
+          for (let n = 0; n < 8 && hgt > room && k > floor; n++) { k = Math.max(floor, k * Math.min(0.97, (room / hgt) ** 0.9)); card.style.setProperty('--pz-fit', k.toFixed(3)); hgt = size(); }
+        }
       }
       const h = Math.ceil(el.getBoundingClientRect().height / (scaleOf(el) * carrierZoomOf(el)) + pad) + 2;   // (a card zoom is a transform: its rect is that many times the card's own height)
       // The box is decided once (box-lock.ts, Plan 45): once the card is let in, a measure the observer makes (a reading changed its width, a chart drew, a font swapped) never shrinks it or moves it;

@@ -64,3 +64,15 @@ test('a word an event line runs through is stepped clear of it, a haloed axis nu
   const on = word('57%', 70, 84), moved = offStrokes([curve, on], 300, 120)[1] as TextShape;
   assert.ok(!struck(moved, wordBox(moved)!, strokesOf([curve]), false), 'a word on a data line is set off it');
 });
+
+test('a word within two pixels of a dot or an arrowhead, or of a dashed line it does not stand on, is given room; a dot with air round it is left', () => {
+  const dot = { k: 'circle', cx: 60, cy: 52, r: 4, fill: [0, 0, 0, 1] } as const;
+  const near = word('57%', 62, 50), far = word('57%', 62, 30);
+  const out = offStrokes([dot, near], 300, 120)[1] as TextShape;
+  assert.ok(!struck(out, wordBox(out)!, strokesOf([dot]), false), 'set clear of the dot');
+  const keep: Shape[] = [dot, far];
+  assert.equal(offStrokes(keep, 300, 120), keep, 'a word with air round the dot stays');
+  const dashed = { k: 'line', x1: 0, y1: 60, x2: 300, y2: 60, pen: { color: [0, 0, 0, 1], w: 1.5, dash: [4, 3] } } as const;
+  const grazing = word('57%', 100, 62.5), moved = offStrokes([dashed, grazing], 300, 120)[1] as TextShape;
+  assert.ok(!struck(moved, wordBox(moved)!, strokesOf([dashed]), false), 'a word whose foot touches a dashed line is lifted off it');
+});

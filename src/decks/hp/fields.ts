@@ -35,7 +35,9 @@ export const FIELD_HOME: Record<string, FieldHome> = {
   // (the organs whose names the figure writes while the slide stands, 9 Dec 2026; scene/labels/deck-link.ts labelsAt; docs/approved/slide-organ-names.md)
   organNames: 'scene',
   // read whole by a chart or instrument card
-  plane: 'chart', cohort: 'chart', chartFoot: 'chart', graph: 'chart', dataTitle: 'chart', follows: 'chart', column: 'chart', tick: 'chart', milestone: 'chart', when: 'chart', hold: 'chart',
+  plane: 'chart', cohort: 'chart',
+  // (which drawing of a cut chart a part shows: decks/short-phone.ts SHORT_PHONE_PANELS)
+  panel: 'chart', chartFoot: 'chart', graph: 'chart', dataTitle: 'chart', follows: 'chart', column: 'chart', tick: 'chart', milestone: 'chart', when: 'chart', hold: 'chart',
   // the figure's own marks and glow
   glow: 'figure', glowSeq: 'figure', lapseGlow: 'figure', mark: 'figure', marks: 'figure', callout: 'figure',
   reads: 'figure', sites: 'figure', span: 'figure', spot: 'figure', stented: 'figure', ghostStent: 'figure',
