@@ -1,0 +1,9 @@
+# plane-zone-tints-and-names-by-dot
+
+Logged: 17 Dec 2026 3:42 PM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** his printed Fig. 16 "PPG against HVPG" (the Sites summary plane): a name cut at the right ("Si..."), "Sinusoidal obstruction syndrome" far from its dot and across zones, Schisto and PVT names crowding, and only the left two zone tints drawn (the key named four).
+**Fix:** two roots, both in every plane chart of every talk. (1) `onThePage` (notes-charts.ts) strips any full-width rounded filled rect as the card's plate; the plane's "Both raised" and "HVPG only" zone fills have that shape, so paper lost them (the Stiffness plane lost its Indeterminate tan the same way). Zone rects now carry `zone: true` (scene.ts), svg.ts writes `data-zone`, and the plate rule and the two plate tests leave them. (2) one-line.ts took the ring's radius off the leader limit but not off the centre distance, so no name beside, over or under its dot ever passed and every wrapped name was sent 18 px or more away with a leader (SOS across the CSPH line and two zones). Fixed to `d > gap + 0.5 * size`: a long name now stands over or beside its own dot, no leader. Rounded corners on every zone tile are unchanged (paperCorner).
+**Not changed:** the Stiffness card's hatched "can skip EGD" block is still a square-cornered hatch; names the 2D layout set on one line (Healthy) can still straddle a zone edge; the Sites talk printed no chart in the `notes-pages` harness here (no Fig. at all), unexplained. Pictures: /mnt/project-files/plane-chart-fix-17dec/.
+**To test:** `node --test tests/charts-plane.test.ts tests/notes-no-plate.test.ts tests/plane-names-search.test.ts tests/notes-chart-names.test.ts`. Pushed, not yet seen.
