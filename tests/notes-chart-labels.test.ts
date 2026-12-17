@@ -133,7 +133,9 @@ test('no printed chart of any talk has two words on each other, or a rule throug
     const charts: Map<string, string[]> = await nc.deckCharts(d);
     for (const [sid, pics] of charts) for (const svg of pics.flatMap(withTall)) {
       n++;
-      const f = [...labelFaults(svg), ...hatchUnderNumbers(svg), ...nameOnDashedLine(svg)];
+      // (the narrower drawings the page may pick, data-tall, are judged for words on each other, which `apartWords` parts; their rules through words are another test's)
+      const tall = !pics.includes(svg);
+      const f = [...labelFaults(svg), ...(tall ? [] : [...hatchUnderNumbers(svg), ...nameOnDashedLine(svg)])].filter((m) => !tall || / overlaps /.test(m));
       if (f.length && !OPEN.includes(`${id}/${sid}`)) bad.push(`${id}/${sid}: ${f.slice(0, 3).join('; ')}`);
       const dec = decimalPressures(svg);
       if (dec.length) frac.push(`${id}/${sid}: ${dec.slice(0, 3).join('; ')}`);

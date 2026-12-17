@@ -645,6 +645,9 @@ export const POINT_CLEAR = 0.6;
 export const SETTLE_LINES = 12, SETTLE_DIRS = 24;
 /** A name over this many cells of the strong-ink grid sits on a vessel stroke (the notes proof's rule 4), and is looked for a spot within INK_LINES of its lines that covers fewer. */
 export const STROKE_CELLS = 3, INK_LINES = 3;
+/** A name this many lines from its point, crowded or crossed, is looked for a place nearer it: at most HOME_SHARE of the way it stood; HOME_MET how close to another name is crowded;
+ *  HOME_INK a stroke cell's cost in lines. */
+export const HOME_FAR_LINES = 4, HOME_SHARE = 0.6, HOME_MET = 0.6, HOME_INK = 0.15;
 /** The share of POINT_CLEAR a name's words keep from another name's point: a name beside the arteriole's tip read as the arteriole's (lobule Fig. 1a, design lead's N3 remainder). */
 export const WORDS_CLEAR = 0.5;
 /** The distance from point p to segment a-b. */
@@ -1059,9 +1062,10 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     // of its lines that covers fewer, clear of every other name and of the other leaders and points; none such, it stays where it is.
     // A plate is picture to its frame, strokes everywhere: its names are left)
     const grid = parseInkAttr(svg.getAttribute('data-ink'));
-    if (!grid || svg.getAttribute('data-plate') != null) return;
+    const bare = !grid || svg.getAttribute('data-plate') != null;
     const strokes = (r: NameBox): number => {
       let n = 0;
+      if (!grid) return 0;
       for (let y = 0; y < grid.h; y++) {
         const cy = ((y + 0.5) * pic.h) / grid.h;
         if (cy < r.y || cy > r.y + r.h) continue;
@@ -1072,13 +1076,58 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
       }
       return n;
     };
-    const over = boxes.map((b, i) => [i, strokes(b)] as const).filter(([i, n]) => n >= STROKE_CELLS && !off.has(i)).sort((p, q) => q[1] - p[1]);
+    const over = bare ? [] : boxes.map((b, i) => [i, strokes(b)] as const).filter(([i, n]) => n >= STROKE_CELLS && !off.has(i)).sort((p, q) => q[1] - p[1]);
     for (const [i] of over) {
       const to = place(i, 2, (r) => strokes(r) < STROKE_CELLS, INK_LINES);
       if (!to) continue;
       const h = home(i);
       if (h) { anchors[i] = h.dot; links.push(h); }
       move(i, to);
+    }
+    // (then a name that stands far from the structure it names, crowded against another name or with its leader crossing another, is brought home: the nearest clear place around its own
+    // point, at most HOME_SHARE of the way it stood, as clear of vessels as it can be, its leader clear of the other leaders and names. Owner, 17 Dec 2026, Sites Fig. 10: "Portal venule"
+    // stood under "Central vein", its leader running across the figure to the corner portal tract; "placement of portal venule UNDER central vein doesn't make sense")
+    const reachOf = (i: number): number => { const a = anchors[i]!, e = nearOn(a, boxes[i]!); return Math.hypot(e.x - a.x, e.y - a.y); };
+    const homeOne = (i: number): void => {
+      const b = boxes[i]!, a = anchors[i], line = LINE_PITCH * b.f, link = leadOf(i), own = link?.lead ?? mine.get(i)?.end;
+      if (!a || off.has(i) || organCaption(gs[i]!)) return;
+      const far = reachOf(i);
+      if (far < HOME_FAR_LINES * line) return;
+      const hold = HOME_MET * line, crowded = boxes.some((o, j) => j !== i && !off.has(j) && hit({ ...b, x: b.x - hold, y: b.y - hold, w: b.w + 2 * hold, h: b.h + 2 * hold }, o));
+      const e0 = nearOn(a, b), crossed = ends.some((l, j) => j !== own && crosses(a, e0, l[0], l[1]));
+      if (!crowded && !crossed) return;
+      let best: { r: NameBox; cost: number } | null = null;
+      for (let k = 1; k * CLEAR_STEP * line < far * HOME_SHARE; k++) for (let q = 0; q < SETTLE_DIRS; q++) {
+        const t = (q * 2 * Math.PI) / SETTLE_DIRS, d = k * CLEAR_STEP * line, ux = Math.cos(t), uy = Math.sin(t);
+        // (the box is set with its near edge d from the point: its centre further out by its own half extent along the direction)
+        const half = Math.abs(ux) * b.w / 2 + Math.abs(uy) * b.h / 2, r = { ...b, x: a.x + ux * (d + half) - b.w / 2, y: a.y + uy * (d + half) - b.h / 2 };
+        if (!within(r, room) || boxes.some((o, j) => j !== i && !off.has(j) && hit(r, o)) || (a.x >= r.x && a.x <= r.x + r.w && a.y >= r.y && a.y <= r.y + r.h)) continue;
+        const e = nearOn(a, r), reach = Math.hypot(e.x - a.x, e.y - a.y);
+        if (reach >= far * HOME_SHARE || boxes.some((o, j) => j !== i && !off.has(j) && through(a, e, o)) || ends.some((l, j) => j !== own && crosses(a, e, l[0], l[1]))) continue;
+        const clear = WORDS_CLEAR * POINT_CLEAR * LINE_PITCH * r.f;
+        if (anchors.some((p, j) => !!p && j !== i && !off.has(j) && !organCaption(gs[j]!) && Math.hypot(nearOn(p, r).x - p.x, nearOn(p, r).y - p.y) < clear)) continue;
+        const cost = reach / line + strokes(r) * HOME_INK;
+        if (!best || cost < best.cost) best = { r, cost };
+      }
+      if (best) move(i, { dx: best.r.x - b.x, dy: best.r.y - b.y });
+    };
+    boxes.forEach((_, i) => homeOne(i));
+    // (and no leader runs through another name: its name is moved, or the name it runs through, to the nearest place where none does, Sites Fig. 10: "Central vein"'s leader ran through
+    // "Portal venule". A name moved here keeps clear of strokes as far as it can)
+    for (let i = 0; i < boxes.length; i++) {
+      const a = anchors[i];
+      if (!a || off.has(i) || organCaption(gs[i]!)) continue;
+      const e = nearOn(a, boxes[i]!), across = boxes.findIndex((o, j) => j !== i && !off.has(j) && through(a, e, o));
+      if (across < 0) continue;
+      // (it may not end farther from its own point than it stood, or than a few lines: the cure is never a leader across the figure)
+      const near = (k: number) => (r: NameBox): boolean => {
+        const p = anchors[k];
+        if (!p) return true;
+        const q = nearOn(p, r), line = LINE_PITCH * r.f, old = nearOn(p, boxes[k]!);
+        return Math.hypot(q.x - p.x, q.y - p.y) <= Math.max(Math.hypot(old.x - p.x, old.y - p.y), HOME_FAR_LINES * line) && (k !== i || strokes(r) <= strokes(boxes[i]!));
+      };
+      const mover = [i, across].map((k) => ({ k, to: place(k, 2, near(k), FAR_LINES) })).filter((m) => !!m.to).sort((p, q) => p.to!.cost - q.to!.cost)[0];
+      if (mover) move(mover.k, mover.to!);
     }
   };
   settleMeets();

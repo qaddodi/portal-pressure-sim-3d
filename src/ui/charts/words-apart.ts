@@ -40,8 +40,8 @@ export function apartWords(shapes: readonly Shape[], w: number, h: number, pad =
       const a = at[i]!, b = at[j]!;
       if (!meets(a.b, b.b, pad) || twin(a.s, b.s)) continue;
       const ox = Math.min(a.b.x1, b.b.x1) - Math.max(a.b.x0, b.b.x0) + 1, oy = Math.min(a.b.y1, b.b.y1) - Math.max(a.b.y0, b.b.y0) + 1;
-      // A sub- or superscript is set against its base letter's edge by design (P then c): a sliver of side-bearing is a join, not a collision.
-      if (ox < JOIN_SLIVER * Math.min(a.s.size, b.s.size)) continue;
+      // A sub- or superscript (a smaller size) is set against its base letter's edge by design (P then c): a sliver of side-bearing is a join, not a collision.
+      if (ox < JOIN_SLIVER * Math.min(a.s.size, b.s.size) && Math.abs(a.s.size - b.s.size) > 0.1 * Math.max(a.s.size, b.s.size)) continue;
       const reach = APART_LINES * b.s.size, bw = b.b.x1 - b.b.x0, bh = b.b.y1 - b.b.y0;
       const steps = [{ dx: 0, dy: -oy }, { dx: 0, dy: oy }, { dx: -ox, dy: 0 }, { dx: ox, dy: 0 }].filter((m) => Math.hypot(m.dx, m.dy) <= reach)
         .sort((p, q) => Math.hypot(p.dx, p.dy) - Math.hypot(q.dx, q.dy));
