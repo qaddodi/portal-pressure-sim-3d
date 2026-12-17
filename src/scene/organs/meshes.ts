@@ -50,6 +50,39 @@ async function fetchBaked(want: string): Promise<BakedOrgans | null> {
     return out;
   } catch (e) { console.warn('[boot] baked organs unavailable, making them live:', e instanceof Error ? e.message : e); return null; }
 }
+// The second level of the organs that have one (organs/lod.ts) is a file of its own (organs-lod.bin, scripts/bake-organs.mjs), 0.5 MB the first picture does not wait for: the warm ladder
+// reads it after the cover (boot/warm.ts, rung 'organs-lod') and the layers that are up take their coarse level on arrival (layer.ts adoptLod). Until then, and on a page that never
+// reads it (data saver, a failed fetch), every organ is drawn at level 0, which is what the page drew before there was a second level.
+const lodWatchers = new Set<(lod: Record<string, BufferGeometry>) => void>();
+/** The second levels now in, by organ id (empty until the file has arrived). */
+export const organLods = (): Record<string, BufferGeometry> => baked?.lod ?? {};
+/** Takes the second levels (the fetch below; a test hands it a decoded file) and tells every layer that is waiting for them. */
+export function setOrganLod(lod: Record<string, BufferGeometry>): void {
+  if (!baked) return;
+  baked.lod = { ...baked.lod, ...lod };
+  for (const w of [...lodWatchers]) w(baked.lod);
+}
+/** Calls `fn` with the second levels once they are in (at once when they already are); returns what ends the wait. */
+export function onOrganLod(fn: (lod: Record<string, BufferGeometry>) => void): () => void {
+  if (baked && Object.keys(baked.lod).length) { fn(baked.lod); return () => undefined; }
+  lodWatchers.add(fn);
+  return () => { lodWatchers.delete(fn); };
+}
+/**
+ * Reads the second levels' file in (the warm ladder's rung; touches no GL): resolves to what `setOrganLod` takes, or null when there is nothing to take
+ * (organs made live, no gunzip, another build's file, a failed read).
+ */
+export async function fetchOrganLod(): Promise<Record<string, BufferGeometry> | null> {
+  const want = env?.VITE_ORGANS_DIGEST;
+  if (!baked || !want || typeof DecompressionStream === 'undefined' || !inBrowser) return null;
+  try {
+    const buf = await fetchBin(`${base}anatomy/organs-lod.bin`, { gunzip: true, label: 'organs-lod' });
+    if (!buf) return null;
+    const out = await spanAsync('decode:organs-lod', async () => decodeOrgans(buf));
+    if (!out || out.digest !== want) { console.warn('[boot] the organs\' second level is for another build, left out'); return null; }
+    return out.lod;
+  } catch (e) { console.warn('[boot] the organs\' second level is unavailable, level 0 stays:', e instanceof Error ? e.message : e); return null; }
+}
 /** The raw organs file, the last resort: asked for twice (boot/fetch-bin.ts); if it still does not come the organs are missing and the figure SAYS so (file-loss.ts, ContextNote), with Reload. */
 const liveFile = async (): Promise<void> => {
   try {

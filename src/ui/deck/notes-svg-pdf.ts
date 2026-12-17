@@ -159,6 +159,16 @@ export const LETTER_PAINT = ['fill', 'fill-opacity', 'stroke', 'stroke-width', '
 /** The attributes that say where a letter is: the browser lays them out, and each letter is drawn where it put it (getExtentOfChar), so none is read here. */
 export const LETTER_PLACE = ['x', 'y', 'dx', 'dy', 'transform', 'text-anchor', 'dominant-baseline', 'alignment-baseline', 'xml:space'] as const;
 
+/** How much larger or smaller than the computed style says a letter is drawn: the height of the box the browser laid the letter out in (`boxH`, getExtentOfChar)
+ *  against the height of the font's box at the size the style names (`fontH`). A browser rounds a font's ascent and descent, so a box within SIZE_SLACK of the
+ *  font's is the style's own size (1); a box further off is a letter laid out at another size than the style reports, and it is drawn at the size it was laid out at. Pure. */
+export const SIZE_SLACK = 0.08;
+export function layoutScale(boxH: number, fontH: number): number {
+  if (!(boxH > 0 && fontH > 0 && Number.isFinite(boxH) && Number.isFinite(fontH))) return 1;
+  const k = boxH / fontH;
+  return Math.abs(k - 1) <= SIZE_SLACK ? 1 : Math.round(k * 100) / 100;
+}
+
 /** How a letter is painted: its fill and its outline, or null for none. Pure: it reads only the computed style it is given. */
 export function letterPaint(cs: Pick<CSSStyleDeclaration, 'fill' | 'fillOpacity' | 'stroke' | 'strokeWidth' | 'strokeOpacity' | 'strokeLinejoin' | 'paintOrder'>, alpha: number): {
   fill: { colour: string; alpha: number } | null; stroke: { colour: string; alpha: number; width: number; join: CanvasLineJoin; under: boolean } | null;
@@ -262,12 +272,12 @@ export function svgPdf(svg: SVGSVGElement, alpha: number, kit: TypeKit, why?: (w
       for (const ch of (t as Text).data) for (let k = 0; k < ch.length; k++) chars.push({ ch: k ? '' : ch, cs });
     }
     if (chars.length !== n) no('words whose white space the browser folds');
-    const m = ctm(el), letters: { ch: string; cs: CSSStyleDeclaration; x: number; top: number; prev: string }[] = [];
+    const m = ctm(el), letters: { ch: string; cs: CSSStyleDeclaration; x: number; top: number; h: number; prev: string }[] = [];
     for (let i = 0; i < n; i++) {
       const c = chars[i]!;
       if (!c.ch || !/\S/.test(c.ch)) continue;
       const r = el.getExtentOfChar(i);
-      letters.push({ ch: kit.transformed(c.ch, c.cs.textTransform, i ? chars[i - 1]!.ch || ' ' : ' '), cs: c.cs, x: r.x, top: r.y, prev: '' });
+      letters.push({ ch: kit.transformed(c.ch, c.cs.textTransform, i ? chars[i - 1]!.ch || ' ' : ' '), cs: c.cs, x: r.x, top: r.y, h: r.height, prev: '' });
     }
     if (!letters.length) return;
     // (each letter is painted with its OWN element's style: a figure's name is one <text> a line with a <tspan> a run (figures/names-dom.ts oneTextPerLine), and the halo's stroke, its
@@ -281,10 +291,15 @@ export function svgPdf(svg: SVGSVGElement, alpha: number, kit: TypeKit, why?: (w
         letters.forEach((l, k) => {
           const p = paints[k]!;
           if (what === 'fill' ? !p.fill : !p.stroke || p.stroke.under !== (what === 'under')) return;
-          kit.setType(g, kit.fontOf(l.cs), l.cs); g.textBaseline = 'alphabetic';
+          kit.setType(g, kit.fontOf(l.cs), l.cs); g.textBaseline = 'alphabetic'; g.sizeScale = 1;
           if (what === 'fill') { g.textStroke = false; g.fillStyle = p.fill!.colour; g.globalAlpha = p.fill!.alpha; }
           else Object.assign(g, { textStroke: true, strokeStyle: p.stroke!.colour, lineWidth: p.stroke!.width, lineJoin: p.stroke!.join, globalAlpha: p.stroke!.alpha });
-          g.fillText(l.ch, l.x, l.top + kit.metrics(g).asc);
+          // (the size the letter is drawn at is the size the browser laid it out at, read from the height of its box: Safari reports a figure's type, in its computed style, 11 to 22 % larger
+          //  than the size it set the letters at, so the same letters at the same places came out too big for them, "tracking lost", words touching, spaces dropped, 16 Dec 2026)
+          const m = kit.metrics(g), scale = layoutScale(l.h, m.asc + m.desc);
+          g.sizeScale = scale; g.spacing = (g.spacing ?? 0) * scale;
+          g.fillText(l.ch, l.x, l.top + m.asc * scale);
+          g.sizeScale = 1;
         });
         g.textStroke = false;
       };

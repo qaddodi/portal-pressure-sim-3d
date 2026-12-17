@@ -9,7 +9,7 @@ import { PICK_OF } from './pick.ts';
 import { organDisplacement } from '../bounds.ts';
 import { ORGAN_FS, ORGAN_INK_VS, ORGAN_VS } from './organ-shader.ts';
 import type { OrganTones2D } from '../../looks/organ-tones.copied.ts';
-import { ORGAN_MESHES, bakedOrgans } from './meshes.ts';
+import { LOD_IDS, ORGAN_MESHES, bakedOrgans, onOrganLod } from './meshes.ts';
 import { OrganLod, levelFor, seenFrom, shellOf, stateOf, sameKind } from './lod.ts';
 import { prepareOrgans } from './prepare.ts';
 import { CelObject, type CelShared } from '../materials/cel.ts';
@@ -307,11 +307,13 @@ export class OrganLayer {
     this.built = true;
     // the finished organs: from the build's baked file when the page has it (organs/baked.ts), else made here from the organs file (prepare.ts: the rim, the depth term, the smoothed normals, about 2 s of CPU)
     const made = (meshes === ORGAN_MESHES ? bakedOrgans()?.organs : null) ?? prepareOrgans(meshes === ORGAN_MESHES ? { ...meshes, caudate: caudateGeometry } : meshes);   // (the lobe is built from 2D's outline, not shipped in the organs file)
-    const coarse = meshes === ORGAN_MESHES ? bakedOrgans()?.lod : undefined;   // (the second level of the organs that have one: lod.ts)
+    // (the second level of the organs that have one: lod.ts. Its file is read after the first picture, so it is rarely in yet: an organ that WILL have one is made with its own shell now
+    // and takes the level when it arrives, adoptLod)
+    const lodable = meshes === ORGAN_MESHES && !!bakedOrgans();
     for (const [id, baked] of made) {
       // (the one organ a layer reshapes: its own copy of the shape, never the file's, which every figure on the page shares; an organ with a second level, a geometry of its own over
       // the file's arrays, which lod.ts swaps in place)
-      const g = id === 'liver' ? ownLiverGeometry(baked) : coarse?.[id] ? shellOf(baked) : baked;
+      const g = id === 'liver' ? ownLiverGeometry(baked) : lodable && LOD_IDS.includes(id) ? shellOf(baked) : baked;
       const st = ORGAN_STYLE[id]!;
       if (id === 'liver') {   // the surface's texture (liver-texture.ts): each vertex's place in it is its rest place in the 2D figure
         const pos = g.getAttribute('position'), uv = new Float32Array(pos.count * 2), lm = planeMap('liver');   // (the placed liver is moved: its place on the 2D figure is the move undone, placed-map.ts)
@@ -326,8 +328,7 @@ export class OrganLayer {
       // (the hull's reach on the geometry's rest sphere, bounds.ts: the outline and the seat are the only vertex work; the fill never moves)
       this.shared.bounds.add(o.group.children[0] as Mesh, organDisplacement(o.ink, seat));
       this.art.attach(id, o.toon, o.ink, g, seat);
-      const g1 = coarse?.[id];
-      if (g1) this.addLod(id, o, g, g1);
+      if (lodable && LOD_IDS.includes(id)) this.lodSeats.set(id, { obj: o, g });
       if (this.phone) o.setPhone(true);
       o.ink.uniforms.px!.value = ORGAN_STYLE[id]!.px;
       this.objects.push(o); this.byId.set(id, o); this.group.add(o.group);
@@ -341,6 +342,7 @@ export class OrganLayer {
         whenQuiet(() => this.liverShape !== shape || (shape.warm(6) && bk.step(6)), { tag: 'liver-shape', delayMs: 500 });
       }
     }
+    if (lodable) this.lodWait = onOrganLod((lod) => this.adoptLod(lod));
     this.oneGutBox();
     // (after every organ's art: the reveal passes copy the finished programs)
     for (const r of FOCI) { const p = buildFocusReveal(r, this.byId); if (p) this.reveals.set(r.id, p); }
@@ -351,6 +353,16 @@ export class OrganLayer {
 
   /** The organs that have a second level, by id (lod.ts). */
   private readonly lods = new Map<string, { lod: OrganLod; obj: CelObject }>();
+  /** The organs that wait for a second level: their object and the shell geometry the level is swapped into. */
+  private readonly lodSeats = new Map<string, { obj: CelObject; g: BufferGeometry }>();
+  private lodWait: (() => void) | null = null;
+  /** Gives each organ that has a coarse level in `lod` its second level (once: a level that is in stays). The first frame after this may draw it. */
+  private adoptLod(lod: Record<string, BufferGeometry>): void {
+    for (const [id, seat] of this.lodSeats) {
+      const g1 = lod[id];
+      if (g1 && !this.lods.has(id)) this.addLod(id, seat.obj, seat.g, g1);
+    }
+  }
   private addLod(id: string, o: CelObject, g: BufferGeometry, g1: BufferGeometry): void {
     if (!g1.getAttribute('normal')) g1.computeVertexNormals();
     this.art.decorate(id, g1);
@@ -769,5 +781,7 @@ export class OrganLayer {
   /** The 2D organs this layer draws, for the parity table. */
   get ids(): string[] { return [...this.byId.keys()]; }
 
-  dispose(): void { setLiverLaying(this, false); for (const o of this.objects) o.dispose(); for (const m of this.seats.values()) m.dispose(); this.art.dispose(); }
+  dispose(): void {
+    this.lodWait?.(); this.lodWait = null;
+    setLiverLaying(this, false); for (const o of this.objects) o.dispose(); for (const m of this.seats.values()) m.dispose(); this.art.dispose(); }
 }
