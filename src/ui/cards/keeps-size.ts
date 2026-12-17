@@ -13,8 +13,8 @@ export const keepsSize = (tool: { kind?: unknown } | null | undefined): boolean 
 // (and the title keeps its size too, 17 Dec: a pair that does not fit at full type is cut by the split table, ui/decks/screen-cuts.ts, so no step is left but the first, none at all)
 export const stepsKeeping = (steps: readonly PairStep[], keeps: boolean): PairStep[] => (keeps ? steps.filter((s) => s.dk === 1 && s.tk === 1) : [...steps]);
 
-// The cards whose drawing follows the room the data card is given (talk/room-fit.ts: the panes and the beat by their size, the stent by its width; the path, profile, curve, SAAG and plane
-// cards hold to --pz-room): beside words that do not fit at full type the drawing gives way before the words do (his 17 Dec rule, "plot flexes, text stays full size").
-const FLEXES = new Set(['path', 'profile', 'curve', 'course', 'saag', 'plane', 'doppler', 'fibroscan', 'abdomen', 'hvpg', 'trace', 'stent']);
+// The cards whose drawing follows the room the data card is given (talk/room-fit.ts: the panes and the beat by their size, the stent by its width; the path, profile, curve, SAAG
+// and plane cards hold to --pz-room): beside words that do not fit, the drawing gives way first ("plot flexes, text stays full size", 17 Dec). Not the FibroScan's: 356 px in 331.
+const FLEXES = new Set(['path', 'profile', 'curve', 'course', 'saag', 'plane', 'doppler', 'abdomen', 'hvpg', 'trace', 'stent']);
 /** Does the data card showing this tool draw to its room? */
 export const flexesToRoom = (tool: { kind?: unknown } | null | undefined): boolean => typeof tool?.kind === 'string' && FLEXES.has(tool.kind);
