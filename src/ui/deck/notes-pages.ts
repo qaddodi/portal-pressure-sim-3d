@@ -135,6 +135,8 @@ export const WORDS_MM = 30;
 /** The least share of a column a figure is set at where neither its names nor its words say its floor (floorOf); and the least room, mm, worth setting a figure smaller in at a
  *  sheet's foot (footFig). */
 export const FIG_FLOOR_SHARE = 0.6, FOOT_ROOM_MM = 30;
+/** The share of its width a figure keeps when set smaller to stay in a column that runs over (shrink): a sixth off at most, never down to its names' floor. */
+export const SHRINK_KEEP = 5 / 6;
 /** The widths, as shares of a column, a figure taller than a whole column on its own is set at, the first that fits: never cut off at the page's foot (gastric-varices Figs 7 and 8, 14 Dec pm). */
 export const LONE_FIG_STEPS = [0.76, 0.68, 0.6, 0.52, 0.44, 0.36] as const;
 /** Columns that cannot be balanced still take a plate under them when one ends no more than this short of the other, mm (a figure that cannot be shared, beside the words after it). */
@@ -771,6 +773,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     put(part(0, lo, own));
     return part(lo, said.length, true);
   };
+  /** The share shrink keeps: SHRINK_KEEP, but 0 where a laid column is laid again as it was (relay at its natural height), which must reproduce any width it held (it lost a figure). */
+  let keep = SHRINK_KEEP;
   /** A figure in a column that runs over it, set a little smaller (at most a sixth) to stay beside its words; or, for the last piece of a block, the block's figure already in this column. */
   const shrink = (u: Unit): boolean => {
     const own = ownFig(u);
@@ -779,14 +783,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const f = own ?? (u.last && u.from ? mine() : undefined);
     if (!f) return false;
     const w = colOf(roomOf(o.box).w), was = f.style.getPropertyValue('width');
-    return elastic(f, () => !overCol(col), was ? parseFloat(was) / w : 1);
+    const share = was ? parseFloat(was) / w : 1;
+    return elastic(f, () => !overCol(col), share, share * keep);
   };
   /**
    * Sets a figure `f` in a column smaller, a twentieth of the column at a time below `from` of it, down to its names' floor (floorOf), until `fits`: true at the first width that does; false,
    * its width as it was, where none does. Figures are elastic (design lead rule 3, 15 Dec): one shrinks into room that would go blank, before anything moves to the next column or page.
    */
-  const elastic = (f: HTMLElement, fits: () => boolean, from = 1): boolean => {
-    const w = colOf(roomOf(o.box).w), floor = floorOf(f), was = f.style.getPropertyValue('width');
+  const elastic = (f: HTMLElement, fits: () => boolean, from = 1, least = 0): boolean => {
+    const w = colOf(roomOf(o.box).w), floor = Math.max(floorOf(f), least * w), was = f.style.getPropertyValue('width');
     const widths: string[] = [];
     for (let k = Math.min(0.95, from - 0.05); k > 0.3 - 1e-9 && k * w >= floor - 1e-6; k -= 0.05) widths.push(`${(k * w).toFixed(1)}mm`);
     // (a narrower figure is never taller, so the widest width that fits is found by halving, a layout for each halving, not for each width: 14 widths were 14 forced layouts)
@@ -938,6 +943,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     col = region.firstElementChild as HTMLElement;
     placed = [];
     const outer = held, outerEarly = early;
+    const outerKeep = keep;
+    keep = h == null ? 0 : SHRINK_KEEP;
     let from = 0;
     if (defer) while (from < us.length - 1 && floats(us[from]!)) from++;
     held = us.slice(0, from);
@@ -953,7 +960,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       held = [];
       for (const u of last) if (flow(u, false) !== 'ok') return false;
       return held.length === 0 && colsIn(region).every((c) => !overCol(c));
-    } finally { held = outer; early = outerEarly; }
+    } finally { held = outer; early = outerEarly; keep = outerKeep; }
   };
   /** Whether the region's columns came out near level (what each column holds, not its box): no column holding under a third of the fullest, or ending more than LONE_MM short of it
    *  (a unit that cannot be shared may stand beside the words after it). */
@@ -1180,6 +1187,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       loose = p > 0;
       tried = p === 2 ? toFloor : p === 4 ? leadSizes : sizes;
       for (const [i, h] of tried.entries()) {
+        // (the opening figure is not set smaller than SHRINK_KEEP of its size for the objectives: they go beside it, in stage 3)
+        if (opening && p < 3 && h < SHRINK_KEEP * top - 1e-6) continue;
         const a = attempt(h);
         if (!a) continue;
         if (fits == null) { fits = h; at = i; }

@@ -37,6 +37,8 @@ test('L5: a case\'s hairlines never enter a figure\'s box', () => judge(RULES.ca
 test('L6: no last-page stub: the last page holds half its page or more', () => judge(RULES.noStub));
 test('L7: one drop cap a talk, on its first paragraph, on the opening page', () => judge(RULES.oneInitial));
 test('L8: a table at its measure, flush left', () => judge(RULES.tableMeasure));
+test('L9: every figure and chart the notes carry is printed on a sheet', () => judge(RULES.figuresKept));
+test('L10: the opening figure keeps its size: it is not set smaller to make room for the objectives under it', () => judge(RULES.openingKept));
 if (paper === 'letter') {
   test('the hard blank gate: no talk has more Letter pages over the blank limit than its ceiling (tests/page-blank-ceiling.json, a frozen file that only goes down; the talks in BLANK_GATE_RED are judged in tests/notes-blank-gate-red.test.ts)', () => {
     const ceiling = (JSON.parse(readFileSync(new URL('./page-blank-ceiling.json', import.meta.url), 'utf8')) as { letterPagesOver: Record<string, number> }).letterPagesOver;

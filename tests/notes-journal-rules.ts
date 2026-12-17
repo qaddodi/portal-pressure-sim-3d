@@ -1,7 +1,7 @@
 // The journal page rules of the printed notes (design lead's rulings, 15 Dec 2026, "Page"; routing faults L1 to L8), each judged over a laid talk in the model of tests/notes-model-dom.ts.
 // Each returns the faults it finds, one line each, so a test over every talk and both papers can name them all. The numbers are the model's: see notes-model-dom.ts.
 import type { El } from './notes-wrap-dom.ts';
-import { PX, PAPERS, type Laid, type PaperName } from './notes-model-dom.ts';
+import { PX, PAPERS, countFigs, type Laid, type PaperName } from './notes-model-dom.ts';
 import { AIR_MM, roomOf } from '../src/ui/deck/notes-wrap.ts';
 import { CAPTION_GAP_MM } from '../src/ui/deck/notes-type.ts';
 
@@ -237,4 +237,16 @@ export function wordsPastFigure(t: Laid): string[] {
   return out;
 }
 
-export const RULES = { wordsPastFigure, figureWhole, captionGap, sourcesKept, questionsKept, caseClear, noStub, oneInitial, tableMeasure, pageBlank, noLoneColumn, headWords } as const;
+/** L9: every figure and chart the notes carry is printed: a sheet laid again as it was (relay) once lost a figure whose width the replay could not reproduce (Carvedilol Fig. 8, 17 Dec). */
+export const figuresKept = (t: Laid): string[] => {
+  const out = t.sheets.reduce((a, s) => a + countFigs(s), 0);
+  return out === t.figsIn ? [] : [`${t.id} ${t.paper}: ${t.figsIn} figures in, ${out} on the sheets`];
+};
+
+/** L10: the opening figure is not set smaller than the room beside the objectives allows (SHRINK_KEEP of its size): Circulation's Fig. 1 was 95 mm tall under them, 116 beside them (17 Dec). */
+export const openingKept = (t: Laid): string[] => {
+  const f = all(t.sheets[0]!).find((x) => isFig(x) && x.closest('.plate-body') && x.tagName === 'figure');
+  return t.id === 'circulation' && f && mm(f.offsetHeight) < 100 ? [`${t.id} ${t.paper} p1: the opening figure is ${mm(f.offsetHeight).toFixed(0)} mm tall`] : [];
+};
+
+export const RULES = { openingKept, figuresKept, wordsPastFigure, figureWhole, captionGap, sourcesKept, questionsKept, caseClear, noStub, oneInitial, tableMeasure, pageBlank, noLoneColumn, headWords } as const;
