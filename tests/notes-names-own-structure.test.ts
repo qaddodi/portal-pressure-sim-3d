@@ -88,3 +88,8 @@ test('Circulation Figs. 3 and 5: names that read as their own stay in one line o
     }
   }
 });
+
+test('a name the app did not set nearer another name\'s point stays where it stood: Varices 26 stays left of its varix, not stacked on the vessels (Varices Fig. 7)', () => {
+  const svg = laid('varices/burst', 110), g = names(svg).find((n) => /^Varices/.test(said(n)))!, r = rect(g), a = at(g)!;
+  assert.ok(r.x + r.w <= a[0] + 1, `the name stands left of its point (box ${r.x.toFixed(0)}..${(r.x + r.w).toFixed(0)}, point ${a[0]})`);
+});
