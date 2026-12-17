@@ -73,6 +73,11 @@ export function frameAt(spec: StentSpec, a: number, n1 = new Vector3(), n2 = new
 const tmpC = new Vector3(), tmpN1 = new Vector3(), tmpN2 = new Vector3(), tmpT = new Vector3();
 
 export function buildStent(spec: StentSpec): StentPaths {
+  const g = buildStentSteps(spec);
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
+}
+/** buildStent in steps, a yield every two rings of wire (the first stent a patient brings was 10 ms in one go, cold). The same paths. */
+export function* buildStentSteps(spec: StentSpec): Generator<void, StentPaths, void> {
   const { A, R } = spec;
   const u = R / 12;   // the mocks' unit: a twelfth of the lumen's half width
   const own = spec.shuntA ?? A;   // (the shunt's part of the path: where the engine's shape is laid)
@@ -109,11 +114,11 @@ export function buildStent(spec: StentSpec): StentPaths {
   const wires: Ring[][] = [];
   // the bare stretch: rings of 5 crowns, every other one turned half a crown, filling the stretch exactly so the last ring's crowns reach the band
   const t0 = 1.2 * u, bEnd = covered ? SB : A - 1.2 * u, Nb = Math.max(1, Math.round((bEnd - t0) / (17 * u))), Pb = (bEnd - t0) / Nb, Ab = Pb / 2;
-  for (let i = 0; i < Nb; i++) wires.push(zig(t0 + Ab + i * Pb, Ab, 5, i & 1 ? Math.PI : 0));
+  for (let i = 0; i < Nb; i++) { wires.push(zig(t0 + Ab + i * Pb, Ab, 5, i & 1 ? Math.PI : 0)); if (i % 2 === 1) yield; }
   let graftEnd = SB, tabAt = -1;
   if (covered) {
     const Pc = 11 * u, Ac = 0.42 * Pc, s0c = SB + Ac + 2.5 * u, Kc = Math.max(0, Math.floor((A - 1.2 * u - Ac - s0c) / Pc)), sLast = s0c + Kc * Pc;
-    for (let i = 0; i <= Kc; i++) wires.push(zig(s0c + i * Pc, Ac, 5, 0));
+    for (let i = 0; i <= Kc; i++) { wires.push(zig(s0c + i * Pc, Ac, 5, 0)); if (i % 2 === 1) yield; }
     graftEnd = Math.min(A, sLast + Ac + 1.0 * u);
     tabAt = sLast - Pc * 0.55;
   }

@@ -13,7 +13,7 @@
 
 import { CREDIT } from '../shell/words.ts';
 import { readMetric, readPlace, readStyle } from '../layout-snap.ts';
-import { type Cut, NO_CUT, PRINT_STAY, columnAll, layNames } from './figures/names-dom.ts';
+import { type Cut, NO_CUT, PRINT_STAY, columnAll, layNames, namesCrowded } from './figures/names-dom.ts';
 import { finishSheets } from './notes-end.ts';
 import { featherSheets } from './notes-feather.ts';
 import { holdPictures } from './notes-hold.ts';
@@ -417,6 +417,8 @@ export interface Try extends Knobs {
   /** a lab table that does not fit the foot of a column waits for the head of the next column like a figure, the words after it filling the foot (ascites p15: 47 mm blank under a
    *  heading while Table 5 and the paragraph after it stood in the next column) */
   tableWaits?: boolean;
+  /** a block's Sources line stands under its words, ahead of its question, where that evens the two columns above a page-wide plate (srcUp) */
+  srcUp?: boolean;
 }
 /** The versions of each sheet that are laid and judged, in order; the first that leaves the sheet near full is kept at once. */
 export const TRIES: readonly Try[] = [
@@ -444,11 +446,14 @@ export const TRIES: readonly Try[] = [
   { scale: 1, spill: true, capBeside: true }, { scale: 1.16, spill: true, capBeside: true },
   // (and a lab table that waits for the next column's head like a figure, the words after it filling the foot: ascites p15)
   { scale: 1, spill: true, tableWaits: true }, { scale: 1.16, spill: true, tableWaits: true }, { scale: 0.86, spill: true, tableWaits: true },
+  { scale: 1, spill: true, srcUp: true }, { scale: 1.16, spill: true, srcUp: true }, { scale: 1, spill: true, srcUp: true, grow: true },
 ];
 /** The most a page-wide picture gives up, mm, for a heading to stand in the foot of a short column (Try.give): a line and a third of the background, a twentieth of a hero's height. */
 export const GIVE_MM = 6;
 /** How many units ahead a sheet looks for a chart a strip version could lay (Try.strip). */
 const STRIP_LOOK = 16;
+/** How many units ahead a sheet looks for a question whose Sources line may move up (Try.srcUp). */
+const SRC_LOOK = 4;
 /** A chart's own figure in a unit: the unit itself, or the one figure it holds. */
 const picOf = (u: Unit): HTMLElement | null => (u.story ? null : u.el.matches('figure.pic') ? u.el
   : u.el.children.length === 1 && (u.el.firstElementChild as HTMLElement).matches('figure.pic') ? u.el.firstElementChild as HTMLElement : null);
@@ -483,6 +488,10 @@ export const TAIL_FILL = 0.3, TAIL_CANDS = 2;
 export const TAIL_TRIES: readonly Try[] = [{ scale: 0.86, spill: true }, { scale: 0.74, spill: true }, { scale: 0.62, spill: true }];
 /** A sheet that leaves no more than this share of its page empty is kept without laying another version of it. */
 export const GOOD_ENOUGH = 0.05;
+/** Pairs of names within half a line of each other (namesCrowded), at which a figure grown by a caption beside the words costs CAP_CROWDED. */
+export const CROWD_PAIRS = 2;
+/** What that version costs: the crowded names sort out differently than at the size they were judged at (prehepatic Fig. 4 printed FHVP, HVPG and WHVP apart from their points). */
+export const CAP_CROWDED = 0.05;
 /** The least share of the measure a panel of a figure group is printed at (his ruling, 14 Dec: big, readable figures). A group that cannot have it where a sheet stands waits for the head of
  *  the next sheet, a band across it, while the words after it fill this one. */
 export const PANEL_MIN_SHARE = 0.3;
@@ -505,6 +514,8 @@ export interface SheetMarks {
   /** the sheet holds nothing of what it was laid from (pagination moves on by one unit so nothing loops) */
   none?: boolean;
   /** mm a heading headUp tried to stand in a short column's foot overshot it by, when that is within GIVE_MM: the sheet is laid again with its page-wide pictures that much lower */
+  /** a plate's figure set larger beside a caption in the words' column has names that crowd at that width (namesCrowded) */
+  crowded?: boolean;
   give?: number;
   /** figures and charts that go overleaf, a page from their block's words or heading on this sheet */
   parted?: number;
@@ -533,7 +544,7 @@ export const PARTED = 0.3;
 export const OVERLEAF = 0.03;
 export const sheetScore = (m: SheetMarks): number =>
   m.empty + 0.1 * m.shrunk + 0.03 * m.spilled + (m.stranded ? 0.15 : 0) + (m.lone ? 0.08 : 0) + (m.aimsOff ? 0.1 : 0) + 0.25 * (m.holes ?? 0) + PARTED * ((m.parted ?? 0) - (m.overleaf ?? 0))
-  + OVERLEAF * (m.overleaf ?? 0) + (m.leadless ? LEADLESS : 0) + SQUEEZED * (m.squeezed ?? 0);
+  + OVERLEAF * (m.overleaf ?? 0) + (m.leadless ? LEADLESS : 0) + SQUEEZED * (m.squeezed ?? 0) + (m.crowded ? CAP_CROWDED : 0);
 /** What a wide algorithm shrunk into one column costs a version: more than the blank a band across the sheet can leave (a flowchart's words never print under the notes' own caption size, owner's
  *  rule through the 17 Dec review, kind H: carvedilol 9, next-bleed 5, ascites 15 and 18 at 5 to 6 pt). */
 export const SQUEEZED = 0.6;
@@ -561,7 +572,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   // (the sheets kept so far, the plates on them (they alternate sides), and the version being laid now: its plates, the figures set smaller, the blocks spilled into the columns)
   /** the scale the chapter review is set at on the sheets laid now (tailReview), null for fitEnd's own */
   let endE: number | null = null;
-  let giveWant = 0;
+  let giveWant = 0, crowdedBeside = false;
   let kept = 0, plates = 0, laidPlates = 0, shrunk = 0, spilled = 0, aimsOut = !aims && !toc, aimsOff = false, frontKept = false;
   const classed = (e: Element, cls: string): boolean => e.className.split(' ').includes(cls);
   const kidsOf = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElement[];
@@ -1407,6 +1418,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (centred) plate.style.setProperty('--fx', `${Math.max(0, (page.w - g.figW) / 2).toFixed(2)}mm`);
     laidPlates++;
     shrunk += Math.max(0, 1 - g.figH / Math.max(1, full));
+    if (capAt === 'text') { const sv = s.fig.querySelector('svg'); if (sv && namesCrowded(sv, g.figW) >= CROWD_PAIRS) crowdedBeside = true; }
     // (at the foot, the region over it goes on from where its words reach)
     if (atFoot) relay(aboveUnits, null);
     else { col = region.firstElementChild as HTMLElement; placed = []; }
@@ -1836,10 +1848,21 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     placed.splice(placed.findLastIndex((x) => within(x.el, into)) + 1, 0, sp.head);
     return { ...u, story: { ...s, head: [], line: null, eqs: null }, fallback: [sp.fig, ...pieces.slice(1)] };
   };
+  /** Version `srcUp`: a block's Sources line stands under its words, ahead of its question, so the question (kept whole) is the one tall unit (ascites p14). */
+  const srcUp = (q: readonly Unit[], t: Try): readonly Unit[] => {
+    const words = (u: Unit | undefined, to: Unit): boolean => !!u && u.from === to.from && !u.tail && !u.story && u.el.matches('div.say');
+    const i = q.slice(0, SRC_LOOK).findIndex((u, k) => k > 0 && !!u.tail && u.el.matches('div.ask') && words(q[k - 1], u));
+    if (i < 0 || !t.srcUp) return q;
+    const out = [...q];
+    out[i - 1] = { ...q[i - 1]!, tail: q[i]!.tail };
+    out[i] = { ...q[i]!, tail: undefined };
+    return out;
+  };
   /** Lays one sheet from `q` (the units still to place, in order) with version `t`: what is left for the next sheet, and the marks the sheet is judged by. */
-  const laySheet = function* (q: readonly Unit[], t: Try, close = false): Generator<void, { rest: Unit[]; marks: SheetMarks }> {
+  const laySheet = function* (q0: readonly Unit[], t: Try, close = false): Generator<void, { rest: Unit[]; marks: SheetMarks }> {
     tableT = t;
-    laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false; frontKept = false; giveWant = 0;
+    const q = srcUp(q0, t);
+    laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false; frontKept = false; giveWant = 0; crowdedBeside = false;
     untall();
     unwide();
     unnarrow();
@@ -2111,7 +2134,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (a wide algorithm left in a column, scaled to it: the band ones keep their natural size)
     const squeezed = regionsOf(sheet).flatMap((r) => colsIn(r)).flatMap((c) => kidsOf(c))
       .filter((k) => k.matches('figure.pic.wide') || !!kidsOf(k).at(-1)?.matches('figure.pic.wide')).length;
-    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none, parted, overleaf, leadless, squeezed, give: giveWant };
+    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none, parted, overleaf, leadless, squeezed, give: giveWant, crowded: crowdedBeside };
     return { rest, marks };
   };
 

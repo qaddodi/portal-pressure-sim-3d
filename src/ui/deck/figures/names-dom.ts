@@ -462,6 +462,20 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
   oneTextPerLine(svg);
 }
 
+/** How many pairs of a figure's names stand within half a line of each other on the type scale at `figMm` wide, before any is slid (a copy is read). */
+export function namesCrowded(svg: Element, figMm: number): number {
+  const vb = viewBoxOf(svg), c = svg.cloneNode(true) as Element;
+  if (!vb || !(figMm > 0)) return 0;
+  printType(c, figMm / vb.w);
+  const boxes = nameEls(c).flatMap((g) => { const b = parseName(g.getAttribute('data-name')); return b ? [b] : []; });
+  let n = 0;
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i]!, b = boxes[j]!, air = 0.5 * LINE_PITCH * Math.min(a.f, b.f);
+    if (a.x < b.x + b.w + air && b.x < a.x + a.w + air && a.y < b.y + b.h + air && b.y < a.y + a.h + air) n++;
+  }
+  return n;
+}
+
 /**
  * Each line of a name printed as ONE text that the printing browser sets, with no x of its own for any word, number or unit after the line's first (owner's capture, 14 Dec 2026, Safari:
  * "ortal vei n", a lone "P" on the leader, "10   mmHg"). Every x the notes hold for a name's texts was measured on the screen, in the screen's font, and every step that moves them

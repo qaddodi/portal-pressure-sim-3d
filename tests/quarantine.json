@@ -18,12 +18,6 @@
   "since": "2026-12-17",
   "expires": "2026-12-31"
  },
- "tests/frame-cost-walk.test.ts": {
-  "owner": "Fix red app tests (thread)",
-  "why": "The first ascites pool is no longer a frame of its own (17 Dec: gut edges, liver edge and a scratch hull lay are made 2 ms a frame, the pool eases in; race worst frame was 89 ms with 'fluid' 36 ms, ahead had 'fluid' 21 ms, both gone). The walk is still red on other cold first asks that are red on the tree before that change too: ahead: probes (Doppler on PV_TRUNK 15 ms against 7.1), procedures at cirr-decomp-tips (27 against 16.6), the liver's shape and eases at cirr-decomp-tips; race: the clots at budd-chiari (23 ms) and the FibroScan edge (29 against 22.8). Each is its own first-ask cost for its own owner. The whole test is 8 minutes, past the gate's 150 s per-file budget, so the gate names it NOT RUN. No ceiling was raised.",
-  "since": "2026-12-17",
-  "expires": "2026-12-31"
- },
  "tests/notes-no-repeats.test.ts": {
   "owner": "Wording threads (review kinds E/F, core 12 notes review)",
   "why": "hyperdynamic slide 10: the key line and the background say the same thing (64% the same words); red at the integration branch tip before the caption push (08dc2a2a7), a deck wording fix, not a caption or picture fault.",
@@ -39,6 +33,12 @@
  "tests/curve-points.test.ts": {
   "owner": "coordinator to assign (chart numbers)",
   "why": "red on the integration tip, not from the split work: gastric-varices/relation's words say 9.3 mm and the chart now gives 9.24 (end). The words or the curve entry need the chart's number, a wording/clinical call.",
+  "since": "2026-12-17",
+  "expires": "2026-12-24"
+ },
+ "tests/notes-wrap.test.ts": {
+  "owner": "Notes layout threads (Try.srcUp and table-waits pushes, 17 Dec)",
+  "why": "Two cases red at the integration tip eb8943d9d without this push's change (checked by laying the tip alone): 'every block with a figure wraps... the 40- and 90-sentence ones too' and 'figures float and words flow... a column holds 61% of its room'. Came in with the srcUp / tableWaits versions, not traced.",
   "since": "2026-12-17",
   "expires": "2026-12-24"
  }

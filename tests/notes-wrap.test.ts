@@ -11,7 +11,7 @@ import {
   HERO_W_SHARE, CAP_MIN_MM, NAME_SIDE_RATIO, NUM_W_MM, SNAP_MM, colOf, dcRoom, figWMax, figShare, fill, nameSide, plateEls, plateOf, roomOf, storyOf,
   TRIM_ROWS, TRIM_SIDE, trimEmpty, CHART_SHARE, chartWidest,
 } from '../src/ui/deck/notes-wrap.ts';
-import { BALANCE_SLACK_MM, FREE_SHARE, OVERLEAF, PARTED, TRIES, gridShift, paginate, paginateIn, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
+import { BALANCE_SLACK_MM, CAP_CROWDED, FREE_SHARE, OVERLEAF, PARTED, TRIES, gridShift, paginate, paginateIn, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
 import { GROW_MAX } from '../src/ui/deck/figures/grow.ts';
 import { CSS } from '../src/ui/deck/handout.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
@@ -751,6 +751,11 @@ test('a figure that goes overleaf to head the next sheet costs less than one pri
   assert.ok(sheetScore({ ...m, empty: 0.13, spilled: 1, holes: 1, overleaf: 2 }) < sheetScore({ ...m, empty: 0.28, holes: 2, parted: 0 }));
   // (ascites p10, 17 Dec: a run-on page with two short column feet (empty 0.12, holes 2) beat a 73 mm blank foot (empty 0.33, holes 2); it scored 0.85 against 0.83 at OVERLEAF 0.1)
   assert.ok(sheetScore({ ...m, empty: 0.12, spilled: 1, holes: 2, overleaf: 2 }) < sheetScore({ ...m, empty: 0.33, holes: 2, parted: 0 }));
+});
+
+test('a version that grows a figure by setting its caption beside the words costs more where the figure\'s names crowd (prehepatic Fig. 4, 17 Dec)', () => {
+  const m = { empty: 0.02, shrunk: 0, spilled: 0, stranded: false, lone: false };
+  assert.ok(Math.abs(sheetScore({ ...m, crowded: true }) - sheetScore(m) - CAP_CROWDED) < 1e-9);
 });
 
 test('a figure\'s top is never cut into a name or ink the outline missed (Sites 12 and 15 on iPhone, 14 Dec: the atrium cut off at the top)', () => {

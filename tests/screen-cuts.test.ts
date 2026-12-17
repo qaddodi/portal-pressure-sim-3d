@@ -72,12 +72,12 @@ test('every cut of every class names a slide, lays on, and a words-first cut mov
 // (17 Dec, the iPhone pictures: Landmark trials 13 was cut into three slides for two sentences, the third with its source alone; a cut never has more parts than its slide has sentences)
 test('no cut leaves a part with no sentence of its own', async () => {
   const empty: string[] = [];
-  for (const [cls, cuts] of Object.entries(CUTS) as [ScreenClass, Record<string, { n: number; cardLast?: true; tools?: readonly ToolPart[] }>][]) {
+  for (const [cls, cuts] of Object.entries(CUTS) as [ScreenClass, Record<string, { n: number; cardLast?: true; cardFirst?: true; tools?: readonly ToolPart[] }>][]) {
     for (const [k, c] of Object.entries(cuts)) {
       const [deck, id] = k.split('/') as [string, string];
       const s = (await loadSource(deck, false)).slides.find((x) => x.id === id) as { line?: unknown } | undefined;
       // (a part that carries the rest of a card cut at a row has no sentence by design, and the words-first cut's last part holds the card with its title: the words go to the parts before it)
-      const lead = c.tools ? c.tools.filter((t) => !isBare(t)).length : c.cardLast ? c.n - 1 : c.n;
+      const lead = c.tools ? c.tools.filter((t) => !isBare(t)).length : c.cardLast || c.cardFirst ? c.n - 1 : c.n;
       if (typeof s?.line === 'string' && sentences(s.line).length < lead) empty.push(`${cls} ${k}: ${c.n} parts, ${sentences(s.line).length} sentences`);
     }
   }
@@ -178,4 +178,15 @@ test('a trial card cut apart shows its card on its own parts and not on the word
   assert.deepEqual(at.map((s) => !!s.cardLater), [true, false, false], 'the card waits for its own parts');
   assert.deepEqual(at.slice(1).map((s) => s.tool.only), ['who', 'result']);
   assert.ok(at[0]!.caveat || at[0]!.cite, 'the source stands under the words');
+});
+
+// (17 Dec, Albumin 5 and Ascites LVP on a short phone: a card that plays with the first words stays on the first part and the later parts are the words alone)
+test('a card that plays with the first words stays on the first part: the later parts show no card', async () => {
+  await loadBuiltin('albumin');
+  const src = await loadSource('albumin', false), key = 'albumin/tap';
+  const cut = amendSplitPages(src, { ...SPLIT_PAGES, [key]: 2 }, new Set(), new Set(), new Map(), new Set([key]));
+  const [a, b] = [0, 1].map((i) => cut.slides.find((s) => s.id === partId('tap', i)) as Record<string, any>);
+  assert.ok(!a.cardLater && b.cardLater, 'the card on the first part only');
+  assert.ok(a.line && b.line, 'each part says its sentences');
+  assert.ok(Object.values(CUTS).some((c) => c?.[key]?.cardFirst), 'the table cuts it so on a screen');
 });

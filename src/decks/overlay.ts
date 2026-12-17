@@ -429,7 +429,7 @@ function cutFor(c: CopiedDeck): CopiedDeck {
   const table = splitPages(), shown = amendSplitPages(c, table);
   // (the cut the build baked is the table's own, with none of this screen's model cuts laid on: the build runs where no screen class is, so a card cut for this class would give this deck
   //  another signature than its file's, trustBaked would drop the file and the whole talk's charts would be worked out live, 17 Dec: Landmark trials on the notes' sheet)
-  setBakedCut(table === SPLIT_PAGES ? shown : amendSplitPages(c, SPLIT_PAGES, new Set(), new Set(), new Map()));
+  setBakedCut(table === SPLIT_PAGES ? shown : amendSplitPages(c, SPLIT_PAGES, new Set(), new Set(), new Map(), new Set()));
   return shown;
 }
 
@@ -515,6 +515,9 @@ export const splitPages = (): Readonly<Record<string, number>> => {
   for (const [k, c] of Object.entries(model)) out[k] = Math.max(out[k] ?? 1, c.n);
   return out;
 };
+/** The slides whose data card stands on the first of their slides only on this screen (a card that plays with the first words stays on the part that plays it: screen-cuts.ts `cardFirst`). */
+export const cardFirstPages = (table: Readonly<Record<string, number>> = splitPages()): ReadonlySet<string> =>
+  new Set(Object.entries(screenCutsAt(screenClass())).filter(([k, c]) => c.cardFirst && table[k] === c.n).map(([k]) => k));
 /** The slides whose data card stands on the last of their slides only on this screen (the words first: screen-cuts.ts `cardLast`), where the model's cut is the one laid on. */
 export const cardLastPages = (table: Readonly<Record<string, number>> = splitPages()): ReadonlySet<string> =>
   new Set(Object.entries(screenCutsAt(screenClass())).filter(([k, c]) => c.cardLast && table[k] === c.n).map(([k]) => k));
@@ -635,7 +638,7 @@ function partWords(o: Loose, ref: (id: string) => CopiedSlide | undefined, n: nu
 /** The deck with its slides cut where SPLIT_PAGES says (a copy; the loaded module is never changed). A key that names a slide the deck does not have is an error. */
 export function amendSplitPages(
   c: CopiedDeck, table: Readonly<Record<string, number>> = splitPages(), cardLast: ReadonlySet<string> = cardLastPages(table), each: ReadonlySet<string> = eachPages(table),
-  toolParts: ReadonlyMap<string, readonly ToolPart[]> = toolPartsOf(table),
+  toolParts: ReadonlyMap<string, readonly ToolPart[]> = toolPartsOf(table), cardFirst: ReadonlySet<string> = cardFirstPages(table),
 ): CopiedDeck {
   const mine = Object.entries(table).filter(([k]) => k.startsWith(`${c.id}/`));
   if (!mine.length) return c;
@@ -680,6 +683,8 @@ export function amendSplitPages(
       // (the words first, the data card with the last of them: an earlier part shows no data card, and holds none over from the slide before it, ui/cards/keep.ts; it keeps the card's
       //  fields, so its patient's step is the slide's own, hp/numbers.ts stepOf)
       if (i < n - 1 && cardLast.has(`${c.id}/${s.id}`) && !(partTool && partTool.kind !== 'card')) p.cardLater = true;
+      // (a card that plays with the first words stands on the first part only: the later parts, words alone, show none)
+      if (i > 0 && cardFirst.has(`${c.id}/${s.id}`)) p.cardLater = true;
       // (the procedure's graph is drawn from the procedure it follows: a later part names it in `follows`, where it is read to draw, and not in `procedure`, where it would play again)
       if (i > 0 && typeof (s as Loose).procedure === 'string') p.follows = (s as Loose).procedure;
       for (const k of LAST) if (i !== (apart && (k === 'caveat' || k === 'cite') ? sayAt : n - 1) && (i < n - 1 || apart)) delete p[k];
