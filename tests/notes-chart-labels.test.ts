@@ -4,7 +4,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { ensureChartsBaked } from './baked-decks.ts';
-import { wordBoxes, ruleSegs, guideSegs, dataSegs, touches, strikes, crosses, overlap, str, num, type Box } from './helpers-chart-svg.ts';
+import { wordBoxes, ruleSegs, guideSegs, dataSegs, touches, strikes, crosses, overlap, str, num, withTall, type Box } from './helpers-chart-svg.ts';
 
 const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false } });
 after(() => server.close());
@@ -131,7 +131,7 @@ test('no printed chart of any talk has two words on each other, or a rule throug
     const d = await reg.loadBuiltin(id);
     if (!d) continue;
     const charts: Map<string, string[]> = await nc.deckCharts(d);
-    for (const [sid, pics] of charts) for (const svg of pics) {
+    for (const [sid, pics] of charts) for (const svg of pics.flatMap(withTall)) {
       n++;
       const f = [...labelFaults(svg), ...hatchUnderNumbers(svg), ...nameOnDashedLine(svg)];
       if (f.length && !OPEN.includes(`${id}/${sid}`)) bad.push(`${id}/${sid}: ${f.slice(0, 3).join('; ')}`);

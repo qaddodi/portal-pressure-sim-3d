@@ -641,6 +641,10 @@ const CLEAR_STEP = 0.25;
 export const JOINT_MAX = 8, JOINT_DIRS = 24, JOINT_STEP = 0.5, JOINT_NODES = 32000, JOINT_BYSTANDER = 3;
 /** How far, in a name's lines, its leader and its words keep from the point another name names (the venule's leader grazing the arteriole's disc read as the arteriole's: design lead's N3, 15 Dec). */
 export const POINT_CLEAR = 0.6;
+/** How far (in a name's lines) and in how many directions a name still met is looked for a clear place (settleMeets). */
+export const SETTLE_LINES = 12, SETTLE_DIRS = 24;
+/** A name over this many cells of the strong-ink grid sits on a vessel stroke (the notes proof's rule 4), and is looked for a spot within INK_LINES of its lines that covers fewer. */
+export const STROKE_CELLS = 3, INK_LINES = 3;
 /** The share of POINT_CLEAR a name's words keep from another name's point: a name beside the arteriole's tip read as the arteriole's (lobule Fig. 1a, design lead's N3 remainder). */
 export const WORDS_CLEAR = 0.5;
 /** The distance from point p to segment a-b. */
@@ -991,6 +995,93 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
       if (off.has(i)) return;
     }
   });
+  // (no two names ever print over each other: owner, 17 Dec 2026, review of the 12 core talks, "FHVP, WHVP and HVPG collide", about 30 figures. The placing above keeps a name near the point it
+  // names, and a name the page mentions, or one the app gave no point, was left met where nothing within its reach was clear. Every pair still met is now settled here, whatever the name is:
+  // the one that can reach clear paper nearest stands there, its leader redrawn from its point (a name the app gave no point takes the dot of the leader the app drew for it), or none where
+  // it has none; first with its leader kept clear of other leaders and points, then clear of every other name, then, as a last resort, with its leader over another name)
+  const settleMeets = (): void => {
+    const home = (i: number): Link | null => {
+      if (anchors[i] || leadOf(i)) return null;
+      return linkLeaders(boxes, dots, ends, pic.w, anchors).find((l) => l.name === i && !links.some((k) => k.lead === l.lead)) ?? null;
+    };
+    // (names stand wider once the page's font sets them than the estimate: WIDTH_SLACK)
+    const hit = (p: NameBox, q: NameBox): boolean => meet({ ...p, w: p.w * (1 + WIDTH_SLACK) }, { ...q, w: q.w * (1 + WIDTH_SLACK) });
+    const stuck = new Set<string>(), twoLines = new Set<number>();
+    const place = (i: number, tier: 0 | 1 | 2, accept: (r: NameBox) => boolean = () => true, reach = SETTLE_LINES): { dx: number; dy: number; cost: number } | null => {
+      const b = boxes[i]!, line = LINE_PITCH * b.f, guess = home(i), a = anchors[i] ?? guess?.dot ?? null, own = leadOf(i)?.lead ?? mine.get(i)?.end ?? guess?.lead;
+      for (let k = 1; k <= reach / CLEAR_STEP; k++) for (let q = 0; q < SETTLE_DIRS; q++) {
+        const d = k * CLEAR_STEP * line, t = (q * 2 * Math.PI) / SETTLE_DIRS, r = { ...b, x: b.x + d * Math.cos(t), y: b.y + d * Math.sin(t) };
+        if (!within(r, room) || !accept(r) || boxes.some((o, j) => j !== i && !off.has(j) && hit(r, o))) continue;
+        if (a) {
+          if (a.x >= r.x && a.x <= r.x + r.w && a.y >= r.y && a.y <= r.y + r.h) continue;
+          const e = nearOn(a, r);
+          if (tier > 0 && boxes.some((o, j) => j !== i && !off.has(j) && through(a, e, o))) continue;
+          if (tier > 1 && ends.some((l, j) => j !== own && crosses(a, e, l[0], l[1]))) continue;
+        }
+        if (tier > 1 && leaderThrough(i, r)) continue;
+        // (nor does a name stand at the point another names: its words keep WORDS_CLEAR of POINT_CLEAR of their lines from it, as `fouled`)
+        const clear = WORDS_CLEAR * POINT_CLEAR * LINE_PITCH * r.f;
+        if (tier > 0 && anchors.some((p, j) => !!p && j !== i && !off.has(j) && !organCaption(gs[j]!) && Math.hypot(nearOn(p, r).x - p.x, nearOn(p, r).y - p.y) < clear)) continue;
+        return { dx: r.x - b.x, dy: r.y - b.y, cost: d / line };
+      }
+      return null;
+    };
+    for (let pass = 0; pass < 4 * all.length; pass++) {
+      let pair: [number, number] | null = null;
+      for (let i = 0; i < boxes.length && !pair; i++) for (let j = i + 1; j < boxes.length; j++) {
+        if (!off.has(i) && !off.has(j) && !stuck.has(`${i} ${j}`) && hit(boxes[i]!, boxes[j]!)) { pair = [i, j]; break; }
+      }
+      if (!pair) break;
+      const order = [...pair].sort((p, q) => rank(p) - rank(q) || q - p);
+      const pick = (tier: 0 | 1 | 2): { i: number; to: { dx: number; dy: number; cost: number } } | undefined =>
+        order.flatMap((i) => { const to = place(i, tier); return to ? [{ i, to }] : []; }).sort((p, q) => p.to.cost - q.to.cost)[0];
+      const best = pick(2) ?? pick(1) ?? pick(0);
+      if (!best) {
+        // (no clear place: a wide name that is all text is set in two lines, narrower and taller, and the pair looked at again)
+        const wide = order.find((i) => !twoLines.has(i) && stackFor(gs[i]!, boxes[i]!));
+        if (wide != null) {
+          const two = stackFor(gs[wide]!, boxes[wide]!)!;
+          twoLines.add(wide);
+          setStacked(gs[wide]!, two, 'l');
+          Object.assign(boxes[wide]!, two.box);
+          continue;
+        }
+        // (no clear place within reach: the name that matters least and that the words do not mention goes; two that both matter stay, and are named by the test that judges the figures)
+        const less = order.find((i) => !kept[i]);
+        if (less != null) off.add(less); else stuck.add(`${pair[0]} ${pair[1]}`);
+        continue;
+      }
+      const g = best.i, h = home(g);
+      if (h) { anchors[g] = h.dot; links.push(h); }
+      move(g, best.to);
+    }
+    // (then no name sits on a vessel: a name over STROKE_CELLS or more cells of the figure's strong-ink grid (wrap.ts inkGrid; the notes proof's rule 4) is looked for a spot within INK_LINES
+    // of its lines that covers fewer, clear of every other name and of the other leaders and points; none such, it stays where it is.
+    // A plate is picture to its frame, strokes everywhere: its names are left)
+    const grid = parseInkAttr(svg.getAttribute('data-ink'));
+    if (!grid || svg.getAttribute('data-plate') != null) return;
+    const strokes = (r: NameBox): number => {
+      let n = 0;
+      for (let y = 0; y < grid.h; y++) {
+        const cy = ((y + 0.5) * pic.h) / grid.h;
+        if (cy < r.y || cy > r.y + r.h) continue;
+        for (let x = 0; x < grid.w; x++) {
+          const cx = ((x + 0.5) * pic.w) / grid.w;
+          if (cx >= r.x && cx <= r.x + r.w && grid.grid[y * grid.w + x]) n++;
+        }
+      }
+      return n;
+    };
+    const over = boxes.map((b, i) => [i, strokes(b)] as const).filter(([i, n]) => n >= STROKE_CELLS && !off.has(i)).sort((p, q) => q[1] - p[1]);
+    for (const [i] of over) {
+      const to = place(i, 2, (r) => strokes(r) < STROKE_CELLS, INK_LINES);
+      if (!to) continue;
+      const h = home(i);
+      if (h) { anchors[i] = h.dot; links.push(h); }
+      move(i, to);
+    }
+  };
+  settleMeets();
   // (a name that stands away from the point it names, with no leader of its own, takes one to it: on the screen a name beside its vessel needs none, its words a few pixels from the
   // vessel's edge; on paper the anchor is the vessel's middle, the name set at another size, and the reader has no hover (design lead's N1, 15 Dec 2026: "every name sits on its structure
   // or draws a visible leader that ends on it"). An organ's caption stands on its organ and takes none.)
