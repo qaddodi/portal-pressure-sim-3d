@@ -9,7 +9,7 @@ import { registerPaper } from '../talk/paper-cards.ts';
 import { HVPG_STEPS, stepsOf } from '../talk/hvpg-plan.ts';
 import { makeElastograms } from '../tests/fibro/print-gl.ts';
 import { whoseMap } from '../tests/fibro/print.tsx';
-import { PRINT_CHART_W, SPECTRUM_WIDTHS, STRETCH, STRETCH_MAX_RATIO, TIME_AXIS_KINDS } from './chart-widths.ts';
+import { PRINT_CHART_W, SPECTRUM_WIDTHS, STRETCH, STRETCH_MAX_RATIO, TIME_AXIS_KINDS, roundCrop } from './chart-widths.ts';
 import { DopplerPaper, prepareSpectrum, dopplerFlow, dopplerNoFlowLine, dopplerAxisOf, type Tool as DopTool } from '../tests/doppler/print.tsx';
 import { paperPalette } from '../charts/paper-ink.ts';
 import { paletteOf } from '../charts/palette.ts';
@@ -255,6 +255,7 @@ export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, s
     if (kind === 'hvpg' || kind === 'reading') return withCaption(dropHead(svg), instrumentCaption(kind, labelOf(svg), headOf(svg)));
     if (kind === 'fibroscan') return withCaption(svg, instrumentCaption(kind, labelOf(svg), svg.includes('<image') ? 'map' : '', whoseMap(slide, zone)));
     if (kind === 'forest') return withCaption(svg, instrumentCaption(kind, labelOf(svg)));
+    if (kind === 'lumen') return roundCrop(svg);
     return svg;
   }
 }

@@ -22,6 +22,7 @@ import { sheetBlank } from './notes-blank.ts';
 import { titleStep } from './notes-title.ts';
 import { keysOnce } from './figures/key-once.ts';
 import { GROW_MAX } from './figures/grow.ts';
+import { ROUND_CAP } from './chart-widths.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, MAX_MEASURE_MM, plateHolds, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
   BLEED_MAX_MM, bleedOf, bleedRoom, captionMm, COLUMN_BLEED_MM, figWMax, figShare, fill, freeEdge, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf, LINES_CHARS, WIDOW_CHARS,
@@ -145,6 +146,8 @@ export const LONE_MM = 40;
 export const MAX_FIG_SHARE = 0.62;
 /** How close, mm, a plate's figure is brought to the largest size its sheet allows (tryPlate). */
 export const GROW_MM = 2;
+/** A roundel is grown a fiftieth of its figure's width at a time. */
+const ROUND_STEP = 0.02;
 /** A figure set to its words' depth (tryPlate): measured again at most this many times, and changed only when that saves this much height, mm (about a line and a half). */
 const SNUG_TRIES = 3, SNUG_MM = 6;
 
@@ -2239,6 +2242,7 @@ export function growNarrowIn(sheet: HTMLElement, colW: number, grew: (f: HTMLEle
   const foot = kids(sheet).find((k) => hasCls(k, 'sheet-foot'));
   // (walked, not searched: the model's page has no selector search)
   const walk = (e: HTMLElement): HTMLElement[] => (e.tagName.toLowerCase() === 'figure' ? [e] : kids(e).flatMap(walk));
+  const walkRound = (e: HTMLElement): HTMLElement[] => (e.tagName.toLowerCase() === 'svg' ? (e.getAttribute('data-round') ? [e] : []) : kids(e).flatMap(walkRound));
   for (const r of kids(sheet).filter((k) => hasCls(k, 'cols'))) {
     for (const c of kids(r)) {
       for (const f of kids(c).flatMap(walk).filter((x) => parseFloat(x.style.getPropertyValue('width')) < colW - 0.5)) {
@@ -2251,6 +2255,17 @@ export function growNarrowIn(sheet: HTMLElement, colW: number, grew: (f: HTMLEle
         for (let x = colW; x > w0 + 0.5; x -= GROW_MM) if (fits(x)) { lo = x; break; }
         f.style.setProperty('width', lo > w0 + 0.5 ? `${lo.toFixed(1)}mm` : was);
         if (lo > w0 + 0.5) grew(f, was);
+      }
+      // (a picture that fills only the middle of its box, a roundel: set wider inside its figure, centred, the caption kept at the figure's width, up to ROUND_CAP of it)
+      for (const svg of kids(c).flatMap(walkRound)) {
+        const was = svg.style.getPropertyValue('width'), s0 = parseFloat(was) / 100, sh0 = num(sheet, 'scrollHeight'), ft0 = foot ? num(foot, 'offsetTop') : 0;
+        let hit = s0;
+        for (let x = ROUND_CAP; x > s0 + 0.01; x -= ROUND_STEP) {
+          svg.style.setProperty('width', `${(x * 100).toFixed(1)}%`);
+          if (!over(c) && num(sheet, 'scrollHeight') <= sh0 + 0.5 && (!foot || !Number.isFinite(ft0) || num(foot, 'offsetTop') <= ft0 + 0.5)) { hit = x; break; }
+        }
+        svg.style.setProperty('width', hit > s0 + 0.01 ? `${(hit * 100).toFixed(1)}%` : was);
+        if (hit > s0 + 0.01) grew(svg, was);
       }
     }
   }
