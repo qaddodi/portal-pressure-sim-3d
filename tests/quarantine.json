@@ -101,5 +101,11 @@
   "why": "Fails in both walks with parts over their ceilings (camera: scene disease clots 27 to 30 ms, scene disease fluid, liver texture) and takes 7 minutes alone on this machine, past the gate's 150 s budget. The same two walks fail the same way in a clean checkout of origin/claude/project-thread-ge1swr (camera worst 77.9 ms against 48.1, Budd-Chiari), without the organ detail change; the walk does not draw, so the organ detail swap is not in it.",
   "since": "2026-12-16",
   "expires": "2026-12-23"
+ },
+ "tests/organ-map-keep.test.ts": {
+  "owner": "Fix red app tests (thread)",
+  "why": "Test 7 (the real figure's organ key stands still at rest) fails in about half the gate runs on this 4-core machine (3 of 5 on 16 Dec: 'engine ticks, flow marks and the pool ripple do not move the organ key', 40 s instead of 18 s) and passes alone every time, so the background work that settles the figure (liver texture) is still going when the key is read. It builds live organs, where the organ detail swap (baked file only) does not exist.",
+  "since": "2026-12-16",
+  "expires": "2026-12-23"
  }
 }
