@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { figureAsks } from '../src/ui/deck/figures/blocks.ts';
 import { readDrawnLens, readView, tagArtery, tagPanel, tagView } from '../src/ui/deck/figures/group.ts';
-import { handoutHTML, pictureCaption } from '../src/ui/deck/handout.ts';
+import { handoutHTML, pictureCaption, picturesApart } from '../src/ui/deck/handout.ts';
 import { createServer } from 'vite';
 import { RED_FULL, RED_SEEN, redDrawn, scopeCaption } from '../src/ui/tests/endo/print.ts';
 
@@ -78,6 +78,19 @@ test('a figure of several kinds of picture under one number says what each is, i
   assert.match(cap, /Spleen stiffness by transient elastography/);
   assert.match(cap, /Endoscopic view of the distal esophagus: small varices/);
   assert.ok(cap.indexOf('elastogram') < cap.indexOf('Spleen stiffness') && cap.indexOf('Spleen stiffness') < cap.indexOf('Endoscopic'), 'in the order they print');
+  // (three kinds of picture are three figures: a caption is only ever under the picture it describes, wherever the columns set the pictures)
+  assert.ok(picturesApart([map, bar, scope], ['', '', '']), 'three kinds are apart');
+  const d = (await loadBuiltin('stiffness'))!;
+  const ssm = d.slides.find((x) => x.id === 'ssm')!, ssm2 = d.slides.find((x) => x.id === 'ssm-2')!;
+  const html = handoutHTML(d, [], '', new Map([[ssm.id, [map, bar]], [ssm2.id, [scope]]]));
+  const figs = [...html.matchAll(/<figure class="pic">([\s\S]*?)<\/figure>/g)].map((m) => m[1]!).filter((f) => /<svg /.test(f) && /pic-cap/.test(f));
+  const own = (label: string): string => figs.find((f) => f.includes(`aria-label="${label}`)) ?? '';
+  const capOf = (f: string): string => /<span class="fk-name">([^<]*)/.exec(f)?.[1] ?? '';
+  assert.match(capOf(own('Simulated FibroScan, spleen')), /^ ?Spleen elastogram/);
+  assert.match(capOf(own('Spleen stiffness')), /Spleen stiffness by transient elastography/);
+  assert.match(capOf(own('Endoscopic view')), /^ ?Endoscopic view of the distal esophagus: small varices/);
+  for (const f of figs) assert.equal((f.match(/<svg /g) ?? []).length, 1, 'one picture under its own caption');
+  assert.doesNotMatch(capOf(own('Endoscopic view')), /elastogram|kPa/, 'the scope\'s caption says nothing of the elastogram');
   // (one kind of picture for several cases is still said once)
   assert.equal(pictureCaption([scope, scope, scope], ['', '', '']), ` ${scopeCaption({ present: true, grade: 'Small', redOn: false, bands: 0 })}`);
 });

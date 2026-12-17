@@ -642,18 +642,12 @@ function picturesOf(parts: readonly Slide[], charts: ReadonlyMap<string, readonl
 /** The slide's own chart pictures (notes-charts.ts), under the On screen panel: a cut slide's parts carry the first part's card, so each picture prints once. A slide of several
  *  pictures (more than two: the six patients of a ladder) is `many`: its pictures flow on into the next column one by one, each kept whole, rather than holding the block's top together. */
 function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly string[]> | undefined, no = 0,
-  captions?: ReadonlyMap<string, string>): { html: string; many: boolean; named: boolean; table: boolean } {
-  if (!charts) return { html: '', many: false, named: false, table: false };
+  captions?: ReadonlyMap<string, string>): { html: string; many: boolean; named: boolean; table: boolean; count: number } {
+  if (!charts) return { html: '', many: false, named: false, table: false, count: 0 };
   const { svgs, owners } = picturesOf(parts, charts);
   const many = svgs.length > 2;
-  if (!svgs.length) return { html: '', many, named: false, table: false };
-  // (the chart is a figure of the article too, numbered in the one sequence with the slide's figures, its number under it; a slide of many pictures keeps the number with its last
-  // picture, so it never stands alone at the head of a column)
+  if (!svgs.length) return { html: '', many, named: false, table: false, count: 0 };
   // (a chart with no name of its own takes no number: a caption is never "Fig. 8." alone, notes critique 13 Dec, rec 5)
-  const name = captions?.get(parts[0]!.id) ?? pictureCaption(svgs, svgs.map((svg) => chartSubject(svg)));
-  // (a study's card, Who / Counted / Found / Limit, is a table of the study: it is "Table N", in the sequence of the tables, its number put in where the block is assembled)
-  const table = svgs.length === 1 && isStudyCard(svgs[0]!);
-  const cap = (table || no) && name ? `<p class="pic-cap"><b class="${table ? 'tk-no' : 'fk-no'}">${table ? `Table ${TABLE_SLOT}` : `Fig. ${no}`}</b><span class="fk-name">${name}</span></p>` : '';
   // (a picture of one case among several, a ladder's six patients, carries the case's name over it, as the card names each cell: unnamed, the six read as one chart six times, the
   // owner's "Why is the 'where is the resistance' ladders not labeled?", 13 Dec evening)
   const one = (svg: string): string => {
@@ -662,6 +656,24 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
   };
   // (a chart is set to what it draws: its empty text slots are left out here, and notes-pages.ts trims its box to the drawing once it is laid, so no empty band stands under it)
   const shown = svgs.map((svg) => one(svg.replace(/<text\b[^>]*><\/text>/g, '')));
+  // (pictures of different kinds are figures of their own: each with its number and the caption of what it is, in the order they print)
+  const who = svgs.map((svg) => chartSubject(svg));
+  if (picturesApart(svgs, who)) {
+    let n = no, count = 0;
+    const figs = svgs.map((svg, i) => {
+      const name = captionOf(svg) || chartName(svg, who[i], owners[i]?.title ?? '');
+      if (name) count++;
+      const cap = name && no ? `<p class="pic-cap"><b class="fk-no">Fig. ${n++}</b><span class="fk-name">${name}</span></p>` : '';
+      return `<figure class="pic">${shown[i]}${cap}</figure>`;
+    });
+    return { html: figs.join(''), many: false, named: count > 0, table: false, count };
+  }
+  // (the chart is a figure of the article too, numbered in the one sequence with the slide's figures, its number under it; a slide of many pictures keeps the number with its last
+  // picture, so it never stands alone at the head of a column)
+  const name = captions?.get(parts[0]!.id) ?? pictureCaption(svgs, who);
+  // (a study's card, Who / Counted / Found / Limit, is a table of the study: it is "Table N", in the sequence of the tables, its number put in where the block is assembled)
+  const table = svgs.length === 1 && isStudyCard(svgs[0]!);
+  const cap = (table || no) && name ? `<p class="pic-cap"><b class="${table ? 'tk-no' : 'fk-no'}">${table ? `Table ${TABLE_SLOT}` : `Fig. ${no}`}</b><span class="fk-name">${name}</span></p>` : '';
   const body = many && cap ? `${shown.slice(0, -1).join('')}<div class="pic-last">${shown.at(-1)}${cap}</div>` : `${shown.join('')}${cap}`;
   // (an algorithm too wide for a column is set across both columns at its natural size: the page lays it in a band of its own, notes-pages.ts wideStep)
   const one1 = svgs.length === 1 ? /^<svg [^>]*data-wide="([\d.]+)"/.exec(svgs[0]!)?.[1] : undefined;
@@ -669,7 +681,7 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
   const row = svgs.length === 2 && svgs.every((x) => /^<svg [^>]*data-row="1"/.test(x));
   const wide = one1 ?? (row ? String(svgs.reduce((a, x) => a + Number(/^<svg [^>]*width="([\d.]+)"/.exec(x)?.[1] ?? 0), 0)) : undefined);
   const html = `<figure class="pic${many ? ' many' : ''}${wide ? ' wide' : ''}${row ? ' row' : ''}"${wide ? ` style="--wide:${wide}"` : ''}>${body}</figure>`;
-  return { html, many, named: !!name, table: table && !!name };
+  return { html, many, named: !!name, table: table && !!name, count: name ? 1 : 0 };
 }
 
 /** A study's card: the trial's Who, Counted, Found and Limit (the history talk's eleven studies, the trials of the others), which the notes print as a table of the study. */
@@ -731,10 +743,21 @@ export function pictureCaption(svgs: readonly string[], who: readonly string[], 
     const names = who.length <= 3 ? `${who.slice(0, -1).join(', ')}${who.length > 2 ? ',' : ''} and ${who.at(-1)}` : `${NUMBER_WORDS[who.length] ?? who.length} cases`;
     return h ? ` ${h} in ${names}.` : each[0];
   }
-  // (pictures of different kinds under one number, a spleen's elastogram, its stiffness bar and the scope: each says what it is, in the order they print; the caption of the first alone
-  // stood under all three, so the endoscopy printed as "Liver elastogram by transient elastography", notes review 17 Dec 2026, Stiffness Fig. 8)
+  // (pictures of different kinds: each has a figure and caption of its own, picturesHTML; the caption of the first alone stood under all three, so the endoscopy printed as "Liver
+  // elastogram by transient elastography", notes review 17 Dec 2026, Stiffness Fig. 8. This sentence is only the block's one caption where a caller wants a single one)
   const said = each.filter((t, i) => !!t && each.findIndex((u) => bare(u) === bare(t)) === i);
   return said.length > 1 ? said.map((t) => ` ${bare(t)}.`).join('') : each[0];
+}
+
+/** A set of three or more pictures that are of different kinds (a spleen's elastogram, its stiffness bar and the scope), not one chart drawn for several cases: each is a figure of its own,
+ *  with its own number and its own caption, so a caption is never under a picture it does not describe wherever the page's columns set the pictures (Stiffness Fig. 8, 17 Dec 2026). */
+export function picturesApart(svgs: readonly string[], who: readonly string[]): boolean {
+  if (svgs.length < 3) return false;
+  const each = svgs.map((svg, i) => captionOf(svg) || chartName(svg, who[i]));
+  const texts = each.map((t) => t.trim().replace(/\.$/, ''));
+  if (!texts[0] || new Set(texts).size === 1) return false;
+  const heads = svgs.map((svg) => chartHead(svg).split('|')[0]!);
+  return !(heads.every((x) => x === heads[0]) && who.every(Boolean) && new Set(who).size === who.length);
 }
 const NUMBER_WORDS: Record<number, string> = { 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine' };
 
@@ -1172,7 +1195,10 @@ export function handoutHTML(talk: Deck, fpsIn: Fp[] = [], app = '',
     const kick = b.kicker && b.kicker !== prevKick ? b.kicker : '';
     prevKick = b.kicker || prevKick;
     const pic = picturesHTML(b.parts, charts, 0, captions);
-    return { fig, chart: pic.named && !pic.table ? ++figN : 0, lead: i === leadAt, kick, again, same, held, tables, captions, mons: stepMons.get(b.parts[0]!.id) };
+    // (pictures of different kinds are figures of their own, picturesHTML: the block takes a number for each, and the first is the one it is given)
+    const chart = pic.named && !pic.table ? ++figN : 0;
+    if (chart && pic.count > 1) figN += pic.count - 1;
+    return { fig, chart, lead: i === leadAt, kick, again, same, held, tables, captions, mons: stepMons.get(b.parts[0]!.id) };
   });
   // (two figures of the talk that would read the same are told apart by their slides' words, figureTells)
   for (const [id, tell] of figureTells(blocks, figures, marks, (b) => panelReadings(b.parts.at(-1)!, fpAt))) marks[blocks.findIndex((b) => b.parts[0]!.id === id)]!.tell = tell;
