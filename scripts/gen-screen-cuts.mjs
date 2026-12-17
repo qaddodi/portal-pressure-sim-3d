@@ -185,11 +185,11 @@ async function cutsFor(cls, inputs) {
       const rowsH = data.h - CRIT_AROUND - top - foot;
       return CRIT_AROUND + (i === 0 ? top : 0) + (i === n - 1 ? foot : 0) + rowsH * (mine / tot) + CRIT_SAFE;
     };
-    const judge = async (n, last, each = false, tools = null, first = false) => {
-      const parts = await partsOf(deckId, slideId, n, last, each, tools, first);
+    const judge = async (n, last, each = false, tools = null, cardFirst = false) => {
+      const parts = await partsOf(deckId, slideId, n, last, each, tools, cardFirst);
       if (parts.some((p) => !p)) return { ok: false, hs: [] };
       // (a part with no sentence of its own is never a cut, but the last of words-first parts: the words, then the card with its title, his pick of 17 Dec)
-      if (parts.some((p, i) => typeof p.line === 'string' && !p.line.trim() && !(tools?.[i] && isBare(tools[i])) && !((last || first) && i === n - 1))) return { ok: false, hs: [] };
+      if (parts.some((p, i) => typeof p.line === 'string' && !p.line.trim() && !(tools?.[i] && isBare(tools[i])) && !((last || cardFirst) && i === n - 1))) return { ok: false, hs: [] };
       const hs = [];
       for (let i = 0; i < n; i++) {
         const inp = i === n - 1 ? lastIn : first, s = parts[i];
@@ -201,7 +201,7 @@ async function cutsFor(cls, inputs) {
       // (one trial a part: that trial's own card where it was walked on its own slide, else the tallest trial card)
       const ids = (await sourceOf(deckId)).slides.find((s) => s.id === slideId)?.tool?.ids ?? [];
       const card = (i) => (tools?.[0].kind === 'trial' ? { id: data.id, h: trialCard(tools[i].id, tools[i].only) } : tools ? { id: data.id, h: partHeight(tools[i], i, tools.length) } : each ? { id: data.id, h: trialOf.get(ids[Math.min(i, ids.length - 1)]) ?? trialH } : data);
-      const ok = hs.every((hh, i) => fits(hh, (last && i < n - 1) || (first && i > 0) ? null : card(i)).ok);
+      const ok = hs.every((hh, i) => fits(hh, (last && i < n - 1) || (cardFirst && i > 0) ? null : card(i)).ok);
       return { ok, hs };
     };
     if ((await judge(k, false)).ok) continue;
@@ -279,13 +279,13 @@ async function cutsFor(cls, inputs) {
       console.log(key, n, l ? 'words first' : '', j.hs.map(Math.round).join('/'), 'rooms', JSON.stringify(fits(j.hs[0] ?? 0, data).p.maxH), 'data', data?.h);
     }
     // (the last cut tried: the card stays on the first part, where it plays with the first words, and the later parts are the words alone)
-    const cardFirst = async () => {
+    const tryCardFirst = async () => {
       if (!data || !own) return false;
       for (let n = Math.max(2, k); n <= MAX_N; n++) if ((await judge(n, false, false, null, true)).ok) { cuts[key] = { n, cardFirst: true }; return true; }
       return false;
     };
     if (got) cuts[key] = got;
-    else if (!(await rowCut()) && !(await cardApart()) && !(await cardFirst())) alone.push({ at: key, words: true });
+    else if (!(await rowCut()) && !(await cardApart()) && !(await tryCardFirst())) alone.push({ at: key, words: true });
   }
   return { cuts, alone };
 }
