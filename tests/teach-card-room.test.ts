@@ -67,8 +67,9 @@ export function teachHeight(vp: Viewport, s: Card): { h: number; body: number } 
 }
 
 /** The words card's room with the instrument card at a small height (a phone's tile row or chart; 260 px on a wider screen). */
-function roomOf(vp: Viewport, hasData: boolean): number {
-  const needs = [{ id: 'teach', slot: 'words', h: 5000 }, ...(hasData ? [{ id: 'ladder', slot: 'data', h: vp.w < 500 || vp.h < 500 ? 200 : 260 }] : [])];
+// (a data card keeps its size, as the card layer holds it: ui/cards/keeps-size.ts, so the figure gives its room to the pair, plan.ts FIG_GIVE)
+function roomOf(vp: Viewport, hasData: boolean, keeps = false): number {
+  const needs = [{ id: 'teach', slot: 'words', h: 5000 }, ...(hasData ? [{ id: 'ladder', slot: 'data', h: vp.w < 500 || vp.h < 500 ? 200 : 260, ...(keeps ? { keeps: true, hold: true } : {}) }] : [])];
   return planLayout(vp, needs as Parameters<typeof planLayout>[1], 'words', 0, false).maxH.words;
 }
 
@@ -86,7 +87,7 @@ test('every teaching card of every talk fits its room whole at full size on an u
   const n = await everySlide((deck, i, s) => {
     const data = !!(s.tool || s.tiles || s.table || s.visual || s.scores);
     for (const [name, vp] of Object.entries(FULL)) {
-      const { h } = teachHeight(vp, s), room = roomOf(vp, data);
+      const { h } = teachHeight(vp, s), room = roomOf(vp, data, true);
       if (h > room) over.push(`${deck} ${i} "${s.title}" ${name}: ${h} px of card in ${room}`);
     }
   });

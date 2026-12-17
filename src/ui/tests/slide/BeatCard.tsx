@@ -14,6 +14,8 @@ import { beatHero } from './beat-hero.ts';
 import { beatFrame, beatReadings, BEAT_CARD_S, type BeatReadings } from './beat-frame.ts';
 import { setBeatCard } from './beat-agree.ts';
 import { slideLive, useSlidePin } from './pin.ts';
+import { useRoomFit } from '../../talk/room-fit.ts';
+import { useToolRoomValue } from '../../talk/tool-room.ts';
 
 type Fp = Record<string, unknown> | null;
 
@@ -28,7 +30,7 @@ export interface BeatCardProps {
   ekg?: boolean;
   /** tool.bp: the blood pressure beside the heart rate */
   bp?: boolean;
-  /** the plot's height (px) */
+  /** the plot's height asked for (px) */
   h?: number;
   /** the printed notes: the recording the build made of the slide's own state, drawn in place of the live record (nothing live is read or kept) */
   recorded?: RecPack | null;
@@ -41,7 +43,9 @@ export function recordedOf(p: RecPack): { rec: ReturnType<typeof recordOf>; head
   return { rec: recordOf(f), head: f.last };
 }
 
-export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false, h = 250, recorded = null }: BeatCardProps) {
+export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false, h: asked = 250, recorded = null }: BeatCardProps) {
+  // (on a slide the plot gives up height to stand in the room the data card leaves it, never the words: talk/tool-room.ts; Mohammad 16 Dec, text never shrinks)
+  const root = useRef<HTMLDivElement>(null), room = useToolRoomValue(), h = useRoomFit(root, recorded ? 0 : room, asked);
   const rec0 = useMemo(() => (recorded ? recordedOf(recorded) : null), [recorded]);
   useEffect(() => { startFeed(); }, []);
   const hid = hiddenNow();
@@ -93,7 +97,7 @@ export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false
   useEffect(() => { dirty.current = true; clock.invalidate('beat-card', DOM); }, [fp, before, deltaLabel, ekg, bp, h, withheld, strained]);
 
   return (
-    <div className="pt" data-slide="beats">
+    <div className="pt" data-slide="beats" ref={root}>
       <div className="pt-head">
         <div className="pt-hero">
           <span className="pt-k">{k}</span>

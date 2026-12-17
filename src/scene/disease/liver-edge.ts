@@ -91,13 +91,26 @@ let meshKept: Float32Array | null = null;
  *  The mesh is the organ file's, made once, so the table is made once: ORGAN_MESHES hands out a fresh geometry on every ask, so a cache keyed by the geometry never held and every ask walked the whole liver again,
  *  1201 columns cleared and read for each of its triangles (on the placed liver, 100 000 of them). x and y only: ORGAN_Z moves the mesh in depth alone. */
 function meshEdge(): Float32Array | null {
-  if (meshKept) return meshKept;
+  for (const _ of meshEdgeSteps()) { /* (all of it at once: the first ask) */ }
+  return meshKept;
+}
+/** Triangles of the liver laid into the table in one step of the quiet background (liverEdgeJob): under 1 ms in node. */
+const EDGE_TRIANGLES_PER_STEP = 4000;
+/**
+ * meshEdge a step at a time, so the quiet background can make it ahead (disease/index.ts prepareJobs): on the placed liver it is 100 000 triangles, 10 ms in node, and the first ascites on a patient
+ * with congestion made it in its frame (tests/frame-cost-walk.test.ts). The same table either way: each triangle is laid into the same columns, and the table is kept only when every one is.
+ */
+export function* meshEdgeSteps(): Generator<void, void, void> {
+  if (meshKept) return;
   let geo;
-  try { geo = ORGAN_MESHES.liver!(); } catch { return null; }
+  try { geo = ORGAN_MESHES.liver!(); } catch { return; }
+  yield;
   const pos = geo.getAttribute('position'), idx = geo.index, edge = new Float32Array(FLUID_COLS).fill(NO_LIVER);
   const P = (i: number): [number, number] => [x2d(pos.getX(i)), y2d(pos.getY(i))];
   const n = idx ? idx.count : pos.count;
-  for (let t = 0; t + 2 < n; t += 3) lowerEdgeInto([P(idx ? idx.getX(t) : t), P(idx ? idx.getX(t + 1) : t + 1), P(idx ? idx.getX(t + 2) : t + 2)], edge);
-  meshKept = edge;
-  return edge;
+  for (let t = 0; t + 2 < n; t += 3) {
+    lowerEdgeInto([P(idx ? idx.getX(t) : t), P(idx ? idx.getX(t + 1) : t + 1), P(idx ? idx.getX(t + 2) : t + 2)], edge);
+    if (t > 0 && (t / 3) % EDGE_TRIANGLES_PER_STEP === 0) yield;
+  }
+  meshKept ??= edge;
 }

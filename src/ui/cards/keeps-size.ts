@@ -4,11 +4,11 @@
 // and the fit drew it smaller than on slide 6). Pure; tests/card-keeps-size.test.ts.
 import type { PairStep } from './pair-ladder.ts';
 
-/** The instruments whose card keeps its size. */
-export const KEEPS_SIZE: ReadonlySet<string> = new Set(['fluid']);
-
-/** Does the data card showing this tool keep its size? */
-export const keepsSize = (tool: { kind?: unknown } | null | undefined): boolean => KEEPS_SIZE.has(String(tool?.kind ?? ''));
+// Every data card keeps its size (Mohammad, 16 Dec: text never shrinks; 17 Dec, the coordinator's reading of his rulings: a chart too tall for its room keeps full-size words, its plot
+// flexes to the room and the card takes the rest from the figure). The fluid balance card was the first.
+/** Does the data card showing this tool keep its size? Any instrument does. */
+export const keepsSize = (tool: { kind?: unknown } | null | undefined): boolean => typeof tool?.kind === 'string' && tool.kind !== '';
 
 /** The pair's steps for such a card: the words' title steps only, never a smaller block step for the data card. */
-export const stepsKeeping = (steps: readonly PairStep[], keeps: boolean): PairStep[] => (keeps ? steps.filter((s) => s.dk === 1) : [...steps]);
+// (and the title keeps its size too, 17 Dec: a pair that does not fit at full type is cut by the split table, ui/decks/screen-cuts.ts, so no step is left but the first, none at all)
+export const stepsKeeping = (steps: readonly PairStep[], keeps: boolean): PairStep[] => (keeps ? steps.filter((s) => s.dk === 1 && s.tk === 1) : [...steps]);

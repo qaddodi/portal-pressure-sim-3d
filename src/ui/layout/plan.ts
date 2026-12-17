@@ -353,6 +353,12 @@ export function planLayout(
       //  never past FIG_GIVE of it: Mohammad, 12 Dec, "Figure gives up room". A held card, its fit spent with its words at the 12 px floor, is the same: his 12 Dec
       //  pick "any card already at 12 px", Variceal bleed 18's Baveno VIII path stood 351 px in a 325 px box at 440 x 736)
       if (data.keeps || data.hold) { figGive = Math.round(Math.min(Math.max(0, dh - maxH.data), FIG_GIVE * figFloorOf(vp.h))); maxH.data += figGive; }
+      // (a card that keeps its size leaves the words what the column has after it: what the words still lack at full type comes off the same give, never past FIG_GIVE in all;
+      //  Mohammad 16 Dec, text never shrinks, the slide is cut instead: a part's words with one sentence still stood 32 px over beside a trial card at 402 x 736)
+      if (data.keeps) {
+        const lack = Math.max(0, wh - (col - Math.min(dh, maxH.data) + figGive));
+        figGive += Math.round(Math.min(lack, Math.max(0, FIG_GIVE * figFloorOf(vp.h) - figGive)));
+      }
       maxH.words = Math.round(col - Math.min(dh, maxH.data) + figGive);
     } else {
       // (a card standing alone: the words never take the figure's floor, whatever their own height asks; phonePlan's cap follows the words' height when there is no data card)

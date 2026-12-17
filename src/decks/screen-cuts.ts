@@ -10,8 +10,9 @@ import { CUTS } from './screen-cuts.generated.ts';
 
 /** The classes the table is made for, each decided at its smallest screen (screen-cuts.generated.ts names the size). A phone on its side has its own column and paging and is not in it. */
 export type ScreenClass = 'phone-short' | 'phone' | 'tablet-tall' | 'wide-short' | 'wide';
-/** A slide's cut on a class: its number of slides, and whether its data card stands on the last only. */
-export interface ScreenCut { n: number; cardLast?: true }
+/** A slide's cut on a class: its number of slides, whether its data card stands on the last only, and whether each part shows one of the card's own items (`each`: two trials
+ *  read across become one trial a part, the card the single-trial slides use, where the pair cannot stand at full size: the coordinator's call of 17 Dec, a card of words alone is cut). */
+export interface ScreenCut { n: number; cardLast?: true; each?: true }
 
 /** The class of a screen `w` x `h` css px (null: a phone on its side). Pure. */
 export function screenClassAt(w: number, h: number): ScreenClass | null {
@@ -29,3 +30,12 @@ export function screenClass(): ScreenClass | null {
 }
 /** The cuts a class gets, by "deck/slide". Pure. */
 export const screenCutsAt = (c: ScreenClass | null): Readonly<Record<string, ScreenCut>> => (c ? CUTS[c] ?? {} : {});
+/** The slides of this screen whose card is cut into its own items, one a part (`each`), by "deck/slide". */
+export const eachPagesAt = (c: ScreenClass | null): ReadonlySet<string> => new Set(Object.entries(screenCutsAt(c)).filter(([, x]) => x.each).map(([k]) => k));
+/** The tool of part `i` of a slide whose card is cut into its items: a pair of trials, one trial a part (null: the slide's own tool, its card is not one that is cut). Pure. */
+export function eachTool(tool: unknown, i: number): { kind: string; id: string } | null {
+  const t = tool as { kind?: unknown; ids?: unknown } | null;
+  if (t?.kind !== 'trialpair' || !Array.isArray(t.ids)) return null;
+  const id = t.ids[Math.min(i, t.ids.length - 1)];
+  return typeof id === 'string' ? { kind: 'trial', id } : null;
+}

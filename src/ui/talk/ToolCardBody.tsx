@@ -216,7 +216,7 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
       return (
         <TraceCard
           chain={chainFor(copied.slides as never, stateOf, (results ?? []).map((r) => r && { fp: r.fp as never, params: r.params }), i, tool as never)} {...traceProps(tool as never)}
-          cited={citedHvpg(copied.slides, stateOf, cs.line)}
+          cited={citedHvpg(copied.slides, stateOf, cs.line)} room={room}
         />
       );
     case 'shift': return <Shift deck={deck} i={i} lit={(cs.key as string[] | undefined) ?? undefined} live={fp as never} />;

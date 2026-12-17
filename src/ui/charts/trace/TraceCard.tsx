@@ -10,7 +10,7 @@ import '../charts.css';
  * shades (tool.bands: 'carvedilol', 'tips' …). gap: the name of the band between PV and WHVP (tool.gap, e.g. 'clot'). style: 'milestones' draws the HVPG alone (tool.style).
  * height: the box's height; leave it out for the height the chart wants. A new chain glides in from the old one.
  */
-export function TraceCard({ chain, bands = null, gap = null, style = null, cited = null, height }: { chain: readonly TalkPoint[] } & Omit<TraceSpec, 'pts'>) {
+export function TraceCard({ chain, bands = null, gap = null, style = null, cited = null, height, room }: { chain: readonly TalkPoint[] } & Omit<TraceSpec, 'pts'>) {
   const pts = chain.filter((p) => p.fp);
   const label = style === 'milestones' ? 'HVPG over the course' : 'Pressures over the course';
   const memo = `trace|${style ?? ''}`;
@@ -21,8 +21,8 @@ export function TraceCard({ chain, bands = null, gap = null, style = null, cited
   return (
     <div className="pz-talk">
       <Chart
-        tag="chart:trace" memo={memo} label={label} deps={[chain, bands?.join(), gap, style, cited?.join(), height]}
-        build={(c) => (pts.length ? traceFrame({ pts, bands, gap, style, cited, height }, c) : empty(c))}
+        tag="chart:trace" memo={memo} label={label} deps={[chain, bands?.join(), gap, style, cited?.join(), height, room]}
+        build={(c) => (pts.length ? traceFrame({ pts, bands, gap, style, cited, height, room }, c) : empty(c))}
       />
     </div>
   );

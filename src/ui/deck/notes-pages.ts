@@ -1751,6 +1751,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         // (and where the table has no room left on this sheet: its block's heading and words go on in the columns here, the table opens the next sheet)
         if (w === 'end') {
           if (moved) { queue.splice(0, moved.n, ...moved.units); continue; }
+          // (and where the region the table would open is empty (under a band, a chart across the page): its block's heading and words fill it, the table heads the next sheet, as a
+          // plate's words run on past its figure (core 12 review, 17 Dec, kind C: carvedilol p10 and ascites p8, the summary's table with no room under the chart across the page, the
+          // sheet ended over 66 to 89 mm of blank paper))
+          const late = t.spill && !u.later && regionEmpty() && !fresh() ? besideFirst(u, queue) : null;
+          if (late) { queue.splice(0, late.n, ...late.units); continue; }
           // (the talk's wide table with no room left here heads the next sheet, its sources line under it, and the review questions after it fill the columns here (design lead ruling C,
           // 14 Dec pm: the table that did not fit ended the sheet over a column half blank, hvpg p12, where-resistance p10))
           let n = 1;

@@ -8,6 +8,8 @@ import { tipsFigureFrame, newKeep } from '../../tests/ir/tips-figure.ts';
 import { PANELS, stentState, stentTitle, ten, type Panel, type StentId } from './model.ts';
 import { stentGate } from '../../../engine/hales/portal/topology.js';
 import './stent.css';
+import { useWidthFit } from '../../talk/room-fit.ts';
+import { useToolRoomValue } from '../../talk/tool-room.ts';
 
 export type StentShow = 'lumen' | 'trace' | 'loss' | 'card';
 export type StentLens = 'velocity' | 'pressure' | 'loss';
@@ -51,6 +53,8 @@ function Switch<T extends string>({ label, items, value, onPick }: { label: stri
 
 /** The stent cards of a TIPS or DIPS slide (tool kind 'stent'): the side view, the traces along it and the staircase of where its pressure goes, with the 2D card's switches. */
 export function StentCard({ vessel = 'TIPS', show: showIn = ['lumen'], lens: lensIn = 'pressure', colorSwitch = true, pick: pickIn, panels, to, max, gate, fp = null, frame = null, params = null }: StentCardProps) {
+  // (on a slide: drawn narrower where the data card's room is short, its words at their own size: talk/room-fit.ts useWidthFit; no room off a slide)
+  const box = useRef<HTMLDivElement>(null), narrow = useWidthFit(box, useToolRoomValue());
   const id: StentId = vessel === 'DIPS' ? 'DIPS' : 'TIPS';
   // (the side view with the trace is the one card with its one switch: the older pair of switches answered one question twice)
   const filtered = showIn.filter((k) => k === 'lumen' || k === 'loss' || k === 'trace' || k === 'card');
@@ -77,7 +81,7 @@ export function StentCard({ vessel = 'TIPS', show: showIn = ['lumen'], lens: len
   // (on paper a card of the stent's tube and its pressure profile prints them side by side, across both columns: a strip, not two pictures one under the other)
   const side = has('lumen') && has('loss');
   return (
-    <div className="pz-stent" data-kind="stent" data-vessel={id}>
+    <div className="pz-stent" data-kind="stent" data-vessel={id} ref={box} style={narrow ? { maxWidth: `${narrow}px`, marginInline: 'auto' } : undefined}>
       {has('lumen') && (
         <Chart tag="chart:stent-side" deps={[key, color, onFigure, gateOf]} label={`${stentTitle({ vessel: id, show })}: ${st.have ? `flow ${ten(st.flow)} L/min` : 'no stent'}`}
           build={(c) => rowOf(tipsFigureFrame(st, c, { lens: color, labels: true, chart: onFigure, card: !onFigure, gate: gateOf, keep: keep.current }), c, side)} />
