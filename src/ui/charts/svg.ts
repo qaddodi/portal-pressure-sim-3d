@@ -51,6 +51,10 @@ function textOf(s: TextShape): string {
 // rectangle on the ladder on the resistance not rounded", "wtf is wrong with the equation and the arrows ... It like even looks better in the app": a word made smaller where it stood
 // pulled an equation's subscripts and a value's unit apart). Nothing printed may look worse than the same thing in the app.)
 
+/** The corner a filled box or band takes on paper where the card gave it none (owner, 13 Dec 2026: no sharp-cornered rectangle in a figure or chart): a quarter of its shorter side, 6 px at most;
+ *  a hairline (under 4 px) stays as it is. */
+export const paperCorner = (w: number, h: number): number => { const m = Math.min(w, h); return m >= 4 ? Math.min(6, m / 4) : 0; };
+
 /** One frame as an SVG element, its box the frame's own (w by h px); `id` keeps two pictures' clips and gradients apart on one page; `name`, the patient or case a picture is of
  *  where the card names it beside the picture (a ladder's six cells), kept on the picture for the notes to print over it (`data-name`). */
 export function frameSvg(f: Frame, id = 'c', name = ''): string {
@@ -66,7 +70,8 @@ export function frameSvg(f: Frame, id = 'c', name = ''): string {
   for (const s of apartWords(f.shapes, f.w, f.h)) {
     switch (s.k) {
       case 'rect': {
-        const box = `x="${n(s.x)}" y="${n(s.y)}" width="${n(Math.max(0, s.w))}" height="${n(Math.max(0, s.h))}"${s.r ? ` rx="${n(s.r)}"` : ''}`;
+        const r = s.r || paperCorner(s.w, s.h);
+        const box = `x="${n(s.x)}" y="${n(s.y)}" width="${n(Math.max(0, s.w))}" height="${n(Math.max(0, s.h))}"${r ? ` rx="${n(r)}"` : ''}`;
         out.push(`<rect ${box}${fillAttr(s.fill)}${penAttrs(s.pen)}/>`);
         break;
       }
@@ -75,7 +80,12 @@ export function frameSvg(f: Frame, id = 'c', name = ''): string {
       case 'band': {
         const back: number[] = [];
         for (let i = s.bottom.length - 2; i >= 0; i -= 2) back.push(s.bottom[i]!, s.bottom[i + 1]!);
-        if (s.top.length >= 4) out.push(`<path d="${poly([...s.top, ...back])}Z"${fillAttr(s.fill)}/>`);
+        if (s.top.length < 4) break;
+        // (a band's two ends are cut square by the plot; on paper they are rounded like every other corner: the band is clipped to its own box with the paper corner)
+        const ys = [...s.top.filter((_, i) => i % 2), ...s.bottom.filter((_, i) => i % 2)], xs = [...s.top.filter((_, i) => !(i % 2)), ...s.bottom.filter((_, i) => !(i % 2))];
+        const x0 = Math.min(...xs), y0 = Math.min(...ys), bw = Math.max(...xs) - x0, bh = Math.max(...ys) - y0, rr = paperCorner(bw, bh), c = `${id}b${k++}`;
+        const path = `<path d="${poly([...s.top, ...back])}Z"${fillAttr(s.fill)}/>`;
+        out.push(rr ? `<clipPath id="${c}"><rect x="${n(x0)}" y="${n(y0)}" width="${n(bw)}" height="${n(bh)}" rx="${n(rr)}"/></clipPath><g clip-path="url(#${c})">${path}</g>` : path);
         break;
       }
       case 'circle': out.push(`<circle cx="${n(s.cx)}" cy="${n(s.cy)}" r="${n(Math.max(0, s.r))}"${fillAttr(s.fill)}${penAttrs(s.pen)}/>`); break;

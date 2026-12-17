@@ -929,6 +929,10 @@
    "teaching | 'At about | 50%",
    "teaching | at about | 60%"
   ],
+  "src/decks/say/prose.ts": [
+   "case | it at | 3 months",
+   "case | and at | 3 months"
+  ],
   "src/decks/study-draws.ts": [
    "teaching | HVPG fell | 20%",
    "teaching | more at | 3 months",

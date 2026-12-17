@@ -20,6 +20,7 @@ import { ToolCard } from '../talk/ToolCardBody.tsx';
 import { loadBakedDeckWhole, trustBaked } from '../charts/baked/store.ts';
 import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { idPrefix } from '../charts/svg.ts';
+import { passOfNotes } from '../charts/scores/paper-note.ts';
 import { INSTRUMENT_TOOLS } from '../../decks/charts.ts';
 import { WAIT_WORDS } from '../charts/fit.ts';
 import { STRIP_W } from './notes-wrap.ts';
@@ -354,6 +355,7 @@ export async function deckCharts(deck: Deck): Promise<Map<string, string[]>> {
   await spectraOf(deck);
   await mapsOf(deck);
   const out = new Map<string, string[]>();
+  passOfNotes(true);
   const early = earlierSteps(deck, copied);
   const waiting = { n: 0 };
   for (const s of deck.slides) {
@@ -363,6 +365,7 @@ export async function deckCharts(deck: Deck): Promise<Map<string, string[]>> {
     const steps = p.length ? stepCharts(deck, s) : null;
     if (steps) out.set(stepsKey(s.id), steps);
   }
+  passOfNotes(false);
   lacking.set(deck.id, held ? 0 : waiting.n);
   return out;
 }
