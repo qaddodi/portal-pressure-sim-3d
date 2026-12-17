@@ -159,3 +159,13 @@ test('a card that plays with the first words stays on the first part: the later 
   assert.ok(a.line && b.line, 'each part says its sentences');
   assert.ok(Object.values(CUTS).some((c) => c?.[key]?.cardFirst), 'the table cuts it so on a screen');
 });
+
+// (17 Dec, Ascites LVP on a short phone: every part's buttons left each part too tall beside the card, so the buttons stand on the last part only)
+test('a cut whose buttons stand on the last part only leaves the earlier parts without the compare row', async () => {
+  await loadBuiltin('ascites');
+  const src = await loadSource('ascites', false), key = 'ascites/lvp';
+  const cut = amendSplitPages(src, { ...SPLIT_PAGES, [key]: 2 }, new Set(), new Set(), new Map(), new Set([key]), new Set([key]));
+  const [a, b] = [0, 1].map((i) => cut.slides.find((s) => s.id === partId('lvp', i)) as Record<string, any>);
+  assert.ok(!a.compare && Array.isArray(b.compare), 'the buttons on the last part only');
+  assert.ok(Object.values(CUTS).some((c) => c?.[key]?.buttonsLast), 'the table cuts it so on a screen');
+});

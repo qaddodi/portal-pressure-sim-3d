@@ -429,7 +429,7 @@ function cutFor(c: CopiedDeck): CopiedDeck {
   const table = splitPages(), shown = amendSplitPages(c, table);
   // (the cut the build baked is the table's own, with none of this screen's model cuts laid on: the build runs where no screen class is, so a card cut for this class would give this deck
   //  another signature than its file's, trustBaked would drop the file and the whole talk's charts would be worked out live, 17 Dec: Landmark trials on the notes' sheet)
-  setBakedCut(table === SPLIT_PAGES ? shown : amendSplitPages(c, SPLIT_PAGES, new Set(), new Set(), new Map(), new Set()));
+  setBakedCut(table === SPLIT_PAGES ? shown : amendSplitPages(c, SPLIT_PAGES, new Set(), new Set(), new Map(), new Set(), new Set()));
   return shown;
 }
 
@@ -515,6 +515,9 @@ export const splitPages = (): Readonly<Record<string, number>> => {
   for (const [k, c] of Object.entries(model)) out[k] = Math.max(out[k] ?? 1, c.n);
   return out;
 };
+/** The slides whose compare buttons stand on the last of their slides only on this screen (every part's buttons would leave it too tall beside its card: screen-cuts.ts `buttonsLast`). */
+export const buttonsLastPages = (table: Readonly<Record<string, number>> = splitPages()): ReadonlySet<string> =>
+  new Set(Object.entries(screenCutsAt(screenClass())).filter(([k, c]) => c.buttonsLast && table[k] === c.n).map(([k]) => k));
 /** The slides whose data card stands on the first of their slides only on this screen (a card that plays with the first words stays on the part that plays it: screen-cuts.ts `cardFirst`). */
 export const cardFirstPages = (table: Readonly<Record<string, number>> = splitPages()): ReadonlySet<string> =>
   new Set(Object.entries(screenCutsAt(screenClass())).filter(([k, c]) => c.cardFirst && table[k] === c.n).map(([k]) => k));
@@ -639,6 +642,7 @@ function partWords(o: Loose, ref: (id: string) => CopiedSlide | undefined, n: nu
 export function amendSplitPages(
   c: CopiedDeck, table: Readonly<Record<string, number>> = splitPages(), cardLast: ReadonlySet<string> = cardLastPages(table), each: ReadonlySet<string> = eachPages(table),
   toolParts: ReadonlyMap<string, readonly ToolPart[]> = toolPartsOf(table), cardFirst: ReadonlySet<string> = cardFirstPages(table),
+  buttonsLast: ReadonlySet<string> = buttonsLastPages(table),
 ): CopiedDeck {
   const mine = Object.entries(table).filter(([k]) => k.startsWith(`${c.id}/`));
   if (!mine.length) return c;
@@ -678,6 +682,7 @@ export function amendSplitPages(
       if (p.tool && 'ids' in p.tool && partTool && partTool.kind !== 'card') delete p.tool.ids;
       // (a card that stands whole on a part of its own: the caveat and the source stay under the words, the card's part has its title and buttons, the words of each button on the parts before it)
       const apart = parts?.length === n && parts[n - 1]!.kind === 'card';
+      const everyPart = !buttonsLast.has(`${c.id}/${s.id}`) && buttonsOnEveryPart(s as Loose, apart);
       for (const k of FIRST) if (i > 0) delete p[k];
       // (the words first, the data card with the last of them: an earlier part shows no data card, and holds none over from the slide before it, ui/cards/keep.ts; it keeps the card's
       //  fields, so its patient's step is the slide's own, hp/numbers.ts stepOf)
@@ -687,7 +692,7 @@ export function amendSplitPages(
       // (the procedure's graph is drawn from the procedure it follows: a later part names it in `follows`, where it is read to draw, and not in `procedure`, where it would play again)
       if (i > 0 && typeof (s as Loose).procedure === 'string') p.follows = (s as Loose).procedure;
       for (const k of LAST) if (i !== (apart && (k === 'caveat' || k === 'cite') ? n - 2 : n - 1) && (i < n - 1 || apart)) delete p[k];
-      if (i < n - 1 && !buttonsOnEveryPart(s as Loose, apart)) { delete p.compare; delete p.compareNoun; }
+      if (i < n - 1 && !everyPart) { delete p.compare; delete p.compareNoun; }
       if (rows) {
         // (a summary table: the words stand on every slide, the rows are shared out, each part with the rows its own read against: partRowsOf)
         if (wordsFirst) {
@@ -704,7 +709,7 @@ export function amendSplitPages(
         // (every part's buttons say that part's share of their words, over the parts that have words, none on a part that carries the card alone)
         const at = lead ? lead.indexOf(i) : i, of = lead ? lead.length : n;
         const buttonWords = (o: Loose) => (at < 0 && !o.own ? { ...o, line: '' } : partWords(o, ref, of, Math.max(0, at)));
-        if (Array.isArray(p.compare) && buttonsOnEveryPart(s as Loose, apart)) p.compare = p.compare.map((o: Loose) => (o && typeof o === 'object' ? buttonWords(o) : o));
+        if (Array.isArray(p.compare) && everyPart) p.compare = p.compare.map((o: Loose) => (o && typeof o === 'object' ? buttonWords(o) : o));
         if (Array.isArray(p.responseLines)) p.responseLines = p.responseLines.map((l: unknown) => (typeof l === 'string' ? partShare(l, n, i) : l));
         if (i === n - 1 && p.controls?.compare?.opts) p.controls.compare.opts = p.controls.compare.opts.map(buttonWords);
       }
