@@ -1618,9 +1618,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
    *  of 14 Dec pm: the case's words run ahead, the table follows right after the picture). Never a plate, a band or a wide table, which end the run. */
   const waits = (u: Unit): boolean => !u.story && !u.band && !wideOf(u) && (floats(u) || !wordsOnly(u.el));
   /** The first words of `u`'s block in `rest` that may stand under its heading, past the pieces that wait (waits). */
+  /** A picture or chart set across the page (not a table): it waits behind a waiting picture as a column figure does, in its order (tips-complete p6). */
+  const wideFig = (u: Unit): boolean => !u.story && !u.band && wideOf(u)?.tagName.toLowerCase() === 'figure';
   const wordsPast = (u: Unit, rest: readonly Unit[]): Unit | undefined => {
     let j = 0;
-    while (rest[j] && rest[j]!.from === u.from && waits(rest[j]!)) j++;
+    while (rest[j] && rest[j]!.from === u.from && (waits(rest[j]!) || wideFig(rest[j]!))) j++;
     return rest[j];
   };
   /** A group's picture that waited for the next sheet, set under its block's words on this one, as large as the room left allows and down to where its names print at NAME_FLOOR_PT
@@ -1686,7 +1688,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       if (floated.length && blockOf(u) !== blockOf(floated[0]!)) {
         if (!triedUnder.has(floated[0]!) && underAgain()) continue;
         // (a chart or figure of a block whose heading ran ahead waits behind the picture too, and the block's words go on)
-        if (ranAhead.has(blockOf(u)) && waits(u)) { floated.push(queue.shift()!); continue; }
+        if (ranAhead.has(blockOf(u)) && (waits(u) || wideFig(u))) { floated.push(queue.shift()!); continue; }
         // (and a picture with no heading of its own (its block's heading printed before, a group or a chart that goes on from it) waits behind the picture in its order, so the words after
         // it run on here (core 12 review, 17 Dec, kind C: stiffness p3, the elastography trace and then the lobule group, both too tall for the 76 mm under Fig. 3, held the case
         // and the words after them overleaf))
