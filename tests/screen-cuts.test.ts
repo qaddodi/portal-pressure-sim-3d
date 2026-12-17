@@ -2,7 +2,7 @@
 // slide its talk has, lays on (the page throws on a key with no slide), and a cut "words first" shows no data card on its earlier parts and the slide's card with its last words.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { screenClassAt, screenCutsAt, type ScreenClass } from '../src/decks/screen-cuts.ts';
+import { screenClassAt, screenCutsAt, isBare, type ScreenClass, type ToolPart } from '../src/decks/screen-cuts.ts';
 import { CUTS } from '../src/decks/screen-cuts.generated.ts';
 import { amendSplitPages, SPLIT_PAGES, partId, sentences } from '../src/decks/overlay.ts';
 import { loadSource } from '../src/decks/source.ts';
@@ -72,12 +72,12 @@ test('every cut of every class names a slide, lays on, and a words-first cut mov
 // (17 Dec, the iPhone pictures: Landmark trials 13 was cut into three slides for two sentences, the third with its source alone; a cut never has more parts than its slide has sentences)
 test('no cut leaves a part with no sentence of its own', async () => {
   const empty: string[] = [];
-  for (const [cls, cuts] of Object.entries(CUTS) as [ScreenClass, Record<string, { n: number; tools?: readonly { only?: string }[] }>][]) {
+  for (const [cls, cuts] of Object.entries(CUTS) as [ScreenClass, Record<string, { n: number; tools?: readonly ToolPart[] }>][]) {
     for (const [k, c] of Object.entries(cuts)) {
       const [deck, id] = k.split('/') as [string, string];
       const s = (await loadSource(deck, false)).slides.find((x) => x.id === id) as { line?: unknown } | undefined;
       // (a part that carries the rest of a card cut at a row has no sentence by design: the words go to the parts before it)
-      const lead = c.tools ? c.tools.filter((t) => t.only !== 'result').length : c.n;
+      const lead = c.tools ? c.tools.filter((t) => !isBare(t)).length : c.n;
       if (typeof s?.line === 'string' && sentences(s.line).length < lead) empty.push(`${cls} ${k}: ${c.n} parts, ${sentences(s.line).length} sentences`);
     }
   }
@@ -97,6 +97,33 @@ test('a trial card cut at a row draws its labelled lines on the first slide and 
   for (const x of words(all)) assert.ok(words(who).includes(x) || words(res).includes(x), `"${x}" is drawn on one of the two halves`);
   assert.ok(who.H < all.H && res.H < all.H);
   // (and the cut lays on: every part of a trial cut shows the trial and the rows the table names)
-  const cut = Object.values(CUTS).flatMap((c) => Object.entries(c ?? {})).find(([, c]) => c.tools?.some((x) => x.only));
+  const cut = Object.values(CUTS).flatMap((c) => Object.entries(c ?? {})).find(([, c]) => c.tools?.some((x) => x.kind === 'trial' && x.only));
   assert.ok(cut, 'some screen cuts a trial card at a row');
+});
+
+// (17 Dec, Ascites 6 and 7, Tipping 5: the fluid card is cut at a row onto two slides, the forces across the wall and then the day's rows; the criteria card's rows are shared out, each part its own rows)
+test('a fluid card cut at a row draws the forces on the first slide and the day on the second, and a criteria card shares its rows', async () => {
+  const { fluidFrame } = await import('../src/ui/charts/fluid/frame.ts');
+  const { fluidOf } = await import('../src/ui/charts/fluid/model.ts');
+  const { ctxOf } = await import('./charts-helpers.ts');
+  const f = fluidOf({ hepLymph: 3.2, splLymph: 1.6, lymphCap: 4, lymphOver: 0.8, lymphBack: 0.3, lymphNet: 0.5 })!;
+  const pic = 25 * (3.8 / 4), pii = 0.9 * 0.6 * pic;
+  const forces = { pc: 15.2, pi: 5, out: 10.2, sigma: 0.4, pic, pii, pull: 0.4 * (pic - pii), sin: 18.4, cv: 7.8 };
+  const draw = (only?: 'forces' | 'day') => fluidFrame(f, forces, ctxOf('light', 354), { window: true, forces: true, only });
+  const words = (fr: ReturnType<typeof draw>) => fr.shapes.flatMap((s) => (s.k === 'text' ? [s.s] : []));
+  const [all, wall, day] = [draw(), draw('forces'), draw('day')];
+  assert.ok(words(wall).includes('Net filtration') && !words(wall).includes('Lymph formed'), 'the first half: the wall, no day rows');
+  assert.ok(words(day).includes('Lymph formed') && !words(day).includes('Net filtration'), 'the second half: the day rows, no wall');
+  for (const x of words(all)) assert.ok(words(wall).includes(x) || words(day).includes(x), `"${x}" is drawn on one of the two halves`);
+  assert.ok(wall.h < all.h && day.h < all.h && wall.h + day.h >= all.h - 24, 'the halves are shorter than the card and together as tall as it');
+  // (every cut that names a fluid or criteria card names all of it: both halves, or rows that run from 0 to the end with no gap)
+  for (const cuts of Object.values(CUTS)) for (const c of Object.values(cuts ?? {})) {
+    if (c.tools?.[0]?.kind === 'fluid') assert.deepEqual(c.tools.map((t) => (t.kind === 'fluid' ? t.only : '')), ['forces', 'day']);
+    if (c.tools?.[0]?.kind === 'criteria') {
+      const spans = c.tools.flatMap((t) => (t.kind === 'criteria' ? [t.span] : []));
+      assert.equal(spans[0]![0], 0);
+      spans.forEach((sp, i) => i && assert.equal(sp[0], spans[i - 1]![1], 'no row is dropped or shown twice'));
+    }
+  }
+  assert.ok(!isBare({ kind: 'fluid', only: 'forces' }) && isBare({ kind: 'fluid', only: 'day', bare: true }) && isBare({ kind: 'trial', id: 'x', only: 'result' }));
 });

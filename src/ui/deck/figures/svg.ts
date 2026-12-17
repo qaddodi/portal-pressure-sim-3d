@@ -78,7 +78,7 @@ export interface FigureIn {
 }
 
 /** A plate's corner (a picture that fills its frame: wrap.ts isPlate), as a share of its shorter side: about 2.5 mm on a plate's figure, the app's card corner at print size. */
-export const PLATE_R = 0.022;
+export const PLATE_R = 0.05;
 
 /** The names on a figure, each kept whole: texts that touch (a name, its value and its unit) and the chip grounds under them, as groups of item indices with the group's box and its smallest
  *  letters, moved so the stage's corner is the origin. A turned text (a probe's reading) is a name too, boxed by the space its turn takes and grouped only with texts turned the same way: it is

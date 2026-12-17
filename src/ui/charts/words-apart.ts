@@ -10,6 +10,8 @@ import { measure } from './measure.ts';
 export const APART_LINES = 1.3;
 /** An x overlap under this many lines of the smaller word is a join (a subscript against its base), not a collision. */
 const JOIN_SLIVER = 0.25;
+/** A solid, opaque, straight horizontal or vertical line at least this long (px) is an axis (a gridline is faint, a cut-off dashed: words are set on those) that a parted word is never set on. */
+const RULE_MIN = 30;
 /** A word's ink box (the one tests/helpers-chart-svg.ts wordBoxes reads: 0.72 of its size above the baseline, 0.2 below; a middle baseline 0.36 each side). Null for a word that has none to judge. */
 export function wordBox(s: TextShape): { x0: number; y0: number; x1: number; y1: number } | null {
   if (!s.s.trim() || s.rot || s.font === 'math' || (s.alpha != null && s.alpha <= 0) || !Number.isFinite(s.x) || !Number.isFinite(s.y)) return null;
@@ -33,6 +35,11 @@ export function apartWords(shapes: readonly Shape[], w: number, h: number, pad =
     if (b) at.push({ i, s: q, b });
   });
   const twin = (a: TextShape, b: TextShape): boolean => a.s === b.s && Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1;
+  // (a step never lands a word on an axis it was clear of: Treatment 18's "Response" was set down onto the axis)
+  const isAxis = (q: Shape): q is Extract<Shape, { k: 'line' }> => q.k === 'line' && !q.pen.dash && q.pen.color[3] >= 0.9
+    && (Math.abs(q.y1 - q.y2) < 0.5 || Math.abs(q.x1 - q.x2) < 0.5) && Math.hypot(q.x2 - q.x1, q.y2 - q.y1) >= RULE_MIN;
+  const rules = shapes.filter(isAxis).map((q) => ({ x0: Math.min(q.x1, q.x2) - 0.5, x1: Math.max(q.x1, q.x2) + 0.5, y0: Math.min(q.y1, q.y2) - 0.5, y1: Math.max(q.y1, q.y2) + 0.5 }));
+  const onRule = (r: Box): boolean => rules.some((l) => meets(l, r, 0));
   const moved = new Map<number, TextShape>();
   for (let pass = 0; pass < 3; pass++) {
     let any = false;
@@ -47,7 +54,7 @@ export function apartWords(shapes: readonly Shape[], w: number, h: number, pad =
         .sort((p, q) => Math.hypot(p.dx, p.dy) - Math.hypot(q.dx, q.dy));
       const step = steps.find((m) => {
         const r = { x0: b.b.x0 + m.dx, x1: b.b.x0 + m.dx + bw, y0: b.b.y0 + m.dy, y1: b.b.y0 + m.dy + bh };
-        return r.x0 >= 0 && r.x1 <= w && r.y0 >= 0 && r.y1 <= h && !at.some((o) => o !== b && !twin(o.s, b.s) && meets(o.b, r, pad));
+        return r.x0 >= 0 && r.x1 <= w && r.y0 >= 0 && r.y1 <= h && (onRule(b.b) || !onRule(r)) && !at.some((o) => o !== b && !twin(o.s, b.s) && meets(o.b, r, pad));
       });
       if (!step) continue;
       b.s = { ...b.s, x: b.s.x + step.dx, y: b.s.y + step.dy };
