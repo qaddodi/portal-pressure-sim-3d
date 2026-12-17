@@ -74,7 +74,7 @@ export function frameSvg(f: Frame, id = 'c', name = ''): string {
       case 'rect': {
         const r = s.r || paperCorner(s.w, s.h);
         const box = `x="${n(s.x)}" y="${n(s.y)}" width="${n(Math.max(0, s.w))}" height="${n(Math.max(0, s.h))}"${r ? ` rx="${n(r)}"` : ''}`;
-        out.push(`<rect ${box}${fillAttr(s.fill)}${penAttrs(s.pen)}/>`);
+        out.push(`<rect ${box}${s.zone ? ' data-zone="1"' : ''}${fillAttr(s.fill)}${penAttrs(s.pen)}/>`);
         break;
       }
       case 'line': out.push(`<line x1="${n(s.x1)}" y1="${n(s.y1)}" x2="${n(s.x2)}" y2="${n(s.y2)}"${penAttrs(s.pen)}/>`); break;

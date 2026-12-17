@@ -89,6 +89,7 @@ export function onThePage(svg: string): string {
   const out = svg.replace(/<rect ([^>]*?)\/>/g, (all, a: string) => {
     const g = (k: string): number => Number(new RegExp(`(?:^|\\s)${k}="([-\\d.]+)"`).exec(a)?.[1]);
     const fill = /(?:^|\s)fill="([^"]*)"/.exec(a)?.[1];
+    if (/(?:^|\s)data-zone=/.test(a)) return all;
     if (!(g('rx') > 0 && g('x') <= 0.5 && g('width') >= W - 1 && g('height') >= 24 && fill && fill !== 'none' && !/(?:^|\s)stroke="(?!none")/.test(a))) return all;
     grounds.add(fill);
     return '';

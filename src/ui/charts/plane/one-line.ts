@@ -37,6 +37,8 @@ export function oneLineNames(
 ): (PlacedName | null)[] {
   const out = names.map((n) => (n ? { ...n, box: [...n.box] as Box } : null));
   const lh = fs * 1.2, gap = pr + 4, room: Box = [fr.L + 2, fr.T, fr.R - 2, fr.B - 2];
+  // (d runs from the point's centre: a name over, under or beside the ring is by its dot and needs no leader)
+  const awayFrom = (d: number, size: number) => d > gap + 0.5 * size;
   const fits = (b: Box) => b[0] >= room[0] && b[2] <= room[2] && b[1] >= room[1] && b[3] <= room[3];
   const discs: Box[] = at.map((q) => [q.x - pr - 2, q.y - pr - 2, q.x + pr + 2, q.y + pr + 2]);
   for (let i = 0; i < out.length; i++) {
@@ -67,7 +69,7 @@ export function oneLineNames(
         if (!fits(s.b) || stand.some((o) => meets(s.b, o, 1))) continue;
         const d = gapTo(s.b, p);
         // (a place far from its point, or as near another point as its own, needs the leader that says whose it is: a leader the eye can find, 10 px past the ring, and crossing no name)
-        const lead = d > gap - pr + 0.5 * size || as(s.b) < MORE;
+        const lead = awayFrom(d, size) || as(s.b) < MORE;
         if (lead && d < pr + 10) continue;
         const [lx, ly] = nearestOn(s.b, p);
         const cut = (o: Box) => crossesBox(p, { x: lx, y: ly }, o);
@@ -77,7 +79,7 @@ export function oneLineNames(
       }
     }
     if (!best) continue;
-    const [lx, ly] = nearestOn(best.b, p), far = Math.hypot(lx - p.x, ly - p.y) > gap - pr + 0.5 * size || as(best.b) < MORE;
+    const [lx, ly] = nearestOn(best.b, p), far = awayFrom(Math.hypot(lx - p.x, ly - p.y), size) || as(best.b) < MORE;
     out[i] = { ...n, x: best.x, y: best.y, anchor: best.anchor, lines: [text], box: best.b, lead: far ? [lx, ly] : null, fs: size, across };
   }
   return out;
