@@ -181,7 +181,7 @@ export async function runNotesPages(plan: Plan, host: NotesHost): Promise<NotesD
           const some = `${fig.missing.slice(0, 6).join(', ')}${fig.missing.length > 6 ? ', …' : ''}`;
           throw new Error(`${fig.missing.length} of ${fig.asked} figures were not drawn (${some}); the device was too busy or too slow: run this talk alone`);
         }
-        ownSteps = fig.asked + (plan.pdf ? 1 : plan.devices.length * 4);
+        ownSteps = fig.asked + (plan.pdf ? 1 : 0) + (plan.pictures ? plan.devices.length * 4 : 0);
         host.say(`${deck.title}: making the notes`);
         let html: string;
         try { html = await handoutPage(deck, fig.map); } catch (e) {
@@ -200,7 +200,7 @@ export async function runNotesPages(plan: Plan, host: NotesHost): Promise<NotesD
           rec.pdf = { file: `pdf/${id}.pdf`, bytes: bytes.length, ...(got.stats ? { pages: got.stats.sheets, letters: got.stats.letters, drawn: got.stats.drawn, lost: got.stats.lost } : {}) };
           tick();
         }
-        for (const device of plan.pdf ? [] : plan.devices) {
+        for (const device of plan.pictures ? plan.devices : []) {
           const d = await onDevice({ host, plan, deck, html, device, lay, contact: contact[device], add: (f) => { mine.push(f); }, tick });
           if (d) rec.devices[device] = d;
           if (host.stopped()) { stopped = true; stopWhy = 'the Stop button was pressed'; break; }
@@ -223,7 +223,7 @@ export async function runNotesPages(plan: Plan, host: NotesHost): Promise<NotesD
   if (stopped) notes.push(`The run ended early because ${stopWhy || 'it was stopped'}: the talks that were finished are here.`);
   const info = buildInfo(), at = new Date().toISOString();
   const run: NotesRun = {
-    build: info.badge || info.commit || 'dev', at, userAgent: host.win.navigator.userAgent, command: plan.command, seed: plan.seed, devices: plan.pdf ? [] : plan.devices,
+    build: info.badge || info.commit || 'dev', at, userAgent: host.win.navigator.userAgent, command: plan.command, seed: plan.seed, devices: plan.pictures ? plan.devices : [],
     asked: plan.talks, talks, failed, stopped, stopWhy, notes,
     contact: {}, seconds: (clock.nowReal() - t0) / 1000,
   };

@@ -23,19 +23,41 @@ function mount(over: { begin?: () => boolean } = {}, initial = '') {
 }
 const press = async (m: ReturnType<typeof mount>): Promise<void> => { m.go.onclick(); await new Promise((ok) => setTimeout(ok, 20)); };
 
-test('the box has a caption, a hint that names the flags, one text area with the example and one button; an address can fill it', () => {
-  const m = mount({}, 'npm run notes-pages -- --talks hvpg');
+test('the box has a caption, the choices as a form, a button, and the command in a box under them; an address can fill the box', () => {
+  const m = mount();
   assert.match(m.el.text, /NOTES PAGES/);
-  assert.match(m.el.text, /--talks ids\|all\|random:N, --pages first,middle,last,1,3-5, --random-pages N, --device letter/);
+  assert.match(m.el.text, /Which talks/);
+  assert.match(m.el.text, /The 12 core talks/);
+  assert.match(m.el.text, /Which pages of each talk/);
+  assert.match(m.el.text, /What to save/);
+  assert.match(m.el.text, /Page pictures and a PDF of each talk/);
   assert.equal(m.el.querySelectorAll('textarea').length, 1);
-  assert.equal(m.box.value, 'npm run notes-pages -- --talks hvpg');
-  assert.equal(m.go.textContent, 'Make notes pages');
+  assert.equal(m.go.textContent, 'Make notes');
+  // (nothing to type: the form has already written a line that runs)
+  assert.match(m.box.value, /^--talks circulation,sites,hvpg,.*,recompensation --pages first,middle,last --device letter --with-pdf$/);
+  const a = mount({}, 'npm run notes-pages -- --talks hvpg');
+  assert.equal(a.box.value, 'npm run notes-pages -- --talks hvpg');
+});
+
+test('choosing on the form writes the line into the box', () => {
+  const m = mount();
+  type Radio = { type: string; value: string; name: string; checked: boolean; onchange(): void };
+  const choose = (group: 'nt' | 'np' | 'ns', value: string): void => {
+    const r = m.el.querySelectorAll('input').map((i) => i as unknown as Radio).find((i) => i.type === 'radio' && i.name.startsWith(group) && i.value === value)!;
+    r.checked = true; r.onchange();
+  };
+  choose('nt', 'all');
+  assert.equal(m.box.value, '--talks all --pages first,middle,last --device letter --with-pdf');
+  choose('np', 'all'); choose('ns', 'pdfs');
+  assert.equal(m.box.value, '--talks all --device letter --pdf');
+  choose('ns', 'pages');
+  assert.equal(m.box.value, '--talks all --pages all --device letter');
 });
 
 test('an empty box, a line with no talks and an unknown flag are said in words, and the page keeps its screen', async () => {
   const m = mount();
-  await press(m);
-  assert.match(m.out.text, /Paste a command first/);
+  m.box.value = ''; await press(m);
+  assert.match(m.out.text, /Nothing to run/);
   m.box.value = '--pages first'; await press(m);
   assert.match(m.out.text, /--talks is needed/);
   m.box.value = '--talks hvpg --colour red'; await press(m);
@@ -58,4 +80,14 @@ test('a line that will run asks the page for the screen; a page that is busy say
   m.box.value = '--talks hvpg --pages first'; await press(m);
   assert.deepEqual(m.calls, ['begin']);
   assert.match(m.out.text, /Another run is going/);
+});
+
+test('ticking a talk picks "Choose talks" and writes the ticked talks in the talks\' own order', () => {
+  const m = mount();
+  const boxes = m.el.querySelectorAll('input').map((i) => i as unknown as { type: string; value: string; checked: boolean; onchange(): void }).filter((i) => i.type === 'checkbox');
+  assert.ok(boxes.length > 30, 'one tick box a talk');
+  const tick = (id: string): void => { const c = boxes.find((b) => b.value === id)!; c.checked = true; c.onchange(); };
+  tick('tips-complete'); tick('hvpg');
+  const order = deckOrder(), want = ['tips-complete', 'hvpg'].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  assert.equal(m.box.value, `--talks ${want.join(',')} --pages first,middle,last --device letter --with-pdf`);
 });

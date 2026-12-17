@@ -101,3 +101,20 @@ test('--pdf asks for each talk as one PDF, in the line and in the plan; a line w
   const b = readCommand('--talks hvpg');
   assert.ok(b.ok && !b.cmd.pdf && !planOf(b.cmd, ALL, '1', '--talks hvpg').pdf);
 });
+
+test('--with-pdf asks for the PDFs and the page pictures; --pdf alone is the PDFs only; neither is the pictures only', () => {
+  const both = readCommand('--talks hvpg --with-pdf');
+  assert.ok(both.ok && both.cmd.pdf && both.cmd.pictures);
+  const p = planOf(both.cmd, ALL, '1', '--talks hvpg --with-pdf');
+  assert.deepEqual([p.pdf, p.pictures], [true, true]);
+  const only = readCommand('--talks hvpg --pdf');
+  assert.ok(only.ok && only.cmd.pdf && !only.cmd.pictures);
+  const none = readCommand('--talks hvpg');
+  assert.ok(none.ok && !none.cmd.pdf && none.cmd.pictures);
+});
+
+test('the terminal command takes --pdf and --with-pdf too (it always makes both), so a line from the form pastes there', () => {
+  const o: Record<string, unknown> = cli.parseArgs(['--talks', 'hvpg', '--pages', 'first', '--device', 'letter', '--with-pdf']);
+  assert.equal(o['with-pdf'], true);
+  assert.equal(o.talks, 'hvpg');
+});
