@@ -304,18 +304,27 @@ function shrink(a: Float32Array, w: number, h: number, r: number): Float32Array 
   return out;
 }
 
-/** The core of a drawing: its strong ink closed over small gaps (`close` cells) and with its holes filled. */
-export function inkCore(px: Pixels, ground: Rgb, close = 3): Float32Array {
+/** How much a pixel is a tract's pale collagen collar on `ground` (0..1), by hue alone, so a faint fibre end counts as its body does: green's fall below blue's over red's fall below blue's
+ *  is 0.55 to 0.7 for the collagen and 0.37 for the stage's grey-brown wash and streaks (measured on Treatment Fig. 16). */
+export function collagenHue(data: ArrayLike<number>, i: number, ground: Rgb): number {
+  const vr = ground[0] - data[i * 4]!, vg = ground[1] - data[i * 4 + 1]!, vb = ground[2] - data[i * 4 + 2]!, span = vb - vr;
+  if (span < 3) return 0;
+  return softer(((vb - vg) / span - 0.45) / 0.07) * softer((span - 3) / 5);
+}
+
+/** The core of a drawing: its strong ink and, with `collar`, its collagen collar at any strength, closed over small gaps (`close` cells) and with its holes filled. */
+export function inkCore(px: Pixels, ground: Rgb, close = 3, collar = false): Float32Array {
   const { w, h, data } = px, strong = new Float32Array(w * h);
-  for (let i = 0; i < w * h; i++) strong[i] = inkOf(data, i, ground) > CORE_INK ? 1 : 0;
+  for (let i = 0; i < w * h; i++) strong[i] = inkOf(data, i, ground) > CORE_INK || (collar && collagenHue(data, i, ground) > 0.5) ? 1 : 0;
   return filled(shrink(grow(strong, w, h, close), w, h, close), w, h);
 }
 
 /** An island drawing's own shape as a soft alpha at the picture's size (its core, one cell more, a one-cell feather), without the fade at the picture's edge; null when the picture is a scene. */
-export function islandSoft(px: Pixels, ground: Rgb): Float32Array | null {
-  const { w, h, data } = px, core = inkCore(px, ground);
+export function islandSoft(px: Pixels, ground: Rgb, collar = false): Float32Array | null {
+  // (whether it is an island counts the collar as drawn; the shape is the strong ink alone unless the collar is asked for)
+  const { w, h, data } = px, whole = inkCore(px, ground, 3, true), core = collar ? whole : inkCore(px, ground);
   let seen = 0, inside = 0;
-  for (let i = 0; i < w * h; i++) if (inkOf(data, i, ground) > SEEN_INK) { seen++; if (core[i]) inside++; }
+  for (let i = 0; i < w * h; i++) if (inkOf(data, i, ground) > SEEN_INK) { seen++; if (whole[i]) inside++; }
   if (!seen || inside < ISLAND_SHARE * seen) return null;
   return blur(blur(grow(core, w, h, 1), w, h, 1, true), w, h, 1, false);
 }
@@ -377,7 +386,7 @@ export function upsample(src: Float32Array, sw: number, sh: number, w: number, h
 /** The alpha that is baked into a figure's pixels at its full size (w x h), so the picture reaches the paper already on white and no mask is laid over it (a mask is rasterised, at the
  *  resolution of its own small image, wherever a page is printed to PDF, and its edge came out as a soft band several pixels wide): an island's own shape, found on a coarse copy (`soft`, sw x sh,
  *  islandSoft), is sharpened to an edge CUT_PX wide at this size, times the fade at the picture's own edge; any other figure wears the fade alone. */
-export function bakedAlpha(soft: { data: Float32Array; w: number; h: number } | null, w: number, h: number, feather = FEATHER): Float32Array {
+export function bakedAlpha(soft: { data: Float32Array; w: number; h: number } | null, w: number, h: number, feather = FEATHER, keep?: Float32Array): Float32Array {
   const edge = paperAlpha(w, h, feather);
   if (!soft) return edge;
   let a = soft.data;
@@ -385,8 +394,16 @@ export function bakedAlpha(soft: { data: Float32Array; w: number; h: number } | 
   const up = upsample(a, soft.w, soft.h, w, h);
   // (the smoothed copy crosses 0.5 at the cut with a slope of about 1 / (2 x CUT_SMOOTH + 1.5) per cell: stretched so the edge spans CUT_PX device pixels)
   const k = ((2 * CUT_SMOOTH + 1.5) * w) / soft.w / CUT_PX;
-  for (let i = 0; i < w * h; i++) up[i] = softer((up[i]! - 0.5) * k + 0.5) * edge[i]!;
+  // (`keep`: the collagen collar's own weight at full size, so its fibre ends keep their own fade past the cut and are never chopped by it)
+  for (let i = 0; i < w * h; i++) up[i] = Math.max(softer((up[i]! - 0.5) * k + 0.5), keep ? keep[i]! : 0) * edge[i]!;
   return up;
+}
+
+/** The collagen collar's weight at every pixel of a picture (collagenHue on `ground`), for bakedAlpha's `keep`. */
+export function collagenKeep(px: Pixels, ground: Rgb): Float32Array {
+  const out = new Float32Array(px.w * px.h);
+  for (let i = 0; i < out.length; i++) out[i] = collagenHue(px.data, i, ground);
+  return out;
 }
 
 /** What the page shows of a figure as plain colours: its print pixels laid on paper under `alpha` (w x h, the same size as `px`). */
