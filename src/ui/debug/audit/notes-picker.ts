@@ -30,7 +30,7 @@ export function notesPicker(doc: Document, onChange: () => void): Picker {
     head.textContent = title; head.style.cssText = HEAD; box.append(head);
     const sync: (() => void)[] = [];
     for (const r of rows) {
-      const lab = doc.createElement('label'); lab.className = 'np-row';
+      const lab = doc.createElement('label'); lab.className = 'cap-np-row';
       const inp = doc.createElement('input'); inp.type = 'radio'; inp.name = `${name}${uid}`; inp.value = r.key; inp.checked = r.key === current; inp.style.cssText = 'width:20px;height:20px;margin:0';
       const t = doc.createElement('span'); t.textContent = r.text;
       lab.append(inp, t);
@@ -67,7 +67,7 @@ export function notesPicker(doc: Document, onChange: () => void): Picker {
     const h = doc.createElement('div'); h.textContent = g.label; h.style.cssText = 'font-size:12px;font-weight:600;opacity:.6;margin:8px 0 0';
     choose.append(h);
     for (const d of g.decks) {
-      const lab = doc.createElement('label'); lab.className = 'np-row';
+      const lab = doc.createElement('label'); lab.className = 'cap-np-row';
       const c = doc.createElement('input'); c.type = 'checkbox'; c.value = d.id; c.style.cssText = 'width:20px;height:20px;margin:0';
       const t = doc.createElement('span'); t.textContent = d.title;
       c.onchange = () => {
