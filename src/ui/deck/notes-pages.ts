@@ -1334,6 +1334,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // (text never waits for a figure: Sites 4, 15 Dec, a chart next in line left the third of the page beside the lobule blank))
       if (carriesFig(u.el, 8) || !wordsOnly(u.el)) {
         if (skipped.length >= BESIDE_SKIP) break;
+        // (a unit that carries its block's heading is taken apart: the heading goes on in the stream, its figure waits; passed whole, its words printed before it (tips-complete p2, kind J))
+        if (kidsOf(u.el).some(headish)) {
+          const sp = headAhead(u, wordsPast(u, list.slice(i + 1)), u);
+          if (!sp) break;
+          list.splice(i, 1, sp.head);
+          grown.push({ at: i, n: 1, u });
+          pass(sp.fig, i);
+          continue;
+        }
         pass(u, i);
         i++;
         continue;
