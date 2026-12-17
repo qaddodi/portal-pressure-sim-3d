@@ -24,7 +24,7 @@ import { keysOnce } from './figures/key-once.ts';
 import { GROW_MAX } from './figures/grow.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, MAX_MEASURE_MM, plateHolds, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
-  bleedOf, captionMm, COLUMN_BLEED_MM, figWMax, figShare, fill, freeEdge, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf, LINES_CHARS, WIDOW_CHARS,
+  BLEED_MAX_MM, bleedOf, bleedRoom, captionMm, COLUMN_BLEED_MM, figWMax, figShare, fill, freeEdge, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf, LINES_CHARS, WIDOW_CHARS,
   isWideFig, storyOf, STRIP_W, chartWidest, trimEmpty, type Plate, type Story,
 } from './notes-wrap.ts';
 
@@ -2112,7 +2112,11 @@ export function fillSheets(host: HTMLElement, box: Box): void {
           const wordsEls = text ? elKids(text).filter((k) => !hasCls(k, 'plate-sp')) : [];
           const cur = sheetBlank(sh, box, false, px, false);
           if (!wordsEls.length) {
-            const symCap = !isGroup ? Math.max(page.w + bleed, PAPER.w) : page.w;
+            // (a figure with no words beside it may spread past the type area only over strips it leaves free of its drawing, at most BLEED_MAX_MM each side, so nothing it draws reaches
+            // the paper's edge: a bled plate keeps the bleed it was given, a plate at the centre may bleed at both sides by what both of its sides leave free (17 Dec, kind B, his Safari PDFs))
+            const sv = isGroup ? undefined : findSvg(fig) ?? undefined;
+            const bothRoom = (w: number): number => Math.min(bleedRoom(freeEdge(sv, 'l'), w), bleedRoom(freeEdge(sv, 'r'), w));
+            const symCap = isGroup ? page.w : bleed ? page.w + bleed : page.w + 2 * BLEED_MAX_MM;
             const targetW = Math.min(symCap, Math.max(fw, (fh + cur.foot - capH) * ar));
             if (targetW <= fw + 1) continue;
             const wasFw = body.style.getPropertyValue('--fw'), wasFh = body.style.getPropertyValue('--fh'), wasFx = body.style.getPropertyValue('--fx');
@@ -2122,6 +2126,7 @@ export function fillSheets(host: HTMLElement, box: Box): void {
               const newFh = w / ar + capH;
               body.style.setProperty('--fw', `${w.toFixed(2)}mm`);
               body.style.setProperty('--fh', `${newFh.toFixed(2)}mm`);
+              if (w > page.w + 0.5 && !bleed && (w - page.w) / 2 > bothRoom(w) + 1e-6) continue;
               if (w > page.w + 0.5 && !bleed) {
                 const bls = (w - page.w) / 2;
                 body.style.setProperty('--bl-s', `${bls.toFixed(2)}mm`);

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { Doc } from './notes-wrap-dom.ts';
 import { modelOf, PAPERS, parse } from './notes-model-dom.ts';
 import { fillSheets, sheetBox } from '../src/ui/deck/notes-pages.ts';
+import { BLEED_AIR_MM, BLEED_MAX_MM } from '../src/ui/deck/notes-wrap.ts';
 import { sheetBlank } from '../src/ui/deck/notes-blank.ts';
 import { inkAttr, wrapAttr } from '../src/ui/deck/figures/wrap.ts';
 
@@ -79,4 +80,45 @@ test('fillSheets bleeds an outer-column figure into the margin when its column h
 
   assert.equal(fig.getAttribute('data-bleed-side'), 'l', 'left column bleeds into left margin');
   assert.ok(Number(fig.getAttribute('data-bleed')) >= 10, `bleed mm set (${fig.getAttribute('data-bleed')})`);
+});
+
+test('fillSheets never spreads a plate figure over a strip it draws on, nor past the printer-safe edge', () => {
+  const doc = new Doc();
+  doc.model = modelOf(PAPERS.letter, doc);
+  const grid = new Uint8Array(100);
+  const plate = (free: number): { host: ReturnType<typeof parse>; body: ReturnType<typeof parse> } => {
+    const from = Math.round(free * 10);
+    for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) grid[y * 10 + x] = x >= from && x < 10 - from ? 1 : 0;
+    const ink = inkAttr(grid, 10, 10), reach = Array(8).fill(1 - free).join(',');
+    const host = parse(doc, `
+      <div class="sheets">
+        <div class="sheet">
+          <div class="band plate-band">
+            <section class="slide plate at-c">
+              <div class="plate-body" style="--fw:100mm;--fh:85mm;--fx:43mm">
+                <figure class="fig"><div class="fig-pic"><svg viewBox="0 0 400 300" data-ink="${ink}" data-wrap="${reach}" data-wrap-l="${reach}"></svg></div></figure>
+                <div class="plate-text"></div>
+              </div>
+            </section>
+          </div>
+          <p class="sheet-foot"><span>Credit</span><span class="n">1</span></p>
+        </div>
+        <div class="sheet"><div class="cols"><div class="col"><p>Last</p></div><div class="col"></div></div><p class="sheet-foot"><span>Credit</span><span class="n">2</span></p></div>
+      </div>
+    `).children[0]!;
+    return { host, body: host.children[0]!.children[0]!.children[0]!.children[0]! };
+  };
+  const page = box.w - 2 * box.pad[1];
+  // (a drawing to both edges: it grows to the type area's width and no further)
+  const full = plate(0);
+  fillSheets(full.host as unknown as HTMLElement, box);
+  assert.equal(full.body.getAttribute('data-bleed-both'), null, 'a figure drawn to its edges does not bleed');
+  assert.ok(parseFloat(full.body.vars['--fw'] ?? '0') <= page + 0.5, `held to the type area (${full.body.vars['--fw']} mm of ${page})`);
+  // (a drawing with a wide empty strip at each side: it may bleed, by the strip and no more than BLEED_MAX_MM each side)
+  const roomy = plate(0.3);
+  fillSheets(roomy.host as unknown as HTMLElement, box);
+  const fw = parseFloat(roomy.body.vars['--fw'] ?? '0'), bl = Number(roomy.body.getAttribute('data-bleed-both') ?? 0);
+  assert.ok(bl <= BLEED_MAX_MM + 1e-6, `bleed ${bl} mm stays within the printer-safe edge`);
+  assert.ok(0.3 * fw - BLEED_AIR_MM >= bl - 1e-6, `bleed ${bl} mm lies over the free strip (${(0.3 * fw).toFixed(1)} mm)`);
+  assert.ok(fw <= page + 2 * BLEED_MAX_MM + 0.5);
 });
