@@ -240,9 +240,9 @@ export function keyStackH(lines: number, vp: Viewport, gradient: boolean): numbe
   return lines * px * K.TYPE.line + Math.max(0, lines - 1) * STACK_GAP * px + (p.t + p.b) * px + 2;
 }
 
-/** How far a key may stand above the pill's top before the words card makes room for it: the card keeps 16 px between its words and the pill (deck-ui.css), and the key
- *  keeps 6 of them clear. */
-export const KEY_RISE_FREE = 10;
+/** How far a key may stand above the pill's top before the words card makes room for it: the card's foot keeps 12 px of clear room there (measured on Lobule 7,
+ *  iPhone, 17 Dec 2026), and the key keeps 6 of them clear. */
+export const KEY_RISE_FREE = 6;
 /** The scale's least width in the two-line form: its end numbers, its middle word and a bar of 2 em (two halves of 1 em). */
 export function scaleMinW(m: KeyWords, px: number): number {
   const s = m.scale;
