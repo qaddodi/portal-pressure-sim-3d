@@ -114,6 +114,35 @@ export async function foldAlike(
   return sameAs(asks[j]!.block, true);
 }
 
+/** What the legend says of compare buttons whose pictures look alike: "The drawing looks the same for quiet breathing and deep breathing." The words of the panels' own captions. */
+export function noteAmong(labels: readonly string[]): string {
+  const ws = labels.map((l) => lower(l.trim())).filter(Boolean);
+  return `The drawing looks the same ${ws.length > 1 ? `for ${ws.slice(0, -1).join(', ')} and ${ws.at(-1)}` : 'whichever button is pressed'}.`;
+}
+
+/** What a walk hands over for compare button `i`: its figure, or, where it looks like a button of its slide already kept, the mark of that one (states.ts `sameAs`) and the kept figure
+ *  again with the note its legend says (Day Fig. 7, 17 Dec). `kept` holds the walk's button figures by ask; `folded` the captions each stands for. */
+export async function foldButtons(
+  asks: readonly Pick<FigureAsk, 'block' | 'of' | 'button' | 'label'>[], i: number, svg: string | null, kept: Map<number, string>, folded: Map<number, string[]>,
+  took: (i: number, svg: string | null) => void,
+  stats: (a: string, b: string) => Promise<PictureStats | null> = pictureStats,
+): Promise<string | null> {
+  const a = asks[i]!;
+  if (!a.button || !svg || !svg.startsWith('<svg') || svg.startsWith('<svg data-same')) return svg;
+  for (const [j, earlier] of kept) {
+    if (asks[j]!.of !== a.of || !alikeNamed(await stats(earlier, svg), earlier, svg)) continue;
+    const said = [...(folded.get(j) ?? [asks[j]!.label ?? '']), a.label ?? ''];
+    folded.set(j, said);
+    const carried = noteOfSvg(earlier) ? earlier.replace(/^<svg data-note="[^"]*" /, '<svg ') : earlier;
+    const next = withNote(carried, noteAmong(said));
+    kept.set(j, next);
+    took(j, next);
+    return sameAs(asks[j]!.block, !!a.button.own);
+  }
+  kept.set(i, svg);
+  return svg;
+}
+
 /** The asks whose figures a walk keeps for `foldAlike`: those of a block that has a timeline rest. */
 export const keepsFor = (asks: readonly Pick<FigureAsk, 'of' | 'at'>[]): Set<string> => new Set(asks.filter((x) => x.at.k === 'rest').map((x) => x.of));
 
@@ -125,6 +154,13 @@ export function nameNumbers(svg: string): number[] {
   const label = /\saria-label="([^"]*)"/.exec(svg.slice(0, 2000))?.[1] ?? '';
   const at = label.indexOf(': ');
   return [...(at >= 0 ? label.slice(at + 2) : label).matchAll(/(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0]));
+}
+
+/** Whether two buttons' pictures look alike (the colours) and their names print the same numbers; the numbers are those after the slide's words, which carry the button's own ("4 weeks on"). */
+export function alikeNamed(stats: PictureStats | null, a: string, b: string): boolean {
+  if (!stats || stats.mean >= MEAN_MAX || stats.share >= SHARE_MAX) return false;
+  const x = nameNumbers(a), y = nameNumbers(b);
+  return x.length === y.length && x.every((v, i) => Math.abs(v - y[i]!) < NUMBER_MOVE);
 }
 
 /** Whether `later` only repeats `earlier`: the picture looks the same (the colours, as for a timeline's pair) and every number its names print is a name of `earlier` too (it adds nothing
