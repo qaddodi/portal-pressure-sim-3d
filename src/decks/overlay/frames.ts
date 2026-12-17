@@ -75,13 +75,7 @@ FRAME_FIXES['doppler/meal'] = { was: 'gut', cam: [360, 360, 1070, 900], floor: C
  *  (treatment/prop was the second until 28 Nov: its words, which the owner's ruling C2 made one sentence longer, filled the card on a phone
  *  and left the veins 7.3 px; the slide is now cut into two slides, decks/overlay.ts, each with half the words, so the exemption is gone.)
  *  Nothing named is cropped for it; the test fails if one no longer needs the exemption. (varices/umbilical's recap of two routes was the other; Mohammad dropped that view, 25 Nov: scripts/source-edits.mjs VARICES_REVIEW.) */
-export const WIDE_ROUTES: readonly string[] = [
-  'circulation/series',
-  // (15 Dec, 9019a51d3, N2: the right atrium's dot stands on the heart's front face, 0.11 units above where it stood on the cava's end, so the two views that label the atrium beside the cava
-  //  frame 0.05 units taller: choose-treatment/a5 beat 1 draws its veins 7.9 px and tips-candidacy/heart-2 7.3 px on an iPhone.
-  //  Declared, not reframed, until Mohammad picks: accept it, or reframe the two slides.)
-  'choose-treatment/a5#1', 'tips-candidacy/heart-2',
-];
+export const WIDE_ROUTES: readonly string[] = ['circulation/series'];
 // Camera pass on the core talks (Mohammad, 30 Nov, "Top picks and good picks"; docs/approved/framing-rules.md): each frame was rendered beside today's before it was chosen.
 const TIPS_ONLY: CopiedSlide['cam'] = { on: ['TIPS'] };
 Object.assign(FRAME_FIXES, {
