@@ -13,7 +13,6 @@ export interface Picker {
   words(): string;
 }
 
-const ROW = 'display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px';
 const FIELD = 'min-height:36px;font:inherit;padding:0 8px;box-sizing:border-box;color:inherit;border-radius:8px;'
   + 'background:color-mix(in srgb,currentColor 7%,transparent);border:1px solid color-mix(in srgb,currentColor 40%,transparent)';
 const HEAD = 'font-size:13px;font-weight:600;opacity:.7;margin:14px 0 2px';
@@ -31,7 +30,7 @@ export function notesPicker(doc: Document, onChange: () => void): Picker {
     head.textContent = title; head.style.cssText = HEAD; box.append(head);
     const sync: (() => void)[] = [];
     for (const r of rows) {
-      const lab = doc.createElement('label'); lab.style.cssText = `${ROW};cursor:pointer`;
+      const lab = doc.createElement('label'); lab.className = 'np-row';
       const inp = doc.createElement('input'); inp.type = 'radio'; inp.name = `${name}${uid}`; inp.value = r.key; inp.checked = r.key === current; inp.style.cssText = 'width:20px;height:20px;margin:0';
       const t = doc.createElement('span'); t.textContent = r.text;
       lab.append(inp, t);
@@ -56,9 +55,8 @@ export function notesPicker(doc: Document, onChange: () => void): Picker {
   let rand = 3, talksEl: HTMLElement | null = null;
   const talksBox = (): HTMLElement => talksEl!, ticked = new Set<string>();
   const randTalks = num(rand, 'How many random talks', (n) => { rand = n; if (state.talks.kind === 'random') { state.talks = { kind: 'random', n }; onChange(); } });
-  const choose = doc.createElement('details'); choose.style.cssText = 'margin:0 0 0 30px';
-  const sum = doc.createElement('summary'); sum.style.cssText = `${ROW};cursor:pointer`; sum.textContent = 'Choose talks';
-  choose.append(sum);
+  // (the ticked list stands under its own row, shown while that row is chosen)
+  const choose = doc.createElement('div'); choose.style.cssText = 'margin:0 0 6px 30px'; choose.hidden = true;
   const picks = (): TalkChoice => ({ kind: 'pick', ids: all.filter((id) => ticked.has(id)) });
   const topics = presentTopics();
   const grouped: { label: string; decks: { id: string; title: string }[] }[] = topics.map((g) => ({ label: g.label, decks: g.decks.filter((d) => all.includes(d.id)) })).filter((g) => g.decks.length);
@@ -69,7 +67,7 @@ export function notesPicker(doc: Document, onChange: () => void): Picker {
     const h = doc.createElement('div'); h.textContent = g.label; h.style.cssText = 'font-size:12px;font-weight:600;opacity:.6;margin:8px 0 0';
     choose.append(h);
     for (const d of g.decks) {
-      const lab = doc.createElement('label'); lab.style.cssText = `${ROW};min-height:40px;cursor:pointer`;
+      const lab = doc.createElement('label'); lab.className = 'np-row';
       const c = doc.createElement('input'); c.type = 'checkbox'; c.value = d.id; c.style.cssText = 'width:20px;height:20px;margin:0';
       const t = doc.createElement('span'); t.textContent = d.title;
       c.onchange = () => {
@@ -77,7 +75,7 @@ export function notesPicker(doc: Document, onChange: () => void): Picker {
         // (ticking a talk is choosing "Choose talks": the row is picked for them)
         const radio = [...talksBox().querySelectorAll('input')].find((i) => i.type === 'radio' && i.value === 'pick');
         if (radio) radio.checked = true;
-        state.talks = picks(); onChange();
+        state.talks = picks(); choose.hidden = false; onChange();
       };
       lab.append(c, t); choose.append(lab);
     }
@@ -89,7 +87,7 @@ export function notesPicker(doc: Document, onChange: () => void): Picker {
     { key: 'pick', text: 'Choose talks…', after: choose },
   ], state.talks.kind, (k) => {
     state.talks = k === 'core' ? { kind: 'core' } : k === 'all' ? { kind: 'all' } : k === 'random' ? { kind: 'random', n: rand } : picks();
-    if (k === 'pick') choose.open = true;
+    choose.hidden = k !== 'pick';
     onChange();
   });
   talksEl = talks;

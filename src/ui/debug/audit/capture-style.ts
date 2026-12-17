@@ -11,6 +11,8 @@ div.cap-segs>button.cap-seg:hover{background:color-mix(in srgb,currentColor 13%,
 div.cap-segs>button.cap-seg:active{transform:translateY(1px);box-shadow:none}
 div.cap-segs>button.cap-seg[aria-pressed=true]{background:#408cff;border-color:#408cff;color:#fff;font-weight:600;box-shadow:inset 0 1px 3px rgba(0,0,0,.28)}
 div.cap-segs>button.cap-seg[hidden]{display:none}
+div label.np-row{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;cursor:pointer}
+@media(pointer:fine){div label.np-row{min-height:28px}}
 .cap-prog{flex:1 1 100%;box-sizing:border-box;margin:4px 0 8px;font-variant-numeric:tabular-nums}
 .cap-prog[hidden],.cap-prog [hidden]{display:none!important}
 .cap-prog .cap-row{display:flex;align-items:baseline;gap:12px;min-width:0}
