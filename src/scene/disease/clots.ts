@@ -6,7 +6,7 @@
 import { Group } from 'three';
 import type { LookId } from '../../looks/looks.ts';
 import type { Palette } from '../palette.ts';
-import { type Host, type Swells, radiusAtShare, cavaWallShare, cavaFarWallShare, drawnHost, swellsOf, warmWalls } from './host.ts';
+import { type Host, type Swells, radiusAtShare, cavaWallShare, cavaFarWallShare, drawnHost, swellsOf, wallsCold, warmWalls } from './host.ts';
 import { HEPATIC_VEINS } from '../vessels/fades.ts';
 import { stepsOf } from '../prepare.ts';
 import { CAUDATE_VEIN_ID } from '../vessels/caudate-veins.ts';
@@ -87,13 +87,18 @@ export class ClotLayer {
   /** The params' thrombus map. `instant` (a new patient) takes it whole. `D`: the engine's diameter of every edge (mm): a cava-opening vein's clot ends at the cava's wall. Returns true while a clot grows or shrinks. */
   set(thrombus: Record<string, number>, dt: number, instant = false, D: ArrayLike<number> | null = null): boolean {
     for (const id of Object.keys(thrombus)) if (!this.clots.has(id) && drawnHost(id)) this.clots.set(id, { id, grow: new ClotGrow(), goal: 0, cur: 0, written: -1, cava: NaN, vein: NaN });
-    let moving = false;
+    let moving = false, coldMade = false;
     for (const c of this.clots.values()) {
       c.goal = thrombus[c.id] ?? 0;
       c.grow.to(c.goal, instant); c.grow.step(instant ? 0 : dt);
       const next = c.grow.v;   // (the DRAWN occlusion eases on its own profile: clot-ease.ts; the engine's value is untouched)
       const host = drawnHost(c.id)!, sw = swellsOf(host, D) as Swells, cava = sw.cava ?? 1, vein = sw[sw.length - 1] ?? 1;   // (the vein's own live width at its cava end: where the wall crosses its width)
-      if (next !== c.cur || c.written !== next || Math.abs(cava - c.cava) > 0.004 * cava || Math.abs(vein - c.vein) > 0.004 * vein) { c.cur = next; this.write(c, host, cava, vein); }
+      if (next !== c.cur || c.written !== next || Math.abs(cava - c.cava) > 0.004 * cava || Math.abs(vein - c.vein) > 0.004 * vein) {
+        // (one vein's cava wall data is made in a frame at most: a patient with three clotted hepatic veins, met before the background made them (clotPrepareJobs), wrote all three in one frame,
+        //  27 ms in node. The others follow a frame each, still eased from where their clot stands then: the clot grows from nothing, so a frame's wait is not seen)
+        if (wallsCold(host)) { if (coldMade) { moving = true; continue; } coldMade = true; }
+        c.cur = next; this.write(c, host, cava, vein);
+      }
       if (c.cur !== c.goal || c.grow.vel !== 0) moving = true;
     }
     return moving;

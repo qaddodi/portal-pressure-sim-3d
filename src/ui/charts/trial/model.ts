@@ -80,7 +80,9 @@ export interface TrialLayout { texts: TText[]; rects: TRect[]; paths: TPath[]; H
 /** The HVPG scale over a trial's arms (owner, 29 Nov: the carvedilol slide): the slide's own HVPG before and now, against the CSPH line. null: no reading yet. */
 export interface TrialPressure { from: number | null; to: number | null }
 export const PRESSURE_MAX = 16, CSPH_MMHG = 10;
-export interface TrialOpts { head?: boolean; zero?: boolean }
+/** only: the card cut at a row onto two slides where it cannot stand whole at full size (17 Dec, text never shrinks): 'who' the three labelled lines, 'result' the arms, the result,
+ *  the line about the patient and the source (screen-cuts.ts `tools`). */
+export interface TrialOpts { head?: boolean; zero?: boolean; only?: 'who' | 'result' }
 
 /** The HVPG scale alone (owner, 29 Nov): a scale from 0 to 16 mmHg with the CSPH line at 10, the fall from the earlier HVPG to this one as a band, the two numbers and the percent fall.
  *  rule: a hairline under it, where a trial's arms follow. Drawn from the slide's own readings, so it moves with the slide's controls. */
@@ -119,7 +121,7 @@ export function pressureLayout(pressure: TrialPressure, W: number, f: number, me
  *  Outcome), each arm's share giant over a heavy bar (side by side where they fit, else one under the other, never smaller), the result in plain words, the line about
  *  the slide's patient, and the journal and year. head false: no journal line (the Tests pane's open trial, which names its source itself). zero: every bar at no
  *  width (the drawing a grow starts from). The slide's data card names the trial in its own header (talk/tool-title.ts), so the drawing never names it. */
-export function trialLayout(t: Trial, W: number, f: number, meas: Measure, fit: Fit | null = null, { head = true, zero = false }: TrialOpts = {}): TrialLayout {
+export function trialLayout(t: Trial, W: number, f: number, meas: Measure, fit: Fit | null = null, { head = true, zero = false, only }: TrialOpts = {}): TrialLayout {
   const texts: TText[] = [], rects: TRect[] = [], paths: TPath[] = [];
   const px = (look: string) => TYPE[look]![1] * f, wt = (look: string) => TYPE[look]![0], lh = (look: string) => px(look) * 1.32;
   const mt = (s: string, look: string) => meas(s, px(look), wt(look));
@@ -135,13 +137,15 @@ export function trialLayout(t: Trial, W: number, f: number, meas: Measure, fit: 
   // Patients, Treatment, Outcome: the label in its own column where the words keep room beside it, else over its words
   const LABELS = [['Patients', words.patients], ['Treatment', words.treatment], ['Outcome', words.outcome]] as const;
   const lw = Math.max(...LABELS.map(([l]) => mt(l, 'trial.src'))) + f * 0.9, beside = W - lw >= f * 12;
-  for (const [l, v] of LABELS) {
+  for (const [l, v] of only === 'result' ? [] : LABELS) {
     const top = y;
     if (beside) { lines(v, 'trial.v', ALL_LINES, lw); say(0, top + px('trial.src'), l, 'trial.src'); }
     else { lines(l, 'trial.src', ALL_LINES); lines(v, 'trial.v', ALL_LINES); }
     y += f * 0.3;
   }
-  y += f * 0.4;
+  // (the first of the card's two slides ends with its source, so it is never a card with no paper named)
+  if (only === 'who') { if (head) { y += f * 0.2; lines(`${t.journal} ${t.year}`, 'trial.src', ALL_LINES); } return { texts, rects, paths, H: Math.ceil(y + f * 0.35) }; }
+  if (only !== 'result') y += f * 0.4;
   const arms = t.arms, N = px('trial.big'), thick = Math.round(f), br = Math.min(thick / 2, f * 0.25), pct = (a: TrialArm) => `${a.rate}%`;
   const bar = (a: TrialArm, x: number, by: number, w: number) => {
     rects.push({ x, y: by, w, h: thick, r: br, look: 'trial.track' });

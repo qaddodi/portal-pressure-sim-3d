@@ -196,7 +196,9 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
     case 'trial': {
       // A trial card never carries the HVPG scale (Mohammad, 3 Dec 2026, Varices 9: "wtf is that HVPG bar"; the slide's HVPG is in the header row). The scale stands
       // alone on a beta-blocker slide with no trial (the Treatment talk): the slide's own HVPG, and the one its change started from.
-      if (typeof tool.id === 'string') return <TrialCard id={tool.id} fit={fitFor(tool, fp, params, fpOf, results, copied.slides as CopiedSlide[])} head />;
+      // (a card cut at a row onto two slides where it cannot stand whole: screen-cuts.ts `tools`)
+      const only = tool.only === 'who' || tool.only === 'result' ? tool.only : undefined;
+      if (typeof tool.id === 'string') return <TrialCard id={tool.id} fit={fitFor(tool, fp, params, fpOf, results, copied.slides as CopiedSlide[])} head only={only} />;
       return tool.pressure ? <PressureCard pressure={{ from: num(refOf(cs, i, copied.slides as CopiedSlide[], fpOf, stateOf)?.hvpg), to: num(fp?.hvpg) }} /> : null;
     }
     case 'trialpair': return <TrialPairCard ids={tool.ids} ask={typeof tool.ask === 'string' ? tool.ask : undefined} rows={Array.isArray(tool.rows) ? (tool.rows as PairRow[]) : undefined} />;
