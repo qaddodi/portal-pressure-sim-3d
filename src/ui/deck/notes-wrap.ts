@@ -111,7 +111,9 @@ export const figShare = (room: number): number => FIG_SHARE * room;
 export function plateOf(rows: readonly number[], aspect: number, w: number, maxH: number, key: boolean | number = false, share: number = FIG_W_SHARE, cap: Cap | null = null, inset = 0): Plate {
   // (a hero, the full width: a band its outline leaves too narrow for a line's measure is shut, the words go under it; any other figure leaves every band a measure)
   const hero = share >= HERO_W_SHARE, ext = Math.max(0, ...rows), far = hero ? w : w - MIN_MEASURE_MM;
-  const figW = Math.max(30, Math.min(figWMax(w, share), maxH * aspect, ext > 0 && !hero ? (far - AIR_MM) / ext : Infinity));
+  const figW = Math.max(30, Math.min(figWMax(w, share), maxH * aspect, ext > 0 && !hero ? (far - AIR_MM) / ext : Infinity,
+    // (a caption or key as wide as the figure never reaches past where the words must stop: its box would lie over their last lines, Sites p5 Fig. 10, 17 Dec)
+    key === true && !hero ? far - AIR_MM : Infinity));
   const figH = figW / aspect;
   // (the words beside the figure keep one straight edge, AIR_MM clear of the widest that the figure draws and names, down its height and its caption's: a rectangle, never a staircase
   // that follows its contour line by line (design lead, 15 Dec, from his Circulation p3: "the text follows the figure's diagonal edge", review item 21))
