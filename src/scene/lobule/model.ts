@@ -212,14 +212,12 @@ export interface SinusoidTargets {
   inl?: number; inr?: number; inOpen?: number;
 }
 
-/** The engine's PSVD setting 0..1 (`params.psvd`, read once in `tissueOf` as `psvdU` when the tract work lands); 0 where the model carries none. */
-const psvdOf = (m: LobuleModel): number => clamp((m as { psvdU?: number }).psvdU ?? 0, 0, 1);
 
 /** Targets for the sinusoid view's drawing, from a lobule model (the 2D sinusoidTargets). */
 export function sinusoidTargets(m: LobuleModel): SinusoidTargets {
   const por = clamp(1 - (m.sigma - 0.15) / 0.45, 0, 1);
   const cap = clamp(Math.max(m.fibSin, 1 - por), 0, 1);
-  const pu = psvdOf(m);
+  const pu = clamp(m.psvdU ?? 0, 0, 1);
   const lymph = (m.lymph ?? 0.6) / (m.lymph0 || 0.6);   // (2D: ?? , so a lymph of exactly 0 stays 0, never the healthy 0.6)
   return {
     por,
