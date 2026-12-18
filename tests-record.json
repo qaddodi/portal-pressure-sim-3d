@@ -1,5 +1,89 @@
 [
   {
+    "date": "2026-12-18T09:17:48.093Z",
+    "commit": "4ef0caed",
+    "result": "red",
+    "core": {
+      "tests/card-box-sequences.test.ts": true,
+      "tests/key-fits-card.test.ts": true,
+      "tests/catheter-ring-turns.test.ts": true,
+      "tests/core-asks-nothing.test.ts": true
+    },
+    "total": 10833,
+    "failing": 13,
+    "minutes": 98,
+    "skipped": 1,
+    "unexpectedSkips": 0,
+    "skipNames": [],
+    "failures": [
+      {
+        "file": "tests/b12-presenter.test.ts",
+        "line": 100,
+        "name": "the handout fills a slide's line with the model's numbers, prints a dash for one not known, carries the outline, objectives, notes, questions and the quick check"
+      },
+      {
+        "file": "tests/budgets-not-inline.test.ts",
+        "line": 48,
+        "name": "no test file declares a ceiling inline: every one is in tests/budgets.json, which is frozen"
+      },
+      {
+        "file": "tests/controls-effect-f.test.ts",
+        "line": 6,
+        "name": "share 6: every button and slider changes what the slide shows (prehepatic, landmark-trials, sites, two-lesions)"
+      },
+      {
+        "file": "tests/curve-points.test.ts",
+        "line": 70,
+        "name": "every number read off a chart says how it is read, and says what the chart draws"
+      },
+      {
+        "file": "tests/notes-blank-gate-red.test.ts",
+        "line": 12,
+        "name": "the hard blank gate for the talks above their ceiling (tests/page-blank-ceiling.json)"
+      },
+      {
+        "file": "tests/notes-chart-names.test.ts",
+        "line": 124,
+        "name": "every name in a printed chart of any talk is one line by its own mark, its leader ends on the mark, and no ring is on the floor"
+      },
+      {
+        "file": "tests/notes-journal-suite.ts",
+        "line": 37,
+        "name": "L6: no last-page stub: the last page holds half its page or more"
+      },
+      {
+        "file": "tests/notes-journal-suite.ts",
+        "line": 43,
+        "name": "the hard blank gate: no talk has more Letter pages over the blank limit than its ceiling (tests/page-blank-ceiling.json, a frozen file that only goes down; the talks in BLANK_GATE_RED are judged in tests/notes-blank-gate-red.test.ts)"
+      },
+      {
+        "file": "tests/notes-no-repeats.test.ts",
+        "line": 45,
+        "name": "no talk's notes say anything twice within a slide"
+      },
+      {
+        "file": "tests/rw-talk-words.test.ts",
+        "line": 95,
+        "name": "every slide has a line"
+      },
+      {
+        "file": "tests/background-step-cap.test.ts",
+        "line": 44,
+        "name": "every background job is registered, and every one node can run runs to its end"
+      },
+      {
+        "file": "tests/first-open-spikes.test.ts",
+        "line": 24,
+        "name": "every first open of a device, a procedure and a view stays inside a frame once the background has made what it makes ahead"
+      },
+      {
+        "file": "tests/frame-cost-walk.test.ts",
+        "line": 65,
+        "name": "every frame of the walk (background made first) holds every part to its budget or its measured ceiling"
+      }
+    ]
+  },
+  {
     "date": "2026-12-17T09:20:37.738Z",
     "commit": "ac14a4cb",
     "result": "red",
