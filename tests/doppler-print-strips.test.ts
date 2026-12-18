@@ -20,6 +20,7 @@ import { build, dopplerFlow, talkAxes, BOX_H, type Tool } from '../src/ui/tests/
 import { sharedAxes, axisHolding, sidesOf, kindOf, pairKindOf, type Strip } from '../src/ui/tests/doppler/print-axis.ts';
 import { BREATH_HELD_KINDS, heldBreath } from '../src/ui/charts/baked/notes-make.ts';
 import { hvWaves } from '../src/ui/tests/doppler/waves.ts';
+import { DopplerModel } from '../src/ui/tests/doppler/model.ts';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
 import { SAY } from '../src/decks/say/index.ts';
 import { expandFactText } from '../src/clinical/expand.ts';
@@ -166,4 +167,52 @@ test('words that say where a curve crosses a cut-off ("at about N%") say where t
     }
   }
   assert.ok(checked >= 4, `crossings checked: ${checked} (the TIPS key and its say line, two each)`);
+});
+
+// 4. The notes draw a spectrum's outline (18 Dec, review item 2: portal Dopplers printed as grain): a thin line along the band's top, in every printed spectrum; the app's card draws none.
+const PEN_W = 1.25;
+const outlines = (frame: Any): Any[] => (frame.shapes as Any[]).filter((s) => s.k === 'path' && s.pen?.w === PEN_W && Array.isArray(s.pts));
+const baselineY = (frame: Any): number => (frame.shapes as Any[]).find((s) => s.k === 'line' && s.pen?.w === 1 && s.y1 === s.y2 && s.x2 - s.x1 > 100)?.y1 ?? NaN;
+
+test('the app\'s own Doppler card draws no outline (only the notes switch it on)', () => {
+  assert.equal(new DopplerModel({ probe: 'PV_TRUNK', gate: '', params: {} }).trace, false);
+});
+
+test('every printed spectrum of every talk has its outline, inside the trace and on the side of the baseline the flow is on', () => {
+  let strips = 0;
+  for (const d of decks) {
+    if (!trustNotes(d)) continue;
+    const notes = notesOf(d.id)!, axes = talkAxes(notes, d.slides);
+    for (const s of d.slides as Any[]) {
+      const tool = (s.tool ?? {}) as Any, note = notes.doppler[s.id];
+      if (tool.kind !== 'doppler' || !note || dopplerFlow(note) !== 'flow') continue;
+      const { m, frame } = build(note, tool as Tool, 330, null, true, axes.get(s.id) ?? null);
+      if (m.mode === 'variance') continue;
+      const paths = outlines(frame), y0 = baselineY(frame);
+      strips++;
+      assert.ok(paths.length >= 1, `${d.id}/${s.id}: the spectrum has an outline`);
+      assert.ok(Number.isFinite(y0), `${d.id}/${s.id}: the baseline is found`);
+      for (const p of paths) {
+        const pts = p.pts as number[];
+        for (let i = 0; i < pts.length; i += 2) assert.ok(pts[i + 1]! >= 0 && pts[i + 1]! <= BOX_H && pts[i]! >= 0 && pts[i]! <= 330, `${d.id}/${s.id}: outline point ${i / 2} is inside the picture`);
+      }
+      const ys = paths.flatMap((p) => p.pts as number[]).filter((_, i) => i % 2), side = Math.sign(y0 - (ys.reduce((a: number, b: number) => a + b, 0) / ys.length));
+      assert.ok(side !== 0, `${d.id}/${s.id}: the outline stands off the baseline`);
+    }
+  }
+  assert.ok(strips >= 15, `the walk finds the printed strips (${strips}): the notes are baked`);
+});
+
+test('a slower recording prints a lower outline (the slow portal vein of the Doppler talk, against the normal one, on the same axis)', () => {
+  const d = decks.find((x) => x.id === 'doppler');
+  if (!d || !trustNotes(d)) return;
+  const notes = notesOf('doppler')!, axes = talkAxes(notes, d.slides);
+  const top = (id: string): number => {
+    const s = (d.slides as Any[]).find((x) => x.id === id), note = notes.doppler[id];
+    if (!s || !note || dopplerFlow(note) !== 'flow') return NaN;
+    const { frame } = build(note, s.tool as Tool, 330, null, true, axes.get(id) ?? null);
+    return Math.min(...outlines(frame).flatMap((p) => (p.pts as number[]).filter((_, i) => i % 2)));
+  };
+  const slow = top('slow'), normal = top('normal');
+  if (Number.isFinite(slow) && Number.isFinite(normal)) assert.ok(slow > normal + 5, `slow ${slow.toFixed(0)} px is lower on the page than normal ${normal.toFixed(0)} px`);
 });

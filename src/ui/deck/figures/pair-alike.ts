@@ -5,6 +5,7 @@
 import type { FigureAsk } from './blocks.ts';
 import { figKey } from './group.ts';
 import { sameAs } from './states.ts';
+import { settingOf } from './setting.ts';
 import { slideOfKey } from './protocol.ts';
 import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 import { copiedOf } from '../../../decks/hp/copied-of.ts';
@@ -143,6 +144,30 @@ export async function foldButtons(
   return svg;
 }
 
+/** What a walk hands over for slider stop `i`: its figure, or the mark of a stop already kept that it looks like (colours and names), that one noted with the words of the stops it stands for.
+ *  A slider whose stops draw one picture prints it once (Congestion Fig. 8). `kept`: the walk's stop figures by ask; `folded`: the words of the stops each stands for. */
+export async function foldSliders(
+  asks: readonly Pick<FigureAsk, 'block' | 'of' | 'at'>[], i: number, svg: string | null, kept: Map<number, string>, folded: Map<number, string[]>,
+  took: (i: number, svg: string | null) => void,
+  stats: (a: string, b: string) => Promise<PictureStats | null> = pictureStats,
+): Promise<string | null> {
+  const a = asks[i]!;
+  if (a.at.k !== 'slider' || !svg || !svg.startsWith('<svg') || svg.startsWith('<svg data-same')) return svg;
+  const say = (v: string): string => settingOf(v)?.value ?? '';
+  for (const [j, earlier] of kept) {
+    if (asks[j]!.of !== a.of || !alikeNamed(await stats(earlier, svg), earlier, svg, stopNumbers)) continue;
+    const said = [...(folded.get(j) ?? [say(earlier)]), say(svg)].filter(Boolean);
+    folded.set(j, said);
+    const carried = noteOfSvg(earlier) ? earlier.replace(/^<svg data-note="[^"]*" /, '<svg ') : earlier;
+    const next = withNote(carried, noteAmong(said));
+    kept.set(j, next);
+    took(j, next);
+    return sameAs(asks[j]!.block);
+  }
+  kept.set(i, svg);
+  return svg;
+}
+
 /** The asks whose figures a walk keeps for `foldAlike`: those of a block that has a timeline rest. */
 export const keepsFor = (asks: readonly Pick<FigureAsk, 'of' | 'at'>[]): Set<string> => new Set(asks.filter((x) => x.at.k === 'rest').map((x) => x.of));
 
@@ -156,10 +181,16 @@ export function nameNumbers(svg: string): number[] {
   return [...(at >= 0 ? label.slice(at + 2) : label).matchAll(/(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0]));
 }
 
+/** The numbers a slider figure's names print: what follows its label's last colon (the label opens with the stop's own words, whose fraction 1⁄4 is no name). */
+export function stopNumbers(svg: string): number[] {
+  const label = /\saria-label="([^"]*)"/.exec(svg.slice(0, 2000))?.[1] ?? '';
+  return [...label.slice(label.lastIndexOf(': ') + 1).matchAll(/(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0]));
+}
+
 /** Whether two buttons' pictures look alike (the colours) and their names print the same numbers; the numbers are those after the slide's words, which carry the button's own ("4 weeks on"). */
-export function alikeNamed(stats: PictureStats | null, a: string, b: string): boolean {
+export function alikeNamed(stats: PictureStats | null, a: string, b: string, numbers: (svg: string) => number[] = nameNumbers): boolean {
   if (!stats || stats.mean >= MEAN_MAX || stats.share >= SHARE_MAX) return false;
-  const x = nameNumbers(a), y = nameNumbers(b);
+  const x = numbers(a), y = numbers(b);
   return x.length === y.length && x.every((v, i) => Math.abs(v - y[i]!) < NUMBER_MOVE);
 }
 

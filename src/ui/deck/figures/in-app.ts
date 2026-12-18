@@ -32,7 +32,7 @@ import { settingHere } from './slider-step.ts';
 import { stampStep } from './proc-steps.ts';
 import { leaveRest, reachRest } from './lapse-rest.ts';
 import { walkOrder } from './timeline.ts';
-import { chartsAscites, foldAlike, foldButtons, foldRepeat, keepsFor } from './pair-alike.ts';
+import { chartsAscites, foldAlike, foldButtons, foldRepeat, foldSliders, keepsFor } from './pair-alike.ts';
 import { figureSvg, figureWords } from './svg.ts';
 import { GRID_W, INK_W, ISLAND_W, MICRO_FEATHER, ROWS, WHOLE_FEATHER, bakedAlpha, collagenKeep, edged, figureAlpha, groundFaults, inkAttr, inkBox, inkCrop,
   inkGrid, inkWithBody, isPlate, islandSoft, nameRects, stainCut, parseColour, whitenGround, wrapRows,
@@ -320,6 +320,7 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
     if (!(await untilReal(() => talkId() === deck.id && useUi.getState().stops.length > 0, OPEN_WAIT_MS))) throw new Error('the talk did not open');
     const restOf = keepsFor(asks), kept = new Map<number, string>(), recent: { block: string; svg: string }[] = [];
     const keptButtons = new Map<number, string>(), foldedButtons = new Map<number, string[]>();
+    const keptSliders = new Map<number, string>(), foldedSliders = new Map<number, string[]>();
     for (const i of walkOrder(asks)) {
       if (on.stopped()) break;
       const a = asks[i]!;
@@ -343,6 +344,8 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
       }
       // (a compare button whose picture looks like another button's of its slide is kept as a mark of it, with a note on the one that prints: pair-alike.ts foldButtons)
       out = await foldButtons(asks, i, out, keptButtons, foldedButtons, on.took);
+      // (a slider's stop whose picture looks like a stop already kept is kept as a mark of it, with a note on the one that prints: pair-alike.ts foldSliders)
+      out = await foldSliders(asks, i, out, keptSliders, foldedSliders, on.took);
       // (a block's one picture that only repeats an earlier block's, the same picture with names it already has: kept as a mark of that figure, never printed twice)
       out = await foldRepeat(asks, i, out, recent);
       on.took(i, out);

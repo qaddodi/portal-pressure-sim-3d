@@ -86,7 +86,11 @@ export function onThePage(svg: string): string {
   if (!box) return svg;
   const W = Number(box[1]);
   const grounds = new Set<string>();
-  const out = svg.replace(/<rect ([^>]*?)\/>/g, (all, a: string) => {
+  // (a rect inside a clip group is a part of the plot, not the card's ground: a flow bar of one part is one rounded rect across the whole picture, and it is the bar; the ground is never clipped)
+  let open = 0;
+  const out = svg.replace(/<g [^>]*>|<\/g>|<rect ([^>]*?)\/>/g, (all, a: string | undefined) => {
+    if (a === undefined) { open += all.startsWith('</') ? -1 : 1; return all; }
+    if (open > 0) return all;
     const g = (k: string): number => Number(new RegExp(`(?:^|\\s)${k}="([-\\d.]+)"`).exec(a)?.[1]);
     const fill = /(?:^|\s)fill="([^"]*)"/.exec(a)?.[1];
     if (/(?:^|\s)data-zone=/.test(a)) return all;

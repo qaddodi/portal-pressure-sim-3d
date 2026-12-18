@@ -127,3 +127,24 @@ test('compare buttons whose pictures look alike print once, the kept one carryin
   assert.equal(await run(2, panel(2, 25)), panel(2, 25), 'a button whose names read other numbers stays');
   assert.equal(alikeNamed(still, fig('What treats the cause?: S, P'), fig('What treats the cause?, Partial embolization, 4 weeks on: S, P')), true, 'a number in the button\'s own words is no name');
 });
+
+test('a slider whose stops draw one picture prints it once, the kept stop carrying the words of every stop it stands for (Congestion Fig. 8: five panels, none to severe)', async () => {
+  const { foldSliders } = await import('../src/ui/deck/figures/pair-alike.ts');
+  const words = ['None', '¼', '½', '¾', 'Severe'];
+  const asks = words.map((_, k) => ({ block: k ? `tr#${k + 1}` : 'tr', of: 'tr', at: { k: 'slider' as const, x: k / 4, n: k + 1, of: 5 } }));
+  const panel = (k: number, ra: number): string => `<svg xmlns="http://www.w3.org/2000/svg" data-setting="Tricuspid regurgitation" data-setting-value="${words[k]}" aria-label="Tricuspid regurgitation: ${['None', '1⁄4', '1⁄2', '3⁄4', 'Severe'][k]}; RA 17.${k} mmHg. What does it do?: Right, atrium, ${ra}, mmHg"><rect/></svg>`;
+  const kept = new Map<number, string>(), folded = new Map<number, string[]>(), took = new Map<number, string | null>();
+  const same = async (): Promise<{ mean: number; share: number }> => ({ mean: 0, share: 0 });
+  const run = (i: number, svg: string) => foldSliders(asks, i, svg, kept, folded, (j, v) => { took.set(j, v); }, same);
+  assert.equal(await run(0, panel(0, 14)), panel(0, 14));
+  assert.equal(await run(1, panel(1, 14)), sameAs('tr'), 'the same drawing and names: a mark of the first');
+  assert.equal(await run(2, panel(2, 14)), sameAs('tr'));
+  assert.equal(noteOfSvg(took.get(0)!), 'The drawing looks the same for none, ¼ and ½.');
+  assert.equal(await run(4, panel(4, 16)), panel(4, 16), 'a stop whose names read another number stays (the 1 and 4 of a fraction in its label are no name)');
+  const moved = async (): Promise<{ mean: number; share: number }> => ({ mean: 9, share: 0.2 });
+  assert.equal(await foldSliders(asks, 3, panel(3, 14), kept, folded, () => { /* none */ }, moved), panel(3, 14), 'a stop whose picture moved stays');
+  // (the printed panels close up: the folded ones are never printed)
+  const figs = new Map([['tr', took.get(0)!], ['tr#2', sameAs('tr')], ['tr#3', sameAs('tr')], ['tr#4', panel(3, 14)], ['tr#5', panel(4, 16)]]);
+  assert.equal(panelsOf(figs, 'tr').length, 3);
+  assert.equal(await foldSliders([{ block: 'b', of: 'b', at: { k: 'end' } }], 0, fig('x'), new Map(), new Map(), () => { /* none */ }, same), fig('x'), 'a figure that is no slider stop is left alone');
+});

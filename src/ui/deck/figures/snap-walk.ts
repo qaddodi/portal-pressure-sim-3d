@@ -30,7 +30,7 @@ export { endOf, itemFor };
 import { pressOption } from './press-opt.ts';
 import { sameAs, sameKey, stampState } from './states.ts';
 import { stampStep } from './proc-steps.ts';
-import { chartsAscites, foldAlike, foldButtons, foldRepeat, keepsFor } from './pair-alike.ts';
+import { chartsAscites, foldAlike, foldButtons, foldRepeat, foldSliders, keepsFor } from './pair-alike.ts';
 import type { ChoiceRef } from '../../debug/audit/capture-fast-plan.ts';
 import { allInstrumentSlides, instrumentKey, takeScopes, type ScopeSlide } from './instruments.ts';
 
@@ -126,6 +126,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
     };
     const restOf = keepsFor(asks), kept = new Map<number, string>(), recent: { block: string; svg: string }[] = [];
     const keptButtons = new Map<number, string>(), foldedButtons = new Map<number, string[]>();
+    const keptSliders = new Map<number, string>(), foldedSliders = new Map<number, string[]>();
     const scopeBySlide = new Map<string, ScopeSlide[]>();
     for (const sc of scopes) { const list = scopeBySlide.get(sc.slide) ?? []; list.push(sc); scopeBySlide.set(sc.slide, list); }
     const takenScopes = new Set<string>();
@@ -222,6 +223,8 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
       }
       // (a compare button whose picture looks like another button's of its slide is kept as a mark of it, with a note on the one that prints: pair-alike.ts foldButtons)
       out = await foldButtons(asks, i, out, keptButtons, foldedButtons, on.took);
+      // (a slider's stop whose picture looks like a stop already kept is kept as a mark of it, with a note on the one that prints: pair-alike.ts foldSliders)
+      out = await foldSliders(asks, i, out, keptSliders, foldedSliders, on.took);
       // (a block's one picture that only repeats an earlier block's, the same picture with names it already has: kept as a mark of that figure, never printed twice)
       out = await foldRepeat(asks, i, out, recent);
       on.took(i, out);
