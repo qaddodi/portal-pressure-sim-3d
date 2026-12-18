@@ -16,6 +16,7 @@
  "lobule/voronoi | 1,035": "trial",
  "lobule/wedge | 10 mmHg": "guideline",
  "masld/surgery | 12 mmHg": "guideline",
+ "ncph/nrh-no-ph | 2,500": "trial",
  "ncph/relation | 5 mmHg": "curve",
  "outflow/relation | 2 kPa": "curve",
  "outflow/relation | 20 kPa": "curve",

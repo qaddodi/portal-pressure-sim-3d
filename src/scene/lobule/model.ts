@@ -7,6 +7,7 @@ import { ORIGIN_N, originFractions, oxygenSat } from '../lenses/blood-model.ts';
 import { TRACT_AREA, areaAt } from './growth.ts';
 import { liverOverflow } from '../disease/dew.ts';
 import { clamp } from '../../shared/num.ts';
+import { tractVenules } from './tract-venule.ts';
 
 const NI: Record<string, number> = Object.fromEntries((NODES as { id: string }[]).map((n, i) => [n.id, i]));
 const EI: Record<string, number> = Object.fromEntries((EDGES as { id: string }[]).map((e, i) => [e.id, i]));
@@ -238,18 +239,20 @@ export function sinusoidTargets(m: LobuleModel): SinusoidTargets {
     filt: clamp(lymph, 0, 6),
     prot: lymphProtein(m),
     hct: m.hct ?? HCT_HEALTHY,
-    ...inletOf(m, pu),
+    ...inletOf(pu),
   };
 }
 
 /** A focal dilatation's depth in PSVD (a share of the lumen at the bulge's centre). */
 const PSVD_BULGE = 0.3;
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+/** The tract the views frame (captions.ts framedTriad): a narrowed muscular one. */
+const FRAMED_TRACT = 3;
 
-/** The portal venule's inlet: it shows as the PSVD setting does; its lumen is the presinusoidal zone read as Poiseuille (radius ~ resistance^-1/4). */
-function inletOf(m: LobuleModel, pu: number): { inl: number; inr: number; inOpen: number } {
-  const rv = clamp(m.zone.pre ** -0.25, 0.25, 1);
-  return { inl: smooth(0.02, 0.3, pu), inr: lerp(1, rv, smooth(0.02, 0.5, pu)), inOpen: 1 };
+/** The portal venule's inlet: it shows as the PSVD setting does, and is the framed tract's venule (tract-venule.ts: the Lobule's and the Sinusoid's tract agree), a drawing choice. */
+function inletOf(pu: number): { inl: number; inr: number; inOpen: number } {
+  const t = tractVenules(pu)[FRAMED_TRACT]!;
+  return { inl: smooth(0.02, 0.3, pu), inr: t.lumen, inOpen: t.patency === 'obliterated' ? 0 : 1 };
 }
 
 /** Steps `cur` toward `goal` by an exponential ease (time constant tauMs), in place; returns true while any value is still moving.

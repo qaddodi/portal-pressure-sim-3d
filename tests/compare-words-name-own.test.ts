@@ -13,6 +13,7 @@ const TRUE_FOR_EVERY: Readonly<Record<string, string>> = {
   'kidney/carv-2': 'when to reduce or stop carvedilol: a rule, no reading',
   'meso-rex/flows': 'the readings of the button shown, then a comparison of all three',
   'treatment/terli-2': 'the regimen of terlipressin in a bleed, no reading',
+  'ncph/psvd-nodules-trichrome': 'names both livers and where the collagen lies in each',
   'treatment/schisto': 'carvedilol falls only as far as propranolol: true of both buttons',
   'where-resistance/doppler': 'names both cases and what each shows',
 };
