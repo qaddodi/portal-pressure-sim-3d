@@ -119,6 +119,19 @@ test('the walk draws a timeline\'s day 0 after the days done of its slide, and e
   }
 });
 
+test('the walk draws a slide\'s own compare button before the pressed ones (Carvedilol 3: drawn after a press the panel read 12 under "11")', async () => {
+  let groups = 0;
+  for (const d of await all()) {
+    const asks = figureAsks(d), order = walkOrder(asks);
+    asks.forEach((a, i) => {
+      if (!a.button?.own) return;
+      groups++;
+      for (let k = 0; k < asks.length; k++) if (asks[k]!.of === a.of && k !== i && asks[k]!.button && !asks[k]!.button!.own && asks[k]!.at.k !== 'rest') assert.ok(order.indexOf(i) < order.indexOf(k), `${d.id}/${a.of}: own button first`);
+    });
+  }
+  assert.ok(groups > 10, `${groups} button groups judged`);
+});
+
 // (15 Dec 2026, two-lesions Fig. 9: each step of the case runs three months, and every step's pair printed "a Day 0 · b 3 months later", the next step's the same as the last's. A talk never
 //  prints one pair of panel words for two timelines: a later step's start says which step it is, in the slide's own words: its kicker, its title's first clause, its title.)
 test('no talk prints the same pair of panel words for two timelines: a later step says which step it is', async () => {

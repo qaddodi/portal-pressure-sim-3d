@@ -75,13 +75,15 @@ export function withDays(d: Pick<Deck, 'id' | 'slides'>, asks: readonly FigureAs
 /** The order the walk draws `asks` in (their indexes), which is not always the order they print: a timeline's day 0 is drawn after the figures of its slide's days done. The snapshot host shows a slide's
  *  tiles at day 0 until its days are done, so a days-done picture taken after day 0 on the same slide found the cards still at their first readings and was refused as two values for one patient
  *  (Two lesions, clot and both: 14 Dec headless run); the capture itself takes the days done first and day 0 after (capture-fast-plan.ts lapseStartOf). */
-export function walkOrder(asks: readonly Pick<FigureAsk, 'of' | 'slide' | 'at'>[]): number[] {
+export function walkOrder(asks: readonly Pick<FigureAsk, 'of' | 'slide' | 'at' | 'button'>[]): number[] {
   const order: number[] = [];
   for (let i = 0; i < asks.length;) {
     let j = i;
     while (j < asks.length && asks[j]!.of === asks[i]!.of) j++;
     const block = Array.from({ length: j - i }, (_, k) => i + k);
-    order.push(...block.filter((k) => !isStart(asks[k]!)), ...block.filter((k) => isStart(asks[k]!)));
+    // (a slide's own button is drawn before the pressed ones: drawn after a press the engine settles a little off the slide's own state, Carvedilol 3 "12" under "11")
+    const early = block.filter((k) => !isStart(asks[k]!)), own = early.filter((k) => asks[k]!.button?.own);
+    order.push(...own, ...early.filter((k) => !own.includes(k)), ...block.filter((k) => isStart(asks[k]!)));
     i = j;
   }
   return order;
