@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
 import { TYPE } from '../src/ui/deck/notes-type.ts';
 import { LABS_PT } from '../src/ui/deck/notes-labs.ts';
-import { ARROW_GAP_MM, ARROW_PATH, ARROW_PT, ARROW_RATIO, COLUMN_MM, MEASURE_MM, PT, legendHTML, marksAsText, summaryTableHTML, summaryTableCSS } from '../src/ui/deck/notes-table.ts';
+import { ARROW_GAP_MM, ARROW_PATH, ARROW_PT, ARROW_RATIO, COLUMN_MM, LABEL_MAX_MM, MEASURE_MM, PT, legendHTML, marksAsText, summaryTableHTML, summaryTableCSS, tableCols, textMm } from '../src/ui/deck/notes-table.ts';
 import { readFileSync } from 'node:fs';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { TABLE_SLOT } from '../src/ui/deck/notes-labs.ts';
@@ -157,7 +157,7 @@ test('a summary table is as wide as its content needs: its columns hold their wi
     assert.equal(/class="pic( wide)? tbl"/.exec(html)![1] === ' wide', total > COLUMN_MM, `${id}: across both columns only when it does not fit one (${total.toFixed(1)} mm)`);
     // (each column's widest row, as the PDF's fonts set it: the heads in spaced capitals, the reference row's numbers bold, a row's name in the medium weight)
     const rows = [...html.matchAll(/<tr( class="[^"]*")?>([\s\S]*?)<\/tr>/g)];
-    const widest = cols.map(() => 0);
+    const widest = cols.map(() => 0), narrow = cols.map(() => 0);
     for (const [, cls, body] of rows) {
       const cells = [...body!.matchAll(/<(th|td)([^>]*)>([\s\S]*?)<\/\1>/g)];
       let j = 0;
@@ -172,14 +172,17 @@ test('a summary table is as wide as its content needs: its columns hold their wi
           : runs.reduce((a, r) => a + (/^[↑↓•○]+$/.test(r) ? markWidth(r) : realMm(r, cls === ' class="ref"' && tag === 'td' ? PT.ref : PT.cell, tag === 'th' ? 500 : cls === ' class="ref"' ? 600 : 400)), 0);
         // (a site's name over its rows, in small spaced capitals, stands in the row names' column too)
         const site = /<span class="th-site">([\s\S]*?)<\/span>/.exec(inner!)?.[1];
-        if (span === 1) widest[j] = Math.max(widest[j]!, w, site ? realMm(strip(site), PT.site, 600, 0.12, true) : 0);
+        // (a head wraps between its words: the column must hold its longest word, and is judged empty against the whole head)
+        const wn = head && cls !== ' class="tu"' ? Math.max(...t.split(/\s+/).map((x) => realMm(x, PT.head, 600, 0.12, true))) : w;
+        if (span === 1) { widest[j] = Math.max(widest[j]!, w, site ? realMm(strip(site), PT.site, 600, 0.12, true) : 0); narrow[j] = Math.max(narrow[j]!, wn, site ? realMm(strip(site), PT.site, 600, 0.12, true) : 0); }
         j += span;
       }
     }
     cols.forEach((c, j) => {
       const room = c - (j === 0 ? 3 : 2.4);
       // (the row names may wrap at their widest, LABEL_MAX_MM: their room is then full, never empty)
-      if (j > 0 || widest[0]! <= room) assert.ok(widest[j]! <= room + 0.3, `${id}: column ${j} holds ${widest[j]!.toFixed(1)} mm in ${room.toFixed(1)} mm`);
+      if (j > 0 || widest[0]! <= room) assert.ok(narrow[j]! <= room + 0.3, `${id}: column ${j} holds ${narrow[j]!.toFixed(1)} mm in ${room.toFixed(1)} mm`);
+      if (j === 0) assert.ok(room >= Math.min(widest[0]!, LABEL_MAX_MM) - 0.3, `${id}: the row names keep their room (${room.toFixed(1)} mm for a name ${widest[0]!.toFixed(1)} mm wide)`);
       assert.ok(Math.min(widest[j]!, room) / room >= 1 - 0.4, `${id}: column ${j} is ${Math.round(100 * (1 - widest[j]! / room))}% empty at its widest row`);
     });
   }
@@ -236,4 +239,22 @@ test('every arrow of a summary table, in a cell, beside its number and in its le
   assert.equal([...legend.matchAll(/class="ar (?:up|down) ar-s"/g)].length, 2);
   assert.match(legend, /a red <svg class="ar up ar-s ar-red"/);
   assert.match(css, /figure\.tbl \.ar\.ar-red \{ color: var\(--accent\); \}/);
+});
+
+// (18 Dec 2026, final notes review item 3, Gastric varices p13: six heads set whole, with the longest in one line, left the row names 23 mm of the 186; the notes under a name wrapped a word a line, the rows
+// stood taller than a sheet, the table did not fit across and went into one column at its planned widths, heads and cells overprinting.)
+test('a table of many wide heads keeps its row names their room: the heads wrap between words, the columns shrink to their longest word, the table stays across the measure', () => {
+  const cell = (kind: 'floor' | 'dir' | 'ref', text: string): never[] => [{ k: 'x', kind, text, arrow: 1, rate: null, eff: null, miss: '', sr: '' }] as never[];
+  const row = (title: string, text: string) => ({ title, head: 'Splenic vein', cells: cell('floor', text).concat(cell('floor', text), cell('dir', '1'), cell('dir', '1'), cell('dir', '1'), cell('dir', '1')) });
+  const m = {
+    rowHead: 'Patient', rows: [row('Splenic vein thrombosis', 'None'), row('EUS coils and cyanoacrylate', 'None')],
+    cols: [['gv', 'Fundal varix', 'mm'], ['varix', 'Esophageal varix', 'mm'], ['ppg', 'PPG · PSG', 'mmHg'], ['liver', 'Liver flow', '% of normal'], ['he', 'HE risk', 'index'], ['plt', 'Platelets', 'K/µL']]
+      .map(([k, label, unit]) => ({ k: k!, label: label!, unit })),
+  };
+  const w = tableCols(m, (c) => c.label);
+  const widest = Math.max(...m.rows.map((r) => textMm(r.title, PT.cell)));
+  assert.ok(w.label >= Math.min(LABEL_MAX_MM, widest) + 2.9, `the row names keep their width (${w.label.toFixed(1)} mm for a name ${widest.toFixed(1)} mm wide)`);
+  assert.ok(w.total <= MEASURE_MM + 0.05 && Math.abs(w.label + w.cols.reduce((a, x) => a + x, 0) - w.total) < 0.1, 'the columns add up to the table, never past the measure');
+  m.cols.forEach((c, j) => assert.ok(w.cols[j]! >= Math.max(...c.label.split(' ').map((x) => textMm(x, PT.head, 0.12, true))), `${c.label}: the column holds its longest head word`));
+  assert.match(summaryTableCSS('.S'), /thead tr:first-child th\.tr \{ white-space: normal;/, 'a head may wrap');
 });

@@ -5,6 +5,7 @@
 import type { FigureAsk } from './blocks.ts';
 import { figKey } from './group.ts';
 import { sameAs } from './states.ts';
+import { settingOf } from './setting.ts';
 import { slideOfKey } from './protocol.ts';
 import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 import { copiedOf } from '../../../decks/hp/copied-of.ts';
@@ -54,9 +55,21 @@ export function noteOf(start: string, end: string): string {
   return `The drawing looks the same from ${what ? lower(what) : 'the start'} to ${lower(end.trim())}.`;
 }
 
-/** The figure marked with the note its legend will say (figures.ts reads it back: `noteOfSvg`). */
-export function withNote(svg: string, note: string): string {
-  return svg.replace(/^<svg /, `<svg data-note="${note.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" `);
+const attrText = (t: string): string => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const unattr = (t: string): string => t.replace(/&lt;/g, '<').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+/** The figure marked with the note its legend will say (`noteOfSvg`), and the captions of the buttons it stands for (`foldedOf`): a group names its panel, not a button it does not print. */
+export function withNote(svg: string, note: string, folded: readonly string[] = []): string {
+  return svg.replace(/^<svg /, `<svg data-note="${attrText(note)}"${folded.length ? ` data-folded="${attrText(folded.join('|'))}"` : ''} `);
+}
+/** The captions of the buttons a printed figure stands for, beside its own. */
+export function foldedOf(svg: string): string[] {
+  const v = /\sdata-folded="([^"]*)"/.exec(svg.slice(0, 600))?.[1] ?? '';
+  return v ? unattr(v).split('|') : [];
+}
+/** What a group's legend says of a panel that stands for buttons that look alike and print no panel: "Panel a also stands for partial embolization, which looks the same." */
+export function panelNote(letter: string, folded: readonly string[]): string {
+  const ws = folded.map((l) => lower(l.trim())).filter(Boolean);
+  return ws.length ? `Panel ${letter} also stands for ${ws.length > 1 ? `${ws.slice(0, -1).join(', ')} and ${ws.at(-1)}` : ws[0]}, which look${ws.length > 1 ? '' : 's'} the same.` : '';
 }
 export function noteOfSvg(svg: string): string {
   const v = /\sdata-note="([^"]*)"/.exec(svg.slice(0, 400))?.[1] ?? '';
@@ -133,11 +146,35 @@ export async function foldButtons(
     if (asks[j]!.of !== a.of || !alikeNamed(await stats(earlier, svg), earlier, svg)) continue;
     const said = [...(folded.get(j) ?? [asks[j]!.label ?? '']), a.label ?? ''];
     folded.set(j, said);
-    const carried = noteOfSvg(earlier) ? earlier.replace(/^<svg data-note="[^"]*" /, '<svg ') : earlier;
-    const next = withNote(carried, noteAmong(said));
+    const carried = noteOfSvg(earlier) ? earlier.replace(/^<svg data-note="[^"]*"(?: data-folded="[^"]*")? /, '<svg ') : earlier;
+    const next = withNote(carried, noteAmong(said), said.slice(1));
     kept.set(j, next);
     took(j, next);
     return sameAs(asks[j]!.block, !!a.button.own);
+  }
+  kept.set(i, svg);
+  return svg;
+}
+
+/** What a walk hands over for slider stop `i`: its figure, or the mark of a stop already kept that it looks like (colours and names), that one noted with the words of the stops it stands for.
+ *  A slider whose stops draw one picture prints it once (Congestion Fig. 8). `kept`: the walk's stop figures by ask; `folded`: the words of the stops each stands for. */
+export async function foldSliders(
+  asks: readonly Pick<FigureAsk, 'block' | 'of' | 'at'>[], i: number, svg: string | null, kept: Map<number, string>, folded: Map<number, string[]>,
+  took: (i: number, svg: string | null) => void,
+  stats: (a: string, b: string) => Promise<PictureStats | null> = pictureStats,
+): Promise<string | null> {
+  const a = asks[i]!;
+  if (a.at.k !== 'slider' || !svg || !svg.startsWith('<svg') || svg.startsWith('<svg data-same')) return svg;
+  const say = (v: string): string => settingOf(v)?.value ?? '';
+  for (const [j, earlier] of kept) {
+    if (asks[j]!.of !== a.of || !alikeNamed(await stats(earlier, svg), earlier, svg, stopNumbers)) continue;
+    const said = [...(folded.get(j) ?? [say(earlier)]), say(svg)].filter(Boolean);
+    folded.set(j, said);
+    const carried = noteOfSvg(earlier) ? earlier.replace(/^<svg data-note="[^"]*"(?: data-folded="[^"]*")? /, '<svg ') : earlier;
+    const next = withNote(carried, noteAmong(said), said.slice(1));
+    kept.set(j, next);
+    took(j, next);
+    return sameAs(asks[j]!.block);
   }
   kept.set(i, svg);
   return svg;
@@ -156,10 +193,16 @@ export function nameNumbers(svg: string): number[] {
   return [...(at >= 0 ? label.slice(at + 2) : label).matchAll(/(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0]));
 }
 
+/** The numbers a slider figure's names print: what follows its label's last colon (the label opens with the stop's own words, whose fraction 1⁄4 is no name). */
+export function stopNumbers(svg: string): number[] {
+  const label = /\saria-label="([^"]*)"/.exec(svg.slice(0, 2000))?.[1] ?? '';
+  return [...label.slice(label.lastIndexOf(': ') + 1).matchAll(/(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0]));
+}
+
 /** Whether two buttons' pictures look alike (the colours) and their names print the same numbers; the numbers are those after the slide's words, which carry the button's own ("4 weeks on"). */
-export function alikeNamed(stats: PictureStats | null, a: string, b: string): boolean {
+export function alikeNamed(stats: PictureStats | null, a: string, b: string, numbers: (svg: string) => number[] = nameNumbers): boolean {
   if (!stats || stats.mean >= MEAN_MAX || stats.share >= SHARE_MAX) return false;
-  const x = nameNumbers(a), y = nameNumbers(b);
+  const x = numbers(a), y = numbers(b);
   return x.length === y.length && x.every((v, i) => Math.abs(v - y[i]!) < NUMBER_MOVE);
 }
 

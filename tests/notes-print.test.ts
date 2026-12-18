@@ -74,7 +74,8 @@ test('the cover carries the title, the objectives and the outline; each block it
   const html = handoutHTML(d, [{ hvpg: 11.6 }]);
   assert.ok(html.includes(`<h1>${d.title}</h1>`));
   for (const o of d.objectives) assert.ok(html.includes(o.replace(/"/g, '&quot;')), o);
-  for (const [q] of d.checks) assert.ok(html.includes(q.replace(/&/g, '&amp;').replace(/"/g, '&quot;')));
+  // (a question that reads the model carries tokens: its words up to the first one stand in the cover's quick check)
+  for (const [q] of d.checks) assert.ok(html.includes(q.split('{')[0]!.replace(/&/g, '&amp;').replace(/"/g, '&quot;')));
   assert.equal(minuteAt({ minutes: 20, slides: new Array(10) as never }, 5), 10);
   // (the notes carry the number in the title line and the slide's part of the talk in the small line over it; no minute: they are the learner's, owner 1 Dec "forget about 0 min")
   assert.match(part(html, 'full'), /<p class="kick">[^<·]*<\/p><h2><span class="hn n">1<\/span>/);

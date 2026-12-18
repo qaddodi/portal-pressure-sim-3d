@@ -208,8 +208,6 @@
   ],
   "src/decks/hp/data/hvpg.copied.ts": [
    "teaching | 5 and | 10 mmHg",
-   "teaching | atrial pressure | 19 mmHg",
-   "teaching | HVPG is | 1 mmHg",
    "teaching | within about | 2 mmHg",
    "teaching | hypertension. From | 10 mmHg",
    "teaching | From about | 12 mmHg",
@@ -221,8 +219,6 @@
    "teaching | less than | 12 mmHg",
    "trial | 19.8 against | 18.3 mmHg",
    "case | 5 and | 10 mmHg",
-   "teaching | atrial pressure | 19 mmHg",
-   "teaching | lesion HVPG | 1 mmHg",
    "teaching | 5 and | 10 mmHg",
    "case | HVPG of | 3 mmHg"
   ],
@@ -300,7 +296,7 @@
   "src/decks/hp/data/masld.copied.ts": [
    "teaching | LSM of | 27 kPa",
    "case | CSPH loses | 12%",
-   "teaching | HVPG is | 8 mmHg",
+   "case | HVPG is | 8 mmHg",
    "case | LSM of | 27 kPa",
    "teaching | can a | 12%",
    "case | line After | 1 year",
@@ -310,7 +306,6 @@
    "trial | year after | 12%"
   ],
   "src/decks/hp/data/meso-rex.copied.ts": [
-   "teaching | from about | 15 to 7 mmHg",
    "teaching | to about | 5 mmHg",
    "teaching | HVPG of | 2 mmHg",
    "model | graft by | 6 months",
@@ -335,7 +330,7 @@
    "case | LSM of | 6 kPa"
   ],
   "src/decks/hp/data/next-bleed.copied.ts": [
-   "teaching | falls from | 18 to 17 mmHg",
+   "case | falls from | 18 to 17 mmHg",
    "teaching | … a | 6%",
    "teaching | … and | 17 mmHg",
    "case | variceal bleed | 5 days",
@@ -717,7 +712,6 @@
    "teaching | the other | 16 mmHg",
    "teaching | HVPG of | 12 mmHg",
    "teaching | PPG of | 12 mmHg",
-   "case | HVPG of | 12 mmHg",
    "teaching | HVPG of | 12 mmHg"
   ],
   "src/decks/rw/copied/sites.ts": [
@@ -752,7 +746,7 @@
   ],
   "src/decks/rw/copied/ten-years.ts": [
    "teaching | 15 and | 25 kPa",
-   "teaching | ask LSM | 21 kPa",
+   "case | LSM of | 21 kPa",
    "teaching | From about | 12 mmHg"
   ],
   "src/decks/rw/copied/tipping.ts": [
@@ -816,7 +810,7 @@
    "teaching | value under | 73%"
   ],
   "src/decks/rw/copied/treatment.ts": [
-   "teaching | only from | 18 to 17.5 mmHg",
+   "case | only from | 18 to 17.5 mmHg",
    "teaching | of about | 3%",
    "trial | occurred in | 16%",
    "trial | 16% versus | 27%",
@@ -880,7 +874,6 @@
    "case | hemoglobin is | 7.5 g/dL"
   ],
   "src/decks/rw/copied/varices.ts": [
-   "teaching | falls from | 11.1 to 8.5 mmHg",
    "teaching | of about | 12 mmHg",
    "teaching | bleeding about | 5%",
    "teaching | varices and | 15%",

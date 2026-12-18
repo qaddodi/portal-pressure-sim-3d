@@ -32,7 +32,7 @@ export function dopplerFlow(n: DopNote): 'none' | 'still' | 'flow' {
  *  the talk's strips of this kind of vessel share (print-axis.ts); null: the strip fits its own signal. */
 export function build(n: DopNote, tool: Tool, w: number, pal: Palette | null, gpu: boolean, axis: StripAxis | null = null): { m: DopplerModel; frame: Frame } {
   const m = new DopplerModel({ probe: n.probe, gate: n.gate, params: n.params });
-  m.gpu = gpu; m.dpr = gpu ? PRINT_DPR : 1;
+  m.gpu = gpu; m.dpr = gpu ? PRINT_DPR : 1; m.trace = gpu;
   m.configure(tool);
   m.axis = axis;
   m.ovTop = TOP;

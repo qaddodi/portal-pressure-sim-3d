@@ -51,7 +51,7 @@ const TIPPING_DATA: CopiedDeck = {
    "No. Long-term primary antibiotic prophylaxis is not recommended after the first decompensating event (Baveno VIII 4.12, strong)."
   ],
   [
-   "A man with CSPH has an HVPG of 12 mmHg and no ascites. After a flare of hepatitis B his HVPG is 17 mmHg and he has ascites. What raised the HVPG?",
+   "Another man with CSPH has an HVPG of 12 mmHg and no ascites. After a flare of hepatitis B his HVPG is 17 mmHg and he has ascites. What raised the HVPG?",
    "Intrahepatic resistance. The flare added acute injury to a fibrotic liver, and the same portal inflow meeting a higher resistance gave a higher gradient."
   ]
  ],
@@ -81,7 +81,7 @@ const TIPPING_DATA: CopiedDeck = {
     + "The next slides cover what Baveno VIII names: a second liver injury, an infection and surgery, then the antibiotic question; each is shown on carvedilol, with a button for the same course without it. "
     + "Sources: Baveno VIII 3.15.",
    "ask": [
-    "What does an HVPG of 11 mmHg tell you about a man with no ascites?",
+    "What does an HVPG of 11 mmHg tell you about another man with no ascites?",
     "He has CSPH, so he is at risk of decompensation, but he is still compensated today."
    ],
    "caseQ": "He is compensated, with CSPH, on carvedilol. What can still tip him into decompensation?",

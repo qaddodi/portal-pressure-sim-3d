@@ -3,6 +3,7 @@ import type { ChartCtx } from '../Chart.tsx';
 import { measure } from '../measure.ts';
 import { look } from '../looks.ts';
 import { paperSize } from '../paper-ink.ts';
+import { paperOnce } from '../../text/tokens.ts';
 import type { Frame, Shape } from '../scene.ts';
 import { trialLayout, pressureLayout, trialWords, TONE } from './model.ts';
 import { trialPaperLayout, paperWords } from './paper.ts';
@@ -11,8 +12,9 @@ import { type TrialLayout, type Fit, type Trial, type TrialOpts, type TrialPress
 
 /** The HVPG scale with no trial under it (the Treatment slides' beta-blocker cards). */
 export function pressureFrame(p: TrialPressure, c: ChartCtx): Frame {
-  const L = pressureLayout(p, Math.max(160, c.w), c.type.sm, measure);
-  return frameOf(L, c, `HVPG ${p.to == null ? 'not measured' : `${p.to.toFixed(1)} mmHg`}${p.from == null ? '' : `, from ${p.from.toFixed(1)}`}`);
+  const L = pressureLayout(p, Math.max(160, c.w), c.type.sm, measure, false, !!c.paper);
+  const said = (v: number): string => paperOnce(v, !!c.paper, v.toFixed(1));
+  return frameOf(L, c, `HVPG ${p.to == null ? 'not measured' : `${said(p.to)} mmHg`}${p.from == null ? '' : `, from ${said(p.from)}`}`);
 }
 export function trialFrame(t: Trial, fit: Fit | null, c: ChartCtx, opts: TrialOpts = {}): Frame {
   // (on paper the card is a textbook table: no giant shares, no bars, no line about a slide's patient)

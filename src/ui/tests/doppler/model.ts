@@ -81,6 +81,9 @@ export function usualSpeed(g: Pick<Gauge, 'n0' | 'n1' | 'open'> | null): string 
 /** What a model reads in place of the live page's stores (the printed notes: a baked recording of a slide's own patient). */
 export interface DopplerSource { probe: string; gate: string | null; params: unknown }
 
+/** What the outline needs of a frame: the trace's place and size, its baseline row, the pixels a cm/s takes, the sweep's line numbers. */
+interface OutlineGeo { padL: number; padT: number; W: number; H: number; baseY: number; pxPerV: number; sgn: number; gf: number; k: number; cps: number; cNow: number; RW: number; dpr: number }
+
 export class DopplerModel {
   readonly rd: Any;
   /** Where the model reads the probe, the sample spot and the parameters when it is not the live page's (the printed notes give a baked recording its own). */
@@ -155,6 +158,8 @@ export class DopplerModel {
   dpr = 1;
   /** the trace's numbers for the frame just built (read by the picture under the shapes) */
   spec: SpectrumDraw | null = null;
+  /** The notes' print only: the spectrum's outline drawn as a thin clean line over the grain, as a sonographer's auto trace is (tests/doppler-print-strips.test.ts). The app never sets it. */
+  trace = false;
   private colA = new Float32Array(0);
   private colB = new Float32Array(0);
 
@@ -761,6 +766,8 @@ export class DopplerModel {
     const wfV = Math.max(1.2, 0.025 * scale), uK = 1 / (0.7 * scale);
     if (this.gpu) this.spec = this.lines(RW, RH, cps, cNow, { sgn, gf, k, scale, baseY, pxPerV, H, dpr, padL, padT, wfV, uK });
     else this.shapeLines(shapes, { W, H, padL, padT, yB, pxPerV, sgn, gf, k, scale, sweep, tNow, wfV, uK });
+    // the outline, on paper: one point to a CSS pixel from the line's own peak velocity (no jitter), a gap where the flow stops
+    if (this.trace && this.gpu && this.mode !== 'variance') this.outline(shapes, { padL, padT, W, H, baseY, pxPerV, sgn, gf, k, cps, cNow, RW, dpr });
     // baseline
     shapes.push({ k: 'line', x1: padL, y1: yB + 0.5, x2: padL + W, y2: yB + 0.5, pen: { color: white(0.8), w: 1 } });
     // the velocity scale on the right: a labelled tick every 1, 2, 5, 10, 20, 50... cm/s (the first that gives at most five a side), a half tick between
@@ -843,6 +850,21 @@ export class DopplerModel {
       noiseA: this.mode === 'spectrum' ? 1 : 0.3, wallBase: g.baseY * g.dpr, wallHalf: g.wfV * rPxPerV * 1.6, nBin: Math.max(1.5, RH / 200) * 2, nRun: Math.max(1, Math.round((1 + Math.max(1, g.dpr)) / 2)),
       colA: A, colB: B,
     };
+  }
+
+  /** The spectrum's outline as paths: where the band's top stands at each pixel column (`lineBand`'s peak P, jitter 0); a column with no flow ends a path. */
+  private outline(shapes: Shape[], g: OutlineGeo): void {
+    const BAND = { P: 0, L: 0, sigHi: 0, sigLo: 0 }, pen = { color: [1, 1, 1, 0.92] as Rgba, w: 1.25, cap: 'round' as const, join: 'round' as const };
+    let run: number[] = [];
+    const end = (): void => { if (run.length >= 4) shapes.push({ k: 'path', pts: run, pen }); run = []; };
+    const step = Math.max(1, Math.round(g.dpr));
+    for (let j = 0; j < g.RW; j += step) {
+      const v = this.velAt((g.cNow - (g.RW - 1 - j)) / g.cps, g.sgn, g.gf), av = Math.abs(v);
+      if (Number.isNaN(v) || av <= 0.3) { end(); continue; }
+      const P = lineBand(av, g.k, 0, BAND).P, y = Math.min(g.padT + g.H, Math.max(g.padT, g.padT + g.baseY - (v < 0 ? -1 : 1) * P * g.pxPerV));
+      run.push(g.padL + j / g.dpr, y);
+    }
+    end();
   }
 
   /** The spectrum laid from shapes, one 2 px line at a time: the stand-in where the GPU's own picture cannot be made (no WebGL2 on the chart drawer, or its program failed). */

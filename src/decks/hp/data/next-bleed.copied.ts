@@ -24,7 +24,7 @@ const DECK_DATA: CopiedDeck = {
    "An NSBB with EVL, carvedilol preferred over propranolol (Baveno VIII 4.8)."
   ],
   [
-   "After a bleed, on carvedilol the HVPG falls from 18 to 17 mmHg. Is that a response?",
+   "In another patient after a bleed, on carvedilol the HVPG falls from 18 to 17 mmHg. Is that a response?",
    "No. After a bleed the rule is {fact:nsbb.response.after-bleed}: a 6% fall is short of {fact:nsbb.response.secondary}, and 17 mmHg is still above 12."
   ],
   [
@@ -123,7 +123,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "EVL alone",
    "site": "sin",
    "title": "What does banding do to the portal pressure?",
-   "line": "EVL {fact:bleed.evl.interval} until eradication shrinks the varices to {varix}. The portal pressure behind them does not fall: the HVPG is {hvpg}.",
+   "line": "EVL {fact:bleed.evl.interval} until eradication shrinks the varices to {varix}. The portal pressure behind them does not fall: the HVPG is {hvpg}, up from {hvpg@after}.",
    "notes": "Each band ligates a variceal column, which necroses and sloughs over the next days. AASLD favors the 4-week interval, to let post-banding ulcers heal. "
      + "Obliterating the collateral removes a decompressing route for portal flow, so in this example the portal pressure rises slightly, though the evidence "
      + "for such a rise in patients is weak. Sources: AASLD 2024 statement 20.",

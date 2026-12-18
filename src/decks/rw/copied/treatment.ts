@@ -102,7 +102,7 @@ const TREATMENT_DATA: CopiedDeck = {
    "It also blocks α1 receptors, so it lowers both intrahepatic resistance and portal inflow."
   ],
   [
-   "On propranolol the heart rate falls from 80 to 58 bpm, but the HVPG only from 18 to 17.5 mmHg. Has the portal pressure responded?",
+   "In another patient on propranolol the heart rate falls from 80 to 58 bpm, but the HVPG only from 18 to 17.5 mmHg. Has the portal pressure responded?",
    "No. The heart rate shows the β1 blockade, not the portal response; a response needs {fact:nsbb.response}, and this is a fall of about 3%."
   ],
   [

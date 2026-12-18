@@ -19,11 +19,11 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    "No. The WHVP reflects the sinusoidal pressure, which falls because less portal blood reaches the sinusoids; the clot lies upstream of them, and the PPG rises."
   ],
   [
-   "The right atrial pressure rises from {ra@varices} to {ra@both} in a man with cirrhosis. What happens to the FHVP, and why does it matter?",
+   "With the portal vein clot in place, the right atrial pressure of a man with cirrhosis rises from {ra@varices} to {ra@both}. What happens to the FHVP, and why does it matter?",
    "It rises with the right atrium, and the WHVP follows. Every absolute pressure is higher, but the HVPG, a difference, does not show the congestion."
   ],
   [
-   "A man with cirrhosis has an HVPG of 4 mmHg and a PPG of 13 mmHg. Which two lesions do you look for?",
+   "Another man with cirrhosis has an HVPG of 4 mmHg and a PPG of 13 mmHg. Which two lesions do you look for?",
    "A portal vein clot, which raises the PPG, and a raised right atrial pressure, which in this patient lowers both gradients."
   ],
   [
