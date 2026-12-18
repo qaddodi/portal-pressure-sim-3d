@@ -230,7 +230,7 @@ export function SinusoidCaptions() {
     const refreshReadings = () => {
       const m = readModel(cel.lobule.inkContext()?.model), cm = m ? capOf(m) : null;
       for (const p of placed) {
-        const v = readingOf(p.key, cm, cel.sinus.porosity, cel.sinus.isPortrait, pUnit(), lensNow(), refNow());
+        const v = readingOf(p.key, cm, cel.sinus.porosity, cel.sinus.isPortrait, pUnit(), lensNow(), refNow(), cel.sinus.inletWords);
         if (v === null || v === p.value || !p.value) continue;
         p.value = v;
         const e = els.get(p.key);
@@ -245,7 +245,7 @@ export function SinusoidCaptions() {
       const fr = namesFree(cel.rig.targetRoom, { w: vp.w, h: vp.h }, useFootNote.getState().rect);
       return [vp.w, vp.h, wallsOf(useUi.getState().boxes).map((b) => `${b.x},${b.y},${b.w},${b.h}`).join(';'), cel.sinus.isPortrait,
         levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), [fr.l, fr.t, fr.r, fr.b].join(','), lookRef.current, st.explain, [...st.lit].join(' '),
-        Math.round(cel.sinus.porosity * 100), readingsSig(m ? capOf(m) : null, pUnit(), lensNow(), refNow())].join('|');
+        Math.round(cel.sinus.porosity * 100), readingsSig(m ? capOf(m) : null, pUnit(), lensNow(), refNow(), cel.sinus.inletWords)].join('|');
     };
     const view = () => { const { vp } = useUi.getState(); return { x0: 0, y0: figureTopNow(), x1: vp.w, y1: vp.h }; };
     const walls = () => wallsOf(useUi.getState().boxes).map((r) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }));

@@ -29,3 +29,20 @@ test('cell borders are tilted and bent lines: neighbours share them, and they si
     assert.ok(nx - x > 10 && nx - x < 40, `cell ${j} at depth ${v} is ${(nx - x).toFixed(1)} µm wide`);
   }
 });
+
+test('the portal venule\'s inlet: whole upstream, narrowed over the stenosis, closed with no lumen, opening to the sinusoid at the junction, the outer contour kept', async () => {
+  const { INLET, INLET_REST, inVenule, inletFlux, inletLumen, inletOuter } = await import('../src/scene/sinusoid/inlet.ts');
+  const h = 5, on = { inl: 1, inr: 0.4, inOpen: 1 }, shut = { inl: 1, inr: 0.4, inOpen: 0 };
+  assert.equal(inletLumen(-30, INLET_REST, h), h, 'nothing drawn: the sinusoid\'s own');
+  assert.ok(Math.abs(inletLumen(-120, on, h) - INLET.patent) < 1e-6, 'patent far upstream');
+  assert.ok(Math.abs(inletLumen(INLET.xN, on, h) - INLET.patent * 0.4) < 1e-6, 'narrowed to inr of itself');
+  assert.ok(inletLumen(INLET.xN, shut, h) < 1e-6, 'a closed inlet has no lumen');
+  assert.equal(inletLumen(INLET.xJ + 0.01, on, h), h); assert.ok(Math.abs(inletLumen(INLET.xJ - 0.01, on, h) - h) < 0.05, 'the funnel meets the sinusoid');
+  assert.ok(Math.abs(inletOuter(-120, on, h) - INLET.outer) < 1e-6 && Math.abs(inletOuter(-120, shut, h) - INLET.outer) < 1e-6, 'the outer contour is kept');
+  assert.ok(Math.abs(inletOuter(INLET.xJ, on, h) - (h + UM.endo)) < 1e-6, 'the wall tapers into the sinusoid\'s lining');
+  assert.ok(inVenule(-100, on) === 1 && inVenule(0, on) === 0);
+  // flux: half the draws pass a lumen half the sinusoid's, none a closed one, all downstream of the junction
+  const pass = (S: typeof on, x: number) => Array.from({ length: 100 }, (_, i) => inletFlux(x, S, h, (i + 0.5) / 100)).reduce((a, b) => a + b, 0) / 100;
+  assert.ok(pass(on, INLET.xN) < 0.6 && pass(on, INLET.xN) > 0.2, `narrowed ${pass(on, INLET.xN)}`);
+  assert.ok(pass(shut, INLET.xN) < 0.02, 'closed stops it'); assert.equal(pass(on, 0), 1);
+});

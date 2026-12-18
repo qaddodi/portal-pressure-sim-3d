@@ -77,3 +77,15 @@ test('states ease in and never jump; they land exactly', () => {
   assert.deepEqual(cur, { a: 1, b: 0 });
   assert.ok(t > 500 && t < 3000, `lands in ${t} ms`);
 });
+
+test('PSVD: the sinusoid dilates focally instead of narrowing, and the portal venule\'s inlet narrows by the engine\'s presinusoidal resistance', async () => {
+  const m = await model('healthy');
+  const psvd = { ...m, zone: { pre: 50, sin: 2.2, post: 1 }, psvdU: 1 } as LobuleModel;
+  const none = { ...psvd, psvdU: 0 } as LobuleModel;
+  assert.ok(sinusoidTargets(none).lum < 0.95, 'the sinusoidal factor alone still narrows the lumen (cirrhosis, the sinusoid slider)');
+  const t = sinusoidTargets(psvd);
+  assert.ok(t.lum >= 1, `PSVD lumen ${t.lum}`); assert.ok(t.pinch < 0, `a focal bulge, pinch ${t.pinch}`);
+  assert.ok(t.inl === 1 && Math.abs(t.inr! - 50 ** -0.25) < 1e-9 && t.inOpen === 1, `inlet ${t.inl} ${t.inr}`);
+  const h = sinusoidTargets(m);
+  assert.equal(h.inl, 0); assert.equal(h.pinch, 0.22 * m.act); assert.equal(h.inr, 1);
+});
