@@ -5,8 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
-import { valueText, plainText, paperWhole } from '../src/ui/text/tokens.ts';
-import { stationsWhole, noZeroChange, reversedInWords, lostDots, noDash } from '../src/ui/deck/figures/svg.ts';
+import { valueText, plainText, paperWhole, hasTenthsPair } from '../src/ui/text/tokens.ts';
+import { stationsWhole, noZeroChange, reversedInWords, lostDots, noDash, tenthsNames } from '../src/ui/deck/figures/svg.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 
 // (decimals no talk types beside mmHg, so a hit is the patient's reading printed with its decimal)
@@ -29,7 +29,10 @@ test('every talk\'s printed notes print every station whole', async () => {
   for (const id of ids) {
     const d = (await loadBuiltin(id))!;
     const html = handoutHTML(d, d.slides.map(() => fp));
-    for (const v of Object.values(STATIONS)) {
+    // (the wedged and the sinusoidal pressure a slide's line sets side by side keep a tenth each, 18 Dec: tokens.ts TENTHS_PAIR)
+    const pair = d.slides.some((x) => hasTenthsPair(x.line ?? ''));
+    for (const [k, v] of Object.entries(STATIONS)) {
+      if (pair && (k === 'whvp' || k === 'sin')) continue;
       const at = new RegExp(`(?<![\\d.])${v.toFixed(1).replace('.', '\\.')}(?:\\s|&nbsp;|\\u00a0)mmHg`).exec(html);
       if (at) bad.push(`${id}: ${html.slice(Math.max(0, at.index - 60), at.index + 12).replace(/<[^>]+>/g, '')}`);
     }
@@ -125,4 +128,21 @@ test('a change line prints its number rounded once from the raw change, never it
   assert.equal(said(stationsWhole([t('Sinusoids', 100), t('12.5', 100, '12'), t('mmHg', 100), t('+2.5 mmHg above healthy', 116, signedWhole(2.46))], true)),
     'Sinusoids | 12 | mmHg | +2 mmHg above healthy');
   assert.equal(said(stationsWhole([t('Splenic vein', 100), t('−2.5 mmHg below healthy', 116, signedWhole(-2.46))], true)), 'Splenic vein | −2 mmHg below healthy');
+});
+
+// (owner, 18 Dec 2026, on the HVPG "wedge in cirrhosis" page: "those should be decimal 18.something to show that they're different")
+test('the wedged and the sinusoidal pressure printed together keep a tenth each on paper, in the words and on the figure', async () => {
+  const line = 'so the WHVP, {whvp}, approximates the sinusoidal pressure, {sin}. The portal vein is {pv}.';
+  assert.equal(plainText(line, fp, () => null, 'paper'), 'so the WHVP, 19.6 mmHg, approximates the sinusoidal pressure, 21.8 mmHg. The portal vein is 24 mmHg.');
+  assert.equal(plainText('the WHVP is {whvp}', fp, () => null, 'paper'), 'the WHVP is 20 mmHg', 'alone it is whole');
+  assert.equal(plainText(line, fp, () => null), 'so the WHVP, 19.6 mmHg, approximates the sinusoidal pressure, 21.8 mmHg. The portal vein is 23.7 mmHg.', 'the app is unchanged');
+  const t = (text: string): Item => ({ k: 'text', text, x: 0, y: 0, w: 40, font: '500 12px Inter' }) as unknown as Item;
+  const sin = [t('Sinusoids'), t('18.2')], wedge = [t('WHVP'), t('18.3'), t('mmHg')], pv = [t('Portal venule'), t('19.4')];
+  assert.deepEqual([...tenthsNames([sin, wedge, pv])].sort(), [0, 1]);
+  assert.deepEqual([...tenthsNames([sin, pv])], [], 'one of the pair alone is whole');
+  // (the slide either side of a pair slide shows the same reading: its WHVP keeps the tenth with no Sinusoids name beside it, 18 Dec)
+  assert.deepEqual([...tenthsNames([wedge, pv], true)], [0]);
+  const { nearPair } = await import('../src/ui/deck/figures/in-app.ts');
+  const slides = [{ id: 'a', line: 'x' }, { id: 'b', line: 'the WHVP {whvp} and the {sin}' }, { id: 'c', line: 'y' }, { id: 'd', line: 'z' }];
+  assert.deepEqual(slides.map((x) => nearPair(slides, x.id)), [true, true, true, false]);
 });

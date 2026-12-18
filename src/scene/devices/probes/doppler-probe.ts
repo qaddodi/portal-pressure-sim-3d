@@ -161,6 +161,16 @@ const hMix = (h: number, v: number): number => Math.imul(h ^ (v | 0), 16777619) 
 const hStr = (v: string): number => { let h = 2166136261; for (let i = 0; i < v.length; i++) h = Math.imul(h ^ v.charCodeAt(i), 16777619); return h >>> 0; };
 /** b - a in -180 to 180. */
 const angTo = (a: number, b: number): number => ((((b - a) % 360) + 540) % 360) - 180;
+/** The place search's options, one shape for the live probe and `prepare`: fractions start as 0.5, so no field changes kind at the first real search. */
+function newOpt() {
+  const o = {
+    g: [0.5, 0.5], t: [0.5, 0.5], r: 0.5, away: false, w: 0.5, h: 0.5, cards: [] as readonly Box[], keep: 0.5, keepReach: 0.5, keepRev: false, keepK: 0.5,
+    sc: 0.5, avoid: [] as readonly Box[], busy: [] as number[][], ban: [] as string[], lock: false, slack: 0.5, k: 0.5,
+  };
+  o.g[0] = 0; o.g[1] = 0; o.t[0] = 0; o.t[1] = 0; o.r = 0; o.w = 0; o.h = 0; o.keep = 0; o.keepReach = 0;
+  o.keepK = 1; o.sc = 1; o.slack = 0; o.k = 1;
+  return o;
+}
 type Fit = ReturnType<typeof makeProbePose> & { side: number; rev: boolean; reach: number; ang: number; D: number; k: number; phi: number; headOff?: boolean; none?: boolean; box: Box };
 
 export class DopplerProbe {
@@ -205,7 +215,7 @@ export class DopplerProbe {
   private tgt = { ang: 0, d: 0, k: 1, ax: 0, r: 0, sw: 0 };
   private readonly mind = createProbeMind();
   private readonly fit = makeProbePose() as Fit;
-  private readonly opt = { g: [0, 0], t: [0, 0], r: 0, away: false, w: 0, h: 0, cards: [] as readonly Box[], keep: 0, keepReach: 0, keepRev: false, keepK: 1, sc: 1, avoid: [] as readonly Box[], busy: [] as number[][], ban: [] as string[], lock: false, slack: 0, k: 1 };
+  private readonly opt = newOpt();
   private side = 0; private reach = 0; private rev = false; private k = 1; private keyOn = false;
   private syncKey = 0; private searchAt = -1e9;
   /** the camera's last glide (ms), the cards' last change and their signature, and when the place first stood covered (-1: it does not) */
@@ -348,7 +358,7 @@ export class DopplerProbe {
   *prepare(env: ScreenEnv): Generator<void, void, void> {
     const g = gateOf('PV_TRUNK', 0.5, { p: new Vector3(), t: new Vector3(), r: 0 });
     if (!g) return;
-    let o: Record<string, unknown> | null = null;
+    const o = newOpt();
     // (the drawings' points are read in four steps, one run each: the engine compiles the loop for speed only after four runs, so the first real place read them at 3 to 4 ms a time, then 0.4)
     for (let run = 0; run < 4; run++) {
       if (run) yield;
@@ -357,13 +367,19 @@ export class DopplerProbe {
       try {
         this.gate3.copy(g.p);
         const B = basisAt(env, g.p, newBasis()), ts = toScreen(B, g.t.x, g.t.y, { x: 0, y: 0 }), tl = Math.hypot(ts.x, ts.y) || 1, size = env.size();
-        const busy = this.busyAround(env, B, 'PV_TRUNK', PROBE.GAP + PROBE.LEN + 140, []);
-        o = { ...this.opt, g: [B.ox, B.oy], t: [ts.x / tl, ts.y / tl], r: g.r * B.sc, away: false, w: size.w, h: size.h, cards: env.cards(), keep: 0, keepK: 1,
-          sc: B.sc / UNITS_PER_SCENE, avoid: [], busy, ban: [], lock: false, slack: SLACK };
+        o.busy = this.busyAround(env, B, 'PV_TRUNK', PROBE.GAP + PROBE.LEN + 140, []);
+        o.g[0] = B.ox; o.g[1] = B.oy; o.t[0] = ts.x / tl; o.t[1] = ts.y / tl; o.r = g.r * B.sc; o.w = size.w; o.h = size.h; o.cards = env.cards(); o.sc = B.sc / UNITS_PER_SCENE; o.slack = SLACK;
       } finally { this.gate3.copy(kept); }
     }
     // (three runs, a step each: the first real place is then the code's fourth)
-    for (let i = 0; i < 3; i++) { yield; fitPoseInto(makeProbePose(), o!); }
+    for (let i = 0; i < 3; i++) { yield; fitPoseInto(makeProbePose(), o); }
+    // (the drawing laid three times too while the probe is not out: written cold it was 2 to 3 ms)
+    for (let i = 0; i < 3; i++) {
+      yield;
+      if (this.on || this.has) return;
+      const B = basisAt(env, g.p, newBasis());
+      this.lay(this.frameFor(B, g.p, 0), { D: 40, r: 6, k: 1, phi: 0, out: 0 }, { ox: B.ox, oy: B.oy, ang: 0 });
+    }
   }
 
   /** Steps the probe toward what is asked (on a vessel, or away); true while it moves. `env`: the screen (the scene's); without it the probe keeps the 2D numbers at the figure's scale. `nowMs`: the clock. */

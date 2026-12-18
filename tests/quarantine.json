@@ -29,11 +29,5 @@
   "why": "Red at the integration tip 29062c26d/906afdf7a before the notes-table push (checked at origin): the hvpg check question now carries state tokens ({whvp@heart}, {ra@heart}) that the handout fills, but the test looks for the raw template in the printed notes. The test must fill the tokens the way the handout does; not traced further here.",
   "since": "2026-12-18",
   "expires": "2026-12-25"
- },
- "tests/frame-cost-walk.test.ts": {
-  "owner": "Frame cost thread, 18 Dec (after the nightly red thread)",
-  "why": "The background-made walk passes after 18 Dec's fixes (Doppler first place, Budd-Chiari clots, Lobule engine frame: docs/handoff/2026-12-18-0818-frame-cost-walk-causes.md). The not-run walk still fails on a different row each run: the cold first Doppler place (14 to 28 ms vs 22.9), camera: scene circuit on opening the Circuit (6.4 to 10.5 vs 6.1), and the camera total at a cirr-decomp frame (51 to 69 vs 47.6) from the ascites pool's hull re-laid 8 to 11 ms a frame while it fills. camera: scene shapes (15 to 24 vs 15.9) also fails without these changes. No ceiling raised.",
-  "since": "2026-12-18",
-  "expires": "2026-12-31"
  }
 }

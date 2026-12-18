@@ -239,6 +239,18 @@ export function stationsWhole(name: readonly Item[], pressure = false): Item[] {
   return out;
 }
 
+/** Set by the notes walk for the figure it is drawing: the slide stands beside a slide that sets the WHVP and the Sinusoids pressure together (in-app.ts nearPair). */
+export const paperWedge = { tenths: false };
+/** The names of a figure that print the wedged and the sinusoidal pressure together keep their tenths on paper (tokens.ts TENTHS_PAIR, owner 18 Dec: "decimal 18.something to show that they're
+ *  different"): the indexes of the "Sinusoids" and the "WHVP" names, both only when both carry a number to a tenth. */
+export function tenthsNames(names: readonly (readonly Item[])[], wedgeAlso = paperWedge.tenths): Set<number> {
+  const words = names.map((n) => n.map((i) => (isText(i) ? i.text : '')).join(' ')), tenth = /\d\.\d/;
+  const sin = words.findIndex((w) => /^\s*Sinusoids?\b/.test(w) && tenth.test(w)), wedge = words.findIndex((w) => /\bWHVP\b/.test(w) && tenth.test(w));
+  // (on a slide beside a pair slide the same reading keeps its tenth without the Sinusoids name: 18.1 on one figure, 18 on the next, was one reading printed two ways)
+  if (wedgeAlso) return new Set(words.flatMap((w, i) => (/\bWHVP\b/.test(w) && tenth.test(w) ? [i] : [])));
+  return sin >= 0 && wedge >= 0 ? new Set([sin, wedge]) : new Set();
+}
+
 /** The names of a figure that print a gradient beside both its stations (WHVP, FHVP, HVPG) print them so the page subtracts: the HVPG keeps its own rounding and the FHVP, the low station, takes
  *  the rounding difference (owner, 15 Dec, H3; the same rule as the words and the tables, tokens.ts paperNumber). Only whole numbers on paper, only when the three stand in one figure and are
  *  within the last digit of adding up; the digits are rewritten in place (a number that would change its length is left). */
@@ -391,7 +403,8 @@ export function figureSvg(f: FigureIn): string {
   const defs: string[] = [];
   const items = lostDots(figureItems(f.items, f.stage)), groups = nameGroups(items, f.stage), named = new Set(groups.flatMap((g) => g.of)), pressure = readsPressure(items);
   // (each name's letters set as words and its words as runs first, so every later rule reads words, never letters: wordRuns)
-  const shaped = groups.map((g) => reversedInWords(riseSigned(noZeroChange(noDash(stationsWhole(wordRuns(g.of.map((k) => items[k]!)), pressure))))));
+  const runs = groups.map((g) => wordRuns(g.of.map((k) => items[k]!))), tenths = tenthsNames(runs);
+  const shaped = runs.map((r, gi) => reversedInWords(riseSigned(noZeroChange(noDash(tenths.has(gi) ? r : stationsWhole(r, pressure))))));
   // (a figure that prints a gradient beside its two stations prints them so they subtract: the low station takes the rounding difference, tokens.ts PAPER_GRADIENT)
   lowStationsSubtract(shaped);
   const smallest = Math.min(...items.filter(isText).map((t) => fontParts(t.font)?.size ?? Infinity));

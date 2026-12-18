@@ -7,7 +7,7 @@
 // views are exactly the body's and the map's courses.
 import { N_TRACK, PIN_FALL, type CircuitCourse, COURSES, type Pin } from './course.ts';
 import { chordPointInto, peelAt, reverses } from './peel.ts';
-import { turnScenePt } from './map.ts';
+import { MAP_CENTRE, turnAngle, turnScenePt } from './map.ts';
 import { WHOLE_PIECES, wholeOf } from '../anatomy/placed-network.ts';
 import { SEGMENT_OF } from '../vessels/network.ts';
 
@@ -19,6 +19,15 @@ const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
  *  piece by piece, the placed splenic vein's first piece (spleen high, its chord 117 degrees from the map's, under the 120 degree cut) moved by the plain lerp while the two
  *  pieces it runs into turned in their chord frame, a kink at their shared ends through the change. */
 export function revOf(g: CircuitCourse, rr: number): boolean {
+  const held = REV.get(g);
+  if (held && held[0] === rr) return held[1];
+  const r = revOfNow(g, rr);
+  REV.set(g, [rr, r]);
+  return r;
+}
+/** Each course's last answer (at the turn it was asked): a frame of the change asked it three to five times a vessel, and the first frames of it cost 5 ms in node, cold. */
+const REV = new WeakMap<CircuitCourse, [number, boolean]>();
+function revOfNow(g: CircuitCourse, rr: number): boolean {
   const n = g.C.length;
   if (n <= 2) return false;
   const ids = chainOf(g.id), first = COURSES.get(ids[0]!) ?? g, last = COURSES.get(ids[ids.length - 1]!) ?? g;
@@ -74,9 +83,11 @@ export function needsTrack(g: CircuitCourse, rr: number): boolean { return !!g.p
  */
 export function morphInto(g: CircuitCourse, t: number, rr: number, m: Float32Array, base: Float32Array): boolean {
   const n = g.A.length, rev = revOf(g, rr);
+  // (the turn's cosine and sine once for the course, not for each of its 64 samples: the same sum turnScenePt makes)
+  const ang = turnAngle(rr), co = Math.cos(ang), si = Math.sin(ang), mx = MAP_CENTRE.x, my = MAP_CENTRE.y;
   for (let i = 0; i < n; i++) {
-    const A = g.A[i]!, C = g.C[i]!, w = peelAt(t, g.rank[i]!), c = turnScenePt(C.x, C.y, rr, TP);
-    const x = lerp(A.x, c[0], w), y = lerp(A.y, c[1], w), z = lerp(A.z, C.z, w);
+    const A = g.A[i]!, C = g.C[i]!, w = peelAt(t, g.rank[i]!), dx = C.x - mx, dy = C.y - my;
+    const x = lerp(A.x, mx + co * dx - si * dy, w), y = lerp(A.y, my + si * dx + co * dy, w), z = lerp(A.z, C.z, w);
     base[3 * i] = x; base[3 * i + 1] = y; base[3 * i + 2] = z;
     m[3 * i] = x; m[3 * i + 1] = y; m[3 * i + 2] = z;
   }

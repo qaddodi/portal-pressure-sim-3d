@@ -193,7 +193,8 @@ export class AscitesLayer {
     yield;
     let ymin = Infinity; for (const q of poly) ymin = Math.min(ymin, q[1]);
     const scratch = new HullLayout();
-    try { yield* scratch.laySteps(poly, (x) => Math.max(fluidBase(x, h), ymin)); } finally { scratch.dispose(); }
+    // (laid twice: the first lay runs cold and the first real one, in the frame after, still cost 10 ms in node against 1.5 once the engine had seen the code twice)
+    try { for (const lift of [0, 1]) yield* scratch.laySteps(poly, (x) => Math.max(fluidBase(x, h + lift), ymin)); } finally { scratch.dispose(); }
   }
   /** The pool was held back while `warmSteps` ran: it eases in over D_SMALL. */
   holdBack(): void { this.arrive = 0; this.apply(); }

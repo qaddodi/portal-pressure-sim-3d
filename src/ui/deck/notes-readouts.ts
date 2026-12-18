@@ -11,7 +11,7 @@ import { tileView, type TileView, type Fp as TileFp } from '../cards/tiles-2d.ts
 import { withResponse } from '../../decks/hp/derived-tiles.ts';
 import { NOT_MEASURABLE } from '../cuts.ts';
 import { readingName } from '../../decks/say/prose.ts';
-import { paperWholeKey, paperWhole, paperNumber } from '../text/tokens.ts';
+import { paperWholeKey, paperWhole, paperNumber, TENTHS_PAIR } from '../text/tokens.ts';
 import { fmt } from '../charts/fmt.ts';
 import { hvpgBesideStent, PSG } from '../cuts.ts';
 
@@ -136,9 +136,11 @@ export function readoutsOf(
   const resp = spec.resp ? withResponse(fp, from(spec.resp)) : fp;
   const keys = [...spec.keys, ...(spec.resp && !spec.keys.includes('hvpgFall') ? ['hvpgFall'] : [])].filter((k) => !LAB_READINGS.has(k) && !said.has(k));
   const rows: Readout[] = [];
+  // (the wedged and the sinusoidal pressure side by side keep their tenths: tokens.ts TENTHS_PAIR)
+  const pair = TENTHS_PAIR.every((k) => keys.includes(k));
   for (const k of keys) {
     const t = tileView(k, (resp ?? fp) as TileFp, { ref, key: spec.key.includes(k) });
-    const r = rowOf(t, wholeOf(t, (resp ?? fp) as TileFp, ref));
+    const r = rowOf(t, pair && TENTHS_PAIR.includes(k) ? null : wholeOf(t, (resp ?? fp) as TileFp, ref));
     if (!r) continue;
     // (with a stent in, the gradient is named the PSG on paper, as the words and the table name it: his pick, 14 Dec, "PSG once a stent is in")
     if (k === 'ppg' && hvpgBesideStent(resp ?? fp)) r.name = PSG.short;

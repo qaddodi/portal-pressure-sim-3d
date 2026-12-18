@@ -89,6 +89,15 @@ export function withRk(g: BufferGeometry): BufferGeometry {
   return out;
 }
 
+/** `out[lo..hi)` the way `t` from `A` to `B`: a small function of its own so the engine makes it fast on its first few calls (inside `reshapeLerp` a 60,000-float span ran 15 ms before it did). */
+export function lerpSpan(out: Float32Array, A: Float32Array, B: Float32Array, lo: number, hi: number, t: number): void {
+  for (let i = lo; i < hi; i++) out[i] = A[i]! + (B[i]! - A[i]!) * t;
+}
+/** Every 3 values of `out[lo..hi)` made a unit vector (a blended normal or tangent). */
+export function unitSpan(out: Float32Array, lo: number, hi: number): void {
+  for (let i = lo; i < hi; i += 3) { const x = out[i]!, y = out[i + 1]!, z = out[i + 2]!, l = Math.sqrt(x * x + y * y + z * z) || 1; out[i] = x / l; out[i + 1] = y / l; out[i + 2] = z / l; }
+}
+
 /** The attributes `reshape` and `reshapeLerp` write. */
 export const RESHAPE_ATTRIBUTES = ['position', 'normal', 'uv', 'tang', 'rk', 'rkc', 'nbr'] as const;
 /** A key frame of a vessel's shape: its reshape attributes and the course's length. */
@@ -346,8 +355,8 @@ export class VesselObject extends CelObject {
     }
     for (const sp of plan.spans) {
       const A = a.arrays.get(sp.name)!, B = b.arrays.get(sp.name)!, dst = geo.getAttribute(sp.name)!, out = dst.array as Float32Array;
-      for (let i = sp.lo; i < sp.hi; i++) out[i] = A[i]! + (B[i]! - A[i]!) * t;
-      if (sp.dir) for (let i = sp.lo; i < sp.hi; i += 3) { const l = Math.sqrt(out[i]! * out[i]! + out[i + 1]! * out[i + 1]! + out[i + 2]! * out[i + 2]!) || 1; out[i] = out[i]! / l; out[i + 1] = out[i + 1]! / l; out[i + 2] = out[i + 2]! / l; }
+      lerpSpan(out, A, B, sp.lo, sp.hi, t);
+      if (sp.dir) unitSpan(out, sp.lo, sp.hi);
       // only the stretch that was written goes to the GPU (three would upload the whole buffer, 7 of them per blended vessel per frame); the first blend after a new pair uploads the whole array once
       if (!this.lerpFull) (dst as BufferAttribute).addUpdateRange(sp.lo, sp.hi - sp.lo);
       dst.needsUpdate = true;

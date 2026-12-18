@@ -197,42 +197,14 @@ export class HullLayout {
       else { this.sl[2 * r] = NaN; this.sl[2 * r + 1] = NaN; }
     }
     this.slY0 = y0; this.slRows = rows; this.half = A0;
+    yield;
     const rd = A.ROW_DEPTHS, nd = rd.length;
-    let R = 0, hint = 0;
+    this.layR = 0; this.layHint = 0;
     for (let i = 0; i < COLS; i++) {
-      const dx = this.ex[i]! - this.sx[i]!, dy = this.ey[i]! - this.sy[i]!, L = Math.hypot(dx, dy);
-      const t5 = L > 0 ? Math.min(1, rd[nd - 1]! / L) : 1;
-      for (let j = 0; j < NT; j++) {
-        let t: number;
-        if (j < nd) t = L > 0 ? Math.min(1, rd[j]! / L) : 1;
-        else { const u = (j - (nd - 1)) / (NT - nd); t = t5 + (1 - t5) * (1 - (1 - u) * (1 - u)); }
-        if (j === NT - 1) t = 1;
-        const x = this.sx[i]! + dx * t, y = this.sy[i]! + dy * t, v = i * NT + j;
-        // the distance to the nearest wall point (2D). Only the distance: the slope (aG) is the round glass's, written for every vertex below (a direction away from the wall was worked
-        // out here and written, then always overwritten there; audit 10 Dec, 2.2). A segment whose nearer end in y is already farther than the best so far cannot win: skipped.
-        // (the nearest segment of the vertex before it is tried first: a vertex's neighbour is nearly always nearest the same stretch of wall, which makes `best` small at once, and a segment whose
-        //  bounding box lies farther than `best` is skipped without its distance; the minimum over the same segments, so the same number)
-        let best = Infinity, bk = hint;
-        if (hint > 0 && hint < n) { const d2 = segD2(wx, wy, hint, x, y); if (d2 < best) best = d2; }
-        for (let k = 1; k < n; k++) {
-          const ay = wy[k - 1]!, cy = wy[k]!, gap = y < ay && y < cy ? Math.min(ay, cy) - y : y > ay && y > cy ? y - Math.max(ay, cy) : 0;
-          if (gap * gap >= best) continue;
-          const ax0 = wx[k - 1]!, cx = wx[k]!, gx = x < ax0 && x < cx ? Math.min(ax0, cx) - x : x > ax0 && x > cx ? x - Math.max(ax0, cx) : 0;
-          if (gx * gx >= best) continue;
-          const d2 = segD2(wx, wy, k, x, y);
-          if (d2 < best) { best = d2; bk = k; }
-        }
-        hint = bk;
-        let d = Math.sqrt(best);
-        if (j === NT - 1 || i === 0 || i === NS) d = 0;
-        this.setVertex(v, x, y, Math.max(0, y - surfaceY(x)), d);
-        if (d > R) R = d;
-        // the back sheet repeats the front's 2D point; the lid takes the surface row (j = 0) at every depth step
-        this.copyVertex(v, v + SHEET);
-        if (j === 0) for (let k = 0; k < NK; k++) { const w = 2 * SHEET + i * NK + k; this.copyVertex(v, w); this.aD[w] = 0; }
-      }
-      if (i % 16 === 15) yield;
+      this.layColumn(i, n, surfaceY, rd, nd);
+      if (i % 4 === 3) yield;
     }
+    const R = this.layR;
     this.radius = R;
     yield;
     // the round glass: each vertex's share of the reach and its slope (scene units: per scene unit across x and up y), capped as the old profile's was (8 / R)
@@ -246,10 +218,47 @@ export class HullLayout {
       this.aE[v] = e; this.aG[v * 2] = gx; this.aG[v * 2 + 1] = gy;
       this.aE[v + SHEET] = e; this.aG[(v + SHEET) * 2] = gx; this.aG[(v + SHEET) * 2 + 1] = gy;
       if (v % NT === 0) { const i = v / NT; for (let k = 0; k < NK; k++) { const w = 2 * SHEET + i * NK + k; this.aE[w] = e; this.aG[w * 2] = gx; this.aG[w * 2 + 1] = gy; } }
+      if (v % (8 * NT) === 8 * NT - 1) yield;
     }
     this.geometry.setDrawRange(0, this.indexCount);
     for (const nm of ['position', 'aD', 'aW', 'aG', 'aE']) (this.geometry.getAttribute(nm) as BufferAttribute).needsUpdate = true;
     this.geometry.boundingSphere = null;
+  }
+  private layR = 0; private layHint = 0;
+  /** One column of `lay`'s vertices (a method of its own, not inside the generator: the engine made the loop fast after its fourth lay, 55, 14, 12 and 10 ms, now it is fast sooner). */
+  private layColumn(i: number, n: number, surfaceY: (x: number) => number, rd: readonly number[], nd: number): void {
+    const wx = this.wx, wy = this.wy;
+      const dx = this.ex[i]! - this.sx[i]!, dy = this.ey[i]! - this.sy[i]!, L = Math.hypot(dx, dy);
+      const t5 = L > 0 ? Math.min(1, rd[nd - 1]! / L) : 1;
+      for (let j = 0; j < NT; j++) {
+        let t: number;
+        if (j < nd) t = L > 0 ? Math.min(1, rd[j]! / L) : 1;
+        else { const u = (j - (nd - 1)) / (NT - nd); t = t5 + (1 - t5) * (1 - (1 - u) * (1 - u)); }
+        if (j === NT - 1) t = 1;
+        const x = this.sx[i]! + dx * t, y = this.sy[i]! + dy * t, v = i * NT + j;
+        // the distance to the nearest wall point (2D). Only the distance: the slope (aG) is the round glass's, written for every vertex below (a direction away from the wall was worked
+        // out here and written, then always overwritten there; audit 10 Dec, 2.2). A segment whose nearer end in y is already farther than the best so far cannot win: skipped.
+        // (the nearest segment of the vertex before it is tried first: a vertex's neighbour is nearly always nearest the same stretch of wall, which makes `best` small at once, and a segment whose
+        //  bounding box lies farther than `best` is skipped without its distance; the minimum over the same segments, so the same number)
+        let best = Infinity, bk = this.layHint;
+        if (this.layHint > 0 && this.layHint < n) { const d2 = segD2(wx, wy, this.layHint, x, y); if (d2 < best) best = d2; }
+        for (let k = 1; k < n; k++) {
+          const ay = wy[k - 1]!, cy = wy[k]!, gap = y < ay && y < cy ? Math.min(ay, cy) - y : y > ay && y > cy ? y - Math.max(ay, cy) : 0;
+          if (gap * gap >= best) continue;
+          const ax0 = wx[k - 1]!, cx = wx[k]!, gx = x < ax0 && x < cx ? Math.min(ax0, cx) - x : x > ax0 && x > cx ? x - Math.max(ax0, cx) : 0;
+          if (gx * gx >= best) continue;
+          const d2 = segD2(wx, wy, k, x, y);
+          if (d2 < best) { best = d2; bk = k; }
+        }
+        this.layHint = bk;
+        let d = Math.sqrt(best);
+        if (j === NT - 1 || i === 0 || i === NS) d = 0;
+        this.setVertex(v, x, y, Math.max(0, y - surfaceY(x)), d);
+        if (d > this.layR) this.layR = d;
+        // the back sheet repeats the front's 2D point; the lid takes the surface row (j = 0) at every depth step
+        this.copyVertex(v, v + SHEET);
+        if (j === 0) for (let k = 0; k < NK; k++) { const w = 2 * SHEET + i * NK + k; this.copyVertex(v, w); this.aD[w] = 0; }
+      }
   }
   // (aG is not written here: the round glass's pass at the end of lay writes it for every vertex, front, back and lid)
   private setVertex(v: number, x2: number, y2: number, d: number, w: number): void {

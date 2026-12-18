@@ -5,6 +5,7 @@ import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { CIRR, liverField, liverSurface } from '../disease/copied/liver-morph.js';
 import { x2d, x3, y2d, y3 } from '../frame2d.ts';
 import { noduleBumpAt, rimDomeAt, rimScale } from './liver-texture.ts';
+import { addFaceNormals, unitNormals } from './vertex-normals.ts';
 import { type PlaneMap, mapX, mapY, unmapX, unmapY } from './placed-map.ts';
 
 
@@ -15,6 +16,8 @@ export const NODULE_HEIGHT = 0.011;
 export const RIM_HEIGHT = 0.014;
 /** Vertices `warm` finds between two looks at the clock: 256 ran 4 to 8 ms past a 3 ms slice, cold. */
 const WARM_CHUNK = 32;
+/** Corners (3 a face) `rehearseNormals` lays between two looks at the clock. */
+const NORMAL_CHUNK = 3 * 1500;
 
 /** How much of a nodule's sideways push a vertex takes: 0 where its normal lies in the figure's plane (the rim), 1 where it faces the viewer (|n.z| from 0.3 to 0.75). */
 export function edgeFree(nz: number): number {
@@ -96,6 +99,22 @@ export class LiverShape {
       for (let e = Math.min(cnt, this.rehearsed + WARM_CHUNK); this.rehearsed < e; this.rehearsed++) this.put(pos, this.rehearsed, this.rehearsed * 3, 0.5, bump, rim);
       if (clock.nowReal() - t0 >= ms) break;
     }
+  }
+  private scratchN: Float32Array | null = null; private nrmDone = 0; private nrmFinished = false;
+  /** After `rehearse`: the normals' two loops on the same scratch shape, `ms` at a time, so the first scarred frame finds them hot. True once run through. */
+  rehearseNormals(idx: Uint16Array | Uint32Array, ms: number): boolean {
+    const pos = this.scratch;
+    if (this.nrmFinished) return true;
+    if (!pos || this.rehearsed < this.baked || this.baked < this.rest.length / 3) return false;
+    const nor = (this.scratchN ??= new Float32Array(pos.length)), t0 = clock.nowReal();
+    if (this.nrmDone === 0) nor.fill(0);
+    while (this.nrmDone < idx.length) {
+      const to = Math.min(idx.length, this.nrmDone + NORMAL_CHUNK);
+      addFaceNormals(pos, nor, idx, this.nrmDone, to); this.nrmDone = to;
+      if (clock.nowReal() - t0 >= ms) return false;
+    }
+    unitNormals(nor); this.nrmFinished = true;
+    return true;
   }
   /** Writes the shape for scarring `c` (0..1) into the position buffer; false when nothing changed (the caller recomputes normals only on true). */
   apply(c: number): boolean {

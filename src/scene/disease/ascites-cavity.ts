@@ -66,19 +66,27 @@ export function* gutEdgesSteps(rings: GutRings): Generator<void, { left: number[
     const y = TOP + i * DY; let l = Infinity, r = -Infinity;
     for (const ring of [rings.colon, rings.bowel]) { const s = span(ring, y); if (s) { l = Math.min(l, s[0]); r = Math.max(r, s[1]); } }
     gl.push(l); gr.push(r);
+    if (i % ROWS_PER_STEP === ROWS_PER_STEP - 1) yield;   // (cold, the whole row loop was 13 ms in node, a frame of the first pool)
   }
   const f0 = Math.round((GUT_FROM - TOP) / DY);
   for (let i = 0; i < f0; i++) { gl[i] = gl[f0]!; gr[i] = gr[f0]!; }
-  const smooth = (a: readonly number[]): number[] => a.map((_, i) => {
-    let w = 0, t = 0;
-    for (let j = 0; j < n; j++) { if (!Number.isFinite(a[j]!)) continue; const d = (j - i) * DY, k = Math.exp(-(d * d) / (2 * SIGMA * SIGMA)); w += k; t += k * a[j]!; }
-    return t / w;
-  });
+  function* smooth(a: readonly number[]): Generator<void, number[], void> {
+    const out: number[] = [];
+    for (let i = 0; i < n; i++) {
+      let w = 0, t = 0;
+      for (let j = 0; j < n; j++) { if (!Number.isFinite(a[j]!)) continue; const d = (j - i) * DY, k = Math.exp(-(d * d) / (2 * SIGMA * SIGMA)); w += k; t += k * a[j]!; }
+      out.push(t / w);
+      if (i % ROWS_PER_STEP === ROWS_PER_STEP - 1) yield;
+    }
+    return out;
+  }
   yield;
-  const left = smooth(gl);
+  const left = yield* smooth(gl);
   yield;
-  return { left, right: smooth(gr) };
+  return { left, right: yield* smooth(gr) };
 }
+/** Rows of the gut's edge (and of its smoothing) made between two looks at the clock. */
+const ROWS_PER_STEP = 24;
 
 /** The cavity's outline for a bulge step (0..68) as a polygon in 2D units: top left corner, down the left wall, the floor, up the right wall, top right corner (the same order as 2D's outline: landmarks.ts drops the two corners for the flank line). */
 const ease = (t: number): number => { const c = Math.min(1, Math.max(0, t)); return 1 - Math.cos((Math.PI / 2) * c); };
