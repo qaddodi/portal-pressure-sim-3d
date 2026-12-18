@@ -6,7 +6,7 @@
 //   2. "Preemptive TIPS", never "early TIPS" (Baveno VIII's word).
 //   3. A keyed reading is on screen: a tile, the percent-fall tile, or a reading the slide's instrument prints itself (the ladder's stations and brackets, the monitor's lines).
 //   4. Change arrows compare one patient: a `delta` slide has the same patient, or the healthy reference, or is on SAME_PATIENT_EXCEPT with the words that name the comparison.
-//   5. Every slide has a line (a ladder or a table without one asked the viewer to read it unaided).
+//   5. Every slide has a line (a ladder or a table without one asked the viewer to read it unaided), except the slides on NO_LINE, where he took it out (Sites 11, 17 Dec).
 //   6. An LSM under 25 kPa is not CSPH on its own: a sentence that prints the LSM and says CSPH also says likely, indeterminate, not certain, or rules (Baveno VIII 1.16,
 //      7.19; his 3 Dec ruling: 20 to 25 kPa is "CSPH likely").
 //   7. Typed model numbers the review found stay out (44% buffer-off flow, 13%/19% HVPG falls): the words read them from the model.
@@ -92,9 +92,13 @@ test('change arrows compare one patient, the healthy reference, or a comparison 
   assert.deepEqual(bad, []);
 });
 
-test('every slide has a line', () => {
+/** Slides that say no line, on his word: the line is gone and the picture is the slide. */
+const NO_LINE: Readonly<Record<string, string>> = {
+  'sites/ladders': 'his 17 Dec 2026 ruling (ed1cc8580): the two-line "Read each ladder..." sentence over the six graphs went ("a poor choice of words", "give all the graphs more room"); its point opens the notes and the question\'s answer carries the rest',
+};
+test('every slide has a line, but the ones he took it from', () => {
   const bad: string[] = [];
-  for (const d of decks) for (const s of d.slides as Slide[]) if (typeof s.line !== 'string' || !s.line.trim()) bad.push(`${d.id}/${s.id}`);
+  for (const d of decks) for (const s of d.slides as Slide[]) if ((typeof s.line !== 'string' || !s.line.trim()) && !NO_LINE[`${d.id}/${s.id}`]) bad.push(`${d.id}/${s.id}`);
   assert.deepEqual(bad, []);
 });
 

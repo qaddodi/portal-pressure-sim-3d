@@ -4,6 +4,7 @@
 //     lives days needs), and the state it gives must print a different number on the slide (its words, its tiles, its instrument's readings) than the slide's own; an instrument that draws
 //     the model's flows and pressures (a Doppler, a flow chart, a profile) may show it in the flows instead;
 //   a what-if slider must do the same at one end of its range at least;
+//   a unit row or a stain row (the lobule drawn another way) is the figure's own change: its buttons must name different units or stains;
 //   a lens row must switch between real lenses, and an instrument row (a Doppler gate, a scope option) between different settings.
 // A button whose effect is only drawn on the figure (the fenestrae opening, the jet's place along the stent) names the parameter the figure draws in FIGURE_ONLY, and that parameter must change.
 // PENDING lists the controls known to show nothing yet, each with what it waits on; one that starts working must be taken off the list.
@@ -114,9 +115,16 @@ export async function checkDecks(ids: readonly string[]): Promise<Seen[]> {
           assert.ok(new Set(units.map((o) => o.unit)).size === units.length, `${where}: two unit buttons draw the same unit`);
           seen.push({ where, what: `unit: ${units.map((o) => o.unit).join(' / ')}` });
         }
+        // (a stain row, 17 Dec 2026, fff11bd11: the lobule stained another way is the figure's own change too; the model is left alone, and the buttons must name different stains)
+        const stains = opts.filter((o) => o.how === 'stain');
+        if (stains.length) {
+          for (const o of stains) assert.ok(typeof o.stain === 'string' && o.stain.length > 0, `${where}/${o.label}: a stain button names its stain`);
+          assert.ok(new Set(stains.map((o) => o.stain)).size === stains.length, `${where}: two stain buttons draw the same stain`);
+          seen.push({ where, what: `stain: ${stains.map((o) => o.stain).join(' / ')}` });
+        }
         const stepI = stepOf(s) as Replay['step'];
         const replay = i > 0 ? replayOf(stepI, res[i - 1], changesAction(opts)) : undefined;
-        for (const o of opts.filter((x: CompareOpt) => x.how !== 'lens' && x.how !== 'unit' && !x.gate && !x.tool && !x.own)) {
+        for (const o of opts.filter((x: CompareOpt) => x.how !== 'lens' && x.how !== 'unit' && x.how !== 'stain' && !x.gate && !x.tool && !x.own)) {
           const j = o.slide ? slides.findIndex((x) => x.id === o.slide) : i;
           const got = await variantStateOf(nodeSeq, new Map(), { slideKey: where, ...(replay && o.how === 'params' ? { replay } : {}) }, o, own, res[j]);
           judge(o.label, got?.state?.fp as Fp | undefined, got?.state?.params);

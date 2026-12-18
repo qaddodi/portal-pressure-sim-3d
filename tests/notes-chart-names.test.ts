@@ -78,8 +78,12 @@ export function ringsOnFloor(svg: string, W: number): string[] {
 /** Tinted rounded grounds left in a picture: a filled, rounded rect as wide as the picture and 24 px tall or more (a card's plate, or a plot's own panel). The paper has none (design lead, C1). */
 export function grounds(svg: string, W: number): string[] {
   const out: string[] = [];
-  for (const m of svg.matchAll(/<rect ([^>]*?)\/>/g)) {
-    const a = m[1]!, fill = str(a, 'fill');
+  // (a rect inside a group is a part of the plot, as onThePage reads it since f30f69c4e, 18 Dec: a flow bar, a zone band, the sinusoid's tissue bands are drawn inside their clip and are the data; the card's plate and a plot's panel stand outside any group)
+  let open = 0;
+  for (const m of svg.matchAll(/<g [^>]*>|<\/g>|<rect ([^>]*?)\/>/g)) {
+    if (m[1] === undefined) { open += m[0].startsWith('</') ? -1 : 1; continue; }
+    if (open > 0) continue;
+    const a = m[1], fill = str(a, 'fill');
     // (a plane's zone tint is data, named by its key: only the card's plate and a plot's panel are grounds)
     if (/data-zone=/.test(a)) continue;
     const round = num(a, 'rx') > 0 && num(a, 'x') <= 0.5 && num(a, 'width') >= W - 1 && num(a, 'height') >= 24;
