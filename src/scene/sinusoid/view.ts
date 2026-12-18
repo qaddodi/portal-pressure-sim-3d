@@ -19,12 +19,13 @@ import { washProgress } from '../lobule/wash.ts';
 import { type InkContext } from '../lobule/ink.ts';
 import { rng } from '../lobule/geometry.ts';
 import { type Pore, SEED, SLOT, UM, cellEdge, nucAt, poreAt, poreOpenness } from './layout.ts';
+import { type InletState, INLET, INLET_REST } from './inlet.ts';
 import { type NameGeom, type NamePlacement, type NamesInput, layoutNames } from './names.ts';
 import { endsFor, framePoint, planePoint, xkFor } from './portrait.ts';
 import { createGeom, createTraffic } from './traffic.copied.js';
 import { createPalette } from './palette.copied.js';
 import { ALBUMIN_TOKENS } from './legend.ts';
-import { type CellColours, coloursCells, sinusoidCellSources, sinusoidLumen } from './lens.ts';
+import { type CellColours, coloursCells, inletLumen, sinusoidCellSources, sinusoidLumen } from './lens.ts';
 import { shownLens } from '../lenses/in-view.ts';
 import { LensFade } from '../lenses/fade.ts';
 import type { LensId } from '../lenses/model.ts';
@@ -44,8 +45,8 @@ const REACH = 130;
 
 export interface SinusoidViewOptions { look?: LookId; phone?: boolean; flowMode?: FlowMarkMode }
 
-interface Cur { por: number; col: number; bm: number; mv: number; act: number; lum: number; pinch: number; v: number; filt: number; prot: number; hct: number }
-const REST: Cur = { por: 1, col: 0, bm: 0, mv: 1, act: 0, lum: 1, pinch: 0, v: 1, filt: 1, prot: 1, hct: HCT_HEALTHY };
+interface Cur extends InletState { por: number; col: number; bm: number; mv: number; act: number; lum: number; pinch: number; v: number; filt: number; prot: number; hct: number }
+const REST: Cur = { por: 1, col: 0, bm: 0, mv: 1, act: 0, lum: 1, pinch: 0, v: 1, filt: 1, prot: 1, hct: HCT_HEALTHY, ...INLET_REST };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
@@ -172,7 +173,14 @@ export class SinusoidView {
   /** Targets from the model (sinusoidTargets of the lobule's model, the shown, steady numbers). They ease in. `live` is the blood's
    *  speed at this beat (bloodSpeed of a bloodBeat): the traffic runs at it, so the blood pulses with the heart while nothing else
    *  shakes; without it the blood runs at the shown mean (a held moment, a patient with no beat). */
-  setTargets(t: SinusoidTargets, live?: number): void { Object.assign(this.goal, t, { hct: t.hct ?? HCT_HEALTHY }); this.runGoal.v = live ?? t.v; this.dirty = true; }
+  setTargets(t: SinusoidTargets, live?: number): void { Object.assign(this.goal, INLET_REST, t, { hct: t.hct ?? HCT_HEALTHY }); this.applyTract(); this.runGoal.v = live ?? t.v; this.dirty = true; }
+  /** The selected tract's venule state, when the Lobule says it: spared shows it whole, obliterated closed, narrowed or null the model's own. */
+  setTract(state: 'spared' | 'narrowed' | 'obliterated' | null): void { this.tract = state; this.applyTract(); this.dirty = true; }
+  private tract: 'spared' | 'narrowed' | 'obliterated' | null = null;
+  private applyTract(): void {
+    const g = this.goal;
+    if (this.tract === 'spared') { g.inl = 1; g.inr = 1; g.inOpen = 1; } else if (this.tract === 'obliterated') { g.inl = 1; g.inOpen = 0; }
+  }
   snapTargets(t: SinusoidTargets, live?: number): void { this.setTargets(t, live); Object.assign(this.cur, this.goal); this.run.v = this.runGoal.v; }
   /** The lens, look, model and reference the lumen's colour comes from (the 2D sinusoid is coloured by the pressure of its sinusoids, P2). */
   setInk(ctx: InkContext, lens: LensId = ctx.lens): void { this.ink.ctx = ctx; this.ink.lens = lens; this.model.P2 = ctx.model.P2; this.model.lyProt = ctx.model.lyProt; this.dirty = true; }
@@ -183,6 +191,9 @@ export class SinusoidView {
 
   private readonly fade = new LensFade();
   private readonly lumen = { now: [0, 0, 0] as Rgb, from: [0, 0, 0] as Rgb, goal: [0, 0, 0] as Rgb, lens: null as LensId | null };
+  /** The inlet's blood colour, eased across a lens change as the lumen's is. */
+  private readonly inletBlood = { now: [0, 0, 0] as Rgb, from: [0, 0, 0] as Rgb, goal: [0, 0, 0] as Rgb };
+  get inletColour(): Rgb { return this.inletBlood.now; }
   /** The red cells' sources before the change and now (null: their own red); a cell eases from the one's colour to the other's with the fade. */
   private cellFrom: ReturnType<typeof sinusoidCellSources> = null;
   private cellTo: ReturnType<typeof sinusoidCellSources> = null;
@@ -200,6 +211,7 @@ export class SinusoidView {
     if (shown !== L.lens) {
       const first = L.lens == null;
       L.from[0] = L.now[0]; L.from[1] = L.now[1]; L.from[2] = L.now[2];
+      this.inletBlood.from = [...this.inletBlood.now] as Rgb;
       this.cellFrom = first ? null : this.cellTo;
       this.fade.start(now, first);   // (Reduce Motion keeps the fade: a lens change is a fade, not travel, a11y/motion.ts)
       L.lens = shown;
@@ -207,7 +219,8 @@ export class SinusoidView {
     sinusoidLumen(c, shown, L.goal);
     this.cellTo = coloursCells(shown) ? sinusoidCellSources(c, shown) : null;
     const k = this.fade.step(now);
-    for (let i = 0; i < 3; i++) L.now[i] = lerp(L.from[i]!, L.goal[i]!, k);
+    inletLumen(c, shown, this.inletBlood.goal);
+    for (let i = 0; i < 3; i++) { L.now[i] = lerp(L.from[i]!, L.goal[i]!, k); this.inletBlood.now[i] = lerp(this.inletBlood.from[i]!, this.inletBlood.goal[i]!, k); }
     if (!this.fade.moving) this.cellFrom = null;
     return this.fade.moving;
   }
@@ -327,7 +340,7 @@ export class SinusoidView {
       // (2D's layouts: wide, the space of Disse is named in the upper plate and the hepatocyte in the lower, beside the lymph (disseR, hepR); tall, Disse is on the left (y > 0) and the hepatocyte in the right plate with the stellate cell)
       fen: at(pore(10), -(g.wallIn(10) - UM.endo / 2)), disse: at(24, (this.portrait ? 1 : -1) * (g.wallIn(24) + g.disseW(24) * 0.5)),
       hep: at(8, (this.portrait ? -1 : 1) * (g.hepIn(8) + UM.hep * 0.7)), hsc: at(geo.xs, -(g.wallIn(geo.xs) + g.disseW(geo.xs) * 0.5 + 0.8)),
-      kup: at(geo.xk, g.halfW(geo.xk) - 2), lymph: at(-VIS + 6, g.hepIn(-VIS) + 1.2), canaliculus: at(cellEdge(1, SEED.plateUp), -(g.hepIn(0) + UM.hep / 2)),
+      inlet: at(INLET.xN, 0), kup: at(geo.xk, g.halfW(geo.xk) - 2), lymph: at(-VIS + 6, g.hepIn(-VIS) + 1.2), canaliculus: at(cellEdge(1, SEED.plateUp), -(g.hepIn(0) + UM.hep / 2)),
     };
     const p = P[name] ?? at(0, 0);
     out[0] = p[0]; out[1] = p[1]; out[2] = p[2];
@@ -347,6 +360,11 @@ export class SinusoidView {
   colours(dark: boolean): Record<string, unknown> { return this.pal.palette(dark); }
   /** How much each end's name shows now. */
   get endShownNow(): readonly [number, number] { return this.endShown; }
+  /** What the portal venule's inlet is called while it is drawn (its state as the targets have it), null when it is not. */
+  get inletWords(): string | null {
+    const g = this.goal;
+    return g.inl < 0.5 ? null : g.inOpen < 0.5 ? 'Obliterated portal venule' : g.inr < 0.8 ? 'Narrowed portal venule' : 'Open portal venule';
+  }
   /** How open the lining's fenestrae are now (0 to 1, eased): the Fenestrae name reads it as "16% open". */
   get porosity(): number { return this.cur.por; }
   /** The widths and places the names stand on (2D's halfW, wallIn, hepIn, disseW and the fixed cells), as the shader draws them now. */

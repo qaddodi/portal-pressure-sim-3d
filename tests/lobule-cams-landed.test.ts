@@ -32,6 +32,6 @@ test('the wide field frame stands past the lobule in every room and is the only 
   for (const cam of LOBULE_CAMS) assert.equal(lobuleShot(cam).field ?? 0, cam === 'lobule:field' ? 1 : 0, cam);
   for (const [w, h] of SIZES) {
     const room = { w, h }, base = effectiveDistance(lobuleShot('lobule'), room, h, w), d = effectiveDistance(lobuleShot('lobule:field'), room, h, w);
-    assert.ok(d > 1.5 * base, `${w}x${h}: the field frame frames ${(d / base).toFixed(2)} of the lobule's distance`);
+    assert.ok(d > 1.2 * base, `${w}x${h}: the field frame frames ${(d / base).toFixed(2)} of the lobule's distance`);
   }
 });

@@ -117,7 +117,7 @@ test('the Lobule and the Sinusoid: under every lens the three stations print the
 test('every view that prints a station number reads the lens through the one rule', () => {
   const src = (f: string) => readFileSync(f, 'utf8');
   assert.ok(src('src/scene/lobule/LobuleCaptions.tsx').includes('pUnit(), lensNow(), refNow())'));
-  assert.ok(src('src/scene/sinusoid/SinusoidCaptions.tsx').includes('isPortrait, pUnit(), lensNow(), refNow())'));
+  assert.ok(src('src/scene/sinusoid/SinusoidCaptions.tsx').includes('isPortrait, pUnit(), lensNow(), refNow(), cel.sinus.inletWords)'));
   assert.match(src('src/scene/circuit/CircuitCaptions.tsx'), /dropAt\(/);
   assert.match(src('src/scene/circuit/CircuitCaptions.tsx'), /heatAt\(/);
 });

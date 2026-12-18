@@ -11,7 +11,7 @@ import type { NameKey } from './names.ts';
 /** The class a caption wears (2D: caption(key, cls) with the ends' `'sv-region sv-region-sin sv-end'`, every other `sv-region sv-region-<key>`). */
 export const regionClass = (key: NameKey): string => (key === 'in' || key === 'out' ? 'sv-region sv-region-sin sv-end' : `sv-region sv-region-${key}`);
 /** The names that are in sentence case (the readings' names): 2D's stylesheet rule, listed here only for the tests that hold the layer to it. */
-export const SENTENCE_KEYS: readonly NameKey[] = ['in', 'out', 'sin', 'fen', 'lymph'];
+export const SENTENCE_KEYS: readonly NameKey[] = ['in', 'out', 'sin', 'fen', 'lymph', 'inlet'];
 /** The accessory names (cells, bands, protein): they rank under the pressures on screen (app-03-layouts.css) and on paper (`data-rank`, names-dom.ts QUIET_PT). */
 export const QUIET_KEYS: readonly NameKey[] = ['hsc', 'hep', 'kup', 'bc', 'disse', 'alb'];
 

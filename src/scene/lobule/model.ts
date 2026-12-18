@@ -208,16 +208,22 @@ export interface SinusoidTargets {
   /** plasma filtered into Disse, × healthy */ filt: number;
   /** the lymph's protein 0..1 */ prot: number;
   /** the hematocrit, which the red cells in the lumen are counted from (absent: healthy's, HCT_HEALTHY) */ hct?: number;
+  /** the portal venule's inlet (sinusoid/inlet.ts): how much of it shows, its lumen against whole and how open it is (absent: not drawn, whole, open) */
+  inl?: number; inr?: number; inOpen?: number;
 }
 
 /** A portal-venule disease (PSVD, schistosomiasis) with a sinusoid the model leaves healthy: no source sets its pores or lymph, so the Sinusoid prints neither as a number. */
 export const sinusoidUnsettled = (m: { psvdU?: number; fibPre?: number; fibSin?: number; septU?: number; sigma?: number }): boolean =>
   (m.psvdU ?? 0) > 0 || ((m.fibPre ?? 0) >= 0.5 && (m.fibSin ?? 1) < 0.2 && (m.septU ?? 1) === 0 && (m.sigma ?? 1) <= 0.15);
 
+/** The same from a patient's parameters (the fluid card has no lobule model): no cirrhosis means a healthy wall (sigma 0.1). */
+export const paramsUnsettled = (params: unknown): boolean => { const t = tissueOf(params, 0); return sinusoidUnsettled({ ...t, sigma: 0.1 }); };
+
 /** Targets for the sinusoid view's drawing, from a lobule model (the 2D sinusoidTargets). */
 export function sinusoidTargets(m: LobuleModel): SinusoidTargets {
   const por = clamp(1 - (m.sigma - 0.15) / 0.45, 0, 1);
   const cap = clamp(Math.max(m.fibSin, 1 - por), 0, 1);
+  const pu = clamp(m.psvdU ?? 0, 0, 1);
   const lymph = (m.lymph ?? 0.6) / (m.lymph0 || 0.6);   // (2D: ?? , so a lymph of exactly 0 stays 0, never the healthy 0.6)
   return {
     por,
@@ -225,13 +231,25 @@ export function sinusoidTargets(m: LobuleModel): SinusoidTargets {
     bm: smooth(0.12, 0.7, cap),
     mv: 1 - 0.75 * smooth(0.1, 0.85, cap),
     act: m.act,
-    lum: m.zone.sin ** -0.12 * (1 + 0.5 * m.congU),
-    pinch: 0.22 * m.act,
+    // PSVD dilates the sinusoids patchily (EASL's non-zonal dilatation), it does not narrow them: the sinusoidal factor stops narrowing the lumen and a focal bulge opens at the stellate cell's place
+    lum: lerp(m.zone.sin ** -0.12, 1, pu) * (1 + 0.5 * m.congU),
+    pinch: 0.22 * m.act - PSVD_BULGE * pu,
     v: bloodSpeed(m.flow, m.rev.sin, m.zone.sin),
     filt: clamp(lymph, 0, 6),
     prot: lymphProtein(m),
     hct: m.hct ?? HCT_HEALTHY,
+    ...inletOf(m, pu),
   };
+}
+
+/** A focal dilatation's depth in PSVD (a share of the lumen at the bulge's centre). */
+const PSVD_BULGE = 0.3;
+const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+/** The portal venule's inlet: it shows as the PSVD setting does; its lumen is the presinusoidal zone read as Poiseuille (radius ~ resistance^-1/4). */
+function inletOf(m: LobuleModel, pu: number): { inl: number; inr: number; inOpen: number } {
+  const rv = clamp(m.zone.pre ** -0.25, 0.25, 1);
+  return { inl: smooth(0.02, 0.3, pu), inr: lerp(1, rv, smooth(0.02, 0.5, pu)), inOpen: 1 };
 }
 
 /** Steps `cur` toward `goal` by an exponential ease (time constant tauMs), in place; returns true while any value is still moving.

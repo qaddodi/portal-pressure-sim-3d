@@ -526,9 +526,9 @@ button.finding { cursor: pointer; }
 /* The readings (the lumen's and the ends' pressures, the fenestrae's open share, the lymph) are set as the lobule's and the anatomy's:
    the name in sentence case, the number large beneath it; only the cells' and the bands' names stay in small capitals, as organs are
    named (Mohammad, 2 Nov 2026, label mocks: "keep the same similar large numbers, but make the text better visible"). */
-.sv-region:is(.sv-region-sin, .sv-region-fen, .sv-region-lymph) { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: calc(var(--t-lab) * var(--label-scale, 1)); gap: 0; }
+.sv-region:is(.sv-region-sin, .sv-region-fen, .sv-region-lymph, .sv-region-inlet) { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: calc(var(--t-lab) * var(--label-scale, 1)); gap: 0; }
 .sv-region-sin { color: var(--text-2); }
-.sv-region:is(.sv-region-sin, .sv-region-fen, .sv-region-lymph) > span:first-child { opacity: 1; }
+.sv-region:is(.sv-region-sin, .sv-region-fen, .sv-region-lymph, .sv-region-inlet) > span:first-child { opacity: 1; }
 .sv-region.sv-region-sin .v b { font-size: calc(var(--t-read) * var(--label-scale, 1)); font-weight: 600; line-height: 1.1; margin-right: 0; }
 .sv-region:is(.sv-region-fen, .sv-region-lymph) .v { font-size: calc(var(--t-cap) * var(--label-scale, 1)); font-weight: 500; color: var(--text-3); opacity: 1; }
 .sv-region:is(.sv-region-fen, .sv-region-lymph) .v b { font-size: calc(var(--t-name) * var(--label-scale, 1)); font-weight: 600; color: var(--text); margin-right: 2px; }

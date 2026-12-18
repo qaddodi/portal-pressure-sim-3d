@@ -8,12 +8,13 @@ import { type Pore, CELL, KUP_HALF, SEED, UM, calloutPore, canaliculusAt, cellAt
 import { placeFenDisse } from './fen-place.copied.js';
 import { calloutOf } from './legend.ts';
 import { KUP_REACH, bordersHit, circlesHit, structuresOf, toPx } from './structures.ts';
+import { INLET } from './inlet.ts';
 import { clamp } from '../../shared/num.ts';
 
 /** The sinusoid's lymph is the liver's own (the lobule's "Hepatic lymph"), not the whole body's lymph formed that the Fluid balance card totals.
  *  The short form stands only where no clean place holds the full one. */
 export const LYMPH_NAME = 'Hepatic lymph', LYMPH_SHORT = 'Lymph';
-export type NameKey = 'in' | 'out' | 'sin' | 'fen' | 'hsc' | 'disse' | 'lymph' | 'hep' | 'kup' | 'bc' | 'alb';
+export type NameKey = 'in' | 'out' | 'sin' | 'fen' | 'hsc' | 'disse' | 'lymph' | 'hep' | 'kup' | 'bc' | 'alb' | 'inlet';
 
 /** The one line a tap on a name adds (2D: SV_NOTE), and what each name is called in a slide's terms (SV_TARGET: `sinusoid:<target>`). */
 export const SV_NOTE: Readonly<Partial<Record<NameKey, string>>> = {
@@ -22,9 +23,10 @@ export const SV_NOTE: Readonly<Partial<Record<NameKey, string>>> = {
   sin: 'blood from the portal tract and the hepatic artery mixes here', in: 'blood arrives from the portal venule', out: 'blood leaves to the central vein',
   bc: 'sealed channel between hepatocytes: bile drains to the portal tract, against the blood',
   alb: 'albumin: the main protein of plasma, it holds water in the vessel',
+  inlet: 'the last portal venule before the sinusoids: the pressures are the model\'s two points, not a measurement inside the narrowed vessel',
 };
 export const SV_TARGET: Readonly<Partial<Record<NameKey, string>>> = {
-  bc: 'canaliculus', fen: 'fenestrae', hsc: 'stellate', kup: 'kupffer', hep: 'hepatocyte', sin: 'lumen', in: 'in', out: 'out', alb: 'protein',
+  bc: 'canaliculus', fen: 'fenestrae', hsc: 'stellate', kup: 'kupffer', hep: 'hepatocyte', sin: 'lumen', in: 'in', out: 'out', alb: 'protein', inlet: 'inlet',
 };
 export const END_NAMES = ['Portal venule', 'Central vein'] as const;
 /** The name a tap on a part of the plane takes, as 2D's slides call it: `sinusoid:<target>` (disse, lymph keep their own names). */
@@ -53,7 +55,7 @@ export interface NamesInput {
   /** The stellate cell's state (0 quiescent .. 1 activated). */
   act: number;
   /** The readings, as 2D writes them ("22.4~mmHg"; "16%~open"; "0.5~L/day· Protein 91%"). Empty before the model is in. */
-  text: { inValue: string; outValue: string; sin: string; fen: string; lymph: string; lymphTall: string };
+  text: { inValue: string; outValue: string; sin: string; fen: string; lymph: string; lymphTall: string; inlet?: { name: string; value: string } | null };
   /** The terms a slide lights now (`sinusoid:canaliculus` names a canaliculus on a tall screen). */
   lit?: ReadonlySet<string>;
   /** A name's size in px: its capitals and its readings, as the label layer sets them. */
@@ -238,7 +240,7 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
    *  whatever stands on them, then the Sinusoid, then the terms the slide lights, then the lymph (a reading), the key callout (Protein), and the rest in the order 2D keeps them. A name
    *  dropped is fully off the
    *  layer (it fades out as any name does that has gone), its leader with it; every room with a place for all of them is unchanged. */
-  const ORDER: readonly NameKey[] = ['lymph', 'alb', 'fen', 'hep', 'hsc', 'disse', 'kup', 'bc'];
+  const ORDER: readonly NameKey[] = ['inlet', 'lymph', 'alb', 'fen', 'hep', 'hsc', 'disse', 'kup', 'bc'];
   const rankOf = (n: NamePlacement): number => (n.end ? 0 : n.key === 'sin' ? 1 : inp.lit?.has(targetOf(n.key)) ? 2 : 3 + Math.max(0, ORDER.indexOf(n.key)));
   const giveWay = (list: NamePlacement[]): NamePlacement[] => {
     const over = (a: NamePlacement, b: NamePlacement): boolean => (
@@ -375,6 +377,7 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
     x = clamp(g.xs, pick(0.3), pick(0.62));
     leader(region('hsc', stellate ? 'Activated\nstellate cell' : 'Stellate\ncell', '', x, -midTall(x)), g.xs, -(disX(g.xs) + 0.6));
     region('sin', 'Sinusoid', m.sin, pick(0.42), 0);
+    if (m.inlet) { const xi = clamp(INLET.xN, pick(0.02), pick(0.5)); leader(region('inlet', m.inlet.name, m.inlet.value, xi, -midTall(xi)), INLET.xN, -(INLET.outer - 0.6)); }
     region('hep', 'Hepatocyte', '', pick(0.92), -midTall(pick(0.92)));
     x = pick(0.08);
     leader(region('disse', 'Space of\nDisse', '', x, midTall(x)), x, disX(x));
@@ -422,6 +425,8 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
   // cell's name, of the Space of Disse's and of the callout's own line (fen-place.js)
   const hs = region('hsc', stellate ? 'Activated stellate cell' : 'Stellate cell', '', g.xs, -(g.hepIn(g.xs) + 1 + QUIET_AIR), { side: -1 });
   leader(hs, g.xs, -(disX(g.xs) + 0.6));
+  // the portal venule's inlet, named above its wall where it narrows, a short leader down to the wall
+  if (m.inlet) leader(region('inlet', m.inlet.name, m.inlet.value, INLET.xN - 4, -(INLET.outer + 1 + QUIET_AIR), { side: -1 }), INLET.xN, -(INLET.outer - 0.6));
   const fp = 16 / k, hsHalf = hs.w / 2 / k, hsx = hs.x, hshalf = half(hs);
   const fenR = (xp: number, dx: number) => region('fen', 'Fenestrae', m.fen, xp + dx, -(g.hepIn(xp) + 1), { side: -1 });
   const disseR = (x: number) => { const R = region('disse', 'Space of Disse', '', x, -(g.hepIn(x) + 1 + QUIET_AIR), { side: -1 }); leader(R, x, -disX(x)); return R; };

@@ -29,6 +29,13 @@ export function sinusoidLumen(c: InkContext, lens: LensId, out: Rgb): Rgb {
   return inkAt({ ...c, lens: shown, fibSin: 0 }, 'sin', NODE_W, out);
 }
 
+/** The inlet's blood colour (sRGB 0..1, into `out`): the portal venule's own under the lens, so the colour steps down across the inlet to the sinusoid's. */
+export function inletLumen(c: InkContext, lens: LensId, out: Rgb): Rgb {
+  const shown = shownLens('sinusoid', lens);
+  if (shown === 'pressure') return samplerFor(c.look, 'pressure').at(c.model.P1, out);
+  return inkAt({ ...c, lens: shown, fibSin: 0 }, 'pv', 0, out);
+}
+
 /** The sources' colours and their cumulative shares for the red cells, or null when the lens leaves them red. `cum[i]` is the share of sources 0..i (the last is 1). */
 export function sinusoidCellSources(c: InkContext, lens: LensId): { cols: readonly Rgb[]; cum: number[] } | null {
   const shown = shownLens('sinusoid', lens);

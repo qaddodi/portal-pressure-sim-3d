@@ -1,8 +1,9 @@
 // What the fluid balance card reads from the 3D engine (2D: tool-fluid.js pin(fp) / update(fr) / paintForces). Pure: the card hands in the slide's fingerprint, the live frame and the patient's params.
 import { fluidDay, fluidOf, pinnedForces, sinusoidForces, type Fluid, type Forces } from './model.ts';
 import { clock } from '../../../clock/frame.ts';
+import { paramsUnsettled } from '../../../scene/lobule/model.ts';
 
-export interface FluidParams { albumin?: number; cirrhosis?: number; fenestrae?: number; diuretics?: unknown }
+export interface FluidParams { albumin?: number; cirrhosis?: number; fenestrae?: number; diuretics?: unknown; fibrosis?: unknown; psvd?: number }
 /** `gen` counts the engine's replacements of the model (a patient, a restore), `jump` marks the frame the model jumped on (engine protocol): nothing eased may blend across either. */
 export interface FluidFrameLike { P?: ArrayLike<number>; Pf?: ArrayLike<number>; metrics?: any; gen?: number; jump?: boolean }
 
@@ -76,9 +77,12 @@ export class FluidLook {
   }
 }
 
-/** The caveat shows on a slide whose patient is on diuretics, or whose compare buttons give them, or that asks for it (set once for the slide, so the card keeps its size). */
-export const wantsCaveat = (o: { caveat?: boolean }, params: FluidParams | null | undefined, compare?: { params?: FluidParams }[] | null): boolean =>
-  !!(o.caveat || params?.diuretics || compare?.some((c) => c?.params?.diuretics));
+/** The caveat shows on a slide whose patient is on diuretics or has a portal-venule disease in a healthy-walled sinusoid (no source gives its lymph rate),
+ *  or whose compare buttons give either, or that asks for it (set once for the slide, so the card keeps its size). */
+export const wantsCaveat = (o: { caveat?: boolean }, params: FluidParams | null | undefined, compare?: { params?: FluidParams }[] | null): boolean => {
+  const model = (p: FluidParams | null | undefined): boolean => !!p && (!!p.diuretics || paramsUnsettled(p));
+  return !!o.caveat || model(params) || !!compare?.some((c) => model(c?.params));
+};
 
 /** What the card draws, at the precision it draws it: the forces to a tenth of a mmHg (σ to a hundredth), the balance to the mL/day it prints. Two settled inputs with one key look the same, so
  *  the card is built again only when this changes (a live card used to be built on every engine frame: the words alone cost 5 to 10 ms of each, and the clock never went idle; 10 Dec 2026). */

@@ -108,3 +108,19 @@ test('a leader ends in 2D\'s ringed dot on the part it names: the layer draws on
   assert.doesNotMatch(src, /className = 'lb-anchor'/, 'no ring at the leader\'s end (it read as a white circle on the Kupffer cell, Mohammad 20 Nov)');
   assert.match(src, /p\.leader \? \[p\.leader\.x2, p\.leader\.y2\]/, 'the dot is the leader\'s end: the ride carries it, the leader is drawn to it');
 });
+
+test('the portal venule\'s inlet is named once with the model\'s drop, wide and tall, and not at all while it is not drawn', () => {
+  for (const [W, H] of [[1440, 900], [390, 844]] as const) {
+    const v = new SinusoidView(createShared());
+    v.setVisible(true); v.snapTargets({ ...targets(), inl: 1, inr: 0.38, inOpen: 1 }); v.update(0);
+    v.setPortrait(W < H * 0.95);
+    const free = { l: 12, t: 90, r: W - 12, b: H - 80 }, k = restScale(W < H * 0.95 ? free.r - free.l : free.b - free.t), C: [number, number] = [(free.l + free.r) / 2, (free.t + free.b) / 2];
+    const proj = (x: number, y: number): [number, number] => { const f: [number, number, number] = [0, 0, 0]; framePoint(x, y, U, W < H * 0.95 ? PORTRAIT_ANGLE : 0, f); return [C[0] + (f[0] / U) * k, C[1] - (f[1] / U) * k]; };
+    const placed = buildSinusoidNames({ view: v, proj, vp: { w: W, h: H }, measure, stage: { w: W, h: H }, free, insTop: 70, model: MODEL, explain: null });
+    const n = placed.filter((p) => p.key === 'inlet');
+    assert.equal(n.length, 1, `${W}x${H}: placed ${placed.map((p) => p.key)}`);
+    assert.equal(n[0]!.name, 'Narrowed portal venule'); assert.equal(n[0]!.value, 'Drop across the inlet|7.0~mmHg');
+    v.snapTargets({ ...targets(), inl: 1, inr: 0.38, inOpen: 0 }); assert.equal(v.inletWords, 'Obliterated portal venule');
+    v.snapTargets(targets()); assert.equal(v.inletWords, null);
+  }
+});

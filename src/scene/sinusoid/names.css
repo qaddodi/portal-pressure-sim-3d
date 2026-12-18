@@ -29,4 +29,9 @@
 .sv-layer .sv-region-alb { color: var(--albumin-ink); font-weight: 600; }
 .sv-layer .sv-mark { display: inline-block; flex: none; width: var(--mark-px, 8px); height: var(--mark-px, 8px); margin-right: 5px; vertical-align: 0.04em; border-radius: 50%;
   background: var(--key-fill, var(--albumin)); box-shadow: inset 0 0 0 1px var(--key-edge, var(--sv-gl-albumin-edge)); -webkit-text-stroke: 0; }
+
+/* The portal venule's inlet (inlet.ts): its name quiet like the other parts', the drop across it a reading beneath, figures in fixed slots (the number moves with the pulse) */
+.sv-layer .sv-region-inlet { color: var(--text-2); }
+.sv-layer .sv-region-inlet .v { font-variant-numeric: tabular-nums; color: var(--text-3); }
+.sv-layer .sv-region-inlet .v b { font-size: calc(var(--t-name) * var(--label-scale, 1)); color: var(--text); }
 }

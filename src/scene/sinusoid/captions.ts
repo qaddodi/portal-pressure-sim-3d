@@ -18,6 +18,8 @@ export const capOf = (m: CapModel): CapModel => ({ P1: m.P1, P2: m.P2, P3: m.P3,
 export interface CapView {
   names(inp: Omit<NamesInput, 'g' | 'act' | 'portrait'>): NamePlacement[];
   readonly porosity: number;
+  /** What the portal venule's inlet is called while it is drawn (sinusoid/view.ts), null when it is not. */
+  readonly inletWords: string | null;
 }
 export interface CapCtx {
   view: CapView;
@@ -54,9 +56,9 @@ const NOT_ESTABLISHED = '—~not established';
 /** The readings, as 2D writes them (`value~unit`).
  *  `pUnit`: the three pressures say mmHg wherever the lens key in force does not (labels/unit-rule.ts pressureSays;
  *  2 Dec: bare numbers under the velocity lens read as cm/s). */
-export function readings(m: CapModel | null, porosity: number, pUnit = false, lens: MicroLens = 'pressure', ref: ArrayLike<number> | null = null): NamesInput['text'] {
+export function readings(m: CapModel | null, porosity: number, pUnit = false, lens: MicroLens = 'pressure', ref: ArrayLike<number> | null = null, inlet: string | null = null): NamesInput['text'] {
   const pct = m?.unsettled ? NOT_ESTABLISHED : `${Math.round(Math.min(1, Math.max(0, porosity)) * 100)}%~open`;
-  if (!m) return { inValue: '?', outValue: '?', sin: '?', fen: pct, lymph: '?', lymphTall: '?' };
+  if (!m) return { inValue: '?', outValue: '?', sin: '?', fen: pct, lymph: '?', lymphTall: '?', inlet: null };
   // (the lymph's protein is a share of the plasma's, and says so: Mohammad, 14 Dec 2026, H5 item 21, "45% of plasma", beside words that say the fluid "carries little protein".
   // The printed notes set it as a station is, the word over its reading: "Protein", then "45% of plasma" (regionTree's `word|figure~unit` line). The screen keeps "Protein 45%"
   // for now: the portrait phone's lymph slot in the plate holds no wider a caption (label-keepout.test.ts, iPhone SE); design lead, 14 Dec 2026: the screen follows once that slot is re-placed)
@@ -65,18 +67,23 @@ export function readings(m: CapModel | null, porosity: number, pUnit = false, le
   // (each end and the sinusoid print the quantity the lens names: the pressure, the drop across the bed, the pressure above healthy, the saturation or the bed's flow; Mohammad, 4 Dec, M4/M5)
   const r = (at: MicroAt) => microText(at, lens, m, ref, pUnit, '~');
   const ly = m.unsettled ? NOT_ESTABLISHED : paper ? `${lym} · ${prot}` : `${lym} · ${screenProt}`;
-  return { inValue: r('P1'), outValue: r('P3'), sin: r('P2'), fen: pct, lymph: ly, lymphTall: ly };
+  // (the inlet's drop is the model's two nodes, the portal venule's and the sinusoids', never a gradient measured inside the narrowed vessel)
+  return { inValue: r('P1'), outValue: r('P3'), sin: r('P2'), fen: pct, lymph: ly, lymphTall: ly,
+    inlet: inlet ? { name: inlet, value: `Drop across the inlet|${(m.P1 - m.P2).toFixed(1)}~mmHg` } : null };
 }
 
 /** What a reading changes about where the names may stand: only how many characters each prints, never its value (the pulse and a treatment move a pressure by a tenth all the time, and a place
  *  solved again for every tenth made the names jump: the same cause as the lobule names' flash, 20 Nov). The text is written again in place (SinusoidCaptions refreshReadings). */
-export function readingsSig(m: CapModel | null, pUnit = false, lens: MicroLens = 'pressure', ref: ArrayLike<number> | null = null): string {
-  const t = readings(m, 0.5, pUnit, lens, ref);
-  return [lens, t.inValue, t.outValue, t.sin, t.lymph, t.lymphTall].map((x) => x.length).join(',');
+export function readingsSig(m: CapModel | null, pUnit = false, lens: MicroLens = 'pressure', ref: ArrayLike<number> | null = null, inlet: string | null = null): string {
+  const t = readings(m, 0.5, pUnit, lens, ref, inlet);
+  return [lens, t.inValue, t.outValue, t.sin, t.lymph, t.lymphTall, t.inlet?.name ?? '', t.inlet?.value ?? ''].map((x) => x.length).join(',');
 }
 /** The reading a placed name carries now (empty for a name with none). */
-export function readingOf(key: string, m: CapModel | null, porosity: number, tall: boolean, pUnit = false, lens: MicroLens = 'pressure', ref: ArrayLike<number> | null = null): string | null {
-  const t = readings(m, porosity, pUnit, lens, ref);
+export function readingOf(
+  key: string, m: CapModel | null, porosity: number, tall: boolean, pUnit = false, lens: MicroLens = 'pressure', ref: ArrayLike<number> | null = null, inlet: string | null = null,
+): string | null {
+  const t = readings(m, porosity, pUnit, lens, ref, inlet);
+  if (key === 'inlet') return t.inlet?.value ?? null;
   return key === 'in' ? t.inValue : key === 'out' ? t.outValue : key === 'sin' ? t.sin : key === 'fen' ? t.fen : key === 'lymph' ? (tall ? t.lymphTall : t.lymph) : null;
 }
 
@@ -104,7 +111,7 @@ export function buildSinusoidNames(c: CapCtx): NamePlacement[] {
   if (!(k > 0)) return [];
   return c.view.names({
     W: c.stage.w, H: c.stage.h, C: o, k, free: c.free, insTop: c.insTop, edge: c.edge, walls: c.walls,
-    text: readings(c.model, c.view.porosity, c.pUnit, c.lens, c.ref ?? null), lit: c.lit,
+    text: readings(c.model, c.view.porosity, c.pUnit, c.lens, c.ref ?? null, c.view.inletWords), lit: c.lit,
     measure: (key, name, value, inline) => {
       if (c.size) return c.size(key, name, value, c.explain === key ? SV_NOTE[key] ?? null : null, inline);
       const [w, h] = boxOf(linesOf(name, value, key, c.explain), c.vp, c.measure);
