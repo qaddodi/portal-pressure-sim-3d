@@ -96,7 +96,10 @@ export function paintNrhField(c: CanvasRenderingContext2D | OffscreenCanvasRende
         acc = 0;
         const hk = hash(ci, e * 97 + s, 5), reach = 0.2 + 0.4 * hk * hk, ex = x + (px - x) * reach, ey = y + (py - y) * reach;
         const bend = (hash(ci, e * 97 + s, 3) - 0.5) * 0.3 * R, mx = (px + x) / 2 + ((y - py) / R) * bend * 0.6, my = (py + y) / 2 + ((px - x) / R) * bend * 0.6;
-        c.strokeStyle = css(ink, p.silver ? p.lineA * (0.9 - 0.55 * sh) : p.lineA * (0.9 - 0.5 * sh));
+        // (a ray fades in from the lobule's edge, so two lobules' rays never end in a line along the border they share)
+        const ra = p.silver ? p.lineA * (0.9 - 0.55 * sh) : p.lineA * (0.9 - 0.5 * sh), fade = c.createLinearGradient(px, py, ex, ey);
+        fade.addColorStop(0, css(ink, 0)); fade.addColorStop(0.3, css(ink, ra)); fade.addColorStop(1, css(ink, ra));
+        c.strokeStyle = fade;
         c.lineWidth = lw * (p.silver ? 0.7 + 0.5 * sh : 0.9 + 1.4 * sh);
         c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(mx, my, ex, ey); c.stroke();
       }

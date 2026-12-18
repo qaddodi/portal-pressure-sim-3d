@@ -53,7 +53,7 @@ function fakeCtx(w: number, h: number): { ctx: CanvasRenderingContext2D; pixels:
   const store: Record<string, unknown> = {
     createImageData: (cw: number, ch: number) => ({ data: new Uint8ClampedArray(cw * ch * 4), width: cw, height: ch }),
     putImageData: (img: { data: Uint8ClampedArray }) => { out = img.data; },
-    createRadialGradient: () => ({ addColorStop: () => undefined }), canvas: { width: w, height: h },
+    createRadialGradient: () => ({ addColorStop: () => undefined }), createLinearGradient: () => ({ addColorStop: () => undefined }), canvas: { width: w, height: h },
   };
   const ctx = new Proxy(store, { get: (t, p: string) => (p in t ? t[p] : () => undefined), set: () => true }) as unknown as CanvasRenderingContext2D;
   return { ctx, pixels: () => out };
