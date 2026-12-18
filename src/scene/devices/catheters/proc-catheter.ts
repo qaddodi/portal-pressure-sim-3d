@@ -20,7 +20,7 @@ import { BALLOON_EDGE, CATH_EDGE, type EdgeRule } from '../edges.ts';
 import { type Route3D, drawnShare } from '../../procedures/route3d.ts';
 import { GEO2D, routeAt } from '../../procedures/route.ts';
 import { balloonOutline, balloonRy } from '../../procedures/copied/hvpg-balloon.js';
-import { BRIDGE_RADIUS_K, BRIDGE_VEIN, aheadD, bridgeAt, bridgeOfRoute } from '../../procedures/bridge.ts';
+import { BRIDGE_MOUTH_U, BRIDGE_RADIUS_K, BRIDGE_VEIN, aheadD, bridgeAt, bridgeOfRoute } from '../../procedures/bridge.ts';
 
 const U = UNITS_PER_SCENE;
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -239,10 +239,10 @@ export class ProcCatheter {
     yield;
     if (r.kind === 'hvpg') {
       this.bridgeGeo = allocTube(BRIDGE_N, BRIDGE_SIDES); this.bridgeFillGeo = allocTube(BRIDGE_N, BRIDGE_SIDES);
-      this.bridge = mk(this.bridgeGeo, 'trIvc', 1, 'ink', 0.6); this.bridgeFill = mk(this.bridgeFillGeo, 'trWedge', 2, 'none', 0);
+      this.bridge = mk(this.bridgeGeo, 'monFree', 1, 'ink', 1.6); this.bridgeFill = mk(this.bridgeFillGeo, 'trWedge', 2, 'none', 0);
       // (it dissolves into both veins: the wall's uv.x runs 0 at each end and 1 in the middle, so the one-sided fade takes both ends;
       //  the contrast fades at the trunk and tapers into the neighbour's tint)
-      this.bridge.setTailFade(0.6); this.bridgeFill.setTailFade(0.25);
+      this.bridge.setTailFade(0.5); this.bridgeFill.setTailFade(0.5);
     }
     yield;
     // the coil of a TIPS that coils the coronary vein, curling on up the vein past the tip
@@ -356,11 +356,12 @@ export class ProcCatheter {
       put(br.id, hp && host?.id ? hp.d0 + hp.slope * uAt(host.id, br.d0, host.fb) : br.d0 - edgeD, 1, Math.max(1e-6, br.d1 - br.d0), 0.6);
     }
     if (!pieces.size) return null;
-    // the leak's contrast in the neighbouring vein: its own line from where the bridge ends, running on toward the cava, steep enough that a full column reaches about half of it
+    // the leak's contrast in the neighbouring vein: its own line from where the bridge ends, running on toward the cava, steep enough that a full column reaches a quarter of the vein past the mouth
     const leak = clamp01(s.leak ?? 0), mc = leak > 0.001 ? this.courseOf(BRIDGE_VEIN) : null, shape = mc ? bridgeOfRoute(r3) : null;
     if (mc && shape && NETWORK_BY_ID.has(BRIDGE_VEIN)) {
       const dEnter = Math.max(1, shape.rootD - edgeD) + shape.length * U, reach = Math.max(1, far + frontSoft - dEnter);
-      pieces.set(BRIDGE_VEIN, { d0: dEnter, slope: reach / 0.5, fade: 0 });
+      const slope = reach / 0.25;
+      pieces.set(BRIDGE_VEIN, { d0: dEnter - slope * BRIDGE_MOUTH_U, slope, fade: 0 });
     }
     // the front: LINEAR in the column, from the balloon (0) to past the farthest tip by its own softness. The column is already eased once by the procedure's clock (2D's own `reach = a + (total - a) * col`);
     // easing it a second time here (a smootherstep) made the middle of the fill 3.5 times as fast, so whole vessels flooded at once (Mohammad, 21 Nov: "filling in segments")
@@ -446,14 +447,14 @@ export class ProcCatheter {
       this.bridgeRings.forEach((q, i) => {
         const t = i / (BRIDGE_N - 1), e = 0.02;
         bridgeAt(shape, t, q.c); q.t.copy(bridgeAt(shape, Math.min(1, t + e), a)).sub(bridgeAt(shape, Math.max(0, t - e), c)).normalize(); q.r = R;
-        const f = this.bridgeFillRings[i]!, k = clamp01((t - 0.65) / 0.35); f.c.copy(q.c); f.t.copy(q.t); f.r = R * 0.62 * (1 - 0.9 * k * k * (3 - 2 * k));
+        const f = this.bridgeFillRings[i]!; f.c.copy(q.c); f.t.copy(q.t); f.r = R * 0.96;
       });
-      writeRings(bridgeGeo, this.bridgeRings, BRIDGE_SIDES, 0, 1, BRIDGE_TENT); writeRings(bridgeFillGeo, this.bridgeFillRings, BRIDGE_SIDES);
+      writeRings(bridgeGeo, this.bridgeRings, BRIDGE_SIDES, 0, 1, BRIDGE_TENT); writeRings(bridgeFillGeo, this.bridgeFillRings, BRIDGE_SIDES, 0, 1, BRIDGE_TENT);
     }
-    this.lit.add(bridge); bridge.setAlpha(0.9 * b * op);
+    this.lit.add(bridge); bridge.setAlpha(0.72 * b * op);
     // (contrast fills the bridge in the first third of the column's rise, so it has reached the neighbouring vein by the time the vein's tint starts: wedgeTint)
     const fill = clamp01(col * 3.2);
-    if (leak > 0.001 && fill > 0.001) { this.lit.add(bridgeFill); bridgeFill.setAlpha(0.85 * leak * op); bridgeFill.setReveal(fill * 0.97); }
+    if (leak > 0.001 && fill > 0.001) { this.lit.add(bridgeFill); bridgeFill.setAlpha(0.5 * leak * op); bridgeFill.setReveal(fill * 0.97); }
   }
 
   /** Every part is asked to show or go as the last `set` lit it (each fades over DEVICE_FADE_MS and leaves the draw list when it is gone; the container is never switched). */
