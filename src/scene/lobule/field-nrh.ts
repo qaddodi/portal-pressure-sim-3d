@@ -12,6 +12,8 @@ export interface NrhPaint {
 }
 /** A nodule's reach round an open tract, in lobule radii (the cell layout's, hepatocytes.ts NRH_REACH). */
 export const NRH_FIELD_REACH = 0.62;
+/** The `nrh` at which the lesion is drawn whole: the engine's drawing upper end (PSVD.nrh 0.8, hales/portal/scenario.js), so the presets read at full strength. */
+const NRH_FULL = 0.8;
 const S3 = Math.sqrt(3), TAU = Math.PI * 2;
 const hash = (i: number, j: number, k = 0): number => { let q = (i * 374761393 + j * 668265263 + k * 2147483647) >>> 0; q = ((q ^ (q >>> 13)) * 1274126177) >>> 0; return (q >>> 8) / 16777216; };
 const css = (c: RGB, a = 1): string => `rgba(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)},${a})`;
@@ -55,7 +57,7 @@ export const nrhShareAt = (open: readonly Pt[], R: number, x: number, y: number,
 
 /** Paints one tile of the NRH field into a 2D context (its pixels `tw` x `th`, lobule radius `R` px, `nrh` 0..1 how much of it). */
 export function paintNrhField(c: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, tw: number, th: number, R: number, p: NrhPaint, nrh: number): void {
-  const { centres, open, shut, nodes } = fieldLattice(R), TW = 6 * R, TH = 2 * S3 * R, k = Math.min(1, Math.max(0, nrh));
+  const { centres, open, shut, nodes } = fieldLattice(R), TW = 6 * R, TH = 2 * S3 * R, k = Math.min(1, Math.max(0, nrh / NRH_FULL));
   // (the base, pale across a nodule, dark where the plates crowd and deeper toward each central vein as 2D's tile warms toward it: worked out on a coarse grid, laid per pixel by bilinear reads)
   const Q = 4, gw = Math.ceil(tw / Q) + 2, gh = Math.ceil(th / Q) + 2, shG = new Float32Array(gw * gh), cvG = new Float32Array(gw * gh);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
@@ -128,7 +130,7 @@ export function paintNrhField(c: CanvasRenderingContext2D | OffscreenCanvasRende
     seenE.add(ce);
     if (hash(ce, 1, 31) < 0.3) continue;
     // (a wandering S, never a ruler: the edge between two lobules would read as a seam where rays meet)
-    const nx = (B[1] - A[1]) / R, ny = -(B[0] - A[0]) / R, b1 = (hash(ce, 2, 31) - 0.5) * 0.4 * R, b2 = (hash(ce, 3, 31) - 0.5) * 0.4 * R;
+    const nx = (B[1] - A[1]) / R, ny = -(B[0] - A[0]) / R, b1 = (0.12 + 0.2 * hash(ce, 2, 31)) * R * (hash(ce, 4, 31) < 0.5 ? -1 : 1), b2 = -b1 * (0.6 + 0.4 * hash(ce, 3, 31));
     c.strokeStyle = p.silver ? css(p.line, 0.45) : css([1, 1, 1], 0.5); c.lineWidth = R * (p.silver ? 0.008 : 0.012);
     c.beginPath(); c.moveTo(A[0], A[1]);
     c.bezierCurveTo(A[0] + (B[0] - A[0]) / 3 + nx * b1, A[1] + (B[1] - A[1]) / 3 + ny * b1, A[0] + ((B[0] - A[0]) * 2) / 3 + nx * b2, A[1] + ((B[1] - A[1]) * 2) / 3 + ny * b2, B[0], B[1]);
