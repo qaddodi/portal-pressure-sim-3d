@@ -4,6 +4,7 @@
 // The rest of the page reads the model's number as before; only this reading's last digit moves, and only when the model's own remainder is within it.
 import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { paperLeft } from '../text/tokens.ts';
+import { fmt } from '../charts/fmt.ts';
 
 /** The reading a procedure's amount takes off, by the action that takes it. */
 const TAKES: Readonly<Record<string, string>> = { paracentesis: 'asc' };
@@ -36,6 +37,25 @@ export function paperRemainders<F extends Readonly<Record<string, unknown>>>(dec
       // (the slides after it that carry the same state on, its next slide "unchanged", print the same remainder: one belly, one number)
       for (let j = i + 1; j < out.length && out[j]?.[key] === own; j++) out[j] = { ...out[j]!, [key]: left } as F;
     });
+  });
+  return out;
+}
+
+/** The abdomen picture's litres (ui/tests/abdomen/print.ts draws them from the model) as the page's remainder reads them, so the figure and the key line say one number
+ *  ("leaving 0.4 L" beside a belly that said 0.5 L: owner, 18 Dec). Only the slides whose remainder paperRemainders moved are touched; other pictures are left alone. Pure. */
+export function paperAbdomen(
+  drawn: ReadonlyMap<string, readonly string[]> | undefined, talk: { slides: readonly { id: string }[] },
+  was: readonly Readonly<Record<string, unknown>>[], now: readonly Readonly<Record<string, unknown>>[],
+): ReadonlyMap<string, readonly string[]> | undefined {
+  if (!drawn) return drawn;
+  const out = new Map(drawn);
+  talk.slides.forEach((sl, i) => {
+    const a = was[i]?.asc, b = now[i]?.asc, svgs = drawn.get(sl.id);
+    if (typeof a !== 'number' || typeof b !== 'number' || a === b || !svgs) return;
+    const from = fmt(a / 1000, 1), to = fmt(b / 1000, 1);
+    if (from === to) return;
+    out.set(sl.id, svgs.map((svg) => (svg.includes(`Abdomen, ${from} liters of fluid`)
+      ? svg.replaceAll(`Abdomen, ${from} liters`, `Abdomen, ${to} liters`).replaceAll(`>${from} L</text>`, `>${to} L</text>`) : svg)));
   });
   return out;
 }

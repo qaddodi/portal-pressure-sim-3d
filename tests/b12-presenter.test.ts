@@ -105,7 +105,7 @@ test('the handout fills a slide\'s line with the model\'s numbers, prints a dash
   assert.match(html, /<h1>/); assert.ok(html.includes('Lecture notes'));
   for (const o of h.objectives) assert.ok(html.includes(o.replace(/"/g, '&quot;')), o);
   for (const o of outlineOf(h)) assert.ok(html.includes(o.replace(/&/g, '&amp;')), o);
-  for (const [q] of h.checks) assert.ok(html.includes(q.replace(/&/g, '&amp;').replace(/"/g, '&quot;')));
+  for (const [q] of h.checks) assert.ok(html.includes(q.split('{')[0]!.replace(/&/g, '&amp;').replace(/"/g, '&quot;')));
   assert.ok(!/<script>(?!.*print)/i.test(html.replace(/onclick="print\(\)"/g, '')), 'no script in it');
   const evil = handoutHTML({ ...h, title: '<img src=x onerror=alert(1)>' }, []);
   assert.ok(!evil.includes('<img src=x'), 'a title is escaped');

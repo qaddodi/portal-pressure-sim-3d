@@ -21,7 +21,7 @@ import { reading, lineText } from './line-text.ts';
 import { outlineOf, OBJECTIVES_HEAD } from '../../decks/outline.ts';
 import { sameAsk, sameQuestion } from './same-question.ts';
 import { freshReadout } from './notes-end.ts';
-import { paperRemainders } from './notes-remainder.ts';
+import { paperRemainders, paperAbdomen } from './notes-remainder.ts';
 import { CHECK_TITLE } from '../../decks/check.ts';
 import { caseOf } from '../../decks/schema.ts';
 import { slideFps, type Fp } from '../talk/slide-states.ts';
@@ -1195,6 +1195,7 @@ export function handoutHTML(talk: Deck, fpsIn: Fp[] = [], app = '',
   drawn?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>, lines?: ReadonlyMap<string, string>): string {
   // (a remainder after a stated draw-off is the printed start less the printed amount: notes-remainder.ts)
   const fps = paperRemainders(talk, fpsIn);
+  drawn = paperAbdomen(drawn, talk, fpsIn, fps);
   // (a figure that says nothing to its text stays off the paper: figures/fit.ts)
   figures = withoutFlatReadings(withoutBlankFigures(talk, figures));
   // (the notes read as a textbook: the talk's words that point at the app print in their textbook form, decks/say/textbook.ts; the slides and the Presenter view keep their own)

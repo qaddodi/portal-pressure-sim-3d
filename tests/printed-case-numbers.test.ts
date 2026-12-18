@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
 import { readoutsOf } from '../src/ui/deck/notes-readouts.ts';
+import { paperAbdomen } from '../src/ui/deck/notes-remainder.ts';
 import { plainText, valueText, paperNumber, PAPER_DIFFERENCE, type Fp } from '../src/ui/text/tokens.ts';
 import { chartsFile, type BakedDeck } from '../src/ui/charts/baked/store.ts';
 import { copiedOf } from '../src/decks/hp/deck.ts';
@@ -268,4 +269,12 @@ test('Day 0 is the state before the treatment, in every talk: the days start fro
   assert.equal(dayZeroFp({ pv: 34 }, { pv: 37 }, false)!.pv, 37);
   assert.equal(dayZeroFp({ pv: 34 }, { pv: 37 }, true)!.pv, 34);
   assert.equal(dayZeroFp({ pv: 34 }, null, false)!.pv, 34, 'a first slide has no state before');
+});
+
+test('the abdomen picture says the page\'s remainder, not the model\'s ("leaving 0.4 L" beside a belly that read 0.5 L: owner, 18 Dec)', () => {
+  const svg = '<svg aria-label="Abdomen, 0.5 liters of fluid, intra-abdominal pressure 6 mmHg"><text>0.5 L</text><text>0.5 L</text></svg>', other = '<svg><text>0.5 L</text></svg>';
+  const drawn = new Map([['tap', [svg, other]], ['next', [svg]]]);
+  const out = paperAbdomen(drawn, { slides: [{ id: 'tap' }, { id: 'next' }] }, [{ asc: 451 }, { asc: 451 }], [{ asc: 400 }, { asc: 451 }])!;
+  assert.deepEqual(out.get('tap'), [svg.replaceAll('0.5', '0.4'), other], 'the belly follows the remainder, another picture is left alone');
+  assert.deepEqual(out.get('next'), [svg], 'a slide whose remainder did not move keeps its picture');
 });
