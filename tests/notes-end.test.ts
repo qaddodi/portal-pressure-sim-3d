@@ -3,12 +3,12 @@
 //      questions to close were never read through the readings' braces as a slide's words are;
 //   2. each line of "In this chapter" carries the page its first block starts on, found after the sheets are laid (numberOutline);
 //   3. a question is asked once: "More questions" never repeats a question of "Check what you remember" (Circulation printed two), and sameQuestion tells the same question from a near one;
-//   4. the review's sizes all follow one scale (--e), which fitEnd sets, and its numbers, kickers and hairlines are the review's own.
+//   4. the review is one type size in every talk (no scale), only its air moves, and its numbers, kickers and hairlines are the review's own.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { CSS, handoutHTML } from '../src/ui/deck/handout.ts';
-import { numberOutline, freshReadout, END_SCALES } from '../src/ui/deck/notes-end.ts';
+import { numberOutline, freshReadout } from '../src/ui/deck/notes-end.ts';
 import { sameQuestion } from '../src/ui/deck/same-question.ts';
 import { Doc, el, para, all, type El } from './notes-wrap-dom.ts';
 import { modelOf, PAPERS, parse } from './notes-model-dom.ts';
@@ -39,15 +39,15 @@ test('a line of the running order carries the page of the block it starts at, an
   assert.ok(all(host).length > 0 && para(doc, '').tagName === 'p');
 });
 
-test('the review is set by one scale: every size of its questions, answers and kickers reads --e, and the scales go down from the largest', () => {
+test('the review is set at one type size in every talk: no size of its questions, answers or kickers reads a scale (owner, 18 Dec)', () => {
   for (const rule of ['.check .q', '.check .a', '.later .from']) {
     const at = CSS.lastIndexOf(`.full.paged ${rule} {`);
     assert.ok(at > 0, `${rule} is set for the sheets`);
-    // (a head's size reads --e under a floor: max(<the scale's step>, calc(var(--e) ...)), tests/notes-heads.test.ts)
-    assert.match(CSS.slice(at, CSS.indexOf('}', at)), /font-size: (?:max\([\d.]+pt, )?calc\(var\(--e\)/, `${rule} follows --e`);
+    const body = CSS.slice(at, CSS.indexOf('}', at));
+    assert.match(body, /font-size: /, `${rule} has a size`);
+    assert.ok(!/var\(--e\)/.test(body), `${rule} does not follow a scale`);
   }
-  assert.deepEqual([...END_SCALES], [...END_SCALES].sort((a, b) => b - a));
-  assert.ok(END_SCALES.every((s) => s > 1 && s <= 1.3), 'type at most a third larger: a short review stands in its own type, it does not shout');
+  assert.ok(!/var\(--e\)/.test(CSS.slice(CSS.indexOf('the end of the chapter, set as a textbook'), CSS.indexOf('the end mark'))), 'no review rule reads --e');
 });
 
 test('a question is asked once in the notes: More questions leaves out what Check what you remember asks, in any wording', async () => {
@@ -102,7 +102,7 @@ test('every question the notes print is printed once: no question under a slide 
   assert.deepEqual(bad, [], 'a question asked under its slide is left out of the review (handout.ts checks, later)');
 });
 
-// (a stand-in sheet: its height grows with the review's scale --e and air --g; `fixed` is what it holds besides the review)
+// (a stand-in sheet: its height grows with the review's air --g and, were it set, a scale --e; `fixed` is what it holds besides the review)
 const fakeSheet = (fixed: number, review: number, room = 1000) => {
   const vars: Record<string, string> = {};
   const col = { className: 'col', children: [] as unknown[], get scrollHeight() { return 0; }, clientHeight: room, style: { cssText: '' } };
@@ -117,16 +117,16 @@ const fakeSheet = (fixed: number, review: number, room = 1000) => {
   return sheet;
 };
 
-test('the chapter review is one size on every sheet it runs over, and its air opens only when it stands on one sheet alone (Sites 9 and 10, 14 Dec: two type sizes in one list)', async () => {
+test('the chapter review never changes size: fitEnd sets no --e, and opens its air only when the review stands on one sheet alone (Sites 9 and 10, 14 Dec: two type sizes in one list)', async () => {
   const { fitEnd } = await import('../src/ui/deck/notes-end.ts');
   const a = fakeSheet(700, 250), b = fakeSheet(0, 400);
   fitEnd({ children: [a, b] } as unknown as HTMLElement);
-  assert.equal(a.vars['--e'], b.vars['--e'], 'one scale for the whole review');
-  assert.ok(Number(a.vars['--e']) <= 1.2, 'the scale the fuller sheet takes');
+  assert.equal(a.vars['--e'], undefined, 'no scale on the fuller sheet');
+  assert.equal(b.vars['--e'], undefined, 'no scale on the last');
   assert.equal(b.vars['--g'], undefined, 'no extra air on the last sheet alone');
   const one = fakeSheet(0, 400);
   fitEnd({ children: [one] } as unknown as HTMLElement);
-  assert.equal(one.vars['--e'], String(END_SCALES[0]));
+  assert.equal(one.vars['--e'], undefined, 'a short review is not set larger');
   assert.ok(Number(one.vars['--g']) <= 1.5, 'air at most half as much again');
 });
 
