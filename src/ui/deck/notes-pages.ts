@@ -63,7 +63,9 @@ export function boxVars(el: HTMLElement, b: Box): void {
 }
 
 /** How the sheets of one layout are made: their box, the running head from page 2 (the talk's title, then the layout's name), and the line at every foot. */
-export interface SheetsOf { box: Box; head?: string; label?: string; foot?: string }
+/** How a talk is laid: with the two-line rule under a heading (`twoLine`, owner 17 Dec) or the old three; `fired` counts the breaks that rule decided, `score` adds up the kept sheets' scores. */
+export interface LayRule { twoLine: boolean; fired: number; score: number }
+export interface SheetsOf { box: Box; head?: string; label?: string; foot?: string; rule?: LayRule }
 
 /** The column a unit is put in: put it, take it back, ask whether the column now runs over, whether it holds nothing, and move on to the next column. `split`, for a unit that may
  *  break (a paragraph of background), puts the longest head of it that fits in the column and returns the rest, or returns null when no head fits; `alone` asks it of a unit
@@ -953,7 +955,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const part = (from: number, to: number, cont: boolean): Unit => piece(said.slice(from, to).join(' '), cont, from > 0, to === said.length);
     const own = u.el.classList.contains('cont');
     // (a piece under a heading at the column's foot needs two lines (owner, 17 Dec); elsewhere more than two, broken at word boundaries)
-    const lastIn = placed.at(-1), minHead = lastIn && within(lastIn.el, col) && lastIn.from === u.from && headOnly(lastIn) ? HEAD_CHARS : WIDOW_CHARS;
+    const lastIn = placed.at(-1), minHead = lastIn && o.rule?.twoLine !== false && within(lastIn.el, col) && lastIn.from === u.from && headOnly(lastIn) ? HEAD_CHARS : WIDOW_CHARS;
     const words = wordBits(text);
     const byWords = (atLeast: number): Unit | null => {
       let a = 0, b = words.length - 1;
@@ -966,6 +968,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       }
       const head = words.slice(0, a).join(' '), tail = words.slice(a).join(' ');
       if (head.length <= minHead || (atLeast > 0 && head.length < atLeast + LINES_CHARS) || tail.length < WIDOW_CHARS) return null;
+      if (o.rule && minHead < WIDOW_CHARS && head.length <= WIDOW_CHARS) o.rule.fired++;
       put(piece(head, own, false));
       return piece(tail, true, true);
     };
@@ -986,6 +989,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const finer = byWords(ok ? said.slice(0, lo).join(' ').length : 0);
     if (finer) return finer;
     if (!ok) return null;
+    if (o.rule && minHead < WIDOW_CHARS && said.slice(0, lo).join(' ').length < WIDOW_CHARS) o.rule.fired++;
     put(part(0, lo, own));
     return part(lo, said.length, true);
   };
@@ -1616,13 +1620,14 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         }
         return lo;
       };
-      const minHead = headOnly(u) ? HEAD_CHARS : WIDOW_CHARS;
+      const minHead = headOnly(u) && o.rule?.twoLine !== false ? HEAD_CHARS : WIDOW_CHARS;
       const said = sentencesOf(text0), words = wordBits(text0);
       const s1 = said.length > 1 ? most(said) : 0;
       const bySaid = s1 >= 1 && !(s1 < 2 && said[0]!.length < minHead) && !(said.length - s1 < 2 && said.at(-1)!.length < WIDOW_CHARS);
       const w1 = most(words), wHead = words.slice(0, w1).join(' '), wTail = words.slice(w1).join(' ');
       const byWords = wHead.length > minHead && wTail.length >= WIDOW_CHARS && wHead.length >= (bySaid ? said.slice(0, s1).join(' ').length : 0) + LINES_CHARS;
       if (!bySaid && !byWords) { for (const q of before) drop(q); break; }
+      if (o.rule && minHead < WIDOW_CHARS && (byWords ? wHead.length : said.slice(0, s1).join(' ').length) <= WIDOW_CHARS) o.rule.fired++;
       const [head, tail] = byWords ? [wHead, wTail] : [said.slice(0, s1).join(' '), said.slice(s1).join(' ')];
       text.append(shell(head, classed(last.el, 'cont')));
       passed.forEach((x, k) => pass(x, i + 1 + k));
@@ -2253,6 +2258,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           log.push({ q, aims: aimsBefore, plates: platesBefore, t: best!.t, laid: laidPlates });
           plates += laidPlates;
           kept++;
+          if (o.rule) o.rule.score += best!.score;
           // (a sheet that placed nothing at all still moves on: its first unit stands alone on it, so nothing loops)
           if (got!.marks?.none) { put(q[0]!); got = { rest: q.slice(1) }; }
           q = got!.rest;
@@ -2816,9 +2822,20 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   // (every figure cut to its drawing and names before anything is laid, wherever it will print: trimFigures)
   trimFigures(full);
   yield;
+  // (a copy of the notes as they stand, for laying them again: laying moves the pieces into the sheets)
+  const twin = full.cloneNode(true) as HTMLElement;
   const { band, units, colophon } = unitsOf(full);
   setTitleStep(full, o.box);
-  const host = yield* lay(doc, full, band, units, 2, o, colophon);
+  const rule: LayRule = { twoLine: true, fired: 0, score: 0 };
+  let host = yield* lay(doc, full, band, units, 2, { ...o, rule }, colophon);
+  // (where the two-line rule decided a break, the talk is laid again with the old three lines and the better layout stands: fewer sheets, then the lower score. A tiny change in one sheet
+  // moves its blank down the talk, so which rule serves a talk is judged on the whole talk (Hvpg and Variceal bleed, 18 Dec))
+  if (rule.fired > 0) {
+    const again = unitsOf(twin), old: LayRule = { twoLine: false, fired: 0, score: 0 };
+    setTitleStep(twin, o.box);
+    const host2 = yield* lay(doc, twin, again.band, again.units, 2, { ...o, rule: old }, again.colophon);
+    if (host2.children.length < host.children.length || (host2.children.length === host.children.length && old.score < rule.score - 1e-6)) host = host2;
+  }
   full.replaceChildren(host);
   full.classList.add('paged');
   boxVars(full, o.box);
