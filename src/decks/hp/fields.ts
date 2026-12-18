@@ -18,7 +18,7 @@ export const FIELD_HOME: Record<string, FieldHome> = {
   id: 'slide', kicker: 'slide', title: 'slide', line: 'slide', lineAhead: 'slide', notes: 'slide', ask: 'slide', caveat: 'slide', cite: 'slide', vignette: 'slide', caseQ: 'slide', question: 'slide',
   eq: 'slide', terms: 'slide', site: 'slide', rail: 'slide', sides: 'slide', pill: 'slide', causes: 'slide', causesHead: 'slide',
   // the data card and the controls on the teaching card
-  visual: 'slide', tool: 'slide', lapse: 'slide', cath: 'slide', beats: 'slide',
+  visual: 'slide', tool: 'slide', lapse: 'slide', cath: 'slide', comm: 'slide', beats: 'slide',
   data: 'slide', tiles: 'slide', key: 'slide', delta: 'slide',
   compare: 'slide', compareNoun: 'slide', whatIf: 'slide', response: 'slide', hvpgResp: 'slide', hvpgRule: 'slide', scales: 'slide',
   // (the response buttons' own gains and lines, decks/overlay/controls.ts)

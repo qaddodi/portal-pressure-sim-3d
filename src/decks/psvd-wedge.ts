@@ -6,13 +6,15 @@ import type { CopiedSlide } from './hp/types.ts';
 const CATH = { kind: 'hvpg', catheter: true } as const;
 const KICKER = 'Site of resistance';
 /** The catheter the engine reports for: the right hepatic vein, wedged, with the communication present or not and the balloon beyond it or not. */
-const catheter = (communication: boolean, beyond: boolean) => ({ catheter: { vein: 'R', wedged: true, communication, beyond } });
+const catheter = (communication?: boolean, beyond?: boolean) => ({
+  catheter: { vein: 'R', wedged: true, ...(communication === undefined ? {} : { communication, beyond }) },
+});
 
-export const WEDGE_SEQUENCE: CopiedSlide[] = [
+const ALL: CopiedSlide[] = [
   {
     id: 'wedge-valid',
     cath: 'result',
-    params: catheter(false, false),
+    params: catheter(),
     tool: CATH,
     kicker: KICKER,
     site: 'presin',
@@ -21,7 +23,7 @@ export const WEDGE_SEQUENCE: CopiedSlide[] = [
     notes:
       'A valid wedge is an isolated one: the balloon seals the hepatic vein, the static column equilibrates with the sinusoids upstream, and the ' +
       'tracing loses its pulsatility. In presinusoidal resistance that sinusoidal pressure is near normal, so a clean, valid HVPG is low and is not ' +
-      'evidence against portal hypertension. The next slides ask what the HVPG leaves out and then what happens when the wedge is not isolated. ' +
+      'evidence against portal hypertension. The sequence goes on to ask what the HVPG leaves out and then what happens when the wedge is not isolated. ' +
       'Sources: Baveno VIII; Seijo 2012 (PMID 22721839).',
     ask: [
       'The wedge is isolated and the tracing is clean. What does a low HVPG tell you in a patient with varices?',
@@ -112,3 +114,8 @@ export const WEDGE_SEQUENCE: CopiedSlide[] = [
     ],
   },
 ];
+
+/** The two slides that need nothing new from the engine: they stand in the talk now. */
+export const WEDGE_SEQUENCE: CopiedSlide[] = ALL.slice(0, 2);
+/** The leak, the re-wedge and the valid HVPG again read the engine's communication params (PSVD pin): spread after WEDGE_SEQUENCE when the pin lands. */
+export const WEDGE_COMMUNICATION: CopiedSlide[] = ALL.slice(2);
