@@ -126,10 +126,13 @@ export function paintNrhField(c: CanvasRenderingContext2D | OffscreenCanvasRende
     const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, ce = canon(R, mx, my);
     if (seenE.has(ce)) continue;
     seenE.add(ce);
-    if (hash(ce, 1, 31) < 0.2) continue;
-    const bend = (hash(ce, 2, 31) - 0.5) * 0.12 * R, nx = (B[1] - A[1]) / R, ny = -(B[0] - A[0]) / R;
-    c.strokeStyle = p.silver ? css(p.line, 0.8) : css([1, 1, 1], 0.7); c.lineWidth = R * (p.silver ? 0.011 : 0.016);
-    c.beginPath(); c.moveTo(A[0], A[1]); c.quadraticCurveTo(mx + nx * bend, my + ny * bend, B[0], B[1]); c.stroke();
+    if (hash(ce, 1, 31) < 0.3) continue;
+    // (a wandering S, never a ruler: the edge between two lobules would read as a seam where rays meet)
+    const nx = (B[1] - A[1]) / R, ny = -(B[0] - A[0]) / R, b1 = (hash(ce, 2, 31) - 0.5) * 0.4 * R, b2 = (hash(ce, 3, 31) - 0.5) * 0.4 * R;
+    c.strokeStyle = p.silver ? css(p.line, 0.45) : css([1, 1, 1], 0.5); c.lineWidth = R * (p.silver ? 0.008 : 0.012);
+    c.beginPath(); c.moveTo(A[0], A[1]);
+    c.bezierCurveTo(A[0] + (B[0] - A[0]) / 3 + nx * b1, A[1] + (B[1] - A[1]) / 3 + ny * b1, A[0] + ((B[0] - A[0]) * 2) / 3 + nx * b2, A[1] + ((B[1] - A[1]) * 2) / 3 + ny * b2, B[0], B[1]);
+    c.stroke();
   }
   // (the cells' nuclei: sparser and larger across a nodule, crowded and small between; one jittered grid, a fixed seed)
   const ng = R * 0.04;
