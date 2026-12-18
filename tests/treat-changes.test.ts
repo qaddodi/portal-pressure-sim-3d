@@ -13,7 +13,7 @@ interface Case { name: string; preset: string; edit: Record<string, unknown> | n
 const fx = JSON.parse(readFileSync('tests/fixtures/changes-2d.json', 'utf8')) as { cases: Case[] };
 const paramsOf = (c: Case) => { const base = (PRESETS as { id: string; apply(p: unknown): unknown }[]).find((x) => x.id === c.preset)!.apply(defaultParams()); return c.edit ? deepMerge(base, c.edit) : base; };
 
-type Engine = { fibrosis: { R: { post: number } }; diuretics?: boolean; cirrhosis?: number; albumin?: number };
+type Engine = { psvd?: number; fibrosis: { R: { post: number } }; diuretics?: boolean; cirrhosis?: number; albumin?: number };
 type Expect = Pick<Case, 'changes' | 'count'>;
 /** 2D's own word for diuretics and where its list puts them (after the procedures and the patient's numbers, before anticoagulation and the collateral notes). */
 const DIURETICS = fx.cases.find((c) => c.name === 'edit:diuretics_anticoag')!.changes.find((x) => x.key === 'diuretics')!;
@@ -31,6 +31,13 @@ interface Move { why: string; departs: (c: Case, p: Engine) => boolean; expect: 
 const scarLabel = (p: Engine) => `Cirrhosis ${Math.round((p.cirrhosis ?? 0) * 100)}%`;
 /** Presets the engine moved on from by hand-set values (each entry fails the day its preset no longer departs). */
 const MOVED: Record<string, Move> = {
+  // the engine's own PSVD setting (18 Dec, engine PR 111): one row for the porto-sinusoidal setting, no scar-ratio fibrosis rows
+  psvd: {
+    why: 'the engine gives PSVD its own setting instead of fibrosis ratios',
+    departs: (c) => c.changes.some((x) => x.key === 'fib:pre'),
+    expect: (c, p) => ({ count: c.count, changes: c.changes.filter((x) => x.key !== 'fib:sin').map((x) => x.key === 'fib:pre'
+      ? { key: 'psvd', label: `Porto-sinusoidal vascular disorder ${Math.round(((p as { psvd?: number }).psvd ?? 0) * 100)}%` } : x) }),
+  },
   // engine review M8 (3 Dec) and the re-anchors since (1f9d207, 1b14727, 524bb5c): the central-vein resistance is the engine's, not 2D's
   sos: {
     why: 'central-vein resistance re-anchored by the engine',

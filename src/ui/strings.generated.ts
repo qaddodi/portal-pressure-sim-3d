@@ -1611,6 +1611,18 @@ export const UI = {
    "days": 365
   },
   {
+   "id": "nrh",
+   "group": "Presinusoidal",
+   "label": "Nodular regenerative hyperplasia, no portal hypertension",
+   "days": 365
+  },
+  {
+   "id": "psvd-nrh",
+   "group": "Presinusoidal",
+   "label": "Porto-sinusoidal vascular disorder with NRH",
+   "days": 365
+  },
+  {
    "id": "cirr-comp",
    "group": "Sinusoidal",
    "label": "Compensated cirrhosis",

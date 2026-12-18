@@ -1016,10 +1016,10 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "months": 10,
   "state": [
    {
-    "text": "HVPG 2.7"
+    "text": "HVPG 4.6"
    },
    {
-    "text": "PPG 13.8"
+    "text": "PPG 16.2"
    },
    {
     "text": "on carvedilol"
@@ -1028,12 +1028,12 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "Large varices bleed on Day 20 with an HVPG that is normal. A band and a vasoactive drug that day, carvedilol from Day 24, and two more bands, to Day 76. The HVPG stays low, and the PPG, from the portal vein, stays high.",
   "path": "Bleed, band, carvedilol, more bands",
   "pv": [
-   21.7, 21.7, 21.7, 21.8, 20, 20.3, 20.4, 20.6, 20.6, 20.7, 20.7, 20.9, 21, 21.1, 21.1, 21.2,
-   21.2, 21.2, 21.3, 21.3, 21.3, 21.2, 21.1, 21.1, 21, 21, 21, 21, 21, 21, 21, 21,
-   21, 21.1, 21.1, 21.1, 21.1, 21.1, 21.1, 21.1
+   25.2, 25.2, 25.2, 25.4, 23.4, 23.7, 23.9, 24.4, 24.6, 24.7, 24.9, 25.3, 25.4, 25.5, 25.5, 25.5,
+   25.4, 25.2, 25, 24.8, 24.6, 24.5, 24.4, 24.4, 24.4, 24.4, 24.4, 24.4, 24.5, 24.5, 24.5, 24.5,
+   24.5, 24.5, 24.5, 24.6, 24.6, 24.6, 24.6, 24.6
   ],
   "days": 300,
-  "max": 24,
+  "max": 28,
   "marks": [
    {
     "day": 20,

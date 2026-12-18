@@ -7,6 +7,8 @@ import { GEOM_RANGE, geomFix, kindOf } from './stent-geom.js';
 export function defaultParams() {
   return {   // alloc-rare: builds the parameter record the engine is handed (callers edit their copy); asked when a parameter changes, in the simulation worker, never by a drawn frame
     cirrhosis: 0,                 // macro 0..1 (§8.4)
+    psvd: 0,                      // porto-sinusoidal vascular disorder 0..1: the portal venules' narrowing and the smaller perisinusoidal step after it (PSVD, psvdZones), no cirrhosis
+    nrh: 0,                       // nodular regenerative hyperplasia 0..1: how far the parenchyma has turned to nodules with no septa. A histology the views draw: it moves no pressure and no stiffness (the model has no source for either)
     fibrosis: {                   // user fibrosis brush multipliers (≥ 1)   // alloc-rare: builds the parameter record the engine is handed (callers edit their copy); asked when a parameter changes, in the simulation worker, never by a drawn frame
       R: { pre: 1, sin: 1, post: 1 },   // alloc-rare: builds the parameter record the engine is handed (callers edit their copy); asked when a parameter changes, in the simulation worker, never by a drawn frame
       L: { pre: 1, sin: 1, post: 1 },   // alloc-rare: builds the parameter record the engine is handed (callers edit their copy); asked when a parameter changes, in the simulation worker, never by a drawn frame
@@ -52,7 +54,7 @@ export function defaultParams() {
     drugs: { propranolol: false, carvedilol: false, terlipressin: false, octreotide: false },   // alloc-rare: builds the parameter record the engine is handed (callers edit their copy); asked when a parameter changes, in the simulation worker, never by a drawn frame
     nsbbGain: 1,                  // how strongly this patient's portal pressure answers a beta-blocker: 1 the usual (an HVPG fall near 15 to 20%),
                                   // more for a good responder; it scales the splanchnic and sinusoidal parts of propranolol and carvedilol only
-    catheter: { vein: null, wedged: false },   // alloc-rare: builds the parameter record the engine is handed (callers edit their copy); asked when a parameter changes, in the simulation worker, never by a drawn frame
+    catheter: { vein: null, wedged: false, communication: false, beyond: false },   // communication: a hepatic vein-to-vein branch leaves the wedged segment; beyond: the balloon is re-wedged past it (the catheter study's state, metrics.js measured; no pressure reads either)   // alloc-rare: builds the parameter record the engine is handed (callers edit their copy); asked when a parameter changes, in the simulation worker, never by a drawn frame
     bleeding: false,              // spontaneous variceal rupture (off: varices swell but never tear on their own)
     deterministicRupture: false,
     seed: 1,
@@ -176,6 +178,21 @@ export function followAlbumin(q, prev, given = 0) {
 // with the portal flow still up about 57 % (inside the cited 40 to 80 %), and the meal still leaving the cirrhotic artery within 3 % (ha-meal).
 export const MEAL_TONE = 0.555, MEAL_BLUNT = 1.36;
 
+// ── Porto-sinusoidal vascular disorder: one setting, 0 to 1 (params.psvd) ──────────────────────────────────────────────────────────────────────────────────────────
+// The resistance sits mostly before the sinusoids (the portal venules: narrowed, muscularized, obliterated in many tracts) with a smaller second step at the sinusoids
+// (perisinusoidal change; patchy sinusoidal dilatation, which a lumped sinusoid has no separate term for: the patches average into the one resistance). `psvd` multiplies both
+// zones' resistance (zoneMult) by 1 + (M - 1) u^2, M the multiplier at 1; the square gives the low end room (a few venules gone raises the pressure little).
+// FITTED 18 Dec 2026 at u = PSVD.cohort to the two catheter-and-EUS means of Santopaolo 2025 (Liver Int 45:e70096, PMID 40251984; 26 PSVD with signs of CSPH): HVPG 5.5 and EUS-guided
+// PPG 16.7 (the model's gradients.eus, the left portal vein less the free left hepatic vein; not the portocaval ppg). No fit to Sarin's two steps (14 patients, percutaneous sites that
+// are not the model's nodes), none to spleen stiffness, none to liver stiffness: the stiffness is what the HVPG gives it (metrics.js lsmOf). u = 1 is NOT fitted to anything: it is
+// twice the cohort's resistance in the venules' and the perisinusoids' own scale, an upper end for the drawing (test/psvd-nrh.mjs prints where it lands). Schistosomiasis keeps its own fibrosis recipe.
+export const PSVD = { pre: 366, sin: 12.5, power: 2, cohort: 0.7, mild: 0.03, nrh: 0.8 };
+const psvdW = (u) => Math.pow(Math.min(1, Math.max(0, u)), PSVD.power);
+/** The portal venules' resistance multiplier at PSVD setting u (1 at 0). */
+export const psvdPre = (u) => 1 + (PSVD.pre - 1) * psvdW(u);
+/** The perisinusoidal resistance multiplier at PSVD setting u (1 at 0). */
+export const psvdSin = (u) => 1 + (PSVD.sin - 1) * psvdW(u);
+
 // Each preset: patch applied to defaultParams(), plus chronic days on the disease clock. `facts`: the case's history the model does not hold
 // (trial-fit.js), so far only whether the patient has ever decompensated (ascites, a variceal bleed): the Tests card's trials read it (TC-fit-3).
 export const PRESETS = [
@@ -200,10 +217,22 @@ export const PRESETS = [
     summary: 'Presinusoidal resistance: high portal pressure but a near-normal wedged pressure, so HVPG is normal or mildly raised. Varices common; ascites less common, and not from the sinusoids.',
     note: 'Presinusoidal resistance. Portal pressure is high, HVPG normal or near normal. Varices; ascites is less common.' },
   // Porto-sinusoidal vascular disorder: the portal venules narrow and vanish with no cirrhosis (Baveno VIII 8.40 to 8.44), so the resistance sits before the sinusoids as in
-  // schistosomiasis, a little less: a high portal pressure, a normal HVPG and stiffness, a big spleen. The deck's second presinusoidal patient.
-  { id: 'psvd', group: 'Presinusoidal', label: 'Porto-sinusoidal vascular disorder', apply: P({ fibrosis: { R: { pre: 50, sin: 2.2 }, L: { pre: 50, sin: 2.2 } } }), days: 365,
-    summary: 'Narrowed portal venules and no cirrhosis: high portal pressure and splenomegaly, a normal or only mildly raised WHVP and liver stiffness, so HVPG is normal or mildly raised. Varices common; ascites less common, and not from the sinusoids.',
-    note: 'Narrowed portal venules without cirrhosis. Splenomegaly, near-normal HVPG. Varices can form; ascites is less common.' },
+  // schistosomiasis, with a smaller step at the perisinusoids: a high portal pressure, an HVPG a few mmHg, a big spleen. One setting, params.psvd, at the cohort's fitted value (PSVD
+  // above); until 18 Dec 2026 it was schistosomiasis's recipe a little lighter (fibrosis pre 50, sin 2.2). The deck's second presinusoidal patient.
+  { id: 'psvd', group: 'Presinusoidal', label: 'Porto-sinusoidal vascular disorder', apply: P({ psvd: PSVD.cohort }), days: 365,
+    summary: 'Narrowed portal venules and no cirrhosis: high portal pressure and splenomegaly, a low or only mildly raised WHVP and HVPG beside a far higher EUS-guided portal gradient. Varices common; ascites less common, and not from the sinusoids.',
+    note: 'Narrowed portal venules without cirrhosis. Splenomegaly, a low HVPG beside a high portal gradient. Varices can form; ascites is less common.' },
+  // Nodular regenerative hyperplasia WITHOUT portal hypertension (18 Dec 2026): Wanless's 2,500 autopsies found NRH in 2.6 %, with portal hypertension in only 4.7 % of those (PMID 2189821, abstract),
+  // so most NRH is a histology and not a patient with varices. Nodules with no septa (params.nrh, a drawing: it moves no pressure) over portal venules narrowed too little to raise the
+  // pressure (psvd PSVD.mild); the pressures read as a healthy liver's (test/psvd-nrh.mjs holds that).
+  { id: 'nrh', group: 'Presinusoidal', label: 'Nodular regenerative hyperplasia, no portal hypertension', apply: P({ psvd: PSVD.mild, nrh: PSVD.nrh }), days: 365,
+    summary: 'Diffuse small nodules of regenerated liver with no fibrous septa, found on biopsy or imaging. The pressures, the spleen and the platelets are normal: most NRH never causes portal hypertension.',
+    note: 'Nodules with no septa and normal pressures: most nodular regenerative hyperplasia causes no portal hypertension.' },
+  // PSVD with NRH: the cohort's PSVD patient with the nodules of the same drawing (a histologic finding, Baveno VIII 8.40 major criterion). Same pressures as the psvd patient: the model has no
+  // source for NRH changing them, or the stiffness (Bihari 2025's higher stiffness in NRH, PMID 38242555, has no number in its abstract).
+  { id: 'psvd-nrh', group: 'Presinusoidal', label: 'Porto-sinusoidal vascular disorder with NRH', apply: P({ psvd: PSVD.cohort, nrh: PSVD.nrh }), days: 365,
+    summary: 'Narrowed portal venules with nodular regenerative hyperplasia and no cirrhosis: the PSVD patient, with the nodules of the biopsy. Portal hypertension, a low HVPG beside a high EUS-guided portal gradient, a big spleen.',
+    note: 'PSVD with nodular regenerative hyperplasia. The nodules are the biopsy; the pressures are the PSVD patient\'s.' },
   { id: 'cirr-comp', facts: { decompensated: false }, group: 'Sinusoidal', label: 'Compensated cirrhosis', apply: P({ cirrhosis: 0.4 }), days: 365,
     summary: 'Mild sinusoidal portal hypertension (HVPG over 5 and under 10 mmHg). No varices yet.',
     note: 'Mild sinusoidal portal hypertension. HVPG over 5 and under 10 mmHg, no varices yet.' },
@@ -304,7 +333,7 @@ export function forgetPreset(id) {
 // Allowed range of each numeric parameter (the controls' own ranges). Hand-edited links and console calls
 // are clamped to these, so a value no control can reach never turns the model into NaN.
 const RANGES = {
-  cirrhosis: [0, 1], splenicRx: [0, 2], splanchnicTone: [0.4, 2.5], systemicTone: [0.4, 2.5],
+  cirrhosis: [0, 1], psvd: [0, 1], nrh: [0, 1], splenicRx: [0, 2], splanchnicTone: [0.4, 2.5], systemicTone: [0.4, 2.5],
   contractility: [0.25, 1.6], tr: [0, 1], pericardial: [0, 1], albumin: [1.5, 5], habrStrength: [0, 2],
   apShunt: [0, 1], respDepth: [0, 3], gestation: [0, 40], fenestrae: [0, 1], meal: [0, 1], pvWidth: [7, 16], plateletOutput: [0.25, 4], nsbbGain: [0, 5], seed: [0, 2 ** 31],
 };
@@ -413,6 +442,7 @@ function sanitize(p, rep, prev = null) {
   }
   pruneTo(out.catheter, d.catheter, 'catheter', fixed);
   out.catheter.wedged = typeof out.catheter.wedged === 'boolean' ? out.catheter.wedged : fixed('catheter.wedged', out.catheter.wedged, false);
+  for (const k of ['communication', 'beyond']) out.catheter[k] = typeof out.catheter[k] === 'boolean' ? out.catheter[k] : fixed(`catheter.${k}`, out.catheter[k], false);
   if (out.catheter.vein != null && typeof out.catheter.vein !== 'string') out.catheter.vein = fixed('catheter.vein', out.catheter.vein, null);
   pruneTo(out.drugs, d.drugs, 'drugs', fixed);
   for (const k of Object.keys(out.drugs)) if (typeof out.drugs[k] !== 'boolean') out.drugs[k] = fixed(`drugs.${k}`, out.drugs[k], d.drugs[k]);   // alloc-rare: checked when parameters are set, in the simulation worker (a few tiny key lists), never by a drawn frame
@@ -462,4 +492,4 @@ export function deepMerge(base, patch) {
 }
 
 // Constant tables, frozen all the way down (core/physiology.js deepFreeze; test/frozen-constants.mjs).
-for (const t of [BETA1, DRUGS]) deepFreeze(t);
+for (const t of [BETA1, DRUGS, PSVD]) deepFreeze(t);

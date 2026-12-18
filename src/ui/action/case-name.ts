@@ -6,7 +6,7 @@ import { activeInterventions } from './changes.ts';
 import type { Params } from './params.ts';
 
 /** The changes that make a different patient (disease), by key; everything else in activeInterventions is a treatment, a meal or a tuning knob. */
-export const isDiseaseKey = (k: string): boolean => k === 'cirrhosis' || k === 'tr' || k === 'pericardial' || k === 'contractility' || k === 'apShunt'
+export const isDiseaseKey = (k: string): boolean => k === 'cirrhosis' || k === 'psvd' || k === 'nrh' || k === 'tr' || k === 'pericardial' || k === 'contractility' || k === 'apShunt'
   || k.startsWith('fib:') || k.startsWith('thr:') || k.startsWith('sten:');
 
 const own = new Map<string, Set<string>>();

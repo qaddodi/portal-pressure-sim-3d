@@ -64,6 +64,7 @@ function factors(eng, metricId) {
   const add = (label, say, revert, kind = 'param') => out.push({ label, say, revert, kind });
   const lc = lcFirst;
   if (p.cirrhosis > 0) add(`Cirrhosis ${Math.round(p.cirrhosis * 100)}%`, 'the cirrhosis', (e) => { e.params.cirrhosis = 0; });
+  if (p.psvd > 0) add(`Porto-sinusoidal vascular disorder ${Math.round(p.psvd * 100)}%`, 'the porto-sinusoidal vascular disorder', (e) => { e.params.psvd = 0; });
   for (const lobe of ['R', 'L']) for (const z of ['pre', 'sin', 'post']) {
     if ((p.fibrosis[lobe][z] ?? 1) !== 1) {
       const zone = { pre: 'Presinusoidal', sin: 'Sinusoidal', post: 'Postsinusoidal' }[z], side = lobe === 'R' ? 'right' : 'left';

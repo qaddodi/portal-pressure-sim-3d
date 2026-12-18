@@ -49,6 +49,10 @@ export interface Metrics {
   /** The hepatic vein the WHVP and FHVP pair was read in ('R', 'M', 'L': the catheter's, or the first reachable). hvpgValid false: no catheter can take it
    *  (hvpgReason 'vein-occluded' or 'no-accessible-hepatic-vein', e.g. Budd–Chiari): do not show hvpg as a number. hvpgCaveat 'ostial-narrowing': read with care. */
   hvpgVein?: 'R' | 'M' | 'L'; hvpgValid?: boolean; hvpgReason?: string | null; hvpgCaveat?: string | null;
+  /** The catheter study as it stands (null with no catheter in a hepatic vein). valid false, reason 'vein-to-vein-communication': the wedged segment drains through a neighbouring
+   *  vein (params.catheter.communication) and the balloon is not yet past the branch (params.catheter.beyond), so whvp and hvpg are null and no HVPG is reported. venogram: 'escapes'
+   *  (contrast leaves the segment) or 'contained' when wedged, else null. The liver's own pressures are untouched. */
+  measured?: { vein: 'R' | 'M' | 'L'; fhvp: number; wedged: boolean; whvp: number | null; hvpg: number | null; valid: boolean; reason: 'vein-to-vein-communication' | null; venogram: 'contained' | 'escapes' | null } | null;
   /** Each portal gradient at its own sampling sites, mmHg: portocaval (= ppg, to the IVC at the ostia), portoatrial (to the right atrium), eus (to the middle
    *  hepatic vein; null when it is shut), shunt[id] (to the solved node that shunt drains into), device[id] (the stent's own drop), ivcSolved (the suprahepatic
    *  IVC node) and ivcOffset (the ostial reference's lift above it). */
