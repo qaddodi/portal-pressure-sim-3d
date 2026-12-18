@@ -28,6 +28,9 @@ export const SLIDE_LIMITS: Readonly<Record<string, readonly LimitId[]>> = {
   'albumin/terli-alb': ['fluid-output'],
   'albumin/more': ['fluid-output'],
   'albumin/summary': ['fluid-output'],
+  'ncph/psvd-nodules': ['nrh-stiffness'],
+  'ncph/psvd-nodules-trichrome': ['nrh-stiffness'],
+  'ncph/nrh-no-ph': ['nrh-stiffness'],
 };
 
 

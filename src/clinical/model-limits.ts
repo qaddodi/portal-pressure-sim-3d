@@ -23,7 +23,7 @@
 //   (the fifth behaviour in the review, albumin in grams with no immediate effect, is the engine's `giveAlbumin(g)` entry point, which nothing in the app calls: a learner gives albumin
 //   only as a 5% bag, which adds its volume as well as its grams and does move the readings, so it falls under fluid-output.)
 
-export type LimitId = 'bb-ascites' | 'terli-days' | 'tips-ascites' | 'fluid-output';
+export type LimitId = 'bb-ascites' | 'terli-days' | 'tips-ascites' | 'fluid-output' | 'nrh-stiffness';
 
 /** The note's own opening, two words and a colon, in the caption's own ink: no chip, no badge. */
 export const LIMIT_LEAD = 'Model limit:';
@@ -34,6 +34,7 @@ export const LIMIT_WORDS: Readonly<Record<LimitId, string>> = {
   'terli-days': 'Terlipressin stays at full effect here. The data stop after hours.',
   'tips-ascites': 'TIPS clears all ascites here. Patients clear it slower, in part.',
   'fluid-output': 'A liter of fluid lifts the output more here than in patients, by an amount not yet pinned down.',
+  'nrh-stiffness': 'Nodules add no liver stiffness here. Patients can read stiffer than their scar explains.',
 };
 
 /** The same four limits as the printed notes say them (owner, 15 Dec 2026, on the editorial review: "Print-only wording"; the slides keep LIMIT_WORDS). Each stands alone, beside the
@@ -42,6 +43,7 @@ export const LIMIT_PRINT: Readonly<Record<LimitId, string>> = {
   'bb-ascites': 'The decrease in ascites shown on the beta-blocker is illustrative. Do not use it to estimate the effect of carvedilol on ascites; in the carvedilol trial, plasma volume rose.',
   'terli-days': 'The full effect of terlipressin is extended here over several days for illustration. The hemodynamic measurements it rests on cover only the first hours after a dose.',
   'tips-ascites': 'Ascites resolves completely after the TIPS in this illustration. In practice, improvement after TIPS is often slower or incomplete.',
+  'nrh-stiffness': 'Nodular regenerative hyperplasia adds no liver stiffness in this illustration. In patients the liver can be stiffer than its fibrosis explains.',
   'fluid-output': 'This illustration may overstate the rise in cardiac output after fluid administration. The size of the discrepancy is uncertain.',
 };
 

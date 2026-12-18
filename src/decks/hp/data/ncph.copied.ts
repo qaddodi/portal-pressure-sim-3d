@@ -244,7 +244,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Another patient",
    "site": "presin",
    "title": "Which portal venules are still open?",
-   "line": "Find the artery and the bile duct in this tract, then the venule: it has narrowed to a slit inside a thick wall. Step back, and the tracts " +
+   "line": "Find the artery and the bile duct in this tract, then the venule: it has narrowed to a small opening inside a thick wall. Step back, and the tracts " +
      "differ: some are spared, some narrowed, one has no venule at all.",
    "notes": "Obliterative portal venopathy is the lesion most often found in porto-sinusoidal vascular disorder. A portal tract normally holds a venule, " +
      "an arteriole and a bile duct, and the venule is the largest of the three, so on a biopsy look for the artery and the duct first and then ask " +
