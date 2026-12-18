@@ -71,7 +71,7 @@ test('on paper no filled box or band of a chart has a square corner (owner 13 De
     const svg = frameSvg(sp.build(ctxOf('light', 330)), 'x').replace(/<clipPath\b[\s\S]*?<\/clipPath>/g, '');
     for (const m of svg.matchAll(/<rect\b([^>]*)\/>/g)) {
       const w = Number(/width="([\d.]+)"/.exec(m[1]!)?.[1]), h = Number(/height="([\d.]+)"/.exec(m[1]!)?.[1]);
-      if (Math.min(w, h) < 4) continue;
+      if (Math.min(w, h) < 4 || /data-square/.test(m[1]!)) continue;
       boxes++;
       assert.match(m[1]!, /rx="[\d.]+"/, `${k.kind}/${sp.id}: a ${w} x ${h} box with square corners`);
     }
@@ -89,4 +89,14 @@ test('a line\'s fill on paper is one group at the fill alpha, its spans opaque a
   assert.equal(paths.length, 3, 'each span opaque inside the group');
   assert.match(paths[0]![1]!, /L100\.6 48/, 'a span reaches into the next');
   assert.doesNotMatch(paths[2]![1]!, /330\.6/, 'the last stops at the run\'s end');
+});
+
+test('the Prehepatic, Intrahepatic and Posthepatic backgrounds are plain rectangles on paper, in the profile and in the ladders (owner 18 Dec: "just normal rectangles")', () => {
+  let squares = 0;
+  for (const k of CHARTS.filter((c) => c.kind === 'profile' || c.kind === 'ladder')) for (const sp of k.specimens ?? []) {
+    const svg = frameSvg(sp.build(ctxOf('light', 330)), 'z');
+    for (const m of svg.matchAll(/<rect\b([^>]*data-square="1"[^>]*)\/>/g)) { squares++; assert.doesNotMatch(m[1]!, /rx=/, `${k.kind}/${sp.id}: a zone tint with a rounded corner`); }
+    if (k.kind === 'profile') assert.doesNotMatch(svg, /<clipPath id="zc0"><rect [^>]*rx=/, `${k.kind}/${sp.id}: the zones are not cut to a rounded plot`);
+  }
+  assert.ok(squares >= 3, 'the specimens draw the three zones');
 });

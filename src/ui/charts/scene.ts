@@ -13,8 +13,10 @@ export interface Pen {
   join?: 'miter' | 'round';
 }
 
-/** `zone`: a tint that is data (a plane's zone, named by its key), never the card's ground, so paper keeps it. */
-export interface RectShape { k: 'rect'; x: number; y: number; w: number; h: number; r?: number; fill?: Rgba; pen?: Pen; key?: string; zone?: boolean }
+/** `zone`: a tint that is data (a plane's zone, named by its key), never the card's ground, so paper keeps it. `square`: a zone background kept a plain rectangle on paper too (owner, 18 Dec 2026). */
+export interface RectShape {
+  k: 'rect'; x: number; y: number; w: number; h: number; r?: number; fill?: Rgba; pen?: Pen; key?: string; zone?: boolean; square?: boolean;
+}
 export interface LineShape { k: 'line'; x1: number; y1: number; x2: number; y2: number; pen: Pen; key?: string }
 /** A polyline or polygon. pts is [x0, y0, x1, y1, …]. A fill needs closed. */
 export interface PathShape { k: 'path'; pts: readonly number[]; closed?: boolean; fill?: Rgba; pen?: Pen; key?: string }

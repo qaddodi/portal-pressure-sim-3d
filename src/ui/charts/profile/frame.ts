@@ -27,7 +27,6 @@ export interface CellOpts {
 }
 
 const fade = (c: Rgba | undefined, a: number): Rgba | undefined => (c && a < 1 ? [c[0], c[1], c[2], c[3] * a] : c);
-const plotR = (w: number, h: number) => Math.max(0, Math.min(10, w / 4, h / 4));
 /** A reading's words: a whole number, a true minus (2D num-words.js numWords(v, 0)); the one formatter of every station's reading (../readings.ts). */
 export const words0 = stationText;
 
@@ -67,17 +66,17 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
     return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, 1];
   };
 
-  // The route's three zones on soft tints (rounded with the plot's band), each named over the plot.
+  // The route's three zones on soft tints, square (owner, 18 Dec 2026: "just normal rectangles"), each named over the plot.
   const y0 = G.T - G.hdr, ph = G.B - y0, zf = zoneSize(f), zs = zoneSpans() as [number, number][];
   // (on paper a gradient prints whole, as every pressure does: his ruling "Round gradients whole too", 14 Dec, rounded once from the model's own number, never the card's tenth again;
   // the card keeps its tenth)
   const gapOut = (v: number): string => paperOnce(v, !!c.paper, gap1(v));
   // (on paper the tints are the plot's own, between its first and last station: across the gutter and under the unit's word they read as the screen card's ground behind the figure; design lead, C1)
   const zx0 = c.paper ? G.L : 0, zx1 = c.paper ? G.R : w;
-  shapes.push({ k: 'clip', x: zx0, y: y0, w: zx1 - zx0, h: ph, r: plotR(zx1 - zx0, ph) });
+  shapes.push({ k: 'clip', x: zx0, y: y0, w: zx1 - zx0, h: ph });
   zs.forEach(([a, b], k) => {
     const tx0 = k ? G.x(a) - G.slot / 2 : zx0, tx1 = k < zs.length - 1 ? G.x(b) + G.slot / 2 : zx1;
-    shapes.push({ k: 'rect', x: tx0, y: y0, w: tx1 - tx0, h: G.B - y0, fill: lk(ZONE_LOOK[k]).fill });
+    shapes.push({ k: 'rect', x: tx0, y: y0, w: tx1 - tx0, h: G.B - y0, square: true, fill: lk(ZONE_LOOK[k]).fill });
   });
   shapes.push({ k: 'unclip' });
   const holes = holesOf(G, f, tw, py, sh.v);

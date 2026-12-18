@@ -12,14 +12,14 @@ export const ctxOf = (look: LookId, w = 330, device: 'desktop' | 'phone-portrait
 export const eachLook = (fn: (look: LookId) => void) => { for (const l of LOOK_IDS) fn(l); };
 
 /** The big filled rectangles of a frame with square corners, that no rounded clip holds: on paper a grey slab with sharp corners (his rule, 13 Dec: no sharp-cornered rectangle in a figure,
- *  rounded or faded; Ascites Fig. 17, 17 Dec review). A rule line, a bar, a tube's end or one strip of a fade is under `minW` x `minH` px and not counted (a slab is a tinted area); a rect that is clipped by a plot's rounded `clip` is. */
+ *  rounded or faded; Ascites Fig. 17, 17 Dec review). A rule line, a bar, a tube's end or one strip of a fade is under `minW` x `minH` px and not counted (a slab is a tinted area); a rect that is clipped by a plot's rounded `clip` is; a zone background marked `square` is his plain rectangle (18 Dec). */
 export function squareSlabs(f: Frame, minW = 48, minH = 24): string[] {
   const out: string[] = [];
   let rounded = false;
   for (const s of f.shapes) {
     if (s.k === 'clip') rounded = !!s.r && s.r >= 3;
     else if (s.k === 'unclip') rounded = false;
-    else if (s.k === 'rect' && s.fill && s.fill[3] > 0.02 && s.w >= minW && s.h >= minH && !(s.r && s.r >= 3) && !rounded) out.push(`${Math.round(s.w)}x${Math.round(s.h)} at ${Math.round(s.x)},${Math.round(s.y)}`);
+    else if (s.k === 'rect' && s.fill && s.fill[3] > 0.02 && s.w >= minW && s.h >= minH && !s.square && !(s.r && s.r >= 3) && !rounded) out.push(`${Math.round(s.w)}x${Math.round(s.h)} at ${Math.round(s.x)},${Math.round(s.y)}`);
   }
   return out;
 }
