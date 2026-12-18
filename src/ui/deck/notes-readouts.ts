@@ -40,6 +40,11 @@ function says(text: string, what: string): boolean {
   }
   return false;
 }
+/** Whether two states read alike for one tile's key (the same number, to the last digit the model keeps). */
+const sameReading = (a: Fp, b: Fp, k: string): boolean => {
+  const x = (a as Record<string, unknown>)[k], y = (b as Record<string, unknown>)[k];
+  return x === y || (typeof x === 'number' && typeof y === 'number' && Math.abs(x - y) < 1e-9);
+};
 /** "129/70 (90)": the pressure and, in brackets, its mean. */
 const BP = /^(\d+\/\d+) \((\d+)\)$/;
 
@@ -118,10 +123,13 @@ export function readoutsOf(
   s: Slide, fp: Fp | null, before: Fp | null, at: (id: string) => Fp | null, said: ReadonlySet<string> = new Set(), printed = '', labels: readonly string[] = [], newCase = false,
 ): Readout[] {
   const spec = s.tiles;
-  if (!spec || !fp) return [];
+  // (a hold-to-strain slide shows the maneuver live; its settled state is the patient at rest, which printed "19 mmHg" under words that say the pressure climbs: Day 6)
+  if (!spec || !fp || s.controls?.strain) return [];
   const from = (d: string | boolean | null | undefined): Fp | null => (d === true ? before : typeof d === 'string' ? at(d) : null);
   // (a block that opens a new case (its own vignette) counts from nothing: "56% from 97%" set the fourth man against the first, design lead ruling A7, 14 Dec. A "from" is this patient's own)
-  const ref = (newCase || s.vignette ? null : from(spec.delta)) as TileFp | null;
+  // (a slide that does nothing after the one that changed state counts from the block's start: Albumin 12 said "unchanged" under 11's "falls to 25")
+  const ref0 = from(spec.delta);
+  const ref = (newCase || s.vignette ? null : ref0 && ref0 !== before && spec.keys.every((k) => sameReading(ref0, fp, k)) ? before : ref0) as TileFp | null;
   // (the HVPG response: the fall from the slide the response counts from, a row of its own that also says what it fell from)
   const resp = spec.resp ? withResponse(fp, from(spec.resp)) : fp;
   const keys = [...spec.keys, ...(spec.resp && !spec.keys.includes('hvpgFall') ? ['hvpgFall'] : [])].filter((k) => !LAB_READINGS.has(k) && !said.has(k));

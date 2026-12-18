@@ -56,7 +56,7 @@ const VARICES_DATA: CopiedDeck = {
    "Portal and systemic venous pressures are both high, so the PPG stays low and there is no gradient to drive collateral flow."
   ],
   [
-   "On carvedilol the HVPG falls from 11.1 to 8.5 mmHg. Is the bleeding risk gone?",
+   "On carvedilol the HVPG falls from {hvpg@collat} to {hvpg@predesci}. Is the bleeding risk gone?",
    "Much lower, not gone: the fall meets the response rule, {fact:nsbb.response}, but varices can still bleed at {fact:psg.target}, so the carvedilol is continued."
   ],
   [

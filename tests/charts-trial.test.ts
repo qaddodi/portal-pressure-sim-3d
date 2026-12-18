@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { TRIALS } from '../src/ui/charts/trial/trials.generated.ts';
-import { trialLayout, fitWords, trialWords, trialOf, type Fit } from '../src/ui/charts/trial/model.ts';
+import { trialLayout, pressureLayout, fitWords, trialWords, trialOf, type Fit } from '../src/ui/charts/trial/model.ts';
 import { trialFrame } from '../src/ui/charts/trial/frame.ts';
 import { measure } from '../src/ui/charts/measure.ts';
 import { ctxOf, eachLook, judge } from './charts-helpers.ts';
@@ -122,4 +122,10 @@ test('the HVPG scale alone (the Treatment slides) fits at every width and look a
       assert.equal(pressureFrame({ from: null, to: null }, c).h, 0);
     }
   });
+});
+
+test('the HVPG a trial card draws prints whole on paper, as the words beside it say it ("17 to 15", never "16.6 to 14.5": Treatment Fig 4)', () => {
+  const said = (paper: boolean) => pressureLayout({ from: 16.6, to: 14.5 }, 330, 13, measure, false, paper).texts.map((x) => x.t);
+  assert.ok(said(true).includes('17') && said(true).includes('15') && !said(true).includes('16.6'));
+  assert.ok(said(false).includes('16.6') && said(false).includes('14.5'), 'the screen keeps its tenth');
 });
