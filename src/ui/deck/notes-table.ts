@@ -52,9 +52,18 @@ export function tableCols(m: { rowHead: string; cols: readonly { k: string; labe
     if (c.kind === 'removed' || c.kind === 'floor') return textMm(c.kind === 'floor' ? c.text : 'Removed', PT.cell);
     return (numbers.has(k) && c.text ? textMm(`${paperNumber(k, c.text)} `, PT.cell) : 0) + markMm(c.arrow);
   };
-  const cols = m.cols.map((c, j) => Math.max(textMm(label(c), PT.head, 0.12, true), c.unit ? textMm(c.unit, PT.head) : 0, ...m.rows.map((r) => cell(r.cells[j], c.k))) * ROOM + NUM_PAD_MM);
-  const nums = cols.reduce((a, x) => a + x, 0), labW = Math.max(20, Math.min(LABEL_MAX_MM, lab * ROOM, MEASURE_MM - nums - LABEL_PAD_MM)) + LABEL_PAD_MM;
-  return { label: labW, cols, total: Math.min(MEASURE_MM, labW + nums) };
+  const body = (c: { k: string; unit?: string | null }, j: number): number => Math.max(c.unit ? textMm(c.unit, PT.head) : 0, ...m.rows.map((r) => cell(r.cells[j], c.k)));
+  // (a head wraps between its words, so a column needs only its longest word; it is planned at its whole head while the table fits the measure)
+  const word = (t: string): number => Math.max(...t.split(/\s+/).map((w) => textMm(w, PT.head, 0.12, true)));
+  const ideal = m.cols.map((c, j) => Math.max(textMm(label(c), PT.head, 0.12, true), body(c, j)) * ROOM + NUM_PAD_MM);
+  const least = m.cols.map((c, j) => Math.max(word(label(c)), body(c, j)) + NUM_PAD_MM);
+  const sum = (a: readonly number[]): number => a.reduce((x, y) => x + y, 0);
+  const wantLab = Math.max(20, Math.min(LABEL_MAX_MM, lab * ROOM)) + LABEL_PAD_MM, floorLab = Math.max(20, Math.min(LABEL_MAX_MM, lab)) + LABEL_PAD_MM;
+  // (the row names keep their room first: with it squeezed, the notes under a name wrapped a word a line and the rows stood taller than the sheet, Gastric varices p13)
+  if (sum(ideal) + wantLab <= MEASURE_MM) return { label: wantLab, cols: ideal, total: wantLab + sum(ideal) };
+  const room = MEASURE_MM - floorLab, over = sum(ideal) - sum(least), t = over > 0 ? Math.max(0, Math.min(1, (room - sum(least)) / over)) : 1;
+  const cols = ideal.map((x, j) => least[j]! + t * (x - least[j]!));
+  return { label: Math.min(wantLab, MEASURE_MM - sum(cols)), cols, total: MEASURE_MM };
 }
 
 /** A row's patient: a slide's numbers (`fpAt`), or a patient of its own as the build worked it out (the baked file's `tables`; `own` in a test). */
@@ -188,6 +197,8 @@ export const summaryTableCSS = (S: string): string => `
   ${S} .labs.tsum .tr { text-align: center; white-space: nowrap; padding-left: 1.2mm; padding-right: 1.2mm; font-variant-numeric: tabular-nums; }
   ${S} .labs.tsum thead tr.tu th { padding-top: 0; border-bottom: .5pt solid var(--ink); font-weight: 400; letter-spacing: 0; text-transform: none; }
   ${S} .labs.tsum thead tr:first-child th { border-bottom: 0; padding-bottom: .4mm; }
+  /* (a head wraps between its words when the table is tight (tableCols plans a column at its longest word then), its lines standing on the bottom) */
+  ${S} .labs.tsum thead tr:first-child th.tr { white-space: normal; vertical-align: bottom; }
   ${S} .labs.tsum thead tr:only-child th { border-bottom: .5pt solid var(--ink); padding-bottom: 1.2mm; }
   ${S} .labs.tsum tr.ref td .n { font-weight: 600; }
   /* (the normal ranges: the first row, in the label's soft ink, set apart from the patients by the table's ink rule under it) */
