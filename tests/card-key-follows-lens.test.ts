@@ -71,7 +71,7 @@ test('Sites 5 stain buttons: the Trichrome puts the stain key in the dock where 
   const { dockLensesAt } = await import('../src/scene/labels/deck-link.ts');
   assert.deepEqual(keyHomes({ own: 'heat', buttons: true, pressed: STAIN_KEY, cardStands: true }), { card: null, dock: STAIN_KEY });
   assert.deepEqual(keyHomes({ own: 'heat', buttons: true, pressed: 'heat', cardStands: true }), { card: null, dock: 'heat' });
-  assert.deepEqual(keyModel(STAIN_KEY, 'light')!.swatches!.map((w) => w.label), ['Collagen', 'Hepatocytes']);
+  assert.deepEqual(keyModel(STAIN_KEY, 'light')!.swatches!.map((w) => w.label), ['Collagen', 'Smooth muscle', 'Hepatocytes']);
   const d = (await loadBuiltin('sites'))!, stops = stopsOf(d), i = stops.findIndex((s) => s.kind === 'slide' && s.slide.id === 'sin');
   assert.deepEqual(dockLensesAt(stops, i, true).sort(), ['heat', STAIN_KEY], 'the dock reserves room for both keys');
 });

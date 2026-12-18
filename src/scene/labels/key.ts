@@ -5,7 +5,7 @@ import { LABEL_NAMES } from './names.copied.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { rampStops as lensRampStops, deltaStops, legendFor, LG_MAX } from '../lenses/legend.ts';
 import type { LensId } from '../lenses/model.ts';
-import { TRI_HEX } from '../lobule/trichrome.ts';
+import { TRI_HEX, WALL_TISSUE_HEX } from '../lobule/trichrome.ts';
 
 export interface KeyModel {
   lens: string;
@@ -48,7 +48,8 @@ function halves(stops: [string, number][]): [string, string] {
 export function keyModel(lens: string | null, look: LookId): KeyModel | null {
   if (!lens) return null;
   if (lens === STAIN_KEY) {
-    const swatches = [{ colour: TRI_HEX.collagen, label: 'Collagen' }, { colour: TRI_HEX.cyto1, label: 'Hepatocytes' }];
+    // (smooth muscle is its own entry: the arteriole's coat and, in porto-sinusoidal vascular disease, a portal venule's, read in red beside the collagen's blue)
+    const swatches = [{ colour: TRI_HEX.collagen, label: 'Collagen' }, { colour: WALL_TISSUE_HEX.trichrome.muscle, label: 'Smooth muscle' }, { colour: TRI_HEX.cyto1, label: 'Hepatocytes' }];
     return { lens, name: 'Trichrome', scale: null, swatches, unit: null, aria: `Trichrome stain: ${swatches.map((w) => w.label.toLowerCase()).join(', ')}` };
   }
   if (!KEY_LENSES.includes(lens)) throw new Error(`no figure key for the lens "${lens}"`);

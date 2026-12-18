@@ -19,7 +19,7 @@ export const smooth = (a: number, b: number, x: number): number => { const t = c
 /** The healthy patient's reference (the engine's `healthyProfile`): node pressures and edge flows, and the healthy hepatic lymph (mL/min). */
 export interface HealthyRef { P: ArrayLike<number>; Q: ArrayLike<number>; hepLymph?: number }
 
-interface FrameParams { fibrosis?: { R?: { pre?: number; sin?: number; post?: number } }; cirrhosis?: number; albumin?: number }
+interface FrameParams { fibrosis?: { R?: { pre?: number; sin?: number; post?: number } }; cirrhosis?: number; albumin?: number; psvd?: number; nrh?: number }
 interface FrameMetrics { ascites?: { iap?: number; hepLymph?: number; splLymph?: number; lymphOver?: number; lymphProt?: number; lymphSigma?: number }; blood?: { hct?: number } }
 
 /** The healthy patient's hematocrit: the engine's own reference (HCT_BASE 0.42, which the viscosity and the red cell account are measured from).
@@ -65,6 +65,8 @@ export interface LobuleModel {
   lyOver?: number;
   /** cirrhosis 0..1 and what the lobule makes of it (all 0..1) */
   s: number; cong: number; fibSin: number; fibPre: number; fibPost: number; congU: number; shuntU: number; septU: number; act: number;
+  /** the portal venule disease and the nodular regenerative change, 0..1 (the engine's `params.psvd` and `params.nrh`, read in tissueOf and nowhere else): the venule's lumen, wall and per-tract states follow psvdU, the nodules nrhU */
+  psvdU?: number; nrhU?: number;
   /** the patient's hematocrit now (the engine's `metrics.blood.hct`: the anemia of liver disease, a bleed and what was given back included); absent, a healthy patient's */
   hct?: number;
 }
@@ -109,7 +111,8 @@ export const bloodSpeed = (flow: number, rev: boolean, zoneSin: number): number 
 
 /** What the tissue plate is painted from: the six values (0..1) the lobule asks the plate worker for (plate.ts PlateState),
  *  and the congestion `cong` (mmHg above the healthy central vein) behind congU. */
-export interface TissueState { cong: number; congU: number; septU: number; fibSin: number; act: number; fibPre: number; fibPost: number }
+export interface TissueState { cong: number; congU: number; septU: number; fibSin: number; act: number; fibPre: number; fibPost: number;
+  /** `params.psvd` and `params.nrh`, 0..1 (absent: 0). Not part of the tissue plate: the venules and the nodules are drawn by their own parts. */ psvdU: number; nrhU: number }
 /** The tissue state of a patient from what a slide's saved state keeps: its parameters, the pressure at the right lobe's central vein (`cv`, the fingerprint's `cv`) and the healthy patient's
  *  (none: no congestion). The ONE place these are worked out: `lobuleModel` reads them through it, and the next slide's plate is painted ahead from it (next-plate.ts), so both name the same plate. */
 export function tissueOf(params: unknown, cv: number, healthyCv?: number): TissueState {
@@ -122,6 +125,7 @@ export function tissueOf(params: unknown, cv: number, healthyCv?: number): Tissu
   return {
     cong, fibSin, fibPre: joinStage(sliderStage(fib.pre), cs.pre), fibPost: joinStage(sliderStage(fib.post), cs.post),
     congU: clamp(cong / 12, 0, 1), septU: cs.septU, act: clamp(Math.max(fibSin, sc * 0.9), 0, 1),
+    psvdU: clamp(p.psvd ?? 0, 0, 1), nrhU: clamp(p.nrh ?? 0, 0, 1),
   };
 }
 /** The healthy patient's pressure at the right lobe's central vein, or undefined with no reference. */
@@ -137,7 +141,7 @@ export function lobuleModel(f: LobuleFrame, healthy?: HealthyRef | null, params?
   const zone = { pre: (1 + 2 * sc) * fib.pre, sin: (1 + 20 * sc ** 2.5) * fib.sin, post: (1 + 2 * sc) * fib.post };
   const P = f.P, Q = f.Q, HP = healthy?.P, HQ = healthy?.Q;
   const P1 = P[NI[LOBE.pv]!]!, P2 = P[NI[LOBE.sin]!]!, P3 = P[NI[LOBE.cv]!]!, P4 = P[NI[LOBE.hv]!]!;
-  const { cong, fibSin, fibPre, fibPost, congU, septU, act } = tissueOf(p, P3, HP?.[NI[LOBE.cv]!]);
+  const { cong, fibSin, fibPre, fibPost, congU, septU, act, psvdU, nrhU } = tissueOf(p, P3, HP?.[NI[LOBE.cv]!]);
   const ratio = (id: string) => { const e = EI[id]!, q = Q[e]!, q0 = HQ?.[e] || Math.abs(q) || 1; return q / q0; };
   const rev = {
     pre: revOf(Q[EI[LOBE.pre]!]!, HQ?.[EI[LOBE.pre]!]),
@@ -157,7 +161,7 @@ export function lobuleModel(f: LobuleFrame, healthy?: HealthyRef | null, params?
     // (cirrhosis is complete bridging septa at every stage: they lead from the first of it, not from c 0.3; docs/pathology-spec.md)
     s: sc, cong, fibSin, fibPre, fibPost,
     congU, shuntU: clamp((sc - 0.45) / 0.35, 0, 1), septU,
-    act,
+    act, psvdU, nrhU,
     hct: ((f.metrics ?? {}) as FrameMetrics).blood?.hct ?? HCT_HEALTHY,
   };
 }
