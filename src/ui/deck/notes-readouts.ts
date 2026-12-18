@@ -125,6 +125,8 @@ export function readoutsOf(
   const spec = s.tiles;
   // (a hold-to-strain slide shows the maneuver live; its settled state is the patient at rest, which printed "19 mmHg" under words that say the pressure climbs: Day 6)
   if (!spec || !fp || s.controls?.strain) return [];
+  // (a rule card with no case of its own that stands on a state the slide before did not show prints no patient: Stiffness 15's rule list printed case 1's LSM 12.4 under the heart-failure case)
+  if (s.tool?.kind === 'criteria' && !s.vignette && before && !spec.keys.every((k) => sameReading(before, fp, k))) return [];
   const from = (d: string | boolean | null | undefined): Fp | null => (d === true ? before : typeof d === 'string' ? at(d) : null);
   // (a block that opens a new case (its own vignette) counts from nothing: "56% from 97%" set the fourth man against the first, design lead ruling A7, 14 Dec. A "from" is this patient's own)
   // (a slide that does nothing after the one that changed state counts from the block's start: Albumin 12 said "unchanged" under 11's "falls to 25")

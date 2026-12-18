@@ -96,6 +96,9 @@ test('a slide that does nothing after the one that changed state counts from the
   const rows = readoutsOf(tiles(['pv'], { delta: 'prev' }), changed, start, at);
   assert.deepEqual(row(rows, 'pv')!.notes, ['from 42'], 'not "unchanged" two lines under a fall');
   assert.deepEqual(readoutsOf({ ...tiles(['pv']), controls: { strain: true } } as unknown as Slide, changed, start, at), []);
+  const rule = { ...tiles(['pv']), tool: { kind: 'criteria' } } as unknown as Slide;
+  assert.deepEqual(readoutsOf(rule, changed, start, at), [], 'a rule card on another state than the slide before prints no patient (Stiffness 15)');
+  assert.ok(readoutsOf(rule, changed, changed, at).length > 0, 'a rule card that continues the patient keeps its readings');
 });
 
 test('a block that opens a new case prints no "from": a readout counts from this patient\'s own earlier state, never another patient\'s (ruling A7, same-gradient p4 "56% from 97%")', async () => {

@@ -196,8 +196,10 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['so the slide shows only the velocity and leaves the thrombosis risk to this note.', 'so only the velocity is shown, and the thrombosis risk is left to this note.'],
   ['The next slide shows the state two months later.', 'The state two months later follows.'],
   [
-    'The flow lens on the figure shows the extra portal blood reaching the liver again, and less of it bypassing the liver through shunts.',
-    'More portal blood reaches the liver again, and less of it bypasses the liver through shunts.',
+    'The flow lens on the figure shows the extra portal blood reaching the liver again, and less of it bypassing the liver than before the closure; '
+    + 'the risen pressure drives the remaining collaterals, so the risk index is a little above its value just after the plug.',
+    'More portal blood reaches the liver again, and less of it bypasses the liver than before the closure; '
+    + 'the risen pressure drives the remaining collaterals, so the risk index is a little above its value just after the plug.',
   ],
   // Gastric varices
   ['(9, as the bleed algorithm later in this talk says)', '(9, as the bleed algorithm below says)'],
