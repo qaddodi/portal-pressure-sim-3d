@@ -1114,8 +1114,13 @@ export class Sinusoid3D {
    *  Built small, again only when what it follows moves. True when it was built. */
   private stepInlet(P: Pal): boolean {
     const f = this.flat, S = f.cur, on = inletOn(S);
-    this.inletWall.group.visible = on; this.inletBlood.group.visible = on; this.inletEndo.group.visible = on; this.inletNuc.group.visible = on;
-    if (!on) { this.inletKey = ''; return false; }
+    if (!on) {
+      // (gone it leaves nothing to draw, and grows from the lining as `inl` rises, so nothing pops)
+      if (!this.inletKey) return false;
+      this.inletKey = '';
+      for (const p of [this.inletWall, this.inletBlood, this.inletEndo, this.inletNuc]) new MeshBuilder().build(p.geometry);
+      return true;
+    }
     const c = f.inletColour, key = [q64(S.inl), q64(S.inr), q64(S.inOpen), q64(S.lum), q64(S.pinch), ...c.map((v) => Math.round(v * 255)),
       ...P.cLumen, ...P.cCol, ...P.cEndo, ...P.cEndoN, ...P.cEndoE, ...P.cCell, ...P.cBg].join('|');
     if (key === this.inletKey) return false;
