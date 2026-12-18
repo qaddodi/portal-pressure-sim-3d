@@ -444,8 +444,8 @@ export class Lobule3D {
     this.duct = mk('lymph-channels', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true, swell: true, hug: true, hugGap: VESSEL_LINE * 1.5, ret: ch });
     this.bile = mk('canaliculi', { inkR: true, px: S.LINE_SMALL * 0.7, flow: true, ret: cord });
     this.mouthPv = mk('portal-venules', { px: VESSEL_LINE, ret: wall, tract: this.pvLumen });
-    this.mouthPvM = mk('portal-venule-muscle', { px: VESSEL_LINE, ret: { ...wall, tissue: 'muscle' }, tract: this.pvMuscle });
-    this.mouthPvF = mk('portal-venule-collagen', { px: VESSEL_LINE, ret: { ...wall, tissue: 'fibre' }, tract: this.pvFibre });
+    this.mouthPvM = mk('portal-venule-muscle', { px: VESSEL_LINE, ret: { ...wall, fill: 'muscle' as const }, tract: this.pvMuscle });
+    this.mouthPvF = mk('portal-venule-collagen', { px: VESSEL_LINE, ret: { ...wall, fill: 'fibre' as const }, tract: this.pvFibre });
     // (under a stain the triad is told apart by its walls, trichrome.ts WALL_TISSUE: the arteriole's muscle coat, the ductule's beaded epithelium; the venule, lymphatic and vein keep the thin line)
     this.mouthHa = mk('arterioles', { px: VESSEL_LINE * 0.8, ret: { ...wall, tissue: 'muscle' } });
     this.mouthBd = mk('ductules', { px: S.LINE_SMALL, ret: { ...wall, tissue: 'duct' } });

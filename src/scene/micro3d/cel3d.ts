@@ -670,7 +670,8 @@ export interface MicroOptions {
   /** The Reticulin stain's shared uniforms (the Lobule's, retUniforms()) and what this part is under it: a channel (a pale lumen lined by the cords' pink and the black line), a
    *  wall (a pale lumen in a black hull) or a cord's own canal (the bile canaliculi: the cords' pink). None: never stained. */
   /** `tissue`: a wall's tissue under the stain (trichrome.ts WALL_TISSUE): a thin vein's line (default), the arteriole's muscle coat, the ductule's epithelium. */
-  ret?: { u: RetUniforms; mode: 'channel' | 'wall' | 'cord'; tissue?: WallTissue };
+  /** `fill`: a wall disc that IS its tissue under the stain (a thickened portal venule wall, lobule3d.ts mouthPvM/F): its fill wears the tissue's colour where a vessel's is the pale lumen, and its line stays the thin vein's. */
+  ret?: { u: RetUniforms; mode: 'channel' | 'wall' | 'cord'; tissue?: WallTissue; fill?: 'muscle' | 'fibre' };
 }
 /** The Reticulin stain's uniforms, shared by every part of the Lobule (MICRO_FS uRet). */
 export interface RetUniforms { uRet: { value: number }; uRetLumen: { value: Color }; uRetCyto: { value: Color }; uRetFibre: { value: Color }; uRetW: { value: number };
@@ -718,7 +719,7 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
       // (every toon carries the gaps' uniforms too, a blank texture and no slots where it has none, so a program read without GAPS still finds each one)
       uGaps: { value: o.gaps?.tex ?? NO_GAPS }, uGapX: { value: o.gaps?.x ?? new Vector4(0, 0, 0, 0) }, uHoleP: { value: new Vector2(o.holes?.s ?? 0, o.holes?.dx ?? 0) },
       // (every toon carries the stain's uniforms, at 0 where it has none)
-      uRet: o.ret?.u.uRet ?? { value: 0 }, uRetCh: { value: o.ret ? { wall: 0, channel: 1, cord: 2 }[o.ret.mode] : 0 }, uRetLumen: o.ret?.u.uRetLumen ?? { value: new Color() },
+      uRet: o.ret?.u.uRet ?? { value: 0 }, uRetCh: { value: o.ret ? { wall: 0, channel: 1, cord: 2 }[o.ret.mode] : 0 }, uRetLumen: o.ret?.fill ? { value: o.ret.fill === 'muscle' ? o.ret.u.hullMuscle : o.ret.u.hullFibre } : o.ret?.u.uRetLumen ?? { value: new Color() },
         uRetCyto: o.ret?.u.uRetCyto ?? { value: new Color() },
       uRetFibre: o.ret?.u.uRetFibre ?? { value: new Color() }, uRetW: o.ret?.u.uRetW ?? { value: 1 },
       uRetLine: o.ret?.u.uRetLine ?? { value: 0 },
