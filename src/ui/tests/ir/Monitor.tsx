@@ -5,7 +5,7 @@ import { clock } from '../../../clock/frame.ts';
 import { Chart, ChartEnv, type ChartCtx } from '../../charts/Chart.tsx';
 import { onPaper } from './ir-shims.js';
 import type { ChartPainter } from '../../charts/painter.ts';
-import type { Frame } from '../../charts/scene.ts';
+import { paperAsk, type Frame } from '../../charts/scene.ts';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 import { useHeadOnAxis } from '../../talk/monitor-head.ts';
 import './ir.css';
@@ -40,7 +40,7 @@ export function Monitor({ src, h: h0, deps, onClick, className = 'chart-box hvpg
     <div ref={boxRef} className={className} style={host.box(h0)} data-fit={host.slide ? undefined : ''} onClick={onClick}>
       <Cv at={cv.ref}>
         <Chart tag={src.id} painter={painter} deps={[h, ...deps]} label={src.label()}
-          build={(c) => { ctx.current = c; return onTime(paper ? onPaper(() => src.frame(c.w, h, false)) : src.frame(c.w, h, false)); }} />
+          build={(c) => { ctx.current = c; return onTime(paper ? onPaper(() => src.frame(c.w, paperAsk(h, c), false)) : src.frame(c.w, h, false)); }} />
       </Cv>
     </div>
   );

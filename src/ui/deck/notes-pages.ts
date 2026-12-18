@@ -447,6 +447,8 @@ export interface Try extends Knobs {
   tableOverleaf?: boolean;
   /** a block's Sources line stands under its words, ahead of its question, where that evens the two columns above a page-wide plate (srcUp) */
   srcUp?: boolean;
+  /** a page-wide algorithm waits for the next sheet's head when the columns above it cannot end level, the next block's words filling them (ten-years p12, tips-complete p10) */
+  wideWaits?: boolean;
 }
 /** The versions of each sheet that are laid and judged, in order; the first that leaves the sheet near full is kept at once. */
 export const TRIES: readonly Try[] = [
@@ -477,6 +479,7 @@ export const TRIES: readonly Try[] = [
   // (and from a sheet's last column, the table heading the next sheet: variceal bleed p2)
   { scale: 1, spill: true, tableWaits: true, tableOverleaf: true }, { scale: 1.16, spill: true, tableWaits: true, tableOverleaf: true },
   { scale: 1, spill: true, srcUp: true }, { scale: 1.16, spill: true, srcUp: true }, { scale: 1, spill: true, srcUp: true, grow: true },
+  { scale: 1, spill: true, wideWaits: true }, { scale: 1.16, spill: true, wideWaits: true },
 ];
 /** The most a page-wide picture gives up, mm, for a heading to stand in the foot of a short column (Try.give): a line and a third of the background, a twentieth of a hero's height. */
 export const GIVE_MM = 6;
@@ -1968,7 +1971,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       if (took) queue.splice(0, queue.length, ...took.next); else queue.unshift(...src);
       return true;
     };
-    newSheet(q[0], close || endOnly(q));
+    newSheet(q[0], close);
     const queue = [...q];
     out: while (queue.length || held.length) {
       // (a place to rest between two units: one version of a sheet is a few hundred ms of layout)
@@ -2078,6 +2081,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         // (never a panorama: it is its block's picture and heads the sheet it comes to, the words after it under it, not the other way round)
         const moved = t.spill && !u.later && !regionEmpty() ? besideFirst(u, queue) : null;
         if (moved && !balance()) { queue.splice(0, moved.n, ...moved.units); continue; }
+        // (a version in which the algorithm waits where the columns above it end 3 lines or more apart: the next block's words fill them, it heads the next sheet (wideWaits))
+        if (t.wideWaits && !regionEmpty()) {
+          let m = 1;
+          while (queue[m] && queue[m]!.from === u.from && queue[m]!.el.matches('p.src')) m++;
+          const us = joined(placed), hs = balance() ? colsIn(region).map(held1) : [0];
+          relay(us, null);
+          const nx = queue[m], runs = !!nx && (ahead(nx, u) || !!headAhead(nx, wordsPast(nx, queue.slice(m + 1)), u));
+          if (runs && Math.max(...hs) - Math.min(...hs) >= HOLE_MM) { floated.push(...queue.splice(0, m)); continue; }
+        }
         const w = wideStep(u);
         if (w === 'ok') { queue.shift(); continue; }
         // (and where the table has no room left on this sheet: its block's heading and words go on in the columns here, the table opens the next sheet)
@@ -2830,6 +2842,11 @@ function* paginateSteps(doc: Document, full: HTMLElement, o: SheetsOf): Generato
   const putBack = holdPictures(full);
   try { return yield* paginateHeld(doc, full, o); } finally { putBack(full); }
 }
+/** The pictures of an instrument monitor (a caption on the drawing) that carry a taller drawing of themselves (notes-charts.ts `data-tall`). */
+const tallMonitors = (e: HTMLElement): HTMLElement[] => elKids(e).flatMap((k) => {
+  if (k.tagName.toLowerCase() !== 'svg') return tallMonitors(k);
+  return k.getAttribute('data-caption') && k.getAttribute('data-tall') ? [k] : [];
+});
 function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator<void, number> {
   trimCharts(full);
   yield;
@@ -2840,17 +2857,26 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   yield;
   // (a copy of the notes as they stand, for laying them again: laying moves the pieces into the sheets)
   const twin = full.cloneNode(true) as HTMLElement;
+  // (a monitor's tracing drawn taller (data-tall) moves a blank down the talk like any chart: the talk is also laid with the monitors at their size and the better one stands)
+  const flat = tallMonitors(twin).length ? twin.cloneNode(true) as HTMLElement : null;
+  if (flat) for (const m of tallMonitors(flat)) m.removeAttribute('data-tall');
   const { band, units, colophon } = unitsOf(full);
   setTitleStep(full, o.box);
   const rule: LayRule = { twoLine: true, fired: 0, score: 0 };
-  let host = yield* lay(doc, full, band, units, 2, { ...o, rule }, colophon);
+  let host = yield* lay(doc, full, band, units, 2, { ...o, rule }, colophon), used = rule;
   // (where the two-line rule decided a break, the talk is laid again with the old three lines and the better layout stands: fewer sheets, then the lower score. A tiny change in one sheet
   // moves its blank down the talk, so which rule serves a talk is judged on the whole talk (Hvpg and Variceal bleed, 18 Dec))
   if (rule.fired > 0) {
     const again = unitsOf(twin), old: LayRule = { twoLine: false, fired: 0, score: 0, noise: 0.002 };
     setTitleStep(twin, o.box);
     const host2 = yield* lay(doc, twin, again.band, again.units, 2, { ...o, rule: old }, again.colophon);
-    if (host2.children.length < host.children.length || (host2.children.length === host.children.length && old.score < rule.score - 1e-6)) host = host2;
+    if (host2.children.length < host.children.length || (host2.children.length === host.children.length && old.score < rule.score - 1e-6)) { host = host2; used = old; }
+  }
+  if (flat) {
+    const again = unitsOf(flat), plain: LayRule = { twoLine: used.twoLine, fired: 0, score: 0, noise: used.noise };
+    setTitleStep(flat, o.box);
+    const host3 = yield* lay(doc, flat, again.band, again.units, 2, { ...o, rule: plain }, again.colophon);
+    if (host3.children.length < host.children.length || (host3.children.length === host.children.length && plain.score < used.score - 1e-6)) host = host3;
   }
   full.replaceChildren(host);
   full.classList.add('paged');
