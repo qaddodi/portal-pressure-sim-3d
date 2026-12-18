@@ -1358,11 +1358,10 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
       }
     }
     if (!bare || strokesOff.length) {
-      const pointed = (i: number): boolean => !!anchors[i] || !!leadOf(i) || !!home(i);
       const still = boxes.map((b, i) => [i, strokes(b)] as const)
-        .filter(([i, n]) => n >= STROKE_CELLS && !off.has(i) && !stays(gs[i]!) && !besideMark(boxes[i]!) && pointed(i)).sort((p, q) => q[1] - p[1]);
+        .filter(([i, n]) => n >= STROKE_CELLS && !off.has(i) && !stays(gs[i]!) && !besideMark(boxes[i]!) && (!!anchors[i] || !!leadOf(i))).sort((p, q) => q[1] - p[1]);
       for (const [i] of still) {
-        const to = place(i, 2, (r) => strokes(r) < STROKE_CELLS && !(letter && r.x < room.x0 + letter.w && r.y < room.y0 + letter.h), LEAVE_LINES);
+        const to = place(i, 2, (r) => strokes(r) < STROKE_CELLS && !fouls(i, r) && !(letter && r.x < room.x0 + letter.w && r.y < room.y0 + letter.h), LEAVE_LINES);
         if (!to) continue;
         const h = home(i);
         if (h) { anchors[i] = h.dot; links.push(h); }
