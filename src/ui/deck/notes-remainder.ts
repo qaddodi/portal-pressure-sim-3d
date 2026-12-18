@@ -59,3 +59,24 @@ export function paperAbdomen(
   });
   return out;
 }
+
+/** A time-lapse chart's day 0 is the settled state of the slide before (day-zero.ts), so its first ascites label says that slide's remainder as paper prints it ("0.4 L" under the key line,
+ *  not the chart's own 0.5: owner, 18 Dec, Albumin Fig 4). Only a slide with no patient of its own, after a slide whose remainder paperRemainders moved. Pure. */
+export function paperDayZero(
+  drawn: ReadonlyMap<string, readonly string[]> | undefined, talk: { id: string; slides: readonly { id: string }[] },
+  was: readonly Readonly<Record<string, unknown>>[], now: readonly Readonly<Record<string, unknown>>[],
+): ReadonlyMap<string, readonly string[]> | undefined {
+  if (!drawn) return drawn;
+  const out = new Map(drawn), copied = copiedOf(talk.id);
+  talk.slides.forEach((sl, i) => {
+    const a = was[i - 1]?.asc, b = now[i - 1]?.asc, svgs = drawn.get(sl.id);
+    if (i === 0 || typeof a !== 'number' || typeof b !== 'number' || a === b || !svgs) return;
+    const cs = copied?.slides.find((c) => c.id === sl.id.replace(/-\d+$/, '')) as { preset?: unknown } | undefined;
+    const from = fmt(a / 1000, 1), to = fmt(b / 1000, 1);
+    if (cs?.preset || from === to) return;
+    // (the label, its copies in the taller drawings' attributes (escaped), and the picture's own sentence "ascites 0.5 L to 0.7 L")
+    const label = new RegExp(`(>|&gt;|ascites )${from.replace('.', '\\.')} L(?=</text>|&lt;/text&gt;| to )`, 'g');
+    out.set(sl.id, svgs.map((svg) => svg.replace(label, `$1${to} L`)));
+  });
+  return out;
+}

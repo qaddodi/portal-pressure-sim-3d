@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
 import { readoutsOf } from '../src/ui/deck/notes-readouts.ts';
-import { paperAbdomen } from '../src/ui/deck/notes-remainder.ts';
+import { paperAbdomen, paperDayZero } from '../src/ui/deck/notes-remainder.ts';
 import { plainText, valueText, paperNumber, PAPER_DIFFERENCE, type Fp } from '../src/ui/text/tokens.ts';
 import { chartsFile, type BakedDeck } from '../src/ui/charts/baked/store.ts';
 import { copiedOf } from '../src/decks/hp/deck.ts';
@@ -277,4 +277,12 @@ test('the abdomen picture says the page\'s remainder, not the model\'s ("leaving
   const out = paperAbdomen(drawn, { slides: [{ id: 'tap' }, { id: 'next' }] }, [{ asc: 451 }, { asc: 451 }], [{ asc: 400 }, { asc: 451 }])!;
   assert.deepEqual(out.get('tap'), [svg.replaceAll('0.5', '0.4'), other], 'the belly follows the remainder, another picture is left alone');
   assert.deepEqual(out.get('next'), [svg], 'a slide whose remainder did not move keeps its picture');
+});
+
+test('a time-lapse chart\'s day-0 ascites says the remainder the page prints (Albumin Fig 4 read 0.5 L under "leaving 0.4 L": owner, 18 Dec)', async () => {
+  const d = (await loadBuiltin('albumin'))!, fps = fpsOf(d), { paperRemainders } = await import('../src/ui/deck/notes-remainder.ts'), now = paperRemainders(d, fps);
+  const i = d.slides.findIndex((s) => s.id === 'long'), chart = '<svg><text>0.5 L</text><text>0.7 L</text></svg>';
+  assert.notEqual(fps[i - 1]!.asc, now[i - 1]!.asc, 'the slide before the lapse prints a remainder of its own');
+  const out = paperDayZero(new Map([['long', [chart]]]), d, fps, now)!;
+  assert.deepEqual(out.get('long'), [chart.replaceAll('0.5', '0.4')], 'day 0 follows the remainder, the end is left alone');
 });
