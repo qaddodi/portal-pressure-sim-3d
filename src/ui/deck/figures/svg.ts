@@ -239,11 +239,15 @@ export function stationsWhole(name: readonly Item[], pressure = false): Item[] {
   return out;
 }
 
+/** Set by the notes walk for the figure it is drawing: the slide stands beside a slide that sets the WHVP and the Sinusoids pressure together (in-app.ts nearPair). */
+export const paperWedge = { tenths: false };
 /** The names of a figure that print the wedged and the sinusoidal pressure together keep their tenths on paper (tokens.ts TENTHS_PAIR, owner 18 Dec: "decimal 18.something to show that they're
  *  different"): the indexes of the "Sinusoids" and the "WHVP" names, both only when both carry a number to a tenth. */
-export function tenthsNames(names: readonly (readonly Item[])[]): Set<number> {
+export function tenthsNames(names: readonly (readonly Item[])[], wedgeAlso = paperWedge.tenths): Set<number> {
   const words = names.map((n) => n.map((i) => (isText(i) ? i.text : '')).join(' ')), tenth = /\d\.\d/;
   const sin = words.findIndex((w) => /^\s*Sinusoids?\b/.test(w) && tenth.test(w)), wedge = words.findIndex((w) => /\bWHVP\b/.test(w) && tenth.test(w));
+  // (on a slide beside a pair slide the same reading keeps its tenth without the Sinusoids name: 18.1 on one figure, 18 on the next, was one reading printed two ways)
+  if (wedgeAlso) return new Set(words.flatMap((w, i) => (/\bWHVP\b/.test(w) && tenth.test(w) ? [i] : [])));
   return sin >= 0 && wedge >= 0 ? new Set([sin, wedge]) : new Set();
 }
 
