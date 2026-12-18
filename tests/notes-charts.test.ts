@@ -38,6 +38,8 @@ test('every chart card of every slide of every talk prints its own picture on th
     const h = await server.ssrLoadModule('/src/ui/deck/handout.ts');
     const { copiedOf } = await server.ssrLoadModule('/src/decks/hp/deck.ts');
     const { mergeStates } = await server.ssrLoadModule('/src/ui/charts/baked/view.ts');
+    const { emptyMap } = await server.ssrLoadModule('/src/ui/deck/figures/pair-alike.ts');
+    const { isExaggerated } = await server.ssrLoadModule('/src/decks/exaggerated.ts');
     const IDS: string[] = [...new Set([...reg.builtinDecks().map((x: { id: string }) => x.id), ...reg.lazyDecks().map((x: { id: string }) => x.id)])];
     const kinds: Record<string, [number, number]> = {};
     const missing: string[] = [], live: string[] = [], twice: string[] = [], clash: string[] = [], ppg: string[] = [], order: string[] = [], again: string[] = [];
@@ -58,7 +60,9 @@ test('every chart card of every slide of every talk prints its own picture on th
         // (a slide cut into parts prints as one block with its first part's card: the block's picture stands for the part's)
         const block = h.blocksOf(d).find((b: { parts: { id: string }[] }) => b.parts.some((p) => p.id === s.id))!;
         const blockHas = block.parts.some((p: { id: string }) => (charts.get(p.id) ?? []).length > 0);
-        if (DRAWN.has(kind) && !blockHas && !earlier.has(s.id) && !nc.noFlowLines(id).has(s.id)) missing.push(`${id}/${s.id} (${kind})`);
+        // (left off on purpose: a state the deck calls an exaggeration, and a question's SAAG map that names no case)
+        const onPurpose = isExaggerated(s as { caveat?: string }) || emptyMap(c.tool, !!(c as { interact?: unknown }).interact);
+        if (DRAWN.has(kind) && !blockHas && !earlier.has(s.id) && !nc.noFlowLines(id).has(s.id) && !onPurpose) missing.push(`${id}/${s.id} (${kind})`);
         const k = kinds[kind || '(none)'] ??= [0, 0]; k[0]++; if (blockHas) k[1]++;
         pictures += got.length;
         // (a run caught at its start, as a Doppler's "Acquiring…" or a FibroScan's "–" kPa, 1 Dec: every Tests device is left off, one list, INSTRUMENT_TOOLS)
@@ -66,16 +70,21 @@ test('every chart card of every slide of every talk prints its own picture on th
         if (got.some((g) => /Acquiring|>[–—-]<\/text>|>Ready<|tracing starts/.test(g))) empty.push(`${id}/${s.id} (${kind})`);
         if (MONITORS.has(kind) && got.length && !/<path /.test(got[0]!)) empty.push(`${id}/${s.id} (${kind}: no tracing)`);
         for (const g of got) {
-          const box = g.match(/^<svg [^>]*viewBox="0 0 ([\d.]+) ([\d.]+)" width="([\d.]+)" height="([\d.]+)" style="aspect-ratio: ([\d.]+) \/ ([\d.]+)"/);
+          // (a roundel is cut to its circle's square, `data-round` the share of the layout width it fills: it was laid out at hh / share)
+          const round = /^<svg data-round="([\d.]+)"/.exec(g)?.[1];
+          const box = g.match(/^<svg [^>]*viewBox="(?:0|[\d.]+) 0 ([\d.]+) ([\d.]+)" width="([\d.]+)" height="([\d.]+)" style="aspect-ratio: ([\d.]+) \/ ([\d.]+)/);
           const at = `${id}/${s.id} (${kind})`;
           // (only a chart of time may print as a strip across both columns: a chart of fixed categories stretched to the strip flattened its reading (the ladder, 14 Dec, his pick "A Column width"))
           if (g.includes(' data-strip="') && !nc.TIME_AXIS_KINDS.includes(kind)) stretched.push(at);
           if (!box) { shape.push(`${at}: no box or no aspect ratio`); continue; }
           const [w, hh, aw, ah, rw, rh] = box.slice(1).map(Number) as [number, number, number, number, number, number];
-          if (aw !== w || ah !== hh || rw !== w || rh !== hh) shape.push(`${at}: ${w}x${hh} drawn as ${aw}x${ah}, ratio ${rw}/${rh}`);
-          if (w !== nc.PRINT_CHART_W) scale.push(`${at}: laid out ${w} px wide`);
-          const mmPx = NARROW / w;
-          for (const b of BOXES) { const c = colOf(b), tall = hh * c.w / w; if (tall > c.h) fit.push(`${at}: ${Math.round(tall)} mm tall in a ${Math.round(c.h)} mm column`); }
+          if (aw !== w || ah !== hh || (round ? rw !== rh : rw !== w || rh !== hh)) shape.push(`${at}: ${w}x${hh} drawn as ${aw}x${ah}, ratio ${rw}/${rh}`);
+          const laid = round ? hh / Number(round) : w;
+          // (an algorithm is laid out as wide as its whole chart needs and set across both columns, path/frame.ts paperWidthOf: it is the one kind with a width of its own)
+          if (kind !== 'path' && Math.abs(laid - nc.PRINT_CHART_W) > 0.5) scale.push(`${at}: laid out ${laid} px wide`);
+          // (an algorithm is set across both columns, so it is judged on the whole width of the sheet)
+          const across = (b: Box) => b.w - 2 * b.pad[1], mmPx = (kind === 'path' ? Math.min(...BOXES.map(across)) : NARROW) / w;
+          for (const b of BOXES) { const c = colOf(b), tall = hh * (kind === 'path' ? across(b) : c.w) / w; if (tall > c.h) fit.push(`${at}: ${Math.round(tall)} mm tall in a ${Math.round(c.h)} mm column`); }
           const small = Math.min(...[...g.matchAll(/font-size="([\d.]+)"/g)].map((m) => Number(m[1])));
           if (Number.isFinite(small) && small * mmPx * PT < MIN_PT) words.push(`${at}: ${(small * mmPx * PT).toFixed(1)} pt`);
         }
@@ -86,7 +95,7 @@ test('every chart card of every slide of every talk prints its own picture on th
         const showsPpg = !c.tool?.spans || c.tool.spans.includes('ppg');
         if (kind === 'profile' && showsPpg && got.length && Number.isFinite(fps[i]?.ppg)) {
           profiles++;
-          const want = fps[i]!.ppg!.toFixed(1);
+          const want = String(Math.round(fps[i]!.ppg!)); // (every printed pressure whole, b8146fe6c)
           // (beside a stent the bracket is the PSG and its value carries the post-TIPS target after it: ruling Q11)
           if (!got[0]!.includes(`>${want}</text>`) && !got[0]!.includes(`>${want}, post-TIPS target &lt;12</text>`)) ppg.push(`${id}/${s.id}: the On screen PPG is ${want}, the picture's is not`);
         }
@@ -95,7 +104,8 @@ test('every chart card of every slide of every talk prints its own picture on th
       if (id === 'hvpg') assert.ok(((charts.get('ppg') ?? [''])[0]!.match(/<clipPath/g) ?? []).length >= 2, 'hvpg/ppg: the clot block is in the picture');
       const page: string = h.handoutHTML(d, fps, '', charts);
       for (const block of page.split('<section class="slide">').slice(1)) {
-        const svgs = block.match(/<svg[\s\S]*?<\/svg>/g) ?? [];
+        // (a table's arrow glyph is an inline svg too, aria-hidden, one drawing used many times: it is no picture)
+        const svgs = (block.match(/<svg[\s\S]*?<\/svg>/g) ?? []).filter((x) => !/^<svg [^>]*aria-hidden="true"/.test(x));
         const keys = svgs.map((x) => x.replace(/pn\d+x/g, ''));
         const title = `${id}: ${block.match(/<h2><span class="hn n">[^<]*<\/span>([^<]*)/)?.[1]}`;
         if (new Set(keys).size !== keys.length) twice.push(title);
@@ -105,7 +115,7 @@ test('every chart card of every slide of every talk prints its own picture on th
         const at = (k: string) => block.indexOf(k), say = at('class="line-say"'), scr = at('class="screen"'), pic = at('<figure class="pic');
         if (!block.startsWith('\n<div class="top">') || !/<h2><span class="hn n">\d+(–\d+)?<\/span>/.test(block)) order.push(`${title} (no block top or no number in the title)`);
         else if (say >= 0 && ((scr >= 0 && scr < say) || (pic >= 0 && pic < say))) order.push(`${title} (the line to say is not under the title)`);
-        else if (svgs.length === 1 && !top.includes('<figure class="pic">')) order.push(`${title} (its one chart is not in the block's top)`);
+        else if (svgs.length === 1 && !/<figure class="pic(?: wide)?"/.test(top)) order.push(`${title} (its one chart is not in the block's top)`);
         // (each patient once: a ladder's phone strip repeats the profile above it, and the stations line names nothing on a wide page)
         const labels = svgs.map((x) => x.match(/aria-label="([^"]*)"/)?.[1] ?? '');
         if (labels.some((l, k) => l.startsWith('Stations from gut') || labels.some((m, j) => j !== k && m.length > l.length && m.startsWith(l.replace(/\.$/, ''))))) again.push(title);
