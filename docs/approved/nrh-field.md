@@ -18,3 +18,4 @@ Approved by Mohammad on 18 Dec ("Agree with all your recommendations", card 5 "A
 ## Not decided here
 - Which slides and patients use `lobule:field` (the decks, the engine's `nrh` patients): the deck threads.
 - Device frame times of the field frame: not measured (`?perf`).
+- Painter (18 Dec): nodule reach 0.62 R around even tracts; broken reticulin arcs mark each nodule margin (no lobule hexagon border); collagen sits at tracts only.
