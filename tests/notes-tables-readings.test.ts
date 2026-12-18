@@ -355,3 +355,17 @@ test('TIPS complete prints the PSG number in the 8, 10 and 12 mm rows so the row
   for (const { s: t, name } of tables) for (const k of t.table!.numbers ?? []) assert.ok((t.table!.cols ?? []).includes(k), `${name}: numbers names a column the table has (${k})`);
   assert.deepEqual(tables.filter((t) => t.s.table!.numbers).map((t) => t.name), ['tips-complete/summary'], 'one table asks for numbers');
 });
+
+test('the encephalopathy index is no blood test: it prints under its own title, with no reference and no flag', () => {
+  const slide = { tiles: { keys: ['he', 'hb'] } } as unknown as Slide;
+  const html = labsHTML(slide, { he: 0.8, hb: 8.7 }, new Set(), '', 'woman');
+  const block = (id: string): string => new RegExp(`<tbody data-labs="${id}">([\\s\\S]*?)</tbody>`).exec(html)?.[1] ?? '';
+  assert.match(block('blood'), /Hemoglobin/);
+  assert.doesNotMatch(block('blood'), /Encephalopathy/, 'not among the blood tests');
+  assert.match(block('risk'), /Encephalopathy risk index/);
+  assert.doesNotMatch(block('risk'), /High|Raised|↑|&lt;|&gt;/, 'a score has no flag and no reference range');
+  const alone = labsHTML({ tiles: { keys: ['he'] } } as unknown as Slide, { he: 0.8 }, new Set(), '', 'woman');
+  assert.doesNotMatch(alone, /Laboratory results/, 'the caption of a table of the index alone says what it is');
+  assert.match(alone, /Encephalopathy risk index of the patient shown/);
+});
+

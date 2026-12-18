@@ -1,7 +1,7 @@
 // A timeline whose day 0 looks like its days done prints one figure with a note (14 Dec 2026, critic round 7: Budd-Chiari anticoagulation, the meal slides).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { alikeNamed, lookAlike, noteOf, noteOfSvg, numbersOf, partnerOf, withNote } from '../src/ui/deck/figures/pair-alike.ts';
+import { alikeNamed, foldButtons, foldedOf, lookAlike, noteOf, noteOfSvg, numbersOf, panelNote, partnerOf, withNote } from '../src/ui/deck/figures/pair-alike.ts';
 import { panelsOf } from '../src/ui/deck/figures/group.ts';
 import { sameAs, ownFigure } from '../src/ui/deck/figures/states.ts';
 
@@ -127,3 +127,24 @@ test('compare buttons whose pictures look alike print once, the kept one carryin
   assert.equal(await run(2, panel(2, 25)), panel(2, 25), 'a button whose names read other numbers stays');
   assert.equal(alikeNamed(still, fig('What treats the cause?: S, P'), fig('What treats the cause?, Partial embolization, 4 weeks on: S, P')), true, 'a number in the button\'s own words is no name');
 });
+
+test('a note that buttons look alike names the panel the page prints, never a button it does not (gastric-varices Fig. 11)', async () => {
+  const labels = ['Spleen in place', 'Partial embolization, 4 weeks on'];
+  const asks = labels.map((label, k) => ({ block: k ? `sp#${k + 1}` : 'sp', of: 'sp', label, button: { k, of: 2, label, own: k === 0 } }));
+  const panel = (k: number): string => `<svg data-panel="${labels[k]}" aria-label="Pressure: Portal, vein, 19"><rect/></svg>`;
+  const kept = new Map<number, string>(), folded = new Map<number, string[]>(), took = new Map<number, string | null>();
+  const same = async (): Promise<{ mean: number; share: number }> => ({ mean: 0, share: 0 });
+  const run = (i: number, svg: string) => foldButtons(asks, i, svg, kept, folded, (j, v) => { took.set(j, v); }, same);
+  assert.equal(await run(0, panel(0)), panel(0));
+  assert.equal(await run(1, panel(1)), sameAs('sp'));
+  const out = took.get(0)!;
+  assert.deepEqual(foldedOf(out), ['Partial embolization, 4 weeks on']);
+  assert.equal(noteOfSvg(out), 'The drawing looks the same for spleen in place and partial embolization, 4 weeks on.', 'the one-figure sentence stays for a block that prints one picture');
+  assert.equal(panelNote('a', foldedOf(out)), 'Panel a also stands for partial embolization, 4 weeks on, which looks the same.');
+  assert.equal(panelNote('b', ['Quiet', 'Deep']), 'Panel b also stands for quiet and deep, which look the same.');
+  assert.equal(panelNote('a', []), '');
+  // (a note laid over an older one replaces it whole)
+  const twice = withNote(out.replace(/^<svg data-note="[^"]*"(?: data-folded="[^"]*")? /, '<svg '), 'x', ['y']);
+  assert.deepEqual(foldedOf(twice), ['y']);
+});
+

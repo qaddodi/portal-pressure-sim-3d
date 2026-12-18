@@ -56,14 +56,16 @@ const TESTS: Record<string, Test> = {
   hb: { name: 'Hemoglobin', ref: (_f, sex) => hbRef(sex), dir: () => '↓' },
   hbTo: { name: 'Hemoglobin after re-equilibration', ref: (_f, sex) => hbRef(sex), dir: () => '↓' },
   plt: { name: 'Platelets', ref: () => [`≥${cuts('plt')[0]}`], dir: () => '↓' },
-  he: { name: 'Encephalopathy risk index', sub: '0 to 1', ref: () => [`<${num(cuts('he')[0] ?? 0, 2)}`], dir: () => '↑' },
+  // (the encephalopathy index is a 0 to 1 score of the notes' own, no blood test: no reference, no flag, its own title)
+  he: { name: 'Encephalopathy risk index', sub: '0 to 1', ref: none, dir: () => '' },
 };
 
 /** The test cards a reading belongs to, in the order their panels print, each with the title over its table. A reading in no panel is not a laboratory result. */
 const PANELS: readonly { id: string; title: string; keys: readonly string[] }[] = [
   { id: 'fluid', title: 'Ascitic fluid', keys: ['salb', 'aalb', 'saag', 'tp'] },
   { id: 'kidney', title: 'Kidney', keys: ['una', 'renin', 'renalPerf', 'rbf', 'rpp', 'iap'] },
-  { id: 'blood', title: 'Blood', keys: ['hb', 'hbTo', 'plt', 'salb', 'he'] },
+  { id: 'blood', title: 'Blood', keys: ['hb', 'hbTo', 'plt', 'salb'] },
+  { id: 'risk', title: 'Risk index', keys: ['he'] },
 ];
 /** The readings the labs table prints (the readings table of handout.ts leaves these out: one place for each number). */
 export const LAB_KEYS: ReadonlySet<string> = new Set(PANELS.flatMap((p) => p.keys));
@@ -94,6 +96,8 @@ function cellOf(k: string, fp: Fp, sex: Sex | null = null): Cell | null {
   // (no fluid to sample: the tap's numbers are no readings, as the card says "No ascites to sample")
   const nofluid = FLUID_OWN.includes(k) && (f.asc ?? 0) < NO_ASC;
   if (nofluid) return { number: '—', unit: '', word: 'No ascites to sample', arrow: '', flagged: false, ref: test.ref(fp, sex), test };
+  // (the index is a score of the notes' own: no rating, no flag)
+  if (k === 'he') return { number: at.number, unit: at.unit, word: '', arrow: '', flagged: false, ref: test.ref(fp, sex), test };
   const [cls, said] = rateShown(k, f) as readonly [string | null, string];
   const sev = k === 'iap' ? iapSev(f.iap ?? 0) : '';
   const word = k === 'iap' ? IAP_FLAG[sev]! : TEXTBOOK_FLAG[said] ?? said;
@@ -170,8 +174,11 @@ export function labsHTML(s: Slide, fp: Fp | null, said: ReadonlySet<string> = ne
   const groups = panels.map(({ p, cells }) => `<tbody data-labs="${p.id}">${title(p)}${cells.map((c) => rowHTML(c, cols)).join('')}</tbody>`);
   const th = (t: string, a = ''): string => `<th scope="col"${a}>${t}</th>`;
   const head = [th('Test'), th('Result', ' class="lr" colspan="3"'), cols.ref ? th('Reference') : '', cols.flag ? th('Flag') : ''].join('');
-  const names = panels.map((x) => x.p.title.toLowerCase());
-  const caption = tableCaption(`Laboratory results of the patient shown: ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]}.`);
+  const names = panels.filter((x) => x.p.id !== 'risk').map((x) => x.p.title.toLowerCase()), risk = panels.some((x) => x.p.id === 'risk');
+  // (the index is the notes' own score, no laboratory result: the caption says so)
+  const caption = tableCaption(names.length
+    ? `Laboratory results of the patient shown: ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]}${risk ? ', with the encephalopathy risk index' : ''}.`
+    : 'Encephalopathy risk index of the patient shown.');
   return `<table class="labs">${caption}${colsOf(cols)}<thead><tr>${head}</tr></thead>${groups.join('')}</table>`;
 }
 
