@@ -2,7 +2,7 @@
 // its letters). names-dom.ts clearNames, once no two names meet, slides a name that is on a stroke to the nearest spot within INK_LINES of its lines that covers fewer, its leader redrawn.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { columnAll, FAR_INK_LINES, layNames, PRINT_STAY, STROKE_CELLS } from '../src/ui/deck/figures/names-dom.ts';
+import { columnAll, FAR_INK_LINES, LEAVE_LINES, layNames, PRINT_STAY, STROKE_CELLS } from '../src/ui/deck/figures/names-dom.ts';
 import { parseInkAttr } from '../src/ui/deck/figures/wrap.ts';
 import { E, parse } from './helpers-svg-dom.ts';
 
@@ -80,8 +80,15 @@ test('an organ caption stays on its organ, one line, where the app set it, even 
   assert.ok(Math.abs(y! - 304.5) < 30 && g.children.length === 2 && !svg.children.some((k) => k.tagName === 'line' && k.getAttribute('data-for') != null), 'one line, same height, no leader');
 });
 
-test('a name that stands on the structure it names (its point within AWAY_LINES) is left there, however broad the ink (owner, 17 Dec 2026: names read better on their structure than moved off with a leader)', () => {
-  const band = Array.from({ length: 12 }, (_, k) => 74 + k);
-  const svg = laid(110, band), g = svg.children.find((k) => k.getAttribute('data-name') != null)!;
-  assert.ok(Math.abs(Number(g.getAttribute('data-name')!.split(' ')[1]) - 299) < 25, 'not moved off its point');
+test('a name that stands on the structure it names, on a vessel as broad as 12 or 60 cells, is slid off it to the nearest bare paper within LEAVE_LINES, its leader kept (owner, 18 Dec 2026, final review item 7: names on vessels in printed figures; the 17 Dec "stays on its structure" rule gave way: a name over a stroke is the fault)', () => {
+  for (const cols of [12, 60]) {
+    const band = Array.from({ length: cols }, (_, k) => (cols === 12 ? 74 : 50) + k);
+    for (const mm of [80, 110]) {
+      const svg = laid(mm, band), g = svg.children.find((k) => k.getAttribute('data-name') != null)!;
+      assert.ok(cells(svg) < STROKE_CELLS, `${cols} cells wide, ${mm} mm: ${cells(svg)} cells under the name`);
+      const [x, y, w, h, f] = g.getAttribute('data-name')!.split(' ').map(Number) as [number, number, number, number, number];
+      assert.ok(Math.hypot(x + w / 2 - 422, y + h / 2 - 307.5) / (1.25 * f) <= LEAVE_LINES + 0.05, `${cols} cells wide, ${mm} mm: moved too far`);
+      assert.ok(svg.children.some((k) => k.tagName === 'line' && k.getAttribute('data-for') != null) || g.getAttribute('data-anchor') != null, 'the name still points at its vessel');
+    }
+  }
 });

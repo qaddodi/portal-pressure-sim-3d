@@ -542,7 +542,8 @@ function stayOnPaper(svg: Element, figMm: number, pageWords: string, cut: Cut = 
   printType(svg, unit);
   standOffMarks(svg, pre, MARK_SHARE * (picOf(svg, vb)?.w ?? vb.w));
   standOffNames(svg, pre, picOf(svg, vb)?.w ?? vb.w);
-  clearNames(svg, picOf(svg, vb), pageWords, cutRoom(roomOf(vb, picOf(svg, vb), unit), cut, unit));
+  const letter = svg.parentElement && hasCls(svg.parentElement, 'gp') ? { w: PANEL_LETTER_MM / unit, h: PANEL_LETTER_MM / unit } : null;
+  clearNames(svg, picOf(svg, vb), pageWords, cutRoom(roomOf(vb, picOf(svg, vb), unit), cut, unit), letter);
 }
 
 /** A name grown onto a bracket it stood clear of is slid back off it, so the placing does not send it away (prehepatic Fig. 4). */
@@ -743,7 +744,8 @@ export const SETTLE_LINES = 12, SETTLE_DIRS = 24;
 /** A name over this many cells of the strong-ink grid sits on a vessel stroke (the notes proof's rule 4), and is looked for a spot within INK_LINES of its lines that covers fewer. */
 export const STROKE_CELLS = 3, INK_LINES = 3;
 /** A name with its point (never an organ's caption: it stays on its organ, owner 17 Dec) and no calm place within INK_LINES looks as far as FAR_INK_LINES of where the app set it,
- *  then for the quietest spot: at most RELIEF of its strokes. */
+ *  then for the quietest spot: at most RELIEF of its strokes. A name still on a vessel at the end looks LEAVE_LINES, never into PANEL_LETTER_MM (docs/decisions.md). */
+export const LEAVE_LINES = 12, PANEL_LETTER_MM = 10;
 export const FAR_INK_LINES = 4, AWAY_LINES = 5, RELIEF = [0.25, 0.5, 0.75] as const;
 /** A name this many lines from its point, crowded or crossed, is looked for a place nearer it: at most HOME_SHARE of the way it stood; HOME_MET how close to another name is crowded;
  *  HOME_INK a stroke cell's cost in lines. */
@@ -850,7 +852,7 @@ function breakApply(g: Element, b: NameBox, br: Break): void {
  * lines (stepOff); else the less important is left off with its leader and dot
  * (design lead, 15 Dec 2026). A name with no anchor apart from where it stands (a caption on its organ) is never slid. Two names the words both mention stay, met.
  */
-function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: string, room: Room = { x0: 0, y0: 0, x1: pic.w, y1: pic.h }): void {
+function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: string, room: Room = { x0: 0, y0: 0, x1: pic.w, y1: pic.h }, letter: { w: number; h: number } | null = null): void {
   breakWideNames(svg, (room.x1 - room.x0) / (1 + WIDTH_SLACK) - 1);
   const all = nameEls(svg).flatMap((g) => { const b = parseName(g.getAttribute('data-name')); return b ? [{ g, b }] : []; });
   if (!all.length) return;
@@ -1353,6 +1355,18 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
         if (boxes.some((o, j) => j !== i && !off.has(j) && through(a, q, o)) || ends.some((l, j) => j !== own && crosses(a, q, l[0], l[1]))) continue;
         move(i, { dx: r.x - b.x, dy: r.y - b.y });
         break;
+      }
+    }
+    if (!bare || strokesOff.length) {
+      const pointed = (i: number): boolean => !!anchors[i] || !!leadOf(i) || !!home(i);
+      const still = boxes.map((b, i) => [i, strokes(b)] as const)
+        .filter(([i, n]) => n >= STROKE_CELLS && !off.has(i) && !stays(gs[i]!) && !besideMark(boxes[i]!) && pointed(i)).sort((p, q) => q[1] - p[1]);
+      for (const [i] of still) {
+        const to = place(i, 2, (r) => strokes(r) < STROKE_CELLS && !(letter && r.x < room.x0 + letter.w && r.y < room.y0 + letter.h), LEAVE_LINES);
+        if (!to) continue;
+        const h = home(i);
+        if (h) { anchors[i] = h.dot; links.push(h); }
+        move(i, to);
       }
     }
   };
