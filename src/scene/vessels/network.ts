@@ -17,7 +17,7 @@ import { type JoinEdge, type RunOn, findRunOns } from './joins.ts';
 import { ALONG_VEIN_IDS, LEAVE_VEIN_IDS } from './starts.ts';
 import { LIVER_BRANCHES, LIVER_BRANCH_HOSTS, SPLIT_AT, liverTipEnd } from './liver-branches.ts';
 import { CAUDATE_VEIN_ID, caudateVeinSet } from './caudate-veins.ts';
-import { BRIDGE_VEIN_ID, bridgeVeinSet } from './bridge-vein.ts';
+import { BRIDGE_VEIN_ID, BRIDGE_WHEN, bridgeLive, bridgeVeinSet } from './bridge-vein.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
 import { TIER_Z, type Tier, UNITS_PER_SCENE, len3, x3, y3 } from '../frame2d.ts';
 
@@ -417,6 +417,7 @@ export function presenceOf(v: Pick<NetVessel, 'id' | 'kind' | 'feeder'>, f: Pres
  *  as its flow rises to twice and then four times the healthy one; the rest always. */
 export function feederLive(fd: { host: string; when: string | null }, f: PresenceFrame, healthyQ?: ArrayLike<number>): number {
   if (fd.when === 'caput' || fd.when === 'umb') return Math.min(1, Math.max(0, (recruitFrac('C3', f) - 0.15) / 0.3));
+  if (fd.when === BRIDGE_WHEN) return bridgeLive();
   if (fd.when === 'caudate') {
     const k = indexOf.get(fd.host)!, ref = healthyQ?.[k], q = Math.abs((f.Qf ?? f.Q)[k]!);
     return ref ? Math.min(1, Math.max(0, (q / Math.abs(ref) - 2) / 2)) : 0;

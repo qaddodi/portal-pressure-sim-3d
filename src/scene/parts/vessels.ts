@@ -6,7 +6,7 @@ import { embolizedIds, setEmbolized, isEmbolized } from '../vessels/embolized.ts
 import { originsOf } from '../vessels/starts.ts';
 import { PresenceTracks } from '../vessels/presence-track.ts';
 import { caudateShownFor, CAUDATE_VEIN_ID, CAUDATE_WHEN } from '../vessels/caudate-veins.ts';
-import { BRIDGE_VEIN_ID, BRIDGE_WHEN } from '../vessels/bridge-vein.ts';
+import { BRIDGE_VEIN_ID, BRIDGE_WHEN, setBridgeLive } from '../vessels/bridge-vein.ts';
 import { DIVIDED, divideOf, stumpOf, fitStump, PV_START } from '../vessels/divide.ts';
 import { UNITS_PER_SCENE } from '../frame2d.ts';
 import { SEWN_IDS, seamsFor } from '../vessels/seams.ts';
@@ -76,7 +76,8 @@ export const vesselsPart = scenePart<CelScene>()({
   },
   /** The hepatic vein communication of the HVPG re-wedge slides (bridge-vein.ts): drawn while `on`, eased in and out like any conditional tributary group. */
   setBridgeVein(on: boolean): void {
-    this.bridgeVeinOn = on; this.feeders.set(BRIDGE_VEIN_ID, on ? 1 : 0, false); this.moving = true; clock.invalidate('bridge-vein');
+    this.bridgeVeinOn = on; setBridgeLive(on ? 1 : 0);
+    this.presence.set(BRIDGE_VEIN_ID, on ? 'shown' : 'hidden', false); this.feeders.set(BRIDGE_VEIN_ID, on ? 1 : 0, false); this.moving = true; clock.invalidate('bridge-vein');
   },
   syncCaudate(f: NonNullable<typeof latest.frame>, instant: boolean): void {
     const live = feederLive({ host: 'CAUD', when: 'caudate' }, f, this.healthyQ);

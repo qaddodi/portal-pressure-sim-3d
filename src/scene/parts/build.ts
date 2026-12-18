@@ -1,5 +1,6 @@
 // The build: the generator that makes the whole scene, run in slices at boot or at once.
 // Part of CelScene (scene.ts): these methods are mixed into the class, so `this` is the scene. Moved from scene.ts as they were.
+import { BRIDGE_VEIN_ID } from '../vessels/bridge-vein.ts';
 import { edgeOnLine, maskOf, maskSteps } from '../devices/probes/organ-edge.ts';
 import { stamp } from '../../boot/timeline.ts';
 import { Box3, Vector3 } from 'three';
@@ -218,6 +219,8 @@ export const buildPart = scenePart<CelScene>()({
     // the tributary groups are graded by the model's `live` (feeder-live.ts), not drawn on along their flow: their presence keeps only its state
     this.feeders = new FeederLives([...this.fans].map(([obj, id]) => ({ obj: obj as VesselObject, id, conditional: !!NETWORK_BY_ID.get(id)?.feeder?.when })));
     this.presence.own(this.feeders.ids());
+    // (the hepatic vein communication is not there until a slide asks: no draw call, no triangles; parts/procedures.ts syncWedge shows it)
+    { const o = this.vesselObject(BRIDGE_VEIN_ID); if (o) o.group.visible = false; this.feeders.set(BRIDGE_VEIN_ID, 0, true); }
     for (const id of SEWN_IDS) seamsFor(id, false);   // (the sewn ends' seam curves are a pure function of the art, memoised on first use: 32 ms in the first frame's update. Made here, in the boot, no frame pays for it)
     for (const id of this.grownIds) { const g = COURSES.get(id); if (g) this.vesselObject(id)?.setStretchAnchors(g.curveA.getPointAt(0), g.curveC.getPointAt(0)); }
     this.shapes = new ShapeTracks(NETWORK, this.byEdge as unknown as Map<string, VesselObject>);

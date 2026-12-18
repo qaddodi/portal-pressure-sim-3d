@@ -2,6 +2,7 @@
 // line, and no fill past its own lumen, where that pixel lies inside the other's lumen. So every vertex of each tube carries where it stands against the other's axis: `nbr` = (signed distance to that axis, the other's radius there), both in scene
 // units, and the fragment shader (shaders.ts) takes the pixel's depth inside the other lumen from it, exactly, at every point of the fork, with no windows or distances to line up. Beyond the other tube's ends there is none (its ends are open cuts, not round).
 import { NETWORK, NETWORK_BY_ID } from './network.ts';
+import { BRIDGE_HOST, BRIDGE_VEIN_ID } from './bridge-vein.ts';
 import { SMOOTH, isPlain } from './smooth-joins.ts';
 import { smoothJoinsOn } from './join-mode.ts';
 import { REST, coursesOf, type ShapeState } from './shape.ts';
@@ -13,7 +14,7 @@ export const SIDE_BRANCHES: ReadonlyMap<string, readonly string[]> = (() => {
   const m = new Map<string, string[]>();
   for (const v of NETWORK) {
     const p = v.plan;
-    if (p?.kind !== 'feeder' || !v.feeder || p.list.length !== 1 || p.list[0]!.join == null) continue;
+    if (p?.kind !== 'feeder' || !v.feeder || p.list.length !== 1 || p.list[0]!.join == null || v.id === BRIDGE_VEIN_ID) continue;   // (the communication sees its vein, the vein keeps its trunk)
     const l = m.get(v.feeder.host) ?? []; l.push(v.id); m.set(v.feeder.host, l);
   }
   return m;
@@ -21,6 +22,7 @@ export const SIDE_BRANCHES: ReadonlyMap<string, readonly string[]> = (() => {
 
 /** The vessel `id` forms a fork with (a vein's side branch; a side branch's vein), or null. */
 export function forkMateOf(id: string): string | null {
+  if (id === BRIDGE_VEIN_ID) return BRIDGE_HOST;
   const kids = SIDE_BRANCHES.get(id);
   if (kids) return kids[0]!;
   const host = NETWORK_BY_ID.get(id)?.feeder?.host;

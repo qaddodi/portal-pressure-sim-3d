@@ -43,3 +43,8 @@ export function bridgeVeinSet(): BranchSet {
   };
   return { host: BRIDGE_HOST, when: BRIDGE_WHEN, span: [BRIDGE_MOUTH_AT - 0.05, BRIDGE_MOUTH_AT + 0.05], list: [it] };
 }
+
+let live = 0;
+/** How far the group is asked for now (0 or 1): the presence and the draw read it, so an absent bridge costs no draw call. */
+export const bridgeLive = (): number => live;
+export const setBridgeLive = (v: number): void => { live = v; };
