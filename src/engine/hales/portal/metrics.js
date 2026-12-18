@@ -148,7 +148,10 @@ export function computeMetrics(eng, out = null, opts = null) {
   // the FHVP, but with a made shunt in, the lower of it and the FHVP the liver has without the shunt, so a TIPS never reads as a congested liver (engine review H5, 3 Dec 2026).)
   // (It belongs with the stiffness: read from the same twin without the beta-blocker, so the lean reading leaves it out too, rather than give the treated FHVP under its name
   // (carvedilol now lowers the cardiac output and with it the FHVP, his Q1 A); a state without it reads the FHVP, lsm-cuts.js.)
-  if (!opts?.noLsm) { const hl = eng.hvNoBlocker ? eng.hvNoBlocker(hv) : hv; r.lsm = hold(eng, 'lsm', lsmOf(hl, eng.params.cirrhosis)); r.hvCongest = hl.fhvp; }
+  // (The stiffness reads the liver's own pair (Engine.hvpgLiver, the first reachable hepatic vein), never the catheter's vein: a probe on the skin does not move when a catheter changes vein. With no catheter,
+  // or none in another vein, it is the very reading above; with it in another, a record of its own through the same dead band under keys of its own. 18 Dec 2026.)
+  if (!opts?.noLsm) { let lv = hv; if (eng.hvpgLiver && cath.vein) { lv = eng.hvpgLiver(P); if (lv.vein === hv.vein) lv = hv; else { lv.whvp = hold(eng, 'lwhvp', lv.whvp); lv.fhvp = hold(eng, 'lfhvp', lv.fhvp); lv.hvpg = lv.whvp - lv.fhvp; } }
+    const hl = eng.hvNoBlocker ? eng.hvNoBlocker(lv) : lv; r.lsm = hold(eng, 'lsm', lsmOf(hl, eng.params.cirrhosis)); r.hvCongest = hl.fhvp; }
   r.scar = eng.params.cirrhosis;   // (the liver's sinusoidal scar, 0 to 1: lsm-cuts.js lsmContext tells a vascular liver from a fibrotic one by it)
   // Spleen stiffness (the 100 Hz spleen probe, kPa), an estimate from the model (ssm-cuts.js): the red pulp's transmural pressure
   // (its pressure less the abdomen's) and the spleen's size. Unlike the liver's, it follows the pressure as it stands, beta-blocker

@@ -105,7 +105,7 @@ test('the twin: at most half the radius, nothing as the tube goes to nothing, th
 
 test('the shaders: the width is faded, no opacity is written from an ink varying, every INKR tube reads inkR', () => {
   assert.match(MICRO_INK_VS, /#ifdef INKR[^\n]*\n[^\n]*\nattribute float inkR;/);
-  assert.match(MICRO_INK_VS, /max\(inkR \+ infl, 0\.0\)/);
+  assert.match(MICRO_INK_VS, /max\(inkR \* tractK \+ infl, 0\.0\)/);
   assert.doesNotMatch(MICRO_INK_VS, /swell\.x/);
   assert.match(MICRO_INK_VS, /w \*= smoothstep\(/);
   assert.doesNotMatch(MICRO_INK_VS, /vInkA/);

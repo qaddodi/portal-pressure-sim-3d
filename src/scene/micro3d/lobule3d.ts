@@ -68,7 +68,7 @@ const WASH_EASE_MS = 350;
 import { CEL_STYLE } from '../cel-style.ts';
 import { buildBile } from '../lobule/bile.ts';
 import { endTaper, lymphCover, type Cover } from '../lobule/lymph.ts';
-import { MICRO_DPR, MeshBuilder, MicroPart, Pacer, meshWork, type P2, type RGB, type RetUniforms, ellipsoid, microMaterials, pillow, retUniforms, tube } from './cel3d.ts';
+import { COPY_W, MICRO_DPR, MeshBuilder, MicroPart, Pacer, meshWork, type P2, type RGB, type RetUniforms, ellipsoid, microMaterials, pillow, retUniforms, tube } from './cel3d.ts';
 import { joinsMode } from '../vessels/skin/joins-mode.ts';
 import { bytesTexture, hasBytes, layIn, roomOf, sendAhead, stepUpload, type Pic, type TextureUploader } from '../materials/warm.ts';
 import { bileWeldCourses, bloodWeldCourses, trimmedInside } from '../lobule/weld-courses.ts';
@@ -129,13 +129,14 @@ interface Flat {
   net: LobuleNet;
   /** Asks the neighbours' tile while hidden (the priming). */
   primeField?(): void;
-  field: { readonly wideNow: number; setDpr(d: { value: number }): void; setHome(p: number): void; setTau(t: Texture): void; setStain(e: number, w?: StainWeights): void };
+  field: { readonly wideNow: number; readonly sharpShown: number; setDpr(d: { value: number }): void; setHome(p: number): void; setTau(t: Texture): void; setStain(e: number, w?: StainWeights): void };
   /** The lobule root's one fade (lobule/one-fade.ts): this scene reads its `detail` uniform and writes both values through `group.setFade`. */
   fade: { readonly detail: { value: number } };
   group: Group & { setFade(detail: number, ground: number): void };
-  goalState: { congU: number; septU: number; fibSin: number; act: number; fibPre: number; fibPost: number };
+  goalState: { congU: number; septU: number; fibSin: number; act: number; fibPre: number; fibPost: number; nrhU?: number };
   cur: {
-    psvdU: number; fibSin: number; fibPre: number; fibPost: number; congU: number; septU: number; act: number; lum: number; flow: number; portal: number; art: number; lymphRate: number; seal: number;
+    psvdU: number; fibSin: number; fibPre: number; fibPost: number; congU: number; septU: number; nrhU?: number; act: number; lum: number; flow: number;
+    portal: number; art: number; lymphRate: number; seal: number;
     weep: number;
   };
   layers: { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean; reticulin?: boolean };
@@ -238,7 +239,7 @@ const cellKeyOf = (g: { congU: number; septU: number }): string => { const q = (
 
 /** How much of the lobule's own detail stays on a dive: it follows the field's breadth, but never less than the body has yet to cover (`body` is the body's share, 0 gone, 1 whole). Before, it was gone by
  *  the time the body was half back, and the screen was darker than both ends of the move: the black dive, slide 7 to 8, Black look. One picture both ways: the same on the way in. */
-export const lobuleStays = (wideNow: number, body: number): number => Math.max(1 - wideNow, 1 - Math.min(1, Math.max(0, body)));
+export const lobuleStays = (wideNow: number, body: number, sharp = 0): number => (1 - Math.min(1, Math.max(0, sharp))) * Math.max(1 - wideNow, 1 - Math.min(1, Math.max(0, body)));
 /** How much of the neighbours' ground is drawn on a dive (`body` the body's share, 0 gone, 1 whole): what the body leaves, 1 - body (eased in over the first tenth), so it moves
  *  hardly faster than the body does.
  *  The ground is the dive frame's backdrop, so it must be 0 at the frame the dive frame is switched on (the body's first step under 1). Before, it was whole at that frame: the page
@@ -365,6 +366,7 @@ export class Lobule3D {
   private readonly pvLumen = { value: [1, 1, 1, 1, 1, 1] as number[] };
   private readonly pvMuscle = { value: [0, 0, 0, 0, 0, 0] as number[] };
   private readonly pvFibre = { value: [0, 0, 0, 0, 0, 0] as number[] };
+  private readonly pvInlet = { value: [1, 1, 1, 1, 1, 1] as number[] };
   private readonly mouthHa: MicroPart;
   private readonly mouthBd: MicroPart;
   private readonly mouthLv: MicroPart;
@@ -438,7 +440,7 @@ export class Lobule3D {
       s0: mk('sinusoids-0', { inkR: true, px: VESSEL_LINE, flow: true, swell: true, ret: ch }), s1: mk('sinusoids-1', { inkR: true, px: VESSEL_LINE, flow: true, swell: true, ret: ch }),
       s2: mk('sinusoids-2', { inkR: true, px: VESSEL_LINE, flow: true, swell: true, ret: ch }), an: mk('sinusoids-links', { inkR: true, px: VESSEL_LINE * 0.8, flow: true, swell: true, ret: ch }),
     };
-    this.inlets = mk('inlets', { inkR: true, px: VESSEL_LINE, flow: true, ret: ch });
+    this.inlets = mk('inlets', { inkR: true, px: VESSEL_LINE, flow: true, ret: ch, tract: this.pvInlet, tractIn: true });
     this.twigs = mk('arteriole-twigs', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true, ret: ch });
     this.lt = mk('terminal-lymphatics', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true, ret: ch });
     this.duct = mk('lymph-channels', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true, swell: true, hug: true, hugGap: VESSEL_LINE * 1.5, ret: ch });
@@ -610,7 +612,7 @@ export class Lobule3D {
     // landed neither this scene nor the flat lobule is drawn: the lobule's solid tiles and tubes stand above the sinusoid's plane and would cut across it in the foreground
     // (and on the way in from the body it comes in as the field narrows onto it: the hex lobules tile the liver from afar, the neighbours resolve, then this lobule's own detail fades in until the
     //  landing, and the reverse on the way out; the field's breadth is the camera's distance against the lobule's framing, field.ts fieldWide)
-    const come = lobuleStays(f.field.wideNow, body);
+    const come = lobuleStays(f.field.wideNow, body, f.field.sharpShown);
     // (whole once it is all but whole: the fade dissolves pixels in a screen pattern below 0.999, and a field that settles a hair short of 0 left the lobule speckled at rest, its lines dotted)
     const fv = (1 - under) * come, fs = fv > FADE_SNAP ? 1 : fv;
     // (the neighbours' plate goes under the sinusoid on the same curve as the tiles and tubes, `1 - under`; it is NOT also faded by the field's own breadth `come`, which is how the
@@ -663,7 +665,7 @@ export class Lobule3D {
     const kcv = f.cvRadiusNow / DISC_R.cv;
     this.mouthCv.group.scale.set(kcv, kcv, 1);
     // each portal venule narrows inside its kept outer wall by its tract's own state (tract-venule.ts), on the GPU
-    tractScales(f.cur.psvdU, this.pvLumen.value, { muscle: this.pvMuscle.value, fibre: this.pvFibre.value });
+    tractScales(f.cur.psvdU, this.pvLumen.value, { muscle: this.pvMuscle.value, fibre: this.pvFibre.value, inlet: this.pvInlet.value });
     // (the sinusoids end in the central vein's pool as one surface: nothing of a sinusoid, its shade or its line, is drawn inside the pool's rim, Mohammad 20 Nov 2026: "I hate that the vessels look
     //  like they have shadows inside the central vein"; congestion swells them over the pool's top, which is what showed. The vessels' own rule, a child's line masked inside its parent.)
     const hole = f.cvRadiusNow * R * CV_HOLE_K;
@@ -954,11 +956,12 @@ export class Lobule3D {
   /** The first cell build in steps (`primeCells`), so the idle priming of the lobule never lays every tile inside one slice: false while there is more, true once the tiles for the model's state stand (update() then finds
    *  them built and builds nothing). */
   private primeAt = 0;
+  private nrhKind(): 'nrh' | 'cirrhosis' { const g = this.flat.goalState; return (g.nrhU ?? 0) > 0 && g.septU < 0.55 ? 'nrh' : 'cirrhosis'; }
   /** The cells' geometry the priming is building a step at a time (primeCells), laid on the cells' when it is whole. */
   private cellBuild: Generator<void, BufferGeometry> | null = null;
   primeCells(): boolean {
     // (the plate's last piece is a step of its own: the layout's first step, the look's colours, ran on in the same call, 4.6 ms in node, 11 Dec)
-    if (this.hep && !this.hep.ready) { this.hep.step(PLATE_STEP_MS, () => clock.nowReal()); return false; }
+    if (this.hep && !this.hep.ready) { this.hep.setKind(this.nrhKind()); this.hep.step(PLATE_STEP_MS, () => clock.nowReal()); return false; }
     this.sendHep();
     const look = this.flat.look, goal = this.flat.goalState;
     if (look === this.cellLook) return true;
@@ -995,7 +998,8 @@ export class Lobule3D {
     const f = this.flat, c = f.cur;
     const dt = this.hepAt < 0 ? 0 : Math.max(0, now - this.hepAt);
     this.hepAt = now;
-    const glide = h.setLook(look); h.setState(c.congU, c.septU, f.sinSwell); h.setCv(f.cvRadiusNow);
+    h.setKind(this.nrhKind());
+    const glide = h.setLook(look); h.setState(c.congU, c.septU, f.sinSwell, c.nrhU ?? 0); h.setCv(f.cvRadiusNow);
     // (the morph's maps for cirrhosis come a little a frame once the lobule is shown, so the page's first seconds stay free of them)
     const morphing = !unseen && !h.stepMorph(atOnce ? 1e9 : 1.5, () => clock.now());
     if (h.opacity >= 1) return glide || morphing;
@@ -1355,7 +1359,7 @@ export class Lobule3D {
    * time on a phone) was asked only by the last steps, behind the weld plan, the vessels, the tiles and the ink.
    * The worker paints beside them. A goal that moves meanwhile is a new key, asked as always.
    */
-  askFirstPlate(): void { this.flat.primeField?.(); this.hep?.start(); if (!this.plateWas) this.askPlate(this.plateGoal()); }
+  askFirstPlate(): void { this.flat.primeField?.(); this.hep?.setKind(this.nrhKind()); this.hep?.start(); if (!this.plateWas) this.askPlate(this.plateGoal()); }
   private stepPlates(unseen: boolean, dt: number): boolean {
     const f = this.flat, g = this.plateGoal(), { key, s } = g;
     // A new state is painted ONCE, for where the model is going, in a worker (the 2048 px repaint is 100 to 300 ms on a phone: never on this thread), and the new plate crossfades over the old when it arrives.
@@ -1687,7 +1691,9 @@ export class Lobule3D {
     };
     // the welded tubes (lobule/welds.ts): each course's kept stretches, then the skin of every junction whose host it is, written with the same per-vertex numbers the unwelded tubes have
     const kindOf = new Map<string, Course['kind']>(net.courses.map((c) => [`${c.kind}${c.id}`, c.kind]));
-    const welded = function* (cs: Course[], seg: number, withSwell: boolean, alt: ((rho: number) => number) | null, family: (kind: Course['kind']) => boolean): Generator<void, PartData> {
+    const welded = function* (
+      cs: Course[], seg: number, withSwell: boolean, alt: ((rho: number) => number) | null, family: (kind: Course['kind']) => boolean, ownerOf?: (c: Course) => number,
+    ): Generator<void, PartData> {
       // (ac, skins: each vertex's place across and the junctions' arms, for the stream lenses)
       const d: PartData = {
         b: new MeshBuilder(), W: [], K: [], ir: [], ac: [], skins: [],
@@ -1699,8 +1705,15 @@ export class Lobule3D {
         // (no marks just outside the central vein, where the sinusoids pour into it)
         marksAt: (o, i) => !(withSwell && Math.hypot(o.pts[i]![0], o.pts[i]![1]) / R < DISC_R.cv * 1.6),
       });
-      for (const c of cs) { emitCourse(d, plan!.courses.get(`${c.kind}${c.id}`)!, opts(plan!.courses.get(`${c.kind}${c.id}`)!)); if (pace.due()) yield; }
-      for (const sk of plan!.skins) if (keys.has(sk.host)) { emitSkin(d, sk, plan!.courses, opts(plan!.courses.get(sk.host)!), (key) => family(kindOf.get(key)!)); if (pace.due()) yield; }
+      if (ownerOf) d.tr = [];
+      const own = new Map(cs.map((c) => [`${c.kind}${c.id}`, c]));
+      const owned = (key: string, from: number): void => { if (d.tr) for (let v = from; v < d.b.count; v++) d.tr.push(ownerOf!(own.get(key)!)); };
+      for (const c of cs) { const k = `${c.kind}${c.id}`, a = d.b.count; emitCourse(d, plan!.courses.get(k)!, opts(plan!.courses.get(k)!)); owned(k, a); if (pace.due()) yield; }
+      for (const sk of plan!.skins) if (keys.has(sk.host)) {
+        const a = d.b.count;
+        emitSkin(d, sk, plan!.courses, opts(plan!.courses.get(sk.host)!), (key) => family(kindOf.get(key)!)); owned(sk.host, a);
+        if (pace.due()) yield;
+      }
       return d;
     };
     // each vertex's place across its tube (the stream lenses' lanes: lobule/ink.ts inkAcross), from its normal as a ring has it, on every vertex, the round ends too. `seg` the tube's ring size
@@ -1773,8 +1786,31 @@ export class Lobule3D {
       this.sin[kind].geometry.setAttribute('swell', new Float32BufferAttribute(sw, 2));
       if (pace.due()) yield;
     }
-    if (plan) { const d = yield* welded(by('in'), TUBE_SEG, false, sinW, (k) => k === 'in'); yield* coloured(this.inlets, d.b, 'in', d.W, d.K, { seg2: 'sin', w2: d.W2!, m: d.M! }, d); this.inlets.geometry.setAttribute('inkR', new Float32BufferAttribute(d.ir!, 1)); }
-    else { const t = yield* tubes(by('in'), (c, i) => inletRadius(i, c.pts.length, Math.hypot(c.pts[i]![0] - c.pts[0]![0], c.pts[i]![1] - c.pts[0]![1])), (c, i) => i / (c.pts.length - 1)); yield* coloured(this.inlets, t.b, 'in', t.W, t.K, undefined, t); this.inlets.geometry.setAttribute('inkR', new Float32BufferAttribute(t.IR, 1)); }
+    // each inlet vertex knows its tube's centre line and tract, and how far along it is from the venule, so the GPU thins the tube about its own axis (cel3d.ts PART_VS_PLACE)
+    const inletAxis = function* (part: MicroPart, b: MeshBuilder, ir: number[], tr: number[]): Generator<void> {
+      const T: number[] = [], U: number[] = [], reach: number[] = [0, 0, 0, 0, 0, 0];
+      const pv = new Map(by('pv').map((c) => [c.tri ?? 0, c.pts[Math.floor(c.pts.length / 2)]!] as const));
+      const dist = (v: number): number => { const q = pv.get(tr[v]!); return q ? Math.hypot(b.p[v * 3]! - q[0] * R, b.p[v * 3 + 1]! + q[1] * R) : 0; };
+      // (a few copies' worth of work a vertex, counted on the meter so the steps stay about one budget each)
+      const VERT_W = 4 * COPY_W;
+      for (let v = 0; v < b.count; v++) { reach[tr[v]!] = Math.max(reach[tr[v]!]!, dist(v)); meshWork.n += VERT_W; if (pace.due()) yield; }
+      for (let v = 0; v < b.count; v++) {
+        const r = ir[v]!, o = tr[v]!;
+        T.push(b.p[v * 3]! - b.n[v * 3]! * r, b.p[v * 3 + 1]! - b.n[v * 3 + 1]! * r, o); U.push(b.p[v * 3 + 2]! - b.n[v * 3 + 2]! * r, Math.min(1, dist(v) / Math.max(reach[o]!, 1e-6)));
+        meshWork.n += VERT_W; if (pace.due()) yield;
+      }
+      part.geometry.setAttribute('tract', new Float32BufferAttribute(T, 3)); part.geometry.setAttribute('tractIn', new Float32BufferAttribute(U, 2));
+    };
+    if (plan) {
+      const d = yield* welded(by('in'), TUBE_SEG, false, sinW, (k) => k === 'in', (c) => c.tri ?? 0);
+      yield* coloured(this.inlets, d.b, 'in', d.W, d.K, { seg2: 'sin', w2: d.W2!, m: d.M! }, d); this.inlets.geometry.setAttribute('inkR', new Float32BufferAttribute(d.ir!, 1));
+      yield* inletAxis(this.inlets, d.b, d.ir!, d.tr!);
+    }
+    else {
+      const dist = (c: Course, i: number) => Math.hypot(c.pts[i]![0] - c.pts[0]![0], c.pts[i]![1] - c.pts[0]![1]);
+      const t = yield* tubes(by('in'), (c, i) => inletRadius(i, c.pts.length, dist(c, i)), (c, i) => i / (c.pts.length - 1));
+      yield* coloured(this.inlets, t.b, 'in', t.W, t.K, undefined, t); this.inlets.geometry.setAttribute('inkR', new Float32BufferAttribute(t.IR, 1));
+      yield* inletAxis(this.inlets, t.b, t.IR, by('in').flatMap((c) => Array<number>(c.pts.length * TUBE_SEG + 2 * t.caps.get(c)!).fill(c.tri ?? 0))); }
     if (pace.due()) yield;
     if (plan) { const d = yield* welded(by('tw'), TUBE_SEG, false, null, () => false); yield* coloured(this.twigs, d.b, 'art', d.W, d.K, undefined, d); this.twigs.geometry.setAttribute('inkR', new Float32BufferAttribute(d.ir!, 1)); }
     else { const t = yield* tubes(by('tw'), (c, i) => twigR(i / (c.pts.length - 1), RS_N), () => 0, OVER_Z); yield* coloured(this.twigs, t.b, 'art', t.W, t.K, undefined, t); this.twigs.geometry.setAttribute('inkR', new Float32BufferAttribute(t.IR, 1)); }

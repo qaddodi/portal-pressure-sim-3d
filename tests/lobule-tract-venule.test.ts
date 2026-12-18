@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ShaderMaterial } from 'three';
-import { N_TRACTS, TRACT_PATTERN, tractVenules } from '../src/scene/lobule/tract-venule.ts';
+import { N_TRACTS, TRACT_PATTERN, inletScale, tractVenules } from '../src/scene/lobule/tract-venule.ts';
 import { tissueOf, type LobuleModel } from '../src/scene/lobule/model.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { framedTriad } from '../src/scene/lobule/captions.ts';
@@ -78,4 +78,12 @@ test('the 3D lobule: every venule mouth knows its tract; the muscle and collagen
   // the walls are at the venule's rest radius: the outer contour is kept (the ground's hole and the cells' baked wall stay as they were)
   const ex = (name: string) => { const a = parts[name]!.geometry.getAttribute('position')!; let m = 0; for (let i = 0; i < a.count; i++) m = Math.max(m, Math.hypot(a.array[i * 3]! - parts[name]!.geometry.getAttribute('tract')!.array[i * 3]!, a.array[i * 3 + 1]! - parts[name]!.geometry.getAttribute('tract')!.array[i * 3 + 1]!)); return m; };
   assert.ok(Math.abs(ex('mouthPvM') - ex('mouthPv')) < 1e-6, 'the wall disc and the lumen disc share the rest radius');
+  // the inlets: each vertex has its tube's tract, and the six widths follow the lumens (none feed a shut venule, thinner ones a narrowed venule)
+  assert.deepEqual(tractsOf('inlets'), [0, 1, 2, 3, 4, 5], 'inlet vertices know their tract');
+  assert.ok(parts.inlets!.geometry.getAttribute('tractIn')!.count === parts.inlets!.geometry.getAttribute('tract')!.count);
+  want.forEach((v) => {
+    const w = u('inlets')[v.id]!;
+    assert.ok(Math.abs(w - inletScale(v.lumen)) < 1e-6, `tract ${v.id} inlet width`);
+    if (v.patency === 'obliterated') assert.ok(w < 0.03, 'no inlet feeds a shut venule'); else if (v.patency === 'narrowed') assert.ok(w < 1 && w > 0.3);
+  });
 });

@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "aa413dd38ca88f01ec4fea5dda3f3ce94abd9356"
+    "commit": "ab2e546a8145c1a2402438afebe9e4aaccaffa2a"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -18,7 +18,7 @@
     "hales/portal/bedside-rest.js": "85aaf0ba499a68fa98c58b3a4331f7e965154a41029cc3c75da5b2be7c7553a3",
     "hales/portal/change-events.js": "f25e06a42083474c447c1b1b52a7133db3f9d419a390160775ecde4c0833e646",
     "hales/portal/display-mean.js": "ea83113f93323a0992d469b151f8d83abc59b551ad0c613ed8556e098f15a1ca",
-    "hales/portal/engine.js": "52b1d1240070241d49b0db6c22bf111500c3c85bab6cb430a601da769598bba5",
+    "hales/portal/engine.js": "f706a0e0be4d6bf5419c72875f754161ad1a8cc13ea7c2cd96815c0b6173d940",
     "hales/portal/events.js": "f9fde618d655a2baeac2f0f9428e0ea8266e9d55885506acbbfc9ea0e8d9721a",
     "hales/portal/explain-ids.js": "cfce11d62056055b0d8a23f3996cef6a13f7c3295eb8ec53ae02d026d7e2c61f",
     "hales/portal/explain.js": "6176ccd37abd9d4e299c130aa2a353f538c09c8d0098d3db3aa49048c598cc45",
@@ -39,7 +39,7 @@
     "hales/portal/lc-first.js": "9afb5c1db2a77b6747ec7e4ffb9612d40814222e8ad008a8c76f620a839a5e71",
     "hales/portal/lsm-cuts.js": "0cbde04a8bc0d421a8ec01499dba9d83d98e61720ae9edffcb7088d566cc2819",
     "hales/portal/lymph.js": "13da0060869a529ace33c85c7b8316cb4a9031a10122b8aae82f72fec6fa7f26",
-    "hales/portal/metrics.js": "9fca680feb9168d3fb92c174bf0382354aced5d78bccb0c0f067bed1e002c88f",
+    "hales/portal/metrics.js": "12d6523ab09d64c8c82756390c47e528f67d61e238a4a789def7e85dc111624a",
     "hales/portal/pressure-cuts.js": "253620d838dea42a48f407f0f0b6ffe7650fc509b03b982d9244958ed0ef61ee",
     "hales/portal/risk-scores.js": "623e2f926b510e0f32d2cc80bd00ca16aac41a10314af4d4b58e6a9307c87bf3",
     "hales/portal/scenario.js": "f2b393e6d31c256f11521cb58a013cd30423df0fe21cf6075431e49d53a71534",
