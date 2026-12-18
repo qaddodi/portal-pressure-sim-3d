@@ -251,9 +251,9 @@ export const nearPair = (slides: readonly { id: string; line?: string }[], id: s
 export function tenthsNames(names: readonly (readonly Item[])[], wedgeAlso = paperWedge.tenths): Set<number> {
   const words = names.map((n) => n.map((i) => (isText(i) ? i.text : '')).join(' ')), tenth = /\d\.\d/;
   const sin = words.findIndex((w) => /^\s*Sinusoids?\b/.test(w) && tenth.test(w)), wedge = words.findIndex((w) => /\bWHVP\b/.test(w) && tenth.test(w));
+  const pair = sin >= 0 && wedge >= 0 ? [sin, wedge] : [];
   // (on a slide beside a pair slide the same reading keeps its tenth without the Sinusoids name: 18.1 on one figure, 18 on the next, was one reading printed two ways)
-  if (wedgeAlso) return new Set(words.flatMap((w, i) => (/\bWHVP\b/.test(w) && tenth.test(w) ? [i] : [])));
-  return sin >= 0 && wedge >= 0 ? new Set([sin, wedge]) : new Set();
+  return new Set([...pair, ...(wedgeAlso ? words.flatMap((w, i) => (/\bWHVP\b/.test(w) && tenth.test(w) ? [i] : [])) : [])]);
 }
 
 /** The names of a figure that print a gradient beside both its stations (WHVP, FHVP, HVPG) print them so the page subtracts: the HVPG keeps its own rounding and the FHVP, the low station, takes
