@@ -35,6 +35,8 @@ const ADDED_TILES: Record<string, string[]> = {
   'prehepatic/anticoag': ['pvVel'],
   'prehepatic/pvt-anticoag': ['pvVel'],
   'prehepatic/relation': ['ppg', 'hvpg'],
+  // (18 Dec 2026: the EUS slide keeps the absolute portal vein pressure beside the EUS-PPG)
+  'ncph/eus': ['pv'],
   'ncph/path-psvdscope': ['ssm'],
   'ncph/path-psvdscore': ['ssm'],
   'ncph/relation': ['ppg', 'spleen', 'lsm'],
