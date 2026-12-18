@@ -142,6 +142,7 @@ test('the wedged and the sinusoidal pressure printed together keep a tenth each 
   assert.deepEqual([...tenthsNames([sin, pv])], [], 'one of the pair alone is whole');
   // (the slide either side of a pair slide shows the same reading: its WHVP keeps the tenth with no Sinusoids name beside it, 18 Dec)
   assert.deepEqual([...tenthsNames([wedge, pv], true)], [0]);
+  assert.deepEqual([...tenthsNames([sin, wedge, pv], true)].sort(), [0, 1], 'the pair keeps both names, whichever slide it is on');
     const slides = [{ id: 'a', line: 'x' }, { id: 'b', line: 'the WHVP {whvp} and the {sin}' }, { id: 'c', line: 'y' }, { id: 'd', line: 'z' }];
   assert.deepEqual(slides.map((x) => nearPair(slides, x.id)), [true, true, true, false]);
 });
