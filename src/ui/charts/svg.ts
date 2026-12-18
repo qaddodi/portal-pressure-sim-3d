@@ -73,7 +73,7 @@ function bandRun(list: readonly Shape[], i: number): number {
 function bandRunSvg(run: readonly BandShape[], c: string): string {
   const all = run.flatMap((b) => [...b.top, ...b.bottom]);
   const xs = all.filter((_, i) => !(i % 2)), ys = all.filter((_, i) => i % 2);
-  const x0 = Math.min(...xs), y0 = Math.min(...ys), bw = Math.max(...xs) - x0, bh = Math.max(...ys) - y0, rr = paperCorner(bw, bh);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), bw = Math.max(...xs) - x0, bh = Math.max(...ys) - y0, rr = run[0]!.square ? 0 : paperCorner(bw, bh);
   const reach = (pts: readonly number[], last: boolean): number[] => (last ? [...pts] : pts.map((v, i) => (i === pts.length - 2 ? v + 0.6 : v)));
   const paths = run.map((b, j) => {
     const top = reach(b.top, j === run.length - 1), bottom = reach(b.bottom, j === run.length - 1), back: number[] = [];
@@ -117,7 +117,7 @@ export function frameSvg(f: Frame, id = 'c', name = ''): string {
         if (s.top.length < 4) break;
         // (a band's two ends are cut square by the plot; on paper they are rounded like every other corner: the band is clipped to its own box with the paper corner)
         const ys = [...s.top.filter((_, i) => i % 2), ...s.bottom.filter((_, i) => i % 2)], xs = [...s.top.filter((_, i) => !(i % 2)), ...s.bottom.filter((_, i) => !(i % 2))];
-        const x0 = Math.min(...xs), y0 = Math.min(...ys), bw = Math.max(...xs) - x0, bh = Math.max(...ys) - y0, rr = paperCorner(bw, bh), c = `${id}b${k++}`;
+        const x0 = Math.min(...xs), y0 = Math.min(...ys), bw = Math.max(...xs) - x0, bh = Math.max(...ys) - y0, rr = s.square ? 0 : paperCorner(bw, bh), c = `${id}b${k++}`;
         const path = `<path d="${poly([...s.top, ...back])}Z"${fillAttr(s.fill)}/>`;
         out.push(rr ? `<clipPath id="${c}"><rect x="${n(x0)}" y="${n(y0)}" width="${n(bw)}" height="${n(bh)}" rx="${n(rr)}"/></clipPath><g clip-path="url(#${c})">${path}</g>` : path);
         break;

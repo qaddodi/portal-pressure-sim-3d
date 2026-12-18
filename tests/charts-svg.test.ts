@@ -96,6 +96,7 @@ test('the Prehepatic, Intrahepatic and Posthepatic backgrounds are plain rectang
   for (const k of CHARTS.filter((c) => c.kind === 'profile' || c.kind === 'ladder')) for (const sp of k.specimens ?? []) {
     const svg = frameSvg(sp.build(ctxOf('light', 330)), 'z');
     for (const m of svg.matchAll(/<rect\b([^>]*data-square="1"[^>]*)\/>/g)) { squares++; assert.doesNotMatch(m[1]!, /rx=/, `${k.kind}/${sp.id}: a zone tint with a rounded corner`); }
+    if (k.kind === 'profile') assert.doesNotMatch(svg, /<clipPath id="zb\d+"><rect [^>]*rx=/, `${k.kind}/${sp.id}: the fill under the line has a rounded corner`);
     if (k.kind === 'profile') assert.doesNotMatch(svg, /<clipPath id="zc0"><rect [^>]*rx=/, `${k.kind}/${sp.id}: the zones are not cut to a rounded plot`);
   }
   assert.ok(squares >= 3, 'the specimens draw the three zones');
