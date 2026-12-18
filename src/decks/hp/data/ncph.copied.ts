@@ -224,6 +224,29 @@ const DECK_DATA: CopiedDeck = {
    ]
   },
   {
+   "id": "psvd-venule",
+   "preset": "psvd",
+   "cam": "lobule:triad",
+   "beats": [{"cam": "lobule"}],
+   "terms": {
+    "portal venules": "lobule:triad"
+   },
+   "data": "tiles",
+   "tiles": [
+    "pv",
+    "hvpg"
+   ],
+   "kicker": "Another patient",
+   "site": "presin",
+   "title": "Which portal venules are still open?",
+   "line": "Find the artery and the bile duct in this tract, then the venule: it has narrowed to a slit inside a thick wall. Step back, and the tracts differ: some are spared, some narrowed, one has no venule at all.",
+   "notes": "Obliterative portal venopathy is the lesion most often found in porto-sinusoidal vascular disorder. A portal tract normally holds a venule, an arteriole and a bile duct, and the venule is the largest of the three, so on a biopsy look for the artery and the duct first and then ask where the venule is. The lesion runs from a narrowed lumen to a venule that has gone, and a narrowed venule inside a thickened muscular wall is called muscularized. Tracts are affected unevenly, so the tract next door can look normal, and in the drawing the mix of spared, narrowed and closed tracts is a drawing choice, not a measured proportion. Baveno VIII counts muscularized portal venules, or stenosis of the portal venules in {fact:share.ormore-50-pct} or more of the portal tracts, as a major histologic criterion, and less extensive stenosis as a minor one (8.43). A venule that has gone cannot carry portal blood to its sinusoids, which is why the resistance sits upstream of them. Sources: Baveno VIII 8.43; the 2026 multisociety consensus (Hernandez-Gea et al., Hepatol Int 2026, PMID 42207228).",
+   "ask": [
+    "A biopsy tract shows a hepatic artery and a bile duct but no portal venule. What is the lesion, and what share of the tracts must show it to count as a major criterion?",
+    "Obliterative portal venopathy. Stenosis of the portal venules in {fact:share.ormore-50-pct} or more of the portal tracts is a major criterion, and less than that a minor one (Baveno VIII 8.43)."
+   ]
+  },
+  {
    "id": "psvd-stain",
    "preset": "psvd",
    "cam": "lobule",
@@ -243,6 +266,83 @@ const DECK_DATA: CopiedDeck = {
    "ask": [
     "Why must the biopsy be adequate to diagnose PSVD?",
     "The diagnosis requires the absence of cirrhosis, and a short or fragmented core can miss it."
+   ]
+  },
+  {
+   "id": "psvd-nodules",
+   "preset": "psvd-nrh",
+   "cam": "lobule:field",
+   "layers": [
+    "reticulin"
+   ],
+   "compare": [
+    {
+     "label": "Nodular regenerative hyperplasia",
+     "own": true
+    },
+    {
+     "label": "Cirrhosis",
+     "preset": "cirr-comp"
+    }
+   ],
+   "kicker": "Another patient",
+   "site": "presin",
+   "title": "Are those nodules separated by scar?",
+   "line": "Under reticulin both livers look nodular. The stain outlines the cell plates: it does not say whether collagen walls the nodules in.",
+   "notes": "Nodular regenerative hyperplasia is defined by hepatocellular nodules throughout the liver with no fibrous septa between them (Wanless 1990). The nodules are small, with broad plates of hypertrophic hepatocytes inside them and compressed, atrophic plates between them. Reticulin outlines that pattern better than the trichrome does: the network crowds along the edges of the nodules. Cirrhosis can look the same under reticulin, so the stain that separates them is the trichrome, which shows whether collagen runs from tract to tract. In the drawing the nodules center on tracts that still have a venule, which follows Wanless's reading of the lesion as an adaptation to uneven blood flow; that is a choice made in the drawing and not a measured rule. Sources: Wanless 1990 (PMID 2189821); Bartow et al., Am J Clin Pathol 2025 (PMID 39213447).",
+   "ask": [
+    "Reticulin shows two nodular livers. How do you tell nodular regenerative hyperplasia from cirrhosis?",
+    "By the collagen on a trichrome stain: in nodular regenerative hyperplasia it stays in the portal tracts, and in cirrhosis it forms septa that wall in the nodules."
+   ]
+  },
+  {
+   "id": "psvd-nodules-trichrome",
+   "preset": "psvd-nrh",
+   "cam": "lobule:field",
+   "layers": [
+    "trichrome"
+   ],
+   "compare": [
+    {
+     "label": "Nodular regenerative hyperplasia",
+     "own": true
+    },
+    {
+     "label": "Cirrhosis",
+     "preset": "cirr-comp"
+    }
+   ],
+   "kicker": "Another patient",
+   "site": "presin",
+   "title": "Where does the collagen lie on trichrome?",
+   "line": "In nodular regenerative hyperplasia the blue stays at the portal tracts. In cirrhosis it runs from tract to tract and walls the nodules in.",
+   "notes": "The same two fields as the reticulin stain, with the camera held. A normal portal tract keeps its collagen in both livers. What differs is the septa: cirrhosis draws bands of collagen between tracts and around the nodules, and nodular regenerative hyperplasia draws none. This is why a biopsy needs a reticulin stain as well as a trichrome. Sources: Wanless 1990 (PMID 2189821); Baveno VIII 8.43.",
+   "ask": [
+    "Why does a biopsy for PSVD need a reticulin stain as well as a trichrome?",
+    "Reticulin shows nodular regenerative hyperplasia that a trichrome can miss, and the trichrome then shows that no septa wall the nodules in."
+   ]
+  },
+  {
+   "id": "nrh-no-ph",
+   "preset": "nrh",
+   "cam": "lobule:field",
+   "layers": [
+    "hne"
+   ],
+   "data": "tiles",
+   "tiles": [
+    "hvpg",
+    "pv",
+    "plt"
+   ],
+   "kicker": "Another patient",
+   "site": "presin",
+   "title": "Do nodules on the biopsy mean portal hypertension?",
+   "line": "A patient with nodular regenerative hyperplasia on the biopsy has an HVPG of {hvpg}, a portal vein pressure of {pv} and platelets of {plt}.",
+   "notes": "In Wanless's 2,500 consecutive autopsies, nodular regenerative hyperplasia was present in 2.6% of livers, small portal veins were obliterated in every one of them, and only {fact:nrh.ph-autopsy} had portal hypertension. He read the lesion as an adaptation to an uneven distribution of blood flow, and Bissonnette read the pressures the other way, as nodules compressing the portal venules. Both place the block in the portal venules. Series of patients referred because of varices or ascites show the other end of the range, so the two kinds of series answer different questions. The 2026 consensus and Baveno VIII 8.40 say PSVD or NCPF can be diagnosed with no sign of portal hypertension, and it can coexist with other liver disease. Sources: Wanless 1990 (PMID 2189821); Bissonnette et al., J Gastroenterol Hepatol 2012 (PMID 22554152); Baveno VIII 8.40.",
+   "ask": [
+    "A biopsy for abnormal liver tests shows nodular regenerative hyperplasia in a patient with normal platelets and no varices. Does that mean portal hypertension?",
+    "No. At autopsy only {fact:nrh.ph-autopsy} of livers with nodular regenerative hyperplasia had portal hypertension, and Baveno VIII 8.40 says the absence of portal hypertension does not rule out PSVD."
    ]
   },
   {
