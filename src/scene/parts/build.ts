@@ -220,7 +220,7 @@ export const buildPart = scenePart<CelScene>()({
     this.feeders = new FeederLives([...this.fans].map(([obj, id]) => ({ obj: obj as VesselObject, id, conditional: !!NETWORK_BY_ID.get(id)?.feeder?.when })));
     this.presence.own(this.feeders.ids());
     // (the hepatic vein communication is not there until a slide asks: no draw call, no triangles; parts/procedures.ts syncWedge shows it)
-    { const o = this.vesselObject(BRIDGE_VEIN_ID); if (o) o.group.visible = false; this.feeders.set(BRIDGE_VEIN_ID, 0, true); }
+    { const o = this.vesselObject(BRIDGE_VEIN_ID); if (o) o.group.visible = false; }
     for (const id of SEWN_IDS) seamsFor(id, false);   // (the sewn ends' seam curves are a pure function of the art, memoised on first use: 32 ms in the first frame's update. Made here, in the boot, no frame pays for it)
     for (const id of this.grownIds) { const g = COURSES.get(id); if (g) this.vesselObject(id)?.setStretchAnchors(g.curveA.getPointAt(0), g.curveC.getPointAt(0)); }
     this.shapes = new ShapeTracks(NETWORK, this.byEdge as unknown as Map<string, VesselObject>);

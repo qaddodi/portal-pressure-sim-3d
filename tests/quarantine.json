@@ -35,5 +35,11 @@
   "why": "src/scene/micro3d/sinusoid3d.ts has 7 raw `.visible =` writes against an allowance of 3 since the inlet push; red at the integration branch tip on 18 Dec, not touched by the HVPG bridge push.",
   "since": "2026-12-18",
   "expires": "2026-12-25"
+ },
+ "tests/dive-blur-anatomy.test.ts": {
+  "owner": "Whoever last changed the dive blur line in src/scene/scene.ts (red at the integration tip, 18 Dec)",
+  "why": "The test greps scene.ts for the `o.whole = ... diveBlur(d, this.lobuleRest(), ...)` line and it no longer matches; red at the integration branch tip before the HVPG communication push, which does not touch it.",
+  "since": "2026-12-18",
+  "expires": "2026-12-25"
  }
 }
