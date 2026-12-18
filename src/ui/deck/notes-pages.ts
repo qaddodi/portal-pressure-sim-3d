@@ -2814,6 +2814,11 @@ function* paginateSteps(doc: Document, full: HTMLElement, o: SheetsOf): Generato
   const putBack = holdPictures(full);
   try { return yield* paginateHeld(doc, full, o); } finally { putBack(full); }
 }
+/** The pictures of an instrument monitor (a caption on the drawing) that carry a taller drawing of themselves (notes-charts.ts `data-tall`). */
+const tallMonitors = (e: HTMLElement): HTMLElement[] => elKids(e).flatMap((k) => {
+  if (k.tagName.toLowerCase() !== 'svg') return tallMonitors(k);
+  return k.getAttribute('data-caption') && k.getAttribute('data-tall') ? [k] : [];
+});
 function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator<void, number> {
   trimCharts(full);
   yield;
@@ -2824,17 +2829,26 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   yield;
   // (a copy of the notes as they stand, for laying them again: laying moves the pieces into the sheets)
   const twin = full.cloneNode(true) as HTMLElement;
+  // (a monitor's tracing drawn taller (data-tall) moves a blank down the talk like any chart: the talk is also laid with the monitors at their size and the better one stands)
+  const flat = tallMonitors(twin).length ? twin.cloneNode(true) as HTMLElement : null;
+  if (flat) for (const m of tallMonitors(flat)) m.removeAttribute('data-tall');
   const { band, units, colophon } = unitsOf(full);
   setTitleStep(full, o.box);
   const rule: LayRule = { twoLine: true, fired: 0, score: 0 };
-  let host = yield* lay(doc, full, band, units, 2, { ...o, rule }, colophon);
+  let host = yield* lay(doc, full, band, units, 2, { ...o, rule }, colophon), used = rule;
   // (where the two-line rule decided a break, the talk is laid again with the old three lines and the better layout stands: fewer sheets, then the lower score. A tiny change in one sheet
   // moves its blank down the talk, so which rule serves a talk is judged on the whole talk (Hvpg and Variceal bleed, 18 Dec))
   if (rule.fired > 0) {
     const again = unitsOf(twin), old: LayRule = { twoLine: false, fired: 0, score: 0, noise: 0.002 };
     setTitleStep(twin, o.box);
     const host2 = yield* lay(doc, twin, again.band, again.units, 2, { ...o, rule: old }, again.colophon);
-    if (host2.children.length < host.children.length || (host2.children.length === host.children.length && old.score < rule.score - 1e-6)) host = host2;
+    if (host2.children.length < host.children.length || (host2.children.length === host.children.length && old.score < rule.score - 1e-6)) { host = host2; used = old; }
+  }
+  if (flat) {
+    const again = unitsOf(flat), plain: LayRule = { twoLine: used.twoLine, fired: 0, score: 0, noise: used.noise };
+    setTitleStep(flat, o.box);
+    const host3 = yield* lay(doc, flat, again.band, again.units, 2, { ...o, rule: plain }, again.colophon);
+    if (host3.children.length < host.children.length || (host3.children.length === host.children.length && plain.score < used.score - 1e-6)) host = host3;
   }
   full.replaceChildren(host);
   full.classList.add('paged');

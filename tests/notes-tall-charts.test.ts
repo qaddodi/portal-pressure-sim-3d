@@ -67,3 +67,20 @@ test('on paper a chart family that sizes itself from its own height takes the ta
   assert.equal(paperAsk(200, { paper: true, paperH: 150 }), 200);
   assert.equal(paperAsk(200, { paperH: 260 }), 200);
 });
+
+test('a pressure monitor on paper is drawn at the taller height the page asks (Carvedilol p4, Fig. 6), and at its own height when none is asked', { timeout: 120_000 }, async () => {
+  const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false } });
+  try {
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { Monitor } = await server.ssrLoadModule('/src/ui/tests/ir/Monitor.tsx');
+    const { ChartEnv } = await server.ssrLoadModule('/src/ui/charts/Chart.tsx');
+    const heights: number[] = [];
+    const src = { id: 'mon', label: () => 'monitor', active: () => false, frame: (w: number, h: number) => { heights.push(h); return { w, h, label: 'monitor', shapes: [{ k: 'rect', x: 0, y: 0, w, h, fill: '#000' }] }; } };
+    const draw = (print: { w: number; h?: number }): void => { renderToStaticMarkup(createElement(ChartEnv.Provider, { value: { print } }, createElement(Monitor, { src, h: 190, deps: [] }))); };
+    draw({ w: 420 });
+    draw({ w: 420, h: 300 });
+    draw({ w: 420, h: 120 });
+    assert.deepEqual(heights.filter((h, i) => i === 0 || h !== heights[i - 1]).slice(0, 3), [190, 300, 190]);
+  } finally { await server.close(); }
+});
