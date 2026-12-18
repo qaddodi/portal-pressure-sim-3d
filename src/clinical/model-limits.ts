@@ -20,8 +20,7 @@
 //                 The model clears all of it (engine ledger row tips.ascites.1mo.quiroga, marked "low": model 0 against 0.1 to 3 L), in 5 to 10 days in the histories.
 //   fluid-output  hales-engine validation/concessions.json "volume-co-rise" (open): a load raises the output far more than in patients (+1 L of plasma: +53% decompensated, +66% healthy;
 //                 RA +13 and +7 mmHg); the venous side is too stiff. No published size of the rise has been read yet, so the line does not give one.
-//   nrh-stiffness Bihari C et al, J Clin Pathol 2025 (PMID 38242555, abstract only): NRH and megasinusoids had a liver stiffness higher than their fibrosis explains; the abstract gives no size,
-//                 and the model has no NRH term for stiffness (the engine's nrh setting moves no pressure or stiffness).
+//   nrh-stiffness Bihari 2025 (PMID 38242555, abstract): NRH livers read stiffer than their fibrosis explains, no size given; the model has no NRH stiffness term.
 //   (the fifth behaviour in the review, albumin in grams with no immediate effect, is the engine's `giveAlbumin(g)` entry point, which nothing in the app calls: a learner gives albumin
 //   only as a 5% bag, which adds its volume as well as its grams and does move the readings, so it falls under fluid-output.)
 
