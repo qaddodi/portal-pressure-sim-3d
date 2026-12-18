@@ -68,7 +68,7 @@ const WASH_EASE_MS = 350;
 import { CEL_STYLE } from '../cel-style.ts';
 import { buildBile } from '../lobule/bile.ts';
 import { endTaper, lymphCover, type Cover } from '../lobule/lymph.ts';
-import { MICRO_DPR, MeshBuilder, MicroPart, Pacer, meshWork, type P2, type RGB, type RetUniforms, ellipsoid, microMaterials, pillow, retUniforms, tube } from './cel3d.ts';
+import { COPY_W, MICRO_DPR, MeshBuilder, MicroPart, Pacer, meshWork, type P2, type RGB, type RetUniforms, ellipsoid, microMaterials, pillow, retUniforms, tube } from './cel3d.ts';
 import { joinsMode } from '../vessels/skin/joins-mode.ts';
 import { bytesTexture, hasBytes, layIn, roomOf, sendAhead, stepUpload, type Pic, type TextureUploader } from '../materials/warm.ts';
 import { bileWeldCourses, bloodWeldCourses, trimmedInside } from '../lobule/weld-courses.ts';
@@ -1791,13 +1791,15 @@ export class Lobule3D {
       const T: number[] = [], U: number[] = [], reach: number[] = [0, 0, 0, 0, 0, 0];
       const pv = new Map(by('pv').map((c) => [c.tri ?? 0, c.pts[Math.floor(c.pts.length / 2)]!] as const));
       const dist = (v: number): number => { const q = pv.get(tr[v]!); return q ? Math.hypot(b.p[v * 3]! - q[0] * R, b.p[v * 3 + 1]! + q[1] * R) : 0; };
-      for (let v = 0; v < b.count; v++) reach[tr[v]!] = Math.max(reach[tr[v]!]!, dist(v));
+      // (a few copies' worth of work a vertex, counted on the meter so the steps stay about one budget each)
+      const VERT_W = 4 * COPY_W;
+      for (let v = 0; v < b.count; v++) { reach[tr[v]!] = Math.max(reach[tr[v]!]!, dist(v)); meshWork.n += VERT_W; if (pace.due()) yield; }
       for (let v = 0; v < b.count; v++) {
         const r = ir[v]!, o = tr[v]!;
         T.push(b.p[v * 3]! - b.n[v * 3]! * r, b.p[v * 3 + 1]! - b.n[v * 3 + 1]! * r, o); U.push(b.p[v * 3 + 2]! - b.n[v * 3 + 2]! * r, Math.min(1, dist(v) / Math.max(reach[o]!, 1e-6)));
+        meshWork.n += VERT_W; if (pace.due()) yield;
       }
       part.geometry.setAttribute('tract', new Float32BufferAttribute(T, 3)); part.geometry.setAttribute('tractIn', new Float32BufferAttribute(U, 2));
-      yield;
     };
     if (plan) {
       const d = yield* welded(by('in'), TUBE_SEG, false, sinW, (k) => k === 'in', (c) => c.tri ?? 0);
