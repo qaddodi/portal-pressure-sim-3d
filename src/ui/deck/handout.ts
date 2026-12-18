@@ -50,7 +50,7 @@ import { readMetric } from '../layout-snap.ts';
 import { DISPLAY_FAMILY, DISPLAY_GREEK_ADJUST, EQ_WEIGHT, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
 import { ownFigure, STAIN_LENS } from './figures/states.ts';
-import { TRI_HEX } from '../../scene/lobule/trichrome.ts';
+import { TRI_HEX, WALL_TISSUE_HEX } from '../../scene/lobule/trichrome.ts';
 import { foldInstruments, foldedOf, noteOfSvg, panelNote } from './figures/pair-alike.ts';
 import { withInstruments } from './figures/instrument-merge.ts';
 import { withoutBlankFigures, withoutFlatReadings } from './figures/fit.ts';
@@ -954,7 +954,7 @@ export function figKeyHTML(lens: string | null | undefined, artery: ArteryShown 
   return dots ? `<p class="fig-key fig-scale" data-key="${esc(k.lens)}"><span class="fk-legend">${dots}</span></p>` : '';
 }
 /** The key of a stained panel: the trichrome's own two colours, each named (colour never stands alone on paper). */
-const tissueKeyHTML = (): string => [['Collagen', TRI_HEX.collagen], ['Hepatocytes', TRI_HEX.cyto1]]
+const tissueKeyHTML = (): string => [['Collagen', TRI_HEX.collagen], ['Smooth muscle', WALL_TISSUE_HEX.trichrome.muscle], ['Hepatocytes', TRI_HEX.cyto1]]
   .reduce((t, [w, c]) => `${t}${t ? ' ' : ''}<span><span class="fk-dot" style="background: ${c}"></span>${w}</span>`, '')
   .replace(/^(.*)$/, (m) => `<p class="fig-key fig-scale" data-key="stain"><span class="fk-legend">${m}</span></p>`);
 /** The lens's key model, or null for a lens that does not colour the figure. */
