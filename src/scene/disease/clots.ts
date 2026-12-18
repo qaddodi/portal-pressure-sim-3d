@@ -9,6 +9,7 @@ import type { Palette } from '../palette.ts';
 import { type Host, type Swells, radiusAtShare, cavaWallShare, cavaFarWallShare, drawnHost, swellsOf, wallsCold, warmWalls } from './host.ts';
 import { HEPATIC_VEINS } from '../vessels/fades.ts';
 import { stepsOf } from '../prepare.ts';
+import { clock } from '../../clock/frame.ts';
 import { CAUDATE_VEIN_ID } from '../vessels/caudate-veins.ts';
 import { PLACED_HV_TRUNK } from '../anatomy/placed-network.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
@@ -22,6 +23,8 @@ export interface ClotSink { setClot(c: ClotUniform | null): void }
 
 interface Clot { id: string; grow: ClotGrow; goal: number; cur: number; written: number; cava: number; vein: number }
 
+/** The most real ms of a frame spent making a vein's wall data (a step is one lateral, 1 ms warm). */
+const WARM_MS = 2;
 const hasClotSink = (v: object): v is ClotSink => typeof (v as { setClot?: unknown }).setClot === 'function';
 
 /** Where each piece of the drawn vein lies along its whole arc (scene units): [start, end] per piece, the pieces sharing their joints. */
@@ -76,6 +79,7 @@ export class ClotLayer {
   readonly group = new Group();
   private clots = new Map<string, Clot>();
   private sinks = new Map<string, ClotSink[]>();
+  private warming = new Map<string, Generator<void, void, void>>();
 
   /** The drawn vessels by network id: the pieces a clot is written to. */
   bindPieces(vessels: readonly { edge?: { id: string } | null }[]): void {
@@ -87,21 +91,31 @@ export class ClotLayer {
   /** The params' thrombus map. `instant` (a new patient) takes it whole. `D`: the engine's diameter of every edge (mm): a cava-opening vein's clot ends at the cava's wall. Returns true while a clot grows or shrinks. */
   set(thrombus: Record<string, number>, dt: number, instant = false, D: ArrayLike<number> | null = null): boolean {
     for (const id of Object.keys(thrombus)) if (!this.clots.has(id) && drawnHost(id)) this.clots.set(id, { id, grow: new ClotGrow(), goal: 0, cur: 0, written: -1, cava: NaN, vein: NaN });
-    let moving = false, coldMade = false;
+    let moving = false, warmed = false;
     for (const c of this.clots.values()) {
       c.goal = thrombus[c.id] ?? 0;
       c.grow.to(c.goal, instant); c.grow.step(instant ? 0 : dt);
       const next = c.grow.v;   // (the DRAWN occlusion eases on its own profile: clot-ease.ts; the engine's value is untouched)
       const host = drawnHost(c.id)!, sw = swellsOf(host, D) as Swells, cava = sw.cava ?? 1, vein = sw[sw.length - 1] ?? 1;   // (the vein's own live width at its cava end: where the wall crosses its width)
       if (next !== c.cur || c.written !== next || Math.abs(cava - c.cava) > 0.004 * cava || Math.abs(vein - c.vein) > 0.004 * vein) {
-        // (one vein's cava wall data is made in a frame at most: a patient with three clotted hepatic veins, met before the background made them (clotPrepareJobs), wrote all three in one frame,
-        //  27 ms in node. The others follow a frame each, still eased from where their clot stands then: the clot grows from nothing, so a frame's wait is not seen)
-        if (wallsCold(host)) { if (coldMade) { moving = true; continue; } coldMade = true; }
+        // (a vein's cava wall data met before the background made it (clotPrepareJobs) is made WARM_MS of a frame at a time, one vein at a time: all three at once was 27 ms in node, one 28 ms cold.
+        //  The clot grows from nothing, so a few frames' wait is not seen)
+        if (wallsCold(host)) { const wait = warmed || !this.warmSome(host); warmed = true; if (wait) { moving = true; continue; } }
         c.cur = next; this.write(c, host, cava, vein);
       }
       if (c.cur !== c.goal || c.grow.vel !== 0) moving = true;
     }
     return moving;
+  }
+
+  /** Makes a little more of the vein's wall data (host.ts warmWalls, the same caches the background fills); true once it is all made. */
+  private warmSome(host: Host): boolean {
+    let g = this.warming.get(host.id);
+    if (!g) this.warming.set(host.id, g = warmWalls(host));
+    for (const t0 = clock.nowReal(); ;) {
+      if (g.next().done) { this.warming.delete(host.id); return true; }
+      if (clock.nowReal() - t0 >= WARM_MS) return false;
+    }
   }
 
   private write(c: Clot, host: Host, cava: number, vein: number): void {

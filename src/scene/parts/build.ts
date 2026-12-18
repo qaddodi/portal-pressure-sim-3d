@@ -191,7 +191,7 @@ export const buildPart = scenePart<CelScene>()({
       screen: {
         project: (p, out) => this.rig.project(this.body.localToWorld(p.clone()), out),
         // (localToWorld brought the body's world matrix up to date for every point: 5 ms of the Doppler's first look round its gate in node)
-        projector: () => { this.body.updateWorldMatrix(true, false); const m = this.body.matrixWorld, v = new Vector3(); return (p, out) => this.rig.project(v.copy(p).applyMatrix4(m), out); },
+        projector: () => { this.body.updateWorldMatrix(true, false); return this.rig.projectorFor(this.body.matrixWorld); },
         size: () => this.rig.stageSize,
         cards: () => probeCards(),
         avoid: () => probeAvoid(),

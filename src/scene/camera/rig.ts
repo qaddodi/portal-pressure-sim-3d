@@ -1,8 +1,8 @@
 import { fadeMs, reduced, reducedMs, REDUCED_MOVE_MS } from '../../shared/a11y/motion.ts';
 import { coveredLook } from '../../boot/ready.ts';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
 // (scratch vectors for the fit's corners and every projection: no allocation per frame, 4 Dec F-16)
-const CORNER = new Vector3(), PROJECTED = new Vector3();
+const CORNER = new Vector3(), PROJECTED = new Vector3(), FUSED = new Matrix4();
 import { easeInOutCubic, smootherstep } from '../../clock/tween.ts';
 import { FIGURE_Z, PLATE_BOUNDS } from '../anatomy/placeholder.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
@@ -1071,5 +1071,17 @@ export class CameraRig {
     out.x = (v.x * 0.5 + 0.5) * this.width;
     out.y = (-v.y * 0.5 + 0.5) * this.height;
     return out;
+  }
+
+  /** `project` for a run of points of a body at `model`, the body, camera and projection joined into one matrix: one multiply a point, not three. Valid until the camera next updates. */
+  projectorFor(model: Matrix4): (p: Vector3, out: { x: number; y: number }) => { x: number; y: number } {
+    const e = FUSED.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse).multiply(model).elements, w = this.width, h = this.height;
+    const [a0, a1, a3, a4, a5, a7, a8, a9, a11, a12, a13, a15] = [e[0]!, e[1]!, e[3]!, e[4]!, e[5]!, e[7]!, e[8]!, e[9]!, e[11]!, e[12]!, e[13]!, e[15]!];
+    return (p, out) => {
+      const x = p.x, y = p.y, z = p.z, d = 1 / (a3 * x + a7 * y + a11 * z + a15);
+      out.x = ((a0 * x + a4 * y + a8 * z + a12) * d * 0.5 + 0.5) * w;
+      out.y = (-((a1 * x + a5 * y + a9 * z + a13) * d) * 0.5 + 0.5) * h;
+      return out;
+    };
   }
 }

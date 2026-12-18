@@ -82,6 +82,55 @@ export interface DopplerPose {
 
 const rot = (v: Vector3, deg: number, out: Vector3): Vector3 => { const c = Math.cos(deg * RAD), s = Math.sin(deg * RAD); return out.set(v.x * c - v.y * s, v.x * s + v.y * c, 0); };
 
+interface Course { box: [number, number, number, number]; xy: Float64Array }
+const COURSES = new WeakMap<object, Course>();
+/** A drawn course as a flat list of plate points (x, y, x, y, ...) and its box (x0, x1, y0, y1), read once: the courses never change. */
+function courseOf(v: { pts: readonly (readonly number[])[] }): Course {
+  let c = COURSES.get(v);
+  if (!c) {
+    const xy = new Float64Array(v.pts.length * 2), box: [number, number, number, number] = [Infinity, -Infinity, Infinity, -Infinity];
+    v.pts.forEach((q, i) => {
+      const x = q[0]!, y = q[1]!;
+      xy[2 * i] = x; xy[2 * i + 1] = y;
+      if (x < box[0]) box[0] = x; if (x > box[1]) box[1] = x; if (y < box[2]) box[2] = y; if (y > box[3]) box[3] = y;
+    });
+    COURSES.set(v, c = { box, xy });
+  }
+  return c;
+}
+// A busy point is doubles from the start, so writing a fraction never changes its array's kind under the loop that fills it.
+const busyPoint = (): number[] => [0.5, 0.5, 0.5, 0.5];
+// The drawings' points around the gate (busyBoth weighs them), written to `out` from `pool`. Free of the probe's own fields on purpose: its first frames change their kinds,
+// which threw the compiled loop away at the first real place (3 to 4 ms again, then 0.3).
+function busyList(project: (p: Vector3, out: Pt) => Pt, B: Basis, id: string, R: number, out: number[][], g: Vector3, p: Vector3, pt: Pt, pool: number[][]): number[][] {
+  let n = 0;
+  const rs = R / B.sc + 0.1;
+  for (const v of NETWORK) {
+    if (v.pts.length < 2) continue;
+    // the vessel the probe samples counts too, but only away from the gate: its own course at the gate is what the line of sight meets, and further along a stent or vein runs under a probe beside it
+    // (TIPS Doppler review, item 10: the probe lay across the mid stent on the slide that samples the hepatic end)
+    const own = v.id === id;
+    // a quick look in the plate: the course's box against the room the search looks into
+    const { box: [x0, x1, y0, y1], xy } = courseOf(v);
+    if (x1 < g.x - rs || x0 > g.x + rs || y1 < g.y - rs || y0 > g.y + rs) continue;
+    const q = v.radius * B.sc;
+    let lx = NaN, ly = NaN;
+    for (let i = 0; i < xy.length; i += 2) {
+      project(p.set(xy[i]!, xy[i + 1]!, g.z), pt);
+      if (Math.abs(pt.x - B.ox) >= R + q || Math.abs(pt.y - B.oy) >= R + q) { lx = NaN; continue; }
+      if (own && Math.hypot(pt.x - B.ox, pt.y - B.oy) < OWN_CLEAR + q) { lx = NaN; continue; }
+      if (lx === lx) {
+        // a point every 6 px along the stretch from the last
+        const dx = pt.x - lx, dy = pt.y - ly, m = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dy * dy) / 6));
+        for (let j = 1; j <= m; j++) { const e = (pool[n] ||= busyPoint()); e[0] = lx + (dx * j) / m; e[1] = ly + (dy * j) / m; e[2] = q; e[3] = 1; out[n++] = e; }
+      } else { const e = (pool[n] ||= busyPoint()); e[0] = pt.x; e[1] = pt.y; e[2] = q; e[3] = 1; out[n++] = e; }
+      lx = pt.x; ly = pt.y;
+    }
+  }
+  out.length = n;
+  return out;
+}
+
 /** The probe's place at a vessel's gate when nothing is known of the screen (pure: the scene's pose for an edge, a stent's third, at the figure's own scale). Null for a vessel the figure does not draw. */
 export function dopplerPose(id: string, seg: DopplerSeg, out: DopplerPose = { gate: new Vector3(), face: new Vector3(), s: new Vector3(), across: new Vector3(), flow: new Vector3(), rPx: 0, k: 1 }): DopplerPose | null {
   const g = gateOf(id, gateFraction(id, seg));
@@ -166,6 +215,8 @@ export class DopplerProbe {
   private readonly gate3 = new Vector3(); private readonly tan3 = new Vector3();
   private sm = { x: 0, y: 0 };
   private readonly busyPool: number[][] = [];
+  private readonly busyHold = { list: [] as number[][], at: 0, x: 0, y: 0 };
+  private busyFor = '';
   /** where the probe's gate stands on the screen now (px), for the label that names its reading; null while it is not drawn */
   readonly gateAtScreen: Pt = { x: 0, y: 0 };
   /** the probe's body on the screen now (a box), for what keeps clear of it */
@@ -297,18 +348,22 @@ export class DopplerProbe {
   *prepare(env: ScreenEnv): Generator<void, void, void> {
     const g = gateOf('PV_TRUNK', 0.5, { p: new Vector3(), t: new Vector3(), r: 0 });
     if (!g) return;
-    const kept = this.gate3.clone();
-    let o: Record<string, unknown>;
-    // (the probe's gate is borrowed only inside this one step: the live probe may run between two steps)
-    try {
-      this.gate3.copy(g.p);
-      const B = basisAt(env, g.p, newBasis()), ts = toScreen(B, g.t.x, g.t.y, { x: 0, y: 0 }), tl = Math.hypot(ts.x, ts.y) || 1, size = env.size();
-      const busy = this.busyAround(env, B, 'PV_TRUNK', PROBE.GAP + PROBE.LEN + 140, []);
-      o = { ...this.opt, g: [B.ox, B.oy], t: [ts.x / tl, ts.y / tl], r: g.r * B.sc, away: false, w: size.w, h: size.h, cards: env.cards(), keep: 0, keepK: 1,
-        sc: B.sc / UNITS_PER_SCENE, avoid: [], busy, ban: [], lock: false, slack: SLACK };
-    } finally { this.gate3.copy(kept); }
-    // (three runs, a step each: a script engine compiles a function for speed only once it has run a few times; the first real place is then the code's fourth)
-    for (let i = 0; i < 3; i++) { yield; fitPoseInto(makeProbePose(), o); }
+    let o: Record<string, unknown> | null = null;
+    // (the drawings' points are read in four steps, one run each: the engine compiles the loop for speed only after four runs, so the first real place read them at 3 to 4 ms a time, then 0.4)
+    for (let run = 0; run < 4; run++) {
+      if (run) yield;
+      const kept = this.gate3.clone();
+      // (the probe's gate is borrowed only inside one step: the live probe may run between two steps)
+      try {
+        this.gate3.copy(g.p);
+        const B = basisAt(env, g.p, newBasis()), ts = toScreen(B, g.t.x, g.t.y, { x: 0, y: 0 }), tl = Math.hypot(ts.x, ts.y) || 1, size = env.size();
+        const busy = this.busyAround(env, B, 'PV_TRUNK', PROBE.GAP + PROBE.LEN + 140, []);
+        o = { ...this.opt, g: [B.ox, B.oy], t: [ts.x / tl, ts.y / tl], r: g.r * B.sc, away: false, w: size.w, h: size.h, cards: env.cards(), keep: 0, keepK: 1,
+          sc: B.sc / UNITS_PER_SCENE, avoid: [], busy, ban: [], lock: false, slack: SLACK };
+      } finally { this.gate3.copy(kept); }
+    }
+    // (three runs, a step each: the first real place is then the code's fourth)
+    for (let i = 0; i < 3; i++) { yield; fitPoseInto(makeProbePose(), o!); }
   }
 
   /** Steps the probe toward what is asked (on a vessel, or away); true while it moves. `env`: the screen (the scene's); without it the probe keeps the 2D numbers at the figure's scale. `nowMs`: the clock. */
@@ -353,34 +408,7 @@ export class DopplerProbe {
 
   // ── with a screen: the 2D probe's own rules ──
   private busyAround(env: ScreenEnv, B: Basis, id: string, R: number, out: number[][]): number[][] {
-    let n = 0;
-    const g = this.gate3, rs = R / B.sc + 0.1, p = this.tmp, pt = this.sm, project = projectorOf(env);
-    for (const v of NETWORK) {
-      if (v.pts.length < 2) continue;
-      // the vessel the probe samples counts too, but only where it is away from the gate: its own course right at the gate is what the line of sight meets, and further along a stent or a vein runs under a probe standing
-      // beside it (TIPS Doppler review, item 10: the probe lay across the mid stent on the slide that samples the hepatic end)
-      const own = v.id === id;
-      // a quick look in the plate: the course's box against the room the search looks into
-      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-      for (const q of v.pts) { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }
-      if (x1 < g.x - rs || x0 > g.x + rs || y1 < g.y - rs || y0 > g.y + rs) continue;
-      const q = v.radius * B.sc;
-      let lx = NaN, ly = NaN;
-      for (let i = 0; i < v.pts.length; i++) {
-        const a = v.pts[i]!;
-        project(p.set(a[0], a[1], g.z), pt);
-        if (Math.abs(pt.x - B.ox) >= R + q || Math.abs(pt.y - B.oy) >= R + q) { lx = NaN; continue; }
-        if (own && Math.hypot(pt.x - B.ox, pt.y - B.oy) < OWN_CLEAR + q) { lx = NaN; continue; }
-        if (!Number.isNaN(lx)) {
-          // a point every 6 px along the stretch from the last
-          const dx = pt.x - lx, dy = pt.y - ly, m = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 6));
-          for (let j = 1; j <= m; j++) { const e = (this.busyPool[n] ||= [0, 0, 0, 1]); e[0] = lx + (dx * j) / m; e[1] = ly + (dy * j) / m; e[2] = q; e[3] = 1; out[n++] = e; }
-        } else { const e = (this.busyPool[n] ||= [0, 0, 0, 1]); e[0] = pt.x; e[1] = pt.y; e[2] = q; e[3] = 1; out[n++] = e; }
-        lx = pt.x; ly = pt.y;
-      }
-    }
-    out.length = n;
-    return out;
+    return busyList(projectorOf(env), B, id, R, out, this.gate3, this.tmp, this.sm, this.busyPool);
   }
 
   /** The probe's place (stage-doppler.js dprobePaint's search), chosen ONCE and then held (owner, 23 Nov 2026: "just pick a spot right away and doesn't change so easily unless needed").
@@ -436,7 +464,16 @@ export class DopplerProbe {
     for (const c of cards) { key = hMix(key, Math.round(c.x0 / 16)); key = hMix(key, Math.round(c.y0 / 16)); key = hMix(key, Math.round(c.x1 / 16)); key = hMix(key, Math.round(c.y1 / 16)); }
     this.mind.sync(key);
     // (the labels showing when the place is chosen are weighed, as 2D does; they are never asked again)
-    O.avoid = env.avoid?.() ?? []; O.busy = this.busyAround(env, B, edge, PROBE.GAP + PROBE.LEN + 140, O.busy); O.ban = this.mind.banned() as string[]; O.lock = false;
+    // (a fresh place lists the drawings' points in a frame of its own and searches in the next: met cold, both together were 20 to 28 ms in node; a place stood on and now covered does both at once)
+    const bk = `${edge}|${seg ?? ''}`, hold = this.busyHold;
+    if (!placed && (this.busyFor !== bk || now - hold.at > 100 || Math.abs(B.ox - hold.x) > 1 || Math.abs(B.oy - hold.y) > 1)) {
+      this.busyAround(env, B, edge, PROBE.GAP + PROBE.LEN + 140, hold.list);
+      this.busyFor = bk; hold.at = now; hold.x = B.ox; hold.y = B.oy;
+      return 'wait';
+    }
+    if (placed) this.busyAround(env, B, edge, PROBE.GAP + PROBE.LEN + 140, hold.list);
+    this.busyFor = '';
+    O.avoid = env.avoid?.() ?? []; O.busy = hold.list; O.ban = this.mind.banned() as string[]; O.lock = false;
     const pose = fitPoseInto(this.fit, O) as Fit;
     const n = this.tgt;
     const next = { ang: pose.ang, d: pose.D - Math.max(0, rPx), k: pose.k, ax: pose.ang + pose.phi, r: rPx, sw: probeSwing(pose.side, O.away === pose.rev) as number };

@@ -390,9 +390,32 @@ export function route3d(kind: string): Route3D | null {
   // LIVE WIDTH: the vessel shader draws every vein at the engine's diameter (a cirrhotic liver's hepatic veins are far narrower than they were built), and the route was laid for the built width. The shaft's place off the vessel's
   // own centreline (the rounded corners) shrinks with the vessel (SWELL_K), and `lumen` is the live radius; the shaft's radius is held under a share of it (proc-catheter.ts).
   const sw = new Float32Array(n).fill(1);
-  let anyNarrow = false, liveKey = '', version = 0;
+  let anyNarrow = false, version = 0, swDue = false;
   const vesselsHere = routeVessels(r);
-  const swellAt = (d: number): number => { const [i, u] = bracket(d); return sw[i - 1]! + (sw[i]! - sw[i - 1]!) * u; };
+  // (what setLive reads of the widths: each vessel's share to 3 places, which says whether anything moved, and the shares,
+  //  which `spreadSwell` spreads along the route only when a point asks)
+  const liveInts = new Int32Array(vesselsHere.length).fill(-1), liveBy = new Float64Array(vesselsHere.length), scratch = new Float64Array(vesselsHere.length);
+  let liveSet = false;
+  const spreadSwell = (): void => {
+    if (!swDue) return;
+    swDue = false;
+    const by = new Map<string, number>();
+    vesselsHere.forEach((id, i) => by.set(id, liveBy[i]!));
+    let a = Float64Array.from({ length: n }, (_, i) => (pieceIds[i] ? by.get(pieceIds[i]!) ?? 1 : 1));
+    // (blurred over about 10 figure units so a joint between two veins of different widths is a glide, never a step; the route's samples are about 1.2 apart)
+    for (let pass = 0; pass < 3; pass++) {
+      const q = new Float64Array(n);
+      for (let i = 0; i < n; i++) {
+        let t = 0, w = 0;
+        for (let k = -SWELL_BLUR; k <= SWELL_BLUR; k++) { const j = Math.min(n - 1, Math.max(0, i + k)); t += a[j]!; w++; }
+        q[i] = t / w;
+      }
+      a = q;
+    }
+    anyNarrow = false;
+    for (let i = 0; i < n; i++) { sw[i] = Math.min(SWELL_CAP, a[i]!); if (sw[i]! < 0.9999) anyNarrow = true; }
+  };
+  const swellAt = (d: number): number => { spreadSwell(); const [i, u] = bracket(d); return sw[i - 1]! + (sw[i]! - sw[i - 1]!) * u; };
   const drawnAt = (d: number): number => { const [i, u] = bracket(d); const a = drawnR[i - 1]!, b = drawnR[i]!; return Number.isFinite(a) && Number.isFinite(b) ? a + (b - a) * u : Math.min(a, b); };
   // THE LIVE PATH (28 Nov 2026, owner: "the HVPG catheter kinks at the joint, should be smooth, no acute angles"): where a vein is drawn narrower than it was built (a cirrhotic
   // liver's hepatic veins), the shaft's place
@@ -409,7 +432,7 @@ export function route3d(kind: string): Route3D | null {
   //  the iPhone's "engine: vessel data" frames at 6425ffe6. The path is the same one: it reads only the widths and the settle set at `setLive`.)
   let liveDue = false, liveSettleAt = liveSettle;
   const point = (d: number, o = new Vector3()): Vector3 => {
-    if (liveDue) { liveDue = false; live = anyNarrow ? narrowedPath() : null; }
+    if (liveDue) { liveDue = false; spreadSwell(); live = anyNarrow ? narrowedPath() : null; }
     if (live) return followAt(d, liveAt(d, o));
     return point0(d, o);
   };
@@ -421,6 +444,7 @@ export function route3d(kind: string): Route3D | null {
     for (;;) { const s = g.next(); if (s.done) return s.value; }
   };
   const narrowedSteps = function* (stepMs: number): Generator<void, Float32Array, void> {
+    spreadSwell();
     const kk = (i: number): number => Math.min(1, sw[i]!), base = (i: number): V3 => [x3(r.pts[i]![0]), y3(r.pts[i]![1]), 0];
     const L: V3[] = [], C0: V3[] = [], share0 = new Float64Array(n).fill(-1);
     let kMin = 1;
@@ -456,26 +480,27 @@ export function route3d(kind: string): Route3D | null {
     // (the narrowed path laid a step at a time ahead of the first shown frame (scene/prepare.ts): dropped if the widths moved meanwhile, or a frame laid it first)
     *prepareLive() {
       if (!liveDue) return;
-      const at = liveKey, g = narrowedSteps(PREPARE_STEP_MS);
+      const at = version, g = narrowedSteps(PREPARE_STEP_MS);
       for (;;) {
         const s = g.next();
-        if (liveKey !== at || !liveDue) return;
+        if (version !== at || !liveDue) return;
         if (s.done) { liveDue = false; live = anyNarrow ? s.value : null; return; }
         yield;
       }
     },
     swellAt, liveVersion: () => version, follow, followVersion: () => followVer,
     setLive(D) {
-      const by = new Map<string, number>();
-      for (const id of vesselsHere) { const v = NETWORK_BY_ID.get(id)!; by.set(id, widthSwell(v.widthKind, v.baseD, drawnWidthD(id, D ? D[indexOf(v.lensId)] : undefined))); }
-      const key = vesselsHere.map((id) => by.get(id)!.toFixed(3)).join('|');
-      if (key === liveKey) return false;
-      liveKey = key; version++;
-      let a = Float64Array.from({ length: n }, (_, i) => (pieceIds[i] ? by.get(pieceIds[i]!) ?? 1 : 1));
-      // (blurred over about 10 figure units so a joint between two veins of different widths is a glide, never a step; the route's samples are about 1.2 apart)
-      for (let pass = 0; pass < 3; pass++) { const q = new Float64Array(n); for (let i = 0; i < n; i++) { let t = 0, w = 0; for (let k = -SWELL_BLUR; k <= SWELL_BLUR; k++) { const j = Math.min(n - 1, Math.max(0, i + k)); t += a[j]!; w++; } q[i] = t / w; } a = q; }
-      anyNarrow = false;
-      for (let i = 0; i < n; i++) { sw[i] = Math.min(SWELL_CAP, a[i]!); if (sw[i]! < 0.9999) anyNarrow = true; }
+      if (!vesselsHere.length) return false;
+      let moved = !liveSet;
+      for (let i = 0; i < vesselsHere.length; i++) {
+        const v = NETWORK_BY_ID.get(vesselsHere[i]!)!, x = widthSwell(v.widthKind, v.baseD, drawnWidthD(vesselsHere[i]!, D ? D[indexOf(v.lensId)] : undefined));
+        scratch[i] = x;
+        if (Math.round(x * 1000) !== liveInts[i]) moved = true;
+      }
+      if (!moved) return false;
+      liveSet = true; version++;
+      for (let i = 0; i < vesselsHere.length; i++) { liveBy[i] = scratch[i]!; liveInts[i] = Math.round(scratch[i]! * 1000); }
+      swDue = true;
       liveSettleAt = liveSettle; liveDue = true;
       return true;
     },
