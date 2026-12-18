@@ -47,6 +47,11 @@ test('the tableWaits knob is a knob, and some version of a sheet lets a lab tabl
   assert.ok(TRIES.some((t) => t.tableWaits === true));
 });
 
+test('the tableOverleaf knob is a knob, and some version of a sheet lets a lab table in a last column wait for the next sheet', () => {
+  assert.ok(KNOB_NAMES.includes('tableOverleaf'));
+  assert.ok(TRIES.some((t) => t.tableOverleaf === true && t.tableWaits === true));
+});
+
 test('the srcUp knob is a knob, and some version of a sheet stands a question block\'s Sources line under its words', () => {
   assert.ok(KNOB_NAMES.includes('srcUp'));
   assert.ok(TRIES.some((t) => t.srcUp === true));

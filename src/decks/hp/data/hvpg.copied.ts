@@ -63,7 +63,7 @@ const DECK_DATA: CopiedDeck = {
    "When the resistance is prehepatic or presinusoidal, as in portal vein thrombosis or schistosomiasis. Measure the PPG, portal vein minus IVC pressure."
   ],
   [
-   "WHVP is 21, FHVP 20 and right atrial pressure 19 mmHg. The HVPG is 1 mmHg. Is the portal pressure normal?",
+   "WHVP is {whvp@heart}, FHVP {fhvp@heart} and right atrial pressure {ra@heart}. The HVPG is {hvpg@heart}. Is the portal pressure normal?",
    "No. Every pressure is elevated because the right atrial pressure is transmitted back to the liver, so the gradient is small while the portal pressure is {fact:pressure.gt-20-mmhg}."
   ]
  ],
@@ -413,8 +413,8 @@ const DECK_DATA: CopiedDeck = {
    "line": "[Wedged](whvp) {whvp} and [free](fhvp) {fhvp} hepatic venous pressures are both high, so the HVPG is normal. The elevated FHVP points to right heart failure (Rt HF), a cardiac cause.",
    "notes": "The HVPG is a difference, so it cancels whatever pressure the WHVP and FHVP share. Right heart failure raises the WHVP, the FHVP and the right atrial pressure by the same amount, as the rarer constrictive pericarditis also does, and the PPG stays normal too. The FHVP and the right atrial pressure should be recorded alongside the gradient. The same pattern with a normal right atrial pressure points to resistance between the hepatic veins and the heart, such as an IVC web. Congestion extends through every vein from the right atrium back to the splanchnic circulation.",
    "ask": [
-    "WHVP 21, FHVP 20, right atrial pressure 19 mmHg. What is the HVPG, and where is the lesion?",
-    "HVPG 1 mmHg, normal. The pattern points to a cardiac cause, because every pressure is elevated."
+    "WHVP {whvp}, FHVP {fhvp}, right atrial pressure {ra}. What is the HVPG, and where is the lesion?",
+    "HVPG {hvpg}, normal. The pattern points to a cardiac cause, because every pressure is elevated."
    ]
   },
   {

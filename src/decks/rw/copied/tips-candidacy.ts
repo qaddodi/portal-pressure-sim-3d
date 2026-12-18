@@ -306,7 +306,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "kicker": "Bleeding",
    "site": "sin",
    "title": "Rebleeding despite carvedilol and banding calls for a rescue TIPS",
-   "line": "On carvedilol with three bands his PPG is {ppg}. The bleed has returned despite both, an indication to consider TIPS. Bleeding that will not stop is " +
+   "line": "On carvedilol and after banding his PPG is {ppg}. The bleed has returned despite both, an indication to consider TIPS. Bleeding that will not stop is " +
     "bridged by a covered esophageal stent, preferred over balloon tamponade, to a salvage TIPS.",
    "notes": "Baveno VIII says a TIPS should be considered for bleeding despite secondary prophylaxis, and the prophylaxis it names is carvedilol or a nonselective " +
     "beta-blocker (NSBB) plus banding; this is a rescue TIPS. A salvage TIPS is for bleeding that drugs and endoscopy do not control, or that returns " +

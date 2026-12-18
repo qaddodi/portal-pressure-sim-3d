@@ -676,7 +676,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "kicker": "Failure",
    "site": "sin",
    "title": "Day 3: hematemesis again",
-   "line": "On day 3 she has hematemesis again, on octreotide and with the bands in place. Within minutes the heart rate climbs to {hr} and the blood pressure falls to {map}.",
+   "line": "On day 3 she has hematemesis again, on octreotide and with the band in place. Within minutes the heart rate climbs to {hr} and the blood pressure falls to {map}.",
    "notes": "Rebleeding {fact:rebleeding.within-5-days} of the index bleed means the initial treatment has failed. She now has less physiologic reserve than at the first bleed. "
      + "Resuscitation restarts at once, and the endoscopist and the ICU team are called. Sources: Baveno VIII 5.16.",
    "ask": [

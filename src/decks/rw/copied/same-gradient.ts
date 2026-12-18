@@ -225,7 +225,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
    "line": "The varices are {varix} and the platelets {plt}, better than in the first man. The liver gets {liver} of its normal flow, and the HE risk index (0 to 1) is in its high range.",
    "notes": "The shunt lowers the portal vein pressure, so the varices and the spleen are smaller and the platelet count is higher. These are markers followed in clinic, and here they make him look better than he is. The HE risk index, built from the shunt fraction and the hepatic blood flow, is the highest of the four. It is an index defined for this illustration, not a clinically validated score. The overt encephalopathy in his history is the clue that the pressure measurements do not give.",
    "ask": [
-    "A man with an HVPG of 12 mmHg has small varices, a platelet count of 140K and recurrent encephalopathy. Is that reassuring?",
+    "A man with an HVPG of {hvpg} has small varices, a platelet count of {plt} and recurrent encephalopathy. Is that reassuring?",
     "No. The same gradient can hide a shunt that spares the varices and the platelets while hepatic portal perfusion falls."
    ]
   },
