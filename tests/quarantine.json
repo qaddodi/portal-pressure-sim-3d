@@ -29,5 +29,17 @@
   "why": "Red at the integration tip 29062c26d/906afdf7a before the notes-table push (checked at origin): the hvpg check question now carries state tokens ({whvp@heart}, {ra@heart}) that the handout fills, but the test looks for the raw template in the printed notes. The test must fill the tokens the way the handout does; not traced further here.",
   "since": "2026-12-18",
   "expires": "2026-12-25"
+ },
+ "tests/notes-textbook.test.ts": {
+  "owner": "NCPH wedge/EUS wording (thread)",
+  "why": "the ncph wedge slide's new words (e1c921353) use \"slide\" in notes; needs a TEXTBOOK pair in src/decks/say/textbook.ts. Not from the PSVD venule push.",
+  "since": "2026-12-18",
+  "expires": "2026-12-24"
+ },
+ "tests/deck-voice.test.ts": {
+  "owner": "NCPH wedge/EUS wording (thread)",
+  "why": "the ncph EUS slide's new notes (e1c921353) use \"as well as\"; needs the voice rewording. Not from the PSVD venule push.",
+  "since": "2026-12-18",
+  "expires": "2026-12-24"
  }
 }
