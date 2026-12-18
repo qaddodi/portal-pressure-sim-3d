@@ -14,4 +14,13 @@ export const linesOf = (name: string, w = LINE_CHARS): number => {
   return n;
 };
 export const shortName = (s: string): string => s.replace(/\s*\(.*\)$/, '').replace(/,.*$/, '').replace(/^Decompensated cirrhosis \+ TIPS$/, 'Cirrhosis + TIPS').replace(/^Decompensated\b/, 'Decomp.').replace(/^Compensated\b/, 'Comp.').replace(/^Clinically significant PH$/, 'CSPH');
-export const COMPACT: Record<string, string> = { 'Acute portal vein thrombosis': 'Acute PVT', 'Schistosomiasis / NCPH': 'Schisto­somiasis', 'Cirrhosis with gastrorenal shunt': 'Gastrorenal shunt', 'Sinusoidal obstruction syndrome': 'SOS', 'Porto-sinusoidal vascular disorder': 'PSVD', 'Porto-sinusoidal vascular disorder with NRH': 'PSVD with NRH', 'Nodular regenerative hyperplasia': 'NRH', 'Cirrhosis with reversed portal flow': 'Reversed portal flow' };
+export const COMPACT: Record<string, string> = {
+  'Acute portal vein thrombosis': 'Acute PVT',
+  'Schistosomiasis / NCPH': 'Schisto­somiasis',
+  'Cirrhosis with gastrorenal shunt': 'Gastrorenal shunt',
+  'Sinusoidal obstruction syndrome': 'SOS',
+  'Porto-sinusoidal vascular disorder': 'PSVD',
+  'Cirrhosis with reversed portal flow': 'Reversed portal flow',
+  'Porto-sinusoidal vascular disorder with NRH': 'PSVD with NRH',
+  'Nodular regenerative hyperplasia': 'NRH',
+};
