@@ -12,6 +12,7 @@
 // bend is measured over a
 // window of arc length (`h`) either side of a sample, as the angle between the two chords, so the noise of a few samples never reads as a kink and a kink never hides in the samples' spacing.
 
+import { clock } from '../../clock/frame.ts';
 export type V3 = readonly [number, number, number];
 
 /** The least radius (shaft radii) a device's centreline may bend with, by device. A device that has no entry may not build a path. */
@@ -126,7 +127,7 @@ export interface BendLimit {
   settle?: number;
   /** limitBendSteps: the passes in one step (default: the whole relaxation is one step) */
   yieldEvery?: number;
-  /** limitBendSteps: a step also ends once it has run this many milliseconds (checked between passes): a pass costs what its route's length and lumen lookups make it, from a fraction of a millisecond to several, so a count of passes cannot hold a step to a time */
+  /** limitBendSteps: a step also ends after this many ms (checked between passes); a count of passes is no time, a pass costs what its route makes it */
   yieldMs?: number;
 }
 
@@ -153,9 +154,9 @@ export function* limitBendSteps(pts: readonly V3[], o: BendLimit): Generator<voi
   const h = o.window ?? bendWindow(pts, o.minR);
   const room = (i: number): number => (o.room == null ? Infinity : typeof o.room === 'number' ? o.room : o.room[i] ?? Infinity);
   const lo = pin ? 1 : 0, hi = pin ? n - 1 : n;
-  let stepAt = o.yieldMs ? performance.now() : 0;
+  let stepAt = o.yieldMs ? clock.nowReal() : 0;
   for (let pass = 0; pass < passes; pass++) {
-    if (pass > 0 && ((o.yieldEvery && pass % o.yieldEvery === 0) || (o.yieldMs && performance.now() - stepAt >= o.yieldMs))) { yield; if (o.yieldMs) stepAt = performance.now(); }
+    if (pass > 0 && ((o.yieldEvery && pass % o.yieldEvery === 0) || (o.yieldMs && clock.nowReal() - stepAt >= o.yieldMs))) { yield; if (o.yieldMs) stepAt = clock.nowReal(); }
     bendPasses.n++;
     const cum = arcOf(P), r = bendRadii(P, h, cum);
     let worst = Infinity;

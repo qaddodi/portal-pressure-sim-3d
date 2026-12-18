@@ -134,9 +134,8 @@ export class SinusoidView {
   private static readonly ALIAS: Record<string, string> = { '--sv-gl-bile': '--bile-duct', '--sv-gl-albumin': ALBUMIN_TOKENS.fill };
   private static readonly FIXED: Record<string, string> = { '--sv-gl-shade': '#2A2430' };
   /**
-   * Resolves the look's tokens a step at a time (cached app-wide by look), so the palette's first read after it does little: the sinusoid's background catch-up reads them in steps of their
-   * own, and the palette (the look's own colours and tints over them) the step after. Together they were 4.5 ms in node against the 4.1 ms step cap (tests/background-step-cap.test.ts, 17 Dec);
-   * the first read alone was 5 ms cold on 18 Dec. True while tokens are left.
+   * Resolves the look's tokens a step at a time (cached by look), so the palette's first read after it does little (the first read was 5 ms cold, over the step cap).
+   * True while tokens are left.
    */
   warmTokens(): boolean {
     if (!this.tokenGen || this.tokenLook !== this.look) { this.tokenLook = this.look; this.tokenGen = chartTokensSteps(this.look); }

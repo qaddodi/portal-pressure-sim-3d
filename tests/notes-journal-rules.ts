@@ -132,10 +132,7 @@ export function caseClear(t: Laid): string[] {
 
 /** L6: no last-page stub: the last page holds at least LAST_FILL of its page (else the talk ends higher on the page before). */
 export const LAST_FILL = 0.5;
-/** Talks whose last page holds less than LAST_FILL since the printed review became one type size in every talk (his one-size ruling, 18 Dec 2026, 5cec5c58d: the review no longer grows to fill, and the
- *  re-lay that took a short last sheet back onto the sheet before it, tailReview, is gone). L6 was met by growing; now it cannot be. Each talk is held to the last-page share it has today, in whole percent
- *  (the model's number at 4ef0caed), so a last page that gets emptier fails, and a talk that reaches LAST_FILL must come off this list. The goal stays LAST_FILL: the open lever is layout (balance the
- *  last short question back onto the sheet before), never type size. A new talk, or one not listed, is held to LAST_FILL. */
+/** Talks under LAST_FILL since the one-size review (5cec5c58d): each is held to its share today; a talk that reaches LAST_FILL comes off. */
 export const LAST_FILL_NOW: Readonly<Record<string, number>> = {
   'lobule': 31, 'prehepatic': 42, 'next-bleed': 28, 'hyperdynamic': 24, 'landmark-trials': 46, 'ascites': 32, 'carvedilol': 37, 'circuit': 37, 'day': 40,
   'doppler': 44, 'encephalopathy': 48, 'gastric-varices': 30, 'sites': 47, 'where-resistance': 34, 'same-gradient': 34, 'tips-complete': 14, 'first-tap': 28, 'history': 26,
