@@ -1,8 +1,6 @@
 // The opening and the end of the printed Lecture notes, finished once the sheets are laid (called by notes-pages.ts lay, after the composer: nothing here decides where a block goes).
 //   numberOutline: each line of "In this chapter" gets the page its first block is printed on, as a textbook's contents do (the slot is in the markup from the start: handout.ts outlineItem).
-//   fitEnd: the chapter review (More questions, Check what you remember) is set at the largest scale every sheet that holds it takes, so a short review fills its page in larger type instead
-//     of standing in a corner over blank paper (owner brief 14 Dec: "no cramped tiny type, no empty voids"), and a review over two sheets is one size on both.
-//     The scale is --e on each sheet that holds the review and the air between questions --g on the last when the review is on it alone; handout.ts sets the review by them.
+//   fitEnd: the review's type is one size in every talk (owner, 18 Dec: as a textbook sets it); only the air between its questions (--g on the last sheet) opens into a short review's room.
 
 import { readMetric } from '../layout-snap.ts';
 
@@ -11,10 +9,7 @@ const cls = (e: Element, c: string): boolean => (typeof e.className === 'string'
 const walk = (e: HTMLElement, f: (k: HTMLElement) => void): void => { for (const k of kids(e)) { f(k); walk(k, f); } };
 const has = (e: HTMLElement, c: string): boolean => { let hit = false; walk(e, (k) => { if (cls(k, c)) hit = true; }); return hit; };
 
-/** The scales the review may be set at, largest first (1 is how it is set unless it is found to fit larger). */
-export const END_SCALES = [1.3, 1.24, 1.18, 1.12, 1.06] as const;
-
-/** The air between the review's questions, as a multiple of the usual (--g on the last sheet), tried largest first once the type is at its largest: a short review is set open, never
+/** The air between the review's questions, as a multiple of the usual (--g on the last sheet), tried largest first: a short review is set open, never
  *  with more than half as much air again (at 2.4 a question stood alone in a band of blank paper: Sites 10, 14 Dec). */
 export const END_AIR = [1.5, 1.25] as const;
 
@@ -44,38 +39,27 @@ export function numberOutline(host: HTMLElement): void {
 const over = (sheet: HTMLElement): boolean => readMetric(sheet, 'scrollHeight') > readMetric(sheet, 'clientHeight') + 0.5
   || kids(sheet).some((r) => cls(r, 'cols') && kids(r).some((c) => readMetric(c, 'scrollHeight') > readMetric(c, 'clientHeight') + 0.5));
 
-/** Sets the chapter review at the largest of END_SCALES that every sheet holding it takes (the region that holds it is let out to the room its sheet has), then opens the air between the last
- *  sheet's questions as far as that sheet takes it. One scale for the whole review: a review that runs over two sheets printed its first at the usual size and its last a third larger, with
- *  twice and a half the air between questions, a list in two type sizes (Sites 9 and 10, 14 Dec: "insane proportions"). A sheet that is full already keeps the usual size, and so does all of it. */
+/** Opens the air between the last sheet's review questions as far as that sheet takes it, when the review is on that sheet alone. The type is never touched: it is one size in every talk
+ *  (owner, 18 Dec), and a review over two sheets keeps the air it was laid with (it printed its two sheets at two sizes and two airs, Sites 9 and 10, 14 Dec). */
 export function fitEnd(host: HTMLElement): void {
   const sheets = kids(host), last = sheets.at(-1);
   if (!last || !has(last, 'check') || last.getAttribute('data-tight') != null) return;
-  const holding = sheets.filter((s) => has(s, 'check') && s.getAttribute('data-tight') == null);
-  // (each region that holds the review was given the height its balanced columns held; it grows into the room under it)
-  const lets = holding.map((sheet) => {
-    const regions = kids(sheet).filter((r) => cls(r, 'cols') && has(r, 'check'));
-    const was = regions.map((r) => r.style.cssText);
-    for (const r of regions) r.style.cssText = 'flex: 1 1 auto;';
-    return { sheet, regions, was };
-  });
-  const fits = (e: number): boolean => holding.every((sheet) => { sheet.style.setProperty('--e', String(e)); return !over(sheet); });
-  const at = END_SCALES.find(fits);
-  if (at === undefined) {
-    for (const { sheet, regions, was } of lets) { sheet.style.removeProperty('--e'); regions.forEach((r, i) => { r.style.cssText = was[i] ?? ''; }); }
-    return;
-  }
-  for (const sheet of holding) sheet.style.setProperty('--e', String(at));
-  // (the air between the questions grows into the room that is left on the last sheet, when the review is on that sheet alone: its questions all stand one way apart)
-  if (holding.length > 1) return;
-  if (!END_AIR.some((g) => { last.style.setProperty('--g', String(g)); return !over(last); })) last.style.removeProperty('--g');
+  if (sheets.filter((s) => has(s, 'check') && s.getAttribute('data-tight') == null).length > 1) return;
+  // (the region that holds the review was given the height its balanced columns held; it grows into the room under it)
+  const regions = kids(last).filter((r) => cls(r, 'cols') && has(r, 'check'));
+  const was = regions.map((r) => r.style.cssText);
+  for (const r of regions) r.style.cssText = 'flex: 1 1 auto;';
+  if (END_AIR.some((g) => { last.style.setProperty('--g', String(g)); return !over(last); })) return;
+  last.style.removeProperty('--g');
+  regions.forEach((r, i) => { r.style.cssText = was[i] ?? ''; });
 }
 
-/** The scales and the air a review is squeezed to, to take the questions of a last sheet that holds nothing else (largest first): none smaller than a textbook's footnote. */
-const TIGHT: readonly (readonly [number, number])[] = [[1, 0.7], [0.96, 0.55], [0.92, 0.45], [0.9, 0.35], [0.88, 0.3]];
+/** The air a review is squeezed to, to take the questions of a last sheet that holds nothing else (largest first): the type stays as it is. */
+const TIGHT: readonly number[] = [0.7, 0.55, 0.45, 0.35, 0.3];
 
 /** The last sheet that holds only the end of the review (a question or two alone on a page of blank paper, Tipping 6 of 6) is taken back onto the sheet before it, its review set a little
- *  closer, when that sheet takes them: the questions move, the colophon is set under them in the column (the foot is not changed, so the other column keeps its room), and the last sheet
- *  goes. At none of TIGHT the sheets are left as they were. */
+ *  closer (the air between questions, never the type), when that sheet takes them: the questions move, the colophon is set under them in the column
+ *  (the foot is not changed, so the other column keeps its room), and the last sheet goes. At none of TIGHT the sheets are left as they were. */
 export function pullBack(host: HTMLElement): void {
   const sheets = kids(host), last = sheets.at(-1), prev = sheets.at(-2);
   if (!last || !prev || !has(prev, 'check') || has(last, 'slide') || has(last, 'fig')) return;
@@ -94,8 +78,7 @@ export function pullBack(host: HTMLElement): void {
   region.style.cssText = 'flex: 1 1 auto;';
   for (const m of moved) (cls(m, 'check') ? into : tail).append(m);
   if (line) into.append(note);
-  for (const [e, g] of TIGHT) {
-    prev.style.setProperty('--e', String(e));
+  for (const g of TIGHT) {
     prev.style.setProperty('--g', String(g));
     if (over(prev)) continue;
     // (set as it was found to fit: fitEnd leaves it)
@@ -104,7 +87,6 @@ export function pullBack(host: HTMLElement): void {
     host.replaceChildren(...sheets.slice(0, -1));
     return;
   }
-  prev.style.removeProperty('--e');
   prev.style.removeProperty('--g');
   region.style.cssText = was;
   note.replaceWith();

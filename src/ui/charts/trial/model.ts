@@ -3,6 +3,7 @@
 import { TRIALS, type Trial, type TrialArm } from './trials.generated.ts';
 import { lcFirst } from './trial-fit.generated.js';
 import type { Measure } from '../flows/layout.ts';
+import { paperOnce } from '../../text/tokens.ts';
 
 export { fitTrial, metricsOfFp } from './trial-fit.generated.js';
 export type { Trial };
@@ -86,7 +87,7 @@ export interface TrialOpts { head?: boolean; zero?: boolean; only?: 'who' | 'res
 
 /** The HVPG scale alone (owner, 29 Nov): a scale from 0 to 16 mmHg with the CSPH line at 10, the fall from the earlier HVPG to this one as a band, the two numbers and the percent fall.
  *  rule: a hairline under it, where a trial's arms follow. Drawn from the slide's own readings, so it moves with the slide's controls. */
-export function pressureLayout(pressure: TrialPressure, W: number, f: number, meas: Measure, rule = false): TrialLayout {
+export function pressureLayout(pressure: TrialPressure, W: number, f: number, meas: Measure, rule = false, paper = false): TrialLayout {
   const texts: TText[] = [], rects: TRect[] = [], paths: TPath[] = [];
   const px = (look: string) => TYPE[look]![1] * f, wt = (look: string) => TYPE[look]![0], lh = (look: string) => px(look) * 1.32;
   const mt = (s: string, look: string) => meas(s, px(look), wt(look));
@@ -105,12 +106,13 @@ export function pressureLayout(pressure: TrialPressure, W: number, f: number, me
   y = ty + sh + f * 0.5;
   const N2 = px('trial.pct'), base = y + N2 * 0.76;
   if (moved) {
-    const fall = Math.round(((a - b) / a) * 100), x1 = mt(a.toFixed(1), 'trial.n') + f * 0.7;
-    say(0, base, a.toFixed(1), 'trial.n');
+    // (on paper a pressure is whole, rounded once from the model's own number, as the words and the tables print it: "17 to 15", never "16.6 to 14.5" over words that say 17)
+    const fall = Math.round(((a - b) / a) * 100), pa = paperOnce(a, paper, a.toFixed(1)), pb = paperOnce(b, paper, b.toFixed(1)), x1 = mt(pa, 'trial.n') + f * 0.7;
+    say(0, base, pa, 'trial.n');
     say(W, base, `${fall > 0 ? '−' : '+'}${Math.abs(fall)}%`, 'trial.eff', 'end');
     say(x1, base, 'to', 'trial.n');
-    say(x1 + mt('to', 'trial.n') + f * 0.7, base, b.toFixed(1), 'trial.pct');
-  } else say(0, base, b.toFixed(1), 'trial.pct');
+    say(x1 + mt('to', 'trial.n') + f * 0.7, base, pb, 'trial.pct');
+  } else say(0, base, paperOnce(b, paper, b.toFixed(1)), 'trial.pct');
   y += N2 * 0.76 + f * 1.4;
   if (rule) rects.push({ x: 0, y: y - f * 0.6, w: W, h: 1, r: 0, look: 'trial.track' });
   else y -= f * 0.9;

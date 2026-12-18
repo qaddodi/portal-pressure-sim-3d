@@ -169,7 +169,7 @@ const DECK_DATA: CopiedDeck = {
    "line": "An HVPG of {hvpg} is {fact:csph.hvpg|pill}, which carries a significantly higher risk of decompensation. A lower HVPG carries a lower risk, but not none.",
    "notes": "Baveno VIII states both risks. Because the HVPG can underestimate the gradient in MASLD, a value just {fact:gradient.lt-10-mmhg} still carries some risk of decompensation: in milder cirrhosis the PPG can remain high. A PPG above the HVPG means that some resistance lies outside the sinusoids, and an HVPG of {fact:hvpg.ormore-10-mmhg} or more is CSPH whatever the PPG. Sources: Baveno VIII 2.5.",
    "ask": [
-    "In MASLD cirrhosis with obesity the HVPG is 8 mmHg. Does that exclude an elevated portal pressure gradient?",
+    "In another patient with MASLD cirrhosis and obesity the HVPG is 8 mmHg. Does that exclude an elevated portal pressure gradient?",
     "No. The HVPG can underestimate the gradient, and the risk at an HVPG {fact:hvpg.lt-10-mmhg} is lower but still present."
    ]
   },
@@ -194,7 +194,7 @@ const DECK_DATA: CopiedDeck = {
    "line": "Her liver stiffness (LSM) is {lsm} and her platelets {plt}. The {fact:stiffness.cutoff-25-kpa} rule needs a BMI <30; ANTICIPATE-NASH, which includes the BMI, estimates the probability: {fact:nicer.ge-75-pct} means CSPH.",
    "notes": "The {fact:stiffness.cutoff-25-kpa} rule-in holds for viral, alcohol-associated and non-obese MASLD cirrhosis. Before an LSM cut-off is applied, check that it was validated in patients like this one: a BMI of 36 places her outside the population in which the rule-in was validated, so her platelet count and imaging findings carry more weight. The validated models Baveno VIII names for MASLD with obesity are ANTICIPATE-NASH, built on LSM, platelet count and BMI, and NICER; the probability is calculated separately, with the BMI. An LSM of {fact:lsm.range-15-to-25-kpa} is the indeterminate zone, where a validated model or spleen stiffness measurement (SSM) decides: an SSM {fact:ssm.rulein} rules CSPH in. Hers is below that cut-off, so her SSM does not decide her case. Sources: Baveno VIII 1.16.",
    "ask": [
-    "A man with MASH, a BMI of 36 and an LSM of 27 kPa. Is CSPH ruled in?",
+    "Another patient, a man with MASH, has a BMI of 36 and an LSM of 27 kPa. Is CSPH ruled in?",
     "Not by the {fact:stiffness.cutoff-25-kpa} rule, which is for a BMI <30. ANTICIPATE-NASH decides: {fact:anticipate.ge-75-pct} means CSPH."
    ]
   },

@@ -82,7 +82,7 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   ['Only the vasodilation of infection is shown, as a lower arterial tone, and', 'Infection acts through vasodilation, a lower arterial tone, and'],
   ['No vessel stands out on the figure because', 'No one vessel stands out because'],
   // Batch 3: "Here ..." said of the picture, the illustrative numbers, the Baveno carry-overs, American spelling
-  ['Measured here to follow carvedilol, the HVPG is', 'On carvedilol the HVPG is'],
+  ['Measured here to follow carvedilol, the HVPG is', 'Before carvedilol starts, the HVPG is'],
   ['; the numbers shown are illustrative.', '.'],
   [', so these numbers are illustrative.', '.'],
   ['the buffer shown at full occlusion', 'the buffer at full occlusion'],

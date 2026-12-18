@@ -5,11 +5,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { ensureChartsBaked } from './baked-decks.ts';
-import { CLOSE_HALF, chartSubject, isCloseShot, legendOf, midSentence, slideCause } from '../src/ui/deck/figures/legend.ts';
+import { CLOSE_HALF, chartSubject, isCloseShot, legendOf, midSentence, namesOf, slideCause } from '../src/ui/deck/figures/legend.ts';
 import { chartName, pictureCaption } from '../src/ui/deck/handout.ts';
 import { keyModel } from '../src/scene/labels/key.ts';
 import { captionFromLabel, tidyName } from '../src/ui/deck/figures/chart-caption.ts';
 
+/** A name group as figures/svg.ts writes it: the box, then the anchor, marker and rank it may carry, then its texts twice (halo and letters). */
+const name = (box: string, extra: string, ...words: string[]): string =>
+  `<g data-name="${box}"${extra}>${words.map((w, i) => `<text x="${i * 40}" y="5" font-size="12">${w}</text>`.repeat(2)).join('')}</g>`;
+const anchored = ' data-anchor="3.5 -2.0"', ranked = ' data-anchor="1 2" data-rank="quiet"', marked = ' data-marker=""';
 const svg = (attrs: string): string => `<svg xmlns="http://www.w3.org/2000/svg" ${attrs} viewBox="0 0 10 10"></svg>`;
 const profile = svg('aria-label="Pressure from gut to heart: Intestine 24, Portal vein 21"');
 
@@ -301,3 +305,45 @@ test('a legend\'s sentence says how the view is seen, never the title\'s own wor
     for (const w of long) assert.ok(!l.sentence.toLowerCase().includes(w), `"${w}" of the title "${l.title}" is said again: ${l.sentence}`);
   }
 });
+
+test('names are read from a figure whose name groups carry an anchor, a marker or a rank (hvpg Figs. 2 and 17 read none and were captioned the portal veins)', () => {
+  const svg = `<svg>${name('0 5 60 16 12', anchored, 'IVC', '7', 'mmHg')}${name('0 40 60 16 12', ranked, 'Left', 'hepatic', 'vein', '24')}${name('0 70 60 16 12', marked, 'RIGHT ATRIUM')}</svg>`;
+  assert.deepEqual(namesOf(svg), ['IVC', 'left hepatic vein', 'right atrium']);
+});
+
+test('what is no structure is no name: "No reading" and the unit that ends a long reading', () => {
+  const svg = `<svg>${name('0 5 60 16 12', anchored, 'No', 'reading')}${name('0 40 60 16 12', '', 'mmHg', 'above', 'healthy')}${name('0 70 60 16 12', '', 'Right', 'hepatic', 'vein', '23')}</svg>`;
+  assert.deepEqual(namesOf(svg), ['right hepatic vein']);
+});
+
+test('a close view of the hepatic veins and the heart is not captioned the portal veins, though it names the esophagus or the right atrium', () => {
+  const key = keyModel('pressure', 'light');
+  const l = legendOf({ view: 'body', lens: 'pressure', key, names: ['esophagus', 'right atrium', 'IVC', 'right hepatic vein'] });
+  assert.equal(l.title, 'Right atrium, IVC and right hepatic vein, pressure');
+  assert.match(l.sentence, /^Shown close up/);
+  // (a vein of the portal system keeps the portal caption, and so does a figure that names only organs: a wide picture of the abdomen)
+  assert.equal(legendOf({ view: 'body', lens: 'pressure', key, names: ['esophagus', 'right atrium', 'PV', 'stomach'] }).title, 'Portal circulation, pressure');
+  assert.equal(legendOf({ view: 'body', lens: 'pressure', key, names: ['liver', 'spleen'] }).title, 'Portal circulation, pressure');
+  // (a close shot that names no portal vein says only that it is close)
+  assert.match(legendOf({ view: 'body', lens: 'pressure', key, names: ['liver'], close: true }).sentence, /^A close view, seen from the front/);
+  assert.match(legendOf({ view: 'body', lens: 'pressure', key, names: ['portal vein'], close: true }).sentence, /^A close view of the portal veins/);
+});
+
+test('a slide that names its catheter shot is captioned by the shot, whatever view the figure was drawn in (hvpg Fig. 2)', () => {
+  const key = keyModel('pressure', 'light');
+  const free = legendOf({ view: 'body', shot: 'free', lens: 'pressure', key, names: ['IVC', 'FHVP'] });
+  assert.equal(free.title, 'Hepatic veins, pressure');
+  assert.match(free.sentence, /^With the inferior vena cava and the catheter tip free/);
+  assert.equal(legendOf({ view: 'body', shot: 'route', lens: null, key: null, names: [] }).title, 'Catheter route');
+  // (a slide with a shot that no caption words keeps the view's own)
+  assert.equal(legendOf({ view: 'body', shot: 'other', lens: null, key: null, names: [] }).title, 'Portal circulation');
+});
+
+test('the lobule under the trichrome stain is captioned as the stain, with no pressure scale and no artery (lobule Fig. 4, ncph Fig. 10)', () => {
+  const l = legendOf({ view: 'lobule', lens: 'stain', stain: true, key: null, names: ['central vein'] });
+  assert.equal(l.title, 'Liver lobule, trichrome stain');
+  assert.match(l.sentence, /^Seen in section; the collagen is blue and the hepatocytes pink\.$/);
+  assert.doesNotMatch(`${l.title} ${l.sentence}`, /pressure|artery|arteriole/);
+  assert.equal(legendOf({ view: 'lobule', lens: 'pressure', key: keyModel('pressure', 'light'), names: [] }).title, 'Liver lobule, pressure');
+});
+

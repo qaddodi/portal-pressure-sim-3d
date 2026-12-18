@@ -51,7 +51,7 @@ import { DISPLAY_FAMILY, DISPLAY_GREEK_ADJUST, EQ_WEIGHT, DISPLAY_SIZE_ADJUST, D
 import { fileSlug } from '../text/slug.ts';
 import { ownFigure, STAIN_LENS } from './figures/states.ts';
 import { TRI_HEX } from '../../scene/lobule/trichrome.ts';
-import { foldInstruments, noteOfSvg } from './figures/pair-alike.ts';
+import { foldInstruments, foldedOf, noteOfSvg, panelNote } from './figures/pair-alike.ts';
 import { withInstruments } from './figures/instrument-merge.ts';
 import { withoutBlankFigures, withoutFlatReadings } from './figures/fit.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
@@ -447,32 +447,31 @@ ${READOUT_CSS}
 .full.paged .ask.cont::before { content: none; }
 .full.paged .ask.cont .a { margin-top: 0; }
 /* the end of the chapter, set as a textbook sets its review (owner brief 14 Dec: "the end-of-chapter review section of a great medical textbook"): each question in the sans, semibold, black,
-   its answer under it in the reading face in the second ink, the number large in the accent at the left, a hairline between questions. --e is the scale the end is set at: 1, or what
-   notes-end.ts fitEnd found the last sheet takes, so a short review fills its page in larger type instead of standing in a corner over blank paper. */
-/* (the defaults are on the page, not on the review: the sheets' own --e and --g, which fitEnd sets, are inherited from there) */
-.full.paged { --e: 1; --g: 1; }
+   its answer under it in the reading face in the second ink, the number large in the accent at the left, a hairline between questions.
+   One type size in every talk (owner, 18 Dec: never grown or squeezed to fill a page); --g is the air between questions, the only thing fitEnd and pullBack move. */
+.full.paged { --g: 1; }
 /* (never less than one fixed gap over the review, which may follow a caption, L2) */
-.full.paged .check { padding-top: max(${CAPTION_GAP_MM}mm, calc(var(--e) * 4.4mm)); }
-.full.paged .check h2 { font-size: calc(18pt + var(--e) * 2pt); }
-.full.paged .check li { position: relative; margin-top: 0; padding: calc(var(--e) * var(--g) * 3.2mm) 0 calc(var(--e) * var(--g) * 3mm) calc(var(--e) * 8.6mm); border-top: .5pt solid var(--rule); }
-.full.paged .check .qhead li, .full.paged .col > .check > ol:first-child > li { border-top: 0; padding-top: calc(var(--e) * 1.6mm); }
+.full.paged .check { padding-top: max(${CAPTION_GAP_MM}mm, 4.4mm); }
+.full.paged .check h2 { font-size: 20pt; }
+.full.paged .check li { position: relative; margin-top: 0; padding: calc(var(--g) * 3.2mm) 0 calc(var(--g) * 3mm) 8.6mm; border-top: .5pt solid var(--rule); }
+.full.paged .check .qhead li, .full.paged .col > .check > ol:first-child > li { border-top: 0; padding-top: 1.6mm; }
 .full.paged .check .qhead { margin-bottom: 0; }
 /* a question's answer that goes on after a column's break (notes-pages.ts split): no number, no rule, no air over it */
 .full.paged .col > .check > ol > li.cont, .full.paged .check li.cont { border-top: 0; padding-top: 0; } .full.paged .check li.cont::before { content: none; }
 .full.paged .check li.cont .a { margin-top: 0; }
-.full.paged .check li::before { position: absolute; left: 0; top: calc(var(--e) * var(--g) * 3.1mm); font-size: calc(var(--e) * 12.5pt); line-height: 1; }
-.full.paged .check .qhead li::before, .full.paged .col > .check > ol:first-child > li::before { top: calc(var(--e) * 1.5mm); }
-.full.paged .check .q { margin: 0; font-size: calc(var(--e) * 9.8pt); line-height: calc(var(--e) * 13pt);
+.full.paged .check li::before { position: absolute; left: 0; top: calc(var(--g) * 3.1mm); font-size: 12.5pt; line-height: 1; }
+.full.paged .check .qhead li::before, .full.paged .col > .check > ol:first-child > li::before { top: 1.5mm; }
+.full.paged .check .q { margin: 0; font-size: 9.8pt; line-height: 13pt;
   font-weight: 600; letter-spacing: -.003em; color: var(--ink); }
-.full.paged .check .a { margin: calc(var(--e) * 1.3mm) 0 0; font-family: ${BODY.stack}; font-variation-settings: ${BODY.axes};
-  font-size: calc(var(--e) * ${BODY.size}); line-height: calc(var(--e) * ${BODY.line});
+.full.paged .check .a { margin: 1.3mm 0 0; font-family: ${BODY.stack}; font-variation-settings: ${BODY.axes};
+  font-size: ${BODY.size}; line-height: ${BODY.line};
   letter-spacing: .003em; color: var(--ink-2); }
 /* (the section a later question is from, a small line of capitals over it: the number stands level with the question) */
-/* (never under micro, whatever the review is squeezed to: at --e .88 it drew at 5.6 pt, under the scale's smallest step, in 25 talk and sheet pairs; headings audit, his pick 15 Dec) */
-.full.paged .later .from { display: block; margin: 0 0 calc(var(--e) * .7mm); font-size: max(${TYPE.micro}, calc(var(--e) * 6.4pt)); line-height: max(8pt, calc(var(--e) * 8pt)); font-weight: 600;
+/* (micro, the scale's smallest step; headings audit, his pick 15 Dec) */
+.full.paged .later .from { display: block; margin: 0 0 .7mm; font-size: ${TYPE.micro}; line-height: 8pt; font-weight: 600;
   letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
-.full.paged .later li::before { top: calc(var(--e) * (var(--g) * 3.1mm + 2.3mm)); }
-.full.paged .later .qhead li::before, .full.paged .col > .later > ol:first-child > li::before { top: calc(var(--e) * 3.8mm); }
+.full.paged .later li::before { top: calc(var(--g) * 3.1mm + 2.3mm); }
+.full.paged .later .qhead li::before, .full.paged .col > .later > ol:first-child > li::before { top: 3.8mm; }
 /* the end mark: a small mark in the accent after the article's last word, its corners rounded */
 .full.paged .say p.fin::after { content: ''; display: inline-block; width: 1.7mm; height: 1.7mm; margin-left: 1.4mm; border-radius: .5mm; background: var(--accent);
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -1000,7 +999,9 @@ export function groupHTML(drawn: readonly string[], no = 0, last: Slide | null =
   const mg = apart ? gridOf(shown.length, ma * (g0.pw / (g0.pw - GP_LETTER))) : null;
   const g = mg ? { ...g0, aspect: 1 / (1 / g0.aspect + g0.gap + (Math.ceil(shown.length / g0.cols) * (g0.pw - GP_LETTER)) / ma
     + (Math.ceil(shown.length / g0.cols) - 1) * g0.gap) } : g0;
-  const lenses = lensesOf(tags.slice(0, n).map((t, i) => t.lens ?? readDrawnLens(panels[i]!) ?? blockLens));
+  // (a stained slide stains every panel, its own button's too: the key says the stain)
+  const stain = last?.scene?.stained === true && (readView(panels[0]!) ?? last.scene?.view) === 'lobule';
+  const lenses = lensesOf(tags.slice(0, n).map((t, i) => (stain ? STAIN_LENS : t.lens ?? readDrawnLens(panels[i]!) ?? blockLens)));
   const legend = panelLegend(withReadings(tags.slice(0, n).map((t) => t.label), says, panels.slice(0, n).map(readOther)));
   // (the artery a panel of the lens shows: the lens's key names it once for all its panels)
   const arteryOf = (lens: string): ArteryShown | null => {
@@ -1026,8 +1027,8 @@ export function groupHTML(drawn: readonly string[], no = 0, last: Slide | null =
   const scaledArtery = lenses.map((l) => (keyOf(l.lens)?.scale ? arteryOf(l.lens) : null)).find(Boolean) ?? null;
   const same = lenses.length < 2, lg = last
     ? legendOf({
-        view: readView(panels[0]!) ?? last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? lenses[0]?.lens ?? shownLens : null,
-        key: same ? keyOf(lenses[0]?.lens ?? shownLens) : null, names: namesOf(panels[0]!),
+        view: readView(panels[0]!) ?? last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? lenses[0]?.lens ?? shownLens : null, stain,
+        key: same ? keyOf(lenses[0]?.lens ?? shownLens) : null, names: [...new Set(panels.slice(0, n).flatMap(namesOf))],
         tool: last.tool?.kind ?? null, artery: scaledArtery, close: isCloseShot(endScene(last)?.shot), organ: last.scene?.terms?.includes('spleen') ? 'spleen' : null }) : null;
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a procedure's steps carry their monitor under each panel: the caption says so once)
@@ -1038,7 +1039,8 @@ export function groupHTML(drawn: readonly string[], no = 0, last: Slide | null =
   const sets = panels.slice(0, n).map(settingOf), stepped = sets.every((x) => x && x.name === sets[0]?.name) && n > 1 ? sets : null;
   const steps = stepped ? ` The panels step the ${midSentence(stepped[0]!.name)} from ${midSentence(stepped[0]!.value)} to ${midSentence(stepped.at(-1)!.value)}.` : '';
   // (buttons whose pictures look alike printed once say so under the group: figures/pair-alike.ts foldButtons)
-  const noted = [...new Set(panels.slice(0, n).map(noteOfSvg).filter(Boolean))].map((t) => ` ${esc(t)}`).join('');
+  // (a panel that stands for buttons with no panel of their own says so by its letter)
+  const noted = [...new Set(panels.slice(0, n).map((p, i) => (foldedOf(p).length ? panelNote(panelLetter(i), foldedOf(p)) : noteOfSvg(p))).filter(Boolean))].map((t) => ` ${esc(t)}`).join('');
   const told = `${noted}${tell ? ` ${esc(tell)}` : ''}`;
   const words = lg ? `<b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${esc(under)}${esc(steps)}${told}` : `${esc(steps)}${told}`.trim();
   const what = `<span class="fk-name">${words}<span class="fk-same"></span></span>`;
@@ -1070,13 +1072,15 @@ const endScene = (s: Slide): Slide['scene'] => (s.beats?.length ? s.beats[s.beat
 function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefined, no = 0, again = false, monitors?: readonly string[], says?: ReadonlyMap<string, string> | null, tell = ''): string {
   const svg = figureSvgOf(b, figures);
   if (!svg) return '';
-  const last = b.parts.at(-1)!, lens = readDrawnLens(svg) ?? last.scene?.lens ?? null;
+  const last = b.parts.at(-1)!;
+  // (the stained lobule is coloured by tissue, whatever lens the slide asks for)
+  const stain = last.scene?.stained === true && (readView(svg) ?? last.scene?.view) === 'lobule', lens = stain ? STAIN_LENS : readDrawnLens(svg) ?? last.scene?.lens ?? null;
   // (a block with several figures prints them as one group: timeline moments, a slider's steps, a control's states)
   const panels = panelsOf(figures, b.parts[0]!.id);
   if (panels.length >= 2) return groupHTML(panels, no, last, monitors, says, tell);
   // (the artery is named where a scale key stands under the figure, legend.ts arteryKey)
   const artery = keyOf(lens)?.scale ? readArtery(svg) : null;
-  const lg = legendOf({ view: readView(svg) ?? last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null, artery,
+  const lg = legendOf({ view: readView(svg) ?? last.scene?.view ?? null, shot: last.shot ?? null, lens, stain, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null, artery,
     close: isCloseShot(endScene(last)?.shot), organ: last.scene?.terms?.includes('spleen') ? 'spleen' : null });
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a timeline whose day 0 looked like its days done printed once: its legend says so, figures/pair-alike.ts)
@@ -1147,7 +1151,10 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
   const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null), kick = o.kick ?? '';
   // (a Doppler that records no flow prints no box: its sentence stands with the slide's words, notes-charts.ts noFlowLines)
   const said = b.parts.map((p) => lines?.get(p.id) ?? '').filter(Boolean);
-  const pics = picturesHTML(b.parts, charts, o.chart, o.captions), key = keyHTML(b.parts, fpsOf, fpAt), bg = [...b.background.map(forLearner).filter(Boolean), ...said];
+  // (the no-flow Doppler's sentence runs on in the last paragraph: alone it stood a lone indented line)
+  const words = b.background.map(forLearner).filter(Boolean);
+  if (words.length && said.length) words[words.length - 1] = `${words[words.length - 1]} ${said.join(' ')}`;
+  const pics = picturesHTML(b.parts, charts, o.chart, o.captions), key = keyHTML(b.parts, fpsOf, fpAt), bg = words.length ? words : said;
   const shownLabels = [...labelsOf(pics.html), ...(o.same ? [] : labelsOf(figureSvgOf(b, figures) ?? ''))];
   const srcs = withCites(b.sources, pics.html);
   // (the slide's summary table, the comparison the talk ends on, across both columns: notes-table.ts. A table of trials keeps its own form (notes-trials.ts) and goes across both columns

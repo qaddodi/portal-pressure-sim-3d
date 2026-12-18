@@ -79,10 +79,14 @@ export function plainName(t: string): string {
 const unesc = (t: string): string => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const isReading = (w: string): boolean => /^[\d.,+−–<>≥≤~-]/.test(w) && /\d/.test(w);
 
+/** Words a figure prints that name no structure: a reading's unit ("mmHg above healthy"), "No reading". */
+const NOT_A_NAME = /^(mmHg\b|no (reading|flow|signal)\b|above healthy|vs healthy)/i;
+
 /** The names a figure's SVG carries (svg.ts: each name a `<g data-name>` of texts, each text twice, its halo and its letters), without their readings, from the top of the figure down. */
 export function namesOf(svg: string): string[] {
   const found: { y: number; x: number; name: string }[] = [];
-  for (const g of svg.matchAll(/<g data-name="([^"]*)">(.*?)<\/g>/g)) {
+  // (a name group carries data-anchor, data-marker or data-rank after its box: svg.ts figureSvg)
+  for (const g of svg.matchAll(/<g data-name="([^"]*)"[^>]*>(.*?)<\/g>/g)) {
     const [bx = 0, by = 0] = g[1]!.split(' ').map(Number), seen = new Set<string>(), words: string[] = [];
     for (const t of g[2]!.matchAll(/<text x="([\d.-]+)" y="([\d.-]+)"[^>]*>([^<]*)<\/text>/g)) {
       const key = `${t[1]} ${t[2]}`;
@@ -96,7 +100,7 @@ export function namesOf(svg: string): string[] {
     // (and a name one text of letters set a space apart, "S P L E E N", is the word again: a name is never read letter by letter)
     const said = head.join(' '), spaced = /^\S( \S){3,}$/u.test(said);
     const name = (head.length > 1 && head.every((w) => w.length === 1) ? head.join('') : spaced ? said.replace(/ /g, '') : said).trim();
-    if (name && /[A-Za-z]/.test(name)) found.push({ y: by, x: bx, name });
+    if (name && /[A-Za-z]/.test(name) && !NOT_A_NAME.test(name)) found.push({ y: by, x: bx, name });
   }
   const out: string[] = [];
   for (const f of found.sort((a, b) => a.y - b.y || a.x - b.x)) {
@@ -106,8 +110,10 @@ export function namesOf(svg: string): string[] {
   return out;
 }
 
-/** A name of the portal system or the organs it drains: a figure carrying one shows the portal circulation. */
-const PORTAL_SYSTEM = /portal|mesenteric|splenic|gastric|spleen|stomach|kidney|colon|bowel|liver|esophag/i;
+/** A vein of the portal system or a shunt from it: a figure naming one shows the portal circulation. The organs it drains are context, not the subject (hvpg Fig. 15). */
+const PORTAL_SYSTEM = /portal|mesenteric|splenic|gastric|collateral|shunt|varix|varices|coronary|^(?:PV|MPV|LPV|RPV|SMV|IMV|SV)$/i;
+/** The organs a figure names for where it is, no structure of the picture's subject. */
+const ORGAN = /^(esophagus|spleen|stomach|liver|kidneys?|colon|bowel|intestine)$/i;
 const list = (xs: readonly string[]): string => (xs.length < 2 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
 export interface LegendIn {
   /** the slide's view (body, lobule, sinusoid, circuit), or null for a slide with a named shot only */
@@ -127,25 +133,39 @@ export interface LegendIn {
   organ?: string | null;
   /** the slide's camera frames a part of the body (isCloseShot of `scene.shot`): the sentence says so */
   close?: boolean;
+  /** the lobule under the trichrome stain (the slide's `scene.stained`): the legend says the stain, never a scale */
+  stain?: boolean;
 }
 export interface Legend { title: string; sentence: string }
 
 /** The legend of a figure: its title and its one sentence. */
 export function legendOf(i: LegendIn): Legend {
-  let v = (i.view ? VIEW[i.view] : null) ?? (i.shot ? SHOT[i.shot] : null) ?? VIEW.body!;
+  // (a catheter slide is captioned by its named shot, though the figure is drawn in the body view: hvpg Fig. 2)
+  const named = i.shot && SHOT[i.shot] && (!i.view || i.view === 'body') ? SHOT[i.shot]! : null;
+  let v = named ?? (i.view ? VIEW[i.view] : null) ?? (i.shot ? SHOT[i.shot] : null) ?? VIEW.body!;
   const k = i.key, lens = i.lens ?? '';
   // (a body view whose names carry nothing of the portal system is a close view of other structures, the hepatic veins and the heart: the legend says what is shown, not the whole abdomen)
-  if (v === VIEW.body && i.names.length >= 2 && !i.names.some((n) => PORTAL_SYSTEM.test(n))) {
+  const subject = i.names.filter((n) => !ORGAN.test(n));
+  if (v === VIEW.body && subject.length >= 2 && !i.names.some((n) => PORTAL_SYSTEM.test(n))) {
     // (the title names the structures the figure labels; the sentence says how it is seen, never the same names again: audit item 9, 14 Dec 2026)
-    const shown = i.names.slice(0, 3), cap = (t: string): string => t[0]!.toUpperCase() + t.slice(1);
+    const shown = subject.slice(0, 3), cap = (t: string): string => t[0]!.toUpperCase() + t.slice(1);
     v = { title: cap(list(shown)), seen: 'Shown close up' };
   }
   // (the stent's slides frame the stent in the liver, and any other close shot of the body a part of it: the sentence says the view that is drawn, audit item 28, 14 Dec 2026)
   else if (v === VIEW.body && i.tool === 'stent') v = { title: 'TIPS stent', seen: 'In the liver, seen close up from the front' };
-  else if (v === VIEW.body && i.close) v = { title: v.title, seen: 'A close view of the portal veins, seen from the front' };
+  // (a close view says the portal veins only where the figure names one: first-tap Fig. 4)
+  else if (v === VIEW.body && i.close) {
+    const portal = !i.names.length || i.names.some((n) => PORTAL_SYSTEM.test(n));
+    v = { title: v.title, seen: `A close view${portal ? ' of the portal veins' : ''}, seen from the front` };
+  }
   // (a slide that measures stiffness draws the probe and its shear wave: the legend says that, not the portal veins in the abdomen; audit item 6d, 14 Dec 2026)
   if (v === VIEW.body && i.tool === 'fibroscan')
     v = { title: 'Transient elastography', seen: `The FibroScan probe over the ${i.organ === 'spleen' ? 'spleen' : 'liver'} and the shear wave it sends in, seen from the front` };
+  // (the stain is no pressure scale: lobule Fig. 4, ncph Fig. 10)
+  if (i.stain && v === VIEW.lobule) {
+    const gloss = i.names.filter((n) => GLOSS[n]).map((n) => `${n} is the ${GLOSS[n]}`);
+    return { title: `${v.title}, trichrome stain`, sentence: `${[v.seen, 'the collagen is blue and the hepatocytes pink', gloss.length ? list(gloss) : ''].filter(Boolean).join('; ')}.` };
+  }
   // (a lens that colours by categories, not a measure ("system", "origin"), has no measure for the title to name: the sentence says what its colours are)
   const measure = k && !k.swatches ? k.name.toLowerCase().replace(/, not ammonia$/, '') : '';
   const title = measure ? `${v.title}, ${measure}` : v.title;

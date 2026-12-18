@@ -54,9 +54,21 @@ export function noteOf(start: string, end: string): string {
   return `The drawing looks the same from ${what ? lower(what) : 'the start'} to ${lower(end.trim())}.`;
 }
 
-/** The figure marked with the note its legend will say (figures.ts reads it back: `noteOfSvg`). */
-export function withNote(svg: string, note: string): string {
-  return svg.replace(/^<svg /, `<svg data-note="${note.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" `);
+const attrText = (t: string): string => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const unattr = (t: string): string => t.replace(/&lt;/g, '<').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+/** The figure marked with the note its legend will say (`noteOfSvg`), and the captions of the buttons it stands for (`foldedOf`): a group names its panel, not a button it does not print. */
+export function withNote(svg: string, note: string, folded: readonly string[] = []): string {
+  return svg.replace(/^<svg /, `<svg data-note="${attrText(note)}"${folded.length ? ` data-folded="${attrText(folded.join('|'))}"` : ''} `);
+}
+/** The captions of the buttons a printed figure stands for, beside its own. */
+export function foldedOf(svg: string): string[] {
+  const v = /\sdata-folded="([^"]*)"/.exec(svg.slice(0, 600))?.[1] ?? '';
+  return v ? unattr(v).split('|') : [];
+}
+/** What a group's legend says of a panel that stands for buttons that look alike and print no panel: "Panel a also stands for partial embolization, which looks the same." */
+export function panelNote(letter: string, folded: readonly string[]): string {
+  const ws = folded.map((l) => lower(l.trim())).filter(Boolean);
+  return ws.length ? `Panel ${letter} also stands for ${ws.length > 1 ? `${ws.slice(0, -1).join(', ')} and ${ws.at(-1)}` : ws[0]}, which look${ws.length > 1 ? '' : 's'} the same.` : '';
 }
 export function noteOfSvg(svg: string): string {
   const v = /\sdata-note="([^"]*)"/.exec(svg.slice(0, 400))?.[1] ?? '';
@@ -133,8 +145,8 @@ export async function foldButtons(
     if (asks[j]!.of !== a.of || !alikeNamed(await stats(earlier, svg), earlier, svg)) continue;
     const said = [...(folded.get(j) ?? [asks[j]!.label ?? '']), a.label ?? ''];
     folded.set(j, said);
-    const carried = noteOfSvg(earlier) ? earlier.replace(/^<svg data-note="[^"]*" /, '<svg ') : earlier;
-    const next = withNote(carried, noteAmong(said));
+    const carried = noteOfSvg(earlier) ? earlier.replace(/^<svg data-note="[^"]*"(?: data-folded="[^"]*")? /, '<svg ') : earlier;
+    const next = withNote(carried, noteAmong(said), said.slice(1));
     kept.set(j, next);
     took(j, next);
     return sameAs(asks[j]!.block, !!a.button.own);

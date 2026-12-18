@@ -94,7 +94,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     tips: 'Child–Pugh C 10 qualifies. A covered TIPS within {fact:tips.window.max}, ideally 24, cut rebleeding and mortality in the trial\'s eligible patients.',
     late: 'The 72 hours have passed. Baveno VIII 5.32 says a TIPS within {fact:tips.late.cps-c} in Child–Pugh C, or {fact:tips.late.cps-b} in Child–Pugh B with active bleeding, may still help. The evidence is weak.',
     controlled: 'A second patient: Child–Pugh B 8, no active bleeding at endoscopy, so no preemptive TIPS. Any rebleed before day 5 is treatment failure.',
-    rebleed: 'Day 3, hematemesis again on octreotide with the bands in place. Watch the heart rate and pressure turn.',
+    rebleed: 'Day 3, hematemesis again on octreotide with the band in place. Watch the heart rate and pressure turn.',
     failure: 'This is treatment failure: bleeding not controlled, or rebleeding {fact:rebleeding.within-5-days}. Resuscitate while you plan the next step.',
     path2: 'Her rebleed is failure, so the algorithm turns to TIPS.',
     bridge: 'Bridge her to the TIPS. A covered esophageal stent is preferred; balloon tamponade is the fallback, for 24 hours at most.',
