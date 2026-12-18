@@ -98,3 +98,15 @@ test('a monitor that reads as the step before\'s is printed once, under the firs
   const mons = takeStepMonitors([{ parts: [{ id: 'play' }] }], drawn, new Map(drawn), () => [step(1), step(2), step(3), step(4)]).get('play')!;
   assert.deepEqual(mons.map((x) => (x ? 'm' : '')), ['m', '', '', 'm']);
 });
+
+test('the Mac-size frame and the notes page ask for the same figures of Albumin, whose procedure slide a short wide screen cuts in two', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const SCRIPT = `
+if (process.argv[1] === 'mac') globalThis.window = { innerWidth: 1280, innerHeight: 800, matchMedia: () => ({ matches: false }) };
+const { loadBuiltin } = await import('./src/decks/registry.ts');
+const { figureAsks } = await import('./src/ui/deck/figures/blocks.ts');
+console.log(JSON.stringify(figureAsks(await loadBuiltin('albumin')).map((a) => a.block)));`;
+  const asks = (as: string) => JSON.parse(execFileSync(process.execPath, ['--experimental-strip-types', '--no-warnings', '--input-type=module', '-e', SCRIPT, as],
+    { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8', maxBuffer: 1 << 26 }).trim().split('\n').at(-1)!) as string[];
+  assert.deepEqual(asks('mac'), asks('node'), 'a frame that counts fewer figures files every later one under another figure\'s key');
+});

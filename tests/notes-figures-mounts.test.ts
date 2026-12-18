@@ -188,6 +188,8 @@ test('the frame and the page say only well-formed things to each other', async (
   assert.ok(!isFigureMsg({ nf: 'start', deck: 'ncph', ratio: 9 }), 'a ratio past 3 is refused');
   assert.ok(isFigureMsg({ nf: 'shot', i: 2, svg: '<svg></svg>' }));
   assert.ok(!isFigureMsg({ nf: 'shot', i: 2, svg: '<script>' }), 'a figure is an SVG');
+  assert.ok(isFigureMsg({ nf: 'shot', i: 2, block: 'tap#4', svg: '<svg></svg>' }) && isFigureMsg({ nf: 'miss', i: 2, block: 'tap#4' }), 'a figure may name its block');
+  assert.ok(!isFigureMsg({ nf: 'shot', i: 2, block: 7, svg: '<svg></svg>' }) && !isFigureMsg({ nf: 'miss', i: 2, block: 7 }), 'a block is a string');
   assert.ok(!isFigureMsg({ nf: 'at', i: -1 }));
   assert.ok(!isFigureMsg(null));
 });

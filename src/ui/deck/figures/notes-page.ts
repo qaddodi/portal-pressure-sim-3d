@@ -36,7 +36,7 @@ export function frameWalk(
   frame: HTMLIFrameElement, win: Pick<Window, 'addEventListener' | 'removeEventListener'> & { location: { origin: string } }, ratio: number,
   o: { only?: string[]; ready?: boolean } = {},
 ): Walk {
-  return (deck: Deck, _asks, on) => new Promise<void>((done, fail) => {
+  return (deck: Deck, asked, on) => new Promise<void>((done, fail) => {
     let timer = clock.afterReal(() => end(new Error('the app did not start in the frame')), HELLO_MS, 'notes-page');
     let poll = clock.afterReal(function look() { if (on.stopped()) { send({ nf: 'stop' }); end(); } else poll = clock.afterReal(look, 200, 'notes-page'); }, 200, 'notes-page');
     const send = (m: FigureMsg): void => { try { frame.contentWindow?.postMessage(m, win.location.origin); } catch { /* (the frame is gone) */ } };
@@ -51,8 +51,9 @@ export function frameWalk(
       if (e.origin !== win.location.origin || e.source !== frame.contentWindow || !isFigureMsg(e.data)) return;
       const m = e.data;
       if (m.nf === 'hello') start();
-      else if (m.nf === 'at') { again(); on.at(m.i); }
-      else if (m.nf === 'shot' || m.nf === 'miss') { again(); on.took(m.i, m.nf === 'shot' ? m.svg : null); }
+      else if (m.nf === 'at') { again(); on.at(Math.min(m.i, asked.length - 1)); }
+      // (a figure is filed by its own key: the frame's list can differ from the page's, a slide cut into cards at the frame's size and not the page's, and its numbers then run apart)
+      else if (m.nf === 'shot' || m.nf === 'miss') { again(); const j = m.block == null ? m.i : asked.findIndex((a) => a.block === m.block); if (j >= 0) on.took(j, m.nf === 'shot' ? m.svg : null); }
       else if (m.nf === 'extra') { again(); on.extra?.(m.key, m.svg); }
       else if (m.nf === 'done') end();
       else if (m.nf === 'failed') end(new Error(m.why));

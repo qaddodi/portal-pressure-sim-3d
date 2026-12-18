@@ -5,7 +5,7 @@
 export function placeShots(seq, parts) {
   const got = {};
   for (const x of seq) {
-    const block = parts[x.part]?.[x.i]?.block;
+    const block = x.block ?? parts[x.part]?.[x.i]?.block;
     if (block != null && x.svg) got[block] = x.svg;
   }
   return got;

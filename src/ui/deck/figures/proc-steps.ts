@@ -42,7 +42,8 @@ export function withSteps(d: Pick<Deck, 'id' | 'slides'>, asks: readonly FigureA
     //  so the steps take that button's place in the row and every other button stays)
     const own = mine.find((a) => a.button?.own);
     const buttons = mine.some((a) => a.button);
-    if (!at || !plan || (buttons && (!own || own.slide !== at.id))) { out.push(...mine); continue; }
+    // (the own button stands on the block's last card, the steps on the card that plays them: one block either way)
+    if (!at || !plan || (buttons && (!own || !b.parts.some((p) => p.id === own.slide)))) { out.push(...mine); continue; }
     const lens = at.scene?.lens ?? null;
     const steps = Array.from({ length: plan.steps }, (_, k): FigureAsk => (
       { block: '', of: id, slide: at.id, lens: own?.lens ?? lens, at: { k: 'step', n: k, of: plan.steps }, label: stepWords(plan.titles[k] ?? '', k) }));

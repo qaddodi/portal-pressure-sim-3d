@@ -26,8 +26,8 @@ async function newPage(browser, view, mine, say) {
       window.__log.push(m.nf + (m.i ?? ''));
       // (the frame numbers each figure inside the part it is walking (notes-page.ts: the Mac-size ones, then the wide ones), so a message is kept with the part it came in, and mapped back below)
       if (m.nf === 'done') window.__parts++;
-      if (m.nf === 'shot') window.__seq.push({ part: window.__parts, i: m.i, svg: m.svg });
-      if (m.nf === 'miss') window.__seq.push({ part: window.__parts, i: m.i, svg: null });
+      if (m.nf === 'shot') window.__seq.push({ part: window.__parts, i: m.i, block: m.block, svg: m.svg });
+      if (m.nf === 'miss') window.__seq.push({ part: window.__parts, i: m.i, block: m.block, svg: null });
       if (m.nf === 'extra' && m.key) window.__extras[m.key] = m.svg;
     });
   }, [KEY, mine]);
