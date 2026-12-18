@@ -17,7 +17,7 @@ test('every specimen of every chart kind is written whole: its words, its shapes
     const svg = frameSvg(f, 'x');
     n++;
     assert.match(svg, new RegExp(`^<svg [^>]*viewBox="0 0 ${Math.round(f.w * 100) / 100} `), `${k.kind}/${sp.id}: the frame's own box`);
-    assert.equal(count(svg, '<g clip-path='), count(svg, '</g>'), `${k.kind}/${sp.id}: every clip is closed`);
+    assert.equal(count(svg, '<g '), count(svg, '</g>'), `${k.kind}/${sp.id}: every clip is closed`);
     for (const t of f.shapes.filter((s): s is TextShape => s.k === 'text')) {
       const w = esc(t.upper ? t.s.toUpperCase() : t.s);
       assert.ok(svg.includes(`>${w}</text>`), `${k.kind}/${sp.id}: "${t.s}" is in the picture`);
@@ -75,7 +75,18 @@ test('on paper no filled box or band of a chart has a square corner (owner 13 De
       boxes++;
       assert.match(m[1]!, /rx="[\d.]+"/, `${k.kind}/${sp.id}: a ${w} x ${h} box with square corners`);
     }
-    bands += (svg.match(/<g clip-path=/g) ?? []).length;
+    bands += (svg.match(/<g [^>]*clip-path=/g) ?? []).length;
   }
   assert.ok(boxes > 20 && bands > 0, 'the specimens draw boxes and clipped bands');
+});
+
+test('a line\'s fill on paper is one group at the fill alpha, its spans opaque and overlapping, so no light seam runs between two (owner 18 Dec: white lines in the pressure chart fill)', () => {
+  const span = (x0: number, x1: number, c: number) => ({ k: 'band', top: [x0, 50, x1, 48], bottom: [x0, 80, x1, 80], fill: [c, 0, 0, 0.16] });
+  const f = { w: 330, h: 100, label: 'x', shapes: [span(0, 100, 1), span(100, 200, 0.8), span(200, 330, 0.6)] } as unknown as Frame;
+  const svg = frameSvg(f, 'q');
+  assert.equal((svg.match(/<g opacity="0.16"/g) ?? []).length, 1, 'one group for the run');
+  const paths = [...svg.matchAll(/<path d="([^"]*)" fill="rgba\(\d+,0,0,1\)"\/>/g)];
+  assert.equal(paths.length, 3, 'each span opaque inside the group');
+  assert.match(paths[0]![1]!, /L100\.6 48/, 'a span reaches into the next');
+  assert.doesNotMatch(paths[2]![1]!, /330\.6/, 'the last stops at the run\'s end');
 });

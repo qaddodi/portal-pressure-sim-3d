@@ -1,7 +1,7 @@
 // A chart's frame (scene.ts: the shapes and words the card's canvas and text layer draw) as one SVG picture, for paper: the speaker notes print each slide's own chart this way
 // (owner, 1 Dec 2026: "I love the charts and figures in notes. Do it."). The same frame the card shows, from the card's own build: nothing is drawn twice by two hands.
 // Pure: no DOM, so node checks it.
-import type { Frame, Pen, Shape, TextShape } from './scene.ts';
+import type { BandShape, Frame, Pen, Shape, TextShape } from './scene.ts';
 import type { Rgba } from './colour.ts';
 import { DISPLAY_STACK } from '../type-faces.ts';
 import { MATH_STACK } from './math-metrics.ts';
@@ -56,6 +56,34 @@ function textOf(s: TextShape): string {
  *  a hairline (under 4 px) stays as it is. */
 export const paperCorner = (w: number, h: number): number => { const m = Math.min(w, h); return m >= 4 ? Math.min(6, m / 4) : 0; };
 
+/** How many bands from `i` on lie edge to edge with one alpha: the spans of one filled line (the pressure profile's fill is one band a span of its colour). */
+function bandRun(list: readonly Shape[], i: number): number {
+  let m = 1;
+  const at = (j: number) => list[j] as BandShape;
+  for (; i + m < list.length; m++) {
+    const a = at(i + m - 1), b = list[i + m]!;
+    if (b.k !== 'band' || a.top.length < 4 || b.top.length < 4 || b.fill[3] !== a.fill[3]) break;
+    if (Math.abs(a.top[a.top.length - 2]! - b.top[0]!) > 0.01 || Math.abs(a.bottom[a.bottom.length - 2]! - b.bottom[0]!) > 0.01) break;
+  }
+  return m;
+}
+
+/** A run of bands as one picture: each span opaque in its own colour, reaching 0.6 px into the next so no antialiased seam shows between two, the whole group laid at the run's alpha
+ *  and clipped once to the run's box with the paper corner (a seam of the page's colour ran between every two spans, and each span's own rounded clip notched it; owner, 18 Dec 2026). */
+function bandRunSvg(run: readonly BandShape[], c: string): string {
+  const all = run.flatMap((b) => [...b.top, ...b.bottom]);
+  const xs = all.filter((_, i) => !(i % 2)), ys = all.filter((_, i) => i % 2);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), bw = Math.max(...xs) - x0, bh = Math.max(...ys) - y0, rr = paperCorner(bw, bh);
+  const reach = (pts: readonly number[], last: boolean): number[] => (last ? [...pts] : pts.map((v, i) => (i === pts.length - 2 ? v + 0.6 : v)));
+  const paths = run.map((b, j) => {
+    const top = reach(b.top, j === run.length - 1), bottom = reach(b.bottom, j === run.length - 1), back: number[] = [];
+    for (let i = bottom.length - 2; i >= 0; i -= 2) back.push(bottom[i]!, bottom[i + 1]!);
+    return `<path d="${poly([...top, ...back])}Z"${fillAttr([b.fill[0], b.fill[1], b.fill[2], 1])}/>`;
+  }).join('');
+  const clip = rr ? `<clipPath id="${c}"><rect x="${n(x0)}" y="${n(y0)}" width="${n(bw)}" height="${n(bh)}" rx="${n(rr)}"/></clipPath>` : '';
+  return `${clip}<g opacity="${n(run[0]!.fill[3])}"${rr ? ` clip-path="url(#${c})"` : ''}>${paths}</g>`;
+}
+
 /** One frame as an SVG element, its box the frame's own (w by h px); `id` keeps two pictures' clips and gradients apart on one page; `name`, the patient or case a picture is of
  *  where the card names it beside the picture (a ladder's six cells), kept on the picture for the notes to print over it (`data-name`). */
 export function frameSvg(f: Frame, id = 'c', name = ''): string {
@@ -69,7 +97,11 @@ export function frameSvg(f: Frame, id = 'c', name = ''): string {
   }
   // (no two words on paper stand on each other, and no line runs through one, whatever family placed them: words-apart.ts, words-off-strokes.ts)
   const curve = / against [^"]*, [-\d.]+ to [-\d.]+ /.test(f.label);
-  for (const s of offStrokes(apartWords(f.shapes, f.w, f.h), f.w, f.h, curve)) {
+  const list = offStrokes(apartWords(f.shapes, f.w, f.h), f.w, f.h, curve);
+  for (let i = 0; i < list.length; i++) {
+    const s = list[i]!;
+    const run = s.k === 'band' ? bandRun(list, i) : 1;
+    if (run > 1) { out.push(bandRunSvg(list.slice(i, i + run) as BandShape[], `${id}b${k++}`)); i += run - 1; continue; }
     switch (s.k) {
       case 'rect': {
         const r = s.r || paperCorner(s.w, s.h);
