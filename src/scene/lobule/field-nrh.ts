@@ -21,7 +21,7 @@ type Pt = readonly [number, number];
 
 /** The lattice's lobule centres and tract corners about one tile (6 R wide, 2 sqrt3 R high, eight lobules), with the margin the tile's edges need to wrap. A corner is open (its venule survives:
  *  the even corners of every lobule) or shut. */
-export function fieldLattice(R: number): { centres: Pt[]; open: Pt[]; shut: Pt[] } {
+export function fieldLattice(R: number): { centres: Pt[]; open: Pt[]; shut: Pt[]; nodes: Nodule[] } {
   const centres: Pt[] = [], open: Pt[] = [], shut: Pt[] = [], seen = new Set<string>();
   for (let i = -2; i <= 5; i++) for (let j = -2; j <= 3; j++) centres.push([1.5 * R * i, S3 * R * (j + (i & 1 ? 0.5 : 0))]);
   for (const [x, y] of centres) for (let k = 0; k < 6; k++) {
@@ -29,26 +29,40 @@ export function fieldLattice(R: number): { centres: Pt[]; open: Pt[]; shut: Pt[]
     if (seen.has(key)) continue;
     seen.add(key); (k % 2 === 0 ? open : shut).push(p);
   }
-  return { centres, open, shut };
+  return { centres, open, shut, nodes: open.map((o) => noduleAt(R, o)) };
 }
 
+/** A nodule's own size, stretch and drift from its tract, from a fixed seed by the tract's place in the repeating tile (so the tile wraps and a seam cannot show). */
+export interface Nodule { rr: number; el: number; ang: number; ox: number; oy: number }
+/** The place of a corner, centre or edge middle in the tile's repeat (the tile is 24 by 8 quarter-steps), the seed of everything random there. */
+export const canon = (R: number, x: number, y: number): number => (((Math.round(x / (0.25 * R)) % 24) + 24) % 24) * 8 + (((Math.round(y / (S3 * R * 0.25)) % 8) + 8) % 8);
+const noduleAt = (R: number, [x, y]: Pt): Nodule => {
+  const c = canon(R, x, y), a = hash(c, 1, 21) * TAU, d = 0.1 * R * hash(c, 2, 21);
+  return { rr: 0.65 + 0.4 * hash(c, 3, 21), el: 1 + 0.28 * hash(c, 4, 21), ang: hash(c, 5, 21) * Math.PI, ox: Math.cos(a) * d, oy: Math.sin(a) * d };
+};
+
 /** How broad a plate is here: 1 across a nodule, 0 in the compressed band between nodules. */
-export const nrhShareAt = (open: readonly Pt[], R: number, x: number, y: number): number => {
-  let d = Infinity;
-  for (const [px, py] of open) d = Math.min(d, Math.hypot(x - px, y - py));
-  return 1 - smooth((d / (NRH_FIELD_REACH * R) - 0.8) / 0.4);
+export const nrhShareAt = (open: readonly Pt[], R: number, x: number, y: number, nodes?: readonly Nodule[]): number => {
+  let q = Infinity;
+  for (const [i, [px, py]] of open.entries()) {
+    const n = nodes?.[i], dx = x - px - (n?.ox ?? 0), dy = y - py - (n?.oy ?? 0);
+    if (!n) { q = Math.min(q, Math.hypot(dx, dy) / (NRH_FIELD_REACH * R)); continue; }
+    const co = Math.cos(n.ang), si = Math.sin(n.ang), u = dx * co + dy * si, v = -dx * si + dy * co;
+    q = Math.min(q, Math.hypot(u / n.el, v * n.el) / (NRH_FIELD_REACH * R * n.rr));
+  }
+  return 1 - smooth((q - 0.8) / 0.4);
 };
 
 /** Paints one tile of the NRH field into a 2D context (its pixels `tw` x `th`, lobule radius `R` px, `nrh` 0..1 how much of it). */
 export function paintNrhField(c: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, tw: number, th: number, R: number, p: NrhPaint, nrh: number): void {
-  const { centres, open, shut } = fieldLattice(R), TW = 6 * R, TH = 2 * S3 * R, k = Math.min(1, Math.max(0, nrh));
+  const { centres, open, shut, nodes } = fieldLattice(R), TW = 6 * R, TH = 2 * S3 * R, k = Math.min(1, Math.max(0, nrh));
   // (the base, pale across a nodule, dark where the plates crowd and deeper toward each central vein as 2D's tile warms toward it: worked out on a coarse grid, laid per pixel by bilinear reads)
   const Q = 4, gw = Math.ceil(tw / Q) + 2, gh = Math.ceil(th / Q) + 2, shG = new Float32Array(gw * gh), cvG = new Float32Array(gw * gh);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
     const x = i * Q, y = j * Q;
     let m = Infinity;
     for (const [a, b] of centres) m = Math.min(m, Math.hypot(x - a, y - b));
-    shG[j * gw + i] = nrhShareAt(open, R, x, y) * k; cvG[j * gw + i] = Math.min(1, m / R);
+    shG[j * gw + i] = nrhShareAt(open, R, x, y, nodes) * k; cvG[j * gw + i] = Math.min(1, m / R);
   }
   const img = c.createImageData(tw, th), d = img.data, at = (a: Float32Array, x: number, y: number): number => {
     const fx = x / Q, fy = y / Q, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, o = j * gw + i;
@@ -69,13 +83,14 @@ export function paintNrhField(c: CanvasRenderingContext2D | OffscreenCanvasRende
   c.lineCap = 'round';
   // (sinusoids: rays from the perimeter of every lobule to its central vein, spaced by the plate there: wide plates across a nodule, narrow ones between; under the silver, the black lattice itself)
   const lw = Math.max(0.7, R * 0.0075), ink = p.silver ? p.line : p.gap, step = R / 90;
-  for (const [ci, [x, y]] of centres.entries()) {
+  for (const [x, y] of centres) {
+    const ci = canon(R, x, y);
     const P = Array.from({ length: 6 }, (_, i): Pt => [x + Math.cos((i * Math.PI) / 3) * R, y + Math.sin((i * Math.PI) / 3) * R]);
     let acc = 0;
     for (let e = 0; e < 6; e++) {
       const A = P[e]!, B = P[(e + 1) % 6]!, n = Math.round(R / step);
       for (let s = 0; s < n; s++) {
-        const f = (s + 0.5) / n, px = A[0] + (B[0] - A[0]) * f, py = A[1] + (B[1] - A[1]) * f, sh = nrhShareAt(open, R, px, py) * k;
+        const f = (s + 0.5) / n, px = A[0] + (B[0] - A[0]) * f, py = A[1] + (B[1] - A[1]) * f, sh = nrhShareAt(open, R, px, py, nodes) * k;
         acc += step;
         if (acc < R * (0.026 + 0.085 * sh)) continue;
         acc = 0;
@@ -89,22 +104,35 @@ export function paintNrhField(c: CanvasRenderingContext2D | OffscreenCanvasRende
   }
   // (the nodules' margins: the reticulin crowds along them in a few broken arcs, and the compressed plates between make a darker rim; no septum, no collagen)
   c.lineJoin = 'round';
-  for (const [oi, [x, y]] of open.entries()) {
+  for (const [oi, [px, py]] of open.entries()) {
+    const nd = nodes[oi]!, x = px + nd.ox, y = py + nd.oy, cn = canon(R, px, py);
     for (let a = 0; a < 3; a++) {
-      const r0 = R * NRH_FIELD_REACH * (0.97 + 0.07 * a), n = 24;
+      const r0 = R * NRH_FIELD_REACH * nd.rr * (0.97 + 0.07 * a), n = 24;
       for (let q = 0; q < n; q++) {
-        if (hash(oi, q + 40 * a, 11) < 0.25 * (1 + a)) continue;
-        const t0 = ((q + hash(oi, q, 12) * 0.3) / n) * TAU, t1 = t0 + (TAU / n) * (0.7 + 0.5 * hash(oi, q, 13));
+        if (hash(cn, q + 40 * a, 11) < 0.25 * (1 + a)) continue;
+        const t0 = ((q + hash(cn, q, 12) * 0.3) / n) * TAU, t1 = t0 + (TAU / n) * (0.7 + 0.5 * hash(cn, q, 13));
         c.strokeStyle = css(p.silver ? p.line : p.gap, (p.silver ? 0.6 : 0.4) * (1 - 0.2 * a)); c.lineWidth = R * (p.silver ? 0.009 : 0.016);
-        c.beginPath(); c.arc(x, y, r0, t0, t1); c.stroke();
+        c.beginPath(); c.ellipse(x, y, r0 * nd.el, r0 / nd.el, nd.ang, t0, t1); c.stroke();
       }
     }
+  }
+  // (the lines from tract to tract along each lobule's edge, broken and slightly wavy: the limiting plates the tracts keep, not a septum; none is thick and none carries collagen)
+  const seenE = new Set<number>();
+  for (const [x, y] of centres) for (let e = 0; e < 6; e++) {
+    const a0 = (e * Math.PI) / 3, a1 = ((e + 1) * Math.PI) / 3, A: Pt = [x + Math.cos(a0) * R, y + Math.sin(a0) * R], B: Pt = [x + Math.cos(a1) * R, y + Math.sin(a1) * R];
+    const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, ce = canon(R, mx, my);
+    if (seenE.has(ce)) continue;
+    seenE.add(ce);
+    if (hash(ce, 1, 31) < 0.2) continue;
+    const bend = (hash(ce, 2, 31) - 0.5) * 0.12 * R, nx = (B[1] - A[1]) / R, ny = -(B[0] - A[0]) / R;
+    c.strokeStyle = p.silver ? css(p.line, 0.8) : css([1, 1, 1], 0.7); c.lineWidth = R * (p.silver ? 0.011 : 0.016);
+    c.beginPath(); c.moveTo(A[0], A[1]); c.quadraticCurveTo(mx + nx * bend, my + ny * bend, B[0], B[1]); c.stroke();
   }
   // (the cells' nuclei: sparser and larger across a nodule, crowded and small between; one jittered grid, a fixed seed)
   const ng = R * 0.04;
   c.fillStyle = css(p.nucleus, p.dark ? 0.6 : 0.5);
   for (let gy = 0; gy * ng < TH; gy++) for (let gx = 0; gx * ng < TW; gx++) {
-    const x = (gx + hash(gx, gy, 1)) * ng, y = (gy + hash(gx, gy, 2)) * ng, sh = nrhShareAt(open, R, x, y) * k;
+    const x = (gx + hash(gx, gy, 1)) * ng, y = (gy + hash(gx, gy, 2)) * ng, sh = nrhShareAt(open, R, x, y, nodes) * k;
     if (hash(gx, gy, 3) > 0.5 - 0.24 * sh) continue;
     c.beginPath(); c.arc(x, y, R * (0.0065 + 0.006 * sh), 0, TAU); c.fill();
   }
@@ -128,7 +156,7 @@ export function paintNrhField(c: CanvasRenderingContext2D | OffscreenCanvasRende
     c.fillStyle = css(p.duct); c.beginPath(); c.arc(px - R * 0.05, py + R * 0.045, R * 0.018, 0, TAU); c.fill();
   };
   for (const [px, py] of open) vessels(px, py, 1);
-  for (const [px, py] of shut) vessels(px, py, hash(Math.round(px), Math.round(py), 9) < 0.5 ? 0.3 : 0);
+  for (const [px, py] of shut) vessels(px, py, hash(canon(R, px, py), 9) < 0.5 ? 0.3 : 0);
   c.globalAlpha = 1;
 }
 

@@ -36,7 +36,7 @@ test('the scene drives the field\'s breadth from the camera\'s distance, and the
 
 // ---- the wide field of NRH (docs/approved/nrh-field.md): nodules round the open tracts, no septa, a fixed seed; sharp where the camera locks on the frame ----
 import { fieldKey, fieldQuantizer, paintFieldTile, FIELD_SHARP_R } from '../src/scene/lobule/field.ts';
-import { fieldLattice, nrhShareAt, paintNrhField, nrhPaintOf } from '../src/scene/lobule/field-nrh.ts';
+import { fieldLattice, canon, nrhShareAt, paintNrhField, nrhPaintOf } from '../src/scene/lobule/field-nrh.ts';
 
 const whole = { septU: 0, fibPre: 0, fibPost: 0, fibSin: 0, congU: 0 };
 test('NRH field: the state carries nodules only without septa, the key tells them apart, and every other state keeps its key', () => {
@@ -94,4 +94,10 @@ test('NRH field: the tile is painted for a stain and look, and the sharp tile is
   const st = { su: 0, pre: 0, post: 0, sin: 0, cong: 0, nrh: 1 };
   assert.ok(paintFieldTile('light', st, mk, 40, 'reticulin', true).pixels, 'sharp tile read back');
   assert.equal(sizes[0], 240, 'six radii wide');
+});
+
+test('NRH field: nodules differ in size from a fixed seed and the seed repeats with the tile, so no seam shows at its edge', () => {
+  const R = 40, { open, nodes } = fieldLattice(R), TH = 2 * Math.sqrt(3) * R;
+  assert.ok(new Set(nodes.map((n) => n.rr.toFixed(2))).size > 2, 'nodules of different sizes');
+  for (const [x, y] of open) assert.equal(canon(R, x + 6 * R, y), canon(R, x, y)), assert.equal(canon(R, x, y + TH), canon(R, x, y));
 });
