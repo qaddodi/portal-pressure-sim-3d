@@ -14,6 +14,8 @@ export interface PartData {
   ir?: number[]; W2?: number[]; M?: number[];
   /** each vertex's place across its vessel, -1 .. 1 (the stream lenses' lanes: lobule/ink.ts inkAcross), on every vertex, the round ends too */
   ac?: number[];
+  /** each vertex's owner (a tract index), where the part asked for it (the inlets, lobule3d.ts) */
+  tr?: number[];
   /** the junction skins' vertices, each arm's own share, place across and place along (SkinInk): a junction's streams are each arm's, blended where the arms meet */
   skins?: SkinInk[];
 }

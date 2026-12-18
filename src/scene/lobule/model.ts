@@ -210,6 +210,10 @@ export interface SinusoidTargets {
   /** the hematocrit, which the red cells in the lumen are counted from (absent: healthy's, HCT_HEALTHY) */ hct?: number;
 }
 
+/** A portal-venule disease (PSVD, schistosomiasis) with a sinusoid the model leaves healthy: no source sets its pores or lymph, so the Sinusoid prints neither as a number. */
+export const sinusoidUnsettled = (m: { psvdU?: number; fibPre?: number; fibSin?: number; septU?: number; sigma?: number }): boolean =>
+  (m.psvdU ?? 0) > 0 || ((m.fibPre ?? 0) >= 0.5 && (m.fibSin ?? 1) < 0.2 && (m.septU ?? 1) === 0 && (m.sigma ?? 1) <= 0.15);
+
 /** Targets for the sinusoid view's drawing, from a lobule model (the 2D sinusoidTargets). */
 export function sinusoidTargets(m: LobuleModel): SinusoidTargets {
   const por = clamp(1 - (m.sigma - 0.15) / 0.45, 0, 1);

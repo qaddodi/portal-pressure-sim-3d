@@ -139,7 +139,24 @@ export const MORPH_FRAMES = 8;
 /** The seed weight's range in the table (plus and minus half): 4096 px2. */
 export const W_RANGE = 4096;
 export const BUD_W = -1500;
-export interface CellData { sd: Uint8Array; sdPx: Float32Array; healthy: CellLayout; cirrhosis: CellLayout; morph?: MorphData }
+/** What the second layout (the one the morph grows into) is: cirrhosis's even scatter, or the nodules of NRH (cells broad round the tracts that keep a venule, narrow between: no septa, no ball). */
+export type SecondLayout = 'cirrhosis' | 'nrh';
+export interface CellData { sd: Uint8Array; sdPx: Float32Array; healthy: CellLayout; cirrhosis: CellLayout; morph?: MorphData; kind?: SecondLayout }
+/** NRH's nodules: a disc of NRH_REACH lobule radii round each open tract (the even ones: a drawing choice, docs/approved/nrh-field.md), cells NRH_BIG times the compressed ones. */
+const NRH_REACH = 0.68, NRH_BIG = 1.5, NRH_SMALL = 0.85;
+/** The places (px) of the nodules of a lobule: its even tracts. */
+export function nrhNodules(net: LobuleNet): [number, number][] {
+  return net.courses.filter((c) => c.kind === 'pv' && (c.tri ?? 0) % 2 === 0).map((c) => { const m = discCentre(c); return toPx(m[0], m[1]); });
+}
+/** 1 in a nodule's core, 0 in the compressed band between nodules, eased across the outer 45% of a nodule's reach. */
+export function nrhShare(nodules: readonly (readonly [number, number])[], x: number, y: number): number {
+  let share = 0;
+  for (const [cx, cy] of nodules) {
+    const e = clamp((Math.hypot(x - cx, y - cy) / (NRH_REACH * RPX) - 0.55) / 0.45);
+    share = Math.max(share, 1 - e * e * (3 - 2 * e));
+  }
+  return share;
+}
 
 /** Exact euclidean distance transform of a mask (Felzenszwalb), in texels. */
 function* edt(mask: Uint8Array, n: number, out: { d?: Float32Array }): Generator<void> {
@@ -237,7 +254,8 @@ export function sdAt(sdPx: Float32Array, x: number, y: number): number {
 /** A layout: seeds, one Lloyd step, the three nearest seeds of every id texel, and each cell's centroid, widest point, nucleus and size. */
 /** Cell size against the first build (Mohammad 30 Nov, "A 0.8x"): healthy 0.8, cirrhotic 0.88 (any smaller passes the 1,023 seeds the id map holds). 1 brings back the old sizes. */
 export const CELL_SCALE = { healthy: 0.8, cirrhosis: 0.88 };
-function* layoutSteps(sdPx: Float32Array, cir: boolean, out: { layout?: CellLayout }): Generator<void> {
+function* layoutSteps(sdPx: Float32Array, kind: 'healthy' | SecondLayout, out: { layout?: CellLayout }, nodules: readonly (readonly [number, number])[] = []): Generator<void> {
+  const cir = kind !== 'healthy', nrh = kind === 'nrh', sizeAt = (x: number, y: number): number => (nrh ? NRH_SMALL + (NRH_BIG - NRH_SMALL) * nrhShare(nodules, x, y) : 1);
   const K = cir ? CELL_SCALE.cirrhosis : CELL_SCALE.healthy, r0 = (cir ? 32 : 38) * K, C1 = 136 * K, pts: [number, number][] = [], seedSalt = cir ? 77 : 7;
   // the plate's half width about a point: the largest distance to a wall within 60 px (a max over a coarse grid of 8 px cells, 8 cells each way)
   const CN = PX / 8, coarse = new Float32Array(CN * CN), hw = new Float32Array(CN * CN);
@@ -252,7 +270,7 @@ function* layoutSteps(sdPx: Float32Array, cir: boolean, out: { layout?: CellLayo
     if (j % 32 === 31) yield;
   }
   yield;
-  const cs = r0 / Math.SQRT2, gw = Math.ceil(PX / cs), occ = new Int32Array(gw * gw).fill(-1);
+  const cs = (nrh ? r0 * 0.7 : r0) / Math.SQRT2, gw = Math.ceil(PX / cs), occ = new Int32Array(gw * gw).fill(-1);
   const free = (x: number, y: number, rr: number, reach: number) => {
     const gx = (x / cs) | 0, gy = (y / cs) | 0;
     for (let oy = -reach; oy <= reach; oy++) for (let ox = -reach; ox <= reach; ox++) {
@@ -274,7 +292,7 @@ function* layoutSteps(sdPx: Float32Array, cir: boolean, out: { layout?: CellLayo
       for (let j = 0; j < rows; j++) { const d0 = (2 * j + 1) / rows * wd; if (Math.abs(s - (GAP + Math.min(d0, 2 * wd - d0))) <= (rows === 1 ? 2.2 : 1.6)) on = true; }
       if (!on) continue;
     }
-    if (free(x, y, r0, 2)) put(x, y);
+    if (nrh ? free(x, y, r0 * sizeAt(x, y), 4) : free(x, y, r0, 2)) put(x, y);
   }
   // (the holes the rows leave where a plate forks or ends, filled at a wider spacing)
   if (!cir) for (let t = 0; t < 400000 && pts.length < MAX_SEEDS; t++) {
@@ -337,7 +355,9 @@ function* layoutSteps(sdPx: Float32Array, cir: boolean, out: { layout?: CellLayo
     const rn = c.n < med * 0.3 ? 0 : Math.min(c.inr * 0.5, (cir ? 7.4 : 8.6) * Math.pow(K, 0.6) * anis * (bi ? 0.84 : 1));   // (slivers at a clip show no nucleus)
     const nx = c.n ? c.bx * 0.6 + cx * 0.4 : cx, ny = c.n ? c.by * 0.6 + cy * 0.4 : cy;
     const ang = (((a + Math.PI / 2) % Math.PI) + Math.PI) % Math.PI;
-    return { x: s.x, y: s.y, w: s.w, tone: hash(j, 4, 5), bi, nx, ny, cx, cy, rn, Rc: Math.sqrt(area / Math.PI) * 1.15, inr: c.inr, ang, area };
+    // (NRH: the tone follows the compression, pale across a nodule and dark where its cells are crowded, as histology shows it)
+    const tone = nrh ? clamp(0.15 + 1.3 * nrhShare(nodules, s.x, s.y) + (hash(j, 4, 5) - 0.5) * 0.2, 0, 2) : hash(j, 4, 5);
+    return { x: s.x, y: s.y, w: s.w, tone, bi, nx, ny, cx, cy, rn, Rc: Math.sqrt(area / Math.PI) * 1.15, inr: c.inr, ang, area };
   });
   yield;
   // the id map: three 10-bit ids a texel (1023: none)
@@ -465,14 +485,14 @@ export function morphSeeds(data: CellData, t: number): (CellSeed & { sep: number
 }
 
 /** The whole of the cell plate's data, in steps (each `yield` is a place a frame's share may end): the distance field, then the healthy and the cirrhotic layouts. */
-export function* cellDataSteps(net: LobuleNet, out: { data?: CellData; lazy?: Generator<void> }, withMorph = true): Generator<void> {
+export function* cellDataSteps(net: LobuleNet, out: { data?: CellData; lazy?: Generator<void> }, withMorph = true, kind: SecondLayout = 'cirrhosis'): Generator<void> {
   const d: { sdPx?: Float32Array; sd?: Uint8Array } = {};
   yield* distanceSteps(net, d);
   const h: { layout?: CellLayout } = {}, c: { layout?: CellLayout } = {};
-  yield* layoutSteps(d.sdPx!, false, h);
-  yield* layoutSteps(d.sdPx!, true, c);
+  yield* layoutSteps(d.sdPx!, 'healthy', h);
+  yield* layoutSteps(d.sdPx!, kind, c, kind === 'nrh' ? nrhNodules(net) : []);
   const m: { morph?: MorphData } = {};
-  out.data = { sd: d.sd!, sdPx: d.sdPx!, healthy: h.layout!, cirrhosis: c.layout! };
+  out.data = { sd: d.sd!, sdPx: d.sdPx!, healthy: h.layout!, cirrhosis: c.layout!, kind };
   // (the plate asks for the morph lazily, a few ms a frame after it stands; a test asks for it whole)
   const run = function* (): Generator<void> { yield* morphSteps(d.sdPx!, h.layout!, c.layout!, m); out.data!.morph = m.morph; };
   if (withMorph) yield* run(); else out.lazy = run();
@@ -795,7 +815,7 @@ export class CellClient {
   /** Asks for the data once; `done` gets it, or null when the worker cannot make it (the caller builds it itself). The worker answers twice: the data at once (the distance field and the two
    *  layouts, a little under half of its work) and the morph between them after (`onMorph`, null when it failed), so the page's first picture waits for the first only. An answer that
    *  already holds its morph is the whole; the worker is let go after its last. */
-  ask(done: (d: CellData | null) => void, onMorph: ((m: MorphData | null) => void) | null = null): void {
+  ask(done: (d: CellData | null) => void, onMorph: ((m: MorphData | null) => void) | null = null, kind: SecondLayout = 'cirrhosis'): void {
     if (this.dead || this.done) { if (this.dead) done(null); return; }
     this.done = done;
     const stop = (): void => { this.w?.terminate(); this.w = null; };
@@ -811,7 +831,7 @@ export class CellClient {
         first = false; const f = this.done; this.done = null; f?.(d);
       };
       w.onerror = () => { if (first) end(null); else { stop(); onMorph?.(null); } };
-      w.postMessage({});
+      w.postMessage({ kind });
     } catch { end(null); }
   }
   dispose(): void { this.w?.terminate(); this.w = null; this.done = null; }
