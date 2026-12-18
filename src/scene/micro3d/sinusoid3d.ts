@@ -51,7 +51,9 @@ const CATCH_UP_MS = 6;
 const WALL_RUN = 16_384;
 export const REACH = 200;
 /** The inlet's flat sheets stand over the lining (z, µm), and what rides in its lumen above them. */
-const INLET_Z = 0.9, INLET_RIDE = 1.5;
+// (the inlet lies INLET_Z above the cut plane: its trough, wider than the sinusoid's it lies over, hides the sinusoid's own parts upstream of the junction;
+// the traffic rides in it at the sinusoid's own share of the depth)
+const INLET_Z = 4;
 /** The traffic runs this far each way (µm): past the ends' blur, short of the scene's ends, so its density stays 2D's. */
 export const TRAFFIC_REACH = 150;
 /** How many more sinusoids (each with its plate) lie beyond the main plates, each way, as 2D repeats them outward: two, so panning to the edge never shows an empty page (Mohammad, 20 Nov 2026: "one more
@@ -1021,7 +1023,7 @@ export class Sinusoid3D {
       else z = lerp(-0.15, Z.disse + 0.55, smooth(h, g.wallIn(x) + 0.4, ay));   // (through the wall, under its cut: seen only in the gutters of the bores)
       // (a small bead, smaller than 2D's dot: Mohammad, 20 Nov 2026, "protein much smaller")
       const rr = r * 0.75 * Math.min(1, a * 1.6) * fit;
-      if (inV > 0 && ay < h) { z = lerp(z, INLET_RIDE - 0.2, inV); yd *= hi / h; }
+      if (inV > 0 && ay < h) { yd *= hi / h; z = (z * hi) / h + INLET_Z * inV; }
       placeAt(this.m4, x, Y(yd), z, rr, rr, rr);
       this.albumin.setAt(n++, this.m4);
       // the next sinusoids carry the same disease, more lightly (Mohammad 20 Nov 2026: "fibrosis and proteins and stuff should be on the unfocused sinusoids too ... to a less degree"):
@@ -1063,7 +1065,7 @@ export class Sinusoid3D {
           if (fit < 0.15) continue;
           yd = clamp(c.y * h, -lim, lim);
           const t = Math.abs(yd) / Math.max(h, 1e-3);
-          z = lerp(-h * Z.trough * Math.sqrt(Math.max(0, 1 - t * t)) * lerp(0.42, 0.62, c.z), INLET_RIDE, inV);
+          z = -h * Z.trough * Math.sqrt(Math.max(0, 1 - t * t)) * lerp(0.42, 0.62, c.z) + INLET_Z * inV;
           // a squeeze where the lumen is narrow (the stellate cell's pinch): the disc folds a little
           fold = clamp(h / (RBC_R + 1.2), 0.62, 1);
         } else {
@@ -1132,7 +1134,7 @@ export class Sinusoid3D {
       band(endo, xs, (x) => sg * r(x), (x) => sg * (r(x) + E), INLET_Z + 0.1);
       // (the lining's own thin line along the lumen, as the sinusoid's lining is inked)
       band(nuc, xs, (x) => sg * (r(x) - 0.12), (x) => sg * (r(x) + 0.12), INLET_Z + 0.3);
-      dome(wall, xs, (x) => sg * (r(x) + E), (x) => sg * o(x), INLET_Z, 1.1, 7, [cMedia, cAdv, deep(cAdv, 0.55)]);
+      dome(wall, xs, (x) => sg * r(x), (x) => sg * o(x), INLET_Z + 0.1, 1.0, 7, [cMedia, cAdv, deep(cAdv, 0.55)]);
       // (the lining's nuclei bulge into the lumen: a lens each, 11 µm long; the wall's muscle cells lie along it as short dark dashes)
       for (let x0 = -176 + 4 * sg; x0 < INLET.xN - 40; x0 += 27) {
         const xc = x0 + 5 * hash(x0 * 0.37 + sg), len = 5.5;
@@ -1145,15 +1147,17 @@ export class Sinusoid3D {
       }
     }
     const cOut = P.cLumen, cIn = c as RGB;
-    const r0 = blood.count;
+    // (the lumen is the sinusoid's own open trough, an ellipse across, from the lining's curve down: the cel light makes the far-wall band of itself, and the lining is its own curve)
+    const K = 16, rowStart: number[] = [], cLine = P.cEndo;
     for (const x of xs) {
-      const t = Math.min(1, Math.max(0, (x - INLET.xN + 8) / (INLET.xJ - INLET.xN + 8))), k = t * t * (3 - 2 * t), col = mix3(cIn, cOut, k), rx = r(x);
-      // (the far wall's band over the upper third, as the sinusoid's own lumen has it, and the shade at both edges, so the two tubes read as one)
-      const far = mix3(col, P.cBg, 0.1).map((v) => v * 0.7) as RGB, edge = col.map((v) => v * 0.82) as RGB;
-      const rows: [number, RGB][] = [[1, far], [0.5, far], [0.35, far], [0.34, col], [-0.7, col], [-1, edge]];
-      for (const [u, cc] of rows) blood.v(x, u * rx, INLET_Z - 0.2, 0, 0, 1, cc);
+      const t = Math.min(1, Math.max(0, (x - INLET.xN + 8) / (INLET.xJ - INLET.xN + 8))), k = t * t * (3 - 2 * t), col = mix3(cIn, cOut, k), rx = r(x), D = rx * Z.trough;
+      rowStart.push(blood.count);
+      for (let j = 0; j <= K; j++) {
+        const th = -Math.PI / 2 + (j / K) * Math.PI, lining = Math.abs(th) > Math.PI / 2 - 0.34;
+        blood.v(x, Y(rx * Math.sin(th)), INLET_Z - D * Math.cos(th), 0, Y(-D * Math.sin(th)), rx * Math.cos(th), lining ? cLine : col);
+      }
     }
-    for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < 5; j++) { const a = r0 + i * 6 + j; blood.quad(a, a + 1, a + 7, a + 6); }
+    for (let i = 0; i < rowStart.length - 1; i++) blood.strip(rowStart[i]!, rowStart[i + 1]!, K + 1);
     wall.build(this.inletWall.geometry); blood.build(this.inletBlood.geometry); endo.build(this.inletEndo.geometry); nuc.build(this.inletNuc.geometry);
     this.inletWall.setTint([1, 1, 1]);
     this.inletEndo.setTint(P.cEndo);
