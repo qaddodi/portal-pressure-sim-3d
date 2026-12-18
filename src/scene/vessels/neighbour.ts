@@ -48,7 +48,9 @@ export const JUNCTION_MATES: ReadonlyMap<string, readonly string[]> = (() => {
 /** Every vessel `id` is a fork mate of (its side branch or vein, the cava it opens into, or the vessels it meets at a junction), first the one its live width is read against. */
 export function nbrMatesOf(id: string): readonly string[] {
   const f = forkMateOf(id) ?? cavaMateOf(id) ?? trunkMateOf(id);   // (the middle hepatic vein sees the common trunk it opens into: fades.ts trunkMateOf)
-  return f ? [f] : smoothJoinsOn() ? JUNCTION_MATES.get(id) ?? [] : [];   // (the junctions are forks only with Smooth vessel joins on: off, the figure is the 2D rule's own)
+  // (the vein the communication opens into sees it too, after its own mate: both sides open, as at every other branch)
+  if (f) return id === BRIDGE_HOST ? [f, BRIDGE_VEIN_ID] : [f];
+  return smoothJoinsOn() ? JUNCTION_MATES.get(id) ?? [] : [];   // (the junctions are forks only with Smooth vessel joins on: off, the figure is the 2D rule's own)
 }
 
 interface MateAxis { P: readonly (readonly number[])[]; R: number[]; n: number }
@@ -87,9 +89,9 @@ export const NBR_NO_END = -1e3;
  *  blend of it is exact; the radius is not (it ramps from its value to 0 past an end in the old encoding, and the blend read "inside the lumen" a whole triangle past the end: the pale stepped line in a vein's shade band, Mohammad 22 Nov). The shader cuts the ink drop and the shade pull
  *  by z (shaders.ts nbrK, nbrT). Against the cava (it goes on past its pieces' ends, into the next piece) z is NBR_NO_END.
  *  With several mates (a trunk with branches on it, a branch on a trunk of two pieces) each vertex takes the one it lies deepest in. Null for a vessel with no mate. */
-export function neighbourAttr(id: string, positions: ArrayLike<number>, state: ShapeState = REST): Float32Array | null {
+export function neighbourAttr(id: string, positions: ArrayLike<number>, state: ShapeState = REST, mates: readonly string[] = nbrMatesOf(id)): Float32Array | null {
   const cava = forkMateOf(id) == null && cavaMateOf(id) != null;
-  const axes = nbrMatesOf(id).map((m) => axisOf(m, state)).filter((a): a is MateAxis => !!a);
+  const axes = mates.map((m) => axisOf(m, state)).filter((a): a is MateAxis => !!a);
   if (!axes.length) return null;
   const count = positions.length / 3, out = new Float32Array(count * NBR_STRIDE);
   for (let v = 0; v < count; v++) {
@@ -131,3 +133,6 @@ export function neighbourAttr(id: string, positions: ArrayLike<number>, state: S
   }
   return out;
 }
+
+/** `nbr` against the vein's own ostium host only (the cava or the common trunk it opens into): where a clot and the fade meet that wall, whatever branch has opened into the vein since. */
+export const ostiumNeighbourAttr = (id: string, positions: ArrayLike<number>): Float32Array | null => neighbourAttr(id, positions, REST, nbrMatesOf(id).slice(0, 1));
