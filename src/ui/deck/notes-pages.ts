@@ -154,8 +154,8 @@ const SNUG_TRIES = 3, SNUG_MM = 6;
 /** A plate that cannot fit the room left on a sheet sets its block in the columns there while more than this share of the sheet's column area is free
  *  (rec 1c; a fifth after the outside reviews, 13 Dec; under a tenth since "still some wasted space", owner 13 Dec evening). */
 export const FREE_SHARE = 0.08;
-/** Lines of a heading's key line kept under it at a column's foot, and lines that go on, when the key line breaks (leadBreak). */
-const LEAD_HERE_LINES = 2, LEAD_NEXT_LINES = 2;
+/** Lines of a heading's key line kept under it at a column's foot, and lines that go on, when the key line breaks (leadBreak); three here, as two lines left Ten years and Ascites 26 mm blank more. */
+const LEAD_HERE_LINES = 3, LEAD_NEXT_LINES = 2;
 /** The share of a sheet's columns that must stand free for a block whose plate does not fit there to run on in them, its figure heading the next sheet. */
 export const RUN_ON_SHARE = 0.05;
 /** The widow, head and three-line limits of a break: one rule with the plate's (notes-wrap.ts breakToFit). */
