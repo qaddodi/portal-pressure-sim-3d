@@ -46,7 +46,13 @@ export function tractVenules(psvdU: number): TractVenule[] {
   });
 }
 
-/** The six lumens (the mouths' scales) and the six coats (the wall discs' scales) as the part's uniform arrays want them. */
-export function tractScales(psvdU: number, lumen: number[], coat: { muscle: number[]; fibre: number[] }): void {
-  tractVenules(psvdU).forEach((t) => { lumen[t.id] = t.lumen; coat.muscle[t.id] = t.kind === 'muscle' ? t.coat : 0; coat.fibre[t.id] = t.kind === 'fibre' ? t.coat : 0; });
+/** An inlet's width as a share of its rest width: gone when its venule is shut, thinned with the lumen before that. */
+export const inletScale = (lumen: number): number => smooth(0, 0.25, lumen) * (0.4 + 0.6 * lumen);
+
+/** The six lumens (the mouths' scales), the six coats (the wall discs' scales) and the six inlet widths as the part's uniform arrays want them. */
+export function tractScales(psvdU: number, lumen: number[], coat: { muscle: number[]; fibre: number[]; inlet: number[] }): void {
+  tractVenules(psvdU).forEach((t) => {
+    lumen[t.id] = t.lumen; coat.inlet[t.id] = inletScale(t.lumen);
+    coat.muscle[t.id] = t.kind === 'muscle' ? t.coat : 0; coat.fibre[t.id] = t.kind === 'fibre' ? t.coat : 0;
+  });
 }

@@ -365,6 +365,7 @@ export class Lobule3D {
   private readonly pvLumen = { value: [1, 1, 1, 1, 1, 1] as number[] };
   private readonly pvMuscle = { value: [0, 0, 0, 0, 0, 0] as number[] };
   private readonly pvFibre = { value: [0, 0, 0, 0, 0, 0] as number[] };
+  private readonly pvInlet = { value: [1, 1, 1, 1, 1, 1] as number[] };
   private readonly mouthHa: MicroPart;
   private readonly mouthBd: MicroPart;
   private readonly mouthLv: MicroPart;
@@ -438,7 +439,7 @@ export class Lobule3D {
       s0: mk('sinusoids-0', { inkR: true, px: VESSEL_LINE, flow: true, swell: true, ret: ch }), s1: mk('sinusoids-1', { inkR: true, px: VESSEL_LINE, flow: true, swell: true, ret: ch }),
       s2: mk('sinusoids-2', { inkR: true, px: VESSEL_LINE, flow: true, swell: true, ret: ch }), an: mk('sinusoids-links', { inkR: true, px: VESSEL_LINE * 0.8, flow: true, swell: true, ret: ch }),
     };
-    this.inlets = mk('inlets', { inkR: true, px: VESSEL_LINE, flow: true, ret: ch });
+    this.inlets = mk('inlets', { inkR: true, px: VESSEL_LINE, flow: true, ret: ch, tract: this.pvInlet, tractIn: true });
     this.twigs = mk('arteriole-twigs', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true, ret: ch });
     this.lt = mk('terminal-lymphatics', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true, ret: ch });
     this.duct = mk('lymph-channels', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true, swell: true, hug: true, hugGap: VESSEL_LINE * 1.5, ret: ch });
@@ -663,7 +664,7 @@ export class Lobule3D {
     const kcv = f.cvRadiusNow / DISC_R.cv;
     this.mouthCv.group.scale.set(kcv, kcv, 1);
     // each portal venule narrows inside its kept outer wall by its tract's own state (tract-venule.ts), on the GPU
-    tractScales(f.cur.psvdU, this.pvLumen.value, { muscle: this.pvMuscle.value, fibre: this.pvFibre.value });
+    tractScales(f.cur.psvdU, this.pvLumen.value, { muscle: this.pvMuscle.value, fibre: this.pvFibre.value, inlet: this.pvInlet.value });
     // (the sinusoids end in the central vein's pool as one surface: nothing of a sinusoid, its shade or its line, is drawn inside the pool's rim, Mohammad 20 Nov 2026: "I hate that the vessels look
     //  like they have shadows inside the central vein"; congestion swells them over the pool's top, which is what showed. The vessels' own rule, a child's line masked inside its parent.)
     const hole = f.cvRadiusNow * R * CV_HOLE_K;
@@ -1687,7 +1688,9 @@ export class Lobule3D {
     };
     // the welded tubes (lobule/welds.ts): each course's kept stretches, then the skin of every junction whose host it is, written with the same per-vertex numbers the unwelded tubes have
     const kindOf = new Map<string, Course['kind']>(net.courses.map((c) => [`${c.kind}${c.id}`, c.kind]));
-    const welded = function* (cs: Course[], seg: number, withSwell: boolean, alt: ((rho: number) => number) | null, family: (kind: Course['kind']) => boolean): Generator<void, PartData> {
+    const welded = function* (
+      cs: Course[], seg: number, withSwell: boolean, alt: ((rho: number) => number) | null, family: (kind: Course['kind']) => boolean, ownerOf?: (c: Course) => number,
+    ): Generator<void, PartData> {
       // (ac, skins: each vertex's place across and the junctions' arms, for the stream lenses)
       const d: PartData = {
         b: new MeshBuilder(), W: [], K: [], ir: [], ac: [], skins: [],
@@ -1699,8 +1702,15 @@ export class Lobule3D {
         // (no marks just outside the central vein, where the sinusoids pour into it)
         marksAt: (o, i) => !(withSwell && Math.hypot(o.pts[i]![0], o.pts[i]![1]) / R < DISC_R.cv * 1.6),
       });
-      for (const c of cs) { emitCourse(d, plan!.courses.get(`${c.kind}${c.id}`)!, opts(plan!.courses.get(`${c.kind}${c.id}`)!)); if (pace.due()) yield; }
-      for (const sk of plan!.skins) if (keys.has(sk.host)) { emitSkin(d, sk, plan!.courses, opts(plan!.courses.get(sk.host)!), (key) => family(kindOf.get(key)!)); if (pace.due()) yield; }
+      if (ownerOf) d.tr = [];
+      const own = new Map(cs.map((c) => [`${c.kind}${c.id}`, c]));
+      const owned = (key: string, from: number): void => { if (d.tr) for (let v = from; v < d.b.count; v++) d.tr.push(ownerOf!(own.get(key)!)); };
+      for (const c of cs) { const k = `${c.kind}${c.id}`, a = d.b.count; emitCourse(d, plan!.courses.get(k)!, opts(plan!.courses.get(k)!)); owned(k, a); if (pace.due()) yield; }
+      for (const sk of plan!.skins) if (keys.has(sk.host)) {
+        const a = d.b.count;
+        emitSkin(d, sk, plan!.courses, opts(plan!.courses.get(sk.host)!), (key) => family(kindOf.get(key)!)); owned(sk.host, a);
+        if (pace.due()) yield;
+      }
       return d;
     };
     // each vertex's place across its tube (the stream lenses' lanes: lobule/ink.ts inkAcross), from its normal as a ring has it, on every vertex, the round ends too. `seg` the tube's ring size
@@ -1773,8 +1783,29 @@ export class Lobule3D {
       this.sin[kind].geometry.setAttribute('swell', new Float32BufferAttribute(sw, 2));
       if (pace.due()) yield;
     }
-    if (plan) { const d = yield* welded(by('in'), TUBE_SEG, false, sinW, (k) => k === 'in'); yield* coloured(this.inlets, d.b, 'in', d.W, d.K, { seg2: 'sin', w2: d.W2!, m: d.M! }, d); this.inlets.geometry.setAttribute('inkR', new Float32BufferAttribute(d.ir!, 1)); }
-    else { const t = yield* tubes(by('in'), (c, i) => inletRadius(i, c.pts.length, Math.hypot(c.pts[i]![0] - c.pts[0]![0], c.pts[i]![1] - c.pts[0]![1])), (c, i) => i / (c.pts.length - 1)); yield* coloured(this.inlets, t.b, 'in', t.W, t.K, undefined, t); this.inlets.geometry.setAttribute('inkR', new Float32BufferAttribute(t.IR, 1)); }
+    // each inlet vertex knows its tube's centre line and tract, and how far along it is from the venule, so the GPU thins the tube about its own axis (cel3d.ts PART_VS_PLACE)
+    const inletAxis = function* (part: MicroPart, b: MeshBuilder, ir: number[], tr: number[]): Generator<void> {
+      const T: number[] = [], U: number[] = [], reach: number[] = [0, 0, 0, 0, 0, 0];
+      const pv = new Map(by('pv').map((c) => [c.tri ?? 0, c.pts[Math.floor(c.pts.length / 2)]!] as const));
+      const dist = (v: number): number => { const q = pv.get(tr[v]!); return q ? Math.hypot(b.p[v * 3]! - q[0] * R, b.p[v * 3 + 1]! + q[1] * R) : 0; };
+      for (let v = 0; v < b.count; v++) reach[tr[v]!] = Math.max(reach[tr[v]!]!, dist(v));
+      for (let v = 0; v < b.count; v++) {
+        const r = ir[v]!, o = tr[v]!;
+        T.push(b.p[v * 3]! - b.n[v * 3]! * r, b.p[v * 3 + 1]! - b.n[v * 3 + 1]! * r, o); U.push(b.p[v * 3 + 2]! - b.n[v * 3 + 2]! * r, Math.min(1, dist(v) / Math.max(reach[o]!, 1e-6)));
+      }
+      part.geometry.setAttribute('tract', new Float32BufferAttribute(T, 3)); part.geometry.setAttribute('tractIn', new Float32BufferAttribute(U, 2));
+      yield;
+    };
+    if (plan) {
+      const d = yield* welded(by('in'), TUBE_SEG, false, sinW, (k) => k === 'in', (c) => c.tri ?? 0);
+      yield* coloured(this.inlets, d.b, 'in', d.W, d.K, { seg2: 'sin', w2: d.W2!, m: d.M! }, d); this.inlets.geometry.setAttribute('inkR', new Float32BufferAttribute(d.ir!, 1));
+      yield* inletAxis(this.inlets, d.b, d.ir!, d.tr!);
+    }
+    else {
+      const dist = (c: Course, i: number) => Math.hypot(c.pts[i]![0] - c.pts[0]![0], c.pts[i]![1] - c.pts[0]![1]);
+      const t = yield* tubes(by('in'), (c, i) => inletRadius(i, c.pts.length, dist(c, i)), (c, i) => i / (c.pts.length - 1));
+      yield* coloured(this.inlets, t.b, 'in', t.W, t.K, undefined, t); this.inlets.geometry.setAttribute('inkR', new Float32BufferAttribute(t.IR, 1));
+      yield* inletAxis(this.inlets, t.b, t.IR, by('in').flatMap((c) => Array<number>(c.pts.length * TUBE_SEG + 2 * t.caps.get(c)!).fill(c.tri ?? 0))); }
     if (pace.due()) yield;
     if (plan) { const d = yield* welded(by('tw'), TUBE_SEG, false, null, () => false); yield* coloured(this.twigs, d.b, 'art', d.W, d.K, undefined, d); this.twigs.geometry.setAttribute('inkR', new Float32BufferAttribute(d.ir!, 1)); }
     else { const t = yield* tubes(by('tw'), (c, i) => twigR(i / (c.pts.length - 1), RS_N), () => 0, OVER_Z); yield* coloured(this.twigs, t.b, 'art', t.W, t.K, undefined, t); this.twigs.geometry.setAttribute('inkR', new Float32BufferAttribute(t.IR, 1)); }
