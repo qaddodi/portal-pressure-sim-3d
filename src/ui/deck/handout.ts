@@ -51,7 +51,7 @@ import { DISPLAY_FAMILY, DISPLAY_GREEK_ADJUST, EQ_WEIGHT, DISPLAY_SIZE_ADJUST, D
 import { fileSlug } from '../text/slug.ts';
 import { ownFigure, STAIN_LENS } from './figures/states.ts';
 import { TRI_HEX } from '../../scene/lobule/trichrome.ts';
-import { foldInstruments, noteOfSvg } from './figures/pair-alike.ts';
+import { foldInstruments, foldedOf, noteOfSvg, panelNote } from './figures/pair-alike.ts';
 import { withInstruments } from './figures/instrument-merge.ts';
 import { withoutBlankFigures, withoutFlatReadings } from './figures/fit.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
@@ -999,7 +999,9 @@ export function groupHTML(drawn: readonly string[], no = 0, last: Slide | null =
   const mg = apart ? gridOf(shown.length, ma * (g0.pw / (g0.pw - GP_LETTER))) : null;
   const g = mg ? { ...g0, aspect: 1 / (1 / g0.aspect + g0.gap + (Math.ceil(shown.length / g0.cols) * (g0.pw - GP_LETTER)) / ma
     + (Math.ceil(shown.length / g0.cols) - 1) * g0.gap) } : g0;
-  const lenses = lensesOf(tags.slice(0, n).map((t, i) => t.lens ?? readDrawnLens(panels[i]!) ?? blockLens));
+  // (a stained slide stains every panel, its own button's too: the key says the stain)
+  const stain = last?.scene?.stained === true && (readView(panels[0]!) ?? last.scene?.view) === 'lobule';
+  const lenses = lensesOf(tags.slice(0, n).map((t, i) => (stain ? STAIN_LENS : t.lens ?? readDrawnLens(panels[i]!) ?? blockLens)));
   const legend = panelLegend(withReadings(tags.slice(0, n).map((t) => t.label), says, panels.slice(0, n).map(readOther)));
   // (the artery a panel of the lens shows: the lens's key names it once for all its panels)
   const arteryOf = (lens: string): ArteryShown | null => {
@@ -1025,8 +1027,8 @@ export function groupHTML(drawn: readonly string[], no = 0, last: Slide | null =
   const scaledArtery = lenses.map((l) => (keyOf(l.lens)?.scale ? arteryOf(l.lens) : null)).find(Boolean) ?? null;
   const same = lenses.length < 2, lg = last
     ? legendOf({
-        view: readView(panels[0]!) ?? last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? lenses[0]?.lens ?? shownLens : null,
-        key: same ? keyOf(lenses[0]?.lens ?? shownLens) : null, names: namesOf(panels[0]!),
+        view: readView(panels[0]!) ?? last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? lenses[0]?.lens ?? shownLens : null, stain,
+        key: same ? keyOf(lenses[0]?.lens ?? shownLens) : null, names: [...new Set(panels.slice(0, n).flatMap(namesOf))],
         tool: last.tool?.kind ?? null, artery: scaledArtery, close: isCloseShot(endScene(last)?.shot), organ: last.scene?.terms?.includes('spleen') ? 'spleen' : null }) : null;
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a procedure's steps carry their monitor under each panel: the caption says so once)
@@ -1037,7 +1039,8 @@ export function groupHTML(drawn: readonly string[], no = 0, last: Slide | null =
   const sets = panels.slice(0, n).map(settingOf), stepped = sets.every((x) => x && x.name === sets[0]?.name) && n > 1 ? sets : null;
   const steps = stepped ? ` The panels step the ${midSentence(stepped[0]!.name)} from ${midSentence(stepped[0]!.value)} to ${midSentence(stepped.at(-1)!.value)}.` : '';
   // (buttons whose pictures look alike printed once say so under the group: figures/pair-alike.ts foldButtons)
-  const noted = [...new Set(panels.slice(0, n).map(noteOfSvg).filter(Boolean))].map((t) => ` ${esc(t)}`).join('');
+  // (a panel that stands for buttons with no panel of their own says so by its letter)
+  const noted = [...new Set(panels.slice(0, n).map((p, i) => (foldedOf(p).length ? panelNote(panelLetter(i), foldedOf(p)) : noteOfSvg(p))).filter(Boolean))].map((t) => ` ${esc(t)}`).join('');
   const told = `${noted}${tell ? ` ${esc(tell)}` : ''}`;
   const words = lg ? `<b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${esc(under)}${esc(steps)}${told}` : `${esc(steps)}${told}`.trim();
   const what = `<span class="fk-name">${words}<span class="fk-same"></span></span>`;
@@ -1069,13 +1072,15 @@ const endScene = (s: Slide): Slide['scene'] => (s.beats?.length ? s.beats[s.beat
 function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefined, no = 0, again = false, monitors?: readonly string[], says?: ReadonlyMap<string, string> | null, tell = ''): string {
   const svg = figureSvgOf(b, figures);
   if (!svg) return '';
-  const last = b.parts.at(-1)!, lens = readDrawnLens(svg) ?? last.scene?.lens ?? null;
+  const last = b.parts.at(-1)!;
+  // (the stained lobule is coloured by tissue, whatever lens the slide asks for)
+  const stain = last.scene?.stained === true && (readView(svg) ?? last.scene?.view) === 'lobule', lens = stain ? STAIN_LENS : readDrawnLens(svg) ?? last.scene?.lens ?? null;
   // (a block with several figures prints them as one group: timeline moments, a slider's steps, a control's states)
   const panels = panelsOf(figures, b.parts[0]!.id);
   if (panels.length >= 2) return groupHTML(panels, no, last, monitors, says, tell);
   // (the artery is named where a scale key stands under the figure, legend.ts arteryKey)
   const artery = keyOf(lens)?.scale ? readArtery(svg) : null;
-  const lg = legendOf({ view: readView(svg) ?? last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null, artery,
+  const lg = legendOf({ view: readView(svg) ?? last.scene?.view ?? null, shot: last.shot ?? null, lens, stain, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null, artery,
     close: isCloseShot(endScene(last)?.shot), organ: last.scene?.terms?.includes('spleen') ? 'spleen' : null });
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a timeline whose day 0 looked like its days done printed once: its legend says so, figures/pair-alike.ts)
@@ -1146,7 +1151,10 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
   const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null), kick = o.kick ?? '';
   // (a Doppler that records no flow prints no box: its sentence stands with the slide's words, notes-charts.ts noFlowLines)
   const said = b.parts.map((p) => lines?.get(p.id) ?? '').filter(Boolean);
-  const pics = picturesHTML(b.parts, charts, o.chart, o.captions), key = keyHTML(b.parts, fpsOf, fpAt), bg = [...b.background.map(forLearner).filter(Boolean), ...said];
+  // (the no-flow Doppler's sentence runs on in the last paragraph: alone it stood a lone indented line)
+  const words = b.background.map(forLearner).filter(Boolean);
+  if (words.length && said.length) words[words.length - 1] = `${words[words.length - 1]} ${said.join(' ')}`;
+  const pics = picturesHTML(b.parts, charts, o.chart, o.captions), key = keyHTML(b.parts, fpsOf, fpAt), bg = words.length ? words : said;
   const shownLabels = [...labelsOf(pics.html), ...(o.same ? [] : labelsOf(figureSvgOf(b, figures) ?? ''))];
   const srcs = withCites(b.sources, pics.html);
   // (the slide's summary table, the comparison the talk ends on, across both columns: notes-table.ts. A table of trials keeps its own form (notes-trials.ts) and goes across both columns

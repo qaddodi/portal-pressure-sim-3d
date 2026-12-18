@@ -443,6 +443,8 @@ export interface Try extends Knobs {
   /** a lab table that does not fit the foot of a column waits for the head of the next column like a figure, the words after it filling the foot (ascites p15: 47 mm blank under a
    *  heading while Table 5 and the paragraph after it stood in the next column) */
   tableWaits?: boolean;
+  /** and a lab table behind a heading's key line waits overleaf from a sheet's last column too, the whole key line standing at the foot and the words after the table filling it (variceal bleed p2) */
+  tableOverleaf?: boolean;
   /** a block's Sources line stands under its words, ahead of its question, where that evens the two columns above a page-wide plate (srcUp) */
   srcUp?: boolean;
   /** a page-wide algorithm waits for the next sheet's head when the columns above it cannot end level, the next block's words filling them (ten-years p12, tips-complete p10) */
@@ -474,6 +476,8 @@ export const TRIES: readonly Try[] = [
   { scale: 1, spill: true, capBeside: true }, { scale: 1.16, spill: true, capBeside: true },
   // (and a lab table that waits for the next column's head like a figure, the words after it filling the foot: ascites p15)
   { scale: 1, spill: true, tableWaits: true }, { scale: 1.16, spill: true, tableWaits: true }, { scale: 0.86, spill: true, tableWaits: true },
+  // (and from a sheet's last column, the table heading the next sheet: variceal bleed p2)
+  { scale: 1, spill: true, tableWaits: true, tableOverleaf: true }, { scale: 1.16, spill: true, tableWaits: true, tableOverleaf: true },
   { scale: 1, spill: true, srcUp: true }, { scale: 1.16, spill: true, srcUp: true }, { scale: 1, spill: true, srcUp: true, grow: true },
   { scale: 1, spill: true, wideWaits: true }, { scale: 1.16, spill: true, wideWaits: true },
 ];
@@ -717,7 +721,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (u.el.matches('figure.pic') || u.el.matches('div.pic-last')) return true;
     if (!u.el.matches('div.top') || u.el.children.length !== 1) return false;
     const only = u.el.firstElementChild as HTMLElement;
-    return only.matches('figure.fig') || only.matches('figure.pic') || (labTable(only) && !!col.nextElementSibling && !!tableT?.tableWaits);
+    return only.matches('figure.fig') || only.matches('figure.pic') || (labTable(only) && !!tableT?.tableWaits && (!!col.nextElementSibling || !!tableT.tableOverleaf));
   };
   /** A paragraph of background breaks between sentences, as a journal column breaks it: the longest run of its sentences that fits stays (put), the rest is returned, or null when no head fits.
    *  A unit taller than a whole column on its own (`alone`), or a block's top that runs over a column which holds something, breaks between its parts instead: its title and key line here, its
@@ -793,6 +797,18 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       const q = kidsOf(kidsOf(x.el).at(-1)!)[0]!, lh = parseFloat(readStyle(q).lineHeight);
       return lh > 0 ? Math.round(readMetric(q, 'offsetHeight') / lh) : 0;
     };
+    // (the whole key line stands here when it fits with three lines or more and only a lab table follows it, the table waiting overleaf: no cut inside the key line)
+    if (tableT?.tableOverleaf && kids.length === at + 2 && labTable(kids[at + 1]!)) {
+      const whole = piece(text.length);
+      put(whole);
+      if (!over() && linesOf(whole) >= LEAD_HERE_LINES) {
+        const el = u.el.cloneNode(false) as HTMLElement;
+        el.append(...kids.slice(at + 1).map((x) => x.cloneNode(true) as HTMLElement));
+        el.classList.add('cont');
+        return { ...u, el, first: false, goesOn: true };
+      }
+      undo(whole);
+    }
     let a = -1, b = cuts.length - 1;
     while (a < b) {
       const m = Math.ceil((a + b) / 2), head = piece(cuts[m]!);

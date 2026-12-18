@@ -160,7 +160,8 @@ const DAY_DATA: CopiedDeck = {
    "kicker": "After a liter of saline",
    "site": "sin",
    "title": "A liter of saline: which pressures move?",
-   "line": "Fasting, he gets 1 L of IV saline. Portal and IVC pressures rise to {pv} and {ivc}, the HVPG only to {hvpg}: the sinusoids distend, so liver resistance falls as flow rises to {pvFlow}.",
+   "line": "Fasting, he gets 1 L of IV saline. Portal and IVC pressures rise to {pv} and {ivc}, and the HVPG stays at {hvpg}: "
+    + "the sinusoids distend, so liver resistance falls as flow rises to {pvFlow}.",
    "notes": "The saline expands the whole venous compartment. The wedged and free hepatic venous pressures (WHVP, FHVP) rise with the portal vein pressure, and the HVPG is their difference. Because the wedged and free pressures rise together, the HVPG remains reliable after IV fluid, but an isolated portal vein pressure does not. The infusion runs over 10 to 15 minutes of model time. Neither guideline gives a figure for it; the numbers are the model's.",
    "ask": [
     "In the model, a 1 L saline bolus raises the WHVP and the FHVP by the same amount. What happens to the HVPG?",
@@ -206,7 +207,7 @@ const DAY_DATA: CopiedDeck = {
    "kicker": "Breathing and straining",
    "site": "sin",
    "title": "Does the HVPG move with each breath?",
-   "line": "With deep breathing, the portal pressure varies with each respiratory cycle. The mean portal pressure stays at {pv}, and the HVPG barely moves, from {hvpg@fasting} to {hvpg}.",
+   "line": "With deep breathing, the portal pressure varies with each respiratory cycle. The mean portal pressure stays at {pv}, and the HVPG barely moves from {hvpg@fasting}.",
    "notes": "Each respiratory cycle changes intrathoracic and intra-abdominal pressure. The model calculates its HVPG from mean pressures. The strip on the trace is a schematic rhythm timed to the model's heart rate, not a modeled ECG. In practice the HVPG is read from the mean over a stable stretch of tracing, because the pressures swing with each breath.",
    "ask": [
     "Why does respiration barely change the HVPG?",

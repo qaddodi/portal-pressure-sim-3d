@@ -203,7 +203,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
     "above {fact:hvpg.above-12-mmhg}. LSM and platelet count are inexpensive and repeatable, which is why they are used to follow patients between HVPG " +
     "measurements. Sources: Baveno VIII 1.15, 1.16, 1.16a, 1.16b.",
    "ask": [
-    "LSM 21 kPa and platelets 115K. How likely is CSPH?",
+    "Another patient has an LSM of 21 kPa and platelets of 115K. How likely is CSPH?",
     "Likely, not yet ruled in: an LSM {fact:lsm.gt-20-kpa} with thrombocytopenia carries a high risk of CSPH, but ANTICIPATE stays under its rule-in line. An SSM {fact:ssm.rulein} (100 Hz probe) would rule it in."
    ]
   },

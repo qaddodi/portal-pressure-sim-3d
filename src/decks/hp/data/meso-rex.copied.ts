@@ -23,7 +23,8 @@ const DECK_DATA: CopiedDeck = {
    "A patent intrahepatic portal venous system and surgical expertise in the operation (Baveno VIII 9.31)."
   ],
   [
-   "One shunt lowers the PPG from about 15 to 7 mmHg and increases hepatic portal perfusion. Another lowers it to about 5 mmHg and reduces hepatic portal perfusion. Which is the meso-Rex bypass?",
+   "One shunt lowers the PPG from {ppg@gradients} to {ppg@bypass} and increases hepatic portal perfusion. "
+    + "Another lowers it to about 5 mmHg and reduces hepatic portal perfusion. Which is the meso-Rex bypass?",
    "The first. It returns mesenteric venous blood to the liver through the left portal vein. A mesocaval shunt diverts it to the IVC, so the gradient falls further and hepatic portal perfusion falls."
   ],
   [

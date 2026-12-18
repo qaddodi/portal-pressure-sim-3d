@@ -90,6 +90,14 @@ test('every readout of every talk is one aligned row, named in plain words, with
   assert.deepEqual(bad, []);
 });
 
+test('a slide that does nothing after the one that changed state counts from the block start, and a hold-to-strain slide prints no readout (Albumin 12, Day 6)', () => {
+  const start = fp({ pv: 42, hvpg: 18 }), changed = fp({ pv: 25, hvpg: 12 });
+  const at = (id: string): Fp | null => (id === 'prev' ? changed : null);
+  const rows = readoutsOf(tiles(['pv'], { delta: 'prev' }), changed, start, at);
+  assert.deepEqual(row(rows, 'pv')!.notes, ['from 42'], 'not "unchanged" two lines under a fall');
+  assert.deepEqual(readoutsOf({ ...tiles(['pv']), controls: { strain: true } } as unknown as Slide, changed, start, at), []);
+});
+
 test('a block that opens a new case prints no "from": a readout counts from this patient\'s own earlier state, never another patient\'s (ruling A7, same-gradient p4 "56% from 97%")', async () => {
   const was = fp({ pv: 9.5, ppg: 4.1, hvpg: 3, pvFlow: 1.1, liver: 0.97, shunt: 0.02 }), now = fp({ pv: 21, ppg: 15, hvpg: 14, pvFlow: 0.8, liver: 0.56, shunt: 0.4 });
   const changes = (rows: Readout[]) => rows.flatMap((r) => r.notes.filter((n) => !/^mean /.test(n)));
