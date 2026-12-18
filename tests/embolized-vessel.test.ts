@@ -126,6 +126,7 @@ test('the ring: one mark for each embolizable collateral, in with the thinning, 
 import { CelScene } from '../src/scene/scene.ts';
 test('mounted: an embolized vessel of the scene is faded to EMBOL_FADE by the scene\'s one fade, every other vessel is unchanged, and its ring shows', () => {
   const s = new CelScene();
+  s.pushFades();   // (the fades as composed: a conditional tributary group that is not asked for is at nothing from the start)
   const was = new Map(s.vessels.map((v) => [v.edge!.id, v.fade]));
   const ids = netCols.map((v) => v.id);
   for (const id of ids) {

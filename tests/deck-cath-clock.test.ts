@@ -263,14 +263,11 @@ test('the communication clock: the tip hops past the bridge with the balloon dow
   assert.deepEqual([c.ahead, c.leak, c.bridge, c.dip], [1, 0, 0, 1]);
 });
 
-test('the re-wedge slides: five slides on a wedged catheter, no pressure typed, they validate; two stand in the talk until the engine pin lands', async () => {
+test('the re-wedge slides: five slides on a wedged catheter, no pressure typed, they validate and stand in the talk', async () => {
   const { toDeck } = await import('../src/decks/hp/deck.ts');
   const { validateDeck } = await import('../src/decks/schema.ts');
   const { DECK } = await import('../src/decks/hp/data/ncph.copied.ts');
-  const { WEDGE_COMMUNICATION } = await import('../src/decks/psvd-wedge.ts');
-  const inTalk = toDeck(DECK).slides.map((s) => s.id);
-  assert.deepEqual(inTalk.filter((id) => id.startsWith('wedge-')), ['wedge-valid', 'wedge-direct']);
-  const deck = toDeck({ ...DECK, slides: [...DECK.slides, ...WEDGE_COMMUNICATION] }), ids = deck.slides.map((s) => s.id), at = ids.indexOf('wedge-valid');
+  const deck = toDeck(DECK), ids = deck.slides.map((s) => s.id), at = ids.indexOf('wedge-valid');
   assert.ok(at >= 0 && ids.includes('wedge-revalid'));
   assert.deepEqual(validateDeck(deck), []);
   const by = (id: string) => deck.slides[ids.indexOf(id)]!;

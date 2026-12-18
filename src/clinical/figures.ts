@@ -1849,4 +1849,14 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥10%(?![\\w/])"],
   },
+  // (18 Dec 2026, the NRH slides of the Presinusoidal PH talk: Wanless's abstract read on PubMed)
+  "nrh.ph-autopsy": {
+    text: "4.7%", value: 4.7, unit: "%",
+    means: "In 2,500 consecutive autopsies, 4.7% of the livers with nodular regenerative hyperplasia had evidence of portal hypertension.",
+    source: { doc: "Wanless 1990", ref: "Hepatology 1990;11:787-97, PMID 2189821 (abstract read 18 Dec 2026)", quote: null },
+    check: 'unchecked',
+    note: 'An autopsy series, so the cases are not those referred to a hepatologist; Bissonnette (PMID 22554152) saw the other end, NRH patients selected for varices or ascites.',
+    scope: 'words',
+    guard: ["(?<![\\w.,<>≥≤])4\\.7%"],
+  },
 } as const satisfies Record<string, Fact>;

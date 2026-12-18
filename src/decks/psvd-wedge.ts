@@ -117,5 +117,5 @@ const ALL: CopiedSlide[] = [
 
 /** The two slides that need nothing new from the engine: they stand in the talk now. */
 export const WEDGE_SEQUENCE: CopiedSlide[] = ALL.slice(0, 2);
-/** The leak, the re-wedge and the valid HVPG again read the engine's communication params (PSVD pin): spread after WEDGE_SEQUENCE when the pin lands. */
+/** The leak, the re-wedge and the valid HVPG again (they read the engine's communication params). */
 export const WEDGE_COMMUNICATION: CopiedSlide[] = ALL.slice(2);

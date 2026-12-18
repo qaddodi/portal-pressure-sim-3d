@@ -6,6 +6,7 @@ import { embolizedIds, setEmbolized, isEmbolized } from '../vessels/embolized.ts
 import { originsOf } from '../vessels/starts.ts';
 import { PresenceTracks } from '../vessels/presence-track.ts';
 import { caudateShownFor, CAUDATE_VEIN_ID, CAUDATE_WHEN } from '../vessels/caudate-veins.ts';
+import { BRIDGE_VEIN_ID, BRIDGE_WHEN, setBridgeLive } from '../vessels/bridge-vein.ts';
 import { DIVIDED, divideOf, stumpOf, fitStump, PV_START } from '../vessels/divide.ts';
 import { UNITS_PER_SCENE } from '../frame2d.ts';
 import { SEWN_IDS, seamsFor } from '../vessels/seams.ts';
@@ -73,6 +74,11 @@ export const vesselsPart = scenePart<CelScene>()({
     { const f = this.src.frame(); if (f) this.syncCaudate(f, false); }
     this.moving = true; clock.invalidate('caudate');
   },
+  /** The hepatic vein communication of the HVPG re-wedge slides (bridge-vein.ts): drawn while `on`, eased in and out like any conditional tributary group. */
+  setBridgeVein(on: boolean): void {
+    this.bridgeVeinOn = on; setBridgeLive(on ? 1 : 0);
+    this.presence.set(BRIDGE_VEIN_ID, on ? 'shown' : 'hidden', false); this.feeders.set(BRIDGE_VEIN_ID, on ? 1 : 0, false); this.moving = true; clock.invalidate('bridge-vein');
+  },
   syncCaudate(f: NonNullable<typeof latest.frame>, instant: boolean): void {
     const live = feederLive({ host: 'CAUD', when: 'caudate' }, f, this.healthyQ);
     const shown = caudateShownFor(live, (this.src.params() ?? null) as DiseaseParams | null, { lobe: this.caudLobe, veins: this.caudVeins });   // (a slide's pin, or the disease: Budd-Chiari, the IVC web; eased on the same 0 to 1)
@@ -92,8 +98,9 @@ export const vesselsPart = scenePart<CelScene>()({
     // the embolized vessels first: presence, the shapes, the fade, the width and the ring all read the one list (vessels/embolized.ts)
     { const ids = embolizedIds((this.src.params() ?? null) as DiseaseParams | null); setEmbolized(ids); if (this.embol.set(ids, instant)) this.moving = true; }
     for (const v of NETWORK) this.presence.set(v.id, presenceOf(v, f, { collaterals: this.collateralsOn, circuit: this.figureView === 'circuit' }, this.healthyQ), instant);
-    for (const v of NETWORK) if (v.feeder && v.feeder.when !== CAUDATE_WHEN) this.feeders.set(v.id, feederLive(v.feeder, f, this.healthyQ), instant);
+    for (const v of NETWORK) if (v.feeder && v.feeder.when !== CAUDATE_WHEN && v.feeder.when !== BRIDGE_WHEN) this.feeders.set(v.id, feederLive(v.feeder, f, this.healthyQ), instant);
     this.syncCaudate(f, instant);
+    this.feeders.set(BRIDGE_VEIN_ID, this.bridgeVeinOn ? 1 : 0, instant);
     this.pushFades();
     this.shapes.onFrame(f as never, clock.now(), this.healthyQ, instant, !this.shapesDeferred);
     this.syncTipJoins();

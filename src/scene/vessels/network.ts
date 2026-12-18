@@ -17,6 +17,7 @@ import { type JoinEdge, type RunOn, findRunOns } from './joins.ts';
 import { ALONG_VEIN_IDS, LEAVE_VEIN_IDS } from './starts.ts';
 import { LIVER_BRANCHES, LIVER_BRANCH_HOSTS, SPLIT_AT, liverTipEnd } from './liver-branches.ts';
 import { CAUDATE_VEIN_ID, caudateVeinSet } from './caudate-veins.ts';
+import { BRIDGE_VEIN_ID, BRIDGE_WHEN, bridgeLive, bridgeVeinSet } from './bridge-vein.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
 import { TIER_Z, type Tier, UNITS_PER_SCENE, len3, x3, y3 } from '../frame2d.ts';
 
@@ -235,6 +236,15 @@ function build(): NetVessel[] {
       plan: { kind: 'feeder', list: set.list, cfgK: 1, hostW: hv, when: set.when }, feeder: { host: set.host, when: set.when }, lensSpan: set.span,
     });
   }
+  // The hepatic vein-to-vein communication of the HVPG re-wedge slides (bridge-vein.ts): one tributary of the middle hepatic vein, drawn only while a slide asks (parts/vessels.ts setBridgeVein).
+  {
+    const set = bridgeVeinSet(), e = edgeById.get(set.host)!, hv = NETWORK_HOST_W(e), baseD = e.d ?? e.dMax ?? (dMinOf(e) || 3);
+    out.push({
+      id: BRIDGE_VEIN_ID, host: set.host, from: e.from, to: e.to, tone: toneOf(e), radius: radiusOf(Math.max(1.2, hv * set.list[0]!.k)), label: 'Hepatic vein communication',
+      pts: feederCourse(set.list[0]!, TIER_Z[tierOf(e)]), kind: 'feeder', tier: tierOf(e), baseD, widthKind: widthKindOf(e), lensId: set.host,
+      plan: { kind: 'feeder', list: set.list, cfgK: 1, hostW: hv, when: set.when }, feeder: { host: set.host, when: set.when }, lensSpan: set.span,
+    });
+  }
   return out;
 }
 
@@ -407,6 +417,7 @@ export function presenceOf(v: Pick<NetVessel, 'id' | 'kind' | 'feeder'>, f: Pres
  *  as its flow rises to twice and then four times the healthy one; the rest always. */
 export function feederLive(fd: { host: string; when: string | null }, f: PresenceFrame, healthyQ?: ArrayLike<number>): number {
   if (fd.when === 'caput' || fd.when === 'umb') return Math.min(1, Math.max(0, (recruitFrac('C3', f) - 0.15) / 0.3));
+  if (fd.when === BRIDGE_WHEN) return bridgeLive();
   if (fd.when === 'caudate') {
     const k = indexOf.get(fd.host)!, ref = healthyQ?.[k], q = Math.abs((f.Qf ?? f.Q)[k]!);
     return ref ? Math.min(1, Math.max(0, (q / Math.abs(ref) - 2) / 2)) : 0;

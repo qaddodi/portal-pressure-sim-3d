@@ -6,15 +6,16 @@ import type { Centreline } from '../vessels/centreline.ts';
 import { centrelineOf } from '../vessels/centreline.ts';
 import { smoothJoinsOn } from '../vessels/join-mode.ts';
 import { clamp } from '../../shared/num.ts';
+import { BRIDGE_HOST, BRIDGE_MOUTH_AT } from '../vessels/bridge-vein.ts';
 
 /** The neighbouring vein the bridge ends in, and how far along it (from its outer end) the bridge's mouth lies. */
-export const BRIDGE_VEIN = 'MHV_IVC', BRIDGE_MOUTH_U = 0.05;
+export const BRIDGE_VEIN = BRIDGE_HOST, BRIDGE_MOUTH_U = BRIDGE_MOUTH_AT;
 /** Route units behind the usual wedge's tip where the bridge leaves the trunk: past the withdrawn tip and its balloon, short of where the usual balloon stands. */
 export const BRIDGE_BACK = 33;
 /** Route units the tip stands back from the usual wedge while it leaks (the first wedge, nearer the cava); the re-wedge brings it to the usual place, past the bridge. */
 export const WITHDRAW_D = 40;
 /** The bridge's radius as a share of the trunk's there. */
-export const BRIDGE_RADIUS_K = 0.3;
+export const BRIDGE_RADIUS_K = 0.42;
 
 /** What the scene draws: where the tip stands (1 the usual wedge, past the bridge; 0 withdrawn, leaking), how much of the bridge shows, how much contrast escapes (each 0..1). */
 export interface CommDraw { ahead: number; bridge: number; leak: number }
@@ -29,9 +30,10 @@ export function bridgeShape(r3: Pick<Route3D, 'route' | 'centre'>, mhv: Centreli
   const rootD = r3.route.free - BRIDGE_BACK, root = r3.centre(rootD, new Vector3());
   const [mx, my, mz] = mhv.pointAt(BRIDGE_MOUTH_U), mouth = new Vector3(mx, my, mz);
   const span = mouth.clone().sub(root), length = span.length();
-  // (bowed along the figure's depth axis, away from the straight line, a tenth of the span)
-  const bow = new Vector3(0, 0, 1).multiplyScalar(length * 0.1);
-  return { root, mouth, c1: root.clone().addScaledVector(span, 0.33).add(bow), c2: root.clone().addScaledVector(span, 0.66).add(bow), length, rootD };
+  // (it leaves the trunk running toward the cava and enters the neighbour running toward it, as a tributary joins: both ends lie along their vein, the middle bends)
+  const out = r3.centre(rootD - 6, new Vector3()).sub(root).normalize();
+  const [bx, by, bz] = mhv.pointAt(Math.min(1, BRIDGE_MOUTH_U + 0.08)), into = new Vector3(bx, by, bz).sub(mouth).normalize();
+  return { root, mouth, c1: root.clone().addScaledVector(out, length * 0.3), c2: mouth.clone().addScaledVector(into, -length * 0.3), length, rootD };
 }
 /** The point at share t (0 at the trunk, 1 at the neighbouring vein) of the bridge. */
 export function bridgeAt(b: BridgeShape, t: number, out = new Vector3()): Vector3 {
