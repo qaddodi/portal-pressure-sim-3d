@@ -3,10 +3,10 @@
 import { UM } from './layout.ts';
 import { clamp } from '../../shared/num.ts';
 
-/** Places and sizes (µm): the funnel meets the lining at `xJ`; the lumen is narrowest over `xN` (width `w`); `patent` and `outer` are lumen and wall half widths. */
-export const INLET = { xJ: -18, xN: -30, w: 6.5, patent: 6.6, outer: 8.6 } as const;
+/** Places and sizes (µm): the funnel meets the lining at `xJ`, clear of the sieve plates and nuclei (layout.ts SEED); the lumen is narrowest over `xN`; `patent`, `outer`: half widths. */
+export const INLET = { xJ: -19.5, xN: -42, w: 6.5, patent: 6.6, outer: 8.6 } as const;
 /** The funnel opens over FUNNEL µm before `xJ`, the wall tapers over TAPER. */
-export const FUNNEL = 8, TAPER = 9;
+export const FUNNEL = 14, TAPER = 16;
 /** The stretch the part is built over: far upstream to a micrometre into the sinusoid, under its own lining. */
 export const INLET_FROM = -200, INLET_TO = INLET.xJ + 1;
 

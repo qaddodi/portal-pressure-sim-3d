@@ -18,7 +18,7 @@ import { BufferAttribute, Color, DataTexture, Float32BufferAttribute, Group, Mat
 import type { CelShared } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
 import type { SinusoidView } from '../sinusoid/view.ts';
-import { INLET, INLET_FROM, INLET_TO, inVenule, inletFlux, inletLumen, inletOn, inletOuter } from '../sinusoid/inlet.ts';
+import { INLET, INLET_FROM, TAPER as INLET_TAPER, INLET_TO, inVenule, inletFlux, inletLumen, inletOn, inletOuter } from '../sinusoid/inlet.ts';
 import { U } from '../sinusoid/view.ts';
 import { SIN_REL } from '../lobule/frames.ts';
 import { HCT_HEALTHY } from '../lobule/model.ts';
@@ -1137,12 +1137,18 @@ export class Sinusoid3D {
       band(endo, xs, (x) => sg * r(x), (x) => sg * (r(x) + E), INLET_Z + 0.1);
       // (the lining's own thin line along the lumen, as the sinusoid's lining is inked)
       band(nuc, xs, (x) => sg * (r(x) - 0.12), (x) => sg * (r(x) + 0.12), INLET_Z + 0.3);
-      dome(wall, xs, (x) => sg * r(x), (x) => sg * o(x), INLET_Z + 0.1, 1.0, 7, [cMedia, cAdv, deep(cAdv, 0.55)]);
-      // (the wall's muscle cells lie along it as short dark dashes)
-      for (let x0 = -190; x0 < INLET.xN - 40; x0 += 8.5) {
-        const xc = x0 + 4 * hash(x0 * 0.91 + sg * 3), len = 2.6, yc = lerp(r(xc) + E, o(xc), 0.35 + 0.3 * hash(x0 * 1.7 + sg));
-        const fl = (x: number) => 0.28 * lens(x, xc, len);
-        band(nuc, lensXs(xc, len), (x) => sg * (yc - fl(x)), (x) => sg * (yc + fl(x)), INLET_Z + 0.75);
+      dome(wall, xs, (x) => sg * r(x), (x) => sg * o(x), INLET_Z + 0.1,
+        (x) => lerp(0.45, 2.2, clamp((o(x) - r(x)) / 3, 0, 1)), 10, [deep(cMedia, 0.8), mix3(cMedia, [1, 1, 1], 0.3), cAdv, deep(cAdv, 0.55)],
+        { to: P.cEndo, k: (x) => { const t = clamp((x - (INLET.xJ - INLET_TAPER)) / INLET_TAPER, 0, 1); return t * t * (3 - 2 * t); } });
+      // (the wall's texture: smooth-muscle nuclei as short dark dashes in its inner half, and a few fine fibre lines along its outer half)
+      const wy = (f: number, x: number) => lerp(r(x), o(x), f), top = INLET_Z + 2.4, END = INLET.xJ - 6;
+      for (let x0 = -192; x0 < END; x0 += 8) {
+        const xc = x0 + 3 * hash(x0 * 0.91 + sg * 3), len = 2.2, f = 0.2 + 0.32 * hash(x0 * 1.7 + sg);
+        band(nuc, lensXs(xc, len).filter((x) => x < END), (x) => sg * (wy(f, x) - 0.06 - 0.17 * lens(x, xc, len)), (x) => sg * (wy(f, x) + 0.06 + 0.17 * lens(x, xc, len)), top);
+      }
+      for (const [f, ph] of [[0.62, 0.4], [0.76, 2.1], [0.88, 4.0]] as const) {
+        const xe = xs.filter((x) => x < END);
+        band(endo, xe, (x) => sg * (wy(f, x) - 0.07 + 0.1 * Math.sin(0.33 * x + ph)), (x) => sg * (wy(f, x) + 0.07 + 0.1 * Math.sin(0.33 * x + ph)), top);
       }
     }
     const cOut = P.cLumen, cIn = c as RGB;
@@ -1159,8 +1165,8 @@ export class Sinusoid3D {
     for (let i = 0; i < rowStart.length - 1; i++) blood.strip(rowStart[i]!, rowStart[i + 1]!, K + 1);
     wall.build(this.inletWall.geometry); blood.build(this.inletBlood.geometry); endo.build(this.inletEndo.geometry); nuc.build(this.inletNuc.geometry);
     this.inletWall.setTint([1, 1, 1]);
-    this.inletEndo.setTint(P.cEndo);
-    this.inletNuc.setTint(P.cEndoN); this.inletNuc.setInk(inkOf(P.cEndoE));
+    this.inletEndo.setTint(deep(cAdv, 0.7));
+    this.inletNuc.setTint(mix3(P.cEndoN, cMedia, 0.45)); this.inletNuc.setInk(inkOf(P.cEndoE));
     return true;
   }
   private inletKey = '';
@@ -1180,14 +1186,22 @@ const lensXs = (xc: number, len: number): number[] => Array.from({ length: 9 }, 
 /** A lens's height (1 at the centre, 0 at the ends). */
 const lens = (x: number, xc: number, len: number): number => Math.max(0, 1 - ((x - xc) / len) ** 2) ** 0.8;
 
+/** A rounded wall's colour across its section (t 0 at the lumen to 1 at the outer edge): shaded inner side, a highlight, the outer tissue, then the edge's line. */
+function wallTone(c: readonly [RGB, RGB, RGB, RGB], t: number): RGB {
+  if (t >= 0.97) return c[3];
+  return t < 0.4 ? mix3(c[0], c[1], t / 0.4) : mix3(c[1], c[2], (t - 0.4) / 0.57);
+}
+
 /** A band between two curves with a rounded section (`rows` across, `depth` µm toward the viewer at the middle), so it has normals; `cols` the colour from the inner edge to the outer. */
-function dome(b: MeshBuilder, xs: readonly number[], y0: (x: number) => number, y1: (x: number) => number, z: number, depth: number, rows: number, cols?: [RGB, RGB, RGB]): void {
+function dome(b: MeshBuilder, xs: readonly number[], y0: (x: number) => number, y1: (x: number) => number, z: number, depthOf: (x: number) => number, rows: number, cols?: [RGB, RGB, RGB, RGB],
+  tail?: { to: RGB; k: (x: number) => number }): void {
   const r0 = b.count;
   for (const x of xs) {
-    const a = y0(x), w = y1(x) - a;
+    const a = y0(x), w = y1(x) - a, depth = depthOf(x);
     for (let j = 0; j <= rows; j++) {
       const u = (2 * j) / rows - 1, zz = Math.sqrt(Math.max(0, 1 - u * u)), hw = Math.abs(w) / 2 + 1e-4;
-      const ny = (0.3 * Math.sign(w) * u) / hw, nz = 1 / depth, n = Math.hypot(ny, nz) || 1, col = cols ? (j === rows ? cols[2] : mix3(cols[0], cols[1], j / (rows - 1))) : undefined;
+      const ny = (Math.sign(w) * u) / hw, nz = zz / depth + 1e-3, n = Math.hypot(ny, nz) || 1;
+      const tone = cols ? wallTone(cols, j / rows) : undefined, col = tone && tail ? mix3(tone, tail.to, tail.k(x)) : tone;
       b.v(x, a + (w * j) / rows, z + depth * zz, 0, ny / n, nz / n, col);
     }
   }
