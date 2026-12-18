@@ -242,7 +242,7 @@ test('on paper the catheter and EUS reading tags carry the point they were taken
   const f = pillEl(c.layer, 'f');
   assert.equal(f.getAttribute('data-anchor'), null, 'the app is as it was');
   notesNames.on = true;
-  try { run(c, 2); assert.match(f.getAttribute('data-anchor') ?? '', /^-?[\d.]+ -?[\d.]+$/, 'on paper: the point from the box corner'); } finally { notesNames.on = false; }
+  try { run(c, 2); assert.ok(/^-?[\d.]+ -?[\d.]+$/.test(f.getAttribute('data-anchor') ?? ''), 'on paper: the point from the box corner'); } finally { notesNames.on = false; }
   run(c, 2);
   assert.equal(f.getAttribute('data-anchor'), null, 'taken off when the walk ends');
 });
