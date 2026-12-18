@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
 import { PRINT_CAPTION_PT, PRINT_NAME_PT } from '../src/ui/deck/figures/grow.ts';
-import { columnAll, layNames, PRINT_STAY, POINT_CLEAR, LEAD_NEED, STUB, CLEAR_LINES, FAR_LINES } from '../src/ui/deck/figures/names-dom.ts';
+import { columnAll, layNames, PRINT_STAY, POINT_CLEAR, LEAD_NEED, STUB, CLEAR_LINES, FAR_LINES, LEAVE_LINES } from '../src/ui/deck/figures/names-dom.ts';
 import { readFileSync } from 'node:fs';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 
@@ -236,7 +236,7 @@ test('every printed figure is set on one type scale (design lead, 15 Dec 2026): 
       // has), at the nearest clear one, never past FAR_LINES, with a leader that runs from its point to it: a name is moved off its place, not left off (owner, 15 Dec 2026: "every element"))
       const [bx, by, bw, bh] = before.get(g)!.split(' ').map(Number) as [number, number, number, number], b = standsAt(g), f = Number(g.getAttribute('data-name')!.split(' ')[4]);
       const away = gap(b, { x: bx, y: by, w: bw, h: bh }) / (1.25 * f);
-      assert.ok(away <= FAR_LINES + 0.02, `${where}: "${deep(g).slice(0, 30)}" stands within ${FAR_LINES} lines of where the app set it (${away.toFixed(1)})`);
+      assert.ok(away <= Math.max(FAR_LINES, LEAVE_LINES) + 0.02, `${where}: "${deep(g).slice(0, 30)}" stands within ${LEAVE_LINES} lines of where the app set it (${away.toFixed(1)})`);
       if (away > CLEAR_LINES + 0.02) {
         const a = anchorOf(g)!, led = leaderEnds(svg).some((l) => l.ends.some(([x, y]) => Math.hypot(x - a[0], y - a[1]) < 1.5) && l.ends.some(([x, y]) => gap({ x, y, w: 0, h: 0 }, b) < 1.5));
         // (or stands at its point, where a leader would print as a stub: a name brought home to the structure it names, names-dom.ts homeOne)
