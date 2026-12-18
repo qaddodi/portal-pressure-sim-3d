@@ -1952,7 +1952,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       if (took) queue.splice(0, queue.length, ...took.next); else queue.unshift(...src);
       return true;
     };
-    newSheet(q[0], close || endOnly(q));
+    newSheet(q[0], close);
     const queue = [...q];
     out: while (queue.length || held.length) {
       // (a place to rest between two units: one version of a sheet is a few hundred ms of layout)
