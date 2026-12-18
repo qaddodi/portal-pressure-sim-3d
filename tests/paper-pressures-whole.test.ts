@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { summaryTableHTML } from '../src/ui/deck/notes-table.ts';
-import { valueText, plainText, paperWholeKey } from '../src/ui/text/tokens.ts';
+import { valueText, plainText, paperWholeKey, hasTenthsPair } from '../src/ui/text/tokens.ts';
 
 const fp = { pv: 23.73, sin: 21.83, whvp: 19.63, fhvp: 8.87, ivc: 6.67, ra: 7.93, hvpg: 10.76, ppg: 17.06, eus: 14.38, tipsDp: 6.42, iap: 9.37, asc: 2, saag: 1.5, tp: 1.2 };
 
@@ -31,14 +31,16 @@ test('no talk\'s printed notes print a pressure or a gradient with a decimal: wo
     const d = (await loadBuiltin(id))!;
     const fps = d.slides.map(() => fp);
     const text = words(handoutHTML(d, fps)), typed = JSON.stringify(d);
+    // (the wedged and the sinusoidal pressure a slide's line sets side by side keep a tenth each, 18 Dec: tokens.ts TENTHS_PAIR)
+    const pair = d.slides.some((x) => hasTenthsPair(x.line ?? ''));
     const at = (i: number, n: number): string => text.slice(Math.max(0, i - 50), i + n).replace(/\s+/g, ' ');
     // (a decimal beside mmHg, never a resistance's "mmHg per L/min"), unless the talk types that number itself
     const ownNumber = (n: string): boolean => new RegExp(`(?<![\\d.])${n.replace('.', '\\.')}(?![\\d])`).test(typed);
-    for (const m of text.matchAll(/(?<![\d.])(\d+\.\d+)\s*mmHg(?!\s*per)/g)) if (!ownNumber(m[1]!)) bad.push(`${id}: …${at(m.index, m[0].length)}`);
+    for (const m of text.matchAll(/(?<![\d.])(\d+\.\d+)\s*mmHg(?!\s*per)/g)) if (!ownNumber(m[1]!) && !(pair && [fp.whvp, fp.sin].some((v) => v.toFixed(1) === m[1]))) bad.push(`${id}: …${at(m.index, m[0].length)}`);
     // (and a stand-in pressure to a tenth anywhere, with its unit or bare: a readout's change, a lab line), unless the talk types that number too
     for (const [k, v] of Object.entries(fp)) {
       const n = v.toFixed(1), m = new RegExp(`(?<![\\d.])${n.replace('.', '\\.')}(?![\\d])`).exec(text);
-      if (m && paperWholeKey(k) && !ownNumber(n)) bad.push(`${id}: ${k} ${n} as …${at(m.index, 4)}`);
+      if (m && paperWholeKey(k) && !ownNumber(n) && !(pair && (k === 'whvp' || k === 'sin'))) bad.push(`${id}: ${k} ${n} as …${at(m.index, 4)}`);
     }
     // (a table prints its units under the heads, its numbers bare: the reference row's pressure cells are read by their column)
     const s = d.slides.find((x) => x.table?.of.length);

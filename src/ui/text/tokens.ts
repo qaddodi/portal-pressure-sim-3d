@@ -88,12 +88,12 @@ export const PROSE_NOT_MEASURABLE = NOT_MEASURABLE.toLowerCase();
 export const PROSE_BESIDE_STENT = 'not read with a stent in';
 export const proseGoneWord = (key: string, fp: Fp | null | undefined): string | null =>
   (readingGone(key, fp) ? (hvpgNotMeasurable(fp) ? PROSE_NOT_MEASURABLE : PROSE_BESIDE_STENT) : null);
-export function valueText(key: string, fp: Fp | null | undefined, whole = false, place: Place = 'tile', mean = false): string {
+export function valueText(key: string, fp: Fp | null | undefined, whole = false, place: Place = 'tile', mean = false, tenths = false): string {
   const T = TILE[key], v = fp?.[key];
   // (the HVPG of a patient whose hepatic vein is blocked is no number: ui/cuts.ts, "Not measurable")
   // (or beside a stent: no HVPG is read, the PSG is, F-17: hv-flag.ts)
   const gone = place === 'tile' ? readingGoneWord(key, fp) : proseGoneWord(key, fp);
-  if (place === 'paper' && paperWholeKey(key)) whole = true;
+  if (place === 'paper' && paperWholeKey(key) && !tenths) whole = true;
   if (gone) return gone;
   if (!T || typeof v !== 'number' || !Number.isFinite(v)) return VALUE_PENDING;
   const floor = varixFloorRunning(key, v);
@@ -102,7 +102,7 @@ export function valueText(key: string, fp: Fp | null | undefined, whole = false,
   if (key === 'map' && mean) return `${meanOf(fp!.sbp as number, fp!.dbp as number, v)} ${T.u}`;
   if (key === 'map') return `${bp(fp!.sbp as number, fp!.dbp as number, v)} ${T.u}`;
   // (paper: one rounding, from the model's number; a difference from its parts as printed: paperNumber)
-  const onPaper = place === 'paper' ? paperNumber(key, fp) : null;
+  const onPaper = place === 'paper' && !tenths ? paperNumber(key, fp) : null;
   if (onPaper != null) return `${fmt(onPaper, 0)}${unitAfter(T.u)}`;
   return `${fmt(v * (T.x ?? 1), whole ? 0 : T.d ?? 1)}${unitAfter(T.u)}`;
 }
@@ -138,11 +138,18 @@ export function tokensOf(text: string): { raw: string; token: Token }[] {
 /** A text with its braces filled in as the 2D card prints them: plain text, for the accessible name, the handout and the number test. `fpAt(id)` gives another slide's fingerprint. */
 /** On paper a reading the words call approximate ("about", "around", "roughly", "nearly", "~") prints whole: "about 11.0 mmHg" claimed a precision the word denies (Sites 6, 14 Dec). */
 export const APPROXIMATE = /(?:\babout|\baround|\broughly|\bnearly|~)\s*$/i;
+/** The two readings a page sets side by side to say they agree but are not the same number: the wedged and the sinusoidal pressure. Where one text or one figure prints both, paper keeps
+ *  each to a tenth, or both read "18" (owner, 18 Dec 2026: "those should be decimal 18.something to show that they're different"). */
+export const TENTHS_PAIR: readonly [string, string] = ['whvp', 'sin'];
+export const hasTenthsPair = (text: string): boolean => TENTHS_PAIR.every((k) => new RegExp(`\\{${k}(?:@[\\w-]+)?(?::0)?\\}`).test(text));
 export function plainText(text: string, fp: Fp | null, fpAt: (id: string) => Fp | null = () => null, place: 'prose' | 'paper' = 'prose'): string {
   return text.replace(/\{([^}]+)\}/g, (_, body: string, at: number) => {
     const t = parseToken(body);
     switch (t.kind) {
-      case 'value': return valueText(t.key, t.at ? fpAt(t.at) : fp, t.whole || (place === 'paper' && APPROXIMATE.test(text.slice(0, at))), place, !!t.mean);
+      case 'value': {
+        const tenths = place === 'paper' && TENTHS_PAIR.includes(t.key) && hasTenthsPair(text);
+        return valueText(t.key, t.at ? fpAt(t.at) : fp, !tenths && (t.whole || (place === 'paper' && APPROXIMATE.test(text.slice(0, at)))), place, !!t.mean, tenths);
+      }
       case 'cut': return t.text;
       case 'literal': return t.text;
       case 'step': return String(t.n);

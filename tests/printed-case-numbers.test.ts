@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
 import { readoutsOf } from '../src/ui/deck/notes-readouts.ts';
 import { paperAbdomen, paperDayZero } from '../src/ui/deck/notes-remainder.ts';
-import { plainText, valueText, paperNumber, PAPER_DIFFERENCE, type Fp } from '../src/ui/text/tokens.ts';
+import { plainText, valueText, paperNumber, PAPER_DIFFERENCE, TENTHS_PAIR, type Fp } from '../src/ui/text/tokens.ts';
 import { chartsFile, type BakedDeck } from '../src/ui/charts/baked/store.ts';
 import { copiedOf } from '../src/decks/hp/deck.ts';
 import { dayZeroFp } from '../src/decks/hp/day-zero.ts';
@@ -83,7 +83,9 @@ test('a readout prints each reading as the words do, and the APP as the printed 
       const f = fps[i];
       if (!f || !s.tiles) return;
       for (const r of readoutsOf(s, f as never, (i ? fps[i - 1] ?? null : null) as never, fpAt as never)) {
-        const words = valueText(r.key, f, false, 'paper');
+        // (the wedged and the sinusoidal pressure printed together keep a tenth each, 18 Dec: tokens.ts TENTHS_PAIR)
+        const tenths = TENTHS_PAIR.includes(r.key) && TENTHS_PAIR.every((k) => s.tiles!.keys.includes(k));
+        const words = valueText(r.key, f, false, 'paper', false, tenths);
         // (a blood pressure: its mean in the readout's note is the words' bracket)
         const said = r.key === 'map' ? Number(/^mean (\d+)/.exec(r.notes.join(' '))?.[1]) : numberOf(r.value);
         if (said == null || !Number.isFinite(said) || numberOf(words) == null) continue;

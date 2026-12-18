@@ -25,7 +25,7 @@ import { paperRemainders, paperAbdomen, paperDayZero } from './notes-remainder.t
 import { CHECK_TITLE } from '../../decks/check.ts';
 import { caseOf } from '../../decks/schema.ts';
 import { slideFps, type Fp } from '../talk/slide-states.ts';
-import { plainText, APPROXIMATE } from '../text/tokens.ts';
+import { plainText, APPROXIMATE, TENTHS_PAIR } from '../text/tokens.ts';
 import { download } from './download.ts';
 import { PAPER_VARS, PAPER_FONT } from './notes-wait.ts';
 import { sayOf } from '../../decks/say/index.ts';
@@ -75,11 +75,12 @@ function lineHTML(line: string, fp: Fp | null, fpAt: (id: string) => Fp | null):
 }
 function markersHTML(line: string, fp: Fp | null, fpAt: (id: string) => Fp | null): string {
   let before = '';
-  return parseLine(line).map((p: Piece) => {
+  const pieces = parseLine(line), pair = TENTHS_PAIR.every((k) => pieces.some((p) => p.t === 'value' && p.key === k));
+  return pieces.map((p: Piece) => {
     const said = before;
     before += p.t === 'value' || p.t === 'step' ? ' 0' : p.t === 'term' ? p.label : p.text;
     switch (p.t) {
-      case 'value': return `<b class="n">${esc(reading(p.key, p.at, p.decimals === 0 || APPROXIMATE.test(said), fp, fpAt, !!p.mean, 'paper'))}</b>`;
+      case 'value': return `<b class="n">${esc(reading(p.key, p.at, p.decimals === 0 || APPROXIMATE.test(said), fp, fpAt, !!p.mean, 'paper', pair && TENTHS_PAIR.includes(p.key)))}</b>`;
       case 'bold': return `<b>${esc(p.text)}</b>`;
       case 'term': return esc(p.label);
       case 'step': return `<span class="mk">${esc(String(p.n))}</span>`;

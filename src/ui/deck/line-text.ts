@@ -5,8 +5,8 @@ import { valueText, VALUE_PENDING, type Fp, type Place } from '../text/tokens.ts
 
 /** A reading as the slide's tile prints it, with its own unit ("4.8 L", "80K", "11.6 mmHg"); a dash for one not known (a printed page has no "still to come"). */
 /** `place` 'paper' for the printed notes: every pressure and gradient whole there (tokens.ts paperWholeKey); the Presenter view keeps the slide's own decimals. */
-export function reading(key: string, at: string | undefined, whole: boolean, fp: Fp | null, fpAt: (id: string) => Fp | null, mean = false, place: Place = 'prose'): string {
-  const v = valueText(key, at ? fpAt(at) : fp, whole, place, mean);
+export function reading(key: string, at: string | undefined, whole: boolean, fp: Fp | null, fpAt: (id: string) => Fp | null, mean = false, place: Place = 'prose', tenths = false): string {
+  const v = valueText(key, at ? fpAt(at) : fp, whole && !tenths, place, mean, tenths);
   // (the number and its unit never part at a line's end: "11.6\u00a0mmHg")
   return v === VALUE_PENDING ? '—' : v.replace(/ (?=[^ ]+$)/, '\u00a0');
 }
