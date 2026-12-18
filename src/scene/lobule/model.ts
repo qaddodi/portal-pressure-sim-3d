@@ -210,7 +210,7 @@ export interface SinusoidTargets {
   /** the hematocrit, which the red cells in the lumen are counted from (absent: healthy's, HCT_HEALTHY) */ hct?: number;
 }
 
-/** A portal-venule disease (PSVD, schistosomiasis) in a sinusoid the model leaves as healthy: nothing sets that wall's pores or its lymph for such a patient, so the Sinusoid prints neither as a number. */
+/** A portal-venule disease (PSVD, schistosomiasis) with a sinusoid the model leaves healthy: no source sets its pores or lymph, so the Sinusoid prints neither as a number. */
 export const sinusoidUnsettled = (m: { psvdU?: number; fibPre?: number; fibSin?: number; septU?: number; sigma?: number }): boolean =>
   (m.psvdU ?? 0) > 0 || ((m.fibPre ?? 0) >= 0.5 && (m.fibSin ?? 1) < 0.2 && (m.septU ?? 1) === 0 && (m.sigma ?? 1) <= 0.15);
 
