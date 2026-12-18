@@ -51,7 +51,7 @@ const CATCH_UP_MS = 6;
 const WALL_RUN = 16_384;
 export const REACH = 200;
 /** The inlet's trough lies INLET_Z (µm) above the cut plane, over the sinusoid's own parts upstream of the junction, which it hides; its traffic rides at the sinusoid's share of the depth. */
-const INLET_Z = 4;
+const INLET_Z = 7;
 /** The traffic runs this far each way (µm): past the ends' blur, short of the scene's ends, so its density stays 2D's. */
 export const TRAFFIC_REACH = 150;
 /** How many more sinusoids (each with its plate) lie beyond the main plates, each way, as 2D repeats them outward: two, so panning to the edge never shows an empty page (Mohammad, 20 Nov 2026: "one more
@@ -1060,7 +1060,7 @@ export class Sinusoid3D {
         if (c.lane === 0) {
           const h0 = g.halfW(x), inV = inVenule(x, f.cur), h = inV > 0 ? inletLumen(x, f.cur, h0) : h0, lim = Math.max(0, h - RBC_R * 0.62);
           if (inV > 0) fit = inletFlux(x, f.cur, h0, hash((start + k) * 0.618 + 0.37));
-          if (fit < 0.15) continue;
+          if (fit < 0.55) continue;   // (a cell passes whole or not at all: a squeezed one read as a sliver)
           yd = clamp(c.y * h, -lim, lim);
           const t = Math.abs(yd) / Math.max(h, 1e-3);
           z = -h * Z.trough * Math.sqrt(Math.max(0, 1 - t * t)) * lerp(0.42, 0.62, c.z) + INLET_Z * inV;
@@ -1072,7 +1072,7 @@ export class Sinusoid3D {
           z = -farH * 0.7 * Math.sqrt(Math.max(0, 1 - t * t)) * lerp(0.4, 0.6, c.z) + 0.1;
         }
         // (a whole cell is RBC_R; only the one being added or taken is smaller, never larger)
-        const r = RBC_R * smooth(0, 1, have) * fit;
+        const r = RBC_R * smooth(0, 1, have);
         placeAt(this.m4, x, Y(yd), z, r, r * fold, r, c.ph + c.spin * flow * 0.02, c.tilt);
         this.rbc.setAt(n++, this.m4, col);
       }
@@ -1153,13 +1153,15 @@ export class Sinusoid3D {
     }
     const cOut = P.cLumen, cIn = c as RGB;
     // (the lumen is the sinusoid's own open trough, an ellipse across, from the lining's curve down: the cel light makes the far-wall band of itself, and the lining is its own curve)
-    const K = 16, rowStart: number[] = [], cLine = P.cEndo;
+    const K = 24, rowStart: number[] = [], cLine = P.cEndo;
     for (const x of xs) {
       const t = Math.min(1, Math.max(0, (x - INLET.xN + 8) / (INLET.xJ - INLET.xN + 8))), k = t * t * (3 - 2 * t), col = mix3(cIn, cOut, k), rx = r(x), D = rx * Z.trough;
       rowStart.push(blood.count);
       for (let j = 0; j <= K; j++) {
-        const th = -Math.PI / 2 + (j / K) * Math.PI, lining = Math.abs(th) > Math.PI / 2 - 0.34;
-        blood.v(x, Y(rx * Math.sin(th)), INLET_Z - D * Math.cos(th), 0, Y(-D * Math.sin(th)), rx * Math.cos(th), lining ? cLine : col);
+        const th = -Math.PI / 2 + (j / K) * Math.PI, edge = Math.PI / 2 - Math.abs(th), lining = edge < 0.34;
+        // (a glow of the lining's tone on the lumen beside it, as the sinusoid's own lining has, so the two meet without a step)
+        const glow = lining ? 1 : 0.12 * (1 - smooth(0.34, 0.9, edge));
+        blood.v(x, Y(rx * Math.sin(th)), INLET_Z - D * Math.cos(th), 0, Y(-D * Math.sin(th)), rx * Math.cos(th), glow >= 1 ? cLine : mix3(col, cLine, glow));
       }
     }
     for (let i = 0; i < rowStart.length - 1; i++) blood.strip(rowStart[i]!, rowStart[i + 1]!, K + 1);
