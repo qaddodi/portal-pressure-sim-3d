@@ -447,8 +447,8 @@ ${READOUT_CSS}
 .full.paged .ask.cont::before { content: none; }
 .full.paged .ask.cont .a { margin-top: 0; }
 /* the end of the chapter, set as a textbook sets its review (owner brief 14 Dec: "the end-of-chapter review section of a great medical textbook"): each question in the sans, semibold, black,
-   its answer under it in the reading face in the second ink, the number large in the accent at the left, a hairline between questions. One type size in every talk (owner, 18 Dec: the review's type never grows or squeezes to fill a page);
-   --g is the air between questions, the only thing fitEnd and pullBack move. */
+   its answer under it in the reading face in the second ink, the number large in the accent at the left, a hairline between questions.
+   One type size in every talk (owner, 18 Dec: never grown or squeezed to fill a page); --g is the air between questions, the only thing fitEnd and pullBack move. */
 .full.paged { --g: 1; }
 /* (never less than one fixed gap over the review, which may follow a caption, L2) */
 .full.paged .check { padding-top: max(${CAPTION_GAP_MM}mm, 4.4mm); }

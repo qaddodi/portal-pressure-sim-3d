@@ -58,8 +58,8 @@ export function fitEnd(host: HTMLElement): void {
 const TIGHT: readonly number[] = [0.7, 0.55, 0.45, 0.35, 0.3];
 
 /** The last sheet that holds only the end of the review (a question or two alone on a page of blank paper, Tipping 6 of 6) is taken back onto the sheet before it, its review set a little
- *  closer (the air between questions, never the type), when that sheet takes them: the questions move, the colophon is set under them in the column (the foot is not changed, so the other column keeps its room), and the last sheet
- *  goes. At none of TIGHT the sheets are left as they were. */
+ *  closer (the air between questions, never the type), when that sheet takes them: the questions move, the colophon is set under them in the column
+ *  (the foot is not changed, so the other column keeps its room), and the last sheet goes. At none of TIGHT the sheets are left as they were. */
 export function pullBack(host: HTMLElement): void {
   const sheets = kids(host), last = sheets.at(-1), prev = sheets.at(-2);
   if (!last || !prev || !has(prev, 'check') || has(last, 'slide') || has(last, 'fig')) return;
