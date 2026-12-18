@@ -52,6 +52,8 @@ const WALL_RUN = 16_384;
 export const REACH = 200;
 /** The inlet's trough lies INLET_Z (µm) above the cut plane, over the sinusoid's own parts upstream of the junction, which it hides; its traffic rides at the sinusoid's share of the depth. */
 const INLET_Z = 7;
+/** How much thinner the sinusoid's drawn shell is than the lining's nominal thickness (µm), measured in a render: the wall ends at the shell's own outer edge. */
+const SHELL_LESS = 0.15;
 /** The traffic runs this far each way (µm): past the ends' blur, short of the scene's ends, so its density stays 2D's. */
 export const TRAFFIC_REACH = 150;
 /** How many more sinusoids (each with its plate) lie beyond the main plates, each way, as 2D repeats them outward: two, so panning to the edge never shows an empty page (Mohammad, 20 Nov 2026: "one more
@@ -1131,40 +1133,52 @@ export class Sinusoid3D {
     xs.push(INLET_TO);
     const hh = (x: number) => g.halfW(x), r = (x: number) => inletLumen(x, S, hh(x)), o = (x: number) => inletOuter(x, S, hh(x));
     const wall = new MeshBuilder(), blood = new MeshBuilder(), endo = new MeshBuilder(), nuc = new MeshBuilder();
-    const E = UM.endo, cMedia = mix3(P.cCell, P.cCol, 0.55), cAdv = mix3(P.cCell, P.cBg, 0.3);
+    const cMedia = mix3(P.cCell, P.cCol, 0.55), cAdv = mix3(P.cCell, P.cBg, 0.3);
+    // (the sinusoid's lining is inked: a dark line along its outer edge and along its lumen edge, which the inlet takes up as it meets it)
+    const fadeK = (x: number): number => { const t = clamp((x - (INLET.xJ - INLET_TAPER)) / INLET_TAPER, 0, 1); return t * t * (3 - 2 * t); };
+    // (the lumen's surface is lit down to 0.7 of the flat wall's tone, so the same line is drawn lighter on it)
+    const lumenLine: RGB = [P.cEndo[0] * 0.7, P.cEndo[1] * 0.65, P.cEndo[2] * 0.91];
+    const lineTone: RGB = [P.cEndo[0] * 0.49, P.cEndo[1] * 0.45, P.cEndo[2] * 0.64];
     for (const sg of [1, -1]) {
-      // (the wall has a rounded section, so it has normals: it takes the cel shading and a rim line)
-      band(endo, xs, (x) => sg * r(x), (x) => sg * (r(x) + E), INLET_Z + 0.1);
-      // (the lining's own thin line along the lumen, as the sinusoid's lining is inked)
-      band(nuc, xs, (x) => sg * (r(x) - 0.12), (x) => sg * (r(x) + 0.12), INLET_Z + 0.3);
-      dome(wall, xs, (x) => sg * r(x), (x) => sg * o(x), INLET_Z + 0.1,
-        (x) => lerp(0.45, 2.2, clamp((o(x) - r(x)) / 3, 0, 1)), 10, [deep(cMedia, 0.8), mix3(cMedia, [1, 1, 1], 0.3), cAdv, deep(cAdv, 0.55)],
-        { to: P.cEndo, k: (x) => { const t = clamp((x - (INLET.xJ - INLET_TAPER)) / INLET_TAPER, 0, 1); return t * t * (3 - 2 * t); } });
+      // (the wall's section flattens as it fades to the lining, so its end meets the lining's own lighting with no edge)
+      dome(wall, xs, (x) => sg * r(x), (x) => sg * (o(x) - SHELL_LESS * fadeK(x)), INLET_Z + 0.1,
+        (x) => lerp(0.45, 2.2, clamp((o(x) - r(x)) / 3, 0, 1)) * (1 - fadeK(x)) + 0.02, 12,
+        [deep(cMedia, 0.8), mix3(cMedia, [1, 1, 1], 0.3), cAdv, deep(cAdv, 0.55)], { to: (t) => mix3(P.cEndo, lineTone, clamp((t - 0.93) / 0.05, 0, 1)), k: fadeK });
       // (the wall's texture: smooth-muscle nuclei as short dark dashes in its inner half, and a few fine fibre lines along its outer half)
       const wy = (f: number, x: number) => lerp(r(x), o(x), f), top = INLET_Z + 2.4, END = INLET.xJ - 6;
+      // (the fibre lines thin to nothing before the end, so none stops square)
+      const tp = (x: number) => 1 - smooth(END - 10, END, x);
       for (let x0 = -192; x0 < END; x0 += 8) {
         const xc = x0 + 3 * hash(x0 * 0.91 + sg * 3), len = 2.2, f = 0.2 + 0.32 * hash(x0 * 1.7 + sg);
-        band(nuc, lensXs(xc, len).filter((x) => x < END), (x) => sg * (wy(f, x) - 0.06 - 0.17 * lens(x, xc, len)), (x) => sg * (wy(f, x) + 0.06 + 0.17 * lens(x, xc, len)), top);
+        if (xc + len > END) continue;
+        band(nuc, lensXs(xc, len), (x) => sg * (wy(f, x) - 0.06 - 0.17 * lens(x, xc, len)), (x) => sg * (wy(f, x) + 0.06 + 0.17 * lens(x, xc, len)), top);
       }
       for (const [f, ph] of [[0.62, 0.4], [0.76, 2.1], [0.88, 4.0]] as const) {
-        const xe = xs.filter((x) => x < END);
-        band(endo, xe, (x) => sg * (wy(f, x) - 0.07 + 0.1 * Math.sin(0.33 * x + ph)), (x) => sg * (wy(f, x) + 0.07 + 0.1 * Math.sin(0.33 * x + ph)), top);
+        const xe = xs.filter((x) => x <= END);
+        band(endo, xe, (x) => sg * (wy(f, x) - 0.07 * tp(x) + 0.1 * Math.sin(0.33 * x + ph)), (x) => sg * (wy(f, x) + 0.07 * tp(x) + 0.1 * Math.sin(0.33 * x + ph)), top);
       }
     }
     const cOut = P.cLumen, cIn = c as RGB;
     // (the lumen is the sinusoid's own open trough, an ellipse across, from the lining's curve down: the cel light makes the far-wall band of itself, and the lining is its own curve)
-    const K = 24, rowStart: number[] = [], cLine = P.cEndo;
+    // (the angles across: the sinusoid's own trough rows between its two shells, so its cel light falls on the same lines, and rows crowded toward the lining either side)
+    const T1 = Math.PI / 2 - WALL.phi1, TAIL = 12, ths: number[] = [];
+    for (let i = 0; i < TAIL; i++) ths.push(-(Math.PI / 2 - WALL.phi1 * (i / TAIL) ** 1.6));
+    for (let k = 0; k <= 20; k++) ths.push(-T1 + (k / 20) * 2 * T1);
+    for (let i = TAIL - 1; i >= 0; i--) ths.push(Math.PI / 2 - WALL.phi1 * (i / TAIL) ** 1.6);
+    const rowStart: number[] = [], cLine = P.cEndo;
     for (const x of xs) {
       const t = Math.min(1, Math.max(0, (x - INLET.xN + 8) / (INLET.xJ - INLET.xN + 8))), k = t * t * (3 - 2 * t), col = mix3(cIn, cOut, k), rx = r(x), D = rx * Z.trough;
       rowStart.push(blood.count);
-      for (let j = 0; j <= K; j++) {
-        const th = -Math.PI / 2 + (j / K) * Math.PI, edge = Math.PI / 2 - Math.abs(th), lining = edge < 0.34;
-        // (a glow of the lining's tone on the lumen beside it, as the sinusoid's own lining has, so the two meet without a step)
-        const glow = lining ? 1 : 0.12 * (1 - smooth(0.34, 0.9, edge));
-        blood.v(x, Y(rx * Math.sin(th)), INLET_Z - D * Math.cos(th), 0, Y(-D * Math.sin(th)), rx * Math.cos(th), glow >= 1 ? cLine : mix3(col, cLine, glow));
+      for (const th of ths) {
+        // (the lining's tone fades into the lumen's over about the same angles as the sinusoid's own (WALL.fadeFrom to phi1, a little later), so the two meet without a step)
+        const edge = Math.PI / 2 - Math.abs(th), glow = 1 - smooth(WALL.fadeFrom + 0.03, WALL.phi1 + 0.03, edge);
+        const base = glow >= 1 ? cLine : mix3(col, cLine, glow);
+        // (the dark line the lining ends in along its lumen edge, in as the wall's own end comes: so the two ends carry the same line)
+        const dark = fadeK(x) * (1 - smooth(0.11, 0.16, rx * (1 - Math.cos(edge))));
+        blood.v(x, Y(rx * Math.sin(th)), INLET_Z - D * Math.cos(th), 0, Y(-D * Math.sin(th)), rx * Math.cos(th), dark > 0 ? mix3(base, lumenLine, dark) : base);
       }
     }
-    for (let i = 0; i < rowStart.length - 1; i++) blood.strip(rowStart[i]!, rowStart[i + 1]!, K + 1);
+    for (let i = 0; i < rowStart.length - 1; i++) blood.strip(rowStart[i]!, rowStart[i + 1]!, ths.length);
     wall.build(this.inletWall.geometry); blood.build(this.inletBlood.geometry); endo.build(this.inletEndo.geometry); nuc.build(this.inletNuc.geometry);
     this.inletWall.setTint([1, 1, 1]);
     this.inletEndo.setTint(deep(cAdv, 0.7));
@@ -1196,14 +1210,14 @@ function wallTone(c: readonly [RGB, RGB, RGB, RGB], t: number): RGB {
 
 /** A band between two curves with a rounded section (`rows` across, `depth` µm toward the viewer at the middle), so it has normals; `cols` the colour from the inner edge to the outer. */
 function dome(b: MeshBuilder, xs: readonly number[], y0: (x: number) => number, y1: (x: number) => number, z: number, depthOf: (x: number) => number, rows: number, cols?: [RGB, RGB, RGB, RGB],
-  tail?: { to: RGB; k: (x: number) => number }): void {
+  tail?: { to: (t: number) => RGB; k: (x: number) => number }): void {
   const r0 = b.count;
   for (const x of xs) {
     const a = y0(x), w = y1(x) - a, depth = depthOf(x);
     for (let j = 0; j <= rows; j++) {
       const u = (2 * j) / rows - 1, zz = Math.sqrt(Math.max(0, 1 - u * u)), hw = Math.abs(w) / 2 + 1e-4;
       const ny = (Math.sign(w) * u) / hw, nz = zz / depth + 1e-3, n = Math.hypot(ny, nz) || 1;
-      const tone = cols ? wallTone(cols, j / rows) : undefined, col = tone && tail ? mix3(tone, tail.to, tail.k(x)) : tone;
+      const tone = cols ? wallTone(cols, j / rows) : undefined, col = tone && tail ? mix3(tone, tail.to(j / rows), tail.k(x)) : tone;
       b.v(x, a + (w * j) / rows, z + depth * zz, 0, ny / n, nz / n, col);
     }
   }
