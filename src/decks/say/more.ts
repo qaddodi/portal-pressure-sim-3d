@@ -53,7 +53,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     stiff: 'Her LSM stays {fact:lsm.lt-10-kpa} despite portal hypertension. Varices with a normal LSM point to a noncirrhotic cause.',
     psvd: 'A different patient, never outside Europe, with a big spleen and an LSM of 5.6 kPa.'
       + ' Porto-sinusoidal vascular disorder: the portal venules narrow and disappear, and a biopsy makes the diagnosis.',
-    'psvd-venule': 'Find the artery and the bile duct first, then ask where the venule is. Here it is gone, and the tract beside it is spared.',
+    'psvd-venule': 'Find the artery and the bile duct first, then ask where the venule is. Here it has narrowed inside a thick wall. Step back, and some tracts are spared and one has no venule.',
     'psvd-stain': 'Read this trichrome for what is missing: no septa ringing nodules. Without cirrhosis on an adequate core, the diagnosis holds.',
     'psvd-nodules': 'Both livers look nodular under reticulin. Ask the room what the trichrome will show before you switch the stain.',
     'psvd-nodules-trichrome': 'In nodular regenerative hyperplasia the collagen stays at the tracts. In cirrhosis it forms septa from tract to tract.',
