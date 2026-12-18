@@ -64,7 +64,7 @@ export function boxVars(el: HTMLElement, b: Box): void {
 
 /** How the sheets of one layout are made: their box, the running head from page 2 (the talk's title, then the layout's name), and the line at every foot. */
 /** How a talk is laid: with the two-line rule under a heading (`twoLine`, owner 17 Dec) or the old three; `fired` counts the breaks that rule decided, `score` adds up the kept sheets' scores. */
-export interface LayRule { twoLine: boolean; fired: number; score: number }
+export interface LayRule { twoLine: boolean; fired: number; score: number; noise?: number }
 export interface SheetsOf { box: Box; head?: string; label?: string; foot?: string; rule?: LayRule }
 
 /** The column a unit is put in: put it, take it back, ask whether the column now runs over, whether it holds nothing, and move on to the next column. `split`, for a unit that may
@@ -2244,7 +2244,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
             if (r.marks.give && !t.give && !fixed) todo.splice(ti + 1, 0, { ...t, give: Math.ceil((r.marks.give + 0.6) * 10) / 10 });
             // (a version that places nothing is never kept while another places something)
             const s = sheetScore(r.marks) + (r.marks.none ? 10 : 0) + (t.srcUp && lp < firstPlates ? 10 : 0);
-            if (!best || s < best.score - 1e-6) { best = { t, score: s }; got = r; }
+            if (!best || s < best.score - (o.rule?.noise ?? 1e-6)) { best = { t, score: s }; got = r; }
             if (s <= GOOD_ENOUGH || fixed) { onPage = true; break; }
             drop(sheet);
           }
@@ -2831,7 +2831,7 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   // (where the two-line rule decided a break, the talk is laid again with the old three lines and the better layout stands: fewer sheets, then the lower score. A tiny change in one sheet
   // moves its blank down the talk, so which rule serves a talk is judged on the whole talk (Hvpg and Variceal bleed, 18 Dec))
   if (rule.fired > 0) {
-    const again = unitsOf(twin), old: LayRule = { twoLine: false, fired: 0, score: 0 };
+    const again = unitsOf(twin), old: LayRule = { twoLine: false, fired: 0, score: 0, noise: 0.002 };
     setTitleStep(twin, o.box);
     const host2 = yield* lay(doc, twin, again.band, again.units, 2, { ...o, rule: old }, again.colophon);
     if (host2.children.length < host.children.length || (host2.children.length === host.children.length && old.score < rule.score - 1e-6)) host = host2;
