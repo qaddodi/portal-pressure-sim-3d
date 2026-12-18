@@ -9,7 +9,7 @@ import { QUIET_KEYS, SENTENCE_KEYS, dotCss, regionClass, regionTree, treeKey } f
 import { LEAD_LOOK } from '../src/scene/sinusoid/lead-look.copied.ts';
 import type { NameKey } from '../src/scene/sinusoid/names.ts';
 
-const KEYS: NameKey[] = ['in', 'out', 'sin', 'fen', 'hsc', 'disse', 'lymph', 'hep', 'kup', 'bc'];
+const KEYS: NameKey[] = ['in', 'out', 'sin', 'fen', 'hsc', 'disse', 'lymph', 'inlet', 'hep', 'kup', 'bc'];
 const css = readFileSync(new URL('../src/ui/styles/app-03-layouts.css', import.meta.url), 'utf8');
 
 test('each caption wears 2D\'s class: the ends as the Sinusoid\'s own with sv-end, every other sv-region-<key>', () => {
