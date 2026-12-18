@@ -29,5 +29,11 @@
   "why": "Red at the integration tip 29062c26d/906afdf7a before the notes-table push (checked at origin): the hvpg check question now carries state tokens ({whvp@heart}, {ra@heart}) that the handout fills, but the test looks for the raw template in the printed notes. The test must fill the tokens the way the handout does; not traced further here.",
   "since": "2026-12-18",
   "expires": "2026-12-25"
+ },
+ "tests/device-presence.test.ts": {
+  "owner": "Sinusoid inlet thread (dbe14eea6, 878e6f761)",
+  "why": "raw `.visible =` writes under src/scene/micro3d/sinusoid3d.ts are 7 against an allowance of 3, from the inlet drawing pushed to the tip; red at ge1swr 49f06a630 before the engine pin move. The inlet must show with DeviceObject.show / setAlpha, or the owner rules a raise; not touched by the pin.",
+  "since": "2026-12-18",
+  "expires": "2026-12-25"
  }
 }

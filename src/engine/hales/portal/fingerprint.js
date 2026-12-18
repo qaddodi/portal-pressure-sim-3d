@@ -72,6 +72,9 @@ export function fingerprintOf(m, { P = null, Q = null, D = null, copy = false, p
     // when no catheter reaches a hepatic vein (Budd–Chiari), so a page prints no number for hvpg, whvp or fhvp; hvpgCaveat 'ostial-narrowing' when the vein
     // read is narrowed at its ostium; hvpgVein the vein the pair was read in. A page reads these and never decides validity from the parameters itself.
     hvpgValid: m.hvpgValid !== false, hvpgReason: m.hvpgReason ?? null, hvpgCaveat: m.hvpgCaveat ?? null, hvpgVein: m.hvpgVein ?? 'R',
+    // The catheter study's verdict (metrics measured, 18 Dec 2026): wedgeValid false with wedgeReason 'vein-to-vein-communication' while the balloon has not been re-wedged past a
+    // hepatic vein-to-vein branch (no HVPG is reported then); venogram 'contained' or 'escapes' (null: no wedged injection). hvpgValid above is untouched: it is the Budd-Chiari rule.
+    wedgeValid: m.measured?.valid !== false, wedgeReason: m.measured?.reason ?? null, venogram: m.measured?.venogram ?? null,
     svr: m.svr, spl: m.splanchnicIn,   // (the systemic vascular resistance, (MAP − RA) ÷ CO in mmHg·min/L, and the splanchnic arterial inflow in L/min: the change-from-healthy chart, tool-shift.js)
     rih: P && Q ? liverRes(P, Q) : null,
     // The TIPS (metrics tips, engine stentState): its flow (L/min), the pressure across it (mmHg, portal end less hepatic vein end), the waist's

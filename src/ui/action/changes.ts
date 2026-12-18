@@ -26,6 +26,8 @@ export function activeInterventions(p: Params | null | undefined): Change[] {
   if (!p) return out;
   const put = (c: Change) => { out.push(c); };
   if (p.cirrhosis > 0) put(numbered('cirrhosis', 'Cirrhosis ', '%', p.cirrhosis, 100, -1, (q) => { q.cirrhosis = 0; }));
+  if (p.psvd > 0) put(numbered('psvd', 'Porto-sinusoidal vascular disorder ', '%', p.psvd, 100, -1, (q) => { q.psvd = 0; }));
+  if (p.nrh > 0) put(numbered('nrh', 'Nodular regenerative hyperplasia ', '%', p.nrh, 100, -1, (q) => { q.nrh = 0; }));
   for (let i = 0; i < 3; i++) {
     const z = ZONES[i], r: number = p.fibrosis.R[z], l: number = p.fibrosis.L[z];
     if (r !== 1 && Math.abs(r - l) < 1e-9) put(numbered(`fib:${z}`, `${ZONE_WORD[z]} fibrosis ×`, '', r, 1, r < 10 ? 1 : 0, (q) => { q.fibrosis.R[z] = 1; q.fibrosis.L[z] = 1; }));
@@ -83,7 +85,7 @@ export function treatCount(p: Params | null | undefined): number {
 
 /** Where on the figure a patient fact is set, so its row can take you there (fact-target.js; U14). */
 export type Target = { type: 'organ'; id: string } | { type: 'edge'; id: string };
-const ORGAN: Record<string, string> = { cirrhosis: 'liver', splenicRx: 'spleen', balloonEso: 'varices', balloonGas: 'gastric', C5: 'gastric', tr: 'heart', contractility: 'heart', pericardial: 'heart', gestation: 'heart' };
+const ORGAN: Record<string, string> = { cirrhosis: 'liver', psvd: 'liver', nrh: 'liver', splenicRx: 'spleen', balloonEso: 'varices', balloonGas: 'gastric', C5: 'gastric', tr: 'heart', contractility: 'heart', pericardial: 'heart', gestation: 'heart' };
 const EDGE: Record<string, string> = { tips: 'TIPS', dips: 'DIPS', portocaval: 'S_PC', dsrs: 'S_DSR', mesocaval: 'S_MC', rex: 'REX', C6: 'C6', meal: 'A_SMA' };
 export function factTarget(key: string): Target | null {
   if (ORGAN[key]) return { type: 'organ', id: ORGAN[key] };

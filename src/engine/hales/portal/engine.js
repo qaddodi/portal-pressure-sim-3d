@@ -7,7 +7,7 @@ import {
   clamp, tubeResistanceFactor, veinFlow, ChokeTable, tetheredResistanceFactor, tubeArea, volumeOf, ptmOf, complianceAt, lumenFactor,
   heartFlow, fillShape, systoleShape, systoleDone, raWave, iapFromAscites, makeRng, ARTERY, pulseOf,
 } from '../core/physiology.js';
-import { defaultParams, DRUGS, PRESETS, deepMerge, MEAL_TONE, MEAL_BLUNT, gastricUp, followAlbumin, albuminOfDisease, oneBetaBlocker } from './scenario.js';
+import { defaultParams, DRUGS, PRESETS, deepMerge, MEAL_TONE, MEAL_BLUNT, gastricUp, followAlbumin, albuminOfDisease, oneBetaBlocker, psvdPre, psvdSin } from './scenario.js';
 import { detectEvents } from './events.js';
 import { STENT_CLOSED_D } from './stent-ease.js';
 import { stentParts, geomOf, geomDefault, kindOf, benchFlow, BENCH_DP, endSiteOf, END_U } from './stent-geom.js';
@@ -911,7 +911,9 @@ export class Engine {
   zoneMult(lobe, zone) {
     const p = this.params, s = p.cirrhosis;
     const sinM = 1 + 20 * Math.pow(s, 2.5);
-    const cz = { pre: 1 + 2 * s, sin: sinM, post: 1 + 2 * s, inter: sinM }[zone];
+    let cz = { pre: 1 + 2 * s, sin: sinM, post: 1 + 2 * s, inter: sinM }[zone];
+    // (Porto-sinusoidal vascular disorder: the portal venules' and the perisinusoids' own rise, on top of whatever the cirrhosis setting gives, scenario.js PSVD.)
+    if (p.psvd > 0) { if (zone === 'pre') cz *= psvdPre(p.psvd); else if (zone === 'sin' || zone === 'inter') cz *= psvdSin(p.psvd); }
     const user = lobe === 'R' || lobe === 'L' ? p.fibrosis[lobe][zone] ?? 1
       : 0.5 * ((p.fibrosis.R.sin ?? 1) + (p.fibrosis.L.sin ?? 1));
     let m = cz * user;

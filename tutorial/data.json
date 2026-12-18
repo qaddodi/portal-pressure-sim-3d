@@ -1,6 +1,6 @@
 {
  "note": "Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.",
- "engine": "ab2e546a8145c1a2402438afebe9e4aaccaffa2a",
+ "engine": "f2c571a1d4f2d7586e713d4b0e04b55ca9c20198",
  "author": "Mohammad Almeqdadi, MD",
  "credit": "© 2026 Mohammad Almeqdadi, MD",
  "numbers": {
@@ -77,16 +77,16 @@
    "pvVel": 17.9
   },
   "psvd": {
-   "pv": 21.7,
-   "whvp": 10.5,
-   "fhvp": 7.3,
-   "hvpg": 3.2,
-   "ppg": 14.9,
-   "ra": 4.8,
-   "ivc": 6.8,
-   "map": 84.4,
-   "lsm": 5.3,
-   "pvVel": 20.2
+   "pv": 25.1,
+   "whvp": 13.7,
+   "fhvp": 8.2,
+   "hvpg": 5.5,
+   "ppg": 17.3,
+   "ra": 5.7,
+   "ivc": 7.8,
+   "map": 83.3,
+   "lsm": 11.9,
+   "pvVel": 13
   },
   "cirr-comp": {
    "pv": 13.8,
