@@ -23,9 +23,16 @@ function plain(g: BufferGeometry): boolean {
  */
 export function computeVertexNormals(g: BufferGeometry): void {
   if (!plain(g)) { g.computeVertexNormals(); return; }
-  const pos = g.getAttribute('position').array as Float32Array, na = g.getAttribute('normal'), nor = na.array as Float32Array, idx = g.index!.array as Uint16Array | Uint32Array;
+  const na = g.getAttribute('normal'), nor = na.array as Float32Array, idx = g.index!.array as Uint16Array | Uint32Array;
   nor.fill(0);
-  for (let i = 0, il = idx.length; i < il; i += 3) {
+  addFaceNormals(g.getAttribute('position').array as Float32Array, nor, idx, 0, idx.length);
+  unitNormals(nor);
+  na.needsUpdate = true;
+}
+
+/** The faces `from` to `to` (indices into `idx`) added into each corner's stored normal; a plain function so it gets fast early and can be rehearsed. */
+export function addFaceNormals(pos: Float32Array, nor: Float32Array, idx: Uint16Array | Uint32Array, from: number, to: number): void {
+  for (let i = from; i < to; i += 3) {
     const a = idx[i]! * 3, b = idx[i + 1]! * 3, c = idx[i + 2]! * 3;
     const bx = pos[b]!, by = pos[b + 1]!, bz = pos[b + 2]!;
     const cx = pos[c]! - bx, cy = pos[c + 1]! - by, cz = pos[c + 2]! - bz;   // (cb = pC - pB)
@@ -39,9 +46,12 @@ export function computeVertexNormals(g: BufferGeometry): void {
     nor[b] = nbx; nor[b + 1] = nby; nor[b + 2] = nbz;
     nor[c] = ncx; nor[c + 1] = ncy; nor[c + 2] = ncz;
   }
+}
+
+/** Every 3 values of `nor` made a unit vector, as three's normalizeNormals does. */
+export function unitNormals(nor: Float32Array): void {
   for (let i = 0, il = nor.length; i < il; i += 3) {
     const x = nor[i]!, y = nor[i + 1]!, z = nor[i + 2]!, s = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
     nor[i] = x * s; nor[i + 1] = y * s; nor[i + 2] = z * s;
   }
-  na.needsUpdate = true;
 }
