@@ -129,13 +129,14 @@ interface Flat {
   net: LobuleNet;
   /** Asks the neighbours' tile while hidden (the priming). */
   primeField?(): void;
-  field: { readonly wideNow: number; setDpr(d: { value: number }): void; setHome(p: number): void; setTau(t: Texture): void; setStain(e: number, w?: StainWeights): void };
+  field: { readonly wideNow: number; readonly sharpShown: number; setDpr(d: { value: number }): void; setHome(p: number): void; setTau(t: Texture): void; setStain(e: number, w?: StainWeights): void };
   /** The lobule root's one fade (lobule/one-fade.ts): this scene reads its `detail` uniform and writes both values through `group.setFade`. */
   fade: { readonly detail: { value: number } };
   group: Group & { setFade(detail: number, ground: number): void };
-  goalState: { congU: number; septU: number; fibSin: number; act: number; fibPre: number; fibPost: number };
+  goalState: { congU: number; septU: number; fibSin: number; act: number; fibPre: number; fibPost: number; nrhU?: number };
   cur: {
-    psvdU: number; fibSin: number; fibPre: number; fibPost: number; congU: number; septU: number; act: number; lum: number; flow: number; portal: number; art: number; lymphRate: number; seal: number;
+    psvdU: number; fibSin: number; fibPre: number; fibPost: number; congU: number; septU: number; nrhU?: number; act: number; lum: number; flow: number;
+    portal: number; art: number; lymphRate: number; seal: number;
     weep: number;
   };
   layers: { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean; reticulin?: boolean };
@@ -238,7 +239,7 @@ const cellKeyOf = (g: { congU: number; septU: number }): string => { const q = (
 
 /** How much of the lobule's own detail stays on a dive: it follows the field's breadth, but never less than the body has yet to cover (`body` is the body's share, 0 gone, 1 whole). Before, it was gone by
  *  the time the body was half back, and the screen was darker than both ends of the move: the black dive, slide 7 to 8, Black look. One picture both ways: the same on the way in. */
-export const lobuleStays = (wideNow: number, body: number): number => Math.max(1 - wideNow, 1 - Math.min(1, Math.max(0, body)));
+export const lobuleStays = (wideNow: number, body: number, sharp = 0): number => (1 - Math.min(1, Math.max(0, sharp))) * Math.max(1 - wideNow, 1 - Math.min(1, Math.max(0, body)));
 /** How much of the neighbours' ground is drawn on a dive (`body` the body's share, 0 gone, 1 whole): what the body leaves, 1 - body (eased in over the first tenth), so it moves
  *  hardly faster than the body does.
  *  The ground is the dive frame's backdrop, so it must be 0 at the frame the dive frame is switched on (the body's first step under 1). Before, it was whole at that frame: the page
@@ -610,7 +611,7 @@ export class Lobule3D {
     // landed neither this scene nor the flat lobule is drawn: the lobule's solid tiles and tubes stand above the sinusoid's plane and would cut across it in the foreground
     // (and on the way in from the body it comes in as the field narrows onto it: the hex lobules tile the liver from afar, the neighbours resolve, then this lobule's own detail fades in until the
     //  landing, and the reverse on the way out; the field's breadth is the camera's distance against the lobule's framing, field.ts fieldWide)
-    const come = lobuleStays(f.field.wideNow, body);
+    const come = lobuleStays(f.field.wideNow, body, f.field.sharpShown);
     // (whole once it is all but whole: the fade dissolves pixels in a screen pattern below 0.999, and a field that settles a hair short of 0 left the lobule speckled at rest, its lines dotted)
     const fv = (1 - under) * come, fs = fv > FADE_SNAP ? 1 : fv;
     // (the neighbours' plate goes under the sinusoid on the same curve as the tiles and tubes, `1 - under`; it is NOT also faded by the field's own breadth `come`, which is how the
@@ -954,11 +955,12 @@ export class Lobule3D {
   /** The first cell build in steps (`primeCells`), so the idle priming of the lobule never lays every tile inside one slice: false while there is more, true once the tiles for the model's state stand (update() then finds
    *  them built and builds nothing). */
   private primeAt = 0;
+  private nrhKind(): 'nrh' | 'cirrhosis' { const g = this.flat.goalState; return (g.nrhU ?? 0) > 0 && g.septU < 0.55 ? 'nrh' : 'cirrhosis'; }
   /** The cells' geometry the priming is building a step at a time (primeCells), laid on the cells' when it is whole. */
   private cellBuild: Generator<void, BufferGeometry> | null = null;
   primeCells(): boolean {
     // (the plate's last piece is a step of its own: the layout's first step, the look's colours, ran on in the same call, 4.6 ms in node, 11 Dec)
-    if (this.hep && !this.hep.ready) { this.hep.step(PLATE_STEP_MS, () => clock.nowReal()); return false; }
+    if (this.hep && !this.hep.ready) { this.hep.setKind(this.nrhKind()); this.hep.step(PLATE_STEP_MS, () => clock.nowReal()); return false; }
     this.sendHep();
     const look = this.flat.look, goal = this.flat.goalState;
     if (look === this.cellLook) return true;
@@ -995,7 +997,8 @@ export class Lobule3D {
     const f = this.flat, c = f.cur;
     const dt = this.hepAt < 0 ? 0 : Math.max(0, now - this.hepAt);
     this.hepAt = now;
-    const glide = h.setLook(look); h.setState(c.congU, c.septU, f.sinSwell); h.setCv(f.cvRadiusNow);
+    h.setKind(this.nrhKind());
+    const glide = h.setLook(look); h.setState(c.congU, c.septU, f.sinSwell, c.nrhU ?? 0); h.setCv(f.cvRadiusNow);
     // (the morph's maps for cirrhosis come a little a frame once the lobule is shown, so the page's first seconds stay free of them)
     const morphing = !unseen && !h.stepMorph(atOnce ? 1e9 : 1.5, () => clock.now());
     if (h.opacity >= 1) return glide || morphing;
@@ -1355,7 +1358,7 @@ export class Lobule3D {
    * time on a phone) was asked only by the last steps, behind the weld plan, the vessels, the tiles and the ink.
    * The worker paints beside them. A goal that moves meanwhile is a new key, asked as always.
    */
-  askFirstPlate(): void { this.flat.primeField?.(); this.hep?.start(); if (!this.plateWas) this.askPlate(this.plateGoal()); }
+  askFirstPlate(): void { this.flat.primeField?.(); this.hep?.setKind(this.nrhKind()); this.hep?.start(); if (!this.plateWas) this.askPlate(this.plateGoal()); }
   private stepPlates(unseen: boolean, dt: number): boolean {
     const f = this.flat, g = this.plateGoal(), { key, s } = g;
     // A new state is painted ONCE, for where the model is going, in a worker (the 2048 px repaint is 100 to 300 ms on a phone: never on this thread), and the new plate crossfades over the old when it arrives.

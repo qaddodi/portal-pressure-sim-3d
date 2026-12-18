@@ -26,7 +26,7 @@ export const viewsPart = scenePart<CelScene>()({
     // is on now (a move body -> lobule turned to the sinusoid still passes it). From rest it is set at once, where nothing shows it (the body whole: no dive blur; the sinusoid: its own band is
     // stronger); mid-flight it eases, so a turned move never steps its blur
     {
-      const flying = this.hideLeftBehind, near = flying ? (this.rig.camera.position.distanceTo(this.livePoint) >= this.lobuleRest() ? 'body' : 'sinusoid') : this.figureView;
+      const flying = this.hideLeftBehind, near = flying ? (this.rig.camera.position.distanceTo(this.livePoint) >= this.restNow() ? 'body' : 'sinusoid') : this.figureView;
       const held = passedThrough(near, v).includes('lobule') ? 1 : 0;
       if (flying) this.passHold.to(held, { ms: PASS_HOLD_MS, at: now }); else this.passHold.snap(held);
     }

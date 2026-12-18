@@ -4,19 +4,27 @@ import { useTokens } from './from2d/lobule-paint.generated.js';
 import { blurWrapped, neighbourBlur } from './from2d/lobule-look.generated.js';
 import { hexOf, lookColours } from './lz-colours.ts';
 import { triPalette, retPalette, stainSuffix, stainVessels, hnePalette, type StainKind } from './trichrome.ts';
+import { nrhPaintOf, paintNrhField } from './field-nrh.ts';
 import type { LookId } from '../../looks/looks.ts';
 
 /** The tile's lobule radius in pixels (2D's FIELD_RS step that a lobule on an iPad's screen uses). */
 export const FIELD_TILE_R = 160;
+/** The sharp tile's lobule radius in pixels ('lobule:field', docs/approved/nrh-field.md): twice the blurred tile's, kept unblurred. */
+export const FIELD_SHARP_R = 320;
 /** The field's state as 2D quantizes it (lobule-zoom-field.js fsQ: eighths, with a little hysteresis so a value on a step does not flip tiles). */
-export interface FieldState { su: number; pre: number; post: number; sin: number; cong: number }
-export function fieldQuantizer(): (s: { septU: number; fibPre: number; fibPost: number; fibSin: number; congU: number }) => FieldState {
+export interface FieldState { su: number; pre: number; post: number; sin: number; cong: number; nrh?: number }
+export function fieldQuantizer(): (s: { septU: number; fibPre: number; fibPost: number; fibSin: number; congU: number; nrhU?: number }) => FieldState {
   const last: Partial<Record<keyof FieldState, number>> = {};
   const q = (k: keyof FieldState, x: number) => { const v = x || 0, o = last[k]; return o !== undefined && Math.abs(v - o) < 0.09 ? o : (last[k] = Math.round(v * 8) / 8); };
-  return (m) => ({ su: q('su', m.septU), pre: q('pre', m.fibPre), post: q('post', m.fibPost), sin: q('sin', m.fibSin), cong: q('cong', m.congU) });
+  return (m) => {
+    const f: FieldState = { su: q('su', m.septU), pre: q('pre', m.fibPre), post: q('post', m.fibPost), sin: q('sin', m.fibSin), cong: q('cong', m.congU) };
+    const n = q('nrh', m.nrhU ?? 0);
+    // (the nodules are drawn only where there are no septa: a patient with both is the cirrhosis's picture)
+    return n > 0 && f.su === 0 ? { ...f, nrh: n } : f;
+  };
 }
 export const fieldKey = (s: FieldState, look: LookId, stain: StainKind | boolean | null = null): string =>
-  `${look}|${s.su},${s.pre},${s.post},${s.sin},${s.cong}${stainOf(stain) ? `|${stainSuffix(stainOf(stain))}` : ''}`;
+  `${look}|${s.su},${s.pre},${s.post},${s.sin},${s.cong}${s.nrh ? `,n${s.nrh}` : ''}${stainOf(stain) ? `|${stainSuffix(stainOf(stain))}` : ''}`;
 export const stainOf = (s: StainKind | boolean | null): StainKind | null => (s === true ? 'trichrome' : s === false ? null : s);
 
 /** The tile is painted and then read back (getImageData, for the blur): a canvas that is read back is kept in main memory.
@@ -27,7 +35,7 @@ export const READ_BACK: CanvasRenderingContext2DSettings = { willReadFrequently:
 export interface TileCanvas { width: number; height: number; getContext(id: '2d', o?: CanvasRenderingContext2DSettings): CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null }
 /** Paints 2D's tile for a look and state into a canvas made by mk(w, h) (null in node: the tile's size is still worked out). Returns the canvas. */
 export function paintFieldTile<C extends TileCanvas>(
-  look: LookId, fs: FieldState, mk: (w: number, h: number) => C | null, R = FIELD_TILE_R, stain: StainKind | boolean | null = null,
+  look: LookId, fs: FieldState, mk: (w: number, h: number) => C | null, R = FIELD_TILE_R, stain: StainKind | boolean | null = null, sharp = false,
 ): { cv: C | null; tw: number; th: number; pixels: ImageData | null } {
   const kind = stainOf(stain), L = lookColours(look), T = kind === 'trichrome' ? triPalette(L.dark) : null, Rt = kind === 'reticulin' ? retPalette() : null;
   const Hn = kind === 'hne' ? hnePalette() : null;
@@ -46,6 +54,14 @@ export function paintFieldTile<C extends TileCanvas>(
     },
   });
   const t: { R: number; tw?: number; th?: number } = { R };
+  if (fs.nrh) {
+    // (NRH: the nodules' lattice, painted whole by field-nrh.ts, not 2D's tile)
+    t.tw = Math.round(6 * R); t.th = Math.round(2 * Math.sqrt(3) * R);
+    cv = mk(t.tw, t.th);
+    const g = cv?.getContext('2d', READ_BACK);
+    if (g) paintNrhField(g, t.tw, t.th, R, nrhPaintOf(look, kind), fs.nrh);
+    return finish(cv, t, sharp, R);
+  }
   const cell = T ? hexOf(T.cyto1) : Rt ? hexOf(Rt.cyto1) : Hn ? hexOf(Hn.cyto1) : L.text('--og-field-1') || L.text('--og-liver-1');
   // (the gap is the tile's ground, never collagen: the Trichrome's loose-collagen blue belongs to the bands, tracts and cuffs (COLa), drawn only with scar;
   // as the gap it lit every central vein and border of a healthy liver blue. Disse's pale pink, as the plate's own gap, triPlateRgb)
@@ -53,18 +69,19 @@ export function paintFieldTile<C extends TileCanvas>(
   // (the vessels wear what the lobule in focus wears under the stain: their live colours, or under silver the pale empty lumen, stainVessels; Mohammad, 1 Dec: the blue central vein)
   const V = stainVessels(kind, { cv: L.text('--vein-systemic'), pv: L.text('--vein-portal'), art: L.text('--artery'), duct: L.text('--bile-duct') });
   drawTile(t, { cell, gap, cvc: V.cv, pvc: V.pv, art: V.art, duct: V.duct, dark: L.dark, fs });
-  // 2D's quiet copy's blur (a Gaussian of neighbourBlur(R) tile pixels, wrapping round the repeat so it shows no seam)
-  const c = cv as C | null;
-  const ctx = c?.getContext('2d', READ_BACK);   // (the same context: the attributes of the first getContext call stand)
+  return finish(cv as C | null, t, sharp, R);
+}
+/** The painted tile read back: blurred as 2D's quiet copy is (blurWrapped, no seam at the repeat), or whole when `sharp`. */
+function finish<C extends TileCanvas>(cv: C | null, t: { tw?: number; th?: number }, sharp: boolean, R: number): { cv: C | null; tw: number; th: number; pixels: ImageData | null } {
+  const c = cv, ctx = c?.getContext('2d', READ_BACK);   // (the same context: the attributes of the first getContext call stand)
   let pixels: ImageData | null = null;
   if (c && ctx) {
     const img = ctx.getImageData(0, 0, c.width, c.height);
-    img.data.set(blurWrapped(img.data, c.width, c.height, neighbourBlur(R)));
-    ctx.putImageData(img, 0, 0);
+    if (!sharp) { img.data.set(blurWrapped(img.data, c.width, c.height, neighbourBlur(R))); ctx.putImageData(img, 0, 0); }
     pixels = img;
   }
   return { cv: c, tw: t.tw ?? 0, th: t.th ?? 0, pixels };
 }
 
 /** One tile ask: what the worker paints. */
-export interface FieldAsk { id: number; look: LookId; fs: FieldState; stain: StainKind | null }
+export interface FieldAsk { id: number; look: LookId; fs: FieldState; stain: StainKind | null; sharp?: boolean }

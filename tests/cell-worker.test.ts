@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Texture } from 'three';
 import { CellPlate } from '../src/scene/lobule/hepatocyte-plate.ts';
-import { CellClient, cellWorkers, MORPH_FRAMES, cellDataBuffers, cellDataSteps, cellFirstBuffers, cellMorphBuffers, type CellData, type CellReply, type CellWorkerLike } from '../src/scene/lobule/hepatocytes.ts';
+import { CellClient, cellWorkers, MORPH_FRAMES, nrhNodules, nrhShare, cellDataBuffers, cellDataSteps, cellFirstBuffers, cellMorphBuffers, type CellData, type CellReply, type CellWorkerLike } from '../src/scene/lobule/hepatocytes.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 
 const net = buildLobule();
@@ -171,4 +171,42 @@ test('the Lobule sends the cell plate\'s pictures ahead, wherever the camera is,
     for (let i = 0; i < 60; i++) lob2.update(true, 0, (now += 16.7), 1, false, 1);
     assert.ok(hep2.opacity > 0, 'faded in once they are sent');
   } finally { bindAheadRenderer(null); }
+});
+
+test('NRH: the second layout holds nodules of broad cells round the open tracts and narrow cells between, inside the seed table', () => {
+  const d: { data?: CellData } = {};
+  for (const _ of cellDataSteps(net, d, true, 'nrh')) { /* built here */ }
+  const nrh = d.data!, nods = nrhNodules(net);
+  assert.equal(nrh.kind, 'nrh'); assert.equal(nods.length, 3, 'the even tracts');
+  assert.ok(nrh.cirrhosis.seeds.length <= 1023, `${nrh.cirrhosis.seeds.length} seeds fit the id map`);
+  assert.deepEqual(nrh.healthy.seeds[5], whole.data!.healthy.seeds[5], 'the healthy layout is the same picture for both kinds');
+  const area = (pick: (s: number) => boolean): number => {
+    const a = nrh.cirrhosis.seeds.filter((s) => s.area > 0 && pick(nrhShare(nods, s.x, s.y))).map((s) => s.area).sort((p, q) => p - q);
+    return a[a.length >> 1]!;
+  };
+  assert.ok(area((u) => u > 0.95) > 1.8 * area((u) => u < 0.05), 'a nodule\'s cells are broad, the compressed ones between them narrow');
+  assert.equal(whole.data!.kind, 'cirrhosis');
+});
+
+test('NRH: the plate swaps the second layout at the healthy layout, easing the morph out and back, never in one step', () => {
+  const w = fakeWorker();
+  const plate = new CellPlate(net, 1, { value: 1 }, 0, new CellClient(() => w));
+  plate.step(4, () => 0); w.answer({ data: whole.data });
+  while (!plate.step(4, () => 0)) { /* laid */ }
+  assert.equal(plate.secondKind, 'cirrhosis');
+  const sw = { whole: 0, share: 0 }, mix = (): number => plate.mat.uniforms.uMixL!.value as number;
+  let t = 1000; plate.setState(0, 1, sw, 0, t);
+  assert.equal(mix(), 1, 'cirrhosis shown whole');
+  // the patient becomes NRH: no septa, nodules up
+  const seen: number[] = [];
+  for (let i = 0; i < 400 && (plate.secondKind as string) !== 'nrh'; i++) {
+    t += 16; plate.setState(0, 0, sw, 1, t); seen.push(mix());
+    while (!plate.stepMorph(4, () => 0) && (plate.secondKind as string) !== 'nrh') { /* the page builds the new kind in steps without a worker */ break; }
+    for (let k = 0; k < 40; k++) plate.stepMorph(1e9, () => 0);
+  }
+  assert.equal(plate.secondKind, 'nrh', 'swapped');
+  assert.ok(Math.max(...seen.slice(1).map((v, i) => Math.abs(v - seen[i]!))) < 0.05, 'no frame moved the morph by more than 5% of its range');
+  assert.ok(Math.min(...seen) <= 0.001, 'it passed through the healthy layout');
+  for (let i = 0; i < 80; i++) { t += 16; plate.setState(0, 0, sw, 1, t); }
+  assert.equal(mix(), 1, 'and NRH shows whole');
 });
