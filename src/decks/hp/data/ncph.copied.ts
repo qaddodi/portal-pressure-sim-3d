@@ -129,7 +129,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Site of resistance",
    "site": "presin",
    "title": "Why does the wedge pressure read normal?",
-   "line": "The resistance is presinusoidal, so the HVPG is {hvpg}. The portal vein itself reads {pv}, a gradient of {ppg} over the vena cava that the wedged catheter does not see.",
+   "line": "The resistance is presinusoidal, so the HVPG is {hvpg}. The portal vein reads {pv}. Over the vena cava that is a PPG of {ppg}, a gradient the wedged catheter does not see.",
    "notes": "In presinusoidal resistance the HVPG is normal or only mildly elevated and underestimates portal pressure, often by a wide margin. A normal HVPG in a patient with varices or splenomegaly points to a presinusoidal or prehepatic cause. Direct measurement is possible at TIPS, with a percutaneous transhepatic needle or with an EUS-guided needle. The gradient here is the portal vein minus the vena cava (the porto-caval gradient); the EUS-guided gradient is a different subtraction, the left portal vein minus the left hepatic vein.",
    "ask": [
     "Varices and a 17 cm spleen; Doppler shows a patent portal vein. At the transjugular hemodynamic study the HVPG is 3 mmHg. What do you do before the catheter is removed?",
