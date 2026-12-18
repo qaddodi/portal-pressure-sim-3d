@@ -50,9 +50,7 @@ const CATCH_UP_MS = 6;
 /** The wall's colours are painted in runs of this many vertices, a step each, by the background catch-up. */
 const WALL_RUN = 16_384;
 export const REACH = 200;
-/** The inlet's flat sheets stand over the lining (z, µm), and what rides in its lumen above them. */
-// (the inlet lies INLET_Z above the cut plane: its trough, wider than the sinusoid's it lies over, hides the sinusoid's own parts upstream of the junction;
-// the traffic rides in it at the sinusoid's own share of the depth)
+/** The inlet's trough lies INLET_Z (µm) above the cut plane, over the sinusoid's own parts upstream of the junction, which it hides; its traffic rides at the sinusoid's share of the depth. */
 const INLET_Z = 4;
 /** The traffic runs this far each way (µm): past the ends' blur, short of the scene's ends, so its density stays 2D's. */
 export const TRAFFIC_REACH = 150;
