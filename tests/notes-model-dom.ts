@@ -99,8 +99,8 @@ function faceOf(e: El): Face {
   return face(8.8, 12.5);
 }
 const L = (13.2 * PT), H = L / 2, T = L / 4;
-/** The scale the review is set at on its sheet and the air between its questions (notes-end.ts fitEnd: --e and --g on the sheet). */
-const endOf = (e: El): { e: number; g: number } => { const sh = e.closest('.sheet'); return { e: Number(sh?.vars['--e']) || 1, g: Number(sh?.vars['--g']) || 1 }; };
+/** The review's type is one size (e is 1); the air between its questions is --g on its sheet (notes-end.ts fitEnd). */
+const endOf = (e: El): { e: number; g: number } => { const sh = e.closest('.sheet'); return { e: 1, g: Number(sh?.vars['--g']) || 1 }; };
 /** A box's air (mm): its margins over and under it, its padding at its left, over and under it (its margins are outside its own height, as offsetHeight reads it; its padding inside). */
 type Air = [number, number, number, number, number];
 const airs = new WeakMap<El, { v: number; a: Air }>();
