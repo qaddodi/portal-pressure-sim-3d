@@ -233,7 +233,7 @@ export function LobuleCaptions() {
       last = now;
       // (a dive still waiting for the lobule's parts has set the view and shown the lobule while the camera has not left the body: the plate then projects somewhere tiny and the words were placed against that, none standing,
       //  and the empty answer was kept. Names are placed only once the camera is on its way or there: `diveHeld` is the signal that the shot they belong to has not been flown to yet)
-      const on = cel.view === 'lobule' && cel.lobule.group.visible && !cel.diveHeld;
+      const on = cel.view === 'lobule' && cel.lobule.group.visible && !cel.diveHeld && cel.fieldLock() < 0.5;   // (the wide field frame has no lobule in focus to name)
       // (four corners of a square on the plate: the dots ride the plate's own perspective, exact under a tilt, ride.ts)
       // (Off: the corners stay where they were last read. They were set to 0, so a name still fading out as the view went away was carried by a collapsed quad to the screen's corner, 700 to 1300 px in one
       //  frame at half opacity: Presinusoidal stop 7, 21 Nov audit.)

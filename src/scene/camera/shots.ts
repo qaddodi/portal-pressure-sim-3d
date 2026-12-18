@@ -34,6 +34,9 @@ export interface Shot {
    *  at the top and the foot down to this share of its height, so a room only 100 to 200 px tall draws the organ band large, not a small island. Only on a narrow room (NARROW_ROOM); the
    *  stations a slide keeps still stand inside the room (room.ts keepDistance), so a named part is never what is cut. */
   crop?: number;
+  /** 1 for the Lobule's wide field frame ('lobule:field'): the neighbours stand sharp and whole to every edge, no lobule in focus apart.
+   *  Blended with the camera's move (rig.ts fieldOf), so the dive's focus, blur and fades read the share reached (parts/dive.ts). Left out when 0. */
+  field?: number;
 }
 
 /** A point a shot keeps in its room: scene x and y, and its depth when it has one of its own. */

@@ -7,7 +7,7 @@ import { effectiveDistance } from '../camera/room.ts';
 import { type LobuleHit, bloodBeat, bloodSpeed, lobuleModel, sinusoidTargets, type BloodBeat, type LobuleLayers } from '../lobule/index.ts';
 import type { UnitId } from '../lobule/geometry.ts';
 import { LOBULE_SCALE, SIN_SCALE, sinusoidWorld } from '../lobule/frames.ts';
-import { lobuleShot } from '../lobule/shots.ts';
+import { fieldShot, lobuleShot } from '../lobule/shots.ts';
 import { shortSide } from '../sinusoid/portrait.ts';
 import { diveShare, isPortrait, restScale } from '../sinusoid/index.ts';
 import { framePoint, measureScreen } from '../sinusoid/portrait.ts';
@@ -52,9 +52,11 @@ export const divePart = scenePart<CelScene>()({
     const was = ORGAN_CUT.value.z;
     ORGAN_CUT.value.set(this.cutArr[0], this.cutArr[1], this.cutArr[2], this.cutArr[3]);
     // (held soft over a lobule the move only passes through: its neighbours never resolve on the way to the sinusoid or back, scene passHold)
-    const soft = fieldSoft(d, this.lobuleRest());
+    const lock = this.fieldLock(), soft = fieldSoft(d, this.restNow());
     this.lobule.field.setSoft(soft + this.passHold.value * (1 - soft));
-    this.lobule.field.setWide(fieldWide(d, this.lobuleRest()));   // (from afar the field reaches every edge: the liver's inside is lobules throughout the dive)
+    // (the wide field frame: the camera sits nearer 3 radii out, yet the neighbours are in focus and reach every edge, the lobule in focus gone into them: the pose's own `field` share, Shot.field)
+    this.lobule.field.setWide(Math.max(fieldWide(d, this.lobuleRest()), lock));   // (from afar the field reaches every edge: the liver's inside is lobules throughout the dive)
+    this.lobule.field.setSharp(lock);
     if (was !== this.cutArr[2] && (was > -1 || this.cutArr[2] > -1)) this.moving = true;
   },
   /** The dive's blur this frame: `band` the sinusoid's focus band (0 when it is not drawn; it fills the band's points, render.ts), `whole` the one blur over the whole screen,
@@ -64,7 +66,7 @@ export const divePart = scenePart<CelScene>()({
     const o = FOCUS_NOW;
     o.band = (this.figureView === 'sinusoid' || this.sinus.diveShareNow != null) && this.microReady ? this.micro!.sinus.focusBand(_bA, _bB, _bE0, _bE1, _bEnds) : 0;
     const d = this.rig.camera.position.distanceTo(this.livePoint);
-    o.whole = this.figureView !== 'circuit' && this.inDive() ? diveBlur(d, this.lobuleRest(), this.diveIn(), DIVE_OUT, this.passHold.value) : 0;
+    o.whole = this.figureView !== 'circuit' && this.inDive() ? diveBlur(d, this.restNow(), this.diveIn(), DIVE_OUT, this.passHold.value) : 0;
     return o;
   },
   stepPortrait(): void {
@@ -84,6 +86,19 @@ export const divePart = scenePart<CelScene>()({
     this.sinus.setScreen(m.k > 0 ? m.k : restScale(short) * this.rig.handZoom, p ? r.h : r.w, p ? s.h : s.w, m.k > 0 ? m.centreUm : 0);
   },
   get isPortrait(): boolean { return this.portrait; },
+  /** The wide field frame's share the pose has reached (Shot.field, 0 to 1): the camera's move blends it with the shot. */
+  fieldLock(): number { return this.figureView === 'lobule' || this.hideLeftBehind ? this.rig.pose.shot.field ?? 0 : 0; },
+  /** Where the field frame lands in this room (the camera's distance at rest there), kept like lobuleRest. */
+  fieldRest(): number {
+    const r = this.rig.fitRoom, key = `${r.w}x${r.h}x${this.height}x${this.width}`;
+    if (key !== this.fieldRestKey) { this.fieldRestKey = key; this.fieldRestD = effectiveDistance(fieldShot(), r, this.height, this.width); }
+    return this.fieldRestD;
+  },
+  /** The distance the dive's focus, blur and body fades are measured against: the lobule's framing, geometrically toward the field frame's by the lock, so the wide frame reads as landed. */
+  restNow(): number {
+    const lock = this.fieldLock(), a = this.lobuleRest();
+    return lock <= 0 ? a : a * Math.pow(this.fieldRest() / a, Math.min(1, lock));
+  },
   lobuleRest(): number {
     const r = this.rig.fitRoom, key = `${r.w}x${r.h}x${this.height}x${this.width}`;
     if (key !== this.restKey) { this.restKey = key; this.restD = effectiveDistance(lobuleShot('lobule'), r, this.height, this.width); }
@@ -91,7 +106,7 @@ export const divePart = scenePart<CelScene>()({
   },
   /** Where the body is gone: before the camera reaches the figure's front on its way to the lobule (so it never flies through anything drawn), and never nearer than twice the
    *  distance the lobule lands at in this room or DIVE_IN, so the body is always gone on landing, whatever the screen. */
-  diveIn(): number { return Math.max(DIVE_IN, 2 * this.lobuleRest(), this.frontAt()); },
+  diveIn(): number { return Math.max(DIVE_IN, 2 * this.restNow(), this.frontAt()); },
   /** The camera's distance from the lobule's place when it reaches the figure's front plane (FIGURE_FRONT_Z), along the line it comes in on now, with FRONT_MARGIN. */
   frontAt(): number {
     const c = this.rig.camera.position, l = this.livePoint, d = c.distanceTo(l);

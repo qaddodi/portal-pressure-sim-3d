@@ -315,6 +315,9 @@ export class CelScene {
   /** The distance the camera sits at with the whole lobule framed in the room it has (kept per room size). */
   restKey = '';
   restD = 0.1;
+  /** The same for the wide field frame (parts/dive.ts fieldRest). */
+  fieldRestKey = '';
+  fieldRestD = 0.3;
   readonly divePt = new Vector3();
   readonly cutArr: [number, number, number, number] = [0, 0, -1, 1];
 
