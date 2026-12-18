@@ -9,6 +9,7 @@ import { NUMBERS } from './cath.ts';
 import { restyle } from './roll.ts';
 import { makeTag, words, fade, place, size, show, opacity, TagLead, type Tag } from './tag-dom.ts';
 import { boxLeader } from './tag-lead.ts';
+import { notesNames } from './notes-names.ts';
 
 const NS = 'http://www.w3.org/2000/svg';
 const px = (n: number) => Math.round(n * 100) / 100;
@@ -51,6 +52,9 @@ export function buildCath(parent: HTMLElement): CathDom {
     words(c, d.reading);   // (before the size: a crossing starts from the tag as it stood; a tag coming in takes its words with none)
     size(c, d.w, d.h);
     place(c, d.x, d.y + d.rise);
+    // (on paper the reading carries the point it was taken at, so the notes can lead it there from clear paper: LabelLayer notesTags)
+    const at = notesNames.on ? `${px(d.to[0] - d.x)} ${px(d.to[1] - d.y - d.rise)}` : null;
+    if (c.root.getAttribute('data-anchor') !== at) { if (at) c.root.setAttribute('data-anchor', at); else c.root.removeAttribute('data-anchor'); }
     fade(c, d.alpha);
     // the leader runs from the words' nearest edge to the point the reading was taken at, a dot on the point; it rises and fades with the tag
     const seg = boxLeader({ x: d.x, y: d.y + d.rise, w: d.w, h: d.h }, { x: d.to[0], y: d.to[1] });

@@ -17,6 +17,7 @@ import { buildCath } from '../src/scene/labels/cath-dom.ts';
 import { FigureCards, type CardDeps, type FigCard } from '../src/scene/labels/figure-cards.ts';
 import { painted, makeTag, words, fade, type Tag } from '../src/scene/labels/tag-dom.ts';
 import { comeIn, restyle } from '../src/scene/labels/roll.ts';
+import { notesNames } from '../src/scene/labels/notes-names.ts';
 
 // ── a DOM that knows Web Animations ──
 type Key = { opacity?: number; offset?: number };
@@ -232,4 +233,16 @@ test('source: nothing hands a tag\'s change of words the opacity it is about to 
   assert.match(roll, /export function comeIn/);
   // every restyle of the figure's cards and the stack is judged by what was painted before this frame: `a` and `r.a` are what it is about to paint
   for (const m of (cath + fig).matchAll(/restyle\([\s\S]*?\},\s*([^,;]+?)\);/g)) assert.doesNotMatch(m[1]!, /^(a|r\.a|s\.lead \* s\.alpha)$/, `restyle judged by the opacity about to be written: ${m[0].slice(-60)}`);
+});
+
+test('on paper the catheter and EUS reading tags carry the point they were taken at (data-anchor), so the notes can lead them off a vessel; on screen they carry none (18 Dec 2026, notes review item 7)', () => {
+  const c = rig();
+  c.show.solve(base);
+  run(c, 20);
+  const f = pillEl(c.layer, 'f');
+  assert.equal(f.getAttribute('data-anchor'), null, 'the app is as it was');
+  notesNames.on = true;
+  try { run(c, 2); assert.match(f.getAttribute('data-anchor') ?? '', /^-?[\d.]+ -?[\d.]+$/, 'on paper: the point from the box corner'); } finally { notesNames.on = false; }
+  run(c, 2);
+  assert.equal(f.getAttribute('data-anchor'), null, 'taken off when the walk ends');
 });
