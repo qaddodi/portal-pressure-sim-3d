@@ -30,8 +30,7 @@ import { LOBULE_R } from '../lobule/shots.ts';
 const LOBULE_R_GL = LOBULE_R.toFixed(4);
 /** The lobule's part in the toon and ink vertex shaders (on \`p\`, after the hug): its place on the regular plate for the unit's clip, then the Voronoi lobule's warp. */
 const WARP_VS_DECL = /* glsl */ `#ifdef TRACT
-// (a part of six mouths, one a portal tract: tract = (the mouth's centre in the part's own units, its tract index), uTract = each tract's scale; a mouth narrows about its own centre, before the hug and the warp,
-//  and one that has closed (under 3 % of its radius) sinks under the ground, no dot of line left)
+// (tract: a mouth's centre and tract index; uTract: each tract's scale, applied about the centre before the hug and warp)
 attribute vec3 tract;
 uniform float uTract[6];
 #endif
@@ -670,7 +669,6 @@ export interface MicroOptions {
   /** The Reticulin stain's shared uniforms (the Lobule's, retUniforms()) and what this part is under it: a channel (a pale lumen lined by the cords' pink and the black line), a
    *  wall (a pale lumen in a black hull) or a cord's own canal (the bile canaliculi: the cords' pink). None: never stained. */
   /** `tissue`: a wall's tissue under the stain (trichrome.ts WALL_TISSUE): a thin vein's line (default), the arteriole's muscle coat, the ductule's epithelium. */
-  /** `fill`: a wall disc that IS its tissue under the stain (a thickened portal venule wall, lobule3d.ts mouthPvM/F): its fill wears the tissue's colour where a vessel's is the pale lumen, and its line stays the thin vein's. */
   ret?: { u: RetUniforms; mode: 'channel' | 'wall' | 'cord'; tissue?: WallTissue; fill?: 'muscle' | 'fibre' };
 }
 /** The Reticulin stain's uniforms, shared by every part of the Lobule (MICRO_FS uRet). */
@@ -681,7 +679,8 @@ export interface RetUniforms { uRet: { value: number }; uRetLumen: { value: Colo
   /** What lies behind a channel (cel3d.ts (RET_BEHIND_GLSL)): the plate's strands, shared by reference with the plate's own shader. */
   behind: BehindUniforms }
 export const retUniforms = (): RetUniforms => ({ uRet: { value: 0 }, uRetLumen: { value: new Color() }, uRetCyto: { value: new Color() }, uRetFibre: { value: new Color() },
-  uRetW: { value: 1 }, uRetLine: { value: 0 }, hullCyto: new Color(), hullWall: new Color(), hullMuscle: new Color(), hullDuct: new Color(), ductNuc: new Color(), hullFibre: new Color(), behind: behindUniforms() });
+  uRetW: { value: 1 }, uRetLine: { value: 0 }, hullCyto: new Color(), hullWall: new Color(), hullMuscle: new Color(), hullDuct: new Color(), ductNuc: new Color(),
+  hullFibre: new Color(), behind: behindUniforms() });
 /** The strands' uniforms of a part that is never stained: nothing behind it (one set, read by no part's stain). */
 const NO_BEHIND = behindUniforms();
 
@@ -704,7 +703,10 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
   const haze = o.haze ?? hazeUniforms();
   const toon = new ShaderMaterial({ name: 'micro toon',
     vertexShader: MICRO_VS, fragmentShader: MICRO_FS, vertexColors: !!o.vertexColors,
-    defines: { ...(o.warp ? { WARP: '' } : {}), ...(o.flow ? { FLOW: '' } : {}), ...(o.gaps && !o.holes ? { GAPS: '' } : {}), ...(o.gaps && o.holes ? { HOLES: '' } : {}), ...(o.rimUV ? { RIM_UV: '' } : {}), ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), ...(o.swell ? { SWELL: '' } : {}), ...(o.hug ? { HUG: '' } : {}), ...(o.tract ? { TRACT: '' } : {}),
+    defines: { ...(o.warp ? { WARP: '' } : {}), ...(o.flow ? { FLOW: '' } : {}), ...(o.gaps && !o.holes ? { GAPS: '' } : {}), ...(o.gaps && o.holes ? { HOLES: '' } : {}), 
+      ...(o.rimUV ? { RIM_UV: '' } : {}), 
+      ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), 
+      ...(o.swell ? { SWELL: '' } : {}), ...(o.hug ? { HUG: '' } : {}), ...(o.tract ? { TRACT: '' } : {}),
       ...(o.lumen ? { LUMEN: '' } : {}) },
     uniforms: {
       uTract: o.tract ?? { value: [1, 1, 1, 1, 1, 1] },
@@ -719,7 +721,9 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
       // (every toon carries the gaps' uniforms too, a blank texture and no slots where it has none, so a program read without GAPS still finds each one)
       uGaps: { value: o.gaps?.tex ?? NO_GAPS }, uGapX: { value: o.gaps?.x ?? new Vector4(0, 0, 0, 0) }, uHoleP: { value: new Vector2(o.holes?.s ?? 0, o.holes?.dx ?? 0) },
       // (every toon carries the stain's uniforms, at 0 where it has none)
-      uRet: o.ret?.u.uRet ?? { value: 0 }, uRetCh: { value: o.ret ? { wall: 0, channel: 1, cord: 2 }[o.ret.mode] : 0 }, uRetLumen: o.ret?.fill ? { value: o.ret.fill === 'muscle' ? o.ret.u.hullMuscle : o.ret.u.hullFibre } : o.ret?.u.uRetLumen ?? { value: new Color() },
+      uRet: o.ret?.u.uRet ?? { value: 0 },
+        uRetCh: { value: o.ret ? { wall: 0, channel: 1, cord: 2 }[o.ret.mode] : 0 },
+        uRetLumen: o.ret?.fill ? { value: o.ret.fill === 'muscle' ? o.ret.u.hullMuscle : o.ret.u.hullFibre } : o.ret?.u.uRetLumen ?? { value: new Color() },
         uRetCyto: o.ret?.u.uRetCyto ?? { value: new Color() },
       uRetFibre: o.ret?.u.uRetFibre ?? { value: new Color() }, uRetW: o.ret?.u.uRetW ?? { value: 1 },
       uRetLine: o.ret?.u.uRetLine ?? { value: 0 },
@@ -728,8 +732,15 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
     side: o.doubleSide ? 2 : FrontSide, transparent: !!o.transparent, depthWrite: !o.transparent, ...PREMULT_OVER,   // (the fragment writes c * opacity, opacity: materials/premult.ts)
   });
   const ink = o.ink === null ? null : new ShaderMaterial({ name: 'micro ink',
-    vertexShader: MICRO_INK_VS, fragmentShader: MICRO_INK_FS, vertexColors: !!o.vertexColors, defines: { ...(o.warp ? { WARP: '' } : {}), ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), ...(o.swell ? { SWELL: '' } : {}), ...(o.inkR ? { INKR: '' } : {}), ...(o.hug ? { HUG: '' } : {}), ...(o.tract ? { TRACT: '' } : {}) },
-    uniforms: { uTract: toon.uniforms.uTract!, uSwell: toon.uniforms.uSwell!, uHug: toon.uniforms.uHug!, uHugGap: toon.uniforms.uHugGap!, uShape: toon.uniforms.uShape!, color: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, opacity: toon.uniforms.opacity!, tint: toon.uniforms.tint!, inflate: toon.uniforms.inflate!, uHole: toon.uniforms.uHole!, uOwn: { value: 0 }, px: { value: Math.max(MIN_LINE, o.px ?? CEL_STYLE.MICRO.LINE) }, res, fade, uHaze: haze.uHaze, uHazeCol: haze.uHazeCol,
+    vertexShader: MICRO_INK_VS, fragmentShader: MICRO_INK_FS, vertexColors: !!o.vertexColors, 
+      defines: { ...(o.warp ? { WARP: '' } : {}), ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}),
+        ...(o.swell ? { SWELL: '' } : {}), ...(o.inkR ? { INKR: '' } : {}), ...(o.hug ? { HUG: '' } : {}), ...(o.tract ? { TRACT: '' } : {}) },
+    uniforms: { uTract: toon.uniforms.uTract!, uSwell: toon.uniforms.uSwell!,
+      uHug: toon.uniforms.uHug!, uHugGap: toon.uniforms.uHugGap!,
+      uShape: toon.uniforms.uShape!,
+      color: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, opacity: toon.uniforms.opacity!, tint: toon.uniforms.tint!, inflate: toon.uniforms.inflate!,
+      uHole: toon.uniforms.uHole!, uOwn: { value: 0 },
+      px: { value: Math.max(MIN_LINE, o.px ?? CEL_STYLE.MICRO.LINE) }, res, fade, uHaze: haze.uHaze, uHazeCol: haze.uHazeCol,
       uRet: o.ret?.u.uRet ?? { value: 0 },
       uRetHull: { value: !o.ret ? new Color() : o.ret.mode !== 'wall' ? o.ret.u.hullCyto
         : o.ret.tissue === 'muscle' ? o.ret.u.hullMuscle : o.ret.tissue === 'duct' ? o.ret.u.hullDuct : o.ret.tissue === 'fibre' ? o.ret.u.hullFibre : o.ret.u.hullWall },

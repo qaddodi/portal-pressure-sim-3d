@@ -359,7 +359,7 @@ export class Lobule3D {
   private readonly duct: MicroPart;
   private readonly bile: MicroPart;
   private readonly mouthPv: MicroPart;
-  /** The thickened wall of a portal venule in PSVD (lobule/tract-venule.ts): one part for the tracts whose wall is smooth muscle, one for the collagen ones, each a disc at the venule's rest radius under the lumen's (mouthPv, narrowed live). */
+  /** PSVD's thickened venule walls (tract-venule.ts): a disc at the rest radius per muscle tract and per collagen tract, under the live lumen. */
   private readonly mouthPvM: MicroPart;
   private readonly mouthPvF: MicroPart;
   private readonly pvLumen = { value: [1, 1, 1, 1, 1, 1] as number[] };
@@ -492,7 +492,8 @@ export class Lobule3D {
     if (this.hep) { this.hep.mesh.renderOrder = ORDER.lobuleCellPlate; this.group.add(this.hep.mesh); }
     // draw order: the ground and the tiles, then the marks over them, then every vessel (depth-tested against the tiles)
     this.ground.renderOrder = ORDER.lobuleGround; this.cells.renderOrder = ORDER.lobuleCells; this.nuclei.renderOrder = ORDER.lobuleCells;
-    const vessels = [this.sin.s0, this.sin.s1, this.sin.s2, this.sin.an, this.inlets, this.twigs, this.lt, this.duct, this.bile, this.mouthPvF, this.mouthPvM, this.mouthPv, this.mouthHa, this.mouthBd, this.mouthLv, this.mouthCv];
+    const vessels = [this.sin.s0, this.sin.s1, this.sin.s2, this.sin.an, this.inlets, this.twigs, this.lt, this.duct, this.bile,
+      this.mouthPvF, this.mouthPvM, this.mouthPv, this.mouthHa, this.mouthBd, this.mouthLv, this.mouthCv];
     // (the flat view's field of neighbour lobules is see-through and so draws after every solid part; the marks, drawn among the solids, were painted over by it outside the hexagon, which
     // cut the periportal scar off at the edge: Mohammad 20 Nov "it's clipped like at the hexagon". The marks and the vessels draw in the see-through list after the field instead, the vessels
     // still writing and testing depth, opaque as before)
@@ -661,7 +662,7 @@ export class Lobule3D {
     // the central vein opens and narrows with congestion and its collagen (the flat view's radius)
     const kcv = f.cvRadiusNow / DISC_R.cv;
     this.mouthCv.group.scale.set(kcv, kcv, 1);
-    // the portal venules narrow inside their kept outer wall, each tract by its own state (lobule/tract-venule.ts): the lumen's mouth shrinks about its centre on the GPU, the thickened wall's disc grows from it
+    // each portal venule narrows inside its kept outer wall by its tract's own state (tract-venule.ts), on the GPU
     tractScales(f.cur.psvdU, this.pvLumen.value, { muscle: this.pvMuscle.value, fibre: this.pvFibre.value });
     // (the sinusoids end in the central vein's pool as one surface: nothing of a sinusoid, its shade or its line, is drawn inside the pool's rim, Mohammad 20 Nov 2026: "I hate that the vessels look
     //  like they have shadows inside the central vein"; congestion swells them over the pool's top, which is what showed. The vessels' own rule, a child's line masked inside its parent.)
@@ -767,7 +768,8 @@ export class Lobule3D {
     // the hepatocytes keep the tissue's casing; every vessel (sinusoids, inlets, twigs, lymphatics, canaliculi, the tract's mouths, the central vein) the Anatomy's dark line of its own colour
     this.cells.setInk(ink);
     const cas = CASING[look].rgb.map((v) => v / 255);
-    for (const p of [this.sin.s0, this.sin.s1, this.sin.s2, this.sin.an, this.twigs, this.lt, this.duct, this.bile, this.mouthCv, this.mouthLv, this.mouthPv, this.mouthPvM, this.mouthPvF, this.inlets, this.mouthHa, this.mouthBd]) p.setVesselInk(cas);
+    for (const p of [this.sin.s0, this.sin.s1, this.sin.s2, this.sin.an, this.twigs, this.lt, this.duct, this.bile, this.mouthCv, this.mouthLv, this.mouthPv,
+      this.mouthPvM, this.mouthPvF, this.inlets, this.mouthHa, this.mouthBd]) p.setVesselInk(cas);
     // the parts of one tone (the lens does not colour them, as in 2D)
     const tone = (k: string) => hexToRgb01((P as Record<string, string>)[k]!);
     // (the arterioles' tone is their vertices' now, segment 'art' of the lens's ink: the artery's own under every lens, the hepatic artery's blood under the stream lenses)
@@ -1186,7 +1188,8 @@ export class Lobule3D {
       const mid = mixByStain(w, { hne: midOf(H.cyto1, H.cyto3), trichrome: midOf(T.cyto1, T.cyto3), reticulin: midOf(R.cyto1, R.cyto3) });
       const wt = wallTissueRgb(w);
       this.retU.uRetCyto.value.setRGB(...mid, LinearSRGBColorSpace); this.retU.hullCyto.setRGB(...mid, LinearSRGBColorSpace); this.retU.hullWall.setRGB(...wt.vein, LinearSRGBColorSpace);
-      this.retU.hullMuscle.setRGB(...wt.muscle, LinearSRGBColorSpace); this.retU.hullFibre.setRGB(...wt.fibre, LinearSRGBColorSpace); this.retU.hullDuct.setRGB(...wt.duct, LinearSRGBColorSpace); this.retU.ductNuc.setRGB(...wt.nucleus, LinearSRGBColorSpace);
+      this.retU.hullMuscle.setRGB(...wt.muscle, LinearSRGBColorSpace); this.retU.hullFibre.setRGB(...wt.fibre, LinearSRGBColorSpace);
+      this.retU.hullDuct.setRGB(...wt.duct, LinearSRGBColorSpace); this.retU.ductNuc.setRGB(...wt.nucleus, LinearSRGBColorSpace);
     }
     return this.stainShown !== goal || this.triK !== (goal ? 1 : 0) || this.retU.uRetW.value !== wGoal || (goal !== null && this.strandStain !== goal);
   }
@@ -1925,11 +1928,18 @@ export class Lobule3D {
   /** Vertex count of everything this scene draws (tests and the budget). */
   get vertexCount(): number {
     let n = 0;
-    for (const p of [this.ground, this.cells, this.nuclei, this.sin.s0, this.sin.s1, this.sin.s2, this.sin.an, this.inlets, this.twigs, this.lt, this.duct, this.bile, this.mouthPv, this.mouthPvM, this.mouthPvF, this.mouthHa, this.mouthBd, this.mouthLv, this.mouthCv, this.cvScar]) n += p.geometry.getAttribute('position')?.count ?? 0;
+    for (const p of [this.ground, this.cells, this.nuclei, this.sin.s0, this.sin.s1, this.sin.s2, this.sin.an, this.inlets, this.twigs, this.lt, this.duct,
+      this.bile, this.mouthPv, this.mouthPvM, this.mouthPvF,
+      this.mouthHa, this.mouthBd, this.mouthLv, this.mouthCv, this.cvScar]) n += p.geometry.getAttribute('position')?.count ?? 0;
     return n;
   }
   /** The parts (tests). */
-  get partsForTest(): MicroPart[] { return [this.ground, this.cells, this.nuclei, this.sin.s0, this.sin.s1, this.sin.s2, this.sin.an, this.inlets, this.twigs, this.lt, this.duct, this.bile, this.mouthPv, this.mouthPvM, this.mouthPvF, this.mouthHa, this.mouthBd, this.mouthLv, this.mouthCv, this.cvScar]; }
+  // (the two PSVD walls come last: tests name the parts above by their place)
+  get partsForTest(): MicroPart[] {
+    return [this.ground, this.cells, this.nuclei, this.sin.s0, this.sin.s1, this.sin.s2, this.sin.an, this.inlets, this.twigs, this.lt, this.duct, this.bile,
+      this.mouthPv, this.mouthHa, this.mouthBd, this.mouthLv, this.mouthCv, this.cvScar,
+      this.mouthPvM, this.mouthPvF];
+  }
   /** The height (local units) of the tallest blood-vessel tube standing within the dive's view of the lobule (the sinusoid's own station, rho 0.3 to 0.6): its axis at OVER_Z and its radius as drawn now, congestion's
    *  widening included. The sinusoid scene stands over this (sinusoid3d.ts lift), so no lobule tube ever pokes through its ground while the two cross (23 Nov, the dive's flash). */
   diveTopZ(): number {

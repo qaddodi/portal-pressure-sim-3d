@@ -1,8 +1,5 @@
-// The portal venule of each of the lobule's six tracts in porto-sinusoidal vascular disease (psvd): the one place that says what each tract's venule is, from the setting `psvdU` (0..1, model.ts tissueOf).
-// PSVD is patchy (EASL 2026 and Guido 2019 read the venule's loss tract by tract; the engine has one resistance for the whole lobe): about four of the six tracts are abnormal, at least one is spared,
-// one has no lumen at all (the arteriole and the duct are still there) and the muscular wall is its own finding, in some narrowed tracts and not in others. A drawing choice, not a measured
-// pattern: which tract is which is fixed (a stable id per tract, 0 to 5 = the corner's index in geometry.ts), so the same patient draws the same lobule every time, and the framed tract
-// (captions.ts framedTriad, 3) is a narrowed one, so a slide that frames "the tract" frames the disease. Nothing here reads a pressure and nothing feeds the solver.
+// Each lobule tract's portal venule in PSVD from `psvdU` (model.ts tissueOf): patchy, a stable id per corner, one spared pair, one obliterated; a drawing choice, nothing reaches the solver.
+// The framed tract (captions.ts framedTriad, 3) is a narrowed muscular one, so a slide that frames "the tract" frames the disease.
 import { clamp } from '../../shared/num.ts';
 
 export const N_TRACTS = 6;

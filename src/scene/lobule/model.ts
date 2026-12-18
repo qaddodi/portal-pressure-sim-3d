@@ -65,7 +65,7 @@ export interface LobuleModel {
   lyOver?: number;
   /** cirrhosis 0..1 and what the lobule makes of it (all 0..1) */
   s: number; cong: number; fibSin: number; fibPre: number; fibPost: number; congU: number; shuntU: number; septU: number; act: number;
-  /** the portal venule disease and the nodular regenerative change, 0..1 (the engine's `params.psvd` and `params.nrh`, read in tissueOf and nowhere else): the venule's lumen, wall and per-tract states follow psvdU, the nodules nrhU */
+  /** `params.psvd` and `params.nrh`, 0..1, read in tissueOf only: the venules follow psvdU, the nodules nrhU */
   psvdU?: number; nrhU?: number;
   /** the patient's hematocrit now (the engine's `metrics.blood.hct`: the anemia of liver disease, a bleed and what was given back included); absent, a healthy patient's */
   hct?: number;

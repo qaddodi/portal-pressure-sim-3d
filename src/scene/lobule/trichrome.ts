@@ -183,7 +183,8 @@ export function hnePlateRgb(): { col: V3; dis: V3; gap: V3 } {
 export type WallTissue = 'vein' | 'muscle' | 'duct' | 'fibre';
 /** Each wall's width under the stain as a share of its mouth's radius (k; 0: the part's own thin line), so it scales with the vessel, and the nuclei round a ductule's mouth (dots; 0: none).
  *  The arteriole's coat at 0.45 of its radius (0.8 read as a flat crimson disc, Mohammad 2 Dec: "needs a bit of work"); a ductule's cuboidal cells about half its radius. */
-export const WALL_TISSUE: Record<WallTissue, { k: number; dots: number }> = { vein: { k: 0, dots: 0 }, muscle: { k: 0.45, dots: 0 }, duct: { k: 0.5, dots: 7 }, fibre: { k: 0.45, dots: 0 } };   // (fibre: the portal venule's thickened collagen wall in PSVD, a plain coat in the stain's collagen colour)
+export const WALL_TISSUE: Record<WallTissue, { k: number; dots: number }> = { vein: { k: 0, dots: 0 }, muscle: { k: 0.45, dots: 0 }, duct: { k: 0.5, dots: 7 },
+  fibre: { k: 0.45, dots: 0 } };
 /** The most mouths of one kind the shader looks for a ductule's centre among. */
 export const RET_CEN_MAX = 8;
 
@@ -197,7 +198,8 @@ export const WALL_TISSUE_HEX: Record<StainKind, { muscle: string; duct: string; 
 const K: readonly StainKind[] = ['hne', 'trichrome', 'reticulin'];
 const per = (f: (k: StainKind) => [number, number, number]) => Object.fromEntries(K.map((k) => [k, f(k)])) as Record<StainKind, [number, number, number]>;
 /** The walls' colours for the stains on screen (their shares, stainWeights): a vein's dark line (trichrome.ts WALL_INK), the muscle coat, the ductule's cells and nuclei. */
-export function wallTissueRgb(w: StainWeights): { vein: [number, number, number]; muscle: [number, number, number]; duct: [number, number, number]; nucleus: [number, number, number]; fibre: [number, number, number] } {
+type Rgb3 = [number, number, number];
+export function wallTissueRgb(w: StainWeights): { vein: Rgb3; muscle: Rgb3; duct: Rgb3; nucleus: Rgb3; fibre: Rgb3 } {
   return {
     vein: mixByStain(w, per(wallInkRgb)), muscle: mixByStain(w, per((k) => hex(WALL_TISSUE_HEX[k].muscle))),
     duct: mixByStain(w, per((k) => hex(WALL_TISSUE_HEX[k].duct))), nucleus: mixByStain(w, per((k) => hex(WALL_TISSUE_HEX[k].nucleus))),

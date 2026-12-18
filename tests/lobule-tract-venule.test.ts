@@ -1,5 +1,5 @@
-// The portal venule of each tract in porto-sinusoidal vascular disease (lobule/tract-venule.ts): the per-tract states, the one place the setting is read (tissueOf), and the 3D lobule's parts
-// that draw them (a lumen narrowed about its own centre on the GPU, a muscle wall and a collagen wall at the kept outer contour). The stains and the zoom never reach the solver: nothing here reads one.
+// new-feature: src/scene/lobule/tract-venule.ts
+// The per-tract states, the one place the setting is read, and the 3D parts that draw them; no stain or zoom reaches the solver.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ShaderMaterial } from 'three';
