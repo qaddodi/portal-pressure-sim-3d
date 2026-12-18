@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { Engine } from '../src/engine/hales/portal/engine.js';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
 import { handRest } from '../src/engine/rest.ts';
@@ -38,4 +39,13 @@ test('a worker start from the baked rest runs no step of the 40 s, and answers h
 test('the baked rest is the pinned engine\'s live run, to the last digit (through JSON)', async () => {
   const live = await import(new URL('../src/engine/hales/portal/bedside-rest.js', import.meta.url).href + '?live') as { bedsideRestData(): unknown };
   assert.deepStrictEqual(baked, JSON.parse(JSON.stringify(live.bedsideRestData())), 'src/engine/rest-baked.json is not the live rest: run `npm run repin` (or `node scripts/gen-rest.mjs`) and commit it');
+});
+
+test('a patient restored from a snapshot lives days in a worker that started from the bake (the kidney references the 40 s run made: Budd-Chiari slider, 18 Dec)', () => {
+  // (a process of its own: any other load of a patient builds the references too)
+  const code = `import { handRest } from ${JSON.stringify(new URL('../src/engine/rest.ts', import.meta.url).href)};
+    import { Engine } from ${JSON.stringify(new URL('../src/engine/hales/portal/engine.js', import.meta.url).href)};
+    handRest(); const e = new Engine(); e.restore(JSON.parse(process.argv[1]));
+    const g = e.advanceDaySteps(1, { noRupture: true, silent: true }); for (let n = g.next(); !n.done; n = g.next());`;
+  execFileSync(process.execPath, ['--experimental-strip-types', '--input-type=module', '-e', code, JSON.stringify(baked.snap)], { stdio: 'pipe', maxBuffer: 1 << 26 });
 });
