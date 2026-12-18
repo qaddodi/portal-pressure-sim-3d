@@ -163,8 +163,8 @@ const deep = (a: RGB, k = 0.48): [number, number, number] => mul3(a, k);
 interface Flat {
   cur: { por: number; col: number; bm: number; mv: number; act: number; lum: number; pinch: number; v: number; filt: number; prot: number; hct: number };
   pal: { palette(dark: boolean): Record<string, unknown> };
-  /** Resolves the look's tokens now (SinusoidView.warmTokens). */
-  warmTokens(): void;
+  /** Resolves the look's tokens a step at a time (SinusoidView.warmTokens); true while some are left. */
+  warmTokens(): boolean;
   traffic: { pts: Float32Array; readonly flowX: number; readonly lymX: number };
   geo: { xs: number; xk: number; pores: Pore[][] };
   g: { halfW(x: number): number; disseW(x: number): number; wallIn(x: number): number; hepIn(x: number): number };
@@ -467,9 +467,10 @@ export class Sinusoid3D {
       this.builtKey = key; this.tailKey = tailKey(S); this.tailGen = this.tailSteps(); this.kupT = Number.NaN; this.gapKey = -1;
       // (the look's tokens, then the palette, each read alone, a step of its own: the first read of a look resolves every token of it (ui/charts/palette.ts paletteOf), 3 to 3.6 ms in node,
       //  and the palette's own colours from them 0.6 ms; together with the tail's first part they were a 4 to 5 ms step in the step walk)
-      this.caughtUp = 'look tokens'; this.flat.warmTokens(); this.palDue = true; return false;
+      this.caughtUp = 'look tokens'; this.tokensDue = this.flat.warmTokens(); this.palDue = true; return false;
     }
     else if (tailKey(S) !== this.tailKey) { this.tailKey = tailKey(S); this.tailGen = this.tailSteps(); }
+    if (this.tokensDue) { this.caughtUp = 'look tokens'; this.tokensDue = this.flat.warmTokens(); return false; }
     if (this.palDue) { this.palDue = false; this.caughtUp = 'palette'; this.palOf(dark); return false; }
     this.caughtUp = 'stellate cell and collagen';
     if (this.tailGen) { if (this.tailGen.next().done) this.tailGen = null; return false; }   // (the tail a part a step)
@@ -494,6 +495,7 @@ export class Sinusoid3D {
   }
   /** Whether the catch-up's next step reads the palette (after the look's tokens). */
   private palDue = false;
+  private tokensDue = false;
   /** What the last catchUpStep built (the background slot's label). */
   caughtUp = '';
 

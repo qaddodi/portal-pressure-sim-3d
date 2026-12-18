@@ -126,6 +126,8 @@ export interface BendLimit {
   settle?: number;
   /** limitBendSteps: the passes in one step (default: the whole relaxation is one step) */
   yieldEvery?: number;
+  /** limitBendSteps: a step also ends once it has run this many milliseconds (checked between passes): a pass costs what its route's length and lumen lookups make it, from a fraction of a millisecond to several, so a count of passes cannot hold a step to a time */
+  yieldMs?: number;
 }
 
 /** Passes `limitBend` has made (tests count the work a path takes). */
@@ -151,8 +153,9 @@ export function* limitBendSteps(pts: readonly V3[], o: BendLimit): Generator<voi
   const h = o.window ?? bendWindow(pts, o.minR);
   const room = (i: number): number => (o.room == null ? Infinity : typeof o.room === 'number' ? o.room : o.room[i] ?? Infinity);
   const lo = pin ? 1 : 0, hi = pin ? n - 1 : n;
+  let stepAt = o.yieldMs ? performance.now() : 0;
   for (let pass = 0; pass < passes; pass++) {
-    if (o.yieldEvery && pass > 0 && pass % o.yieldEvery === 0) yield;
+    if (pass > 0 && ((o.yieldEvery && pass % o.yieldEvery === 0) || (o.yieldMs && performance.now() - stepAt >= o.yieldMs))) { yield; if (o.yieldMs) stepAt = performance.now(); }
     bendPasses.n++;
     const cum = arcOf(P), r = bendRadii(P, h, cum);
     let worst = Infinity;

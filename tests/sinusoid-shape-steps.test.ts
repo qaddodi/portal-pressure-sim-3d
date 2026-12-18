@@ -37,7 +37,9 @@ test('the catch-up lays the wall\'s colours and the pores a run a step, and its 
   const seen: string[] = [];
   for (let i = 0; i < 200 && !sin.catchUpStep(); i++) seen.push(sin.caughtUp);
   const count = (w: string) => seen.filter((s) => s === w).length;
-  assert.deepEqual(seen.slice(0, 2), ['look tokens', 'palette']);
+  // (the tokens in parts, 18 Dec: the first read of a look was 5 ms cold; then the palette alone)
+  const firstPal = seen.indexOf('palette');
+  assert.ok(firstPal >= 1 && seen.slice(0, firstPal).every((w) => w === 'look tokens'), `the look's tokens first, in steps of their own, then the palette: ${seen.slice(0, 8).join(', ')}`);
   assert.ok(count('stellate cell and collagen') >= 5, `the tail in parts (${count('stellate cell and collagen')})`);
   assert.ok(count('wall colours') >= 3, `the wall in runs (${count('wall colours')})`);
   assert.ok(count('pores') >= 8, `the pores in parts (${count('pores')})`);

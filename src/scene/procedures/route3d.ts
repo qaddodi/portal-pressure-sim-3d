@@ -15,8 +15,8 @@ import { liveWidest, liveShapeVersion } from '../vessels/live-shape.ts';
 import { DEVICE_BEND_RADII, limitBend, limitBendSteps, type V3 } from '../devices/bend-path.ts';
 import { nearBound, nearestSeg, segRuns, type SegRuns } from './segment-near.ts';
 
-/** limitBend's passes in one prepare step (about 1 ms in node). */
-const PREPARE_PASSES = 20;
+/** The longest a prepare step of the narrowed path runs (ms, checked between passes; a count of passes was 1 ms on the TIPS route and 6 to 13 ms on the BATO's: nightly 18 Dec). */
+const PREPARE_STEP_MS = 1.5;
 
 // (one map per join mode, read by id: no key string is built per lookup, as these are asked for every sample of every pass of a live catheter path)
 const linesBy = { true: new Map<string, SegRuns>(), false: new Map<string, SegRuns>() };
@@ -420,7 +420,7 @@ export function route3d(kind: string): Route3D | null {
     const g = narrowedSteps(0);
     for (;;) { const s = g.next(); if (s.done) return s.value; }
   };
-  const narrowedSteps = function* (every: number): Generator<void, Float32Array, void> {
+  const narrowedSteps = function* (stepMs: number): Generator<void, Float32Array, void> {
     const kk = (i: number): number => Math.min(1, sw[i]!), base = (i: number): V3 => [x3(r.pts[i]![0]), y3(r.pts[i]![1]), 0];
     const L: V3[] = [], C0: V3[] = [], share0 = new Float64Array(n).fill(-1);
     let kMin = 1;
@@ -433,7 +433,7 @@ export function route3d(kind: string): Route3D | null {
     // (a sample's share is read only when a move of it is checked: most samples of a path never move, and each read finds the nearest piece of every vessel)
     const shareOf = (i: number): number => (share0[i]! >= 0 ? share0[i]! : (share0[i] = lumenShare(vessels, L[i]![0], L[i]![1], L[i]![2])));
     const P = yield* limitBendSteps(L, {
-      yieldEvery: every, minR: rcS * DEVICE_BEND_RADII.catheter, window: rcS * BEND_WINDOW_RC, anchor: C0, settle: rcS * liveSettleAt,
+      yieldMs: stepMs, minR: rcS * DEVICE_BEND_RADII.catheter, window: rcS * BEND_WINDOW_RC, anchor: C0, settle: rcS * liveSettleAt,
       allow: (i, p) => within(p[0], p[1], p[2], Math.max(CORNER_COMFORT, shareOf(i)) + 1e-9),
     });
     const out = new Float32Array(3 * n);
@@ -456,7 +456,7 @@ export function route3d(kind: string): Route3D | null {
     // (the narrowed path laid a step at a time ahead of the first shown frame (scene/prepare.ts): dropped if the widths moved meanwhile, or a frame laid it first)
     *prepareLive() {
       if (!liveDue) return;
-      const at = liveKey, g = narrowedSteps(PREPARE_PASSES);
+      const at = liveKey, g = narrowedSteps(PREPARE_STEP_MS);
       for (;;) {
         const s = g.next();
         if (liveKey !== at || !liveDue) return;

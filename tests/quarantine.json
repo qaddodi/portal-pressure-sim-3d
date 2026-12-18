@@ -29,5 +29,11 @@
   "why": "Red at the integration tip 29062c26d/906afdf7a before the notes-table push (checked at origin): the hvpg check question now carries state tokens ({whvp@heart}, {ra@heart}) that the handout fills, but the test looks for the raw template in the printed notes. The test must fill the tokens the way the handout does; not traced further here.",
   "since": "2026-12-18",
   "expires": "2026-12-25"
+ },
+ "tests/frame-cost-walk.test.ts": {
+  "owner": "Nightly red thread, 18 Dec (hand-off: a thread for frame ceilings, see docs/handoff)",
+  "why": "Both walks (background made first, background not run) are over their ceilings in tests/budgets.json on the nightly's box in every one of three walks, and were over at 058b02280 too (the commit that took the file out of quarantine, its thread said both walks ok on its own machine): measured here at 058b02280 the Doppler's first place on a vessel costs 8 ms in 'scene probes' (ceiling 7.0; a first fitPoseInto is a real search, not a cold JIT: prepare's three warm runs leave it at 7 to 8 ms), the Budd-Chiari first build's clots 19 to 33 ms in the not-run walk (ceiling 36.4 for scene disease, own work 48), the Lobule engine frame 7.0 (ceiling 5.2). The ceilings read like numbers from a faster machine. No ceiling raised (frozen file). Needs the Doppler place search and the clots first build made cheaper, or ceilings his call.",
+  "since": "2026-12-18",
+  "expires": "2026-12-31"
  }
 }

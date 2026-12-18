@@ -50,20 +50,26 @@ function resolved(src: Readonly<Record<string, unknown>>): Record<string, unknow
 const r4 = (x: number) => Math.round(x * 1e4) / 1e4;
 /** Every token of a look that is one colour, as numbers (to 4 places, as the charts have always drawn them). A ramp, a length or a token left with a var() it cannot fill is not a colour. */
 export function chartTokens(id: LookId): Record<string, Rgba> {
-  const kept = tokenMemo.get(id);
-  if (kept) return kept;
-  const out = chartTokensMade(id);
-  tokenMemo.set(id, out);
-  return out;
+  const g = chartTokensSteps(id, Infinity);
+  for (;;) { const s = g.next(); if (s.done) return s.value; }
 }
 const tokenMemo = new Map<LookId, Record<string, Rgba>>();
-function chartTokensMade(id: LookId): Record<string, Rgba> {
+/** `chartTokens` a step at a time: a step ends after every `per` tokens parsed (the first also resolves the look's var()s). The first read of a look was a 3 to 5 ms step in node (the
+ *  background's cap is 4); the quiet background reads it in parts (SinusoidView.warmTokens). The same table, memoed when the last step ends; one asked for whole meanwhile finds it made. */
+export function* chartTokensSteps(id: LookId, per = 60): Generator<void, Record<string, Rgba>, void> {
+  const kept = tokenMemo.get(id);
+  if (kept) return kept;
   const out: Record<string, Rgba> = {};
-  for (const [k, v] of Object.entries(resolved(tokensOfLook(id)))) {
+  const all = Object.entries(resolved(tokensOfLook(id)));
+  if (per !== Infinity) yield;
+  let n = 0;
+  for (const [k, v] of all) {
     if (typeof v !== 'string' || v.includes('var(') || k === 'color-scheme') continue;
     const c = parseCssColor(v) as ArrayLike<number> | null;
     if (c) out[k] = [r4(c[0]!), r4(c[1]!), r4(c[2]!), r4(c[3]!)];
+    if (++n % per === 0) { yield; const made = tokenMemo.get(id); if (made) return made; }
   }
+  tokenMemo.set(id, out);
   return out;
 }
 
