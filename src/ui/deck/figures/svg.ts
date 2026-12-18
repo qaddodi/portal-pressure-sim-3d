@@ -5,7 +5,7 @@ import { figureItems, type Box, type Item, type Paint } from '../../shell/figure
 import type { NameBox } from './grow.ts';
 import { wrapAttr } from './wrap.ts';
 import { settingLine, type Setting } from './slider-stops.ts';
-import { paperWhole } from '../../text/tokens.ts';
+import { paperWhole, hasTenthsPair } from '../../text/tokens.ts';
 
 const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 const n = (v: number): string => String(Math.round(v * 10) / 10);
@@ -241,6 +241,11 @@ export function stationsWhole(name: readonly Item[], pressure = false): Item[] {
 
 /** Set by the notes walk for the figure it is drawing: the slide stands beside a slide that sets the WHVP and the Sinusoids pressure together (in-app.ts nearPair). */
 export const paperWedge = { tenths: false };
+/** Whether a slide is the one before or after a slide whose line sets the WHVP beside the Sinusoids pressure: its figure shows the same reading, so it prints the same tenth. */
+export const nearPair = (slides: readonly { id: string; line?: string }[], id: string): boolean => {
+  const i = slides.findIndex((x) => x.id === id);
+  return i >= 0 && [i - 1, i, i + 1].some((j) => hasTenthsPair(slides[j]?.line ?? ''));
+};
 /** The names of a figure that print the wedged and the sinusoidal pressure together keep their tenths on paper (tokens.ts TENTHS_PAIR, owner 18 Dec: "decimal 18.something to show that they're
  *  different"): the indexes of the "Sinusoids" and the "WHVP" names, both only when both carry a number to a tenth. */
 export function tenthsNames(names: readonly (readonly Item[])[], wedgeAlso = paperWedge.tenths): Set<number> {

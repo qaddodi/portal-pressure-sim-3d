@@ -33,8 +33,7 @@ import { stampStep } from './proc-steps.ts';
 import { leaveRest, reachRest } from './lapse-rest.ts';
 import { walkOrder } from './timeline.ts';
 import { chartsAscites, foldAlike, foldButtons, foldRepeat, foldSliders, keepsFor } from './pair-alike.ts';
-import { figureSvg, figureWords, paperWedge } from './svg.ts';
-import { hasTenthsPair } from '../../text/tokens.ts';
+import { figureSvg, figureWords, paperWedge, nearPair } from './svg.ts';
 import { GRID_W, INK_W, ISLAND_W, MICRO_FEATHER, ROWS, WHOLE_FEATHER, bakedAlpha, collagenKeep, edged, figureAlpha, groundFaults, inkAttr, inkBox, inkCrop,
   inkGrid, inkWithBody, isPlate, islandSoft, nameRects, stainCut, parseColour, whitenGround, wrapRows,
   wrapRowsLeft, type Rect } from './wrap.ts';
@@ -245,12 +244,6 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
     return { svg: tagView(tagArtery(svg, artery), view, useLens.getState().lens) };
   } finally { free(out); free(shot.canvas); }
 }
-
-/** Whether a slide is the one before or after a slide whose line sets the WHVP beside the Sinusoids pressure: its figure shows the same reading, so it prints the same tenth (svg.ts paperWedge). */
-export const nearPair = (slides: readonly { id: string; line?: string }[], id: string): boolean => {
-  const i = slides.findIndex((x) => x.id === id);
-  return i >= 0 && [i - 1, i, i + 1].some((j) => hasTenthsPair(slides[j]?.line ?? ''));
-};
 
 /** One figure: its slide stepped to its end and still, then drawn; a slide whose own state did not arrive prints none (never a wrong picture). */
 async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: number, deck: Deck, quality = QUALITY, tight = false): Promise<string | null> {

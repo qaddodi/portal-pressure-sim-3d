@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { valueText, plainText, paperWhole, hasTenthsPair } from '../src/ui/text/tokens.ts';
-import { stationsWhole, noZeroChange, reversedInWords, lostDots, noDash, tenthsNames } from '../src/ui/deck/figures/svg.ts';
+import { stationsWhole, noZeroChange, reversedInWords, lostDots, noDash, tenthsNames, nearPair } from '../src/ui/deck/figures/svg.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 
 // (decimals no talk types beside mmHg, so a hit is the patient's reading printed with its decimal)
@@ -131,7 +131,7 @@ test('a change line prints its number rounded once from the raw change, never it
 });
 
 // (owner, 18 Dec 2026, on the HVPG "wedge in cirrhosis" page: "those should be decimal 18.something to show that they're different")
-test('the wedged and the sinusoidal pressure printed together keep a tenth each on paper, in the words and on the figure', async () => {
+test('the wedged and the sinusoidal pressure printed together keep a tenth each on paper, in the words and on the figure', () => {
   const line = 'so the WHVP, {whvp}, approximates the sinusoidal pressure, {sin}. The portal vein is {pv}.';
   assert.equal(plainText(line, fp, () => null, 'paper'), 'so the WHVP, 19.6 mmHg, approximates the sinusoidal pressure, 21.8 mmHg. The portal vein is 24 mmHg.');
   assert.equal(plainText('the WHVP is {whvp}', fp, () => null, 'paper'), 'the WHVP is 20 mmHg', 'alone it is whole');
@@ -142,7 +142,6 @@ test('the wedged and the sinusoidal pressure printed together keep a tenth each 
   assert.deepEqual([...tenthsNames([sin, pv])], [], 'one of the pair alone is whole');
   // (the slide either side of a pair slide shows the same reading: its WHVP keeps the tenth with no Sinusoids name beside it, 18 Dec)
   assert.deepEqual([...tenthsNames([wedge, pv], true)], [0]);
-  const { nearPair } = await import('../src/ui/deck/figures/in-app.ts');
-  const slides = [{ id: 'a', line: 'x' }, { id: 'b', line: 'the WHVP {whvp} and the {sin}' }, { id: 'c', line: 'y' }, { id: 'd', line: 'z' }];
+    const slides = [{ id: 'a', line: 'x' }, { id: 'b', line: 'the WHVP {whvp} and the {sin}' }, { id: 'c', line: 'y' }, { id: 'd', line: 'z' }];
   assert.deepEqual(slides.map((x) => nearPair(slides, x.id)), [true, true, true, false]);
 });
