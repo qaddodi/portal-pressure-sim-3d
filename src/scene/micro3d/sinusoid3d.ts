@@ -1138,11 +1138,7 @@ export class Sinusoid3D {
       // (the lining's own thin line along the lumen, as the sinusoid's lining is inked)
       band(nuc, xs, (x) => sg * (r(x) - 0.12), (x) => sg * (r(x) + 0.12), INLET_Z + 0.3);
       dome(wall, xs, (x) => sg * r(x), (x) => sg * o(x), INLET_Z + 0.1, 1.0, 7, [cMedia, cAdv, deep(cAdv, 0.55)]);
-      // (the lining's nuclei bulge into the lumen: a lens each, 11 µm long; the wall's muscle cells lie along it as short dark dashes)
-      for (let x0 = -176 + 4 * sg; x0 < INLET.xN - 40; x0 += 27) {
-        const xc = x0 + 5 * hash(x0 * 0.37 + sg), len = 5.5;
-        band(nuc, lensXs(xc, len), (x) => sg * (r(x) - 0.9 * lens(x, xc, len)), (x) => sg * (r(x) + E), INLET_Z + 0.2);
-      }
+      // (the wall's muscle cells lie along it as short dark dashes)
       for (let x0 = -190; x0 < INLET.xN - 40; x0 += 8.5) {
         const xc = x0 + 4 * hash(x0 * 0.91 + sg * 3), len = 2.6, yc = lerp(r(xc) + E, o(xc), 0.35 + 0.3 * hash(x0 * 1.7 + sg));
         const fl = (x: number) => 0.28 * lens(x, xc, len);

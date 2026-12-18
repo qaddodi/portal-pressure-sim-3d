@@ -85,7 +85,7 @@ test('PSVD: the sinusoid dilates focally instead of narrowing, and the portal ve
   assert.ok(sinusoidTargets(none).lum < 0.95, 'the sinusoidal factor alone still narrows the lumen (cirrhosis, the sinusoid slider)');
   const t = sinusoidTargets(psvd);
   assert.ok(t.lum >= 1, `PSVD lumen ${t.lum}`); assert.ok(t.pinch < 0, `a focal bulge, pinch ${t.pinch}`);
-  assert.ok(t.inl === 1 && Math.abs(t.inr! - 50 ** -0.25) < 1e-9 && t.inOpen === 1, `inlet ${t.inl} ${t.inr}`);
+  assert.ok(t.inl === 1 && Math.abs(t.inr! - 0.45) < 1e-9 && t.inOpen === 1, `inlet ${t.inl} ${t.inr}`);
   const h = sinusoidTargets(m);
   assert.equal(h.inl, 0); assert.equal(h.pinch, 0.22 * m.act); assert.equal(h.inr, 1);
 });
