@@ -3,14 +3,16 @@
 import { notesNames } from '../labels/notes-names.ts';
 import { type Measure, type Vp, LS, lineSize, nameRun, valueRun } from '../labels/type.ts';
 import { LYMPH_UNIT, lymphText } from '../../ui/charts/fluid/lymph-day.generated.js';
+import { sinusoidUnsettled } from '../lobule/model.ts';
 import { microText, type MicroAt, type MicroLens, type MicroModel } from '../lobule/lens-reading.ts';
 import { type NameKey, type NamePlacement, type NamesInput, type Rect, SV_NOTE } from './names.ts';
 import { MARK_GAP, MARK_PX, calloutOf } from './legend.ts';
 
 /** The numbers the names read (the lobule's model: the pressures at the ends and in the sinusoid, the hepatic lymph and its protein). */
-export interface CapModel extends MicroModel { lymph: number; lyProt: number }
+export interface CapModel extends MicroModel { lymph: number; lyProt: number; unsettled?: boolean;
+  /** what the lobule's model carries of the lesion (model.ts sinusoidUnsettled reads them) */ psvdU?: number; fibPre?: number; fibSin?: number; septU?: number; sigma?: number }
 /** The numbers the names read, out of the lobule's model (the slide's pressures in place: read-model.ts). */
-export const capOf = (m: CapModel): CapModel => ({ P1: m.P1, P2: m.P2, P3: m.P3, P4: m.P4, oxy: m.oxy, Qs: m.Qs, Q0: m.Q0, lymph: m.lymph, lyProt: m.lyProt });
+export const capOf = (m: CapModel): CapModel => ({ P1: m.P1, P2: m.P2, P3: m.P3, P4: m.P4, oxy: m.oxy, Qs: m.Qs, Q0: m.Q0, lymph: m.lymph, lyProt: m.lyProt, unsettled: sinusoidUnsettled(m) });
 
 /** What the layer needs of the view: its names layout and where a place of the plane (µm along, µm across with y down as the shader has it) is on the canvas. */
 export interface CapView {
@@ -46,12 +48,14 @@ export interface CapCtx {
 
 /** The lymph protein's word, and what its share is a share of. */
 export const PROTEIN_WORD = 'Protein', PROTEIN_OF = 'of plasma';
+/** What the pores and the lymph read in a portal-venule disease (model.ts sinusoidUnsettled): no source gives either for it, so no number. */
+const NOT_ESTABLISHED = '—~not established';
 
 /** The readings, as 2D writes them (`value~unit`).
  *  `pUnit`: the three pressures say mmHg wherever the lens key in force does not (labels/unit-rule.ts pressureSays;
  *  2 Dec: bare numbers under the velocity lens read as cm/s). */
 export function readings(m: CapModel | null, porosity: number, pUnit = false, lens: MicroLens = 'pressure', ref: ArrayLike<number> | null = null): NamesInput['text'] {
-  const pct = `${Math.round(Math.min(1, Math.max(0, porosity)) * 100)}%~open`;
+  const pct = m?.unsettled ? NOT_ESTABLISHED : `${Math.round(Math.min(1, Math.max(0, porosity)) * 100)}%~open`;
   if (!m) return { inValue: '?', outValue: '?', sin: '?', fen: pct, lymph: '?', lymphTall: '?' };
   // (the lymph's protein is a share of the plasma's, and says so: Mohammad, 14 Dec 2026, H5 item 21, "45% of plasma", beside words that say the fluid "carries little protein".
   // The printed notes set it as a station is, the word over its reading: "Protein", then "45% of plasma" (regionTree's `word|figure~unit` line). The screen keeps "Protein 45%"
@@ -60,8 +64,8 @@ export function readings(m: CapModel | null, porosity: number, pUnit = false, le
   const paper = notesNames.on, screenProt = `${PROTEIN_WORD} ${share}%`;
   // (each end and the sinusoid print the quantity the lens names: the pressure, the drop across the bed, the pressure above healthy, the saturation or the bed's flow; Mohammad, 4 Dec, M4/M5)
   const r = (at: MicroAt) => microText(at, lens, m, ref, pUnit, '~');
-  return { inValue: r('P1'), outValue: r('P3'), sin: r('P2'), fen: pct, lymph: paper ? `${lym} · ${prot}` : `${lym} · ${screenProt}`,
-    lymphTall: paper ? `${lym} · ${prot}` : `${lym} · ${screenProt}` };
+  const ly = m.unsettled ? NOT_ESTABLISHED : paper ? `${lym} · ${prot}` : `${lym} · ${screenProt}`;
+  return { inValue: r('P1'), outValue: r('P3'), sin: r('P2'), fen: pct, lymph: ly, lymphTall: ly };
 }
 
 /** What a reading changes about where the names may stand: only how many characters each prints, never its value (the pulse and a treatment move a pressure by a tenth all the time, and a place
