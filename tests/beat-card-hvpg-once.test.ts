@@ -57,3 +57,10 @@ for (const [w, h, name] of [[356, 223, 'the iPhone card'], [420, 250, 'an iPad c
     assert.deepEqual(run(false), run(undefined));
   });
 }
+
+test('on paper the free pressure is the printed wedge less the printed HVPG (bleed-72h Fig 13 read WHVP 21, FHVP 6, HVPG 16: owner, 15 Dec H3)', () => {
+  const f = recorded(30), rec = asRec(f) as never, now = { whvp: 20.6, fhvp: 5.5, pv: 22, hr: 94, hvpg: 15.5 };
+  const words = (paper: boolean) => beatFrame({ rec, head: 29.9, now, before: null, ekg: true, noPv: false, paper }, { w: 520, h: 250, pal }).frame.shapes
+    .filter((s): s is TextShape => s.k === 'text').map((s) => s.s);
+  assert.ok(words(true).includes('5') && !words(true).includes('6'), 'paper: 21 less 16 is 5');
+});

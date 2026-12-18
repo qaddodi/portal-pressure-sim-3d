@@ -68,7 +68,9 @@ export interface SlideControls {
 export const NSBB_LEVELS = [
   { label: 'Non-responder', short: 'None', gain: 0 }, { label: 'Usual responder', short: 'Usual', gain: 1 }, { label: 'Strong responder', short: 'Strong', gain: 1.6 },
 ] as const;
-const ownGain = (s: CopiedSlide): number => ((s.params as { nsbbGain?: number } | null | undefined)?.nsbbGain ?? 1);
+// (a later part of a cut slide has no params, but its own gains are the slide's: the usual responder, the middle one, is its own state)
+const ownGain = (s: CopiedSlide): number => ((s.params as { nsbbGain?: number } | null | undefined)?.nsbbGain
+  ?? (Array.isArray(s.responseGains) && s.responseGains.length === NSBB_LEVELS.length ? (s.responseGains as number[])[1]! : 1));
 
 const rec = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 

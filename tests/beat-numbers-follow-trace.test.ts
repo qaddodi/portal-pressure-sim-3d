@@ -124,7 +124,9 @@ for (const [w, h, name] of [[356, 250, 'narrow'], [620, 280, 'wide']] as const) 
     const a = paper(TOP), b = paper(FOOT);
     const keys = a.some((s) => 'key' in s && s.key === 'ev-PV') ? ['ev-PV', 'ev-WHVP', 'ev-FHVP'] : ['v-PV', 'v-WHVP', 'v-FHVP'];
     for (const [k, v] of [[keys[0]!, NOW.pv], [keys[1]!, NOW.whvp], [keys[2]!, NOW.fhvp]] as const) {
-      assert.equal(txt(a, k), String(Math.round(v)), `${k} is the settled reading, whole`);
+      // (the free pressure is the printed wedge less the printed HVPG where that is only the last digit's rounding: 15 Dec, H3)
+      const low = Math.round(NOW.whvp) - Math.round(NOW.hvpg), want = k.endsWith('FHVP') && Math.abs(low - v) <= 1.001 ? low : Math.round(v);
+      assert.equal(txt(a, k), String(want), `${k} is the settled reading, whole`);
       assert.equal(txt(b, k), txt(a, k), `${k} does not swing with a breath`);
     }
     assert.equal(lineY(a, 'cal-a'), lineY(b, 'cal-a'), 'the caliper stands still');

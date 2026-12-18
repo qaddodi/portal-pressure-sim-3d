@@ -99,14 +99,17 @@ test('a monitor that reads as the step before\'s is printed once, under the firs
   assert.deepEqual(mons.map((x) => (x ? 'm' : '')), ['m', '', '', 'm']);
 });
 
-test('the Mac-size frame and the notes page ask for the same figures of Albumin, whose procedure slide a short wide screen cuts in two', async () => {
+test('the Mac-size frame and the notes page ask for the same figures, buttons and own states in every talk, whatever cuts a short wide screen makes', async () => {
   const { execFileSync } = await import('node:child_process');
   const SCRIPT = `
 if (process.argv[1] === 'mac') globalThis.window = { innerWidth: 1280, innerHeight: 800, matchMedia: () => ({ matches: false }) };
-const { loadBuiltin } = await import('./src/decks/registry.ts');
+const { builtinDecks, lazyDecks, loadBuiltin } = await import('./src/decks/registry.ts');
 const { figureAsks } = await import('./src/ui/deck/figures/blocks.ts');
-console.log(JSON.stringify(figureAsks(await loadBuiltin('albumin')).map((a) => a.block)));`;
+const out = {};
+for (const id of new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])) out[id] = figureAsks(await loadBuiltin(id)).map((a) => a.block + (a.button ? ':' + a.button.k + (a.button.own ? 'o' : '') : ''));
+console.log(JSON.stringify(out));`;
   const asks = (as: string) => JSON.parse(execFileSync(process.execPath, ['--experimental-strip-types', '--no-warnings', '--input-type=module', '-e', SCRIPT, as],
-    { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8', maxBuffer: 1 << 26 }).trim().split('\n').at(-1)!) as string[];
-  assert.deepEqual(asks('mac'), asks('node'), 'a frame that counts fewer figures files every later one under another figure\'s key');
+    { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8', maxBuffer: 1 << 26 }).trim().split('\n').at(-1)!) as Record<string, string[]>;
+  const page = asks('node'), frame = asks('mac'), bad = Object.keys(page).filter((id) => JSON.stringify(page[id]) !== JSON.stringify(frame[id]));
+  assert.deepEqual(bad, [], 'a frame that counts fewer figures, or marks another button as the slide\'s own, files pictures under another figure\'s caption');
 });

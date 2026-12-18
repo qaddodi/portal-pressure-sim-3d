@@ -88,6 +88,18 @@ test('every look and width: the frame is sound with the numbers, without them an
   assert.match(allPatientsFrame(ser, [], c).frame.label, /^HVPG over two years: /);
 });
 
+test('on paper the HVPG values print whole, as every pressure does there (Cause treated Fig 18 read 14.8 under "15 mmHg": owner, 14 Dec rule)', async () => {
+  const ser = seriesOf(slide, CAUSE_TREATED as never, await run(cohortSteps(slide, CAUSE_TREATED as never)!.steps))!;
+  const words = (paper: boolean) => (allPatientsFrame(ser, [], { ...ctxOf('light', 700, 'desktop'), paper }).frame.shapes as { k: string; s?: string }[]).filter((q) => q.k === 'text').map((q) => q.s ?? '');
+  assert.ok(words(false).some((t) => /^\d+\.\d$/.test(t)), 'the screen keeps its tenths');
+  const paper = words(true), screen = words(false), ends = ser.flatMap((q) => [0, 12, 24].map((m) => q.pts.find((x) => x.m === m)?.hvpg)).filter((v): v is number => v != null);
+  assert.ok(ends.length >= 8);
+  for (const v of ends) {
+    assert.ok(screen.includes(v.toFixed(1)), `the screen says ${v.toFixed(1)}`);
+    assert.ok(paper.includes(String(Math.round(v))), `paper says ${Math.round(v)}`);
+  }
+});
+
 test('the specimens are three, and the registry marks the chart done', () => {
   assert.equal(smallEntry.status, 'done');
   assert.ok(smallEntry.specimens.length >= 2);

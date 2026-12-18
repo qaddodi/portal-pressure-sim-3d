@@ -113,6 +113,8 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
   // the readings: the column beside the plot, or the line on top of a narrow card
   const keyRows = [{ c: pc, name: 'Portal vein', v: pvNow, label: 'PV' }, { c: wc, name: 'Wedged', v: wNow, label: 'WHVP' }, { c: fc, name: 'Free', v: fNow, label: 'FHVP' }]
     .slice(noPv ? 1 : 0).filter((r) => !noHvpg || r.label === 'PV');
+  // (on paper the free pressure printed is the printed wedge less the printed HVPG, where that is only the last digit's rounding from its own: owner, 15 Dec, H3; tokens.ts PAPER_GRADIENT)
+  const lowW = Math.round(wMean) - Math.round(hv), sayV = (r: { label: string; v: number }): number => (paper && r.label === 'FHVP' && finite(lowW) && Math.abs(lowW - r.v) <= 1.001 ? lowW : r.v);
   const hrT = finite(hr) ? fmt(hr, 0) : NOT_SHOWN, hvT = finite(hv) ? fmt(hv, dp) : NOT_SHOWN;
   const hvWas = showWas ? (tenthGap(wWas!, fWas!, was?.hvpg ?? NaN) as number) : was?.hvpg;
   const word = finite(hv) ? hvpgWordOf(Math.max(0, hv), !!inp.bleeding) : '';
@@ -146,7 +148,7 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
         y += 24 * k;
         shapes.push({ k: 'rect', x, y: y - 4, w: 9, h: 3, fill: r.c, key: `sw-${r.label}` });
         T(x + 15, y - 2.5, r.name, 12, 500, muted, { key: `nm-${r.label}` });
-        T(x + cw, y - 2.5, finite(r.v) ? fmt(r.v, dp) : NOT_SHOWN, 12.5, 650, text, { anchor: 'end', key: `v-${r.label}` });
+        T(x + cw, y - 2.5, finite(r.v) ? fmt(sayV(r), dp) : NOT_SHOWN, 12.5, 650, text, { anchor: 'end', key: `v-${r.label}` });
       }
     }
   } else {
@@ -264,18 +266,19 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
     const over = es.length ? es[es.length - 1]!.y - bot : 0;
     if (over > 0) for (const e of es) e.y -= over;
     let colW = 0;
-    for (const e of es) colW = Math.max(colW, measure(Z(fmt(e.v, dp)), 12.5 * 13 / 12, 650));
+    for (const e of es) colW = Math.max(colW, measure(Z(fmt(sayV(e), dp)), 12.5 * 13 / 12, 650));
     for (const e of es) {
       shapes.push({ k: 'rect', x: R + 22, y: e.y - 1.5, w: 9, h: 3, fill: e.c, key: `es-${e.label}` });
-      T(R + 35 + colW, e.y, fmt(e.v, dp), 12.5, 650, text, { anchor: 'end', key: `ev-${e.label}` });
+      T(R + 35 + colW, e.y, fmt(sayV(e), dp), 12.5, 650, text, { anchor: 'end', key: `ev-${e.label}` });
       T(R + 39 + colW, e.y, e.label, 12, 600, e.c, { key: `en-${e.label}` });
     }
   }
   void HVPG_CUTS; void HVPG_WORDS;
   const pvWords = noPv ? '' : `portal vein ${finite(pvNow) ? fmt(pvNow, 0) : NOT_SHOWN} mmHg. `;
   const said = (v: number, d: number): string => (finite(v) ? fmt(v, d) : NOT_SHOWN);
+  const pvSaid = noPv ? '' : `, portal vein ${said(pvNow, 0)}`;
   const label = noHvpg
     ? `Pressure beat by beat. ${pvWords}Heart rate ${hrT} a minute.`
-    : `Pressure beat by beat. HVPG ${hvT} mmHg, ${word}. Wedged ${said(wNow, dp)}, free ${said(fNow, dp)}${noPv ? '' : `, portal vein ${said(pvNow, 0)}`} mmHg. Heart rate ${hrT} a minute.`;
+    : `Pressure beat by beat. HVPG ${hvT} mmHg, ${word}. Wedged ${said(wNow, dp)}, free ${said(sayV({ label: 'FHVP', v: fNow }), dp)}${pvSaid} mmHg. Heart rate ${hrT} a minute.`;
   return { frame: { w, h, shapes, label, scrolls: true }, hvpg: hv };
 }

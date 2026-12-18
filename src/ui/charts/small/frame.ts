@@ -4,6 +4,7 @@ import type { ChartCtx } from '../Chart.tsx';
 import { look, type Look } from '../looks.ts';
 import { measure } from '../measure.ts';
 import { paperFoot } from '../svg.ts';
+import { paperOnce } from '../../text/tokens.ts';
 import type { Frame, Shape, TextShape } from '../scene.ts';
 import { allPatientsWords, at, CUT, fmtOf, KEYS, layout, smoothPts, verdictOf, type Geo, type Series } from './model.ts';
 
@@ -81,7 +82,7 @@ export function allPatientsFrame(ser: Series | null, foot: readonly string[], c:
     }, 0) + taken.filter((t) => b[0]! < t[2] && b[2]! > t[0] && b[1]! < t[3] && b[3]! > t[1]).length;
     for (const [k, key] of [['start', 'ft.v0'], ['year1', 'cv.v'], ['year2', 'cv.v']] as const) {
       for (const w of G.words[k]) {
-        const l = lk(key, {}, tokName(w.p.c)), txt = FMT.hvpg!(w.v), tw = measure(txt, l.size ?? f, l.weight ?? 500);
+        const l = lk(key, {}, tokName(w.p.c)), txt = paperOnce(w.v, !!c.paper, FMT.hvpg!(w.v)), tw = measure(txt, l.size ?? f, l.weight ?? 500);
         let x = w.x, y = w.y;
         if (c.paper) {
           const spots = [[0, 0], [0, -0.9], [0.5, -0.5], [0.5, 0.9], [0, 0.9], [1, 0], [1, -0.9], [1, 0.9], [0, -1.8], [0, 1.8]].map(([dx, dy]) => [w.x + dx! * f, w.y + dy! * f] as const);
@@ -93,7 +94,7 @@ export function allPatientsFrame(ser: Series | null, foot: readonly string[], c:
         say(l, txt, x, y, 'start');
       }
     }
-    keyShapes(G, ser, say, lk, shapes);
+    keyShapes(G, ser, say, lk, shapes, !!c.paper);
   }
   // the small print
   const tk = lk('time.tk');
@@ -103,7 +104,8 @@ export function allPatientsFrame(ser: Series | null, foot: readonly string[], c:
 
 // The key: a block for each patient (a dot, the name and the verdict in its colour; a row each for the HVPG, the stiffness and the platelets at before, 1 year
 // and 2 years), under one header on a wide card and under a header of its own in each block on a phone.
-function keyShapes(G: Geo, ser: Series, say: (l: Look, s: string, x: number, y: number, a?: TextShape['anchor'], o?: Partial<TextShape>) => void, lk: (key: string, state?: Record<string, unknown>, tone?: string) => Look, shapes: Shape[]) {
+type Say = (l: Look, s: string, x: number, y: number, a?: TextShape['anchor'], o?: Partial<TextShape>) => void;
+function keyShapes(G: Geo, ser: Series, say: Say, lk: (key: string, state?: Record<string, unknown>, tone?: string) => Look, shapes: Shape[], paper = false) {
   void ser;
   const { f, key: K } = G, n = (v: number) => +v.toFixed(1);
   // (a column's head ends at the column's right edge, and a head wider than the column stands right of the box's edge instead of cut off by it: "Before" on a 280 px card)
@@ -121,7 +123,7 @@ function keyShapes(G: Geo, ser: Series, say: (l: Look, s: string, x: number, y: 
       [0, 12, 24].forEach((m, i) => {
         const val = at(b.p, m, row.k);
         if (val == null) return;
-        if (row.k === 'hvpg') say(lk('time.key.text', {}, tone), FMT_OF(row.k)(val), n(b.colR[i]!), row.y, 'end');
+        if (row.k === 'hvpg') say(lk('time.key.text', {}, tone), paperOnce(val, paper, FMT_OF(row.k)(val)), n(b.colR[i]!), row.y, 'end');
         else say(lk('time.grid.text', {}, i ? 'text-2' : 'text-3'), FMT_OF(row.k)(val), n(b.colR[i]!), row.y, 'end');
       });
     }
