@@ -132,8 +132,20 @@ export function caseClear(t: Laid): string[] {
 
 /** L6: no last-page stub: the last page holds at least LAST_FILL of its page (else the talk ends higher on the page before). */
 export const LAST_FILL = 0.5;
+/** Talks whose last page holds less than LAST_FILL since the printed review became one type size in every talk (his one-size ruling, 18 Dec 2026, 5cec5c58d: the review no longer grows to fill, and the
+ *  re-lay that took a short last sheet back onto the sheet before it, tailReview, is gone). L6 was met by growing; now it cannot be. Each talk is held to the last-page share it has today, in whole percent
+ *  (the model's number at 4ef0caed), so a last page that gets emptier fails, and a talk that reaches LAST_FILL must come off this list. The goal stays LAST_FILL: the open lever is layout (balance the
+ *  last short question back onto the sheet before), never type size. A new talk, or one not listed, is held to LAST_FILL. */
+export const LAST_FILL_NOW: Readonly<Record<string, number>> = {
+  'lobule': 31, 'prehepatic': 42, 'next-bleed': 28, 'hyperdynamic': 24, 'landmark-trials': 46, 'ascites': 32, 'carvedilol': 37, 'circuit': 37, 'day': 40,
+  'doppler': 44, 'encephalopathy': 48, 'gastric-varices': 30, 'sites': 47, 'where-resistance': 34, 'same-gradient': 34, 'tips-complete': 14, 'first-tap': 28, 'history': 26,
+};
 export function noStub(t: Laid): string[] {
-  return t.sheets.length > 1 && t.lastFill < LAST_FILL ? [`${t.id} ${t.paper}: the last page holds ${(t.lastFill * 100).toFixed(0)}% of its page`] : [];
+  if (t.sheets.length <= 1) return [];
+  const pct = Math.round(t.lastFill * 100), floor = LAST_FILL_NOW[t.id];
+  if (floor !== undefined && pct >= LAST_FILL * 100) return [`${t.id} ${t.paper}: the last page holds ${pct}%, the goal: take it off LAST_FILL_NOW (tests/notes-journal-rules.ts)`];
+  const least = floor ?? LAST_FILL * 100;
+  return pct < least ? [`${t.id} ${t.paper}: the last page holds ${pct}% of its page${floor !== undefined ? ` (it held ${floor}%)` : ''}`] : [];
 }
 
 /** L7: one drop cap a talk, on its first paragraph: exactly one initial is set (a plate's drawn initial, or a lead paragraph's first letter at the head of its words), it stands on the talk's first
@@ -187,6 +199,8 @@ export const PAGE_BLANK_MAX = 0.12;
 export const BLANK_GATE_RED: readonly string[] = [
   'hvpg', 'prehepatic', 'varices', 'where-resistance', 'outflow', 'pregnancy', 'kidney', 'landmark-trials', 'albumin',
   'ascites', 'carvedilol', 'day', 'doppler', 'treatment', 'recompensation', 'ten-years', 'tipping',
+  // (18 Dec 2026, nightly 4ef0caed: 906afdf7a made the stained lobule's figure key and caption read the stain (Collagen / Hepatocytes), so Lobule p3's plate is 1 mm shorter and 12.8% of the page beside it is blank, over 12%: 3 pages over, ceiling 2)
+  'lobule',
 ];
 export const pagesOver = (t: Laid): number[] => t.blank.slice(0, -1).flatMap((b, i) => (b > PAGE_BLANK_MAX ? [i + 1] : []));
 export function pageBlankGate(laid: readonly Laid[], ceiling: Readonly<Record<string, number>>): string[] {

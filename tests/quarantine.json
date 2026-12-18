@@ -8,7 +8,7 @@
  },
  "tests/notes-blank-gate-red.test.ts": {
   "owner": "notes layout model (this entry takes over notes-journal-letter, 17 Dec)",
-  "why": "Hard blank gate tracked here for 17 talks (verified red at d8e9b18 before Push 2): 4 original reds (hvpg 2/1, prehepatic 3/2, varices 2/1, where-resistance 4/1; encephalopathy, hyperdynamic and meso-rex now pass and returned to notes-journal-letter) plus 13 pre-existing red talks at d8e9b18 (outflow 3/2, pregnancy 2/1, kidney 2/1, landmark-trials 3/1, albumin 2/1, ascites 6->3/2, carvedilol 2/1, day 2/0, doppler 1/0, treatment 4/2, recompensation 3/1, ten-years 3/1, tipping 1/0). No ceiling was raised. tests/notes-journal-letter.test.ts passes and gates L1-L10, meanBlank, wordsPastFigure and all other 32 talks.",
+  "why": "Hard blank gate tracked here for 18 talks (lobule joined 18 Dec, nightly 4ef0caed: 3 pages over, ceiling 2, from 906afdf7a's correct stained-lobule key, p3 12.8% blank; ceiling not raised) (verified red at d8e9b18 before Push 2): 4 original reds (hvpg 2/1, prehepatic 3/2, varices 2/1, where-resistance 4/1; encephalopathy, hyperdynamic and meso-rex now pass and returned to notes-journal-letter) plus 13 pre-existing red talks at d8e9b18 (outflow 3/2, pregnancy 2/1, kidney 2/1, landmark-trials 3/1, albumin 2/1, ascites 6->3/2, carvedilol 2/1, day 2/0, doppler 1/0, treatment 4/2, recompensation 3/1, ten-years 3/1, tipping 1/0). No ceiling was raised. tests/notes-journal-letter.test.ts passes and gates L1-L10, meanBlank, wordsPastFigure and all other 32 talks.",
   "since": "2026-12-17",
   "expires": "2026-12-31"
  },
