@@ -10,6 +10,7 @@ import { lastPieceOf, piecesOf } from '../anatomy/whole-pieces.ts';
 import { alongVein, alongVeinCompanion, alongVeinStretch, originsOf, startInOrganShare, endOn } from './starts.ts';
 import { END_JOIN, LIVER_BRANCH_HOSTS, splitShare, treeOf } from './liver-branches.ts';
 import { CAUDATE_HOST, CAUDATE_VEIN_ID } from './caudate-veins.ts';
+import { BRIDGE_VEIN_ID } from './bridge-vein.ts';
 
 /** The cava is a background vessel too (Mohammad, 20 Nov: "IVC should be faded not prominent"): drawn at this share of its opacity, body, outline and chevrons together, lens colour kept. It rises to whole (1) when the cava is
  *  selected or named (the HVPG catheter, a slide about it: scene.ts stepCava eases it), and its end at the right atrium climbs back to full over its last stretch, where the superior cava arrives whole. */
@@ -255,6 +256,8 @@ export function companionEnd(id: string): number {
 function fadeOf0(id: string, isArtery: boolean, feederHost?: string): TipFade | null {
   // the caudate lobe's veins rise out of the lobe's tissue: faint at their start, whole over their first half (their end takes the cava's fade at its wall by the shader's cava rule, opensIntoCava)
   if (id === CAUDATE_VEIN_ID) return { mode: 1, from: 0, to: 0.5, a0: 0, a1: 1, keep: false, connect: [] };
+  // the hepatic vein communication leaves the right hepatic vein's trunk: faint inside its wall, whole by the time it is clear of it (bridge-vein.ts)
+  if (id === BRIDGE_VEIN_ID) return { mode: 1, from: 0.05, to: 0.3, a0: 0, a1: 1, keep: false, connect: [] };
   // the children that branch off these ends in the liver (liver-branches.ts) fade the way their host does, along each one's own length, to nothing a little before their tip so no cut end is ever seen (a 3x look at the live build saw a flat pale end)
   if (feederHost && LIVER_FADE_OUT[feederHost]) return { mode: 1, from: FORK_CLEAR, to: 0.92, a0: 1, a1: 0, keep: false, connect: [] };
   if (feederHost && LIVER_FADE_IN[feederHost]) return { mode: 1, from: 0.08, to: 0.75, a0: 0, a1: 1, keep: false, connect: [] };

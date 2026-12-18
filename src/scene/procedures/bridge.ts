@@ -6,9 +6,10 @@ import type { Centreline } from '../vessels/centreline.ts';
 import { centrelineOf } from '../vessels/centreline.ts';
 import { smoothJoinsOn } from '../vessels/join-mode.ts';
 import { clamp } from '../../shared/num.ts';
+import { BRIDGE_HOST, BRIDGE_MOUTH_AT } from '../vessels/bridge-vein.ts';
 
 /** The neighbouring vein the bridge ends in, and how far along it (from its outer end) the bridge's mouth lies. */
-export const BRIDGE_VEIN = 'MHV_IVC', BRIDGE_MOUTH_U = 0.6;
+export const BRIDGE_VEIN = BRIDGE_HOST, BRIDGE_MOUTH_U = BRIDGE_MOUTH_AT;
 /** Route units behind the usual wedge's tip where the bridge leaves the trunk: past the withdrawn tip and its balloon, short of where the usual balloon stands. */
 export const BRIDGE_BACK = 33;
 /** Route units the tip stands back from the usual wedge while it leaks (the first wedge, nearer the cava); the re-wedge brings it to the usual place, past the bridge. */

@@ -196,3 +196,14 @@ test('the re-wedge: the bridge to the neighbouring vein leaves the trunk between
   const c = centrelineOf(BRIDGE_VEIN)!, u = c.nearestU([b.mouth.x, b.mouth.y, b.mouth.z]), p = c.pointAt(u);
   assert.ok(Math.hypot(p[0] - b.mouth.x, p[1] - b.mouth.y, p[2] - b.mouth.z) < 0.01, 'the bridge ends on the neighbouring vein');
 });
+
+test('the communication is a tributary of the middle vein in the vein system, from the wedge route\'s trunk point to the vein\'s solid stretch', async () => {
+  const { BRIDGE_VEIN_ID, bridgeCourse, BRIDGE_HOST } = await import('../src/scene/vessels/bridge-vein.ts');
+  const { bridgeOfRoute } = await import('../src/scene/procedures/bridge.ts');
+  const v = NETWORK_BY_ID.get(BRIDGE_VEIN_ID);
+  assert.ok(v && v.kind === 'feeder' && v.feeder?.when === 'hv-comm', 'drawn by the vein system as a conditional tributary group');
+  const b = bridgeOfRoute(route3d('hvpg')!)!, c = bridgeCourse(), first = c[0]!, last = c[c.length - 1]!;
+  assert.ok(Math.hypot(first[0] - b.root.x, first[1] - b.root.y, first[2] - b.root.z) < 0.02, 'it leaves the trunk where the route says');
+  const m = centrelineOf(BRIDGE_HOST)!, p = m.pointAt(m.nearestU(last));
+  assert.ok(Math.hypot(p[0] - last[0], p[1] - last[1], p[2] - last[2]) < 0.01, 'it ends on the middle vein');
+});

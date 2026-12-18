@@ -20,7 +20,8 @@ import { BALLOON_EDGE, CATH_EDGE, type EdgeRule } from '../edges.ts';
 import { type Route3D, drawnShare } from '../../procedures/route3d.ts';
 import { GEO2D, routeAt } from '../../procedures/route.ts';
 import { balloonOutline, balloonRy } from '../../procedures/copied/hvpg-balloon.js';
-import { BRIDGE_MOUTH_U, BRIDGE_RADIUS_K, BRIDGE_VEIN, aheadD, bridgeAt, bridgeOfRoute } from '../../procedures/bridge.ts';
+import { BRIDGE_MOUTH_U, BRIDGE_VEIN, aheadD, bridgeOfRoute } from '../../procedures/bridge.ts';
+import { BRIDGE_VEIN_ID } from '../../vessels/bridge-vein.ts';
 
 const U = UNITS_PER_SCENE;
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -67,8 +68,6 @@ export function needlePoint(rc: number, r: number): BufferGeometry {
   return new CylinderGeometry(r * NEEDLE_APEX_K, r, len, NEEDLE_POINT_SIDES, 1, false).rotateZ(-Math.PI / 2).translate(len / 2, 0, 0);
 }
 const RING_TONE = { free: 'monFree', wedge: 'monWedge', bad: 'monAlarm', pv: 'trPv', ivc: 'trIvc' } as const;
-const BRIDGE_N = 24, BRIDGE_SIDES = 12;
-const BRIDGE_TENT = Float32Array.from({ length: BRIDGE_N }, (_, i) => 2 * Math.min(i, BRIDGE_N - 1 - i) / (BRIDGE_N - 1));
 const SHAFT_RADIAL = DEVICE_SIDES, BALLOON_N = 40, BALLOON_RADIAL = DEVICE_SIDES, GLINT_N = 24, GLINT_SIDES = 8;
 
 /** The shaft's end is part of the shaft: its last TIP_RINGS rings taper over TIP_LEN_R radii to a tip TIP_END_K of the shaft's radius wide and close in a hemisphere, so there is no seam, no second part and no lump at a bend
@@ -147,10 +146,6 @@ export class ProcCatheter {
   private flashback!: DeviceObject; private flashbackGeo!: BufferGeometry;
   private coil!: DeviceObject | null; private coilGeo!: BufferGeometry | null; 
   private plug!: DeviceObject | null; private plugGeo!: BufferGeometry | null;
-  /** the vein-to-vein bridge (HVPG route only): the vessel's wall, and the contrast inside it (revealed from the trunk as it leaks) */
-  private bridge: DeviceObject | null = null; private bridgeFill: DeviceObject | null = null;
-  private bridgeGeo: BufferGeometry | null = null; private bridgeFillGeo: BufferGeometry | null = null; private bridgeKey = '';
-  private readonly bridgeRings = makeRings(BRIDGE_N); private readonly bridgeFillRings = makeRings(BRIDGE_N);
   private last: CatheterState = { ...CATHETER_IDLE };
   /** The last `set` showed the catheter (its parts fade in and out on their own: `group` stays drawn until the last of them is gone). */
   private active = false;
@@ -237,13 +232,6 @@ export class ProcCatheter {
       this.rings.push(mk(withTang(new RingGeometry(0.8, 1, 72)), 'monFree', 9, 'ink', 0));
     }
     yield;
-    if (r.kind === 'hvpg') {
-      this.bridgeGeo = allocTube(BRIDGE_N, BRIDGE_SIDES); this.bridgeFillGeo = allocTube(BRIDGE_N, BRIDGE_SIDES);
-      this.bridge = mk(this.bridgeGeo, 'monFree', 1, 'ink', 1.6); this.bridgeFill = mk(this.bridgeFillGeo, 'trWedge', 2, 'none', 0);
-      // (it dissolves into both veins: the wall's uv.x runs 0 at each end and 1 in the middle, so the one-sided fade takes both ends;
-      //  the contrast fades at the trunk and tapers into the neighbour's tint)
-      this.bridge.setTailFade(0.5); this.bridgeFill.setTailFade(0.5);
-    }
     yield;
     // the coil of a TIPS that coils the coronary vein, curling on up the vein past the tip
     if (r.coilAt) {
@@ -357,10 +345,11 @@ export class ProcCatheter {
     }
     if (!pieces.size) return null;
     // the leak's contrast in the neighbouring vein: its own line from where the bridge ends, running on toward the cava, steep enough that a full column reaches a quarter of the vein past the mouth
-    const leak = clamp01(s.leak ?? 0), mc = leak > 0.001 ? this.courseOf(BRIDGE_VEIN) : null, shape = mc ? bridgeOfRoute(r3) : null;
-    if (mc && shape && NETWORK_BY_ID.has(BRIDGE_VEIN)) {
-      const dEnter = Math.max(1, shape.rootD - edgeD) + shape.length * U, reach = Math.max(1, far + frontSoft - dEnter);
-      const slope = reach / 0.25;
+    const leak = clamp01(s.leak ?? 0), mc = leak > 0.001 ? this.courseOf(BRIDGE_VEIN) : null, shape = mc ? bridgeOfRoute(r3) : null, bc = mc ? this.courseOf(BRIDGE_VEIN_ID) : null;
+    if (mc && shape && bc && NETWORK_BY_ID.has(BRIDGE_VEIN)) {
+      // (the communication itself runs from the trunk to the vein: the contrast reaches its mouth after the length of the course, then goes on up the vein)
+      const dRoot = Math.max(1, shape.rootD - edgeD), dEnter = dRoot + bc.length * U, reach = Math.max(1, far + frontSoft - dEnter), slope = reach / 0.25;
+      if (NETWORK_BY_ID.has(BRIDGE_VEIN_ID)) pieces.set(BRIDGE_VEIN_ID, { d0: dRoot, slope: dEnter - dRoot, fade: 0.3 });
       pieces.set(BRIDGE_VEIN, { d0: dEnter - slope * BRIDGE_MOUTH_U, slope, fade: 0 });
     }
     // the front: LINEAR in the column, from the balloon (0) to past the farthest tip by its own softness. The column is already eased once by the procedure's clock (2D's own `reach = a + (total - a) * col`);
@@ -411,8 +400,6 @@ export class ProcCatheter {
       if (s.flash > 0) this.flashBack(s.flash, tipD, nD, op);
     }
 
-    // the vein-to-vein bridge, and the contrast that leaks through it
-    this.layBridge(s, op, clamp01(s.column));
     // the column of wedged blood or sclerosant from the tip on (a hepatic vein beyond the wedged balloon, or the shunt the sclerosant fills)
     const col = clamp01(s.column);
     // (the HVPG's column is a tint on the vessels themselves, upstream of the balloon: wedgeTint, laid by the scene; the other procedures' columns are still this tube)
@@ -434,28 +421,8 @@ export class ProcCatheter {
     if (this.plug && (s.plug ?? 0) > 0.001) this.layPlug(s.plug ?? 0, op);
     this.settle();
   }
-  /** The bridge between the trunk and the neighbouring hepatic vein (bridge.ts), laid again when the veins moved, drawn at `s.bridge`; its contrast shows as the column fills while `s.leak` is up. */
-  private layBridge(s: CatheterState, op: number, col: number): void {
-    const { bridge, bridgeFill, bridgeGeo, bridgeFillGeo } = this, b = clamp01(s.bridge ?? 0), leak = clamp01(s.leak ?? 0);
-    if (!bridge || !bridgeFill || !bridgeGeo || !bridgeFillGeo || b <= 0.001) return;
-    const shape = bridgeOfRoute(this.r3);
-    if (!shape) return;
-    const key = `${this.followSeen}|${this.r3.liveVersion()}|${smoothJoinsOn()}`;
-    if (key !== this.bridgeKey) {
-      this.bridgeKey = key;
-      const R = this.r3.lumen(shape.rootD) * BRIDGE_RADIUS_K, a = new Vector3(), c = new Vector3();
-      this.bridgeRings.forEach((q, i) => {
-        const t = i / (BRIDGE_N - 1), e = 0.02;
-        bridgeAt(shape, t, q.c); q.t.copy(bridgeAt(shape, Math.min(1, t + e), a)).sub(bridgeAt(shape, Math.max(0, t - e), c)).normalize(); q.r = R;
-        const f = this.bridgeFillRings[i]!; f.c.copy(q.c); f.t.copy(q.t); f.r = R * 0.96;
-      });
-      writeRings(bridgeGeo, this.bridgeRings, BRIDGE_SIDES, 0, 1, BRIDGE_TENT); writeRings(bridgeFillGeo, this.bridgeFillRings, BRIDGE_SIDES, 0, 1, BRIDGE_TENT);
-    }
-    this.lit.add(bridge); bridge.setAlpha(0.72 * b * op);
-    // (contrast fills the bridge in the first third of the column's rise, so it has reached the neighbouring vein by the time the vein's tint starts: wedgeTint)
-    const fill = clamp01(col * 3.2);
-    if (leak > 0.001 && fill > 0.001) { this.lit.add(bridgeFill); bridgeFill.setAlpha(0.5 * leak * op); bridgeFill.setReveal(fill * 0.97); }
-  }
+  /** Whether the hepatic vein communication is drawn now (the vein system draws it: vessels/bridge-vein.ts, parts/vessels.ts setBridgeVein). */
+  bridgeWanted(): boolean { return this.active && (this.last.bridge ?? 0) > 0.02; }
 
   /** Every part is asked to show or go as the last `set` lit it (each fades over DEVICE_FADE_MS and leaves the draw list when it is gone; the container is never switched). */
   private settle(): void { for (const o of this.objects) o.show(this.lit.has(o)); }

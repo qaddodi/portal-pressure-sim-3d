@@ -448,6 +448,8 @@ export class ProcedureLayer {
   /** The tip's scene position now, for tags and the camera (null with no catheter out). */
   /** The wedge's amber tint on the vessels (ProcCatheter.wedgeTint), or null. */
   wedgeTint() { return this.shown ? this.shown.wedgeTint() : null; }
+  /** Whether the hepatic vein communication is asked for now (the vein system draws it). */
+  bridgeWanted(): boolean { return !!this.shown && this.shown.bridgeWanted(); }
   /** The shown catheter's shaft as the room labels keep clear of (ProcCatheter.coverRuns); null with none out. */
   coverRuns() { return this.shown ? this.shown.coverRuns() : null; }
   tipPosition(out: Vector3): Vector3 | null { return this.shown && this.frame.u > 0.001 ? this.shown.tipAt(this.frame.u, out) : null; }

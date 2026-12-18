@@ -284,6 +284,7 @@ export class CelScene {
   readonly focusP = new Vector3();
   caudLobe = false;
   caudVeins = false;
+  bridgeVeinOn = false;
   healthyP: Float32Array | null = null;
   /** A dive waiting for the micro views (goTo), with the room it will land in. */
   heldDive: { shot: ShotName | Shot; room: Room; ms?: number; ease?: (k: number) => number } | null = null;
