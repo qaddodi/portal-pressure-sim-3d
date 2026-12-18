@@ -206,7 +206,7 @@ test('every view\'s captions give the ride four corners on their plate', () => {
 // so nothing stood; the empty answer was kept. Root cause: the names' `on` did not know the camera had not flown yet. One rule for the lobule's and the sinusoid's names.
 test('names wait for the held dive: neither the lobule\'s nor the sinusoid\'s are placed while the camera has not flown to the view', async () => {
   const { readFileSync } = await import('node:fs');
-  assert.match(readFileSync('src/scene/lobule/LobuleCaptions.tsx', 'utf8'), /const on = cel\.view === 'lobule' && cel\.lobule\.group\.visible && !cel\.diveHeld;/);
+  assert.match(readFileSync('src/scene/lobule/LobuleCaptions.tsx', 'utf8'), /const on = cel\.view === 'lobule' && cel\.lobule\.group\.visible && !cel\.diveHeld && cel\.fieldLock\(\) < 0\.5;/);
   assert.match(readFileSync('src/scene/sinusoid/SinusoidCaptions.tsx', 'utf8'), /namesOn\(cel\.view, cel\.sinus\.group\.visible, cel\.diveHeld\)/);
   const { namesOn } = await import('../src/scene/sinusoid/captions.ts');
   assert.equal(namesOn('sinusoid', true), true);

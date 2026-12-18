@@ -94,7 +94,7 @@ interface Pose { shot: Shot; room: Room }
 const copyShot = (s: Shot): Shot => ({
   yaw: s.yaw, pitch: s.pitch, r: s.r, target: [...s.target], half: [...s.half], ...(s.roll ? { roll: s.roll } : {}),
   ...(s.halfNarrow ? { halfNarrow: [...s.halfNarrow] as [number, number] } : {}), ...(s.keep ? { keep: s.keep } : {}),
-  ...(s.fill ? { fill: s.fill } : {}) });
+  ...(s.fill ? { fill: s.fill } : {}), ...(s.field ? { field: s.field } : {}) });
 /** A blend's narrow-stage extents: only where one of the two shots has its own (a shot without one frames a phone as any other screen). */
 /** The points a move keeps inside the room: the ones of the end it is nearer (the in-flight distance is the even glide between the two ends' own, so only the rest pose reads them). */
 const keepOf = (a: Shot, b: Shot, k: number): { keep?: Shot['keep']; fill?: number } => { const s = k >= 0.5 ? b : a; return { ...(s.keep ? { keep: s.keep } : {}), ...(s.fill ? { fill: s.fill } : {}) }; };
@@ -112,6 +112,12 @@ const rollOf = (a: Shot, b: Shot, k: number): { roll?: number } => {
   return { roll: k <= 0 ? p : k >= 1 ? q : lerp(p, q, k) };
 };
 
+/** A blend's field share (Shot.field): the two shots' on the move's own eased share, left out when both are 0. */
+const fieldOf = (a: Shot, b: Shot, k: number): { field?: number } => {
+  const p = a.field ?? 0, q = b.field ?? 0;
+  return p === 0 && q === 0 ? {} : { field: k <= 0 ? p : k >= 1 ? q : lerp(p, q, k) };
+};
+
 /** Beyond this ratio between two shots' distances the move is a dive (body to lobule is 200 to 1, lobule to sinusoid 20 to 1): see `blendPose`. */
 export const DIVE_RATIO = 6;
 /** A shot at least this far (scene units) is a body shot: a dive in from it keeps the view (plan 30). */
@@ -120,7 +126,7 @@ const BODY_R_MIN = 0.5;
 const samePic = (a: Shot, b: Shot): boolean => {
   const near = (x: number, y: number) => Math.abs(x - y) < 1e-9;
   const ka = a.keep ?? [], kb = b.keep ?? [];
-  return sameShot(a, b) && near(a.yaw, b.yaw) && near(a.pitch, b.pitch) && near(a.roll ?? 0, b.roll ?? 0) && near(a.fill ?? 0, b.fill ?? 0)
+  return sameShot(a, b) && near(a.yaw, b.yaw) && near(a.pitch, b.pitch) && near(a.roll ?? 0, b.roll ?? 0) && near(a.fill ?? 0, b.fill ?? 0) && near(a.field ?? 0, b.field ?? 0)
     && (a.halfNarrow ?? a.half).every((v, i) => near(v, (b.halfNarrow ?? b.half)[i]!))
     && ka.length === kb.length && ka.every((p, i) => p.every((v, j) => near(v, kb[i]![j]!)));
 };
@@ -169,6 +175,7 @@ export function blendPose(a0: Pose, b0: Pose, k: number, arc = 1, z?: ZoomEnds):
       target: [tx, ty, lerp(ta[2], tb[2], q)],
       half: [geo(a.shot.half[0], b.shot.half[0], k), geo(a.shot.half[1], b.shot.half[1], k)],
       ...rollOf(a.shot, b.shot, k),
+      ...fieldOf(a.shot, b.shot, k),
       ...narrowOf(a.shot, b.shot, (x, y) => geo(x, y, k)),
       ...keepOf(a.shot, b.shot, k),
     },
@@ -247,6 +254,7 @@ function blendDive(a: Pose, b: Pose, k: number, arc = 1, z?: ZoomEnds): Pose {
       target: [c.target[0] + dx, c.target[1] + dy, lerp(a.shot.target[2], b.shot.target[2], q)],
       half: [geo(a.shot.half[0], b.shot.half[0], k), geo(a.shot.half[1], b.shot.half[1], k)],
       ...rollOf(a.shot, b.shot, k),
+      ...fieldOf(a.shot, b.shot, k),
       ...narrowOf(a.shot, b.shot, (x, y) => geo(x, y, k)),
       ...keepOf(a.shot, b.shot, k),
     },

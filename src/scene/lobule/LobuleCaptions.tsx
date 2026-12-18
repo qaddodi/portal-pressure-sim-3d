@@ -23,6 +23,7 @@ import { ZONE_NUM_K, LS, baselineAt, fontPx, lobuleTypeVars, lookVars } from '..
 import { lymphSays, unitSays } from '../labels/unit-rule.ts';
 import { LYMPH_UNIT } from '../../ui/charts/fluid/lymph-day.generated.js';
 import { stainGoal } from './trichrome.ts';
+import { sinusoidUnsettled } from './model.ts';
 import { type CapMeta, LOBULE_LEADERS, buildLobuleCaptions, lobuleLabelView, readingSig, readingText, zoneMarkPlan, zoneMarksShown, ZoneMarksDom } from './captions.ts';
 import { MICRO_UNIT, microLensOf } from './lens-reading.ts';
 import { useFootNote } from '../../shared/foot-note.ts';
@@ -130,7 +131,7 @@ export function LobuleCaptions() {
       const inView = (x: number, y: number) => x > vw.x0 + ROOM && x < vw.x1 - ROOM && y > vw.y0 + ROOM && y < vw.y1 - ROOM && !bl.some((b) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1);
       const capLayers = { zones: L.zones, lymph: L.lymph, stain: stainGoal(L) !== null, zonemarks: !!L.zonemarks };
       const built = buildLobuleCaptions({
-        proj, projCell, vp, measure, net: cel.lobule.net, layers: capLayers, oxygen: cel.lobule.currentLens === 'oxygen', hide: !m, inView,
+        proj, projCell, vp, measure, net: cel.lobule.net, layers: capLayers, oxygen: cel.lobule.currentLens === 'oxygen', hide: !m, lymphOff: !!m && sinusoidUnsettled(m), inView,
         unit: lUnit(), pUnit: pUnit(), lens: lensNow(), must: new Set(useFigure.getState().reads), lobuleUnit: cel.lobule.unitDrawn,
       });
       yield;
@@ -233,7 +234,7 @@ export function LobuleCaptions() {
       last = now;
       // (a dive still waiting for the lobule's parts has set the view and shown the lobule while the camera has not left the body: the plate then projects somewhere tiny and the words were placed against that, none standing,
       //  and the empty answer was kept. Names are placed only once the camera is on its way or there: `diveHeld` is the signal that the shot they belong to has not been flown to yet)
-      const on = cel.view === 'lobule' && cel.lobule.group.visible && !cel.diveHeld;
+      const on = cel.view === 'lobule' && cel.lobule.group.visible && !cel.diveHeld && cel.fieldLock() < 0.5;   // (the wide field frame has no lobule in focus to name)
       // (four corners of a square on the plate: the dots ride the plate's own perspective, exact under a tilt, ride.ts)
       // (Off: the corners stay where they were last read. They were set to 0, so a name still fading out as the view went away was carried by a collapsed quad to the screen's corner, 700 to 1300 px in one
       //  frame at half opacity: Presinusoidal stop 7, 21 Nov audit.)

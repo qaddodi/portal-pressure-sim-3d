@@ -12,7 +12,7 @@ import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { CanvasTexture, Color, LinearSRGBColorSpace, Mesh, PlaneGeometry, RepeatWrapping, LinearFilter, Texture, DataTexture, LinearMipmapLinearFilter, ShaderMaterial, Vector2 } from 'three';
 import { EDGE_FADE, FADE_MID, FADE_SPAN, NEIGHBOUR_FLAT, surroundGrade } from './from2d/lobule-look.generated.js';
 import { LOBULE_R } from './shots.ts';
-import { FIELD_TILE_R, fieldKey, paintFieldTile, stainOf, type FieldAsk, type FieldState } from './field-tile.ts';
+import { FIELD_SHARP_R, FIELD_TILE_R, fieldKey, paintFieldTile, stainOf, type FieldAsk, type FieldState } from './field-tile.ts';
 export * from './field-tile.ts';
 import { LOB_WARP_GLSL, VORONOI_RING, voronoiCells, type VoronoiCell } from './geometry.ts';
 import { PLATE_BOX, PLATE_Z } from './plate.ts';
@@ -85,6 +85,10 @@ ${CEL_TISSUE_GLSL}
 uniform sampler2D tile;
 uniform sampler2D tileB;   // the tile the Trichrome stain is crossfading from (the same one when none is)
 uniform float uXf;         // how much of tileB shows (the stain's change still to go, setStain)
+uniform sampler2D tileS;   // the sharp tile of the wide field frame ('lobule:field'), and the one the stain is crossfading from (tileSB, uXfS)
+uniform sampler2D tileSB;
+uniform float uXfS;
+uniform float uSharp;      // 0 the quiet, drained, blurred neighbours; 1 the field frame: the sharp tile as painted, no drain, no wash, no cleared home tracts
 uniform float uTri;        // the stain, 0 to 1 (eased): the quiet copy keeps its colour, it is not drained
 uniform vec3 bg;
 uniform vec2 grey;
@@ -138,6 +142,7 @@ void main() {
   float tT = texture2D(homeT, vec2(0.5 + hq.x / ${(2 * PLATE_BOX).toFixed(4)}, 0.5 - hq.y / ${(2 * PLATE_BOX).toFixed(4)})).g * (255.0 / 254.0);
   float tCov = tT > 0.995 ? 0.0 : smoothstep(tT - ${GROW_H.toFixed(3)}, tT + ${GROW_H.toFixed(3)}, homeP);
   home *= homeK * tCov;
+  home *= 1.0 - uSharp;
   col = mix(col, gapCol, home); colB = mix(colB, gapCol, home);
   // the neighbours in the same three flat tones as the lobule (cel.ts), about their own local lightness; the blur they are drawn at softens the edge, and they carry no ink: they stay quiet
   float lbN = celLight(colB);
@@ -148,6 +153,8 @@ void main() {
   col = mix(col, vec3(l), 0.45 * (1.0 - uTri));
   col = mix(col, bg, 0.42);
   col = mix(col, bg, ${NEIGHBOUR_FLAT.toFixed(4)});
+  // (the wide field frame: the sharp tile as painted, by the camera's lock on the frame: nothing drained, washed or flattened)
+  if (uSharp > 0.0) col = mix(col, mix(texture2D(tileS, uv).rgb, texture2D(tileSB, uv).rgb, uXfS), uSharp);
   // the Voronoi cells' outline (his pick 8 Dec, "Vague neighbour cells": "outlined and blurred"): one crisp line on each cell's edge, about a CSS px, in the labels' ink, quiet,
   // over the blurred tissue, so each cell reads as a clean cell however soft its inside is
   col = mix(col, cellInk, ${CELL_LINE_K.toFixed(3)} * uCellK * (1.0 - smoothstep(0.5 * uDpr, 1.2 * uDpr, cellPx)));
@@ -299,12 +306,21 @@ export class NeighbourField {
   /** The worker the tile is painted in (null: on the page), and what to call when a tile it painted is laid (the Lobule asks for a frame). */
   private readonly client: FieldClient | null;
   onTile: (() => void) | null = null;
-  constructor(mk: (w: number, h: number) => HTMLCanvasElement | null, client: FieldClient | null = null) {
+  /** The worker the sharp tile is painted in: a second one, so a sharp ask never drops the quiet tile's (FieldClient answers only the newest ask it was given). */
+  private readonly clientS: FieldClient | null;
+  constructor(mk: (w: number, h: number) => HTMLCanvasElement | null, client: FieldClient | null = null, clientS: FieldClient | null = null) {
     this.mk = mk;
     this.client = client?.available ? client : null;
+    this.clientS = clientS?.available ? clientS : null;
     this.mat = new ShaderMaterial({ name: 'lobule field',
       vertexShader: LOBULE_FIELD_VS, fragmentShader: LOBULE_FIELD_FS,
-      uniforms: { tile: { value: blankTexture() }, tileB: { value: blankTexture() }, uXf: { value: 0 }, uTri: { value: 0 }, bg: { value: new Color() }, grey: { value: new Vector2(1, 1) }, gapCol: { value: new Color() }, homeC: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, homeR: { value: homeRadius(0) }, homeK: { value: 0 }, homeP: { value: 0 }, homeT: { value: neverTexture() }, uWarp: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, ready: { value: 0 }, soft: { value: 0 }, wide: { value: 0 }, fade: { value: 1 }, uVorIn: { value: 0 }, uCellK: { value: 0 }, cellInk: { value: new Color() }, uDpr: { value: 2 } },
+      uniforms: {
+        tile: { value: blankTexture() }, tileB: { value: blankTexture() }, uXf: { value: 0 }, tileS: { value: blankTexture() }, tileSB: { value: blankTexture() }, uXfS: { value: 0 },
+        uSharp: { value: 0 }, uTri: { value: 0 }, bg: { value: new Color() }, grey: { value: new Vector2(1, 1) }, gapCol: { value: new Color() },
+        homeC: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, homeR: { value: homeRadius(0) }, homeK: { value: 0 }, homeP: { value: 0 }, homeT: { value: neverTexture() },
+        uWarp: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, ready: { value: 0 }, soft: { value: 0 }, wide: { value: 0 }, fade: { value: 1 }, uVorIn: { value: 0 },
+        uCellK: { value: 0 }, cellInk: { value: new Color() }, uDpr: { value: 2 },
+      },
       transparent: true, depthWrite: false,
       userData: { fadeKind: 'ground' },   // (an alpha draw: it takes the lobule's ground fade from LobuleRoot, one-fade.ts)
     });
@@ -347,10 +363,11 @@ export class NeighbourField {
   setStain(e: number, w?: StainWeights): void {
     const u = this.mat.uniforms;
     u.uTri!.value = e;
-    if (!this.prev) { u.uXf!.value = 0; return; }
+    if (!this.prev) { u.uXf!.value = 0; this.stepSharpStain(e, w); return; }
     // (how far the tile painted now has come in: by the stain's amount when a stain goes on or off, by its own weight in a straight switch between two stains)
     const done = this.swap ? (w && this.kind ? w[this.kind] : 1) : this.triOn ? e : 1 - e;
     u.uXf!.value = 1 - done;
+    this.stepSharpStain(e, w);
     if (done >= 1) { this.prev.dispose(); this.prev = null; this.swap = false; u.uXf!.value = 0; u.tileB!.value = u.tile!.value; }
   }
 
@@ -358,6 +375,8 @@ export class NeighbourField {
   want(look: LookId, fs: FieldState, stain: StainKind | boolean | null = null): boolean {
     const kind = stainOf(stain), tri = kind !== null;
     const k = fieldKey(fs, look, kind);
+    this.seen = { look, fs, kind };
+    if (this.sharpK > 0) this.wantSharp();
     if (k === this.key) return false;
     const stainChanged = this.kind !== kind && this.tex !== null, swap = stainChanged && this.kind !== null && kind !== null;
     this.key = k; this.triOn = tri; this.kind = kind;
@@ -406,6 +425,73 @@ export class NeighbourField {
   }
   private readyGoal = 0;
   private live = false;
+
+  // The wide field frame's sharp tile (docs/approved/nrh-field.md): the camera's lock is its share, painted in its own worker, eased in when it lands, the quiet tile stands till then.
+  private seen: { look: LookId; fs: FieldState; kind: StainKind | null } | null = null;
+  private texS: Texture | null = null;
+  private prevS: Texture | null = null;
+  private keyS = '';
+  private kindS: StainKind | null = null;
+  private swapS = false;
+  private sharpK = 0;
+  private sharpReady = 0;
+  /** The lock on the wide field frame now, 0 to 1 (the pose's own `field`). */
+  setSharp(k: number): void {
+    const v = Math.min(1, Math.max(0, k));
+    if (v === this.sharpK) return;
+    const on = this.sharpK === 0 && v > 0;
+    this.sharpK = v; this.writeSharp();
+    if (on) this.wantSharp();
+  }
+  get sharpNow(): number { return this.sharpK; }
+  /** The sharp tile's share as drawn (the camera's lock times the tile's own ease in): the lobule in focus goes by it. */
+  get sharpShown(): number { return this.mat.uniforms.uSharp!.value as number; }
+  private writeSharp(): void { this.mat.uniforms.uSharp!.value = this.sharpK * this.sharpReady; }
+  /** The sharp tile for the state last asked of the quiet one (painted only when the state or the stain changed). */
+  private wantSharp(): void {
+    const s = this.seen;
+    if (!s) return;
+    const k = fieldKey(s.fs, s.look, s.kind);
+    if (k === this.keyS) return;
+    const stainChanged = this.kindS !== s.kind && this.texS !== null, swap = stainChanged && this.kindS !== null && s.kind !== null;
+    this.keyS = k; this.kindS = s.kind;
+    const ask = { look: s.look, fs: s.fs, stain: s.kind, sharp: true };
+    if (this.clientS) {
+      this.clientS.ask(ask, (t) => {
+        if (this.keyS !== k) return;
+        if (t) this.laySharp(t, stainChanged, swap); else this.laySharpCanvas(s, stainChanged, swap);
+        this.onTile?.();
+      });
+    } else this.laySharpCanvas(s, stainChanged, swap);
+  }
+  private laySharpCanvas(s: { look: LookId; fs: FieldState; kind: StainKind | null }, stainChanged: boolean, swap: boolean): void {
+    const { cv } = paintFieldTile(s.look, s.fs, this.mk, FIELD_SHARP_R, s.kind, true);
+    if (cv) this.laySharp(cv, stainChanged, swap);
+  }
+  private laySharp(img: HTMLCanvasElement | TileBytes, stainChanged: boolean, swap: boolean): void {
+    const bytes = !(typeof HTMLCanvasElement !== 'undefined' && img instanceof HTMLCanvasElement) && 'data' in img;
+    const u = this.mat.uniforms;
+    this.prevS?.dispose(); this.prevS = null;
+    if (stainChanged && this.texS) {
+      this.prevS = this.texS; u.tileSB!.value = this.prevS; this.swapS = swap; u.uXfS!.value = Number(this.triOnNow());
+    } else { this.texS?.dispose(); u.uXfS!.value = 0; }
+    const t: Texture = (this.texS = bytes ? new DataTexture((img as TileBytes).data, img.width, img.height) : new CanvasTexture(img as HTMLCanvasElement));
+    t.name = 'lobule field sharp tile'; t.wrapS = t.wrapT = RepeatWrapping; t.flipY = false; t.generateMipmaps = true;
+    t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.anisotropy = 4;
+    t.needsUpdate = true;
+    u.tileS!.value = t;
+    if (!this.prevS) u.tileSB!.value = t;
+    this.sharpGoal = 1;
+  }
+  private sharpGoal = 0;
+  private triOnNow(): boolean { return this.triOn; }
+  /** The sharp tile's crossfade follows the stain's amount, as the quiet one's (setStain). */
+  private stepSharpStain(e: number, w?: StainWeights): void {
+    if (!this.prevS) return;
+    const u = this.mat.uniforms, done = this.swapS ? (w && this.kind ? w[this.kind] : 1) : this.triOn ? e : 1 - e;
+    u.uXfS!.value = 1 - done;
+    if (done >= 1) { this.prevS.dispose(); this.prevS = null; this.swapS = false; u.uXfS!.value = 0; u.tileSB!.value = u.tileS!.value; }
+  }
   /** Whether the neighbours are on screen (the view's setVisible). */
   setLive(on: boolean): void { this.live = on; if (!on && this.readyGoal === 1) this.mat.uniforms.ready!.value = 1; }
   /** Eases the tile in when it landed late (FIELD_IN_MS); true while it moves. */
@@ -414,6 +500,9 @@ export class NeighbourField {
     const vu = this.vorMat.uniforms.uVor!, vv = vu.value as number, vg = this.vorGoal;
     let moving = false;
     if (vv !== vg) { const k = dt / VORONOI_MS; vu.value = Math.abs(vg - vv) <= k ? vg : vv + Math.sign(vg - vv) * k; moving = true; }
+    if (this.sharpReady !== this.sharpGoal && this.texS) {
+      this.sharpReady = Math.min(this.sharpGoal, this.sharpReady + dt / FIELD_IN_MS); this.writeSharp(); moving = true;
+    }
     const u = this.mat.uniforms.ready!, v = u.value as number;
     if (v === this.readyGoal) return moving;
     u.value = Math.min(this.readyGoal, v + dt / FIELD_IN_MS);
@@ -442,5 +531,8 @@ export class NeighbourField {
     (this.mat.uniforms.grey!.value as Vector2).set(g[0], g[1]);
   }
 
-  dispose(): void { this.prev?.dispose(); this.tex?.dispose(); this.mat.dispose(); this.mesh.geometry.dispose(); this.vorMat.dispose(); this.voronoi.geometry.dispose(); }
+  dispose(): void {
+    this.prevS?.dispose(); this.texS?.dispose(); this.clientS?.dispose(); this.prev?.dispose(); this.tex?.dispose();
+    this.mat.dispose(); this.mesh.geometry.dispose(); this.vorMat.dispose(); this.voronoi.geometry.dispose();
+  }
 }

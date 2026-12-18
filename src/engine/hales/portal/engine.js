@@ -2792,8 +2792,13 @@ export class Engine {
    *  Budd–Chiari with all three veins blocked, where the HVPG is not measurable and a number would mislead). The numbers are still given (the right
    *  vein's, or the catheter's vein's) so a reader that only plots keeps working; a reader that shows them must check valid. caveat: 'ostial-narrowing'
    *  when the vein read is narrowed at its ostium (its free pressure then sits above the cava's, so the gradient understates the liver's). */
-  hvpgTrue(P = this.P) {
-    const want = this.params.catheter?.vein;
+  hvpgTrue(P = this.P) { return this._hvpgIn(P, this.params.catheter?.vein); }
+  /** The HVPG and free hepatic vein pressure the LIVER has, read with no catheter placed: the pair of the first hepatic vein a catheter could reach (the right one,
+   *  the one a transient-elastography probe sits over), whatever vein the catheter is in. The stiffness reads this (metrics.lsm), not hvpgTrue: with the lobes unequal
+   *  (right sinusoids 6 times normal, left normal) the stiffness read 9.1 kPa with the catheter in the right vein and 6.9 in the left, at the same portal pressure, because
+   *  the one number a probe takes from the skin followed a catheter's choice of vein (18 Dec 2026). With no catheter, or none in another vein, it is hvpgTrue exactly. */
+  hvpgLiver(P = this.P) { return this._hvpgIn(P, null); }
+  _hvpgIn(P, want) {
     let v = want && HV_WEDGE[want] ? want : null, valid = true, reason = null;
     if (!v) { v = HV_ORDER.find((x) => this.occlusion(HV_WEDGE[x].ostium) < HV_ACCESS.shut) ?? null; if (!v) { v = 'R'; valid = false; reason = 'no-accessible-hepatic-vein'; } }
     const r = this.hepaticVein(v, P);
@@ -2804,7 +2809,7 @@ export class Engine {
   /** The HVPG and free hepatic vein pressure this liver would read without its beta-blocker, for the stiffness (metrics.lsm).
    *  A beta-blocker lowers the gradient through the portal inflow and the sinusoidal tone, not the scarring, and liver
    *  stiffness does not follow the fall (AASLD 2024 p. 1189: no role for LSM in judging the HVPG response to NSBB). `hv` is
-   *  the reading as it stands (hvpgTrue); with no beta-blocker on it comes back unchanged. Otherwise a copy of this model,
+   *  the reading as it stands (hvpgLiver, the catheter's vein not asked); with no beta-blocker on it comes back unchanged. Otherwise a copy of this model,
    *  the beta-blockers off and everything else as it is, is settled and read. The copy is taken again only when the
    *  state it depends on changes (the params but the drugs, the day, the blood, the slow state), and at most every
    *  half second of model time while a change eases in; in between, the last difference is carried on the live reading,
@@ -2843,7 +2848,7 @@ export class Engine {
       h.setParams(patch(h.params));
       h.bleed = { ...h.bleed, active: false }; h.infusions = [];
       h.settle();
-      const t = h.hvpgTrue();
+      const t = h.hvpgLiver();   // (the liver's own pair, whatever vein the catheter is in: the live reading `hv` it is differenced from is the same pair, metrics.js)
       this[slot] = { key, t: this.t, h0: hv.hvpg, f0: hv.fhvp, dHvpg: t.hvpg - hv.hvpg, dFhvp: t.fhvp - hv.fhvp };
     }
     return this[slot];

@@ -21,7 +21,7 @@ export const NOT_MEASURABLE = C.NOT_MEASURABLE as string;
 export const drawTrace = C.drawTrace as unknown;
 
 /** What the HVPG tracing is handed (2D hvpg-proc.js drawSt): the phase, the procedure's clock, the readings, whether the vein is blocked, whether it is sweeping, the model's beat and breath. */
-export interface TraceSt { ph: string; t: number; v: unknown; blocked: boolean; running: boolean; wave: unknown }
+export interface TraceSt { ph: string; t: number; v: unknown; blocked: boolean; running: boolean; wave: unknown; leak?: boolean; rewedge?: boolean }
 /** One frame of the HVPG catheter's tracing (the 2D monitor on the HVPG script) in a w × h box. */
 export function hvpgFrame(key: object, st: TraceSt, w: number, h: number, label: string): Frame {
   const fc = new FrameCtx(w, h);

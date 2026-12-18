@@ -63,14 +63,14 @@ let focus6: ReturnType<typeof focusCorners> | null = null;
 
 /** The eased scalars the 3D lobule reads (all move toward the model's targets). */
 export interface Cur {
-  fibSin: number; fibPre: number; fibPost: number; congU: number; septU: number; act: number; lum: number;
+  fibSin: number; fibPre: number; fibPost: number; congU: number; septU: number; act: number; lum: number; nrhU: number;
   /** the portal venules' disease, 0..1 (model.ts psvdU): each tract's lumen and wall follow it (tract-venule.ts) */
   psvdU: number;
   flow: number; portal: number; art: number; lymphRate: number; seal: number; prot: number;
   /** how much of the lymph dew shows, 0..1 (disease/dew.ts weepAmount of the liver's overflow) */
   weep: number;
 }
-const REST: Cur = { psvdU: 0, fibSin: 0, fibPre: 0, fibPost: 0, congU: 0, septU: 0, act: 0, lum: 1, flow: 1, portal: 1, art: 1, lymphRate: 1, seal: 0, prot: 1, weep: 0 };
+const REST: Cur = { psvdU: 0, fibSin: 0, fibPre: 0, fibPost: 0, congU: 0, septU: 0, act: 0, lum: 1, nrhU: 0, flow: 1, portal: 1, art: 1, lymphRate: 1, seal: 0, prot: 1, weep: 0 };
 
 export class LobuleView {
   /** The halo and the neighbouring field (the lobule itself is the 3D lobule's group). */
@@ -125,7 +125,7 @@ export class LobuleView {
     this.look = opts.look ?? 'light';
     const mk = opts.canvas ?? defaultCanvas;
     // (the tile is painted in a worker where there is one, field.ts FieldClient: a tile laid from it asks for a frame through the view's own dirty flag and the scene's next update)
-    this.field = new NeighbourField((w, h) => { const c = mk(1); if (c) { c.width = w; c.height = h; } return c; }, opts.canvas ? null : new FieldClient());
+    this.field = new NeighbourField((w, h) => { const c = mk(1); if (c) { c.width = w; c.height = h; } return c; }, opts.canvas ? null : new FieldClient(), opts.canvas ? null : new FieldClient());
     this.field.setWarp(this.warp);
     this.field.onTile = () => { this.dirty = true; this.onTile?.(); };
     this.field.mesh.name = 'lobule/field';
@@ -155,7 +155,7 @@ export class LobuleView {
   setModel(m: LobuleModel, beat?: BloodBeat): void {
     this.model = m;
     const g = this.goal;
-    g.fibSin = m.fibSin; g.fibPre = m.fibPre; g.fibPost = m.fibPost; g.congU = m.congU; g.septU = m.septU; g.act = m.act; g.psvdU = m.psvdU ?? 0;
+    g.fibSin = m.fibSin; g.fibPre = m.fibPre; g.fibPost = m.fibPost; g.congU = m.congU; g.septU = m.septU; g.act = m.act; g.psvdU = m.psvdU ?? 0; g.nrhU = m.nrhU ?? 0;
     g.lum = m.zone.sin ** -0.12;   // (2D radiusAt: the sinusoid's width is / sin^0.12 and, by zone 3's share of each generation, x (1 + 1.5 congU))
     // (the blood's speed follows the heart: the live beat's flow when there is one, the shown mean's otherwise; the colours, widths and readings above are the steady model's)
     g.flow = beat ? (beat.rev ? -Math.abs(beat.flow) : Math.abs(beat.flow)) : m.rev.sin ? -Math.abs(m.flow) : Math.abs(m.flow);

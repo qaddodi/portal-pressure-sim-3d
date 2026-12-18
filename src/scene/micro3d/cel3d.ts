@@ -33,6 +33,10 @@ const WARP_VS_DECL = /* glsl */ `#ifdef TRACT
 // (tract: a mouth's centre and tract index; uTract: each tract's scale, applied about the centre before the hug and warp)
 attribute vec3 tract;
 uniform float uTract[6];
+#ifdef TRACT_IN
+// (inlets: the centreline's height and how far along the tube from the venule, 0 to 1)
+attribute vec2 tractIn;
+#endif
 #endif
 #ifdef WARP
 ${LOB_WARP_GLSL}
@@ -47,6 +51,7 @@ const WARP_VS_APPLY = /* glsl */ `#ifdef WARP
 const PART_VS_PLACE = /* glsl */ `
   vec3 p = position;
   vec3 n = normal;
+  float tractK = 1.0;
 #ifdef USE_INSTANCING
   mat3 im = mat3(instanceMatrix);
   vec3 s2 = vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]));
@@ -54,7 +59,12 @@ const PART_VS_PLACE = /* glsl */ `
   p = (instanceMatrix * vec4(p, 1.0)).xyz;
 #endif
 #ifdef TRACT
-  { float ts = uTract[int(tract.z + 0.5)]; p.xy = tract.xy + (p.xy - tract.xy) * ts; p.z -= (1.0 - smoothstep(0.0, 0.03, ts)) * 0.6; }
+  { float ts = uTract[int(tract.z + 0.5)];
+#ifdef TRACT_IN
+    ts = mix(ts, 1.0, smoothstep(0.55, 1.0, tractIn.y) * smoothstep(0.03, 0.15, ts));
+    p.z = tractIn.x + (p.z - tractIn.x) * ts; tractK = ts;
+#endif
+    p.xy = tract.xy + (p.xy - tract.xy) * ts; p.z -= (1.0 - smoothstep(0.0, 0.03, ts)) * 0.6; }
 #endif
 #ifdef HUG
   p.xy += hug.xy * hug.z * (uHug.x + uHug.y * hug.w);
@@ -543,7 +553,7 @@ ${SHAPE_VS_APPLY}
   }
 #ifdef INKR
   // (the tube's own radius on screen, in the units px is in: a hull wider than the strip of tube beside its wall shows only ink, a black sliver. Never more than half the radius, and a line that thins out fades)
-  float rPx = max(inkR + infl, 0.0) * length(modelViewMatrix[0].xyz) * abs(projectionMatrix[1][1]) / max(c.w, 1e-5) * res.y * 0.5;
+  float rPx = max(inkR * tractK + infl, 0.0) * length(modelViewMatrix[0].xyz) * abs(projectionMatrix[1][1]) / max(c.w, 1e-5) * res.y * 0.5;
   w = min(px, ${F(INK_HALF)} * rPx);
   w *= smoothstep(${F(INK_FADE_LO)}, ${F(INK_FADE_HI)}, w / ${F(MIN_LINE)});
 #endif
@@ -656,6 +666,8 @@ export interface MicroOptions {
   rimK?: { value: number };
   /** Six portal tracts' mouths in one part (the geometry carries `tract`, see PART_VS_PLACE): the six scales, the live radius of each as a share of its rest radius. */
   tract?: { value: number[] };
+  /** The part is the tracts' inlet tubes: the geometry also carries `tractIn`, and the tubes thin about their own centre line (PART_VS_PLACE). */
+  tractIn?: boolean;
   /** A per-vertex swelling (the geometry carries `swell`, see MICRO_VS), set with setSwell. */
   swell?: boolean;
   /** The geometry carries `inkR` (each vertex's tube radius, local units): the ink's width never outgrows the tube, and thins out with it (MICRO_INK_VS). Every tube part. */
@@ -706,7 +718,7 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
     defines: { ...(o.warp ? { WARP: '' } : {}), ...(o.flow ? { FLOW: '' } : {}), ...(o.gaps && !o.holes ? { GAPS: '' } : {}), ...(o.gaps && o.holes ? { HOLES: '' } : {}), 
       ...(o.rimUV ? { RIM_UV: '' } : {}), 
       ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), 
-      ...(o.swell ? { SWELL: '' } : {}), ...(o.hug ? { HUG: '' } : {}), ...(o.tract ? { TRACT: '' } : {}),
+      ...(o.swell ? { SWELL: '' } : {}), ...(o.hug ? { HUG: '' } : {}), ...(o.tract ? { TRACT: '' } : {}), ...(o.tractIn ? { TRACT_IN: '' } : {}),
       ...(o.lumen ? { LUMEN: '' } : {}) },
     uniforms: {
       uTract: o.tract ?? { value: [1, 1, 1, 1, 1, 1] },
@@ -734,7 +746,7 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
   const ink = o.ink === null ? null : new ShaderMaterial({ name: 'micro ink',
     vertexShader: MICRO_INK_VS, fragmentShader: MICRO_INK_FS, vertexColors: !!o.vertexColors, 
       defines: { ...(o.warp ? { WARP: '' } : {}), ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}),
-        ...(o.swell ? { SWELL: '' } : {}), ...(o.inkR ? { INKR: '' } : {}), ...(o.hug ? { HUG: '' } : {}), ...(o.tract ? { TRACT: '' } : {}) },
+        ...(o.swell ? { SWELL: '' } : {}), ...(o.inkR ? { INKR: '' } : {}), ...(o.hug ? { HUG: '' } : {}), ...(o.tract ? { TRACT: '' } : {}), ...(o.tractIn ? { TRACT_IN: '' } : {}) },
     uniforms: { uTract: toon.uniforms.uTract!, uSwell: toon.uniforms.uSwell!,
       uHug: toon.uniforms.uHug!, uHugGap: toon.uniforms.uHugGap!,
       uShape: toon.uniforms.uShape!,

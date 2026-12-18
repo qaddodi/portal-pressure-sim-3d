@@ -28,7 +28,7 @@ test('a thread\'s line thins out instead of breaking into dashes: 0 below 0.35 o
 });
 
 test('the ink shader applies the clamp and the fade, in the width, for every part that carries a tube radius (source ratchet)', () => {
-  assert.match(MICRO_INK_VS, /#ifdef INKR[\s\S]*float rPx = max\(inkR \+ infl, 0\.0\)[\s\S]*w = min\(px, 0\.5 \* rPx\);[\s\S]*w \*= smoothstep\(0\.35, 1\.0, w \/ 1\.0\);[\s\S]*#endif/);
+  assert.match(MICRO_INK_VS, /#ifdef INKR[\s\S]*float rPx = max\(inkR \* tractK \+ infl, 0\.0\)[\s\S]*w = min\(px, 0\.5 \* rPx\);[\s\S]*w \*= smoothstep\(0\.35, 1\.0, w \/ 1\.0\);[\s\S]*#endif/);
   assert.match(MICRO_INK_VS, /c\.xy \+= nd \* w \* smoothstep/, 'the push is the clamped width, not px');
   assert.doesNotMatch(MICRO_INK_VS, /c\.xy \+= nd \* px/);
   assert.doesNotMatch(MICRO_INK_FS, /vInkA/, 'no opacity fade: the ink is opaque, so it only darkened the line');

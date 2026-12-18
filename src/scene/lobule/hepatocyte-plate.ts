@@ -8,10 +8,13 @@ import { PLATE_BOX, PLATE_PX, PLATE_S } from './plate.ts';
 import { lookColours } from './lz-colours.ts';
 import type { LookId } from '../../looks/looks.ts';
 import type { StainKind } from './trichrome.ts';
-import { CELLS_FS, CELLS_VS, ID_N, MORPH_FRAMES, PX, RPX, SD_N, SEED_ROWS, SEED_W, cellColours, cellDataSteps, clamp } from './hepatocytes.ts';
-import { discCentre, lazyMorph, seedTable, stepsFor, toPx, writeMorph, type CellClient, type CellData, type MorphData } from './hepatocytes.ts';
+import { CELLS_FS, CELLS_VS, ID_N, MORPH_FRAMES, PX, RPX, SD_N, SEED_ROWS, SEED_W, cellColours, cellDataSteps, clamp, type SecondLayout } from './hepatocytes.ts';
+import { clock } from '../../clock/frame.ts';
+import { CellClient, discCentre, lazyMorph, seedTable, stepsFor, toPx, writeMorph, type CellData, type MorphData } from './hepatocytes.ts';
 import { mixByStain, triPalette, type StainWeights } from './trichrome.ts';
 
+/** How fast the morph may move while the second layout is swapped (a share of its range a millisecond: all of it in 0.6 s). */
+const MORPH_PER_MS = 1 / 600;
 /** The cells' textures (the distance, the ids, the seeds): texture-budget.ts counts them. */
 const CELL_TEXTURES = ['uSd', 'uIds', 'uSeeds'] as const;
 const dataTex = (data: Uint8Array, w: number, h: number, linear: boolean): DataTexture => {
@@ -19,6 +22,9 @@ const dataTex = (data: Uint8Array, w: number, h: number, linear: boolean): DataT
   t.minFilter = linear ? LinearFilter : NearestFilter; t.magFilter = linear ? LinearFilter : NearestFilter; t.generateMipmaps = false; t.flipY = false; t.needsUpdate = true;
   return t;
 };
+
+/** The second layout being built aside while the state asks for the other kind. */
+interface Swap { kind: SecondLayout; data: CellData | null; box: { data?: CellData; lazy?: Generator<void> }; gen: Generator<void> | null; client: CellClient | null }
 
 /** The cell plate: one plane the size of the marks plate, under it, drawing CELLS_FS from the data above. */
 export class CellPlate {
@@ -70,11 +76,12 @@ export class CellPlate {
   start(): void {
     if (this.asked || !this.client) return;
     this.asked = true;
+    const kind = this.kind;
     this.client.ask((d) => {
       // (no data: the page builds it in steps after all, as with no worker)
-      if (d) { this.box.data = d; this.morphWait = !d.morph; } else this.gen = cellDataSteps(this.net, this.box, false);
+      if (d) { this.box.data = d; this.morphWait = !d.morph; } else this.gen = cellDataSteps(this.net, this.box, false, kind);
       this.onLanded?.();
-    }, (m) => this.morphLanded(m));
+    }, (m) => this.morphLanded(m), kind);
   }
   /** The worker's morph, or null when it failed (the page then builds it in steps, as with no worker). Not wanted once the page has begun its own. */
   private morphLanded(m: MorphData | null): void {
@@ -90,7 +97,7 @@ export class CellPlate {
   step(budgetMs: number, now: () => number): boolean {
     if (this.ready) return true;
     if (this.waiting) { this.start(); return false; }
-    if (this.gen) { if (stepsFor(this.gen, budgetMs, now, this.seen)) this.gen = null; return false; }
+    if (this.gen) { this.touched = true; if (stepsFor(this.gen, budgetMs, now, this.seen)) this.gen = null; return false; }
     // (then the textures and the seed table, a step each: together they were one 14 ms step in node, the 12 MB map grid's clearing most of it)
     const d = this.box.data!, u = this.mat.uniforms;
     if (this.finishAt === 0) {
@@ -146,9 +153,68 @@ export class CellPlate {
     if (ws.hne !== this.stainW.hne || ws.trichrome !== this.stainW.trichrome || ws.reticulin !== this.stainW.reticulin) { this.stainW = ws; this.setStainPalette(); }
     this.mat.uniforms.uTriK!.value = k;
   }
-  /** The state now: congestion, the septa's maturity (the cirrhotic layout comes in from septU 0.55 to 0.85), the sinusoids' widening. */
-  setState(congU: number, septU: number, swell: { whole: number; share: number }): void {
-    const u = this.mat.uniforms, t = clamp((septU - 0.55) / 0.3), m = t * t * (3 - 2 * t);
+  /** Which second layout the data holds (docs/approved/nrh-field.md). A kind the data lacks is built aside (`swap`) and laid in at the healthy layout, where the two are one picture:
+   *  the morph eases back to healthy (at most MORPH_LIMIT of its range a second), the kind changes, and it eases out again. */
+  private kind: SecondLayout = 'cirrhosis';
+  private touched = false;
+  private swap: Swap | null = null;
+  private mShown = 0;
+  private mAt = -1;
+  private limited = false;
+  get secondKind(): SecondLayout { return this.kind; }
+  /** Before the data is asked for: the kind it is built as. After: nothing (the state machine in setState answers the state). */
+  setKind(k: SecondLayout): void {
+    if (this.asked || this.touched || this.box.data || k === this.kind) return;
+    this.kind = k;
+    if (!this.client && this.gen) this.gen = cellDataSteps(this.net, this.box, false, k);
+  }
+  private askSwap(k: SecondLayout): void {
+    if (this.swap?.kind === k) return;
+    this.swap?.client?.dispose();
+    const sw: Swap = { kind: k, data: null, box: {}, gen: null, client: null };
+    this.swap = sw;
+    const client = new CellClient();
+    if (!client.available) { sw.gen = cellDataSteps(this.net, sw.box, true, k); return; }
+    sw.client = client;
+    client.ask((d) => {
+      if (this.swap !== sw) return;
+      if (!d) { sw.gen = cellDataSteps(this.net, sw.box, true, k); return; }
+      sw.data = d; if (d.morph) this.onMorphIn?.();
+    }, (m) => {
+      if (this.swap !== sw || !sw.data) return;
+      if (m) sw.data.morph = m; else sw.box.lazy = lazyMorph(sw.data);
+      this.onMorphIn?.();
+    }, k);
+  }
+  /** The swapped-in layout and its morph, laid in the map grid and the seed table in place (the textures are the GPU's already: they are re-sent once). */
+  private install(nd: CellData): void {
+    const d = this.box.data!, u = this.mat.uniforms;
+    d.cirrhosis = nd.cirrhosis; d.morph = nd.morph; d.kind = nd.kind;
+    this.putMap(8, d.cirrhosis.ids);
+    this.framesPut = 0; this.stepMorphMaps();
+    (u.uIds!.value as DataTexture).needsUpdate = true;
+    this.seedBytes!.set(seedTable(d)); this.laidT = -1; (u.uSeeds!.value as DataTexture).needsUpdate = true;
+    this.kind = nd.kind ?? 'cirrhosis'; this.swap = null; this.morphWait = false; this.box.lazy = undefined;
+  }
+  /** The state now: congestion, the septa's maturity (cirrhotic layout from septU 0.55 to 0.85), the sinusoids' widening, and NRH's nodules (`nrhU`). */
+  setState(congU: number, septU: number, swell: { whole: number; share: number }, nrhU = 0, nowMs = clock.nowReal()): void {
+    const u = this.mat.uniforms, t = clamp((septU - 0.55) / 0.3), mC = t * t * (3 - 2 * t), tn = clamp(nrhU), mN = tn * tn * (3 - 2 * tn);
+    // (cirrhosis wins where both are asked; with neither, the layout stays as it is)
+    const want: SecondLayout = mC > 0.0005 ? 'cirrhosis' : mN > 0.0005 ? 'nrh' : this.kind;
+    if (want !== this.kind && this.ready) { this.limited = true; this.askSwap(want); } else if (this.swap) { this.swap.client?.dispose(); this.swap = null; }
+    if (!this.ready) this.setKind(want);
+    const sw = this.swap;
+    if (want !== this.kind && this.mShown <= 0.0005 && sw?.kind === want && sw.data?.morph?.done && !sw.box.lazy) this.install(sw.data);
+    const goal = want !== this.kind ? 0 : want === 'nrh' ? mN : mC;
+    // (real time, not page time: a frozen or scaled clock (the snapshot tool, the audit's speed) must not stop or race the swap)
+    const dt = this.mAt < 0 ? 0 : Math.min(clock.hitchCap(100), nowMs - this.mAt);
+    this.mAt = nowMs;
+    if (this.limited) {
+      const k = dt * MORPH_PER_MS;
+      this.mShown += Math.abs(goal - this.mShown) <= k ? goal - this.mShown : Math.sign(goal - this.mShown) * k;
+      if (this.mShown === goal && want === this.kind) this.limited = false;
+    } else this.mShown = goal;
+    const m = this.mShown;
     u.uCu!.value = congU; u.uMixL!.value = m; (u.uSwell!.value as Vector2).set(swell.whole, swell.share);
     const q = Math.min(MORPH_FRAMES - 1e-6, m * MORPH_FRAMES), fa = Math.floor(q);
     u.uFrameA!.value = fa === 0 ? 9 : fa; u.uFrameB!.value = fa + 1;
@@ -171,6 +237,10 @@ export class CellPlate {
   /** The morph's maps, a few ms of a frame each, after the layouts stand (the page's first seconds stay free of it). True once all are laid. */
   stepMorph(budgetMs: number, now: () => number): boolean {
     if (!this.ready) return false;
+    const sw = this.swap;
+    if (sw?.gen) { if (stepsFor(sw.gen, budgetMs, now, this.seen)) { sw.gen = null; sw.data = sw.box.data ?? null; } return false; }
+    if (sw?.box.lazy) { if (stepsFor(sw.box.lazy, budgetMs, now, this.seen)) sw.box.lazy = undefined; return false; }
+    if (this.limited) return false;
     // (the worker's morph is on its way: nothing for the page to do, and `onMorphIn` asks the frame it lands in)
     if (this.morphWait) return true;
     const lazy = this.box.lazy, d = this.box.data!;

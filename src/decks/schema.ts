@@ -8,6 +8,9 @@ export type ShotName = (typeof SHOTS)[number];
 /** The catheter state a slide asks for (the scene's catheter.ts plays it). */
 export const CATHS = ['route', 'free', 'wedge', 'result', 'blocked'] as const;
 export type CathState = (typeof CATHS)[number];
+/** The hepatic vein-to-vein communication on a catheter slide: contrast escaping through it from the wedge ('leak'), or the balloon advanced past it and re-wedged ('beyond'). */
+export const COMMS = ['leak', 'beyond'] as const;
+export type Comm = (typeof COMMS)[number];
 
 /** The readings a line or a ladder may name. Each is one engine value (mmHg). */
 export const READING_KEYS = ['whvp', 'fhvp', 'hvpg', 'ivc', 'ra', 'pv', 'ppg'] as const;
@@ -114,6 +117,8 @@ export interface Slide {
   ladder?: { rows: ReadingKey[]; result?: 'hvpg' };
   /** The catheter state the slide asks for; a slide with no catheter (most talks' slides) leaves it out. */
   cath?: CathState;
+  /** The vein-to-vein communication the figure shows with that catheter (psvd-wedge.ts); absent: none. */
+  comm?: Comm;
   /** The patient the slide stands on (a 2D preset id with its parameter changes): the model takes it when the slide is shown. A slide without one keeps the patient it is on. */
   model?: SlideModel;
   /** A summary table in the data card's place. */
@@ -208,6 +213,8 @@ export function validateDeck(deck: Deck): string[] {
     for (const f of (s.visual ? ['kicker', 'title', 'notes'] : ['kicker', 'title', 'line', 'notes']) as ('kicker' | 'title' | 'line' | 'notes')[]) text(s[f], `${at} ${f}`);
     if (!s.scene && !(SHOTS as readonly string[]).includes(s.shot as string)) bad.push(`${at} names the unknown shot "${s.shot}"`);
     if (s.cath !== undefined && !(CATHS as readonly string[]).includes(s.cath)) bad.push(`${at} names the unknown catheter state "${s.cath}"`);
+    if (s.comm !== undefined && !(COMMS as readonly string[]).includes(s.comm)) bad.push(`${at} names the unknown communication "${s.comm}"`);
+    if (s.comm !== undefined && s.cath !== 'wedge' && s.cath !== 'result') bad.push(`${at} shows a communication without a wedged catheter`);
     for (const m of (s.line ?? '').matchAll(TOKEN)) {
       const body = m[1].trim();
       if (CUT_RE.test(body)) continue;

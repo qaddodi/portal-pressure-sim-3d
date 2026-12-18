@@ -125,6 +125,9 @@ test('what the card reads: the slide\'s fingerprint pins it, a live frame fills 
   assert.equal(wantsCaveat({}, {}, [{ params: { diuretics: 1 } }]), true);
   assert.equal(wantsCaveat({}, {}), false);
   assert.equal(wantsCaveat({ caveat: true }, null), true);
+  const psvd = { fibrosis: { R: { pre: 50, sin: 2.2 }, L: { pre: 50, sin: 2.2 } } };
+  assert.equal(wantsCaveat({}, psvd), true, 'a portal-venule disease with a healthy-walled sinusoid: no source gives its lymph rate');
+  assert.equal(wantsCaveat({}, { ...psvd, cirrhosis: 0.9 }), false, 'cirrhosis is fitted to its own lymph data');
 });
 
 test('every look and width: the day card, the flow picture and the strips are sound, with words of 12 px or more and the 2D look\'s colours', () => {

@@ -43,6 +43,8 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     patient: 'A young woman from Lake Victoria with hematemesis, a big spleen and normal liver tests. Varices with preserved liver function: think noncirrhotic portal hypertension.',
     tract: 'Schistosome eggs lodge in the portal venules and heal as periportal fibrosis. The sinusoids downstream stay at a normal pressure.',
     wedge: 'The resistance is presinusoidal, so the HVPG is near normal. The portal vein pressure, read directly, shows what the wedge misses.',
+    'wedge-valid': 'With the balloon sealing the vein and a clean tracing, the low HVPG is a valid reading. It spans only the sinusoids.',
+    'wedge-direct': 'The portal vein reads high while the HVPG stays low. They sample different segments, upstream and downstream of the resistance.',
     eus: 'EUS puts a needle into the left portal vein, then the left hepatic vein. Step through it with Next.',
     'eus-ladder': 'Compare the three gradients on the card. The EUS-PPG starts upstream of the portal tracts and agrees with the PPG; the HVPG misses it.',
     stiff: 'Her LSM stays {fact:lsm.lt-10-kpa} despite portal hypertension. Varices with a normal LSM point to a noncirrhotic cause.',

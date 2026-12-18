@@ -8,7 +8,7 @@ import { restScale, framePoint, PORTRAIT_ANGLE } from '../src/scene/sinusoid/por
 import { SV_NOTE, SV_TARGET } from '../src/scene/sinusoid/names.ts';
 import { buildSinusoidNames, linesOf, namesOn, placeOf, readings } from '../src/scene/sinusoid/captions.ts';
 import { clearSinusoidExplain, setSinusoidPlaced, sinusoidTap, useSinusoidNames } from '../src/scene/sinusoid/explain-store.ts';
-import type { SinusoidTargets } from '../src/scene/lobule/model.ts';
+import { type SinusoidTargets, sinusoidUnsettled, tissueOf } from '../src/scene/lobule/model.ts';
 
 const targets = (): SinusoidTargets => ({ por: 1, col: 0, bm: 0, mv: 1, act: 0, lum: 1, pinch: 0, v: 1, filt: 1, prot: 1 });
 const measure = (t: string, size: number) => t.length * size * 0.55;
@@ -55,6 +55,17 @@ test('readings: "?" before the model, the porosity as a percentage open', () => 
   assert.equal(readings(null, 0.5).sin, '?');
   assert.equal(readings(MODEL, 0.5).fen, '50%~open');
   assert.equal(readings(MODEL, 1.4).fen, '100%~open');
+});
+
+test('a portal-venule disease in a healthy-walled sinusoid prints no pore share and no lymph rate; cirrhosis and the healthy liver still do', () => {
+  const psvd = { ...MODEL, ...tissueOf({ fibrosis: { R: { pre: 50, sin: 2.2 }, L: { pre: 50, sin: 2.2 } } }, 8), sigma: 0.1 };
+  assert.equal(sinusoidUnsettled(psvd), true);
+  assert.equal(sinusoidUnsettled({ ...MODEL, ...tissueOf({}, 8), sigma: 0.1 }), false, 'healthy');
+  assert.equal(sinusoidUnsettled({ ...MODEL, ...tissueOf({ cirrhosis: 0.9 }, 8), sigma: 0.5 }), false, 'cirrhosis');
+  assert.equal(sinusoidUnsettled({ ...MODEL, psvdU: 0.4 }), true, 'the engine setting');
+  const t = readings({ ...MODEL, unsettled: true }, 1);
+  assert.equal(t.fen, '—~not established'); assert.equal(t.lymph, '—~not established'); assert.equal(t.lymphTall, '—~not established');
+  assert.equal(readings({ ...MODEL, unsettled: false }, 1).fen, '100%~open');
 });
 
 test('an explained name takes one more line, the one 2D says; the others do not', () => {

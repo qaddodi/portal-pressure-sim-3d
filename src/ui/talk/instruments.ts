@@ -23,7 +23,7 @@ export const INSTRUMENTS: readonly InstrumentEntry[] = [
   { kind: 'fibroscan', options: [...COMMON, 'organ'], evidence: 'src/ui/tests/fibro/FibroPane.tsx', status: 'plays' },
   { kind: 'abdomen', options: [...COMMON], evidence: 'src/ui/tests/abdomen/AbdomenPane.tsx', status: 'plays' },
   { kind: 'scope', options: [...COMMON, 'open', 'readings', 'air', 'red'], evidence: 'src/ui/tests/endo/EndoPane.tsx', status: 'plays' },
-  { kind: 'hvpg', options: [...COMMON, 'catheter'], evidence: 'src/ui/talk/HvpgTool.tsx', status: 'plays' },
+  { kind: 'hvpg', options: [...COMMON, 'catheter', 'rewedge'], evidence: 'src/ui/talk/HvpgTool.tsx', status: 'plays' },
   { kind: 'reading', options: [...COMMON, 'of'], evidence: 'src/ui/talk/ReadingTool.tsx', status: 'plays' },
 ];
 

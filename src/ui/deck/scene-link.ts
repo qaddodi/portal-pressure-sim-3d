@@ -7,14 +7,14 @@ import { clock, type Hold } from '../../clock/frame.ts';
 import { easeArrive } from '../../clock/tween.ts';
 import { useUi } from '../ui-store.ts';
 import { DOCK_MS } from '../cards/dock.ts';
-import { viewAt, cathPlace, microAhead } from './presenter-machine.ts';
-import { makeCathClock, aimCath, stepCath, poseAt, cathScript, rankOf, ARRIVE_MS, readTaken, type CathPose } from './cath-clock.ts';
+import { viewAt, cathPlace, commPlace, microAhead } from './presenter-machine.ts';
+import { makeCathClock, aimCath, stepCath, poseAt, cathScript, rankOf, ARRIVE_MS, readTaken, makeCommClock, aimComm, stepComm, type CathPose } from './cath-clock.ts';
 import { cameraAsk } from './camera-ask.ts';
 import { chaseRoomScale, hvpgChase, type ChasePose } from '../../scene/camera/chase.ts';
 import { airSize } from '../../scene/camera/notes-frame.ts';
 import type { Shot, ShotName } from '../../scene/camera/shots.ts';
 import { DEFAULT_LENS, type LensId } from '../../scene/lenses/model.ts';
-import type { CathState } from '../../decks/schema.ts';
+import type { CathState, Comm } from '../../decks/schema.ts';
 import { splitOf } from '../../decks/split-slides.ts';
 import { leaveSplit, splitWant } from '../../scene/twin/split.ts';
 import { splitThen } from './split-then.ts';
@@ -35,7 +35,8 @@ export function frameRoom(room: Parameters<typeof sceneApi.setRoom>[0], ms?: num
 
 export function linkScene(): () => void {
   const cc = makeCathClock(), pose: CathPose = { advance: 0, balloon: 0, column: 0 };
-  let readWas = false, place: CathState | null = null, drawn = false, hold: Hold | null = null;
+  const cm = makeCommClock();
+  let readWas = false, place: CathState | null = null, commWas: Comm | null = null, drawn = false, hold: Hold | null = null;
   let shot: ShotName | Shot | null = null;
   // the chase camera (camera/chase.ts): on while a body slide has the HVPG catheter on the figure; its pose is a function of how far in the catheter is, written in the same frame as the catheter
   let chasing = false, chaseWas = false;
@@ -43,7 +44,7 @@ export function linkScene(): () => void {
   // (the room the chase was last fitted to: a room change alone, a card tucked, the phone turned, a dock glide, fits it again: C-03)
   let chaseRoom: { w: number; h: number } | null = null;
   const driveChase = (room?: { w: number; h: number }) => {
-    const p = chasing ? hvpgChase(pose.advance, chase) : null;
+    const p = chasing ? hvpgChase(pose.advance, chase, cm) : null;
     // (fitted to the room the cards leave, as the approved phone picture is: Q3, 3 Dec; or to the room a dock glide is going to)
     if (p) {
       const st = useUi.getState();
@@ -59,13 +60,15 @@ export function linkScene(): () => void {
 
   // the catheter: one frame, one time. Runs before the card systems (order -10) so the trace card reads this frame's time, not the last one's.
   const offClock = clock.on('tween', (f) => {
-    const moving = stepCath(cc, f.dt, clock.hitchCap(64));
+    const cathMoving = stepCath(cc, f.dt, clock.hitchCap(64)), commMoving = stepComm(cm, Math.min(f.dt, clock.hitchCap(64)));
+    const moving = cathMoving || commMoving;
     cathScript.t = cc.clk.t;
     const rd = readTaken(cc.clk.t);
     if (moving || !drawn || rd !== readWas) {
       readWas = rd;
       poseAt(cc.clk.t, pose);
-      sceneApi.setCatheter({ advance: pose.advance, balloon: pose.balloon, column: pose.column, read: rd });
+      // (the balloon and its column go down while the tip hops past the bridge and come up again: cm.dip)
+      sceneApi.setCatheter({ advance: pose.advance, balloon: pose.balloon * cm.dip, column: pose.column * cm.dip, read: rd, comm: { ahead: cm.ahead, bridge: cm.bridge, leak: cm.leak } });
       drawn = true;
       driveChase();
     }
@@ -84,10 +87,19 @@ export function linkScene(): () => void {
     const at = cathPlace(stops, pos);
     // (a dive coming later in the talk: the lobule and the sinusoid are built from its start, so Next starts the dive at once from wherever the camera is, never a wait at its start)
     if (microAhead(stops, pos)) sceneApi.prepareMicro();
-    if (at !== place || !drawn) {
-      aimCath(cc, at, Math.abs(rankOf(at) - rankOf(place)) > 1);
+    const placeMoved = at !== place, jumped = Math.abs(rankOf(at) - rankOf(place)) > 1, first = !drawn;
+    if (placeMoved || !drawn) {
+      aimCath(cc, at, jumped);
       place = at; drawn = false;
       if (cc.clk.t !== cc.clk.goal && !hold) hold = clock.hold('catheter');
+      clock.invalidate('catheter');
+    }
+    // (the vein-to-vein communication round the wedged catheter: the tip hops past it only between two slides that keep the same catheter state)
+    const cmWant = commPlace(stops, pos);
+    if (cmWant !== commWas) {
+      aimComm(cm, cmWant, jumped || first);
+      commWas = cmWant; drawn = false;
+      if (!hold) hold = clock.hold('catheter');
       clock.invalidate('catheter');
     }
     // (a visual over the figure keeps the colours already showing: 2D `lensDone = !!s.visual`)

@@ -16,6 +16,7 @@ import { setToolStep } from './tool-step.ts';
 import { claimSlide } from './slide-claim.ts';
 import { cathScript } from '../deck/cath-clock.ts';
 import { tenthGap } from '../../engine/hales/core/gap.js';
+import { wedgeNotIsolated } from '../../engine/hv-flag.ts';
 import { reduceMotionMQ } from '../tests/copied/motion.copied.js';
 
 /** How long the tracing's levels take to ease to a new state on the slide (ms). */
@@ -27,8 +28,10 @@ type Rec = Record<string, unknown>;
 let kept: { at: number; t: number; at0: number } | null = null;
 const KEEP_MS = 1500;
 
-export function HvpgTool({ fp, cath, catheter, forward }: { fp: Rec | null; cath: unknown; catheter: boolean; forward: boolean }) {
+export function HvpgTool({ fp, cath, catheter, forward, rewedge = false }: { fp: Rec | null; cath: unknown; catheter: boolean; forward: boolean; rewedge?: boolean }) {
   const follow = stepsOf({ catheter }, cath);
+  // (a wedge the engine calls not isolated draws its tracing giving way, no HVPG; the slide says when the balloon is past the branch: hvpg-script.copied.js scriptOf)
+  const leak = wedgeNotIsolated(fp);
   const lv = useMemo(() => levelsOf(fp), [fp]);
   const first = useRef(true);
   // (on paper, the lecture notes: the whole tracing, free then wedged then released, filling the plot, whichever step the slide's catheter is at: a textbook prints the record, not
@@ -36,8 +39,8 @@ export function HvpgTool({ fp, cath, catheter, forward }: { fp: Rec | null; cath
   const paper = !!useContext(ChartEnv)?.print;
   const [at, setAt] = useState<number>(() => (paper ? 2 : follow ? HVPG_STEPS.indexOf(follow) : forward ? 0 : 2));
   const [n, setN] = useState(0);
-  const L = useRef({ lv, t: paper ? STEP_T[HVPG_STEPS[at]!] : 0, to: 0, running: false, easing: false, at: -1, follow: false, off: null as null | (() => void) });
-  L.current.follow = !!follow;
+  const L = useRef({ leak, rewedge, lv, t: paper ? STEP_T[HVPG_STEPS[at]!] : 0, to: 0, running: false, easing: false, at: -1, follow: false, off: null as null | (() => void) });
+  L.current.follow = !!follow; L.current.leak = leak; L.current.rewedge = rewedge;
   // a new state on the slide (a control pressed: the beta-blocker's response, a what-if) eases the levels from where they stand to the new ones, and the tracing redraws as they move
   // (the levels were set and never drawn: the chart's deps did not hold them, so "None" left the trace at the slide's own HVPG; Landmark trials 3, 26 Nov)
   const [lvN, setLvN] = useState(0);
@@ -60,16 +63,17 @@ export function HvpgTool({ fp, cath, catheter, forward }: { fp: Rec | null; cath
   const stepped = useRef(false);
   useEffect(() => { if (follow) setAt(HVPG_STEPS.indexOf(follow)); }, [follow]);
   const src = useMemo<MonSource>(() => {
-    const key = {}, wave = newWave(), st: TraceSt = { ph: 'run', t: 0, v: null, blocked: false, running: false, wave };
+    const key = {}, wave = newWave(), st: TraceSt = { ph: 'run', t: 0, v: null, blocked: false, running: false, wave, leak: false, rewedge: false };
     return {
       id: 'hvpg-tool', label: () => 'HVPG catheter tracing',
       active: () => L.current.running || L.current.easing,
       frame(w, h) {
         const c = L.current;
-        st.t = c.t; st.v = c.lv ?? { fhvp: 0, whvp: 0, hvpg: 0 }; st.running = c.running;
+        st.t = c.t; st.v = c.lv ?? { fhvp: 0, whvp: 0, hvpg: 0 }; st.running = c.running; st.leak = c.leak; st.rewedge = c.rewedge;
         if (c.running) syncWave(wave, latest.frame, c.t, clock.now());
         // (the spoken label holds the HVPG back too, until the subtraction is on the trace: the headline's rule, T.sum)
-        const said = c.lv ? `: free ${c.lv.fhvp.toFixed(1)}, wedged ${c.lv.whvp.toFixed(1)}${c.t >= T.sum ? `, HVPG ${c.lv.hvpg.toFixed(1)}` : ''} mmHg` : '';
+        const free = c.lv ? c.lv.fhvp.toFixed(1) : '', whole = c.lv && c.t >= T.sum ? `, HVPG ${c.lv.hvpg.toFixed(1)}` : '';
+        const said = !c.lv ? '' : c.leak ? `: free ${free} mmHg, wedge not isolated, no HVPG reported` : `: free ${free}, wedged ${c.lv.whvp.toFixed(1)}${whole} mmHg`;
         return hvpgFrame(key, st, w, h, `HVPG catheter tracing${said}`);
       },
     };
@@ -107,7 +111,7 @@ export function HvpgTool({ fp, cath, catheter, forward }: { fp: Rec | null; cath
   if (!lv) return null;
   return (
     <div className="pz-mon pz-hvpg dock-pane-host" data-instrument="hvpg" data-reading={at < 2 ? 'pending' : undefined}>
-      <Monitor src={src} h={190} deps={[n, at, lvN]} className="chart-box hvpg-box" />
+      <Monitor src={src} h={190} deps={[n, at, lvN, leak, rewedge]} className="chart-box hvpg-box" />
       {!follow && (
         <ol className="mon-steps" aria-label="Readings, one for each Next" data-at={at}>
           {([['FHVP', 'Free pressure'], ['WHVP', 'Wedge pressure'], ['HVPG', 'Wedge minus free']] as const).map(([k, t], i) => (

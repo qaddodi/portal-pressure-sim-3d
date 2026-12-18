@@ -27,11 +27,12 @@ export const SINUSOID_ORIGIN: V3 = [0, 0, 0];
 /** The sinusoid's drawn length (portal end at -L/2, central vein end at +L/2). */
 export const SINUSOID_L = 6;
 
-export type LobuleCam = 'lobule' | 'lobule:fit' | 'lobule:triad' | 'lobule:sinusoid' | 'lobule:central' | 'lobule:triad-close' | 'lobule:sinusoid-close' | 'lobule:central-close' | 'sinusoid'
+export type LobuleCam = 'lobule' | 'lobule:fit' | 'lobule:triad' | 'lobule:sinusoid' | 'lobule:central' | 'lobule:triad-close' | 'lobule:sinusoid-close'
+  | 'lobule:central-close' | 'lobule:field' | 'sinusoid'
   | `lobule:unit-${UnitId}`;
 export const LOBULE_CAMS: readonly LobuleCam[] = [
   'lobule', 'lobule:fit', 'lobule:triad', 'lobule:sinusoid', 'lobule:central',
-  'lobule:triad-close', 'lobule:sinusoid-close', 'lobule:central-close', 'sinusoid',
+  'lobule:triad-close', 'lobule:sinusoid-close', 'lobule:central-close', 'lobule:field', 'sinusoid',
   ...UNIT_IDS.map((u) => `lobule:unit-${u}` as const),
 ];
 /** The camera that centres a lobule unit (geometry.ts units): the slides that compare the units and Show > Lobule drawn as land on it. */
@@ -74,10 +75,19 @@ const FIT_HALF_NARROW: [number, number] = [LOBULE_R * 1.05 * FILL, LOBULE_R * 1.
 export const LOBULE_SHARE = 0.96;
 const FIT_BOUNDS: [number, number] = [(LOBULE_R * 1.12 * FILL) / LOBULE_SHARE, (LOBULE_R * 0.98 * FILL) / LOBULE_SHARE];
 
+/** The wide field frame ('lobule:field', docs/approved/nrh-field.md): about two lobules across on a laptop, a phone's room as high as wide; `field: 1` locks focus, blur and fades (parts/dive.ts). */
+const FIELD_HALF: [number, number] = [LOBULE_R * 2.6 * FILL, LOBULE_R * 1.7 * FILL];
+const FIELD_HALF_NARROW: [number, number] = [LOBULE_R * 1.5 * FILL, LOBULE_R * 1.9 * FILL];
+export const fieldShot = (): Shot => ({
+  yaw: YAW, pitch: PITCH, r: 6 * LOBULE_SCALE, target: lobuleWorld([LOBULE_ORIGIN[0], LOBULE_ORIGIN[1], LOBULE_ORIGIN[2]]),
+  half: [FIELD_HALF[0] * LOBULE_SCALE, FIELD_HALF[1] * LOBULE_SCALE], halfNarrow: [FIELD_HALF_NARROW[0] * LOBULE_SCALE, FIELD_HALF_NARROW[1] * LOBULE_SCALE], field: 1,
+});
+
 /** The shot for a lobule camera name (world units: inside the liver). */
 export function lobuleShot(cam: LobuleCam): Shot {
   const [ox, oy, oz] = LOBULE_ORIGIN;
   if (cam === 'sinusoid') return sinusoidShot();
+  if (cam === 'lobule:field') return fieldShot();
   if (cam.startsWith('lobule:unit-')) return unitShot(cam.slice(12) as UnitId);
   const close = cam.endsWith('-close');
   const part = cam === 'lobule' || cam === 'lobule:fit' ? 'fit' : (cam.slice(7).replace('-close', '') as 'triad' | 'sinusoid' | 'central');

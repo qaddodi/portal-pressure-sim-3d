@@ -17,11 +17,21 @@ test('no lobule camera blurs the lobule, softens its neighbours or dissolves eit
   for (const cam of LOBULE_CAMS) {
     if (cam === 'sinusoid') continue;
     for (const [w, h] of SIZES) {
-      const room = { w, h }, rest = effectiveDistance(lobuleShot('lobule'), room, h, w), d = effectiveDistance(lobuleShot(cam), room, h, w);
+      const room = { w, h }, base = effectiveDistance(lobuleShot('lobule'), room, h, w), d = effectiveDistance(lobuleShot(cam), room, h, w);
+      // (the wide field frame lands further out and says so: its `field` share moves the dive's rest to it, parts/dive.ts restNow, and widens the field on purpose)
+      const wideFrame: boolean = lobuleShot(cam).field === 1, rest: number = wideFrame ? d : base;
       const where: string = `${cam} at ${w}x${h} (${(d / rest).toFixed(2)} of the landing distance)`;
       assert.equal(diveBlur(d, rest, 2 * rest, 20 * rest), 0, `${where}: the dive's blur`);
       assert.equal(fieldSoft(d, rest), 0, `${where}: the neighbours softened`);
-      assert.equal(fieldWide(d, rest), 0, `${where}: the field widened, the lobule's detail dissolving`);
+      if (!wideFrame) assert.equal(fieldWide(d, rest), 0, `${where}: the field widened, the lobule's detail dissolving`);
     }
+  }
+});
+
+test('the wide field frame stands past the lobule in every room and is the only one that locks the field', () => {
+  for (const cam of LOBULE_CAMS) assert.equal(lobuleShot(cam).field ?? 0, cam === 'lobule:field' ? 1 : 0, cam);
+  for (const [w, h] of SIZES) {
+    const room = { w, h }, base = effectiveDistance(lobuleShot('lobule'), room, h, w), d = effectiveDistance(lobuleShot('lobule:field'), room, h, w);
+    assert.ok(d > 1.2 * base, `${w}x${h}: the field frame frames ${(d / base).toFixed(2)} of the lobule's distance`);
   }
 });

@@ -182,3 +182,17 @@ test('the ascites keeps off the liver where the liver mesh is, and lies round th
 });
 
 test('every route kind the switch lays is there', () => { for (const k of ROUTE_KINDS) assert.ok(routeOf(k), k); });
+
+test('the re-wedge: the bridge to the neighbouring vein leaves the trunk between the withdrawn balloon and the usual one, and ends on that vein', async () => {
+  const { bridgeOfRoute, aheadD, BRIDGE_VEIN } = await import('../src/scene/procedures/bridge.ts');
+  const { balloonFit } = await import('../src/scene/devices/catheters/proc-catheter.ts');
+  const { makeRings } = await import('../src/scene/devices/tube-rings.ts');
+  const r3 = route3d('hvpg')!, b = bridgeOfRoute(r3)!, rings = makeRings(41);
+  assert.ok(b, 'the neighbouring vein is drawn, so the bridge is');
+  const away = balloonFit(r3, r3.rc, 1, r3.route.free + aheadD(r3, 0), null, rings), usual = balloonFit(r3, r3.rc, 1, r3.route.free + aheadD(r3, 1), null, rings);
+  assert.ok(b.rootD > away.dC + away.rx + 2, 'beyond the withdrawn balloon: the contrast reaches it');
+  assert.ok(b.rootD < usual.dC - usual.rx - 2, 'short of the usual balloon: past it the segment is sealed');
+  assert.equal(aheadD(r3, 1), 0, 'the usual place is where every other slide puts the tip');
+  const c = centrelineOf(BRIDGE_VEIN)!, u = c.nearestU([b.mouth.x, b.mouth.y, b.mouth.z]), p = c.pointAt(u);
+  assert.ok(Math.hypot(p[0] - b.mouth.x, p[1] - b.mouth.y, p[2] - b.mouth.z) < 0.01, 'the bridge ends on the neighbouring vein');
+});
