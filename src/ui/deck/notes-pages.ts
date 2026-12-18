@@ -445,6 +445,8 @@ export interface Try extends Knobs {
   tableWaits?: boolean;
   /** a block's Sources line stands under its words, ahead of its question, where that evens the two columns above a page-wide plate (srcUp) */
   srcUp?: boolean;
+  /** a page-wide algorithm waits for the next sheet's head when the columns above it cannot end level, the next block's words filling them (ten-years p12, tips-complete p10) */
+  wideWaits?: boolean;
 }
 /** The versions of each sheet that are laid and judged, in order; the first that leaves the sheet near full is kept at once. */
 export const TRIES: readonly Try[] = [
@@ -473,6 +475,7 @@ export const TRIES: readonly Try[] = [
   // (and a lab table that waits for the next column's head like a figure, the words after it filling the foot: ascites p15)
   { scale: 1, spill: true, tableWaits: true }, { scale: 1.16, spill: true, tableWaits: true }, { scale: 0.86, spill: true, tableWaits: true },
   { scale: 1, spill: true, srcUp: true }, { scale: 1.16, spill: true, srcUp: true }, { scale: 1, spill: true, srcUp: true, grow: true },
+  { scale: 1, spill: true, wideWaits: true }, { scale: 1.16, spill: true, wideWaits: true },
 ];
 /** The most a page-wide picture gives up, mm, for a heading to stand in the foot of a short column (Try.give): a line and a third of the background, a twentieth of a hero's height. */
 export const GIVE_MM = 6;
@@ -1952,7 +1955,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       if (took) queue.splice(0, queue.length, ...took.next); else queue.unshift(...src);
       return true;
     };
-    newSheet(q[0], close || endOnly(q));
+    newSheet(q[0], close);
     const queue = [...q];
     out: while (queue.length || held.length) {
       // (a place to rest between two units: one version of a sheet is a few hundred ms of layout)
@@ -2062,6 +2065,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         // (never a panorama: it is its block's picture and heads the sheet it comes to, the words after it under it, not the other way round)
         const moved = t.spill && !u.later && !regionEmpty() ? besideFirst(u, queue) : null;
         if (moved && !balance()) { queue.splice(0, moved.n, ...moved.units); continue; }
+        // (a version in which the algorithm waits where the columns above it end 3 lines or more apart: the next block's words fill them, it heads the next sheet (wideWaits))
+        if (t.wideWaits && !regionEmpty()) {
+          let m = 1;
+          while (queue[m] && queue[m]!.from === u.from && queue[m]!.el.matches('p.src')) m++;
+          const us = joined(placed), hs = balance() ? colsIn(region).map(held1) : [0];
+          relay(us, null);
+          const nx = queue[m], runs = !!nx && (ahead(nx, u) || !!headAhead(nx, wordsPast(nx, queue.slice(m + 1)), u));
+          if (runs && Math.max(...hs) - Math.min(...hs) >= HOLE_MM) { floated.push(...queue.splice(0, m)); continue; }
+        }
         const w = wideStep(u);
         if (w === 'ok') { queue.shift(); continue; }
         // (and where the table has no room left on this sheet: its block's heading and words go on in the columns here, the table opens the next sheet)

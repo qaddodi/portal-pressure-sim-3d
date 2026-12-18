@@ -11,6 +11,8 @@ import { CSS, handoutHTML } from '../src/ui/deck/handout.ts';
 import { numberOutline, freshReadout, END_SCALES } from '../src/ui/deck/notes-end.ts';
 import { sameQuestion } from '../src/ui/deck/same-question.ts';
 import { Doc, el, para, all, type El } from './notes-wrap-dom.ts';
+import { modelOf, PAPERS, parse } from './notes-model-dom.ts';
+import { paginate } from '../src/ui/deck/notes-pages.ts';
 
 const IDS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
 
@@ -146,4 +148,25 @@ test('no printed answer or question carries its own "Sources:" line inside the w
     for (const m of html.matchAll(/<p class="[aq]">([^<]*\bSources?:[^<]*)</g)) bad.push(`${id}: ${m[1]!.slice(-50)}`);
   }
   assert.deepEqual(bad, [], 'answerHTML (handout.ts) sets the citation apart');
+});
+
+test('a review sheet that does not end the notes is filled to its whole foot, the colophon keeping room only on the last (Ascites p19)', () => {
+  const ask = (i: number, words: number): string => `<li><span class="from">Section ${i}</span><p class="q">Which?</p><p class="a">${'An answer '.repeat(words)}</p></li>`;
+  const asks = (words: number): string => Array.from({ length: 30 }, (_, i) => ask(i, words)).join('');
+  for (const words of [7, 10, 25]) {
+    const doc = new Doc();
+    const root = parse(doc, `<section class="layout full"><section class="check later"><h2>More questions</h2><ol>${asks(words)}</ol></section><section class="foot"><p>Note.</p></section></section>`);
+    const full = (function seek(e: El): El | undefined { return e.classList.contains('full') ? e : e.children.map(seek).find(Boolean); })(root)!;
+    doc.parseInto = (e, html): void => e.replaceChildren(...parse(doc, html).children);
+    doc.model = modelOf(PAPERS.letter, doc);
+    doc.body.append(full);
+    paginate(doc as unknown as Document, full as unknown as HTMLElement, { box: PAPERS.letter });
+    const sheets = full.children[0]!.children, cols = sheets.map((s, i) => all(s).filter((e) => e.classList.contains('col')).map((c) => ({ i, c }))).flat();
+    cols.forEach(({ i, c }, k) => {
+      const next = cols[k + 1], li = next && all(next.c).find((e) => e.tagName === 'li');
+      if (!li || i === sheets.length - 1) return;
+      const free = c.clientHeight - c.children.reduce((a, x) => a + x.height, 0);
+      assert.ok(free < li.height, `${words} words: sheet ${i + 1} ends ${Math.round(free)} px short while the next question is ${Math.round(li.height)} px`);
+    });
+  }
 });
