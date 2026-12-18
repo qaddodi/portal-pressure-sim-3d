@@ -214,6 +214,9 @@ export interface SinusoidTargets {
 export const sinusoidUnsettled = (m: { psvdU?: number; fibPre?: number; fibSin?: number; septU?: number; sigma?: number }): boolean =>
   (m.psvdU ?? 0) > 0 || ((m.fibPre ?? 0) >= 0.5 && (m.fibSin ?? 1) < 0.2 && (m.septU ?? 1) === 0 && (m.sigma ?? 1) <= 0.15);
 
+/** The same from a patient's parameters (the fluid card has no lobule model): no cirrhosis means a healthy wall (sigma 0.1). */
+export const paramsUnsettled = (params: unknown): boolean => { const t = tissueOf(params, 0); return sinusoidUnsettled({ ...t, sigma: 0.1 }); };
+
 /** Targets for the sinusoid view's drawing, from a lobule model (the 2D sinusoidTargets). */
 export function sinusoidTargets(m: LobuleModel): SinusoidTargets {
   const por = clamp(1 - (m.sigma - 0.15) / 0.45, 0, 1);

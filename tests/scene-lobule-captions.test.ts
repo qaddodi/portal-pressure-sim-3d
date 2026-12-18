@@ -59,6 +59,8 @@ test('readings: pressures to a decimal with the minus sign, the lymph as mL a da
   assert.equal(readingText('lymph', m, false), '3,170');
   assert.equal(readingText('P1', m, true), '?');
   assert.equal(readingText(null, m, false), '');
+  assert.equal(readingText('lymph', { ...m, psvdU: 0.5 }, false), 'not established', 'a portal-venule disease: no source gives its lymph rate');
+  assert.equal(readingText('P1', { ...m, psvdU: 0.5 }, false), '12.3', 'the pressures still read');
 });
 
 test('the solver places every caption of the open lobule, none on another', () => {

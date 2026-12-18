@@ -19,6 +19,7 @@ import type { Params } from './params.ts';
 import { EI, NI, piecesOf, STATION_OF, SIN_EDGES, ST, SPAN_HVPG, spanOfEdge, edgeValue, sinusoidStats, vesselReads, flowNum, pressureReading, cellOf, clamp, pct, mult, weeks, lobuleOf, portalBack,
   type Edge, type Env, type Reading, type Status, type SpanDef, type LobuleState } from './read.ts';
 import { lymphDay, lymphText, LYMPH_UNIT } from '../charts/fluid/lymph-day.generated.js';
+import { sinusoidUnsettled } from '../../scene/lobule/model.ts';
 import { useScope } from '../tests/endo/scope-state.ts';
 import { treatedVarix } from '../../scene/procedures/copied/procedure-names.js';
 // The nodes a vessel's card is about: the ends of its whole vein, not of the piece the engine happens to give its id
@@ -348,10 +349,11 @@ function lobuleCards(): Map<string, Card> {
     value: (env) => {
       // (The change shows from 10% of the comparison's rate.)
       const m = L(env), d = m.lymph - m.lymphRef, shown = m.lymphRef > 0 && Math.abs(d) / m.lymphRef >= 0.1;
+      if (sinusoidUnsettled(m)) return { v: '—', u: 'not established', d: null, up: false };
       return { v: lymphText(m.lymph), u: `${LYMPH_UNIT} (whole liver)`, d: shown ? `${d > 0 ? '+' : '−'}${Math.round(Math.abs(d) / m.lymphRef * 100)}%` : null, up: d > 0 };
     },
-    verbs: [about((m, o) => { o.push(W.LV_A); if (m.lymph > m.lymphRef * 1.25) o.push(W.LV_UP); if (m.lymph < m.lymphRef * 0.75) o.push(W.LV_DOWN); }),
-      stat('Hepatic lymph', (m) => dayText(m.lymph)), stat('Healthy', (m) => dayText(m.lymph0))] });
+    verbs: [about((m, o) => { o.push(W.LV_A); if (sinusoidUnsettled(m)) return; if (m.lymph > m.lymphRef * 1.25) o.push(W.LV_UP); if (m.lymph < m.lymphRef * 0.75) o.push(W.LV_DOWN); }),
+      stat('Hepatic lymph', (m) => (sinusoidUnsettled(m) ? 'not established' : dayText(m.lymph))), stat('Healthy', (m) => dayText(m.lymph0))] });
   add('septum', 'Fibrous septum', { value: (env) => ({ v: pct(L(env).s), u: 'cirrhosis' }), verbs: [said(W.SEPTUM_A), CIRRHOSIS] });
   return cards;
 }
