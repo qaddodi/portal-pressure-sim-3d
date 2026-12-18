@@ -11,7 +11,7 @@ export interface NrhPaint {
   silver: boolean;
 }
 /** A nodule's reach round an open tract, in lobule radii (the cell layout's, hepatocytes.ts NRH_REACH). */
-export const NRH_FIELD_REACH = 0.9;
+export const NRH_FIELD_REACH = 0.62;
 const S3 = Math.sqrt(3), TAU = Math.PI * 2;
 const hash = (i: number, j: number, k = 0): number => { let q = (i * 374761393 + j * 668265263 + k * 2147483647) >>> 0; q = ((q ^ (q >>> 13)) * 1274126177) >>> 0; return (q >>> 8) / 16777216; };
 const css = (c: RGB, a = 1): string => `rgba(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)},${a})`;
@@ -36,7 +36,7 @@ export function fieldLattice(R: number): { centres: Pt[]; open: Pt[]; shut: Pt[]
 export const nrhShareAt = (open: readonly Pt[], R: number, x: number, y: number): number => {
   let d = Infinity;
   for (const [px, py] of open) d = Math.min(d, Math.hypot(x - px, y - py));
-  return 1 - smooth((d / (NRH_FIELD_REACH * R) - 0.5) / 0.5);
+  return 1 - smooth((d / (NRH_FIELD_REACH * R) - 0.8) / 0.4);
 };
 
 /** Paints one tile of the NRH field into a 2D context (its pixels `tw` x `th`, lobule radius `R` px, `nrh` 0..1 how much of it). */
@@ -77,23 +77,28 @@ export function paintNrhField(c: CanvasRenderingContext2D | OffscreenCanvasRende
       for (let s = 0; s < n; s++) {
         const f = (s + 0.5) / n, px = A[0] + (B[0] - A[0]) * f, py = A[1] + (B[1] - A[1]) * f, sh = nrhShareAt(open, R, px, py) * k;
         acc += step;
-        if (acc < R * (0.05 + 0.03 * sh)) continue;
+        if (acc < R * (0.026 + 0.085 * sh)) continue;
         acc = 0;
         const hk = hash(ci, e * 97 + s, 5), reach = 0.2 + 0.4 * hk * hk, ex = x + (px - x) * reach, ey = y + (py - y) * reach;
         const bend = (hash(ci, e * 97 + s, 3) - 0.5) * 0.3 * R, mx = (px + x) / 2 + ((y - py) / R) * bend * 0.6, my = (py + y) / 2 + ((px - x) / R) * bend * 0.6;
-        c.strokeStyle = css(ink, p.silver ? p.lineA * (0.55 + 0.45 * (1 - sh)) : p.lineA * (0.35 + 0.35 * (1 - sh)));
-        c.lineWidth = lw * (p.silver ? 0.8 : 1 + 0.4 * sh);
+        c.strokeStyle = css(ink, p.silver ? p.lineA * (0.9 - 0.55 * sh) : p.lineA * (0.9 - 0.5 * sh));
+        c.lineWidth = lw * (p.silver ? 0.7 + 0.5 * sh : 0.9 + 1.4 * sh);
         c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(mx, my, ex, ey); c.stroke();
       }
     }
   }
-  // (each lobule's border: the plates give way to a faint band, crowded dark under silver; it is no septum, it carries no collagen)
+  // (the nodules' margins: the reticulin crowds along them in a few broken arcs, and the compressed plates between make a darker rim; no septum, no collagen)
   c.lineJoin = 'round';
-  for (const [x, y] of centres) {
-    c.beginPath();
-    for (let i = 0; i < 6; i++) { const qx = x + Math.cos((i * Math.PI) / 3) * R, qy = y + Math.sin((i * Math.PI) / 3) * R; if (i) c.lineTo(qx, qy); else c.moveTo(qx, qy); }
-    c.closePath();
-    c.strokeStyle = css(p.silver ? p.line : p.gap, p.silver ? 0.4 : 0.45); c.lineWidth = R * (p.silver ? 0.012 : 0.035); c.stroke();
+  for (const [oi, [x, y]] of open.entries()) {
+    for (let a = 0; a < 3; a++) {
+      const r0 = R * NRH_FIELD_REACH * (0.97 + 0.07 * a), n = 24;
+      for (let q = 0; q < n; q++) {
+        if (hash(oi, q + 40 * a, 11) < 0.25 * (1 + a)) continue;
+        const t0 = ((q + hash(oi, q, 12) * 0.3) / n) * TAU, t1 = t0 + (TAU / n) * (0.7 + 0.5 * hash(oi, q, 13));
+        c.strokeStyle = css(p.silver ? p.line : p.gap, (p.silver ? 0.6 : 0.4) * (1 - 0.2 * a)); c.lineWidth = R * (p.silver ? 0.009 : 0.016);
+        c.beginPath(); c.arc(x, y, r0, t0, t1); c.stroke();
+      }
+    }
   }
   // (the cells' nuclei: sparser and larger across a nodule, crowded and small between; one jittered grid, a fixed seed)
   const ng = R * 0.04;
@@ -109,8 +114,8 @@ export function paintNrhField(c: CanvasRenderingContext2D | OffscreenCanvasRende
     g.addColorStop(0, css(p.collagen, a)); g.addColorStop(1, css(p.collagen, 0));
     c.fillStyle = g; c.beginPath(); c.arc(px, py, rad, 0, TAU); c.fill();
   };
-  for (const [px, py] of open) tract(px, py, R * 0.1, 0.75);
-  for (const [px, py] of shut) tract(px, py, R * 0.15, 0.9);
+  for (const [px, py] of open) tract(px, py, R * 0.13, 0.9);
+  for (const [px, py] of shut) tract(px, py, R * 0.26, 0.95);
   c.fillStyle = css(p.cv);
   for (const [x, y] of centres) {
     c.globalAlpha = 0.35; c.beginPath(); c.arc(x, y, R * 0.12, 0, TAU); c.fill();

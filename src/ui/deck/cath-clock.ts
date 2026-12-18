@@ -8,7 +8,7 @@
 import { T, cruise, k01, balloonAt, ease, BALLOON_IN_MS, BALLOON_OUT_MS } from '../tests/copied/hvpg-clock.copied.js';
 import { OSTIUM_U } from '../../scene/procedures/ostium.ts';
 import { BACK_SPEED, type StepClock, makeStepClock, stepClock } from '../../scene/procedures/step-clock.ts';
-import type { CathState } from '../../decks/schema.ts';
+import type { CathState, Comm } from '../../decks/schema.ts';
 
 /** The script time each reading is taken at: the same as the tracing card's STEP_T (talk/hvpg-plan.ts; tests/deck-cath-clock.test.ts holds them equal). */
 export const FREE_T = T.inflate - 60, WEDGE_T = T.result, RESULT_T = T.back;
@@ -89,3 +89,36 @@ export const rankOf = (c: CathState | null): number => (c === null ? 0 : c === '
 
 /** How long the catheter takes to come from the neck to a blocked vein's mouth (script ms from the start: the 300 ms of stillness and the travel at cruise speed up to OSTIUM_U). */
 export const ARRIVE_MS = targetT('blocked');
+
+// THE COMMUNICATION (psvd-wedge.ts): a slide's `comm` is 'leak' (bridge drawn, contrast escaping, tip withdrawn) or 'beyond' (tip back at the usual wedge, past the bridge, no escape).
+// Its own small clock, as the script time does not move between slides: `ahead` hops (balloon down, tip moves, balloon up); `leak` and `bridge` ease.
+export interface CommGoal { ahead: number; leak: number; bridge: number }
+export const commGoal = (c: Comm | null): CommGoal => (c === 'leak' ? { ahead: 0, leak: 1, bridge: 1 } : c === 'beyond' ? { ahead: 1, leak: 0, bridge: 1 } : { ahead: 1, leak: 0, bridge: 0 });
+export interface CommClock { ahead: number; leak: number; bridge: number; goal: CommGoal; hop: { from: number; to: number; p: number } | null; dip: number }
+export const makeCommClock = (): CommClock => ({ ahead: 1, leak: 0, bridge: 0, goal: commGoal(null), hop: null, dip: 1 });
+/** The hop's length, its shares (balloon down, tip on, balloon up), and how fast the bridge and the escape come and go (script ms). */
+export const HOP_MS = 1800, HOP_DOWN = 0.3, HOP_UP = 0.7, BRIDGE_MS = 600, LEAK_MS = 700;
+const sm = (x: number): number => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+
+/** Send the clock to a slide's communication. `snap`: no hop (the catheter state changed too): the tip stands where the slide puts it; the bridge and the escape still ease in. */
+export function aimComm(c: CommClock, comm: Comm | null, snap: boolean): void {
+  c.goal = commGoal(comm);
+  if (snap) { c.ahead = c.goal.ahead; c.hop = null; c.dip = 1; }
+}
+/** Advance by dt ms; returns whether it is still moving. */
+export function stepComm(c: CommClock, dt: number): boolean {
+  const g = c.goal;
+  if (!c.hop && c.ahead !== g.ahead) c.hop = { from: c.ahead, to: g.ahead, p: 0 };
+  // (turned round mid-hop: the same hop run backward, so the tip and the balloon stand where they are: the curve is symmetric)
+  if (c.hop && c.hop.to !== g.ahead) c.hop = { from: c.hop.to, to: c.hop.from, p: 1 - c.hop.p };
+  if (c.hop) {
+    const h = c.hop; h.p = Math.min(1, h.p + dt / HOP_MS);
+    c.ahead = h.from + (h.to - h.from) * sm((h.p - HOP_DOWN) / (HOP_UP - HOP_DOWN));
+    c.dip = h.p < 0.5 ? 1 - sm(h.p / HOP_DOWN) : sm((h.p - HOP_UP) / (1 - HOP_UP));
+    if (h.p >= 1) { c.ahead = h.to; c.dip = 1; c.hop = null; }
+  }
+  const to = (v: number, goal: number, ms: number): number => (v < goal ? Math.min(goal, v + dt / ms) : Math.max(goal, v - dt / ms));
+  c.bridge = to(c.bridge, g.bridge, BRIDGE_MS);
+  c.leak = to(c.leak, g.leak, LEAK_MS);
+  return !!c.hop || c.leak !== g.leak || c.bridge !== g.bridge;
+}

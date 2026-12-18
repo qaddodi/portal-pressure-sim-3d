@@ -12,20 +12,40 @@ import * as cuts from './hales/portal/pressure-cuts.js';
 import { hvpgBesideShunt } from './hales/portal/topology.js';
 
 export const NOT_MEASURABLE = cuts.NOT_MEASURABLE as string;
+/** The engine's reason (r.measured.reason) for a wedge that is not isolated: a vein-to-vein communication drains the wedged segment. The pressure is not read; nothing the physiology reads changes. */
+export const WEDGE_REASON = 'vein-to-vein-communication';
 /** The engine's field, on metrics and fingerprints (a boolean), and in a slide's readings (numbers only: 0 when the HVPG cannot be measured, see `validityReading`). */
 export const HV_VALID_KEY = 'hvpgValid';
 /** The engine's reasons, as a card with room for one says them. */
 export const HVPG_REASON_WORDS: Readonly<Record<string, string>> = Object.freeze({
   'vein-occluded': 'the hepatic vein the catheter is in is shut at its ostium',
   'no-accessible-hepatic-vein': 'every hepatic vein is shut at its ostium, so no catheter can be wedged',
+  [WEDGE_REASON]: 'the wedge is not isolated: contrast escapes through a communication into a neighboring hepatic vein',
 });
 // (any record the engine made: its metrics, a fingerprint, or a slide's readings; read by key)
 type Rec = object | null | undefined;
 const at = (r: Rec, k: string): unknown => (r ? (r as Record<string, unknown>)[k] : undefined);
 /** Whether a state's HVPG cannot be measured, as the engine says it: the record (metrics, a fingerprint, or a slide's readings) carries hvpgValid false (0 in a readings map). */
-export const hvpgNotMeasurable = (r: Rec): boolean => at(r, HV_VALID_KEY) === false || at(r, HV_VALID_KEY) === 0;
+export const hvpgNotMeasurable = (r: Rec): boolean => at(r, HV_VALID_KEY) === false || at(r, HV_VALID_KEY) === 0 || wedgeNotIsolated(r);
+/** Whether the catheter's wedge is not isolated, as the engine says it: a fingerprint's `wedgeValid` false, or live metrics whose `measured` block has valid false. The HVPG is then not reported until the balloon is re-wedged past the branch. */
+export function wedgeNotIsolated(r: Rec): boolean {
+  if (at(r, 'wedgeValid') === false) return true;
+  const m = at(r, 'measured');
+  return !!m && typeof m === 'object' && (m as Record<string, unknown>).valid === false;
+}
+/** What the venogram shows (the engine's r.measured.venogram, or the fingerprint's `venogram`): 'contained' | 'escapes' | null (no wedged balloon). */
+export type Venogram = 'contained' | 'escapes' | null;
+export function venogramOf(r: Rec): Venogram {
+  const own = at(r, 'venogram'), m = at(r, 'measured');
+  const v = own ?? (m && typeof m === 'object' ? (m as Record<string, unknown>).venogram : null);
+  return v === 'contained' || v === 'escapes' ? v : null;
+}
 /** The engine's reason the HVPG cannot be measured (null when it can). */
 export const hvpgReason = (r: Rec): string | null => {
+  if (at(r, HV_VALID_KEY) !== false && at(r, HV_VALID_KEY) !== 0 && wedgeNotIsolated(r)) {
+    const m = at(r, 'measured'), why = at(r, 'wedgeReason') ?? (m && typeof m === 'object' ? (m as Record<string, unknown>).reason : null);
+    return typeof why === 'string' ? why : WEDGE_REASON;
+  }
   const why = at(r, 'hvpgReason');
   return hvpgNotMeasurable(r) ? (typeof why === 'string' ? why : 'no-accessible-hepatic-vein') : null;
 };

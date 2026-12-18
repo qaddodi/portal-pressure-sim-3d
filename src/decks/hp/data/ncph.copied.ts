@@ -2,6 +2,7 @@
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
 import { EUS_LADDER } from '../../shared-slides.ts';
+import { WEDGE_SEQUENCE } from '../../psvd-wedge.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
 
 const DECK_DATA: CopiedDeck = {
@@ -167,6 +168,7 @@ const DECK_DATA: CopiedDeck = {
    "id": "eus-ladder",
    "kicker": "Site of resistance"
   },
+  ...WEDGE_SEQUENCE,
   {
    "id": "stiff",
    "cam": "liver",

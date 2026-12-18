@@ -473,7 +473,7 @@ export class NeighbourField {
     const u = this.mat.uniforms;
     this.prevS?.dispose(); this.prevS = null;
     if (stainChanged && this.texS) {
-      this.prevS = this.texS; u.tileSB!.value = this.prevS; this.swapS = swap; u.uXfS!.value = this.triOnNow() ? 1 : 0;
+      this.prevS = this.texS; u.tileSB!.value = this.prevS; this.swapS = swap; u.uXfS!.value = Number(this.triOnNow());
     } else { this.texS?.dispose(); u.uXfS!.value = 0; }
     const t: Texture = (this.texS = bytes ? new DataTexture((img as TileBytes).data, img.width, img.height) : new CanvasTexture(img as HTMLCanvasElement));
     t.name = 'lobule field sharp tile'; t.wrapS = t.wrapT = RepeatWrapping; t.flipY = false; t.generateMipmaps = true;

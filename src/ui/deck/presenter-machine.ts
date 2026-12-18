@@ -4,7 +4,7 @@
 // (on its own, the learner reads it), then the slide's words and data. Next and Back walk the beats, so Back from the first beat of a
 // slide lands on the last beat of the slide before.
 
-import { caseOf, type Deck, type Slide, type ShotName, type CathState, type SlideScene } from '../../decks/schema.ts';
+import { caseOf, type Deck, type Slide, type ShotName, type CathState, type Comm, type SlideScene } from '../../decks/schema.ts';
 import type { Shot } from '../../scene/camera/shots.ts';
 import type { CardId } from '../layout/plan.ts';
 import { talkWholeShot as titleShot } from '../../decks/hp/cams.ts';
@@ -162,6 +162,14 @@ export function cathPlace(stops: Stop[], p: Pos): CathState | null {
   if (s.kind === 'check') return lastCath(stops) ?? null;
   if (caseOf(s.slide) && p.beat === 0) return null;
   return s.slide.cath ?? null;
+}
+
+/** The vein-to-vein communication on show at a position (null: none): the slide's own, the quick check leaves it as the last slide did. */
+export function commPlace(stops: Stop[], p: Pos): Comm | null {
+  const s = stops[p.stop];
+  if (!s || s.kind === 'title') return null;
+  if (s.kind === 'check') { for (let i = stops.length - 1; i >= 0; i--) { const q = stops[i]; if (q?.kind === 'slide') return q.slide.cath ? q.slide.comm ?? null : null; } return null; }
+  return s.slide.cath ? s.slide.comm ?? null : null;
 }
 
 /** How far the catheter is advanced along its route and how far its balloon is up at a position, each 0 to 1 (where the clock lands at that position: cath-clock.ts poseAt of the place's time).

@@ -1,7 +1,7 @@
 // Copied from the 2D app at b3058ef3 (hvpg-proc.js, its pure parts). Kept here since 28 Nov 2026: edit this file directly.
 import { fmt } from '../ir-shims.js';
 import { hvpgSev, HVPG_WORDS, NOT_SHOWN, NOT_MEASURABLE } from '../../../../engine/hales/portal/pressure-cuts.js';
-import { T, k01, ease, cruise, balloonAt, levelAt, dampAt, pressureAt } from '../../copied/hvpg-clock.copied.js';
+import { T, k01, ease, cruise, balloonAt, levelAt, dampAt, pressureAt, WEDGE_DAMP } from '../../copied/hvpg-clock.copied.js';
 import { drawMonitor, C, SEV_C, cell, fm1, HVPG_TEXT } from './monitor.copied.js';
 import { rateOf } from '../../../deck/from2d/table-marks.js';
 export { NOT_SHOWN, NOT_MEASURABLE };   // (whether the vein is blocked is the engine's metrics hvpgValid, read by engine/hv-flag.ts hvpgNotMeasurable: ir/hvpg.ts)
@@ -59,9 +59,32 @@ export const HVPG_SCRIPT = {
   ticks: [[T.inflate, 'balloon up']],   // (the balloon's tick and its words come with the balloon, not before: Mohammad, 12 Nov 2026)
   ymax: (v) => Math.max(15, Math.ceil((Math.max(v.whvp, v.fhvp) + 5) / 5) * 5),
 };
+// A wedge that is not isolated (a vein-to-vein communication drains the segment): the balloon is up, the tracing rises and gives way, and no WHVP or HVPG is reported. The shape of the sag
+// is DRAWN, not computed: no source read gives the size of the error, so the model adds none (the engine reports only that the wedge is not valid). It reaches LEAK_PEAK of the way to the
+// pressure the sinusoids hold, then falls to LEAK_REST of it; a leaking wedge keeps more of its beat than a sealed one (LEAK_DAMP of the wedged damping).
+export const LEAK_PEAK = 0.75, LEAK_REST = 0.1, LEAK_DAMP = 0.35;
+const leakLevelAt = (tt, v) => {
+  const b = balloonAt(tt), g = ease(k01(tt, T.wedge, T.callout)), at = LEAK_PEAK * (1 - g) + LEAK_REST * g;
+  const k = at * (b < 1 ? b : 1);
+  return v.fhvp * (1 - k) + v.whvp * k;
+};
+const leakDampAt = (tt) => WEDGE_DAMP * LEAK_DAMP * balloonAt(tt);
+export const LEAK_SCRIPT = {
+  ...HVPG_SCRIPT, lv: leakLevelAt, damp: leakDampAt, at: (tt, v) => leakLevelAt(tt, v),
+  status(t, v, st, o) {
+    if (t < T.inflate) { o.label = 'FHVP'; o.num = fmt(v.fhvp, 1); o.col = 'free'; }
+    else { o.label = t < T.settle ? 'Balloon inflating' : 'Not isolated'; o.num = ''; o.col = t < T.settle ? 'wedge' : 'danger'; }
+  },
+  drops: [HVPG_SCRIPT.drops[0]], levels: [HVPG_SCRIPT.levels[0]], result: null, foot: [T.callout, 'no HVPG reported'],
+  ymax: (v) => Math.max(15, Math.ceil((v.fhvp * (1 - LEAK_PEAK) + v.whvp * LEAK_PEAK + 5) / 5) * 5),
+};
+// After the balloon is advanced past the branch: the same wedge as ever, its tick says what was done.
+export const REWEDGE_SCRIPT = { ...HVPG_SCRIPT, ticks: [[T.inflate, 're-wedged']] };
+/** The script a tracing is drawn on: the leaking wedge's, the re-wedge's, else the HVPG's. */
+export const scriptOf = (st) => (st.leak ? LEAK_SCRIPT : st.rewedge ? REWEDGE_SCRIPT : HVPG_SCRIPT);
 const MST = { ph: 'idle', t: 0, v: null, running: false, wave: null, probing: false };   // (what the monitor is handed: kept, written in place)
 export function drawTrace(cv, st, g = null) {
   MST.ph = st.ph === 'idle' || st.ph === 'enter' || st.ph === 'abort' ? st.ph : 'run';
   MST.t = st.t; MST.v = st.v; MST.running = st.running; MST.wave = st.wave; MST.probing = !!st.blocked && st.t >= TB.probe0;
-  drawMonitor(cv, g, HVPG_SCRIPT, MST);
+  drawMonitor(cv, g, scriptOf(st), MST);
 }

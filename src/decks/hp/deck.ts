@@ -151,6 +151,7 @@ export function slideOf(deckId: string, s: CopiedSlide, i: number, prevCath: Cat
     ...(beats ? { beats } : {}),
     ...(Array.isArray(s.ask) && s.ask[0] ? { ask: s.ask } : {}),
     ...(cath ? { cath } : {}),
+    ...(cath && (s.comm === 'leak' || s.comm === 'beyond') ? { comm: s.comm } : {}),
     ...(tiles ? { tiles } : {}),
     scene,
   };

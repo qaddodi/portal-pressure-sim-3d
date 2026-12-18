@@ -2,6 +2,7 @@
 // objects, plays the 2D app's own choreography on the clock (`procFrame(kind, t)`, proc-anim.js: the same times, the same steps), and draws what that says. Nothing here is a loop of its own:
 // `update(now)` is called from the scene's frame and answers whether it needs another.
 import { liveShapeVersion } from '../vessels/live-shape.ts';
+import type { CommDraw } from './bridge.ts';
 import { publishProcedure } from '../../shared/procedure-state.ts';
 import { Group, type Vector3 } from 'three';
 import type { VesselObject } from '../vessels/vessel-object.ts';
@@ -101,7 +102,7 @@ export class ProcedureLayer {
   private leaving: Leaving | null = null;
   private glueLast: GlueLast | null = null;
   /** The HVPG catheter as the deck last put it (showHvpgState): while it stands in a reading's ring, the layer redraws it each frame with the clock moving on so the ring goes on pulsing (2D cathFrame ran for as long as the catheter was on). */
-  private held: { advance: number; balloon: number; column: number; ring: RingName | null } | null = null;
+  private held: { advance: number; balloon: number; column: number; ring: RingName | null; comm?: CommDraw } | null = null;
   private palette: Palette | null = null;
   private phone = false;
   private dirty = true;
@@ -351,14 +352,15 @@ export class ProcedureLayer {
   seek(kind: string, t: number, clock = t): void { this.draw(kind, this.frameOf(kind, t, { ...this.frame }), clock); }
 
   /** The HVPG catheter as the deck holds it: how far in (0..1), the balloon (0..1, and the wedged blood with it), and the ring it reads in, at once. */
-  showHvpgState(advance: number, balloon: number, ring: RingName | null = null, clock = 0, column = balloon): void {
+  showHvpgState(advance: number, balloon: number, ring: RingName | null = null, clock = 0, column = balloon, comm?: CommDraw): void {
     const rec = { ...this.frame, u: advance, balloon, column, opacity: advance > 0.001 ? 1 : 0, step: -1, shot: '', needle: 0, wire: 0, flash: 0, coil: 0, read: 0 } as Rec;
     const c = this.catheterFor('hvpgcath');
     if (this.shown && this.shown !== c) this.shown.set({ ...this.shown.current, u: 0, opacity: 0 });
     this.shown = c; this.lastKind = 'hvpgcath'; this.leaving = null;
-    this.held = advance > 0.001 ? { advance, balloon, column, ring } : null;
+    this.held = advance > 0.001 ? { advance, balloon, column, ring, comm } : null;
     Object.assign(this.frame, rec);
-    c?.set({ u: advance, balloon, column, opacity: rec.opacity, needle: 0, wire: 0, flash: 0, coil: 0, ring: ring ?? this.keptRing, columnTone: 'trWedge', clock });
+    const bridge = { ahead: comm?.ahead ?? 1, bridge: comm?.bridge ?? 0, leak: comm?.leak ?? 0 };
+    c?.set({ u: advance, balloon, column, opacity: rec.opacity, needle: 0, wire: 0, flash: 0, coil: 0, ring: ring ?? this.keptRing, columnTone: 'trWedge', clock, ...bridge });
     this.dirty = true;
   }
 
@@ -534,7 +536,7 @@ export class ProcedureLayer {
     // (a ring pulses on the clock for as long as it is on)
     if (h && (h.ring ?? this.keptRing)) {
       const still = !stentMoving && !this.dirty;
-      this.showHvpgState(h.advance, h.balloon, h.ring, now, h.column); this.dirty = false; this.ringOnly = still;
+      this.showHvpgState(h.advance, h.balloon, h.ring, now, h.column, h.comm); this.dirty = false; this.ringOnly = still;
       return true;
     }
     const d = this.dirty; this.dirty = false;

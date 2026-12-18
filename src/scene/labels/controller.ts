@@ -30,11 +30,12 @@ import { STENT_IDS, STENT_STATIONS, COMPACT_W as STENT_COMPACT, geoFrac, geoLine
 import { STENT_SITES } from '../../engine/hales/portal/topology.js';
 import type { Rect, Viewport } from '../../shared/layout/device.ts';
 import type { CathState, ReadingKey } from '../../decks/schema.ts';
+import { HV_VALID_KEY } from '../../engine/hv-flag.ts';
 import type { ProcCards } from './store.ts';
 import { HandWatch, isCut, type HandView } from './hand-watch.ts';
 import { coveredLook } from '../../boot/ready.ts';
 import { notesNames, routeNotes } from './notes-names.ts';
-import { CathShow, calloutsFor, calloutNeeds, shapeOf, BLOCKED_SAYS, type CathFrame, type CathText, type CalloutKind } from './cath-show.ts';
+import { CathShow, calloutsFor, calloutNeeds, shapeOf, BLOCKED_SAYS, NOT_ISOLATED_SAY, type CathFrame, type CathText, type CalloutKind } from './cath-show.ts';
 import { clock } from '../../clock/frame.ts';
 
 export interface LabelDeps {
@@ -75,7 +76,7 @@ export interface LabelDeps {
   /** A station's pressure (mmHg) from the engine's newest frame, null when unknown. */
   pressure(node: string): number | null;
   /** The slide's headline readings (whvp, fhvp, hvpg…), the same numbers the cards print. */
-  reading(key: ReadingKey): number | null;
+  reading(key: ReadingKey | typeof HV_VALID_KEY): number | null;
   /** The catheter's tip and the point just ahead of it (the sinusoid side), scene points. Returns how far it has got: 0 not at its place yet,
    *  1 the tip is there (the free reading can stand), 2 the balloon is wedged (the wedged reading and the summary can stand). */
   cathere(tip: Vector3, ahead: Vector3, blocked?: boolean): 0 | 1 | 2;
@@ -889,6 +890,8 @@ export class LabelController {
   cathText(): CathText {
     if (this.state.proc) return this.state.proc.text;
     if (this.state.cath === 'blocked') return { f: '', w: '', h: '', hv: null, say: this.blockSay };
+    // (the engine says the wedge is not isolated, hvpgValid 0, while the balloon stands wedged: the tip says so in words and no pressure is printed)
+    if (this.state.cath === 'wedge' && this.deps.reading(HV_VALID_KEY) === 0) return { f: '', w: '', h: '', hv: null, say: NOT_ISOLATED_SAY };
     const r = this.deps.reading.bind(this.deps), f = (v: number | null) => fmtPressure(v, null, false);
     return { f: f(r('fhvp')), w: f(r('whvp')), h: f(r('hvpg')), hv: r('hvpg') };
   }
