@@ -16,7 +16,7 @@ export const WITHDRAW_D = 40;
 /** The bridge's radius as a share of the trunk's there. */
 export const BRIDGE_RADIUS_K = 0.3;
 
-/** What the scene is told to draw: where the tip stands (1 the usual wedge, past the bridge; 0 withdrawn, in the leaking wedge), how much of the bridge is drawn and how much contrast escapes (each 0..1). */
+/** What the scene draws: where the tip stands (1 the usual wedge, past the bridge; 0 withdrawn, leaking), how much of the bridge shows, how much contrast escapes (each 0..1). */
 export interface CommDraw { ahead: number; bridge: number; leak: number }
 
 /** The distance the tip is moved off its place on the route when it stands `ahead` of the withdrawn wedge (1: the usual place, 0: WITHDRAW_D back; the HVPG route only). */

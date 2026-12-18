@@ -262,3 +262,20 @@ test('the communication clock: the tip hops past the bridge with the balloon dow
   while (stepComm(c, 16)) { /* the bridge goes, the tip comes back */ }
   assert.deepEqual([c.ahead, c.leak, c.bridge, c.dip], [1, 0, 0, 1]);
 });
+
+test('the re-wedge slides stand in the presinusoidal talk: five slides, each on a wedged catheter, no pressure typed, and they validate', async () => {
+  const { toDeck } = await import('../src/decks/hp/deck.ts');
+  const { validateDeck } = await import('../src/decks/schema.ts');
+  const { DECK } = await import('../src/decks/hp/data/ncph.copied.ts');
+  const deck = toDeck(DECK), ids = deck.slides.map((s) => s.id), at = ids.indexOf('wedge-valid');
+  assert.deepEqual(ids.slice(at, at + 5), ['wedge-valid', 'wedge-direct', 'wedge-leak', 'wedge-rewedge', 'wedge-revalid']);
+  assert.deepEqual(validateDeck(deck), []);
+  const by = (id: string) => deck.slides[ids.indexOf(id)]!;
+  assert.deepEqual(['wedge-valid', 'wedge-direct', 'wedge-leak', 'wedge-rewedge', 'wedge-revalid'].map((id) => [by(id).cath, by(id).comm]),
+    [['result', undefined], ['result', undefined], ['wedge', 'leak'], ['wedge', 'beyond'], ['result', 'beyond']]);
+  for (const id of ['wedge-valid', 'wedge-direct', 'wedge-leak', 'wedge-rewedge', 'wedge-revalid']) {
+    const text = `${by(id).line ?? ''} ${(by(id).ask ?? []).join(' ')}`;
+    assert.equal(/(?<![{:\w])\d/.test(text.replace(/\{[^}]*\}/g, '')), false, `${id}: a pressure or a count typed in the words`);
+  }
+  assert.ok(!/\{(hvpg|whvp|fhvp)[:}]/.test(by('wedge-leak').line ?? ''), 'the leaking wedge names no HVPG token: none is reported');
+});

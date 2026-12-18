@@ -10,7 +10,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
-import { HV_VALID_KEY, NOT_MEASURABLE, hvpgNotMeasurable, hvpgReason, notMeasurableWhy, validityReading } from '../src/engine/hv-flag.ts';
+import { HV_VALID_KEY, NOT_MEASURABLE, hvpgNotMeasurable, hvpgReason, notMeasurableWhy, validityReading, wedgeNotIsolated, venogramOf, WEDGE_REASON } from '../src/engine/hv-flag.ts';
 import { csphFingerprint } from '../scripts/gen-engine-fixture.mjs';
 import { chainOf, sequencer, changes } from '../src/decks/hp/numbers.ts';
 import { SOURCE_IDS, loadSource } from '../src/decks/source.ts';
@@ -239,4 +239,20 @@ test('every deck: a slide on a blocked state prints no HVPG number, in its words
   }
   assert.ok(slides >= 10, `blocked slides found: ${slides}`);
   assert.ok(tables >= 1 && planes >= 1 && ladders >= 1, `tables ${tables}, planes ${planes}, ladders ${ladders}: each surface met a blocked patient`);
+});
+
+test('a wedge the engine calls not isolated (a vein-to-vein communication) hides the HVPG as a shut vein does, and says why', () => {
+  const fp = { hvpgValid: true, wedgeValid: false, wedgeReason: WEDGE_REASON, venogram: 'escapes', hvpg: 3.2 };
+  assert.equal(hvpgNotMeasurable(fp), true);
+  assert.equal(hvpgReason(fp), WEDGE_REASON);
+  assert.match(notMeasurableWhy(fp), /communication/);
+  assert.equal(venogramOf(fp), 'escapes');
+  // live metrics carry the verdict in `measured`
+  assert.equal(wedgeNotIsolated({ hvpgValid: true, measured: { valid: false, reason: WEDGE_REASON, venogram: 'escapes' } }), true);
+  assert.equal(validityReading({ hvpgValid: true, wedgeValid: false })[HV_VALID_KEY], 0);
+  // re-wedged past the branch: valid again, nothing hidden; and a patient without a catheter finding is untouched
+  assert.equal(hvpgNotMeasurable({ hvpgValid: true, wedgeValid: true, venogram: 'contained', measured: { valid: true } }), false);
+  assert.equal(hvpgNotMeasurable({ hvpgValid: true }), false);
+  // a shut vein keeps its own reason
+  assert.equal(hvpgReason({ hvpgValid: false, hvpgReason: 'vein-occluded', wedgeValid: false }), 'vein-occluded');
 });

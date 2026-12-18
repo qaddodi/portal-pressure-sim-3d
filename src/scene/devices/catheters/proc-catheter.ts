@@ -68,6 +68,7 @@ export function needlePoint(rc: number, r: number): BufferGeometry {
 }
 const RING_TONE = { free: 'monFree', wedge: 'monWedge', bad: 'monAlarm', pv: 'trPv', ivc: 'trIvc' } as const;
 const BRIDGE_N = 24, BRIDGE_SIDES = 12;
+const BRIDGE_TENT = Float32Array.from({ length: BRIDGE_N }, (_, i) => 2 * Math.min(i, BRIDGE_N - 1 - i) / (BRIDGE_N - 1));
 const SHAFT_RADIAL = DEVICE_SIDES, BALLOON_N = 40, BALLOON_RADIAL = DEVICE_SIDES, GLINT_N = 24, GLINT_SIDES = 8;
 
 /** The shaft's end is part of the shaft: its last TIP_RINGS rings taper over TIP_LEN_R radii to a tip TIP_END_K of the shaft's radius wide and close in a hemisphere, so there is no seam, no second part and no lump at a bend
@@ -239,8 +240,9 @@ export class ProcCatheter {
     if (r.kind === 'hvpg') {
       this.bridgeGeo = allocTube(BRIDGE_N, BRIDGE_SIDES); this.bridgeFillGeo = allocTube(BRIDGE_N, BRIDGE_SIDES);
       this.bridge = mk(this.bridgeGeo, 'trIvc', 1, 'ink', 0.6); this.bridgeFill = mk(this.bridgeFillGeo, 'trWedge', 2, 'none', 0);
-      // (it comes out of the trunk's wall: the root end fades in over its first fifth, never a cut end drawn over the vein)
-      this.bridge.setTailFade(0.2); this.bridgeFill.setTailFade(0.2);
+      // (it dissolves into both veins: the wall's uv.x runs 0 at each end and 1 in the middle, so the one-sided fade takes both ends;
+      //  the contrast fades at the trunk and tapers into the neighbour's tint)
+      this.bridge.setTailFade(0.6); this.bridgeFill.setTailFade(0.25);
     }
     yield;
     // the coil of a TIPS that coils the coronary vein, curling on up the vein past the tip
@@ -444,14 +446,14 @@ export class ProcCatheter {
       this.bridgeRings.forEach((q, i) => {
         const t = i / (BRIDGE_N - 1), e = 0.02;
         bridgeAt(shape, t, q.c); q.t.copy(bridgeAt(shape, Math.min(1, t + e), a)).sub(bridgeAt(shape, Math.max(0, t - e), c)).normalize(); q.r = R;
-        const f = this.bridgeFillRings[i]!; f.c.copy(q.c); f.t.copy(q.t); f.r = R * 0.62;
+        const f = this.bridgeFillRings[i]!, k = clamp01((t - 0.65) / 0.35); f.c.copy(q.c); f.t.copy(q.t); f.r = R * 0.62 * (1 - 0.9 * k * k * (3 - 2 * k));
       });
-      writeRings(bridgeGeo, this.bridgeRings, BRIDGE_SIDES); writeRings(bridgeFillGeo, this.bridgeFillRings, BRIDGE_SIDES);
+      writeRings(bridgeGeo, this.bridgeRings, BRIDGE_SIDES, 0, 1, BRIDGE_TENT); writeRings(bridgeFillGeo, this.bridgeFillRings, BRIDGE_SIDES);
     }
     this.lit.add(bridge); bridge.setAlpha(0.9 * b * op);
     // (contrast fills the bridge in the first third of the column's rise, so it has reached the neighbouring vein by the time the vein's tint starts: wedgeTint)
     const fill = clamp01(col * 3.2);
-    if (leak > 0.001 && fill > 0.001) { this.lit.add(bridgeFill); bridgeFill.setAlpha(0.85 * leak * op); bridgeFill.setReveal(fill); }
+    if (leak > 0.001 && fill > 0.001) { this.lit.add(bridgeFill); bridgeFill.setAlpha(0.85 * leak * op); bridgeFill.setReveal(fill * 0.97); }
   }
 
   /** Every part is asked to show or go as the last `set` lit it (each fades over DEVICE_FADE_MS and leaves the draw list when it is gone; the container is never switched). */
