@@ -190,6 +190,11 @@ function monOn({ ctx, w, h: hh }, S, st) {
   ctx.globalAlpha = 1;
   // (The trace takes the monitor's whole width, its axis numbers inside it and each reading's tag at the right end of its dashed line: Mohammad, 13 Nov 2026, option C.)
   const { top, bot } = traceRoom(W, H, y), L = x, R = x + W;
+  // (A script's closing words, in the corner of the plot where its tags stand: a wedge that is not isolated reports no HVPG, and says so there once the tracing has failed to hold.)
+  if (S.foot && ph === 'run' && t >= S.foot[0] && bot - top >= TRACE_MIN) {
+    ctx.globalAlpha = ease(k01(t, S.foot[0], S.foot[0] + RESULT_FADE_MS)); ctx.font = FONT(700, FS); ctx.fillStyle = C.danger; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(S.foot[1], x + W, top + FS + 2); ctx.textAlign = 'left'; ctx.globalAlpha = 1;
+  }
   // (on paper the monitor is a figure, never a screen waiting on a catheter: before the tip is in it says where
   // the tracing starts, not "Waiting for the portal vein.")
   const note = st.probing ? S.notes.probe : ph === 'idle' || st.paper ? S.notes.idle : S.notes.wait;

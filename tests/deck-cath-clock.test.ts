@@ -5,7 +5,7 @@ import { Vector3 } from 'three';
 import { T, legMs, ROUTE_LEN, BALLOON_IN_MS, BALLOON_OUT_MS, balloonAt, cruise, k01 } from '../src/ui/tests/copied/hvpg-clock.copied.js';
 import { STEP_T } from '../src/ui/talk/hvpg-plan.ts';
 import { makeStepClock, stepClock, aim, landed, BACK_SPEED, rateOf } from '../src/scene/procedures/step-clock.ts';
-import { makeCathClock, aimCath, stepCath, poseAt, targetT, FREE_T, WEDGE_T, RESULT_T, rankOf, ARRIVE_MS, JUMP_MS } from '../src/ui/deck/cath-clock.ts';
+import { makeCathClock, aimCath, stepCath, poseAt, targetT, FREE_T, WEDGE_T, RESULT_T, rankOf, ARRIVE_MS, JUMP_MS, makeCommClock, aimComm, stepComm } from '../src/ui/deck/cath-clock.ts';
 import { procKey, stopOf, specFor, type ProcCursor } from '../src/ui/deck/procs-plan.ts';
 import { tipCloseShot, closeUpOf } from '../src/ui/deck/cath-shot.ts';
 import { SHOTS } from '../src/scene/camera/shots.ts';
@@ -231,4 +231,34 @@ test('landing on a slide (a jump, the list, Back over several steps) puts the ca
     assert.equal(d.clk.t, targetT(to), `${from} to ${to}: lands on the slide's own place`);
     assert.ok(ms <= JUMP_MS * 1.5, `${from} to ${to} took ${ms} ms`);
   }
+});
+
+test('the communication clock: the tip hops past the bridge with the balloon down, and turns round mid-hop without a jump', () => {
+  const c = makeCommClock();
+  assert.deepEqual([c.ahead, c.bridge], [1, 0], 'no communication: the usual wedge, no bridge');
+  aimComm(c, 'leak', true);
+  assert.equal(c.ahead, 0, 'a landing puts the tip there at once');
+  while (stepComm(c, 16)) { /* the bridge and the escape come in */ }
+  assert.deepEqual([c.ahead, c.leak, c.bridge, c.dip], [0, 1, 1, 1], 'the leak: tip withdrawn, contrast escaping, bridge drawn');
+  aimComm(c, 'beyond', false);
+  let lastAhead = 0, minDip = 1, downWhileMoving = true;
+  for (let i = 0; i < 400 && stepComm(c, 16); i++) {
+    assert.ok(c.ahead >= lastAhead - 1e-9, 'the tip only goes on');
+    if (c.ahead > 0.02 && c.ahead < 0.98 && c.dip > 0.25) downWhileMoving = false;
+    lastAhead = c.ahead; minDip = Math.min(minDip, c.dip);
+  }
+  assert.ok(minDip < 0.02 && downWhileMoving, 'the balloon is down while the tip moves');
+  assert.deepEqual([c.ahead, c.leak, c.bridge, c.dip], [1, 0, 1, 1], 're-wedged: past the bridge, no escape, balloon up again');
+  // turned round half way: the tip and the balloon are where they were the frame before
+  aimComm(c, 'leak', false);
+  for (let i = 0; i < 70; i++) stepComm(c, 16);
+  const [a0, d0] = [c.ahead, c.dip];
+  aimComm(c, 'beyond', false); stepComm(c, 16);
+  assert.ok(Math.abs(c.ahead - a0) < 0.06 && Math.abs(c.dip - d0) < 0.15, `no jump on turning round (${a0.toFixed(3)} to ${c.ahead.toFixed(3)}, balloon ${d0.toFixed(3)} to ${c.dip.toFixed(3)})`);
+  // a slide that changes the catheter's state too lands the tip at once; no communication takes the bridge out
+  aimComm(c, 'leak', true);
+  assert.equal(c.ahead, 0); assert.equal(c.hop, null);
+  aimComm(c, null, false);
+  while (stepComm(c, 16)) { /* the bridge goes, the tip comes back */ }
+  assert.deepEqual([c.ahead, c.leak, c.bridge, c.dip], [1, 0, 0, 1]);
 });

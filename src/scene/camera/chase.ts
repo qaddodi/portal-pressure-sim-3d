@@ -8,6 +8,7 @@ import { Vector3 } from 'three';
 const AIM = new Vector3();
 import { route3d, type Route3D } from '../procedures/route3d.ts';
 import { UNITS_PER_SCENE } from '../frame2d.ts';
+import { aheadD, bridgeAt, bridgeOfRoute } from '../procedures/bridge.ts';
 
 /** The mock's five frames: the catheter's advance (the share of its way in), the distance from the aim (scene units), yaw and pitch (radians). */
 export const CHASE_KEYS: readonly { u: number; d: number; yaw: number; pitch: number }[] = [
@@ -63,10 +64,28 @@ export function chaseAt(r: ChaseRoute, u: number, out?: ChasePose): ChasePose {
   return o;
 }
 
+/** What the vein-to-vein bridge asks of the chase (psvd-wedge.ts): the tip's advance past it and how much of it is drawn, each 0..1. */
+export interface ChaseComm { ahead: number; bridge: number }
+/** The camera backs off a third and turns a little to show the bridge's depth, aiming between the tip and the bridge's middle, so the bridge, both veins and the tip share one frame. */
+export const COMM_DIST_K = 0.35, COMM_YAW = -0.4, COMM_PITCH = 0.1, COMM_AIM = 0.7;
+const MID = new Vector3(), TIP = new Vector3();
+/** The chase eased toward the bridge's frame by `comm.bridge` (the HVPG route only). */
+export function commChase(r: Route3D, o: ChasePose, comm: ChaseComm): ChasePose {
+  const k = Math.min(1, Math.max(0, comm.bridge)), b = k > 0 ? bridgeOfRoute(r) : null;
+  if (!b) return o;
+  r.point(r.tipD(1) + aheadD(r, comm.ahead), TIP); bridgeAt(b, 0.5, MID);
+  const w = COMM_AIM * k;
+  o.target[0] += ((TIP.x + MID.x) / 2 - o.target[0]) * w; o.target[1] += ((TIP.y + MID.y) / 2 - o.target[1]) * w; o.target[2] += ((TIP.z + MID.z) / 2 - o.target[2]) * w;
+  o.dist *= 1 + COMM_DIST_K * k; o.yaw += COMM_YAW * k; o.pitch += COMM_PITCH * k;
+  return o;
+}
+
 /** The chase for the HVPG route as the figure draws it now, or null when the route is not there. */
-export function hvpgChase(u: number, out?: ChasePose): ChasePose | null {
+export function hvpgChase(u: number, out?: ChasePose, comm?: ChaseComm): ChasePose | null {
   const r3 = route3d('hvpg');
-  return r3 ? chaseAt(r3, u, out) : null;
+  if (!r3) return null;
+  const o = chaseAt(r3, u, out);
+  return comm && comm.bridge > 0 ? commChase(r3, o, comm) : o;
 }
 
 /**

@@ -24,6 +24,8 @@ export interface CathText {
 }
 /** What the tip says against a blocked hepatic vein (Budd-Chiari): first that the vein is occluded, then, once the pushes have failed, that there is no reading. The words of a measurement that cannot be taken stand where its reading would. */
 export const BLOCKED_SAYS = { first: 'Occluded', then: 'No reading', afterMs: 2600 } as const;
+/** What the tip says while the wedge is not isolated (the contrast escapes through a vein-to-vein communication): words only, in the free card's place, no pressure. */
+export const NOT_ISOLATED_SAY = 'Wedge not isolated';
 export interface CathIn {
   vp: Vp;
   cath: CathState | null;
@@ -171,8 +173,11 @@ export class CathShow {
     const pills = new Map<PillId, PillTarget>();
     let sum: SumTarget | null = null;
     const blocked = !inp.kinds && inp.cath === 'blocked';
-    const rf = blocked ? blockedReading(inp.text.say ?? BLOCKED_SAYS.first) : reading('free', inp.text.f, inp.tones?.f ?? 'free', inp.kickers?.f), rw = reading('wedge', inp.text.w, inp.tones?.w ?? 'wedge', inp.kickers?.w), rh = reading('result', inp.text.h, toneOf(inp.text.hv), inp.kickers?.h);
-    const ready = (r: Reading) => inp.kinds !== undefined || blocked || hasNumber(r.value);
+    // (words in the free card's place: a blocked vein's, or a wedge that is not isolated; neither has a number)
+    const said = blocked || (!inp.kinds && !!inp.text.say);
+    const rf = said ? blockedReading(inp.text.say ?? BLOCKED_SAYS.first) : reading('free', inp.text.f, inp.tones?.f ?? 'free', inp.kickers?.f);
+    const rw = reading('wedge', inp.text.w, inp.tones?.w ?? 'wedge', inp.kickers?.w), rh = reading('result', inp.text.h, toneOf(inp.text.hv), inp.kickers?.h);
+    const ready = (r: Reading) => inp.kinds !== undefined || blocked || (said && r === rf) || hasNumber(r.value);
     const ids = kinds.filter((k): k is PillId => k !== 's').filter((id) => inp.got >= calloutNeeds(id) && ready(id === 'f' ? rf : rw));
     if (ids.length && inp.tip && inp.ahead) {
       const items = ids.map((id) => {

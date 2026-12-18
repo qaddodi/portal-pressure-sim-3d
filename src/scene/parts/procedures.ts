@@ -3,6 +3,7 @@
 import { Vector3 } from 'three';
 import { VesselObject } from '../vessels/vessel-object.ts';
 import { type CatheterState } from '../catheter.ts';
+import type { CommDraw } from '../procedures/bridge.ts';
 import { clock } from '../../clock/frame.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
@@ -34,13 +35,13 @@ export const proceduresPart = scenePart<CelScene>()({
     this.body.localToWorld(tip); this.body.localToWorld(ahead);
     return true;
   },
-  setCatheter(s: CatheterState & { ring?: 'free' | 'wedge' | 'bad' | null; column?: number; clock?: number; read?: boolean }): void {
+  setCatheter(s: CatheterState & { ring?: 'free' | 'wedge' | 'bad' | null; column?: number; clock?: number; read?: boolean; comm?: CommDraw }): void {
     this.catheterRead = s.read ?? true;
     // (the still column fills after the balloon is up and the WHVP pill comes after the column, 2D cathTo: the labels read the slice's balloon as "wedged" at 0.999, so it says so only once the column is full)
     const col = s.column ?? s.balloon;
     this.catheter.set({ advance: s.advance, balloon: col >= 0.999 ? s.balloon : Math.min(s.balloon, 0.99) });
     this.catheter.group.visible = false;
-    this.procs.showHvpgState(s.advance, s.balloon, s.ring ?? null, s.clock ?? clock.now(), col);
+    this.procs.showHvpgState(s.advance, s.balloon, s.ring ?? null, s.clock ?? clock.now(), col, s.comm);
     this.moving = true;
   },
   /** What every vessel is doing now, for the debug page (`pps.vessels()` on `?debug`): which are drawn, with what fade, reveal, caps and widths, and why one is not. */

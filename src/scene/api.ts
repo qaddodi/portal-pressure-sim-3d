@@ -11,6 +11,7 @@ import type { Room } from './camera/room.ts';
 import type { ScopeRingScreen } from './disease/scope-ring.ts';
 import type { Shot, ShotName } from './camera/shots.ts';
 import type { CatheterState } from './catheter.ts';
+import type { CommDraw } from './procedures/bridge.ts';
 import type { PlayOptions, DriveOptions } from './procedures/layer.ts';
 import type { CATH_END } from './procedures/copied/cath-arrival.js';
 import { create } from 'zustand';
@@ -210,7 +211,7 @@ export const sceneApi = {
   /** A zoom button's or key's step; false when the camera is held (a dive, a chase) and nothing moved, so the caller can say so. */
   zoomStep(factor: number): boolean { const ok = gesturesRef.current?.zoomStep(factor) ?? false; clock.invalidate('zoom'); return ok; },
   /** Catheter route advance 0..1, balloon 0..1 and the still column's fill 0..1 (default: with the balloon); the caller drives them on the clock (ui/deck/cath-clock.ts). */
-  setCatheter(s: CatheterState & { column?: number; read?: boolean }): void { cel.setCatheter(s); clock.invalidate('catheter'); },
+  setCatheter(s: CatheterState & { column?: number; read?: boolean; comm?: CommDraw }): void { cel.setCatheter(s); clock.invalidate('catheter'); },
   /** The procedures' devices (B5): the 2D app's own choreography (proc-anim.js `procFrame`) drawn on its routes. Every kind of `PROCS`, the measurements and the plugs. */
   procedure: {
     /** Play a procedure ('tips', 'brto', 'bato', 'tipscoil', 'hvpgcath', …) from `from` to `to` ms of its own time (default the whole), at the 2D pace times `speed`. */
