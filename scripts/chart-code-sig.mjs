@@ -1,8 +1,5 @@
-// The code the baked chart numbers are made by, as one signature (19 Dec review R7). The key of a chart file (src/ui/charts/baked/key.ts) used to be the pinned engine's files, the deck's words and
-// a hand-bumped BAKE_VERSION, so a curve, ladder or table change that nobody remembered to bump served the old numbers. It now holds the signature of the bake's own import graph, as the skin, weld,
-// organ and patient bakes do (scripts/bake-sig.mjs), cut where the code stops being the data's: the clock, looks and boot (runtime), the engine's worker plumbing, the React and CSS of the UI, the scene's
-// drawing, and the decks' words (the deck's own signature, deckSig). The pinned engine's files are in the key already. tests/chart-code-sig.test.ts loads the real bake and fails when it reads a file that
-// is neither in this graph nor named here as a stop, so the cut cannot drift.
+// The code the baked chart numbers are made by, as one signature (19 Dec review R7): the bake's import graph, cut at the named STOPS (runtime, UI chrome, the scene's drawing, the decks' words).
+// key.ts puts it in the chart files' key; tests/chart-code-sig.test.ts runs the real bake and fails when it reads a file outside the key.
 import { fileURLToPath } from 'node:url';
 import { graph, bakeSig } from './bake-sig.mjs';
 

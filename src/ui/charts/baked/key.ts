@@ -15,8 +15,7 @@ export function fnv(s: string): string {
 // 5: `results`, each slide's whole chain result with its snapshots, store.ts; 6: the engine's own hvpgValid, hvpgReason, hvpgCaveat and hvpgVein replace `hvBlocked`)
 // (7: the treatment menu's dots, in `curves`, so the notes print them)
 export const BAKE_VERSION = 7;
-// The signature of the code the numbers are made by (scripts/chart-code-sig.mjs, 19 Dec review R7): the page has it from the build (vite's `define`), node (the bake, the tests) works it out from the same graph,
-// so a changed curve, ladder or table function names other files without anyone bumping BAKE_VERSION.
+// The signature of the code the numbers are made by (scripts/chart-code-sig.mjs, 19 Dec review R7): the page has it from the build (vite `define`), node works it out from the same graph.
 declare const __CHART_CODE_SIG__: string | undefined;
 const nodeCodeSig = async (): Promise<string> => {
   const spec = '../../../../scripts/chart-code-sig.mjs';   // (a variable address: the page's bundle never reaches for it)

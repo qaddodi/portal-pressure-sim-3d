@@ -1,6 +1,5 @@
 // new-feature: src/ui/charts/baked
-// The key of the baked chart files holds the signature of the code the numbers are made by (scripts/chart-code-sig.mjs; 19 Dec review R7): a curve, ladder or table change that nobody remembered
-// to bump used to serve the old numbers. The real bake is run on the smallest deck with a loader hook that records which file imports which, and no file a keyed file reads may be outside the key.
+// The chart files' key holds the signature of the code the numbers are made by (scripts/chart-code-sig.mjs, 19 Dec review R7); the real bake runs here and may not read outside it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
@@ -20,7 +19,7 @@ test('the key covers the bake\'s data code and stops at runtime, the UI shell, t
     assert.ok(stopReason(f), `${f} is a named stop`);
   }
   assert.ok([...files].every((f) => !/\.(tsx|css)$/.test(f)), 'no React or CSS file');
-  assert.ok(STOPS.every(([, why]) => why.length > 20), 'every stop says why');
+  assert.ok(STOPS.every(([, why]) => String(why).length > 20), 'every stop says why');
   assert.match(chartCodeSig(), /^[0-9a-f]{16}$/);
 });
 
