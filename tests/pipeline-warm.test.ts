@@ -102,3 +102,14 @@ test('the organ map\'s two target kinds are warmed with every organ mesh on its 
   assert.equal(drawn[2]!.material, organMapMaterial);
   mapW.dispose(); backW.dispose();
 });
+
+test('the geometry uploader names the geometry of its last step for ?perf (a 26 ms step at 229357a9 named none)', async () => {
+  const { GeometryUploader } = await import('../src/scene/materials/warm.ts');
+  const root = new Group(), hidden = new Group(); hidden.visible = false; root.add(hidden);
+  const g = new BoxGeometry(); g.name = 'lobule tiles'; hidden.add(new Mesh(g, new MeshBasicMaterial()));
+  const gl = { getRenderTarget: () => null, setRenderTarget: () => undefined, render: () => undefined };
+  const up = new GeometryUploader(gl, new PerspectiveCamera(), null);
+  up.add(root);
+  up.step();
+  assert.match(up.what, /^lobule tiles, \d+ vertices, 3 attributes$/);
+});
