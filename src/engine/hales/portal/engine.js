@@ -652,6 +652,7 @@ export class Engine {
 
   // ───────────────────────── state ─────────────────────────
   reset(seed = 1) {
+    this.fault = '';   // (a step that threw; step)
     this.t = 0;
     this.day = 0;
     this.daysS = 0;
@@ -1320,13 +1321,24 @@ export class Engine {
    *  A step of 0 s is no step: no time passes, so nothing moves and the state is left exactly as it was (6 Dec 2026, external review item 1: an accepted
    *  step(0) put C/dt = Infinity on the solve's diagonal and returned nonfinite pressures). test/blood-ledger.mjs. */
   step(dt) {
+    this.assertSound('step');
     if (!(dt >= 0) || !Number.isFinite(dt)) throw new RangeError(`Engine.step: dt must be a finite number of seconds, 0 or more (got ${dt}).`);
     if (dt === 0) return;
-    if (dt > MAX_LIVE_DT && !this.quiet && !this._sub) {
-      const n = Math.ceil(dt / MAX_LIVE_DT);
-      for (let i = 0; i < n; i++) this.stepOnce(dt / n);
-    } else this.stepOnce(dt);
-    if (!this._sub) this.followIvcRest(dt);   // (once a whole step, however it was split: a quiet step across a vein's collapse is taken again in parts)
+    try {
+      if (dt > MAX_LIVE_DT && !this.quiet && !this._sub) {
+        const n = Math.ceil(dt / MAX_LIVE_DT);
+        for (let i = 0; i < n; i++) this.stepOnce(dt / n);
+      } else this.stepOnce(dt);
+      if (!this._sub) this.followIvcRest(dt);   // (once a whole step, however it was split: a quiet step across a vein's collapse is taken again in parts)
+    } catch (err) {
+      // A step that throws has already moved part of the state (the beat's phase, the drugs, the infusions): the engine refuses every later step, snapshot and reading until restore or reset (review M-9).
+      this.fault ||= `a ${dt} s step at t = ${this.t} s threw (${err instanceof Error ? err.message : String(err)}) with the state half advanced`;
+      throw err;
+    }
+  }
+  /** Throws when a step threw and left the state half advanced (`fault`): the state is not one the model reached, so nothing may advance it, save it or read it until restore() or reset(). */
+  assertSound(/** @type {string} */ what) {
+    if (this.fault) throw new Error(`Engine.${what}: ${this.fault}. Restore a snapshot or reset the engine first.`);
   }
   stepOnce(dt) {
     const N = this.N, A = this.A, b = this.b, P = this.P, p = this.params;
@@ -2860,6 +2872,7 @@ export class Engine {
   /** `rest`: the state is a settled patient whose shown means have converged (a slide's), so the page's restore holds its readings still while the
    *  display windows refill (display-mean.js seed) instead of reading the first seconds' partial windows. */
   snapshot({ rest = false } = {}) {
+    this.assertSound('snapshot');
     return structuredClone({
       graph: GRAPH_ID, params: this.paramsTarget(), V: Array.from(this.V), P: Array.from(this.P), Q: Array.from(this.Q), t: this.t, day: this.day, clockS: this.clockS, daysS: this.daysS,
       baro: this.baro, baroMap: this.baroMap, MAPf: this.MAPf, habr: this.habr, hr: this.hr, slow: this.slow, blood: this.blood,
@@ -2936,6 +2949,7 @@ export class Engine {
     for (const k of ['volExtra', 'volExtraT', 'ascHold', 'ascExS', 'albGiven']) delete this.slow[k];
     if (this.blood) delete this.blood.held;
     kidneyEnsure(this);
+    this.fault = '';   // (last: a restore that throws part way leaves the mark; step)
   }
 }
 
