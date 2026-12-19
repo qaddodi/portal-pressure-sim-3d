@@ -217,7 +217,9 @@ test('the notes place each figure under its block\'s key line, inside the block\
     if (key > 0 && key < at) assert.ok(key < at, 'under the key line');
     assert.ok(topEnd > at);
   }
-  assert.equal(withFigs.split('<figure class="fig">').length - 1, asks.length);
+  // (each ask prints once; alike figures fold into one figure's panels (pair-alike.ts: the PSVD venule and nodules slides), so there are never more figures than asks)
+  assert.equal(withFigs.split('data-fig="').length - 1, asks.length);
+  assert.ok(withFigs.split('<figure class="fig">').length - 1 <= asks.length, 'no more figures than asks');
   // (a block not asked for prints none: the map is by the block's first slide)
   assert.equal(handoutHTML(d, [], '', undefined, new Map([['no-such-slide', '<svg></svg>']])).includes('class="fig"'), false);
 });

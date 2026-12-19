@@ -17,11 +17,5 @@
   "why": "Takes 4.6 to 5 minutes alone, on the integration tip too, so the gate's 150 s limit times it out whenever a shader changes; it passes 17 of 17 when run alone after the HVPG bridge push.",
   "since": "2026-12-19",
   "expires": "2026-12-26"
- },
- "tests/notes-figures.test.ts": {
-  "owner": "NCPH NRH/PSVD slides thread (whoever added the nodular regenerative hyperplasia slides to the ncph deck)",
-  "why": "Red at the integration tip before this push (checked with this change stashed): the NCPH notes place 17 figures where the deck asks for 23 (`17 !== 23` in 'the notes place each figure under its block's key line'), after the NRH/PSVD slides were added. Not traced further; not touched by the blank-page repair.",
-  "since": "2026-12-19",
-  "expires": "2026-12-26"
  }
 }
