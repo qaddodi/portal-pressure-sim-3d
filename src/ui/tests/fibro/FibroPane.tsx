@@ -4,8 +4,8 @@
 // it is drawn once and held. The number it shows is also what the figure's FibroScan probe shows (probe-state.ts).
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { clock, DOM } from '../../../clock/frame.ts';
-import { engineFeed, shallow } from '../live/live.ts';
-import { LiveRoot, useLiveSel, useLiveStore, useLiveStoreOf } from '../live/live.tsx';
+import { engineFeed, shallow } from '../../live/live.ts';
+import { LiveRoot, useLiveSel, useLiveStore, useLiveStoreOf } from '../../live/live.tsx';
 import { latest } from '../../../engine/index.ts';
 import { fibroRows } from '../readings-rows.ts';
 import { Chart, type ChartCtx } from '../../charts/Chart.tsx';

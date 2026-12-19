@@ -1,7 +1,7 @@
 // The React side of live.ts: a pane makes its store once (`useLiveStore`), wraps its layout in `LiveRoot`, prints each changing number through a `Live` slot and
 // asks React for a new layout only through `useLiveSel`, which re-renders when the selection it returns changes and for no other frame.
 import { createContext, createElement, useContext, useEffect, useReducer, useRef, useState, type ElementType, type ReactNode } from 'react';
-import { clock } from '../../../clock/frame.ts';
+import { clock } from '../../clock/frame.ts';
 import { createLive, watchSel, writeSlot, type Attrs, type Feed, type Live as Store, type SlotEl, type SlotMemo, type SlotSpec, type Styles } from './live.ts';
 
 // lint-ok any: one context for every pane's view type; each pane types its own slots by `V`
@@ -80,6 +80,8 @@ export function Live<V>({ as = 'span', text, attrs, style, children, ...rest }: 
     return off;
   }, [store]);
   const props: Record<string, unknown> = { ...rest, ...a, ref };
+  // (a `class` slot owns the element's whole class, written in place as the attribute)
+  if ('class' in a) { props.className = a.class; delete props.class; }
   if (style) props.style = { ...(rest.style as object | undefined), ...s };
   return createElement(as, props, text ? (v ? String(text(v)) : '') : children);
 }

@@ -1,6 +1,6 @@
 // The live Tests panes' one number writer (owner, 10 Dec: a live card builds its layout once and only its numbers change; review 19 Dec D-4).
 // One store a pane reads its view into; a slot writes an element's text, attributes or style in place (live.tsx), a selection re-renders React only when the layout changes.
-import { useEngine } from '../../../engine/index.ts';
+import { useEngine } from '../../engine/index.ts';
 
 type Cb = () => void;
 export type Feed = (cb: Cb) => Cb;

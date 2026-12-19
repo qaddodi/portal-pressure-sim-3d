@@ -15,8 +15,8 @@ import { iapRingSvg } from './kidney-figure.ts';
 import { BP, BLOOD_FIG, HERO_STACK, NA_NAME, NA_ORDER, NO_READING, atMmHg, bloodOf, heroW, naOf, splitOf } from './derive.ts';
 import './kidney.css';
 import { useView } from '../views.ts';
-import { shallow } from '../live/live.ts';
-import { Live, LiveRoot, useLiveSel, useLiveStore } from '../live/live.tsx';
+import { shallow } from '../../live/live.ts';
+import { Live, LiveRoot, useLiveSel, useLiveStore } from '../../live/live.tsx';
 
 /** The view of the newest frame. */
 function viewNow(): KidneyView | null {

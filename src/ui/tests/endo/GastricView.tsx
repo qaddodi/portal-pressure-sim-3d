@@ -4,7 +4,7 @@
 // the esophagus's Band (EVL) in this place, with Measure EUS-PPG beside it. The same chart, frame and bezel as the
 // esophagus's view (EndoPane.tsx ScopeView): only the picture under the shapes (gastric-under.ts) and its motion (gastric-motion.ts) are the stomach's.
 import { useEffect, useRef } from 'react';
-import { Live, LiveRoot, useLiveSel, useLiveStore } from '../live/live.tsx';
+import { Live, LiveRoot, useLiveSel, useLiveStore } from '../../live/live.tsx';
 import { clock, DOM } from '../../../clock/frame.ts';
 import { latest, onFrame, useEngine } from '../../../engine/index.ts';
 import { Chart, useLookId, type ChartCtx } from '../../charts/Chart.tsx';

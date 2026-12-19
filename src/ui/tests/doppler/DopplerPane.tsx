@@ -28,8 +28,8 @@ import { observeThenFit } from '../../layout/fit-later.ts';
 import { fadeAttrs } from '../../fade.tsx';
 import { useView } from '../views.ts';
 import { Control } from '../../surface/Button.tsx';
-import { shallow } from '../live/live.ts';
-import { Live, LiveRoot, useLiveSel, useLiveSelOf, useLiveStore } from '../live/live.tsx';
+import { shallow } from '../../live/live.ts';
+import { Live, LiveRoot, useLiveSel, useLiveSelOf, useLiveStore } from '../../live/live.tsx';
 
 // Every number the report prints is a slot of the one Report (live/live.tsx): React builds the layout once and a model frame writes only what changed.
 const K = Live<Report>;
@@ -135,7 +135,7 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   // the slide's state changed (a what-if, a time-lapse day): the reading follows it at once, not at the next frame
   useEffect(() => { refresh(); dirty.current = true; clock.invalidate('doppler', DOM); }, [pinN]);
   // a slide's options change in place (the next slide, a compare button): the display goes back to Spectrum unless the slide names one
-  // lint-ok live-pane-json: a slide's options, a key that changes with the slide and never with a frame
+  // lint-ok live-surface: a slide's options, a key that changes with the slide and never with a frame
   const optKey = JSON.stringify(p.options ?? null);
   const firstOpt = useRef(true);
   useEffect(() => {

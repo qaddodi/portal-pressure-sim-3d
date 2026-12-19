@@ -1,5 +1,5 @@
 // The parts the scope's two views share in the Tests card (docs/approved/instrument-layout.md): the figures, Doppler's approved ruled rows (mock Q) in two columns of two. Their look is endo.css.
-import { Live, useLiveSel } from '../live/live.tsx';
+import { Live, useLiveSel } from '../../live/live.tsx';
 
 /** One figure: its name, and the view's reading for it ("7.9 mm"; read through the pane's live store). */
 export interface Fig<V> { k: string; v: (view: V) => string }

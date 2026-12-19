@@ -1,4 +1,4 @@
-// new-feature: src/ui/tests/live
+// new-feature: src/ui/live
 // The five live Tests panes build their layout once and only numbers change (owner, 10 Dec; review 19 Dec D-4): a number-only frame keeps every pane's layout. No browser: Vite loads them into node.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,7 +26,7 @@ async function withServer<T>(run: (s: ViteDevServer) => Promise<T>): Promise<T> 
 
 test('the number writer: a slot writes only what changed, a selection tells React only when the layout moves', { timeout: 120_000 }, async () => {
   await withServer(async (server) => {
-    const { createLive, writeSlot, watchSel, shallow } = await server.ssrLoadModule('/src/ui/tests/live/live.ts');
+    const { createLive, writeSlot, watchSel, shallow } = await server.ssrLoadModule('/src/ui/live/live.ts');
     // a slot: the first print is React's, a frame that prints the same writes nothing, a digit changed writes the text and nothing else
     const el = { textContent: '12.0', attrs: {} as Record<string, string>, style: {} as Record<string, unknown>, setAttribute(k: string, v: string) { this.attrs[k] = v; }, removeAttribute(k: string) { delete this.attrs[k]; } };
     const spec = { text: (v: { n: number }) => v.n.toFixed(1), attrs: (v: { n: number }) => ({ 'data-sev': v.n > 15 ? 'bad' : undefined }), style: (v: { n: number }) => ({ opacity: String(v.n > 15 ? 1 : 0.5) }) };
@@ -113,4 +113,35 @@ test('every live pane draws its numbers as slots: a frame that moves only number
       assert.equal(skeleton(a), skeleton(b), `${name}: a frame that moves only numbers leaves the markup the same but for its figures`);
     }
   });
+});
+
+test('the Compare table and the case bar follow the same rule: a tick that moves only numbers selects the same layout and prints only new figures', { timeout: 120_000 }, async () => {
+  await withServer(async (server) => {
+    const eng = await server.ssrLoadModule('/src/engine/store.ts');
+    const { useCompare } = await server.ssrLoadModule('/src/ui/compare/store.ts');
+    const { Differences, differencesShape } = await server.ssrLoadModule('/src/ui/compare/Differences.tsx');
+    const { CaseBar } = await server.ssrLoadModule('/src/ui/case/CaseBar.tsx');
+    const { useCase } = await server.ssrLoadModule('/src/ui/case/store.ts');
+    const m = (n: number) => ({ hvpg: 12 + n, pv: 20 + n, ppg: 14 + n, pvFlow: 1.2 + n / 10, liverPerfPct: 60 + n, shuntFraction: 0.2 + n / 100, varix: varix(4 + n * 0.2, 14 + n), ascites: asc(3200 + n * 300, 14 + n, 240 - n * 20), ra: 4 + n, map: 80 + n, co: 5 + n / 10, hv: [] });
+    useCompare.setState({ snap: { when: 'the start', label: 'The start', changes: [], metrics: m(0) } });
+    const table = (n: number) => { eng.latest.frame = { metrics: m(n), P, params: {}, running: true }; return renderToString(createElement(Differences)); };
+    const t1 = table(1), t2 = table(2);
+    assert.match(t1, /cmp-table/, 'the table draws');
+    assert.notEqual(digits(t1), digits(t2), 'its numbers follow the model');
+    assert.equal(skeleton(t1), skeleton(t2), 'a tick that moves only numbers leaves the same markup but for its figures');
+    assert.equal(differencesShape({ rows: [{}], nowName: '', nowDetail: '' }), true);
+    assert.equal(differencesShape({ rows: [], nowName: '', nowDetail: '' }), false, 'no frame: no rows stand');
+    // the case bar: the day running prints new words in the same bar
+    const stops = [0, 40, 90].map((day, i) => ({ id: `s${i}`, day, type: i ? 'stop' : 'start', title: `Stop ${i}` }));
+    const bar = (day: number) => { useCase.setState({ phase: 'travel', id: 'x', stops, at: 0, to: 1, day, paused: false }); return renderToString(createElement(CaseBar, { cv: null, thumb: false, exploring: false, on: true })); };
+    const b1 = bar(5), b2 = bar(17);
+    assert.match(b1, /cb-when/); assert.notEqual(digits(b1), digits(b2), 'the day it says follows the days');
+    assert.equal(skeleton(b1), skeleton(b2), 'a day running changes only the bar\'s words');
+  });
+});
+
+test('every live surface the lint names exists, so the rule is not vacuous', async () => {
+  const { LIVE_SURFACES } = await import('../scripts/lint-rules.mjs');
+  const { existsSync } = await import('node:fs');
+  for (const f of LIVE_SURFACES as string[]) assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), `${f} is a live surface and exists`);
 });

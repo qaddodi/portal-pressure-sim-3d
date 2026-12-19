@@ -28,8 +28,8 @@ import { reduced } from '../../a11y/motion.ts';
 import { abView, dialFrame, IAP_MAX, riseTxt, RATE_ARROW, WORDS, albuminTip, albuminLine, tapWords, tapPeak, tapRemoved, tapDrainL, TAP_RESERVE, type AbView, type AbTab } from './model.ts';
 import './abdomen.css';
 import { useView } from '../views.ts';
-import { shallow } from '../live/live.ts';
-import { Live, LiveRoot, useLiveGet, useLiveSel, useLiveStore } from '../live/live.tsx';
+import { shallow } from '../../live/live.ts';
+import { Live, LiveRoot, useLiveGet, useLiveSel, useLiveStore } from '../../live/live.tsx';
 
 /** The litres the model drains on the slide `key` ('deck/slide') names, from the deck's chain of states (decks/hp/calc.ts): 0 until both states are in. */
 function drainedOnSlide(key: string, results: ReturnType<typeof useStates.getState>['results']): number {

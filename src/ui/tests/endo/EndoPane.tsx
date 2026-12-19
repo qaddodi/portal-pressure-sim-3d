@@ -5,8 +5,8 @@
 // The tab holds the scope's views only (owner, 2 Dec: Wall mechanics is gone; tests/no-wall-mechanics.test.ts).
 // The picture is a frame on the charts' shared GPU drawer (frame.ts, built from the 2D shader's own columns); it eases as the 2D scope does (motion.ts) on the one clock.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { engineFeed, shallow } from '../live/live.ts';
-import { Live, LiveRoot, useLiveSel, useLiveStore } from '../live/live.tsx';
+import { engineFeed, shallow } from '../../live/live.ts';
+import { Live, LiveRoot, useLiveSel, useLiveStore } from '../../live/live.tsx';
 import { clock, DOM } from '../../../clock/frame.ts';
 import { latest, onFrame, useEngine } from '../../../engine/index.ts';
 import { Chart, useLookId, type ChartCtx } from '../../charts/Chart.tsx';

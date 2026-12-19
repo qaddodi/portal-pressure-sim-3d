@@ -106,6 +106,10 @@ const importTarget = (path, spec) => {
 /** The stores that still have a generic `set(patch)` (rule `store-patch-set`). */
 const PATCH_DOORS = new Set(['useBig', 'useLabels', 'useFigure']);
 
+/** The folders and files whose cards follow the model or the case (rule `live-surface`, tests/live-panes.test.ts). */
+export const LIVE_SURFACES = ['src/ui/tests/', 'src/ui/compare/', 'src/ui/case/CaseBar.tsx', 'src/ui/case/StopCard.tsx'];
+const STORE_HOOKS = new Set(['useCase', 'useEngine', 'useCompare', 'useShell', 'useTests']);
+
 export const RULES = {
   /** No piece id written by hand (27 Nov: "the flow lens, pressure, flow direction and everything else must know where vessel junctions really are"). The engine cuts a vein into
    *  pieces wherever its junction table puts a take-off, so a
@@ -741,11 +745,11 @@ export const RULES = {
     visit: (n) => n.type === 'JSXOpeningElement' && n.name.type === 'JSXIdentifier' && n.name.name === 'button'
       || n.type === 'CallExpression' && callName(n) === 'createElement' && n.arguments[0]?.type === 'Literal' && n.arguments[0].value === 'button',
   },
-  /** The five live Tests panes (kidney, doppler, endo, fibro, abdomen) build their layout once and write only numbers (Live slots, src/ui/tests/live; owner, 10 Dec). A `JSON.stringify` /
-   *  `JSON.parse` in one is the old snapshot that re-rendered the whole pane every engine frame. Select what changes the layout (useLiveSel) and put the numbers in a Live slot. */
-  'live-pane-json': {
-    applies: (p) => /\.tsx?$/.test(p) && /^src\/ui\/tests\/(kidney|doppler|endo|fibro|abdomen)\//.test(p),
-    visit: (n) => n.type === 'CallExpression' && ['JSON.stringify', 'JSON.parse'].includes(dotted(unwrap(n.callee))),
+  /** A live surface writes only numbers (src/ui/live; review 19 Dec D-4, E-16, E-20): no `JSON.stringify` / `JSON.parse` snapshot, and no store hook called with no selector (`useCase()`).
+   *  Select what changes the layout (useLiveSel), put numbers in a Live slot; a new live surface adds its path to LIVE_SURFACES. */
+  'live-surface': {
+    applies: (p) => /\.tsx?$/.test(p) && LIVE_SURFACES.some((d) => p.startsWith(d)),
+    visit: (n) => n.type === 'CallExpression' && (['JSON.stringify', 'JSON.parse'].includes(dotted(unwrap(n.callee))) || (STORE_HOOKS.has(callName(n)) && n.arguments.length === 0)),
   },
   /** The old button and switch classes are gone (the one-button push, 3 Dec 2026; docs/approved/buttons.md): a `className` holding `btn`, `ps-btn` or `pressure-switch` draws a control the Button or the Seg
    *  already is, a look picked by proximity again. A pressable thing is `<Button kind=...>` (surface/Button.tsx), a two-to-four part choice is `<Seg>` (surface/Seg.tsx). `btn-row` and the like are other words. */
@@ -898,7 +902,7 @@ export function judgeLegacy(counts, baseline) {
 /** Rules whose old hits are still in the code (13 Dec 2026: counts on 5 Dec to 13 Dec were raw-time 18, layout-read 252, reduced-motion-skip 5, unsafe-cast 307, raw-button 98 (strict since 19 Dec), raw-colour 28).
  *  They are not counted in a file any more. A hit fails when it sits on a line the branch adds or changes (scripts/touched-lines.mjs), unless the line says `lint-ok <rule>: <why>`; the old hits
  *  stand until someone touches that line. Every other rule is strict: one hit fails. A new rule is strict unless it is added here, and a rule that reaches no hits is deleted from here. */
-export const TOUCHED_RULES = new Set(['motion-literal', 'raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers', 'live-pane-json']);
+export const TOUCHED_RULES = new Set(['motion-literal', 'raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers', 'live-surface']);
 
 /** The hits of TOUCHED_RULES that fail: on a touched line, and not marked `lint-ok <rule>`. `touched` is touchedLines().touched (null: not known, nothing fails here: the caller reports that). `textOf(path)` is the file's text. */
 export function touchedHits(hits, touched, textOf, isTouched) {
