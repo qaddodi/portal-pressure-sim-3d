@@ -71,5 +71,5 @@ test('the schistosomiasis slide\'s title does not say "normal" over a gauge that
 test('the lobule\'s names keep off the slide\'s callout (Resistance lay over Hepatic arteriole and its leader, slide 4.2)', () => {
   const src = readFileSync(new URL('../src/scene/lobule/LobuleCaptions.tsx', import.meta.url), 'utf8');
   assert.match(src, /calloutClaims\.boxes/, 'the callout\'s boxes are walls of the names');
-  assert.match(src, /calloutClaims\.subscribe/, 'and a callout that comes or moves places the names again');
+  assert.match(src, /useCaptionLayer\(/, 'and a callout that comes or moves places the names again (the shared core hears every wall: figure-walls.ts)');
 });

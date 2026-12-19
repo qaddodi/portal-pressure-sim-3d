@@ -5,14 +5,12 @@
 // captions stand
 // and move; they used to hide the moment anything moved, which the Circuit's and the Lobule's stopped doing on 20 Nov). Only transform and opacity are written per frame. A tap on one, in a
 // talk, explains it (explain-store.ts).
-import { useEffect, useRef } from 'react';
 import { Vector3 } from 'three';
 import '../labels/labels.css';
 import '../circuit/captions.css';
 import './names.css';
-import { clock, DOM, MOTION_HITCH_MS } from '../../clock/frame.ts';
+import { clock } from '../../clock/frame.ts';
 import { readModel } from '../lobule/read-model.ts';
-import { useLookId } from '../../looks/use-look.ts';
 import { figureTopNow } from '../../ui/layout/figure-top.ts';
 import type { Rect } from '../../shared/layout/device.ts';
 import { useUi } from '../../ui/ui-store.ts';
@@ -23,10 +21,10 @@ import { unitSays } from '../labels/unit-rule.ts';
 import { MICRO_UNIT, microLensOf } from '../lobule/lens-reading.ts';
 import { cel } from '../api.ts';
 import { DIM_ALPHA, labelOpacity } from '../labels/alpha.ts';
-import { CaptionGhosts, CaptionRide, paintCaption, hideCaption, type Spot } from '../labels/ride.ts';
-import { HandWatch } from '../labels/hand-watch.ts';
-import { makeMeasure } from '../labels/LabelLayer.tsx';
-import { LS, lookVars, typeVars } from '../labels/type.ts';
+import { paintCaption, hideCaption, type Spot } from '../labels/ride.ts';
+import { useCaptionLayer, type CaptionCore } from '../labels/caption-layer.ts';
+import { lookVars, typeVars } from '../labels/type.ts';
+import type { Viewport } from '../../shared/layout/device.ts';
 import { sinusoidWorld } from '../lobule/frames.ts';
 import { SINUSOID_L } from '../lobule/shots.ts';
 import { type NameKey, type NamePlacement } from './names.ts';
@@ -44,7 +42,6 @@ import { MARK_PX, calloutOf } from './legend.ts';
 /** 2D's end arrow (sinusoid's shader, the 3D scene's arrowOutline): a short broad shaft and a wide head, pointing along +x, its size 1 (the head 0.92 tall). */
 export const END_ARROW_D = 'M-0.58 -0.17 L0 -0.17 L0 -0.46 L0.52 0 L0 0.46 L0 0.17 L-0.58 0.17 Z';
 import { setSinusoidPlaced, useSinusoidNames } from './explain-store.ts';
-import { onFontsArrive } from '../../shared/fonts-arrive.ts';
 
 interface El { root: HTMLElement; lead: HTMLElement | null; ring: HTMLElement | null; ringTx: string; tx: string; words: string }
 /** The four corners of a patch of the plane (µm along, µm across) the names ride by: its perspective carries every dot on it exactly (labels/ride.ts). */
@@ -52,35 +49,29 @@ const REF_UM: readonly (readonly [number, number])[] = [[0, -10], [40, -10], [40
 /** A name's dot: the end of its leader on what it names, or its box's middle when it stands on it. */
 const dotOf = (p: NamePlacement): [number, number] => (p.leader ? [p.leader.x2, p.leader.y2] : [p.cx, p.cy]);
 
-export function SinusoidCaptions() {
-  const layer = useRef<HTMLDivElement>(null);
-  const lookId = useLookId();
-  const lookRef = useRef(lookId); lookRef.current = lookId;
-  const retype = useRef<() => void>(() => {});
-  useEffect(() => { retype.current(); }, [lookId]);
+const SINUSOID_SPEC = {
+  tag: 'sinusoid-captions', name: 'SinusoidCaptions',
+  vars: (vp: Viewport, look: string): Record<string, string> => {
+    const d = dotCss();
+    return { ...typeVars(vp), ...lookVars(look, vp), '--sv-dot': `${d.size}px`, '--sv-dot-w': `${d.ring}px`, '--sv-dot-halo': `${d.halo}px` };
+  },
+  setup: sinusoidAdapter,
+};
 
-  useEffect(() => {
-    const root = layer.current!;
-    const measure = makeMeasure();
+export function SinusoidCaptions() {
+  const layer = useCaptionLayer(SINUSOID_SPEC);
+  return <div ref={layer} className="lb-layer cc-layer sv-layer" aria-hidden="true" />;
+}
+
+/** The Sinusoid's part: 2D's layout of its names, the end arrows and the sizes kept by what each caption says; the rest is the shared core (caption-layer.ts). */
+function sinusoidAdapter(core: CaptionCore) {
+    const { root, measure, gate, ghosts, hand } = core;
     const els = new Map<string, El>();
     const v3 = new Vector3(), pt = { x: 0, y: 0 }, f3: [number, number, number] = [0, 0, 0];
-    let placed: NamePlacement[] = [], alpha = 0, last = -1, hold: { release(): void } | null = null;
-    const gate = new CaptionRide(), ghosts = new CaptionGhosts(root), hand = new HandWatch(), corners = REF_UM.map(() => ({ x: 0, y: 0 }));
-
-    // (the caption sizes kept by what each caption says, P10-10 below: declared before putVars, which clears them on its first call. Declared after it, the first call read it
-    //  before its line ran and threw, and the one crash net round the label layers took every figure name down with it, 4 Dec)
+    let placed: NamePlacement[] = [], alpha = 0;
+    const corners = REF_UM.map(() => ({ x: 0, y: 0 }));
+    // (the caption sizes kept by what each caption says, P10-10 below; the core's retype and refont clear them)
     const sizes = new Map<string, readonly [number, number]>();
-    const putVars = () => {
-      const { vp } = useUi.getState();
-      for (const [k, v] of Object.entries({ ...typeVars(vp), ...lookVars(lookRef.current, vp) })) root.style.setProperty(k, v);
-      { const d = dotCss(); root.style.setProperty('--sv-dot', `${d.size}px`); root.style.setProperty('--sv-dot-w', `${d.ring}px`); root.style.setProperty('--sv-dot-halo', `${d.halo}px`); }
-      root.style.setProperty('--cc-ink', (LS.LOOKS as Record<string, Record<string, string>>)[lookRef.current]!['text-3']!);
-      sizes.clear();   // (the type changed: every size is read again)
-      gate.invalidate();
-    };
-    putVars();
-    retype.current = putVars;
-    const offUi = useUi.subscribe((s, p) => { if (s.vp !== p.vp) putVars(); });
 
     /** a place of the plane (µm along, µm across, y down as the shader has it) on the canvas, CSS px */
     const proj = (x: number, y: number): [number, number] => {
@@ -245,15 +236,13 @@ export function SinusoidCaptions() {
       const m = readModel(cel.lobule.inkContext()?.model);
       const fr = namesFree(cel.rig.targetRoom, { w: vp.w, h: vp.h }, useFootNote.getState().rect);
       return [vp.w, vp.h, wallsOf(useUi.getState().boxes).map((b) => `${b.x},${b.y},${b.w},${b.h}`).join(';'), cel.sinus.isPortrait,
-        levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), [fr.l, fr.t, fr.r, fr.b].join(','), lookRef.current, st.explain, [...st.lit].join(' '),
+        levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), [fr.l, fr.t, fr.r, fr.b].join(','), core.look(), st.explain, [...st.lit].join(' '),
         Math.round(cel.sinus.porosity * 100), readingsSig(m ? capOf(m) : null, pUnit(), lensNow(), refNow(), cel.sinus.inletWords)].join('|');
     };
     const view = () => { const { vp } = useUi.getState(); return { x0: 0, y0: figureTopNow(), x1: vp.w, y1: vp.h }; };
     const walls = () => wallsOf(useUi.getState().boxes).map((r) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }));
 
-    const tick = () => {
-      const now = clock.now(), dt = last < 0 ? 16 : Math.min(clock.hitchCap(MOTION_HITCH_MS), now - last);
-      last = now;
+    const tick = (now: number, dt: number): boolean => {
       const on = namesOn(cel.view, cel.sinus.group.visible, cel.diveHeld);
       // (the corners keep their last real read while the names are off: a name still fading out is never carried by a collapsed quad, the Lobule's rule)
       if (on) REF_UM.forEach(([x, y], i) => { const q = proj(x, y); corners[i]!.x = q[0]; corners[i]!.y = q[1]; });
@@ -279,29 +268,16 @@ export function SinusoidCaptions() {
       const endA = on ? Math.max(0, Math.min(1, alpha)) : 0;
       // (the end arrows are part of the 3D: their change asks the figure for a frame, since this layer's own frames are page-only and leave the canvas as it was)
       if (cel.sinus.setEndShown(alpha > 0 || !on ? 1 : endA, alpha > 0 || !on ? 1 : endA)) clock.invalidate('sinusoid-ends');
-      const busy = g.busy;
-      if (busy && !hold) hold = clock.hold('sinusoid-captions', DOM);
-      else if (!busy && hold) { hold.release(); hold = null; }
+      return g.busy;
     };
-    const off = clock.on('tags', tick, 1, { name: 'SinusoidCaptions' });
-    // (a store change only asks for a frame: the signature holds everything the names depend on; forcing a new solve on any shell change made them jump, 20 Nov. A font forces one.)
-    const wake = () => { clock.invalidate('sinusoid-captions'); };
-    const refont = () => { sizes.clear(); measure.reset(); gate.invalidate(); clock.invalidate('sinusoid-captions'); };
-    const offShell = useShell.subscribe(wake);
-    const offLab = useLabels.subscribe((s, p) => { if (s.presenting !== p.presenting) wake(); });
-    const offFoot = useFootNote.subscribe(wake);
-    const offChrome = chromeClaims.subscribe(wake), offCredit = creditClaim.subscribe(wake), offCallouts = calloutClaims.subscribe(wake);
-    // (the room itself is read each frame in the signature: it moves with the camera's room, which the cards and the shell set)
-    const offUi2 = useUi.subscribe((s, p) => { if (s.boxes !== p.boxes) wake(); });
-    const offEx = useSinusoidNames.subscribe((s, p) => { if (s.explain !== p.explain || s.lit !== p.lit) wake(); });
-    const offFonts = onFontsArrive(refont);   // (each batch of fonts, however late it began: 19 Dec review C-1)
+    // (the walls, the shell, the screen and the fonts are the core's; what a tap explains is the Sinusoid's own)
+    core.own(useSinusoidNames.subscribe((s, p) => { if (s.explain !== p.explain || s.lit !== p.lit) core.wake(); }));
     void DIM_ALPHA; void SINUSOID_L;
-    return () => {
-      offFonts(); off(); offShell(); offLab(); offFoot(); offChrome(); offCredit(); offCallouts(); offUi(); offUi2(); offEx(); hold?.release(); ghosts.clear();
-      for (const e of els.values()) { e.root.remove(); e.lead?.remove(); e.ring?.remove(); }
+    return {
+      tick,
+      retype: () => { sizes.clear(); },   // (the type changed: every size is read again)
+      refont: () => { sizes.clear(); },
       // (the rulers go with the layer itself)
+      dispose: () => { for (const e of els.values()) { e.root.remove(); e.lead?.remove(); e.ring?.remove(); } },
     };
-  }, []);
-
-  return <div ref={layer} className="lb-layer cc-layer sv-layer" aria-hidden="true" />;
 }
