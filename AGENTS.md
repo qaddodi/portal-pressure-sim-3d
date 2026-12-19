@@ -54,7 +54,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 ## How to work (the owner's standing rules)
 - **Branches.** Work on your own branch `claude/<name>` and merge into the integration branch `claude/project-thread-ge1swr` (it publishes the site).
   Never push `main` directly; merge to `main` only when the owner says so.
-- **No GitHub Actions runners for checks or sweeps.** `.github/workflows/pages.yml` (build and publish, nothing else) is the one workflow. Batch pushes: each deploy costs storage.
+- **No GitHub Actions runners for checks or sweeps.** The only workflows are `.github/workflows/pages.yml` (build and publish) and `bake.yml` (bakes the chart numbers, see Preview); neither runs tests. Batch pushes: each deploy costs storage.
 - **Tests are fast and targeted.** While iterating run the one test file you change (`node --test tests/talk-state.test.ts`, seconds). Never the whole suite in the cloud.
   `npm run typecheck`, `npm run lint` and `npm test` are node only.
 - **`npm run pre-push` is the blocking gate** (`scripts/pre-push.mjs`, aims for under 5 minutes, always ends, prints progress every 15 s): never `--no-verify`. It judges the push against `origin/claude/project-thread-ge1swr`
@@ -100,7 +100,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
   `Allowance-Raise: <file> <who decided, why>`. An entry that no longer applies is harmless and does not fail a test: delete it when you are in the file anyway.
 - **No test needs another repository.** A test reads this repo and nothing beside it (`tests/no-2d-checkout.test.ts`). A skip is a recorded event: `scripts/tests-daily.mjs` writes `skipped`
   and the names into `tests-status.json`; a skip that `tests/may-skip.json` does not allow turns a full run red. `npm ci` is all a machine needs.
-- **There is no nightly run (owner, 19 Dec: "Forget about nightly runs").** The scheduled task is off, no record file is kept and no agent waits on one. The blocking `npm run pre-push` gate above is the only check a push or a release answers to.
+- **There is no nightly run (owner, 19 Dec: "Forget about nightly runs").** The scheduled task is off and no agent waits on a record. `tests-status.json` is only the last by-hand run's snapshot (18 Dec), not the current state; do not read it as one. The blocking `npm run pre-push` gate above is the only check a push or a release answers to.
   The full suite never runs on Actions or in a push thread: `scripts/tests-daily.mjs` (every test file, up to 3 hours; `node scripts/tests-daily.mjs --push` commits `tests-status.json`) is for a Mac, by hand, when the owner asks.
   The four core checks (`tests/card-box-sequences.test.ts`, `tests/key-fits-card.test.ts`, `tests/catheter-ring-turns.test.ts`, `tests/core-asks-nothing.test.ts`; the walk is `tests/core-walk.ts`) are ordinary tests the pre-push gate selects like any other.
   A new rule from a finding goes into these walks across every slide of every talk before the one case is fixed.

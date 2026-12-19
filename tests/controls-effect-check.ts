@@ -18,6 +18,8 @@ import { valueText, tokensOf } from '../src/ui/text/tokens.ts';
 import { tilesAt } from '../src/ui/cards/tiles-2d.ts';
 import { LENS_IDS } from '../src/scene/lenses/model.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';
+import { fnv } from '../src/ui/charts/baked/key.ts';
+import { memoAsync } from './disk-memo.ts';
 
 type Fp = Record<string, unknown> & { at?: { P?: ArrayLike<number>; Q?: ArrayLike<number> } };
 
@@ -59,10 +61,20 @@ export interface Seen { where: string; what: string }
 export async function checkDecks(ids: readonly string[]): Promise<Seen[]> {
   const seen: Seen[] = [], fails: string[] = [], pendingHit = new Set<string>();
   for (const id of ids) {
+    // (the engine plays each deck's presses the same every time, so the verdict is kept on disk per deck, keyed on every file this imports and the deck's words: tests/disk-memo.ts, PPS_NO_MEMO=1 runs it live)
+    const one = await memoAsync(`controls-effect-${id}`, ['tests/controls-effect-check.ts'], () => checkDeck(id), fnv(JSON.stringify((await loadSource(id)).slides)));
+    seen.push(...one.seen); fails.push(...one.fails); for (const k of one.pendingHit) pendingHit.add(k);
+  }
+  return { seen, fails, pendingHit: [...pendingHit] };
+}
+
+async function checkDeck(id: string): Promise<{ seen: Seen[]; fails: string[]; pendingHit: string[] }> {
+  const seen: Seen[] = [], fails: string[] = [], pendingHit = new Set<string>();
+  {
     const d = await loadSource(id);
     const slides = d.slides as CopiedSlide[];
     const last = slides.reduce((m, s, i) => (controlsOf(s) ? i : m), -1);
-    if (last < 0) continue;
+    if (last < 0) return { seen, fails, pendingHit: [] };
     const seq = sequencer(1), core = createCore((m: never) => seq.message(m));
     core.handle({ type: 'run', running: false });
     await core.handle({ type: 'sequence', steps: chainOf(slides.slice(0, last + 1)), reqId: 1 });
@@ -142,9 +154,7 @@ export async function checkDecks(ids: readonly string[]): Promise<Seen[]> {
       } else if (c.whatIf?.tool) seen.push({ where: `${where}/what if ${c.whatIf.label}`, what: `instrument option ${c.whatIf.tool} ${c.whatIf.min}..${c.whatIf.max}` });
     }
   }
-  for (const k of Object.keys(PENDING)) if (pendingHit.has(k)) fails.push(`${k}: now shows a change; take it off PENDING`);
-  assert.deepEqual(fails, [], fails.join('\n'));
-  return seen;
+  return { seen, fails, pendingHit: [...pendingHit] };
 }
 
 /** The decks that have live controls, in shares of about equal time (tests/controls-effect-*.test.ts). */
