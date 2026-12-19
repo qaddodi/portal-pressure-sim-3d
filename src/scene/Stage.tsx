@@ -3,7 +3,7 @@
 //   engine phase  the engine's newest frame goes into the vessel data texture (the scene samples it)
 //   camera phase  the scene steps its tweens (shot, highlight, flow marks) and says whether it needs another frame
 //   render phase  one gl.render of the cel scene (a useFrame with a render priority, so R3F does not draw its own empty scene)
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import './three-console.ts';   // (before the Canvas makes R3F's store: names the one library warning dropped, three-console.ts)
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Raycaster, WebGLRenderTarget } from 'three';
@@ -26,6 +26,7 @@ import { lateProgramCheck, rebaseLateWatch } from '../boot/late-programs.ts';
 import { talkOn } from '../state/deck.ts';
 import { useSettings } from '../state/settings.ts';
 import { figureDpr, stagePixels } from './quality.ts';
+import { liveDpr, onLiveDpr, setLiveDpr } from './figure-dpr.ts';
 import { govern, newGovernor } from './detail-governor.ts';
 import { FrameProbe, LITE_FRAME_MS } from '../state/lite.ts';
 import { aaMode, canvasBuffers } from './post-aa.ts';
@@ -342,7 +343,7 @@ function SceneBridge() {
       if (!moving) applied = st.autoDetail ? gov.drop : 0;
       // (a notch is a rung down this screen's own ladder of ratios, quality.ts)
       const d = figureDpr(st.figureDetail, st.sharpMoving, moving, window.devicePixelRatio || 1, st.lite, stagePixels(), applied);
-      if (d !== was) { was = d; setDpr(d); clock.invalidate('figure-detail'); document.documentElement.dataset.detailDrop = String(applied); }
+      if (d !== was) { was = d; setDpr(d); setLiveDpr(d); clock.invalidate('figure-detail'); document.documentElement.dataset.detailDrop = String(applied); }
       // (no frame runs once everything has stopped, so a motion that ended between frames is looked at again shortly)
       clock.cancel(settle);
       if (moving && (!st.sharpMoving || (st.autoDetail ? gov.drop : 0) !== applied)) settle = clock.after(apply, 200);
@@ -358,7 +359,16 @@ function SceneBridge() {
     const un = useSettings.subscribe(apply);
     // (a window that grows past the pixel budget, or shrinks back under it, changes the ratio at once)
     window.addEventListener('resize', apply);
-    return () => { off(); offGov(); un(); window.removeEventListener('resize', apply); clock.cancel(settle); };
+    // (a window dragged to a screen of another ratio, or a page zoom, changes the ladder with no resize: the media query for the ratio it has now says so)
+    let ratioQuery: MediaQueryList | null = null;
+    const onRatio = () => { watchRatio(); apply(); };
+    const watchRatio = () => {
+      ratioQuery?.removeEventListener('change', onRatio);
+      ratioQuery = typeof matchMedia === 'function' ? matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`) : null;
+      ratioQuery?.addEventListener('change', onRatio);
+    };
+    watchRatio();
+    return () => { off(); offGov(); un(); window.removeEventListener('resize', apply); ratioQuery?.removeEventListener('change', onRatio); clock.cancel(settle); };
   }, [setDpr]);
 
   // The lite figure paces its frames (clock.setFrameFloor): about 20 a second, the same frames further apart. Its pixel ratio is the Figure detail
@@ -562,6 +572,8 @@ function GlStage() {
   const detail = useSettings((s) => s.figureDetail);
   const lite = useSettings((s) => s.lite);
   const rest = figureDpr(detail, true, false, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1, lite, stagePixels());
+  // (the Canvas takes the live ratio once the effect has set one: R3F sets its `dpr` again on every resize, and a ratio read at mount would undo the pixel budget of a window that grew)
+  const live = useSyncExternalStore(onLiveDpr, liveDpr);
   // (the figure is drawn into the anti-aliasing pass's own multisampled target, which has its depth and stencil, and the canvas only receives the resolved picture:
   // no multisampling, depth or stencil on the canvas then, about 12 MB less on a 3x phone. `?aa=off`, the inspector page, and a page whose driver refused even the
   // pass's plain copy (`direct`, told by PostAA.onDirect: the canvas is made again) draw (or may draw) straight to the canvas and keep both buffers: post-aa.ts)
@@ -576,7 +588,7 @@ function GlStage() {
         key={post ? 'post' : 'direct'}
         {...CANVAS_COLOUR}
         frameloop="never"
-        dpr={rest}
+        dpr={live > 0 ? live : rest}
         gl={{ antialias: false, alpha: false, depth: buffers.depth, stencil: buffers.stencil }}
       >
         <ClockBridge />
