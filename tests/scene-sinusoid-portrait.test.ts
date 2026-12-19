@@ -11,6 +11,7 @@ import { PORTRAIT_ANGLE, PORTRAIT_ROLL, acrossUm, endsFor, framePoint, isPortrai
 import { CameraRig, blendPose } from '../src/scene/camera/rig.ts';
 import { lobuleShot } from '../src/scene/lobule/shots.ts';
 import { sinusoidBox, sinusoidShot, SINUSOID_L } from '../src/scene/lobule/shots.ts';
+import { INLET, PORTRAIT_UPSTREAM_UM } from '../src/scene/sinusoid/inlet.ts';
 import { SIN_SCALE, sinusoidWorld } from '../src/scene/lobule/frames.ts';
 import { FILL } from '../src/scene/camera/room.ts';
 import type { SinusoidTargets } from '../src/scene/lobule/model.ts';
@@ -201,4 +202,14 @@ test('the end arrows follow their names (a presenter slide that is not about an 
   // (Reduce Motion runs the wash too: a fill is a change of look, never a jump, 4 Dec M-02; washProgress has no skip, scene-lobule-view.test.ts)
   const src = readFileSync(new URL('../src/scene/micro3d/sinusoid3d.ts', import.meta.url), 'utf8');
   assert.match(src, /this\.trough\.setWash\(wk > 0 \? 1 : 0, E\[0\], E\[1\], wk, W\)/, 'the 3D lumen draws the wash from the host\'s progress and ends');
+});
+test('the portrait camera moves its middle upstream for the PSVD inlet: toward the portal end by PORTRAIT_UPSTREAM_UM, nothing else changes', () => {
+  const plain = sinusoidShot(true, 390), moved = sinusoidShot(true, 390, PORTRAIT_UPSTREAM_UM);
+  assert.deepEqual(moved.half, plain.half); assert.equal(moved.roll, plain.roll);
+  const dx = moved.target[0] - plain.target[0];
+  const um = dx / (SIN_SCALE * SINUSOID_L / 97.4);
+  assert.ok(Math.abs(um + PORTRAIT_UPSTREAM_UM) < 1e-6, `toward the portal end (-x) by the set distance: ${um} um`);
+  assert.deepEqual(sinusoidShot(true, 390, 0).target, plain.target, 'no inlet, no move');
+  const lo = -PORTRAIT_UPSTREAM_UM - 37 / 2, hi = -PORTRAIT_UPSTREAM_UM + 37 / 2;
+  assert.ok(lo < INLET.xN - INLET.w && hi > INLET.xJ, `a 37 um room centred there holds the whole throat and the junction: ${lo} to ${hi}`);
 });

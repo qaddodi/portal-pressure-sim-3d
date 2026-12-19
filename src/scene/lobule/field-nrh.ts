@@ -119,7 +119,7 @@ export function paintNrhField(c: CanvasRenderingContext2D | OffscreenCanvasRende
   const gross = p.gross === true;
   // (gross: the compressed band is a deep groove between domes, the scar a pale fibrous cream: the two read apart at a glance)
   const compressed = gross ? mix(p.cellDark, [0.1, 0.02, 0.05], 0.62) : mix(p.cellDark, [0, 0, 0], p.silver ? 0.06 : 0.12);
-  const scar = gross ? mix(p.collagen, [0.96, 0.93, 0.85], 0.75) : p.collagen, bandCol = mix(compressed, scar, s);
+  const scar = gross ? mix(p.collagen, [0.96, 0.93, 0.85], 0.75) : p.collagen, sb = Math.min(1, s * 1.7), bandCol = mix(compressed, scar, sb);
   const nodCol = mix(mix(p.cellDark, p.cellPale, 0.45), p.cellPale, 0.35 + 0.65 * k);
   c.fillStyle = css(bandCol); c.fillRect(0, 0, tw, th);
   c.lineCap = 'round'; c.lineJoin = 'round';
@@ -134,8 +134,8 @@ export function paintNrhField(c: CanvasRenderingContext2D | OffscreenCanvasRende
       const off = ((f + 0.5) / 6 - 0.5) * w * 0.8, bow = (hash(ce, f, 51) - 0.5) * 0.06 * R, ex = (b[0] - a[0]) * 0.12, ey = (b[1] - a[1]) * 0.12;
       const ax = a[0] + nx * off + ex, ay = a[1] + ny * off + ey, bx = b[0] + nx * off - ex, by = b[1] + ny * off - ey;
       c.beginPath(); c.moveTo(ax, ay); c.bezierCurveTo(ax + (bx - ax) / 3 + nx * bow, ay + (by - ay) / 3 + ny * bow, ax + ((bx - ax) * 2) / 3 - nx * bow, ay + ((by - ay) * 2) / 3 - ny * bow, bx, by);
-      c.strokeStyle = css(mix(p.cellDark, [0, 0, 0], 0.45), 0.42 * (1 - s)); c.lineWidth = R * 0.008; c.stroke();
-      c.strokeStyle = css(mix(p.collagen, [1, 1, 1], 0.4), 0.55 * s); c.lineWidth = R * (p.silver ? 0.006 : 0.011); c.stroke();
+      c.strokeStyle = css(mix(p.cellDark, [0, 0, 0], 0.45), 0.42 * (1 - sb)); c.lineWidth = R * 0.008; c.stroke();
+      c.strokeStyle = css(mix(p.collagen, [1, 1, 1], 0.4), 0.55 * sb); c.lineWidth = R * (p.silver ? 0.006 : 0.011); c.stroke();
     }
   }
   // (the nodules: a soft shadow into the band, the body, broad plates running out from the tract, then the nodule's edge)

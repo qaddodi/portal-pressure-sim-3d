@@ -18,7 +18,7 @@ export const OWN_3D_SLIDES: readonly string[] = [
   // (the ways the lobule is drawn, and the Voronoi slide that follows: Mohammad, 8 Dec 2026, the lobule-definitions mocks, "i like ... do it")
   'lobule/units', 'lobule/voronoi', 'lobule/stain', 'lobule/schisto-stain', 'lobule/cirr-stain', 'lobule/sos-stain', 'ncph/psvd-stain',
   // (the NRH and PSVD slides of the Presinusoidal PH talk: Mohammad, 18 Dec 2026, "Agree with all your recommendations" on the NRH/PSVD plan)
-  'ncph/psvd-venule', 'ncph/psvd-nodules', 'ncph/psvd-nodules-trichrome', 'ncph/nrh-no-ph',
+  'ncph/psvd-venule', 'ncph/psvd-sinusoid', 'ncph/psvd-nodules', 'ncph/psvd-nodules-trichrome', 'ncph/nrh-no-ph',
   // (the HVPG re-wedge slides of the PSVD patient: Mohammad, 18 Dec 2026, src/decks/psvd-wedge.ts)
   'ncph/wedge-valid', 'ncph/wedge-direct', 'ncph/wedge-leak', 'ncph/wedge-rewedge', 'ncph/wedge-revalid',
   // (where the pressure is: Mohammad, 8 Dec 2026, "do it" on the ascites talk recommendations)
