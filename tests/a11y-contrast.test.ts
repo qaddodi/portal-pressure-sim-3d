@@ -19,8 +19,8 @@ test('all five looks: text 4.5:1, signals 3:1', () => {
 
 // 19 Dec review G-2, measured on real renders: the profile chart's zone names (PREHEPATIC, INTRAHEPATIC, POSTHEPATIC) were 4.44 to 4.48:1 on Dark. Their ink is now the second text tone; every look keeps 4.5:1 over each band laid on the surface.
 test('the profile chart\'s zone names reach 4.5:1 over every zone tint on every look', async () => {
-  const { tokensOfLook } = await import('../src/ui/charts/looks2d/theme-tokens.js');
-  const { PROFILE } = await import('../src/ui/charts/looks2d/chart-looks/profile.js');
+  const { tokensOfLook } = await import('../src/ui/charts/kit/theme-tokens.js');
+  const { PROFILE } = await import('../src/ui/charts/kit/chart-looks/profile.js');
   const ink = PROFILE['prof.zone.text'].base.fill.n as string;
   const bad: string[] = [];
   for (const id of LOOK_IDS) {

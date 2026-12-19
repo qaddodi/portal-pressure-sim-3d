@@ -1,4 +1,3 @@
-// Copied from the 2D app's src/ui/path-algos/stopcarv.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // @ts-nocheck
 // Can carvedilol be stopped once the cause is treated? (Recompensated, or cured and never decompensated: his W-16 ruling, 4 Dec.)
 // Baveno VIII 7.15 to 7.19. Stop only if CSPH resolution is confirmed: HVPG <10 mmHg off

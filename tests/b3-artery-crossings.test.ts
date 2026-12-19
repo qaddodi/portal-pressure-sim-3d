@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NETWORK, NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
-import { x2d, y2d } from '../src/scene/frame2d.ts';
+import { x2d, y2d } from '../src/scene/figure-frame.ts';
 import { PLACED_BRANCHES, PLACED_PATH_2D } from '../src/scene/anatomy/placed-network.ts';
 import { REST, coursesOf } from '../src/scene/vessels/shape.ts';
 import { WHOLE_PIECES, lastPieceOf } from '../src/scene/anatomy/whole-pieces.ts';
@@ -91,7 +91,7 @@ test('the sinusoid beds are not drawn: the portal branches fade out into the liv
 
 test('each portal branch and the right hepatic vein branches once more into the liver, one branch forward in depth, leaving the vein\'s own course', async () => {
   const { LIVER_BRANCHES } = await import('../src/scene/vessels/liver-branches.ts');
-  const { EDGE_PATH_2D: PATHS } = await import('../src/scene/vessels/paths.copied.ts');
+  const { EDGE_PATH_2D: PATHS } = await import('../src/scene/vessels/paths.ts');
   // (restated for the placed anatomy, the only one now: the placement branches the right portal vein and the right hepatic vein (placed-network.ts PLACED_BRANCHES); the left portal vein runs on unbranched
   //  into the left lobe and fades there (fades.ts PLACED_LIVER_FADE); the children leave the host's placed course)
   assert.deepEqual(LIVER_BRANCHES.map((b) => b.host).sort(), Object.keys(PLACED_BRANCHES).sort());   // (the left hepatic vein has only its through branch, bent down into the left lobe; every other vein one tube and one side branch: one construction)

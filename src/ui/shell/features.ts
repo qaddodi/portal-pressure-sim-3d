@@ -5,7 +5,7 @@ import { useShell } from './store.ts';
 import { notYet } from './words.ts';
 import { selectStructure } from '../action/selection.ts';
 import { UI } from '../strings.generated.ts';
-import type { LayoutClass } from '../layout/rules2d.ts';
+import type { LayoutClass } from '../layout/card-rules.ts';
 import type { SurfaceId } from '../surface/kinds.ts';
 
 export type FeatureId =

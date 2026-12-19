@@ -1,7 +1,7 @@
 // The flow peel and the chord frame of the change between the Anatomy and the Circuit, ported from the 2D app (flow-peel.js; Mohammad, 6 Nov 2026: "I love M5").
 // Each point moves on its own share of the change, which starts later the further downstream it lies: the gut and the spleen leave first, then the portal vein,
 // the liver, the hepatic veins and the heart. The same functions are written in GLSL in shader.ts; tests/circuit-shader.test.ts holds the two together.
-import { PEEL_DL, VB_CIRC } from './data.copied.ts';
+import { PEEL_DL, VB_CIRC } from './data.ts';
 
 export { PEEL_DL };
 const X0 = VB_CIRC[0] + 30, X1 = VB_CIRC[0] + VB_CIRC[2] - 30;   // (the splanchnic beds' left edge, 60, to the heart's right, 1360)

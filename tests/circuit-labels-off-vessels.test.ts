@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCaptions, type CapCtx } from '../src/scene/circuit/captions.ts';
-import { CIRCUIT_D, CIRCUIT_NODES, LANE_CAPTIONS } from '../src/scene/circuit/data.copied.ts';
+import { CIRCUIT_D, CIRCUIT_NODES, LANE_CAPTIONS } from '../src/scene/circuit/data.ts';
 import { courseOf } from '../src/scene/circuit/paths.ts';
 import { solve } from '../src/scene/labels/solver.ts';
 import { nearestOn, segsCross } from '../src/scene/labels/geometry.ts';

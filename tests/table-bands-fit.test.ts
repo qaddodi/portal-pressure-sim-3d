@@ -1,5 +1,5 @@
 // Mohammad, 6 Dec 2026, slide 13 of Sites and causes on an iPhone: the units row of the table's heads read "MM MM MM MM MMH MMH G/D G/D" and the group name "ASCITES" ran off the table's right edge.
-// ROOT CAUSE (the shared table head, TableCard + css3d-over-2d.css, so every table in every deck): (1) each unit stood in its own column, 24 px on a phone, though "mmHg" at 12 px needs ~30, and the next
+// ROOT CAUSE (the shared table head, TableCard + base-overrides.css, so every table in every deck): (1) each unit stood in its own column, 24 px on a phone, though "mmHg" at 12 px needs ~30, and the next
 // column's filled cell painted over it; (2) the units inherited the heads' capitals (`text-transform: uppercase`), turning "mmHg" into "MMHG" and "g/dL" into "G/D"; (3) a group name was only ever as wide as
 // the columns it stands over, and nothing measured it. The rule (table-heads.ts "The bands"): a unit is written as it is; one shared by neighbouring columns of a group is written once across them;
 // what is still wider than its columns makes them wider (the name gives way); else a group name stands wider than its columns, never cut and never smaller.
@@ -18,7 +18,7 @@ import { parseCss } from './css-parse.ts';
 ensureChartsBaked();
 const decks = await Promise.all(UI.decks.map(async ({ id }) => (await loadBuiltin(id))!));
 const tables = decks.flatMap((d) => d.slides.filter((s: Slide) => s.table).map((s: Slide) => ({ d, s, name: `${d.id}/${s.id}` })));
-const css = readFileSync('src/ui/css3d-over-2d.css', 'utf8'), tsx = readFileSync('src/ui/cards/TableCard.tsx', 'utf8');
+const css = readFileSync('src/ui/base-overrides.css', 'utf8'), tsx = readFileSync('src/ui/cards/TableCard.tsx', 'utf8');
 
 test('a unit shared by neighbouring columns of one group is written once across them', () => {
   assert.deepEqual(unitRuns(['mmHg', 'mmHg', 'mmHg', 'g/dL', 'g/dL'], ['Pressures', 'Pressures', 'Pressures', 'Ascites', 'Ascites']),
@@ -56,7 +56,7 @@ test('Sites and causes 13: six pressures share "mmHg" and the ascites pair share
   assert.deepEqual(runs.map((r) => [r.unit, r.span]), [['mmHg', 6], ['g/dL', 2]]);
 });
 
-const rules = parseCss('src/ui/css3d-over-2d.css', css);
+const rules = parseCss('src/ui/base-overrides.css', css);
 const decl = (sel: string, prop: string): string | undefined => rules.find((r) => r.sel === sel && r.decls.some((d) => d.prop === prop))?.decls.find((d) => d.prop === prop)?.value;
 
 test('the units row is not set in capitals, one unit stands across its run, and the group names are never cut or shrunk', () => {

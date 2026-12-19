@@ -4,7 +4,7 @@ import { frameFor } from './b3-frames.ts';
 import { LENS_IDS, LENS_EDGE_COUNT, computeLens, edgeIndex, firstPassColours, isArtery, lensColourAt, newLensData, originColours, systemOf } from '../src/scene/lenses/model.ts';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
 import { legendFor } from '../src/scene/lenses/legend.ts';
-import { LENS_WORDS } from '../src/scene/lenses/words.copied.ts';
+import { LENS_WORDS } from '../src/scene/lenses/words.ts';
 import { LensField, LENS_MS } from '../src/scene/lenses/field.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
 import { BloodMarks, KEY_CHEV_IDS, keyChevron, markGoal } from '../src/scene/blood/marks.ts';
@@ -184,7 +184,7 @@ test('newLensData has the edge count x GRAD_ROWS x RGBA gradient layout (ends, a
 
 // ---- the flow heads are the 2D app's ----
 import { Streams } from '../src/scene/blood/streams.ts';
-import { displaySpeed, PERIOD } from '../src/scene/blood/blood.copied.js';
+import { displaySpeed, PERIOD } from '../src/scene/blood/blood.js';
 import { edgeIndex as edgeIx } from '../src/scene/lenses/model.ts';
 import { parseGlsl } from './glsl-parse.ts';
 

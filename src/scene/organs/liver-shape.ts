@@ -2,8 +2,8 @@
 // lobe grows) applied to every vertex in the 2D plane, and the regenerative nodules as bumps along the normal, larger and deeper with scarring (CIRR.nod, liverSurface).
 // The mesh keeps its z; the 2D figure's own rule is that the vessels never move, so the field is gentle (CIRR.field 0.5).
 import { BufferGeometry, Float32BufferAttribute } from 'three';
-import { CIRR, liverField, liverSurface } from '../disease/copied/liver-morph.js';
-import { x2d, x3, y2d, y3 } from '../frame2d.ts';
+import { CIRR, liverField, liverSurface } from '../disease/kit/liver-morph.js';
+import { x2d, x3, y2d, y3 } from '../figure-frame.ts';
 import { noduleBumpAt, rimDomeAt, rimScale } from './liver-texture.ts';
 import { addFaceNormals, unitNormals } from './vertex-normals.ts';
 import { type PlaneMap, mapX, mapY, unmapX, unmapY } from './placed-map.ts';

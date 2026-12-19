@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { typesetter, termList, toneVar, richOf, type Node } from '../src/ui/text/rich.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { parseLine, gluePieces } from '../src/ui/text/line.ts';
 import { nb } from '../src/ui/text/glue.ts';
 import { loadSource } from '../src/decks/source.ts';

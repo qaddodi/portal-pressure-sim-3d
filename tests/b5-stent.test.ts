@@ -7,7 +7,7 @@ import { mergeTubes } from '../src/scene/devices/tube-rings.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { indexOf } from '../src/engine/vessel-data.ts';
 import { LUMEN_STEP, WAIST_STEP, profileAt, waistSpan } from '../src/engine/hales/portal/stent-geom.js';
-import { bareOf } from '../src/scene/procedures/copied/stent-mesh.js';
+import { bareOf } from '../src/scene/procedures/kit/stent-mesh.js';
 
 const straight = (over: Partial<StentSpec> = {}): StentSpec => ({
   at: (a, o) => o.set(a, 0, 0), tan: (_a, o) => o.set(1, 0, 0), A: 1, R: 0.03, lenCm: 8,

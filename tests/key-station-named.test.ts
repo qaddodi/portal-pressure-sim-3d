@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadDecks } from './helpers-slide-labels.ts';
 import { labelsAt, copiedSlideOf } from '../src/scene/labels/deck-link.ts';
-import { TARGETS_FIG } from '../src/scene/labels/figure2d.copied.ts';
+import { TARGETS_FIG } from '../src/scene/labels/figure-targets.ts';
 import { STATIONS } from '../src/scene/labels/stations.ts';
 import { viewAt, lastSlideShot } from '../src/ui/deck/presenter-machine.ts';
 

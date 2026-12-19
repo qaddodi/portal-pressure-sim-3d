@@ -12,7 +12,7 @@ import {  menuPoints, menuSteps, baseName, ratingTok } from '../src/ui/charts/me
 import { menuOptionsOf } from '../src/ui/charts/menu/menu-types.ts';
 import { menuFrame } from '../src/ui/charts/menu/frame.ts';
 import { featureOf, CARD_LANDED } from '../src/decks/hp/hooks.ts';
-import { ownKeys } from '../src/ui/deck/from2d/card-tiles.js';
+import { ownKeys } from '../src/ui/deck/kit/card-tiles.js';
 import { keysFor, tileRows } from '../src/decks/hp/tiles-model.ts';
 
 

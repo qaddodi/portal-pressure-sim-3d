@@ -1,12 +1,12 @@
 // The liver's lower edge, for the ascites' liver cut. The 2D keeps the straw off a congested liver ("over the dusky liver its straw turned the lower lobe into a brown blotch",
 // organ picks, round 26): stage-organs.js morphLiver sets `liverFluidCut = smooth01(congestion / 0.5)`, builds `liverFloor = lowerEdge(outline)` (the liver's lower edge in its own frame,
 // one number per column across the fluid's rectangle, stage-organs.js lowerEdge) and veins-gl.js fluidAt multiplies the fluid by 1 - cut * (1 - smoothstep(-px, px, lu.y - edge)), `lu`
-// being the point in the liver's frame (undone from its shrink about 560, 350). This file is that edge (the same outline, the same morph, the same columns: copied/liver-outline.js,
-// copied/liver-morph.js) and the same sum, once; ascites.ts hands the table to the pool's program as a texture.
-import { LIVER_OUTLINE, FLUID_COLS, FLUID_R } from './copied/liver-outline.js';
-import { contourNodules, liverShrink, morphOutline, outlineNormals, smooth01 } from './copied/liver-morph.js';
+// being the point in the liver's frame (undone from its shrink about 560, 350). This file is that edge (the same outline, the same morph, the same columns: kit/liver-outline.js,
+// kit/liver-morph.js) and the same sum, once; ascites.ts hands the table to the pool's program as a texture.
+import { LIVER_OUTLINE, FLUID_COLS, FLUID_R } from './kit/liver-outline.js';
+import { contourNodules, liverShrink, morphOutline, outlineNormals, smooth01 } from './kit/liver-morph.js';
 import { ORGAN_MESHES } from '../organs/meshes.ts';
-import { ORIGIN_2D, UNITS_PER_SCENE, x2d, y2d } from '../frame2d.ts';
+import { ORIGIN_2D, UNITS_PER_SCENE, x2d, y2d } from '../figure-frame.ts';
 
 export { FLUID_COLS, FLUID_R };
 /** The liver's pivot (stage-diaphragm.js: its shrink is about this point) in 2D units. */
@@ -68,7 +68,7 @@ export function liverKeep(table: ArrayLike<number>, wx: number, wy: number, scal
   return 1 - cut * (1 - t * t * (3 - 2 * t));
 }
 
-/** The vertex program's half: the pool's 2D position (x, y down) from its vertex, written before the lift (frame2d.ts: the scene's units to the figure's). */
+/** The vertex program's half: the pool's 2D position (x, y down) from its vertex, written before the lift (figure-frame.ts: the scene's units to the figure's). */
 export const LIVER_CUT_VS_DECL = 'varying vec2 vW2d;';
 export const LIVER_CUT_VS_MAIN = `vW2d = vec2(position.x * ${UNITS_PER_SCENE.toFixed(1)} + ${ORIGIN_2D.x.toFixed(1)}, ${ORIGIN_2D.y.toFixed(1)} - position.y * ${UNITS_PER_SCENE.toFixed(1)});`;
 /** The fragment program's half: `liverKeep(vW2d, px)` is the share of the fluid kept at this fragment, the sum of `liverKeep` above (veins-gl.js fluidAt: lu is the point in the liver's frame, lx the column across the rectangle, lb its lower edge, linearly between two columns). */

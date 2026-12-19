@@ -1,5 +1,5 @@
 // The motion rules as registry rules (kind 'series'): each judges the recorder's last seconds. A runner asks for them by family 'motion'.
-import { registerRule } from '../core/rules.copied.js';
+import { registerRule } from '../core/rules.js';
 import { MOTION_RULES, type History } from '../watch/motion-rules.ts';
 
 /** A history as the rules read it: the recorder's packed export, or the plain object (samples, events). */

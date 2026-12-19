@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseWords, cutoffText, plainText, valueText, bpText, type Piece } from '../src/decks/rw/numbers.ts';
-import { TARGETS_2D } from '../src/decks/rw/copied/plate.ts';
+import { TARGETS_2D } from '../src/decks/rw/kit/plate.ts';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
 import { RW_IDS, DECKS, built } from './decks-rw-helpers.ts';
 

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { LABEL_NAMES } from '../src/scene/labels/names.copied.ts';
+import { LABEL_NAMES } from '../src/scene/labels/names.ts';
 import { STATIONS, TERM_STATIONS, stationsOfTerms, stationOfVessel } from '../src/scene/labels/stations.ts';
 import { KEY_LENSES, KEY_LENSES_2D, keyModel } from '../src/scene/labels/key.ts';
 import { WALK, step, describe, neighbourInOrder } from '../src/scene/labels/walk.ts';
@@ -121,10 +121,10 @@ test('the figure\'s labels and key are hidden from a screen reader (the walk spe
 test('a station that is not one vessel stands at its placed node, on a vessel lit for it or on the organ lit for it, and an organ\'s name at the placed organ\'s anchor', async () => {
   const { nodeAt, DOT_UNITS } = await import('../src/scene/labels/stations.ts');
   const { PLACED_ORGAN_NAMES } = await import('../src/scene/anatomy/source.ts');
-  const { TARGETS_FIG } = await import('../src/scene/labels/figure2d.copied.ts');
+  const { TARGETS_FIG } = await import('../src/scene/labels/figure-targets.ts');
   const { NETWORK_BY_ID } = await import('../src/scene/vessels/network.ts');
   const { REST, coursesOf } = await import('../src/scene/vessels/shape.ts');
-  const { x3, y3 } = await import('../src/scene/frame2d.ts');
+  const { x3, y3 } = await import('../src/scene/figure-frame.ts');
   const { Vector3 } = await import('three');
   const v = new Vector3();
   // (the right sinusoids rest on their drawn bed since 24 Nov, a vessel station like the left ones: stations.ts ON_VESSEL; the next test holds a vessel station's dot on its vessel)

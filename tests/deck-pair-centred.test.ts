@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { planLayout, pairTop, type Need } from '../src/ui/layout/plan.ts';
-import { margin, layoutOf } from '../src/ui/layout/rules2d.ts';
+import { margin, layoutOf } from '../src/ui/layout/card-rules.ts';
 
 // Mohammad, 20 Nov (slide 6/11 of The portal circulation, Fluid Balance under the words): "i thought we always CENTER vertically both cards, upper margin = lower margin".
 // 2D (presenter-ladders.js): the stacked pair, shorter than the screen, is centred top to bottom as ONE (equal room above and below, never closer than one margin to the top or the controls);

@@ -10,12 +10,12 @@ import { ORDER } from '../../compositor.ts';
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, Vector3, type Box3 } from 'three';
 import type { CelShared } from '../../materials/cel.ts';
 import type { LookId, Palette } from '../../palette.ts';
-import { len3 } from '../../frame2d.ts';
+import { len3 } from '../../figure-frame.ts';
 import type { OrganEdge } from './fibro-place.ts';
-import { SCAN } from './copied/scan-probe.copied.js';
+import { SCAN } from './kit/scan-probe.js';
 import { ProbePart, TubeBuf, linePart, type PartStyle } from './parts.ts';
 import { ArriveTrack } from './ease-track.ts';
-import { D_SMALL, D_SURFACE, EASE_MOVE, cssCurve } from '../../../ui/tests/copied/motion.copied.js';
+import { D_SMALL, D_SURFACE, EASE_MOVE, cssCurve } from '../../../ui/tests/kit/motion.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
 import { LOOKS } from '../../../looks/looks.ts';
 import { SCAN_BODY_PX, mixHex } from '../edges.ts';
 import { basisAt, newBasis, toPlate, towardCamera, type Basis, type Box, type ScreenEnv } from './screen.ts';

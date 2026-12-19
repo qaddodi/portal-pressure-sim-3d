@@ -8,7 +8,7 @@ import { Lobule3D } from '../src/scene/micro3d/lobule3d.ts';
 import { lobuleModel, type LobuleModel } from '../src/scene/lobule/model.ts';
 import { inkAt, type InkContext } from '../src/scene/lobule/ink.ts';
 import { FLOW_OF_PART, FLOW_TURN, bedOfSeg, dirOfFlow, runOfFlow, type FlowPart } from '../src/scene/lobule/flow-dir.ts';
-import { LENS_TOKENS } from '../src/scene/lenses/tokens.copied.ts';
+import { LENS_TOKENS } from '../src/scene/lenses/tokens.ts';
 import { hexToRgb01 } from '../src/scene/lenses/oklab.ts';
 import { frameFor } from './b3-frames.ts';
 import { MICRO_FS } from '../src/scene/micro3d/cel3d.ts';

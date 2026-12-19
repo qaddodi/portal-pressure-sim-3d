@@ -6,7 +6,7 @@
 // covers by `transform` and `opacity`; or, on a card whose height glide rides what is inside it by `transform` (Treat), by `translate` (prop), one property per mover;
 // written by the clock (menu/motion.ts), never by a timer. A sideways drag only: a vertical one scrolls the page's list (touch-action: pan-y).
 // @ts-ignore plain JS copied from the 2D app
-import { easeArrive, settleSlope, releaseSpeed, isFlick, D_SMALL, SHEET_FLICK_MIN, SHEET_FLICK_FAR, SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../tests/copied/ease.copied.js';
+import { easeArrive, settleSlope, releaseSpeed, isFlick, D_SMALL, SHEET_FLICK_MIN, SHEET_FLICK_FAR, SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../tests/kit/ease.js';
 import { CARRY_MAX, easeCarry } from '../../shared/motion.ts';
 import { follow, glide, type Glide } from '../menu/motion.ts';
 import { reduced, D_FLIP } from '../a11y/motion.ts';

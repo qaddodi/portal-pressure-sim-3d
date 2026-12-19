@@ -8,7 +8,7 @@ import { paletteFor } from '../src/scene/palette.ts';
 import { OrganLayer } from '../src/scene/organs/layer.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { AscitesLayer } from '../src/scene/disease/ascites.ts';
-import { poolFade } from '../src/scene/disease/copied/fluid-step.js';
+import { poolFade } from '../src/scene/disease/kit/fluid-step.js';
 import { bodyTargets } from '../src/scene/disease/targets.ts';
 import { presetState } from './b4-presets.ts';
 

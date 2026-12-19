@@ -10,7 +10,7 @@ const WARP_R = LOBULE_R.toFixed(4);
 import { COLL_EDGE_LO, COLL_LOD_SEPTA, COLL_LOD_TRACT, COLL_EDGE_TOP, COLL_RELIEF_G, RELIEF_D_PX, RELIEF_GLSL, RELIEF_LOD } from './relief.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import type { Vector2, Vector4 } from 'three';
-import { paintWorldInto, useTokens } from './from2d/lobule-paint.generated.js';
+import { paintWorldInto, useTokens } from './kit/lobule-paint.generated.js';
 import type { LobuleNet, Course, P2 } from './geometry.ts';
 import { lookColours } from './lz-colours.ts';
 import { cvBandGlsl } from './cv-band.ts';

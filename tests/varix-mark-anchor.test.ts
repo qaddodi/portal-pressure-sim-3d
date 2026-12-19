@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import type { CopiedDeck, CopiedSlide } from '../src/decks/hp/types.ts';
 import { figurePlan } from '../src/ui/deck/figure-plan.ts';
@@ -13,10 +13,10 @@ import { anchorPoint, clearOfRing, VARIX_CALIPERS } from '../src/scene/labels/fi
 import { curveOf } from '../src/scene/labels/stations.ts';
 import { tearPoint, TEAR_EDGES } from '../src/scene/disease/tear.ts';
 import { fitStream } from '../src/scene/disease/stream-fit.ts';
-import { bleedShapes } from '../src/scene/disease/copied/bleed-shapes.js';
-import { SITES } from '../src/scene/disease/copied/anatomy-b4.ts';
-import { RING, BADGE_R } from '../src/scene/disease/copied/scope-lens-rule.js';
-import { x3, y3, UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
+import { bleedShapes } from '../src/scene/disease/kit/bleed-shapes.js';
+import { SITES } from '../src/scene/disease/kit/anatomy-b4.ts';
+import { RING, BADGE_R } from '../src/scene/disease/kit/scope-lens-rule.js';
+import { x3, y3, UNITS_PER_SCENE } from '../src/scene/figure-frame.ts';
 import { loadSource } from '../src/decks/source.ts';
 
 const decks: CopiedDeck[] = [];

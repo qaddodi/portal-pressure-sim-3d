@@ -9,7 +9,7 @@
 // The sheet's tail (--sheet-tail): extra sheet below its foot, so that a sheet lifted off its foot (a pull up, or a sheet that has just shrunk and eases down) never shows a
 // gap under it; each sheet's stylesheet draws it (tests.css, treat.css, action.css, shell.css).
 // @ts-ignore plain JS copied from the 2D app
-import { releaseSpeed, carryCurve, cssCurve, D_SMALL, EASE_ARRIVE } from '../tests/copied/ease.copied.js';
+import { releaseSpeed, carryCurve, cssCurve, D_SMALL, EASE_ARRIVE } from '../tests/kit/ease.js';
 import { follow, glide, type Glide } from '../menu/motion.ts';
 import { PULL_AWAY_FALLBACK_MS } from './motion.ts';
 import { ownsDrag, axisFrom, AXIS_AT, CLICK_SWALLOW_MS, capturePointer } from './gesture.ts';

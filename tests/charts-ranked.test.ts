@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { rankedRows, rankedMax, changeText, rankedWords } from '../src/ui/charts/ranked/model.ts';
 import { rankedFrame } from '../src/ui/charts/ranked/frame.ts';
 import { CHARTS } from '../src/ui/charts/registry.ts';
-import { TREATMENT } from '../src/decks/rw/copied/treatment.ts';
+import { TREATMENT } from '../src/decks/rw/kit/treatment.ts';
 import { VISUALS } from '../src/decks/author.ts';
 import { CHART_VISUALS } from '../src/decks/charts.ts';
 import { ctxOf, eachLook, judge } from './charts-helpers.ts';

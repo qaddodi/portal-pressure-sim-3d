@@ -7,8 +7,8 @@ import { BufferAttribute, BufferGeometry } from 'three';
 import manifest from '../src/scene/organs/organs-manifest.json' with { type: 'json' };
 import { LiverShape, NODULE_HEIGHT, RIM_HEIGHT, edgeFree } from '../src/scene/organs/liver-shape.ts';
 import { LiverBake, bake, noduleBumpAt, rimDomeAt, rimScale } from '../src/scene/organs/liver-texture.ts';
-import { liverField, liverSurface } from '../src/scene/disease/copied/liver-morph.js';
-import { x2d, x3, y2d, y3 } from '../src/scene/frame2d.ts';
+import { liverField, liverSurface } from '../src/scene/disease/kit/liver-morph.js';
+import { x2d, x3, y2d, y3 } from '../src/scene/figure-frame.ts';
 
 function liver() {
   const b = readFileSync('public/anatomy/organs.bin'), buf = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;

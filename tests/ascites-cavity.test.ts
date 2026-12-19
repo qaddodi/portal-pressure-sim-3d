@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { CAVITY, gutEdges, placedCavity } from '../src/scene/disease/ascites-cavity.ts';
 import { PLACED_ORGAN_RINGS } from '../src/scene/anatomy/placed-organs.generated.ts';
 import { bulgeStep } from '../src/scene/disease/ascites-pool.ts';
-import { fluidBase, fluidLevel } from '../src/scene/disease/copied/fluid-step.js';
+import { fluidBase, fluidLevel } from '../src/scene/disease/kit/fluid-step.js';
 
 const rings = { colon: PLACED_ORGAN_RINGS['colon']![0]!, bowel: PLACED_ORGAN_RINGS['bowel']![0]! };
 const edges = gutEdges(rings);

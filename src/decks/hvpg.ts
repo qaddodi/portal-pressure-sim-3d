@@ -2,11 +2,11 @@
 // which plays after the two EUS slides (a review's move, MOVE_AFTER in scripts/source-edits.mjs).
 // The four slides of the first slice (route, free, wedge, hvpg) keep their plates:
 // a named camera shot, the catheter and the ladder card (the fields SLICE names, read from the one deck, plus the 3D fields below). Their words are the planned deck's.
-// (The slice once had its own copy of these four slides, hvpg.copied.ts; every field it kept equalled the deck's, so it is gone: the talk is written once, card 17, 4 Dec.)
+// (The slice once had its own copy of these four slides, hvpg.ts; every field it kept equalled the deck's, so it is gone: the talk is written once, card 17, 4 Dec.)
 // The other nine are planned from the 2D deck's own fields by batch B13b (src/decks/hp), exactly as every other ported deck; their numbers, like the slice's, come from each slide's own state.
 
 import type { Deck, Slide, ShotName } from './schema.ts';
-import { DECK as HVPG_2D } from './hp/data/hvpg.copied.ts';
+import { DECK as HVPG_2D } from './hp/data/hvpg.ts';
 import { toDeck } from './hp/deck.ts';
 import { withOverlay } from './overlay.ts';
 

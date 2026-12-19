@@ -5,7 +5,7 @@ import { PLACED_ORGAN_RINGS, PLACED_ORGAN_BOX, PLACED_ORGAN_NAMES } from '../../
 import { MAPPED } from '../../../scene/vessels/network.ts';
 import { stationDot } from '../../../decks/hp/cams.ts';
 import { stationById } from '../../../scene/labels/stations.ts';
-import { x3, y3 } from '../../../scene/frame2d.ts';
+import { x3, y3 } from '../../../scene/figure-frame.ts';
 import { inside, type Framing, type V3 } from './frame.ts';
 
 /** The organs' display names, by ring key. */

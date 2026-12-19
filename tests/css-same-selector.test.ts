@@ -12,6 +12,6 @@ test('main.tsx loads the lifted 2D sheets (the first of them names the layers) a
 });
 
 test('the app\'s own sheets restate no more 2D selectors with a different value than they do now (order must never decide a look)', () => {
-  const at = sameSelectorConflicts().filter((x: { sheets: string[] }) => x.sheets.some((s) => s.includes('styles/')) && x.sheets.some((s) => !s.includes('styles/') && !s.includes('css3d-over-2d') && !s.includes('humanized')));
+  const at = sameSelectorConflicts().filter((x: { sheets: string[] }) => x.sheets.some((s) => s.includes('styles/')) && x.sheets.some((s) => !s.includes('styles/') && !s.includes('base-overrides') && !s.includes('humanized')));
   assert.ok(at.length <= 92, `${at.length} conflicts (was 92)`);
 });

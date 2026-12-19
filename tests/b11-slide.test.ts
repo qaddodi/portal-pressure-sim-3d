@@ -10,7 +10,7 @@ import { readingsOf } from '../src/ui/tests/endo/readings.ts';
 import { DopplerModel } from '../src/ui/tests/doppler/model.ts';
 import { useDopplerProbe } from '../src/ui/tests/doppler/probe-state.ts';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
-import { beatLayout, beatTop, sinceText } from '../src/ui/tests/slide/copied/beat-card.copied.js';
+import { beatLayout, beatTop, sinceText } from '../src/ui/tests/slide/kit/beat-card.js';
 import type { TextShape, Shape } from '../src/ui/charts/scene.ts';
 
 const words = (shapes: readonly Shape[]) => shapes.filter((s): s is TextShape => s.k === 'text').map((s) => s.s);
@@ -116,7 +116,7 @@ test('on a slide the Doppler\'s reading is steady, and held to the slide\'s own 
 
 
 // ── the gallery's 22 Doppler cards (2D gallery/catalog.js doppler/*): every option each one names is one the pane takes ──
-import { PROBES } from '../src/ui/tests/doppler/copied/doppler-tables.copied.js';
+import { PROBES } from '../src/ui/tests/doppler/kit/doppler-tables.js';
 import { ghostOf } from '../src/ui/talk/ghost.ts';
 const DOP: Record<string, Record<string, unknown>> = {
   'pv-spectrum': { vessel: 'PV_TRUNK' }, 'pv-color': { vessel: 'PV_TRUNK', mode: 'color' }, 'pv-variance': { vessel: 'PV_TRUNK', mode: 'variance' }, 'hv-waves': { vessel: 'RHV_IVC', waves: true },

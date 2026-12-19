@@ -11,14 +11,14 @@ import { latest } from '../../engine/index.ts';
 import { Monitor, type MonSource } from '../tests/ir/Monitor.tsx';
 import { ChartEnv } from '../charts/Chart.tsx';
 import { hvpgFrame, type TraceSt } from '../tests/ir/hvpg.ts';
-import { T, newWave, syncWave } from '../tests/copied/hvpg-clock.copied.js';
+import { T, newWave, syncWave } from '../tests/kit/hvpg-clock.js';
 import { HVPG_STEPS, STEP_T, stepsOf, levelsOf, startAt } from './hvpg-plan.ts';
 import { setToolStep } from './tool-step.ts';
 import { claimSlide } from './slide-claim.ts';
 import { cathScript } from '../deck/cath-clock.ts';
 import { tenthGap } from '../../engine/hales/core/gap.js';
 import { wedgeNotIsolated } from '../../engine/hv-flag.ts';
-import { reduceMotionMQ } from '../tests/copied/motion.copied.js';
+import { reduceMotionMQ } from '../tests/kit/motion.js';
 
 /** How long the tracing's levels take to ease to a new state on the slide (ms). */
 const LEVEL_EASE_MS = 600;
@@ -31,7 +31,7 @@ const KEEP_MS = 1500;
 
 export function HvpgTool({ fp, cath, catheter, forward, rewedge = false }: { fp: Rec | null; cath: unknown; catheter: boolean; forward: boolean; rewedge?: boolean }) {
   const follow = stepsOf({ catheter }, cath);
-  // (a wedge the engine calls not isolated draws its tracing giving way, no HVPG; the slide says when the balloon is past the branch: hvpg-script.copied.js scriptOf)
+  // (a wedge the engine calls not isolated draws its tracing giving way, no HVPG; the slide says when the balloon is past the branch: hvpg-script.js scriptOf)
   const leak = wedgeNotIsolated(fp);
   const lv = useMemo(() => levelsOf(fp), [fp]);
   const first = useRef(true);

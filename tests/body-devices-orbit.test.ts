@@ -9,7 +9,7 @@ import { createShared } from '../src/scene/materials/cel.ts';
 import { basisAt, newBasis, toPlate, towardCamera, type Box, type ScreenEnv } from '../src/scene/devices/probes/screen.ts';
 import { DopplerProbe } from '../src/scene/devices/probes/doppler-probe.ts';
 import { FibroProbe } from '../src/scene/devices/probes/fibro-probe.ts';
-import { len3 } from '../src/scene/frame2d.ts';
+import { len3 } from '../src/scene/figure-frame.ts';
 
 /** A stand-in camera that orbits the figure: yaw about the vertical and pitch about the horizontal, drawn at `k` px per 2D px, a mild perspective like the real one. */
 const orbitEnv = (yawDeg: number, pitchDeg = 0, k = 1.5): ScreenEnv => {

@@ -9,7 +9,7 @@ import { COURSES, N_TRACK } from './course.ts';
 import { MAP_CENTRE, turnAngle } from './map.ts';
 import { needsTrack, morphInto, tangentsInto } from './morph.ts';
 import { createCircuitShared, type CircuitShared } from './uniforms.ts';
-import { TURN_MS, VIEW_CHANGE_MS } from './data.copied.ts';
+import { TURN_MS, VIEW_CHANGE_MS } from './data.ts';
 import { MAPPED } from '../vessels/network.ts';
 
 /** A value that glides from where it stands to a target in ms, on the cubic in-out the camera uses: an Ease (it holds the clock itself), stepped by `update(now)` too so a hand-turned `now` drives it. */

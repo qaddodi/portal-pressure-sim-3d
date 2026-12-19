@@ -2,7 +2,7 @@
 // so the tube bends through the join instead of kinking (vein-joins.js smoothRunOn). Which pairs run on is the 2D rule (fork-joins.js, copied whole by the retired copy script):
 // at each node the most nearly head-on pair, and only a nearly straight one in a fork. This is that pass on the course samples, run once on the whole network (the figure does it
 // on the vessels drawn; a collateral never takes a place in the choice at a node of main vessels, so what is drawn does not change who runs on into whom).
-import { newJoinAnswer, nodeJoinsInto } from './fork-joins.copied.js';
+import { newJoinAnswer, nodeJoinsInto } from './fork-joins.js';
 
 export type Pt2 = readonly [number, number];
 export interface JoinEdge { id: string; from: string; to: string; art: boolean; kind: string; path: readonly Pt2[] }

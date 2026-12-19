@@ -82,7 +82,7 @@ test('a bar\'s keys wear the buttons\' one corner, --r-control 6 px, and the pho
     ['src/ui/styles/app-07-floating.css', /\.tb-act \{[^}]*border-radius: var\(--r-control\)/], ['src/ui/styles/app-07-floating.css', /\.menu-btn \{[^}]*border-radius: var\(--r-control\)/],
     ['src/ui/styles/app-01-chrome.css', /\.lens-btn \{[^}]*border-radius: var\(--r-control\)/], ['src/ui/styles/app-01-chrome.css', /\.transport \.play \{[^}]*border-radius: var\(--r-control\)/],
     ['src/ui/styles/app-03-layouts.css', /\.timeline \.play \{[^}]*border-radius: var\(--r-control\)/], ['src/ui/styles/app-03-layouts.css', /\.tl-pin \{[^}]*border-radius: var\(--r-control\)/],
-    ['src/ui/styles/app-03-layouts.css', /\.pal-btn \{[^}]*border-radius: var\(--r-control\)/], ['src/ui/css3d-over-2d.css', /\.pz-prail-go \{[^}]*border-radius: var\(--r-control\)/],
+    ['src/ui/styles/app-03-layouts.css', /\.pal-btn \{[^}]*border-radius: var\(--r-control\)/], ['src/ui/base-overrides.css', /\.pz-prail-go \{[^}]*border-radius: var\(--r-control\)/],
     ['src/ui/case/case.css', /\.cb-ib \{[^}]*border-radius: var\(--r-control\)/],
     ['src/ui/styles/app-08-cards.css', /\.tl-split \.ib\.play \{ height: 100%; border-radius: var\(--r-control\)/],
   ];

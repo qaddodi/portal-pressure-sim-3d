@@ -1,11 +1,11 @@
 // A teaching card's height decided from the slide and the screen, before anything is drawn (review 16 Dec, lane 23 CARD-01, Mohammad's ruling of 16 Dec: "text never shrinks; a slide that does
 // not fit at full type is split, per screen"). Pure (node; the split table it decides is what the app reads). The words are set by scripts/text/measure.ts from the app's own faces; the card's padding,
-// gaps and type are the stylesheet's own formulas, read from the one type table (layout/device.ts typeFor, rules2d.ts). What is not words (a time-lapse row, a slider, the answer
+// gaps and type are the stylesheet's own formulas, read from the one type table (layout/device.ts typeFor, card-rules.ts). What is not words (a time-lapse row, a slider, the answer
 // buttons, a procedure's rail, an equation) stands in `rows`, a height the caller hands in (scripts/card-drift-probe.mjs records them per screen).
 // The model is judged against the page by scripts/card-drift.mjs (every paragraph and every card of every talk, on four screens) and tests/words-model.test.ts (a recorded sample).
 import { breakLines, type Face, type Run } from './measure.ts';
 import { typeFor, type Viewport } from '../../src/ui/layout/device.ts';
-import { layoutOf, cardPad, pzh, clamp } from '../../src/ui/layout/rules2d.ts';
+import { layoutOf, cardPad, pzh, clamp } from '../../src/ui/layout/card-rules.ts';
 import { widthOf, pillRoom, credRow } from '../../src/ui/layout/plan.ts';
 import { rolePx } from '../../src/shared/type-roles.ts';
 import { parseLine, gluePieces } from '../../src/ui/text/line.ts';

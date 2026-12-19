@@ -230,7 +230,7 @@ test('paired TIPS readings: an after reading is a row of its own, "<reading> aft
 });
 
 test('From readings makes no certainty claim: no "99%+", "Fits best" or "Ruled out" in its words, and "education only" stands where the numbers are typed', () => {
-  const files = ['src/ui/readings/results-view.js', 'src/ui/readings/copied/from-readings.copied.js'];
+  const files = ['src/ui/readings/results-view.js', 'src/ui/readings/kit/from-readings.js'];
   for (const f of files) {
     const code = readFileSync(f, 'utf8').split('\n').filter((l) => !/^\s*(\/\/|\/\*|\*)/.test(l)).join('\n');
     for (const bad of ['99%+', 'Fits best', 'fits best', 'Ruled out', 'ruled out', 'Fits about equally', 'fit about equally']) assert.ok(!code.includes(bad), `${f} says "${bad}"`);

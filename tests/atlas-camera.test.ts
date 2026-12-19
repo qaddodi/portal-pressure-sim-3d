@@ -11,8 +11,8 @@ import { ORBIT_LIMIT } from '../src/scene/camera/shots.ts';
 import { NETWORK, NETWORK_BY_ID, NODE_Z } from '../src/scene/vessels/network.ts';
 import { REST as AT_REST, coursesOf } from '../src/scene/vessels/shape.ts';
 import { STATIONS } from '../src/scene/labels/stations.ts';
-import { TIER_Z } from '../src/scene/frame2d.ts';
-import { TARGETS_FIG } from '../src/scene/labels/figure2d.copied.ts';
+import { TIER_Z } from '../src/scene/figure-frame.ts';
+import { TARGETS_FIG } from '../src/scene/labels/figure-targets.ts';
 /** A point station the 2D app lights as an organ and no vessel (the right atrium, the heart): it stands on that organ, not on a tube (tests/station-on-structure.test.ts; N2, 15 Dec). */
 const organLit = (id: string): boolean => { const t = (TARGETS_FIG as Record<string, { edges?: readonly string[]; organ?: string }>)[id]; return !!t?.organ && !t.edges?.length; };
 const nodeZ = (id: string): number => NODE_Z.get(id)!;   // (the depth the vessels that meet at a node are drawn at; the dot's own place is stations.ts nodeAt)

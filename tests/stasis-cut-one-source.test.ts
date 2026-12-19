@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { FLOW_CUTS } from '../src/engine/hales/portal/flow-cuts.js';
-import { judgeFlow } from '../src/scene/lenses/vel-normal.copied.js';
-import { RATE } from '../src/ui/deck/from2d/table-marks.js';
+import { judgeFlow } from '../src/scene/lenses/vel-normal.js';
+import { RATE } from '../src/ui/deck/kit/table-marks.js';
 import { FIGURES } from '../src/clinical/figures.ts';
 
 const VELS = [0.5, 1.5, 3, 4.9, 5, 5.1, 6, 8.5, 9, 12, 14.9, 15, 30];

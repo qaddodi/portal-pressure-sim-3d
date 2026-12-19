@@ -8,7 +8,7 @@ import { LabelController, NO_STATE, type LabelDeps } from '../src/scene/labels/c
 import { NO_EXTRAS } from '../src/scene/labels/readings.ts';
 import { stationRuns } from '../src/scene/labels/type.ts';
 import { buildCaptions, type CapCtx } from '../src/scene/circuit/captions.ts';
-import { CIRCUIT_D, CIRCUIT_NODES, LANE_CAPTIONS } from '../src/scene/circuit/data.copied.ts';
+import { CIRCUIT_D, CIRCUIT_NODES, LANE_CAPTIONS } from '../src/scene/circuit/data.ts';
 import { courseOf } from '../src/scene/circuit/paths.ts';
 
 test('every Anatomy station on a vessel is flagged, with its mark, when its blood runs backwards', () => {

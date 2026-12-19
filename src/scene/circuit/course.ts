@@ -1,11 +1,11 @@
 // Every vessel's two courses and what the change between them needs: the body course (the scene's own, anatomy/vessels.ts and vessels/network.ts) and the map course (the
-// 2D circuit's, data.copied.ts), each sampled at the same N even steps of arc length, the one correspondence the 2D morph uses (stage-geo.js: sample i to sample i).
+// 2D circuit's, data.ts), each sampled at the same N even steps of arc length, the one correspondence the 2D morph uses (stage-geo.js: sample i to sample i).
 // Also each sample's flow rank (from its column in the wide map), the courses in the frame of their own chord (a vessel that reverses between the views), and the ends
 // that join another vessel part-way along it in one view and at a station in the other (the left gastric vein on the portal trunk), pinned to their host.
 import { CatmullRomCurve3, Vector3 } from '../math/plain3.ts';
 import { MAPPED, type NetVessel } from '../vessels/network.ts';
 import { vesselPoints } from '../anatomy/vessels.ts';
-import { VB_CIRC } from './data.copied.ts';
+import { VB_CIRC } from './data.ts';
 import { CIRCUIT_COURSE_D } from './junction-cuts.ts';
 import { MAP_K, mapToScene, sceneToMap } from './map.ts';
 import { courseOf, cumulative, resample } from './paths.ts';

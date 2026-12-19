@@ -12,7 +12,7 @@ import { keyModel, KEY_LENSES } from '../src/scene/labels/key.ts';
 import { PHONE_CELL, phoneCell, phoneIcon, keyFontPx, keyPadX, swatchGrid, unitOwnLine, keyRoom, keyWidthLimit, keyTransform, dockKey, pillReach, keySizeOf, phonePillW, pillBox, pillWidth, scaleMinW, scaleRows, tLab } from '../src/scene/labels/key-dock.ts';
 import { interWidth } from '../src/scene/labels/inter-width.ts';
 import { barOf, cardColumn } from '../src/ui/layout/plan.ts';
-import { isSideways, layoutOf, pzh, clamp } from '../src/ui/layout/rules2d.ts';
+import { isSideways, layoutOf, pzh, clamp } from '../src/ui/layout/card-rules.ts';
 import { ALL_SCREENS, PHONES, keyFaults, type AnyScreenName } from './key-dock-helpers.ts';
 import { dockLensesAt, keyRiseAt, controlNamesOf, copiedSlideOf, keyCardStands } from '../src/scene/labels/deck-link.ts';
 import { dataKeys } from '../src/ui/cards/keep.ts';

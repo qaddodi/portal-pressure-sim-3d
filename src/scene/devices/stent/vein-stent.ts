@@ -5,7 +5,7 @@ import { CatmullRomCurve3, Group, Vector3 } from 'three';
 import type { CelShared } from '../../materials/cel.ts';
 import type { Palette } from '../../palette.ts';
 import { NETWORK_BY_ID, radiusOf, widthPx } from '../../vessels/network.ts';
-import { UNITS_PER_SCENE } from '../../frame2d.ts';
+import { UNITS_PER_SCENE } from '../../figure-frame.ts';
 import { DeviceObject } from '../device-object.ts';
 import { WIRE_SIDES, mergeTubes } from '../tube-rings.ts';
 import { stentDepthPush } from './stent-device.ts';

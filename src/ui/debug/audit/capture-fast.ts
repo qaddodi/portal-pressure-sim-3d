@@ -26,7 +26,7 @@ import { LOOK_IDS } from '../../../looks/looks.ts';
 import { feedbackBuild, commitOf } from '../../../boot/release.ts';
 import { zipBlob, type ZipFile } from '../../capture/zip.ts';
 import { countWords, slug, stampTime, captureViews } from '../../capture/capture-model.ts';
-import { isSideways, layoutOf } from '../../layout/rules2d.ts';
+import { isSideways, layoutOf } from '../../layout/card-rules.ts';
 import { drawShot, type Shot } from './capture-shot.ts';
 import { pictureEncoder } from '../../capture/picture-encoder.ts';
 import { cardBoxes } from './card-boxes.ts';

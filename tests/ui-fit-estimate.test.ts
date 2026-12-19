@@ -4,7 +4,7 @@ import { HVPG_DECK } from '../src/decks/hvpg.ts';
 import { parseLine, plainLine } from '../src/ui/text/line.ts';
 import { typeFor } from '../src/ui/layout/device.ts';
 import { planLayout, widthOf, stepsFor, credRow, type CardId } from '../src/ui/layout/plan.ts';
-import { cardPad, isSideways, layoutOf } from '../src/ui/layout/rules2d.ts';
+import { cardPad, isSideways, layoutOf } from '../src/ui/layout/card-rules.ts';
 import { sentences, pageOf } from '../src/ui/cards/pages.ts';
 
 // No browser: a conservative estimate of each card's height from character counts (Inter ~0.54 em a character, the display face, Fraunces, ~0.55 em (about 9% wider than the Source Serif 4 it replaced: measured 2 Dec 2026 on the real titles), plus 8% for

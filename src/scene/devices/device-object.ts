@@ -7,12 +7,12 @@ import { CelObject, type CelShared, rawColor } from '../materials/cel.ts';
 import { INK_FS, TOON_FS } from '../materials/shaders.ts';
 import { PALETTES, type LookId, type Palette } from '../palette.ts';
 import { LOOKS } from '../../looks/looks.ts';
-import { DEVICE_TOKENS, type DeviceTokens } from '../procedures/copied/device-tokens.copied.ts';
+import { DEVICE_TOKENS, type DeviceTokens } from '../procedures/kit/device-tokens.ts';
 import { resolveEdge, type EdgeRule } from './edges.ts';
 import { ContactShadow, DEPTH_PUSH_GLSL, TAIL_GLSL } from './contact-shadow.ts';
 import { clock, type Clock } from '../../clock/frame.ts';
 import { Ease } from '../../clock/ease.ts';
-import { D_SMALL, easeMove } from '../../ui/tests/copied/motion.copied.js';
+import { D_SMALL, easeMove } from '../../ui/tests/kit/motion.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
 
 export type DeviceTone = 'collar' | 'poly' | 'steel' | 'platinum' | 'latex' | 'nylon' | 'graft' | 'gold' | 'stentWire' | 'stentGlint' | 'glue' | 'ptfe' | 'thread' | 'marker'
   | 'trWedge' | 'trPv' | 'trIvc' | 'trScler' | 'monFree' | 'monWedge' | 'monAlarm'

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildScreen, stableReport, screenText } from '../src/ui/debug/screen/build.ts';
-import { ruleList, ruleFamilies, clashes } from '../src/ui/debug/core/rules.copied.js';
+import { ruleList, ruleFamilies, clashes } from '../src/ui/debug/core/rules.js';
 import { app, dom, card } from './debug-helpers.ts';
 import type { RawLabel } from '../src/ui/debug/screen/raw.ts';
 

@@ -9,10 +9,10 @@ import { hasOrganFront, organFrontZ, organMidZ } from '../src/scene/organs/organ
 import { silhouettes } from '../src/scene/labels/organ-screen.ts';
 import { organAnchor } from '../src/ui/deck/figure-calls.ts';
 import { anchorPoint } from '../src/scene/labels/figure-cards.ts';
-import { ORGAN_ANCHOR_2D } from '../src/scene/labels/figure2d.copied.ts';
+import { ORGAN_ANCHOR_2D } from '../src/scene/labels/figure-targets.ts';
 import { ScopeRing, ringZ, RING_REST } from '../src/scene/disease/scope-ring.ts';
 import { tearAt } from '../src/scene/disease/stream-fit.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 
 const OLD_PLANE = 0.26;
 
@@ -76,7 +76,7 @@ test('the scope ring stands on its varix at the varix\'s depth (the turned figur
 
 test('at rest the scope ring is centred on the placed varix, not on the 2D plate\'s esophagus', async () => {
   const { PLACED_PATH_2D } = await import('../src/scene/anatomy/placed-network.ts');
-  const { RING } = await import('../src/scene/disease/copied/scope-lens-rule.js');
+  const { RING } = await import('../src/scene/disease/kit/scope-lens-rule.js');
   const c = PLACED_PATH_2D['C1a']!;
   const at = c.reduce((b, p) => (Math.abs(p[1] - RING.y) < Math.abs(b[1] - RING.y) ? p : b), c[0]!);
   assert.ok(Math.abs(RING_REST.x - at[0]) < 1e-9 && RING_REST.y === RING.y, 'on the vein at the rule\'s height');

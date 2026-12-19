@@ -5,7 +5,7 @@ import { SEWN_IDS, seamsFor, seamCurvesOf, seamAtA } from '../src/scene/vessels/
 import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { sewnHostIds } from '../src/scene/vessels/shunt-ends.ts';
-import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE } from '../src/scene/figure-frame.ts';
 
 test('every sewn shunt has a seam a few units in from each end, never past the middle of the shunt, with a dash count', () => {
   for (const id of SEWN_IDS) {

@@ -7,7 +7,7 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import { CHASE_TILT, CHASE_KEYS, CHASE_AHEAD_RADII, CHASE_BEHIND_RADII, hvpgChase } from '../src/scene/camera/chase.ts';
 import { AHEAD_RADII, BEHIND_RADII, tipCloseShot } from '../src/ui/deck/cath-shot.ts';
 import { route3d } from '../src/scene/procedures/route3d.ts';
-import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE } from '../src/scene/figure-frame.ts';
 
 test('the keyframes are the mock\'s yaw, pitch and lens 20 (move4-A-camera-values.md), the distances pulled back at Mohammad\'s word (24 Nov, twice)', () => {
   for (const k of CHASE_KEYS) {

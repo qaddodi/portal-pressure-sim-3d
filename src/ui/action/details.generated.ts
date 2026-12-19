@@ -1,4 +1,4 @@
-// First generated from the 2D app (qaddodi/portal-pressure-simulator, src/ui/inspector.js). Kept here since 3 Dec 2026: edit this file directly. Its old script is retired (docs/retired-copy-scripts.md).
+// Edit this file directly: no script makes it any more.
 // The Details face's words: what a vessel, an organ and a compartment say about themselves, as the 2D inspector says them.
 export const WORDS = {
   "change": "Change this vessel from its card on the figure.",

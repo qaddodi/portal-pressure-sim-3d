@@ -4,12 +4,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CAUDATE_FRONT_Z, caudateGeometry, caudateScale } from '../src/scene/organs/caudate.ts';
-import { x2d, x3, y2d, y3 } from '../src/scene/frame2d.ts';
+import { x2d, x3, y2d, y3 } from '../src/scene/figure-frame.ts';
 import { organFrontZ } from '../src/scene/organs/organ-front.ts';
 import { anchorPoint } from '../src/scene/labels/figure-cards.ts';
 import { AlwaysDepth, AlwaysStencilFunc, NotEqualStencilFunc, ReplaceStencilOp, Vector3 } from 'three';
 import { PALETTES } from '../src/scene/palette.ts';
-import { ORGAN_ANCHOR_2D } from '../src/scene/labels/figure2d.copied.ts';
+import { ORGAN_ANCHOR_2D } from '../src/scene/labels/figure-targets.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { CAUDATE_HOST, CAUDATE_VEIN_ID, CAUDATE_WHEN } from '../src/scene/vessels/caudate-veins.ts';
 import { cavaPieceOf, fadeOf, opensIntoCava } from '../src/scene/vessels/fades.ts';

@@ -10,7 +10,7 @@ import { mapToScene, turnScenePt } from '../circuit/map.ts';
 import { mapRamp } from '../circuit/map-layer.ts';
 import { circSkinsOn } from '../circuit/peel.ts';
 import { circuitBounds } from '../circuit/shots.ts';
-import { CIRCUIT_NODES } from '../circuit/data.copied.ts';
+import { CIRCUIT_NODES } from '../circuit/data.ts';
 import { type ResKey, resRatio, RES_KINDS } from '../circuit/res-model.ts';
 import { mapPxPerUnit, circBoostOf } from '../circuit/map.ts';
 import type { CelScene } from '../scene.ts';

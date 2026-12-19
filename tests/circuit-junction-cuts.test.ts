@@ -8,9 +8,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { JUNCTION_ROWS, JUNCTION_PIECES } from '../src/engine/hales/portal/topology.js';
-import { CIRCUIT_D, JUNCTION_CIRCUIT } from '../src/scene/circuit/data.copied.ts';
+import { CIRCUIT_D, JUNCTION_CIRCUIT } from '../src/scene/circuit/data.ts';
 import { CIRCUIT_COURSE_D, MAP_JUNCTIONS, SAME, cornersOf, cutMap, reEnd } from '../src/scene/circuit/junction-cuts.ts';
-import { route } from '../src/scene/circuit/router.copied.js';
+import { route } from '../src/scene/circuit/router.js';
 import { COURSES } from '../src/scene/circuit/course.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { courseOf, cumulative } from '../src/scene/circuit/paths.ts';
@@ -161,7 +161,7 @@ test('nothing but the map\'s own module reads the copied courses: a lane\'s cour
     for (const f of readdirSync(dir)) {
       const p = `${dir}/${f}`;
       if (statSync(p).isDirectory()) { walk(p); continue; }
-      if (!/\.(ts|tsx|js|mjs)$/.test(f) || f === 'data.copied.ts' || f === 'junction-cuts.ts') continue;
+      if (!/\.(ts|tsx|js|mjs)$/.test(f) || f === 'data.ts' || f === 'junction-cuts.ts') continue;
       if (/\bCIRCUIT_D\b/.test(readFileSync(p, 'utf8'))) bad.push(p);
     }
   };

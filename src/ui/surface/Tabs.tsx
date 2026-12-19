@@ -1,7 +1,7 @@
 // The one tab strip of a panel (menu unification, stage 1: reports/menu-unification.md 3.2 "Head"). Treat's words (variant `text`, with a count beside a name) and
 // Tests' instruments (variant `icon`, an icon and a name that steps down by tab-fit.ts) are the same control: role tablist / tab, only the open tab in the tab order
 // (roving tabindex), the arrow keys, Home and End move along it and choose. It wears the class names the lifted 2D stylesheets draw (.instr-tabs, .instr-tab, and the
-// strip's own .treat-tabs or .ws-tabs), so the one gliding chosen piece (seg-glide.copied) finds it and Tests' 1 / 2 slot markers (data-slot) still show.
+// strip's own .treat-tabs or .ws-tabs), so the one gliding chosen piece (seg-glide) finds it and Tests' 1 / 2 slot markers (data-slot) still show.
 import { useLayoutEffect, useRef, type KeyboardEvent, type Ref } from 'react';
 import { I } from '../shell/icons.tsx';
 import { readPlace } from '../layout-snap.ts';

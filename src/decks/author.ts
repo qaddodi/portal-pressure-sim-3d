@@ -14,7 +14,7 @@ import { interactProblems } from './interact.ts';
 import { studyProblems } from './study.ts';
 import { PROCEDURE_PLAYS } from '../scene/procedures/plays.ts';
 import { PRESETS } from '../engine/hales/portal/scenario.js';
-import { cleanEq, unsafeIn } from '../ui/deck/from2d/import-safety.js';
+import { cleanEq, unsafeIn } from '../ui/deck/kit/import-safety.js';
 import { parseLine } from '../ui/text/line.ts';
 import type { CopiedDeck, CopiedSlide } from './hp/types.ts';
 

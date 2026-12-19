@@ -4,7 +4,7 @@ import type { Frame } from '../../charts/scene.ts';
 import type { Palette } from '../../charts/palette.ts';
 import { SampleFeed } from '../feed.ts';
 import { DopplerModel, dopplerChartName } from './model.ts';
-import { PAD_L, PAD_R } from './copied/doppler-tables.copied.js';
+import { PAD_L, PAD_R } from './kit/doppler-tables.js';
 import { notesOf, samplesOf, type DopNote, type NotesDeck } from '../../charts/baked/notes.ts';
 import { PRINT_DPR } from './print-gl.ts';
 import { copiedOf } from '../../../decks/hp/copied-of.ts';

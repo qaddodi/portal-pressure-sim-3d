@@ -8,7 +8,7 @@ import { PresenceTracks } from '../vessels/presence-track.ts';
 import { caudateShownFor, CAUDATE_VEIN_ID, CAUDATE_WHEN } from '../vessels/caudate-veins.ts';
 import { BRIDGE_VEIN_ID, BRIDGE_WHEN, setBridgeLive } from '../vessels/bridge-vein.ts';
 import { DIVIDED, divideOf, stumpOf, fitStump, PV_START } from '../vessels/divide.ts';
-import { UNITS_PER_SCENE } from '../frame2d.ts';
+import { UNITS_PER_SCENE } from '../figure-frame.ts';
 import { SEWN_IDS, seamsFor } from '../vessels/seams.ts';
 import { VesselObject } from '../vessels/vessel-object.ts';
 import { IVC_EDGES } from '../anatomy/source.ts';

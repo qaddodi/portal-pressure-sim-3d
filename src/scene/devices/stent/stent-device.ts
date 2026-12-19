@@ -8,7 +8,7 @@ import type { Palette } from '../../palette.ts';
 import { NETWORK_BY_ID, radiusOf, widthPx } from '../../vessels/network.ts';
 import { vesselFit, type VesselFit } from './fit.ts';
 import type { VesselObject } from '../../vessels/vessel-object.ts';
-import { UNITS_PER_SCENE } from '../../frame2d.ts';
+import { UNITS_PER_SCENE } from '../../figure-frame.ts';
 import { DeviceObject } from '../device-object.ts';
 import { stentGraftEdge, stentGoldEdge, stentWireEdge } from './stent-look.ts';
 import { DEVICE_SIDES, WIRE_SIDES, mergeTubes, mergeTubesSteps } from '../tube-rings.ts';

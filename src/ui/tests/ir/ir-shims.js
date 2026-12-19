@@ -1,6 +1,6 @@
 // What the 2D files copied into ir/copied/ import from util.js, charts.js, trace-gl.js and store.js, in this app's terms. Hand-written; the copies name only what is here.
 import { fmt as chartFmt } from '../../charts/fmt.ts';
-import { TOKENS } from '../../charts/looks2d/theme-tokens.js';
+import { TOKENS } from '../../charts/kit/theme-tokens.js';
 import { PAPER_INK } from '../../charts/paper-ink.ts';
 import { latest } from '../../../engine/store.ts';
 import { readFrame } from '../slide/reads.ts';

@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { READS, markAt, specOf } from '../src/scene/procedures/copied/proc-anim.js';
+import { READS, markAt, specOf } from '../src/scene/procedures/kit/proc-anim.js';
 import { cardsOf } from '../src/scene/labels/proc-cards.ts';
 import type { ProcCards } from '../src/scene/labels/store.ts';
 import { talkCardOptions } from '../src/ui/deck/procs-link.ts';

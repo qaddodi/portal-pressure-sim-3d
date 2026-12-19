@@ -60,7 +60,6 @@
 .pz-data .pz-tile { background: color-mix(in srgb, var(--white) 78%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent); }
 :root[data-theme="soft"] .pz-data .pz-tile { background: var(--tile-bg); box-shadow: inset 0 0 0 1px var(--tile-edge); }
 :root[data-theme="dark"] .pz-data .pz-tile { background: color-mix(in srgb, var(--black) 30%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 7%, transparent); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="soft"]) .pz-data .pz-tile { background: color-mix(in srgb, var(--black) 30%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 7%, transparent); } }
 /* (No soft cloud behind the teaching words: the 10 px page-colour halo is gone, owner ruling Q13, 3 Dec, docs/approved/unasked-glows.md. The card's glass keeps them legible.) */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .pz-data.pz-data { background: var(--glass-tint); } }
 @media (prefers-reduced-transparency: reduce) { .pz-data.pz-data { background: color-mix(in srgb, var(--surface) 96%, transparent); } .pz-data.pz-data { background: var(--surface-2); } .pz-data .pz-tile { background: var(--surface); } }
@@ -136,7 +135,6 @@
 .pz-shade.stack, .pz.stack .pz-panel { --pz-tabf: min(calc(12px * var(--ts, 1)), max(12px, calc((100vw - 32px) / 18.5))); }
 .pz-shade.low { --pz-tabf: min(calc(12px * var(--ts, 1)), max(12px, calc((var(--pz-cw) - 16px) / 18.2))); }
 :root[data-theme="dark"] :is(.pz-shade, .pz-panel) { --pz-tab-bg: rgb(var(--black-rgb) / .26); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="soft"]) :is(.pz-shade, .pz-panel) { --pz-tab-bg: rgb(var(--black-rgb) / .26); } }
 /* (A laptop or tablet card with a tab: half a tab's height of air between the tab strip and the title, presenter.js layout toggles pz-tabgap.) */
 /* (The tab gap is part of the card's cap, not overflow: the cap grows by the gap so the words keep their room and never shrink for it.) */
 .pz-tabname { position: absolute; top: 0; right: 0; z-index: 1; height: var(--pz-tabh); display: flex; align-items: center; padding: 0 calc(var(--pz-tabh) * .55 - .05em) 0 calc(var(--pz-tabh) * .55); border-radius: 0 var(--pz-tab-ro, 0px) 0 calc(var(--pz-tabh) * .5); background: var(--pz-tab-bg); font: var(--caps-w) var(--pz-tabf)/1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; white-space: nowrap; color: var(--text-2); pointer-events: none; user-select: none; }
@@ -512,7 +510,7 @@ html.thumb-ui .pz-int-go { align-self: stretch; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table table { font-size: var(--s-body); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table tr { display: grid; grid-template-columns: minmax(7.5rem, 1.8fr) repeat(var(--nc, 7), minmax(0, 1fr)) var(--asc-w, 0px); align-items: center; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td[colspan="2"] { grid-column: span 2; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead th.num { padding-inline: 2px; font-size: var(--t-cap); letter-spacing: var(--ls-tight); }   /* (12 px: where a column is too narrow for the word the heads wrap, slant or stagger, css3d-over-2d.css) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead th.num { padding-inline: 2px; font-size: var(--t-cap); letter-spacing: var(--ls-tight); }   /* (12 px: where a column is too narrow for the word the heads wrap, slant or stagger, base-overrides.css) */
 
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table tbody th[scope="row"] { padding-right: 8px !important; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead { position: sticky; top: -16px; z-index: 2; }   /* (the card's padding: the heads stick to its top edge) */

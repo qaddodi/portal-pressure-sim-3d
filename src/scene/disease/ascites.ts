@@ -10,7 +10,7 @@
 import { ORDER } from '../compositor.ts';
 import { D_SMALL } from '../../shared/motion.ts';
 import { BufferGeometry, DataTexture, FloatType, FrontSide, BackSide, Group, Matrix4, Mesh, NearestFilter, RedFormat, ShaderMaterial, Vector2, Vector3, type Raycaster } from 'three';
-import { fluidBase, fluidLevel, poolFade } from './copied/fluid-step.js';
+import { fluidBase, fluidLevel, poolFade } from './kit/fluid-step.js';
 import { HULL, HullLayout, hullHit, hullThickness } from './ascites-hull.ts';
 import { HULL_FS, HULL_VS } from './ascites-hull-glsl.ts';
 import { EDGE_STEPS, FLUID_COLS, NO_LIVER, liverCut, liverEdgeTable, liverScaleOf, meshEdgeSteps } from './liver-edge.ts';

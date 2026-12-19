@@ -2,8 +2,8 @@
 // One reading rule, pure but for the stores it is handed (tests/labels-stent.test.ts judges it with a frame and a few flags).
 import { EDGES, stentReadsOf } from '../../engine/hales/portal/topology.js';
 import { stentOpen } from '../../engine/hales/portal/stent-ease.js';
-import { stentFacts } from '../procedures/copied/stent-waist.js';
-import { dopplerVel, judgeFlow, velNormal, velPos } from '../lenses/vel-normal.copied.js';
+import { stentFacts } from '../procedures/kit/stent-waist.js';
+import { dopplerVel, judgeFlow, velNormal, velPos } from '../lenses/vel-normal.js';
 import { samplerFor } from '../lenses/model.ts';
 import { latest, patient, shownParams } from '../../engine/index.ts';
 import { useProbes } from '../devices/probes/state.ts';

@@ -3,7 +3,7 @@
 //   src/ui/settings/advanced.generated.ts   the four sections of chart.js advanced() in its order, each control of inspector.js CONTROLS it lists (label, range, step,
 //                                           default, normal band, the ⓘ text, the 2D format function's own source, and where in the params its setter writes), and the
 //                                           three action buttons with the engine action each sends
-//   tests/fixtures/advanced-2d.json         for the slice patient: the 2D engine's readings after each control is put to each end of its range (a switch: flipped),
+//   tests/fixtures/advanced-baseline.json         for the slice patient: the 2D engine's readings after each control is put to each end of its range (a switch: flipped),
 //                                           and what the 2D format prints at sample values
 // Usage: node scripts/gen-advanced.mjs --from <2D checkout>
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -113,6 +113,6 @@ cases.forEach((k, i) => { k.readings = answers[i]; });
 const formats = {};
 for (const id of ids) { const c = CONTROLS[id]; if (c.type === 'slider') formats[id] = [c.min, c.def, (c.min + c.max) / 2, c.max, c.min + c.step].map((v) => [v, c.format(v)]); }
 mkdirSync(resolve(root, 'tests/fixtures'), { recursive: true });
-writeFileSync(resolve(root, 'tests/fixtures/advanced-2d.json'), `${JSON.stringify({ preset: 'csph', base, cases, formats })}\n`);
+writeFileSync(resolve(root, 'tests/fixtures/advanced-baseline.json'), `${JSON.stringify({ preset: 'csph', base, cases, formats })}\n`);
 console.log(`advanced: ${ids.length} controls in ${sections.length} sections, ${acts.length} buttons, ${cases.length} engine cases`);
 process.exit(0);

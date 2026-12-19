@@ -5,7 +5,7 @@
 // has faded to nothing before the catheter moves: in the Tests and Measure runs (no keep) and a talk slide's (keep), with Reduce Motion on or off (the cards' fade is one length).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { READS, specOf, procFrame } from '../src/scene/procedures/copied/proc-anim.js';
+import { READS, specOf, procFrame } from '../src/scene/procedures/kit/proc-anim.js';
 import { CATHETER_READS, CLEAR_LEAD_MS, catheterMoving, runCards } from '../src/scene/labels/proc-cards.ts';
 import { useLabels } from '../src/scene/labels/store.ts';
 import { talkCardOptions } from '../src/ui/deck/procs-link.ts';

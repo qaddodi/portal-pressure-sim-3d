@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deviceClass, typeFor, checkTypeScale, type DeviceClass, type Rect } from '../src/ui/layout/device.ts';
 import { planLayout, largestFreeRect, widthOf, stepsFor, barOf, footReserve, PILL_W, BAR_H_PHONE, PILL_CORNER, type Need } from '../src/ui/layout/plan.ts';
-import { pairGap, margin, shufCol, SHUF, layoutOf, isSideways, sideColW, WIDE_EDGE } from '../src/ui/layout/rules2d.ts';
+import { pairGap, margin, shufCol, SHUF, layoutOf, isSideways, sideColW, WIDE_EDGE } from '../src/ui/layout/card-rules.ts';
 
 const SCREENS: Record<string, { vp: { w: number; h: number; safe: { top: number; right: number; bottom: number; left: number } }; device: DeviceClass }> = {
   mac: { vp: { w: 1280, h: 800, safe: { top: 0, right: 0, bottom: 0, left: 0 } }, device: 'desktop' },

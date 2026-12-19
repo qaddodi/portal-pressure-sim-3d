@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
 import { scopeWay, glueScopeWay, scopeZ, wayShift } from '../src/scene/devices/probes/scope.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 import { budgets } from './budgets.ts';
 
 const file = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));

@@ -5,9 +5,9 @@
 //   the lobule's edge, 0 at the central vein), 'cv' the central vein, 'art' the arteriole's twig (one tone, the lens does not colour it: a junction skin that joins a twig to its sinusoid
 //   blends from it).
 import { DELTA_RANGE, DROP_MAX, HEAT_MAX, MPS_TO_LPM, type LensId, firstPassColours, flowPos, originColours, oxygenPos, samplerFor } from '../lenses/model.ts';
-import { LENS_SHARED, LENS_TOKENS } from '../lenses/tokens.copied.ts';
+import { LENS_SHARED, LENS_TOKENS } from '../lenses/tokens.ts';
 import { delta3, fromOklab, hexToRgb01, toOklab, type Rgb } from '../lenses/oklab.ts';
-import { velPos } from '../lenses/vel-normal.copied.js';
+import { velPos } from '../lenses/vel-normal.js';
 import { NODES } from '../../engine/hales/portal/topology.js';
 import { bedOfSeg } from './flow-dir.ts';
 import { STREAM_FLOOR, STREAM_SOFT_EDGE } from '../lenses/stream-melt.ts';

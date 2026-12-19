@@ -1,7 +1,7 @@
 # The Circuit view and the Anatomy-Circuit morph (B7)
 
 Source of truth is the 2D app (`qaddodi/portal-pressure-simulator`, `claude/settings-topbar-icon-flvft1`). Its numbers are copied by script
-(`node scripts/copy-b7-data.mjs --from <2d repo> [--check]` writes `src/scene/circuit/data.copied.ts`); nothing in there is retyped.
+(`node scripts/copy-b7-data.mjs --from <2d repo> [--check]` writes `src/scene/circuit/data.ts`); nothing in there is retyped.
 
 ## Where the map cuts its veins (27 Nov, `junction-cuts.ts`)
 A vein that something joins part-way along is one vein on the map: its whole course (the copy's pieces of it, joined) is cut at each junction of the engine's table (`topology.js JUNCTION_ROWS`, `JUNCTION_PIECES`), in the table's order, and every collateral, shunt and tributary end is carried to its junction.
@@ -37,7 +37,7 @@ The map's own shares differ from the table's (`MAP_JUNCTIONS` has both: `share`,
 - **Branch trees, CAUD lane, custom shunts** (`tubes.ts`, `CircuitTubes`): real vessel tubes laid along their map course, with the body course set equal to the map course, so the
   quarter turn carries them and they show only with the map's ramp (never in the body). 24 tree branches (`CIRCUIT_TREES`, a share `k` of the parent's caliber, least 1.2 units wide) follow
   their parent's presence; the CAUD lane shows while `sceneApi.setCaudatePin(true)`; an open custom shunt (patient `customShunts`, frame D > 0) is routed once by the copied 2D router
-  (`router.copied.js`, A* on a grid, 45 degree runs), kept while open, and drawn as a tube. The body does not draw custom shunts (that is B5's).
+  (`router.js`, A* on a grid, 45 degree runs), kept while open, and drawn as a tube. The body does not draw custom shunts (that is B5's).
 - **Resistors** (`res-model.ts` numbers, `resistors.ts` drawing): the 2D model (ratio to the healthy liver, lobes in parallel, width 2.5 to 13 px by log2, ok/caution/danger heat, six-tooth zigzag,
   black outline, veil). Screen-space ribbons on the map layer, fading with it. `sceneApi.setResistors(['rLiver','rColl','rGut'])` chooses which show.
 - **Captions** (`captions.ts` builds, `CircuitCaptions.tsx` places and writes): zone titles, station names with readings (priority, compact on a phone, the liver's inner stations only when zoomed

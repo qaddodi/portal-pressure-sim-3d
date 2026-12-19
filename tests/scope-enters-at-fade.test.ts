@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { EndoScope, scopeEntryD, scopeWay, glueScopeWay, retroScopeWay, topFadeU } from '../src/scene/devices/probes/scope.ts';
-import { esoFadeAt, y2d } from '../src/scene/frame2d.ts';
+import { esoFadeAt, y2d } from '../src/scene/figure-frame.ts';
 
 const DT = 16, TOL = 0.06;
 type Ask = { on: boolean; mode: 'scope' | 'eus' | 'glue'; site?: 'eso' | 'gas'; place?: boolean; station?: 'pv' | 'hv' };

@@ -1,6 +1,6 @@
 // The sheet ladder's role sizes (docs/approved/type.md), one table: each role grows in a straight line from its phone size at a 390 px short side to its Mac size at 900 px
 // (390 + 510), and holds outside that. tokens.css (--t-cap to --t-title) and global.css (--t-name) write the same clamps for the stylesheets; tests/type-roles.test.ts reads
-// both sheets and fails when one of them, or the figure labels' fluid span (names.copied.ts FLUID_FROM, FLUID_SPAN), says another number (4 Dec review T-11).
+// both sheets and fails when one of them, or the figure labels' fluid span (names.ts FLUID_FROM, FLUID_SPAN), says another number (4 Dec review T-11).
 export const ROLE_FROM = 390, ROLE_SPAN = 510;
 
 export type TypeRole = 'cap' | 'lab' | 'body' | 'name' | 'val' | 'big' | 'title';

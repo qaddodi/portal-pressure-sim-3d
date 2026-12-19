@@ -24,7 +24,7 @@ import { GL_FILES, allPrograms } from '../src/debug/gl-registry.ts';
 import { type Program } from '../src/debug/gl-programs.ts';
 import { glslFiles } from '../scripts/gl-scan.mjs';
 
-export const FIBRO = resolve('src', 'ui', 'tests', 'fibro', 'copied', 'fibro-gl.copied.js');
+export const FIBRO = resolve('src', 'ui', 'tests', 'fibro', 'kit', 'fibro-gl.js');
 
 export interface Loaded { programs: Program[]; scene: CelScene; auto: Record<string, Record<string, unknown>>; fibro: string; donors: ShaderMaterial[] }
 

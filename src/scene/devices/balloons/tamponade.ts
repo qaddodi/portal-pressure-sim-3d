@@ -11,14 +11,14 @@
 import { Group, Vector3 } from 'three';
 import type { CelShared } from '../../materials/cel.ts';
 import type { Palette } from '../../palette.ts';
-import { UNITS_PER_SCENE } from '../../frame2d.ts';
+import { UNITS_PER_SCENE } from '../../figure-frame.ts';
 import { DeviceObject } from '../device-object.ts';
 import { DEVICE_SIDES, WIRE_SIDES, allocTube, makeRings, type Ring, writeRings } from '../tube-rings.ts';
-import { BALLOON, BALLOON_MS, balloonShape, esoAt } from '../../procedures/copied/balloon-eso.js';
-import { arcAtY, pullArrow } from '../../procedures/copied/balloon-gas.js';
+import { BALLOON, BALLOON_MS, balloonShape, esoAt } from '../../procedures/kit/balloon-eso.js';
+import { arcAtY, pullArrow } from '../../procedures/kit/balloon-gas.js';
 import { type TubeLine, gasRings, gasSeat, lineScene, lineTip, scenePoint, stepTubeLine, tamponadePhase, tubeEnds } from './tamponade-path.ts';
 import { clock } from '../../../clock/frame.ts';
-import { easeMove } from '../../procedures/copied/ease.js';
+import { easeMove } from '../../procedures/kit/ease.js';
 
 const U = UNITS_PER_SCENE;
 const PULL_N = 5;

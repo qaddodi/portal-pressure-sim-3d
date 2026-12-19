@@ -8,7 +8,7 @@ import { AlwaysStencilFunc, BackSide, KeepStencilOp, NotEqualStencilFunc, Replac
 import { PICK_OF } from './pick.ts';
 import { organDisplacement } from '../bounds.ts';
 import { ORGAN_FS, ORGAN_INK_VS, ORGAN_VS } from './organ-shader.ts';
-import type { OrganTones2D } from '../../looks/organ-tones.copied.ts';
+import type { OrganTones2D } from '../../looks/organ-tones.ts';
 import { LOD_BY_SIZE, LOD_IDS, LOD_TOGETHER, ORGAN_MESHES, bakedOrgans, onOrganLod } from './meshes.ts';
 import { OrganLod, levelFor, seenFrom, shellOf, stateOf, sameKind } from './lod.ts';
 import { prepareOrgans } from './prepare.ts';
@@ -20,8 +20,8 @@ import { ORGAN_VEIL_U } from '../organ-veil/uniforms.ts';
 import { FOCUS_REVEAL_U } from '../focus-reveal/uniforms.ts';
 import { FOCI, type FocusRule } from '../focus-reveal/config.ts';
 import { revealPassOf } from '../focus-reveal/glsl.ts';
-import { LIVER_PIVOT, LENS_GREY } from '../disease/copied/anatomy-b4.ts';
-import { liverShrink, liverSurface } from '../disease/copied/liver-morph.js';
+import { LIVER_PIVOT, LENS_GREY } from '../disease/kit/anatomy-b4.ts';
+import { liverShrink, liverSurface } from '../disease/kit/liver-morph.js';
 import { Eased, LiverFollow } from '../disease/follow.ts';
 import { type BodyTargets, SPLENIC_GHOST, poolFill } from '../disease/targets.ts';
 import { PLAIN, type OrganState, organColour, organInk, mix, rgbOf, setLiverTint, type RGB } from './organ-look.ts';
@@ -30,7 +30,7 @@ import { RIPPLE_HZ, RUN_POINTS, poolFadeBox, poolUniforms } from './pool-level.t
 import { LiverShape, ownLiverGeometry } from './liver-shape.ts';
 import { computeVertexNormals } from './vertex-normals.ts';
 import { LiverBake, celLook, rawNormalShare, shadeNow, TONE, TEX_H, TEX_PH, TEX_PW, TEX_W, TEX_X0, TEX_Y0 } from './liver-texture.ts';
-import { x2d, x3, y2d, y3 } from '../frame2d.ts';
+import { x2d, x3, y2d, y3 } from '../figure-frame.ts';
 import { OrganArt } from './organ-art.ts';
 import { caudateAnchor3, caudateGeometry, caudateScale } from './caudate.ts';
 import { mapX, mapY, planeMap, unmapBox, unmapX, unmapY } from './placed-map.ts';

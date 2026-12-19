@@ -6,11 +6,11 @@ import { tessellate } from '../src/ui/charts/geometry.ts';
 import { scopeFrame } from '../src/ui/tests/endo/frame.ts';
 import { bleedShapes } from '../src/ui/tests/endo/bleed.ts';
 import { useScope } from '../src/ui/tests/endo/scope-state.ts';
-import { ENDO_WORDS } from '../src/ui/tests/copied/endo-words.copied.js';
+import { ENDO_WORDS } from '../src/ui/tests/kit/endo-words.js';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { BUILT_PANES } from '../src/ui/tests/panes.ts';
 import { readingsOf, scopeOptions } from '../src/ui/tests/endo/readings.ts';
-import { SCOPE_TOKENS } from '../src/ui/tests/copied/scope-tokens.copied.js';
+import { SCOPE_TOKENS } from '../src/ui/tests/kit/scope-tokens.js';
 import { parseColour } from '../src/ui/charts/colour.ts';
 
 const base: ScopeIn = { d: 6, ratio: 0.8, bands: 0, snap: false };

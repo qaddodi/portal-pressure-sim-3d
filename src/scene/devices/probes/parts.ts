@@ -4,7 +4,7 @@ import { Color, Vector3, type BufferGeometry } from 'three';
 import { rawColor, type CelShared } from '../../materials/cel.ts';
 import type { Palette } from '../../palette.ts';
 import { PALETTES, type LookId } from '../../palette.ts';
-import { DEVICE_TOKENS, type DeviceTokens } from '../../procedures/copied/device-tokens.copied.ts';
+import { DEVICE_TOKENS, type DeviceTokens } from '../../procedures/kit/device-tokens.ts';
 import { DeviceObject, type DeviceOptions, type DeviceTone } from '../device-object.ts';
 import type { EdgeRule } from '../edges.ts';
 import { DEVICE_SIDES, allocTube, makeRings, writeRings, type Ring } from '../tube-rings.ts';

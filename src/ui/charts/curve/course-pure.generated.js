@@ -1,6 +1,5 @@
-// Copied from the 2D app's src/ui/tool-course.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // @ts-nocheck (the 2D app's own code, kept as it is: the drawing half is src/ui/charts/curve/frame.ts and course-frame.ts)
-import { TILE, RATE } from '../../deck/from2d/table-marks.js';
+import { TILE, RATE } from '../../deck/kit/table-marks.js';
 import { lineMeta, cutsOf, fmtTick, placeWord } from './curve-pure.generated.js';
 import { measure } from '../measure.ts';
 const CO_MIN = 12;   // (px on the screen: the smallest the chart's words are drawn)

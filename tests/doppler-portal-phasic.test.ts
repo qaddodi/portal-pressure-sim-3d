@@ -7,10 +7,10 @@ import * as host from '../src/engine/hales/host/worker-core.js';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
 import { Engine } from '../src/engine/hales/portal/engine.js';
 import { PORTAL_PHASIC_PI } from '../src/ui/tests/doppler/phasic-cut.js';
-import { pulsatility } from '../src/ui/tests/copied/doppler-marks.copied.js';
-import { TIPS_DOPPLER } from '../src/decks/rw/copied/tips-doppler.ts';
+import { pulsatility } from '../src/ui/tests/kit/doppler-marks.js';
+import { TIPS_DOPPLER } from '../src/decks/rw/kit/tips-doppler.ts';
 
-const reading = readFileSync(new URL('../src/ui/tests/doppler/copied/doppler-reading.copied.js', import.meta.url), 'utf8');
+const reading = readFileSync(new URL('../src/ui/tests/doppler/kit/doppler-reading.js', import.meta.url), 'utf8');
 const slide = (id: string) => (TIPS_DOPPLER.slides as readonly Record<string, any>[]).find((s) => s.id === id)!;
 
 const atBedside = (host as unknown as { atBedside(e: unknown): void }).atBedside;

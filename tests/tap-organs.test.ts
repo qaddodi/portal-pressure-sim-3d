@@ -7,7 +7,7 @@ import { Raycaster, Vector3 } from 'three';
 import { organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { LIVER_SPLIT_X, PICK_OF, lobeAt, organHit } from '../src/scene/organs/pick.ts';
-import { x2d, x3, y3 } from '../src/scene/frame2d.ts';
+import { x2d, x3, y3 } from '../src/scene/figure-frame.ts';
 import { useTests } from '../src/ui/tests/store.ts';
 import { selectStructure, useSelection, holdScenePicks } from '../src/ui/action/selection.ts';
 import { tapSelect } from '../src/ui/action/tap-select.ts';

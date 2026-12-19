@@ -11,7 +11,7 @@ import { INSTRUMENT_TOOLS } from '../src/decks/charts.ts';
 import { INSTRUMENTS, planOf } from '../src/ui/talk/instruments.ts';
 import { paneOf } from '../src/ui/talk/pane-load.ts';
 import { TITLE } from '../src/ui/talk/tool-titles.generated.js';
-import { ENDO_WORDS } from '../src/ui/tests/copied/endo-words.copied.js';
+import { ENDO_WORDS } from '../src/ui/tests/kit/endo-words.js';
 
 const root = new URL('..', import.meta.url).pathname;
 function walk(dir: string, out: string[] = []): string[] {
@@ -44,7 +44,7 @@ test('no slide or title opens it: the wall is not an instrument a deck can name'
   // every deck, every slide: no tool of kind 'wall'
   const { AG_IDS, loadAgDeck } = await import('../src/decks/ag/index.ts');
   const { HP_IDS, loadHpDeck } = await import('../src/decks/hp/index.ts');
-  const { RW_IDS } = await import('../src/decks/rw/copied/index.ts');
+  const { RW_IDS } = await import('../src/decks/rw/kit/index.ts');
   const { loadSource } = await import('../src/decks/source.ts');
   const kinds: [string, unknown][] = [];
   for (const id of AG_IDS) for (const s of (await loadAgDeck(id)).slides) kinds.push([`${id}/${s.id}`, (s.tool as { kind?: unknown } | undefined)?.kind]);

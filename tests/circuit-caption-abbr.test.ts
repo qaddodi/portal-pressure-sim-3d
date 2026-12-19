@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { abbrOf } from '../src/scene/circuit/captions.ts';
-import { CIRCUIT_LABELS } from '../src/scene/circuit/data.copied.ts';
-import { LABEL_NAMES } from '../src/scene/labels/names.copied.ts';
+import { CIRCUIT_LABELS } from '../src/scene/circuit/data.ts';
+import { LABEL_NAMES } from '../src/scene/labels/names.ts';
 
 test('no station of the circuit is shortened to the name another station carries', () => {
   const names = LABEL_NAMES.SHORT as Record<string, string>;

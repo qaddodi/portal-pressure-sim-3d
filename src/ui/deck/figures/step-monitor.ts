@@ -1,6 +1,6 @@
 // A procedure step's monitor as the notes print it in a panel of its figure group (figures/proc-steps.ts, notes-charts.ts stepCharts): pure, for node.
-import { HVPG_TEXT } from '../../tests/ir/copied/monitor.copied.js';
-import { SCRIPT_IDS, scriptById } from '../../tests/ir/copied/reading-scripts.copied.js';
+import { HVPG_TEXT } from '../../tests/ir/kit/monitor.js';
+import { SCRIPT_IDS, scriptById } from '../../tests/ir/kit/reading-scripts.js';
 import { PANEL_MIN_SHARE, sheetBox } from '../notes-pages.ts';
 import { roomOf } from '../notes-wrap.ts';
 

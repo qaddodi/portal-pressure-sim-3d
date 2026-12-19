@@ -2,7 +2,7 @@
 // The slide now labels the two hepatic veins the fork shows and the IVC (his coordinator's call: name both). Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DECK } from '../src/decks/hp/data/hvpg.copied.ts';
+import { DECK } from '../src/decks/hp/data/hvpg.ts';
 import { stationDot } from '../src/decks/hp/cams.ts';
 
 test('HVPG 15 Budd–Chiari names the hepatic veins and the IVC its words name, each a station the figure has', () => {

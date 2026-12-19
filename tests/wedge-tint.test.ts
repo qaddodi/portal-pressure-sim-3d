@@ -11,7 +11,7 @@ import { centrelineOf } from '../src/scene/vessels/centreline.ts';
 // 21 Nov, Mohammad: "the tubes filled, the join did NOT fill, then it filled all of a sudden". Root cause: the amber was computed per tube (a front in each tube's own u, forks on a clock of their own) and the skins carried none, so
 // nothing tied one vessel's front to its neighbour's. It is now ONE field: the route distance from the balloon's distal edge, a line d0 + slope u on every tube, blended by the skins from their arms' seams, against ONE front.
 import { Vector3 } from 'three';
-import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE } from '../src/scene/figure-frame.ts';
 import { setSmoothJoins } from '../src/scene/vessels/join-mode.ts';
 import { wedgeCover } from '../src/scene/vessels/wedge-glsl.ts';
 

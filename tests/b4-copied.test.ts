@@ -1,17 +1,17 @@
-// The copied 2D modules answer exactly what the 2D app's own do (tests/fixtures/b4-2d.json, written by the retired copy script from the 2D source).
+// The copied 2D modules answer exactly what the 2D app's own do (tests/fixtures/b4-baseline.json, written by the retired copy script from the 2D source).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { liverField, liverShrink, liverSurface } from '../src/scene/disease/copied/liver-morph.js';
-import { fluidLevel, fluidTarget, poolFade } from '../src/scene/disease/copied/fluid-step.js';
-import { easeTo, fluidSpring } from '../src/scene/disease/copied/organ-ease.js';
-import { clotRadius, clotSide, clotSpan, hashSeed } from '../src/scene/disease/copied/clot-shape.js';
-import { cavGrow, cavOffset } from '../src/scene/disease/copied/cavernoma-strand.js';
-import { varixSize } from '../src/scene/disease/copied/varix-look.js';
-import { varixBead } from '../src/scene/vessels/varix-bead.copied.js';
-import { CAV_CHANNELS, LENS_GREY } from '../src/scene/disease/copied/anatomy-b4.ts';
+import { liverField, liverShrink, liverSurface } from '../src/scene/disease/kit/liver-morph.js';
+import { fluidLevel, fluidTarget, poolFade } from '../src/scene/disease/kit/fluid-step.js';
+import { easeTo, fluidSpring } from '../src/scene/disease/kit/organ-ease.js';
+import { clotRadius, clotSide, clotSpan, hashSeed } from '../src/scene/disease/kit/clot-shape.js';
+import { cavGrow, cavOffset } from '../src/scene/disease/kit/cavernoma-strand.js';
+import { varixSize } from '../src/scene/disease/kit/varix-look.js';
+import { varixBead } from '../src/scene/vessels/varix-bead.js';
+import { CAV_CHANNELS, LENS_GREY } from '../src/scene/disease/kit/anatomy-b4.ts';
 
-const fx = JSON.parse(readFileSync(new URL('./fixtures/b4-2d.json', import.meta.url), 'utf8'));
+const fx = JSON.parse(readFileSync(new URL('./fixtures/b4-baseline.json', import.meta.url), 'utf8'));
 const near = (a: number, b: number, what: string) => assert.ok(Math.abs(a - b) < 1e-9, `${what}: ${a} vs ${b}`);
 
 test('the liver: shrink, surface and the displacement field are the 2D figure\'s', () => {

@@ -23,7 +23,7 @@ void main() {
   c.xy += vP * 2.0 / uRes * c.w;
   gl_Position = c;
 }`;
-import { UNITS_PER_SCENE as U } from '../frame2d.ts';
+import { UNITS_PER_SCENE as U } from '../figure-frame.ts';
 import { rawColor } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
 import { NETWORK } from '../vessels/network.ts';

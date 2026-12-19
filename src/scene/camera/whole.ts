@@ -2,8 +2,8 @@
 // (Mohammad, 25 Nov, iPhone: "when there is ascites the bottom fit should move so it includes the tip of the ascites on bottom"). The water is laid by ascites.ts from the cavity's outline
 // (ascites-cavity.ts, 2D units) under its surface, every vertex slid along the rest camera's ray onto that outline head-on, so its outline in the belly's plane is what the screen shows.
 import type { Box3 } from '../anatomy/source.ts';
-import { x3, y3 } from '../frame2d.ts';
-import { poolFade, fluidLevel, fluidBase } from '../disease/copied/fluid-step.js';
+import { x3, y3 } from '../figure-frame.ts';
+import { poolFade, fluidLevel, fluidBase } from '../disease/kit/fluid-step.js';
 import { bulgeStep, polyOf } from '../disease/ascites-pool.ts';
 import { HULL } from '../disease/ascites-hull.ts';
 import { SHOTS, torsoHalf, wholeFigureWith, type Shot } from './shots.ts';

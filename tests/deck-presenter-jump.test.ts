@@ -6,7 +6,7 @@ import { jumpGroups, viewsOf } from '../src/ui/deck/presenter-views.ts';
 import { builtinDeck } from '../src/decks/registry.ts';
 import { clickerKey } from '../src/ui/deck/clicker.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
-import { keepAwake, awakeState } from '../src/ui/deck/from2d/wake-lock.js';
+import { keepAwake, awakeState } from '../src/ui/deck/kit/wake-lock.js';
 
 test('the slide list groups the stops under their kicker, a new group wherever the kicker changes, every stop once and in order', () => {
   const g = jumpGroups([{ kicker: '' }, { kicker: 'A' }, { kicker: 'A' }, { kicker: 'B' }, { kicker: 'A' }, { kicker: '' }]);
@@ -38,7 +38,7 @@ test('the list and the black screen use the 2D app\'s classes, so its lifted sty
 
 test('the notes window keeps its screen awake with the 2D wake-lock (asked again when the page returns), not a copy of it', () => {
   const src = readFileSync('src/ui/deck/presenter-window.ts', 'utf8');
-  assert.match(src, /from '\.\/from2d\/wake-lock\.js'/);
+  assert.match(src, /from '\.\/kit\/wake-lock\.js'/);
   assert.ok(!/wakeLock\.request/.test(src));
   keepAwake(false);   // (no browser here: nothing is held, nothing throws)
   assert.equal(awakeState().held, false);

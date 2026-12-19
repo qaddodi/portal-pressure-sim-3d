@@ -53,7 +53,7 @@ test('a chart takes no room until the words are measured (the data card\'s cap i
 });
 
 test('the six ladders have one gap between boxes', () => {
-  const css = rd('src/ui/css3d-over-2d.css');
+  const css = rd('src/ui/base-overrides.css');
   assert.match(css, /\.pz-panel\.fill \{ --pz-grid-gap: clamp\(8px, calc\(1\.2 \* var\(--pzh\)\), 16px\); gap: var\(--pz-grid-gap\); \}/);
   assert.match(css, /\.pz-panel\.fill \.pz-grid \{ gap: var\(--pz-grid-gap\); \}/);
 });

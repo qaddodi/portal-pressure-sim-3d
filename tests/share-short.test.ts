@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { shareUrl, readShare, sharedParams, sharePayload, shortPayload, paramsDiff, applyDiff, FIGURE_BASE, MAX_SHARE_CHARS, type ShareNow } from '../src/ui/shell/share.ts';
-import { encodeShare, parseShare } from '../src/ui/deck/from2d/share-link.js';
+import { encodeShare, parseShare } from '../src/ui/deck/kit/share-link.js';
 import { PRESETS, defaultParams, sanitizeParamsReport } from '../src/engine/hales/portal/scenario.js';
 import { FIGURE_FLAGS } from '../src/ui/debug/packet/state.ts';
 import { FIGURE_DEFAULTS } from '../src/ui/shell/store.ts';

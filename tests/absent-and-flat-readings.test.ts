@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { absentWord } from '../src/ui/cuts.ts';
-import { tileVal } from '../src/ui/cards/tiles-2d.ts';
+import { tileVal } from '../src/ui/cards/tile-model.ts';
 import { leftScale } from '../src/ui/charts/curve/curve-pure.generated.js';
 
 test('a removed spleen is a word, a spleen is a length, a floor varix stays None', () => {

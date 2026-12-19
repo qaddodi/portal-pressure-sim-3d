@@ -110,8 +110,8 @@ test('the words that cite what the source does not say only go down', (t) => {
 
 // The owner's rulings of 4 Dec on the UI review's cards, in the words of every slide that teaches them (the path charts too, which srcFiles leaves out).
 test('owner rulings W-16 and W-26: no stiffness rule after cure in a never-decompensated patient; the 10 Dec ruling: a preemptive TIPS asks for age <75 (Baveno VIII Fig. 3 footnote)', async () => {
-  const { CAUSE_TREATED: ct } = await import('../src/decks/ag/cause-treated.copied.ts');
-  const { TIPS_CANDIDACY: tc } = await import('../src/decks/rw/copied/tips-candidacy.ts');
+  const { CAUSE_TREATED: ct } = await import('../src/decks/ag/cause-treated.ts');
+  const { TIPS_CANDIDACY: tc } = await import('../src/decks/rw/kit/tips-candidacy.ts');
   const words = (d: { slides: unknown[]; checks?: unknown }) => JSON.stringify([d.slides, d.checks]);
   const cause = words(ct as never);
   assert.ok(!/7\.19\)?[^"]{0,40}rules? CSPH out|that rules CSPH out after cure/.test(cause), 'cause-treated: 7.19 is not applied to the cured man');

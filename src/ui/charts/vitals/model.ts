@@ -8,7 +8,7 @@ import { PAPER_FIGURE_MAX_PX } from '../paper-ink.ts';
 import { MAP_BETA_CUT, SBP_BETA_CUT } from '../../../engine/hales/portal/kidney-cuts.js';
 import { TRANSFUSE } from '../../../engine/hales/portal/transfusion-cuts.js';
 import { hbAfter } from '../../../engine/hales/portal/hb-refill.js';
-import { VITALS, vitalReading } from '../../tests/copied/vital-read.copied.js';
+import { VITALS, vitalReading } from '../../tests/kit/vital-read.js';
 import type { Rgba } from '../colour.ts';
 import { fmt } from '../fmt.ts';
 import { meanOf } from '../mean.ts';

@@ -1,10 +1,10 @@
 // An active variceal bleed as the scope sees it (2D endo-bleed.js, drawn over the field each frame): a wet spot at the tear on a varix column, a jet thrown into the lumen (jet.ts: arcing, beading, with a spray off its tip) and drops falling from it,
 // a rivulet running down the wall round the tube into a pool that lies flat at the bottom (the wedge between its two edges, widening as it fills), a red haze that thickens with the blood lost.
 // The 2D painter fills radial gradients on a canvas; the charts' drawer fills flat shapes, so each gradient is a few nested flat ones (the same colours, the same geometry, the same motion).
-// Every number of the picture comes from the copied modules (endo-motion.copied.js: the tear, the pool, the drops); the colours are the scope's own tokens.
-import { scopeDrops, scopePool, inScopePool } from '../copied/endo-motion.copied.js';
-import { bleedPulse } from '../copied/blood-slice.copied.js';
-import { SCOPE_TOKENS } from '../copied/scope-tokens.copied.js';
+// Every number of the picture comes from the copied modules (endo-motion.js: the tear, the pool, the drops); the colours are the scope's own tokens.
+import { scopeDrops, scopePool, inScopePool } from '../kit/endo-motion.js';
+import { bleedPulse } from '../kit/blood-slice.js';
+import { SCOPE_TOKENS } from '../kit/scope-tokens.js';
 import { parseColour, withAlpha, type Rgba } from '../../charts/colour.ts';
 import type { Shape } from '../../charts/scene.ts';
 import { ribbon } from './ribbon.ts';

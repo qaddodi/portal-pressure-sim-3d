@@ -5,7 +5,7 @@
 //   ?home=explore|present       opens the menu, at Patients or at Present
 //   #s=<code>                   the share link (shell/share.ts); from a talk its code also names the talk and slide (`talk`), read by `talkInHash`
 // `script` wins over `preset`, which wins over `home`. A mistyped link never opens a different patient: it says so and opens Patients, searching for the link's first word.
-import { parseShare } from '../deck/from2d/share-link.js';
+import { parseShare } from '../deck/kit/share-link.js';
 export interface DeepLink { script?: { id: string; slide: number; slideId?: string }; preset?: string; home?: 'present' | 'patients' }
 
 export function parseDeepLink(search: string): DeepLink {

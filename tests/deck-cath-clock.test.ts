@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
-import { T, legMs, ROUTE_LEN, BALLOON_IN_MS, BALLOON_OUT_MS, balloonAt, cruise, k01 } from '../src/ui/tests/copied/hvpg-clock.copied.js';
+import { T, legMs, ROUTE_LEN, BALLOON_IN_MS, BALLOON_OUT_MS, balloonAt, cruise, k01 } from '../src/ui/tests/kit/hvpg-clock.js';
 import { STEP_T } from '../src/ui/talk/hvpg-plan.ts';
 import { makeStepClock, stepClock, aim, landed, BACK_SPEED, rateOf } from '../src/scene/procedures/step-clock.ts';
 import { makeCathClock, aimCath, stepCath, poseAt, targetT, FREE_T, WEDGE_T, RESULT_T, rankOf, ARRIVE_MS, JUMP_MS, makeCommClock, aimComm, stepComm } from '../src/ui/deck/cath-clock.ts';
@@ -266,7 +266,7 @@ test('the communication clock: the tip hops past the bridge with the balloon dow
 test('the re-wedge slides: five slides on a wedged catheter, no pressure typed, they validate and stand in the talk', async () => {
   const { toDeck } = await import('../src/decks/hp/deck.ts');
   const { validateDeck } = await import('../src/decks/schema.ts');
-  const { DECK } = await import('../src/decks/hp/data/ncph.copied.ts');
+  const { DECK } = await import('../src/decks/hp/data/ncph.ts');
   const deck = toDeck(DECK), ids = deck.slides.map((s) => s.id), at = ids.indexOf('wedge-valid');
   assert.ok(at >= 0 && ids.includes('wedge-revalid'));
   assert.deepEqual(validateDeck(deck), []);

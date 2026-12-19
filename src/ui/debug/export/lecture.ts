@@ -10,7 +10,7 @@ import { camPlan } from '../../../decks/hp/cams.ts';
 import { parseLine } from '../../text/line.ts';
 import { valueText, plainText, type Fp } from '../../text/tokens.ts';
 import { tableModel, shownRows, type Cell, type ResolvedRow, type Fp as TableFp } from '../../talk/table-model.ts';
-import { tilesAt, liveResults, respFp, type TileView, type Fp as TileFp } from '../../cards/tiles-2d.ts';
+import { tilesAt, liveResults, respFp, type TileView, type Fp as TileFp } from '../../cards/tile-model.ts';
 import { variantWords, type CompareOpt } from '../../../decks/controls.ts';
 import { chainOf, stepOf, type StepResult } from '../../../decks/hp/numbers.ts';
 import { variantStateOf, replayOf, changesAction, type Seq, type Picked, type Replay } from '../../talk/variant-state.ts';
@@ -145,7 +145,7 @@ const scalarsOf = (o: Record<string, unknown>): string[] => Object.entries(o).fl
   return [];
 });
 
-/** The tiles as the card prints them (tiles-2d.ts tilesAt: the slide's own tiles, the HVPG-fall tile of a response slide, the PSG beside a stent, "None" for a varix under the floor). */
+/** The tiles as the card prints them (tile-model.ts tilesAt: the slide's own tiles, the HVPG-fall tile of a response slide, the PSG beside a stent, "None" for a varix under the floor). */
 function tilesLine(t: readonly TileView[]): string {
   const unit = (x: TileView) => (x.unit ? (x.pct ? x.unit : ` ${x.unit}`) : '');
   const value = (x: TileView) => (x.none ? x.word || x.text : `${x.text}${unit(x)}${x.word ? ` (${x.word})` : ''}`);
@@ -244,7 +244,7 @@ function dataCard(s: Slide, c: CopiedSlide, fps: (Fp | null)[], i: number, deck:
     if (t.note) out.push(`  note: ${cardWords(([] as string[]).concat(t.note).join(' '), fp, slideFp)}`);
   }
   if (s.tiles || c.hvpgResp) {
-    // (the tiles as the card prints them: tiles-2d.ts, with the HVPG-fall tile a response slide adds and the PSG beside a stent)
+    // (the tiles as the card prints them: tile-model.ts, with the HVPG-fall tile a response slide adds and the PSG beside a stent)
     const tv = tilesAt(copied.slides, results, i, false);
     const arrows = s.tiles?.delta ? ` (change arrows on: ${String(s.tiles.delta)})` : '';
     if (tv?.tiles.length) out.push(`- **Tiles${arrows}:** ${tilesLine(tv.tiles)}`);

@@ -5,8 +5,8 @@
 // closes with the shunt's drawing on and off (nothing pops); a side-to-side portocaval shunt keeps the trunk whole. Pure: lengths in the 2D figure's units.
 import { EDGE_PATH_2D } from '../anatomy/source.ts';
 import { NETWORK_BY_ID } from './network.ts';
-import { firstPiece, piecesOf } from '../procedures/copied/part-names.js';
-import { UNITS_PER_SCENE } from '../frame2d.ts';
+import { firstPiece, piecesOf } from '../procedures/kit/part-names.js';
+import { UNITS_PER_SCENE } from '../figure-frame.ts';
 import { PINCH_K, PINCH_W } from './glsl-shared.ts';
 
 /** The portal trunk's first stretch, at the confluence (the trunk is cut where the coronary vein joins it). */

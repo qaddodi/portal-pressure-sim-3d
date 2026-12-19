@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildLobule, RS0, SIN_NARROW } from '../src/scene/lobule/geometry.ts';
 import { AN_K, DISC_R, DUCT_R, IN_R, LT_R, RS_N, TW_R, inletRadius, sinRadius, twigR } from '../src/scene/lobule/widths.ts';
-import { flareAt, sinK } from '../src/scene/lobule/from2d/lobule-mouths.generated.js';
+import { flareAt, sinK } from '../src/scene/lobule/kit/lobule-mouths.generated.js';
 import { LOBULE_R } from '../src/scene/lobule/shots.ts';
 
 test('a healthy sinusoid is 2D\'s: rs0 = 0.0085 of the lobule radius, drawn at SIN_NARROW (0.75) of it, widening 1 to 1.3 toward the vein', () => {

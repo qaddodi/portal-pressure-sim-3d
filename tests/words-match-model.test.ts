@@ -18,7 +18,7 @@ import { ctxOf } from './charts-helpers.ts';
 import { toolPlane, shownReading, zoneOf } from '../src/ui/charts/plane/model.ts';
 import { titleUnits } from '../src/ui/talk/tool-title.ts';
 import { tieAbbreviations } from '../src/ui/cards/title-breaks.ts';
-import { shearSpeed, elastogramPixels } from '../src/ui/tests/fibro/copied/fibro-model.copied.js';
+import { shearSpeed, elastogramPixels } from '../src/ui/tests/fibro/kit/fibro-model.js';
 import type { CopiedDeck, CopiedSlide } from '../src/decks/hp/types.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 

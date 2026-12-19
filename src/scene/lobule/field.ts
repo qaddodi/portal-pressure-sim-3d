@@ -10,7 +10,7 @@ import { geometryFilled } from '../geometry-filled.ts';
 import { CEL_TISSUE_GLSL, FIELD_EDGE_PER_MIP } from './cel.ts';
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { CanvasTexture, Color, LinearSRGBColorSpace, Mesh, PlaneGeometry, RepeatWrapping, LinearFilter, Texture, DataTexture, LinearMipmapLinearFilter, ShaderMaterial, Vector2 } from 'three';
-import { EDGE_FADE, FADE_MID, FADE_SPAN, NEIGHBOUR_FLAT, surroundGrade } from './from2d/lobule-look.generated.js';
+import { EDGE_FADE, FADE_MID, FADE_SPAN, NEIGHBOUR_FLAT, surroundGrade } from './kit/lobule-look.generated.js';
 import { LOBULE_R } from './shots.ts';
 import { FIELD_SHARP_R, FIELD_TILE_R, NOD_FULL, fieldKey, isNodular, nodKey, paintFieldTile, stainOf, type FieldAsk, type FieldState } from './field-tile.ts';
 export * from './field-tile.ts';

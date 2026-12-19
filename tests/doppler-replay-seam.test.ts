@@ -10,7 +10,7 @@ import { DopplerModel } from '../src/ui/tests/doppler/model.ts';
 import { useDopplerProbe } from '../src/ui/tests/doppler/probe-state.ts';
 import { setSlidePin } from '../src/ui/tests/slide/pin.ts';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
-import { EI } from '../src/ui/tests/doppler/copied/doppler-tables.copied.js';
+import { EI } from '../src/ui/tests/doppler/kit/doppler-tables.js';
 import { clock } from '../src/clock/frame.ts';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
 

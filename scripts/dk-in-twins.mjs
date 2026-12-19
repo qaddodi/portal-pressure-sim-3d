@@ -49,7 +49,7 @@ export function dkInTwins() {
     Rule(rule) {
       if (rule.parent?.type === 'atrule' && /keyframes$/i.test(rule.parent.name)) return;
       // (a `zoom` rule is not carried over: in 2D `zoom: 1` or `zoom: var(--pz-z)` on a card's child REPLACES the card's fit zoom, but here the fit zoom sits on `.dk-in` and nests with the child's, so the same
-      //  rule would multiply: the card's zoom is its own work, css3d-over-2d.css `.pz-data > .dk-in { zoom: var(--pz-fit) }`)
+      //  rule would multiply: the card's zoom is its own work, base-overrides.css `.pz-data > .dk-in { zoom: var(--pz-fit) }`)
       if (rule.some((d) => d.type === 'decl' && d.prop === 'zoom')) return;
       const twins = rule.selectors.map(dkInTwin).filter((s) => !!s);
       if (!twins.length) return;

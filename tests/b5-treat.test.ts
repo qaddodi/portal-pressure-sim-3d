@@ -7,7 +7,7 @@ import { CelScene } from '../src/scene/scene.ts';
 import { procedures } from '../src/ui/treat/orders.ts';
 import { selectStructure, useSelection } from '../src/ui/action/selection.ts';
 import { useTests } from '../src/ui/tests/store.ts';
-import { PULL, pullArrow } from '../src/scene/procedures/copied/balloon-gas.js';
+import { PULL, pullArrow } from '../src/scene/procedures/kit/balloon-gas.js';
 
 
 

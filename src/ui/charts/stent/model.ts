@@ -1,11 +1,11 @@
 // The stent pictures' numbers and layout (2D: tool-stent.js, stent-drop-pic.js, stent-trace-pic.js, stent-waist.js; looks chart-looks/stent.js): the side view of a TIPS or DIPS, the
 // longitudinal traces along it and the staircase of where its pressure goes. Every function is the 2D one, lifted: no DOM, no easing (a Chart glides between frames). Units are the 2D pictures' own
 // (a 320 wide picture; a frame scales them to the card's width).
-import { smooth01 } from '../looks2d/num.js';
+import { smooth01 } from '../kit/num.js';
 import { geomFix, geomOf, profileAt } from '../../../engine/hales/portal/stent-geom.js';
 import { STENT_SITES, STENT_SPANS, stentSite, dopplerK, edgeById } from '../../../engine/hales/portal/topology.js';
 import { stentTrace, makeTrace, TRACE_N } from '../../../engine/hales/portal/stent-trace.js';
-import { stentNormal as stentNormal2D, velPos as velPos2D } from '../../../scene/lenses/vel-normal.copied.js';
+import { stentNormal as stentNormal2D, velPos as velPos2D } from '../../../scene/lenses/vel-normal.js';
 import { clamp } from '../../../shared/num.ts';
 
 

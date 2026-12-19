@@ -1,4 +1,3 @@
-// Copied from the 2D app's src/ui/cause-fit.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // @ts-nocheck
 // Where the first row's cause fits beside its site tag (the six-case grid, presenter.js fitRow): the size that fills the room the tag
 // leaves, in proportion, never under the floor (12 px on the screen); 'under' when even the floor is too wide for the room, so the

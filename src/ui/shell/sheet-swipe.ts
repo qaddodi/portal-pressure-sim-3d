@@ -6,7 +6,7 @@
 // Two inputs reach it, and whichever begins a gesture owns it until it ends: pointer events of a finger or a pen (2D's), and touch events (a device or a test tool that sends only those, and the
 // page's own early claim of a pull: only a touchmove can say preventDefault before the browser takes the touch for scrolling). A mouse is never a swipe (2D): a desktop window has no sheet to pull.
 // @ts-ignore plain JS copied from the 2D app
-import { releaseSpeed, carryCurve, cssCurve, isFlick, D_SMALL, SHEET_FLICK_MIN, SHEET_FLICK_FAR, SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../tests/copied/ease.copied.js';
+import { releaseSpeed, carryCurve, cssCurve, isFlick, D_SMALL, SHEET_FLICK_MIN, SHEET_FLICK_FAR, SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../tests/kit/ease.js';
 import { follow, glide, type Glide } from '../menu/motion.ts';
 
 import { clock } from '../../clock/frame.ts';

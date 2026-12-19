@@ -1,7 +1,7 @@
 // The stent editor, layout M1 (owner, 22 Nov 2026, mocks in /mnt/project-files/visual-mocks/tips-card/M1-*-min.png): plain ruled rows (Diameter, Stenosis, Waist), each its name, its value and one small line, a chevron; a tap opens that
 // row's controls indented right under it (its sliders, its two-way choice told by weight, Done), another tap moves the editor to that row, a tap on the open row, Done or Escape closes it. The card's actions stay under it.
 // One component for the TIPS and DIPS vessel card (with the 2D card's line of three numbers: PPG, flow, peak velocity), a custom shunt's card (registerPanel('stent')) and the Tests card's IR pane (`lead`, and a vessel card's editor for that
-// stent then folds to one line of its narrowings, the way into that view: 2D play-test F39). Its rows' words and the controls are the 2D app's (stent-rows.copied.ts, stent-controls.copied.ts, cut by the retired copy script); the
+// stent then folds to one line of its narrowings, the way into that view: 2D play-test F39). Its rows' words and the controls are in stent-rows.ts and stent-controls.ts; the
 // rows are this app's own (stent-editor.css; the 2D tile rules in styles stay as they are and no longer reach them). Each drag is one History entry (the first move of a gesture) and the later moves edit it; a change made anywhere else
 // (the other card, a slide, undo) is followed. The motion is transforms and opacity only (Web Animations, FLIP): what is below the open row rides to its place, the editor fades up; the boxes are read once on the tap.
 // (The stent's picture above the numbers is the charts thread's: src/ui/charts.)
@@ -12,7 +12,7 @@ import { SwitchNum } from '../../patients/SwitchNum.tsx';
 import { LUMEN_STEP, lumenShown, shareFor } from '../../../engine/hales/portal/stent-geom.js';
 import { latest, useEngine } from '../../../engine/index.ts';
 import { fmt } from '../../charts/fmt.ts';
-import { D_SURFACE, D_SMALL, EASE_ARRIVE } from '../../tests/copied/ease.copied.js';
+import { D_SURFACE, D_SMALL, EASE_ARRIVE } from '../../tests/kit/ease.js';
 import { currentParams, updateParams, useParamsTick } from '../params.ts';
 import { OrderIcon } from '../icons.tsx';
 import { runFeature } from '../../shell/features.ts';
@@ -22,9 +22,9 @@ import { registerPanel, registerHead } from '../panels.ts';
 import { Chart } from '../../charts/Chart.tsx';
 import { stentState } from '../../charts/stent/model.ts';
 import { newKeep, tipsFigureFrame } from '../../tests/ir/tips-figure.ts';
-import { stentControls } from './stent-controls.copied.ts';
-import { EDITOR_ROWS, CAPTION, LUMEN, lumLo, mm1, rowValue, tileWords } from './stent-rows.copied.ts';
-import { VESSEL_KEYS } from './vessel-keys.copied.ts';
+import { stentControls } from './stent-controls.ts';
+import { EDITOR_ROWS, CAPTION, LUMEN, lumLo, mm1, rowValue, tileWords } from './stent-rows.ts';
+import { VESSEL_KEYS } from './vessel-keys.ts';
 import { SliderRow } from '../../controls/SliderRow.tsx';
 import { motionFor, stillFrames } from '../../a11y/motion.ts';
 import { Icon } from '../../shell/icons.tsx';

@@ -12,7 +12,7 @@ import { LOBULE_CAMS, LOBULE_R, lobuleShot, lobuleToScene, type LobuleCam } from
 import { LOBULE_SCALE, lobuleWorld } from '../src/scene/lobule/frames.ts';
 import { figurePlan } from '../src/ui/deck/figure-plan.ts';
 import { figureCalls } from '../src/ui/deck/figure-calls.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import { loadSource } from '../src/decks/source.ts';

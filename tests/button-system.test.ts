@@ -87,7 +87,7 @@ test('the old button, switch and 2D toast classes are gone from every sheet and 
     postcss.parse(read(f)).walkRules((r) => { if (r.selectors.some((s) => old.test(s))) assert.fail(`${f}: ${r.selector} styles a class that no source draws`); });
   }
   // (a source that still draws one: JSX class strings, and the copied wizard's own markup)
-  for (const f of [...walk('src/ui').filter((p) => !p.includes('/debug/')), 'src/ui/readings/copied/from-readings.copied.js']) {
+  for (const f of [...walk('src/ui').filter((p) => !p.includes('/debug/')), 'src/ui/readings/kit/from-readings.js']) {
     const src = read(f);
     assert.ok(!/class(Name)?[:=]\s*\{?[`'"][^`'"]*(^|\s)(btn|ps-btn|pressure-switch)(\s|[`'"])/.test(src), `${f}: draws an old button class`);
   }

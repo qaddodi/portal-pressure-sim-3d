@@ -4,7 +4,7 @@ import { lazyDecks, loadBuiltin, builtinDeck } from '../src/decks/registry.ts';
 import { parseLine, plainLine } from '../src/ui/text/line.ts';
 import { typeFor } from '../src/ui/layout/device.ts';
 import { planLayout, widthOf, stepsFor, credRow, CRED_ROW, type CardId } from '../src/ui/layout/plan.ts';
-import { cardPad } from '../src/ui/layout/rules2d.ts';
+import { cardPad } from '../src/ui/layout/card-rules.ts';
 import { sentences, pageOf } from '../src/ui/cards/pages.ts';
 
 // Capture af1c51a0: an upright iPad's words card now carries the © in a foot row (CRED_ROW under the pill), so every words card is CRED_ROW taller. No browser: the same conservative character-count estimate

@@ -89,7 +89,7 @@ test('the abdomen, however it is selected, opens Ascites and leaves nothing sele
 });
 
 // ── the cards' buttons ──
-const fx: J = JSON.parse(readFileSync('tests/fixtures/actions-2d.json', 'utf8'));
+const fx: J = JSON.parse(readFileSync('tests/fixtures/actions-baseline.json', 'utf8'));
 /** verb id → the feature it runs (the Tests card registers each: TestsLayer.tsx). The card is put away by the one rule in runFeature (LEAVES_CARD: tests/feature-leaves-card.test.ts), not by the button. */
 const CARD_BUTTONS: Record<string, { feature: string; pane: PaneId }> = {
   doppler: { feature: 'doppler', pane: 'doppler' },

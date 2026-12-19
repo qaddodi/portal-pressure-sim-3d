@@ -7,8 +7,8 @@ import { VIEW_ROWS, ROW_LABEL } from '../src/ui/shell/show-rows.ts';
 import { FIGURE_DEFAULTS } from '../src/ui/shell/store.ts';
 import { LAYER_KEYS, SLIDE_OWNED_LAYERS } from '../src/ui/deck/procs-plan.ts';
 import { LAYER_SWITCHES } from '../src/ui/shell/figure-switch.ts';
-import { DECK as hvpg } from '../src/decks/hp/data/hvpg.copied.ts';
-import { DECK as lobuleDeck } from '../src/decks/hp/data/lobule.copied.ts';
+import { DECK as hvpg } from '../src/decks/hp/data/hvpg.ts';
+import { DECK as lobuleDeck } from '../src/decks/hp/data/lobule.ts';
 
 const read = (p: string): string => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 

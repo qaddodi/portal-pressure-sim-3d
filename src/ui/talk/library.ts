@@ -7,7 +7,7 @@ import { useShell } from '../shell/store.ts';
 import { UI } from '../strings.generated.ts';
 import { NO_ROOM, dec, enc, exportName, newId, readMine, writeMine, type Script, type ScriptStep } from '../deck/script-library.ts';
 import { askText, confirmDialog, showLink } from '../deck/dialogs.ts';
-import { parseDeckSource, checkDeck } from '../deck/from2d/deck-source.js';
+import { parseDeckSource, checkDeck } from '../deck/kit/deck-source.js';
 import { W } from '../deck/words.ts';
 import { knownTalk, loadDeck } from '../deck/deck-of.ts';
 import { startTalk, talkMissing } from '../shell/talk.ts';

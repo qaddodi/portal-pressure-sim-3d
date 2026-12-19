@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
-import { COLS } from '../src/ui/deck/from2d/table-marks.js';
+import { COLS } from '../src/ui/deck/kit/table-marks.js';
 
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const css = walk('src').filter((p) => p.endsWith('.css'));

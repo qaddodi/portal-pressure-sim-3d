@@ -2,9 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tableOf } from '../src/decks/hp/deck.ts';
-import { DOPPLER } from '../src/decks/ag/doppler.copied.ts';
-import { DECK as PREHEPATIC } from '../src/decks/hp/data/prehepatic.copied.ts';
-import { TWO_INFLOWS } from '../src/decks/rw/copied/two-inflows.ts';
+import { DOPPLER } from '../src/decks/ag/doppler.ts';
+import { DECK as PREHEPATIC } from '../src/decks/hp/data/prehepatic.ts';
+import { TWO_INFLOWS } from '../src/decks/rw/kit/two-inflows.ts';
 import { tableModel, type ResolvedRow } from '../src/ui/talk/table-model.ts';
 import { AWAY, MID, H, WAVE_MAX, wavePoints, waveStats, waveVessel, waveWords, waveMax, waveScale, packTrace, WAVE_SECS, WAVE_MIN, HEADING } from '../src/ui/talk/table-wave.ts';
 import { waveFrame } from '../src/ui/talk/table-wave-frame.ts';

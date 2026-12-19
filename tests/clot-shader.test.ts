@@ -2,7 +2,7 @@
 // across a joint, no program changed where no clot is, and every shader variant parsed in pure JS.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clotRadius, clotShift, clotSide, hashSeed } from '../src/scene/disease/copied/clot-shape.js';
+import { clotRadius, clotShift, clotSide, hashSeed } from '../src/scene/disease/kit/clot-shape.js';
 import { CLOT_INSIDE, CLOT_FN_GLSL, clotAtTwin, clotPhases, clotPiece, clotRange, clotShapeAt, clotWallReach } from '../src/scene/disease/clot-field.ts';
 import { VESSEL_FS, VESSEL_VS } from '../src/scene/vessels/shaders.ts';
 import { SKIN_FS, SKIN_VS } from '../src/scene/vessels/skin/shaders.ts';

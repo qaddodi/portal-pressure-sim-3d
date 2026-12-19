@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SampleFeed } from '../src/ui/tests/feed.ts';
 import { DopplerModel } from '../src/ui/tests/doppler/model.ts';
-import { PROBES } from '../src/ui/tests/doppler/copied/doppler-tables.copied.js';
+import { PROBES } from '../src/ui/tests/doppler/kit/doppler-tables.js';
 import { useDopplerProbe } from '../src/ui/tests/doppler/probe-state.ts';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
 import * as PHASIC from '../src/ui/tests/doppler/phasic-cut.js';

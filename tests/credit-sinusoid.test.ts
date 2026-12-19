@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CORNERS, freeSpots as free2D } from '../src/ui/shell/credit-spots.copied.js';
+import { CORNERS, freeSpots as free2D } from '../src/ui/shell/credit-spots.js';
 import { VESSEL_PAD, avoidVessel, vesselRect, widestWall, type Rect } from '../src/ui/shell/credit-avoid.ts';
 import { UM } from '../src/scene/sinusoid/layout.ts';
 import { isPortrait, restScale, shortSide } from '../src/scene/sinusoid/portrait.ts';

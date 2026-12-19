@@ -1,6 +1,6 @@
 // The corner credit of the 2D page: `.stage-credit`, placed by 2D's credit.js at the figure's bottom-left corner, 12 px in; where a bar covers that corner (the thumb dock spans the width) it rides above the view pill.
 // It is put once per layout change, never per frame.
-// 2D's credit.js rule, copied (credit-spots.copied.js): the credit is never on or touching a bar, a card or a menu; a bottom corner rises above whatever covers it, then the
+// 2D's credit.js rule, copied (credit-spots.js): the credit is never on or touching a bar, a card or a menu; a bottom corner rises above whatever covers it, then the
 // other corners are tried, and with none free it is hidden (`covered`). The translucent bottom bar used to show the line through itself.
 import { useLayoutEffect, useRef } from 'react';
 import { useUi } from '../ui-store.ts';
@@ -8,8 +8,8 @@ import { useSettings } from '../../state/settings.ts';
 import { CREDIT } from './words.ts';
 import { M } from './metrics.ts';
 import { useThumb } from './thumb.ts';
-import { CORNERS, freeSpots } from './credit-spots.copied.js';
-import { layoutOf, margin, isSideways, wideEdge } from '../layout/rules2d.ts';
+import { CORNERS, freeSpots } from './credit-spots.js';
+import { layoutOf, margin, isSideways, wideEdge } from '../layout/card-rules.ts';
 import { footCredit, footClear, clipTo, underDock, takesFootBand, topHome, drawnWidth } from './credit-foot.ts';
 import { useShell } from './store.ts';
 import { useCase } from '../case/store.ts';

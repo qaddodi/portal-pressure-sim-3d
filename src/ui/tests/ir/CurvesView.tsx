@@ -11,7 +11,7 @@ import { updateParams, useParamsTick } from '../../action/params.ts';
 import { whatIf } from '../../trials/what-if.ts';
 import type { WhatIf } from '../../trials/trials-model.ts';
 import { previewKey, previewName, previewPatch } from './preview-model.ts';
-import { SWEEPS, LABEL, NO_WAIST, WORKING, SETTLE_MS, curveToolOf, sweepMatters } from './copied/curves-parts.copied.js';
+import { SWEEPS, LABEL, NO_WAIST, WORKING, SETTLE_MS, curveToolOf, sweepMatters } from './kit/curves-parts.js';
 import { liveParams, paramsId, ringFp, sweepKey } from './curves-model.ts';
 import type { StentId } from './store.ts';
 import { useCv } from '../Cv.tsx';

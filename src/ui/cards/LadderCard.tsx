@@ -2,7 +2,7 @@ import type { Slide } from '../../decks/schema.ts';
 import type { Readings } from '../ui-store.ts';
 import { ladderRows, gapOf } from './ladder-model.ts';
 import { Tile, useTileFit } from './TilesCard.tsx';
-import { tileView } from './tiles-2d.ts';
+import { tileView } from './tile-model.ts';
 import { goneKeys } from '../cuts.ts';
 import { useRef } from 'react';
 import { Roll } from './Roll.tsx';
@@ -10,7 +10,7 @@ import { Roll } from './Roll.tsx';
 const RATE = { ok: 'ok', caution: 'mid', danger: 'hi' } as const;
 
 /** The data card, on the 2D app's own markup (`.pz-dh`, `.pz-tiles`, `.pz-tile`, `.pzt-k`, `.pzt-v`): the pressures the slide has measured so far, one tile each, each the 2D tile (its name
- *  and unit from the 2D table, its rating word and colour, its scale bar: tiles-2d.ts); on the result slide the subtraction and its band. */
+ *  and unit from the 2D table, its rating word and colour, its scale bar: tile-model.ts); on the result slide the subtraction and its band. */
 export function LadderCard({ ladder, readings }: { ladder: NonNullable<Slide['ladder']>; readings: Readings }) {
   const rows = ladderRows(ladder.rows, readings);
   const gap = ladder.result ? gapOf(readings) : null;

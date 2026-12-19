@@ -21,7 +21,7 @@ import { reconcile, type ReconcileTarget } from '../src/scene/reconcile.ts';
 import { EMPTY_INTENT } from '../src/scene/intent.ts';
 import { figurePlan } from '../src/ui/deck/figure-plan.ts';
 import { figureCalls } from '../src/ui/deck/figure-calls.ts';
-import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { parseGlsl } from './glsl-parse.ts';

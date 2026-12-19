@@ -12,12 +12,12 @@ import { SLIDE_COUNTS } from '../src/decks/slide-counts.generated.ts';
 import { planDeck } from '../src/decks/hp/plan.ts';
 import { FEATURES, needsOf, readiness } from '../src/decks/hp/hooks.ts';
 import { camPlan, sceneX, sceneY, PLATE } from '../src/decks/hp/cams.ts';
-import { REGIONS } from '../src/decks/hp/regions.copied.ts';
+import { REGIONS } from '../src/decks/hp/regions.ts';
 import { tokensOf } from '../src/decks/hp/numbers.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { playOrder } from '../scripts/play-order.mjs';
 import { OWN_3D_SLIDES } from './own-slides.ts';
-import { RENAMED_FROM_2D, goneFrom2D } from './retired-2d.ts';
+import { RENAMED_FROM_2D, goneFrom2D } from './retired-talks.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const decks = new Map<string, CopiedDeck>();

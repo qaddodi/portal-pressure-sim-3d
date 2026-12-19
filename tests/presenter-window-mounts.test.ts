@@ -15,7 +15,7 @@ test('the notes window draws a good state, ignores a malformed one, and keeps it
     location: { search: `?presenter-view=${sid}`, href: 'https://x.test/?presenter-view=' + sid },
   });
   const { run } = await import('../src/ui/deck/presenter-window.ts');
-  const { channelOf, PROTOCOL } = await import('../src/ui/deck/from2d/presenter-view.js');
+  const { channelOf, PROTOCOL } = await import('../src/ui/deck/kit/presenter-view.js');
   run();
   const mid = rootEl.querySelector('.pv-mid')!, top = rootEl.querySelector('.pv-top')!;
   assert.ok(mid && top, 'the window is built');

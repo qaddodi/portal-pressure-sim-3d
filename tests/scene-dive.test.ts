@@ -10,7 +10,7 @@ import { SHOTS } from '../src/scene/camera/shots.ts';
 import { bodyFade, lobuleCorners, sinusoidCorners, DIVE_IN, DIVE_OUT } from '../src/scene/scene.ts';
 import { LIVER_2D, LIVER_POINT, LOBULE_SCALE, SIN_POINT, SIN_SCALE, liver2d, lobuleWorld, placedLiverPoint } from '../src/scene/lobule/frames.ts';
 import { lobuleShot, sinusoidShot, LOBULE_R, LOBULE_T } from '../src/scene/lobule/shots.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 
 const room = { x: 0, y: 0, w: 1000, h: 700 };
 

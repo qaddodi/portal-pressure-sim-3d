@@ -1,4 +1,4 @@
-// The Details face against the 2D inspector's own answers (tests/fixtures/details-2d.json, written by scripts/gen-details.mjs): the words, and every reading of an organ, a
+// The Details face against the 2D inspector's own answers (tests/fixtures/details-baseline.json, written by scripts/gen-details.mjs): the words, and every reading of an organ, a
 // vessel and a compartment for six patients.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,12 +11,12 @@ import { frameByIds } from './frame-by-id.ts';
 import { EDGES as ALL_EDGES, isHepaticArteryProbe } from '../src/engine/hales/portal/topology.js';
 
 type J = any;
-const fx: J = JSON.parse(readFileSync('tests/fixtures/details-2d.json', 'utf8'));
+const fx: J = JSON.parse(readFileSync('tests/fixtures/details-baseline.json', 'utf8'));
 // (the recorded frames are arrays in the engine's order before the junction table: laid out again by id, and what they cannot have comes from the engine's own frame, scripts/gen-actions-fresh.mjs)
 /** The vessels whose ends moved to the junction node the engine's table names; and the TIPS, whose lumped tract term the engine took out (hales-engine "Fix TIPS shunt
  *  flow", 5 Dec 2026, stent-geom.js KIND: both ends are real pieces of the circuit), so its velocity on the recorded frame is the stent's own (cirr-decomp-tips 134.6 cm/s, 2D 183.1). */
 const DEPARTED = new Set(['C3', 'REX', 'S_PC', 'TIPS', ...(ALL_EDGES as { id: string }[]).filter((e) => isHepaticArteryProbe(e)).map((e) => e.id)]);   // (every artery: its own Doppler constant, 594e69a57, 9 Dec, so its velocity is not 2D's)
-const fresh: J = JSON.parse(readFileSync('tests/fixtures/actions-2d.json', 'utf8')).patients;
+const fresh: J = JSON.parse(readFileSync('tests/fixtures/actions-baseline.json', 'utf8')).patients;
 function env(id: string): Env {
   const r = fx.patients[id], fz = fresh[id].fresh, fr = frameByIds(r.frame, fz);
   const f = { ...fr, P: Float32Array.from(fr.P), Pf: Float32Array.from(fr.Pf), Q: Float32Array.from(fr.Q), Qf: Float32Array.from(fr.Qf), D: Float32Array.from(fr.D), ext: Float32Array.from(fr.ext) };

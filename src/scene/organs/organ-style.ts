@@ -1,6 +1,6 @@
 // What each organ looks like by name (its tones, outline and layer) and which organs are the gut: plain data, apart from the organ layer (layer.ts, which draws with it and re-exports it), so the bake
 // (organs/prepare.ts) reads these without reaching the layer's whole import graph (tests/organs-digest.test.ts: the camera fit is not an input of the organs).
-import type { OrganTones2D } from '../../looks/organ-tones.copied.ts';
+import type { OrganTones2D } from '../../looks/organ-tones.ts';
 import { type ToneKey } from '../palette.ts';
 
 type Og = keyof OrganTones2D['tones'];

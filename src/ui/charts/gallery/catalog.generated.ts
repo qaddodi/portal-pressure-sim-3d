@@ -1,4 +1,3 @@
-// Copied from the 2D app's src/ui/gallery/catalog.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D card gallery's specimens of the chart families: one deck slide each, as a 2D deck writes it (the gallery's id is the inventory's `card:<id>`).
 export interface CatalogEntry { id: string; family: string; title: string; slide: Record<string, unknown>; deck?: string }
 export const CATALOG: readonly CatalogEntry[] = [

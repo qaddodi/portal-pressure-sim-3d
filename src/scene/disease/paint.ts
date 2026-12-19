@@ -5,7 +5,7 @@ import { type Palette } from '../palette.ts';
 import { type LookId } from '../../looks/looks.ts';
 import { rgbOf, type RGB } from '../organs/organ-look.ts';
 import { parseColour } from '../../ui/charts/colour.ts';
-import { SCOPE_TOKENS } from '../../ui/tests/copied/scope-tokens.copied.js';
+import { SCOPE_TOKENS } from '../../ui/tests/kit/scope-tokens.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
 
 export const hexOf = (c: RGB): string => '#' + c.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('');
 

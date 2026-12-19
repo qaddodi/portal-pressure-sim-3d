@@ -9,7 +9,7 @@ import { NETWORK } from '../src/scene/vessels/network.ts';
 
 import { HEP_FADE_IN } from '../src/scene/vessels/fades.ts';
 import { alongVeinStretch, startInOrganShare } from '../src/scene/vessels/starts.ts';
-import { EDGE_PATH_2D } from '../src/scene/vessels/paths.copied.ts';
+import { EDGE_PATH_2D } from '../src/scene/vessels/paths.ts';
 import { treeOf } from '../src/scene/vessels/liver-branches.ts';
 import { alongVein } from '../src/scene/vessels/starts.ts';
 import { PLACED_PATH_2D } from '../src/scene/anatomy/placed-network.ts';

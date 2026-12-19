@@ -15,11 +15,11 @@ import { MARK_NAME, hvpgSentence, measuredTop } from '../../charts/profile/wedge
 import { sampler } from '../../../scene/lenses/oklab.ts';
 import { PRESSURE_RAMP } from '../../../scene/lenses/pressure-ramp.ts';
 import { PSG, HV_STENTED } from '../../../engine/hv-flag.ts';
-import { PROFILE_PATHS, SHORT } from './copied/anatomy.copied.js';
-import { monotoneSegs, curveTester } from './copied/curve-near.copied.js';
+import { PROFILE_PATHS, SHORT } from './kit/anatomy.js';
+import { monotoneSegs, curveTester } from './kit/curve-near.js';
 import {
   ARTERIAL, CAND_KX, CAND_DY, LIVER_AT, C30, STRIP, STRIP_NAME, PLOT_MIN, BAND_PLOT_MIN, BAND_ROW, AT_SHOWN, DASH_HEALTHY, DASH_SNAP, DASH_LEAD, plotR, axisTop,
-} from './copied/consts.copied.js';
+} from './kit/consts.js';
 
 export interface ProfilePath {
   id: string; label: string; nodes: string[]; names?: Record<string, string>; liver?: [string, string];

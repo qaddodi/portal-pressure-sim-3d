@@ -5,7 +5,7 @@ import { create } from 'zustand';
 import { useUi } from '../ui-store.ts';
 import { viewAt, type Stop } from '../deck/presenter-machine.ts';
 import { copiedSlideOf } from '../../scene/labels/deck-link.ts';
-import { scopeLensFor, scopeGrows } from '../../scene/disease/copied/scope-lens-rule.js';
+import { scopeLensFor, scopeGrows } from '../../scene/disease/kit/scope-lens-rule.js';
 import type { Slide } from '../../decks/schema.ts';
 
 export interface ScopeWant { /** the slide's key (deck, slide): a new one shuts a lens left open */ key: string; want: boolean; /** the varices grow as it plays: the ring stands from its first frame */ grows: boolean; /** the lens opens by itself once the ring stands and the camera has held still (the EVL slides: the bands are shown through it) */ auto: boolean }

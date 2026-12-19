@@ -1,17 +1,17 @@
 // The beat-by-beat card of a slide (2D pressure-time.js drawBeatCard + drawBeatStill; Mohammad's pick d1b, 29 Oct): a black EKG strip and the wedged and free hepatic pressures on one sheet of EKG paper
 // (the paper's squares one mmHg high and as wide), the HVPG the shaded gap between them in its status colour, the portal pressure over the wedged in its own colour, a caliper at "now" across the gap,
 // the readings in a column beside (or one line on top of a narrow card), and where the patient stood before the slide's event as two dotted lines with the old gap faint grey behind, named once.
-// The layout's numbers are the 2D app's own (copied/beat-card.copied.js); the drawing is the chart GL's frame. Pure: the pane hands it the record, the readings and the box.
+// The layout's numbers are the 2D app's own (kit/beat-card.js); the drawing is the chart GL's frame. Pure: the pane hands it the record, the readings and the box.
 import type { Frame, Shape } from '../../charts/scene.ts';
 import { withAlpha, type Rgba } from '../../charts/colour.ts';
 import type { Palette } from '../../charts/palette.ts';
 import { measure } from '../../charts/measure.ts';
 import { fmt } from '../../charts/fmt.ts';
-import { leadIISeries } from '../copied/ekg.copied.js';
+import { leadIISeries } from '../kit/ekg.js';
 import { tenthGap } from '../../../engine/hales/core/gap.js';
 import { HVPG_CUTS, HVPG_WORDS } from '../../../engine/hales/portal/pressure-cuts.js';
 import { seriesOf, hvpgWordOf, sevTok, type Record_, type Series } from '../../charts/trace-shared.ts';
-import { beatTop, beatLayout, colPlan, paperFine, beforeLabelY, sinceText } from './copied/beat-card.copied.js';
+import { beatTop, beatLayout, colPlan, paperFine, beforeLabelY, sinceText } from './kit/beat-card.js';
 
 const NOT_SHOWN = '—';
 /** the seconds the card shows (2D BEAT_CARD_S: 10 s was too much) */

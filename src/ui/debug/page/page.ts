@@ -3,7 +3,7 @@
 //   Browse  a search box and the catalog as a tree: figure views, sheets, slides by talk, patients; a tap opens the real thing the way the app opens it
 //   Tools   the look, Freeze (pause the model), Shoot (the panel away, Esc brings it back), Copy link, Check (the screen's self-checks now), Sweep, Phone check, Full check, benches
 //   ?debug=check runs the Phone check on load, ?debug=full the long walk, ?sweep=<specimens|affected>, ?only=<ids> narrows any of them
-// Every run ends in ONE report in the 2D app's format (core/run.copied.js), shown in the panel with Copy. Nothing here runs per frame: every read and write is a tap or a step.
+// Every run ends in ONE report in the 2D app's format (core/run.js), shown in the panel with Copy. Nothing here runs per frame: every read and write is a tap or a step.
 import { Vector3 } from 'three';
 import { buildCatalog, byId, resolveSpec, defaultSweep, SECTION_NAMES, type Entry, type Section } from './catalog.ts';
 import { liveCatalog, loadAllDecks, openEntry, settle, problems, memoryMB, setLook, journeys, caughtCount } from './live.ts';

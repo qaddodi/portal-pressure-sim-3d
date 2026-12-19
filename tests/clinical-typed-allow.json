@@ -1,16 +1,16 @@
 {
  "lsm.rulein.bmi": {
-  "src/decks/ag/carvedilol.copied.ts": 1,
-  "src/decks/ag/cause-treated.copied.ts": 3,
-  "src/decks/ag/circulation.copied.ts": 1,
-  "src/decks/hp/data/hvpg.copied.ts": 2,
-  "src/decks/hp/data/masld.copied.ts": 6,
-  "src/decks/hp/data/outflow.copied.ts": 1,
-  "src/decks/rw/copied/recompensation.ts": 2,
-  "src/decks/rw/copied/stiffness.ts": 12,
-  "src/decks/rw/copied/ten-years.ts": 2,
+  "src/decks/ag/carvedilol.ts": 1,
+  "src/decks/ag/cause-treated.ts": 3,
+  "src/decks/ag/circulation.ts": 1,
+  "src/decks/hp/data/hvpg.ts": 2,
+  "src/decks/hp/data/masld.ts": 6,
+  "src/decks/hp/data/outflow.ts": 1,
+  "src/decks/rw/kit/recompensation.ts": 2,
+  "src/decks/rw/kit/stiffness.ts": 12,
+  "src/decks/rw/kit/ten-years.ts": 2,
   "src/decks/say/core.ts": 1,
   "src/decks/say/more.ts": 2,
-  "src/ui/deck/from2d/table-marks.js": 1
+  "src/ui/deck/kit/table-marks.js": 1
  }
 }

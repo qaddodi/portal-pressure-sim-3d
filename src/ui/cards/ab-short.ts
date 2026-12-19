@@ -1,4 +1,4 @@
-import { layoutOf, isSideways, pzh, clamp } from '../layout/rules2d.ts';
+import { layoutOf, isSideways, pzh, clamp } from '../layout/card-rules.ts';
 // 2D's "a row of choices is one row" (presenter-ladders.js abShort): where the choices' full names would wrap, each button that has a compact label takes it (the full name stays its accessible name and tooltip), never a
 // second row, never a smaller size, on every screen. The 3D port had no such step, so six full names ("Portal vein thrombosis", "Sinusoidal obstruction"...) wrapped to two-line buttons of ragged widths in a tall
 // card (Mohammad, 20 Nov, Sites and causes 10/14: "disgusting teaching card with the buttons").
@@ -38,7 +38,7 @@ export function rowStep(o: { fullFits: boolean; compactable: boolean; compactFit
   return fits ? { step: 'tight', zoom } : { step: 'two', zoom: 1 };
 }
 
-/** A choice's label size on this screen, px (no layout read: 2D's own clamps): on a wide or short screen the smaller of the label size and .82 of the body's (css3d-over-2d.css), else 0 (a phone's row keeps the 0.8 floor). */
+/** A choice's label size on this screen, px (no layout read): on a wide or short screen the smaller of the label size and .82 of the body's (base-overrides.css), else 0 (0.8 floor). */
 export function labelPxOf(vw: number, vh: number): number {
   const lay = layoutOf(vw, vh);
   if (lay === 'stack' || lay === 'tab' || isSideways(vw, vh)) return 0;

@@ -1,4 +1,3 @@
-// Copied from the 2D app's src/ui/visual-plane.js (the layout half, from "// ── Conditions" to "// ── Drawing ──") at 9592c95dc5. Kept here since 28 Nov 2026: edit this file directly.
 // @ts-nocheck
 import { tickDecimals, axisNumber } from '../axes.ts';
 import { HVPG_CUTS, PPG_CUTS, HVPG_WORDS } from '../../../engine/hales/portal/pressure-cuts.js';

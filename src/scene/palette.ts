@@ -1,7 +1,7 @@
 // What the scene paints with, derived from the one looks table (src/looks/looks.ts: look-and-feel.md sections 2, 3, 4 and 9).
 // The catheter's silver and the balloon's amber are the only tones the scene adds; the balloon is the look's caution colour.
 import { LOOKS, LOOK_IDS, type LookId } from '../looks/looks.ts';
-import { ORGAN_TONES_2D, type OrganTones2D } from '../looks/organ-tones.copied.ts';
+import { ORGAN_TONES_2D, type OrganTones2D } from '../looks/organ-tones.ts';
 
 export { LOOK_IDS };
 export type { LookId };

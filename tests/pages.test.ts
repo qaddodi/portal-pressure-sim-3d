@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
-import { ABOUT, PRIVACY, type Node } from '../src/ui/shell/about.copied.ts';
+import { ABOUT, PRIVACY, type Node } from '../src/ui/shell/about.ts';
 import { draw } from '../src/ui/shell/draw.ts';
 import { resetUrl } from '../src/ui/shell/reset.ts';
 

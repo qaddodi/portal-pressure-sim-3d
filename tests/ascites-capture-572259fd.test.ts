@@ -10,7 +10,7 @@ const css3 = (f: string) => readFileSync(new URL(`../src/ui/${f}`, import.meta.u
 test('the balance has no "Refilling" word and no special wrap rule: an empty belly prints no rate (C15)', () => {
   assert.equal(rateText(3900, 0), '');
   assert.equal(rateText(3900, 1), '3,900 mL/day');
-  assert.doesNotMatch(css3('css3d-over-2d.css'), /\.ab-rate\[data-refill\]/);
+  assert.doesNotMatch(css3('base-overrides.css'), /\.ab-rate\[data-refill\]/);
 });
 
 test('a stopped time-lapse counter is set in proportional digits', () => {

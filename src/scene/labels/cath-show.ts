@@ -5,7 +5,7 @@
 // and something changed, and `step` every frame; the layer writes what `frame` holds as transform and opacity.
 import type { CathState } from '../../decks/schema.ts';
 import type { Box } from './geometry.ts';
-import { LABEL_NAMES } from './names.copied.ts';
+import { LABEL_NAMES } from './names.ts';
 import { LS, type Vp } from './type.ts';
 import { hvpgSev } from '../../shared/cuts.ts';
 import {

@@ -1,5 +1,5 @@
 // Advanced physiology (Settings › Model): the 2D panel's rows, words, ranges and defaults (advanced.generated.ts, written from the 2D source by scripts/gen-advanced.mjs),
-// and the engine's numbers after each control is moved, equal to the 2D app's own (tests/fixtures/advanced-2d.json, written by the same script from the 2D engine).
+// and the engine's numbers after each control is moved, equal to the 2D app's own (tests/fixtures/advanced-baseline.json, written by the same script from the 2D engine).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

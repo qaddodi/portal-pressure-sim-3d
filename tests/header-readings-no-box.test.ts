@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const ui = new URL('../src/ui/', import.meta.url);
-const files = ['humanized.css', 'deck-ui.css', 'shell/global.css', 'css3d-over-2d.css', ...readdirSync(new URL('styles/', ui)).filter((f) => f.endsWith('.css')).map((f) => `styles/${f}`)];
+const files = ['humanized.css', 'deck-ui.css', 'shell/global.css', 'base-overrides.css', ...readdirSync(new URL('styles/', ui)).filter((f) => f.endsWith('.css')).map((f) => `styles/${f}`)];
 const rules = files.flatMap((f) => [...readFileSync(new URL(f, ui), 'utf8').matchAll(/([^{}\n][^{}]*)\{([^{}]*)\}/g)].map((m) => ({ f, sel: m[1]!.trim(), body: m[2]! })));
 const onReading = (sel: string) => sel.split(',').some((s) => /\.pz-hi\b(?!\w)[^,]*>\s*b\b/.test(s) && !/\.app\.pz-hi|\.app:not/.test(s.trim().split('>')[0]!) || /\.pz-hr\b.*\b(b|\.dk-roll)\b/.test(s));
 

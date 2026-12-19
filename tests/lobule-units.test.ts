@@ -18,7 +18,7 @@ import { VIEW_ROWS, ROW_LABEL } from '../src/ui/shell/show-rows.ts';
 import { UNIT_ID } from '../src/ui/shell/show-rows.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 import { FIGURE_DEFAULTS } from '../src/ui/shell/store.ts';
-import { DECK as lobule } from '../src/decks/hp/data/lobule.copied.ts';
+import { DECK as lobule } from '../src/decks/hp/data/lobule.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';
 
 const S3 = Math.sqrt(3);

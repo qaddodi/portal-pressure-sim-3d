@@ -2,7 +2,7 @@
 // 2D gives every device its own outline: the endoscope a faint hairline in its own black moved halfway to the body's (eus-scope.js EDGE_MIX 0.55, EDGE_A 0.26), the needle the
 // catheter's dark edge at 0.8, the Doppler head a white (on dark looks black) line inside a black (white) rim, the FibroScan body a --text-2 line, the bands and the port none.
 // Pure (hex in, hex out), so the table is tested without a GPU.
-import type { DeviceTokens } from '../procedures/copied/device-tokens.copied.ts';
+import type { DeviceTokens } from '../procedures/kit/device-tokens.ts';
 import type { LookId } from '../palette.ts';
 
 /** What a rule reads to give its colour: the device tokens of the look, the look, and the look's own ink. */

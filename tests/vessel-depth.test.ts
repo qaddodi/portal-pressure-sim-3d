@@ -1,5 +1,5 @@
 // The hepatic artery runs BETWEEN the cava and the portal vein: behind the portal vein, in front of the cava (Mohammad, 20 Nov: "fix the hepatic artery to be between the IVC and PV").
-// The tiers (frame2d.ts TIER_Z) said so, but a round tube's front stands its radius in front of its axis and the cava (radius 0.027 at z -0.02) bulged past the artery (z 0, radius 0.005):
+// The tiers (figure-frame.ts TIER_Z) said so, but a round tube's front stands its radius in front of its axis and the cava (radius 0.027 at z -0.02) bulged past the artery (z 0, radius 0.005):
 // on screen the artery went under the cava. The vessel vertex shader now writes the axis's depth plus TUBE_DEPTH_SHARE of the bulge; these tests compute the depth it writes.
 // Since the cut-over (25 Nov) the anatomy is the approved placement: every course carries its own depth (anatomy/placed-network.ts PLACED_Z), no longer its tier's one plane, so a vessel's
 // deepest point says nothing about another vessel it crosses (the cava climbs from the pelvis to the atrium through a range of depths). The checks below were written against the tier planes

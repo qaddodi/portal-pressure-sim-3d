@@ -7,7 +7,7 @@
 // the 2D's own smooth(25, 70, rate), and the thread's width from the same k as the 2D.
 //
 // Units are the 2D figure's (x right, y DOWN, 1400 x 1000): the layer turns them to the scene with x3 / y3. Nothing here allocates once the buffers are made.
-import { x3, y3 } from '../frame2d.ts';
+import { x3, y3 } from '../figure-frame.ts';
 import { clamp } from '../../shared/num.ts';
 export { clamp };
 

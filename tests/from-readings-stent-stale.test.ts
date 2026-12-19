@@ -3,7 +3,7 @@
 // The rows are plain objects with the few members the code touches (no DOM in node); the code under test is the real one.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { NEEDS_TIPS, rowCheck, syncStentRows } from '../src/ui/readings/copied/from-readings.copied.js';
+import { NEEDS_TIPS, rowCheck, syncStentRows } from '../src/ui/readings/kit/from-readings.js';
 
 interface Row { dataset: Record<string, string>; hint: { textContent: string }; querySelector(q: string): { textContent: string } | null; }
 interface Input { disabled: boolean; closest(q: string): Row; }

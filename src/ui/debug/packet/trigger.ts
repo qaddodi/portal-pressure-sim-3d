@@ -2,8 +2,8 @@
 // orange PREVIEW pill (a short tap still reloads onto the newest build), and `pps.packet.open()` (the debug page's Tools button and the Settings link call it).
 //   pps.packet.build(note) -> the packet object   pps.packet.text(note) -> the text to paste   pps.packet.open() -> the sheet
 //   pps.packet.parse(text), pps.packet.apply(x)   -> read a packet; put a state's extras on this page (a replay in the browser)
-import { packetText, parsePacket } from '../core/packet.copied.js';
-import { isChord, longPress, BADGE_CSS } from '../core/press.copied.js';
+import { packetText, parsePacket } from '../core/packet.js';
+import { isChord, longPress, BADGE_CSS } from '../core/press.js';
 import { packetNow } from './sources.ts';
 import { openPacketSheet } from './sheet.ts';
 import { applyExtras, applyFromAddress } from './apply.ts';

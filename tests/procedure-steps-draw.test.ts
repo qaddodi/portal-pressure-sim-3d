@@ -3,7 +3,7 @@
 // is named here, so a new bare step cannot be added unseen.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { procFrame, stepMarks } from '../src/scene/procedures/copied/proc-anim.js';
+import { procFrame, stepMarks } from '../src/scene/procedures/kit/proc-anim.js';
 import { ROUTE_KINDS } from '../src/scene/procedures/route.ts';
 import { route3d, stopsOf } from '../src/scene/procedures/route3d.ts';
 import { dipsFrame, paracentesisAt } from '../src/scene/procedures/instrument-frames.ts';
@@ -12,7 +12,7 @@ import { procPlanOf, specFor, stopOf } from '../src/ui/deck/procs-plan.ts';
 import { markCards } from '../src/scene/labels/proc-marks.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { loadSource } from '../src/decks/source.ts';
 
 type Rec = { u: number; needle: number; wire: number; balloon: number; column: number; coil?: number; flash: number; [k: string]: unknown };

@@ -12,7 +12,7 @@ import { OrganLayer } from '../src/scene/organs/layer.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { INK_FS } from '../src/scene/materials/shaders.ts';
 import { organsReady, setOrganData, ORGAN_MESHES } from '../src/scene/organs/meshes.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 
 const hex = (c: readonly number[]) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
 

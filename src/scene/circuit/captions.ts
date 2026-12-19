@@ -1,11 +1,11 @@
 // The words on the map: the zone titles along the top, the stations' names and readings, the lanes' captions, and the resistors' readings ("R liver x2.3"). This builds what the one label
 // solver (labels/solver.ts) is given - every caption as an item with its forms, its preferred sides and its priority - from the map as it stands on the canvas; the solver places them clear
-// of the cards, the vessels and each other. Pure: no DOM, no three.js (node judges it). The words, sides and priorities are the 2D app's (data.copied.ts, names.copied.ts).
+// of the cards, the vessels and each other. Pure: no DOM, no three.js (node judges it). The words, sides and priorities are the 2D app's (data.ts, names.ts).
 import type { Box, Dir } from '../labels/geometry.ts';
-import { LABEL_NAMES } from '../labels/names.copied.ts';
+import { LABEL_NAMES } from '../labels/names.ts';
 import type { Form, Item } from '../labels/solver.ts';
 import { type Measure, type Run, type Vp, boxSize, nameRun, revRun, stationRuns, valueRun } from '../labels/type.ts';
-import { CIRCUIT_LABELS, CIRCUIT_ZONES, LANE_CAPTIONS, LIVER_INNER, RES_FULL, RES_LABEL, ZONE_SHORT } from './data.copied.ts';
+import { CIRCUIT_LABELS, CIRCUIT_ZONES, LANE_CAPTIONS, LIVER_INNER, RES_FULL, RES_LABEL, ZONE_SHORT } from './data.ts';
 import { type ResKey, RES_OUTLINE, resAmp, resText } from './res-model.ts';
 
 /** Turned upright, a side given on the map points somewhere else on the screen (2D TURN_DIR). */

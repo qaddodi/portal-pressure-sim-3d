@@ -9,13 +9,13 @@ import { HULL_FS, HULL_VS } from '../src/scene/disease/ascites-hull-glsl.ts';
 import { AscitesLayer } from '../src/scene/disease/ascites.ts';
 import { FLUID_COLS, FLUID_R, LIVER_AT, NO_LIVER, liverCut, liverEdgeTable, liverKeep, lowerEdge } from '../src/scene/disease/liver-edge.ts';
 import { LiverFollow } from '../src/scene/disease/follow.ts';
-import { liverShrink } from '../src/scene/disease/copied/liver-morph.js';
+import { liverShrink } from '../src/scene/disease/kit/liver-morph.js';
 import { bodyTargets } from '../src/scene/disease/targets.ts';
 import { DiseaseLayer } from '../src/scene/disease/index.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { presetState } from './b4-presets.ts';
 
-const fixture = JSON.parse(readFileSync('tests/fixtures/liver-edge-2d.json', 'utf8')) as { cols: number[]; cases: { c: number; g: number; scale: number; edge: [number, number][] }[] };
+const fixture = JSON.parse(readFileSync('tests/fixtures/liver-edge-baseline.json', 'utf8')) as { cols: number[]; cases: { c: number; g: number; scale: number; edge: [number, number][] }[] };
 type Mat = { uniforms: Record<string, { value: number }> };
 const uni = (a: AscitesLayer) => (a.group.children[0] as unknown as { material: Mat }).material.uniforms;
 const PX = 1 / 0.8;   // one screen pixel in 2D units at about the figure's size on a laptop (0.8 px per unit)

@@ -1,8 +1,8 @@
 // The Circuit's bracket under a span of stations (2D callout-math.js spanOf, spanY; V25): a line under the circuit from one station's x to the other's, with a tick up at each
 // end, in the map's own units (the circuit's view box, y down). It runs below the lowest station (690) and the collateral lanes (down to about 725), under the zone bands (730),
-// inside the circuit's view (760). Pure: the numbers are the 2D app's (figure2d.copied.ts SPAN_2D) and the stations' places are the copied map's (NODE_CIRCUIT).
-import { SPAN_2D } from './figure2d.copied.ts';
-import { NODE_CIRCUIT } from '../circuit/data.copied.ts';
+// inside the circuit's view (760). Pure: the numbers are the 2D app's (figure-targets.ts SPAN_2D) and the stations' places are the copied map's (NODE_CIRCUIT).
+import { SPAN_2D } from './figure-targets.ts';
+import { NODE_CIRCUIT } from '../circuit/data.ts';
 
 export const SPAN_Y = SPAN_2D.y, SPAN_TICK = SPAN_2D.tick;
 

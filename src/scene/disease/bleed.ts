@@ -7,13 +7,13 @@
 // One dynamic geometry (about 700 triangles, written in place each frame: nothing is allocated), asked for frames while it shows (the layer's `moving`, which the clock turns into
 // one more frame), and still under Reduce Motion.
 import { BackSide, BufferAttribute, BufferGeometry, DynamicDrawUsage, Group, Mesh, ShaderMaterial } from 'three';
-import { SITES } from './copied/anatomy-b4.ts';
-import { bleedShapesInto, makeBleedRows } from './copied/bleed-shapes.js';
+import { SITES } from './kit/anatomy-b4.ts';
+import { bleedShapesInto, makeBleedRows } from './kit/bleed-shapes.js';
 import { fitStream, streamDepth } from './stream-fit.ts';
 import { RUN_POINTS, moundHeight, poolSurfaceY } from '../organs/pool-level.ts';
 import { CelObject, type CelShared } from '../materials/cel.ts';
 import { ORDER, VESSEL_LAYER } from '../compositor.ts';
-import { y3 } from '../frame2d.ts';
+import { y3 } from '../figure-frame.ts';
 import { FADE_GLSL, INK_RIM_GLSL } from '../materials/shaders.ts';
 import type { Palette } from '../palette.ts';
 import type { LookId } from '../../looks/looks.ts';

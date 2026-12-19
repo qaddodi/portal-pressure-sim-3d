@@ -4,7 +4,7 @@
    1. the card stays in the page and fades in and out (nothing pops): its paper (the sheet plate, which wears the one glass, glass.css) and its words fade, never the card itself, so the glass blurs
       while it fades (an ancestor with an opacity under 1 is a backdrop root and would end the blur);
    2. the 2D rules that sit under `.app.thumb` (the sheets are outside #app here): a phone or an upright iPad's sheet over the dock at Peek, Half or Full, Full while the Changes page stands;
-   3. the page's slide and the card's glide move children by `translate` and `transform` (page-push.ts, card-glide.copied.ts);
+   3. the page's slide and the card's glide move children by `translate` and `transform` (page-push.ts, card-glide.ts);
    4. the bounds the 2D rules read from #app (--top-safe, --vdock-h…) arrive as inline custom properties (TreatCard.tsx). */
 
 /* 2D keeps the closed card `hidden` and its stylesheets read it (app-10-thumb-dock.css read `.app.thumb:has(#treatCard:not([hidden]))`; it is now the `.treat-up` mark Shell.tsx writes, which puts the phone's view pill away while Treat is up).

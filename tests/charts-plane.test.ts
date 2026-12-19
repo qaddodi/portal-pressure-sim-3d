@@ -11,7 +11,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 const rd = (o: unknown) => JSON.parse(JSON.stringify(o, (_k, v) => (typeof v === 'number' ? r1(v) : v)));
 
 // The expected numbers were computed once by running the 2D app's own visual-plane.js (its pure functions, in the order its draw() asks for them) in node.
-const { ref: REF, misc: MISC } = JSON.parse(readFileSync(new URL('./fixtures/plane-2d-reference.json', import.meta.url), 'utf8'));
+const { ref: REF, misc: MISC } = JSON.parse(readFileSync(new URL('./fixtures/plane-reference.json', import.meta.url), 'utf8'));
 // (the cut-off lines of the reference are before the plot's edge takes them on: the test reads them from the layout's own list below)
 const CUTS: Record<string, unknown> = {};
 for (const k of ['hp', 'flow', 'csph']) { CUTS[k] = REF[k].cuts; delete REF[k].cuts; }

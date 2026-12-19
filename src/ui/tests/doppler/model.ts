@@ -8,16 +8,16 @@
 // colour maps and shading (the copied dopplerColor), and a speckle that is a fixed hash of the line's number, so the grain scrolls with the trace and never flickers. What is not drawn: the log
 // compression of the grain's real exponential statistics and the noise floor (the shapes' alpha stands for the first, the second is left out).
 import { EDGES, dopplerK } from '../../../engine/hales/portal/topology.js';
-import { clamp, fmt } from '../copied/num.copied.js';
-import { windowIndexFor, scaleFor, fitScale } from '../copied/dopplerWindow.copied.js';
-import { lineBand } from '../copied/doppler-synth.copied.js';
-import { pulsatility, caliperFrame, caliperLevel, caliperX, CAL_FADE, pairOf, pairBand, pairScale, PAIR_GAP, riForms } from '../copied/doppler-marks.copied.js';
-import { smooth01 } from '../copied/motion.copied.js';
-import { D_SURFACE } from '../copied/motion.copied.js';
+import { clamp, fmt } from '../kit/num.js';
+import { windowIndexFor, scaleFor, fitScale } from '../kit/dopplerWindow.js';
+import { lineBand } from '../kit/doppler-synth.js';
+import { pulsatility, caliperFrame, caliperLevel, caliperX, CAL_FADE, pairOf, pairBand, pairScale, PAIR_GAP, riForms } from '../kit/doppler-marks.js';
+import { smooth01 } from '../kit/motion.js';
+import { D_SURFACE } from '../kit/motion.js';
 import { hvWaves, spreadLetters, type WavePts } from './waves.ts';
-import { createReading } from './copied/doppler-reading.copied.js';
-import { EI, PROBES, SEGS, arteryRI, resistive, SETTINGS, SWEEP_SECONDS, STAT_TITLE, num, PAD_L, PAD_R } from './copied/doppler-tables.copied.js';
-import { dopplerColor, shadeColor, THETA } from './copied/doppler-colours.copied.js';
+import { createReading } from './kit/doppler-reading.js';
+import { EI, PROBES, SEGS, arteryRI, resistive, SETTINGS, SWEEP_SECONDS, STAT_TITLE, num, PAD_L, PAD_R } from './kit/doppler-tables.js';
+import { dopplerColor, shadeColor, THETA } from './kit/doppler-colours.js';
 import type { Frame, Shape } from '../../charts/scene.ts';
 import type { Rgba } from '../../charts/colour.ts';
 import { measure } from '../../charts/measure.ts';
@@ -28,7 +28,7 @@ import { bankFor, BINS, type BankSpec, type ShapeBank } from './shape-bank.ts';
 import { useSliderAt } from '../../talk/variant-words.ts';
 import { hepaticWords } from './constriction.ts';
 import { pinnedAt, useSlidePin } from '../slide/pin.ts';
-import { dopplerVel } from '../../../scene/lenses/vel-normal.copied.js';
+import { dopplerVel } from '../../../scene/lenses/vel-normal.js';
 import type { SpectrumDraw } from './spectrum-gl.ts';
 
 import { clock } from '../../../clock/frame.ts';
@@ -190,7 +190,7 @@ export class DopplerModel {
     const v = dopplerVel({ Q: at.Q, D: at.D }, k) as number;
     return Number.isFinite(v) ? v : NaN;
   }
-  /** The slide's velocity as the RECORD holds it: the record is the mean across the lumen, the scanner reads the peak of the spectrum (dopplerK, doppler-reading.copied.js), and the pin is what the scanner reads. */
+  /** The slide's velocity as the RECORD holds it (the mean across the lumen); the scanner reads the spectrum's peak (dopplerK, doppler-reading.js), and the pin is what the scanner reads. */
   private pinnedRecord(): number { const v = this.pinnedSigned(), k = this.probe ? dopplerK(EDGES[EI[this.probe]!]) : NaN; return v / k; }
   /** True while a slide's own patient drives the record (see ingest). */
   get pinned(): boolean { return Number.isFinite(this.pinnedSigned()); }
@@ -590,7 +590,7 @@ export class DopplerModel {
     const piV = p.kind === 'artery' ? (Math.abs(r.mean) > 0.5 ? (r.vmax - r.vmin) / Math.abs(r.mean) : 0) : p.kind === 'portal' ? it.pi as number : pulsatility(shownV(hiB), shownV(loB));
     T('Pulsatility').v = fmt(piV, 2);
     if (p.kind === 'artery') {
-      // the hepatic artery's resistive index, RI = (PSV − EDV) / PSV: the one number the pattern line prints ("Resistive index 0.62", doppler-reading.copied.js) read from the same window,
+      // the hepatic artery's resistive index, RI = (PSV − EDV) / PSV: the one number the pattern line prints ("Resistive index 0.62", doppler-reading.js) read from the same window,
       // judged against the usual 0.55 to 0.80 (a buffer-dilated artery falls under it; a stiff or obstructed one runs over it)
       const ri = arteryRI(r), tr = T('RI');
       tr.v = it.dir === 'No flow' || !(ri > 0) ? '—' : fmt(ri, 2);
@@ -813,7 +813,7 @@ export class DopplerModel {
     const sg0 = rd.pol() as number, k0 = dopplerK(EDGES[EI[this.probe]!]) as number, gf = cal.gf ?? 1;
     const a0 = sg0 * cal.hi[1]! * k0 * gf, b0 = sg0 * cal.lo[1]! * k0 * gf, a = Math.round(a0), b = Math.round(b0);
     const flip = Math.abs(a) >= Math.abs(b) ? 1 : -1, psv = Math.abs(flip === 1 ? a : b), edv = flip === 1 ? b : a, sg = (flip === 1 ? a : b) < 0 ? -1 : 1;
-    // (the index is the marks' own, from their unrounded values: the tile and the pattern line read the same beat, doppler-tables.copied.js arteryRI)
+    // (the index is the marks' own, from their unrounded values: the tile and the pattern line read the same beat, doppler-tables.js arteryRI)
     const ri = resistive(Math.abs(flip === 1 ? a0 : b0), sg * (flip === 1 ? b0 : a0));
     return riForms(psv, sg * edv, Math.round(ri * 100) / 100) as string[];
   }

@@ -25,7 +25,7 @@ test('0. the 2D stylesheets are imported once, right after global.css, and the s
 
 test('1. the first screen follows the device (System), as the 2D page opens with no saved look', () => {
   assert.equal(DEFAULTS.look, 'system');
-  assert.ok(/:root\[data-theme="light"\]|html\[data-theme="light"\]|data-theme="light"/.test(baseCss), 'the 2D tokens are keyed on data-theme');
+  assert.ok(/\[data-theme="dark"\]/.test(baseCss), 'the tokens are keyed on data-theme, which the boot sets for System too');
 });
 
 test('2. the view pill floats above the dock, centred (2D .nb-views: bottom calc(100% + 8px), padding 6, radius 21)', () => {

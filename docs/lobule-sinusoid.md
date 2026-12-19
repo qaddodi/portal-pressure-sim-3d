@@ -21,7 +21,7 @@
 > |---|---|---|
 > | Sinusoid, inlet, twig, cross-link widths (`radiusAt`: sinusoid `rs0 0.0085 x 0.75` R, widening 1 to 1.3 toward the vein, `an` 0.68) | `lobule/widths.ts`, pinned to 2D's text by `tests/scene-lobule-widths.test.ts` (they were 1.5 to 1.9 times wider) | done |
 > | Tube shading: three tones lit from the top left of the screen, line `clamp(0.14 R, 1.5, 3)` px, no world light, no specular | `lobule/shading.ts` rewrites the cel shaders for the lobule (`TONES3`) | done |
-> | End-on discs (`celDisc`): central vein, portal venule, arteriole, ductule, lymphatic: pale inner band, wall opened where a vessel joins (`lobule-mouths.js`), inner line where nothing joins | `lobule/mouths.ts` + `from2d/lobule-mouths.generated.js` + `disc-glsl.generated.js`; radii follow state (`discK`: congestion, arteriole, lymph caliber) | done |
+> | End-on discs (`celDisc`): central vein, portal venule, arteriole, ductule, lymphatic: pale inner band, wall opened where a vessel joins (`lobule-mouths.js`), inner line where nothing joins | `lobule/mouths.ts` + `kit/lobule-mouths.generated.js` + `disc-glsl.generated.js`; radii follow state (`discK`: congestion, arteriole, lymph caliber) | done |
 > | Bile ductule "swell" with the Bile layer | **2D has none.** The Bile layer *opens the ductule's mouths* where the canals of Hering join it (`mouthsNoBile` otherwise). 3D now does exactly that; no swell was added | done (nothing to copy) |
 > | The arteriole's twig, the bile and the space of Disse are one flat fill | `flat` on tw, ly, bc, bh | done |
 > | The tract's vessels have their own outline colour (EDGE) | `applyLook` | done |
@@ -35,7 +35,7 @@
 
 > **Sinusoid view, 19 Nov 2026 (atlas look plan WP7): lifted from 2D.** The placeholder 3D cut (layers of cel-shaded slabs) is gone. `src/scene/sinusoid/view.ts` runs 2D's own
 > tissue shader and albumin sprites (`sinusoid-gl.js`) on a plane in the sinusoid's frame, so the tissue fills the screen to every edge; 2D's traffic and palette code come with it.
-> All of it is copied by `node scripts/copy-sinusoid.mjs --from <2D checkout> [--check]` into `gl.copied.ts`, `traffic.copied.js`, `palette.copied.js`; never edit those.
+> All of it is copied by `node scripts/copy-sinusoid.mjs --from <2D checkout> [--check]` into `gl.copied.ts`, `traffic.js`, `palette.js`; never edit those.
 > The dive hook is `view.setDive(g)` (the scene sets it from the camera's distance while flying, `null` at rest); at rest the lobule is hidden and the tissue is opaque everywhere.
 > There is no artist swap-in for the sinusoid any more (its parts exist for the API; everything is drawn in `lumen`). The part table below is the lobule's now.
 
@@ -48,7 +48,7 @@
 > through the camera. `SinusoidView.setPortrait(portrait)` only lays out: the Kupffer cell stands at xk 12 (6 wide: the central vein's name and arrow keep the room's right end) and the names take their tall places. A phone turned in the view is a `goTo` of the other shot (the roll glides).
 > `sinusoidShot` swaps the half extents (screen axes) and, given the room's short side, frames 2D's `lerp(40, 54, smooth(380, 720, short))` µm across it; `sinusoidBox()` is the plane's own box the hand keeps on screen.
 > `setEndShown(in, out)` fades an arrow with its name. **The scene must call** `setPortrait` (from the room: `isPortrait(room.w, room.h)`), `setScreen` while the sinusoid is up, and use `sinusoidBox()` for the subject.
-> *Names.* `sinusoid/names.ts` is 2D's layout of the captions as pure functions (`layoutEnds`, `layoutTags` with `fen-place.copied.js` copied by script, `layoutTall`, `leader`): `SinusoidView.names({ W, H, C, k, free, insTop, text, lit, measure })`
+> *Names.* `sinusoid/names.ts` is 2D's layout of the captions as pure functions (`layoutEnds`, `layoutTags` with `fen-place.js` copied by script, `layoutTall`, `leader`): `SinusoidView.names({ W, H, C, k, free, insTop, text, lit, measure })`
 > returns each name's centre and box (px, always level), the µm it names and its leader; `explainHit(names, x, y)` is 2D's tap (8 px of slop, the note `SV_NOTE`, the slide term `sinusoid:<target>`). Not ported: `declutter` (large text),
 > the legend ("Protein"), the fade of names while a slide dims them. These belong to the label layer, which nothing yet mounts for the micro views.
 > *Audit against 2D.* Fixed: the wedge's wash never reached the shader (`uWedge` unset; now only while a slide asks and once the view has landed, afresh each time); the end arrows were fixed at +-46 um whatever the screen; a hepatic lymph of exactly 0

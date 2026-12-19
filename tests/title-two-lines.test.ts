@@ -10,7 +10,7 @@ import { ALL_TALKS } from './core-walk.ts';
 import { typeFor, FLOORS, titleRatioFor, titleSecondPx, type Viewport } from '../src/ui/layout/device.ts';
 import { readFileSync as read } from 'node:fs';
 import { widthOf } from '../src/ui/layout/plan.ts';
-import { cardPad } from '../src/ui/layout/rules2d.ts';
+import { cardPad } from '../src/ui/layout/card-rules.ts';
 import { DISPLAY_SIZE_ADJUST } from '../src/ui/type-faces.ts';
 
 const WIDTHS = JSON.parse(readFileSync('tests/fixtures/display-widths.json', 'utf8')) as { opsz: Record<string, Record<string, number>> };

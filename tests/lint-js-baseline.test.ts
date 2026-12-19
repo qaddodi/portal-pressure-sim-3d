@@ -9,14 +9,14 @@ import { lintFiles, legacyFile, legacyCounts, judgeLegacy, longLines } from '../
 
 type Hit = { rule: string; path: string; line: number; text: string };
 
-test('every rule reads .js, .mjs, .copied. and .generated. files like any other', () => {
+test('every rule reads .js, .mjs, held and .generated. files like any other', () => {
   const rules = (path: string, text: string) => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
   assert.deepEqual(rules('src/ui/x.js', 'const t = performance.now();'), ['raw-time']);
-  assert.deepEqual(rules('src/ui/copied/x.copied.js', "import { hvBlocked } from '../engine/hales/portal/pressure-cuts.js';"), ['hv-blocked-direct']);
+  assert.deepEqual(rules('src/ui/kit/x.js', "import { hvBlocked } from '../engine/hales/portal/pressure-cuts.js';"), ['hv-blocked-direct']);
   assert.deepEqual(rules('src/scene/x.generated.ts', "const id = 'IVC_IS_1';"), ['piece-id-literal']);
   assert.deepEqual(rules('src/ui/x.mjs', 'requestAnimationFrame(f);'), ['raf-outside-clock']);
   assert.deepEqual(rules('src/ui/x.js', 'const A = () => <div>{1}</div>;'), [], 'a .js file with JSX parses');
-  assert.ok(legacyFile('src/a.js') && legacyFile('src/a.copied.ts') && legacyFile('src/x/copied/b.ts') && !legacyFile('src/a.ts'));
+  assert.ok(legacyFile('src/a.js') && legacyFile('src/ui/action/shunt-rules.ts') && !legacyFile('src/a.ts'));
 });
 
 test('a once-skipped file is held to its own count at the fork point: a new hit, or a hit in a new file, fails', () => {

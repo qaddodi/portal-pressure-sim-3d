@@ -14,7 +14,7 @@ import { pathFrame } from '../src/ui/charts/path/frame.ts';
 import { phoneLayout } from '../src/ui/charts/path/data.ts';
 import { planLayout, widthOf, credRow } from '../src/ui/layout/plan.ts';
 import { typeFor, deviceClass } from '../src/ui/layout/device.ts';
-import { cardPad, layoutOf } from '../src/ui/layout/rules2d.ts';
+import { cardPad, layoutOf } from '../src/ui/layout/card-rules.ts';
 import { parseLine, plainLine } from '../src/ui/text/line.ts';
 import { ctxOf, judge } from './charts-helpers.ts';
 

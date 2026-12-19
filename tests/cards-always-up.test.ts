@@ -8,8 +8,8 @@ import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf, viewAt } from '../src/ui/deck/presenter-machine.ts';
 import { planLayout, type Need } from '../src/ui/layout/plan.ts';
-import { figFloorOf } from '../src/ui/layout/rules2d.ts';
-import { isSideways } from '../src/ui/layout/rules2d.ts';
+import { figFloorOf } from '../src/ui/layout/card-rules.ts';
+import { isSideways } from '../src/ui/layout/card-rules.ts';
 
 const SCREENS = [
   { n: 'iPhone', w: 393, h: 852, safe: { top: 59, bottom: 34, left: 0, right: 0 } },

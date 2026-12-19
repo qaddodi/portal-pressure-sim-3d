@@ -5,12 +5,12 @@ import assert from 'node:assert/strict';
 import { DIVIDED, PINCH_W, divideOf } from '../src/scene/vessels/divide.ts';
 import { REST, STUMP_RING_STEP, bodyTubularOf, coursesOf, denseRingsOf } from '../src/scene/vessels/shape.ts';
 import { buildTubes, ringShare } from '../src/scene/vessels/tubes.ts';
-import { EDGE_PATH_2D } from '../src/scene/vessels/paths.copied.ts';
+import { EDGE_PATH_2D } from '../src/scene/vessels/paths.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { tubularFor } from '../src/scene/vessels/tubes.ts';
 import { VESSEL_FS, VESSEL_VS } from '../src/scene/vessels/shaders.ts';
 import { PROCEDURE_MARKS_GLSL } from '../src/scene/vessels/glsl-shared.ts';
-import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE } from '../src/scene/figure-frame.ts';
 import { shaderText } from './shader-text.ts';
 
 test('the vertex stage shapes the cap from the vein\'s own rings, which stay on its path (laying them over the cap along their tangents put them off a bend: a skewed spike)', () => {

@@ -5,7 +5,7 @@
 import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 import { PSG_TARGET } from '../../../engine/hales/portal/pressure-cuts.js';
 import { PSG } from '../../../engine/hv-flag.ts';
-import { SCALE, RATE, PRESS } from '../../deck/from2d/table-marks.js';
+import { SCALE, RATE, PRESS } from '../../deck/kit/table-marks.js';
 import { LINE, lineValue } from '../flowtime/model.ts';
 import { END_APART, STRETCH_MAX } from '../plot/scales.ts';
 import { measure } from '../measure.ts';

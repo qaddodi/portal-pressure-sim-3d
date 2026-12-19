@@ -12,8 +12,8 @@ import { spanRate, pillReadings, profileOf, spansOf, goalOf, planProfile, type F
 import { profileFrameAtRest, profileLooks } from '../src/ui/charts/profile/frame.ts';
 import { chipsOf } from '../src/ui/menu/umenu-logic.ts';
 import { ratingTok } from '../src/ui/charts/menu/menu-pure.generated.js';
-import { RATE, SCALE, rateShown } from '../src/ui/deck/from2d/table-marks.js';
-import { TILES } from '../src/ui/tests/copied/dock-tiles.copied.js';
+import { RATE, SCALE, rateShown } from '../src/ui/deck/kit/table-marks.js';
+import { TILES } from '../src/ui/tests/kit/dock-tiles.js';
 import { ctxOf, eachLook } from './charts-helpers.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 

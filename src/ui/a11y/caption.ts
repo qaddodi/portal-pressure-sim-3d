@@ -3,7 +3,7 @@
 // It hides what the figure hides. Pure: handed the numbers, so a Node test drives it; the app's glue is mount.ts.
 import { EDGES } from '../../engine/hales/portal/topology.js';
 import { hvpgSev, HVPG_WORDS } from '../../engine/hales/portal/pressure-cuts.js';
-import { judgeFlow } from '../../scene/lenses/vel-normal.copied.js';
+import { judgeFlow } from '../../scene/lenses/vel-normal.js';
 import { fmt } from '../charts/fmt.ts';
 import { PSG, psgWord, stentedMetrics } from '../../engine/hv-flag.ts';
 

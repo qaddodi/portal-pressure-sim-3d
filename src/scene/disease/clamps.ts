@@ -7,7 +7,7 @@
 // label callouts. The words ("60% narrowed") are the label layer's.
 import { BufferAttribute, type BufferGeometry, CatmullRomCurve3, Vector3 } from 'three';
 import { EDGES, isStent } from '../../engine/hales/portal/topology.js';
-import { UNITS_PER_SCENE } from '../frame2d.ts';
+import { UNITS_PER_SCENE } from '../figure-frame.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { REST, coursesOf } from '../vessels/shape.ts';
 import { lesionStep } from './follow.ts';

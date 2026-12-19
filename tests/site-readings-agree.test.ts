@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fingerprintsOf } from './chain-results.ts';
-import { SITES } from '../src/decks/rw/copied/sites.ts';
+import { SITES } from '../src/decks/rw/kit/sites.ts';
 import { SPANS, STATIONS, SPOKEN, spansFor, goalOf, planProfile, profileOf, profileWords, pillReadings, type Fp } from '../src/ui/charts/profile/model.ts';
 import { profileFrameAtRest } from '../src/ui/charts/profile/frame.ts';
 import { stripFrame } from '../src/ui/charts/ladder/frame.ts';

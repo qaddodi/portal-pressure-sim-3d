@@ -21,7 +21,7 @@ test('it always lies between 150 and 300 px, never depends on the width of the s
 });
 
 test('no 3D rule sizes an instrument\'s box by the card\'s width or adds the Doppler\'s free room; every picture reads --pz-chart-px or the table', () => {
-  const css = readFileSync('src/ui/css3d-over-2d.css', 'utf8');
+  const css = readFileSync('src/ui/base-overrides.css', 'utf8');
   const plan = css.slice(css.lastIndexOf('/*', css.indexOf('Plan 45: one height for every instrument')));
   assert.ok(plan.length > 200);
   assert.doesNotMatch(plan.replace(/\/\*[\s\S]*?\*\//g, ''), /cqi|dop-free/, 'the table rules use neither');

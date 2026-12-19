@@ -4,9 +4,9 @@ import { Vector3 } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
 import { ROUTE_KINDS, routeOf } from '../src/scene/procedures/route.ts';
 import { route3d, stopsOf } from '../src/scene/procedures/route3d.ts';
-import { PROCS, PLUGS, MEASURES, procFrame, specOf } from '../src/scene/procedures/copied/proc-anim.js';
-import { CATH_END } from '../src/scene/procedures/copied/cath-arrival.js';
-import { DEVICE_TOKENS } from '../src/scene/procedures/copied/device-tokens.copied.ts';
+import { PROCS, PLUGS, MEASURES, procFrame, specOf } from '../src/scene/procedures/kit/proc-anim.js';
+import { CATH_END } from '../src/scene/procedures/kit/cath-arrival.js';
+import { DEVICE_TOKENS } from '../src/scene/procedures/kit/device-tokens.ts';
 import { NETWORK_BY_ID, SHUNT_IDS, presenceOf } from '../src/scene/vessels/network.ts';
 
 test('every catheter route of the 2D app is laid on the 3D vessels, from the neck or the skin to its stop', () => {

@@ -2,9 +2,9 @@
 // works the tiles' numbers, bands and bars out from it. The pane binds to it while it is on screen: a model frame feeds it (engine `onFrame`, every frame), a glide steps it on the clock's tween phase.
 import { clock, DOM, type TimerId } from '../../../clock/frame.ts';
 import { latest, onFrame, shownParams, useEngine } from '../../../engine/index.ts';
-import { createShownState, noteJump } from './copied/display-state.copied.js';
+import { createShownState, noteJump } from './kit/display-state.js';
 import { ReadoutsLive } from './live.ts';
-import { reduceMotionMQ } from '../copied/motion.copied.js';
+import { reduceMotionMQ } from '../kit/motion.js';
 import { hiddenNow, useMeasured } from '../hidden.ts';
 import { useShell } from '../../shell/store.ts';
 import { useCompare } from '../../compare/store.ts';

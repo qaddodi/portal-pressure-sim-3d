@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { VESSEL_FS, SEAM_OVERLAP_PX, SEAM_SAMPLES } from '../src/scene/vessels/shaders.ts';
 import { SKIN_VS, SKIN_DEPTH_LIFT_PX, SKIN_DEPTH_LIFT_MIN, SKIN_DEPTH_LIFT_MAX } from '../src/scene/vessels/skin/shaders.ts';
-import { TIER_Z } from '../src/scene/frame2d.ts';
+import { TIER_Z } from '../src/scene/figure-frame.ts';
 import { block, shaderText } from './shader-text.ts';
 
 /** The patterns a driver may use: the standard 4x (what the shader counts with), and a regular 2x2 grid (some drivers'). */

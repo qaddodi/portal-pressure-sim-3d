@@ -10,8 +10,8 @@ import { join } from 'node:path';
 import { PPG_CUTS, HVPG_CUTS, PPG_WORDS, ppgSev } from '../src/engine/hales/portal/pressure-cuts.js';
 import { cutsOf, yCutsOf } from '../src/ui/charts/curve/curve-pure.generated.js';
 import { PLANES, zoneOf } from '../src/ui/charts/plane/layout.generated.js';
-import { CUT } from '../src/ui/deck/from2d/table-marks.js';
-import { TILES } from '../src/ui/tests/copied/dock-tiles.copied.js';
+import { CUT } from '../src/ui/deck/kit/table-marks.js';
+import { TILES } from '../src/ui/tests/kit/dock-tiles.js';
 import { INSTRUMENT_CARDS } from '../src/decks/overlay/instruments.ts';
 
 type Any = any;

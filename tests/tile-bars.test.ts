@@ -4,13 +4,13 @@
 // Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TILE, dirAbs, rateAbs, atShown, RAW } from '../src/ui/deck/from2d/table-marks.js';
+import { TILE, dirAbs, rateAbs, atShown, RAW } from '../src/ui/deck/kit/table-marks.js';
 import { rateOf, scaleOf, NO_NORMAL, MODEL_BANDED, OVER_RAW, FLOW_NORMAL } from '../src/ui/cards/ratings.ts';
-import { cardOf, tileView } from '../src/ui/cards/tiles-2d.ts';
+import { cardOf, tileView } from '../src/ui/cards/tile-model.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { AG_IDS } from '../src/decks/ag/index.ts';
 import { HP_IDS } from '../src/decks/hp/index.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 
 const KEYS = Object.keys(TILE).filter((k) => scaleOf(k));
 

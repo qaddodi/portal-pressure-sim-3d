@@ -8,7 +8,7 @@
 // never in a frame. A figure that does not change size or place is left alone; Reduce Motion lands at once (menu/motion.ts glide).
 import { flushSync } from 'react-dom';
 // @ts-ignore plain JS copied from the 2D app
-import { cssCurve, D_SMALL, EASE_ARRIVE } from '../copied/ease.copied.js';
+import { cssCurve, D_SMALL, EASE_ARRIVE } from '../kit/ease.js';
 import { glide, type Glide } from '../../menu/motion.ts';
 import { readBox } from '../../layout-snap.ts';
 import { resyncNow } from '../../layout/resync.ts';

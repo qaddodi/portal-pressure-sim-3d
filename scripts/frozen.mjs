@@ -24,7 +24,8 @@ export const FROZEN = [
   // (audit 10 Dec, 5.2: allowances the lint and tests read were not frozen, so a thread could raise them by hand; lint-allow.json and lint-long-lines.json left on 13 Dec: the lint now judges the lines a branch changes, scripts/touched-lines.mjs)
   'scripts/boot-budget.json',       // wire bytes a first visit downloads (scripts/boot-bytes.mjs): budgetKb only comes down
   'tests/page-blank-ceiling.json',  // pages a talk may hold over the blank limit on Letter, per talk (tests/notes-journal-suite.ts, the hard blank gate, owner 16 Dec)
-  'tests/snap-allow.json',          // uniforms switched in one frame in src/scene (Plan 39 G6)
+  'tests/snap-allow.json',
+  'tests/held-files.json',          // files from before the cut, held per file at their fork-point lint hits (scripts/lint-rules.mjs legacyFile); names only leave          // uniforms switched in one frame in src/scene (Plan 39 G6)
 ];
 
 /** The trailer that lets a frozen file rise. */

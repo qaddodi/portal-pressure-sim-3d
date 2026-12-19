@@ -15,7 +15,7 @@ import { clock, DOM } from '../../clock/frame.ts';
 import { whenQuiet } from '../../clock/idle.ts';
 import { solverWarmer } from './solver-warm.ts';
 import { latest, patient, shownParams, indexOf } from '../../engine/index.ts';
-import { flowReversed } from '../lenses/vel-normal.copied.js';
+import { flowReversed } from '../lenses/vel-normal.js';
 import { NODES } from '../../engine/hales/portal/topology.js';
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
 import { useLookId } from '../../looks/use-look.ts';

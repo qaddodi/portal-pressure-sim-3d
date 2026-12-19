@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CAUSE_TREATED } from '../src/decks/ag/cause-treated.copied.ts';
+import { CAUSE_TREATED } from '../src/decks/ag/cause-treated.ts';
 import { layout, cohortOf, cohortSteps, seriesOf, flatten, smoothPts, verdictOf, worstFirst, MONTHS, CUT } from '../src/ui/charts/small/model.ts';
 import { allPatientsFrame } from '../src/ui/charts/small/frame.ts';
 import { cohortSeries } from '../src/ui/charts/small/data.ts';

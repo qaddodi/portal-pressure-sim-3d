@@ -8,10 +8,10 @@ import { Box3, Matrix4, Vector3 } from 'three';
 import { organsReady, setOrganData, ORGAN_MESHES } from '../src/scene/organs/meshes.ts';
 import { bakeMask, covers, edgeOnLine, maskOf, EDGE_CELL } from '../src/scene/devices/probes/organ-edge.ts';
 import { FibroProbe, fibroPlace, fadeOf, WAVE_ARCS, WAVE_STROKE_A } from '../src/scene/devices/probes/fibro-probe.ts';
-import { SCAN } from '../src/scene/devices/probes/copied/scan-probe.copied.js';
+import { SCAN } from '../src/scene/devices/probes/kit/scan-probe.js';
 import { EndoScope, SCOPE_UP, scopeWay, workD, BEND_WIDE, TIP_WIDE, CREASE_DEPTH } from '../src/scene/devices/probes/scope.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
-import { len3 } from '../src/scene/frame2d.ts';
+import { len3 } from '../src/scene/figure-frame.ts';
 import type { DeviceObject } from '../src/scene/devices/device-object.ts';
 
 const file = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));

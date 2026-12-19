@@ -5,7 +5,7 @@ import { EDGES, NODES, JUNCTION_HOST_ENDS, JUNCTION_PIECES, partOf } from '../..
 import { figureEdge } from '../../engine/vessel-data.ts';
 import { pieceAtShare } from '../../scene/anatomy/whole-pieces.ts';
 import { hvpgNotMeasurable, stentedBy, PSG } from '../../engine/hv-flag.ts';
-import { dopplerVel, flowReversed } from '../../scene/lenses/vel-normal.copied.js';
+import { dopplerVel, flowReversed } from '../../scene/lenses/vel-normal.js';
 import { oxygenSat, FLOW_FLOOR, LIVER_EXTRACTION } from '../../scene/lenses/blood-model.ts';
 import { lobuleModel, type LobuleModel } from '../../scene/lobule/model.ts';
 import { fmt } from '../charts/fmt.ts';

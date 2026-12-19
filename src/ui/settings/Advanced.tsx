@@ -8,7 +8,7 @@ import { useState, type CSSProperties } from 'react';
 import { I } from '../shell/icons.tsx';
 import { currentParams, updateParams, useParamsTick } from '../action/params.ts';
 import { sendAction } from '../action/send.ts';
-import { prefs } from '../readings/dom2d.ts';
+import { prefs } from '../readings/readings-dom.ts';
 import { ADV_ACTS, ADV_CONTROLS, ADV_SECTIONS, advChanged, advGet, advLabel, advSet, type AdvControl, type AdvSlider } from './advanced.ts';
 import { SliderRow } from '../controls/SliderRow.tsx';
 import { Button, Control } from '../surface/Button.tsx';

@@ -9,9 +9,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { Box3, Vector3 } from 'three';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { PALETTES } from '../src/scene/palette.ts';
-import { PROBE, awayFromProbe } from '../src/scene/devices/probes/copied/dop-probe.copied.js';
-import { SCAN } from '../src/scene/devices/probes/copied/scan-probe.copied.js';
-import { EUS_STATIONS } from '../src/scene/devices/probes/copied/eus-scope.copied.js';
+import { PROBE, awayFromProbe } from '../src/scene/devices/probes/kit/dop-probe.js';
+import { SCAN } from '../src/scene/devices/probes/kit/scan-probe.js';
+import { EUS_STATIONS } from '../src/scene/devices/probes/kit/eus-scope.js';
 import { dopplerPose, gateFraction, DopplerProbe } from '../src/scene/devices/probes/doppler-probe.ts';
 import { fibroPlace, waveSpeed, FibroProbe } from '../src/scene/devices/probes/fibro-probe.ts';
 import { scopeWay, workD, EndoScope, SCOPE_SPEED } from '../src/scene/devices/probes/scope.ts';
@@ -20,7 +20,7 @@ import { useProbes } from '../src/scene/devices/probes/state.ts';
 import { bindTests } from '../src/scene/devices/probes/bind-tests.ts';
 import { useTests } from '../src/ui/tests/store.ts';
 import { useScope } from '../src/ui/tests/endo/scope-state.ts';
-import { len3 } from '../src/scene/frame2d.ts';
+import { len3 } from '../src/scene/figure-frame.ts';
 
 const deg = (r: number) => (r * 180) / Math.PI;
 
@@ -352,7 +352,7 @@ test('the echoendoscope follows the EUS-PPG\'s procedure frame: the way in, the 
 import { cardsOf, toneOfCls } from '../src/scene/labels/proc-cards.ts';
 import { useLabels, type ProcCards } from '../src/scene/labels/store.ts';
 import { LabelController, NO_STATE } from '../src/scene/labels/controller.ts';
-import { specOf, READS } from '../src/scene/procedures/copied/proc-anim.js';
+import { specOf, READS } from '../src/scene/procedures/kit/proc-anim.js';
 
 const blankCards = (): ProcCards => ({ kinds: [], sig: '', kickers: { f: '', w: '', h: '' }, tones: { f: 'free', w: 'wedge' }, text: { f: '', w: '', h: '', hv: null }, points: () => false });
 

@@ -4,12 +4,12 @@
 import { Group, Vector3 } from 'three';
 import type { CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
-import { TIER_Z, x3, y3, UNITS_PER_SCENE } from '../frame2d.ts';
+import { TIER_Z, x3, y3, UNITS_PER_SCENE } from '../figure-frame.ts';
 import { DeviceObject } from './device-object.ts';
 import { inVesselPass } from '../compositor.ts';
 import { WIRE_SIDES, allocTube, makeRings, writeRings } from './tube-rings.ts';
-import { BAND, bandRing } from '../procedures/copied/band-ring.js';
-import { bandsStep } from '../procedures/copied/band-ease.js';
+import { BAND, bandRing } from '../procedures/kit/band-ring.js';
+import { bandsStep } from '../procedures/kit/band-ease.js';
 import { scopeZ, wayReady, wayShift } from './probes/scope.ts';
 import type { BufferGeometry } from 'three';
 

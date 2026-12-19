@@ -1,6 +1,6 @@
 // Words follow US and Baveno VIII usage (the 2D app's wording rules over the words on the screen). The 3D app's words come from the 2D decks (the retired copy script), so
 // the same word lists judge both; here they judge the text the cards on the screen hold. Pure over the report's cards part.
-import { registerRule } from '../core/rules.copied.js';
+import { registerRule } from '../core/rules.js';
 
 interface W { id: string; why: string; re: RegExp }
 /** Subset of the 2D wording.js rules that read a screen of words (the full list stays in the 2D app; docs/debug.md lists what is carried). */

@@ -10,10 +10,10 @@ import { LabelController, NO_STATE, type LabelDeps } from '../src/scene/labels/c
 import { NO_EXTRAS } from '../src/scene/labels/readings.ts';
 import { notesNames } from '../src/scene/labels/notes-names.ts';
 import { STATIONS, seenAt, nodeAt } from '../src/scene/labels/stations.ts';
-import { TARGETS_FIG } from '../src/scene/labels/figure2d.copied.ts';
+import { TARGETS_FIG } from '../src/scene/labels/figure-targets.ts';
 import { silhouettes, onOrgan } from '../src/scene/labels/organ-screen.ts';
 import { stationDot } from '../src/decks/hp/cams.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 import { MAPPED } from '../src/scene/vessels/network.ts';
 import { REST, coursesOf } from '../src/scene/vessels/shape.ts';
 import { roomWith } from '../src/ui/tests/place.ts';

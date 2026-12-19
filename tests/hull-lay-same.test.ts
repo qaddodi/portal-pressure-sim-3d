@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { HullLayout } from '../src/scene/disease/ascites-hull.ts';
 import { polyOf } from '../src/scene/disease/ascites-pool.ts';
-import { fluidBase } from '../src/scene/disease/copied/fluid-step.js';
+import { fluidBase } from '../src/scene/disease/kit/fluid-step.js';
 
 const DIGEST = '36048dc442c90008';
 

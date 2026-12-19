@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { route3d } from '../src/scene/procedures/route3d.ts';
-import { procFrame, specOf, PROC_KINDS } from '../src/scene/procedures/copied/proc-anim.js';
+import { procFrame, specOf, PROC_KINDS } from '../src/scene/procedures/kit/proc-anim.js';
 import { stepFrame } from '../src/ui/deck/step-camera.ts';
 import { FOV, viewOffsetOf, type Shot } from '../src/scene/camera/shots.ts';
 import { effectiveDistance, type Room } from '../src/scene/camera/room.ts';
@@ -19,7 +19,7 @@ import { FULL_CLEAR } from '../src/ui/surface/sheet-stops.ts';
 import { clearFigureRoom, figureRoom, panelFree, type PanelBox } from '../src/ui/surface/room.ts';
 import { deviceClass, type Viewport } from '../src/ui/layout/device.ts';
 import { BEHIND_RADII, AHEAD_RADII } from '../src/ui/deck/cath-shot.ts';
-import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE } from '../src/scene/figure-frame.ts';
 
 const S = (top: number, right: number, bottom: number, left: number) => ({ top, right, bottom, left });
 export const SCREENS: { name: string; vp: Viewport }[] = [

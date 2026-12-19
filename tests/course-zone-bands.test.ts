@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { courseFrame } from '../src/ui/charts/curve/course-frame.ts';
 import { COURSE_TOOL, courseSeriesSpecimen } from '../src/ui/charts/curve/specimens.ts';
 import { cutsOf } from '../src/ui/charts/curve/curve-pure.generated.js';
-import { TILE } from '../src/ui/deck/from2d/table-marks.js';
+import { TILE } from '../src/ui/deck/kit/table-marks.js';
 import { ctxOf } from './charts-helpers.ts';
-import { ASCITES } from '../src/decks/ag/ascites.copied.ts';
-import { DECK } from '../src/decks/hp/data/landmark-trials.copied.ts';
+import { ASCITES } from '../src/decks/ag/ascites.ts';
+import { DECK } from '../src/decks/hp/data/landmark-trials.ts';
 import type { RectShape, TextShape } from '../src/ui/charts/scene.ts';
 
 // 3 Dec 2026: the ascites-after-LVP chart was one red wash. The course frame passed `deep: null` for every band, and the look table's

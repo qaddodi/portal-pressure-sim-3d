@@ -6,7 +6,7 @@ import { MAPPED, courseOf } from '../src/scene/vessels/network.ts';
 import { SHOTS } from '../src/scene/camera/shots.ts';
 import { CHEV, CHEVRON_GLSL, chevAlphaJs, chevHalfWidthPx, chevSizeJs } from '../src/scene/blood/chevron-glsl.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
-import { LENS_SHARED } from '../src/scene/lenses/tokens.copied.ts';
+import { LENS_SHARED } from '../src/scene/lenses/tokens.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 import { PALETTES, contrast } from '../src/scene/palette.ts';
 import { celTubeBase } from '../src/scene/vessels/cel-ink.ts';

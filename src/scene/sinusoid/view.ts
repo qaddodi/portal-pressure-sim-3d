@@ -1,5 +1,5 @@
 // The sinusoid's host: the 2D app's sinusoid, as a model with no picture of its own. It keeps the state (eased toward the engine's targets: lobule/model.ts sinusoidTargets), 2D's placement
-// (the fenestrae, the stellate and Kupffer cells), 2D's traffic (albumin and the flow's run: traffic.copied.js), 2D's palette, the portrait turn, the screen it is on, the wash, the dive's share,
+// (the fenestrae, the stellate and Kupffer cells), 2D's traffic (albumin and the flow's run: traffic.js), 2D's palette, the portrait turn, the screen it is on, the wash, the dive's share,
 // the names (names.ts) and the anchors and micrometres for taps. Everything seen is drawn by the 3D sinusoid (micro3d/sinusoid3d.ts) from these, inside this view's group, so the camera
 // flies into it, pans, zooms and orbits it like anything else. (The flat 2D-style drawing, 2D's tissue shader on a plane and its sprites, is gone: everything is 3D, Mohammad 20 Nov 2026.)
 //
@@ -22,8 +22,8 @@ import { type Pore, SEED, SLOT, UM, cellEdge, nucAt, poreAt, poreOpenness } from
 import { type InletState, INLET, INLET_REST, inletAlong, inletGeom, venuleShare } from './inlet.ts';
 import { type NameGeom, type NamePlacement, type NamesInput, layoutNames } from './names.ts';
 import { endsFor, framePoint, planePoint, xkFor } from './portrait.ts';
-import { createGeom, createTraffic } from './traffic.copied.js';
-import { createPalette } from './palette.copied.js';
+import { createGeom, createTraffic } from './traffic.js';
+import { createPalette } from './palette.js';
 import { ALBUMIN_TOKENS } from './legend.ts';
 import { type CellColours, coloursCells, inletLumen, sinusoidCellSources, sinusoidLumen } from './lens.ts';
 import { shownLens } from '../lenses/in-view.ts';
@@ -88,7 +88,7 @@ export class SinusoidView {
   private endShown: [number, number] = [1, 1];
   private washLand = -1;
   private readonly ink = { ctx: null as InkContext | null, lens: 'pressure' as LensId };
-  // 2D's own placement and traffic, copied (traffic.copied.js, palette.copied.js)
+  // 2D's own placement and traffic, copied (traffic.js, palette.js)
   private readonly model = { hide: false, P2: 5, lyProt: 0.88 };
   private readonly geo: { xs: number; xk: number; pores: Pore[][] };
   private readonly VW = { vis: [-VIS, VIS] as [number, number] };

@@ -6,7 +6,7 @@ import {
   CustomBlending, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, Vector2, Vector4,
 } from 'three';
 import { rawColor } from '../materials/cel.ts';
-import { CIRCUIT_NODES, MAP_LOOKS, MAP_ZONE_X, VB_CIRC } from './data.copied.ts';
+import { CIRCUIT_NODES, MAP_LOOKS, MAP_ZONE_X, VB_CIRC } from './data.ts';
 import { CIRC_C, MAP_CENTRE, MAP_K, turnAngle } from './map.ts';
 import { COURSES } from './course.ts';
 import { peelAt, peelRank } from './peel.ts';

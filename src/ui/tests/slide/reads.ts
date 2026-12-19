@@ -11,7 +11,7 @@ import { slideFp } from './pin.ts';
 import { stopReads, withStopReads } from '../../case/stop-read.ts';
 
 interface Frame { P: ArrayLike<number>; Q: ArrayLike<number>; Pf?: ArrayLike<number>; Qf?: ArrayLike<number>; metrics?: unknown }
-/** The reading keys the pinned state overrides in the frame's metrics: the ones the procedures print (copied proc-anim.js capture, reading-scripts.copied.js). */
+/** The reading keys the pinned state overrides in the frame's metrics: the ones the procedures print (copied proc-anim.js capture, reading-scripts.js). */
 const KEYS = ['pv', 'ivc', 'ppg', 'whvp', 'fhvp', 'hvpg', 'ra'] as const;
 
 let kept: { f: Frame; fp: unknown; rd: unknown; view: Frame } | null = null;

@@ -9,9 +9,9 @@ import { profileScene, steepest, PROF_H } from '../src/ui/menu/profile-frame.ts'
 import { glide, follow } from '../src/ui/menu/motion.ts';
 import { settleMs } from '../src/ui/surface/page-push.ts';
 // @ts-ignore plain JS copied from the 2D app
-import { SNAPSHOTS, PATH } from '../src/ui/menu/snapshots.copied.js';
+import { SNAPSHOTS, PATH } from '../src/ui/menu/snapshots.js';
 // @ts-ignore plain JS copied from the 2D app
-import { pageGo, PAGE_FAR, PAGE_MIN } from '../src/ui/menu/swipe.copied.js';
+import { pageGo, PAGE_FAR, PAGE_MIN } from '../src/ui/menu/swipe.js';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 import { ctxOf, judge } from './charts-helpers.ts';
 import type { LineShape, CircleShape, RectShape } from '../src/ui/charts/scene.ts';

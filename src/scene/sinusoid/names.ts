@@ -1,11 +1,11 @@
-// The sinusoid's names, as the 2D app lays them out (sinusoid-view.js: layoutEnds, layoutTags, layoutTall, region, leader; fen-place.js through fen-place.copied.js). Pure: no DOM, no GPU.
+// The sinusoid's names, as the 2D app lays them out (sinusoid-view.js: layoutEnds, layoutTags, layoutTall, region, leader; fen-place.js through fen-place.js). Pure: no DOM, no GPU.
 // The caller (the label layer) gives the plane's place on the screen (where its centre is, how many px a micrometre is, which way it runs), the free room the cards leave, a way to measure a name
 // in px, and the readings; it gets back each name's centre, its box, the leader to what it names and the µm it names. Names are always LEVEL (a portrait screen runs the sinusoid top to
 // bottom, the names still read across), and a tap takes the name's own card (`explainHit`, 2D's label-explain.js hitLabel, with the card's one line `SV_NOTE`).
 // What this does not do (2D's `declutter`: names that still overlap at a large text size step apart): left to the label layer.
 import { boxGap } from '../labels/geometry.ts';
 import { type Pore, CELL, KUP_HALF, SEED, UM, calloutPore, canaliculusAt, cellAt, cellOf } from './layout.ts';
-import { placeFenDisse } from './fen-place.copied.js';
+import { placeFenDisse } from './fen-place.js';
 import { calloutOf } from './legend.ts';
 import { KUP_REACH, bordersHit, circlesHit, structuresOf, toPx } from './structures.ts';
 import { INLET, WALL_MARK } from './inlet.ts';

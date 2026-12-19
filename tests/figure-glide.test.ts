@@ -30,7 +30,7 @@ test('every box a Tests pane draws its picture in is one the glide eases', () =>
   const walk = (d: string, out: string[] = []): string[] => {
     for (const n of readdirSync(new URL(`../${d}`, import.meta.url))) {
       const p = `${d}/${n}`;
-      if (n === 'copied') continue;
+      if (n === 'kit') continue;
       if (statSync(new URL(`../${p}`, import.meta.url)).isDirectory()) walk(p, out); else if (/(Pane|View)\.tsx$/.test(n)) out.push(p);
     }
     return out;

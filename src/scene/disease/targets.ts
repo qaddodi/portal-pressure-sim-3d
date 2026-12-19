@@ -2,10 +2,10 @@
 // stage-tubes.js, stage-clamps.js, varix-look.js), read from the engine's frame and parameters. Pure: no three.js, so the tests run it for every preset.
 // The 2D rules that carry a memory (a held step, a breath low-pass, an ease) live in follow.ts; this file is the raw target each of them chases.
 import { NODES } from '../../engine/hales/portal/topology.js';
-import { clamp } from './copied/num.js';
-import { varixSize } from './copied/varix-look.js';
-import { liverShrink, liverSurface } from './copied/liver-morph.js';
-import { fluidLevel, poolFade } from './copied/fluid-step.js';
+import { clamp } from './kit/num.js';
+import { varixSize } from './kit/varix-look.js';
+import { liverShrink, liverSurface } from './kit/liver-morph.js';
+import { fluidLevel, poolFade } from './kit/fluid-step.js';
 
 const NI: Record<string, number> = Object.fromEntries((NODES as unknown as { id: string }[]).map((n, i) => [n.id, i]));
 

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
-import { LABEL_NAMES } from '../src/scene/labels/names.copied.ts';
+import { LABEL_NAMES } from '../src/scene/labels/names.ts';
 import { LS, fontPx, fluid, roleOf, lineSize, boxSize, stationRuns, organRun, baselineAt, haloPx, typeVars, lookVars, inkTwin } from '../src/scene/labels/type.ts';
 import { LabelController, NO_STATE, type LabelDeps } from '../src/scene/labels/controller.ts';
 import { STATIONS } from '../src/scene/labels/stations.ts';

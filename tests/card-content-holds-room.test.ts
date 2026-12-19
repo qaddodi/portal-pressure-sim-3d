@@ -87,7 +87,7 @@ test('the Endo readings column and the beat card\'s status word stand from the f
   const endo = read('src/ui/tests/endo/EndoPane.tsx');
   assert.doesNotMatch(endo, /\{r && \(\s*\n\s*<dl className="endo-read">/, 'the readings wait for the model: the card grows when they come');
   assert.match(endo, /\{ \.\.\.\(r \?\? NO_VARIX\), has: !!r \}/);
-  assert.match(read('src/ui/css3d-over-2d.css'), /\[data-kind="beats"\] \.pt-sev \{ min-height: 1\.3em; \}/);
+  assert.match(read('src/ui/base-overrides.css'), /\[data-kind="beats"\] \.pt-sev \{ min-height: 1\.3em; \}/);
 });
 
 test('the tiles\' rows (word, delta) are computed from the slide\'s data in the first render, and their fit is judged before paint and again when the fonts arrive', () => {

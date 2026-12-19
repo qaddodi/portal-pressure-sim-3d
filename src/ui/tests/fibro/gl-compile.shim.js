@@ -1,4 +1,4 @@
-// The four shader-starting functions the FibroScan map's GPU code (copied/fibro-gl.copied.js, 2D fibroscan-gl.js) takes from the 2D app's gl-compile.js, in the small form this app needs: a program
+// The four shader-starting functions the FibroScan map's GPU code (kit/fibro-gl.js, 2D fibroscan-gl.js) takes from the 2D app's gl-compile.js, in the small form this app needs: a program
 // is started (compiled and linked, nothing read), published once the driver says it is done (KHR_parallel_shader_compile where it exists; else at once), and its status read then. The 2D file's
 // warm-up draw (`exerciseDraw`) is not made: the first real frame of the map builds the pipeline. Polling runs on a timer, never a frame: the one clock owns frames (tests/one-clock.test.ts).
 import { highpSamplers } from '../highp-samplers.js';

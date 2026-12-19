@@ -1,5 +1,5 @@
 // Every shunt's two ends lie on the veins it is named for (Mohammad, 1 Dec: "this supposed to be PV-MHV shunt ... doesn't even come close", "ALL SHUNTS").
-// Root cause: a custom shunt's body course (Add shunt) was the retired 2D plate's path (data.copied.ts CUSTOM_SHUNT_PATH) at one flat depth, while the figure draws the approved 3D
+// Root cause: a custom shunt's body course (Add shunt) was the retired 2D plate's path (data.ts CUSTOM_SHUNT_PATH) at one flat depth, while the figure draws the approved 3D
 // placement: its ends missed the named veins by 0.09 to 0.27 scene units (the PV to MHV shunt's hepatic end 0.139, 7 of the vein's radii). Now circuit/custom-course.ts lays it on them.
 // This checks which vein each station names, and every named shunt and collateral of the figure; tests/shunt-courses.test.ts checks every added shunt's laid course
 // (11 Dec: on solid vein, clear of organs and vessels, smooth), tests/custom-shunt-pick.test.ts the tube the scene builds.

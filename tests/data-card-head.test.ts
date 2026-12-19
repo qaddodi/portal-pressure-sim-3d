@@ -7,8 +7,8 @@ import { cardTitle, toolTitle, toolShort, titleUnits, EXT_TITLE_KINDS } from '..
 import { TITLE } from '../src/ui/talk/tool-titles.generated.js';
 import { loadAgDeck, AG_IDS } from '../src/decks/ag/index.ts';
 import { loadHpDeck, HP_IDS } from '../src/decks/hp/index.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
-import { DECKS as RW } from '../src/decks/rw/copied/all.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
+import { DECKS as RW } from '../src/decks/rw/kit/all.ts';
 
 test('a card with no instrument is "The patient"; dataTitle wins; an instrument names itself; a phone takes the short form of a long one', () => {
   assert.equal(cardTitle({ tiles: ['hvpg'] }, false), 'The patient');

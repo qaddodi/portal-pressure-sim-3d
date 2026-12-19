@@ -58,7 +58,7 @@ test('every table that groups two or more columns shows its band, whatever way t
 });
 
 test('the heads are never upright and never under 12 px, in any sheet, at any width', () => {
-  for (const f of ['src/ui/css3d-over-2d.css', 'src/ui/deck-ui.css', 'src/ui/styles/app-04-presenter.css']) {
+  for (const f of ['src/ui/base-overrides.css', 'src/ui/deck-ui.css', 'src/ui/styles/app-04-presenter.css']) {
     const t = readFileSync(f, 'utf8');
     for (const [, sel, body] of t.matchAll(/([^{}]*thead[^{}]*)\{([^}]*)\}/g)) {
       assert.ok(!/writing-mode:\s*vertical|rotate:\s*180deg|rotate\(\s*-?90deg|text-orientation/.test(body!), `${f}: ${sel!.trim()} turns text upright`);

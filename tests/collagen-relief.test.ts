@@ -11,7 +11,7 @@ import { PLATE_BOX, PLATE_S, plateShape } from '../src/scene/lobule/plate.ts';
 import { collagenInput, paintCollagenWorld, septaBands } from '../src/scene/lobule/collagen-paint.ts';
 import { TRACT_REACH_PX } from '../src/scene/lobule/collagen-edge.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
-import { useTokens } from '../src/scene/lobule/from2d/lobule-paint.generated.js';
+import { useTokens } from '../src/scene/lobule/kit/lobule-paint.generated.js';
 import { DISC_R } from '../src/scene/lobule/widths.ts';
 
 test('the plate shader reads each declared name after its declaration, and every sampler call is well formed', () => {

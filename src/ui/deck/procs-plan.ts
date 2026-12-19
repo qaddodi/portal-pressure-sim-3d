@@ -1,7 +1,7 @@
 // What a slide asks of the figure's procedures, read from the copied 2D slide (pure: no scene, no clock). The 2D fields are `procedure` ('tips' | { kind, then?, auto?, target?, stented? }),
 // `stented` (veins shown with a stent in them), `layers` (the lobule's layers the slide turns on), `wash` and `cath`/`cathKeep`. procs-link.ts carries each out on the scene; the node
 // test (tests/deck-procs-link.test.ts) holds every slide of every deck to a procedure kind the layer can play and a scene call that exists.
-import { procKindOf, specOf } from '../../scene/procedures/copied/proc-anim.js';
+import { procKindOf, specOf } from '../../scene/procedures/kit/proc-anim.js';
 import '../../scene/procedures/instrument-specs.ts';   // (registers EVL, tamponade, DIPS, DSRS and paracentesis in the procedure table)
 import { stepShot } from './cath-shot.ts';
 import { lensDistance, type Shot } from '../../scene/camera/shots.ts';

@@ -9,7 +9,7 @@ import { flowTimeFrame, flowTimeLabel, minuteOf } from './frame.ts';
 import { flowTimeFit } from './model.ts';
 import { ToolRoom } from '../../talk/tool-room.ts';
 import { useUi } from '../../ui-store.ts';
-import { layoutOf } from '../../layout/rules2d.ts';
+import { layoutOf } from '../../layout/card-rules.ts';
 import '../charts.css';
 
 /** Two readings over a time-lapse (or around a meal). k (0 to 1) is how far along the time-lapse it is: the heads glide after it, never jump. A new trail dissolves in over the old chart. */

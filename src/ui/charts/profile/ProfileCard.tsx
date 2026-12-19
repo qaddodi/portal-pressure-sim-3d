@@ -12,7 +12,7 @@ import { tableH } from '../../layout/chart-box.ts';
 import { planOnPaper } from './inside.ts';
 import { planProfile, profileWords, spansFor, layoutHeight, heldToRoom, fitType, heightFor, type Fp, type ProfilePlan } from './model.ts';
 import { useUi } from '../../ui-store.ts';
-import { layoutOf, isSideways } from '../../layout/rules2d.ts';
+import { layoutOf, isSideways } from '../../layout/card-rules.ts';
 import { pzhOf } from '../../layout/plan.ts';
 import { profileInputs } from './data.ts';
 import '../charts.css';

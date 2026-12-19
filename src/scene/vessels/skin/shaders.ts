@@ -4,7 +4,7 @@
 //
 // The rules are the tube's own, spliced from vessels/glsl-shared.ts (swellOf, lensOfAt, the ink's colour and width, the pixel rule) and from the cel chunks, so on a seam ring, where one arm's weight is 1, the skin is the
 // tube: same position (VERTEX), same colour, same line. The skin differs from the tube in exactly four ways:
-//   1. It has no single centreline, so its ink is the OUTLINE OF THE SMOOTH UNION of its arms' live capsules in screen pixels (the 2D figure's own rule, fork-joins.copied.js), not a distance to one axis.
+//   1. It has no single centreline, so its ink is the OUTLINE OF THE SMOOTH UNION of its arms' live capsules in screen pixels (the 2D figure's own rule, fork-joins.js), not a distance to one axis.
 //   2. Its flow marks (the chevrons) are the tubes' own, drawn once per arm on that arm's arc and blended by the arm weights (Mohammad, 20 Nov: they cross a junction, they do not break at the seam): see THE FLOW MARKS below.
 //   3. It has no Circuit MORPH: the body's skin fades out with `circT` (section 4.9). The Circuit has skins of its own (circuit/skins.ts, the program built with SKIN_CIRC): the same mesh builder on the map's courses, the map's widths (circSwellOf: 2D's
 //      widthAt, the zoom's boost and the least width on the screen), the map's bolder line and its inner line, and in at the END of the change (SKIN_CIRC_IN). The map's turn is the object's matrix.
@@ -42,7 +42,7 @@ import { CIRC_INK_K, CIRC_INNER } from '../cel-ink.ts';
 import { CEL_STYLE } from '../../cel-style.ts';
 import { MAP_K, MAP_CENTRE, CIRC_C } from '../../circuit/map.ts';
 import { PEEL_DL, PEEL_SPAN } from '../../circuit/peel.ts';
-import { VB_CIRC } from '../../circuit/data.copied.ts';
+import { VB_CIRC } from '../../circuit/data.ts';
 import { SKIN_CIRC_IN, SKIN_CIRC_SPAN, SKIN_FIGURE_UNITS, SKIN_HOLD_TO_K } from './types.ts';
 import { skinNormalGlsl, skinTubeKeepGlsl, SKIN_SHADE_K, SKIN_SHADE_FLOOR_PX } from './exact-normal.ts';
 import { HEAD_WALL_GLSL, SKIN_WALL_GLSL } from './head-wall.ts';
@@ -86,7 +86,7 @@ export const SKIN_SEAM_PAD_PX = 1.5;
  * which left the pixel to a tube that had given its samples up: a hole.
  * The skin replaces the tube it overlaps, so it must win that test everywhere: it is lifted by this many CSS px (the pad's
  * own size, doubled, so a tilted camera's slope is covered) plus a floor for the facets' own sag, and never more than
- * SKIN_DEPTH_LIFT_MAX, well under the narrowest tier gap (the hepatic veins' to the artery's, 0.004, frame2d.ts TIER_Z), so no two
+ * SKIN_DEPTH_LIFT_MAX, well under the narrowest tier gap (the hepatic veins' to the artery's, 0.004, figure-frame.ts TIER_Z), so no two
  * vessels are reordered however far the camera is out.
  */
 export const SKIN_DEPTH_LIFT_PX = 2;
@@ -379,7 +379,7 @@ ${SKIN_WALL_GLSL}
 ${HEAD_WALL_GLSL}
 // (the arms' exact 3D distances come first: the outline's depth hold-out below reads them)
 ${skinNormalGlsl(SKIN_ARMS, SKIN_AXIS_PTS, (sw) => `smoothstep(0.0, ${F(SKIN_ARM_ABSENT)}, ${sw})`, (arm) => `keepOf(${arm})`)}
-// the polynomial smooth-min of the 2D figure's own join (fork-joins.copied.js; spec 4.3): a blend k wide, and never lower than the smaller of the two
+// the polynomial smooth-min of the 2D figure's own join (fork-joins.js; spec 4.3): a blend k wide, and never lower than the smaller of the two
 float skinSmin(float a, float b, float k) {
   float h = clamp(0.5 + 0.5 * (b - a) / max(k, 1e-4), 0.0, 1.0);
   return mix(b, a, h) - k * h * (1.0 - h);

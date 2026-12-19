@@ -1,7 +1,7 @@
 // Every sheet and card that stands over the dock (vessel and device card, Tests, Treat, the menus) rests one gap above the dock's top edge: M.sheetGap, read through sheetFoot().
 // 22 Nov 2026, Mohammad (iPhone, build c001291c): the Portal vein card sat tight on the time bar. Root cause: the card's foot was the dock's top less 8 px (it overlapped the bar), while the
 // other sheets used +8 (Tests, menus) or a fallback of the dock plus the view pill's slot (Treat: --nb-occ was never published), and none of them included the bottom safe area the same way.
-import { merged2d } from './merged-2d.ts';
+import { merged2d } from './merged-css.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

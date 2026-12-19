@@ -2,7 +2,7 @@
 import type { CSSProperties } from 'react';
 import { chartH } from './card-size.ts';
 import { typeFor, type Viewport } from './device.ts';
-import { layoutOf, cardPad, CARD_R, cardWidth, bandK } from './rules2d.ts';
+import { layoutOf, cardPad, CARD_R, cardWidth, bandK } from './card-rules.ts';
 import { pillRoom } from './plan.ts';
 
 /** The card layer's root classes: `pz` its card layer, `stack` a phone or an upright iPad, `tab` the iPad, `short` a wide screen under 860 px, `pz-card pz-wide` every screen with floating cards. */

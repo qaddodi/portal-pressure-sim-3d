@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { tightFit, zoomFloor, rowSplit, rowStep, MIN_AB_ZOOM, AB_FLOOR_PX } from '../src/ui/cards/ab-short.ts';
 import { measure } from '../src/ui/charts/measure.ts';
 import { lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
-import { layoutOf, cardWidth, padding, pzh, clamp } from '../src/ui/layout/rules2d.ts';
+import { layoutOf, cardWidth, padding, pzh, clamp } from '../src/ui/layout/card-rules.ts';
 
 test('tightFit takes a floor in px, and never reports a fit under it', () => {
   assert.deepEqual(tightFit(500, 500), { zoom: 1, fits: true });
@@ -42,7 +42,7 @@ test('the code wires it: one line per button, the row fits before it shows and o
   const ts = readFileSync('src/ui/cards/ab-short.ts', 'utf8');
   assert.match(ts, /setAttribute\('data-two'/);
   assert.doesNotMatch(ts, /const \{ zoom \} = tightFit\(/, 'the `fits` answer is never ignored');
-  const css = readFileSync('src/ui/css3d-over-2d.css', 'utf8') + readFileSync('src/ui/deck-ui.css', 'utf8');
+  const css = readFileSync('src/ui/base-overrides.css', 'utf8') + readFileSync('src/ui/deck-ui.css', 'utf8');
   assert.match(css, /\.pz-abb \{ white-space: nowrap; \}/);
   assert.match(css, /\.pz\.pz \.pz-ab\[data-two\] \{ display: grid;/);
   assert.match(css, /\.pz:not\(\.stack\):not\(\.low\) \.pz-text \.pz-abb \{ min-height: var\(--hit\);/);   // (--hit, no ring: 4 Dec UI review K-01)

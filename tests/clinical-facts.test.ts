@@ -14,10 +14,10 @@ import { FACTS, FACT_KEYS, fact, factKeyOf, factPill, factText, factValue, isFac
 import { expandFactText, expandFactsIn } from '../src/clinical/expand.ts';
 import { AG_LOADERS } from '../src/decks/ag/raw.ts';
 import { HP_LOADERS } from '../src/decks/hp/raw.ts';
-import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { NW_LOADERS } from '../src/decks/nw/raw.ts';
 import { SAY } from '../src/decks/say/index.ts';
-import { ABOUT, PRIVACY } from '../src/ui/shell/about.copied.ts';
+import { ABOUT, PRIVACY } from '../src/ui/shell/about.ts';
 import { signoffHash, compare, compareInventory, countTyped, inventory, pinnedInventory, srcFiles, typedAllow } from '../scripts/clinical-guard.mjs';
 // @ts-ignore the pinned engine copy is plain JS
 import { HVPG_CUTS } from '../src/engine/hales/portal/pressure-cuts.js';

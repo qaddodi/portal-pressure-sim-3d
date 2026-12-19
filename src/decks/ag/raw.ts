@@ -6,18 +6,18 @@ export const AG_IDS = ['albumin', 'ascites', 'budd-chiari', 'carvedilol', 'cause
 export type AgId = (typeof AG_IDS)[number];
 
 export const AG_LOADERS: Record<AgId, () => Promise<CopiedDeck>> = {
-  albumin: async () => (await import('./albumin.copied.ts')).ALBUMIN,
-  ascites: async () => (await import('./ascites.copied.ts')).ASCITES,
-  'budd-chiari': async () => (await import('./budd-chiari.copied.ts')).BUDD_CHIARI,
-  carvedilol: async () => (await import('./carvedilol.copied.ts')).CARVEDILOL,
-  'cause-treated': async () => (await import('./cause-treated.copied.ts')).CAUSE_TREATED,
-  'choose-treatment': async () => (await import('./choose-treatment.copied.ts')).CHOOSE_TREATMENT,
-  circuit: async () => (await import('./circuit.copied.ts')).CIRCUIT,
-  circulation: async () => (await import('./circulation.copied.ts')).CIRCULATION,
-  day: async () => (await import('./day.copied.ts')).DAY,
-  doppler: async () => (await import('./doppler.copied.ts')).DOPPLER,
-  encephalopathy: async () => (await import('./encephalopathy.copied.ts')).ENCEPHALOPATHY,
-  endoscopy: async () => (await import('./endoscopy.copied.ts')).ENDOSCOPY,
-  'gastric-varices': async () => (await import('./gastric-varices.copied.ts')).GASTRIC_VARICES,
+  albumin: async () => (await import('./albumin.ts')).ALBUMIN,
+  ascites: async () => (await import('./ascites.ts')).ASCITES,
+  'budd-chiari': async () => (await import('./budd-chiari.ts')).BUDD_CHIARI,
+  carvedilol: async () => (await import('./carvedilol.ts')).CARVEDILOL,
+  'cause-treated': async () => (await import('./cause-treated.ts')).CAUSE_TREATED,
+  'choose-treatment': async () => (await import('./choose-treatment.ts')).CHOOSE_TREATMENT,
+  circuit: async () => (await import('./circuit.ts')).CIRCUIT,
+  circulation: async () => (await import('./circulation.ts')).CIRCULATION,
+  day: async () => (await import('./day.ts')).DAY,
+  doppler: async () => (await import('./doppler.ts')).DOPPLER,
+  encephalopathy: async () => (await import('./encephalopathy.ts')).ENCEPHALOPATHY,
+  endoscopy: async () => (await import('./endoscopy.ts')).ENDOSCOPY,
+  'gastric-varices': async () => (await import('./gastric-varices.ts')).GASTRIC_VARICES,
 };
 

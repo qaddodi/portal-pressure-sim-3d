@@ -6,8 +6,8 @@ import { isPhone } from '../layout/device.ts';
 import { footHeight, topBarH, sheetFoot } from '../shell/room.ts';
 import { surfaceModeOf } from '../surface/mode.ts';
 import { M } from '../shell/metrics.ts';
-import { clamp } from './copied/num.copied.js';
-import { sheetDockVars } from './copied/dock-vars.copied.js';
+import { clamp } from './kit/num.js';
+import { sheetDockVars } from './kit/dock-vars.js';
 import { sheetStops as oneStops, sheetRoom, PEEK_H } from '../surface/sheet-stops.ts';
 import { COL_SHARE, COL_INSET, PHONE_EDGE, TOP_GAP } from '../layout/column.ts';
 

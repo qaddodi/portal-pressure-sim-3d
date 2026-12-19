@@ -5,7 +5,7 @@ import { ORDER } from '../compositor.ts';
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial } from 'three';
 import { rawColor } from '../materials/cel.ts';
 import { type LookId } from '../../looks/looks.ts';
-import { x3, y3 } from '../frame2d.ts';
+import { x3, y3 } from '../figure-frame.ts';
 import { bulgeStep, bellyZ } from './ascites.ts';
 import { polyOf } from './ascites-pool.ts';
 import { Eased, stepHeld } from './follow.ts';

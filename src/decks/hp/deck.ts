@@ -2,7 +2,7 @@
 // the data card (tiles) from the slide's fields, and `numbers: 'states'`, so every number a slide prints comes from that slide's own state in the engine.
 // Nothing here is typed per slide; a slide that asks for something the 3D figure cannot do yet keeps its words and its shot and is listed by hooks.ts.
 import { setCopied } from './copied-of.ts';
-import { ownKeys } from '../../ui/deck/from2d/card-tiles.js';
+import { ownKeys } from '../../ui/deck/kit/card-tiles.js';
 import { TERM_STATIONS } from '../../scene/labels/stations.ts';
 import { eqToneOf, eqToneOfClass } from '../eq-tone.ts';
 import { CATHS, type CathState, type Deck, type EqPart, type Slide, type SlideScene, type SlideTiles, type TableSpec } from '../schema.ts';

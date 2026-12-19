@@ -273,7 +273,7 @@ test('the chart is one tap from the timeline bar: a Chart button beside Compare,
   assert.ok(/className="rd-chart"[^\n]*runFeature\('chart', BT\.title\)[^\n]*<span>Chart<\/span>/.test(bar), 'the readout row has the word Chart that toggles the chart');
   assert.ok(/upright \? <ChartWord \/> : stented \? null : <Tile id="ppg"/.test(bar), 'upright: HVPG stays, the Chart word takes PPG\'s place');
   assert.ok(!/open\('timeline'\)/.test(bar), 'the jump menu no longer carries the row the button replaced');
-  const css = readFileSync(new URL('../src/ui/css3d-over-2d.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/ui/base-overrides.css', import.meta.url), 'utf8');
   assert.ok(/max-width: 599px\) and \(orientation: portrait\) \{ \.vdock \.tl-pin\.tl-chart \{ display: none/.test(css), 'the bar pin is hidden only on a phone held upright');
   assert.ok(/\.readouts \.rd-chart \{ pointer-events: auto/.test(css), 'the readout tiles are inert; the button takes its own touches');
 });

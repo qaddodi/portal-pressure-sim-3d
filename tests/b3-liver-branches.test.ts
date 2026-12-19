@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import { shaderText } from './shader-text.ts';
 import { readFileSync } from 'node:fs';
 import { organsReady, setOrganData, ORGAN_MESHES } from '../src/scene/organs/meshes.ts';
-import { x2d, y2d } from '../src/scene/frame2d.ts';
+import { x2d, y2d } from '../src/scene/figure-frame.ts';
 import { LIVER_BRANCHES, LIVER_BRANCH_HOSTS, SPLIT_AT } from '../src/scene/vessels/liver-branches.ts';
-import { EDGE_PATH_2D } from '../src/scene/vessels/paths.copied.ts';
+import { EDGE_PATH_2D } from '../src/scene/vessels/paths.ts';
 import { lastPieceOf, pieceStartingAt } from '../src/scene/anatomy/whole-pieces.ts';
 
 type P = readonly [number, number];

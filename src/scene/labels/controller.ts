@@ -21,7 +21,7 @@ import { vesselBands, vesselLinesSteps } from './vessel-lines.ts';
 import { STATIONS, ROUTE_STATIONS, figureCourses, type Station } from './stations.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { silhouettes, silhouettesSteps, onOtherOrgan, shareOnOther, spotOffsetsSteps, organBox, organPaperAt, type Silhouettes, type To2Screen } from './organ-screen.ts';
-import { x3, y3 } from '../frame2d.ts';
+import { x3, y3 } from '../figure-frame.ts';
 import { fmtPressure } from '../../ui/text/line.ts';
 import { LS, TWO_LINES, boxSize, nameAbove, nameRun, organRun, stationRuns, type Say } from './type.ts';
 import { dockKey, type Dock } from './key-dock.ts';
@@ -143,7 +143,7 @@ export interface LabelState {
   panel?: boolean;
   /** a procedure's own reading cards (the EUS-PPG's) in place of the catheter's */
   proc: ProcCards | null;
-  /** The lens whose colour key the slide shows on the figure (names.copied.ts LENS_KEY), or null for none. */
+  /** The lens whose colour key the slide shows on the figure (names.ts LENS_KEY), or null for none. */
   key: string | null;
   /** A talk is on (2D `presenting`): the figure names exactly what the slide names (`named` and `shown`, and the one picked), nothing else; free play names its own set (free-set.ts). */
   presenting: boolean;

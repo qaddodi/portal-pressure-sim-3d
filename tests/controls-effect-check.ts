@@ -15,7 +15,7 @@ import { controlsOf, type CompareOpt } from '../src/decks/controls.ts';
 import { variantStateOf, sliderOpt, replayOf, changesAction, type Seq, type Replay } from '../src/ui/talk/variant-state.ts';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
 import { valueText, tokensOf } from '../src/ui/text/tokens.ts';
-import { tilesAt } from '../src/ui/cards/tiles-2d.ts';
+import { tilesAt } from '../src/ui/cards/tile-model.ts';
 import { LENS_IDS } from '../src/scene/lenses/model.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';
 import { fnv } from '../src/ui/charts/baked/key.ts';

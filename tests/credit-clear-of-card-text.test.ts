@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { freeSpots as spots } from '../src/ui/shell/credit-spots.copied.js';
+import { freeSpots as spots } from '../src/ui/shell/credit-spots.js';
 
 const freeSpots = spots as unknown as (fig: unknown, obs: unknown[], w: number, h: number, o: unknown) => Record<string, { x: number; y: number }>;
 

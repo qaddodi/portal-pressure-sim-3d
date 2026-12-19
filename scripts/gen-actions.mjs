@@ -1,6 +1,6 @@
 // Writes the tap-anything cards' words and the 2D app's answers the 3D port is tested against, from a checkout of the 2D app (never retyped):
 //   src/ui/action/actions.generated.ts   the lobule parts' sentences (actions.js constants, verbatim)
-//   tests/fixtures/actions-2d.json        every card (actions.js cardFor) as the 2D app builds it: its words and verbs, and for six patients what its readings,
+//   tests/fixtures/actions-baseline.json        every card (actions.js cardFor) as the 2D app builds it: its words and verbs, and for six patients what its readings,
 //                                         status and sliders say, and what each slider and toggle does to the parameters
 // Usage: node scripts/gen-actions.mjs --from <2D checkout, preview branch>
 // The patients' frames come from this repository's engine (the vendored copy of the one the 2D app runs), fed to the 2D app's own card functions.
@@ -139,5 +139,5 @@ for (const id of PRESETS) {
 }
 core.dispose();
 mkdirSync(resolve(root, 'tests/fixtures'), { recursive: true });
-writeFileSync(resolve(root, 'tests/fixtures/actions-2d.json'), JSON.stringify(out) + '\n');
-console.log(`actions.generated.ts, actions-2d.json (${out.cards.length} cards, ${PRESETS.length} patients)`);
+writeFileSync(resolve(root, 'tests/fixtures/actions-baseline.json'), JSON.stringify(out) + '\n');
+console.log(`actions.generated.ts, actions-baseline.json (${out.cards.length} cards, ${PRESETS.length} patients)`);

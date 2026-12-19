@@ -9,8 +9,8 @@
 // and the labels lost their unit when it did. Pure: node judges it on every screen.
 import type { Viewport } from '../../shared/layout/device.ts';
 import { barOf, cardColumn, sideBox, PILL_CORNER, PHONE_CELL, phoneCell, phonePillW } from '../../ui/layout/plan.ts';
-import { clamp, isSideways, layoutOf, pzh } from '../../shared/layout/rules2d.ts';
-import { LABEL_NAMES } from './names.copied.ts';
+import { clamp, isSideways, layoutOf, pzh } from '../../shared/layout/card-rules.ts';
+import { LABEL_NAMES } from './names.ts';
 import type { Box } from './geometry.ts';
 import type { KeyModel } from './key.ts';
 import { interWidth } from './inter-width.ts';

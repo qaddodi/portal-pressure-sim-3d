@@ -8,7 +8,7 @@ import { UI } from '../src/ui/strings.generated.ts';
 import { LENS_IDS as SCENE_LENSES, type LensId, MPS_TO_LPM, flowPos, oxygenPos, samplerFor } from '../src/scene/lenses/model.ts';
 import { FALLBACK_LENS, LENS_IN_VIEW, LENS_VIEWS, lensIn, lensNoteIn, lensOffered, lensPickable, lensesFor, shownLens } from '../src/scene/lenses/in-view.ts';
 import { legendFor } from '../src/scene/lenses/legend.ts';
-import { LENS_SHARED, LENS_TOKENS } from '../src/scene/lenses/tokens.copied.ts';
+import { LENS_SHARED, LENS_TOKENS } from '../src/scene/lenses/tokens.ts';
 import { hexToRgb01, type Rgb } from '../src/scene/lenses/oklab.ts';
 import { type CellColours, cellSource, sinusoidCellSources, sinusoidLumen } from '../src/scene/sinusoid/lens.ts';
 import { clearing, inkAt, laneColours } from '../src/scene/lobule/ink.ts';

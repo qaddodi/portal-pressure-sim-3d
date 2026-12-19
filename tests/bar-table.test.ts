@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BAR, BAR_PLACE, barControls, barControl, type BarId } from '../src/ui/shell/features.ts';
-import { LAYOUT_CLASSES, type LayoutClass } from '../src/ui/layout/rules2d.ts';
+import { LAYOUT_CLASSES, type LayoutClass } from '../src/ui/layout/card-rules.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 import { SURFACES, kindOf } from '../src/ui/surface/kinds.ts';
 import { opener, OPENER_POPUP } from '../src/ui/surface/kinds.ts';

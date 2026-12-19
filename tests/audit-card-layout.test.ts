@@ -1,5 +1,5 @@
 // The audit's 21 Nov report (?audit v2), the findings that were the app's: the profile chart past its card's foot, the summary table's blood pressure cell; and the two that were the audit's own.
-import { merged2d } from './merged-2d.ts';
+import { merged2d } from './merged-css.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

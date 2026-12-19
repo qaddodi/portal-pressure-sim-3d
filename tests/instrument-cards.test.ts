@@ -45,7 +45,7 @@ test('every listed slide carries its instrument, keeps every tile the instrument
 test('the instrument goes on the slide as the 2D copy wrote it otherwise: words, camera, controls and key readings unchanged; laid on twice it changes nothing', async () => {
   const { AG_LOADERS } = await import('../src/decks/ag/raw.ts');
   const { HP_LOADERS } = await import('../src/decks/hp/raw.ts');
-  const { RW_LOADERS } = await import('../src/decks/rw/copied/index.ts');
+  const { RW_LOADERS } = await import('../src/decks/rw/kit/index.ts');
   const { withOverlay } = await import('../src/decks/overlay.ts');
   const RAW: Record<string, () => Promise<unknown>> = { ...AG_LOADERS, ...HP_LOADERS, ...RW_LOADERS };
   for (const id of SOURCE_IDS) {

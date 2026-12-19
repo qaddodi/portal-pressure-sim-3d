@@ -14,11 +14,11 @@ import { AscitesLayer, bellyZ, bulgeStep, outlinePolygon, SHELL_BACK_ORDER } fro
 import { HULL, HullLayout, hullThickness } from '../src/scene/disease/ascites-hull.ts';
 import { polyOf } from '../src/scene/disease/ascites-pool.ts';
 import { HULL_MID, HULL_TB_MAX, HULL_TF_MAX, HULL_VS, hullVertex } from '../src/scene/disease/ascites-hull-glsl.ts';
-import { fluidBase, fluidLevel } from '../src/scene/disease/copied/fluid-step.js';
-import { ABDOMEN_OUTLINES } from '../src/scene/disease/copied/anatomy-b4.ts';
+import { fluidBase, fluidLevel } from '../src/scene/disease/kit/fluid-step.js';
+import { ABDOMEN_OUTLINES } from '../src/scene/disease/kit/anatomy-b4.ts';
 import { Landmarks } from '../src/scene/disease/landmarks.ts';
 import { FOV, VEIL_WHOLE } from '../src/scene/camera/shots.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 
 const W = 1440, H = 900, D2R = Math.PI / 180;
 

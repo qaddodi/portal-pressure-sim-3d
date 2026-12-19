@@ -3,7 +3,7 @@
 // goes to the one drawn on top there, else to the nearest edge); the fibrous septa once cirrhosis draws them; anywhere else on the hexagon, the hepatocytes of the zone it is in.
 // Pure (no three.js, no DOM): the view hands it the radii as drawn now and how many screen pixels a lobule radius is, for 2D's tolerances (10 px, 4 px, 5 px).
 import { type Course, type LobuleNet, type P2, hexFrac, zoneOf } from './geometry.ts';
-import { Z_OF, pickRank, tierOf } from './from2d/lobule-pick.generated.js';
+import { Z_OF, pickRank, tierOf } from './kit/lobule-pick.generated.js';
 
 /** A vessel the tap may land on: a course of the net, or one of the Bile layer's (bs: a canaliculus between plates, bh: a canal of Hering). */
 export interface PickTube { id: number; kind: Course['kind'] | 'bs' | 'bh'; pts: readonly P2[]; tri?: number }

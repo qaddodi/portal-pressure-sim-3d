@@ -4,7 +4,7 @@
 // play anything of their own. The menu knows an id and a slide count; the deck's words are a chunk read when the talk opens.
 import type { Deck } from './schema.ts';
 import { AG_IDS } from './ag/raw.ts';
-import { RW_IDS } from './rw/copied/index.ts';
+import { RW_IDS } from './rw/kit/index.ts';
 import { NW_IDS } from './nw/raw.ts';
 import { loadSource } from './source.ts';
 import { toDeck } from './hp/deck.ts';

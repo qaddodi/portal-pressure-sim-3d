@@ -44,7 +44,7 @@ test('links prints the Mac addresses: the debug page, the checks, a Sweep', () =
 
 test('packet show and report show read a pasted block; a block that changed on its way is refused', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'dbg-'));
-  const { buildPacket, packetText } = await import('../src/ui/debug/core/packet.copied.js');
+  const { buildPacket, packetText } = await import('../src/ui/debug/core/packet.js');
   const p = buildPacket({ state: { v: 1, preset: 'csph', x: {} }, link: 'https://x.test/?preset=csph', screen: { v: 1 }, screenText: 'Screen: 390x844', history: null, findings: [{ rule: 'fit-small', what: 'a small line', where: 'card teach' }], watchFindings: [], device: { screen: '390x844' }, build: { commit: 'abc1234' }, health: {} }, { note: 'small' });
   const f = join(dir, 'p.txt'); writeFileSync(f, packetText(p));
   const show = run('packet', 'show', f); assert.equal(show.status, 0); assert.match(show.stdout, /^PPS BUG PACKET/); assert.match(show.stdout, /1\. fit-small: a small line/);

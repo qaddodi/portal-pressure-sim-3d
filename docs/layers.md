@@ -16,7 +16,7 @@ An arrow means "may import". `ui` may import `scene`. `scene` may import `shared
 
 ## `src/shared/`
 
-A file lives here when both `scene/` and `ui/` read it and it needs nothing from either: motion scale (`motion.ts`, `a11y/motion.ts`), type roles, gesture words, pressure cuts, the foot note store, the figure image and pending flags, the wait cue, the 2D layout rules (`layout/column.ts`, `rules2d.ts`, `device.ts`), the debug gate and flags.
+A file lives here when both `scene/` and `ui/` read it and it needs nothing from either: motion scale (`motion.ts`, `a11y/motion.ts`), type roles, gesture words, pressure cuts, the foot note store, the figure image and pending flags, the wait cue, the 2D layout rules (`layout/column.ts`, `card-rules.ts`, `device.ts`), the debug gate and flags.
 
 Lint rule `shared-imports-up` (strict): a file in `src/shared` may not import `ui`, `scene`, `decks` or `debug`. The old address of each moved file is a one-line re-export (`export * from '../shared/...'`), so a UI file that imports the old path keeps working; new code imports the shared path.
 

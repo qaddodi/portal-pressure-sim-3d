@@ -1,4 +1,3 @@
-// Copied from the 2D app's src/ui/path-algos/helpers.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // @ts-nocheck
 // Small helpers the guideline path card's algorithm modules share (src/ui/path-algos/<id>.js). Plain data, no page.
 

@@ -58,7 +58,7 @@ export function useReaderVars(ref: RefObject<HTMLElement | null>, names: readonl
   useLayoutEffect(() => (ref.current ? bindReaderVars(ref.current, names) : undefined), [ref, names]);
 }
 
-/** Who reads what (the stylesheets that do: shell.css .sh-toast, css3d-over-2d.css and case/guard.css .zoom-pill, case/case.css .nb-views, case/guard.css .cs-own). */
+/** Who reads what (the stylesheets that do: shell.css .sh-toast, base-overrides.css and case/guard.css .zoom-pill, case/case.css .nb-views, case/guard.css .cs-own). */
 export const TOAST_VARS = ['--card-occ', '--stain-lift', '--note-dx', '--note-lift', '--note-w'] as const satisfies readonly ReaderVar[];
 export const ZOOM_PILL_VARS = ['--card-occ', '--stain-lift', '--case-lift'] as const satisfies readonly ReaderVar[];
 export const VIEW_PILL_VARS = ['--case-lift'] as const satisfies readonly ReaderVar[];

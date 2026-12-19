@@ -1,13 +1,13 @@
 // The data readouts of the printed Lecture notes (owner, 14 Dec 2026: "data readouts ... to be included in notes"). A slide's data card shows a few readings of the patient it
 // ends on (pressures, flows, volumes, the vital signs); on paper they are one small aligned block under the slide's key line, as a textbook sets a patient's values: the name at the
 // left, the number with its unit after it, and where the value started ("from 9.5") in a column of its own, so the numbers of a block and of every block read down one grid.
-// Everything comes from the card's own tile model (cards/tiles-2d.ts tileView: name, number, unit, the state it counts from), at the slide's end state; nothing is typed here.
+// Everything comes from the card's own tile model (cards/tile-model.ts tileView: name, number, unit, the state it counts from), at the slide's end state; nothing is typed here.
 // A number is said once on the page: a reading the slide's words or its chart already print is left out (readoutsOf `printed`), and the HVPG fall a response slide shows is one row
 // that also says what it fell from, so the HVPG row does not say it again. The lab results are the lab table's (LAB_READINGS).
 import type { Slide } from '../../decks/schema.ts';
 import { LAB_KEYS, splitNumber } from './notes-labs.ts';
 import type { Fp } from '../talk/slide-states.ts';
-import { tileView, type TileView, type Fp as TileFp } from '../cards/tiles-2d.ts';
+import { tileView, type TileView, type Fp as TileFp } from '../cards/tile-model.ts';
 import { withResponse } from '../../decks/hp/derived-tiles.ts';
 import { NOT_MEASURABLE } from '../cuts.ts';
 import { readingName } from '../../decks/say/prose.ts';

@@ -10,7 +10,7 @@ import { loadBuiltin } from '../src/decks/registry.ts';
 import { pendingRows } from '../src/ui/talk/table-rows.ts';
 import { tableModel, dirAgainst, printedFp, UNCHANGED_UNDER } from '../src/ui/talk/table-model.ts';
 import { colChars, printsValue, VALUE_CH } from '../src/ui/cards/table-words.ts';
-import { STEP_REL, atShown, fpv } from '../src/ui/deck/from2d/table-marks.js';
+import { STEP_REL, atShown, fpv } from '../src/ui/deck/kit/table-marks.js';
 import type { Slide } from '../src/decks/schema.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
 ensureChartsBaked();

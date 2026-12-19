@@ -2,7 +2,7 @@
 // docking ladder of 19 Nov). Its sizes are still the 2D pill's (LABEL_STYLE.KEY). Judged on each screen and for keys of every size.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isSideways } from '../src/ui/layout/rules2d.ts';
+import { isSideways } from '../src/ui/layout/card-rules.ts';
 import { dockKey, keyFontPx, keyVars, keyRoom, pillBox, pillReach } from '../src/scene/labels/key-dock.ts';
 import { hits } from '../src/scene/labels/geometry.ts';
 import { LS } from '../src/scene/labels/type.ts';

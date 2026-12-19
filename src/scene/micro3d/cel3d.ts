@@ -15,7 +15,7 @@ import {
 } from 'three';
 import { CEL_STYLE } from '../cel-style.ts';
 import { CHEV, CHEVRON_GLSL, CHEV_LEVEL_MIN } from '../blood/chevron-glsl.ts';
-import { LENS_SHARED } from '../lenses/tokens.copied.ts';
+import { LENS_SHARED } from '../lenses/tokens.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import { PREMULT_OVER } from '../materials/premult.ts';
 import { CEL_LIGHT_UNIT } from '../cel-glsl.ts';

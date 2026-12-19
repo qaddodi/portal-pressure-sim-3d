@@ -4,8 +4,8 @@
 import { packetNow, stateNow, buildInfo } from './sources.ts';
 import { thisVersion } from '../../../boot/release.ts';
 import { stateLink, baseOf } from './state.ts';
-import { packetText } from '../core/packet.copied.js';
-import { shortReport } from '../core/short.copied.js';
+import { packetText } from '../core/packet.js';
+import { shortReport } from '../core/short.js';
 
 export interface Feedback { short: string; full: string; findings: number; /** the address that puts the app back where it is now (patient, talk and slide, look, camera, sliders) */ link: string; /** the preview pill's text and the release, as the 2D draft names the build */ build: string }
 

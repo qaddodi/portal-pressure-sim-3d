@@ -21,12 +21,12 @@ import { restyle } from './roll.ts';
 import { LS, RING_STROKE, type Vp } from './type.ts';
 import { stationById, curveOf, nodeAt } from './stations.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
-import { x3, y3, UNITS_PER_SCENE } from '../frame2d.ts';
+import { x3, y3, UNITS_PER_SCENE } from '../figure-frame.ts';
 import { scopeClaims, clearParam } from './scope-claims.ts';
-import { RING, BADGE_R } from '../disease/copied/scope-lens-rule.js';
+import { RING, BADGE_R } from '../disease/kit/scope-lens-rule.js';
 import { RING_REST } from '../disease/scope-ring.ts';
 import { spanOf, spanStrokes } from './span-math.ts';
-import { TIP_FADE_2D } from '../vessels/fades.copied.ts';
+import { TIP_FADE_2D } from '../vessels/fade-table.ts';
 import { clock } from '../../clock/frame.ts';
 
 /** Where a card points: a vessel's middle, a station, a point of the 2D plate (organs, the spleen's ends), or a node of the 2D figure. */

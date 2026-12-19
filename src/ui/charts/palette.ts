@@ -2,11 +2,11 @@
 // to a colour here, so a chart and the card it sits on always agree. It once read a baked copy (tokens.generated.ts) that kept Light's old amber in every ink mixed
 // from it (4 Dec UI review C-01); tests/palette-one-source.test.ts fails on a second copy.
 import { LOOKS, type LookId } from '../../looks/looks.ts';
-import { tokensOfLook } from './looks2d/theme-tokens.js';
-import { parseCssColor } from './looks2d/css-color.js';
+import { tokensOfLook } from './kit/theme-tokens.js';
+import { parseCssColor } from './kit/css-color.js';
 import { mix, parseColour, withAlpha, type Rgba } from './colour.ts';
 import { pressureViolet, pressureWine } from '../../scene/lenses/pressure-ramp.ts';
-import { LENS_SHARED } from '../../scene/lenses/tokens.copied.ts';
+import { LENS_SHARED } from '../../scene/lenses/tokens.ts';
 
 export interface Palette {
   look: LookId;

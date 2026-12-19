@@ -8,10 +8,10 @@
 import { PLACED_VESSELS, TODAY_COURSES, type P3 } from './placement.generated.ts';
 import { DRAWN_COURSES } from './drawn-courses.ts';
 import { PLACED_ORGAN_BOX } from './placed-organs.generated.ts';
-import { x2d, x3, y2d, y3 } from '../frame2d.ts';
-import { ESO_FADE_2D } from '../frame2d.ts';
-import { EDGE_PATH_2D, NODE_POS_2D } from '../vessels/paths.copied.ts';
-import { ORGAN_BOX_2D } from '../../decks/rw/copied/plate.ts';
+import { x2d, x3, y2d, y3 } from '../figure-frame.ts';
+import { ESO_FADE_2D } from '../figure-frame.ts';
+import { EDGE_PATH_2D, NODE_POS_2D } from '../vessels/paths.ts';
+import { ORGAN_BOX_2D } from '../../decks/rw/kit/plate.ts';
 import { REGIONS_2D } from '../../decks/ag/regions.generated.ts';
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
 import { WHOLE_OF, piecesOf } from './whole-pieces.ts';
@@ -22,7 +22,7 @@ export type Box3 = readonly [number, number, number, number, number, number];
 export type Box2 = readonly [number, number, number, number];
 type V3 = readonly [number, number, number];
 
-// (the one map between the 2D figure and the scene: frame2d.ts)
+// (the one map between the 2D figure and the scene: figure-frame.ts)
 const X3 = x3, Y3 = y3, X2 = x2d, Y2 = y2d;
 
 /** Each engine edge that is a stretch of a whole placed vessel (the app's pieces of each vessel the mock draws whole): read from the engine's junction table (whole-pieces.ts), not listed. */

@@ -22,7 +22,7 @@ import {
   modelRx, modelLineOf, bavenoLines, lcFirst, type Placed, type Sections, type WhatIf, type Figure,
 } from './trials-model.ts';
 import { whatIf, settledFor } from './what-if.ts';
-import { D_FLIP, D_SMALL, EASE_ARRIVE, EASE_IN } from '../tests/copied/motion.copied.js';
+import { D_FLIP, D_SMALL, EASE_ARRIVE, EASE_IN } from '../tests/kit/motion.js';
 import { reduced } from '../a11y/motion.ts';
 import { useView } from '../tests/views.ts';
 import { usePaneHost } from '../tests/Cv.tsx';

@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { loadDecks, slideFigure, TARGET_SCREENS } from './helpers-slide-labels.ts';
 import { onLine, bridgeTo } from '../src/scene/labels/solver.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 import { silhouettes, onOtherOrgan } from '../src/scene/labels/organ-screen.ts';
 import { budgets } from './budgets.ts';
 
@@ -52,7 +52,7 @@ test('the heart\'s name steps off the vessel lines beside the heart, with no oth
 // gives way (organ-screen.ts organBox gives every organ on screen its box; the solver's beside spots keep off every line and every other organ, as they did for the heart). Across every slide
 // on the iPhones and the Mac, the names of an organ that another organ crowds ("another organ between", read from the silhouettes' boxes) fell from 301 figures to 162 with it.
 import { organBox } from '../src/scene/labels/organ-screen.ts';
-import { NAME_ORGAN } from '../src/scene/labels/organ2d/organ-names.copied.js';
+import { NAME_ORGAN } from '../src/scene/labels/organ-kit/organ-names.js';
 test('every organ on the screen, not the heart alone, has a box its name may step beside', async () => {
   const [id, stops] = [...(await loadDecks())][0]!;
   const v = new Vector3(), seen = new Set<string>();

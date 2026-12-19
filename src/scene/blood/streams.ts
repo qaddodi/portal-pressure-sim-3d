@@ -4,8 +4,8 @@
 // to the GPU in one 208 x 1 texture (RGBA float, the alpha unused); nothing else is per frame.
 import { DataTexture, FloatType, NearestFilter, RGBAFormat } from 'three';
 import { EDGES } from '../../engine/hales/portal/topology.js';
-import { STASIS_MIN_D, MEAN_TAU, advanceStreamAt, createReversalHold } from './blood.copied.js';
-import { flowReversed, meanVel } from '../lenses/vel-normal.copied.js';
+import { STASIS_MIN_D, MEAN_TAU, advanceStreamAt, createReversalHold } from './blood.js';
+import { flowReversed, meanVel } from '../lenses/vel-normal.js';
 import { clock } from '../../clock/frame.ts';
 
 interface Stream { vSlow?: number; vFast?: number; D: number; vd: number; hold?: number; settle?: number; sgn?: number; seed?: number; rev?: number }

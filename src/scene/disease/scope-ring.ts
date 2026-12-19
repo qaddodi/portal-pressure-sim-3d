@@ -7,8 +7,8 @@
 // thinner than a pixel and a half on the screen, so it stays a line at a far zoom. The page draws nothing of it.
 import { ORDER, VESSEL_LAYER } from '../compositor.ts';
 import { Color, Group, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
-import { RING, BLEED_BOX } from './copied/scope-lens-rule.js';
-import { UNITS_PER_SCENE as U, x3, y3 } from '../frame2d.ts';
+import { RING, BLEED_BOX } from './kit/scope-lens-rule.js';
+import { UNITS_PER_SCENE as U, x3, y3 } from '../figure-frame.ts';
 import { rawColor } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
 import { Eased } from './follow.ts';

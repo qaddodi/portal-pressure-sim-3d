@@ -3,7 +3,7 @@
 import { Vector3, Raycaster, Vector2 } from 'three';
 import { MAPPED, NETWORK } from '../vessels/network.ts';
 import { FAINT_ONLY_LAYER } from '../vessels/vessel-object.ts';
-import { x2d } from '../frame2d.ts';
+import { x2d } from '../figure-frame.ts';
 import { type FigureHit, organHit } from '../organs/pick.ts';
 import { type LobuleHit } from '../lobule/index.ts';
 import { VESSEL_LAYER } from '../compositor.ts';

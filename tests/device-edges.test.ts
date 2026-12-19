@@ -8,7 +8,7 @@ import { createShared, rawColor } from '../src/scene/materials/cel.ts';
 import { builtInTone } from '../src/scene/materials/cel.ts';
 import { PALETTES } from '../src/scene/palette.ts';
 import { LOOK_IDS, LOOKS } from '../src/looks/looks.ts';
-import { DEVICE_TOKENS } from '../src/scene/procedures/copied/device-tokens.copied.ts';
+import { DEVICE_TOKENS } from '../src/scene/procedures/kit/device-tokens.ts';
 import { NEEDLE_EDGE, SCOPE_EDGE_A, mixHex, resolveEdge, scopeEdge, scopeSoftHex } from '../src/scene/devices/edges.ts';
 import { EndoScope, FAN_COLS, FAN_ROWS, MARK_EVERY, MARK_UNITS, SCOPE_BEND, SCOPE_CREAM, SCOPE_LIGHT, SCOPE_NEEDLE, SCOPE_SILVER, SCOPE_TUBE } from '../src/scene/devices/probes/scope.ts';
 import { DopplerProbe, WEDGE_STOPS, WEDGE_MID } from '../src/scene/devices/probes/doppler-probe.ts';
@@ -17,7 +17,7 @@ import { FibroProbe, HEAD_MS, SCAN_FADE_MS, BODY_LIFT, bodyFill, tapAt, TAP_V } 
 import { ArriveTrack } from '../src/scene/devices/probes/ease-track.ts';
 import { Bands } from '../src/scene/devices/bands.ts';
 import type { DeviceObject } from '../src/scene/devices/device-object.ts';
-import { easeArrive } from '../src/ui/tests/copied/motion.copied.js';
+import { easeArrive } from '../src/ui/tests/kit/motion.js';
 
 const hex = (c: Color): string => '#' + c.getHexString(undefined as never).toUpperCase();
 const raw = (h: string): string => hex(rawColor(h));
@@ -147,7 +147,7 @@ test('the FibroScan probe fades over 420 ms and its head over 240 ms, on the arr
 });
 
 test('with a screen the Doppler\'s marks are thin strokes over the figure (screen px), the head and beam stay 3D', async () => {
-  const { len3 } = await import('../src/scene/frame2d.ts');
+  const { len3 } = await import('../src/scene/figure-frame.ts');
   const { Vector3 } = await import('three');
   const { LINE_SIGHT, LINE_AXIS } = await import('../src/scene/devices/probes/doppler-probe.ts');
   const { DOP_LINE_PX, DOP_RIM_STROKE_PX, strokeTransform } = await import('../src/scene/labels/probe-labels.ts');
@@ -183,7 +183,7 @@ test('the tip vibrates as 2D\'s does: a tap once a second, the pad +2, -1.2, +0.
 });
 
 test('the Doppler probe is not faded out and in, nor hidden, while the view is moved under the hand (orbit, pan, pinch)', async () => {
-  const { len3 } = await import('../src/scene/frame2d.ts');
+  const { len3 } = await import('../src/scene/figure-frame.ts');
   const make = (rot: number, k: number, ox: number) => ({ project: (p: { x: number; y: number }, out: { x: number; y: number }) => { const u = (p.x / len3(1)) * k, v = (p.y / len3(1)) * k; out.x = ox + u * Math.cos(rot) - v * 0.9 * Math.sin(rot); out.y = 350 - (u * Math.sin(rot) * 0.5 + v * 0.9 * Math.cos(rot)); return out; }, size: () => ({ w: 1000, h: 700 }), cards: () => [{ x0: 700, y0: 60, x1: 1000, y1: 700 }] });
   const d = new DopplerProbe(createShared());
   let t = 0;

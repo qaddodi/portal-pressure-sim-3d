@@ -134,7 +134,7 @@ import { beatHero } from '../src/ui/tests/slide/beat-hero.ts';
 
 const heroOf = (v: number, _range: string, hid: ReadonlySet<string> | null, measured: number | null) => beatHero(v, null, hid, measured).hero;
 import { readoutValue } from '../src/ui/tests/readouts-model.ts';
-import { TILES } from '../src/ui/tests/copied/dock-tiles.copied.js';
+import { TILES } from '../src/ui/tests/kit/dock-tiles.js';
 
 test('the measured flag (2D lastHVPG, hvpgMeasured): the IR measurement sets it, a new patient clears it; the Readouts tile, the beat card header and the IR note read it', () => {
   const hv = (TILES as Array<{ id: string }>).find((t) => t.id === 'hvpg') as never;

@@ -2,7 +2,7 @@
 // every camera region, every named shot and every slide camera of every talk frames its subject where the placement puts it:
 // the subject's placed bounds lie inside the shot's half extents round its target, the target is at the subject's depth, and the shot is not empty space (most of it shows anatomy).
 // The organ names stand inside (or beside) their placed organs. Node only: the bounds are the placement's own data (art/anatomy-placement, placement.generated.ts).
-import { goneFrom2D } from './retired-2d.ts';
+import { goneFrom2D } from './retired-talks.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,16 +11,16 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const src = await import('../src/scene/anatomy/source.ts');
-const { x3, y3 } = await import('../src/scene/frame2d.ts');
+const { x3, y3 } = await import('../src/scene/figure-frame.ts');
 const { SHOTS, SHOT_SUBJECTS, viewReach } = await import('../src/scene/camera/shots.ts');
 const hp = await import('../src/decks/hp/cams.ts');
 const rw = await import('../src/decks/rw/cams.ts');
 const { HP_IDS, loadHpDeck } = await import('../src/decks/hp/index.ts');
 const { AG_IDS, loadAgDeck } = await import('../src/decks/ag/index.ts');
-const { DECKS } = await import('../src/decks/rw/copied/all.ts');
-const { RW_IDS } = await import('../src/decks/rw/copied/index.ts');
+const { DECKS } = await import('../src/decks/rw/kit/all.ts');
+const { RW_IDS } = await import('../src/decks/rw/kit/index.ts');
 const { STATIONS } = await import('../src/scene/labels/stations.ts');
-const { placedNameSpots } = await import('../src/scene/labels/organ2d/placed-spots.ts');
+const { placedNameSpots } = await import('../src/scene/labels/organ-kit/placed-spots.ts');
 type Box3 = readonly [number, number, number, number, number, number];
 type Shot = typeof SHOTS.play;
 
@@ -140,7 +140,7 @@ test('every slide camera of every talk frames its named subject where the placem
     framesSubject(`${d.id}/${s.id} ${JSON.stringify(c)}`, (spec as { shot: Shot }).shot, subjectOf(c ?? hp.DEFAULT_CAM));
     n++;
   }
-  assert.ok(n > 440, `only ${n} slide cameras read`);   // (470+ until the 2 Dec review retired two talks and six slides: tests/retired-2d.ts)
+  assert.ok(n > 440, `only ${n} slide cameras read`);   // (470+ until the 2 Dec review retired two talks and six slides: tests/retired-talks.ts)
 });
 
 test('a slide plan still carries its box, in the 2D figure\'s units, round the placed subject', () => {
@@ -152,7 +152,7 @@ test('a slide plan still carries its box, in the 2D figure\'s units, round the p
 // ---- the organ names ----
 const inRing = (x: number, y: number, P: readonly (readonly [number, number])[]) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i]![1] > y) !== (P[j]![1] > y) && x < ((P[j]![0] - P[i]![0]) * (y - P[i]![1])) / (P[j]![1] - P[i]![1]) + P[i]![0]) c = !c; return c; };
 test('every organ name stands on its placed organ (inside its front silhouette, or beside it where the 2D name stands beside), with spots to step to', async () => {
-  const { NAME_ORGAN } = await import('../src/scene/labels/organ2d/organ-names.copied.js' as string) as { NAME_ORGAN: Record<string, string> };
+  const { NAME_ORGAN } = await import('../src/scene/labels/organ-kit/organ-names.js' as string) as { NAME_ORGAN: Record<string, string> };
   const BESIDE = new Set(['Spleen', 'Kidney', 'Esophagus']);
   for (const [word, at] of Object.entries(src.PLACED_ORGAN_NAMES)) {
     const rings = src.PLACED_ORGAN_RINGS[NAME_ORGAN[word]!]!;

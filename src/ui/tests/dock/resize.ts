@@ -3,7 +3,7 @@
 // its divider (width), and a sheet that is not over the thumb dock its height (hidden by the stylesheet over the thumb dock, where the sheet's own pull does it: pull.ts).
 // Everything the drag needs is measured once as it begins. While it moves, a guide line follows the pointer by a transform alone, showing where the card's edge will be, and the card takes that
 // size once, on release: no read of the page and no new layout of the card on any frame of the drag.
-import { clamp } from '../copied/num.copied.js';
+import { clamp } from '../kit/num.js';
 import { sidewaysWidth } from '../place.ts';
 
 import { clock, type TimerId } from '../../../clock/frame.ts';

@@ -1,7 +1,7 @@
 // The sinusoid's shape follows the state ON THE GPU (code review 21 Nov, the dive's stalls: Ascites stop 9 switches to right heart failure with the camera on the sinusoid, and every 1/64 step of the
 // lumen, its pinch or the collagen remeshed about 830k triangles inside one frame, 400 to 676 ms).
 //
-// Every vertex of the shapes is a function of its own place (x, the angle, the layer) and of TWO numbers at that x: the lumen's half width H(x) and the space of Disse's width D(x) (sinusoid/traffic.copied.js
+// Every vertex is a function of its own place (x, the angle, the layer) and of TWO numbers at that x: the lumen's half width H(x) and the space of Disse's width D(x) (sinusoid/traffic.js
 // createGeom: H = UM.lum * lum * (1 - pinch * exp(-((x - xs) / 11)^2)) + 0.15 sin(0.11 x + 1.3), D = UM.disse * (1 + 0.25 col) + 0.2 sin(0.07 x)). The shapes are built ONCE, at the REST state (lum 1, pinch 0,
 // col 0), and again with H and D each moved by one micrometre, so each vertex carries how it moves with each (`dH`, `dD`, and a second-order `dH2` for the wall's shell, whose columns are laid at equal arc length
 // down an ellipse that scales with H). The vertex shader then moves it by the DIFFERENCE between the state's H and D and the rest's, from four numbers. Nothing is rebuilt on the CPU when the lumen, the pinch or

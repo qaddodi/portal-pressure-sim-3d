@@ -36,7 +36,7 @@ import type { VesselObject } from '../vessels/vessel-object.ts';
 import { COURSES } from './course.ts';
 import { decode } from './frame.ts';
 import { attachRuns, slicesFor } from './geometry.ts';
-import { CIRCUIT_TREES, CUSTOM_EDGES } from './data.copied.ts';
+import { CIRCUIT_TREES, CUSTOM_EDGES } from './data.ts';
 import { CIRCUIT_COURSE_D } from './junction-cuts.ts';
 import { MAP_CENTRE, MAP_K } from './map.ts';
 import { circuitWidthMap } from './width.ts';

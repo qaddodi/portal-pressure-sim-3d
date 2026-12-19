@@ -10,7 +10,7 @@ import { Vector3 } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
 import { ORGAN_MESHES, setOrganData } from '../src/scene/organs/meshes.ts';
 import { LIVER_2D, LIVER_POINT, LIVER_Z, lobuleWorld, placedLiverPoint } from '../src/scene/lobule/frames.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 import { lobuleShot } from '../src/scene/lobule/shots.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
 import { freeRoom, viewRoom } from '../src/ui/shell/room.ts';

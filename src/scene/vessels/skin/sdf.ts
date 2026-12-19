@@ -1,5 +1,5 @@
 // The junction skin's shape (spec section 4.3): each arm is a tapered capsule along its own axis, out from the junction centre J, and the fillet is the polynomial
-// smooth union of the arms, the same blend 2D draws its forks with (fork-joins.copied.js). Plain number arrays and one scratch buffer: nothing here allocates
+// smooth union of the arms, the same blend 2D draws its forks with (fork-joins.js). Plain number arrays and one scratch buffer: nothing here allocates
 // inside a loop, because mesh.ts calls these a few hundred thousand times for one junction.
 import { armR, forkFillet, type SkinArm, type Vec3 } from './types.ts';
 

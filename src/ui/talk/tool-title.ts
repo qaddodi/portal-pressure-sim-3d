@@ -14,7 +14,7 @@ import { lumenName } from '../charts/lumen/model.ts';
 import { stentTitle } from '../charts/stent/model.ts';
 import { toolPlane, planeTitle } from '../charts/plane/model.ts';
 import { FLOWS_TITLE, FLOWS_SHORT } from '../charts/flows/parts.ts';
-import { readingTitle } from '../tests/ir/copied/reading-scripts.copied.js';
+import { readingTitle } from '../tests/ir/kit/reading-scripts.js';
 
 type T = Record<string, any>;
 type S = Record<string, any> | null | undefined;

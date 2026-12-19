@@ -1,4 +1,4 @@
-// The Changes list and the "n running" count are the 2D app's, word for word: tests/fixtures/changes-2d.json is what 2D's inspector.js and chart.js answered
+// The Changes list and the "n running" count are the 2D app's, word for word: tests/fixtures/changes-baseline.json is what 2D's inspector.js and chart.js answered
 // (scripts/gen-treat.mjs) for every preset and for an edit of each branch; the 3D port must say the same. One departure, on purpose (2 Dec glue audit): a closed short gastric feeder (occ:C2) is
 // worded as what closed it, "Glue (cyanoacrylate)" (procedure-names.js), where 2D said "Short / posterior gastric veins occluded"; the fixture's one label was changed by hand to match.
 // The engine's presets move on from the ones 2D answered for (MOVED and ON_THERAPY below): each such preset's expected list is the 2D answer with the move read from the engine's own preset,
@@ -10,7 +10,7 @@ import { PRESETS, defaultParams, deepMerge } from '../src/engine/hales/portal/sc
 import { activeInterventions, treatCount, factTarget } from '../src/ui/action/changes.ts';
 
 interface Case { name: string; preset: string; edit: Record<string, unknown> | null; changes: { key: string; label: string }[]; count: number }
-const fx = JSON.parse(readFileSync('tests/fixtures/changes-2d.json', 'utf8')) as { cases: Case[] };
+const fx = JSON.parse(readFileSync('tests/fixtures/changes-baseline.json', 'utf8')) as { cases: Case[] };
 const paramsOf = (c: Case) => { const base = (PRESETS as { id: string; apply(p: unknown): unknown }[]).find((x) => x.id === c.preset)!.apply(defaultParams()); return c.edit ? deepMerge(base, c.edit) : base; };
 
 type Engine = { psvd?: number; fibrosis: { R: { post: number } }; diuretics?: boolean; cirrhosis?: number; albumin?: number };

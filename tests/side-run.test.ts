@@ -8,7 +8,7 @@ import * as P from '../src/ui/charts/curve/curve-pure.generated.js';
 import * as C from '../src/ui/charts/curve/course-pure.generated.js';
 import { menuOptions, menuSteps } from '../src/ui/charts/menu/menu-pure.generated.js';
 import { cutsOf, pieces } from '../src/ui/charts/curve/side-run.ts';
-import { DECK as LANDMARK } from '../src/decks/hp/data/landmark-trials.copied.ts';
+import { DECK as LANDMARK } from '../src/decks/hp/data/landmark-trials.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 type Msg = { type: string; reqId?: number; snap?: unknown; params?: unknown; fp?: Record<string, number> };

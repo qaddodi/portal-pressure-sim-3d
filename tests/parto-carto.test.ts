@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fadeFrames } from './device-clock.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
-import { PLUGS, PROCS, procFrame, procKindOf, procBlocked, procOffered, specOf, stepAt } from '../src/scene/procedures/copied/proc-anim.js';
+import { PLUGS, PROCS, procFrame, procKindOf, procBlocked, procOffered, specOf, stepAt } from '../src/scene/procedures/kit/proc-anim.js';
 import { defaultParams, PRESETS } from '../src/engine/hales/portal/scenario.js';
 import { ProcedureLayer } from '../src/scene/procedures/layer.ts';
 import { route3d } from '../src/scene/procedures/route3d.ts';

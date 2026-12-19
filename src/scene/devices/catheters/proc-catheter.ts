@@ -5,8 +5,8 @@
 import { Color, Group, CylinderGeometry, RingGeometry, type BufferGeometry, Vector3, Float32BufferAttribute } from 'three';
 import { rawColor, type CelShared } from '../../materials/cel.ts';
 import { PALETTES, type LookId, type Palette } from '../../palette.ts';
-import { DEVICE_TOKENS } from '../../procedures/copied/device-tokens.copied.ts';
-import { TIER_Z, UNITS_PER_SCENE, x3, y3 } from '../../frame2d.ts';
+import { DEVICE_TOKENS } from '../../procedures/kit/device-tokens.ts';
+import { TIER_Z, UNITS_PER_SCENE, x3, y3 } from '../../figure-frame.ts';
 import { NETWORK, NETWORK_BY_ID } from '../../vessels/network.ts';
 import { type Centreline, centrelineOf } from '../../vessels/centreline.ts';
 import { smoothJoinsOn } from '../../vessels/join-mode.ts';
@@ -19,7 +19,7 @@ import { FLASHBACK_K, flashbackEnv, flashbackFront } from '../flashback.ts';
 import { BALLOON_EDGE, CATH_EDGE, type EdgeRule } from '../edges.ts';
 import { type Route3D, drawnShare } from '../../procedures/route3d.ts';
 import { GEO2D, routeAt } from '../../procedures/route.ts';
-import { balloonOutline, balloonRy } from '../../procedures/copied/hvpg-balloon.js';
+import { balloonOutline, balloonRy } from '../../procedures/kit/hvpg-balloon.js';
 import { BRIDGE_MOUTH_U, BRIDGE_VEIN, aheadD, bridgeOfRoute } from '../../procedures/bridge.ts';
 import { BRIDGE_VEIN_ID } from '../../vessels/bridge-vein.ts';
 

@@ -5,7 +5,7 @@
 // beside each sinusoid. The bile layer is not drawn here (it is not one of B8's rows).
 // Same seed (7) and same order of random draws as the 2D build, so the 3D lobule is the same lobule.
 
-import { flareAt, sinK } from './from2d/lobule-mouths.generated.js';
+import { flareAt, sinK } from './kit/lobule-mouths.generated.js';
 import { lymphRuns, resampleRun, lyTaper } from './lymph.ts';
 import { RS0, SIN_NARROW, DUCT_R, AN_K } from './sizes.ts';
 import { SCREEN_DITHER_GLSL } from '../materials/shaders.ts';

@@ -1,11 +1,11 @@
 // Share links, as the 2D app makes and reads them (src/ui/share-flow.js): `#s=<code>` carries the patient, every setting (the sliders, drugs, shunts and treatments are all
-// in `params`), the view and the selection, so "Copy link to this view" reopens the same scenario, not only the same patient. The code is the 2D app's own (deck/from2d/share-link.js),
+// in `params`), the view and the selection, so "Copy link to this view" reopens the same scenario, not only the same patient. The code is the 2D app's own (deck/kit/share-link.js),
 // so a link made in either app opens in the other. What the 3D figure adds (the lobule or sinusoid view, the hand's turn, zoom and pan) rides in `x`, the bug packet's extras
 // (debug/packet/state.ts cleanExtras): the 2D app ignores it, and the 2D camera (`cam`, in the 2D drawing's own units) is ignored here.
 // ONE link everywhere: the page's own address and `#s=<code>`, in a talk too: there the code also names the talk and its slide (`talk`, which the 2D app ignores),
 // so the address is never a second kind (`?script=&slide=&slideId=#s=`, which the app wrote until 9 Dec; it still opens).
 // Nothing here touches the page: `ShareDeps` is what a link acts on, so tests/share-link.test.ts runs it with a fake app.
-import { parseShare, cleanShare, encodeShare as encodeCode } from '../deck/from2d/share-link.js';
+import { parseShare, cleanShare, encodeShare as encodeCode } from '../deck/kit/share-link.js';
 import { PRESETS, deepMerge, defaultParams, sanitizeParamsReport } from '../../engine/hales/portal/scenario.js';
 import { EDGES, NODES } from '../../engine/hales/portal/topology.js';
 import { yoursRecord } from '../../engine/hales/portal/yours.js';

@@ -6,13 +6,13 @@
 //   - the varices bead with their size (varix-bead.js beadRadius); the fundal ones on a longer period
 //   - a plexus draws on and retracts with its vessel (the presence the vessels use), so nothing pops
 import { BufferAttribute, type BufferGeometry, Float32BufferAttribute, Group, Vector3 } from 'three';
-import { CAV_CHANNELS, SIN_EDGES, STRANDS, STRAND_FROM, STRAND_SOFT } from './copied/anatomy-b4.ts';
-import { cavGrow, cavStrand, trunkFrame } from './copied/cavernoma-strand.js';
-import { BEAD_SITE, beadLambda, beadRadius, varixBead } from '../vessels/varix-bead.copied.js';
-import { SIN_PERFUSION, sinStrandRadius } from './copied/sin-perfusion.js';
+import { CAV_CHANNELS, SIN_EDGES, STRANDS, STRAND_FROM, STRAND_SOFT } from './kit/anatomy-b4.ts';
+import { cavGrow, cavStrand, trunkFrame } from './kit/cavernoma-strand.js';
+import { BEAD_SITE, beadLambda, beadRadius, varixBead } from '../vessels/varix-bead.js';
+import { SIN_PERFUSION, sinStrandRadius } from './kit/sin-perfusion.js';
 import { CelObject, type CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
-import { x2d, x3, y2d, y3 } from '../frame2d.ts';
+import { x2d, x3, y2d, y3 } from '../figure-frame.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { CASING, CEL } from '../vessels/cel-ink.ts';
 import { hostCourse } from './course.ts';

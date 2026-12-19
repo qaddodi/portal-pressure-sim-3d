@@ -8,7 +8,7 @@ import { clock, DOM, type TimerId } from '../../../clock/frame.ts';
 import type { PaneId } from '../panes.ts';
 import { afterLoad } from './lazy.ts';
 // @ts-ignore plain JS copied from the 2D app
-import { afterMs } from '../copied/motion.copied.js';
+import { afterMs } from '../kit/motion.js';
 
 export const STAGE_MAX = 320;
 /** A card opening cold waits at most this long (its code loading, then two frames) before it shows, whatever the pane does. */

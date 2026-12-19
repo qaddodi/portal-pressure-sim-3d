@@ -6,7 +6,7 @@ import { mixHex } from '../edges.ts';
 import { Color } from 'three';
 import { rawColor } from '../../materials/cel.ts';
 import { PALETTES, type LookId, type Palette } from '../../palette.ts';
-import { DEVICE_TOKENS } from '../../procedures/copied/device-tokens.copied.ts';
+import { DEVICE_TOKENS } from '../../procedures/kit/device-tokens.ts';
 
 /** The covered part's glass: how much firmer its fill is toward the rim (device-object setGlass `fill`), and the width of the rim its outline keeps (n.v). */
 export const STENT_GLASS = { fill: 0.7, rim: 0.42 } as const;

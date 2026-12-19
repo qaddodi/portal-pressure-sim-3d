@@ -7,9 +7,9 @@
 // Pure: figure units, in from the start and from the end of the vessel.
 import { EDGE_PATH_2D } from '../anatomy/source.ts';
 import { NETWORK, NETWORK_BY_ID } from './network.ts';
-import { UNITS_PER_SCENE } from '../frame2d.ts';
+import { UNITS_PER_SCENE } from '../figure-frame.ts';
 import { shuntEnds, sewnHostIds } from './shunt-ends.ts';
-import { flareScale, sideEndScale } from './fork-joins.copied.js';
+import { flareScale, sideEndScale } from './fork-joins.js';
 import { smoothJoinsOn } from './join-mode.ts';
 import { coursesOf, REST } from './shape.ts';
 

@@ -12,7 +12,7 @@ import { useUi } from '../ui-store.ts';
 import { closedPx } from './dock.ts';
 import { CREDIT } from '../shell/words.ts';
 import { useMark } from '../shell/marks.ts';
-import { layoutOf, CARD_R, isSideways } from '../layout/rules2d.ts';
+import { layoutOf, CARD_R, isSideways } from '../layout/card-rules.ts';
 import { centredKind, centredBox, panelVisual, footRadius, credRow, CRED_ROW } from '../layout/plan.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { carrierZoomOf, scaleOf } from '../charts/fit.ts';

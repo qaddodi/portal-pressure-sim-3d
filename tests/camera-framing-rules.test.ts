@@ -14,7 +14,7 @@ import { loadSource } from '../src/decks/source.ts';
 import { parseLine, plainLine } from '../src/ui/text/line.ts';
 import { typeFor } from '../src/ui/layout/device.ts';
 import { planLayout, widthOf, credRow, figureAspect, type CardId } from '../src/ui/layout/plan.ts';
-import { cardPad } from '../src/ui/layout/rules2d.ts';
+import { cardPad } from '../src/ui/layout/card-rules.ts';
 import { sentences, pageOf } from '../src/ui/cards/pages.ts';
 
 const ROOM_SCREENS = [
@@ -105,7 +105,7 @@ test('F3: every station a slide labels stands 40 px or more inside the free room
 // ---- F1: a slide framed on its subject (cams.ts FRAME_FIXES) ----
 import { HP_DECKS, loadHpDeck } from '../src/decks/hp/index.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { FRAME_FIXES } from '../src/decks/hp/cams.ts';
 import { boxOfNames, PLACED_ORGAN_BOX } from '../src/scene/anatomy/source.ts';
 

@@ -21,7 +21,7 @@ test('every stent kind reads an unset waist as tapered, the card\'s first waist 
 });
 
 test('the card\'s Ends choice reads the stored ends through the one default: no local fallback to abrupt', () => {
-  const controls = readFileSync(new URL('../src/ui/action/stent/stent-controls.copied.ts', import.meta.url), 'utf8');
+  const controls = readFileSync(new URL('../src/ui/action/stent/stent-controls.ts', import.meta.url), 'utf8');
   assert.match(controls, /geo\(currentParams\(\)\)\.trans > 0 \? 'tapered' : 'abrupt'/);
   const device = readFileSync(new URL('../src/scene/devices/stent/stent-build.ts', import.meta.url), 'utf8') + readFileSync(new URL('../src/ui/charts/stent/model.ts', import.meta.url), 'utf8');
   assert.doesNotMatch(device, /\.trans\s*(\?\?|\|\|)\s*0/, 'no reader falls back to abrupt when ends are unset');

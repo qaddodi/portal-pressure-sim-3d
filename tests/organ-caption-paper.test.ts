@@ -10,7 +10,7 @@ import { LabelController, NO_STATE, type LabelDeps } from '../src/scene/labels/c
 import { NO_EXTRAS } from '../src/scene/labels/readings.ts';
 import { notesNames } from '../src/scene/labels/notes-names.ts';
 import { silhouettes, onOrgan, organOfName, organPaperAt } from '../src/scene/labels/organ-screen.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 import { roomWith } from '../src/ui/tests/place.ts';
 import { freeRoom, layoutClass } from '../src/ui/shell/room.ts';
 

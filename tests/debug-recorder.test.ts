@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRecorder, type Sources } from '../src/ui/debug/watch/recorder.ts';
-import { decodeHistory } from '../src/ui/debug/core/history.copied.js';
+import { decodeHistory } from '../src/ui/debug/core/history.js';
 
 let shown = 1;
 const src: Sources = {

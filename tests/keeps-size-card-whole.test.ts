@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { planLayout, FIG_GIVE } from '../src/ui/layout/plan.ts';
-import { figFloorOf } from '../src/ui/layout/rules2d.ts';
+import { figFloorOf } from '../src/ui/layout/card-rules.ts';
 
 const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const FLUID_H = 389.5;   // the card at a phone's width (the audit's content height: the chart's 345 and its padding)

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clock, DOM } from '../../../clock/frame.ts';
 import { latest, onFrame } from '../../../engine/index.ts';
-import { beatWalk, ekgSeries, walkBeats } from '../../tests/copied/ekg.copied.js';
+import { beatWalk, ekgSeries, walkBeats } from '../../tests/kit/ekg.js';
 import { feed, startFeed, headOf } from '../../tests/feed.ts';
 import { metricsOf } from '../../tests/frame.ts';
 import { LAG_S } from '../trace-shared.ts';

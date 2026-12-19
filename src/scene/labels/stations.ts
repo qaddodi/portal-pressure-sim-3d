@@ -1,5 +1,5 @@
 // The figure's named places: which stations carry a label in the 3D scene, where each one's dot stands (the middle of the vessel it
-// names, as in the 2D app: LABEL_VESSEL), what it is called (the 2D app's own words, names.copied.ts) and how important it is.
+// names, as in the 2D app: LABEL_VESSEL), what it is called (the 2D app's own words, names.ts) and how important it is.
 // Words and priorities are copied; only the 3D anchors are written here. The vessels are the scene's (anatomy/vessels.ts), named by
 // topology edge, so a station whose vessel is not drawn yet simply has no label (a test lists them).
 import { WHOLE_OF, WHOLE_PIECES, hostOf, pieceAtShare, pieceEndingAt, piecesOf } from '../anatomy/whole-pieces.ts';
@@ -7,11 +7,11 @@ import { CatmullRomCurve3, Vector3 } from 'three';
 import { NETWORK_BY_ID, MAPPED, type NetVessel } from '../vessels/network.ts';
 import { REST, coursesOf } from '../vessels/shape.ts';
 import { EDGE_PATH_2D, placedNode, placedEdge, PLACED_ORGAN_NAMES } from '../anatomy/source.ts';
-import { x3, y3 } from '../frame2d.ts';
-import { LABEL_NAMES as N } from './names.copied.ts';
+import { x3, y3 } from '../figure-frame.ts';
+import { LABEL_NAMES as N } from './names.ts';
 import type { Dir } from './geometry.ts';
-import { TARGETS_FIG } from './figure2d.copied.ts';
-import { LANE_CAPTIONS } from '../circuit/data.copied.ts';
+import { TARGETS_FIG } from './figure-targets.ts';
+import { LANE_CAPTIONS } from '../circuit/data.ts';
 
 export type StationKind = 'vessel' | 'point' | 'organ';
 
@@ -298,7 +298,7 @@ export const stationById = (id: string): Station | undefined => STATIONS.find((s
 /** The station a drawn vessel's label belongs to (a vessel is picked by edge ID; its station is the one whose label hangs from it). */
 export const stationOfVessel = (edge: string): string | null => STATIONS.find((s) => s.vessel === edge || s.pieces?.includes(edge))?.id ?? null;
 
-/** Which stations a deck term points at (the deck's `terms` field names figure parts by these ids). The words are the 2D app's own (TARGETS, figure2d.copied.ts: each term's station, vessels, organ
+/** Which stations a deck term points at (the deck's `terms` field names figure parts by these ids). The words are the 2D app's own (TARGETS, figure-targets.ts: each term's station, vessels, organ
  *  and colour); a term with no station of its own (an organ, the Circuit's resistors, a lobule part) answers with no station, and what it lights is the figure link's (ui/deck/figure-plan.ts). The first
  *  lines are the ones that light more than the 2D target's one station (the cava's two stretches). */
 const ALSO: Readonly<Record<string, readonly string[]>> = { ivc: ['IVCS', 'IVCI'] };

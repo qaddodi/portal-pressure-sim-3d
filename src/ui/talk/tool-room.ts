@@ -3,7 +3,7 @@
 // at the card's foot, because the deck handed it no room and it drew the whole chart. Here it is measured the way 2D measures it, and handed down twice: as the `--pz-room` custom
 // property on the card (the stylesheets' rules read it: the profile, the plane) and as a number in `ToolRoom` (the pictures the page's own code draws: the path card).
 import { createContext, useContext, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { toolRoomOf } from '../tests/slide/copied/tool-room.copied.js';
+import { toolRoomOf } from '../tests/slide/kit/tool-room.js';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { useUi } from '../ui-store.ts';
 import { latchRoom } from './room-latch.ts';

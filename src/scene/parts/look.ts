@@ -7,7 +7,7 @@ import { type LookId, type Palette, PALETTES } from '../palette.ts';
 import { TEXTURE_WIDTH } from '../../engine/vessel-data.ts';
 import { clock, AMBIENT_FPS_PHONE, AMBIENT_FPS } from '../../clock/frame.ts';
 import { mapRamp } from '../circuit/map-layer.ts';
-import { MAP_LOOKS } from '../circuit/data.copied.ts';
+import { MAP_LOOKS } from '../circuit/data.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
 

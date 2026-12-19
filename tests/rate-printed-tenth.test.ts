@@ -2,7 +2,7 @@
 // pressure rater of the tables, tiles and marks (table-marks RATE) and the engine's own (pressure-cuts.js) gives a value the rating its printed tenth gets.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RATE } from '../src/ui/deck/from2d/table-marks.js';
+import { RATE } from '../src/ui/deck/kit/table-marks.js';
 import { hvpgSev, ppgSev, pvSev, psgSev } from '../src/engine/hales/portal/pressure-cuts.js';
 import { tenth } from '../src/engine/hales/core/gap.js';
 

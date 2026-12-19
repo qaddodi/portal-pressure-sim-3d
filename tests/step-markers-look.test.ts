@@ -33,7 +33,7 @@ test('a step marker beside a stop sits against it: proportional numerals (not th
   const src = strip('src/ui/styles/app-04-presenter.css'), deck = strip('src/ui/numbers.css');
   assert.match(rule(src, '.pz-step'), /font-variant-numeric: proportional-nums/);
   assert.match(src, /\.pz-stop \.pz-step \{ padding-inline-end: 0; \}/);
-  assert.doesNotMatch(strip('src/ui/css3d-over-2d.css'), /\.pz-stop \.pz-step \{ margin/, 'no end margin: the marker has none');
+  assert.doesNotMatch(strip('src/ui/base-overrides.css'), /\.pz-stop \.pz-step \{ margin/, 'no end margin: the marker has none');
   assert.doesNotMatch(deck, /:is\(\.dk-num, \.pz-val, \.pz-step,/, 'the words\' tabular rule no longer takes the step marker');
   assert.match(deck, /:is\(\.pz-step, \.pz-step \*\) \{ font-variant-numeric: proportional-nums/);
 });

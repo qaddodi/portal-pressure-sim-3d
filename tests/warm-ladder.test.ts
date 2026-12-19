@@ -9,7 +9,7 @@ import { LOADERS } from '../src/ui/tests/dock/lazy.ts';
 import { PROGRAM_SETS, NOT_WARMED, warmProgram, takeWarm, clearWarm, warmHeld, SPECTRUM_PROGRAM, type Prog } from '../src/boot/warm-programs.ts';
 import { rawPrograms } from '../src/debug/gl-registry.ts';
 
-const FIBRO = readFileSync('src/ui/tests/fibro/copied/fibro-gl.copied.js', 'utf8');
+const FIBRO = readFileSync('src/ui/tests/fibro/kit/fibro-gl.js', 'utf8');
 /** A slot the test opens by hand: nothing runs until go() is called (a person is moving something until then). */
 function handSlot() { const waiting: (() => void)[] = []; const slot: Slot = (go) => { waiting.push(go); }; return { slot, open: async () => { waiting.shift()?.(); await new Promise((r) => setImmediate(r)); }, count: () => waiting.length }; }
 

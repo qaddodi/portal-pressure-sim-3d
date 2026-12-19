@@ -6,7 +6,7 @@
 // right) and, once, the arrival times (R: the septa against the slider's septa growth mapped to G,
 // G: the tracts' rings against their growth, B: the vein's).
 // The shader (plate.ts) shows each pixel once its time has come, so the strands lengthen one by one and the bridges close only at F3.
-import { bandGeomInto } from './from2d/lobule-paint.generated.js';
+import { bandGeomInto } from './kit/lobule-paint.generated.js';
 import { septaBands, tractCorners, type CollagenShape } from './collagen-paint.ts';
 import { SEPTA_AREA, areaAt } from './growth.ts';
 import { retPalette, hnePalette } from './trichrome.ts';

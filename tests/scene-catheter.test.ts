@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { BALLOON_RADII, CATHETER_RADIUS, CATHETER_ROUTE } from '../src/scene/catheter.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { centrelineOf } from '../src/scene/vessels/centreline.ts';
 import { drawnShare } from '../src/scene/procedures/route3d.ts';

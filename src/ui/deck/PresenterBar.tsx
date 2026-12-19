@@ -5,7 +5,7 @@ import { isFirst } from './presenter-machine.ts';
 import { W } from './words.ts';
 import { SettingsMenu } from '../settings/SettingsMenu.tsx';
 import { barOf, pillExtra } from '../layout/plan.ts';
-import { layoutOf, isSideways } from '../layout/rules2d.ts';
+import { layoutOf, isSideways } from '../layout/card-rules.ts';
 import { Icon } from '../shell/icons.tsx';
 import { ICON_PATHS } from '../shell/icon-paths.ts';
 import { barControls } from '../shell/features.ts';

@@ -11,7 +11,7 @@ import { VESSEL_FS, VESSEL_VS } from '../src/scene/vessels/shaders.ts';
 import { SKIN_FS, SKIN_VS } from '../src/scene/vessels/skin/shaders.ts';
 import { toOklab } from '../src/scene/lenses/oklab.ts';
 import { NETWORK } from '../src/scene/vessels/network.ts';
-import { LENS_TOKENS } from '../src/scene/lenses/tokens.copied.ts';
+import { LENS_TOKENS } from '../src/scene/lenses/tokens.ts';
 import { hexToRgb01 } from '../src/scene/lenses/oklab.ts';
 
 const { INK_K, LIFT_L } = CEL_STYLE.ARTERY;

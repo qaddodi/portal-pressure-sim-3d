@@ -10,7 +10,7 @@ import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { labsHTML, labsCSS, LAB_KEYS, LAB_SHARES, splitNumber } from '../src/ui/deck/notes-labs.ts';
 import { NOT_TEXTBOOK } from '../src/decks/say/textbook.ts';
 import { NOT_PLAIN } from '../src/decks/say/plain.ts';
-import { SCALE as SCALE_ANY } from '../src/ui/deck/from2d/table-marks.js';
+import { SCALE as SCALE_ANY } from '../src/ui/deck/kit/table-marks.js';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
 import { SAAG_PORTAL, TP_HIGH, TP_SBP } from '../src/engine/hales/portal/ascites-cuts.js';
 import { marksAsText } from '../src/ui/deck/notes-arrows.ts';

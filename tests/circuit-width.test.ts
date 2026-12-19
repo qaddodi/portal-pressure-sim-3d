@@ -13,7 +13,7 @@ import { halfWidthPx } from '../src/scene/circuit/cap-width.ts';
 import { vesselPx, NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { ART_CIRC, circuitShot } from '../src/scene/circuit/shots.ts';
 import { buildCaptions, type CapCtx } from '../src/scene/circuit/captions.ts';
-import { CIRCUIT_D, CIRCUIT_NODES, LANE_CAPTIONS } from '../src/scene/circuit/data.copied.ts';
+import { CIRCUIT_D, CIRCUIT_NODES, LANE_CAPTIONS } from '../src/scene/circuit/data.ts';
 import { courseOf } from '../src/scene/circuit/paths.ts';
 import { sceneSource } from './helpers/scene-source.ts';
 

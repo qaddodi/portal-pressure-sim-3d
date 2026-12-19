@@ -10,7 +10,7 @@ import type { NameKey } from './names.ts';
 export const FACE_UM = 5 + 0.8 + 3.4;
 
 /**
- * The ONE source of the protein's colour. The scene's particles (palette.copied.js reads `--sv-gl-albumin` for the fill and
+ * The ONE source of the protein's colour. The scene's particles (palette.js reads `--sv-gl-albumin` for the fill and
  * `--sv-gl-albumin-edge` for the rim; view.ts resolves the first to `fill` here) and the callout's circle (SinusoidCaptions.tsx writes
  * these token names onto it) name the same two tokens, so the mark never promises a colour the particles do not wear, in any look.
  * Owner, 26 Nov: "in sinusoid view the legend that says Protein doesn't show a yellow circle resembling protein".

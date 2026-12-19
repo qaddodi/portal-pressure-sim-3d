@@ -1,6 +1,7 @@
 // The stent editor's layout M1 (owner, 22 Nov 2026; mocks /mnt/project-files/visual-mocks/tips-card/M1-*-min.png) and the humanized rules it answers (docs/HUMANIZED-DESIGN.md): plain ruled rows instead of tiles, the editor
 // indented right under its row with no band, no margin line and no underline, a choice told by weight (no pill, no thumb, no dot), Done and the status as plain words, the card's actions kept with their icons.
 // The root rule (owner): the one shared editor serves every stent card (TIPS, DIPS, a custom shunt, Tests > IR), and the same two-way choice look serves every card's choice. Node only.
+import { held } from './held.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -65,7 +66,7 @@ test('the 2D tile rules are gone from src/ui/styles and no 3D markup uses their 
   assert.doesNotMatch(plate, /\.se-row\b/, 'the 2D tile rules are gone from the base sheet: nothing in 3D makes their classes');
   const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = join(d, n); return statSync(f).isDirectory() ? (n === 'styles' ? [] : walk(f)) : /\.(tsx|ts|css)$/.test(n) ? [f] : []; });
   for (const f of walk('src/ui')) {
-    if (/\.copied\./.test(f)) continue;
+    if (held(f)) continue;
     const src = readFileSync(f, 'utf8');
     assert.doesNotMatch(src, /className="[^"]*\bse-(row|panel|tin|paper|rows)\b/, `${f} uses a 2D tile class`);
   }
@@ -98,7 +99,7 @@ test('the action card\'s height glides when its content changes height: the pape
   const card = read('src/ui/action/ActionCard.tsx');
   assert.match(card, /<i ref=\{plate\} className="ac-plate" data-glass aria-hidden="true" \/>/);
   // (the one height glide, surface/height-glide.ts, over the copied frames of 2D card-glide.js)
-  const glide = read('src/ui/surface/height-glide.ts'), frames = read('src/ui/treat/card-glide.copied.ts');
+  const glide = read('src/ui/surface/height-glide.ts'), frames = read('src/ui/treat/card-glide.ts');
   assert.match(frames, /scaleY\(\$\{k\.toFixed\(4\)\}\)/);
   assert.match(frames, /translateY\(\$\{d\.toFixed\(1\)\}px\)/);
   assert.match(glide, /c\.style\.transform = frames\[0\]!\.transform;/, 'the frame that finds the new height never shows it');

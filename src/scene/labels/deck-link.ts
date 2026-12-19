@@ -11,7 +11,7 @@ import { useLabels } from './store.ts';
 import { KEY_LENSES, STAIN_KEY, keyPlace, keyModel, keyNameShown } from './key.ts';
 import { keyRise, keySizeOf, keyFormOf } from './key-dock.ts';
 import type { Viewport } from '../../shared/layout/device.ts';
-import { isSideways } from '../../shared/layout/rules2d.ts';
+import { isSideways } from '../../shared/layout/card-rules.ts';
 import { DEFAULT_LENS, type LensId } from '../lenses/model.ts';
 import { shownLens } from '../lenses/in-view.ts';
 import { dataKeys, type DataAt } from '../../ui/cards/keep.ts';

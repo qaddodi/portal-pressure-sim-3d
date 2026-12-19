@@ -23,7 +23,7 @@ test('every --t-* clamp in the stylesheets is the one table\'s (T-11)', () => {
     assert.equal(rolePx(role, ROLE_FROM), lo); assert.ok(Math.abs(rolePx(role, ROLE_FROM + ROLE_SPAN) - hi) < 0.01);
   }
   assert.deepEqual([LABEL_STYLE.FLUID_FROM, LABEL_STYLE.FLUID_SPAN], [ROLE_FROM, ROLE_SPAN], 'the figure labels grow over the same span');
-  for (const f of ['src/ui/layout/rules2d.ts', 'src/scene/labels/key-dock.ts']) assert.ok(!/0\.0(0392|1176|2353|3137)/.test(read(f)), `${f} types no clamp slope of its own`);
+  for (const f of ['src/ui/layout/card-rules.ts', 'src/scene/labels/key-dock.ts']) assert.ok(!/0\.0(0392|1176|2353|3137)/.test(read(f)), `${f} types no clamp slope of its own`);
 });
 
 test('bold is the ladder\'s 600 at the base, so a <b> or <strong> with no rule of its own is never 700 (T-01)', () => {
@@ -31,7 +31,7 @@ test('bold is the ladder\'s 600 at the base, so a <b> or <strong> with no rule o
 });
 
 test('chart looks draw at 400, 500 or 600 and track at 0, the caps tracking or the tight one (T-03)', () => {
-  const dir = 'src/ui/charts/looks2d/chart-looks/';
+  const dir = 'src/ui/charts/kit/chart-looks/';
   for (const f of readdirSync(new URL(`../${dir}`, import.meta.url)).filter((n) => n.endsWith('.js') && n !== 'resolve.js' && n !== 'dsl.js')) {
     const src = read(dir + f).replace(/\/\/.*$/gm, '');
     for (const m of src.matchAll(/(?:weight:\s*|font:\s*\[\s*|lab\()(\d{3})/g)) assert.ok(['400', '500', '600'].includes(m[1]!), `${f}: weight ${m[1]}`);

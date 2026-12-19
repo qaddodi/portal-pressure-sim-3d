@@ -9,7 +9,7 @@ import { PLATE_PX, PLATE_S, paintPlate, plateKey, plateShape } from '../src/scen
 import { FIELD_TILE_R, fieldKey, fieldQuantizer, paintFieldTile } from '../src/scene/lobule/field.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
-import { fadeAt, fadeOuter, FADE_MID } from '../src/scene/lobule/from2d/lobule-look.generated.js';
+import { fadeAt, fadeOuter, FADE_MID } from '../src/scene/lobule/kit/lobule-look.generated.js';
 
 /** A 2D context that records what is drawn (every method a no-op that counts), enough for the 2D painters. */
 function recorder(w = 64, h = 64) {

@@ -16,7 +16,7 @@ import { SPLIT_PAGES, partId, amendSplitPages, splitExtra, SPLIT_TITLES, buttons
 import { loadSource } from '../src/decks/source.ts';
 import { AG_LOADERS } from '../src/decks/ag/raw.ts';
 import { HP_LOADERS } from '../src/decks/hp/raw.ts';
-import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 
 // (with the other talks' names filled in, as every load fills them: decks/talk-links.ts)
 const uncut = async (id: string): Promise<CopiedDeck> => expandTalksIn(await (({ ...AG_LOADERS, ...HP_LOADERS, ...RW_LOADERS } as Record<string, () => Promise<unknown>>)[id]!() as Promise<CopiedDeck>));

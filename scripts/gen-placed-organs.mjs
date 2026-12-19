@@ -6,9 +6,9 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PLACED_GUT, PLACED_CAUDATE } from '../src/scene/anatomy/placement.generated.ts';
-import { ORGANS, ORGAN_LABELS } from '../src/scene/labels/organ2d/outlines.copied.js';
-import { NAME_ORGAN } from '../src/scene/labels/organ2d/organ-names.copied.js';
-import { flattenPath } from '../src/scene/labels/organ2d/flatten.js';
+import { ORGANS, ORGAN_LABELS } from '../src/scene/labels/organ-kit/outlines.js';
+import { NAME_ORGAN } from '../src/scene/labels/organ-kit/organ-names.js';
+import { flattenPath } from '../src/scene/labels/organ-kit/flatten.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const OUT = `${root}src/scene/anatomy/placed-organs.generated.ts`;

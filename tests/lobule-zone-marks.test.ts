@@ -9,7 +9,7 @@ import { LOBULE_R, lobuleShot, type LobuleCam } from '../src/scene/lobule/shots.
 import { ZONE_MARK_X, ZONE_MARK_Y, zoneMarkPlan, zoneMarksShown } from '../src/scene/lobule/captions.ts';
 import { layersWant } from '../src/ui/deck/procs-plan.ts';
 import { lobuleRoom } from '../src/ui/shell/room.ts';
-import { DECK as lobule } from '../src/decks/hp/data/lobule.copied.ts';
+import { DECK as lobule } from '../src/decks/hp/data/lobule.ts';
 
 const roomOf = (W: number, H: number) => lobuleRoom({ w: W, h: H, safe: { top: 47, right: 0, bottom: 34, left: 0 } }, { topSafe: 47 + 44, cmpH: 0, pzT: 0, pzB: 0, pzL: 0, pzR: 0, botOcc: 34 + 150, presenting: false });
 const SCREENS = [[1440, 900], [1024, 768], [390, 844], [440, 956], [402, 874], [1180, 820]] as const;

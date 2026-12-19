@@ -4,7 +4,7 @@
   "src/clock/virtual.ts",
   "src/decks/ag/index.ts",
   "src/decks/hp/tiles-model.ts",
-  "src/decks/rw/copied/all.ts",
+  "src/decks/rw/kit/all.ts",
   "src/decks/rw/numbers-node.ts",
   "src/decks/rw/plan.ts",
   "src/scene/intent-replay.ts",

@@ -27,7 +27,7 @@ const tick = () => new Promise((r) => setTimeout(r, 5));
 
 const { useUi } = await import('../src/ui/ui-store.ts');
 const { holdAwakeWhileTalk } = await import('../src/ui/shell/talk-awake.ts');
-const { awakeState } = await import('../src/ui/deck/from2d/wake-lock.js');
+const { awakeState } = await import('../src/ui/deck/kit/wake-lock.js');
 const deck = { id: 't', title: 'T', slides: [] } as any;
 
 test('a talk on asks for the lock, a talk ended lets it go', async () => {
@@ -79,5 +79,5 @@ test('the talk page follows the talk by the one store, and the lock has one owne
   const direct = [] as string[];
   const walk2 = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk2(p); else if (/\.(ts|tsx|js)$/.test(f) && /wakeLock\.request/.test(readFileSync(p, 'utf8'))) direct.push(p); } };
   walk2('src');
-  assert.deepEqual(direct, ['src/ui/deck/from2d/wake-lock.js']);
+  assert.deepEqual(direct, ['src/ui/deck/kit/wake-lock.js']);
 });

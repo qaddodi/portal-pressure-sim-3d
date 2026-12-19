@@ -1,7 +1,7 @@
 // The ascites talk's "Where the pressure is" slides (owner, 8 Dec 2026: "do it", "update the talk", on the recommendations in
 // /mnt/project-files/ascites-talk-recs-8dec/RECS.md, and his card "Less often, not from sinusoids"). Four patients with a similar portal
 // vein pressure, read at the lobule, the sinusoid and the whole figure, then side by side in a table: ascites follows the sinusoidal pressure.
-// Laid into the copied deck after its fluid-balance slide (ascites.copied.ts).
+// Laid into the copied deck after its fluid-balance slide (ascites.ts).
 import type { CopiedDeck } from './types.ts';
 
 type Slide = CopiedDeck['slides'][number];

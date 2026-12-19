@@ -1,6 +1,6 @@
 // Cards fit the screen and its edges (the 2D app's fit and edge rules, read from the cards part of the screen report). In the 3D app a card is web text: its words, its
 // size and its place are measured in the page, so the rules judge those numbers, never a picture.
-import { registerRule } from '../core/rules.copied.js';
+import { registerRule } from '../core/rules.js';
 import { typeFor } from '../../layout/device.ts';
 import { WORDS_MIN_PX, TITLE_RATIO, PHONE_TITLE_RATIO, RATIO_TOLERANCE, BODY_SHRINK_TOLERANCE_PX, wording } from '../limits.ts';
 import { isUp, inside, px } from './helpers.ts';

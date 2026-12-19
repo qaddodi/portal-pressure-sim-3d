@@ -12,7 +12,7 @@ import { variantStateOf, type Seq } from '../src/ui/talk/variant-state.ts';
 import { useVariant } from '../src/ui/talk/variant-words.ts';
 import { withVariant, shownResult, releaseVariantOff, variantAt } from '../src/ui/talk/shown-state.ts';
 import { readingsOf } from '../src/decks/hp/readings-of.ts';
-import { tilesAt } from '../src/ui/cards/tiles-2d.ts';
+import { tilesAt } from '../src/ui/cards/tile-model.ts';
 import { levelsOf } from '../src/ui/talk/hvpg-plan.ts';
 import { valueText } from '../src/ui/text/tokens.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';

@@ -211,7 +211,7 @@ export { notYet };
 
 // ---- The stain pill (owner, 2 Dec 2026: "a stain switcher above the pill for anatomy, lobule, sinusoid ... looks like a pill and has the 4 choices"; he picked mock A, a tissue tile and the
 // word, docs/approved/stain-pill.md). It IS a second view pill: a `.nb-views` with its own face (.vp-face) and a `.seg` (#stainSeg), so it wears the view pill's rules and nothing of its own:
-// the shared glass blur (glass.css lists .nb-views > .vp-face), the gliding selection (seg-glide.copied.ts finds every .seg), the dock's look (app-10-thumb-dock.css, which names both ids), and
+// the shared glass blur (glass.css lists .nb-views > .vp-face), the gliding selection (seg-glide.ts finds every .seg), the dock's look (app-10-thumb-dock.css, which names both ids), and
 // stepping aside for a sheet, a case bar or a talk. It stands 8 px above the view pill. It appears once the camera has ARRIVED at the lobule (store `landed`, view-actions.ts watchLanding),
 // not during the flight, not on the Sinusoid, and eases in (fade.tsx on its face and its choices, shell.css);
 // never on a screen under 500 px high (room.ts STAIN_PILL_MIN_H; there the pick stays in Show > Stain).

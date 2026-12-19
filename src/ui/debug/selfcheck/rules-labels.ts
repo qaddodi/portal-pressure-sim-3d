@@ -1,5 +1,5 @@
 // Labels stay clear and whole (the 2D app's label rules, read from the labels and cards parts).
-import { registerRule } from '../core/rules.copied.js';
+import { registerRule } from '../core/rules.js';
 import { area, overlap, inside, isUp, pct, type Box } from './helpers.ts';
 
 type L = { name: string; kind: string; alpha: number; box: Box };

@@ -25,11 +25,11 @@ import { dipsFrame, paracentesisAt, paracentesisFluidAt } from './instrument-fra
 import { Bands } from '../devices/bands.ts';
 import { GlueCast } from '../devices/glue-cast.ts';
 import type { ScopeDrive } from '../devices/probes/scope.ts';
-import { procFrame as procFrameJs, specOf, PROCS, MEASURES, GRAFTS, ENDO, PLUGS } from './copied/proc-anim.js';
+import { procFrame as procFrameJs, specOf, PROCS, MEASURES, GRAFTS, ENDO, PLUGS } from './kit/proc-anim.js';
 import { setDrawnDiameter } from '../../engine/tract-override.ts';
 import { TRACT_EDGE, TRACT_RELEASE_MS, TRACT_STENT_MM, tractDiameter, tractEdgeOf, tractTimes } from './tract.ts';
 import './instrument-specs.ts';   // (registers EVL, tamponade, DIPS, DSRS and paracentesis in the procedure table)
-import { CATH_END } from './copied/cath-arrival.js';
+import { CATH_END } from './kit/cath-arrival.js';
 import { type StepClock, makeStepClock, aim as aimClock, stepClock, landed } from './step-clock.ts';
 import { clock, MOTION_HITCH_MS } from '../../clock/frame.ts';
 /** Every procedure in the table, for the catheters made ahead (prepareJobs). */

@@ -6,9 +6,9 @@
 // stableReport(report) drops the volatile parts (times, memory, frame counts) and the findings' times: two runs of one state then compare equal.
 import './readers.ts';
 import '../selfcheck/plugins.ts';
-import { readerList } from '../core/registry.copied.js';
-import { runRules } from '../core/rules.copied.js';
-import { screenText } from '../core/text.copied.js';
+import { readerList } from '../core/registry.js';
+import { runRules } from '../core/rules.js';
+import { screenText } from '../core/text.js';
 import { caught } from '../caught.ts';
 import type { AppSnapshot } from './app.ts';
 import type { RawDom } from './raw.ts';

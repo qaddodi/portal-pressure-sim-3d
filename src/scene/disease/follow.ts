@@ -1,8 +1,8 @@
 // The slow eases of the 2D figure's organs (stage-diaphragm.js easeLiver / updateOrgans, stage-tubes.js, lesion-ease.js), on the one clock:
 // the liver's shape, congestion and tint (an exponential, 0.4 s), the ascites (a critically damped spring on volume^0.6), the spleen (as the model's own size),
 // a held step (a value that wavers inside a band never moves), and a clot's or narrowing's thickness (a moment, LESION_TAU). Frame-rate free: each step takes dt in seconds.
-import { easeTo, fluidSpring, fluidSpringFor, LIVER_TAU } from './copied/organ-ease.js';
-import { fluidTarget } from './copied/fluid-step.js';
+import { easeTo, fluidSpring, fluidSpringFor, LIVER_TAU } from './kit/organ-ease.js';
+import { fluidTarget } from './kit/fluid-step.js';
 import type { BodyTargets } from './targets.ts';
 
 export { easeTo, fluidSpring, LIVER_TAU, fluidTarget };

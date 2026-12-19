@@ -1,6 +1,6 @@
 // A 2D deck as the 3D app plays it: the words (copied, never retyped), the camera shot of every slide (cams.ts), what it needs is read from decks/hp/hooks.ts, and its
 // model chain (numbers.ts). Everything 3D here is DERIVED from the copied slide, so a change in the 2D deck changes the 3D one with it and nothing is typed twice.
-// Deck-agnostic: `buildDeck` takes any copied 2D deck; the R-to-W loaders are in ./copied/index.ts.
+// Deck-agnostic: `buildDeck` takes any copied 2D deck; the R-to-W loaders are in ./kit/index.ts.
 import { SHOTS, type Shot } from '../../scene/camera/shots.ts';
 import { place, type Cam2D, type Placed } from './cams.ts';
 import { parseWords, type Piece } from './numbers.ts';

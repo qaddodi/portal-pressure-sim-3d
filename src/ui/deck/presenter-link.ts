@@ -1,8 +1,8 @@
-// The talk's side of the Presenter view (2D presenter-view.js, copied as from2d/presenter-view.js): while a talk is on show, every position it reaches is published to a second
+// The talk's side of the Presenter view (2D presenter-view.js, copied as kit/presenter-view.js): while a talk is on show, every position it reaches is published to a second
 // window (?presenter-view=<session>, presenter-window.ts), and that window's Next, Back and jump come back here. One talk, one session, so a second tab never takes this one's keys.
 import { useUi, stepNext } from '../ui-store.ts';
 import { useShell } from '../shell/store.ts';
-import { createPresenterLink as create2d } from './from2d/presenter-view.js';
+import { createPresenterLink as create2d } from './kit/presenter-view.js';
 import { lineText } from './line-text.ts';
 import { plainText } from '../text/tokens.ts';
 import { slideFps, type Fp } from '../talk/slide-states.ts';

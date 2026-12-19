@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pairSteps, stepVars, dataFitOf, DK } from '../src/ui/cards/pair-ladder.ts';
-import { WIDE, titleFloorK, dkFloorOf } from '../src/ui/layout/rules2d.ts';
+import { WIDE, titleFloorK, dkFloorOf } from '../src/ui/layout/card-rules.ts';
 
 // A stacked pair too tall for the screen takes 2D's steps (presenter-ladders.js): the title first, then the data card's blocks, the title ladder run again under each (shunts 3, 4 and 6,
 // carvedilol 2 at 1024 x 768 stood 24 to 65 px off the foot of the screen: 3D had only more pages of words and stopped after one per sentence).

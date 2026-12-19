@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { tokensOf } from '../src/ui/text/tokens.ts';
-import { tileKeys, shownBy } from '../src/ui/deck/from2d/card-tiles.js';
+import { tileKeys, shownBy } from '../src/ui/deck/kit/card-tiles.js';
 import { copiedDecks } from './helpers-deck-chain.ts';
 import { AT_FP } from '../src/ui/charts/profile/layout.generated.js';
 import { toolPlane, readKeys } from '../src/ui/charts/plane/model.ts';
