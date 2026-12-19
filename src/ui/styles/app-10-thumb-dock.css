@@ -102,7 +102,7 @@ html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop
   /* A sheet moved by its content (has-plate, sheet-move.js) rises and sinks the same way, but by its content's translate alone under
      its still clip: no --sink is eased frame by frame on the main thread. The box holds (sheet-hold) so its leave still ends on it. */
   #app.thumb .treat-card.has-plate, #app.thumb .instrument-workspace.float-ui.entering.has-plate { animation: none; }
-  #app.thumb .treat-card.has-plate > :not(.tc-page), #app.thumb .instrument-workspace.float-ui.entering.has-plate > :not(.tc-page) { animation: sheet-rise var(--d-small) var(--ease) backwards; }
+  #app.thumb .treat-card.has-plate > :not(.tc-page), #app.thumb .instrument-workspace.float-ui.entering.has-plate > :not(.tc-page) { animation: sheet-rise var(--sheet-in) var(--ease) backwards; }
   /* (13 Nov 2026, menu recs C4) A switch (Treat to Tests, Layers to Settings, a vessel's card to Details) is one motion: the one coming in
      rises over the one going out while that one sinks behind the dock, each on its own 240 ms slide. Nothing crossfades, so two sheets of
      different heights never show two tops at once (the W4 crossfade did), and the spot is never empty: the new top passes the old one. */

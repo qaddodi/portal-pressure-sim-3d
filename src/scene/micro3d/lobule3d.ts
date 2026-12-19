@@ -79,6 +79,7 @@ import { type EmitOpts, type PartData, type SkinInk, emitCourse, emitSkin } from
 
 import { clock } from '../../clock/frame.ts';
 import { clamp } from '../../shared/num.ts';
+import { smoothstep } from '../../shared/motion.ts';
 const R = LOBULE_R;
 /** Heights (local units, toward the viewer; R = 3): the hexagon's ground, the tiles' tops and bottoms, the tubes' centre line, Disse's sleeve, the mouths' lips and depth, the marks' plate.
  *  The plate stands over the tallest nucleus crown (0.0436 at septU 1) and 0.017 (3.8 µm) under the sinusoid scene's lowest surface (0.0634): it is depth-TESTED, so the sinusoid, standing over the lobule at the dive's landing, hides it (23 Nov, the dive's flash). */
@@ -668,7 +669,8 @@ export class Lobule3D {
     // shrink away with their layers and only then hide
     const inf = (p: MicroPart, v: number) => { p.mats.toon.uniforms.inflate!.value = v; };
     { const sw = f.sinSwell; for (const k of ['s0', 's1', 's2', 'an'] as const) this.sin[k].setSwell(sw.whole, sw.share); }   // (per vertex: its own radius and its place's share, cel3d SWELL)
-    const lyF = f.lyFade, biF = f.bileFade;
+    // (a layer's linear fade is eased where it is drawn: smoothstep, the owner's pick on the 19 Dec motion mock, C-3)
+    const lyF = smoothstep(f.lyFade), biF = smoothstep(f.bileFade);
     inf(this.lt, -LT_R * R * (1 - lyF)); this.duct.setSwell(-(1 - lyF), 0); this.duct.setHug(f.sinSwell.whole, f.sinSwell.share); inf(this.bile, -BILE_BC_R * R * (1 - biF));
     const lymphOn = lyF > 0.002, bileOn = biF > 0.002;
     for (const g of [this.lt, this.duct, this.mouthLv]) g.group.visible = lymphOn;

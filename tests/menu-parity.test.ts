@@ -100,14 +100,14 @@ test('the swipe and the pushed page are driven by the one clock, in transform an
   assert.ok(/pushPage\(/.test(menu) && /placePopover\(/.test(menu) && /leaveMs\('menu', mode\)/.test(menu), 'pages swipe back; the popover is placed by 2D\'s rule; the leave takes the menus\' one time');
 });
 
-test('every phone sheet has ONE motion: fade and a short rise in --d-small on --ease-arrive, both ways (owner, 23 Nov: unify menus)', () => {
+test('every phone sheet has ONE motion: fade and a short rise, in over --sheet-in on --ease-arrive, out over --sheet-out on --ease-in (owner, 23 Nov: unify menus; 19 Dec motion mock)', () => {
   const css = src('src/ui/shell/menu-motion.css');
-  assert.ok(/:root \{ --sheet-rise: 24px; --sheet-ease: var\(--ease-arrive\); \}/.test(css));
+  assert.ok(/:root \{ --sheet-rise: 24px; --sheet-ease: var\(--ease-arrive\); --sheet-in: var\(--d-surface\); --sheet-out: var\(--d-small\); --sheet-out-ease: var\(--ease-in\); \}/.test(css));
   assert.ok(/@keyframes mn-sheet-in \{ from \{ opacity: 0; translate: 0 var\(--sheet-rise\); \} to \{ opacity: 1; translate: 0 0; \} \}/.test(css));
   assert.ok(/@keyframes mn-sheet-out \{ from \{ opacity: 1; translate: 0 0; \} to \{ opacity: 0; translate: 0 var\(--sheet-rise\); \} \}/.test(css));
-  for (const sel of ['.menu.as-sheet', '.umenu.sheet']) assert.ok(css.includes(`.sh-clip-in > ${sel} { animation: mn-sheet-in var(--d-small) var(--sheet-ease) both; }`), sel);
-  assert.ok(css.includes('.menu.as-sheet.leaving { animation: mn-sheet-out var(--d-small) var(--sheet-ease) forwards; }') && css.includes('.umenu.sheet.out { animation: mn-sheet-out var(--d-small) var(--sheet-ease) forwards; }'), 'out is the same move back, on the same curve');
-  assert.ok(!/translate: 0 calc\(100%/.test(css) && !/ease-in/.test(css.split('um-inline')[0]!), 'no full-height slide, no other curve');
+  for (const sel of ['.menu.as-sheet', '.umenu.sheet']) assert.ok(css.includes(`.sh-clip-in > ${sel} { animation: mn-sheet-in var(--sheet-in) var(--sheet-ease) both; }`), sel);
+  assert.ok(css.includes('.menu.as-sheet.leaving { animation: mn-sheet-out var(--sheet-out) var(--sheet-out-ease) forwards; }') && css.includes('.umenu.sheet.out { animation: mn-sheet-out var(--sheet-out) var(--sheet-out-ease) forwards; }'), 'out is the same move back, on the leaving curve');
+  assert.ok(!/translate: 0 calc\(100%/.test(css) && (css.split('um-inline')[0]!.match(/ease-in\b/g) ?? []).length === 1, 'no full-height slide, no curve but the pair\'s');
   // the Frame sheets (Layers, History, Why?) and the Treat card take the same rise
   assert.ok(/max-height: 78%; transform: translateY\(var\(--sheet-rise, 24px\)\)/.test(src('src/ui/shell/shell.css')));
   assert.ok(/transform: translateY\(var\(--sheet-rise, 24px\)\)/.test(src('src/ui/treat/treat.css')));

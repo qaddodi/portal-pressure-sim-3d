@@ -10,6 +10,7 @@ import { useSyncExternalStore } from 'react';
 import { clock as theClock, type Clock, type FrameInfo, type Hold, clock, DOM } from '../../clock/frame.ts';
 import { easeArrive } from '../../clock/tween.ts';
 import { fadeMs } from '../a11y/motion.ts';
+import { CARD_IN_MS, CARD_OUT_MS } from '../../shared/motion.ts';
 import type { Layout } from '../layout/rules2d.ts';
 import { zoomKHold, zoomKRelease, type ZoomHolder } from './zoom-k.ts';
 import { CONTROLS, clickAfterTrackDrag } from '../surface/gesture.ts';
@@ -19,7 +20,8 @@ export { zoomKOf, onZoomK } from './zoom-k.ts';
 /** Whether a landed zoom swaps its scale for a real-size layout (card-zoom-settle.ts).
  *  OFF (3 Dec 2026, Mohammad: "once the zoom is done it glitches out it moves out of view"): the card stays the scale the glide ended on until the swap is proven seamless. */
 export const LAID_ZOOM = false;
-export const ZOOM_MAX = 2.2, ZOOM_MIN = 1.2, ZOOM_MS = 520, SHUT_MS = 440;
+// (the card's own two times, the owner's pick on the 19 Dec motion mock: in 520, out 340)
+export const ZOOM_MAX = 2.2, ZOOM_MIN = 1.2, ZOOM_MS = CARD_IN_MS, SHUT_MS = CARD_OUT_MS;
 export { easeArrive };   // (2D's --ease-arrive: the one curve, clock/tween.ts)
 
 export interface Box { left: number; top: number; width: number; height: number }

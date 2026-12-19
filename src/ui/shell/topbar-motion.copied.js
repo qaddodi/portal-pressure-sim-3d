@@ -13,7 +13,9 @@ import { removeSoon } from './topbar-motion-deps.ts';
 import { reduceMotionMQ } from '../tests/copied/motion.copied.js';
 import { morphGlass, gpuGlass } from './topbar-motion-deps.ts';
 
-const ITEMS = '.tb-id, .tb-id > *, .sb-left, .sb-right, #viewSeg, #viewSeg > button, .sb-right > :not(.tb-face), .top-right, .top-right > *';
+// (the words a fit step drops, data-fit in app-08-cards.css: they fade as ghosts, then the buttons close up; the owner's pick on the 19 Dec motion mock)
+const WORDS = '.tb-sep, .tb-act > span, .pal-l, .pal-btn kbd, #btnBlood > span, #btnBlood .chev, #btnLobuleLayers > span, #btnLobuleLayers .chev';
+const ITEMS = `.tb-id, .tb-id > *, .sb-left, .sb-right, #viewSeg, #viewSeg > button, .sb-right > :not(.tb-face), .top-right, .top-right > *, ${WORDS}`;
 // Pills that grow reveal their new width from the old one instead of snapping wide.
 const GROW = '.tb-id, .top-right, #viewSeg';
 const MOVE_MS = D_SMALL, IN_MS = D_SMALL, OUT_MS = D_FLIP, EASE = EASE_ARRIVE;
@@ -45,7 +47,7 @@ export function initTopbarMotion() {
 
   const pageXY = (el) => { let x = 0, y = 0; for (let n = el; n && n !== document.body; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return { x, y }; };
   const measure = () => {
-    const m = new Map([[bar, { vis: bar.offsetParent !== null, ...pageXY(bar) }]]);
+    const m = new Map([[bar, { vis: bar.offsetParent !== null, ...pageXY(bar), fit: `${bar.dataset.fit ?? ''}${bar.classList.contains('two-rows') ? '+' : ''}` }]]);
     for (const el of bar.querySelectorAll(ITEMS)) {
       if (el.closest('[data-ghost]') || el.classList.contains('tb-face-lent')) continue;
       const vis = el.offsetParent !== null;
@@ -62,6 +64,9 @@ export function initTopbarMotion() {
   const trackedParent = (el, map) => { for (let p = el.parentElement; p && p !== bar; p = p.parentElement) if (map.has(p)) return p; return null; };
 
   let snap = null, vw = 0, vh = 0, pending = false, shownAt = -Infinity;
+  // (a fit step plays in two stages: what goes fades over `lead`, then what stays closes up; what comes waits for the room. 0 for any other change)
+  let lead = 0;
+  const later = (t) => (lead ? { ...t, delay: lead, fill: 'backwards' } : t);
   // (The bar coming back into view (after a talk, which hides it) takes the layout it lands in: the change that settles it in its
   // first moments, its fit step worked out again for the width it now has, is not a change to glide. Glided, the Blood and colour-key
   // pill flew in from the bottom right as the bar came back from the slides (Mohammad, 6 Nov 2026, the Mac).)
@@ -72,7 +77,11 @@ export function initTopbarMotion() {
     pending = false;
     if (!snap) return;
     const next = measure();
-    if (reduce.matches || document.hidden || innerWidth !== vw || innerHeight !== vh || !snap.get(bar).vis || !next.get(bar).vis || performance.now() - shownAt < SETTLE_MS) { resnap(); return; }
+    // (a fit step is a change of the bar's own, even when a resize brought it: it eases; any other layout a resize makes is taken as it lands)
+    const step = !!snap.get(bar).vis && snap.get(bar).fit !== next.get(bar).fit;
+    lead = step ? D_SMALL : 0;
+    const resized = !step && (innerWidth !== vw || innerHeight !== vh);
+    if (reduce.matches || document.hidden || resized || !snap.get(bar).vis || !next.get(bar).vis || performance.now() - shownAt < SETTLE_MS) { resnap(); return; }
 
     const own = new Map(), tot = new Map();
     const barNext = next.get(bar);
@@ -101,7 +110,7 @@ export function initTopbarMotion() {
       const s = snap.get(el), p = trackedParent(el, next), ps = p && snap.get(p), pn = p && next.get(p);
       if (n.vis && !s?.vis) {
         if (p && !ps.vis) continue;     // its parent is entering too: the parent's animation carries it
-        const a = el.animate([{ opacity: 0, transform: 'scale(.82)' }, { opacity: 1, transform: 'none' }], { duration: IN_MS, delay: 50, easing: EASE, fill: 'backwards' });
+        const a = el.animate([{ opacity: 0, transform: 'scale(.82)' }, { opacity: 1, transform: 'none' }], { duration: IN_MS, delay: lead || 50, easing: EASE, fill: 'backwards' });
         a.id = 'tbm';
       } else if (!n.vis && s?.vis) {
         if (p && !pn.vis) continue;     // its parent is leaving too: the parent's ghost carries it
@@ -111,16 +120,16 @@ export function initTopbarMotion() {
         const o = own.get(el), dx = t.x - o.x - (pt ? pt.x : 0), dy = t.y - o.y - (pt ? pt.y : 0);
         const frames = [];
         if (Math.abs(dx) >= 1.5 || Math.abs(dy) >= 1.5) frames.push({ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' });
-        if (frames.length) { const a = el.animate(frames, inRow(el) ? ROW_MOVE : BAR_MOVE); a.id = 'tbm'; }
+        if (frames.length) { const a = el.animate(frames, later(inRow(el) ? ROW_MOVE : BAR_MOVE)); a.id = 'tbm'; }
         if (el === row && Math.abs(t.dw) > 2) {
           const face = row.querySelector(':scope > .tb-face');
-          if (face) plateGlide(face, hang ? t.dw : 0, s.w, n.w, { duration: D_SURFACE, easing: EASE_MOVE });
+          if (face) plateGlide(face, hang ? t.dw : 0, s.w, n.w, later({ duration: D_SURFACE, easing: EASE_MOVE }));
         }
         if (t.dw < -2 && el.matches(GROW)) {
           // A pill with its own face (the patient pill) glides its face from the old width to the new; others leave the old,
           // wider plate fading behind them.
           const face = el.querySelector(':scope > .tb-face');
-          if (face) plateGlide(face, 0, s.w, n.w, { duration: MOVE_MS, easing: EASE_MOVE });
+          if (face) plateGlide(face, 0, s.w, n.w, later({ duration: MOVE_MS, easing: EASE_MOVE }));
           else if (gpuGlass(el)) morphGlass(el, MOVE_MS, true);   // (its own glass, drawn by the GPU: it narrows itself, instead of an old wider plate fading behind it)
           else ghost(el, s, { own, tot, next }, true);
         }
@@ -129,6 +138,8 @@ export function initTopbarMotion() {
     }
     next.set(bar, barNext);
     keep(next);
+    if (step) { vw = innerWidth; vh = innerHeight; }
+    lead = 0;
   }
 
   // The plate's glide: the face spans [x0, x0 + w0] at the start and [0, w1] at the end, in its pill's new box.
@@ -161,7 +172,7 @@ export function initTopbarMotion() {
     if (mid < 4) {
       // (A plate too short to have a flat middle: the old plate fades out over the new, each at its own fixed size.)
       const old = mk('none', w0);   // (its width set once, before it is placed)
-      const a = tag(old.animate([{ translate: `${x0}px 0px`, opacity: 1 }, { translate: `${x0}px 0px`, opacity: 0 }], { ...timing, fill: 'forwards' }));
+      const a = tag(old.animate([{ translate: `${x0}px 0px`, opacity: 1 }, { translate: `${x0}px 0px`, opacity: 0 }], { ...timing, fill: timing.delay ? 'both' : 'forwards' }));
       a.onfinish = a.oncancel = () => removeSoon(old);
       return tag(face.animate([{ opacity: 0 }, { opacity: 1 }], timing));
     }
@@ -177,7 +188,7 @@ export function initTopbarMotion() {
       [right, (k) => ({ translate: `${at(k).x + at(k).w - p}px 0px` })],
       [middle, (k) => ({ translate: `${at(k).x}px 0px`, scale: `${sx(k)} 1` })],
     ];
-    for (const [el, f] of parts) tag(el.animate([f(0), f(1)], { ...timing, fill: 'forwards' }));
+    for (const [el, f] of parts) tag(el.animate([f(0), f(1)], { ...timing, fill: timing.delay ? 'both' : 'forwards' }));
     // (The copies go with the hold: at the landing, or when the next glide cancels it, so the face is never hidden without them.)
     hold.onfinish = hold.oncancel = () => { for (const [g] of parts) g.remove(); };
     return hold;
@@ -188,7 +199,7 @@ export function initTopbarMotion() {
   // as the plate covers it, by its opacity (coverage of its box by the moving edge, sampled on the glide's curve). No clip-path.
   const LOOK = ['backgroundColor', 'backgroundImage', 'boxShadow', 'borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'];
   function growPill(el, s, n, next) {
-    const timing = { duration: MOVE_MS, easing: EASE_MOVE };
+    const timing = later({ duration: MOVE_MS, easing: EASE_MOVE });
     let face = el.querySelector(':scope > .tb-face:not([data-ghost])'), lent = null;
     if (!face && gpuGlass(el)) morphGlass(el, MOVE_MS, true);   // (a pill whose own glass the GPU draws: it grows itself, nothing is lent)
     else if (!face) {
@@ -247,9 +258,9 @@ export function initTopbarMotion() {
     st.left = `${s.x + o.x + cx - base.x}px`; st.top = `${s.y + o.y + cy - base.y}px`;
     const pt = tot.get(op);
     if (pt && (Math.abs(pt.x) >= 1.5 || Math.abs(pt.y) >= 1.5)) {
-      g.animate([{ transform: `translate(${-pt.x}px, ${-pt.y}px)` }, { transform: 'none' }], inRow(op) ? { duration: D_SURFACE, easing: EASE_MOVE } : { duration: MOVE_MS, easing: EASE_MOVE }).id = 'tbm';   // (counter-glide: the same time and curve as the parent's, else the ghost drifts)
+      g.animate([{ transform: `translate(${-pt.x}px, ${-pt.y}px)` }, { transform: 'none' }], later(inRow(op) ? { duration: D_SURFACE, easing: EASE_MOVE } : { duration: MOVE_MS, easing: EASE_MOVE })).id = 'tbm';   // (counter-glide: the same time and curve as the parent's, else the ghost drifts)
     }
-    const a = g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: OUT_MS, easing: EASE_IN, fill: 'forwards' });
+    const a = g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: lead || OUT_MS, easing: EASE_IN, fill: 'forwards' });
     a.id = 'tbm'; a.onfinish = a.oncancel = () => removeSoon(g);
   }
 

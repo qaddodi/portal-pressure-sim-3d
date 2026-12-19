@@ -6,7 +6,8 @@
 // covers by `transform` and `opacity`; or, on a card whose height glide rides what is inside it by `transform` (Treat), by `translate` (prop), one property per mover;
 // written by the clock (menu/motion.ts), never by a timer. A sideways drag only: a vertical one scrolls the page's list (touch-action: pan-y).
 // @ts-ignore plain JS copied from the 2D app
-import { easeArrive, carried, settleSlope, releaseSpeed, isFlick, D_SMALL, CARRY_MAX, SHEET_FLICK_MIN, SHEET_FLICK_FAR, SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../tests/copied/ease.copied.js';
+import { easeArrive, settleSlope, releaseSpeed, isFlick, D_SMALL, SHEET_FLICK_MIN, SHEET_FLICK_FAR, SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../tests/copied/ease.copied.js';
+import { CARRY_MAX, easeCarry } from '../../shared/motion.ts';
 import { follow, glide, type Glide } from '../menu/motion.ts';
 import { reduced, D_FLIP } from '../a11y/motion.ts';
 
@@ -64,7 +65,8 @@ export function pushPage(page: HTMLElement, away: HTMLElement[], width: number, 
     const from = x, dist = to - from, ms = settleMs(dist, W);
     const c = still ? 0 : settleSlope(v, dist, ms, CARRY_MAX);
     const landed = () => { if (to === 0) backTo(0); done?.(); };
-    run = glide({ ms, curve: (u) => (c > 0 ? carried(easeArrive(u), u, c) : easeArrive(u)), tag, apply: (k) => apply(from + dist * k), done: landed });
+    // (the one carry, shared/motion.ts, on the page's arrive curve: the owner's pick on the 19 Dec motion mock)
+    run = glide({ ms, curve: (u) => easeCarry(u, c, easeArrive), tag, apply: (k) => apply(from + dist * k), done: landed });
   }
   apply(W);
   go(0, 0);

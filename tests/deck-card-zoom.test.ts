@@ -18,7 +18,7 @@ const world = () => {
 };
 
 test('2D\'s numbers: at most 2.2 times, none under 1.2, a margin of a tenth of the short side between 72 and 110, the card centred', () => {
-  assert.equal(ZOOM_MAX, 2.2); assert.equal(ZOOM_MIN, 1.2); assert.equal(ZOOM_MS, 520); assert.equal(SHUT_MS, 440);
+  assert.equal(ZOOM_MAX, 2.2); assert.equal(ZOOM_MIN, 1.2); assert.equal(ZOOM_MS, 520); assert.equal(SHUT_MS, 340);   // (the card's own pair since the owner's pick on the 19 Dec motion mock)
   assert.equal(zoomMargin(area), 90);
   const p = zoomPlan({ left: 40, top: 60, width: 400, height: 300 }, area)!;
   assert.equal(p.s, 2.2);

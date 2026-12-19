@@ -1,16 +1,16 @@
 @layer components {
 /* The menus' and sheets' own motion (split from chrome-3d.css, which keeps only what the lifted 2D chrome needs over the canvas): the bottom-sheet ride, the folding preview rows, the page push's note, the colour key's cross-fade. */
-/* ONE phone-sheet motion (owner, 23 Nov: "unify menu"; he picked the Layers / History / Why? motion): every phone sheet fades and rises --sheet-rise in --d-small on --ease-arrive, and leaves the same way back
+/* ONE phone-sheet motion (owner, 23 Nov: "unify menu"; he picked the Layers / History / Why? motion): every phone sheet fades and rises --sheet-rise over --sheet-in, and leaves the same way back over --sheet-out (19 Dec pair)
    (a tap, a second tap on its tab and the scrim all close it by this; a swipe down carries the finger's own motion on, sheet-swipe.ts). The shell panels' sheets (shell.css .sh-sheet) use the same two tokens in
    their transition; the keyframes below are the same move for the menus that are mounted only while open (Settings, Help, the main menu). Change the tokens, never a menu's own numbers (tests/menu-parity.test.ts). */
-:root { --sheet-rise: 24px; --sheet-ease: var(--ease-arrive); }
+:root { --sheet-rise: 24px; --sheet-ease: var(--ease-arrive); --sheet-in: var(--d-surface); --sheet-out: var(--d-small); --sheet-out-ease: var(--ease-in); }
 @keyframes mn-sheet-in { from { opacity: 0; translate: 0 var(--sheet-rise); } to { opacity: 1; translate: 0 0; } }
 @keyframes mn-sheet-out { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 var(--sheet-rise); } }
-.sh-clip-in > .menu.as-sheet { animation: mn-sheet-in var(--d-small) var(--sheet-ease) both; }
-.sh-clip-in > .menu.as-sheet.leaving { animation: mn-sheet-out var(--d-small) var(--sheet-ease) forwards; }
-.sh-clip-in > .umenu.sheet { animation: mn-sheet-in var(--d-small) var(--sheet-ease) both; }
+.sh-clip-in > .menu.as-sheet { animation: mn-sheet-in var(--sheet-in) var(--sheet-ease) both; }
+.sh-clip-in > .menu.as-sheet.leaving { animation: mn-sheet-out var(--sheet-out) var(--sheet-out-ease) forwards; }
+.sh-clip-in > .umenu.sheet { animation: mn-sheet-in var(--sheet-in) var(--sheet-ease) both; }
 .sh-clip-in > .umenu.sheet.still { animation: none; }
-.sh-clip-in > .umenu.sheet.out { animation: mn-sheet-out var(--d-small) var(--sheet-ease) forwards; }
+.sh-clip-in > .umenu.sheet.out { animation: mn-sheet-out var(--sheet-out) var(--sheet-out-ease) forwards; }
 /* ONE stacking rule for every phone sheet (owner, 23 Nov: "some slide in front of the timeline, some behind"): over the thumb dock a sheet is always BEHIND the dock (the dock is --z-panel + 20), whether it
    is coming in, standing, leaving or following a swipe, so it never slides over the timeline bar. Menus mounted only while open used --z-popover (60) and Search --z-dialog (80), which put them in front; the Frame
    sheets (3) and the cards (10) were already behind. Their dim layer sits just under them. Change --z-sheet-phone here, never a sheet's own z-index (tests/menu-parity.test.ts). */
