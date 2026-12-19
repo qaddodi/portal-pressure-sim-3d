@@ -1,6 +1,6 @@
 {
  "note": "Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.",
- "engine": "f2c571a1d4f2d7586e713d4b0e04b55ca9c20198",
+ "engine": "ee5a2d83d02d53202208e71c0689cd47cd8b4320",
  "author": "Mohammad Almeqdadi, MD",
  "credit": "© 2026 Mohammad Almeqdadi, MD",
  "numbers": {
@@ -87,6 +87,18 @@
    "map": 83.3,
    "lsm": 11.9,
    "pvVel": 13
+  },
+  "nrh": {
+   "pv": 9.6,
+   "whvp": 8.4,
+   "fhvp": 6,
+   "hvpg": 2.4,
+   "ppg": 4.2,
+   "ra": 3.5,
+   "ivc": 5.4,
+   "map": 91.5,
+   "lsm": 5,
+   "pvVel": 27.3
   },
   "cirr-comp": {
    "pv": 13.8,
@@ -316,6 +328,11 @@
    "id": "psvd",
    "group": "Presinusoidal",
    "label": "Porto-sinusoidal vascular disorder"
+  },
+  {
+   "id": "nrh",
+   "group": "Presinusoidal",
+   "label": "Nodular regenerative hyperplasia, no portal hypertension"
   },
   {
    "id": "cirr-comp",

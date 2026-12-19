@@ -283,7 +283,10 @@ const DECK_DATA: CopiedDeck = {
   },
   {
    "id": "psvd-nodules",
-   "preset": "psvd-nrh",
+   "preset": "psvd",
+   "params": {
+    "nrh": 0.8
+   },
    "cam": "lobule:field",
    "layers": [
     "reticulin"
@@ -316,7 +319,10 @@ const DECK_DATA: CopiedDeck = {
   },
   {
    "id": "psvd-nodules-trichrome",
-   "preset": "psvd-nrh",
+   "preset": "psvd",
+   "params": {
+    "nrh": 0.8
+   },
    "cam": "lobule:field",
    "layers": [
     "trichrome"
