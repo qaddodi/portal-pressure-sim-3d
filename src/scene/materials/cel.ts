@@ -50,8 +50,8 @@ export function linearTone(hex: string, out = new Color()): Color {
  * The tokens themselves are the page's too and do not change. A token that moves needs its row moved (tests/colour-pipeline.test.ts holds every row to the conversion, and every token to a row).
  */
 export const BUILT_IN_TONES: Readonly<Record<string, string>> = {
-  '#2e4bb8': '#07127a', '#c23f2a': '#8a0d06', '#1f2433': '#030408', '#5c1938': '#1b020a',
-  '#2e48ad': '#07116b', '#aa3622': '#670904', '#541835': '#170209',
+  '#2e4bb8': '#07127a', '#9c1f2b': '#550306', '#1f2433': '#030408', '#5c1938': '#1b020a',
+  '#2e48ad': '#07116b', '#942233': '#4c0408', '#541835': '#170209',
   '#7c9bff': '#3354ff', '#f2634d': '#e22013', '#f4f6ff': '#e7ebff', '#f3c3da': '#e58bb3',
 };
 

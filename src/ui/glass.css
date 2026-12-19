@@ -71,7 +71,7 @@
   html:not([data-noglass]) .app.thumb .vdock:not(.mini) .thumb-bar { box-shadow: none; }
   html:not([data-noglass]) .app.thumb:not(.case-on) .vdock:not(.mini) .thumb-bar { background: none; }   /* (a case's bar keeps the glass fill below: the list names it) */
   html:not([data-noglass]) .app.thumb .vdock:not(.mini) .thumb-bar::before { background: none; box-shadow: inset 0 1px 0 var(--hairline); }
-  @media (prefers-reduced-transparency: reduce) {
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
     html:not([data-noglass]) :where([data-glass]), html:not([data-noglass]) .dk-bar::before {
       background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none;
     }
@@ -80,7 +80,7 @@
 /* Blur effect off (html[data-noglass]) means no blur, not an opaque card: the same 66 percent tint stays, drawn over the figure with nothing blurred (owner, 1 Dec 2026: with blur off the one-line instrument card was an
    empty black box and the readings in it sat on black slabs). The lifted sheets' solid fill (app-10-thumb-dock.css) still wears every other piece; reduced transparency keeps the solid surface. Same rule as above. */
 html[data-noglass] :where([data-glass]) { background: var(--glass-tint); }
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   html[data-noglass] :where([data-glass]) { background: var(--surface); }
 }
 /* where there is no backdrop blur the vdock keeps the lifted sheet's own fill, and its face is empty */
