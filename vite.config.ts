@@ -8,6 +8,7 @@ import { reduceMirror } from './scripts/reduce-mirror.mjs';
 import { viewportUnits } from './scripts/viewport-units.mjs';
 import { appCssTags, appCssOrder } from './scripts/app-css.mjs';
 import { withCredit } from './scripts/credit.mjs';
+import { chartCodeSig } from './scripts/chart-code-sig.mjs';
 
 /** The built page's Content-Security-Policy (scripts/csp.mjs). Build only: the dev server's own inline scripts would be refused. */
 function csp(): Plugin {
@@ -64,6 +65,8 @@ export function vendorChunk(id: string): string | undefined {
 // `base: './'` so the built site works at any address: the repo's Pages URL, a preview folder, or a local server.
 export default defineConfig({
   base: './',
+  // (the signature of the code the baked chart numbers are made by: ui/charts/baked/key.ts, scripts/chart-code-sig.mjs)
+  define: { __CHART_CODE_SIG__: JSON.stringify(chartCodeSig()) },
   plugins: [react(), credit(), glModules(), appPreload(), csp()],
   // the 2D stylesheets' `:not([hidden])` also means "not faded off" here (scripts/fade-hidden.mjs; Plan 42)
   // (dkInTwins: the .dk-in twin of every 2D rule that names the card's direct child; on since Mohammad's review of the captures, 27 Nov: scripts/dk-in-twins.mjs)
