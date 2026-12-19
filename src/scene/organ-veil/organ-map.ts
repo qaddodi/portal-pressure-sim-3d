@@ -6,7 +6,6 @@ import { ORGAN_VEIL_U, resetOrganVeil } from './uniforms.ts';
 import { sceneKey } from './scene-key.ts';
 import { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER } from '../compositor.ts';
 import { layerListsOf } from '../layer-pass.ts';
-import { DETAIL_CUTS } from '../detail-cuts.ts';
 
 /** The plain white every organ is drawn with into the back mask. Exported so the warm-up compiles its program under the splash
  *  (materials/warm.ts passMaterials): it linked at the first organ-map draw, 11 to 14 ms on a phone. */
@@ -22,13 +21,19 @@ export function organMapTargets(w: number, h: number): { map: WebGLRenderTarget;
   return { map, back };
 }
 
-/** The map's side for a figure side of `full` device px: half, or a quarter under the detail governor's notch (detail-cuts.ts). */
-export const mapSide = (full: number): number => Math.max(2, Math.ceil(full / DETAIL_CUTS.mapDiv));
+/** Whether the camera moves (Stage sets it): the map is a quarter of the figure then and half at rest (his yes to the mock, 19 Dec, docs/decisions.md). */
+export const MAP_MOTION = { moving: false };
+/** The map's side for a figure side of `full` device px. */
+export const mapSide = (full: number): number => Math.max(2, Math.ceil(full / (MAP_MOTION.moving ? 4 : 2)));
+
+const disposeTargets = (t: { map: WebGLRenderTarget; back: WebGLRenderTarget }): void => { t.map.depthTexture?.dispose(); t.map.dispose(); t.back.dispose(); };
 
 export class OrganMap {
   private map: WebGLRenderTarget | null = null;
   private back: WebGLRenderTarget | null = null;
   private w = 0; private h = 0;
+  // (the other size's targets, kept: a move takes the quarter map and rest the half one, and a fresh target each gesture would allocate on its first frame)
+  private spare: { map: WebGLRenderTarget; back: WebGLRenderTarget; w: number; h: number } | null = null;
   // What the maps were last drawn from (scene-key.ts). The maps depend only on the organs, the camera and the size, so while the key
   // stands still they are kept, not drawn again: a figure at rest draws the four big organ meshes twice fewer times a frame.
   // One draw per key settles it: render sets ovlP.x and seeP.x to 0 while it draws, so neither map pass reads the other's texture
@@ -41,12 +46,13 @@ export class OrganMap {
 
   private ensure(w: number, h: number): void {
     if (this.map && this.w === w && this.h === h) return;
-    this.dispose();
+    const sp = this.spare, t = sp && sp.w === w && sp.h === h ? sp : organMapTargets(w, h);
+    if (sp && t !== sp) disposeTargets(sp);
+    this.spare = this.map && this.back ? { map: this.map, back: this.back, w: this.w, h: this.h } : null;
     this.key = NaN; this.drawn = 0;
     this.w = w; this.h = h;
-    const t = organMapTargets(w, h), dep = t.map.depthTexture!;
     this.map = t.map; this.back = t.back;
-    ORGAN_VEIL_U.tOrgCol.value = this.map.texture; ORGAN_VEIL_U.tOrgDep.value = dep; ORGAN_VEIL_U.tSeeMask.value = this.back.texture;
+    ORGAN_VEIL_U.tOrgCol.value = this.map.texture; ORGAN_VEIL_U.tOrgDep.value = this.map.depthTexture!; ORGAN_VEIL_U.tSeeMask.value = this.back.texture;
   }
 
   /** Draws what `want` asks for from `cam`, for a figure target of `fullW` x `fullH` device px: `veil` the colour and depth map, `see` the mask of the organs behind. The caller's render target, layers and clear state are put back;
@@ -84,7 +90,9 @@ export class OrganMap {
   }
 
   dispose(): void {
-    this.map?.depthTexture?.dispose(); this.map?.dispose(); this.back?.dispose(); this.map = null; this.back = null;
+    if (this.map && this.back) disposeTargets({ map: this.map, back: this.back });
+    if (this.spare) disposeTargets(this.spare);
+    this.map = null; this.back = null; this.spare = null;
     resetOrganVeil();
   }
 }

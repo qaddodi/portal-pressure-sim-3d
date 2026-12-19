@@ -10,7 +10,6 @@ import { organDisplacement } from '../bounds.ts';
 import { ORGAN_FS, ORGAN_INK_VS, ORGAN_VS } from './organ-shader.ts';
 import type { OrganTones2D } from '../../looks/organ-tones.copied.ts';
 import { LOD_BY_SIZE, LOD_IDS, LOD_TOGETHER, ORGAN_MESHES, bakedOrgans, onOrganLod } from './meshes.ts';
-import { DETAIL_CUTS } from '../detail-cuts.ts';
 import { OrganLod, levelFor, seenFrom, shellOf, stateOf, sameKind } from './lod.ts';
 import { prepareOrgans } from './prepare.ts';
 import { CelObject, type CelShared } from '../materials/cel.ts';
@@ -332,7 +331,13 @@ export class OrganLayer {
       // (the hull's reach on the geometry's rest sphere, bounds.ts: the outline and the seat are the only vertex work; the fill never moves)
       this.shared.bounds.add(o.group.children[0] as Mesh, organDisplacement(o.ink, seat));
       this.art.attach(id, o.toon, o.ink, g, seat);
-      if (lodable && LOD_IDS.includes(id)) this.lodSeats.set(id, { obj: o, g });
+      // (an organ whose first picture is its coarse level is built from it and takes the fine one when the late file comes, A-5; the rest wait for their coarse one)
+      if (lodable && bakedOrgans()!.coarseFirst?.has(id)) {
+        if (!g.boundingSphere) g.computeBoundingSphere();
+        this.lods.set(id, { lod: new OrganLod(g, null, stateOf(g), 1), obj: o });
+        this.fineSeats.set(id, g);
+      }
+      else if (lodable && LOD_IDS.includes(id)) this.lodSeats.set(id, { obj: o, g });
       if (this.phone) o.setPhone(true);
       o.ink.uniforms.px!.value = ORGAN_STYLE[id]!.px;
       this.objects.push(o); this.byId.set(id, o); this.group.add(o.group);
@@ -346,7 +351,7 @@ export class OrganLayer {
         whenQuiet(() => this.liverShape !== shape || (shape.warm(6) && bk.step(6)), { tag: 'liver-shape', delayMs: 500 });
       }
     }
-    if (lodable) this.lodWait = onOrganLod((lod) => this.adoptLod(lod));
+    if (lodable) this.lodWait = onOrganLod((b) => { this.adoptLod(b.lod); this.adoptFine(b.fine); });
     this.oneGutBox();
     // (after every organ's art: the reveal passes copy the finished programs)
     for (const r of FOCI) { const p = buildFocusReveal(r, this.byId); if (p) this.reveals.set(r.id, p); }
@@ -360,6 +365,20 @@ export class OrganLayer {
   /** The organs that wait for a second level: their object and the shell geometry the level is swapped into. */
   private readonly lodSeats = new Map<string, { obj: CelObject; g: BufferGeometry }>();
   private lodWait: (() => void) | null = null;
+  /** The organs built at their coarse level that wait for the fine one, by id: the shell geometry the level is swapped into. */
+  private readonly fineSeats = new Map<string, BufferGeometry>();
+  /** Gives each organ built coarse its fine level (once). */
+  private adoptFine(fine: Record<string, BufferGeometry>): void {
+    for (const [id, g] of this.fineSeats) {
+      const gf = fine[id], l = this.lods.get(id);
+      if (!gf || !l || l.lod.has(0)) continue;
+      if (!gf.getAttribute('normal')) gf.computeVertexNormals();
+      this.art.decorate(id, gf);
+      const why = sameKind(stateOf(g), stateOf(gf));
+      if (why) { console.warn(`[organs] ${id}: fine level not used (${why})`); continue; }
+      l.lod.give(0, stateOf(gf));
+    }
+  }
   /** Gives each organ that has a coarse level in `lod` its second level (once: a level that is in stays). The first frame after this may draw it. */
   private adoptLod(lod: Record<string, BufferGeometry>): void {
     for (const [id, seat] of this.lodSeats) {
@@ -385,7 +404,7 @@ export class OrganLayer {
       const with_ = TOGETHER_OF.get(id), had = with_ !== undefined ? LEVEL_OF.get(with_) : undefined;
       if (had !== undefined) { lod.set(had); continue; }
       const s = lod.geometry.boundingSphere!, c = DETAIL_AT.copy(s.center).applyMatrix4(obj.group.matrixWorld);
-      const lv = levelFor(seenFrom(cam, c, bufferH), lod.level, DETAIL_CUTS.coarse, LOD_BY_SIZE.includes(id));
+      const lv = levelFor(seenFrom(cam, c, bufferH), lod.level, LOD_BY_SIZE.includes(id));
       lod.set(lv);
       if (with_ !== undefined) LEVEL_OF.set(with_, lv);
     }

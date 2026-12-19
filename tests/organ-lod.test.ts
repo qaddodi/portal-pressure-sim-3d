@@ -13,7 +13,9 @@ const bb = gunzipSync(readFileSync(new URL('../public/anatomy/organs-baked.bin',
 const baked = decodeOrgans(bb.buffer.slice(bb.byteOffset, bb.byteOffset + bb.byteLength) as ArrayBuffer)!;
 // (the second levels are a file of their own, read after the first picture: the page's layers take them on arrival, organs/meshes.ts onOrganLod; here they are in before the scene is made)
 const lb = gunzipSync(readFileSync(new URL('../public/anatomy/organs-lod.bin', import.meta.url)));
-Object.assign(baked.lod, decodeOrgans(lb.buffer.slice(lb.byteOffset, lb.byteOffset + lb.byteLength) as ArrayBuffer)!.lod);
+const lateFile = decodeOrgans(lb.buffer.slice(lb.byteOffset, lb.byteOffset + lb.byteLength) as ArrayBuffer)!;
+Object.assign(baked.lod, lateFile.lod); Object.assign(baked.fine, lateFile.fine);
+const { LOD_BY_SIZE } = await import('../src/scene/organs/meshes.ts');
 const { OrganLod, shellOf, stateOf, sameKind, levelFor, PPU_MAX, TILT_MAX, HYST } = await import('../src/scene/organs/lod.ts');
 const { nearestOnSurface } = await import('../src/scene/organs/lod-resample.ts');
 /** A level-1 vertex within this of the finest surface is on it (the figure's units). */
@@ -21,14 +23,21 @@ const ON_SURFACE = 1e-3;
 const ORGANS = ['stomach', 'spleen', 'kidney-l', 'heart-ra'], GUT = ['duodenum', 'bowel', 'colon'], IDS = [...ORGANS, ...GUT];
 /** A gut level-1 vertex within this of level 0 is on the same tube (two thirds of a pixel at a phone's fit, 266 device px a unit): its fewer sides and rings tilt a little on the tight loops. */
 const ON_TUBE = 2.5e-3;
-const fine = (id: string): BufferGeometry => baked.organs.find(([i]) => i === id)![1];
+const fine = (id: string): BufferGeometry => baked.fine[id] ?? baked.organs.find(([i]) => i === id)![1];
 const tris = (g: BufferGeometry): number => g.index!.count / 3;
 
-test('the second levels are a file of their own for the organs and the gut, apart from the finished set', () => {
+test('the boot file holds each organ at the level every fit draws it; the late file the other level and the raw stomach (review 19 Dec, A-5)', () => {
   assert.deepEqual(Object.keys(baked.lod).sort(), [...IDS].sort());
   assert.ok(!baked.organs.some(([id]) => id.endsWith(LOD_SUFFIX)), 'no level-1 entry is left among the organs');
   const first = decodeOrgans(bb.buffer.slice(bb.byteOffset, bb.byteOffset + bb.byteLength) as ArrayBuffer)!;
-  assert.deepEqual(Object.keys(first.lod), [], 'the first file (the boot\'s) carries no second level');
+  assert.deepEqual(Object.keys(first.lod).sort(), [...LOD_BY_SIZE].sort(), 'the boot file carries the coarse level of the organs every fit draws coarse');
+  assert.deepEqual([...first.coarseFirst].sort(), [...LOD_BY_SIZE].sort());
+  assert.deepEqual(Object.keys(first.fine), [], 'and not their fine level');
+  for (const id of LOD_BY_SIZE) assert.equal(first.organs.find(([i]) => i === id)![1], first.lod[id], `${id} stands in the organs at its coarse level`);
+  assert.deepEqual(first.organs.map(([id]) => id), baked.organs.map(([id]) => id), 'in the organs\' own order');
+  assert.deepEqual(Object.keys(lateFile.fine).sort(), [...LOD_BY_SIZE].sort());
+  assert.deepEqual(Object.keys(first.raw), [], 'the raw stomach the scope fits to is in the late file');
+  assert.ok(lateFile.raw.stomach, 'kept once, beside the fine stomach');
   assert.equal(decodeOrgans(lb.buffer.slice(lb.byteOffset, lb.byteOffset + lb.byteLength) as ArrayBuffer)!.digest, first.digest, 'both files are one bake');
 });
 
@@ -89,4 +98,11 @@ test('the level is chosen by size and turn, with a margin so it does not flap at
   const edge = { ppu: PPU_MAX * (1 + HYST / 2), tilt: near };
   assert.equal(levelFor(edge, 0), 0, 'a little over the threshold stays at the finest');
   assert.equal(levelFor(edge, 1), 1, 'and a little over keeps the coarse one it has');
+});
+
+test('an organ built at its coarse level stays there until the fine one is given, then wears it when asked', () => {
+  const coarse = baked.lod.stomach!, g = shellOf(coarse), lod = new OrganLod(g, null, stateOf(g), 1);
+  assert.equal(lod.set(0), false, 'no fine level yet: it stays coarse'); assert.equal(lod.level, 1);
+  lod.give(0, stateOf(fine('stomach')));
+  assert.equal(lod.set(0), true); assert.equal(g.index, fine('stomach').index);
 });

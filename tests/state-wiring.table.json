@@ -21,10 +21,6 @@
    "reach": "react",
    "file": "src/scene/Stage.tsx"
   },
-  "autoDetail": {
-   "reach": "react",
-   "file": "src/scene/Stage.tsx"
-  },
   "lite": {
    "reach": "subscribe",
    "file": "src/scene/Stage.tsx"

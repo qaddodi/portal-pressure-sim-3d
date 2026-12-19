@@ -15,7 +15,7 @@ const smooth = (a: number, b: number, x: number): number => { const t = Math.min
 export const PYL_CUT = 0.225;
 /** The colon's haustra: how deep the sacculations are, as a share of its radius (PLACED_GUT.haustra). */
 export const HAUSTRA = PLACED_GUT.haustra;
-/** Segments round a gut tube (the mock's 16 left a 22.5 degree fold between neighbouring normals, close to the smooth bar's 25; 24 is 15 degrees) and the rings' spacing along it (near-square quads on the small bowel). */
+/** Segments round a gut tube at full size (24: a 15 degree fold between normals) and the rings' spacing (near-square quads on the small bowel); drawn small it takes 16 (his yes, 19 Dec). */
 export const GUT_SEGMENTS = 24, RING_STEP = 0.014;
 /** The gut's two levels (organs/lod.ts): level 0 above, level 1 for a figure drawn small (16 sides sag 1.9% of the radius, under a pixel at the fit; the colon keeps its rings, for its haustra). */
 export const GUT_LEVELS: readonly { seg: number; small: number; colon: number }[] = [{ seg: GUT_SEGMENTS, small: RING_STEP, colon: RING_STEP }, { seg: 16, small: 0.022, colon: RING_STEP }];

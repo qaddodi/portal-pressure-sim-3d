@@ -97,14 +97,14 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
   const up = await Promise.race([api.ready.then(() => true), waitReal(READY_MS).then(() => false)]);
   if (!up) throw new SnapUnavailable(`the figure had not drawn after ${READY_MS / 1000} s`);
 
-  const s = useSettings.getState(), look = { look: s.look, lookChosen: s.lookChosen, autoDetail: s.autoDetail };
+  const s = useSettings.getState(), look = { look: s.look, lookChosen: s.lookChosen };
   const b = useBlood.getState(), marks = { chevrons: b.chevrons, keyChevrons: b.keyChevrons };
   setStaticLayout(true); setStaticApply(true); setCaptureStill(true); setCaptureSettle(true); setCaptureFigureOnly(true);
   const unholdCss = holdCssStill();
   setModelBank(true);
   try {
     // the look the notes print in (Light), the flow marks off and the figure's own detail pinned: in memory only, and put back below
-    s.setUnsaved({ look: 'light' as LookChoice, lookChosen: true, autoDetail: false });
+    s.setUnsaved({ look: 'light' as LookChoice, lookChosen: true });
     notesCamera.still = true;
     notesFrame.inset = frameInset;
     notesNames.on = true;
