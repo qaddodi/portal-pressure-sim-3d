@@ -26,6 +26,7 @@
 // Every frame is timed; the slowest ones (with the tags that were asking for frames, and the phase that cost most) feed ?perf.
 
 import { boundBy, type Bound } from './render-stats.ts';
+import { splitFrames } from './frame-split.ts';
 import type { Ledger } from './ledger.ts';
 
 export const PHASES = ['engine', 'tween', 'camera', 'render', 'tags'] as const;
@@ -206,6 +207,7 @@ export function createClock(env: Env) {
   let behindNow = false;
   const ring = new Float32Array(RING);   // frame work times (ms)
   const gaps = new Float32Array(RING);
+  const idleKind = new Uint8Array(RING);   // (1: a frame the clock paced itself, ambient only; 0: one at the display's rate, for ?perf's split)
   const realAt = new Float64Array(RING), realMs = new Float32Array(RING), worstPh = new Uint8Array(RING);   // (when each recent frame really ran, for naming what a long task was: frameAround)
   let ringAt = 0, drawn = 0, wokeAt = 0;
   let lastMs = 0, lastAmbient = false, lastFig = false;   // (the previous frame's work time, and whether it was an ambient-only frame: the next gap is then the clock's own choice)
@@ -312,7 +314,7 @@ export function createClock(env: Env) {
     const gap = lastStart ? start - lastStart : 0;
     lastStart = start;
     realAt[ringAt] = env.now() - ms / scale; realMs[ringAt] = ms / scale; worstPh[ringAt] = worstPhase(phases);
-    ring[ringAt] = ms; gaps[ringAt] = gap; ringAt = (ringAt + 1) % RING; drawn++;
+    ring[ringAt] = ms; gaps[ringAt] = gap; idleKind[ringAt] = hold0 ? 0 : 1; ringAt = (ringAt + 1) % RING; drawn++;
     // (the part of the gap the clock chose itself, the ambient cadence or the lite floor (info.pace), is no wait on anything: 24 ambient frames a second have 42 ms gaps, which were each
     // counted as "waited on the GPU or compositor" in ?perf, 3 Dec)
     // (and so is the frame before's own work: what is left of the gap is the wait that no frame's work filled, 6 Dec)
@@ -476,6 +478,7 @@ export function createClock(env: Env) {
       const q = (p: number) => (n ? times[Math.min(n - 1, Math.floor(p * n))]! : 0);
       return {
         timers: [...timers.values()].map((t) => t.tag), framesDrawn: drawn, windowFrames: n, p50: q(0.5), p95: q(0.95), max: n ? times[n - 1]! : 0,
+        split: splitFrames(ring, gaps, idleKind, ringAt, drawn),
         figureDraws, domFrames, slow: slow.slice(), awake: running, holds: [...holds.values()], asked: [...asked, ...nextAsked], ambientFps: 1000 / ambientMs, deferred, wokeAt, boundCpu, boundGpu,
         typical: typicalNow(typical, drawn),
         askedBy: [...askCounts].sort((a, b) => b[1] - a[1]).slice(0, 14),
@@ -483,7 +486,7 @@ export function createClock(env: Env) {
     },
     resetStats() {
       ledger?.reset(); typical.clear(); askCounts.clear(); figureDraws = 0; domFrames = 0; deferred = 0;
-      ring.fill(0); gaps.fill(0); ringAt = 0; drawn = 0; slow.length = 0; boundCpu = 0; boundGpu = 0;
+      ring.fill(0); gaps.fill(0); idleKind.fill(0); ringAt = 0; drawn = 0; slow.length = 0; boundCpu = 0; boundGpu = 0;
     },
     /**
      * One drawn frame in this many ms of real time at the most (0: every frame the display gives, the default). The lite figure sets it (state/lite.ts
