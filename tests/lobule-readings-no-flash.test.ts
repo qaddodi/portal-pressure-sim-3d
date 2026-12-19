@@ -60,6 +60,6 @@ test('no caption layer forces a new placement from a store subscription', () => 
   assert.doesNotMatch(readFileSync('src/scene/circuit/CircuitCaptions.tsx', 'utf8'), /const readWalls = \(\) => \{[^}]*gate\.invalidate/);
 });
 test('a font still forces one', () => {
-  assert.match(readFileSync('src/scene/lobule/LobuleCaptions.tsx', 'utf8'), /fonts\?\.ready\.then\(refont\)/);
-  assert.match(readFileSync('src/scene/sinusoid/SinusoidCaptions.tsx', 'utf8'), /fonts\?\.ready\.then\(refont\)/);
+  assert.match(readFileSync('src/scene/lobule/LobuleCaptions.tsx', 'utf8'), /onFontsArrive\(refont\)/);
+  assert.match(readFileSync('src/scene/sinusoid/SinusoidCaptions.tsx', 'utf8'), /onFontsArrive\(refont\)/);
 });
