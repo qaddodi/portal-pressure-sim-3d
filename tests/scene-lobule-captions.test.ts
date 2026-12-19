@@ -101,3 +101,15 @@ test('with the oxygen lens each zone reads its saturation after its name; with a
   assert.equal(readingText('O3', model, true), '?');
   assert.deepEqual([1, 2, 3].map((i) => buildLobuleCaptions(ctx()).meta.get(`z:${i}`)!.read), [null, null, null]);
 });
+
+test('the tract names stand with an open tract: a tract whose venule is shut is passed over for the next lowest, and taken only when no other is in view', () => {
+  const lowest = labelledTriad({ proj, net });
+  assert.equal(labelledTriad({ proj, net, shut: new Set() }), lowest);
+  const other = labelledTriad({ proj, net, shut: new Set([lowest]) });
+  assert.notEqual(other, lowest);
+  const ys = net.triads.map((t) => proj(t.x, t.y)[1]).filter((_, i) => i !== lowest);
+  assert.equal(proj(net.triads[other]!.x, net.triads[other]!.y)[1], Math.max(...ys));
+  // (only the shut tract in view: it still takes the names)
+  const only = net.triads[lowest]!, inView = (x: number, y: number) => Math.hypot(x - proj(only.x, only.y)[0], y - proj(only.x, only.y)[1]) < 5;
+  assert.equal(labelledTriad({ proj, net, shut: new Set([lowest]), inView }), lowest);
+});

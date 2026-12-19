@@ -67,3 +67,6 @@ export function tractScales(psvdU: number, lumen: number[], coat: { muscle: numb
     coat.muscle[t.id] = t.kind === 'muscle' ? t.coat : 0; coat.fibre[t.id] = t.kind === 'fibre' ? t.coat : 0;
   });
 }
+
+/** The tracts whose venule has no lumen at a setting: the names of a tract's vessels stand with another one (captions.ts labelledTriad). */
+export const shutTracts = (psvdU: number): Set<number> => new Set(tractVenules(psvdU).filter((t) => t.patency === 'obliterated').map((t) => t.id));
