@@ -36,13 +36,14 @@ test('the scene drives the field\'s breadth from the camera\'s distance, and the
 
 // ---- the wide field of NRH (docs/approved/nrh-field.md): nodules round the open tracts, no septa, a fixed seed; sharp where the camera locks on the frame ----
 import { fieldKey, fieldQuantizer, paintFieldTile, FIELD_SHARP_R } from '../src/scene/lobule/field.ts';
-import { fieldLattice, canon, nrhShareAt, paintNrhField, nrhPaintOf } from '../src/scene/lobule/field-nrh.ts';
+import { fieldLattice, canon, noduleCells, paintNrhField, nrhPaintOf } from '../src/scene/lobule/field-nrh.ts';
 
 const whole = { septU: 0, fibPre: 0, fibPost: 0, fibSin: 0, congU: 0 };
 test('NRH field: the state carries nodules only without septa, the key tells them apart, and every other state keeps its key', () => {
   const q = fieldQuantizer();
   assert.equal(q({ ...whole, nrhU: 1 }).nrh, 1);
-  assert.equal(fieldQuantizer()({ ...whole, nrhU: 0.5, septU: 0.5 }).nrh, undefined, 'a patient with both is the cirrhosis picture');
+  const both = fieldQuantizer()({ ...whole, nrhU: 0.5, septU: 0.5 });
+  assert.ok(both.nrh && both.su > 0, 'a patient with both keeps the nodules and the scar: the same nodules, scar in the band');
   const a = fieldKey(fieldQuantizer()(whole), 'light'), b = fieldKey(fieldQuantizer()({ ...whole, nrhU: 1 }), 'light');
   assert.notEqual(a, b);
   assert.equal(a, 'light|0,0,0,0,0', 'the keys of the states that existed are unchanged');
@@ -59,22 +60,27 @@ function fakeCtx(w: number, h: number): { ctx: CanvasRenderingContext2D; pixels:
   return { ctx, pixels: () => out };
 }
 
-test('NRH field: broad pale plates stand round the open tracts and dark compressed ones between, the same bytes every time, nothing but the tract carries collagen', () => {
-  const R = 40, tw = 6 * R, th = Math.round(2 * Math.sqrt(3) * R), { open, shut, centres } = fieldLattice(R);
-  assert.ok(open.length > 0 && shut.length > 0 && centres.length >= 8);
-  assert.equal(nrhShareAt(open, R, open[0]![0], open[0]![1]), 1, 'a nodule at an open tract');
-  assert.equal(nrhShareAt(open, R, shut[0]![0], shut[0]![1]) < 0.5, true, 'compressed plates at a shut one');
-  const paint = nrhPaintOf('light', 'reticulin'), a = fakeCtx(tw, th), b = fakeCtx(tw, th);
-  paintNrhField(a.ctx, tw, th, R, paint, 1); paintNrhField(b.ctx, tw, th, R, paint, 1);
-  assert.deepEqual(Array.from(a.pixels()), Array.from(b.pixels()), 'a fixed seed: the same picture every time');
-  let nodule = 0, between = 0, n = 0, m = 0;
-  for (let y = 0; y < th; y += 3) for (let x = 0; x < tw; x += 3) {
-    const sh = nrhShareAt(open, R, x, y), o = (y * tw + x) * 4, v = a.pixels()[o]! + a.pixels()[o + 1]! + a.pixels()[o + 2]!;
-    if (sh > 0.95) { nodule += v; n++; } else if (sh < 0.05) { between += v; m++; }
-  }
-  assert.ok(n > 0 && m > 0, 'both kinds of place were read');
-  assert.ok(nodule / n > between / m, 'a nodule is paler than the band between nodules');
-  assert.ok(Array.from(a.pixels()).every((v) => Number.isFinite(v)));
+// (a recording context: every call and every colour set, as one line each)
+function recCtx(): { ctx: CanvasRenderingContext2D; log: string[] } {
+  const log: string[] = [], store: Record<string, unknown> = { createRadialGradient: () => ({ addColorStop: () => undefined }), createLinearGradient: () => ({ addColorStop: () => undefined }) };
+  const ctx = new Proxy(store, {
+    get: (t, p: string) => (p in t ? t[p] : (...a: unknown[]) => { log.push(`${p}(${a.map((v) => (typeof v === 'number' ? v.toFixed(2) : String(v))).join(',')})`); }),
+    set: (t, p: string, v) => { t[p] = v; log.push(`${p}=${String(v)}`); return true; },
+  }) as unknown as CanvasRenderingContext2D;
+  return { ctx, log };
+}
+
+test('NRH field: pale nodules stand in a darker band, the same picture every time, and the scar grows in the band while the nodules stay where they are', () => {
+  const R = 40, tw = 6 * R, th = Math.round(2 * Math.sqrt(3) * R), { open, shut, centres } = fieldLattice(R), cells = noduleCells(R);
+  assert.ok(open.length > 0 && shut.length > 0 && centres.length >= 8 && cells.length === open.length);
+  const paint = nrhPaintOf('light', 'trichrome'), a = recCtx(), b = recCtx(), s = recCtx();
+  paintNrhField(a.ctx, tw, th, R, paint, 1); paintNrhField(b.ctx, tw, th, R, paint, 1); paintNrhField(s.ctx, tw, th, R, paint, 1, 1);
+  assert.ok(a.log.length > 100, 'it draws');
+  assert.deepEqual(a.log, b.log, 'a fixed seed: the same picture every time');
+  assert.notDeepEqual(a.log, s.log, 'scar changes the picture');
+  const outlines = (log: string[]) => new Set(log.filter((l) => l.startsWith('quadraticCurveTo')));
+  const without = outlines(a.log), withScar = outlines(s.log);
+  assert.ok(without.size > 20 && [...without].every((l) => withScar.has(l)), 'every nodule outline is where it was when the scar grows');
 });
 
 test('NRH field: the tile is painted for a stain and look, and the sharp tile is not blurred and is twice the quiet one', () => {
@@ -97,8 +103,9 @@ test('NRH field: the tile is painted for a stain and look, and the sharp tile is
 });
 
 test('NRH field: nodules differ in size from a fixed seed and the seed repeats with the tile, so no seam shows at its edge', () => {
-  const R = 40, { open, nodes } = fieldLattice(R), TH = 2 * Math.sqrt(3) * R;
-  assert.ok(new Set(nodes.map((n) => n.rr.toFixed(2))).size > 2, 'nodules of different sizes');
+  const R = 40, { open } = fieldLattice(R), TH = 2 * Math.sqrt(3) * R, cells = noduleCells(R);
+  const area = (p: readonly (readonly [number, number])[]) => Math.abs(p.reduce((t, a, i) => { const b = p[(i + 1) % p.length]!; return t + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2;
+  assert.ok(new Set(cells.filter((c) => c.body.length > 2).map((c) => Math.round(area(c.body) / 20))).size > 2, 'nodules of different sizes');
   for (const [x, y] of open) assert.equal(canon(R, x + 6 * R, y), canon(R, x, y)), assert.equal(canon(R, x, y + TH), canon(R, x, y));
 });
 

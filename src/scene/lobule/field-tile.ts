@@ -19,8 +19,7 @@ export function fieldQuantizer(): (s: { septU: number; fibPre: number; fibPost: 
   return (m) => {
     const f: FieldState = { su: q('su', m.septU), pre: q('pre', m.fibPre), post: q('post', m.fibPost), sin: q('sin', m.fibSin), cong: q('cong', m.congU) };
     const n = q('nrh', m.nrhU ?? 0);
-    // (the nodules are drawn only where there are no septa: a patient with both is the cirrhosis's picture)
-    return n > 0 && f.su === 0 ? { ...f, nrh: n } : f;
+    return n > 0 ? { ...f, nrh: n } : f;
   };
 }
 export const fieldKey = (s: FieldState, look: LookId, stain: StainKind | boolean | null = null): string =>
@@ -54,12 +53,12 @@ export function paintFieldTile<C extends TileCanvas>(
     },
   });
   const t: { R: number; tw?: number; th?: number } = { R };
-  if (fs.nrh) {
-    // (NRH: the nodules' lattice, painted whole by field-nrh.ts, not 2D's tile)
+  if (fs.nrh || (sharp && fs.su > 0)) {
+    // (the wide field's nodules, NRH or scarred, painted whole by field-nrh.ts: the same nodules at every septa, so one turns into the other without a seam; not 2D's tile)
     t.tw = Math.round(6 * R); t.th = Math.round(2 * Math.sqrt(3) * R);
     cv = mk(t.tw, t.th);
     const g = cv?.getContext('2d', READ_BACK);
-    if (g) paintNrhField(g, t.tw, t.th, R, nrhPaintOf(look, kind), fs.nrh);
+    if (g) paintNrhField(g, t.tw, t.th, R, nrhPaintOf(look, kind), fs.nrh ?? 0, fs.su);
     return finish(cv, t, sharp, R);
   }
   const cell = T ? hexOf(T.cyto1) : Rt ? hexOf(Rt.cyto1) : Hn ? hexOf(Hn.cyto1) : L.text('--og-field-1') || L.text('--og-liver-1');

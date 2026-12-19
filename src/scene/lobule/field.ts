@@ -25,6 +25,8 @@ import { LOOKS, type LookId } from '../../looks/looks.ts';
 
 /** How long a tile that lands while the neighbours are on screen takes to come in (ms): black is never shown, and nothing pops in. */
 export const FIELD_IN_MS = 350;
+/** How long the wide field takes to turn one state into another (ms): the scar grows out from the tracts, or recedes to them. */
+export const FIELD_MORPH_MS = 1100;
 /** The field's half side, in lobule radii: past every screen through the whole dive, from where the body begins to dissolve (the camera DIVE_OUT from the liver's point, about 950 lobule radii away)
  *  to the landing, so the liver's inside is lobules to every edge however far out the camera is (a single quad: the tile repeats, its mips keep the far ones calm). */
 export const FIELD_HALF = 900;
@@ -88,6 +90,7 @@ uniform float uXf;         // how much of tileB shows (the stain's change still 
 uniform sampler2D tileS;   // the sharp tile of the wide field frame ('lobule:field'), and the one the stain is crossfading from (tileSB, uXfS)
 uniform sampler2D tileSB;
 uniform float uXfS;
+uniform vec2 uMorph;      // a state change on the sharp tile: x how far the new tile has come (0 to 1, eased), y its kind (0 none, 1 the scar grows out from the tracts, -1 it recedes to them, 2 even)
 uniform float uSharp;      // 0 the quiet, drained, blurred neighbours; 1 the field frame: the sharp tile as painted, no drain, no wash, no cleared home tracts
 uniform float uTri;        // the stain, 0 to 1 (eased): the quiet copy keeps its colour, it is not drained
 uniform vec3 bg;
@@ -115,6 +118,25 @@ varying float vCellE;
 uniform float uCellK;   // the Voronoi cells' outline, eased in with the cells (their uVor; 0 on the regular field)
 uniform vec3 cellInk;   // the labels' ink of the look
 uniform float uDpr;
+
+// (the distance, in lobule radii, to the nearest shut tract of the lattice: the scar of the wide field grows out from these along the band, and recedes back to them)
+float shutDist(vec2 p) {
+  vec2 q = p - vec2(-1.0, 0.0);
+  float i0 = floor(q.x / 1.5), j0 = floor(q.y / 1.7320508 - 0.5 * (q.x / 1.5));
+  float best = 9.0;
+  for (int di = -1; di <= 2; di++) for (int dj = -1; dj <= 2; dj++) {
+    vec2 c = vec2(-1.0, 0.0) + (i0 + float(di)) * vec2(1.5, 0.8660254) + (j0 + float(dj)) * vec2(0.0, 1.7320508);
+    best = min(best, length(p - c));
+  }
+  return best;
+}
+vec3 sharpTile(vec2 uv, vec2 lob) {
+  vec3 a = texture2D(tileS, uv).rgb, b = texture2D(tileSB, uv).rgb;
+  if (uMorph.y == 0.0) return mix(a, b, uXfS);
+  float g = clamp(shutDist(lob) / 1.15, 0.0, 1.0), gg = uMorph.y > 0.0 ? g : 1.0 - g;
+  float w = uMorph.y > 1.5 ? smoothstep(0.0, 1.0, uMorph.x) : smoothstep(0.0, 1.0, (uMorph.x * 1.5 - gg) / 0.5);
+  return mix(b, a, w);
+}
 float fadeAt(float d, float r0, float r1) {
   float s = clamp((d - r0) / max(1e-6, r1 - r0), 0.0, 1.0);
   return s < 0.5 ? ${FADE_MID.toFixed(4)} * s * 2.0 : ${FADE_MID.toFixed(4)} + ${(1 - FADE_MID).toFixed(4)} * (s - 0.5) * 2.0;
@@ -154,7 +176,7 @@ void main() {
   col = mix(col, bg, 0.42);
   col = mix(col, bg, ${NEIGHBOUR_FLAT.toFixed(4)});
   // (the wide field frame: the sharp tile as painted, by the camera's lock on the frame: nothing drained, washed or flattened)
-  if (uSharp > 0.0) col = mix(col, mix(texture2D(tileS, uv).rgb, texture2D(tileSB, uv).rgb, uXfS), uSharp);
+  if (uSharp > 0.0) col = mix(col, sharpTile(uv, vLob), uSharp);
   // the Voronoi cells' outline (his pick 8 Dec, "Vague neighbour cells": "outlined and blurred"): one crisp line on each cell's edge, about a CSS px, in the labels' ink, quiet,
   // over the blurred tissue, so each cell reads as a clean cell however soft its inside is
   col = mix(col, cellInk, ${CELL_LINE_K.toFixed(3)} * uCellK * (1.0 - smoothstep(0.5 * uDpr, 1.2 * uDpr, cellPx)));
@@ -316,7 +338,7 @@ export class NeighbourField {
       vertexShader: LOBULE_FIELD_VS, fragmentShader: LOBULE_FIELD_FS,
       uniforms: {
         tile: { value: blankTexture() }, tileB: { value: blankTexture() }, uXf: { value: 0 }, tileS: { value: blankTexture() }, tileSB: { value: blankTexture() }, uXfS: { value: 0 },
-        uSharp: { value: 0 }, uTri: { value: 0 }, bg: { value: new Color() }, grey: { value: new Vector2(1, 1) }, gapCol: { value: new Color() },
+        uSharp: { value: 0 }, uMorph: { value: new Vector2(0, 0) }, uTri: { value: 0 }, bg: { value: new Color() }, grey: { value: new Vector2(1, 1) }, gapCol: { value: new Color() },
         homeC: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, homeR: { value: homeRadius(0) }, homeK: { value: 0 }, homeP: { value: 0 }, homeT: { value: neverTexture() },
         uWarp: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, ready: { value: 0 }, soft: { value: 0 }, wide: { value: 0 }, fade: { value: 1 }, uVorIn: { value: 0 },
         uCellK: { value: 0 }, cellInk: { value: new Color() }, uDpr: { value: 2 },
@@ -459,22 +481,33 @@ export class NeighbourField {
     if (this.clientS) {
       this.clientS.ask(ask, (t) => {
         if (this.keyS !== k) return;
-        if (t) this.laySharp(t, stainChanged, swap); else this.laySharpCanvas(s, stainChanged, swap);
+        if (t) this.laySharp(t, stainChanged, swap, s.fs.su); else this.laySharpCanvas(s, stainChanged, swap);
         this.onTile?.();
       });
     } else this.laySharpCanvas(s, stainChanged, swap);
   }
   private laySharpCanvas(s: { look: LookId; fs: FieldState; kind: StainKind | null }, stainChanged: boolean, swap: boolean): void {
     const { cv } = paintFieldTile(s.look, s.fs, this.mk, FIELD_SHARP_R, s.kind, true);
-    if (cv) this.laySharp(cv, stainChanged, swap);
+    if (cv) this.laySharp(cv, stainChanged, swap, s.fs.su);
   }
-  private laySharp(img: HTMLCanvasElement | TileBytes, stainChanged: boolean, swap: boolean): void {
+  private laySharp(img: HTMLCanvasElement | TileBytes, stainChanged: boolean, swap: boolean, su = 0): void {
     const bytes = !(typeof HTMLCanvasElement !== 'undefined' && img instanceof HTMLCanvasElement) && 'data' in img;
     const u = this.mat.uniforms;
-    this.prevS?.dispose(); this.prevS = null;
-    if (stainChanged && this.texS) {
+    // (the patient eases through several states while one press settles, each painted and landing in turn: a morph in flight keeps its first tile as its start and only takes the newer tile
+    //  as its end, so the scar grows once, from the tile first shown to the last, never restarting from a half-grown one)
+    const retarget = !stainChanged && this.morphT >= 0 && this.prevS !== null;
+    if (retarget) this.texS?.dispose();
+    else { this.prevS?.dispose(); this.prevS = null; this.morphT = -1; (u.uMorph!.value as Vector2).set(0, 0); this.suFrom = this.suShown; }
+    if (retarget) {
+      this.morphT = Math.min(this.morphT, 0.6); this.morphKind = Math.abs(su - this.suFrom) < 0.01 ? 2 : su > this.suFrom ? 1 : -1;
+    } else if (stainChanged && this.texS) {
       this.prevS = this.texS; u.tileSB!.value = this.prevS; this.swapS = swap; u.uXfS!.value = Number(this.triOnNow());
+    } else if (this.texS && this.sharpReady >= 1) {
+      // (a new state on the wide frame: the old tile stays and the new one comes in by a morph, the scar growing out from the tracts or receding to them, never a swap)
+      this.prevS = this.texS; u.tileSB!.value = this.prevS; u.uXfS!.value = 0;
+      this.morphT = 0; this.morphKind = Math.abs(su - this.suShown) < 0.01 ? 2 : su > this.suShown ? 1 : -1;
     } else { this.texS?.dispose(); u.uXfS!.value = 0; }
+    this.suShown = su;
     const t: Texture = (this.texS = bytes ? new DataTexture((img as TileBytes).data, img.width, img.height) : new CanvasTexture(img as HTMLCanvasElement));
     t.name = 'lobule field sharp tile'; t.wrapS = t.wrapT = RepeatWrapping; t.flipY = false; t.generateMipmaps = true;
     t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.anisotropy = 4;
@@ -484,6 +517,10 @@ export class NeighbourField {
     this.sharpGoal = 1;
   }
   private sharpGoal = 0;
+  private morphT = -1;
+  private morphKind = 0;
+  private suShown = 0;
+  private suFrom = 0;
   private triOnNow(): boolean { return this.triOn; }
   /** The sharp tile's crossfade follows the stain's amount, as the quiet one's (setStain). */
   private stepSharpStain(e: number, w?: StainWeights): void {
@@ -502,6 +539,14 @@ export class NeighbourField {
     if (vv !== vg) { const k = dt / VORONOI_MS; vu.value = Math.abs(vg - vv) <= k ? vg : vv + Math.sign(vg - vv) * k; moving = true; }
     if (this.sharpReady !== this.sharpGoal && this.texS) {
       this.sharpReady = Math.min(this.sharpGoal, this.sharpReady + dt / FIELD_IN_MS); this.writeSharp(); moving = true;
+    }
+    if (this.morphT >= 0) {
+      this.morphT = Math.min(1, this.morphT + dt / FIELD_MORPH_MS);
+      const m = this.mat.uniforms.uMorph!.value as Vector2;
+      if (this.morphT >= 1) {
+        this.morphT = -1; m.set(0, 0); this.prevS?.dispose(); this.prevS = null; this.mat.uniforms.tileSB!.value = this.mat.uniforms.tileS!.value;
+      } else m.set(this.morphT, this.morphKind);
+      moving = true;
     }
     const u = this.mat.uniforms.ready!, v = u.value as number;
     if (v === this.readyGoal) return moving;
