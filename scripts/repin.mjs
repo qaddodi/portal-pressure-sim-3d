@@ -47,7 +47,7 @@ if (has('--check')) {
 const ref = arg('--engine-ref');
 const oldPin = pinNow();
 if (ref && !has('--plan')) {
-  const pass = ['--engine-ref', ref, ...(arg('--engine') ? ['--engine', arg('--engine')] : []), ...(has('--allow-unmerged') ? ['--allow-unmerged'] : [])];
+  const pass = ['--engine-ref', ref, ...(arg('--engine') ? ['--engine', arg('--engine')] : []), ...(has('--allow-unmerged') ? ['--allow-unmerged'] : []), ...(has('--no-fetch') ? ['--no-fetch'] : [])];
   console.log(`\n== sync the engine to ${ref}`);
   const r = spawnSync(process.execPath, [resolve(root, 'scripts/sync-engine.mjs'), ...pass], { cwd: root, stdio: 'inherit' });
   if (r.status !== 0) { console.error('repin: the sync failed; nothing was made again'); process.exit(r.status || 1); }

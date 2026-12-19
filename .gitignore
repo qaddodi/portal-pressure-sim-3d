@@ -19,3 +19,5 @@ __pycache__/
 
 # (a stray Python wheel once rode in with a commit; lint refuses big files)
 *.whl
+src/engine/.hales-next-*
+src/engine/.hales-prev-*
