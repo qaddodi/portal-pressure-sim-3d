@@ -635,7 +635,8 @@ export class Lobule3D {
     //  when the camera left (a stain asked, the plate not yet in) was never cleared and showed again, 5 Dec: a "Preparing the H&E stain" note over the Anatomy)
     if (hide || !shown) setStainWaiting(null);
     if (hide || !shown) { this.inkLens = null; this.traffic = false; this.awayFromView(); return changed; }
-    if (gone && shown) { this.inkLens = null; this.traffic = false; return changed; }   // (the rasters stay: the lobule comes back from the field frame whole)
+    // (the stain and its tile still step while the lobule is dissolved: the field's tile crosses to a new stain by the strands this reads, as it must on a Next from Reticulin to Trichrome)
+    if (gone && shown) { this.inkLens = null; this.traffic = false; return this.stepMarks(true) || changed; }
     if (this.awayTimer) { clock.cancel(this.awayTimer); this.awayTimer = null; }
     const look = f.look, c = f.cur;
     // The tiles are built for the state the model ASKS for, once, in small steps across frames, and eased between the two builds on the CPU (no rebuild per eased step: 388 cells a step, a stall each on a phone).
