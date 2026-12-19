@@ -28,7 +28,8 @@ export const fieldKey = (s: FieldState, look: LookId, stain: StainKind | boolean
 export const isNodular = (s: FieldState): boolean => !!s.nrh || s.su > 0;
 /** The scar the nodular field's second tile is painted at, and the patient's scar (`su`) at which it shows whole: the page blends the two tiles by the patient's own scar, so a state change repaints nothing. */
 export const NOD_SCAR = 0.6, NOD_FULL = 0.45;
-export const nodKey = (look: LookId, stain: StainKind | boolean | null, scar: 0 | 1): string => `${look}|nod${scar}${stainOf(stain) ? `|${stainSuffix(stainOf(stain))}` : ''}`;
+export const nodKey = (look: LookId, stain: StainKind | boolean | null, scar: 0 | 1): string =>
+  `${look}|nod${scar}${stainOf(stain) ? `|${stainSuffix(stainOf(stain))}` : ''}`;
 export const stainOf = (s: StainKind | boolean | null): StainKind | null => (s === true ? 'trichrome' : s === false ? null : s);
 
 /** The tile is painted and then read back (getImageData, for the blur): a canvas that is read back is kept in main memory.
