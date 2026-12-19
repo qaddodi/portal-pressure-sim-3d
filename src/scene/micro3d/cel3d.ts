@@ -209,10 +209,10 @@ ${SHAPE_VS_APPLY}
 #ifdef SHAPE
   // (the blood in the inlet is the portal venule's: the share of the wall melted into the blood takes its colour, and the trough its colour over the lumen's own)
 #ifdef LUMEN
-  vC += (uInletLumen - uLumen) * (lum * shapeW);
+  vC += (uInletLumen - uLumen) * (lum * shapeC);
 #endif
 #ifdef INLET_TINT
-  vC *= mix(vec3(1.0), uInletTint, shapeW);
+  vC *= mix(vec3(1.0), uInletTint, shapeC);
 #endif
 #endif
 #ifdef USE_INSTANCING_COLOR

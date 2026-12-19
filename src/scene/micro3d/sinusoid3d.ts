@@ -18,7 +18,7 @@ import { BufferAttribute, Color, DataTexture, Float32BufferAttribute, Group, Mat
 import type { CelShared } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
 import type { SinusoidView } from '../sinusoid/view.ts';
-import { FUNNEL, INLET, inletOn, venuleShare } from '../sinusoid/inlet.ts';
+import { BLEND, INLET, blendShare, inletOn, venuleShare } from '../sinusoid/inlet.ts';
 import { U } from '../sinusoid/view.ts';
 import { SIN_REL } from '../lobule/frames.ts';
 import { HCT_HEALTHY } from '../lobule/model.ts';
@@ -54,8 +54,8 @@ export const REACH = 200;
 /** The venule's wall (its media, in Disse's place: sinusoid/inlet.ts): its cut face's height at its edges and its rise to the middle (µm, the lining's cut is at 0),
  *  and how far under Disse's floor it lies where the vessel is sinusoid. */
 const MEDIA = { edge: -0.06, rise: 0.42, sunk: -1.45, rows: 12 } as const;
-/** How far upstream of the junction (µm) the wall stands whole and carries its texture. */
-const FUNNEL_WHOLE = FUNNEL + 1;
+/** Where (µm) the wall, blended in from Disse (inlet.ts BLEND), stands whole and carries its texture. */
+const WHOLE_FROM = BLEND.from - BLEND.run * 0.8;
 /** The traffic runs this far each way (µm): past the ends' blur, short of the scene's ends, so its density stays 2D's. */
 export const TRAFFIC_REACH = 150;
 /** How many more sinusoids (each with its plate) lie beyond the main plates, each way, as 2D repeats them outward: two, so panning to the edge never shows an empty page (Mohammad, 20 Nov 2026: "one more
@@ -574,7 +574,7 @@ export class Sinusoid3D {
         if (n >= this.villi.capacity) break;
         // (each villus starts VILLUS_ROOT inside the cell, just under its top face, so the cell covers its root and the villus covers the cell's line there: cell and villi read as one shape with one
         //  outline round them all, Mohammad 20 Nov 2026: "the microvilli need a black outline so they look connected to the hepatocyte")
-        const vs = venuleShare(x, S);   // (none in the venule's wall: Disse ends where it begins, inlet.ts)
+        const vs = blendShare(x, S);   // (none in the venule's wall: they shorten as Disse blends into it, inlet.ts)
         if (vs > 0.97) continue;
         const L = len * (1 - vs) + VILLUS_ROOT, yd = s * (g.hepIn(x) + VILLUS_ROOT - L * 0.5);
         const wave = VILLUS_SWAY * Math.sin(t * (Math.PI * 2 / 9) + x * 0.83 + s * 1.7);
@@ -965,7 +965,7 @@ export class Sinusoid3D {
         if (n >= this.fibres.capacity) break;
         const k = (row + 0.5) / 3, h = hash(x * 3 + row * 17 + (s > 0 ? 5 : 0));
         const xc = x + 3.5 * h, yd = s * lerp(g.wallIn(xc) + 0.5, g.hepIn(xc) - 0.5, k);
-        const th = (0.16 + 0.22 * col) * (1 - venuleShare(xc, S));
+        const th = (0.16 + 0.22 * col) * (1 - blendShare(xc, S));
         placeAt(this.m4, xc, Y(yd), Z.disse + 0.25 + 0.15 * row, 5 + 3 * h, th, th, 0.08 * (h - 0.5));
         if (h < col * 1.3 && th > 0.01) this.fibres.setAt(n++, this.m4);
       }
@@ -1028,7 +1028,7 @@ export class Sinusoid3D {
       if (k !== 0 || a < 0.02) continue;
       const yd = yd0, h = g.halfW(x), ay = Math.abs(yd);
       // (the lumen is one vessel through the inlet: a bead in it rides the same trough everywhere; one in Disse goes as Disse ends in the venule's wall)
-      const fit = ay < h ? 1 : 1 - venuleShare(x, f.cur);
+      const fit = ay < h ? 1 : 1 - blendShare(x, f.cur);
       if (fit < 0.02) continue;
       let z: number;
       if (ay < h) { const t = ay / h; z = -h * Z.trough * Math.sqrt(Math.max(0, 1 - t * t)) * (0.35 + 0.25 * hash(i * 0.37)); }
@@ -1147,7 +1147,7 @@ export class Sinusoid3D {
     for (let x = -REACH; x < -60; x += 1) xs.push(x);
     for (let x = -60; x < INLET.xJ; x += 0.5) xs.push(x);
     xs.push(INLET.xJ);
-    const R = MEDIA.rows, k = (x: number) => venuleShare(x, S);
+    const R = MEDIA.rows, k = (x: number) => blendShare(x, S);
     const yAt = (x: number, t: number) => lerp(g.wallIn(x) - 0.12, g.hepIn(x) + 0.35, t);
     const top = (t: number) => MEDIA.edge + MEDIA.rise * Math.sin(Math.PI * clamp(t, 0, 1)) ** 0.6;
     const zAt = (x: number, t: number) => lerp(MEDIA.sunk, top(t), k(x));
@@ -1173,7 +1173,7 @@ export class Sinusoid3D {
         if (sd > 0) wall.quad(a, a + 1, a + W + 1, a + W); else wall.quad(a, a + W, a + W + 1, a + 1);
       }
       // (its texture where it stands whole: smooth-muscle nuclei as short dark dashes in its inner half, a few fine fibre lines along its outer half, each laid on its cut face)
-      const END = INLET.xJ - FUNNEL_WHOLE;
+      const END = WHOLE_FROM;
       for (let x0 = -REACH + 8; x0 < END; x0 += 8) {
         const xc = x0 + 3 * hash(x0 * 0.91 + sd * 3), len = 2.2, t = 0.2 + 0.3 * hash(x0 * 1.7 + sd);
         if (xc + len > END) continue;

@@ -23,6 +23,9 @@ const smooth01 = (t: number): number => { const u = clamp(t, 0, 1); return u * u
 
 /** How much of the vessel at `x` is venule (0 at the junction and in the sinusoid, 1 upstream of the funnel), times how much the inlet shows. */
 export const venuleShare = (x: number, S: Pick<InletState, 'inl'>): number => clamp(S.inl, 0, 1) * smooth01((INLET.xJ - x) / FUNNEL);
+/** The wall's tissue and the blood's colour blend from the sinusoid's to the venule's over `run` µm upstream of `from`, across the throat: no edge anywhere (19 Dec). */
+export const BLEND = { from: INLET.xJ + 4, run: 22 } as const;
+export const blendShare = (x: number, S: Pick<InletState, 'inl'>): number => clamp(S.inl, 0, 1) * smooth01((BLEND.from - x) / BLEND.run);
 /** The narrowing's profile at `x` (1 over the stenosis, 0 away from it). */
 export const stenosisAt = (x: number): number => Math.exp(-(((x - INLET.xN) / INLET.w) ** 4));
 /** The lumen at the narrowing as drawn (a share of `patent`). */

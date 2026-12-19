@@ -8,7 +8,7 @@
 // the collagen ease: they ease, as everything does. tests/sinusoid-shape.test.ts holds the shader's move to a full rebuild at the same state.
 import { Color, Vector3, Vector4 } from 'three';
 import { UM } from '../sinusoid/layout.ts';
-import { FUNNEL, INLET, RN_MIN } from '../sinusoid/inlet.ts';
+import { BLEND, FUNNEL, INLET, RN_MIN } from '../sinusoid/inlet.ts';
 
 /** The state the shapes are built at: the host's REST (sinusoid/view.ts): lumen 1, pinch 0, collagen 0. */
 export const REST_SHAPE = { lum: 1, pinch: 0, col: 0 } as const;
@@ -61,7 +61,7 @@ uniform vec4 uInlet;
 #endif
 `;
 export const SHAPE_VS_APPLY = /* glsl */ `
-  float shapeW = 0.0;
+  float shapeW = 0.0, shapeC = 0.0;
 #ifdef SHAPE
   {
 #ifdef SHAPE_AX
@@ -75,6 +75,8 @@ export const SHAPE_VS_APPLY = /* glsl */ `
     // (the inlet, sinusoid/inlet.ts inletGeom: upstream of the junction the lumen becomes the venule's and Disse takes up the difference, so the plates stay)
     float ku = clamp((${INLET.xJ.toFixed(2)} - sx) / ${FUNNEL.toFixed(1)}, 0.0, 1.0), un = (sx - ${INLET.xN.toFixed(1)}) / ${INLET.w.toFixed(2)};
     shapeW = clamp(uInlet.x, 0.0, 1.0) * ku * ku * (3.0 - 2.0 * ku);
+    float kc = clamp((${BLEND.from.toFixed(2)} - sx) / ${BLEND.run.toFixed(1)}, 0.0, 1.0);   // (the colour's long blend, inlet.ts blendShare)
+    shapeC = clamp(uInlet.x, 0.0, 1.0) * kc * kc * (3.0 - 2.0 * kc);
     float rv = ${INLET.patent.toFixed(2)} * (1.0 - (1.0 - clamp(uInlet.y, ${RN_MIN.toFixed(2)}, 1.0)) * exp(-(un * un) * (un * un))) - ${UM.lum.toFixed(1)};
     float sdhIn = mix(sdh, rv, shapeW);
     sdd += sdh - sdhIn; sdh = sdhIn;
