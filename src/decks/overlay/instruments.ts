@@ -92,7 +92,6 @@ export const KEEP_TILES: Readonly<Record<string, string>> = {
   'cause-treated/year2-lobule': 'the thinner septa in the lobule are the picture; the plane follows on the next slide',
   'lobule/cirr-stain': 'the stained septa in the lobule are the picture; the HVPG beside them is the one number they track',
   'lobule/sos-stain': 'the blue collar round the central vein is the picture; the HVPG says the wedge sees it',
-  'ncph/psvd-sinusoid': 'the sinusoid is the picture; the portal vein and the HVPG say why the catheter reads downstream of the block',
   'ncph/psvd-stain': 'the stain with no septa is the picture; the HVPG and LSM say what that absence means',
   'varices/eso': 'the route is anatomy (left gastric vein to the azygos), labelled on the figure; the flows card names no left gastric or azygos route',
 };
