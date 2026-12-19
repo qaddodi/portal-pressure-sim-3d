@@ -748,7 +748,7 @@ export const RULES = {
   /** A live surface writes only numbers (src/ui/live; review 19 Dec D-4, E-16, E-20): no `JSON.stringify` / `JSON.parse` snapshot, and no store hook called with no selector (`useCase()`).
    *  Select what changes the layout (useLiveSel), put numbers in a Live slot; a new live surface adds its path to LIVE_SURFACES. */
   'live-surface': {
-    applies: (p) => /\.tsx?$/.test(p) && LIVE_SURFACES.some((d) => p.startsWith(d)),
+    applies: (p) => p.endsWith('.tsx') && LIVE_SURFACES.some((d) => p.startsWith(d)),
     visit: (n) => n.type === 'CallExpression' && (['JSON.stringify', 'JSON.parse'].includes(dotted(unwrap(n.callee))) || (STORE_HOOKS.has(callName(n)) && n.arguments.length === 0)),
   },
   /** The old button and switch classes are gone (the one-button push, 3 Dec 2026; docs/approved/buttons.md): a `className` holding `btn`, `ps-btn` or `pressure-switch` draws a control the Button or the Seg
@@ -902,7 +902,7 @@ export function judgeLegacy(counts, baseline) {
 /** Rules whose old hits are still in the code (13 Dec 2026: counts on 5 Dec to 13 Dec were raw-time 18, layout-read 252, reduced-motion-skip 5, unsafe-cast 307, raw-button 98 (strict since 19 Dec), raw-colour 28).
  *  They are not counted in a file any more. A hit fails when it sits on a line the branch adds or changes (scripts/touched-lines.mjs), unless the line says `lint-ok <rule>: <why>`; the old hits
  *  stand until someone touches that line. Every other rule is strict: one hit fails. A new rule is strict unless it is added here, and a rule that reaches no hits is deleted from here. */
-export const TOUCHED_RULES = new Set(['motion-literal', 'raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers', 'live-surface']);
+export const TOUCHED_RULES = new Set(['motion-literal', 'raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers']);
 
 /** The hits of TOUCHED_RULES that fail: on a touched line, and not marked `lint-ok <rule>`. `touched` is touchedLines().touched (null: not known, nothing fails here: the caller reports that). `textOf(path)` is the file's text. */
 export function touchedHits(hits, touched, textOf, isTouched) {

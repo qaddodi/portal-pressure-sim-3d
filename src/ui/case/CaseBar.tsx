@@ -4,7 +4,7 @@
 // the bar flush on the tab row as one dock. The playhead and the played rail are two layers written by transform on the
 // one clock, from one fraction (case/played.ts) (History's strip does the same), so the days running never rebuild the chart.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { Feed } from '../live/live.ts';
+import { caseFeed } from './feed.ts';
 import { Live, LiveRoot, useLiveStore } from '../live/live.tsx';
 import { Chart } from '../charts/Chart.tsx';
 import { clock, DOM } from '../../clock/frame.ts';
@@ -119,7 +119,6 @@ function CaseStrip({ cv, at, dragDay, h, names, onDrag, onBuilt }: { cv: CaseVie
   );
 }
 
-const caseFeed: Feed = (cb) => useCase.subscribe(() => cb());
 interface Said { day: string; small: string }
 
 /** The day and where the case is: two slots on the case's own store, written as the days run (19 Dec review E-20); the bar around them does not render for a day. */
