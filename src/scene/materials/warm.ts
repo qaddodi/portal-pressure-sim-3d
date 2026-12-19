@@ -663,6 +663,11 @@ export function stepUpload(up: { step(maxBytes?: number): boolean; sentBytes?: n
   return true;
 }
 
+/** The share of a picture the person is waiting for (a tapped stain, the figure at rest): no byte share, a longer slice of page time. The gaps after the frames that sent judge the GPU's rate for
+ *  figure frames that are moving; here nothing else moves, and the pictures' 4.4 s from ready to fade at iPhone ?perf 229357a9 (Reticulin) was that share held at its floor. */
+export const RUSH_FRAME_MS = 14;
+export const rushPace: Pick<UploadPace, 'left' | 'spend' | 'rest'> = { left: Number.MAX_SAFE_INTEGER, spend: () => undefined, rest: () => undefined };
+
 // ---- a picture held as bytes, and its texture -----------------------------------------------------------------------------------------------------------------------------------------
 // A picture held as BYTES and the texture it goes to the GPU in. Every picture a worker paints for the page comes as bytes (lobule/mip-chain.ts PicturePixels: its rows in the GPU's order,
 // premultiplied when asked, with its lower levels made in the worker), never as a bitmap: bytes go to the GPU in bands under the frame's share (materials/warm.ts sendAhead, stepUpload,

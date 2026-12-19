@@ -41,7 +41,7 @@ import { stainGoal, stainSuffix, stepStainState, stainWeights, mixByStain, hnePa
 import { LOBULE_PALETTES } from '../lobule/tones.ts';
 import { cordToneInto } from '../lobule/from2d/lobule-look.generated.js';
 import { useTokens } from '../lobule/from2d/lobule-paint.generated.js';
-import { PlateClient, type PlateExtra } from '../lobule/plate-client.ts';
+import { PlateClient, type PlateExtra, type PlatePic } from '../lobule/plate-client.ts';
 import { StainAhead, type AheadEntry, aheadBase, aheadCap, aheadKey, stainsAhead } from '../lobule/stain-ahead.ts';
 import { nextPlate, onNextPlate, type NextPlate } from '../lobule/next-plate.ts';
 import { beginSwitch, markSwitch, noteAhead, noteDropped, whySwitch } from '../lobule/stain-timing.ts';
@@ -70,7 +70,7 @@ import { buildBile } from '../lobule/bile.ts';
 import { endTaper, lymphCover, type Cover } from '../lobule/lymph.ts';
 import { COPY_W, MICRO_DPR, MeshBuilder, MicroPart, Pacer, meshWork, type P2, type RGB, type RetUniforms, ellipsoid, microMaterials, pillow, retUniforms, tube } from './cel3d.ts';
 import { joinsMode } from '../vessels/skin/joins-mode.ts';
-import { bytesTexture, hasBytes, layIn, roomOf, sendAhead, stepUpload, type Pic, type TextureUploader } from '../materials/warm.ts';
+import { RUSH_FRAME_MS, bytesTexture, hasBytes, layIn, roomOf, rushPace, sendAhead, stepUpload, type Pic, type TextureUploader } from '../materials/warm.ts';
 import { bileWeldCourses, bloodWeldCourses, trimmedInside } from '../lobule/weld-courses.ts';
 import { planWeldsInWorker, requestBakedWelds, watchWelds, type WeldRequest } from '../lobule/weld-client.ts';
 import { HA_K, BD_K } from '../lobule/weld-bend.ts';
@@ -197,6 +197,8 @@ let aheadAfterMs = 300;
 let atOnce = false;
 /** Lands the Lobule's paced steps at once (true) or a frame's share at a time (false, the page's own way). */
 export const setLobuleAtOnce = (on: boolean): void => { atOnce = on; };
+/** A plate key without its stain suffix: two keys alike but for it are a stain switch. */
+const bareKey = (k: string): string => k.replace(/\|s[thr]$/, '').replace(/[thr]$/, '');
 /** The wait between one stain painted ahead and the next. */
 const AHEAD_GAP_MS = 50;
 /** Sets the rest before painting ahead (the tests ask for a short one). */
@@ -1265,7 +1267,8 @@ export class Lobule3D {
       return;
     }
     if (kept) { kept.bmp.close(); kept.strands?.close(); }
-    this.plates.ask({ look, s: quant(s), zones, stain, strands, strandStain: strandWant, skip: 2, cvR: DISC_R.cv, times, lines, levels: true }, (bmp, extra?: PlateExtra) => {
+    const ask = { look, s: quant(s), zones, stain, strands, strandStain: strandWant, skip: 2, cvR: DISC_R.cv, times, lines, levels: true };
+    const answer = (bmp: PlatePic | null, extra?: PlateExtra): void => {
       if (extra?.lines) this.installLines(extra.lines);
       const first = !this.plateWas;
       // (no worker after all: the next step paints here)
@@ -1276,7 +1279,14 @@ export class Lobule3D {
       this.plateReady = { key, bmp, look, strands: extra?.strands ?? null, strandStain: strandWant, tissue: { s: quant(s), zones, stain }, times: extra?.strandTimes ?? null };
       this.crossT = 0;
       if (first) this.onPlateIn?.();
+    };
+    // (the stain asked for is the one the worker is painting ahead right now: that painting is the answer, not a second one behind it; its strands, when the plate needs none, are let go)
+    const adopted = !times && !lines && this.plates.adopt(ask, (bmp, extra) => {
+      if (!strands) extra?.strands?.close();
+      answer(bmp, strands || !extra ? extra : { ...extra, strands: undefined });
     });
+    if (adopted) this.aheadNow = null;
+    else this.plates.ask(ask, answer);
   }
   /** Asks for the next stain to be painted ahead a moment after the Lobule is at rest (a timer holds no frames); each answer asks for the one after. */
   private scheduleAhead(delayMs?: number): void {
@@ -1398,7 +1408,9 @@ export class Lobule3D {
           //  parks, they were not sent by the first visit, and that first Lobule frame sent all of them whole: 59 ms on a Mac, Mac ?perf at a6b0d498, frame #551)
           if (away) this.sendAway(ahead);
         }
-        if (rd.tex.up) { if (stepUpload(rd.tex.up)) return true; rd.tex.up = null; }
+        // (a tapped stain waits on its pictures with nothing else moving: they go up at the page's pace for a frame, not the figure frames' share of bytes)
+        const waited = rd.key !== this.marksKey && bareKey(rd.key) === bareKey(this.marksKey);
+        if (rd.tex.up) { if (waited ? stepUpload(rd.tex.up, undefined, RUSH_FRAME_MS, rushPace) : stepUpload(rd.tex.up)) return true; rd.tex.up = null; }
         if (rd.tex.times) { this.strTimes = rd.tex.times; rd.tex.times = null; this.syncColl(); }
         const t = this.texSpare = rd.tex.plate;
         this.marksMat.uniforms.mapB!.value = t; this.crossing = true;
@@ -1412,8 +1424,7 @@ export class Lobule3D {
         this.syncColl();
       }
       // (a plate that only changes the stain crosses over the stain's own time, so the tissue goes with the cells and the collagen)
-      const bare = (k: string): string => k.replace(/\|s[thr]$/, '').replace(/[thr]$/, '');
-      const stainOnly = rd.key !== this.marksKey && bare(rd.key) === bare(this.marksKey), ms = stainOnly ? TRI_EASE_MS : PLATE_CROSS_MS;
+      const stainOnly = rd.key !== this.marksKey && bareKey(rd.key) === bareKey(this.marksKey), ms = stainOnly ? TRI_EASE_MS : PLATE_CROSS_MS;
       // (the first plate laid in the priming, the Lobule not drawn: at once, as the page's own first painting always was)
       this.crossT = unseen || atOnce || (this.marksKey === '' && !this.group.visible) ? 1 : Math.min(1, this.crossT + dt / ms);
       // (a plate that only changes the stain crosses on the stain's own curve, the pill's; any other plate on its smoothstep)
