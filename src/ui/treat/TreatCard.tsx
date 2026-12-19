@@ -304,7 +304,7 @@ export function TreatCard() {
               return (
                 <Control key={x.id} type="button" className="order-btn" data-audit-select="" data-on={on ? '' : undefined}
                   title={`${x.long}: ${x.sub}`} aria-label={on ? `${x.long}, in place` : x.long} onClick={() => x.run(appEnv)}>
-                  <I n={x.icon} className="ac-ic" /><span className="ob-t">{x.label}</span>
+                  <span className="ob-t">{x.label}</span>
                   <Fade on={on} className="ob-on" aria-hidden="true"><I n="check" /></Fade>
                 </Control>
               );

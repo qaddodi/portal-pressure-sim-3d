@@ -173,7 +173,8 @@ html.thumb-ui .app .stage-credit[data-note] { opacity: 0; pointer-events: none; 
 .app .vdock:not(.mini) > .nb-views.nb-stain > [data-fade="off"] { transform: translateY(8px); transition: opacity var(--d-surface) var(--ease-move), transform var(--d-surface) var(--ease-move), visibility var(--d-surface) linear, display var(--d-surface) allow-discrete !important; }
 @starting-style { .app .vdock:not(.mini) > .nb-views.nb-stain > [data-fade="on"] { transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .app .vdock:not(.mini) > .nb-views.nb-stain > [data-fade] { transform: none; transition-duration: var(--d-small) !important; } }
-.nb-views.nb-stain:has(> #stainSeg[data-fade="off"]) { pointer-events: none; }
+/* (a mark, not `:has(> #stainSeg[data-fade="off"])`: a :has() on data-fade is asked after every fade in the page, lint wide-has) */
+.nb-views.nb-stain[data-off] { pointer-events: none; }
 .nb-views.nb-stain #stainSeg button { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px 0 6px; }
 .ns-drop { --tile: 18px; flex: none; width: var(--tile); height: var(--tile); }
 .ns-drop svg { display: block; width: 100%; height: 100%; }

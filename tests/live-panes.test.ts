@@ -137,6 +137,25 @@ test('the Compare table and the case bar follow the same rule: a tick that moves
     const b1 = bar(5), b2 = bar(17);
     assert.match(b1, /cb-when/); assert.notEqual(digits(b1), digits(b2), 'the day it says follows the days');
     assert.equal(skeleton(b1), skeleton(b2), 'a day running changes only the bar\'s words');
+    // the card on the way: the days left count down in the same card; a note that passes is a new row
+    const { TravelCard } = await server.ssrLoadModule('/src/ui/case/StopCard.tsx');
+    const cv = { v: { chapters: [{ from: 0, label: 'Early' }] }, notes: [{ day: 30, title: 'Fluid' }] };
+    const travel = (day: number) => { useCase.setState({ phase: 'travel', id: 'x', stops, at: 0, to: 2, day, paused: false }); return renderToString(createElement(TravelCard, { cv, on: true, sheet: false, phone: false })); };
+    const c1 = travel(10), c2 = travel(20), c3 = travel(35);
+    assert.notEqual(digits(c1), digits(c2), 'the days left follow the days');
+    assert.equal(skeleton(c1), skeleton(c2), 'a day running changes only the card\'s words');
+    assert.notEqual(skeleton(c2), skeleton(c3), 'a note that passes is a new row');
+    // the comparison line and the beat card's header: the printed numbers are slots, the labels are the layout
+    const { CompareLine } = await server.ssrLoadModule('/src/ui/tests/CompareLine.tsx');
+    const line = (n: number) => { eng.latest.frame = { metrics: m(n), P, params: {}, running: true }; return renderToString(createElement(CompareLine, { active: true })); };
+    const l1 = line(1), l2 = line(3);
+    assert.match(l1, /Since the start/); assert.notEqual(digits(l1), digits(l2), 'the line follows the model');
+    assert.equal(skeleton(l1), skeleton(l2), 'a frame that moves only numbers leaves the line as it was');
+    const { BeatCard } = await server.ssrLoadModule('/src/ui/tests/slide/BeatCard.tsx');
+    const beat = (n: number) => { eng.latest.frame = { metrics: m(n), P, params: {}, running: true }; return renderToString(createElement(BeatCard, { fp: null })); };
+    const h1 = beat(1), h2 = beat(3);
+    assert.match(h1, /class="pt-num"/); assert.notEqual(digits(h1), digits(h2), 'the header follows the model');
+    assert.equal(skeleton(h1), skeleton(h2), 'a frame that moves only numbers leaves the header as it was');
   });
 });
 

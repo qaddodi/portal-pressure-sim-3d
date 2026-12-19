@@ -54,7 +54,8 @@ test('every look: ink on the accent and danger fills, text on the card and groun
 test('Light\'s deepened amber still reads as amber beside its red (hue, not lightness: both are mid-dark)', () => {
   const caution = hue(LOOKS.light.caution), danger = hue(LOOKS.light.danger);
   assert.ok(caution > 30 && caution < 50, `amber hue ${Math.round(caution)}`);
-  assert.ok(caution - danger >= 25, `amber ${Math.round(caution)} vs red ${Math.round(danger)}`);
+  const apart = Math.abs(((caution - danger + 540) % 360) - 180);
+  assert.ok(apart >= 25, `amber ${Math.round(caution)} vs red ${Math.round(danger)}: ${Math.round(apart)} apart round the wheel (the deeper red sits at 354, past the wrap)`);
   assert.equal(LOOKS.light.caution.toUpperCase(), '#8F6208');
 });
 
@@ -91,4 +92,28 @@ test('every look token a 3D rule reads without a fallback is defined in all five
     }
   }
   assert.deepEqual([...bad].sort(), []);
+});
+
+// 19 Dec review G-1 (his pick, "all three"): the status colours are told apart without red-green vision. Machado 2009 at full strength, CIE76 in Lab; amber against red on Light and Soft was 5.7 and 6.3 before the red was deepened.
+const MACHADO: Record<string, number[][]> = {
+  deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+  protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+};
+const toLin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const labOf = (hex: string, vision: string): number[] => {
+  const n = parseInt(hex.slice(1), 16), l = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => toLin(v / 255));
+  const m = MACHADO[vision], c = m ? m.map((r) => Math.min(1, Math.max(0, r[0]! * l[0]! + r[1]! * l[1]! + r[2]! * l[2]!))) : l;
+  const x = (0.4124 * c[0]! + 0.3576 * c[1]! + 0.1805 * c[2]!) / 0.95047, y = 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!, z = (0.0193 * c[0]! + 0.1192 * c[1]! + 0.9505 * c[2]!) / 1.08883;
+  const f = (t: number) => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116);
+  return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+};
+const dE76 = (a: string, b: string, vision: string) => { const p = labOf(a, vision), q = labOf(b, vision); return Math.hypot(p[0]! - q[0]!, p[1]! - q[1]!, p[2]! - q[2]!); };
+test('the status colours stay apart for deutan and protan vision on Light and Soft: amber against red by 15 or more, green against red by 15 or more', () => {
+  for (const id of ['light', 'soft'] as const) {
+    const k = LOOKS[id];
+    for (const v of ['deutan', 'protan']) {
+      assert.ok(dE76(k.caution, k.danger, v) >= 15, `${id} ${v}: amber against red ${dE76(k.caution, k.danger, v).toFixed(1)}`);
+      assert.ok(dE76(k.ok, k.danger, v) >= 15, `${id} ${v}: green against red ${dE76(k.ok, k.danger, v).toFixed(1)}`);
+    }
+  }
 });

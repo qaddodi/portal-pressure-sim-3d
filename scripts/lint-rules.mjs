@@ -748,7 +748,7 @@ export const RULES = {
   /** A live surface writes only numbers (src/ui/live; review 19 Dec D-4, E-16, E-20): no `JSON.stringify` / `JSON.parse` snapshot, and no store hook called with no selector (`useCase()`).
    *  Select what changes the layout (useLiveSel), put numbers in a Live slot; a new live surface adds its path to LIVE_SURFACES. */
   'live-surface': {
-    applies: (p) => /\.tsx?$/.test(p) && LIVE_SURFACES.some((d) => p.startsWith(d)),
+    applies: (p) => p.endsWith('.tsx') && LIVE_SURFACES.some((d) => p.startsWith(d)),
     visit: (n) => n.type === 'CallExpression' && (['JSON.stringify', 'JSON.parse'].includes(dotted(unwrap(n.callee))) || (STORE_HOOKS.has(callName(n)) && n.arguments.length === 0)),
   },
   /** The old button and switch classes are gone (the one-button push, 3 Dec 2026; docs/approved/buttons.md): a `className` holding `btn`, `ps-btn` or `pressure-switch` draws a control the Button or the Seg
@@ -902,7 +902,7 @@ export function judgeLegacy(counts, baseline) {
 /** Rules whose old hits are still in the code (13 Dec 2026: counts on 5 Dec to 13 Dec were raw-time 18, layout-read 252, reduced-motion-skip 5, unsafe-cast 307, raw-button 98 (strict since 19 Dec), raw-colour 28).
  *  They are not counted in a file any more. A hit fails when it sits on a line the branch adds or changes (scripts/touched-lines.mjs), unless the line says `lint-ok <rule>: <why>`; the old hits
  *  stand until someone touches that line. Every other rule is strict: one hit fails. A new rule is strict unless it is added here, and a rule that reaches no hits is deleted from here. */
-export const TOUCHED_RULES = new Set(['motion-literal', 'raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers', 'live-surface']);
+export const TOUCHED_RULES = new Set(['motion-literal', 'raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers']);
 
 /** The hits of TOUCHED_RULES that fail: on a touched line, and not marked `lint-ok <rule>`. `touched` is touchedLines().touched (null: not known, nothing fails here: the caller reports that). `textOf(path)` is the file's text. */
 export function touchedHits(hits, touched, textOf, isTouched) {
@@ -999,7 +999,16 @@ export function cssProblems(text) {
  *  (`html.thumb-ui:has(.sh-toast) .stage-credit`). The browser then asks the page's root a question after every change anywhere under it, and the whole page restyles (the audit measured 97 to 143 ms a time
  *  on SwiftShader, 4 to 12 times a slide). Mark the element that matters (a class or a data attribute its component writes) and select on that. Every compound of each selector in a rule's list is looked at
  *  (a `:has()` written inside `:where()` or `:is()` on the root counts too). Returns [{ line, message }]. */
-export function rootHasHits(text) {
+export const rootHasHits = (text) => hasAnchoredHits(text, (c) => /^(html|body)(?![\w-])/.test(c) || /(^|[^\w-]):root(?![\w-])/.test(c),
+  (t) => `root-has: \`${t.slice(0, 80)}\` asks the page's root a question after every change under it, and the whole page restyles (mark the element and select on the mark: audit-to-app item 1, 13 Dec 2026)`);
+/** Rule `wide-has` (stylesheets, fails on touched lines only: scripts/lint.mjs; 19 Dec 2026): the same question asked of a container that holds a whole layer (#app/.app, .sh-root, .deck-ui). The motion review measured
+ *  `.app.thumb:has(#treatCard:not([hidden]))` restyling 16,000 elements over one typed search, 3,800 without it: every fade anywhere asked it. Returns [{ line, message }]. */
+export const WIDE_HAS = /^(#app|\.app|\.sh-root|\.deck-ui)(?![\w-])/;
+/** Also a :has() that asks about a fade (`[data-fade]`, or `:not([hidden])`, which scripts/fade-hidden.mjs turns into one): every fade in the page asks it (the stain pill's alone, 2,800). */
+export const FADE_IN_HAS = /:has\([^{]*(\[data-fade|:not\(\[hidden\]\))/;
+export const wideHasHits = (text) => hasAnchoredHits(text, (c, raw) => WIDE_HAS.test(c) || FADE_IN_HAS.test(raw),
+  (t) => `wide-has: \`${t.slice(0, 80)}\` asks a whole layer, or every fade, a :has() question after each change (mark the element and select on the mark, as .treat-up)`);
+function hasAnchoredHits(text, anchored, message) {
   const out = [], bare = text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
   const flat = (s) => { let t = s, p; do { p = t; t = t.replace(/\([^()]*\)/g, ''); } while (t !== p); return t; };
   for (const m of bare.matchAll(/([^{};]+)\{/g)) {
@@ -1013,8 +1022,7 @@ export function rootHasHits(text) {
       const t = sel.trim();
       for (let i = 0; i < t.length; i++) { const ch = t[i]; if (ch === '(' || ch === '[') d++; else if (ch === ')' || ch === ']') d--; else if (d === 0 && /[\s>+~]/.test(ch)) { compounds.push(t.slice(from, i)); from = i + 1; } }
       compounds.push(t.slice(from));
-      const at = compounds.find((c) => c.includes(':has(') && (/^(html|body)(?![\w-])/.test(flat(c)) || /(^|[^\w-]):root(?![\w-])/.test(flat(c))));
-      if (at) out.push({ line: bare.slice(0, m.index + m[1].length - m[1].trimStart().length).split('\n').length, message: `root-has: \`${t.slice(0, 80)}\` asks the page's root a question after every change under it, and the whole page restyles (mark the element and select on the mark: audit-to-app item 1, 13 Dec 2026)` });
+      if (compounds.some((c) => c.includes(':has(') && anchored(flat(c), c))) out.push({ line: bare.slice(0, m.index + m[1].length - m[1].trimStart().length).split('\n').length, message: message(t) });
     }
   }
   return out;

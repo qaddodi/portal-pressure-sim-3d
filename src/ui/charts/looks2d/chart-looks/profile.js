@@ -24,7 +24,7 @@ export const PROFILE = {
   'prof.zone.pre': { base: { fill: tok('chart-pre-band') } },
   'prof.zone.post': { base: { fill: tok('chart-post-band') } },
   // 7120-7121 .ppf-zone text (its size is the piece's own, and its letter-spacing .06em, 0 when tight, as attributes)
-  'prof.zone.text': { base: { weight: 600, fill: tok('text-3') } },
+  'prof.zone.text': { base: { weight: 600, fill: tok('text-2') } },
   // 7123, 7126, 2276-2277 .ppf-hl: the healthy line
   'prof.hl': {
     base: { fill: 'none', stroke: tok('text-3'), dash: [4, 5], width: 1.75, cap: 'round' },

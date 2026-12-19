@@ -94,7 +94,7 @@ const DOPPLER_DATA: CopiedDeck = {
     "Q flow · v̄ mean velocity · A cross-sectional area of the vein"
    ],
    "line": "The spectral display plots velocity over time. Portal flow runs toward the liver and, with the usual probe position, toward the transducer, so the "
-     + "waveform lies above the baseline, at {>=15 cm/s}.",
+     + "waveform lies above the baseline, at {fact:velocity.ge-16-cms|pill}.",
    "notes": "The transducer insonates the vein and measures the Doppler frequency shift of echoes from moving red cells. The display shows direction relative to "
      + "the transducer: flow toward it is plotted above the baseline (orange-red on the color map). Whether that means blood is moving toward the liver "
      + "depends on how the probe is oriented relative to the vessel, so check the velocity scale and whether the tracing is inverted before reading direction. "
@@ -102,7 +102,7 @@ const DOPPLER_DATA: CopiedDeck = {
      + "about {pvFlow}. The angle of insonation should be <60°, or the velocity is inaccurate.",
    "ask": [
     "What are the normal direction and velocity of portal flow?",
-    "Toward the liver (hepatopetal), at {fact:flow.ge-15-cms}, usually {fact:flow.range-20-to-40-cms}."
+    "Toward the liver (hepatopetal), at {fact:velocity.ge-16-cms}, usually {fact:flow.range-20-to-40-cms}."
    ]
   },
   {
@@ -250,11 +250,11 @@ const DOPPLER_DATA: CopiedDeck = {
    "title": "Read every waveform in the same order",
    "line": "Read direction first, then velocity, then shape. Normally the portal vein is hepatopetal, above the baseline, at {pvVel}, continuous with mild respiratory variation.",
    "notes": "By convention, flow above the baseline is toward the transducer. Whether that is toward the liver depends on the probe orientation and on whether the "
-     + "display is inverted. Normal portal vein velocity is {fact:velocity.ge-15-cms}, usually {fact:flow.range-20-to-40-cms}. Each case that follows is read "
+     + "display is inverted. Normal portal vein velocity is {fact:velocity.ge-16-cms}, usually {fact:flow.range-20-to-40-cms}. Each case that follows is read "
      + "the same way.",
    "ask": [
     "Describe the normal main portal vein waveform.",
-    "Above the baseline (hepatopetal), {fact:velocity.ge-15-cms}, continuous with mild respiratory variation."
+    "Above the baseline (hepatopetal), {fact:velocity.ge-16-cms}, continuous with mild respiratory variation."
    ]
   },
   {

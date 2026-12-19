@@ -248,7 +248,7 @@ export function StainPill() {
   // (the face and the choices fade, not the box: a faded whole loses its glass's blur for the fade; as the view pill's parts do, chrome-3d.css)
   const fade = fadeAttrs(stainPillOn(landed, h));
   return (
-    <div className="nb-views nb-stain" id="nbStain">
+    <div className="nb-views nb-stain" id="nbStain" data-off={fade['data-fade'] === 'off' || undefined}>
       <span className="vp-face" data-glass aria-hidden="true" {...fade} />
       <div className="seg" id="stainSeg" role="group" aria-label={UI.menus.stain[0]!.section} data-stain-pills {...fade}>
         {UI.menus.stain.map((r) => {

@@ -135,8 +135,8 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   // the slide's state changed (a what-if, a time-lapse day): the reading follows it at once, not at the next frame
   useEffect(() => { refresh(); dirty.current = true; clock.invalidate('doppler', DOM); }, [pinN]);
   // a slide's options change in place (the next slide, a compare button): the display goes back to Spectrum unless the slide names one
-  // lint-ok live-surface: a slide's options, a key that changes with the slide and never with a frame
-  const optKey = JSON.stringify(p.options ?? null);
+  // (the six options the model reads, as one word: a slide's options change with the slide and never with a frame)
+  const o = p.options, optKey = o ? [o.mode, o.calipers, o.pair, o.scale, o.baseline, o.waves].join('|') : '';
   const firstOpt = useRef(true);
   useEffect(() => {
     if (firstOpt.current) { firstOpt.current = false; return; }

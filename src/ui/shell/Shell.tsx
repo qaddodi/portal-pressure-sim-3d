@@ -45,6 +45,7 @@ import { startHistory } from '../history/bind.ts';
 import { startActions } from '../action/boot.ts';
 import { useTalkOn } from '../../state/deck.ts';
 import { useCase } from '../case/store.ts';
+import { useTreat } from '../treat/store.ts';
 import { caseBarUp, caseLift, useCaseRoom } from '../case/room.ts';
 import { boxesOf, figureRoom, panelReach, usePanelRoom } from '../surface/room.ts';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
@@ -209,6 +210,8 @@ export function Shell() {
   const lensFixed = lensPickable(useShell((s) => s.view), LENS_IDS) ? '' : ' lens-fixed';
   const sheetUp = useShell((s) => thumb && ((!!s.sheet && SHEETS_OVER_PILL.has(s.sheet)) || anyShellPanel(s)));
   const chartUp = useShell((s) => s.sheet === 'timeline');   // (the timeline chart is up: the zoom pill fades out, the chart has its own zoom)
+  // (Treat is up: a mark on .app, never `.app:has(#treatCard…)`, which restyled the whole app on every fade anywhere: lint root-has)
+  const treatUp = useTreat((s) => s.open);
   const testsCls = useTestsAppClasses();   // (dock-open, instrument-focus, tests-grad, dock-side: what the Tests card tells .app)
   const caseOn = useCase((s) => caseBarUp(s.phase)) && mode === 'free';   // (a case plays: its bar stands in the play bar's place, case.css)
   const [caseSeen, setCaseSeen] = useState(false);
@@ -219,7 +222,8 @@ export function Shell() {
       {mode === 'deck' && <KeptDeckUiSlot />}
       <div className="sh-root" data-device={device} data-bottom={thumb} data-mode={mode} style={METRICS}>
         <div ref={probe} aria-hidden="true" style={{ position: 'absolute', visibility: 'hidden', pointerEvents: 'none', paddingTop: 'var(--safe-t)', paddingRight: 'var(--safe-r)', paddingBottom: 'var(--safe-b)', paddingLeft: 'var(--safe-l)' }} />
-        <div className={`app${thumb ? ' thumb' : ''}${view === 'sinusoid' ? ' sin-focus' : ''}${lensFixed}${sheetUp ? ' menu-sheet-open' : ''}${cardOver ? ' ac-over-pill' : ''}${chartUp ? ' bt-up' : ''}${caseOn ? ' case-on' : ''}${testsCls}`} id="app" ref={appRef} inert={mode === 'deck'}>
+        <div className={`app${thumb ? ' thumb' : ''}${view === 'sinusoid' ? ' sin-focus' : ''}${lensFixed}${sheetUp ? ' menu-sheet-open' : ''}${cardOver ? ' ac-over-pill' : ''}`
+          + `${chartUp ? ' bt-up' : ''}${treatUp ? ' treat-up' : ''}${caseOn ? ' case-on' : ''}${testsCls}`} id="app" ref={appRef} inert={mode === 'deck'}>
           <KeptTopBar />
           <main className={`stage-wrap${view === 'circuit' ? ' cmap' : ''}`} id="stageWrap" aria-label="Figure">
             <div className={`stage-view${view === 'lobule' || view === 'sinusoid' ? ' in-lobule' : ''}`} id="stageView"><KeptZoomGroup /></div>

@@ -3,7 +3,7 @@
 // state the slide's event started from (its delta), drawn as two dotted lines and the old gap. The record keeps recording as the slide stays, the strip sweeping on while the model's own clock stands still.
 import { useEffect, useMemo, useRef } from 'react';
 import { clock, DOM } from '../../../clock/frame.ts';
-import { latest, onFrame, useEngine } from '../../../engine/index.ts';
+import { latest, onFrame } from '../../../engine/index.ts';
 import { Chart, type ChartCtx } from '../../charts/Chart.tsx';
 import type { ChartPainter } from '../../charts/painter.ts';
 import { SampleFeed, feed, record, recordOf, startFeed } from '../feed.ts';
@@ -11,6 +11,7 @@ import { samplesOf, type RecPack } from '../../charts/baked/notes.ts';
 import { metricsOf } from '../frame.ts';
 import { hiddenNow, useMeasured } from '../hidden.ts';
 import { beatHero } from './beat-hero.ts';
+import { Live, LiveRoot, useLiveSelOf, useLiveStore } from '../../live/live.tsx';
 import { beatFrame, beatReadings, BEAT_CARD_S, type BeatReadings } from './beat-frame.ts';
 import { setBeatCard } from './beat-agree.ts';
 import { slideLive, useSlidePin } from './pin.ts';
@@ -18,6 +19,8 @@ import { useRoomFit } from '../../talk/room-fit.ts';
 import { useToolRoomValue } from '../../talk/tool-room.ts';
 
 type Fp = Record<string, unknown> | null;
+type Hero = ReturnType<typeof beatHero>;
+const K = Live<Hero>;
 
 export interface BeatCardProps {
   /** the slide's settled state (its fingerprint): the numbers on the card */
@@ -88,22 +91,27 @@ export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false
   const strained = useSlidePin((p) => p.live !== null);
   const pinned = useMemo(() => (fp && !strained ? beatReadings(fp) : null), [fp, strained]);
   // (withheld, the header says what stands in the HVPG's place, beat-hero.ts, and the plot leaves the wedged and free pressures out)
-  const heroJson = useEngine((s) => {
-    void s.frames;
-    const m = metricsOf(latest.frame), v = pinned && Number.isFinite(pinned.hvpg) ? pinned.hvpg : (m?.hvpg as number), ppg = ((strained ? null : fp?.ppg) ?? m?.ppg ?? null) as number | null;
-    return JSON.stringify(beatHero(v, ppg, hiddenNow(), useMeasured.getState().lastHVPG?.hvpg ?? null, !!m?.bleeding));
+  const heroIn = useRef({ pinned, fp, strained });
+  heroIn.current = { pinned, fp, strained };
+  const store = useLiveStore<Hero>(() => {
+    const { pinned: pn, fp: f, strained: st } = heroIn.current;
+    const m = metricsOf(latest.frame), v = pn && Number.isFinite(pn.hvpg) ? pn.hvpg : (m?.hvpg as number), ppg = ((st ? null : f?.ppg) ?? m?.ppg ?? null) as number | null;
+    return beatHero(v, ppg, hiddenNow(), useMeasured.getState().lastHVPG?.hvpg ?? null, !!m?.bleeding);
   });
-  const { hero: { k, num, word, sev }, withheld } = JSON.parse(heroJson) as ReturnType<typeof beatHero>;
+  useEffect(() => { store.refresh(); }, [store, pinned, fp, strained]);
+  const withheld = useLiveSelOf<Hero, boolean>(store, (v) => !!v?.withheld);
   useEffect(() => { dirty.current = true; clock.invalidate('beat-card', DOM); }, [fp, before, deltaLabel, ekg, bp, h, withheld, strained]);
 
   return (
     <div className="pt" data-slide="beats" ref={root}>
       <div className="pt-head">
-        <div className="pt-hero">
-          <span className="pt-k">{k}</span>
-          <span className="pt-v"><b className="pt-num">{num}</b><small>mmHg</small></span>
-          <span className="pt-st"><span className="pt-sev" data-sev={sev}>{word}</span></span>
-        </div>
+        <LiveRoot store={store}>
+          <div className="pt-hero">
+            <K className="pt-k" text={(v) => v.hero.k} />
+            <span className="pt-v"><K as="b" className="pt-num" text={(v) => v.hero.num} /><small>mmHg</small></span>
+            <span className="pt-st"><K className="pt-sev" attrs={(v) => ({ 'data-sev': v.hero.sev })} text={(v) => v.hero.word} /></span>
+          </div>
+        </LiveRoot>
       </div>
       <div className="pt-box" style={{ height: h }}>
         <Chart tag="beat-card" painter={painter} deps={[h, fp, before, deltaLabel, ekg, bp, withheld]} label="Pressure beat by beat" build={(c) => { ctx.current = c; return frame(c); }} />

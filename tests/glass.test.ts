@@ -71,7 +71,7 @@ test('the glass is 2D\'s: 22 px blur, 1.15 saturation, the 66 % surface tint, wi
 });
 test('reduced transparency is an override of the glass, never a gate on it (Safari does not know the query)', () => {
   assert.ok(!/@media\s+\(?not\s+\(prefers-reduced-transparency/.test(bare) && !/prefers-reduced-transparency:\s*no-preference/.test(bare));
-  assert.match(bare, /@media \(prefers-reduced-transparency: reduce\)/);
+  assert.match(bare, /@media \(prefers-reduced-transparency: reduce\), \(prefers-contrast: more\)/);  // Increase Contrast joins the solid glass (its edges: a11y/a11y.css)
 });
 test('glass is not nested: a glass holding a popover or another glass carries its frost on a face', () => {
   // the presenter pill holds the Settings sheet; the dock holds the view pill's face
@@ -179,7 +179,7 @@ test('playing a case: on a phone the tab row keeps the glass while the dock\'s f
 test('blur off keeps the tint, never an opaque slab: every surface that says data-glass wears the 66 % tint with no blur (reduced transparency keeps the solid)', () => {
   assert.match(bare, /\nhtml\[data-noglass\] :where\(\[data-glass\]\) \{ background: var\(--glass-tint\); \}/, 'a blur-off rule restores the tint');
   assert.ok(!/html\[data-noglass\] :where\([\s\S]*?\) \{[^}]*backdrop-filter: blur/.test(bare), 'blur off draws no blur');
-  assert.match(bare, /@media \(prefers-reduced-transparency: reduce\) \{\s*html\[data-noglass\] :where\(\[data-glass\]\) \{ background: var\(--surface\); \}/);
+  assert.match(bare, /@media \(prefers-reduced-transparency: reduce\), \(prefers-contrast: more\) \{\s*html\[data-noglass\] :where\(\[data-glass\]\) \{ background: var\(--surface\); \}/);
 });
 
 // Fable rec 22: the Doppler's Vessel list has no lifted sheet's solid fill of its own, so its own sheet gives it the solid surface (a browser with no backdrop blur keeps it); the one glass paints its frost

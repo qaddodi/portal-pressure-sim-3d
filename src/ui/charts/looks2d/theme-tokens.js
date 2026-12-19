@@ -62,7 +62,7 @@ export const TOKENS = {
     // Over time's three readings with no trace token of their own (bigtime/frame.ts colourOf): the shunt, the liver stiffness (the FibroScan liver map's warm brown) and ascites.
     // Typed in frame.ts as Light and Dark pairs until 4 Dec (UI review C-15); Soft takes Light's and Navy and Black take Dark's, as they did.
     'ot-shunt': '#D9731F', 'ot-lsm': '#A8553A', 'ot-asc': '#7A933F',
-    'danger': '#C23F2A',
+    'danger': '#9C1F2B',
     'critical': '#85190F',
     'info': '#2E4BB8',
     'disease': '#8A3FB5',   // a disease name in a teaching card (pz-dz)
@@ -301,7 +301,7 @@ export const TOKENS = {
     'stage-grid': 'rgba(100, 72, 36, .06)',
     'ok': '#0F6B57',
     'caution': '#845200',
-    'danger': '#AA3622',
+    'danger': '#942233',
     'critical': '#7E1C12',
     'label-halo': 'rgba(228, 218, 200, 0.9)',
     'label-panel': 'rgba(228, 218, 200, 0.72)',
