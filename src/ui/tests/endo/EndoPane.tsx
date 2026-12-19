@@ -5,6 +5,8 @@
 // The tab holds the scope's views only (owner, 2 Dec: Wall mechanics is gone; tests/no-wall-mechanics.test.ts).
 // The picture is a frame on the charts' shared GPU drawer (frame.ts, built from the 2D shader's own columns); it eases as the 2D scope does (motion.ts) on the one clock.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { engineFeed, shallow } from '../../live/live.ts';
+import { Live, LiveRoot, useLiveSel, useLiveStore } from '../../live/live.tsx';
 import { clock, DOM } from '../../../clock/frame.ts';
 import { latest, onFrame, useEngine } from '../../../engine/index.ts';
 import { Chart, useLookId, type ChartCtx } from '../../charts/Chart.tsx';
@@ -48,16 +50,45 @@ interface ScopeViewProps {
   square: number; opt: EndoOpt; slide: boolean; fill?: boolean; /** the view on its way out of the Tests card's view switch: it fades over the new one */ ghost?: boolean;
   /** the picture alone (the lens); by default a slide's view that is not its card */ bare?: boolean;
   /** the view takes part in the switch's blur (EndoPane `flown`; the old view and the new): its body never plays the plain fade, for as long as it is on screen */ blur?: boolean }
-export function ScopeView({ square, opt, slide, fill = false, ghost = false, bare = slide && !fill, blur = false }: ScopeViewProps) {
+/** What the scope's slots read: the readings (the dashes of an empty column when the model has no varix yet), and whether there is a varix to read. */
+export type ScopeRd = NonNullable<ReturnType<typeof readingsOf>> & { has: boolean };
+/** What the scope view's layout is made of (tests/live-panes.test.ts): whether there is a varix to band, and the bands placed. */
+export const scopeShape = (v: ScopeRd | null) => ({ present: !!v?.present, bands: v?.has ? v.bands : 0 });
+// (the readings column stands from the first render, its numbers as dashes until the model has a varix to read: a column that came in with the first frame grew the card on screen, 24 Nov)
+const NO_VARIX: NonNullable<ReturnType<typeof readingsOf>> = {
+  present: false, grade: '—', sev: 'ok', diam: '—', wall: '—', red: W.red.none, redOn: false, bands: 0, pressures: ['—', '—', '—'], label: '',
+};
+const sameRd = (a: ScopeRd, b: ScopeRd): boolean => a.has === b.has && a.present === b.present && a.grade === b.grade && a.sev === b.sev && a.diam === b.diam && a.wall === b.wall && a.red === b.red
+  && a.redOn === b.redOn && a.bands === b.bands && a.label === b.label && a.pressures.every((x, i) => x === b.pressures[i]);
+
+/** The scope's chart, with the label and the hidden table a screen reader gets: they follow the readings at most once a second (review D-16). */
+interface ScopeChartIn {
+  square: number; look: unknown; readings: boolean; painter: React.MutableRefObject<ChartPainter | null>; ctx: React.MutableRefObject<ChartCtx | null>
+  build: (c: ChartCtx) => ReturnType<typeof scopeFrame>
+}
+function ScopeChart({ square, look, readings, painter, ctx, build }: ScopeChartIn) {
+  const rd = useLiveSel<ScopeRd, ScopeRd | null>((v) => v, (a, b) => (a && b ? sameRd(a, b) : a === b), 1000);
+  const rows = useMemo(() => (rd?.has ? endoRows(rd, readings ? W.pressures.map((q) => q.name) : null) : []), [rd, readings]);
+  return <Chart tag="endo-scope" painter={painter} deps={[square, look]} label={rd?.has ? rd.label : W.viewAria} readings={rows} build={(c) => { ctx.current = c; return build(c); }} />;
+}
+
+export function ScopeView(props: ScopeViewProps) {
+  // the readings, read once when the engine or a slide's pinned state changes (live/live.ts): the column's numbers are slots and the view re-renders for what its layout is made of
+  const { opt, slide } = props, inRef = useRef({ opt, slide });
+  inRef.current = { opt, slide };
+  const store = useLiveStore<ScopeRd>(() => {
+    const { opt: o, slide: sl } = inRef.current, r = readingsOf(latest.frame, o, sl ? pinnedVarix() : null);
+    return { ...(r ?? NO_VARIX), has: !!r };
+  }, [engineFeed, (cb) => useSlidePin.subscribe(() => cb())]);
+  useEffect(() => { store.refresh(); }, [store, opt, slide]);
+  return <LiveRoot store={store}><ScopeBody {...props} /></LiveRoot>;
+}
+
+function ScopeBody({ square, opt, slide, fill = false, ghost = false, bare = slide && !fill, blur = false }: ScopeViewProps) {
   // (the words beside the disc by the slide card's width on this screen; layout/card-size.ts scopeFit)
   const beside = useUi((s) => scopeFit(s.vp.w, s.vp.h).beside);
-  useSlidePin((s) => s.n);   // (a slide's own numbers: the readings follow the state it pins)
   const pin = slide ? pinnedVarix() : null, pinRef = useRef(pin); pinRef.current = pin;
-  const json = useEngine((s) => { void s.frames; return JSON.stringify(readingsOf(latest.frame, opt, slide ? pinnedVarix() : null)); });
-  const r = useMemo(() => (json && json !== 'null' ? JSON.parse(json) as NonNullable<ReturnType<typeof readingsOf>> : null), [json]);
-  // (the readings column stands from the first render, its numbers as dashes until the model has a varix to read: a column that came in with the first frame grew the card on screen, 24 Nov)
-  const rd: NonNullable<ReturnType<typeof readingsOf>> = r ?? { present: false, grade: '—', sev: 'ok', diam: '—', wall: '—', red: W.red.none, redOn: false, bands: 0, pressures: ['—', '—', '—'], label: '' };
-  const readingRows = useMemo(() => (r ? endoRows(rd, opt.readings ? W.pressures.map((q) => q.name) : null) : []), [r, rd, opt.readings]);
+  const { present, bands } = useLiveSel(scopeShape, shallow);
   const optRef = useRef(opt); optRef.current = opt;
   const painter = useRef<ChartPainter | null>(null), ctx = useRef<ChartCtx | null>(null);
   const field = useRef(new FieldMotion()), over = useRef(new OverlayMotion());
@@ -97,7 +128,7 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, bar
   // a new patient lands where the model is (nothing eases across a jump)
   useEffect(() => { field.current.reset(); dirty.current = true; key.current = ''; clock.invalidate('endo-scope', DOM); }, [preset]);
   useEffect(() => { dirty.current = true; clock.invalidate('endo-scope', DOM); }, [look, square, opt.air, opt.red]);   // a slide's air or red: the field eases to it as it does to any change
-  useEffect(() => { useScope.getState().setBands(r?.bands ?? 0); }, [r?.bands]);
+  useEffect(() => { useScope.getState().setBands(bands); }, [bands]);
   // the field itself is the 2D shader's, shaded under the frame's shapes on the shared drawer's context (endo-under.ts): it reads the state of the frame it is drawn with
   useEffect(() => {
     const p = painter.current;
@@ -105,18 +136,19 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, bar
     return () => { painter.current?.setUnder(null); };
   }, [square, look]);
 
-  const present = r?.present ?? false;
   const pal = paletteOf(look);
   void pal;
-  const [gradeWord, redWord] = cornerWords(rd);
-  const chart = <Chart tag="endo-scope" painter={painter} deps={[square, look]} label={r?.label ?? W.viewAria} readings={readingRows} build={(c) => { ctx.current = c; return build(c); }} />;
+  const chart = <ScopeChart square={square} look={look} readings={opt.readings} painter={painter} ctx={ctx} build={build} />;
+  // the grade and the red wale words at the picture's corners (a slide's card) or over it (the Tests pane): slots, written in place
+  const grade = (cls: string, title?: string) => <Live<ScopeRd> className={cls} attrs={(v) => ({ 'data-sev': v.sev, title })} text={(v) => cornerWords(v)[0]} />;
+  const red = (cls: string, title?: string) => <Live<ScopeRd> className={cls} attrs={(v) => ({ 'data-sev': v.redOn ? 'danger' : 'ok', title })} text={(v) => cornerWords(v)[1]} />;
   if (fill) {
     // a slide's card (owner, 28 Nov): a head line of two words, the whole round picture, a foot line.
     // The same three rows on every scope slide, so the card is one size, and no word lies on the picture.
     // Where the card is wide enough (layout/card-size.ts scopeBeside, a function of the screen), the two words stand beside the disc instead and the head line goes (owner, 1 Dec: "Words beside
     // the picture"); the slide's card is this markup. The host's box is .pz-inst; everything inside is endo.css.
-    const left = <span className="endo-corner endo-corner-l" data-sev={rd.sev}>{gradeWord}</span>;
-    const right = <span className="endo-corner endo-corner-r" data-sev={rd.redOn ? 'danger' : 'ok'}>{redWord}</span>;
+    const left = grade('endo-corner endo-corner-l');
+    const right = red('endo-corner endo-corner-r');
     return (
       <div className={host.view} data-pane="endoscopy" data-fill="">
         <div className={'endo' + (ghost ? ' endo-ghost' : '')} data-fill="" data-beside={beside || undefined}>
@@ -128,7 +160,11 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, bar
           </div>
           <div className="endo-ffoot">
             {opt.readings
-              ? <dl className="endo-fill-read">{W.pressures.map((p, i) => <div key={p.name} className="endo-pr" title={p.title}><dt>{p.name}</dt><dd>{rd.pressures[i]}</dd></div>)}</dl>
+              ? (
+                <dl className="endo-fill-read">
+                  {W.pressures.map((p, i) => <div key={p.name} className="endo-pr" title={p.title}><dt>{p.name}</dt><Live<ScopeRd> as="dd" text={(v) => v.pressures[i]!} /></div>)}
+                </dl>
+              )
               : <span className="endo-pos">{W.position}</span>}
           </div>
         </div>
@@ -147,14 +183,14 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, bar
   return (
     <div className={'endo-body' + (ghost ? ' endo-ghost' : '')} data-blur={blur || undefined} aria-hidden={ghost || undefined}>
       <div className="endo-screen">
-        <div className="endo-top"><span className="endo-grade" data-sev={rd.sev} title={W.gradeTip}>{gradeWord}</span><span className="endo-red" data-sev={rd.redOn ? 'danger' : 'ok'} title={W.redTip}>{redWord}</span></div>
+        <div className="endo-top">{grade('endo-grade', W.gradeTip)}{red('endo-red', W.redTip)}</div>
         <div className="endo-disc" data-figure="" data-soften={ghost ? '' : undefined}><Cv at={cv.ref}>{chart}</Cv></div>
         <span className="endo-pos">{W.position}</span>
         {ghost ? null : <EusPpg width={cv.w || square} />}
       </div>
-      <Figures cols={[
-        [{ k: W.tiles.diameter, v: rd.diam }, { k: W.tiles.wall + W.tiles.wallX, v: rd.wall }],
-        [{ k: W.tiles.bands + W.tiles.bandsX, v: r ? String(rd.bands) : '—' }, { k: W.figs.cherry, v: r ? (rd.redOn ? W.figs.yes : W.figs.no) : '—' }],
+      <Figures<ScopeRd> cols={[
+        [{ k: W.tiles.diameter, v: (v) => v.diam }, { k: W.tiles.wall + W.tiles.wallX, v: (v) => v.wall }],
+        [{ k: W.tiles.bands + W.tiles.bandsX, v: (v) => (v.has ? String(v.bands) : '—') }, { k: W.figs.cherry, v: (v) => (v.has ? (v.redOn ? W.figs.yes : W.figs.no) : '—') }],
       ]} />
       <ActionRow className="endo-act">
         <EusButton />

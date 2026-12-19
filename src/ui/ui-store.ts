@@ -19,6 +19,13 @@ import { first, apply, goto, samePos, isLast, type Pos, type Move, type Stop } f
 export const atEnd = (s: { stops: Stop[]; pos: Pos; page: number | 'last'; pageCount: number }): boolean =>
   s.stops.length > 0 && isLast(s.stops, s.pos) && (s.page === 'last' || s.page >= s.pageCount - 1);
 
+/** The one place that says what Next does: a step of the talk (`'moved'`), or from the last stop with no page left `'end'` (the caller then ends the talk, cards/advance.ts `endTalk`). */
+export function stepNext(ui: ReturnType<typeof useUi.getState> = useUi.getState()): 'moved' | 'end' {
+  if (atEnd(ui)) return 'end';
+  ui.move('next');
+  return 'moved';
+}
+
 /** The numbers the cards print, by tile key (the engine's fingerprint names: hvpg, whvp, co, lsm …; `key@slide` is a reading at another slide of the deck). */
 export type Readings = Partial<Record<string, number | null>>;
 

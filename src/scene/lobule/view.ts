@@ -38,6 +38,7 @@ import { LobuleFade, LobuleRoot } from './one-fade.ts';
 import { type CalloutSpot, calloutSpot, isCalloutName, CV_RING_AIR, TRACT_RING_R } from './callout-spot.ts';
 import { stainGoal, type StainKind } from './trichrome.ts';
 import { clock } from '../../clock/frame.ts';
+import { smoothstep } from '../../shared/motion.ts';
 
 /** Tags hang just over the plate (it is flat: a point any higher would slide against the tissue as the view turns). */
 const ANCHOR_Z = 0.05;
@@ -232,7 +233,10 @@ export class LobuleView {
     }
     if (this.field.step(dt)) moving = true;
     const gGoal = this.greyGoal();
-    if (this.greyK !== gGoal) { const gk = dt / GREY_MS; this.greyK = Math.abs(gGoal - this.greyK) <= gk ? gGoal : this.greyK + Math.sign(gGoal - this.greyK) * gk; this.field.setGrey(this.greyK); moving = true; }
+    if (this.greyK !== gGoal) {
+      const gk = dt / GREY_MS; this.greyK = Math.abs(gGoal - this.greyK) <= gk ? gGoal : this.greyK + Math.sign(gGoal - this.greyK) * gk;
+      this.field.setGrey(smoothstep(this.greyK)); moving = true;   // (eased where it is drawn, 19 Dec motion mock)
+    }
     if (this.washOn) { const kk = washProgress(now - this.washAt); if (kk !== this.washK) { this.washK = kk; moving = true; } if (kk < 1) moving = true; }
     return moving;
   }

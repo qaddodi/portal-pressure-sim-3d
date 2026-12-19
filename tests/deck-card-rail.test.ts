@@ -201,7 +201,7 @@ test('a card whose words grow is revealed in the measuring callback, and a swipe
   assert.match(frame, /growNow\(h\); shrinkNow\(h\);\s*\n\s*onHeight\(/, 'the card grows before the frame is painted, not a React round trip later');
   const layer = readFileSync(new URL('../src/ui/cards/CardLayer.tsx', import.meta.url), 'utf8');
   assert.match(layer, /can: \(dx\) => !cardZoom\.on && \(pages > 1 \|\| \(dx < 0 && atEnd\(useUi\.getState\(\)\)\)/, 'a sideways drag is allowed on the last slide');
-  assert.match(layer, /m === 'next' && atEnd\(useUi\.getState\(\)\)\) finishTalk\(\)/, 'a swipe on the last slide ends the talk');
+  assert.match(layer, /m === 'next'\) advance\('swipe'\)/, 'a swipe on the last slide goes through the one Next (the first swipe arms, the second ends the talk)');
   const fin = readFileSync(new URL('../src/ui/cards/finish.ts', import.meta.url), 'utf8');
   assert.match(fin, /stopTalk\(\)/, 'Finish ends the talk through the one exit');
   const talk = readFileSync(new URL('../src/ui/shell/talk.ts', import.meta.url), 'utf8');
@@ -245,4 +245,12 @@ test('a frame that holds the whole way out sends the new cards in with what is l
   tick(16); tick(16);
   assert.equal(out[0]!.v.opacity, '0', 'the old card is out');
   assert.equal(inn[0]!.v.transform, undefined, 'and the new one is in, in the same frame');
+});
+
+// Mohammad, 19 Dec: "A: check mark, word on Mac". The first swipe past the last slide only eases the cards back; the second, within the window, finishes.
+test('a swipe past the last stop arms first and a second one finishes; a press finishes at once', async () => {
+  const { endTalk, swipeEndArmed } = await import('../src/ui/cards/advance.ts');
+  assert.equal(swipeEndArmed(), false);
+  assert.equal(endTalk('swipe'), 'armed', 'the first swipe only bumps the card');
+  assert.equal(swipeEndArmed(), true, 'and arms the second');
 });

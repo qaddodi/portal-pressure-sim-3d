@@ -1,6 +1,6 @@
 // The talk's side of the Presenter view (2D presenter-view.js, copied as from2d/presenter-view.js): while a talk is on show, every position it reaches is published to a second
 // window (?presenter-view=<session>, presenter-window.ts), and that window's Next, Back and jump come back here. One talk, one session, so a second tab never takes this one's keys.
-import { useUi, atEnd } from '../ui-store.ts';
+import { useUi, stepNext } from '../ui-store.ts';
 import { useShell } from '../shell/store.ts';
 import { createPresenterLink as create2d } from './from2d/presenter-view.js';
 import { lineText } from './line-text.ts';
@@ -62,8 +62,8 @@ function ensure(): Link {
  *  where it used to do nothing), and a key pressed in it is the same key pressed here (useDeckInput reads it: clicker.ts), so B, a number and Enter, G and L work from either window. */
 export function runCmd(c: Cmd, win: Pick<Window, 'dispatchEvent'> | null = typeof window === 'undefined' ? null : window): void {
   const ui = useUi.getState();
-  // (finish.ts comes when it is first needed: the boot entry holds its file count, tests/boot-entry.test.ts)
-  if (c.c === 'next') { if (atEnd(ui)) void import('../cards/finish.ts').then((m) => m.finishTalk()); else ui.move('next'); }
+  // (advance.ts comes when it is first needed: the boot entry holds its file count, tests/boot-entry.test.ts)
+  if (c.c === 'next') { if (stepNext(ui) === 'end') void import('../cards/advance.ts').then((m) => m.endTalk('press')); }
   else if (c.c === 'prev') ui.move('back');
   else if (c.c === 'go') { if (c.i != null) ui.go(c.i); }
   else if (c.c === 'key' && win && typeof KeyboardEvent === 'function') win.dispatchEvent(new KeyboardEvent('keydown', { key: c.k, code: c.code, shiftKey: c.shift, bubbles: true, cancelable: true }));

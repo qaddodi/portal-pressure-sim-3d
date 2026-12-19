@@ -6,6 +6,7 @@ export interface View { k: number; x: number; y: number }
 export interface Vel { t: number; dlogk: number; x: number; y: number }
 
 import { smootherstep } from '../../clock/tween.ts';
+import { CARRY_MAX, easeCarry } from '../../shared/motion.ts';
 /** The camera's own curve: the quintic smootherstep (clock/tween.ts, the one copy; review CH-08). */
 export const easeCamera = smootherstep;
 export { smootherstep };
@@ -21,8 +22,9 @@ export function camMs(a: View, b: View, w: number, max = CAM_MS_MAX): number {
   return Math.round(Math.min(max, CAM_MS_MIN * Math.max(1, d / 0.5)));
 }
 
-/** A glide begun while another still moves starts from where the view is and at the speed it has (nothing snaps, nothing stops dead). */
-export const CARRY_MAX = 0.8;
+/** A glide begun while another still moves starts from where the view is and at the speed it has (nothing snaps, nothing stops dead): the one carry, shared/motion.ts, the camera's
+ *  (the owner's pick on the 19 Dec motion mock; 2D's 0.8 cap dipped at every hand-off). */
+export { CARRY_MAX };
 
 /** The hand's speed along the glide from `from` to `to`, in that glide's own progress per ms; 0 when still or going away. */
 export function carryRate(v: Vel | null, from: View, to: View, w: number): number {
@@ -52,8 +54,8 @@ export function springSlope(v: Vel | null, from: View, to: View, w: number, ms: 
   return carryRate(v, from, to, w) * ms;
 }
 
-/** The glide's progress at its clock `raw`, its eased value `eased`, with the old speed as `c`. */
-export const carried = (eased: number, raw: number, c: number): number => (c > 0 ? Math.min(1, eased + Math.min(c, CARRY_MAX) * raw * (1 - raw) * (1 - raw)) : eased);
+/** The glide's progress at its clock `raw`, its eased value `eased` (easeCamera), with the old speed as `c`: the one carry (shared/motion.ts easeCarry). */
+export const carried = (eased: number, raw: number, c: number): number => (c > 0 ? easeCarry(raw, c) : eased);
 
 /** Samples the hand's speed with every step it gives the view; take() hands it to the spring-back that follows (null if older than `maxAge`). */
 export function createGlideTracker() {

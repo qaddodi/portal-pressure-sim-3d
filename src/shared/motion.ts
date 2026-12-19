@@ -67,7 +67,7 @@ export const linear: Curve = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t);
 export const smoothstep: Curve = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 /** The quintic smoothstep 6t⁵ − 15t⁴ + 10t³ (2D's camera curve): speed and acceleration both start and end at zero. */
 export const smootherstep: Curve = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (6 * t - 15) + 10));
-/** `Ease`'s default when a caller names no curve (I-4: a curve nobody chose; moving it to a token is the owner's call, the 19 Dec motion mock). */
+/** The old default of `Ease` (19 Dec: the default is now `easeMove`, the owner's pick on the motion mock); kept for the eases that name it. */
 export const easeInOutCubic: Curve = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 // ── the one carry (19 Dec review I-5): a glide begun while another still moves starts at the speed it has ──

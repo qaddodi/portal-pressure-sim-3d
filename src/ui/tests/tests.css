@@ -2,18 +2,19 @@
 /* The Tests card. Colours are the look's tokens (--surface --text --text-2 --text-3 --accent --accent-soft --ok --caution --danger --edge --shadow-rgb --sa); fonts --ui and --display.
    Always in the page and moving: the card never pops. It comes in and goes out the way 2D's does (app-08-cards.css .instrument-workspace.float-ui, app-10-thumb-dock.css):
      - a side card slides in 16 px from the edge while it fades (slide-from-edge, 240 ms on --ease-arrive) and goes out the same way in 120 ms on --ease-in (slide-to-edge);
-     - a sheet over the foot of a phone or an upright iPad rises from behind the dock (240 ms, --ease-arrive) and sinks back behind it (240 ms, --ease-in): it stays solid, only its place changes (2D sheet-rise / sheet-sink);
+     - a sheet over the foot of a phone or an upright iPad rises from behind the dock (--sheet-in, --ease-arrive) and sinks back behind it (--sheet-out, --ease-in): it stays solid, only its place changes (2D sheet-rise / sheet-sink);
        a sheet that is not over the thumb dock leaves in 120 ms (slide-to-edge, --d-flip).
    A sheet pulled shut has sunk out of sight already: `data-swiped` (surface/sheet-pull.ts) makes its close play nothing (2D sheet-hold), so it is never seen back in its place before it goes.
    Per-frame writes are transform and opacity only. Type sizes are custom properties the layer sets from the card type scale (data text is never under 12 px). */
 .t-pos { --t-x: 16px; --t-y: 0px; --t-o: 0; --t-out: var(--d-flip);
   position: absolute; left: 0; top: 0; z-index: var(--z-cards, 10); pointer-events: none; will-change: transform; font-family: var(--ui); color: var(--text); font-variant-numeric: tabular-nums lining-nums; }
 .t-pos[data-kind="sheet"] { --t-x: 0px; --t-y: var(--sheet-rise, 24px); --t-o: 0; }   /* (a phone's Tests sheet is the one phone-sheet motion: fade and a short rise, menu-motion.css) */
-.t-pos[data-kind="sheet"][data-thumb="true"] { --t-out: var(--d-small); }
+.t-pos[data-kind="sheet"][data-thumb="true"] { --t-out: var(--sheet-out); --t-in: var(--sheet-in); }
 /* (a side card is a panel of the right column: the panel shell's one motion, in from the column's edge by --panel-in and out the same way over a panel's leave time, surface/panel.css) */
 .t-pos[data-kind="side"] { --t-x: var(--panel-in, 12px); --t-out: var(--d-small); --t-in: var(--d-surface); }
 .t-pos[data-kind="side"][data-open="false"] .t-card { transition-timing-function: var(--ease-arrive); }
-#app .t-pos[data-kind="sheet"][data-thumb="true"] > .t-card.instrument-workspace.float-ui, .t-pos[data-kind="sheet"][data-thumb="true"] > .t-card { transition-timing-function: var(--sheet-ease, var(--ease-arrive)); }
+#app .t-pos[data-kind="sheet"][data-thumb="true"][data-open="true"] > .t-card.instrument-workspace.float-ui, .t-pos[data-kind="sheet"][data-thumb="true"][data-open="true"] > .t-card {
+  transition-duration: var(--t-in), var(--t-in), 0s; transition-timing-function: var(--sheet-ease, var(--ease-arrive)); }
 @media (prefers-reduced-motion: reduce) { .t-pos, .t-pos[data-kind="sheet"] { --t-x: 0px; --t-y: 0px; --t-o: 0; --t-out: var(--d-flip); } }
 .t-pos[data-live="true"]:not([data-kind="sheet"]) { transition: transform var(--d-card-in) var(--ease-arrive); }   /* (a sheet's height change is eased by the pull's own glide; both would double-animate it) */
 .t-card { box-sizing: border-box; overflow: hidden;

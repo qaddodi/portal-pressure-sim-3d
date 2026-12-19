@@ -396,7 +396,7 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
 :where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting) .vdock:not(.mini) > .nb-views { left: calc(100% + 8px); right: auto; bottom: 5px; margin: 0; max-width: none; padding: 4px; }
 :where(:root[data-layout="phone-side"]) .nb-views #viewSeg button { padding: 0 9px; font-size: var(--t-lab); }
 :where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting) .vdock .tl-pin span { display: none; }
-:where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting) .vdock .tl-pin { width: 34px; padding: 0; justify-content: center; gap: 0; }
+:where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting) .vdock .tl-pin { width: var(--hit); padding: 0; justify-content: center; gap: 0; }
 
 /* The figure's chrome (pills, zoom controls, the bottom dock, the view switcher's face, the sinusoid legend) wears frosted GPU glass (main.js chromeGlass): its fill is drawn in
    the figure's canvas under it once the GPU has drawn it ([data-gl]); until then, and wherever the canvas cannot take it, it keeps the --glass fill above. Its ring and shadow stay the page's. */

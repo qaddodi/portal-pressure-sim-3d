@@ -65,7 +65,7 @@ test('a phone\'s shell sheet is laid like 2D\'s thumb sheets (inset the one phon
 
 test('the shell\'s own small controls reach 44 px for a thumb by a visibly taller box, never a hit area (3 Dec review 06 F1, F2)', () => {
   assert.match(read('src/ui/action/ActionCard.tsx'), /<CloseX className="ac-x"/);
-  assert.match(read('src/ui/compare/compare.css'), /\.cmp-seg button \{[^}]*height: var\(--hit\)/);
+  assert.match(read('src/ui/compare/CompareUi.tsx'), /<Seg /);   // (the Compare switch is the shared Seg, at --hit)
 });
 
 test('every phone sheet draws the 36 x 4 grab bar (the action card has its own, the same size), and the menu and the popover-sheets are wired to the swipe', () => {

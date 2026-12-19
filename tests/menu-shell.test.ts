@@ -97,7 +97,8 @@ test('every menu leaves on the one leave time of surface/motion.ts, and its styl
   const css = src('src/ui/styles/app-02-controls.css') + src('src/ui/styles/app-07-floating.css'), motion = src('src/ui/shell/menu-motion.css'), own = src('src/ui/surface/menu.css');
   assert.match(css, /\.menu\.leaving \{ pointer-events: none; animation: scale-settle-out var\(--d-flip\)/);
   assert.match(css, /\.umenu\.out \{ animation: scale-settle-out var\(--d-flip\)/);
-  assert.ok(motion.includes('.sh-clip-in > .menu.as-sheet.leaving { animation: mn-sheet-out var(--d-small)') && motion.includes('.sh-clip-in > .umenu.sheet.out { animation: mn-sheet-out var(--d-small)'));
+  assert.ok(motion.includes('--sheet-out: var(--d-small);'), 'the sheet leave token is --d-small (motion mock A, 19 Dec)');
+  assert.ok(motion.includes('.sh-clip-in > .menu.as-sheet.leaving { animation: mn-sheet-out var(--sheet-out)') && motion.includes('.sh-clip-in > .umenu.sheet.out { animation: mn-sheet-out var(--sheet-out)'));
   assert.match(own, /\.pz-jump\.sf-menu\[data-mode="float"\]\.pz-leave \{ transition-duration: var\(--d-flip\); \}/);
   assert.ok(!/\d+ms|\d+(\.\d+)?s\b/.test(own.replace(/\/\*[\s\S]*?\*\//g, '')), 'the shell\'s stylesheet writes no literal time');
 });

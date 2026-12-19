@@ -1,12 +1,4 @@
 {
- "#app.sin-focus .zoom-pill .stage-rotate.ib": {
-  "phone": 4,
-  "ipad": 4
- },
- "#app:not(.thumb) .top-right :is(.tb-act, .ib, .pal-btn": {
-  "phone": 10,
-  "ipad": 10
- },
  "#viewSeg button": {
   "phone": 10.5,
   "ipad": 10.5,
@@ -87,11 +79,6 @@
   "ipad": 22.5,
   "mouse": 10.5
  },
- ".app:not(.thumb):not(.presenting) .vdock .tl-pin": {
-  "phone": 6,
-  "ipad": 6,
-  "mouse": 2
- },
  ".brand": {
   "phone": 16.5,
   "ipad": 16.5,
@@ -108,16 +95,10 @@
   "mouse": 21
  },
  ".chip-btn": {
-  "phone": 10,
-  "ipad": 10,
-  "mouse": 4
+  "phone": 4,
+  "ipad": 4
  },
  ".chip-btn.icon-only": {
-  "phone": 12,
-  "ipad": 12,
-  "mouse": 4
- },
- ".cmap .zoom-pill .stage-rotate.ib": {
   "phone": 4,
   "ipad": 4
  },
@@ -135,11 +116,6 @@
   "phone": 26.5,
   "ipad": 26.5,
   "mouse": 18.5
- },
- ".dock-pane[data-pane=\"profile\"] .chart-side .select": {
-  "phone": 12,
-  "ipad": 12,
-  "mouse": 4
  },
  ".dock-title": {
   "phone": 13,
@@ -194,16 +170,6 @@
  ".hs-go": {
   "mouse": 4
  },
- ".ib": {
-  "phone": 4,
-  "ipad": 4,
-  "mouse": 2
- },
- ".instrument-workspace .dock-head .ib": {
-  "phone": 4,
-  "ipad": 4,
-  "mouse": 4
- },
  ".instrument-workspace .dock-head .ws-tabs.tight .instr-tab": {
   "phone": 18,
   "ipad": 18,
@@ -232,10 +198,6 @@
   "phone": 12.5,
   "ipad": 12.5,
   "mouse": 0.5
- },
- ".lens-btn": {
-  "phone": 2,
-  "ipad": 2
  },
  ".link": {
   "phone": 26.5,
@@ -295,10 +257,6 @@
   "phone": 26.5,
   "ipad": 26.5,
   "mouse": 18.5
- },
- ".pal-btn": {
-  "phone": 10,
-  "ipad": 10
  },
  ".pal-item": {
   "phone": 4,
@@ -415,8 +373,8 @@
   "mouse": 4
  },
  ".tb-act": {
-  "phone": 8,
-  "ipad": 8
+  "phone": 4,
+  "ipad": 4
  },
  ".tb-id .brand": {
   "phone": 20.5,
@@ -452,27 +410,22 @@
   "ipad": 29,
   "mouse": 21
  },
- ".tl-pin": {
-  "phone": 6,
-  "ipad": 6,
-  "mouse": 4
- },
  ".tl-speed": {
   "phone": 16,
   "ipad": 16,
   "mouse": 8
  },
  ".top-right .ib": {
-  "phone": 8,
-  "ipad": 8
+  "phone": 4,
+  "ipad": 4
  },
  ".top-right .measure-launch": {
   "phone": 8,
   "ipad": 8
  },
  ".top-right .pal-btn": {
-  "phone": 10,
-  "ipad": 10
+  "phone": 4,
+  "ipad": 4
  },
  ".topbar #viewSeg button": {
   "phone": 8,
@@ -526,11 +479,6 @@
   "ipad": 29,
   "mouse": 21
  },
- ".vdock .tl-pin": {
-  "phone": 6,
-  "ipad": 6,
-  "mouse": 4
- },
  ".vdock:not(.mini) .readouts .metric": {
   "phone": 22.5,
   "ipad": 22.5,
@@ -550,23 +498,6 @@
   "phone": 27,
   "ipad": 27,
   "mouse": 19
- },
- ".zoom .ib": {
-  "phone": 4,
-  "ipad": 4,
-  "mouse": 4
- },
- ".zoom-pill .ib": {
-  "phone": 8,
-  "ipad": 8
- },
- ".zoom-pill .stage-fit": {
-  "phone": 8,
-  "ipad": 8
- },
- ".zoom-pill .stage-rotate": {
-  "phone": 8,
-  "ipad": 8
  },
  ":is(.treat-tabs, .ws-tabs) .instr-tab": {
   "mouse": 6

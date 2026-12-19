@@ -1,12 +1,11 @@
 @layer components {
 /* ── Buttons & basic controls ───────────────────── */
 .ib {
-  display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: var(--r-control);
-  background: transparent; color: var(--text-2); cursor: pointer; transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease), color var(--d-small) var(--ease);
+  display: inline-grid; place-items: center; width: var(--hit); height: var(--hit); padding: 0; border: 0; border-radius: var(--r-control);
+  background: transparent; color: var(--text-2); cursor: pointer; transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease), color var(--d-small) var(--ease), box-shadow var(--d-small) var(--ease);
 }
 @media (hover: hover) { .ib { --hv-bg: var(--surface-3); } .ib:hover::before { opacity: 1 } .ib:hover { color: var(--text); } }
 .ib:disabled { opacity: var(--dim-off); cursor: default; background: transparent; }
-.ib[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
 .ib :is(svg, .ic), .modes :is(svg, .ic), .chev { width: var(--ic-m); height: var(--ic-m); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .link { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 500; font-size: inherit; cursor: pointer; }
 @media (hover: hover) { .link:hover { text-decoration: underline; text-underline-offset: 2px; } }
@@ -44,7 +43,6 @@
 /* A press sinks the control a touch and lets it go on the same step (--d-flip), on a mouse and under a finger alike. The scale
    property, not transform, so it composes with any positioning transform; nothing on the figure moves. */
 .ib:not(:disabled):active { scale: var(--press); --hv-bg: var(--surface-3); color: var(--text); } .ib:not(:disabled):active::before { opacity: 1 }
-.ib[aria-pressed="true"]:not(:disabled):active { background: var(--accent-soft); color: var(--accent); }
 .seg button:not([aria-pressed="true"]):not([aria-selected="true"]):active { background: color-mix(in srgb, var(--surface) 55%, transparent); color: var(--text); }
 .menu-item:active { --hv-bg: var(--surface-3); } .menu-item:active::before { opacity: 1 }
 .nb-tab:active { scale: var(--press); }   /* (the press every other button takes, menu recs C12) */

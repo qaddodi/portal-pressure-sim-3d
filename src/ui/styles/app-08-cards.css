@@ -15,7 +15,6 @@
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-clock { display: none !important; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock .timeline .tl-time { display: inline; font-size: var(--t-cap); color: var(--text-2); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .timeline .tl-restart { display: none; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tl-pin { height: 38px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .metric .k { font-size: var(--t-cap); }
 .vdock .tl-time { font-size: var(--t-lab); color: var(--text); min-width: 0; }
 .timeline .tl-restart { display: none; }
@@ -450,7 +449,7 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
 /* Treat's Changes as a page of its own on a phone (treat-page.js, 18 Nov 2026): one row in the body, and a page that slides in over the tabs and the body, at the sheet's foot, with a back row. */
 .tcp-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 12px; padding: 0 4px 0 2px; border: 0; border-top: 1px solid var(--hairline); background: none; color: var(--text); font: 600 var(--t-body)/1.2 var(--font-ui); text-align: left; cursor: pointer; }
 .tcp-row .tcp-t { flex: 1; }
-.tcp-n { min-width: 20px; padding: 1px 7px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-ink); font-size: var(--t-cap); text-align: center; }
+.tcp-n { min-width: 20px; color: var(--accent-ink); font-size: var(--t-cap); font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
 .tcp-row svg { color: var(--text-3); }
 .tc-page { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-direction: column; min-height: 0; }
 .tc-page { isolation: isolate; }

@@ -6,8 +6,10 @@
 import { clock as theClock, type Clock, type FrameInfo, type Hold, DOM } from '../../clock/frame.ts';
 import { easeArrive } from '../../clock/tween.ts';
 import { GRIP } from '../layout/rules2d.ts';
+import { D_SMALL, D_SURFACE } from '../../shared/motion.ts';
 
-export const DOCK_MS = 300, OPEN_MS = 380, FLICK = 0.5;
+// (one sheet family, the owner's pick on the 19 Dec motion mock: opens in D_SURFACE, docks in D_SMALL; the arrive curve stays, it carries a finger on)
+export const DOCK_MS = D_SMALL, OPEN_MS = D_SURFACE, FLICK = 0.5;
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
 /** How far the card travels to its closed place: its whole height but the edge (GRIP px) that stays showing. */
@@ -25,7 +27,7 @@ export function settleOf(lvl: number, v: number): 0 | 1 {
 interface Styled { style: { setProperty(n: string, v: string, p?: string): void; removeProperty(n: string): unknown } }
 interface Run { from: number; to: number; elapsed: number; ms: number; done: () => void; fade: boolean }
 /** Reduce Motion: the card cross-fades instead of sliding (HUMANIZED-DESIGN.md section 2: 240-420 ms, nothing appears or vanishes in one frame). Out at its place, in at the new one. */
-export const FADE_MS = 320;
+export const FADE_MS = D_SMALL;
 /** The card's opacity part way through a Reduce Motion cross-fade (`p` 0..1): 1 to 0 over the first half, 0 to 1 over the second. */
 export const fadeAt = (p: number): number => (p < 0.5 ? 1 - p * 2 : (p - 0.5) * 2);
 

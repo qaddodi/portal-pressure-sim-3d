@@ -3,6 +3,7 @@
 // build (VITE_FEEDBACK_EMAIL), never from the source: the row is there only when the build has one, as in the 2D app.
 import { FEEDBACK } from './words.ts';
 import { fitMailto } from '../debug/core/short.copied.js';
+import { D_SMALL, LEAVE_SLACK_MS } from '../../shared/motion.ts';
 
 export interface FeedbackCtx { build: string; device: string; screen: string; view: string; /** the last errors the page kept (boot/crash-net.ts faultsText), or empty */ errors?: string }
 /** The base of the draft: what it always had. */
@@ -18,4 +19,4 @@ export function feedbackHref(email: string, c: FeedbackCtx, short = ''): string 
 // (feedbackEmail lives in words.ts: the crash note is in the boot entry and must not pull this file, the mail-fitting code and the draft builder in with it, tests/boot-entry.test.ts)
 export { feedbackEmail } from './words.ts';
 /** Wait for the Settings sheet to leave (its fade), then at most this long for the screen read, so the draft is never held up (2D: FEEDBACK_SHEET_MS, FEEDBACK_READ_MS). */
-export const FEEDBACK_SHEET_MS = 380, FEEDBACK_READ_MS = 2500;
+export const FEEDBACK_SHEET_MS = D_SMALL + LEAVE_SLACK_MS, FEEDBACK_READ_MS = 2500;

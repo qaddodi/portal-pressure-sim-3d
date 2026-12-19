@@ -221,7 +221,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    },
    "kicker": "Choosing the stent",
    "site": "sin",
-   "title": "A covered stent stays open far more often than a bare one",
+   "title": "Covered and bare stents",
    "line": "In the trial that settled it, a covered stent narrowed far less often than a bare one, and fewer patients rebled or reaccumulated ascites, with no more encephalopathy.",
    "notes": "Bare stents failed often: the trial's own background puts dysfunction at about half of patients in a year. Bureau and colleagues randomized " +
     "patients to a stent covered with polytetrafluoroethylene (PTFE) or a bare stent and followed them with Doppler and repeat angiography. The covered " +
@@ -428,7 +428,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ],
    "kicker": "Placing the stent",
    "site": "sin",
-   "title": "Dilate the stent only as far as the ascites requires",
+   "title": "The diameter of the stent",
    "line": "At 12 mm the PSG is {ppg} and liver blood flow is {liver} of normal, with diminishing returns per millimeter. Baveno VIII advises stepwise dilation only if ascites persists.",
    "notes": "Post-TIPS hepatic encephalopathy is more common with larger stents, older age and prior encephalopathy, and liver failure and heart failure are the " +
     "feared complications when hepatic or cardiac reserve is poor. Baveno VIII aims for the smallest diameter that gives an adequate response and advises " +
@@ -714,7 +714,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "caseQ": "Do you narrow the stent?",
    "kicker": "After the stent",
    "site": "sin",
-   "title": "Treat the precipitant, give lactulose; reduce the stent last",
+   "title": "Encephalopathy after the stent",
    "line": "Look for infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia and treat them while giving lactulose. Add rifaximin after a recurrence. If HE recurs or persists despite this, a large spontaneous shunt can be embolized or the stent reduced or occluded.",
    "notes": "Overt hepatic encephalopathy is a recognized complication of TIPS: more portal blood reaches the systemic circulation without first-pass hepatic " +
     "clearance. Baveno VIII makes embolization of a shunt and narrowing or closing of the TIPS a weak recommendation, recommends embolizing large " +

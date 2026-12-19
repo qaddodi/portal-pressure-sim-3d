@@ -38,7 +38,7 @@
 .fr-in { display: flex; align-items: center; gap: 6px; }
 .fr-in input { width: 100%; min-width: 0; height: 36px; padding: 0 10px; border-radius: var(--r-control); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: var(--t-body); font-variant-numeric: tabular-nums; text-align: right; }
 .fr-in input::placeholder { color: var(--text-3); font-size: var(--t-lab); }
-.fr-in input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.fr-in input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .fr-in em { font-style: normal; font-size: var(--t-cap); color: var(--text-3); min-width: 3.4em; }
 .fr-row[data-known="1"] .fr-in input { border-color: var(--accent-line); background: var(--accent-soft); }
 /* A reading made from two others (HVPG, PPG): its field shows the number, read-only, and the line under its name says from where (review U8). */
@@ -119,7 +119,7 @@
 .fr-yr, .fr-miss { display: flex; flex-direction: column; gap: 6px; }
 .fr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .fr-rc { min-height: 30px; padding-block: 3px; padding-inline: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--t-cap); font-variant-numeric: tabular-nums; cursor: pointer; }
-.fr-rc:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.fr-rc:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .fr-tol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr)); gap: 2px 14px; }
 .fr-tol li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; font-size: var(--t-cap); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .fr-tol b { font-weight: 600; color: var(--text); }
@@ -167,7 +167,7 @@ svg.fr-chev { width: var(--ic-s); height: var(--ic-s); justify-self: end; transl
 .fr-try b { font-size: var(--t-body); font-weight: 600; }
 .fr-try i { font-style: normal; font-size: var(--t-cap); color: var(--text-3); }
 .fr-try .fr-chev { position: absolute; right: 9.5px; top: calc(50% - 8.5px); translate: none; }
-.fr-try:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.fr-try:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (hover: hover) { .fr-try:hover { background: var(--surface-3); } }
 .fr-cases, .fr-guess { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .fr-guessgo { width: 100%; }

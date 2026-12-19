@@ -36,6 +36,7 @@ import { mapRadius, treeCircW, treeEndHost, treeHost, treeNbr, treeNbrWidths, tr
 import { mapDepthOfTube } from './map-depth.ts';
 import type { ShuntEnd } from '../vessels/shunt-ends.ts';
 import { GLOW_LAYER } from '../glow.ts';
+import { smoothstep } from '../../shared/motion.ts';
 
 // (the branches' hosts and widths live in tree-hosts.ts, pure; the tests and the Circuit's depth order read them from there too)
 export { treeCircW, treeHost, treeEndHost, treeRunOn, treeRunOns };
@@ -270,7 +271,8 @@ export class CircuitTubes {
       e.goal = want && (e.lens || c.t > 0) ? 1 : 0;
       if (e.amount !== e.goal) { e.amount = Math.abs(e.goal - e.amount) <= k ? e.goal : e.amount + Math.sign(e.goal - e.amount) * k; moving = true; }
       // a liver branch grows along its flow on the change's own clock (circuit/grow.ts) instead of fading in: the portal venules, then the sinusoids, never a pop
-      const f = grown != null ? e.amount * c.body : (e.lens ? 1 : c.ramp * peelAt(c.t, e.rank)) * e.amount * c.body;
+      // (the amount's straight line is eased where it is drawn: smoothstep, the owner's pick on the 19 Dec motion mock, C-3)
+      const shown = smoothstep(e.amount), f = grown != null ? shown * c.body : (e.lens ? 1 : c.ramp * peelAt(c.t, e.rank)) * shown * c.body;
       if (grown != null) { e.obj.setReveal(grown); e.obj.setFlat(flatOf(grown)); }
       // the flow marks keep their pitch in scene units: the vessel's length is its body course's, then the map course's (circuit/view.ts)
       if (e.lens) (e.obj.toon.uniforms.len as { value: number }).value = e.lens[0] + (e.lens[1] - e.lens[0]) * c.t;

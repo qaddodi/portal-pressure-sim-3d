@@ -1,15 +1,10 @@
 @layer components {
 /* Compare (2D: app-01-chrome.css .cmp-*, app-03-layouts.css .cmp-*), in the 3D shell's tokens. Opacity and transform only. */
-.cmp-banner { position: absolute; left: 50%; width: max-content; max-width: calc(100vw - 24px); top: calc(var(--sh-pad-top) + 52px); transform: translate(-50%, -4px); display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 14px; border-radius: var(--r-card); text-align: center; justify-content: center; border: 1px solid var(--edge); background: var(--surface); pointer-events: auto;
+.cmp-banner { position: absolute; left: 50%; width: max-content; max-width: calc(100vw - 24px); top: calc(var(--sh-pad-top) + 52px); transform: translate(-50%, -4px); display: flex; align-items: center; gap: 10px; padding: 2px 6px 2px 14px; border-radius: var(--r-card); text-align: center; justify-content: center; border: 1px solid var(--edge); background: var(--surface); pointer-events: auto;
   box-shadow: 0 1px 2px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 0.8)), 0 8px 22px -10px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 1.4));
   opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small); }
 .cmp-banner[data-on="true"] { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
 .cmp-label { font: 600 var(--t-cap) / 1 var(--ui); color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-/* a choice is plain words: the chosen one --text at 600, the others --text-2 at 500, eased (HUMANIZED-DESIGN.md section 3) */
-.cmp-seg { display: inline-flex; gap: 4px; }
-.cmp-seg button { position: relative; min-width: 44px; height: var(--hit); padding: 0 12px; border: 0; background: none; color: var(--text-2); font: 500 var(--t-lab) / 1 var(--ui); font-variant-numeric: tabular-nums; transition: color var(--d-small) var(--ease-arrive), font-weight var(--d-small) var(--ease-arrive); }
-.cmp-seg button b { font-weight: 600; }
-.cmp-seg button[aria-pressed="true"] { color: var(--text); font-weight: 600; }
 /* the Compare banner's "Table" button is an action: words in the accent */
 .cmp-table-btn { position: relative; height: var(--hit); padding: 0 6px; border: 0; background: none; color: var(--accent-ink, var(--accent)); font: 600 var(--t-lab) / 1 var(--ui); }
 .cmp-badge { position: absolute; left: 50%; width: max-content; max-width: calc(100vw - 24px); top: calc(var(--sh-pad-top) + 96px); transform: translateX(-50%); padding: 0; background: none; color: var(--text); -webkit-text-stroke: 4px var(--label-halo); paint-order: stroke fill; stroke-linejoin: round; font: 600 var(--t-cap) / 1.2 var(--ui); pointer-events: none; opacity: 0; transition: opacity var(--d-small) var(--ease-arrive); }

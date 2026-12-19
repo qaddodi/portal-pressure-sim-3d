@@ -3,6 +3,7 @@
 // Pure: the card gives it times (ms on the page's clock) and reads the view it should draw at that time.
 import { blocksOf, FADE_MS, NS, whole0, type Box, type Goal, type LineName, type ProfilePlan, type Prof } from './model.ts';
 import { clock, MOTION_HITCH_MS } from '../../../clock/frame.ts';
+import { easeMove } from '../../../shared/motion.ts';
 
 /** The shown value's filter time (display-state.js SHOWN_TAU, s). */
 export const SHOWN_TAU = 0.2;
@@ -17,8 +18,8 @@ export function follow2(v: number, w: number, T: number, dt: number, tau: number
 }
 
 interface Fade { a: number; from: number; t0: number }
-/** The cosine ease of a fade begun at t0, 0 to 1 over FADE_MS. */
-const ease = (t0: number, now: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, (now - t0) / FADE_MS)));
+/** The move token's ease of a fade begun at t0, 0 to 1 over FADE_MS (was a cosine; the owner's pick on the 19 Dec motion mock). */
+const ease = (t0: number, now: number) => easeMove(Math.min(1, Math.max(0, (now - t0) / FADE_MS)));
 /** A fade's opacity now (2D blkOp). */
 export const fadeAt = (b: Fade, now: number) => b.from + (b.a - b.from) * ease(b.t0, now);
 interface Glide { x: number; y: number; fx: number; fy: number; t0: number }

@@ -76,7 +76,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
     }
    ],
    "kicker": "Size and signs",
-   "title": "A large varix is wider and more tortuous than a small one",
+   "title": "Small and large varices",
    "line": "A varix {fact:varix.small} is small and one {fact:varix.large} is large; this one measures {varix}.",
    "notes": "Here a varix is graded by size alone, and AASLD 2024 also names a medium grade. AASLD 2024 classes large varices, and small varices with red wale "
      + "marks or in Child–Pugh C cirrhosis, as high risk and calls for primary prophylaxis. The small varix is in the patient with clinically significant "
@@ -121,7 +121,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
     }
    ],
    "kicker": "Size and signs",
-   "title": "Red wale marks are a separate finding, not another size",
+   "title": "A small varix with red wale marks",
    "line": "Red wale marks raise the bleeding risk of a varix of any size and do not change its size grade.",
    "notes": "Red wale marks are areas of wall thinning on the varix; cherry-red spots are another red sign. AASLD 2024 counts such a varix as high risk, and the "
      + "risk of a first bleed also rises with varix size and Child–Pugh class. In this patient the marks appear as the wall stress nears the tear "
@@ -163,7 +163,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    },
    "question": "A varix runs on from the esophagus down the lesser curve. Is it treated like an esophageal varix?",
    "kicker": "Where they lie",
-   "title": "GOV1 follow esophageal rules; cardiofundal varices do not",
+   "title": "Gastric varices: the Sarin classes",
    "line": "Gastric varices are named by where they lie: GOV1 continue down the lesser curve, GOV2 run toward the fundus, IGV1 sit alone in the fundus and IGV2 lie elsewhere in the stomach.",
    "notes": "Baveno VIII recommends the Sarin classification for every gastric varix, to report them the same way, judge the bleeding risk and choose the "
      + "treatment. GOV1 are managed like esophageal varices. GOV2 and IGV1 are the cardiofundal varices: a bleed from one is a high-risk event, stopped with "
@@ -205,7 +205,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    },
    "question": "He oozes from a red stomach. Will lowering the portal pressure stop it?",
    "kicker": "Gastropathy",
-   "title": "Gastropathy follows the portal pressure; GAVE does not",
+   "title": "Gastropathy and GAVE",
    "line": "Portal hypertensive gastropathy is treated by lowering the portal pressure, with an NSBB first and a TIPS for severe or refractory bleeding. GAVE is " +
     "not a lesion of portal pressure and is treated at endoscopy.",
    "notes": "Baveno VIII keeps the earlier statement that gastropathy and GAVE must be told apart, because their treatments differ. Baveno VIII puts the NSBB first "
@@ -254,7 +254,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    "vignette": "A 58-year-old man with alcohol-associated cirrhosis had his large varices banded last week. Today he vomits blood.",
    "caseQ": "His varices were banded. What is bleeding now?",
    "kicker": "After banding",
-   "title": "A bleed after banding can come from the banding ulcer",
+   "title": "After banding",
    "line": "Banding leaves ulcers, and bleeding from one is rare but serious. It is managed case by case, and a TIPS is the rescue.",
    "notes": "Baveno VIII calls bleeding from a post-banding ulcer rare but serious and names the steps, chosen for each patient: a vasoactive drug, endoscopic " +
     "hemostasis, a temporary esophageal stent or balloon tamponade, and a rescue TIPS with embolization when needed, above all in high-risk patients (a "
@@ -292,7 +292,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    ],
    "question": "Blood at the stoma of a patient with cirrhosis. Could it be a varix?",
    "kicker": "Elsewhere",
-   "title": "Varices can open anywhere portal and systemic veins meet",
+   "title": "Where else varices open",
    "line": "Ectopic varices are collaterals outside the esophagus and stomach: in the duodenum, the rectum or around a stoma. A bleed from one is treated at " +
     "endoscopy or from inside the veins, with a TIPS or transvenous obliteration.",
    "notes": "Baveno VIII advises either endovascular treatment (a TIPS or transvenous obliteration) or endoscopic treatment for ectopic varices; the evidence is " +
@@ -339,7 +339,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
     "unit": "mmHg"
    },
    "kicker": "Insufflation",
-   "title": "Insufflation flattens the varix and lowers its transmural pressure",
+   "title": "Air in the esophagus",
    "line": "Insufflation raises the intraluminal pressure around the varix, so it looks narrower, and at a high enough pressure it looks flat.",
    "notes": "The intraluminal (esophageal) pressure from insufflation is varied from {fact:pressure.range-0-to-20-mmhg}, a teaching range rather than a clinical " +
    "one; it is not a setting on an endoscope. The varix keeps its size grade, because its resting diameter does not change; only its apparent size " +
@@ -387,7 +387,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    },
    "question": "If the varix looks flatter, has the portal hypertension improved?",
    "kicker": "Insufflation",
-   "title": "A flatter varix does not mean milder portal hypertension",
+   "title": "The varix that flattens",
    "line": "A flatter varix can reflect a higher intraluminal pressure, not improved portal hypertension; the HVPG is still {hvpg}.",
    "notes": "The intravariceal pressure is held the same across the insufflation pressures shown. More air in the esophagus can flatten a varix, so compare views "
      + "obtained at similar degrees of insufflation before concluding that it has regressed: a varix that looks smaller at a later endoscopy may only have "

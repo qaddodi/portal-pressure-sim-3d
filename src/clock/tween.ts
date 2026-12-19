@@ -1,6 +1,6 @@
 // The curves and the motion scale in TS. The one eased value is clock/ease.ts `Ease` (review A8-24: the second primitive, Tweened, is gone, so the audit's pop
 // detector sees every eased value). Every curve here is a token's string made a function (cubicBezierOf) or named for what it is (smootherstep).
-import { CARD_IN_MS, EASE_ARRIVE, cubicBezier, cubicBezierOf, easeArrive, easeInOutCubic, easeMove, linear, smoothstep, smootherstep, type Curve } from '../shared/motion.ts';
+import { CARD_IN_MS, D_SMALL, EASE_ARRIVE, cubicBezier, cubicBezierOf, easeArrive, easeInOutCubic, easeMove, linear, smoothstep, smootherstep, type Curve } from '../shared/motion.ts';
 export { easeArrive, easeInOutCubic, easeMove, linear, smoothstep, smootherstep };
 
 export type Ease = Curve;
@@ -8,7 +8,7 @@ export { cubicBezier, cubicBezierOf };
 /** Motion scale (docs/look-and-feel.md section 7): one curve family, one set of times. */
 export const MOTION = {
   /** card enters (= ui/motion.ts CARD_IN_MS, the owner's 340/520) */ cardInMs: CARD_IN_MS,
-  /** tags fade back in after the camera lands */ tagBackMs: 180,
+  /** tags fade back in after the camera lands (D_SMALL, the owner's pick on the 19 Dec motion mock) */ tagBackMs: D_SMALL,
   /** number roll */ rollMs: 400,
 } as const;
 /** 2D's --ease-arrive (tokens.css, ease.js EASE_ARRIVE), the one curve for what comes in: the CSS string and the function are the same curve. */

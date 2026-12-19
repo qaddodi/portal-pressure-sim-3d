@@ -82,7 +82,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    },
    "kicker": "Bleeding",
    "site": "sin",
-   "title": "A high bilirubin and MELD do not rule out a preemptive TIPS",
+   "title": "Bilirubin, MELD and the preemptive TIPS",
    "line": "Place a covered TIPS within {fact:tips.window.max}, ideally within 24, to lower the PPG of {ppg}. Once he meets the criteria, his bilirubin and MELD do not exclude it.",
    "notes": "Baveno VIII sets the criteria for a preemptive TIPS after esophageal or gastroesophageal varix type 1 (GOV1) bleeding: Child–Pugh C 10 to 13, " +
     "Child–Pugh B above 7 with active bleeding at the first upper endoscopy (EGD), or an HVPG of {fact:hvpg.ormore-20-mmhg} or more at the time of the " +
@@ -181,7 +181,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    },
    "kicker": "Bleeding",
    "site": "sin",
-   "title": "Age is one of the preemptive TIPS criteria",
+   "title": "The preemptive TIPS criteria",
    "line": "She qualifies on Child–Pugh, and her kidney and heart are within the trials' limits. At 79 she is past the age Baveno VIII names for a preemptive TIPS, so for now she has carvedilol and banding. Her PPG is {ppg}.",
    "notes": "The preemptive TIPS trials behind Baveno VIII 5.31 enrolled patients {fact:tips.preemptive.trial-age} with a creatinine under " +
     "{fact:creatinine.under-3-mgdl} and no heart failure, and so left out older patients, severe kidney disease and heart failure. The footnote of the " +
@@ -238,7 +238,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    },
    "kicker": "Bleeding",
    "site": "sin",
-   "title": "Past the window, a TIPS may still help",
+   "title": "Past the window",
    "line": "He met the preemptive criteria, but the stent comes on day 5. He is Child–Pugh C, and day 5 is {fact:tips.within-2-weeks}, " +
     "the window Baveno VIII allows, so the TIPS is placed. His PPG is {ppg}.",
    "notes": "Baveno VIII adds a new statement (level of evidence 4, a weak recommendation) for the patient who meets the preemptive TIPS criteria but misses the " +
@@ -305,7 +305,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    },
    "kicker": "Bleeding",
    "site": "sin",
-   "title": "Rebleeding despite carvedilol and banding calls for a rescue TIPS",
+   "title": "Rebleeding on carvedilol and banding",
    "line": "On carvedilol and after banding his PPG is {ppg}. The bleed has returned despite both, an indication to consider TIPS. Bleeding that will not stop is " +
     "bridged by a covered esophageal stent, preferred over balloon tamponade, to a salvage TIPS.",
    "notes": "Baveno VIII says a TIPS should be considered for bleeding despite secondary prophylaxis, and the prophylaxis it names is carvedilol or a nonselective " +
@@ -325,7 +325,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    ]
   },
   {
-   "title": "Ascites back after every paracentesis calls for TIPS",
+   "title": "Ascites after every paracentesis",
    "line": "Her ascites is {asc} with a PPG of {ppg}. Her liver, heart and kidneys pass the checks, so TIPS is considered, and discussed together with liver transplant.",
    "cite": "Baveno VIII 6.3, 6.4",
    "ask": [
@@ -558,7 +558,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    },
    "kicker": "The liver",
    "site": "sin",
-   "title": "A high MELD argues against an elective TIPS",
+   "title": "MELD and the elective TIPS",
    "line": "A MELD that does not exclude a preemptive TIPS argues against an elective one: before any stent, his liver blood flow is only {liver} of normal.",
    "notes": "AASLD 2021 regards patients with a MELD score of 18 or more as in general poor candidates for TIPS, but Baveno VIII sets no MELD threshold for TIPS " +
     "(the only MELD 18 in Baveno VIII is the risk of post-banding ulcer bleeding). Advanced age, cardiopulmonary insufficiency and sarcopenia " +
@@ -607,7 +607,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "caseQ": "Will a TIPS clear it?",
    "kicker": "The heart",
    "site": "cardiac",
-   "title": "A raised right atrial pressure points to the heart",
+   "title": "The raised right atrial pressure",
    "line": "His right atrial pressure is {ra}, and the portal vein pressure is {pv}. The HVPG of {hvpg} and the PPG of {ppg} are measured against the same raised pressure, so they understate it: congestion, not only sinusoidal resistance, drives the ascites.",
    "notes": "Right-sided congestion lifts the free and the wedged hepatic vein pressures together, so in pure congestion the HVPG stays normal or low; in this " +
     "patient the HVPG is still raised, which suggests that both the liver and the heart contribute. The PPG understates the portal pressure itself because " +
@@ -708,7 +708,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "caseQ": "Does that rule out a TIPS?",
    "kicker": "The brain and age",
    "site": "sin",
-   "title": "Past overt encephalopathy is a reason to prepare, not to refuse",
+   "title": "A past episode of overt encephalopathy",
    "cite": "Baveno VIII 6.14 to 6.16",
    "line": "Baveno VIII asks for her encephalopathy history and medicines to be reviewed, and for rifaximin to be considered before the stent. The model's HE " +
      "risk index with the stent is {he} (0 to 1, not a chance of HE).",
@@ -766,7 +766,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    },
    "kicker": "The brain and age",
    "site": "sin",
-   "title": "Age and frailty alone neither indicate nor exclude a TIPS",
+   "title": "Age and frailty",
    "line": "At 72 he is judged case by case, and frailty alone does not decide. What counts is the whole picture, with TIPS and liver transplant discussed together.",
    "notes": "Baveno VIII addresses recurrent or refractory ascites or hydrothorax in selected adults of 70 years or more, weighing benefit and risk (weak " +
     "recommendation). Sarcopenia and frailty can improve after TIPS but also predict poor outcomes, so they are weighed in the work-up, and a liver tumor " +

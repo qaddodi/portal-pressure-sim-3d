@@ -2,7 +2,7 @@
 // with the reading a sonographer would report beside it: the direction, the velocity against the vessel's usual range, the waveform pattern, and tiles (Speed, Max, Trough, Pulsatility,
 // the portal vein's congestion index, a stent's three gates). The vessel menu, the display (Spectrum, Color, Variance), Invert and the sweep window are the 2D controls.
 // The words and judgements are the 2D app's (copied: copied/doppler-*.copied.js); the spectrum is drawn on the GPU by the shared chart drawer (model.ts says how).
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import './doppler-card.css';
 import { I } from '../../shell/icons.tsx';
 import { clock, DOM } from '../../../clock/frame.ts';
@@ -12,6 +12,7 @@ import { Chart, type ChartCtx } from '../../charts/Chart.tsx';
 import { onZoomK } from '../../cards/zoom-k.ts';
 import type { ChartPainter } from '../../charts/painter.ts';
 import { feed } from '../feed.ts';
+import type { ReadingRows } from '../readings-rows.ts';
 import type { PaneProps } from '../TestsLayer.tsx';
 import { DopplerModel, WINDOWS, dopplerChartName, usualSpeed, type DopMode, type Gauge, type Report, type Tile } from './model.ts';
 import { PAD_L, PAD_R } from './copied/doppler-tables.copied.js';
@@ -27,8 +28,19 @@ import { observeThenFit } from '../../layout/fit-later.ts';
 import { fadeAttrs } from '../../fade.tsx';
 import { useView } from '../views.ts';
 import { Control } from '../../surface/Button.tsx';
+import { shallow } from '../../live/live.ts';
+import { Live, LiveRoot, useLiveSel, useLiveSelOf, useLiveStore } from '../../live/live.tsx';
 
-const same = (a: Report | null, b: Report) => !!a && JSON.stringify(a) === JSON.stringify(b);
+// Every number the report prints is a slot of the one Report (live/live.tsx): React builds the layout once and a model frame writes only what changed.
+const K = Live<Report>;
+/** What the pane's layout is made of (tests/live-panes.test.ts: it holds still while only numbers move):
+ *  what sizes the report's strip (the speed counts only its digits, they are tabular), the vessel kind, whether there is a gauge. */
+export const dopplerShape = (r: Report | null) => ({ stripKey: `${r?.dir}|${r?.vel.length}|${r?.pattern}|${r?.none}|${r?.acquiring}`, kind: r?.kind ?? 'portal', hasGauge: !!r?.gauge });
+const NO_TILE: Tile = { k: '', label: '', v: '—', unit: '', show: false };
+const tileOf = (v: Report, k: string): Tile => v.tiles.find((t) => t.k === k) ?? NO_TILE;
+/** What a tile is made of (its place in the row, its name, whether it samples a stent gate, whether it is the one sampled): a change of these is a layout change, a change of its number is not. */
+interface TileDef { k: string; label: string; seg: string; here: boolean }
+const sameDefs = (a: TileDef[], b: TileDef[]): boolean => a.length === b.length && a.every((t, i) => t.k === b[i]!.k && t.label === b[i]!.label && t.seg === b[i]!.seg && t.here === b[i]!.here);
 
 /** The rows judged against a usual range (they keep a slot for the word, so the number never moves when it comes or goes). */
 const judged = (t: Tile): boolean => t.k === 'Speed' || t.k === 'RI' || !!t.seg;
@@ -50,12 +62,15 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   const [invert, setInvert] = useState(m.invert);
   const [sweepIndex, setSweepIndex] = useState(m.sweepIndex);
   // (the report is the pane's first render, not an effect's: tiles, note and gauge empty on the first paint made the card grow when they came, 24 Nov)
-  const [rep, setRep] = useState<Report | null>(() => { if (latest.frame) m.ingest(latest.frame); return m.report(); });
+  // (the report is the pane's first render, not an effect's: tiles, note and gauge empty on the first paint made the card grow when they came, 24 Nov)
+  const repNow = useRef<Report | null>(null);
+  if (!repNow.current) { if (latest.frame) m.ingest(latest.frame); repNow.current = m.report(); }
+  // the report, held in one store the slots read (live/live.ts); `refresh` below reads it again and tells them, with no render
+  const store = useLiveStore<Report>(() => repNow.current, []);
   const probe = useDopplerProbe((s) => s.probe);
   const setGate = useDopplerProbe((s) => s.setGate);
   const gate = useDopplerProbe((s) => s.gate);
   const dirty = useRef(true);
-  const lastRep = useRef<Report | null>(null);
   // the spectrum is drawn at the size the 2D stylesheet gives its box (.dop-box: 1.6 to 1 beside the report, the height left on a sheet), read by an observer (Cv.tsx)
   const h0 = Math.max(150, Math.round(p.plot)), cv = useCv(h0), h = cv.h, host = usePaneHost();
   const ctxRef = useRef<ChartCtx | null>(null);
@@ -74,7 +89,8 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   const refresh = () => {
     const r = m.report();
     aria.current = r.aria || dopplerChartName(m.mode);
-    if (!same(lastRep.current, r)) { lastRep.current = r; setRep(r); }
+    repNow.current = r;
+    store.refresh();
   };
   const draw = () => {
     const c = ctxRef.current, pt = painter.current;
@@ -119,6 +135,7 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   // the slide's state changed (a what-if, a time-lapse day): the reading follows it at once, not at the next frame
   useEffect(() => { refresh(); dirty.current = true; clock.invalidate('doppler', DOM); }, [pinN]);
   // a slide's options change in place (the next slide, a compare button): the display goes back to Spectrum unless the slide names one
+  // lint-ok live-surface: a slide's options, a key that changes with the slide and never with a frame
   const optKey = JSON.stringify(p.options ?? null);
   const firstOpt = useRef(true);
   useEffect(() => {
@@ -126,7 +143,8 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
     m.configure(p.options); setMode(m.mode); refresh(); dirty.current = true; clock.invalidate('doppler', DOM);
   }, [optKey]);
 
-  const stripKey = `${rep?.dir}|${rep?.vel}|${rep?.pattern}|${rep?.none}|${rep?.acquiring}`;
+  // (what the report's strip is made of: the digits of the speed are tabular, so only how many there are can change its size)
+  const { stripKey, kind, hasGauge } = useLiveSelOf(store, dopplerShape, shallow);
   useLayoutEffect(() => {
     const rp = reportRef.current, box = cv.ref.current;
     if (!rp || !box) return;
@@ -145,8 +163,6 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   useEffect(() => { dirty.current = true; clock.invalidate('doppler', DOM); }, [ovTop]);
 
   const modes = DOPPLER_MODES as { id: DopMode; label: string; short: string }[];
-  const kind = rep?.kind ?? 'portal';
-  const g = rep?.gauge ?? null;
   // (the gauge's middle runs between its two round ends' centres, 4 px in from each: its share of the track less the two half ends; the track's width is read when the browser reports a new one, 2D gaugeWrite)
   const trackRef = useRef<HTMLDivElement>(null);
   const [trackW, setTrackW] = useState(0);
@@ -154,32 +170,30 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
     const el = trackRef.current;
     if (!el || typeof ResizeObserver !== 'function') return;
     return observeThenFit([el], () => { const w = el.getBoundingClientRect().width || 0; if (w && Math.abs(w - trackW) > 0.5) setTrackW(w); });   // (after the observer's delivery: what it sets changes the size of a box above it)
-  }, [!!g, trackW]);
+  }, [hasGauge, trackW]);
   // the Tests card says the speed's usual range in words, a ruled row of the figures ("Usual speed 15 to 40", "≥30"); a slide's card keeps the gauge. (Mohammad, 25 Nov, mock Q: no bar.) The row fades with the range, and holds the last words while it does.
   const usualG = useRef<Gauge | null>(null);
-  if (g) usualG.current = g;
-  const usualWords = usualSpeed(usualG.current);
-  const readingRows = useMemo(() => dopplerRows(rep, p.slide ? '' : usualWords), [rep, p.slide, usualWords]);
-  const sw = g ? Math.max(0.001, (g.p1 - g.p0) / 100) : 1;
-  const kMid = trackW > 8 ? Math.max(0, (sw * trackW - 8) / (trackW - 8)) : sw;
-  const gaugeEl = g && (
-    <div className="dop-range" data-out={String(!!g.out)} title={g.title}>
+  const usualOf = (r: Report): Gauge | null => { if (r.gauge) usualG.current = r.gauge; return usualG.current; };
+  const kMidOf = (g: Gauge): number => { const sw = Math.max(0.001, (g.p1 - g.p0) / 100); return trackW > 8 ? Math.max(0, (sw * trackW - 8) / (trackW - 8)) : sw; };
+  const gaugeEl = hasGauge && (
+    <K as="div" className="dop-range" attrs={(r) => ({ 'data-out': String(!!r.gauge?.out), title: r.gauge?.title })}>
       <div className="dop-track" ref={trackRef}>
         <i className="dop-band dop-band-caps">
-          <i className="dop-bm" style={{ translate: `${g.p0}cqw 0`, scale: `${kMid.toFixed(4)} 1` }} />
-          <i className="dop-bc" style={{ translate: `${g.p0}cqw 0` }} />
-          <i className="dop-bc" style={{ translate: `calc(${g.p1}cqw - 8px) 0` }} />
+          <K as="i" className="dop-bm" style={(r) => (r.gauge ? { translate: `${r.gauge.p0}cqw 0`, scale: `${kMidOf(r.gauge).toFixed(4)} 1` } : {})} />
+          <K as="i" className="dop-bc" style={(r) => ({ translate: `${r.gauge?.p0 ?? 0}cqw 0` })} />
+          <K as="i" className="dop-bc" style={(r) => ({ translate: `calc(${r.gauge?.p1 ?? 0}cqw - 8px) 0` })} />
         </i>
-        <i className="dop-mark" style={{ translate: `${g.pm}cqw 0` }} />
+        <K as="i" className="dop-mark" style={(r) => ({ translate: `${r.gauge?.pm ?? 0}cqw 0` })} />
       </div>
       <div className="dop-ticks tnum">
-        <span className="dop-g-zero" data-u="" style={{ translate: `${g.pz}cqw 0` }}>0</span>
-        <span className="dop-g-lo" data-u={g.open ? 'cm/s' : ''} style={{ translate: `${g.p0}cqw 0` }}>{g.n0}</span>
-        <span className="dop-g-hi" data-u="cm/s" {...fadeAttrs(!g.open)} style={{ translate: `${g.p1}cqw 0` }}>{g.open ? '' : g.n1}</span>
+        <K className="dop-g-zero" data-u="" style={(r) => ({ translate: `${r.gauge?.pz ?? 0}cqw 0` })} text={() => '0'} />
+        <K className="dop-g-lo" attrs={(r) => ({ 'data-u': r.gauge?.open ? 'cm/s' : '' })} style={(r) => ({ translate: `${r.gauge?.p0 ?? 0}cqw 0` })} text={(r) => r.gauge?.n0 ?? ''} />
+        <K className="dop-g-hi" data-u="cm/s" attrs={(r) => ({ ...fadeAttrs(!r.gauge?.open) })} style={(r) => ({ translate: `${r.gauge?.p1 ?? 0}cqw 0` })}
+          text={(r) => (r.gauge?.open ? '' : r.gauge?.n1 ?? '')} />
       </div>
-    </div>
+    </K>
   );
-  return (
+  const view = (
     <div className={`dop instrument-view ${p.slide ? 'dop-slide' : 'dop-tests'}`} data-pane="doppler" data-kind={kind}>
       {/* A slide's data card has no head: no title, no vessel row, no controls, so the monitor takes the room (Mohammad, 28 Nov: "doesn't need a title tbh just maximize the monitor area";
           4 Dec: "too much space above it AND control panel"). The slide sets its vessel and display (docs/approved/doppler-card.md, card-headers.md). */}
@@ -204,43 +218,94 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
       )}
       <div className="dop-main">
         <div className="chart-box dark dop-box" style={host.box(h0)}>
-          <Cv at={cv.ref}><Chart tag="doppler" painter={painter} glide={false} deps={[mode, invert, sweepIndex, h, probe, gate, optKey, ovTop]} label={rep?.aria || dopplerChartName(mode)}
-            readings={readingRows}
-            build={(c) => {
-              ctxRef.current = c;
-              m.dpr = painter.current?.ratio ?? 1;   // (the canvas's own pixel ratio, a card zoom's included (charts/gl.ts chartRatio): a spectral line is one of its pixels wide)
-              m.pickWindow(c.w - (PAD_L as number) - (PAD_R as number));
-              if (m.sweepIndex !== sweepIndex) queueMicrotask(() => setSweepIndex(m.sweepIndex));
-              return m.frameFor(c.w, h, clock.now(), aria.current, c.pal.tok('doppler'));
-            }} /></Cv>
+          <Cv at={cv.ref}>
+            <DopChart mode={mode} slide={!!p.slide} usualOf={usualOf} painter={painter} deps={[mode, invert, sweepIndex, h, probe, gate, optKey, ovTop]}
+              build={(c) => {
+                ctxRef.current = c;
+                m.dpr = painter.current?.ratio ?? 1;   // (the canvas's own pixel ratio, a card zoom's included (charts/gl.ts chartRatio): a spectral line is one of its pixels wide)
+                m.pickWindow(c.w - (PAD_L as number) - (PAD_R as number));
+                if (m.sweepIndex !== sweepIndex) queueMicrotask(() => setSweepIndex(m.sweepIndex));
+                return m.frameFor(c.w, h, clock.now(), aria.current, c.pal.tok('doppler'));
+              }} />
+          </Cv>
         </div>
         <div className="dop-report" ref={reportRef}>
-          <b className="dop-dir" data-sev={rep?.sev || undefined}>{rep ? rep.dir : '—'}</b>
+          <K as="b" className="dop-dir" attrs={(r) => ({ 'data-sev': r.sev || undefined })} text={(r) => r.dir} />
           <div className="dop-velrow">
-            <span className="dop-vel tnum" {...fadeAttrs(!rep?.none)} data-out={String(!!g?.out)}>
-              <b>{rep && !rep.acquiring ? rep.vel : '—'}</b><small className="dop-unit">cm/s<span className="dop-mean" /></small>
-            </span>
-            <div className="dop-pattern">{rep?.pattern || ''}</div>
+            <K className="dop-vel tnum" attrs={(r) => ({ ...fadeAttrs(!r.none), 'data-out': String(!!r.gauge?.out) })}>
+              <K as="b" text={(r) => (r.acquiring ? '—' : r.vel)} /><small className="dop-unit">cm/s<span className="dop-mean" /></small>
+            </K>
+            <K as="div" className="dop-pattern" text={(r) => r.pattern || ''} />
           </div>
           <dl className="dop-stats">
-            {(rep?.tiles ?? []).map((t) => (
-              <div key={t.k} className={[t.k === 'Speed' ? 'dop-speed' : '', t.here ? 'on' : ''].filter(Boolean).join(' ') || undefined} {...fadeAttrs(t.show)} data-out={judged(t) ? String(!!t.out) : undefined} title={t.title}>
-                <dt className="dop-k" aria-label={t.k === 'CI' ? 'Congestion index' : t.k === 'RI' ? 'Resistive index' : undefined}>
-                  {t.seg && !p.slide
-                    ? <Control className="dop-seg" aria-pressed={!!t.here} title={`Sample the stent at its ${t.label.toLowerCase()} end`}
-                      aria-label={`${t.label}, ${t.v} centimeters per second${t.here ? ', sampling here' : ''}. Activate to sample here.`}
-                      onClick={() => setGate(t.seg as Gate)}>{t.label}</Control>
-                    : t.label}
-                </dt>
-                <dd className="dop-v tnum">{t.v}{t.unit && t.v !== '—' ? <small>{t.unit}</small> : null}{judged(t) ? <i className="dop-dev" aria-hidden={!t.out}>{devWord(t)}</i> : null}</dd>
-                {t.k === 'Speed' && p.slide && gaugeEl}
-              </div>
-            ))}
-            {!p.slide && <div className="dop-usual" title={usualG.current?.title} {...fadeAttrs(!!g)}><dt>Usual speed</dt><dd className="tnum">{usualWords}</dd></div>}
+            <TileRows slide={!!p.slide} gaugeEl={gaugeEl} setGate={setGate} />
+            {!p.slide && (
+              <K as="div" className="dop-usual" attrs={(r) => ({ title: usualOf(r)?.title, ...fadeAttrs(!!r.gauge) })}>
+                <dt>Usual speed</dt><K as="dd" className="tnum" text={(r) => usualSpeed(usualOf(r))} />
+              </K>
+            )}
           </dl>
-          <p className="dop-note">{rep?.note || ''}</p>
+          <K as="p" className="dop-note" text={(r) => r.note || ''} />
         </div>
       </div>
     </div>
+  );
+  return <LiveRoot store={store}>{view}</LiveRoot>;
+}
+
+/** The Doppler chart, with the label and the hidden table a screen reader gets: they follow the reading at most once a second (review D-16: they were rewritten with every velocity change). */
+interface DopChartIn {
+  mode: DopMode; slide: boolean; usualOf: (r: Report) => Gauge | null; painter: React.MutableRefObject<ChartPainter | null>; deps: readonly unknown[]
+  build: (c: ChartCtx) => ReturnType<DopplerModel['frameFor']>
+}
+function DopChart({ mode, slide, usualOf, painter, deps, build }: DopChartIn) {
+  const said = useLiveSel<Report, Said>((r) => ({
+    label: r?.aria || dopplerChartName(mode), rows: r ? dopplerRows(r, slide ? '' : usualSpeed(usualOf(r))) : [],
+  }), sameSaid, 1000);
+  return <Chart tag="doppler" painter={painter} glide={false} deps={deps} label={said.label} readings={said.rows} build={build} />;
+}
+interface Said { label: string; rows: ReadingRows }
+const sameSaid = (a: Said, b: Said): boolean =>
+  a.label === b.label && a.rows.length === b.rows.length && a.rows.every((x, i) => x[0] === b.rows[i]![0] && x[1] === b.rows[i]![1]);
+
+/** The report's figures, one ruled row a tile. Which tiles stand, their names and whether one is the stent's gate being read are the layout; each number, word and mark is a slot. */
+function TileRows({ slide, gaugeEl, setGate }: { slide: boolean; gaugeEl: ReactNode; setGate: (g: Gate) => void }) {
+  const defs = useLiveSel<Report, TileDef[]>((r) => (r ? r.tiles.map((t) => ({ k: t.k, label: t.label, seg: t.seg ?? '', here: !!t.here })) : []), sameDefs);
+  return (
+    <>
+      {defs.map((d) => {
+        const T = (r: Report): Tile => tileOf(r, d.k);
+        return (
+          <K as="div" key={d.k} className={[d.k === 'Speed' ? 'dop-speed' : '', d.here ? 'on' : ''].filter(Boolean).join(' ') || undefined}
+            attrs={(r) => ({ ...fadeAttrs(T(r).show), 'data-out': judged(T(r)) ? String(!!T(r).out) : undefined, title: T(r).title })}>
+            <dt className="dop-k" aria-label={d.k === 'CI' ? 'Congestion index' : d.k === 'RI' ? 'Resistive index' : undefined}>
+              {d.seg && !slide
+                ? <K as={Control} className="dop-seg"
+                    attrs={(r) => ({
+                      'aria-pressed': String(!!T(r).here),
+                      'aria-label': `${d.label}, ${T(r).v} centimeters per second${T(r).here ? ', sampling here' : ''}. Activate to sample here.`,
+                    })}
+                    title={`Sample the stent at its ${d.label.toLowerCase()} end`} onClick={() => setGate(d.seg as Gate)}>{d.label}</K>
+                : d.label}
+            </dt>
+            <TileValue d={d} T={T} />
+            {d.k === 'Speed' && slide && gaugeEl}
+          </K>
+        );
+      })}
+    </>
+  );
+}
+
+/** One tile's number, its unit (a small word that stands only beside a reading) and, for the judged rows, the slot for the word beside an out-of-range number. */
+function TileValue({ d, T }: { d: TileDef; T: (r: Report) => Tile }) {
+  const unit = useLiveSel<Report, string>((r) => (r && T(r).unit && T(r).v !== '—' ? T(r).unit : ''));
+  const judge = useLiveSel<Report, boolean>((r) => !!r && judged(T(r)));
+  return (
+    <dd className="dop-v tnum">
+      <K text={(r) => T(r).v} />{unit ? <small>{unit}</small> : null}
+      {judge ? <K as="i" className="dop-dev" attrs={(r) => ({ 'aria-hidden': String(!T(r).out) })}
+        text={(r) => devWord(T(r))} /> : null}
+    </dd>
   );
 }

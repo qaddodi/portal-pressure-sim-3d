@@ -64,5 +64,5 @@ test('#9: the scope card words say what is absent', () => {
   assert.deepEqual(cornerWords({ present: true, grade: 'Large', redOn: true }), ['Large', 'Red wale']);
   assert.deepEqual(cornerWords({ present: true, grade: 'Small', redOn: false }), ['Small', 'No red wale marks']);
   assert.deepEqual(cornerWords({ present: false, grade: '—', redOn: false }), ['—', '—']);
-  assert.match(read('src/ui/tests/endo/EndoPane.tsx'), /const \[gradeWord, redWord\] = cornerWords\(rd\);/);
+  assert.match(read('src/ui/tests/endo/EndoPane.tsx'), /text=\{\(v\) => cornerWords\(v\)\[0\]\}[\s\S]*text=\{\(v\) => cornerWords\(v\)\[1\]\}/);
 });

@@ -6,7 +6,7 @@
 //   rate    { perMs }       a straight line at a fixed speed in units per ms (a 0..1 fade in 180 ms is perMs = 1 / 180): never faster, never overshoots
 //   follow  { tauMs }       exponential approach with time constant tauMs (a size that follows a number that changes every model frame)
 import { clock, type Clock, type Draws, type Hold } from './frame.ts';
-import { easeInOutCubic, MOTION, type Ease as Curve } from './tween.ts';
+import { easeMove, MOTION, type Ease as Curve } from './tween.ts';
 
 export type EaseSpec =
   | { ms: number; curve?: Curve; done?: () => void; /** the page time the move starts at (default: now): for an owner that is stepped by hand with its own `now` */ at?: number }
@@ -86,7 +86,7 @@ export class Ease implements EaseBase {
     let v: number, landed = false;
     if ('ms' in s) {
       const k = Math.min(1, (now - this.t0 - this.lost) / s.ms);
-      v = k >= 1 ? this.goal : this.from + (this.goal - this.from) * (s.curve ?? easeInOutCubic)(k); landed = k >= 1;
+      v = k >= 1 ? this.goal : this.from + (this.goal - this.from) * (s.curve ?? easeMove)(k); landed = k >= 1;
     } else if ('perMs' in s) {
       const d = this.goal - this.value, k = dt * s.perMs;
       v = Math.abs(d) <= k ? this.goal : this.value + Math.sign(d) * k; landed = v === this.goal;

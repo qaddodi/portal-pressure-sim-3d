@@ -1,6 +1,7 @@
 // A mouse-wheel notch's zoom, glided (the 2D app's wheel-glide.js, same numbers). One notch runs over WHEEL_GLIDE_MS on the camera's own curve; a notch that comes while the
 // last is still moving starts from where the zoom is and at the speed it has, so a run of notches reads as one continuous zoom. A trackpad stays direct.
-import { CARRY_MAX, carried, easeCamera } from './ease.ts';
+import { carried, easeCamera } from './ease.ts';
+import { carrySlope } from '../../shared/motion.ts';
 
 export const WHEEL_GLIDE_MS = 100;
 
@@ -11,7 +12,6 @@ export function isPadWheel(ev: WheelLike): boolean {
   return ev.deltaMode === 0 && (ev.deltaX !== 0 || ev.wheelDeltaY == null || Math.abs(Math.abs(ev.wheelDeltaY) - Math.abs(ev.deltaY) * 3) < 1);
 }
 
-const easeSlope = (t: number): number => (t <= 0 || t >= 1 ? 0 : 30 * t * t * (1 - t) * (1 - t));
 
 export interface WheelGlideOptions {
   ask(cb: (now: number) => void): number;
@@ -25,7 +25,7 @@ export function createWheelGlide({ ask, cancel, apply, ms = WHEEL_GLIDE_MS }: Wh
   let id = 0, from = 0, to = 0, applied = 0, t0 = 0, c0 = 0, px = 0, py = 0;
   const raw = (now: number) => Math.min(1, Math.max(0, (now - t0) / ms));
   const posAt = (now: number) => { const r = raw(now); return from + (to - from) * carried(easeCamera(r), r, c0); };
-  const velAt = (now: number) => { const r = raw(now); return r >= 1 ? 0 : ((to - from) / ms) * (easeSlope(r) + (c0 > 0 ? Math.min(c0, CARRY_MAX) * (1 - r) * (1 - 3 * r) : 0)); };
+  const velAt = (now: number) => { const r = raw(now); return r >= 1 ? 0 : ((to - from) / ms) * carrySlope(r, c0); };
   function step(now: number) {
     id = 0;
     const p = posAt(now), d = p - applied;

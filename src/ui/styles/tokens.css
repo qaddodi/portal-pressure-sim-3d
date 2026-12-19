@@ -171,6 +171,7 @@
   /* the thumb dock's two sides, ONE sum for everything that stands on it or is the dock (5 Dec 2026, the case bar stood 2 px wider each side than the tab row: it had taken the 6 px bottom inset for its sides):
      the dock itself, the case bar and any bar that joins it read these two, never a number of their own; an upright iPad's are the column's (below). tests/dock-sides-one.test.ts */
   --dock-l: var(--dock-col-l, calc(var(--safe-l, 0px) + var(--edge-phone))); --dock-r: var(--dock-col-r, calc(var(--safe-r, 0px) + var(--edge-phone)));
+  --bar-h: min(var(--hit), 40px); /* a top-bar button: --hit as far as the 46 px pill less its 3 px padding allows (a phone's 42 px pill: 36) */
   --hit: 36px; /* a control's visible short side: 36 px on a mouse screen, 44 px on touch (below); tests/tap-size.test.ts */
   --font-ui: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-num: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
