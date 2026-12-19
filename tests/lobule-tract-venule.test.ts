@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ShaderMaterial } from 'three';
-import { N_TRACTS, TRACT_PATTERN, inletScale, tractVenules } from '../src/scene/lobule/tract-venule.ts';
+import { INLET_FEED_END, N_TRACTS, TRACT_PATTERN, inletScale, inletWidthAt, tractVenules } from '../src/scene/lobule/tract-venule.ts';
 import { tissueOf, type LobuleModel } from '../src/scene/lobule/model.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { framedTriad } from '../src/scene/lobule/captions.ts';
@@ -81,9 +81,36 @@ test('the 3D lobule: every venule mouth knows its tract; the muscle and collagen
   // the inlets: each vertex has its tube's tract, and the six widths follow the lumens (none feed a shut venule, thinner ones a narrowed venule)
   assert.deepEqual(tractsOf('inlets'), [0, 1, 2, 3, 4, 5], 'inlet vertices know their tract');
   assert.ok(parts.inlets!.geometry.getAttribute('tractIn')!.count === parts.inlets!.geometry.getAttribute('tract')!.count);
+  // (and which way round the hexagon it runs, the neighbour that feeds its far end: both ways for every tract)
+  { const a = parts.inlets!.geometry.getAttribute('tractIn')!, o = parts.inlets!.geometry.getAttribute('tract')!, seen = new Set<string>();
+    for (let i = 0; i < a.count; i++) seen.add(`${o.array[i * 3 + 2]}:${a.array[i * 3 + 2]}`);
+    assert.deepEqual([...seen].sort(), [0, 1, 2, 3, 4, 5].flatMap((t) => [`${t}:0`, `${t}:1`])); }
   want.forEach((v) => {
     const w = u('inlets')[v.id]!;
     assert.ok(Math.abs(w - inletScale(v.lumen)) < 1e-6, `tract ${v.id} inlet width`);
     if (v.patency === 'obliterated') assert.ok(w < 0.03, 'no inlet feeds a shut venule'); else if (v.patency === 'narrowed') assert.ok(w < 1 && w > 0.3);
   });
+});
+
+test('a shut or narrowed venule leaves its edge tubes fed from the next tract: no tube ends on a vessel that is gone, and the two tubes of an edge meet at one width', () => {
+  const net = buildLobule();
+  const ins = net.courses.filter((c) => c.kind === 'in');
+  assert.equal(ins.length, 12);
+  // (each tract runs one tube each way round the hexagon; the one with sign +1 meets the next tract's -1 tube at the edge's middle)
+  for (let i = 0; i < 6; i++) assert.deepEqual(ins.filter((c) => c.tri === i).map((c) => c.sign).sort(), [-1, 1]);
+  for (const u of [0.25, 0.5, 1]) {
+    const w = tractVenules(u).map((t) => inletScale(t.lumen));
+    for (let i = 0; i < 6; i++) {
+      const j = (i + 1) % 6;
+      assert.ok(Math.abs(inletWidthAt(w[i]!, w[j]!, 1) - inletWidthAt(w[j]!, w[i]!, 1)) < 1e-9, `edge ${i}-${j} meets whole at psvdU ${u}`);
+      for (const [a, b] of [[i, j], [j, i]] as const) {
+        const next = w[b]!;
+        for (let y = 0; y <= 1.0001; y += 0.05) assert.ok(inletWidthAt(w[a]!, next, y) >= next * INLET_FEED_END - 1e-9, `tract ${a} tube at ${y.toFixed(2)} keeps the next tract's feed`);
+      }
+    }
+  }
+  // the obliterated tract's tubes taper to the feed's end width at the plug, never to nothing, while a spared tract's are whole
+  const w = tractVenules(1).map((t) => inletScale(t.lumen)), shut = tractVenules(1).find((t) => t.patency === 'obliterated')!.id;
+  assert.ok(Math.abs(inletWidthAt(w[shut]!, 1, 0) - INLET_FEED_END) < 1e-9);
+  assert.equal(inletWidthAt(1, 1, 0), 1);
 });
