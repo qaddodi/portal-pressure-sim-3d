@@ -43,7 +43,7 @@ test('a stain switch paints the tissue once: the plate laid in is the goal, noth
   };
   const asks: { a: { stain: string | null; strands?: boolean; strandStain?: string }; done: (b: unknown, x?: unknown) => void }[] = [];
   const pre: { a: { stain: string; strands?: boolean }; done: (b: unknown, x?: unknown) => void }[] = [];
-  lob.plates = { available: true, aheadBusy: false, ask: (a: never, done: never) => { asks.push({ a, done }); }, prefetch: (a: never, done: never) => { pre.push({ a, done }); return true; }, dispose() { /* */ } };
+  lob.plates = { available: true, aheadBusy: false, adopt: () => false, ask: (a: never, done: never) => { asks.push({ a, done }); }, prefetch: (a: never, done: never) => { pre.push({ a, done }); return true; }, dispose() { /* */ } };
   const bmp = (w = PLATE_PX, h = PLATE_PX) => ({ width: w, height: h, close() { /* */ } });
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
   const run = async (n: number) => { for (let i = 0; i < n; i++) { lob.update(true, 0, 0, 1, false, 1); await wait(8); } };
