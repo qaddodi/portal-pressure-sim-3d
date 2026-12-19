@@ -67,8 +67,8 @@ const PART_VS_PLACE = /* glsl */ `
 #ifdef TRACT
   { float ts = uTract[int(tract.z + 0.5)];
 #ifdef TRACT_IN
-    // (a tube is also fed from its far end by the next tract's venule, never ending as a dead stub: its calibre runs from ${INLET_FEED_END} of the full width at its own venule to the full width at that end;
-    //  the heads run only with the blood of its own venule)
+    // (a tube is also fed from its far end by the next tract's venule, never a dead stub: ${INLET_FEED_END} of full width at its own venule, full at that end)
+    // (the heads run only with the blood of its own venule)
     float own = ts;
     ts = mix(ts, 1.0, smoothstep(0.55, 1.0, tractIn.y) * smoothstep(0.03, 0.15, ts));
     ts = max(ts, uTract[int(mod(tract.z + (tractIn.z > 0.5 ? 5.0 : 1.0) + 0.5, 6.0))] * mix(${INLET_FEED_END}, 1.0, tractIn.y));
