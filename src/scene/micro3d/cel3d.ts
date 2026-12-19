@@ -21,7 +21,7 @@ import { PREMULT_OVER } from '../materials/premult.ts';
 import { CEL_LIGHT_UNIT } from '../cel-glsl.ts';
 import { RET_LUMEN_S, RET_CEN_MAX, STROMA_GLSL, STROMA_N, WALL_TISSUE, type WallTissue } from '../lobule/trichrome.ts';
 import { tubeFrames } from './tube-frames.ts';
-import { SHAPE_VS_APPLY, SHAPE_VS_DECL, shapeUniform } from './sinusoid-shape.ts';
+import { SHAPE_VS_APPLY, SHAPE_VS_DECL, inletUniforms, shapeUniform, type InletUniforms } from './sinusoid-shape.ts';
 import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL } from '../lobule/geometry.ts';
 import type { LobClipUniforms } from '../lobule/plate.ts';
 import { lobClipUniforms } from '../lobule/plate-gl.ts';
@@ -156,6 +156,10 @@ attribute float lum;
 uniform vec3 uLumen;
 #endif
 ${SHAPE_VS_DECL}
+#ifdef SHAPE
+uniform vec3 uInletLumen;
+uniform vec3 uInletTint;
+#endif
 varying vec3 vN;
 varying vec3 vVD;
 varying vec3 vC;
@@ -190,6 +194,15 @@ ${SHAPE_VS_APPLY}
 #endif
 #ifdef LUMEN
   vC += (uLumen - vC) * lum;
+#endif
+#ifdef SHAPE
+  // (the blood in the inlet is the portal venule's: the share of the wall melted into the blood takes its colour, and the trough its colour over the lumen's own)
+#ifdef LUMEN
+  vC += (uInletLumen - uLumen) * (lum * shapeW);
+#endif
+#ifdef INLET_TINT
+  vC *= mix(vec3(1.0), uInletTint, shapeW);
+#endif
 #endif
 #ifdef USE_INSTANCING_COLOR
   vC *= instanceColor;
@@ -677,7 +690,7 @@ export interface MicroOptions {
   /** A HUG part stands this many px (the line's unit) out from its vessel's wall on screen, so the vessel's outline lies between them. */
   hugGap?: number;
   /** The part's shape follows the sinusoid's state on the GPU (the geometry carries `dH` and `dD`, and with `second` also `dH2`; sinusoid-shape.ts): `u` is the scene's one shape uniform. */
-  shape?: { u: { value: Vector4 }; second?: boolean; anchored?: boolean };
+  shape?: { u: { value: Vector4 }; second?: boolean; anchored?: boolean; inlet?: InletUniforms; tint?: boolean };
   /** The Reticulin stain's shared uniforms (the Lobule's, retUniforms()) and what this part is under it: a channel (a pale lumen lined by the cords' pink and the black line), a
    *  wall (a pale lumen in a black hull) or a cord's own canal (the bile canaliculi: the cords' pink). None: never stained. */
   /** `tissue`: a wall's tissue under the stain (trichrome.ts WALL_TISSUE): a thin vein's line (default), the arteriole's muscle coat, the ductule's epithelium. */
@@ -717,7 +730,7 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
     vertexShader: MICRO_VS, fragmentShader: MICRO_FS, vertexColors: !!o.vertexColors,
     defines: { ...(o.warp ? { WARP: '' } : {}), ...(o.flow ? { FLOW: '' } : {}), ...(o.gaps && !o.holes ? { GAPS: '' } : {}), ...(o.gaps && o.holes ? { HOLES: '' } : {}), 
       ...(o.rimUV ? { RIM_UV: '' } : {}), 
-      ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), 
+      ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}), ...(o.shape.tint ? { INLET_TINT: '' } : {}) } : {}), 
       ...(o.swell ? { SWELL: '' } : {}), ...(o.hug ? { HUG: '' } : {}), ...(o.tract ? { TRACT: '' } : {}), ...(o.tractIn ? { TRACT_IN: '' } : {}),
       ...(o.lumen ? { LUMEN: '' } : {}) },
     uniforms: {
@@ -725,6 +738,7 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
       // (every toon carries the blood's colour too, black where it melts into none: a program read without LUMEN still finds it)
       uLumen: o.lumen ?? { value: new Color() },
       tint: { value: rawRGB(new Color(), o.tint ?? [1, 1, 1]) }, opacity: { value: 1 }, inflate: { value: 0 }, uSwell: { value: new Vector2(0, 0) }, uHug: { value: new Vector2(0, 0) }, uHugGap: { value: o.hugGap ?? 0 }, uRes: res, uShape: o.shape?.u ?? shapeUniform(), fade,
+      ...(o.shape?.inlet ?? inletUniforms()),
       uHole: { value: 0 }, uGran: { value: new Vector2(0, 0.39) }, uRim: { value: o.rim ?? 0 }, uRimUp: { value: o.rimUp ? 1 : 0 }, uRimK: o.rimK ?? { value: 1 }, uMicroDpr: MICRO_DPR, uRimCol: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, uWash: { value: new Vector4(0, 0, 0, 0) }, uWashCol: { value: new Color(1, 0.7, 0.2) }, uWashR: { value: 0 },
       uHaze: haze.uHaze, uHazeCol: haze.uHazeCol,
       ...(o.warp ? { uWarp: o.warp, ...(o.clip ?? lobClipUniforms()) } : {}),
@@ -749,7 +763,7 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
         ...(o.swell ? { SWELL: '' } : {}), ...(o.inkR ? { INKR: '' } : {}), ...(o.hug ? { HUG: '' } : {}), ...(o.tract ? { TRACT: '' } : {}), ...(o.tractIn ? { TRACT_IN: '' } : {}) },
     uniforms: { uTract: toon.uniforms.uTract!, uSwell: toon.uniforms.uSwell!,
       uHug: toon.uniforms.uHug!, uHugGap: toon.uniforms.uHugGap!,
-      uShape: toon.uniforms.uShape!,
+      uShape: toon.uniforms.uShape!, uInlet: toon.uniforms.uInlet!,
       color: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, opacity: toon.uniforms.opacity!, tint: toon.uniforms.tint!, inflate: toon.uniforms.inflate!,
       uHole: toon.uniforms.uHole!, uOwn: { value: 0 },
       px: { value: Math.max(MIN_LINE, o.px ?? CEL_STYLE.MICRO.LINE) }, res, fade, uHaze: haze.uHaze, uHazeCol: haze.uHazeCol,

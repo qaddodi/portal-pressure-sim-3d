@@ -10,8 +10,9 @@ import { CelScene } from '../src/scene/scene.ts';
 import { Sinusoid3D } from '../src/scene/micro3d/sinusoid3d.ts';
 import { REST_SHAPE, SHAPE_VS_APPLY } from '../src/scene/micro3d/sinusoid-shape.ts';
 import { UM } from '../src/scene/sinusoid/layout.ts';
+import { INLET, inletGeom, stenosisAt, throatShare, venuleShare } from '../src/scene/sinusoid/inlet.ts';
 
-interface State { lum: number; pinch: number; col: number; xs: number }
+interface State { lum: number; pinch: number; col: number; xs: number; inl?: number; inr?: number }
 const HALF = (x: number, S: State): number => UM.lum * S.lum * (1 - S.pinch * Math.exp(-(((x - S.xs) / 11) ** 2))) + 0.15 * Math.sin(0.11 * x + 1.3);
 const DISSE = (x: number, S: State): number => UM.disse * (1 + 0.25 * S.col) + 0.2 * Math.sin(0.07 * x);
 
@@ -28,7 +29,10 @@ function shaded(part: any, S: State): Float32Array {
   const dH = at('dH')!, dD = at('dD')!, ax = at('ax'), hi = ['dH2', 'dH3', 'dH4', 'dH5'].map(at);
   for (let k = 0; k < pos.count; k++) {
     const sx = ax ? ax.getX(k) : pos.getX(k), gx = (sx - S.xs) / 11;
-    const sdh = UM.lum * (S.lum * (1 - S.pinch * Math.exp(-gx * gx)) - 1), sdd = UM.disse * 0.25 * S.col;
+    let sdh = UM.lum * (S.lum * (1 - S.pinch * Math.exp(-gx * gx)) - 1), sdd = UM.disse * 0.25 * S.col;
+    // (the inlet: the lumen becomes the venule's upstream of the junction and Disse takes up the difference)
+    const I = { inl: S.inl ?? 0, inr: S.inr ?? 1 }, w = venuleShare(sx, I), rv = INLET.patent * (1 - (1 - throatShare(I)) * stenosisAt(sx)) - UM.lum, sIn = sdh + w * (rv - sdh);
+    sdd += sdh - sIn; sdh = sIn;
     for (let c = 0; c < 3; c++) {
       let v = pos.getComponent(k, c) + dH.getComponent(k, c) * sdh + dD.getComponent(k, c) * sdd;
       if (hi[0]) for (let r = 0; r < 4; r++) v += hi[r]!.getComponent(k, c) * sdh ** (r + 2);
@@ -39,7 +43,8 @@ function shaded(part: any, S: State): Float32Array {
 }
 /** A full build of the shapes at a state: the host's geometry functions replaced by the state's, the shapes laid down once (what the page did before the shader followed the state). */
 function builtAt(sin: any, S: State): Float32Array[] {
-  sin.shapeG = { halfW: (x: number) => HALF(x, S), disseW: (x: number) => DISSE(x, S), wallIn: (x: number) => HALF(x, S) + UM.endo, hepIn: (x: number) => HALF(x, S) + UM.endo + DISSE(x, S) };
+  sin.shapeG = inletGeom({ halfW: (x: number) => HALF(x, S), disseW: (x: number) => DISSE(x, S), wallIn: (x: number) => HALF(x, S) + UM.endo,
+    hepIn: (x: number) => HALF(x, S) + UM.endo + DISSE(x, S) }, { inl: S.inl ?? 0, inr: S.inr ?? 1 });
   try { for (const _ of sin.shapeSteps()); } finally { sin.shapeG = null; sin.shapeBs.clear(); }
   return sin.shapedParts().map((p: any) => Float32Array.from(p.geometry.getAttribute('position').array));
 }
@@ -64,6 +69,10 @@ test('the shader\'s move lands every shaped part where a full build at the same 
     { lum: 1.0, pinch: 0.22, col: 1, xs: -35 },
     { lum: 1.6, pinch: 0.15, col: 0.7, xs: 60 },
     { lum: 1.9, pinch: 0, col: 0.2, xs: 0 },
+    // (PSVD: the inlet's venule at its narrowest (the framed tract, 0.45) and at the drawn floor, with the stellate cell's bulge beside the junction)
+    { lum: 1, pinch: -0.3, col: 0, xs: -10, inl: 0, inr: 0.45 },
+    { lum: 1, pinch: -0.3, col: 0, xs: -10, inl: 1, inr: 0.45 },
+    { lum: 1, pinch: -0.3, col: 0.1, xs: -10, inl: 0.6, inr: 0.4 },
   ];
   const parts: any[] = sin.shapedParts();
   const predicted = states.map((S) => parts.map((p) => shaded(p, S)));
@@ -81,7 +90,7 @@ test('the shader\'s move lands every shaped part where a full build at the same 
       // (found when this test was written, 13 Dec: the hepatocytes follow the lumen at ONE anchor x each, so under a pinch, which narrows the lumen over about 11 µm, their bevels drift from a full build by up to 0.8 µm
       //  of a 20 µm cell; with no pinch they are exact. Every other part is within 0.2 µm (the wall's fifth-degree fit is loosest at the far end of its range). Pinned as it stands: a change that makes any of this
       //  worse fails; making the cells exact under a pinch is a drawing change for Mohammad's look, not a test edit)
-      const ceiling = p.toonMesh.name.endsWith('hepatocytes') ? (S.pinch > 0 ? 1.0 : 0.08) : 0.2;
+      const ceiling = p.toonMesh.name.endsWith('hepatocytes') ? (S.pinch !== 0 ? 1.0 : 0.08) : 0.2;
       assert.ok(worst < ceiling, `${p.toonMesh.name} @${JSON.stringify(S)}: the shader is ${worst.toFixed(4)} µm from a full build (ceiling ${ceiling})`);
     });
     // (the build wrote over the parts' positions: put the rest back for the next state)

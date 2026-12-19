@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SEED, UM, canaliculusAt, cellEdge, cellOf, edgeAt, h1, nucAt, poreAt, poreOpenness } from '../src/scene/sinusoid/layout.ts';
+import { createGeom } from '../src/scene/sinusoid/traffic.copied.js';
 
 const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
 
@@ -30,19 +31,33 @@ test('cell borders are tilted and bent lines: neighbours share them, and they si
   }
 });
 
-test('the portal venule\'s inlet: whole upstream, narrowed over the stenosis, closed with no lumen, opening to the sinusoid at the junction, the outer contour kept', async () => {
-  const { INLET, INLET_REST, inVenule, inletFlux, inletLumen, inletOuter } = await import('../src/scene/sinusoid/inlet.ts');
-  const h = 5, on = { inl: 1, inr: 0.4, inOpen: 1 }, shut = { inl: 1, inr: 0.4, inOpen: 0 };
-  assert.equal(inletLumen(-30, INLET_REST, h), h, 'nothing drawn: the sinusoid\'s own');
-  assert.ok(Math.abs(inletLumen(-120, on, h) - INLET.patent) < 1e-6, 'patent far upstream');
-  assert.ok(Math.abs(inletLumen(INLET.xN, on, h) - INLET.patent * 0.4) < 1e-6, 'narrowed to inr of itself');
-  assert.ok(inletLumen(INLET.xN, shut, h) < 1e-6, 'a closed inlet has no lumen');
-  assert.equal(inletLumen(INLET.xJ + 0.01, on, h), h); assert.ok(Math.abs(inletLumen(INLET.xJ - 0.01, on, h) - h) < 0.05, 'the funnel meets the sinusoid');
-  assert.ok(Math.abs(inletOuter(-120, on, h) - INLET.outer) < 1e-6 && Math.abs(inletOuter(-120, shut, h) - INLET.outer) < 1e-6, 'the outer contour is kept');
-  assert.ok(Math.abs(inletOuter(INLET.xJ, on, h) - (h + UM.endo)) < 1e-6, 'the wall tapers into the sinusoid\'s lining');
-  assert.ok(inVenule(-100, on) === 1 && inVenule(0, on) === 0);
-  // flux: half the draws pass a lumen half the sinusoid's, none a closed one, and what is stopped at the stenosis stays out downstream of it
-  const pass = (S: typeof on, x: number) => Array.from({ length: 100 }, (_, i) => inletFlux(x, S, h, (i + 0.5) / 100)).reduce((a, b) => a + b, 0) / 100;
-  assert.ok(pass(on, INLET.xN) < 0.6 && pass(on, INLET.xN) > 0.2, `narrowed ${pass(on, INLET.xN)}`);
-  assert.ok(pass(shut, INLET.xN) < 0.02, 'closed stops it'); assert.equal(pass(on, 0), pass(on, INLET.xN)); assert.equal(pass(INLET_REST, 0), 1);
+test('the portal venule\'s inlet is the sinusoid\'s own vessel: its lumen narrows into the venule\'s, Disse takes up the difference, the plates never move', async () => {
+  const { INLET, INLET_REST, inletGeom, venuleShare } = await import('../src/scene/sinusoid/inlet.ts');
+  const S0 = { lum: 1, pinch: -0.3, col: 0 }, base = createGeom({ S: S0, geo: { xs: -10 }, UM });
+  const off = inletGeom(base, { ...INLET_REST }), on = inletGeom(base, { inl: 1, inr: 0.45 });
+  const wob = (x: number) => 0.15 * Math.sin(x * 0.11 + 1.3);
+  for (let x = -200; x <= 60; x += 0.5) {
+    assert.equal(off.halfW(x), base.halfW(x)); assert.equal(off.disseW(x), base.disseW(x));
+    assert.ok(Math.abs(on.hepIn(x) - base.hepIn(x)) < 1e-9, `the plate's face stays at ${x}`);
+    assert.ok(on.halfW(x) > 2 && on.disseW(x) > 1, `a lumen and a wall at ${x}`);
+    if (x >= INLET.xJ) assert.equal(on.halfW(x), base.halfW(x), 'the sinusoid past the junction is its own');
+  }
+  assert.ok(Math.abs(on.halfW(-120) - INLET.patent - wob(-120)) < 1e-6, 'patent upstream');
+  assert.ok(Math.abs(on.halfW(INLET.xN) - INLET.patent * 0.45 - wob(INLET.xN)) < 1e-6, 'narrowed to its share over the stenosis');
+  // (no step anywhere along it: the lumen moves less than a tenth of a micrometre per 0.1 µm)
+  for (let x = -200; x < 40; x += 0.1) assert.ok(Math.abs(on.halfW(x + 0.1) - on.halfW(x)) < 0.1, `a step at ${x}`);
+  assert.ok(venuleShare(-100, { inl: 1 }) === 1 && venuleShare(INLET.xJ, { inl: 1 }) === 0 && venuleShare(-100, INLET_REST) === 0);
+});
+
+test('the stream speeds through the inlet\'s narrowing and is where it was outside it: nothing jumps where it can be seen', async () => {
+  const { CATCH_UP, INLET, inletAlong } = await import('../src/scene/sinusoid/inlet.ts');
+  const along = inletAlong({ inl: 1, inr: 0.45 });
+  for (const s of [-300, -200, CATCH_UP[0] - 0.5, INLET.xJ + 1.5, 0, 150]) assert.ok(Math.abs(along(s) - s) < 1e-6, `${s} is where it was`);
+  let prev = -Infinity;
+  for (let s = -260; s < 0; s += 0.05) { const x = along(s); assert.ok(x > prev, `monotonic at ${s}`); prev = x; }
+  // (at the throat the lumen is 0.45 of the venule's: the blood goes about 1 / 0.45 as fast there, and at the venule's own pace upstream of it)
+  const pace = (x0: number) => { let lo = -400, hi = 200; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (along(m) < x0) lo = m; else hi = m; } return (along(lo + 0.05) - along(lo - 0.05)) / 0.1; };
+  assert.ok(Math.abs(pace(INLET.xN) - 1 / 0.45) < 0.08, `throat pace ${pace(INLET.xN)}`);
+  assert.ok(Math.abs(pace(-100) - 1) < 1e-3 && Math.abs(pace(-5) - 1) < 1e-3, 'the venule and the sinusoid at the stream\'s own pace');
+  assert.equal(inletAlong({ inl: 0, inr: 1 })(-42), -42);
 });

@@ -19,7 +19,7 @@ import { washProgress } from '../lobule/wash.ts';
 import { type InkContext } from '../lobule/ink.ts';
 import { rng } from '../lobule/geometry.ts';
 import { type Pore, SEED, SLOT, UM, cellEdge, nucAt, poreAt, poreOpenness } from './layout.ts';
-import { type InletState, INLET, INLET_REST } from './inlet.ts';
+import { type InletState, INLET, INLET_REST, inletAlong, inletGeom, venuleShare } from './inlet.ts';
 import { type NameGeom, type NamePlacement, type NamesInput, layoutNames } from './names.ts';
 import { endsFor, framePoint, planePoint, xkFor } from './portrait.ts';
 import { createGeom, createTraffic } from './traffic.copied.js';
@@ -116,10 +116,12 @@ export class SinusoidView {
     for (let j = -3; j <= 2; j++) { const b = cellEdge(j, SEED.plateUp); if (Math.abs(b + 10) < Math.abs(xs + 10)) xs = b; }
     this.geo = { xs, xk: xkFor(false), pores };
     const S = this.cur;
-    this.g = createGeom({ S, geo: this.geo, UM });
+    // (the inlet is the sinusoid's own widths moved upstream of the junction, inlet.ts: one vessel, so the traffic, the names and the 3D all read it from here)
+    this.g = inletGeom(createGeom({ S, geo: this.geo, UM }), S);
     // (the traffic sees the state with the blood's speed swapped for the beating one: every other number it reads is `cur`'s own, live)
     const driven: Cur = Object.create(S, { v: { get: () => this.run.v, enumerable: true } });
-    this.traffic = createTraffic({ S: driven, geo: this.geo, VW: this.VW, model: this.model, rng, clamp, lerp, smooth, poreOpenness, ...this.g });
+    this.traffic = createTraffic({ S: driven, geo: this.geo, VW: this.VW, model: this.model, rng, clamp, lerp, smooth, poreOpenness, ...this.g,
+      poreShut: (x: number) => venuleShare(x, S), along: (s: number) => this.along(s) });
     this.pal = createPalette({
       S, model: this.model, cssv: (n: string, d?: string) => this.token(n, d), rgb: (c: unknown) => this.rgbOf(c),
       // (the copied palette asks for the lumen's colour as `pressureColor(P2)`: it is the lens's colour for this view, eased across a lens change (lumenColour); Pressure is P2's own, as in 2D)
@@ -173,14 +175,7 @@ export class SinusoidView {
   /** Targets from the model (sinusoidTargets of the lobule's model, the shown, steady numbers). They ease in. `live` is the blood's
    *  speed at this beat (bloodSpeed of a bloodBeat): the traffic runs at it, so the blood pulses with the heart while nothing else
    *  shakes; without it the blood runs at the shown mean (a held moment, a patient with no beat). */
-  setTargets(t: SinusoidTargets, live?: number): void { Object.assign(this.goal, INLET_REST, t, { hct: t.hct ?? HCT_HEALTHY }); this.applyTract(); this.runGoal.v = live ?? t.v; this.dirty = true; }
-  /** The selected tract's venule state, when the Lobule says it: spared shows it whole, obliterated closed, narrowed or null the model's own. */
-  setTract(state: 'spared' | 'narrowed' | 'obliterated' | null): void { this.tract = state; this.applyTract(); this.dirty = true; }
-  private tract: 'spared' | 'narrowed' | 'obliterated' | null = null;
-  private applyTract(): void {
-    const g = this.goal;
-    if (this.tract === 'spared') { g.inl = 1; g.inr = 1; g.inOpen = 1; } else if (this.tract === 'obliterated') { g.inl = 1; g.inOpen = 0; }
-  }
+  setTargets(t: SinusoidTargets, live?: number): void { Object.assign(this.goal, INLET_REST, t, { hct: t.hct ?? HCT_HEALTHY }); this.runGoal.v = live ?? t.v; this.dirty = true; }
   snapTargets(t: SinusoidTargets, live?: number): void { this.setTargets(t, live); Object.assign(this.cur, this.goal); this.run.v = this.runGoal.v; }
   /** The lens, look, model and reference the lumen's colour comes from (the 2D sinusoid is coloured by the pressure of its sinusoids, P2). */
   setInk(ctx: InkContext, lens: LensId = ctx.lens): void { this.ink.ctx = ctx; this.ink.lens = lens; this.model.P2 = ctx.model.P2; this.model.lyProt = ctx.model.lyProt; this.dirty = true; }
@@ -340,7 +335,7 @@ export class SinusoidView {
       // (2D's layouts: wide, the space of Disse is named in the upper plate and the hepatocyte in the lower, beside the lymph (disseR, hepR); tall, Disse is on the left (y > 0) and the hepatocyte in the right plate with the stellate cell)
       fen: at(pore(10), -(g.wallIn(10) - UM.endo / 2)), disse: at(24, (this.portrait ? 1 : -1) * (g.wallIn(24) + g.disseW(24) * 0.5)),
       hep: at(8, (this.portrait ? -1 : 1) * (g.hepIn(8) + UM.hep * 0.7)), hsc: at(geo.xs, -(g.wallIn(geo.xs) + g.disseW(geo.xs) * 0.5 + 0.8)),
-      inlet: at(INLET.xN, 0), kup: at(geo.xk, g.halfW(geo.xk) - 2), lymph: at(-VIS + 6, g.hepIn(-VIS) + 1.2), canaliculus: at(cellEdge(1, SEED.plateUp), -(g.hepIn(0) + UM.hep / 2)),
+      inlet: at(INLET.xN, 0), kup: at(geo.xk, g.halfW(geo.xk) - 2), lymph: at(this.lymphX, g.hepIn(this.lymphX) + 1.2), canaliculus: at(cellEdge(1, SEED.plateUp), -(g.hepIn(0) + UM.hep / 2)),
     };
     const p = P[name] ?? at(0, 0);
     out[0] = p[0]; out[1] = p[1]; out[2] = p[2];
@@ -363,8 +358,18 @@ export class SinusoidView {
   /** What the portal venule's inlet is called while it is drawn (its state as the targets have it), null when it is not. */
   get inletWords(): string | null {
     const g = this.goal;
-    return g.inl < 0.5 ? null : g.inOpen < 0.5 ? 'Obliterated portal venule' : g.inr < 0.8 ? 'Narrowed portal venule' : 'Open portal venule';
+    return g.inl < 0.5 ? null : g.inr < 0.8 ? 'Narrowed portal venule' : 'Open portal venule';
   }
+  /** Where the blood is along the vessel for a place in its flow: the stream speeds through the inlet's narrowing (inlet.ts inletAlong), the same for the albumin and the red cells. */
+  along(s: number): number {
+    const S = this.cur, key = `${Math.round(S.inl * 256)}|${Math.round(S.inr * 256)}`;
+    if (key !== this.alongKey) { this.alongKey = key; this.alongFn = inletAlong(S); }
+    return this.alongFn(s);
+  }
+  private alongKey = '';
+  private alongFn: (s: number) => number = (s) => s;
+  /** Where the hepatic lymph's name points along the sinusoid: in Disse, which ends where the venule's wall begins, so it moves past the junction as the inlet shows. */
+  private get lymphX(): number { return lerp(-VIS + 6, INLET.xJ + 6, clamp(this.cur.inl, 0, 1)); }
   /** How open the lining's fenestrae are now (0 to 1, eased): the Fenestrae name reads it as "16% open". */
   get porosity(): number { return this.cur.por; }
   /** The widths and places the names stand on (2D's halfW, wallIn, hepIn, disseW and the fixed cells), as the shader draws them now. */

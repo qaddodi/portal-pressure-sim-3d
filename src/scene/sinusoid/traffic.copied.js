@@ -12,6 +12,7 @@ export function createGeom(env) {
 
 export function createTraffic(env) {
   const { S, geo, VW, model, rng, clamp, lerp, smooth, poreOpenness, halfW, wallIn, hepIn } = env;
+  const shut = env.poreShut ?? (() => 0), along = env.along ?? ((s) => s);   // (the inlet's venule has no fenestrae, and the stream speeds through its narrowing: inlet.ts)
   // ── What moves ──
   // The blood: the shader's shimmer, at the flow. Albumin rides in it (amber dots), each at
   // its lane's speed (parabolic: fastest in the middle). Plasma crosses the wall into Disse: its water
@@ -21,7 +22,7 @@ export function createTraffic(env) {
   const albs = [], movers = [];   // movers: { kind: 'a' albumin | 'b' albumin turned back, side, x, y (depth in Disse, 0…1), t, ph }
   const rnd = rng(17);
   { const R = rng(23); for (let i = 0; i < 150; i++) albs.push({ u: R(), y: R() * 1.9 - 0.95, ph: R() * Math.PI * 2 }); }
-  const poreW = (p) => p.w * poreOpenness(p.th, S.por);
+  const poreW = (p) => p.w * poreOpenness(p.th, S.por) * (1 - shut(p.x));
   const WTS = [];   // (each pore's weight, kept; it grows to the most pores once)
   function pickPore(side, albumin) {
     const pores = geo.pores[side < 0 ? 0 : 1];
@@ -95,7 +96,7 @@ export function createTraffic(env) {
     albN = albN < 0 ? nT : albN + (nT - albN) * Math.min(1, spriteDt / 0.8);
     const nA = Math.min(albs.length, Math.ceil(albN));
     for (let i = 0; i < nA; i++) {
-      const a = albs[i], sp = 1.5 * (1 - a.y * a.y) + 0.08, x = v0 - 4 + ((((a.u * span + flowX * sp) % span) + span) % span);
+      const a = albs[i], sp = 1.5 * (1 - a.y * a.y) + 0.08, x = along(v0 - 4 + ((((a.u * span + flowX * sp) % span) + span) % span));
       const y = clamp(a.y + 0.05 * Math.sin(flowX * 0.05 + a.ph), -0.96, 0.96) * (halfW(x) - 0.5);
       put(x, y, 0.36, clamp(albN - i, 0, 1), 0);
     }
