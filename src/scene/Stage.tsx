@@ -228,6 +228,15 @@ function SceneBridge() {
       // (what the devices and procedures make at their first use, made ahead one a quiet slice: scene/prepare.ts; tests/first-open-spikes.test.ts holds every first open to a frame's budget)
       for (const [tag, run] of [...cel.procs.prepareJobs(), ...cel.probes.prepareJobs(), ...cel.disease.prepareJobs()]) prepareAhead(tag, run);
       whenQuiet(() => !prepareStep(), { tag: 'prepare', budgetMs: 0, label: () => preparedLast });
+      // (the organ map's draw pipelines, from the first quiet slice: the organs' buffers went with the first draw,
+      // and the first view that wanted the map built them in its own frame, iPhone ?perf at 229357a9 #598)
+      const mapWarm = organMapWarmers(gl, cel.rig.camera, cel.uploadRoots);
+      whenQuiet(() => {
+        try { mapWarm.find((w) => w.pending > 0)?.step(); } catch { /* a draw the driver refuses is left to its own first frame */ }
+        const more = mapWarm.some((w) => w.pending > 0);
+        if (!more) for (const w of mapWarm) w.dispose();
+        return !more;
+      }, { tag: 'warm-organ-map', budgetMs: 0, maxWaitMs: 2000 });
       cel.onMicroPrimed = () => {
         stamp('micro');
         const ugl = gl as unknown as UploadRenderer;
@@ -254,7 +263,7 @@ function SceneBridge() {
             });
             const quadsTarget = new WebGLRenderTarget(1, 1, { depthBuffer: true, stencilBuffer: true, generateMipmaps: false, samples: post.samples });
             let quadsAt = 0;
-            const pipes = [pipe, ...maskPipes, ...organMapWarmers(ugl, cel.rig.camera, cel.uploadRoots)];
+            const pipes = [pipe, ...maskPipes];
             whenQuiet(() => {
               let more = false;
               const cur = pipes.find((w) => w.pending > 0);
@@ -273,7 +282,7 @@ function SceneBridge() {
           try { more = up.step(); } catch { /* a geometry the driver refuses is left to its own first frame */ }
           if (!more) { up.dispose(); warmPipes(); }
           return !more;
-        }, { tag: 'upload' });
+        }, { tag: 'upload', label: () => up.what });
         // then the hidden views' pictures, ONE texture (or one band of rows of a large bitmap, warm.ts) a slice (budget 0: the slot takes one step and rests), largest first:
         // the Lobule's 2048 px plates were uploaded by its first frame (153 ms on an iPhone, 3 Dec).
         // The slot times each step itself: a step over 16 ms is named in ?perf's "slow background steps".

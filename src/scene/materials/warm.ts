@@ -242,10 +242,13 @@ export class GeometryUploader {
   /** Adds the not-yet-drawn geometries under `root` to the queue. */
   add(root: Object3D, every = false): void { this.queue.push(...(every ? allGeometries(root, this.done) : hiddenGeometries(root, this.done))); }
   get pending(): number { return this.queue.length; }
+  /** The geometry the last step sent, in words for ?perf's slow background steps ("26 ms" named no geometry). */
+  what = '';
   /** Uploads one geometry; true while more are queued. */
   step(): boolean {
     const g = this.queue.shift();
     if (!g) return false;
+    this.what = `${g.name || g.type}, ${g.getAttribute('position')?.count ?? 0} vertices, ${Object.keys(g.attributes).length} attributes`;
     this.mesh.geometry = g;
     const prev = this.gl.getRenderTarget();
     // (the buffers go to the card in the render call's own update pass, whatever is drawn. With the draw range empty
@@ -353,7 +356,11 @@ export class PipelineWarmer {
     return this.queue.length > 0;
   }
   /** Lets go of the queue and the 1 x 1 target (the meshes' own geometries and materials stay theirs). */
-  dispose(): void { this.queue = []; this.scene.remove(this.proxy); (this.target as { dispose?: () => void } | null)?.dispose?.(); }
+  dispose(): void {
+    this.queue = []; this.scene.remove(this.proxy);
+    const t = this.target as { dispose?: () => void; depthTexture?: { dispose(): void } | null } | null;
+    t?.depthTexture?.dispose(); t?.dispose?.();
+  }
 }
 
 // ---- the textures' first upload ----------------------------------------------------------------------------------------------------------------------------------------------------
