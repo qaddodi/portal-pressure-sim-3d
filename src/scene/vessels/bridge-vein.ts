@@ -14,7 +14,7 @@ export const BRIDGE_K = 0.5;
 type V3 = readonly [number, number, number];
 const BRIDGE_POINTS = 14;
 /** Its width where it ends inside the middle vein (a share of its own), over the last share of its length: it narrows to a point under the vein's wall, so its end leaves no lobe. */
-const MOUTH_TAPER = 0.15, MOUTH_SPAN = 0.1;
+const MOUTH_TAPER = 0.3, MOUTH_SPAN = 0.16;
 /** How far the mouth rides toward the viewer (scene units): its fill lies over the vein's wall where they cross, as the vein's rings are wider than the bridge. */
 const BRIDGE_LIFT = 0.03;
 /** How far along the cubic the course runs: it stops inside the vein's near half, so its end never reaches the far wall. */
