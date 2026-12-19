@@ -35,5 +35,11 @@
   "why": "'every preset has a row' (no row for nrh in docs/pathology-spec.md) and the psvd and nrh figure checks are red at the integration tip 1802cae; the engine step push (one-size steps, no number moved) does not touch the spec, the figure or the presets.",
   "since": "2026-12-19",
   "expires": "2026-12-26"
+ },
+ "tests/slides-rest-with-no-input.test.ts": {
+  "owner": "Finish on the last slide thread (57cf681, or a push between 1802cae and it)",
+  "why": "Runs past 9 minutes with no result at the integration tip 57cf681 on the old engine pin as well (it passed in 143 s at 1802cae); the engine step push does not touch slides or talk flow.",
+  "since": "2026-12-19",
+  "expires": "2026-12-26"
  }
 }
