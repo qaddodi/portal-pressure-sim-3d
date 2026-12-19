@@ -206,7 +206,9 @@ test('the communication is a tributary of the middle vein in the vein system, fr
   assert.ok(Math.hypot(first[0] - b.root.x, first[1] - b.root.y, first[2] - b.root.z) < 0.02, 'it leaves the trunk where the route says');
   const m = centrelineOf(BRIDGE_HOST)!, p = m.pointAt(m.nearestU(last));
   assert.ok(Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.02, 'it ends inside the middle vein (within its own width, in the figure plane)');
-  const { nbrMatesOf, ostiumNeighbourAttr } = await import('../src/scene/vessels/neighbour.ts');
-  assert.ok(nbrMatesOf(BRIDGE_HOST).includes(BRIDGE_VEIN_ID) && nbrMatesOf(BRIDGE_VEIN_ID).includes(BRIDGE_HOST), 'both sides open: the vein sees the communication as it sees its own trunk, and the reverse');
-  assert.equal(ostiumNeighbourAttr(BRIDGE_HOST, new Float32Array([0, 0, 0]))!.length, 3, 'the clot and the fade read the trunk it opens into alone');
+  const { secondMateOf, nbrMatesOf, neighbourAttr2 } = await import('../src/scene/vessels/neighbour.ts');
+  assert.equal(secondMateOf(BRIDGE_HOST), BRIDGE_VEIN_ID, 'both sides open: the vein takes the communication as a second mate beside its trunk');
+  assert.deepEqual(nbrMatesOf(BRIDGE_VEIN_ID), [BRIDGE_HOST], 'and the communication sees the vein');
+  const flat = new Float32Array([0, 0, 0, 0.1, 0.1, 0]);
+  assert.equal(neighbourAttr2(BRIDGE_HOST, flat)!.length, 6, 'one NBR_STRIDE of floats a vertex');
 });

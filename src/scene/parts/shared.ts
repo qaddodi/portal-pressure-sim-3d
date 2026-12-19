@@ -3,7 +3,7 @@ import { type BufferGeometry, Float32BufferAttribute, Vector3 } from 'three';
 import { type NetVessel, NETWORK } from '../vessels/network.ts';
 import { originsOf } from '../vessels/starts.ts';
 import { type JoinsMode } from '../vessels/skin/joins-mode.ts';
-import { neighbourAttr, NBR_STRIDE } from '../vessels/neighbour.ts';
+import { neighbourAttr, neighbourAttr2, NBR_STRIDE } from '../vessels/neighbour.ts';
 import { type FlowMarkMode } from '../flow.ts';
 import { type LookId } from '../palette.ts';
 import { EDGES } from '../../engine/hales/portal/topology.js';
@@ -90,6 +90,13 @@ export function withNeighbour(id: string, g: BufferGeometry): void {
   // (every tube carries it, zeros where it has no mate: a junction is a fork only with Smooth vessel joins on, and a toggle rewrites the tubes in place, which needs the attribute to be there either way)
   const a = neighbourAttr(id, g.getAttribute('position').array) ?? new Float32Array(g.getAttribute('position').count * NBR_STRIDE);
   g.setAttribute('nbr', new Float32BufferAttribute(a, NBR_STRIDE));
+  // (a fork host's second mate rides in lensR and tipK, which a host does not use: the vertex stage has no attribute to spare, vessels/shaders.ts hasN2)
+  const b = neighbourAttr2(id, g.getAttribute('position').array);
+  if (!b) return;
+  const n = g.getAttribute('position').count, lr = new Float32Array(n * 2), tk = new Float32Array(n);
+  for (let i = 0; i < n; i++) { lr[i * 2] = b[i * NBR_STRIDE]!; lr[i * 2 + 1] = b[i * NBR_STRIDE + 1]!; tk[i] = b[i * NBR_STRIDE + 2]!; }
+  g.setAttribute('lensR', new Float32BufferAttribute(lr, 2));
+  g.setAttribute('tipK', new Float32BufferAttribute(tk, 1));
 }
 
 /** How long one slice of the micro views' preparation keeps taking small steps (ms): under a quarter of a frame. */

@@ -48,9 +48,7 @@ export const JUNCTION_MATES: ReadonlyMap<string, readonly string[]> = (() => {
 /** Every vessel `id` is a fork mate of (its side branch or vein, the cava it opens into, or the vessels it meets at a junction), first the one its live width is read against. */
 export function nbrMatesOf(id: string): readonly string[] {
   const f = forkMateOf(id) ?? cavaMateOf(id) ?? trunkMateOf(id);   // (the middle hepatic vein sees the common trunk it opens into: fades.ts trunkMateOf)
-  // (the vein the communication opens into sees it too, after its own mate: both sides open, as at every other branch)
-  if (f) return id === BRIDGE_HOST ? [f, BRIDGE_VEIN_ID] : [f];
-  return smoothJoinsOn() ? JUNCTION_MATES.get(id) ?? [] : [];   // (the junctions are forks only with Smooth vessel joins on: off, the figure is the 2D rule's own)
+  return f ? [f] : smoothJoinsOn() ? JUNCTION_MATES.get(id) ?? [] : [];   // (the junctions are forks only with Smooth vessel joins on: off, the figure is the 2D rule's own)
 }
 
 interface MateAxis { P: readonly (readonly number[])[]; R: number[]; n: number }
@@ -134,5 +132,10 @@ export function neighbourAttr(id: string, positions: ArrayLike<number>, state: S
   return out;
 }
 
-/** `nbr` against the vein's own ostium host only (the cava or the common trunk it opens into): where a clot and the fade meet that wall, whatever branch has opened into the vein since. */
-export const ostiumNeighbourAttr = (id: string, positions: ArrayLike<number>): Float32Array | null => neighbourAttr(id, positions, REST, nbrMatesOf(id).slice(0, 1));
+/** The vein the communication opens into takes it as a SECOND mate beside its trunk: two single mates, each exact (an unsigned list lost a mate narrower than the tube's rings). */
+export const secondMateOf = (id: string): string | null => (id === BRIDGE_HOST ? BRIDGE_VEIN_ID : null);
+/** `nbr` for the second mate, NBR_STRIDE floats a vertex (null with none); it rides in the vessel's `lensR` and `tipK` attributes (parts/shared.ts withNeighbour). */
+export const neighbourAttr2 = (id: string, positions: ArrayLike<number>): Float32Array | null => {
+  const m = secondMateOf(id);
+  return m ? neighbourAttr(id, positions, REST, [m]) : null;
+};

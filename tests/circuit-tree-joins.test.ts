@@ -260,7 +260,7 @@ test('a lane\'s width rule here is the one the vessel object draws it with, and 
 test('the union rule\'s two gates read nbrMap, the vertex stage takes the two tubes\' live widths, and only a map-only tube turns it on', () => {
   // (one macro holds the gate: a map-only tube's nbrMap, or a sunk end's host at rest on the map (circuit/map-sewn.ts mapHostsOf); nbrK and nbrT both use it)
   assert.match(VESSEL_FS, /#define NBR_FAC mix\(1\.0 - circT, 1\.0, max\(nbrMap, /);
-  assert.equal((VESSEL_FS.match(/\* NBR_FAC \*/g) ?? []).length, 2, 'nbrK and nbrT');
+  assert.equal((VESSEL_FS.match(/\* NBR_FAC \*/g) ?? []).length, 4, 'nbrK and nbrT, each for the first and the second mate');
   assert.doesNotMatch(VESSEL_FS, /nbrK = [^;]*\(1\.0 - circT\)/, 'nbrK is not switched off by the map any more');
   assert.match(VESSEL_FS, /uniform float nbrMap;/);
   assert.match(VESSEL_VS, /uniform float nbrMap;/);

@@ -42,6 +42,7 @@ uniform vec3 hostGM[3];   // their own width rule (index -1: none)   // its data
 uniform float nbrMap;   // 1 on a map-only tube (circuit/tubes.ts: a liver branch): its nbr is the host it lies in on the MAP, so the union rule holds there too; 0 on every vessel of the figure (their map joins are skins)
 uniform vec4 nbrW0;   // a map-only tube's two tubes' width rules (the circW of the lane or branch each lies in): nbr.x is its distance from the first axis, nbr.y from the second (1000: none)
 uniform vec4 nbrW1;
+uniform vec3 nbrMate2;   // a fork host's SECOND mate (neighbour.ts secondMateOf): its data index, built diameter and width kind (-1: none). Its nbr rides in lensR and tipK, which a host does not use
 uniform vec3 nbrMate;   // the vessel nbr is measured against (a fork's other tube, the cava): its data index, the diameter it was built at, its width kind (-1: none)
 uniform vec2 bury;   // the ink is held back ONLY inside a declared branch's trunk: how far from the branch's start and end (figure units per radius unit, 0: none: a run-on, a crossing, a free end keep their whole outline)
 uniform float hiOn;
@@ -67,6 +68,7 @@ uniform vec4 stump;   // a vein divided at surgery (2D divideLen / stumpPinch): 
 varying float vFade;
 varying float vCircShare;   // this vertex's own share of the change (the flow peel on its rank): the map's cut takes the tube's end away as THIS point lands, not as the whole change ends
 varying vec3 vNbr;
+varying vec3 vNbr2;
 varying vec3 vCen;   // the tube's centreline point at this fragment, in clip space (x, y, w): the exact lateral distance to the axis, in device pixels, for the outline
 varying vec3 vN;
 varying vec3 vV;
@@ -300,10 +302,12 @@ void main() {
   // the fade zone (a tip into its organ, a bed through the lobe, a vein into the cava): the tube keeps its full width and fades by opacity, body and outline together (vFade, 1 outside a fade zone: opaque)
   if (stump.x > 0.0 && circShare < 0.001) fa *= step(stump.x, mix(uv.x, 1.0 - uv.x, stump.w) * len * vU);   // (the divided stretch at the cut end is not there: body and outline)
   if (cavaEnd.x > 0.0) fa *= mix(mix(1.0, cavaEnd.y, smoothstep(1.0 - cavaEnd.x, 1.0, uv.x)), 1.0, circT);
-  fa *= 1.0 - tipK;   // (a fan's free tip eases to transparent: body and outline together)
+  bool hasN2 = nbrMate2.x >= 0.0;
+  fa *= 1.0 - (hasN2 ? 0.0 : tipK);   // (a fan's free tip eases to transparent: body and outline together)
   vFade = fa;
   // the other tube's radius is the one it is DRAWN at: its built radius times its own live swell (the engine's diameter). Its built radius put the cut and the union's outline inside the real wall wherever the engine widens it (Mohammad, 20 Nov: "a big gaping hole" at the hepatic veins' mouths)
   vNbr = vec3(nbr.x, nbr.y * (nbrMate.x >= 0.0 ? swellOf(nbrMate.x, nbrMate.y, nbrMate.z) : 1.0), nbr.z);   // (the swell is the mate's width; its end plane does not move with it)
+  vNbr2 = hasN2 ? vec3(lensR.x, lensR.y * swellOf(nbrMate2.x, nbrMate2.y, nbrMate2.z), tipK) : vec3(0.0);
   // (on the map a branch lies against up to two tubes of the map alone (the tube it leaves or reaches, and the sibling that leaves or reaches the same place): nbr is its distance from each axis (1000: none), and each radius is the one it is DRAWN at now, circSwell's own rule: the width before the boost's floor on the screen, times the boost where it applies, never under the least width or the least on the screen. The vertex carries how far inside the deeper one it stands)
   if (nbrMap > 0.5) {
     float r0 = nbrHostR(nbrW0), r1 = nbrHostR(nbrW1);
@@ -381,12 +385,13 @@ void main() {
       if (rg - lat > vNbr.y - abs(vNbr.x) || vNbr.y <= 0.0) vNbr = vec3(lat, rg, -al);
     }
   }
+  if (circT > 0.9 || nbrMap > 0.5) vNbr2 = vec3(0.0);   // (the map has no second mate)
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vN = normalize(normalMatrix * aNor);
   vT = normalize(normalMatrix * aTan);
   vV = normalize(-mv.xyz);
   vUv = uv;
-  vLensR = lensR;
+  vLensR = hasN2 ? vec2(0.0) : lensR;
   vec4 c = projectionMatrix * mv;
   c.z = mix(cc.z / cc.w, c.z / c.w, 0.15 * (1.0 - circT)) * c.w;   // depth by the tier of the axis (TUBE_DEPTH_SHARE): a fat tube at a lower tier never bulges over a thin one above it; on the Circuit's plate none at all (a flat line has no bulge: the lines' own depths, mapDepth, decide a crossing)
   // the Circuit's lines lie on one plate: each stands its own mapDepth in front of it (a depth offset, nothing moves), so a crossing has an over and an under (circuit/map-depth.ts)
