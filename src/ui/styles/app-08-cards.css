@@ -233,7 +233,6 @@ canvas.wgl.wgl { position: absolute; left: calc(-1 * var(--wgl-pad, 0px)); top: 
   /* (Review ST-14, owner 15 Nov 2026: the selected tab is shown by weight and full ink, not by an accent underline; the glide plate is not drawn on this row. Forced colours fill the selected tab, below.) */
   .instr-tabs.seg-glide::before { display: none; }
   /* The 1 / 2 slot number sits after the name, in the row, so it never covers a neighbour. */
-  .instr-tab[data-slot="1"]::after, .instr-tab[data-slot="2"]::after { position: static; flex: none; margin-left: 1px; width: 16px; height: 16px; font: 600 var(--t-cap)/16px var(--font-ui); }
   .picking .instr-tab:not([aria-selected="true"]) { box-shadow: none; color: var(--accent-ink); }
   :is(.treat-tabs, .ws-tabs) { margin: 2px 12px 10px; gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface-2); }   /* (Treat's tabs wear the phone's one segmented pill on every screen, 16 Nov 2026; Tests' row wears it too since 27 Nov: one tab look for every panel, text or icon, PanelHead's Tabs. Shown by the raised part and weight, never an underline: review ST-14.) */
   :is(.treat-tabs, .ws-tabs) .instr-tab, :is(.treat-tabs, .ws-tabs) .instr-tab[aria-selected="true"] { flex: 1 1 0; justify-content: center; height: 30px; margin-left: 0; padding: 0 8px; border-radius: 7px; font-weight: 600; color: var(--text-2); }
@@ -249,7 +248,6 @@ canvas.wgl.wgl { position: absolute; left: calc(-1 * var(--wgl-pad, 0px)); top: 
   .instrument-workspace .dock-pane[data-pane="profile"] > .instrument-view { display: flex; flex-direction: column; align-items: stretch; gap: 10px; flex: 1 1 auto; }
   .instrument-workspace .dock-pane[data-pane="profile"] .chart-side { order: -1; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
   .dock-pane[data-pane="profile"] .chart-side .sub { order: -1; flex: 1 0 100%; margin: 0; font-size: var(--t-cap); line-height: 1.45; color: var(--text-3); }
-  .dock-pane[data-pane="profile"] .chart-side .select { flex: 0 1 auto; width: auto; min-width: 200px; height: 32px; }
   .dock-pane[data-pane="profile"] .chart-side .ctl-sub:empty { display: none; }
   .instrument-workspace .dock-pane[data-pane="profile"] .instrument-view .chart-box { flex: 1 1 auto; height: auto; min-height: 240px; }
   /* Paired with another test, each pane has half the card: the charts shrink to fit their half, so the tilted
@@ -341,7 +339,6 @@ canvas.wgl.wgl { position: absolute; left: calc(-1 * var(--wgl-pad, 0px)); top: 
 .ws-tabs.compact .instr-tab:first-child { margin-left: 0; }
 /* Narrower still: the name under its icon. */
 .ws-tabs.narrow .instr-tab, .ws-tabs.narrow .instr-tab[aria-selected="true"] { flex-direction: column; gap: 2px; height: 44px; padding: 0 2px; font-size: var(--t-cap); }
-.ws-tabs .instr-tab[data-slot="1"]::after, .ws-tabs .instr-tab[data-slot="2"]::after { position: absolute; top: 0; right: 2px; margin: 0; width: 16px; height: 16px; font: 600 var(--t-cap)/16px var(--font-ui); }
 
 /* Phone: a long patient name wraps to two lines instead of being cut to "Decomp…" (the short form on two lines at 12 px,
    data-form s2; see fitScenarioName). Before the first pass the short form already shows. */

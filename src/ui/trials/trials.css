@@ -55,6 +55,7 @@
 .trials-rules { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: var(--sp-1) var(--sp-2); align-items: baseline; font: 400 var(--trials-caption)/1.35 var(--ui); }
 .trials-rule { display: contents; }
 .trials-mark { font-weight: 600; text-align: center; color: var(--text); transition: color var(--d-small) var(--ease-arrive); }
+.trials-mark > .trials-ic { width: var(--ic-mark); height: var(--ic-mark); vertical-align: -1px; }
 .trials-rule-r { min-width: 0; color: var(--text); }
 .trials-rule-v { max-width: 52%; text-align: right; color: var(--text-2); transition: color var(--d-small) var(--ease-arrive); }
 .trials-rule[data-minor] > .trials-rule-r { color: var(--text-2); }

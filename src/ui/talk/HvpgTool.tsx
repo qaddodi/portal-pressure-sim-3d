@@ -115,7 +115,7 @@ export function HvpgTool({ fp, cath, catheter, forward, rewedge = false }: { fp:
       {!follow && (
         <ol className="mon-steps" aria-label="Readings, one for each Next" data-at={at}>
           {([['FHVP', 'Free pressure'], ['WHVP', 'Wedge pressure'], ['HVPG', 'Wedge minus free']] as const).map(([k, t], i) => (
-            <li key={k} title={t} data-state={i < at ? 'done' : i === at ? 'now' : undefined}><span className="ms-dot"><i className="ms-fill" /><b>{i + 1}</b></span><span>{k}</span></li>
+            <li key={k} title={t} data-state={i < at ? 'done' : i === at ? 'now' : undefined}><span className="ms-dot"><b>{i + 1}</b></span><span>{k}</span></li>
           ))}
         </ol>
       )}

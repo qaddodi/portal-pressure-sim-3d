@@ -404,11 +404,6 @@
   "ipad": 8,
   "mouse": 10.5
  },
- ".select": {
-  "phone": 12,
-  "ipad": 12,
-  "mouse": 4
- },
  ".sh-toast": {
   "phone": 4.5,
   "ipad": 4.5

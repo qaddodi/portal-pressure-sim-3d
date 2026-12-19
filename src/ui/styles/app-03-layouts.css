@@ -437,7 +437,7 @@ button.finding { cursor: pointer; }
 .finding[data-sev="caution"] { --sev: var(--caution); } .finding[data-sev="danger"] { --sev: var(--danger); } .finding[data-sev="critical"] { --sev: var(--critical); }
 .fd-empty { margin: 0; font-size: var(--t-lab); color: var(--text-3); line-height: 1.45; }
 .fd-empty[hidden] { display: none; }
-.section > summary .fd-count { color: var(--text-2); background: var(--surface-3); }
+.section > summary .fd-count { padding: 0; color: var(--text-2); font-variant-numeric: tabular-nums; transition: color var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
 .section > summary .fd-count[hidden] { display: none; }
 /* Drugs: a plain two-column list, name on the left and a check on the right when it runs; no chips with a radio circle
    (design giveaway DG5, 17 Oct). Three rows, as the chips were, so the Treat card keeps its height. */

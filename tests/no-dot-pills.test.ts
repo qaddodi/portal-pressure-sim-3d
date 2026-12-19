@@ -12,8 +12,9 @@ const files = walk('src');
 const cssFiles = files.filter((f) => f.endsWith('.css'));
 const srcText = files.filter((f) => /\.(tsx?|js)$/.test(f) && !f.includes('/styles/') && !f.includes('/debug/') && !f.startsWith('src/decks/')).map((f) => readFileSync(f, 'utf8')).join('\n');
 
-/** Classes whose pill paint humanized.css strips. */
-const RETIRED = ['fd-count', 'pzc-hint', 'pzt-r', 'cmp-seg', 'dop-tint', 'cmp-table-btn', 'cmp-banner', 'sh-waitcue', 'sh-glnote', 'pz-val', 'pz-gpill', 'hp-chip', 'cmp-badge', 'fr-pill', 'fr-rc', 'pz-site', 'pz-dz', 'pz-lens-t'];
+/** Classes whose pill paint the instrument's own sheet strips. */
+// (19 Dec 2026, review R4: the base sheets no longer paint any of the old retired classes, so the list is the one instrument that still strips its own)
+const RETIRED = ['dop-tint'];
 /** Exceptions, each with its reason. None carries a dot beside words. */
 const ALLOWED: Record<string, string> = {
   'zoom-pill': 'a rounded bar of icon buttons (no words, no dot)', 'float-pill': 'a rounded bar of controls', 'sh-pill': 'a plain button',
@@ -51,15 +52,16 @@ test('no pill, chip, badge or dot the app makes is painted as one, except the re
 
 // (an instrument that owns its look strips its own retired class in its one sheet: review R4, docs/approved/instruments-own-look.md)
 const STRIPPED_IN: Record<string, string> = { 'dop-tint': 'src/ui/tests/doppler/doppler-card.css' };
-test('humanized.css (or the instrument\'s own sheet) strips the paint of every retired class', () => {
+test('the instrument\'s own sheet strips the paint of its retired class, and humanized.css strips nothing: a pill is deleted at its source (review R4, 19 Dec 2026)', () => {
   const read = (f: string) => readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const humanized = read('src/ui/humanized.css');
   for (const c of RETIRED) {
-    const css = STRIPPED_IN[c] ? read(STRIPPED_IN[c]) : humanized;
-    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => new RegExp(`\\.${c}\\b`).test(m[1]!));
-    assert.ok(rules.length, `${c} has no rule in ${STRIPPED_IN[c] ?? 'humanized.css'}`);
+    const rules = [...read(STRIPPED_IN[c]!).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => new RegExp(`\\.${c}\\b`).test(m[1]!));
+    assert.ok(rules.length, `${c} has no rule in ${STRIPPED_IN[c]}`);
     assert.ok(rules.some((m) => /background:\s*none/.test(m[2]!) || /border-radius:\s*(0|var\(--r-card\))/.test(m[2]!)), `${c} is not stripped of its fill or rounding`);
   }
+  // (humanized.css once took the paint off the 2D sheets' pills; those rules are gone with the paint, so it holds no un-styling of a pill, chip or badge)
+  const hum = read('src/ui/humanized.css');
+  assert.ok(!/border-radius:\s*0\b|background:\s*none|box-shadow:\s*none/.test(hum), 'humanized.css takes paint off something: delete that paint at its source instead');
 });
 
 test('the retired pills do not come back in the app\'s own stylesheets', () => {
@@ -116,9 +118,14 @@ test('no small round mark (dot bullet, ring, numbered circle, pip) the app makes
   assert.deepEqual(bad, [], 'a round mark beside words: say the state in words (docs/HUMANIZED-DESIGN.md section 0), strip it in humanized.css and list it in ROUND_RETIRED, or list it in ROUND_ALLOWED with its reason');
 });
 
-test('humanized.css strips every retired round mark', () => {
-  const css = readFileSync('src/ui/humanized.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  for (const r of ROUND_RETIRED.filter((x) => x !== '.dk-obj')) assert.ok(css.includes(r), `${r} is not stripped in humanized.css`);
+test('no stylesheet draws a retired round mark: the paint is deleted at its source (review R4, 19 Dec 2026)', () => {
+  for (const f of cssFiles) {
+    const css = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const m of css.matchAll(/([^{}@;][^{}]*)\{([^{}]*)\}/g)) {
+      if (!/border-radius:\s*(50%|999px|var\(--r-pill\))/.test(m[2]!)) continue;
+      for (const r of ROUND_RETIRED.filter((x) => x !== '.dk-obj')) assert.ok(!new RegExp(`\\${r}\\b`).test(m[1]!), `${f}: ${r} is round again (${m[1]!.trim().slice(0, 60)})`);
+    }
+  }
   assert.doesNotMatch(readFileSync('src/ui/deck-ui.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), /\.dk-obj li::before/, 'the title card has no dot bullets');
   assert.doesNotMatch(readFileSync('src/ui/trials/TrialsPane.tsx', 'utf8'), /<i key=\{i\} className=\{c\} \/>/, 'the trial rows have no pips');
 });
@@ -134,8 +141,8 @@ Object.assign(ALLOWED_ANY, {
   'lb-anchor': 'a leader\'s anchor mark on the figure', 'sv-mark': 'the Protein callout\'s circle beside its word on the figure: the key\'s swatch, in the particle\'s colour (owner-approved 26 Nov, "circle beside the word"), not a status pill', 'lz-co-ring': 'a ring drawn on the figure', 'lb-bar': 'the lens key\'s colour bar (no words in it)', 'pzc-rule': 'a thin rule line, no words',
   'info-i': 'the info button\'s "i"', 'sl-start': 'slider thumb', 'sw': 'on/off switch knob (the one switch)', 'look-spin': 'a spinner',
   'ab-belly': 'figure art (the belly drawing)', 'pz-lens-disc': 'the scope lens on the figure', 'pz-lens-hit': 'the scope lens\' hit area',
-  'pz-nm': 'retired in humanized.css (ROUND_RETIRED)', 'ms-fill': 'retired in humanized.css (display: none)',
-  'instr-tab': 'retired in humanized.css (ROUND_RETIRED)', 'pzc-c': 'retired in humanized.css (ROUND_RETIRED)',
+  'pz-nm': 'retired (ROUND_RETIRED)', 'ms-fill': 'retired (the element is gone)',
+  'instr-tab': 'retired (ROUND_RETIRED)', 'pzc-c': 'retired (ROUND_RETIRED)',
 });
 const LISTED_DEBUG: Record<string, string> = { 'perf-mount': 'debug only', 'charts-gallery': 'debug only', 'handout': 'debug only' };
 test('G2: no class the app makes (any name) is a pill with a fill or a ring, except the retired, the owner-approved and the debug-only', () => {

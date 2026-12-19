@@ -469,7 +469,7 @@
    1.05 to 1.1 line) gives back the difference in its margins (.odo, below), so a tile never grows by 2 px while its number rolls:
    Ascites 6 on an iPhone, where the time-lapse rolled the numbers and the card grew and shrank, 2 Nov 2026.) */
 .pz .pz-data .pz-tiles :is(.pzt-r, .pzt-d) { height: 1.3em; }
-.app.pz-hi .pz-tile .pzt-r:empty { background: none; padding-block: 0; }
+.app.pz-hi .pz-tile .pzt-r:empty { padding-block: 0; }
 .pz-tiles { grid-auto-rows: 1fr; }
 .pz:not(.stack) .pz-data:is(.col, .under, .has-tool) .pz-tiles .pzt-k { min-height: 2.4em; display: flex; align-items: flex-end; justify-content: center; }
 .pz.stack .pz-data .pz-tiles .pzt-k { white-space: normal; text-wrap: balance; min-height: 2.5em; display: flex; align-items: flex-end; justify-content: center; line-height: 1.25; }

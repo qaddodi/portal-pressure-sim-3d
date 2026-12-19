@@ -18,7 +18,9 @@ export const TRIAL_IDS: readonly string[] = Object.keys(TRIALS);
 export const GROUPS = Object.freeze([['fits', FITS_HEAD], ['possible', 'Possibly fits'], ['no', 'Not this patient'], ['unknown', 'Cannot tell from the model']] as const);
 /** The list's sections, in order: [key, heading]. */
 export const SECTIONS = Object.freeze([['closest', 'Closest to this patient'], ['also', 'Also possible'], ['no', 'Not this patient'], ['unknown', 'Needs history the model lacks']] as const);
-export const MARK: Record<string, string> = { yes: '✓', no: '✕', na: '?' };
+export const MARK: Record<string, string> = { na: '?' };
+/** the family's check and close, drawn (review H-6): a font glyph's weight and centre change by device */
+export const MARK_ICON: Record<string, string> = { yes: 'check', no: 'close' };
 export const MARK_WORD: Record<string, string> = { yes: 'Met', no: 'Not met', na: 'Not known' };
 export const CLOSEST_MAX = 2;
 export { FITS_WORDS, NOT_IN_MODEL };

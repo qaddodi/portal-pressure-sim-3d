@@ -24,15 +24,16 @@ test('a figure step is a bold numeral centred in its box with the names\' halo, 
 });
 
 test('a step marker in the words is the numeral alone: no disc, no pill, bold, the text colour', () => {
-  const r = rule(strip('src/ui/humanized.css'), '.pz-step');
-  assert.match(r, /background: none/); assert.match(r, /border-radius: 0/); assert.match(r, /font-weight: 700/); assert.match(r, /display: inline/);
-  assert.doesNotMatch(r, /box-shadow|outline|border-radius: (?!0)/);
+  const r = rule(strip('src/ui/styles/app-04-presenter.css'), '.pz-step');
+  assert.match(r, /font-weight: 700/); assert.match(r, /display: inline/); assert.match(r, /color: var\(--text\)/);
+  assert.doesNotMatch(r, /background|box-shadow|outline|border-radius|border:/, 'no disc, no face: the source sheet does not draw one');
 });
 
 test('a step marker beside a stop sits against it: proportional numerals (not the tabular cell) and no end margin or padding (capture f23a4c59, Circulation 3: "1 ," and "2 .")', () => {
-  const hum = strip('src/ui/humanized.css'), deck = strip('src/ui/numbers.css');
-  assert.match(rule(hum, '.pz-step'), /font-variant-numeric: proportional-nums/);
-  assert.match(hum, /\.pz-stop \.pz-step \{ margin-inline-end: 0; padding-inline-end: 0; \}/);
+  const src = strip('src/ui/styles/app-04-presenter.css'), deck = strip('src/ui/numbers.css');
+  assert.match(rule(src, '.pz-step'), /font-variant-numeric: proportional-nums/);
+  assert.match(src, /\.pz-stop \.pz-step \{ padding-inline-end: 0; \}/);
+  assert.doesNotMatch(strip('src/ui/css3d-over-2d.css'), /\.pz-stop \.pz-step \{ margin/, 'no end margin: the marker has none');
   assert.doesNotMatch(deck, /:is\(\.dk-num, \.pz-val, \.pz-step,/, 'the words\' tabular rule no longer takes the step marker');
   assert.match(deck, /:is\(\.pz-step, \.pz-step \*\) \{ font-variant-numeric: proportional-nums/);
 });
