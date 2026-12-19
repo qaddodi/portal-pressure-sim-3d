@@ -351,7 +351,8 @@ export class NeighbourField {
     this.mat = new ShaderMaterial({ name: 'lobule field',
       vertexShader: LOBULE_FIELD_VS, fragmentShader: LOBULE_FIELD_FS,
       uniforms: {
-        tile: { value: blankTexture() }, tileB: { value: blankTexture() }, uXf: { value: 0 }, tileS: { value: blankTexture() }, tileSB: { value: blankTexture() }, tileS2: { value: blankTexture() }, tileSB2: { value: blankTexture() }, uNod: { value: 0 }, uScar: { value: 0 }, uXfS: { value: 0 },
+        tile: { value: blankTexture() }, tileB: { value: blankTexture() }, uXf: { value: 0 }, tileS: { value: blankTexture() }, tileSB: { value: blankTexture() }, uXfS: { value: 0 },
+        tileS2: { value: blankTexture() }, tileSB2: { value: blankTexture() }, uNod: { value: 0 }, uScar: { value: 0 },
         uSharp: { value: 0 }, uMorph: { value: new Vector2(0, 0) }, uTri: { value: 0 }, bg: { value: new Color() }, grey: { value: new Vector2(1, 1) }, gapCol: { value: new Color() },
         homeC: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, homeR: { value: homeRadius(0) }, homeK: { value: 0 }, homeP: { value: 0 }, homeT: { value: neverTexture() },
         uWarp: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, ready: { value: 0 }, soft: { value: 0 }, wide: { value: 0 }, fade: { value: 1 }, uVorIn: { value: 0 },
@@ -557,7 +558,12 @@ export class NeighbourField {
   private laySharp(img: HTMLCanvasElement | TileBytes, stainChanged: boolean, swap: boolean, su = 0): void {
     const bytes = !(typeof HTMLCanvasElement !== 'undefined' && img instanceof HTMLCanvasElement) && 'data' in img;
     const u = this.mat.uniforms;
-    if (u.uNod!.value === 1) { u.uNod!.value = 0; if (this.texS2 !== this.texS) this.texS2?.dispose(); this.texS2 = null; this.prevS2?.dispose(); this.prevS2 = null; u.tileS2!.value = u.tileSB2!.value = u.tileS!.value; }
+    if (u.uNod!.value === 1) {
+      u.uNod!.value = 0;
+      if (this.texS2 !== this.texS) this.texS2?.dispose();
+      this.texS2 = null; this.prevS2?.dispose(); this.prevS2 = null;
+      u.tileS2!.value = u.tileSB2!.value = u.tileS!.value;
+    }
     // (the patient eases through several states while one press settles, each painted and landing in turn: a morph in flight keeps its first tile as its start and only takes the newer tile
     //  as its end, so the scar grows once, from the tile first shown to the last, never restarting from a half-grown one)
     const retarget = !stainChanged && this.morphT >= 0 && this.prevS !== null;
