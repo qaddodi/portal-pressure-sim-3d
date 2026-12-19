@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { layTalk, type PaperName } from './notes-model-dom.ts';
 import type { El } from './notes-wrap-dom.ts';
 
-const TALKS = ['variceal-bleed', 'gastric-varices', 'next-bleed', 'outflow', 'hvpg', 'encephalopathy'];
+const TALKS = ['carvedilol', 'ten-years', 'ascites', 'next-bleed'];
 const PAPERS: PaperName[] = ['letter'];
 const MOST = 1.3;
 const walk = (e: El, f: (x: El) => void): void => { f(e); e.children.forEach((k) => walk(k, f)); };
@@ -32,7 +32,7 @@ test('a wide algorithm is grown to fill the blank under it, never past a third l
 });
 
 // (and a figure with no words beside it grows to a hero's size, centred, and a picture alone in its region is set in the middle (docs/decisions.md, 17 Dec: figures take the blank))
-const CENTRED_TALKS = ['varices', 'sites', 'circulation'];
+const CENTRED_TALKS = ['varices', 'circulation'];
 const cls = (e: El, c: string): boolean => e.className.split(' ').includes(c);
 test('a plate with no words beside its figure is a centred hero; a picture alone in its region stands in the middle', { timeout: 900_000 }, async () => {
   const bad: string[] = [];

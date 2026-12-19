@@ -16,7 +16,7 @@ export class El {
   set text(v: string) { this.#text = v; this.ownerDocument.version++; }
   style = ((el: El) => ({
     // (written whole, as a browser takes it: the declarations it holds, and no other)
-    get cssText(): string { return ''; },
+    get cssText(): string { return Object.entries(el.vars).map(([k, v]) => `${k}: ${v}`).join('; '); },
     set cssText(v: string) { el.vars = {}; for (const d of v.split(';')) { const i = d.indexOf(':'); if (i > 0) el.vars[d.slice(0, i).trim()] = d.slice(i + 1).trim(); } el.ownerDocument.version++; },
     setProperty: (k: string, v: string) => { el.vars[k] = v; el.ownerDocument.version++; },
     removeProperty: (k: string) => { delete el.vars[k]; el.ownerDocument.version++; }, getPropertyValue: (k: string): string => el.vars[k] ?? '',

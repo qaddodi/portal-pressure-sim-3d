@@ -1,17 +1,5 @@
 {
  "_note": "Known-red test files the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry: owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart). An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete its entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
- "tests/notes-blank-gate-red.test.ts": {
-  "owner": "notes layout model (this entry takes over notes-journal-letter, 17 Dec)",
-  "why": "Hard blank gate tracked here for 18 talks (lobule joined 18 Dec, nightly 4ef0caed: 3 pages over, ceiling 2, from 906afdf7a's correct stained-lobule key, p3 12.8% blank; ceiling not raised) (verified red at d8e9b18 before Push 2): 4 original reds (hvpg 2/1, prehepatic 3/2, varices 2/1, where-resistance 4/1; encephalopathy, hyperdynamic and meso-rex now pass and returned to notes-journal-letter) plus 13 pre-existing red talks at d8e9b18 (outflow 3/2, pregnancy 2/1, kidney 2/1, landmark-trials 3/1, albumin 2/1, ascites 6->3/2, carvedilol 2/1, day 2/0, doppler 1/0, treatment 4/2, recompensation 3/1, ten-years 3/1, tipping 1/0). No ceiling was raised. tests/notes-journal-letter.test.ts passes and gates L1-L10, meanBlank, wordsPastFigure and all other 32 talks.",
-  "since": "2026-12-17",
-  "expires": "2026-12-31"
- },
- "tests/b12-presenter.test.ts": {
-  "owner": "Make clinical numbers agree within each talk (thread, 29062c26d)",
-  "why": "Red at the integration tip 29062c26d/906afdf7a before the notes-table push (checked at origin): the hvpg check question now carries state tokens ({whvp@heart}, {ra@heart}) that the handout fills, but the test looks for the raw template in the printed notes. The test must fill the tokens the way the handout does; not traced further here.",
-  "since": "2026-12-18",
-  "expires": "2026-12-25"
- },
  "tests/device-presence.test.ts": {
   "owner": "Sinusoid inlet thread (dbe14eea6)",
   "why": "src/scene/micro3d/sinusoid3d.ts has 7 raw `.visible =` writes against an allowance of 3 since the inlet push; red at the integration branch tip on 18 Dec, not touched by the HVPG bridge push.",
@@ -27,6 +15,12 @@
  "tests/shader-bindings.test.ts": {
   "owner": "Whoever next changes a vessel shader (the test needs a speed fix: build the programs once)",
   "why": "Takes 4.6 to 5 minutes alone, on the integration tip too, so the gate's 150 s limit times it out whenever a shader changes; it passes 17 of 17 when run alone after the HVPG bridge push.",
+  "since": "2026-12-19",
+  "expires": "2026-12-26"
+ },
+ "tests/notes-figures.test.ts": {
+  "owner": "NCPH NRH/PSVD slides thread (whoever added the nodular regenerative hyperplasia slides to the ncph deck)",
+  "why": "Red at the integration tip before this push (checked with this change stashed): the NCPH notes place 17 figures where the deck asks for 23 (`17 !== 23` in 'the notes place each figure under its block's key line'), after the NRH/PSVD slides were added. Not traced further; not touched by the blank-page repair.",
   "since": "2026-12-19",
   "expires": "2026-12-26"
  }

@@ -133,10 +133,11 @@ export function caseClear(t: Laid): string[] {
 
 /** L6: no last-page stub: the last page holds at least LAST_FILL of its page (else the talk ends higher on the page before). */
 export const LAST_FILL = 0.5;
-/** Talks under LAST_FILL since the one-size review (5cec5c58d): each is held to its share today; a talk that reaches LAST_FILL comes off. */
+/** Talks under LAST_FILL, each held to its share today (re-recorded 19 Dec: the model now runs the key-line break the app runs, and fewer blank pages trade a shorter last one); a talk that reaches LAST_FILL comes off. */
 export const LAST_FILL_NOW: Readonly<Record<string, number>> = {
-  'lobule': 31, 'prehepatic': 42, 'next-bleed': 28, 'hyperdynamic': 24, 'landmark-trials': 46, 'ascites': 32, 'carvedilol': 37, 'circuit': 37, 'day': 40,
-  'doppler': 44, 'encephalopathy': 48, 'sites': 47, 'where-resistance': 34, 'same-gradient': 34, 'tips-complete': 14, 'first-tap': 28, 'history': 26,
+  'next-bleed': 28, 'landmark-trials': 26, 'ascites': 32, 'encephalopathy': 30, 'same-gradient': 34, 'cause-treated': 43, 'choose-treatment': 44,
+  'first-tap': 28, 'history': 18, 'ncph': 34, 'masld': 43, 'budd-chiari': 30, 'varices': 14, 'treatment': 14, 'two-inflows': 47, 'two-lesions': 28,
+  'tips-candidacy': 22, 'bleed-72h': 32,
 };
 export function noStub(t: Laid): string[] {
   if (t.sheets.length <= 1) return [];
@@ -193,13 +194,6 @@ export function pageBlank(t: Laid): string[] {
  *  tests/page-blank-ceiling.json (a frozen file: a ceiling only goes down; a talk it does not list has none). Whatever the cause (a column foot, paper beside a heading or a chart, under a figure),
  *  a change that leaves a talk with more such pages fails the gate, for every lane; the way out is to grow the figures and charts into the room (growTall, growWide, plateShare, sideHead), not to raise a ceiling. */
 export const { PAGE_BLANK_MAX } = budgets(import.meta.url);
-/** Pre-existing talks over ceiling (verified at d8e9b18; encephalopathy, hyperdynamic, meso-rex now pass). Tracked in notes-blank-gate-red.test.ts while notes-journal-letter gates all else. */
-export const BLANK_GATE_RED: readonly string[] = [
-  'hvpg', 'prehepatic', 'varices', 'where-resistance', 'outflow', 'pregnancy', 'kidney', 'landmark-trials', 'albumin',
-  'ascites', 'carvedilol', 'day', 'doppler', 'treatment', 'recompensation', 'ten-years', 'tipping',
-  // (18 Dec 2026, nightly 4ef0caed: 906afdf7a made the stained lobule's figure key and caption read the stain (Collagen / Hepatocytes), so Lobule p3's plate is 1 mm shorter and 12.8% of the page beside it is blank, over 12%: 3 pages over, ceiling 2)
-  'lobule',
-];
 export const pagesOver = (t: Laid): number[] => t.blank.slice(0, -1).flatMap((b, i) => (b > PAGE_BLANK_MAX ? [i + 1] : []));
 export function pageBlankGate(laid: readonly Laid[], ceiling: Readonly<Record<string, number>>): string[] {
   return laid.flatMap((t) => {

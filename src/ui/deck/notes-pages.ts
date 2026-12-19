@@ -64,8 +64,11 @@ export function boxVars(el: HTMLElement, b: Box): void {
 
 /** How the sheets of one layout are made: their box, the running head from page 2 (the talk's title, then the layout's name), and the line at every foot. */
 /** How a talk is laid: with the two-line rule under a heading (`twoLine`, owner 17 Dec) or the old three; `fired` counts the breaks that rule decided, `score` adds up the kept sheets' scores. */
-export interface LayRule { twoLine: boolean; fired: number; score: number; noise?: number }
-export interface SheetsOf { box: Box; head?: string; label?: string; foot?: string; rule?: LayRule }
+export interface LayRule { twoLine: boolean; fired: number; score: number; noise?: number; leadHere?: number; wide?: boolean }
+/** What a laid sheet was kept in, and the versions that came near it: the plan a repair lays the talk again from (`repair`). */
+export interface SheetPlan { t: Try; left: string; score: number; alts: { t: Try; score: number; left: string }[] }
+/** `replay`: the versions the first sheets are laid in (the rest are searched); `plan` and `blanks` come back: each kept sheet's plan and its blank share once the talk is finished. */
+export interface SheetsOf { box: Box; head?: string; label?: string; foot?: string; rule?: LayRule; replay?: readonly Try[]; plan?: SheetPlan[]; blanks?: number[]; fill?: number }
 
 /** The column a unit is put in: put it, take it back, ask whether the column now runs over, whether it holds nothing, and move on to the next column. `split`, for a unit that may
  *  break (a paragraph of background), puts the longest head of it that fits in the column and returns the rest, or returns null when no head fits; `alone` asks it of a unit
@@ -158,6 +161,8 @@ const SNUG_TRIES = 3, SNUG_MM = 6;
 export const FREE_SHARE = 0.08;
 /** Lines of a heading's key line kept under it at a column's foot, and lines that go on, when the key line breaks (leadBreak); three here, as two lines left Ten years and Ascites 26 mm blank more. */
 const LEAD_HERE_LINES = 3, LEAD_NEXT_LINES = 2;
+/** The fewest lines of a key line that may stand under its heading at a column's foot where the talk is laid again for blank pages (LayRule.leadHere). */
+const LEAD_HERE_MIN = 2;
 /** The share of a sheet's columns that must stand free for a block whose plate does not fit there to run on in them, its figure heading the next sheet. */
 export const RUN_ON_SHARE = 0.05;
 /** The widow, head and three-line limits of a break: one rule with the plate's (notes-wrap.ts breakToFit). */
@@ -339,6 +344,12 @@ function restUnits(s: Story, els: HTMLElement[]): Unit[] {
 
 /** Keeps characters [from, to) of an element's text (inline marks stay where their words do) in a clone of it. */
 export const textSlice = (p: HTMLElement, from: number, to: number): HTMLElement => {
+  // (a paragraph of plain words has no marks to keep: its clone holds the slice)
+  if (!p.children?.length && Array.from(p.childNodes ?? []).every((n) => n.nodeType === 3)) {
+    const c = p.cloneNode(false) as HTMLElement;
+    c.textContent = (p.textContent ?? '').slice(from, to);
+    return c;
+  }
   let n = 0;
   const cut = (e: Node, root: boolean): Node | null => {
     if (e.nodeType === 3) {
@@ -399,7 +410,8 @@ function joined(us: readonly Unit[]): Unit[] {
         ks.at(-1)!.append(...Array.from(more[0].children));
         more.shift();
       } else if (pa && pb) {
-        pa.append(...Array.from(pb.childNodes));
+        if (!pa.children.length && !pb.children.length) pa.textContent = (pa.textContent ?? '') + (pb.textContent ?? '');
+        else pa.append(...Array.from(pb.childNodes));
         more.shift();
       }
       el.append(...ks, ...more);
@@ -481,6 +493,17 @@ export const TRIES: readonly Try[] = [
   { scale: 1, spill: true, srcUp: true }, { scale: 1.16, spill: true, srcUp: true }, { scale: 1, spill: true, srcUp: true, grow: true },
   { scale: 1, spill: true, wideWaits: true }, { scale: 1.16, spill: true, wideWaits: true },
 ];
+/** The versions of a sheet a talk still over the blank limit is laid in: TRIES and each knob of them at each scale not there (a laying that costs about twice the usual). */
+export const WIDE_TRIES: readonly Try[] = ((): Try[] => {
+  const flags: Partial<Try>[] = [{ headUp: true }, { capAcross: true }, { capBeside: true }, { sideHead: true }, { tableWaits: true }, { srcUp: true }, { wideWaits: true }, { runOn: true },
+    { grow: true }, { strip: true }, { bleed: false }, { snug: false }, { headUp: true, grow: true }, { capBeside: true, grow: true }, { sideHead: true, grow: true }];
+  const seen = new Set(TRIES.map((t) => JSON.stringify(t))), out: Try[] = [...TRIES];
+  for (const f of flags) for (const scale of [1, 0.86, 1.16, 0.74, 1.32]) for (const spill of [true, false]) {
+    const t: Try = { scale, spill, ...f };
+    if (!seen.has(JSON.stringify(t))) { seen.add(JSON.stringify(t)); out.push(t); }
+  }
+  return out;
+})();
 /** The most a page-wide picture gives up, mm, for a heading to stand in the foot of a short column (Try.give): a line and a third of the background, a twentieth of a hero's height. */
 export const GIVE_MM = 6;
 /** How many units ahead a sheet looks for a chart a strip version could lay (Try.strip). */
@@ -759,9 +782,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
    *  need not leave a column's foot blank when only its whole head (small line, title, key line) does not fit (TIPS 3, HVPG 2: 40 to 50 mm blank at the column's foot, 17 Dec). */
   const leadBreak = (u: Unit, kids: HTMLElement[], at: number): Unit | null => {
     if (typeof getComputedStyle !== 'function') return null;
+    const hereMin = o.rule?.leadHere ?? LEAD_HERE_LINES;
     const say = kids[at], paras = say ? kidsOf(say) : [], p = paras.length === 1 ? paras[0]! : null;
     if (!say || !paras.length || !kids.slice(0, at).some((k) => k.tagName.toLowerCase() === 'h2') || !kids.slice(0, at).every(headish)) return null;
-    // (a key line of several paragraphs breaks between them, the first LEAD_HERE_LINES lines or more stay: the rest is a key line of its own at the head of the next column)
+    // (a key line of several paragraphs breaks between them, the first hereMin lines or more stay: the rest is a key line of its own at the head of the next column)
     if (paras.length > 1) {
       if (paras.some((x) => x.tagName.toLowerCase() !== 'p')) return null;
       for (let j = paras.length - 1; j >= 1; j--) {
@@ -772,7 +796,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         const head: Unit = { ...u, el, last: false, tail: undefined };
         put(head);
         const lh = parseFloat(readStyle(line).lineHeight);
-        if (over() || !(lh > 0) || readMetric(line, 'offsetHeight') / lh < LEAD_HERE_LINES - 0.5) { undo(head); continue; }
+        if (over() || !(lh > 0) || readMetric(line, 'offsetHeight') / lh < hereMin - 0.5) { undo(head); continue; }
         const el2 = u.el.cloneNode(false) as HTMLElement, line2 = say.cloneNode(false) as HTMLElement;
         line2.classList.add('cont', 'paras');
         line2.append(...paras.slice(j).map((x) => x.cloneNode(true) as HTMLElement));
@@ -801,7 +825,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (tableT?.tableOverleaf && kids.length === at + 2 && labTable(kids[at + 1]!)) {
       const whole = piece(text.length);
       put(whole);
-      if (!over() && linesOf(whole) >= LEAD_HERE_LINES) {
+      if (!over() && linesOf(whole) >= hereMin) {
         const el = u.el.cloneNode(false) as HTMLElement;
         el.append(...kids.slice(at + 1).map((x) => x.cloneNode(true) as HTMLElement));
         el.classList.add('cont');
@@ -828,7 +852,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     head = piece(k);
     put(head);
     here = linesOf(head);
-    if (over() || here < LEAD_HERE_LINES || text.length - k < LEAD_NEXT_LINES * avg * 0.8) { undo(head); return null; }
+    if (over() || here < hereMin || text.length - k < LEAD_NEXT_LINES * avg * 0.8) { undo(head); return null; }
     const el = u.el.cloneNode(false) as HTMLElement, line = say.cloneNode(false) as HTMLElement;
     line.classList.add('cont');
     line.append(textSlice(p, k, text.length));
@@ -2227,7 +2251,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       const q0: Unit[] = first ? [...(aims ? [aimsUnit()] : []), ...tocUnit(), ...units] : [...units];
       if (first) aimsOut = true;
       /** What each kept sheet started from, so the sheets from one of them on can be laid again. */
-      const log: { q: Unit[]; aims: boolean; plates: number; t: Try; laid: number }[] = [];
+      const log: { q: Unit[]; aims: boolean; plates: number; t: Try; laid: number; left: string; score: number; alts: SheetPlan['alts'] }[] = [];
       /** Lays sheets from `q` until the notes end: the first in the versions of `tries`, the rest in TRIES, or each in the version `replay` names. */
       function* pass(q: Unit[], tries: readonly Try[], replay: Try[] = []): Generator<void, void> {
         for (let guard = 0; q.length && guard < 400; guard++) {
@@ -2235,8 +2259,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           let best: { t: Try; score: number } | null = null, got: { rest: Unit[]; marks?: SheetMarks } | null = null, onPage = false;
           // (what each version laid read of itself: a version that agrees with one laid on all of that, and on nothing else, would lay the sheet just as it did, so it is not laid, notes-knobs.ts)
           const laidTries: { t: Try; used: ReadonlySet<keyof Try> }[] = [];
-          const todo: Try[] = [...(fixed ? [fixed] : guard === 0 ? tries : TRIES)];
+          const todo: Try[] = [...(fixed ? [fixed] : guard === 0 && !o.rule?.wide ? tries : o.rule?.wide ? WIDE_TRIES : TRIES)];
           let firstPlates = -1;
+          const tried: SheetPlan['alts'] = [];
           for (let ti = 0; ti < todo.length; ti++) {
             const t = todo[ti]!;
             // (the strip versions only where a chart that carries a strip is near: elsewhere they lay the sheet as the version before them did)
@@ -2253,6 +2278,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
             if (r.marks.give && !t.give && !fixed) todo.splice(ti + 1, 0, { ...t, give: Math.ceil((r.marks.give + 0.6) * 10) / 10 });
             // (a version that places nothing is never kept while another places something)
             const s = sheetScore(r.marks) + (r.marks.none ? 10 : 0) + (t.srcUp && lp < firstPlates ? 10 : 0);
+            tried.push({ t, score: s, left: leftOf(r.rest) });
             if (!best || s < best.score - (o.rule?.noise ?? 1e-6)) { best = { t, score: s }; got = r; }
             if (s <= GOOD_ENOUGH || fixed) { onPage = true; break; }
             drop(sheet);
@@ -2264,7 +2290,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
             foot.insertBefore(colo, foot.firstElementChild);
             if (sheetOver()) { drop(sheet); aimsOut = aimsBefore; got = yield* laySheet(q, best!.t, true); }
           }
-          log.push({ q, aims: aimsBefore, plates: platesBefore, t: best!.t, laid: laidPlates });
+          const keptT = best!.t, keptLeft = tried.find((x) => x.t === keptT)?.left ?? '';
+          log.push({ q, aims: aimsBefore, plates: platesBefore, t: keptT, laid: laidPlates, left: keptLeft, score: best!.score, alts: tried.filter((x) => x.t !== keptT) });
           plates += laidPlates;
           kept++;
           if (o.rule) o.rule.score += best!.score;
@@ -2276,8 +2303,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           if (r > 0) q = [q[r]!, ...q.slice(0, r), ...q.slice(r + 1)];
         }
       };
-      yield* pass(q0, TRIES);
+      yield* pass(q0, TRIES, [...(o.replay ?? [])]);
       yield* tailPlates();
+      o.plan = log.map((x) => ({ t: x.t, left: x.left, score: x.score, alts: x.alts }));
       /** A last sheet that would hold a few lines: the sheets from one of the last with a plate laid again tighter (below). */
       function* tailPlates(): Generator<void, void> {
       // (a last sheet that would hold a few lines (a question and the foot): one of the last TAIL_CANDS sheets with a plate is laid again in a tighter version (TAIL_TRIES: its short
@@ -2344,6 +2372,10 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   yield;
   // (each column's foot shared out between its gaps, so the columns end level at the sheet's foot: notes-feather.ts)
   featherSheets(host);
+  const sheets2 = elKids(host);
+  const measured = sheets2.map((sh, i) => sheetBlank(sh, o.box, i === sheets2.length - 1, readMetric));
+  o.blanks = measured.map((m) => m.blank);
+  o.fill = measured.at(-1)?.fill ?? 1;
   probe.remove();
   return host;
 }
@@ -2790,6 +2822,26 @@ const tallMonitors = (e: HTMLElement): HTMLElement[] => elKids(e).flatMap((k) =>
   if (k.tagName.toLowerCase() !== 'svg') return tallMonitors(k);
   return k.getAttribute('data-caption') && k.getAttribute('data-tall') ? [k] : [];
 });
+/** The blank a page may hold before the repair lays the talk again (the gate's PAGE_BLANK_MAX, tests/budgets.json), the lays a repair may spend, the versions of a sheet it tries in place of the
+ *  kept one, and how many sheets back from a page over the limit it looks. A talk with no page over the limit is laid once, as before. */
+export const BLANK_AIM = 0.12, REPAIR_LAYS = 20, REPAIR_ALTS = 10, REPAIR_BACK = 4;
+/** What is left to lay after a sheet, as a key: two versions of a sheet with the same key lay every sheet after it alike. */
+const leftOf = (rest: readonly Unit[]): string => `${rest.length}:${rest[0]?.el.textContent?.length ?? 0}`;
+/** The ways a talk still over the limit is laid again, in turn: a key line may stand two lines under its heading, and the sheet judge's noise (a version scoring that much worse may stand). */
+const LAY_VARIANTS: readonly { leadHere?: number; wide?: boolean }[] = [{ leadHere: LEAD_HERE_MIN }, { wide: true }, { wide: true, leadHere: LEAD_HERE_MIN }];
+/** The pages but the last that are over BLANK_AIM, by index. */
+const overOf = (blanks: readonly number[]): number[] => blanks.slice(0, -1).flatMap((b, i) => (b > BLANK_AIM ? [i] : []));
+/** Whether one laying stands in place of another: fewer pages over the limit (and sheets, and excess), or the same and a lower sheet score. */
+const beats = (a: SheetsOf, b: SheetsOf, aScore: number, bScore: number): boolean => {
+  const x = layCost(a.blanks ?? [], a.fill ?? 1), y = layCost(b.blanks ?? [], b.fill ?? 1);
+  return x < y - 1e-9 || (x === y && aScore < bScore - 1e-6);
+};
+/** What a whole laying costs the repair (lower is better): the pages over the limit, then the sheets, then how far over they are. */
+const layCost = (blanks: readonly number[], fill: number): number =>
+  overOf(blanks).length * 100 + Math.max(0, STUB_AIM - fill) * 20 + blanks.length + overOf(blanks).reduce((a, i) => a + blanks[i]! - BLANK_AIM, 0);
+/** The share of its page the last sheet should hold (tests/notes-journal-rules.ts LAST_FILL): a laying that ends on less is dearer by the shortfall, among layings with as many pages over. */
+export const STUB_AIM = 0.5;
+const wantsRepair = (blanks: readonly number[]): boolean => overOf(blanks).length > 0;
 function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator<void, number> {
   trimCharts(full);
   yield;
@@ -2799,28 +2851,78 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   trimFigures(full);
   yield;
   // (a copy of the notes as they stand, for laying them again: laying moves the pieces into the sheets)
-  const twin = full.cloneNode(true) as HTMLElement;
+  const twin = full.cloneNode(true) as HTMLElement, master = full.cloneNode(true) as HTMLElement;
   // (a monitor's tracing drawn taller (data-tall) moves a blank down the talk like any chart: the talk is also laid with the monitors at their size and the better one stands)
   const flat = tallMonitors(twin).length ? twin.cloneNode(true) as HTMLElement : null;
   if (flat) for (const m of tallMonitors(flat)) m.removeAttribute('data-tall');
   const { band, units, colophon } = unitsOf(full);
   setTitleStep(full, o.box);
   const rule: LayRule = { twoLine: true, fired: 0, score: 0 };
-  let host = yield* lay(doc, full, band, units, 2, { ...o, rule }, colophon), used = rule;
+  const o1: SheetsOf = { ...o, rule };
+  let host = yield* lay(doc, full, band, units, 2, o1, colophon), used = rule, won = o1, plain = false;
   // (where the two-line rule decided a break, the talk is laid again with the old three lines and the better layout stands: fewer sheets, then the lower score. A tiny change in one sheet
   // moves its blank down the talk, so which rule serves a talk is judged on the whole talk (Hvpg and Variceal bleed, 18 Dec))
   if (rule.fired > 0) {
-    const again = unitsOf(twin), old: LayRule = { twoLine: false, fired: 0, score: 0, noise: 0.002 };
+    const again = unitsOf(twin), old: LayRule = { twoLine: false, fired: 0, score: 0, noise: 0.002 }, o2: SheetsOf = { ...o, rule: old };
     setTitleStep(twin, o.box);
-    const host2 = yield* lay(doc, twin, again.band, again.units, 2, { ...o, rule: old }, again.colophon);
-    if (host2.children.length < host.children.length || (host2.children.length === host.children.length && old.score < rule.score - 1e-6)) { host = host2; used = old; }
+    const host2 = yield* lay(doc, twin, again.band, again.units, 2, o2, again.colophon);
+    if (beats(o2, won, old.score, rule.score)) { host = host2; used = old; won = o2; }
   }
   if (flat) {
-    const again = unitsOf(flat), plain: LayRule = { twoLine: used.twoLine, fired: 0, score: 0, noise: used.noise };
+    const again = unitsOf(flat), plainRule: LayRule = { twoLine: used.twoLine, fired: 0, score: 0, noise: used.noise }, o3: SheetsOf = { ...o, rule: plainRule };
     setTitleStep(flat, o.box);
-    const host3 = yield* lay(doc, flat, again.band, again.units, 2, { ...o, rule: plain }, again.colophon);
-    if (host3.children.length < host.children.length || (host3.children.length === host.children.length && plain.score < used.score - 1e-6)) host = host3;
+    const host3 = yield* lay(doc, flat, again.band, again.units, 2, o3, again.colophon);
+    if (beats(o3, won, plainRule.score, used.score)) { host = host3; won = o3; plain = true; }
   }
+  // (a page still over the blank limit: the talk is laid again with a key line two lines under its heading at a column's foot instead of three, and with the sheet judge taking a version that scores
+  // a little worse where that leaves a page fuller (its noise); the better laying stands, if it has fewer pages over the limit)
+  for (const v of LAY_VARIANTS) {
+    if (!overOf(won.blanks ?? []).length) break;
+    const src = master.cloneNode(true) as HTMLElement;
+    if (plain) for (const m of tallMonitors(src)) m.removeAttribute('data-tall');
+    const again = unitsOf(src), o5: SheetsOf = { ...o, rule: { ...used, fired: 0, score: 0, ...v } }, r = o5.rule!;
+    setTitleStep(src, o.box);
+    const h5 = yield* lay(doc, src, again.band, again.units, 2, o5, again.colophon);
+    if (layCost(o5.blanks ?? [], o5.fill ?? 1) < layCost(won.blanks ?? [], won.fill ?? 1) - 1e-9) { host = h5; used = r; won = o5; }
+  }
+  // (and then the talk is laid again with another version of a sheet at or just before it, the pages after it searched anew, and a whole laying that leaves fewer
+  // pages over stands. The sheet judge is greedy, a version that fills its own sheet can leave the next one a hole it cannot fill: only the whole talk can say)
+  type Laying = { host: HTMLElement; plan: SheetPlan[]; blanks: number[]; fill: number; done?: boolean };
+  const states: Laying[] = [{ host, plan: won.plan ?? [], blanks: won.blanks ?? [], fill: won.fill ?? 1 }];
+  const seenStates = new Set<string>([`${(won.blanks ?? []).join()}:${(won.fill ?? 1).toFixed(2)}`]);
+  for (let lays = 0; lays < REPAIR_LAYS; ) {
+    // (the best laying not yet taken apart, its first page over the limit: each sheet from there back is laid in the versions that left another page after it)
+    const cur = states.filter((x) => !x.done && wantsRepair(x.blanks)).sort((a, b) => layCost(a.blanks, a.fill) - layCost(b.blanks, b.fill))[0];
+    if (!cur) break;
+    cur.done = true;
+    const spots = overOf(cur.blanks), tried = new Set<number>();
+    for (const j of spots) for (let k = j; k >= Math.max(0, j - REPAIR_BACK) && lays < REPAIR_LAYS; k--) {
+      // (a sheet is taken once, whichever page over the limit it stands behind)
+      if (tried.has(k * 1000 + j)) continue;
+      tried.add(k * 1000 + j);
+      // (a version that leaves what the kept one left lays the sheets after it alike, so it is tried only on the sheet that is over, and only where its own score differs)
+      const seen = new Set<string>(), kept = cur.plan[k];
+      const alts = (kept?.alts ?? []).slice().sort((a, b) => a.score - b.score).filter((a) => {
+        const key = `${a.left}:${a.score.toFixed(3)}`;
+        if (seen.has(key) || (a.left === kept?.left && (k < j || Math.abs(a.score - kept.score) < 1e-6))) return false;
+        seen.add(key);
+        return true;
+      }).slice(0, REPAIR_ALTS);
+      for (const a of alts) {
+        if (lays++ >= REPAIR_LAYS) break;
+        const src = master.cloneNode(true) as HTMLElement;
+        if (plain) for (const m of tallMonitors(src)) m.removeAttribute('data-tall');
+        const again = unitsOf(src), r: LayRule = { twoLine: used.twoLine, fired: 0, score: 0, noise: used.noise, leadHere: used.leadHere };
+        const o4: SheetsOf = { ...o, rule: r, replay: [...cur.plan.slice(0, k).map((x) => x.t), a.t] };
+        setTitleStep(src, o.box);
+        const h = yield* lay(doc, src, again.band, again.units, 2, o4, again.colophon);
+        const sig = `${(o4.blanks ?? []).join()}:${(o4.fill ?? 1).toFixed(2)}`;
+        if (!seenStates.has(sig)) { seenStates.add(sig); states.push({ host: h, plan: o4.plan ?? [], blanks: o4.blanks ?? [], fill: o4.fill ?? 1 }); }
+      }
+    }
+  }
+  const cur = states.reduce((a, b) => (layCost(b.blanks, b.fill) < layCost(a.blanks, a.fill) - 1e-9 ? b : a));
+  host = cur.host;
   full.replaceChildren(host);
   full.classList.add('paged');
   boxVars(full, o.box);

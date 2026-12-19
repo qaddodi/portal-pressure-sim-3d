@@ -317,7 +317,10 @@ export async function layTalk(id: string, paper: PaperName, algorithms = false):
   doc.parseInto = (e, html): void => e.replaceChildren(...parse(doc, html).children);
   doc.model = modelOf(box, doc);
   doc.body.append(full);
-  paginate(doc as unknown as Document, full as unknown as HTMLElement, { box, head: d.title, label: 'Lecture notes' });
+  // (the page maker reads a line's height to count the lines of a key line it breaks, as the browser gives it: the model's leading for the box)
+  const g = globalThis as { getComputedStyle?: unknown }, had = g.getComputedStyle;
+  g.getComputedStyle = (e: El) => ({ lineHeight: `${faceOf(e).lead * PX}px`, marginTop: '0px' });
+  try { paginate(doc as unknown as Document, full as unknown as HTMLElement, { box, head: d.title, label: 'Lecture notes' }); } finally { g.getComputedStyle = had; }
   const sheets = full.children[0]!.children;
   const m = sheets.map((s, i) => measure(s, box, i === sheets.length - 1));
   return { id, paper, sheets, blank: m.map((x) => x.blank), lastFill: m.at(-1)?.fill ?? 0, why: m.map((x) => x.why), figsIn };
