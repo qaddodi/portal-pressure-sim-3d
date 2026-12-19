@@ -67,3 +67,37 @@ test('a governor notch is one rung down this screen\'s ladder and always changes
 test('the lite figure draws at 1x', () => {
   for (const device of [1, 2, 3]) assert.equal(figureDpr(2, true, false, device, true), 1);
 });
+
+test('the live ratio is one place the Canvas follows: set once per change, told to every listener, and the budget gives 2x to a half-size window and 1x to the grown one', async () => {
+  const { liveDpr, onLiveDpr, setLiveDpr } = await import('../src/scene/figure-dpr.ts');
+  let told = 0;
+  const off = onLiveDpr(() => { told++; });
+  assert.equal(liveDpr(), 0, 'nothing set yet: the Canvas uses the ratio worked out at mount');
+  setLiveDpr(2); setLiveDpr(2); setLiveDpr(1);
+  assert.deepEqual([liveDpr(), told], [1, 2], 'a repeat is not a change');
+  off(); setLiveDpr(2);
+  assert.equal(told, 2, 'a stopped listener hears nothing');
+  assert.equal(figureDpr(1, true, false, 2, false, 1280 * 720), 2);
+  assert.equal(figureDpr(1, true, false, 2, false, 2560 * 1440), 1, 'the 2560 x 1440 window of his ?perf paste: 14.7 MP at 2x is over the budget');
+});
+
+test('R3F sets the Canvas dpr prop again on every size change, so a prop read at mount undoes the ratio the effect set (why Stage hands the Canvas the live ratio)', async () => {
+  const win = { devicePixelRatio: 2, addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) };
+  Object.assign(globalThis, { window: win });
+  const { createRoot } = await import('@react-three/fiber');
+  const noop = () => undefined;
+  const gl = { domElement: { style: {} }, setPixelRatio: noop, setSize: noop, setClearColor: noop, outputColorSpace: '', toneMapping: 0, shadowMap: {}, xr: { addEventListener: noop, removeEventListener: noop }, getContext: () => ({}), dispose: noop, render: noop, info: {}, capabilities: {} };
+  const canvas = { style: {}, addEventListener: noop, removeEventListener: noop, getContext: () => ({}) };
+  const root = createRoot(canvas as never as HTMLCanvasElement);
+  let state: { get(): { viewport: { dpr: number }; setDpr(d: number): void } } | undefined;
+  const size = (width: number, height: number) => ({ width, height, top: 0, left: 0 });
+  const cfg = (dpr: number, s: ReturnType<typeof size>) => root.configure({ gl: gl as never, frameloop: 'never', dpr, size: s, onCreated: (st) => { state = st as never; } });
+  await cfg(2, size(1280, 720)); root.render(null as never);
+  await new Promise((r) => setTimeout(r, 200));
+  const dpr = (): number => state!.get().viewport.dpr;
+  state!.get().setDpr(1);
+  await cfg(2, size(2560, 1440));
+  assert.equal(dpr(), 2, 'the stale prop wins on the resize');
+  await cfg(1, size(2560, 1440));
+  assert.equal(dpr(), 1, 'the live prop keeps it');
+});
