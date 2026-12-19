@@ -1,4 +1,4 @@
-// Review 3 Dec, item 3: the nightly was red on wall-clock budgets that pass alone (the full run gave four files a shared CPU). Files that judge milliseconds run alone, one at a time, after the parallel pass.
+// Review 3 Dec, item 3: the full run by hand was red on wall-clock budgets that pass alone (the full run gave four files a shared CPU). Files that judge milliseconds run alone, one at a time, after the parallel pass.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';

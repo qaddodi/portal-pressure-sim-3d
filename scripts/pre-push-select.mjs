@@ -83,7 +83,7 @@ export function longestFirst(files, timings) {
 
 /**
  * The tests a change runs by WHAT IT CAN AFFECT (tests/area-sweeps.json, 5 Dec): a sweep walks every slide of every talk, or every sheet, through one helper, so it reaches a deck, camera or label file only
- * 3 to 5 files deep and the depth budget above left it to the nightly (7 of 7 recorded nights red; on 5 Dec a deck wording change broke title-two-lines and notes-live-numbers, a camera change the label
+ * 3 to 5 files deep and the depth budget above left it to the full run by hand (7 of 7 recorded nights red; on 5 Dec a deck wording change broke title-two-lines and notes-live-numbers, a camera change the label
  * sweeps, and the pre-push ran none of them). A changed file under a sweep's `when` prefix runs every test that names one of its `anchors` directly (an edge in the import graph, so a new sweep test joins by
  * importing the helper; a changed anchor itself runs its tests through the graph already).
  * @param changed  repo-relative paths that differ from the base
@@ -109,7 +109,7 @@ export function areaSweeps(changed, tests, graph, config) {
 /**
  * Adds the area sweeps to the selection, AHEAD of the other deep tests: `first` goes to `withinBudget`, so the sweeps take the deep budget's seconds before the tests that only happen to import
  * the change from far off (the push costs what it cost; it spends the time on the tests most likely to break). A member over `maxSeconds` alone (tests/timings.json) is returned in `slow` so the
- * push names it (the nightly still runs it; make it faster and it runs here again). A member the graph puts at distance 0 or 1 is left as it is: it runs whatever it costs, as before.
+ * push names it (the full run by hand still runs it; make it faster and it runs here again). A member the graph puts at distance 0 or 1 is left as it is: it runs whatever it costs, as before.
  * @param depths  Map<test, distance> from selectWithDepth (changed in place: a member the graph does not reach is added at distance ALWAYS_DEPTH + 1)
  * @param sweeps  Map<test, sweep names> from areaSweeps
  * @returns {{ first: Set<string>, slow: string[] }}
