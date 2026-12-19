@@ -332,6 +332,7 @@ export function voronoiField(cells: readonly VoronoiCell[] = voronoiCells()): Bu
   return g;
 }
 
+interface NodStash { k: string; a: TileBytes | HTMLCanvasElement | null; b: TileBytes | HTMLCanvasElement | null }
 export class NeighbourField {
   readonly mesh: Mesh;
   private readonly mat: ShaderMaterial;
@@ -510,6 +511,25 @@ export class NeighbourField {
     } else this.laySharpCanvas(s, stainChanged, swap);
   }
   private nodGoal = false;
+  private readonly nodStash = new Map<string, NodStash>();
+  private nodBusy = false;
+  /** The next slide is nodular: its tile pair (look and stain only) is painted now and kept as bytes, laid when the slide's patient arrives (never over the tile on screen). */
+  prepNod(look: LookId, kind: StainKind | null): void {
+    const cs = this.clientS, k = nodKey(look, kind, 0);
+    // (one pair in flight at a time: a second ask would drop the first's answer, they share the two workers)
+    if (!cs || this.nodBusy || k === this.keyS || this.nodStash.has(k) || [...this.nodStash.values()].some((x) => !(x.a && x.b))) return;
+    const st: NodStash = { k, a: null, b: null };
+    // (the pairs of the slide after next and the next may both be wanted: the last three are kept)
+    this.nodStash.set(k, st);
+    if (this.nodStash.size > 3) this.nodStash.delete(this.nodStash.keys().next().value as string);
+    const fs: FieldState = { su: 0, pre: 0, post: 0, sin: 0, cong: 0 };
+    for (const nod of [0, 1] as const) {
+      cs.ask({ look, fs, stain: kind, sharp: true, nod, slot: nod + 1 }, (t) => {
+        if (this.nodStash.get(k) !== st) return;
+        st[nod ? 'b' : 'a'] = t ?? this.paintNodCanvas({ look, fs, kind }, nod);
+      });
+    }
+  }
   /** The nodular field's two tiles (scar none, scar whole) for a look and stain: painted once, blended by the patient's own scar (uScar), so a change of state repaints nothing. */
   private wantNod(s: { look: LookId; fs: FieldState; kind: StainKind | null }): void {
     this.scarGoal = Math.min(1, s.fs.su / NOD_FULL);
@@ -518,12 +538,21 @@ export class NeighbourField {
     if (k === this.keyS) return;
     const stainChanged = this.kindS !== s.kind && this.texS !== null, swap = stainChanged && this.kindS !== null && s.kind !== null;
     this.keyS = k; this.kindS = s.kind; this.nodLand = { a: null, b: null };
+    const st = this.nodStash.get(k);
+    this.nodStash.delete(k);
+    if (st?.a && st.b) {
+      // (painted ahead for the slide before: laid at once)
+      this.nodBusy = false;
+      this.layNod(st.a, st.b, stainChanged, swap); this.onTile?.();
+      return;
+    }
+    this.nodBusy = true;
     for (const nod of [0, 1] as const) {
       const ask = { look: s.look, fs: s.fs, stain: s.kind, sharp: true, nod, slot: nod + 1 };
       const land = (t: TileBytes | HTMLCanvasElement | null): void => {
         if (this.keyS !== k) return;
         this.nodLand[nod ? 'b' : 'a'] = t ?? this.paintNodCanvas(s, nod);
-        if (this.nodLand.a && this.nodLand.b) { this.layNod(this.nodLand.a, this.nodLand.b, stainChanged, swap); this.onTile?.(); }
+        if (this.nodLand.a && this.nodLand.b) { this.nodBusy = false; this.layNod(this.nodLand.a, this.nodLand.b, stainChanged, swap); this.onTile?.(); }
       };
       if (this.clientS) this.clientS.ask(ask, land); else land(null);
     }

@@ -36,7 +36,7 @@ import { defaultCanvas, type MakeCanvas } from './plate.ts';
 import { lobClipUniforms } from './plate-gl.ts';
 import { LobuleFade, LobuleRoot } from './one-fade.ts';
 import { type CalloutSpot, calloutSpot, isCalloutName, CV_RING_AIR, TRACT_RING_R } from './callout-spot.ts';
-import type { StainKind } from './trichrome.ts';
+import { stainGoal, type StainKind } from './trichrome.ts';
 import { clock } from '../../clock/frame.ts';
 
 /** Tags hang just over the plate (it is flat: a point any higher would slide against the tissue as the view turns). */
@@ -189,7 +189,8 @@ export class LobuleView {
   /** The tissue the field should show: the model's targets (painted once per state, not every eased frame). */
   /** Asks the neighbours' tile while hidden (the priming), so the first zoom in finds it laid (it was first asked at the first shown frame). */
   primeField(): void { this.wantTissue(); }
-  private wantTissue(): void { this.field.want(this.look, this.fsQ(this.goal), this.stainShown); }
+  // (the stain asked for, not the one shown: the tile is painted once for it, not first for the Gross while the layers arrive)
+  private wantTissue(): void { this.field.want(this.look, this.fsQ(this.goal), stainGoal(this.layers) ?? this.stainShown); }
   /** The node pressures the Change, Congestion and `since` lenses count from (the healthy patient's, a pinned moment's, a slide's). */
   setReference(ref: ArrayLike<number> | null): void { this.ref = ref; this.dirty = true; }
   /** What the vessels' colour is worked out from now (the sinusoid view colours its lumen the same way); null before the first model. */

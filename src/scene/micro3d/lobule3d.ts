@@ -129,7 +129,10 @@ interface Flat {
   net: LobuleNet;
   /** Asks the neighbours' tile while hidden (the priming). */
   primeField?(): void;
-  field: { readonly wideNow: number; readonly sharpShown: number; setDpr(d: { value: number }): void; setHome(p: number): void; setTau(t: Texture): void; setStain(e: number, w?: StainWeights): void };
+  field: {
+    readonly wideNow: number; readonly sharpShown: number; setDpr(d: { value: number }): void; setHome(p: number): void; setTau(t: Texture): void;
+    setStain(e: number, w?: StainWeights): void; prepNod(look: LookId, kind: StainKind | null): void;
+  };
   /** The lobule root's one fade (lobule/one-fade.ts): this scene reads its `detail` uniform and writes both values through `group.setFade`. */
   fade: { readonly detail: { value: number } };
   group: Group & { setFade(detail: number, ground: number): void };
@@ -310,6 +313,8 @@ export class Lobule3D {
   private aheadNow: StainKind | null = null;
   /** Asks for the next slide's plate when the talk says what it is (the Lobule may already be at rest, and nothing else would ask). */
   private readonly offNext = onNextPlate(() => this.scheduleAhead());
+  /** The next slide is a nodular patient: its field tiles (look and stain only, no state) are painted ahead, so Next lands on the sharp field. */
+  private prepField(): void { const h = nextPlate(); if (h?.nod) this.flat.field.prepNod(this.flat.look, h.stain); }
   /** The stain asked for the last time one was timed for ?perf (stain-timing.ts). */
   private timedGoal: StainKind | null = null;
   private readonly plateQ = plateQuantizer();
@@ -1291,6 +1296,7 @@ export class Lobule3D {
   }
   /** Asks for the next stain to be painted ahead a moment after the Lobule is at rest (a timer holds no frames); each answer asks for the one after. */
   private scheduleAhead(delayMs?: number): void {
+    this.prepField();
     if (this.aheadTimer !== null || this.disposed || !this.plates.available || atOnce) return;
     // (the rest is a person's: REAL time. In page time the snapshot's 100x clock started a stain with its 4096 px strands 3 ms after each lobule slide landed, and the next slide's own
     //  plate waited behind it in the one worker, 750 ms on his Mac, his 12 Dec 70e26d70 run: Ascites 6, Stiffness 4)

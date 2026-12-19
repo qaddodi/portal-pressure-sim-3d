@@ -82,3 +82,28 @@ test('a nodular patient paints its two sharp tiles once, ahead of the camera, an
   f.want('light', nod(0), null); for (let i = 0; i < 10; i++) f.step(300);
   assert.equal(p.mat.uniforms.uScar!.value, 0, 'and back');
 });
+
+test('the next slide\'s nodular tiles are painted ahead and kept, never laid over the tile on screen, and the slide takes them at once (19 Dec: entry showed the quiet tile)', () => {
+  const w = fakeWorker(), sw = fakeWorker();
+  const f = new NeighbourField(fakeCanvas, new FieldClient(() => w), new FieldClient(() => sw));
+  const p = f as unknown as { mat: { uniforms: Record<string, { value: unknown }> } };
+  f.prepNod('light', 'reticulin');
+  assert.equal(sw.asked.length, 2, 'the pair asked from the hint alone');
+  for (const a of sw.asked) sw.answer({ id: a.id, w: 4, h: 2, data: new Uint8ClampedArray(32).fill(9) });
+  assert.equal(p.mat.uniforms.uNod!.value, 0, 'nothing laid over what is on screen');
+  f.want('light', { su: 0, pre: 0, post: 0, sin: 0, cong: 0, nrh: 0.75 }, 'reticulin');
+  assert.equal(sw.asked.length, 2, 'the patient arrives and nothing more is painted');
+  assert.equal(p.mat.uniforms.uNod!.value, 1, 'the pair is laid at once');
+  f.want('light', { su: 0, pre: 0, post: 0, sin: 0, cong: 0, nrh: 0.75 }, 'reticulin');
+  assert.equal(sw.asked.length, 2, 'and the same stain asked again paints nothing');
+  // (the slide after next is prepared before the next one's patient arrives: the first pair is still kept)
+  const g = new NeighbourField(fakeCanvas, new FieldClient(() => w), new FieldClient(() => sw));
+  const q = g as unknown as { mat: { uniforms: Record<string, { value: unknown }> } };
+  g.prepNod('light', 'reticulin');
+  for (const a of sw.asked.slice(2)) sw.answer({ id: a.id, w: 4, h: 2, data: new Uint8ClampedArray(32).fill(9) });
+  g.prepNod('light', 'trichrome');
+  for (const a of sw.asked.slice(4)) sw.answer({ id: a.id, w: 4, h: 2, data: new Uint8ClampedArray(32).fill(9) });
+  const before = sw.asked.length;
+  g.want('light', { su: 0, pre: 0, post: 0, sin: 0, cong: 0, nrh: 0.75 }, 'reticulin');
+  assert.equal(sw.asked.length, before, 'the earlier pair is taken, not painted again'); assert.equal(q.mat.uniforms.uNod!.value, 1);
+});
