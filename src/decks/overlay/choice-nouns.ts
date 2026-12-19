@@ -29,6 +29,8 @@ export const CHOICE_NOUNS: Readonly<Record<string, string>> = {
   'landmark-trials/rifaximin': 'Timing',
   'lobule/zones': 'Color',
   'lobule/stain': 'Liver',
+  'ncph/psvd-nodules': 'Liver',
+  'ncph/psvd-nodules-trichrome': 'Liver',
   'lobule/cirr-stain': 'Stage',
   'lobule/units': 'Unit',
   'lobule/voronoi': 'Drawing',
