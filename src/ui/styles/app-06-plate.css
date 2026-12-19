@@ -20,13 +20,12 @@
 .hp-prof { position: relative; width: 100%; height: 56px; display: block; margin: 2px 0 0; }
 .hp-prof > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }   /* (the box the GPU's picture is laid in, and the GPU's canvas over it, trace-gl.js) */
 .hp-facts { display: flex; flex-wrap: wrap; gap: 4px; }
-.hp-chip { display: inline-flex; align-items: baseline; gap: 4px; padding: 1px 8px; border-radius: var(--r-pill); font-size: var(--t-cap); font-weight: 500; color: var(--text-2); background: var(--surface-2); font-variant-numeric: tabular-nums; }
+.hp-chip { display: inline-flex; align-items: baseline; gap: 4px; padding-block: 1px; padding-inline: 0; font-size: var(--t-cap); font-weight: 500; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .hp-chip b { font-weight: 600; color: var(--text); }
 .hp-chip.ok b { color: var(--ok-ink); }
 .hp-chip.low b { color: var(--caution-ink); }
 .hp-chip.mid b, .hp-chip.high b { color: var(--danger-ink); }
-.hp-chip.high { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); }
-.hp-chip.rev { color: var(--flow-reversed-ink); background: color-mix(in srgb, var(--flow-reversed) 12%, var(--surface)); font-weight: 600; }
+.hp-chip.rev { color: var(--flow-reversed-ink); font-weight: 600; }
 
 /* Phones: the figure fits the width with a 12 px margin, centered between the top bar and the
    transport; the readouts are a carousel of whole cards that snaps card by card, with the next

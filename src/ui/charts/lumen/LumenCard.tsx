@@ -25,10 +25,11 @@ export function LumenCard({ params, vessel = 'PV_TRUNK', stented = null, site = 
   useEffect(() => {
     const f = fol.current, t = view.target;
     if (!shown.current) { f.snap(t.stenosis, t.thrombus); if (ctx.current) painter.current?.show(frameNow(), false); shown.current = true; return; }
-    if (!f.goal(t.stenosis, t.thrombus, clock.now())) { if (ctx.current) painter.current?.show(frameNow(), true); return; }
+    // (the follow's time is the one stall rule's line, clock.motionAt: a stalled frame pauses the glide, 19 Dec review A-1)
+    if (!f.goal(t.stenosis, t.thrombus, clock.motionAt())) { if (ctx.current) painter.current?.show(frameNow(), true); return; }
     const hold = clock.hold('chart:lumen', DOM);
     const off = clock.on('tween', (fi) => {
-      const moving = f.at(fi.time);
+      const moving = f.at(clock.motionAt(fi.time));
       if (ctx.current) painter.current?.show(frameNow(), false);
       if (!moving) { off(); hold.release(); }
     }, 0, { name: 'LumenCard' });

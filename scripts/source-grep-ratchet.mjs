@@ -19,7 +19,11 @@ export function countGreps(text) {
   const src = strip(text);
   if (!READS_SOURCE.test(src) && !SHADER_NAME.test(src)) return 0;
   let n = 0;
-  for (const m of src.matchAll(/assert\.(?:match|doesNotMatch)\(\s*([^,]+?)\s*,\s*\//g)) if (!/^(?:shaderText|driverText|block)\(/.test(m[1])) n++;
+  const assembled = /^(?:shaderText|driverText|block)\(/;
+  for (const m of src.matchAll(/assert\.(?:match|doesNotMatch)\(\s*([^,]+?)\s*,\s*\//g)) if (!assembled.test(m[1])) n++;
+  // the same grep written as a boolean: assert(src.includes('x')), assert.ok(!src.match(/x/)), assert.ok(/x/.test(src)) (review L-4, 19 Dec)
+  for (const m of src.matchAll(/assert(?:\.ok|\.equal|\.strictEqual)?\(\s*!?\s*([^,;]*?)\.(?:includes|match)\(/g)) if (!assembled.test(m[1].trim())) n++;
+  n += [...src.matchAll(/assert(?:\.ok)?\(\s*!?\s*\/[^/\n]+\/[a-z]*\.test\(/g)].length;
   return n;
 }
 

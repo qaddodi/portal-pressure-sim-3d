@@ -1,4 +1,4 @@
-import { clock } from '../../clock/frame.ts';
+import { clock, MOTION_HITCH_MS } from '../../clock/frame.ts';
 import type { Shot } from './shots.ts';
 import { FOV } from './shots.ts';
 import { CARD_IN_MS } from '../../shared/motion.ts';
@@ -13,7 +13,7 @@ export const CAM_MS_MIN = 480, CAM_MS_MAX = 900, CAM_MS_FAR = 1300;
 /** The least and most a slide's move takes, ms (slide-cam.js: "a third of a screen in 480 ms read as a swoop"). */
 export const SLIDE_MIN_MS = 800, SLIDE_MAX_MS = 1400;
 /** The most one frame moves a slide's move on, ms (slide-cam.js STEP_MAX, a 20 fps frame): a longer frame pauses the move where it stood instead of landing the next part of it in one jump. */
-export const STEP_MAX = 50;
+export const STEP_MAX = MOTION_HITCH_MS;
 
 /**
  * THE ONE TIMING TABLE (camera audit item 16, 3 Dec): every camera move is one of three kinds, and its time comes from here by kind.

@@ -17,6 +17,7 @@
 // canvas that lacks them (the artery over the portal vein, the IVC through it, the chevrons' outlines doubled).
 // The same target carries a depth texture, on a laptop or desktop with Settings > Figure depth > depth of field on, for the dive's depth of field (post-dof.ts, after the scene and before this pass).
 import { PostDof, DOF_MIX_FROM, DOF_MIX_TO } from './post-dof.ts';
+import { DETAIL_CUTS } from './detail-cuts.ts';
 import { GLOW_LAY_GLSL } from './glow-fx.ts';
 import { type Camera, type Texture, LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderTarget, type WebGLRenderer } from 'three';
 
@@ -213,7 +214,7 @@ export class PostAA {
   samplesFor(gl: AaRenderer): number {
     if (this.mode !== 'msaa') return 0;
     const max = gl.capabilities?.maxSamples ?? MSAA_SAMPLES;
-    const n = Math.min(MSAA_SAMPLES, Math.floor(max));
+    const n = Math.min(MSAA_SAMPLES, DETAIL_CUTS.samples, Math.floor(max));   // (2 under the detail governor's notch: detail-cuts.ts)
     return n >= 2 ? n : 0;
   }
   /** The program that takes the target to the canvas: FXAA when that is the asked mode, or MSAA could not be had (and the driver took the program); the plain copy otherwise. */

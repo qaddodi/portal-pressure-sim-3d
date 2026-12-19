@@ -30,6 +30,7 @@ import { useCardZoomOn } from './card-zoom.ts';
 import { Fade, fadeAttrs } from '../fade.tsx';
 import { readMetric, readStyle } from '../treat/sheet-shim.ts';
 import { seriesAttrs } from '../text/series-tone.ts';
+import { Control } from '../surface/Button.tsx';
 
 const slideOf = (copied: { slides: readonly object[] } | null | undefined, id: string): object | null => copied?.slides.find((x) => (x as { id?: string }).id === id) ?? null;
 /** A slide's tiles from its state: the slide's own (the last one before it that changed the patient, as 2D has it), the state its change counts from, and the page's phone-ness. */
@@ -136,8 +137,8 @@ export function TilesHead({ deckId, slideId, onZoom }: { deckId: string; slideId
           <span key={x.k} className="pz-hi pz-probe" aria-hidden="true"><span className="pz-hk">{x.head.name}</span><b>00.0</b><small>{x.head.unit}</small></span>
         ))}
       </span>
-      {onZoom && <button type="button" className="pz-zbtn" aria-label={zoomed ? 'Shrink this card' : 'Enlarge this card'} aria-expanded={zoomed}
-        title={zoomed ? 'Shrink' : 'Enlarge'} onClick={onZoom}><I n="enlarge" /><I n="shrink" /></button>}
+      {onZoom && <Control className="pz-zbtn" aria-label={zoomed ? 'Shrink this card' : 'Enlarge this card'} aria-expanded={zoomed}
+        title={zoomed ? 'Shrink' : 'Enlarge'} onClick={onZoom}><I n="enlarge" /><I n="shrink" /></Control>}
     </div>
   );
 }

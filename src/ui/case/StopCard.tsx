@@ -11,7 +11,7 @@ import { STORY } from '../timeline/story-words.ts';
 import { fmt, unitAfter } from '../charts/fmt.ts';
 import type { Numbers } from '../timeline/story.ts';
 import { Icon } from '../shell/icons.tsx';
-import { Button } from '../surface/Button.tsx';
+import { Button, Control } from '../surface/Button.tsx';
 import { useShell } from '../shell/store.ts';
 import { useCase } from './store.ts';
 import { continueCase, endCase } from './run.ts';
@@ -43,9 +43,9 @@ function Look({ items }: { items: readonly CaseLook[] }) {
       <ul>
         {items.map((l) => (
           <li key={`${l.tool}:${l.label}`}>
-            <button type="button" onClick={() => openLook(l)}>
+            <Control onClick={() => openLook(l)}>
               <Icon n={LOOK_ICON[l.tool] ?? 'view'} /><span className="cs-lt">{l.label}</span><span className="cs-lw">{lookSide(l.tool)}</span>
-            </button>
+            </Control>
           </li>
         ))}
       </ul>
@@ -199,14 +199,14 @@ export function PhoneStopSheet({ cv, s, on, moved, back, onHeight }: { cv: CaseV
     <section ref={card} data-glass className="cs-card cs-sheet cs-phone stage-blocker" data-on={on} data-up={up || undefined} data-sheet={sheet.at} data-tone={s?.tone || undefined}
         aria-hidden={!on} inert={!on}
       style={{ ['--cs-hide' as string]: `${Math.round(hide)}px` }}>
-      <button type="button" className="cs-grab" aria-label={up ? CASE.pullDown : CASE.pullUp(n)} aria-expanded={up} onClick={sheet.grab} disabled={sheet.one}><i /></button>
+      <Control className="cs-grab" aria-label={up ? CASE.pullDown : CASE.pullUp(n)} aria-expanded={up} onClick={sheet.grab} disabled={sheet.one}><i /></Control>
       {s && <>
         <span className="cs-kick">{s.kicker}</span>
         <h2 ref={title} className="cs-title">{stopTitle(s.stop)}</h2>
         <StopBody cv={cv} s={s} />
         <Go s={s} card="phone"><Back moved={moved} back={back} /></Go>
-        {n > 0 ? <button type="button" className="cs-pull" onClick={() => setAt(up ? 'half' : 'full')}>
-          <Icon n={up ? 'chev-down' : 'chev-up'} /><span>{up ? CASE.pullDown : CASE.pullUp(n)}</span></button>
+        {n > 0 ? <Control className="cs-pull" onClick={() => setAt(up ? 'half' : 'full')}>
+          <Icon n={up ? 'chev-down' : 'chev-up'} /><span>{up ? CASE.pullDown : CASE.pullUp(n)}</span></Control>
           : null}
       </>}
       <div ref={more} className="cs-more" data-up={up || undefined}>

@@ -18,7 +18,7 @@ import { ratiosOf, ratioWords } from '../charts/forest/model.ts';
 import { fmt } from '../charts/fmt.ts';
 import { TRIALS } from '../charts/trial/trials.generated.ts';
 import {
-  TRIAL_IDS, SECTIONS, MARK, MARK_WORD, NOT_IN_MODEL, patientFacts, figuresOf, sortTrials, closestOf, chipsOf, rowReason, comparisonOf, sourceLine, pipsOf, ruleRows, historyOf,
+  TRIAL_IDS, SECTIONS, MARK, MARK_ICON, MARK_WORD, NOT_IN_MODEL, patientFacts, figuresOf, sortTrials, closestOf, chipsOf, rowReason, comparisonOf, sourceLine, pipsOf, ruleRows, historyOf,
   modelRx, modelLineOf, bavenoLines, lcFirst, type Placed, type Sections, type WhatIf, type Figure,
 } from './trials-model.ts';
 import { whatIf, settledFor } from './what-if.ts';
@@ -26,6 +26,7 @@ import { D_FLIP, D_SMALL, EASE_ARRIVE, EASE_IN } from '../tests/copied/motion.co
 import { reduced } from '../a11y/motion.ts';
 import { useView } from '../tests/views.ts';
 import { usePaneHost } from '../tests/Cv.tsx';
+import { Icon } from '../shell/icons.tsx';
 import './trials.css';
 
 type FoldKey = 'also' | 'no' | 'unknown';
@@ -121,7 +122,8 @@ function Open({ p, c }: { p: Placed; c: Ctx }) {
     const v = r.state === 'na' ? (r.value && r.value !== NOT_IN_MODEL ? r.value : NOT_IN_MODEL) : r.value;
     kids.push(
       <div key={i} className="trials-rule" role="listitem" data-state={r.state} data-minor={r.defining ? undefined : ''} aria-label={`${r.rule}: ${MARK_WORD[r.state]}, ${v}`}>
-        <span className="trials-mark" aria-hidden="true">{MARK[r.state]}</span><span className="trials-rule-r">{r.rule}</span><span className="trials-rule-v">{v}</span>
+        <span className="trials-mark" aria-hidden="true">
+          {MARK_ICON[r.state] ? <Icon n={MARK_ICON[r.state]!} className="trials-ic" /> : MARK[r.state]}</span><span className="trials-rule-r">{r.rule}</span><span className="trials-rule-v">{v}</span>
       </div>,
     );
   });

@@ -20,7 +20,9 @@ import { COMMIT_AXIS_RATIO, COMMIT_BACK_PX_PER_MS, COMMIT_LOOKAHEAD_MS, COMMIT_M
 /** A card whose height changes glides to it over 2D's glideCard time (card-glide.js: D_SURFACE, 420 ms) on the arrive curve (clock/tween.ts ARRIVE_CSS). */
 export const GLIDE_MS = 420;
 export const OUT_MS = CARD_OUT_MS, IN_MS = CARD_IN_MS;
-export const RAIL_MS = 560, RAIL_GAP = 24, THROW_IN = 56, THROW_OUT = 56, FIRST_MS = 640, FIRST_RISE = 14, STAGGER = 40, BACK_MS = 280, FADE_MS = 300, FADE_DELAY = 120;
+export const RAIL_MS = 560, RAIL_GAP = 24, THROW_IN = 56, THROW_OUT = 56, FIRST_MS = 640, FIRST_RISE = 14, STAGGER = 40, BACK_MS = 280;
+// lint-ok motion-literal: own pace, the Reduce Motion fade of a card (I-21: one Reduce Motion fade time is in the 19 Dec motion mock)
+export const FADE_MS = 300;
 /** How far a card travels, as a share of the words' distance, on the rail (and under a finger). */
 export const PARALLAX = { words: 1, data: 0.82 } as const;
 export const easeRail = cubicBezierOf(EASE_RAIL);

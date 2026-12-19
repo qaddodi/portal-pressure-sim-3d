@@ -346,3 +346,16 @@ export function headFaults(h: HeadFact, tol = 0.15): string[] {
   if (h.lines > 1 && h.lastWords === 1 && (h.lastWord ?? '').replace(/[^\p{L}\p{N}]/gu, '').length <= HEAD_LONE_MAX) out.push(`its last line is one word (${h.lines} lines)`);
   return out;
 }
+
+/** Rule 15 (review 19 Dec, J-6): a printed figure has no sharp-cornered box. A `<rect>` with no `rx` is only a rule line (thinner than `hair` user units); a swatch, bar, panel or border is rounded. Returns each sharp box's size. */
+export const SHARP_HAIR = 2.5;
+export function sharpRects(svg: string, hair = SHARP_HAIR): string[] {
+  const out: string[] = [];
+  for (const m of svg.matchAll(/<rect\b([^>]*?)\/?>/g)) {
+    const a = m[1]!;
+    if (/\brx="/.test(a)) continue;
+    const w = Number(/\bwidth="([\d.]+)"/.exec(a)?.[1]), h = Number(/\bheight="([\d.]+)"/.exec(a)?.[1]);
+    if (Number.isFinite(w) && Number.isFinite(h) && Math.min(w, h) > hair) out.push(`${w} x ${h}`);
+  }
+  return out;
+}

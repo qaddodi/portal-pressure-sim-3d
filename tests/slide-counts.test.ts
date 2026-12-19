@@ -30,3 +30,14 @@ test('no slide count is typed by hand where a talk is described (the menu words,
   const typed = (rows: readonly unknown[], where: string) => rows.filter((r) => typeof (r as { slides?: unknown }).slides === 'number').map((r) => `${where} ${(r as { id: string }).id}`);
   assert.deepEqual([...typed(UI.decks as readonly unknown[], 'UI.decks'), ...typed(HP_DECKS, 'HP_DECKS')], []);
 });
+
+test('a menu row says what its talk says: title, summary, minutes and level are the deck\'s own (review 19 Dec, K-8)', async () => {
+  const drift: string[] = [];
+  for (const id of SOURCE_IDS) {
+    const d = await loadSource(id) as unknown as Record<string, unknown>;
+    const row = (UI.decks as readonly unknown[]).find((r) => (r as { id: string }).id === id) as Record<string, unknown> | undefined;
+    if (!row) { drift.push(`${id}: no menu row`); continue; }
+    for (const k of ['title', 'summary', 'minutes', 'level']) if (row[k] !== d[k]) drift.push(`${id}.${k}: menu ${JSON.stringify(row[k])}, talk ${JSON.stringify(d[k])}`);
+  }
+  assert.deepEqual(drift, [], 'edit the menu row in src/ui/strings.generated.ts to the talk\'s own words');
+});

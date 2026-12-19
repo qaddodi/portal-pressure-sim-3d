@@ -59,5 +59,5 @@ test('the label layer uses them: its view and its blockers (and the slide cards\
   const src = readFileSync('src/scene/labels/LabelLayer.tsx', 'utf8');
   assert.ok(/view: \(\) => inHalf\(labelView\(ui\.getState\(\)\.vp, figureTopNow\(\), useTestsRoom\.getState\(\)\.place\), 'main'\)/.test(src));
   assert.ok((src.match(/placeBlockers\(useTestsRoom\.getState\(\)\.place\)/g) ?? []).length >= 2, 'both the names\' and the figure cards\' blockers');
-  assert.ok(/useTestsRoom\.subscribe\(\(\) => \{ ctl\.markDirty\(\)/.test(src));
+  assert.ok(/onFigureWalls\(\(\) => \{ ctl\.markDirty\(\)/.test(src), 'it places again on every wall, the Tests card among them (figure-walls.ts)');
 });

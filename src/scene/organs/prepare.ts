@@ -73,6 +73,7 @@ export function prepareLevelOne(level0: ReadonlyMap<string, BufferGeometry>, lev
     g.setAttribute('ringD', new Float32BufferAttribute(ringDistance(g), 1));
     g.setAttribute('hullN', new Float32BufferAttribute(got.hullN!, 3));
     if (f.getAttribute('cutA')) cutAttribute(g);
+    if (f.userData.tube) g.userData.tube = true;   // (its round normals are kept in the file, as level 0's: baked.ts)
     out.push([id, g]);
   }
   return out;

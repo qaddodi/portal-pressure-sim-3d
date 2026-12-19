@@ -62,7 +62,7 @@ test('the credit writes its claim and every caption layer reads it as a blocker'
   assert.equal((credit.match(/creditClaim\.set\(\{/g) ?? []).length, 5, 'the foot spot, the foot band of an upright phone slide with no words card (2a54261a), the band under an upright phone\'s bottom bar, the hunted spot, and the spot it is moving to (B-17: claimed from the moment it is chosen) each claim their box');
   assert.match(credit, /creditClaim\.set\(null\)/, 'a hidden credit claims nothing');
   assert.match(src('src/scene/circuit/CircuitCaptions.tsx'), /calloutClaims\.boxes, \.\.\.creditClaim\.boxes/, 'the Circuit');
-  assert.match(src('src/scene/circuit/CircuitCaptions.tsx'), /creditClaim\.subscribe/, 'and places again when the credit moves');
+  assert.match(src('src/scene/circuit/CircuitCaptions.tsx'), /useCaptionLayer\(/, 'and places again when the credit moves (the core hears every wall: figure-walls.ts)');
   assert.match(src('src/scene/labels/LabelLayer.tsx'), /\.\.\.creditClaim\.boxes, \.\.\.chromeClaims\.boxes/, 'the Anatomy');
   assert.match(src('src/scene/lobule/LobuleCaptions.tsx'), /creditClaim\.boxes/, 'the Lobule');
 });

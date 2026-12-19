@@ -7,12 +7,10 @@
    Read as an ink by scripts/contrast-pairs.mjs, so a new level colour that does not clear it fails tests/contrast-pairs.test.ts. */
 .pz-kick, .pz-site, .pz-sitetab, .pz-tabalso { --site-ink: color-mix(in srgb, var(--site, var(--text-3)) var(--site-k), var(--text)); }
 .pz-kick { display: flex; align-items: center; gap: .55em; font: var(--caps-w) var(--s-cap)/1.2 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--site-ink);   /* (the level name is words: its ink is the level colour drawn toward the text colour so it reads 4.5:1 on every look: --site-ink, just above) */ }
-.pz-site { align-self: flex-start; display: inline-flex; align-items: center; gap: .45em; margin-bottom: -.15em; padding: .2em .6em; border-radius: var(--r-pill); font: 600 max(12px, calc(var(--s-cap) * .75))/1.1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; white-space: nowrap; color: var(--site-ink); background: color-mix(in srgb, var(--site) 13%, transparent); }
+.pz-site { align-self: flex-start; display: inline-flex; align-items: center; gap: .45em; margin-bottom: -.15em; padding: .2em 0; font: 600 max(12px, calc(var(--s-cap) * .75))/1.1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; white-space: nowrap; color: var(--site-ink); }
 .pz-sitetab { position: absolute; top: 0; left: 0; z-index: 1; height: var(--pz-tabh); display: flex; align-items: center; padding: 0 calc(var(--pz-tabh) * .55) 0 calc(var(--pz-tabh) * .55 - .05em); border-radius: var(--pz-tab-ro, 0px) 0 calc(var(--pz-tabh) * .5) 0; background: color-mix(in srgb, var(--site) 16%, transparent); font: var(--caps-w) var(--pz-tabf)/1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; white-space: nowrap; color: var(--site-ink); pointer-events: none; user-select: none; }
-.pz-stop :is(.pz-val, .pz-term) { margin-inline-end: .08em; }   /* (descendant, not child: a value's pill sits inside its no-break span, so "2.2 g/dL." kept the full .14em gap and read "2.2 g/dL .") */
-.pz-stop .pz-step { margin-inline-end: .1em; }
-.pz-term:not(.pz-lens-t) { display: inline; padding: 0; margin: 0; border-radius: 0; background: none; box-shadow: none; font-weight: 600; color: color-mix(in srgb, var(--tone-ink, var(--tone)) 66%, var(--text)); }
-.app.pz-hi .pz-term:not(.pz-lens-t) { box-shadow: none; color: color-mix(in srgb, var(--tone-ink, var(--tone)) 65%, var(--text)); }
+.pz-term:not(.pz-lens-t) { color: color-mix(in srgb, var(--tone-ink, var(--tone)) 66%, var(--text)); }
+.app.pz-hi .pz-term:not(.pz-lens-t) { color: color-mix(in srgb, var(--tone-ink, var(--tone)) 65%, var(--text)); }
 /* A lens's name in a slide's words wears the lens's key colour (Line.tsx writes it into --tone), mixed toward the text by the look's share (--lens-k: 55 % Light, 40 % Soft, 60 % the dark looks), so every lens reads 4.5:1
    on the card, the raised fills and the page (review COL-04: it was a fixed 72 %, 2.38 to 4.34). tests/lens-words-contrast.test.ts walks every lens in every look. */
 .pz-term.pz-lens-t, .app.pz-hi .pz-term.pz-lens-t { color: color-mix(in srgb, var(--tone) var(--lens-k), var(--text)); }

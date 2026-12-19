@@ -15,6 +15,7 @@ import { Dialog } from '../surface/Dialog.tsx';
 import { CloseX, Field } from '../surface/parts.tsx';
 import { useSurfaceMode } from '../surface/mode.ts';
 import type { CancelBy } from '../surface/dialog-fit.ts';
+import { Control } from '../surface/Button.tsx';
 
 // (a press outside is recorded, so the tail of that press on Search's own opener does not open it again: store.ts closeByPress)
 const cancel = (by: CancelBy) => { if (by === 'press') useShell.getState().closeByPress(); else useShell.getState().close(); };
@@ -100,11 +101,14 @@ export function SearchSheet() {
         {hits.length === 0 ? (
           <div className="pal-empty"><b>{noMatch(q)}</b>{q ? NO_MATCH_HELP : null}</div>
         ) : hits.map((h, i) => (
-          <button key={`${h.c.group}/${h.c.title}`} ref={(b) => { rowEls.current[i] = b; }} id={`pal-opt-${i}`} type="button" tabIndex={-1} role="option" className={`pal-item${i === at ? ' on' : ''}`} aria-selected={i === at} onPointerMove={(e) => { if (e.clientX === pt.current[0] && e.clientY === pt.current[1]) return; pt.current = [e.clientX, e.clientY]; setAt(i); }} onClick={() => run(i)}>
+          <Control key={`${h.c.group}/${h.c.title}`} ref={(b) => { rowEls.current[i] = b; }} id={`pal-opt-${i}`}
+            type="button" tabIndex={-1} role="option" className={`pal-item${i === at ? ' on' : ''}`} aria-selected={i === at}
+            onPointerMove={(e) => { if (e.clientX === pt.current[0] && e.clientY === pt.current[1]) return; pt.current = [e.clientX, e.clientY]; setAt(i); }}
+            onClick={() => run(i)}>
             <span className="pal-g">{h.c.group}</span>
             <span className="pal-t">{h.c.title}{h.num != null && h.c.num ? <b> → {h.num} {h.c.num}</b> : null}</span>
             {h.c.hint && h.num == null && <span className="pal-h">{h.c.hint}</span>}
-          </button>
+          </Control>
         ))}
       </div>
       <div className="pal-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>to move</span><span><kbd>Enter</kbd>to run</span><span><kbd>Esc</kbd>to close</span></div>

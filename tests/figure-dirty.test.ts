@@ -118,7 +118,7 @@ const PURE_SCENE = ['scene/procedures/copied/procedure-names.js'];
  * The four word layers over the figure (10 Dec audit 2.2.1): they READ the scene every frame (project a point, ask whether the camera moves) and write only page elements, so their
  * frames are page-only. Their one write into the 3D (the sinusoid's end arrows) asks the figure for its own frame, pinned below. A new file joins only with the same proof.
  */
-const SCENE_READERS = ['/scene/labels/LabelLayer.tsx', '/scene/circuit/CircuitCaptions.tsx', '/scene/lobule/LobuleCaptions.tsx', '/scene/sinusoid/SinusoidCaptions.tsx'];
+const SCENE_READERS = ['/scene/labels/LabelLayer.tsx', '/scene/labels/caption-layer.ts', '/scene/circuit/CircuitCaptions.tsx', '/scene/lobule/LobuleCaptions.tsx', '/scene/sinusoid/SinusoidCaptions.tsx'];
 const walk = (dir: string): string[] => readdirSync(dir).flatMap((n) => { const p = `${dir}/${n}`; return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(n) ? [p] : []; });
 test('no file that asks for page-only frames (DOM, draws: \'dom\') reaches the scene', () => {
   const root = new URL('../src/', import.meta.url).pathname.replace(/\/$/, '');
@@ -256,7 +256,8 @@ test('the four word layers hold the clock for page-only frames: a caption easing
   for (const p of SCENE_READERS) {
     const s = readFileSync(new URL(`../src${p}`, import.meta.url), 'utf8');
     const holds = [...s.matchAll(/clock\.hold\(([^)]*)\)/g)].map((m) => m[1]!);
-    assert.ok(holds.length >= 1, `${p} holds the clock`);
+    // (a caption layer holds through the shared core, caption-layer.ts)
+    assert.ok(holds.length >= 1 || /useCaptionLayer\(/.test(s), `${p} holds the clock`);
     for (const h of holds) assert.ok(/,\s*DOM$/.test(h), `${p}: hold(${h}) is page-only`);
     // what such a layer may change in the 3D: only the sinusoid's end arrows, and that change asks the figure for its frame
     const writes = [...s.matchAll(/\bcel\.[\w.]+\.set[A-Z]\w*\(/g)].map((m) => m[0]);

@@ -39,7 +39,10 @@ export const FIGURE_CLAIM = 'figure';
 // tap still lands (at once, as no double tap waits), a held finger asks for the figure's menu, and nothing turns, pans or zooms it. Free play keeps every gesture.
 
 export interface GestureEnv {
+  /** Page time, for the hand's own samples (speeds, double taps, the wheel's run). */
   now(): number;
+  /** The glides' time line, the one stall rule's (clock.motionAt): `ask` callbacks get this time, so a stalled frame pauses a glide where it stood (19 Dec review A-1). Absent: `now`. */
+  motionNow?(): number;
   /** Runs `cb(now)` on the clock's next frame; returns an id for cancel. Everything that glides asks through this, never requestAnimationFrame. */
   ask(cb: (now: number) => void): number;
   cancel(id: number): void;
@@ -177,6 +180,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   const hardOf = (v: View, out?: View) => hardPan(v, fitRect(), host.centre(), out, homeOf());
   const soft = (v: View, out?: View) => softPan(v, fitRect(), host.centre(), stage(), out, homeOf());
   const unsoft = (v: View, out?: View) => unsoftPan(v, fitRect(), host.centre(), stage(), out, homeOf());
+  const motionNow = () => env.motionNow?.() ?? env.now();
   const gestureOn = () => !!drag || flicking || env.now() - wheelAt < 250;
 
   // ── the glide of the hand's view to a place (the spring-back, a double click, Fit): the 2D app's animateVT ────────────────────────
@@ -192,7 +196,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     // (Reduce Motion: the camera's short form, as the rig's glide has it (a11y/motion.ts motionFor('camera'), REDUCED_MOVE_MS), never a jump: one answer for one kind of move, review A8-01)
     const reduce = env.reduceMotion(), dur = reduce ? reducedMs(full, true) : full;
     const c0 = reduce ? 0 : springSlope(v0, from, to, env.viewport().w, dur);
-    const t0 = env.now(), cur: View = { k: 1, x: 0, y: 0 };
+    const t0 = motionNow(), cur: View = { k: 1, x: 0, y: 0 };
     const step = (now: number) => {
       animId = 0;
       const raw = clamp((now - t0) / dur, 0, 1);
@@ -239,7 +243,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       hard: (x, y) => { const h = hardOf({ k, x, y }); return [h.x, h.y]; },
       apply: (x, y) => host.setHand({ k, x, y }),
       done: () => { flicking = false; cancelFlick = null; springBack(); },
-      ask: env.ask, cancel: env.cancel, now: env.now,
+      ask: env.ask, cancel: env.cancel, now: motionNow,
     });
   }
 
@@ -247,7 +251,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   function stopOrbitMomentum() { if (orbitId) env.cancel(orbitId); orbitId = 0; }
   function orbitMomentum(v: number) {   // v: rad per ms
     if (env.reduceMotion() || Math.abs(v) < 0.0004) return;
-    let last = env.now();
+    let last = motionNow();
     const step = (now: number) => {
       orbitId = 0;
       const dt = Math.min(clock.hitchCap(34), now - last); last = now;
@@ -270,7 +274,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     if (o0 === 0 && p0 === 0) return;
     // (Reduce Motion: the same critically damped return in the camera's short form (it settles in REDUCED_MOVE_MS, not about 1.3 s), never a jump: review A8-01)
     const pace = env.reduceMotion() ? ORBIT_HOME_SETTLE_MS / REDUCED_MOVE_MS : 1;
-    const t0 = env.now();
+    const t0 = motionNow();
     let last = o0, lastP = p0;
     const step = (now: number) => {
       homeId = 0;
@@ -332,7 +336,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       else {
         // a notch glides about 100 ms and carries the speed of the one before; the zoom it asks for stays inside the limits counting what the glide still owes
         const k = host.hand().k, owed = wheelGlide.left(), kTo = clamp(k * Math.exp(owed + step), kMin(), kMax());
-        wheelGlide.push(Math.log(kTo / k) - owed, at.x, at.y, now);
+        wheelGlide.push(Math.log(kTo / k) - owed, at.x, at.y, motionNow());
       }
       settleSoon();
       return;

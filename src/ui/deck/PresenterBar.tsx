@@ -15,6 +15,7 @@ import { finishTalk } from '../cards/finish.ts';
 import { RecordStop, useRecordingNow } from '../capture/RecordIndicator.tsx';
 import { useLabels } from '../../scene/labels/store.ts';
 import { setKeyGlass, pillReach, pillWidth, glassBehindKey, glassCloses, phoneCell, phoneIcon, ARM_MS, CLOSE_MS, GLASS_MS, type Reach } from '../../scene/labels/key-dock.ts';
+import { Control } from '../surface/Button.tsx';
 
 // the family's chev-left / chev-right (its `.ib` rules size and stroke them); the control's icon in the bar table says which
 const Chevron = ({ icon }: { icon: string }) => (
@@ -77,20 +78,21 @@ export function PresenterBar() {
         {barControls('pill', layout).map((c) => {
           // (the table says what stands in the pill and in which order: Back, the count, Next, the gear, End talk. A wide screen adds the key to a tooltip, a phone has none to press)
           switch (c.id) {
-            case 'prev': return <button key={c.id} type="button" className="ib" aria-label={c.word} title={c.tip!} disabled={first} onClick={() => move('back')}><Chevron icon={c.icon!} /></button>;
+            case 'prev': return <Control key={c.id} type="button" className="ib" aria-label={c.word} title={c.tip!} disabled={first} onClick={() => move('back')}><Chevron icon={c.icon!} /></Control>;
             case 'slides':
               // 2D presenter-scales.js: the count is a button that opens the slide list (G); a slide with two beats (a case, then its slide) shows them as strokes under the number
               return (
-                <button key={c.id} type="button" className="pzb-n" {...opener('slides', jump)} title={c.tip!} onClick={() => useUi.getState().setJump()}
+                <Control key={c.id} type="button" className="pzb-n" {...opener('slides', jump)} title={c.tip!} onClick={() => useUi.getState().setJump()}
                   aria-label={`Slide ${pos.stop + 1} of ${stops.length}. Open the ${c.word.toLowerCase()}`}>
                   <span className="pzb-nt">{pos.stop + 1} / {stops.length}</span>
-                </button>
+                </Control>
               );
             case 'next':
               return (
-                <button key={c.id} type="button" className="ib pzb-next" aria-label={c.word} title={end ? 'Finish (→)' : c.tip!} onClick={() => (atEnd(useUi.getState()) ? finishTalk() : move('next'))}>
+                <Control key={c.id} type="button" className="ib pzb-next" aria-label={c.word} title={end ? 'Finish (→)' : c.tip!}
+                  onClick={() => (atEnd(useUi.getState()) ? finishTalk() : move('next'))}>
                   <Chevron icon={c.icon!} />
-                </button>
+                </Control>
               );
             case 'settings': return [<RecordStop key="stop" />, <SettingsMenu key={c.id} stop={false} />];
             // the pill ends with End talk, Esc too: the way-out arrow, never the X, which only closes a surface (the UI audit's W5), nor the recorder's stop beside it.
@@ -98,9 +100,9 @@ export function PresenterBar() {
             // Its name is the one word everywhere; a screen with Esc says so in the tooltip
             case 'end-talk':
               return (
-                <button key={c.id} type="button" className="ib pzb-exit" aria-label={c.word} title={stacked || sideways ? c.word : c.tip!} onClick={() => stopTalk()}>
+                <Control key={c.id} type="button" className="ib pzb-exit" aria-label={c.word} title={stacked || sideways ? c.word : c.tip!} onClick={() => stopTalk()}>
                   <Icon n={c.icon!} />
-                </button>
+                </Control>
               );
             default: return null;
           }

@@ -165,7 +165,7 @@
    has no room for them beside the cause and no height for a second line, so it shows none.) */
 .pz-gpills { display: none; flex: none; align-items: baseline; gap: 4px; margin-left: auto; }
 .pz.stack .pz-gpills { display: flex; }
-.pz-gpill { --tone: var(--ok); flex: none; white-space: nowrap; padding: 0 .55em; border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--tone) 15%, var(--surface-2)); color: color-mix(in srgb, var(--tone) 82%, var(--text)); font: 600 var(--s-cap)/1.2 var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.pz-gpill { --tone: var(--ok); flex: none; white-space: nowrap; padding: 0; color: color-mix(in srgb, var(--tone) 82%, var(--text)); font: 600 var(--s-cap)/1.2 var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .pz-gpill[data-rate="mid"] { --tone: var(--caution); } .pz-gpill[data-rate="hi"] { --tone: var(--danger); }
 .pz-gpill .k { font-weight: 600; }
 .pz-cell-k.under .pz-gpills { order: 1; }
@@ -253,7 +253,7 @@
 .pzc-q::before { content: counter(pzc, decimal-leading-zero); font: 600 .74em/1 var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: var(--caps-ls); color: var(--accent); }
 @media (hover: hover) { .pzc-q { --hv-bg: var(--hairline); } .pzc-q:hover::after { opacity: 1 } }
 .pzc-q:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.pzc-hint { color: var(--accent-ink, var(--accent)); width: calc(1.9 * var(--s-cap)); height: calc(1.35 * var(--pzc-fs, var(--s-body))); padding: 0; display: grid; place-items: center; align-self: start; transition: none; }   /* (the family's chevron on every screen, no pill behind it: D of the 28 Nov quick-check mocks) */
+.pzc-hint { color: var(--accent-ink, var(--accent)); font-weight: 600; width: calc(1.9 * var(--s-cap)); height: calc(1.35 * var(--pzc-fs, var(--s-body))); padding: 0; display: grid; place-items: center; align-self: start; transition: none; }   /* (the family's chevron on every screen, no pill behind it: D of the 28 Nov quick-check mocks) */
 .pzc-hint .chev { width: var(--ic-s); height: var(--ic-s); transition: rotate var(--d-small) var(--ease); }   /* (the app's one chevron, 16 px on the icon ladder; it turns about its own centre, the art being centred in its 24 grid) */
 .pz-check li.open .pzc-hint .chev { rotate: 180deg; }
 /* (A closed answer is a zero-height row, hidden from readers and the controls; tapping its question eases the row open (and shut on a
@@ -366,10 +366,10 @@
 .mon-steps li { display: flex; align-items: center; gap: 6px; opacity: .55; transition: opacity var(--d-small) var(--ease); }
 .mon-steps li[data-state="done"] { opacity: .85; }
 .mon-steps li[data-state="now"] { opacity: 1; font-weight: 600; color: var(--text); }
-.ms-dot { position: relative; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border-strong); display: grid; place-items: center; font-size: 12px; }
-.ms-dot b { position: relative; font-weight: 600; }
-.ms-fill { position: absolute; inset: -1px; border-radius: 50%; background: var(--accent-soft); border: 1px solid var(--accent); opacity: 0; transition: opacity var(--d-small) var(--ease); }
-.mon-steps li:is([data-state="now"], [data-state="done"]) .ms-fill { opacity: 1; }
+.ms-dot { position: relative; flex: none; display: inline; font-size: inherit; }
+.ms-dot b { position: relative; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; transition: color var(--d-small) var(--ease); }
+.mon-steps li:is([data-state="now"], [data-state="done"]) .ms-dot b { color: var(--text); }
+.mon-steps li[data-state="now"] { color: var(--text); font-weight: 600; }
 .pz.stack .pz-mon { margin-top: 8px; }
 .pz.stack .pz-text:has(.pz-mon) { max-height: 50%; }
 .pz.stack .pz-mon > .chart-box { height: 136px; }
@@ -469,7 +469,10 @@
 :where(:root[data-layout="phone-side"]) .pz-outline ul li { padding: .3em 0; }
 :where(:root[data-layout="phone-side"]) .pz-outline :is(ol, ul) { line-height: 1.3; }
 /* (the rating word of the tile the figure shows: its look, plain words in its rating ink, is humanized.css's; the filled badge's colours were dead under that layer, C-16) */
-.app.pz-hi .pzt-r { align-self: center; padding-block: .22em; transition: color var(--d-small) var(--ease); }
+.app.pz-hi .pzt-r { align-self: center; padding-block: .22em; color: var(--text); font-weight: 600; transition: color var(--d-small) var(--ease); }
+.app.pz-hi .pz-tile .pzt-r[data-rate="hi"] { color: var(--danger-ink); }
+.app.pz-hi .pz-tile .pzt-r[data-rate="mid"] { color: var(--text); font-weight: 600; }
+.app.pz-hi .pz-tile .pzt-r:is([data-rate="ok"], [data-rate="lo"]) { color: var(--text-3); font-weight: 400; }
 .app.pz-hi .pz-tile[data-rate="mid"] .pzt-v { color: var(--text); }
 .app.pz-hi .pz-shade { filter: brightness(.9); }
 /* The pressure route runs from portal (magenta) to systemic (blue), as the vessels do on the figure. Each level of

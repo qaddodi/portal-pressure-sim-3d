@@ -9,6 +9,9 @@ test('a regex on a source file or a raw shader string is counted; the same on th
   assert.equal(countGreps("import { VESSEL_FS } from '../src/x.ts';\nassert.match(VESSEL_FS, /discard/);"), 1, 'a shader string as written is raw source');
   assert.equal(countGreps("import { VESSEL_FS } from '../src/x.ts';\nassert.match(shaderText(VESSEL_FS), /discard/);\nassert.match(block(shaderText(VESSEL_FS), 'if (a)'), /b/);"), 0, 'the assembled text (tests/shader-text.ts) is not');
   assert.equal(countGreps("assert.match(label.text, /Portal/);"), 0, 'a file that reads no source and imports no shader is not');
+  const bool = "const s = readFileSync('../src/a.ts', 'utf8');\nassert(s.includes('x'));\nassert.ok(!s.match(/y/));\nassert.ok(/z/.test(s));\nassert.ok(shaderText(s).includes('w'));";
+  assert.equal(countGreps(bool), 3, 'a grep written as includes / match / test on raw source counts, the assembled text does not');
+  assert.equal(countGreps("assert.ok(list.includes('a'));"), 0, 'a file that reads no source is not counted');
   assert.equal(countGreps("const s = readFileSync('../src/a.ts', 'utf8');\n// assert.match(s, /commented/);\nconst t = `assert.match(s, /in a string, not stripped/)`;"), 1, 'a comment is not a grep');
 });
 

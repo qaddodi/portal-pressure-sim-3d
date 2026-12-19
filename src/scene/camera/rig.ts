@@ -4,6 +4,7 @@ import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
 // (scratch vectors for the fit's corners and every projection: no allocation per frame, 4 Dec F-16)
 const CORNER = new Vector3(), PROJECTED = new Vector3(), FUSED = new Matrix4();
 import { easeInOutCubic, smootherstep } from '../../clock/tween.ts';
+import { CARRY_MAX, easeCarry, smoothstep } from '../../shared/motion.ts';
 import { FIGURE_Z, PLATE_BOUNDS } from '../anatomy/placeholder.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
 import { type View, lerpView } from '../gesture/ease.ts';
@@ -61,24 +62,13 @@ export const orbitHome = (x0: number, t: number, omega = ORBIT_HOME_OMEGA): numb
 /** The camera's curve: the quintic smootherstep (clock/tween.ts; 2D's camera ease). Its speed and its acceleration both start and end at zero, so a long glide has no catch half way. */
 export const easeCamera = smootherstep;
 export { easeInOutCubic };
-/** The carry of a glide begun while another is moving (2D's idea, ease.js carried: start at the speed the view has, not from rest). 2D adds c·t(1−t)² to the ease and caps c at 0.8 so the progress never passes 1; that cap cannot hold a
- *  fast move's speed across a retarget (the camera following a catheter tip, a slide changed mid-move), so the speed dipped at every retarget and the picture pulsed. Here the progress is the cubic Hermite from 0 to 1 that starts with slope c and ends at
- *  rest (never reverses for c up to 3), blended into easeCamera so a carry of 0 is exactly 2D's curve and a small one is 2D's too. */
-export const CARRY_MAX = 3;
-export const easeCarry = (t: number, c: number): number => {
-  if (t <= 0) return 0;
-  if (t >= 1) return 1;
-  if (!(c > 0)) return easeCamera(t);
-  const m = Math.min(c, CARRY_MAX), t2 = t * t, t3 = t2 * t;
-  const hermite = (t3 - 2 * t2 + t) * m + (3 * t2 - 2 * t3);
-  const w = Math.min(1, m / 0.8);   // (a carry of 0.8 or more is all Hermite; a smaller one eases in from the quintic)
-  return Math.min(1, Math.max(0, easeCamera(t) * (1 - w) + hermite * w));
-};
+/** The carry of a glide begun while another is moving: the one carry, shared/motion.ts (19 Dec review I-5), on the camera's own curve. */
+export { CARRY_MAX, easeCarry };
 /** The ease of a dive inside the liver, lobule <-> sinusoid (30 Nov 2026, Mohammad: "zooming from lobule to sinusoid it seems is a linear motion;
  *  it shouldn't be"). The zoom is already on a log scale; the plain cubic it ran on left the first and last tenth of the move at 3 % and 2 % of the zoom
  *  and a top speed of 1.5 times the average, which reads as an even glide. Halfway between the cubic and 2D's quintic (easeCamera): both ends at rest,
  *  top speed about 1.7 times the average, and the crossfade (share 0.42 to 0.86) still gets about 0.5 s, not the quintic's 0.4 s. tests/dive-ease.test.ts. */
-export const easeInside = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : 0.5 * (k * k * (3 - 2 * k)) + 0.5 * easeCamera(k));
+export const easeInside = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : 0.5 * smoothstep(k) + 0.5 * easeCamera(k));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /** Shortest way round between two angles, so a turn never spins the long way. */

@@ -117,7 +117,7 @@ export function startHvpg(): void {
   if (busy() || !latest.frame) return;
   hidePpg();
   onBody();
-  R.result = null; R.t0 = clock.now(); R.t = 0; R.cam = ''; R.blocked = hvBlocked(latest.frame.metrics);
+  R.result = null; R.t0 = clock.motionAt(); R.t = 0; R.cam = ''; R.blocked = hvBlocked(latest.frame.metrics);
   R.snap = { ...live() };
   syncPhase();
   // the catheter on the figure: the whole procedure, or, for a thrombosed vein, as far as the ostium (2D figureBlocked: it probes and is withdrawn)
@@ -135,7 +135,7 @@ function finish(): void {
   bump();
 }
 function stepHvpg(): void {
-  R.t = Math.min(tEnd(), clock.now() - (R.t0 as number));
+  R.t = Math.min(tEnd(), clock.motionAt() - (R.t0 as number));   // (the run's time is the one stall rule's line: a stalled frame pauses it, 19 Dec review A-1)
   if (!R.result && !R.blocked && R.t >= T.result) finish();
   syncPhase();
   // the camera: the route while the catheter travels, the tip close up for the readings, then back

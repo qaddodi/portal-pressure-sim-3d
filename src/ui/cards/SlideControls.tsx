@@ -13,6 +13,7 @@ import { useStates } from '../../decks/hp/calc.ts';
 import { SliderRow } from '../controls/SliderRow.tsx';
 import { midSentence } from './what-if-name.ts';
 import { capturePointer } from '../surface/gesture.ts';
+import { Control } from '../surface/Button.tsx';
 
 /** 2D shows no scale pill (Anatomy, Lobule, Sinusoid) in a talk; kept off here the same. */
 export const SCALE_PILL = false;
@@ -73,10 +74,10 @@ function Compare({ slide, deck, i }: { slide: Slide; deck: Deck; i: number }) {
   const buttons = (
     <div ref={row} className="pz-ab" role="group" aria-label={name}>
       {opts.map((o, k) => (
-        <button key={k} type="button" className="pz-abb" aria-pressed={on === k} {...(o.short ? { 'data-full': o.label, 'data-short': o.short, 'aria-label': o.label, title: o.label } : {})}
+        <Control key={k} type="button" className="pz-abb" aria-pressed={on === k} {...(o.short ? { 'data-full': o.label, 'data-short': o.short, 'aria-label': o.label, title: o.label } : {})}
           onClick={() => { setOn(k); notePartPress(deck.id, slide.id, k, own); void pickCompare(deck, i, o); }}>
           {o.short ? <><span className="ab-f">{o.label}</span><span className="ab-s" aria-hidden="true">{o.short}</span></> : o.label}
-        </button>
+        </Control>
       ))}
     </div>
   );
@@ -115,11 +116,11 @@ function Strain({ label, slideKey }: { label: string; slideKey: string }) {
   }, [slideKey]);
   return (
     <div className="pz-ab pz-strain" role="group" aria-label="Strain on the live model" data-own="">
-      {/* lint-ok raw-button: a hold button reads the pointer going down and up, which the shared button does not carry */}
-      <button type="button" className="pz-abb pz-strain-b" data-hold="" aria-pressed={down} aria-label={`${label}: press and hold, let go to recover`} title="Press and hold"
+      <Control className="pz-abb pz-strain-b" data-hold="" aria-pressed={down} aria-label={`${label}: press and hold, let go to recover`} title="Press and hold"
         onPointerDown={(e) => { if (e.button) return; capturePointer(e.currentTarget, e.pointerId); press(); }}
         onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onBlur={release} onContextMenu={(e) => e.preventDefault()}
-        onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } }} onKeyUp={(e) => { if (e.key === ' ' || e.key === 'Enter') release(); }}>{label}</button>
+        onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } }}
+        onKeyUp={(e) => { if (e.key === ' ' || e.key === 'Enter') release(); }}>{label}</Control>
     </div>
   );
 }
@@ -132,7 +133,7 @@ export function ScalePill({ slide, deck, i }: { slide: Slide; deck: Deck; i: num
   return (
     <div ref={row} className="pz-ab" role="group" aria-label="Scale">
       {list.map((sc) => (
-        <button key={sc} type="button" className="pz-abb" aria-pressed={on === sc} onClick={() => { setOn(sc); pickScale(deck, i, sc, sc === own ? undefined : cam[sc]); }}>{SCALE_LABEL[sc]}</button>
+        <Control key={sc} type="button" className="pz-abb" aria-pressed={on === sc} onClick={() => { setOn(sc); pickScale(deck, i, sc, sc === own ? undefined : cam[sc]); }}>{SCALE_LABEL[sc]}</Control>
       ))}
     </div>
   );

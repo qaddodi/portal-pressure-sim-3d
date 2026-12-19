@@ -25,9 +25,10 @@ import { stamp } from '../boot/timeline.ts';
 import { lateProgramCheck, rebaseLateWatch } from '../boot/late-programs.ts';
 import { talkOn } from '../state/deck.ts';
 import { useSettings } from '../state/settings.ts';
-import { figureDpr, stagePixels } from './quality.ts';
+import { figureDpr, ratioLadder, stagePixels } from './quality.ts';
 import { liveDpr, onLiveDpr, setLiveDpr } from './figure-dpr.ts';
 import { govern, newGovernor } from './detail-governor.ts';
+import { cutsFor, maxDrop, setDetailCuts } from './detail-cuts.ts';
 import { FrameProbe, LITE_FRAME_MS } from '../state/lite.ts';
 import { aaMode, canvasBuffers } from './post-aa.ts';
 import { INSPECT } from './vessels/debug-view.ts';
@@ -80,10 +81,11 @@ export function wireScene(): void {
   wired = true;
   cel.bindData(vesselData.texture);
   unwire.push(clock.on('engine', (f) => {
-    if (vesselData.update(latest.frame, latest.version, f.time)) { if (vesselData.fresh) cel.dataChanged(); clock.invalidate('vessel-data'); }
+    if (vesselData.update(latest.frame, latest.version, clock.motionAt(f.time))) { if (vesselData.fresh) cel.dataChanged(); clock.invalidate('vessel-data'); }
     if (vesselData.easing) clock.invalidate('patient-glide');
   }, 0, { name: 'vessel data' }));
-  unwire.push(clock.on('tween', (f) => frames.run(f.time), 0, { name: 'gestures' }));
+  // (the glides run on the one stall rule's time line, so a stalled frame pauses them where they stood: 19 Dec review A-1)
+  unwire.push(clock.on('tween', (f) => frames.run(clock.motionAt(f.time)), 0, { name: 'gestures' }));
   unwire.push(clock.on('camera', (f) => {
     const moved = cel.update(f.time, f.motionDt);
     // (what the scene's update went to, by system: a slow frame in ?perf names it, "camera: scene lens")
@@ -350,10 +352,15 @@ function SceneBridge() {
     const apply = () => {
       const st = useSettings.getState();
       const moving = !!(cel.rig.isMoving || gesturesRef.current?.active);
-      if (!moving) applied = st.autoDetail ? gov.drop : 0;
-      // (a notch is a rung down this screen's own ladder of ratios, quality.ts)
-      const d = figureDpr(st.figureDetail, st.sharpMoving, moving, window.devicePixelRatio || 1, st.lite, stagePixels(), applied);
-      if (d !== was) { was = d; setDpr(d); setLiveDpr(d); clock.invalidate('figure-detail'); document.documentElement.dataset.detailDrop = String(applied); }
+      const ratio = window.devicePixelRatio || 1, ladder = ratioLadder(ratio);
+      // (the notches worth taking here: the three before the ratio, then the rungs under the chosen one, detail-cuts.ts)
+      gov.max = maxDrop(ladder.indexOf(figureDpr(st.figureDetail, true, false, ratio, st.lite, stagePixels(), 0)));
+      if (!moving) applied = st.autoDetail ? Math.min(gov.drop, gov.max) : 0;
+      const cuts = cutsFor(applied);
+      if (setDetailCuts(cuts)) { clock.invalidate('figure-detail'); document.documentElement.dataset.detailDrop = String(applied); }
+      // (past the three, a notch is a rung down this screen's own ladder of ratios, quality.ts)
+      const d = figureDpr(st.figureDetail, st.sharpMoving, moving, ratio, st.lite, stagePixels(), cuts.ratioDrop);
+      if (d !== was) { was = d; setDpr(d); setLiveDpr(d); clock.invalidate('figure-detail'); }
       // (no frame runs once everything has stopped, so a motion that ended between frames is looked at again shortly)
       clock.cancel(settle);
       if (moving && (!st.sharpMoving || (st.autoDetail ? gov.drop : 0) !== applied)) settle = clock.after(apply, 200);
@@ -484,7 +491,7 @@ function SceneBridge() {
         openContextMenu(x, y, !!touch, { sel, open: () => tapSelect(hit, { picked: cel.highlight.picked, pick: (id) => sceneApi.pick(id), body: true }, false) });
       },
     }, {
-      now: () => clock.now(),
+      now: () => clock.now(), motionNow: () => clock.motionAt(),
       ask: frames.ask, cancel: frames.cancel,
       // (the controller keeps numeric handles, as its tests do; the clock's own handles are opaque, so they are kept here by number)
       timer: (fn, ms) => { const n = ++gestureTimerN; gestureTimers.set(n, clock.after(() => { gestureTimers.delete(n); fn(); }, ms)); return n; },

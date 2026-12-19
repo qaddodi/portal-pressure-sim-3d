@@ -18,11 +18,13 @@ const { OrganLod, shellOf, stateOf, sameKind, levelFor, PPU_MAX, TILT_MAX, HYST 
 const { nearestOnSurface } = await import('../src/scene/organs/lod-resample.ts');
 /** A level-1 vertex within this of the finest surface is on it (the figure's units). */
 const ON_SURFACE = 1e-3;
-const IDS = ['stomach', 'spleen', 'kidney-l', 'heart-ra'];
+const ORGANS = ['stomach', 'spleen', 'kidney-l', 'heart-ra'], GUT = ['duodenum', 'bowel', 'colon'], IDS = [...ORGANS, ...GUT];
+/** A gut level-1 vertex within this of level 0 is on the same tube (two thirds of a pixel at a phone's fit, 266 device px a unit): its fewer sides and rings tilt a little on the tight loops. */
+const ON_TUBE = 2.5e-3;
 const fine = (id: string): BufferGeometry => baked.organs.find(([i]) => i === id)![1];
 const tris = (g: BufferGeometry): number => g.index!.count / 3;
 
-test('the second levels are a file of their own for four organs, apart from the finished set', () => {
+test('the second levels are a file of their own for the organs and the gut, apart from the finished set', () => {
   assert.deepEqual(Object.keys(baked.lod).sort(), [...IDS].sort());
   assert.ok(!baked.organs.some(([id]) => id.endsWith(LOD_SUFFIX)), 'no level-1 entry is left among the organs');
   const first = decodeOrgans(bb.buffer.slice(bb.byteOffset, bb.byteOffset + bb.byteLength) as ArrayBuffer)!;
@@ -31,15 +33,17 @@ test('the second levels are a file of their own for four organs, apart from the 
 });
 
 test('each second level has fewer triangles, the same attributes and the same kind of surface', () => {
-  for (const id of IDS) {
-    const a = fine(id), b = baked.lod[id]!;
-    assert.ok(tris(b) <= tris(a) * B.LEVEL1_TRIANGLE_SHARE_MAX!, `${id}: level 1 has ${tris(b)} of ${tris(a)}`);
-    assert.equal(sameKind(stateOf(a), stateOf(b)), null, id);
+  // (the gut's three tubes are one surface that changes level on one decision, meshes.ts LOD_TOGETHER: its share is the whole gut's)
+  for (const ids of [...ORGANS.map((id) => [id]), GUT]) {
+    const a = ids.reduce((n, id) => n + tris(fine(id)), 0), b = ids.reduce((n, id) => n + tris(baked.lod[id]!), 0);
+    assert.ok(b <= a * B.LEVEL1_TRIANGLE_SHARE_MAX!, `${ids.join('+')}: level 1 has ${b} of ${a}`);
   }
+  for (const id of IDS) assert.equal(sameKind(stateOf(fine(id)), stateOf(baked.lod[id]!)), null, id);
 });
 
 test('the second level stays on the first one\'s surface (the picture does not change shape)', () => {
   for (const id of IDS) {
+    const tube = GUT.includes(id);
     const a = fine(id), b = baked.lod[id]!;
     const pa = a.getAttribute('position').array as Float32Array, pb = b.getAttribute('position').array as Float32Array;
     const hits = nearestOnSurface(pa, a.index!.array as Uint32Array, pb);
@@ -51,8 +55,8 @@ test('the second level stays on the first one\'s surface (the picture does not c
       worst = Math.max(worst, d); if (d > ON_SURFACE) off++;
     }
     // (the figure's units: the stomach is 1.1 across its radius. The few vertices that are off are the esophagus's open top end, 12 of 22017, where the first level has no face under them)
-    assert.ok(worst <= B.LEVEL1_OFF_SURFACE_MAX!, `${id}: a level-1 vertex is ${worst} from the finest surface`);
-    assert.ok(off / hits.length <= B.LEVEL1_OFF_SHARE_MAX!, `${id}: ${off} of ${hits.length} level-1 vertices are off the finest surface`);
+    assert.ok(worst <= (tube ? ON_TUBE : B.LEVEL1_OFF_SURFACE_MAX!), `${id}: a level-1 vertex is ${worst} from the finest surface`);
+    if (!tube) assert.ok(off / hits.length <= B.LEVEL1_OFF_SHARE_MAX!, `${id}: ${off} of ${hits.length} level-1 vertices are off the finest surface`);
   }
 });
 

@@ -321,13 +321,31 @@ export const NOT_TEXTBOOK: readonly RegExp[] = [
 /** The general pass, after TEXTBOOK, for words no pair covers (a script of your own, a talk's new words): a sentence that only tells the speaker what to press, drag or ask goes, and the
  *  finding after "Tap X:" stays on its own; "the “X” talk" becomes "“X”". A sentence that carries a number is never dropped whole: it waits for its own pair (the test names it). */
 const DIRECTION = /^(?:Tap|Drag|Press|Click)\b/;
+const NEXT_KEY = /\b(?:[Pp]ress|[Tt]ap|[Cc]lick|[Hh]it|[Uu]se)\s+(?:the\s+)?Next\b|\bNext\s+(?:key|button|arrow|slide|card)\b/;
+/** The common app phrases of a script of your own, said the way a textbook says them, before any sentence is judged: these keep the clinical sentence instead of losing it or printing "the card". */
+const OWN_SCRIPT: readonly (readonly [RegExp, string])[] = [
+  [/\b(?:[Oo]n|[Ii]n) (?:this|the) (?:slide|card)\b/g, 'here'],
+  [/\b[Tt]he (?:card|tile|slide) (shows|reads|gives|says|displays)\b/g, 'the figure $1'],
+  [/\b[Tt]his (?:slide|card) (shows|reads|gives|says|displays)\b/g, 'the figure $1'],
+  [/\b[Ss]ee the (?:slide|card)\b/g, 'see the figure'],
+  [/\b(?:[Ii]n|[Dd]uring) this (?:talk|lecture)\b/g, 'here'],
+  [/\b(?:[Oo]n|[Oo]n the) screen\b/g, 'in the figure'],
+];
+/** What the print pass did to a script of your own: the words as printed, each sentence taken out whole, and each printed sentence still carrying an app word (so a preview can say so). */
+export function textbookReport(t: string): { printed: string; dropped: string[]; leftover: string[] } {
+  const printed = textbook(t);
+  const sentences = (x: string): string[] => x.split(/(?<=[.?!])\s+(?=[A-Z(“])/).map((y) => y.trim()).filter(Boolean);
+  const kept = new Set(sentences(printed));
+  const dropped = sentences(t).filter((x) => plainSentence(x) === '' && !kept.has(x));
+  return { printed, dropped, leftover: sentences(printed).filter((x) => NOT_TEXTBOOK.some((re) => re.test(x))) };
+}
 const ROOM = /\b(?:the room|Ask the room|Wait for the room)\b/;
 function plainSentence(s: string): string {
   const t = s.trim();
   // (a sentence that only says what the simulation leaves out: plain.ts)
   if (PLAIN_DROP.some((re) => re.test(t))) return '';
-  // (a sentence that names the Next key is the speaker's alone, as the notes always left it: handout.ts forSpeaker)
-  if (/\bNext\b/.test(t)) return '';
+  // (a sentence that names the Next key is the speaker's alone: handout.ts forSpeaker; "Next, start carvedilol" is the clinical sequence and stays, 19 Dec review J-4)
+  if (NEXT_KEY.test(t)) return '';
   if (DIRECTION.test(t)) {
     const after = /^[^:]{1,60}:\s+(.+)$/.exec(t)?.[1];
     if (after) return after[0]!.toUpperCase() + after.slice(1);
@@ -368,6 +386,7 @@ export function textbook(t: string): string {
   for (const [re, to] of TYPOGRAPHY) out = typeof to === 'string' ? out.replace(re, to) : out.replace(re, to);
   // (a figure of the guideline is never read as this handout's own: "Baveno VIII (Fig. 3)" is "Baveno VIII (its Fig. 3)", "(9.10a, Fig. 5)" is "(9.10a, Baveno VIII Fig. 5)")
   out = guidelineFigures(out.replace(/(\(\d+\.\d+[a-z]?, )(Figs?\. \d)/g, '$1Baveno VIII $2'));
+  for (const [re, to] of OWN_SCRIPT) out = out.replace(re, to);
   const parts = out.split(/(?<=[.?!])\s+(?=[A-Z(“])/).map(plainSentence).filter((x) => x.trim());
   return parts.join(' ').replace(/\s{2,}/g, ' ').trim();
 }

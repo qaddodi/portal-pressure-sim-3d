@@ -11,7 +11,7 @@ import { sendAction } from '../action/send.ts';
 import { prefs } from '../readings/dom2d.ts';
 import { ADV_ACTS, ADV_CONTROLS, ADV_SECTIONS, advChanged, advGet, advLabel, advSet, type AdvControl, type AdvSlider } from './advanced.ts';
 import { SliderRow } from '../controls/SliderRow.tsx';
-import { Button } from '../surface/Button.tsx';
+import { Button, Control } from '../surface/Button.tsx';
 import './advanced.css';
 import { Switch } from '../surface/Row.tsx';
 import { Fade } from '../fade.tsx';
@@ -31,8 +31,8 @@ const remember = (id: string, open: boolean) => { const s = shutNow(); if (open)
  *  (3 Dec review 06 B-22: a Mac's click and keys did nothing). */
 function Info({ text, open, onToggle }: { text: string; open: boolean; onToggle: () => void }) {
   return (
-    <button type="button" className="info-i" aria-label={text} title={text} aria-expanded={open}
-      onClick={(e) => { e.preventDefault(); e.stopPropagation(); onToggle(); }}><I n="info" /></button>
+    <Control className="info-i" aria-label={text} title={text} aria-expanded={open}
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); onToggle(); }}><I n="info" /></Control>
   );
 }
 // (it opens and shuts as the one fade that gives its room back, fade.tsx; never mounted in one frame, 4 Dec M-06)
@@ -49,7 +49,9 @@ function Slider({ c }: { c: AdvSlider }) {
         onValue={(x, first) => updateParams((q) => { advSet(c, q, x); return q; }, { label: advLabel(c, x), history: first })}
         after={<div className="ctl-top">
           <span className="ctl-label">{c.info ? <Info text={c.info} open={info} onToggle={() => setInfo(!info)} /> : null}
-            <button type="button" className="reset-btn" title="Reset" aria-label={`Reset ${c.label}`} onClick={() => { if (c.def == null) return; updateParams((q) => { advSet(c, q, c.def!); return q; }, { label: advLabel(c, c.def, true) }); }}><I n="reset" /></button>
+            <Control className="reset-btn" title="Reset" aria-label={`Reset ${c.label}`}
+              onClick={() => { if (c.def == null) return; updateParams((q) => { advSet(c, q, c.def!); return q; }, { label: advLabel(c, c.def, true) }); }}>
+              <I n="reset" /></Control>
           </span>
         </div>} />
       {c.sub ? <div className="ctl-sub">{c.sub}</div> : null}

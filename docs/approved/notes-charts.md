@@ -56,7 +56,7 @@ monitors and graphs, 60 slides with no data card and 47 criteria or table cards 
 - Every picture keeps its card's own shape: the SVG's box, its viewBox and an explicit aspect ratio say the same, and the page sets only its width (its column), never a height.
 - One scale: every card is laid out at 330 px, so every picture prints at the same millimetres a pixel and words of one size in two cards print the same size.
   The wide algorithm cards (score, grid, ladder: 420 px) are the exception, drawn whole and scaled to 330 (words about 7 pt).
-- Every picture fits its column on Letter, A4 and the iPhone/iPad sheet, and no word in it prints under 7 pt (`tests/notes-charts.test.ts`).
+- Every picture fits its column on Letter (the only paper since 16 Dec 2026; A4 and the iPhone sheet are history), and no word in it prints under 7 pt (`tests/notes-charts.test.ts`).
 
 ## Rejected, then reversed
 - Screenshots of the 3D figure per slide (eb1a327c, 30 Nov: "those captures suck"). Reversed on 13 Dec 2026: he asked for "the actual figure from the slides now that we have a

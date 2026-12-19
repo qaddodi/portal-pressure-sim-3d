@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Switch } from '../../surface/Row.tsx';
 import { Seg } from '../../surface/Seg.tsx';
 import { FluidLive } from './FluidLive.tsx';
-import { Button, ActionRow } from '../../surface/Button.tsx';
+import { Button, ActionRow, Control } from '../../surface/Button.tsx';
 import { usePaneHost } from '../Cv.tsx';
 import { fadeAttrs } from '../../fade.tsx';
 import { clock, DOM } from '../../../clock/frame.ts';
@@ -138,7 +138,7 @@ export function AbdomenPane({ square, noteAside = false, tight = false, side = f
     if (reduce || tab === 'fluid' || Math.abs(k.goal - k.shown) < 0.01) { k.shown = goal; draw(); return; }
     const h = clock.hold('ab-dial', DOM);
     const off = clock.on('tween', (f) => {
-      k.shown += (k.goal - k.shown) * (1 - Math.exp(-Math.min(0.1, f.dt / 1000) / 0.09));
+      k.shown += (k.goal - k.shown) * (1 - Math.exp(-f.motionDt / 1000 / 0.09));
       if (Math.abs(k.goal - k.shown) < 0.02) k.shown = k.goal;
       draw();
       if (k.shown === k.goal) { off(); h.release(); }
@@ -196,19 +196,19 @@ export function AbdomenPane({ square, noteAside = false, tight = false, side = f
             <Stepper label={WORDS.serumAlbumin} less={`${WORDS.serumAlbumin}: less`} more={`${WORDS.serumAlbumin}: more`} unit="g/dL" value={v.serum} min={1.5} max={5} step={0.1} dp={1} onSet={setSerum} />
           )}
         </div>
-        <button type="button" className="ab-row ab-tg" role="switch" aria-checked={v.diuretics} title={WORDS.diureticsTip}
+        <Control className="ab-row ab-tg" role="switch" aria-checked={v.diuretics} title={WORDS.diureticsTip}
           onClick={() => updateParams((p) => { p.diuretics = !p.diuretics; return p; }, { label: WORDS.diuretics })}>
           <span className="ab-rn"><b className="ab-name">{WORDS.diuretics}</b><Line on={!noteAside}>{WORDS.diureticsSub}</Line></span>
           <Switch on={v.diuretics} />
-        </button>
+        </Control>
         <div className="ab-row">
           <span className="ab-rn"><b className="ab-name">{WORDS.volume}</b></span>
           <Stepper label={WORDS.volumeToDrain} less={WORDS.decrease} more={WORDS.increase} unit="L" value={L} min={1} max={10} step={0.5} dp={1} onSet={setL} live />
         </div>
-        <button type="button" className="ab-row ab-tg" role="switch" aria-checked={alb} title={albuminTip(L, warn)} onClick={() => setAlb(!alb)}>
+        <Control className="ab-row ab-tg" role="switch" aria-checked={alb} title={albuminTip(L, warn)} onClick={() => setAlb(!alb)}>
           <span className="ab-rn"><b className="ab-name">{WORDS.albumin}</b><Line on={!noteAside} warn={warn}>{albuminLine(L, alb)}</Line></span>
           <Switch on={alb} />
-        </button>
+        </Control>
       </div>
       <ActionRow className="ab-foot">
         <Button kind="primary" disabled={!fluid} onClick={() => appEnv.action({ kind: 'paracentesis', mL: L * 1000, albumin: alb })}>{fluid ? WORDS.drain : WORDS.noAscites}</Button>

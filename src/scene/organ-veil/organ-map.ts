@@ -6,6 +6,7 @@ import { ORGAN_VEIL_U, resetOrganVeil } from './uniforms.ts';
 import { sceneKey } from './scene-key.ts';
 import { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER } from '../compositor.ts';
 import { layerListsOf } from '../layer-pass.ts';
+import { DETAIL_CUTS } from '../detail-cuts.ts';
 
 /** The plain white every organ is drawn with into the back mask. Exported so the warm-up compiles its program under the splash
  *  (materials/warm.ts passMaterials): it linked at the first organ-map draw, 11 to 14 ms on a phone. */
@@ -20,6 +21,9 @@ export function organMapTargets(w: number, h: number): { map: WebGLRenderTarget;
   const back = new WebGLRenderTarget(w, h, { depthBuffer: true, stencilBuffer: false, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false, type: UnsignedByteType });
   return { map, back };
 }
+
+/** The map's side for a figure side of `full` device px: half, or a quarter under the detail governor's notch (detail-cuts.ts). */
+export const mapSide = (full: number): number => Math.max(2, Math.ceil(full / DETAIL_CUTS.mapDiv));
 
 export class OrganMap {
   private map: WebGLRenderTarget | null = null;
@@ -49,7 +53,7 @@ export class OrganMap {
    *  the caller has updated the scene's matrices this frame. */
   render(gl: WebGLRenderer, cam: Camera, scene: Scene, fullW: number, fullH: number, want: { veil: boolean; see: boolean }): void {
     if (!want.veil && !want.see) { this.key = NaN; return; }
-    this.ensure(Math.max(2, Math.ceil(fullW / 2)), Math.max(2, Math.ceil(fullH / 2)));
+    this.ensure(mapSide(fullW), mapSide(fullH));
     // (the clear colour is part of the picture: the page's background under the organs' colour)
     const cc = gl.getClearColor(tmp);
     // (the scene's matrices are the frame's: the figure's render updated them once before this, 12-prong review P10-04)

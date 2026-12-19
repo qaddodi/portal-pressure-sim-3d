@@ -79,8 +79,9 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     if (loop.current) return;
     const m = motion.current!, h = clock.hold('chart:profile', DOM);
     const off = clock.on('tween', (fi) => {
-      const busy = m.tick(fi.time);
-      draw(fi.time);
+      // (the profile's fades and glides run on the one stall rule's time line, clock.motionAt: 19 Dec review A-1)
+      const t = clock.motionAt(fi.time), busy = m.tick(t);
+      draw(t);
       if (!busy) stop();
     }, 0, { name: 'ProfileCard' });
     loop.current = { off, hold: h };
@@ -105,7 +106,7 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     // (height 0 asks for the chart's own height: the empty box stands at it too, so the card lands at its full height)
     const waitH = asked === 0 ? heightFor(c.w, f, spans) : asked ?? base ?? 0;
     if (!inp) { plan.current = null; planKey.current = ''; return pendingFrame(`profile|${cellKey}`, c.w, waitH, '', c); }
-    const m = motion.current!, now = clock.now();
+    const m = motion.current!, now = clock.motionAt();
     // (on paper the chart stands at rest: its red blocks in, its numbers at their goal, nothing mid-fade)
     m.reduce = !!c.still;
     const key = [c.w, f, asked ?? '', cellKey, spans.map(([k]) => k).join(), fromLabel, inp.goal.v.join(), inp.goal.hvpg, inp.goal.ppg, inp.goal.eus, inp.goal.top,
@@ -126,7 +127,7 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
   };
 
   useEffect(() => {
-    const m = motion.current!, now = clock.now();
+    const m = motion.current!, now = clock.motionAt();
     m.setHold(hold, now);
     if (plan.current) { draw(now); kick(); }
   }, [hold]);

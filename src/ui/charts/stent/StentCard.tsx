@@ -10,6 +10,7 @@ import { stentGate } from '../../../engine/hales/portal/topology.js';
 import './stent.css';
 import { useWidthFit } from '../../talk/room-fit.ts';
 import { useToolRoomValue } from '../../talk/tool-room.ts';
+import { Control } from '../../surface/Button.tsx';
 
 export type StentShow = 'lumen' | 'trace' | 'loss' | 'card';
 export type StentLens = 'velocity' | 'pressure' | 'loss';
@@ -46,7 +47,7 @@ const PICK_NAMES: Record<Panel, string> = { pressure: 'Pressure', energy: 'Energ
 function Switch<T extends string>({ label, items, value, onPick }: { label: string; items: [T, string][]; value: T; onPick(v: T): void }) {
   return (
     <div className="pz-stent-sw" role="group" aria-label={label}>
-      {items.map(([k, name]) => <button key={k} type="button" className="pz-stent-btn" data-t={name} aria-pressed={k === value} onClick={() => onPick(k)}>{name}</button>)}
+      {items.map(([k, name]) => <Control key={k} type="button" className="pz-stent-btn" data-t={name} aria-pressed={k === value} onClick={() => onPick(k)}>{name}</Control>)}
     </div>
   );
 }

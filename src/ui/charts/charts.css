@@ -35,6 +35,7 @@
 /* a verdict is words in ink (met dark, not met quiet); only the tick keeps the green, as a mark beside them (owner's pick 2B, 10 Dec; hue is never a rating word) */
 .pzc-m > .y, .pzc-m > .a { color: var(--text); }
 .pzc-tick { color: var(--ok-ink); }
+.pzc-tick > .pzc-tick-ic { width: var(--ic-mark); height: var(--ic-mark); margin-inline-start: .3em; vertical-align: -.1em; }
 .pzc-m > .n { color: var(--text-3); font-weight: 500; }
 .pzc-note .pzc-m > i, .pzc-row[data-met="yes"] .pzc-m > .y, .pzc-row[data-met="no"] .pzc-m > .n { opacity: 1; }
 .pzc-verdict { margin: 0; padding-top: .6em; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); font: 400 1em/1.35 var(--ui, system-ui); color: var(--text-2); }
@@ -45,8 +46,8 @@
 .pz-crit:not(.has-cut):not(.ordered) .pzc-row:not(.pzc-hrow) .pzc-c { display: none; }   /* (no hollow or filled circle before a criterion: the row that fits the case is bold and in full ink, as the rows say) */
 .pz-crit.ordered .pzc-list { counter-reset: pzcn; }
 .pz-crit.ordered:not(.has-cut) .pzc-row:not(.pzc-hrow) .pzc-c { align-self: baseline; }
-.pz-crit.ordered:not(.has-cut) .pzc-row:not(.pzc-hrow) .pzc-c::before { counter-increment: pzcn; content: counter(pzcn); width: auto; height: auto; margin: 0; border-radius: 0; background: none; box-shadow: none; font: 400 1.15em/1 var(--display); font-variant-numeric: lining-nums; color: var(--text-3); }
-.pz-crit.ordered:not(.has-cut) .pzc-row:is([data-lit], [data-met="yes"]) .pzc-c::before { background: none; box-shadow: none; color: var(--text); font-weight: 500; }
+.pz-crit.ordered:not(.has-cut) .pzc-row:not(.pzc-hrow) .pzc-c::before { counter-increment: pzcn; content: counter(pzcn); width: auto; height: auto; margin: 0; font: 400 1.15em/1 var(--display); font-variant-numeric: lining-nums; color: var(--text-3); }
+.pz-crit.ordered:not(.has-cut) .pzc-row:is([data-lit], [data-met="yes"]) .pzc-c::before { color: var(--text); font-weight: 500; }
 .pz-crit.has-lit:not(.has-cut) .pzc-row:not([data-lit]) .pzc-t > b { font-weight: 500; color: inherit; }
 /* the zones graph */
 .pz-crit.has-zones .pzc-top { flex-wrap: nowrap; align-items: center; justify-content: center; gap: .8em; margin-bottom: .75em; }

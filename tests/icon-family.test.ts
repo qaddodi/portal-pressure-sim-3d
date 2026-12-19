@@ -225,3 +225,11 @@ test('every glyph\'s ink box is centred on the 24 grid, not 11 of them (outliers
   }
   assert.deepEqual(far, []);
 });
+
+// H-6 (review 19 Dec 2026): a status tick or cross is the family's check and close, drawn, never a font glyph (its weight and centre change by device). The criteria row's data string and the
+// capture tool's symbol table name the glyph as data and are the two readers that stay.
+test('no ✓ or ✕ is drawn as text in the app: a tick is Icon check, a cross is Icon close', () => {
+  const DATA = new Set(['src/ui/charts/criteria/rows.ts', 'src/ui/charts/criteria/CriteriaCard.tsx', 'src/ui/capture/capture-model.ts']);
+  const bad = SRC.filter((p) => p.startsWith('src/ui/') && !p.includes('/debug/') && !p.includes('.generated.') && !DATA.has(p)).filter((p) => /[✓✕]/.test(read(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1')));
+  assert.deepEqual(bad, []);
+});

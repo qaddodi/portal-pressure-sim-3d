@@ -1,0 +1,9 @@
+# banned-looks-deleted-at-source
+
+Logged: 19 Dec 2026 5:10 PM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** review R4/G-3: the base sheets still painted pills, chips and badges (`.pz-val`, `.pz-dz`, `.pz-site`, `.pz-step`, `.pz-gpill`, `.hp-chip`, `.fr-pill`, `.fr-rc`, `.cmp-seg`, `.cmp-table-btn`, `.cmp-badge`, `.count`, `.fd-count`, `.ms-dot`, the criteria ring) and `humanized.css` took the paint off later, in its own layer. Also H-6: ✓ and ✕ drawn as font glyphs.
+**Fix:** the paint is deleted at its source in 14 sheets and the matching un-style rules are gone from humanized.css (what is left there is number ink, the no-halo guards and the table "N/A"; the layer stays because glass.css lives in it). Dead rules went too: `.pill`, `.select` (H-10), the instrument tabs' numbered badge (H-9, no code ever set `data-slot` on a tab), the criteria ring, `.ms-fill`. A choice (`.cmp-seg`) is plain words in the source. The check and cross are now `Icon check` and `Icon close` in the Trials rules, the criteria tick and the EUS steps (a drawn mark at 12 px).
+**Proof of no look change:** a headless Chromium run reads every computed style (all properties, `::before` and `::after`) of 1,193 selector chains at 1280 wide and at 402 wide with touch, on the old and the new sheets: 0 differences except the rules deleted on purpose (hidden ring, dead badge, `.select`, `.ms-fill`). The H-6 marks are the one visible change. `.tcp-n` is untouched (waits on his mock).
+**To test:** `node --test tests/no-dot-pills.test.ts tests/step-markers-look.test.ts tests/icon-family.test.ts tests/css-layers.test.ts`. On a device: slide values, terms and step markers, the compare switch, From readings pills, the Trials pane marks, the criteria ticks and the EUS steps should look as before (the marks a little crisper).

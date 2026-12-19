@@ -1,5 +1,7 @@
 # Printed notes page builder: where it stands (15 Dec 2026, 3:58 AM ET)
 
+Status 19 Dec 2026: the paper is US Letter only (docs/decisions.md, 16 Dec); the gate's blank limit is 12% by the node model (`tests/budgets.json`), the 0 to 5% below is the owner's goal on real pages; the model reads about 10% where real pages read 26 to 33%. `fill.mjs` lives in the project folder only, not in the repo.
+
 Handed from thread "Finish the printed notes to production quality" to the new blank-space thread. Goal (Mohammad): 0 to 5% blank on every printed page.
 
 ## Measure (the only number that counts)

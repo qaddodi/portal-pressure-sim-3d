@@ -1,6 +1,7 @@
 // ?perf on a device: a small readout of the clock (frame work times, the slowest frames and who asked for them) with Copy.
 // Diagnostic only: it exists when the page address has ?perf, writes its own text twice a second, and is not part of any card.
 import { clock } from '../../clock/frame.ts';
+import { DETAIL_CUTS, cutsWords } from '../../scene/detail-cuts.ts';
 import { perfReport, perfStrip } from './report.ts';
 import { useSettings } from '../../state/settings.ts';
 import { resolveLook } from '../../looks/looks.ts';
@@ -25,8 +26,8 @@ import { stamps } from '../../boot/timeline.ts';
 const glassWord = (): string => (document.documentElement.hasAttribute('data-noglass') ? 'glass: blur off' : 'glass: blur on');
 const figureLine = (): string => {
   const d = cel.post.describe(), w = innerWidth || 1;
-  if (!d.width) return `figure: no pass target yet · edges: ${d.aa} · ${glassWord()}`;
-  return `figure: ${d.width}×${d.height} canvas = ${(d.width / w).toFixed(2)}x on a ${devicePixelRatio}x screen · edges: ${d.aa} · ${glassWord()}`;
+  if (!d.width) return `figure: no pass target yet · edges: ${d.aa} · ${glassWord()} · ${cutsWords(DETAIL_CUTS)}`;
+  return `figure: ${d.width}×${d.height} canvas = ${(d.width / w).toFixed(2)}x on a ${devicePixelRatio}x screen · edges: ${d.aa} · ${glassWord()} · ${cutsWords(DETAIL_CUTS)}`;
 };
 export const perfText = (): string => perfReport(clock.stats(), {
   ua: navigator.userAgent,

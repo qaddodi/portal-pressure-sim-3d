@@ -10,6 +10,7 @@ import { GLIDE_MS } from './rail.ts';
 import { ARRIVE_CSS } from '../../clock/tween.ts';
 import { tellCardResized, flipOffsets, ANSWER_IN_AT, ANSWER_OUT_BY } from './content-resized.ts';
 import { motionFor, stillFrames } from '../a11y/motion.ts';
+import { Control } from '../surface/Button.tsx';
 
 /** The closing quick check, as the 2D app's: numbered questions; a tap opens the answer under its question, a second tap shuts it. One answer is open at a time.
  *  The card is sized ONCE, for its questions and its tallest answer (owner: a card never grows after it appears): a hidden copy of the questions with every answer stacked in one place (`.pzc-ghost`) stands in the list's own grid,
@@ -84,9 +85,9 @@ export function CheckCard({ deck, page = 0, pages = 1 }: { deck: Deck; page?: nu
       <ol className={leaving.size ? 'pz-check shedding' : 'pz-check'} ref={list} start={first + 1} style={{ gridTemplateRows: `repeat(${shown.length}, auto)` }}>
         {shown.map(([q, a], j) => { const k = first + j; return (
           <li key={k} className={open.has(k) ? 'open' : shut(k) ? 'leaving' : undefined} style={{ gridRow: j + 1 }}>
-            <button type="button" className="pzc-q" data-audit-select="" aria-expanded={open.has(k)} aria-controls={`pzc-a${k}`} onClick={() => toggle(k)}>
+            <Control className="pzc-q" data-audit-select="" aria-expanded={open.has(k)} aria-controls={`pzc-a${k}`} onClick={() => toggle(k)}>
               <span><Line text={q} read={read} /></span><span className="pzc-hint" aria-hidden="true"><I n="chev-down" className="chev" /></span>
-            </button>
+            </Control>
             {(open.has(k) || leaving.has(k)) && (
               <div className={shut(k) ? 'pzc-a leaving' : 'pzc-a'} id={`pzc-a${k}`} aria-hidden={shut(k) ? true : undefined}><p><Line text={a} read={read} /></p></div>
             )}

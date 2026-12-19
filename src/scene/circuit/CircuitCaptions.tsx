@@ -2,15 +2,13 @@
 // What stands where is decided by the one label solver (labels/solver.ts) from the items captions.ts builds; this file only feeds it the map as the camera shows it and writes the answer.
 // The words ride the picture while the camera pans or zooms it, are placed again once it is still, each one that must move crossing over by itself (labels/ride.ts CaptionRide: the one way every
 // view's captions stand and move, as the Anatomy's labels do), and fade out while the map itself changes (the turn, the morph).
-import { useEffect, useRef } from 'react';
 import '../labels/labels.css';
 import './captions.css';
-import { clock, DOM, type TimerId } from '../../clock/frame.ts';
+import { clock } from '../../clock/frame.ts';
 import { latest, patient, indexOf, hasVessel } from '../../engine/index.ts';
 import { flowReversed } from '../lenses/vel-normal.copied.js';
 import { stationById } from '../labels/stations.ts';
 import { NODES } from '../../engine/hales/portal/topology.js';
-import { useLookId } from '../../looks/use-look.ts';
 import { figureTopNow } from '../../ui/layout/figure-top.ts';
 import { useUi, talkRects } from '../../ui/ui-store.ts';
 import { levelFor } from '../labels/free-set.ts';
@@ -22,7 +20,6 @@ import { shownLens } from '../lenses/in-view.ts';
 import { useBlood } from '../blood/options.ts';
 import { cel, usePick } from '../api.ts';
 import { rectToBox, leaderGeom, within, hits, crosses, grow, type Box } from '../labels/geometry.ts';
-import { makeMeasure } from '../labels/LabelLayer.tsx';
 import { useLabels } from '../labels/store.ts';
 import { calloutClaims } from '../labels/callout-claims.ts';
 import { creditClaim } from '../labels/credit-claim.ts';
@@ -38,6 +35,7 @@ function writeVal(e: { cur: HTMLElement | null; valText: string }, v: string): v
   showNumber({ cur: e.cur }, v, was);
 }
 import { LS, baselineAt, fontPx, lookVars, typeVars } from '../labels/type.ts';
+import type { Viewport } from '../../shared/layout/device.ts';
 import { COURSES } from './course.ts';
 import { type CapMeta, ZONE_PX, buildCaptions, liverOpenAt } from './captions.ts';
 import { CIRCUIT_LABELS, CIRCUIT_NODES, CIRCUIT_TREES, LIVER_EDGES } from './data.copied.ts';
@@ -47,9 +45,9 @@ import { halfWidthOfVessel, halfWidthPx } from './cap-width.ts';
 import { chromeClaims } from '../labels/chrome-claims.ts';
 import { resSig, resText } from './res-model.ts';
 import { selectStructure } from '../../ui/action/selection.ts';
-import { CaptionGhosts, CaptionRide, SolveJob, captionsShareMs, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
-import { HandWatch } from '../labels/hand-watch.ts';
-import { onFontsArrive } from '../../shared/fonts-arrive.ts';
+import { SolveJob, captionsShareMs, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
+import { useCaptionLayer, type CaptionCore } from '../labels/caption-layer.ts';
+import { boxKey } from '../labels/claim-store.ts';
 
 const NODE_AT = new Map<string, number>((NODES as unknown as { id: string }[]).map((n, i) => [n.id, i]));
 /** What a leader crossing a vessel costs the solver, per line (the hepatic artery's name hung from a leader across the whole sinusoid bundle). */
@@ -59,32 +57,27 @@ const VALUE_EVERY_MS = 250;
 interface El { root: HTMLElement; name: HTMLElement | null; val: HTMLElement | null; cur: HTMLElement | null; key: HTMLElement | null; lead: HTMLElement | null; ring: null; tx: string; ringTx: string; text: string; valText: string; form: number; size: string }
 const NO_WAS: ReadonlyMap<string, Placement> = new Map();
 
-export function CircuitCaptions() {
-  const layer = useRef<HTMLDivElement>(null);
-  const lookId = useLookId();
-  const lookRef = useRef(lookId); lookRef.current = lookId;
-  const retype = useRef<() => void>(() => {});
-  useEffect(() => { retype.current(); }, [lookId]);
+const CIRCUIT_SPEC = {
+  tag: 'circuit-captions', name: 'CircuitCaptions',
+  vars: (vp: Viewport, look: string) => ({ ...typeVars(vp), ...lookVars(look, vp) }),
+  setup: circuitAdapter,
+};
 
-  useEffect(() => {
-    const root = layer.current!;
-    const measure = makeMeasure();
+export function CircuitCaptions() {
+  const layer = useCaptionLayer(CIRCUIT_SPEC);
+  return <div ref={layer} className="lb-layer cc-layer" aria-hidden="true" />;
+}
+
+/** The Circuit's part: the map's items, the readings written in place and the Liver's and Heart's links; the rest is the shared core (caption-layer.ts). */
+function circuitAdapter(core: CaptionCore) {
+    const { root, measure, gate, ghosts, hand } = core;
     const els = new Map<string, El>();
     const tmp = { x: 0, y: 0 };
     let placed = new Map<string, Placement>();
     let metas = new Map<string, CapMeta>();
-    const gate = new CaptionRide(), ghosts = new CaptionGhosts(root), pa = { x: 0, y: 0 }, pb = { x: 0, y: 0 }, pc = { x: 0, y: 0 }, pd = { x: 0, y: 0 };
-    let alpha = 0, last = -1, lastValues = 0, hold: { release(): void } | null = null;
+    const pa = { x: 0, y: 0 }, pb = { x: 0, y: 0 }, pc = { x: 0, y: 0 }, pd = { x: 0, y: 0 };
+    let alpha = 0, lastValues = 0;
 
-    const putVars = () => {
-      const { vp } = useUi.getState();
-      for (const [k, v] of Object.entries({ ...typeVars(vp), ...lookVars(lookRef.current, vp) })) root.style.setProperty(k, v);
-      root.style.setProperty('--cc-ink', (LS.LOOKS as Record<string, Record<string, string>>)[lookRef.current]!['text-3']!);
-      gate.invalidate();
-    };
-    putVars();
-    retype.current = putVars;
-    const offUi = useUi.subscribe((s, p) => { if (s.vp !== p.vp) putVars(); });
 
     const make = (id: string, m: CapMeta): El => {
       const kind = m.kind;
@@ -125,11 +118,8 @@ export function CircuitCaptions() {
     // the app's own chrome (the floating bars and chips, the Tests card, a playing case's cards and bar) is one list for every writer of words on the figure: labels/chrome-claims.ts
     /** The widest reading a station's box holds: under Change and Since a signed change, "+12.3", a sign wider than a pressure (UI review 4 Dec, B-02). */
     const changeWidest = (): string => { const l = shownLens('circuit', useLens.getState().lens); return l === 'delta' || l === 'since' ? '+00.0' : '00.0'; };
-    const offChrome = chromeClaims.subscribe(() => { clock.invalidate('circuit-captions'); });
     // (the figure's callouts stand first, at the points a slide names: the captions keep off them as they keep off the cards and bars)
     const blockers = (): Box[] => { return [...talkRects(useUi.getState().boxes).map(rectToBox), ...chromeClaims.boxes, ...calloutClaims.boxes, ...creditClaim.boxes]; };   // (the © line is a wall like the bars: no name or leader stands under it)
-    const offClaims = calloutClaims.subscribe(() => { clock.invalidate('circuit-captions'); });
-    const offCredit = creditClaim.subscribe(() => { clock.invalidate('circuit-captions'); });
 
     /** The placement of the names on the picture as it stands, in steps (ride.ts SolveJob: a frame takes its share; the answer is the one the whole solve gives, only later). */
     const placeSteps = function* (was: ReadonlyMap<string, Placement>): Generator<void, Placed, void> {
@@ -291,13 +281,10 @@ export function CircuitCaptions() {
       return [vp.w, vp.h, cel.circuit.upright, [...cel.stationsOf.keys()].filter((id) => cel.stationOn(id)).join(','), Object.keys(CIRCUIT_LABELS).length,
         COURSES.size, resSig(res), Math.round(cel.resistors.widthNow('rLiver')), Math.round(cel.resistors.widthNow('rColl')), Math.round(cel.resistors.widthNow('rGut')),
         levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), [...useLabels.getState().named].join(','), usePick.getState().picked, Math.round(cel.handZoom * 20), boxKey(rectToBox(boxes.free)), blockers().map(boxKey).join(';'),
-        calloutClaims.leads.map((l) => l.map(Math.round).join(',')).join(';'), [...COURSES.keys()].filter((id) => cel.vesselDrawn(id)).length, lookRef.current, revs,
+        calloutClaims.leads.map((l) => l.map(Math.round).join(',')).join(';'), [...COURSES.keys()].filter((id) => cel.vesselDrawn(id)).length, core.look(), revs,
         changeWidest()].join('|');
     };
-    const hand = new HandWatch();
-    const tick = () => {
-      const now = clock.now(), dt = last < 0 ? 16 : Math.min(clock.hitchCap(100), now - last);
-      last = now;
+    const tick = (now: number, dt: number): boolean => {
       const onMap = cel.view === 'circuit' && cel.circuit.t >= 1 && !cel.circuit.moving;
       // two points of the map: where the picture stands (the words ride it while the camera moves it, and are placed again once it is still)
       cel.mapPoint(700, 400, tmp); pa.x = tmp.x; pa.y = tmp.y;
@@ -312,27 +299,11 @@ export function CircuitCaptions() {
       if (alpha > 0) writeValues(false, now);
       // (the dot rides the picture; the words keep their place beside it until the picture is still, then the ones that must move cross over: ride.ts CaptionRide)
       paintFrame(g.draws, els, ghosts, (id) => !!metas.get(id)?.rot);
-      const busy = g.busy;
-      if (busy && !hold) hold = clock.hold('circuit-captions', DOM);
-      else if (!busy && hold) { hold.release(); hold = null; }
+      return g.busy;
     };
-    const off = clock.on('tags', tick, 1, { name: 'CircuitCaptions' });
-    // (a store change only asks for a frame: everything these captions depend on is in the layout signature, which is compared at rest. They used to force a new placement on ANY change of the shell
-    //  store, and the shell store changes all the time, so the words faded out and in again and again: the flashing. Only what the signature cannot see, a font or a measure, forces one.)
-    const offLabels = useLabels.subscribe(() => { clock.invalidate('circuit-captions'); });
-    const offLens = useLens.subscribe(() => { clock.invalidate('circuit-captions'); });   // (a signed change reserves its sign: changeWidest)
-    const offPick = usePick.subscribe(() => { clock.invalidate('circuit-captions'); });
-    const offShell = useShell.subscribe(() => { clock.invalidate('circuit-captions'); });
-    const offUi2 = useUi.subscribe((s, p) => { if (s.boxes !== p.boxes) { clock.invalidate('circuit-captions'); } });
-    const measureReset = () => { measure.reset(); gate.invalidate(); clock.invalidate('circuit-captions'); };
-    const offFonts = onFontsArrive(measureReset);   // (the words measured in a stand-in face are measured again as the face arrives, however late: 19 Dec review C-1)
-    return () => {
-      offFonts(); off(); offLens(); offClaims(); offCredit(); offLabels(); offPick(); offShell(); offUi(); offUi2(); offChrome(); hold?.release(); ghosts.clear();
-      for (const e of els.values()) { e.root.remove(); e.lead?.remove(); }
-    };
-  }, []);
-
-  return <div ref={layer} className="lb-layer cc-layer" aria-hidden="true" />;
+    // (the walls, the shell, the screen and the fonts are the core's; the slide's names, the lens and the pick are the Circuit's own)
+    core.own(useLabels.subscribe(core.wake));
+    core.own(useLens.subscribe(core.wake));   // (a signed change reserves its sign: changeWidest)
+    core.own(usePick.subscribe(core.wake));
+    return { tick, dispose: () => { for (const e of els.values()) { e.root.remove(); e.lead?.remove(); } } };
 }
-
-const boxKey = (b: Box): string => `${Math.round(b.x0)},${Math.round(b.y0)},${Math.round(b.x1)},${Math.round(b.y1)}`;

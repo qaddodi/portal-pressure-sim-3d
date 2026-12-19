@@ -274,10 +274,8 @@ html:root .lens-btn[data-plain]::before { display: none; }
 
 /* Figure header: the compare switch */
 .cmp-label { font-size: var(--t-cap); font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.cmp-seg button { min-width: 44px; font-variant-numeric: tabular-nums; }
-.cmp-seg button b { font-weight: 600; }
 .cmp-badge.leaving { animation: crossfade-out var(--d-flip) var(--ease-in) forwards; }
-.cmp-badge { animation: crossfade var(--d-small) var(--ease); position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: var(--z-hud); padding: 4px 12px; border-radius: var(--r-pill); font-size: var(--t-cap); font-weight: 600; background: var(--text); color: var(--stage-bg); pointer-events: none; box-shadow: var(--shadow-2); }
+.cmp-badge { animation: crossfade var(--d-small) var(--ease); position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: var(--z-hud); font-size: var(--t-cap); font-weight: 600; pointer-events: none; }
 /* On a desktop the top bar floats over the figure: the badge stands under it and under the Compare switch, not hidden behind
    the bar's centre pill (round 2 review, NP9). */
 @media (min-width: 1024px) { .cmp-badge { top: calc(var(--top-safe, 0px) + 6px + var(--cmp-h, 0px)); } }

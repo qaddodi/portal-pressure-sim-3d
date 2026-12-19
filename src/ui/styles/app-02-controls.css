@@ -57,10 +57,6 @@
 /* the tint under a press, for what is not already on */   /* (a pressed tint is the hover layer, faded in: nothing snaps) */
 /* tabs and the segmented options: the label goes to full ink under the press (the glide pill follows the pick) */
 .glass { background: var(--glass); box-shadow: var(--shadow-2), inset 0 0 0 1px var(--hairline); border-radius: var(--r-inner); }
-.select { height: 32px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface); padding: 0 28px 0 12px; font-size: var(--t-body); appearance: none; -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2385878F' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 8px center; background-size: 14px; max-width: 100%; cursor: pointer; }
-@media (hover: hover) { .select:hover { border-color: var(--border-strong); } }
 
 /* SVG anatomy: organs are quiet solid forms (fill, a soft shade inside the edge, a crisp
    outline); vessels are tubes (dark casing + pressure-colored lumen) drawn over them. */
@@ -116,7 +112,7 @@
 .section:last-child { border-bottom: 0; }
 .section > summary { list-style: none; cursor: pointer; padding: 16px 0 12px; font-weight: 600; font-size: var(--t-body); color: var(--text); display: flex; align-items: center; gap: 8px; user-select: none; }
 .section > summary::-webkit-details-marker { display: none; }
-.section > summary .count { margin-left: auto; font-size: var(--t-cap); font-weight: 600; color: var(--accent-ink); background: var(--accent-soft); padding: 0 8px; border-radius: var(--r-pill); }
+.section > summary .count { margin-left: auto; padding: 0; font-size: var(--t-cap); font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; transition: color var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
 .section > summary .chev { width: var(--ic-s); height: var(--ic-s); color: var(--text-3); transition: transform var(--d-small) var(--ease); }
 .section > summary > .chev { margin-left: auto; }
 .section > summary .count + .chev { margin-left: 8px; }
@@ -208,11 +204,6 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .drug[aria-pressed="true"] .dot { background: var(--accent); border-color: var(--accent); }
 .drug[aria-pressed="true"] .dot :is(svg, .ic) { opacity: 1; }
 .drug:disabled { opacity: var(--dim-off); cursor: not-allowed; }
-.pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--r-pill); font-size: var(--t-cap); font-weight: 600; background: var(--surface-2); color: var(--text-2); }
-.pill.rev { background: color-mix(in srgb, var(--flow-reversed) 14%, transparent); color: var(--flow-reversed-ink); }
-.pill.ok { background: color-mix(in srgb, var(--ok) 12%, transparent); color: color-mix(in srgb, var(--ok) 80%, var(--text)); }
-.pill.warn { background: color-mix(in srgb, var(--caution) 14%, transparent); color: color-mix(in srgb, var(--caution) 62%, var(--text)); }   /* (a little darker than the ink on the page: it sits on its own amber tint) */
-.pill.bad { background: color-mix(in srgb, var(--danger) 12%, transparent); color: color-mix(in srgb, var(--danger) 80%, var(--text)); }
 
 /* ── Panel cards ───────────────────────────────── */
 .progress { display: flex; gap: 4px; margin-bottom: 16px; }

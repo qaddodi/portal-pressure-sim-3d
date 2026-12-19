@@ -24,6 +24,7 @@ import { readPlace } from '../../layout-snap.ts';
 import { useOutsidePress } from '../../surface/outside.ts';
 import { tipsReadKey } from './tips-read.ts';
 import { escOnly, openLayer } from '../../surface/layers.ts';
+import { Control } from '../../surface/Button.tsx';
 
 type Any = any;
 /** What the figure is drawn from, in the words it prints: a re-draw only when a printed tenth changes. */
@@ -90,11 +91,12 @@ export function TipsView({ h, room }: { h: number; room?: number }) {
           : <div className="ir-chips" data-n={ids.length}><span className="ir-one">{ids[0] ?? 'TIPS'}</span></div>}
         <span className="ir-status" data-sev={still ? 'caution' : 'none'}><span className="ir-status-t">{still ? 'No flow' : 'Patent'}</span></span>
         <Seg className="inst-seg ir-lens" label="What the stent shows" value={lens} onChange={setLens} options={MEASURE_TABS.map(([k, name]) => ({ value: k, label: name }))} />
-        <button ref={more} type="button" className="ir-more" aria-label="More views" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}><Icon n="more" /></button>
+        <Control ref={more} type="button" className="ir-more" aria-label="More views" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}><Icon n="more" /></Control>
         <div ref={menu} className="ir-menu" role="menu" aria-label="TIPS views" data-open={open ? 'true' : 'false'} inert={!open}
           onBlur={(e) => { if (!menu.current?.contains(e.relatedTarget as Node | null) && e.relatedTarget !== more.current) setOpen(false); }}>
           {(SUBS as [IrSub, string][]).map(([k, name]) => (
-            <button key={k} type="button" className="ir-mi" role="menuitemradio" data-sub={k} aria-checked={k === sub} onClick={() => { close(); setSub(k); }}><Icon n="check" className="ir-mi-ic" /><span>{name}</span></button>
+            <Control key={k} type="button" className="ir-mi" role="menuitemradio" data-sub={k} aria-checked={k === sub}
+              onClick={() => { close(); setSub(k); }}><Icon n="check" className="ir-mi-ic" /><span>{name}</span></Control>
           ))}
         </div>
       </div>

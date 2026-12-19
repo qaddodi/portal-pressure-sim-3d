@@ -4,6 +4,7 @@
 import { WebGLRenderTarget, type WebGLRenderer } from 'three';
 import { GeometryUploader, TextureUploader, type TextureRenderer, type UploadRenderer } from '../materials/warm.ts';
 import { VesselData } from '../../engine/vessel-texture.ts';
+import { clock } from '../../clock/frame.ts';
 import type { EngineFrame } from '../../engine/hales/host/protocol.d.ts';
 import type { HealthyRef } from '../../engine/store.ts';
 import { fixedSource } from '../model-source.ts';
@@ -118,7 +119,7 @@ export class Twin {
   step(now: number): boolean {
     if (this.gone || !this.built) return false;
     if (this.version === 0) this.version = 1;
-    const changed = this.data.update(this.source.frame(), this.version, now);
+    const changed = this.data.update(this.source.frame(), this.version, clock.motionAt(now));
     if (changed && this.data.fresh) this.scene.dataChanged();
     return this.scene.update(now) || this.data.easing;
   }

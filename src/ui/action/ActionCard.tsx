@@ -36,6 +36,7 @@ import { cardKeys } from './card-keys.ts';
 import { aboutLead, layoutOf, type Block, type Placed } from './card-order.ts';
 import { usePanelShell } from '../surface/wire.ts';
 import { Switch } from '../surface/Row.tsx';
+import { Control } from '../surface/Button.tsx';
 
 // (the figure's chunk is asked for as soon as the card layer is read in, in parallel with the rest of this file, so the first vessel card does not wait for a second round trip)
 void loadLumenFigure();
@@ -89,16 +90,17 @@ function VerbView({ card, v, vs, index, setRef }: { card: Card; v: Verb; vs: Ver
     case 'slider': return <Slider v={v} vs={vs} index={index} setRef={setRef} />;
     case 'toggle':
       return (
-        <button type="button" className="ac-c ac-toggle" role="switch" aria-checked={!!vs.on} aria-label={v.label ?? ''} onClick={() => updateParams((p) => { v.set(p, !vs.on); return p; }, { label: `${v.hist || v.label} ${vs.on ? 'off' : 'on'}` })}>
+        <Control className="ac-c ac-toggle" role="switch" aria-checked={!!vs.on} aria-label={v.label ?? ''}
+          onClick={() => updateParams((p) => { v.set(p, !vs.on); return p; }, { label: `${v.hist || v.label} ${vs.on ? 'off' : 'on'}` })}>
           <span className="ctl-top">{v.icon && <OrderIcon n={v.icon} className="ac-ic" />}<span className="ctl-name">{v.short || v.label}</span><Switch on={!!vs.on} className="ac-sw" /></span>
-        </button>
+        </Control>
       );
     case 'seg':
       return (
         <div className="ac-c ac-segrow">
           {v.label && <div className="ctl-top"><span className="ctl-name">{v.label}</span></div>}
           <div className="ac-seg" role="group" aria-label={v.label || 'Options'}>
-            {v.options.map(([val, name]) => <button key={String(val)} type="button" data-t={name} aria-pressed={vs.pick === val} onClick={() => v.set(appAct, val, currentParams())}>{name}</button>)}
+            {v.options.map(([val, name]) => <Control key={String(val)} type="button" data-t={name} aria-pressed={vs.pick === val} onClick={() => v.set(appAct, val, currentParams())}>{name}</Control>)}
           </div>
         </div>
       );
@@ -106,10 +108,11 @@ function VerbView({ card, v, vs, index, setRef }: { card: Card; v: Verb; vs: Ver
     case 'figure': return <LumenSlot vessel={card.edge ?? ''} />;
     case 'button': case 'link':
       return (
-        <button type="button" className={`ac-btn${v.type === 'button' && v.danger ? ' danger' : ''}${v.type === 'button' && v.quiet ? ' quiet' : ''}`} aria-label={v.label ?? undefined} title={vs.note || v.label || undefined}
+        <Control className={`ac-btn${v.type === 'button' && v.danger ? ' danger' : ''}${v.type === 'button' && v.quiet ? ' quiet' : ''}`}
+          aria-label={v.label ?? undefined} title={vs.note || v.label || undefined}
           onClick={() => v.run(appAct)}>
           {v.icon && <OrderIcon n={v.icon} className="ac-ic" />}<span className="ac-bl">{v.short || v.label}</span>
-        </button>
+        </Control>
       );
   }
 }
@@ -166,9 +169,9 @@ function Face({ card, onKeys, onDetails, bottom }: { card: Card; onKeys: (list: 
       <div className="ac-nr">
         {onDetails
           ? (
-            <button type="button" className="ac-name ac-name-btn" aria-label={`${card.title}: details`} onClick={onDetails}>
+            <Control className="ac-name ac-name-btn" aria-label={`${card.title}: details`} onClick={onDetails}>
               <span>{card.title}</span><Icon n="chev-right" className="ac-chev" />
-            </button>
+            </Control>
           )
           : <span className="ac-name">{card.title}</span>}
         {Head && <Head id={card.edge ?? ''} />}<span className={`ac-state st-word ${st ? STATE_CLS[st[0]] ?? '' : ''}`}>{st ? st[1] : ''}</span>

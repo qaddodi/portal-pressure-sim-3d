@@ -27,7 +27,7 @@ import { StrandLayer } from './strands.ts';
 import { LiverWeep } from './weep.ts';
 import { liverOverflow, weepAmount } from './dew.ts';
 import { type BodyTargets, type DiseaseFrame, type DiseaseParams, bodyTargets } from './targets.ts';
-import { clock } from '../../clock/frame.ts';
+import { clock, MOTION_HITCH_MS } from '../../clock/frame.ts';
 import { lapTimer } from '../any-moving.ts';
 
 export type { BodyTargets, DiseaseFrame, DiseaseParams };
@@ -126,7 +126,7 @@ export class DiseaseLayer {
   update(now: number, flowRate = 1, motionDt?: number): boolean {
     // (`motionDt`: the frame's motion in ms, the clock's ONE stall rule, which scales with the page's speed; its own 0.1 s cap held every ease to 0.1 s of page time a frame,
     //  so at the snapshot's 100x the disease moved for 290 ms of real frames after the slide stood still, 12 Dec. A hand-turned call without it keeps the cap.)
-    const dt = motionDt !== undefined ? Math.max(0, motionDt) / 1000 : this.lastNow < 0 ? 0.016 : Math.min(clock.hitchCap(100) / 1000, (now - this.lastNow) / 1000);
+    const dt = motionDt !== undefined ? Math.max(0, motionDt) / 1000 : this.lastNow < 0 ? 0.016 : Math.min(clock.hitchCap(MOTION_HITCH_MS) / 1000, (now - this.lastNow) / 1000);
     this.lastNow = now;
     const t = this.targets, f = this.frame, ctx = this.ctx;
     let moving = this.moving;

@@ -10,6 +10,7 @@ import { hvpgSev } from '../../../engine/hales/portal/pressure-cuts.js';
 import { Monitor } from '../ir/Monitor.tsx';
 import { useBlocker } from '../OwnerNote.tsx';
 import { Button } from '../../surface/Button.tsx';
+import { Icon } from '../../shell/icons.tsx';
 import { useScope } from './scope-state.ts';
 import { ENDO_WORDS as W } from '../copied/endo-words.copied.js';
 import { E, tk, reads, playEus, resetEus, useEus } from './eus-run.ts';
@@ -37,6 +38,7 @@ export function EusPpg({ width }: { width: number }) {
   useEus((s) => s.n);
   const rd = reads(), sev = Number.isFinite(rd.ppg) ? hvpgSev(rd.ppg) : '';
   const h = monitorHeight(width);
+  const state = (i: number) => (phase === 'run' ? (i < step ? 'done' : i === step ? 'now' : undefined) : phase === 'hold' ? 'done' : undefined);
   return (
     <div className="eus-ppg" data-eus="" data-state={phase}>
       <div className="eus-panel" aria-hidden={phase === 'idle' ? true : undefined} onClick={() => tk.close()}
@@ -50,7 +52,9 @@ export function EusPpg({ width }: { width: number }) {
           ))}
         </dl>
         <ol className="eus-steps">
-          {EUS.steps.map(([id, title, , short], i) => <li key={id} data-step={id} title={title} data-state={phase === 'run' ? (i < step ? 'done' : i === step ? 'now' : undefined) : phase === 'hold' ? 'done' : undefined}><span>{short}</span></li>)}
+          {EUS.steps.map(([id, title, , short], i) => (
+            <li key={id} data-step={id} title={title} data-state={state(i)}>{state(i) === 'done' ? <Icon n="check" className="eus-ic" /> : null}<span>{short}</span></li>
+          ))}
         </ol>
         <p className="eus-cap eq-line" aria-live="polite"><Toned segs={captionSegs(phase, step, rd)} /></p>
       </div>

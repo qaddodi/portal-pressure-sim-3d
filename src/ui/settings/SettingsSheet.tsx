@@ -34,6 +34,7 @@ import { FlowGroup, LabelsGroup } from './LabelsGroup.tsx';
 import { FromReadings, FR_WORDS, openFromReadings, warmFromReadings } from '../readings/FromReadings.tsx';
 import { useTalkOn } from '../../state/deck.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
+import { Control } from '../surface/Button.tsx';
 
 const ICON: Record<string, string> = { 'Send feedback': 'mail', Help: 'help', 'Enter full screen': 'fullscreen', 'Blur effect': 'glass', 'Sharp while moving': 'motion', 'Keyboard shortcuts': 'keyboard', 'Advanced physiology': 'sliders', 'Show frame rate': 'frames', 'Show frame breakdown': 'breakdown', 'Reset everything…': 'reset' };
 const SWITCH: Record<string, 'blur' | 'sharpMoving' | 'keys' | 'showFps' | 'showBreakdown'> = { 'Blur effect': 'blur', 'Sharp while moving': 'sharpMoving', 'Keyboard shortcuts': 'keys', 'Show frame rate': 'showFps', 'Show frame breakdown': 'showBreakdown' };
@@ -114,9 +115,9 @@ function BuildRow() {
       <I n="info" className="mi-ic" /><span className="bt-text" aria-live="polite">{checkWords(phase) ?? text}</span>
       <span className="bt-acts">
         {acts.map((a) => (
-          <button key={a.id} type="button" className="bt-act" aria-label={a.label} title={a.title} onClick={a.run}>
+          <Control key={a.id} type="button" className="bt-act" aria-label={a.label} title={a.title} onClick={a.run}>
             <Icon n={a.icon} />{a.text !== null ? <span>{a.text}</span> : null}
-          </button>
+          </Control>
         ))}
       </span>
     </div>
@@ -189,9 +190,9 @@ function Looks({ names }: { names: Row[] }) {
       {names.map((row) => {
         const id = row.label.toLowerCase() as LookChoice;
         return (
-          <button key={id} type="button" className="look-tile" data-look={id} aria-pressed={cur === id} onClick={() => useSettings.getState().setLook(id)}>
+          <Control key={id} type="button" className="look-tile" data-look={id} aria-pressed={cur === id} onClick={() => useSettings.getState().setLook(id)}>
             <span className="look-chip" aria-hidden="true">{id === 'system' ? <>{half('light')}{half('dark')}</> : half(id)}</span><span className="look-name">{row.label}</span><i className="look-spin" aria-hidden="true" />
-          </button>
+          </Control>
         );
       })}
     </div>

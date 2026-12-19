@@ -26,7 +26,6 @@
   "tests/notes-quotes.test.ts",
   "tests/notes-sentence-once.test.ts",
   "tests/notes-sources.test.ts",
-  "tests/notes-textbook.test.ts",
   "tests/paper-pressures-whole.test.ts",
   "tests/paper-psg.test.ts",
   "tests/params-send.test.ts",

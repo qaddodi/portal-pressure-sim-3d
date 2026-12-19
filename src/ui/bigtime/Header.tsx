@@ -20,6 +20,7 @@ import { viewVisit, viewWord } from './view.ts';
 import { I } from '../shell/icons.tsx';
 import { Fade } from '../fade.tsx';
 import { HIST } from '../history/words.ts';
+import { Control } from '../surface/Button.tsx';
 import './chart-head.css';
 
 /** The reading and its change over `win`. It reads the model's number as it is now while the window ends at now; on the past it reads the record at the window's right edge. */
@@ -80,13 +81,13 @@ export function ChartHead({ full, win, preset, atNow, compact, onPreset, onNow, 
   const words = (
     <div className="ch-words" role="group" aria-label={BT.presets}>
       {row.map((r) => (
-        <button key={r.key} type="button" data-preset={r.preset ?? undefined} aria-pressed={r.on} onClick={() => { if (r.preset) onPreset(r.preset); }}><span data-t={r.word}>{r.word}</span></button>
+        <Control key={r.key} type="button" data-preset={r.preset ?? undefined} aria-pressed={r.on} onClick={() => { if (r.preset) onPreset(r.preset); }}><span data-t={r.word}>{r.word}</span></Control>
       ))}
     </div>
   );
   const state = atNow
     ? (chartRecord.head() != null ? <span className="ch-state" data-live={running || undefined}>{running ? BT.live : BT.now}</span> : null)
-    : <button type="button" className="ch-state ch-back" onClick={onNow}>{BT.backToNow}<I n="chev-right" /></button>;
+    : <Control className="ch-state ch-back" onClick={onNow}>{BT.backToNow}<I n="chev-right" /></Control>;
   return (
     <header className="ch-head" data-compact={compact || undefined}>
       <div className="ch-top">

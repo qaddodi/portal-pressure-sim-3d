@@ -3,6 +3,8 @@
 // (never through React state). The decisions (what is shown, where, when) are in controller.ts, the solver, the fader.
 import { labelsShareMs, placementPass } from './ride.ts';
 import { makeMeasure } from './measure.ts';
+import { onFigureWalls } from './figure-walls.ts';
+import { onFontsArrive } from '../../shared/fonts-arrive.ts';
 import { figurePending } from '../../shared/figure-pending.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { reduced } from '../../shared/a11y/motion.ts';
@@ -342,17 +344,13 @@ export function LabelLayer() {
     const putVars = (v: Record<string, string>) => { for (const [k, val] of Object.entries(v)) root.style.setProperty(k, val); };
     const applyType = () => { const { vp } = ui.getState(); putVars(typeVars(vp)); putVars(lookVars(lookRef.current, vp)); putVars(cathVars(vp)); putVars(cathLook(lookRef.current)); ctl.invalidateForms(); clock.invalidate('labels-type'); };
     applyType();
-    const offTests = useTestsRoom.subscribe(() => { ctl.markDirty(); clock.invalidate('labels-tests'); });
-    // (the case's cards and bar, the view pill, the zoom pill and the dock: the names place again when any of them moves)
-    const offChrome = chromeClaims.subscribe(() => { ctl.markDirty(); figCards.markDirty(); clock.invalidate('labels-tests'); });
-    // (the © settles after the cards: the names and the callouts place again off it)
-    const offCredit = creditClaim.subscribe(() => { ctl.markDirty(); figCards.markDirty(); clock.invalidate('labels-tests'); });
+    // (every wall the names keep off, the one list each label layer hears: figure-walls.ts. The names and the callouts place again at rest when any moves)
+    const offWalls = onFigureWalls(() => { ctl.markDirty(); figCards.markDirty(); clock.invalidate('labels-walls'); });
     const offUi = ui.subscribe((s, p) => { if (s.vp !== p.vp) applyType(); if (s.boxes !== p.boxes || s.vp !== p.vp) { ctl.markDirty(); clock.invalidate('labels-boxes'); } });
     applyTypeRef.current = applyType;
     const offLink = linkLabelsToDeck();
     const refonts = () => { measure.reset(); ctl.invalidateForms(); clock.invalidate('labels-fonts'); };
-    void document.fonts?.ready.then(refonts);
-    document.fonts?.addEventListener?.('loadingdone', refonts);
+    const offFonts = onFontsArrive(refonts);
 
     // ── the frame: the clock's tags phase ──
     let hold: { release(): void } | null = null;
@@ -406,7 +404,13 @@ export function LabelLayer() {
       else if (!wantFrames && hold) { hold.release(); hold = null; }
     }, 0, { name: 'LabelLayer' });
 
-    return () => { warm.cancel(); figCards.destroy(); offLines(); offFigure(); cath.destroy(); clampMarks.destroy(); waistBrackets.destroy(); probeLabels.destroy(); offHits(); offTags(); offLabels(); offSplit(); offPick(); offUi(); offTests(); offChrome(); offCredit(); offLink(); offRec(); ro.disconnect(); keyMo.disconnect(); document.fonts?.removeEventListener?.('loadingdone', refonts); hold?.release(); root.querySelectorAll('.lb, .lb-lead, .lb-anchor').forEach((e) => e.remove()); };
+    // (one list, run in a loop: a remover added above is never left out of a hand-kept line, 19 Dec review C-16)
+    const offs: (() => void)[] = [
+      () => warm.cancel(), () => figCards.destroy(), offLines, offFigure, () => cath.destroy(), () => clampMarks.destroy(), () => waistBrackets.destroy(), () => probeLabels.destroy(),
+      offHits, offTags, offLabels, offSplit, offPick, offUi, offWalls, offLink, offRec, () => ro.disconnect(), () => keyMo.disconnect(), offFonts, () => hold?.release(),
+      () => root.querySelectorAll('.lb, .lb-lead, .lb-anchor').forEach((e) => e.remove()),
+    ];
+    return () => { for (const off of offs) off(); };
   }, []);
 
   return (

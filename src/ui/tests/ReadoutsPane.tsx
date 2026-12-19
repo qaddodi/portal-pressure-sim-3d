@@ -17,7 +17,7 @@ import { D_SMALL, EASE_ARRIVE } from './copied/motion.copied.js';
 import { useSwapped, swapKey, swapParts } from '../surface/use-swapped.ts';
 
 import { clock } from '../../clock/frame.ts';
-import { Button, ActionRow } from '../surface/Button.tsx';
+import { Button, ActionRow, Control } from '../surface/Button.tsx';
 import './readouts/readouts.css';
 const STATICS = tileStatics(), VITALS = vitalStatics();
 
@@ -77,7 +77,7 @@ function Reading({ s }: { s: Static }) {
   );
   const attrs = { 'data-id': s.id, 'data-sev': sev, 'data-flash': out.flash || undefined, 'data-hidden': out.hiddenVal ? '' : undefined, title };
   return interactive
-    ? <button type="button" className="rp-row" {...attrs} aria-label={out.aria || undefined} onClick={go}>{body}</button>
+    ? <Control className="rp-row" {...attrs} aria-label={out.aria || undefined} onClick={go}>{body}</Control>
     : <div className="rp-row" {...attrs} aria-label={out.aria || undefined}>{body}</div>;
 }
 

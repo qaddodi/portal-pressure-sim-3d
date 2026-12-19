@@ -152,8 +152,8 @@ export const framePart = scenePart<CelScene>()({
         if (moving && traffic) c.ambient.add('micro');
         return moving;
       } },
-      { id: 'procedures', step: ({ now }) => {
-        const procMoving = this.procs.update(now);
+      { id: 'procedures', step: ({ now, dt }) => {
+        const procMoving = this.procs.update(now, dt);
         this.syncWedge();
         return procMoving;   // (split from the disease and the probes: the iPhone audit's 100 ms frames sat in one lap that named three systems)
       } },
@@ -166,7 +166,8 @@ export const framePart = scenePart<CelScene>()({
         if (diseaseMoving && this.disease.ambientOnly) c.ambient.add('disease');   // (the pool's ripple going round: ambient)
         return diseaseMoving;
       } },
-      { id: 'probes', step: ({ now }) => this.probes.update(now, this.circuit.t > 0.02, this.procs.glueDrive) },
+      // (the probes' tracks time their eases on the one stall rule's time line: a stalled frame pauses them, 19 Dec review A-1)
+      { id: 'probes', step: ({ now }) => this.probes.update(clock.motionAt(now), this.circuit.t > 0.02, this.procs.glueDrive) },
     ];
   },
   /** The snapshot tool's finish for the flow marks' own easing (debug/snapshot): the next frame takes the streams and the chain to where they are going. A paused figure's flow is otherwise

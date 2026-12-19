@@ -8,6 +8,7 @@ import { splitRegions, confine, type Region } from '../twin/region.ts';
 import { PASSES } from '../compositor.ts';
 import { ORGAN_VEIL, vesselZoomK, seeZoomK, veilShare } from '../organ-veil/config.ts';
 import { ORGAN_VEIL_U, resetOrganVeil } from '../organ-veil/uniforms.ts';
+import { mapSide } from '../organ-veil/organ-map.ts';
 import { FOCUS_REVEAL_U, resetFocusReveal } from '../focus-reveal/uniforms.ts';
 import { gate } from '../gate.ts';
 import { drawUnresolved, resolveNow } from '../post-aa.ts';
@@ -72,7 +73,7 @@ export const renderPart = scenePart<CelScene>()({
       this.disease.organs.writeStreamWindow(cam, tw, th, !this.split && !dof ? 1 : 0);   // (the stream inside the stomach is seen through its wall: organs/layer.ts)
       this.disease.organs.setFocusReveal(FOCUS_REVEAL_U.frvP.value.x > 0 && fr.active ? fr.active.id : null);
       if (vk > 0 || sk > 0) {
-        fr.drawingInto(Math.max(2, Math.ceil(tw / 2)), Math.max(2, Math.ceil(th / 2)));   // (the map's size: organ-map.ts ensure)
+        fr.drawingInto(mapSide(tw), mapSide(th));   // (the map's size: organ-map.ts ensure)
         this.organMap.render(gl, cam, this.scene, tw, th, { veil: vk > 0, see: sk > 0 });
         fr.drawingInto(tw, th);
         u.ovlP.value.x = vk * ORGAN_VEIL.vesselMax; u.seeP.value.x = sk;

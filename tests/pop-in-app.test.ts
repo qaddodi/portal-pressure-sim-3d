@@ -16,8 +16,8 @@ test('the menu shell mounts a menu in the sheets clip, outside every bar, never 
   assert.deepEqual(inline, ['slides']);
   // the buttons stay in their bars, where the 2D stylesheet addresses them (`.tl-split > .tl-speed`, `.tl-jumps > .tl-ff`, `.sb-right > .chip-btn`)
   const bar = readFileSync('src/ui/shell/PlayBar.tsx', 'utf8');
-  assert.match(bar, /<div className="tl-split">\s*<button type="button" className=\{`tl-speed/);
-  assert.match(bar, /<div className="tl-jumps">\s*<button type="button" className="ib tl-ff"/);
+  assert.match(bar, /<div className="tl-split">\s*<Control className=\{`tl-speed/);
+  assert.match(bar, /<div className="tl-jumps">\s*<Control className="ib tl-ff"/);
 });
 test('the Mac dock is centred with a transform (why a menu inside it cannot be fixed to the screen), and #app has none', () => {
   const css = readFileSync('src/ui/styles/app-10-thumb-dock.css', 'utf8');

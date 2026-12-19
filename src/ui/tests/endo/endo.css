@@ -99,7 +99,8 @@
 .eus-steps > li::before { content: counter(eus); font-weight: 600; }
 .eus-steps > li[data-state="now"] { color: var(--endo-ink); font-weight: 600; }
 .eus-steps > li[data-state="done"] { color: color-mix(in srgb, var(--light-ink) 75%, transparent); }
-.eus-steps > li[data-state="done"]::before { content: '✓'; }
+.eus-steps > li[data-state="done"]::before { content: none; }
+.eus-ic { width: var(--ic-mark); height: var(--ic-mark); flex: none; }
 .eus-cap { flex: none; margin: 0; font: 400 var(--endo-caption)/1.4 var(--font-ui); color: var(--endo-ink-3); }
 
 /* ── A slide's data card (ScopeView fill, docs/approved/scope-card.md): three fixed rows on every scope slide, so the card is one size: the grade (left) and the red signs (right),

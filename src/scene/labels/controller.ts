@@ -10,6 +10,7 @@
 import { anyMoving } from '../any-moving.ts';
 import { Vector3 } from 'three';
 import { FADE, labelOpacity } from './alpha.ts';
+import { boxKey } from './claim-store.ts';
 import { COMPACT_W, ZOOM_IN, ZOOM_OUT, extraRoom, flaggedStations, freeSet, keepExtras, type LabelLevel } from './free-set.ts';
 import { NO_EXTRAS, reservedDelta, reservedNumber, type Extras } from './readings.ts';
 import { LabelFader, smootherstep, lookKey, type Want } from './fade.ts';
@@ -553,9 +554,8 @@ export class LabelController {
     } else this.extrasKept = [];
     const next = new Map<string, Meta>();
     for (const m of metas) next.set(m.id, m);
-    // the set of labelled things changed: solve again
-    let setSig = '';
-    for (const m of metas) setSig += m.id + (m.rev ? '~' : '') + ':' + m.vkey + (m.optional ? '?' : '') + ',';
+    // the set of labelled things changed: solve again (its key is built only when a rest compares it: 19 Dec review C-6, no long strings in a moving frame)
+    const setSig = (): string => { let k = ''; for (const m of metas) k += m.id + (m.rev ? '~' : '') + ':' + m.vkey + (m.optional ? '?' : '') + ','; return k; };
     // a label that is no longer asked for goes at once (it fades out where it stands); the ones that come in wait for the picture to be still
     for (const id of this.wants.keys()) if (id !== 'key' && !next.has(id)) { this.wants.delete(id); this.dirty = true; }
     // The key belongs to the slide that shows it: when the slide has none (state.key null) it is no longer asked for and eases out where it stands, with the slide's own fade. It was the one
@@ -610,7 +610,9 @@ export class LabelController {
     const here = d.anatomy ? d.anatomy() : true;
     const cathNow = here ? this.state.cath : null, procNow = here ? this.state.proc : null;
     const cathSig = (here ? '' : 'away|') + (this.state.cath || this.state.proc ? `${this.state.proc?.sig ?? ''}|${this.cGot}|${this.cTipPx ? Math.round(this.cTipPx[0]) + ',' + Math.round(this.cTipPx[1]) : '-'}|${this.cAheadPx ? Math.round(this.cAheadPx[0]) + ',' + Math.round(this.cAheadPx[1]) : '-'}` : '');
-    const sig = cathSig + '|' + shapeOf(this.cathText()) + '|' + (keyBox ? boxKey(keyBox) : '-') + '|' + setSig + '|' + boxKey(view) + '|' + blockers.map(boxKey).join(';') + '|' + (d.leads?.() ?? []).map((l) => l.map(Math.round).join(',')).join(';') + '|' + [...this.state.named].sort().join(',') + [...this.state.shown].sort().join(',') + this.state.cath + (this.state.proc?.sig ?? '');
+    const sigNow = (): string => cathSig + '|' + shapeOf(this.cathText()) + '|' + (keyBox ? boxKey(keyBox) : '-') + '|' + setSig() + '|' + boxKey(view) + '|' + blockers.map(boxKey).join(';')
+      + '|' + (d.leads?.() ?? []).map((l) => l.map(Math.round).join(',')).join(';')
+      + '|' + [...this.state.named].sort().join(',') + [...this.state.shown].sort().join(',') + this.state.cath + (this.state.proc?.sig ?? '');
     // A new card (or a new view or card box) comes in while the points slide (a tilt, a follow, the scope bending), which never rests: the reading cards ride their points (`show.ride`), so they are placed
     // now, without the names, which keep waiting for the picture to be still. Without this a card that came while anything slid waited for ever and never appeared (EUS-PPG's PV and HV, 21 Nov).
     // No reading cards are wanted (the slide went, the run ended, the view left the body): they ease out NOW. Waiting for a rest to say so left the old ones wanted
@@ -624,6 +626,7 @@ export class LabelController {
         this.show.solve({ vp: d.vp(), cath: cathNow, measure: d.measure, band: this.cathBand(view), blockers, bands: cathNow || procNow ? vesselBands((p, o) => d.project(p, o), d.drawn) : [], tip: this.cTipPx, ahead: this.cAheadPx, got: this.cGot, text: this.cathText(), ...(procNow ? { kinds: procNow.kinds, kickers: procNow.kickers, tones: procNow.tones, ...(procNow.mid ? { mid: true } : {}) } : {}) });
       }
     }
+    const sig = !hold && resting ? sigNow() : this.sig;
     if (!hold && resting && (this.dirty || sig !== this.sig || (this.settleSolve && now - this.lastDrift >= FOLLOW_MS))) {
       // (Plan 27b) A label keeps the spot it stands at while the picture is still moving, as long as that spot is legal; the free re-solve is made once it has come to rest, with the tuned STAY.
       const still = now - this.lastDrift >= FOLLOW_MS;
@@ -632,11 +635,8 @@ export class LabelController {
       // the catheter's cards stand first (cath.ts: the 2D app's own placing, clear of the cards and the key); the stations keep clear of them
       this.show.solve({ vp: d.vp(), cath: cathNow, measure: d.measure, band: this.cathBand(view), blockers, bands: cathNow || procNow ? vesselBands((p, o) => d.project(p, o), d.drawn) : [], tip: this.cTipPx, ahead: this.cAheadPx, got: this.cGot, text: this.cathText(), ...(procNow ? { kinds: procNow.kinds, kickers: procNow.kickers, tones: procNow.tones, ...(procNow.mid ? { mid: true } : {}) } : {}) });
       // (a placement is a job: it runs on in the next frames when it does not fit this frame's share (deps.solveBudgetMs); a newer one replaces one still running)
-      // (the probe's footprint is a room the names' boxes keep out of, and a wall for a leader only from a dot outside it: its gate stands on the very vessel it samples, so that vessel's
-      // name reaches in, as
-      //  a ring's names do (solver `encircled`). As a plain wall it left the sampled vessel's dot with no leader out and no box beside it, and the name was dropped: no "Left portal vein" on
-      // the iPhone,
-      //  TIPS Doppler 8, capture 94f3447 item 8)
+      // (the probe's footprint is a room the names keep out of but a sampled vessel's name reaches into, as a ring's do (solver `encircled`);
+      //  as a plain wall it dropped "Left portal vein" on the iPhone, TIPS Doppler 8, capture 94f3447 item 8)
       this.solveJob = new SolveJob(this.solveSteps(metas, view, [...blockers.filter((b) => !claims.includes(b)), ...this.show.boxes], still ? STAY : Infinity, keyBox, claims));
     }
     if (this.solveJob) {
@@ -903,7 +903,6 @@ export class LabelController {
   cathCards(): Box[] { return this.show.cards; }
 }
 
-const boxKey = (b: Box) => `${Math.round(b.x0)},${Math.round(b.y0)},${Math.round(b.x1)},${Math.round(b.y1)}`;
 
 /** The vessel's half width on the canvas at its middle: its drawn radius times the pixels one scene unit covers there. */
 function vesselHalfWidthPx(s: Station, d: LabelDeps, a: Vector3, b: Vector3): number {

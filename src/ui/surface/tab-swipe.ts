@@ -70,7 +70,7 @@ export function attachTabSwipe<T>(el: HTMLElement, api: TabSwipeApi<T>): () => v
   let easing: { el: HTMLElement; from: number; to: number; t0: number; f: (k: number) => number } | null = null;
   let runs: Glide[] = [];
   // (Where a pane still easing from the last swipe is drawn, worked out from that ease rather than read back from the page.)
-  const shiftX = (p: HTMLElement) => { const e = easing; if (!e || e.el !== p) return 0; const k = Math.min(1, (clock.now() - e.t0) / D_SMALL); return e.from + (e.to - e.from) * e.f(k); };
+  const shiftX = (p: HTMLElement) => { const e = easing; if (!e || e.el !== p) return 0; const k = Math.min(1, (clock.motionAt() - e.t0) / D_SMALL); return e.from + (e.to - e.from) * e.f(k); };
 
   const onStart = (e: TouchEvent) => {
     // (A second swipe before the first has settled finishes the first once it moves, not on the touch: a tap leaves the panes easing.)
@@ -141,7 +141,7 @@ export function attachTabSwipe<T>(el: HTMLElement, api: TabSwipeApi<T>): () => v
     if (finished < (nb ? 2 : 1)) {
       settle = () => { for (const r of runs) r.stop(); done(); };
       resting = go ? nb : cur;
-      easing = { el: resting!, from: go ? fromN : s.dx, to: 0, t0: clock.now(), f };
+      easing = { el: resting!, from: go ? fromN : s.dx, to: 0, t0: clock.motionAt(), f };
     }
   }
   // (A touch that never became a drag, a tap: what the touch placed goes, as the finger lifts.)

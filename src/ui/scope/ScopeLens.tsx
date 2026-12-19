@@ -24,6 +24,7 @@ import '../../scene/labels/labels.css';
 import { fieldOf } from './scope-field.ts';
 import { D_SMALL } from '../motion.ts';
 import { tapOutside, scopeLens, LENS_OWN, TAP_SETTLE_MS, cardZoomUp, tapShuts } from './scope-tap.ts';
+import { Control } from '../surface/Button.tsx';
 
 const ScopeView = lazyRetry(() => import('../tests/endo/EndoPane.tsx').then((m) => ({ default: m.ScopeView })));
 /** How long the camera must hold still before the cone is laid again and the lens is looked at once more, ms (a settle wait, not a move). */
@@ -261,7 +262,7 @@ export function ScopeLens() {
           ); })()}   {/* (inside the inset's own foot, never under it: the caption sat past the lens where the teaching card covered it, Resuscitating an acute variceal bleed 8) */}
         </div>
       )}
-      <button ref={hit} type="button" className="pz-lens-hit" hidden aria-label="Open the endoscopic view of the esophagus" onClick={() => (L.open ? close() : open())} />
+      <Control ref={hit} type="button" className="pz-lens-hit" hidden aria-label="Open the endoscopic view of the esophagus" onClick={() => (L.open ? close() : open())} />
     </>
   );
 }

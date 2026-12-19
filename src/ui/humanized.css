@@ -1,93 +1,10 @@
 @layer humanized {
-/* Humanized design (docs/HUMANIZED-DESIGN.md, section 0): NEVER a pill with a dot, a status chip or a badge. A state is plain words in its colour; a choice is
-   words told by weight, never underlined (surface/Choice.tsx); a value in a sentence is bold words. This is where the 2D stylesheets' pills (src/ui/styles) are taken
-   off. Only the paint goes (fill, outline, shadow, rounding); each rule keeps the 2D rule's own spacing, so no line, row or card changes size or re-wraps.
-   The paint a rule here takes off (fill, shadow, rounding, backdrop blur, border) goes by this file's LAYER, not by `!important` or `html:root`: `humanized` comes after `components` in the cascade's order
-   (styles/tokens.css), so a retired class wins over every 2D or 3D component rule, however many ids a copied 2D `:is(… #viewSeg …)` list weighs (that is how the Protein legend got its black bar back).
-   A rule of a component that restates one of these (the Doppler card's inks, the narrow tab row's numeral) lives here, after the rule it narrows: it must not sit in a lower layer, where it would lose.
-   Everything that changes colour or an underline eases on the app's one small duration (nothing steps). A choice is never underlined (it is told by weight, surface/Choice.tsx). tests/no-dot-pills.test.ts fails when a pill, chip, badge or dot comes back. */
+/* What is left of the 2D un-pill sheet (19 Dec 2026, review R4): the banned pills, chips and badges are deleted at their source in src/ui/styles and the sheets beside them, so nothing is taken off here any more.
+   These are the number-ink and no-halo rules of the slide's data card. They live in the humanized layer, which comes after `components` (styles/tokens.css), so they win over every component rule by the layer. tests/no-dot-pills.test.ts fails when a pill, chip, badge or dot comes back. */
 
-/* ── values and names inside a slide's words (2D .pz-val, .pz-dz, .pz-lens-t, .pz-site): bold words in their colour ── */
-/* A value in a sentence is bold words in their colour and carries no underline (owner's ban on underlined words; review DES-05, 16 Dec 2026). The figure's highlight of a word (.pz-hi) is told by weight, as a choice is
-   (HUMANIZED-DESIGN.md, section 3): a hair of stroke in the word's own colour thickens its letters without moving a letter's advance, so the line never re-wraps and no number shifts. */
-.pz-val { background: none; box-shadow: none; border-radius: 0; padding-inline: 0; margin-inline: 0; -webkit-text-stroke: 0 currentColor; transition: color var(--d-small) var(--ease), -webkit-text-stroke-width var(--d-small) var(--ease); }
-.pz-val.tone { transition: color var(--d-small) var(--ease), -webkit-text-stroke-width var(--d-small) var(--ease); }
-/* a cut-off ({>=10 mmHg}) was an outline, this patient a fill: now the patient is bold and the cut-off is the lighter weight, no rule under it */
-.pz-val.cut { background: none; box-shadow: none; font-weight: 500; }
-.app.pz-hi .pz-val { background: none; box-shadow: none; -webkit-text-stroke-width: .035em; }
-.app.pz-hi .pz-val.tone { box-shadow: none; }
-.pz-term.pz-lens-t { display: inline; padding: 0; margin: 0; border-radius: 0; background: none; box-shadow: none; }
-.app.pz-hi .pz-term.pz-lens-t { box-shadow: none; }
-.pz-dz { padding-inline: 0; margin-inline: 0; border-radius: 0; background: none; box-shadow: none; }
-.pz-site { padding-inline: 0; border-radius: 0; background: none; }
-
-/* ── the ladders card's rate tags (.pz-gpill): the words and number in their rate's colour ── */
-.pz-gpill { padding-inline: 0; border: 0; border-radius: 0; background: none; }
-
-/* ── the patient preview's facts in the menu (.hp-chip: HVPG, PPG, PV, Hepatofugal) ── */
-.hp-chip, .hp-chip.high, .hp-chip.rev { padding-inline: 0; border-radius: 0; background: none; }
-
-/* ── "Showing …" over a compared figure (.cmp-badge): the words with the labels' halo, not a dark tab ── */
-.cmp-badge { padding-inline: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); -webkit-text-stroke: 4px var(--label-halo); paint-order: stroke fill; stroke-linejoin: round; }
-
-/* ── the lesion list's tags in the findings tool (.fr-pill, .fr-pillnote): words; a ruled-out lesion is struck through, a leading one is bold ── */
-.fr-pill { padding-inline: 0; margin-inline-end: 8px; border: 0; border-radius: 0; overflow: visible; }
-.fr-pill::before { display: none; }
-.fr-pill[data-s="best"], .fr-pill[data-s="tie"] { font-weight: 600; }
-.fr-pill::after { left: 0; right: 0; }
-
-/* ── criteria rows: no hollow or filled circle before a rule (2D app-11 .pzc-c::before); the row that fits the case is bold, and an ordered list keeps its numerals ── */
-.pz-crit:not(.has-cut):not(.ordered) .pzc-row:not(.pzc-hrow) .pzc-c::before { content: none; }
-/* a "none" in a table cell (.pz-nm was a hollow ring): "N/A" (capitals, owner 17 Dec; src/shared/na.ts), never the dash, which is the level dash of a reading within normal (owner, 3 Dec: the legend's two dashes read alike) */
-.pz-nm { width: auto; height: auto; border: 0; border-radius: 0; vertical-align: baseline; color: var(--text-3); font-size: .85em; font-weight: 600; }
+/* a "none" in a table cell was a hollow ring (.pz-nm): "N/A" (capitals, owner 17 Dec; src/shared/na.ts), never the dash, which is the level dash of a reading within normal (owner, 3 Dec) */
+.pz-nm { display: inline-block; box-sizing: border-box; color: var(--text-3); font-size: .85em; font-weight: 600; }
 .pz-nm::before { content: "N/A"; }
-/* the key's numbered ring (.pzk-n): the numeral alone */
-
-/* ── numbered step circles (.ms-dot of the HVPG steps, the instrument tabs' order badge): the numeral in the accent's ink at 600 (700 is the step marker's alone, docs/approved/type.md) ── */
-.ms-dot { width: auto; height: auto; border: 0; border-radius: 0; display: inline; font-size: inherit; }
-/* a figure's step marker in the words ({#1}; Mohammad, 23 Nov, option 4 of the step-disc mocks): the numeral alone, bold, in the text colour, on the words' baseline, no disc. docs/approved/step-markers.md */
-.pz-step { display: inline; min-width: 0; height: auto; padding: 0 .08em; margin-block: 0; border-radius: 0; background: none; color: var(--text); font-size: max(12px, .9em); font-weight: 700; font-variant-numeric: proportional-nums lining-nums; }
-/* (a step marker beside a stop reads "1," not "1 ,": the numeral's own width is the digit's, not the tabular cell the words' numbers use (a "1" is a narrow glyph in a wide cell, about 4 px of blank before the comma), and the disc's margin and padding at its end are gone with the disc. Capture f23a4c59, Circulation 3.) */
-.pz-stop > .pz-step, .pz-stop .pz-step { margin-inline-end: 0; padding-inline-end: 0; }
-.ms-fill { display: none; }
-.ms-dot b { color: var(--text-3); font-variant-numeric: tabular-nums; transition: color var(--d-small) var(--ease); }
-.mon-steps li:is([data-state="now"], [data-state="done"]) .ms-dot b { color: var(--text); }
-.mon-steps li[data-state="now"] { color: var(--text); font-weight: 600; }
-.instr-tab[data-slot="1"]::after, .instr-tab[data-slot="2"]::after { width: auto; height: auto; top: -2px; right: 1px; border-radius: 0; background: none; color: var(--accent-ink); font: 600 var(--t-cap)/1 var(--ui); font-variant-numeric: tabular-nums; }
-/* (a narrow tab row, 2D app-08: the numeral sits lower and nearer the edge and its type is the 12 px chip face, moved here from app-08-cards.css so it stays above the rule it narrows: same layer, one more class) */
-.ws-tabs.narrow .instr-tab[data-slot="1"]::after, .ws-tabs.narrow .instr-tab[data-slot="2"]::after { top: 2px; right: 3px; font: 600 12px/16px var(--font-ui); }
-
-
-/* ═══ Plan 39: the pills the name-based test could not see (Audit 5, finding 3). Counts are a number, tags are their word in its tone, choices are plain words, notes are a rounded glass box. ═══ */
-
-/* ── counts (History in the play bar and the top bar, Changes in Treat): just the number beside its word, in the quiet ink; no fill, no ring ── */
-.section > summary .count, .section > summary .fd-count { background: none; border-radius: 0; box-shadow: none; color: var(--text-2); font-variant-numeric: tabular-nums; transition: color var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
-.section > summary .count, .section > summary .fd-count { padding: 0; }
-/* the dock's count sat as a badge on the clock's corner: the number alone there, in the text colour with the labels' halo so it reads over the icon */
-
-/* ── tags: the word itself in its tone, weight 600 (as .hp-chip) ── */
-.pzc-hint { background: none; border-radius: 0; box-shadow: none; padding-inline: 0; color: var(--accent-ink, var(--accent)); font-weight: 600; }
-/* a value the table does not have: an em-space, then "missing" in the faint ink */
-/* the tile whose value the figure is showing: its rating word in bold in its tone (it was a filled capsule) */
-.app.pz-hi .pzt-r { background: none; border-radius: 0; box-shadow: none; padding-inline: 0; color: var(--text); font-weight: 600; }
-.app.pz-hi .pz-tile .pzt-r[data-rate="hi"] { background: none; color: var(--danger-ink); }
-.app.pz-hi .pz-tile .pzt-r[data-rate="mid"] { background: none; color: var(--text); font-weight: 600; }
-.app.pz-hi .pz-tile .pzt-r:is([data-rate="ok"], [data-rate="lo"]) { background: none; color: var(--text-3); font-weight: 400; }
-
-/* ── choices: plain words, the chosen one --text at 600, the others --text-2 at 500; the change eases (colour, and weight where the font allows); no fill, ring or underline; the hit area stays 44 px ── */
-.cmp-seg { padding: 0; border-radius: 0; background: none; gap: 4px; }
-.cmp-seg button, .cmp-seg button[aria-pressed="true"] { position: relative; background: none; border-radius: 0; box-shadow: none; color: var(--text-2); font-weight: 500; transition: color var(--d-small) var(--ease-arrive), font-weight var(--d-small) var(--ease-arrive); }
-.cmp-seg button[aria-pressed="true"] { color: var(--text); font-weight: 600; }
-/* the Compare banner's "Table" button, an action: words in the accent */
-.cmp-table-btn { background: none; border: 0; border-radius: 0; box-shadow: none; padding-inline: 6px; position: relative; color: var(--accent-ink, var(--accent)); }
-
-/* ── the findings tool's marks and choices (.fr-mark, .fr-rc): words ── */
-.fr-rc { border: 0; border-radius: 0; background: none; padding-inline: 0; }
-
-/* ── notes (the toasts' spec, f99c7155): a rounded glass box, the card radius, centred text; no 999px pill ── */
-.cmp-banner, .sh-waitcue, .sh-glnote { border-radius: var(--r-card); text-align: center; justify-content: center; }
-.sh-waitcue { background: var(--glass-tint); box-shadow: var(--glass-shadow); }   /* (the glass's fill without its blur: nothing blurs over the moving figure) */
-.sh-glnote { box-shadow: var(--glass-shadow); }
 
 /* ── one colour per number (owner, 27 Nov 2026, L13): a number on the data card, in a tile or its header, wears its series colour (--vc, set from text/series-tone.ts), the one its chart, its words and the figure's label wear.
    Its rating is told by the rating's word and the bar, not by the number's colour. A reading with no series colour (no data-series) keeps its rating's ink. ── */

@@ -12,7 +12,7 @@ import { flushSync } from 'react-dom';
 import { attachTabSwipe } from '../surface/tab-swipe.ts';
 import { readMetric } from '../layout-snap.ts';
 import { I } from '../shell/icons.tsx';
-import { Button } from '../surface/Button.tsx';
+import { Button, Control } from '../surface/Button.tsx';
 import { useUi } from '../ui-store.ts';
 import { useSurfaceMode } from '../surface/mode.ts';
 import { usePanelSheet } from '../surface/use-sheet.ts';
@@ -75,9 +75,9 @@ function Row({ a, undo }: { a: Active; undo: boolean }) {
   if (go) {
     return (
       <div className="chg about" role="listitem">
-        <button type="button" className="chg-go" title={L.showIt} aria-label={`${a.label}: ${L.showIt.toLowerCase()}`} onClick={() => selectStructure(go)}>
+        <Control className="chg-go" title={L.showIt} aria-label={`${a.label}: ${L.showIt.toLowerCase()}`} onClick={() => selectStructure(go)}>
           <span className="chg-n">{name}</span>{value && <span className="chg-v">{value}</span>}<I n="chev-right" className="chg-ch" />
-        </button>
+        </Control>
         {note}
       </div>
     );
@@ -112,9 +112,9 @@ export function ChangesBody({ about, mine }: { about: Active[]; mine: Active[] }
 
 function Chip({ id, label, note, on }: { id: string; label: string; note: string; on: boolean }) {
   return (
-    <button type="button" className="order-chip" aria-pressed={on} title={note} onClick={() => pressChip(id)}>
+    <Control className="order-chip" aria-pressed={on} title={note} onClick={() => pressChip(id)}>
       <span className="oc-t" data-t={label}>{label}</span><span className="oc-dot"><I n="check" /></span>
-    </button>
+    </Control>
   );
 }
 
@@ -123,10 +123,10 @@ function Fluid({ id, label, sub }: { id: string; label: string; sub: string }) {
   const t = useRef<TimerId | undefined>(undefined);
   useEffect(() => () => clock.cancel(t.current), []);
   return (
-    <button type="button" className="order-btn fluid-btn" data-given={given ? '' : undefined} title={`${label}: ${sub}`}
+    <Control className="order-btn fluid-btn" data-given={given ? '' : undefined} title={`${label}: ${sub}`}
       onClick={() => { giveFluid(appEnv, id); setGiven(true); clock.cancel(t.current); t.current = clock.after(() => setGiven(false), DONE_MARK_MS); }}>
       <span className="ob-t">{label}<small>{sub}</small></span>
-    </button>
+    </Control>
   );
 }
 
@@ -302,23 +302,24 @@ export function TreatCard() {
             {paneOf('procs', 'order-grid', procedures().map((x) => {
               const on = !!x.placed?.(p);
               return (
-                <button key={x.id} type="button" className="order-btn" data-audit-select="" data-on={on ? '' : undefined} title={`${x.long}: ${x.sub}`} aria-label={on ? `${x.long}, in place` : x.long} onClick={() => x.run(appEnv)}>
+                <Control key={x.id} type="button" className="order-btn" data-audit-select="" data-on={on ? '' : undefined}
+                  title={`${x.long}: ${x.sub}`} aria-label={on ? `${x.long}, in place` : x.long} onClick={() => x.run(appEnv)}>
                   <I n={x.icon} className="ac-ic" /><span className="ob-t">{x.label}</span>
                   <Fade on={on} className="ob-on" aria-hidden="true"><I n="check" /></Fade>
-                </button>
+                </Control>
               );
             }))}
           </div>
           {phone ? (
-            <button ref={rowRef} type="button" className="tcp-row" aria-haspopup={OPENER_POPUP} onClick={openPage}>
+            <Control ref={rowRef} type="button" className="tcp-row" aria-haspopup={OPENER_POPUP} onClick={openPage}>
               <span className="tcp-t">{L.changes}</span><span className="tcp-n">{mine.length || ''}</span><I n="chev-right" />
-            </button>
+            </Control>
           ) : sections}
         </div>
         {phone && mounted && (
           <div ref={pageRef} className="tc-page" role="group" aria-label={L.changes} style={{ top }}>
             <div className="tcp-head">
-              <button type="button" className="tcp-back" onClick={closePage}><I n="chev-left" />{L.treat}</button>
+              <Control className="tcp-back" onClick={closePage}><I n="chev-left" />{L.treat}</Control>
               <span className="tcp-title">{L.changes}</span>
             </div>
             <div className="tcp-body">{sections}</div>

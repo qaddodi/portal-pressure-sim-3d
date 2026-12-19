@@ -9,7 +9,7 @@ import { clock, DOM } from '../../clock/frame.ts';
 import { easeArrive, linear } from '../../clock/tween.ts';
 import { Ease } from '../../clock/ease.ts';
 import { I, Icon } from '../shell/icons.tsx';
-import { Button } from '../surface/Button.tsx';
+import { Button, Control } from '../surface/Button.tsx';
 import { useCase } from './store.ts';
 import { continueCase, goStop, leaveCase, nextStop, pauseCase, resumeCase } from './run.ts';
 import { caseAxis, caseStripScene, railY, stopAtFrac, CASE_STRIP } from './strip.ts';
@@ -124,11 +124,11 @@ export function CaseBar({ cv, thumb, exploring, on }: { cv: CaseView | null; thu
   const play = () => { if (travel) { if (s.paused) resumeCase(); else pauseCase(); } else continueCase(); };
   const ctl = (
     <div className="cb-ctl">
-      <button type="button" className="cb-ib" aria-label={CASE.prev} title={CASE.prev} disabled={!travel && s.at === 0} onClick={prev}><Icon n="skip-back" /></button>
-      <button type="button" className="cb-ib cb-play" aria-label={running ? CASE.pause : CASE.play} title={running ? CASE.pause : CASE.play} disabled={!travel && last} onClick={play}>
+      <Control className="cb-ib" aria-label={CASE.prev} title={CASE.prev} disabled={!travel && s.at === 0} onClick={prev}><Icon n="skip-back" /></Control>
+      <Control className="cb-ib cb-play" aria-label={running ? CASE.pause : CASE.play} title={running ? CASE.pause : CASE.play} disabled={!travel && last} onClick={play}>
         <I n={running ? 'pause' : 'play'} />
-      </button>
-      <button type="button" className="cb-ib" aria-label={CASE.next} title={CASE.next} disabled={!travel && last} onClick={() => nextStop()}><Icon n="skip-next" /></button>
+      </Control>
+      <Control className="cb-ib" aria-label={CASE.next} title={CASE.next} disabled={!travel && last} onClick={() => nextStop()}><Icon n="skip-next" /></Control>
     </div>
   );
   const when = <div className="cb-when" aria-live="off"><b>{words.day}</b><small>{words.small}</small></div>;
