@@ -79,7 +79,7 @@ const DECK_DATA: CopiedDeck = {
    "caseQ": "They eat the same diet. Which kidney is holding on to sodium?",
    "kicker": "Two kidneys",
    "site": "sin",
-   "title": "Sodium retention follows the sinusoids, not the portal vein",
+   "title": "The man with schistosomiasis",
    "line": "With his diuretics held, the man with cirrhosis has a portal vein pressure of {pv}, a urine sodium of only {una} and a renin of {renin}. The other " +
     "button shows the man with schistosomiasis.",
    "notes": "Schistosomiasis blocks the flow in the portal venules, upstream of the sinusoids, so his portal vein pressure is high while the pressure inside his " +
@@ -121,7 +121,7 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "The dogs",
    "site": "sin",
-   "title": "Dogs whose cirrhotic liver could drain did not retain sodium",
+   "title": "Two groups of dogs",
    "line": "Dogs with the same cirrhosis kept their sodium balance while a side-to-side shunt kept the pressure inside the liver normal. The two whose shunt " +
     "closed retained sodium and formed ascites.",
    "notes": "Earlier work had shown that dogs with the same cirrhosis and an end-to-side shunt, which lowers the portal vein pressure but leaves the liver's "
@@ -166,7 +166,7 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "The patients",
    "site": "sin",
-   "title": "Occluding a TIPS cut the blood flow to the kidney by almost half",
+   "title": "Occluding the TIPS",
    "line": "As the shunt was occluded the portal pressure rose and renal blood flow fell by almost half, while the blood pressure, the right atrial pressure and the hormones measured did not change.",
    "notes": "Jalan and colleagues proposed a hepatorenal reflex to explain the fall in renal blood flow: a signal from the liver to the renal circulation, because "
      + "nothing they measured in the systemic circulation accounted for it. "
@@ -283,7 +283,7 @@ const DECK_DATA: CopiedDeck = {
    "delta": "pressure",
    "kicker": "Tense ascites",
    "site": "sin",
-   "title": "Off diuretics, sodium balances only once ascites has formed",
+   "title": "Off diuretics, ascites full",
    "line": "Later he stops his diuretics. Four months on, {asc} of ascites has accumulated and the IAP has risen from {iap@pressure} to {iap}, with his MAP at {map}. His urine sodium, " +
     "{una@two} the day after he stopped, is back to {una}.",
    "notes": "The IAP rises with the volume of ascites, and more steeply once the ascites is tense. The MAP falls only slightly, so the APP falls mostly by the rise " +

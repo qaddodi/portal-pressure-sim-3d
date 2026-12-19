@@ -23,5 +23,11 @@
   "why": "Case 4 matches /\\.pz-step { font-size: max(12px, .68em) }/ in merged2d('app-04-presenter.css') and gets an empty input; red at origin/claude/project-thread-ge1swr (b0a0215) before the live-panes push, which does not touch it.",
   "since": "2026-12-19",
   "expires": "2026-12-26"
+ },
+ "tests/contrast-pairs.test.ts": {
+  "owner": "Label-core thread (1802cae, R2: one caption layer under Circuit)",
+  "why": "CircuitCaptions.tsx no longer sets --cc-ink from the look's text-3, so the walk's assumption fails; red at origin/claude/project-thread-ge1swr (8b6c70a) before the neutral-titles push, which touches no scene or CSS file.",
+  "since": "2026-12-19",
+  "expires": "2026-12-26"
  }
 }

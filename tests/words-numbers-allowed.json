@@ -42,7 +42,6 @@
  "stiffness/path | ask[0] | 48 kPa": "other",
  "stiffness/heart | ask[0] | 32 kPa": "other",
  "stiffness/reliable | ask[0] | 22 kPa": "other",
- "varices/burst | title | 12 mmHg": "guideline",
  "tips-doppler/relation | ask[0] | 25 cm/s": "other",
  "variceal-bleed/before | vignette | 2.8 g/dL": "asked",
  "variceal-bleed/minutes | ask[0] | 13.5 g/dL": "other",

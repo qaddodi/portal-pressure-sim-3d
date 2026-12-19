@@ -558,7 +558,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "site": "sin",
-   "title": "A wider stent lowers the PSG and diverts more portal blood",
+   "title": "Stent width and the PSG",
    "line": "At 8 mm the portosystemic gradient (PSG) is {ppg}, under its target ({fact:psg.target|pill}), and liver blood flow is {liver} of normal.",
    "notes": "Each point is the same patient with a stent of that diameter: the PSG falls as the diameter increases, and more portal blood bypasses the liver while the artery keeps liver blood flow about level. "
     + "Baveno VIII advises the smallest diameter that works, to limit overshunting (HE, heart failure). "

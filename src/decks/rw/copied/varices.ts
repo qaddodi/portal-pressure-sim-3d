@@ -345,7 +345,7 @@ const VARICES_DATA: CopiedDeck = {
    ],
    "kicker": "Varices",
    "site": "sin",
-   "title": "Bleeding risk rises steeply from an HVPG of about 12 mmHg",
+   "title": "Bleeding risk and the HVPG",
    "eq": [
     "<mi>σ</mi><mo>=</mo><mfrac><mrow><mi>P</mi><mo>⋅</mo><mi>r</mi></mrow><mrow><mi>w</mi></mrow></mfrac>",
     "Laplace: σ wall stress · P transmural pressure · r radius · w wall thickness"
@@ -498,7 +498,7 @@ const VARICES_DATA: CopiedDeck = {
    "delta": "collat",
    "kicker": "Varices",
    "site": "sin",
-   "title": "Carvedilol at CSPH prevents decompensation, not only bleeds",
+   "title": "A man with CSPH and small varices",
    "line": "An NSBB treats CSPH itself, preventing decompensation, not only large varices. Carvedilol lowers the HVPG to {hvpg}; a response is {fact:nsbb.response}.",
    "notes": "Treating CSPH with an NSBB is the largest change in practice of the last decade. In PREDESCI, patients with compensated cirrhosis and CSPH (HVPG "
      + "{fact:csph.hvpg}) but no high-risk varices were given propranolol or carvedilol, or placebo: the beta-blocker lowered decompensation or death, mostly "
@@ -610,7 +610,7 @@ const VARICES_DATA: CopiedDeck = {
    ],
    "kicker": "Right heart failure (Rt HF)",
    "site": "cardiac",
-   "title": "Varices are rare in heart failure: no portal pressure gradient",
+   "title": "Varices in heart failure",
    "vignette": "A 73-year-old man with severe TR has ascites, leg edema and an elevated JVP. Screening EGD shows no varices.",
    "caseQ": "His congested liver raises the portal pressure. Why are there no varices?",
    "line": "Collaterals need a portal pressure gradient, and in heart failure portal and systemic venous pressures are both high, so the PPG is {ppg} and varices are rare.",
