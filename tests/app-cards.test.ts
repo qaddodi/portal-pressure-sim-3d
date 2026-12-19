@@ -20,10 +20,10 @@ test('the brand mark has its bitmap (2D index.html style): without it the top ba
   assert.ok(readFileSync(new URL('../src/ui/brand/icons/mark.png', import.meta.url)).length > 1000, 'the bitmap is there');
 });
 
-test('Treat is `hidden` while closed, as in 2D (its stylesheet puts the phone view pill away only while #treatCard is not hidden), and stays displayed so it can fade', () => {
+test('Treat is `hidden` while closed, as in 2D, and stays displayed so it can fade; the phone view pill steps aside on the .treat-up mark Shell writes (19 Dec: the old :has() restyled the app on every fade)', () => {
   assert.match(read('src/ui/treat/TreatCard.tsx'), /id="treatCard" hidden=\{!open\}/);
   assert.match(read('src/ui/treat/treat.css'), /\.sh-root #treatCard\.treat-card\[hidden\]\s*\{\s*display:\s*block !important/);
-  assert.match(read('src/ui/styles/app-10-thumb-dock.css'), /:has\(#treatCard:not\(\[hidden\]\)\)/);   // (the 2D rule this answers)
+  assert.match(read('src/ui/styles/app-10-thumb-dock.css'), /\.app\.thumb\.treat-up \.vdock:not\(\.mini\) > \.nb-views/);
 });
 
 test('the Show tab is never disabled: 2D dims no tab, and Anatomy and Circuit have Show content (Fit to screen, Turn upright, the Show rows)', () => {

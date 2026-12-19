@@ -999,7 +999,16 @@ export function cssProblems(text) {
  *  (`html.thumb-ui:has(.sh-toast) .stage-credit`). The browser then asks the page's root a question after every change anywhere under it, and the whole page restyles (the audit measured 97 to 143 ms a time
  *  on SwiftShader, 4 to 12 times a slide). Mark the element that matters (a class or a data attribute its component writes) and select on that. Every compound of each selector in a rule's list is looked at
  *  (a `:has()` written inside `:where()` or `:is()` on the root counts too). Returns [{ line, message }]. */
-export function rootHasHits(text) {
+export const rootHasHits = (text) => hasAnchoredHits(text, (c) => /^(html|body)(?![\w-])/.test(c) || /(^|[^\w-]):root(?![\w-])/.test(c),
+  (t) => `root-has: \`${t.slice(0, 80)}\` asks the page's root a question after every change under it, and the whole page restyles (mark the element and select on the mark: audit-to-app item 1, 13 Dec 2026)`);
+/** Rule `wide-has` (stylesheets, fails on touched lines only: scripts/lint.mjs; 19 Dec 2026): the same question asked of a container that holds a whole layer (#app/.app, .sh-root, .deck-ui). The motion review measured
+ *  `.app.thumb:has(#treatCard:not([hidden]))` restyling 16,000 elements over one typed search, 3,800 without it: every fade anywhere asked it. Returns [{ line, message }]. */
+export const WIDE_HAS = /^(#app|\.app|\.sh-root|\.deck-ui)(?![\w-])/;
+/** Also a :has() that asks about a fade (`[data-fade]`, or `:not([hidden])`, which scripts/fade-hidden.mjs turns into one): every fade in the page asks it (the stain pill's alone, 2,800). */
+export const FADE_IN_HAS = /:has\([^{]*(\[data-fade|:not\(\[hidden\]\))/;
+export const wideHasHits = (text) => hasAnchoredHits(text, (c, raw) => WIDE_HAS.test(c) || FADE_IN_HAS.test(raw),
+  (t) => `wide-has: \`${t.slice(0, 80)}\` asks a whole layer, or every fade, a :has() question after each change (mark the element and select on the mark, as .treat-up)`);
+function hasAnchoredHits(text, anchored, message) {
   const out = [], bare = text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
   const flat = (s) => { let t = s, p; do { p = t; t = t.replace(/\([^()]*\)/g, ''); } while (t !== p); return t; };
   for (const m of bare.matchAll(/([^{};]+)\{/g)) {
@@ -1013,8 +1022,7 @@ export function rootHasHits(text) {
       const t = sel.trim();
       for (let i = 0; i < t.length; i++) { const ch = t[i]; if (ch === '(' || ch === '[') d++; else if (ch === ')' || ch === ']') d--; else if (d === 0 && /[\s>+~]/.test(ch)) { compounds.push(t.slice(from, i)); from = i + 1; } }
       compounds.push(t.slice(from));
-      const at = compounds.find((c) => c.includes(':has(') && (/^(html|body)(?![\w-])/.test(flat(c)) || /(^|[^\w-]):root(?![\w-])/.test(flat(c))));
-      if (at) out.push({ line: bare.slice(0, m.index + m[1].length - m[1].trimStart().length).split('\n').length, message: `root-has: \`${t.slice(0, 80)}\` asks the page's root a question after every change under it, and the whole page restyles (mark the element and select on the mark: audit-to-app item 1, 13 Dec 2026)` });
+      if (compounds.some((c) => c.includes(':has(') && anchored(flat(c), c))) out.push({ line: bare.slice(0, m.index + m[1].length - m[1].trimStart().length).split('\n').length, message: message(t) });
     }
   }
   return out;

@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, naSpellingHits } from '../scripts/lint-rules.mjs';
+import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, wideHasHits, naSpellingHits } from '../scripts/lint-rules.mjs';
 import { commentRuns, commentExcess, commentJudged } from '../scripts/comment-lines.mjs';
 import { newTestFileProblems } from '../scripts/test-growth.mjs';
 import { TEXT_RATCHETS, countText } from '../scripts/text-ratchets.mjs';
@@ -394,6 +394,14 @@ test('root-has: a :has() on html, body or :root fails, as the subject or as an a
 test('root-has: no stylesheet in src asks the page\'s root a :has() question (strict, no allowance)', () => {
   const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith('.css') ? [`${d}/${e.name}`] : []));
   for (const f of walk('src')) assert.deepEqual(rootHasHits(readFileSync(f, 'utf8')), [], f);
+});
+
+test('wide-has: a :has() on a whole layer (#app/.app, .sh-root, .deck-ui) fails; a mark on it, or the question asked of a small part, passes (19 Dec 2026)', () => {
+  const bad = ['.app.thumb:has(#treatCard:not([hidden])) .vdock { opacity: 0; }', ':root .app.thumb:has(.x) .y { top: 0; }', '.sh-root:has(.cs-own[data-open="true"]) .zoom-pill { top: 0; }',
+    '.deck-ui:has(.pz-cred) ~ .sh-root .c { top: 0; }', '#app:not(.thumb):has(.x) { top: 0; }', '.nb-stain:has(> #stainSeg[data-fade="off"]) { top: 0; }', '.t:has(.w:not([hidden])) .d { top: 0; }'];
+  for (const css of bad) assert.equal(wideHasHits(css).length, 1, css);
+  const good = ['.app.thumb.treat-up .vdock { opacity: 0; }', '.app .topbar:has(#viewSeg > .x) .y { top: 0; }', '.app-bar:has(.x) { top: 0; }', '.nb-views:has(> #stainSeg) { top: 0; }', '.nb-stain[data-off] { top: 0; }'];
+  for (const css of good) assert.deepEqual(wideHasHits(css), [], css);
 });
 
 test('text-cloud: a text-shadow on the teaching card\'s words fails; elsewhere, or none, passes (owner ruling Q13, 3 Dec)', () => {

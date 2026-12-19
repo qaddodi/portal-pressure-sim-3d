@@ -15,7 +15,7 @@ import { checkDup } from './dup-blocks.mjs';
 import { reachability, judge as judgeReach, readAllowed } from './reachability.mjs';
 import { countGreps, judgeGreps, grepExempt } from './source-grep-ratchet.mjs';
 import { ratchetCounts, judgeRatchet, RATCHET_KEYS, RATCHET_RULE, RATCHET_HINT } from './css-ratchets.mjs';
-import { legacyFile, legacyCounts, judgeLegacy, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, judgeCssShape, reducedMotionCounts, judgeReducedMotion, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, naSpellingHits, storesMade, storeTableProblems } from './lint-rules.mjs';
+import { legacyFile, legacyCounts, judgeLegacy, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, judgeCssShape, wideHasHits, reducedMotionCounts, judgeReducedMotion, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, naSpellingHits, storesMade, storeTableProblems } from './lint-rules.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const problems = [];
@@ -101,6 +101,12 @@ else problems.push('docs/store-owners.md is missing: it says which module owns e
 const allHits = lintFiles(files);
 // (the once-skipped files are judged per file against their frozen baseline; the rest against the per-rule allowances, as before)
 const hits = allHits.filter((h) => !legacyFile(h.path) || h.rule === 'parse-error');
+const wideHits = [];
+for (const f of tracked) if (f.endsWith('.css') && f.startsWith('src/')) {
+  const lines = readFileSync(join(root, f), 'utf8').split('\n');
+  const ok = (n) => [lines[n - 1], lines[n - 2]].some((l) => l != null && /lint-ok:?\s+wide-has\b/.test(l));
+  for (const p of wideHasHits(lines.join('\n'))) if (!ok(p.line)) wideHits.push({ path: f, line: p.line, message: p.message });
+}
 // The strict rules: any hit fails. The rules in TOUCHED_RULES fail only on a line this branch adds or changes, and the long-line rule likewise (no per-file count is kept).
 const { counts, over } = judge(hits.filter((h) => !TOUCHED_RULES.has(h.rule)), {});
 const mine = touchedLines(root, ['src']);
@@ -108,6 +114,8 @@ if (mine.problem) problems.push(`touched lines: ${mine.problem}`);
 if (mine.skipped) skipped.push('rules on lines you changed');
 const textOf = (p) => files.find((f) => f.path === p)?.text ?? '';
 const touchedFails = touchedHits(hits, mine.touched, textOf, isTouched);
+const wideFails = mine.touched ? wideHits.filter((h) => isTouched(mine.touched, h.path, h.line)) : [];
+for (const h of wideFails) problems.push(`${h.path}:${h.line}: ${h.message} (a line you add or change)`);
 const longAll = longLines(files);
 const longCounts = Object.fromEntries(Object.entries(longAll).filter(([p]) => !legacyFile(p)));
 const longTouched = longLinesTouched(files.filter((f) => !legacyFile(f.path)), mine.touched, isTouched);
@@ -168,4 +176,4 @@ for (const r of over) {
 if (skipped.length) console.log(`lint: PPS_SKIP_GIT=1, so these checks did not run: ${skipped.join(', ')}`);
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 const old = Object.fromEntries([...TOUCHED_RULES].map((r) => [r, hits.filter((h) => h.rule === r).length]));
-console.log(`lint: ok (${files.length} files; old hits tolerated until their line is touched: ${Object.entries(old).map(([k, v]) => `${k} ${v}`).join(', ')}, long-line ${Object.values(longCounts).reduce((a, b) => a + b, 0)} in ${Object.keys(longCounts).length} files)`);
+console.log(`lint: ok (${files.length} files; old hits tolerated until their line is touched: ${Object.entries(old).map(([k, v]) => `${k} ${v}`).join(', ')}, wide-has ${wideHits.length - wideFails.length}, long-line ${Object.values(longCounts).reduce((a, b) => a + b, 0)} in ${Object.keys(longCounts).length} files)`);
