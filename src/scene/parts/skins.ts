@@ -19,7 +19,7 @@ import { SMOOTH, BURY } from '../vessels/smooth-joins.ts';
 import { VesselObject, circuitWidth } from '../vessels/vessel-object.ts';
 import { BACK_EDGES } from '../anatomy/source.ts';
 import { type Centreline, centrelineOf } from '../vessels/centreline.ts';
-import { nbrMatesOf, cavaMateOf } from '../vessels/neighbour.ts';
+import { nbrMatesOf, cavaMateOf, secondMateOf } from '../vessels/neighbour.ts';
 import { opensIntoCava, cavaJoinShare, fadeOf, cavaEndSpan, CAVA_RECEDE, CAVA_LIKE } from '../vessels/fades.ts';
 import { CIRCUIT_MATES, mateUniform, skinnedEase, skinnedEaseCap } from '../circuit/mates.ts';
 import { markSpeed } from '../flow.ts';
@@ -138,6 +138,7 @@ export const skinsPart = scenePart<CelScene>()({
       }
       // (a junction's fork: the outline of the branch and its trunk is the union's, with the switch on)
       { const nm = nbrMatesOf(def.id)[0], md = nm ? NETWORK_BY_ID.get(nm) : undefined; o.setNbrOn(!!md); if (md) o.setNbrMate(indexOf(md.lensId), md.baseD, md.widthKind); }
+      { const m2 = secondMateOf(def.id), d2 = m2 ? NETWORK_BY_ID.get(m2) : undefined; if (d2) o.setNbrMate2(indexOf(d2.lensId), d2.baseD, d2.widthKind); }
       // (a declared branch's end buried in its trunk: the ink stays off inside it, and only there. One rule for every junction, Mohammad 20 Nov: a child's outline is not drawn where it lies inside its parent's lumen.
       //  Besides the declared branches: a hepatic vein's last stretch inside the cava, and a liver branch's first stretch inside the vein it leaves, as far as that vein is wide)
       const bury: [number, number] = [0, 0];
@@ -198,6 +199,7 @@ export const skinsPart = scenePart<CelScene>()({
       if (cm) o.setCircuitMates(mateUniform(cm[0]), mateUniform(cm[1]), [cm[0]?.ease ?? 0, cm[1]?.ease ?? 0], skinnedEaseCap(def.id, cm, [false, false], SKIN_CUT_C_NONE));
     }
     { const nm = nbrMatesOf(def.id)[0], md = nm ? NETWORK_BY_ID.get(nm) : undefined; if (md) { o.setNbrOn(true); o.setNbrMate(indexOf(md.lensId), md.baseD, md.widthKind); } }
+    { const m2 = secondMateOf(def.id), d2 = m2 ? NETWORK_BY_ID.get(m2) : undefined; if (d2) o.setNbrMate2(indexOf(d2.lensId), d2.baseD, d2.widthKind); }
     {
       const cm = cavaMateOf(def.id);
       if (cm) {

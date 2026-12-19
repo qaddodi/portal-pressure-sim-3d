@@ -243,6 +243,7 @@ varying float vFade;
 varying float vCircShare;
 varying float circStay;
 varying vec3 vNbr;
+varying vec3 vNbr2;
 varying vec3 vCen;
 varying float vHi;
 varying vec3 vN;
@@ -746,6 +747,8 @@ void main() {
   float nbrK = 0.0;
   // (past the other tube's open end nothing of it is drawn: the ink and the drop give way over half a pixel either side of its end plane, by vNbr.z, which the GPU blends exactly where the radius ramped to 0 over a whole triangle)
   if (vNbr.y > 0.0) nbrK = smoothstep(-0.5, 0.5, (vNbr.y - abs(vNbr.x)) / max(vW * 2.0 / (res.y * projY), 1e-9) * dpr) * NBR_FAC * (1.0 - smoothstep(-0.5, 0.5, vNbr.z / max(vW * 2.0 / (res.y * projY), 1e-9) * dpr));
+  float nbrPx2 = max(vW * 2.0 / (res.y * projY), 1e-9);
+  if (vNbr2.y > 0.0) nbrK = max(nbrK, smoothstep(-0.5, 0.5, (vNbr2.y - abs(vNbr2.x)) / nbrPx2 * dpr) * NBR_FAC * (1.0 - smoothstep(-0.5, 0.5, vNbr2.z / nbrPx2 * dpr)));
   // THE CLOT'S OWN PIXELS (plan 34b): coverage and shape are computed here, before the cava opacity ramp and the fade discards, so the ramp is lifted under the clot (a thrombus is not the cava: it stays as solid as the vein's own fade, with no screen dither on its caps).
   float rDevC = vR / max(vCen.z * 2.0 / (res.y * projY) * vU, 1e-6) * dpr;
   vec3 ct = vec3(0.0);
@@ -825,6 +828,7 @@ void main() {
   // (the shade band is not cut off at the other tube's wall: two tubes of a fork are one surface that blends, so the band thins and is gone by the time it reaches the other's lumen, over 0.8 of the other's radius: no ledge and no dash where the band would otherwise end)
   float nbrT = nbrK;
   if (vNbr.y > 0.0) nbrT = max(nbrK, smoothstep(-0.8, 0.0, (vNbr.y - abs(vNbr.x)) / vNbr.y) * NBR_FAC * (1.0 - smoothstep(0.0, 0.8 * vNbr.y, vNbr.z)));   // (and the pull ends at the other's end plane, easing out over 0.8 of its radius past it: no pale step along the band where the other has ended)
+  if (vNbr2.y > 0.0) nbrT = max(nbrT, smoothstep(-0.8, 0.0, (vNbr2.y - abs(vNbr2.x)) / vNbr2.y) * NBR_FAC * (1.0 - smoothstep(0.0, 0.8 * vNbr2.y, vNbr2.z)));
   vec3 c = celTubeToneArt(base, mix(sT, 1.0, nbrT), fwSt * (1.0 - nbrT), rDev, 1.0 - lensUse);   // two flat tones, matte and opaque: no highlight, no rim light
   c = mix(c, pageCol, 0.080 * quietK);   // (0 for every tier but the back one)
 #ifdef VDBG

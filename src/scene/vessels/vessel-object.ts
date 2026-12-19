@@ -168,6 +168,7 @@ export class VesselObject extends CelObject {
     (this as unknown as { toon: ShaderMaterial }).toon = toon;
     // the ink is part of this draw now: its mesh goes, and `ink.uniforms` becomes the handle on the merged material's own uniforms
     this.group.remove(this.group.children[0]!);
+    toon.uniforms.nbrMate2 = { value: new Vector3(-1, 1, 0) };   // (a fork host's second mate: none until neighbour.ts secondMateOf names one)
     const iu = this.ink.uniforms, tu = toon.uniforms;
     iu.color = tu.inkColor!; iu.hiColor = tu.hiColor!; iu.inflate = tu.inflate!; iu.px = tu.px!; iu.res = tu.res!; iu.len = tu.len!; iu.reveal = tu.reveal!;
     for (const k of ['hiOn', 'hiDir', 'hiOffset', 'hiAhead', 'hiBehind', 'hiEnds', 'hiFade', 'hiPx']) iu[k] = tu[k]!;
@@ -413,6 +414,8 @@ export class VesselObject extends CelObject {
   }
   /** The tube `nbr` is measured against, by its data index, built diameter and width kind: its radius is taken at the width it is drawn at now (shaders.ts vNbr). */
   setNbrMate(index: number, baseD: number, widthKind: number): void { (this.toon.uniforms.nbrMate!.value as Vector3).set(index, baseD, widthKind); }
+  /** The second mate of a fork host (neighbour.ts secondMateOf): its `nbr` is in lensR and tipK. */
+  setNbrMate2(index: number, baseD: number, widthKind: number): void { (this.toon.uniforms.nbrMate2!.value as Vector3).set(index, baseD, widthKind); }
   /** Junction skins (skin/skin-set.ts): the tube is drawn only from u0 to u1 along its course; the skin, one welded mesh, draws the junction beyond. SKIN_CUT_NONE (the default) is the whole tube. Returns whether it changed. */
   setSkinCut(u0: number, u1: number): boolean {
     const v = this.toon.uniforms.skinCut!.value as Vector2;

@@ -67,7 +67,7 @@ test('(c) every live uniform is in its material with the right kind and length; 
 
 test('(d) every varying the fragment shader reads is written by the vertex shader with the same type', () => assert.deepEqual(programs.flatMap(varyingProblems), []));
 test('(e) no derivative and no implicit-LOD texture call after a discard', () => assert.deepEqual(programs.flatMap(afterDiscardProblems), []));
-test('(f) the budget: at or under the floor, the vessel pinned at 16 attributes and 14 varyings, headroom printed', () => {
+test('(f) the budget: at or under the floor, the vessel pinned at 16 attributes and 15 varyings, headroom printed', () => {
   assert.deepEqual(programs.flatMap(budgetProblems), []);
   const vessel = programs.filter((p) => /^vessel\b/.test(p.name));
   assert.ok(vessel.length >= 4, `${vessel.length} vessel programs`);
@@ -127,9 +127,9 @@ test('liveness: a 17th vessel attribute, a 16th varying and a vessel that frees 
   assert.deepEqual(budgetProblems(v), [], 'the real vessel is at its pin');
   const more = { ...v, vertexGlsl: v.vertexGlsl + '\nattribute float extra17;\n' };
   assert.ok(budgetProblems(more).some((s) => /17 attributes/.test(s)));
-  const moreV = { ...v, vertexGlsl: v.vertexGlsl + '\nvarying float extraV;\nvarying float extraW;\n' };   // (the vessel stands at 14: two more reach the 16th)
+  const moreV = { ...v, vertexGlsl: v.vertexGlsl + '\nvarying float extraV;\n' };   // (the vessel stands at 15, the floor: one more is the 16th)
   assert.ok(budgetProblems(moreV).some((s) => /16 varyings/.test(s)));
-  assert.equal(VESSEL_PIN.attributes, 16); assert.equal(VESSEL_PIN.varyings, 14);
+  assert.equal(VESSEL_PIN.attributes, 16); assert.equal(VESSEL_PIN.varyings, 15);
 });
 test('liveness: a uniform of the wrong kind or length, and a varying of the wrong type, are named', () => {
   const m = material('uniform vec3 a; uniform float b[3]; void main() { gl_Position = vec4(a * b[0], 1.0); }', 'void main() { gl_FragColor = vec4(1.0); }');

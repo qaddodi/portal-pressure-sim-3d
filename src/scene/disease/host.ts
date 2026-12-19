@@ -11,7 +11,7 @@ import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { centrelineOf } from '../vessels/centreline.ts';
 import { vesselAlphaAt } from '../vessels/fade-alpha.ts';
 import { widthSwell } from '../vessels/live-width.ts';
-import { ostiumNeighbourAttr, NBR_STRIDE } from '../vessels/neighbour.ts';
+import { neighbourAttr, NBR_STRIDE } from '../vessels/neighbour.ts';
 import { CAVA_RECEDE, opensIntoCava, ostiumHostOf, trunkMateOf } from '../vessels/fades.ts';
 import { cavaRamp } from '../vessels/fade-alpha.ts';
 import { PLACED_HV_TRUNK } from '../anatomy/placed-network.ts';
@@ -68,7 +68,7 @@ export function drawnHost(id: string): Host | null {
       // (a vein that merges into the faded cava comes to the cava's opacity at its wall, by its distance from the wall, as the shader does it: shaders.ts fadeHere; the middle hepatic vein to the common trunk's opacity where it opens into it, trunkJoin)
       const flat = new Float32Array((pts.length - from) * 3);
       for (let i = from; i < pts.length; i++) { flat[(i - from) * 3] = pts[i]!.x; flat[(i - from) * 3 + 1] = pts[i]!.y; flat[(i - from) * 3 + 2] = pts[i]!.z; }
-      const nb = ostiumNeighbourAttr(q, flat);
+      const nb = neighbourAttr(q, flat);
       if (nb) for (let i = from; i < pts.length; i++) {
         const Rc = nb[(i - from) * NBR_STRIDE + 1]!, cd = Rc - Math.abs(nb[(i - from) * NBR_STRIDE]!);
         if (Rc > 0) A[i] = A[i]! + (into - A[i]!) * cavaRamp(cd / Rc);
@@ -141,7 +141,7 @@ export function cavaWallShare(h: Host, cavaSwell = 1): number | null {
   if (!nbCache.has(h.id)) {
     const flat = new Float32Array(h.pts.length * 3);
     h.pts.forEach((p, i) => { flat[i * 3] = p.x; flat[i * 3 + 1] = p.y; flat[i * 3 + 2] = p.z; });
-    nbCache.set(h.id, ostiumNeighbourAttr(last.id, flat));
+    nbCache.set(h.id, neighbourAttr(last.id, flat));
   }
   const nb = nbCache.get(h.id);
   return nb ? wallArcOf(h.s, nb, 0, cavaSwell) / h.length : null;
@@ -178,7 +178,7 @@ export function cavaFarWallShare(h: Host, cavaSwell = 1, veinSwell = 1): number 
   const { m, sx } = sideRows(h);
   if (!nbSideCache.has(h.id)) {
     const flat = sideFlat(h);
-    nbSideCache.set(h.id, ostiumNeighbourAttr(last.id, flat));
+    nbSideCache.set(h.id, neighbourAttr(last.id, flat));
   }
   const nb = nbSideCache.get(h.id);
   if (!nb) return null;
@@ -211,7 +211,7 @@ export function* warmWalls(h: Host): Generator<void, void, void> {
   if (nbSideCache.has(h.id)) return;
   const { m } = sideRows(h), flat = sideFlat(h), per = m * 3, out = new Float32Array(WALL_LATERALS.length * m * NBR_STRIDE);
   for (let j = 0; j < WALL_LATERALS.length; j++) {
-    const nb = ostiumNeighbourAttr(last.id, flat.subarray(j * per, (j + 1) * per));
+    const nb = neighbourAttr(last.id, flat.subarray(j * per, (j + 1) * per));
     if (!nb) { nbSideCache.set(h.id, null); return; }
     out.set(nb, j * m * NBR_STRIDE);
     yield;

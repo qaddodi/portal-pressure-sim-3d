@@ -2,7 +2,7 @@
 // the same tube, junction, colour and outline; a drawing choice, not anatomy (the engine knows only that a communication exists).
 import { PLACED_EDGE_3D, to2D } from '../anatomy/placed-network.ts';
 import { firstPieceOf } from '../anatomy/whole-pieces.ts';
-import { JOIN_K, JOIN_SPAN, type BranchItem, type BranchSet } from './liver-branches.ts';
+import { type BranchItem, type BranchSet } from './liver-branches.ts';
 
 export const BRIDGE_HOST = 'MHV_IVC', BRIDGE_WHEN = 'hv-comm', BRIDGE_VEIN_ID = `${BRIDGE_HOST}~F:${BRIDGE_WHEN}`;
 /** The trunk piece it leaves, and how far along it (0 to 1) the wedge route's point lies 33 route units behind the usual tip (procedures/bridge.ts BRIDGE_BACK). */
@@ -13,6 +13,8 @@ export const BRIDGE_MOUTH_AT = 0.6;
 export const BRIDGE_K = 0.5;
 type V3 = readonly [number, number, number];
 const BRIDGE_POINTS = 14;
+/** Its width where it ends inside the middle vein (a share of its own), over the last share of its length: it narrows to a point under the vein's wall, so its end leaves no lobe. */
+const MOUTH_TAPER = 0.15, MOUTH_SPAN = 0.1;
 /** How far the mouth rides toward the viewer (scene units): its fill lies over the vein's wall where they cross, as the vein's rings are wider than the bridge. */
 const BRIDGE_LIFT = 0.03;
 /** How far along the cubic the course runs: it stops inside the vein's near half, so its end never reaches the far wall. */
@@ -43,7 +45,7 @@ export function bridgeCourse(): [number, number, number][] {
 export function bridgeVeinSet(): BranchSet {
   const { pts, z } = to2D(bridgeCourse());
   const it: BranchItem = {
-    k: BRIDGE_K, fan: true, when: BRIDGE_WHEN, src: null, out: false, pts, dz: pts.map(() => 0), zs: z, taper: [0.7, JOIN_K], taperSpan: [1, JOIN_SPAN], join: 1,
+    k: BRIDGE_K, fan: true, when: BRIDGE_WHEN, src: null, out: false, pts, dz: pts.map(() => 0), zs: z, taper: [0.7, MOUTH_TAPER], taperSpan: [1, MOUTH_SPAN], join: 1,
   };
   return { host: BRIDGE_HOST, when: BRIDGE_WHEN, span: [BRIDGE_MOUTH_AT - 0.05, BRIDGE_MOUTH_AT + 0.05], list: [it] };
 }
