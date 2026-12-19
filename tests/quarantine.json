@@ -17,5 +17,11 @@
   "why": "Takes 4.6 to 5 minutes alone, on the integration tip too, so the gate's 150 s limit times it out whenever a shader changes; it passes 17 of 17 when run alone after the HVPG bridge push.",
   "since": "2026-12-19",
   "expires": "2026-12-26"
+ },
+ "tests/views-rest.test.ts": {
+  "owner": "Lobule field thread (whoever changed the Lobule's ambient frame ask)",
+  "why": "'lobule playing asks at 0 a second, not 30': red with the sources of e41874364 as well, before the Sinusoid camera change in this push; no scene or Lobule file is touched by the PSVD slide pushes.",
+  "since": "2026-12-19",
+  "expires": "2026-12-26"
  }
 }

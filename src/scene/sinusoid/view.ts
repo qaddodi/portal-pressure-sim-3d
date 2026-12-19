@@ -236,6 +236,8 @@ export class SinusoidView {
     this.portrait = portrait; this.xkGoal = xkFor(portrait); this.geo.xk = this.xkGoal; this.dirty = true;
   }
   get isPortrait(): boolean { return this.portrait; }
+  /** True while the portal venule's inlet is the patient's (the model's goal, not the eased state): the camera frames it on a portrait screen. */
+  get inletWanted(): boolean { return this.goal.inl > 0.5; }
   /** Where the Kupffer cell stands (µm along): fixed in the tissue for the screen's shape (portrait.ts xkFor), whatever the camera does. */
   private xkGoal = xkFor(false);
   get kupfferGoal(): number { return this.xkGoal; }
