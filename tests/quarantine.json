@@ -41,5 +41,11 @@
   "why": "The test greps scene.ts for the `o.whole = ... diveBlur(d, this.lobuleRest(), ...)` line and it no longer matches; red at the integration branch tip before the HVPG communication push, which does not touch it.",
   "since": "2026-12-18",
   "expires": "2026-12-25"
+ },
+ "tests/shader-bindings.test.ts": {
+  "owner": "Whoever next changes a vessel shader (the test needs a speed fix: build the programs once)",
+  "why": "Takes 4.6 to 5 minutes alone, on the integration tip too, so the gate's 150 s limit times it out whenever a shader changes; it passes 17 of 17 when run alone after the HVPG bridge push.",
+  "since": "2026-12-19",
+  "expires": "2026-12-26"
  }
 }
