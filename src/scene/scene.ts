@@ -288,6 +288,8 @@ export class CelScene {
   healthyP: Float32Array | null = null;
   /** A dive waiting for the micro views (goTo), with the room it will land in. */
   heldDive: { shot: ShotName | Shot; room: Room; ms?: number; ease?: (k: number) => number } | null = null;
+  /** How far (µm) the Sinusoid camera was last sent upstream for the portal venule's inlet on a portrait screen (parts/camera.ts sinusoidShotNow, followInlet). */
+  sinusShift = 0;
   /** The whole-figure shot the camera was last sent to (the Fit, free play's body), or null while it is on any other shot: parts/camera.ts followWhole keeps it fitted to what is drawn. */
   wholeOn: Shot | null = null;
   /** The slide's own fit shot while `wholeOn` frames it (grown to the water), null for free play's. */
