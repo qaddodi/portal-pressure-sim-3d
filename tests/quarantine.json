@@ -1,28 +1,10 @@
 {
  "_note": "Known-red test files the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry: owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart). An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete its entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
- "tests/budgets-not-inline.test.ts": {
-  "owner": "Audit false readings (thread)",
-  "why": "tests/labels-frame-share.test.ts declares MAX_FRAMES = 20000 inline since that thread made the test deterministic (35351f9d9); the ceiling belongs in tests/budgets.json. Red at the integration branch tip on 13 Dec, not touched by the notes push.",
-  "since": "2026-12-13",
-  "expires": "2026-12-20"
- },
  "tests/notes-blank-gate-red.test.ts": {
   "owner": "notes layout model (this entry takes over notes-journal-letter, 17 Dec)",
   "why": "Hard blank gate tracked here for 18 talks (lobule joined 18 Dec, nightly 4ef0caed: 3 pages over, ceiling 2, from 906afdf7a's correct stained-lobule key, p3 12.8% blank; ceiling not raised) (verified red at d8e9b18 before Push 2): 4 original reds (hvpg 2/1, prehepatic 3/2, varices 2/1, where-resistance 4/1; encephalopathy, hyperdynamic and meso-rex now pass and returned to notes-journal-letter) plus 13 pre-existing red talks at d8e9b18 (outflow 3/2, pregnancy 2/1, kidney 2/1, landmark-trials 3/1, albumin 2/1, ascites 6->3/2, carvedilol 2/1, day 2/0, doppler 1/0, treatment 4/2, recompensation 3/1, ten-years 3/1, tipping 1/0). No ceiling was raised. tests/notes-journal-letter.test.ts passes and gates L1-L10, meanBlank, wordsPastFigure and all other 32 talks.",
   "since": "2026-12-17",
   "expires": "2026-12-31"
- },
- "tests/notes-no-repeats.test.ts": {
-  "owner": "Wording threads (review kinds E/F, core 12 notes review)",
-  "why": "hyperdynamic slide 10: the key line and the background say the same thing (64% the same words); red at the integration branch tip before the caption push (08dc2a2a7), a deck wording fix, not a caption or picture fault.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
- "tests/curve-points.test.ts": {
-  "owner": "coordinator to assign (chart numbers)",
-  "why": "red on the integration tip, not from the split work: gastric-varices/relation's words say 9.3 mm and the chart now gives 9.24 (end). The words or the curve entry need the chart's number, a wording/clinical call.",
-  "since": "2026-12-17",
-  "expires": "2026-12-24"
  },
  "tests/b12-presenter.test.ts": {
   "owner": "Make clinical numbers agree within each talk (thread, 29062c26d)",
