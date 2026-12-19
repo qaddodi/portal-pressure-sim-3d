@@ -8,7 +8,7 @@ import { type Pore, CELL, KUP_HALF, SEED, UM, calloutPore, canaliculusAt, cellAt
 import { placeFenDisse } from './fen-place.copied.js';
 import { calloutOf } from './legend.ts';
 import { KUP_REACH, bordersHit, circlesHit, structuresOf, toPx } from './structures.ts';
-import { INLET } from './inlet.ts';
+import { INLET, WALL_MARK } from './inlet.ts';
 import { clamp } from '../../shared/num.ts';
 
 /** The sinusoid's lymph is the liver's own (the lobule's "Hepatic lymph"), not the whole body's lymph formed that the Fluid balance card totals.
@@ -377,7 +377,7 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
     x = clamp(g.xs, pick(0.3), pick(0.62));
     leader(region('hsc', stellate ? 'Activated\nstellate cell' : 'Stellate\ncell', '', x, -midTall(x)), g.xs, -(disX(g.xs) + 0.6));
     region('sin', 'Sinusoid', m.sin, pick(0.42), 0);
-    if (m.inlet) { const xi = clamp(INLET.xN, pick(0.02), pick(0.5)); leader(region('inlet', m.inlet.name, m.inlet.value, xi, -midTall(xi)), INLET.xN, -(INLET.outer - 0.6)); }
+    if (m.inlet) { const xi = clamp(INLET.xN, pick(0.02), pick(0.5)); leader(region('inlet', m.inlet.name, m.inlet.value, xi, -midTall(xi)), INLET.xN, -(WALL_MARK - 0.6)); }
     region('hep', 'Hepatocyte', '', pick(0.92), -midTall(pick(0.92)));
     x = pick(0.08);
     leader(region('disse', 'Space of\nDisse', '', x, midTall(x)), x, disX(x));
@@ -426,7 +426,7 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
   const hs = region('hsc', stellate ? 'Activated stellate cell' : 'Stellate cell', '', g.xs, -(g.hepIn(g.xs) + 1 + QUIET_AIR), { side: -1 });
   leader(hs, g.xs, -(disX(g.xs) + 0.6));
   // the portal venule's inlet, named above its wall where it narrows, a short leader down to the wall
-  if (m.inlet) leader(region('inlet', m.inlet.name, m.inlet.value, INLET.xN - 4, -(INLET.outer + 1 + QUIET_AIR), { side: -1 }), INLET.xN, -(INLET.outer - 0.6));
+  if (m.inlet) leader(region('inlet', m.inlet.name, m.inlet.value, INLET.xN - 4, -(WALL_MARK + 1 + QUIET_AIR), { side: -1 }), INLET.xN, -(WALL_MARK - 0.6));
   const fp = 16 / k, hsHalf = hs.w / 2 / k, hsx = hs.x, hshalf = half(hs);
   const fenR = (xp: number, dx: number) => region('fen', 'Fenestrae', m.fen, xp + dx, -(g.hepIn(xp) + 1), { side: -1 });
   const disseR = (x: number) => { const R = region('disse', 'Space of Disse', '', x, -(g.hepIn(x) + 1 + QUIET_AIR), { side: -1 }); leader(R, x, -disX(x)); return R; };
@@ -454,7 +454,8 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
       disseR(xq);
     }
   }
-  const xd = pickTags(0.2);
+  // (the lymph is named in the sinusoid's Disse, never on the venule's wall)
+  const xd = m.inlet ? Math.max(pickTags(0.2), INLET.xJ + 8) : pickTags(0.2);
   let ly = lymphR(xd);
   // a hepatocyte named on itself, clear of its nucleus
   const xh = pickTags(0.6), hc = cellAt(xh, SEED.plateDn);

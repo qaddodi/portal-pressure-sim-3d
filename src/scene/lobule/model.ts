@@ -209,8 +209,8 @@ export interface SinusoidTargets {
   /** plasma filtered into Disse, × healthy */ filt: number;
   /** the lymph's protein 0..1 */ prot: number;
   /** the hematocrit, which the red cells in the lumen are counted from (absent: healthy's, HCT_HEALTHY) */ hct?: number;
-  /** the portal venule's inlet (sinusoid/inlet.ts): how much of it shows, its lumen against whole and how open it is (absent: not drawn, whole, open) */
-  inl?: number; inr?: number; inOpen?: number;
+  /** the portal venule's inlet (sinusoid/inlet.ts): how much of it shows and its lumen at the narrowing against whole (absent: not drawn, whole) */
+  inl?: number; inr?: number;
 }
 
 /** A portal-venule disease (PSVD, schistosomiasis) with a sinusoid the model leaves healthy: no source sets its pores or lymph, so the Sinusoid prints neither as a number. */
@@ -250,9 +250,9 @@ const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const FRAMED_TRACT = 3;
 
 /** The portal venule's inlet: it shows as the PSVD setting does, and is the framed tract's venule (tract-venule.ts: the Lobule's and the Sinusoid's tract agree), a drawing choice. */
-function inletOf(pu: number): { inl: number; inr: number; inOpen: number } {
+function inletOf(pu: number): { inl: number; inr: number } {
   const t = tractVenules(pu)[FRAMED_TRACT]!;
-  return { inl: smooth(0.02, 0.3, pu), inr: t.lumen, inOpen: t.patency === 'obliterated' ? 0 : 1 };
+  return { inl: smooth(0.02, 0.3, pu), inr: t.lumen };
 }
 
 /** Steps `cur` toward `goal` by an exponential ease (time constant tauMs), in place; returns true while any value is still moving.

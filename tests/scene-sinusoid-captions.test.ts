@@ -112,7 +112,7 @@ test('a leader ends in 2D\'s ringed dot on the part it names: the layer draws on
 test('the portal venule\'s inlet is named once with the model\'s drop, wide and tall, and not at all while it is not drawn', () => {
   for (const [W, H] of [[1440, 900], [390, 844]] as const) {
     const v = new SinusoidView(createShared());
-    v.setVisible(true); v.snapTargets({ ...targets(), inl: 1, inr: 0.38, inOpen: 1 }); v.update(0);
+    v.setVisible(true); v.snapTargets({ ...targets(), inl: 1, inr: 0.38 }); v.update(0);
     v.setPortrait(W < H * 0.95);
     const free = { l: 12, t: 90, r: W - 12, b: H - 80 }, k = restScale(W < H * 0.95 ? free.r - free.l : free.b - free.t), C: [number, number] = [(free.l + free.r) / 2, (free.t + free.b) / 2];
     const proj = (x: number, y: number): [number, number] => { const f: [number, number, number] = [0, 0, 0]; framePoint(x, y, U, W < H * 0.95 ? PORTRAIT_ANGLE : 0, f); return [C[0] + (f[0] / U) * k, C[1] - (f[1] / U) * k]; };
@@ -120,7 +120,7 @@ test('the portal venule\'s inlet is named once with the model\'s drop, wide and 
     const n = placed.filter((p) => p.key === 'inlet');
     assert.equal(n.length, 1, `${W}x${H}: placed ${placed.map((p) => p.key)}`);
     assert.equal(n[0]!.name, 'Narrowed portal venule'); assert.equal(n[0]!.value, 'Drop across the inlet|7.0~mmHg');
-    v.snapTargets({ ...targets(), inl: 1, inr: 0.38, inOpen: 0 }); assert.equal(v.inletWords, 'Obliterated portal venule');
+    v.snapTargets({ ...targets(), inl: 1, inr: 0.9 }); assert.equal(v.inletWords, 'Open portal venule');
     v.snapTargets(targets()); assert.equal(v.inletWords, null);
   }
 });
