@@ -26,7 +26,8 @@ export const fieldKey = (s: FieldState, look: LookId, stain: StainKind | boolean
   `${look}|${s.su},${s.pre},${s.post},${s.sin},${s.cong}${s.nrh ? `,n${s.nrh}` : ''}${stainOf(stain) ? `|${stainSuffix(stainOf(stain))}` : ''}`;
 /** Whether a state is drawn as the wide field's nodules (field-nrh.ts): NRH, or any scar. */
 export const isNodular = (s: FieldState): boolean => !!s.nrh || s.su > 0;
-/** The scar the nodular field's second tile is painted at, and the patient's scar (`su`) at which it shows whole: the page blends the two tiles by the patient's own scar, so a state change repaints nothing. */
+/** The scar the nodular field's second tile is painted at, and the patient's scar (`su`) at which it shows whole:
+ *  the page blends the two tiles by the patient's own scar, so a state change repaints nothing. */
 export const NOD_SCAR = 0.6, NOD_FULL = 0.45;
 export const nodKey = (look: LookId, stain: StainKind | boolean | null, scar: 0 | 1): string =>
   `${look}|nod${scar}${stainOf(stain) ? `|${stainSuffix(stainOf(stain))}` : ''}`;
