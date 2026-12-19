@@ -64,7 +64,8 @@ import { labelAt } from './labels/hit.ts';
 import { bindSplit, splitActive, splitLook, splitPhone, splitResize, splitTurnable, splitTurnBegin, splitTurnMove, splitTurnEnd } from './twin/split.ts';
 import { SplitLabels } from './twin/SplitLabels.tsx';
 import {
-  GeometryUploader, PipelineWarmer, ProgramPrimer, TextureUploader, bindAheadRenderer, passMaterials, passWarmScene, warmPrograms, type UploadRenderer, type WarmRenderer } from './materials/warm.ts';
+  GeometryUploader, PipelineWarmer, organMapWarmers, ProgramPrimer, TextureUploader, bindAheadRenderer, passMaterials, passWarmScene, warmPrograms,
+  type UploadRenderer, type WarmRenderer } from './materials/warm.ts';
 import { GLOW_LAYER, ORGAN_GLOW_LAYER } from './glow.ts';
 
 const vesselData = new VesselData();
@@ -253,7 +254,7 @@ function SceneBridge() {
             });
             const quadsTarget = new WebGLRenderTarget(1, 1, { depthBuffer: true, stencilBuffer: true, generateMipmaps: false, samples: post.samples });
             let quadsAt = 0;
-            const pipes = [pipe, ...maskPipes];
+            const pipes = [pipe, ...maskPipes, ...organMapWarmers(ugl, cel.rig.camera, cel.uploadRoots)];
             whenQuiet(() => {
               let more = false;
               const cur = pipes.find((w) => w.pending > 0);
