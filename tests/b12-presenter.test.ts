@@ -245,7 +245,7 @@ test('the Presenter view works (1 Dec 2026, "presenter view is just broken"): it
   assert.deepEqual(commandOf({ v: PROTOCOL, sid, t: 'cmd', c: 'key', k: 'b', code: 'KeyB', shift: false }, sid), { c: 'key', k: 'b', code: 'KeyB', shift: false });
   assert.equal(commandOf({ v: PROTOCOL, sid, t: 'cmd', c: 'key', k: '<script>' }, sid), null, 'a key is a key name, nothing else');
   const link = rd('src/ui/deck/presenter-link.ts');
-  assert.match(link, /if \(c\.c === 'next'\) \{ if \(atEnd\(ui\)\) void import\('..\/cards\/finish.ts'\)\.then\(\(m\) => m\.finishTalk\(\)\); else ui\.move\('next'\); \}/, 'Next on the last slide finishes the talk, as the pill\'s does');
+  assert.match(link, /if \(c\.c === 'next'\) \{ if \(stepNext\(ui\) === 'end'\) void import\('..\/cards\/advance.ts'\)\.then\(\(m\) => m\.endTalk\('press'\)\); \}/, 'Next on the last slide finishes the talk, as the pill\'s does');
   assert.match(rd('src/ui/deck/from2d/presenter-view.js'), /window\.open\([^;]*, CHANNEL, 'popup=yes/, 'one window name for every talk');
 });
 

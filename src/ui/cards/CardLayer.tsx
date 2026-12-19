@@ -4,7 +4,7 @@ import { plateOf } from './card-window.ts';
 import { type Deck, type ReadingKey, type Slide } from '../../decks/schema.ts';
 import { useUi, atEnd, type Readings } from '../ui-store.ts';
 import { dock } from './dock.ts';
-import { finishTalk } from './finish.ts';
+import { advance, swipeEndArmed } from './advance.ts';
 import { dataKeys } from './keep.ts';
 import { procOver } from './proc-gate.ts';
 import { useProc } from '../deck/procs-state.ts';
@@ -485,11 +485,11 @@ export function CardLayer({ deck }: { deck: Deck }) {
   }, [note.foot, note.cx, note.w, vp.w]);
   useLayoutEffect(() => () => { for (const k of ['--note-dx', '--note-lift', '--note-w'] as const) publishReaderVar(k, null); }, []);
 
-  // a swipe on the last slide's card ends the talk (the figure comes back); anywhere else it moves the talk
+  // a swipe on the last slide's card bumps it once and a second one ends the talk (the figure comes back); anywhere else it moves the talk
   // (a swipe of any kind while a card is zoomed, on the card or on the dimmed page, or a trackpad's two-finger swipe, glides the zoom back and the slide stays: Plan 43. The buttons and arrow keys still change the slide)
   const goTo = (m: Move) => {
     if (cardZoom.on) { void cardZoom.close({ reduce: reduceMotion() }); return; }
-    if (m === 'next' && atEnd(useUi.getState())) finishTalk(); else move(m);
+    if (m === 'next') advance('swipe'); else move(m);
   };
   // a slide whose Next is a step (a procedure, the HVPG readings): its swipes only step; no card moves, vertically either
   const steppedSlide = () => procCanStep(1) || procCanStep(-1) || toolCanStep(1) || toolCanStep(-1) || lapseCanSkip();
@@ -522,7 +522,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     stays: stepsHere,
     // a slide change sends the cards out from where the finger let go; a page turned, or a beat of this slide, leaves them where they are (they ease back)
     leaves: (m) => {
-      if (m === 'next' && atEnd(useUi.getState())) return true;
+      if (m === 'next' && atEnd(useUi.getState())) return swipeEndArmed();
       const to = apply(stops, pos, m);
       if (samePos(to, pos)) return false;
       const v2 = phoneView(viewAt(stops, to, lastSlideShot(stops)), sidewaysNow, dataAt[to.stop]?.kind);

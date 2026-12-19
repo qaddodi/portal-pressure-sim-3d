@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { clock } from '../../clock/frame.ts';
 import { useUi, atEnd } from '../ui-store.ts';
-import { isFirst, isLast } from './presenter-machine.ts';
+import { isFirst } from './presenter-machine.ts';
+import { W } from './words.ts';
 import { SettingsMenu } from '../settings/SettingsMenu.tsx';
 import { barOf, pillExtra } from '../layout/plan.ts';
 import { layoutOf, isSideways } from '../layout/rules2d.ts';
@@ -11,7 +12,7 @@ import { barControls } from '../shell/features.ts';
 import { useLayout } from '../layout/layout-class.ts';
 import { opener } from '../surface/kinds.ts';
 import { stopTalk } from '../shell/talk.ts';
-import { finishTalk } from '../cards/finish.ts';
+import { advance } from '../cards/advance.ts';
 import { RecordStop, useRecordingNow } from '../capture/RecordIndicator.tsx';
 import { useLabels } from '../../scene/labels/store.ts';
 import { setKeyGlass, pillReach, pillWidth, glassBehindKey, glassCloses, phoneCell, phoneIcon, ARM_MS, CLOSE_MS, GLASS_MS, type Reach } from '../../scene/labels/key-dock.ts';
@@ -30,7 +31,7 @@ export function PresenterBar() {
   const vp = useUi((s) => s.vp);
   const move = useUi((s) => s.move);
   const jump = useUi((s) => s.jump);
-  const first = isFirst(pos), end = useMemo(() => isLast(stops, pos), [stops, pos]);
+  const first = isFirst(pos), end = useUi((s) => atEnd(s));
   const place = barOf(vp);
   const sideways = isSideways(vp.w, vp.h);
   const stacked = layoutOf(vp.w, vp.h) === 'stack' || layoutOf(vp.w, vp.h) === 'tab';
@@ -89,9 +90,10 @@ export function PresenterBar() {
               );
             case 'next':
               return (
-                <Control key={c.id} type="button" className="ib pzb-next" aria-label={c.word} title={end ? 'Finish (→)' : c.tip!}
-                  onClick={() => (atEnd(useUi.getState()) ? finishTalk() : move('next'))}>
-                  <Chevron icon={c.icon!} />
+                <Control key={c.id} type="button" className="ib pzb-next" data-done={end ? 'true' : undefined} aria-label={end ? W.finishTalk : c.word}
+                  title={end ? 'Finish (→)' : c.tip!} onClick={() => advance('press')}>
+                  <span className="pzb-ic pzb-ic-next"><Chevron icon={c.icon!} /></span>
+                  <span className="pzb-ic pzb-ic-done" aria-hidden="true"><Chevron icon="check" />{stacked || sideways ? null : <span className="pzb-fin">Finish</span>}</span>
                 </Control>
               );
             case 'settings': return [<RecordStop key="stop" />, <SettingsMenu key={c.id} stop={false} />];

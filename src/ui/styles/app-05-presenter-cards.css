@@ -32,6 +32,13 @@
 @media (hover: hover) { .pz-bar .ib { --hv-bg: color-mix(in srgb, var(--text) 8%, transparent); } .pz-bar .ib:hover::before { opacity: 1 } }
 .pz-bar .ib.pzb-next:not(:disabled) { color: var(--accent); }
 @media (hover: hover) { .pz-bar .ib.pzb-next:not(:disabled) { --hv-bg: var(--accent-soft); } .pz-bar .ib.pzb-next:not(:disabled):hover::before { opacity: 1 } .pz-bar .ib.pzb-next:not(:disabled):hover { color: var(--accent-ink); } }
+/* the last stop's Next turns into Finish in place: two faces in the one cell cross-fade, so the pill never changes width (docs/approved/finish-next.md) */
+.pz-bar .pzb-next { position: relative; }
+.pz-bar .pzb-ic { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); transition: opacity var(--d-small) var(--ease); }
+.pz-bar .pzb-ic-done { opacity: 0; }
+.pz-bar .pzb-next[data-done] .pzb-ic-next { opacity: 0; }
+.pz-bar .pzb-next[data-done] .pzb-ic-done { opacity: 1; }
+.pz-bar .pzb-fin { font: 600 var(--t-cap) / 1 var(--font-ui); }
 .app.pz-hi .pz-bar .ib { color: var(--text); }
 .pz-bar.pzb-pill { left: auto; right: var(--pz-cm); bottom: max(var(--pz-cm), calc(var(--safe-b) + 8px)); translate: none; max-width: none; height: 44px; gap: 0; padding: 0; overflow: visible; border-radius: var(--r-card); }   /* (a wide screen: the phone's pill at the lower right, with back and next) */
 .pz-bar.pzb-pill .ib { width: 44px; height: 44px; }
