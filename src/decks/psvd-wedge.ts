@@ -105,8 +105,8 @@ const ALL: CopiedSlide[] = [
     line: 'Isolated, the wedge reads an HVPG of {hvpg}. The portal vein still reads {pv} and the EUS-PPG {eus}: the gap lies upstream of the sinusoids, where the wedge does not reach.',
     notes:
       'The re-wedged HVPG is valid and, in presinusoidal disease, still low, so the communication explains why a reading was lost and not why it is ' +
-      'low. The EUS-PPG is the left portal vein pressure minus the free left hepatic vein pressure; the HVPG is the wedged minus the free right ' +
-      'hepatic vein pressure. The two sample different segments, which is why they differ. Sources: Santopaolo 2025 (PMID 40251984); Bissonnette ' +
+      'low. The two sample different segments, so they differ: the EUS gradient lies across the left lobe, from its portal branch to its hepatic vein, ' +
+      'and the HVPG across the sinusoids of the right lobe, from the wedged to the free right hepatic vein. Sources: Santopaolo 2025 (PMID 40251984); Bissonnette ' +
       '2012 (PMID 22554152); Baveno VIII.',
     ask: [
       'After the re-wedge the HVPG is valid and still low, with a high portal pressure. What does that mean?',

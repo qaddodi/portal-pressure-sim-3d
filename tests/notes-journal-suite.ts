@@ -5,10 +5,11 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { TALKS, layTalk, type Laid, type PaperName } from './notes-model-dom.ts';
 import { readFileSync } from 'node:fs';
+import { budgetTable } from './budgets.ts';
 import { BLANK_GATE_RED, RULES, meanBlank, pageBlankGate } from './notes-journal-rules.ts';
 
 /** The column feet still left blank over a waiting figure, per paper (16 Dec: Letter 10 before the run-ahead fix, 8 after). */
-const WORDS_PAST_FIGURE_MAX: Record<string, number> = { letter: 8 };
+const WORDS_PAST_FIGURE_MAX = budgetTable(import.meta.url, 'WORDS_PAST_FIGURE_MAX');
 
 /** Every journal rule over every talk laid on one paper. */
 export function journalSuite(paper: PaperName): void {

@@ -1,6 +1,7 @@
 // The journal page rules of the printed notes (design lead's rulings, 15 Dec 2026, "Page"; routing faults L1 to L8), each judged over a laid talk in the model of tests/notes-model-dom.ts.
 // Each returns the faults it finds, one line each, so a test over every talk and both papers can name them all. The numbers are the model's: see notes-model-dom.ts.
 import type { El } from './notes-wrap-dom.ts';
+import { budgets } from './budgets.ts';
 import { PX, PAPERS, countFigs, type Laid, type PaperName } from './notes-model-dom.ts';
 import { AIR_MM, roomOf } from '../src/ui/deck/notes-wrap.ts';
 import { CAPTION_GAP_MM } from '../src/ui/deck/notes-type.ts';
@@ -135,7 +136,7 @@ export const LAST_FILL = 0.5;
 /** Talks under LAST_FILL since the one-size review (5cec5c58d): each is held to its share today; a talk that reaches LAST_FILL comes off. */
 export const LAST_FILL_NOW: Readonly<Record<string, number>> = {
   'lobule': 31, 'prehepatic': 42, 'next-bleed': 28, 'hyperdynamic': 24, 'landmark-trials': 46, 'ascites': 32, 'carvedilol': 37, 'circuit': 37, 'day': 40,
-  'doppler': 44, 'encephalopathy': 48, 'gastric-varices': 30, 'sites': 47, 'where-resistance': 34, 'same-gradient': 34, 'tips-complete': 14, 'first-tap': 28, 'history': 26,
+  'doppler': 44, 'encephalopathy': 48, 'sites': 47, 'where-resistance': 34, 'same-gradient': 34, 'tips-complete': 14, 'first-tap': 28, 'history': 26,
 };
 export function noStub(t: Laid): string[] {
   if (t.sheets.length <= 1) return [];
@@ -191,7 +192,7 @@ export function pageBlank(t: Laid): string[] {
 /** The hard page gate (owner, 16 Dec 2026): on Letter no page but each talk's last holds more than PAGE_BLANK_MAX of blank paper (the model's share of the type area), beyond the talk's ceiling in
  *  tests/page-blank-ceiling.json (a frozen file: a ceiling only goes down; a talk it does not list has none). Whatever the cause (a column foot, paper beside a heading or a chart, under a figure),
  *  a change that leaves a talk with more such pages fails the gate, for every lane; the way out is to grow the figures and charts into the room (growTall, growWide, plateShare, sideHead), not to raise a ceiling. */
-export const PAGE_BLANK_MAX = 0.12;
+export const { PAGE_BLANK_MAX } = budgets(import.meta.url);
 /** Pre-existing talks over ceiling (verified at d8e9b18; encephalopathy, hyperdynamic, meso-rex now pass). Tracked in notes-blank-gate-red.test.ts while notes-journal-letter gates all else. */
 export const BLANK_GATE_RED: readonly string[] = [
   'hvpg', 'prehepatic', 'varices', 'where-resistance', 'outflow', 'pregnancy', 'kidney', 'landmark-trials', 'albumin',

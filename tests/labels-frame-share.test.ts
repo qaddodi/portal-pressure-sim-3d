@@ -24,12 +24,11 @@ import { presetState, type PresetState } from './b4-presets.ts';
 import { steady } from './timing.ts';
 import { budgets } from './budgets.ts';
 
-const { STEP_MAX_MS } = budgets(import.meta.url);
+// (MAX_FRAMES: the most frames a placement may be carried over before the walk calls it stuck)
+const { STEP_MAX_MS, MAX_FRAMES } = budgets(import.meta.url);
 /** What one step costs on the counted clock a share walk is judged by (ms): the frame's 1.5 ms share is then 75 steps, whatever the machine is doing. A placement is judged where it ends only while
  *  it finishes before the camera's next settle replaces it (FOLLOW_MS, controller.ts): at 0.05 and over (30 steps a frame) the settle's second solve replaces the first
  *  and keeps the spots the names stood at (STAY), so CONF, IVCS and RHV end at other spots than a whole placement gives them. That is the design (a name keeps a legal spot), not what this walk judges. */
-/** The most frames a placement may be carried over before the walk calls it stuck. */
-const MAX_FRAMES = 20000;
 const TICK_MS = 0.02;
 const vp = { w: 440, h: 894, safe: { top: 59, right: 0, bottom: 34, left: 0 } };
 const measure: LabelDeps['measure'] = (t, size, _w, track = 0) => [...t].reduce((w, c) => w + size * (c === '.' || c === '1' ? 0.3 : c === ' ' ? 0.25 : 0.56), 0) + track * t.length;

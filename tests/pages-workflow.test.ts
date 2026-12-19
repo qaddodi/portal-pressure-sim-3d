@@ -156,3 +156,15 @@ test('storage stays bounded: the Pages artifact lives one day at most and is del
   assert.ok(!ignore.some((f) => f.includes('THIRD-PARTY')), 'THIRD-PARTY-NOTICES.md is copied into the site, so it must deploy');
   for (const j of ['deploy']) for (const r of runs(j)) assert.ok(!/gh cache delete[^\n]*--all/.test(r), 'never delete every cache');
 });
+
+// 19 Dec: main's refused release gate failed the live build step and with it the whole job, so the integration branch's preview was not published either (13 red tests in the record).
+test('a refused or failed main build never stops the preview: the build is tried in an if, warns, and / falls back to the redirect plus the guides', () => {
+  const run = str(stepNamed('deploy', 'Build the live site (main) into site/').run);
+  assert.ok(/if \(cd live && VITE_CHANNEL=live [^\n]*npm run build\); then/.test(run), 'main builds inside an if: a refusal does not exit the step');
+  assert.ok(/::warning title=Live site \(main\) not shipped::/.test(run), 'and it says so on the run');
+  assert.ok(/cp -r live\/public\/guides\/\. site\/guides\//.test(run), 'the tester guides stay at /guides/');
+  assert.ok(/::warning[\s\S]*live_fallback\s+if \[ -d live\/public\/guides \]/.test(run), 'the fallback follows the warning');
+  assert.ok(!/\|\| true\b/.test(run), 'no blanket ignore: a main that built ships, one that did not falls back');
+  assert.ok(indexOfStep('deploy', 'Build the live site (main) into site/') < indexOfStep('deploy', "Save main's baked files"), 'unchanged order');
+  assert.ok(stepsOf('deploy').findIndex((s) => str(s.uses).startsWith('actions/upload-pages-artifact@')) > indexOfStep('deploy', 'Build the live site (main) into site/'));
+});

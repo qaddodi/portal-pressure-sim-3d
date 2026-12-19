@@ -225,13 +225,25 @@ jobs:
         env:
           VITE_FEEDBACK_EMAIL: ${{ secrets.FEEDBACK_EMAIL }}
         run: |
-          if [ "${{ steps.live.outputs.app }}" = "true" ]; then
-            cd live
-            VITE_CHANNEL=live VITE_BUILD="main@$(git rev-parse --short=8 HEAD)" npm run build
-            cp -r dist/. ../site/
-          else
-            echo "main has no app yet: / redirects to /preview/"
+          # The preview must never wait on main (19 Dec): main's build is gated (scripts/release-gate.mjs: a green full-suite record, no failed check) and a refusal used to fail this step,
+          # which stopped the whole job, so the integration branch's preview was not published either. The gate is unchanged: a refused main still ships nothing. The run says so (a warning on
+          # the run and in its summary), the preview deploys, and / holds the redirect plus the tester guides (plain files in main's public/guides, linked at /guides/) until main passes.
+          live_fallback() {
+            echo "main did not ship: / redirects to /preview/"
             printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./preview/"><title>Portal Pressure 3D</title><a href="./preview/">Open the preview</a>' > site/index.html
+          }
+          if [ "${{ steps.live.outputs.app }}" = "true" ]; then
+            if (cd live && VITE_CHANNEL=live VITE_BUILD="main@$(git rev-parse --short=8 HEAD)" npm run build); then
+              cp -r live/dist/. site/
+            else
+              why="main's build was refused or failed (the log above says why); the live site was NOT updated, the preview deploys on its own"
+              echo "::warning title=Live site (main) not shipped::$why"
+              echo "$why" >> "$GITHUB_STEP_SUMMARY"
+              live_fallback
+              if [ -d live/public/guides ]; then mkdir -p site/guides && cp -r live/public/guides/. site/guides/; fi
+            fi
+          else
+            live_fallback
           fi
       # (saved even when the build was cancelled, as the preview's bakes are: each bake writes its signature only once its file is whole)
       - name: Fingerprint main's baked files after the build
