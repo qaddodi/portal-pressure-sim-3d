@@ -326,7 +326,10 @@ export function CircuitCaptions() {
     const offUi2 = useUi.subscribe((s, p) => { if (s.boxes !== p.boxes) { clock.invalidate('circuit-captions'); } });
     const measureReset = () => { measure.reset(); gate.invalidate(); clock.invalidate('circuit-captions'); };
     const offFonts = onFontsArrive(measureReset);   // (the words measured in a stand-in face are measured again as the face arrives, however late: 19 Dec review C-1)
-    return () => { offFonts(); off(); offLens(); offClaims(); offCredit(); offLabels(); offPick(); offShell(); offUi(); offUi2(); offChrome(); hold?.release(); ghosts.clear(); for (const e of els.values()) { e.root.remove(); e.lead?.remove(); } };
+    return () => {
+      offFonts(); off(); offLens(); offClaims(); offCredit(); offLabels(); offPick(); offShell(); offUi(); offUi2(); offChrome(); hold?.release(); ghosts.clear();
+      for (const e of els.values()) { e.root.remove(); e.lead?.remove(); }
+    };
   }, []);
 
   return <div ref={layer} className="lb-layer cc-layer" aria-hidden="true" />;

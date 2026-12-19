@@ -201,7 +201,7 @@ function Looks({ names }: { names: Row[] }) {
 /** Figure depth (3D only): the five switches that go beyond 2D, each on its own so the figure can be compared with 2D (depth-rows.ts). */
 function DepthGroup() {
   return (
-    <MenuGroup title="Figure depth (3D only)">
+    <MenuGroup title="Figure depth">
       {DEPTH_ROWS.map((r) => <DepthSwitch key={r.key} row={r} />)}
     </MenuGroup>
   );

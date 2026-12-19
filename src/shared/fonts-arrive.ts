@@ -1,9 +1,5 @@
-// Something is measured again whenever a batch of fonts has arrived: a card (13 Dec 2026), and every label layer (19 Dec review C-1: Lobule, Sinusoid and Circuit listened once, at `fonts.ready`).
-// The layer does not let a card in on a height taken while a font was loading (CardLayer onHeight records `f`; arrival-gate.ts says "measured while a font was loading").
-// Until 13 Dec the one re-measure for that was armed once, when the card's effect ran, and only if the fonts were already loading at that moment. A font that began to load LATER (a chart's
-// words, a numeral face, the figure's labels: any face the page meets for the first time) turned `document.fonts.status` to 'loading' for a while, every measure taken then was marked
-// "not final", and when the font arrived the card's box usually stayed the same size, so the observer stayed silent and nothing measured again: the cards stood out of sight until the
-// 8 s give-up (arrival.ts NET_MS). `loadingdone` is the event for "a batch of fonts has finished loading", whenever it began (TableCard and LabelLayer already listen for it).
+// Measure again whenever a batch of fonts has arrived, however late it began: a card (13 Dec 2026) and every label layer (19 Dec review C-1).
+// `loadingdone` is the event for a finished batch; `fonts.ready` alone is heard once, so a later face was never measured.
 
 /** The part of `document.fonts` this needs (a FontFaceSet is an event target). */
 export interface FontSetLike {
@@ -18,8 +14,10 @@ export function onFontsLoaded(fonts: FontSetLike | undefined, again: () => void)
   return () => fonts.removeEventListener?.('loadingdone', again);
 }
 
-/** Calls `again` once the fonts that are loading now have arrived, and again on each batch that begins later; returns the remover (a call after it is not made). The way a label layer measures its words. */
-export function onFontsArrive(again: () => void, fonts: (FontSetLike & { ready?: Promise<unknown> }) | undefined = typeof document !== 'undefined' ? document.fonts : undefined): () => void {
+type Fonts = FontSetLike & { ready?: Promise<unknown> };
+const pageFonts = (): Fonts | undefined => (typeof document !== 'undefined' ? document.fonts : undefined);
+/** Calls `again` once the fonts loading now have arrived, and on each later batch; returns the remover (no call after it). */
+export function onFontsArrive(again: () => void, fonts: Fonts | undefined = pageFonts()): () => void {
   let live = true;
   const go = () => { if (live) again(); };
   void fonts?.ready?.then(go);

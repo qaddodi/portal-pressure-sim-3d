@@ -216,9 +216,15 @@ function MenuFrame(p: MenuProps & { ctl: MenuCtl }) {
   const pushed = !!onBack && !!page && open;
   const style: CSSProperties = { ...(skin === 'jump' && !sheet ? FROM_CORNER : {}), ...(onBack && geo && pg.shown ? { height: geo.h } : {}) };
   const cn = [s.base, cls, sheet && s.sheet, leaving && s.leaving, pushed && 'pushed', extraCls, 'sf-menu'].filter(Boolean).join(' ');
+  const keyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
+    onKeyDown?.(e);
+    // (Esc in a plain field closes the menu: the page's keys leave a field every key, 19 Dec review F-2)
+    if (open && escapeInField({ key: e.key, isComposing: e.nativeEvent.isComposing, defaultPrevented: e.defaultPrevented, target: e.target })) { e.preventDefault(); close(); return; }
+    if (!e.defaultPrevented && open && sheet) menuKey(e, e.currentTarget);
+  };
   const menu = (
     <div ref={ref} id={menuDomId(id)} className={cn} data-glass role="dialog" aria-modal={sheet || undefined} aria-label={label} data-kind={id} data-mode={mode} data-w={width} data-open={open}
-      inert={!open} tabIndex={-1} style={style} onKeyDown={(e) => { onKeyDown?.(e); if (open && escapeInField({ key: e.key, isComposing: e.nativeEvent.isComposing, defaultPrevented: e.defaultPrevented, target: e.target })) { e.preventDefault(); close(); return; } if (!e.defaultPrevented && open && sheet) menuKey(e, e.currentTarget); }} {...data}>
+      inert={!open} tabIndex={-1} style={style} onKeyDown={keyDown} {...data}>
       {onBack ? <div className="menu-root" inert={pushed}>{rows}</div> : rows}
       {onBack && pg.shown && kept.current && <MenuPageView page={kept.current} pushed={pushed} geo={geo} leaving={leaving} onBack={onBack} onClose={close} />}
     </div>
