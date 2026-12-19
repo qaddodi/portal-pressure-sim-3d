@@ -84,7 +84,8 @@ export const framePart = scenePart<CelScene>()({
         const flowMoving = this.flow.step(dt);
         // (the marks going round at a steady rate are ambient; a Pause or Play easing the rate, the chevrons easing, are changes the eye follows: full rate)
         if (streamsMoving && !flowMoving && !chainMoving && !this.flowRate.easing) c.ambient.add('flow');
-        return anyMoving(flowMoving, streamsMoving, chainMoving);
+        // (the body's marks go round on their own clock, but a body that is not drawn (the Lobule or the Sinusoid at rest) has nobody watching them: they ask for no frame)
+        return this.body.visible && anyMoving(flowMoving, streamsMoving, chainMoving);
       } },
       { id: 'lens', step: ({ now }) => this.lens.step(now) },
       { id: 'presence', step: ({ dt }) => {

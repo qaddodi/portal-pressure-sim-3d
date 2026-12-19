@@ -209,7 +209,10 @@ export class LobuleView {
     this.lastNow = now;
     let moving = this.dirty;
     this.dirty = false;
-    if (easeToward(this.cur as unknown as Record<string, number>, this.goal as unknown as Record<string, number>, dt)) moving = true;
+    // (under the wide field frame the lobule in focus is dissolved whole: its eases are unseen, so they land at once and a patient drifting a hair each engine frame keeps no frame awake)
+    if (this.field.sharpShown >= 1) Object.assign(this.cur, this.goal);
+    // lint-ok unsafe-cast: easeToward walks a model's numeric keys; the model type has no index signature (as it was before this line moved)
+    else if (easeToward(this.cur as unknown as Record<string, number>, this.goal as unknown as Record<string, number>, dt)) moving = true;
     // the layers fade in and out (the ducts shrink to nothing, never pop). Reduce Motion keeps every one of these times: they are fades and fills, not travel (a11y/motion.ts, 4 Dec M-02)
     const k = Math.min(1, dt / FLOW_FADE_MS);
     const step = (v: number, goal: number) => (Math.abs(goal - v) <= k ? goal : v + Math.sign(goal - v) * k);

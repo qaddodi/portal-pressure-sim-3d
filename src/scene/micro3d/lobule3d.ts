@@ -620,8 +620,11 @@ export class Lobule3D {
     // (the ONE dissolve, written here and nowhere else: every tile, tube, mark and the marks plate drop the same pixels of one screen pattern at `fs`, the neighbours' ground fades at `1 - under`, and
     //  nothing else is scaled by either; the root group hands both to everything under it, lobule/one-fade.ts)
     f.group.setFade(fs, (1 - under > FADE_SNAP ? 1 : 1 - under) * groundStays(body));
+    // (a lobule dissolved whole, as under the wide field frame, is drawn, stepped and flowed by nothing:
+    //  its ~550k triangles were all dropped and its marks kept the page awake)
+    const gone = fs <= 0 && !force;
     const shown = force || (on && f.isVisible && under < 1);
-    this.group.visible = shown && !force;
+    this.group.visible = shown && !force && !gone;
     // (the whole lobule, its neighbouring field too: the sinusoid's own ground lies below the lobule's plane, so the field would show through the clefts between its cells)
     const hide = on && under >= 1 && f.isVisible;
     if (hide !== this.hidLobule) { this.hidLobule = hide; f.group.visible = !hide && f.isVisible; }
@@ -630,6 +633,7 @@ export class Lobule3D {
     //  when the camera left (a stain asked, the plate not yet in) was never cleared and showed again, 5 Dec: a "Preparing the H&E stain" note over the Anatomy)
     if (hide || !shown) setStainWaiting(null);
     if (hide || !shown) { this.inkLens = null; this.traffic = false; this.awayFromView(); return changed; }
+    if (gone && shown) { this.inkLens = null; this.traffic = false; return changed; }   // (the rasters stay: the lobule comes back from the field frame whole)
     if (this.awayTimer) { clock.cancel(this.awayTimer); this.awayTimer = null; }
     const look = f.look, c = f.cur;
     // The tiles are built for the state the model ASKS for, once, in small steps across frames, and eased between the two builds on the CPU (no rebuild per eased step: 388 cells a step, a stall each on a phone).

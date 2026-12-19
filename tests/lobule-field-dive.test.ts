@@ -101,3 +101,40 @@ test('NRH field: nodules differ in size from a fixed seed and the seed repeats w
   assert.ok(new Set(nodes.map((n) => n.rr.toFixed(2))).size > 2, 'nodules of different sizes');
   for (const [x, y] of open) assert.equal(canon(R, x + 6 * R, y), canon(R, x, y)), assert.equal(canon(R, x, y + TH), canon(R, x, y));
 });
+
+test('under the wide field frame the dissolved lobule is neither drawn nor stepped, and a drifting patient keeps no frame awake (19 Dec: 550k invisible triangles at 15 to 30 frames a second)', async () => {
+  const { createShared } = await import('../src/scene/materials/cel.ts');
+  const { LobuleView } = await import('../src/scene/lobule/view.ts');
+  const { Lobule3D } = await import('../src/scene/micro3d/lobule3d.ts');
+  const model = (o: object = {}) => ({
+    zone: { pre: 1, sin: 1, post: 1 }, Qs: { pre: 18, sin: 9, post: 18 }, Q0: { pre: 18, sin: 9, post: 18 }, oxy: [0.85, 0.85, 0.75], P1: 11, P2: 8, P3: 5, P4: 4, flow: 1, portal: 1, art: 1,
+    rev: { pre: false, sin: false, post: false }, lymph: 0.9, lymph0: 0.9, lyProt: 0.87, sigma: 0.15, iap: 5, alb: 4, s: 0, cong: 0, fibSin: 0, fibPre: 0, fibPost: 0, congU: 0, shuntU: 0,
+    septU: 0, act: 0, ...o,
+  }) as never;
+  const flat = new LobuleView(createShared()), l3 = new Lobule3D(flat, createShared());
+  flat.snapModel(model()); flat.setVisible(true);
+  l3.buildForTest('light');
+  while (!l3.primeCells());
+  flat.update(1000); l3.update(true, 0, 1000, 1, true);
+  const a = l3 as unknown as { plates: unknown; group: { visible: boolean } };
+  a.plates = { available: false, ask: () => undefined, dispose() {} };
+  const realNow = performance.now.bind(performance); let fake = realNow();
+  performance.now = () => fake;
+  let t = 1000;
+  const run = (n: number) => { let moved = false; for (let i = 0; i < n; i++) { t += 16; fake += 16; moved = flat.update(t); moved = l3.update(true, 0, t, 1, false); } return moved; };
+  try {
+    run(20);
+    assert.equal(a.group.visible, true, 'the lobule is drawn when it is the view');
+    // (the camera's lock on the wide frame with its sharp tile in: the field's own uniform, as laySharp and step leave it)
+    const field = flat.field as unknown as { sharpReady: number; setSharp(k: number): void };
+    field.sharpReady = 1; field.setSharp(1);
+    run(3);
+    assert.equal(a.group.visible, false, 'the dissolved lobule is not drawn: none of its triangles reach the GPU');
+    flat.setModel(model({ flow: 1.05, weep: 0.3 } as object));   // (an engine frame moves the patient a hair: one frame, and the eases land with it)
+    run(2);
+    assert.equal(run(30), false, 'the patient\'s drift has landed and the flow marks ask for no frame');
+    field.setSharp(0);
+    run(2);
+    assert.equal(a.group.visible, true, 'leaving the frame, the lobule is drawn again');
+  } finally { performance.now = realNow; }
+});
