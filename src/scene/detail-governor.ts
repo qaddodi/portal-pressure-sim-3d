@@ -47,13 +47,14 @@ export const newGovernor = (now = 0): Governor => ({
 
 /**
  * A full-rate frame is slow when its gap is well over the display's cadence (and over SLOW_MS, so a 120 Hz display is not held to 10 ms), calm when it is within a tenth of it.
- * A paced frame is slow only when it came two whole paced intervals late, or two display ticks past its slot (it missed whole slots, which a vsync rounding never does), and calm when it came within a
- * calm frame of its slot. Work over SLOW_MS is slow in either.
+ * A paced frame is slow only when it came two whole paced intervals late, or two display ticks past its slot (it missed whole slots, which a vsync rounding never does), and never
+ * calm (below). Work over SLOW_MS is slow in either.
  */
 export const isSlow = (dt: number, ms: number, pace: number, cadence = DEFAULT_CADENCE_MS): boolean =>
   ms > SLOW_MS || (pace > 0 ? dt > Math.max(2 * pace, pace + 2 * cadence) : dt > Math.max(SLOW_MS, 1.15 * cadence));
+// (only a full-rate frame proves calm: an idle phone's paced frames come on time while a move runs at 15 a second, and gave back every notch between gestures, 19 Dec ?perf)
 export const isCalm = (dt: number, ms: number, pace: number, cadence = DEFAULT_CADENCE_MS): boolean =>
-  ms <= CALM_MS && dt <= pace + Math.max(CALM_MS, 1.1 * cadence);
+  pace === 0 && ms <= CALM_MS && dt <= Math.max(CALM_MS, 1.1 * cadence);
 
 /** The median of the full-rate gaps in a window, or 0 when there were too few of them to say. */
 function medianGap(win: Sample[]): number {

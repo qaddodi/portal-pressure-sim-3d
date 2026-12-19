@@ -206,3 +206,12 @@ test('the pixel budget: a window under it keeps the ratio the person chose; a bi
   const stage = readFileSync(new URL('../src/scene/Stage.tsx', import.meta.url), 'utf8');
   assert.equal((stage.match(/figureDpr\(/g) ?? []).length, (stage.match(/stagePixels\(\)/g) ?? []).length, 'every Stage call of figureDpr passes the stage area');
 });
+
+test('idle frames that come on time never give a notch back: only full-rate frames prove the figure is calm (his iPhone, 19 Dec: moves at 15.6 fps, the ratio still 1.5x)', () => {
+  const g = newGovernor(); let t = 0;
+  ({ t } = run(g, t, WINDOW * 2, 64)); assert.equal(g.drop, 2, 'a move at 15 a second takes notches');
+  const slot = 1000 / AMBIENT_FPS_PHONE;
+  for (let i = 0; i < 20 * 60 * AMBIENT_FPS_PHONE; i++) { t += slot; govern(g, t, slot, 4, slot); }   // (twenty minutes of the figure idling, every frame on its slot)
+  assert.equal(g.drop, 2, 'idling says nothing about a move: the notches stay for the next gesture');
+  t += HOLD_MS; ({ t } = run(g, t, WINDOW, 16.7)); assert.equal(g.drop, 1, 'a move that runs at the display\'s rate gives one back');
+});
