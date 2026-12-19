@@ -42,6 +42,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   );
 });
 
+/** A pressable whose look a sheet's class draws (a bar's key, a menu row, a tab, a pick): the one way to write a `<button>` outside this folder (lint raw-button).
+ *  It draws nothing itself, so a control moved onto it renders as it did (R3, 19 Dec 2026 review). */
+export const Control = forwardRef<HTMLButtonElement, Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & { type?: 'button' }>(function Control(props, ref) {
+  return <button ref={ref} type="button" {...props} />;
+});
+
 /** A surface's actions, in the one place the placement rules give them (the foot of a panel, a dialog or a card). */
 export function ActionRow({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={`ui-actions${className ? ` ${className}` : ''}`}>{children}</div>;

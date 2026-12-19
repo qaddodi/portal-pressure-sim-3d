@@ -17,6 +17,7 @@ import { chartRecord } from '../record/index.ts';
 import { BT } from './words.ts';
 import { Icon } from '../shell/icons.tsx';
 import { useLookId } from '../charts/Chart.tsx';
+import { Control } from '../surface/Button.tsx';
 
 function Spark({ s, m, off, stent }: { s: Series; m: Measure; off: boolean; stent: number | null }) {
   const build = (c: ChartCtx): Frame => {
@@ -52,7 +53,7 @@ export function Chooser({ data }: { data: Data }) {
     <div className="bt-choose" style={sized}>
       <div className="bt-clear">
         <span>{BT.graphed(nOn)}</span>
-        <button type="button" className="bt-all" onClick={() => { if (nOn) useBig.getState().clearAll(marks); else useBig.getState().usual(); }}>{nOn ? BT.clearAll : BT.usual}</button>
+        <Control className="bt-all" onClick={() => { if (nOn) useBig.getState().clearAll(marks); else useBig.getState().usual(); }}>{nOn ? BT.clearAll : BT.usual}</Control>
       </div>
       {GROUPS.map((g) => {
         const ms = MEASURES.filter((m) => m.group === g.id && data.series[m.id]);
@@ -64,7 +65,8 @@ export function Chooser({ data }: { data: Data }) {
               <b>{g.name}</b>
               <span className="bt-meta">
                 {/* the group's own control is a word, never a circle (owner, 2 Dec, option B): "All" draws the whole group, "None" clears it when all of it is drawn; only a row has a tick */}
-                <button type="button" className="bt-all" aria-label={`${g.name}: ${n === ms.length ? 'hide all' : 'graph all'}`} onClick={() => setMany(ms.map((m) => m.id), n !== ms.length)}>{n === ms.length ? BT.none : BT.all}</button>
+                <Control className="bt-all" aria-label={`${g.name}: ${n === ms.length ? 'hide all' : 'graph all'}`}
+                  onClick={() => setMany(ms.map((m) => m.id), n !== ms.length)}>{n === ms.length ? BT.none : BT.all}</Control>
                 <span className="bt-unit">{g.unit}</span>
               </span>
             </header>
@@ -72,12 +74,12 @@ export function Chooser({ data }: { data: Data }) {
               // the reading now, the end of the line's own record (owner, 2 Dec: "the numbers on the right should be live"), never the crosshair's moment
               const v = liveReading(chartRecord, chartRecord.visits(), m.id, data.series[m.id], data.full[1], { hvpgTo: data.stentAt ?? data.stentDay }, data.now), off = !on[m.id];
               return (
-                <button key={m.id} type="button" className="bt-row" aria-pressed={!off} data-off={off || undefined} style={off ? undefined : { color: css(m) }} onClick={() => toggle(m.id)}>
+                <Control key={m.id} type="button" className="bt-row" aria-pressed={!off} data-off={off || undefined} style={off ? undefined : { color: css(m) }} onClick={() => toggle(m.id)}>
                   <span className="bt-tick" aria-hidden="true"><Icon n="check" className="bt-tick-ic" /></span>
                   <span className="bt-name">{nameAt(m, data.full[1], data.stentAt ?? data.stentDay, false)}</span>
                   <Spark s={data.series[m.id]!} m={m} off={off} stent={data.stentAt ?? data.stentDay ?? null} />
                   <span className="bt-val">{v == null ? '—' : (m.row ?? m.words)(v)}</span>
-                </button>
+                </Control>
               );
             })}
           </section>
@@ -91,13 +93,13 @@ export function Chooser({ data }: { data: Data }) {
             const shownNow = groupShown(g, markState);
             return (
               // (the button's name says what a tap does; the names line under it is its description, so a screen reader hears the medicines too)
-              <button key={g.id} type="button" className="bt-row bt-mrow" aria-pressed={shownNow} data-off={!shownNow || undefined}
+              <Control key={g.id} type="button" className="bt-row bt-mrow" aria-pressed={shownNow} data-off={!shownNow || undefined}
                 aria-label={BT.markRow(g.name, shownNow)} aria-describedby={`${uid}-${g.id}`} onClick={() => setMarks(g.keys, !shownNow)}>
                 <span className="bt-tick" aria-hidden="true"><Icon n="check" className="bt-tick-ic" /></span>
                 <span className="bt-name">{g.name}</span>
                 <span className="bt-mark" data-mark={g.mark} aria-hidden="true" />
                 <span className="bt-mlist" id={`${uid}-${g.id}`}>{g.names.join(', ')}</span>
-              </button>
+              </Control>
             );
           })}
         </section>

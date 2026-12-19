@@ -14,6 +14,7 @@ import { Fragment } from 'react';
 import { useUpdate } from '../../pwa/update-state.ts';
 import { useLayout } from '../layout/layout-class.ts';
 import { opener, OPENER_POPUP } from '../surface/kinds.ts';
+import { Control } from '../surface/Button.tsx';
 
 /** The tabs that open a menu or a dialog of the shell: the others (Treat, Tests) run their feature and show their panel's state. */
 const isOpener = (c: BarControl): boolean => c.feature === undefined && c.opens !== undefined;
@@ -34,7 +35,7 @@ export function ThumbBar({ glass }: { glass: boolean }) {
         return (
           <Fragment key={c.id}>
           {c.id === 'settings' ? <RecordStop tab /> : null}
-          <button type="button" className={c.id === 'settings' && newer ? 'nb-tab upd-ready' : 'nb-tab'} data-tab={c.id}
+          <Control className={c.id === 'settings' && newer ? 'nb-tab upd-ready' : 'nb-tab'} data-tab={c.id}
             {...(menu ? opener(menu, open) : { 'aria-haspopup': OPENER_POPUP })} aria-pressed={c.id === 'tests' ? testsOpen : c.id === 'treat' ? treatOpen : undefined}
             onClick={() => {
               // (Treat, Tests and Show belong to the lobule and the anatomy: from the sinusoid view they first go back out to the lobule, and open there: 2D wireThumbBar outOfSin)
@@ -42,7 +43,7 @@ export function ThumbBar({ glass }: { glass: boolean }) {
               if (menu) useShell.getState().toggle(menu as 'show' | 'settings' | 'search'); else runFeature(c.feature!, c.word);
             }}>
             <I n={c.icon!} /><span className="nb-l">{c.word}</span>
-          </button>
+          </Control>
           </Fragment>
         );
       })}

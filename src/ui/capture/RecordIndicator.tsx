@@ -2,6 +2,7 @@
 import { RECORD } from '../shell/words.ts';
 import { Icon } from '../shell/icons.tsx';
 import { useRecording, toggleRecording } from './record-model.ts';
+import { Control } from '../surface/Button.tsx';
 import './record.css';
 
 /** A ring with a square in it (the recorder's stop): the family's `stop`, the same glyph as the menu's Stop recording row (icon fixes sheet, 3 Dec 2026, card 5). */
@@ -13,8 +14,8 @@ export function RecordStop({ tab = false }: { tab?: boolean }) {
   if (!on) return null;
   const press = () => { void toggleRecording(); };
   return tab
-    ? <button type="button" className="nb-tab rec-stop" aria-label={RECORD.stopButton} title={RECORD.stopHint} onClick={press}><StopMark /><span className="nb-l">Stop</span></button>
-    : <button type="button" className="ib rec-stop" aria-label={RECORD.stopButton} title={RECORD.stopHint} onClick={press}><StopMark /></button>;
+    ? <Control className="nb-tab rec-stop" aria-label={RECORD.stopButton} title={RECORD.stopHint} onClick={press}><StopMark /><span className="nb-l">Stop</span></Control>
+    : <Control className="ib rec-stop" aria-label={RECORD.stopButton} title={RECORD.stopHint} onClick={press}><StopMark /></Control>;
 }
 
 /** True while the stop button is on screen (the presenter pill makes room for it). */

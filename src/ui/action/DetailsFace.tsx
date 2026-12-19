@@ -4,7 +4,7 @@
 import { setDopplerProbe } from '../tests/doppler/probe-state.ts';
 import { useEffect, useState } from 'react';
 import { Icon } from '../shell/icons.tsx';
-import { Button } from '../surface/Button.tsx';
+import { Button, Control } from '../surface/Button.tsx';
 import { useEngine } from '../../engine/store.ts';
 import { useParamsTick } from './params.ts';
 import { useLens } from '../../scene/lenses/store.ts';
@@ -50,14 +50,16 @@ function Panel({ d, onBack }: { d: Details; onBack(): void }) {
         {d.stats.map((s, i) => <div key={s.k} className={`ac-stat${s.wide ? ' wide' : ''}`}><span className="k">{s.k}</span><span className="v">{texts[i]}</span></div>)}
       </div>
       <div className="ac-as">
-        {d.probe && <button type="button" className="ac-btn" onClick={() => { setDopplerProbe(d.probe!); appAct.feature('doppler', 'Doppler'); }}><Icon n="doppler" className="ac-ic" /><span className="ac-bl">{WORDS.doppler}</span></button>}
-        {d.why && <button type="button" className="ac-btn" onClick={() => void openWhy(d.why!)}><Icon n="bulb" className="ac-ic" /><span className="ac-bl">{WORDS.why}</span></button>}
+        {d.probe && <Control className="ac-btn" onClick={() => { setDopplerProbe(d.probe!); appAct.feature('doppler', 'Doppler'); }}>
+          <Icon n="doppler" className="ac-ic" /><span className="ac-bl">{WORDS.doppler}</span></Control>}
+        {d.why && <Control className="ac-btn" onClick={() => void openWhy(d.why!)}><Icon n="bulb" className="ac-ic" /><span className="ac-bl">{WORDS.why}</span></Control>}
       </div>
       {d.note && <p className="ac-dnote">{d.note}</p>}
       {d.about && <section className="ac-dabout"><h3>{d.about.title}</h3><p>{d.about.text}</p></section>}
       {d.connections && (
         <section className="ac-dabout"><h3>{WORDS.connections}</h3>
-          <div className="ac-as">{d.connections.map((c) => <button key={c.id} type="button" className="ac-btn" onClick={() => selectStructure({ type: 'edge', id: c.id })}><span className="ac-bl">{c.label}</span></button>)}</div>
+          <div className="ac-as">{d.connections.map((c) => <Control key={c.id} className="ac-btn" onClick={() => selectStructure({ type: 'edge', id: c.id })}>
+            <span className="ac-bl">{c.label}</span></Control>)}</div>
         </section>
       )}
       </div>

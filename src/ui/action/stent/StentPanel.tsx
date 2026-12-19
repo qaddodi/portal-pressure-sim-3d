@@ -29,6 +29,7 @@ import { SliderRow } from '../../controls/SliderRow.tsx';
 import { motionFor, stillFrames } from '../../a11y/motion.ts';
 import { Icon } from '../../shell/icons.tsx';
 import { Fade } from '../../fade.tsx';
+import { Control } from '../../surface/Button.tsx';
 
 
 /** A row's own small drawing of what it sets (owner's T3, 1 Dec 2026): a tube with its width measured, a tube narrowing at its end, a tube pinched in the middle. Stroke only, in the row's colour. */
@@ -75,7 +76,8 @@ function SegCtl({ v, p }: { v: Ctl; p: unknown }) {
     <div className="sr-ctl sr-ctl-seg" data-ctl={v.id}>
       <span className="sr-cap">{name}</span>
       <div className="sr-seg" role="group" aria-label={name}>
-        {v.options!.map((o) => <button key={o[0]} type="button" data-t={o[1]} aria-pressed={o[0] === cur} onClick={() => (v as unknown as { set(val: string): void }).set(o[0])}>{o[1]}</button>)}
+        {/* lint-ok unsafe-cast: the line moved onto Control, the cast is as it was */}
+        {v.options!.map((o) => <Control key={o[0]} data-t={o[1]} aria-pressed={o[0] === cur} onClick={() => (v as unknown as { set(val: string): void }).set(o[0])}>{o[1]}</Control>)}
       </div>
     </div>
   );
@@ -181,20 +183,20 @@ export function StentEditor({ id, lead = false }: StentEditorProps) {
               const w = tileWords(r.id, id, p) as [string, string, string], t = rowValue(r.id, id, p);
               return (
                 <div key={r.id} className="sr-item" data-row={r.id}>
-                  {/* lint-ok raw-button: M1 stent-editor row tile as it was; only wrapped in Fade */}
-                  <button ref={(el) => { if (el) rowEls.current.set(r.id, el); else rowEls.current.delete(r.id); }} type="button" className="sr-row" data-audit-select=""
+                  <Control ref={(el) => { if (el) rowEls.current.set(r.id, el); else rowEls.current.delete(r.id); }} type="button" className="sr-row" data-audit-select=""
                     aria-expanded={open === r.id} aria-label={`Edit ${r.name}: ${t}`} onClick={() => choose(r.id)}>
                     <span className="sr-n"><RowGlyph id={r.id} /><span>{r.name}</span></span>
                     <span className="sr-v"><b>{w[0]}</b><u>{w[1] ? ` ${w[1]}` : ''}</u></span>
                     <span className="sr-ts">{w[2]}</span>
-                  </button>
+                  </Control>
                   {open === r.id ? editor(r, false) : leaving === r.id ? editor(r, true) : null}
                 </div>
               );
             })}
           </div>
         </Fade>
-        <button type="button" className="se-summary" aria-live="polite" aria-label={`${sum}. Open in Tests, IR`} inert={!folded} tabIndex={folded ? 0 : -1} onClick={() => openStentInIr(id)}><span className="se-sum-t">{sum}</span><OrderIcon n="chev-right" className="se-sum-ic" /></button>
+        <Control className="se-summary" aria-live="polite" aria-label={`${sum}. Open in Tests, IR`} inert={!folded}
+          tabIndex={folded ? 0 : -1} onClick={() => openStentInIr(id)}><span className="se-sum-t">{sum}</span><OrderIcon n="chev-right" className="se-sum-ic" /></Control>
       </div>
     </div>
   );

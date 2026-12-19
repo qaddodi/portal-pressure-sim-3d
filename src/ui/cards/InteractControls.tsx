@@ -6,7 +6,7 @@
 // (every option's reason is laid in one grid cell, only the chosen one seen), so the card does not grow when the room commits.
 import { useEffect, useState } from 'react';
 import { SliderRow } from '../controls/SliderRow.tsx';
-import { Button } from '../surface/Button.tsx';
+import { Button, Control } from '../surface/Button.tsx';
 import type { Slide, Deck } from '../../decks/schema.ts';
 import { wasRight } from '../../decks/interact.ts';
 import { useInteract } from '../deck/interact-state.ts';
@@ -47,12 +47,12 @@ export function InteractControls({ slide, deck }: { slide: Slide; deck: Deck }) 
       {c.kind === 'choose' ? (
         <div className="pz-ab pz-int-opts" role="group" aria-label="Choose one" inert={done || undefined}>
           {c.options.map((o, k) => (
-            <button key={k} type="button" className="pz-abb" data-audit-select="" data-on={answer === k ? '' : undefined}
+            <Control key={k} type="button" className="pz-abb" data-audit-select="" data-on={answer === k ? '' : undefined}
               data-mark={!done ? undefined : k === rightAt ? 'right' : k === answer ? 'pick' : undefined} onClick={() => commit(k)}>
               {/* (the letter is the stylesheet's, from data-l, so the option's words stay its whole text: the capture names a choice by its text, capture-model.ts choiceName) */}
               <span className="pz-int-l" aria-hidden="true"><span className="pz-int-ch" data-l={LETTERS[k]} /><Icon n="check" className="pz-int-ok" /></span>
               <span className="pz-int-t">{o.text}</span>
-            </button>
+            </Control>
           ))}
         </div>
       ) : null}

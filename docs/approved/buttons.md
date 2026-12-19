@@ -84,7 +84,9 @@ anywhere else.
 - **Sizes:** each button now takes `--hit` (a mouse's 36 px is 4 px over the old 32 and 8 over the old 28; touch is the 44 it already was). The Seg is `--hit` + 6 (the old switch was 26 + 4, 44 + 4 on touch).
   The pane-need rows are the calibrated figures and are unchanged.
 
-## Still to move onto it
+## Every button is written in the shared layer (19 Dec 2026, review R3)
 
-The remaining hand-drawn buttons the lint rule raw-button counts (its allowance
-falls with each surface), and the other copies of the two-part control (`.seg`, `.ac-seg`, `.sr-seg`, `.cmp-seg`, `.dop-seg`).
+The element `<button>` is written only in `src/ui/surface/` (Button, Seg, CloseX, SheetGrab and `Control`). `Control` (Button.tsx) is a pressable that draws nothing itself: a bar's key, a menu row,
+a tab, a pick of a choice or a stepper wears the class a sheet gives it, and it renders as it did. The lint rule raw-button is strict (no allowance, no touched-lines grace); it also catches
+`createElement('button')` in a .ts/.tsx file. Moving a `Control` onto a Button kind or the Seg is a look change and goes through his mocks first (icon heights, the one chosen state, the focus ring's offset).
+Still on the old looks: the `.seg`, `.ac-seg`, `.sr-seg`, `.cmp-seg`, `.dop-seg` copies of the two-part control, and the buttons the 2D `.js` copies build with `h()` (from-readings).

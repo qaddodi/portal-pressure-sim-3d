@@ -36,6 +36,7 @@ import { isCustomCase } from '../action/case-name.ts';
 import { currentParams, useParamsTick } from '../action/params.ts';
 import { RecordStop } from '../capture/RecordIndicator.tsx';
 import { reduced } from '../a11y/motion.ts';
+import { Control } from '../surface/Button.tsx';
 
 interface Tb { id: string; label: string | null; title: string | null; text: string | null }
 export const tb = (id: string): Tb => UI.topbar.find((t) => t.id === id) as unknown as Tb;
@@ -67,7 +68,8 @@ export function ViewPills() {
       {VIEWS.map((v) => {
         const hidden = !pillViews().includes(v.id);
         return (
-          <button key={v.id} type="button" data-view={v.id} aria-pressed={view === v.id} {...fadeAttrs(!hidden)} data-pending={!ready[v.id] || undefined} title={UI.views.find((x) => x.id === v.id)?.label} onClick={() => tapPill(v.id, view)}>{v.label}</button>
+          <Control key={v.id} type="button" data-view={v.id} aria-pressed={view === v.id} {...fadeAttrs(!hidden)}
+            data-pending={!ready[v.id] || undefined} title={UI.views.find((x) => x.id === v.id)?.label} onClick={() => tapPill(v.id, view)}>{v.label}</Control>
         );
       })}
     </div>
@@ -91,11 +93,11 @@ function LensButton({ c }: { c: BarControl }) {
   if (!pickable) return <div className="lens-btn" id="btnLayers" data-plain=""><span className="lens-name" id="colorModeLabel">{name}</span><LensKey /></div>;
   return (
     <>
-      <button type="button" className="lens-btn" id="btnLayers" {...opener('lens', open)} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('lens')}>
+      <Control className="lens-btn" id="btnLayers" {...opener('lens', open)} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('lens')}>
         <span className="lens-name" id="colorModeLabel">{name}</span>
         <LensKey />
         <I n={c.icon!} className="chev" />
-      </button>
+      </Control>
       <Menu id="lens" label={c.word} title={c.word} cls="layers-pop" width="m" align="end">
         <LensMenu />
       </Menu>
@@ -107,9 +109,9 @@ function LensButton({ c }: { c: BarControl }) {
 function ShowButton({ c }: { c: BarControl }) {
   const open = useShell((s) => s.sheet === 'show');
   return (
-    <button type="button" className="chip-btn" id="btnBlood" {...opener('show', open)} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('show')}>
+    <Control className="chip-btn" id="btnBlood" {...opener('show', open)} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('show')}>
       <I n={c.icon!} /><span>{c.word}</span><I n="chev-down" className="chev" />
-    </button>
+    </Control>
   );
 }
 
@@ -120,12 +122,12 @@ function Act({ c, id, className = '' }: { c: BarControl; id: string; className?:
   const treatOpen = useTreat((s) => s.open), isTreat = c.id === 'treat';
   const press = (e: MouseEvent<HTMLButtonElement>) => { if (isTests && !testsOpen && e.detail === 0) askTestsFocus(); runFeature(c.feature!, c.word); };
   return (
-    <button
+    <Control
       type="button" className={`${className} tb-act`.trim()} id={id} aria-label={c.word} title={c.tip ?? undefined}
       {...(isTests ? opener('tests', testsOpen) : isTreat ? opener('treat', treatOpen) : { 'aria-haspopup': OPENER_POPUP })} onClick={press}
     >
       <I n={c.icon!} /><span>{c.word}</span>
-    </button>
+    </Control>
   );
 }
 
@@ -140,13 +142,14 @@ function TopControl({ c }: { c: BarControl }) {
     case 'tests': return <Act c={c} id="tabInstruments" className="measure-launch" />;
     case 'settings':
       return (
-        <button type="button" className={settingsNewer ? 'ib upd-ready' : 'ib'} id="btnSettings" {...opener('settings', sheet === 'settings')} aria-label={c.word} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('settings')}><I n={c.icon!} /></button>
+        <Control className={settingsNewer ? 'ib upd-ready' : 'ib'} id="btnSettings" {...opener('settings', sheet === 'settings')}
+          aria-label={c.word} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('settings')}><I n={c.icon!} /></Control>
       );
     case 'search':
       return (
-        <button type="button" className="pal-btn" id="btnPalette" {...opener('search', sheet === 'search')} aria-label={c.word} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('search')}>
+        <Control className="pal-btn" id="btnPalette" {...opener('search', sheet === 'search')} aria-label={c.word} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('search')}>
           <I n={c.icon!} /><span className="pal-l">{c.word}</span><kbd>{keyLabel('Ctrl/⌘ K')}</kbd>
-        </button>
+        </Control>
       );
     default: return null;
   }
@@ -172,7 +175,7 @@ export function TopBar() {
     <header ref={barRef} className="topbar float-ui stage-blocker" id="topbar" data-hidden={mode === 'deck' || undefined} aria-label="Top bar">
       <div className="float-pill tb-id">
         <span className="tb-face" data-glass aria-hidden="true" />
-        <button type="button" className="menu-btn" id="btnMenu" {...opener('menu', sheet === 'menu')} title={menu.title ?? undefined} onClick={() => useShell.getState().toggle('menu')}>
+        <Control className="menu-btn" id="btnMenu" {...opener('menu', sheet === 'menu')} title={menu.title ?? undefined} onClick={() => useShell.getState().toggle('menu')}>
           <I n="menu" className="tb-menu-ic" />
           <i className="brand-mark" aria-hidden="true" />
           <span className="scenario-v" id="scenarioName"><span className="sn-l">{patient}</span><span className="sn-s">{short}</span><span className="sn-c">{COMPACT[short] ?? short}</span></span>
@@ -180,7 +183,7 @@ export function TopBar() {
               them finds it; the name follows the form shown, the other two are display: none) */}
           {menu.label && <span className="sr-only">, {menu.label}</span>}
           <I n="chev-down" className="chev" />
-        </button>
+        </Control>
       </div>
       <div className="stage-bar top" id="stageTop">
         <div className="sb-left" />
@@ -252,9 +255,9 @@ export function StainPill() {
           const id = STAIN_ID[r.label]!;
           const wait = at === id && waiting === id;
           return (
-            <button key={id} type="button" data-stain={id} aria-pressed={at === id} aria-busy={wait || undefined} data-wait={wait ? '' : undefined} title={r.hint} onClick={() => setStainPick(id)}>
+            <Control key={id} type="button" data-stain={id} aria-pressed={at === id} aria-busy={wait || undefined} data-wait={wait ? '' : undefined} title={r.hint} onClick={() => setStainPick(id)}>
               <StainTile kind={id} wait />{r.label}
-            </button>
+            </Control>
           );
         })}
       </div>

@@ -12,6 +12,7 @@ import { procPlanOf, specFor, stepsOfPlan } from '../deck/procs-plan.ts';
 import { useProc, NO_PROC } from '../deck/procs-state.ts';
 import { playProcedure } from '../deck/procs-link.ts';
 import { fitRailName, railOf } from './proc-rail.ts';
+import { Control } from '../surface/Button.tsx';
 
 // The button draws the family's own stroke glyphs (icon fixes sheet, 3 Dec 2026, card 1): Play's outline, and Restart for Replay as the play bar does.
 const ICON = { play: 'play', replay: 'restart' } as const;
@@ -43,9 +44,9 @@ export function ProcRow({ slide, deck }: { slide: Slide; deck: Deck }) {
   return (
     <div className="pz-prail-box" role="group" aria-label={`${st.name}, step by step: Next plays each step`} {...(r.why ? { 'data-why': r.why, title: r.why } : {})}>
     <div className="pz-prail">
-      <button type="button" className="pz-prail-go" disabled={r.disabled} aria-label={r.action} title={r.why || r.action} onClick={() => playProcedure()}>
+      <Control className="pz-prail-go" disabled={r.disabled} aria-label={r.action} title={r.why || r.action} onClick={() => playProcedure()}>
         <Icon n={ICON[r.icon]} />
-      </button>
+      </Control>
       <span className="pz-prail-track" style={track} role="list" aria-hidden={n < 2 ? true : undefined}>
         <i className="pz-prail-line" />
         <i className="pz-prail-fill" style={{ transform: `scaleX(${r.fill.toFixed(4)})` }} />

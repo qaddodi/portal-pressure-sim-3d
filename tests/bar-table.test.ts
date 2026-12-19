@@ -82,7 +82,7 @@ test('every opener of a surface says aria-haspopup the one way, the role the she
 
 test('the lens button is a real button, not a div with a role', () => {
   const top = code('src/ui/shell/TopBar.tsx');
-  assert.ok(/<button type="button" className="lens-btn" id="btnLayers"/.test(top));
+  assert.ok(/<Control className="lens-btn" id="btnLayers"/.test(top));
   assert.ok(!/role="button"/.test(top) && !/onKeyDown/.test(top.slice(top.indexOf('function LensButton'), top.indexOf('function ShowButton'))), 'no role, no hand-made Enter and Space');
 });
 

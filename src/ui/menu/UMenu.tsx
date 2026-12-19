@@ -26,7 +26,7 @@ import { profileScene, PROF_H } from './profile-frame.ts';
 // @ts-ignore plain JS copied from the 2D app
 import { SNAPSHOTS } from './snapshots.copied.js';
 import { I } from '../shell/icons.tsx';
-import { Button } from '../surface/Button.tsx';
+import { Button, Control } from '../surface/Button.tsx';
 import { useUi } from '../ui-store.ts';
 import { resumeFor } from '../deck/resume.ts';
 import { readMine, type Script } from '../deck/script-library.ts';
@@ -146,12 +146,12 @@ interface ItemProps { k: string; row: Row; filtered: boolean; current?: boolean;
 function Item({ k, row, filtered, current, info, open, onInfo, onHover, onPress, lead, text, sub, metas, pv }: ItemProps) {
   return (
     <li {...fadeAttrs(!filtered, 'y')}><div className="fade-in um-li-in">
-      <button type="button" className="um-row" data-k={k} data-find={row.find} aria-current={current ? 'true' : undefined} onClick={onPress}
+      <Control className="um-row" data-k={k} data-find={row.find} aria-current={current ? 'true' : undefined} onClick={onPress}
         onPointerEnter={(e) => { if (e.pointerType === 'mouse') onHover(e.currentTarget); }} onPointerLeave={() => onHover(null)}
         onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) onHover(e.currentTarget); }} onBlur={() => onHover(null)}>
         {lead}<span className="um-t rw-cur">{text}{sub}</span>{metas}{CHECK}
-      </button>
-      <button type="button" className="um-info" aria-label={`About ${info}`} aria-expanded={open} onClick={onInfo}><I n="info" /></button>
+      </Control>
+      <Control className="um-info" aria-label={`About ${info}`} aria-expanded={open} onClick={onInfo}><I n="info" /></Control>
       <Inline open={open}>{pv}</Inline>
     </div></li>
   );
@@ -424,7 +424,9 @@ export function UMenu() {
       data={{ 'data-tab': tab }} onKeyDown={onKeyDown} beside={beside}>
       <div className="um-tabs" role="tablist" aria-label="Menu">
         {TABS.map((t) => (
-          <button key={t.id} type="button" className="um-tab" role="tab" id={`umtab-${t.id}`} data-tab={t.id} aria-selected={tab === t.id} aria-controls={`umcol-${t.id}`} onClick={() => setTab(t.id, true)}><I n={TAB_ICON[t.id]} className="um-hi" /><span>{t.label}</span></button>
+          <Control key={t.id} type="button" className="um-tab" role="tab" id={`umtab-${t.id}`} data-tab={t.id} aria-selected={tab === t.id}
+            aria-controls={`umcol-${t.id}`} onClick={() => setTab(t.id, true)}><I n={TAB_ICON[t.id]} className="um-hi"
+            /><span>{t.label}</span></Control>
         ))}
       </div>
       <div className="um-cols">
@@ -438,9 +440,8 @@ export function UMenu() {
           <Fade as="div" axis="y" className="um-g scripts" on={!mineHidden}>
             <div className="um-gl" id="umt-mine"><b>{W.yourScripts}</b>
               <span className="um-gacts">
-                <button type="button" className="um-link" title={W.newTitle} onClick={() => void newScript()}><I n="plus" /><span>{W.yourScriptsNew}</span></button>
-                {/* lint-ok raw-button: the Import link as it was; only its glyph changed (download to upload) */}
-                <button type="button" className="um-link" title={W.importHint} onClick={openImport}><I n="upload" /><span>{W.yourScriptsImport}</span></button>
+                <Control className="um-link" title={W.newTitle} onClick={() => void newScript()}><I n="plus" /><span>{W.yourScriptsNew}</span></Control>
+                <Control className="um-link" title={W.importHint} onClick={openImport}><I n="upload" /><span>{W.yourScriptsImport}</span></Control>
               </span>
             </div>
             {mine.length ? <ul aria-labelledby="umt-mine">{mine.map(scriptItem)}</ul> : <p className="um-note">{W.yourScriptsEmpty}</p>}
@@ -455,8 +456,8 @@ export function UMenu() {
         </section>
         <section className="um-col" data-col="patients" id="umcol-patients" role="tabpanel" aria-labelledby="umtab-patients">
           <Fade as="div" axis="y" className="um-g um-fr" on={frShown}><ul><li>
-            <button type="button" className="um-row um-fromread" data-k="from-readings" onClick={() => openFromReadings()}>   {/* lint-ok raw-button: a menu row, as it was */}
-              <I n="rewind" className="um-play um-frg" /><span className="um-t">From readings</span><span className="um-m">Work backward</span></button>
+            <Control className="um-row um-fromread" data-k="from-readings" onClick={() => openFromReadings()}>
+              <I n="rewind" className="um-play um-frg" /><span className="um-t">From readings</span><span className="um-m">Work backward</span></Control>
           </li></ul></Fade>
           {groups.map((g) => (
             <Fade key={g.group} as="div" axis="y" className="um-g" on={!hiddenGroup(g.patients.map((p) => 'p:' + p.id), shownT)}>
@@ -497,9 +498,8 @@ export function UMenu() {
         <Fade as="button" type="button" className="um-link um-other" on={!!empty.other} onClick={() => empty.otherTab && setTab(empty.otherTab, true)}>
           <span>{empty.other}</span><I n="chev-right" /></Fade></Fade>
       <footer className="um-foot">
-        <button type="button" className="um-link" onClick={() => { close(); shareView(patientId); }}><I n="share" /><span>{ACTION_NAMES.copyLink.short}</span></button>
-        {/* lint-ok raw-button: the Help link as it was; only its handler moved to the shell's own action */}
-        <button type="button" className="um-link" onClick={() => useShell.getState().open('help')}><I n="help" /><span>Help</span></button>
+        <Control className="um-link" onClick={() => { close(); shareView(patientId); }}><I n="share" /><span>{ACTION_NAMES.copyLink.short}</span></Control>
+        <Control className="um-link" onClick={() => useShell.getState().open('help')}><I n="help" /><span>Help</span></Control>
         <span className="um-esc">Esc closes</span>
       </footer>
     </Menu>

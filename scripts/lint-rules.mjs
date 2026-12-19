@@ -705,12 +705,13 @@ export const RULES = {
       return ms(o) || (o?.type === 'ObjectExpression' && o.properties.some((q) => q.type === 'Property' && !q.computed && q.key.name === 'duration' && ms(q.value)));
     },
   },
-  /** One button (owner's pick B "Ink", 2 Dec 2026; docs/approved/buttons.md): a pressable thing in src/ui is a Button of a kind (surface/Button.tsx), a choice is the one Seg
-   *  (surface/Seg.tsx), a close is CloseX; a raw `<button>` element outside src/ui/surface/ is a look picked by proximity again. The allowance is today's hand-drawn buttons
-   *  and it only goes down as each surface moves onto the system. The debug tools and the 2D copies are not the app's buttons. */
+  /** One button (owner's pick B "Ink", 2 Dec 2026; docs/approved/buttons.md): every pressable thing in src/ui is a Button of a kind, a Seg part or a Control (surface/Button.tsx, the one place the
+   *  `<button>` element is written), a close is CloseX. A raw `<button>` (JSX, or `createElement('button')` in a .ts/.tsx file) outside src/ui/surface/ is a look picked by proximity again.
+   *  Strict since 19 Dec 2026 (review R3: the 98 old ones moved onto Control with no change of look). The debug tools, the ?perf overlay and the 2D .js copies (they build buttons with `h()`) are not counted. */
   'raw-button': {
-    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/surface', 'src/ui/debug'),
-    visit: (n) => n.type === 'JSXOpeningElement' && n.name.type === 'JSXIdentifier' && n.name.name === 'button',
+    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/surface', 'src/ui/debug', 'src/ui/perf'),
+    visit: (n) => n.type === 'JSXOpeningElement' && n.name.type === 'JSXIdentifier' && n.name.name === 'button'
+      || n.type === 'CallExpression' && callName(n) === 'createElement' && n.arguments[0]?.type === 'Literal' && n.arguments[0].value === 'button',
   },
   /** The old button and switch classes are gone (the one-button push, 3 Dec 2026; docs/approved/buttons.md): a `className` holding `btn`, `ps-btn` or `pressure-switch` draws a control the Button or the Seg
    *  already is, a look picked by proximity again. A pressable thing is `<Button kind=...>` (surface/Button.tsx), a two-to-four part choice is `<Seg>` (surface/Seg.tsx). `btn-row` and the like are other words. */
@@ -860,10 +861,10 @@ export function judgeLegacy(counts, baseline) {
   return { over, under };
 }
 
-/** Rules whose old hits are still in the code (13 Dec 2026: counts on 5 Dec to 13 Dec were raw-time 18, layout-read 252, reduced-motion-skip 5, unsafe-cast 307, raw-button 98, raw-colour 28).
+/** Rules whose old hits are still in the code (13 Dec 2026: counts on 5 Dec to 13 Dec were raw-time 18, layout-read 252, reduced-motion-skip 5, unsafe-cast 307, raw-button 98 (strict since 19 Dec), raw-colour 28).
  *  They are not counted in a file any more. A hit fails when it sits on a line the branch adds or changes (scripts/touched-lines.mjs), unless the line says `lint-ok <rule>: <why>`; the old hits
  *  stand until someone touches that line. Every other rule is strict: one hit fails. A new rule is strict unless it is added here, and a rule that reaches no hits is deleted from here. */
-export const TOUCHED_RULES = new Set(['raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-button', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers']);
+export const TOUCHED_RULES = new Set(['raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers']);
 
 /** The hits of TOUCHED_RULES that fail: on a touched line, and not marked `lint-ok <rule>`. `touched` is touchedLines().touched (null: not known, nothing fails here: the caller reports that). `textOf(path)` is the file's text. */
 export function touchedHits(hits, touched, textOf, isTouched) {

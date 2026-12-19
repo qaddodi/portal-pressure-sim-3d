@@ -10,7 +10,8 @@ import { readBox, readMetric, readStyle } from '../../layout-snap.ts';
 import { observeThenFit } from '../../layout/fit-later.ts';
 import { ICON_PATHS } from '../../shell/icon-paths.ts';
 import { CHECK } from '../../surface/Row.tsx';
-import { openLayer } from '../../surface/layers.ts';   // (the chosen vessel is told by weight and the one check, as every list: owner's pick, 2 Dec)
+import { openLayer } from '../../surface/layers.ts';
+import { Control } from '../../surface/Button.tsx';   // (the chosen vessel is told by weight and the one check, as every list: owner's pick, 2 Dec)
 
 /** `side` is the edge of the button the list lines up with: the Tests Doppler's sits at the left of its head ('start'); 'end' lines it up with a right-hand button. */
 export function VesselMenu({ value, onPick, side = 'end', className }: { value: string; onPick(id: string): void; side?: 'start' | 'end'; className?: string }): ReactNode {
@@ -86,10 +87,10 @@ export function VesselMenu({ value, onPick, side = 'end', className }: { value: 
   };
   return (
     <>
-      <button ref={btn} type="button" className={className ? `dop-vbtn ${className}` : 'dop-vbtn'} data-side={side} aria-haspopup="listbox" aria-expanded={open} aria-label="Vessel"
+      <Control ref={btn} type="button" className={className ? `dop-vbtn ${className}` : 'dop-vbtn'} data-side={side} aria-haspopup="listbox" aria-expanded={open} aria-label="Vessel"
         title={label.short ? vesselName(value) : undefined} onClick={toggle}>
         <span data-short={label.short || undefined}>{label.text}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_PATHS['chev-down']} /></svg>
-      </button>
+      </Control>
       {p.shown ? createPortal(
         <div ref={pop} data-popup data-glass className={`dop-vmenu${p.leaving ? ' leaving' : ''}`}
           role="listbox" aria-label="Vessel" style={{ top: at.top, right: at.right, left: at.left, maxHeight: at.maxH }}>
@@ -97,8 +98,8 @@ export function VesselMenu({ value, onPick, side = 'end', className }: { value: 
             <div key={g.group} role="group" aria-label={g.group}>
               <div className="dop-vg">{g.group}</div>
               {g.vessels.map((v) => (
-                <button key={v.id} type="button" role="option" className="dop-vi" aria-selected={v.id === value} aria-current={v.id === value ? 'true' : undefined}
-                  onClick={() => { onPick(v.id); setOpen(false); }}><span>{v.name}</span>{CHECK}</button>
+                <Control key={v.id} type="button" role="option" className="dop-vi" aria-selected={v.id === value} aria-current={v.id === value ? 'true' : undefined}
+                  onClick={() => { onPick(v.id); setOpen(false); }}><span>{v.name}</span>{CHECK}</Control>
               ))}
             </div>
           ))}

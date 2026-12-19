@@ -26,6 +26,7 @@ import { useSlidePin } from '../slide/pin.ts';
 import { observeThenFit } from '../../layout/fit-later.ts';
 import { fadeAttrs } from '../../fade.tsx';
 import { useView } from '../views.ts';
+import { Control } from '../../surface/Button.tsx';
 
 const same = (a: Report | null, b: Report) => !!a && JSON.stringify(a) === JSON.stringify(b);
 
@@ -190,13 +191,14 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
             {/* the display is the one raised control (surface/Seg.tsx; review R6), at today's width (doppler-card.css) */}
             <Seg className="dop-modes" label="Doppler display" value={mode} options={modes.map((x) => ({ value: x.id, label: x.short, title: `Doppler display: ${x.label}` }))}
               onChange={(v) => { m.mode = v; setMode(v); }} />
-            {/* lint-ok raw-button: existing dop-tint toolbar toggle */}
-            <button type="button" className="dop-tint dop-inv" aria-pressed={invert}
+            <Control className="dop-tint dop-inv" aria-pressed={invert}
               title="Invert the display: show flow away from the probe above the baseline; swaps the toward/away colors"
               onClick={() => { m.invert = !m.invert; setInvert(m.invert); }}>
               <I n="invert" /><span className="dop-lbl">Invert</span>
-            </button>
-            <button type="button" className="dop-tint dop-sweep" title={`Sweep window: ${WINDOWS[sweepIndex]} seconds. Click to change.`} aria-label={`Doppler sweep duration: ${WINDOWS[sweepIndex]} seconds. Activate to cycle.`} onClick={() => { m.cycleSweep(); setSweepIndex(m.sweepIndex); }}><I n="timer" /><span className="dop-sweep-label">{WINDOWS[sweepIndex]} s</span></button>
+            </Control>
+            <Control className="dop-tint dop-sweep" title={`Sweep window: ${WINDOWS[sweepIndex]} seconds. Click to change.`}
+              aria-label={`Doppler sweep duration: ${WINDOWS[sweepIndex]} seconds. Activate to cycle.`} onClick={() => { m.cycleSweep(); setSweepIndex(m.sweepIndex); }}>
+              <I n="timer" /><span className="dop-sweep-label">{WINDOWS[sweepIndex]} s</span></Control>
           </div>
         </div>
       )}
@@ -225,7 +227,9 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
               <div key={t.k} className={[t.k === 'Speed' ? 'dop-speed' : '', t.here ? 'on' : ''].filter(Boolean).join(' ') || undefined} {...fadeAttrs(t.show)} data-out={judged(t) ? String(!!t.out) : undefined} title={t.title}>
                 <dt className="dop-k" aria-label={t.k === 'CI' ? 'Congestion index' : t.k === 'RI' ? 'Resistive index' : undefined}>
                   {t.seg && !p.slide
-                    ? <button type="button" className="dop-seg" aria-pressed={!!t.here} title={`Sample the stent at its ${t.label.toLowerCase()} end`} aria-label={`${t.label}, ${t.v} centimeters per second${t.here ? ', sampling here' : ''}. Activate to sample here.`} onClick={() => setGate(t.seg as Gate)}>{t.label}</button>
+                    ? <Control className="dop-seg" aria-pressed={!!t.here} title={`Sample the stent at its ${t.label.toLowerCase()} end`}
+                      aria-label={`${t.label}, ${t.v} centimeters per second${t.here ? ', sampling here' : ''}. Activate to sample here.`}
+                      onClick={() => setGate(t.seg as Gate)}>{t.label}</Control>
                     : t.label}
                 </dt>
                 <dd className="dop-v tnum">{t.v}{t.unit && t.v !== '—' ? <small>{t.unit}</small> : null}{judged(t) ? <i className="dop-dev" aria-hidden={!t.out}>{devWord(t)}</i> : null}</dd>
