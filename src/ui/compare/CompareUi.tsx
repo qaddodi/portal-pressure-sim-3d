@@ -1,6 +1,7 @@
 // Compare on screen (2D main.js renderBanner, compare.js section): the switch under the top bar (Then, Now, Change and the Differences button), the "Showing <then>" badge, and the
 // Differences table (compare/Differences.tsx). They are always in the page and fade (opacity), never pop.
 import { Control } from '../surface/Button.tsx';
+import { Seg, type SegOption } from '../surface/Seg.tsx';
 import { useShell } from '../shell/store.ts';
 import { useCompare, type CompareView } from './store.ts';
 import { CMP, comparing, comparingAria, thenTitle, changeTitle, showing } from './words.ts';
@@ -14,14 +15,12 @@ export function CompareBanner() {
   const when = snap?.when ?? '';
   const [nA, nB] = snap?.names ?? [CMP.then, CMP.now];
   const pick = (v: CompareView) => useCompare.getState().setView(v);
-  const seg: [CompareView, string, string][] = [['A', nA, thenTitle(when)], ['B', nB, CMP.live], ['D', CMP.change, changeTitle(when)]];
+  const seg: SegOption<CompareView>[] = [{ value: 'A', label: nA, title: thenTitle(when) }, { value: 'B', label: nB, title: CMP.live }, { value: 'D', label: CMP.change, title: changeTitle(when) }];
   return (
     <>
       <div className="cmp-banner" data-glass data-on={on} inert={!on}>
         <span className="cmp-label">{comparing(when)}</span>
-        <div className="cmp-seg" role="group" aria-label={comparingAria(when)}>
-          {seg.map(([v, name, title]) => <Control key={v} type="button" aria-pressed={view === v} title={title} onClick={() => pick(v)}><b>{name}</b></Control>)}
-        </div>
+        <Seg label={comparingAria(when)} options={seg} value={view} onChange={pick} />
         <Control className="cmp-table-btn" title={CMP.tableTitle} onClick={() => useShell.getState().open('compare')}>{CMP.tableBtn}</Control>
       </div>
       <div className="cmp-badge" data-on={on && view === 'A'} aria-hidden={!(on && view === 'A')}>{showing(when)}</div>

@@ -8,7 +8,7 @@
   background: transparent; color: var(--text); font: 600 var(--t-body) / 1 var(--ui); white-space: nowrap;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: background-color var(--d-small) var(--ease), color var(--d-small) var(--ease),
-    border-color var(--d-small) var(--ease), opacity var(--d-small) var(--ease), scale var(--d-flip) var(--ease); }
+    border-color var(--d-small) var(--ease), opacity var(--d-small) var(--ease), box-shadow var(--d-small) var(--ease), scale var(--d-flip) var(--ease); }
 .ui-b .ui-b-ic { flex: none; width: 16px; height: 16px; }
 .ui-b:not(:disabled):active { scale: var(--press); }
 /* (the press scale is a move: under Reduce Motion it is not drawn at all, rather than snapping: a11y/reduced.css drops every press scale in one rule; 3 Dec review 06 B-26) */
@@ -30,10 +30,11 @@
 .ui-b-text.ui-b-quiet { color: var(--text-2); }
 @media (hover: hover) { .ui-b.ui-b-text:not(:disabled):hover { background: var(--accent-soft); } }
 .ui-b-text:not(:disabled):active { background: var(--accent-soft); }
-.ui-b-text:disabled { color: var(--text-3); opacity: 1; }   /* (it keeps 600: a lighter weight narrowed the word and moved its row, 3 Dec review 06 B-17) */
 .ui-b.ui-b-text[aria-pressed="true"]:disabled { color: var(--text); }   /* (a text button that is on while the others wait, as IR's Watch row while a procedure plays, keeps its ink: the one that is running reads) */
 /* icon: square, the second text colour */
 .ui-b-icon { width: var(--hit); padding: 0; color: var(--text-2); }
+/* chosen: one raised look for every icon toggle (19 Dec 2026, his pick: the Seg's raised part, not an accent box) */
+.ib[aria-pressed="true"], .tb-act[aria-pressed="true"], .tb-act[aria-expanded="true"], .ui-b.ui-b-icon[aria-pressed="true"] { background: var(--surface-2); color: var(--text); box-shadow: var(--shadow-raised); }
 .ui-b-icon .ui-b-ic { width: var(--ic-m); height: var(--ic-m); }   /* (20 px on the icon ladder 16/20/24: icon fixes sheet, 3 Dec 2026) */
 /* the one close (surface/parts.tsx CloseX) keeps the 20 px glyph every X had on its .ib; only its box grew to --hit (3 Dec review 06 F1) */
 .sf-x .ui-b-ic { width: var(--ic-m); height: var(--ic-m); }

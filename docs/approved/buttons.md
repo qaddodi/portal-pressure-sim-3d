@@ -89,4 +89,10 @@ anywhere else.
 The element `<button>` is written only in `src/ui/surface/` (Button, Seg, CloseX, SheetGrab and `Control`). `Control` (Button.tsx) is a pressable that draws nothing itself: a bar's key, a menu row,
 a tab, a pick of a choice or a stepper wears the class a sheet gives it, and it renders as it did. The lint rule raw-button is strict (no allowance, no touched-lines grace); it also catches
 `createElement('button')` in a .ts/.tsx file. Moving a `Control` onto a Button kind or the Seg is a look change and goes through his mocks first (icon heights, the one chosen state, the focus ring's offset).
-Still on the old looks: the `.seg`, `.ac-seg`, `.sr-seg`, `.cmp-seg`, `.dop-seg` copies of the two-part control, and the buttons the 2D `.js` copies build with `h()` (from-readings).
+Still on the old looks: the `.seg`, `.ac-seg`, `.sr-seg`, `.dop-seg` copies (Compare's switch is the Seg since 19 Dec) of the two-part control, and the buttons the 2D `.js` copies build with `h()` (from-readings).
+
+### His 19 Dec 2026 picks, built (mocks `/mnt/project-files/codebase-review-19dec/r3r4-mocks/`, "Yes, all recommended")
+- **Chosen:** an icon toggle that is on (`.ib`, `.tb-act`, `.ui-b-icon`) is the Seg's raised part (`--surface-2`, `--shadow-raised`, `--text`), written once in `surface/button.css`; no accent box.
+- **One height:** a bar button is `--hit` (36 mouse, 44 touch). The top bar's own are `--bar-h` = `--hit` up to what its pill lets in (40 on a laptop or iPad, 36 under a phone's 42 px pill); a taller phone pill moves the figure's room (`shell/room.ts`), so it waits for his ruling.
+- **Focus ring:** 2 px outside (`-2px` inside a Seg part, row or tab); `tests/one-close-tap.test.ts` pins the offsets.
+- **Disabled text button** dims like every button; **Count** (`.tcp-n`) is accent words, no badge; **Compare** is the shared Seg.
