@@ -26,6 +26,8 @@ type Fp = Record<string, unknown> & { at?: { P?: ArrayLike<number>; Q?: ArrayLik
 /** Buttons and sliders whose whole effect is drawn on the figure, not printed: `deck/slide` → the parameter path the figure draws. */
 export const FIGURE_ONLY: Readonly<Record<string, { path: string; why: string }>> = {
   'lobule/stain': { path: 'cirrhosis', why: 'the Cirrhosis button swaps the lobule for a cirrhotic one, and the trichrome stain is the whole point of the slide: the blue is the collagen the cirrhosis lays down (it prints no number; the later stain slides carry the HVPG)' },
+  'ncph/psvd-nodules': { path: 'cirrhosis', why: 'the Cirrhosis button swaps the lobule for a cirrhotic one beside the PSVD nodules, drawn on the figure (it prints no number)' },
+  'ncph/psvd-nodules-trichrome': { path: 'cirrhosis', why: 'the same Cirrhosis swap on the trichrome slide: the stain shows the collagen the cirrhosis lays down (no number printed)' },
   'tips-doppler/narrow': { path: 'stenosisSite', why: 'the narrowing moves along the stent, so the Doppler\'s jet moves with it; the gradient is the same' },
 };
 /** Controls known to show nothing yet: `deck/slide/label` → what they wait on. */
@@ -65,7 +67,9 @@ export async function checkDecks(ids: readonly string[]): Promise<Seen[]> {
     const one = await memoAsync(`controls-effect-${id}`, ['tests/controls-effect-check.ts'], () => checkDeck(id), fnv(JSON.stringify((await loadSource(id)).slides)));
     seen.push(...one.seen); fails.push(...one.fails); for (const k of one.pendingHit) pendingHit.add(k);
   }
-  return { seen, fails, pendingHit: [...pendingHit] };
+  for (const k of Object.keys(PENDING)) if (pendingHit.has(k)) fails.push(`${k}: now shows a change; take it off PENDING`);
+  assert.deepEqual(fails, [], fails.join('\n'));
+  return seen;
 }
 
 async function checkDeck(id: string): Promise<{ seen: Seen[]; fails: string[]; pendingHit: string[] }> {
