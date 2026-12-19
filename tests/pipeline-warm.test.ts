@@ -76,3 +76,29 @@ test('a glow pass\'s meshes are warmed on their own layer into a mask-kind targe
   assert.ok(calls.includes(figureLike), 'the lay is drawn into the figure-like target');
   assert.equal(current, 'canvas'); assert.equal(gl2.autoClear, true);
 });
+
+test('the organ map\'s two target kinds are warmed with every organ mesh on its layers, shown ones too, and shader materials with other sources are other programs (iPhone ?perf at 02f5defe #2526: 24 first draws)', async () => {
+  const { ShaderMaterial, DepthTexture } = await import('three');
+  const { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER } = await import('../src/scene/compositor.ts');
+  const { organMapWarmers } = await import('../src/scene/materials/warm.ts');
+  const { organMapMaterial, organMapTargets } = await import('../src/scene/organ-veil/organ-map.ts');
+  const root = new Group();
+  const toon = (fs: string): Mesh => { const m = new Mesh(new BoxGeometry(), new ShaderMaterial({ name: 'cel toon', vertexShader: 'void main(){}', fragmentShader: fs })); m.layers.enable(ORGAN_MAP_LAYER); return m; };
+  const heart = toon('void main(){ /* heart */ }'), liver = toon('void main(){ /* liver, longer */ }'), kidney = toon('void main(){ /* heart */ }');
+  liver.layers.enable(ORGAN_BACK_LAYER); kidney.layers.enable(ORGAN_BACK_LAYER);
+  root.add(heart, liver, kidney);   // (all shown: the figure's own warm draws were into the post target's kind and never drew these into the map's)
+  assert.notEqual(pipelineKey(heart), pipelineKey(liver), 'two sources under one name are two programs');
+  assert.equal(pipelineKey(heart), pipelineKey(kidney));
+  const t = organMapTargets(1, 1);
+  assert.ok(t.map.depthTexture instanceof DepthTexture && t.map.stencilBuffer && !t.back.stencilBuffer && !t.back.depthTexture, 'made like the map\'s own targets');
+  const drawn: { target: unknown; material: unknown }[] = [];
+  let current: unknown = 'canvas';
+  const gl = { getRenderTarget: () => current, setRenderTarget: (x: unknown) => { current = x; }, render: (scene: Object3D) => { drawn.push({ target: current, material: (scene.children[0] as Mesh).material }); } };
+  const [mapW, backW] = organMapWarmers(gl, new PerspectiveCamera(), [root]) as [PipelineWarmer, PipelineWarmer];
+  assert.equal(mapW.pending, 2, 'one draw per program among the three on the map layer');
+  assert.equal(backW.pending, 1, 'the back mask draws each with the one white material: one pipeline per vertex layout');
+  while (mapW.step()) { /* */ } while (backW.step()) { /* */ }
+  assert.ok(drawn.slice(0, 2).every((d) => d.target !== drawn[2]!.target), 'the map kind and the back kind are two targets');
+  assert.equal(drawn[2]!.material, organMapMaterial);
+  mapW.dispose(); backW.dispose();
+});

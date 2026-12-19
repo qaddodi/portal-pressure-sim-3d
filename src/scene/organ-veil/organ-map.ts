@@ -12,6 +12,15 @@ import { layerListsOf } from '../layer-pass.ts';
 export const organMapMaterial = new MeshBasicMaterial({ color: 0xffffff, side: DoubleSide, fog: false });
 const tmp = new Color(), c0 = new Color();
 
+/** The two targets the map is drawn into, `w` x `h`. The warm-up makes them 1 x 1 so the GPU's pipelines for the organs' draws into targets of this kind are built before the first map. */
+export function organMapTargets(w: number, h: number): { map: WebGLRenderTarget; back: WebGLRenderTarget } {
+  const dep = new DepthTexture(w, h, UnsignedInt248Type, undefined, undefined, undefined, NearestFilter, NearestFilter, undefined, DepthStencilFormat);
+  const map = new WebGLRenderTarget(w, h, {
+    depthBuffer: true, stencilBuffer: true, depthTexture: dep, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false, type: UnsignedByteType });
+  const back = new WebGLRenderTarget(w, h, { depthBuffer: true, stencilBuffer: false, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false, type: UnsignedByteType });
+  return { map, back };
+}
+
 export class OrganMap {
   private map: WebGLRenderTarget | null = null;
   private back: WebGLRenderTarget | null = null;
@@ -31,9 +40,8 @@ export class OrganMap {
     this.dispose();
     this.key = NaN; this.drawn = 0;
     this.w = w; this.h = h;
-    const dep = new DepthTexture(w, h, UnsignedInt248Type, undefined, undefined, undefined, NearestFilter, NearestFilter, undefined, DepthStencilFormat);
-    this.map = new WebGLRenderTarget(w, h, { depthBuffer: true, stencilBuffer: true, depthTexture: dep, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false, type: UnsignedByteType });
-    this.back = new WebGLRenderTarget(w, h, { depthBuffer: true, stencilBuffer: false, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false, type: UnsignedByteType });
+    const t = organMapTargets(w, h), dep = t.map.depthTexture!;
+    this.map = t.map; this.back = t.back;
     ORGAN_VEIL_U.tOrgCol.value = this.map.texture; ORGAN_VEIL_U.tOrgDep.value = dep; ORGAN_VEIL_U.tSeeMask.value = this.back.texture;
   }
 

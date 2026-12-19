@@ -1,7 +1,7 @@
 // Long main-thread tasks after the lift (loading plan L2): `PerformanceObserver` 'longtask' (Chromium; Safari has none, and the report says so), each named by what was running then:
 // a background slice (`slot:<tag>`, clock/idle.ts) or the phase of a drawn frame (`frame:<phase>`), else `other` (a handler, a timer, the browser itself).
 import { clock } from '../clock/frame.ts';
-import { slotAround } from '../clock/idle.ts';
+import { slotAround, slotBefore } from '../clock/idle.ts';
 import { watchBlocks } from '../clock/blocks.ts';
 
 export interface ObserverCtor { new (cb: (l: { getEntries(): { startTime: number; duration: number }[] }) => void): { observe(o: object): void; disconnect(): void }; supportedEntryTypes?: readonly string[] }
@@ -11,10 +11,14 @@ const KEEP = 120;
 let total = 0, on: boolean | null = null, by: 'observer' | 'timer' = 'observer', obs: { disconnect(): void } | null = null;
 
 /** What ran in real time [t0, t1]. */
-export function whatRan(t0: number, t1: number, slot: (a: number, b: number) => string | null = slotAround, frame: (a: number, b: number) => { phase: string } | null = (a, b) => clock.frameAround(a, b)): string {
+export function whatRan(t0: number, t1: number, slot: (a: number, b: number) => string | null = slotAround,
+  frame: (a: number, b: number) => { phase: string } | null = (a, b) => clock.frameAround(a, b),
+  before: (t: number) => { tag: string; ms: number } | null = slotBefore): string {
   const s = slot(t0, t1); if (s) return `slot:${s}`;
   const f = frame(t0, t1); if (f) return `frame:${f.phase}`;
-  return 'other';
+  // (nothing overlapped it: the slice that ended just ahead names where to look, a browser task of its own (a decode, a GPU hand-over) often follows the call that asked for it)
+  const b = before(t0);
+  return b && b.ms <= 400 ? `other (${Math.round(b.ms)} ms after slot:${b.tag})` : 'other';
 }
 /** Record one long task (an entry's startTime and duration, real ms). */
 export function noteLongTask(start: number, duration: number, what: string): void {

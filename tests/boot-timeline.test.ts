@@ -70,6 +70,8 @@ test('the long-task counter names what ran: a background slice, a frame phase, o
   assert.equal(lt.whatRan(1, 2, () => 'micro', () => null), 'slot:micro');
   assert.equal(lt.whatRan(1, 2, () => null, () => ({ phase: 'render' })), 'frame:render');
   assert.equal(lt.whatRan(1, 2, () => null, () => null), 'other');
+  assert.equal(lt.whatRan(1000, 1300, () => null, () => null, (t) => ({ tag: 'upload-textures', ms: t - 988.4 })), 'other (12 ms after slot:upload-textures)', 'a block no slice overlaps names the slice that ended just ahead');
+  assert.equal(lt.whatRan(1000, 1300, () => null, () => null, () => ({ tag: 'micro', ms: 900 })), 'other', 'one that ended long before is not named');
   const d = lt.longTaskDigest(); assert.equal(d.total, 1); assert.equal(d.rows[0]!.ms, 80);
   lt.resetLongTasks();
 });

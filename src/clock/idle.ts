@@ -260,6 +260,13 @@ export function slotAround(t0: number, t1: number): string | null {
   return null;
 }
 
+/** The background slice that ended last before real time `t`, and how many ms before: for a block no slice or frame overlaps (it names what ran just ahead). */
+export function slotBefore(t: number): { tag: string; ms: number } | null {
+  let best: { tag: string; ms: number } | null = null;
+  for (const r of recent) if (r.tag && r.t1 <= t && (!best || t - r.t1 < best.ms)) best = { tag: r.tag, ms: t - r.t1 };
+  return best;
+}
+
 let shared: Quiet | null = null;
 let slotStepCap: number | undefined;
 /** The step cap the page's slot counts against (default STEP_CAP_MS, a phone's ms). The node walk sets node's half before the slot is first used (tests/background-step-cap.test.ts). */
