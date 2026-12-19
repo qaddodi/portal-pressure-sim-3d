@@ -47,7 +47,7 @@ add the number to the table (with its source), then read it with `{fact:key}`. A
 
 ## Reviewer sign-off (for the outside hepatologist and IR review, EDU-13)
 
-`src/clinical/signoff.json` maps a key to `{ "name", "date": "YYYY-MM-DD", "hash" }`, where `hash` is the first 12 hex characters of the sha256 of the fact's JSON as the reviewer read it. A
+`src/clinical/signoff.json` maps a key to `{ "name", "date": "YYYY-MM-DD", "hash" }`, where `hash` is the first 12 hex characters of the sha256 of the fact's number and source as the reviewer read them (`signoffHash` in `scripts/clinical-guard.mjs`: text, value, unit, source and extra sources; the plain-words `means`, the note and the check can be reworded without it going stale, his ruling 19 Dec 2026). A
 sign-off for a key that is not in the table, or whose hash no longer matches, fails the test, so a changed fact shows as unreviewed until the reviewer reads it again. The test run prints the
 count of unreviewed facts: that list, by key, is the reviewer's worklist.
 

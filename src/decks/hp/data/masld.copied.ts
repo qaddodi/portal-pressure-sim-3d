@@ -41,7 +41,7 @@ const DECK_DATA: CopiedDeck = {
   ],
   [
    "Why is an LSM of 27 kPa not enough to rule CSPH in at a BMI of 34?",
-   "The {fact:stiffness.cutoff-25-kpa} rule is for viral, alcohol-associated and non-obese (BMI <30) MASLD cirrhosis. At a BMI ≥30, ANTICIPATE-NASH decides: a probability {fact:anticipate.ge-75-pct} means CSPH."
+   "The {fact:stiffness.cutoff-25-kpa} rule is for viral, alcohol-associated and non-obese (BMI <30) MASLD cirrhosis. At a BMI ≥30, ANTICIPATE-NASH decides: a probability {fact:anticipate.rulein} means CSPH."
   ],
   [
    "A man with MASLD cirrhosis and no CSPH loses 12% of his weight, and two measurements show his LSM falling from {lsm@start} to {lsm@regress}. What may that mean?",
@@ -191,11 +191,11 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "At a BMI of 30 or more, does the {fact:stiffness.cutoff-25-kpa} rule hold?",
    "cite": "Baveno VIII 1.14, 1.16",
-   "line": "Her liver stiffness (LSM) is {lsm} and her platelets {plt}. The {fact:stiffness.cutoff-25-kpa} rule needs a BMI <30; ANTICIPATE-NASH, which includes the BMI, estimates the probability: {fact:nicer.ge-75-pct} means CSPH.",
+   "line": "Her liver stiffness (LSM) is {lsm} and her platelets {plt}. The {fact:stiffness.cutoff-25-kpa} rule needs a BMI <30; ANTICIPATE-NASH, which includes the BMI, estimates the probability: {fact:anticipate.rulein} means CSPH.",
    "notes": "The {fact:stiffness.cutoff-25-kpa} rule-in holds for viral, alcohol-associated and non-obese MASLD cirrhosis. Before an LSM cut-off is applied, check that it was validated in patients like this one: a BMI of 36 places her outside the population in which the rule-in was validated, so her platelet count and imaging findings carry more weight. The validated models Baveno VIII names for MASLD with obesity are ANTICIPATE-NASH, built on LSM, platelet count and BMI, and NICER; the probability is calculated separately, with the BMI. An LSM of {fact:lsm.range-15-to-25-kpa} is the indeterminate zone, where a validated model or spleen stiffness measurement (SSM) decides: an SSM {fact:ssm.rulein} rules CSPH in. Hers is below that cut-off, so her SSM does not decide her case. Sources: Baveno VIII 1.16.",
    "ask": [
     "Another patient, a man with MASH, has a BMI of 36 and an LSM of 27 kPa. Is CSPH ruled in?",
-    "Not by the {fact:stiffness.cutoff-25-kpa} rule, which is for a BMI <30. ANTICIPATE-NASH decides: {fact:anticipate.ge-75-pct} means CSPH."
+    "Not by the {fact:stiffness.cutoff-25-kpa} rule, which is for a BMI <30. ANTICIPATE-NASH decides: {fact:anticipate.rulein} means CSPH."
    ]
   },
   {

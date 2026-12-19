@@ -4,8 +4,8 @@
 //   In a deck's words        {fact:key}  prints the fact as running words ("<90 mmHg")        {fact:key|pill}  prints it as the outlined cut-off the card has always drawn ({<90 mmHg})
 //   In code                  fact('key').text, factValue('key')
 //   Where the model has the number too (the engine's cut tables), the value IS the engine's (imported below) and the text is built from it, so the two cannot disagree.
-//   Never hand-edit `text`, `value` or a `source` to make a test pass: the sign-off file (clinical-signoff.json) keys a reviewer's name and date to the fact's hash, so a changed fact
-//   shows as unreviewed until the reviewer looks again (tests/clinical-facts.test.ts lists them).
+//   Never hand-edit `text`, `value` or a `source` to make a test pass: the sign-off file (clinical-signoff.json) keys a reviewer's name and date to the hash of the fact's number
+//   and source (signoffHash, scripts/clinical-guard.mjs), so a changed number or source shows as unreviewed until the reviewer looks again (tests/clinical-facts.test.ts lists them).
 //
 // `check` says how far the source has been looked at, honestly:
 //   'unchecked'            the app cites this statement; nobody has read the statement against the final text (most facts, 2 Dec 2026)

@@ -488,7 +488,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "≥0.9 L/min and {fact:velocity.ge-15-cms}"
+             "≥0.9 L/min and {fact:velocity.ge-16-cms}"
             ]
            },
            {

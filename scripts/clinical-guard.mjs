@@ -15,6 +15,11 @@
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+
+// What a reviewer's sign-off covers (his ruling, 19 Dec 2026: "narrow sign-off to numbers"): the number and its source. Rewording `means`, `note`, `check` or the guard keeps the review;
+// a changed text, value, unit, source or extra source makes it unreviewed again.
+export const signoffHash = (f) => createHash('sha256').update(JSON.stringify({ text: f.text, value: f.value, unit: f.unit, source: f.source, also: f.also ?? null })).digest('hex').slice(0, 12);
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 export const TYPED_ALLOW = join(ROOT, 'tests', 'clinical-typed-allow.json');
