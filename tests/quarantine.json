@@ -17,5 +17,11 @@
   "why": "'lobule playing asks at 0 a second, not 30': red with the sources of e41874364 as well, before the Sinusoid camera change in this push; no scene or Lobule file is touched by the PSVD slide pushes.",
   "since": "2026-12-19",
   "expires": "2026-12-26"
+ },
+ "tests/pathology-spec.test.ts": {
+  "owner": "PSVD and NRH patient thread (the psvd sin 9 step and the NRH patient work, engine 4c4ea25 and d1c11cf)",
+  "why": "'every preset has a row' (no row for nrh in docs/pathology-spec.md) and the psvd and nrh figure checks are red at the integration tip 1802cae; the engine step push (one-size steps, no number moved) does not touch the spec, the figure or the presets.",
+  "since": "2026-12-19",
+  "expires": "2026-12-26"
  }
 }
