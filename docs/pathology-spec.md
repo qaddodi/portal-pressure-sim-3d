@@ -25,7 +25,8 @@ How to read the columns:
 | Preset | Clot | Fibrosis | Liver | Spleen | Ascites | Collaterals open | Must not show |
 |---|---|---|---|---|---|---|---|
 | schisto | none | tract leads (pipestem) [tract 0.85, septa 0, CV 0] | 1.0 | enlarged [1.52] | none or trace | C1, C3, C4 | bridging septa, nodules |
-| psvd | none | tract leads, lighter than schisto [0.81] | 1.0 | enlarged [1.49] | none or trace | C1, C3, C4 | bridging septa, nodules |
+| psvd | none | none in the tract channel since the PSVD setting (19 Dec: the lesion is the narrowed portal venules, `params.psvd`, drawn by the venule part, not a scar) [tract 0.00; spleen 1.63] | 1.0 | enlarged [1.63] | none or trace | C1, C3, C4 | bridging septa |
+| nrh | none | none: nodules with no septa (`params.nrh`, drawn by the nodule field, docs/approved/nrh-field.md) [areas 0.00] | 1.0 | normal [1.00] | none | none | bridging septa, varices, an enlarged spleen |
 
 ## Sinusoidal (cirrhosis)
 
@@ -87,6 +88,7 @@ diameter, C9 shut; at 90 % C9 opens).
 5. **Budd-Chiari lumbar-azygos route (5 Dec 2026):** shut, on the evidence above (card "Should the Budd-Chiari preset still require the lumbar-azygos collateral open?": "No: model
    caudate, fix the spec"; his words: "whatever we think is closest to physiology and good papers/evidence that supports it"). It was drawn open until then.
    Concession bcs-lumbar-caudate (engine validation/concessions.json) is closed with it.
+6. **PSVD and NRH rows (19 Dec 2026, review follow-up, not his ruling):** since the engine's PSVD setting (pin 9035b46) the lobule draws PSVD's lesion as narrowed venules and NRH's as septa-free nodules, each by its own part, so neither leads the tract, septa or CV channel: both rows say `lead: none`. The older "PSVD: tract leads, lighter than schisto" was his 22 Nov cell and no longer describes what the figure draws; his word is final on whether PSVD should also show periportal scar.
 
 ```json pathology-spec
 {
@@ -98,7 +100,8 @@ diameter, C9 shut; at 90 % C9 opens).
     "pvt-chronic":      { "thrombus": ["PV_TRUNK"], "lead": "none", "open": ["C8"], "cavernomaChannelsMin": 3, "spleenMin": 1.2 },
     "svt":              { "thrombus": ["SV_CONF"], "lead": "none", "open": ["C2", "C5"], "varix": { "GV": [0.5, 1] } },
     "schisto":          { "thrombus": [], "lead": "tract", "spleenMin": 1.2 },
-    "psvd":             { "thrombus": [], "lead": "tract", "spleenMin": 1.2 },
+    "psvd":             { "thrombus": [], "lead": "none", "spleenMin": 1.2 },
+    "nrh":              { "thrombus": [], "lead": "none" },
     "cirr-comp":        { "thrombus": [], "lead": "septa" },
     "csph":             { "thrombus": [], "lead": "septa" },
     "masld-csph":       { "thrombus": [], "lead": "septa" },
