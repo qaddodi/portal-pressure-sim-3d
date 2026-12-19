@@ -119,9 +119,13 @@ const fileMesh = (id: string) => (): BufferGeometry => {
 export const ORGAN_MESHES: Record<string, () => BufferGeometry> = Object.fromEntries(ORGAN_IDS.map((id) => [id, make(id)]));
 /** The organs that have a coarser second level (placed.ts LEVELS: the same surface split where it bends by about a pixel, not by a third of one) for a figure drawn small. The liver is
  *  not one of them: the scarring reshapes
-  *  it vertex by vertex (liver-shape.ts) and its triangles are already 3 to 4 px; the heart's second level saves a sixth of it. The rest of the figure's organs are tubes and the lobe's
-  *  egg, made at one level. */
-export const LOD_IDS: readonly string[] = ['stomach', 'spleen', 'kidney-l', 'heart-ra'];
+  *  it vertex by vertex (liver-shape.ts) and its triangles are already 3 to 4 px; the heart's second level saves a sixth of it. The gut's tubes are made at two (gut-tubes.ts GUT_LEVELS);
+  *  the lobe's egg at one. */
+export const LOD_IDS: readonly string[] = ['stomach', 'spleen', 'kidney-l', 'heart-ra', 'duodenum', 'bowel', 'colon'];
+/** The organs whose coarse level a figure drawn small takes by its size (lod.ts levelFor); the gut's waits for his word on the mock and is drawn coarse only by the governor's notch. */
+export const LOD_BY_SIZE: readonly string[] = ['stomach', 'spleen', 'kidney-l', 'heart-ra'];
+/** The gut's tubes share rings where one hands over to the next, so they change level together, on one decision (layer.ts setDetail). */
+export const LOD_TOGETHER: readonly (readonly string[])[] = [['duodenum', 'bowel', 'colon']];
 /** The LOD organs' second-level meshes (placed.ts LEVELS[1]): the surface only; prepare.ts prepareLevelOne gives them the first level's fields. */
 const levelOne = (id: string) => (): BufferGeometry => {
   if (!buf) throw new Error('organs: data not loaded (await organsReady)');

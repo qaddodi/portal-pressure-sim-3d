@@ -25,9 +25,10 @@ import { stamp } from '../boot/timeline.ts';
 import { lateProgramCheck, rebaseLateWatch } from '../boot/late-programs.ts';
 import { talkOn } from '../state/deck.ts';
 import { useSettings } from '../state/settings.ts';
-import { figureDpr, stagePixels } from './quality.ts';
+import { figureDpr, ratioLadder, stagePixels } from './quality.ts';
 import { liveDpr, onLiveDpr, setLiveDpr } from './figure-dpr.ts';
 import { govern, newGovernor } from './detail-governor.ts';
+import { cutsFor, maxDrop, setDetailCuts } from './detail-cuts.ts';
 import { FrameProbe, LITE_FRAME_MS } from '../state/lite.ts';
 import { aaMode, canvasBuffers } from './post-aa.ts';
 import { INSPECT } from './vessels/debug-view.ts';
@@ -351,10 +352,15 @@ function SceneBridge() {
     const apply = () => {
       const st = useSettings.getState();
       const moving = !!(cel.rig.isMoving || gesturesRef.current?.active);
-      if (!moving) applied = st.autoDetail ? gov.drop : 0;
-      // (a notch is a rung down this screen's own ladder of ratios, quality.ts)
-      const d = figureDpr(st.figureDetail, st.sharpMoving, moving, window.devicePixelRatio || 1, st.lite, stagePixels(), applied);
-      if (d !== was) { was = d; setDpr(d); setLiveDpr(d); clock.invalidate('figure-detail'); document.documentElement.dataset.detailDrop = String(applied); }
+      const ratio = window.devicePixelRatio || 1, ladder = ratioLadder(ratio);
+      // (the notches worth taking here: the three before the ratio, then the rungs under the chosen one, detail-cuts.ts)
+      gov.max = maxDrop(ladder.indexOf(figureDpr(st.figureDetail, true, false, ratio, st.lite, stagePixels(), 0)));
+      if (!moving) applied = st.autoDetail ? Math.min(gov.drop, gov.max) : 0;
+      const cuts = cutsFor(applied);
+      if (setDetailCuts(cuts)) { clock.invalidate('figure-detail'); document.documentElement.dataset.detailDrop = String(applied); }
+      // (past the three, a notch is a rung down this screen's own ladder of ratios, quality.ts)
+      const d = figureDpr(st.figureDetail, st.sharpMoving, moving, ratio, st.lite, stagePixels(), cuts.ratioDrop);
+      if (d !== was) { was = d; setDpr(d); setLiveDpr(d); clock.invalidate('figure-detail'); }
       // (no frame runs once everything has stopped, so a motion that ended between frames is looked at again shortly)
       clock.cancel(settle);
       if (moving && (!st.sharpMoving || (st.autoDetail ? gov.drop : 0) !== applied)) settle = clock.after(apply, 200);

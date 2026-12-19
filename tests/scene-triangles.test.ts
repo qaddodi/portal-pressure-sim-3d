@@ -31,13 +31,13 @@ async function scene(zoom: number, level?: 0 | 1) {
   void level;
   return { sc, cam };
 }
-const ORGANS_LOD = ['stomach', 'spleen', 'kidney-l', 'heart-ra'];
+const ORGANS_LOD = ['stomach', 'spleen', 'kidney-l', 'heart-ra', 'duodenum', 'bowel', 'colon'], BY_SIZE = ['stomach', 'spleen', 'kidney-l', 'heart-ra'];
 
 test('the whole-figure fit on a phone draws the organs\' second level', async () => {
   const { sc } = await scene(1);
   const d = sc.disease.organs.detail as Record<string, number>;
   assert.deepEqual(Object.keys(d).sort(), [...ORGANS_LOD].sort());
-  for (const id of ORGANS_LOD) assert.equal(d[id], 1, `${id} at the fit is drawn at level 1`);
+  for (const id of BY_SIZE) assert.equal(d[id], 1, `${id} at the fit is drawn at level 1`);
 });
 
 test('close in, the organs go back to their finest level', async () => {
@@ -56,4 +56,20 @@ test('triangles sent per pass at the phone fit stay under their ceilings', async
   assert.ok(got.vessels!.facing <= B.VESSELS_FACING_MAX!, `vessels pass facing ${got.vessels!.facing} > ${B.VESSELS_FACING_MAX}`);
   assert.ok(got.organMap!.sent <= B.ORGAN_MAP_SENT_MAX!, `organ map sent ${got.organMap!.sent} > ${B.ORGAN_MAP_SENT_MAX}`);
   assert.ok(got.backMask!.sent <= B.BACK_MASK_SENT_MAX!, `back mask sent ${got.backMask!.sent} > ${B.BACK_MASK_SENT_MAX}`);
+});
+
+test('the detail governor\'s coarse notch draws every organ with two levels coarse, the gut as one, and sends fewer triangles', async () => {
+  const { DETAIL_CUTS } = await import('../src/scene/detail-cuts.ts');
+  const { sc, cam } = await scene(1);
+  const lay = sc.disease.organs, at = (): Record<string, number> => lay.detail as Record<string, number>;
+  for (const id of ['duodenum', 'bowel', 'colon']) assert.equal(at()[id], 0, `${id} at the fit keeps its fine level until the coarse gut is approved`);
+  const rest = countLayer(sc.scene, cam, PASSES.organs).sent, mapRest = countLayer(sc.scene, cam, PASSES.organMap).sent;
+  DETAIL_CUTS.coarse = true;
+  try {
+    lay.setDetail(cam, CSS_H * DPR);
+    for (const [id, lv] of Object.entries(at())) assert.equal(lv, 1, `${id} under the notch is coarse`);
+    const cut = countLayer(sc.scene, cam, PASSES.organs).sent, mapCut = countLayer(sc.scene, cam, PASSES.organMap).sent;
+    console.log(`# coarse notch: organs pass ${rest} -> ${cut}, organ map ${mapRest} -> ${mapCut}`);
+    assert.ok(cut < rest * 0.85 && mapCut < mapRest * 0.8, `the notch cut the organs pass ${rest} -> ${cut} and the map ${mapRest} -> ${mapCut}`);
+  } finally { DETAIL_CUTS.coarse = false; lay.setDetail(cam, CSS_H * DPR); }
 });

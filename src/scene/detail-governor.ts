@@ -1,9 +1,9 @@
 // N1: the figure's own safety against a stall. Settings > Figure detail is the CEILING the person chose; when the frames that are being drawn run slow for a while (a phone that is
-// warm, a big view on a small GPU) the governor takes the figure down one notch of detail, and again if it must, and gives the notch back only after a long calm and never in a way that
+// warm, a big view on a small GPU) the governor takes one notch of detail off (detail-cuts.ts), and again if it must, and gives the notch back only after a long calm and never in a way that
 // bounces (a drop soon after a raise doubles the wait). It only ever lowers below the ceiling, it never raises above it, and the figure changes size only at rest, so nothing pops.
 // Pure: Stage feeds it the clock's frame times and reads `drop`; tests/detail-governor.test.ts drives it with made-up frames.
 //
-// It judges what a frame COST, never the cadence the clock chose (PERF-01, F-44). The clock paces ambient-only frames (marks going round) at 30 a second, 24 on a phone, and the lite figure
+// It judges what a frame COST, never the cadence the clock chose (PERF-01, F-44). The clock paces ambient-only frames (marks going round) at 30 a second, 15 on a phone, and the lite figure
 // at 20, so a still, playing figure has gaps of 33 to 50 ms by design. Each frame therefore carries `pace`, the gap the clock chose before it (frame.ts FrameInfo.pace); a gap is allowed
 // that much more before it counts as slow, and the work time of the frame before it (`prevMs`, the cost the clock timed) is judged on its own. A gap the display chose (pace 0: a gesture,
 // a camera move, an ease) is judged against the DISPLAY'S OWN cadence, measured (RESP-13): the median gap of the full-rate frames, the fastest seen in the last CADENCE_KEEP_MS of page
@@ -18,7 +18,8 @@ export const CALM_MS = 18;
 export const GAP_MS = 150;
 /** Frames in a judging window, and how many of them decide: half slow takes a notch down; all of them calm (after the hold) gives one back. */
 export const WINDOW = 24;
-export const MAX_DROP = 2;
+/** The most notches on any screen (detail-cuts.ts: the three before the pixel ratio, and two rungs of it); a screen with fewer worth taking sets `max` (Stage). */
+export const MAX_DROP = 5;
 export const HOLD_MS = 30_000;
 export const MAX_HOLD_MS = 480_000;
 /** The cadence assumed until a window has measured one (a 60 Hz display). */
@@ -37,9 +38,11 @@ export interface Governor {
   win: Sample[]; meds: { at: number; med: number }[];
   /** the display's cadence as measured, ms */
   cadence: number;
+  /** the most notches this screen has worth taking (detail-cuts.ts maxDrop) */
+  max: number;
 }
 export const newGovernor = (now = 0): Governor => ({
-  drop: 0, slow: 0, calm: 0, n: 0, changedAt: now, hold: HOLD_MS, raisedAt: -Infinity, win: [], meds: [], cadence: DEFAULT_CADENCE_MS,
+  drop: 0, slow: 0, calm: 0, n: 0, changedAt: now, hold: HOLD_MS, raisedAt: -Infinity, win: [], meds: [], cadence: DEFAULT_CADENCE_MS, max: MAX_DROP,
 });
 
 /**
@@ -60,9 +63,10 @@ function medianGap(win: Sample[]): number {
 
 /**
  * One drawn frame at page time `now`, `dt` ms after the frame before. `ms` is the work the frame before took and `pace` the gap the clock chose before this one (0: none), both from FrameInfo.
- * Returns the notches of detail to take off the ceiling (0 to MAX_DROP).
+ * Returns the notches of detail to take off the ceiling (0 to `g.max`).
  */
 export function govern(g: Governor, now: number, dt: number, ms = 0, pace = 0): number {
+  if (g.drop > g.max) { g.drop = g.max; g.changedAt = now; }
   if (!(dt > 0) || dt > GAP_MS) { g.slow = g.calm = g.n = 0; g.win.length = 0; return g.drop; }   // (a pause or the first frame: judge a fresh window)
   g.win.push({ dt, ms, pace });
   if (g.win.length < WINDOW) return g.drop;
@@ -74,7 +78,7 @@ export function govern(g: Governor, now: number, dt: number, ms = 0, pace = 0): 
   let slow = 0, calm = 0;
   for (const f of win) { if (isSlow(f.dt, f.ms, f.pace, g.cadence)) slow++; else if (isCalm(f.dt, f.ms, f.pace, g.cadence)) calm++; }
   g.slow = g.calm = g.n = 0;
-  if (slow >= WINDOW / 2 && g.drop < MAX_DROP) {
+  if (slow >= WINDOW / 2 && g.drop < g.max) {
     if (now - g.raisedAt < HOLD_MS / 2) g.hold = Math.min(MAX_HOLD_MS, g.hold * 2);   // (it came straight back: wait longer before trying again)
     g.drop++; g.changedAt = now;
   } else if (calm === WINDOW && g.drop > 0 && now - g.changedAt >= g.hold) {

@@ -17,13 +17,15 @@ export const PYL_CUT = 0.225;
 export const HAUSTRA = PLACED_GUT.haustra;
 /** Segments round a gut tube (the mock's 16 left a 22.5 degree fold between neighbouring normals, close to the smooth bar's 25; 24 is 15 degrees) and the rings' spacing along it (near-square quads on the small bowel). */
 export const GUT_SEGMENTS = 24, RING_STEP = 0.014;
+/** The gut's two levels (organs/lod.ts): level 0 above, level 1 for a figure drawn small (16 sides sag 1.9% of the radius, under a pixel at the fit; the colon keeps its rings, for its haustra). */
+export const GUT_LEVELS: readonly { seg: number; small: number; colon: number }[] = [{ seg: GUT_SEGMENTS, small: RING_STEP, colon: RING_STEP }, { seg: 16, small: 0.022, colon: RING_STEP }];
 
-/** A dense course resampled every `step` of arc length (the ends kept), each point's radius with it. */
-export function byArc(d: readonly P4[], step: number): P4[] {
+/** A dense course resampled every `step` of arc length (the ends kept), each point's radius with it; `from` and `to` (arc lengths) resample a stretch of it, both ends kept. */
+export function byArc(d: readonly P4[], step: number, from = 0, to = Infinity): P4[] {
   const s = [0]; for (let i = 1; i < d.length; i++) s.push(s[i - 1]! + Math.hypot(d[i]![0] - d[i - 1]![0], d[i]![1] - d[i - 1]![1], d[i]![2] - d[i - 1]![2]));
-  const L = s[s.length - 1]!, n = Math.max(2, Math.round(L / step) + 1), out: P4[] = []; let i = 1;
+  const L = Math.min(to, s[s.length - 1]!) - from, n = Math.max(2, Math.round(L / step) + 1), out: P4[] = []; let i = 1;
   for (let k = 0; k < n; k++) {
-    const t = (L * k) / (n - 1); while (i < d.length - 1 && s[i]! < t) i++;
+    const t = from + (L * k) / (n - 1); while (i < d.length - 1 && s[i]! < t) i++;
     const u = (t - s[i - 1]!) / (s[i]! - s[i - 1]! || 1);
     out.push([0, 1, 2, 3].map((j) => d[i - 1]![j]! + (d[i]![j]! - d[i - 1]![j]!) * u) as P4);
   }
@@ -63,14 +65,18 @@ export function relax(D: P4[], iters: number, keepEnd = 0): P4[] {
 
 /** The gut's centrelines as the mock makes them (geom.js gutCentrelines with the packed loops): `small` from the cut to the caecum, `colon` from the caecum to the rectum, and `duoEnd`, the dense index where the duodenum ends
  *  (the point of `small` nearest the last point of PLACED_GUT.upper). */
-export function gutCentrelines(): { small: P4[]; colon: P4[]; duoEnd: number } {
-  const upper: Line = PLACED_GUT.upper, pack: Line = PLACED_GUT.pack, ileum: Line = PLACED_GUT.ileum, col: Line = PLACED_GUT.colon;
-  const small = byArc(relax(denseCurve([...upper, ...pack, ...ileum], 0.008), 12), RING_STEP), colon = byArc(relax(denseCurve(col, 0.008), 12), RING_STEP);
+export function gutCentrelines(level = 0): { small: P4[]; colon: P4[]; duoEnd: number } {
+  const upper: Line = PLACED_GUT.upper, pack: Line = PLACED_GUT.pack, ileum: Line = PLACED_GUT.ileum, col: Line = PLACED_GUT.colon, L = GUT_LEVELS[level]!, L0 = GUT_LEVELS[0]!;
+  const dense = relax(denseCurve([...upper, ...pack, ...ileum], 0.008), 12), small0 = byArc(dense, L0.small), colon = byArc(relax(denseCurve(col, 0.008), 12), L.colon);
   const e = upper[upper.length - 1]!;
   let duoEnd = 0, best = Infinity;
-  for (let i = 0; i < small.length; i++) { const p = small[i]!, d = Math.hypot(p[0] - e[0]!, p[1] - e[1]!, p[2] - e[2]!); if (d < best) { best = d; duoEnd = i; } }
-  return { small, colon, duoEnd };
+  for (let i = 0; i < small0.length; i++) { const p = small0[i]!, d = Math.hypot(p[0] - e[0]!, p[1] - e[1]!, p[2] - e[2]!); if (d < best) { best = d; duoEnd = i; } }
+  if (level === 0) return { small: small0, colon, duoEnd };
+  // (a coarser level hands over from the duodenum to the bowel on level 0's own ring, so both levels split the tube in the same place)
+  const at = (arcOf(dense) * duoEnd) / (small0.length - 1), head = byArc(dense, L.small, 0, at);   // (byArc lays level 0's rings evenly along the course)
+  return { small: [...head, ...byArc(dense, L.small, at).slice(1)], colon, duoEnd: head.length - 1 };
 }
+const arcOf = (d: readonly P4[]): number => { let s = 0; for (let i = 1; i < d.length; i++) s += Math.hypot(d[i]![0] - d[i - 1]![0], d[i]![1] - d[i - 1]![1], d[i]![2] - d[i - 1]![2]); return s; };
 
 interface TubeOpts { /** each end: 'open' (joined edge to edge, no cap), 'fade' (fades out: alpha and a narrowing, no cap) or 'cap' (a round cap) */ ends: ['open' | 'fade' | 'cap', 'open' | 'fade' | 'cap']; haustra?: number; tos?: (s: number) => number; seg?: number }
 interface Tube { pos: number[]; nrm: number[]; alpha: number[]; tos: number[]; s: number[]; idx: number[]; rings: number; seg: number }
@@ -107,7 +113,7 @@ function tubeFrom(pts: readonly P4[], o: TubeOpts): Tube {
 
 /** A round cap on a tube's end (script2.js: a sphere of the end's radius about its centre, its own normals). */
 function capInto(t: Tube, c: readonly number[], r: number, sAt: number, tosAt: number): void {
-  const base = t.pos.length / 3, la = 16, lo = 32;
+  const base = t.pos.length / 3, la = t.seg * 2 / 3 | 0, lo = t.seg * 4 / 3 | 0;
   for (let i = 0; i <= la; i++) for (let j = 0; j <= lo; j++) {
     const th = (i / la) * Math.PI, ph = (j / lo) * Math.PI * 2, d = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)];
     t.pos.push(c[0]! + d[0]! * r, c[1]! + d[1]! * r, c[2]! + d[2]! * r); t.nrm.push(d[0]!, d[1]!, d[2]!); t.alpha.push(1); t.tos.push(tosAt); t.s.push(sAt);
@@ -128,22 +134,23 @@ function geometryOf(t: Tube, from = 0, to = t.pos.length / 3, idx = t.idx): Buff
 /** How much of the stomach's look the duodenum wears at arc length s from the cut (script2.js: all of it at the pylorus, the bowel's own past the duodenal bulb). */
 export const stomachShare = (s: number): number => 1 - smooth(0.2, 0.34, s);
 
-let made: Record<'duodenum' | 'bowel' | 'colon', BufferGeometry> | null = null;
+const made: (Record<'duodenum' | 'bowel' | 'colon', BufferGeometry> | null)[] = [null, null];
 /** The gut's three tubes, made once: `duodenum` (from the stomach's cut, open there, to the duodenojejunal flexure), `bowel` (the packed loops and the ileum, capped at the caecum) and `colon` (capped at the caecum, its rectum end
  *  fading). Each call hands out a fresh copy (the organs' tables make their geometry anew on each ask). */
-export function gutTubes(): Record<'duodenum' | 'bowel' | 'colon', BufferGeometry> {
-  if (!made) {
-    const { small, colon, duoEnd } = gutCentrelines();
-    const t = tubeFrom(small, { ends: ['open', 'cap'], tos: stomachShare }), ring = t.seg + 1, cut = duoEnd * ring, quads = duoEnd * t.seg * 6;
+export function gutTubes(level: 0 | 1 = 0): Record<'duodenum' | 'bowel' | 'colon', BufferGeometry> {
+  if (!made[level]) {
+    const { small, colon, duoEnd } = gutCentrelines(level), seg = GUT_LEVELS[level]!.seg;
+    const t = tubeFrom(small, { ends: ['open', 'cap'], tos: stomachShare, seg }), ring = t.seg + 1, cut = duoEnd * ring, quads = duoEnd * t.seg * 6;
     const last = small[small.length - 1]!;
     capInto(t, last, last[3], t.s[t.s.length - 1]!, 0);
     // (the duodenum: rings 0..duoEnd; the bowel: rings duoEnd.. and the cap, so the shared ring is in both, the same points and normals)
     const duo = geometryOf(t, 0, cut + ring, t.idx.slice(0, quads));
     duo.setAttribute('tos', new Float32BufferAttribute(t.tos.slice(0, cut + ring), 1));
     const bowel = geometryOf(t, cut, t.pos.length / 3, t.idx.slice(quads));
-    const c = tubeFrom(colon, { ends: ['cap', 'fade'], haustra: HAUSTRA }), c0 = colon[0]!;
+    const c = tubeFrom(colon, { ends: ['cap', 'fade'], haustra: HAUSTRA, seg }), c0 = colon[0]!;
     capInto(c, c0, c.pos.length ? Math.hypot(c.pos[0]! - c0[0], c.pos[1]! - c0[1], c.pos[2]! - c0[2]) : c0[3], 0, 0);
-    made = { duodenum: duo, bowel, colon: geometryOf(c) };
+    made[level] = { duodenum: duo, bowel, colon: geometryOf(c) };
   }
-  return { duodenum: made.duodenum.clone(), bowel: made.bowel.clone(), colon: made.colon.clone() };
+  const m = made[level]!;
+  return { duodenum: m.duodenum.clone(), bowel: m.bowel.clone(), colon: m.colon.clone() };
 }

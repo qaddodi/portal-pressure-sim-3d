@@ -39,7 +39,7 @@ const cache = new Map<string, { pos: Float32Array; idx: Uint32Array; normals: Fl
 
 /** The placed mesh of organ `id`, made from its raw mesh in the organs file (`raw`), or null for an id the placement leaves as it is. Each call hands out a fresh geometry (the inflation itself is done once an organ). */
 export function placedMesh(id: string, raw: () => BufferGeometry, level = 0): BufferGeometry | null {
-  if (TUBE_IDS.has(id)) return gutTubes()[id as 'duodenum' | 'bowel' | 'colon'];
+  if (TUBE_IDS.has(id)) return gutTubes(level ? 1 : 0)[id as 'duodenum' | 'bowel' | 'colon'];
   if (!INFLATED_IDS.includes(id)) return null;
   const key = `${id}@${level}`;
   let c = cache.get(key);

@@ -20,11 +20,14 @@ export const MAX_BUFFER_PIXELS = 8_300_000;
 const EPS = 1e-9;
 
 /** The device's divisor ratios from 1x up, ascending, within MAX_FIGURE_DPR; 1x is always on it (the Soft rung: where the screen divides by no whole number the figure still has its floor). */
-export function ratioLadder(deviceRatio: number): number[] {
+export function ratioLadder(deviceRatio: number): readonly number[] {
+  if (deviceRatio === lastRatio) return lastLadder;   // (asked on every camera frame of a move: the one screen's ladder is kept, review 19 Dec B-13)
   const r = deviceRatio > 1 ? deviceRatio : 1, out = new Set<number>([1]);
   for (let k = 1; k <= Math.floor(r + EPS); k++) { const x = r / k; if (x >= 1 - EPS && x <= MAX_FIGURE_DPR + EPS) out.add(x); }
-  return [...out].sort((a, b) => a - b);
+  lastRatio = deviceRatio; lastLadder = Object.freeze([...out].sort((a, b) => a - b));
+  return lastLadder;
 }
+let lastRatio = NaN, lastLadder: readonly number[] = [1];
 
 /** The largest rung at or under `limit`; the ladder's floor (1x) when the limit is under every rung. A limit between two rungs (the pixel budget) takes the rung under it. */
 const snapDown = (ladder: readonly number[], limit: number): number => { let at = ladder[0]!; for (const x of ladder) if (x <= limit + EPS) at = x; return at; };

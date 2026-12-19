@@ -72,10 +72,12 @@ export function seenFrom(cam: Camera, centre: Vector3, bufferH: number): Seen {
   *  other way, so a figure sitting on the
  *  threshold does not swap every frame. */
 export const PPU_MAX = 620, TILT_MAX = (14 * Math.PI) / 180, HYST = 0.12;
-export function levelFor(s: Seen, now: 0 | 1): 0 | 1 {
+/** `rule` false: an organ whose coarse level is not yet approved for every figure, drawn coarse only when `coarse` (the detail governor's notch, detail-cuts.ts) or the flag asks. */
+export function levelFor(s: Seen, now: 0 | 1, coarse = false, rule = true): 0 | 1 {
   const forced = flagValue('lod');
   if (forced === '0') return 0;
-  if (forced === '1') return 1;
+  if (forced === '1' || coarse) return 1;
+  if (!rule) return 0;
   const k = now === 1 ? 1 + HYST : 1 - HYST;
   return s.ppu <= PPU_MAX * k && s.tilt <= TILT_MAX * k ? 1 : 0;
 }

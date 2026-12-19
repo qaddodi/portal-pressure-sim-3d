@@ -51,7 +51,36 @@ test('the notch lowers the figure\'s pixel ratio one rung of the screen\'s ladde
 test('Stage feeds it the clock\'s frames and applies a notch only at rest', () => {
   const src = readFileSync(new URL('../src/scene/Stage.tsx', import.meta.url), 'utf8');
   assert.match(src, /govern\(gov, /);
-  assert.match(src, /figureDpr\(st\.figureDetail, [^;]*, applied\)/, 'the notch is handed to figureDpr, which takes it down the ladder of this screen');
+  assert.match(src, /figureDpr\(st\.figureDetail, [^;]*, cuts\.ratioDrop\)/, 'past the three cuts, the notch is handed to figureDpr, which takes it down the ladder of this screen');
+});
+
+test('the notches cut different costs, least seen first: coarse organs, a quarter organ map, 2x MSAA, then the pixel ratio (review 19 Dec, B-1)', async () => {
+  const { cutsFor, maxDrop, cutsWords, FULL } = await import('../src/scene/detail-cuts.ts');
+  assert.deepEqual(cutsFor(0), FULL);
+  assert.deepEqual(cutsFor(1), { coarse: true, mapDiv: 2, samples: 4, ratioDrop: 0 });
+  assert.deepEqual(cutsFor(2), { coarse: true, mapDiv: 4, samples: 4, ratioDrop: 0 });
+  assert.deepEqual(cutsFor(3), { coarse: true, mapDiv: 4, samples: 2, ratioDrop: 0 });
+  assert.deepEqual(cutsFor(4), { coarse: true, mapDiv: 4, samples: 2, ratioDrop: 1 });
+  // (a 3x iPhone on Standard has one rung under 1.5x: four notches worth taking, where it had one; on Soft, the floor, the three cuts alone)
+  assert.equal(maxDrop(1), 4); assert.equal(maxDrop(0), 3); assert.equal(MAX_DROP, maxDrop(2));
+  const g = newGovernor(); g.max = maxDrop(0); let t = 0;
+  ({ t } = run(g, t, WINDOW * 8, 40)); assert.equal(g.drop, 3, 'never past the notches this screen has');
+  g.max = 1; ({ t } = run(g, t, WINDOW, 40)); assert.equal(g.drop, 1, 'a screen that has fewer now takes the extra back');
+  assert.equal(cutsWords(cutsFor(4)), 'detail governor: organs at their coarse level, organ map at 1/4, MSAA 2x, pixel ratio 1 rung down');
+  assert.equal(cutsWords(FULL), 'detail governor: full detail');
+});
+
+test('the organ map and the multisampled target read the cuts in force', async () => {
+  const { DETAIL_CUTS, setDetailCuts, cutsFor } = await import('../src/scene/detail-cuts.ts');
+  const { mapSide } = await import('../src/scene/organ-veil/organ-map.ts');
+  const { PostAA } = await import('../src/scene/post-aa.ts');
+  const gl = { capabilities: { maxSamples: 8 } } as never, aa = new PostAA();
+  try {
+    assert.equal(mapSide(1000), 500); assert.equal(aa.samplesFor(gl), 4);
+    assert.equal(setDetailCuts(cutsFor(3)), true); assert.equal(setDetailCuts(cutsFor(3)), false, 'the same cuts change nothing');
+    assert.equal(mapSide(1000), 250); assert.equal(aa.samplesFor(gl), 2);
+  } finally { setDetailCuts(cutsFor(0)); }
+  assert.equal(DETAIL_CUTS.samples, 4);
 });
 
 test('Auto detail is a setting (on by default, saved), a switch under the Figure detail steps, and Stage holds the chosen step when it is off', async () => {
@@ -105,7 +134,7 @@ test('paced frames that arrive late by whole slots (a struggling phone) still co
   const g = newGovernor(); let t = 0;
   // the phone's ambient rate asked for, frames arriving every 2.2 slots (about two slots late each time)
   const slot = 1000 / AMBIENT_FPS_PHONE, late = slot * 2.2;
-  for (let i = 0; i < WINDOW * 2; i++) { t += late; govern(g, t, late, 1, slot); }
+  for (let i = 0; i < WINDOW * (MAX_DROP + 1); i++) { t += late; govern(g, t, late, 1, slot); }
   assert.equal(g.drop, MAX_DROP);
   const h = newGovernor(); t = 0;
   // (on a 60 Hz display a slot lands on whole 16.7 ms ticks: round up to the next, as the display does)
@@ -139,14 +168,14 @@ test('a steady 33 ms cadence from the first frame (a display capped at 30) is it
 
 test('a capped display that stutters (a quarter of its frames come a tick late) still drops: the cadence excuses the rate, not the load', () => {
   const g = newGovernor(); let t = 0;
-  for (let i = 0; i < WINDOW * 4; i++) { const dt = i % 2 ? 33.3 : 66.6; t += dt; govern(g, t, dt, 1, 0); }
+  for (let i = 0; i < WINDOW * (MAX_DROP + 2); i++) { const dt = i % 2 ? 33.3 : 66.6; t += dt; govern(g, t, dt, 1, 0); }
   assert.equal(g.drop, MAX_DROP);
 });
 
 test('a display that gave 60 a second and then slows to 33 ms is slow until the memory of the fast cadence runs out, then it is its rate and the notches come back', () => {
   const g = newGovernor(); let t = 0;
   ({ t } = run(g, t, WINDOW * 2, 16.7)); assert.equal(g.drop, 0);
-  ({ t } = run(g, t, WINDOW * 2, 33.3)); assert.equal(g.drop, MAX_DROP, 'a slowdown the display had not shown before');
+  ({ t } = run(g, t, WINDOW * (MAX_DROP + 1), 33.3)); assert.equal(g.drop, MAX_DROP, 'a slowdown the display had not shown before');
   t += CADENCE_KEEP_MS; ({ t } = run(g, t, WINDOW * 2, 33.3));
   t += HOLD_MS; ({ t } = run(g, t, WINDOW * 3, 33.3));
   assert.ok(g.drop < MAX_DROP, 'a cadence that has stood for the memory is the display\'s: calm gives the notches back');
@@ -154,7 +183,7 @@ test('a display that gave 60 a second and then slows to 33 ms is slow until the 
 
 test('a steady 40 ms (25 a second) is never taken as a display cadence: it is slow wherever it comes from', () => {
   const g = newGovernor(); let t = 0;
-  ({ t } = run(g, t, WINDOW * 4, 40)); assert.equal(g.drop, MAX_DROP);
+  ({ t } = run(g, t, WINDOW * (MAX_DROP + 2), 40)); assert.equal(g.drop, MAX_DROP);
 });
 
 test('a figure that plays on a display capped at 30 a second (60 Hz display in Low Power Mode) for 120 s drops nothing, desktop and phone ambient pacing', () => {

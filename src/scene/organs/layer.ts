@@ -9,7 +9,8 @@ import { PICK_OF } from './pick.ts';
 import { organDisplacement } from '../bounds.ts';
 import { ORGAN_FS, ORGAN_INK_VS, ORGAN_VS } from './organ-shader.ts';
 import type { OrganTones2D } from '../../looks/organ-tones.copied.ts';
-import { LOD_IDS, ORGAN_MESHES, bakedOrgans, onOrganLod } from './meshes.ts';
+import { LOD_BY_SIZE, LOD_IDS, LOD_TOGETHER, ORGAN_MESHES, bakedOrgans, onOrganLod } from './meshes.ts';
+import { DETAIL_CUTS } from '../detail-cuts.ts';
 import { OrganLod, levelFor, seenFrom, shellOf, stateOf, sameKind } from './lod.ts';
 import { prepareOrgans } from './prepare.ts';
 import { CelObject, type CelShared } from '../materials/cel.ts';
@@ -243,6 +244,9 @@ export function buildFocusReveal(rule: FocusRule, byId: ReadonlyMap<string, CelO
 const pivot = (c: readonly [number, number], id: string) => { const m = planeMap(id); return new Vector3(mapX(m, x3(c[0])), mapY(m, y3(c[1])), 0); };
 
 const DETAIL_AT = new Vector3();
+/** Each organ that changes level with others, to its group's index (meshes.ts LOD_TOGETHER), and the level a group took this frame. */
+const TOGETHER_OF = new Map<string, number>(LOD_TOGETHER.flatMap((ids, i) => ids.map((id) => [id, i] as const)));
+const LEVEL_OF = new Map<number, 0 | 1>();
 export class OrganLayer {
   readonly group = new Group();
   readonly objects: CelObject[] = [];
@@ -375,9 +379,15 @@ export class OrganLayer {
    *  buffer's height in device pixels. Nothing moves
    *  and nothing is asked of the clock: a frame that draws the figure picks its level on the way. */
   setDetail(cam: Camera, bufferH: number): void {
-    for (const { lod, obj } of this.lods.values()) {
+    LEVEL_OF.clear();
+    for (const [id, { lod, obj }] of this.lods) {
+      // (tubes that share rings take the first one's level, so no seam opens where one hands over to the next)
+      const with_ = TOGETHER_OF.get(id), had = with_ !== undefined ? LEVEL_OF.get(with_) : undefined;
+      if (had !== undefined) { lod.set(had); continue; }
       const s = lod.geometry.boundingSphere!, c = DETAIL_AT.copy(s.center).applyMatrix4(obj.group.matrixWorld);
-      lod.set(levelFor(seenFrom(cam, c, bufferH), lod.level));
+      const lv = levelFor(seenFrom(cam, c, bufferH), lod.level, DETAIL_CUTS.coarse, LOD_BY_SIZE.includes(id));
+      lod.set(lv);
+      if (with_ !== undefined) LEVEL_OF.set(with_, lv);
     }
   }
   /** The level each organ with two is drawn at now, by id (tests, ?perf). */
