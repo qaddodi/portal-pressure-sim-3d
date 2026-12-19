@@ -3,11 +3,10 @@
 // in src/engine/PINNED.json with a hash of every file. Nothing in the 3D app edits that folder by hand; tests/engine-pinned.test.ts fails when
 // a file and its hash disagree. (Until 22 Nov the host, worker-core.js, came from the 2D app's repo; it is the engine's own now: src/host/.)
 //
-//   node scripts/sync-engine.mjs [--engine <dir>] [--engine-ref <ref>] [--allow-unmerged]
+//   node scripts/sync-engine.mjs [--engine <dir>] [--engine-ref <ref>] [--allow-unmerged] [--no-fetch: from a fetch under a day old] [--out <dir>: the tests]
 //   npm run repin -- --engine-ref <ref>     does this and then makes every record the new pin changes (scripts/repin.mjs); prefer it
 //
 // Default: ../hales-engine at origin/main, fetched first. A ref is read straight from git (git show), so the working tree can be dirty or on another branch.
-// `--out <dir>` writes somewhere other than src/engine (the tests); `--no-fetch` works offline from a fetch under a day old.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
