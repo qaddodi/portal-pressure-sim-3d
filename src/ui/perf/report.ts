@@ -186,6 +186,10 @@ export function chipLines(c: GpuMeterStats): string[] {
       `the chip's whole frame from its first command to its last, median / p95 ms: ${plain.n} plain frames ${f1(plain.median)} / ${f1(plain.p95)}, ` +
         `${marked.n} marked frames ${f1(marked.median)} / ${f1(marked.p95)}`);
     if (c.split.length) out.push(`  by part of the marked frames, median / p95 ms: ${c.split.map((p) => `${p.name} ${f1(p.median)} / ${f1(p.p95)}`).join(' · ')}`);
+    const { n, of } = c.together;
+    // (a browser that signals a frame's fences in one go, as Safari's does: the first part then holds the whole frame and the parts after it read 0, which is not a wait before the draws)
+    const together = n * 5 >= of * 4 ? ' (this browser signals a frame\'s fences together: the parts above cannot place the time, the whole frame is the number)' : '';
+    if (of > 0) out.push(`  marked frames whose fences all read signalled in one poll: ${n} of ${of}${together}`);
   }
   return [...out, ...made];
 }

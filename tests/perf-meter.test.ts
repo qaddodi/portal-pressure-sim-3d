@@ -207,3 +207,26 @@ test('the chip meter splits a frame by pass: the wait before its first command, 
   m.reset();
   assert.equal(m.stats().split.length, 0);
 });
+
+test('a browser that signals a frame\'s fences together is told in the readout: the first part holds the whole frame and the others read 0', () => {
+  const { gl, signals } = fakeGl();
+  let now = 0;
+  const timers: (() => void)[] = [];
+  const made: object[] = [];
+  gl.fenceSync = () => { const f = {}; made.push(f); return f; };
+  const m = createGpuMeter(gl, { now: () => now, timer: (fn) => timers.push(fn), pageNow: () => now, from: () => 0 });
+  for (let i = 0; i < 6; i++) {
+    made.length = 0;
+    m.begin(); now += 1; m.mark('organs pass'); now += 1; m.mark('vessels pass'); now += 1; m.end();
+    now += 70; for (const f of made) signals.add(f);   // (all five fences are seen signalled in one poll, 70 ms on)
+    timers.shift()?.();
+    while (timers.length) timers.shift()!();
+    now += 10;
+  }
+  const s = m.stats();
+  assert.ok(s.together.of >= 2 && s.together.n === s.together.of, `every marked frame was read in one poll (${s.together.n} of ${s.together.of})`);
+  assert.deepEqual(s.split.map((p) => p.median).slice(1), [0, 0, 0], 'the parts after the first read 0');
+  assert.match(chipLines(s).join('\n'), /marked frames whose fences all read signalled in one poll: \d+ of \d+ \(this browser signals a frame's fences together/);
+  m.reset();
+  assert.deepEqual(m.stats().together, { n: 0, of: 0 });
+});

@@ -160,16 +160,54 @@ export function placePills(items: readonly PillIn[], band: Band, blockers: reado
 export type VesselBand = readonly [number, number, number, number, number];
 /** The clear air a tag keeps between its edge and a vessel's wall, px. */
 export const TAG_WALL_AIR = 4;
+/** One band against a tag's box: the band's box first, then points along it every 3 px. */
+const bandOnBox = ([ax, ay, bx, by, hw]: VesselBand, r: Box): boolean => {
+  const g = hw + TAG_WALL_AIR;
+  if (Math.max(ax, bx) < r.x0 - g || Math.min(ax, bx) > r.x1 + g || Math.max(ay, by) < r.y0 - g || Math.min(ay, by) > r.y1 + g) return false;
+  const len = Math.hypot(bx - ax, by - ay), steps = Math.max(1, Math.ceil(len / 3));
+  for (let i = 0; i <= steps; i++) {
+    const x = ax + ((bx - ax) * i) / steps, y = ay + ((by - ay) * i) / steps;
+    if (x > r.x0 - g && x < r.x1 + g && y > r.y0 - g && y < r.y1 + g) return true;
+  }
+  return false;
+};
+/** Every band against a box, in order: the reference the grid below must agree with. */
+export const tagOnVesselScan = (r: Box, bands: readonly VesselBand[]): boolean => { for (const b of bands) if (bandOnBox(b, r)) return true; return false; };
+
+// A tag's search tries up to 972 places, each asked of every band (1,000 on a phone, 8 to 14 ms in node): bands are filed once by the cells
+// their box covers, and a place asks only its cells (the same answer, tests/cath-tag-clear-of-wall.test.ts).
+const CELL = 24, SPREAD = 40, LIMIT = 8000, FILE_AT = 48;
+interface BandFile { cells: Map<number, number[]>; wide: number[]; seen: Int32Array; pass: number }
+const files = new WeakMap<readonly VesselBand[], BandFile>();
+const cellKey = (cx: number, cy: number): number => (cx + 8192) * 16384 + (cy + 8192);
+function fileOf(bands: readonly VesselBand[]): BandFile {
+  let f = files.get(bands);
+  if (f) return f;
+  f = { cells: new Map(), wide: [], seen: new Int32Array(bands.length), pass: 0 };
+  for (let i = 0; i < bands.length; i++) {
+    const [ax, ay, bx, by, hw] = bands[i]!, g = hw + TAG_WALL_AIR;
+    const c0 = Math.floor((Math.min(ax, bx) - g) / CELL), c1 = Math.floor((Math.max(ax, bx) + g) / CELL);
+    const r0 = Math.floor((Math.min(ay, by) - g) / CELL), r1 = Math.floor((Math.max(ay, by) + g) / CELL);
+    if (!(Math.abs(c0) < LIMIT && Math.abs(c1) < LIMIT && Math.abs(r0) < LIMIT && Math.abs(r1) < LIMIT) || (c1 - c0 + 1) * (r1 - r0 + 1) > SPREAD) { f.wide.push(i); continue; }
+    for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) {
+      const k = cellKey(cx, cy), list = f.cells.get(k);
+      if (list) list.push(i); else f.cells.set(k, [i]);
+    }
+  }
+  files.set(bands, f);
+  return f;
+}
 /** Whether a tag's box touches a vessel: any point of a course's segment within its half width (and the air) of the box. */
 export function tagOnVessel(r: Box, bands: readonly VesselBand[]): boolean {
-  for (const [ax, ay, bx, by, hw] of bands) {
-    const g = hw + TAG_WALL_AIR;
-    if (Math.max(ax, bx) < r.x0 - g || Math.min(ax, bx) > r.x1 + g || Math.max(ay, by) < r.y0 - g || Math.min(ay, by) > r.y1 + g) continue;
-    const len = Math.hypot(bx - ax, by - ay), steps = Math.max(1, Math.ceil(len / 3));
-    for (let i = 0; i <= steps; i++) {
-      const x = ax + ((bx - ax) * i) / steps, y = ay + ((by - ay) * i) / steps;
-      if (x > r.x0 - g && x < r.x1 + g && y > r.y0 - g && y < r.y1 + g) return true;
-    }
+  if (bands.length < FILE_AT) return tagOnVesselScan(r, bands);
+  const f = fileOf(bands), stamp = ++f.pass;
+  for (const i of f.wide) if (bandOnBox(bands[i]!, r)) return true;
+  const c0 = Math.floor(r.x0 / CELL), c1 = Math.floor(r.x1 / CELL), r0 = Math.floor(r.y0 / CELL), r1 = Math.floor(r.y1 / CELL);
+  if (!(Math.abs(c0) < LIMIT && Math.abs(c1) < LIMIT && Math.abs(r0) < LIMIT && Math.abs(r1) < LIMIT) || !((c1 - c0 + 1) * (r1 - r0 + 1) <= 4096)) return tagOnVesselScan(r, bands);
+  for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) {
+    const list = f.cells.get(cellKey(cx, cy));
+    if (!list) continue;
+    for (const i of list) { if (f.seen[i] === stamp) continue; f.seen[i] = stamp; if (bandOnBox(bands[i]!, r)) return true; }
   }
   return false;
 }
