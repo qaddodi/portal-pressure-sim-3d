@@ -24,9 +24,9 @@
   "since": "2026-12-19",
   "expires": "2026-12-26"
  },
- "tests/contrast-pairs.test.ts": {
-  "owner": "Label-core thread (1802cae, R2: one caption layer under Circuit)",
-  "why": "CircuitCaptions.tsx no longer sets --cc-ink from the look's text-3, so the walk's assumption fails; red at origin/claude/project-thread-ge1swr (8b6c70a) before the neutral-titles push, which touches no scene or CSS file.",
+ "tests/clinical-facts.test.ts": {
+  "owner": "Neutral-titles thread (12da726, K-1: 31 prediction slides)",
+  "why": "12da726 typed 'of about | 12 mmHg' into src/decks/rw/copied/varices.ts without moving the pinned inventory (tests/clinical-figures-inventory.json); red at origin/claude/project-thread-ge1swr 12da726. The fix is node scripts/clinical-guard.mjs --inventory with that thread's review of the diff.",
   "since": "2026-12-19",
   "expires": "2026-12-26"
  },

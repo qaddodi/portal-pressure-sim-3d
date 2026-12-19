@@ -32,8 +32,9 @@ test('every ink on every ground in every look reaches 4.5:1, or is a named pair 
 });
 
 test('the inks the code writes are read from the setters the app uses, and the captions still set --cc-ink from the token the walk assumes', () => {
+  // (the Circuit, Lobule and Sinusoid captions all go through the one core: tests/caption-layer.test.ts)
   for (const f of CAPTION_FILES) {
     const t = readFileSync(f, 'utf8');
-    assert.ok(t.includes(`setProperty('--cc-ink', (LS.LOOKS as Record<string, Record<string, string>>)[lookRef.current]!['${CAPTION_INK}']!)`), `${f} sets --cc-ink from the look's ${CAPTION_INK}`);
+    assert.ok(t.includes(`setProperty('--cc-ink', (LS.LOOKS as Record<string, Record<string, string>>)[look()]!['${CAPTION_INK}']!)`), `${f} sets --cc-ink from the look's ${CAPTION_INK}`);
   }
 });
