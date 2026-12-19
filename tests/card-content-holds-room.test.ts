@@ -12,7 +12,7 @@ const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'u
 test('the paracentesis lines are in the figure before any litre goes, and hold the longest words they can take', () => {
   const pane = read('src/ui/tests/abdomen/AbdomenPane.tsx');
   assert.doesNotMatch(pane, /tapping && peak\.current > 0/, 'the lines wait for the first litre: the card grows when they come');
-  assert.match(pane, /const tap = host\.slide && tapping \? tapWords\(removed\) : null/);
+  assert.match(pane, /const t = c\.slide && c\.tapping \? tapWords\(removed\) : null/);
   assert.match(pane, /TAP_RESERVE\.map/);
   // every reading the lines can show is no longer than the reserved ones
   const widest = (k: 'removed' | 'dose') => Math.max(...TAP_RESERVE.map((r) => r[k].length));
@@ -74,7 +74,7 @@ test('a card is let in only once its measured height has stood still, so a late 
 
 test('the instrument panes render their final content on the first paint (audit 24 Nov: the Doppler report, the slide options, the lazy panes)', () => {
   const dop = read('src/ui/tests/doppler/DopplerPane.tsx');
-  assert.match(dop, /useState<Report \| null>\(\(\) => \{ if \(latest\.frame\) m\.ingest\(latest\.frame\); return m\.report\(\); \}\)/, 'the report is the first render\'s, not an effect\'s');
+  assert.match(dop, /if \(!repNow\.current\) \{ if \(latest\.frame\) m\.ingest\(latest\.frame\); repNow\.current = m\.report\(\); \}/, 'the report is the first render\'s, not an effect\'s');
   const body = read('src/ui/talk/ToolCardBody.tsx');
   // (since 6a0c50416 the setting runs inside claimSlideOptions, slide-claim.ts, so a leaving card never clears the arriving card's options: still a layout effect)
   assert.match(body, /useLayoutEffect\(\(\) => (?:claimSlideOptions\(\(\) => )?\{\s*\n\s*if \(plan\.doppler\)/, 'the slide\'s options are set before the first paint');
@@ -86,7 +86,7 @@ test('the instrument panes render their final content on the first paint (audit 
 test('the Endo readings column and the beat card\'s status word stand from the first render', () => {
   const endo = read('src/ui/tests/endo/EndoPane.tsx');
   assert.doesNotMatch(endo, /\{r && \(\s*\n\s*<dl className="endo-read">/, 'the readings wait for the model: the card grows when they come');
-  assert.match(endo, /const rd: NonNullable<ReturnType<typeof readingsOf>> = r \?\? \{/);
+  assert.match(endo, /\{ \.\.\.\(r \?\? NO_VARIX\), has: !!r \}/);
   assert.match(read('src/ui/css3d-over-2d.css'), /\[data-kind="beats"\] \.pt-sev \{ min-height: 1\.3em; \}/);
 });
 

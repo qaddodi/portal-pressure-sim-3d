@@ -3,9 +3,10 @@
 // closed. Under it the figures (diameter, wall thickness, the Sarin type, the red spots) and the Glue (cyanoacrylate) button,
 // the esophagus's Band (EVL) in this place, with Measure EUS-PPG beside it. The same chart, frame and bezel as the
 // esophagus's view (EndoPane.tsx ScopeView): only the picture under the shapes (gastric-under.ts) and its motion (gastric-motion.ts) are the stomach's.
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { Live, LiveRoot, useLiveSel, useLiveStore } from '../live/live.tsx';
 import { clock, DOM } from '../../../clock/frame.ts';
-import { latest, onFrame, perShownFrame, useEngine } from '../../../engine/index.ts';
+import { latest, onFrame, useEngine } from '../../../engine/index.ts';
 import { Chart, useLookId, type ChartCtx } from '../../charts/Chart.tsx';
 import type { ChartPainter } from '../../charts/painter.ts';
 import { OrderIcon } from '../../action/icons.tsx';
@@ -34,14 +35,31 @@ const EMPTY = { present: false, closed: false, glued: false, type: '—', typeOn
 // (the Glue press, glue.ts: the one place this pane reaches the figure, kept out of the file that asks for page-only frames)
 export { glueNow } from './glue.ts';
 
-export function GastricView({ square, ghost = false, blur = false }: { square: number; /** on its way out of the card's switch: it fades over the new view */ ghost?: boolean;
-  /** takes part in the switch's blur (EndoPane `flown`): its body never plays the plain fade while it is on screen */ blur?: boolean }) {
-  // (the readings are of the shown frame alone: their JSON is made once a frame, engine/store.ts perShownFrame)
-  const memo = useRef(perShownFrame<string>()).current;
-  const json = useEngine((s) => { void s.frames; return memo(() => JSON.stringify(gastricReadings(latest.frame))); });
-  const r = useMemo(() => (json && json !== 'null' ? JSON.parse(json) as NonNullable<ReturnType<typeof gastricReadings>> : null), [json]);
-  const rd = r ?? EMPTY;
-  const why = useEngine((s) => { void s.frames; return glueWhy(latest.frame); });
+/** What the stomach view's slots read: the readings (dashes until the model has a fundal varix), whether there is one, and why the Glue button is not ready ('' when it is). */
+export type GasRd = NonNullable<ReturnType<typeof gastricReadings>> & { has: boolean; why: string };
+/** What the stomach view's layout is made of (tests/live-panes.test.ts): why the Glue button is not ready ('' when it is). */
+export const gastricShape = (v: GasRd | null) => v?.why ?? '';
+interface GastricProps { square: number; /** on its way out of the card's switch: it fades over the new view */ ghost?: boolean;
+  /** takes part in the switch's blur (EndoPane `flown`): its body never plays the plain fade while it is on screen */ blur?: boolean }
+
+/** The stomach's chart, with the label a screen reader gets: it follows the readings at most once a second (review D-16). */
+interface GastricChartIn {
+  square: number; look: unknown; painter: React.MutableRefObject<ChartPainter | null>; ctx: React.MutableRefObject<ChartCtx | null>
+  build: (c: ChartCtx) => ReturnType<typeof scopeFrame>
+}
+function GastricChart({ square, look, painter, ctx, build }: GastricChartIn) {
+  const label = useLiveSel<GasRd, string>((v) => v?.label ?? EMPTY.label, Object.is, 1000);
+  return <Chart tag="endo-scope" painter={painter} deps={[square, look]} label={label} build={(c) => { ctx.current = c; return build(c); }} />;
+}
+
+export function GastricView(props: GastricProps) {
+  // the readings, read once when the engine changes (live/live.ts): the column's numbers are slots and the view re-renders for what its layout is made of
+  const store = useLiveStore<GasRd>(() => { const r = gastricReadings(latest.frame); return { ...(r ?? EMPTY), has: !!r, why: glueWhy(latest.frame) }; });
+  return <LiveRoot store={store}><GastricBody {...props} /></LiveRoot>;
+}
+
+function GastricBody({ square, ghost = false, blur = false }: GastricProps) {
+  const why = useLiveSel(gastricShape);
   const painter = useRef<ChartPainter | null>(null), ctx = useRef<ChartCtx | null>(null);
   const field = useRef(new GastricMotion()), over = useRef(new OverlayMotion());
   const look = useLookId();
@@ -87,25 +105,24 @@ export function GastricView({ square, ghost = false, blur = false }: { square: n
   }, [square, look]);
 
   // the Tests pane under its head (EndoPane), as the esophagus's (docs/approved/instrument-layout.md): 2 screen, 3 figures, 6 action (Glue the primary, Measure EUS-PPG beside it)
-  const [gradeWord, redWord] = cornerWords(rd);
-  return (
+    return (
     <div className={'endo-body' + (ghost ? ' endo-ghost' : '')} data-site="gas" data-blur={blur || undefined} aria-hidden={ghost || undefined}>
       <div className="endo-screen">
         <div className="endo-top">
-          <span className="endo-grade" data-sev={rd.sev} title={W.gradeTip}>{gradeWord}</span>
-          <span className="endo-red" data-sev={rd.redOn ? 'danger' : 'ok'} title={W.redTip}>{redWord}</span>
+          <Live<GasRd> className="endo-grade" attrs={(v) => ({ 'data-sev': v.sev, title: W.gradeTip })} text={(v) => cornerWords(v)[0]} />
+          <Live<GasRd> className="endo-red" attrs={(v) => ({ 'data-sev': v.redOn ? 'danger' : 'ok', title: W.redTip })} text={(v) => cornerWords(v)[1]} />
         </div>
         <div className="endo-disc" data-figure="" data-soften={ghost ? '' : undefined}>
           <Cv at={cv.ref}>
-            <Chart tag="endo-scope" painter={painter} deps={[square, look]} label={rd.label} build={(c) => { ctx.current = c; return build(c); }} />
+            <GastricChart square={square} look={look} painter={painter} ctx={ctx} build={build} />
           </Cv>
         </div>
         <span className="endo-pos">{G.position}</span>
         {ghost ? null : <EusPpg width={cv.w || square} />}
       </div>
-      <Figures cols={[
-        [{ k: W.tiles.diameter, v: rd.diam }, { k: W.tiles.wall + W.tiles.wallX, v: rd.wall }],
-        [{ k: G.type, v: rd.type }, { k: W.figs.redSpots, v: r ? (rd.redOn ? W.figs.yes : W.figs.no) : '—' }],
+      <Figures<GasRd> cols={[
+        [{ k: W.tiles.diameter, v: (v) => v.diam }, { k: W.tiles.wall + W.tiles.wallX, v: (v) => v.wall }],
+        [{ k: G.type, v: (v) => v.type }, { k: W.figs.redSpots, v: (v) => (v.has ? (v.redOn ? W.figs.yes : W.figs.no) : '—') }],
       ]} />
       <ActionRow className="endo-act">
         <EusButton />

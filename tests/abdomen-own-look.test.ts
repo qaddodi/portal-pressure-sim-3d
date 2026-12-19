@@ -71,7 +71,7 @@ test('the parts stand in the layout\'s order: the head (Abdomen | Fluid balance)
   assert.doesNotMatch(src, /data-part="line"/);
   // the screen: the belly, and the pressure dial hugging its left side (a chart frame), as before the layout
   const screen = src.slice(order[0], order[1]);
-  assert.ok(screen.indexOf('<Belly v={v} />') > 0 && screen.indexOf('<Belly v={v} />') < screen.indexOf('<Chart tag="ab-dial"'), 'the belly, then the dial');
+  assert.ok(screen.indexOf('<Belly') > 0 && screen.indexOf('<Belly') < screen.indexOf('<Dial '), 'the belly, then the dial');
   assert.match(screen, /className="ab-gauge"/);
   // the figures: SAAG | Fluid protein, Fluid albumin (the abdominal pressure is the dial's); the settings: Serum albumin (stepper), Diuretics (switch), Volume to drain (stepper), Albumin (switch); Drain the one primary
   const figs = src.slice(order[1], order[2]);
@@ -79,7 +79,7 @@ test('the parts stand in the layout\'s order: the head (Abdomen | Fluid balance)
   assert.ok(k.every((x, i) => x > 0 && (i === 0 || x > k[i - 1]!)), 'SAAG, Fluid protein, Fluid albumin');
   assert.doesNotMatch(figs, /k=\{WORDS\.iap\}/, 'no IAP row: the dial shows it');
   const sets = src.slice(order[2], order[3]);
-  const r = [/WORDS\.serumAlbumin\}<\/b>[\s\S]*?<Stepper /, /aria-checked=\{v\.diuretics\}/, /WORDS\.volume\}<\/b>[\s\S]*?<Stepper /, /aria-checked=\{alb\}/].map((re) => sets.search(re));
+  const r = [/WORDS\.serumAlbumin\}<\/b>[\s\S]*?<Stepper /, /aria-checked=\{diuretics\}/, /WORDS\.volume\}<\/b>[\s\S]*?<Stepper /, /aria-checked=\{alb\}/].map((re) => sets.search(re));
   assert.ok(r.every((x, i) => x > 0 && (i === 0 || x > r[i - 1]!)), 'Serum albumin, Diuretics, Volume to drain, Albumin');
   assert.equal((src.match(/<Button kind="primary"/g) ?? []).length, 1, 'one primary');
   // the slim bar stays gone (it was hidden in the card before the layout too)
