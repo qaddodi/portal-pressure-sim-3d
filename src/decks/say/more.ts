@@ -54,6 +54,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     psvd: 'A different patient, never outside Europe, with a big spleen and an LSM of 5.6 kPa.'
       + ' Porto-sinusoidal vascular disorder: the portal venules narrow and disappear, and a biopsy makes the diagnosis.',
     'psvd-venule': 'Find the artery and the bile duct first, then ask where the venule is. Here it has narrowed inside a thick wall. Step back, and some tracts are spared and one has no venule.',
+    'psvd-sinusoid': 'Zoom in past the block: the sinusoid is open. The resistance is upstream, in the venule, so the wedged catheter reads the sinusoid and the HVPG stays low.',
     'psvd-stain': 'Read this trichrome for what is missing: no septa ringing nodules. Without cirrhosis on an adequate core, the diagnosis holds.',
     'psvd-nodules': 'Both livers look nodular under reticulin. Ask the room what the trichrome will show before you switch the stain.',
     'psvd-nodules-trichrome': 'In nodular regenerative hyperplasia the collagen stays at the tracts. In cirrhosis it forms septa from tract to tract.',

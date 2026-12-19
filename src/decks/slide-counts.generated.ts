@@ -21,7 +21,7 @@ export const SLIDE_COUNTS: Readonly<Record<string, number>> = {
   "lobule": 16,
   "masld": 11,
   "meso-rex": 10,
-  "ncph": 22,
+  "ncph": 23,
   "next-bleed": 10,
   "outflow": 10,
   "pregnancy": 8,

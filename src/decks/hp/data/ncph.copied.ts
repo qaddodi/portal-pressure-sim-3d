@@ -232,9 +232,10 @@ const DECK_DATA: CopiedDeck = {
    "id": "psvd-venule",
    "preset": "psvd",
    "cam": "lobule:triad",
-   "beats": [{"cam": "lobule"}],
+   "beats": [{"cam": "lobule"}, {"cam": "sinusoid"}],
    "terms": {
-    "portal venules": "lobule:triad"
+    "portal venules": "lobule:triad",
+    "sinusoid": "sinusoid:lumen"
    },
    "data": "tiles",
    "tiles": [
@@ -245,7 +246,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "presin",
    "title": "Which portal venules are still open?",
    "line": "Find the artery and the bile duct in this tract, then the venule: it has narrowed to a small opening inside a thick wall. Step back, and the tracts " +
-     "differ: some are spared, some narrowed, one has no venule at all.",
+     "differ: some are spared, some narrowed, one has no venule at all. Then follow a narrowed venule into its sinusoid.",
    "notes": "Obliterative portal venopathy is the lesion most often found in porto-sinusoidal vascular disorder. A portal tract normally holds a venule, " +
      "an arteriole and a bile duct, and the venule is the largest of the three, so on a biopsy look for the artery and the duct first and then ask " +
      "where the venule is. The lesion runs from a narrowed lumen to a venule that has gone, and a narrowed venule inside a thickened muscular wall " +
@@ -257,6 +258,35 @@ const DECK_DATA: CopiedDeck = {
    "ask": [
     "A biopsy tract shows a hepatic artery and a bile duct but no portal venule. What is the lesion, and what share of the tracts must show it to count as a major criterion?",
     "Obliterative portal venopathy. Stenosis of the portal venules in {fact:share.ormore-50-pct} or more of the portal tracts is a major criterion, and less than that a minor one (Baveno VIII 8.43)."
+   ]
+  },
+  {
+   "id": "psvd-sinusoid",
+   "preset": "psvd",
+   "cam": "sinusoid",
+   "terms": {
+    "sinusoid": "sinusoid:lumen"
+   },
+   "data": "tiles",
+   "tiles": [
+    "pv",
+    "hvpg"
+   ],
+   "kicker": "Another patient",
+   "site": "presin",
+   "title": "What lies beyond the narrowed venule?",
+   "line": "Beyond the block the sinusoid stays open, and in some biopsies it is patchily widened. The wedged catheter reads downstream of the block, " +
+     "so the HVPG is {hvpg} while the portal vein reads {pv}.",
+   "notes": "In porto-sinusoidal vascular disorder the block sits in the portal venules, upstream of the sinusoids, and the sinusoid itself is not " +
+     "narrowed. Patchy, non-zonal sinusoidal dilatation is among the less specific lesions in the EASL vascular liver disease guideline, and " +
+     "megasinusoids with fibrosis were one of the subtypes in a series of PSVD biopsies (Bihari et al., J Clin Pathol 2025, PMID 38242555). " +
+     "In the drawing the venule narrows into the sinusoid over a short throat and the blood speeds up through it; the length of the throat and " +
+     "the share of the lumen lost are drawing choices, not measurements. Nothing is claimed here about fenestration or hepatic lymph in PSVD. " +
+     "The wedged catheter reads the pressure downstream of the block, which is why the HVPG stays normal or only mildly raised while the portal " +
+     "vein pressure is high.",
+   "ask": [
+    "A biopsy shows a narrowed portal venule and open sinusoids. Where is the resistance, and what does the wedged catheter read?",
+    "Upstream of the sinusoids, in the portal venule. The wedged catheter reads the sinusoid beyond the block, so the HVPG stays normal or only mildly raised."
    ]
   },
   {
