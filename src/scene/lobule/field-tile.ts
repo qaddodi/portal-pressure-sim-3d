@@ -24,6 +24,11 @@ export function fieldQuantizer(): (s: { septU: number; fibPre: number; fibPost: 
 }
 export const fieldKey = (s: FieldState, look: LookId, stain: StainKind | boolean | null = null): string =>
   `${look}|${s.su},${s.pre},${s.post},${s.sin},${s.cong}${s.nrh ? `,n${s.nrh}` : ''}${stainOf(stain) ? `|${stainSuffix(stainOf(stain))}` : ''}`;
+/** Whether a state is drawn as the wide field's nodules (field-nrh.ts): NRH, or any scar. */
+export const isNodular = (s: FieldState): boolean => !!s.nrh || s.su > 0;
+/** The scar the nodular field's second tile is painted at, and the patient's scar (`su`) at which it shows whole: the page blends the two tiles by the patient's own scar, so a state change repaints nothing. */
+export const NOD_SCAR = 0.6, NOD_FULL = 0.45;
+export const nodKey = (look: LookId, stain: StainKind | boolean | null, scar: 0 | 1): string => `${look}|nod${scar}${stainOf(stain) ? `|${stainSuffix(stainOf(stain))}` : ''}`;
 export const stainOf = (s: StainKind | boolean | null): StainKind | null => (s === true ? 'trichrome' : s === false ? null : s);
 
 /** The tile is painted and then read back (getImageData, for the blur): a canvas that is read back is kept in main memory.
@@ -34,7 +39,7 @@ export const READ_BACK: CanvasRenderingContext2DSettings = { willReadFrequently:
 export interface TileCanvas { width: number; height: number; getContext(id: '2d', o?: CanvasRenderingContext2DSettings): CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null }
 /** Paints 2D's tile for a look and state into a canvas made by mk(w, h) (null in node: the tile's size is still worked out). Returns the canvas. */
 export function paintFieldTile<C extends TileCanvas>(
-  look: LookId, fs: FieldState, mk: (w: number, h: number) => C | null, R = FIELD_TILE_R, stain: StainKind | boolean | null = null, sharp = false,
+  look: LookId, fs: FieldState, mk: (w: number, h: number) => C | null, R = FIELD_TILE_R, stain: StainKind | boolean | null = null, sharp = false, nod?: 0 | 1,
 ): { cv: C | null; tw: number; th: number; pixels: ImageData | null } {
   const kind = stainOf(stain), L = lookColours(look), T = kind === 'trichrome' ? triPalette(L.dark) : null, Rt = kind === 'reticulin' ? retPalette() : null;
   const Hn = kind === 'hne' ? hnePalette() : null;
@@ -53,12 +58,12 @@ export function paintFieldTile<C extends TileCanvas>(
     },
   });
   const t: { R: number; tw?: number; th?: number } = { R };
-  if (fs.nrh || (sharp && fs.su > 0)) {
+  if (nod !== undefined || fs.nrh || (sharp && fs.su > 0)) {
     // (the wide field's nodules, NRH or scarred, painted whole by field-nrh.ts: the same nodules at every septa, so one turns into the other without a seam; not 2D's tile)
     t.tw = Math.round(6 * R); t.th = Math.round(2 * Math.sqrt(3) * R);
     cv = mk(t.tw, t.th);
     const g = cv?.getContext('2d', READ_BACK);
-    if (g) paintNrhField(g, t.tw, t.th, R, nrhPaintOf(look, kind), fs.nrh ?? 0, fs.su);
+    if (g) paintNrhField(g, t.tw, t.th, R, nrhPaintOf(look, kind), nod === undefined ? fs.nrh ?? 0 : 0.5, nod === undefined ? fs.su : nod * NOD_SCAR);
     return finish(cv, t, sharp, R);
   }
   const cell = T ? hexOf(T.cyto1) : Rt ? hexOf(Rt.cyto1) : Hn ? hexOf(Hn.cyto1) : L.text('--og-field-1') || L.text('--og-liver-1');
@@ -83,4 +88,4 @@ function finish<C extends TileCanvas>(cv: C | null, t: { tw?: number; th?: numbe
 }
 
 /** One tile ask: what the worker paints. */
-export interface FieldAsk { id: number; look: LookId; fs: FieldState; stain: StainKind | null; sharp?: boolean }
+export interface FieldAsk { id: number; look: LookId; fs: FieldState; stain: StainKind | null; sharp?: boolean; nod?: 0 | 1; slot?: number }

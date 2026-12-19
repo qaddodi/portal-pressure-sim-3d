@@ -3,10 +3,10 @@
 import { FIELD_SHARP_R, FIELD_TILE_R, paintFieldTile, type FieldAsk } from './field-tile.ts';
 
 self.onmessage = (e: MessageEvent<FieldAsk>) => {
-  const { id, look, fs, stain, sharp } = e.data;
+  const { id, look, fs, stain, sharp, nod } = e.data;
   const post = (m: unknown, t: Transferable[] = []) => (self as { postMessage(m: unknown, t?: Transferable[]): void }).postMessage(m, t);
   try {
-    const { pixels } = paintFieldTile(look, fs, (w, h) => new OffscreenCanvas(w, h), sharp ? FIELD_SHARP_R : FIELD_TILE_R, stain, sharp === true);
+    const { pixels } = paintFieldTile(look, fs, (w, h) => new OffscreenCanvas(w, h), sharp ? FIELD_SHARP_R : FIELD_TILE_R, stain, sharp === true, nod);
     if (!pixels) throw new Error('no 2d context');
     post({ id, w: pixels.width, h: pixels.height, data: pixels.data }, [pixels.data.buffer]);
   } catch (err) { post({ id, error: String(err) }); }

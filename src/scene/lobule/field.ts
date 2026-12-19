@@ -12,7 +12,7 @@ import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { CanvasTexture, Color, LinearSRGBColorSpace, Mesh, PlaneGeometry, RepeatWrapping, LinearFilter, Texture, DataTexture, LinearMipmapLinearFilter, ShaderMaterial, Vector2 } from 'three';
 import { EDGE_FADE, FADE_MID, FADE_SPAN, NEIGHBOUR_FLAT, surroundGrade } from './from2d/lobule-look.generated.js';
 import { LOBULE_R } from './shots.ts';
-import { FIELD_SHARP_R, FIELD_TILE_R, fieldKey, paintFieldTile, stainOf, type FieldAsk, type FieldState } from './field-tile.ts';
+import { FIELD_SHARP_R, FIELD_TILE_R, NOD_FULL, fieldKey, isNodular, nodKey, paintFieldTile, stainOf, type FieldAsk, type FieldState } from './field-tile.ts';
 export * from './field-tile.ts';
 import { LOB_WARP_GLSL, VORONOI_RING, voronoiCells, type VoronoiCell } from './geometry.ts';
 import { PLATE_BOX, PLATE_Z } from './plate.ts';
@@ -89,6 +89,10 @@ uniform sampler2D tileB;   // the tile the Trichrome stain is crossfading from (
 uniform float uXf;         // how much of tileB shows (the stain's change still to go, setStain)
 uniform sampler2D tileS;   // the sharp tile of the wide field frame ('lobule:field'), and the one the stain is crossfading from (tileSB, uXfS)
 uniform sampler2D tileSB;
+uniform sampler2D tileS2;   // the nodular field's second tile (scar whole) and the old stain's (tileSB2): blended with the first by the patient's own scar, uScar
+uniform sampler2D tileSB2;
+uniform float uNod;        // 1 when the sharp tile is the nodular pair
+uniform float uScar;       // the patient's scar as the field shows it, 0 to 1, eased on the page: the scar grows out from the shut tracts
 uniform float uXfS;
 uniform vec2 uMorph;      // a state change on the sharp tile: x how far the new tile has come (0 to 1, eased), y its kind (0 none, 1 the scar grows out from the tracts, -1 it recedes to them, 2 even)
 uniform float uSharp;      // 0 the quiet, drained, blurred neighbours; 1 the field frame: the sharp tile as painted, no drain, no wash, no cleared home tracts
@@ -132,6 +136,12 @@ float shutDist(vec2 p) {
 }
 vec3 sharpTile(vec2 uv, vec2 lob) {
   vec3 a = texture2D(tileS, uv).rgb, b = texture2D(tileSB, uv).rgb;
+  if (uNod > 0.5) {
+    float gn = clamp(shutDist(lob) / 1.15, 0.0, 1.0), wn = smoothstep(0.0, 1.0, (uScar * 1.5 - gn) / 0.5);
+    vec3 an = mix(a, texture2D(tileS2, uv).rgb, wn);
+    if (uXfS <= 0.0) return an;
+    return mix(an, mix(b, texture2D(tileSB2, uv).rgb, wn), uXfS);
+  }
   if (uMorph.y == 0.0) return mix(a, b, uXfS);
   float g = clamp(shutDist(lob) / 1.15, 0.0, 1.0), gg = uMorph.y > 0.0 ? g : 1.0 - g;
   float w = uMorph.y > 1.5 ? smoothstep(0.0, 1.0, uMorph.x) : smoothstep(0.0, 1.0, (uMorph.x * 1.5 - gg) / 0.5);
@@ -212,9 +222,10 @@ export interface TileBytes { width: number; height: number; data: Uint8Array }
 export class FieldClient {
   private readonly make: () => FieldWorkerLike;
   private dead: boolean;
-  private w: FieldWorkerLike | null = null;
+  // (one worker per slot: the sharp pair paints in parallel, on two cores)
+  private readonly ws = new Map<number, FieldWorkerLike>();
   private id = 0;
-  private pending: { id: number; done: (t: TileBytes | null) => void; ask: Omit<FieldAsk, 'id'>; retried: boolean } | null = null;
+  private readonly pending = new Map<number, { id: number; done: (t: TileBytes | null) => void; ask: Omit<FieldAsk, 'id'>; retried: boolean }>();
   /** `make` makes the worker (a test's stand-in); left out, the real field worker, where the browser has one with an OffscreenCanvas. */
   constructor(make?: () => FieldWorkerLike) {
     this.make = make ?? (() => new Worker(new URL('./field-worker.ts', import.meta.url), { type: 'module' }));
@@ -225,27 +236,30 @@ export class FieldClient {
   ask(a: Omit<FieldAsk, 'id'>, done: (t: TileBytes | null) => void): void {
     if (this.dead) { done(null); return; }
     try {
-      if (!this.w) {
-        const w = this.w = this.make();
+      const slot = a.slot ?? 0;
+      let w = this.ws.get(slot);
+      if (!w) {
+        w = this.make(); this.ws.set(slot, w);
         w.onmessage = (e) => this.reply(e.data);
-        w.onerror = () => { this.dead = true; const p = this.pending; this.pending = null; p?.done(null); };
+        w.onerror = () => { this.dead = true; const all = [...this.pending.values()]; this.pending.clear(); for (const p of all) p.done(null); };
       }
-      this.pending = { id: ++this.id, done, ask: a, retried: false };
-      this.w.postMessage({ ...a, id: this.id });
-    } catch { this.dead = true; this.pending = null; done(null); }
+      // (one ask in flight per slot: the sharp field's pair of tiles is two slots, every other caller is slot 0)
+      this.pending.set(slot, { id: ++this.id, done, ask: a, retried: false });
+      w.postMessage({ ...a, id: this.id });
+    } catch { this.dead = true; this.pending.clear(); done(null); }
   }
   private reply(d: FieldReply): void {
-    const p = this.pending;
-    if (!p || d.id !== p.id) return;
+    const slot = [...this.pending.entries()].find(([, q]) => q.id === d.id)?.[0], p = slot === undefined ? undefined : this.pending.get(slot);
+    if (!p || slot === undefined) return;
     if (!d.data || !d.w || !d.h) {
       // (a painting that failed is asked once more; a second failure ends the worker's use and the page paints for itself)
-      if (!p.retried && this.w) { p.retried = true; try { this.w.postMessage({ ...p.ask, id: p.id }); return; } catch { /* (gone: the failure stands) */ } }
-      this.pending = null; this.dead = true; p.done(null); return;
+      if (!p.retried && this.ws.get(slot)) { p.retried = true; try { this.ws.get(slot)!.postMessage({ ...p.ask, id: p.id }); return; } catch { /* (gone: the failure stands) */ } }
+      this.pending.clear(); this.dead = true; p.done(null); return;
     }
-    this.pending = null;
+    this.pending.delete(slot);
     p.done({ width: d.w, height: d.h, data: new Uint8Array(d.data.buffer, d.data.byteOffset, d.data.byteLength) });
   }
-  dispose(): void { this.w?.terminate(); this.w = null; this.pending = null; }
+  dispose(): void { for (const w of this.ws.values()) w.terminate(); this.ws.clear(); this.pending.clear(); }
 }
 
 // ---- the Voronoi cells (docs/approved/lobule-units.md; his pick 8 Dec 2026: "Vague neighbour cells") --------------------------------------------------------------------
@@ -337,7 +351,7 @@ export class NeighbourField {
     this.mat = new ShaderMaterial({ name: 'lobule field',
       vertexShader: LOBULE_FIELD_VS, fragmentShader: LOBULE_FIELD_FS,
       uniforms: {
-        tile: { value: blankTexture() }, tileB: { value: blankTexture() }, uXf: { value: 0 }, tileS: { value: blankTexture() }, tileSB: { value: blankTexture() }, uXfS: { value: 0 },
+        tile: { value: blankTexture() }, tileB: { value: blankTexture() }, uXf: { value: 0 }, tileS: { value: blankTexture() }, tileSB: { value: blankTexture() }, tileS2: { value: blankTexture() }, tileSB2: { value: blankTexture() }, uNod: { value: 0 }, uScar: { value: 0 }, uXfS: { value: 0 },
         uSharp: { value: 0 }, uMorph: { value: new Vector2(0, 0) }, uTri: { value: 0 }, bg: { value: new Color() }, grey: { value: new Vector2(1, 1) }, gapCol: { value: new Color() },
         homeC: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, homeR: { value: homeRadius(0) }, homeK: { value: 0 }, homeP: { value: 0 }, homeT: { value: neverTexture() },
         uWarp: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, ready: { value: 0 }, soft: { value: 0 }, wide: { value: 0 }, fade: { value: 1 }, uVorIn: { value: 0 },
@@ -398,7 +412,8 @@ export class NeighbourField {
     const kind = stainOf(stain), tri = kind !== null;
     const k = fieldKey(fs, look, kind);
     this.seen = { look, fs, kind };
-    if (this.sharpK > 0) this.wantSharp();
+    // (a nodular state paints its tile pair as soon as it is the patient, not when the camera arrives: the entry then shows the sharp field from its first frame)
+    if (this.sharpK > 0 || (this.clientS && isNodular(fs))) this.wantSharp();
     if (k === this.key) return false;
     const stainChanged = this.kind !== kind && this.tex !== null, swap = stainChanged && this.kind !== null && kind !== null;
     this.key = k; this.triOn = tri; this.kind = kind;
@@ -452,6 +467,11 @@ export class NeighbourField {
   private seen: { look: LookId; fs: FieldState; kind: StainKind | null } | null = null;
   private texS: Texture | null = null;
   private prevS: Texture | null = null;
+  private texS2: Texture | null = null;
+  private prevS2: Texture | null = null;
+  private scarNow = 0;
+  private scarGoal = 0;
+  private nodLand: { a: TileBytes | HTMLCanvasElement | null; b: TileBytes | HTMLCanvasElement | null } = { a: null, b: null };
   private keyS = '';
   private kindS: StainKind | null = null;
   private swapS = false;
@@ -473,6 +493,8 @@ export class NeighbourField {
   private wantSharp(): void {
     const s = this.seen;
     if (!s) return;
+    if (isNodular(s.fs)) { this.wantNod(s); return; }
+    this.nodGoal = false;
     const k = fieldKey(s.fs, s.look, s.kind);
     if (k === this.keyS) return;
     const stainChanged = this.kindS !== s.kind && this.texS !== null, swap = stainChanged && this.kindS !== null && s.kind !== null;
@@ -486,6 +508,48 @@ export class NeighbourField {
       });
     } else this.laySharpCanvas(s, stainChanged, swap);
   }
+  private nodGoal = false;
+  /** The nodular field's two tiles (scar none, scar whole) for a look and stain: painted once, blended by the patient's own scar (uScar), so a change of state repaints nothing. */
+  private wantNod(s: { look: LookId; fs: FieldState; kind: StainKind | null }): void {
+    this.scarGoal = Math.min(1, s.fs.su / NOD_FULL);
+    const k = nodKey(s.look, s.kind, 0);
+    this.nodGoal = true;
+    if (k === this.keyS) return;
+    const stainChanged = this.kindS !== s.kind && this.texS !== null, swap = stainChanged && this.kindS !== null && s.kind !== null;
+    this.keyS = k; this.kindS = s.kind; this.nodLand = { a: null, b: null };
+    for (const nod of [0, 1] as const) {
+      const ask = { look: s.look, fs: s.fs, stain: s.kind, sharp: true, nod, slot: nod + 1 };
+      const land = (t: TileBytes | HTMLCanvasElement | null): void => {
+        if (this.keyS !== k) return;
+        this.nodLand[nod ? 'b' : 'a'] = t ?? this.paintNodCanvas(s, nod);
+        if (this.nodLand.a && this.nodLand.b) { this.layNod(this.nodLand.a, this.nodLand.b, stainChanged, swap); this.onTile?.(); }
+      };
+      if (this.clientS) this.clientS.ask(ask, land); else land(null);
+    }
+  }
+  private paintNodCanvas(s: { look: LookId; fs: FieldState; kind: StainKind | null }, nod: 0 | 1): HTMLCanvasElement | null {
+    return paintFieldTile(s.look, s.fs, this.mk, FIELD_SHARP_R, s.kind, true, nod).cv;
+  }
+  private texOf(img: HTMLCanvasElement | TileBytes): Texture {
+    const bytes = !(typeof HTMLCanvasElement !== 'undefined' && img instanceof HTMLCanvasElement) && 'data' in img;
+    const t: Texture = bytes ? new DataTexture((img as TileBytes).data, img.width, img.height) : new CanvasTexture(img as HTMLCanvasElement);
+    t.name = 'lobule field sharp tile'; t.wrapS = t.wrapT = RepeatWrapping; t.flipY = false; t.generateMipmaps = true;
+    t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.anisotropy = 4; t.needsUpdate = true;
+    return t;
+  }
+  private layNod(a: HTMLCanvasElement | TileBytes, b: HTMLCanvasElement | TileBytes, stainChanged: boolean, swap: boolean): void {
+    const u = this.mat.uniforms;
+    if (u.uNod!.value !== 1) { this.scarNow = this.scarGoal; u.uScar!.value = this.scarNow; }   // (the first tiles of a nodular patient show the scar they have, they do not grow it)
+    this.prevS?.dispose(); this.prevS2?.dispose(); this.prevS = this.prevS2 = null; this.morphT = -1; (u.uMorph!.value as Vector2).set(0, 0);
+    if (stainChanged && this.texS) {
+      this.prevS = this.texS; this.prevS2 = this.texS2 ?? this.texS;
+      u.tileSB!.value = this.prevS; u.tileSB2!.value = this.prevS2; this.swapS = swap; u.uXfS!.value = Number(this.triOnNow());
+    } else { this.texS?.dispose(); if (this.texS2 !== this.texS) this.texS2?.dispose(); u.uXfS!.value = 0; }
+    this.texS = this.texOf(a); this.texS2 = this.texOf(b);
+    u.tileS!.value = this.texS; u.tileS2!.value = this.texS2; u.uNod!.value = 1;
+    if (!this.prevS) { u.tileSB!.value = this.texS; u.tileSB2!.value = this.texS2; }
+    this.sharpGoal = 1;
+  }
   private laySharpCanvas(s: { look: LookId; fs: FieldState; kind: StainKind | null }, stainChanged: boolean, swap: boolean): void {
     const { cv } = paintFieldTile(s.look, s.fs, this.mk, FIELD_SHARP_R, s.kind, true);
     if (cv) this.laySharp(cv, stainChanged, swap, s.fs.su);
@@ -493,6 +557,7 @@ export class NeighbourField {
   private laySharp(img: HTMLCanvasElement | TileBytes, stainChanged: boolean, swap: boolean, su = 0): void {
     const bytes = !(typeof HTMLCanvasElement !== 'undefined' && img instanceof HTMLCanvasElement) && 'data' in img;
     const u = this.mat.uniforms;
+    if (u.uNod!.value === 1) { u.uNod!.value = 0; if (this.texS2 !== this.texS) this.texS2?.dispose(); this.texS2 = null; this.prevS2?.dispose(); this.prevS2 = null; u.tileS2!.value = u.tileSB2!.value = u.tileS!.value; }
     // (the patient eases through several states while one press settles, each painted and landing in turn: a morph in flight keeps its first tile as its start and only takes the newer tile
     //  as its end, so the scar grows once, from the tile first shown to the last, never restarting from a half-grown one)
     const retarget = !stainChanged && this.morphT >= 0 && this.prevS !== null;
@@ -527,7 +592,10 @@ export class NeighbourField {
     if (!this.prevS) return;
     const u = this.mat.uniforms, done = this.swapS ? (w && this.kind ? w[this.kind] : 1) : this.triOn ? e : 1 - e;
     u.uXfS!.value = 1 - done;
-    if (done >= 1) { this.prevS.dispose(); this.prevS = null; this.swapS = false; u.uXfS!.value = 0; u.tileSB!.value = u.tileS!.value; }
+    if (done >= 1) {
+      this.prevS.dispose(); if (this.prevS2 !== this.prevS) this.prevS2?.dispose();
+      this.prevS = this.prevS2 = null; this.swapS = false; u.uXfS!.value = 0; u.tileSB!.value = u.tileS!.value; u.tileSB2!.value = u.tileS2!.value;
+    }
   }
   /** Whether the neighbours are on screen (the view's setVisible). */
   setLive(on: boolean): void { this.live = on; if (!on && this.readyGoal === 1) this.mat.uniforms.ready!.value = 1; }
@@ -539,6 +607,11 @@ export class NeighbourField {
     if (vv !== vg) { const k = dt / VORONOI_MS; vu.value = Math.abs(vg - vv) <= k ? vg : vv + Math.sign(vg - vv) * k; moving = true; }
     if (this.sharpReady !== this.sharpGoal && this.texS) {
       this.sharpReady = Math.min(this.sharpGoal, this.sharpReady + dt / FIELD_IN_MS); this.writeSharp(); moving = true;
+    }
+    if (this.nodGoal && this.scarNow !== this.scarGoal) {
+      const k = dt / FIELD_MORPH_MS;
+      this.scarNow = Math.abs(this.scarGoal - this.scarNow) <= k ? this.scarGoal : this.scarNow + Math.sign(this.scarGoal - this.scarNow) * k;
+      this.mat.uniforms.uScar!.value = this.scarNow; moving = true;
     }
     if (this.morphT >= 0) {
       this.morphT = Math.min(1, this.morphT + dt / FIELD_MORPH_MS);
@@ -577,7 +650,7 @@ export class NeighbourField {
   }
 
   dispose(): void {
-    this.prevS?.dispose(); this.texS?.dispose(); this.clientS?.dispose(); this.prev?.dispose(); this.tex?.dispose();
+    this.prevS?.dispose(); this.texS?.dispose(); this.texS2?.dispose(); this.prevS2?.dispose(); this.clientS?.dispose(); this.prev?.dispose(); this.tex?.dispose();
     this.mat.dispose(); this.mesh.geometry.dispose(); this.vorMat.dispose(); this.voronoi.geometry.dispose();
   }
 }

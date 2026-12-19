@@ -13,7 +13,7 @@ Approved by Mohammad on 18 Dec ("Agree with all your recommendations", card 5 "A
 - At the frame the neighbours are sharp and whole to every edge (no drain, no wash, no flattening, no cleared home tracts); the lobule in focus goes into the lattice (`lobuleStays`). The tile is painted at twice the quiet one's radius, not blurred, in its own worker, and comes in by an ease; the quiet tile stands until it lands.
 - H&E, Reticulin and Trichrome switch with the camera and the geometry locked (the sharp tile crossfades by the stain's own amount, as the quiet one does). Under Reticulin the lattice is the black silver, crowded between nodules.
 - With septa (`su` over 0) the same nodules stand and the band between them turns to scar (`paintNrhField`, `septa` 0..1): dark compressed plates for NRH, collagen for cirrhosis (19 Dec, picked on the card "same nodules, scar grows"; 2D's septa tile is no longer used on this frame).
-- Switching NRH and Cirrhosis is one morph (`FIELD_MORPH_MS`, `field.ts`): the old tile stays, the new one comes in per pixel, the scar growing out from the shut tracts along the band (or receding to them). A state that lands while a morph runs only moves its end.
+- The nodular field is two tiles per look and stain (scar none, scar whole), painted ahead in two workers as soon as the patient is nodular, never per state. The shader blends them by the patient's own scar (`uScar`, eased over `FIELD_MORPH_MS`): the scar grows out from the shut tracts along the band, or recedes to them. A press repaints nothing (19 Dec).
 - Fixed seed: the same picture every time. One tile, repeated: no per-frame cost beyond the existing field draw.
 
 ## Not decided here
