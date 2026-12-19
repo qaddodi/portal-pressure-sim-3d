@@ -23,17 +23,5 @@
   "why": "Case 4 matches /\\.pz-step { font-size: max(12px, .68em) }/ in merged2d('app-04-presenter.css') and gets an empty input; red at origin/claude/project-thread-ge1swr (b0a0215) before the live-panes push, which does not touch it.",
   "since": "2026-12-19",
   "expires": "2026-12-26"
- },
- "tests/clinical-facts.test.ts": {
-  "owner": "Neutral-titles thread (12da726, K-1: 31 prediction slides)",
-  "why": "12da726 typed 'of about | 12 mmHg' into src/decks/rw/copied/varices.ts without moving the pinned inventory (tests/clinical-figures-inventory.json); red at origin/claude/project-thread-ge1swr 12da726. The fix is node scripts/clinical-guard.mjs --inventory with that thread's review of the diff.",
-  "since": "2026-12-19",
-  "expires": "2026-12-26"
- },
- "tests/clinical-facts.test.ts": {
-  "owner": "Whoever last changed src/decks/rw/copied/varices.ts (red at the integration tip, 19 Dec)",
-  "why": "The inventory test finds a new typed quantity 'src/decks/rw/copied/varices.ts: of about | 12 mmHg' that tests/clinical-figures-inventory.json does not list; red at origin/claude/project-thread-ge1swr (12da726), not touched by the Compare and case bar push. The owner's ruling is needed to pin or fact it.",
-  "since": "2026-12-19",
-  "expires": "2026-12-26"
  }
 }
