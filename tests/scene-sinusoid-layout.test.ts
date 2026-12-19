@@ -41,8 +41,8 @@ test('the portal venule\'s inlet: whole upstream, narrowed over the stenosis, cl
   assert.ok(Math.abs(inletOuter(-120, on, h) - INLET.outer) < 1e-6 && Math.abs(inletOuter(-120, shut, h) - INLET.outer) < 1e-6, 'the outer contour is kept');
   assert.ok(Math.abs(inletOuter(INLET.xJ, on, h) - (h + UM.endo)) < 1e-6, 'the wall tapers into the sinusoid\'s lining');
   assert.ok(inVenule(-100, on) === 1 && inVenule(0, on) === 0);
-  // flux: half the draws pass a lumen half the sinusoid's, none a closed one, all downstream of the junction
+  // flux: half the draws pass a lumen half the sinusoid's, none a closed one, and what is stopped at the stenosis stays out downstream of it
   const pass = (S: typeof on, x: number) => Array.from({ length: 100 }, (_, i) => inletFlux(x, S, h, (i + 0.5) / 100)).reduce((a, b) => a + b, 0) / 100;
   assert.ok(pass(on, INLET.xN) < 0.6 && pass(on, INLET.xN) > 0.2, `narrowed ${pass(on, INLET.xN)}`);
-  assert.ok(pass(shut, INLET.xN) < 0.02, 'closed stops it'); assert.equal(pass(on, 0), 1);
+  assert.ok(pass(shut, INLET.xN) < 0.02, 'closed stops it'); assert.equal(pass(on, 0), pass(on, INLET.xN)); assert.equal(pass(INLET_REST, 0), 1);
 });

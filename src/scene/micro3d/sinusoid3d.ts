@@ -1017,8 +1017,8 @@ export class Sinusoid3D {
       if (k !== 0 || a < 0.02) continue;
       let yd = yd0;
       const h = g.halfW(x), S = f.cur, ay = Math.abs(yd), inV = inVenule(x, S);
-      // (in the portal venule's inlet the blood runs in its own lumen: what crossed the wall is not there, the rest keeps inside the lumen and thins where it narrows, stops where it is closed)
-      const hi = inV > 0 ? inletLumen(x, S, h) : h, fit = (inV > 0 ? inletFlux(x, S, h, hash(i * 0.61 + 0.2)) : 1) * (ay >= h ? 1 - smooth(0, 0.6, inV) : 1);
+      // (in the portal venule's inlet the blood runs in its own lumen: what crossed the wall is not there; the lumen's stream is thinned at the stenosis and stays thinned, stopped where it is closed)
+      const hi = inV > 0 ? inletLumen(x, S, h) : h, fit = (ay < h || inV > 0 ? inletFlux(x, S, h, hash(i * 0.61 + 0.2)) : 1) * (ay >= h ? 1 - smooth(0, 0.6, inV) : 1);
       if (fit < 0.02) continue;
       let z: number;
       if (ay < h) { const t = ay / h; z = -h * Z.trough * Math.sqrt(Math.max(0, 1 - t * t)) * (0.35 + 0.25 * hash(i * 0.37)); }
@@ -1063,7 +1063,7 @@ export class Sinusoid3D {
         let yd: number, z: number, fold = 1, fit = 1;
         if (c.lane === 0) {
           const h0 = g.halfW(x), inV = inVenule(x, f.cur), h = inV > 0 ? inletLumen(x, f.cur, h0) : h0, lim = Math.max(0, h - RBC_R * 0.62);
-          if (inV > 0) fit = inletFlux(x, f.cur, h0, hash((start + k) * 0.618 + 0.37));
+          fit = inletFlux(x, f.cur, h0, hash((start + k) * 0.618 + 0.37));
           if (fit < 0.55) continue;   // (a cell passes whole or not at all: a squeezed one read as a sliver)
           yd = clamp(c.y * h, -lim, lim);
           const t = Math.abs(yd) / Math.max(h, 1e-3);
@@ -1147,7 +1147,7 @@ export class Sinusoid3D {
       // (the wall's section flattens as it fades to the lining, so its end meets the lining's own lighting with no edge)
       dome(wall, xs, (x) => sg * rm(x), (x) => sg * (o(x) - SHELL_LESS * fadeK(x)), INLET_Z + 0.1,
         (x) => lerp(0.45, 2.2, clamp((o(x) - r(x)) / 3, 0, 1)) * (1 - fadeK(x)) + 0.02, 12,
-        [deep(cMedia, 0.8), mix3(cMedia, [1, 1, 1], 0.3), cAdv, deep(cAdv, 0.55)], { to: lineAt, k: fadeK });
+        [deep(cMedia, 0.8), mix3(cMedia, [1, 1, 1], 0.3), cAdv, deep(cAdv, 0.55)], { to: lineAt, k: fadeK }, fadeK);
       // (the wall's texture: smooth-muscle nuclei as short dark dashes in its inner half, and a few fine fibre lines along its outer half)
       const wy = (f: number, x: number) => lerp(r(x), o(x), f), top = INLET_Z + 2.4, END = INLET.xJ - 6;
       // (the fibre lines thin to nothing before the end, so none stops square)
@@ -1212,13 +1212,13 @@ function wallTone(c: readonly [RGB, RGB, RGB, RGB], t: number): RGB {
 
 /** A band between two curves with a rounded section (`rows` across, `depth` µm toward the viewer at the middle), so it has normals; `cols` the colour from the inner edge to the outer. */
 function dome(b: MeshBuilder, xs: readonly number[], y0: (x: number) => number, y1: (x: number) => number, z: number, depthOf: (x: number) => number, rows: number, cols?: [RGB, RGB, RGB, RGB],
-  tail?: { to: (t: number) => RGB; k: (x: number) => number }): void {
+  tail?: { to: (t: number) => RGB; k: (x: number) => number }, flatK?: (x: number) => number): void {
   const r0 = b.count;
   for (const x of xs) {
     const a = y0(x), w = y1(x) - a, depth = depthOf(x);
     for (let j = 0; j <= rows; j++) {
       const u = (2 * j) / rows - 1, zz = Math.sqrt(Math.max(0, 1 - u * u)), hw = Math.abs(w) / 2 + 1e-4;
-      const ny = (Math.sign(w) * u) / hw, nz = zz / depth + 1e-3, n = Math.hypot(ny, nz) || 1;
+      const f = flatK ? flatK(x) : 0, ny = ((Math.sign(w) * u) / hw) * (1 - f), nz = (zz / depth + 1e-3) * (1 - f) + f, n = Math.hypot(ny, nz) || 1;
       const tone = cols ? wallTone(cols, j / rows) : undefined, col = tone && tail ? mix3(tone, tail.to(j / rows), tail.k(x)) : tone;
       b.v(x, a + (w * j) / rows, z + depth * zz, 0, ny / n, nz / n, col);
     }
