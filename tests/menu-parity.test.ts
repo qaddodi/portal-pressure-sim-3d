@@ -107,7 +107,7 @@ test('every phone sheet has ONE motion: fade and a short rise, in over --sheet-i
   assert.ok(/@keyframes mn-sheet-out \{ from \{ opacity: 1; translate: 0 0; \} to \{ opacity: 0; translate: 0 var\(--sheet-rise\); \} \}/.test(css));
   for (const sel of ['.menu.as-sheet', '.umenu.sheet']) assert.ok(css.includes(`.sh-clip-in > ${sel} { animation: mn-sheet-in var(--sheet-in) var(--sheet-ease) both; }`), sel);
   assert.ok(css.includes('.menu.as-sheet.leaving { animation: mn-sheet-out var(--sheet-out) var(--sheet-out-ease) forwards; }') && css.includes('.umenu.sheet.out { animation: mn-sheet-out var(--sheet-out) var(--sheet-out-ease) forwards; }'), 'out is the same move back, on the leaving curve');
-  assert.ok(!/translate: 0 calc\(100%/.test(css) && (css.split('um-inline')[0]!.match(/ease-in\b/g) ?? []).length === 1, 'no full-height slide, no curve but the pair\'s');
+  assert.ok(!/translate: 0 calc\(100%/.test(css) && css.split('um-inline')[0]!.split('ease-in').length === 2, 'no full-height slide, no curve but the pair\'s');
   // the Frame sheets (Layers, History, Why?) and the Treat card take the same rise
   assert.ok(/max-height: 78%; transform: translateY\(var\(--sheet-rise, 24px\)\)/.test(src('src/ui/shell/shell.css')));
   assert.ok(/transform: translateY\(var\(--sheet-rise, 24px\)\)/.test(src('src/ui/treat/treat.css')));
