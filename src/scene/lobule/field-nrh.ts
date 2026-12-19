@@ -9,6 +9,8 @@ export interface NrhPaint {
   cellPale: RGB; cellDark: RGB; gap: RGB; line: RGB; lineA: number; nucleus: RGB; collagen: RGB; cv: RGB; pv: RGB; art: RGB; duct: RGB; dark: boolean;
   /** Reticulin: the black lattice, laid along every plate's edge and crowded where the plates are. */
   silver: boolean;
+  /** Gross: a cut liver's surface, not a section: domed nodules, no cell plates, a deep groove (NRH) or a pale fibrous band (scar) between them. */
+  gross?: boolean;
 }
 /** The `nrh` at which the lesion is drawn whole: the engine's drawing upper end (PSVD.nrh 0.8, hales/portal/scenario.js), so the presets read at full strength. */
 const NRH_FULL = 0.8;
@@ -114,7 +116,10 @@ function reachOf(poly: readonly Pt[], s: Pt, th: number): number {
 /** Paints one tile of the nodule field into a 2D context (its pixels `tw` x `th`, lobule radius `R` px): `nrh` 0..1 how hypertrophic the nodules are, `septa` 0..1 how much of the band is collagen. */
 export function paintNrhField(c: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, tw: number, th: number, R: number, p: NrhPaint, nrh: number, septa = 0): void {
   const cells = noduleCells(R), { cv: veins, shut } = landmarks(R, cells), k = Math.min(1, Math.max(0, nrh / NRH_FULL)), s = Math.min(1, Math.max(0, septa)), w = BAND_W * R;
-  const compressed = mix(p.cellDark, [0, 0, 0], p.silver ? 0.06 : 0.12), bandCol = mix(compressed, p.collagen, s);
+  const gross = p.gross === true;
+  // (gross: the compressed band is a deep groove between domes, the scar a pale fibrous cream: the two read apart at a glance)
+  const compressed = gross ? mix(p.cellDark, [0.1, 0.02, 0.05], 0.62) : mix(p.cellDark, [0, 0, 0], p.silver ? 0.06 : 0.12);
+  const scar = gross ? mix(p.collagen, [0.96, 0.93, 0.85], 0.75) : p.collagen, bandCol = mix(compressed, scar, s);
   const nodCol = mix(mix(p.cellDark, p.cellPale, 0.45), p.cellPale, 0.35 + 0.65 * k);
   c.fillStyle = css(bandCol); c.fillRect(0, 0, tw, th);
   c.lineCap = 'round'; c.lineJoin = 'round';
@@ -135,26 +140,39 @@ export function paintNrhField(c: CanvasRenderingContext2D | OffscreenCanvasRende
   }
   // (the nodules: a soft shadow into the band, the body, broad plates running out from the tract, then the nodule's edge)
   for (const q of live) {
-    const tractBall = c.createRadialGradient(q.seed[0], q.seed[1], R * 0.05, q.seed[0], q.seed[1], R * 0.85);
-    tractBall.addColorStop(0, css(mix(nodCol, [1, 1, 1], 0.1))); tractBall.addColorStop(1, css(mix(nodCol, [0, 0, 0], 0.06)));
+    // (gross: a dome lit from the upper left, its rim falling into the groove)
+    const lx = gross ? q.seed[0] - R * 0.18 : q.seed[0], ly = gross ? q.seed[1] - R * 0.2 : q.seed[1];
+    const tractBall = c.createRadialGradient(lx, ly, R * 0.05, q.seed[0], q.seed[1], R * (gross ? 0.95 : 0.85));
+    tractBall.addColorStop(0, css(mix(nodCol, [1, 1, 1], gross ? 0.28 : 0.1))); tractBall.addColorStop(1, css(mix(nodCol, [0, 0, 0], gross ? 0.3 : 0.06)));
     c.save();
     c.shadowColor = css(mix(compressed, [0, 0, 0], 0.4), 0.45); c.shadowBlur = R * 0.05;
     outline(c, q.body, R, q.id); c.fillStyle = tractBall; c.fill();
     c.restore();
     outline(c, q.body, R, q.id); c.fillStyle = tractBall; c.fill();
     c.save(); outline(c, q.body, R, q.id); c.clip();
-    const m = 23;
+    // (reticulin: a fine net of short silver fibres across the nodule, thicker toward its margin, not spokes from the tract)
+    if (p.silver) {
+      const g = R * 0.055, xs = q.body.map((v) => v[0]), ys = q.body.map((v) => v[1]);
+      c.strokeStyle = css(p.line, 0.32); c.lineWidth = R * 0.0042;
+      for (let y = Math.min(...ys); y < Math.max(...ys); y += g) for (let x = Math.min(...xs); x < Math.max(...xs); x += g) {
+        const gx = Math.round(x / g), gy = Math.round(y / g), px = x + (hash(gx, gy, 91) - 0.5) * g, py = y + (hash(gx, gy, 92) - 0.5) * g;
+        const a = hash(gx, gy, 93) * Math.PI, l = g * (0.5 + hash(gx, gy, 94));
+        c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(px + Math.cos(a + 0.8) * l * 0.5, py + Math.sin(a + 0.8) * l * 0.5, px + Math.cos(a) * l, py + Math.sin(a) * l); c.stroke();
+      }
+    }
+    const m = gross || p.silver ? 0 : 23;
     for (let a = 0; a < m; a++) {
       const th0 = ((a + 0.5 * hash(q.id, a, 61)) / m) * TAU, ln = reachOf(q.body, q.seed, th0) * 0.93, r0 = R * 0.11, sx = q.seed[0] + Math.cos(th0) * r0, sy = q.seed[1] + Math.sin(th0) * r0;
       const ex = q.seed[0] + Math.cos(th0) * ln, ey = q.seed[1] + Math.sin(th0) * ln, bend = (hash(q.id, a, 62) - 0.5) * 0.16 * ln;
-      const fade = c.createLinearGradient(sx, sy, ex, ey), ink = p.silver ? p.line : p.gap, al = p.silver ? 0.6 : 0.6 * p.lineA;
+      const fade = c.createLinearGradient(sx, sy, ex, ey), ink = p.silver ? p.line : p.gap, al = p.silver ? 0.2 : 0.16 * p.lineA;
       fade.addColorStop(0, css(ink, 0)); fade.addColorStop(0.22, css(ink, al)); fade.addColorStop(0.85, css(ink, al * 0.9)); fade.addColorStop(1, css(ink, 0));
       c.strokeStyle = fade; c.lineWidth = R * (p.silver ? 0.007 + 0.004 * k : 0.009 + 0.006 * k);
       c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo((sx + ex) / 2 - Math.sin(th0) * bend, (sy + ey) / 2 + Math.cos(th0) * bend, ex, ey); c.stroke();
     }
     c.restore();
     outline(c, q.body, R, q.id);
-    c.strokeStyle = p.silver ? css(p.line, 0.6) : css(mix(nodCol, [1, 1, 1], 0.5), 0.5); c.lineWidth = R * (p.silver ? 0.011 : 0.007); c.stroke();
+    c.strokeStyle = p.silver ? css(p.line, 0.6) : gross ? css(mix(compressed, [0, 0, 0], 0.3), 0.55) : css(mix(nodCol, [1, 1, 1], 0.5), 0.5);
+    c.lineWidth = R * (p.silver ? 0.011 : gross ? 0.012 : 0.007); c.stroke();
   }
   // (the cells' nuclei: few and large across a nodule, small and crowded in the band while it is compressed, long and thin among collagen)
   const nIn = R * 0.062, nBand = R * 0.03;
@@ -222,5 +240,5 @@ export function nrhPaintOf(look: LookId, kind: StainKind | null): NrhPaint {
   }
   const c1 = L.rgb01(L.text('--og-field-1') ? '--og-field-1' : '--og-liver-1'), c2 = L.rgb01(L.text('--og-field-2') ? '--og-field-2' : '--og-liver-2');
   const collagen = L.rgb01('--lz-septum'), nucleus = mix(c1, [0, 0, 0], 0.3);
-  return { cellPale: mix(c1, [1, 1, 1], 0.1), cellDark: mix(c1, c2, 0.5), gap: c2, line: c2, lineA: 0.8, nucleus, collagen, ...live, dark: L.dark, silver: false };
+  return { cellPale: mix(c1, [1, 1, 1], 0.1), cellDark: mix(c1, c2, 0.5), gap: c2, line: c2, lineA: 0.8, nucleus, collagen, ...live, dark: L.dark, silver: false, gross: true };
 }
