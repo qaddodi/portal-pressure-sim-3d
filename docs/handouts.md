@@ -39,10 +39,10 @@ three rules hold them to their slide on every talk:
   and the sources the note names, set apart in small type at the foot ("Source: Baveno VIII 4.6" sentences, and the slide's own source line).
 - **To close:** the quick check's questions with their answers.
 - On paper the full notes are a two-column journal page (1 Dec 2026, approved: `docs/approved/notes-pdf-layout.md`): the number in the title line, the card's line (since 1 Dec, not the say line: notes-pdf-layout.md, No repetitions) under the
-  title, a chart filling its column, and only the top of a block kept whole. Any paper size (Letter or A4): the page sets only its margins.
+  title, a chart filling its column, and only the top of a block kept whole. Letter only since 16 Dec 2026 (docs/decisions.md): the page sets only its margins.
   The notes tab lays the two columns out itself as sheets (`src/ui/deck/notes-pages.ts`), because Safari prints CSS columns as one column. A sheet is the whole page: the tab
-  asks for the reader's paper (Letter or A4) with no margin, so no browser prints its own header or footer, and the sheet draws its margins, running head and foot; iOS, which
-  ignores page rules, gets a smaller sheet. Every sheet ends with the copyright line (words.ts CREDIT) and the page
+  asks for US Letter with no margin, so no browser prints its own header or footer, and the sheet draws its margins, running head and foot; iOS, which
+  ignores page rules, prints the same Letter PDF (the smaller iOS sheet is history, 16 Dec 2026). Every sheet ends with the copyright line (words.ts CREDIT) and the page
   number, and both title blocks name the author (words.ts AUTHOR). Black ink on white; the On screen panel keeps its
   faint fill when printed.
 - Type is the app's own: Fraunces for the title and slide titles, Inter for everything else, loaded from the app's `fonts/` folder.
@@ -142,7 +142,7 @@ His words: "Like text moves around figure and no harsh transitions like squares 
   several pixels soft). A plate keeps its rounded clip, except a plate that is a drawing on one flat field (the trichrome stain: `wrap.ts stainCut`), which is cut to the drawing like an island. Microscope figures (lobule and sinusoid slides, `blocks.ts isMicroscope`) are drawn at 2x or finer on every device (`MICRO_RATIO`) and kept at JPEG 0.92.
   The names over it stay real text. The same pass keeps the figure's outline, 48 rows of how far right it goes (names count), as `data-wrap` on the SVG.
 - **A story, not a whole-block plate (rebuilt 13 Dec after his iPhone print: "didn't wrap shit ... Has to be like a magazine ... Science mag is a good example").** The first build made the whole block
-  the plate and printed it in the columns when it did not fit one sheet whole; on the iPhone dialog's sheet (186 x 212 mm) almost no block did, so nothing wrapped and nothing said so. Now a block whose SVG carries
+  the plate and printed it in the columns when it did not fit one sheet whole; on the iPhone dialog's sheet (186 x 212 mm, retired 16 Dec 2026) almost no block did, so nothing wrapped and nothing said so. Now a block whose SVG carries
   `data-wrap` is a story (`notes-wrap.ts storyOf`, from a copy of the block in `notes-pages.ts unitsOf`). Its plate is the figure's height: kicker and title across, the figure at the left, and beside it the key line,
   then the background sentence by sentence, then whole questions, the case and the chart while they fit (`fill`, measured in the tab). The rest goes on in the two columns right under the plate (`restUnits`).
   A sheet holds regions of columns one under another: a plate under what a sheet already holds closes that region with its columns balanced (`balance`: the least height, to 0.5 mm, at which it still fits) and

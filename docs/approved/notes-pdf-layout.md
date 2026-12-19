@@ -5,7 +5,7 @@ Reference: `notes-pdf-layout.png` (this folder), page 2 of the Collaterals and v
 
 Code: `src/ui/deck/handout.ts` (`blockHTML`, `picturesHTML`, `paper()` and the sheet rules), `src/ui/deck/notes-pages.ts` (the sheets: `pack`, `paginate`),
 `src/ui/charts/ladder/LaddersCard.tsx` (on paper, no phone strip and no stations line).
-Tests: `tests/notes-print.test.ts` (the print rules), `tests/notes-pages.test.ts` (the filling rule, the sheet against Letter and A4) and `tests/notes-charts.test.ts` (every
+Tests: `tests/notes-print.test.ts` (the print rules), `tests/notes-pages.test.ts` (the filling rule, the sheet against Letter) and `tests/notes-charts.test.ts` (every
 block of every talk: its top, the order, each patient once).
 
 ## His words
@@ -26,12 +26,10 @@ block of every talk: its top, the order, each patient once).
   "and whatever cards we can add to the notes would be perfect to follow along".
 
 ## Traits (the spec)
-- The full notes print in **two columns** (13 mm margins, 7 mm between them) on the reader's paper: Letter where the reader's language is from the US, Canada, Mexico and the
-  other Letter countries, A4 elsewhere.
+- The full notes print in **two columns** (13 mm margins, 7 mm between them) on US Letter only (owner, 16 Dec 2026; see "One paper" below). Until 16 Dec the sheet followed the reader's language (Letter or A4); that is history.
 - **The notes tab lays the columns out itself**, never with CSS columns: it fills two fixed columns on a sheet that **is the page**: the page asks for its paper and no margin
   (`@page { size; margin: 0 }`), so no browser has room for a header or a footer of its own, and the sheet draws its margins, a running head from page 2 (the talk's title and
-  "Speaker notes") and its foot itself. Chrome, Safari on a Mac and a saved PDF fill the page the same way. iPhone and iPad ignore page rules and print in their dialog's page:
-  there a sheet is a smaller box (186 x 212 mm) inside it. On paper nothing sits above a sheet
+  "Speaker notes") and its foot itself. Chrome, Safari on a Mac and a saved PDF fill the page the same way. iPhone and iPad ignore page rules; the saved PDF is Letter on every device (until 16 Dec an iOS sheet was a smaller 186 x 212 mm box; that is history). On paper nothing sits above a sheet
   and nothing scales it. On screen, Full notes shows the same sheets, so what the tab shows is what prints (scaled to fit on a phone: `--sheet-fit` on the notes section, whose zoom reads it, `handout.ts` sheetFit; until 1 Dec the zoom read it on the page body, where it was never set, so an iPhone showed the sheet at full size, cut off at its right edge). A saved file, which runs no script, falls back to CSS
   columns.
 - A paragraph of background breaks between sentences at a column foot; the rest starts the next column.

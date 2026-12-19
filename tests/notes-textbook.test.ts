@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { userDeck } from '../src/ui/deck/user-deck.ts';
-import { TEXTBOOK, NOT_TEXTBOOK, textbook, textbookDeck } from '../src/decks/say/textbook.ts';
+import { TEXTBOOK, NOT_TEXTBOOK, textbook, textbookDeck, textbookReport } from '../src/decks/say/textbook.ts';
 import { PLAIN, NOT_PLAIN, PLAIN_KEEP } from '../src/decks/say/plain.ts';
 import { PROSE, withPrintLimits, readingName } from '../src/decks/say/prose.ts';
 import { limitLine, LIMIT_PRINT } from '../src/clinical/model-limits.ts';
@@ -151,4 +151,29 @@ test('the notes keep every "Model limit" caption whole, in its standalone print 
   assert.equal(withPrintLimits('No limit here.'), 'No limit here.');
   assert.equal(readingName('HE risk (model)'), 'HE risk index');
   assert.equal(readingName('Ascites'), 'Ascites');
+});
+
+test('a script of your own keeps its clinical sentences and loses no app word silently (review 19 Dec, J-4)', () => {
+  const same: [string, string][] = [
+    ['Next, start carvedilol 6.25 mg once a day.', 'Next, start carvedilol 6.25 mg once a day.'],
+    ['Next we look at the ascites.', 'Next we look at the ascites.'],
+    ['Tap Pressure drop: most of the drop is across the sinusoids.', 'Most of the drop is across the sinusoids.'],
+    ['Press Next to step through it: the puncture.', ''],
+    ['On this slide the HVPG is 14 mmHg.', 'here the HVPG is 14 mmHg.'],
+    ['The card shows a portal flow of 1.2 L/min.', 'the figure shows a portal flow of 1.2 L/min.'],
+    ['This slide shows the collateral route.', 'the figure shows the collateral route.'],
+    ['See the slide for the grades.', 'see the figure for the grades.'],
+    ['In this talk we use the Child–Pugh score.', 'here we use the Child–Pugh score.'],
+    ['The wedge pressure is on screen as 18 mmHg.', 'The wedge pressure is in the figure as 18 mmHg.'],
+    ['Drag it to 12 mmHg.', 'Drag it to 12 mmHg.'],
+    ['Wait for the room to answer. Varices form.', 'Varices form.'],
+  ];
+  const bad: string[] = [];
+  for (const [from, to] of same) { const got = textbook(from).replace(/^(\p{Ll})/u, (c) => c); if (got !== to) bad.push(`${JSON.stringify(from)} -> ${JSON.stringify(got)}, wanted ${JSON.stringify(to)}`); }
+  assert.deepEqual(bad, []);
+  // (what is dropped or still wearing an app word is told, never silent: a preview can show it)
+  const r = textbookReport('Tap Next to go on. Click the toggle for 3 minutes. The slider moves the pressure. Portal flow rises after a meal.');
+  assert.deepEqual(r.dropped, ['Tap Next to go on.']);
+  assert.ok(r.leftover.some((x) => /slider/.test(x)), 'a sentence that still names the app is listed');
+  assert.equal(textbookReport('Portal flow rises after a meal.').leftover.length, 0);
 });
