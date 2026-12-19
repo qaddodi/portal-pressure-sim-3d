@@ -45,7 +45,8 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
   Changing a value is the owner's ruling, never a side effect.
 - **Nothing restyles the whole page (13 Dec, audit-to-app item 1).** No `:has()` anchored on `html`, `body` or `:root` (lint `root-has`: mark the element and select on the mark),
   and no custom property written on `<html>` except by the looks, the boot and `src/ui/shell/viewport-watch.ts` (lint `root-custom-property`): a custom property is inherited,
-  so one on the root restyles every element (97 to 143 ms a time on SwiftShader). A value that follows content is published with `publishReaderVar` (`src/ui/shell/foot-note.ts`);
+  so one on the root restyles every element (97 to 143 ms a time on SwiftShader). The same holds for a `:has()` on a whole layer (`#app`, `.app`, `.sh-root`, `.deck-ui`) and any `:has()` that asks about a fade (`[hidden]`, `data-fade`):
+  the component writes a mark with `useMark` (`src/ui/shell/marks.ts`) and the sheet selects on it (lint `wide-has`, strict, every line). A value that follows content is published with `publishReaderVar` (`src/ui/shell/foot-note.ts`);
   each element that reads it wears it with `useReaderVars`.
 - **Live data cards build their layout once and update only numbers every frame** (owner, 10 Dec): tabular figures, fixed slots, no reflow. Never hide a cost by polling slower.
 - **Root cause, everywhere, every time (rule #1, owner, 20 Nov).** Fix every bug at its root cause in the shared place, not the symptom; then check every view, vessel and card

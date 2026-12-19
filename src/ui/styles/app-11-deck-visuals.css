@@ -483,9 +483,9 @@ body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
 
 /* U2 (13 Nov 2026): with Tests on a pane that shows the HVPG and the PPG (Over time, HVPG, Readouts: dock.js GRADIENT_PANES), the play bar
    drops its two readings, so a reading is in one place at a time. The bar is the play controls alone, in the width it has. */
-.app.dock-open.tests-grad:not(:has(#dock[data-state="peek"])) .vdock:not(.mini) .readouts { display: none; }
-.app.dock-open.tests-grad:not(:has(#dock[data-state="peek"])) .vdock:not(.mini) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "st" "tl"; }
-.app.thumb.dock-open.tests-grad:not(:has(#dock[data-state="peek"])) .vdock:not(.mini) { grid-template-areas: "st" "tl" "nb"; }
+#app.app.app.dock-open.tests-grad .vdock:not(.mini) .readouts { display: none; }
+#app.app.app.dock-open.tests-grad .vdock:not(.mini) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "st" "tl"; }
+#app.app.app.thumb.dock-open.tests-grad .vdock:not(.mini) { grid-template-areas: "st" "tl" "nb"; }
 
 /* A phone held sideways (U4, 13 Nov 2026): the toolbar (Treat, Tests, History, Settings, Search) stands in one narrow glass rail at the trailing edge,
    icons only, so the top bar is one row (the patient and the colour key) and the figure has the height the second row took. The rail is at

@@ -95,8 +95,8 @@
   .um-g li > .um-li-in > .um-info { align-self: stretch; height: auto; min-height: 36px; border-radius: 0 var(--r-control) var(--r-control) 0; }
 }
 /* the empty note is always in the tree now; 2D's :not([hidden]) is always true, so the menu's columns take the room only while the note is on */
-html .umenu:has(.um-empty[data-fade="off"]) .um-cols { flex: 1 1 auto; }
-html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
+html .umenu.umenu:not(.um-none) .um-cols { flex: 1 1 auto; }
+html .umenu.umenu:not(.um-none) .um-empty { flex: 0 0 auto; }
 .um-empty > .fade-in { display: flex; flex-direction: column; align-items: center; }
 /* Cards stay sharp, at rest and zoomed (Plan 43, cards/card-zoom.ts; Mohammad, 2 Dec: "when I'm zooming a card in the slides on Mac, it's low quality", then "even the teaching slide is not sharp", Safari).
    A layer that declares `will-change: transform` is kept by the browser at the raster scale it first drew at; a card zoom is a CSS `scale`, so every chart word (charts/text-layer.ts writes it inline on each

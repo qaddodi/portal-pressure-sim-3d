@@ -237,8 +237,8 @@
 @keyframes um-ghost-out { to { opacity: 0; } }
 .um-empty .um-other { display: inline-flex; margin-top: 6px; color: var(--accent-ink); }
 .um-empty .um-other[hidden] { display: none; }
-.umenu:has(.um-empty:not([hidden])) .um-cols { flex: 0 0 auto; }
-.umenu:has(.um-empty:not([hidden])) .um-empty { flex: 1 1 auto; }
+.umenu.umenu.umenu.um-none .um-cols { flex: 0 0 auto; }
+.umenu.umenu.umenu.um-none .um-empty { flex: 1 1 auto; }
 .um-col { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px 10px; }
 /* A list with more below fades out at the bottom, as the docked cards do, so a heading is never cut by the footer's line. */
 .um-col.more, .um-cols.more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }

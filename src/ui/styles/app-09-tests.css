@@ -98,22 +98,22 @@
 :where(:root[data-layout="phone-side"]) .topbar:not(.two-rows):not([data-fit="0"]) .scenario-v .sn-s { display: inline; }
 :where(:root[data-layout="phone-side"]) .topbar .lg-title { display: none; }   /* (the key keeps its caption and its numbers: the bar compacts, or takes two rows, instead) */
 :where(:root[data-layout="phone-side"]) .topbar[data-fit] #viewSeg button { padding: 6px 7px; }
-:where(:root[data-layout="phone-side"]) .app.dock-open:has(#dock.side:not([data-state="peek"])) .instrument-workspace.side { bottom: calc(var(--safe-b) + 6px); }
-:where(:root[data-layout="phone-side"]) .app.dock-open:has(#dock.side) .vdock { right: calc(var(--safe-r) + var(--side-ws-w, 340px) + var(--rail-w, 0px) + 14px); width: auto; }   /* (width: auto lets `right` hold over the slim bar's fixed 640 px from 768 px wide, 88e0a8d: an 844 px phone's bar ran under the card) */
-:where(:root[data-layout="phone-side"]) .app.dock-open:has(#dock.side) .vdock .readouts { display: none; }
+:where(:root[data-layout="phone-side"]) #app.app.app.dock-open.dock-side .instrument-workspace.side { bottom: calc(var(--safe-b) + 6px); }
+:where(:root[data-layout="phone-side"]) #app.app.dock-open.dock-side .vdock { right: calc(var(--safe-r) + var(--side-ws-w, 340px) + var(--rail-w, 0px) + 14px); width: auto; }   /* (width: auto lets `right` hold over the slim bar's fixed 640 px from 768 px wide, 88e0a8d: an 844 px phone's bar ran under the card) */
+:where(:root[data-layout="phone-side"]) #app.app.dock-open.dock-side .vdock .readouts { display: none; }
 /* A vessel card opened with the side Tests card up ends 6 px before it, as the bar below does, so Tests no longer covers its close,
    Why?, Details and right-hand controls (the card was the full width, half of it under Tests). `right` eases both ways. */
 
-:where(:root[data-layout="phone-side"]) .app.dock-open:not(.instrument-focus):has(#dock.side) .action-card.docked { right: calc(var(--safe-r) + var(--instr-occ, 0px) + 6px); }
+:where(:root[data-layout="phone-side"]) #app.app.dock-open:not(.instrument-focus).dock-side .action-card.docked { right: calc(var(--safe-r) + var(--instr-occ, 0px) + 6px); }
 :where(:root[data-layout="phone-side"]) .instrument-workspace.side .dock-pane { padding-left: 12px; padding-right: 12px; }
-:where(:root[data-layout="phone-side"]) .app.dock-open:has(#dock.side) .vdock { grid-template-columns: minmax(0, 1fr); grid-template-areas: "st" "tl"; }
+:where(:root[data-layout="phone-side"]) #app.app.dock-open.dock-side .vdock { grid-template-columns: minmax(0, 1fr); grid-template-areas: "st" "tl"; }
 @media (max-width: 720px) and (max-height: 500px) and (orientation: landscape) {
   .topbar[data-fit] #viewSeg button { padding: 6px 5px; }
   .top-right .ib, .top-right .pal-btn { width: 34px; min-width: 34px; }
   /* A 568 px phone with the Tests card open: the bar has 208 px beside the card and the view pill (251 px) ran 37 px under it, the Lobule button half
      covered. The pill keeps inside the bar: its padding and words step from the phone's 10 px and 12 px at 568 up to the full 14 px and 14 px by 610 px, so 667 is unchanged. */
-  .app.dock-open:has(#dock.side) .vdock:not(.mini) > .nb-views { max-width: 100%; }
-  .app.dock-open:has(#dock.side) .vdock:not(.mini) > .nb-views #viewSeg button { padding: 0 clamp(10px, calc(10px + (100vw - 568px) * .1), 14px); font-size: min(var(--fs-14), max(var(--fs-12), calc(var(--fs-12) + (100vw - 568px) * .1))); }
+  #app.app.dock-open.dock-side .vdock:not(.mini) > .nb-views { max-width: 100%; }
+  #app.app.dock-open.dock-side .vdock:not(.mini) > .nb-views #viewSeg button { padding: 0 clamp(10px, calc(10px + (100vw - 568px) * .1), 14px); font-size: min(var(--fs-14), max(var(--fs-12), calc(var(--fs-12) + (100vw - 568px) * .1))); }
 }
 /* Every Tests picture fits its pane: the pane (absolutely placed, so its size is known) is a size container and no
    chart box grows taller than the room inside it, at any card height (an iPad sheet dragged low, a short side card). */
@@ -516,7 +516,7 @@
 /* (Where the bar's ring marks where the value started, the "from" words fold away: the bar takes the place of the change
    line, so a tile is no taller than it was before the bar and the data card never grows for it.) */
 /* (Its line stays, unseen, since 2 Nov 2026: every tile keeps one height on every slide, with a change counted or not.) */
-.pz .pz-data .pz-tiles .pz-tile:has(.pzb-was:not([hidden])) .pzt-d { visibility: hidden; }
+.pz .pz-data .pz-tiles .pz-tile[data-was-on][data-was-on][data-was-on] .pzt-d { visibility: hidden; }
 
 
 /* ── The slim bottom bar ──────────────────────────────────────────

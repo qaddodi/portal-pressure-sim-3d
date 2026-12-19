@@ -152,7 +152,7 @@ export function Tile({ t, live }: { t: TileView; live?: boolean }) {
   const wordRef = useRef<HTMLSpanElement>(null);
   const [rate, word] = swapParts(useSwapped(swapKey(t.rate, t.word), wordRef, false));
   return (
-    <div className={`pz-tile${b ? ' scaled' : ''}${t.key ? ' key' : ''}`} data-rate={t.rate}>
+    <div className={`pz-tile${b ? ' scaled' : ''}${t.key ? ' key' : ''}`} data-rate={t.rate} data-was-on={b && b.was != null ? '' : undefined}>
       <span className="pzt-k" data-s={t.short ?? undefined}>{t.name}</span>
       <span className={`pzt-vu${t.pct ? ' pct' : ''}`}><span className="pzt-v" {...seriesAttrs(t.k)}>
         <Roll text={t.text} still={live} at={t.k} />
