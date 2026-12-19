@@ -456,31 +456,28 @@ button.finding { cursor: pointer; }
 .order-chip[aria-pressed="true"] .oc-dot :is(svg, .ic) { opacity: 1; stroke-dashoffset: 0; }
 @media (hover: hover) { .order-chip:hover:not([aria-pressed="true"]) .oc-dot { box-shadow: inset 0 0 0 1.5px var(--text-3); } }
 .order-chip:disabled, .order-btn:disabled { opacity: var(--dim-off); cursor: not-allowed; }
-.order-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-/* Fluids: three equal tiles, the name over what it does; a press tints the tile and it eases back (data-given). */
+.order-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--sp-4); }
+/* Procedures and fluids are ruled rows like the drugs (19 Dec 2026, his pick "Rows only", docs/approved/treat-rows.md); a fluid press tints its row and it eases back (data-given). */
 .order-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.order-grid.three .order-btn { align-items: flex-start; padding: 8px 8px 10px 10px; }
+.order-grid.three .order-btn { align-items: flex-start; }
 .order-grid.three .ob-t { min-width: 0; }
 .order-grid.three .ob-t small { line-height: 1.3; text-wrap: balance; }
 /* A narrow card (phone): one fluid per row, the name and what it does on one line, so "1 L crystalloid" never breaks. */
 @container treatpane (max-width: 440px) {
   .treat-pane > .order-grid.three { grid-template-columns: minmax(0, 1fr); }
-  .treat-pane > .order-grid.three .order-btn { align-items: center; padding: 6px 10px; }
+  .treat-pane > .order-grid.three .order-btn { align-items: center; }
   .treat-pane > .order-grid.three .ob-t { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
 }
-.order-btn { position: relative; display: flex; align-items: center; gap: 8px; min-height: var(--hit); padding: 6px 8px; border-radius: var(--r-control); border: 1px solid var(--border); background: var(--surface); cursor: pointer; text-align: left; color: var(--text); transition: scale var(--d-flip) var(--ease); }
-@media (hover: hover) { .order-btn:not(:disabled) { --hv-bg: var(--surface-2); --hv-bd: var(--accent-line); --hv-bw: 1px; } .order-btn:hover:not(:disabled)::before { opacity: 1 } }
+.order-btn { position: relative; display: flex; align-items: center; gap: var(--sp-2); min-height: var(--hit); padding: var(--sp-2) calc(var(--ic-s) + var(--sp-2)) var(--sp-2) 2px; border: 0; border-bottom: 1px solid var(--hairline); border-radius: 0; background: none; cursor: pointer; text-align: left; color: var(--text); transition: scale var(--d-flip) var(--ease); }
+@media (hover: hover) { .order-btn:not(:disabled) { --hv-bg: var(--surface-2); } .order-btn:hover:not(:disabled)::before { opacity: 1 } }
 .order-btn:active:not(:disabled) { scale: var(--press); }
-.order-btn[aria-pressed="true"], .order-btn[data-on], .order-btn[data-given] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }
+.order-btn[aria-pressed="true"], .order-btn[data-on], .order-btn[data-given] { background: var(--accent-soft); color: var(--accent-ink); }
 .order-btn[data-given] { color: var(--text); transition-duration: var(--d-flip); }   /* (in quickly, then back over the longer time) */
 @media (hover: hover) { .order-btn:is([data-on], [data-given]):not(:disabled) { --hv-bg: var(--accent-soft); } .order-btn:is([data-on], [data-given]):hover:not(:disabled)::before { opacity: 1 } }
-/* A procedure in place: its icon gives way to a tick that draws itself in, in the icon's own place. */
-.order-btn .ac-ic { transition: opacity var(--d-small) var(--ease); }
-.order-btn[data-on] .ac-ic { opacity: 0; }
-.order-btn .ob-on { position: absolute; left: 8px; top: 50%; translate: 0 -50%; width: var(--ic-s); height: var(--ic-s); display: grid; place-items: center; pointer-events: none; }
+/* A procedure in place: a tick draws itself in at the row's end. */
+.order-btn .ob-on { position: absolute; right: 2px; top: 50%; translate: 0 -50%; width: var(--ic-s); height: var(--ic-s); display: grid; place-items: center; pointer-events: none; }
 .order-btn .ob-on :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: var(--accent); stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-dasharray: 24; stroke-dashoffset: 24; opacity: 0; transition: opacity var(--d-small) var(--ease); }
 .order-btn[data-on] .ob-on :is(svg, .ic) { opacity: 1; stroke-dashoffset: 0; }
-.order-btn .ac-ic { flex: none; }
 .ob-t { display: flex; flex-direction: column; gap: 1px; font-size: var(--t-body); font-weight: 600; line-height: 1.3; }
 .ob-t small { font-size: var(--t-cap); font-weight: 500; color: var(--text-3); }
 

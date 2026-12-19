@@ -76,7 +76,7 @@ test('every disabled control dims by --dim-off (K-09: .35, .4, .45 and .5 were c
 
 test('the buttons in cards and menus take the one button corner, --r-control (K-18, buttons.md "one radius")', () => {
   // (bars and the One Play keys keep theirs: buttons.md "Bars are unchanged", one-play.md; the Seg-like tracks and a text button with no paint are not in this list)
-  const IN_CARD = ['pz-abb', 'bt-act', 'reset-btn', 'order-btn', 'chg-go', 'pz-zbtn', 'ui-b'];
+  const IN_CARD = ['pz-abb', 'bt-act', 'reset-btn', 'chg-go', 'pz-zbtn', 'ui-b'];
   const bad: string[] = [];
   const seen = new Set<string>();
   for (const { f, sels, body } of rules()) {
@@ -115,4 +115,13 @@ test('the Chart\'s tick is the family\'s check, not a check drawn with a rotated
   assert.deepEqual(ruleBodies('src/ui/bigtime/bigtime.css', '.bt-tick::after'), [], 'the border tick is gone');
   const ic = ruleBodies('src/ui/bigtime/bigtime.css', '.bt-tick > .bt-tick-ic').join(';');
   assert.deepEqual([decls(ic, 'width'), decls(ic, 'height')], [['var(--ic-mark)'], ['var(--ic-mark)']]);
+});
+
+test('Treat\'s procedures and fluids are ruled rows, never tiles: no corner, no box border, no fill on .order-btn (his pick "Rows only", 19 Dec)', () => {
+  const own = [...rules()].filter(({ sels }) => sels.includes('.order-btn'));
+  const base = own.flatMap(({ body }) => [...decls(body, 'border-radius'), ...decls(body, 'border'), ...decls(body, 'background')]);
+  assert.ok(base.length >= 3, 'the walk found the row\'s own declaration');
+  const flat = base.includes('0') && base.includes('none'), boxed = base.some((v) => v.includes('px solid'));
+  assert.ok(flat, `${base.join(' | ')}`);
+  assert.ok(!boxed, 'no all-round box border');
 });
