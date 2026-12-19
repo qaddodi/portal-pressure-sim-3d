@@ -41,10 +41,10 @@ export const inletOuter = (x: number, S: InletState, h: number): number => lerp(
 export const inVenule = (x: number, S: Pick<InletState, 'inl'>): number => (
   inletOn(S) ? clamp(S.inl, 0, 1) * smooth01((INLET.xJ + 1 - x) / (FUNNEL + 1)) : 0);
 
-/** The share of a cell or albumin bead, by its fixed draw `d` (0..1), that fits through the lumen at `x`: the lumen's width against the sinusoid's keeps
- *  that share of the draws, so a narrowed lumen thins the stream, a closed one stops it, and the sinusoid past the funnel is whole. */
+/** The share of a bead (fixed draw `d`, 0..1) that fits the narrowest lumen (at `xN`): a narrowed lumen thins the stream, a closed one stops it.
+ *  The keep is held past `xN`, so a bead stopped there never shows again in the funnel or the sinusoid. */
 export function inletFlux(x: number, S: InletState, h: number, d: number): number {
-  if (!inletOn(S) || x >= INLET.xJ) return 1;
-  const keep = clamp(inletLumen(x, S, h) / Math.max(h, 1e-3), 0, 1) ** 0.8;
+  if (!inletOn(S)) return 1;
+  const keep = clamp(inletLumen(Math.min(x, INLET.xN), S, h) / Math.max(h, 1e-3), 0, 1) ** 0.8;
   return clamp((keep - d) * 6 + 0.5, 0, 1) * Math.min(1, keep * 10);
 }
