@@ -50,6 +50,8 @@ export interface CapCtx {
   oxygen?: boolean;
   /** the lymph reads "not established" (model.ts sinusoidUnsettled), so its box is that wide */
   lymphOff?: boolean;
+  /** the tracts whose venule is shut (tract-venule.ts): the names stand with an open tract */
+  shut?: ReadonlySet<number>;
   /** the slide names these station keys (they stand first) */
   must?: ReadonlySet<string>;
   /** whether a canvas point is on screen and clear of the cards (the tract the names are about is one whose venule is: 2D labels the bottom tract of what it shows) */
@@ -99,21 +101,28 @@ export function sidesToward(dx: number, dy: number): Dir[] {
   return (Object.keys(UNIT) as Dir[]).map((d) => [d, UNIT[d][0] * ux + UNIT[d][1] * uy] as const).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3).map((x) => x[0]);
 }
 
-/** The tract the tract names are about: the one lowest on the canvas now (2D labels the lobule's bottom tract, where its zone names stand too). */
-export function labelledTriad(ctx: Pick<CapCtx, 'proj' | 'net' | 'inView'>): number {
-  let best = -1, by = -Infinity;
-  // (a tract whose arteriole, ductule or lymphatic is off the view or under a card has one of its four names with no dot to stand by, "hidden" by the solver: the lowest tract with all four in view takes the names)
-  for (const whole of [true, false]) {
+type Tri2 = LobuleNet['triads'][number];
+/** The tract the tract names are about: the one lowest on the canvas now (2D labels the lobule's bottom tract, where its zone names stand too).
+ *  A shut venule has no portal venule to name: the lowest open tract takes the names, a shut one only when no other is in view. */
+export function labelledTriad(ctx: Pick<CapCtx, 'proj' | 'net' | 'inView' | 'shut'>): number {
+  const lowest = (skip: (t: Tri2) => boolean): number => {
+    let best = -1, by = -Infinity;
     for (const t of ctx.net.triads) {
-      const [x, y] = ctx.proj(t.x, t.y);
-      if (ctx.inView && !ctx.inView(x, y)) continue;   // (a tract off screen has no names to put: the lowest one in view takes them)
-      if (whole && ctx.inView && [t.ha, t.bd, t.lv].some((q) => { const [qx, qy] = ctx.proj(q[0], q[1]); return !ctx.inView!(qx, qy); })) continue;
+      if (skip(t)) continue;
+      const y = ctx.proj(t.x, t.y)[1];
       if (y > by + 1e-6) { by = y; best = t.i; }
     }
-    if (best >= 0) return best;
+    return best;
+  };
+  const seen = (q: P2): boolean => { const [x, y] = ctx.proj(q[0], q[1]); return !ctx.inView || ctx.inView(x, y); };
+  const shut = (t: Tri2): boolean => !!ctx.shut?.has(t.i);
+  // (a tract with its arteriole, ductule or lymphatic off the view or under a card has a name with no dot, "hidden" by the solver: the lowest with all four in view)
+  // (a tract off screen has no names to put)
+  for (const open of ctx.shut?.size ? [true, false] : [false]) for (const whole of [true, false]) {
+    const at = lowest((t) => (open && shut(t)) || !seen([t.x, t.y]) || (whole && ![t.ha, t.bd, t.lv].every(seen)));
+    if (at >= 0) return at;
   }
-  for (const t of ctx.net.triads) { const y = ctx.proj(t.x, t.y)[1]; if (y > by + 1e-6) { by = y; best = t.i; } }
-  return best;
+  return lowest(() => false);
 }
 
 /** The radius of what a station names, in lobule radii: the disc of an end-on vessel, the lumen of a sinusoid (2D lobule-zoom-field.js radiusAt). */

@@ -1787,22 +1787,24 @@ export class Lobule3D {
       if (pace.due()) yield;
     }
     // each inlet vertex knows its tube's centre line and tract, and how far along it is from the venule, so the GPU thins the tube about its own axis (cel3d.ts PART_VS_PLACE)
+    const inletMark = (c: Course): number => (c.tri ?? 0) + (c.sign === -1 ? 6 : 0);
     const inletAxis = function* (part: MicroPart, b: MeshBuilder, ir: number[], tr: number[]): Generator<void> {
       const T: number[] = [], U: number[] = [], reach: number[] = [0, 0, 0, 0, 0, 0];
       const pv = new Map(by('pv').map((c) => [c.tri ?? 0, c.pts[Math.floor(c.pts.length / 2)]!] as const));
-      const dist = (v: number): number => { const q = pv.get(tr[v]!); return q ? Math.hypot(b.p[v * 3]! - q[0] * R, b.p[v * 3 + 1]! + q[1] * R) : 0; };
+      // (a vertex's mark is its tract, plus 6 for the tube that runs the tract's edge the other way round the hexagon: the neighbour that feeds its far end, inletMark)
+      const dist = (v: number): number => { const q = pv.get(tr[v]! % 6); return q ? Math.hypot(b.p[v * 3]! - q[0] * R, b.p[v * 3 + 1]! + q[1] * R) : 0; };
       // (a few copies' worth of work a vertex, counted on the meter so the steps stay about one budget each)
       const VERT_W = 4 * COPY_W;
-      for (let v = 0; v < b.count; v++) { reach[tr[v]!] = Math.max(reach[tr[v]!]!, dist(v)); meshWork.n += VERT_W; if (pace.due()) yield; }
+      for (let v = 0; v < b.count; v++) { reach[tr[v]! % 6] = Math.max(reach[tr[v]! % 6]!, dist(v)); meshWork.n += VERT_W; if (pace.due()) yield; }
       for (let v = 0; v < b.count; v++) {
-        const r = ir[v]!, o = tr[v]!;
-        T.push(b.p[v * 3]! - b.n[v * 3]! * r, b.p[v * 3 + 1]! - b.n[v * 3 + 1]! * r, o); U.push(b.p[v * 3 + 2]! - b.n[v * 3 + 2]! * r, Math.min(1, dist(v) / Math.max(reach[o]!, 1e-6)));
+        const r = ir[v]!, o = tr[v]! % 6, side = tr[v]! >= 6 ? 1 : 0;
+        T.push(b.p[v * 3]! - b.n[v * 3]! * r, b.p[v * 3 + 1]! - b.n[v * 3 + 1]! * r, o); U.push(b.p[v * 3 + 2]! - b.n[v * 3 + 2]! * r, Math.min(1, dist(v) / Math.max(reach[o]!, 1e-6)), side);
         meshWork.n += VERT_W; if (pace.due()) yield;
       }
-      part.geometry.setAttribute('tract', new Float32BufferAttribute(T, 3)); part.geometry.setAttribute('tractIn', new Float32BufferAttribute(U, 2));
+      part.geometry.setAttribute('tract', new Float32BufferAttribute(T, 3)); part.geometry.setAttribute('tractIn', new Float32BufferAttribute(U, 3));
     };
     if (plan) {
-      const d = yield* welded(by('in'), TUBE_SEG, false, sinW, (k) => k === 'in', (c) => c.tri ?? 0);
+      const d = yield* welded(by('in'), TUBE_SEG, false, sinW, (k) => k === 'in', inletMark);
       yield* coloured(this.inlets, d.b, 'in', d.W, d.K, { seg2: 'sin', w2: d.W2!, m: d.M! }, d); this.inlets.geometry.setAttribute('inkR', new Float32BufferAttribute(d.ir!, 1));
       yield* inletAxis(this.inlets, d.b, d.ir!, d.tr!);
     }
@@ -1810,7 +1812,7 @@ export class Lobule3D {
       const dist = (c: Course, i: number) => Math.hypot(c.pts[i]![0] - c.pts[0]![0], c.pts[i]![1] - c.pts[0]![1]);
       const t = yield* tubes(by('in'), (c, i) => inletRadius(i, c.pts.length, dist(c, i)), (c, i) => i / (c.pts.length - 1));
       yield* coloured(this.inlets, t.b, 'in', t.W, t.K, undefined, t); this.inlets.geometry.setAttribute('inkR', new Float32BufferAttribute(t.IR, 1));
-      yield* inletAxis(this.inlets, t.b, t.IR, by('in').flatMap((c) => Array<number>(c.pts.length * TUBE_SEG + 2 * t.caps.get(c)!).fill(c.tri ?? 0))); }
+      yield* inletAxis(this.inlets, t.b, t.IR, by('in').flatMap((c) => Array<number>(c.pts.length * TUBE_SEG + 2 * t.caps.get(c)!).fill(inletMark(c)))); }
     if (pace.due()) yield;
     if (plan) { const d = yield* welded(by('tw'), TUBE_SEG, false, null, () => false); yield* coloured(this.twigs, d.b, 'art', d.W, d.K, undefined, d); this.twigs.geometry.setAttribute('inkR', new Float32BufferAttribute(d.ir!, 1)); }
     else { const t = yield* tubes(by('tw'), (c, i) => twigR(i / (c.pts.length - 1), RS_N), () => 0, OVER_Z); yield* coloured(this.twigs, t.b, 'art', t.W, t.K, undefined, t); this.twigs.geometry.setAttribute('inkR', new Float32BufferAttribute(t.IR, 1)); }

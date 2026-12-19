@@ -49,6 +49,17 @@ export function tractVenules(psvdU: number): TractVenule[] {
 /** An inlet's width as a share of its rest width: gone when its venule is shut, thinned with the lumen before that. */
 export const inletScale = (lumen: number): number => smooth(0, 0.25, lumen) * (0.4 + 0.6 * lumen);
 
+/** A tube's width at its own venule, as a share of its full width, when the next tract's venule feeds its far end alone.
+ *  A shut venule's tube tapers to this at the plug, never to nothing (cel3d.ts PART_VS_PLACE). */
+export const INLET_FEED_END = 0.45;
+
+/** A tube's width as a share of its full width, `y` along from its own venule (0) to the edge's middle (1): the twin of cel3d.ts PART_VS_PLACE.
+ *  `own` and `next` are the two tracts' `inletScale`s: the tube is the wider of its own venule's and the next tract's feeding its far end. */
+export function inletWidthAt(own: number, next: number, y: number): number {
+  const ownSide = own + (1 - own) * smooth(0.55, 1, y) * smooth(0.03, 0.15, own);
+  return Math.max(ownSide, next * (INLET_FEED_END + (1 - INLET_FEED_END) * y));
+}
+
 /** The six lumens (the mouths' scales), the six coats (the wall discs' scales) and the six inlet widths as the part's uniform arrays want them. */
 export function tractScales(psvdU: number, lumen: number[], coat: { muscle: number[]; fibre: number[]; inlet: number[] }): void {
   tractVenules(psvdU).forEach((t) => {
@@ -56,3 +67,6 @@ export function tractScales(psvdU: number, lumen: number[], coat: { muscle: numb
     coat.muscle[t.id] = t.kind === 'muscle' ? t.coat : 0; coat.fibre[t.id] = t.kind === 'fibre' ? t.coat : 0;
   });
 }
+
+/** The tracts whose venule has no lumen at a setting: the names of a tract's vessels stand with another one (captions.ts labelledTriad). */
+export const shutTracts = (psvdU: number): Set<number> => new Set(tractVenules(psvdU).filter((t) => t.patency === 'obliterated').map((t) => t.id));

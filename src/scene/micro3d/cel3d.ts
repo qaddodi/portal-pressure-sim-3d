@@ -26,6 +26,8 @@ import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL } from '../lobule/geo
 import type { LobClipUniforms } from '../lobule/plate.ts';
 import { lobClipUniforms } from '../lobule/plate-gl.ts';
 import { LOBULE_R } from '../lobule/shots.ts';
+import { INLET_FEED_END as FEED_END } from '../lobule/tract-venule.ts';
+const INLET_FEED_END = FEED_END.toFixed(2);
 /** The lobule's radius in local units, as the warp's GLSL reads it (plate units to the part's). */
 const LOBULE_R_GL = LOBULE_R.toFixed(4);
 /** The lobule's part in the toon and ink vertex shaders (on \`p\`, after the hug): its place on the regular plate for the unit's clip, then the Voronoi lobule's warp. */
@@ -34,8 +36,9 @@ const WARP_VS_DECL = /* glsl */ `#ifdef TRACT
 attribute vec3 tract;
 uniform float uTract[6];
 #ifdef TRACT_IN
-// (inlets: the centreline's height and how far along the tube from the venule, 0 to 1)
-attribute vec2 tractIn;
+// (inlets: the centreline's height, how far along the tube from the venule, 0 to 1, and 1 for the tract's tube that runs round the hexagon the other way: the neighbour that feeds its far end)
+attribute vec3 tractIn;
+varying float vTractFlow;
 #endif
 #endif
 #ifdef WARP
@@ -52,6 +55,9 @@ const PART_VS_PLACE = /* glsl */ `
   vec3 p = position;
   vec3 n = normal;
   float tractK = 1.0;
+#ifdef TRACT_IN
+  vTractFlow = 1.0;
+#endif
 #ifdef USE_INSTANCING
   mat3 im = mat3(instanceMatrix);
   vec3 s2 = vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]));
@@ -61,7 +67,12 @@ const PART_VS_PLACE = /* glsl */ `
 #ifdef TRACT
   { float ts = uTract[int(tract.z + 0.5)];
 #ifdef TRACT_IN
+    // (a tube is also fed from its far end by the next tract's venule, never a dead stub: ${INLET_FEED_END} of full width at its own venule, full at that end)
+    // (the heads run only with the blood of its own venule)
+    float own = ts;
     ts = mix(ts, 1.0, smoothstep(0.55, 1.0, tractIn.y) * smoothstep(0.03, 0.15, ts));
+    ts = max(ts, uTract[int(mod(tract.z + (tractIn.z > 0.5 ? 5.0 : 1.0) + 0.5, 6.0))] * mix(${INLET_FEED_END}, 1.0, tractIn.y));
+    vTractFlow = smoothstep(0.08, 0.35, own);
     p.z = tractIn.x + (p.z - tractIn.x) * ts; tractK = ts;
 #endif
     p.xy = tract.xy + (p.xy - tract.xy) * ts; p.z -= (1.0 - smoothstep(0.0, 0.03, ts)) * 0.6; }
@@ -319,6 +330,9 @@ uniform float uFlowK;      // how strong (0 none)
 uniform float uFlowHead;   // (kept for the API: every head is THE flow head now)
 uniform vec3 uFlowCol;
 uniform float uFlowR;      // the tube's radius (local units): the heads' size
+#ifdef TRACT_IN
+varying float vTractFlow;   // (cel3d.ts PART_VS_PLACE: 1 where the tube carries its own venule's blood)
+#endif
 uniform float uFlowDir;    // the way the blood runs along the tube: +1 with its path, -1 against it, between them a head fading through the turn (lobule/flow-dir.ts dirOfFlow)
 uniform float uFlowDark;   // 1: the blood's heads, near black as the Anatomy's
 uniform vec3 uFlowInk;     // their colour (LENS_SHARED.chevron)
@@ -342,6 +356,9 @@ vec2 flowHeads() {
   if (abs(x) > 2.0 * hw + 4.0 * pxA) return vec2(0.0);
   // (the head's point leads the way the blood goes: against the path's own direction its point is turned round, and it fades out over the turn, so it never flips in sight)
   float k = chevAlpha(kp) * smoothstep(${F(CHEV.MIN_R_PX)} * wpc, ${F(CHEV.MIN_R_PX + 0.6)} * wpc, R) * smoothstep(0.25, 1.0, abs(uFlowDir));
+#ifdef TRACT_IN
+  k *= vTractFlow;
+#endif
   return chevHead((uFlowDir < 0.0 ? -x : x), abs(vAcross) * R, hw, pxA, chevRing(wpc, pxA), 0.0) * k;
 }
 #endif

@@ -24,6 +24,7 @@ import { lymphSays, unitSays } from '../labels/unit-rule.ts';
 import { LYMPH_UNIT } from '../../ui/charts/fluid/lymph-day.generated.js';
 import { stainGoal } from './trichrome.ts';
 import { sinusoidUnsettled } from './model.ts';
+import { shutTracts } from './tract-venule.ts';
 import { type CapMeta, LOBULE_LEADERS, buildLobuleCaptions, lobuleLabelView, readingSig, readingText, zoneMarkPlan, zoneMarksShown, ZoneMarksDom } from './captions.ts';
 import { MICRO_UNIT, microLensOf } from './lens-reading.ts';
 import { useFootNote } from '../../shared/foot-note.ts';
@@ -131,7 +132,8 @@ export function LobuleCaptions() {
       const inView = (x: number, y: number) => x > vw.x0 + ROOM && x < vw.x1 - ROOM && y > vw.y0 + ROOM && y < vw.y1 - ROOM && !bl.some((b) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1);
       const capLayers = { zones: L.zones, lymph: L.lymph, stain: stainGoal(L) !== null, zonemarks: !!L.zonemarks };
       const built = buildLobuleCaptions({
-        proj, projCell, vp, measure, net: cel.lobule.net, layers: capLayers, oxygen: cel.lobule.currentLens === 'oxygen', hide: !m, lymphOff: !!m && sinusoidUnsettled(m), inView,
+        proj, projCell, vp, measure, net: cel.lobule.net, layers: capLayers, oxygen: cel.lobule.currentLens === 'oxygen', hide: !m, lymphOff: !!m && sinusoidUnsettled(m),
+        shut: shutTracts(m?.psvdU ?? 0), inView,
         unit: lUnit(), pUnit: pUnit(), lens: lensNow(), must: new Set(useFigure.getState().reads), lobuleUnit: cel.lobule.unitDrawn,
       });
       yield;
@@ -225,7 +227,7 @@ export function LobuleCaptions() {
       const { vp, boxes } = useUi.getState();
       const L = cel.lobule.currentLayers, m = readModel(cel.lobule.inkContext()?.model);
       return [vp.w, vp.h, L.zones, !!L.zonemarks, L.lymph, cel.lobule.unitDrawn?.id ?? '', levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), boxKey(rectToBox(boxes.free)), blockers().map(boxKey).join(';'), boxKey(view()), calloutClaims.rings.map(boxKey).join(';'), calloutClaims.leads.map((l) => l.map(Math.round).join(',')).join(';'), lookRef.current,
-        readingSig(m, lUnit(), pUnit(), lensNow(), refNow()), lUnit(), pUnit(), figSig(),
+        readingSig(m, lUnit(), pUnit(), lensNow(), refNow()), [...shutTracts(m?.psvdU ?? 0)].join(), lUnit(), pUnit(), figSig(),
         cel.lobule.currentLens === 'oxygen'].join('|');   // (the readings' widths, never their values: a value that moves a tenth is written in place, refreshReadings, and sends nothing through a fade)
     };
     const hand = new HandWatch();

@@ -156,7 +156,7 @@ export function* buildLobuleSteps(seed = 7, opts: { bend?: boolean } = {}): Gene
   const inlets: Course[] = [];
   const inletFs: ((u: number) => P2)[] = [];
   for (let i = 0; i < 6; i++) for (const dir of [1, -1]) {
-    const f = inletF(i, dir), t = add('in', curve(f), { tri: i });
+    const f = inletF(i, dir), t = add('in', curve(f), { tri: i, sign: dir });
     inlets[i * 2 + (dir > 0 ? 0 : 1)] = t; inletFs[t.id] = f;
   }
   for (const tr of triads) join(tr.x, tr.y, 0.011);
