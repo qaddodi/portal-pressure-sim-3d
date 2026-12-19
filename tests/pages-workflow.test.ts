@@ -22,7 +22,7 @@ const indexOfStep = (name: string, label: string): number => stepsOf(name).findI
 const runs = (name: string): string[] => stepsOf(name).map((s) => str(s.run)).filter(Boolean);
 const lines = (y: Yaml | undefined): string[] => str(y).split('\n').filter(Boolean);
 
-test('Pages builds main to / and the integration branch to /preview/ and runs no tests (10 Dec: the daily Actions run was dropped; the full suite is the off-Actions nightly)', () => {
+test('Pages builds main to / and the integration branch to /preview/ and runs no tests (10 Dec: the daily Actions run was dropped; 19 Dec: no nightly either, main ships on the pre-push gate)', () => {
   const checkouts = stepsOf('deploy').filter((s) => str(s.uses).startsWith('actions/checkout@'));
   assert.deepEqual(checkouts.map((s) => [withOf(s).ref, withOf(s).path]), [['main', 'live'], ['claude/project-thread-ge1swr', 'preview']]);
   const build = stepNamed('deploy', 'Build the preview (integration branch) into site/preview');
@@ -152,7 +152,7 @@ test('storage stays bounded: the Pages artifact lives one day at most and is del
   const raw = obj(obj(wf.on).push)['paths-ignore'];
   assert.ok(Array.isArray(raw));
   const ignore = raw.map(str);
-  for (const f of ['docs/**', 'HANDOFF.md', 'AGENTS.md', 'CLAUDE.md', 'README.md', 'tests-record.json', 'tests-status.json']) assert.ok(ignore.includes(f), `${f} alone does not deploy`);
+  for (const f of ['docs/**', 'HANDOFF.md', 'AGENTS.md', 'CLAUDE.md', 'README.md', 'tests-status.json']) assert.ok(ignore.includes(f), `${f} alone does not deploy`);
   assert.ok(!ignore.some((f) => f.includes('THIRD-PARTY')), 'THIRD-PARTY-NOTICES.md is copied into the site, so it must deploy');
   for (const j of ['deploy']) for (const r of runs(j)) assert.ok(!/gh cache delete[^\n]*--all/.test(r), 'never delete every cache');
 });
@@ -167,4 +167,9 @@ test('a refused or failed main build never stops the preview: the build is tried
   assert.ok(!/\|\| true\b/.test(run), 'no blanket ignore: a main that built ships, one that did not falls back');
   assert.ok(indexOfStep('deploy', 'Build the live site (main) into site/') < indexOfStep('deploy', "Save main's baked files"), 'unchanged order');
   assert.ok(stepsOf('deploy').findIndex((s) => str(s.uses).startsWith('actions/upload-pages-artifact@')) > indexOfStep('deploy', 'Build the live site (main) into site/'));
+});
+
+test('no workflow names a nightly or a test record: main\'s gate is the pre-push gate every integration push passed (19 Dec, owner: "Forget about nightly runs")', () => {
+  for (const f of ['pages.yml', 'bake.yml']) assert.doesNotMatch(readFileSync(`.github/workflows/${f}`, 'utf8'), /nightly|tests-record|release:check/i, f);
+  assert.match(readFileSync('.github/workflows/pages.yml', 'utf8'), /fetch-depth: 0/, 'main\'s checkout has the history the gate compares with the integration branch');
 });

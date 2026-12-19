@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { FIXED_SECONDS, INTEGRATION, QUARANTINE_MAX_DAYS, SLOW_LEFT_SECONDS, fitBudget, foldTimings, newFailures, progressLine, readQuarantine, recordAge, resolveBase, splitByCharts } from '../scripts/gate-lib.mjs';
+import { FIXED_SECONDS, INTEGRATION, QUARANTINE_MAX_DAYS, SLOW_LEFT_SECONDS, fitBudget, foldTimings, newFailures, progressLine, readQuarantine, resolveBase, splitByCharts } from '../scripts/gate-lib.mjs';
 import { cacheDir, wanted } from '../scripts/bake-cache.mjs';
 import { affectedBy, buildGraph } from '../scripts/import-graph.mjs';
 
@@ -60,17 +60,6 @@ test('tests that read the baked chart data are found through the import graph, a
 test('the progress line says how far, how long, what runs, and what failed', () => {
   assert.equal(progressLine({ done: 7, total: 120, running: ['a.test.ts', 'b.test.ts'], seconds: 31.4, failed: 0 }), 'pre-push:   7/120 tests done after 31 s; running: a.test.ts, b.test.ts');
   assert.match(progressLine({ done: 1, total: 9, running: ['a', 'b', 'c', 'd', 'e'], seconds: 5, failed: 2 }), /2 FAILED; running: a, b, c, \+2$/);
-});
-
-test('an old or missing nightly record is an alarm; a fresh one is only a line', () => {
-  const now = Date.parse('2026-12-13T12:00:00Z');
-  assert.equal(recordAge([], now).alarm, true);
-  assert.equal(recordAge([{ date: '2026-12-09T10:51:17.004Z', result: 'red', failing: 26, commit: '81e7106e' }], now).alarm, true);
-  const mixed = recordAge([{ date: '2026-12-13T02:00:00.000Z', result: 'green', failing: 0, commit: 'new' }, { date: '2026-11-29T10:00:00.000Z', result: 'red', failing: 13, commit: 'old' }], now);
-  assert.equal(mixed.alarm, false, 'the newest row counts, whichever end of the file it is at (the record keeps newest first)');
-  const fresh = recordAge([{ date: '2026-12-13T02:00:00.000Z', result: 'green', failing: 0, commit: 'abc' }], now);
-  assert.equal(fresh.alarm, false); assert.match(fresh.text, /0\.4 days old/);
-  assert.match(recordAge([{ date: '2026-12-09T10:51:17.004Z', result: 'red', failing: 26, commit: '81e7106e' }], now).text, /ALARM.*4\.0 days/);
 });
 
 test('new failures: only what was not red before and is not quarantined; fixed and still-red are counted apart', () => {

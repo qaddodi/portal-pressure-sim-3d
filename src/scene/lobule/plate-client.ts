@@ -82,6 +82,18 @@ export class PlateClient {
       return true;
     } catch { this.ahead = null; return false; }
   }
+  /** A stain asked for that is the state the worker is painting ahead now (same look, tissue state, zones, stain and strands' stain) takes that painting as its answer, not a second behind it.
+   *  False when none matches: the caller asks as usual. */
+  adopt(a: PlateAskIn, done: Done): boolean {
+    const f = this.ahead;
+    if (!f || this.pending || !f.ask.strands) return false;
+    const same = f.ask.look === a.look && f.ask.zones === a.zones && f.ask.stain === a.stain && f.ask.strandStain === a.strandStain
+      && JSON.stringify(f.ask.s) === JSON.stringify(a.s);
+    if (!same) return false;
+    this.pending = { ...f, done, ask: a };
+    this.ahead = null;
+    return true;
+  }
   get aheadBusy(): boolean { return this.ahead !== null; }
   dispose(): void { this.w?.terminate(); this.w = null; this.pending = null; this.ahead = null; }
 }

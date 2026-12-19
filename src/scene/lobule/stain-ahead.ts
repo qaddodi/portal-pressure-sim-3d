@@ -10,9 +10,8 @@ export interface AheadEntry<B extends { close(): void } = PlatePic> {
   key: string; stain: StainKind | null; bmp: B; strands: B | null; ms: number;
 }
 
-/** The most stains kept ahead: a phone two (each is a 2048 px tissue picture and, for a stain the strands do not wear yet, a 4096 x 2048 strands picture, about 50 MB held), anything else all three;
- *  a device that says it has 2 GB or less of memory keeps one. */
-export const aheadCap = (phone: boolean, memoryGb?: number): number => (memoryGb !== undefined && memoryGb <= 2 ? 1 : phone ? 2 : STAIN_KINDS.length);
+/** The most stains kept ahead (each about 50 MB held): a phone three if it says 8 GB or more or says nothing (Safari; the phones are 18 Pros), else two; others all; 2 GB or less one. */
+export const aheadCap = (phone: boolean, memoryGb?: number): number => (memoryGb !== undefined && memoryGb <= 2 ? 1 : phone ? (memoryGb === undefined || memoryGb >= 8 ? 3 : 2) : STAIN_KINDS.length);
 
 /** The stains to paint ahead, most likely next first: the ones after the stain shown in the pill's order (H&E, Trichrome, Reticulin) and round,
  *  never the one shown. With no stain shown (Gross), all in order. */

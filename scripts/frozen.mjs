@@ -12,7 +12,7 @@ import { join } from 'node:path';
 /** The allowances that may only go down. Each is read as JSON; `_note` keys and a top-level `why` (prose) are ignored. */
 export const FROZEN = [
   'tests/pop-allow.json',           // nodes that vanish in one frame (tests/no-pop.test.ts)
-  'tests/global-slow.json',         // tree-wide test files the pre-push leaves to the nightly because they are slow (scripts/global-checks.mjs)
+  'tests/global-slow.json',         // tree-wide test files the pre-push leaves to the full run by hand because they are slow (scripts/global-checks.mjs)
   'tests/may-skip.json',            // test files that may skip, with the reason (scripts/tests-status.mjs, unexpectedSkips)
   'tests/tap-size-baseline.json',   // controls under 44 touch / 36 mouse, and by how much (tests/tap-size.test.ts)
   'tests/unreachable-allow.json',   // files under src/ that src/entry.ts cannot reach and that stay on purpose (scripts/reachability.mjs, the lint's reachability rule; dead-code audit 3 Dec)

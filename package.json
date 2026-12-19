@@ -16,8 +16,6 @@
     "handoff": "node scripts/handoff.mjs",
     "check": "npm run typecheck && npm run lint && npm test",
     "pre-push": "node scripts/pre-push.mjs",
-    "release:check": "node scripts/release-check.mjs",
-    "nightly": "node scripts/nightly-check.mjs",
     "test:time": "node scripts/test-time.mjs",
     "hooks": "git config core.hooksPath .githooks",
     "new-failures": "node scripts/new-failures.mjs",

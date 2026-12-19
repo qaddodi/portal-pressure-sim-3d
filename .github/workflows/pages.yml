@@ -1,5 +1,5 @@
 # The only workflow in this repo: build the site and publish it on GitHub Pages. No tests run here (10 Dec: the daily full run on Actions was dropped; its count was only
-# ever in the job log and spent 1-2 hours of minutes a day; the full suite is the off-Actions nightly, scripts/nightly-check.mjs). No browser runs.
+# ever in the job log and spent 1-2 hours of minutes a day; the full suite is run by hand off Actions, scripts/tests-daily.mjs). No browser runs.
 #
 #   /          the live site, built from main (until main has the app, a redirect to /preview/)
 #   /preview/  the integration branch claude/project-thread-ge1swr, with the orange "PREVIEW · <commit>" pill
@@ -34,8 +34,7 @@ on:
       - 'AGENTS.md'
       - 'CLAUDE.md'
       - 'README.md'
-      # (the nightly's record, scripts/nightly-push.mjs: a night's result changes nothing the site is built from, so it must not start a deploy)
-      - 'tests-record.json'
+      # (a full run's result, scripts/tests-daily.mjs --push: it changes nothing the site is built from, so it must not start a deploy)
       - 'tests-status.json'
   workflow_dispatch:
 

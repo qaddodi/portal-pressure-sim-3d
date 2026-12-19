@@ -248,3 +248,17 @@ test('a large byte picture with no levels of its own, whose levels the GPU makes
   const flat = bytes('window', 4096, 2048, false); flat.generateMipmaps = false; flat.minFilter = LinearFilter;
   assert.ok(run(flat).bands.length > 1, 'a picture read with no levels goes in bands');
 });
+
+test('a tapped stain\'s pictures go up at the page\'s pace, whatever share the figure frames were cut to (iPhone ?perf at 229357a9: Reticulin ready at 1.1 s, fading at 5.6 s)', async () => {
+  const { UploadPace, rushPace, RUSH_FRAME_MS } = await import('../src/scene/materials/warm.ts');
+  const { stepUpload } = await import('../src/scene/micro3d/lobule3d.ts');
+  const MB = 1 << 20, p = new UploadPace(); p.share = 1 << 18; p.begin(1, 0);
+  const sent: number[] = [];
+  const up = { sentBytes: 0, step(max = Infinity) { this.sentBytes = Math.min(2 * MB, max); sent.push(this.sentBytes); return sent.length < 40; } };
+  let t = 0;
+  stepUpload(up, () => (t += 0.25), 1e9, p);
+  assert.equal(sent.length, 1, 'the cut share sends one band a frame');
+  sent.length = 0; t = 0;
+  assert.equal(stepUpload(up, () => (t += 0.25), RUSH_FRAME_MS, rushPace), false, 'the whole picture in the frame\'s page time');
+  assert.equal(sent.length, 40); assert.ok(sent.every((b) => b === 2 * MB), 'whole bands, not the cut share');
+});
