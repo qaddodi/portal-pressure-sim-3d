@@ -15,7 +15,7 @@ const chartArgs = decksOnly === undefined ? [] : ['--only', decksOnly];
 const charts = fileURLToPath(new URL('./bake-charts.mjs', import.meta.url));
 if (decksOnly !== '' && spawnSync(process.execPath, [charts, '--check', ...chartArgs], { stdio: 'ignore' }).status !== 0) spawnSync(process.execPath, [charts, ...chartArgs], { stdio: 'inherit' });
 // (the Lobule's weld plan and its collagen arrival times, about 10 s each the first time and 0 s after: each skips itself when its signature is unchanged.
-// Without them six tests skip and the nightly turns red on skips (4 Dec, nightly a54e433b); the build bakes them for the deploy, and npm test / the nightly need them too.)
+// Without them six tests skip and the full run by hand turns red on skips (4 Dec, full-run a54e433b); the build bakes them for the deploy, and npm test / the full run by hand need them too.)
 for (const b of ['bake-welds.mjs', 'bake-patients.mjs']) spawnSync(process.execPath, [fileURLToPath(new URL(`./${b}`, import.meta.url))], { stdio: 'inherit' });
 // (the Anatomy's skins and the Circuit's)
 const files = ['skins.bin', 'circuit-skins.bin'].map((n) => fileURLToPath(new URL(`../public/anatomy/${n}`, import.meta.url)));

@@ -23,6 +23,7 @@ export const JOBS = {
   micro: { what: 'the Lobule and Sinusoid, built a step at a time (scene/parts/micro.ts)', notInNode: null },
   'prime-programs': { what: 'each program\'s first-use reads, ahead of its first draw (scene/Stage.tsx)', notInNode: 'needs the chip: it reads programs back from a live context' },
   prepare: { what: 'the lazy caches made ahead: catheters, organ masks, the tamponade line, Doppler warm-up (scene/prepare.ts)', notInNode: null },
+  'warm-organ-map': { what: 'the organ map\'s two target kinds, every organ drawn once off screen (scene/Stage.tsx)', notInNode: 'needs the chip: it draws' },
   'warm-pipelines': { what: 'each pass\'s pipeline states, drawn once off screen (scene/Stage.tsx)', notInNode: 'needs the chip: it draws' },
   upload: { what: 'geometry buffers sent to the chip (scene/Stage.tsx)', notInNode: 'needs the chip: it uploads' },
   'upload-textures': { what: 'pictures sent to the chip (scene/Stage.tsx)', notInNode: 'needs the chip: it uploads' },

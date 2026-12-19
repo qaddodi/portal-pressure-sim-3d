@@ -14,7 +14,7 @@ import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { MAX_FAILURES, createTapReader, failureLines, skipLines, skipReport, testsNote } from './tests-status.mjs';
 import { testPasses } from './serial-lane.mjs';
-import { CORE_CHECKS } from './nightly-record.mjs';
+import { CORE_CHECKS } from './core-checks.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim();

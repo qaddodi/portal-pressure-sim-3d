@@ -51,7 +51,7 @@ const read = (f: string) => { try { return readFileSync(f, 'utf8'); } catch { re
 const slow = JSON.parse(readFileSync('tests/global-slow.json', 'utf8')) as Record<string, { seconds: number; why: string }>;
 const real = globalTests(files, read, slow, buildGraph(files, read));
 
-test('the rules that fail the nightly most are found: the grep ratchet, the stylesheet cascade, the snap rule, the state wiring, the pop rule, the WebGL budget, the one core check that reads the tree', () => {
+test('the rules that fail a full run most are found: the grep ratchet, the stylesheet cascade, the snap rule, the state wiring, the pop rule, the WebGL budget, the one core check that reads the tree', () => {
   const all = [...real.run, ...real.left];
   for (const t of ['source-grep-ratchet', 'css-cascade', 'no-snap-scene', 'state-wiring', 'no-pop', 'webgl-budget', 'core-asks-nothing']) {
     assert.ok(all.includes(`tests/${t}.test.ts`), `${t} is tree-wide and must be among the tests the pre-push always runs`);
@@ -66,7 +66,7 @@ test('the slow list is short, frozen, honest and not stale: every entry is a tre
     assert.ok(e.seconds > GLOBAL_SLOW_SECONDS, `${f} is listed as slow at ${e.seconds} s: the limit is ${GLOBAL_SLOW_SECONDS} s (a test that is quick again leaves the list)`);
     assert.ok(typeof e.why === 'string' && e.why.length > 8, `${f} says why`);
   }
-  assert.ok(real.left.length <= 10, `${real.left.length} slow tree-wide tests are left to the nightly: a slow test is the bug, fix it (build once, share the scene, lay in the baked plan)`);
+  assert.ok(real.left.length <= 10, `${real.left.length} slow tree-wide tests are not run on a push: a slow test is the bug, fix it (build once, share the scene, lay in the baked plan)`);
 });
 
 test('the pre-push runs the tree-wide tests every time, through the same function, and the daily run is where the slow ones go', () => {

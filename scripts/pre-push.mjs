@@ -22,7 +22,7 @@ import { testPasses } from './serial-lane.mjs';
 import { DEEP_BUDGET_SECONDS, SLOW_WARN_SECONDS, addSweeps, areaSweeps, longestFirst, selectWithDepth, shareGroups, sharedSweeps, withinBudget } from './pre-push-select.mjs';
 import { affectedBy, buildGraph } from './import-graph.mjs';
 import { globalTests } from './global-checks.mjs';
-import { fitBudget, foldTimings, progressLine, readQuarantine, recordAge, resolveBase, splitByCharts, unexpectedSkip } from './gate-lib.mjs';
+import { fitBudget, foldTimings, progressLine, readQuarantine, resolveBase, splitByCharts, unexpectedSkip } from './gate-lib.mjs';
 import { cacheDir, restore, save } from './bake-cache.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -69,8 +69,7 @@ const files = git('ls-files', '-co', '--exclude-standard').split('\n').filter(Bo
 const all = flag('--all'), deepFlag = flag('--deep');
 const tests = readdirSync(`${root}tests`).filter((f) => f.endsWith('.test.ts'));
 
-// ---- the nightly record's age (an alarm when nobody has run the full suite lately) and the quarantine
-const age = recordAge(json('tests-record.json', []), Date.now());
+// ---- the quarantine
 const today = new Date().toISOString().slice(0, 10);
 const quarantine = readQuarantine(json('tests/quarantine.json', {}), today, (f) => existsSync(`${root}${f}`));
 if (quarantine.problems.length) die(`tests/quarantine.json is not valid:\n  ${quarantine.problems.join('\n  ')}`);
@@ -103,15 +102,14 @@ const needCharts = new Set(graph ? [...affectedBy(graph, ['tests/baked-decks.ts'
 
 const reach = [...depths.values()].filter((d) => d > 1).length;
 say(`pre-push: ${changed.length} changed file(s) against ${base} (fork ${fork.slice(0, 9)}); ${all ? 'the whole suite' : `${plan.run.length} test file(s) about them (${reach} reach a changed file through other files)`}`);
-say(`pre-push: ${globalRun.length} tree-wide test file(s) run every time (${alsoGlobal.length} not about your change)${wide.left.length ? `; ${wide.left.length} slow one(s) left to the nightly (tests/global-slow.json): ${wide.left.map((f) => f.replace(/^tests\//, '')).join(', ')}` : ''}`);
+say(`pre-push: ${globalRun.length} tree-wide test file(s) run every time (${alsoGlobal.length} not about your change)${wide.left.length ? `; ${wide.left.length} slow one(s) not run here (tests/global-slow.json): ${wide.left.map((f) => f.replace(/^tests\//, '')).join(', ')}` : ''}`);
 if (wide.stale.length) console.warn(`pre-push: tests/global-slow.json names ${wide.stale.join(', ')}, which ${wide.stale.length > 1 ? 'are' : 'is'} not a tree-wide test any more: delete the entr${wide.stale.length > 1 ? 'ies' : 'y'}`);
-if (sweeps.size) say(`pre-push: ${sweeps.size} sweep test file(s) for what the change can affect (${[...new Set([...sweeps.values()].flat())].join(', ')}; tests/area-sweeps.json)${swept.slow.length ? `; NOT RUN here, over ${areas.maxSeconds} s alone (the nightly runs them): ${swept.slow.join(', ')}` : ''}`);
+if (sweeps.size) say(`pre-push: ${sweeps.size} sweep test file(s) for what the change can affect (${[...new Set([...sweeps.values()].flat())].join(', ')}; tests/area-sweeps.json)${swept.slow.length ? `; NOT RUN here, over ${areas.maxSeconds} s alone (\`--deep\` runs them): ${swept.slow.join(', ')}` : ''}`);
 if (plan.left.length) say(`pre-push: NOT RUN here, ${plan.left.length} test file(s) that reach the change deeper than the ${DEEP_BUDGET_SECONDS} s budget allows (\`--deep\` runs them): ${plan.left.slice(0, 8).join(', ')}${plan.left.length > 8 ? ', ...' : ''}`);
-if (fit.left.length) say(`pre-push: NOT RUN here, ${fit.left.length} test file(s) left to the nightly (\`--deep\` runs them): ${fit.left.filter((l) => l.why === 'slow').length ? `over 45 s each: ${fit.left.filter((l) => l.why === 'slow').map((l) => `${l.file} (${l.seconds.toFixed(0)} s)`).join(', ')}` : ''}${fit.left.some((l) => l.why === 'budget') ? `; past the ${BUDGET} s budget: ${fit.left.filter((l) => l.why === 'budget').map((l) => l.file).join(', ')}` : ''}`);
+if (fit.left.length) say(`pre-push: NOT RUN here, ${fit.left.length} test file(s) not run on a push (\`--deep\` runs them): ${fit.left.filter((l) => l.why === 'slow').length ? `over 45 s each: ${fit.left.filter((l) => l.why === 'slow').map((l) => `${l.file} (${l.seconds.toFixed(0)} s)`).join(', ')}` : ''}${fit.left.some((l) => l.why === 'budget') ? `; past the ${BUDGET} s budget: ${fit.left.filter((l) => l.why === 'budget').map((l) => l.file).join(', ')}` : ''}`);
 say(`pre-push: ${mine.length} test file(s) will run, about ${fit.estimate} s on ${cpus().length} cores beside the typecheck and the lint`);
 if (quarantine.active.size) say(`pre-push: ${quarantine.active.size} quarantined test file(s) (tests/quarantine.json): they run, and their red does not fail the gate. ${[...quarantine.active].map(([f, e]) => `${f.replace(/^tests\//, '')} (${e.owner}, to ${e.expires})`).join('; ')}`);
 if (quarantine.expired.length) say(`pre-push: quarantine EXPIRED, these are ordinary tests again: ${quarantine.expired.map((f) => f.replace(/^tests\//, '')).join(', ')}. Fix them, or write a new \`since\` and a reason.`);
-say(`pre-push: ${age.text}`);
 
 // ---- the typecheck and the lint start at once (one core each); then the bakes the tests lay in
 const checks = Promise.all([step('typecheck', ['node_modules/typescript/lib/tsc.js', '--noEmit']), step('lint', ['scripts/lint.mjs'])]);
@@ -122,7 +120,7 @@ if (mine.length) await Promise.all(['bake-skins', 'bake-welds', 'bake-organs'].m
 // ---- the chart data: restored from the shared cache, the stale decks baked within a budget, and the tests that read it run only when it is current
 let chartsOk = true;
 const chartTests = mine.filter((f) => needCharts.has(f));
-const MAX_QUICK_DECKS = 6;   // (a few stale decks, a wording change of your own, bake in a minute or two; the others' changes are the shared cache's and the nightly's to bake)
+const MAX_QUICK_DECKS = 6;   // (a few stale decks, a wording change of your own, bake in a minute or two; the others' changes are the shared cache's to bake)
 let staleDecks = 0;
 if (chartTests.length) {
   /** Says how many decks' chart data is missing or for other words (0 = current), straight from `bake-charts --check`. */
@@ -143,7 +141,7 @@ if (chartTests.length) {
 }
 const { plain, charts } = splitByCharts(mine, needCharts);
 const notRunCharts = chartsOk ? [] : charts;
-if (!chartsOk) { mine = plain; say(`pre-push: NOT RUN, ${notRunCharts.length} test file(s) that read the baked chart data: ${staleDecks} deck(s) of it are stale (other threads' wording, or a fresh container) and baking that many takes minutes. \`npm run pre-push -- --bake\` bakes them and runs these tests; \`node scripts/bake-cache.mjs refresh\` does it once for everyone through the shared cache; the nightly runs them. ${notRunCharts.slice(0, 6).join(', ')}${notRunCharts.length > 6 ? ', ...' : ''}`); }
+if (!chartsOk) { mine = plain; say(`pre-push: NOT RUN, ${notRunCharts.length} test file(s) that read the baked chart data: ${staleDecks} deck(s) of it are stale (other threads' wording, or a fresh container) and baking that many takes minutes. \`npm run pre-push -- --bake\` bakes them and runs these tests; \`node scripts/bake-cache.mjs refresh\` does it once for everyone through the shared cache. ${notRunCharts.slice(0, 6).join(', ')}${notRunCharts.length > 6 ? ', ...' : ''}`); }
 
 // ---- the tests
 const maySkip = json('tests/may-skip.json', {});
@@ -184,7 +182,7 @@ async function runTests(fs, lanes, sharedSet) {
   };
   await Promise.all(Array.from({ length: Math.min(lanes, queue.length) }, async () => { for (let u = queue.shift(); u; u = queue.shift()) await (Array.isArray(u) ? group(u) : one(u)); }));
 }
-// The files that judge a wall-clock budget (tests/serial-lane.json) run ALONE after the rest, as the nightly does (scripts/serial-lane.mjs): beside the typecheck, the lint and every other core's test they failed on load, not on code.
+// The files that judge a wall-clock budget (tests/serial-lane.json) run ALONE after the rest, as the full run does (scripts/serial-lane.mjs): beside the typecheck, the lint and every other core's test they failed on load, not on code.
 const lane = json('tests/serial-lane.json', { files: [] }).files.map((f) => f.replace(/^tests\//, ''));
 const passes = testPasses(mine.map((f) => `tests/${f}`), lane.map((f) => `tests/${f}`), cpus().length);
 for (const p of passes) if (p.files.length) { if (p.concurrency === 1) await checks; await runTests(p.files.map((f) => f.replace(/^tests\//, '')), p.concurrency, p.concurrency === 1 ? new Set() : shared); }

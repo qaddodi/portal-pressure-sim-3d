@@ -28,7 +28,8 @@ test('the stains painted ahead are the others, most likely next first, and never
 });
 
 test('a phone keeps two, anything else all three, and a device with 2 GB or less one', () => {
-  assert.equal(aheadCap(true), 2); assert.equal(aheadCap(false), STAIN_KINDS.length);
+  assert.equal(aheadCap(true), 3, 'a phone that does not say its memory (Safari) is an 18 Pro: next slide plus both other stains');
+  assert.equal(aheadCap(false), STAIN_KINDS.length);
   assert.equal(aheadCap(false, 8), 3); assert.equal(aheadCap(true, 4), 2);
   assert.equal(aheadCap(false, 2), 1); assert.equal(aheadCap(true, 1), 1);
 });
@@ -119,4 +120,23 @@ test('the Lobule paints ahead only at rest, keeps no stale picture, lets go with
   for (const m of ["markSwitch('asked')", "markSwitch('painted')", "markSwitch('fading')", "markSwitch('done')"]) has(lob, m, m);
   // the only callers of the background ask
   for (const f of ['src/ui/shell/TopBar.tsx', 'src/ui/shell/figure-switch.ts', 'src/ui/shell/ShowMenu.tsx']) assert.ok(!src(f).includes('prefetch('), f);
+});
+
+test('a stain asked for while the worker paints that very stain ahead takes that painting: one painting, one answer, no second behind it', () => {
+  const posted: { id: number; stain: string | null }[] = [];
+  let onmessage: ((e: { data: unknown }) => void) | null = null;
+  const w = { postMessage: (m: { id: number; stain: string | null }) => { posted.push(m); }, terminate() {}, set onmessage(f: ((e: { data: unknown }) => void) | null) { onmessage = f; }, set onerror(_f: unknown) {} };
+  const c = new PlateClient(() => w as never);
+  const s = { congU: 0, septU: 0, fibSin: 0, act: 0, fibPre: 0, fibPost: 0 };
+  const ask = (stain: 'hne' | 'reticulin') => ({ look: 'ink' as never, s, zones: false, stain, strands: true, strandStain: stain, skip: 2, cvR: 1 });
+  c.ask(ask('hne'), () => undefined);   // (the first plate makes the worker)
+  onmessage!({ data: { id: posted[0]!.id, pic: { width: 1, height: 1, data: new Uint8Array(4), levels: [] } } });
+  assert.equal(c.prefetch(ask('reticulin'), () => assert.fail('the painting ahead is the click\'s answer now')), true);
+  assert.equal(c.adopt(ask('hne'), () => undefined), false, 'another stain is not the one in flight');
+  let got = 0;
+  assert.equal(c.adopt({ ...ask('reticulin'), strands: false }, () => { got++; }), true);
+  assert.equal(c.aheadBusy, false, 'the painting is the click\'s now');
+  assert.equal(posted.length, 2, 'nothing more was posted');
+  onmessage!({ data: { id: posted[1]!.id, pic: { width: 1, height: 1, data: new Uint8Array(4), levels: [] } } });
+  assert.equal(got, 1);
 });

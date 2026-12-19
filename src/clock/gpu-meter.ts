@@ -67,6 +67,8 @@ export interface GpuMeterStats {
   // fence, over the plain ones (start and end fences only) and the marked ones
   split: { name: string; median: number; p95: number }[];
   whole: { plain: { n: number; median: number; p95: number }; marked: { n: number; median: number; p95: number } };
+  /** marked frames whose fences were all first seen signalled in one poll (within 1 ms), of all marked frames read: where most are, the parts cannot place a frame's time */
+  together: { n: number; of: number };
   /** made on the chip inside drawn frames since `from` (the lift) and Reset, and outside them */
   inFrames: Created; outside: Created;
   /** whether a WebGL2 context is measured (false: no fences, WebGL1 or no context yet) */
@@ -84,6 +86,7 @@ export function createGpuMeter(cx: object, env: { now(): number; timer(fn: () =>
   // a frame costs and the marked ones where)
   const parts = new Map<string, number[]>();
   const wholes = { plain: [] as number[], marked: [] as number[] };
+  const together = { n: 0, of: 0 };
   let part: Part | null = null, frameNo = 0;
   let inFrame = false, cur = zero(), inFrames = zero(), outside = zero();
   let last: Fence | null = null;   // (the newest fence: the frame before the next one)
@@ -108,6 +111,8 @@ export function createGpuMeter(cx: object, env: { now(): number; timer(fn: () =>
     const w = p.marked ? wholes.marked : wholes.plain;
     w.push(whole); if (w.length > KEEP) w.shift();
     if (!p.marked) return;
+    together.of++;
+    if (fs.length > 2 && Math.max(...fs.map((x) => x.seen ?? 0)) - Math.min(...fs.map((x) => x.seen ?? 0)) <= 1) together.n++;
     for (let i = 0; i < fs.length; i++) {
       const from = i === 0 ? fs[0]!.at : fs[i - 1]!.seen ?? 0;
       const ms = Math.max(0, (fs[i]!.seen ?? 0) - from), name = p.names[i]!;
@@ -224,10 +229,13 @@ export function createGpuMeter(cx: object, env: { now(): number; timer(fn: () =>
       const sp = (a: number[]) => { const b = [...a].sort((x, y) => x - y), z = (p: number) => (b.length ? b[Math.min(b.length - 1, Math.floor(p * b.length))]! : 0); return { n:
 b.length, median: z(0.5), p95: z(0.95) }; };
       const split = [...parts].map(([name, a]) => { const r = sp(a); return { name, median: r.median, p95: r.p95 }; });
-      return { fences, median: q(0.5), p95: q(0.95), worst, never, split, whole: { plain: sp(wholes.plain), marked: sp(wholes.marked) }, inFrames: { ...inFrames, rooms:
+      return { fences, median: q(0.5), p95: q(0.95), worst, never, split, whole: { plain: sp(wholes.plain), marked: sp(wholes.marked) }, together: { ...together }, inFrames: { ...inFrames, rooms:
 [...inFrames.rooms] }, outside: { ...outside, rooms: [...outside.rooms] }, fenced };
     },
-    reset(): void { parts.clear(); wholes.plain.length = 0; wholes.marked.length = 0; chip.length = 0; worst = 0; never = 0; fences = 0; inFrames = zero(); outside = zero(); },
+    reset(): void {
+      together.n = 0; together.of = 0; parts.clear(); wholes.plain.length = 0; wholes.marked.length = 0; chip.length = 0;
+      worst = 0; never = 0; fences = 0; inFrames = zero(); outside = zero();
+    },
   };
 }
 export type GpuMeter = ReturnType<typeof createGpuMeter>;

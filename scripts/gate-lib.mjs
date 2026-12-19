@@ -1,5 +1,5 @@
 // The pure parts of the pre-push gate (scripts/pre-push.mjs), so tests/pre-push-gate.test.ts pins them: the base the push is judged against, the quarantine file, the tests that need the chart bake,
-// the progress line, and the age of the nightly record. Nothing here touches git, the disk or the clock on its own: the caller passes them in.
+// the progress line. Nothing here touches git, the disk or the clock on its own: the caller passes them in.
 
 /** An integration branch that is not fetched is a problem to fix, never a reason to judge the push against `main` (which holds only a README): `base` is null then and `problem` says what to run. */
 export const INTEGRATION = 'claude/project-thread-ge1swr';
@@ -65,15 +65,6 @@ export function progressLine({ done, total, running, seconds, failed }) {
 /** The record's rows, newest first whatever order the file keeps them in. */
 export const newestFirst = (rows) => [...(rows ?? [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
-/** How old the newest nightly record is, and whether that is an alarm. @param rows the parsed tests-record.json (any order) @param {number} now ms @param {number} [maxDays] */
-export function recordAge(rows, now, maxDays = 2) {
-  const last = newestFirst(rows)[0];
-  if (!last) return { days: null, alarm: true, text: 'ALARM: no nightly record exists (tests-record.json is empty). Nothing watches the full suite.' };
-  const days = (now - Date.parse(last.date)) / DAY;
-  const text = `the last nightly record is ${days.toFixed(1)} days old (${last.date.slice(0, 10)}, ${last.result}, ${last.failing} failing at ${last.commit})`;
-  return { days, alarm: days > maxDays, text: days > maxDays ? `ALARM: ${text}; nobody has run the full suite for over ${maxDays} days (node scripts/new-failures.mjs --run)` : text };
-}
-
 /** The failures of a run that are not already known: `now` and `before` are lists of { file, name }; `known` is a set of test files whose red is accepted (the quarantine). */
 export function newFailures(now, before, known = new Set()) {
   const key = (f) => `${f.file}::${f.name}`;
@@ -85,7 +76,7 @@ export function newFailures(now, before, known = new Set()) {
   };
 }
 
-/** A test file whose recorded seconds are over this is left to the nightly unless it is a test file the change itself touched (`--deep` runs it): the review's own rule, "a slow test is the bug". */
+/** A test file whose recorded seconds are over this is left to a full run by hand (scripts/tests-daily.mjs) unless it is a test file the change itself touched (`--deep` runs it): the review's own rule, "a slow test is the bug". */
 export const SLOW_LEFT_SECONDS = 45;
 /** Seconds the typecheck, lint and bakes take beside the tests (they run on their own cores first). */
 export const FIXED_SECONDS = 60;
@@ -123,7 +114,7 @@ export function foldTimings(before, now) {
 
 /**
  * The tests a `node --test` run skipped, read from its TAP output (the form node prints into a pipe: `ok 3 - name # SKIP reason`, and the summary line `# skipped 3`). A gate that skips did not run
- * what it is named for (review 2 Dec F-06; 16 Dec TEST-05: only the nightly turned a skip red, and the nightly did not run), so the pre-push gate reads this after every file and fails on a skip the file is not allowed.
+ * what it is named for (review 2 Dec F-06; 16 Dec TEST-05: only a full run turned a skip red, and none ran), so the pre-push gate reads this after every file and fails on a skip the file is not allowed.
  * A `todo` is not a skip (it is a test that says it is not met yet, and still runs).
  * @param {string} out  the run's stdout and stderr
  * @returns {{ count: number, names: string[] }}  `count` is the larger of the named lines and the summary's number, so a skip nested under a name the pattern misses still counts

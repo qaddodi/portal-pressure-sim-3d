@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// The local, nightly-style report of NEW failures only (13 Dec, review recs.md cause B: a night that lists 26 known reds every time is read by no one). No Actions, no browser.
-//   node scripts/new-failures.mjs            compares tests-status.json (the last full run) with the record before it (tests-record.json): what turned red, what was fixed, what is still red; exit 1 when something is new
-//   node scripts/new-failures.mjs --run      runs the whole suite first (scripts/tests-daily.mjs: every test file, up to 3 hours, never in a push thread; run it on a Mac or in one scheduled task), then the same comparison;
-//                                            tests-status.json is put back as it was afterwards unless --keep (the nightly, scripts/nightly-check.mjs, is the one that commits the record)
-//   node scripts/new-failures.mjs --since <file.json>   compare against another status file instead of the last record
-// A test file listed in tests/quarantine.json counts as known: it is shown, not reported as new. Always prints the age of the last nightly record: past two days it is an ALARM, because nobody is watching the suite.
+// The local, full-run report of NEW failures only (13 Dec, review recs.md cause B: a night that lists 26 known reds every time is read by no one). No Actions, no browser.
+//   node scripts/new-failures.mjs            compares tests-status.json (the last full run) with the version of it before: what turned red, what was fixed, what is still red; exit 1 when something is new
+//   node scripts/new-failures.mjs --run      runs the whole suite first (scripts/tests-daily.mjs: every test file, up to 3 hours, never in a push thread; run it by hand on a Mac), then the same comparison;
+//                                            tests-status.json is put back as it was afterwards unless --keep
+//   node scripts/new-failures.mjs --since <file.json>   compare against another status file instead
+// A test file listed in tests/quarantine.json counts as known: it is shown, not reported as new.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { newFailures, newestFirst, readQuarantine, recordAge } from './gate-lib.mjs';
+import { newFailures, readQuarantine } from './gate-lib.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
@@ -21,15 +21,15 @@ if (args.includes('--run')) {
   if (r.status !== 0 && r.status !== 1) { console.error('new-failures: the full run did not finish; nothing to compare'); process.exit(2); }
 }
 
-const rows = jsonOr('tests-record.json', []);
-const age = recordAge(rows, Date.now());
-console.log(`record: ${age.text}`);
-
 const now = jsonOr('tests-status.json', null);
 if (!now) { console.error('new-failures: no tests-status.json (run with --run)'); process.exit(2); }
 const sinceFile = args.includes('--since') ? args[args.indexOf('--since') + 1] : '';
-// the baseline: the record's newest row that is for another run than the status file, unless a file is named
-const before = sinceFile ? json(sinceFile) : newestFirst(rows).find((r) => r.commit !== now.commit || r.date !== now.date) ?? { failures: [] };
+// the baseline: the committed version of tests-status.json when the file on disk differs from it (a run just made it), else the version before that, unless a file is named
+const gitStatus = (...a) => { try { return JSON.parse(execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 })); } catch { return null; } };
+const logged = (() => { try { return execFileSync('git', ['log', '--format=%H', '-n', '2', '--', 'tests-status.json'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean); } catch { return []; } })();
+const atHead = gitStatus('show', 'HEAD:tests-status.json');
+const same = atHead && atHead.commit === now.commit && atHead.date === now.date;
+const before = sinceFile ? json(sinceFile) : (same ? (logged[1] && gitStatus('show', `${logged[1]}:tests-status.json`)) : atHead) ?? { failures: [] };
 const q = readQuarantine(jsonOr('tests/quarantine.json', {}), new Date().toISOString().slice(0, 10), () => true).active;
 const known = new Set(q.keys());
 const d = newFailures(now.failures ?? [], before.failures ?? [], known);

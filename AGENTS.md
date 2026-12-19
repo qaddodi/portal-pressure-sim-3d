@@ -59,12 +59,12 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
   `npm run typecheck`, `npm run lint` and `npm test` are node only.
 - **`npm run pre-push` is the blocking gate** (`scripts/pre-push.mjs`, aims for under 5 minutes, always ends, prints progress every 15 s): never `--no-verify`. It judges the push against `origin/claude/project-thread-ge1swr`
   (fetched if missing; it stops with a message rather than fall back to `main`). It runs the typecheck (0 errors), the lint, the tests that import what you changed (`scripts/pre-push-select.mjs`),
-  the sweeps for what the change can affect (`tests/area-sweeps.json`) and every fast tree-wide test (`scripts/global-checks.mjs`; the slow ones in `tests/global-slow.json` are left to the nightly).
+  the sweeps for what the change can affect (`tests/area-sweeps.json`) and every fast tree-wide test (`scripts/global-checks.mjs`; the slow ones in `tests/global-slow.json` run with `--deep`).
   The tests that read the baked chart data run only when that data is current (the shared cache `/mnt/project-files/bake-cache/`, `scripts/bake-cache.mjs`, restores it; `--bake` bakes the rest, about 8 minutes cold);
-  otherwise (more than 6 decks stale: other threads' wording) they are named as NOT RUN and the run says PARTIAL, so say that in your report; `node scripts/bake-cache.mjs refresh` bakes the tip once for every thread (the nightly does it too). A red that is not yours and cannot be fixed now goes in `tests/quarantine.json` with an owner, a reason and an expiry within 14 days:
+  otherwise (more than 6 decks stale: other threads' wording) they are named as NOT RUN and the run says PARTIAL, so say that in your report; `node scripts/bake-cache.mjs refresh` bakes the tip once for every thread. A red that is not yours and cannot be fixed now goes in `tests/quarantine.json` with an owner, a reason and an expiry within 14 days:
   the gate still runs it, prints it, and does not fail on it; an expired entry is an ordinary test again. Never quarantine what your own change broke. `npm run hooks` installs the gate as the git hook.
   A test over 30 s is named: fix that test (build once, share the scene, lay in the baked plan). `npm run test:time tests/x.test.ts` records a file's seconds in `tests/timings.json`.
-  `npm run new-failures` (`scripts/new-failures.mjs`) lists only the failures that are new since the last full run, and says when the last nightly record is over two days old.
+  `npm run new-failures` (`scripts/new-failures.mjs`) lists only the failures that are new since the last full run by hand (`scripts/tests-daily.mjs`).
 - **From code to his phone is fast** (owner, 23 Nov). Push as soon as the gate is green, then run `node scripts/preview-live.mjs`: it polls `/preview/build-info.txt` until it names your commit
   (or a later one that contains it), up to 5 minutes. Say "live" only when it prints `live: <commit>`; on `NOT LIVE` report that and what the preview serves.
   A host that cannot reach `qaddodi.github.io` cannot say "live": say "pushed, not yet seen". Never run `npm run build` in a thread: the bakes are the deploy's job.
@@ -99,19 +99,13 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
   (read assembled shader text through `tests/shader-text.ts`, check behaviour, add a lint rule, ease the node). A raise the owner has decided is one commit with the trailer
   `Allowance-Raise: <file> <who decided, why>`. An entry that no longer applies is harmless and does not fail a test: delete it when you are in the file anyway.
 - **No test needs another repository.** A test reads this repo and nothing beside it (`tests/no-2d-checkout.test.ts`). A skip is a recorded event: `scripts/tests-daily.mjs` writes `skipped`
-  and the names into `tests-status.json`; a skip that `tests/may-skip.json` does not allow turns the night red. `npm ci` is all a machine needs.
-- **The full suite never runs on Actions or in a push thread.** `scripts/tests-daily.mjs` (every test file, up to 3 hours) is run by the nightly, or by hand on a Mac
-  (`node scripts/tests-daily.mjs --push` commits the status file). Its count should read 0 before anything merges to main.
-- **The nightly** (`npm run nightly`, `scripts/nightly-check.mjs`) is run by ONE scheduled cloud task, never in a push thread, never on Actions, never with a browser.
-  The task is named "Nightly node-only release check" (2:37 AM Eastern, a new thread each night in THIS project: a scheduled task made in an earlier project stopped firing on 9 Dec, its next-run time stuck in the past,
-  and every night after it was missing; 16 Dec). Its sign of life is the newest row of `tests-record.json` (`npm run new-failures` and the pre-push gate print its age and warn past 2 days): a thread that sees a record
-  over 2 days old tells the coordinator, it does not wait. A whole night is 2 to 3.5 hours and a session's machine is reclaimed when the session goes idle, so the task starts it detached (`setsid nohup`) and keeps polling until it ends (16 Dec: a run left in the background died). The record's push (`tests-record.json`, `tests-status.json`) is in the `paths-ignore` of `pages.yml` and `bake.yml`, so a night starts no deploy.
-  It runs the four core checks across every talk (`tests/card-box-sequences.test.ts`, `tests/key-fits-card.test.ts`, `tests/catheter-ring-turns.test.ts`, `tests/core-asks-nothing.test.ts`;
-  the walk is `tests/core-walk.ts`), then the whole suite (files that judge a wall-clock budget, listed in `tests/serial-lane.json`, run alone). It commits GREEN or RED to `tests-record.json`
-  and `docs/nightly-record.md` and pushes that record to the integration branch (`scripts/nightly-push.mjs`). A red night is one thread.
-  `node scripts/nightly-check.mjs --core-only` (about 30 s) runs the four checks now. A new rule from a finding goes into these walks across every slide of every talk before the one case is fixed.
+  and the names into `tests-status.json`; a skip that `tests/may-skip.json` does not allow turns a full run red. `npm ci` is all a machine needs.
+- **There is no nightly run (owner, 19 Dec: "Forget about nightly runs").** The scheduled task is off, no record file is kept and no agent waits on one. The blocking `npm run pre-push` gate above is the only check a push or a release answers to.
+  The full suite never runs on Actions or in a push thread: `scripts/tests-daily.mjs` (every test file, up to 3 hours; `node scripts/tests-daily.mjs --push` commits `tests-status.json`) is for a Mac, by hand, when the owner asks.
+  The four core checks (`tests/card-box-sequences.test.ts`, `tests/key-fits-card.test.ts`, `tests/catheter-ring-turns.test.ts`, `tests/core-asks-nothing.test.ts`; the walk is `tests/core-walk.ts`) are ordinary tests the pre-push gate selects like any other.
+  A new rule from a finding goes into these walks across every slide of every talk before the one case is fixed.
 - **The build checks itself** (`scripts/build.mjs`): typecheck and lint, the result in the build log and `dist/build-info.txt`. A branch preview still ships; on `main` a failed typecheck,
-  lint or skin/weld bake fails the build, and so does a record that does not show the four core checks passed and the full suite at 0 failing with no unexpected skip (`scripts/release-gate.mjs`).
+  lint or skin/weld bake fails the build, and so does a commit that never went through the integration branch (`scripts/release-gate.mjs`: HEAD is on `claude/project-thread-ge1swr`, or its files are those of a commit that was, a fast-forward or a squash), because every push there passed the pre-push gate. No test record is read.
   The preview pill is orange with the commit, or green when a newer build is out, and nothing else (`src/ui/shell/build-pill.ts`).
 
 ## Preview

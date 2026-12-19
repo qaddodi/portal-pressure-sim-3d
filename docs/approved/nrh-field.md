@@ -12,10 +12,11 @@ Approved by Mohammad on 18 Dec ("Agree with all your recommendations", card 5 "A
 - A new lobule camera: about 2.5 lobules across on a laptop or iPad, a phone's room as high as wide. The shot carries `field: 1` (`camera/shots.ts`); the rig blends it with the move (`fieldOf`), so the dive's focus, blur and body fades read the share the picture has reached (`parts/dive.ts` `restNow`).
 - At the frame the neighbours are sharp and whole to every edge (no drain, no wash, no flattening, no cleared home tracts); the lobule in focus goes into the lattice (`lobuleStays`). The tile is painted at twice the quiet one's radius, not blurred, in its own worker, and comes in by an ease; the quiet tile stands until it lands.
 - H&E, Reticulin and Trichrome switch with the camera and the geometry locked (the sharp tile crossfades by the stain's own amount, as the quiet one does). Under Reticulin the lattice is the black silver, crowded between nodules.
-- With septa (`su` over 0) the same frame draws 2D's tile with its bridging septa, sharp: NRH and cirrhosis side by side under the same stain.
+- With septa (`su` over 0) the same nodules stand and the band between them turns to scar (`paintNrhField`, `septa` 0..1): dark compressed plates for NRH, collagen for cirrhosis (19 Dec, picked on the card "same nodules, scar grows"; 2D's septa tile is no longer used on this frame).
+- Switching NRH and Cirrhosis is one morph (`FIELD_MORPH_MS`, `field.ts`): the old tile stays, the new one comes in per pixel, the scar growing out from the shut tracts along the band (or receding to them). A state that lands while a morph runs only moves its end.
 - Fixed seed: the same picture every time. One tile, repeated: no per-frame cost beyond the existing field draw.
 
 ## Not decided here
 - Which slides and patients use `lobule:field` (the decks, the engine's `nrh` patients): the deck threads.
 - Device frame times of the field frame: not measured (`?perf`).
-- Painter (18 Dec): nodule reach 0.62 R around even tracts; broken reticulin arcs mark each nodule margin (no lobule hexagon border); collagen sits at tracts only.
+- Painter (19 Dec): Voronoi nodules round the open tracts, drifted up to 0.3 R, with a band `BAND_W` R between; one geometry at every `septa`.

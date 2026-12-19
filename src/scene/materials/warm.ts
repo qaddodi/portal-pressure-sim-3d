@@ -12,7 +12,9 @@ import {
 } from 'three';
 import type { BufferGeometry, Camera, CompressedTextureMipmap, Material, Object3D, ShaderMaterial, Texture } from 'three';
 import type { MipLevel } from '../lobule/mip-chain.ts';
-import { organMapMaterial } from '../organ-veil/organ-map.ts';
+import { organMapMaterial, organMapTargets } from '../organ-veil/organ-map.ts';
+import { ORGAN_VEIL } from '../organ-veil/config.ts';
+import { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER } from '../compositor.ts';
 
 /** Puts a material in one blend state: `transparent` (draw order) and the factors that go with it. The program does not change. */
 export function setBlendState<T extends Material>(m: T, on: boolean): T {
@@ -240,10 +242,13 @@ export class GeometryUploader {
   /** Adds the not-yet-drawn geometries under `root` to the queue. */
   add(root: Object3D, every = false): void { this.queue.push(...(every ? allGeometries(root, this.done) : hiddenGeometries(root, this.done))); }
   get pending(): number { return this.queue.length; }
+  /** The geometry the last step sent, in words for ?perf's slow background steps ("26 ms" named no geometry). */
+  what = '';
   /** Uploads one geometry; true while more are queued. */
   step(): boolean {
     const g = this.queue.shift();
     if (!g) return false;
+    this.what = `${g.name || g.type}, ${g.getAttribute('position')?.count ?? 0} vertices, ${Object.keys(g.attributes).length} attributes`;
     this.mesh.geometry = g;
     const prev = this.gl.getRenderTarget();
     // (the buffers go to the card in the render call's own update pass, whatever is drawn. With the draw range empty
@@ -267,22 +272,46 @@ export class GeometryUploader {
 // combination once, with its own material and three of its vertices, into a 1 x 1 target made like the figure's (samples, depth, stencil), one per idle slice: the pipeline is built
 // there, and the mesh's first real frame finds it. Nothing is drawn on screen; the 1 x 1 target is thrown away.
 
+/** The warmers for the organ map's two target kinds (half size, no samples, a depth texture; a byte target with a plain white material): the figure's own warm draws are into the post target's kind,
+ *  so the first map of a view (iPhone ?perf at 02f5defe frame #2526: 2 targets and 24 first draws, 73 ms) built these pipelines in its own frame. None when the veil is off. */
+export function organMapWarmers(gl: UploadRenderer, camera: Camera, roots: readonly Object3D[]): PipelineWarmer[] {
+  if (!ORGAN_VEIL.on) return [];
+  const t = organMapTargets(1, 1);
+  const out = [new PipelineWarmer(gl, camera, t.map, ORGAN_MAP_LAYER, { every: true }), new PipelineWarmer(gl, camera, t.back, ORGAN_BACK_LAYER, { every: true, material: organMapMaterial })];
+  for (const w of out) for (const r of roots) w.add(r);
+  return out;
+}
+const sources = new Map<string, string>();
+/** A shader material's two sources as one short key: the organs' toon materials share a name and defines and each is its own program (three keys programs on the source text). */
+function sourceKey(vs?: string, fs?: string): string {
+  if (!vs && !fs) return '';
+  const text = (vs ?? '') + '\u0000' + (fs ?? '');
+  let k = sources.get(text);
+  if (k === undefined) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    k = `${text.length}:${(h >>> 0).toString(36)}`; sources.set(text, k);
+  }
+  return k;
+}
 /** What a mesh's draw pipeline is keyed on, as far as three shows it: the program (material kind, name, defines), the draw state and the vertex layout. */
-export function pipelineKey(m: Mesh): string {
-  const x = m.material as Material & { defines?: Record<string, unknown>; vertexColors?: boolean }, g = m.geometry;
+export function pipelineKey(m: Mesh, material: Material = m.material as Material): string {
+  const x = material as Material & { defines?: Record<string, unknown>; vertexColors?: boolean; vertexShader?: string; fragmentShader?: string }, g = m.geometry;
   const attrs = Object.keys(g.attributes).sort().map((k) => `${k}${(g.attributes[k] as { itemSize: number }).itemSize}`).join(',');
-  return [x.type, x.name, JSON.stringify(x.defines ?? {}), x.vertexColors, x.blending, x.blendSrc, x.blendDst, x.blendEquation, x.transparent, x.premultipliedAlpha,
+  return [x.type, x.name, sourceKey(x.vertexShader, x.fragmentShader), JSON.stringify(x.defines ?? {}),
+    x.vertexColors, x.blending, x.blendSrc, x.blendDst, x.blendEquation, x.transparent, x.premultipliedAlpha,
     x.depthTest, x.depthWrite, x.depthFunc, x.colorWrite, x.stencilWrite, x.stencilFunc, x.stencilZPass, x.stencilFail, x.stencilZFail, x.stencilWriteMask, x.side,
     attrs, g.index ? 'indexed' : 'arrays'].join('|');
 }
 /** The meshes of `root` no frame has drawn (under a hidden object), one per pipeline key not seen yet; instanced, skinned and morphing meshes are left out (a stand-in would key another program). */
-export function hiddenPipelines(root: Object3D, seen: Set<string> = new Set(), layer: number | null = null): Mesh[] {
+export function hiddenPipelines(root: Object3D, seen: Set<string> = new Set(), layer: number | null = null, via: { every?: boolean; material?: Material } = {}): Mesh[] {
   const out: Mesh[] = [];
   const walk = (o: Object3D, shown: boolean): void => {
     const here = shown && o.visible, m = o as Mesh & { isInstancedMesh?: boolean; isSkinnedMesh?: boolean };
-    if (m.isMesh && !here && (layer === null || m.layers.isEnabled(layer)) && m.geometry?.getAttribute('position') && !Array.isArray(m.material) && m.material && !m.isInstancedMesh && !m.isSkinnedMesh
+    if (m.isMesh && (!here || via.every)
+      && (layer === null || m.layers.isEnabled(layer)) && m.geometry?.getAttribute('position') && !Array.isArray(m.material) && m.material && !m.isInstancedMesh && !m.isSkinnedMesh
       && !Object.keys(m.geometry.morphAttributes ?? {}).length) {
-      const k = pipelineKey(m);
+      const k = pipelineKey(m, via.material);
       if (!seen.has(k)) { seen.add(k); out.push(m); }
     }
     for (const c of o.children) walk(c, here);
@@ -300,12 +329,14 @@ export class PipelineWarmer {
   private readonly target: unknown;
   /** `layer`: only the meshes on this camera layer (a glow mask pass's own meshes, drawn into a target of the mask's kind); null: every hidden mesh. */
   private readonly layer: number | null;
-  constructor(gl: UploadRenderer, camera: Camera, target: unknown, layer: number | null = null) {
-    this.gl = gl; this.camera = camera; this.target = target; this.layer = layer;
+  /** `via.every`: the shown meshes too (a target of a kind no frame has drawn them into); `via.material`: every mesh drawn with this one material, as a pass that overrides it does. */
+  private readonly via: { every?: boolean; material?: Material };
+  constructor(gl: UploadRenderer, camera: Camera, target: unknown, layer: number | null = null, via: { every?: boolean; material?: Material } = {}) {
+    this.gl = gl; this.camera = camera; this.target = target; this.layer = layer; this.via = via;
     this.proxy.frustumCulled = false; this.proxy.layers.enableAll();
     this.scene.add(this.proxy);
   }
-  add(root: Object3D): void { this.queue.push(...hiddenPipelines(root, this.seen, this.layer)); }
+  add(root: Object3D): void { this.queue.push(...hiddenPipelines(root, this.seen, this.layer, this.via)); }
   get pending(): number { return this.queue.length; }
   /** What the last step drew, in words for ?perf's slow background steps ("ShaderMaterial vessel toon, PV_TRUNK, 4 attributes"): a step of 145 ms at 2bf4d9eb said only the slot. */
   what = '';
@@ -316,7 +347,7 @@ export class PipelineWarmer {
     const x = m.material as Material;
     this.what = `${x.type}${x.name ? ' ' + x.name : ''}${m.name ? ', ' + m.name : ''}, ${Object.keys(m.geometry.attributes).length} attributes`;
     const g = m.geometry, p = this.proxy, range = g.drawRange.count, start = g.drawRange.start;
-    p.geometry = g; p.material = m.material; p.renderOrder = m.renderOrder;
+    p.geometry = g; p.material = this.via.material ?? m.material; p.renderOrder = m.renderOrder;
     // (three vertices: a draw the driver must build the pipeline for, and no vertex work to speak of)
     g.drawRange.start = 0; g.drawRange.count = 3;
     const prev = this.gl.getRenderTarget();
@@ -325,7 +356,11 @@ export class PipelineWarmer {
     return this.queue.length > 0;
   }
   /** Lets go of the queue and the 1 x 1 target (the meshes' own geometries and materials stay theirs). */
-  dispose(): void { this.queue = []; this.scene.remove(this.proxy); (this.target as { dispose?: () => void } | null)?.dispose?.(); }
+  dispose(): void {
+    this.queue = []; this.scene.remove(this.proxy);
+    const t = this.target as { dispose?: () => void; depthTexture?: { dispose(): void } | null } | null;
+    t?.depthTexture?.dispose(); t?.dispose?.();
+  }
 }
 
 // ---- the textures' first upload ----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -627,6 +662,11 @@ export function stepUpload(up: { step(maxBytes?: number): boolean; sentBytes?: n
   }
   return true;
 }
+
+/** The share of a picture the person is waiting for (a tapped stain, the figure at rest): no byte share, a longer slice of page time. The gaps after the frames that sent judge the GPU's rate for
+ *  figure frames that are moving; here nothing else moves, and the pictures' 4.4 s from ready to fade at iPhone ?perf 229357a9 (Reticulin) was that share held at its floor. */
+export const RUSH_FRAME_MS = 14;
+export const rushPace: Pick<UploadPace, 'left' | 'spend' | 'rest'> = { left: Number.MAX_SAFE_INTEGER, spend: () => undefined, rest: () => undefined };
 
 // ---- a picture held as bytes, and its texture -----------------------------------------------------------------------------------------------------------------------------------------
 // A picture held as BYTES and the texture it goes to the GPU in. Every picture a worker paints for the page comes as bytes (lobule/mip-chain.ts PicturePixels: its rows in the GPU's order,
