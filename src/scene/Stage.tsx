@@ -80,10 +80,11 @@ export function wireScene(): void {
   wired = true;
   cel.bindData(vesselData.texture);
   unwire.push(clock.on('engine', (f) => {
-    if (vesselData.update(latest.frame, latest.version, f.time)) { if (vesselData.fresh) cel.dataChanged(); clock.invalidate('vessel-data'); }
+    if (vesselData.update(latest.frame, latest.version, clock.motionAt(f.time))) { if (vesselData.fresh) cel.dataChanged(); clock.invalidate('vessel-data'); }
     if (vesselData.easing) clock.invalidate('patient-glide');
   }, 0, { name: 'vessel data' }));
-  unwire.push(clock.on('tween', (f) => frames.run(f.time), 0, { name: 'gestures' }));
+  // (the glides run on the one stall rule's time line, so a stalled frame pauses them where they stood: 19 Dec review A-1)
+  unwire.push(clock.on('tween', (f) => frames.run(clock.motionAt(f.time)), 0, { name: 'gestures' }));
   unwire.push(clock.on('camera', (f) => {
     const moved = cel.update(f.time, f.motionDt);
     // (what the scene's update went to, by system: a slow frame in ?perf names it, "camera: scene lens")
@@ -484,7 +485,7 @@ function SceneBridge() {
         openContextMenu(x, y, !!touch, { sel, open: () => tapSelect(hit, { picked: cel.highlight.picked, pick: (id) => sceneApi.pick(id), body: true }, false) });
       },
     }, {
-      now: () => clock.now(),
+      now: () => clock.now(), motionNow: () => clock.motionAt(),
       ask: frames.ask, cancel: frames.cancel,
       // (the controller keeps numeric handles, as its tests do; the clock's own handles are opaque, so they are kept here by number)
       timer: (fn, ms) => { const n = ++gestureTimerN; gestureTimers.set(n, clock.after(() => { gestureTimers.delete(n); fn(); }, ms)); return n; },

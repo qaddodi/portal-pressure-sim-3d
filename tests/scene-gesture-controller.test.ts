@@ -15,7 +15,7 @@ class Target {
   count() { let n = 0; for (const s of this.l.values()) n += s.size; return n; }
 }
 
-function rig(over: Partial<GestureHost> = {}, locked = false) {
+function rig(over: Partial<GestureHost> = {}, locked = false, envOver: Partial<GestureEnv> = {}) {
   let t = 1000, id = 0, hand: View = { k: 1, x: 0, y: 0 }, orbit = 0, picked: string | null = null;
   const asks = new Map<number, (n: number) => void>(), timers = new Map<number, { at: number; fn: () => void }>();
   const taps: [number, number][] = [];
@@ -29,6 +29,7 @@ function rig(over: Partial<GestureHost> = {}, locked = false) {
     reduceMotion: () => false,
     viewport: () => ({ w: 800, h: 600 }),
     locked: () => locked,
+    ...envOver,
   };
   const fitRect = { x0: 100, y0: 50, x1: 700, y1: 550 };
   const host: GestureHost = {
@@ -48,9 +49,11 @@ function rig(over: Partial<GestureHost> = {}, locked = false) {
   const el = new Target(), win = new Target();
   const g = createGestures(el, host, env, win);
   const frame = (ms = 16) => { t += ms; const q = [...asks]; asks.clear(); for (const [, cb] of q) cb(t); for (const [i, x] of [...timers]) if (x.at <= t) { timers.delete(i); x.fn(); } };
+  // (a frame whose glides get motion time `m`, as Stage runs the queue on clock.motionAt)
+  const frameAt = (ms: number, m: number) => { t += ms; const q = [...asks]; asks.clear(); for (const [, cb] of q) cb(m); };
   const run = (ms: number) => { for (let e = t + ms; t < e;) frame(); };
   const ptr = (type: string, pointerId: number, x: number, y: number, extra: object = {}) => { const e = { type, pointerId, pointerType: 'mouse', isPrimary: pointerId === 1, clientX: x, clientY: y, ...extra }; win.emit(type, e); el.emit(type, e); };
-  return { g, el, win, host, env, frame, run, ptr, taps, log, get hand() { return hand; }, get orbit() { return orbit; }, get asks() { return asks.size; }, get timers() { return timers.size; }, get picked() { return picked; }, advance: (ms: number) => { t += ms; } };
+  return { g, el, win, host, env, frame, frameAt, run, ptr, taps, log, get hand() { return hand; }, get orbit() { return orbit; }, get asks() { return asks.size; }, get timers() { return timers.size; }, get picked() { return picked; }, advance: (ms: number) => { t += ms; } };
 }
 
 test('a mouse drag turns the figure with the hand (dragToOrbit), inside ±25°', () => {
@@ -187,6 +190,21 @@ test('refit glides the hand home, and a button or new shot (handsOff) stops ever
   r.run(2000);
   assert.deepEqual({ ...r.hand }, { k: 1, x: 0, y: 0 });
   assert.equal(r.g.active, false);
+});
+
+test('a glide runs on the one stall rule\'s time line (motionNow): a stalled frame pauses it where it stood, never jumps it (19 Dec review A-1)', () => {
+  // (two runs of the same refit: one with smooth frames, one where a 400 ms stall counts 50 ms of motion; at equal motion time the views are equal)
+  const go = (stall: boolean) => {
+    let m = 0;
+    const r = rig({}, false, { motionNow: () => m });
+    r.ptr('pointerdown', 1, 350, 300); r.ptr('pointerdown', 2, 450, 300); r.ptr('pointermove', 2, 600, 300);
+    r.ptr('pointerup', 2, 600, 300); r.ptr('pointerup', 1, 350, 300); r.g.handsOff();
+    r.g.refit();
+    const step = (page: number, motion: number) => { m += motion; r.frameAt(page, m); };
+    step(16, 16); step(stall ? 400 : 50, 50); step(16, 16);
+    return { ...r.hand };
+  };
+  assert.deepEqual(go(true), go(false), 'the stalled frame moved the glide only by its motion time');
 });
 
 test('touches that start at the screen edge belong to the system and are ignored', () => {

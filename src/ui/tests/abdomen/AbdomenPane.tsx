@@ -138,7 +138,7 @@ export function AbdomenPane({ square, noteAside = false, tight = false, side = f
     if (reduce || tab === 'fluid' || Math.abs(k.goal - k.shown) < 0.01) { k.shown = goal; draw(); return; }
     const h = clock.hold('ab-dial', DOM);
     const off = clock.on('tween', (f) => {
-      k.shown += (k.goal - k.shown) * (1 - Math.exp(-Math.min(0.1, f.dt / 1000) / 0.09));
+      k.shown += (k.goal - k.shown) * (1 - Math.exp(-f.motionDt / 1000 / 0.09));
       if (Math.abs(k.goal - k.shown) < 0.02) k.shown = k.goal;
       draw();
       if (k.shown === k.goal) { off(); h.release(); }

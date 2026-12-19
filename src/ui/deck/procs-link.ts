@@ -324,9 +324,9 @@ export function linkProcs(): () => void {
   function probe(): void {
     const r3 = route3d('hvpg');
     if (!r3) return;
-    const r = r3.route, push = (1.6 * 0.9 * (r3.lumen(r.free) * UNITS_PER_SCENE)) / (r.free - r.start || 1), t0 = clock.now();
+    const r = r3.route, push = (1.6 * 0.9 * (r3.lumen(r.free) * UNITS_PER_SCENE)) / (r.free - r.start || 1), t0 = clock.motionAt();
     probeHold = clock.hold('probe'); probeOff = clock.on('tween', () => {
-      const k = Math.min(1, (clock.now() - t0) / PROBE_MS), u = OSTIUM_U + Math.sin(k * 3 * Math.PI) ** 2 * push;
+      const k = Math.min(1, (clock.motionAt() - t0) / PROBE_MS), u = OSTIUM_U + Math.sin(k * 3 * Math.PI) ** 2 * push;
       sceneApi.setCatheter({ advance: u, balloon: 0 });
       if (k >= 1) stopProbe();
     }, 0, { name: 'procs-link' });

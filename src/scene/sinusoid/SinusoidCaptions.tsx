@@ -10,7 +10,7 @@ import { Vector3 } from 'three';
 import '../labels/labels.css';
 import '../circuit/captions.css';
 import './names.css';
-import { clock, DOM } from '../../clock/frame.ts';
+import { clock, DOM, MOTION_HITCH_MS } from '../../clock/frame.ts';
 import { readModel } from '../lobule/read-model.ts';
 import { useLookId } from '../../looks/use-look.ts';
 import { figureTopNow } from '../../ui/layout/figure-top.ts';
@@ -252,7 +252,7 @@ export function SinusoidCaptions() {
     const walls = () => wallsOf(useUi.getState().boxes).map((r) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }));
 
     const tick = () => {
-      const now = clock.now(), dt = last < 0 ? 16 : Math.min(clock.hitchCap(100), now - last);
+      const now = clock.now(), dt = last < 0 ? 16 : Math.min(clock.hitchCap(MOTION_HITCH_MS), now - last);
       last = now;
       const on = namesOn(cel.view, cel.sinus.group.visible, cel.diveHeld);
       // (the corners keep their last real read while the names are off: a name still fading out is never carried by a collapsed quad, the Lobule's rule)

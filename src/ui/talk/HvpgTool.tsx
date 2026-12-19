@@ -6,6 +6,7 @@
 // The trace is recorded as the clock passes (trace-tape, in the copied monitor): a jump writes the finished tape at once, a step writes it as time runs. Pure parts: stepsOf, targetOf.
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { clock, DOM } from '../../clock/frame.ts';
+import { smoothstep } from '../../shared/motion.ts';
 import { latest } from '../../engine/index.ts';
 import { Monitor, type MonSource } from '../tests/ir/Monitor.tsx';
 import { ChartEnv } from '../charts/Chart.tsx';
@@ -47,10 +48,10 @@ export function HvpgTool({ fp, cath, catheter, forward, rewedge = false }: { fp:
   useEffect(() => {
     const c = L.current, from = c.lv;
     if (!lv || !from || REDUCED() || (from.fhvp === lv.fhvp && from.whvp === lv.whvp)) { c.lv = lv; c.easing = false; setLvN((x) => x + 1); return; }
-    const t0 = clock.now(), hold = clock.hold('hvpg-tool-levels', DOM);
+    const t0 = clock.motionAt(), hold = clock.hold('hvpg-tool-levels', DOM);
     c.easing = true;
     const off = clock.on('tween', () => {
-      const k = Math.min(1, (clock.now() - t0) / LEVEL_EASE_MS), e = k * k * (3 - 2 * k);
+      const k = Math.min(1, (clock.motionAt() - t0) / LEVEL_EASE_MS), e = smoothstep(k);
       const fhvp = from.fhvp + (lv.fhvp - from.fhvp) * e, whvp = from.whvp + (lv.whvp - from.whvp) * e;
       c.lv = k >= 1 ? lv : { fhvp, whvp, hvpg: tenthGap(whvp, fhvp) as number };
       if (k >= 1) { c.easing = false; end(); setLvN((x) => x + 1); }
@@ -88,10 +89,9 @@ export function HvpgTool({ fp, cath, catheter, forward, rewedge = false }: { fp:
     c.to = to; c.t = from; c.at = at;
     if (!c.lv || from >= to) { c.t = to; c.running = false; setN((x) => x + 1); return; }
     c.running = true; setN((x) => x + 1);
-    let last = clock.now();
     const hold = clock.hold('hvpg-tool', DOM);
-    const off = clock.on('tween', () => {
-      const now = clock.now(), dt = Math.min(clock.hitchCap(100), now - last); last = now;
+    const off = clock.on('tween', (f) => {
+      const dt = f.motionDt;
       // (with the catheter on the figure the card reads the figure's own time (scene-link.ts, the one hvpg-clock script), so the trace steps in the frame the balloon fills; with none, its own)
       c.t = Math.min(c.to, c.follow && cathScript.on ? Math.max(c.t, cathScript.t) : c.t + dt);
       if (c.t >= c.to) { c.running = false; setN((x) => x + 1); c.off?.(); c.off = null; }

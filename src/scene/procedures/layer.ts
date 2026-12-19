@@ -31,7 +31,7 @@ import { TRACT_EDGE, TRACT_RELEASE_MS, TRACT_STENT_MM, tractDiameter, tractEdgeO
 import './instrument-specs.ts';   // (registers EVL, tamponade, DIPS, DSRS and paracentesis in the procedure table)
 import { CATH_END } from './copied/cath-arrival.js';
 import { type StepClock, makeStepClock, aim as aimClock, stepClock, landed } from './step-clock.ts';
-import { clock } from '../../clock/frame.ts';
+import { clock, MOTION_HITCH_MS } from '../../clock/frame.ts';
 /** Every procedure in the table, for the catheters made ahead (prepareJobs). */
 const PREPARED_KINDS: readonly string[] = [PROCS, MEASURES, GRAFTS, ENDO, PLUGS].flatMap((t) => Object.keys(t as object));
 
@@ -462,16 +462,17 @@ export class ProcedureLayer {
    *  lets it run (debug/snapshot/host-lib.ts asleep); HVPG 3 "FHVP recorded with the tip free" waited 2 x 400 ms on it, his 12 Dec 9d9eba9a run. */
   get loopOnly(): boolean { return this.ringOnly; }
   private ringOnly = false;
-  update(now: number): boolean {
-    const moving = this.advance(now);
+  /** `motionDt`: the frame's motion (the one stall rule); a timed run moves by it, so a stalled frame pauses the run where it stood. A hand-turned update without it reads page time. */
+  update(now: number, motionDt?: number): boolean {
+    const moving = this.advance(now, motionDt);
     this.publish();   // (what the frame left, for the page's cards: shared/procedure-state.ts)
     return moving;
   }
   /** Tell the page what is on the figure (it must not reach into the scene to ask). */
   private publish(): void { publishProcedure(this.playing, this.driven); }
-  private advance(now: number): boolean {
+  private advance(now: number, motionDt?: number): boolean {
     this.ringOnly = false;
-    const dt = this.lastTick < 0 ? 16 : Math.min(clock.hitchCap(100), now - this.lastTick); this.lastTick = now;
+    const dt = motionDt ?? (this.lastTick < 0 ? 16 : Math.min(clock.hitchCap(MOTION_HITCH_MS), now - this.lastTick)); this.lastTick = now;
     // (a vessel the device lies in was drawn at another shape: the device is laid again on it, so a shunt that curves as it fills carries its catheter and column with it)
     { const sv = liveShapeVersion(); if (sv !== this.shapeSeen) { this.shapeSeen = sv; if (this.shown?.refollow()) this.dirty = true; this.glue.sync(null); } }
     let stentMoving = this.releaseTract(dt);
@@ -517,7 +518,8 @@ export class ProcedureLayer {
     if (r) {
       // (the camera is landing on the step's shot: the run's time stands where it is, its clock moved on with the page's)
       if (now < r.pauseUntil) { r.t0 = now - (r.t - r.from) / r.speed; return true; }
-      const t = Math.min(r.to, r.from + (now - r.t0) * r.speed);
+      const t = Math.min(r.to, motionDt === undefined ? r.from + (now - r.t0) * r.speed : r.t + motionDt * r.speed);
+      r.t0 = now - (t - r.from) / r.speed;
       r.t = t;
       this.draw(r.kind, this.frameOf(r.kind, t, r.rec), t);
       r.onFrame?.(this.frame);

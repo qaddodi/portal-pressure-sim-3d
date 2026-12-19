@@ -34,7 +34,7 @@ export class VesselData {
   /** True while the drawn numbers are still travelling to the new patient's (the clock goes on asking for frames). */
   get easing(): boolean { return this.gliding; }
   /** Adopt a frame if it is newer than the one already in the texture, and step the glide. Returns whether the texture changed. */
-  update(frame: EngineFrame | null, version: number, now: number = clock.now()): boolean {
+  update(frame: EngineFrame | null, version: number, now: number = clock.motionAt()): boolean {
     this.fresh = false;
     let changed = false;
     // (a drawn diameter moved: the width is refilled from the same frame; the scene is told only when a vessel comes or goes, since its presence is the one thing that needs more than the texture)
