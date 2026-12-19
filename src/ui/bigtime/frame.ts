@@ -4,6 +4,7 @@ import type { ChartCtx } from '../charts/Chart.tsx';
 import { contrast, type Rgba } from '../charts/colour.ts';
 import { measure } from '../charts/measure.ts';
 import { pen, type Frame, type Shape } from '../charts/scene.ts';
+import { fmt } from '../charts/fmt.ts';
 import { pushSlab } from '../charts/slab.ts';
 import { M as SHELL } from '../shell/metrics.ts';
 import type { Palette } from '../charts/palette.ts';
@@ -568,7 +569,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     let x = L + 8;
     const hvAt = readOf('hvpg', inp.hvpg, at);
     // (with no crosshair the moment is the header's, whose hero already says the HVPG large: the lane names it and leaves the number to the hero, 4 Dec 2026, his "no redundant headers", W6)
-    const hv = g.s.zone && !stentAt(at) ? [{ name: HVPG.name, val: hvAt == null || cursor == null ? null : hvAt.toFixed(1).replace('-', '−'), ink: inkOf(pal, HVPG.tok) }] : [];
+    const hv = g.s.zone && !stentAt(at) ? [{ name: HVPG.name, val: hvAt == null || cursor == null ? null : fmt(hvAt, 1), ink: inkOf(pal, HVPG.tok) }] : [];
     const parts: { name: string; val: string | null; ink: Rgba }[] = [...hv, ...g.s.ms.map((m) => { const v = readOf(m.id, inp.series[m.id], at); return { name: nameAt(m, at, stent0), val: v == null ? null : m.words(v), ink: inkOf(pal, m.tok) }; })];
     // a title is one line: a part goes in only while it (name, and the reading under the crosshair) fits the card with room left for the "+N" that says how many more there are;
     // the rest is the crosshair's dots and the list (the nightly walk's phone finding: SV and SMV ran past the card)

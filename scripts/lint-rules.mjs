@@ -185,6 +185,26 @@ export const RULES = {
       return n.type === 'SwitchCase' && esc(n.test);
     },
   },
+  /** A held import never keeps a failure: `x ??= import(..).then(..)` caches a rejected promise for the session (From readings stayed dead after one failed load, 19 Dec review D-2). Use `lazyPart` (boot/lazy-part.ts). */
+  'cached-import-no-reset': {
+    applies: (p) => !vendored(p) && under(p, 'src'),
+    visit: (n) => {
+      if (n.type !== 'AssignmentExpression' || n.operator !== '??=') return false;
+      let c = unwrap(n.right);
+      while (c?.type === 'CallExpression') { const f = unwrap(c.callee); c = f?.type === 'MemberExpression' ? unwrap(f.object) : null; }
+      return c?.type === 'ImportExpression';
+    },
+  },
+  /** A number's text takes its minus from the one rounding rule (charts/fmt.ts `fmt`): `x.toFixed(1).replace('-', '−')` printed "−0.0" for a value that rounds to zero (19 Dec review D-3). */
+  'minus-after-tofixed': {
+    applies: (p) => !vendored(p) && under(p, 'src'),
+    visit: (n) => {
+      if (n.type !== 'CallExpression') return false;
+      const f = unwrap(n.callee), a0 = unwrap(n.arguments[0]);
+      if (f?.type !== 'MemberExpression' || f.computed || f.property?.name !== 'replace' || a0?.type !== 'Literal' || a0.value !== '-') return false;
+      return callName(f.object) === 'toFixed';
+    },
+  },
   /** One clock: requestAnimationFrame / cancelAnimationFrame only in src/clock/frame.ts (draw through clock.hold / clock.invalidate / Ease). */
   'raf-outside-clock': {
     applies: (p) => !vendored(p) && p !== 'src/clock/frame.ts',

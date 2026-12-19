@@ -134,8 +134,8 @@ export function applyLook(id: LookId, root: HTMLElement = document.documentEleme
   if (a.palette) root.dataset.palette = a.palette; else delete root.dataset.palette;
   root.dataset.look = id;
   root.style.colorScheme = LOOKS[id].scheme;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', LOOKS[id].bg);
+  // every tag, not the first: the page names one per colour scheme and the browser reads the one its own scheme matches (19 Dec review F-1)
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute('content', LOOKS[id].bg);
 }
 
 /** '#RRGGBB' → [r, g, b] in 0..1 (what a shader uniform takes). */

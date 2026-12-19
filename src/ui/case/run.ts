@@ -29,6 +29,8 @@ const REPLAY_MAX_MS = LAND_MS + 1500;
 /** The leg under way: where it goes, its pace (the bar's day), and its timers. */
 interface Leg { to: number; from: number; days: number; pace: Pace; endAt: number; camera: boolean; timers: TimerId[]; ticker: TimerId | null }
 let leg: Leg | null = null;
+/** Taken by every start and every end: a start whose number is no longer this one was overtaken. */
+let startSeq = 0;
 let replayOff: (() => void) | null = null;
 
 const send = (m: ToWorker) => sendEngine(m);
@@ -103,9 +105,10 @@ function land(i: number, eased: boolean): void {
 /** Start playing a model patient's case from its first stop (the patient as they came). False when it is not one, or it has fewer than two stops. */
 export async function startCase(id: string): Promise<boolean> {
   endCase();
-  if (!historyOf(id) || !(await asCase(() => openHistory(id, { as: 'quiet' })))) return false;
+  const mine = startSeq;   // (a newer start, or the case ending, while this one waited on the history or the stops: it installs nothing; 19 Dec review E-12)
+  if (!historyOf(id) || !(await asCase(() => openHistory(id, { as: 'quiet' }))) || mine !== startSeq) return false;
   const made = await caseFor(id);
-  if (!made || made.stops.length < 2) return false;
+  if (mine !== startSeq || !made || made.stops.length < 2) return false;
   const { story, stops, asc } = made;
   caseMoves.begin(id, stops, story, asc);
   arrive(0, false);
@@ -164,6 +167,7 @@ export function resumeCase(): boolean {
 
 /** Stop playing: the patient stays where the case was, as their History has them. */
 export function endCase(): void {
+  startSeq++;
   clearLeg();
   replayOff?.();
   follow(false);

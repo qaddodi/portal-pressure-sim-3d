@@ -111,11 +111,8 @@ test('the vessel geometry is the tube once (the outline is part of it, not a sec
   assert.deepEqual([...m.getAttribute('rk').array], [1, 1, 1]);
 });
 
-const parserName = '@shaderfrog/glsl-parser';
-let parse: ((s: string) => unknown) | null = null;
-try { const mod = await import(parserName); parse = (s) => mod.parser.parse(s.replace(/^#include.*$/gm, ''), { quiet: true }); } catch { /* not installed */ }
-test('the vessel vertex shader parses; there is no hull attribute and the outline is painted in the fragment stage', { skip: !parse }, () => {
-  parse!(VESSEL_VS.replace(/^\n/, ''));
+test('the vessel vertex shader parses; there is no hull attribute and the outline is painted in the fragment stage', () => {
+  parseGlsl(VESSEL_VS.replace(/^\n/, ''));
   assert.doesNotMatch(VESSEL_VS, /attribute float hull/);
   assert.doesNotMatch(shaderText(VESSEL_FS), /hullOn|vHull/);
   assert.match(shaderText(VESSEL_FS), /if \(!gl_FrontFacing\) discard/);   // (the assembled text: the inspector's branch off, DROP(n) as the discard it is)
@@ -182,6 +179,7 @@ test('widths are the 2D figure\'s: the portal trunk, an artery at half, the live
 });
 
 import { NETWORK as NET_Z, NODE_Z as NZ } from '../src/scene/vessels/network.ts';
+import { parseGlsl } from './glsl-parse.ts';
 test('at a fork the widest vessels keep their tier (the cava does not bulge toward the camera at each hepatic or renal vein: the zigzag IVC)', () => {
   // (placed: a node's depth is its placed attach point's, no tier; the cava's rise, below, still holds)
   

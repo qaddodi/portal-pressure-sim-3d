@@ -30,6 +30,7 @@ import { usePresence } from './presence.ts';
 import { useOutsidePress } from './outside.ts';
 import { CloseX, GrabBar } from './parts.tsx';
 import { focusables } from './dialog-stack.ts';
+import { escapeInField } from './layers.ts';
 import { trapStep, menuFocusTarget } from './dialog-fit.ts';
 import { menuDomId } from './kinds.ts';
 import { MENU_SKINS, headOf, type MenuId, type MenuSkin, type MenuWidth } from './menu-head.ts';
@@ -217,7 +218,7 @@ function MenuFrame(p: MenuProps & { ctl: MenuCtl }) {
   const cn = [s.base, cls, sheet && s.sheet, leaving && s.leaving, pushed && 'pushed', extraCls, 'sf-menu'].filter(Boolean).join(' ');
   const menu = (
     <div ref={ref} id={menuDomId(id)} className={cn} data-glass role="dialog" aria-modal={sheet || undefined} aria-label={label} data-kind={id} data-mode={mode} data-w={width} data-open={open}
-      inert={!open} tabIndex={-1} style={style} onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented && open && sheet) menuKey(e, e.currentTarget); }} {...data}>
+      inert={!open} tabIndex={-1} style={style} onKeyDown={(e) => { onKeyDown?.(e); if (open && escapeInField({ key: e.key, isComposing: e.nativeEvent.isComposing, defaultPrevented: e.defaultPrevented, target: e.target })) { e.preventDefault(); close(); return; } if (!e.defaultPrevented && open && sheet) menuKey(e, e.currentTarget); }} {...data}>
       {onBack ? <div className="menu-root" inert={pushed}>{rows}</div> : rows}
       {onBack && pg.shown && kept.current && <MenuPageView page={kept.current} pushed={pushed} geo={geo} leaving={leaving} onBack={onBack} onClose={close} />}
     </div>

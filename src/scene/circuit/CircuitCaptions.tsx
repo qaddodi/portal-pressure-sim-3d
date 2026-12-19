@@ -49,6 +49,7 @@ import { resSig, resText } from './res-model.ts';
 import { selectStructure } from '../../ui/action/selection.ts';
 import { CaptionGhosts, CaptionRide, SolveJob, captionsShareMs, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
 import { HandWatch } from '../labels/hand-watch.ts';
+import { onFontsArrive } from '../../shared/fonts-arrive.ts';
 
 const NODE_AT = new Map<string, number>((NODES as unknown as { id: string }[]).map((n, i) => [n.id, i]));
 /** What a leader crossing a vessel costs the solver, per line (the hepatic artery's name hung from a leader across the whole sinusoid bundle). */
@@ -323,9 +324,9 @@ export function CircuitCaptions() {
     const offPick = usePick.subscribe(() => { clock.invalidate('circuit-captions'); });
     const offShell = useShell.subscribe(() => { clock.invalidate('circuit-captions'); });
     const offUi2 = useUi.subscribe((s, p) => { if (s.boxes !== p.boxes) { clock.invalidate('circuit-captions'); } });
-    void document.fonts?.ready.then(() => { measureReset(); });
-    const measureReset = () => { gate.invalidate(); clock.invalidate('circuit-captions'); };
-    return () => { off(); offLens(); offClaims(); offCredit(); offLabels(); offPick(); offShell(); offUi(); offUi2(); offChrome(); hold?.release(); ghosts.clear(); for (const e of els.values()) { e.root.remove(); e.lead?.remove(); } };
+    const measureReset = () => { measure.reset(); gate.invalidate(); clock.invalidate('circuit-captions'); };
+    const offFonts = onFontsArrive(measureReset);   // (the words measured in a stand-in face are measured again as the face arrives, however late: 19 Dec review C-1)
+    return () => { offFonts(); off(); offLens(); offClaims(); offCredit(); offLabels(); offPick(); offShell(); offUi(); offUi2(); offChrome(); hold?.release(); ghosts.clear(); for (const e of els.values()) { e.root.remove(); e.lead?.remove(); } };
   }, []);
 
   return <div ref={layer} className="lb-layer cc-layer" aria-hidden="true" />;

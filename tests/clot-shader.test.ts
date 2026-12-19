@@ -82,15 +82,13 @@ test('no vessel changes where no clot is: the code is one uniform branch, its un
   assert.match(CLOT_FN_GLSL, /vec3 clotAt\(/);
 });
 
-const parserName = '@shaderfrog/glsl-parser';
-let parse: ((s: string) => unknown) | null = null;
-try { const mod = await import(parserName); parse = (s) => mod.parser.parse(s.replace(/^#include.*$/gm, ''), { quiet: true }); } catch { /* not installed */ }
-test('gate 6: the vessel and skin programs parse in pure JS', { skip: !parse }, () => {
+const parse = parseGlsl;
+test('gate 6: the vessel and skin programs parse in pure JS', () => {
   // (the parser keeps #define/#ifdef as plain directive lines and parses every branch, so a variant differs from the plain program by its leading #define line only: each program's text is parsed ONCE, not once per variant: 4 parses, not 15, which took 127 s of the file's 128 s)
-  parse!(VESSEL_FS.replace(/^\n/, ''));
-  parse!(VESSEL_VS.replace(/^\n/, ''));
-  parse!(SKIN_FS.replace(/^\n/, ''));
-  parse!(SKIN_VS.replace(/^\n/, ''));
+  parse(VESSEL_FS.replace(/^\n/, ''));
+  parse(VESSEL_VS.replace(/^\n/, ''));
+  parse(SKIN_FS.replace(/^\n/, ''));
+  parse(SKIN_VS.replace(/^\n/, ''));
 });
 
 import { clotRange as range4, clotPiece as piece4 } from '../src/scene/disease/clot-field.ts';
@@ -139,6 +137,7 @@ test('plan 26b: jumps ease without a pop (<= 6 % of the final area per frame, no
 
 // 25 Nov (Mohammad, Budd-Chiari: the clots read as flat slabs along one wall instead of filling the vein): full occlusion fills the lumen edge to edge with blunt ends; below CLOT_FILL_FROM the approved mural cast is bit for bit what it was.
 import { CLOT_FILL_FROM, CLOT_FILL_TO, CLOT_CAP_LEN, clotDrawnShape, clotFillK, CLOT_CONST_GLSL } from '../src/scene/disease/clot-field.ts';
+import { parseGlsl } from './glsl-parse.ts';
 test('25 Nov fill: under 0.82 the mural cast is exactly the approved one; at 1 the plug spans the lumen edge to edge with no side ink and ink on its caps; in between it is continuous and eased in (cubed)', () => {
   const old = (v: number, fc: number, p1: number, p2: number, side: number, rDev: number): { h: number; c: number } => {
     const fl = 0.3 + 0.5 * v * v * v, body = fl + (1 - fl) * Math.sqrt(Math.max(Math.sin(Math.PI * fc), 0)), lump = 1 + 0.08 * Math.sin(fc * 18.85 + p1) + 0.05 * Math.sin(fc * 43.98 + p2);

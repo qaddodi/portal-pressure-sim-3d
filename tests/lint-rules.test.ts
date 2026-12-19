@@ -20,6 +20,8 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['lower-first-letter', 'src/ui/x.tsx', 'const a = `Counted: ${t.charAt(0).toLowerCase()}${t.slice(1)}`; const b = t.slice(0, 1).toLowerCase() + t.slice(1);',
     'const a = `Counted: ${lcFirst(t)}`; const b = t.toLowerCase(); const c = t.charAt(1).toLowerCase(); const d = /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;'],
   ['escape-outside-layers', 'src/ui/x/Menu.tsx', "const key = (e) => { if (e.key === 'Escape') close(); }; function f(k) { switch (k) { case 'Escape': return 1; } }", "const off = openLayer({ id: 'menu', close }); const k = e.key === 'Enter'; const s = 'Escape';"],
+  ['cached-import-no-reset', 'src/ui/x.ts', "let l; const f = () => (l ??= import('./a.ts').then((m) => m.a));", "const part = lazyPart(() => import('./a.ts').then((m) => m.a)); let m; const g = () => (m ??= build(1));"],
+  ['minus-after-tofixed', 'src/ui/x.ts', "const t = v.toFixed(1).replace('-', '−');", "const t = fmt(v, 1); const u = s.replace('-', '−'); const w = v.toFixed(1).replace('.', ',');"],
   ['raf-outside-clock', 'src/scene/x.ts', 'requestAnimationFrame(tick);', '// requestAnimationFrame is the clock\'s\nconst s = "requestAnimationFrame"; frameFor("x");'],
   ['chained-step', 'src/scene/x.ts', 'const m = a.moving() || this.stepCava(dt);', 'const m = anyMoving(a.moving(), this.stepCava(dt)); const g = ready && this.update(dt);'],
   ['fixed-stall-cap', 'src/scene/x.ts', 'const dt = Math.min(100, now - this.last); const s = Math.min(0.1, Math.max(0, (nowMs - this.at) / 1000)); let left = Math.min(0.1, Math.max(0, dt));',

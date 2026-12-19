@@ -35,6 +35,7 @@ import { lobuleLines } from '../labels/lobule-lines.ts';
 import { PAIR_AT, pinAbove } from '../labels/pair.ts';
 import { CaptionGhosts, CaptionRide, SolveJob, captionsShareMs, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
 import { HandWatch } from '../labels/hand-watch.ts';
+import { onFontsArrive } from '../../shared/fonts-arrive.ts';
 
 interface El {
   tone: string; root: HTMLElement; name: HTMLElement; val: HTMLElement | null; lead: HTMLElement | null; ring: HTMLElement | null; ringTx: string; tx: string; text: string; valText: string; size: string
@@ -266,16 +267,16 @@ export function LobuleCaptions() {
     // (a store change only asks for a frame: everything the words depend on is in the layout signature, compared at rest. They used to force a new placement on ANY change of the shell store, which
     //  changes all the time, so the names faded out and in again and again: the flashing, 20 Nov. Only what the signature cannot see, a font or the type variables, forces one.)
     const wake = () => { clock.invalidate('lobule-captions'); };
-    const refont = () => { gate.invalidate(); clock.invalidate('lobule-captions'); };
+    const refont = () => { measure.reset(); gate.invalidate(); clock.invalidate('lobule-captions'); };
     const offShell = useShell.subscribe(wake);
     const offUi2 = useUi.subscribe((s, p) => { if (s.boxes !== p.boxes) wake(); });
     const offFoot = useFootNote.subscribe(wake);
     const offClaims = calloutClaims.subscribe(wake);
     const offChrome = chromeClaims.subscribe(wake);
     const offReads = useFigure.subscribe((s, p) => { if (s.reads !== p.reads || s.readsTone !== p.readsTone || s.lit !== p.lit) wake(); });
-    void document.fonts?.ready.then(refont);
+    const offFonts = onFontsArrive(refont);   // (each batch of fonts, however late it began: 19 Dec review C-1)
     return () => {
-      off(); offShell(); offUi(); offUi2(); offFoot(); offClaims(); offChrome(); offReads(); lobuleLines.set([]);
+      offFonts(); off(); offShell(); offUi(); offUi2(); offFoot(); offClaims(); offChrome(); offReads(); lobuleLines.set([]);
       hold?.release(); ghosts.clear(); zoneMarks.dispose(); for (const e of els.values()) { e.root.remove(); e.lead?.remove(); e.ring?.remove(); } };
   }, []);
 

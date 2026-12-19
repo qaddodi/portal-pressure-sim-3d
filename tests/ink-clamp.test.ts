@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { INK_HALF, INK_FADE_HI, INK_FADE_LO, MICRO_INK_FS, MICRO_INK_VS, MIN_LINE, inkWidth } from '../src/scene/micro3d/cel3d.ts';
+import { parseRaw } from './glsl-parse.ts';
 
 test('the twin: never more than half the radius, none as the tube goes to nothing, the whole hull from twice its width', () => {
   for (const px of [0.8, 1, 1.5, 2.5]) {
@@ -35,9 +36,7 @@ test('the ink shader applies the clamp and the fade, in the width, for every par
 });
 
 test('GLSL: the ink shaders parse (with and without the swell)', async () => {
-  const name = '@shaderfrog/glsl-parser'; let parse: ((s: string) => unknown) | null = null;
-  try { const m = await import(name); parse = (s) => m.parser.parse(s, { quiet: true }); } catch { /* not installed */ }
-  if (!parse) return;
+  const parse = parseRaw;
   const strip = (s: string) => s.replace(/^\n/, '').replace(/^#include.*$/gm, '').replace(/^#(ifdef|ifndef|endif|else|define).*$/gm, '');
   parse(strip(MICRO_INK_VS)); parse(strip(MICRO_INK_FS));
 });

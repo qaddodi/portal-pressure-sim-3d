@@ -120,7 +120,7 @@ export function leaveTalk(): void {
  *  and the figure dims to 22 % while the patient the person came with is put back and the view is fitted, then the dim lifts. Nothing snaps: the one path, so Esc and ✕ end a talk the way Finish does. */
 export function stopTalk(): void {
   if (stopping || !talkOn()) return;
-  stopping = true; cancelOpen(); startGen++; void coverDown();
+  stopping = true; cancelOpen(); const mineStop = ++startGen; void coverDown();
   void (async () => {
     try {
       const cards = [...document.querySelectorAll<HTMLElement>('.dk-card[data-card]:not([data-phase="out"])')];
@@ -132,8 +132,17 @@ export function stopTalk(): void {
       // the presenter's bar and what else floats over the talk fade with them (2D fades the cards and their glass, then chrome comes back in)
       // (the bar holds glass, so it never fades whole, or its frost goes flat: its face and parts fade by the attribute, deck-ui.css; the veil holds none)
       for (const b of document.querySelectorAll<HTMLElement>('.dk-bar')) b.setAttribute('data-leaving', '');
-      for (const b of document.querySelectorAll<HTMLElement>('.pz-veil')) b.animate?.([{ opacity: getComputedStyle(b).opacity }, { opacity: 0 }], { duration: D_SMALL, easing: EASE_IN, fill: 'forwards' });
+      const veils: (Animation | undefined)[] = [];
+      for (const b of document.querySelectorAll<HTMLElement>('.pz-veil')) {
+        // lint-ok layout-read: the veil's opacity as it stands, the fade's own start (as before)
+        veils.push(b.animate?.([{ opacity: getComputedStyle(b).opacity }, { opacity: 0 }], { duration: D_SMALL, easing: EASE_IN, fill: 'forwards' }));
+      }
       await wait(cards.length ? (reduce ? D_SMALL : OUT_DONE) + 40 : 0);
+      if (mineStop !== startGen) {   // (a talk was asked while this one faded: it is not closed under the new one, and the fade this took on is let go; 19 Dec review E-11)
+        for (const v of veils) v?.cancel();
+        for (const b of document.querySelectorAll<HTMLElement>('.dk-bar')) b.removeAttribute('data-leaving');
+        return;
+      }
       const who = {}, s = saved;
       const dim = s ? dipIn(who) : null;   // (the dim begins with the talk's end, under the chrome coming back)
       cancelOpen();

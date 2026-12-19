@@ -11,9 +11,7 @@ import { BloodMarks, KEY_CHEV_IDS, keyChevron, markGoal } from '../src/scene/blo
 import { BLOOD_DEFAULT } from '../src/scene/blood/options.ts';
 import { toOklab, fromOklab } from '../src/scene/lenses/oklab.ts';
 
-const parserName = '@shaderfrog/glsl-parser';
-let parse: ((s: string) => unknown) | null = null;
-try { const m = await import(parserName); parse = (s) => m.parser.parse(s.replace(/^#include.*$/gm, ''), { quiet: true }); } catch { /* not installed */ }
+const parse = parseGlsl;
 
 const h = await frameFor('healthy');
 const c = await frameFor('cirr-decomp');
@@ -138,8 +136,8 @@ test('a new frame recomputes the arriving lens at most every 90 ms and the loop 
   f.dispose();
 });
 
-test('the vessel shader parses as GLSL and reads the lens, the flow marks and the smoke', { skip: !parse }, () => {
-  parse!(VESSEL_FS.replace(/^\n/, ''));
+test('the vessel shader parses as GLSL and reads the lens, the flow marks and the smoke', () => {
+  parse(VESSEL_FS.replace(/^\n/, ''));
   for (const t of ['lensMix', 'dotted', 'markRev', 'smokeOn', 'reveal']) assert.match(VESSEL_FS, new RegExp(t));
 });
 
@@ -188,6 +186,7 @@ test('newLensData has the edge count x GRAD_ROWS x RGBA gradient layout (ends, a
 import { Streams } from '../src/scene/blood/streams.ts';
 import { displaySpeed, PERIOD } from '../src/scene/blood/blood.copied.js';
 import { edgeIndex as edgeIx } from '../src/scene/lenses/model.ts';
+import { parseGlsl } from './glsl-parse.ts';
 
 const squash = (t: string) => t.replace(/\/\/.*$/gm, '').replace(/\s+/g, ' ').trim();
 

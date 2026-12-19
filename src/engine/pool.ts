@@ -13,6 +13,8 @@ import type { WorkerLike } from './client.ts';
 import { clock, type TimerId } from '../clock/frame.ts';
 /** How long a request to a second engine may wait before the worker is taken for stalled and dropped. A deck's chain is seconds on a laptop; this is for a worker that never answers. */
 export const SECOND_WAIT_MS = 120000;
+/** How long a second engine that has answered everything it was asked may sit unused before its worker is ended (a worker holds its own copy of the model; up to five stayed resident for the whole session, 19 Dec review A-2). The next message starts a fresh one. */
+export const SECOND_IDLE_MS = 60000;
 
 /** Starts a simulation worker: the one `new Worker` of the engine. Throws with the reason in words the boot screen shows. */
 export function startWorker(): WorkerLike {
@@ -27,15 +29,18 @@ export class Second {
   private w: WorkerLike | null = null;
   private cb: ((m: SecondMessage) => void) | null = null;
   private timer: TimerId | undefined;
+  private rest: TimerId | undefined;
   private readonly start: () => WorkerLike;
   private readonly waitMs: number;
-  constructor(start: () => WorkerLike = startWorker, waitMs = SECOND_WAIT_MS) { this.start = start; this.waitMs = waitMs; }
+  private readonly idleMs: number;
+  constructor(start: () => WorkerLike = startWorker, waitMs = SECOND_WAIT_MS, idleMs = SECOND_IDLE_MS) { this.start = start; this.waitMs = waitMs; this.idleMs = idleMs; }
 
   /** Who hears this engine's messages, and its crash. One at a time: a newer listener replaces the older. */
   subscribe(f: (m: SecondMessage) => void): void { this.cb = f; }
 
   /** Sends one message; starts the worker first when there is none. A message that is a request (`reqId`) arms the stall timer, a message back while it runs rearms it, and `idle()` (the caller has its answer) stops it. */
   post(m: SecondMessage): void {
+    clock.cancel(this.rest); this.rest = undefined;
     try {
       if (!this.w) this.w = this.open();
       this.w.postMessage(m);
@@ -45,7 +50,7 @@ export class Second {
 
   private open(): WorkerLike {
     const w = this.start();
-    w.onmessage = (e) => { if (w !== this.w) return; if (this.timer !== undefined) this.arm(); this.cb?.(e.data as unknown as SecondMessage); };   // (a message while a request waits is progress: the wait starts again)
+    w.onmessage = (e) => { if (w !== this.w) return; if (this.timer !== undefined) this.arm(); if (this.rest !== undefined) this.letRest(); this.cb?.(e.data as unknown as SecondMessage); };   // (a message while a request waits is progress: the wait starts again)
     w.onerror = (e) => { (e as { preventDefault?: () => void } | null)?.preventDefault?.(); if (w === this.w) this.fail(`The simulation worker failed: ${String((e as { message?: string } | null)?.message || 'it could not be loaded or it stopped')}`); };
     w.onmessageerror = () => { if (w === this.w) this.fail('The simulation worker sent a message the page could not read.'); };
     w.postMessage({ type: 'init' });
@@ -57,7 +62,7 @@ export class Second {
 
   /** The worker is gone: end it, tell the listener once, and let the next message start a new one. */
   fail(message: string): void {
-    this.idle();
+    clock.cancel(this.timer); this.timer = undefined; clock.cancel(this.rest); this.rest = undefined;
     const w = this.w; this.w = null;
     if (!w) return;
     w.onmessage = w.onerror = w.onmessageerror = null;
@@ -66,11 +71,17 @@ export class Second {
   }
 
   /** A request that has been answered: nothing is waiting, so the stall timer stops. */
-  idle(): void { clock.cancel(this.timer); this.timer = undefined; }
+  idle(): void {
+    clock.cancel(this.timer); this.timer = undefined;
+    // (and after idleMs with no new message the worker itself is let go, silently: nothing waits on it)
+    if (this.w) this.letRest(); else { clock.cancel(this.rest); this.rest = undefined; }
+  }
+  /** (the idle time starts over: a worker that still talks, a second request of the same pool still running, is not idle) */
+  private letRest(): void { clock.cancel(this.rest); this.rest = clock.afterReal(() => { this.rest = undefined; this.dispose(); }, this.idleMs); }
 
   /** Ends the worker for good (a deck's states are no longer wanted). The listener is not told. */
   dispose(): void {
-    this.idle();
+    clock.cancel(this.timer); this.timer = undefined; clock.cancel(this.rest); this.rest = undefined;
     const w = this.w; this.w = null;
     if (w) { w.onmessage = w.onerror = w.onmessageerror = null; try { w.terminate?.(); } catch { /* already gone */ } }
   }

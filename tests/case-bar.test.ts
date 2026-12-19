@@ -244,3 +244,24 @@ test('the played rail never reaches left of the rail\'s start: it is the span\'s
     assert.equal(x / 100, k, 'the rail ends where the playhead stands');
   }
 });
+
+test('a case start that was overtaken by the case ending installs nothing (19 Dec review E-12)', async () => {
+  const { bootEngine } = await import('../src/engine/boot.ts');
+  const { startCase, endCase } = await import('../src/ui/case/run.ts');
+  const { useCase } = await import('../src/ui/case/store.ts');
+  const worker = {
+    onmessage: null as ((e: { data: unknown }) => void) | null,
+    postMessage(msg: unknown) {
+      const m = msg as { type: string; reqId: number };
+      const reply = (x: object) => setTimeout(() => worker.onmessage?.({ data: { reqId: m.reqId, ...x } }), 0);
+      if (m.type === 'preset') reply({ type: 'presetLoaded', params: {} });
+      else if (m.type === 'healthyProfile') reply({ type: 'healthy', P: [], Q: [], metrics: {} });
+    },
+  };
+  await bootEngine(worker as never, 'csph');
+  const started = startCase('hist-bleed');
+  await new Promise((r) => setTimeout(r, 300));   // (the history is still coming in)
+  endCase();
+  assert.equal(await started, false, 'the start gives up');
+  assert.equal(useCase.getState().phase, 'off', 'and no case is left running');
+});

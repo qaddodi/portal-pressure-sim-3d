@@ -10,11 +10,15 @@ import { loadPatient } from '../patients/index.ts';
 import { YOURS_NOTE } from '../../engine/hales/portal/yours.js';
 import { keepYours } from './yours.ts';
 import { setPopoverHost } from './dom2d.ts';
+import { lazyPart } from '../../boot/lazy-part.ts';
 
 export const FR_WORDS = { title: 'From readings', sub: 'Work backward', hint: 'Enter what you measured and see which lesions could give it' } as const;   // 2D menu.js: the door's words
 
 interface Flow { open(anchor: unknown): void; dispose(): void }
-let flow: Flow | null = null, loading: Promise<Flow> | null = null;
+/** The flow's module, read once and asked again after a failed read (a rejection is never kept: D-2, 19 Dec review). */
+const part = lazyPart<Flow>(() => import('./copied/from-readings.copied.js').then(({ createFromReadings }) => (
+  createFromReadings({ makeWorker: () => new Worker(new URL('./copied/inverse-worker.copied.js', import.meta.url), { type: 'module' }), openYours }) as Flow
+)));
 
 /** "Open as patient" (2D main.js openYours): saved on this device as Yours, the engine told, the patient loaded, and a line that says what it is. */
 async function openYours(f: string, p: unknown, readings: unknown, steps: unknown = null): Promise<void> {
@@ -24,16 +28,13 @@ async function openYours(f: string, p: unknown, readings: unknown, steps: unknow
   useShell.getState().say(`${rec.label}. ${YOURS_NOTE}`);
 }
 
-/** Loads the flow's module (once). Settings calls it as it opens. */
-export function warmFromReadings(): Promise<Flow> {
-  loading ??= import('./copied/from-readings.copied.js').then(({ createFromReadings }) => {
-    flow = createFromReadings({ makeWorker: () => new Worker(new URL('./copied/inverse-worker.copied.js', import.meta.url), { type: 'module' }), openYours }) as Flow;
-    return flow;
-  });
-  return loading;
+/** Loads the flow's module (once). Settings calls it as it opens. Rejects when the module did not load; the next call tries again. */
+export async function warmFromReadings(): Promise<Flow> {
+  if (!(await part.load())) throw part.failure() ?? new Error('From readings did not load');
+  return part.get()!;
 }
 /** Open it (the Settings row; the patient menu's door can call this too). */
-export function openFromReadings(): void { void warmFromReadings().then(() => useShell.getState().open('readings')); }
+export function openFromReadings(): void { void warmFromReadings().then(() => useShell.getState().open('readings'), () => undefined); }
 
 function Body() {
   const ref = useRef<HTMLDivElement>(null);
@@ -42,7 +43,7 @@ function Body() {
     if (!el) return;
     let gone = false;
     const start = (f: Flow) => { if (gone) return; setPopoverHost(el, () => useShell.getState().close()); f.open(null); };
-    if (flow) start(flow); else void warmFromReadings().then(start);
+    void warmFromReadings().then(start, () => undefined);
     return () => { gone = true; setPopoverHost(null); };
   }, []);
   return <div ref={ref} className="fr-host" style={{ display: 'contents' }} />;

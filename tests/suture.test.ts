@@ -18,6 +18,7 @@ import { seamState } from '../src/scene/vessels/shape.ts';
 import { buildTubes, TUBE_RADIAL } from '../src/scene/vessels/tubes.ts';
 import { widthSwell } from '../src/scene/vessels/live-width.ts';
 import { ringOf } from '../src/scene/vessels/skin/skin-set.ts';
+import { parseRaw } from './glsl-parse.ts';
 
 setSmoothJoins(true);
 const scene = new CelScene(), parent = new Group();
@@ -167,9 +168,5 @@ test('a skin that goes takes its sutures; the reach covers the curve\'s slant', 
 });
 
 test('the shaders parse as GLSL', async () => {
-  let parse: ((s: string) => unknown) | null = null;
-  const name = '@shaderfrog/glsl-parser';
-  try { const m = await import(name); parse = (s) => m.parser.parse(s, { quiet: true }); } catch { /* not installed */ }
-  if (!parse) return;
-  parse(SUTURE_VS); parse(SUTURE_FS);
+  parseRaw(SUTURE_VS); parseRaw(SUTURE_FS);
 });

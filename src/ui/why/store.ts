@@ -38,7 +38,7 @@ async function ask(metric: string): Promise<void> {
 let offWatch: (() => void) | null = null, timer: TimerId | null = null;
 const metricNow = (metric: string): string => tenthOf((latest.frame?.metrics as Record<string, unknown> | undefined)?.[metric]);
 function watch(metric: string): void {
-  offWatch?.();
+  stopWatch();   // (also drops a re-ask the last metric left waiting: its ask would overtake this one's and leave "Calculating" up; 19 Dec review E-6)
   let sig = metricNow(metric);
   const moved = (): void => {
     if (useWhy.getState().metric !== metric) return;

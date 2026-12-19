@@ -83,3 +83,16 @@ test('the laser is the 2D spotlight: R is min(W, H) x 0.09 between 50 and 100 px
   assert.ok(!/\.style\.(left|top) =/.test(laser), 'only transform and opacity move per pointer event');
 });
 
+
+test('a look writes its colour on every theme-color tag, so the phone toolbar follows the look and not the phone\'s own scheme (19 Dec review F-1)', async () => {
+  const { applyLook, LOOKS } = await import('../src/looks/looks.ts');
+  const metas = ['#F1EBE0', '#1A1917'].map((c) => ({ c, setAttribute(_k: string, v: string) { this.c = v; } }));
+  const g = globalThis as { document?: unknown };
+  const had = g.document;
+  g.document = { querySelectorAll: () => metas };
+  const root = { style: { setProperty() {}, removeProperty() {}, colorScheme: '' }, dataset: {} };
+  try {
+    applyLook('soft', root as unknown as HTMLElement);   // lint-ok unsafe-cast: a stand-in root in node
+    assert.deepEqual(metas.map((m) => m.c), [LOOKS.soft.bg, LOOKS.soft.bg]);
+  } finally { if (had === undefined) delete g.document; else g.document = had; }
+});

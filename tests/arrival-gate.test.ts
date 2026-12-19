@@ -75,6 +75,25 @@ test('onFontsLoaded: a card is measured again each time a batch of fonts arrives
   assert.doesNotThrow(() => onFontsLoaded({}, () => undefined)(), 'a set that cannot be listened to: nothing to do');
 });
 
+test('onFontsArrive: a label layer measures again once the loading fonts are in AND on every later batch, and not after it goes (19 Dec review C-1)', async () => {
+  const { onFontsArrive } = await import('../src/shared/fonts-arrive.ts');
+  const fonts = Object.assign(new EventTarget(), { ready: Promise.resolve() });
+  let again = 0;
+  const off = onFontsArrive(() => { again++; }, fonts as never);
+  await fonts.ready;
+  assert.equal(again, 1, 'the fonts loading at mount');
+  fonts.dispatchEvent(new Event('loadingdone'));
+  assert.equal(again, 2, 'a face that began to load later (the old layers listened only to `ready`, so their words stayed measured in the stand-in)');
+  off();
+  fonts.dispatchEvent(new Event('loadingdone'));
+  assert.equal(again, 2);
+  const early = onFontsArrive(() => { again++; }, fonts as never);
+  early();
+  await fonts.ready;
+  assert.equal(again, 2, 'a layer that left before `ready` is not called');
+  assert.doesNotThrow(() => onFontsArrive(() => undefined, undefined)());
+});
+
 test('the log: the gate that held the cards and the give-up that let them in are kept per slide change and printed in the ?perf lines', () => {
   resetArrivalTiming();
   assert.equal(gateNow(), null);

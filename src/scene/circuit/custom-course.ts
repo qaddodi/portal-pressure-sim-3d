@@ -11,6 +11,7 @@ import { NETWORK, NETWORK_BY_ID, type NetVessel } from '../vessels/network.ts';
 import { vesselAlphaAt } from '../vessels/fade-alpha.ts';
 import { piecesOf } from '../anatomy/whole-pieces.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
+import { lazyPart } from '../../boot/lazy-part.ts';
 
 type V = Vec3;
 const sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -86,10 +87,11 @@ function unpack(lines: readonly string[]): V[] {
 }
 
 type Table = Readonly<Record<string, readonly [string, string, readonly string[]]>>;
-let table: Table | null = null, loading: Promise<void> | null = null;
+let table: Table | null = null;
+const courses = lazyPart<Table>(() => import('./shunt-courses.generated.ts').then((m) => m.SHUNT_COURSES));
 /** The laid courses, read in on first need: a chunk of their own (about 130 kB), never in the boot entry (tests/boot-entry.test.ts); the scene asks for it as it is built. */
 export function loadShuntCourses(): Promise<void> {
-  return (loading ??= import('./shunt-courses.generated.ts').then((m) => { table = m.SHUNT_COURSES; }));
+  return courses.load().then(() => { table = courses.get(); });
 }
 /** Whether the laid courses are in (until then no added shunt is laid; the next engine frame asks again). */
 export const shuntCoursesReady = (): boolean => table != null;

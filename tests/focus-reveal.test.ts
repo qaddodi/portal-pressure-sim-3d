@@ -24,6 +24,7 @@ import { figureCalls } from '../src/ui/deck/figure-calls.ts';
 import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { loadSource } from '../src/decks/source.ts';
+import { parseGlsl } from './glsl-parse.ts';
 
 const GEJ = FOCI.find((r) => r.id === 'gej')!;
 
@@ -221,13 +222,11 @@ test('the shaders: every organ\'s fill reads the reveal through the one chunk; t
   assert.ok(q.startsWith(FOCUS_REVEAL_DECL) && q.split('float frvAt(').length === 2, 'the line gets the chunk');
 });
 
-const parserName = '@shaderfrog/glsl-parser';
-let parse: ((s: string) => unknown) | null = null;
-try { const mod = await import(parserName); parse = (s) => mod.parser.parse(s.replace(/^#include.*$/gm, ''), { quiet: true }); } catch { /* not installed */ }
-test('the reveal\'s programs parse', { skip: !parse }, () => {
-  parse!(ORGAN_FS.replace(/^\n/, ''));
-  parse!(revealPassFs(ORGAN_FS).replace(/^\n/, ''));
-  parse!(revealPassFs(INK_FS).replace(/^\n/, ''));
+const parse = parseGlsl;
+test('the reveal\'s programs parse', () => {
+  parse(ORGAN_FS.replace(/^\n/, ''));
+  parse(revealPassFs(ORGAN_FS).replace(/^\n/, ''));
+  parse(revealPassFs(INK_FS).replace(/^\n/, ''));
 });
 
 test('the probe layer opens the junction exactly while the Tests card asks the scope to the Stomach site, never on a slide\'s scope or another site', async () => {

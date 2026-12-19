@@ -4,6 +4,7 @@
 // (the HVPG alone). Pure layout lifted from talk-trace.js (milePlaces, wrapName, visitsOf, visitUnits, daysOf, spanWords, rxBars, keepClear, layoutTalk) and talk-chain.js (talkChain);
 // a word's width comes from the Inter advances (measure.ts), as 2D's glyph-measure does.
 import { measure } from '../measure.ts';
+import { fmt } from '../fmt.ts';
 import { tickStep } from '../axes.ts';
 import { traceWhen } from '../../tests/copied/trace-labels.copied.js';
 import { READING_COLOUR } from '../plot/reading-colours.generated.js';
@@ -16,7 +17,7 @@ export const HVPG_C = READING_COLOUR.hvpg;
 export const LINES = [['pv', 'PV', '--tr-pv'], ['whvp', 'WHVP', WEDGE_C], ['fhvp', 'FHVP', '--text-3']] as const;
 export const tokName = (v: string) => v.replace(/^--/, '');
 export const textW = (t: string, f: number, wt = 600) => measure(t, f, wt);
-export const f1 = (v: number | null | undefined) => (v == null || !Number.isFinite(v) ? '—' : v.toFixed(1).replace('-', '−'));
+export const f1 = (v: number | null | undefined): string => fmt(v, 1);
 
 export type Fp = Readonly<Record<string, number | null | undefined>>;
 /** One state of the talk: what talkChain gives (n: its slide's number; tick: what happened there; mile: its milestone's short name; when: its time point; day: the deck's days so far). */

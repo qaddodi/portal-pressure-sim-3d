@@ -9,6 +9,7 @@
 // (deck/useDeckInput.ts: black screen, enlarged card, end) decide, as before.
 // A layer says only how it closes; the order is the order they opened in. `keeps` is for the other keys: a popup that is up keeps them all (a talk's arrows wait), a slider's − and + keep Esc only.
 import type { CancelBy } from './dialog-fit.ts';
+import { keyTarget } from './gesture.ts';
 
 export interface Layer {
   /** a name for the tests and the audit */
@@ -29,6 +30,11 @@ export function onLayersChange(f: () => void): () => void { listeners.add(f); re
 
 /** `keeps` for a layer that holds Esc and no other key (a slider's − and +, the shunt's wait, a menu's open row). */
 export const escOnly = (key: string): boolean => key === 'Escape';   // lint-ok escape-outside-layers: the stack's own
+
+/** Esc pressed in a text field that nothing took first (a field of its own that handles Esc says so with preventDefault): the menu or sheet the field stands in closes, as Esc closes it from any other
+ *  place. The page's keys leave a field every key (keys/keymap.ts), so a plain field had no Esc at all (From readings, 19 Dec review F-2). */
+export const escapeInField = (e: { key: string; isComposing?: boolean; defaultPrevented?: boolean; target: unknown }): boolean =>
+  escOnly(e.key) && !e.isComposing && !e.defaultPrevented && keyTarget(e.target as Parameters<typeof keyTarget>[0]) === 'text';
 
 /** A thing came up over the page: it is the top layer until it goes (or another opens over it). Returns its remover. */
 export function openLayer(l: Layer): () => void {

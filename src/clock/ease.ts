@@ -13,7 +13,7 @@ export type EaseSpec =
   | { perMs: number }
   | { tauMs: number; within?: number };
 
-/** A step longer than this (a tab that was hidden, a long stall) is taken as this long, so a rate or follow ease never leaps over its own motion. */
+/** A hand-driven step (no frame, so no motionDt) longer than this is taken as this long, so a rate or follow ease never leaps over its own motion. */
 const MAX_STEP_MS = 100;
 
 /** Every live Ease, for the audit's generic pop detector: a value that moved more than half its range in one frame (`popped()`). */
@@ -79,7 +79,8 @@ export class Ease implements EaseBase {
     if (!this.hold) return;
     if (!s) { this.finish(); return; }
     const raw = Math.max(0, now - this.tLast);
-    const dt = Math.min(raw, MAX_STEP_MS);
+    // (a rate or follow step counts the frame's own motionDt, the ONE stall rule; MAX_STEP_MS is only for an owner stepping by hand with no frame: 19 Dec review A-1)
+    const dt = Math.min(raw, motionDt ?? MAX_STEP_MS);
     if (motionDt !== undefined) this.lost += raw - Math.min(raw, motionDt);
     this.tLast = now;
     let v: number, landed = false;

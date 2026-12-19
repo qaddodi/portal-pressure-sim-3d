@@ -44,6 +44,7 @@ import { MARK_PX, calloutOf } from './legend.ts';
 /** 2D's end arrow (sinusoid's shader, the 3D scene's arrowOutline): a short broad shaft and a wide head, pointing along +x, its size 1 (the head 0.92 tall). */
 export const END_ARROW_D = 'M-0.58 -0.17 L0 -0.17 L0 -0.46 L0.52 0 L0 0.46 L0 0.17 L-0.58 0.17 Z';
 import { setSinusoidPlaced, useSinusoidNames } from './explain-store.ts';
+import { onFontsArrive } from '../../shared/fonts-arrive.ts';
 
 interface El { root: HTMLElement; lead: HTMLElement | null; ring: HTMLElement | null; ringTx: string; tx: string; words: string }
 /** The four corners of a patch of the plane (µm along, µm across) the names ride by: its perspective carries every dot on it exactly (labels/ride.ts). */
@@ -285,7 +286,7 @@ export function SinusoidCaptions() {
     const off = clock.on('tags', tick, 1, { name: 'SinusoidCaptions' });
     // (a store change only asks for a frame: the signature holds everything the names depend on; forcing a new solve on any shell change made them jump, 20 Nov. A font forces one.)
     const wake = () => { clock.invalidate('sinusoid-captions'); };
-    const refont = () => { sizes.clear(); gate.invalidate(); clock.invalidate('sinusoid-captions'); };
+    const refont = () => { sizes.clear(); measure.reset(); gate.invalidate(); clock.invalidate('sinusoid-captions'); };
     const offShell = useShell.subscribe(wake);
     const offLab = useLabels.subscribe((s, p) => { if (s.presenting !== p.presenting) wake(); });
     const offFoot = useFootNote.subscribe(wake);
@@ -293,10 +294,10 @@ export function SinusoidCaptions() {
     // (the room itself is read each frame in the signature: it moves with the camera's room, which the cards and the shell set)
     const offUi2 = useUi.subscribe((s, p) => { if (s.boxes !== p.boxes) wake(); });
     const offEx = useSinusoidNames.subscribe((s, p) => { if (s.explain !== p.explain || s.lit !== p.lit) wake(); });
-    void document.fonts?.ready.then(refont);
+    const offFonts = onFontsArrive(refont);   // (each batch of fonts, however late it began: 19 Dec review C-1)
     void DIM_ALPHA; void SINUSOID_L;
     return () => {
-      off(); offShell(); offLab(); offFoot(); offChrome(); offCredit(); offCallouts(); offUi(); offUi2(); offEx(); hold?.release(); ghosts.clear();
+      offFonts(); off(); offShell(); offLab(); offFoot(); offChrome(); offCredit(); offCallouts(); offUi(); offUi2(); offEx(); hold?.release(); ghosts.clear();
       for (const e of els.values()) { e.root.remove(); e.lead?.remove(); e.ring?.remove(); }
       // (the rulers go with the layer itself)
     };
