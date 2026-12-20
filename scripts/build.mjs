@@ -6,6 +6,7 @@ import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkRoot } from './release-gate.mjs';
 import { bundleEnv } from './dist-addresses.mjs';
+import { githubStatusOf, recordProblem, sameCode } from './gate-record.mjs';
 import { bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
 import { bakesElsewhere, chartArgsFor, startsArgsFor } from './bake-budget.mjs';
 
@@ -72,6 +73,13 @@ if (onMain && checks) { console.error(`main does not ship with a failed check: $
 
 // The release gate (19 Dec): main ships only what went through the integration branch, whose every push passes the pre-push gate (scripts/release-gate.mjs).
 if (onMain) { const why = checkRoot(root); if (why) { console.error(`main does not ship: ${why}`); process.exit(1); } }
+// And the server gate (Gate workflow, 20 Dec audit H1): HEAD's code must carry a complete green `gate/quality` status, written by a run no push option can skip. No token or no answer is a refusal.
+if (onMain) {
+  const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }).trim();
+  const { GITHUB_REPOSITORY: repo, GITHUB_TOKEN: token } = process.env;
+  const why = repo && token ? await recordProblem({ head: git('rev-parse', 'HEAD'), same: sameCode(root, 'refs/remotes/origin/claude/project-thread-ge1swr', git), statusOf: githubStatusOf({ repo, token }) }) : 'no GITHUB_TOKEN / GITHUB_REPOSITORY, so the server gate record cannot be read (main is built by the Pages workflow only)';
+  if (why) { console.error(`main does not ship: ${why}`); process.exit(1); }
+}
 
 const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...bundleEnv(process.env), VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_BUILT: built, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
 if (r.status !== 0) process.exit(r.status ?? 1);

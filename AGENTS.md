@@ -55,7 +55,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 ## How to work (the owner's standing rules)
 - **Branches.** Work on your own branch `claude/<name>` and merge into the integration branch `claude/project-thread-ge1swr` (it publishes the site).
   Never push `main` directly; merge to `main` only when the owner says so. `main` holds the app and ships the live site (its 19 Dec merge, e216ef40, was intended: owner, 20 Dec).
-- **No GitHub Actions runners for checks or sweeps.** The only workflows are `.github/workflows/pages.yml` (build and publish) and `bake.yml` (bakes the chart numbers, see Preview); neither runs tests. Batch pushes: each deploy costs storage.
+- **One server gate, no other checks or sweeps on Actions.** The workflows are `pages.yml` (build and publish), `bake.yml` (bakes the chart numbers, see Preview) and `gate.yml` (the server-side quality gate, `docs/ci-gate.md`: `npm run pre-push` plus the four core walks on a runner, the result written on the commit as the gate/quality status; owner's audit H1, 20 Dec). Nothing else runs tests there. Batch pushes: each deploy costs storage.
 - **Tests are fast and targeted.** While iterating run the one test file you change (`node --test tests/talk-state.test.ts`, seconds). Never the whole suite in the cloud.
   `npm run typecheck`, `npm run lint` and `npm test` are node only.
   **A test checks behaviour, not source text** (owner's audit, 20 Dec; `docs/tests-check-behaviour.md`): import the function and call it, fly the real scene (`tests/helpers/dive-fly.ts`), read shaders as the driver sees them (`tests/shader-text.ts`).
@@ -108,7 +108,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
   The four core checks (`tests/card-box-sequences.test.ts`, `tests/key-fits-card.test.ts`, `tests/catheter-ring-turns.test.ts`, `tests/core-asks-nothing.test.ts`; the walk is `tests/core-walk.ts`) are ordinary tests the pre-push gate selects like any other.
   A new rule from a finding goes into these walks across every slide of every talk before the one case is fixed.
 - **The build checks itself** (`scripts/build.mjs`): typecheck and lint, the result in the build log and `dist/build-info.txt`. A branch preview still ships; on `main` a failed typecheck,
-  lint or skin/weld bake fails the build, and so does a commit that never went through the integration branch (`scripts/release-gate.mjs`: HEAD is on `claude/project-thread-ge1swr`, or its files are those of a commit that was, a fast-forward or a squash), because every push there passed the pre-push gate. No test record is read.
+  lint or skin/weld bake fails the build, and so does a commit that never went through the integration branch (`scripts/release-gate.mjs`: HEAD is on `claude/project-thread-ge1swr`, or its files are those of a commit that was, a fast-forward or a squash), because every push there passed the pre-push gate, and so does a commit whose code has no complete green gate/quality status from the server gate (`scripts/gate-record.mjs`; a PARTIAL run is amber and does not count). The full-suite record `tests-status.json` is still not read.
   The preview pill is orange with the commit, or green when a newer build is out, and nothing else (`src/ui/shell/build-pill.ts`).
 
 ## Preview
