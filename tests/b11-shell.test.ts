@@ -16,7 +16,7 @@ import { attachDivider, sheetHeightOf } from '../src/ui/tests/dock/resize.ts';
 import { need } from '../src/ui/tests/dock/lazy.ts';
 import { TABS } from '../src/ui/tests/panes.ts';
 // @ts-ignore plain JS, copied
-import { chosen } from '../src/ui/treat/seg-glide.ts';
+import { chosen, type ButtonLike } from '../src/ui/treat/seg-glide.ts';
 // @ts-ignore plain JS, copied
 import { handOver } from '../src/ui/tests/kit/hand-over.js';
 // @ts-ignore plain JS, copied
@@ -226,11 +226,12 @@ test('the divider: the track keys size the card (Right and Up larger, Left and D
 });
 
 test('the glide finds the one chosen button of a control (a fold\'s ghost, a hidden button or two chosen are none), and a turn of the device puts a scroller back to its top', () => {
-  const btn = (pressed: boolean, o: Record<string, unknown> = {}) => ({ localName: 'button', hidden: false, dataset: {}, matches: () => pressed, ...o });
-  assert.equal(chosen({ children: [btn(false), btn(true), btn(false)] }) !== null, true);
-  assert.equal(chosen({ children: [btn(true), btn(true)] }), null);
-  assert.equal(chosen({ children: [btn(true, { hidden: true })] }), null);
-  assert.equal(chosen({ children: [btn(true, { dataset: { ghost: '' } })] }), null);
+  const btn = (pressed: boolean, o: Partial<ButtonLike> = {}): ButtonLike => ({ localName: 'button', hidden: false, dataset: {}, matches: () => pressed, ...o });
+  const group = (...kids: ButtonLike[]) => ({ children: kids });
+  assert.equal(chosen(group(btn(false), btn(true), btn(false))) !== null, true);
+  assert.equal(chosen(group(btn(true), btn(true))), null);
+  assert.equal(chosen(group(btn(true, { hidden: true }))), null);
+  assert.equal(chosen(group(btn(true, { dataset: { ghost: '' } }))), null);
   const keep: { mode?: string } = {}, top = { scrollTop: 40 };
   assert.equal(handOver(keep, 'side', [top]), false); assert.equal(top.scrollTop, 40, 'the first placement keeps the scroll');
   assert.equal(handOver(keep, 'sheet', [top, null]), true); assert.equal(top.scrollTop, 0);

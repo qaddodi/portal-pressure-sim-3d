@@ -29,4 +29,4 @@ export function publishWhenDone(gl, handles, done) {
 }
 
 /** (the warm-up draw: not made here) */
-export function exerciseDraw() { /* nothing */ }
+export function exerciseDraw(_gl, _draw) { /* nothing */ }

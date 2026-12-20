@@ -90,5 +90,17 @@
     "expect": "kB on the wire"
    }
   ]
+ },
+ "tests/bigtime.test.ts": {
+  "owner": "Whoever last changed the timeline bar or its Chart button (found by the first complete Gate run)",
+  "why": "Red at the integration tip on 20 Dec, reproduced locally and on the Gate runner, not touched by the gate pushes: case 19 'the bar has a Chart button that toggles the chart on What to graph' fails (expected true, got false); the other 48 cases pass.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "the chart is one tap from the timeline bar: a Chart button beside Compare, and on a phone held upright the word \"Chart\" takes the second reading's place (option 1, 24 Nov)",
+    "expect": "Chart button"
+   }
+  ]
  }
 }

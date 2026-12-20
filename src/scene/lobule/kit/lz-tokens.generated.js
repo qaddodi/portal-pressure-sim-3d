@@ -1,4 +1,4 @@
-// @ts-nocheck (kept as it is: the lobule's colours that are the same in every look)
+// @ts-check
 export const LZ_TOKENS = {
   'lz-shade': '#603A5C',
   'lz-congestion': '#8C283C',

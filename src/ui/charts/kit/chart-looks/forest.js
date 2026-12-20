@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The forest plot's looks (trial-forest.js, host 'forest'): one type size (the host's, em(1)) and a step under it for the quieter words, told
 // apart by weight and colour. A trial that fits the patient is in full ink, the others in the muted tone (the .dim keys). No glow, no box round
 // a reading: the row picked has a faint wash behind it, as a picked tab has.

@@ -1,4 +1,3 @@
-// @ts-nocheck (its own code, kept as it is: drawTile alone, wrapped)
 import { fibrousBand, fibrousCuff, fibrousTract, scarGrowth } from './lobule-paint.generated.js';
 import { lerp } from '../../../ui/charts/kit/num.js';
 
@@ -7,7 +6,7 @@ const TAU = Math.PI * 2;
  *  recordPaint(w, h, paint) a surface w × h painted by paint(context), which drawTile keeps as the tile's cv. */
 export function makeDrawTile({ tk, cssRGB01, recordPaint }) {
   const live = { texVer: 0 };
-  const gpuPicture = (rec) => rec;
+  const gpuPicture = (rec, _ver = 0) => rec;
   function drawTile(t, { cell, gap, cvc, pvc, art, duct, dark, fs }) {
     const S3 = Math.sqrt(3), R = t.R;
     const hash = (i, j) => { let q = (i * 374761393 + j * 668265263) >>> 0; q = ((q ^ (q >>> 13)) * 1274126177) >>> 0; return (q >>> 8) / 16777216; };   // alloc-rare: only when a tile is drawn (a new look or size), never a frame that already has its tile

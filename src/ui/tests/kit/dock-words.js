@@ -1,3 +1,4 @@
+// @ts-check
 export const SHORT = {
   profile: 'Pressure', hvpg: 'IR', doppler: 'Doppler', endoscopy: 'Endoscopy', abdomen: 'Ascites',
   kidney: 'Kidney', fibroscan: 'FibroScan', readouts: 'Readouts', trials: 'Trials',

@@ -1,4 +1,3 @@
-// @ts-nocheck
 // PSVD or NCPF diagnostic score. Baveno VIII Fig. 4 and 8.44 (checked on guidelines/baveno-viii-2026.pdf, 7 Nov 2026):
 //   clinical signs of portal hypertension: specific +3, non-specific +2, none 0. Liver histology: major lesion +5, minor +2, normal 0.
 //   Associated conditions +1 or 0. Concomitant cause of cirrhosis -1 or 0. Totals 0-2 no PSVD or NCPF, 3-4 possible (other investigations

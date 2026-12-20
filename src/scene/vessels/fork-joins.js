@@ -113,7 +113,9 @@ export function nodeJoinsInto(ends, n, out) {
 function plain(out) {
   const groups = [];
   for (let gi = 0; gi < out.ng; gi++) {
-    const g = out.groups[gi], o = { members: g.members.slice(), fillet: g.fillet };
+    const g = out.groups[gi];
+    /** @type {{ members: number[], fillet: number, trunk?: number, strand?: boolean }} */
+    const o = { members: g.members.slice(), fillet: g.fillet };
     if (g.trunk >= 0) o.trunk = g.trunk;
     if (g.strand) o.strand = true;
     groups.push(o);

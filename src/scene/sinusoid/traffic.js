@@ -1,4 +1,3 @@
-// @ts-nocheck
 // env: S (the state, eased: lum, pinch, col, por, v, filt ...), geo ({ xs, xk, pores: [up, down] }), VW ({ vis: [from, to] µm }), model ({ lyProt }), UM, rng, clamp, lerp, smooth, poreOpenness.
 export function createGeom(env) {
   const { S, geo, UM } = env;

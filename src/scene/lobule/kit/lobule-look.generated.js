@@ -1,4 +1,3 @@
-// @ts-nocheck (copied code, kept as it is)
 // The lobule's look (G21): pure helpers the lobule view draws with, kept here so they can be tested without a canvas.
 
 const LENS_GREY = { sat: 0.12, dim: 0.72 };   // (organ-dim.js LENS_GREY, copied)

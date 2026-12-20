@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Gastric variceal bleeding (GOV2 or IGV1): Baveno VIII Fig. 3 and 5.38 to 5.41. Two phases at once: stop the bleeding, then the definitive
 // treatment, TIPS ± embolisation as soon as possible (Child–Pugh C <14, age <75, creatinine <3 mg/dL, no heart failure), else other options
 // after a team discussion. Patient { src: 'gv', cp, fit }. Lit exactly as litBleed does for src 'gv' in path-data.js.

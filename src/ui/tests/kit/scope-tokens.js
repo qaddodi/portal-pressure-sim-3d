@@ -1,3 +1,4 @@
+// @ts-check
 export const SCOPE_TOKENS = {
   "red-wale": "#E8404A",
   "scope-bg": "#05070D",

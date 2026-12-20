@@ -14,15 +14,20 @@ const STEP_MIN = 0.004, STEP_MAX = 0.03, MAX_STEPS = 400, LEVEL_S = 0.4;   // (s
 /** `keys`: the record's value columns (its samples carry t and ph besides). */
 export function createFreewheel(keys) {
   const N = new Float64Array(2);   // [the head, the wall time it was last moved on] (numbers in a typed array: a closure's variable is a heap object per write)
-  const w = beatWalk(0, 0, 70), to = { ph: NaN, left: NaN }, drop = [];
-  const ref = { n: 0, u: [] };   // the beat replayed: its samples at u (0 to 1) of the beat, one column to a key
+  /** @type {number[]} */
+  const drop = [];
+  const w = beatWalk(0, 0, 70), to = { ph: NaN, left: NaN };
+  const ref = { n: 0, u: /** @type {number[]} */ ([]) };   // the beat replayed: its samples at u (0 to 1) of the beat, one column (cols) to a key
+  /** @type {Record<string, number[]>} */
+  const cols = {};
+  /** @type {Record<string, number[]>} */
   const out = { t: [], ph: [] };   // the samples laid in a call, in the shape of the live ones
-  for (const k of keys) { ref[k] = []; out[k] = []; }   // alloc-rare: once, with the chart
+  for (const k of keys) { cols[k] = []; out[k] = []; }   // alloc-rare: once, with the chart
   const base = new Float64Array(keys.length), shift = new Float64Array(keys.length);   // the readings when it began, and the replayed levels' move since, eased
   let on = false, laid = false;
 
   const valueAt = (k, u) => {
-    const n = ref.n, v = ref[k], j = firstAtOrAbove(ref.u, u);
+    const n = ref.n, v = cols[k], j = firstAtOrAbove(ref.u, u);
     if (j <= 0) return v[0];
     if (j >= n) return v[n - 1];
     const f = (u - ref.u[j - 1]) / (ref.u[j] - ref.u[j - 1]), a = v[j - 1], b = v[j];
@@ -39,11 +44,11 @@ export function createFreewheel(keys) {
     ref.n = 0;
     for (let q = i; q < j; q++) {
       ref.u[ref.n] = (fine.t[q] - a) / len;
-      for (const k of keys) ref[k][ref.n] = fine[k][q];
+      for (const k of keys) cols[k][ref.n] = fine[k][q];
       ref.n++;
     }
     ref.u.length = ref.n;
-    for (const k of keys) ref[k].length = ref.n;
+    for (const k of keys) cols[k].length = ref.n;
     return true;
   }
   return {

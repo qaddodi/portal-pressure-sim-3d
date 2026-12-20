@@ -91,6 +91,7 @@ export function createFollow({ tau = SHOWN_TAU, eps = 0.005, small = 0 } = {}) {
  * length); get(key) the value shown (undefined: none). on(cb): cb() after each frame's step, while
  * anything moves (a surface repaints from the shown values then). ask/cancel: the scheduler (frame.js frame, cancelFrame).
  */
+/** @param {{ tau?: number, ask?: (cb: () => void) => number, cancel?: (id: number) => void, now?: () => number }} [opts] */
 export function createShownState({ tau = SHOWN_TAU, ask, cancel = () => {}, now = () => performance.now() } = {}) {
   const S = new Map(), subs = new Set();
   let raf = 0, last = 0;

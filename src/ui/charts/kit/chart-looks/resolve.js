@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The resolver for chart looks written in code (docs/chart-looks-in-code-plan.md §2). A piece of a chart's model that carries data-look="<key>"
 // gets its look from the table (LOOKS, index.js) and the chart's context, never from the page's style. Nothing here reads a style, a
 // layout or a canvas: the context is built from the attributes on <html>, two media queries and what the chart itself hands over.
@@ -64,6 +63,8 @@ const mq = (q) => (typeof globalThis.matchMedia === 'function' ? globalThis.matc
  * The context of one chart now. local: what the chart handed over ({ host, layout, in, boxW, scale, svk }). The look comes from the
  * attributes on <html> (looks.js writes data-theme and data-palette) and the device's own dark mode, as theme-epoch.js watches them.
  * Made when a drawing is placed or its looks are read again (rest passes), never in a frame.
+ * @param {{ view?: string, host?: string, layout?: string, in?: string, boxW?: number, scale?: Record<string, number>,
+ *   svk?: number, fit?: number, dk?: number, lad?: number, px?: number }|null} [local]
  */
 export function makeCtx(local = null) {
   const root = typeof document === 'object' ? document.documentElement : null;
@@ -76,7 +77,7 @@ export function makeCtx(local = null) {
     theme, dark, palette: ra('data-palette') || '', view: l.view || viewNow, motion: reduced() ? 'reduce' : 'full',
     host: l.host || '', layout: l.layout || '', in: l.in || '', boxW: l.boxW || 0, scale: l.scale || NO_SCALE, svk: l.svk || 1, fit: l.fit || 1, dk: l.dk || 1, lad: l.lad || 1, hostPx: 12, sig: '',
   };
-  c.hostPx = l.px > 0 ? l.px : HOSTS[c.host] ? HOSTS[c.host](c) : 12;   // (px: the size a fitted chart is drawn in, flow-time, curve and course: its host's size, grown to keep the type readable on a zoomed card)
+  c.hostPx = l.px && l.px > 0 ? l.px : HOSTS[c.host] ? HOSTS[c.host](c) : 12;   // (px: the size a fitted chart is drawn in, flow-time, curve and course: its host's size, grown to keep the type readable on a zoomed card)
   c.sig = ctxSig(c);
   return c;
 }

@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The SAAG plane's looks (tool-saag.js, host 'saag'; review F7, 15 Nov 2026): the ascitic fluid's SAAG against its protein, the two cut-off lines and the
 // patients as points. One type size (the host's, em(1)), a step under it for the axes and the quieter words, told apart by weight and colour. The
 // patient the slide is about is filled in full ink, the others in the third ink (colour roles, 3 Dec); a cause the model does not simulate is an open ring. No glow, no box round a name.

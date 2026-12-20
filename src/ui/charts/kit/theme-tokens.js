@@ -1,7 +1,6 @@
 // It is the app's ONE palette source (4 Dec UI review
 // C-01): the stylesheet's block is printed from it (scripts/gen-theme.mjs), the charts, the lens ramps, the device materials and looks.ts's UI colours read it, and
 // tests/palette-one-source.test.ts fails on any second copy.
-// @ts-nocheck
 // Every theme-varying token, per look and per view: the one place a colour that changes with the look is written down.
 // styles/tokens.css is PRINTED from this file (scripts/gen-theme.mjs, `npm run gen:theme`; `npm run lint` fails when the two differ), so
 // the page's CSS and the charts' own drawing code (src/ui/chart-looks, svg-gl) read one set of values and cannot disagree.

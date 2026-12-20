@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Degree of portal vein occlusion by the VALDIG PVT criteria, Baveno VIII 9.3 (checked on guidelines/baveno-viii-2026.pdf, 7 Nov 2026):
 // the remnant lumen (RL) as a percentage of the vein's largest diameter, on CT or MRI in the portal venous phase, in a plane strictly
 // perpendicular to the main portal vein. Minimal if RL ≥50% (the PDF prints "> −50%", a lost "≥"), partial if RL <50%, complete if RL = 0%.

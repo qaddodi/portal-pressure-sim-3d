@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { checkRelease, manifestVerdict, policyOf, readManifest } from './release-gate.mjs';
 import { contentTree } from './gate-manifest.mjs';
 import { bundleEnv } from './dist-addresses.mjs';
+import { githubStatusOf, recordProblem, sameCode } from './gate-record.mjs';
 import { bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
 import { bakesElsewhere, chartArgsFor, startsArgsFor } from './bake-budget.mjs';
 
@@ -42,7 +43,7 @@ const elsewhere = bakesElsewhere({ onMain, env: process.env });
 const chartArgs = chartArgsFor({ onMain, elsewhere }), startsArgs = startsArgsFor({ elsewhere });
 // (no Lobule collagen-times bake since 10 Dec: the strands replaced that atlas and nothing on the page read the file, yet a failed bake could stop a main build; audit 5.1)
 const [weldCode, skinCode, organCode, chartCode, patientsCode, startsCode, tsc, lint] = await Promise.all([...['bake-welds.mjs', 'bake-skins.mjs', 'bake-organs.mjs', 'bake-charts.mjs', 'bake-patients.mjs', 'bake-starts.mjs'].map(bakeNow),
-  capture([fileURLToPath(new URL('../node_modules/typescript/lib/tsc.js', import.meta.url)), '--noEmit']), capture([fileURLToPath(new URL('./lint.mjs', import.meta.url))])]);
+  capture([fileURLToPath(new URL('./typecheck.mjs', import.meta.url))]), capture([fileURLToPath(new URL('./lint.mjs', import.meta.url))])]);
 // (the Lobule's weld plan: a phone plans nothing, it fetches the file)
 if (weldCode !== 0) { console.warn('warning: the Lobule weld plan was not baked; the page will plan it in a worker'); failed.push('weld bake'); }
 // (the Anatomy's junction skins: planning and meshing the 14 of them is seconds of CPU, a stall before the first picture)
@@ -80,6 +81,13 @@ if (onMain) {
   const gate = checkRelease(root, { chartKey }); testsVerdict = gate.tests;
   if (gate.problem) { console.error(`main does not ship: ${gate.problem}`); process.exit(1); }
   if (testsVerdict.status === 'absent') console.warn(`warning: ${testsVerdict.label}`);
+}
+// And the server gate (Gate workflow, 20 Dec audit H1): HEAD's code must carry a complete green `gate/quality` status, written by a run no push option can skip. No token or no answer is a refusal.
+if (onMain) {
+  const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }).trim();
+  const { GITHUB_REPOSITORY: repo, GITHUB_TOKEN: token } = process.env;
+  const why = repo && token ? await recordProblem({ head: git('rev-parse', 'HEAD'), same: sameCode(root, 'refs/remotes/origin/claude/project-thread-ge1swr', git), statusOf: githubStatusOf({ repo, token }) }) : 'no GITHUB_TOKEN / GITHUB_REPOSITORY, so the server gate record cannot be read (main is built by the Pages workflow only)';
+  if (why) { console.error(`main does not ship: ${why}`); process.exit(1); }
 }
 
 const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...bundleEnv(process.env), VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_BUILT: built, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });

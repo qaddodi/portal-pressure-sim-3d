@@ -1,3 +1,5 @@
+// @ts-check
+
 // The FibroScan probe (screen furniture, in a 220 x 96 px frame whose tip is TIP): its shapes (x, y, w, h, radius), the shear wave's arc and pace, the turn at each organ and where on the organ's box
 // the tip stands (the fractions of the box from its left and its top), and the two map colours.
 export const SCAN = {

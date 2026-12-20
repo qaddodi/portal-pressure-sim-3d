@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The deck's own diagrams (docs/chart-looks-in-code-plan.md WP11a): presenter.js's still column (hosts 'col'), the SAAG map ('quad') and the
 // two walls ('walls'). Written by hand from app.css's .pz-col .c-*, .pzq-* and .pzw-* model rules in cascade order (the old line numbers
 // beside each entry), those rules deleted in the same change. The cards' page elements (.pzt-*, .pz-quads li, .pzw-t/-s/-c/-c2, the panels)

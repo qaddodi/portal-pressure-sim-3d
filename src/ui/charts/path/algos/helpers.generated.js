@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Small helpers the guideline path card's algorithm modules share (src/ui/path-algos/<id>.js). Plain data, no page.
 
 /** A leaf action box: the thing to do. */

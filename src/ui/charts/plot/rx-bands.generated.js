@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Treatment bands on the over-time charts (deck visuals V26, package B): a slide's tool { kind: 'trace', bands: [...] } or
 // { kind: 'flowtime', bands: [...] } shades the time points while each named treatment was on, named once at its start, so
 // a fall in the line lines up with what caused it. A chart with no bands is drawn exactly as before.

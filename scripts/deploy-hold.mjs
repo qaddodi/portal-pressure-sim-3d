@@ -11,13 +11,19 @@
 import { spawnSync, execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { INFO_URL, parseBuildInfo } from './preview-live.mjs';
 
 /** What the deploy does: `left` decks whose files are not in the cache for this commit, `active` Bake runs going or waiting. Hold only when decks are left AND a Bake run will bring them. */
-export function decide({ left, active }) {
+export function decide({ left, active, newer = false }) {
+  // (20 Dec: a finished Bake run deploys the commit it baked; a newer push may have gone live while that deploy waited, and the preview never steps back)
+  if (newer) return { held: true, startBake: false, why: 'the preview already serves a newer build: this older commit publishes nothing' };
   if (!(left > 0)) return { held: false, startBake: false, why: 'every deck\'s chart numbers are in the cache: the deploy publishes' };
   if (active > 0) return { held: true, startBake: false, why: `${left} deck(s) not baked yet and a Bake run is going or waiting: the deploy publishes nothing, the Bake run starts one when it has saved them` };
   return { held: false, startBake: true, why: `${left} deck(s) not baked and no Bake run going or waiting: the deploy publishes as it is (those decks work out live) and starts a Bake run` };
 }
+
+/** Whether the served build is newer than this commit: GitHub's compare of this commit with the served one says `ahead`. Anything else (same, behind, diverged, unknown) publishes. */
+export const servedIsNewer = (compareStatus) => compareStatus === 'ahead';
 
 /** How many decks `public/baked/LEFT` names (none: 0). */
 export const leftCount = (text) => String(text ?? '').split('\n').filter(Boolean).length;
@@ -43,7 +49,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let active = left > 0 && repo ? activeBakes(repo) : 0;
   // (a push starts the Bake run and the deploy together: the run may not be listed yet when this asks, so a miss is asked once more after a pause)
   if (left > 0 && active === 0) { spawnSync('sleep', ['20']); active = repo ? activeBakes(repo) : 0; }
-  const d = active == null ? { held: false, startBake: false, why: 'GitHub could not say whether a Bake run is going: the deploy publishes' } : decide({ left, active });
+  const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+  const served = parseBuildInfo(await fetch(INFO_URL, { signal: AbortSignal.timeout(10000) }).then((r) => (r.ok ? r.text() : ''), () => '')).commit;
+  const newer = !!(repo && served && servedIsNewer(gh('api', `repos/${repo}/compare/${head}...${served}`, '--jq', '.status')));
+  const d = newer ? decide({ left, active: active ?? 0, newer }) : active == null ? { held: false, startBake: false, why: 'GitHub could not say whether a Bake run is going: the deploy publishes' } : decide({ left, active });
   console.log(`deploy hold: ${d.why}`);
   if (d.startBake && repo) gh('api', '-X', 'POST', `repos/${repo}/actions/workflows/bake.yml/dispatches`, '-f', 'ref=claude/project-thread-ge1swr');
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `held=${d.held}\n`);

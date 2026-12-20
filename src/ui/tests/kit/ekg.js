@@ -111,14 +111,17 @@ export const beatWalk = (x, ph, bpm) => ({ x, ph, bpm });
 /** Walk `w` on by dt seconds toward the heart rate `bpm`, laying each beat it passes on `times`. Its own rate eases to `bpm` over about 0.4 s,
  *  so the beats close in as a rising number climbs. `to` = { ph, left } brings the beat to phase `ph` (the phase the model's own beat resumes
  *  at) `left` seconds from now: over the last WALK_AIM_S of the wait (the rate has hardly moved by then, so the beats it will lay are known)
- *  the difference is spread over the steps left, by at most a third of the rate, so the live beat takes over where the last one left off. */
+ *  the difference is spread over the steps left, by at most a third of the rate, so the live beat takes over where the last one left off.
+ *  @param {{ ph: number, left: number } | null} [to] */
 export function walkBeats(w, dt, bpm, times, to = null) {
   const n = Math.max(1, Math.ceil(dt / WALK_STEP_S)), h = dt / n;
   for (let i = 0; i < n; i++) {
     w.bpm += (bpm - w.bpm) * (1 - Math.exp(-h / WALK_EASE_S));
     const rate = w.bpm / 60, rem = to ? to.left - i * h : NaN;
     let d = rate * h;
-    if (Number.isFinite(to?.ph) && rem > h && rem < WALK_AIM_S) d += Math.max(-WALK_PULL * d, Math.min(WALK_PULL * d, wrapHalf(to.ph - (w.ph + rate * rem)) * h / rem));
+    if (to && Number.isFinite(to.ph) && rem > h && rem < WALK_AIM_S) {
+      d += Math.max(-WALK_PULL * d, Math.min(WALK_PULL * d, wrapHalf(to.ph - (w.ph + rate * rem)) * h / rem));
+    }
     const was = w.ph;
     w.ph += d;
     if (w.ph >= 1) {

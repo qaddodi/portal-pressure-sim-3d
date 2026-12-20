@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The portal-blood bar's own looks (docs/chart-looks-in-code-plan.md WP6): tool-flows.js, host 'flows'. Written by hand from app.css's .pfl-* rules
 // and the pill's .ppf-pill rules in cascade order (the old line numbers beside each entry), those deleted in the same change. A part's colour is
 // the piece's data-p-tone (a token name: it was the inline --tone).

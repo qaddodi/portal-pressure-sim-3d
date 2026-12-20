@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The guideline path card's other kinds (7 Nov 2026): the score card and the checklist (kind 'score', allOf for the checklist), the grid
 // (kind 'grid') and the ladder (kind 'ladder'). The tree kinds are drawn by tool-path.js; this module lays these out and builds their
 // model, and tool-path.js keeps the head (the patient's chips the header tiles do not show, often none), the rule and the foot (the figure's number and the source's pill, 16 Nov 2026).
@@ -19,7 +18,9 @@ export const CARD_KINDS = ['score', 'grid', 'ladder'];
 export const isCardKind = (kind) => CARD_KINDS.includes(kind);
 
 const ROW_PAD = 9, PAD_X = 9, PAD_Y = 4, PILL_GAP = 6, COL_GAP = 14, STAIR = 18, STEP_GAP = 10, STAGE_COL = 52, NAME_MIN = 110;   // (STAGE_COL: the small ladder's column of "Stage n" ahead of each name)
+/** @typedef {{ k: string, face?: *, x?: *, y?: *, text?: *, on?: boolean, tone?: *, look?: *, w?: *, h?: *, rx?: *, pts?: *, rad?: *, x1?: *, y1?: *, x2?: *, y2?: *, box?: * }} Op */
 const memo = new WeakMap();   // alloc-rare: lines broken once for each helpers object, text and width, kept (a card has a dozen)
+/** @param {{ align?: string, gap?: number|((pi: number) => number) }} [o] */
 function fl(H, paras, width, o = {}) {
   let m = memo.get(H);
   if (!m) memo.set(H, m = new Map());
@@ -56,7 +57,9 @@ export const zoneText = (z, allOf) => (allOf ? z[2] : `${z[2]} · ${z[1] === 99 
 
 // ── score ──
 function drawScore(spec, W, compact, p, H) {
-  const { ROLE, TOKEN } = H, ops = [], allOf = !!spec.allOf, { t, v } = scoreState(spec, p), tone = TOKEN[v.tone];
+  /** @type {Op[]} */
+  const ops = [];
+  const { ROLE, TOKEN } = H, allOf = !!spec.allOf, { t, v } = scoreState(spec, p), tone = TOKEN[v.tone];
   const padY = compact ? 3 : PAD_Y, pillH = ROLE.op.lh + 2 * padY, rowPad = compact ? 6 : ROW_PAD;   // (the small layout's rows stand a little closer)
   const pillW = (o) => 2 * PAD_X + wOf(H, 'op', o[0]) + (allOf ? 0 : PILL_GAP + wOf(H, 'pt', pointsText(o[1])));
   const natural = Math.max(...spec.rows.map((r) => r.o.reduce((s, o) => s + pillW(o), 0) + (r.o.length - 1) * PILL_GAP));
@@ -143,7 +146,7 @@ export function gridGroups(spec) {
     const ce = ans(ri, ci), cells = [], q = [[ri, ci]];
     seen.add(ri * nc + ci);
     while (q.length) {   // the joined cells next to each other with the same words (one shape each)
-      const [r, c] = q.pop();
+      const [r, c] = /** @type {number[]} */ (q.pop());
       cells.push([r, c]);
       for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const r2 = r + dr, c2 = c + dc;
@@ -153,6 +156,7 @@ export function gridGroups(spec) {
       }
     }
     const has = (r, c) => cells.some((x) => x[0] === r && x[1] === c);
+    /** @type {number[]|null} */
     let box = null, best = -1;   // the block of whole cells inside the shape with the most cells (the wider on a tie): the words go there
     for (let r0 = 0; r0 < nr; r0++) for (let r1 = r0; r1 < nr; r1++) for (let c0 = 0; c0 < nc; c0++) for (let c1 = c0; c1 < nc; c1++) {
       let all = true;
@@ -160,7 +164,7 @@ export function gridGroups(spec) {
       const sc = all ? ((r1 - r0 + 1) * (c1 - c0 + 1)) * 10 + (c1 - c0) : -1;
       if (sc > best) { best = sc; box = [r0, r1, c0, c1]; }
     }
-    out.push({ ce, tone: ce[2], cells, box });
+    out.push({ ce, tone: ce[2], cells, box: /** @type {number[]} */ (box) });
   }
   return out;
 }
@@ -223,7 +227,9 @@ const turnGrid = (spec) => ({
 function drawGrid(spec0, W, compact, p0, H) {
   const turned = !gridFits(spec0, W, compact, H) && gridFits(turnGrid(spec0), W, compact, H);
   const spec = turned ? turnGrid(spec0) : spec0, p = turned ? { ...p0, r: p0.c, c: p0.r } : p0;
-  const ops = [], nc = spec.colsH.length;
+  /** @type {Op[]} */
+  const ops = [];
+  const nc = spec.colsH.length;
   const { hdrW, g, ins, cw, padX, padY, minH, cFace } = gridDims(spec, W, compact);
   const xs = [...spec.colsH, null].map((_, i) => hdrW + g / 2 + i * cw);   // the lines between the columns (a shape is pulled in by half a gap from each, so the last ends at W)
   const groups = gridGroups(spec);
@@ -303,7 +309,9 @@ function hyphenate(H, face, textIn, width) {
   }).join(' ');
 }
 function drawLadder(spec, W, compact, p, H) {
-  const { ROLE, TOKEN } = H, ops = [], n = spec.steps.length, s = p.s, rc = !!p.rc && s >= 2;
+  /** @type {Op[]} */
+  const ops = [];
+  const { ROLE, TOKEN } = H, n = spec.steps.length, s = p.s, rc = !!p.rc && s >= 2;
   // one step's words from (x, y) in a width: → height. The lit one says "Patient is here" above and what the stage means below.
   const stepWords = (st, i, x, y0, width, reserveYou) => {
     const on = i === s, tone = TOKEN[st[3]];

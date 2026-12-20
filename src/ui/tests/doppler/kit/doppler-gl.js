@@ -1,3 +1,5 @@
+// @ts-check
+
 // The trace's picture: the spectrum ring, the noise floor over it and the wall filter's dark band (one fragment a pixel).
 // The 3D app draws the lines in the same pass (spectrum-gl.ts splices doppler-synth's shader into this one: no ring), so a line's pixels are the ones.
 export const DISPLAY_FS = `#version 300 es

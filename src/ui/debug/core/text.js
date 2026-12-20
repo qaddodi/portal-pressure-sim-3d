@@ -5,7 +5,12 @@ import { readerList } from './registry.js';
 import { findingText } from './rules.js';
 
 export const SUMMARY_MAX = 2000;
+const errText = (e) => /** @type {Error|undefined} */ (e)?.message || e;
 
+/**
+ * @param {*} report
+ * @param {{ detail?: string, only?: string|string[] }} [opts]
+ */
 export function screenText(report, { detail = report?.detail || 'summary', only } = {}) {
   const ctx = { detail, env: { detail }, parts: report };
   const sel = only == null ? null : Array.isArray(only) ? only : [only];
@@ -14,7 +19,7 @@ export function screenText(report, { detail = report?.detail || 'summary', only 
   for (const r of readerList()) {
     if (!(r.id in report) || (sel && r.id !== 'page' && !sel.includes(r.id))) continue;
     let lines;
-    try { lines = r.text ? r.text(report[r.id], ctx) || [] : [`${r.id}: ${JSON.stringify(report[r.id])}`]; } catch (e) { lines = [`(${r.id} text failed: ${e?.message || e})`]; }   // alloc-rare
+    try { lines = r.text ? r.text(report[r.id], ctx) || [] : [`${r.id}: ${JSON.stringify(report[r.id])}`]; } catch (e) { lines = [`(${r.id} text failed: ${errText(e)})`]; }   // alloc-rare
     (r.id === 'page' ? head : body).push(...lines.filter(Boolean));
   }
   if (report.errors) body.push(`Readers that failed: ${Object.entries(report.errors).map(([k, v]) => `${k} (${v})`).join('; ')}.`);

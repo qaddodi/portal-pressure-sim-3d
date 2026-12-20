@@ -171,7 +171,10 @@ export function* fitGasSteps(poly = paintedOutline(), mouth = [esoAt(251).c, 251
   const { slack, ratio, bMax, neck } = GAS;
   // (The balloon's upper end is where the tube's bend ends, the cardia being where it is on this outline: the same bend as the tube's, so the tube runs on into the balloon.)
   const { E } = eso(), start = [mouth[0] + E[0] - esoAt(251).c, mouth[1] + E[1] - 251];
-  const at = (deg) => { const t = (deg * Math.PI) / 180, dir = [Math.cos(t), Math.sin(t)], end = bendArc(deg).at(-1); return { dir, p0: [start[0] + end[0], start[1] + end[1]] }; };
+  const at = (deg) => {
+    const t = (deg * Math.PI) / 180, dir = [Math.cos(t), Math.sin(t)], end = /** @type {number[]} */ (bendArc(deg).at(-1));
+    return { dir, p0: [start[0] + end[0], start[1] + end[1]] };
+  };
   // The widest half width that fits with the axis at deg (bisected; n points round the outline, a coarse look first, a fine one at the end).
   const widest = (deg, steps, n) => {
     const { dir, p0 } = at(deg);
@@ -203,7 +206,7 @@ export function* fitGasSteps(poly = paintedOutline(), mouth = [esoAt(251).c, 251
     const tried = [];
     for (const d of angles) { tried.push([d, widest(d, 8, 16)]); yield; }
     const top = Math.max(...tried.map((x) => x[1]));
-    deg = tried.find((x) => x[1] === top)[0];
+    deg = /** @type {number[]} */ (tried.find((x) => x[1] === top))[0];
     b = widest(deg, 16, 32);
   }
   const { dir, p0 } = at(deg);

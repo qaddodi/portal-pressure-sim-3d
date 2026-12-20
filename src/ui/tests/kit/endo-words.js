@@ -1,3 +1,4 @@
+// @ts-check
 export const ENDO_WORDS = {
   "position": "Distal esophagus · 36 cm",
   "gradeTip": "Small, <5 mm; Large, ≥5 mm.",

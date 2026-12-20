@@ -1,4 +1,3 @@
-// @ts-nocheck (the code, kept as it is: the drawing half is src/ui/charts/curve/frame.ts and course-frame.ts)
 import { TILE, RATE } from '../../deck/kit/table-marks.js';
 import { lineMeta, cutsOf, fmtTick, placeWord } from './curve-pure.generated.js';
 import { measure } from '../measure.ts';
@@ -19,7 +18,7 @@ export function courseOf(t) {
     from: pick(obj(t?.from), ['preset', 'presetDays', 'params', 'days', 'ramp']),
     event: pick(ev, ['params', 'action']),
     wait: int(t?.wait, 14, 1, 60), after: int(t?.after, 28, 1, 90),
-    then: [].concat(t?.then || []).filter((b) => b && typeof b.name === 'string' && b.name).slice(0, 2)
+    then: /** @type {{ name?: string, params?: *, c?: * }[]} */ ([]).concat(t?.then || []).filter((b) => b && typeof b.name === 'string' && b.name).slice(0, 2)
       .map((b, j) => ({ name: b.name, params: obj(b.params), c: str(b.c, BRANCH_C[j]) })),
     words: { event: str(wd.event, 'Event'), before: str(wd.before, ''), start: str(wd.start, ''), rise: str(wd.rise, ''), axis: str(wd.axis, 'Days'), label: str(wd.label, `${m.name}, ${m.unit}`),
       title: str(wd.title, `${m.name} over the days`), short: str(wd.short, 'Over the days') },
@@ -41,7 +40,7 @@ export function courseSeries(t, head, tail) {
   if (!Array.isArray(head) || !Array.isArray(tail) || head.length !== 2 + c.wait || tail.length !== c.then.length * c.after) return null;
   const v = (s) => (Number.isFinite(s?.fp?.[c.reading]) ? s.fp[c.reading] * m.x : null);
   const before = v(head[0]), days = head.slice(1).map((s, k) => [k, v(s)]);
-  const tails = c.then.map((b, j) => ({ name: b.name, c: b.c, pts: [days.at(-1), ...tail.slice(j * c.after, (j + 1) * c.after).map((s, i) => [c.wait + 1 + i, v(s)])] }));
+  const tails = c.then.map((b, j) => ({ name: b.name, c: b.c, pts: [/** @type {number[]} */ (days.at(-1)), ...tail.slice(j * c.after, (j + 1) * c.after).map((s, i) => [c.wait + 1 + i, v(s)])] }));
   if (before == null || days.some((p) => p[1] == null) || tails.some((q) => q.pts.some((p) => p[1] == null))) return null;
   return { name: m.name, unit: m.unit, d: m.d, before, head: days, tails, wait: c.wait, days: total };
 }

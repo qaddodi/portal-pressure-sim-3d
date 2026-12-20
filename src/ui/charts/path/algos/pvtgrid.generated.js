@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Portal vein clot without cirrhosis: long-term anticoagulation. Baveno VIII Fig. 5 and 9.10 (checked on guidelines/baveno-viii-2026.pdf,
 // 7 Nov 2026): 9.10a a permanent major risk factor: long-term therapeutic anticoagulation (strong). 9.10b without one: long-term lower-dose
 // DOACs can be considered (weak). 9.10c after complete resolution of a reversible factor and with no permanent factor: stopping can be
@@ -35,7 +34,10 @@ export default {
       next: cell[1] ? `${cap(cell[1])}.` : '',
     };
   },
-  chips(p) { const q = norm(p); return [rowsH.find((r) => r[0] === q.r)[1], colsH.find((c) => c[0] === q.c)[1]]; },
+  chips(p) {
+    const q = norm(p);
+    return [/** @type {string[]} */ (rowsH.find((r) => r[0] === q.r))[1], /** @type {string[]} */ (colsH.find((c) => c[0] === q.c))[1]];
+  },
   patientFor: (tool) => norm(tool?.patient),
   worst: { r: 'no', c: 'min' },   // (the longest two answers)
   notes: 'In a portal vein thrombosis without cirrhosis, the duration of anticoagulation depends on two questions (9.10, Fig. 5): was the risk factor reversible (provoked, within 3 months), and is any permanent risk factor major (the major ones are listed in supplement Table S4). With a permanent major risk factor, long-term therapeutic anticoagulation is recommended (9.10a, strong). With no major permanent factor, long-term lower-dose DOACs can be considered (9.10b, weak). After complete resolution of a reversible factor, with no permanent factor, stopping can be considered (9.10c, weak).',
