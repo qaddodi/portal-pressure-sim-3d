@@ -19,6 +19,6 @@ The pressure formula stays on a short card. The renal guide clears its label. Th
 
 The build plans lint against the available comparison branches and reports a missing base explicitly. The earlier Pages workflow change from the other thread remains intact. No workflow, release-policy or quarantine change here.
 
-## Reproduction
+## How to test
 
 Run the focused tests for reads-one-source, charts-profile, live-numbers-mount, b11-endo, b11-abdomen, audit-card-layout, clinical-citations, clinical-facts, tutorial, clock, sheet-swipe and release-gate. Regenerate charts with node scripts/bake-charts.mjs before npm run pre-push -- --cap 1800 --test-timeout 600. Repeat the engine-owned quarantined cases after the separate pin move. Compare the left and right obstruction fixtures above, then switch from the Large scope slide to the Small comparison and back. On a short phone sheet, open Pressure, Kidney, Ascites and IR. With a TIPS in place, open More views and press Escape. In sideways Treat, scroll to Changes. Chromium viewport checks do not establish real iPhone behavior.

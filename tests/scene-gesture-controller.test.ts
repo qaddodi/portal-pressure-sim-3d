@@ -400,12 +400,11 @@ test('without a whole to return to (the shot is the whole figure) the limits are
   assert.deepEqual({ k: r.hand.k, x: r.hand.x, y: r.hand.y }, { k: 1, x: 0, y: 0 });
 });
 
-test('one finger pans in every view, whatever the setting; it never turns the figure', () => {
+test('one finger turns the figure without panning', () => {
   const r = rig();
   const T = { pointerType: 'touch' };
   r.ptr('pointerdown', 1, 400, 300, T); r.ptr('pointermove', 1, 440, 300, T); r.advance(16); r.ptr('pointermove', 1, 520, 300, T);
-  assert.equal(r.orbit, 0, 'a finger does not turn');
-  assert.ok(r.hand.x !== 0, `it pans: ${r.hand.x}`);
+  assert.notEqual(r.orbit, 0); assert.equal(r.hand.x, 0);
 });
 
 test('a turn springs home by itself 2 s after the last finger lifts; a new touch restarts the wait', async () => {
@@ -417,13 +416,13 @@ test('a turn springs home by itself 2 s after the last finger lifts; a new touch
   assert.match(src, /const onDown = \(ev: PtrEv\) => \{\n    homeCancel\(\);/);
 });
 
-test('two fingers: sliding together tilts (no zoom), spreading zooms (no tilt); one finger pans', () => {
+test('two fingers pan together and pinch to zoom even when tilt is enabled', () => {
   let pitch = 0;
   const r = rig({ free: () => true, orbitPitch: () => pitch, setOrbitPitch: (p: number) => { const ch = p !== pitch; pitch = p; return ch; } });
   const t = { pointerType: 'touch' };
   r.ptr('pointerdown', 1, 300, 300, t); r.ptr('pointerdown', 2, 400, 300, t);
   for (let i = 1; i <= 6; i++) { r.advance(16); r.ptr('pointermove', 1, 300, 300 - i * 8, t); r.ptr('pointermove', 2, 400, 300 - i * 8, t); }
-  assert.notEqual(pitch, 0, 'the slide tilted'); assert.equal(r.hand.k, 1, 'and did not zoom');
+  assert.equal(pitch, 0); assert.equal(r.orbit, 0); assert.deepEqual(r.hand, { k: 1, x: 0, y: -48 });
   r.ptr('pointerup', 1, 300, 252, t); r.ptr('pointerup', 2, 400, 252, t);
   const p0 = pitch;
   r.ptr('pointerdown', 3, 300, 300, t); r.ptr('pointerdown', 4, 400, 300, t);
@@ -455,21 +454,20 @@ test('double tap, keep the finger down and slide: one-finger zoom about that poi
   r.run(500); assert.equal(r.taps.length, 0, 'the first tap never picks and the zoom is not a pick');
 });
 
-test('a finger held still for ~0.4 s turns and tilts the camera when dragged; a drag without the hold still pans (owner, 25 Nov)', () => {
+test('a held drag pans and a moving finger keeps rotating past the hold time', () => {
   let pitch = 0;
   const mk = () => rig({ free: () => true, orbitPitch: () => pitch, setOrbitPitch: (p) => { pitch = p; return true; } });
   const T = { pointerType: 'touch' };
   const a = mk();
   a.ptr('pointerdown', 1, 400, 300, T); a.run(500);
   a.ptr('pointermove', 1, 440, 330, T); a.ptr('pointermove', 1, 460, 350, T);
-  assert.ok(a.orbit !== 0 && pitch !== 0, 'held then dragged: it turns and tilts');
-  assert.deepEqual({ x: a.hand.x, y: a.hand.y }, { x: 0, y: 0 }, 'and does not pan');
+  assert.equal(a.orbit, 0); assert.equal(pitch, 0); assert.ok(a.hand.x > 0 && a.hand.y > 0);
   pitch = 0;
   const b = mk();
   b.ptr('pointerdown', 1, 400, 300, T); b.run(100);
   b.ptr('pointermove', 1, 440, 330, T); b.ptr('pointermove', 1, 460, 350, T); b.run(500);
-  assert.equal(b.orbit, 0); assert.equal(pitch, 0);
-  assert.ok(b.hand.x > 0 && b.hand.y > 0, 'dragged at once: it pans as before');
+  b.ptr('pointermove', 1, 480, 380, T);
+  assert.ok(b.orbit !== 0 && pitch !== 0); assert.deepEqual(b.hand, { k: 1, x: 0, y: 0 });
 });
 
 test('the hold never fires once a second finger is down or the finger lifted, and dispose clears it', () => {
@@ -547,4 +545,22 @@ test('a double tap on a named structure frames it and keeps the card the first t
   c.r.ptr('pointerdown', 1, 300, 300, T); c.r.ptr('pointermove', 1, 300, 340, T); c.r.ptr('pointerup', 1, 300, 340, T); c.r.run(500);
   assert.equal(c.sel, 'was', 'the slide-zoom puts the first tap\'s pick back');
   assert.deepEqual(c.frames, []);
+});
+
+test('lifting after a stationary hold opens the menu, lifting after a held pan does not', () => {
+  let menus = 0;
+  const r = rig({ context: () => { menus++; } });
+  const touch = { pointerType: 'touch' };
+  for (const pan of [false, true]) {
+    r.ptr('pointerdown', 1, 400, 300, touch);
+    r.run(500);
+    if (pan) {
+      r.ptr('pointermove', 1, 440, 300, touch);
+      r.ptr('pointermove', 1, 480, 300, touch);
+    }
+    r.ptr('pointerup', 1, pan ? 480 : 400, 300, touch);
+    assert.equal(menus, 1);
+  }
+  r.run(500);
+  assert.equal(r.taps.length, 0);
 });

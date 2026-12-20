@@ -185,11 +185,11 @@ test('a finger held still and lifted without moving asks for the menu at that po
   assert.deepEqual(r.hand, hand0); assert.equal(r.orbit, 0);
 });
 
-test('a finger that held and then moved still turns the figure and asks for no menu; a quick tap still picks; a mouse click still picks', () => {
+test('a finger that held and then moved pans the figure and asks for no menu; a quick tap still picks; a mouse click still picks', () => {
   const r = rig();
   r.ptr('pointerdown', 300, 200); r.advance(HOLD_MS + 20);
   r.ptr('pointermove', 330, 200); r.advance(16); r.ptr('pointermove', 360, 200); r.ptr('pointerup', 360, 200); r.advance(1000);
-  assert.deepEqual(r.ctx, []); assert.notEqual(r.orbit, 0, 'the hold became the turn');
+  assert.deepEqual(r.ctx, []); assert.equal(r.orbit, 0); assert.ok(r.hand.x > 0, 'the hold became a pan');
   const q = rig();
   q.ptr('pointerdown', 300, 200); q.advance(60); q.ptr('pointerup', 300, 200); q.advance(1000);
   assert.deepEqual(q.taps, [[300, 200]]); assert.deepEqual(q.ctx, []);

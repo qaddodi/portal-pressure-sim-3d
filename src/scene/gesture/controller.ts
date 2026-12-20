@@ -20,17 +20,17 @@ export const FIGURE_CLAIM = 'figure';
 // 2 s after the last finger lifts (owner, 20 Nov: HOME_AFTER_MS, critically damped), and at once on Fit, a second tap on the view pill or the 0 key (refit) and with a new shot (a slide,
 // a catheter step, another view), which eases it home with the move (camera/rig.ts). Help › Touch says the same (ui/shell/HelpSheets.tsx, tests/help-touch.test.ts).
 //
-//   one finger drag                pan the figure (a finger always pans); held still ~0.4 s first, it turns instead
+//   one finger drag                turn and tilt the figure
 //   mouse drag                     turn the figure (±25°, or all the way round in free exploration; with momentum); Shift, middle button: pan
 //   an Apple Pencil                is a finger everywhere (owner's ruling, I-16: ui/surface/gesture.ts isFinger)
-//   two fingers                    pinch to zoom and pan together: the point under the midpoint stays under it (and tilt, where the view allows a free turn)
+//   two fingers                    pinch to zoom and pan together: the point under the midpoint stays under it
 //   one finger after a pinch       carries on as a pan (never a tap, never thrown)
 //   trackpad two-finger scroll     pan        trackpad pinch (and Ctrl or ⌘ + wheel)   zoom about the pointer
 //   mouse wheel                    zoom about the pointer, glided      double click   zoom in ×2 (Shift: out) about the point
 //   double tap                     zoom in ×2 about the point; a finger's tap on empty space waits 0.32 s (a double tap there never highlights); on a named structure it picks at once
 //   double tap or click on a name  frames that vessel or organ as a slide would (free play: the host's `frame`); on empty space the ×2 zoom
 //   double tap, hold, slide        one-finger zoom about the point (down: in, up: out)
-//   one finger held still ~0.4 s   then drag: turns the camera (and tilts it where the view allows a free turn) instead of panning
+//   one finger held still ~0.4 s   then drag to pan
 //   tap                            pick a vessel, an organ or the belly's fluid
 // Touches that start at the screen's edge are the system's (back swipe, home bar). Cards and the wallet are page elements above the canvas, so a gesture that
 // starts on one never reaches this controller: the figure and the cards never fight over a finger.
@@ -112,8 +112,6 @@ export interface GestureHost {
   unframe?(): boolean;
 }
 
-// (the tap, double tap and hold are the gesture table's, ui/surface/gesture.ts, one set for the figure and every other recogniser. HOLD_MS: a finger held this
-// long without moving turns from a pan into a turn and tilt of the camera, owner 25 Nov: "if I hold my finger without moving ... tilting rather than panning")
 export { TAP_SLOP_TOUCH, TAP_SLOP_MOUSE, DOUBLE_TAP_MS, DOUBLE_TAP_PX, HOLD_MS };
 /** One-finger zoom after a double tap (Google Maps): the zoom's log per pixel of slide; sliding down zooms in, up zooms out. */
 export const DZOOM_PER_PX = 0.007;
@@ -122,11 +120,11 @@ export const isSystemEdge = (e: { pointerType: string; clientX: number; clientY:
   e.pointerType === 'touch' && (e.clientY > vp.h - 34 || e.clientX < 12 || e.clientX > vp.w - 12);
 
 type Drag =
-  // (`held`: the finger held still first, the hold that would turn the figure: lifted without moving it asks for the menu)
+  // (`held`: the finger held still first, lifted without moving it asks for the menu)
   // (`still`: the turn is held (a talk or a held camera): the drag only tells a tap from a move, it turns nothing)
   | { type: 'rotate'; x: number; y: number; orbit0: number; pitch0?: number; moved: boolean; trail: number[]; touch: boolean; held?: boolean; still?: boolean; pair?: PairTurn }
   | { type: 'pan'; x: number; y: number; v0: View; moved: boolean; trail: number[]; noFling: boolean; touch: boolean }
-  | { type: 'pinch'; pa: [number, number]; pb: [number, number]; d0: number; k0: number; anchor: Pt; moved: boolean; m0: Pt; tilt?: { o0: number; p0: number }; mode?: 'zoom' | 'tilt' }
+  | { type: 'pinch'; pa: [number, number]; pb: [number, number]; d0: number; k0: number; anchor: Pt; moved: boolean; m0: Pt }
   | { type: 'dzoom'; m: Pt; y0: number; k0: number; anchor: Pt; moved: boolean; prev: unknown; at: boolean }
   | { type: 'ignore' };
 
@@ -379,11 +377,8 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   function startPinch(): Drag {
     const [a, b] = [...pointers.values()] as [[number, number], [number, number]];
     const m = { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
-    // Two fingers tilt (where the gate allows) (their middle turns the figure), the spread still zooms
-    const tilt = host.free?.() && host.setOrbitPitch ? { o0: host.orbit(), p0: host.orbitPitch?.() ?? 0 } : undefined;
-    return { type: 'pinch', pa: a, pb: b, d0: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), k0: host.hand().k, anchor: anchorAt(m, host.hand(), host.centre()), moved: false, m0: m, tilt };
+    return { type: 'pinch', pa: a, pb: b, d0: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), k0: host.hand().k, anchor: anchorAt(m, host.hand(), host.centre()), moved: false, m0: m };
   }
-  /** The one place a drag turns the figure (dragToOrbit): the one finger's or mouse's, or two fingers' middle. */
   const turnBy = (o0: number, dx: number) => host.setOrbit(dragToOrbit(o0, dx));
   const stillDrag = (ev: PtrEv): Drag => ({
     type: 'rotate', x: ev.clientX, y: ev.clientY, orbit0: host.orbit(), moved: false, trail: trail(ev.clientX, ev.clientY), touch: isFinger(ev.pointerType), still: true,
@@ -424,19 +419,17 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       drag = { type: 'dzoom', m, y0: ev.clientY, k0: host.hand().k, anchor: anchorAt(m, host.hand(), host.centre()), moved: false, prev: lastTap.sel, at: lastTap.at };
       return;
     }
-    // a mouse turns the figure; Shift or the middle button pans (a trackpad's own two fingers pan through wheel events)
-    const free = !!host.free?.();
-    // A finger always pans, in every view and whatever the setting (two fingers pinch, or tilt where allowed, see startPinch); a mouse drag turns the figure (both axes with Tilt all around)
-    if (touch && !ev.shiftKey && ev.button !== 1) {
-      // held still, a finger pans no more: it turns the camera (and tilts it where tilt is allowed), as the mouse does
+    if (ev.shiftKey || ev.button === 1) { drag = startPan(ev.clientX, ev.clientY, touch); return; }
+    drag = {
+      type: 'rotate', x: ev.clientX, y: ev.clientY, orbit0: host.orbit(), pitch0: host.free?.() ? host.orbitPitch?.() ?? 0 : undefined,
+      moved: false, trail: trail(ev.clientX, ev.clientY), touch,
+    };
+    if (touch) {
       holdT = env.timer(() => {
         holdT = 0;
-        if (still() || pointers.size !== 1 || !drag || drag.type !== 'pan' || drag.moved) return;
-        const { x, y } = drag;
-        drag = { type: 'rotate', x, y, orbit0: host.orbit(), pitch0: free ? host.orbitPitch?.() ?? 0 : undefined, moved: false, trail: trail(x, y), touch: true, held: true };
+        if (!still() && pointers.size === 1 && drag?.type === 'rotate' && !drag.moved) drag.held = true;
       }, HOLD_MS);
     }
-    drag = ev.shiftKey || ev.button === 1 || touch ? startPan(ev.clientX, ev.clientY, touch) : { type: 'rotate', x: ev.clientX, y: ev.clientY, orbit0: host.orbit(), pitch0: free ? host.orbitPitch?.() ?? 0 : undefined, moved: false, trail: trail(ev.clientX, ev.clientY), touch };
   };
   const pushTrail = (tr: number[], x: number, y: number) => {
     const now = env.now();
@@ -475,11 +468,6 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       const d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
       const spread = Math.abs(d - drag.d0), slide = Math.hypot(m.x - drag.m0.x, m.y - drag.m0.y);
       if (spread > 10 || slide > 10) drag.moved = true;
-      // two fingers either pinch (they move apart or together: zoom) or slide together (tilt), decided once from the first 12 px and kept for the gesture, so a tilt never
-      // zooms on the side and a pinch never tilts (before, both ran at once: the figure zoomed in and out while it tilted)
-      if (drag.tilt && !drag.mode && (spread > 12 || slide > 12)) { drag.mode = slide > spread * 1.2 ? 'tilt' : 'zoom'; if (drag.mode === 'tilt') { drag.m0 = m; drag.tilt = { o0: host.orbit(), p0: host.orbitPitch?.() ?? 0 }; } }
-      if (drag.mode === 'tilt' && drag.tilt) { turnBy(drag.tilt.o0, m.x - drag.m0.x); host.setOrbitPitch?.(dragToPitch(drag.tilt.p0, m.y - drag.m0.y)); return; }
-      if (drag.tilt && !drag.mode) return;   // (undecided: nothing moves yet)
       const k = softK((drag.k0 * d) / drag.d0, kMin(), kMax()), p = panFor(m, drag.anchor, k, host.centre());
       host.setHand({ k, x: p.x, y: p.y }); handSample(80);
       return;
@@ -487,6 +475,11 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     const slop = drag.touch ? TAP_SLOP_TOUCH : TAP_SLOP_MOUSE;
     if (drag.type === 'rotate' && drag.still) { if (!drag.moved && Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) > slop) drag.moved = true; return; }
     if (drag.type === 'rotate') {
+      // Keep a stationary hold eligible for the menu until it becomes a pan.
+      if (drag.held) {
+        if (Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) > slop) drag = startPan(ev.clientX, ev.clientY, true, true);
+        return;
+      }
       const dx = ev.clientX - drag.x;
       if (!drag.moved && Math.abs(dx) + Math.abs(ev.clientY - drag.y) > slop) { drag.moved = true; drag.x = ev.clientX; drag.y = ev.clientY; }
       else if (drag.moved) { turnBy(drag.orbit0, dx); if (drag.pitch0 != null) host.setOrbitPitch?.(dragToPitch(drag.pitch0, ev.clientY - drag.y)); pushTrail(drag.trail, ev.clientX, ev.clientY); }
