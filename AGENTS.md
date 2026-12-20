@@ -54,7 +54,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 
 ## How to work (the owner's standing rules)
 - **Branches.** Work on your own branch `claude/<name>` and merge into the integration branch `claude/project-thread-ge1swr` (it publishes the site).
-  Never push `main` directly; merge to `main` only when the owner says so.
+  Never push `main` directly; merge to `main` only when the owner says so. `main` holds the app and ships the live site (its 19 Dec merge, e216ef40, was intended: owner, 20 Dec).
 - **No GitHub Actions runners for checks or sweeps.** The only workflows are `.github/workflows/pages.yml` (build and publish) and `bake.yml` (bakes the chart numbers, see Preview); neither runs tests. Batch pushes: each deploy costs storage.
 - **Tests are fast and targeted.** While iterating run the one test file you change (`node --test tests/talk-state.test.ts`, seconds). Never the whole suite in the cloud.
   `npm run typecheck`, `npm run lint` and `npm test` are node only.

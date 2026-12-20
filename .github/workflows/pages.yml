@@ -1,4 +1,4 @@
-# The only workflow in this repo: build the site and publish it on GitHub Pages. No tests run here (10 Dec: the daily full run on Actions was dropped; its count was only
+# Build the site (bake.yml is the other workflow: it bakes the chart numbers and then starts this one) and publish it on GitHub Pages. No tests run here (10 Dec: the daily full run on Actions was dropped; its count was only
 # ever in the job log and spent 1-2 hours of minutes a day; the full suite is run by hand off Actions, scripts/tests-daily.mjs). No browser runs.
 #
 #   /          the live site, built from main (until main has the app, a redirect to /preview/)
@@ -225,7 +225,7 @@ jobs:
         env:
           VITE_FEEDBACK_EMAIL: ${{ vars.PUBLIC_FEEDBACK_EMAIL }}
         run: |
-          # The preview must never wait on main (19 Dec): main's build is gated (scripts/release-gate.mjs: a green full-suite record, no failed check) and a refusal used to fail this step,
+          # The preview must never wait on main (19 Dec): main's build is gated (scripts/release-gate.mjs: the commit must come from the integration branch; it reads no test record) and a refusal used to fail this step,
           # which stopped the whole job, so the integration branch's preview was not published either. The gate is unchanged: a refused main still ships nothing. The run says so (a warning on
           # the run and in its summary), the preview deploys, and / holds the redirect plus the tester guides (plain files in main's public/guides, linked at /guides/) until main passes.
           live_fallback() {
