@@ -8,7 +8,7 @@ import { startUpdateWatch } from './update.ts';
 import { splashHeld } from '../boot/ready.ts';
 import { talkOn } from '../state/deck.ts';
 import { lowData } from '../boot/data-saver.ts';
-import { buildLabel } from '../ui/shell/build-pill.ts';
+import { buildLabel } from './build-label.ts';
 
 import { clock } from '../clock/frame.ts';
 import { STORAGE_PREFIX } from '../state/settings.ts';
