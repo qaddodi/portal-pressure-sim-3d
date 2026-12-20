@@ -6,6 +6,8 @@ import type { CopiedSlide } from '../src/decks/hp/types.ts';
 import { chainSig, decodeResults, type BakedDeck } from '../src/ui/charts/baked/store.ts';
 import { BAKE_VERSION, engineKey } from '../src/ui/charts/baked/key.ts';
 import { readdirSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { encode, memoAsync } from './disk-memo.ts';
 
 export type Result = { fp?: Record<string, number | null>; params?: unknown } | undefined;
 const baked = new URL('../public/baked/', import.meta.url);
@@ -41,11 +43,18 @@ export function chainResults(slides: readonly CopiedSlide[], upto = slides.lengt
   const whole = bakedChain(steps, slides.length);
   if (whole) { const run = Promise.resolve(whole); runs.set(key, { n: slides.length - 1, run }); return run.then((r) => r.slice(0, upto + 1)); }
   const run = (async () => {
+    // (the engine's messages for these steps are a pure run of the engine host: kept on disk by it, and the sequencer below reads them each time, so a UI edit never makes this cold)
+    const steps = chainOf(slides.slice(0, upto + 1) as never), salt = createHash('sha256').update(encode(steps)).digest('hex');
+    const msgs = await memoAsync(`chain-${salt.slice(0, 24)}`, ['src/engine/hales/host/worker-core.js'], async () => {
+      const got: unknown[] = [];
+      const core = createCore((m: never) => { got.push(m); });
+      core.handle({ type: 'run', running: false });
+      await core.handle({ type: 'sequence', steps, reqId: 1 });
+      core.dispose();
+      return got;
+    }, salt);
     const seq = sequencer(1);
-    const core = createCore((m: never) => seq.message(m));
-    core.handle({ type: 'run', running: false });
-    await core.handle({ type: 'sequence', steps: chainOf(slides.slice(0, upto + 1) as never), reqId: 1 });
-    core.dispose();
+    for (const m of msgs) seq.message(m as never);
     return slides.slice(0, upto + 1).map((_, i) => seq.results[i + 1] as Result);
   })();
   runs.set(key, { n: upto, run });

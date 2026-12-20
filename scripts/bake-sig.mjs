@@ -32,6 +32,7 @@ export const BAKED_OUTPUT = /^public\/(anatomy\/(skins|circuit-skins|organs-bake
 export const SHADER_FILE = /(^|\/)[a-z0-9.-]*(shaders?|glsl)[a-z0-9.-]*\.ts$/;
 /** The import graph of an entry file, as absolute paths, sorted: the entry and everything it reaches by an address.
  *  `skip(relativePath)` leaves a file out (and what only it reaches): a bake lists the folders its output cannot depend on. */
+/** @param {string} entry @param {(relativePath: string) => boolean} [skip] */
 export function graph(entry, skip = () => false) {
   const seen = new Set(), todo = [resolve(entry)];
   const out = (f) => { const r = f.startsWith(root) ? f.slice(root.length) : f; return SHADER_FILE.test(r) || BAKED_OUTPUT.test(r) || skip(r); };
@@ -45,6 +46,7 @@ export function graph(entry, skip = () => false) {
   return [...seen].sort();
 }
 /** The signature of a bake: its entry's whole graph, the extra data files the bake reads without importing, and package-lock.json. */
+/** @param {string} entry @param {string[]} [extras] @param {(relativePath: string) => boolean} [skip] */
 export function bakeSig(entry, extras = [], skip = () => false) {
   const h = createHash('sha256');
   const files = [...new Set([...graph(entry, skip), ...extras.map((e) => resolve(root, e)), resolve(root, 'package-lock.json')])].sort();
