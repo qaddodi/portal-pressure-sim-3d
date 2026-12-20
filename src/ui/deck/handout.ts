@@ -42,7 +42,9 @@ import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter
   withOther, type ArteryShown, type OtherCase } from './figures/group.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, sectionOf, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { TITLE_STEPS, titleStep } from './notes-title.ts';
-import { GAP, MARGINS, PAPER, pageCSS, onIOS, sheetBox, paginate, paginateIn, type Box } from './notes-pages.ts';
+import { GAP, MARGINS, PAPER, pageCSS, onIOS, sheetBox, paginate, paginateIn, type Box, type LayWatch } from './notes-pages.ts';
+import { layWatch } from './notes-lay-watch.ts';
+import { clock } from '../../clock/frame.ts';
 import { BODY_LINE_PT, CHART_SHARE, DC_BOX_PT, DC_PT, PLATE_GAP_MM } from './notes-wrap.ts';
 import { CAPTION_GAP_MM, GAPS, HEADS, LEAD, TYPE, glueDom } from './notes-type.ts';
 import { AUTHOR } from '../shell/words.ts';
@@ -1299,12 +1301,13 @@ function wirePage(w: Window, back?: string): void {
   // (the notes page, which Print notes left the app for: the way back to the app, which starts again where the reader was)
   if (back && home) { home.addEventListener('click', () => w.location.replace(back)); home.removeAttribute('hidden'); }
   bar.removeAttribute('hidden');
-  layOutSheets(w);
+  // (in one go, so the unlaid notes are never seen, and only as long as a laying may take: notes-lay-watch.ts)
+  void layOutSheets(w, { watch: layWatch(() => undefined, () => clock.nowReal()) });
 }
 
 /** The full notes as sheets of two columns (notes-pages.ts: Safari prints CSS columns as one column), laid out once the page's own fonts are in, so they are measured in the
  *  type they print in. A narrow screen shows the sheets scaled to its width; paper prints them at their size. */
-export function layOutSheets(w: Window, as?: { rest?: () => Promise<void> | void }): Promise<void> {
+export function layOutSheets(w: Window, as?: { rest?: () => Promise<void> | void; watch?: LayWatch }): Promise<void> {
   const doc = w.document, full = doc.getElementById('full');
   if (!full) return Promise.resolve();
   const faces = ['400 10pt Inter', '600 10pt Inter', displayLoad(600, '12pt'), displayLoad(400, '10pt')];
@@ -1316,7 +1319,7 @@ export function layOutSheets(w: Window, as?: { rest?: () => Promise<void> | void
     const head = full.querySelector('h1')?.textContent ?? '', box = sheetBox(), ios = onIOS(w.navigator);
     // (a number keeps its unit on one line before the words are measured into columns)
     glueDom(full);
-    const sheetsOf = { box, head, label: LEARNER.name };
+    const sheetsOf = { box, head, label: LEARNER.name, watch: as?.watch };
     // (in turns where the caller gives a `rest` (the background build, which shares the app's one thread), else in one go, as the notes page does)
     if (as?.rest) await paginateIn(doc, full, sheetsOf, as.rest); else paginate(doc, full, sheetsOf);
     doc.body.classList.add('sheets');
@@ -1391,7 +1394,7 @@ async function laidOut(html: string): Promise<string> {
   if (!fw) return html;
   try {
     fw.document.open(); fw.document.write(html); fw.document.close();
-    await layOutSheets(fw);
+    await layOutSheets(fw, { watch: layWatch(() => undefined, () => clock.nowReal()) });
     return `<!doctype html>\n${fw.document.documentElement.outerHTML}`;
   } catch { return html; } finally { fw.document.open(); fw.document.close(); }
 }

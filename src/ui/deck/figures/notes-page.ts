@@ -9,7 +9,7 @@ import { D_SMALL, EASE_ARRIVE } from '../../motion.ts';
 import type { Deck } from '../../../decks/schema.ts';
 import { loadDeck } from '../deck-of.ts';
 import { W } from '../words.ts';
-import { drawFigures, sheetStyle, type Run, type Walk, type WalkHooks } from './run.ts';
+import { LAID_SHARE, drawFigures, sheetStyle, type Run, type Walk, type WalkHooks } from './run.ts';
 import { isFigureMsg, isInstrumentKey, type FigureMsg } from './protocol.ts';
 import { readKept, keepFigures, readFigureSet, keepFigureSet } from './keep.ts';
 import { figureKey } from './figure-key.ts';
@@ -154,9 +154,9 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
     const pdf = tab ? import('../notes-pdf.ts').then((m) => m.openNotesPdf(deck, win, figures, { progress: pdfProgress })) : Promise.resolve(false);
     void pdf.then((made) => (made ? undefined : page())).catch((e: unknown) => say(why(e)));
   }, () => say(W.notFound));
-  /** the PDF's progress, on the sheet's own line, bar and % readout: from where the notes were laid out (0.94) to 100% */
+  /** the PDF's progress, on the sheet's own line, bar and % readout: from where the figures end (LAID_SHARE) to 100% */
   const pdfProgress = (done: number, words: string): void => {
-    const p = 0.94 + 0.06 * Math.min(1, Math.max(0, done));
+    const p = LAID_SHARE + (1 - LAID_SHARE) * Math.min(1, Math.max(0, done));
     if (run.progress) { run.progress(p, words); return; }
     const line = doc.querySelector('.nf-say'), fill = doc.querySelector<HTMLElement>('.nf-fill'), pct = doc.querySelector('.nf-pct');
     if (line) line.textContent = words;

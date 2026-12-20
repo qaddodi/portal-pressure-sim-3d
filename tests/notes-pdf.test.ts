@@ -10,7 +10,8 @@ import { PdfFile, pdfText } from '../src/ui/deck/pdf-file.ts';
 import { PdfFonts, type FontData, type FontFiles } from '../src/ui/deck/pdf-fonts.ts';
 import { PdfDraw, jpegInfo, parseColor } from '../src/ui/deck/pdf-draw.ts';
 import { addPage, closePdf, splitPixels } from '../src/ui/deck/pdf-page.ts';
-import { PDF_MAX_PAGES } from '../src/ui/deck/notes-pdf.ts';
+import { PDF_MAX_PAGES, makePartsPdf, type PartsMake } from '../src/ui/deck/notes-pdf.ts';
+import { LAY_SPARE_MS, LAY_WORDS, layWatch } from '../src/ui/deck/notes-lay-watch.ts';
 import { DISPLAY_FAMILY } from '../src/ui/type-faces.ts';
 
 const dir = 'public/fonts/pdf/';
@@ -254,4 +255,47 @@ test('a figure\'s lines are strokes with their width, caps, joins and dash, and 
   assert.match(c, /Tf 3 w 1 j 1 1 1 RG 1 Tr/, 'the halo is drawn as the letters\' outline, round at the corners');
   assert.equal((c.match(/TJ ET/g) ?? []).length, 2, 'the halo and the letters are two runs: the outline does not join the fill');
   assert.match(c, /Tf 0 Tr .*TJ ET$/m, 'the letters after a halo say they are filled: the render mode outlives the text object');
+});
+
+// (20 Dec, ascites stuck at 94%: the talk was laid up to 25 times with no word on the sheet; a whole limit of 150 s then cut it off, and its page laid it all again)
+test('the laying says each page it lays and only creeps on the bar, fuller layings begin only within their time, and a laying given up on stops', () => {
+  let t = 0;
+  const heard: [number, string][] = [];
+  const w = layWatch((d, words) => heard.push([d, words]), () => t);
+  w.laying!(0, 'first');
+  for (let n = 1; n <= 12; n++) { t += 900; w.sheet!(n); }
+  assert.ok(w.spare!(), 'within its time a fuller laying may begin');
+  w.laying!(1, 'better');
+  for (let n = 1; n <= 12; n++) { t += 900; w.sheet!(n); }
+  assert.ok(t >= LAY_SPARE_MS && !w.spare!(), 'past its time no other laying begins');
+  for (let i = 1; i < heard.length; i++) assert.ok(heard[i]![0] >= heard[i - 1]![0], `the bar never goes back: ${heard[i - 1]![1]} then ${heard[i]![1]}`);
+  assert.ok(heard.every(([d]) => d >= 0 && d < 1), 'the laying never fills the bar: the pages are still to be drawn');
+  assert.equal(heard[1]![1], LAY_WORDS.page(2));
+  assert.ok(heard.some(([, x]) => x === LAY_WORDS.better(1, 5)));
+  const pages = heard.filter(([, x]) => /^Laying out page/.test(x)).map(([, x]) => Number(/\d+/.exec(x)![0]));
+  assert.deepEqual(pages, [...pages].sort((a, b) => a - b), 'the page named never goes back');
+  let stop = false;
+  const s = layWatch(() => undefined, () => t, { stopped: () => stop });
+  s.sheet!(1);
+  stop = true;
+  assert.throws(() => s.sheet!(2), /stopped/, 'a laying given up on stops at its next sheet');
+});
+
+test('a PDF that keeps moving is never cut off however long it takes; one that stops moving is given up on, and its laying told to stop', async () => {
+  const win = { document: {}, location: { href: 'http://localhost/preview/' } } as unknown as Window;
+  const deck = Promise.resolve(null);
+  const wait = (ms: number): Promise<void> => new Promise((ok) => { setTimeout(ok, ms); });   // lint-ok raw-time: a test's own stand-in for a slow device
+  let stopped: (() => boolean) | undefined;
+  const make = (steps: number[]): PartsMake => ({
+    page: async () => 'page', lay: async () => {},
+    pdf: async (_h, _t, env) => { stopped = env.stopped; for (const ms of steps) { await wait(ms); env.progress(0.5, 'step'); } return new Uint8Array([1]); },
+  });
+  const said: string[] = [];
+  const moving = await makePartsPdf([{ deck, figures: undefined }], win, { progress: (_d, w) => said.push(w), talk: 'x', title: 'X', quietMs: 80 }, make([40, 40, 40, 40]));
+  assert.ok(moving, 'four steps of 40 ms each, 160 ms in all, past a quiet limit of 80 ms: made');
+  assert.equal(said[0], LAY_WORDS.numbers, 'the sheet says the numbers are being worked out before anything is laid');
+  assert.equal(stopped?.(), false);
+  const stuck = await makePartsPdf([{ deck, figures: undefined }], win, { progress: () => undefined, talk: 'x', title: 'X', quietMs: 80 }, make([20, 200]));
+  assert.equal(stuck, null, 'a step that never comes: given up on');
+  assert.equal(stopped?.(), true, 'and its laying told to stop');
 });

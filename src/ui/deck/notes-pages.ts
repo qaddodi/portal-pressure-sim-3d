@@ -68,7 +68,10 @@ export interface LayRule { twoLine: boolean; fired: number; score: number; noise
 /** What a laid sheet was kept in, and the versions that came near it: the plan a repair lays the talk again from (`repair`). */
 export interface SheetPlan { t: Try; left: string; score: number; alts: { t: Try; score: number; left: string }[] }
 /** `replay`: the versions the first sheets are laid in (the rest are searched); `plan` and `blanks` come back: each kept sheet's plan and its blank share once the talk is finished. */
-export interface SheetsOf { box: Box; head?: string; label?: string; foot?: string; rule?: LayRule; replay?: readonly Try[]; plan?: SheetPlan[]; blanks?: number[]; fill?: number }
+export interface SheetsOf { box: Box; head?: string; label?: string; foot?: string; rule?: LayRule; replay?: readonly Try[]; plan?: SheetPlan[]; blanks?: number[]; fill?: number; watch?: LayWatch }
+/** Who hears the laying (the notes' loading sheet, notes-pdf.ts): each sheet kept and each whole laying begun; `spare` false stops the optional layings that only make the pages fuller,
+ *  so a talk is laid once at least and never for minutes (20 Dec, ascites stuck at 94%: up to 25 layings of about 35 s each). */
+export interface LayWatch { sheet?(n: number): void; laying?(k: number, why: 'first' | 'better'): void; spare?(): boolean }
 
 /** The column a unit is put in: put it, take it back, ask whether the column now runs over, whether it holds nothing, and move on to the next column. `split`, for a unit that may
  *  break (a paragraph of background), puts the longest head of it that fits in the column and returns the rest, or returns null when no head fits; `alone` asks it of a unit
@@ -2294,6 +2297,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           log.push({ q, aims: aimsBefore, plates: platesBefore, t: keptT, laid: laidPlates, left: keptLeft, score: best!.score, alts: tried.filter((x) => x.t !== keptT) });
           plates += laidPlates;
           kept++;
+          o.watch?.sheet?.(kept);
           if (o.rule) o.rule.score += best!.score;
           // (a sheet that placed nothing at all still moves on: its first unit stands alone on it, so nothing loops)
           if (got!.marks?.none) { put(q[0]!); got = { rest: q.slice(1) }; }
@@ -2859,16 +2863,20 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   setTitleStep(full, o.box);
   const rule: LayRule = { twoLine: true, fired: 0, score: 0 };
   const o1: SheetsOf = { ...o, rule };
+  let lays = 0;
+  // (each laying after the first only makes the pages fuller: it runs while the watcher can spare the time, LayWatch)
+  const more = (): boolean => { if (o.watch?.spare && !o.watch.spare()) return false; o.watch?.laying?.(++lays, 'better'); return true; };
+  o.watch?.laying?.(0, 'first');
   let host = yield* lay(doc, full, band, units, 2, o1, colophon), used = rule, won = o1, plain = false;
   // (where the two-line rule decided a break, the talk is laid again with the old three lines and the better layout stands: fewer sheets, then the lower score. A tiny change in one sheet
   // moves its blank down the talk, so which rule serves a talk is judged on the whole talk (Hvpg and Variceal bleed, 18 Dec))
-  if (rule.fired > 0) {
+  if (rule.fired > 0 && more()) {
     const again = unitsOf(twin), old: LayRule = { twoLine: false, fired: 0, score: 0, noise: 0.002 }, o2: SheetsOf = { ...o, rule: old };
     setTitleStep(twin, o.box);
     const host2 = yield* lay(doc, twin, again.band, again.units, 2, o2, again.colophon);
     if (beats(o2, won, old.score, rule.score)) { host = host2; used = old; won = o2; }
   }
-  if (flat) {
+  if (flat && more()) {
     const again = unitsOf(flat), plainRule: LayRule = { twoLine: used.twoLine, fired: 0, score: 0, noise: used.noise }, o3: SheetsOf = { ...o, rule: plainRule };
     setTitleStep(flat, o.box);
     const host3 = yield* lay(doc, flat, again.band, again.units, 2, o3, again.colophon);
@@ -2877,7 +2885,7 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   // (a page still over the blank limit: the talk is laid again with a key line two lines under its heading at a column's foot instead of three, and with the sheet judge taking a version that scores
   // a little worse where that leaves a page fuller (its noise); the better laying stands, if it has fewer pages over the limit)
   for (const v of LAY_VARIANTS) {
-    if (!overOf(won.blanks ?? []).length) break;
+    if (!overOf(won.blanks ?? []).length || !more()) break;
     const src = master.cloneNode(true) as HTMLElement;
     if (plain) for (const m of tallMonitors(src)) m.removeAttribute('data-tall');
     const again = unitsOf(src), o5: SheetsOf = { ...o, rule: { ...used, fired: 0, score: 0, ...v } }, r = o5.rule!;
@@ -2890,13 +2898,13 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   type Laying = { host: HTMLElement; plan: SheetPlan[]; blanks: number[]; fill: number; done?: boolean };
   const states: Laying[] = [{ host, plan: won.plan ?? [], blanks: won.blanks ?? [], fill: won.fill ?? 1 }];
   const seenStates = new Set<string>([`${(won.blanks ?? []).join()}:${(won.fill ?? 1).toFixed(2)}`]);
-  for (let lays = 0; lays < REPAIR_LAYS; ) {
+  for (let repairs = 0; repairs < REPAIR_LAYS; ) {
     // (the best laying not yet taken apart, its first page over the limit: each sheet from there back is laid in the versions that left another page after it)
     const cur = states.filter((x) => !x.done && wantsRepair(x.blanks)).sort((a, b) => layCost(a.blanks, a.fill) - layCost(b.blanks, b.fill))[0];
     if (!cur) break;
     cur.done = true;
     const spots = overOf(cur.blanks), tried = new Set<number>();
-    for (const j of spots) for (let k = j; k >= Math.max(0, j - REPAIR_BACK) && lays < REPAIR_LAYS; k--) {
+    for (const j of spots) for (let k = j; k >= Math.max(0, j - REPAIR_BACK) && repairs < REPAIR_LAYS; k--) {
       // (a sheet is taken once, whichever page over the limit it stands behind)
       if (tried.has(k * 1000 + j)) continue;
       tried.add(k * 1000 + j);
@@ -2909,7 +2917,7 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
         return true;
       }).slice(0, REPAIR_ALTS);
       for (const a of alts) {
-        if (lays++ >= REPAIR_LAYS) break;
+        if (repairs++ >= REPAIR_LAYS || !more()) break;
         const src = master.cloneNode(true) as HTMLElement;
         if (plain) for (const m of tallMonitors(src)) m.removeAttribute('data-tall');
         const again = unitsOf(src), r: LayRule = { twoLine: used.twoLine, fired: 0, score: 0, noise: used.noise, leadHere: used.leadHere };

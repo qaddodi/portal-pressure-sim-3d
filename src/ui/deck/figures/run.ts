@@ -64,7 +64,9 @@ export interface Run {
 }
 
 /** The bar's share for the talk's opening, and where it stands once the figures are in and the notes are being laid out. */
-const OPENING_SHARE = 0.12, LAID_SHARE = 0.94;
+const OPENING_SHARE = 0.12;
+/** Where the figures end on the bar and the notes' own laying and drawing begin (20 Dec: at 0.94 the whole PDF had 6 points of the bar, and stood at 94% while it laid the talk). */
+export const LAID_SHARE = 0.6;
 /** The bar's share once `n` of `of` figures are done: the opening, then the figures evenly, up to where the laying out begins. Pure. */
 export const shareAt = (n: number, of: number): number => (of > 0 ? OPENING_SHARE + ((LAID_SHARE - OPENING_SHARE) * Math.min(n, of)) / of : LAID_SHARE);
 
@@ -183,7 +185,7 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
 
   const hooks: WalkHooks = {
     at: (i) => { say.textContent = FIG_WORDS.progress(i + 1, asks.length); bar(shareAt(i, asks.length)); },
-    took: (i, svg) => { bar(shareAt(i + 1, asks.length)); if (svg == null) return; figures.set(asks[i]!.block, svg); drawn++; },
+    took: (i, svg) => { bar(shareAt(i + 1, asks.length)); if (svg == null) return; if (!figures.has(asks[i]!.block)) drawn++; figures.set(asks[i]!.block, svg); },
     extra: (key, svg) => { figures.set(key, svg); },
     stopped: () => stopped,
   };
