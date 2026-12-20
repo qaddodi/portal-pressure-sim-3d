@@ -4,7 +4,7 @@
 // `--check` builds nothing and says whether the file on disk is the one for the current inputs (its digest).
 // The organs are the approved placement's (re-inflated organs, gut tubes, the caudate egg; docs/approved/anatomy-placement.md), with the digest of every input that makes them (organs-digest.mjs).
 import { readFileSync, writeFileSync } from 'node:fs';
-import { gzipSync } from 'node:zlib';
+import { gzipBest } from './gz-best.mjs';
 import { fileURLToPath } from 'node:url';
 import { BAKED_ORGANS_FILE, BAKED_ORGANS_LOD_FILE, ORGAN_DATA, bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
 
@@ -41,8 +41,8 @@ else {
     const boot = made.map(([id, g]) => (first(id) ? [id + LOD_SUFFIX, one.get(id)] : [id, g]));
     const late = [...made.filter(([id]) => first(id)).map(([id, g]) => [id + FINE_SUFFIX, g]), ...[...one].filter(([id]) => !first(id)).map(([id, g]) => [id + LOD_SUFFIX, g])];
     const level1 = [...one];
-    const raw = encodeOrgans(boot, digest), gz = gzipSync(raw, { level: 9 });
-    const rawLod = encodeOrgans(late, digest, RAW_IDS.map((id) => [id, ORGAN_MESHES[id]()])), gzLod = gzipSync(rawLod, { level: 9 });
+    const raw = encodeOrgans(boot, digest), gz = await gzipBest(raw);
+    const rawLod = encodeOrgans(late, digest, RAW_IDS.map((id) => [id, ORGAN_MESHES[id]()])), gzLod = await gzipBest(rawLod);
     console.log(`organs: level 1 of ${level1.length} organs prepared in ${Date.now() - t1} ms`);
     writeFileSync(out, gz);
     writeFileSync(BAKED_ORGANS_LOD_FILE, gzLod);

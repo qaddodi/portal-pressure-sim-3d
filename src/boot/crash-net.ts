@@ -3,7 +3,7 @@
 // When the app is left broken (BROKEN_COUNT faults inside BROKEN_WINDOW_MS: a storm, not a stray) the same quiet recovery as a lost graphics context appears: a pill that fades in with Reload, Copy details and Keep going
 // (ErrorNote.tsx). Keep going silences the pill for QUIET_MS; the faults are still kept. Nothing here runs per frame, and nothing is sent anywhere.
 import { create } from 'zustand';
-import { caught } from '../ui/debug/caught.ts';
+import { caught } from '../shared/caught.ts';
 import { setClockFaultSink, clock } from '../clock/frame.ts';
 
 export interface Fault {

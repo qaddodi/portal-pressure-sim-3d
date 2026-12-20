@@ -9,7 +9,6 @@ import { fmt } from '../ir-shims.js';
 
 /** How long a marker takes to drop onto its point (ms) and how far above (or below) its place it starts (px). */
 export const DROP_MS = D_SMALL;
-export const DROP_PX = 10;
 const STEM = 7, PAD = 6, PILL_H = 18;
 /** The share of a marker that has dropped, `since` ms after its reading was taken (0 before it, 1 from DROP_MS on; eased out). */
 export function dropK(since) {

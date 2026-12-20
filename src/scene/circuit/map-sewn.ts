@@ -10,7 +10,7 @@ import { NETWORK } from '../vessels/network.ts';
 import type { TubeRun } from '../vessels/tubes.ts';
 import type { ShuntEnd } from '../vessels/shunt-ends.ts';
 import { COURSES } from './course.ts';
-import { circuitRadius, findCircuitJunctions } from './skins.ts';
+import { circuitRadius, findCircuitJunctions } from './inventory.ts';
 import { indexOf } from '../../engine/vessel-data.ts';
 import { ringShare, sunkEnd } from './map-ends.ts';
 

@@ -1,18 +1,15 @@
 // Where a surgical shunt is sewn onto a vein (stage-geo.js SIDE_HOSTS / SIDE_INSIDE, stage-tubes.js SINK / FLARED, fork-joins.js sideEndScale / flareScale): the shunt narrows at that end to the
 // host's own caliber, its round end sinks inside the host's wall (narrowing further, so it never shows past the far wall as a bump) and its heel flares toward the wall like a real
-// end-to-side anastomosis, not a pipe pushed against the vein. Pure: the tables, and what they make of a course.
-import { NETWORK, NETWORK_BY_ID } from './network.ts';
-import { REST, coursesOf } from './shape.ts';
-import { smoothJoinsOn } from './join-mode.ts';
-import { isPermanent, nearestOnPolyline } from './skin/inventory.ts';
+// end-to-side anastomosis, not a pipe pushed against the vein. Pure: the tables, and what they make of a course (shape.ts shuntEnds reads them for each vessel).
+import { nearestOnPolyline } from './skin/permanent.ts';
 import type { Vec3 } from './skin/types.ts';
 import { piecesOf } from '../anatomy/whole-pieces.ts';
 
 /** One end of a shunt: the host's radius (scene units); whether the end lies inside the host's lumen (so it narrows there), whether a sink (SINK: narrowed but not further reduced) and flares. */
 export interface ShuntEnd { hostR: number; inside: boolean; sink: boolean; flare: boolean; /** the host's axis direction where the end lands (a unit vector), for a generated end: the strands of a braid fan along it (strand-fan.ts) */ dir?: Vec3; /** a generated end (not the Warren's or the portocaval's own row): its flare may not take the tube wider than its host (tubes.ts) */ capped?: true }
-interface Row { hosts: readonly [readonly string[], readonly string[]]; inside: readonly [boolean, boolean]; sink?: boolean; flare: boolean }
+export interface Row { hosts: readonly [readonly string[], readonly string[]]; inside: readonly [boolean, boolean]; sink?: boolean; flare: boolean }
 /** The Warren shunt leaves the splenic vein's side (its start runs on from the divided splenic vein, so it is not inside) and ends inside the left renal vein; the portocaval shunt sinks into the cava. */
-const ROWS: Readonly<Record<string, Row>> = {
+export const ROWS: Readonly<Record<string, Row>> = {
   S_DSR: { hosts: [[...piecesOf('V_SPL'), 'SV_MID'], piecesOf('V_KID_L')], inside: [false, true], flare: true },
   S_PC: { hosts: [[], [...piecesOf('IVC_IS'), ...piecesOf('ILI_IVC')]], inside: [false, true], sink: true, flare: true },
 };
@@ -85,47 +82,5 @@ export function endProfileFor(pts: readonly Vec3[], hosts: readonly HostAxis[]):
   return a || b ? [a, b] : null;
 }
 
-/** The generated rows: every end of a vessel that is not a permanent tube (a collateral, a shunt, TIPS, DIPS) that lands on a permanent vessel's wall (the network's own courses at rest, the host found by `sewnEndAt`). Built once per join mode, from the courses (which do
- *  not depend on this table: it only adds taper and flare), so asking for a course while it is built gets the table as it stands. */
-const generated = new Map<boolean, Map<string, readonly [ShuntEnd | null, ShuntEnd | null]>>();
-let building = false;
-function generatedRows(): Map<string, readonly [ShuntEnd | null, ShuntEnd | null]> {
-  const mode = smoothJoinsOn(), hit = generated.get(mode);
-  if (hit) return hit;
-  const out = new Map<string, readonly [ShuntEnd | null, ShuntEnd | null]>();
-  if (building) return out;
-  building = true;
-  try {
-    const hosts = NETWORK.filter(isPermanent).map((h): HostAxis => ({ pts: coursesOf(h, REST)[0]!.pts as readonly Vec3[], radius: h.radius }));
-    for (const v of NETWORK) {
-      if (isPermanent(v) || v.feeder || v.id.includes('~F') || ROWS[v.id]) continue;
-      const pts = coursesOf(v, REST)[0]?.pts as readonly Vec3[] | undefined;
-      const e = pts ? endProfileFor(pts, hosts) : null;
-      if (e) out.set(v.id, e);
-    }
-    generated.set(mode, out);
-  } finally { building = false; }
-  return out;
-}
-
-/** The two ends of a vessel drawn sewn onto a host (the Warren and portocaval shunts' own rows, then every other collateral, shunt or stent end that lands on a wall), or null for a vessel that has none. */
-export function shuntEnds(id: string): readonly [ShuntEnd | null, ShuntEnd | null] | null {
-  const row = ROWS[id], own = NETWORK_BY_ID.get(id);
-  if (!row) return own ? generatedRows().get(id) ?? null : null;
-  if (!own) return null;
-  const end = (i: 0 | 1): ShuntEnd | null => {
-    let r = 0;
-    for (const h of row.hosts[i]) r = Math.max(r, NETWORK_BY_ID.get(h)?.radius ?? 0);
-    if (!(r > 0)) return null;
-    // (only the end inside a host is narrowed further and flared: SIDE_INSIDE, or SINK's own)
-    // (a sink end's flare never takes the tube wider than the host it is sewn into: the portocaval heel stood 1.25 times the cava's width, a bulge at the join)
-    const flared = row.flare && i === 1 && (row.inside[i] || !!row.sink);
-    return { hostR: r, inside: row.inside[i], sink: !!row.sink && i === 1, flare: flared, ...(i === 1 && (row.sink || row.inside[i]) ? { capped: true as const } : {}) };
-  };
-  const a = end(0), b = end(1);
-  return a || b ? [a, b] : null;
-}
-/** One end of a vessel as it is sewn (`shuntEnds`), or null: the profile every tube and seam reads, the Circuit asks `endProfileFor` for a path of its own. */
-export const endProfile = (id: string, end: 0 | 1): ShuntEnd | null => shuntEnds(id)?.[end] ?? null;
 /** The shunt's width share at an end: the host's caliber against its own, never under SHUNT_END_MIN (stage-tubes.js tubeHostW). */
 export const endShare = (e: ShuntEnd | null, radius: number): number => (e && radius > 0 ? Math.min(1, Math.max(SHUNT_END_MIN, e.hostR / radius)) : 1);

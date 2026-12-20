@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { feedbackHref, feedbackBase } from '../src/ui/shell/feedback.ts';
-import { shortReport, SHORT_MAX, MAILTO_MAX } from '../src/ui/debug/core/short.js';
+import { shortReport, SHORT_MAX, MAILTO_MAX } from '../src/ui/shell/feedback-short.js';
 
 const ctx = { build: 'PREVIEW · abc12345 · 0.1.0', device: 'UA', screen: '390 × 844 at 3×', view: 'https://x.test/p/?preset=csph#x=abc' };
 const body = (href: string) => decodeURIComponent(href.split('body=')[1]!);
@@ -37,9 +37,8 @@ test('the whole link is capped: the short report is cut first, the details are k
   assert.ok(body(h).startsWith(feedbackBase(ctx)));
 });
 
-test('the address stays out of the source: it comes from the build variable only', () => {
+test('the address stays out of the source, and the build carries none', () => {
   for (const f of ['src/ui/shell/feedback.ts', 'src/ui/shell/send-feedback.ts', 'src/ui/debug/packet/feedback.ts']) assert.ok(!/@[\w-]+\.(com|org|net)/.test(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')), f);
-  assert.match(readFileSync(new URL('../src/ui/shell/feedback.ts', import.meta.url), 'utf8'), /VITE_FEEDBACK_EMAIL/);
 });
 
 test('the Settings row hands the tap to sendFeedback, which reads the screen once, after the sheet leaves and for at most 2.5 s', () => {

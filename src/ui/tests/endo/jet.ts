@@ -4,7 +4,7 @@
 // in and shortens as it eases out.
 import { withAlpha, type Rgba } from '../../charts/colour.ts';
 import type { Shape } from '../../charts/scene.ts';
-import { ribbon } from './bleed.ts';
+import { ribbon } from './ribbon.ts';
 import { clamp } from '../../../shared/num.ts';
 
 export const JET_SEG = 18;

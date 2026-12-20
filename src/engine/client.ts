@@ -11,7 +11,8 @@ export interface WorkerLike {
 }
 
 export interface ClientHandlers {
-  onFrame(f: EngineFrame): void;
+  /** `foreign`: the worker holds a patient the page turned down (see `onForeignPatient`); the frame is for nobody on screen, so the page takes in nothing of it (it only acknowledges the paint). */
+  onFrame(f: EngineFrame, foreign?: boolean): void;
   onCrash(message: string): void;
   /** The page's real-time wait (`clock.afterReal`, never scaled): runs fn once after ms and returns how to cancel it. Without it nothing times out (tests that need no watchdog). */
   after?(fn: () => void, ms: number): () => void;
@@ -19,6 +20,9 @@ export interface ClientHandlers {
   onStall?(stalled: boolean): void;
   /** How long a worker may say nothing while a request waits before every waiting request is rejected as stalled. Default `STALL_MS`. */
   stallMs?: number;
+  /** A patient switch the stall gave up on has been answered after all, and no other switch waits: the worker now holds a patient the page said it could not open, while every label still names the one before.
+   *  The page puts the labelled patient back in the worker and resolves true; a false or a throw leaves the worker unusable, so the client crashes (the page never shows one patient under another's name). */
+  onForeignPatient?(): Promise<boolean>;
 }
 
 /** A worker that has said nothing at all (no frame, no step, no answer) for this long while a request waits is stalled: the request is rejected, so a card never hangs for ever (review 3 Dec, item 8). */
@@ -30,7 +34,7 @@ export interface SeqStep { type: 'seqStep'; reqId: number; i: number; fp: Record
 
 export class EngineClient {
   private nextId = 1;
-  private waiting = new Map<number, { resolve(m: FromWorker): void; reject(e: Error): void }>();
+  private waiting = new Map<number, { resolve(m: FromWorker): void; reject(e: Error): void; stall?(e: Error): void }>();
   private steps = new Map<number, (m: SeqStep) => void>();
   private worker: WorkerLike;
   private h: ClientHandlers;
@@ -38,8 +42,12 @@ export class EngineClient {
   private dead: Error | null = null;
   private cancelWatch: (() => void) | null = null;
   private stalled = false;
-  /** `preset` requests (a patient switch) not yet answered. The worker answers in the order it works, so a frame that arrives while one is pending was built for the patient before it. */
+  /** `preset` requests (a patient switch) not yet answered, those the stall rejected included: the worker goes on with them, so it answers them late (`lost`).
+   *  The worker answers in the order it works, so a frame that arrives while one is pending was built for the patient before it. */
   private switches = 0;
+  private lost = new Set<number>();
+  /** The worker holds a patient the page turned down and the page is putting its own back: frames of these moments are the wrong patient's. */
+  private foreign = false;
   constructor(worker: WorkerLike, h: ClientHandlers) {
     this.worker = worker; this.h = h;
     worker.onmessage = (e) => this.receive(e.data);
@@ -65,6 +73,8 @@ export class EngineClient {
       this.waiting.set(reqId, {
         resolve: (m) => { if (isSwitch) this.switches--; (resolve as (m: FromWorker) => void)(m); },
         reject: (e) => { if (isSwitch) this.switches--; reject(e); },
+        // (a stall rejects the page's wait, never the worker's work: it will still load that patient, so the switch stays counted until it answers, and `take` hears how it ended)
+        stall: isSwitch ? (e) => { this.lost.add(reqId); reject(e); } : undefined,
       });
       this.worker.postMessage({ ...msg, reqId });
       this.watch();
@@ -95,7 +105,7 @@ export class EngineClient {
       this.h.onStall?.(true);
       const err = new Error(`The simulation did not answer for ${Math.round((this.h.stallMs ?? STALL_MS) / 1000)} s.`);
       const all = [...this.waiting.values()]; this.waiting.clear(); this.steps.clear();
-      for (const w of all) w.reject(err);
+      for (const w of all) { if (w.stall) w.stall(err); else w.reject(err); }
     }, this.h.stallMs ?? STALL_MS);
   }
 
@@ -105,15 +115,29 @@ export class EngineClient {
   }
 
   private take(m: FromWorker) {
-    if (m.type === 'frame') { this.h.onFrame(m); return; }
+    if (m.type === 'frame') { this.h.onFrame(m, this.foreign); return; }
     if (m.type === 'seqStep') { this.steps.get(m.reqId)?.(m as unknown as SeqStep); return; }
     if (m.type === 'crash') { this.crash(m.message); return; }
     const reqId = (m as { reqId?: number }).reqId;
     if (reqId == null) return;
+    if (this.lost.delete(reqId)) { this.switches--; if (m.type === 'presetLoaded') this.putBack(); return; }
     const w = this.waiting.get(reqId);
     if (!w) return;
     this.waiting.delete(reqId);
     if (m.type === 'error') w.reject(new Error(m.message)); else w.resolve(m as Reply);
+  }
+
+  /** A switch the page gave up on was loaded by the worker after all. When no other switch waits (one that does will settle which patient the worker holds), the worker holds a patient the page turned down
+   *  while every label names the one before: frames are marked `foreign` until the page has put its patient back, and a page that cannot crashes the client rather than show one patient under another's name. */
+  private putBack() {
+    if (this.dead || this.switches > 0) return;
+    this.foreign = true;
+    let done: Promise<boolean>;
+    try { done = this.h.onForeignPatient ? this.h.onForeignPatient() : Promise.resolve(false); } catch { done = Promise.resolve(false); }
+    done.catch(() => false).then((ok) => {
+      this.foreign = false;
+      if (!ok) this.crash('The simulation is on a different patient than the one shown, and could not go back. Reload to carry on.');
+    });
   }
 
   /** The worker is gone (its own crash message, an error event, a boot that never answered): tell the app once, then fail everything that waits. */
@@ -124,7 +148,7 @@ export class EngineClient {
     this.failAll(this.dead);
   }
 
-  private failAll(err: Error) { const all = [...this.waiting.values()]; this.waiting.clear(); for (const w of all) w.reject(err); }
+  private failAll(err: Error) { const all = [...this.waiting.values()]; this.waiting.clear(); for (const w of all) w.reject(err); this.lost.clear(); this.switches = 0; }
 
   dispose() { this.cancelWatch?.(); this.cancelWatch = null; this.dead ??= new Error('engine client disposed'); this.failAll(this.dead); this.worker.onerror = null; this.worker.onmessageerror = null; this.worker.terminate?.(); this.worker.onmessage = null; }
 }

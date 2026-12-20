@@ -1,10 +1,10 @@
-// What the audit's capture reads of a slide's procedure to plan its pictures (capture-fast.ts): the steps its card lists, and the beat they play on. The procedure link (ui/deck/procs-link.ts)
-// plays them one a Next on the first beat that shows the slide's own words, so a picture at the end of each step is taken there; the plan itself is pure (debug/snapshot/static/pictures.ts).
-import { copiedOf } from '../../../decks/hp/copied-of.ts';
-import { procPlanOf, stepsOfPlan } from '../../deck/procs-plan.ts';
-import { viewAt, type Stop } from '../../deck/presenter-machine.ts';
-import type { Deck } from '../../../decks/schema.ts';
-import type { StopProc } from '../../../debug/snapshot/static/pictures.ts';
+// A slide's procedure as pictures are planned from it (audit capture-fast.ts, Print notes' figures/proc-steps.ts): the steps its card lists and the beat they play on,
+// the first beat that shows the slide's own words, where the procedure link (ui/deck/procs-link.ts) plays them one a Next; pure (debug/snapshot/static/pictures.ts plans).
+import { copiedOf } from '../../decks/hp/copied-of.ts';
+import { procPlanOf, stepsOfPlan } from './procs-plan.ts';
+import { viewAt, type Stop } from './presenter-machine.ts';
+import type { Deck } from '../../decks/schema.ts';
+import type { StopProc } from '../../debug/snapshot/static/pictures.ts';
 
 /** The slide's procedure, or null when it has none (or the talk's copied data is not in). `steps` counts the reading played after the run (TIPS, then its gradient) as the card does. */
 export function procOfStop(deck: Deck, stops: readonly Stop[], stop: number): StopProc | null {

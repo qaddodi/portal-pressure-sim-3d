@@ -225,7 +225,7 @@ test('M8: every state the talk really publishes passes the notes window\'s check
 });
 
 // ---- L2 ----
-const { fitMailto, cutAt } = await import('../src/ui/debug/core/short.js');
+const { fitMailto, cutAt } = await import('../src/ui/shell/feedback-short.js');
 test('L2: a long emoji note, Arabic with emoji, and a cut through a character never stop the draft from being built', () => {
   const emoji = '\u{1F600}'.repeat(1000), arabic = 'مرحبا \u{1F600} '.repeat(400);
   for (const [name, extra] of [['emoji', emoji], ['arabic+emoji', arabic], ['edge', 'x'.repeat(5989) + emoji], ['lone half', 'ab\uD83D']] as const) {

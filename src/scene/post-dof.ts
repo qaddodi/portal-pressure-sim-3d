@@ -251,7 +251,7 @@ export class PostDof {
     };
     this.gather = new ShaderMaterial({ name: 'post dof', vertexShader: DOF_VS, fragmentShader: DOF_GATHER_FS, depthTest: false, depthWrite: false, blending: NoBlending, uniforms });
     this.mix = new ShaderMaterial({ name: 'post dof mix', vertexShader: DOF_VS, fragmentShader: DOF_MIX_FS, depthTest: false, depthWrite: false, transparent: true, uniforms: { tBlur: { value: null } } });
-    // a failure the driver reports on either program is told here by the shader guard (debug/shader-guard.ts `extras`)
+    // a failure the driver reports on either program is told here by the shader guard (scene/gl/shader-guard.ts `extras`)
     this.copy = new ShaderMaterial({ name: 'post dof copy', vertexShader: DOF_VS, fragmentShader: DOF_COPY_FS, depthTest: false, depthWrite: false, blending: NoBlending, uniforms: { tFrom: { value: null } } });
     for (const m of [this.gather, this.mix, this.copy]) m.userData.onFail = () => { this.failed = true; };
     const quad = (m: ShaderMaterial, s: Scene) => { const mesh = new Mesh(new PlaneGeometry(2, 2), m); mesh.frustumCulled = false; s.add(mesh); };

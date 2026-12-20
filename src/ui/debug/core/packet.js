@@ -27,7 +27,7 @@ export const findingKey = (f) => `${f.rule}|${String(f.what || '').replace(/\s+/
 
 /** A finding about the last seconds of motion (the recorder's, a rule over a history) rather than the state on the screen. */
 export const isMotion = (f) => f.scope === 'history' || f.scope === 'motion' || (f.scope == null && f.at != null);
-export const splitFindings = (list) => ({ state: (list || []).filter((f) => !isMotion(f)), motion: (list || []).filter(isMotion) });
+const splitFindings = (list) => ({ state: (list || []).filter((f) => !isMotion(f)), motion: (list || []).filter(isMotion) });
 
 const tidyFinding = (f) => {
   const o = { rule: String(f.rule), what: String(f.what ?? ''), where: String(f.where ?? '') };

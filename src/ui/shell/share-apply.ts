@@ -6,7 +6,7 @@ import { useShell } from './store.ts';
 import { goToView } from './view-actions.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { setFigureSwitch, setUnitPick } from './figure-switch.ts';
-import { cleanExtras, type Extras } from '../debug/packet/state.ts';
+import { cleanExtras, type Extras } from './share-state.ts';
 import type { LookChoice } from '../../looks/looks.ts';
 import type { UnitId } from '../../scene/lobule/geometry.ts';
 import type { LensId } from '../../scene/lenses/model.ts';

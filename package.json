@@ -49,6 +49,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@gfx/zopfli": "^1.0.15",
     "@shaderfrog/glsl-parser": "^7.0.1",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",

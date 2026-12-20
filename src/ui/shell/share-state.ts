@@ -2,7 +2,7 @@
 // share link, so the link is its own deep link (`?script=&slide=` or `?preset=`, src/ui/shell/deep-link.ts) with the rest of the screen in a `#x=` part (the look, the lens,
 // the view, the label level, the figure's switches, the screen's size). The deep link reader leaves `#x` alone, so the link opens in any build; applyExtras puts it on after boot.
 // `captureState` reads the stores, `cleanExtras` is read from an address anyone can edit, so it keeps only what the app can apply. Pure of the page except those two.
-import type { AppSnapshot } from '../screen/app.ts';
+import type { AppSnapshot } from '../debug/screen/app.ts';
 
 export const STATE_V = 1;
 const LOOK_IDS = ['light', 'soft', 'dark', 'navy', 'black'];

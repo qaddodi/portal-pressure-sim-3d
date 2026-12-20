@@ -9,7 +9,7 @@ import { checkAny, SAFE_ID } from '../src/debug/snapshot/targets.ts';
 import { nextMove, reached, settled, type ProcView } from '../src/debug/snapshot/proc-walk.ts';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
-import { procOfStop } from '../src/ui/debug/audit/capture-proc.ts';
+import { procOfStop } from '../src/ui/deck/proc-of-stop.ts';
 import { copiedOf } from '../src/decks/hp/copied-of.ts';
 import { procPlanOf, stepsOfPlan } from '../src/ui/deck/procs-plan.ts';
 

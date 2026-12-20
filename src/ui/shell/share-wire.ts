@@ -14,7 +14,7 @@ import { adoptShared, yoursRecipe } from '../readings/yours.ts';
 import { beginNavigation } from '../patients/switching.ts';
 import { goToView } from './view-actions.ts';
 import { hasShare, loadShared, readShare, shareUrl, sharedParams, SHARE_WORDS, type ShareDeps, type ShareNow, type FigureExtras, type Shared, bindTalkEdits, addressWatcher } from './share.ts';
-import { SHARE_SHEETS, sheetName, type Cam } from '../debug/packet/state.ts';
+import { SHARE_SHEETS, sheetName, type Cam } from './share-state.ts';
 import { applyExtras } from './share-apply.ts';
 import { figureSwitches } from './figure-switch.ts';
 import { useLens } from '../../scene/lenses/store.ts';

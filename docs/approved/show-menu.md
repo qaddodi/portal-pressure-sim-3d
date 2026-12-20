@@ -36,7 +36,7 @@ His 1 Dec pick 5a named the phone's tab Figure while the laptop's button for the
 - The phone's bottom tab is **Show** (it was Figure, and before that Layers). The right-click menu's empty-figure group is **Show** and its back row says Show. The sheet's head says Show.
 - **One surface.** `blood` (the top bar's popover) and `layers` (the foot sheet) became one, `show` (`src/ui/surface/kinds.ts`): one `<Menu id="show">` in `src/ui/shell/ShowMenu.tsx` (was FigureMenu.tsx),
   mounted with the sheets on every screen. The menu shell makes it a float under the button on a laptop and a sheet from the foot on a phone, so there is no owner rule any more (`figureRowsOwner`, `figureSheet` are gone).
-  An old share link that names Blood or Layers still opens Show (`sheetName`, `src/ui/debug/packet/state.ts`).
+  An old share link that names Blood or Layers still opens Show (`sheetName`, `src/ui/shell/share-state.ts`).
 - **Fit to screen and Turn upright** (Circuit) are Show's first rows only where the zoom pill is not up (`zoomPillUp`, `shell/room.ts`: the phone and the upright iPad); where it is up they are the pill's buttons. Each has one home on a screen.
 - **Bars from one table.** `shell/features.ts` `BAR` holds each bar control's word, icon and place per layout; the top bar, the thumb bar and the presenter pill are generated from it, and `UI.menus.thumbTabs` is gone.
   Every opener writes `data-opens` and `aria-haspopup` through `opener()` (`surface/kinds.ts`; always `dialog`, the role the shell's boxes wear; lint rule `opener-literal`). The lens button is a real `<button>`.

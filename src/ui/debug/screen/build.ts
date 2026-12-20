@@ -9,7 +9,7 @@ import '../selfcheck/plugins.ts';
 import { readerList } from '../core/registry.js';
 import { runRules } from '../core/rules.js';
 import { screenText } from '../core/text.js';
-import { caught } from '../caught.ts';
+import { caught } from '../../../shared/caught.ts';
 import type { AppSnapshot } from './app.ts';
 import type { RawDom } from './raw.ts';
 
