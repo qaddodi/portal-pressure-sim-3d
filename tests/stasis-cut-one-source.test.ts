@@ -39,7 +39,7 @@ test('the main portal vein reads Slow under the talks\' normal floor, everywhere
   const floor = factValue('velocity.ge-16-cms');
   assert.equal(floor, 16);
   assert.equal(PV[0], floor, 'the Doppler and the velocity map (PROBE_NORMAL)');
-  assert.ok((SCALE as Record<string, [number, number, number[]]>).pvVel[2].includes(floor), 'the curve chart and the table bar draw the cut');
+  assert.ok(((SCALE as Record<string, unknown>).pvVel as [number, number, number[]])[2].includes(floor), 'the curve chart and the table bar draw the cut');
   const tile = (TILES as { id: string; s?: (v: number, m: object) => string }[]).find((t) => t.id === 'pvflow')!;
   for (const [v, word] of [[15.5, 'Slow'], [16.5, 'Normal']] as const) {
     assert.equal(judgeFlow(v, null, PV).word, word.toLowerCase(), `judgeFlow at ${v}`);
