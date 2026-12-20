@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { FROSTED, FADERS } from '../src/ui/shell/deck-fade.ts';
+import { loadRules, resolve } from '../scripts/css-cascade.mjs';
 
 const css = readFileSync('src/ui/shell/chrome-3d.css', 'utf8');
 const glass = readFileSync('src/ui/glass.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -87,9 +88,13 @@ test('every holder that stays opaque in a talk has no paint of its own left: the
 test('blur off: the dock\'s own fill leaves with its parts in a talk, and eases there (no empty box)', () => {
   const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => l.includes('data-noglass'));
   const find = (re: RegExp) => rules.find((l) => re.test(l));
-  const fill = find(/data-mode="deck"\] > \.app \.vdock \{ background-color: transparent; \}/);
-  assert.ok(fill, 'the dock\'s fill goes transparent in a talk with blur off');
-  assert.ok(fill!.startsWith('html[data-noglass]'), 'only with blur off: blur on has the glass face, which fades by itself');
+  // (by the cascade, not by the rule's text: a heavier lifted `background: var(--surface)` beat the clearing rule and left the slab over the card, 20 Dec)
+  const all = loadRules(), dock = (pre: string[]) => resolve(all, [...pre, 'main.stage-wrap', 'div.vdock.float-ui.stage-blocker'], ['background-color']) as Record<string, string | null>;
+  for (const app of ['div.app.thumb', 'div.app']) {
+    const o = dock(['html[data-noglass]', 'div.sh-root[data-mode=deck]', app]);
+    assert.equal(o['background-color'], 'transparent', `${app}: the dock's fill goes in a talk with blur off (${o['background-color:rule']})`);
+    assert.notEqual(dock(['html[data-noglass]', 'div.sh-root', app])['background-color'], 'transparent', `${app}: and stays in free play`);
+  }
   assert.match(find(/\.vdock \{ transition: [^}]*background-color var\(--d-surface\) var\(--ease-arrive\)/) ?? '', /background-color/, 'it eases, never pops');
   assert.ok(find(/data-mode="deck"\] > \.app \.vdock::before \{ opacity: 0; \}/), 'the phone dock\'s ::before fill goes too');
   assert.ok(find(/\.vdock::before \{ transition: opacity var\(--d-surface\)/), 'and eases');

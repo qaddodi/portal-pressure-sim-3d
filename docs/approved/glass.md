@@ -1,10 +1,11 @@
 # Glass (the one frost under cards, menus, pills and sheets)
 
-Reference commit: efe8eba32 (19 Nov 2026), `src/ui/glass.css`. The rule and its four states are in that file's header; `tests/glass.test.ts` holds the sites.
+Reference commit: efe8eba32 (19 Nov 2026), `src/ui/glass.css`. The rule and its three states are in that file's header; `tests/glass.test.ts` holds the sites.
 
 ## His words
 - 19 Nov 2026: "blur doesn't work for the menus, the UI and the cards; make it work and unified".
-- 1 Dec 2026: with Blur effect off the card keeps the same 66 percent tint, never an opaque or black box.
+- 1 Dec 2026: with Blur effect off the card keeps the same 66 percent tint, never an opaque or black box. (Superseded 20 Dec.)
+- 20 Dec 2026: "No blur makes things faded also black glitch. Need to be better. No blur = either very faint fade or no fade at all. Including menus". Blur off is now the solid surface on every glass box and the slide pill's face, the same fill as reduced transparency and Increase Contrast.
 
 ## Traits
 - The browser blurs what is behind the glass: blur 22 px, saturation 1.15, over `--glass-tint` (the surface at 66 percent). One rule, read from `data-glass`.

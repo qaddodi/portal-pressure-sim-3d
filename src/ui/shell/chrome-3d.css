@@ -17,9 +17,8 @@
 .sh-root[data-mode="deck"] > .app .vdock { box-shadow: none; }
 /* Blur effect off (html[data-noglass]): the dock has no frosted face then (.vd-face is display: none, glass.css), so the dock itself carries the solid fill (app-07-floating.css, app-11-deck-visuals.css .vdock:not([data-gl]),
    app-10-thumb-dock.css .vdock::before on a phone). Its parts fade away for a talk but that fill did not, and a dark empty rounded box stayed at the foot of every slide (owner, 1 Dec 2026: "when i removed blur in slides this rectangle
-   appeared"). The fill now eases away with the parts, on the same ease, and comes back with them; blur on never reaches these rules (the glass lists its own face, which fades). tests/deck-fade-blur.test.ts holds this. */
+   appeared"). The fill now eases away with the parts, on the same ease, and comes back with them (the clearing itself is in glass.css, the layer above the lifted fills). tests/deck-fade-blur.test.ts holds this. */
 html[data-noglass] .sh-root > .app .vdock { transition: box-shadow var(--d-surface) var(--ease-arrive), background-color var(--d-surface) var(--ease-arrive); }
-html[data-noglass] .sh-root[data-mode="deck"] > .app .vdock { background-color: transparent; }
 html[data-noglass] .sh-root > .app .vdock::before { transition: opacity var(--d-surface) var(--ease-arrive); }
 html[data-noglass] .sh-root[data-mode="deck"] > .app .vdock::before { opacity: 0; }
 /* (the parts are marked [data-fades] by deck-fade.ts, which asks FADERS of the bar and the dock alone: asked here, `:has(F) > :not(:has(F))` had a subject that names nothing, and every change

@@ -2,12 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { loadRules, resolve } from '../scripts/css-cascade.mjs';
 
 const css = readFileSync('src/ui/glass.css', 'utf8');
 const bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 // Fable review 3 Dec, 7: glass belongs to the surface, not to a list in glass.css. A box that is frosted says `data-glass` itself; glass.css has one rule per state (blur, reduced
-// transparency, blur off, both) that reads it. These are the boxes, by the class each wears and the file that draws it (the shells' own boxes, Panel, Menu and Dialog, are checked by their markup).
+// transparency, blur off) that reads it. These are the boxes, by the class each wears and the file that draws it (the shells' own boxes, Panel, Menu and Dialog, are checked by their markup).
 const SITES: readonly [cls: string, file: string][] = [
   ['tb-face', 'src/ui/shell/TopBar.tsx'], ['tb-face', 'src/ui/shell/topbar-motion.js'], ['top-right', 'src/ui/shell/TopBar.tsx'], ['zoom-pill', 'src/ui/shell/ZoomGroup.tsx'],
   ['vd-face', 'src/ui/shell/Dock.tsx'], ['vp-face', 'src/ui/shell/Dock.tsx'], ['vp-face', 'src/ui/shell/TopBar.tsx'],
@@ -56,9 +57,9 @@ test('no source marks a box data-glass that this test does not know, and the nam
   const bar = readFileSync('src/ui/shell/TopBar.tsx', 'utf8');
   assert.ok(!bar.slice(bar.indexOf('<header'), bar.indexOf('</header>')).includes('<ViewPills'), 'the view pills are in the top bar: give #viewSeg data-glass');
 });
-test('glass.css names no surface: its four state rules read data-glass and no class of any box is in a glass rule', () => {
+test('glass.css names no surface: its three state rules read data-glass and no class of any box is in a glass rule', () => {
   const rules = [...bare.matchAll(/html(?:\[data-noglass\]|:not\(\[data-noglass\]\)) :where\(\[data-glass\]\)/g)];
-  assert.equal(rules.length, 4, 'one rule per state: blur, reduced transparency, blur off, both');
+  assert.equal(rules.length, 3, 'one rule per state: blur, reduced transparency, blur off (the same solid glass as reduced transparency)');
   assert.ok(!/:where\([^)]*\.(?:sh-|tb-|pz-|cs-|dk-card|t-card|menu|fcm|umenu|modal|pal\b|zoom-pill|case-bar)/.test(bare), 'a glass rule lists a surface by class');
 });
 test('the glass is the original\'s: 22 px blur, 1.15 saturation, the 66 % surface tint, with the Safari prefix, and off with Blur effect off', () => {
@@ -176,10 +177,14 @@ test('playing a case: on a phone the tab row keeps the glass while the dock\'s f
   assert.doesNotMatch(caseCss.replace(/\/\*[\s\S]*?\*\//g, ''), /\.cs-passing\[data-on="true"\] \{[^}]*opacity/, 'the notes\' wrapper never fades (the notes fade themselves)');
 });
 
-test('blur off keeps the tint, never an opaque slab: every surface that says data-glass wears the 66 % tint with no blur (reduced transparency keeps the solid)', () => {
-  assert.match(bare, /\nhtml\[data-noglass\] :where\(\[data-glass\]\) \{ background: var\(--glass-tint\); \}/, 'a blur-off rule restores the tint');
-  assert.ok(!/html\[data-noglass\] :where\([\s\S]*?\) \{[^}]*backdrop-filter: blur/.test(bare), 'blur off draws no blur');
-  assert.match(bare, /@media \(prefers-reduced-transparency: reduce\), \(prefers-contrast: more\) \{\s*html\[data-noglass\] :where\(\[data-glass\]\) \{ background: var\(--surface\); \}/);
+test('blur off is the solid glass (owner, 20 Dec): every data-glass surface and the slide pill\'s face resolve to the opaque surface, in a talk or not, with no blur', () => {
+  const rules = loadRules(), boxes = [...SITES.map(([c]) => c), 'sf-panel', 'sf-menu', 'sf-dialog', 'menu', 'umenu', 'pal', 'modal'];
+  for (const c of boxes) for (const pre of [['html[data-noglass]'], ['html[data-noglass]', 'div.deck-ui.pz.stack'], ['html.thumb-ui[data-noglass]', 'div.app.thumb', 'div.vdock']]) {
+    const o = resolve(rules, [...pre, `div.${c}[data-glass]`], ['background-color']) as Record<string, string | null>;
+    assert.equal(o['background-color'], 'var(--surface)', `${pre.join(' ')} .${c}: ${o['background-color']} from ${o['background-color:rule']}`);
+  }
+  assert.match(bare, /\nhtml\[data-noglass\] :where\(\[data-glass\]\), html\[data-noglass\] \.dk-bar::before \{ background: var\(--surface\); \}/, 'the slide pill\'s face too');
+  assert.ok(!/html\[data-noglass\][^{]*\{[^}]*backdrop-filter: (var|blur)/.test(bare), 'blur off draws no blur');
 });
 
 // Fable rec 22: the Doppler's Vessel list has no lifted sheet's solid fill of its own, so its own sheet gives it the solid surface (a browser with no backdrop blur keeps it); the one glass paints its frost
