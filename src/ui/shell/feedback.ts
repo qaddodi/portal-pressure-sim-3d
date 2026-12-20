@@ -2,7 +2,7 @@
 // screen, a link back to this exact view) and a short report of what the app's own self-checks found on the screen. The app sends nothing itself. The address comes from the
 // build (VITE_FEEDBACK_EMAIL), never from the source: the row is there only when the build has one.
 import { FEEDBACK } from './words.ts';
-import { fitMailto } from '../debug/core/short.js';
+import { fitMailto } from './feedback-short.js';
 import { D_SMALL, LEAVE_SLACK_MS } from '../../shared/motion.ts';
 
 export interface FeedbackCtx { build: string; device: string; screen: string; view: string; /** the last errors the page kept (boot/crash-net.ts faultsText), or empty */ errors?: string }

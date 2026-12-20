@@ -3,9 +3,9 @@
 // on that tap; nothing is sent by the app.
 import { packetNow, stateNow, buildInfo } from './sources.ts';
 import { thisVersion } from '../../../boot/release.ts';
-import { stateLink, baseOf } from './state.ts';
+import { stateLink, baseOf } from '../../shell/share-state.ts';
 import { packetText } from '../core/packet.js';
-import { shortReport } from '../core/short.js';
+import { shortReport } from '../../shell/feedback-short.js';
 
 export interface Feedback { short: string; full: string; findings: number; /** address that restores the app now */ link: string; /** the preview pill's text and the release */ build: string }
 

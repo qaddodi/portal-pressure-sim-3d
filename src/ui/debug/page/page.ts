@@ -17,7 +17,7 @@ import { flagValue, flagNumber, debugPage } from '../flags.ts';
 import { attach } from '../pps.ts';
 import { cel } from '../../../scene/api.ts';
 import { screenNow, packetNow, stateNow } from '../packet/sources.ts';
-import { stateLink, baseOf } from '../packet/state.ts';
+import { stateLink, baseOf } from '../../shell/share-state.ts';
 import { togglePlay } from '../../shell/transport.ts';
 import { latest } from '../../../engine/index.ts';
 import { clock } from '../../../clock/frame.ts';

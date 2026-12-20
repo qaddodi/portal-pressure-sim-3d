@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import { VIEW_ROWS, ROW_LABEL } from '../src/ui/shell/show-rows.ts';
 import { FIGURE_DEFAULTS } from '../src/ui/shell/store.ts';
 import { LAYER_SWITCHES } from '../src/ui/shell/figure-switch.ts';
-import { FIGURE_FLAGS } from '../src/ui/debug/packet/state.ts';
+import { FIGURE_FLAGS } from '../src/ui/shell/share-state.ts';
 import { ORDER } from '../src/scene/compositor.ts';
 import * as field from '../src/scene/lobule/field.ts';
 import * as geometry from '../src/scene/lobule/geometry.ts';

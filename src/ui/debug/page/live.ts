@@ -16,7 +16,7 @@ import type { Journey } from './check.ts';
 import type { Problem } from './sweep.ts';
 import { screenNow } from '../packet/sources.ts';
 import { appSnapshot } from '../screen/app.ts';
-import { caughtCount } from '../caught.ts';
+import { caughtCount } from '../../../shared/caught.ts';
 import { talkOn } from '../../../state/deck.ts';
 
 const SHEETS: Place[] = ['settings', 'search', 'help', 'menu', 'timeline', 'guide', 'show', 'lens', 'speed', 'jump'];

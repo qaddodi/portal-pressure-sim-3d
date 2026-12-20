@@ -204,6 +204,17 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   const bare = url.origin + url.pathname;
+  // A page or worker says which build it runs (?b=<commit>, src/pwa/for-build.ts): a tab left open through a deploy is answered from THAT build's copy, or a 404 (the page works it out live), never the newest (M4).
+  // A build made after this worker, or one whose cache is gone, is answered by the host.
+  const asked = url.searchParams.get('b');
+  if (asked && asked !== BUILD && !url.pathname.startsWith(SCOPE.pathname + 'assets/')) {
+    e.respondWith((async () => {
+      const names = await caches.keys(), at = names.indexOf(PREFIX + asked);
+      if (at >= 0 && at < names.indexOf(NAME)) return (await (await caches.open(PREFIX + asked)).match(bare)) || new Response('', { status: 404, statusText: 'not held for that build' });
+      return fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
+    })());
+    return;
+  }
   const mine = URLS.has(bare);
   if (!mine && !url.pathname.startsWith(SCOPE.pathname + 'assets/')) return;
   // A hashed file (assets/) never changes under its name, so the build before may serve it to a tab that still runs it. A file whose name carries no hash (the baked meshes, the organ data) changes under

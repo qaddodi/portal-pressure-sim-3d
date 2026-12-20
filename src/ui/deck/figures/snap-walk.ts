@@ -70,7 +70,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
   const t0 = clock.nowReal();
   const [{ createSnapshotApi }, plan, { stopsOf }, { procOfStop }, { prepareDeck }, { pagePrepare }, { setStaticLayout }, { setStaticApply }, { setCaptureStill }, { setCaptureSettle },
     { setCaptureFigureOnly }, { holdCssStill }, { setModelBank }, { drawFigure }, { restoreStep }, { choicesNow }] = await Promise.all([
-    import('../../../debug/snapshot/mount.ts'), import('../../debug/audit/capture-fast-plan.ts'), import('../presenter-machine.ts'), import('../../debug/audit/capture-proc.ts'),
+    import('../../../debug/snapshot/mount.ts'), import('../../debug/audit/capture-fast-plan.ts'), import('../presenter-machine.ts'), import('../proc-of-stop.ts'),
     import('../../../debug/snapshot/prepare-deck.ts'), import('../../debug/audit/capture-prepare.ts'), import('../../../debug/snapshot/static/layout-once.ts'),
     import('../../../debug/snapshot/static/apply-pos.ts'), import('../../../shared/a11y/motion.ts'), import('../../cards/arrival.ts'),
     import('../../debug/audit/capture-settle.ts'), import('../../debug/audit/capture-still-css.ts'), import('../../talk/model-bank.ts'),

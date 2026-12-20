@@ -1,7 +1,7 @@
 // The state link restores the camera and the sliders (batch B14): captured from the app's snapshot, written into an address, read back, and cleaned of anything hostile.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { captureState, stateLink, readStateLink, cleanExtras, cleanParams, diffParams, changedFrom, baseOf } from '../src/ui/debug/packet/state.ts';
+import { captureState, stateLink, readStateLink, cleanExtras, cleanParams, diffParams, changedFrom, baseOf } from '../src/ui/shell/share-state.ts';
 import { app } from './debug-helpers.ts';
 
 const BASE = 'https://qaddodi.github.io/portal-pressure-sim-3d/preview/';

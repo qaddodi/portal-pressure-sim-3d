@@ -95,6 +95,6 @@ export const AUTHOR = 'Mohammad Almeqdadi, MD';
 /** The corner credit of the page (index.html, `.stage-credit`); every printed page of the lecture notes carries it. */
 export const CREDIT = `© 2026 ${AUTHOR}`;
 
-/** The feedback address, from the build (VITE_FEEDBACK_EMAIL), never from the source; empty when the build has none.
+/** No address ships: a static site publishes every string it holds, so the mail row stays absent (owner, 20 Dec: copy the report instead, docs/decisions.md).
  *  Here, not in feedback.ts, so the crash note can ask without loading the draft builder. */
-export const feedbackEmail = (): string => String(import.meta.env?.VITE_FEEDBACK_EMAIL ?? '');
+export const feedbackEmail = (): string => '';

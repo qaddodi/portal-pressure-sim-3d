@@ -1,7 +1,7 @@
 // The late-compile sentinel (loading plan L2). Zero stalls needs a detector that names the cause on the device: a shader program that is first built AFTER the splash has lifted is a frame stall
 // on a driver without KHR_parallel_shader_compile, and today it shows only as one slow frame. From the lift on, each frame whose renderer holds more programs than the frame before logs a row: which
 // programs (three's own names), in which view, and how long the draw took. ?perf lists them, the audit's LAGS section repeats them, Copy carries them.
-import { renderer } from '../debug/gl-ref.ts';
+import { renderer } from '../scene/gl/gl-ref.ts';
 
 export interface ProgramLike { name?: string; cacheKey?: string }
 /** `differs`: for the first new program that has an earlier namesake, the parts of its cache key that the namesake lacks

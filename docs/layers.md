@@ -35,3 +35,9 @@ What is left, and why it does not move yet:
 | Components (`Stage`, `LabelLayer`, captions) and the rest | 12 | The scene mounting UI. Moves to a `ui` slot the scene is handed, not an import. |
 
 Rule for new work: if `scene/` needs something in `ui/`, move the thing to `src/shared/` (or hand it in as a prop or a store the scene may read), never add the import.
+
+## `debug/` stays out of the build's own chunks (20 Dec 2026)
+
+`src/debug/` and `src/ui/debug/` hold the tools a flag or a tap fetches (the self-test, the snapshot host, the bug packet, the inspector). Outside them a file names them only with a dynamic `import()` or `import type`, never a static import (lint rule `debug-import`, strict). The boot entry holds no file of either (`tests/boot-entry.test.ts`, no stubs).
+
+What every page runs lives elsewhere: the shader guard, the renderer handle and the look board's draw hook in `src/scene/gl/`, the caught-error count in `src/shared/caught.ts`, the share link's state in `src/ui/shell/share-state.ts`, the mail-size cap in `src/ui/shell/feedback-short.js`, a slide's procedure plan in `src/ui/deck/proc-of-stop.ts`, the gate and flags in `src/shared/debug/`. Print notes, Capture this deck and Send feedback still fetch the audit's capture code and the bug packet when tapped: their own chunks, never the boot.

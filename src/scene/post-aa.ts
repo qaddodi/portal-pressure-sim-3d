@@ -187,7 +187,7 @@ export class PostAA {
     });
     // (a refused composite: the glow and the blur are drawn into the target as before, `folds` false)
     this.compositeMaterial.userData.onFail = () => { this.compositeFailed = true; };
-    // a failure the driver reports on either program is told here by the shader guard (debug/shader-guard.ts `extras`)
+    // a failure the driver reports on either program is told here by the shader guard (scene/gl/shader-guard.ts `extras`)
     this.material.userData.onFail = () => { this.fxaaFailed = true; };
     this.copyMaterial.userData.onFail = () => { this.copyFailed = true; this.free(); this.onDirect?.(); };
     this.mesh = new Mesh(new PlaneGeometry(2, 2), this.copyMaterial);
