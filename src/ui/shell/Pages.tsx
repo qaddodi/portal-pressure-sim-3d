@@ -9,7 +9,7 @@ import { registerFeature } from './features.ts';
 import { STORAGE_PREFIX } from '../../state/settings.ts';
 import { storedAnything } from './stored.ts';
 import { resetUrl } from './reset.ts';
-import { thisRelease } from '../../boot/release.ts';
+import { thisAboutLine } from '../../boot/release.ts';
 import { Dialog, DialogPage, useDialogPresence } from '../surface/Dialog.tsx';
 import { Button } from '../surface/Button.tsx';
 
@@ -50,7 +50,7 @@ registerFeature('guide-privacy', () => useShell.getState().showDialog('privacy',
 function PageOf({ which, open, section }: { which: 'about' | 'privacy'; open: boolean; section: 'refs' | null }) {
   const present = useDialogPresence(open);
   const page = pageOf(which);
-  const sub = page.sub && which === 'about' ? `${page.sub} · ${thisRelease()}` : page.sub ?? null;
+  const sub = which === 'about' ? thisAboutLine() : page.sub ?? null;
   return present ? (
     <DialogPage open={open} title={page.title} sub={sub} section={open ? section : null} onClose={close}>{draw(page.body, 0, (t) => (t === 'clear-row' ? <ClearRow /> : <StoredLine />))}</DialogPage>
   ) : null;

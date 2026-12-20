@@ -6,9 +6,13 @@ import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkRoot } from './release-gate.mjs';
 import { bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
+import { feedbackAddressProblem } from './dist-addresses.mjs';
 import { bakesElsewhere, chartArgsFor, startsArgsFor } from './bake-budget.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+// The feedback address ships in the bundle for anyone to read (a static site has no server side), so it must be a role alias, never a personal mailbox: refused before the bakes, not after them.
+const addressWhy = feedbackAddressProblem(process.env.VITE_FEEDBACK_EMAIL);
+if (addressWhy) { console.error(`the feedback address (VITE_FEEDBACK_EMAIL) cannot ship: ${addressWhy}`); process.exit(1); }
 const sh = (...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim(); } catch { return ''; } };
 // (VITE_BUILD, when the caller sets it, is the build id as "branch@commit": the Pages workflow builds two checkouts and names each.)
 const preset = process.env.VITE_BUILD?.split('@');
@@ -22,6 +26,8 @@ const figureTrees = FIGURE_CODE_DIRS.map((d) => sh('rev-parse', `HEAD:${d}`));
 const figureCode = figureTrees.every(Boolean) ? figureTrees.map((t) => t.slice(0, 6)).join('') : '';
 
 // The release: package.json's version, stamped into the bundle as VITE_RELEASE (About and the feedback draft show it; docs/release.md says how it is bumped).
+// The commit's own date (YYYY-MM-DD), stamped as VITE_BUILT: About's "Updated" line is read from it, never typed (audit F-10). '' when there is no git.
+const built = sh('log', '-1', '--format=%cs', 'HEAD');
 const release = JSON.parse(readFileSync(`${root}package.json`, 'utf8')).version;
 
 // The five bakes (the weld plan, the Anatomy's junction skins, the finished organs, every deck's chart data, the Lobule's collagen times) run AT ONCE, and each one skips itself when what it is made from is unchanged (Plan 50: a signature of its
@@ -70,8 +76,11 @@ if (onMain && checks) { console.error(`main does not ship with a failed check: $
 // The release gate (19 Dec): main ships only what went through the integration branch, whose every push passes the pre-push gate (scripts/release-gate.mjs).
 if (onMain) { const why = checkRoot(root); if (why) { console.error(`main does not ship: ${why}`); process.exit(1); } }
 
-const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
+const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_BUILT: built, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
 if (r.status !== 0) process.exit(r.status ?? 1);
+// No email address but the one public feedback address may be in the shipped files (scripts/dist-addresses.mjs); it stops the build on a branch as well as on main, because a published address cannot be taken back.
+const da = spawnSync(process.execPath, [fileURLToPath(new URL('./dist-addresses.mjs', import.meta.url)), `${root}dist`], { cwd: root, stdio: 'inherit' });
+if (da.status !== 0) process.exit(da.status ?? 1);
 // The MIT notices go with the app (About › Licenses links them; audit 10 Dec: the file stayed in the repo, so the shipped app carried none)
 copyFileSync(`${root}THIRD-PARTY-NOTICES.md`, `${root}dist/third-party-notices.txt`);
 // Rules that style what this app never makes are cut from the BUILT file (scripts/css-unused.mjs; src/ui/styles was pruned once, so this finds what has gone dead since). PPS_NO_CSS_PRUNE=1 skips it.
