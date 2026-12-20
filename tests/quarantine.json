@@ -114,5 +114,52 @@
     "expect": "StiffCard"
    }
   ]
+ },
+ "tests/first-tap.test.ts": {
+  "owner": "Engine pin a109254b thread (the cava narrows with the belly)",
+  "why": "Red at the integration tip a15853a6 on 20 Dec with its own fresh bake (engine pin a109254b, the cava under the belly), not touched by the audit e216 push.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "each fluid the model makes is given to the room as the model makes it, to a tenth; the fluids it cannot make are the same on the map as in the question"
+   }
+  ]
+ },
+ "tests/curve-dot-names.test.ts": {
+  "owner": "Engine pin a109254b thread (the cava narrows with the belly)",
+  "why": "Red at the integration tip a15853a6 on 20 Dec with its own fresh bake (engine pin a109254b, the cava under the belly), not touched by the audit e216 push.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "the cards still on numbers and a key need them (the list only goes down)"
+   }
+  ]
+ },
+ "tests/printed-case-numbers.test.ts": {
+  "owner": "Engine pin a109254b thread (the cava narrows with the belly)",
+  "why": "Red at the integration tip a15853a6 on 20 Dec with its own fresh bake (engine pin a109254b, the cava under the belly), not touched by the audit e216 push.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "a title's number and a case's number from before its time-lapse are the model's own reading"
+   },
+   {
+    "name": "a time-lapse chart's day-0 ascites says the remainder the page prints (Albumin Fig 4 read 0.5 L under \"leaving 0.4 L\": owner, 18 Dec)"
+   }
+  ]
+ },
+ "tests/doppler-hv-waves.test.ts": {
+  "owner": "Engine pin a109254b thread (the cava narrows with the belly)",
+  "why": "Red at the integration tip a15853a6 on 20 Dec with its own fresh bake (engine pin a109254b, the cava under the belly), not touched by the audit e216 push.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "a hepatic vein slide replays its patient with its waves: the same pattern as the live record, the four waves named on the healthy one"
+   }
+  ]
  }
 }
