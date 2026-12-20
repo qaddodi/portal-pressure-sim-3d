@@ -11,6 +11,14 @@
 //   compareRuns(a, b)                 -> { verdict, fixed, still, introduced, lines }
 
 import { SEVS, finding, key, normalize } from './finding.js';
+
+/** @typedef {import('./finding.js').Finding} Finding */
+/** @typedef {Record<string, unknown>} Bag */
+/** @typedef {{ tool?: string, build?: Bag, device?: Bag, scope?: Bag, started?: string, ms?: number, findings?: unknown[], health?: Bag, notes?: unknown[], missing?: string[] }} RunParts */
+/**
+ * @typedef {{ kind: string, v: number, tool: string, build: Bag, device: Bag, scope: Bag, started: string, ms: number|null,
+ *   findings: Finding[], total: number, health: Bag, notes: string[], missing: string[], sum?: string }} Run
+ */
 import { compareFindings } from './diff.js';
 import { parsePacket } from './packet.js';
 
@@ -26,15 +34,23 @@ const obj = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
 const withSum = (r) => { const q = { ...r }; delete q.sum; q.sum = hash32(JSON.stringify(q)); return q; };
 const sumOk = (r) => { const { sum, ...rest } = r; return sum == null || sum === hash32(JSON.stringify(rest)); };
 
-/** A Run report: the findings are normalized to Findings (any tool's shape), duplicates dropped, and over MAX_FINDINGS the rest are named in `missing`. */
+/**
+ * A Run report: the findings are normalized to Findings (any tool's shape), duplicates dropped, and over MAX_FINDINGS the rest are named in `missing`.
+ * @param {RunParts} [parts]
+ * @returns {Run}
+ */
 export function buildRun({ tool, build, device, scope, started, ms, findings = [], health, notes = [], missing = [] } = {}) {
-  const seen = new Set(), all = [];
+  const seen = new Set();
+  /** @type {Finding[]} */
+  const all = [];
   for (const raw of findings) { const f = normalize(raw); const k = `${key(f)}|${f.where}|${f.at || ''}|${JSON.stringify(f.scope || '')}`; if (!seen.has(k)) { seen.add(k); all.push(f); } }
   const miss = [...missing];
   if (all.length > MAX_FINDINGS) miss.push(`${all.length - MAX_FINDINGS} more findings than a report carries (the first ${MAX_FINDINGS}, the worst first, are here)`);
   const order = (f) => SEVS.indexOf(f.sev);
-  const kept = all.length > MAX_FINDINGS ? all.map((f, i) => [f, i]).sort((a, b) => order(a[0]) - order(b[0]) || a[1] - b[1]).slice(0, MAX_FINDINGS).map((x) => x[0]) : all;
-  return withSum({ kind: RUN_KIND, v: RUN_V, tool: String(tool || 'unknown'), build: obj(build), device: obj(device), scope: obj(scope), started: String(started || ''), ms: Number.isFinite(ms) ? Math.round(ms) : null,
+  /** @type {(f: Finding, i: number) => [Finding, number]} */
+  const pair = (f, i) => [f, i];
+  const kept = all.length > MAX_FINDINGS ? all.map(pair).sort((a, b) => order(a[0]) - order(b[0]) || a[1] - b[1]).slice(0, MAX_FINDINGS).map((x) => x[0]) : all;
+  return withSum({ kind: RUN_KIND, v: RUN_V, tool: String(tool || 'unknown'), build: obj(build), device: obj(device), scope: obj(scope), started: String(started || ''), ms: typeof ms === 'number' && Number.isFinite(ms) ? Math.round(ms) : null,
     findings: kept, total: all.length, health: obj(health), notes: notes.map(String), missing: miss });
 }
 
@@ -103,7 +119,7 @@ export function parseReport(text) {
   if (a >= 0 && z > a) {
     const body = s.slice(a + BEGIN.length, z).replace(/```(json)?/g, '').replace(/[\r\n]+/g, '').trim();
     let r;
-    try { r = JSON.parse(body); } catch (e) { return { ok: false, why: `the report's JSON could not be read (${e.message}); copy it again from the app` }; }
+    try { r = JSON.parse(body); } catch (e) { return { ok: false, why: `the report's JSON could not be read (${/** @type {Error} */ (e).message}); copy it again from the app` }; }
     if (r?.kind !== RUN_KIND) return { ok: false, why: 'this JSON is not a run report' };
     if (r.v !== RUN_V) return { ok: false, why: `report version ${r.v}, this build reads ${RUN_V}` };
     if (!sumOk(r)) return { ok: false, why: 'the report changed on its way (its check sum does not match): copy it again, whole' };

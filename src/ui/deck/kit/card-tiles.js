@@ -1,4 +1,3 @@
-// @ts-nocheck (copied file, kept character for character)
 // What a slide's data card holds beside its instrument: the tiles it shows, and whether the card is the instrument alone.
 // These are the pure parts, so a test can run them over every talk (presenter.js dataIn builds the card from them).
 

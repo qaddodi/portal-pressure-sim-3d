@@ -3,6 +3,7 @@
 
 /** True when a touch that starts on `el` belongs to something else: a slider, the slide list, the card while it docks
  *  sideways, or any sideways-scrolling box (a wide table, the control bar) that actually overflows. */
+/** @param {Element | null} el @param {{ own?: string, stop?: Element | null, cardSideways?: boolean, scrollers?: boolean }} [opts] */
 export function ownsSideways(el, { own, stop = null, cardSideways = false, scrollers = true } = {}) {
   for (let n = el; n && n !== stop && n.nodeType === 1; n = n.parentElement) {
     if (own && n.matches?.(own)) return true;

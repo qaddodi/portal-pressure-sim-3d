@@ -37,7 +37,7 @@ const STENT_BANDS = { TIPS: [0, 0], DIPS: [0, 0] };
 export const stentNormal = (id, d) => stentBand(d, PROBE_NORMAL[id], STENT_BANDS[id]);
 // The lumen the probe sees (cm²): a lumped bundle (the jejunal and ileal veins) is drawn at one vein's width d but its
 // flow reaches the probe through a wider trunk vd, as the engine's own velocity reads it (engine.js velocity).
-const area = (k, d) => { const e = EDGES[k], D = Math.max(0.5, d * (e?.vd ? e.vd / e.d : 1)) / 10; return (Math.PI * D * D) / 4; };
+const area = (k, d) => { const e = EDGES[k], D = Math.max(0.5, d * (e?.vd ? e.vd / /** @type {number} */ (e.d) : 1)) / 10; return (Math.PI * D * D) / 4; };
 // The mean velocity across the lumen (cm/s, signed) of vessel k in frame f (Q and D per edge; the smoothed Qf when
 // the frame has it). Every velocity on screen (Details, the hover tip, the figure's labels and colours, the Doppler)
 // comes from here, so one vessel reads one number everywhere.
@@ -87,6 +87,7 @@ export const flowReversed = (q, ref = 0, through = 0) => q < -Math.max(FLOW_CUTS
 // `word` is the one name when a single word is wanted: none, then stasis, then reversed, then slow, fast or normal.
 // (The answer is one of a ring of kept objects, written in place: a caller holds it for the length of its own call, as the Doppler holds two
 // at once; the ring is deeper than any caller's use of it.)
+/** @type {Readonly<{ ref?: number, stent?: boolean, swings?: boolean }>} */
 const NO_OPTS = Object.freeze({});
 const JUDGED = Array.from({ length: 8 }, () => ({ word: '', none: false, stasis: false, reversed: false, still: false, slow: false, fast: false }));
 let judgedAt = 0;

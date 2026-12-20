@@ -1,4 +1,3 @@
-// @ts-nocheck (copied file, kept character for character)
 // Presenter view, the talk's side (N1): publishes the slide on show to a second window over a BroadcastChannel and takes Next, Back and
 // jump from it. The window (presenter-view-page.js) draws text only, so it costs the main window no GPU. Nothing here touches the figure.
 
@@ -62,8 +61,11 @@ export function slideView(s, say = plain) {
   };
 }
 
+/** @param {{ onCmd?: (c: object) => void, onBlocked?: () => void, sid?: string, beatMs?: number }} [opts] */
 export function createPresenterLink({ onCmd, onBlocked, sid = newSession(), beatMs = BEAT_MS } = {}) {
-  let ch = null, win = null, last = null, deckId = null, talk0 = 0, slide0 = 0, at = -1, beat = 0;
+  /** @type {ReturnType<typeof setInterval> | 0} */
+  let beat = 0;
+  let ch = null, win = null, last = null, deckId = null, talk0 = 0, slide0 = 0, at = -1;
   try { ch = typeof BroadcastChannel === 'function' ? new BroadcastChannel(channelOf(sid)) : null; } catch { ch = null; }
   const post = (m) => { try { ch?.postMessage({ ...m, v: PROTOCOL, sid }); } catch { /* a closed channel: nothing to tell */ } };
   // (The heartbeat runs only while the notes window is open, so a talk with none has no timer.)
@@ -79,6 +81,7 @@ export function createPresenterLink({ onCmd, onBlocked, sid = newSession(), beat
   return {
     sid,
     // The slide on show (called as the bar is painted: a slide, a beat, a jump). The talk clock starts with the deck, the slide clock with the slide.
+    /** @param {(i: number) => (t: string) => string} [sayFor] */
     publish(deck, slides, i, beat = 0, beats = 1, sayFor = () => plain) {
       if (!deck || !slides[i]) return;
       const now = Date.now();

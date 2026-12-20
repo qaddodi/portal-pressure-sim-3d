@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseWorkflow, type Yaml } from './workflow-yaml.ts';
-import { decide, leftCount } from '../scripts/deploy-hold.mjs';
+import { decide, leftCount, servedIsNewer } from '../scripts/deploy-hold.mjs';
 import { BAKES_ELSEWHERE, BAKE_BUDGET_S, bakesElsewhere, BAKE_WORKFLOW_BUDGET_S, LONGEST_DECK_S, chartArgsFor, startsArgsFor } from '../scripts/bake-budget.mjs';
 
 type Obj = { [k: string]: Yaml };
@@ -56,6 +56,8 @@ test('the bake saves what it made even when it fails, only when it made somethin
   const deploy = named(bake, 'merge', 'Start a deploy of the branch tip');
   assert.equal(deploy.if, 'always() && steps.after.outputs.fp != steps.before.outputs.fp');
   assert.ok(str(deploy.run).includes('workflows/pages.yml/dispatches') && str(deploy.run).includes('ref=claude/project-thread-ge1swr'));
+  assert.ok(str(deploy.run).includes('inputs[sha]=${{ github.sha }}'), 'the deploy publishes the commit this run baked, not whatever the tip is by then (20 Dec)');
+  for (const j of ['bake', 'merge']) assert.equal(withOf(steps(bake, j).find((x) => str(x.uses).startsWith('actions/checkout@'))!).ref, '${{ github.sha }}', `${j} bakes one fixed commit`);
   const next = named(bake, 'merge', 'Start the next bake for what is left');
   assert.ok(str(next.if).includes('steps.after.outputs.fp != steps.before.outputs.fp'), 'a bake that adds nothing cannot start itself for ever');
   assert.ok(str(next.if).includes("steps.stale.outputs.left == '1'"), 'only with decks left');
@@ -107,6 +109,9 @@ test('the deploy publishes nothing while decks are unbaked and a Bake run will b
   const none = decide({ left: 3, active: 0 });
   assert.equal(none.held, false, 'no Bake run going or waiting: holding would freeze the preview for ever');
   assert.equal(none.startBake, true, 'and one is started');
+  assert.equal(decide({ left: 0, active: 0, newer: true }).held, true, 'a newer build is live (a push went out while the baked commit waited): the preview never steps back');
+  assert.equal(servedIsNewer('ahead'), true);
+  for (const s of ['identical', 'behind', 'diverged', null]) assert.equal(servedIsNewer(s), false, `${s}: publish`);
   assert.equal(leftCount('a\nb\n'), 2);
   assert.equal(leftCount(''), 0);
   assert.equal(leftCount(undefined), 0);

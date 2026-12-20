@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The trial card's looks (tool-trial.js, host 'trial'; design A, "the two numbers", Mohammad 14 Nov 2026): the card's base type size is the
 // host's (em(1)), its title and its arms' numbers a few steps larger; the words differ by weight and colour, so the card has one label style.
 // An arm's bar and its key take the token their piece names (data-p-tone). TYPE holds each word's weight and size in em, the one table the

@@ -23,6 +23,8 @@ import {
   READINGS, READING_KEYS, MIN_READINGS, chipText, FACTS, FACT_NOTE, AFTER_OF as PAIR_KEYS, afterKey, factsSummary, normalise, patientFor,
 } from '../../../engine/hales/portal/inverse.js';
 import { resultsModel, buildResults } from '../results-view.js';
+/** patientFor with its facts optional: the engine's default of null types the argument as null. */
+const patientForFacts = /** @type {(f: string, p: unknown, facts?: object | null) => ReturnType<typeof patientFor>} */ (patientFor);
 /** The after-TIPS key of each paired pressure ('whvp' -> 'whvpAfter'), and the set of them (the engine's READINGS rows with `needs: 'pair'`). */
 const AFTER = Object.freeze(Object.fromEntries(PAIR_KEYS.map((k) => [k, afterKey(k)])));
 const AFTER_KEYS = new Set(Object.values(AFTER));
@@ -75,6 +77,7 @@ const WAITING_WORDS = 'The shipped grid holds stents of 8, 10 and 12 mm only, so
 // (SAAG, Mohammad 4 Dec: "instead of asking for SAAG ask for Ascitic albumin and Serum albumin and make it calculate it just like HVPG". The two albumins are
 // not model readings, so they are made into the SAAG here, once, in entered(): the search, the review and "Open as patient" all read that one value.)
 // (11 Dec 2026: the serum albumin is a fact, asked on the first step and held as given; the SAAG is made from it and the ascitic albumin. The after-TIPS column makes its own two.)
+/** @type {Readonly<Record<string, { from: string[], note: string, made: string, typed?: boolean, after?: boolean }>>} */
 const DERIVED = Object.freeze({
   hvpg: { from: ['whvp', 'fhvp'], note: 'From WHVP − FHVP', made: 'made from two pressures' },
   ppg: { from: ['pv', 'ivc'], note: 'From portal vein − IVC', made: 'made from two pressures' },
@@ -98,11 +101,14 @@ const ROWS = Object.freeze({ ...READINGS, ...ALBUMINS, ...FACT_ROWS });
 export const keysOf = (st, raw) => (st.id === 'pressures' && tipsIn(raw) ? [...st.keys, ...st.keys.map((k) => AFTER[k])] : st.keys);
 const tolText = (k) => { const r = READINGS[k]; return r.kind === 'grade' ? '' : r.kind === 'log' ? `±${Math.round(r.sigma * 100)}%` : `±${r.sigma}${r.unit ? ' ' + r.unit : ''}`; };
 const RESULT_MIN = MIN_READINGS;
+/** @typedef {{ open: Set<string>, caseId: string | null, guess: Set<string>, guessed: boolean, openTouched?: boolean }} FlowSets */
 
 /** Words for a family's status in the chips and cards. */
 const STATUS_WORD = { best: 'Closest match', tie: 'Matches about equally', possible: 'Possible', out: 'Does not match' };
 
 /** The state of the flow, kept for the page's life so the sheet can be closed and opened again where it was left. */
+/** @typedef {FlowSets & { step: number, raw: Record<string, string | number | undefined>, view: string, edit: boolean, back: string | null }} FlowState */
+/** @type {FlowState} */
 const state = { step: 0, raw: {}, view: 'steps', edit: false, back: null, open: new Set(), caseId: null, guess: new Set(), guessed: false };   // view: 'steps' | 'review' | 'results' | 'cases' | 'guess' (a case to guess before the scenarios; caseId the case, guess the lesions picked, guessed that they were revealed); edit: a step opened from the review (back: 'review') or from the results (back: 'results') to change one reading; open: the scenario rows that are open   // raw: what was typed, by reading key (a string, or a grade index for asc and varix)
 
 const parse = (k, v) => {
@@ -145,7 +151,7 @@ export const keyboardFor = (r) => (r.min < 0 ? 'text' : 'decimal');
 export const madeText = (v) => (Math.round(v * 10) === v * 10 ? v.toFixed(1) : v.toFixed(2));
 /** A choice fact's value as the search reads it, or null for Unknown (an older raw's `tips: 1` or `0` is Yes or No). */
 const choiceOf = (k, v) => {
-  if (FACT_ROWS[k].options.some(([o]) => o === v)) return v;
+  if (FACT_ROWS[k].options?.some(([o]) => o === v)) return v;
   if (k === 'tips' && v != null && v !== '' && (Number(v) === 1 || Number(v) === 0)) return Number(v) === 1 ? 'yes' : 'no';
   return null;
 };
@@ -188,7 +194,9 @@ const entered = () => readingsOf(liveRaw(state.raw));
  */
 export function createFromReadings(ctx) {
   const remote = createInverseRemote(ctx.makeWorker);
-  let body = null, el = null, offRemote = null, askT = 0, lastSig = '';
+  /** @type {ReturnType<typeof setTimeout> | 0} */
+  let askT = 0;
+  let body = null, el = null, offRemote = null, lastSig = '';
 
   const chipState = (res, f) => (!res.ready && (f.status === 'best' || f.status === 'tie') ? 'possible' : f.status);
 
@@ -208,7 +216,7 @@ export function createFromReadings(ctx) {
       const order = ['best', 'tie', 'possible', 'out'], by = {};
       for (const f of res.families) for (const id of FAMILY[f.id].axes) { const st = chipState(res, f); if (!by[id] || order.indexOf(st) < order.indexOf(by[id])) by[id] = st; }
       let fit = 0;
-      for (const id of LESION_IDS) { const st = by[id] || 'possible', pe = pillEls.get(id); if (st !== 'out') fit++; pe.dataset.s = st; pe.setAttribute('aria-label', `${LESION[id].short}: ${STATUS_WORD[st].toLowerCase()}`); }
+      for (const id of LESION_IDS) { const st = by[id] || 'possible', pe = /** @type {HTMLElement} */ (pillEls.get(id)); if (st !== 'out') fit++; pe.dataset.s = st; pe.setAttribute('aria-label', `${LESION[id].short}: ${STATUS_WORD[st].toLowerCase()}`); }
       const t = String(fit);
       if (num.textContent !== t) { if (first) num.textContent = t; else swapText(num, t); }
       first = false;
@@ -235,7 +243,7 @@ export function createFromReadings(ctx) {
     const off = NEEDS_TIPS.has(k) && !tipsIn(state.raw);
     // (a row whose range goes below zero, the portal vein's hepatofugal velocity, needs a minus key, which iOS's decimal pad does not have (audit 10 Dec): its keyboard is the text one)
     const input = h('input', { type: 'text', inputmode: keyboardFor(r), autocomplete: 'off', spellcheck: 'false', placeholder: '–', 'aria-label': `${r.label}${r.unit ? ' in ' + r.unit : ''}`, value: state.raw[k] ?? '', 'data-k': k });
-    input.disabled = off;
+    /** @type {HTMLInputElement} */ (input).disabled = off;
     // (a row built again for a step comes back as its text says: a wrong number still red, a dimmed stent row never; a made row, HVPG and SAAG, is checked by liveParts)
     const c = off || DERIVED[k] ? { bad: false, hint: '' } : rowCheck(k, state.raw[k]);
     const hint = h('span', { class: 'fr-hint', 'aria-live': 'polite' }, c.hint);
@@ -268,7 +276,7 @@ export function createFromReadings(ctx) {
     const seg = h('div', { class: 'ui-seg fr-fseg', role: 'group', 'aria-label': r.label, 'data-k': k },
       opts.map(([v, label]) => h('button', { type: 'button', 'aria-pressed': String((cur ?? '') === v), 'data-v': v }, label)));
     seg.addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b || !seg.contains(b)) return;
+      const b = /** @type {HTMLElement} */ (e.target).closest('button'); if (!b || !seg.contains(b)) return;
       if (b.dataset.v === '') delete state.raw[k]; else state.raw[k] = b.dataset.v;
       for (const x of seg.children) x.setAttribute('aria-pressed', String(x === b));
       changed();
@@ -336,7 +344,7 @@ export function createFromReadings(ctx) {
     const seg = h('div', { class: 'seg full fr-seg', role: 'group', 'aria-label': r.label, 'data-k': k },
       opts.map(([label, v]) => h('button', { type: 'button', 'aria-pressed': String(v === cur), 'data-v': v == null ? '' : String(v) }, label)));
     seg.addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b || !seg.contains(b)) return;
+      const b = /** @type {HTMLElement} */ (e.target).closest('button'); if (!b || !seg.contains(b)) return;
       if (b.dataset.v === '') delete state.raw[k]; else state.raw[k] = Number(b.dataset.v);
       for (const x of seg.children) x.setAttribute('aria-pressed', String(x === b));
       changed();
@@ -409,7 +417,7 @@ export function createFromReadings(ctx) {
       row.dataset.derived = on ? '1' : '0';
       // (a made SAAG below zero: the albumins are the wrong way round; the search leaves it out and the field says why)
       if (d.typed && (on || was)) {
-        const { min, max } = READINGS[k], off = on && (v < min || v > max), hint = row.querySelector('.fr-hint');
+        const { min, max } = READINGS[k], off = on && v !== null && (v < min || v > max), hint = row.querySelector('.fr-hint');
         row.dataset.bad = off ? '1' : '0';
         if (hint) hint.textContent = !off ? '' : v < min ? 'Ascitic albumin is above serum: check which is which' : `Outside ${min} to ${max}`;
       }
@@ -428,7 +436,10 @@ export function createFromReadings(ctx) {
   const typed = (k) => String(state.raw[k] ?? '').trim().replace(',', '.');
   function editReading(k, back) { state.caseId = null; state.step = STEPS.findIndex((st) => keysOf(st, state.raw).includes(k)); state.view = 'steps'; state.edit = true; state.back = back; show(k); }
   function reviewRow(k, res, why) {
-    const made = madeOf(k, res), r = ROWS[k], known = state.raw[k] != null && state.raw[k] !== '' && !(made !== null && DERIVED[k].typed), v = parse(k, state.raw[k]);
+    const made = madeOf(k, res), r = ROWS[k];
+    const known = state.raw[k] != null && state.raw[k] !== '' && !(made !== null && DERIVED[k].typed);
+    // (a known row has a typed value, so its parse is a number or NaN, never null)
+    const v = /** @type {number} */ (parse(k, state.raw[k]));
     const derived = !known && made !== null;
     const bad = known && r.kind !== 'fact' && (Number.isNaN(v) || (r.kind !== 'grade' && (v < r.min || v > r.max)));
     let val, note = '';
@@ -436,7 +447,7 @@ export function createFromReadings(ctx) {
     if (known && r.kind === 'fact') { const c = choiceOf(k, state.raw[k]); val = h('b', {}, r.options.find(([o]) => o === c)?.[1] ?? typed(k)); }
     else if (known && r.kind === 'grade') val = h('b', {}, r.grades[v] ?? typed(k));
     else if (known) val = h('span', { class: 'fr-val' }, h('b', {}, typed(k)), r.unit ? h('em', {}, r.unit) : null);
-    else val = h('span', { class: 'fr-val' }, h('b', {}, DERIVED[k].typed ? madeText(made) : made.toFixed(1)), h('em', {}, r.unit));
+    else val = h('span', { class: 'fr-val' }, h('b', {}, DERIVED[k].typed ? madeText(made) : /** @type {number} */ (made).toFixed(1)), h('em', {}, r.unit));
     if (bad) note = `Not used: ${Number.isNaN(v) ? 'not a number' : `outside ${r.min} to ${r.max}`}`;
     else if (known && why[k]) note = `Not used: ${why[k]}`;
     else if (derived && why[k]) note = `Not used: ${why[k]}`;
@@ -463,7 +474,7 @@ export function createFromReadings(ctx) {
     // (the facts left Unknown are answers, not gaps: only a fact's number is offered to add)
     const missing = STEPS.flatMap((st) => keysOf(st, state.raw)).filter((k) => !shown(k) && !isChoice(k) && !(NEEDS_TIPS.has(k) && !tipsIn(state.raw)));
     const ok = res.n >= RESULT_MIN, go2 = h('button', { type: 'button', class: 'ui-b ui-b-primary fr-next', onclick: () => go(1) }, 'Show scenarios');
-    go2.disabled = !ok;
+    /** @type {HTMLButtonElement} */ (go2).disabled = !ok;
     return h('div', { class: 'fr-review' },
       h('div', { class: 'fr-prog', role: 'img', 'aria-label': `Step ${STEPS.length + 1} of ${STEPS.length + 1}` }, [...STEPS, null].map(() => h('i', { class: 'on' }))),
       h('p', { class: 'fr-q' }, 'Your readings'),
@@ -529,14 +540,15 @@ export function createFromReadings(ctx) {
     const res = remote.peek(entered()), have = Object.keys(res.readings);
     const picks = ['none', ...LESION_IDS], word = (id) => (id === 'none' ? 'No lesion' : LESION[id].short);
     const reveal = h('button', { type: 'button', class: 'ui-b ui-b-primary fr-next', onclick: () => { state.guessed = true; state.view = 'results'; lastSig = ''; show(); } }, 'Show what the search finds');
-    reveal.disabled = !state.guess.size;
+    const revealBtn = /** @type {HTMLButtonElement} */ (reveal);
+    revealBtn.disabled = !state.guess.size;
     const pills = h('div', { class: 'fr-pick', role: 'group', 'aria-label': 'Lesions you think explain these readings' }, picks.map((id) => {
       const b = h('button', { type: 'button', class: 'fr-rc', 'aria-pressed': String(state.guess.has(id)), 'data-id': id }, word(id));
       b.addEventListener('click', () => {
         if (id === 'none') state.guess = state.guess.has('none') ? new Set() : new Set(['none']);
         else { state.guess.delete('none'); if (state.guess.has(id)) state.guess.delete(id); else if (state.guess.size < 3) state.guess.add(id); }
-        for (const x of pills.children) x.setAttribute('aria-pressed', String(state.guess.has(x.dataset.id)));
-        reveal.disabled = !state.guess.size;
+        for (const x of /** @type {HTMLElement[]} */ ([...pills.children])) x.setAttribute('aria-pressed', String(state.guess.has(x.dataset.id ?? '')));
+        revealBtn.disabled = !state.guess.size;
       });
       return b;
     }));
@@ -570,7 +582,7 @@ export function createFromReadings(ctx) {
 
   // (11 Dec 2026: the patient a fit opens is the engine's patientFor: for a paired fit, the patient before the TIPS and then the steps that put the stent in, saved with the record)
   async function openYours(f) {
-    const res = remote.peek(entered()), r = { ...res.readings }, pt = patientFor(f.id, f.best.p, res.facts);
+    const res = remote.peek(entered()), r = { ...res.readings }, pt = patientForFacts(f.id, f.best.p, res.facts);
     try { await ctx.openYours(pt.f, pt.p, r, pt.steps); closePopover(); } catch { announce('The patient could not be made right now.'); }
   }
   function startOver() { state.openTouched = false; state.caseId = null; state.guess = new Set(); state.guessed = false; state.raw = {}; state.step = 0; state.view = 'steps'; state.edit = false; state.back = null; state.open = new Set(); remote.set({}); show(); }
@@ -609,7 +621,7 @@ export function createFromReadings(ctx) {
   return {
     open(anchor) {
       body = h('div', { class: 'fr-body' });
-      el = popover(anchor, h('div', { class: 'fr' }, h('div', { class: 'fr-head' }, svgIcon('rewind', 'fr-ic'), h('b', {}, 'From readings'), h('span', {}, 'Work backward from what you measured')), body), { cls: 'fr-pop', title: 'From readings', align: 'start', onClose: () => { clearTimeout(askT); offRemote?.(); offRemote = null; body = null; el = null; } });
+      el = popover(anchor, h('div', { class: 'fr' }, h('div', { class: 'fr-head' }, svgIcon('rewind', 'fr-ic'), h('b', {}, 'From readings'), h('span', {}, 'Work backward from what you measured')), body), { onClose: () => { clearTimeout(askT); offRemote?.(); offRemote = null; body = null; el = null; } });
       if (!el) return;
       el.setAttribute('aria-label', 'From readings');
       body.replaceChildren(viewNow());

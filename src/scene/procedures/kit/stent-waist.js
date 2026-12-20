@@ -4,8 +4,26 @@
 // The profile is src/engine/portal/stent-geom.js profileAt, the one the engine, the Doppler gates and the cards read; here it is smoothed a little
 // (about 0.3 of the drawn width) so the GPU tube has no kinks, and kept as a table made when a number changes, not in a frame.
 import { clamp } from '../../../engine/hales/core/physiology.js';
-import { endOf, endSiteOf, endSpan, geomOf, kindOf, profileAt, waistSpan, waistShown, lumenShown } from '../../../engine/hales/portal/stent-geom.js';
+import * as SG from '../../../engine/hales/portal/stent-geom.js';
 import { STENT_SITES } from '../../../engine/hales/portal/topology.js';
+
+/** @typedef {{ c: number, a0: number, a1: number, b1: number, b0: number }} Span */
+/** @typedef {{ len: number, waist: number, trans: number, red: number }} Geom */
+/** @typedef {{ d: number, waist: number | null, wLen: number, sten: number | null, end: string }} StentFacts */
+/**
+ * The engine's functions that write into a record the caller brings: its `out = null` default types the record as null only and what it returns as `{}`.
+ * @typedef {{ geomOf(p: object, id: string, kind: string, out?: Geom | null): object, waistSpan(g: Geom, out?: Span | null): object,
+ *   endSpan(g: Geom, site: number, out?: Span | null): object }} StentGeomApi
+ */
+/** @type {StentGeomApi} */
+const stentGeomApi = SG;
+const { endOf, endSiteOf, kindOf, profileAt, waistShown, lumenShown } = SG;
+/** @type {(p: object, id: string, kind: string, out?: Geom) => Geom} */
+const geomOf = (p, id, kind, out) => /** @type {Geom} */ (stentGeomApi.geomOf(p, id, kind, out));
+/** @type {(g: Geom, out?: Span) => Span} */
+const waistSpan = (g, out) => /** @type {Span} */ (stentGeomApi.waistSpan(g, out));
+/** @type {(g: Geom, site: number, out?: Span) => Span} */
+const endSpan = (g, site, out) => /** @type {Span} */ (stentGeomApi.endSpan(g, site, out));
 
 /** The smoothing, as a share of the stent's drawn width (the Gaussian's sigma). */
 export const WAIST_SMOOTH = 0.1;
@@ -14,6 +32,7 @@ const FLAT_MIN = 4;
 const M = 128;   // the table's cells
 
 const memo = new Map();   // stent id → { key numbers, fn }: the same function while the numbers hold (alloc-rare: one record per stent, ever)
+/** @type {Geom} */
 const REC = { len: 0, waist: 0, trans: 0, red: 0 };
 
 /**
@@ -66,6 +85,7 @@ export function lossShares(parts, g, site, dir, out) {
 /** The stent's open diameter (mm) in params: the TIPS's and the DIPS's own, a drawn stent's from the stent tool; 0 when there is none. */
 export const stentDiameter = (p, id, kind) => (kind === 'tips' ? p?.tips?.d : kind === 'dips' ? p?.dips?.d : p?.customShunts?.[id]) || 0;
 
+/** @type {Geom} */
 const GS = { len: 0, waist: 0, trans: 0, red: 0 };   // (read at once by waistText)
 /** A stent's figure callouts, as its card names its two narrowings, each the open stent's diameter and the lumen left (Mohammad, 17 Nov: "Narrowed 8.0 to
  *  6.0 mm × 1.5 cm"): the end stenosis "Distal stenosis 10.0 to 5.0 mm" (its end) and the waist "Waist 10.0 to 6.0 mm × 4.0 cm" (with its length, mid
@@ -86,6 +106,7 @@ export function waistText(e, p) {
 /** What a stent's figure label says of its geometry (Mohammad, 17 Nov: "show the diameter and the waist and length", not the velocity): its open diameter, the
  *  waist (the lumen left in mm and its length in cm, mid stent) and the end stenosis (its end and the lumen left), each null where there is none. One record,
  *  rewritten (read at once by velItem). Null for a vessel that is not a stent. */
+/** @type {StentFacts} */
 const FACTS = { d: 0, waist: null, wLen: 0, sten: null, end: 'distal' };
 export function stentFacts(e, p) {
   const kind = kindOf(e);

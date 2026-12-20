@@ -1,4 +1,3 @@
-// @ts-nocheck
 // A CSS colour, as the browser's own parser reads it, worked out in script: [r, g, b, a] in 0–1, unpremultiplied, in sRGB, the same
 // values a flat canvas gave back for it (its fillStyle read back, or a pixel filled with it and read, lobule-zoom.js rgb01 and rgbaOf).
 // No canvas is made and nothing is drawn or read back from one (the owner, 1 Nov 2026: nothing off the GPU).

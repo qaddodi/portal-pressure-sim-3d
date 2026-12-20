@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The constructors a chart's look entry is written with (docs/chart-looks-in-code-plan.md §1). They only make plain data: no logic, no
 // reads. chart-looks/resolve.js turns the data into numbers and colours for one context.
 

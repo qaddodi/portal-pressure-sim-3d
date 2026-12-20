@@ -1,4 +1,3 @@
-// @ts-nocheck (kept character for character)
 // Keeps the screen awake while a talk (or projector mode) is up (A24, 13 Nov 2026). A presenter who stops on one slide for a long question
 // should not find the laptop or iPad dimmed and locked. Uses the Screen Wake Lock API where the browser has it (Safari 16.4+, Chrome, Edge,
 // Firefox 126+); elsewhere it does nothing and the screen behaves as before.
@@ -23,7 +22,7 @@ async function grab() {
     refused = '';
     s.addEventListener('release', () => { if (sentinel === s) sentinel = null; });   // (the browser let go: the page was hidden; it is asked again on return)
   } catch (e) {
-    refused = e?.name || 'refused';
+    refused = /** @type {{ name?: string } | null} */ (e)?.name || 'refused';
     caught('wake-lock:request', e);   // (not allowed now: the screen may sleep as it always did)
   } finally { asking = false; }
 }

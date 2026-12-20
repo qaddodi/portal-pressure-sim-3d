@@ -1,11 +1,11 @@
-// The code checks as audit checks: the typecheck (`tsc --noEmit`) and the lint (`scripts/lint.mjs`), run as the repo runs them, their output turned into findings. Node only.
+// The code checks as audit checks: the typecheck (`scripts/typecheck.mjs`: tsc twice) and the lint (`scripts/lint.mjs`), run as the repo runs them, their output turned into findings. Node only.
 import { spawnSync } from 'node:child_process';
 import { ROOT } from './world.mjs';
 
 /** `npm run typecheck`: one finding per error, id from the code and the file and the message with its numbers taken out. */
 export function typecheck() {
   const t0 = Date.now();
-  const r = spawnSync(process.execPath, [`${ROOT}node_modules/typescript/bin/tsc`, '--noEmit', '--pretty', 'false'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 });
+  const r = spawnSync(process.execPath, [`${ROOT}scripts/typecheck.mjs`], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 });
   const errors = [];
   for (const line of `${r.stdout}\n${r.stderr}`.split('\n')) {
     const m = /^(.+?)\((\d+),(\d+)\): error (TS\d+): (.*)$/.exec(line);

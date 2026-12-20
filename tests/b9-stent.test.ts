@@ -6,7 +6,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { defaultParams } from '../src/engine/hales/portal/scenario.js';
 import { setParams } from '../src/engine/store.ts';
-import { stentControls } from '../src/ui/action/stent/stent-controls.ts';
+import { stentControls, type SliderCtl } from '../src/ui/action/stent/stent-controls.ts';
 import { EDITOR_ROWS, rowValue, tileWords, splitValue, lumLo } from '../src/ui/action/stent/stent-rows.ts';
 import { VESSEL_KEYS } from '../src/ui/action/stent/vessel-keys.ts';
 import { canUndo, currentParams, historyNow, updateParams } from '../src/ui/action/params.ts';
@@ -15,7 +15,8 @@ import { lumenShown, shareFor } from '../src/engine/hales/portal/stent-geom.js';
 
 type P = any;
 const fresh = (): P => { const p = defaultParams(); p.tips = { ...p.tips, on: true, d: 8 }; setParams(p); return p; };
-const ctl = (id: string, c: string) => stentControls(id).find((v: { id: string }) => v.id === c);
+const find = (id: string, c: string) => stentControls(id).find((v) => v.id === c) as SliderCtl | undefined;
+const ctl = (id: string, c: string): SliderCtl => { const v = find(id, c); assert.ok(v, `${id} has a ${c} control`); return v; };
 
 test('the controls are the list: diameter, stenosis, its end, the waist, its length, its ends', () => {
   assert.deepEqual(stentControls('TIPS').map((v: { id: string }) => v.id), ['diameter', 'narrow', 'site', 'waistD', 'waist', 'ends']);
@@ -29,7 +30,7 @@ test('the diameter runs 6 to 12 mm on a TIPS or DIPS and 4 to 16 on a custom shu
   fresh();
   const d = ctl('TIPS', 'diameter');
   assert.equal(d.min, 6); assert.equal(d.max, 12); assert.equal(d.step, 0.5);
-  assert.equal(ctl('X_SMV_RHV', 'diameter')?.min ?? ctl('X_PVH_RHV', 'diameter')?.min, 4);
+  assert.equal(find('X_SMV_RHV', 'diameter')?.min ?? find('X_PVH_RHV', 'diameter')?.min, 4);
   assert.equal(d.get(currentParams()), 8);
   d.set(currentParams(), 10);
 });
@@ -89,6 +90,6 @@ test('the TIPS card lists the stent panel, and the editor is registered as the c
 test('the vessel card\'s line of three numbers is the list: PPG, flow, peak velocity', () => {
   assert.deepEqual(VESSEL_KEYS.map((k: { id: string }) => k.id), ['ppg', 'flow', 'peak']);
   assert.equal(VESSEL_KEYS[0].v({ ppg: 6.2 }, null), 6.2);
-  assert.equal(VESSEL_KEYS[1].v({}, { flow: 0.9 }), 0.9);
+  assert.equal(VESSEL_KEYS[1].v({ ppg: 0 }, { flow: 0.9 }), 0.9);
 });
 

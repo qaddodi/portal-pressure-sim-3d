@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The dock instruments' model pieces (docs/chart-looks-in-code-plan.md WP11b): the Ascites pane's abdominal-pressure dial in instruments.js
 // (iapDial, host 'dock'). Written by hand from app.css's .ab-dial* rules in cascade order (the old line numbers beside each entry), those rules
 // deleted in the same change. The panes' page elements (.ab-big, .ab-grade, .ab-tile, .ab-dp, the switches…, and .ab-dial-box that holds the

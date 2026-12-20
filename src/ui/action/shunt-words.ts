@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const SHUNT_WORDS = {
   "none": "No vessel on the other side of the circulation to connect this one to.",
   "canceled": "Shunt canceled.",

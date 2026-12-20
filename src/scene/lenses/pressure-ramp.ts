@@ -10,13 +10,26 @@ import type { Ramp } from './tokens.ts';
 import type { LookId } from '../palette.ts';
 import type { LensId } from './model.ts';
 
+/** Where the ramp ends, mmHg: at or above it a vessel wears the last colour and the legend says "or more" (audit F-6, 20 Dec 2026).
+ *  The six approved Dusk stops up to 30 are untouched; the stop past it only deepens them. */
+export const PRESSURE_TOP = 45;
+
 /** Stops [colour, mmHg] per look: option A, "Dusk" (Mohammad, 23 Nov 2026: "Let's do A"; mocks in the project files, pressure-lens-mocks/). Ice blue, periwinkle, orchid, aubergine: a quiet pale-blue normal range, the turn to violet at the 10 mmHg line,
  *  orchid at 12 and a deep plum-wine end. Authored in OKLCH with lightness falling in a straight line, then fitted to the limits in tests/pressure-ramp.test.ts per look. Soft is its own (its ground is a darker tan, so the whole ramp sits deeper);
  *  Navy and Black take Dark's (their grounds are darker still). */
 export const PRESSURE_RAMP: Readonly<Record<LookId, Ramp>> = (() => {
-  const light: Ramp = [['#98B9D1', 0], ['#73A0CE', 5], ['#647CEC', 10], ['#8852E3', 12], ['#920181', 20], ['#4F023B', 30]];
-  const soft: Ramp = [['#84A2B7', 0], ['#5E8AB7', 5], ['#5E75E0', 10], ['#7D44D6', 12], ['#850175', 20], ['#460030', 30]];
-  const dark: Ramp = [['#D5EDFE', 0], ['#B1D5F8', 5], ['#A6B7F6', 10], ['#BB94FF', 12], ['#D14B97', 20], ['#9C1472', 30]];
+  const light: Ramp = [
+    ['#98B9D1', 0], ['#73A0CE', 5], ['#647CEC', 10], ['#8852E3', 12],
+    ['#920181', 20], ['#4F023B', 30], ['#290018', PRESSURE_TOP],
+  ];
+  const soft: Ramp = [
+    ['#84A2B7', 0], ['#5E8AB7', 5], ['#5E75E0', 10], ['#7D44D6', 12],
+    ['#850175', 20], ['#460030', 30], ['#220011', PRESSURE_TOP],
+  ];
+  const dark: Ramp = [
+    ['#D5EDFE', 0], ['#B1D5F8', 5], ['#A6B7F6', 10], ['#BB94FF', 12],
+    ['#D14B97', 20], ['#9C1472', 30], ['#7D0058', PRESSURE_TOP],
+  ];
   return { light, soft, dark, navy: dark, black: dark };
 })();
 

@@ -69,6 +69,7 @@ const EMPTY = new Uint8Array(0);
 export class CircuitRouter {
   constructor() {
     this.near = EMPTY;    // per heading class: a line of that class runs within a lane's width
+    this.side = EMPTY;    // per heading class: a line of that class runs within SIDE of this cell
     this.on = EMPTY;      // per heading class: a line of that class runs through this cell
     this.wide = EMPTY;    // a line's drawn width (and a margin) covers this cell
     this.mine = EMPTY;    // another custom shunt's drawn width covers this cell
@@ -83,6 +84,7 @@ export class CircuitRouter {
    * @param {number[][]} o.stations station positions [x, y] to keep clear of
    * @param {number[]} o.bounds     [x0, y0, x1, y1] the area a course may use
    * @param {number[][]} [o.keepOut] rectangles [x0, y0, x1, y1] no course may enter (captions)
+   * @param {number} [o.step] @param {number} [o.lane] @param {number} [o.turn45] @param {number} [o.turn90] @param {number} [o.cross] @param {number} [o.maxBends]
    */
   reset({ lines, stations, bounds, keepOut = NONE, step = 6, lane = 30, turn45 = 30, turn90 = 64, cross = 50, maxBends = 6 }) {
     const X0 = this.X0 = bounds[0], Y0 = this.Y0 = bounds[1], X1 = bounds[2], Y1 = bounds[3];

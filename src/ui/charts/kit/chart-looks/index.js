@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Every chart's look entries in one map, and the base type size of each chart host (docs/chart-looks-in-code-plan.md §1, §2).
 // One import line is added for each chart package (plot.js, talk.js, …), and its LOOKS spread below.
 import { PLOT } from './plot.js';

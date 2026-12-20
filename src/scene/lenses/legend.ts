@@ -7,7 +7,7 @@ import { type LensId, HEAT_MAX, flowPos, oxygenPos, rampOf } from './model.ts';
 import { type Rgb, delta3, hexToRgb01, rgb01ToHex, sampler } from './oklab.ts';
 import { type LookId, PALETTES } from '../palette.ts';
 import { figureHex } from '../vessels/cel-ink.ts';
-import { RAW_LENSES } from './pressure-ramp.ts';
+import { RAW_LENSES, PRESSURE_TOP } from './pressure-ramp.ts';
 
 export interface LegendNum { at: number; text: string; optional?: boolean }
 export interface LegendDot { colour: string; name: string; title: string }
@@ -28,7 +28,8 @@ export interface LegendSpec {
   aria: string;
 }
 
-export const LG_MAX = 30;
+/** The pressure bar's right end: the ramp's own (pressure-ramp.ts), so the bar, the key, the action strip and the lobule read one scale. */
+export const LG_MAX = PRESSURE_TOP;
 const at = (p: number) => (p / LG_MAX) * 100;
 const lensTitle = (id: string) => LENS_WORDS.find((w) => w[0] === id)?.[1] ?? id;
 
@@ -64,8 +65,12 @@ export function legendFor(lens: LensId, look: LookId, ref = 'healthy'): LegendSp
   switch (lens) {
     case 'pressure':
       return { lens, name: lensTitle('pressure'), title: ['Mean venous pressure', 'mmHg'], caption: ['Pressure', 'mmHg'],
-        bar: { stops: rampStops(look, 'pressure', LG_MAX), nums: [0, 10, 20, 30].map((p) => ({ at: at(p), text: String(p) })), ticks: [0, 10, 20, 30].map(at) },
-        aria: 'Legend: mean venous pressure at each vessel, 0 to 30 millimeters of mercury, pale blue through violet to dark plum' };
+        bar: {
+          stops: rampStops(look, 'pressure', LG_MAX), ticks: [0, 10, 20, 30].map(at),
+          nums: [0, 10, 20, 30, LG_MAX].map((p) => ({ at: at(p), text: p === LG_MAX ? `≥${p}` : String(p) })),
+        },
+        aria: `Legend: mean venous pressure at each vessel, 0 to ${LG_MAX} or more millimeters of mercury, pale blue through violet to dark plum; `
+          + `every pressure of ${LG_MAX} or more is the darkest plum` };
     case 'drop':
       return { lens, name: lensTitle('drop'), title: ['Pressure drop', 'mmHg'], caption: ['Drop', 'mmHg'],
         bar: { stops: rampStops(look, 'drop', 1), nums: [{ at: 0, text: '0' }, { at: 100, text: '≥12' }], ticks: [] },

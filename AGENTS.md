@@ -58,6 +58,8 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 - **No GitHub Actions runners for checks or sweeps.** The only workflows are `.github/workflows/pages.yml` (build and publish) and `bake.yml` (bakes the chart numbers, see Preview); neither runs tests. Batch pushes: each deploy costs storage.
 - **Tests are fast and targeted.** While iterating run the one test file you change (`node --test tests/talk-state.test.ts`, seconds). Never the whole suite in the cloud.
   `npm run typecheck`, `npm run lint` and `npm test` are node only.
+  **A test checks behaviour, not source text** (owner's audit, 20 Dec; `docs/tests-check-behaviour.md`): import the function and call it, fly the real scene (`tests/helpers/dive-fly.ts`), read shaders as the driver sees them (`tests/shader-text.ts`).
+  The lint's source-read ratchet fails a test file that reads more code files from `src/` than at its fork point. `npm run typecheck` judges `.js` too: a new `.js` file starts with `// @ts-check`, and `@ts-nocheck` is not used (`tests/typecheck-coverage.test.ts`).
 - **`npm run pre-push` is the blocking gate** (`scripts/pre-push.mjs`, aims for under 5 minutes, always ends, prints progress every 15 s): never `--no-verify`. It judges the push against `origin/claude/project-thread-ge1swr`
   (fetched if missing; it stops with a message rather than fall back to `main`). It runs the typecheck (0 errors), the lint, the tests that import what you changed (`scripts/pre-push-select.mjs`),
   the sweeps for what the change can affect (`tests/area-sweeps.json`) and every fast tree-wide test (`scripts/global-checks.mjs`; the slow ones in `tests/global-slow.json` run with `--deep`).

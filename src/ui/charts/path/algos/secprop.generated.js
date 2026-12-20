@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Preventing the next oesophageal bleed: Baveno VIII 4.8 to 4.10, for a patient not eligible for rescue or preemptive TIPS.
 // Patient { more, can: 'both' | 'evl' | 'nsbb' }: a non-bleeding decompensation as well; what can be given (carvedilol and banding, banding only, carvedilol only).
 import { inheritTone } from './helpers.generated.js';

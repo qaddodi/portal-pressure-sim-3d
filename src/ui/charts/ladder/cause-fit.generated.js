@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Where the first row's cause fits beside its site tag (the six-case grid, presenter.js fitRow): the size that fills the room the tag
 // leaves, in proportion, never under the floor (12 px on the screen); 'under' when even the floor is too wide for the room, so the
 // cause goes under the tag, whole, instead of running out of its card.

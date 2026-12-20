@@ -58,6 +58,6 @@ test('the gliding selection exists once: one file builds the piece and measures 
 });
 test('the page\'s glide has a handle of its own, so a card starting its glide does not stop it', () => {
   const t = readFileSync('src/ui/treat/seg-glide.ts', 'utf8');
-  assert.ok(t.includes('let page = null;\nexport function runSegGlide') && t.includes('page?.stop(); page = startSegGlide(root)'));
-  assert.ok(t.includes('export function startSegGlideOn(root) { live?.stop(); live = startSegGlide(root);'));
+  assert.ok(t.includes('let page: SegGlide | null = null;\nexport function runSegGlide') && t.includes('page?.stop(); page = startSegGlide(root)'));
+  assert.ok(t.includes('export function startSegGlideOn(root: HTMLElement) { live?.stop(); live = startSegGlide(root);'));
 });

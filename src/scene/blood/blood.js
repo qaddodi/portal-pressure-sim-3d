@@ -1,5 +1,4 @@
 // Moving blood: what the GPU draws in each lumen, computed from the model's flows.
-//
 // The picture keeps four things true and exaggerates only two scales:
 //   direction   parcels move the way the model's flow goes, and reverse with it;
 //   speed       a parcel's speed rises with mean velocity (on a √ scale, so 4× faster reads as 2×);
@@ -8,13 +7,12 @@
 //   profile     lanes nearer the axis run faster: laminar flow, the centre lane at twice the mean,
 //               as in Poiseuille flow (venous Reynolds numbers are in the hundreds).
 // Time is slowed and speed compressed so motion can be followed; ranking is never changed.
-//
-// Also computed here: stagnant blood (slow flow in a large vein, shown as drifting "smoke", the
-// spontaneous echo contrast seen on ultrasound), where each vessel's blood comes from (mixing at
+// Also computed here: stagnant blood (slow flow in a large vein, shown as drifting "smoke", the spontaneous echo contrast seen on ultrasound), where each vessel's blood comes from (mixing at
 // every junction weighted by flow), the breathing and heartbeat in the flow (optional, amplified),
 // and a dye bolus that travels the network, conserved along each vessel and mixed (flow-weighted)
 // only at junctions.
 
+/** @import { StreamChain, StreamItem } from './stream-types.js' */
 import { FLOW_CUTS } from '../../engine/hales/portal/flow-cuts.js';
 const D_SURFACE = 420;   // (ease.js)
 const smooth01 = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));   // (num.js)
@@ -229,6 +227,7 @@ const KEY_CHEV_IDS = new Set(['V_INT', 'V_COL', 'V_IMV', 'V_SPL', 'SV_MID', 'V_S
 // A vein that carries an open collateral's blood on: the ascending lumbar collateral (C9) empties into the azygos
 // arch, so the azygos (AZY_SVC) beside it keeps its chevrons while the collateral is open.
 export const KEY_CHEV_LANES = { AZY_SVC: ['C9'] };
+/** @type {(id: string, i?: number, list?: string[]) => boolean} */
 const NEVER = () => false;
 /** Whether vessel `e` keeps its chevrons under Key chevrons only; `open(id)`: whether collateral `id` is drawn open. */
 export function keyChevron(e, open = NEVER) {
@@ -698,7 +697,8 @@ export function createStreamChain() {
   const SK = new Map(), sKey = [], sLive = [], sP = [], sR = [], sW = [], sB = [], sBt = [], sA = [], sSj = [], sS0 = [], sPA = [], sPB = [], sFresh = [], sStable = [], free = [];
   let slots = 0;
   const close = (v, to, k, tol) => (Math.abs(to - v) <= tol ? to : v + (to - v) * k);
-  const api = { par: [], root: [], A: [], B: [], w: [], ef: [], et: [], easing: false };
+  /** @type {StreamChain} */
+  const api = { par: [], root: [], A: [], B: [], w: [], ef: [], et: [], easing: false, step: () => api };   // (step is set below)
   // (Kept from call to call so a step makes no Map, Set, array or closure: the parent of each item and whether it is done (2: being
   // visited), the index of each key, the stamp that marks a key for this call, and the call's items and easing shares.)
   const parIx = [], done = [], keepK = [];   // (keepK: the parent each item is drawn through now, chainParentsInto's keep)

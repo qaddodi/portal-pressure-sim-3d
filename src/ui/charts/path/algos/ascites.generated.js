@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Recurrent or refractory ascites: Baveno VIII 6.3 to 6.11 (hydrothorax 6.7, age ≥70 years 6.8). TIPS first; if it is not possible or not
 // enough, long-term albumin, a transplant discussion, and a home drainage device for a patient who is no transplant candidate.
 // Patient { tips, lt }. The figure-less algorithm: the foot says nothing.

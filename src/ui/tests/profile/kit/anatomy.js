@@ -1,3 +1,4 @@
+// @ts-check
 import { hvpgSev, ppgSev } from '../../../../engine/hales/portal/pressure-cuts.js';
 export const PROFILE_PATHS = [
   { id: 'main', label: 'Intestine → liver → heart', nodes: ['INT', 'CONF', 'RPV', 'SIN_R', 'CV_R', 'RHV', 'IVCS', 'RA'],

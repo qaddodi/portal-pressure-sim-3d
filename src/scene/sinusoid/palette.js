@@ -1,4 +1,3 @@
-// @ts-nocheck
 // env: S, model ({ hide, P2 }), cssv(name, fallback) -> a token's text or null, rgb(text | [r,g,b]) -> [r, g, b] in 0..1, pressureColor(P) -> [r, g, b].
 // `bump()` says the tokens changed (a new look): the next `palette(dark)` reads them all again.
 export function createPalette(env) {

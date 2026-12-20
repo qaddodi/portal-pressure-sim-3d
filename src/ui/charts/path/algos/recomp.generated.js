@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Has the patient recompensated? Baveno VIII Fig. 2 and 7.4 (checked on guidelines/baveno-viii-2026.pdf, 7 Nov 2026): recompensation needs
 // all three of (1) cure, control or suppression of the cause, (2) no ascites off diuretics, no overt HE off prophylaxis and no variceal
 // rebleeding (carvedilol or an NSBB allowed) for >6 consecutive months, and (3) improved liver function, Child-Pugh A5 or A6. CSPH may also resolve (HVPG <10 off

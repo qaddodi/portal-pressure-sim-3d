@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The over-time charts' own looks (docs/chart-looks-in-code-plan.md WP5): the flow-time chart (flow-time.js, host 'flowtime'), the parameter curve
 // and the course (tool-curve.js and tool-course.js, host 'curve': the course is the curve's card). Written by hand from app.css's .pft-*, .pcv-* and
 // .pco-* rules in cascade order (the old line numbers beside each entry), those rules deleted in the same change. The grid, axis, unit and series
