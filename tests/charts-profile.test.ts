@@ -159,9 +159,11 @@ test('the gridlines: every 5, every 10 over 40, every other where they would cro
   assert.equal(whole0(999), 300);
 });
 
-test('the colour of a pressure: the look\'s own pressure ramp (v2, src/scene/lenses/pressure-ramp.ts), in OKLab, from 0 to 35 mmHg (Dusk, option A, eb3ad35a: the ramp stops are pinned in pressure-ramp.test.ts, this holds the profile to them)', () => {
+test('the colour of a pressure: the look\'s own pressure ramp (v2, src/scene/lenses/pressure-ramp.ts), in OKLab, from 0 to the top of the ramp, 45 mmHg (Dusk, option A, eb3ad35a: the ramp stops are pinned in pressure-ramp.test.ts, this holds the profile to them)', () => {
   assert.deepEqual(pressureRgb('light', 0), [152, 185, 209]);
-  assert.deepEqual(pressureRgb('light', 35), [79, 2, 59], 'past the last stop: the last colour');
+  assert.deepEqual(pressureRgb('light', 30), [79, 2, 59], 'the 30 mmHg stop is still the approved Dusk end');
+  assert.deepEqual(pressureRgb('light', 45), [41, 0, 24], 'the ramp\'s last stop');
+  assert.deepEqual(pressureRgb('light', 99), [41, 0, 24], 'past the last stop: the last colour');
   assert.deepEqual(pressureRgb('light', -4), [152, 185, 209]);
   assert.deepEqual(pressureRgb('dark', 0), [213, 237, 254], 'the dark looks have their own ramp');
   assert.deepEqual(pressureRgb('soft', 0), [132, 162, 183]);

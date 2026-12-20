@@ -1,0 +1,8 @@
+# preview never freezes on rapid pushes
+
+Logged: 20 Dec 2026 6:14 AM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: on claude/project-thread-sv2ob3 only, waiting for Mohammad's OK (workflow files); not merged
+
+**Problem:** from 5:11 to 6:08 AM no push reached the preview. Each push that touched chart code made 43 decks stale (about 7 minutes of bake; the varices deck alone is 6). While a bake ran every push's deploy held, and the deploy the finished bake started was cancelled by the next push's deploy (cancel-in-progress), which then held again; and a deploy that survived built the moved tip, whose charts were stale again.
+**Fix:** pages.yml runs the hold as its own job outside the `pages` group, so a held run never cancels anything; the deploy job needs it, runs only when not held and is never cancelled (the newest waiting run replaces an older waiting one). bake.yml bakes one fixed commit (github.sha in every shard and the merge) and starts the deploy with that commit (`inputs[sha]`), so a finished bake always publishes a commit whose charts are whole. scripts/deploy-hold.mjs publishes nothing when the preview already serves a newer build (GitHub compare says `ahead`), so the preview never steps back. Root cause: publishing was all-or-nothing on the moving tip.
+**To test:** `node --test tests/pages-workflow.test.ts tests/bake-workflow.test.ts`; actionlint is clean. After the merge: push twice within a few minutes with a chart-code change; the first bake's commit goes live about 8 minutes after its push, the second's after its own bake.

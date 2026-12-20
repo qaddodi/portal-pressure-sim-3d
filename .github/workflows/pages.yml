@@ -37,6 +37,11 @@ on:
       # (a full run's result, scripts/tests-daily.mjs --push: it changes nothing the site is built from, so it must not start a deploy)
       - 'tests-status.json'
   workflow_dispatch:
+    inputs:
+      # (a finished Bake run passes the commit it baked, so the deploy publishes a commit whose charts are whole even when newer pushes landed meanwhile; none: the branch tip)
+      sha:
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -48,14 +53,55 @@ permissions:
   actions: write
 
 jobs:
+  # The chart-number hold runs here, outside the deploy's concurrency group (20 Dec): a held push used to cancel the deploy a finished Bake run had started, then publish nothing,
+  # so pushes every few minutes froze the preview from 1:17 to 6:08 AM. A held run now never enters the group. scripts/deploy-hold.mjs.
+  hold:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      held: ${{ steps.hold.outputs.held }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha || 'claude/project-thread-ge1swr' }}
+          path: preview
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Restore node_modules
+        id: modules
+        uses: actions/cache/restore@v4
+        with:
+          path: preview/node_modules
+          key: modules-${{ runner.os }}-node22-${{ hashFiles('preview/package-lock.json') }}
+      - name: Restore the chart numbers and question patients (the Bake workflow's)
+        uses: actions/cache/restore@v4
+        with:
+          path: preview/public/baked
+          key: enginebakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            enginebakes-
+      - name: Install packages (only without a cached node_modules)
+        if: steps.modules.outputs.cache-hit != 'true'
+        working-directory: preview
+        run: npm ci
+      - name: Hold the deploy while the chart numbers are being baked
+        id: hold
+        working-directory: preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/deploy-hold.mjs
+
   deploy:
+    needs: hold
+    if: needs.hold.outputs.held != 'true'
     runs-on: ubuntu-24.04
     # 20, not 10 (10 Dec audit 1.2): the first build of main bakes everything from cold, and a 10-minute job could time out before the live cache below is ever filled.
     timeout-minutes: 20
-    # (a newer push cancels an older deploy)
+    # (one deploy at a time and none cancelled: the newest waiting run replaces an older waiting one, so a finished bake's deploy is never cancelled by a push behind it, 20 Dec)
     concurrency:
       group: pages
-      cancel-in-progress: true
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment3.outputs.page_url || steps.deployment2.outputs.page_url || steps.deployment.outputs.page_url }}
@@ -71,7 +117,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: actions/checkout@v4
         with:
-          ref: claude/project-thread-ge1swr
+          ref: ${{ inputs.sha || 'claude/project-thread-ge1swr' }}
           path: preview
       - uses: actions/setup-node@v4
         with:
