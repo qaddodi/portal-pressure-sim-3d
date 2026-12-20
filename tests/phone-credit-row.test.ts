@@ -25,9 +25,7 @@ test('the pill stands CRED_ROW higher in the card, so the credit row under it is
 
 test('the words card carries the credit line and the foot padding leaves its row; the floating credit yields to it', () => {
   const frame = readFileSync('src/ui/cards/CardFrame.tsx', 'utf8');
-  assert.match(frame, /const cred = !data && \(lay === 'stack' \|\| lay === 'tab' \? onShade && credRow\(vp\) > 0 : isSideways\(vp\.w, vp\.h\) && \(onShade \|\| onPanel\)\);/);
-  assert.match(frame, /\{cred && <span className="pz-cred" aria-hidden="true">\{CREDIT\}<\/span>\}/);
-  assert.match(frame, /useMark\(cardRef, '\.deck-ui', 'cred', cred\)/, 'the layer is marked while a card carries the credit (chrome-3d.css reads the mark)');
+  assert.match(frame, /const cred = !data && \(lay === 'stack' \|\| lay === 'tab' \? onShade && credRow\(vp\) > 0 : isSideways\(vp\.w, vp\.h\) && \(onShade \|\| onPanel\)\);\s+useMark\(cardRef, '\.deck-ui', 'cred', cred\);[\s\S]*\{cred && <span className="pz-cred" aria-hidden="true">\{CREDIT\}<\/span>\}/);
   const css = readFileSync('src/ui/deck-ui.css', 'utf8');
   assert.match(css, /@media \(min-height: 601px\) \{ \.deck-ui:is\(\[data-layout="phone"\], \[data-layout="tablet-tall"\]\) \.dk-card:not\(\[data-card="ladder"\], \[data-card="table"\]\) \.dk-in \{ padding-bottom: calc\(var\(--pill-room\) \+ var\(--cred-row\) \+ var\(--key-rise, 0px\)\)/);
   assert.equal(CRED_ROW, 20, "CardFrame sets --cred-row from CRED_ROW");

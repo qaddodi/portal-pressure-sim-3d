@@ -88,8 +88,7 @@ test('a surface across the middle leaves no room beside it (every dialog: Search
   assert.deepEqual([...middle], [], 'a surface across the middle is a dialog, not a sheet');
   assert.match(shell, /\.sh-root\.sh-root\[data-dialog-up\] \.zoom-pill \{ opacity: 0; pointer-events: none; \}/, 'the fade rule: under every open dialog');
   const dialog = readFileSync('src/ui/surface/Dialog.tsx', 'utf8');
-  assert.match(dialog, /className="sf-layer"[^>]*data-open=\{open\}/, 'the layer says it is open');
-  assert.match(dialog, /useMark\(layer, '\.sh-root', 'dialog-up', open\)/, 'and the root is marked while it is');
+  assert.match(dialog, /useMark\(layer, '\.sh-root', 'dialog-up', open\)[\s\S]*className="sf-layer"[^>]*data-open=\{open\}/, 'the layer says it is open, and the root is marked while it is');
   for (const f of ['src/ui/search/SearchSheet.tsx', 'src/ui/shell/HelpSheets.tsx']) assert.match(readFileSync(f, 'utf8'), /<Dialog id="(search|guide)"/, f);
   // (the screens where Treat is a sheet across the foot: the pill fades under it there, by the very query that makes it one)
   const treatSheet = parseCss('app-07-floating.css', floating).find((r) => r.sel === '.panel, .treat-card' && r.decls.some((d) => d.prop === 'top' && d.value === 'auto' && d.important) && r.decls.some((d) => d.prop === 'left' && d.value === '0'));
