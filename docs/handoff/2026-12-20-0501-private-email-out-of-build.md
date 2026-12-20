@@ -1,0 +1,9 @@
+# private-email-out-of-build
+
+Logged: 20 Dec 2026 5:01 AM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** the audit (C1) found the owner's own Gmail address as a string in 10 JavaScript chunks of the public preview. `pages.yml` passed the secret `FEEDBACK_EMAIL` as `VITE_FEEDBACK_EMAIL`; Vite inlines every `VITE_*` value into the bundle, and a static site has no server side, so a GitHub secret only hid it from the run's log. HANDOFF 1.10 wrongly said it was private.
+**Fix:** root cause: a feedback mailto address is public by nature, so it must never be a personal mailbox. (1) `scripts/dist-addresses.mjs`: `build.mjs` refuses a personal-mailbox `VITE_FEEDBACK_EMAIL` before the bakes, and after the bundle is written scans every text file in `dist/` and stops the build (branch and main) on any address other than the one public feedback address (RFC 2606 placeholders aside); the log shows `***@domain` only. Checked against the 394 live preview files: it flags the 10 chunks and passes the rest. (2) The workflow now reads the public repository variable `PUBLIC_FEEDBACK_EMAIL`, not the secret; unset, the Send feedback row is absent as before, so Send feedback is off on previews until a role alias is chosen (decision card open). (3) HANDOFF 1.10 and docs/release.md say what is true. Test: `tests/release.test.ts` (new case), `tests/pages-workflow.test.ts`.
+**Still to do (owner):** pick the destination (role alias recommended), then set the repository variable `PUBLIC_FEEDBACK_EMAIL`. Delete the old `FEEDBACK_EMAIL` secret. The next deploy replaces the bundles; testers' service-worker caches update on their next visit.
+**To test:** `node --test tests/release.test.ts tests/pages-workflow.test.ts`; after the deploy, `curl` the preview's chunks: no `@gmail.com` anywhere.

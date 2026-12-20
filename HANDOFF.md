@@ -17,7 +17,7 @@ The long form is AGENTS.md (how the code is built and checked) and docs/HUMANIZE
 7. **Never cite physiology from memory.** Look it up in the session and say whether each number was read from the repo, read from the paper, or not verifiable.
 8. **Directive versus mock.** A directive ("fix", "build", "do it", a picked number) means build. "Mock", "options", "ideas", "show me" means pictures only: build nothing until he picks. "Investigate" or "why" means report the cause, build nothing. Ask only in numbered multiple-choice cards with one recommendation.
 9. **iPhone means 18 Pro and Pro Max only** (about 402 x 874 and 440 x 956 pt). A Safari window can be shorter (his self-test was 440 x 736), so nothing may clip there.
-10. **Privacy.** His email is the FEEDBACK_EMAIL secret. Keep it out of the repo, logs and mocks.
+10. **Privacy.** His own mailbox never ships. A static site publishes every string in its bundle, so a GitHub secret hides an address only from the run's log (20 Dec audit C1: his Gmail was in 10 chunks of the preview). The feedback address is the public repository variable `PUBLIC_FEEDBACK_EMAIL`, a role alias made for feedback, public by design; `scripts/dist-addresses.mjs` fails the build on any personal-mailbox address or any other address in `dist/`. Keep his own address out of the repo, logs, guides and mocks.
 
 ### Push report format (his words, 9 Dec)
 
