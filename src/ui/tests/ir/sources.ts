@@ -1,7 +1,7 @@
 // The two monitors of the IR pane as sources for Monitor.tsx: the HVPG catheter's tracing (2D hvpg-proc.js draw) and the PPG by IR's (2D ir-ppg.js on tool-reading.js's script). Each keeps its own
 // recorded tape (monitor.js keys it by the source's key) and its own beat and breath.
 import { latest } from '../../../engine/index.ts';
-import { newWave, syncWave } from '../copied/hvpg-clock.copied.js';
+import { newWave, syncWave } from '../kit/hvpg-clock.js';
 import type { MonSource } from './Monitor.tsx';
 import { hvpgFrame, type TraceSt } from './hvpg.ts';
 import { monitorFrame, type MonitorState } from './monitor.ts';

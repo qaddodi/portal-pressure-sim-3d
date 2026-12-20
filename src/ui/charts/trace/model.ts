@@ -6,7 +6,7 @@
 import { measure } from '../measure.ts';
 import { fmt } from '../fmt.ts';
 import { tickStep } from '../axes.ts';
-import { traceWhen } from '../../tests/copied/trace-labels.copied.js';
+import { traceWhen } from '../../tests/kit/trace-labels.js';
 import { READING_COLOUR } from '../plot/reading-colours.generated.js';
 import { clamp } from '../../../shared/num.ts';
 

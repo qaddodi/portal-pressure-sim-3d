@@ -1,5 +1,5 @@
 import type { Vec3 } from '../anatomy/vessels.ts';
-import { x3, y3 } from '../frame2d.ts';
+import { x3, y3 } from '../figure-frame.ts';
 import { boxOfNames, centreOf, FIGURE_NAMES, VISIBLE_FIGURE_NAMES, unionBox3, type Box3 } from '../anatomy/source.ts';
 import { piecesOf } from '../anatomy/whole-pieces.ts';
 
@@ -69,7 +69,7 @@ export const FOV = 14;
 /** The distance that frames, at `FOV`, what a 30° lens framed at `r`: the shots below were set for the 30° lens, and the distance scales by the ratio of the half-angle tangents. */
 export const lensDistance = (r: number, fov = FOV): number => (r * Math.tan((15 * Math.PI) / 180)) / Math.tan((fov * Math.PI) / 360);
 
-// Positions are the 2D figure's own (1400 x 1000 units, the confluence at 700, 556) carried by frame2d.ts: x = (x2d - 700) / 300, y = -(y2d - 556) / 300. The figure is
+// Positions are the 2D figure's own (1400 x 1000 units, the confluence at 700, 556) carried by figure-frame.ts: x = (x2d - 700) / 300, y = -(y2d - 556) / 300. The figure is
 // about 4.7 x 3.3 scene units; `r` is the nearest the camera may sit and `half` what the shot must keep in the free room, so the room solver does the framing.
 // The rest shots (title, play, pick) look straight at the plate (yaw 0, pitch 0): that is the atlas, and what the 2D app shows. The orbit is the reward for touching
 // (the drag turns it, ±25°, and it springs back to the shot: gesture/controller.ts). The catheter shots keep a small turn, because they look past the liver at the hepatic veins.

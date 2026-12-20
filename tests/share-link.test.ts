@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FIGURE_BASE, sharePayload, shareUrl, readShare, loadShared, hasShare, SHARE_WORDS, type ShareDeps, type ShareNow, type Shared } from '../src/ui/shell/share.ts';
-import { encodeShare } from '../src/ui/deck/from2d/share-link.js';
+import { encodeShare } from '../src/ui/deck/kit/share-link.js';
 import { defaultParams } from '../src/engine/hales/portal/scenario.js';
 import { yoursId } from '../src/engine/hales/portal/yours.js';
 import { UI } from '../src/ui/strings.generated.ts';

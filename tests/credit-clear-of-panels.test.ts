@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { CORNERS, freeSpots, hit } from '../src/ui/shell/credit-spots.copied.js';
+import { CORNERS, freeSpots, hit } from '../src/ui/shell/credit-spots.js';
 
 const root = new URL('..', import.meta.url).pathname;
 const credit = readFileSync(join(root, 'src/ui/shell/Credit.tsx'), 'utf8');

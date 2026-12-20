@@ -9,7 +9,7 @@ import { join } from 'node:path';
 const REVIEWED: Record<string, string> = {
   'src/ui/layout/fit-later.ts': 'the helper itself: the pass is run from a timer',
   'src/ui/treat/TreatCard.tsx': 'observes the panes\' children and the card; writes the pane\'s height and the figure\'s room, neither observed',
-  'src/ui/treat/seg-glide.copied.ts': '2D\'s tab glide: notes controls only; the measuring runs in a rest pass',
+  'src/ui/treat/seg-glide.ts': '2D\'s tab glide: notes controls only; the measuring runs in a rest pass',
   'src/ui/search/SearchSheet.tsx': 'queues a rest pass',
   'src/ui/shell/Credit.tsx': 'observes the obstacles; moves the credit (translate), which is not observed',
   'src/ui/shell/context-menu/ContextMenu.tsx': 'reads the floating menu\'s size to stand it at the pointer inside the room (it writes `translate`, which does not change the box it observes), and the two panes\' heights into state that sets the list\'s height, a box it does not observe',

@@ -24,7 +24,7 @@ Mohammad, 28 Nov: "Doppler instrument card in slides doesn't need a title tbh ju
 - The heading ("Doppler, main portal vein" and the dataTitle of a slide) is no longer drawn. It stays in the page for a screen reader and leaves the flow (`.pz-dh.dt-off`; a card with no readings in the row drops the row whole, `.off`, as the Gut to Heart card did).
 - A card whose header row holds readings (28 of the 41 Doppler slides) keeps the readings, now centred.
 - The monitor is as much taller as the row was deeper with its title (`--dh-freed`, written by `TilesHead` before the first paint, on every layout, a phone on its side too). The card's own size never changes.
-- Code: `src/ui/cards/TilesCard.tsx` (TilesHead), `src/ui/tests/doppler/doppler-card.css` (`.dop-slide .dop-box`; the title rule `.pz-dh.dt-off` stays in `src/ui/css3d-over-2d.css`). Test: `tests/doppler-no-title.test.ts`.
+- Code: `src/ui/cards/TilesCard.tsx` (TilesHead), `src/ui/tests/doppler/doppler-card.css` (`.dop-slide .dop-box`; the title rule `.pz-dh.dt-off` stays in `src/ui/base-overrides.css`). Test: `tests/doppler-no-title.test.ts`.
 
 ## A slide's Doppler card has no head row either (4 Dec 2026)
 Mohammad, 4 Dec (iPhone, Portal day 2/9): "wtf is this data card with too much space above it AND control panel!?????? ... Who agreed to this?" Nobody did: the 28 Nov rule above (no title, the monitor takes the room) stands.
@@ -34,7 +34,7 @@ Mohammad, 4 Dec (iPhone, Portal day 2/9): "wtf is this data card with too much s
 
 ## The vessel's name never cuts: the abbreviation when the full name has no room (4 Dec 2026)
 Mohammad, 4 Dec (iPhone, Tests > Doppler showed "Common h..."): "When there is no space for the name of the vessel in the drop down selector it should use abbreviated name CHA RHA RPV RHV etc etc etc".
-- The button shows the full name when the row leaves it room, else the vessel's one abbreviation (the probe table's `short`, `doppler-tables.copied.js`, which the strip and foot also read). Never an ellipsis, never cut. The open list keeps the full names.
+- The button shows the full name when the row leaves it room, else the vessel's one abbreviation (the probe table's `short`, `doppler-tables.js`, which the strip and foot also read). Never an ellipsis, never cut. The open list keeps the full names.
 - The room is the row's width less the display and the two tools (their widths never depend on the name), read before the first paint and on every resize (`VesselMenu.tsx`); the rule is `vesselLabel` in `vessel-groups.ts`.
 - Abbreviations changed with it: the common hepatic artery is CHA (was HA, in the foot too), the paraumbilical vein PUV C3 (was "Paraumb. C3", 100 px, wider than an iPhone 18 Pro leaves).
 - At the narrowest card (a sideways phone's card dragged to 320 px) not even the abbreviation fits beside the display and tools: the row wraps there, the vessel takes its own line (full name when it fits) and the controls keep the right edge below. At every default device width the row does not wrap.

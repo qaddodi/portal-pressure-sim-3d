@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clotSide, hashSeed } from '../src/scene/disease/copied/clot-shape.js';
+import { clotSide, hashSeed } from '../src/scene/disease/kit/clot-shape.js';
 import { clotPhases, clotPiece, clotShapeAt, CLOT_WALL_FLIPPED } from '../src/scene/disease/clot-field.ts';
 
 test('the portal trunk clot lies on the wall opposite 2D\'s pick; every other vein keeps it', () => {

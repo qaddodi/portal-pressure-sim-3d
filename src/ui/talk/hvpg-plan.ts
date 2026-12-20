@@ -1,5 +1,5 @@
 // The pure parts of the HVPG tracing card (2D tool-hvpg.js): the readings' order and times, the step a catheter slide stands at, the levels a settled state gives. No React, so node can hold them to the decks.
-import { T } from '../tests/copied/hvpg-clock.copied.js';
+import { T } from '../tests/kit/hvpg-clock.js';
 import { tenthGap } from '../../engine/hales/core/gap.js';
 
 type Rec = Record<string, unknown>;

@@ -6,7 +6,7 @@ import { box2Of, boxOfNames } from '../src/scene/anatomy/source.ts';
 import { registerShots, shotName } from '../src/decks/rw/plan.ts';
 import { SHOTS } from '../src/scene/camera/shots.ts';
 import { lobuleShot, sinusoidShot } from '../src/scene/lobule/shots.ts';
-import { REGIONS_2D } from '../src/decks/rw/copied/plate.ts';
+import { REGIONS_2D } from '../src/decks/rw/kit/plate.ts';
 import { RW_IDS, built } from './decks-rw-helpers.ts';
 
 test('the shared frame: CONF (700, 556) is the origin, 300 plate units a scene unit, y up', () => {

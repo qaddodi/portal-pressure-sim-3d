@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { planLayout } from '../src/ui/layout/plan.ts';
 import { pzhOf } from '../src/ui/layout/plan.ts';
-import { layoutOf, isSideways } from '../src/ui/layout/rules2d.ts';
+import { layoutOf, isSideways } from '../src/ui/layout/card-rules.ts';
 import { layoutHeight, layoutCeiling, fitToRoom, heldToRoom } from '../src/ui/charts/profile/model.ts';
 import { chartH } from '../src/ui/layout/card-size.ts';
 import { heldPx } from '../src/ui/cards/card-want.ts';

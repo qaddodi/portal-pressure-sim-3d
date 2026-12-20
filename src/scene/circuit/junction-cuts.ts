@@ -12,12 +12,12 @@
 //
 // Nothing here names a piece, a vein or a vessel: the table, the copy and the 2D junction points are arguments (`cutMap`), so a test adds a row
 // to the table and the map still builds.
-import { CIRCUIT_D, JUNCTION_CIRCUIT } from './data.copied.ts';
+import { CIRCUIT_D, JUNCTION_CIRCUIT } from './data.ts';
 import { courseOf, cumulative, type Pt } from './paths.ts';
 import { JUNCTION_PIECES } from '../../engine/hales/portal/topology.js';
 import { DRAWN_ROWS } from '../drawn-junctions.ts';
 import type { JunctionRow } from '../../engine/hales/portal/junctions.js';
-import { route as routeText } from './router.copied.js';
+import { route as routeText } from './router.js';
 
 type P = [number, number];
 /** What the cut reads of one of the engine's rows (junctions.d.ts JunctionRow): where the junction is and which shunt, collateral or tributary ends meet the host there. */

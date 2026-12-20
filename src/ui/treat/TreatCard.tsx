@@ -1,6 +1,6 @@
 // The Treat card, as the 2D app's (main.js openTreat, chart.js treatBody and treatChanges, treat-page.js, card-glide.js): the same markup, class for class, so the 2D stylesheets (src/ui/styles) style it:
 // the one panel head (surface/PanelHead.tsx: a title with "n running" and the X, .tc-head.card-head), three tabs (its Tabs, .instr-tabs.treat-tabs: Drugs, Fluids,
-// Procedures; the chosen one is the one gliding piece, seg-glide.copied.ts),
+// Procedures; the chosen one is the one gliding piece, seg-glide.ts),
 // the orders (.treat-pane), and the Changes list (.section.chart-sec: closed until opened and then remembered, keep.ts). On a phone Changes is one row (.tcp-row) that slides its list in as a page of its own
 // (.tc-page, surface/page-push.ts), the sheet standing Full while the page is up; on a laptop or an iPad on its side it is the section under the orders. A phone's or an upright iPad's card is a sheet over the dock
 // that opens at Half (as tall as its words, up to the cap under Full: surface/sheet-stops.ts, treat.css), and its height glides when a tab, the Changes section or the page changes it (surface/height-glide.ts: the card's plate is scaled, its
@@ -32,7 +32,7 @@ import { ORDER_LIMITS, limitLine } from '../../clinical/model-limits.ts';
 import { currentParams, presetBase, updateParams, useParamsTick, type Params } from '../action/params.ts';
 import { selectStructure } from '../action/selection.ts';
 import { glideHeight } from '../surface/height-glide.ts';
-import { startSegGlideOn } from './seg-glide.copied.ts';
+import { startSegGlideOn } from './seg-glide.ts';
 import { pushPage, type Push } from '../surface/page-push.ts';
 import { openSet, remember, startsOpen } from './keep.ts';
 import { D_SMALL, EASE_ARRIVE } from '../motion.ts';

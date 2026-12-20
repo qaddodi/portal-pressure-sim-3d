@@ -94,7 +94,7 @@ export const cameraPart = scenePart<CelScene>()({
   },
   /** The hand's zoom over the shot's own framing (1 = as framed). */
   get handZoom(): number { return this.rig.handZoom; },
-  /** Scene point of a named place, for tags and pins: a point on the 2D figure's own vessel, carried by the one map (frame2d.ts), so a tag sits on the vein. */
+  /** Scene point of a named place, for tags and pins: a point on the 2D figure's own vessel, carried by the one map (figure-frame.ts), so a tag sits on the vein. */
   anchor(name: 'tip' | 'ra' | 'ivc' | 'rhv' | 'pv' | 'spleen', out = new Vector3()): Vector3 {
     if (name === 'tip') return this.catheter.curve.getPointAt(1, out);
     const [id, at] = ANCHORS[name];

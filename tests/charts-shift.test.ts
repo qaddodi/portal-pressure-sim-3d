@@ -110,7 +110,7 @@ test('the chart\'s SVR is MAP over CO, so CO x SVR is the MAP it names (hyperdyn
 // Audit af1c51a0 (iPhone, Hyperdynamic 5): the state's name was the slide's title ("Splanchnic vasodilation keeps the portal pressure high"), centred on its state, so its left end was cut off at the card's edge.
 // Every name under the lower panel now stands whole inside the card, in every deck that names a state by its title, at every width; one wider than the card is not drawn (text never shrinks, nothing is cut off).
 test('a state\'s name under the lower panel is never cut off by the card\'s edge, at any width, for the hyperdynamic deck\'s own states', async () => {
-  const { DECK } = await import('../src/decks/hp/data/hyperdynamic.copied.ts');
+  const { DECK } = await import('../src/decks/hp/data/hyperdynamic.ts');
   const { measure } = await import('../src/ui/charts/measure.ts');
   const { stageNameX } = await import('../src/ui/charts/shift/model.ts');
   assert.equal(stageNameX(10, 100, 300), 52, 'held 2 px inside the left edge');

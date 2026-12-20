@@ -8,7 +8,7 @@ import { segsCross, type Box } from '../src/scene/labels/geometry.ts';
 import { silhouettes, onOtherOrgan } from '../src/scene/labels/organ-screen.ts';
 import { PLACED_ORGAN_RINGS } from '../src/scene/anatomy/source.ts';
 // @ts-ignore copied plain JS
-import { NAME_ORGAN } from '../src/scene/labels/organ2d/organ-names.copied.js';
+import { NAME_ORGAN } from '../src/scene/labels/organ-kit/organ-names.js';
 
 let seed = 12345;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };

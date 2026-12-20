@@ -8,7 +8,7 @@ import type { Deck, Slide } from '../../decks/schema.ts';
 import { useUi } from '../ui-store.ts';
 import { tableModel, shownRows, type Cell } from '../talk/table-model.ts';
 import { resolveTable, useTables, fpOfSlide, pendingRows } from '../talk/table-rows.ts';
-import { CUT } from '../deck/from2d/table-marks.js';
+import { CUT } from '../deck/kit/table-marks.js';
 import { missWords, longestWord, twoLineWidest, colChars, gridOf, waveMaxH, pastEdge } from './table-words.ts';
 import { WaveCell } from './WaveCell.tsx';
 import { observeThenFit } from '../layout/fit-later.ts';
@@ -160,7 +160,7 @@ export function TableCard({ deck, slide }: { deck: Deck; slide: Slide }) {
     // The bands over and under the heads (table-heads.ts "The bands"): the group names and the units. Each is judged by its text against the columns it stands over
     // (a unit may break between its words, a group name never; a unit shared by neighbouring columns is one band across them, in every way and at every width).
     // Where one is wider, the columns are made wider (the name giving way), and where the name cannot give more a group name stands wider than its columns,
-    // never cut and never smaller (`dk-gt`, css3d-over-2d.css).
+    // never cut and never smaller (`dk-gt`, base-overrides.css).
     const bandCells = () => Array.from(box.querySelectorAll<HTMLElement>('thead tr.th-grp th.g, thead tr.th-unit th.u'));
     /** One band: the room it has, the widest it needs (a unit: its widest word; a group: all of it) and the columns it stands over. */
     const bandOf = (th: HTMLElement) => {

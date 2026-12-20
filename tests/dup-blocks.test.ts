@@ -17,5 +17,5 @@ test('a block copied into a second file is found in both; comments, blanks and s
 
 test('the repo: the cavernoma and bleed twins are gone', () => {
   const counts = dupBlocks(srcFiles('.')).counts as Record<string, number>;
-  for (const p of ['src/scene/disease/copied/cavernoma-strand.js', 'src/scene/disease/copied/bleed-shapes.js', 'src/scene/blood/blood.copied.js']) assert.equal(counts[p], undefined, `${p} has no twin`);
+  for (const p of ['src/scene/disease/kit/cavernoma-strand.js', 'src/scene/disease/kit/bleed-shapes.js', 'src/scene/blood/blood.js']) assert.equal(counts[p], undefined, `${p} has no twin`);
 });

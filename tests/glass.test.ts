@@ -9,7 +9,7 @@ const bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
 // Fable review 3 Dec, 7: glass belongs to the surface, not to a list in glass.css. A box that is frosted says `data-glass` itself; glass.css has one rule per state (blur, reduced
 // transparency, blur off, both) that reads it. These are the boxes, by the class each wears and the file that draws it (the shells' own boxes, Panel, Menu and Dialog, are checked by their markup).
 const SITES: readonly [cls: string, file: string][] = [
-  ['tb-face', 'src/ui/shell/TopBar.tsx'], ['tb-face', 'src/ui/shell/topbar-motion.copied.js'], ['top-right', 'src/ui/shell/TopBar.tsx'], ['zoom-pill', 'src/ui/shell/ZoomGroup.tsx'],
+  ['tb-face', 'src/ui/shell/TopBar.tsx'], ['tb-face', 'src/ui/shell/topbar-motion.js'], ['top-right', 'src/ui/shell/TopBar.tsx'], ['zoom-pill', 'src/ui/shell/ZoomGroup.tsx'],
   ['vd-face', 'src/ui/shell/Dock.tsx'], ['vp-face', 'src/ui/shell/Dock.tsx'], ['vp-face', 'src/ui/shell/TopBar.tsx'],
   ['fcm', 'src/ui/shell/context-menu/ContextMenu.tsx'], ['um-pv', 'src/ui/menu/UMenu.tsx'], ['sh-toast', 'src/ui/shell/Toast.tsx'], ['sh-glnote', 'src/ui/shell/ErrorNote.tsx'], ['sh-glnote', 'src/scene/ContextNote.tsx'],
   ['sheet-plate', 'src/ui/treat/TreatCard.tsx'], ['ac-plate', 'src/ui/action/ActionCard.tsx'], ['t-card', 'src/ui/tests/TestsLayer.tsx'], ['cmp-banner', 'src/ui/compare/CompareUi.tsx'],
@@ -195,8 +195,8 @@ test('a phone draws a lighter glass (less blur, no saturation pass) with the sam
   assert.ok(m, 'the phone layouts set the two glass numbers, and a filter with no saturate() in it (saturate(1) was still a pass)');
   const [, blur, sat] = m!.map(Number);
   assert.ok(blur! < 22 && blur! > 0, 'less blur than 2D\'s 22 px, and still glass'); assert.equal(sat, 1, 'no saturation pass');
-  // (every iPhone is one of the two phone classes, no iPad is: the one screen table, ui/layout/rules2d.ts)
-  const { layoutClassOf } = await import('../src/ui/layout/rules2d.ts');
+  // (every iPhone is one of the two phone classes, no iPad is: the one screen table, ui/layout/card-rules.ts)
+  const { layoutClassOf } = await import('../src/ui/layout/card-rules.ts');
   for (const [w, h] of [[375, 667], [440, 956], [956, 440], [667, 375]] as const) assert.match(layoutClassOf(w, h), /^phone/);
   for (const [w, h] of [[744, 1133], [1133, 744], [1024, 1366]] as const) assert.doesNotMatch(layoutClassOf(w, h), /^phone/);
 });

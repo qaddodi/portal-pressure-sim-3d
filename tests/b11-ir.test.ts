@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { monitorFrame, type MonitorState } from '../src/ui/tests/ir/monitor.ts';
 import { HVPG_SCRIPT, STEPS, TB, measureLabel } from '../src/ui/tests/ir/hvpg.ts';
-import { T, newWave } from '../src/ui/tests/copied/hvpg-clock.copied.js';
+import { T, newWave } from '../src/ui/tests/kit/hvpg-clock.js';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 
 const V = { fhvp: 8.2, whvp: 22.6, hvpg: 14.4 };
@@ -83,7 +83,7 @@ test('the trace\'s subtraction: the bar grows from the FHVP line to the WHVP lin
 const FP = { ppg: 11.8, ivc: 4.5, tipsFlow: 1.5, tipsDp: 5.6, tipsG0: 126, tipsG1: 188, tipsG2: 301, tipsTract: 1.1, tipsWall: 0.9, tipsEnds: 1, tipsJet: 2.6, tipsLumen: 5, tipsVel: 301, tipsD: 10, tipsLen: 8, tipsWaistLen: 3, tipsTrans: 1, tipsRed: 0.2, tipsStn: 0.5, tipsStnSite: 'distal' };
 
 test('the figure\'s rows are the 2D layout: the stent to scale, the words\' rows, the chart under it', async () => {
-  const { figLayout, xOf, vTop, pTop, sampleAt, VEIN_CM, REF_CM, GUTTER } = await import('../src/ui/tests/ir/copied/figure-parts.copied.js');
+  const { figLayout, xOf, vTop, pTop, sampleAt, VEIN_CM, REF_CM, GUTTER } = await import('../src/ui/tests/ir/kit/figure-parts.js');
   const L = figLayout(320, { labels: true, chart: true }) as Record<string, number>;
   assert.equal(L.pxCm, 320 / (REF_CM + 2 * VEIN_CM));
   assert.equal(L.x0, VEIN_CM * L.pxCm);
@@ -160,7 +160,7 @@ test('Compare: the 2D rows, Then | Now | Change, a dash for what was not there, 
 });
 
 test('Tube vs patient: the four settings, the curve tool the 2D file asks the deck\'s chart for, the sweep\'s key and its live setting', async () => {
-  const { SWEEPS, LABEL, curveToolOf, sweepMatters, NO_WAIST, SETTLE_MS } = await import('../src/ui/tests/ir/copied/curves-parts.copied.js');
+  const { SWEEPS, LABEL, curveToolOf, sweepMatters, NO_WAIST, SETTLE_MS } = await import('../src/ui/tests/ir/kit/curves-parts.js');
   const { sweepKey, liveParams, ringFp, paramsId } = await import('../src/ui/tests/ir/curves-model.ts');
   assert.deepEqual(SWEEPS, ['diameter', 'end', 'waist', 'length']);
   assert.deepEqual(SWEEPS.map((k: string) => (LABEL as Record<string, string>)[k]), ['Diameter', 'End narrowing', 'Waist length', 'Stent length (idealized)']);
@@ -183,7 +183,7 @@ test('Tube vs patient: the four settings, the curve tool the 2D file asks the de
 });
 
 test('the TIPS view\'s own parts are the 2D file\'s: the numbers, the menu\'s views, the line under the chip', async () => {
-  const { KEYS, SUBS, stentLine, stentIds, NO_STENT_WHY } = await import('../src/ui/tests/ir/copied/tips-parts.copied.js');
+  const { KEYS, SUBS, stentLine, stentIds, NO_STENT_WHY } = await import('../src/ui/tests/ir/kit/tips-parts.js');
   assert.deepEqual(KEYS.map((k: { id: string; k: string }) => [k.id, k.k]), [['ppg', 'PPG'], ['dp', 'Across stent'], ['flow', 'Flow']]);
   assert.deepEqual(SUBS, [['inside', 'Inside the stent'], ['curves', 'Tube vs patient'], ['compare', 'Compare']]);
   assert.deepEqual(stentIds({ tips: { on: true }, dips: { on: true } }), ['TIPS', 'DIPS']);

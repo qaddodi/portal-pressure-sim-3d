@@ -1,4 +1,3 @@
-// Copied from the 2D app's src/ui/tool-course.js (smoothPath) at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // @ts-nocheck
 /** A smooth path through points [x, y] (x rising): a cubic through each that never overshoots its neighbours (Fritsch–Carlson, so a flat
  *  stretch stays flat and a fall to zero does not dip under it). With join the path goes on from where one stands (L, not M). */

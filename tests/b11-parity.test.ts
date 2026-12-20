@@ -41,7 +41,7 @@ test('placement: a wide screen docks the card on the right at the 2D width; a ph
 
 // ── the card is the 2D dock's markup (dock.js: head row with the tabs and the close, .instr-tabs.ws-tabs, .it-full / .it-short, roving tabindex, arrow keys) ──
 import { fitTabs } from '../src/ui/surface/tab-fit.ts';
-import { TAB_ICONS } from '../src/ui/tests/copied/dock-words.copied.js';
+import { TAB_ICONS } from '../src/ui/tests/kit/dock-words.js';
 
 test('the Tests card wears the 2D dock\'s classes, so the lifted sheets style it (no copy of them)', () => {
   // (the head and the tab strip are the one panel head's, surface/PanelHead.tsx and Tabs.tsx, which emit the 2D dock's classes: .card-head, .tabbed, .instr-tabs, .card-close)

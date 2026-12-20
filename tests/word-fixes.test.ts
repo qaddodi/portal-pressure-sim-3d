@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WORD_FIXES, buildDeck } from '../src/decks/rw/plan.ts';
-import { VARICES } from '../src/decks/rw/copied/varices.ts';
+import { VARICES } from '../src/decks/rw/kit/varices.ts';
 import { plainText } from '../src/decks/rw/numbers.ts';
 
 test('every wording fix replaces text the copied decks still hold', () => {

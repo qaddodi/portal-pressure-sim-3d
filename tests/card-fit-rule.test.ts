@@ -9,7 +9,7 @@ import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { parseLine, plainLine } from '../src/ui/text/line.ts';
 import { typeFor } from '../src/ui/layout/device.ts';
-import { cardPad, layoutOf } from '../src/ui/layout/rules2d.ts';
+import { cardPad, layoutOf } from '../src/ui/layout/card-rules.ts';
 import { planLayout, widthOf, credRow } from '../src/ui/layout/plan.ts';
 import { floorOf, fitToRoom, wordsFitOf, FLOOR_PX } from '../src/ui/cards/card-fit.ts';
 import { sentences, pageOf } from '../src/ui/cards/pages.ts';

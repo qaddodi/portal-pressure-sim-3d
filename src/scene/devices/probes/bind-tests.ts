@@ -3,7 +3,7 @@
 import { useTests } from '../../../ui/tests/store.ts';
 import { useProbes, type DopplerSeg, type ScopeSite } from './state.ts';
 import { useScope } from '../../../ui/tests/endo/scope-state.ts';
-import { MEASURES } from '../../procedures/copied/proc-anim.js';
+import { MEASURES } from '../../procedures/kit/proc-anim.js';
 import { EDGES, isStent, stentGate } from '../../../engine/hales/portal/topology.js';
 import { shownParams } from '../../../engine/index.ts';
 import { useDopplerProbe } from '../../../ui/tests/doppler/probe-state.ts';

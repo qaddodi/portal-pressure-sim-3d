@@ -11,7 +11,7 @@ Traits (keep every one):
 - Traces are baked at build time (`baked/make.ts`, `waves`), so they are in the card's first frame, and ease in (`dk-fade`).
 
 Rejected: B (wave full width above each case) and C (finding under a full-width wave); a shared 50 cm/s scale; 2 s of trace.
-Tests: `tests/deck-presenter-wave.test.ts`, `tests/baked-waves.test.ts`, `tests/deck-table-2d.test.ts`.
+Tests: `tests/deck-presenter-wave.test.ts`, `tests/baked-waves.test.ts`, `tests/deck-table.test.ts`.
 
 Update 23 Nov 2026 (Prehepatic review): the one-line layout holds at EVERY width (it was behind a phone-only media query, so a laptop showed group headings and a wide empty name column). A case with no flow prints "No flow" under its flat line. Every case carries its finding line (`note`). The criteria cards' rule source is plain words, not an outlined chip.
 
@@ -46,6 +46,6 @@ Tests: `tests/table-heads-rule.test.ts` (every deck's tables), `tests/sites-tidy
 Update 4 Dec 2026 (owner's pick on capture 94f3447, Landmark trials summary: "Check the model, then match both rows"). A covered TIPS moved liver blood flow 71 to 71 in the preemptive TIPS row (level dash) and 65 to 70 in the ascites row (a green ↑): in the model total liver flow barely moves after a stent, the artery buffering. **Liver blood flow now takes the 10% level rule too** (`UNCHANGED_UNDER.liver`): a move under 10% of its baseline is the level dash in every table, and the legend says "a pressure or flow within 10%". Both TIPS rows now read level. Nothing else in the table changed.
 Tests: `tests/table-arrows-unchanged.test.ts`.
 
-Update 9 Dec 2026 (capture 6466cbe6, iPhone 440 x 836): a unit under a slanted head that the name column cannot make room for (`dk-gt`) is no longer painted over by the next column's cell ("L/min" read "L/mir", "mmHg" read "mmH("). Like a group name it keeps its size, stands centred on its columns, wider than them where it must, and above its neighbours (css3d-over-2d.css, `dk-gt ... th.u`; tests/table-bands-fit.test.ts). Not changed: the heads, the legend, the card height. The legend cut at the foot (Albumin 15, Gastric varices 17, Two inflows 12) is NOT part of this: cause not yet proven, review-6466cbe6-9dec.md.
+Update 9 Dec 2026 (capture 6466cbe6, iPhone 440 x 836): a unit under a slanted head that the name column cannot make room for (`dk-gt`) is no longer painted over by the next column's cell ("L/min" read "L/mir", "mmHg" read "mmH("). Like a group name it keeps its size, stands centred on its columns, wider than them where it must, and above its neighbours (base-overrides.css, `dk-gt ... th.u`; tests/table-bands-fit.test.ts). Not changed: the heads, the legend, the card height. The legend cut at the foot (Albumin 15, Gastric varices 17, Two inflows 12) is NOT part of this: cause not yet proven, review-6466cbe6-9dec.md.
 
 Update 16 Dec 2026 (d8cbed254, logged in HANDOFF as the owner's instruction; confirm with him): **single arrows only** in every summary table, in the app and in the printed notes: ↑ high, ↓ low, • normal, ○ not measurable. The doubled arrows (↑↑ past the red cut-off, ↓↓, and the 40% relative change in a comparison) are gone from cells and key; the red colour still says a reading is past the cut-off. Tests: tests/b12-presenter.test.ts, tests/capture-94f3447-defects.test.ts, tests/table-arrows-unchanged.test.ts follow it.

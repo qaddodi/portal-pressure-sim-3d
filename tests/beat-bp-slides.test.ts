@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AG_LOADERS } from '../src/decks/ag/raw.ts';
 import { HP_LOADERS } from '../src/decks/hp/raw.ts';
-import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 
 // (read as the modules export them, with their facts filled in, not as source text: a deck's file may wrap its data, src/clinical/expand.ts)
 type Deck = { id: string; slides: { id: string; line?: string; tool?: { kind?: string; range?: string; bp?: boolean } }[] };

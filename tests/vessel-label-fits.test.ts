@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PROBES } from '../src/ui/tests/doppler/copied/doppler-tables.copied.js';
+import { PROBES } from '../src/ui/tests/doppler/kit/doppler-tables.js';
 import { VESSEL_GROUPS, vesselLabel, vesselName, vesselShort } from '../src/ui/tests/doppler/vessel-groups.ts';
 import { measure } from '../src/ui/charts/measure.ts';
 

@@ -33,7 +33,7 @@ test('the sinusoid\'s key entries are callouts: every one has a word and a round
 test('the Protein swatch and the scene\'s protein particles are painted from the same two tokens', () => {
   const view = read('src/scene/sinusoid/view.ts');
   assert.match(view, /'--sv-gl-albumin': ALBUMIN_TOKENS\.fill/, 'view.ts resolves the particles\' fill to the legend\'s fill token');
-  const pal = read('src/scene/sinusoid/palette.copied.js');
+  const pal = read('src/scene/sinusoid/palette.js');
   assert.match(pal, /U\.cAlb = rgb\(cssv\('--sv-gl-albumin'\)\)/, 'the particles\' fill is --sv-gl-albumin');
   assert.ok(pal.includes(`U.cAlbE = rgb(cssv('${ALBUMIN_TOKENS.edge}'))`), 'the particles\' rim is the legend\'s edge token');
 });

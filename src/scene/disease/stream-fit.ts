@@ -7,7 +7,7 @@
 // The stream is a parabola, thrown out from the tear and falling to the landing on the pool's surface (jet.ts pathAt). Its throw is what makes it arc, so the way to keep it in is to throw it no
 // farther than the organs allow: the landing is the farthest point toward the 2D app's own landing at which every point of the path is `STREAM_MARGIN` clear of the wall and the landing itself is
 // `SPLASH_MARGIN` clear (the splash drops spread about that far). The wall is the real mesh as the screen covers it (lumen.ts), notch beside the esophagus and all.
-import { SITES } from './copied/anatomy-b4.ts';
+import { SITES } from './kit/anatomy-b4.ts';
 import { frontZ, lumenClearance, streamZ } from './lumen.ts';
 import { pathAt, spurtOf, type JetParams, type PathPoint } from './jet.ts';
 import { PLACED_PATH_2D, PLACED_Z } from '../anatomy/placed-network.ts';
@@ -109,7 +109,7 @@ export function streamDepth(site: BleedSite, x: number, y: number, landY?: numbe
 }
 /** How far above the landing (figure units) the stream's depth starts easing onto the wall, and how far in front of the wall's depth it ends (scene z). */
 export const LAND_DEPTH_EASE = 110, LAND_WALL_GAP = 0.02;
-/** Where the 2D app aims the stream's landing, before the organs' walls are asked (copied/bleed-shapes.js: the tear's x plus 62 for the esophageal varix, plus 3 for the gastric). */
+/** Where the 2D app aims the stream's landing, before the organs' walls are asked (kit/bleed-shapes.js: the tear's x plus 62 for the esophageal varix, plus 3 for the gastric). */
 const aimX = (site: BleedSite): number => (site === 'GV' ? SITES.fundus![0]! + 3 : SITES.varix![0]! + 8 + 62);
 
 export interface StreamFit {

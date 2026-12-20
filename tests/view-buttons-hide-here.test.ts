@@ -14,7 +14,7 @@ import { useShell } from '../src/ui/shell/store.ts';
 import { frameByIds } from './frame-by-id.ts';
 
 type J = any;
-const fx: J = JSON.parse(readFileSync('tests/fixtures/actions-2d.json', 'utf8'));
+const fx: J = JSON.parse(readFileSync('tests/fixtures/actions-baseline.json', 'utf8'));
 const SELS = (fx.cards as J[]).filter((c) => !c.none).map((c) => c.sel);
 const CARDS: Card[] = SELS.map((s) => cardFor(s)).filter((c): c is Card => !!c);
 const IDS = VIEWS.map((v) => v.id);

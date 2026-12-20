@@ -1,4 +1,4 @@
-// What a 2D slide asks the FIGURE to draw, worked out from the slide's own fields and the 2D app's own tables (scene/labels/figure2d.copied.ts), never typed per slide.
+// What a 2D slide asks the FIGURE to draw, worked out from the slide's own fields and the 2D app's own tables (scene/labels/figure-targets.ts), never typed per slide.
 // The 2D presenter does this in presenter-words.js `slideTargets` and presenter-overlays.js `paintOverlays` (its labels, the station colours its terms give, its glows, outlined organs,
 // marks, sites, calipers, spotlight, steps and the lapse's glow); here the same sums are written once, in node-testable form, and figure-link.ts applies the result to the scene.
 // Every id the plan names is checked against what the 3D figure has (`unresolved`), so a field that points at nothing fails a test instead of drawing nothing quietly.
@@ -13,7 +13,7 @@ import { spanOf } from '../../scene/labels/span-math.ts';
 import { labelTone } from '../text/series-tone.ts';
 import {
   TARGETS_FIG, EDGE_TONE_2D, SITE_NODE_2D, VAL_TONE_2D, SETS_FIG, ORGANS_FIG, ORGAN_ANCHOR_2D, ORGAN_MARKS_2D, VARIX_EDGE_2D, SITE_DEF_2D, type Target2D,
-} from '../../scene/labels/figure2d.copied.ts';
+} from '../../scene/labels/figure-targets.ts';
 
 export type Json = unknown;
 const list = <T,>(v: T | readonly T[] | null | undefined): T[] => (v == null ? [] : Array.isArray(v) ? [...(v as T[])] : [v as T]);

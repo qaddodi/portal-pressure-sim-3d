@@ -2,7 +2,7 @@
 // share; no bias satisfies both (plans 11, 19: torn, angle-dependent, faded ends). Here the clot is a shape in the lumen's own coordinates (along the vein, across the lumen), decided by the pixel of the tube it lies in, so it has the
 // vein's depth, outline, fades, cava cut and junction weights by construction and is inside the wall because it is clipped to the lumen before the ink band.
 //
-// THE SHAPE is 2D's (copied/clot-shape.js, unchanged: clotSpan, clotRadius, clotShift, clotSide), in lumen units (the lumen's half width = 1):
+// THE SHAPE is 2D's (kit/clot-shape.js, unchanged: clotSpan, clotRadius, clotShift, clotSide), in lumen units (the lumen's half width = 1):
 //   half width  h(f) = clotRadius(v, 2 INSIDE, f, seed)     f = the share along the clot, 0..1
 //   centre      c(f) = side (INSIDE - h(f))                  against the wall the seed picks, the wall side resting on the lumen's edge
 //   inside      |lat - c(f)| < h(f)
@@ -13,8 +13,8 @@
 // THE UNIFORMS, per piece of the vein (a vein cut into pieces is one vein: each piece takes its share of the whole clot):
 //   clotA = (f0, df, side * v, length)   the share along the clot at the piece's own u (0..1 along the piece) is f = f0 + df u; v 0: no clot; length: the whole clot's length, figure units (the caps' length is in lumen radii)
 //   clotP = (p1, p2, 0, 0)               the seed's two lump phases
-import { clamp } from './copied/num.js';
-import { clotRadius, clotShift, clotSide, clotSpan, hashSeed, rng } from './copied/clot-shape.js';
+import { clamp } from './kit/num.js';
+import { clotRadius, clotShift, clotSide, clotSpan, hashSeed, rng } from './kit/clot-shape.js';
 
 /** The share of the lumen's half width the clot's wall side reaches: the whole of it. The clot's wall side rests on the lumen's edge, which is where the vein's ink band begins, and the ink is painted after the clot. */
 export const CLOT_INSIDE = 1;

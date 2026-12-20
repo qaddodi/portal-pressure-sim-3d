@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { BufferAttribute } from 'three';
-import { x2d, y2d, x3, y3 } from '../src/scene/frame2d.ts';
+import { x2d, y2d, x3, y3 } from '../src/scene/figure-frame.ts';
 import { organsReady, setOrganData, ORGAN_MESHES } from '../src/scene/organs/meshes.ts';
 import { BACK_Z_ROWS, FRONT_Z_ROWS, LUMEN_MASK_ROWS } from '../src/scene/disease/lumen-mask.generated.ts';
 import { rasterBack, rasterFront, rasterMask } from '../src/scene/disease/lumen-raster.ts';

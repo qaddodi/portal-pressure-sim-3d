@@ -129,7 +129,7 @@ const walk = (dir: string): string[] => readdirSync(dir).flatMap((n) => { const 
 test('the dim value lives only in alpha.ts', () => {
   const bad: string[] = [];
   for (const f of walk('src').filter((p) => /\.(ts|tsx|css)$/.test(p))) {
-    if (f.includes(join('src', 'engine', 'hales')) || f.includes(join('src', 'engine', 'host')) || f.endsWith(join('labels', 'alpha.ts')) || f.endsWith('names.copied.ts')) continue;
+    if (f.includes(join('src', 'engine', 'hales')) || f.includes(join('src', 'engine', 'host')) || f.endsWith(join('labels', 'alpha.ts')) || f.endsWith('names.ts')) continue;
     const text = readFileSync(f, 'utf8').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
     if (/DIM_ALPHA\s*=/.test(text) || /(?:opacity|alpha)\s*[:=]\s*0?\.65\b/.test(text)) bad.push(f);
   }

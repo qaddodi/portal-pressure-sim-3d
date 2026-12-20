@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createClock } from '../src/clock/frame.ts';
 import { createCardZoom, zoomPlan, zoomMargin, zoomsOn, reverseMs, ZOOM_MAX, ZOOM_MIN, ZOOM_MS, SHUT_MS } from '../src/ui/cards/card-zoom.ts';
-import { layoutOf, isSideways } from '../src/ui/layout/rules2d.ts';
+import { layoutOf, isSideways } from '../src/ui/layout/card-rules.ts';
 
 // Mohammad, 20 Nov: "i can't zoom into the cards when i click on them". 2D's card-zoom.js: the tapped card to the middle, at most 2.2 times, the others riding along.
 const area = { left: 0, top: 0, width: 1440, height: 900 };

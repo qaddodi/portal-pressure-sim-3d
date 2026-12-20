@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { closes } from '../src/ui/shell/sheet-swipe.ts';
 // @ts-ignore plain JS copied from the 2D app
-import { SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../src/ui/tests/copied/ease.copied.js';
+import { SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../src/ui/tests/kit/ease.js';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 

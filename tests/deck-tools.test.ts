@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';
 import { CHART_TOOLS, INSTRUMENT_TOOLS, hasToolChart } from '../src/decks/charts.ts';
 import { CHARTS } from '../src/ui/charts/registry.ts';
@@ -15,7 +15,7 @@ import { controlsOf } from '../src/decks/controls.ts';
 import { readingPlan } from '../src/ui/talk/reading-plan.ts';
 import { stepsOf, levelsOf, STEP_T, HVPG_STEPS } from '../src/ui/talk/hvpg-plan.ts';
 import { withPatch } from '../src/ui/talk/tool-options.ts';
-import { PROBES } from '../src/ui/tests/doppler/copied/doppler-tables.copied.js';
+import { PROBES } from '../src/ui/tests/doppler/kit/doppler-tables.js';
 import { featureOf, needsOf } from '../src/decks/hp/hooks.ts';
 import { loadSource } from '../src/decks/source.ts';
 

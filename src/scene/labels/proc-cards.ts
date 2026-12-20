@@ -2,7 +2,7 @@
 // the IR pressures' IVC, portal vein and PPG beside the catheter's tip, the HVPG measurement's FHVP, WHVP and the stack they come together in. The 2D spec says which cards stand now and what they print;
 // this turns that into what the label layer's catheter cards (cath-show.ts) draw, and asks the figure's names to stand aside while the needle works (2D `quiet`). Pure but for the store it writes.
 import { Vector3 } from 'three';
-import { READS, markAt, specOf, procFrame } from '../procedures/copied/proc-anim.js';
+import { READS, markAt, specOf, procFrame } from '../procedures/kit/proc-anim.js';
 import { sceneApi } from '../api.ts';
 import { useLabels, type ProcCards } from './store.ts';
 import type { CalloutKind } from './cath-show.ts';

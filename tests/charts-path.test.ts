@@ -134,7 +134,7 @@ test('the deck hands every data card\'s instrument its room (2D --pz-room), meas
   assert.match(body, /<SaagCard[^\n]*room=\{room\}/, 'the SAAG card gets the room');
   assert.match(body, /<PlaneCard plane=\{cs\.plane as never\} points=\{points\} room=/, 'the plane in a card gets the room');
   assert.match(room, /--pz-room/, 'the stylesheets that read --pz-room get it on the card');
-  assert.match(room, /toolRoomOf\(/, 'the arithmetic is 2D\'s own (tool-room.copied.js)');
+  assert.match(room, /toolRoomOf\(/, 'the arithmetic is 2D\'s own (tool-room.js)');
 });
 
 test('the lit path is whole and the rest quiet, in every look: the lit words are full, the others at 70%', () => {

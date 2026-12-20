@@ -2,9 +2,9 @@
 // stylesheet is printed from (theme-tokens.js, copied) plus the lobule's colours that are the same in every look (lz-tokens.generated.js), var()
 // worked out here. Pure: no page and no styles read, so the painting is the same in node (the tests) as on a device, and a look change is one lookup.
 import '../../looks/looks.ts';   // (Blush's tissue tokens are laid over the generated table by looks.ts, before it is read)
-import { tokensOfLook } from '../../ui/charts/looks2d/theme-tokens.js';
-import { parseCssColor } from '../../ui/charts/looks2d/css-color.js';
-import { LZ_TOKENS } from './from2d/lz-tokens.generated.js';
+import { tokensOfLook } from '../../ui/charts/kit/theme-tokens.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
+import { parseCssColor } from '../../ui/charts/kit/css-color.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
+import { LZ_TOKENS } from './kit/lz-tokens.generated.js';
 import type { LookId } from '../../looks/looks.ts';
 
 export type RGB = [number, number, number];

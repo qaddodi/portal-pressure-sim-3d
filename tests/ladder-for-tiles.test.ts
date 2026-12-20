@@ -6,13 +6,13 @@ import assert from 'node:assert/strict';
 import { SOURCE_IDS, loadSource } from '../src/decks/source.ts';
 import { HP_LOADERS } from '../src/decks/hp/raw.ts';
 import { AG_LOADERS } from '../src/decks/ag/raw.ts';
-import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { NW_LOADERS } from '../src/decks/nw/raw.ts';
 import { expandTalksIn } from '../src/decks/talk-links.ts';
 import { amendLadder, showsLadder } from '../src/decks/overlay/ladder.ts';
 import { amendControls } from '../src/decks/overlay/controls.ts';
 import { controlsOf } from '../src/decks/controls.ts';
-import { headKeys, toolOnly } from '../src/ui/deck/from2d/card-tiles.js';
+import { headKeys, toolOnly } from '../src/ui/deck/kit/card-tiles.js';
 import type { CopiedDeck, CopiedSlide } from '../src/decks/hp/types.ts';
 
 const RAW: Record<string, () => Promise<unknown>> = { ...AG_LOADERS, ...HP_LOADERS, ...RW_LOADERS, ...NW_LOADERS };

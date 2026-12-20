@@ -136,7 +136,7 @@ export async function contrastPairs(root = '.') {
   const texts = files.map((f) => readFileSync(`${root}/${f}`, 'utf8'));
   const inks = [...inksOf(texts)].sort(), base = rootDecls(texts), scoped = scopedDecls(texts);
   await import('../src/looks/looks.ts');
-  const { LOOK_IDS, tokensOfLook } = await import('../src/ui/charts/looks2d/theme-tokens.js');
+  const { LOOK_IDS, tokensOfLook } = await import('../src/ui/charts/kit/theme-tokens.js');
   const { lookVars } = await import('../src/scene/labels/type.ts'), { cathLook } = await import('../src/scene/labels/cath.ts');
   const rows = [], unread = [];
   for (const look of LOOK_IDS) {

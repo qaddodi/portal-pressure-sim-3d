@@ -1,12 +1,12 @@
-// The FibroScan pane's picture as a Frame (2D fibroscan.js paintWith/drawStill, line for line, in CSS px): over the map (drawn by the GPU under the shapes, copied/fibro-gl.copied.js) the depth
+// The FibroScan pane's picture as a Frame (2D fibroscan.js paintWith/drawStill, line for line, in CSS px): over the map (drawn by the GPU under the shapes, kit/fibro-gl.js) the depth
 // words inside its left edge, the time words inside its bottom edge, the two dotted window lines, the fitted line, the big reading with "kPa" and the exam's name in the lower right, and the
 // map's own edge. Every word carries a dark halo so it reads on any colour of the map. Pure: the same inputs give the same frame.
 import type { Frame, Shape } from '../../charts/scene.ts';
 import type { Palette } from '../../charts/palette.ts';
 import type { Rgba } from '../../charts/colour.ts';
 import { measure } from '../../charts/measure.ts';
-import { DEPTH0, DEPTH_SPAN, WIN0, WIN1, WAVE_T0, DASH, DEPTH_TXT, TIME_TXT, ORGAN, shearSpeed } from './copied/fibro-model.copied.js';
-import { fibroscanLabel } from '../copied/instrument-aria.copied.js';
+import { DEPTH0, DEPTH_SPAN, WIN0, WIN1, WAVE_T0, DASH, DEPTH_TXT, TIME_TXT, ORGAN, shearSpeed } from './kit/fibro-model.js';
+import { fibroscanLabel } from '../kit/instrument-aria.js';
 
 export type OrganId = 'liver' | 'spleen';
 export const MAP_RADIUS = 12;   // the map's corners, px (2D: rrect(…, 12))

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ORGAN_Z } from '../src/scene/organs/z.ts';
 import { caudateGeometry } from '../src/scene/organs/caudate.ts';
-import { x3 } from '../src/scene/frame2d.ts';
+import { x3 } from '../src/scene/figure-frame.ts';
 import { ORGAN_STYLE } from '../src/scene/organs/layer.ts';
 import { organsReady, setOrganData, ORGAN_MESHES } from '../src/scene/organs/meshes.ts';
 import { CelScene } from '../src/scene/scene.ts';
@@ -76,7 +76,7 @@ test('organ depth: each mesh is moved along z only, x and y exact, and the front
       assert.ok(Math.hypot(a.getX(i) - b.getX(i), a.getY(i) - b.getY(i)) <= MAX_MOVE + 1e-6, `${id}: x and y moved only by the rim smoothing (at most ${MAX_MOVE})`);
       assert.ok(Math.abs(a.getZ(i) - b.getZ(i) - ORGAN_Z[id]!) < 1e-5, `${id}: z moved by its table value`);
     }
-    // (the vessels lie in one plane THROUGH the organs now, frame2d.ts TIER_Z: no organ is required to stay behind them; tests/b3-vessels.test.ts pins the plane inside the liver, heart, kidney and stomach)
+    // (the vessels lie in one plane THROUGH the organs now, figure-frame.ts TIER_Z: no organ is required to stay behind them; tests/b3-vessels.test.ts pins the plane inside the liver, heart, kidney and stomach)
     assert.ok(zmax > zmin, `${id}: has depth`);
   }
   assert.ok(Number.isFinite(x3(0)));

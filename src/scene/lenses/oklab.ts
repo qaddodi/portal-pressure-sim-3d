@@ -1,6 +1,6 @@
 // Lens ramps are interpolated in OKLab, as the 2D app's colormap.js does, so a ramp looks the same here. Colours are '#RRGGBB' in, sRGB 0..1 out
 // (the scene's shaders band and write sRGB as is, see materials/cel.ts rawColor).
-import type { Ramp } from './tokens.copied.ts';
+import type { Ramp } from './tokens.ts';
 
 export type Rgb = [number, number, number];
 export type Lab = [number, number, number];

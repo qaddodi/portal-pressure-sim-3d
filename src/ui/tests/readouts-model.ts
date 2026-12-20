@@ -1,9 +1,9 @@
 // The Readouts pane's rows, worked out from the model's metrics exactly as 2D's readouts-pane.js and dock.js do: each tile's value, its decimals and unit, the status word and
 // colour band (the tile's own `s` and `st`), and where it sits on its scale bar. Pure: the same metrics give the same rows. The tile table is dock.js's, copied.
-import { TILES, GROUPS } from './copied/dock-tiles.copied.js';
-import { VITALS, vitalReading, bpText } from './copied/vital-read.copied.js';
-import { SCALE, RATE } from '../deck/from2d/table-marks.js';
-import { fmt, clamp } from './copied/num.copied.js';
+import { TILES, GROUPS } from './kit/dock-tiles.js';
+import { VITALS, vitalReading, bpText } from './kit/vital-read.js';
+import { SCALE, RATE } from '../deck/kit/table-marks.js';
+import { fmt, clamp } from './kit/num.js';
 import { SEV_OF_RATE, NOT_MEASURABLE, NOT_SHOWN } from '../../engine/hales/portal/pressure-cuts.js';
 import { hvpgNotMeasurable, stentedBy, PSG } from '../../engine/hv-flag.ts';
 import type { M } from './frame.ts';

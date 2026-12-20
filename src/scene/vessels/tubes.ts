@@ -3,9 +3,9 @@
 import { CatmullRomCurve3, Vector3 } from '../math/plain3.ts';
 import { MeshData, mergeData, sphereData, tubeData } from '../math/mesh-data.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
-import { beadRadius } from './varix-bead.copied.js';
+import { beadRadius } from './varix-bead.js';
 import { PIN_RAMP } from './coil.ts';
-import { flareScale, sideEndScale } from './fork-joins.copied.js';
+import { flareScale, sideEndScale } from './fork-joins.js';
 import type { ShuntEnd } from './shunt-ends.ts';
 
 export interface Course {

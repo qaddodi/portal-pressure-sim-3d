@@ -11,7 +11,7 @@ import { collagenTau } from '../src/scene/lobule/collagen-tau.ts';
 import { tractFrontPx } from '../src/scene/lobule/collagen-edge.ts';
 import { septaGrowth, GROW_H, GROW_RATE, NEVER, TAU_LO, TAU_SPAN, easeGrow, front, growGoal, septaStrength } from '../src/scene/lobule/growth.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
-import { useTokens, bandGeomInto } from '../src/scene/lobule/from2d/lobule-paint.generated.js';
+import { useTokens, bandGeomInto } from '../src/scene/lobule/kit/lobule-paint.generated.js';
 import { sinRadius, DISC_R } from '../src/scene/lobule/widths.ts';
 
 /** Largest alpha a pixel may change in a frame: it crosses its front in three frames or more, so a sweep, never a pop. */

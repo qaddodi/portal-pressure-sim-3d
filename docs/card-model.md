@@ -8,7 +8,7 @@ This is the model. Step 0 (this file's first push) changes nothing in the app: i
   (HarfBuzz via `uharfbuzz`, the WOFF2 unpacked with `fontTools`; `pip install uharfbuzz fonttools brotli`). Features kern, cv11, ss01, proportional lining digits; a tabular table too.
 - `scripts/text/measure.ts`: the width of a run and the browser's greedy line breaks (spaces; after a dash between letters, never before a digit or a word joiner; before an inline-block
   even after a no-break space; nowrap groups whole). The display face's automatic optical size is the size times its `size-adjust` (0.93), as Chromium draws it. Faces are keyed by role (`ui`, `display`); the display face's name is read from `src/ui/type-faces.ts` and `scripts/display_font.py`, never typed.
-- `scripts/text/words-model.ts`: a teaching card's height from the slide alone and the screen: padding, gaps and type from the stylesheet's own formulas (`layout/device.ts`, `rules2d.ts`),
+- `scripts/text/words-model.ts`: a teaching card's height from the slide alone and the screen: padding, gaps and type from the stylesheet's own formulas (`layout/device.ts`, `card-rules.ts`),
   the title's one second size, the line with its reading boxes (each wide enough for every value it will show: `roll-reserve.ts`), caveat and cite. Rows that are not words
   (a time-lapse row, a slider) are the caller's.
 

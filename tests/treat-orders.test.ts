@@ -91,7 +91,7 @@ test('band ligation selects the varices and sends the engine its band action; pa
 });
 
 interface ShuntRow { preset: string; blocked: Record<string, string>; on: Record<string, boolean>; applied: Record<string, Record<string, unknown>> }
-const rows = (JSON.parse(readFileSync('tests/fixtures/changes-2d.json', 'utf8')) as { shunts: ShuntRow[] }).shunts;
+const rows = (JSON.parse(readFileSync('tests/fixtures/changes-baseline.json', 'utf8')) as { shunts: ShuntRow[] }).shunts;
 test('the surgical shunts check, apply and report as the 2D app does, for every preset', () => {
   assert.equal(SURGICAL.length, 5);
   for (const r of rows) {

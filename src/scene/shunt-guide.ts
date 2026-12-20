@@ -6,7 +6,7 @@ import { builtInTone } from './materials/cel.ts';
 import { Color, DoubleSide, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
 import { Ease } from '../clock/ease.ts';
 import { clock, type Clock } from '../clock/frame.ts';
-import { D_FLIP, easeMove } from '../ui/tests/copied/motion.copied.js';
+import { D_FLIP, easeMove } from '../ui/tests/kit/motion.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
 
 const WIDTH_PX = 2.5, DASH_PX = 6, GAP_PX = 4;
 /** The guide's alpha when whole (2D .stent-guide). */

@@ -7,7 +7,7 @@
 //   pressure drop lens: the pressure lost along the station's vessel, mmHg; congestion lens: the pressure above healthy, mmHg (Mohammad, 4 Dec: "The drop the key names").
 import { EDGES, NODES, dopplerK, tiedOff } from '../../engine/hales/portal/topology.js';
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
-import { STATION_VESSEL, judgeFlow, dopplerVel } from '../lenses/vel-normal.copied.js';
+import { STATION_VESSEL, judgeFlow, dopplerVel } from '../lenses/vel-normal.js';
 import { oxygenSat, type OxygenResult } from '../lenses/blood-model.ts';
 import { labelUnit, LENS_UNIT, changeUnit } from './unit-rule.ts';
 

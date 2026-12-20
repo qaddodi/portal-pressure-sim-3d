@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { PTIPS } from '../src/clinical/source.ts';
 
@@ -73,11 +73,11 @@ test('preemptive TIPS HVPG threshold is written ≥20 mmHg in the teaching decks
 
 // The same rule for the app's own words: About, the menu's thresholds line, the tile help, the chart gallery and the flowcharts. About's reference list keeps its
 // citations (a journal citation is not guidance), so a string there may name another society only when it is written as a citation.
-import { ABOUT, PRIVACY } from '../src/ui/shell/about.copied.ts';
+import { ABOUT, PRIVACY } from '../src/ui/shell/about.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 import { CATALOG } from '../src/ui/charts/gallery/catalog.generated.ts';
 import { ALGOS } from '../src/ui/charts/path/path-data.generated.js';
-import { TILE } from '../src/ui/deck/from2d/table-marks.js';
+import { TILE } from '../src/ui/deck/kit/table-marks.js';
 import { LESION } from '../src/engine/hales/portal/inverse-families.js';
 
 const CITATION = /\b(Hepatology|J Hepatol)\b[^.]*\b20\d\d\s*[;,]/;

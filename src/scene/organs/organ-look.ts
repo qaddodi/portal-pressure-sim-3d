@@ -1,8 +1,8 @@
 // The colour an organ wears in a given state: the look's tone, taken toward grey by a lens other than Pressure, toward the plate when dimmed, ghosted
 // (a removed spleen), dusky with congestion (the 2D figure's --lv-cong-base), tawny with cirrhosis (--lv-nod) and red with a bleed's blood.
 // Pure arithmetic on sRGB triples (0..1), as the cel shaders band in sRGB (materials/cel.ts rawColor), so the tests run it without three.js.
-import { LENS_GREY, LUMA } from '../disease/copied/anatomy-b4.ts';
-import { smooth01 } from '../disease/copied/num.js';
+import { LENS_GREY, LUMA } from '../disease/kit/anatomy-b4.ts';
+import { smooth01 } from '../disease/kit/num.js';
 
 export type RGB = readonly [number, number, number];
 export const rgbOf = (hex: string): [number, number, number] => { const n = parseInt(hex.slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };

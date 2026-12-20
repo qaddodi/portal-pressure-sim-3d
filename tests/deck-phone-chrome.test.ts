@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { planLayout, barOf, PILL_W, PILL_W_SIDE, type Need } from '../src/ui/layout/plan.ts';
-import { GRIP } from '../src/ui/layout/rules2d.ts';
+import { GRIP } from '../src/ui/layout/card-rules.ts';
 import { useUi } from '../src/ui/ui-store.ts';
 
 // The phone's talk chrome (Mohammad, 20 Nov, iPhone): he could not close a talk, could not see which slide he was on, could not hide the top card as in 2D, and could move the figure in a talk.

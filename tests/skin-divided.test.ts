@@ -19,7 +19,7 @@ import { PINCH_W } from '../src/scene/vessels/glsl-shared.ts';
 import { DSRS_STUMP } from '../scripts/shunt-route/sewn-route.ts';
 import { arcOf, type RouteVessel, type V } from '../scripts/shunt-route/shunt-router.ts';
 import { routeVessels } from '../scripts/shunt-route/shunt-jobs.ts';
-import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE } from '../src/scene/figure-frame.ts';
 import type { VesselObject } from '../src/scene/vessels/vessel-object.ts';
 import { skinKey, membersOf, partKeyOf, partIdsOf, expectedPartKeys, PART_FOLDED } from './skin-names-lib.ts';
 

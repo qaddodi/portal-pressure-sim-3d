@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CAUSE_TREATED } from '../src/decks/ag/cause-treated.copied.ts';
+import { CAUSE_TREATED } from '../src/decks/ag/cause-treated.ts';
 import { hvpgRate } from '../src/engine/hales/portal/pressure-cuts.js';
 import { STATIONS, profileOf, blocksOf, blockSpan, nameFit, zoneSpans, pillReadings, stripLayout, namesLayout, braceD, braceLine, rowsOf, extraStep, causeFit, whole, BLOCK_FALL, type Fp } from '../src/ui/charts/ladder/model.ts';
 import { stripFrame, namesFrame, ladderColumnFrame } from '../src/ui/charts/ladder/frame.ts';

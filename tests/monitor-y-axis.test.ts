@@ -9,10 +9,10 @@
 //    (its title and readings, Monitor.tsx) is set to start at.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { scriptById, SCRIPT_IDS } from '../src/ui/tests/ir/copied/reading-scripts.copied.js';
+import { scriptById, SCRIPT_IDS } from '../src/ui/tests/ir/kit/reading-scripts.js';
 import { monitorFrame, monitorAxis, headPad } from '../src/ui/tests/ir/monitor.ts';
 import { hvpgFrame } from '../src/ui/tests/ir/hvpg.ts';
-import { T, newWave } from '../src/ui/tests/copied/hvpg-clock.copied.js';
+import { T, newWave } from '../src/ui/tests/kit/hvpg-clock.js';
 import { measure } from '../src/ui/charts/measure.ts';
 import type { Frame, Shape, TextShape } from '../src/ui/charts/scene.ts';
 

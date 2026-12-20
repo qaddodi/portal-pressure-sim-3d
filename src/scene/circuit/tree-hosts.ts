@@ -3,7 +3,7 @@
 //   - treeHost: the tube a branch's START lies in (its host); treeEndHost: the tube its END lies in (a sinusoid branch rejoining the one it forked from, or the lane), or null for a free tip / a tip that runs on.
 //   - treeNbr: for every vertex of a branch, where it stands against that host, in the body's own encoding (vessels/neighbour.ts): the outline of the two tubes together is the outline of their UNION.
 import { courseOf, type Pt } from './paths.ts';
-import { CIRCUIT_TREES } from './data.copied.ts';
+import { CIRCUIT_TREES } from './data.ts';
 import { CIRCUIT_COURSE_D } from './junction-cuts.ts';
 import { MAP_K, mapToScene } from './map.ts';
 import { NETWORK_BY_ID, vesselPx } from '../vessels/network.ts';

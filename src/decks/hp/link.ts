@@ -20,7 +20,7 @@ import { lapseViewNow, registerLapseShow, type LapseShown, type LapseView } from
 import { slideLanded, onLanded } from '../../ui/deck/landing.ts';
 import { pushFor, showPushEnd } from './lapse-push.ts';
 import { pushShotOf } from './lapse-cam.ts';
-import { specOf, procKindOf } from '../../scene/procedures/copied/proc-anim.js';
+import { specOf, procKindOf } from '../../scene/procedures/kit/proc-anim.js';
 import '../../scene/procedures/instrument-specs.ts';   // (registers EVL and paracentesis, the procedures that are engine actions)
 import { landsDone, morphMsFor, opensBefore } from './slide-motion.ts';
 import { useVariant } from '../../ui/talk/variant-words.ts';

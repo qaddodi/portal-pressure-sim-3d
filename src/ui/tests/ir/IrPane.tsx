@@ -19,7 +19,7 @@ import { R, useRun, phase, values, busy, startHvpg, playProc, startPpg, closePpg
 import { sideOf } from './side.ts';
 import { measureLabel, hvBlocked } from './hvpg.ts';
 import { useIr, stentsNow } from './store.ts';
-import { NO_STENT_WHY } from './copied/tips-parts.copied.js';
+import { NO_STENT_WHY } from './kit/tips-parts.js';
 import { TipsView } from './TipsView.tsx';
 import { withStopReads } from '../../case/stop-read.ts';
 import { usePaneHost } from '../Cv.tsx';

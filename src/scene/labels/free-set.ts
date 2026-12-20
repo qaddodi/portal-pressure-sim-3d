@@ -2,7 +2,7 @@
 // stations the patient's findings flag, and the hepatic artery; every other chip station is `minor` on a wide screen (shown whole beside its vessel, with no leader, or not at all); zoomed in, or at
 // the All level, the rest of the stations (ALL_EXTRA) stand too, each only where 80 px (64 compact) around its dot is free of every other. A label level of none names nothing. A slide names exactly
 // what it asks for (the controller's `presenting` branch), never this set. Pure: node judges it (tests/labels-free-set.test.ts).
-import { LABEL_NAMES as N } from './names.copied.ts';
+import { LABEL_NAMES as N } from './names.ts';
 import { STATIONS } from './stations.ts';
 
 export const KEY_NODES: readonly string[] = ['CONF', 'SIN_R', 'RHV'];

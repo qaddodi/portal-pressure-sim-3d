@@ -11,7 +11,7 @@ import { VESSEL_FS, VESSEL_VS } from './shaders.ts';
 import type { BloodShared } from '../blood/field.ts';
 import { CLOT_TONES } from '../disease/clot-uniforms.ts';
 import type { MapGuest } from '../circuit/map-sewn.ts';
-import { LENS_SHARED, LENS_TOKENS } from '../lenses/tokens.copied.ts';
+import { LENS_SHARED, LENS_TOKENS } from '../lenses/tokens.ts';
 import type { LookId } from '../palette.ts';
 import { CIRCUIT_ATTRIBUTES, withCircuitAttributes } from '../circuit/geometry.ts';
 import { CASING, RIM_A, RIM_INK, SHADOW, SHADOW_DEPTH, SHADOW_DEPTH_MAP, SHADOW_PX } from './cel-ink.ts';

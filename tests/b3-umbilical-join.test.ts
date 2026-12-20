@@ -3,8 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
-import { x2d, y2d } from '../src/scene/frame2d.ts';
-import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
+import { x2d, y2d } from '../src/scene/figure-frame.ts';
+import { UNITS_PER_SCENE } from '../src/scene/figure-frame.ts';
 
 const pts2d = (id: string): [number, number][] => NETWORK_BY_ID.get(id)!.pts.map((p) => [x2d(p[0]), y2d(p[1])]);
 const distToPath = (p: readonly number[], path: readonly (readonly number[])[]) => {

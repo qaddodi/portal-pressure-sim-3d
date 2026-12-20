@@ -1,5 +1,5 @@
 // Prints the look table into the page's stylesheet: the block of src/ui/styles/tokens.css between the BEGIN and END generated markers.
-// The one place a colour that changes with the look is written is src/ui/charts/looks2d/theme-tokens.js, with the figure's own tones (Blush, the organs, the
+// The one place a colour that changes with the look is written is src/ui/charts/kit/theme-tokens.js, with the figure's own tones (Blush, the organs, the
 // vessels, the pressure ramp's flat stops) laid over it by src/looks/looks.ts; this prints that table, so the stylesheet cannot hold a second value.
 //   npm run gen:theme            rewrite the block
 //   node scripts/gen-theme.mjs --check   exit 1 when the block differs from the table (npm run lint and tests/palette-one-source.test.ts run this)
@@ -10,7 +10,7 @@ import { join } from 'node:path';
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const CSS = join(root, 'src/ui/styles/tokens.css');
-export const BEGIN = '/* BEGIN generated: theme-tokens.js (do not edit between the markers: edit src/ui/charts/looks2d/theme-tokens.js, or the figure tones in src/looks/looks.ts, then npm run gen:theme) */';
+export const BEGIN = '/* BEGIN generated: theme-tokens.js (do not edit between the markers: edit src/ui/charts/kit/theme-tokens.js, or the figure tones in src/looks/looks.ts, then npm run gen:theme) */';
 export const END = '/* END generated: theme-tokens.js */';
 const BEGIN_RE = /\/\* BEGIN generated: theme-tokens\.js[^*]*\*\//;
 
@@ -20,7 +20,7 @@ const block = (sel, row) => [`${sel} {`, ...Object.entries(row).filter(([n]) => 
 /** The generated block's text (markers included), from the look table as the app runs it. */
 export async function printBlock() {
   await import('../src/looks/looks.ts');   // (lays the figure's tones over the table, as the app does before any reader)
-  const { TOKENS, CIRCUIT, LOOK_IDS, tokensOfLook } = await import('../src/ui/charts/looks2d/theme-tokens.js');
+  const { TOKENS, CIRCUIT, LOOK_IDS, tokensOfLook } = await import('../src/ui/charts/kit/theme-tokens.js');
   const lines = [BEGIN];
   lines.push(...block(':root', TOKENS.light));
   lines.push(...block(':root[data-theme="dark"]', TOKENS.dark));

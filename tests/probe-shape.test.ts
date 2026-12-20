@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BANDS, BODY_END, BOOT_FLAT, CABLE, FACE_HALF, SEAMS, bodyStations, radiusAt, stations, cableAt } from '../src/scene/devices/probes/probe-shape.ts';
-import { PROBE } from '../src/scene/devices/probes/copied/dop-probe.copied.js';
+import { PROBE } from '../src/scene/devices/probes/kit/dop-probe.js';
 
 test('the face is a convex arc: a round apex that widens to the footprint', () => {
   assert.equal(radiusAt(0), 0);

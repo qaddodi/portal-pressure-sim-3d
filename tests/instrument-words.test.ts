@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DECK as KIDNEY } from '../src/decks/hp/data/kidney.copied.ts';
-import { ASCITES } from '../src/decks/ag/ascites.copied.ts';
+import { DECK as KIDNEY } from '../src/decks/hp/data/kidney.ts';
+import { ASCITES } from '../src/decks/ag/ascites.ts';
 import { parseToken, valueText } from '../src/ui/text/tokens.ts';
 import { LINE } from '../src/ui/charts/flowtime/model.ts';
 import { csphFingerprint } from '../scripts/gen-engine-fixture.mjs';

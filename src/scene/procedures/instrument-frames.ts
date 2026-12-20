@@ -1,11 +1,11 @@
-// What the instrument procedures that have a device of their own draw at a time on their clock (ms of the procedure's own time), pure (no scene, no clock). The 2D procedure table (copied/proc-anim.js)
+// What the instrument procedures that have a device of their own draw at a time on their clock (ms of the procedure's own time), pure (no scene, no clock). The 2D procedure table (kit/proc-anim.js)
 // frames the catheter kinds itself; the instruments of instrument-specs.ts are graft-style (their frame is zeros), so the two that put a device on the figure before the model's change give it here:
 //  - DIPS: the catheter down the cava to where the shunt leaves it, the needle across the liver into the portal vein (the hit, then the tract: tract.ts), the catheter on over the needle and the wire, the balloon dilating the tract, and the stent opening at T.apply;
 //  - paracentesis: the needle through the abdominal wall into the ascites (step 1), held while the fluid drains (step 2), drawn out (step 3).
 // Every step of every instrument procedure draws something: tests/procedure-steps-draw.test.ts.
 import { INSTRUMENT_SPECS } from './instrument-specs.ts';
-import { ease, cruise, k01 } from '../../ui/tests/copied/hvpg-clock.copied.js';
-import { easeMove } from './copied/ease.js';
+import { ease, cruise, k01 } from '../../ui/tests/kit/hvpg-clock.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
+import { easeMove } from './kit/ease.js';
 
 type Frame = { u: number; needle: number; wire: number; flash: number; balloon: number; opacity: number; [k: string]: unknown };
 

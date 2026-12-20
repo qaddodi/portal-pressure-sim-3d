@@ -6,7 +6,7 @@ import { useShell } from '../../shell/store.ts';
 import { createRecorder, type Recorder } from './recorder.ts';
 import { domSources } from './sources.ts';
 import { attach } from '../pps.ts';
-import { findingText } from '../core/rules.copied.js';
+import { findingText } from '../core/rules.js';
 
 let rec: Recorder | null = null;
 export const recorder = (): Recorder | null => rec;

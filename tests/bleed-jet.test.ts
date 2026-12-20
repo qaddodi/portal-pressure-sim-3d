@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { BufferAttribute } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 import {
   JET_SEG, N_BLOB, N_SPRAY, TUBE_RINGS, TRIS, VERTS, fillJet, jetIndex, jetUv, makeJetBuffers, pathAt, radiusAt, reachOf, spurtOf, sprayDrop, splashDrop, type JetParams,
 } from '../src/scene/disease/jet.ts';

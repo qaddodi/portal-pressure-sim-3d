@@ -5,7 +5,7 @@
 // Pure and cheap: a few numbers per ring, made once when the tube is (a custom shunt at the moment it is routed), nothing per frame.
 import type { BufferGeometry } from 'three';
 import { Float32BufferAttribute, Vector3, type CatmullRomCurve3 } from 'three';
-import { flareScale, sideEndScale } from '../vessels/fork-joins.copied.js';
+import { flareScale, sideEndScale } from '../vessels/fork-joins.js';
 import { SHUNT_END_MIN, type ShuntEnd } from '../vessels/shunt-ends.ts';
 
 /** The share of the course each end's narrowing eases over (the 2D tubes' own 30 %). */

@@ -49,7 +49,7 @@ test('one meaning per glyph: the uses that borrowed another glyph have their own
   assert.ok(!rows.includes('layers') && !rows.includes('liver'), 'layers is the Show menu, liver the organ');
   const gauges = SRC.filter((p) => /\.(tsx?|js)$/.test(p) && !p.includes('icon-paths')).filter((p) => /['"]gauge['"]/.test(read(p)));
   assert.deepEqual(gauges, ['src/ui/shell/features.ts'], 'the gauge is Tests and nothing else');
-  const settings = read('src/ui/settings/SettingsSheet.tsx'), help = read('src/ui/shell/HelpSheets.tsx'), dock = read('src/ui/tests/copied/dock-words.copied.js');
+  const settings = read('src/ui/settings/SettingsSheet.tsx'), help = read('src/ui/shell/HelpSheets.tsx'), dock = read('src/ui/tests/kit/dock-words.js');
   assert.match(settings, /'Keyboard shortcuts': 'keyboard'/); assert.match(help, /'Keyboard shortcuts': 'keyboard', Touch: 'touch'/);
   // (the row that draws Touch reads the map's glyph, not Info: the map said touch and the row drew info, 3 Dec review 06 I-02)
   const touchRow = /<MenuItem key="Touch" icon=(?:"([^"]+)"|\{HELP_ICON\.Touch\})/.exec(help);

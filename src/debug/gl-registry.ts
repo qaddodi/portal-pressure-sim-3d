@@ -15,9 +15,9 @@ import { patchedShaders } from '../scene/organs/organ-art.ts';
 import { RES_FS, RES_VS } from '../scene/circuit/resistors.ts';
 import { JET_INK_FS, JET_INK_VS } from '../scene/disease/bleed.ts';
 import { CHART_FS, CHART_VS } from '../ui/charts/gl.ts';
-import { SYNTH_FS, SYNTH_VS } from '../ui/tests/copied/doppler-synth.copied.js';
+import { SYNTH_FS, SYNTH_VS } from '../ui/tests/kit/doppler-synth.js';
 import { SPECTRUM_FS, SPECTRUM_VS } from '../ui/tests/doppler/spectrum-gl.ts';
-import { ENDO_VS } from '../ui/tests/copied/endo-shader.copied.js';
+import { ENDO_VS } from '../ui/tests/kit/endo-shader.js';
 import { endoShaderSource } from '../ui/tests/endo/endo-under.ts';
 import { GASTRIC_VS, gastricShaderSource } from '../ui/tests/endo/gastric-shader.ts';
 import { LOBULE_PLATE_FS, LOBULE_PLATE_VS } from '../scene/lobule/plate.ts';
@@ -52,12 +52,12 @@ export const GL_FILES: Record<string, string> = {
   'scene/post-aa.ts': 'the anti-aliasing pass over the whole figure (the multisample copy and the FXAA fallback, on a full-screen quad, outside the scene graph): registered by name',
   'scene/post-dof.ts': 'the depth of field of the dive (desktop only: a half-size gather and a full-size blend on a full-screen quad, outside the scene graph): registered by name',
   'ui/charts/gl.ts': 'the charts\' shared drawer: registered by name',
-  'ui/tests/copied/doppler-synth.copied.js': 'the Doppler spectrum: registered by name',
-  'ui/tests/copied/endo-shader.copied.js': 'the scope\'s field (2D\'s per-pixel shader), shaded under the Endoscopy chart by endo-under.ts: registered by name',
+  'ui/tests/kit/doppler-synth.js': 'the Doppler spectrum: registered by name',
+  'ui/tests/kit/endo-shader.js': 'the scope\'s field (2D\'s per-pixel shader), shaded under the Endoscopy chart by endo-under.ts: registered by name',
   'ui/tests/endo/endo-under.ts': 'the scope\'s field on the chart drawer (the shader\'s colours written in): registered by name',
   'ui/tests/doppler/spectrum-gl.ts': 'the Doppler spectrum on the chart drawer (2D\'s line shader and display pass joined, with the grain): registered by name',
-  'ui/tests/doppler/copied/doppler-gl.copied.js': 'the Doppler trace\'s display pass (the noise floor, the wall filter), joined with the line shader by spectrum-gl.ts: registered by name',
-  'ui/tests/fibro/copied/fibro-gl.copied.js': 'the FibroScan map: its private templates are read from the file\'s text',
+  'ui/tests/doppler/kit/doppler-gl.js': 'the Doppler trace\'s display pass (the noise floor, the wall filter), joined with the line shader by spectrum-gl.ts: registered by name',
+  'ui/tests/fibro/kit/fibro-gl.js': 'the FibroScan map: its private templates are read from the file\'s text',
 };
 
 /** Source text → name, so a program found on the scene graph is called what it is. */

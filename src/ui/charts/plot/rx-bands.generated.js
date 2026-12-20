@@ -1,4 +1,3 @@
-// Copied from the 2D app's src/ui/rx-bands.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // @ts-nocheck
 // Treatment bands on the over-time charts (deck visuals V26, package B): a slide's tool { kind: 'trace', bands: [...] } or
 // { kind: 'flowtime', bands: [...] } shades the time points while each named treatment was on, named once at its start, so

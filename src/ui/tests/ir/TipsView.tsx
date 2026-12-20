@@ -1,6 +1,6 @@
 // The TIPS view of Tests > IR (2D ir-tips.js, 17 Nov 2026, the approved mock tips-cards-elegant.html): its title (the stent, its state, Pressure | Velocity, and a menu for Tube vs patient and Compare), one
 // line of numbers (no tiles), the stent drawn to scale with its chart under it on the same x (tips-figure.ts, a frame on the shared chart GL), and the three rows that edit it (the stent editor, whose
-// tray unrolls under the tiles, under the chart). Tube vs patient is CurvesView, Compare is CompareView. The words, the numbers and the rules are the 2D file's own (copied/tips-parts.copied.js).
+// tray unrolls under the tiles, under the chart). Tube vs patient is CurvesView, Compare is CompareView. The words, the numbers and the rules are the 2D file's own (kit/tips-parts.js).
 import { Choice } from '../../surface/Choice.tsx';
 import { Seg } from '../../surface/Seg.tsx';
 import { useEffect, useLayoutEffect, useRef } from 'react';
@@ -11,7 +11,7 @@ import { Chart } from '../../charts/Chart.tsx';
 import { fmt } from '../../charts/fmt.ts';
 import { stentState } from '../../charts/stent/model.ts';
 import { Icon } from '../../shell/icons.tsx';
-import { KEYS, SUBS } from './copied/tips-parts.copied.js';
+import { KEYS, SUBS } from './kit/tips-parts.js';
 import { CompareView } from './CompareView.tsx';
 import { CurvesView } from './CurvesView.tsx';
 import { newKeep, tipsFigureFrame } from './tips-figure.ts';

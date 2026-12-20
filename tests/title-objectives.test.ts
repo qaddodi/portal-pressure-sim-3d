@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { widthOf } from '../src/ui/layout/plan.ts';
-import { cardPad } from '../src/ui/layout/rules2d.ts';
+import { cardPad } from '../src/ui/layout/card-rules.ts';
 import { FLOOR_PX } from '../src/ui/cards/card-fit.ts';
 
 const SCREENS: Record<string, { w: number; h: number; safe: [number, number, number, number] }> = {

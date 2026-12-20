@@ -1,4 +1,3 @@
-// Copied from the 2D app's src/ui/curve-near.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // @ts-nocheck
 const DX = [], SL = [], TN = [];   // (a curve's spans: run in x, slope, tangent)
 

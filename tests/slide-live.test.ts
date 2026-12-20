@@ -16,7 +16,7 @@ import { patchOf } from '../src/decks/controls.ts';
 import { stationP } from '../src/ui/action/read.ts';
 import { fmtPressure } from '../src/ui/text/line.ts';
 import { valueText } from '../src/ui/text/tokens.ts';
-import { tileView } from '../src/ui/cards/tiles-2d.ts';
+import { tileView } from '../src/ui/cards/tile-model.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';
 
 const FP = { pv: 17.7, at: { P: [17.7, 5.5, 3], Q: [1, 1] } };

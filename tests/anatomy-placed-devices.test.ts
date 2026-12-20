@@ -16,7 +16,7 @@ const { route3d, routeVessels, courseDistance, drawnShare } = await import('../s
 const { rhvBranchIds, RHV_FORK_PIECE } = await import('../src/scene/procedures/route-placed.ts');
 const { OSTIUM_U } = await import('../src/scene/procedures/ostium.ts');
 const { catheterRoute } = await import('../src/scene/catheter-route.ts');
-const { UNITS_PER_SCENE: U } = await import('../src/scene/frame2d.ts');
+const { UNITS_PER_SCENE: U } = await import('../src/scene/figure-frame.ts');
 const { createShared } = await import('../src/scene/materials/cel.ts');
 const { ProcedureLayer: ProcLayer } = await import('../src/scene/procedures/layer.ts');
 const { ORGAN_MESHES, setOrganData } = await import('../src/scene/organs/meshes.ts');
@@ -29,7 +29,7 @@ const { gateOf, gateFraction } = await import('../src/scene/devices/probes/doppl
 const { liverEdgeTable, NO_LIVER } = await import('../src/scene/disease/liver-edge.ts');
 const { HULL } = await import('../src/scene/disease/ascites-hull.ts');
 const { PLACED_GUT } = await import('../src/scene/anatomy/placement.generated.ts');
-const { y2d } = await import('../src/scene/frame2d.ts');
+const { y2d } = await import('../src/scene/figure-frame.ts');
 
 const bin = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
 setOrganData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));

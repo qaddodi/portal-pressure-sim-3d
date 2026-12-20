@@ -1,7 +1,7 @@
 // The motion recorder (the 2D app's watch/recorder.js): keeps the last seconds of camera, labels and cards as plain numbers in a ring, so the motion rules can judge
 // what the eye saw (a card that blinked, a label that slid, a camera that stopped part way) and a bug packet can carry it. Pure and Node-testable: the page's numbers come in
 // through `sources`, the clock and the DOM are the mount's business (watch/mount.ts).
-import { exportHistory as exportHistoryJs } from '../core/history.copied.js';
+import { exportHistory as exportHistoryJs } from '../core/history.js';
 
 // (the copied file is plain JS, whose defaults are typed narrowly)
 interface HistoryOut { v: number; seconds: number; step: number; startedAt: number | null; vb: unknown; env: unknown; samples: Record<string, unknown>[]; events: RecEvent[]; traces: unknown[] }
@@ -23,7 +23,7 @@ export interface Recorder {
   event(k: string, extra?: Record<string, unknown>, t?: number): void;
   samples(): Sample[];
   events(): RecEvent[];
-  /** The packed history the bug packet carries (history.copied.js), the last `seconds`. */
+  /** The packed history the bug packet carries (history.js), the last `seconds`. */
   exportHistory(seconds?: number): HistoryOut;
   /** The motion rules over what is held now. */
   findings(): MFinding[];

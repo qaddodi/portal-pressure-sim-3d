@@ -49,7 +49,7 @@ test('no chart family is in the boot entry through the registry: only what a car
   const heavy = (f: string) => /\.tsx$/.test(f) || /\/entry\.ts$/.test(f);   // (a chart's component or registry entry; its pure model and data files are not)
   const inFam = (d: string) => files.filter((f) => f.startsWith(`src/ui/charts/${d}/`) && heavy(f));
   const inBoot = families.filter((d) => inFam(d).length > 0);
-  assert.deepEqual(inBoot.filter((d) => !['looks2d', 'gallery'].includes(d)).map((d) => chain(inFam(d)[0]!)), [],
+  assert.deepEqual(inBoot.filter((d) => !['kit', 'gallery'].includes(d)).map((d) => chain(inFam(d)[0]!)), [],
     'a chart family is statically imported by the boot entry');
 });
 

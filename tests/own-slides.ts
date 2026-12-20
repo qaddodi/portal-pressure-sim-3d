@@ -11,7 +11,7 @@ export const OWN_3D_SLIDES: readonly string[] = [
   'encephalopathy/prevent',
   // (PVT's bland-or-tumor-thrombus slide: the deck review, 11 Dec 2026)
   'prehepatic/tumor',
-  // (the gradients talk's opening slide and its stepped PPG measurement, moved into the HVPG talk when that talk was folded in: Mohammad, 2 Dec 2026, merge 10; tests/retired-2d.ts)
+  // (the gradients talk's opening slide and its stepped PPG measurement, moved into the HVPG talk when that talk was folded in: Mohammad, 2 Dec 2026, merge 10; tests/retired-talks.ts)
   'hvpg/where', 'hvpg/how-ppg',
   // (Garcia-Tsao 1985 on the paper card: Mohammad, 11 Dec 2026, "agree with all six")
   'hvpg/hvpg-paper',

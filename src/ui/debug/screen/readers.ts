@@ -2,7 +2,7 @@
 // layout, raw.ts) and writing one JSON part and the words for it. Part names and the page part's fields are the 2D report's, so a 2D and a 3D report compare.
 // THE ONE RULE FOR READERS (the 2D app's): a reader takes the painter's own record and works nothing out a second way. No DOM and no app import here: a Node test hands in
 // made-up objects.
-import { registerReader } from '../core/registry.copied.js';
+import { registerReader } from '../core/registry.js';
 import type { AppSnapshot } from './app.ts';
 import type { RawDom, RawCard, RawLabel } from './raw.ts';
 

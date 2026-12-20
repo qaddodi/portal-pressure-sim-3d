@@ -4,7 +4,7 @@
 import type { PaneId } from '../panes.ts';
 import { retryImport } from '../../../boot/lazy-retry.ts';
 // @ts-ignore plain JS copied from the 2D app
-import { holdUntilLoaded as holdUntilLoadedJs } from '../copied/hold-until-loaded.copied.js';
+import { holdUntilLoaded as holdUntilLoadedJs } from '../kit/hold-until-loaded.js';
 
 export const LOADERS = {
   profile: () => retryImport(() => import('../profile/ProfilePane.tsx')),

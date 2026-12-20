@@ -164,7 +164,7 @@
   /* the one grab bar (controls review C4, 2 Dec 2026): every sheet's, card's and strip's bar is drawn with these three; where it sits is its surface's. Before it ten bars
      were drawn eight ways (34 to 44 px wide, 3 to 5 px tall, five inks). tests/grab-bar.test.ts */
   --grab-w: 36px; --grab-h: 4px; --grab-ink: color-mix(in srgb, var(--text) 30%, transparent);
-  /* the upright iPad's one column (70 % of the screen) that every sheet, card, dock and menu over the foot stands in: its inset each side (tests/place.ts and layout/rules2d.ts read the same
+  /* the upright iPad's one column (70 % of the screen) that every sheet, card, dock and menu over the foot stands in: its inset each side (tests/place.ts and layout/card-rules.ts read the same
      15 %; 4 Dec 2026 bug hunt S5: Compare and Why stood full width). tests/sheet-one-half.test.ts */
   --col-inset: 15%;
   --edge-phone: var(--sp-2);   /* one phone edge from the safe inset (4 Dec 2026 UI review L-05): the dock, every sheet, the action card, the case sheet and the context sheet; layout/column.ts PHONE_EDGE */
@@ -207,7 +207,7 @@
 /* (touch: the one number a finger needs; every control that reads --hit follows, nothing sets it per surface) */
 @media (pointer: coarse) { :root { --hit: 44px; } }
 
-/* BEGIN generated: theme-tokens.js (do not edit between the markers: edit src/ui/charts/looks2d/theme-tokens.js, or the figure tones in src/looks/looks.ts, then npm run gen:theme) */
+/* BEGIN generated: theme-tokens.js (do not edit between the markers: edit src/ui/charts/kit/theme-tokens.js, or the figure tones in src/looks/looks.ts, then npm run gen:theme) */
 :root {
   --bg: #F1EBE0;
   --stage-bg: #F1EBE0;

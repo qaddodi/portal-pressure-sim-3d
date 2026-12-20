@@ -294,7 +294,6 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 @media (hover: hover) { .timeline .play:hover { background: var(--text); color: var(--stage-bg); opacity: .88; } }
 /* Dark: the play key was a full-cream block, the brightest surface on the dark screen; a step down keeps it the one solid key without glare (dark sweep, 1 Nov). */
 :root[data-theme="dark"] :is(.timeline, .transport) .play { background: color-mix(in srgb, var(--text) 84%, var(--stage-bg)); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="soft"]) :is(.timeline, .transport) .play { background: color-mix(in srgb, var(--text) 84%, var(--stage-bg)); } }
 .timeline .play :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); }
 .tl-speed { display: inline-flex; align-items: center; gap: 2px; height: 28px; min-width: 36px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface); color: var(--text); font: 600 var(--t-cap) var(--font-ui); cursor: pointer; font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .tl-speed:hover { color: var(--text); } }

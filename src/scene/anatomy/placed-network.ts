@@ -14,7 +14,7 @@ import { PLACED_VESSELS, PLACED_JOINS, PLACED_ORGANS } from './placement.generat
 import { DRAWN_COURSES } from './drawn-courses.ts';
 import { DRAWN_CHAINS } from '../drawn-junctions.ts';
 import { ANAT_HIDDEN, EDGE_PATH_2D, FIGURE_EDGES, HIDDEN_EDGES } from './source.ts';
-import { x2d, y2d } from '../frame2d.ts';
+import { x2d, y2d } from '../figure-frame.ts';
 import { aroundEso, onEso } from './eso-wall.ts';
 import { WHOLE_HOSTS, WHOLE_PIECES, firstPieceOf, lastPieceOf, pieceEndingAt, piecesOf } from './whole-pieces.ts';
 import { settleRounds } from '../settle.ts';

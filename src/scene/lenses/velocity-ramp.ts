@@ -6,8 +6,8 @@
 // third (.36 to .64) is one teal, "normal" (the mock's plateau). The hues are his pick (indigo, teal, coral). Only the coral moved, hue kept, so the fast end stays 10 or more (OKLab x100) from the artery red, which keeps
 // its red under every lens (tests/velocity-ramp.test.ts: 11 or more here). Light and Soft are lighter than the mock's coral (+0.06 and +0.09 L) with its chroma kept (+0.01 and 0), found by search so that normal against fast
 // also stays 14 or more for deutan vision (the plan's first stops, -0.03 chroma, gave 12.0 and 11.6); Dark's coral is the plan's (+0.06 L, -0.01 C): it sits at the sRGB edge and normal against fast under deutan vision tops out at 12.6 there.
-// The 2D app's own sand-teal-violet ramp stays in tokens.copied.ts as the reference it was copied from.
-import type { Ramp } from './tokens.copied.ts';
+// The 2D app's own sand-teal-violet ramp stays in tokens.ts as the reference it was copied from.
+import type { Ramp } from './tokens.ts';
 import type { LookId } from '../palette.ts';
 
 /** Stops [colour, position 0..1] per look. Soft takes Light's slow and normal stops with a deeper coral (its ground is a tan); Dark, Navy and Black share one ramp. */

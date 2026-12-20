@@ -1,5 +1,5 @@
 // The tap-anything cards against the 2D app's own: every card's words and verbs, what it reads and says for six patients, and what each slider and toggle does to the
-// parameters (tests/fixtures/actions-2d.json, written by scripts/gen-actions.mjs from the 2D preview branch's actions.js).
+// parameters (tests/fixtures/actions-baseline.json, written by scripts/gen-actions.mjs from the 2D preview branch's actions.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -28,7 +28,7 @@ type J = any;
 const RENAMED: Record<string, string> = { 'Take down shunt': 'Remove shunt', 'Open the lobule view': 'Open the lobule', 'Zoom into the sinusoid': 'Open the sinusoid', Endoscope: 'Endoscopy' };
 // (3 Dec 2026, owner picks C1 and C2: one term, red wale marks, and site words without hyphens; 2D's words are the old spellings. Only these exact phrases move.)
 const RESPELT: [string, string][] = [['Red wale signs', 'Red wale marks'], ['pre-sinusoidal', 'presinusoidal'], ['post-sinusoidal', 'postsinusoidal']];
-const fx: J = JSON.parse(RESPELT.reduce((s, [a, b]) => s.split(a).join(b), readFileSync('tests/fixtures/actions-2d.json', 'utf8')));
+const fx: J = JSON.parse(RESPELT.reduce((s, [a, b]) => s.split(a).join(b), readFileSync('tests/fixtures/actions-baseline.json', 'utf8')));
 // (the icon fixes, docs/approved/icons.md, 3 Dec: card 17, surgical shunts and Add shunt draw `shunt`, a bridge joining two veins,
 // where 2D drew the stent; card 9, the sinusoid verb draws `sinusoid` and `explore` is retired; cards 10-11, endoscopy draws
 // `endoscope` and `scope-ring` is retired; card 14, `ffwd` is `jump`; cards 6-7, `arrow-left` is `chev-left`)

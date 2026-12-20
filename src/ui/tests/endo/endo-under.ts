@@ -1,11 +1,11 @@
-// The scope's picture, shaded per pixel by the 2D app's own shader (copied/endo-shader.copied.js) on the shared chart drawer's context, under the chart's shapes (the drawer's `under` hook, as the
+// The scope's picture, shaded per pixel by the 2D app's own shader (kit/endo-shader.js) on the shared chart drawer's context, under the chart's shapes (the drawer's `under` hook, as the
 // FibroScan's map and the Doppler's spectrum do: no second WebGL context). The field is a square inside the chart's buffer: the lumen's circle (R = half the box less 4 px for the bezel's outer edge); the
-// balloon, the bleed and the bezel are shapes over it (frame.ts). Everything the shader needs is the field state (grow, vis, red, def[4], kn[16]) and the columns' constants (endo-columns.copied.js).
+// balloon, the bleed and the bezel are shapes over it (frame.ts). Everything the shader needs is the field state (grow, vis, red, def[4], kn[16]) and the columns' constants (endo-columns.js).
 import type { Under } from '../../charts/gl.ts';
 import { parseColour } from '../../charts/colour.ts';
-import { columnConsts } from '../copied/endo-columns.copied.js';
-import { ENDO_VS, endoFS } from '../copied/endo-shader.copied.js';
-import { SCOPE_TOKENS } from '../copied/scope-tokens.copied.js';
+import { columnConsts } from '../kit/endo-columns.js';
+import { ENDO_VS, endoFS } from '../kit/endo-shader.js';
+import { SCOPE_TOKENS } from '../kit/scope-tokens.js';
 import type { FieldState } from './field.ts';
 import { ENDO_PROGRAM, takeWarm } from '../../../boot/warm-programs.ts';
 import { FIELD_CUT, fieldBox } from './scope-geometry.ts';

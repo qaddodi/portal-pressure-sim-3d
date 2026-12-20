@@ -6,13 +6,13 @@
 //   - a trend arrow marks a change sustained over five seconds, larger than 3 % of the scale.
 // Pure of the page: the clock, the shown state and Reduce Motion come in as `deps`, so a node test steps it by hand. The pane subscribes per tile and draws `Out`s; only the bar's length is
 // written straight to its element (a transform: translate and scale), never through React.
-import { TILES, GROUPS } from '../copied/dock-tiles.copied.js';
-import { VITALS, vitalReading, bpText } from '../copied/vital-read.copied.js';
-import { SCALE, RATE } from '../../deck/from2d/table-marks.js';
-import { fmt, clamp } from '../copied/num.copied.js';
-import { bandStepFor, BAND_RECHECK_MS, BAND_LONG_MS } from '../copied/band-settle.copied.js';
-import { COUNT_MS } from '../copied/motion.copied.js';
-import { FILL_SMALL, fillQ } from './copied/display-state.copied.js';
+import { TILES, GROUPS } from '../kit/dock-tiles.js';
+import { VITALS, vitalReading, bpText } from '../kit/vital-read.js';
+import { SCALE, RATE } from '../../deck/kit/table-marks.js';
+import { fmt, clamp } from '../kit/num.js';
+import { bandStepFor, BAND_RECHECK_MS, BAND_LONG_MS } from '../kit/band-settle.js';
+import { COUNT_MS } from '../kit/motion.js';
+import { FILL_SMALL, fillQ } from './kit/display-state.js';
 import { SEV_OF_RATE, NOT_MEASURABLE, NOT_SHOWN } from '../../../engine/hales/portal/pressure-cuts.js';
 import { hvpgNotMeasurable, stentedBy, PSG } from '../../../engine/hv-flag.ts';
 import { readoutValue, changeFrom, vitalRateOpts, SYSTEMIC, type Band, type Row } from '../readouts-model.ts';

@@ -15,7 +15,7 @@ import { checkDup } from './dup-blocks.mjs';
 import { reachability, judge as judgeReach, readAllowed } from './reachability.mjs';
 import { countGreps, judgeGreps, grepExempt } from './source-grep-ratchet.mjs';
 import { ratchetCounts, judgeRatchet, RATCHET_KEYS, RATCHET_RULE, RATCHET_HINT } from './css-ratchets.mjs';
-import { legacyFile, legacyCounts, judgeLegacy, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, judgeCssShape, wideHasHits, reducedMotionCounts, judgeReducedMotion, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, naSpellingHits, storesMade, storeTableProblems } from './lint-rules.mjs';
+import { held, saysWhy, legacyFile, legacyCounts, judgeLegacy, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, judgeCssShape, wideHasHits, reducedMotionCounts, judgeReducedMotion, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, naSpellingHits, storesMade, storeTableProblems } from './lint-rules.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const problems = [];
@@ -41,7 +41,7 @@ try {
 } catch (e) { couldNotRun('tracked files (conflict markers, stylesheets)', e); }
 for (const f of tracked) { const at = conflictMarkers(readFileSync(join(root, f), 'utf8')); if (at.length) problems.push(`${f}: unresolved merge conflict markers at line ${at.slice(0, 5).join(', ')}`); }
 // (no ESLint here: a comment that silences it silences nothing. Copied code and the rule's own text are not ours to edit.)
-for (const f of tracked) { if (!/\.(m?[jt]sx?)$/.test(f) || f.includes('.copied.') || f === 'scripts/lint-rules.mjs' || f === 'tests/lint-rules.test.ts') continue; const at = deadLintDirectives(readFileSync(join(root, f), 'utf8')); if (at.length) problems.push(`${f}: an eslint-disable comment at line ${at.slice(0, 5).join(', ')}: there is no ESLint here, so it guards nothing; delete it (a real rule is silenced with \`lint-ok <rule>: <why>\`)`); }
+for (const f of tracked) { if (!/\.(m?[jt]sx?)$/.test(f) || held(f) || f === 'scripts/lint-rules.mjs' || f === 'tests/lint-rules.test.ts') continue; const at = deadLintDirectives(readFileSync(join(root, f), 'utf8')); if (at.length) problems.push(`${f}: an eslint-disable comment at line ${at.slice(0, 5).join(', ')}: there is no ESLint here, so it guards nothing; delete it (a real rule is silenced with \`lint-ok <rule>: <why>\`)`); }
 
 // A big file that is not an asset (a Python wheel rode in with a commit, 55 MB, 2 Dec): nothing outside public/ and art/ may be tracked above MAX_PLAIN_BYTES. No allowance; put real assets in public/ or art/.
 const MAX_PLAIN_BYTES = 2 * 1024 * 1024;
@@ -86,7 +86,7 @@ for (const f of tracked) if (f.endsWith('.css') && f.startsWith('src/')) for (co
 try {
   const { printedCss } = await import('./gen-theme.mjs');
   const css = readFileSync(join(root, 'src/ui/styles/tokens.css'), 'utf8');
-  if ((await printedCss(css)) !== css) problems.push('tokens.css: the generated block differs from the look table (src/ui/charts/looks2d/theme-tokens.js with looks.ts laid over it): run npm run gen:theme');
+  if ((await printedCss(css)) !== css) problems.push('tokens.css: the generated block differs from the look table (src/ui/charts/kit/theme-tokens.js with looks.ts laid over it): run npm run gen:theme');
 } catch (e) { problems.push(`tokens.css generator: the check could not run (${String(e?.message ?? e).split('\n')[0].slice(0, 160)})`); }
 
 const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
@@ -118,7 +118,7 @@ for (const h of wideHits) problems.push(`${h.path}:${h.line}: ${h.message}`);   
 const longAll = longLines(files);
 const longCounts = Object.fromEntries(Object.entries(longAll).filter(([p]) => !legacyFile(p)));
 const longTouched = longLinesTouched(files.filter((f) => !legacyFile(f.path)), mine.touched, isTouched);
-const legacyVs = versus(fk, files.filter((f) => legacyFile(f.path)), (list) => legacyCounts((lintFiles(list)).filter((h) => h.rule !== 'parse-error'), longLines(list)));
+const legacyVs = versus(fk, files.filter((f) => legacyFile(f.path)), (list) => legacyCounts(lintFiles(list).filter((h) => h.rule !== 'parse-error' && !saysWhy(list, h)), longLines(list)));
 const legacy = judgeLegacy(legacyVs.now, legacyVs.then);
 
 // The shape ratchets (rules raw-radius and raw-shadow): a stylesheet may not have more px corners or hand-typed shadows than at the fork point.
@@ -156,7 +156,7 @@ const rmVs = versus(fk, cssFiles, reducedMotionCounts);
 const rm = judgeReducedMotion(rmVs.now, rmVs.then);
 
 for (const o of legacy.over) {
-  problems.push(`${o.rule}: ${o.path} has ${o.count}, ${o.allowed} at the fork point (a .js, .copied. or .generated. file may not gain a hit; the rule's comment in scripts/lint-rules.mjs says what to do)`);
+  problems.push(`${o.rule}: ${o.path} has ${o.count}, ${o.allowed} at the fork point (a .js, .generated. or held file (tests/held-files.json) may not gain a hit; the rule's comment in scripts/lint-rules.mjs says what to do)`);
   for (const h of allHits.filter((x) => x.path === o.path && x.rule === o.rule).slice(0, 5)) problems.push(`  ${h.path}:${h.line}  ${h.text}`);
 }
 for (const o of shape.over) problems.push(`${o.kind === 'box-shadow' ? 'raw-shadow' : 'raw-radius'}: ${o.path} has ${o.count} raw ${o.kind} declaration(s), ${o.allowed} at the fork point (a corner is --r-control, --r-inner, --r-card or --r-pill; a shadow is a --shadow-* token, tokens.css)`);

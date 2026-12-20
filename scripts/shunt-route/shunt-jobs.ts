@@ -3,7 +3,7 @@
 // has none, on the nearest piece of the same whole vein that does (Mohammad, 11 Dec: "Can't have the shunt join the faded portion of the vessel"). A vein drawn receded along all
 // of its length (the cava, the renal vein: fades.ts CAVA_LIKE, RECEDE) is solid at its own level, and the shunt fades into it there (11 Dec, the fade hand-off).
 // Pure data on NETWORK: the generator and tests/shunt-courses.test.ts both read it, so the table's signature changes whenever what it was laid from does.
-import { CUSTOM_EDGES } from '../../src/scene/circuit/data.copied.ts';
+import { CUSTOM_EDGES } from '../../src/scene/circuit/data.ts';
 import { NODES } from '../../src/engine/hales/portal/topology.js';
 import { NETWORK, NETWORK_BY_ID, radiusOf, widthPx, type NetVessel } from '../../src/scene/vessels/network.ts';
 import { vesselAlphaAt } from '../../src/scene/vessels/fade-alpha.ts';

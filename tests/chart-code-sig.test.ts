@@ -14,7 +14,7 @@ test('the key covers the bake\'s data code and stops at runtime, the UI shell, t
   for (const f of ['src/ui/charts/baked/make.ts', 'src/ui/charts/baked/key.ts', 'src/ui/charts/curve/data.ts', 'src/ui/charts/ladder/data.ts', 'src/decks/hp/numbers.ts', 'src/clinical/facts.ts', 'src/engine/PINNED.json']) {
     assert.ok(files.has(f), `${f} is in the key`);
   }
-  for (const f of ['src/clock/frame.ts', 'src/decks/ag/albumin.copied.ts', 'src/engine/worker.ts', 'src/ui/shell/store.ts', 'src/scene/scene.ts']) {
+  for (const f of ['src/clock/frame.ts', 'src/decks/ag/albumin.ts', 'src/engine/worker.ts', 'src/ui/shell/store.ts', 'src/scene/scene.ts']) {
     assert.ok(!files.has(f), `${f} is not`);
     assert.ok(stopReason(f), `${f} is a named stop`);
   }

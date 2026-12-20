@@ -9,7 +9,7 @@ import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { DISC_R } from '../src/scene/lobule/widths.ts';
 import { collagenInput, paintCollagenWorld } from '../src/scene/lobule/collagen-paint.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
-import { useTokens } from '../src/scene/lobule/from2d/lobule-paint.generated.js';
+import { useTokens } from '../src/scene/lobule/kit/lobule-paint.generated.js';
 import { rasterCtx } from './helpers/raster-ctx.ts';
 import { RELIEF_G } from '../src/scene/lobule/relief.ts';
 import { parseRaw } from './glsl-parse.ts';

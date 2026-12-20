@@ -48,7 +48,7 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
     "export function Chart({ print }: P) { const a = useRef(0); const rows = useMemo(() => [a], [a]); if (print) { return <svg />; } return <div>{rows}</div>; } function plain(x: number) { if (x) return 1; return useless(x); } const Row = () => { const r = useRef(1); return <i>{r}</i>; };"],
   ['discarded-unsubscribe', 'src/ui/x.ts', "function mount() { useThing.subscribe(run); }", "function mount() { const off = useThing.subscribe(run); return off; } function page() { useThing.subscribe(run); // (lives for the page)\n }"],
   ['canvas-own-loop', 'src/ui/x.tsx', 'export const A = () => <Canvas camera={c}><Scene /></Canvas>;', 'export const A = () => <Canvas frameloop="never"><Scene /></Canvas>;'],
-  ['anatomy-through-source', 'src/scene/x.ts', "import { EDGE_PATH_2D } from './vessels/paths.copied.ts'; import { REGIONS } from '../decks/hp/regions.copied.ts';", "import { EDGE_PATH_2D } from './anatomy/source.ts'; // paths.copied.ts is the source's\nconst s = 'paths.copied.ts';"],
+  ['anatomy-through-source', 'src/scene/x.ts', "import { EDGE_PATH_2D } from './vessels/paths.ts'; import { REGIONS } from '../decks/hp/regions.ts';", "import { EDGE_PATH_2D } from './anatomy/source.ts'; // paths.ts is the source's\nconst s = 'paths.ts';"],
   ['plate-map-literal', 'src/scene/x.ts', 'const y = 556 - u * 300; const g = `vec2(${a}, 556.0 - p.y)`;', 'const y = y2d(u); const g = `vec2(${a}, ${ORIGIN_2D.y.toFixed(1)})`; const t = 5560;'],
   ['swallowed-engine-send', 'src/decks/x.ts', "try { engine().send({ type: 'morph', snap, ms }); } catch { /* not up */ }", "sendEngine({ type: 'morph', snap, ms }); try { await engine().request(m); } catch { return; } engine().send(m);"],
   ['raw-gap', 'src/ui/x.ts', 'const ppg = pv.y.map((v, i) => v - (valueAt(ivc, i) ?? 0)); const h = m.whvp - m.fhvp;', 'const ppg = tenthGap(pv, ivc); const d = day - start; const w = ivcW - 2; const fell = now.fhvp - was.fhvp;'],
@@ -148,7 +148,7 @@ test('every rule has a case here, and the exempt places stay exempt', () => {
   assert.deepEqual(lint('src/clock/frame.ts', 'performance.now()'), [], 'the clock owns time');
   assert.deepEqual(lint('src/clock/idle.ts', 'requestIdleCallback(f)'), [], 'the slot owns idle time');
   assert.deepEqual(lint('src/ui/layout-snap.ts', 'el.getBoundingClientRect()'), [], 'the layout service reads layout');
-  assert.deepEqual(lint('src/scene/anatomy/source.ts', "export { EDGE_PATH_2D } from '../vessels/paths.copied.ts';"), [], 'the anatomy source owns the copied courses');
+  assert.deepEqual(lint('src/scene/anatomy/source.ts', "export { EDGE_PATH_2D } from '../vessels/paths.ts';"), [], 'the anatomy source owns the copied courses');
   assert.deepEqual(lint('src/ui/other.ts', 'clock.after(f, 1); clock.now()'), [], 'the card rule is for the card layer only');
   assert.deepEqual(lint('src/engine/host/worker.ts', 'setTimeout(f, 1); requestAnimationFrame(f)'), [], 'the copied engine is not this app');
   // the shells own the surfaces' roles, the one mode rule and the motion tokens; the TIPS views menu is an inline menu; a file that renders no surface may read the bars' layout
@@ -163,7 +163,7 @@ test('every rule has a case here, and the exempt places stay exempt', () => {
   assert.deepEqual(lint('src/ui/x/Card.tsx', "import { usePanelShell } from '../surface/wire.ts';\nimport { isThumb } from '../shell/thumb.ts';"), ['one-sheet-rule'], 'usePanelShell renders a panel');
   assert.deepEqual(lint('src/ui/surface/motion.ts', 'export const PREVIEW_HIDE_MS = 220;'), [], 'the surfaces\' named times live in surface/motion.ts');
   // (review 3 Dec, CH-01: the 2D copies are linted like any file; what they had on 3 Dec is held per file in scripts/lint-js-baseline.json, tests/lint-js-baseline.test.ts)
-  assert.deepEqual(lint('src/ui/treat/card-glide.copied.ts', 'el.animate(f, 240);'), ['surface-motion-tokens'], 'the 2D copies are linted too');
+  assert.deepEqual(lint('src/ui/treat/card-glide.ts', 'el.animate(f, 240);'), ['surface-motion-tokens'], 'the 2D copies are linted too');
   assert.deepEqual(lint('src/ui/cards/Other.tsx', 'clock.after(f, 1400);'), [], 'the motion rule is for the surfaces');
 });
 
@@ -207,11 +207,11 @@ test('long-line: a new line over the limit is caught, existing ones are tolerate
     { path: 'src/scene/a.ts', text: `ok\n${long}\n${exactly}\n${long}` },
     { path: 'src/scene/b.ts', text: 'short\n// a comment on its own line' },
     { path: 'src/engine/hales/core/c.ts', text: long },
-    { path: 'src/decks/hp/data/d.copied.ts', text: long },
+    { path: 'src/decks/hp/data/hvpg.ts', text: long },
     { path: 'src/ui/strings.generated.ts', text: long },
   ]) as Record<string, number>;
   // (review 3 Dec, CH-01: 2D copies and generated data are counted; scripts/lint-js-baseline.json holds their 3 Dec counts)
-  assert.deepEqual(counts, { 'src/scene/a.ts': 2, 'src/decks/hp/data/d.copied.ts': 1, 'src/ui/strings.generated.ts': 1 }, 'a line of exactly the limit passes; the copied engine is not counted');
+  assert.deepEqual(counts, { 'src/scene/a.ts': 2, 'src/decks/hp/data/hvpg.ts': 1, 'src/ui/strings.generated.ts': 1 }, 'a line of exactly the limit passes; the copied engine is not counted');
   const touched = new Map<string, Set<number> | null>([['src/scene/a.ts', new Set([2])]]);
   const isTouched = (t: Map<string, Set<number> | null>, p: string, n: number) => { const s = t.get(p); return s === null ? true : !!s?.has(n); };
   const files = [{ path: 'src/scene/a.ts', text: `ok\n${long}\n${exactly}\n${long}\n// lint-ok long-line: a URL\n${long}` }];
@@ -234,9 +234,9 @@ test('raw-radius and raw-shadow: a px corner and a typed shadow are caught, toke
   assert.deepEqual(cssShapeOf(ok), {}, 'tokens, none, a percentage, zero and a calc on a token are all fine');
   assert.deepEqual(cssShapeOf('.a { border-radius: 7px; } .b { border-top-left-radius: 3px; border-radius: 0 0 6px 6px; } .c { transition: box-shadow .2s; }'), { 'border-radius': 3 }, 'any corner in px; a transition on box-shadow is not a shadow');
   assert.deepEqual(cssShapeOf('.a { box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); } .b { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); } /* box-shadow: 0 0 4px red; */'), { 'box-shadow': 2 }, 'a ring or a drop typed out, alone or beside a token; a comment is not counted');
-  const files = [{ path: 'src/ui/a.css', text: '.a { border-radius: 7px; box-shadow: 0 1px 2px red; }' }, { path: 'src/ui/styles/tokens.css', text: ':root { --x: 1; } .t { border-radius: 9px; }' }, { path: 'src/ui/b.copied.css', text: '.b { border-radius: 9px; }' }, { path: 'src/ui/c.css', text: ok }];
+  const files = [{ path: 'src/ui/a.css', text: '.a { border-radius: 7px; box-shadow: 0 1px 2px red; }' }, { path: 'src/ui/styles/tokens.css', text: ':root { --x: 1; } .t { border-radius: 9px; }' }, { path: 'src/ui/tests/kit/cv.css', text: '.b { border-radius: 9px; }' }, { path: 'src/ui/c.css', text: ok }];
   const counts = cssShape(files);
-  assert.deepEqual(counts, { 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 1 } }, 'the token sheet, the 2D copies and clean sheets are not counted');
+  assert.deepEqual(counts, { 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 1 } }, 'the token sheet, the held files and clean sheets are not counted');
   assert.deepEqual(judgeCssShape(counts, { 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 1 } }).over, [], 'the sheet as it stands is inside its fork-point count');
   assert.deepEqual(judgeCssShape({ 'src/ui/a.css': { 'border-radius': 2 } }, { 'src/ui/a.css': { 'border-radius': 1 } }).over.map((o: { kind: string }) => o.kind), ['border-radius'], 'a second px corner fails');
   assert.equal(judgeCssShape({ 'src/ui/new.css': { 'box-shadow': 1 } }, {}).over.length, 1, 'a sheet that is not listed has an allowance of 0');
@@ -450,7 +450,7 @@ test('comment-lines: judged against the file at the fork point: shorter or the s
   assert.equal(judgeRatchet({ 'src/ui/a.ts': same }, old).over.length, 0);
   assert.equal(judgeRatchet({ 'src/ui/a.ts': grown }, old).over.length, 1);
   assert.equal(judgeRatchet({ 'src/ui/new.ts': excess('src/ui/new.ts', '// 1\n// 2\n// 3\n') }, {}).over.length, 1);   // a new file starts clean
-  for (const p of ['src/engine/hales/x.ts', 'src/ui/x.copied.ts', 'src/ui/x.generated.ts', 'src/ui/x.d.ts', 'docs/x.ts', 'tests/fixtures/x.json']) assert.equal(commentJudged(p), false, p);
+  for (const p of ['src/engine/hales/x.ts', 'src/ui/action/shunt-rules.ts', 'src/ui/x.generated.ts', 'src/ui/x.d.ts', 'docs/x.ts', 'tests/fixtures/x.json']) assert.equal(commentJudged(p), false, p);
   for (const p of ['src/ui/x.ts', 'src/ui/x.css', 'tests/x.test.ts', 'scripts/x.mjs']) assert.equal(commentJudged(p), true, p);
 });
 

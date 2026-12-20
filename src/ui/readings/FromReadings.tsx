@@ -1,4 +1,4 @@
-// "From readings" (Work backward), the 2D app's own flow (copied/from-readings.copied.js: its markup, words, steps, ranges and search, unchanged) in the 3D app's menu.
+// "From readings" (Work backward), the 2D app's own flow (kit/from-readings.js: its markup, words, steps, ranges and search, unchanged) in the 3D app's menu.
 // The menu is the one menu shell (surface/Menu.tsx) on the 2D `.menu.fr-pop` (styles/from-readings.css): a popover under the gear, a sheet from the foot on a phone; it keeps its own form width.
 // The flow builds its own DOM, as in 2D; this file
 // only gives it the open menu's body, its refinement worker and "Open as patient". Its module (the search and its 537-patient library) loads when Settings first opens,
@@ -9,15 +9,15 @@ import { useShell } from '../shell/store.ts';
 import { loadPatient } from '../patients/index.ts';
 import { YOURS_NOTE } from '../../engine/hales/portal/yours.js';
 import { keepYours } from './yours.ts';
-import { setPopoverHost } from './dom2d.ts';
+import { setPopoverHost } from './readings-dom.ts';
 import { lazyPart } from '../../boot/lazy-part.ts';
 
 export const FR_WORDS = { title: 'From readings', sub: 'Work backward', hint: 'Enter what you measured and see which lesions could give it' } as const;   // 2D menu.js: the door's words
 
 interface Flow { open(anchor: unknown): void; dispose(): void }
 /** The flow's module, read once and asked again after a failed read (a rejection is never kept: D-2, 19 Dec review). */
-const part = lazyPart<Flow>(() => import('./copied/from-readings.copied.js').then(({ createFromReadings }) => (
-  createFromReadings({ makeWorker: () => new Worker(new URL('./copied/inverse-worker.copied.js', import.meta.url), { type: 'module' }), openYours }) as Flow
+const part = lazyPart<Flow>(() => import('./kit/from-readings.js').then(({ createFromReadings }) => (
+  createFromReadings({ makeWorker: () => new Worker(new URL('./kit/inverse-worker.js', import.meta.url), { type: 'module' }), openYours }) as Flow
 )));
 
 /** "Open as patient" (2D main.js openYours): saved on this device as Yours, the engine told, the patient loaded, and a line that says what it is. */

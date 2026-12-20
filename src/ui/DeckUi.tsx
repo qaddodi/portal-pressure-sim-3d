@@ -6,7 +6,7 @@ import { useEngine } from '../engine/index.ts';
 import { useUi } from './ui-store.ts';
 import { stopsOf } from './deck/presenter-machine.ts';
 import { stopOfSlide, slideIdAt } from './deck/slide-at.ts';
-import { layoutClassOf } from './layout/rules2d.ts';
+import { layoutClassOf } from './layout/card-rules.ts';
 import { slideClasses, slideVars } from './layout/slide-scale.ts';
 import { CardLayer } from './cards/CardLayer.tsx';
 import { CardBoundary } from './cards/CardBoundary.tsx';

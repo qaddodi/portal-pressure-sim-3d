@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
 import { CIRCUIT_ROOM, CUSTOM_DIAMETER, CUSTOM_SHUNTS, GROUPS, PAGE_SIZES, customRecord, inGroup, pageCount, pageOf } from '../src/ui/debug/inspect/pager.ts';
-import { CUSTOM_EDGES } from '../src/scene/circuit/data.copied.ts';
+import { CUSTOM_EDGES } from '../src/scene/circuit/data.ts';
 
 test('the pager knows every custom shunt the engine has, and the Circuit has a course for each of them', () => {
   const engineIds = (EDGES as { id: string; shunt?: string }[]).filter((e) => e.shunt === 'custom').map((e) => e.id);

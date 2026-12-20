@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import type { MeasureLens } from '../../../scene/lenses/measure.ts';
 import { shownParams } from '../../../engine/index.ts';
-import { stentIds } from './copied/tips-parts.copied.js';
+import { stentIds } from './kit/tips-parts.js';
 
 export type IrView = 'measure' | 'tips';
 export type StentId = 'TIPS' | 'DIPS';

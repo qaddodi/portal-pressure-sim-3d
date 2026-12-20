@@ -10,7 +10,7 @@ type Deck = { id: string; slides: Slide[]; objectives?: string[]; checks?: strin
 
 const dir = new URL('../src/decks/hp/data/', import.meta.url);
 const decks: Deck[] = [];
-for (const f of readdirSync(dir).filter((n) => n.endsWith('.copied.ts')).sort()) decks.push(((await import(new URL(f, dir).href)) as { DECK: Deck }).DECK);
+for (const f of readdirSync(dir).filter((n) => n.endsWith('.ts')).sort()) decks.push(((await import(new URL(f, dir).href)) as { DECK: Deck }).DECK);
 
 /** Every string a learner sees on screen: title, line, caveat, the question and its answer, the case, compare buttons' words, a criteria card's rows, table row titles; never the notes. */
 function screen(v: unknown, key = ''): string[] {

@@ -7,7 +7,7 @@ import { Vector3 } from 'three';
 // (the aim's scratch point: read into the pose at once, never kept; no allocation per frame, 4 Dec F-16)
 const AIM = new Vector3();
 import { route3d, type Route3D } from '../procedures/route3d.ts';
-import { UNITS_PER_SCENE } from '../frame2d.ts';
+import { UNITS_PER_SCENE } from '../figure-frame.ts';
 import { aheadD, bridgeAt, bridgeOfRoute } from '../procedures/bridge.ts';
 
 /** The mock's five frames: the catheter's advance (the share of its way in), the distance from the aim (scene units), yaw and pitch (radians). */

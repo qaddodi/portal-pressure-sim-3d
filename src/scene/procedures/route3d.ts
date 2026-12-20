@@ -1,11 +1,11 @@
-// A route in the scene: the 2D route (route.ts, the figure's world units) carried by the one linear map of frame2d.ts, with a depth for each sample from the tier of the vessel it runs in, so a
+// A route in the scene: the 2D route (route.ts, the figure's world units) carried by the one linear map of figure-frame.ts, with a depth for each sample from the tier of the vessel it runs in, so a
 // device sits exactly where the vessel it travels is and stays registered with it as the figure turns. Lengths stay in figure units (they are the 2D app's: `d` below is a length along the route
 // in those units, `u` is a share), radii and positions are scene units.
 import { Vector3 } from '../math/plain3.ts';
 import { NETWORK_BY_ID, type NetVessel } from '../vessels/network.ts';
 import { REST, coursesOf } from '../vessels/shape.ts';
 import { smoothJoinsOn } from '../vessels/join-mode.ts';
-import { TIER_Z, UNITS_PER_SCENE, x3, y3 } from '../frame2d.ts';
+import { TIER_Z, UNITS_PER_SCENE, x3, y3 } from '../figure-frame.ts';
 import { type Route, type RoutePart, catheterRadius, routeAt, routeOf } from './route.ts';
 import { type Course, radiusAtU } from '../vessels/tubes.ts';
 import { widthSwell } from '../vessels/live-width.ts';

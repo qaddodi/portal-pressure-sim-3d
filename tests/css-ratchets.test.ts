@@ -26,7 +26,7 @@ test('instrument-prefix: an instrument class in a sheet outside its folder is co
   const css = '.dop-card { top: 0; } .dop-x .dop-y, .endo-a, .ab-b, .hvpg-c, .ir-d, .rp-e, .fibroscan-f { top: 0; } .adop-z, .undo-x, .x-ab-y { top: 0; } /* .dop-gone { } */';
   assert.deepEqual(instrumentPrefixOf(css, 'src/ui/styles/app-09-tests.css'), { doppler: 3, endo: 1, abdomen: 1, ir: 2, readouts: 1, fibro: 1 });
   assert.deepEqual(instrumentPrefixOf(css, 'src/ui/tests/doppler/doppler-card.css'), { endo: 1, abdomen: 1, ir: 2, readouts: 1, fibro: 1 }, "the owner's own folder is not counted");
-  assert.equal((instrumentPrefixOf(css, 'src/ui/tests/ir/copied/x.css') as Record<string, number>).ir, undefined, 'a copied sheet inside the folder belongs to it');
+  assert.equal((instrumentPrefixOf(css, 'src/ui/tests/ir/kit/x.css') as Record<string, number>).ir, undefined, 'a copied sheet inside the folder belongs to it');
   assert.deepEqual(Object.keys(INSTRUMENTS), ['doppler', 'endo', 'abdomen', 'ir', 'readouts', 'fibro', 'trials']);
   // a compound counts wherever the class stands in it, and the bare root class counts too; a longer class that only starts with the prefix's letters does not
   assert.deepEqual(instrumentPrefixOf('.instrument-view.dop { top: 0; } .x.dop-y, .pz-tool .ab { top: 0; } .dopple, .abc, .ir2 { top: 0; }', 'src/ui/styles/app-06-plate.css'), { doppler: 2, abdomen: 1 });

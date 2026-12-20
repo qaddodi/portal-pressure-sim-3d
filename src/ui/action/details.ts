@@ -1,10 +1,10 @@
 // The Details face of a tap-anything card (2D: the inspector's selection panel, opened by tapping the card's name): for a vessel its direction word, pressures in and out, drop, flow, velocity,
 // diameter, resistance and recruitment (or the healthy flow), Doppler here and Why; for an organ its readings and About; for a compartment its pressures and the vessels that meet there.
 // The words are lifted from the 2D app by scripts/gen-details.mjs (details.generated.ts); the readings are worked out from a frame here and held to the 2D formulas' answers by
-// tests/action-details.test.ts (tests/fixtures/details-2d.json). Pure: nothing here draws.
+// tests/action-details.test.ts (tests/fixtures/details-baseline.json). Pure: nothing here draws.
 import { NODES, dMinOf } from '../../engine/hales/portal/topology.js';
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
-import { dopplerVel } from '../../scene/lenses/vel-normal.copied.js';
+import { dopplerVel } from '../../scene/lenses/vel-normal.js';
 import { fmt, plateletReading } from '../charts/fmt.ts';
 import { ABOUT_EDGE, EDGE_STATS, NODE_STATS, ORGAN_ABOUT, WORDS } from './details.generated.ts';
 import { EI, NI, clamp, fmtFlow, type Edge, type Env } from './read.ts';

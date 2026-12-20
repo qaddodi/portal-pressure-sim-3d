@@ -10,9 +10,9 @@
 import type { DeviceClass, Viewport } from '../layout/device.ts';
 import { topBarH, sheetFoot } from '../shell/room.ts';
 // @ts-ignore plain JS copied from the 2D app
-import { testsHalfPx, MIN_HALF } from '../tests/copied/stack-plan.copied.js';
+import { testsHalfPx, MIN_HALF } from '../tests/kit/stack-plan.js';
 // @ts-ignore plain JS copied from the 2D app
-import { isFlick, SHEET_FLICK_MIN, SHEET_FLICK_FAR, SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../tests/copied/ease.copied.js';
+import { isFlick, SHEET_FLICK_MIN, SHEET_FLICK_FAR, SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../tests/kit/ease.js';
 
 export type Detent = 'peek' | 'half' | 'full';
 

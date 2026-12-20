@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { footCredit, footClear } from '../src/ui/shell/credit-foot.ts';
 import { planLayout, type Need } from '../src/ui/layout/plan.ts';
-import { isSideways, layoutOf, margin } from '../src/ui/layout/rules2d.ts';
+import { isSideways, layoutOf, margin } from '../src/ui/layout/card-rules.ts';
 
 const box = (r: { x: number; y: number; w: number; h: number }) => ({ l: r.x, t: r.y, r: r.x + r.w, b: r.y + r.h });
 const SIDE = [

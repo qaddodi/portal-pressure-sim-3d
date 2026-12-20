@@ -14,14 +14,14 @@ import type { CelShared } from '../../materials/cel.ts';
 import type { Palette } from '../../palette.ts';
 import { NETWORK, NETWORK_BY_ID } from '../../vessels/network.ts';
 import { centrelineOf } from '../../vessels/centreline.ts';
-import { len3, UNITS_PER_SCENE } from '../../frame2d.ts';
+import { len3, UNITS_PER_SCENE } from '../../figure-frame.ts';
 import { STENT_SITES } from '../../../engine/hales/portal/topology.js';
-import { PROBE, SLACK, gateFrac, awayFromProbe, createProbeMind, fitPoseInto, probePoseInto, makeProbePose, makeProbeGeom, probeGeomInto, probeSwing, probeTurn, probeFade } from './copied/dop-probe.copied.js';
-import { easeMove } from '../../../ui/tests/copied/ease.copied.js';
-import { smooth01 } from '../../../ui/tests/copied/num.copied.js';
+import { PROBE, SLACK, gateFrac, awayFromProbe, createProbeMind, fitPoseInto, probePoseInto, makeProbePose, makeProbeGeom, probeGeomInto, probeSwing, probeTurn, probeFade } from './kit/dop-probe.js';
+import { easeMove } from '../../../ui/tests/kit/ease.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
+import { smooth01 } from '../../../ui/tests/kit/num.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
 import type { Ring } from '../tube-rings.ts';
 import { ProbePart, TubeBuf, linePart, lookOf, type PartColour, type PartStyle } from './parts.ts';
-import { DEVICE_TOKENS, type DeviceTokens } from '../../procedures/copied/device-tokens.copied.ts';
+import { DEVICE_TOKENS, type DeviceTokens } from '../../procedures/kit/device-tokens.ts';
 import type { LookId } from '../../palette.ts';
 import { LOOKS } from '../../../looks/looks.ts';
 import { DOP_BODY_PX, DOP_INK, DOP_RIM_PX, mixHex } from '../edges.ts';

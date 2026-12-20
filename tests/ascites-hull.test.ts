@@ -2,11 +2,11 @@
 // so any turn showed flat sides. The hull's wall vertices all lie on MID and its depth grows with aW. Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ABDOMEN_OUTLINES } from '../src/scene/disease/copied/anatomy-b4.ts';
-import { fluidLevel } from '../src/scene/disease/copied/fluid-step.js';
+import { ABDOMEN_OUTLINES } from '../src/scene/disease/kit/anatomy-b4.ts';
+import { fluidLevel } from '../src/scene/disease/kit/fluid-step.js';
 import { bulgeStep, outlinePolygon } from '../src/scene/disease/ascites.ts';
 import { HULL, HullLayout, fluidBase, hullHit, hullProfile, hullThickness } from '../src/scene/disease/ascites-hull.ts';
-import { x2d, y2d } from '../src/scene/frame2d.ts';
+import { x2d, y2d } from '../src/scene/figure-frame.ts';
 import { createHash } from 'node:crypto';
 import { steady, timeOf } from './timing.ts';
 

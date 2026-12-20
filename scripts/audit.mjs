@@ -46,7 +46,7 @@ if (!resolved.ok) { log(`audit: ${resolved.error}`); process.exit(2); }
 const scope = resolved.scope;
 
 const { HP_IDS } = await import('../src/decks/hp/index.ts');
-const { RW_IDS } = await import('../src/decks/rw/copied/index.ts');
+const { RW_IDS } = await import('../src/decks/rw/kit/index.ts');
 const plan = nodeTestPlan(scope, allTestFiles(), { hp: HP_IDS, rw: RW_IDS });
 const wantTests = plan.files.length > 0;
 

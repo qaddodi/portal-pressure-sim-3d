@@ -3,7 +3,7 @@
 // both up or neither. Where nothing is on screen to fade (the pane has no box) it swaps at once. Both fades are the Web Animations API, opacity only, on the box itself: the two are children of the
 // pane's view as in 2D (no wrapper of ours between the view and its .chart-box, so the 2D stylesheet's child rules reach it).
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { D_SMALL, EASE_IN, EASE_ARRIVE } from '../copied/ease.copied.js';
+import { D_SMALL, EASE_IN, EASE_ARRIVE } from '../kit/ease.js';
 
 const FADE_OUT = [{ opacity: 1 }, { opacity: 0 }], FADE_IN = [{ opacity: 0 }, { opacity: 1 }];
 

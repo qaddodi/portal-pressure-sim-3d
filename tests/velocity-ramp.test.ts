@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { VELOCITY_RAMP } from '../src/scene/lenses/velocity-ramp.ts';
-import { LENS_TOKENS } from '../src/scene/lenses/tokens.copied.ts';
+import { LENS_TOKENS } from '../src/scene/lenses/tokens.ts';
 import { RAW_LENSES } from '../src/scene/lenses/pressure-ramp.ts';
 import { legendFor, rampStops } from '../src/scene/lenses/legend.ts';
 import { samplerFor } from '../src/scene/lenses/model.ts';
@@ -90,8 +90,8 @@ test('the legend\'s stops are the ramp as drawn (no transform), the aria names i
 });
 
 test('nothing but the ramp module (and the copies that hold 2D\'s own) reads the 2D velocity ramp', () => {
-  const ALLOWED = new Set(['src/scene/lenses/tokens.copied.ts', 'src/scene/lenses/velocity-ramp.ts', 'src/scene/lenses/model.ts', 'src/scene/labels/names.copied.ts', 'src/parity/b3.ts',
-    'src/ui/charts/looks2d/theme-tokens.js']);
+  const ALLOWED = new Set(['src/scene/lenses/tokens.ts', 'src/scene/lenses/velocity-ramp.ts', 'src/scene/lenses/model.ts', 'src/scene/labels/names.ts', 'src/parity/b3.ts',
+    'src/ui/charts/kit/theme-tokens.js']);
   const bad: string[] = [];
   const walk = (dir: string) => { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(ts|tsx|js)$/.test(f) && !ALLOWED.has(p)) {
     const t = readFileSync(p, 'utf8');

@@ -13,8 +13,8 @@ import { route3d } from '../src/scene/procedures/route3d.ts';
 import { ROUTE_KINDS } from '../src/scene/procedures/route.ts';
 import { scopeWay, glueScopeWay, scopeZ, wayShift, SCOPE_SLIM } from '../src/scene/devices/probes/scope.ts';
 import { TUBE_MIN_BEND, TUBE_R, tubeLine, lineSceneSamples } from '../src/scene/devices/balloons/tamponade-path.ts';
-import { tubePath } from '../src/scene/procedures/copied/balloon-gas.js';
-import { UNITS_PER_SCENE, len3, x3, y3 } from '../src/scene/frame2d.ts';
+import { tubePath } from '../src/scene/procedures/kit/balloon-gas.js';
+import { UNITS_PER_SCENE, len3, x3, y3 } from '../src/scene/figure-frame.ts';
 
 const file = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
 setOrganData(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);

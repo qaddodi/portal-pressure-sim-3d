@@ -1,7 +1,7 @@
 // A reading's colour in a slide's words (cards/Line.tsx), kept free of the page so a node test can hold it for every deck.
 import { stationTone } from './rich.ts';
 import { seriesToken } from './series-tone.ts';
-import { tipsGoal, tileShown } from '../deck/from2d/table-marks.js';
+import { tipsGoal, tileShown } from '../deck/kit/table-marks.js';
 import { rateShown } from '../cards/ratings.ts';
 import { TOKEN_OF_RATE } from '../../engine/hales/portal/pressure-cuts.js';
 

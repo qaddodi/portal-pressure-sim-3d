@@ -8,7 +8,7 @@ import type { Rgba } from '../../charts/colour.ts';
 import { withAlpha } from '../../charts/colour.ts';
 import { fmt, fmtG } from '../../charts/fmt.ts';
 import { SAAG_PORTAL } from '../../../engine/hales/portal/ascites-cuts.js';
-import { SEV, GRADE, GRADE_TIP, IAP_MAX, iapSev, IAP_WORD, IAP_SAY, r1 } from '../copied/abdomen-slice.copied.js';
+import { SEV, GRADE, GRADE_TIP, IAP_MAX, iapSev, IAP_WORD, IAP_SAY, r1 } from '../kit/abdomen-slice.js';
 import type { M } from '../frame.ts';
 import { ALBUMIN_PER_L, DIURETICS_PANE, LVP_OVER_L, PER_L_TEXT, litres1, lvpAlbuminText } from '../../../decks/lvp-albumin.ts';
 

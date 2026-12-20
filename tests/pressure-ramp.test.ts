@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PRESSURE_RAMP, pressureRampText } from '../src/scene/lenses/pressure-ramp.ts';
-import { LENS_TOKENS } from '../src/scene/lenses/tokens.copied.ts';
+import { LENS_TOKENS } from '../src/scene/lenses/tokens.ts';
 import { type Rgb, hexToRgb01, sampler, toOklab } from '../src/scene/lenses/oklab.ts';
 import { celTubeBase, isDarkLook } from '../src/scene/vessels/cel-ink.ts';
 import { LOOKS } from '../src/looks/looks.ts';

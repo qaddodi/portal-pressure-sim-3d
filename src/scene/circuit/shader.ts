@@ -3,7 +3,7 @@
 // along the course (pk). The morph is the 2D app's flow peel (peel.ts) on each vertex's own rank; the tube is rebuilt round the morphed centre, so it never thins or
 // folds as it turns from one plane to the other. The vessels the plain peel cannot carry (those that reverse, those with a pinned end) add their track (morph.ts).
 // At circT 0 nothing here runs: the body is drawn exactly as it was. At circT 1 the vertex is exactly the map course's.
-import { PEEL_DL } from './data.copied.ts';
+import { PEEL_DL } from './data.ts';
 import { MAP_K } from './map.ts';
 import { PEEL_SPAN } from './peel.ts';
 

@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SOURCE_IDS, loadSource } from '../src/decks/source.ts';
-import { headKeys, shownBy, tileKeys } from '../src/ui/deck/from2d/card-tiles.js';
+import { headKeys, shownBy, tileKeys } from '../src/ui/deck/kit/card-tiles.js';
 import { spansOf, AT_FP } from '../src/ui/charts/profile/layout.generated.js';
 
 type Slide = { id: string; tool?: { kind?: string; spans?: string[] }; tiles?: string[]; data?: unknown };
@@ -64,7 +64,7 @@ import { traceFrame } from '../src/ui/charts/trace/frame.ts';
 import { chainFor } from '../src/ui/charts/trace/data.ts';
 import { f1 } from '../src/ui/charts/trace/model.ts';
 import { ctxOf } from './charts-helpers.ts';
-import { minusFixed } from '../src/ui/charts/looks2d/num.js';
+import { minusFixed } from '../src/ui/charts/kit/num.js';
 import { copiedDecks, resultsOf, stateOfSlides } from './helpers-deck-chain.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 
@@ -102,7 +102,7 @@ import { allCopiedDecks } from '../src/ui/charts/baked/make.ts';
 import { bakedById, trustBaked } from '../src/ui/charts/baked/store.ts';
 import { curveKey, goalOf } from '../src/ui/charts/curve/data.ts';
 import { curveFrame } from '../src/ui/charts/curve/frame.ts';
-import { caseCallouts } from '../src/ui/deck/from2d/card-tiles.js';
+import { caseCallouts } from '../src/ui/deck/kit/card-tiles.js';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 import { judge } from './charts-helpers.ts';
 import { ensureChartsBaked } from './baked-decks.ts';

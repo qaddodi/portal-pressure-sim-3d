@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { captureState, stateLink, readStateLink, cleanExtras, baseOf } from '../src/ui/debug/packet/state.ts';
-import { buildPacket, packetText, parsePacket } from '../src/ui/debug/core/packet.copied.js';
-import { isChord, longPress } from '../src/ui/debug/core/press.copied.js';
+import { buildPacket, packetText, parsePacket } from '../src/ui/debug/core/packet.js';
+import { isChord, longPress } from '../src/ui/debug/core/press.js';
 import { app } from './debug-helpers.ts';
 
 const BASE = 'https://qaddodi.github.io/portal-pressure-sim-3d/preview/';

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { ALL_TALKS } from './core-walk.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { PICTURES, printsOf, namesItself } from '../src/ui/cards/picture-prints.ts';
-import { headKeys } from '../src/ui/deck/from2d/card-tiles.js';
+import { headKeys } from '../src/ui/deck/kit/card-tiles.js';
 import { headClass, headKind } from '../src/ui/cards/head-class.ts';
 
 type S = { id: string; tool?: { kind?: string; range?: string } & Record<string, unknown>; title?: string };

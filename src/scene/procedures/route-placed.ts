@@ -10,9 +10,9 @@ import { firstPieceOf } from '../anatomy/whole-pieces.ts';
 import { centrelineOf } from '../vessels/centreline.ts';
 import { REST, coursesOf } from '../vessels/shape.ts';
 import { smoothJoinsOn } from '../vessels/join-mode.ts';
-import { UNITS_PER_SCENE as U, x2d, x3, y2d, y3 } from '../frame2d.ts';
-import { legSubs, pieceAt, procSpecs } from './copied/proc-routes.js';
-import { expandPieces } from './copied/part-names.js';
+import { UNITS_PER_SCENE as U, x2d, x3, y2d, y3 } from '../figure-frame.ts';
+import { legSubs, pieceAt, procSpecs } from './kit/proc-routes.js';
+import { expandPieces } from './kit/part-names.js';
 import type { Route, RoutePart, P2 } from './route.ts';
 import { clamp } from '../../shared/num.ts';
 

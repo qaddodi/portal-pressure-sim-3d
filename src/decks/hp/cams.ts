@@ -1,9 +1,9 @@
 // A 2D slide's camera name, as a 3D shot. The 2D app frames a REGION of its anatomy plate (decks.js REGIONS: a box in plate units), a raw box, or the
 // whole plate ('fit'); the Lobule and Sinusoid views have their own names. The 3D figure is the same plate given depth in one shared frame
-// (scene/frame2d.ts; docs/b3-vessels-blood-lenses.md), so the shot is the box's middle and half extents in that frame,
+// (scene/figure-frame.ts; docs/b3-vessels-blood-lenses.md), so the shot is the box's middle and half extents in that frame,
 // seen face-on, and the scene's room solver pulls back until it fits the room the cards leave. Nothing here is a drawing.
 import { Vector3 } from 'three';
-import { UNITS_PER_SCENE, x3, y2d as yTo2d, y3 } from '../../scene/frame2d.ts';
+import { UNITS_PER_SCENE, x3, y2d as yTo2d, y3 } from '../../scene/figure-frame.ts';
 import type { Shot } from '../../scene/camera/shots.ts';
 import { STATIONS } from '../../scene/labels/stations.ts';
 import { lobuleShot, sinusoidShot, LOBULE_CAMS, type LobuleCam } from '../../scene/lobule/shots.ts';
@@ -24,7 +24,7 @@ export const PLATE: Box = [300, 0, 1120, 920];
 /** What a slide with no `cam` frames: the 2D presenter's default region (presenter-proc.js camBox). */
 export const DEFAULT_CAM = 'route';
 
-/** Plate units to the scene's X and Y (the one map: scene/frame2d.ts). */
+/** Plate units to the scene's X and Y (the one map: scene/figure-frame.ts). */
 const SCALE = UNITS_PER_SCENE;
 export const sceneX = x3;
 export const sceneY = y3;

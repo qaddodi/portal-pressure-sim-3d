@@ -12,7 +12,7 @@ import { useBlocker } from '../OwnerNote.tsx';
 import { Button } from '../../surface/Button.tsx';
 import { Icon } from '../../shell/icons.tsx';
 import { useScope } from './scope-state.ts';
-import { ENDO_WORDS as W } from '../copied/endo-words.copied.js';
+import { ENDO_WORDS as W } from '../kit/endo-words.js';
 import { E, tk, reads, playEus, resetEus, useEus } from './eus-run.ts';
 import { EUS, TECHNIQUE, word, monitorHeight, captionSegs, type Reads } from './eus-words.ts';
 import { eusSource, eusWords, M } from './eus-source.ts';

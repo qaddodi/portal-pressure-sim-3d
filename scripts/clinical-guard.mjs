@@ -27,7 +27,7 @@ export const INVENTORY = join(ROOT, 'tests', 'clinical-figures-inventory.json');
 
 /** Where the app's clinical words live: the number ratchet counts these files only. */
 const isWordSurface = (r) => WORD_SURFACES.some((s) => r === s || (s.endsWith('/') && r.startsWith(s)));
-export const WORD_SURFACES = ['src/decks/', 'src/ui/histories/courses.ts', 'src/ui/shell/about.copied.ts', 'src/ui/deck/handout.ts'];
+export const WORD_SURFACES = ['src/decks/', 'src/ui/histories/courses.ts', 'src/ui/shell/about.ts', 'src/ui/deck/handout.ts'];
 /** Files that are not words or not ours to edit: the engine's pinned copy, generated and baked files, the table itself. */
 const SKIP = (rel) => rel.startsWith('src/engine/hales/') || rel.startsWith('src/clinical/') || /\.(generated|baked)\.|\/baked\//.test(rel) || /\.(png|jpg|svg|woff2?|bin|glb|json)$/.test(rel);
 

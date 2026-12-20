@@ -11,9 +11,9 @@ import {
 } from '../src/scene/disease/ascites.ts';
 import { HULL_FS, HULL_VS } from '../src/scene/disease/ascites-hull-glsl.ts';
 import { polyOf } from '../src/scene/disease/ascites-pool.ts';
-import { ABDOMEN_OUTLINES } from '../src/scene/disease/copied/anatomy-b4.ts';
+import { ABDOMEN_OUTLINES } from '../src/scene/disease/kit/anatomy-b4.ts';
 import { DEFAULTS } from '../src/state/settings.ts';
-import { x2d, y2d } from '../src/scene/frame2d.ts';
+import { x2d, y2d } from '../src/scene/figure-frame.ts';
 
 type Geo = { getAttribute(n: string): { array: Float32Array } };
 const attrs = (a: AscitesLayer) => { const g = (a.group.children[0] as unknown as { geometry: Geo }).geometry; return { pos: g.getAttribute('position').array, aD: g.getAttribute('aD').array, aW: g.getAttribute('aW').array }; };

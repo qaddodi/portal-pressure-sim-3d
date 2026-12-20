@@ -64,9 +64,6 @@
 .lv-sep { fill: var(--lv-sep); fill-opacity: .25; }
 .lv-nod { fill: var(--lv-nod); fill-opacity: .216; }
 :root[data-theme="dark"] .lv-sep { fill-opacity: .21; } :root[data-theme="dark"] .lv-nod { fill-opacity: .2025; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="soft"]) .lv-sep { fill-opacity: .21; } :root:not([data-theme="light"]):not([data-theme="soft"]) .lv-nod { fill-opacity: .2025; }
-}
 .flank { fill: none; stroke: var(--organ-body-line); stroke-width: 1.4; stroke-opacity: .8; stroke-linecap: round; }
 .thrombus-edge { fill: none; stroke: var(--thrombus-edge); stroke-opacity: .5; stroke-width: .6; stroke-linecap: round; stroke-linejoin: round; }
 #organs, #ascites, #overlays, #guides, #focus { pointer-events: none; }   /* drawn on the GPU with the vessels (stage.js marksBuild) */

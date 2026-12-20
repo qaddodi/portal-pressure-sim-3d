@@ -1,4 +1,4 @@
-// What a data-card tile may say about its number (owner, 27 Nov 2026, rulings C1 and C2 on the external review of capture 3531bdfa). The 2D tables (ui/deck/from2d/table-marks.js, kept
+// What a data-card tile may say about its number (owner, 27 Nov 2026, rulings C1 and C2 on the external review of capture 3531bdfa). The 2D tables (ui/deck/kit/table-marks.js, kept
 // character for character) rate every reading with a word; three of those ratings have no guideline behind them, and one is stated for a single use of the drug:
 //   - the portal vein, wedged and sinusoidal pressures are absolute pressures no guideline grades, so their words are the plain "Normal", "High" and "Very high", never "Severe" (C1). They keep
 //     their BAR (owner, 27 Nov, later the same day: "tiles should always have the normal values in the bars, or what is the point of the bars"): the model's reference bands, the same
@@ -10,7 +10,7 @@
 //   - the HVPG response is a fall of ≥10% or an HVPG ≤12 mmHg before any bleed (fact nsbb.response), and ≥20% or ≤12 mmHg after one (fact nsbb.response.after-bleed; owner, 11 Dec 2026,
 //     two rules); the slide names its use (`hvpgRule`, decks/overlay/controls.ts).
 // Every place that reads a tile's rating (the tile, its bar, the colour of a number in the words) asks here, never the 2D table directly, so the rule is one rule.
-import { rateOf as rateOf2d, rateShown as rateShown2d, tileOf, tileShown, RAW, SCALE as SCALE2d } from '../deck/from2d/table-marks.js';
+import { rateOf as rateOf2d, rateShown as rateShown2d, tileOf, tileShown, RAW, SCALE as SCALE2d } from '../deck/kit/table-marks.js';
 import { lsmContext } from '../cuts.ts';
 import { factText, factValue } from '../../clinical/facts.ts';
 

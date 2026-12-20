@@ -80,7 +80,7 @@ test('the freed room is the camera\'s: the plan without the graph card frames a 
   try {
     const { planLayout } = await server.ssrLoadModule('/src/ui/layout/plan.ts');
     const rows: string[] = [];
-    const { layoutOf } = await server.ssrLoadModule('/src/ui/layout/rules2d.ts');
+    const { layoutOf } = await server.ssrLoadModule('/src/ui/layout/card-rules.ts');
     for (const size of [...SIZES, { name: 'ipad upright', w: 820, h: 1180 }, { name: 'small iphone', w: 375, h: 667 }]) {
       const vp = { w: size.w, h: size.h, safe: { top: 0, right: 0, bottom: 0, left: 0 } };
       const words = { id: 'teach', slot: 'words', h: 260 }, data = { id: 'ladder', slot: 'data', h: 320, want: 320 };

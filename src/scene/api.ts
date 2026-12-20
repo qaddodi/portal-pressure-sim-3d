@@ -13,7 +13,7 @@ import type { Shot, ShotName } from './camera/shots.ts';
 import type { CatheterState } from './catheter.ts';
 import type { CommDraw } from './procedures/bridge.ts';
 import type { PlayOptions, DriveOptions } from './procedures/layer.ts';
-import type { CATH_END } from './procedures/copied/cath-arrival.js';
+import type { CATH_END } from './procedures/kit/cath-arrival.js';
 import { create } from 'zustand';
 import { engine } from '../engine/boot.ts';
 import type { LensId } from './lenses/model.ts';
@@ -26,7 +26,7 @@ import { lobuleShot, type LobuleCam, type LobuleLayers } from './lobule/index.ts
 import type { UnitId } from './lobule/geometry.ts';
 import { circuitShot, circuitBoxShot } from './circuit/shots.ts';
 import type { ResKey } from './circuit/res-model.ts';
-import { TURN_MS } from './circuit/data.copied.ts';
+import { TURN_MS } from './circuit/data.ts';
 import { useCircuitTurn, entryUpright } from './circuit/pref.ts';
 import { useLens, setLensId } from './lenses/store.ts';
 import { useBlood } from './blood/options.ts';

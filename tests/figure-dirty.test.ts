@@ -113,7 +113,7 @@ test('the R3F bridge draws only on a figure frame; the rail, dock and card zoom 
 
 // The rule that keeps "dom" honest: a file that asks for page-only frames must not touch the scene. If it moved the figure, its frames would not be drawn and the picture would go stale.
 /** Modules under src/scene that move nothing: a table of names with no imports (the procedures' button labels). */
-const PURE_SCENE = ['scene/procedures/copied/procedure-names.js'];
+const PURE_SCENE = ['scene/procedures/kit/procedure-names.js'];
 /**
  * The four word layers over the figure (10 Dec audit 2.2.1): they READ the scene every frame (project a point, ask whether the camera moves) and write only page elements, so their
  * frames are page-only. Their one write into the 3D (the sinusoid's end arrows) asks the figure for its own frame, pinned below. A new file joins only with the same proof.

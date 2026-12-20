@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import type { CopiedDeck, CopiedSlide } from '../src/decks/hp/types.ts';
 import { figurePlan, expandIds, termsInLine, EMPTY_PLAN } from '../src/ui/deck/figure-plan.ts';
@@ -13,7 +13,7 @@ import { anchorPoint, placeCards, toneOf } from '../src/scene/labels/figure-card
 import { STATIONS, TERM_STATIONS, stationsOfTerms } from '../src/scene/labels/stations.ts';
 import { ORGAN_STYLE } from '../src/scene/organs/layer.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
-import { TARGETS_FIG, SETS_FIG, SITE_NODE_2D, SITE_DEF_2D } from '../src/scene/labels/figure2d.copied.ts';
+import { TARGETS_FIG, SETS_FIG, SITE_NODE_2D, SITE_DEF_2D } from '../src/scene/labels/figure-targets.ts';
 import { missingStations, missingTerms } from '../src/decks/hp/hooks.ts';
 import { loadSource } from '../src/decks/source.ts';
 

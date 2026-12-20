@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { createClock } from '../src/clock/frame.ts';
 import { createCardZoom, zoomPlan, zoomMargin, zoomsOn } from '../src/ui/cards/card-zoom.ts';
 import { centredBox, pzhOf } from '../src/ui/layout/plan.ts';
-import { layoutOf, isSideways } from '../src/ui/layout/rules2d.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { layoutOf, isSideways } from '../src/ui/layout/card-rules.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import type { CopiedDeck } from '../src/decks/rw/types.ts';
 import { loadSource } from '../src/decks/source.ts';
 

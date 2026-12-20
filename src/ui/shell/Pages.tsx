@@ -2,7 +2,7 @@
 // from openAbout() and openPrivacy() and drawn here node for node. References is About scrolled to its list (2D: openAbout('refs')). Where the dialog stands, how it comes and goes
 // and how it closes are the dialog shell's (surface/Dialog.tsx; the 2D .modal-back is not used); its leave is leaveMs('dialog') on the motion scale (surface/motion.ts).
 import { useState } from 'react';
-import { ABOUT, PRIVACY, type Page } from './about.copied.ts';
+import { ABOUT, PRIVACY, type Page } from './about.ts';
 import { draw } from './draw.ts';
 import { useShell } from './store.ts';
 import { registerFeature } from './features.ts';

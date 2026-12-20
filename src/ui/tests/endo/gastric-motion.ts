@@ -1,8 +1,8 @@
 // How the retroflexed stomach's picture moves between states (gastric-shader.ts draws it): the varix's size follows the model, a new Sarin type grows in as the old one sinks, the red spots,
 // the glue's cast and the blood on the wall ease in and out, all on the display clock (dt in ms), so a paused model still finishes an ease. A glued varix keeps the size it had: the cast hardens it,
 // it does not empty (the model reads it obliterated, its diameter gone). A varix closed another way (BRTO) has no cast and follows the model's size. Pure: nothing is drawn here.
-import { endoGrow } from '../copied/endo-size.copied.js';
-import { SIZE_TAU_MS, glide } from '../copied/endo-motion.copied.js';
+import { endoGrow } from '../kit/endo-size.js';
+import { SIZE_TAU_MS, glide } from '../kit/endo-motion.js';
 import { GASTRIC_LAYOUT, SARIN_TYPES, type SarinType } from './gastric-layout.ts';
 
 /** What the model says, for the stomach. */

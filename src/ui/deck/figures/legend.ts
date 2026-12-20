@@ -2,7 +2,7 @@
 // a short title (what is drawn, and what the colour counts), then one sentence that says how the picture is drawn, what the colours are and which structures carry a name. Pure: every word
 // is the app's own (the view and lens of the block's slide, the lens key's words, the names the figure carries); nothing is a clinical claim.
 import type { KeyModel } from '../../../scene/labels/key.ts';
-import { LENS_TOKENS } from '../../../scene/lenses/tokens.copied.ts';
+import { LENS_TOKENS } from '../../../scene/lenses/tokens.ts';
 import { LOBULE_PALETTES } from '../../../scene/lobule/tones.ts';
 import type { ArteryShown } from './group.ts';
 import { CAUSES } from '../../../decks/names.ts';

@@ -1,11 +1,11 @@
 // The 2D figure's coiling collaterals and their braids, as stage-paths.js wiggle / braid / blendFrom and stage-frame.js strandAt draw them (literal ports; the
 // tests compare them with the 2D source when PPS_2D_REPO is set). A collateral coils as it opens (stage-tubes.js: amplitude 1.5 + 3.5 of its opening once
 // past a quarter), the varices' strands fan out as far as their varix is big, and the strands leave and rejoin their trunk (anatomy.js STRANDS).
-import { STRANDS_2D, STRAND_FROM_2D, STRAND_HOLD_2D, STRAND_SOFT_2D, STRAIGHT_COLL_2D, WIG_CAP_2D } from './coil.copied.ts';
+import { STRANDS_2D, STRAND_FROM_2D, STRAND_HOLD_2D, STRAND_SOFT_2D, STRAIGHT_COLL_2D, WIG_CAP_2D } from './coil-table.ts';
 import { EDGE_PATH_2D as TODAY_PATH_2D } from '../anatomy/source.ts';
 import { PLACED_Z } from '../anatomy/placed-network.ts';
 import { aroundEso, onEso, ESO_VARIX_GAP } from '../anatomy/eso-wall.ts';
-import { UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../frame2d.ts';
+import { UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../figure-frame.ts';
 import { clamp } from '../../shared/num.ts';
 
 export type P2 = [number, number];

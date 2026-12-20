@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CAUSES, LIVER_ZONES, ABBREVIATIONS, causeOfName } from '../src/decks/names.ts';
 import { ZONES as PROFILE_ZONES, ZONE_SECOND } from '../src/ui/charts/profile/layout.generated.js';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import { causeNames, defineFirst, leaves, wordRe } from './names-rules.mjs';

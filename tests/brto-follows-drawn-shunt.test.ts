@@ -10,7 +10,7 @@ import { reportShape, liveMain, liveWidest, liveCourses } from '../src/scene/ves
 import { route3d } from '../src/scene/procedures/route3d.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { geoNow, glueVarix, coilLine } from '../src/scene/devices/glue-cast.ts';
-import { UNITS_PER_SCENE as U, x3, y3 } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE as U, x3, y3 } from '../src/scene/figure-frame.ts';
 
 setSmoothJoins(true);
 /** The nearest distance from `p` to the polyline `pts` (scene units). */

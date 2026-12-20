@@ -7,7 +7,7 @@ import { collagenTau } from '../../src/scene/lobule/collagen-tau.ts';
 import { front, septaStrength } from '../../src/scene/lobule/growth.ts';
 import { cvGeom } from '../../src/scene/lobule/cv-band.ts';
 import { lookColours } from '../../src/scene/lobule/lz-colours.ts';
-import { useTokens } from '../../src/scene/lobule/from2d/lobule-paint.generated.js';
+import { useTokens } from '../../src/scene/lobule/kit/lobule-paint.generated.js';
 import { DISC_R } from '../../src/scene/lobule/widths.ts';
 
 const smooth = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

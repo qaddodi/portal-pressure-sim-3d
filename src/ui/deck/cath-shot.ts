@@ -5,7 +5,7 @@ import { Vector3 } from 'three';
 import { route3d } from '../../scene/procedures/route3d.ts';
 import { OSTIUM_U } from '../../scene/procedures/ostium.ts';
 import { smoothJoinsOn } from '../../scene/vessels/join-mode.ts';
-import { UNITS_PER_SCENE } from '../../scene/frame2d.ts';
+import { UNITS_PER_SCENE } from '../../scene/figure-frame.ts';
 import type { Shot } from '../../scene/camera/shots.ts';
 import { lensDistance, viewAxes, viewOffsetOf } from '../../scene/camera/shots.ts';
 

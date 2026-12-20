@@ -8,7 +8,7 @@ import { Vector3 } from 'three';
 import { organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { EndoScope, workD, scopeWay, wayReady } from '../src/scene/devices/probes/scope.ts';
-import { y3 } from '../src/scene/frame2d.ts';
+import { y3 } from '../src/scene/figure-frame.ts';
 
 test('the pan\'s focus on the Stomach site is one fixed point, inside the stomach\'s reach, the same however far the scope has got', async () => {
   const file = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));

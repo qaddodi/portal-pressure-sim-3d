@@ -11,7 +11,7 @@ import { type ArtData, esoAttributes, patchedShaders, wrapMain } from '../src/sc
 import { ART_CLASSES, type Art, type Ctx2D, type Tones, paintArt, styleOf } from '../src/scene/organs/organ-art-paint.ts';
 import { PALETTES } from '../src/scene/palette.ts';
 import { rgbOf } from '../src/scene/organs/organ-look.ts';
-import { x2d, x3, y2d, y3 } from '../src/scene/frame2d.ts';
+import { x2d, x3, y2d, y3 } from '../src/scene/figure-frame.ts';
 import { planeMap, unmapX, unmapY } from '../src/scene/organs/placed-map.ts';
 
 const art = JSON.parse(readFileSync(new URL('../public/anatomy/organ-art.json', import.meta.url), 'utf8')) as ArtData;

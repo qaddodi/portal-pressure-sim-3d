@@ -1,7 +1,7 @@
 // The audit's low-contrast words on the iPhone (build fd67073f, Soft look): "Splenic vein" 4.03:1 (a linked term inked 80% of its tone, the violet #7D5CDB) and "Sinusoidal" 4.26:1
 // (the level kicker, inked as the raw level colour). Both inks are the colour drawn toward the text colour; this pins the share so each reaches 4.5:1 on the page's own background in every look.
-import { merged2d } from './merged-2d.ts';
-import { tokensOfLook } from '../src/ui/charts/looks2d/theme-tokens.js';
+import { merged2d } from './merged-css.ts';
+import { tokensOfLook } from '../src/ui/charts/kit/theme-tokens.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -29,7 +29,7 @@ test('a linked term (Splenic vein) reads 4.5:1 on every look', () => {
 
 test('the level kicker (Sinusoidal) reads 4.5:1 on every look, every level but the far ends', () => {
   // (the share is the look's own token now, --site-k in theme-tokens.js: Light 66 %, Soft 55 %; the kicker's rule reads it as --site-ink, 16 Dec review)
-  assert.match(readFileSync('src/ui/css3d-over-2d.css', 'utf8'), /\.pz-kick \{[^}]*color: var\(--site-ink\)/);
+  assert.match(readFileSync('src/ui/base-overrides.css', 'utf8'), /\.pz-kick \{[^}]*color: var\(--site-ink\)/);
   for (const [name, bg, tx, pk, sy] of LOOKS) {
     const p = parseInt(String(tokensOfLook(name)['site-k']), 10) / 100;
     for (const v of [1, 0.8, 0.6, 0.4]) assert.ok(ratio(mix(mix(hex(pk), hex(sy), v), hex(tx), p), hex(bg)) >= 4.5, `${name} ${v}`);
@@ -37,7 +37,7 @@ test('the level kicker (Sinusoidal) reads 4.5:1 on every look, every level but t
 });
 
 // ── every colour a linked term can take, on the cards of every look (27 Nov: "superior mesenteric veins" 4.05:1 on Light; the 66% share was pinned for one violet only) ──
-import { TARGETS_FIG } from '../src/scene/labels/figure2d.copied.ts';
+import { TARGETS_FIG } from '../src/scene/labels/figure-targets.ts';
 import { toneVar, toneInk } from '../src/ui/text/rich.ts';
 
 const TOKENS = readFileSync(new URL('../src/ui/styles/tokens.css', import.meta.url), 'utf8');

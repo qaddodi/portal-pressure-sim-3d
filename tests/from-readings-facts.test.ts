@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { installFakeDom, type FakeEl } from './fr-fake-dom.ts';
 
 const root = installFakeDom();
-const { setPopoverHost } = await import('../src/ui/readings/dom2d.ts');
-const fr = await import('../src/ui/readings/copied/from-readings.copied.js');
+const { setPopoverHost } = await import('../src/ui/readings/readings-dom.ts');
+const fr = await import('../src/ui/readings/kit/from-readings.js');
 const engine = await import('../src/engine/hales/portal/inverse.js');
 const { FACTS, FACT_NOTE, AFTER_OF: PAIR_KEYS, afterKey, factsSummary, normalise, rank, pointsOf, startPoints } = engine;
 const READINGS = engine.READINGS as Record<string, { needs?: string }>;
@@ -23,7 +23,7 @@ const { LIBRARY } = await import('../src/engine/hales/portal/inverse-library.js'
 const { stepsOf } = await import('../src/engine/hales/portal/inverse-families.js');
 const AFTER: Record<string, string> = Object.fromEntries(PAIR_KEYS.map((k: string) => [k, afterKey(k)]));
 const summaryOf = (raw: Record<string, unknown>) => factsSummary(normalise(raw).facts);
-const { saveYours, readYours, removeYours } = await import('../src/ui/readings/copied/yours-store.copied.js');
+const { saveYours, readYours, removeYours } = await import('../src/ui/readings/kit/yours-store.js');
 
 const host = root as FakeEl;
 const opened: { f: string; p: unknown; readings: unknown; steps: unknown }[] = [];

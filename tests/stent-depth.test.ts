@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { CelScene } from '../src/scene/scene.ts';
 import { indexOf } from '../src/engine/vessel-data.ts';
 import { stentDepthPush, STENT_DEPTH_PUSH } from '../src/scene/devices/stent/stent-device.ts';
-import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE } from '../src/scene/figure-frame.ts';
 
 test('every part of the TIPS and DIPS stent is depth tested, writes no depth, and carries the depth push in its shaders', () => {
   const s = new CelScene();

@@ -139,7 +139,7 @@ function usePublishedLayout(app: React.RefObject<HTMLDivElement | null>, thumb: 
     const el = app.current;
     if (!el || vp.w <= 0) return;
     for (const [k, v] of Object.entries(layoutVars(vp, layoutClass(thumb)))) el.style.setProperty(k, v);
-    // the room a docked action card takes above the dock (23 Nov, Mohammad: the note covered the card's rows): the note, the zoom pill and the figure's names stand above it (shell.css .sh-toast, css3d-over-2d.css), by a transform that glides, never by `bottom`
+    // a docked action card's room above the dock (23 Nov: the note covered its rows): the note, zoom pill and names stand above it by a gliding transform, never `bottom` (base-overrides.css)
     // the case bar's lift over the play bar's row (case/room.ts): the sums above include it; the zoom pill and the view pill ride up by it with a transform that glides (case.css)
     // (these follow CONTENT: each is written on the zoom pill, the note, the view pill and the case's own line that read it, never on <html>, where it would restyle the whole page: foot-note.ts)
     publishReaderVar('--card-occ', `${Math.round(cardH)}px`);

@@ -23,7 +23,6 @@
    frost is pale and their third ink already dark, so they keep it. Declared at the root, where the look's inks are, and worn by every glass box and the slide pill's face (its words sit on that face); nothing else changes, and the reduced-transparency solid card keeps it too (a deeper ink only gains). */
 :root { --glass-ink-3: var(--text-3); }
 :root[data-theme="dark"] { --glass-ink-3: color-mix(in srgb, var(--text-3) 80%, var(--text)); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="soft"]) { --glass-ink-3: color-mix(in srgb, var(--text-3) 80%, var(--text)); } }
 :where([data-glass]), .dk-bar { --text-3: var(--glass-ink-3); }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

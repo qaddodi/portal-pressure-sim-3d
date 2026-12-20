@@ -17,7 +17,7 @@ import { rawPrograms } from '../src/debug/gl-registry.ts';
 import { COURSES } from '../src/scene/circuit/course.ts';
 import { CIRC_SKIN_REACH, CircuitSkinSet, circuitFallbacks, circuitOldJoins, circuitFarGrowers, circuitRadius, circuitReach, circuitTube, findCircuitJunctions, turnMatrix, type CircuitSkinDeps } from '../src/scene/circuit/skins.ts';
 import { MAP_CENTRE, MAP_K, mapToScene, turnScenePt } from '../src/scene/circuit/map.ts';
-import { NODE_CIRCUIT } from '../src/scene/circuit/data.copied.ts';
+import { NODE_CIRCUIT } from '../src/scene/circuit/data.ts';
 import { foldedTriangles } from '../src/scene/vessels/skin/mesh.ts';
 import { weldOf } from '../src/scene/vessels/skin/plain.ts';
 import { armPresenceAt } from '../src/scene/vessels/skin/arm-twins.ts';

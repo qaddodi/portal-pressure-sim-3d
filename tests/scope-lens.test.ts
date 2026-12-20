@@ -10,9 +10,9 @@ import { stopsOf, viewAt } from '../src/ui/deck/presenter-machine.ts';
 import { wantOf } from '../src/ui/scope/scope-want.ts';
 import { stepGate, newGate, GONE_MS } from '../src/ui/scope/scope-gate.ts';
 import { captionOf } from '../src/ui/scope/scope-caption.ts';
-import { RING, BADGE_R, badgeAt, scopeLensFor, scopeGrows, placeLens, lensFits, lensCentre, coneLines, ringHit } from '../src/scene/disease/copied/scope-lens-rule.js';
+import { RING, BADGE_R, badgeAt, scopeLensFor, scopeGrows, placeLens, lensFits, lensCentre, coneLines, ringHit } from '../src/scene/disease/kit/scope-lens-rule.js';
 import { ScopeRing, RING_VS, RING_FS, RING_REST, type ScopeRingScreen } from '../src/scene/disease/scope-ring.ts';
-import { UNITS_PER_SCENE as U, x3, y3 } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE as U, x3, y3 } from '../src/scene/figure-frame.ts';
 import type { Deck } from '../src/decks/schema.ts';
 
 const ids = UI.decks.map((d) => d.id);
@@ -276,7 +276,7 @@ test('the ruler across the varices stands clear of the ring and its badge, above
 // Capture 52ef8e63: the ring stood up the esophagus and the "Bleeding varix" words at the tear. While a varix bleeds the ring stands on the tear (eased, never a jump), and goes back after.
 test('the ring stands on the tear while a varix bleeds and eases there and back', async () => {
   const { tearPoint } = await import('../src/scene/disease/tear.ts');
-  const { RING } = await import('../src/scene/disease/copied/scope-lens-rule.js');
+  const { RING } = await import('../src/scene/disease/kit/scope-lens-rule.js');
   const r = new ScopeRing();
   r.set(true, false); r.step(1, true);
   assert.deepEqual([...r.centre()], [RING_REST.x, RING_REST.y]);

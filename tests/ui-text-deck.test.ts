@@ -18,12 +18,6 @@ test('the deck is valid and every field the cards need is there', () => {
   assert.deepEqual(HVPG_DECK.slides.map((x) => x.id), ['route', 'free', 'wedge', 'wedge-sinusoid', 'hvpg', 'hvpg-paper', 'where', 'presin', 'eus', 'eus-ladder', 'how-ppg', 'ppg', 'heart', 'bc', 'plane', 'summary'], 'all 13 slides of the 2D deck, two of the gradients talk (2 Dec 2026) and the Garcia-Tsao paper slide (11 Dec), in its order but for the PPG slide, which plays after the two EUS slides (27 Nov)');
 });
 
-test('the deck file names the 2D commit it was copied from', async () => {
-  const header = readFileSync('src/decks/hp/data/hvpg.copied.ts', 'utf8').split('\n')[0];
-  assert.match(header, / at [0-9a-f]{10}\./, 'the generated file names the 2D commit it was copied at');
-  
-});
-
 test('clinical wording: Baveno VIII only, never VII; cut-offs as the engine states them', () => {
   const all = JSON.stringify(HVPG_DECK);
   assert.ok(!/Baveno VII(?!I)/.test(all) && !/Baveno 7/.test(all), 'Baveno VII appears');

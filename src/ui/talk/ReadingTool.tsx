@@ -10,7 +10,7 @@ import { Monitor, type MonSource } from '../tests/ir/Monitor.tsx';
 import { ChartEnv } from '../charts/Chart.tsx';
 import { monitorFrame, type MonitorState } from '../tests/ir/monitor.ts';
 import { readingPlan, readingAt, readingMoving, type Script } from './reading-plan.ts';
-import { newWave, syncWave } from '../tests/copied/hvpg-clock.copied.js';
+import { newWave, syncWave } from '../tests/kit/hvpg-clock.js';
 
 type Rec = Record<string, unknown>;
 /** A procedure time past every script's end, ms (a clock is held at its end: reading-scripts clockOf). */

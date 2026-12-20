@@ -3,10 +3,10 @@
 // (charts/profile/pressure-colour.ts, tests/profile/model.ts), the ladder, the Lobule and the Sinusoid (samplerFor). `tests/pressure-ramp-source.test.ts` fails on a second reader of the 2D ramp.
 //
 // These are the colours the figure DRAWS, authored in OKLCH with the lightness falling in a straight line with pressure, so the vessels wear them as they are (no saturation step, no caps:
-// cel-ink.ts celTubeBase `raw`, cel-glsl.ts tubeRawK) and a legend swatch, a chart line and a vessel are the same colour. The 2D app's own ramp stays in tokens.copied.ts as the reference it was copied from.
+// cel-ink.ts celTubeBase `raw`, cel-glsl.ts tubeRawK) and a legend swatch, a chart line and a vessel are the same colour. The 2D app's own ramp stays in tokens.ts as the reference it was copied from.
 // Hues: ice blue, periwinkle, violet at the CSPH line, orchid, aubergine (Dusk). Measured per look in tests/pressure-ramp.test.ts: lightness strictly falls; two pressures 2.5 mmHg apart differ by 3.5 or more
 // (OKLab x100) for normal, deutan and protan vision (Machado 2009, full strength); 9 against 13 mmHg by 7.5 or more; no stop within 10 of the artery red; the lit tone is 1.6:1 or more against the page.
-import type { Ramp } from './tokens.copied.ts';
+import type { Ramp } from './tokens.ts';
 import type { LookId } from '../palette.ts';
 import type { LensId } from './model.ts';
 

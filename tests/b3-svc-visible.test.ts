@@ -4,11 +4,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DRAWN_EDGE_IDS, NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
-import { CONTEXT_EDGES, EDGE_PATH_2D } from '../src/scene/vessels/paths.copied.ts';
+import { CONTEXT_EDGES, EDGE_PATH_2D } from '../src/scene/vessels/paths.ts';
 import { BACK_EDGES } from '../src/scene/anatomy/source.ts';
 import { fadeOf } from '../src/scene/vessels/fades.ts';
-import { CIRCUIT_D } from '../src/scene/circuit/data.copied.ts';
-import { y3 } from '../src/scene/frame2d.ts';
+import { CIRCUIT_D } from '../src/scene/circuit/data.ts';
+import { y3 } from '../src/scene/figure-frame.ts';
 import { PLACED_EDGE_3D } from '../src/scene/anatomy/placed-network.ts';
 
 const CHAIN = ['V_UP', 'SVC_RA_1', 'SVC_RA'] as const;

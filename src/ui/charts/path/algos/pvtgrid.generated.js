@@ -1,4 +1,3 @@
-// Copied from the 2D app's src/ui/path-algos/pvtgrid.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // @ts-nocheck
 // Portal vein clot without cirrhosis: long-term anticoagulation. Baveno VIII Fig. 5 and 9.10 (checked on guidelines/baveno-viii-2026.pdf,
 // 7 Nov 2026): 9.10a a permanent major risk factor: long-term therapeutic anticoagulation (strong). 9.10b without one: long-term lower-dose

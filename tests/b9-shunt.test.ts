@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { defaultParams } from '../src/engine/hales/portal/scenario.js';
 import { figurePlaces, shuntChange, shuntTargets } from '../src/ui/action/shunt-model.ts';
-import { NAMED_RULES } from '../src/ui/action/shunt-rules.copied.ts';
-import { SHUNT_WORDS, SHUNT_CREATED } from '../src/ui/action/shunt-words.copied.ts';
+import { NAMED_RULES } from '../src/ui/action/shunt-rules.ts';
+import { SHUNT_WORDS, SHUNT_CREATED } from '../src/ui/action/shunt-words.ts';
 import { computeHighlight } from '../src/scene/highlight.ts';
 
 const places = figurePlaces();

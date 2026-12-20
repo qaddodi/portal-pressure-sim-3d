@@ -1,6 +1,6 @@
 // The readings a data card works out from the slide's own state rather than reading from the engine's tiles (2D table-marks.js DERIVED_TILE, presenter-case.js respFp).
 //   hvpgFall  the percent fall of the HVPG from another slide's (the slide field `hvpgResp`: a slide id, or true for the slide before), as the beta-blocker response tile reads it
-//   res       the resistance inside the liver (mmHg per L/min): the engine's `rih`, read by the summary table's column and the circuit's captions (ui/deck/from2d/table-marks.js fpv)
+//   res       the resistance inside the liver (mmHg per L/min): the engine's `rih`, read by the summary table's column and the circuit's captions (ui/deck/kit/table-marks.js fpv)
 import type { Fp } from './numbers.ts';
 import { hvpgNotMeasurable } from '../../engine/hv-flag.ts';
 import type { TileInfo } from '../../ui/charts/tiles.generated.ts';

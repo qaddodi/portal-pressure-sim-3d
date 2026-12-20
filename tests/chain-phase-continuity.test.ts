@@ -1,5 +1,5 @@
 // Mohammad, 24 Nov: chevrons flicker at joins. A head leaving one vessel must land on the next at the SAME phase, so a handoff in a skin shows one chevron, not two. The chain (blood/chain.ts) gives every
-// linked vessel a place along its root's stream, se = A + B s, with A made so the child's entry equals the parent's exit (blood.copied.js: sA = pA + pB * sj - B * s0). This pins it for every link of the real network.
+// linked vessel a place along its root's stream, se = A + B s, with A made so the child's entry equals the parent's exit (blood.js: sA = pA + pB * sj - B * s0). This pins it for every link of the real network.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EDGES } from '../src/engine/hales/portal/topology.js';

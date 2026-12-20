@@ -3,7 +3,7 @@
 import type { Rect, Viewport } from '../layout/device.ts';
 import type { DeviceClass } from '../layout/device.ts';
 import { M, FIBRO_MAP_MIN, botOcc, viewPillHeight } from './metrics.ts';
-import { isSideways } from '../layout/rules2d.ts';
+import { isSideways } from '../layout/card-rules.ts';
 import { caseLift } from '../case/room.ts';
 import { isSheetLayout, type LayoutClass } from '../layout/layout-class.ts';
 

@@ -7,12 +7,12 @@
 // device pixel wide, as in 2D), works out the band's power and the grain exactly as doppler-synth.js does, and then adds the noise floor and darkens the baseline as
 // doppler-gl.js does. There is no ring: a line's grain is a hash of its number, so it scrolls with the trace and holds still between frames, as the ring made it.
 //
-// The shader text is 2D's, copied (copied/doppler-gl.copied.js, ../copied/doppler-synth.copied.js); only the join is ours: the line shader's main() becomes a function of
+// The shader text is 2D's, copied (kit/doppler-gl.js, ../kit/doppler-synth.js); only the join is ours: the line shader's main() becomes a function of
 // (column, row) and the display pass's read of the ring becomes a call to it.
 import type { Under } from '../../charts/gl.ts';
-import { SYNTH_FS } from '../copied/doppler-synth.copied.js';
-import { DISPLAY_FS } from './copied/doppler-gl.copied.js';
-import { MAP } from './copied/doppler-colours.copied.js';
+import { SYNTH_FS } from '../kit/doppler-synth.js';
+import { DISPLAY_FS } from './kit/doppler-gl.js';
+import { MAP } from './kit/doppler-colours.js';
 import { highpSamplers } from '../highp-samplers.js';
 import { SPECTRUM_PROGRAM, takeWarm } from '../../../boot/warm-programs.ts';
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fibroFrame, layoutOf, driftOf, CAP, MAP_RADIUS } from '../src/ui/tests/fibro/model.ts';
-import { ORGAN, ORGAN_WORDS, DEPTH_TXT, TIME_TXT, WIN0, WIN1, DEPTH0, DEPTH_SPAN, shearSpeed, elastogramPixels, elastogramInputs } from '../src/ui/tests/fibro/copied/fibro-model.copied.js';
+import { ORGAN, ORGAN_WORDS, DEPTH_TXT, TIME_TXT, WIN0, WIN1, DEPTH0, DEPTH_SPAN, shearSpeed, elastogramPixels, elastogramInputs } from '../src/ui/tests/fibro/kit/fibro-model.js';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { BUILT_PANES } from '../src/ui/tests/panes.ts';
 import type { TextShape, LineShape } from '../src/ui/charts/scene.ts';

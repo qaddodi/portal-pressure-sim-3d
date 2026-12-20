@@ -1,7 +1,7 @@
 // Where the 2D circuit's map stands in the 3D scene. The map is a flat plate in the scene, facing the camera, written in the 2D app's own units (VB_CIRC: x runs right, y down)
 // and carried into scene units by one scale; the quarter turn that stands it upright (flow bottom to top) is applied to the course about the map's centre, as the 2D
 // app lays the circuit's side out already turned (circ-turn.js), and is the same turn in the shader (shader.ts circRotate) and here.
-import { VB_CIRC } from './data.copied.ts';
+import { VB_CIRC } from './data.ts';
 
 /** Scene units per map unit. The 3D body's warp scales the 2D anatomy by 0.0054 across and 0.0075 up; the map keeps the mean, so a vessel of a given diameter is as thick
  *  against its lane as it is against the 2D map's. */

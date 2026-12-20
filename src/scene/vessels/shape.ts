@@ -1,24 +1,24 @@
 // A vessel's tubes at its present shape: its own course (coiled as it opens), the strands of a braided collateral, or a fan of tributaries. Built from the 2D
-// figure's own courses and rules (coil.ts, coil.copied.ts); the scene rewrites a vessel's positions in place when the shape moves (VesselObject.reshape).
+// figure's own courses and rules (coil.ts, coil-table.ts); the scene rewrites a vessel's positions in place when the shape moves (VesselObject.reshape).
 import { CatmullRomCurve3, Vector3 } from '../math/plain3.ts';
 import { FAN_TIP_FROM, fanCaps, fanLensRanges, fanTips } from './feeder-fan.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
-import { len3, x3, y3 } from '../frame2d.ts';
-import { TIER_Z } from '../frame2d.ts';
+import { len3, x3, y3 } from '../figure-frame.ts';
+import { TIER_Z } from '../figure-frame.ts';
 import { WEAVE, WRAP, coilCourses, varixDOfSize, varixSizeOfSpread, type Pin, type WallGap } from './coil.ts';
 import { widthSwell } from './live-width.ts';
 import { NETWORK, NETWORK_BY_ID, NODE_Z, SEGMENT_OF, SVC_TRIBUTARY_IDS, cutEnd, type NetVessel } from './network.ts';
 import { LIVER_BRANCH_HOSTS, SPLIT_AT, TIP } from './liver-branches.ts';
 import { CAV, cavChannels, cavGrowth } from './cav.ts';
-import { BEAD_LAMBDA_FUNDAL, BEAD_MAX, BEAD_SITE, beadLambda } from './varix-bead.copied.js';
-import { STRAND_FROM_2D } from './coil.copied.ts';
+import { BEAD_LAMBDA_FUNDAL, BEAD_MAX, BEAD_SITE, beadLambda } from './varix-bead.js';
+import { STRAND_FROM_2D } from './coil-table.ts';
 import { setSmoothJoins, smoothJoinsOn } from './join-mode.ts';
 import { ATTACH_REACH, BURY, CEIL, END_SHARE, SMOOTH, isPlain } from './smooth-joins.ts';
 import { PLACED_LIVER_FADE_HOST, fadeOf, hostRanges } from './fades.ts';
 import { PHASE_2_NODES } from './skin/nodes.ts';
 import { endShare, shuntEnds } from './shunt-ends.ts';
 import { DIVIDED, PINCH_W, divideOf } from './divide.ts';
-import { UNITS_PER_SCENE } from '../frame2d.ts';
+import { UNITS_PER_SCENE } from '../figure-frame.ts';
 import { fanEnd, fanOrder, leaveAsBundle } from './strand-fan.ts';
 import { blendLead, fairBends, smoothRun } from './bend.ts';
 

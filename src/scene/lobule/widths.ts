@@ -3,7 +3,7 @@
 // 2D works in pixels (rs0 = clamp(0.0085 R, 1.7, 3) px, a floor and a ceiling that depend on the screen); here the figure is in lobule radii, the 0.0085 share an iPad or a Mac shows.
 import { SIN_NARROW, RS0, DUCT_R, AN_K } from './sizes.ts';
 import { lyTaper } from './lymph.ts';
-import { flareAt, sinK, twigRadius } from './from2d/lobule-mouths.generated.js';
+import { flareAt, sinK, twigRadius } from './kit/lobule-mouths.generated.js';
 
 export { RS0, SIN_NARROW, DUCT_R, AN_K, lyTaper };
 /** A sinusoid as drawn, before the widening toward the central vein (2D: rsN). */

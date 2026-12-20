@@ -66,7 +66,7 @@ const readInput = (f) => (f && f !== '-' ? readFileSync(f, 'utf8') : readFileSyn
 
 async function showRules() {
   await import('../src/ui/debug/selfcheck/plugins.ts');
-  const { ruleList } = await import('../src/ui/debug/core/rules.copied.js');
+  const { ruleList } = await import('../src/ui/debug/core/rules.js');
   const fam = flagArg('--family') ?? '';
   const list = ruleList().filter((r) => !fam || r.family === fam);
   if (has('--json')) { console.log(JSON.stringify(list, null, 1)); return 0; }
@@ -109,7 +109,7 @@ async function report() {
 async function packet() {
   const [sub, a] = args;
   if (sub === 'show' && a) {
-    const { parsePacket, packetText } = await import('../src/ui/debug/core/packet.copied.js');
+    const { parsePacket, packetText } = await import('../src/ui/debug/core/packet.js');
     const r = parsePacket(readInput(a));
     if (!r.ok) { console.error(`packet: ${r.why}`); return 1; }
     console.log(packetText(r.packet));
@@ -121,7 +121,7 @@ async function packet() {
     return 0;
   }
   if (sub === 'replay' && a) {
-    const { parsePacket } = await import('../src/ui/debug/core/packet.copied.js');
+    const { parsePacket } = await import('../src/ui/debug/core/packet.js');
     const { cleanLog, replayIntents, replayText } = await import('../src/scene/intent-replay.ts');
     const r = parsePacket(readInput(a));
     if (!r.ok) { console.error(`packet: ${r.why}`); return 1; }

@@ -5,8 +5,8 @@ import { useCompare } from '../compare/store.ts';
 import { latest } from '../../engine/index.ts';
 import { Live, LiveRoot, useLiveSel, useLiveStore } from '../live/live.tsx';
 import { hiddenNow } from './hidden.ts';
-import { compareRows } from './copied/idle-keys.copied.js';
-import { fmt } from './copied/num.copied.js';
+import { compareRows } from './kit/idle-keys.js';
+import { fmt } from './kit/num.js';
 import { fadeAttrs } from '../fade.tsx';
 
 type Row = readonly [string, string];

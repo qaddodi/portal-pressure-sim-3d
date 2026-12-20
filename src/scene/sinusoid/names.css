@@ -7,7 +7,7 @@
 .sv-layer .sv-region[data-on] { visibility: visible; }
 /* the one line a tap adds (2D: the explained name's note, set in the unit's type) */
 .sv-layer .sv-region .sv-note { font-size: calc(var(--t-cap) * var(--label-scale, 1)); font-weight: 500; color: var(--text-3); text-transform: none; letter-spacing: 0; white-space: normal; max-width: 26ch; }
-/* a leader: its hairline in the leader ink (labels.css .lb-lead); its dot as 2D draws it (app-01-chrome.css .leader-dot over .leader-dot-halo, sizes from lead-look.copied.ts): the stage's paper, ringed in --text-2
+/* a leader: its hairline in the leader ink (labels.css .lb-lead); its dot as 2D draws it (app-01-chrome.css .leader-dot over .leader-dot-halo, sizes from lead-look.ts): the stage's paper, ringed in --text-2
    (not the name's own colour), on the paper's halo out to its radius */
 .sv-layer .lb-anchor { width: var(--sv-dot); height: var(--sv-dot); margin: calc(var(--sv-dot) / -2) 0 0 calc(var(--sv-dot) / -2); border: var(--sv-dot-w) solid var(--text-2); background: var(--lb-ring-fill);
   box-shadow: 0 0 0 var(--sv-dot-halo) var(--lb-ring-fill); }

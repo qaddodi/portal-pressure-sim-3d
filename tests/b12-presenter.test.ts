@@ -10,12 +10,12 @@ import { deckOf, isAlias, DECK_ALIAS } from '../src/ui/deck/deck-of.ts';
 import { enc, dec, exportName } from '../src/ui/deck/script-library.ts';
 import { userDeck } from '../src/ui/deck/user-deck.ts';
 import { copiedOf } from '../src/decks/hp/deck.ts';
-import { parseDeckSource, checkDeck } from '../src/ui/deck/from2d/deck-source.js';
+import { parseDeckSource, checkDeck } from '../src/ui/deck/kit/deck-source.js';
 import { clickerKey, addDigit, type ClickCtx } from '../src/ui/deck/clicker.ts';
 import { lineText, handoutHTML } from '../src/ui/deck/handout.ts';
 import { viewsOf } from '../src/ui/deck/presenter-views.ts';
 import { stopsOf, catheterAt, viewAt } from '../src/ui/deck/presenter-machine.ts';
-import { commandOf, validSession, newSession, fromTalk, PROTOCOL } from '../src/ui/deck/from2d/presenter-view.js';
+import { commandOf, validSession, newSession, fromTalk, PROTOCOL } from '../src/ui/deck/kit/presenter-view.js';
 
 test('every deck the app has opens with an outline of 3 to 5 lines and 2 to 4 objectives of 100 characters or fewer, and is valid', () => {
   assert.ok(builtinDecks().length >= 1);
@@ -129,7 +129,7 @@ test('the presenter\'s window: a talk is one session; a command from another ses
 // ── the summary table ──
 import { tableModel, DEFAULT_COLS, bpText, valueText } from '../src/ui/talk/table-model.ts';
 import type { ResolvedRow } from '../src/ui/talk/table-model.ts';
-import { CUT, dirAbs, COLS } from '../src/ui/deck/from2d/table-marks.js';
+import { CUT, dirAbs, COLS } from '../src/ui/deck/kit/table-marks.js';
 
 const healthy = { pv: 6, whvp: 6, fhvp: 3, ivc: 3, ra: 3, hvpg: 3, ppg: 3, asc: 0, saag: 0, tp: 0 };
 const cirrhosis = { pv: 21, whvp: 19, fhvp: 3, ivc: 3, ra: 3, hvpg: 16, ppg: 18, asc: 3000, saag: 1.6, tp: 1.2 };
@@ -246,7 +246,7 @@ test('the Presenter view works (1 Dec 2026, "presenter view is just broken"): it
   assert.equal(commandOf({ v: PROTOCOL, sid, t: 'cmd', c: 'key', k: '<script>' }, sid), null, 'a key is a key name, nothing else');
   const link = rd('src/ui/deck/presenter-link.ts');
   assert.match(link, /if \(c\.c === 'next'\) \{ if \(stepNext\(ui\) === 'end'\) void import\('..\/cards\/advance.ts'\)\.then\(\(m\) => m\.endTalk\('press'\)\); \}/, 'Next on the last slide finishes the talk, as the pill\'s does');
-  assert.match(rd('src/ui/deck/from2d/presenter-view.js'), /window\.open\([^;]*, CHANNEL, 'popup=yes/, 'one window name for every talk');
+  assert.match(rd('src/ui/deck/kit/presenter-view.js'), /window\.open\([^;]*, CHANNEL, 'popup=yes/, 'one window name for every talk');
 });
 
 test('the Presenter view is Prompter C1 (owner, 1 Dec 2026; docs/approved/presenter-view.md): the line to say, the asked question, the next title, the clock and the pace, no buttons', async () => {
@@ -263,5 +263,5 @@ test('the Presenter view is Prompter C1 (owner, 1 Dec 2026; docs/approved/presen
   assert.equal(paceOf(4.5 * 60000, 7, 17, 15), '1 min ahead');
   assert.equal(paceOf(0, 0, 17, 15), 'On time', 'the outline');
   assert.equal(paceOf(60000, 3, 17, 0), null, 'a talk with no length shows no pace');
-  assert.match(readFileSync(join(import.meta.dirname, '..', 'src/ui/deck/from2d/presenter-view.js'), 'utf8'), /minutes: Number\(deck\.minutes\) \|\| 0/, 'the talk sends its length');
+  assert.match(readFileSync(join(import.meta.dirname, '..', 'src/ui/deck/kit/presenter-view.js'), 'utf8'), /minutes: Number\(deck\.minutes\) \|\| 0/, 'the talk sends its length');
 });

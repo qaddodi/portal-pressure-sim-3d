@@ -5,7 +5,7 @@ import { LOOKS } from '../src/looks/looks.ts';
 
 // R9 (3 Dec, mock A): time and progress are ink, never the accent; accent is for values you set, text actions and focus.
 const rule = (css: string, sel: string) => { const m = css.match(new RegExp(`^${sel.replace(/[.]/g, '\\.')} \\{[^}]*\\}`, 'm')); assert.ok(m, sel); return m![0]; };
-const over = readFileSync(new URL('../src/ui/css3d-over-2d.css', import.meta.url), 'utf8');
+const over = readFileSync(new URL('../src/ui/base-overrides.css', import.meta.url), 'utf8');
 
 test('the procedure rail is ink: disc, fill, done and current dots, ring', () => {
   for (const sel of ['.pz-prail-go', '.pz-prail-fill', '.pz-prail-dot.done', '.pz-prail-dot.on', '.pz-prail-at > i']) {
@@ -52,8 +52,8 @@ test('Over time draws stays and medicines in ink, never the accent', () => {
 });
 
 test('chart series wear their reading colour, not the accent', async () => {
-  const { STENT } = await import('../src/ui/charts/looks2d/chart-looks/stent.js');
-  const { SAAG } = await import('../src/ui/charts/looks2d/chart-looks/saag.js');
+  const { STENT } = await import('../src/ui/charts/kit/chart-looks/stent.js');
+  const { SAAG } = await import('../src/ui/charts/kit/chart-looks/saag.js');
   const said = (e: unknown) => JSON.stringify(e);
   for (const k of ['stent.tr.area.pressure', 'stent.tr.line.pressure', 'stent.tr.dot.pressure']) assert.ok(said((STENT as any)[k]).includes('"tr-ppg"'), k);
   for (const k of ['stent.drop.s.wall', 'stent.key.dot.wall']) assert.ok(said((STENT as any)[k]).includes('"tr-cav"'), k);
@@ -70,8 +70,8 @@ test("Soft's third ink is a visible step from its second, in every copy of the S
   assert.ok(ratio('#463E31', '#585043') >= 1.32, 'a visible step from the second ink');
   assert.ok(ratio('#585043', '#F0E9DC') >= 4.5, 'still AA on the card');
   assert.equal(LOOKS.soft.text3.toUpperCase(), '#585043', 'the figure\'s cards read the new one');
-  // (looks.ts reads its UI colours from the look table since 4 Dec, and the key's dead copy in names.copied.ts is gone: tests/palette-one-source.test.ts holds every reader to the table)
-  for (const p of ['../src/ui/styles/tokens.css', '../src/ui/charts/looks2d/theme-tokens.js', '../index.html']) {
+  // (looks.ts reads its UI colours from the look table since 4 Dec, and the key's dead copy in names.ts is gone: tests/palette-one-source.test.ts holds every reader to the table)
+  for (const p of ['../src/ui/styles/tokens.css', '../src/ui/charts/kit/theme-tokens.js', '../index.html']) {
     const s = readFileSync(new URL(p, import.meta.url), 'utf8');
     assert.ok(!s.includes('514838'), `${p} keeps no old Soft third ink`);
     assert.ok(s.includes('585043'), `${p} has the new one`);

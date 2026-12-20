@@ -7,7 +7,7 @@
 // weights' easing hides a link changing, and the spacing follows the zoom in the shader (shaders.ts chevOne).
 import { DataTexture, FloatType, NearestFilter, RGBAFormat } from 'three';
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
-import { createStreamChain, displaySpeed } from './blood.copied.js';
+import { createStreamChain, displaySpeed } from './blood.js';
 import { NETWORK_BY_ID, isArteryEdge } from '../vessels/network.ts';
 import type { Streams } from './streams.ts';
 import { flowLenAt } from '../circuit/mates.ts';

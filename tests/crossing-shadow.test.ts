@@ -2,7 +2,7 @@
 // (cel-ink.ts SHADOW), that it reads in every look, that nothing gaps at a junction (the topology's adjacency), that a crossing really has the front vessel's hull in front of the one behind, and that the Circuit's lines have an over and under.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LENS_TOKENS } from '../src/scene/lenses/tokens.copied.ts';
+import { LENS_TOKENS } from '../src/scene/lenses/tokens.ts';
 import { sampler, toOklab, hexToRgb01 } from '../src/scene/lenses/oklab.ts';
 import { LOOKS } from '../src/looks/looks.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
@@ -11,7 +11,7 @@ import { NETWORK, MAPPED } from '../src/scene/vessels/network.ts';
 import { neighboursAt, shadowEndsOf } from '../src/scene/vessels/shadow.ts';
 import { mapDepthOf, mapDepthOfTube, mapOrder, crossesOnMap } from '../src/scene/circuit/map-depth.ts';
 import { COURSES } from '../src/scene/circuit/course.ts';
-import { TIER_Z, x2d, y2d, UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
+import { TIER_Z, x2d, y2d, UNITS_PER_SCENE } from '../src/scene/figure-frame.ts';
 import { TUBE_DEPTH_SHARE, VESSEL_FS, VESSEL_VS } from '../src/scene/vessels/shaders.ts';
 
 const mixTo = (c: readonly number[], t: readonly number[], a: number) => c.map((v, i) => v + (t[i]! - v) * a);

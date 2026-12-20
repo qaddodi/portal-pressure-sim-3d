@@ -229,8 +229,8 @@ test('the scene draws only the background until the camera is placed, then the f
   assert.deepEqual(calls, ['clear', 'into texture', 'render', 'to canvas', 'into texture', 'render', 'depth', 'render', 'to canvas', 'render'], 'at the whole-figure framing the organ veil first draws its half-size map (organ-veil/), back to the canvas; then into the texture: the organs, the depth cleared, the vessels over them; then the canvas takes the filtered picture');
 });
 
-test('every shot looks at the 2D figure\'s own places (frame2d.ts), not at the old plate\'s', async () => {
-  const { x3, y3 } = await import('../src/scene/frame2d.ts');
+test('every shot looks at the 2D figure\'s own places (figure-frame.ts), not at the old plate\'s', async () => {
+  const { x3, y3 } = await import('../src/scene/figure-frame.ts');
   const { SHOTS: S } = await import('../src/scene/camera/shots.ts');
   const inFigure = (t: readonly number[]) => t[0]! >= x3(0) && t[0]! <= x3(1400) && t[1]! >= y3(1000) && t[1]! <= y3(-100);
   for (const [name, s] of Object.entries(S)) assert.ok(inFigure(s.target), `${name} target ${s.target}`);

@@ -10,7 +10,7 @@ import { cel } from '../../../scene/api.ts';
 import { clock } from '../../../clock/frame.ts';
 import { useSettings } from '../../../state/settings.ts';
 import type { LookChoice } from '../../../looks/looks.ts';
-import { waitQuiet, QUIET_LONG_MS, POLL_MS } from '../core/settle.copied.js';
+import { waitQuiet, QUIET_LONG_MS, POLL_MS } from '../core/settle.js';
 import { buildCatalog, type Entry } from './catalog.ts';
 import type { Journey } from './check.ts';
 import type { Problem } from './sweep.ts';

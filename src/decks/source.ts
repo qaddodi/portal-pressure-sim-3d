@@ -3,7 +3,7 @@
 import type { CopiedDeck } from './hp/types.ts';
 import { AG_LOADERS, AG_IDS } from './ag/raw.ts';
 import { HP_LOADERS } from './hp/raw.ts';
-import { RW_LOADERS } from './rw/copied/index.ts';
+import { RW_LOADERS } from './rw/kit/index.ts';
 import { NW_LOADERS } from './nw/raw.ts';
 import { withOverlay } from './overlay.ts';
 

@@ -4,8 +4,8 @@
 // search, the review and "Open as patient" read.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STEPS, ALBUMINS, FACT_ROWS, saagOf, readingsOf, madeText } from '../src/ui/readings/copied/from-readings.copied.js';
-import { createInverseRemote } from '../src/ui/readings/copied/inverse-remote.copied.js';
+import { STEPS, ALBUMINS, FACT_ROWS, saagOf, readingsOf, madeText } from '../src/ui/readings/kit/from-readings.js';
+import { createInverseRemote } from '../src/ui/readings/kit/inverse-remote.js';
 import { READINGS } from '../src/engine/hales/portal/inverse.js';
 
 test('the fluid step asks for the ascitic albumin above the SAAG; the serum albumin is a fact on the first step, asked once', () => {

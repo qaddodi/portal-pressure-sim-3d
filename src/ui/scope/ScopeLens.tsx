@@ -10,7 +10,7 @@ import { latest, onFrame } from '../../engine/index.ts';
 import { gastricUp } from '../../engine/hales/portal/scenario.js';
 import { sceneApi } from '../../scene/api.ts';
 import type { ScopeRingScreen } from '../../scene/disease/scope-ring.ts';
-import { placeLens, coneLines, lensFits, lensCentre, LENS_GAP } from '../../scene/disease/copied/scope-lens-rule.js';
+import { placeLens, coneLines, lensFits, lensCentre, LENS_GAP } from '../../scene/disease/kit/scope-lens-rule.js';
 import { useUi } from '../ui-store.ts';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
 import { useScopeWant } from './scope-want.ts';

@@ -5,7 +5,7 @@
 import { Vector3 } from 'three';
 import { type Ring, makeRings } from '../tube-rings.ts';
 import { profileAt } from '../../../engine/hales/portal/stent-geom.js';
-import { bareOf } from '../../procedures/copied/stent-mesh.js';
+import { bareOf } from '../../procedures/kit/stent-mesh.js';
 
 /** What the stent is: where it runs, how wide it is, and the shape the engine gave it. */
 export interface StentSpec {

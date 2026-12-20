@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 globalThis.location = { search: '', pathname: '/', hostname: 'localhost' };
 const root = new URL('../', import.meta.url);
 const { organsReady, setOrganData, ORGAN_MESHES } = await import(new URL('src/scene/organs/meshes.ts', root));
-const { x2d, y2d } = await import(new URL('src/scene/frame2d.ts', root));
+const { x2d, y2d } = await import(new URL('src/scene/figure-frame.ts', root));
 const { rasterMask, rasterFront, rasterBack, FRONT_CELL, MASK_CELL, MASK_X0, MASK_Y0, MASK_W, MASK_H } = await import(new URL('src/scene/disease/lumen-raster.ts', root));
 const b = readFileSync(new URL('public/anatomy/organs.bin', root));
 setOrganData(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));

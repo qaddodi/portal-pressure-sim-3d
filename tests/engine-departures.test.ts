@@ -60,7 +60,7 @@ test('a record holds only what departs: every deck in it is a deck of the 2D fix
 });
 
 test('the Advanced physiology table: a recorded row is a row of the 2D table that moved, by a small shift (a model change is not a recording job), and the loader reads it', () => {
-  const two = fx('advanced-2d.json') as AdvancedFx, rec = advancedRecord(), mine = advancedNumbers();
+  const two = fx('advanced-baseline.json') as AdvancedFx, rec = advancedRecord(), mine = advancedNumbers();
   const keys = Object.keys(two.base);
   // The one named exception to the 10% bound (engine 4f4e49f, junction table): with the spontaneous splenorenal shunt open the portal flow is small (0.24 to 0.29 mL/s),
   // so moving the shunt's take-off to where it is drawn moves pvFlow and pvVel by 0.05 mL/s, 20 to 30 percent of a small number.

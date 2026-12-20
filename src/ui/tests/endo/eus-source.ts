@@ -1,12 +1,12 @@
 // The EUS-PPG's monitor, as a source for ir/Monitor.tsx (2D eus-ppg.js on tool-reading.js createReading): the one pressure monitor (monitor.js, copied) on the EUS script
-// (reading-scripts.copied.js scripts().eus), following the needle's own clock step by step. Before a reading is taken the numbers are the live veins' (the left portal and left hepatic
+// (reading-scripts.js scripts().eus), following the needle's own clock step by step. Before a reading is taken the numbers are the live veins' (the left portal and left hepatic
 // vein, as the figure's callout beside the needle prints them); each reading is a trace with its beat and breath, recorded as the clock passes. The state is kept here, not in a
 // component, so the pane coming and going never draws the trace differently. Pure: no scene, no clock (the run is eus-run.ts).
 import { latest } from '../../../engine/store.ts';
 import { readFrame } from '../slide/reads.ts';
 import { NODES } from '../../../engine/hales/portal/topology.js';
-import { newWave, syncWave } from '../copied/hvpg-clock.copied.js';
-import { scriptOf, phaseOf, takenOf, readingWords } from '../ir/copied/reading-scripts.copied.js';
+import { newWave, syncWave } from '../kit/hvpg-clock.js';
+import { scriptOf, phaseOf, takenOf, readingWords } from '../ir/kit/reading-scripts.js';
 import { monitorFrame, type MonitorState } from '../ir/monitor.ts';
 import type { MonSource } from '../ir/Monitor.tsx';
 

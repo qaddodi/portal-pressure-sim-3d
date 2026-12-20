@@ -10,7 +10,7 @@ import { readModel, setSlidePressures } from '../src/scene/lobule/read-model.ts'
 import { readingText } from '../src/scene/lobule/captions.ts';
 import { tableModel, valueText } from '../src/ui/talk/table-model.ts';
 import type { ResolvedRow, Fp } from '../src/ui/talk/table-model.ts';
-import { DECK } from '../src/decks/hp/data/lobule.copied.ts';
+import { DECK } from '../src/decks/hp/data/lobule.ts';
 
 const NI = Object.fromEntries((NODES as { id: string }[]).map((n, i) => [n.id, i])) as Record<string, number>;
 const fp = async (preset: string) => (await csphFingerprint(preset)) as Fp & { at?: { P: ArrayLike<number> } };

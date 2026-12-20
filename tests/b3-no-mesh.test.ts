@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CelScene } from '../src/scene/scene.ts';
 import { StrandLayer, strandsDrawnByVessels } from '../src/scene/disease/strands.ts';
-import { STRANDS } from '../src/scene/disease/copied/anatomy-b4.ts';
+import { STRANDS } from '../src/scene/disease/kit/anatomy-b4.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { coursesOf, REST } from '../src/scene/vessels/shape.ts';
 import { presetState } from './b4-presets.ts';
@@ -30,7 +30,7 @@ test('a varix is a few separate strands and no fill: the trunk tube is not drawn
 });
 
 test('the rectal varices run on further down the rectum than the 2D course and fade out over the extra stretch (Mohammad: "rectal varices should reach more")', async () => {
-  const { y2d } = await import('../src/scene/frame2d.ts');
+  const { y2d } = await import('../src/scene/figure-frame.ts');
   const { fadeOf } = await import('../src/scene/vessels/fades.ts');
   const c4 = NETWORK_BY_ID.get('C4')!, last = c4.pts[c4.pts.length - 1]!;
   assert.ok(y2d(last[1]) >= 1000, `ends at y ${y2d(last[1]).toFixed(0)}, past the 2D figure's 928`);

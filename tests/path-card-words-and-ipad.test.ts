@@ -11,7 +11,7 @@ import { phoneLayout } from '../src/ui/charts/path/data.ts';
 import { pathFrame } from '../src/ui/charts/path/frame.ts';
 import { widthOf } from '../src/ui/layout/plan.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
-import { cardPad } from '../src/ui/layout/rules2d.ts';
+import { cardPad } from '../src/ui/layout/card-rules.ts';
 import { ctxOf, judge } from './charts-helpers.ts';
 
 const SCREENS = [{ n: 'iPhone 390', w: 390, h: 844 }, { n: 'iPad up', w: 820, h: 1180 }, { n: 'Mac', w: 1440, h: 900 }, { n: 'Mac small', w: 1280, h: 720 }].map((s) => ({ ...s, safe: { top: 0, bottom: 0, left: 0, right: 0 } }));

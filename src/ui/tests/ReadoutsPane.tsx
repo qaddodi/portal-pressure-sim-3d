@@ -13,7 +13,7 @@ import { openWhy } from '../why/store.ts';
 import { bindReadouts, liveReadouts } from './readouts/runtime.ts';
 import { openFromReadings, warmFromReadings } from '../readings/FromReadings.tsx';
 import type { Out } from './readouts/live.ts';
-import { D_SMALL, EASE_ARRIVE } from './copied/motion.copied.js';
+import { D_SMALL, EASE_ARRIVE } from './kit/motion.js';
 import { useSwapped, swapKey, swapParts } from '../surface/use-swapped.ts';
 
 import { clock } from '../../clock/frame.ts';

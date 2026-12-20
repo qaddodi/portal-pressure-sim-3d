@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { sheetStops, halfCap, TABLET_HALF, TABLET_FULL } from '../src/ui/surface/sheet-stops.ts';
-import { glideFrames, cutFrames, rideFrames } from '../src/ui/treat/card-glide.copied.ts';
+import { glideFrames, cutFrames, rideFrames } from '../src/ui/treat/card-glide.ts';
 import { readOpen, writeOpen, startsOpen, toggled, KEPT_KEY } from '../src/ui/treat/keep.ts';
 import { slideMs, PAGE_AWAY } from '../src/ui/surface/page-push.ts';
 

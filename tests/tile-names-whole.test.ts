@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
-import { TILE as TILE2D } from '../src/ui/deck/from2d/table-marks.js';
+import { TILE as TILE2D } from '../src/ui/deck/kit/table-marks.js';
 
 type T = { t: string; n?: string };
 const name = (v: T) => v.n ?? v.t;

@@ -3,7 +3,7 @@ import type { Frame, Shape } from '../../charts/scene.ts';
 import type { Palette } from '../../charts/palette.ts';
 import type { Rgba } from '../../charts/colour.ts';
 import { type DopMode, dopplerChartName } from './model.ts';
-import { EI } from './copied/doppler-tables.copied.js';
+import { EI } from './kit/doppler-tables.js';
 import { EDGES } from '../../../engine/hales/portal/topology.js';
 import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 import type { DopNote } from '../../charts/baked/notes.ts';

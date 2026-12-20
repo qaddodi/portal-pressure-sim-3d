@@ -11,7 +11,7 @@ import { planeLayout } from '../src/ui/charts/plane/model.ts';
 import { leadTogether, togetherPoints, TOGETHER, LEAD_PAST } from '../src/ui/charts/plane/close-leads.ts';
 import { headsStack } from '../src/ui/charts/ladder/model.ts';
 import { tableModel, type ResolvedRow } from '../src/ui/talk/table-model.ts';
-import { rateAbs } from '../src/ui/deck/from2d/table-marks.js';
+import { rateAbs } from '../src/ui/deck/kit/table-marks.js';
 import { twoLineChars, twoLineWidest, longestWord } from '../src/ui/cards/table-words.ts';
 
 const rng = (seed: number) => () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
@@ -192,7 +192,7 @@ test('heads: columns group by what they are (pressures, ascites); the band shows
   assert.equal(showGroups(runs), true);
   assert.equal(showGroups(groupRuns(['', 'Pressures', '', 'Ascites'])), false, 'single columns need no band');
   assert.deepEqual(groupRuns(['Pressures', '', '', 'Pressures']), [{ label: 'Pressures', span: 1 }, { label: '', span: 2 }, { label: 'Pressures', span: 1 }], 'a run is consecutive columns only');
-  const css = readFileSync('src/ui/css3d-over-2d.css', 'utf8'), tsx = readFileSync('src/ui/cards/TableCard.tsx', 'utf8');
+  const css = readFileSync('src/ui/base-overrides.css', 'utf8'), tsx = readFileSync('src/ui/cards/TableCard.tsx', 'utf8');
   assert.doesNotMatch(css, /thead tr\.th-grp \{ display: none/, 'the band is never hidden by the way the heads stand');
   assert.doesNotMatch(css, /\.dk-st thead tr\.th-grp/, 'nor shown only for one of them');
   assert.match(css, /\.pz-table\.dk-pztable thead tr\.th-grp \{ display: grid; grid-template-columns: var\(--dk-gridx, var\(--dk-grid\)\)/);

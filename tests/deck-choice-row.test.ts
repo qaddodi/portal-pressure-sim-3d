@@ -26,7 +26,7 @@ test('the compare row measures with the full names, then shows the compact label
 });
 
 test('every choice that is long enough to wrap has a compact label in the decks (Sites and causes)', () => {
-  const src = readFileSync('src/decks/rw/copied/sites.ts', 'utf8');
+  const src = readFileSync('src/decks/rw/kit/sites.ts', 'utf8');
   const i = src.indexOf('"compare": [', src.indexOf('"label": "Portal vein thrombosis"') - 80);
   assert.ok(i > 0);
   const block = src.slice(i, src.indexOf(']', i));

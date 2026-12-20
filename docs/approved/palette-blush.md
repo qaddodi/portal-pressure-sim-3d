@@ -12,7 +12,7 @@ Built in `src/looks/looks.ts` (the one place the values live: `BLUSH_ORGANS` and
 - Measured on the mock: far lobules light to shade 1.17 to 1.28 (Light) and 1.16 to 1.30 (Soft); portal and systemic against the liver 16 and 19 (Light), 14 and 18 (Soft) OKLab x100.
 
 ## Not in the mock (said so)
-- The mock's body panel is a flat stand-in from the organ meshes with the look's organ base tones. The organ painter's own tones (`organ-tones.copied.ts`, the texture over the base) were not touched.
+- The mock's body panel is a flat stand-in from the organ meshes with the look's organ base tones. The organ painter's own tones (`organ-tones.ts`, the texture over the base) were not touched.
 - Dark, Navy and Black are unchanged.
 
 ## Rejected (his pick leaves these unbuilt)

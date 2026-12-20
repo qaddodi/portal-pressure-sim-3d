@@ -5,7 +5,7 @@
 // The cells' and the bands' names (Stellate cell, Kupffer cell, Hepatocyte, Space of Disse, Bile canaliculus) are small capitals by the base `.sv-region` rule; the readings' names
 // (Sinusoid, Fenestrae, Lymph and the ends) are in sentence case by its `:is(.sv-region-sin, .sv-region-fen, .sv-region-lymph)` rule, with the number large and bold and the unit small.
 // Pure: no DOM, so a test reads what the layer writes.
-import { LEAD_LOOK } from './lead-look.copied.ts';
+import { LEAD_LOOK } from './lead-look.ts';
 import type { NameKey } from './names.ts';
 
 /** The class a caption wears (2D: caption(key, cls) with the ends' `'sv-region sv-region-sin sv-end'`, every other `sv-region sv-region-<key>`). */

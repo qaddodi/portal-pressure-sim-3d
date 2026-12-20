@@ -1,4 +1,4 @@
-// The interface words, first taken from the 2D app's inventory (2D app b3058ef3). Kept here since 28 Nov 2026: edit this file directly.
+// The interface words. Edit this file directly.
 // The 2D app's interface words. Every control, row and hint in the shell renders from here, so the 3D app says what the 2D app says.
 
 export const UI = {

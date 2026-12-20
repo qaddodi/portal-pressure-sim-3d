@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SEED, UM, canaliculusAt, cellEdge, cellOf, edgeAt, h1, nucAt, poreAt, poreOpenness } from '../src/scene/sinusoid/layout.ts';
-import { createGeom } from '../src/scene/sinusoid/traffic.copied.js';
+import { createGeom } from '../src/scene/sinusoid/traffic.js';
 
 const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
 

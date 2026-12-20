@@ -11,7 +11,7 @@ import { type ModelSource } from '../model-source.ts';
 import { LOBULE_SCALE, lobuleWorld, sinusoidWorld } from '../lobule/frames.ts';
 import { LOBULE_R, LOBULE_T, SINUSOID_L } from '../lobule/shots.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
-import { VB_CIRC } from '../circuit/data.copied.ts';
+import { VB_CIRC } from '../circuit/data.ts';
 
 
 /**
@@ -45,7 +45,7 @@ export const SIN_SHOW_FROM = 0.2;
 export const LOBULE_UNDER_FROM = 0.7;
 
 export const DIVE_OUT = 1.9, DIVE_IN = 40 * LOBULE_SCALE;
-/** The figure's front (scene z): every organ's front face is at or behind it (organs/meshes.ts) and every vessel lies behind it too (frame2d.ts TIER_Z, the radius included). */
+/** The figure's front (scene z): every organ's front face is at or behind it (organs/meshes.ts) and every vessel lies behind it too (figure-frame.ts TIER_Z, the radius included). */
 // (the dive's body is gone before the camera reaches this plane: nothing the camera flies through is ever drawn. Before, the body was still a third drawn when the camera went
 //  through the liver's surface and then the right sinusoids' bed, and each surface was cut by the near plane for a frame: a straight-edged dark sheet across the screen, Mohammad 26 Nov)
 export const FIGURE_FRONT_Z = 0.26;

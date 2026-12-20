@@ -6,11 +6,11 @@
 import { Group, Vector3, type BufferGeometry } from 'three';
 import type { CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
-import { TIER_Z, UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../frame2d.ts';
+import { TIER_Z, UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../figure-frame.ts';
 import { liveShapeVersion, liveWidest } from '../vessels/live-shape.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { geo3 } from '../procedures/route-placed.ts';
-import { EUS_GLUE_ROUTE, EUS_GLUE_TARGET, GLUE_PATH_HALF, coilReach, layCoil, lumenPath, pointOn } from './probes/copied/eus-scope.copied.js';
+import { EUS_GLUE_ROUTE, EUS_GLUE_TARGET, GLUE_PATH_HALF, coilReach, layCoil, lumenPath, pointOn } from './probes/kit/eus-scope.js';
 import { DeviceObject } from './device-object.ts';
 import { inVesselPass } from '../compositor.ts';
 import { DEVICE_SIDES, WIRE_SIDES, allocTube, makeRings, showRings, writeRings, type Ring } from './tube-rings.ts';

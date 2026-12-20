@@ -16,7 +16,7 @@ import { stopsOf } from '../src/ui/case/stops.ts';
 import { GLUE_LOOK, SCOPE_LOOK } from '../src/ui/case/looks.ts';
 import { dayShift, SAME_DAY_PX, stripNames } from '../src/ui/case/strip.ts';
 import { lookSide, shortName, stopName } from '../src/ui/case/words.ts';
-import { specOf } from '../src/scene/procedures/copied/proc-anim.js';
+import { specOf } from '../src/scene/procedures/kit/proc-anim.js';
 import { PROCEDURE_PLAYS } from '../src/scene/procedures/plays.ts';
 import { VIEWS } from '../src/ui/shell/views.ts';
 import type { Baked } from '../src/ui/histories/types.ts';

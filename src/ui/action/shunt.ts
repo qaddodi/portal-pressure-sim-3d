@@ -13,8 +13,8 @@ import { currentParams, updateParams } from './params.ts';
 import { setLayer, clearLayer } from '../../scene/intent.ts';
 import { figurePlaces, shuntChange, shuntTargets } from './shunt-model.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
-import { SHUNT_WORDS, SHUNT_CREATED } from './shunt-words.copied.ts';
-import type { ShuntRule } from './shunt-rules.copied.ts';
+import { SHUNT_WORDS, SHUNT_CREATED } from './shunt-words.ts';
+import type { ShuntRule } from './shunt-rules.ts';
 import { escOnly, openLayer } from '../surface/layers.ts';
 
 export interface Shunting { src: string; only: string | null; targets: ReadonlyMap<string, ShuntRule> }

@@ -1,7 +1,7 @@
 // The field tile's painter and its state, with no GPU object: the neighbours' tile is painted in the field worker and on the page (field.ts re-exports all of it).
-import { makeDrawTile } from './from2d/field-tile.generated.js';
-import { useTokens } from './from2d/lobule-paint.generated.js';
-import { blurWrapped, neighbourBlur } from './from2d/lobule-look.generated.js';
+import { makeDrawTile } from './kit/field-tile.generated.js';
+import { useTokens } from './kit/lobule-paint.generated.js';
+import { blurWrapped, neighbourBlur } from './kit/lobule-look.generated.js';
 import { hexOf, lookColours } from './lz-colours.ts';
 import { triPalette, retPalette, stainSuffix, stainVessels, hnePalette, type StainKind } from './trichrome.ts';
 import { nrhPaintOf, paintNrhField } from './field-nrh.ts';

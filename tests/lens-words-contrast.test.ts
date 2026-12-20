@@ -1,11 +1,11 @@
-// A lens's name in a slide's words ("colored by origin", "flow", "velocity") wears the lens's key colour mixed toward the text by the look's share (--lens-k, css3d-over-2d.css),
+// A lens's name in a slide's words ("colored by origin", "flow", "velocity") wears the lens's key colour mixed toward the text by the look's share (--lens-k, base-overrides.css),
 // so every lens reads 4.5:1 on the card, the raised fills and the page in all five looks (16 Dec review COL-04: it was a fixed 72 %, 2.38 to 4.34). The same walk for the level name's
 // ink (--site-k) is scripts/contrast-pairs.mjs (the `site-ink` ink); this one walks the lenses, whose colour is written per word at run time (ui/text/lens-tone.ts).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolve, ratio, GROUNDS, NEED } from '../scripts/contrast-pairs.mjs';
 import '../src/looks/looks.ts';
-import { LOOK_IDS, tokensOfLook } from '../src/ui/charts/looks2d/theme-tokens.js';
+import { LOOK_IDS, tokensOfLook } from '../src/ui/charts/kit/theme-tokens.js';
 import { lensTone } from '../src/ui/text/lens-tone.ts';
 import { LENS_IDS } from '../src/scene/lenses/model.ts';
 

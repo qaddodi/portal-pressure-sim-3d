@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { planLayout, CARD_GAP } from '../src/ui/layout/plan.ts';
-import { figFloorOf } from '../src/ui/layout/rules2d.ts';
+import { figFloorOf } from '../src/ui/layout/card-rules.ts';
 
 const screens = [
   { name: 'iPhone 390x844', vp: { w: 390, h: 844, safe: { top: 47, bottom: 34, left: 0, right: 0 } } },

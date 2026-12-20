@@ -17,7 +17,7 @@ const files = walk('src');
 const text = (p: string) => readFileSync(join(root, p), 'utf8');
 
 test('every card, its plate, its carrier and all inside are never pinned at a raster scale, over an inline will-change too', () => {
-  const css = text('src/ui/css3d-over-2d.css');
+  const css = text('src/ui/base-overrides.css');
   const m = css.match(/\n:is\(([^)]*)\) \{ will-change: auto !important; \}/);
   assert.ok(m, 'the one rule is there, !important (the chart words carry their will-change inline)');
   const sel = m![1]!.split(',').map((s) => s.trim());

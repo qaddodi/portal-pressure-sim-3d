@@ -1,9 +1,9 @@
-// How a figure label is set: the 2D app's type, copied (names.copied.ts LABEL_STYLE). A label is no pill: its words stand on the figure with a
+// How a figure label is set: the 2D app's type, copied (names.ts LABEL_STYLE). A label is no pill: its words stand on the figure with a
 // halo (the look's own halo colour round every letter), a small name in the quiet ink and the reading large and bold. Sizes are the 2D roles
 // (reading, name, caption) at this screen's short side; gaps and the line height scale as the 2D app's do. Pure: node judges all of it.
-import { LABEL_NAMES } from './names.copied.ts';
-// lint-ok scene-imports-ui: the label inks read the one look table's ink twins, as lenses/tokens.copied.ts reads its ramps (tests/palette-one-source.test.ts)
-import { tokensOfLook } from '../../ui/charts/looks2d/theme-tokens.js';
+import { LABEL_NAMES } from './names.ts';
+// lint-ok scene-imports-ui: the label inks read the one look table's ink twins, as lenses/tokens.ts reads its ramps (tests/palette-one-source.test.ts)
+import { tokensOfLook } from '../../ui/charts/kit/theme-tokens.js';
 
 export const LS = LABEL_NAMES.LABEL_STYLE;
 export type Role = 'cap' | 'lab' | 'val';

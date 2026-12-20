@@ -6,7 +6,7 @@
 // point), `cum` (arc length) and `parts` (each leg: its vessel, name, and where it starts and ends along the route). Positions along a route are lengths `d` in figure units.
 import { EDGE_PATH_2D } from '../anatomy/source.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
-import { UNITS_PER_SCENE } from '../frame2d.ts';
+import { UNITS_PER_SCENE } from '../figure-frame.ts';
 import { placedRoute } from './route-placed.ts';
 import { smoothJoinsOn } from '../vessels/join-mode.ts';
 import { clamp } from '../../shared/num.ts';

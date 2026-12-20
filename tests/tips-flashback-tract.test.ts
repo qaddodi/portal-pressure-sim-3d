@@ -11,7 +11,7 @@ import { route3d } from '../src/scene/procedures/route3d.ts';
 import { ProcCatheter, CATHETER_IDLE } from '../src/scene/devices/catheters/proc-catheter.ts';
 import { flashbackEnv, flashbackFront } from '../src/scene/devices/flashback.ts';
 import { TRACT_NEEDLE_MM, TRACT_STENT_MM, tractDiameter, tractTimes } from '../src/scene/procedures/tract.ts';
-import { specOf } from '../src/scene/procedures/copied/proc-anim.js';
+import { specOf } from '../src/scene/procedures/kit/proc-anim.js';
 import { drawnDiameter, setDrawnDiameter, drawnDiameterVersion } from '../src/engine/tract-override.ts';
 import { EDGE_COUNT, fillVesselData, indexOf } from '../src/engine/vessel-data.ts';
 import { NETWORK_BY_ID, presenceOf } from '../src/scene/vessels/network.ts';

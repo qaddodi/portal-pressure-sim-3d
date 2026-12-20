@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DECK } from '../src/decks/hp/data/prehepatic.copied.ts';
+import { DECK } from '../src/decks/hp/data/prehepatic.ts';
 import { waveWords } from '../src/ui/talk/table-wave.ts';
 
 const css = readFileSync(new URL('../src/ui/deck-ui.css', import.meta.url), 'utf8');

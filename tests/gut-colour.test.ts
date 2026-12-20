@@ -16,7 +16,7 @@ import { createShared } from '../src/scene/materials/cel.ts';
 import { PALETTES } from '../src/scene/palette.ts';
 import { GUT_SEGMENTS, PYL_CUT } from '../src/scene/organs/gut-tubes.ts';
 import { ORGAN_FS } from '../src/scene/organs/organ-shader.ts';
-import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE } from '../src/scene/figure-frame.ts';
 import { fillAt } from './anatomy/gut-colour.ts';
 
 const b = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));

@@ -15,7 +15,7 @@ import { LS } from '../src/scene/labels/type.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 import { figurePlan } from '../src/ui/deck/figure-plan.ts';
 import { figureCalls } from '../src/ui/deck/figure-calls.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import { loadSource } from '../src/decks/source.ts';
@@ -60,7 +60,7 @@ test('no file of src/ names or builds the speech-bubble primitive: no pillGlass,
 });
 
 test('the 2D pointer and outline are not copied', () => {
-  const dir = readdirSync('src/scene/labels/cath2d');
+  const dir = readdirSync('src/scene/labels/cath-kit');
   assert.deepEqual(dir.filter((f) => /callout/.test(f)), []);
 });
 

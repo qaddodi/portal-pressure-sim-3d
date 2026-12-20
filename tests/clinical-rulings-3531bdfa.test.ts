@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { loadSource } from '../src/decks/source.ts';
 import { AG_IDS } from '../src/decks/ag/index.ts';
 import { HP_IDS } from '../src/decks/hp/index.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 
 const decks = new Map<string, Record<string, unknown>>();
 const deckOf = async (id: string) => decks.get(id) ?? (decks.set(id, (await loadSource(id)) as unknown as Record<string, unknown>), decks.get(id)!);

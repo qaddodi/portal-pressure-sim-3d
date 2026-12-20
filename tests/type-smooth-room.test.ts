@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { planLayout } from '../src/ui/layout/plan.ts';
-import { cardScale, layoutOf, BAND_FROM, BAND_TO } from '../src/ui/layout/rules2d.ts';
+import { cardScale, layoutOf, BAND_FROM, BAND_TO } from '../src/ui/layout/card-rules.ts';
 import { typeFor } from '../src/ui/layout/device.ts';
 
 const WIDTHS = [1024, 1112, 1180, 1194, 1280, 1366, 1440, 1512, 1728, 1920];

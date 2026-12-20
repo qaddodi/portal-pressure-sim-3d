@@ -11,7 +11,7 @@ import { clock as theClock, type Clock, type FrameInfo, type Hold, clock, DOM } 
 import { easeArrive } from '../../clock/tween.ts';
 import { fadeMs } from '../a11y/motion.ts';
 import { CARD_IN_MS, CARD_OUT_MS } from '../../shared/motion.ts';
-import type { Layout } from '../layout/rules2d.ts';
+import type { Layout } from '../layout/card-rules.ts';
 import { zoomKHold, zoomKRelease, type ZoomHolder } from './zoom-k.ts';
 import { CONTROLS, clickAfterTrackDrag } from '../surface/gesture.ts';
 import { settleByZoom, settleWhy, unsettle, layoutSig, type Settled, type Sig } from './card-zoom-settle.ts';
@@ -115,7 +115,7 @@ export function createCardZoom(clock: Clock = theClock) {
   }
   const wake = () => { if (!off) off = clock.on('tween', step, 30, { name: 'card-zoom' }); if (!hold) hold = clock.hold('card-zoom', DOM); };
   const sleep = () => { hold?.release(); hold = null; off?.(); off = null; };
-  /** The glide in has landed: body[data-card-zoom] is "up" (it is "" while the zoom glides in, "back" while it glides home, absent at rest: the Doppler's own layer goes only while it stands still, css3d-over-2d.css). */
+  /** The glide in has landed: body[data-card-zoom] is "up" ("" gliding in, "back" gliding home, absent at rest: the Doppler's own layer goes only while it stands still, base-overrides.css). */
   const landed = () => {
     if (st?.mark && !st.closing) st.mark.dataset.cardZoom = 'up';
     if ((LAID_ZOOM || st?.laidAsked) && st && !st.closing) layOut(st);
@@ -181,7 +181,7 @@ export function createCardZoom(clock: Clock = theClock) {
       st = { riders, plan, cur: { dx: 0, dy: 0, s: 1 }, cx, cy, run: null, closing: null, veil: o.veil ?? null, mark: o.mark ?? null, cell: o.cell ?? null, held, flat: [], laid: null, laidAsked: !!o.laid };
       for (const r of riders) for (const el of r.els) el.style.setProperty('transform-origin', `${((cx - r.rest.left) / r.unit).toFixed(2)}px ${((cy - r.rest.top) / r.unit).toFixed(2)}px`);
       if (st.mark) st.mark.dataset.cardZoom = '';
-      // (?zoom2d=1: the carriers hold a flat translate while the zoom is up, and body[data-zoom2d] lets the cards wear a solid fill with no blur behind: css3d-over-2d.css)
+      // (?zoom2d=1: the carriers hold a flat translate while the zoom is up, and body[data-zoom2d] lets the cards wear a solid fill with no blur behind: base-overrides.css)
       if (o.flat && st.mark) {
         st.mark.dataset.zoom2d = '';
         for (const el of o.flat) {

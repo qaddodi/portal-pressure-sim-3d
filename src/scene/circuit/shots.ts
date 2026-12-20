@@ -1,6 +1,6 @@
 import type { Shot } from '../camera/shots.ts';
 import { MAP_CENTRE, MAP_K, mapToScene, turnScenePt } from './map.ts';
-import { VB_CIRC } from './data.copied.ts';
+import { VB_CIRC } from './data.ts';
 
 /** The map's drawn box in map units (2D stage-fit.js ART_CIRC): the figure the camera frames. The view box is 8% taller than it, and framing that left the map small, high under the top bar and short of the view pill. */
 export const ART_CIRC: readonly [number, number, number, number] = [70, 30, 1330, 730];

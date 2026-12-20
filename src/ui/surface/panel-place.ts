@@ -13,7 +13,7 @@
 // Pure numbers, so node judges every screen (tests/panel-place.test.ts).
 import type { DeviceClass, Rect, Viewport } from '../layout/device.ts';
 import { M } from '../shell/metrics.ts';
-import { WIDE_EDGE } from '../layout/rules2d.ts';
+import { WIDE_EDGE } from '../layout/card-rules.ts';
 import { TOP_GAP } from '../layout/column.ts';
 import { footHeight, layoutClass, topBarH } from '../shell/room.ts';
 import { RAIL_W, SIDEWAYS_GAP, testsPlace, type TestsPlace } from '../tests/place.ts';

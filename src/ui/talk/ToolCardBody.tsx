@@ -74,7 +74,7 @@ import { useLapse } from '../../decks/hp/lapse.ts';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
 import { LazyBoundary } from '../shell/LazyBoundary.tsx';
 import { useUi } from '../ui-store.ts';
-import { layoutOf, isSideways } from '../layout/rules2d.ts';
+import { layoutOf, isSideways } from '../layout/card-rules.ts';
 import { useToolRoomValue } from './tool-room.ts';
 import { useRoomFit } from './room-fit.ts';
 import { AbdomenPane } from '../tests/abdomen/AbdomenPane.tsx';

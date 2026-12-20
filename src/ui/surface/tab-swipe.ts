@@ -7,10 +7,10 @@
 // What is written while the finger moves is `transform` alone, by the clock (menu/motion.ts follow and glide); the page is read at the touch or at the claim, never as the
 // finger moves.
 // @ts-ignore plain JS copied from the 2D app
-import { ownsSideways, pageGo } from '../menu/swipe.copied.js';
+import { ownsSideways, pageGo } from '../menu/swipe.js';
 import { OWNS_DRAG, axisFrom } from './gesture.ts';
 // @ts-ignore plain JS copied from the 2D app
-import { releaseSpeed, carryCurve, cssCurve, D_SMALL } from '../tests/copied/ease.copied.js';
+import { releaseSpeed, carryCurve, cssCurve, D_SMALL } from '../tests/kit/ease.js';
 import { follow, glide, type Glide } from '../menu/motion.ts';
 import { clock } from '../../clock/frame.ts';
 

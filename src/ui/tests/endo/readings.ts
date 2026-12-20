@@ -1,8 +1,8 @@
 // What the Endoscopy readings print for a frame, and a slide's options for the scope (2D instruments.js createEndoscopy update() and configure()). Pure: the pane renders it and the test reads it.
-import { fmt } from '../copied/num.copied.js';
-import { airRatio } from '../copied/endo-size.copied.js';
-import { endoscopyLabel } from '../copied/instrument-aria.copied.js';
-import { ENDO_WORDS as W } from '../copied/endo-words.copied.js';
+import { fmt } from '../kit/num.js';
+import { airRatio } from '../kit/endo-size.js';
+import { endoscopyLabel } from '../kit/instrument-aria.js';
+import { ENDO_WORDS as W } from '../kit/endo-words.js';
 import { metricsOf } from '../frame.ts';
 import { bandsPlaced } from '../../action/bands-on.ts';
 

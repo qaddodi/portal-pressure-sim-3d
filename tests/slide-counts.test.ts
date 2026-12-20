@@ -10,7 +10,7 @@ import { SOURCE_IDS, loadSource } from '../src/decks/source.ts';
 import { splitExtra } from '../src/decks/overlay.ts';
 import { lazyDecks } from '../src/decks/registry.ts';
 import { UI } from '../src/ui/strings.generated.ts';
-import { HP_DECKS } from '../src/decks/hp/ids.copied.ts';
+import { HP_DECKS } from '../src/decks/hp/ids.ts';
 
 test('the slide counts are the decks\' own: the generated file is what the generator writes today', async () => {
   const counts = await countSlides();

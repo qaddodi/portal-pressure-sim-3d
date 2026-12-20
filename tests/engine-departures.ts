@@ -29,6 +29,6 @@ export type AdvancedRecord = { base: Record<string, number> | null; cases: Recor
 export const advancedKey = (c: { id: string; value: number | boolean }): string => `${c.id}=${c.value}`;
 export const advancedRecord = (): AdvancedRecord => JSON.parse(readFileSync(new URL('./fixtures/advanced-numbers-3d.json', import.meta.url), 'utf8')) as AdvancedRecord;
 export function advancedNumbers(): AdvancedFx {
-  const fx = JSON.parse(readFileSync(new URL('./fixtures/advanced-2d.json', import.meta.url), 'utf8')) as AdvancedFx, rec = advancedRecord();
+  const fx = JSON.parse(readFileSync(new URL('./fixtures/advanced-baseline.json', import.meta.url), 'utf8')) as AdvancedFx, rec = advancedRecord();
   return { ...fx, base: rec.base ?? fx.base, cases: fx.cases.map((c) => ({ ...c, readings: rec.cases[advancedKey(c)] ?? c.readings })) };
 }

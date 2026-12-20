@@ -10,7 +10,7 @@ import type { Deck } from '../decks/schema.ts';
 import type { Rect, Viewport } from './layout/device.ts';
 import { deviceClass, type DeviceClass } from './layout/device.ts';
 import type { Plan } from './layout/plan.ts';
-import { isSideways } from './layout/rules2d.ts';
+import { isSideways } from './layout/card-rules.ts';
 import { publishLayout } from './layout/layout-class.ts';
 import { walletStart, swap as walletSwap, resetForSlide, type WalletState } from './wallet/wallet-machine.ts';
 import { first, apply, goto, samePos, isLast, type Pos, type Move, type Stop } from './deck/presenter-machine.ts';

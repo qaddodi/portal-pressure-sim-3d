@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { MAPPED, NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { VESSEL_FS, VESSEL_VS } from '../src/scene/vessels/shaders.ts';
 import { CIRC_INK_K, MAP_DEPTH_STEP, inkWidthCss } from '../src/scene/vessels/cel-ink.ts';
-import { CIRCUIT_D, CIRCUIT_TREES } from '../src/scene/circuit/data.copied.ts';
+import { CIRCUIT_D, CIRCUIT_TREES } from '../src/scene/circuit/data.ts';
 import { courseOf } from '../src/scene/circuit/paths.ts';
 import { MAP_K, circBoostOf, mapToScene } from '../src/scene/circuit/map.ts';
 import { mapDepthOf, mapDepthOfTube, mapOrder } from '../src/scene/circuit/map-depth.ts';

@@ -9,7 +9,7 @@
 //   buildResults(model, hk)  the DOM, built once; its update(model) writes only text, attributes and transforms into fixed slots when the next round has the
 //                            same shape (the same scenarios in the same places, the same readings), and returns false when it has not, so the flow rebuilds
 //                            the view under the shared fade. Every number is tabular in a fixed-width slot: a new round changes no layout.
-import { h, svgIcon, swapText } from './dom2d.ts';
+import { h, svgIcon, swapText } from './readings-dom.ts';
 import { READINGS, READING_KEYS, MIN_READINGS, FEW_READINGS, numberText, modelText, rangeText, factsSummary } from '../../engine/hales/portal/inverse.js';
 import { FAMILY, LESION, U_MIN, U_MAX } from '../../engine/hales/portal/inverse-families.js';
 

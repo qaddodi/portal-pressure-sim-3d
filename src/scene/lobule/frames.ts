@@ -1,17 +1,18 @@
 // Where the lobule and the sinusoid stand: INSIDE the liver, one inside the other (owner, 19 Nov: "the lobule and sinusoid views have to be INSIDE. so like a
 // dive in"). Three frames, each a place and a scale, each built in its own comfortable local units:
-//   the scene (the body plate, 2D frame src/scene/frame2d.ts)  >  the lobule (a point inside the right lobe, 1/150 of the scene)  >  the sinusoid (a point on a
+//   the scene (the body plate, 2D frame src/scene/figure-frame.ts)  >  the lobule (a point inside the right lobe, 1/150 of the scene)  >  the sinusoid (a point on a
 //   sinusoid of the lobule, about a tenth of the lobule's own scale again).
 // The camera's dive is one straight move through them (camera/rig.ts blends the distance and the framing geometrically when the scales differ a lot).
 // A point is "inside the liver" when it lies inside the liver mesh; the placeholder right lobe is an ellipsoid (anatomy/placeholder.ts), and the artist's
 // real liver replaces it, so the place is ONE constant in the 2D frame (LIVER_2D) to move when the mesh differs (tests/scene-dive.test.ts checks it is inside).
-import { x2d, x3, y2d, y3 } from '../frame2d.ts';
+import { x2d, x3, y2d, y3 } from '../figure-frame.ts';
 import type { V3 } from './shots.ts';
 import { NETWORK } from '../vessels/network.ts';
 import { centrelineOf } from '../vessels/centreline.ts';
 import { firstPieceOf, lastPieceOf } from '../anatomy/whole-pieces.ts';
 
-/** The place in the 2D figure's world units (x right, y down; the confluence is at 700, 556) the dive goes to: the open liver between the right portal branch (below: (602,442) up-left to the right sinusoid fan at about (450,340)), the right hepatic vein (above, y about 245) and the IVC (right, x about 620), about 65 units clear of each (owner, 20 Nov: zoom in between the right portal vein and the IVC, not to the edge). The courses are src/scene/vessels/paths.copied.ts. */
+/** Where the dive goes, in the figure's units (x right, y down): the open liver between the right portal branch, the right hepatic vein and the IVC, about 65 units clear of each
+ *  (owner, 20 Nov: between the right portal vein and the IVC, not to the edge; courses in src/scene/vessels/paths.ts). */
 export const LIVER_2D = { x: 515, y: 330 } as const;
 /** Depth of the place (the organs straddle z = 0; the right lobe's centre is a little behind the plate's middle). */
 export const LIVER_Z = -0.15;

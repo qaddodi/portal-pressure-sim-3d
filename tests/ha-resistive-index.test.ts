@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
-import { TWO_INFLOWS } from '../src/decks/rw/copied/two-inflows.ts';
+import { TWO_INFLOWS } from '../src/decks/rw/kit/two-inflows.ts';
 import { HA_RI } from '../src/ui/tests/doppler/model.ts';
 
 const model = readFileSync(new URL('../src/ui/tests/doppler/model.ts', import.meta.url), 'utf8');

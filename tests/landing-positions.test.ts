@@ -1,5 +1,5 @@
 // WHERE each collateral, shunt, stent, strand and the caput fan opens and closes on its host (owner, 21 Nov 2026: "does this also check WHERE shunts and collaterals open and close? especially for shunts").
-// For every end the 2D app's own anchor (its course's end point, and the whole vein it lies on, found in 2D's own courses) is read from the copied 2D data (paths.copied.ts EDGE_PATH_2D, data.copied.ts CIRCUIT_D, the
+// For every end the 2D app's own anchor (its course's end point, and the whole vein it lies on, found in 2D's own courses) is read from the copied 2D data (paths.ts EDGE_PATH_2D, data.ts CIRCUIT_D, the
 // custom shunts' stations NODE_CIRCUIT through the copied router) and the 3D end is measured against it: the HOST (the whole vein, its pieces chained), the place along the host as a share u (measured between the
 // host's own first and last 2D points, so a carried-on start does not move it), the SIDE of the host (the sign of the cross product of the host's heading and the offset, in the figure's plane: the normal is z),
 // and the distance from the axis in host radii. Tolerances: u 0.03, across 1 host radius (or the end's own radius where that is the wider against a thin host), same side (where both stand off the axis), and the 3D end stands within SEWN_TOL_R radii of the host axis in 3D (depth included),
@@ -12,15 +12,15 @@ import { isPermanent } from '../src/scene/vessels/skin/inventory.ts';
 import { REST, coursesOf } from '../src/scene/vessels/shape.ts';
 import { setSmoothJoins } from '../src/scene/vessels/join-mode.ts';
 import { SEWN_TOL_R } from '../src/scene/vessels/shunt-ends.ts';
-import { EDGE_PATH_2D, NODE_POS_2D } from '../src/scene/vessels/paths.copied.ts';
-import { FEEDERS_2D } from '../src/scene/vessels/coil.copied.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
-import { CIRCUIT_D, CIRCUIT_TREES, CUSTOM_EDGES, NODE_CIRCUIT, ROUTER_STATIONS, VB_CIRC } from '../src/scene/circuit/data.copied.ts';
+import { EDGE_PATH_2D, NODE_POS_2D } from '../src/scene/vessels/paths.ts';
+import { FEEDERS_2D } from '../src/scene/vessels/coil-table.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
+import { CIRCUIT_D, CIRCUIT_TREES, CUSTOM_EDGES, NODE_CIRCUIT, ROUTER_STATIONS, VB_CIRC } from '../src/scene/circuit/data.ts';
 import { COURSES, mapCourse } from '../src/scene/circuit/course.ts';
 import { courseOf } from '../src/scene/circuit/paths.ts';
 import { sceneToMap } from '../src/scene/circuit/map.ts';
 import { circuitWidthMap } from '../src/scene/circuit/width.ts';
-import { createRouter } from '../src/scene/circuit/router.copied.js';
+import { createRouter } from '../src/scene/circuit/router.js';
 import { wholeOf } from '../src/scene/anatomy/placed-network.ts';
 
 const TOL_U = 0.03, TOL_R = 1;

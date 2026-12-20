@@ -17,7 +17,7 @@ import { readPictureLive } from './figure-scene.ts';
 import { aiExtras } from './review-page.ts';
 import { sleep, until, pad2, blobOf, bytesOf, STATE_WAIT, tagWords, stillPage, sheet, startCaptureClock, deckKit, RELEASED } from './capture-settle.ts';
 import { captureViews, CHOICE_SEL, CHOICE_ON_SEL, CHOICE_MAX, choiceName, collageLayout, countWords, slug, stampTime } from '../../capture/capture-model.ts';
-import { isSideways, layoutOf } from '../../layout/rules2d.ts';
+import { isSideways, layoutOf } from '../../layout/card-rules.ts';
 import { lastPicked, stopKey, pickWords, deckFolder } from './capture-pick.ts';
 import { wantedStops, needsBackJump, stepToEnd } from './capture-jump.ts';
 import { growCaptureTotal } from './progress.ts';

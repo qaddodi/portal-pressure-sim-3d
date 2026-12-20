@@ -3,10 +3,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { createTakeover, HOLD_MS } from '../src/ui/tests/copied/monitor-takeover.copied.js';
+import { createTakeover, HOLD_MS } from '../src/ui/tests/kit/monitor-takeover.js';
 import { eusMonitor, eusAt, eusSource, eusWords, resetMonitor, M } from '../src/ui/tests/endo/eus-source.ts';
-import { READS } from '../src/scene/procedures/copied/proc-anim.js';
-import { scriptOf } from '../src/ui/tests/ir/copied/reading-scripts.copied.js';
+import { READS } from '../src/scene/procedures/kit/proc-anim.js';
+import { scriptOf } from '../src/ui/tests/ir/kit/reading-scripts.js';
 import { EUS_AR, monitorHeight, captionOf } from '../src/ui/tests/endo/eus-words.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 

@@ -48,7 +48,7 @@ test('no other source file names a display family: every title reads the token (
     noComments(read(f)).split('\n').forEach((l, i) => { if (NAMED.test(l.replace(/\/\*.*?\*\//g, ''))) bad.push(`${f}:${i + 1}: ${l.trim().slice(0, 100)}`); });
   }
   // (the About credit names the typefaces in words, as the licence asks; it is text, not a font rule)
-  const rest = bad.filter((b) => !b.startsWith('src/ui/shell/about.copied.ts'));
+  const rest = bad.filter((b) => !b.startsWith('src/ui/shell/about.ts'));
   assert.deepEqual(rest, [], 'a title names a font family: read the token instead');
 });
 

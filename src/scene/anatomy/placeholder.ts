@@ -26,7 +26,7 @@ export function blob(sx: number, sy: number, sz: number, amount: number, seed: n
 export const FIGURE_Z = 0.2;
 /** The figure's extent (scene units): the drawn figure's own, the placed organs' box (source.ts VISIBLE_FIGURE_NAMES), what the gestures keep the middle of the free room
  *  inside of, so the figure is never lost, and what the label layer measures the figure's height by. It was the 2D plate's rectangle (x 380 to 1100, y 0 to 1000 by
- *  frame2d.ts), which the placement outgrew at the top (the esophagus, 0.11) and the foot (the bowel and rectum, 0.15) and left 0.21 of nothing on the right (27 Nov, the
+ *  figure-frame.ts), which the placement outgrew at the top (the esophagus, 0.11) and the foot (the bowel and rectum, 0.15) and left 0.21 of nothing on the right (27 Nov, the
  *  2D-plate audit). */
 const FIGURE_BOX = boxOfNames(VISIBLE_FIGURE_NAMES).box!;
 export const PLATE_BOUNDS = { x0: FIGURE_BOX[0], x1: FIGURE_BOX[3], y0: FIGURE_BOX[1], y1: FIGURE_BOX[4] } as const;

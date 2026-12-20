@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { Vector3, type BufferGeometry } from 'three';
 import { organAnchor } from '../src/ui/deck/figure-calls.ts';
 import { anchorPoint } from '../src/scene/labels/figure-cards.ts';
-import { ORGAN_ANCHOR_2D } from '../src/scene/labels/figure2d.copied.ts';
+import { ORGAN_ANCHOR_2D } from '../src/scene/labels/figure-targets.ts';
 import { ORGAN_MESHES, setOrganData, organsReady } from '../src/scene/organs/meshes.ts';
 import { caudateGeometry } from '../src/scene/organs/caudate.ts';
 

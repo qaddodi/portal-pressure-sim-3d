@@ -1,6 +1,6 @@
 // Writes the Treat card's words and the 2D app's answers the 3D port is tested against, from a checkout of the 2D app (never retyped):
 //   src/ui/treat/treat.generated.ts   tabs, drugs' notes, the fluids, the procedure table, the surgical shunts' records, the toasts and the other lines of chart.js
-//   tests/fixtures/changes-2d.json     the Changes list (inspector.js activeInterventions) and the count of treatments running (chart.js treatCount), for every
+//   tests/fixtures/changes-baseline.json     the Changes list (inspector.js activeInterventions) and the count of treatments running (chart.js treatCount), for every
 //                                      preset and for edits that exercise each branch, as the 2D app words them
 // Usage: node scripts/gen-treat.mjs --from <2D checkout, preview branch>
 // Every string taken from chart.js's code (a toast, a title) is looked for in the source first: the generator stops if 2D no longer says it, so the 3D words cannot drift.
@@ -113,5 +113,5 @@ for (const pr of PRESETS) {
     applied: Object.fromEntries(SURGICAL.map((s) => { const q = s.apply(structuredClone(p)); return [s.id, { rex: q.rex, dsrs: q.dsrs, portocaval: q.portocaval, portocavalSide: q.portocavalSide, mesocaval: q.mesocaval }]; })) });
 }
 mkdirSync(resolve(root, 'tests/fixtures'), { recursive: true });
-writeFileSync(resolve(root, 'tests/fixtures/changes-2d.json'), JSON.stringify({ generatedFrom: '2D preview branch, chart.js + inspector.js + surgical-shunts.js', cases: out, shunts }, null, 1) + '\n');
-console.log(`treat.generated.ts, changes-2d.json (${out.length} cases, ${shunts.length} shunt rows)`);
+writeFileSync(resolve(root, 'tests/fixtures/changes-baseline.json'), JSON.stringify({ generatedFrom: '2D preview branch, chart.js + inspector.js + surgical-shunts.js', cases: out, shunts }, null, 1) + '\n');
+console.log(`treat.generated.ts, changes-baseline.json (${out.length} cases, ${shunts.length} shunt rows)`);

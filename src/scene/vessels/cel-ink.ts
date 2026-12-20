@@ -115,7 +115,8 @@ export const SHADOW_FEATHER = 0.55;
 /** The stencil bit only an opaque vessel surface writes in the vessels' pass (tubes, the cava veil, junction skins): the crossing shadow is drawn only where it is set, so it falls on a vessel and never on the liver or the page.
  *  Every stencil bit has one owner, declared in scene/compositor.ts STENCIL (the vessel bit was 4, the caudate's: GFX-11). */
 export const VESSEL_STENCIL = STENCIL.VESSEL;
-/** How far behind its own tube the hull lies, scene units (the tiers are 0.01 apart at the least, frame2d.ts TIER_Z; a tube's own bulge is at most 0.15 x its radius, shaders.ts TUBE_DEPTH_SHARE; at 0.007 a thin vessel of the same tier as a fat trunk is still nearer than the trunk's hull, tests/crossing-shadow.test.ts). */
+/** How far behind its own tube the hull lies, scene units (tiers 0.01 apart at least, figure-frame.ts TIER_Z; a tube bulges at most 0.15 x its radius, shaders.ts TUBE_DEPTH_SHARE;
+ *  at 0.007 a thin vessel of a fat trunk's tier is still nearer than the trunk's hull, tests/crossing-shadow.test.ts). */
 export const SHADOW_DEPTH = 0.007;
 /** The Circuit's: its lines are one plate, ordered by MAP_DEPTH_STEP apart (circuit/map-depth.ts), so the hull lies half a step behind. */
 export const MAP_DEPTH_STEP = 0.0002;

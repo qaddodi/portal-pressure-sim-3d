@@ -21,9 +21,9 @@ import { routeLayout, routeGeo, routePills } from '../src/ui/charts/flows/layout
 import { MAX_PILL_ROWS } from '../src/ui/charts/flows/frame.ts';
 import { measure } from '../src/ui/charts/measure.ts';
 import { PATHS, patientOf, chipsOf } from '../src/ui/charts/path/model.ts';
-import { RATE, MAP_WATCH, MAP_FALL, rateShown } from '../src/ui/deck/from2d/table-marks.js';
+import { RATE, MAP_WATCH, MAP_FALL, rateShown } from '../src/ui/deck/kit/table-marks.js';
 import { KIDNEY_CUTS } from '../src/engine/hales/portal/kidney-cuts.js';
-import { tileView, deltaFpAt } from '../src/ui/cards/tiles-2d.ts';
+import { tileView, deltaFpAt } from '../src/ui/cards/tile-model.ts';
 import { aheadUntil, wordsAhead, resultStepOf } from '../src/ui/deck/step-words.ts';
 import { specFor, procPlanOf } from '../src/ui/deck/procs-plan.ts';
 import type { CopiedDeck, CopiedSlide } from '../src/decks/hp/types.ts';

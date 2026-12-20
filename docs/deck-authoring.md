@@ -78,13 +78,13 @@ Each list below is read from the code, not typed here a second time. A value out
 | `PROCEDURE_PLAYS` | `tips`, `tipsgrad`, `brto`, `parto`, `carto`, `bato`, `hvpgcath`, `irivc`, `irpv`, `eus`, `eusglue`, `rex`, `evl`, `tamponade`, `dips`, `dsrs`, `paracentesis` | `src/scene/procedures/plays.ts`, the `procedure` a slide plays on the figure |
 | `SLIDE_OWNED_LAYERS` | `zones`, `zonemarks`, `units`, `trichrome`, `reticulin`, `hne` | `src/ui/deck/procs-plan.ts`, the lobule `layers` a slide switches on |
 | `COMMIT_KINDS` | `choose`, `predict` | `src/decks/interact.ts`, the ways the room commits |
-| `OCCLUSION_HOW` | `brto`, `parto`, `carto` | `src/scene/procedures/copied/procedure-names.js`, how the gastrorenal shunt was closed |
+| `OCCLUSION_HOW` | `brto`, `parto`, `carto` | `src/scene/procedures/kit/procedure-names.js`, how the gastrorenal shunt was closed |
 
 ### The figure
 
 - **The lobule's layers.** `layers: ['trichrome']` (or `zones`, `reticulin`, `hne`) eases that layer on while the slide is up and off when it is not; a slide's layers replace the viewer's stain and zones only (their lymph and bile stay theirs), and the viewer's own picks come back when the talk closes. The five stain slides (`lobule/stain`, `lobule/schisto-stain`, `lobule/cirr-stain`, `lobule/sos-stain`, `ncph/psvd-stain`) are ordinary slides that name `layers: ['trichrome']` with a lobule camera (`lobule`, `lobule:central`), some with a `compare` that switches the patient.
 - **The Show menu is the viewer's, not the slide's.** Its rows per view are one table (`VIEW_ROWS` in `src/ui/shell/show-rows.ts`: Collateral routes, Zones 1 to 3, Lymph, Bile, Stain), and the Stain pill above the lobule and Show > Stain are one pick. A slide never writes a menu row; it asks for `layers`, `lens`, `view` and `cam`, and the menu follows.
-- **How a vessel was closed.** The engine knows only `params.occluded[vessel]`. Everything the app says or draws about how (the scope's cast, the Treat list's words, the story's rows, a varix card's title) reads one table, `OCCLUSIONS` in `src/scene/procedures/copied/procedure-names.js` (vessel, material, procedure, the Treat words, the varix it treats, and for the gastrorenal shunt `how`). A slide that shows the shunt closed by plug and sponge writes `params: { occluded: { C5: true }, occludedBy: { C5: 'parto' } }` with `procedure: 'parto'`; `carto` is coils then sclerosant, and a shunt closed with no `occludedBy` reads as BRTO. **To add a way of closing a vessel**: one row in `OCCLUSIONS` (and a procedure key if it plays). Pinned by `tests/occlusion.test.ts` and `tests/parto-carto.test.ts`.
+- **How a vessel was closed.** The engine knows only `params.occluded[vessel]`. Everything the app says or draws about how (the scope's cast, the Treat list's words, the story's rows, a varix card's title) reads one table, `OCCLUSIONS` in `src/scene/procedures/kit/procedure-names.js` (vessel, material, procedure, the Treat words, the varix it treats, and for the gastrorenal shunt `how`). A slide that shows the shunt closed by plug and sponge writes `params: { occluded: { C5: true }, occludedBy: { C5: 'parto' } }` with `procedure: 'parto'`; `carto` is coils then sclerosant, and a shunt closed with no `occludedBy` reads as BRTO. **To add a way of closing a vessel**: one row in `OCCLUSIONS` (and a procedure key if it plays). Pinned by `tests/occlusion.test.ts` and `tests/parto-carto.test.ts`.
 
 ### The Chart is not a slide field
 
@@ -166,7 +166,7 @@ A slide the 2D deck never had (the five stain slides on 30 Nov, PARTO and CARTO 
 | Touch | Where | Pinned by |
 |---|---|---|
 | the slide's fields | the deck's `src/decks/*/…copied.ts`, between its neighbours | `decks-all-play`, `deck-card-fields`, `deck-readiness` |
-| its row as "a slide the 3D talk adds" | `OWN_3D_SLIDES` in `src/parity/own-slides.ts` | `decks-ag`, `decks-hp-data`, `decks-rw-copy`, `tiles-2d` (they read the 2D slides and skip this one) |
+| its row as "a slide the 3D talk adds" | `OWN_3D_SLIDES` in `src/parity/own-slides.ts` | `decks-ag`, `decks-hp-data`, `decks-rw-copy`, `tiles` (they read the 2D slides and skip this one) |
 | its say line (the first words of the notes) | `src/decks/say/more.ts` (or `core.ts`) | `say-lines` |
 | the menu's slide count | `slides` of the deck in `src/ui/strings.generated.ts` | `decks-all-play` |
 | the slide totals the tests hold | the counts in `decks-ag` and `deck-readiness` | those two |
@@ -200,7 +200,7 @@ holds all of this over the 40 decks and checks that the parity rows say the same
 Since 28 Nov 2026 the 2D app is no longer the master copy of a talk's words: the `*.copied.ts` files in `src/decks/` are the source. To change a slide's words, edit its file (title, line, notes, ask, checks, objectives) in a plain commit. Nothing regenerates them, no hash guards them, and no re-copy can undo the edit.
 See also `docs/retired-copy-scripts.md`. The copy scripts (`copy-*`, `port-decks-*`), the patch tables (`source-edits`, `baveno-edits`, the 28 Nov review edits) and the `apply-*` scripts are retired. The patches were already in the files when this changed, and `npm run export:lectures -- all --notes` printed the same words before and after.
 
-The HVPG deck's words are in the one copy every deck reads (`src/decks/hp/data/hvpg.copied.ts`); `src/decks/hvpg.ts` adds the first four slides' camera plates and names the fields they keep (`SLICE`); since card 17 (4 Dec) there is no second copy (`tests/hvpg-one-words.test.ts`).
+The HVPG deck's words are in the one copy every deck reads (`src/decks/hp/data/hvpg.ts`); `src/decks/hvpg.ts` adds the first four slides' camera plates and names the fields they keep (`SLICE`); since card 17 (4 Dec) there is no second copy (`tests/hvpg-one-words.test.ts`).
 The 2D numbers recorded in `tests/fixtures/` are frozen references for the engine tests; they are not regenerated from the 2D app.
 
 After a deck's words or numbers change, rebake its charts: `node scripts/bake-charts.mjs` (`--check` says which are stale). To read a talk as a person does, `npm run export:lectures -- <decks|all> --notes`.
@@ -219,7 +219,7 @@ After a deck's words or numbers change, rebake its charts: `node scripts/bake-ch
 | `openChart` | `src/ui/bigtime/open.ts` |
 | `runFeature` | `src/ui/shell/features.ts` |
 | `showRows` | `src/ui/shell/show-rows.ts` |
-| `occlusionOf` | `src/scene/procedures/copied/procedure-names.js` |
+| `occlusionOf` | `src/scene/procedures/kit/procedure-names.js` |
 
 ## The kidney tiles (built 11 Dec 2026, used by no slide yet)
 

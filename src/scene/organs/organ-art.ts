@@ -4,14 +4,14 @@
 // texture per organ (organ-art-paint.ts) and laid on the pillow by its position in the 2D frame, so it is cut to the pillow's outline, sits under the organ's ink and the
 // other organs hide it as they hide the fill. The organ painter (organ-shader.ts) is not edited: the patch below wraps its `main`, so a change there merges clean.
 import { type BufferGeometry, CanvasTexture, DataTexture, Float32BufferAttribute, LinearMipmapLinearFilter, type ShaderMaterial, type Texture, Vector2, Vector3, Vector4 } from 'three';
-import { ORGAN_TONES_2D } from '../../looks/organ-tones.copied.ts';
+import { ORGAN_TONES_2D } from '../../looks/organ-tones.ts';
 import type { LookId, Palette } from '../palette.ts';
 import { LOOK_IDS } from '../palette.ts';
-import { LUMA } from '../disease/copied/anatomy-b4.ts';
+import { LUMA } from '../disease/kit/anatomy-b4.ts';
 import { type OrganInks, type OrganState, organColour, rgbOf } from './organ-look.ts';
 import { type Art, type ArtTokens, type Ctx2D, type Surface, paintArt } from './organ-art-paint.ts';
 import { CUT_DISCARD } from './organ-shader.ts';
-import { ORIGIN_2D, UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../frame2d.ts';
+import { ORIGIN_2D, UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../figure-frame.ts';
 import { fetchBin } from '../../boot/fetch-bin.ts';
 import { reportFileLoss } from '../file-loss.ts';
 import { type PlaneMap, mapBox, planeMap, unmapX, unmapY } from './placed-map.ts';
@@ -55,7 +55,7 @@ const lookOf = (p: Palette): LookId => LOOK_IDS.find((id) => ORGAN_TONES_2D[id] 
 
 /** The per-vertex numbers of the esophagus on the stomach's pillow (the pillow is one shape with it, as 2D's SEAM_D is): `eso` how much of the esophagus's own tone shows
  *  (1 above y 226, none below y 262, as seamFG), `esoA` how much of the figure shows (1 below y 40, none above y -40, as esoFadeG). Linear in y, so the pillow's fine
- *  triangles carry them exactly. Positions are the scene's (frame2d.ts y2d). */
+ *  triangles carry them exactly. Positions are the scene's (figure-frame.ts y2d). */
 const smooth01 = (t: number): number => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
 export function esoAttributes(g: BufferGeometry, eso: ArtData['eso'], m: PlaneMap = planeMap('stomach')): void {
   const pos = g.getAttribute('position');

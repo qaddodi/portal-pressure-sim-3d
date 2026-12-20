@@ -1,8 +1,8 @@
 // The Presenter view's window: ?presenter-view=<session> on the app's own page. Text only (no figure, no GL context). Prompter C1 (owner, 1 Dec 2026; docs/approved/presenter-view.md): on a dark page,
 // the slide number and the pace against the talk's planned length, the talk clock, the line to say very large, the question when it is asked aloud, and the next slide's title. It follows the talk
-// over a BroadcastChannel (from2d/presenter-view.js); its keys go back to the talk (no buttons on screen). Closing either window leaves the other working.
-import { VIEW_QUERY, PROTOCOL, STALE_MS, channelOf, validSession, fromTalk, stateOk } from './from2d/presenter-view.js';
-import { keepAwake } from './from2d/wake-lock.js';
+// over a BroadcastChannel (kit/presenter-view.js); its keys go back to the talk (no buttons on screen). Closing either window leaves the other working.
+import { VIEW_QUERY, PROTOCOL, STALE_MS, channelOf, validSession, fromTalk, stateOk } from './kit/presenter-view.js';
+import { keepAwake } from './kit/wake-lock.js';
 import { applyLook, resolveLook, LOOKS } from '../../looks/looks.ts';
 import { useSettings } from '../../state/settings.ts';
 

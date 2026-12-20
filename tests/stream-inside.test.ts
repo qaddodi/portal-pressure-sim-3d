@@ -11,7 +11,7 @@ import { OrganLayer } from '../src/scene/organs/layer.ts';
 import { ORGAN_FS } from '../src/scene/organs/organ-shader.ts';
 import { GUT_RENDER } from '../src/scene/compositor.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 import { shaderText } from './shader-text.ts';
 
 test('the stream is drawn before the stomach, so the wall lies over it (never over the wall)', () => {

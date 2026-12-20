@@ -11,7 +11,7 @@ import { printed, vitalCells, metricsOfFp, vitalsFrame, vitalsLabel } from '../s
 import { valueText } from '../src/ui/text/tokens.ts';
 import { bpText, tableModel, UNCHANGED_UNDER, STEADY, circleKey, AFTER_SHUNT_LEGEND, printedFp } from '../src/ui/talk/table-model.ts';
 import { pendingRows } from '../src/ui/talk/table-rows.ts';
-import { atShown, fpv, STEP_REL } from '../src/ui/deck/from2d/table-marks.js';
+import { atShown, fpv, STEP_REL } from '../src/ui/deck/kit/table-marks.js';
 import { labsHTML } from '../src/ui/deck/notes-labs.ts';
 import { marksAsText } from '../src/ui/deck/notes-arrows.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
@@ -220,7 +220,7 @@ test('F3. no row of any table repeats its own name in the line under it', async 
 // ---- the owner's pick, 14 Dec: plain ink for BP and HR ------------------------------------------------------------------------------------------------------------------------------
 
 test('a blood pressure or heart rate that moves is an arrow in plain ink, never green "better" or red "worse", in every table (owner, 14 Dec: "Plain ink for BP and HR")', async () => {
-  const { effOf, neutralChange } = await import('../src/ui/deck/from2d/table-marks.js');
+  const { effOf, neutralChange } = await import('../src/ui/deck/kit/table-marks.js');
   for (const k of ['map', 'sbp', 'hr']) {
     assert.equal(neutralChange(k), true, `${k} is neutral`);
     for (const d of [-2, -1, 1, 2]) assert.equal(effOf(k, d), null, `${k} ${d}: no good or bad colour`);
@@ -257,7 +257,7 @@ test('a blood pressure mark is judged on the mean the reader is shown (the bedsi
 });
 
 test('every mark of every compared table is the one the key\'s rule gives the numbers the table prints, against the row it names; a colour is the column\'s, never a row\'s own', async () => {
-  const { effOf, STEP_REL, ASC_G2 } = await import('../src/ui/deck/from2d/table-marks.js') as unknown as {
+  const { effOf, STEP_REL, ASC_G2 } = await import('../src/ui/deck/kit/table-marks.js') as unknown as {
     effOf: (k: string, d: number) => 'good' | 'bad' | null; STEP_REL: Record<string, number>; ASC_G2: number };
   const calm: string[] = [];
   let checked = 0;

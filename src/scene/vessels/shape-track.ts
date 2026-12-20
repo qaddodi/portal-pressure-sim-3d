@@ -8,8 +8,8 @@ import { CoilState, LOOK_SITE, type Pin, varixGrowth, varixSize, varixSpreadK } 
 export const VARIX_BEAD_FLOOR = 0.16;
 import { REST, type ShapeState, coursesOf, seamState, bodyTubularOf, varixPressRamp } from './shape.ts';
 import { type BuiltTubes, buildTubesSteps } from './tubes-gl.ts';
-import { BEAD_SITE, varixBead } from './varix-bead.copied.js';
-import { bandsStep } from './band-ease.copied.js';
+import { BEAD_SITE, varixBead } from './varix-bead.js';
+import { bandsStep } from './band-ease.js';
 import { slicesFor } from '../circuit/geometry.ts';
 import { sewOnMap } from '../circuit/map-sewn.ts';
 import { type LerpPlan, RESHAPE_ATTRIBUTES, type ReshapeFrame, type VesselObject } from './vessel-object.ts';

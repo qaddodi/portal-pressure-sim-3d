@@ -3,14 +3,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { ABDOMEN_OUTLINES } from '../src/scene/disease/copied/anatomy-b4.ts';
+import { ABDOMEN_OUTLINES } from '../src/scene/disease/kit/anatomy-b4.ts';
 import { outlinePolygon, wallDistance, fluidTone } from '../src/scene/disease/ascites.ts';
 import { hullProfile, hullSlice } from '../src/scene/disease/ascites-hull.ts';
 import { CAVITY } from '../src/scene/disease/ascites-cavity.ts';
 import { GRAZE_CAP, HEADON_FORM, OUTLINE_A, OUTLINE_DARK, OUTLINE_PX, HI_ALPHA, HULL_FS, HULL_MID, HULL_TB_MAX, HULL_TF_MAX, HULL_VS, hullAlpha, hullVertex, type HullUniforms } from '../src/scene/disease/ascites-hull-glsl.ts';
 import { FEATHER_PX } from '../src/scene/disease/ascites-pool.ts';
 import { FOV, SHOTS } from '../src/scene/camera/shots.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 
 const W = 1440, H = 900;
 const camera = (): PerspectiveCamera => {

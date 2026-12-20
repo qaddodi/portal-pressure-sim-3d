@@ -1,4 +1,3 @@
-// Copied from the 2D app's src/ui/allpatients-model.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // @ts-nocheck
 // The all-patients chart's numbers and its layout (Mohammad, 7 Nov 2026, mock E1: "one large HVPG-over-time chart for all four patients ... a key shows HVPG,
 // stiffness and platelets at before, 1 year and 2 years"). Pure: it loads in node for the unit tests; the drawing is visual-allpatients.js.
@@ -9,7 +8,7 @@
 // slide by slide, so the chart's 1 and 2 year numbers are the slides' numbers); the chart samples them every three months. A patient with one year in
 // the deck gets a second: pace: true runs a year more on the last slide's ramp, carried on at the pace of that slide (a ramp from 0.45 to 0.35 goes on
 // from 0.35 to 0.25). That year is the model's, not a slide's, and the chart draws it dotted.
-import { clamp } from '../looks2d/num.js';
+import { clamp } from '../kit/num.js';
 import { TILE } from '../tiles.generated.ts';
 import { tickStep } from '../axes.ts';
 

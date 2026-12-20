@@ -3,7 +3,7 @@
 // that the tiles' names go under 12 px (dkFloorOf), the title ladder run again under each. 2D tries them in this order and keeps the first that fits (`steps()` inside `ladder()`).
 // Pure: the card layer measures a step, asks whether the pair fits, and asks for the next. What is left when the last step still does not fit is the words' pages and the pair's rise
 // into its top margin (layout/plan.ts), as before.
-import { WIDE, TITLE_RATIO, titleFloorK, dkFloorOf } from '../layout/rules2d.ts';
+import { WIDE, TITLE_RATIO, titleFloorK, dkFloorOf } from '../layout/card-rules.ts';
 
 /** The data card's block steps (presenter-ladders.js DK). */
 export const DK = [0.9, 0.8, 0.7, 0.6] as const;

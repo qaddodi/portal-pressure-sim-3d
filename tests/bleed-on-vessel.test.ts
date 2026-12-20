@@ -11,7 +11,7 @@ import { VARIX_COURSE, STREAM_MARGIN, TEAR_DEPTH_EASE, nearestOnCourse, inwardTo
 import { tearPoint } from '../src/scene/disease/tear.ts';
 import { poolFill, PUDDLE_FILL, STOMACH_BLOOD_ML } from '../src/scene/disease/targets.ts';
 import { POOL_FULL, poolShare, poolSurfaceY } from '../src/scene/organs/pool-level.ts';
-import { LUMEN, LUMEN_AREA, STO_Y0, STO_DY, STO_N } from '../src/scene/disease/copied/stomach-lumen.js';
+import { LUMEN, LUMEN_AREA, STO_Y0, STO_DY, STO_N } from '../src/scene/disease/kit/stomach-lumen.js';
 
 const SITES: BleedSite[] = ['VAR', 'GV'];
 

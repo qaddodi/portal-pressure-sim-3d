@@ -89,7 +89,7 @@ test('tests/area-sweeps.json: every anchor is a file, every area a directory, an
 
 test('on the real repo, a change in each area runs the walks and sweeps that broke unseen on 5 Dec', () => {
   const want: Record<string, string[]> = {
-    'src/decks/ag/choose-treatment.copied.ts': ['title-two-lines.test.ts', 'notes-live-numbers.test.ts', 'labels-everywhere.test.ts'],
+    'src/decks/ag/choose-treatment.ts': ['title-two-lines.test.ts', 'notes-live-numbers.test.ts', 'labels-everywhere.test.ts'],
     'src/clinical/facts.ts': ['title-two-lines.test.ts', 'notes-live-numbers.test.ts', 'sheet-content-fits.test.ts', 'sheet-detents.test.ts'],
     'src/scene/camera/shots.ts': ['labels-everywhere.test.ts', 'figure-leads-sweep.test.ts', 'heart-name-beside.test.ts', 'labels-asked-drawn.test.ts', 'sheet-detents.test.ts', 'sheet-content-fits.test.ts'],
     'src/scene/labels/geometry.ts': ['labels-everywhere.test.ts', 'figure-leads-sweep.test.ts'],

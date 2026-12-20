@@ -10,7 +10,7 @@ import { ORGAN_MESHES, setOrganData, organsReady } from '../src/scene/organs/mes
 import { poleEnds, scaleAbout, placedPoint, growPivot } from '../src/scene/organs/organ-axis.ts';
 import { planeMap, mapX } from '../src/scene/organs/placed-map.ts';
 import { SPLEEN_BASE_CM } from '../src/scene/disease/targets.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 import { figureCalls } from '../src/ui/deck/figure-calls.ts';
 import { figurePlan } from '../src/ui/deck/figure-plan.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';

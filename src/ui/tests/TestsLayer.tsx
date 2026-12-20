@@ -9,7 +9,7 @@ import { flushSync } from 'react-dom';
 import './tests.css';
 import './dock/dock-side.generated.css';
 import { useUi } from '../ui-store.ts';
-import { layoutOf, cardScale } from '../layout/rules2d.ts';
+import { layoutOf, cardScale } from '../layout/card-rules.ts';
 import { useTests, clearTestsFocus, takeTestsFocus } from './store.ts';
 import { PaneHost } from './Cv.tsx';
 import { TABS, PANE_ORDER, shortName, tinyName, PANES, type PaneId } from './panes.ts';
@@ -19,7 +19,7 @@ import { setTestsPlace } from './room.ts';
 import { publishPanel } from '../surface/room.ts';
 import { useColumnStep } from '../surface/wire.ts';
 import { steppedPlace } from '../surface/panel-place.ts';
-import { TAB_ICONS } from './copied/dock-words.copied.js';
+import { TAB_ICONS } from './kit/dock-words.js';
 import { CompareLine } from './CompareLine.tsx';
 import { ReadoutsPane } from './ReadoutsPane.tsx';
 import { startFeed } from './feed.ts';
@@ -37,9 +37,9 @@ import { PANEL_ROLE } from '../surface/kinds.ts';
 import { glideFigures } from './dock/figure-glide.ts';
 import { publishSideWidth } from './dock/app-classes.ts';
 import { useTestsStatus } from './dock/status.ts';
-import { runSegGlide } from '../treat/seg-glide.copied.ts';
+import { runSegGlide } from '../treat/seg-glide.ts';
 // @ts-ignore plain JS copied from the 2D app
-import { handOver } from './copied/hand-over.copied.js';
+import { handOver } from './kit/hand-over.js';
 import { D_FLIP, EASE_IN } from '../motion.ts';
 import { M } from '../shell/metrics.ts';
 import { topBarH } from '../shell/room.ts';
@@ -300,7 +300,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
   const style = {
     width: place.rect.w, height: place.rect.h, transform: `translate(${Math.round(place.rect.x)}px, ${Math.round(place.rect.y)}px)`,
     ['--t-sm' as string]: `${Math.max(12, Math.round(roles.lab))}px`, ['--t-plot' as string]: `${vars.plot}px`, ['--t-square' as string]: `${vars.square}px`,
-    // (a pane whose least does not fit the sheet keeps its least and scrolls in the card: css3d-over-2d.css, pane-need.ts)
+    // (a pane whose least does not fit the sheet keeps its least and scrolls in the card: base-overrides.css, pane-need.ts)
     ...(scrollMin ? { ['--pane-min' as string]: `${scrollMin}px` } : null),
   } as CSSProperties;
   // the sizes 2D's dock hands its panes (dock.js sizeObserver: --plot-h, --square-size on the workspace)

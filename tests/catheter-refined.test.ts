@@ -13,10 +13,10 @@ import { ROUTE_KINDS } from '../src/scene/procedures/route.ts';
 import { LUMEN_COMFORT, CATHETER_SLIM, drawnShare, route3d, routeVessels } from '../src/scene/procedures/route3d.ts';
 import { SHAFT_MAX_SHARE, TIP_END_K, TIP_LEN_R, tipRadius, MARK_UNITS, MARK_HALF } from '../src/scene/devices/catheters/proc-catheter.ts';
 import { CATH_EDGE, BALLOON_EDGE, resolveEdge } from '../src/scene/devices/edges.ts';
-import { DEVICE_TOKENS } from '../src/scene/procedures/copied/device-tokens.copied.ts';
+import { DEVICE_TOKENS } from '../src/scene/procedures/kit/device-tokens.ts';
 import { DEVICE_SIDES, WIRE_SIDES } from '../src/scene/devices/tube-rings.ts';
 import { indexOf } from '../src/engine/vessel-data.ts';
-import { UNITS_PER_SCENE as U } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE as U } from '../src/scene/figure-frame.ts';
 
 setSmoothJoins(true);   // (the app's default)
 const STRICT = ['hvpg', 'tips', 'tipscoil', 'ppgperc', 'ivcread'];

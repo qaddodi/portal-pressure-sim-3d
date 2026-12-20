@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { hvpgFrame } from '../src/ui/tests/ir/hvpg.ts';
-import { T, newWave } from '../src/ui/tests/copied/hvpg-clock.copied.js';
+import { T, newWave } from '../src/ui/tests/kit/hvpg-clock.js';
 import { STEPS } from '../src/ui/tests/ir/hvpg.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 

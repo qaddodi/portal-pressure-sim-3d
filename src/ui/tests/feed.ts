@@ -7,9 +7,9 @@
 //   RA IVCS RHV CONF SIN_R VAR AO SV SMV  node pressures (mmHg)
 import { onFrame, engine, holdTraces } from '../../engine/index.ts';
 import type { EngineFrame } from '../../engine/index.ts';
-import { createBeatClock } from './copied/ekg.copied.js';
+import { createBeatClock } from './kit/ekg.js';
 import { bandsPlaced } from '../action/bands-on.ts';
-import { createFreewheel } from './copied/freewheel.copied.js';
+import { createFreewheel } from './kit/freewheel.js';
 import { recordDay, calmedDays } from '../../engine/hales/portal/trail-calm.js';
 import { treatmentKey } from '../../engine/hales/portal/change-events.js';
 import { TRACES, LAG_S } from '../charts/trace-shared.ts';

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LOOK_IDS } from '../src/looks/looks.ts';
-import { LOOKS as TABLE } from '../src/ui/charts/looks2d/chart-looks/index.js';
+import { LOOKS as TABLE } from '../src/ui/charts/kit/chart-looks/index.js';
 import { look } from '../src/ui/charts/looks.ts';
 import { ctxOf } from './charts-helpers.ts';
 

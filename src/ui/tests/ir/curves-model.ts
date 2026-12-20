@@ -1,4 +1,4 @@
-// What Tube vs patient needs besides the 2D file's curve tool (copied/curves-parts.copied.js): the sweep's key (stent, setting, day), the setting as the stent stands now (filled from the engine's geometry
+// What Tube vs patient needs besides the 2D file's curve tool (kit/curves-parts.js): the sweep's key (stent, setting, day), the setting as the stent stands now (filled from the engine's geometry
 // where the parameters leave it unset, so the dashed line has somewhere to stand), and the ring's live reading. Pure, so a test reads it.
 import type { StentId } from './store.ts';
 

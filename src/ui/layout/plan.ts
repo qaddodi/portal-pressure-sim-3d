@@ -3,7 +3,7 @@
 // and frames the subject there by shifting its projection (docs/look-and-feel.md section 8).
 //
 // The places are the 2D app's (owner, 19 Nov 2026: iPhone, iPhone on its side, iPad and Mac "should all be the same if not better"); the numbers are in
-// rules2d.ts and tests/ui-parity-2d.test.ts holds them to the 2D app's:
+// card-rules.ts and tests/card-rules-parity.test.ts holds them to the 2D app's:
 //   Mac, iPad on its side (wide, short): the words' card at the top left, the data card UNDER it at the same width, a gap of 0.6 margin; a pair a little too
 //     tall rises into the top margin (never closer than 4 px). Where it still does not fit the pair stays stacked (the 2D app shrinks the data card's blocks;
 //     here nothing shrinks, so the words page). The Back / Next pill stands at the lower right of the screen.
@@ -19,7 +19,7 @@ import { deviceClass } from './device.ts';
 import { NARROW_STAGE, halfFor } from '../../scene/camera/shots.ts';
 import {
   layoutOf, isSideways, margin, wideEdge, cardWidth, sideColW, pairGap, FIG_MIN, figFloorOf, phonePlan, GRIP, type Layout,
-} from './rules2d.ts';
+} from './card-rules.ts';
 import { COL_SHARE, PHONE_EDGE } from './column.ts';
 
 export type CardId = 'title' | 'case' | 'teach' | 'ladder' | 'table' | 'check' | 'visual';
@@ -400,7 +400,7 @@ export function planLayout(
     // Mac, iPad on its side: words top left, the data card under it at the same width.
     const cm = margin(vp.w, vp.h, layout);
     const w = widthOf(vp);
-    const x = wideEdge(safe.left);   // (the one left edge of a wide screen, free play's too: rules2d.ts WIDE_EDGE; the top, foot and pair gap keep the margin)
+    const x = wideEdge(safe.left);   // (the one left edge of a wide screen, free play's too: card-rules.ts WIDE_EDGE; the top, foot and pair gap keep the margin)
     const top0 = Math.max(cm, safe.top + 8);
     const limit = vp.h - Math.max(cm, safe.bottom);
     const gap = pairGap(vp.w, vp.h, layout);

@@ -4,9 +4,9 @@
 import { withAlpha, type Rgba } from '../../charts/colour.ts';
 import type { Palette } from '../../charts/palette.ts';
 import type { Frame, Shape } from '../../charts/scene.ts';
-import { SCOPE_TOKENS } from '../copied/scope-tokens.copied.js';
+import { SCOPE_TOKENS } from '../kit/scope-tokens.js';
 import { parseColour } from '../../charts/colour.ts';
-import { scopeTear } from '../copied/endo-motion.copied.js';
+import { scopeTear } from '../kit/endo-motion.js';
 import { bleedShapes } from './bleed.ts';
 import type { FieldState } from './field.ts';
 import { scopeCircle, HAIRLINE } from './scope-geometry.ts';

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HISTORIES } from '../src/ui/histories/index.generated.ts';
 import { COURSES } from '../src/ui/histories/courses.ts';
-import { PROBES } from '../src/ui/tests/doppler/copied/doppler-tables.copied.js';
+import { PROBES } from '../src/ui/tests/doppler/kit/doppler-tables.js';
 import { PRESETS } from '../src/ui/bigtime/presets.ts';
 import { useBig } from '../src/ui/bigtime/store.ts';
 import { useShell } from '../src/ui/shell/store.ts';

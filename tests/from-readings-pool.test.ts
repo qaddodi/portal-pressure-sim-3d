@@ -1,11 +1,11 @@
-// From readings' live fit runs a round's patients on a pool of runner workers (11 Dec 2026, the fit redesign). The page decides what to run (inverse-remote.copied.js)
-// and each runner (inverse-worker.copied.js) runs the patient it is handed. Here the runners are fake workers that answer through the real runner's runJob (the
+// From readings' live fit runs a round's patients on a pool of runner workers (11 Dec 2026, the fit redesign). The page decides what to run (inverse-remote.js)
+// and each runner (inverse-worker.js) runs the patient it is handed. Here the runners are fake workers that answer through the real runner's runJob (the
 // real engine) on a timer, so the whole loop runs in node: a refinement ends with done, every runner's rows reach the table, a new request mid-round drops the
 // stale replies' progress without losing their rows, and the hepatic artery's beat is asked for only when an artery velocity was entered.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createInverseRemote, poolSize } from '../src/ui/readings/copied/inverse-remote.copied.js';
-import { runJob } from '../src/ui/readings/copied/inverse-worker.copied.js';
+import { createInverseRemote, poolSize } from '../src/ui/readings/kit/inverse-remote.js';
+import { runJob } from '../src/ui/readings/kit/inverse-worker.js';
 import { LIBRARY } from '../src/engine/hales/portal/inverse-library.js';
 import { pointsOf } from '../src/engine/hales/portal/inverse.js';
 

@@ -16,7 +16,7 @@ import { chainOf, sequencer, changes } from '../src/decks/hp/numbers.ts';
 import { SOURCE_IDS, loadSource } from '../src/decks/source.ts';
 import { trustBaked, bakedById } from '../src/ui/charts/baked/store.ts';
 import { tokensOf, valueText, plainText } from '../src/ui/text/tokens.ts';
-import { slideTiles, tileView, respFp } from '../src/ui/cards/tiles-2d.ts';
+import { slideTiles, tileView, respFp } from '../src/ui/cards/tile-model.ts';
 import { tableModel, type ResolvedRow } from '../src/ui/talk/table-model.ts';
 import { spansFor, pillReadings, HEPATIC_VEIN_SPANS, SPANS } from '../src/ui/charts/profile/model.ts';
 import { planeLayout, planeOf, planeReading, planeWords } from '../src/ui/charts/plane/model.ts';

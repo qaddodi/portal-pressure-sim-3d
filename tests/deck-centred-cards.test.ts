@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import { sideColW } from '../src/ui/layout/rules2d.ts';
+import { sideColW } from '../src/ui/layout/card-rules.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { planLayout, barOf, centredBox, centredKind, pzhOf, type Need } from '../src/ui/layout/plan.ts';

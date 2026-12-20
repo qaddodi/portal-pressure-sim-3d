@@ -1,13 +1,13 @@
 // The pool of blood in the stomach, as the organ shader draws it per pixel (organ-shader.ts poolA / poolLand / poolDelta). The level used to be painted per vertex
 // (VertexPaint.fillStomach): on a mesh a vertex every few units the waterline was jagged and smeared, and the pool had no surface. Now the CPU only works out where the level is
 // (the jet's own landing level: lumenSurface of POOL_FULL of the eased poolFill) in the stomach's box, and the pixels do the rest. Pure arithmetic: tests read it.
-import { SITES } from '../disease/copied/anatomy-b4.ts';
-import { bleedShapesInto, makeBleedRows } from '../disease/copied/bleed-shapes.js';
-import { lumenSurface } from '../disease/copied/stomach-lumen.js';
+import { SITES } from '../disease/kit/anatomy-b4.ts';
+import { bleedShapesInto, makeBleedRows } from '../disease/kit/bleed-shapes.js';
+import { lumenSurface } from '../disease/kit/stomach-lumen.js';
 import { PUDDLE_FILL } from '../disease/targets.ts';
 import { fitStream } from '../disease/stream-fit.ts';
 import { TUBE_RINGS } from '../disease/jet.ts';
-import { UNITS_PER_SCENE, x3, y3 } from '../frame2d.ts';
+import { UNITS_PER_SCENE, x3, y3 } from '../figure-frame.ts';
 
 /** An organ's box as the shader has it: (min x, max y, width, height) in scene units (`box`). */
 export type PoolBox = readonly [number, number, number, number];

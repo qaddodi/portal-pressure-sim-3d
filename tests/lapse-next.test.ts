@@ -6,7 +6,7 @@ import { daysAt, driftEase, lapseNext, setLapseSkip, skipPace, skipSpeed, SKIP_M
 import { pushShotOf } from '../src/decks/hp/lapse-cam.ts';
 import { camPlan } from '../src/decks/hp/cams.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import type { CopiedDeck, CopiedSlide } from '../src/decks/hp/types.ts';
 import { loadSource } from '../src/decks/source.ts';

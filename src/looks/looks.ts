@@ -2,7 +2,7 @@
 // UI tokens become CSS custom properties on :root (applyLook); the 3D scene reads the same table through lookTones().
 export type LookId = 'light' | 'soft' | 'dark' | 'navy' | 'black';
 import { pressureViolet, pressureWine } from '../scene/lenses/pressure-ramp.ts';
-import { TOKENS, layOver, tokensOfLook } from '../ui/charts/looks2d/theme-tokens.js';
+import { TOKENS, layOver, tokensOfLook } from '../ui/charts/kit/theme-tokens.js';
 export type LookChoice = LookId | 'system';
 export const LOOK_IDS: readonly LookId[] = ['light', 'soft', 'dark', 'navy', 'black'];
 export const LOOK_LABELS: Record<LookChoice, string> = { light: 'Light', soft: 'Soft', dark: 'Dark', navy: 'Navy', black: 'Black', system: 'System' };
@@ -32,7 +32,7 @@ export interface Look {
 // The far lobules are painted from their own two tones, a lighter cell over a deeper gap (--og-field-1 and -2),
 // so they stay readable under the blur and the wash. Vessel identities, the pressure and flow ramps, the status colours and the grounds are untouched.
 //
-// The 2D token table (looks2d/theme-tokens.js) is generated and never edited, so the lobule's four tissue tokens are laid over it here, once, before any reader builds a look's tokens
+// The 2D token table (kit/theme-tokens.js) is generated and never edited, so the lobule's four tissue tokens are laid over it here, once, before any reader builds a look's tokens
 // (it is part of looks.ts, which lz-colours.ts imports for it:
 // one file fewer in the boot entry, whose file ceiling the separate file hit).
 // The page's CSS variables carry the same values (lookVars), for the readers that take them from the document (the sinusoid's palette).

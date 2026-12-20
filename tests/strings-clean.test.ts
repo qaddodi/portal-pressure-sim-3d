@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { UI } from '../src/ui/strings.generated.ts';
-import { LENS_WORDS } from '../src/scene/lenses/words.copied.ts';
+import { LENS_WORDS } from '../src/scene/lenses/words.ts';
 
 // What a person must never read in a string: a source escape (a backslash-u), an HTML entity, a doubled backslash.
 const BAD = /\\u[0-9a-fA-F]{4}|\\x[0-9a-fA-F]{2}|\\[nt'"]|&(?:#\d+|#x[0-9a-fA-F]+|[a-zA-Z]{2,8});/;

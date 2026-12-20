@@ -5,7 +5,7 @@
 // (scripts/gen-shunt-courses.mjs) and the app reads the table. This checks the table is what its inputs lay, and every course in it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CUSTOM_EDGES } from '../src/scene/circuit/data.copied.ts';
+import { CUSTOM_EDGES } from '../src/scene/circuit/data.ts';
 import { BEND_R, bendR, customShuntCourse, landingAlpha, nearestOn } from '../src/scene/circuit/custom-course.ts';
 import { SHUNT_COURSES_SIG } from '../src/scene/circuit/shunt-courses.generated.ts';
 import { bodyGrid, buildOrganFields } from '../scripts/shunt-route/organ-field.ts';

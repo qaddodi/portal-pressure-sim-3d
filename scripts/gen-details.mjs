@@ -1,7 +1,7 @@
 // Lifts the 2D app's Details face (the inspector's panel for a selected vessel, compartment or organ) from a checkout of the 2D app, never retyped:
 //   src/ui/action/details.generated.ts   the vessels' About words (ABOUT_EDGE), each organ's kicker, title, About words, stat names and Why? metric (ORGAN_ABOUT), and
 //                                        the panel's own few words, each checked to still be in inspector.js
-//   tests/fixtures/details-2d.json       what the panel's readings say for six patients (the organs' stat lambdas run as 2D wrote them; the vessels' and compartments'
+//   tests/fixtures/details-baseline.json       what the panel's readings say for six patients (the organs' stat lambdas run as 2D wrote them; the vessels' and compartments'
 //                                        stats are the 2D formulas of edgePanel and nodePanel, over the 2D app's own readings), the oracle tests/action-details.test.ts holds the port to
 // Usage: node scripts/gen-details.mjs --from <2D checkout>
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -20,7 +20,7 @@ const { readings } = await import(at('src/ui/inspector.js'));
 const { store } = await import(at('src/ui/store.js'));
 // (The frames are this repository's engine's, so the indices are its topology's: the 2D app's own file is read for words only.)
 const { EDGES, NODES, dMinOf } = await import(pathToFileURL(resolve(root, 'src/engine/hales/portal/topology.js')).href);
-const { dopplerVel } = await import(pathToFileURL(resolve(root, 'src/scene/lenses/vel-normal.copied.js')).href);   // (the 2D velNormal.js, copied; it reads the topology by index)
+const { dopplerVel } = await import(pathToFileURL(resolve(root, 'src/scene/lenses/vel-normal.js')).href);   // (the 2D velNormal.js, copied; it reads the topology by index)
 const { liveBalance } = await import(at('src/ui/balance-hold.js'));
 const { clamp } = await import(at('src/ui/util.js'));
 
@@ -106,5 +106,5 @@ for (const id of PRESETS) {
   out.patients[id] = rec;
 }
 core.dispose();
-writeFileSync(resolve(root, 'tests/fixtures/details-2d.json'), JSON.stringify(out));
-console.log(`details.generated.ts written; details-2d.json: ${organIds.length} organs, ${EDGE_IDS.length} vessels, ${NODE_IDS.length} compartments, ${PRESETS.length} patients`);
+writeFileSync(resolve(root, 'tests/fixtures/details-baseline.json'), JSON.stringify(out));
+console.log(`details.generated.ts written; details-baseline.json: ${organIds.length} organs, ${EDGE_IDS.length} vessels, ${NODE_IDS.length} compartments, ${PRESETS.length} patients`);

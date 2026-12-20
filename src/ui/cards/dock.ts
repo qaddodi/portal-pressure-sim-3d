@@ -5,7 +5,7 @@
 
 import { clock as theClock, type Clock, type FrameInfo, type Hold, DOM } from '../../clock/frame.ts';
 import { easeArrive } from '../../clock/tween.ts';
-import { GRIP } from '../layout/rules2d.ts';
+import { GRIP } from '../layout/card-rules.ts';
 import { D_SMALL, D_SURFACE } from '../../shared/motion.ts';
 
 // (one sheet family, the owner's pick on the 19 Dec motion mock: opens in D_SURFACE, docks in D_SMALL; the arrive curve stays, it carries a finger on)

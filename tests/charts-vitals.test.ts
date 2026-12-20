@@ -91,7 +91,7 @@ test('an alarm is red digits and a red unit on the dark screen, with no filled b
 test('no monitor in any deck paints a filled box behind a reading: an alarm is ink on the dark screen', async () => {
   const { AG_IDS, loadAgDeck } = await import('../src/decks/ag/index.ts');
   const { HP_IDS, loadHpDeck } = await import('../src/decks/hp/index.ts');
-  const { RW_IDS } = await import('../src/decks/rw/copied/index.ts');
+  const { RW_IDS } = await import('../src/decks/rw/kit/index.ts');
   const { loadSource } = await import('../src/decks/source.ts');
   type Sl = { id: string; tool?: Record<string, unknown> };
   const decks: { id: string; slides: Sl[] }[] = [];
@@ -161,7 +161,7 @@ test('the hemoglobin plot: where the EKG was, from the reading now (numbered) al
 // The rule across every Hb-plot monitor any deck puts up, every look and width, and Hb readings from very low to high: words never overlap, nothing leaves the box,
 // the two ends print the card's own numbers (the big Hb and the slide's settled Hb: one source), and the card is the rail's height.
 test('every Hb plot in every deck: its words never overlap, it stays in its box, its ends are the card\'s own numbers', async () => {
-  const { RW_IDS } = await import('../src/decks/rw/copied/index.ts');
+  const { RW_IDS } = await import('../src/decks/rw/kit/index.ts');
   const { loadSource } = await import('../src/decks/source.ts');
   type Sl = { id: string; tool?: Record<string, unknown> };
   const plots: { at: string; tool: Record<string, unknown> }[] = [];
@@ -218,7 +218,7 @@ test('a pressure inside its cut-off is not drawn in red; past it, the alarm ink 
 });
 
 test('the alarm arrow follows each vital\'s own definition: ▼ where a low value is the bad one, ▲ where a high one is, for every vital the card knows', async () => {
-  const { VITALS } = await import('../src/ui/tests/copied/vital-read.copied.js');
+  const { VITALS } = await import('../src/ui/tests/kit/vital-read.js');
   const { alarmArrow } = await import('../src/ui/charts/vitals/model.ts');
   const pal = paletteOf('light' as never);
   for (const def of VITALS as { id: string; k: string; low?: boolean }[]) {

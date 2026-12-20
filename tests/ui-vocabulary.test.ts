@@ -1,6 +1,7 @@
 // One motion and shape vocabulary for the 3D-only UI (22 Nov 2026, visual polish review rec A). Root cause of the drift: 2D's scale lived in styles/tokens.css and was retyped as literals in a dozen TS and CSS files,
 // so a sheet, a menu and a card opening together finished at different times, with radii and type sizes of their own. src/ui/motion.ts is now the TS copy of tokens.css and these checks keep both honest.
 // Source-level only (nothing is run in a browser).
+import { held } from './held.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -20,7 +21,7 @@ const CSS = [
 ];
 const TS = [
   'src/ui/shell/pill-fold.ts', 'src/ui/shell/figure-dip.ts', 'src/ui/shell/deck-fade.ts', 'src/ui/shell/talk.ts', 'src/ui/tests/TestsLayer.tsx', 'src/ui/treat/TreatCard.tsx', 'src/ui/wallet/wallet-machine.ts',
-  'src/ui/a11y/motion.ts', 'src/shared/a11y/motion.ts', 'src/ui/readings/dom2d.ts', 'src/clock/tween.ts',
+  'src/ui/a11y/motion.ts', 'src/shared/a11y/motion.ts', 'src/ui/readings/readings-dom.ts', 'src/clock/tween.ts',
 ];
 
 const TWO_D = new Set(['app-09-tests.css', 'app-03-layouts.css', 'app-05-presenter-cards.css', 'app-11-deck-visuals.css', 'app-08-cards.css', 'app-04-presenter.css'].flatMap((f) => read(`src/ui/styles/${f}`).replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' ')).split('\n').map((l) => l.trim()).filter((l) => l.length > 40)));
@@ -29,7 +30,7 @@ function lines(path: string) {
   const raw = read(path);
   const code = raw.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
   const rows = code.split('\n');
-  // a rule lifted from the 2D stylesheets (one `.dk-in` deeper, tests/card-motion-2d.test.ts keeps it equal) is 2D's own line, in 2D's own px: it is not judged here
+  // a rule lifted from the 2D stylesheets (one `.dk-in` deeper, tests/card-motion.test.ts keeps it equal) is 2D's own line, in 2D's own px: it is not judged here
   return { raw: raw.split('\n'), code: rows.map((l) => (TWO_D.has(l.replace(' > .dk-in', '').trim()) ? '' : l)) };
 }
 const OWN_PACE = /own pace/i;
@@ -139,7 +140,7 @@ function literalMotion(path: string): string[] {
 }
 
 test('no file outside motion.ts and global.css writes a cubic-bezier or a literal animation time (a ratchet for the label files still moving)', () => {
-  const files = walk('src').filter((f) => /\.(ts|tsx|css)$/.test(f) && !/ui\/styles\/|\.copied\.|looks2d\/|\/copied\/|(ui|shared)\/motion\.ts$|shell\/global\.css$/.test(f));
+  const files = walk('src').filter((f) => /\.(ts|tsx|css)$/.test(f) && !/ui\/styles\/|(ui|shared)\/motion\.ts$|shell\/global\.css$/.test(f) && !held(f));
   const found = new Map<string, string[]>();
   for (const f of files) { const hits = literalMotion(f); if (hits.length) found.set(f, hits); }
   for (const [f, hits] of found) assert.ok(hits.length <= (LEGACY[f] ?? 0), `${f} writes ${hits.length} literal curve(s) or time(s), allowance ${LEGACY[f] ?? 0}: use motion.ts (TS) or var(--d-*) / var(--ease-*) (CSS), or name it and say "own pace"\n  ${hits.join('\n  ')}`);

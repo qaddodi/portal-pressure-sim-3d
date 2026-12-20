@@ -3,11 +3,11 @@
 // which. Every pair of
 // points a wedged catheter makes (a few px to a hundred apart, any angle of the vein, anywhere on the screen), on the iPhone 18 Pro and Pro Max, an iPad and a Mac, placed afresh and kept
 // from any earlier
-// place: each tag stands at least OWN_MARGIN px nearer its own point than the other's or, where none can, with the other point not level with its words (cath2d/cath-pill.copied.js namesOwn).
+// place: each tag stands at least OWN_MARGIN px nearer its own point than the other's or, where none can, with the other point not level with its words (cath-kit/cath-pill.js namesOwn).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tagType, tagSize, placePills, type Reading } from '../src/scene/labels/cath.ts';
-import { OWN_MARGIN, namesOwn } from '../src/scene/labels/cath2d/cath-pill.copied.js';
+import { OWN_MARGIN, namesOwn } from '../src/scene/labels/cath-kit/cath-pill.js';
 
 const measure = (t: string, size: number, weight: number, track = 0) => t.length * size * 0.56 * (weight >= 700 ? 1.05 : 1) + track * t.length;
 const F: Reading = { kicker: 'FHVP', value: '5.4', unit: 'mmHg', tone: 'free' };

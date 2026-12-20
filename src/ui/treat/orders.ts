@@ -7,7 +7,7 @@ import { TOAST_WORDS } from './toast-words.ts';
 import { updateParams, currentParams, type Params } from '../action/params.ts';
 import type { Sel } from '../action/selection.ts';
 import { activeInterventions } from '../action/changes.ts';
-import { PROCEDURES, occludedHow, occlusionOf } from '../../scene/procedures/copied/procedure-names.js';
+import { PROCEDURES, occludedHow, occlusionOf } from '../../scene/procedures/kit/procedure-names.js';
 
 export interface Env {
   say(text: string): void;

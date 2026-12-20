@@ -14,7 +14,7 @@ const { paletteFor } = await import('../src/scene/palette.ts');
 const { bodyTargets } = await import('../src/scene/disease/targets.ts');
 const { presetState } = await import('../tests/b4-presets.ts');
 const { poolShade } = await import('../src/scene/organs/pool-level.ts');
-const { x2d, y2d } = await import('../src/scene/frame2d.ts');
+const { x2d, y2d } = await import('../src/scene/figure-frame.ts');
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const out = arg('out', 'pool-sheet.png'), totals = arg('totals', '20,400,1500').split(',').map(Number), looks = arg('looks', 'light,dark').split(','), S = Number(arg('scale', '1.6'));

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CelScene } from '../src/scene/scene.ts';
-import { CUSTOM_EDGES } from '../src/scene/circuit/data.copied.ts';
+import { CUSTOM_EDGES } from '../src/scene/circuit/data.ts';
 import { GLOW_LAYER } from '../src/scene/glow.ts';
 import { VESSEL_LAYER } from '../src/scene/compositor.ts';
 import { sceneSource } from './helpers/scene-source.ts';

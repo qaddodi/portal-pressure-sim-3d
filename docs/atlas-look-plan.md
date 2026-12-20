@@ -110,7 +110,7 @@ albumin as point sprites. "Flat fill, no outline, as the lobule draws its cells:
 
 ### 2.3 Palette
 
-Lift, do not type. Add to `scripts/copy-b3-data.mjs` (or a new `scripts/copy-organ-tones.mjs`) a generated `src/looks/organ-tones.copied.ts` with,
+Lift, do not type. Add to `scripts/copy-b3-data.mjs` (or a new `scripts/copy-organ-tones.mjs`) a generated `src/looks/organ-tones.ts` with,
 per look, every `--og-<organ>-1/2/3`, `--og-light`, `--og-dark`, `--og-ao`, `--og-vol-shade`, `--organ-body`, `--gut-a`, the organ layer opacity
 (.55, Soft .72, kidney .85/.88), `--casing-rgb`, `--casing-a` (and its `.cmap` value), and the lobule's `--lz-*` and sinusoid's `--sv-gl-*`.
 `looks.ts` keeps the UI tokens and reads organ and vessel values from the copied file. `lobule/tones.ts` stops typing `CELL_BASE` hexes and reads `--lz-*`.
@@ -170,7 +170,7 @@ An offscreen organ layer (render organs to a half-res target, composite at alpha
 ### 2.7 Background, plate, light and dark
 - Ground = `--bg`, flat. The body plate (`--organ-body`) is optional in 2D (`#backdrop` at .7); keep it off unless a 2D slide shows it.
 - No vignette, no gradient sky, no fog in Anatomy. Depth in Anatomy comes only from overlap and the veil.
-- **Dark looks:** organs deep (the table above), organ edges light (`--og-*-3`), vessel casing at .3, dark lumens get 2D's `rimInk` light edge, the dark pressure ramp (already copied in `lenses/tokens.copied.ts`). Never a black outline on a dark ground.
+- **Dark looks:** organs deep (the table above), organ edges light (`--og-*-3`), vessel casing at .3, dark lumens get 2D's `rimInk` light edge, the dark pressure ramp (already copied in `lenses/tokens.ts`). Never a black outline on a dark ground.
 - **Black look:** the organs need a little more separation from `#000`; lift only the organ layer's opacity (2D's own Black tokens), nothing else.
 
 ---
@@ -402,7 +402,7 @@ Ordered by visual impact. Each can be a thread. "Owns" lists the files it may ed
 
 | WP | Title | Owns (files) | Depends on | Acceptance (on the look board and the devices) | Model |
 |---|---|---|---|---|---|
-| **1** | **Organs as 2D's wash** | new `scripts/copy-organ-tones.mjs`, `src/looks/organ-tones.copied.ts`, `src/looks/looks.ts`, `src/scene/palette.ts`, `src/scene/organs/layer.ts`, `organ-look.ts`, `vertex-paint.ts`, new `src/scene/organs/organ-shader.ts`, `art/organs-simple/build.py` (bbox, loop relief) | none | Face-on Light, Soft, Dark: organ fill centres within ΔE 6 of the 2D table in §1; no organ darker than the 10 mmHg vessel on Light; organ silhouette in `--og-*-3`, no black; bowel reads as one soft mass; liver nodules faint. Test: tones equal 2D's tokens (`PPS_2D_REPO` check), and the copy script's `--check`. | Opus (organ artist rule: low) |
+| **1** | **Organs as 2D's wash** | new `scripts/copy-organ-tones.mjs`, `src/looks/organ-tones.ts`, `src/looks/looks.ts`, `src/scene/palette.ts`, `src/scene/organs/layer.ts`, `organ-look.ts`, `vertex-paint.ts`, new `src/scene/organs/organ-shader.ts`, `art/organs-simple/build.py` (bbox, loop relief) | none | Face-on Light, Soft, Dark: organ fill centres within ΔE 6 of the 2D table in §1; no organ darker than the 10 mmHg vessel on Light; organ silhouette in `--og-*-3`, no black; bowel reads as one soft mass; liver nodules faint. Test: tones equal 2D's tokens (`PPS_2D_REPO` check), and the copy script's `--check`. | Opus (organ artist rule: low) |
 | **2** | **Vessel ink and shading as 2D's** | `src/scene/vessels/shaders.ts`, `vessel-object.ts`, `src/scene/scene.ts` (px line only), `palette.ts` (casing tokens) | WP1's copied tokens (or read casing from the 2D copy now) | Outline width = clamp(0.14 R, 1.5, 3) device px at casing alpha in every look (unit test on the JS twin of the shader math, as 2D's `celShadeJS`); three screen-space tones, no specular; thin strands never black; Dark `rimInk`. | Sonnet high |
 | **3** | **Joins and the veil** | `src/scene/vessels/tubes.ts`, `network.ts` (free-end list), `vessel-object.ts` (veil, groups), `scene.ts` `render()` | after WP2 (same files) | No ring, collar or ball at any join at 1x to 6x zoom on iPhone; the cava a clean faint tube, no ball joints; free ends round; hepatic vein ends not bulbous. Tests: caps only at free ends; the veil material is FrontSide with the stencil. | Sonnet high |
 | **4** | **Atlas camera and true label anchors** | `src/scene/camera/shots.ts`, `rig.ts`, `room.ts`, `gesture/controller.ts` (spring-back), `src/scene/labels/stations.ts`, remove `anatomy/placeholder.ts` and placeholder courses | none | Rest shots face on, FOV 14°: the figure overlays 2D's within 6 px on the look board; every station's dot on its vessel (test above); orbit springs back. | Sonnet high |

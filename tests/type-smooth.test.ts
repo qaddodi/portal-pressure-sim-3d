@@ -1,7 +1,7 @@
 // Mac data-card type grows smoothly with window height (owner, 4 Dec 2026, "B: smooth 800 to 900"; docs/approved/type-smooth.md; review T-07).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cardScale, layoutOf, bandK, BAND_FROM, BAND_TO } from '../src/ui/layout/rules2d.ts';
+import { cardScale, layoutOf, bandK, BAND_FROM, BAND_TO } from '../src/ui/layout/card-rules.ts';
 import { slideClasses, slideVars } from '../src/ui/layout/slide-scale.ts';
 import { typeFor } from '../src/ui/layout/device.ts';
 

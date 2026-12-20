@@ -3,8 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { abView } from '../src/ui/tests/abdomen/model.ts';
-import { TILES } from '../src/ui/tests/copied/dock-tiles.copied.js';
-import { RATE } from '../src/ui/deck/from2d/table-marks.js';
+import { TILES } from '../src/ui/tests/kit/dock-tiles.js';
+import { RATE } from '../src/ui/deck/kit/table-marks.js';
 import { ascitesGrade } from '../src/engine/hales/portal/metrics.js';
 
 const frame = (ml: number) => ({ ascites: { volume: ml, ratePerDay: 0, grade: ascitesGrade(ml).grade, iap: 6, albumin: 1, totalProtein: 1, hepLymph: 1 } });

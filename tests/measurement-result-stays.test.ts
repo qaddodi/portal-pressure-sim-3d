@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
-import { READS, specOf } from '../src/scene/procedures/copied/proc-anim.js';
+import { READS, specOf } from '../src/scene/procedures/kit/proc-anim.js';
 import { CATHETER_READS, resultAt, runCards } from '../src/scene/labels/proc-cards.ts';
 import { useLabels } from '../src/scene/labels/store.ts';
 import { resultStays, talkCardOptions } from '../src/ui/deck/procs-link.ts';

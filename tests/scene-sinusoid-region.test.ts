@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readings } from '../src/scene/sinusoid/captions.ts';
 import { QUIET_KEYS, SENTENCE_KEYS, dotCss, regionClass, regionTree, treeKey } from '../src/scene/sinusoid/region.ts';
-import { LEAD_LOOK } from '../src/scene/sinusoid/lead-look.copied.ts';
+import { LEAD_LOOK } from '../src/scene/sinusoid/lead-look.ts';
 import type { NameKey } from '../src/scene/sinusoid/names.ts';
 
 const KEYS: NameKey[] = ['in', 'out', 'sin', 'fen', 'hsc', 'disse', 'lymph', 'inlet', 'hep', 'kup', 'bc'];

@@ -13,9 +13,9 @@
 //   opening from below: the highest place on
 //   the tube where it lies inside the lumen, so its rim is on the cardia and it cannot go further up.
 import { Vector3 } from 'three';
-import { UNITS_PER_SCENE, x3, y3 } from '../../frame2d.ts';
-import { BALLOON } from '../../procedures/copied/balloon-eso.js';
-import { GAS, tubePath, tubePathSteps } from '../../procedures/copied/balloon-gas.js';
+import { UNITS_PER_SCENE, x3, y3 } from '../../figure-frame.ts';
+import { BALLOON } from '../../procedures/kit/balloon-eso.js';
+import { GAS, tubePath, tubePathSteps } from '../../procedures/kit/balloon-gas.js';
 import { DEVICE_BEND_RADII, arcOf, filletPath, limitBend, pointAtArc, type V3 } from '../bend-path.ts';
 import { ringSides } from '../tube-rings.ts';
 import { scopeZ, wayShift } from '../probes/scope.ts';

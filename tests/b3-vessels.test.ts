@@ -7,11 +7,11 @@ import assert from 'node:assert/strict';
 import { EDGES, NODES } from '../src/engine/hales/portal/topology.js';
 import { EDGE_IDS, hasVessel, indexOf } from '../src/engine/vessel-data.ts';
 import { DRAWN_EDGE_IDS, NETWORK, NETWORK_BY_ID, RUN_ONS, NEEDS_C3_IDS, collateralOpen, presenceOf, recruitFrac, SURGICAL_SHUNT_IDS, radiusOf, vesselPx, widthPx } from '../src/scene/vessels/network.ts';
-import { NODE_POS_2D } from '../src/scene/vessels/paths.copied.ts';
-import { TIER_Z, UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../src/scene/frame2d.ts';
+import { NODE_POS_2D } from '../src/scene/vessels/paths.ts';
+import { TIER_Z, UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../src/scene/figure-frame.ts';
 import { PresenceTracks, presenceMs } from '../src/scene/vessels/presence-track.ts';
 import { frameFor } from './b3-frames.ts';
-import { HIDDEN_EDGES } from '../src/scene/vessels/paths.copied.ts';
+import { HIDDEN_EDGES } from '../src/scene/vessels/paths.ts';
 import { ORGAN_MESHES, setOrganData } from '../src/scene/organs/meshes.ts';
 import { PLACED_EDGE_3D, PLACED_NODE_3D } from '../src/scene/anatomy/placed-network.ts';
 

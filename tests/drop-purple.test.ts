@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LENS_TOKENS } from '../src/scene/lenses/tokens.copied.ts';
+import { LENS_TOKENS } from '../src/scene/lenses/tokens.ts';
 import { legendFor } from '../src/scene/lenses/legend.ts';
 
 // The Pressure drop lens is purple: its menu swatch was, and its figure and its legend were 2D's green (owner, 20 Nov 2026).

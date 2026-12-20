@@ -7,9 +7,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { FLOW_CUTS } from '../src/engine/hales/portal/flow-cuts.js';
-import { judgeFlow, PROBE_NORMAL } from '../src/scene/lenses/vel-normal.copied.js';
-import { RATE, SCALE } from '../src/ui/deck/from2d/table-marks.js';
-import { TILES } from '../src/ui/tests/copied/dock-tiles.copied.js';
+import { judgeFlow, PROBE_NORMAL } from '../src/scene/lenses/vel-normal.js';
+import { RATE, SCALE } from '../src/ui/deck/kit/table-marks.js';
+import { TILES } from '../src/ui/tests/kit/dock-tiles.js';
 import { factValue } from '../src/clinical/facts.ts';
 import { FIGURES } from '../src/clinical/figures.ts';
 

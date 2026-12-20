@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { RW_IDS, DECKS } from './decks-rw-helpers.ts';
 import { OWN_3D_SLIDES } from './own-slides.ts';
-import { RETIRED_TALKS, goneFrom2D } from './retired-2d.ts';
+import { RETIRED_TALKS, goneFrom2D } from './retired-talks.ts';
 
 test('the fifteen decks of R to W, split by deck id with A to G and H to P', () => {
   assert.equal(RW_IDS.length, 15);

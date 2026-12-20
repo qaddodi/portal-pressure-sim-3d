@@ -10,8 +10,8 @@ import { organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { DEVICE_SIDES, allocTube, makeRings, writeRings } from '../src/scene/devices/tube-rings.ts';
 import { GAS_LENGTH_RATIO, TUBE_R, gasProfile, gasRings, gasSeat, gasTop, tubeLine } from '../src/scene/devices/balloons/tamponade-path.ts';
-import { GAS } from '../src/scene/procedures/copied/balloon-gas.js';
-import { UNITS_PER_SCENE as U } from '../src/scene/frame2d.ts';
+import { GAS } from '../src/scene/procedures/kit/balloon-gas.js';
+import { UNITS_PER_SCENE as U } from '../src/scene/figure-frame.ts';
 import { steady, timeOf } from './timing.ts';
 
 const file = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));

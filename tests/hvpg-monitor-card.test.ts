@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { HVPG_DECK } from '../src/decks/hvpg.ts';
-import { DECK as HVPG_2D } from '../src/decks/hp/data/hvpg.copied.ts';
+import { DECK as HVPG_2D } from '../src/decks/hp/data/hvpg.ts';
 import { hasToolChart } from '../src/decks/charts.ts';
 
 test('the HVPG slides that have the catheter ask for the monitor', () => {
@@ -53,7 +53,7 @@ test('the tracing starts where the catheter is: carried on from the last slide, 
 // wedged level (the subtraction) was drawn; and the headline's words changed in one frame. Now it reads the HVPG only from T.sum, and eases in. The same script draws the talk card, the slide card and the IR pane.
 test('the HVPG headline waits for the subtraction on the trace, and eases in', async () => {
   const { hvpgFrame } = await import('../src/ui/tests/ir/hvpg.ts');
-  const { T, newWave } = await import('../src/ui/tests/copied/hvpg-clock.copied.js');
+  const { T, newWave } = await import('../src/ui/tests/kit/hvpg-clock.js');
   const { STEP_T } = await import('../src/ui/talk/hvpg-plan.ts');
   const v = { fhvp: 5.2, whvp: 16.3, hvpg: 11.1 };
   const draw = (t: number, running: boolean) => {

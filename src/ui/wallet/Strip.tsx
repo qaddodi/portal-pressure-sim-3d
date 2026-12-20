@@ -6,7 +6,7 @@ import { useGesture } from './useSwipe.ts';
 import { isSwapSwipe, isTap, stripLabel } from './wallet-machine.ts';
 import type { Slot } from '../layout/plan.ts';
 import { useUi } from '../ui-store.ts';
-import { layoutOf } from '../layout/rules2d.ts';
+import { layoutOf } from '../layout/card-rules.ts';
 
 import { clock } from '../../clock/frame.ts';
 import { Control } from '../surface/Button.tsx';

@@ -16,15 +16,15 @@ import { leaveMs, PREVIEW_HIDE_MS, PREVIEW_NEXT_MS, PREVIEW_REST_MS } from '../s
 import { D_SMALL, LEAVE_SLACK_MS } from '../motion.ts';
 import { visibleBottom, type PlaceOpts } from '../shell/place.ts';
 import { Chart } from '../charts/Chart.tsx';
-import { clamp } from '../tests/copied/num.copied.js';
-import { easeArrive, D_FLIP } from '../tests/copied/ease.copied.js';
+import { clamp } from '../tests/kit/num.js';
+import { easeArrive, D_FLIP } from '../tests/kit/ease.js';
 import { reduced } from '../a11y/motion.ts';
 import { glide, type Glide } from './motion.ts';
 import { attachTabSwipe, type TabSwipeApi } from '../surface/tab-swipe.ts';
 import { readMetric } from '../layout-snap.ts';
 import { profileScene, PROF_H } from './profile-frame.ts';
 // @ts-ignore plain JS copied from the 2D app
-import { SNAPSHOTS } from './snapshots.copied.js';
+import { SNAPSHOTS } from './snapshots.js';
 import { I } from '../shell/icons.tsx';
 import { Button, Control } from '../surface/Button.tsx';
 import { useUi } from '../ui-store.ts';

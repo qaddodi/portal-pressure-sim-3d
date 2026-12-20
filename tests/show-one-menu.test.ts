@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { zoomPillUp } from '../src/ui/shell/room.ts';
-import { LAYOUT_CLASSES } from '../src/ui/layout/rules2d.ts';
+import { LAYOUT_CLASSES } from '../src/ui/layout/card-rules.ts';
 import { SURFACES } from '../src/ui/surface/kinds.ts';
 import { sheetName, cleanExtras } from '../src/ui/debug/packet/state.ts';
 

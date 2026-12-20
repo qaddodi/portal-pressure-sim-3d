@@ -20,7 +20,7 @@ import { pairSteps, stepVars, dataFitOf, type PairBase } from './pair-ladder.ts'
 import { planLayout, bareRoomOn, figureAspect, widthOf, centredKind, centredBox, panelVisual, noteRoom, type CardId, type Need, type Plan } from '../layout/plan.ts';
 import { SHOTS } from '../../scene/camera/shots.ts';
 import { phoneView } from './phone-panel.ts';
-import { layoutOf, isSideways } from '../layout/rules2d.ts';
+import { layoutOf, isSideways } from '../layout/card-rules.ts';
 import type { Rect } from '../layout/device.ts';
 import { useStack } from './useStack.ts';
 import type { Entry, Wanted } from './stack.ts';

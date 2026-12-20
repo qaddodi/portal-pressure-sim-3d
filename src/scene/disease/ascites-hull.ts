@@ -9,9 +9,9 @@
 // -1 to 1, aLid = 1). Topology is built once; only the attributes are rewritten, into preallocated arrays (no allocation per lay, apart from wallBelow's small point list).
 // Imports ascites-pool.ts (the shared numbers), never ascites.ts, which imports this.
 import { BufferAttribute, BufferGeometry } from 'three';
-import { UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../frame2d.ts';
+import { UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../figure-frame.ts';
 import * as A from './ascites-pool.ts';
-import { fluidBase } from './copied/fluid-step.js';
+import { fluidBase } from './kit/fluid-step.js';
 import { PLACED_GUT } from '../anatomy/placement.generated.ts';
 import { CAVITY } from './ascites-cavity.ts';
 

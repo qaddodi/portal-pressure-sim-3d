@@ -206,7 +206,7 @@ test('every stack leader is straight or has a few angular turns, never a curve o
 
 test('no stack leader crosses any text: neither row, the bracket nor the HVPG card, nor the other leader (24 Nov: the FHVP leader ran through the bracket on an iPhone)', async () => {
   const { placeClean, sumLayout, tagType, placeStack } = await import('../src/scene/labels/cath.ts');
-  const { segHitsBox, segsCross } = await import('../src/scene/labels/cath2d/seg-hits.copied.js');
+  const { segHitsBox, segsCross } = await import('../src/scene/labels/cath-kit/seg-hits.js');
   const r = (kicker: string, v: string, unit = 'mmHg') => ({ kicker, value: v, unit, tone: 'free' as const });
   const cases = [
     { vp: { w: 430, h: 932 }, tip: [230, 514], ahead: [140, 539] },

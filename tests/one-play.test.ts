@@ -7,9 +7,9 @@ import { readFileSync } from 'node:fs';
 const strip = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const rulesOf = (css: string, re: RegExp) => [...css.matchAll(/([^{}@;][^{}]*)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1]!.trim(), body: m[2]! })).filter((r) => re.test(r.sel));
 const KEYS: { site: string; file: string; re: RegExp }[] = [
-  { site: 'transport bar', file: 'src/ui/css3d-over-2d.css', re: /\.tl-split \.ib\.play\b/ },
+  { site: 'transport bar', file: 'src/ui/base-overrides.css', re: /\.tl-split \.ib\.play\b/ },
   { site: 'case bar', file: 'src/ui/case/case.css', re: /\.cb-ib\.cb-play\b/ },
-  { site: 'step rail', file: 'src/ui/css3d-over-2d.css', re: /(^|\s)\.pz-prail-go$/ },
+  { site: 'step rail', file: 'src/ui/base-overrides.css', re: /(^|\s)\.pz-prail-go$/ },
 ];
 
 test('each play key is the ink with the card-coloured glyph, never the accent', () => {
@@ -27,7 +27,7 @@ test('each play key is the ink with the card-coloured glyph, never the accent', 
 test('each play key has the one shape: no slab width, no round disc', () => {
   const caseCss = strip('src/ui/case/case.css');
   for (const r of rulesOf(caseCss, /\.cb-ib\.cb-play\b/)) assert.doesNotMatch(r.body, /width:\s*\d+px/, 'the case bar key takes the row\'s square button size, no slab width');
-  const over = strip('src/ui/css3d-over-2d.css');
+  const over = strip('src/ui/base-overrides.css');
   const tr = rulesOf(over, /\.tl-split \.ib\.play\b/);
   assert.ok(tr.some((r) => /width:\s*var\(--hit\)/.test(r.body)), 'the transport key is as wide as the tap floor, not the old 46 px');
   const go = rulesOf(over, /(^|\s)\.pz-prail-go$/)[0]!;
@@ -40,7 +40,7 @@ test('each play key has the one shape: no slab width, no round disc', () => {
 // Mohammad, 4 Dec 2026: "the play pause button when highlighted basically looks disappeared". The buttons' shared hover and press tint (.ib::before, --hv-bg) lay over the ink key,
 // under its card-coloured glyph: dark on dark. The key paints no tint in any state; every rule that sets the tint on a plain .ib is outweighed by the key's own.
 test('the transport key shows its glyph on hover and press: no button tint lies over its ink', () => {
-  const over = strip('src/ui/css3d-over-2d.css');
+  const over = strip('src/ui/base-overrides.css');
   const own = rulesOf(over, /\.tl-split \.ib\.play\b/).filter((r) => /--hv-bg/.test(r.body));
   assert.ok(own.length, 'the key sets its own tint');
   for (const r of own) assert.match(r.body, /--hv-bg:\s*transparent/, `${r.sel}: no tint over the ink`);

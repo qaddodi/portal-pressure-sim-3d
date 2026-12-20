@@ -1,8 +1,8 @@
-// The one answer to "what screen is this?" on the page (W2, UI production audit, 2 Dec): the root's `data-layout`, one of phone, phone-side, tablet-tall, wide (rules2d.ts layoutClassOf).
+// The one answer to "what screen is this?" on the page (W2, UI production audit, 2 Dec): the root's `data-layout`, one of phone, phone-side, tablet-tall, wide (card-rules.ts layoutClassOf).
 // It is set from the window's size once at boot and again on every resize (ui-store setViewport), and everything that used to ask its own media query reads it instead:
 // the surface mode (sheet or float), the device class, the thumb dock, the top bar's fit, the stylesheets (`:where(:root[data-layout=...])`, never a raw width or height @media; lint `raw-media`).
 import { useSyncExternalStore } from 'react';
-import { layoutClassOf, LAYOUT_CLASSES, type LayoutClass } from './rules2d.ts';
+import { layoutClassOf, LAYOUT_CLASSES, type LayoutClass } from './card-rules.ts';
 
 export type { LayoutClass };
 export { layoutClassOf, LAYOUT_CLASSES };

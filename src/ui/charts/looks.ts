@@ -4,9 +4,9 @@
 import type { ChartCtx } from './Chart.tsx';
 import { paletteOf } from './palette.ts';
 import type { Rgba } from './colour.ts';
-import { clearLookMemo, makeCtx, resolveProps, setTokenSource, withCtx } from './looks2d/chart-looks/resolve.js';
-import { LOOKS as TABLE } from './looks2d/chart-looks/index.js';
-import { parseCssColor } from './looks2d/css-color.js';
+import { clearLookMemo, makeCtx, resolveProps, setTokenSource, withCtx } from './kit/chart-looks/resolve.js';
+import { LOOKS as TABLE } from './kit/chart-looks/index.js';
+import { parseCssColor } from './kit/css-color.js';
 import type { LookId } from '../../looks/looks.ts';
 
 /** Data text is never under 12 px (the bible; owner, 17 Nov 2026). */

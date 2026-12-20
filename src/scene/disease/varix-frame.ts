@@ -6,7 +6,7 @@
 // edge or under the card): the stop's shot was the slides' region `bleed` or `varices`, a plate box drawn for the 2D app round the whole upper gut,
 // centred where its middle is, never on the varix; and the
 // case's cards take the room's foot or its left, so what a box's edge holds is hidden by them.
-import { x3, y3 } from '../frame2d.ts';
+import { x3, y3 } from '../figure-frame.ts';
 import { PLACED_PATH_2D, PLACED_Z } from '../anatomy/placed-network.ts';
 import { tearAt, VARIX_COURSE, type BleedSite } from './stream-fit.ts';
 

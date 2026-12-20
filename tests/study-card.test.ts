@@ -270,8 +270,8 @@ test('a picture is the paper\'s own two groups and two numbers, and the rule say
 /** Every slide of the decks that stand on a paper, by the paper's PMID, with its picture. */
 async function pictured(): Promise<{ deck: string; id: string; tool: Study & { draw: NonNullable<Study['draw']> }; said: string }[]> {
   const mods = await Promise.all([
-    import('../src/decks/hp/data/hvpg.copied.ts'), import('../src/decks/hp/data/next-bleed.copied.ts'), import('../src/decks/ag/albumin.copied.ts'),
-    import('../src/decks/rw/copied/variceal-bleed.ts'), import('../src/decks/rw/copied/tips-complete.ts'), import('../src/decks/nw/history.ts'),
+    import('../src/decks/hp/data/hvpg.ts'), import('../src/decks/hp/data/next-bleed.ts'), import('../src/decks/ag/albumin.ts'),
+    import('../src/decks/rw/kit/variceal-bleed.ts'), import('../src/decks/rw/kit/tips-complete.ts'), import('../src/decks/nw/history.ts'),
   ]);
   const out: { deck: string; id: string; tool: Study & { draw: NonNullable<Study['draw']> }; said: string }[] = [];
   for (const m of mods) for (const v of Object.values(m) as { id?: string; slides?: { id: string; tool?: Study & { kind?: string }; interact?: { commit?: { options?: { why?: string }[] } } }[] }[]) {

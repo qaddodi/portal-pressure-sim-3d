@@ -4,7 +4,7 @@ import type { ChartPainter } from '../painter.ts';
 import { planeFrame } from './frame.ts';
 import { planeCtx, planeOf, planeWords, summaryHeight, toolPlane, type Fp, type PlanePoint, type PlaneSpec, type Stop, type WalkState } from './model.ts';
 import { useUi } from '../../ui-store.ts';
-import { layoutOf } from '../../layout/rules2d.ts';
+import { layoutOf } from '../../layout/card-rules.ts';
 import { pzhOf } from '../../layout/plan.ts';
 import '../charts.css';
 

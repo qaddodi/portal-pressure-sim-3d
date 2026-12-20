@@ -1,6 +1,6 @@
 // Accessibility rules (docs/accessibility.md): the figure is named and described, the live region is there, the page says its language, every control has a name, and a
 // colour that means something always has a second cue (words or a number, or a name a screen reader hears).
-import { registerRule } from '../core/rules.copied.js';
+import { registerRule } from '../core/rules.js';
 
 registerRule({ id: 'a11y-figure-named', family: 'a11y', owner: 'src/ui/a11y/describe.ts', why: 'The figure has an accessible name and a live one-line description of the patient (WCAG 1.1.1; docs/accessibility.md)',
   check: (r: Record<string, any>) => {

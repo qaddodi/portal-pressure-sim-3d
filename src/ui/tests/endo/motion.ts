@@ -1,10 +1,10 @@
 // How the scope's field moves between states (2D instruments.js createEndoscopy draw()): the size, presence and stigmata follow the model's running mean continuously (SIZE_TAU_MS), a banded
 // column deflates at once and its knuckle and band cinch in a beat later (DEFLATE_TAU_MS, BAND_TAU_MS, BAND_DELAY_MS), the balloon and the bleed ease in and out. Pure and on the display clock
 // (dt in ms), so a paused model still finishes an ease. Nothing is drawn here.
-import { endoGrow, airRatio, airFlat } from '../copied/endo-size.copied.js';
-import { SIZE_TAU_MS, DEFLATE_TAU_MS, BAND_TAU_MS, BAND_DELAY_MS, glide } from '../copied/endo-motion.copied.js';
-import { varixMean } from '../../../scene/disease/copied/varix-look.js';
-import { poolFill } from '../copied/blood-slice.copied.js';
+import { endoGrow, airRatio, airFlat } from '../kit/endo-size.js';
+import { SIZE_TAU_MS, DEFLATE_TAU_MS, BAND_TAU_MS, BAND_DELAY_MS, glide } from '../kit/endo-motion.js';
+import { varixMean } from '../../../scene/disease/kit/varix-look.js';
+import { poolFill } from '../kit/blood-slice.js';
 import type { FieldState } from './field.ts';
 import { bandsPlaced } from '../../action/bands-on.ts';
 
