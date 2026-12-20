@@ -20,7 +20,9 @@ const spans = (text: string): string[] => [...text.replace(/```[\s\S]*?```/g, ''
 const elsewhere = (s: string) => /^(claude|codex|qaddodi|dist|origin)\//.test(s) || s.startsWith('/') || s.startsWith('.');   // (a build's output, a file extension)
 const isPath = (s: string) => !elsewhere(s) && /^[\w./@*-]+$/.test(s) && (s.includes('/') || /\.(ts|tsx|md|mjs|js|json|css|pdf|html|yml)$/.test(s)) && !/^(https?:|\/\/)/.test(s) && !/^[.\d]+$/.test(s);
 // A gitignored path is a generated output (public/baked, the bakes): a fresh clone has none until a bake, so naming one is no stale reference.
-const ignored = (p: string): boolean => { try { execFileSync('git', ['check-ignore', '-q', p], { stdio: 'ignore' }); return true; } catch { return false; } };
+// (a `dir/` rule only matches a path git knows is a directory, and a folder that is not there yet is not known: ask with the slash too)
+const ignoredOne = (p: string): boolean => { try { execFileSync('git', ['check-ignore', '-q', p], { stdio: 'ignore' }); return true; } catch { return false; } };
+const ignored = (p: string): boolean => ignoredOne(p) || ignoredOne(`${p.replace(/\/$/, '')}/`);
 const pathExists = (s: string): boolean => {
   if (ignored(s.replace(/^\.\.?\//, ''))) return true;
   if (!s.includes('/') && !s.includes('*')) return names.has(s) || existsSync(s);
