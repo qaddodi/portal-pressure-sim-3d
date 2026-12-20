@@ -53,6 +53,7 @@ if (paper === 'letter') {
     const stray = readdirSync(new URL('./fixtures/notes-golden/', import.meta.url)).filter((n) => n.endsWith('.txt') && !TALKS.includes(n.slice(0, -4)));
     assert.deepEqual([...f, ...stray.map((n) => `${n}: a golden plan for a talk that is gone`)], []);
   });
+  test('the model reads no baked file, so a plan is the same on a machine that has public/baked', () => assert.equal(process.env.PPS_NO_BAKED, '1'));
 }
 test('the mean page stays under its goal of blank paper (model numbers: a ratchet, the goal only goes down)', () => {
   const f = meanBlank(laid, paper);

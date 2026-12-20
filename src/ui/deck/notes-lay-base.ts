@@ -1,33 +1,8 @@
-// The full notes laid out as pages of two columns in the notes tab itself (owner, 1 Dec 2026: "Two columns, recs 2 to 6", then "i don't think it worked 2 columns").
-// Safari prints CSS columns as one column: WebKit does not carry a multi-column box across printed pages (WebKit bugs 122214 "column-count property ignored when printing",
-// 156300 "Printing does not respect multi-column layouts", 187610 "Webkit Columns Broken on Print View"). So the page does not ask the browser for columns at all: it measures
-// its own blocks in the tab, fills two fixed columns a sheet, and prints one sheet a page. What the tab shows is what prints.
-//
-// A sheet is a whole page, and the page is US Letter, always (owner, 16 Dec 2026: "notes should be standardized pdf letter size ONLY"). The page asks the browser for its paper and no margins
-// (@page { size; margin: 0 }), so no browser adds a header or a footer of its own (they need a margin to print in), and the sheet draws its own inside the page box: its margins as padding, a running
-// head from page 2 (the talk's title), and at its foot the owner's copyright line with the page number. Chrome, Safari on a Mac and a saved PDF all fill the page the same way. (There used to be A4,
-// chosen from the reader's language, and a smaller 186 x 212 mm sheet for the iOS print dialog; there is one paper now, so every rule is tuned for one box.)
-// The units that fill a sheet are the
-// approved ones (docs/approved/notes-pdf-layout.md): a block's top (title, Do, the line to say, On screen, its chart) is one unit and never splits; the background flows by
-// paragraph, then the question and the sources; a slide of more than two pictures gives each picture its own unit; the questions after the talk flow by question.
 
-import { CREDIT } from '../shell/words.ts';
-import { readMetric, readPlace, readStyle } from '../layout-snap.ts';
-import { type Cut, NO_CUT, PRINT_STAY, columnAll, layNames, namesCrowded } from './figures/names-dom.ts';
-import { finishSheets } from './notes-end.ts';
-import { featherSheets } from './notes-feather.ts';
-import { holdPictures } from './notes-hold.ts';
-import { sameOn, watched, type Knobs } from './notes-knobs.ts';
-import { sheetBlank } from './notes-blank.ts';
-import { titleStep } from './notes-title.ts';
-import { keysOnce } from './figures/key-once.ts';
-import { GROW_MAX } from './figures/grow.ts';
+import { readMetric } from '../layout-snap.ts';
+import { type Knobs } from './notes-knobs.ts';
 import { ROUND_CAP } from './chart-widths.ts';
-import {
-  AIR_MM, BAND_MM, COL_GAP_MM, MAX_MEASURE_MM, plateHolds, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
-  BLEED_MAX_MM, bleedOf, bleedRoom, captionMm, COLUMN_BLEED_MM, figWMax, figShare, fill, freeEdge, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf, LINES_CHARS, WIDOW_CHARS, HEAD_CHARS,
-  isWideFig, storyOf, STRIP_W, chartWidest, trimEmpty, type Plate, type Story,
-} from './notes-wrap.ts';
+import { BAND_MM, COL_GAP_MM, FIG_W_SHARE, HALF_W_SHARE, HERO_W_SHARE, fill, LINES_CHARS, WIDOW_CHARS, HEAD_CHARS, isWideFig, storyOf, STRIP_W, type Story } from './notes-wrap.ts';
 
 /** The paper, mm: US Letter. */
 export const PAPER = { w: 215.9, h: 279.4 } as const;
@@ -73,9 +48,8 @@ export interface SheetsOf { box: Box; head?: string; label?: string; foot?: stri
  *  so a talk is laid once at least and never for minutes (20 Dec, ascites stuck at 94%: up to 25 layings of about 35 s each). */
 export interface LayWatch { sheet?(n: number): void; laying?(k: number, why: 'first' | 'better'): void; spare?(): boolean }
 
-/** The column a unit is put in: put it, take it back, ask whether the column now runs over, whether it holds nothing, and move on to the next column. `split`, for a unit that may
- *  break (a paragraph of background), puts the longest head of it that fits in the column and returns the rest, or returns null when no head fits; `alone` asks it of a unit
- *  taller than a whole column on its own (a block's top with a tall chart), which then breaks between its parts rather than run off the page. */
+/** The column a unit is put in: put it, take it back, ask whether the column now runs over, whether it holds nothing, and move on to the next column. `split`, for a unit that may break (a
+ * paragraph of background), puts the longest head of it that fits in the column and returns the rest, or returns null when no head fits ... (full text: docs/notes-lay-comments.md) */
 export interface Columns<U> {
   put(u: U): void;
   undo(u: U): void;
@@ -91,9 +65,8 @@ export interface Columns<U> {
   shrink?(u: U): boolean;
 }
 
-/** Fills the columns in order. A unit that runs over a column that already holds something breaks there if it may (its head stays, the rest starts the next column) or else goes
- *  whole to the next column; one too tall for its empty column breaks between its parts (a block's top: its words in this column, its chart in the next), or, with no parts,
- *  waits for a whole column (under the cover band) or stands alone in its own column (it is never dropped and never loops). */
+/** Fills the columns in order. A unit that runs over a column that already holds something breaks there if it may (its head stays, the rest starts the next column) or else goes whole to the next
+ * column; one too tall for its empty column breaks between its parts (a block's top: its words in this column, its chart in the ... (full text: docs/notes-lay-comments.md) */
 export function pack<U>(units: readonly U[], cols: Columns<U>): void {
   // (a chart that does not fit what is left of a column that holds something waits, and goes at the head of the next column; the words after it run on and fill this one, so a column
   // is not left a third empty under a chart too tall for it (notes critique 13 Dec, rec 1c). Charts keep their order: one waiting holds back the charts after it.)
@@ -109,9 +82,8 @@ export function pack<U>(units: readonly U[], cols: Columns<U>): void {
       // (a figure set a little smaller keeps its place beside the words it belongs to, rather than leave the column empty and head the next sheet: the run7 proof, 13 Dec, Circulation 2)
       if (cols.shrink?.(u)) break;
       if (fresh) {
-        // (taller than its empty column: it breaks between its parts if it has parts (a block's words here, its chart heading the next column), so a column under the cover
-        // band is never left empty for a block that will not fit it whole (his Carvedilol print, 1 Dec: page 1 was the cover alone); a unit with no parts waits for a whole
-        // column, or, taller than a whole column, stands alone. Nothing is dropped and nothing loops.)
+        // (taller than its empty column: it breaks between its parts if it has parts (a block's words here, its chart heading the next column), so a column under the cover band is never left
+        // empty for a block that will not fit it whole (his Carvedilol print, 1 Dec: page 1 was the cover alone); a unit with no parts ... (full text: docs/notes-lay-comments.md)
         cols.undo(u);
         const rest: U | null = cols.split?.(u, true) ?? null;
         if (rest) { next(); u = rest; continue; }
@@ -173,8 +145,7 @@ export { HEAD_CHARS, LINES_CHARS, WIDOW_CHARS } from './notes-wrap.ts';
 export const wordBits = (s: string): string[] => s.split(/(?<![<>≤≥=±≈~]) /);
 
 /** One piece of the notes: the element to place, and the section it came from (its fragment carries that section's classes, so it is styled as before). A block with a wrap figure (notes-wrap.ts)
- *  is a story: its plate goes across the sheet and the rest of it fills the columns under it; `fallback` is the pieces it is made of, for the one case no sheet can take its plate.
- *  `goesOn` marks the rest of a unit broken between columns, so the two halves can be joined again when the columns are balanced. */
+ * is a story: its plate goes across the sheet and the rest of it fills the columns under it; `fallback` is the pieces it is made of ... (full text: docs/notes-lay-comments.md) */
 export interface Unit {
   el: HTMLElement; from: HTMLElement | null; first: boolean; last: boolean; breaks?: boolean; goesOn?: boolean; story?: Story; fallback?: Unit[];
   /** the picture of a figure group, as a piece of its block: set as a band across the sheet where its panels can be PANEL_MIN_SHARE of the measure, else waits for the next sheet's head */
@@ -226,16 +197,12 @@ export function unitsOf(full: HTMLElement): { band: HTMLElement | null; units: U
       const story = storyOf(sec.cloneNode(true) as HTMLElement);
       const parts: HTMLElement[] = [];
       for (const c of [...sec.children] as HTMLElement[]) {
-        // (a slide of several pictures: each picture is its own unit; the background: each paragraph is)
-        // (a block's top: its kicker, title and key line together, then the figure, what is on screen and the chart each a piece of their own, so a figure or a chart too tall for
-        // what is left of a column waits for the next column's head while the words after it fill this one, as a journal places figures: notes critique 13 Dec, rec 1c)
+        // (a slide of several pictures: each picture is its own unit; the background: each paragraph is) (a block's top: its kicker, title and key line together, then the figure, what is on
+        // screen and the chart each a piece of their own, so a figure or a chart too tall for what is left of a column waits for the next ... (full text: docs/notes-lay-comments.md)
         if (c.matches('div.top')) {
           const kids = [...c.children] as HTMLElement[], head = kids.findIndex((k) => k.matches('figure.fig') || k.matches('div.screen') || k.matches('figure.pic'));
-          // (the heading keeps the first thing it heads (the figure, the case or the chart) in its unit: a title and key line were their own unit, so they stood at a column's foot with what
-          // they head opening the next column or the next page (Sites 4 and 5, 14 Dec: "Schistosomiasis" at a page's foot, its patient overleaf). The unit breaks only where split allows,
-          // never leaving the heading bare)
-          // (a picture set across both columns, a wide algorithm or a summary table, takes its heading into its band (wideOf): set apart, the heading stood alone at a column's head
-          // with the rest of the sheet blank and the table overleaf (Sites 9, 14 Dec))
+          // (the heading keeps the first thing it heads (the figure, the case or the chart) in its unit: a title and key line were their own unit, so they stood at a column's foot with what they
+          // head opening the next column or the next page (Sites 4 and 5, 14 Dec: "Schistosomiasis" at a page's foot, its patient ... (full text: docs/notes-lay-comments.md)
           const groups0 = head <= 0 ? [kids] : [kids.slice(0, head + 1), ...kids.slice(head + 1).map((k) => [k])];
           // (what is on screen breaks between its pieces, the case, its readings, its lab table, as a column breaks a block's words: taken whole, a case and its tables that did not fit the
           // rest of a column moved on together and left the room blank (layout check, 14 Dec pm: gastric-varices p2, variceal-bleed p5 and p9, encephalopathy p9). A heading keeps the case)
@@ -311,9 +278,8 @@ export const wideOf = (u: Unit): HTMLElement | null => {
   if (!last?.matches('figure.pic.wide')) return null;
   return ks.slice(0, -1).every(headPiece) ? last : null;
 };
-/** A block's figure that was drawn in the wide frame (notes-wrap.ts WIDE_MARK) and met in the stream of units, not as its block's plate (the plate did not fit where the block came, so its words ran
- *  on and its figure heads the sheet after): across both columns, as a hero is, never squeezed into one. Not `wideOf`: a table too wide for a column takes the words of its block after it and
- *  lets only review questions run ahead of it, where the words of a panorama's block run ahead under its heading as they do beside a plate (headAhead). */
+/** A block's figure that was drawn in the wide frame (notes-wrap.ts WIDE_MARK) and met in the stream of units, not as its block's plate (the plate did not fit where the block came, so its words
+ * ran on and its figure heads the sheet after): across both columns, as a hero is, never squeezed into one. Not `wideOf`: a table too ... (full text: docs/notes-lay-comments.md) */
 export const panoramaOf = (u: Unit): HTMLElement | null => {
   if (u.story || u.later) return null;
   const is = (e: HTMLElement | undefined): boolean => !!e && e.matches('figure.fig') && !e.classList.contains('group') && isWideFig(e);
@@ -552,9 +518,8 @@ export const LONE_GROW: readonly number[] = [1.3, 1.2, 1.1];
 /** A panel's width as a share of the measure, for a group of the width `figW` mm. */
 export const panelShare = (s: Story, figW: number, w: number): number => (figW * (Number(s.fig.getAttribute('data-pw')) || 1)) / Math.max(1, w);
 
-/** How a laid sheet is judged (lower is better): the share of its page left empty (columns short of their region, paper beside a figure its words did not reach, paper under its last
- *  row), and a little for each figure set smaller than the sheet would give it, a block set in the columns for want of room for its plate, a section's title left at a sheet's foot without its
- *  words, and a chart left to open the next sheet alone before a plate. */
+/** How a laid sheet is judged (lower is better): the share of its page left empty (columns short of their region, paper beside a figure its words did not reach, paper under its last row), and a
+ * little for each figure set smaller than the sheet would give it, a block set in the columns for want of room for its plate, a ... (full text: docs/notes-lay-comments.md) */
 export interface SheetMarks {
   empty: number; shrunk: number; spilled: number; stranded: boolean; lone: boolean;
   /** page 1's objectives did not fit under its first figure (his pick, 13 Dec: they follow Fig. 1 on page 1) */
@@ -631,12 +596,8 @@ export function centreLoneIn(sheet: HTMLElement, colW: number, over: () => boole
     }
   }
 }
-/**
- * A figure set narrower than its column while the column was laid (fitHere, footFig, elastic, lone: each sets the width that fitted the room it had then) is grown back once its sheet is laid,
- * and again once every sheet is finished, to the widest width up to the column's (`colW`, mm) that keeps its column whole, the sheet no taller and its foot where it stands (owner, 16 Dec,
- * ten-years Letter p8 Fig. 17 at 55% of its column: "wtf empty. bigger figure"). What came after it in the column, or a later pass (notes-end.ts), may have left room it never got back.
- * Stepped down from the column's width, not halved: a figure's words and the lines after it break at its width, so a wider one can come out shorter. `grew` hears each figure grown.
- */
+/** A figure set narrower than its column while the column was laid (fitHere, footFig, elastic, lone: each sets the width that fitted the room it had then) is grown back once its sheet is laid,
+ * and again once every sheet is finished, to the widest width up to the column's (`colW`, mm) that keeps its column whole, the sheet no ... (full text: docs/notes-lay-comments.md) */
 export function growNarrowIn(sheet: HTMLElement, colW: number, grew: (f: HTMLElement, was: string) => void = () => {}): void {
   const kids = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElement[];
   const num = (e: HTMLElement, k: 'scrollHeight' | 'clientHeight' | 'offsetTop'): number => readMetric(e, k);

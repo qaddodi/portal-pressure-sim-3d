@@ -19,6 +19,9 @@ import { PRINT_CHART_W, STRETCH, STRETCH_MAX_RATIO, TIME_AXIS_KINDS } from '../s
 import type { Deck } from '../src/decks/schema.ts';
 import type { Fp } from '../src/ui/talk/slide-states.ts';
 
+// The model reads no baked file from public/, so a plan is the same on every machine (a talk's summary table came only where its bake was on disk).
+process.env.PPS_NO_BAKED = '1';
+
 export const PX = 96 / 25.4;
 const PT = 25.4 / 72;
 /** Every talk the notes print. */

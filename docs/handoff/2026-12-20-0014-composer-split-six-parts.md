@@ -1,0 +1,8 @@
+# composer-split-six-parts
+
+Logged: 20 Dec 2026 12:14 AM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** review item J-2. `composer` in `src/ui/deck/notes-pages.ts` was one 1,776-line closure with about 120 nested functions sharing `let` state, so no placement rule could be read, changed or tested apart, and every fix risked another talk.
+**Fix:** a mechanical split, no behaviour change, proven by the golden plans (all 43 talks lay identically in the model). The module-level half moved to `notes-lay-base.ts` (re-exported by `notes-pages.ts`, so every import keeps working). The closure's variables and functions now live on one explicit `LayCtx` (`notes-lay-ctx.ts`) and are installed by six parts: `notes-lay-core.ts` (sheet, region, column, put and undo), `notes-lay-split.ts` (breaking a paragraph or an answer), `notes-lay-fit.ts` (shrink, flow, relay, balance), `notes-lay-plate.ts` (plates, beside-text, run-ahead), `notes-lay-grow.ts` (grow tall, wide, narrow) and `notes-lay-sheet.ts` (the sheet laid in versions). `composer` is now a short shell. The split was made by a script from the syntax tree (every use of a shared name became `ctx.name`), not retyped. The repo allows two comment lines, so about 40 longer comments were cut to two lines in the new files; their full text is in `docs/notes-lay-comments.md`.
+**To test:** `node --test tests/notes-journal-letter.test.ts` (the golden plans, about 9 minutes here) and `node --test tests/notes-pages.test.ts tests/notes-blank.test.ts`. Could still be wrong: only the node model was compared, not a real browser page; a real page of a talk or two is worth a look.
