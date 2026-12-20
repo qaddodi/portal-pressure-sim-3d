@@ -216,7 +216,7 @@ export const TILE = {
       + '(MAP − IAP, the APP tile). No guideline gives it a normal range, so the tile has none.',
   },
   rbf: {
-    t: 'Renal blood flow', n: 'Renal flow', s: 'Both kidneys', u: 'L/min', d: 2, better: 1,
+    t: 'Renal blood flow', n: 'Renal flow', s: 'Both kidneys', u: 'L/min', d: 1, better: 1,   // one decimal: the flow is a model quantity that runs the wrong way in tense ascites (F-9, 20 Dec)
     long: 'Blood through both renal arteries. The model narrows the renal arterioles as its retaining drive rises, so the flow falls while the pressure holds. '
       + 'No guideline gives it a normal range, so the tile has none.',
   },

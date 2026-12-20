@@ -39,3 +39,16 @@ export async function copyText(t: string): Promise<boolean> {
   } catch { /* refused: try the old command below */ }
   return copyByCommand(t);
 }
+
+/** Like copyText, for a text still being made. Where the browser takes a pending clipboard item (Safari, Chrome, Firefox) the write starts now, inside the tap, and fills in when the text is ready;
+ *  elsewhere it waits for the text and copies then. True when it got there. Never throws. */
+export async function copyTextLater(text: Promise<string>): Promise<boolean> {
+  try {
+    const c = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
+    if (c?.write && typeof ClipboardItem !== 'undefined') {
+      const item = new ClipboardItem({ 'text/plain': text.then((t) => new Blob([t], { type: 'text/plain' })) });
+      try { await c.write([item]); return true; } catch { /* refused: wait for the text and try the plain ways */ }
+    }
+    return await copyText(await text);
+  } catch { return false; }
+}

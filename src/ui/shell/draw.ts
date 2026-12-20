@@ -1,7 +1,6 @@
 // The copied pages (about.ts) as React elements, node for node, with their class names and data attributes untouched.
 import { createElement, type ReactNode } from 'react';
 import type { Node } from './about.ts';
-import { feedbackEmail } from './feedback.ts';
 
 const ATTR: Record<string, string> = { class: 'className' };
 
@@ -9,12 +8,11 @@ const ATTR: Record<string, string> = { class: 'className' };
 export type OwnNode = 'clear-row' | 'stored-line';
 const OWN: ReadonlySet<string> = new Set<OwnNode>(['clear-row', 'stored-line']);
 
-/** `own` draws the nodes the app owns; a paragraph that names the feedback email is left out while no email is configured (the build keeps it out of the public repo). */
+/** `own` draws the nodes the app owns. */
 export function draw(n: Node | string, key: number | string = 0, own?: (t: OwnNode) => ReactNode): ReactNode {
   if (typeof n === 'string') return n;
   if (OWN.has(n.t)) return createElement('span', { key }, own?.(n.t as OwnNode));
-  if (n.p?.needsEmail && !feedbackEmail()) return null;
   const props: Record<string, unknown> = { key };
-  for (const [k, v] of Object.entries(n.p ?? {})) if (k !== 'needsEmail') props[ATTR[k] ?? k] = v;
+  for (const [k, v] of Object.entries(n.p ?? {})) props[ATTR[k] ?? k] = v;
   return createElement(n.t, props, ...(n.k ?? []).map((c, j) => draw(c, j, own)));
 }

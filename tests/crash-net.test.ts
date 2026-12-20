@@ -128,12 +128,12 @@ test('a blocked or broken sessionStorage never throws; a link’s script never r
   assert.equal(viewOf('#script=SECRETPAYLOAD'), '#script');
   assert.equal(viewOf(''), '/');
 });
-test('the feedback draft lists recent errors only when there are some; the note offers Send report only with an address in the build', () => {
+test('the feedback report lists recent errors only when there are some; the crash note offers Copy report, which needs no address', () => {
   const c = { build: 'b', device: 'd', screen: 's', view: 'v' };
   assert.ok(!feedbackBase(c).includes('Recent errors'));
   assert.match(feedbackBase({ ...c, errors: '[x] boom' }), /Recent errors:\n\[x\] boom$/);
   assert.equal(typeof faultsText, 'function');
   const note = readFileSync('src/ui/shell/ErrorNote.tsx', 'utf8');
-  assert.match(note, /email \? <Button[^]*?>\{ERROR_NOTE\.send\}/);
-  assert.match(readFileSync('src/ui/shell/send-feedback.ts', 'utf8'), /errors: faultsText\(DRAFT_ERRORS\)/);
+  assert.match(note, /onClick=\{copyWholeReport\}>\{copied === 'report' \? ERROR_NOTE\.copied : ERROR_NOTE\.report\}/);
+  assert.match(readFileSync('src/ui/shell/copy-report.ts', 'utf8'), /errors: faultsText\(\)/);
 });

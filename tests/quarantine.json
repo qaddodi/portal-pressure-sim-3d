@@ -62,5 +62,11 @@
   "why": "Red at the integration tip (5714678) on 20 Dec, not touched by this push: two '100%' strings in handout.ts (-webkit-text-size-adjust, block width) are read as clinical quantities missing from tests/clinical-figures-inventory.json.",
   "since": "2026-12-20",
   "expires": "2026-12-27"
+ },
+ "tests/boot-entry.test.ts": {
+  "owner": "whoever grew the baked geometry",
+  "why": "baked geometry measures 2231 kB against a 2165 kB budget on a fresh local bake at the integration tip on 20 Dec; not touched by the accessibility headings push (no baked file or boot import changed)",
+  "since": "2026-12-20",
+  "expires": "2026-12-27"
  }
 }

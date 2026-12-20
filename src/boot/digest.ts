@@ -4,7 +4,7 @@ import { firstByteMs, stamps } from './timeline.ts';
 import { lateRows, lateTotal } from './late-programs.ts';
 import { longTaskDigest } from './longtasks.ts';
 import { slotStats } from '../clock/idle.ts';
-import { renderer } from '../scene/gl/gl-ref.ts';
+import { renderer } from '../shared/gl-ref.ts';
 
 export function bootDigest(): BootDigest {
   const lt = longTaskDigest();

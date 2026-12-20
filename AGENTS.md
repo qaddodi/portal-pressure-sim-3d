@@ -125,5 +125,5 @@ Pages setup (the owner, once, in repo Settings): Pages > Source **GitHub Actions
 `python3 scripts/guides-words.py` re-says a changed paragraph in both PDFs, in place, with no browser.
 The tutorial (`public/guides/tutorial.pdf` and `tutorial-iphone.pdf`, Settings › Help › Tutorial) is built from `tutorial/content.json` by `npm run tutorial` (docs/tutorial.md);
 `tests/tutorial.test.ts` fails when a control it names is renamed or the model's numbers move.
-When a change alters anything a guide shows or says (buttons, Settings rows, Send feedback, the first steps), update both PDFs in the same push and keep the file names.
+When a change alters anything a guide shows or says (buttons, Settings rows, Copy feedback report, the first steps), update both PDFs in the same push and keep the file names.
 The pictures are the 3D app's own (`scripts/capture-guide-shots.mjs`): retake them when one of the five screens they show changes. Keep Mohammad's email out of the guides: the address is a build variable only.

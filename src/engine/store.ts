@@ -4,6 +4,7 @@
 import { create } from 'zustand';
 import type { EngineFrame, Metrics } from './hales/host/protocol.d.ts';
 import { hvpgNotMeasurable, stentedBy } from './hv-flag.ts';
+import { holdMorph, type ShownFrame } from './figure-frame.ts';
 
 export type EngineStatus = 'booting' | 'ready' | 'crashed';
 
@@ -31,7 +32,7 @@ export const setPresetId = (presetId: string | null): void => useEngine.setState
 export const setCrashed = (crash: string): void => useEngine.setState({ status: 'crashed', crash });
 export const setStalled = (stalled: boolean): void => useEngine.setState({ stalled });
 
-export const latest: { frame: EngineFrame | null; version: number } = { frame: null, version: 0 };
+export const latest: { frame: ShownFrame | null; version: number } = { frame: null, version: 0 };
 
 /** The healthy patient's reference (node pressures, edge flows, hepatic lymph in mL/min): what flows and congestion are measured against. */
 export interface HealthyRef { P: Float64Array | number[]; Q: Float64Array | number[]; hepLymph?: number; /** the healthy patient's bottom-bar readings (pv, whvp, fhvp, ivc, ra): what a station's number is, so its change counts from the same quantity (ui/action/read.ts refStationP) */ bar?: Readonly<Record<string, number>> }
@@ -64,7 +65,7 @@ export const resetParamsRev = (): void => { sentRev = 0; };
 export const staleParams = (f: { paramsRev?: number }): boolean => f.paramsRev !== undefined && f.paramsRev < sentRev;
 
 /** Listeners handed every adopted frame (not just the newest): a trace that records the model's samples must see each frame once. Returns the remover. */
-const taps = new Set<(f: EngineFrame) => void>();
+const taps = new Set<(f: ShownFrame) => void>();
 /** A component that prints fields of the shown frame re-renders when what it prints changes: `read` turns the newest frame into the string of what it shows (its numbers at their printed
  *  precision), and the component is drawn again only when that string changes. One field's subscription (`useEngine((s) => s.hvpg)`) left a pane printing the PPG, the varices and the
  *  ascites stale whenever the HVPG held still (bug hunt 4 Dec, S-2: a portal vein clot or a paracentesis moves those and not the HVPG). */
@@ -74,10 +75,12 @@ export function useShownKey(read: (f: EngineFrame | null) => string): string {
 /** A number at a tenth, or '' (for a `useShownKey` reader). */
 export const tenthOf = (v: unknown): string => (typeof v === 'number' && Number.isFinite(v) ? String(Math.round(v * 10)) : '');
 
-export function onFrame(fn: (f: EngineFrame) => void): () => void { taps.add(fn); return () => { taps.delete(fn); }; }
+export function onFrame(fn: (f: ShownFrame) => void): () => void { taps.add(fn); return () => { taps.delete(fn); }; }
 
 /** The newest frame the engine made, whatever the page shows (the shown one is `latest`: Compare's Then view holds a pinned frame there, see `holdFrame`). */
-export const live: { frame: EngineFrame | null } = { frame: null };
+export const live: { frame: ShownFrame | null } = { frame: null };
+/** The metrics of the newest frame that was not mid-morph (figure-frame.ts holdMorph); null until one has come. */
+let calm: Metrics | null = null;
 let held: EngineFrame | null = null;
 /** The parameters of the held frame (Compare's Then: the moment's own stent, clot, cirrhosis and spleen), or null while the live moment is shown (or a frame forged from the live model is). */
 let heldParams: unknown = null;
@@ -105,7 +108,11 @@ export function endHeldView(): void { if (heldParams === null) return; if (leave
 /** `old`: the frame was built for the patient the page is leaving (a patient switch is asked and not yet answered; EngineClient.switching): its numbers are adopted as the live model's, but
 * its parameters never
  *  land, so patient A's parameters cannot replace patient B's after the switch to B (review 3 Dec, item 8). */
-export function adoptFrame(f: EngineFrame, old = false) {
+export function adoptFrame(raw: EngineFrame, old = false) {
+  // (a number a person reads is never a blend of two patients: while the host eases to another one, `metrics` stays the last settled patient's and the live ones are `figureMetrics`, for the figure)
+  const hm = holdMorph(raw, calm);
+  calm = hm.calm;
+  const f = hm.shown;
   live.frame = f;
   if (!held) { latest.frame = f; latest.version++; }
   for (const fn of taps) fn(f);

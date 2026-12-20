@@ -44,6 +44,12 @@ export const reachesScene = (text) => {
   return v;
 };
 
+/** Whether the line at `pos`, or the line above it, says `lint-ok <rule>` (for a strict rule: the rule itself looks, `lintOkAt` below serves the touched ones). */
+const lintOkIn = (text, pos, rule) => {
+  const a = text.lastIndexOf('\n', pos - 1), b = a < 0 ? -1 : text.lastIndexOf('\n', a - 1), e = text.indexOf('\n', pos);
+  return new RegExp(`lint-ok:?\\s+${rule}\\b`).test(text.slice(b + 1, e < 0 ? undefined : e));
+};
+
 /** an element's laid-out size or place (reading one forces a layout after a write) */
 const LAYOUT_PROP = /^(offset|client|scroll)(Width|Height|Left|Top)$/;
 
@@ -106,6 +112,12 @@ const importTarget = (path, spec) => {
   for (const p of spec.split('/')) { if (p === '..') parts.pop(); else if (p !== '.') parts.push(p); }
   return parts.join('/');
 };
+
+/** A module's tier (docs/layers.md): the engine 0; the clock and shared leaves 1; settings, talk state and looks 2; clinical facts 3; boot and offline helpers 4; the scene 5; the decks 6
+ *  (a talk is written against the figure's stations and shots); the screen 7; the debug tools and the entry files 8. A file imports from its own tier or below (rule `layer-order`). */
+const LAYERS = [['src/engine', 0], ['src/clock', 1], ['src/shared', 1], ['src/state', 2], ['src/looks', 2], ['src/clinical', 3], ['src/boot', 4], ['src/pwa', 4], ['src/scene', 5],
+  ['src/decks', 6], ['src/ui/debug', 8], ['src/ui', 7], ['src/debug', 8]];
+export const layerOf = (p) => { for (const [d, n] of LAYERS) if (under(p, d) || p.startsWith(`${d}.`)) return n; return 8; };
 
 /** The stores that still have a generic `set(patch)` (rule `store-patch-set`). */
 const PATCH_DOORS = new Set(['useBig', 'useLabels', 'useFigure']);
@@ -172,6 +184,18 @@ export const RULES = {
       return /^src\/(ui\/)?debug(\/|$)/.test(importTarget(path, importedFrom(n)));
     },
   },
+  /** The layer order (20 Dec 2026, docs/layers.md): a module imports its own tier or a lower one (`layerOf`). The scene above the screen is `scene-imports-ui`'s; every other upward import
+   *  is this one. Old ones stand until their line is touched (TOUCHED_RULES); `import type` and `import()` are not counted. */
+  'layer-order': {
+    applies: (p) => under(p, 'src') && !vendored(p),
+    visit: (n, text, path) => {
+      if (n.type === 'ImportExpression' || n.importKind === 'type' || n.exportKind === 'type') return false;
+      if (n.type === 'ImportDeclaration' && n.specifiers?.length && n.specifiers.every((s) => s.importKind === 'type')) return false;
+      const to = importTarget(path, importedFrom(n));
+      if (!to.startsWith('src/') || (under(path, 'src/scene') && under(to, 'src/ui') && !under(to, 'src/ui/debug'))) return false;
+      return layerOf(to) > layerOf(path);
+    },
+  },
   /** src/shared is below the scene and the screen: it imports from neither (strict). */
   'shared-imports-up': {
     applies: (p) => under(p, 'src/shared'),
@@ -222,6 +246,22 @@ export const RULES = {
       if (f?.type !== 'MemberExpression' || f.computed || f.property?.name !== 'replace' || a0?.type !== 'Literal' || a0.value !== '-') return false;
       return callName(f.object) === 'toFixed';
     },
+  },
+  /** The scene draws from `figureMetricsOf(frame)` (engine/figure-frame.ts), never `frame.metrics`: a morph holds that at the last settled patient's so no number a person reads is a blend of two.
+   *  A read of a number a person reads says `lint-ok scene-reads-held-metrics: <why>`; the procedure kit and lobule/model.ts (its caller chooses) are not judged. */
+  'scene-reads-held-metrics': {
+    applies: (p) => under(p, 'src/scene') && !under(p, 'src/scene/procedures/kit') && p !== 'src/scene/lobule/model.ts',
+    visit: (n, text) => {
+      const isMetrics = (k) => k?.type === 'Identifier' && k.name === 'metrics';
+      const reads = (n.type === 'MemberExpression' && (n.computed ? n.property?.type === 'Literal' && n.property.value === 'metrics' : isMetrics(n.property)))
+        || (n.type === 'ObjectPattern' && n.properties.some((q) => q.type === 'Property' && !q.computed && isMetrics(q.key)));
+      return reads && !lintOkIn(text, n.start, 'scene-reads-held-metrics');
+    },
+  },
+  /** The other side: `figureMetrics` is the live blend for the figure, so a card, pane, chart or deck may never read it. */
+  'readable-reads-figure-metrics': {
+    applies: (p) => under(p, 'src/ui', 'src/decks'),
+    visit: (n) => n.type === 'Identifier' && (n.name === 'figureMetrics' || n.name === 'figureMetricsOf'),
   },
   /** One clock: requestAnimationFrame / cancelAnimationFrame only in src/clock/frame.ts (draw through clock.hold / clock.invalidate / Ease). */
   'raf-outside-clock': {
@@ -945,7 +985,7 @@ export function importCycles(files) {
  *  They are not counted in a file any more. A hit fails when it sits on a line the branch adds or changes (scripts/touched-lines.mjs), unless the line says `lint-ok <rule>: <why>`; the old hits
  *  stand until someone touches that line. Every other rule is strict: one hit fails. A new rule is strict unless it is added here, and a rule that reaches no hits is deleted from here. */
 
-export const TOUCHED_RULES = new Set(['motion-literal', 'raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers']);
+export const TOUCHED_RULES = new Set(['motion-literal', 'raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers', 'layer-order']);
 
 /** The hits of TOUCHED_RULES that fail: on a touched line, and not marked `lint-ok <rule>`. `touched` is touchedLines().touched (null: not known, nothing fails here: the caller reports that). `textOf(path)` is the file's text. */
 export function touchedHits(hits, touched, textOf, isTouched) {

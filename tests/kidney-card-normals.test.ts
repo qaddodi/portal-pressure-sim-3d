@@ -18,6 +18,15 @@ test('the Blood readings: sourced normals, perfusion and flow without one, arter
   assert.equal(kidneyView({ ...base, perf: null as never }, 2700, true, 8)!.blood, null, 'no Blood numbers before the clock has run a day');
 });
 
+test('renal blood flow prints one decimal on the card and on the tile alike (F-9: the model has no second decimal to give)', async () => {
+  const { tileView } = await import('../src/ui/cards/tile-model.ts');
+  for (const [v, want] of [[1.5198, '1.5'], [0.77, '0.8'], [0.2103, '0.2'], [1.0118, '1.0']] as const) {
+    const card = kidneyView({ ...base, rbf: v }, 2700, true, 8.3)!.blood!.rbf.n;
+    assert.equal(card, want, `the Blood card prints ${v}`);
+    assert.equal(tileView('rbf', { rbf: v }).text, want, `the data tile prints ${v} the same way`);
+  }
+});
+
 test('Sodium and Fluid: the patient\'s own targets, and the flowsheet adds up', () => {
   const on = kidneyView(base, 2700, true)!, off = kidneyView({ ...base, una: 11, diu: 0, d: 0, urineL: 11 / 140, netL: 67 / 140 }, 2700, false)!;
   assert.deepEqual([on.unaR.range, on.unaR.dir, off.unaR.dir], ['(78)', 0, -1]);

@@ -188,7 +188,7 @@ export const UI = {
  "settings": [
   {
    "section": null,
-   "label": "Send feedback",
+   "label": "Copy feedback report",
    "kind": "item"
   },
   {

@@ -20,16 +20,17 @@ test('About the model is its own page: author, model, validation targets, status
   assert.ok(find(ABOUT.body, (n) => n.t === 'table').length === 1, 'the status-colour table');
   assert.ok(find(ABOUT.body, (n) => n.t === 'a' && /pubmed/.test(String(n.p?.href))).length >= 3, 'PubMed links');
 });
-test('Privacy is its own page, with the feedback paragraph marked and the clear button left to the app', () => {
+test('Privacy is its own page, saying what Copy feedback report puts on the clipboard, with the clear button left to the app', () => {
   assert.equal(PRIVACY.title, 'Privacy');
-  assert.equal(find(PRIVACY.body, (n) => !!n.p?.needsEmail).length, 1);
+  assert.match(all(PRIVACY), /Copy feedback report \(in Settings\) puts a report on your clipboard[^]*Nothing is sent by the app/);
+  assert.doesNotMatch(all(PRIVACY), /email|draft/i);
   assert.equal(find(PRIVACY.body, (n) => n.t === 'clear-row').length, 1);
   assert.ok(/no analytics, no trackers/.test(all(PRIVACY)));
 });
-test('drawn on its class names, the feedback paragraph left out while no email is configured', () => {
+test('drawn on its class names, with the feedback paragraph in it', () => {
   const html = renderToStaticMarkup(draw(PRIVACY.body, 0, (t) => (t === 'clear-row' ? 'CLEAR' : createElement('p', { className: 'sub' }, 'STORED'))) as never);
   assert.ok(html.includes('CLEAR') && html.includes('<p class="sub">STORED</p>'));
-  assert.ok(!html.includes('Send feedback (in Settings)'));
+  assert.ok(html.includes('Copy feedback report (in Settings)'));
   const a = renderToStaticMarkup(draw(ABOUT.body) as never);
   assert.ok(a.includes('class="cut-table"') && a.includes('data-sec="refs"') && a.includes('class="disclaimer"'));
 });

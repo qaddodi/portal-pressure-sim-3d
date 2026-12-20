@@ -13,7 +13,7 @@ const SITES: Record<string, RegExp> = {
   'src/ui/capture/capture-dom.ts': /clock\.afterReal\(\(\) => no\(false\), waitMs, 'mask-load'\)/,
   'src/ui/shell/talk.ts': /waitReal\(1500\)/,
   'src/ui/histories/open.ts': /clock\.afterReal\(done, DAYS_WAIT_MS/,
-  'src/ui/shell/send-feedback.ts': /clock\.afterReal\(\(\) => ok\(null\), FEEDBACK_READ_MS\)/,
+  'src/ui/shell/copy-report.ts': /clock\.afterReal\(\(\) => ok\(null\), FEEDBACK_READ_MS\)/,
   'src/boot/fonts.ts': /clock\.afterReal\(\(\) => res\(false\), timeoutMs\)/,
   'src/boot/ready.ts': /clock\.afterReal\(poll, STALL_POLL_MS\)/,
   'src/boot/lazy-retry.ts': /clock\.afterReal\(r, ms\)/,

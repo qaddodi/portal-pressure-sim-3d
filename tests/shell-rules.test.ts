@@ -14,7 +14,7 @@ import { SECTIONS } from '../src/ui/settings/rows.ts';
 import { freeRoom, usesBottomBar, footHeight } from '../src/ui/shell/room.ts';
 import { fmtClock } from '../src/ui/shell/transport.ts';
 import { resetUrl } from '../src/ui/shell/reset.ts';
-import { feedbackHref } from '../src/ui/shell/feedback.ts';
+import { feedbackReport } from '../src/ui/shell/feedback.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -92,9 +92,9 @@ test('Reset everything reloads to the healthy patient and keeps no talk or cache
   assert.equal(resetUrl('https://x.test/app/?script=hvpg&slide=3&r=99#a'), 'https://x.test/app/?preset=healthy');
 });
 
-test('Send feedback is a draft in the viewer\'s own mail app with what a report needs', () => {
-  const h = feedbackHref('a@b.test', { build: 'PREVIEW · abc12345', device: 'UA', screen: '390 × 844 at 3×', view: 'https://x.test/?preset=healthy' });
-  assert.ok(h.startsWith('mailto:a@b.test?subject=Portal%20Pressure%20Simulator%20feedback&body='));
-  const body = decodeURIComponent(h.split('body=')[1]);
-  for (const k of ['Build: PREVIEW · abc12345', 'Device: UA', 'Screen: 390 × 844 at 3×', 'View: https://x.test/?preset=healthy']) assert.ok(body.includes(k));
+test('Copy feedback report is the title, then what a report needs, as plain text to paste anywhere', () => {
+  const t = feedbackReport({ build: 'PREVIEW · abc12345', device: 'UA', screen: '390 × 844 at 3×', view: 'https://x.test/?preset=healthy' });
+  assert.ok(t.startsWith('Portal Pressure Simulator feedback\n\nWhat happened, and what did you expect to happen?'));
+  for (const k of ['Build: PREVIEW · abc12345', 'Device: UA', 'Screen: 390 × 844 at 3×', 'View: https://x.test/?preset=healthy']) assert.ok(t.includes(k));
+  assert.ok(!/mailto|@/.test(t), 'no address, no mail link');
 });

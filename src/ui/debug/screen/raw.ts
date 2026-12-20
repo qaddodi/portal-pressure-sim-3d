@@ -16,7 +16,10 @@ export interface RawCard {
 }
 export interface RawLabel { name: string; kind: 'label' | 'callout' | 'key'; x: number; y: number; w: number; h: number; opacity: number; on: boolean; tone: string }
 export interface RawCue { el: string; tone: string; text: string; named: boolean }
-export interface RawA11y { lang: string; live: boolean; figureName: string; figureDescription: string; reduced: boolean; focusable: number; unnamed: string[] }
+export interface RawA11y {
+  lang: string; live: boolean; figureName: string; figureDescription: string; reduced: boolean; focusable: number; unnamed: string[];
+  headings?: { level: number; text: string }[];
+}
 export interface RawReadout { label: string; value: number | null; sev: string | null }
 export interface RawDom { cards: RawCard[]; readouts: RawReadout[]; strip: { x: number; y: number; w: number; h: number; opacity: number } | null; labels: RawLabel[]; cues: RawCue[]; a11y: RawA11y; fontsLoaded: boolean }
 
@@ -137,7 +140,12 @@ export function collectA11y(doc: Document, win: Window): RawA11y {
     const name = (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.textContent || (el as HTMLInputElement).placeholder || el.getAttribute('title') || '').trim();
     if (!name) unnamed.push(`${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : el.className && typeof el.className === 'string' ? `.${el.className.trim().split(/\s+/)[0]}` : ''}`);
   });
+  // (the outline a reader can reach now: what is drawn or only read, never what is hidden, inert or display: none; a native h2 may carry its own aria-level)
+  const headings = Array.from(doc.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6, [role="heading"]'))
+    .filter((el) => !el.closest('[aria-hidden="true"], [hidden], [inert]') && el.getClientRects().length > 0)
+    .map((el) => ({ level: Number(el.getAttribute('aria-level')) || Number(/^H([1-6])$/.exec(el.tagName)?.[1]) || 0, text: (el.textContent ?? '').replace(/\s+/g, ' ').trim() }));
   return {
+    headings,
     lang: doc.documentElement.lang || '', live: !!doc.getElementById('live'), figureName: canvas?.getAttribute('aria-label') ?? '', figureDescription: canvas?.getAttribute('aria-description') ?? '',
     reduced: reducedOn(win),
     focusable: doc.querySelectorAll('button, [role="button"], a[href], input, select, textarea, [tabindex]').length, unnamed,
