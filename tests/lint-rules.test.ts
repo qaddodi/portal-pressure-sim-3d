@@ -162,8 +162,8 @@ test('every rule has a case here, and the exempt places stay exempt', () => {
   assert.deepEqual(lint('src/ui/surface/mode.ts', "import { THUMB_MQ } from '../shell/thumb.ts';"), [], 'the one rule may name what it replaced');
   assert.deepEqual(lint('src/ui/x/Card.tsx', "import { usePanelShell } from '../surface/wire.ts';\nimport { isThumb } from '../shell/thumb.ts';"), ['one-sheet-rule'], 'usePanelShell renders a panel');
   assert.deepEqual(lint('src/ui/surface/motion.ts', 'export const PREVIEW_HIDE_MS = 220;'), [], 'the surfaces\' named times live in surface/motion.ts');
-  // (review 3 Dec, CH-01: the original copies are linted like any file; what they had on 3 Dec is held per file in scripts/lint-js-baseline.json, tests/lint-js-baseline.test.ts)
-  assert.deepEqual(lint('src/ui/treat/card-glide.ts', 'el.animate(f, 240);'), ['surface-motion-tokens'], 'the original copies are linted too');
+  // (review 3 Dec, CH-01: the copied files are linted like any file; what they had on 3 Dec is held per file in scripts/lint-js-baseline.json, tests/lint-js-baseline.test.ts)
+  assert.deepEqual(lint('src/ui/treat/card-glide.ts', 'el.animate(f, 240);'), ['surface-motion-tokens'], 'the copied files are linted too');
   assert.deepEqual(lint('src/ui/cards/Other.tsx', 'clock.after(f, 1400);'), [], 'the motion rule is for the surfaces');
 });
 
@@ -210,7 +210,7 @@ test('long-line: a new line over the limit is caught, existing ones are tolerate
     { path: 'src/decks/hp/data/hvpg.ts', text: long },
     { path: 'src/ui/strings.generated.ts', text: long },
   ]) as Record<string, number>;
-  // (review 3 Dec, CH-01: the original copies and generated data are counted; scripts/lint-js-baseline.json holds their 3 Dec counts)
+  // (review 3 Dec, CH-01: the copied files and generated data are counted; scripts/lint-js-baseline.json holds their 3 Dec counts)
   assert.deepEqual(counts, { 'src/scene/a.ts': 2, 'src/decks/hp/data/hvpg.ts': 1, 'src/ui/strings.generated.ts': 1 }, 'a line of exactly the limit passes; the copied engine is not counted');
   const touched = new Map<string, Set<number> | null>([['src/scene/a.ts', new Set([2])]]);
   const isTouched = (t: Map<string, Set<number> | null>, p: string, n: number) => { const s = t.get(p); return s === null ? true : !!s?.has(n); };

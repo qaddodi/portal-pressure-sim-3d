@@ -50,7 +50,7 @@ test('the septa are tapped once cirrhosis draws them', () => {
   assert.equal(lobuleHit(net, [], st({ septU: 0.05 }), mx * 0.97, my * 0.97)?.part, 'hep', 'not before: the edge is tissue');
 });
 
-test('every part a tap can pick has the card original shows for it', () => {
+test('every part a tap can pick has a card', () => {
   for (const part of ['triad', 'in', 'sin', 'an', 'cv', 'ha', 'bd', 'bs', 'bh', 'lv', 'septum']) {
     const card = cardFor(lobuleSel({ part }));
     assert.ok(card && card.key === `l:${part}`, `${part}: its own card`);

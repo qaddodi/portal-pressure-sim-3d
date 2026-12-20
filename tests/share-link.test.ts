@@ -1,5 +1,5 @@
-// The share link carries the whole scenario, as the original's does (src/ui/share-flow.js): the patient, every setting, the view, the selection, and the 3D camera; a link opens
-// back to the same values; an edited link is cleaned; a load that was replaced applies nothing. And every command the search lists has work behind it (the original palette.js).
+// The share link carries the whole scenario (src/ui/share-flow.js): the patient, every setting, the view, the selection, and the 3D camera; a link opens
+// back to the same values; an edited link is cleaned; a load that was replaced applies nothing. And every command the search lists has work behind it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FIGURE_BASE, sharePayload, shareUrl, readShare, loadShared, hasShare, SHARE_WORDS, type ShareDeps, type ShareNow, type Shared } from '../src/ui/shell/share.ts';
@@ -38,13 +38,13 @@ test('the link carries the patient, every setting, the view, the selection and t
   assert.deepEqual(s.cam, { orbit: -12.5, k: 2.25, x: -140, y: 60 });
 });
 
-test('the payload is the original app\'s (v, preset, params, view), so either app opens the other\'s link; the lobule and the camera ride in x', () => {
+test('the payload is (v, preset, params, view); the lobule and the camera ride in x', () => {
   const p = sharePayload(now({ view: 'lobule', sel: null, cam: null }));
   assert.deepEqual(Object.keys(p), ['v', 'preset', 'params', 'view', 'x']);
   assert.equal(p.view, 'anatomic'); assert.deepEqual(p.x, { view: 'lobule' });
   assert.equal(readShare(`#s=${encodeShare(p)}`, IDS)!.view, 'lobule');
   assert.deepEqual(Object.keys(sharePayload(now({ view: 'anatomic', sel: null, cam: null }))), ['v', 'preset', 'params', 'view']);
-  // a link the original app wrote: its camera is in the original drawing's units and is left out; the rest applies
+  // a link whose camera is in the drawing's units: that camera is left out; the rest applies
   const fromOldLink = readShare(`#s=${encodeShare({ v: 1, preset: 'healthy', params: { cirrhosis: 0.4 }, view: 'anatomic', cam: { k: 2, x: 10, y: 10 } })}`, IDS)!;
   assert.deepEqual(fromOldLink, { preset: 'healthy', params: { cirrhosis: 0.4 }, view: 'anatomic' });
 });
@@ -92,7 +92,7 @@ test('an edited link is cleaned: unknown patient named, bad values repaired and 
   assert.equal(yours.fromYours, true); assert.equal(yours.preset, 'healthy');
 });
 
-test('Go to: every structure the original palette lists names a vessel of the model or an organ', () => {
+test('Go to: every structure the palette lists names a vessel of the model or an organ', () => {
   const rows = UI.search.commands.filter((c) => c.group === 'Go to');
   assert.ok(rows.length >= 40);
   const ids = new Set((EDGES as { id: string }[]).map((e) => e.id));

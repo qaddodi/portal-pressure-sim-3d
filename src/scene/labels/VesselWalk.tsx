@@ -1,6 +1,6 @@
 // The keyboard walk over the figure: one real button per drawn vessel, out of sight, in flow order. Tab steps through them (the focused
 // vessel is lit on the figure, so the focus is always seen); the arrows step through the stations, gut to heart (Right on, Left back),
-// Shift + arrow follows the flow (as in the original); Enter or Space picks the vessel, and its card opens. The words a screen reader hears are made by walk.ts.
+// Shift + arrow follows the flow; Enter or Space picks the vessel, and its card opens. The words a screen reader hears are made by walk.ts.
 // The focus only LIGHTS a vessel (the figure's `pointed`, as a card's linked word lights one): it never picks, so a step of the walk opens and closes no card, Enter is what opens it,
 // and Tab or a number key leave the card that Enter opened where it is (07-interactions I-08).
 import { useEffect, useRef } from 'react';
@@ -49,7 +49,7 @@ export function VesselWalk() {
     const onKey = (e: KeyboardEvent) => {
       const id = (e.target as HTMLElement).dataset?.id;
       if (!id || e.altKey || e.metaKey || e.ctrlKey) return;
-      if (isOrgan(id)) {   // (an organ is a stop at the end of the walk: Enter or Space opens its card, as in original)
+      if (isOrgan(id)) {   // (an organ is a stop at the end of the walk: Enter or Space opens its card)
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const o = WALK_ORGANS.find((x) => x.id === id)!.sel, cur = useSelection.getState().sel; selectStructure(cur && cur.type === 'organ' && cur.id === o.id ? null : o); }
         return;
       }
@@ -57,7 +57,7 @@ export function VesselWalk() {
       if (lin !== null) { e.preventDefault(); all()[lin]?.focus(); return; }
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault();
-        if (e.shiftKey) { const to = step(id, e.key === 'ArrowRight' ? 'down' : 'up', flowOf(id)); if (to) button(to)?.focus(); }   // Shift: along the vessel's own flow (the original's older step)
+        if (e.shiftKey) { const to = step(id, e.key === 'ArrowRight' ? 'down' : 'up', flowOf(id)); if (to) button(to)?.focus(); }   // Shift: along the vessel's own flow
         else { const st = stationStep(all().map((b) => b.dataset.id!), id, e.key === 'ArrowRight' ? 1 : -1); if (st) { const b = button(st.item); b?.focus(); announce(`Station ${st.n} of ${st.of}, ${st.name}.`); } }   // the arrows: the stations, gut to heart
       } else if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();

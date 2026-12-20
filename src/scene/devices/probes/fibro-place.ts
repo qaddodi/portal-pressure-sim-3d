@@ -1,6 +1,6 @@
 import type { Vector3 } from 'three';
-// How the FibroScan probe turns to keep itself on the screen and clear of the cards: stage-scan.js scanTurn, scanBody, scanHead and scanClear, in the original numbers, on the screen's pixels.
-// (They are closures in the original stage, not copyable by script; every number below is read from there: the body's corners 92 px back along the axis and 13 px either side, the body proper 76 px
+// How the FibroScan probe turns to keep itself on the screen and clear of the cards: stage-scan.js scanTurn, scanBody, scanHead and scanClear, in its numbers, on the screen's pixels.
+// (They are closures in the stage, not copyable by script; every number below is read from there: the body's corners 92 px back along the axis and 13 px either side, the body proper 76 px
 // back and 13.8 either side, the screen edge 8 px, the top edge 4 px, the turn from 45 up to 80 degrees and down to 10, in steps of 5.) Pure: node judges all of it.
 import type { Box } from './screen.ts';
 
@@ -34,7 +34,7 @@ function clear(cards: readonly Box[], tx: number, y: number, d: number, spleen: 
 /**
  * The probe's tilt below the level at a tip (screen px): 45 degrees, steeper (up to 80) where the body would run off the left edge, flatter (down to 10) where it would run off the top, and, where a slide's
  * card comes within one margin of its body, the nearest angle that is clear of every card (the larger of two as far away). `spleen`: the probe stands on the organ's right (the same tilt from the other side:
- * the tests are made against the stage's right edge, by the tip's distance from it). `cards`: only when a slide is presenting (the original scanCards); `w`: the stage's width.
+ * the tests are made against the stage's right edge, by the tip's distance from it). `cards`: only when a slide is presenting (scanCards); `w`: the stage's width.
  */
 export function scanTilt(tx: number, y: number, spleen: boolean, w: number, cards: readonly Box[]): number {
   const edge = (ok: (x: number, d: number) => boolean, x: number, d: number): boolean => (spleen ? ok(w - x, d) : ok(x, d));

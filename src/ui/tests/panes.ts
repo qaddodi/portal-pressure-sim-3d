@@ -1,4 +1,4 @@
-// The instruments of the Tests card, with the original's names and the order of its tabs (dock-words.js: dock.js SHORT, TINY, ORDER; the full names are the
+// The instruments of the Tests card, with the names and the order of its tabs (dock-words.js: dock.js SHORT, TINY, ORDER; the full names are the
 // inventory's `tests.panes`). Pressure is Along the circuit alone: the stay over time is the Chart's (src/ui/bigtime), not a Tests pane.
 import { UI } from '../strings.generated.ts';
 import { SHORT, TINY, ORDER } from './kit/dock-words.js';

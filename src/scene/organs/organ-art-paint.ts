@@ -1,4 +1,4 @@
-// Paints the figure's gut art and organ surface lines (data: public/anatomy/organ-art.json, copied by the retired copy script) into an original canvas context, in its own
+// Paints the figure's gut art and organ surface lines (data: public/anatomy/organ-art.json, copied by the retired copy script) into a canvas context, in its own
 // classes and order, in a look's tones. The result is a texture laid on the organ's pillow (organ-art.ts). No DOM here: the context is passed in, so a test can hand it a recorder.
 // Every class below is a rule of the stylesheet (styles/app-06-plate.css: .oc-*, .ob-*, .org-detail .od-*); the copy script fails when one of them changes there.
 

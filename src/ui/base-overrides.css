@@ -1,5 +1,5 @@
 @layer components {
-/* The 3D app's changes to the base rules (src/ui/styles, begun as the original's), as overrides: written here, loaded right after them, with the same selectors so the
+/* The 3D app's changes to the base rules (src/ui/styles), as overrides: written here, loaded right after them, with the same selectors so the
    same specificity wins by order. A rule that is new in 3D lives here too. Folding these into src/ui/styles is a later, visual-checked step. */
 
 /* ── app-04-presenter.css ── */
@@ -86,7 +86,7 @@
 /* An open action card (a vessel, the TIPS, a device) stands over the view pill's slot, so it takes the room the pill had and the pill fades out under it, eased (Mohammad, 21 Nov: "we don't need access to the anatomy pill when we open those cards"). */
 .app.thumb.ac-over-pill .vdock:not(.mini) > .nb-views { opacity: 0; pointer-events: none; transition: opacity var(--d-small) var(--ease); }
 
-/* The talk bar's beat strokes (original .pzb-pips) are gone from 3D (ui/deck/PresenterBar.tsx draws none), and no stylesheet names them any more (the dead-code sweep, 3 Dec 2026). */
+/* The talk bar's beat strokes (.pzb-pips) are gone from 3D (ui/deck/PresenterBar.tsx draws none), and no stylesheet names them any more (the dead-code sweep, 3 Dec 2026). */
 
 /* ── the menu's rows and groups fade and give their room back (ui/fade.tsx) instead of [hidden] display swaps ── */
 /* a row is wrapped in .um-li-in (the li is the collapsing grid), which takes the li's own layout and the rules that named the li as the row's parent */
@@ -94,7 +94,7 @@
 @media (pointer: coarse) {
   .um-g li > .um-li-in > .um-info { align-self: stretch; height: auto; min-height: 36px; border-radius: 0 var(--r-control) var(--r-control) 0; }
 }
-/* the empty note is always in the tree now; the original's :not([hidden]) is always true, so the menu's columns take the room only while the note is on */
+/* the empty note is always in the tree now; its :not([hidden]) is always true, so the menu's columns take the room only while the note is on */
 html .umenu.umenu:not(.um-none) .um-cols { flex: 1 1 auto; }
 html .umenu.umenu:not(.um-none) .um-empty { flex: 0 0 auto; }
 .um-empty > .fade-in { display: flex; flex-direction: column; align-items: center; }
@@ -124,7 +124,7 @@ html .umenu.umenu:not(.um-none) .um-empty { flex: 0 0 auto; }
    Here every picture reads the one table; `--pz-fit` (the card's zoom to its room) still scales it. A phone on its side (.low) keeps its own short boxes, and the Doppler report no longer adds `--dop-free` on top. */
 .app.presenting .pz.stack.stack:not(.low) .pz-data.has-tool > .pz-tool { --pz-chart-h: var(--pz-chart-px); }
 .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool[data-kind="fibroscan"] [data-box="fibroscan"], .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool .pz-mon > .chart-box, .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool[data-kind="beats"] .pt-box { height: calc(var(--pz-chart-px) * var(--pz-fit, 1)); min-height: 0; flex: 0 0 auto; aspect-ratio: auto; }
-/* (the plane in a data card: the table height too, held to the card's room as before; the original rules sized it by the card's width on a stacked screen and 30 pzh on a floating one) */
+/* (the plane in a data card: the table height too, held to the card's room as before; it was sized by the card's width on a stacked screen and 30 pzh on a floating one) */
 
 /* A docked action card stands over the dock (--card-occ, Shell.tsx): the zoom pill rides above it by its own transform, as it does above a Tests sheet (--sheet-h); the note does the same in shell.css (23 Nov, Mohammad: the note covered the card's rows) */
 /* (and over a case's bar by its lift, case/case.css) */
@@ -225,7 +225,7 @@ html .umenu.umenu:not(.um-none) .um-empty { flex: 0 0 auto; }
 .app.pz-hi .pz-tabalso { color: var(--text); }
 
 /* A pane whose least content does not fit the Tests sheet (a 375 x 667 phone with a case's bar up) keeps that least and scrolls in the card, instead of squeezing its picture and clipping its last rows (pane-need.ts
-   fitPlace publishes --pane-min only then): the view stops flexing under its least, the card's pane scrolls (original: `.dock-pane { overflow: hidden auto }`). */
+   fitPlace publishes --pane-min only then): the view stops flexing under its least, the card's pane scrolls (`.dock-pane { overflow: hidden auto }`). */
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .dock-pane > .instrument-view { min-height: var(--pane-min, 0px); }
 
 /* One Play (owner's pick A, 3 Dec 2026, review R2; docs/approved/one-play.md): play and pause is one ink key in the transport bar, the case bar (case/case.css .cb-play) and the step rail (.pz-prail-go above):

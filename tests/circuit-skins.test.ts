@@ -102,7 +102,7 @@ test('on the map every permanent arm of a node ends exactly on its station (a gr
   }
 });
 
-test('the map radius is half the original\'s width at boost 1 with no floor, and the shader\'s width rule is the same formula (veins 6 to 15 by diameter, arteries 3, beds 8)', () => {
+test('the map radius is half the width at boost 1 with no floor, and the shader\'s width rule is the same formula (veins 6 to 15 by diameter, arteries 3, beds 8)', () => {
   assert.equal(circuitRadius({ widthKind: 1, baseD: 4, circFine: undefined }), 0.5 * 3 * MAP_K);
   assert.equal(circuitRadius({ widthKind: 2, baseD: 4, circFine: undefined }), 0.5 * 8 * MAP_K);
   for (const d of [1, 3, 5, 8, 12, 16, 25]) {
@@ -186,7 +186,7 @@ test('a build welds the sixteen skins with no fall back and no growing arm dropp
 });
 
 test('the hepatic arteries stop at the tips of the bed\'s lanes and never cross a lane (Mohammad, 21 Nov: "do it like 2D does it"): SIN_R and SIN_L are no junction, nothing is orphaned', () => {
-  // (the course is the original art's own, to its last point: A_HR (786, 333) to (800, 333), A_HL (786, 357) to (800, 357), beside the outermost lane of each bed)
+  // (the course is the art's own, to its last point: A_HR (786, 333) to (800, 333), A_HL (786, 357) to (800, 357), beside the outermost lane of each bed)
   const end = { A_HR: [800, 333], A_HL: [800, 357] } as const;
   for (const [id, e] of Object.entries(end)) {
     const pts = COURSES.get(id)!.mapPts, last = pts[pts.length - 1]!;

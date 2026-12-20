@@ -1,6 +1,6 @@
 // An organ's caption on the printed figure stands on its own organ (design lead, 15 Dec 2026, the render at 6b1eeecc4: KIDNEY on the left gastric vein, on the small bowel 120 px below the
 // unnamed kidney and on the stomach and spleen's edge; LIVER's leader on a portal vein branch; RIGHT ATRIUM on the IVC; STOMACH on the splenic vein's end). The screen sets an organ's caption
-// at a spot of the original, often beside its organ (organ-screen.ts); while the notes take their pictures (notesNames.on) the caption stands centred on its organ's middle as the camera sees it
+// at a fixed spot, often beside its organ (organ-screen.ts); while the notes take their pictures (notesNames.on) the caption stands centred on its organ's middle as the camera sees it
 // now, its anchor there, and is left out where a nearer organ covers that point (organPaperAt). The screen's own places are unchanged.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -58,7 +58,7 @@ test('on paper every organ caption is centred on a point inside its own organ\'s
   assert.ok(judged >= 9, `${judged} captions judged`);
 });
 
-test('the screen keeps the original\'s places: with the notes off no caption moves to its organ\'s middle', () => {
+test('the screen keeps its places: with the notes off no caption moves to its organ\'s middle', () => {
   const [, vp, thumb] = SCREENS[2]!;
   const on = organDraws(vp, thumb, true), off = organDraws(vp, thumb, false);
   const moved = off.draws.filter((d) => { const p = on.draws.find((q) => q.id === d.id); return !p || Math.hypot(p.x - d.x, p.y - d.y) > 1; });

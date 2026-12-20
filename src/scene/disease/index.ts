@@ -152,7 +152,7 @@ export class DiseaseLayer {
     const ls = this.organs.liverShown;
     // (the first pool is made a step a frame and held back until then: made in one frame it was 29 ms in node; a capture's still frame makes it whole)
     const made = !(poolFade(Math.max(t.ascites, this.fluid.shown)) > 0 || liverCut(ls.congestion) > 0) || this.warmPool(t.ascites, captureStillOn());
-    if (made) this.ascites.setLiver(ls.cirrhosis, ls.congestion);   // (the original's liver cut: the straw stays off a congested liver)
+    if (made) this.ascites.setLiver(ls.cirrhosis, ls.congestion);   // (the liver cut: the straw stays off a congested liver)
     moving = this.fluid.follow(t.ascites, dt, inst) || moving || !made;
     this.ascites.set(made ? this.fluid.shown : 0);
     lap('disease: fluid');

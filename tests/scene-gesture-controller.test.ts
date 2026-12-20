@@ -360,7 +360,7 @@ test('Anatomy never rests zoomed out past its fit: the host gives kMin 1 for the
   assert.match(src, /home: \(\) => wholeHome\(\)/);
 });
 
-// Original measures the zoom limits on the whole plate, not on the shot now up (audit 2.5): from a close shot the hand reaches the whole figure and no further, and never zooms 6x past the close-up
+// The zoom limits are measured on the whole plate, not on the shot now up (audit 2.5): from a close shot the hand reaches the whole figure and no further, and never zooms 6x past the close-up
 const closeShot = { k: 0.4, x: 120, y: -60 } as const;   // the hand view that frames the whole figure from a close shot: 0.4 of its zoom, panned
 const lim = { kMin: () => closeShot.k, kMax: () => 6 * closeShot.k, home: () => ({ ...closeShot }) };
 test('from a close shot a zoom-out step lands on the whole figure, centred, and the next one stays there (zoomOut: the last step out lands on the whole figure)', () => {
@@ -431,7 +431,7 @@ test('two fingers: sliding together tilts (no zoom), spreading zooms (no tilt); 
   assert.ok(r.hand.k > 1, 'the spread zoomed'); assert.equal(pitch, p0, 'and did not tilt');
 });
 
-test('zoom presses stack: pressed again while a glide runs, the step goes on from where that glide is going (original zooms from vtTarget)', () => {
+test('zoom presses stack: pressed again while a glide runs, the step goes on from where that glide is going (zooms from vtTarget)', () => {
   const r = rig();
   r.g.zoomStep(1.4); r.run(100); r.g.zoomStep(1.4); r.run(3000);
   assert.ok(Math.abs(r.hand.k - 1.4 * 1.4) < 1e-6, `${r.hand.k}`);

@@ -5,7 +5,7 @@ import { talkHeight, milesHeight, type TalkPoint } from './model.ts';
 import '../charts.css';
 
 /**
- * The course on one chart (original: tool { kind: 'trace', range: 'talk' }, talk-trace.js): the portal, wedged and free hepatic pressures at every state of the talk so far, one point each.
+ * The course on one chart (tool { kind: 'trace', range: 'talk' }, talk-trace.js): the portal, wedged and free hepatic pressures at every state of the talk so far, one point each.
  * chain: the states up to the slide (talkChain(...) in ./model.ts, or talkChainOf in ./data.ts: each { n, title, tick, mile?, when, day, fp, params }). bands: the treatments the slide
  * shades (tool.bands: 'carvedilol', 'tips' …). gap: the name of the band between PV and WHVP (tool.gap, e.g. 'clot'). style: 'milestones' draws the HVPG alone (tool.style).
  * height: the box's height; leave it out for the height the chart wants. A new chain glides in from the old one.

@@ -1,6 +1,6 @@
 @layer components {
 /* The Tests card. Colours are the look's tokens (--surface --text --text-2 --text-3 --accent --accent-soft --ok --caution --danger --edge --shadow-rgb --sa); fonts --ui and --display.
-   Always in the page and moving: the card never pops. It comes in and goes out the way the original does (app-08-cards.css .instrument-workspace.float-ui, app-10-thumb-dock.css):
+   Always in the page and moving: the card never pops. It comes in and goes out the way the dock does (app-08-cards.css .instrument-workspace.float-ui, app-10-thumb-dock.css):
      - a side card slides in 16 px from the edge while it fades (slide-from-edge, 240 ms on --ease-arrive) and goes out the same way in 120 ms on --ease-in (slide-to-edge);
      - a sheet over a phone's foot or an upright iPad rises from behind the dock (--sheet-in, --ease-arrive) and sinks back (--sheet-out, --ease-in): solid, only moved (sheet-rise / sheet-sink);
        a sheet that is not over the thumb dock leaves in 120 ms (slide-to-edge, --d-flip).
@@ -27,10 +27,10 @@
 :where(.t-card button:not(.instr-tab, .card-close, .metric, .ui-b)) { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* (no specificity, 20 Nov) */
 .t-card :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-/* The card is the original (index.html #dock: section.dock.instrument-workspace.float-ui, dock.js), so its lifted sheets style it: the head row with the tabs and the close
+/* The card is the (index.html #dock: section.dock.instrument-workspace.float-ui, dock.js), so its lifted sheets style it: the head row with the tabs and the close
    (app-09-tests.css "one slim head row"), the tab row (app-07-floating.css .instr-tab, app-08-cards.css .ws-tabs), .dock-body and .dock-pane (app-06-plate.css), the
-   comparison line, and every pane's plain figures (tests-card.css). The original sheets place that card by `position: absolute; left/right/bottom` (a phone's sheet, a side card on the right);
-   the layer places it with the wrapper above (place.ts, the original numbers), so only the placement is undone here, with a selector that outranks theirs. */
+   comparison line, and every pane's plain figures (tests-card.css). The sheets place that card by `position: absolute; left/right/bottom` (a phone's sheet, a side card on the right);
+   the layer places it with the wrapper above (place.ts, the numbers), so only the placement is undone here, with a selector that outranks theirs. */
 #app .t-pos > .t-card.instrument-workspace.float-ui, #app.thumb .t-pos > .t-card.instrument-workspace.float-ui {
   position: relative !important; inset: auto !important; left: 0 !important; right: auto !important; top: 0 !important; bottom: auto !important; width: 100% !important; height: calc(100% + var(--sheet-tail, 0px)) !important;
   max-height: none !important; translate: none !important; clip-path: none !important; animation: none; z-index: auto; display: flex; flex-direction: column; padding-bottom: var(--sheet-tail, 0px);
@@ -44,8 +44,8 @@
 .t-pane { animation: t-pane var(--d-small) var(--ease-arrive) both; }
 @keyframes t-pane { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 /* The shell around the panes (src/ui/tests/dock/): the sheet is pulled from anywhere in the card (surface/sheet-pull.ts), and its grab bar is the one grab bar button of every phone panel
-   (surface/parts.tsx SheetGrab, stage 3): a tap takes Half to Full and back, Peek up to Half. The divider and the guide line are the original sheets' own (app-06-plate.css, app-07-floating.css). */
-/* The grab bar is always drawn on a phone's sheet (owner, 20 Nov 2026; the original keeps it hidden until focused): 36 x 4, centred on the card's top edge. */
+   (surface/parts.tsx SheetGrab, stage 3): a tap takes Half to Full and back, Peek up to Half. The divider and the guide line are the sheets' own (app-06-plate.css, app-07-floating.css). */
+/* The grab bar is always drawn on a phone's sheet (owner, 20 Nov 2026): 36 x 4, centred on the card's top edge. */
 .t-pos[data-kind="sheet"] .sheet-grab { opacity: 1; width: 56px; height: 14px; }
 .t-pos[data-kind="sheet"] .sheet-grab::before { top: 5px; width: var(--grab-w); height: var(--grab-h); border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); }
 

@@ -1,5 +1,5 @@
-// What the lobule and the sinusoid show, read from one engine frame: a port of the original lobule-model.js (lobuleStateInto) and
-// sinusoid-model.js (sinusoidTargets), trimmed to what the 3D views draw. Pure numbers: the same inputs give the original targets, so
+// What the lobule and the sinusoid show, read from one engine frame: a port of the lobule-model.js (lobuleStateInto) and
+// sinusoid-model.js (sinusoidTargets), trimmed to what the 3D views draw. Pure numbers: the same inputs give the targets, so
 // the two apps agree (tests/scene-lobule-model.test.ts). One representative lobule stands for the whole liver, read from the right lobe.
 import { EDGES, NODES } from '../../engine/hales/portal/topology.js';
 import { LYMPH, sinusoidPull, tissueP } from '../../engine/hales/portal/lymph.js';
@@ -107,7 +107,7 @@ export function bloodBeat(Q: ArrayLike<number>, healthy?: HealthyRef | null): Bl
   return { flow: q / q0, rev: revOf(q, healthy?.Q[e]) };
 }
 
-/** The sinusoid's blood speed against healthy, signed, from a flow ratio and the sinusoidal resistance (original sinusoidTargets `v`): shown or live, one rule. */
+/** The sinusoid's blood speed against healthy, signed, from a flow ratio and the sinusoidal resistance: shown or live, one rule. */
 export const bloodSpeed = (flow: number, rev: boolean, zoneSin: number): number => (rev ? -1 : 1) * clamp(Math.abs(flow) / Math.max(0.35, zoneSin ** -0.24), 0.08, 3);
 
 /** What the tissue plate is painted from: the six values (0..1) the lobule asks the plate worker for (plate.ts PlateState),
@@ -170,15 +170,15 @@ export function lobuleModel(f: LobuleFrame, healthy?: HealthyRef | null, params?
 /** Hepatic lymph as a multiple of the healthy rate. */
 export const lymphRate = (m: Pick<LobuleModel, 'lymph' | 'lymph0'>): number => m.lymph / (m.lymph0 || 0.8);
 
-/** The lymph's protein as the lobule shades it: 0 (cirrhotic) to 1 (as plasma) (original lyProt). */
+/** The lymph's protein as the lobule shades it: 0 (cirrhotic) to 1 (as plasma). */
 export const lymphProtein = (m: Pick<LobuleModel, 'lyProt'>): number => clamp((m.lyProt - 0.42) / 0.42, 0, 1);
 
-/** How sealed the space of Disse's collagen lining is, 0 open to 1 sealed (original lySeal: low protein = sealed). */
+/** How sealed the space of Disse's collagen lining is, 0 open to 1 sealed (low protein = sealed). */
 export const lymphSeal = (m: Pick<LobuleModel, 'lyProt'>): number => 1 - smooth(0.15, 0.6, lymphProtein(m));
 
 /**
  * The fluid filtered into the space of Disse at a point of the sinusoid, as a multiple of the healthy liver's mean, over n points from the
- * central vein (rho 0) to the portal edge (rho 1): the original `disseJ` (Wet Disse, 16 Nov 2026). Flat before the sinusoid (a clot), heavy at
+ * central vein (rho 0) to the portal edge (rho 1): the `disseJ` (Wet Disse, 16 Nov 2026). Flat before the sinusoid (a clot), heavy at
  * the portal edge in cirrhosis, heavy to the central vein behind it. The profile's mean is the engine's rate `lr` (× healthy).
  */
 export function disseProfile(m: Pick<LobuleModel, 'P1' | 'P3' | 'iap' | 'alb' | 'sigma'>, lr: number, n = 32): Float32Array {
@@ -220,12 +220,12 @@ export const sinusoidUnsettled = (m: { psvdU?: number; fibPre?: number; fibSin?:
 /** The same from a patient's parameters (the fluid card has no lobule model): no cirrhosis means a healthy wall (sigma 0.1). */
 export const paramsUnsettled = (params: unknown): boolean => { const t = tissueOf(params, 0); return sinusoidUnsettled({ ...t, sigma: 0.1 }); };
 
-/** Targets for the sinusoid view's drawing, from a lobule model (the original sinusoidTargets). */
+/** Targets for the sinusoid view's drawing, from a lobule model. */
 export function sinusoidTargets(m: LobuleModel): SinusoidTargets {
   const por = clamp(1 - (m.sigma - 0.15) / 0.45, 0, 1);
   const cap = clamp(Math.max(m.fibSin, 1 - por), 0, 1);
   const pu = clamp(m.psvdU ?? 0, 0, 1);
-  const lymph = (m.lymph ?? 0.6) / (m.lymph0 || 0.6);   // (original: ?? , so a lymph of exactly 0 stays 0, never the healthy 0.6)
+  const lymph = (m.lymph ?? 0.6) / (m.lymph0 || 0.6);   // (?? , so a lymph of exactly 0 stays 0, never the healthy 0.6)
   return {
     por,
     col: m.fibSin,

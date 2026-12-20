@@ -333,7 +333,7 @@
 .pz-tool { position: relative; flex: none; }
 /* (On a slide an instrument's small words follow the card's type scale, as the tiles' do, and are 12 px or more: an instrument is
    not zoomed by the card, so they are drawn at the size they read on the screen; its sizes in px were the Explore pane's.) */
-/* (--pz-tool-cap and --pz-tool-lab are the same two sizes by name, for an instrument's own sheet, which names no original size: the paracentesis lines under a slide's belly, abdomen.css .ab-tap) */
+/* (--pz-tool-cap and --pz-tool-lab are the same two sizes by name, for an instrument's own sheet, which names no size of its own: the paracentesis lines under a slide's belly, abdomen.css .ab-tap) */
 .pz-tool { --pz-tool-cap: max(var(--s-cap), 12px); --pz-tool-lab: max(calc(var(--s-cap) * 1.12), 12.5px); --fs-12: var(--pz-tool-cap); --fs-14: var(--pz-tool-lab); }
 
 /* Fixed shape whatever the numbers: one row per reading, the value and unit never wrapped or clipped. The name takes what room is left
@@ -348,7 +348,7 @@
 .pz:not(.stack) .pz-data.col > .pz-tool[data-kind="scope"] { width: 100%; }   /* (the card's full width: the row of readings needs it, and the view is sized on its own below) */
 .pz-tool .pz-inst { display: flex; flex-direction: column; gap: 10px; padding: 0; overflow: visible; }
 .pz-tool .pz-inst > *, .pz-tool .chart-box { flex: none; }
-/* A slide drives its original tool, so the tool's own controls are hidden in its box. */
+/* A slide drives its tool, so the tool's own controls are hidden in its box. */
 .pz-tool select,
 .pz-tool :is(.chart-side > .ui-b, .tests-owner .ui-b),
 .pz-tool .ctl-sub { display: none; }

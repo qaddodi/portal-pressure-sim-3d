@@ -1,5 +1,5 @@
 // The Trials pane's decisions (trials-pane.js, its pure part): each landmark trial against the patient on screen (trial-fit, copied by B10), sorted into the list's sections, with the chips of
-// the rules that keep trials out, a row's two lines, and the pips. The original words are kept as they are; nothing here touches the page. A trial's numbers are its own, never the model's.
+// the rules that keep trials out, a row's two lines, and the pips. The words are kept as they are; nothing here touches the page. A trial's numbers are its own, never the model's.
 import { TRIALS, BAVENO_VIII, type Trial } from '../charts/trial/trials.generated.ts';
 import { fitTrial, failedRows, openDefining, groupOf, countWords, whyNot, lcFirst, stillNeeded, FITS_HEAD, FITS_WORDS, NOT_IN_MODEL } from '../charts/trial/trial-fit.generated.js';
 import { hvpgSev, ppgSev, psgSev, hvpgWord, ppgWord } from '../../engine/hales/portal/pressure-cuts.js';
@@ -137,7 +137,7 @@ export function historyOf(presetFacts: { decompensated?: boolean } | null | unde
   return presetFacts && typeof presetFacts.decompensated === 'boolean' ? { decompensated: presetFacts.decompensated } : null;
 }
 
-// ── The open trial's Model line and Baveno VIII lines (the original trials-pane.js: modelRx, paintModel, today531) ──
+// ── The open trial's Model line and Baveno VIII lines (trials-pane.js: modelRx, paintModel, today531) ──
 
 /** What the model can do of a trial's treatment, from its treated arm: a change to the params, and its name in the Model line; or, for a treatment the model holds but does not run as the trial did
  *  (albumin), { name, kind } with no patch; or null. */
@@ -169,7 +169,7 @@ export function today531(hvpg: number | null | undefined, bleeding: boolean): st
   if (!bleeding) return `The HVPG rule applies at a bleed. This patient: ${v}.`;
   return ptipsByHvpg(hvpg as number) ? `This patient is bleeding with ${v}: meets the HVPG rule.` : `This patient is bleeding with ${v}: under the HVPG rule.`;
 }
-/** "5.31. Preemptive covered TIPS …" as the original prints it after the bold "Baveno VIII 5.31." (the number once). */
+/** "5.31. Preemptive covered TIPS …" as it is printed after the bold "Baveno VIII 5.31." (the number once). */
 export const bavenoText = (k: string): string => BAVENO_VIII[k] ?? '';
 /** The Baveno VIII lines of an open trial: its number, the words, and (5.31) the line that checks this patient against it. */
 export function bavenoLines(t: Trial, facts: { hvpg: number | null }, bleeding: boolean): { k: string; text: string; today: string | null }[] {

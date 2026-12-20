@@ -1,4 +1,4 @@
-// Where every field of a slide goes in the 3D app. A copied slide (src/decks/*/…copied.ts, the original deck's own fields) is read by several places; this table names, for each field,
+// Where every field of a slide goes in the 3D app. A copied slide (src/decks/*/…copied.ts, the deck's own fields) is read by several places; this table names, for each field,
 // the one that carries it, so a field nobody carries cannot appear unnoticed: tests/deck-card-fields.test.ts reads every slide of every deck, fails on a field this table
 // does not list, and holds each `slide` field to the Slide `slideOf` builds (a field of a copied slide that did not reach the Slide would be dropped quietly).
 //

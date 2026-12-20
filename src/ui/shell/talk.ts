@@ -31,7 +31,7 @@ holdAwakeWhileTalk();   // (the screen stays awake while a talk is on, on this p
 let saved: Saved | null = null;
 /** The charts' chunk was asked for and has answered once (it is never asked for again: where it cannot be fetched the talk still opens, and a card asks again when it mounts). */
 let chartsTried = false;
-/** A start overtaken by a newer start, or by leaving (the original startGen): the older one installs nothing. Taken when a start has its talk in hand (`startTalk`), not when the cover begins:
+/** A start overtaken by a newer start, or by leaving: the older one installs nothing. Taken when a start has its talk in hand (`startTalk`), not when the cover begins:
  *  a first request still waiting on the talk's chunks must lose to a second one asked after it, whichever chunk answers last
  *  (11 Dec review: the older request resumed after the newer had begun, and its start took over). */
 let startGen = 0;
@@ -129,7 +129,7 @@ export function stopTalk(): void {
         const plate = plateOf(c);
         rail.leave(plate ? [c, plate] : [c], { dir: 1, par: 1, reduce });
       }
-      // the presenter's bar and what else floats over the talk fade with them (the original fades the cards and their glass, then chrome comes back in)
+      // the presenter's bar and what else floats over the talk fade with them (the cards and their glass fade, then chrome comes back in)
       // (the bar holds glass, so it never fades whole, or its frost goes flat: its face and parts fade by the attribute, deck-ui.css; the veil holds none)
       for (const b of document.querySelectorAll<HTMLElement>('.dk-bar')) b.setAttribute('data-leaving', '');
       const veils: (Animation | undefined)[] = [];

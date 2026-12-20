@@ -57,7 +57,7 @@ export interface FigureCalls {
   readsTone: string | null;
   /** the stations of `reads` that take that colour (the rest only show their pressure) */
   lit: string[];
-  /** Whatever the plan names that is not drawn: the original draws nothing for it either (a ripple's halo, a lobule's pointer), or it is another view's. */
+  /** Whatever the plan names that is not drawn: nothing is drawn for it either (a ripple's halo, a lobule's pointer), or it is another view's. */
   notDrawn: string[];
 }
 
@@ -81,18 +81,18 @@ export function liveLabel(label: string, fp: Fp | null | undefined): string {
 }
 
 const ON_ORGAN: Readonly<Record<string, string>> = { 'heart-grooves': 'heart', falciform: 'liver', appendix: 'colon' };
-/** An organ's anchor: the original point carried by the organ's own move in the approved placement (organs/placed-map.ts planeMap), at the organ's front; the caudate lobe's is its egg's front pole
- *  (PLACED_CAUDATE), so its mark sits on its dome. Root cause of a card beside its organ (kidney, spleen, atrium, caudate): the anchor was the original point, read as if the organ had not moved
+/** An organ's anchor: the figure point carried by the organ's own move in the approved placement (organs/placed-map.ts planeMap), at the organ's front; the caudate lobe's is its egg's front pole
+ *  (PLACED_CAUDATE), so its mark sits on its dome. Root cause of a card beside its organ (kidney, spleen, atrium, caudate): the anchor was the figure point, read as if the organ had not moved
  *  and stood at one plane for every organ (organs/organ-front.ts: each organ's front is its own). */
 export const organAnchor = (organ: string): Anchor => {
   if (organ === 'caudate') return { atPlane: [xPlane(PLACED_CAUDATE.c[0]), yPlane(PLACED_CAUDATE.c[1])], z: CAUDATE_FRONT_Z };
   const [x, y] = ORGAN_ANCHOR_PLANE[organ]!.at, m = planeMap(organ);
-  // (the parts of the original plate the placement has no organ for stand on the organ they are part of; the belly's water on the belly's own plane)
+  // (the parts of the plate the placement has no organ for stand on the organ they are part of; the belly's water on the belly's own plane)
   const on = ON_ORGAN[organ], z = organ === 'ascites' ? bellyZ() : organFrontZ(on ?? organ);
   return { atPlane: [xPlane(mapX(m, x3(x))), yPlane(mapY(m, y3(y)))], z };
 };
 
-/** (the caudate lobe is in the organ layer but is shown by `caudate`, not outlined: the original lobe has its own line and no pin glow) */
+/** (the caudate lobe is in the organ layer but is shown by `caudate`, not outlined: the lobe has its own line and no pin glow) */
 const pinsOf = (organs: readonly { id: string }[]): string[] => organs.map((o) => o.id).filter((id) => id in ORGAN_STYLE && id !== 'caudate');
 
 /** A callout's kind as the card's tone: block is the danger red, treat the accent, note the quiet ink;
@@ -128,7 +128,7 @@ export function figureCalls(plan: FigurePlan, r: Reads = {}): FigureCalls {
     const onEdge = m.edges[0] && NETWORK_BY_ID.has(m.edges[0]) ? { edge: m.edges[0] } : null;
     const atTear = tear ? { atPlane: tearPoint(r.bleed!), z: streamDepth(r.bleed!, ...tearPoint(r.bleed!)) } : null;
     const anchor: Anchor | null = atTear ?? (m.organ ? organAnchor(m.organ === 'kidney' ? 'kidney-l' : m.organ) : onEdge);
-    if (!anchor) { notDrawn.push(`mark ${m.edges[0] ?? m.organ} (hidden in the original too)`); return; }
+    if (!anchor) { notDrawn.push(`mark ${m.edges[0] ?? m.organ} (hidden in the figure too)`); return; }
     cards.push({ id: `mark:${i}`, kind: 'mark', text, tone: m.kind === 'block' ? 'block' : m.kind === 'treat' ? 'treat' : 'note', anchor });
   });
 
@@ -155,7 +155,7 @@ export function figureCalls(plan: FigurePlan, r: Reads = {}): FigureCalls {
   for (const s of plan.steps ?? []) {
     const ids = s.ids ?? plan.glow.filter((g) => g.at === s.at).map((g) => g.id);
     const edge = ids.find((id) => NETWORK_BY_ID.has(id));
-    // a group's number stands between its vessels, on a leader to the middle of each (the original stage-label-solve.js: `fans`); a single vessel's, by its own middle
+    // a group's number stands between its vessels, on a leader to the middle of each (stage-label-solve.js: `fans`); a single vessel's, by its own middle
     const members = s.group ? ids.filter((id) => NETWORK_BY_ID.has(id)) : [];
     const anchor: Anchor | null = s.organ ? organAnchor(s.organ) : members.length > 1 ? { edges: members } : edge ? { edge } : null;
     if (!anchor) { notDrawn.push(`step ${s.n}`); continue; }
@@ -188,7 +188,7 @@ export function figureCalls(plan: FigurePlan, r: Reads = {}): FigureCalls {
   // spans: a bracket on the Circuit between two stations, its words read from the slide's numbers
   const spans: FigSpan[] = plan.spans.map((sp, i) => ({ id: `span:${i}`, from: sp.from, to: sp.to, text: liveLabel(sp.label, fp) }));
 
-  if (plan.ripple) notDrawn.push('ripple (the original draws no halo: stage-glow.js, 13 Nov 2026)');
+  if (plan.ripple) notDrawn.push('ripple (no halo is drawn: stage-glow.js, 13 Nov 2026)');
   // (the lobule's stations whose pressure the slide's callout asks to stand beside their names: only a slide that says so)
   const reads = plan.callout?.reads ?? plan.reads;
   const lit = (plan.callout?.lit ?? []).filter((k) => reads.includes(k));

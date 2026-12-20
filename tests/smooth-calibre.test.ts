@@ -12,7 +12,7 @@ import { CAVA_RECEDE, cavaEndSpan, opensIntoCava } from '../src/scene/vessels/fa
 import { CelScene } from '../src/scene/scene.ts';
 import { budgets } from './budgets.ts';
 
-/** The steepest a drawn vessel's radius may change along its own length (radius per unit run): about 14 degrees. the original's SVC step made 0.40. */
+/** The steepest a drawn vessel's radius may change along its own length (radius per unit run): about 14 degrees. the SVC step once made 0.40. */
 const SLOPE_MAX = budgets(import.meta.url).SLOPE_MAX;
 
 test('the pieces of a split vein share one calibre', () => {

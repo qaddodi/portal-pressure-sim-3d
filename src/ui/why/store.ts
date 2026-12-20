@@ -58,7 +58,7 @@ function watch(metric: string): void {
 }
 function stopWatch(): void { offWatch?.(); offWatch = null; if (timer != null) clock.cancel(timer); timer = null; }
 
-/** Open Why? for a metric (a readout's "Why?" link, original chart's onWhy). The same metric again closes it. The answer comes from the worker's `explain`, and is asked again while open. */
+/** Open Why? for a metric (a readout's "Why?" link). The same metric again closes it. The answer comes from the worker's `explain`, and is asked again while open. */
 export async function openWhy(metric: string): Promise<void> {
   const sh = useShell.getState();
   if (sh.panels.why && useWhy.getState().metric === metric) { sh.closePanel('why'); return; }

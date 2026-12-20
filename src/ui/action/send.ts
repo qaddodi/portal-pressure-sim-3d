@@ -1,4 +1,4 @@
-// The engine's own actions (a fluid, a band, a paracentesis…), sent as the original doAction does (main.js): the action goes to the worker and lands in History under
+// The engine's own actions (a fluid, a band, a paracentesis…), sent as doAction does (main.js): the action goes to the worker and lands in History under
 // its own name. Treat's Env and the cards' Act both use this one, so an action is recorded wherever it is pressed.
 import { engine } from '../../engine/boot.ts';
 import { live } from '../../engine/store.ts';
@@ -16,7 +16,7 @@ export const BANDS_MAX = 4;   // (the engine's cap, engine.band)
 const FLUID_SAYS: Record<string, string> = { crystalloid: '1 L crystalloid running (≈25% stays intravascular).', prbc: '1 unit of packed red cells running.', albumin: 'Albumin given: plasma oncotic pressure rises.' };
 type Seen = { metrics?: { varix?: { present?: boolean } } | null; bands?: number } | null;
 
-/** What an action answers with, and whether it goes to the model (the original doAction's own rules and words): a band with no varices, or a fifth band, is said and not sent;
+/** What an action answers with, and whether it goes to the model (doAction's own rules and words): a band with no varices, or a fifth band, is said and not sent;
  *  a fluid, a Valsalva and a paracentesis say what was done. `quiet`: a talk's own bands say nothing (the talk says it). */
 export function actionAnswer(a: Action, f: Seen, quiet = false): { send: boolean; say: string | null } {
   if (a.kind === 'band') {

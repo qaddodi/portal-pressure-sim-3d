@@ -1,5 +1,5 @@
-// The all-patients chart as a frame (the original: visual-allpatients.js build(); looks: chart-looks/time.js, plot.js and allp.js, host 'curve'). Every size, weight, colour and
-// dash is asked of the original look tables; the layout is the original model's own (allpatients-model.js layout()).
+// The all-patients chart as a frame (looks: chart-looks/time.js, plot.js and allp.js, host 'curve'). Every size, weight, colour and
+// dash is asked of the look tables; the layout is the model's own (allpatients-model.js layout()).
 import type { ChartCtx } from '../Chart.tsx';
 import { look, type Look } from '../looks.ts';
 import { measure } from '../measure.ts';
@@ -10,7 +10,7 @@ import { allPatientsWords, at, CUT, fmtOf, KEYS, layout, smoothPts, verdictOf, t
 
 const FMT = Object.fromEntries(KEYS.map((k) => [k, fmtOf(k)])) as Record<string, (v: number) => string>;
 const tokName = (v: string) => v.replace(/^--/, '');
-/** the plot's corner radius (the original plot-look.js plotR): 10 px, less on a plot too small for it */
+/** the plot's corner radius: 10 px, less on a plot too small for it */
 const plotR = (w: number, h: number) => Math.max(0, Math.min(10, w / 4, h / 4));
 
 export interface AllPatientsOut { frame: Frame; G: Geo }
@@ -20,10 +20,10 @@ export function allPatientsFrame(ser: Series | null, foot: readonly string[], c:
   const W = Math.max(200, Math.round(c.w));
   const G = layout(W, ser, foot.map((t) => (c.paper ? paperFoot(t) : t)), ser ? (f) => keyNeed(ser, f, c) : null, maxH);
   const { f, r, X, Y, B, T, L, R, plotW, py } = G;
-  const H = { host: 'curve', px: f };   // (the type the layout was made for is the base an em is in: the original gl.setCtx({ px: G.f }))
+  const H = { host: 'curve', px: f };   // (the type the layout was made for is the base an em is in: the gl.setCtx({ px: G.f }))
   const lk = (key: string, state: Record<string, unknown> = {}, tone?: string, name = 'c'): Look => look(c, H, key, state, tone ? { [name]: tone } : {});
   const shapes: Shape[] = [];
-  /** a word as its look says; (x, y) is the middle of its line, as the original builder places it (y + 0.35 f) */
+  /** a word as its look says; (x, y) is the middle of its line, as the builder places it (y + 0.35 f) */
   const say = (l: Look, s: string, x: number, y: number, anchor: TextShape['anchor'] = 'start', o: Partial<TextShape> = {}) => {
     shapes.push({ k: 'text', x: +x.toFixed(1), y: +(y + 0.35 * f).toFixed(1), s, size: l.size ?? f, weight: l.weight, color: l.fill!, anchor, ...(l.halo ? { halo: l.halo } : {}), ...(l.upper ? { upper: true } : {}), ...(l.ls ? { ls: l.ls } : {}), ...o });
   };
@@ -131,7 +131,7 @@ function keyShapes(G: Geo, ser: Series, say: Say, lk: (key: string, state?: Reco
 }
 const FMT_OF = (k: string) => fmtOf(k);
 /** What one key block's words take at type size f, px (keyShapes' places): `pitch`, the least step between the three value columns (the widest value and a gap,
- *  never wider than the original layout's 4.1 f), and `w(step)`, the block's least width at a step: each reading's name, a gap and its "before" value left of the first
+ *  never wider than the layout's 4.1 f), and `w(step)`, the block's least width at a step: each reading's name, a gap and its "before" value left of the first
  *  column's right edge (two steps from the block's right), and the patient's name beside its verdict. The layout stands two blocks a row only where each holds it. */
 function keyNeed(ser: Series, f: number, c: ChartCtx): { w: (pitch: number) => number; pitch: number } {
   const H = { host: 'curve', px: f }, gap = 0.5 * f;

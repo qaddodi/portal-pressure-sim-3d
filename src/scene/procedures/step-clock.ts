@@ -3,11 +3,11 @@
 // switching sign in one frame. Position and velocity are continuous through the turn; from rest a move starts at full rate (the sequence's own curves give it a soft start); it lands exactly on the goal.
 // Pure: no clock, no scene. The layer steps it once a frame (scene/procedures/layer.ts).
 
-/** Going back through a step runs it backwards a little faster than forward (original BACK_SPEED). */
+/** Going back through a step runs it backwards a little faster than forward. */
 export const BACK_SPEED = 1.6;
-/** The fast run that plays the rest of a step out when a Next comes on the last one (original RUSH_SPEED). */
+/** The fast run that plays the rest of a step out when a Next comes on the last one. */
 export const RUSH_SPEED = 6;
-/** How long a turn round takes (original D_FLIP). */
+/** How long a turn round takes. */
 export const FLIP_MS = 120;
 
 export interface StepClock {

@@ -2,11 +2,11 @@
 //
 // - THE LINE IS LAID FROM THE REAL 3D GE JUNCTION (owner, 26 Nov 2026: "the direction the gastric balloon is being tugged is not right; anterior and posterior views, you can clearly
 // see it's missing the GE
-//   junction"). The oesophagus above the opening is the original way carried onto the stomach mesh's oesophagus (which it follows to within a hair); from the opening on, the line is a
+//   junction"). The oesophagus above the opening is carried onto the stomach mesh's oesophagus (which it follows to within a hair); from the opening on, the line is a
 //   fillet: it runs straight
 //   through the opening's centre along the oesophagus's own direction and turns, on the tube's minimum bend radius (the one path builder, bend-path.ts), into the direction that has
 //   room in the lumen (organs/ge-junction.ts,
-//   read from the mesh in all three axes). It used to leave the oesophagus's wall before the opening and run on at the original angle, so from any view but the front it missed the junction.
+//   read from the mesh in all three axes). It used to leave the oesophagus's wall before the opening and run on at that angle, so from any view but the front it missed the junction.
 // - THE GASTRIC BALLOON IS A BODY OF REVOLUTION ABOUT THE TUBE (owner, 26 Nov: "the balloon needs to look symmetrical as it's tugged against the GE junction"): a flattened sphere,
 // every ring centred ON the tube's line and round
 //   about it, its radius held in by the real stomach wall (the mesh's signed distance, all round the ring, so the same on every side). Drawn up, its upper face is seated over the
@@ -42,7 +42,7 @@ interface PlaneTube {
   f: { b: number; mouth: [number, number]; poly: [number, number][]; deg: number; dir: [number, number] };
 }
 export interface TubeLine {
-  /** the original path: what the tube's length, its marks and its balloons' places are counted on (figure units) */
+  /** the path: what the tube's length, its marks and its balloons' places are counted on (figure units) */
   path: PlaneTube;
   /** the line in the scene, top to bottom, and the length along it each sample is at: the flat path's own down the oesophagus, then figure units along the fillet */
   pts: V3[]; cum: number[];
@@ -186,7 +186,7 @@ export function lineSceneSamples(line: TubeLine): V3[] { return line.pts.map((p)
  * well below the junction, and only then is the tube withdrawn and the balloon tugged up against the cardia from the stomach side (owner, 26 Nov 2026).
  */
 export const PULL = 60;
-/** How far the tube is drawn back, for this line: the full draw with the stomach's junction known, the original small slack before that. */
+/** How far the tube is drawn back, for this line: the full draw with the stomach's junction known, the small slack before that. */
 export const pullOf = (line: TubeLine): number => (line.junction ? PULL : GAS.slack);
 /** The share of the gastric balloon's filling (the gas state, 0 to 1) taken up by opening the balloon deep in the stomach; the rest is the withdrawal. */
 export const INFLATE_SHARE = 0.5;
@@ -217,7 +217,7 @@ export const GAS_LENGTH_RATIO = 1 + GAS_FACE;
 /** How square the junction side's cap is (2 is an ellipse; above it the cap flattens a little more, as a balloon pressed on a wall does). */
 export const GAS_TOP_POWER = 2.4;
 /** The widest half width (figure units) the balloon is tried up to. A real gastric balloon holds 250 to 300 mL, a ball about 8 cm across in a stomach about 10 to 12 cm wide, several times
-  * the oesophagus's width (owner, 1 Dec 2026: "the gastric balloon should definitely be bigger"). The the original cap (GAS.bMax 20, then 0.8 of it) was the old ceiling; the lumen and the
+  * the oesophagus's width (owner, 1 Dec 2026: "the gastric balloon should definitely be bigger"). The cap (GAS.bMax 20, then 0.8 of it) was the old ceiling; the lumen and the
   * seat are what limit it now: the search takes the largest balloon that fits wholly inside the stomach with its face within SEAT_DROP of the opening. */
 export const GAS_B_MAX = 30;
 /** How far inside the wall every point of the balloon is held (scene units): the mesh's distance field is good to under a figure unit, so a point read elsewhere is still inside. */

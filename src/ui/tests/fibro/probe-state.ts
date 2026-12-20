@@ -1,4 +1,4 @@
-// What the FibroScan pane tells the figure (original clock.js `fibroReading`): whether the card is on the FibroScan, which organ it reads, and the number it shows, so the scene's FibroScan probe
+// What the FibroScan pane tells the figure: whether the card is on the FibroScan, which organ it reads, and the number it shows, so the scene's FibroScan probe
 // (the one on the skin over the liver, or over the spleen) reads the same number as the card, in the card's own frame. The pane writes it; the scene reads it (`useFibroProbe`, or `fibroProbeOn()`).
 import { create } from 'zustand';
 import { useTests } from '../store.ts';

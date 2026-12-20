@@ -2,7 +2,7 @@
 //   1. The colour lens: a vessel wears the colour of the lens at each end (two textures, one texel per topology edge, 2 rows: upstream, downstream),
 //      or lanes side by side for the Blood origin and First pass lenses. Two lenses are held and crossfaded by `lensMix`, so a lens switch is
 //      one uniform tween on the clock, no CPU work per frame.
-//   2. Moving blood: the original flow heads (chevron-glsl.js chevHead, blood-heads.js): a slim head with a notched back, 4 to 8 CSS px of half width,
+//   2. Moving blood: the flow heads (chevron-glsl.js chevHead, blood-heads.js): a slim head with a notched back, 4 to 8 CSS px of half width,
 //      one every 60 CSS px (40 to 80 with the lattice's levels) along the vessel (the spacing level 28 * 2^n units, coarser heads a subset of finer ones), riding the stream the CPU keeps
 //      (streams.ts: distance, display speed, eased reversed flag); near-black on a light lumen and cream on a dark one, orange where reversed with a
 //      second small head behind; stagnant blood in a big vein drifts as smoke.
@@ -102,7 +102,7 @@ uniform float hiFade;
 uniform float hiPx;
 uniform float inkOn;   // 0 on a dotted thread (no outline), else 1
 uniform float lensUse;   // 0 on an ARTERY (it keeps its own colour), 1 on a vein: here it also says whose wall the line is built for (cel-style ARTERY)
-uniform float liveW;   // a conditional tributary group's width share, the original 0.5 + 0.5 * live (feeders.ts): 1 for every other vessel
+uniform float liveW;   // a conditional tributary group's width share, 0.5 + 0.5 * live (feeders.ts): 1 for every other vessel
 uniform float dpr;   // device pixels to a CSS pixel (the renderer's pixel ratio)
 // the fade at a free end (fades.ts modes 1 to 4: along, down the figure, linear mask, linear with a dip); (from, to, alpha at from, alpha at to); fadeKeep 1: the Circuit does not let go of it
 uniform float fadeMode;
@@ -140,7 +140,7 @@ float buryK(float d0, float d1) {   // d0, d1: the figure units from the start a
   float k1 = bury.y > 0.0 ? smoothstep(0.5 * bury.y * vU, bury.y * vU, d1) : 1.0;
   return k0 * k1;
 }
-uniform float circBoost;   // the original circBoost: the map's lines are drawn up to 1.75 times wide when it is zoomed out (stage-tubes.js)
+uniform float circBoost;   // the circBoost: the map's lines are drawn up to 1.75 times wide when it is zoomed out (stage-tubes.js)
 uniform float circPerPx;   // map units under one CSS pixel here
 uniform vec3 cmate0;   // the vessel this one's start and end carry on into on the MAP (circuit/mates.ts), as mate0 and mate1: x < 0 where nothing
 uniform vec3 cmate1;
@@ -192,7 +192,7 @@ float circSwell() {
 ${STUMP_K_GLSL}
 void main() {
 ${CIRCUIT_VS_CALL}
-  // the width follows the engine's diameter by the original figure's own rule (stage-tubes.js widthAt): a vein 1.3 * max(2.6, 2 d^0.72), an artery half of that (at
+  // the width follows the engine's diameter by the figure's own rule (stage-tubes.js widthAt): a vein 1.3 * max(2.6, 2 d^0.72), an artery half of that (at
   // least 1.8), the liver's beds fixed; the ratio to the width the course was built at is the swell. The figure's own smallest radius is 0.35 units.
   float swell = 1.0;
   if (useData > 0.5 && widthKind < 1.5) {
@@ -243,7 +243,7 @@ ${FADE_ALPHA_GLSL}
   // tones) is this one radius, so a narrowed stretch keeps its outline and its flow marks are sized to the lumen they are drawn in. They were made from the radius WITHOUT the pinch: the line was placed at the old wall, outside the pinched tube, so
   // the outline vanished through the narrowing, and the heads were built for a wide tube and spilled over a thin one (Mohammad, 20 Nov, the stenosed portal vein).
   float narrowK = 1.0 - clamp(narrow, 0.0, 0.97);
-  vR = radius * rkE * swell * narrowK * vU;   // the lumen's half width in the original figure's units
+  vR = radius * rkE * swell * narrowK * vU;   // the lumen's half width in the figure's units
   vR0 = radius * rkE * swell * vU;
   vec3 cenW = aPos - aNor * (radius * rkE);   // the ring's centre
   vec4 cc = projectionMatrix * (modelViewMatrix * vec4(cenW, 1.0));
@@ -554,7 +554,7 @@ float meanVelocity(float q, float dmm) {
   float r = max(dmm, 0.5) * 0.05;
   return q / (3.14159265 * r * r);
 }
-// ---- the original flow heads (chevron-glsl.js, blood-heads.js) ----
+// ---- the flow heads (chevron-glsl.js, blood-heads.js) ----
 ${CHEVRON_GLSL}
 // (chevKeep, the lattice's keep, is in the one chevron chunk above: blood/chevron-glsl.ts)
 ${CHEV_OWN_PLAIN_GLSL}
@@ -789,7 +789,7 @@ void main() {
     c = mix(c, mix(base, vec3(lum(base) > 0.5 ? 0.15 : 0.92), 0.5), smoothstep(0.62 - amt - nzW, 0.62 - amt + nzW, nz) * 0.3);
   }
 
-  // the flow heads, on the tube's surface as the original composite lays them
+  // the flow heads, on the tube's surface as the composite lays them
   float pxArc = fwPx;   // (derivatives taken at the top of main, before any discard)
   float acrossW = fwAw;
   // THE HEAD'S ARC ON THE SCREEN, not on the surface (25 Nov: heads bow when the tube tilts out of the screen). vUv.x is the arc of the AXIS point of this pixel's ring; the surface point sits a radius nearer the eye, so on a tilted tube its plane of constant arc

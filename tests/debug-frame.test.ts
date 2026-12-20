@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { fitScale, FRAME_DEVICES } from '../src/ui/debug/frame/frame.ts';
 import { DEVICES, GALLERY_DEVICES, deviceOf } from '../src/ui/debug/devices.ts';
 
-test('the frame offers the original app\'s gallery devices, each turnable one way back', () => {
+test('the frame offers the gallery devices, each turnable one way back', () => {
   assert.deepEqual(Object.keys(FRAME_DEVICES), ['mac', 'mac-short', 'ipad', 'ipad-portrait', 'iphone', 'iphone-landscape', 'iphone-max', 'iphone-max-landscape']);
   // the phones are the iPhone 18 Pro (402 x 874) and Pro Max (440 x 956); never a smaller one (his ruling, 2 Dec)
   assert.equal(FRAME_DEVICES.iphone!.w, 402); assert.equal(FRAME_DEVICES.iphone!.h, 874);

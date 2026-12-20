@@ -1,4 +1,4 @@
-// Treat's own state: whether the card is open, its tab (kept, as the original keeps the last), and (on a phone) whether Changes is the page showing. Nothing per-frame lives here.
+// Treat's own state: whether the card is open, its tab (the last one is kept), and (on a phone) whether Changes is the page showing. Nothing per-frame lives here.
 import { create } from 'zustand';
 import type { TabId } from './orders.ts';
 

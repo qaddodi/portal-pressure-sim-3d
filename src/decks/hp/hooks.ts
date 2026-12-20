@@ -1,6 +1,6 @@
 // What a slide needs from the rest of the 3D app, derived from the fields the deck gives it, and who builds it.
 //
-// A slide of the original can ask for a tool in its data card (Doppler, a chart, a monitor), a visual, a procedure played on the figure, compare
+// A slide can ask for a tool in its data card (Doppler, a chart, a monitor), a visual, a procedure played on the figure, compare
 // buttons, a slider, a time-lapse, callouts, a lens, a catheter. Most of those belong to other batches (docs/parity-plan.md). This file does not build
 // them: it names each one a slide uses as a FEATURE with its owner batch, says whether it has landed, and gives every slide its list of needs. A slide is
 // PRESENT when its words, numbers and shot are here; it is WIRED when every feature it needs has landed. A later batch lands a feature by making
@@ -78,7 +78,7 @@ const TABLE: Feature[] = [
   done('mark', 'B6', 'A ring and a callout on a vessel of the figure', 'src/ui/deck/figure-link.ts'),
   done('callout', 'B6', 'A callout with a leader to a place in the lobule', 'src/ui/deck/figure-link.ts'),
   done('glow', 'B3', 'Parts of the figure glow while the slide is up', 'src/ui/deck/figure-link.ts'),
-  done('ripple', 'B3', 'Pulse ripples along the vessels (the original draws no halo either: the slide\'s glow is what shows)', 'src/ui/deck/figure-link.ts'),
+  done('ripple', 'B3', 'Pulse ripples along the vessels (no halo is drawn: the slide\'s glow is what shows)', 'src/ui/deck/figure-link.ts'),
   done('calipers', 'B11', 'Calipers on a varix or the spleen', 'src/ui/deck/figure-link.ts'),
   done('layers:zones', 'B8', 'The lobule\'s zone bands', 'src/ui/deck/procs-link.ts'),
   done('layers:zonemarks', 'B8', 'The lobule\'s zone numbers 1 2 3 with their arrows', 'src/scene/lobule/captions.ts'),
@@ -96,7 +96,7 @@ const TABLE: Feature[] = [
 ];
 
 /** The slide-field needs the cards print now, each with the file that prints it (tests/deck-card-fields.test.ts holds the file and the printing). A need is added here only once the card shows
- *  the field the way the original card does; the fields' own table is decks/hp/fields.ts. */
+ *  the field as the card does; the fields' own table is decks/hp/fields.ts. */
 export const CARD_LANDED: Readonly<Record<string, string>> = {
   'card:site': 'src/ui/cards/TeachingCard.tsx',          // the level tab and the kicker colour (cards/card-fields.ts siteTag)
   'card:cite': 'src/ui/cards/TeachingCard.tsx',          // the source line under the words
@@ -117,7 +117,7 @@ export const CARD_LANDED: Readonly<Record<string, string>> = {
 
 export const FEATURES: ReadonlyMap<string, Feature> = new Map(TABLE.map((f) => [f.id, f]));
 
-/** The visuals that are charts: landed when the chart registry says so (the original name on the left, the chart kind on the right). */
+/** The visuals that are charts: landed when the chart registry says so (the name on the left, the chart kind on the right). */
 const VISUAL_CHART: Readonly<Record<string, string>> = { allpatients: 'small', ladders: 'ladder', walls: 'walls', ranked: 'ranked' };
 
 /** The feature a need id stands for: a line of the table, or one of the families the registries keep (a tool kind, a procedure, a visual that is a chart), so a feature that lands in

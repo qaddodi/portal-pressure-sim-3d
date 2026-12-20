@@ -5,7 +5,7 @@ import { fadeMs } from '../a11y/motion.ts';
 import { D_SURFACE, EASE_ARRIVE } from '../motion.ts';
 
 export const DIP_LEVEL = 0.78;
-/** How the dip lifts again (original putHealthy: the dim lifts over 260 ms). */
+/** How the dip lifts again (the dim lifts over 260 ms). */
 export const DIP_OUT_MS = 260;
 
 let node: HTMLDivElement | null = null;

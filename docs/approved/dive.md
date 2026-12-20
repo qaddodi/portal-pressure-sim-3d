@@ -12,7 +12,7 @@ Rejected: choosing the place from where he looks or the nearest liver point on s
 - Case slides: the camera stays where the last slide left it while the case card shows and the patient blends in; the slide's move starts at Next on the card (scene-link.ts; `tests/camera-case-card.test.ts`, which replaced `case-card-camera-waits.test.ts` in db6d1abd).
 
 
-**Anatomy cut-over (25 Nov 2026):** approved on the old flat figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+**Anatomy cut-over (25 Nov 2026):** the app draws the approved placement (docs/approved/anatomy-placement.md).
 
 ## 25 Nov 2026 ruling (Mohammad)
 - A phone's whole-lobule shot (`lobule`, `lobule:fit`) is the lobule's own bounds wide (1.12 R a side) instead of the earlier 1.05 R: the corners' arteriole and bile-ductule dots and the tract glow were cut at the screen's edge (capture af1c51a0, iPhone Circulation 5 and Ascites 3). The hexagon is about 89 % of the room's width on a phone (was 95 %). Stations are unchanged. Test: `tests/scene-lobule-fit.test.ts`.

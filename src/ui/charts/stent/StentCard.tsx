@@ -52,7 +52,7 @@ function Switch<T extends string>({ label, items, value, onPick }: { label: stri
   );
 }
 
-/** The stent cards of a TIPS or DIPS slide (tool kind 'stent'): the side view, the traces along it and the staircase of where its pressure goes, with the original card's switches. */
+/** The stent cards of a TIPS or DIPS slide (tool kind 'stent'): the side view, the traces along it and the staircase of where its pressure goes, with the card's switches. */
 export function StentCard({ vessel = 'TIPS', show: showIn = ['lumen'], lens: lensIn = 'pressure', colorSwitch = true, pick: pickIn, panels, to, max, gate, fp = null, frame = null, params = null }: StentCardProps) {
   // (on a slide: drawn narrower where the data card's room is short, its words at their own size: talk/room-fit.ts useWidthFit; no room off a slide)
   const box = useRef<HTMLDivElement>(null), narrow = useWidthFit(box, useToolRoomValue());

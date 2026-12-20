@@ -36,9 +36,9 @@ export interface RwDeck {
   copied: CopiedDeck;
 }
 
-/** Words of a deck that 3D states otherwise, each keyed by the exact original text. A test fails when the text changes (so the entry is reviewed and dropped), and nothing else is retyped here.
+/** Words of a deck that 3D states otherwise, each keyed by the exact text. A test fails when the text changes (so the entry is reviewed and dropped), and nothing else is retyped here.
  *  21 Nov (owner's rule: Baveno VIII only): the NSBB response is a fall of ≥10% or to ≤12 mmHg
- *  in primary prophylaxis (fact nsbb.response: Baveno V and VI, kept by Baveno VIII; ≥20% or ≤12 after a bleed, owner 11 Dec 2026); the original's check read ">10% and to <12". */
+ *  in primary prophylaxis (fact nsbb.response: Baveno V and VI, kept by Baveno VIII; ≥20% or ≤12 after a bleed, owner 11 Dec 2026); the check read ">10% and to <12". */
 export const WORD_FIXES: Record<string, string> = {
 };
 const said = (t: string): string => WORD_FIXES[t] ?? t;

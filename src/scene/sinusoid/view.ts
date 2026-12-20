@@ -1,9 +1,9 @@
-// The sinusoid's host: the original sinusoid, as a model with no picture of its own. It keeps the state (eased toward the engine's targets: lobule/model.ts sinusoidTargets), the original placement
+// The sinusoid's host: the sinusoid, as a model with no picture of its own. It keeps the state (eased toward the engine's targets: lobule/model.ts sinusoidTargets), the placement
 // (the fenestrae, the stellate and Kupffer cells), the traffic (albumin and the flow's run: traffic.js), the palette, the portrait turn, the screen it is on, the wash, the dive's share,
 // the names (names.ts) and the anchors and micrometres for taps. Everything seen is drawn by the 3D sinusoid (micro3d/sinusoid3d.ts) from these, inside this view's group, so the camera
 // flies into it, pans, zooms and orbits it like anything else. (The flat drawing, the tissue shader on a plane and its sprites, is gone: everything is 3D, Mohammad 20 Nov 2026.)
 //
-// The original coordinates are kept: x in micrometres along the flow (portal end left), y across, DOWN as the original has it (its upper Disse is y < 0); the plane's y runs up and is its mirror.
+// The coordinates: x in micrometres along the flow (portal end left), y across, DOWN (its upper Disse is y < 0); the plane's y runs up and is its mirror.
 import type { Group } from 'three';
 import type { CelObject, CelShared } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
@@ -33,14 +33,14 @@ import type { Rgb } from '../lenses/oklab.ts';
 import { clock, MOTION_HITCH_MS } from '../../clock/frame.ts';
 import { clamp } from '../../shared/num.ts';
 
-/** Micrometres across the stretch the shot frames (four hepatocytes of the original plate), and the plane's local units per micrometre. */
+/** Micrometres across the stretch the shot frames (four hepatocytes of the plate), and the plane's local units per micrometre. */
 export const SPAN_UM = 97.4;
 export const U = SINUSOID_L / SPAN_UM;
 /** The stretch (µm) the traffic runs over, a little wider than the shot. */
 const VIS = 70;
-/** Where the end arrows stand (µm) before the screen is known (`setScreen`), as the original lays them beside the names of the portal venule and the central vein. */
+/** Where the end arrows stand (µm) before the screen is known (`setScreen`), beside the names of the portal venule and the central vein. */
 const END_DEFAULT: readonly [number, number, number] = [-46, 46, 3.5];
-/** The most of the sinusoid the traffic runs over (µm each way): the fenestrae are laid out that far (original: geo.x0..x1). */
+/** The most of the sinusoid the traffic runs over (µm each way): the fenestrae are laid out that far (geo.x0..x1). */
 const REACH = 130;
 
 export interface SinusoidViewOptions { look?: LookId; phone?: boolean; flowMode?: FlowMarkMode }
@@ -82,17 +82,17 @@ export class SinusoidView {
   private dive: number | null = null;
   /** A portrait screen runs the sinusoid top to bottom (setPortrait): the camera rolls, the plane never turns. */
   private portrait = false;
-  /** The screen the view is on (setScreen): px per µm and the free room's length along the flow (px); null until the scene says (then the original defaults hold). */
+  /** The screen the view is on (setScreen): px per µm and the free room's length along the flow (px); null until the scene says (then the defaults hold). */
   private screen: { k: number; along: number; stage: number; centre: number } | null = null;
-  /** How much each end's name shows (0 to 1), which its arrow follows (original: endShown; 1 outside a talk). */
+  /** How much each end's name shows (0 to 1), which its arrow follows (endShown; 1 outside a talk). */
   private endShown: [number, number] = [1, 1];
   private washLand = -1;
   private readonly ink = { ctx: null as InkContext | null, lens: 'pressure' as LensId };
-  // the original's own placement and traffic, copied (traffic.js, palette.js)
+  // its own placement and traffic, copied (traffic.js, palette.js)
   private readonly model = { hide: false, P2: 5, lyProt: 0.88 };
   private readonly geo: { xs: number; xk: number; pores: Pore[][] };
   private readonly VW = { vis: [-VIS, VIS] as [number, number] };
-  /** How fast the traffic (albumin, the flow's run) goes against the original (1); the 3D scene sets its own. */
+  /** How fast the traffic (albumin, the flow's run) goes against normal speed (1); the 3D scene sets its own. */
   trafficSpeed = 1;
   /** The scene's one eased flow rate (flow-rate.ts), set each frame: Pause stops the traffic and Reduce Motion calms it (CALM_FLOW), as every other mark that rides the blood (4 Dec M-14). */
   flow = 1;
@@ -132,7 +132,7 @@ export class SinusoidView {
     this.group.visible = false;
   }
 
-  // ---- tokens, from the look: the original theme's own, resolved (ui/charts/palette.ts) ------------------------------------------------
+  // ---- tokens, from the look: the theme's own, resolved (ui/charts/palette.ts) ------------------------------------------------
 
   private static readonly ALIAS: Record<string, string> = { '--sv-gl-bile': '--bile-duct', '--sv-gl-albumin': ALBUMIN_TOKENS.fill };
   private static readonly FIXED: Record<string, string> = { '--sv-gl-shade': '#2A2430' };
@@ -177,7 +177,7 @@ export class SinusoidView {
    *  shakes; without it the blood runs at the shown mean (a held moment, a patient with no beat). */
   setTargets(t: SinusoidTargets, live?: number): void { Object.assign(this.goal, INLET_REST, t, { hct: t.hct ?? HCT_HEALTHY }); this.runGoal.v = live ?? t.v; this.dirty = true; }
   snapTargets(t: SinusoidTargets, live?: number): void { this.setTargets(t, live); Object.assign(this.cur, this.goal); this.run.v = this.runGoal.v; }
-  /** The lens, look, model and reference the lumen's colour comes from (the original sinusoid is coloured by the pressure of its sinusoids, P2). */
+  /** The lens, look, model and reference the lumen's colour comes from (the sinusoid is coloured by the pressure of its sinusoids, P2). */
   setInk(ctx: InkContext, lens: LensId = ctx.lens): void { this.ink.ctx = ctx; this.ink.lens = lens; this.model.P2 = ctx.model.P2; this.model.lyProt = ctx.model.lyProt; this.dirty = true; }
   /** The lens this view draws now (the figure's, or its fallback: lenses/in-view.ts). */
   get lensShown(): LensId { return shownLens('sinusoid', this.ink.lens); }
@@ -192,7 +192,7 @@ export class SinusoidView {
   /** The red cells' sources before the change and now (null: their own red); a cell eases from the one's colour to the other's with the fade. */
   private cellFrom: ReturnType<typeof sinusoidCellSources> = null;
   private cellTo: ReturnType<typeof sinusoidCellSources> = null;
-  /** The lumen's colour now; before the first lens step (or without a model) the original rule, the pressure's colour at P2. */
+  /** The lumen's colour now; before the first lens step (or without a model) the pressure's colour at P2. */
   private lumenColour(p: number): Rgb {
     if (!this.ink.ctx) return samplerFor(this.look, 'pressure').at(p, this.lumen.now);
     // (before the first step after the view shows, the lens's own colour, no ease: the first frame drawn is already right)
@@ -242,7 +242,7 @@ export class SinusoidView {
   private xkGoal = xkFor(false);
   get kupfferGoal(): number { return this.xkGoal; }
   /** What the scene knows of the screen: `k`, CSS px per µm along the plane now, and `along`, the free room's length in px in the flow's direction, and `stage`, the whole canvas's (the traffic runs over what is on screen, cards or no). The end arrows stand 32 px (24 on a tall screen)
-   *  inside the room's ends and the traffic runs over the stretch on screen, as the original lays them out (layoutEnds, VW.vis). Without it the defaults hold (arrows at ±46 µm, traffic over ±70). */
+   *  inside the room's ends and the traffic runs over the stretch on screen, laid out (layoutEnds, VW.vis). Without it the defaults hold (arrows at ±46 µm, traffic over ±70). */
   /** CSS px per µm on the screen now (setScreen), 0 before it is known. */
   get pxPerUm(): number { return this.screen?.k ?? 0; }
   setScreen(k: number, along: number, stage = along, centre = 0): void {
@@ -271,7 +271,7 @@ export class SinusoidView {
   setFlowMode(_mode: FlowMarkMode): void { /* as above */ }
   setBlood(_b: { chevrons: boolean; keyChevrons: boolean }): void { /* as above */ }
   pulse(_nowMs: number): void { this.dirty = true; }
-  /** A dive on into the sinusoid carries on the wedge's wash timing (original has no amber on its sinusoid; the progress is kept for the deck's clock). */
+  /** A dive on into the sinusoid carries on the wedge's wash timing (no amber on the sinusoid; the progress is kept for the deck's clock). */
   startWash(landedAtMs: number): void { this.washOn = true; this.washAt = landedAtMs; this.dirty = true; }
   stopWash(): void { this.washOn = false; this.washK = 0; this.dirty = true; }
   get washProgress(): number { return this.washK; }
@@ -288,7 +288,7 @@ export class SinusoidView {
     if (easeToward(this.cur as unknown as Record<string, number>, this.goal as unknown as Record<string, number>, dt)) moving = true;
     if (easeToward(this.run, this.runGoal, dt)) moving = true;
     if (this.stepLens(now)) moving = true;
-    // the wedged column's wash (original: only while a slide asks for it, and once the view has landed; it begins afresh each time it lands)
+    // the wedged column's wash (only while a slide asks for it, and once the view has landed; it begins afresh each time it lands)
     const wantWash = this.washOn && this.dive == null;
     if (!wantWash) this.washLand = -1; else if (this.washLand < 0) this.washLand = Math.max(now, this.washAt);
     const wk = wantWash ? washProgress(now - this.washLand) : 0;
@@ -353,7 +353,7 @@ export class SinusoidView {
   private lifeT = 0;
   /** The albumin out now: x, y (µm, y down), radius, alpha, kind for each of `spriteCount`. */
   get albumin(): Float32Array { return this.traffic.pts; }
-  /** The palette for a scheme (the original sinusoid tokens for the look). */
+  /** The palette for a scheme (the sinusoid tokens for the look). */
   colours(dark: boolean): Record<string, unknown> { return this.pal.palette(dark); }
   /** How much each end's name shows now. */
   get endShownNow(): readonly [number, number] { return this.endShown; }
@@ -374,7 +374,7 @@ export class SinusoidView {
   private get lymphX(): number { return lerp(-VIS + 6, INLET.xJ + 6, clamp(this.cur.inl, 0, 1)); }
   /** How open the lining's fenestrae are now (0 to 1, eased): the Fenestrae name reads it as "16% open". */
   get porosity(): number { return this.cur.por; }
-  /** The widths and places the names stand on (the original halfW, wallIn, hepIn, disseW and the fixed cells), as the shader draws them now. */
+  /** The widths and places the names stand on, as the shader draws them now. */
   get nameGeom(): NameGeom { return { xs: this.geo.xs, xk: this.xkGoal, pores: this.geo.pores, ...this.g }; }
   /** The names laid out for this screen (names.ts): the label layer gives the plane's place, the free room and a measure; the stellate cell's state is its own. Level names, leaders, µm named. */
   names(inp: Omit<NamesInput, 'g' | 'act' | 'portrait'>): NamePlacement[] { return layoutNames({ ...inp, g: this.nameGeom, act: this.cur.act, portrait: this.portrait }); }

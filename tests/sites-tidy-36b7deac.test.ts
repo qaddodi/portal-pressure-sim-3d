@@ -23,7 +23,7 @@ test('plane: every point that has company has a leader to its name, long enough 
   const rand = rng(11);
   let together = 0, cases = 0;
   for (const W of [358, 440, 700]) for (let t = 0; t < 16; t++) {
-    // (a pair of points on one spot or a few px off it, among others: three on one spot is slow in the original layout itself, 12 s at 358 px, which this file does not take on)
+    // (a pair of points on one spot or a few px off it, among others: three on one spot is slow in the layout itself, 12 s at 358 px, which this file does not take on)
     const px = 5 + rand() * 20, py = 1 + rand() * 12, jitter = [0, 0.2, 0.5, 1.2][t % 4]!;
     const pts = [{ f: { pv: 5, hvpg: 2 }, name: 'Healthy' }, { f: { pv: px, hvpg: py }, name: 'Portal vein thrombosis', short: 'PVT' }, { f: { pv: px + jitter * rand(), hvpg: py + jitter * rand() }, name: 'Schistosomiasis', short: 'Schisto' },
       { f: { pv: 19, hvpg: 16 }, name: 'Cirrhosis' }, ...(t % 3 ? [{ f: { pv: 26, hvpg: 8 }, name: 'Budd–Chiari syndrome', short: 'Budd–Chiari' }] : [])];

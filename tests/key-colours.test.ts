@@ -45,7 +45,7 @@ test('every key takes the legend\'s colours: velocity\'s bar is its legend\'s ba
   }
 });
 
-test('the key reads no original colour table of its own for ramps', () => {
+test('the key reads no colour table of its own for ramps', () => {
   const src = readFileSync('src/scene/labels/key.ts', 'utf8');
   assert.ok(!/ramp-\$\{|`ramp-/.test(src), 'key.ts must not read the KEY_COLOURS ramp tokens');
 });

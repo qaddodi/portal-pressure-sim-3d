@@ -1,4 +1,4 @@
-// The slide's procedure as the teaching card shows it (original presenter-lapse.js procEl): its steps, the one on show, and whether it can play on this patient. Written by procs-link.ts
+// The slide's procedure as the teaching card shows it (presenter-lapse.js procEl): its steps, the one on show, and whether it can play on this patient. Written by procs-link.ts
 // when a step changes (never per frame), read by ui/cards/ProcRow.tsx.
 import { create } from 'zustand';
 

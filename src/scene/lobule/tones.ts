@@ -15,15 +15,15 @@ export const tone = (t: ExtraTone | ToneKey): ToneKey => t as ToneKey;
 const hex = (r: number, g: number, b: number) => '#' + [r, g, b].map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('').toUpperCase();
 const mix = (a: string, b: string, t: number) => { const A = hexToRgb255(a), B = hexToRgb255(b); return hex(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t); };
 
-/** A hepatocyte's colour by its zone (the original cordTone): zone 3, around the central vein, is deeper and warmer (blue drops most, red least). q = 0 at the central vein, 1 at the portal edge. */
+/** A hepatocyte's colour by its zone: zone 3, around the central vein, is deeper and warmer (blue drops most, red least). q = 0 at the central vein, 1 at the portal edge. */
 export function cordTone(rgb: [number, number, number], q: number, dark = false): [number, number, number] {
   const t = Math.min(1, Math.max(0, (q - 0.3) / 0.45)), s = t * t * (3 - 2 * t);
   const k = (dark ? 0.12 : 0.16) * (1 - s);
   return [rgb[0] * (1 - 0.35 * k), rgb[1] * (1 - 0.8 * k), rgb[2] * (1 - k)];
 }
-/** The hepatocyte's own tone per look, the original lobule's pale salmon plates (the handout shots: about #D0A39E between the cords, #C58B74 in congested zone 3), not the organ's liver brown. */
+/** The hepatocyte's own tone per look, the lobule's pale salmon plates (the handout shots: about #D0A39E between the cords, #C58B74 in congested zone 3), not the organ's liver brown. */
 const CELL_BASE: Record<'light' | 'soft' | 'dark', string> = { light: '#DCA898', soft: '#CD9684', dark: '#B58C84' };
-/** The three zones' cord tones. Zone 3 (around the central vein) is deeper and warmer, as the original cordTone does it. */
+/** The three zones' cord tones. Zone 3 (around the central vein) is deeper and warmer. */
 export function cordHex(look: LookId, zone: 1 | 2 | 3, dark: boolean): string {
   const q = zone === 1 ? 0.85 : zone === 2 ? 0.5 : 0.15;
   const base = LOOKS[look].scheme === 'dark' ? CELL_BASE.dark : look === 'soft' ? CELL_BASE.soft : CELL_BASE.light;
@@ -32,7 +32,7 @@ export function cordHex(look: LookId, zone: 1 | 2 | 3, dark: boolean): string {
   return hex(c[0] * 255, c[1] * 255, c[2] * 255);
 }
 
-/** The palette with the lobule's and sinusoid's own tones added. Values come from the original tokens (styles/tokens.css --lz-*, --sv-gl-*), per scheme. */
+/** The palette with the lobule's and sinusoid's own tones added. Values come from the tokens (styles/tokens.css --lz-*, --sv-gl-*), per scheme. */
 export function extendPalette(p: Palette, id: LookId): Palette {
   const l = LOOKS[id], dark = l.scheme === 'dark';
   const tones: Record<string, string> = { ...p.tones };

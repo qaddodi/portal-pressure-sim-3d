@@ -1,10 +1,10 @@
-// J14 (review of 27 Nov): an artery that runs beside veins which have no original path at all is a mistake to name, not "nothing to draw" in silence.
+// J14 (review of 27 Nov): an artery that runs beside veins which have no path at all is a mistake to name, not "nothing to draw" in silence.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { alongVein } from '../src/scene/vessels/starts.ts';
 import { piecesOf } from '../src/scene/anatomy/whole-pieces.ts';
 
-test('an artery beside hosts that have no original path throws, naming it; with their paths it is drawn', () => {
+test('an artery beside hosts that have no path throws, naming it; with their paths it is drawn', () => {
   assert.throws(() => alongVein('A_HR', {}), /along-vein A_HR: none of its hosts/);
   // (the figure's own course for the right portal vein's pieces: any line stands in here)
   const paths: Record<string, [number, number][]> = {};

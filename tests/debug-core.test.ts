@@ -1,4 +1,4 @@
-// The debug tools' shared core: the copied original files are never edited, the report format round-trips, an original paste is read by the 3D tools and the reverse, flags and limits are one table.
+// The debug tools' shared core: the copied files are never edited, the report format round-trips, a pasted report is read by the 3D tools and the reverse, flags and limits are one table.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -37,7 +37,7 @@ test('one report format: a run builds, validates, prints with its JSON block and
   assert.equal(parseReport(runBlock(run).replace('fit-small', 'fit-smaLL')).ok, false);
 });
 
-test('a report the original wrote is read here, whole, and compared with a 3D one (tests/fixtures/run-baseline.txt, made by the original\'s own report/run.js)', () => {
+test('a recorded report is read here, whole, and compared with a 3D one (tests/fixtures/run-baseline.txt, made by report/run.js)', () => {
   const r = parseReport(readFileSync(new URL('./fixtures/run-baseline.txt', import.meta.url), 'utf8'));
   assert.ok(r.ok, String(r.why));
   assert.equal(r.run.tool, 'phone-check');

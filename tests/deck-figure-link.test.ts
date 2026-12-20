@@ -1,5 +1,5 @@
 // The slide fields that draw on the figure (glow, marks, callout, sites, labels, tint, spot, steps, calipers, the lapse's glow, since ...) reach the scene: for every slide of every
-// deck (A to G, H to P, R to W: the copied original decks) each field resolves to calls on a vessel, an organ or a place the figure has, and nothing it names is dropped silently.
+// deck (A to G, H to P, R to W: the copied decks) each field resolves to calls on a vessel, an organ or a place the figure has, and nothing it names is dropped silently.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
@@ -53,7 +53,7 @@ test('every slide of every deck: each figure field it uses resolves, nothing it 
 
 const has = (s: CopiedSlide, f: string) => s[f] != null && !(Array.isArray(s[f]) && (s[f] as unknown[]).length === 0);
 
-test('each field lands as scene calls: the ones that draw something draw it, the ones original draws nothing for say so', () => {
+test('each field lands as scene calls: the ones that draw something draw it, the ones nothing is drawn for say so', () => {
   const seen: Record<string, number> = {};
   const bump = (k: string) => { seen[k] = (seen[k] ?? 0) + 1; };
   for (const { id, s } of slides) {
@@ -166,7 +166,7 @@ test('no slide of any deck stands a site bubble on a station', () => {
 test('the calipers: the spleen along its axis, a varix across its vessel, a stent by its set diameter', () => {
   const c = figureCalls(figurePlan({ id: 'k', line: '', calipers: ['spleen', 'varix', 'TIPS'] } as unknown as CopiedSlide), reads);
   assert.deepEqual(c.calipers.map((k) => k.id), ['spleen', 'varix', 'TIPS']);
-  assert.deepEqual(c.calipers[0]!.line, { organ: 'spleen' });   // (the organ's own poles, never two hand-read points of the original plate: tests/caliper-on-poles.test.ts)
+  assert.deepEqual(c.calipers[0]!.line, { organ: 'spleen' });   // (the organ's own poles, never two hand-read points of the plate: tests/caliper-on-poles.test.ts)
   assert.deepEqual(c.calipers[1]!.line, { across: 'C1a' });
   assert.equal(c.calipers[2]!.text, '8 mm');
 });

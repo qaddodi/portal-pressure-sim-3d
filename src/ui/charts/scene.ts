@@ -112,7 +112,7 @@ export const fitRoom = (r: number | undefined, c: { fit?: number }): number | un
 export const pen = (color: Rgba, w = 1, extra: Partial<Pen> = {}): Pen => ({ color, w, ...extra });
 
 /** A frame drawn k times as large, every length of it (coordinates, sizes, pens, dashes, halos). A chart laid out at the screen's own pixels and scaled by 1/fit comes out, under its card's
- *  zoom, at the size it was laid out in: the words of a chart that must never be under 12 px on the screen (the original rule) stay 12 px, whatever the card's fit. */
+ *  zoom, at the size it was laid out in: the words of a chart that must never be under 12 px on the screen stay 12 px, whatever the card's fit. */
 export function scaleFrame(f: Frame, k: number): Frame {
   if (k === 1) return f;
   const pen = (p: Pen | undefined): Pen | undefined => (p ? { ...p, w: p.w * k, ...(p.dash ? { dash: p.dash.map((d) => d * k) } : {}) } : p);

@@ -4,8 +4,8 @@ Reference: `fibrosis-color-mocks/C-relief-dark.png` and `C-relief-light.png`, bu
 
 ## The reference look (Mohammad, 23 Nov 2026, on 04d8e2d9: "I like the periportal fibrosis"; "can we unify the fibrosis")
 The periportal tract is the approved reference: curving bundles with fibre streaks, varying intensity, fading out, no disc. ONE system draws all fibrosis in that look: the cirrhosis septa (a rope of 3 to 6 such bundles along a smooth centre line), the portal tracts, and the
-central vein's collar and scar (rings of the same bundles about the vein; SOS, Budd-Chiari and cirrhosis all use it). One painter (`collagen-paint.ts`, the `bundle` function), one colour (the periportal tone), one shader path (`collagenAt`, `softPass`, relief). The vein's old flat
-analytic band (cv-band.ts: opaque tan ring, polygonal edge, glow collar) is retired; cv-band.ts only holds the vein's growth geometry now.
+central vein's collar and scar (rings of the same bundles about the vein; SOS, Budd-Chiari and cirrhosis all use it). One painter (`collagen-paint.ts`, the `bundle` function), one colour (the periportal tone), one shader path (`collagenAt`, `softPass`, relief). The vein's
+analytic band (cv-band.ts: opaque tan ring, polygonal edge, glow collar) is gone; cv-band.ts only holds the vein's growth geometry now.
 
 ## Traits
 - Visible ropes: the painter's fibre streaks, with a lit side and a shade side (subtle relief from the slope of the band's height against the one light).
@@ -34,7 +34,7 @@ analytic band (cv-band.ts: opaque tan ring, polygonal edge, glow collar) is reti
 - Cutting septa or tracts off at the hexagon line.
 
 
-**Anatomy cut-over (25 Nov 2026):** approved on the old flat figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+**Anatomy cut-over (25 Nov 2026):** the app draws the approved placement (docs/approved/anatomy-placement.md).
 
 ## Staging against the sliders (Mohammad, 30 Nov 2026: "i like all except cirrhosis; shift it a little bit more to the right ... portal fibrosis should not develop quickly; that's essentially F3, and here it's showing up at 20%")
 Reference: `fibrosis-staging/strips-*.png` (before and after, slider 0 to 100 % in tens). Root cause: the three zone sliders run linearly x1 to x80 but every visual read ln(resistance), so the tracts' collagen area was 98 % of final at 10 % of the slider and the sinusoid lining whole at 30 %; the tracts' painted area is whole by growth 0.65; cirrhosis's septa were 75 % drawn at 20 %.

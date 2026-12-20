@@ -1,5 +1,5 @@
 // The sinusoid's name layer (SinusoidCaptions.tsx) through its pure parts: the names stand only while the sinusoid is the view; a tap in a talk takes the card of the name under it (the explain rule);
-// a tall screen's names are level; the readings read as original writes them.
+// a tall screen's names are level; the readings read as written.
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { createShared } from '../src/scene/materials/cel.ts';
@@ -35,7 +35,7 @@ test('the names stand only while the sinusoid is the view and drawn', () => {
   assert.equal(namesOn('sinusoid', false), false);
 });
 
-test('wide: eleven names, readings as original writes them, and each name box is on the screen', () => {
+test('wide: eleven names, readings as written, and each name box is on the screen', () => {
   const { placed, W, H } = build(1440, 900);
   assert.equal(placed.length, 11);
   const by = (k: string) => placed.find((p) => p.key === k)!;
@@ -68,7 +68,7 @@ test('a portal-venule disease in a healthy-walled sinusoid prints no pore share 
   assert.equal(readings({ ...MODEL, unsettled: false }, 1).fen, '100%~open');
 });
 
-test('an explained name takes one more line, the one original says; the others do not', () => {
+test('an explained name takes one more line, the one its note says; the others do not', () => {
   const on = linesOf('Kupffer cell', '', 'kup', 'kup'), off = linesOf('Kupffer cell', '', 'kup', 'hep');
   assert.equal(on.note, SV_NOTE.kup); assert.equal(off.note, null);
   const a = build(1440, 900).placed.find((p) => p.key === 'kup')!, b = build(1440, 900, 'kup').placed.find((p) => p.key === 'kup')!;

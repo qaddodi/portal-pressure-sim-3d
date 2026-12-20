@@ -1,7 +1,7 @@
-// A slide's data-card tiles, as the original's bigTiles builds them (src/ui/presenter-cards.js buildTiles / write / paintBands, card-tiles.js, presenter-case.js respFp,
+// A slide's data-card tiles, as bigTiles builds them (src/ui/presenter-cards.js buildTiles / write / paintBands, card-tiles.js, presenter-case.js respFp,
 // presenter-question.js deltaOf / refOf), as pure functions so a test can hold every tile of every slide to the numbers: which tiles the slide shows, each tile's name, number and unit, its
 // rating word and colour class, its scale bar (bands, cut-off ticks and numbers, where the number and its start sit) and the line that says where it started. The page only draws this.
-// Nothing here is typed per slide: the tiles, their ratings and their scales come from the original tables (src/ui/deck/kit/table-marks.js, card-tiles.js), the numbers from the slide's own state.
+// Nothing here is typed per slide: the tiles, their ratings and their scales come from the tables (src/ui/deck/kit/table-marks.js, card-tiles.js), the numbers from the slide's own state.
 import { NO_ASC, cutDp, tileOf, tileShown, tipsGoal } from '../deck/kit/table-marks.js';
 import { RESPONSE_CUT, bandsOf, rateOf, scaleOf, type ResponseRule } from './ratings.ts';
 import { headKeys, tileKeys, toolOnly } from '../deck/kit/card-tiles.js';
@@ -24,14 +24,14 @@ export interface BarView {
 }
 export interface TileView {
   k: string;
-  /** the tile's name (the original: TILE[k].t) and its short form for a narrow tile (TILE[k].n) */
+  /** the tile's name (TILE[k].t) and its short form for a narrow tile (TILE[k].n) */
   name: string;
   short: string | null;
   unit: string;
   pct: boolean;
   text: string;
   none: boolean;
-  /** the rating class on the tile: ok, mid, hi, info, plain or none (the original: data-rate) */
+  /** the rating class on the tile: ok, mid, hi, info, plain or none (data-rate) */
   rate: string;
   /** the rating's word ("High", "CSPH"…) */
   word: string;
@@ -48,7 +48,7 @@ const at = (k: string, v: number, f?: Fp | null): number => {
   return Math.min(100, Math.max(0, ((v * x - s[0]) / (s[1] - s[0])) * 100));
 };
 
-/** A tile's number as the original prints it (presenter-cards.js tileVal). */
+/** A tile's number as it is printed (presenter-cards.js tileVal). */
 export function tileVal(k: string, v: number | null | undefined, f: Fp | null = null): string {
   if (v == null) return '—';
   const T = tileOf(k);

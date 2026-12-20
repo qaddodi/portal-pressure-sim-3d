@@ -1,4 +1,4 @@
-// The original line masks (stage-geo.js FADE_IN, SIN_FADE): the liver beds fade along their course, the hepatic and renal veins into the cava, C9 behind the liver.
+// The line masks (stage-geo.js FADE_IN, SIN_FADE): the liver beds fade along their course, the hepatic and renal veins into the cava, C9 behind the liver.
 import { VESSEL_FS, VESSEL_VS } from '../src/scene/vessels/shaders.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +17,7 @@ test('a liver bed fades along the line from its portal node to its venous node: 
     assert.equal(f.mode, 4, id);
     const line2 = [x3(NODE_POS_PLANE[a]![0]), y3(NODE_POS_PLANE[a]![1]), x3(NODE_POS_PLANE[b]![0]), y3(NODE_POS_PLANE[b]![1])];
     {
-      // (restated for the placed anatomy, the only one now: the original line moves with the vessel, rigidly, by how far the course's end nearest it moved from the original course to the placed one,
+      // (restated for the placed anatomy, the only one now: the line moves with the vessel, rigidly, by how far the course's end nearest it moved from its course to the placed one,
       // so the bed still fades where it did along itself; fades.ts placedFade)
       const dx = f.line![0] - line2[0]!, dy = f.line![1] - line2[1]!;
       assert.ok(Math.abs(f.line![2] - line2[2]! - dx) < 1e-12 && Math.abs(f.line![3] - line2[3]! - dy) < 1e-12, `${id}: the line moved rigidly`);
@@ -40,7 +40,7 @@ test('the hepatic veins fade into the cava (solid at the offset, to FADE_IN\'s a
   assert.ok(c9.from >= 0.85 && c9.from < 1, 'a short ramp');
 });
 
-test('the vessel shader carries both line modes with the original alpha (tube-geo.js tubeAlpha)', () => {
+test('the vessel shader carries both line modes with the tube alpha', () => {
   const src = VESSEL_VS + VESSEL_FS;   // (the assembled program: the fade rule lives in the shared chunk glsl-shared.ts FADE_ALPHA_GLSL, which the vessel and net shaders both splice in)
   assert.match(src, /fadeMode > 3\.5/);
   assert.match(src, /smoothstep\(0\.0, max\(fadeA\.x, 1e-4\), fv\)/);
@@ -59,7 +59,7 @@ test('every faded vessel is blended in its fade zone and a line fade is on its o
   s.dispose();
 });
 
-test('the azygos tributary (the original FEEDERS.AZY_SVC) fades out down the figure by FEEDER_FADE_Y, so it never ends in a hook; other feeders keep no fade', () => {
+test('the azygos tributary fades out down the figure by FEEDER_FADE_Y, so it never ends in a hook; other feeders keep no fade', () => {
   const f = fadeOf('AZY_SVC~F', false, 'AZY_SVC')!;
   assert.equal(f.mode, 2);
   assert.equal(f.from, y3(110)); assert.equal(f.to, y3(176));

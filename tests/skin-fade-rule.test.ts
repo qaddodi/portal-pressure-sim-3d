@@ -31,7 +31,7 @@ test('the rule marks the hepatic veins (as before) and the collaterals and surgi
     for (const m of marked) { const id = m.split(':').at(-1)!.split('@')[0]!; assert.ok(opensIntoCava(id) || joinsByRule(id), `${m} is no hepatic vein, collateral or surgical shunt`); }
     const has = (n: string): boolean => marked.some((m) => m.endsWith(n));
     for (const want of ['S_DSR@1', 'C6@1', 'S_MC@1', 'S_PC@1', 'C5@1', 'LRV_IVC@1']) assert.ok(has(want), `${want} opens into a receded trunk`);
-    // the stents' ends stand as strong as their middle (the original JOIN_F_NOFADE); a shunt into a trunk of its own opacity ramps to nothing, so it is not marked
+    // the stents' ends stand as strong as their middle (JOIN_F_NOFADE); a shunt into a trunk of its own opacity ramps to nothing, so it is not marked
     for (const not of ['DIPS@1', 'TIPS@0', 'TIPS@1', 'REX@0', 'S_DSR@0', 'C6@0', 'S_PC@0', 'S_MC@0']) assert.ok(!has(not), `${not} is not marked`);
     assert.ok(grown.length > 0);
     // the through run's own halves carry their mate, never the rule

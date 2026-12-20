@@ -1,4 +1,4 @@
-// The card's Details face (original: the inspector's selection panel, opened by tapping the card's name): the same structure as the original builds it. The kicker and name with Back, the
+// The card's Details face (the inspector's selection panel, opened by tapping the card's name). The kicker and name with Back, the
 // direction word, the readings in a grid, Doppler here and Why this value?, the vessel's own line, About; a compartment lists the vessels that meet there. Readings are
 // worked out from the newest frame by details.ts and the face re-renders only when a printed word changes.
 import { setDopplerProbe } from '../tests/doppler/probe-state.ts';
@@ -29,7 +29,7 @@ function useReads(d: Details): { texts: string[]; dir: readonly [string, string]
   return r;
 }
 
-/** What a structure's Details face is made of, for a selection (null where the original card has no Details). */
+/** What a structure's Details face is made of, for a selection (null where the card has no Details). */
 export function DetailsFace({ sel, onBack }: { sel: Sel; onBack(): void }) {
   const d = detailsFor(sel);
   if (!d) return null;

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Writes tests/fixtures/deck-numbers-ag-3d.json: the first model step of the A-to-G decks that tests/decks-ag.test.ts replays live, where THIS app's engine has moved on from the original numbers
+// Writes tests/fixtures/deck-numbers-ag-3d.json: the first model step of the A-to-G decks that tests/decks-ag.test.ts replays live, where THIS app's engine has moved on from the recorded numbers
 // (tests/fixtures/deck-numbers-ag.json), recorded from this engine. Same rule as scripts/gen-rw-numbers-3d.mjs: a deck is written when a reading differs by more than the test's tolerance (1e-6 relative);
-// every other deck stays the original's. Run: node --experimental-strip-types scripts/gen-ag-numbers-3d.mjs   (seconds). Re-run only when the engine pin moves.
+// every other deck stays as recorded. Run: node --experimental-strip-types scripts/gen-ag-numbers-3d.mjs   (seconds). Re-run only when the engine pin moves.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
 import { loadAgDeck } from '../src/decks/ag/index.ts';

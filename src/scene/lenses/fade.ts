@@ -1,5 +1,5 @@
 // The ONE fade of a lens change, for every view (owner, 26 Nov: the lens fade in the Lobule too, "one shared fade rule for every view"): what is showing eases into the new lens's colours over
-// LENS_MS (the original surface time) on the one clock, by one curve. The vessels' crossfade (lenses/field.ts: the GPU mixes two textures by `mix`), the Lobule's vertex colours
+// LENS_MS (the surface time) on the one clock, by one curve. The vessels' crossfade (lenses/field.ts: the GPU mixes two textures by `mix`), the Lobule's vertex colours
 // (micro3d/lobule3d.ts stepInk) and the Sinusoid's lumen and red cells (sinusoid/view.ts) all step a LensFade; none keeps a timer or a curve of its own.
 // A new patient arriving under a lens fades the same way (field.ts onFrame jump). Reduce Motion: a lens change is a fade, not travel, so it keeps its fade (a11y/motion.ts
 // motionFor('fade'), review A8-01); only a slide's own jump (`instant`) lands at once. Time is the one stall rule's (clock.motionAt, A8-02): a stalled frame pauses the fade where it stood.

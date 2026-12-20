@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { rowWraps } from '../src/ui/cards/ab-short.ts';
 
 // Mohammad, 20 Nov (Sites and causes 10/14): "disgusting teaching card with the buttons". Six choices with their full names wrapped to two-line buttons of ragged widths (2, 2, 1, 1) and made the card so tall it pushed the
-// chart card off the screen. The original rule (abShort): a row of choices is ONE row; where the full names would wrap, every button with a compact label takes it, on every screen, at the same size.
+// chart card off the screen. The rule (abShort): a row of choices is ONE row; where the full names would wrap, every button with a compact label takes it, on every screen, at the same size.
 test('a row wraps when its buttons stand at more than one top, or it scrolls', () => {
   assert.equal(rowWraps([10, 10, 10, 10], 560, 560), false);
   assert.equal(rowWraps([10, 10, 62, 62, 114], 560, 560), true, 'several rows');

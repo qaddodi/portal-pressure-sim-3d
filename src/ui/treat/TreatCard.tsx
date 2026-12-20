@@ -4,7 +4,7 @@
 // the orders (.treat-pane), and the Changes list (.section.chart-sec: closed until opened and then remembered, keep.ts). On a phone Changes is one row (.tcp-row) that slides its list in as a page of its own
 // (.tc-page, surface/page-push.ts), the sheet standing Full while the page is up; on a laptop or an iPad on its side it is the section under the orders. A phone's or an upright iPad's card is a sheet over the dock
 // that opens at Half (as tall as its words, up to the cap under Full: surface/sheet-stops.ts, treat.css), and its height glides when a tab, the Changes section or the page changes it (surface/height-glide.ts: the card's plate is scaled, its
-// words ride, the parts below the change ride and the parts whose foot opens are cut by a clip). Always in the page and faded in and out, so nothing pops; its words are the original's
+// words ride, the parts below the change ride and the parts whose foot opens are cut by a clip). Always in the page and faded in and out, so nothing pops; its words come from
 // (treat.generated.ts) and its numbers the engine's: an order only edits the patient's settings (orders.ts).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './treat.css';
@@ -94,7 +94,7 @@ function Row({ a, undo }: { a: Active; undo: boolean }) {
   );
 }
 
-/** The Changes list (original chart.js changes()): "About this patient" and "Your changes", the hint while there are none, and Clear all. */
+/** The Changes list (chart.js changes()): "About this patient" and "Your changes", the hint while there are none, and Clear all. */
 export function ChangesBody({ about, mine }: { about: Active[]; mine: Active[] }) {
   return (
     <>
@@ -138,7 +138,7 @@ export function TreatCard() {
   const { about, mine, p } = useChanges();
   const ref = useRef<HTMLElement>(null), tabsRef = useRef<HTMLDivElement>(null), bodyRef = useRef<HTMLDivElement>(null), paneRef = useRef<HTMLDivElement>(null), rowRef = useRef<HTMLButtonElement>(null);
   const pageRef = useRef<HTMLDivElement>(null), secRef = useRef<HTMLDetailsElement>(null);
-  const [gone, setGone] = useState<Record<string, boolean>>({ fluids: true, procs: true });   // (a pane whose fade is over takes no height: original tp-gone)
+  const [gone, setGone] = useState<Record<string, boolean>>({ fluids: true, procs: true });   // (a pane whose fade is over takes no height: tp-gone)
   const [mounted, setMounted] = useState(false), [top, setTop] = useState(0);
   const push = useRef<Push | null>(null), glides = useRef<Animation[]>([]), closing = useRef(false);
   const pending = useRef<{ h0: number; parts: () => GlideParts } | null>(null);
@@ -149,7 +149,7 @@ export function TreatCard() {
   type GlideParts = { ride?: (Element | null)[]; cut?: (Element | null)[]; free?: (Element | null)[] };
   /** Asks for the card's height change that the next render makes to glide, from the height it has now (chart.js show(): h0 read in the tap, the glide started once the change is laid out). */
   const ask = useCallback((parts: () => GlideParts = () => ({})) => { const c = ref.current; if (c && useTreat.getState().open) pending.current = { h0: c.offsetHeight, parts }; }, []);
-  /** The pane is as tall as the tab shown (original chart.js spare(): a taller tab fading out is cut at it, not scrolled into the card's body). */
+  /** The pane is as tall as the tab shown (chart.js spare(): a taller tab fading out is cut at it, not scrolled into the card's body). */
   const spare = useCallback(() => {
     const pane = paneRef.current; if (!pane) return;
     const on = pane.querySelector<HTMLElement>(':scope > :not(.tp-off)'); if (!on) return;
@@ -185,15 +185,15 @@ export function TreatCard() {
     const ro = new ResizeObserver(put); ro.observe(c);
     return () => { ro.disconnect(); publishPanel('treat', null); };
   }, [open, thumb, vp]);
-  // the tab strip's one gliding piece (the original stylesheet draws it)
+  // the tab strip's one gliding piece (the stylesheet draws it)
   useEffect(() => (ref.current ? startSegGlideOn(ref.current) : undefined), []);
-  // Changes is remembered open across opens and visits (original chart.js section(): `open`, pps.chartOpen3): the section the card makes finds it as it was left (a phone's page always shows it open)
+  // Changes is remembered open across opens and visits (chart.js section(): `open`, pps.chartOpen3): the section the card makes finds it as it was left (a phone's page always shows it open)
   const keptSection = useCallback((d: HTMLDetailsElement | null) => { secRef.current = d; if (d) d.open = d.closest('.tc-page') ? true : startsOpen('changes', openSet()); }, []);
   // a phone has room for one card: the Changes page goes with the card
   useEffect(() => {
     if (!open && (page || mounted)) { push.current = null; setMounted(false); useTreat.getState().showChanges(false); }
   }, [open, page, mounted]);
-  // the page: slides in from the right over the tabs and the body when it is mounted (original treat-page.js open())
+  // the page: slides in from the right over the tabs and the body when it is mounted (treat-page.js open())
   useLayoutEffect(() => {
     const el = pageRef.current, card = ref.current;
     if (!mounted || !el || !card) return;
@@ -284,7 +284,7 @@ export function TreatCard() {
       </div>
     );
   };
-  // (in float mode the shell's place and its step left of the panels opened before it are the card's, panel.css; the original's --instr-occ rides at 0)
+  // (in float mode the shell's place and its step left of the panels opened before it are the card's, panel.css; --instr-occ rides at 0)
   const vars = { ...layoutVars(vp, layoutClass(thumb)), '--instr-occ': '0px', ...(thumb ? stopVars(stops) : shell.vars) } as React.CSSProperties;
   return (
     <section ref={ref} className="treat-card tr-card has-plate sf-panel" {...shell.attrs} id="treatCard" hidden={!open} data-open={open} data-bottom={thumb} data-device={device}

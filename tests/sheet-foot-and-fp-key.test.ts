@@ -14,7 +14,7 @@ test('top sheets end over the dock, from one variable', () => {
   // (History, Compare and Why are panels since 27 Nov: the panel shell places every float panel inside one band that ends over the foot, room.ts footHeight; surface/panel-place.ts)
   assert.match(readFileSync('src/ui/surface/panel-place.ts', 'utf8'), /bottom = vp\.h - vp\.safe\.bottom - footHeight\(d\)/);
 });
-test('the First pass key prints its dots only; the sentence is their hover title (original LG_FP_DOTS)', () => {
+test('the First pass key prints its dots only; the sentence is their hover title', () => {
   const g = legendFor('firstpass', 'light', 'healthy');
   assert.equal(g.note, undefined);
   assert.match(g.dotsTitle ?? '', /^Splanchnic blood by its route/);

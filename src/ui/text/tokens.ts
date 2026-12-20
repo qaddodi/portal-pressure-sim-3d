@@ -13,7 +13,7 @@ export { meanOf };
 export type Fp = Readonly<Record<string, number | boolean | null | undefined | number[]>>;
 export { VALUE_PENDING };
 
-/** A reading as the original prints it in words (callout-math.js valueText): to its tile's decimals, with its unit; a whole number when asked; "…" while unknown. */
+/** A reading as the card prints it in words (callout-math.js valueText): to its tile's decimals, with its unit; a whole number when asked; "…" while unknown. */
 const bp = (sbp: number, dbp: number, map: number) => {
   const r = (v: number) => String(Math.round(v));
   if (!Number.isFinite(map)) return NOT_SHOWN;
@@ -116,7 +116,7 @@ export type Token =
 /** A cut-off keeps its sign: "≥10 mmHg" (table-marks.js cutText). */
 export const cutText = (c: string) => c.replace(/^>=\s*/, '≥').replace(/^<=\s*/, '≤').replace(/^([<>≥≤])\s+/, '$1');
 
-/** What the inside of one pair of braces is, in the original order: a step marker, a reading, a reading whole, a reading at another slide, a cut-off, a typed number. */
+/** What the inside of one pair of braces is, in the order: a step marker, a reading, a reading whole, a reading at another slide, a cut-off, a typed number. */
 export function parseToken(body: string): Token {
   let m: RegExpExecArray | null;
   if ((m = /^#(\d+)$/.exec(body))) return { kind: 'step', n: Number(m[1]) };

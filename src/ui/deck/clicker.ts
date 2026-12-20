@@ -17,7 +17,7 @@ export type ClickAct =
   | { type: 'escape' }
   /** the 0 key with no slide number begun: the hand's look closer comes home to the slide's own frame (free play's 0, camera audit F3) */
   | { type: 'fit' }
-  /** the key is the talk's and does nothing (a held key, the app's own N and S, F5); `clear`: a slide number that names no slide is dropped, as original drops it */
+  /** the key is the talk's and does nothing (a held key, the app's own N and S, F5); `clear`: a slide number that names no slide is dropped */
   | { type: 'swallow'; clear?: true };
 
 export interface ClickCtx {

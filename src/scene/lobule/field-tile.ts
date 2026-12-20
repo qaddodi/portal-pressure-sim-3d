@@ -7,11 +7,11 @@ import { triPalette, retPalette, stainSuffix, stainVessels, hnePalette, type Sta
 import { nrhPaintOf, paintNrhField } from './field-nrh.ts';
 import type { LookId } from '../../looks/looks.ts';
 
-/** The tile's lobule radius in pixels (the original's FIELD_RS step that a lobule on an iPad's screen uses). */
+/** The tile's lobule radius in pixels (the FIELD_RS step that a lobule on an iPad's screen uses). */
 export const FIELD_TILE_R = 160;
 /** The sharp tile's lobule radius in pixels ('lobule:field', docs/approved/nrh-field.md): twice the blurred tile's, kept unblurred. */
 export const FIELD_SHARP_R = 320;
-/** The field's state as the original quantizes it (lobule-zoom-field.js fsQ: eighths, with a little hysteresis so a value on a step does not flip tiles). */
+/** The field's state, quantized (lobule-zoom-field.js fsQ: eighths, with a little hysteresis so a value on a step does not flip tiles). */
 export interface FieldState { su: number; pre: number; post: number; sin: number; cong: number; nrh?: number }
 export function fieldQuantizer(): (s: { septU: number; fibPre: number; fibPost: number; fibSin: number; congU: number; nrhU?: number }) => FieldState {
   const last: Partial<Record<keyof FieldState, number>> = {};
@@ -39,7 +39,7 @@ export const READ_BACK: CanvasRenderingContext2DSettings = { willReadFrequently:
 
 /** A canvas the tile is painted on: the page's, or an OffscreenCanvas in the field worker. */
 export interface TileCanvas { width: number; height: number; getContext(id: '2d', o?: CanvasRenderingContext2DSettings): CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null }
-/** Paints the original's tile for a look and state into a canvas made by mk(w, h) (null in node: the tile's size is still worked out). Returns the canvas. */
+/** Paints the tile for a look and state into a canvas made by mk(w, h) (null in node: the tile's size is still worked out). Returns the canvas. */
 export function paintFieldTile<C extends TileCanvas>(
   look: LookId, fs: FieldState, mk: (w: number, h: number) => C | null, R = FIELD_TILE_R, stain: StainKind | boolean | null = null, sharp = false, nod?: 0 | 1,
 ): { cv: C | null; tw: number; th: number; pixels: ImageData | null } {
@@ -61,7 +61,7 @@ export function paintFieldTile<C extends TileCanvas>(
   });
   const t: { R: number; tw?: number; th?: number } = { R };
   if (nod !== undefined || fs.nrh || (sharp && fs.su > 0)) {
-    // (the wide field's nodules, NRH or scarred, painted whole by field-nrh.ts: the same nodules at every septa, so one turns into the other without a seam; not the original's tile)
+    // (the wide field's nodules, NRH or scarred, painted whole by field-nrh.ts: the same nodules at every septa, so one turns into the other without a seam; not the tile)
     t.tw = Math.round(6 * R); t.th = Math.round(2 * Math.sqrt(3) * R);
     cv = mk(t.tw, t.th);
     const g = cv?.getContext('2d', READ_BACK);
@@ -77,7 +77,7 @@ export function paintFieldTile<C extends TileCanvas>(
   drawTile(t, { cell, gap, cvc: V.cv, pvc: V.pv, art: V.art, duct: V.duct, dark: L.dark, fs });
   return finish(cv as C | null, t, sharp, R);
 }
-/** The painted tile read back: blurred as the original's quiet copy is (blurWrapped, no seam at the repeat), or whole when `sharp`. */
+/** The painted tile read back: blurred as the quiet copy is (blurWrapped, no seam at the repeat), or whole when `sharp`. */
 function finish<C extends TileCanvas>(cv: C | null, t: { tw?: number; th?: number }, sharp: boolean, R: number): { cv: C | null; tw: number; th: number; pixels: ImageData | null } {
   const c = cv, ctx = c?.getContext('2d', READ_BACK);   // (the same context: the attributes of the first getContext call stand)
   let pixels: ImageData | null = null;

@@ -1,8 +1,8 @@
 // THE label solver: one place decides where every label of the figure stands (parity plan B6: "one solver: labels never under cards").
 // Pure numbers in, numbers out: no DOM, no three.js, no history. The same input always gives the same answer, so a reload, a replay or a
-// slide jump never lays the figure out differently (original lesson of 16 Nov: a solve that read its own past made labels differ per reload).
+// slide jump never lays the figure out differently (the lesson of 16 Nov: a solve that read its own past made labels differ per reload).
 //
-// Rules, in the order the original solver learned them:
+// Rules, in the order they were learned:
 //  1. A label never stands under a card, the presenter bar, the key or the strip (the blockers), and never off the view.
 //  2. A label never overlaps another label, another station's dot, or a leader line; it avoids vessels (a soft cost; a hard rule for an `offVessels` name, which gives way instead).
 //  3. A label with room beside its vessel has no leader; one that stands more than LEAD_ON px away gets one.
@@ -15,7 +15,7 @@
 
 import { COMPASS, RING_SPOTS, type Box, type Dir, boxGap, crosses, grow, hits, nearestOn, offsetOf, segsCross, within } from './geometry.ts';
 
-export interface Form { text: string; w: number; h: number; /** a form that has let its unit, change badge and alert go for room (original shortenItem): the number stays */ bare?: boolean }
+export interface Form { text: string; w: number; h: number; /** a form that has let its unit, change badge and alert go for room: the number stays */ bare?: boolean }
 
 export interface Item {
   id: string;
@@ -35,7 +35,7 @@ export interface Item {
   dirs?: readonly Dir[];
   /** A region's name (an organ) is drawn on what it names and never has a leader. */
   region?: boolean;
-  /** An organ's name: the other places it may stand (centres of its box, px from the dot, nearest first: the original nameSpots on the screen), tried when
+  /** An organ's name: the other places it may stand (centres of its box, px from the dot, nearest first: the nameSpots on the screen), tried when
    *  its own place is under a vessel; and whether a box lies on another organ, which it keeps off where it can ("organs first where it can be, never left off for it"). */
   spots?: readonly (readonly [number, number])[];
   onOther?: (box: Box) => boolean;
@@ -45,7 +45,7 @@ export interface Item {
   /** How much of a box (0 to 1) lies on another organ: priced in the last resort, once no spot keeps off them all. */
   otherShare?: (box: Box) => number;
   /** A tract name stands on the side its vessel faces: from the hub (cx, cy; the venule) along the unit spoke (ux, uy). A box whose middle turns more than 60 degrees from it is on the wrong side
-   *  of the tract and costs as much as two crossed leaders (original lobule-tract-labels.js fanCost: FACE_COS .5, CLASH), placed still, never left out for it. */
+   *  of the tract and costs as much as two crossed leaders (lobule-tract-labels.js fanCost: FACE_COS .5, CLASH), placed still, never left out for it. */
   face?: { cx: number; cy: number; ux: number; uy: number };
   /** Half the vessel's width on the canvas, so a label starts clear of it. */
   vw?: number;
@@ -59,7 +59,7 @@ export interface Item {
    *  that lets it in (see the yield passes in `solve`). The near ring had still taken a spot over the lines at a cost of 8 a line, whatever their number: on the phone "Right hepatic vein" stood over 113
    *  line pieces of the hepatic vein knot, with strokes through "SMV" too. The reader's own choices (the picked vessel, what a slide names or shows), and a stent's labels keep the old rule; no station is exempt by its id (5 Dec). */
   offVessels?: boolean;
-  /** A name whose figure fills the view with vessels (the lobule's net): a far spot with a vessel under it is allowed, at its line cost, before the name is given up, as the original lobule orders
+  /** A name whose figure fills the view with vessels (the lobule's net): a far spot with a vessel under it is allowed, at its line cost, before the name is given up, as the lobule orders
    *  append the unclear spots after the clear ones (stage-label-solve.js `{ gap: near, leader: false }, { gap: far, leader: true }`). The Anatomy and Circuit "every far spot is clear" rule (5316a81e) does not apply to it. */
   looseFar?: boolean;
   own?: boolean;
@@ -178,7 +178,7 @@ const CLEAR_SPOTS: readonly (readonly [number, number, number])[] = (() => {
   for (let r = 24; r <= CLEAR_MAX; r += CLEAR_STEP) for (let a = 0; a < CLEAR_ANGLES; a++) out.push([Math.round(r * Math.cos((a * 2 * Math.PI) / CLEAR_ANGLES)), Math.round(r * Math.sin((a * 2 * Math.PI) / CLEAR_ANGLES)), r]);
   return out;
 })();
-/** An organ's name under a vessel steps to the next spot of its organ that no vessel touches (the original app: the first spot no vessel touches), so a crossing costs more than any step. */
+/** An organ's name under a vessel steps to the next spot of its organ that no vessel touches (the first spot no vessel touches), so a crossing costs more than any step. */
 const REGION_LINE_COST = 60;
 /** The nudges an organ's name may take off each of its places, in its own line heights (up and down first, then sideways, then the diagonals; a line height, then half one more), and what one costs:
  *  more than every place itself, far less than a vessel line under the words (REGION_LINE_COST). */

@@ -7,7 +7,7 @@
 //
 // ONE HAND-OVER A FRAME. A chart asks to be drawn (draw: its mesh is queued); after every painter of the frame has asked (RENDER_ORDER.chartsHandOver, before the figure),
 // all the charts asked for are drawn side by side on the one shared surface (planAtlas: each in its own piece, viewport and scissor), the surface is handed over ONCE as
-// an ImageBitmap, and each chart's canvas (an original canvas) copies its own piece out of it. The surface keeps its size from frame to frame (it grows when a frame needs more and
+// an ImageBitmap, and each chart's canvas (a canvas of its own) copies its own piece out of it. The surface keeps its size from frame to frame (it grows when a frame needs more and
 // gives the room back only after SHRINK_MS without needing it).
 // Until 6 Dec every chart drew alone on the shared surface, set to its own size, and handed it over to its canvas (a bitmap renderer) on its own: each hand-over waited
 // for the GPU, and each chart of another size made the surface's buffers again. The time line card's forty sparklines, its strip and its chart, drawn together on every
@@ -342,7 +342,7 @@ export const sharedClients = () => clients.size;
 export class ChartGL {
   readonly canvas: HTMLCanvasElement;
   private own: Drawer | null = null;
-  /** the canvas's original context: it copies the chart's piece out of the frame's one hand-over */
+  /** the canvas's own context: it copies the chart's piece out of the frame's one hand-over */
   private show: CanvasRenderingContext2D | null = null;
   private w = 0; private h = 0; private dev = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1; private dpr = Math.min(MAX_DPR, Math.max(1, this.dev));
   private last: Mesh | null = null;

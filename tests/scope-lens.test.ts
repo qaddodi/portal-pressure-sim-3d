@@ -27,7 +27,7 @@ function slidePos(deck: Deck, i: number) {
   return { stops, pos: { stop, beat } };
 }
 
-test('every slide the original rule picks gets the ring, in every deck; no other does', () => {
+test('every slide the rule picks gets the ring, in every deck; no other does', () => {
   let picked = 0, slides = 0;
   const per: Record<string, number> = {};
   for (const { id, deck } of decks) {
@@ -37,7 +37,7 @@ test('every slide the original rule picks gets the ring, in every deck; no other
       slides++;
       const rule = !!scopeLensFor(c);
       if (viewAt(stops, pos).words === 'case') return;   // (a case card that could not be left: nothing measured yet)
-      assert.equal(w.want, rule, `${id}/${s.id}: the ring follows the original rule`);
+      assert.equal(w.want, rule, `${id}/${s.id}: the ring follows the rule`);
       assert.equal(w.grows, rule && !!scopeGrows(c), `${id}/${s.id}: grows`);
       assert.equal(w.auto, rule, `${id}/${s.id}: the lens opens by itself on every slide that has the ring, and on no other`);
       if (rule) { picked++; per[id] = (per[id] ?? 0) + 1; }
@@ -182,7 +182,7 @@ test('the ring is one quad in world units drawn by the GPU: it faces the camera,
   r.dispose();
 });
 
-test('the ring on the screen: its radius is the original ring\'s in the figure\'s units, whatever the zoom; it has no badge (L9); the bleed patch is a rectangle', () => {
+test('the ring on the screen: its radius is the ring\'s in the figure\'s units, whatever the zoom; it has no badge (L9); the bleed patch is a rectangle', () => {
   const r = new ScopeRing(), body = new Group();
   body.add(r.group); body.updateMatrixWorld(true);
   for (const sc of [100, 400, 1500]) {

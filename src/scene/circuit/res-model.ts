@@ -1,5 +1,5 @@
 // The circuit's resistors, as numbers: the ratio each shows against the healthy liver, and how its zigzag is drawn from that ratio (width, heat colour, the widest line that still
-// reads as teeth). A port of the original stage-resistors.js (resRatio, liverRes, resWidth, resWidthFit, resHeat); the sizes come from data.ts (RES_SIZES). No DOM, no GPU.
+// reads as teeth). (resRatio, liverRes, resWidth, resWidthFit, resHeat); the sizes come from data.ts (RES_SIZES). No DOM, no GPU.
 import { EDGES, NODES, edgePresent } from '../../engine/hales/portal/topology.js';
 import { RES_SIZES } from './data.ts';
 

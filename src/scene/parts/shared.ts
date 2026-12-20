@@ -112,7 +112,7 @@ export const ORIGIN_FED: readonly NetVessel[] = NETWORK.filter((v) => !v.feeder 
 /** The camera layer of everything drawn over the organs: the vessels, the catheter, the varices. */
 /** The organs a tap opens a card for in the body view (ORGAN_KEYS: the heart, the liver, the spleen; the heart is two meshes). */
 
-/** Where each named place is: the vessel's id and how far along its original course (0 to 1). */
+/** Where each named place is: the vessel's id and how far along its course (0 to 1). */
 export const ANCHORS = {
   ra: ['SVC_RA', 1], ivc: ['IVC_IS', 0.5], rhv: ['RHV_IVC', 0.5], pv: ['PV_TRUNK', 0.5], spleen: ['V_SPL', 0],
 } as const satisfies Record<string, readonly [string, number]>;

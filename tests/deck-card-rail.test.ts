@@ -5,7 +5,7 @@ import { createClock } from '../src/clock/frame.ts';
 import { createRail, throwAt, followOf, commitOf, speedOf, RAIL_MS, THROW_IN, THROW_OUT, FIRST_MS, OUT_DONE, STAGGER, PARALLAX, type Styled } from '../src/ui/cards/rail.ts';
 
 // Mohammad, 20 Nov: cards appeared one before the other and grew as they came in; the slide change should move the cards out of view (forward right to left, back
-// left to right), the new ones come in from the other side, and on a phone the cards follow the finger. the original card-throw.js, kept, then refined.
+// left to right), the new ones come in from the other side, and on a phone the cards follow the finger. the card-throw.js, kept, then refined.
 const el = (): Styled & { v: Record<string, string> } => {
   const v: Record<string, string> = {};
   const style = { setProperty: (n: string, x: string) => { v[n] = x; }, removeProperty: (n: string) => { delete v[n]; return ''; }, get transform() { return v.transform ?? ''; }, get opacity() { return v.opacity ?? ''; } };
@@ -20,7 +20,7 @@ const world = () => {
 };
 const xOf = (e: { v: Record<string, string> }) => parseFloat(/-?[\d.]+/.exec(e.v.transform ?? '')?.[0] ?? '0');
 
-test('the original curve and times: out is gone by 80% of its time, in whole by 60%, fading smoothly (never a pop), no overshoot', () => {
+test('the curve and times: out is gone by 80% of its time, in whole by 60%, fading smoothly (never a pop), no overshoot', () => {
   assert.equal(RAIL_MS, 560); assert.equal(THROW_IN, 56); assert.equal(STAGGER, 40);
   assert.equal(throwAt('out', 0, { x: 0, o: 1 }, { x: -300, o: 0 }).o, 1);
   assert.equal(throwAt('out', 0.8, { x: 0, o: 1 }, { x: -56, o: 0 }).o, 0);
@@ -114,8 +114,8 @@ test('the cards come in together, whole: a card is let in only by the group\'s g
   assert.doesNotMatch(frame, /onAnimationEnd/);
 });
 
-// Mohammad, 20 Nov: "when i finish the slides, the whole thing goes black". Original ends the talk on a Next past the last slide (presenter.js next(): `else stop()`), and
-// 3D's quick check (original has none) is veiled so softly that the figure the talk ended on stays in view.
+// Mohammad, 20 Nov: "when i finish the slides, the whole thing goes black". The talk ends on a Next past the last slide (presenter.js next(): `else stop()`), and
+// 3D's quick check is veiled so softly that the figure the talk ended on stays in view.
 test('a Next from the last stop, with no page left, ends the talk; the quick check keeps the figure in view', async () => {
   const { atEnd } = await import('../src/ui/ui-store.ts');
   const stops = [{ kind: 'title' }, { kind: 'check' }] as never;

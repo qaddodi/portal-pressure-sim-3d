@@ -1,4 +1,4 @@
-// Ascites follows the figure (original parity, package B of the 21 Nov plan: rebuild-3d/ascites-3d-plan.md). Two rules of the original the 3D pool skipped:
+// Ascites follows the figure (package B of the 21 Nov plan: rebuild-3d/ascites-3d-plan.md). Two rules the 3D pool skipped:
 //  1. the straw is kept off a congested liver (stage-organs.js liverFluidCut = smooth01(congestion / 0.5); veins-gl.js fluidAt cuts the fluid above the liver's lower edge): without it
 //     Budd-Chiari and cardiac congestion with a large volume got "a brown blotch" over the lower lobe;
 //  2. the fluid dims with the figure (stage-transitions.js stepFluid: ink x (1 - morph) x the organs' dim): the pool's opacity is the organs' own eased dim, never a value of its own.
@@ -20,11 +20,11 @@ type Mat = { uniforms: Record<string, { value: number }> };
 const uni = (a: AscitesLayer) => (a.group.children[0] as unknown as { material: Mat }).material.uniforms;
 const PX = 1 / 0.8;   // one screen pixel in figure units at about the figure's size on a laptop (0.8 px per unit)
 
-test('original parity: the liver table is original\'s own, at five or more columns, for every (cirrhosis, congestion) pair the fixture holds', () => {
+test('the liver table is the recorded table, at five or more columns, for every (cirrhosis, congestion) pair the fixture holds', () => {
   assert.equal(FLUID_COLS, 1201); assert.deepEqual([...FLUID_R], [284, 430, 856, 650]);
   for (const k of fixture.cases) {
     const t = liverEdgeTable(k.c, k.g);
-    for (const [u, y] of k.edge) assert.ok(Math.abs(t[u!]! - y) < 1e-3, `c ${k.c} g ${k.g} column ${u}: ${t[u!]} vs original ${y}`);
+    for (const [u, y] of k.edge) assert.ok(Math.abs(t[u!]! - y) < 1e-3, `c ${k.c} g ${k.g} column ${u}: ${t[u!]} vs recorded ${y}`);
     assert.ok(Math.abs(liverShrink(k.c, k.g) - k.scale) < 1e-9);
   }
   assert.ok(fixture.cols.length >= 5);
@@ -33,7 +33,7 @@ test('original parity: the liver table is original\'s own, at five or more colum
   assert.ok(Math.abs(lowerEdge([[300, 500], [320, 520], [340, 500]], new Float32Array(FLUID_COLS))[Math.round((320 - 284) * 1200 / 856)]! - 520) < 1, "the lowest y in the column");
 });
 
-test('the liver cut is original\'s smooth01(congestion / 0.5): none at 0, whole from 0.5, and above the liver\'s lower edge the pool\'s alpha is 0 while 10 units below it nothing changes', () => {
+test('the liver cut is smooth01(congestion / 0.5): none at 0, whole from 0.5, and above the liver\'s lower edge the pool\'s alpha is 0 while 10 units below it nothing changes', () => {
   assert.equal(liverCut(0), 0); assert.equal(liverCut(0.5), 1); assert.equal(liverCut(1), 1);
   const g = 0.8, table = liverEdgeTable(0, g), scale = liverShrink(0, g), col = Math.round((560 - FLUID_R[0]!) * (FLUID_COLS - 1) / FLUID_R[2]!), edge = table[col]!;
   assert.ok(edge > 0, 'there is liver at x = 560');
@@ -57,7 +57,7 @@ test('the cut eases: over a 0 to 0.6 ramp of the liver\'s own congestion (LiverF
   assert.equal(prev, 1, 'and arrives');
 });
 
-test('the pool\'s program carries original\'s liver frame map and the cut on the final alpha only; the vertex program writes the original position', () => {
+test('the pool\'s program carries the liver frame map and the cut on the final alpha only; the vertex program writes the position', () => {
   assert.match(HULL_FS, /\(w - vec2\(560\.0, 350\.0\)\) \/ uLiverScale \+ vec2\(560\.0, 350\.0\)/, 'the liver\'s frame, exactly as veins-gl.js fluidAt');
   assert.match(HULL_FS, /texelFetch\(uLiverEdge, ivec2\(l0, 0\), 0\)/);
   assert.match(HULL_FS, /gl_FragColor\.a \*= liverKeep\(vWPlane, /);

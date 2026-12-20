@@ -13,7 +13,7 @@ import { PINCH_K, PINCH_W } from './glsl-shared.ts';
 export const PV_START: string = firstPiece('PV_TRUNK') as string;
 /** One divided vein: [the shunt whose drawing opens the cut, the vein, the end it is cut at (0 its start, 1 its far end), the vessels the cut must clear (default: the shunt)]. */
 export type Divided = readonly [shunt: string, vein: string, end: 0 | 1, clear?: readonly string[]];
-/** Every divided vein (original LIGATED, and the coronary vein a Warren shunt ties: engine topology.js tiedOff). The coronary vein is cut at its far end, where it joins the portal trunk
+/** Every divided vein (LIGATED, and the coronary vein a Warren shunt ties: engine topology.js tiedOff). The coronary vein is cut at its far end, where it joins the portal trunk
  *  (the junction PVT_L, between the trunk's two pieces), and the cut clears the trunk there. */
 export const DIVIDED: readonly Divided[] = [
   ['S_DSR', 'SV_MID', 0],
@@ -31,7 +31,7 @@ export const cutEndOf = (shunt: string, vein: string): 0 | 1 => dividedOf(shunt,
 /** The tie's pinch (suture-marks.js PINCH_K, PINCH_W) and where the tie sits on a stump cut `cut` long on a vein `len` long (stumpCentre). */
 export { PINCH_K, PINCH_W };
 export const stumpCentre = (cut: number, len: number): number => Math.min(cut + 5, len * 0.6) + 4;
-const WALL = 1;   // (the original wallPx: the outline's width on each side of a vessel)
+const WALL = 1;   // (wallPx: the outline's width on each side of a vessel)
 
 type Pt = readonly [number, number];
 const distToLine = (cur: readonly Pt[], x: number, y: number): number => {
@@ -65,7 +65,7 @@ export interface Divide {
 const memo = new Map<string, Divide | null>();
 /** The cut a vein takes when its shunt is wholly drawn: as long as the vein is wide (2.2 widths and the outline), and at least the stretch where it still lies against what it is cut from (the
  *  shunt, or the
- *  entry's `clear` vessels: original: but never over 4.8 widths or 0.45 of the vein). Both lengths are measured from the cut end (`end`), so a vein cut at its far end reads its course backwards. */
+ *  entry's `clear` vessels: but never over 4.8 widths or 0.45 of the vein). Both lengths are measured from the cut end (`end`), so a vein cut at its far end reads its course backwards. */
 export function divideOf(shunt: string, vein: string): Divide | null {
   const key = `${shunt}/${vein}`;
   if (memo.has(key)) return memo.get(key)!;
@@ -92,7 +92,7 @@ export function divideOf(shunt: string, vein: string): Divide | null {
 export function stumpOf(shunt: string, vein: string, amount: number, keepWhole: boolean): [number, number, number, 0 | 1] {
   const d = divideOf(shunt, vein), end = cutEndOf(shunt, vein);
   if (!d || keepWhole || !(amount > 0.001)) return [0, 0, 0, end];
-  const k = amount * amount * (3 - 2 * amount);   // (the original easeInOut)
+  const k = amount * amount * (3 - 2 * amount);   // (easeInOut)
   return [k * d.cut, d.tie, k, end];
 }
 

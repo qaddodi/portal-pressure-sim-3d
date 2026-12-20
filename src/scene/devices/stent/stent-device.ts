@@ -23,7 +23,7 @@ import { clock } from '../../../clock/frame.ts';
 import { stentOpen } from '../../../engine/hales/portal/stent-ease.js';
 import { indexOf } from '../../../engine/vessel-data.ts';
 
-const INSET = 2 / UNITS_PER_SCENE;   // the original draws the stent from 2 figure units in to 2 from the end (stage-transitions.js stentMesh)
+const INSET = 2 / UNITS_PER_SCENE;   // the stent is drawn from 2 figure units in to 2 from the end (stage-transitions.js stentMesh)
 const FADE_MS = 420;
 /** What a frame spends building a stent's new shape (ms): the rest waits for the next frame (StentDevice.runJob). */
 const STENT_BUILD_MS = 3;
@@ -33,9 +33,9 @@ export const STENT_DEPTH_PUSH = 2.1;
 export const stentDepthPush = (R: number): number => STENT_DEPTH_PUSH * (R + 0.25 / UNITS_PER_SCENE);
 const WIRE_RADIAL = WIRE_SIDES, GRAFT_RADIAL = DEVICE_SIDES, GOLD_RADIAL = WIRE_SIDES;
 /** The device's own alpha for the graft: nearly clear (stent-mesh.js graftAlpha, 0.86 lit, a tenth of that in the shade; the tube is lit from every side, so the mean). */
-/** (The original graft is white where the light falls, 0.86, and a tenth of that in the shade; here, lit from every side, a milky sleeve over the lumen: the cover reads as a cover.) */
+/** (The graft is white where the light falls, 0.86, and a tenth of that in the shade; here, lit from every side, a milky sleeve over the lumen: the cover reads as a cover.) */
 const GRAFT_ALPHA = 0.4;
-/** The far wires of the weave, thinner and half seen (the original draws the back half at 0.5 and 0.12 of the front's strength), and the bright core along the near ones (the original glint). */
+/** The far wires of the weave, thinner and half seen (the back half is drawn at 0.5 and 0.12 of the front's strength), and the bright core along the near ones. */
 /** How much of its look a ghost stent keeps. */
 const GHOST_SHARE = 0.3;
 /** The band and tab, faded with the rest (owner, 21 Nov 2026: option 4, "a bit faded"). */

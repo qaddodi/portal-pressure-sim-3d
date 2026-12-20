@@ -237,7 +237,7 @@ export function initTopbarMotion() {
   }
 
   // A clone of the removed button stays where it was and fades out, so it does not vanish in one frame.
-  // It lives in the same parent (the look is keyed by parent and by id: the clone sits after the original,
+  // It lives in the same parent (the look is keyed by parent and by id: the clone sits after the element it copies,
   // so lookups still find that first), so while the parent glides to its new place the clone glides back:
   // the two cancel and it holds still. With plate set it is only the empty pill (a shrinking pill's old,
   // wider background fading behind it).

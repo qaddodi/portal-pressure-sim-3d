@@ -1,5 +1,5 @@
 // Every bleed leaves the vein that is bleeding, and the blood in the stomach is a volume (Mohammad, 26 Nov, Play the case, stop 2, the gastric varix bleed: "the fundal varices are not bleeding from the actual vessel, also the
-// stomach is too full of blood"). Causes: (1) the tear was the original point, but placement moves every vessel, so loops crest 10 below it, and the stream rode on the front wall while the vein lies
+// stomach is too full of blood"). Causes: (1) the tear was the figure point, but placement moves every vessel, so loops crest 10 below it, and the stream rode on the front wall while the vein lies
 // 0.2 deep inside it (the 14 degree view turns that gap into a sideways shift); (2) the pool's fill was the square root of the blood's share of the stomach, doubling a small bleed. The rules are general, so they are judged for every site.
 (globalThis as { location?: unknown }).location = { search: '', pathname: '/', hostname: 'localhost' };
 import { test } from 'node:test';
@@ -32,10 +32,10 @@ test('nearestOnCourse: the nearest point of a course is on it, between its point
   assert.deepEqual([e.x, e.y, e.z], [10, 10, 3], 'past an end it is the end');
 });
 
-test('every site\'s tear is on its own varix vessel as the 3D figure draws it, whatever the original point was', () => {
+test('every site\'s tear is on its own varix vessel as the 3D figure draws it, whatever the figure point was', () => {
   for (const site of SITES) {
     const c = courseOf(site), [x, y] = tearOf(site);
-    // (the gastric loops stand 10 units below the original tear: it was far off the vein, which the figure showed as a stream floating between the loops)
+    // (the gastric loops stand 10 units below the figure tear: it was far off the vein, which the figure showed as a stream floating between the loops)
     const slide = Math.abs(inwardTo(farOn(c, x, y).x, y, STREAM_MARGIN) - farOn(c, x, y).x);
     const reach = c.r * 300 + slide + 1;
     assert.ok(farFrom(c, x, y) <= reach, `${site}: the tear is ${farFrom(c, x, y).toFixed(1)} from the vein, wants at most ${reach.toFixed(1)}`);
@@ -89,7 +89,7 @@ test('the pool grows in step with the blood lost: a share of what the stomach ho
   assert.equal(poolFill(9 * STOMACH_BLOOD_ML), 1, 'never over the lumen');
   for (const ml of [200, 400, 600, 900, 1200]) {
     assert.ok(Math.abs(poolFill(ml) - ml / STOMACH_BLOOD_ML) < 1e-9, `${ml} mL fills ${ml / STOMACH_BLOOD_ML} of the stomach`);
-    assert.ok(poolFill(ml) < Math.sqrt(ml / STOMACH_BLOOD_ML) - 0.05, `${ml} mL fills less than the original root rule`);
+    assert.ok(poolFill(ml) < Math.sqrt(ml / STOMACH_BLOOD_ML) - 0.05, `${ml} mL fills less than the root rule`);
   }
   let last = 0;
   for (let ml = 0; ml <= 1600; ml += 50) { const f = poolFill(ml); assert.ok(f >= last, 'only more blood, more pool'); last = f; }

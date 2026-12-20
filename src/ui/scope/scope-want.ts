@@ -1,4 +1,4 @@
-// Which slide of which deck wants the scope ring on the varices: the one rule (scope-lens-rule.js scopeLensFor, copied), asked of the slide on show, in every deck. A slide ported from the original
+// Which slide of which deck wants the scope ring on the varices: the one rule (scope-lens-rule.js scopeLensFor, copied), asked of the slide on show, in every deck. A slide that was copied
 // is asked as a copied slide (its own `cam`, `labels`, `calipers`, `mark`, `scopeLens`, `tool`, `visual`, `table`, `lapse`, `ramp`, `days`); a slide written for 3D is asked as the same fields it has
 // (its shot's name, its scene's labels, its table, its tool). The case card before a slide and a title or check stop name no varices, so they have no ring. Pure `wantOf`; `linkScopeWant` keeps the store.
 import { create } from 'zustand';
@@ -13,7 +13,7 @@ const NONE: ScopeWant = { key: '', want: false, grows: false, auto: false };
 
 /** Every slide that has the ring opens its lens by itself (owner, 3 Dec 2026: "on slides where endoscopy is possible ... make it appear automatically"; the EVL slides already did, 22 Nov). */
 
-/** The fields the original rule reads, from a slide that was not ported from the original. */
+/** The fields the rule reads, from a slide that was not copied. */
 export function ruleFieldsOf(slide: Slide): Record<string, unknown> {
   return { visual: slide.visual, table: slide.table, tool: slide.tool, cam: slide.shot, labels: slide.scene?.labels ?? [], lapse: slide.lapse };
 }

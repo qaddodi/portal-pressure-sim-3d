@@ -1,5 +1,5 @@
 @layer components {
-/* The tap-anything card (original: app-03-layouts.css .action-card .ac-*). The look's tokens only; always in the page and faded in and out; per-frame moves are transform and opacity.
+/* The tap-anything card (app-03-layouts.css .action-card .ac-*). The look's tokens only; always in the page and faded in and out; per-frame moves are transform and opacity.
    Text never shrinks to fit, nothing scrolls inside it, and a number's room is kept so the card does not move as it changes. */
 .ac-card { position: absolute; z-index: 3; pointer-events: auto; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
   font: 400 var(--t-lab) / 1.35 var(--ui); color: var(--text); border: 1px solid transparent; border-radius: var(--r-card);
@@ -94,8 +94,8 @@
 .ac-c .ctl-top { display: flex; align-items: center; gap: 6px; height: 16px; min-width: 0; font-size: var(--t-lab); color: var(--text-2); white-space: nowrap; }
 .ac-c .ctl-val { margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums; }
 .ac-ic { width: 16px; height: 16px; flex: none; color: var(--text-2); }
-/* the sliders are the original's own `.range-wrap` (app-02-controls.css: the wrapper draws the track and fill from --p, the input keeps a clear track and the dot; app-03-layouts.css: the ticks) */
-.ac-card [data-key]::after { display: none; }   /* (the original hides the number-key mark under .action-card; this card is .ac-card, so the global `[data-key]::after` printed the id, "o:liver") */
+/* the sliders are its own `.range-wrap` (app-02-controls.css: the wrapper draws the track and fill from --p, the input keeps a clear track and the dot; app-03-layouts.css: the ticks) */
+.ac-card [data-key]::after { display: none; }   /* (`.action-card` hides the number-key mark under .action-card; this card is .ac-card, so the global `[data-key]::after` printed the id, "o:liver") */
 .ac-meter { position: relative; height: 6px; margin: 5px 0; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); }
 .ac-meter-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--text); transform-origin: 0 50%; }
 .ac-toggle { padding: 0; border: 0; background: none; text-align: left; } .ac-toggle .ctl-top { height: var(--hit); }
@@ -123,7 +123,7 @@
 /* Reduce Motion: the card does not slide, it fades (its parts' opacity keeps its time; the box stays visible for the fade out) */
 @media (prefers-reduced-motion: reduce) { .ac-card { transform: none; transition: visibility var(--d-small) linear; } @keyframes ac-in { from { opacity: 0; } } @keyframes ac-in-up { from { opacity: 0; } } }
 
-/* the Details face (original: the inspector's selection panel): a head with Back, the direction word, the readings in a grid, the actions, the vessel's line, About */
+/* the Details face (the inspector's selection panel): a head with Back, the direction word, the readings in a grid, the actions, the vessel's line, About */
 .ac-name-btn { display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: transparent; text-align: left; font: inherit; }
 .ac-name-btn .ac-chev { width: var(--ic-s); height: var(--ic-s); color: var(--text-3); flex: none; }
 @media (hover: hover) { .ac-name-btn:hover .ac-chev { color: var(--text); } }
@@ -146,7 +146,7 @@
 .ac-state-row :is(.st-word.rev, .st-word.bad) { color: var(--danger-ink); }
 .ac-state-row .st-word.warn { color: var(--caution-ink); }
 /* (a short screen, an iPhone on its side: app-03-layouts.css .ad-scroll: the head stays, and what is under it scrolls up and down, never sideways, only when it is taller than the card's room
-   (the original grows the card with its words as far as the room allows and scrolls past that, so no row is ever cut off), the scrollbar hidden, a touch panning vertically only) */
+   (it grows the card with its words as far as the room allows and scrolls past that, so no row is ever cut off), the scrollbar hidden, a touch panning vertically only) */
 .ac-details { min-height: 0; flex: 0 1 auto; overflow: hidden; }
 .ad-scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--text-3) transparent; touch-action: pan-y; }
 .ad-scroll > :first-child { margin-top: 0; }

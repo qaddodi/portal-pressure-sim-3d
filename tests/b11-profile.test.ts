@@ -22,7 +22,7 @@ const pal = paletteOf('light');
 const input = (over = {}) => ({ P: pressures(), metrics, healthy, ...over });
 const words = (f: { shapes: readonly { k: string }[] }) => (f.shapes.filter((s) => s.k === 'text') as TextShape[]);
 
-test('the path is the original\'s: eight stations gut to heart, the liver span, the HVPG and PPG brackets', () => {
+test('the path is: eight stations gut to heart, the liver span, the HVPG and PPG brackets', () => {
   const p = PATHS[0]!;
   assert.deepEqual(p.nodes, ['INT', 'CONF', 'RPV', 'SIN_R', 'CV_R', 'RHV', 'IVCS', 'RA']);
   assert.deepEqual(p.liver, ['RPV', 'CV_R']);
@@ -42,7 +42,7 @@ test('a roomy plot names the stations, writes each value, the LIVER band and bot
   for (const v of ['19.0', '15.0', '3.0']) assert.ok(w.includes(v), `${v} printed`);
 });
 
-test('narrow names turn 30° and end under their points (original stagger); the axis follows the highest of now, healthy and the compared moment', () => {
+test('narrow names turn 30° and end under their points (stagger); the axis follows the highest of now, healthy and the compared moment', () => {
   const o = profileFrame(input(), { w: 460, h: 300, pal }, newLock());
   const turned = words(o.frame).filter((t) => t.rot === -30);
   assert.equal(turned.length, 8, 'every station name is turned');
@@ -59,7 +59,7 @@ test('hiding the HVPG leaves its bracket and pill out; the PPG keeps its row', (
   assert.ok(!w.includes('HVPG ') && w.includes('PPG '));
 });
 
-test('a plot too short for its pills becomes the band under the names, and a shorter one the strip of five stations (original: never a label over the line)', () => {
+test('a plot too short for its pills becomes the band under the names, and a shorter one the strip of five stations (never a label over the line)', () => {
   const lock = newLock();
   const band = profileFrame(input(), { w: 520, h: 190, pal }, lock);
   assert.ok(band.form === 'band' || band.form === 'strip', band.form);

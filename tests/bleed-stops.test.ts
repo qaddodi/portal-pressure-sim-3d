@@ -118,7 +118,7 @@ test('the gastric course glues the varix the day it bleeds, and the days list sa
 test('the glue look plays a real procedure of the figure on the anatomy, and a look to watch opens no Tests card', () => {
   assert.equal(GLUE_LOOK.pane?.watch, 'eusglue');
   assert.ok(PROCEDURE_PLAYS.has('eusglue'), 'the scene plays it');
-  assert.ok(specOf('eusglue'), 'and the original choreography has it');
+  assert.ok(specOf('eusglue'), 'and the choreography has it');
   assert.ok(VIEWS.some((v) => v.id === GLUE_LOOK.tool), 'it is a view\'s look (the body, where the scope and the varix are drawn), not a card that would fold the stop');
   assert.equal(lookSide(GLUE_LOOK.tool), 'Anatomy');
 });

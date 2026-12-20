@@ -39,7 +39,7 @@ Update 27 Nov 2026 (owner, on the Sites and causes table, iPhone: "even on iPhon
 No head is ever upright: there is no such mode, and the old `th-up` rules are gone. **The group band** ("Pressures" over the pressure columns, "Ascites" over SAAG and protein) is over the heads in every one of these ways, wherever a group names two or more columns (it was drawn only for the staggered heads, which is why the arrows-only rows, with their narrow columns, lost it on a laptop-width table and kept it on a phone). Heads keep the 12 px floor.
 Tests: `tests/table-heads-rule.test.ts` (every deck's tables), `tests/sites-tidy-36b7deac.test.ts`, `tests/table-upright-heads.test.ts`, `tests/table-columns-fit.test.ts`.
 
-**Anatomy cut-over (25 Nov 2026):** approved on the old flat figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+**Anatomy cut-over (25 Nov 2026):** the app draws the approved placement (docs/approved/anatomy-placement.md).
 
 **1 Dec 2026, 5:52 PM (his ruling on card fonts, docs/approved/type.md):** inside a card (a slide's data card) the table's names are Inter 600, not the serif: "You can't use AI fonts. Just use the unified font that we chose." Everything else on this sheet holds.
 

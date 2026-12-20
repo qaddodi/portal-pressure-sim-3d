@@ -1,4 +1,4 @@
-// Labels fade, never slide (look-and-feel section 7; the original rule of 16 Nov). A label that is wanted somewhere else, or with other words, does not blink out and in: the old picture stays where
+// Labels fade, never slide (look-and-feel section 7; the rule of 16 Nov). A label that is wanted somewhere else, or with other words, does not blink out and in: the old picture stays where
 // it stood and fades out while the new one fades in where it stands now, over FADE.moveMs, the weights smootherstep(u) and 1 - smootherstep(u) (label-gl.js moveFade; Mohammad, 20 Nov audit 4.5:
 // "a moved label blinks out and in": 120 ms out then 180 ms in, one after the other, with nothing shown between).
 // A move that leaves the old and the new box overlapping, with the same words and the same spot on its vessel, is taken at once only while it stays within FADE.smallPx of where the picture last stood

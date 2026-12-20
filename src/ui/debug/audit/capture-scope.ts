@@ -1,4 +1,4 @@
-/** Preserve catalog order, including the original folder numbers, even for one picked slide. */
+/** Preserve catalog order, including the folder numbers, even for one picked slide. */
 export function requestedTalks(order: readonly string[], filter: {
   only?: string;
   decks?: ReadonlySet<string> | null;

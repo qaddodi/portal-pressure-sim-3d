@@ -110,9 +110,9 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   const appDevice = useUi((s) => s.device);
   const look = env?.look ?? appLook, device = env?.device ?? appDevice;
   const vp = useUi((s) => s.vp);
-  const [tool, setTool] = useState(false);   // the chart stands in the Tests card (the original `.instrument-workspace`): its words are the original's tool-card size
-  const [panel, setPanel] = useState(false);   // the chart stands in a full-screen panel (the original `.pz-panel`): its words are the panel's caption size
-  const [slide, setSlide] = useState(false);   // the chart stands on a slide card (the original `.pz`): its words are the screen's data size on a Mac or an iPad (slideType, I-15)
+  const [tool, setTool] = useState(false);   // the chart stands in the Tests card (`.instrument-workspace`): its words are the tool-card size
+  const [panel, setPanel] = useState(false);   // the chart stands in a full-screen panel (`.pz-panel`): its words are the panel's caption size
+  const [slide, setSlide] = useState(false);   // the chart stands on a slide card (`.pz`): its words are the screen's data size on a Mac or an iPad (slideType, I-15)
   const type = useMemo(() => (panel && !env?.device ? panelType(vp.w, vp.h, chartType(device)) : tool && !env?.device ? toolType(vp.w, vp.h)
     : slide && !env?.device ? slideType(vp.w, vp.h, device) : chartType(device)), [device, panel, tool, slide, vp.w, vp.h, env?.device]);
   const first = useRef(true);

@@ -85,7 +85,7 @@ test('at every angulation the scope stays inside the placed stomach: the shaft, 
     axis.push(ps.end);
     for (const q of axis) {
       const [x, y] = onFigure(q), c = clearance(x, y), z = scopeZ(x, y);
-      if (c < worst) { worst = c; at = `retro ${r}, at the original (${q[0].toFixed(0)}, ${q[1].toFixed(0)})`; }
+      if (c < worst) { worst = c; at = `retro ${r}, at the (${q[0].toFixed(0)}, ${q[1].toFixed(0)})`; }
       assert.ok(z >= zmin && z <= zmax, `depth between the stomach's faces (${z.toFixed(3)})`);
     }
   }

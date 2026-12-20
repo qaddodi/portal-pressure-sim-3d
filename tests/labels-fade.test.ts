@@ -33,7 +33,7 @@ test('a label wanted at another spot crosses over: the old picture fades out whe
   assert.ok(crossing[0].mix < 0.05 && crossing[crossing.length - 1].mix > 0.9, 'the new picture takes over by easeMove');
   assert.ok(crossing.every((s, i) => i === 0 || s.mix >= crossing[i - 1].mix), 'monotonic');
   const ms = crossing.length * 16;
-  assert.ok(Math.abs(ms - FADE.moveMs) <= 32, `the crossing takes ${ms} ms, the original D_SMALL ${FADE.moveMs}`);
+  assert.ok(Math.abs(ms - FADE.moveMs) <= 32, `the crossing takes ${ms} ms, D_SMALL ${FADE.moveMs}`);
   assert.equal(trail[trail.length - 1].from, null);
   assert.equal(trail[trail.length - 1].mix, 1);
 });
@@ -82,7 +82,7 @@ test('new words (a unit, a change badge, a shorter name) cross over in place, an
   assert.equal(f.frame.get('a')!.from, null);
 });
 
-test('fades take the times of the original: out 240 ms (D_SMALL), in 180 ms', () => {
+test('fades take their times: out 240 ms (D_SMALL), in 180 ms', () => {
   const f = new LabelFader();
   let t = 0;
   while (f.step(10, want(P(0)), false) || (f.frame.get('a')?.alpha ?? 0) < 1) { t += 10; if (t > 2000) break; }

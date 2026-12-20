@@ -1,4 +1,4 @@
-// Two readings over time on one chart (the original: flow-time.js, the presenter's flow-time tool): the portal pressure and flow around a meal, or two of a slide's readings over the days of its
+// Two readings over time on one chart (flow-time.js, the presenter's flow-time tool): the portal pressure and flow around a meal, or two of a slide's readings over the days of its
 // time-lapse. Two y-axes (the lower line on the left, the upper on the right), each fitted tight to its own line. Pure: the series, the scales, the geometry and where the first values stand.
 import { READING_COLOUR as RC } from '../plot/reading-colours.generated.js';
 import { decOf, pairScales, yOf, niceStep, type Scale, type ScaleOpt } from '../plot/scales.ts';

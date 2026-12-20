@@ -1,4 +1,4 @@
-// The page's keys, one handler: decideKey (keymap.ts, the original's rules) says what a press means; this carries it out. Esc closes one thing at a time:
+// The page's keys, one handler: decideKey (keymap.ts) says what a press means; this carries it out. Esc closes one thing at a time:
 // a dialog, then the open sheet, then the talk. An open dialog's Esc never reaches here: the dialog shell takes it first (surface/dialog-stack.ts), and the dialog step below
 // goes through the same shell, so there is one way a dialog is cancelled.
 import { focusByKeyboard, wireTabNav } from './tab-nav.ts';
@@ -58,7 +58,7 @@ export function carryOut(a: KeyAction): void {
       break;
     }
     case 'settle': settle(); sh.say(SETTLED); break;
-    case 'help': openGuide(talkOn() ? 'present' : null); break;   // (the original: ? in a talk opens the guide at While presenting)
+    case 'help': openGuide(talkOn() ? 'present' : null); break;   // (? in a talk opens the guide at While presenting)
     case 'tests': runFeature('tests', 'Tests'); break;
     case 'treat': runFeature('treat', 'Treat'); break;
     case 'compare': runFeature('compare', 'Compare'); break;

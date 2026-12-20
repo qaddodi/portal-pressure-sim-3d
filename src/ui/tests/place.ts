@@ -1,4 +1,4 @@
-// Where the Tests card stands, as the original dock places it (dock.js): on a wide screen (Mac, an iPad held sideways) a tall card on the right with one fixed width
+// Where the Tests card stands, as dock.js places it: on a wide screen (Mac, an iPad held sideways) a tall card on the right with one fixed width
 // (sideFixed: 30 % of the screen between 500 and 600 px); on a phone or an upright iPad a sheet over the bottom of the figure. The card is sized to its content up to the room
 // it has; a pane that does not fit the room the card has scrolls (owner, 20 Nov 2026, for a phone's Half). Pure numbers: the scene frames the figure in what is left.
 import type { DeviceClass, Rect, Viewport } from '../layout/device.ts';
@@ -22,7 +22,7 @@ export const sidewaysWidth = (W: number, widthPx: number | null): number => clam
 export const SIDE_MAX_H = 760;
 /** A phone held sideways keeps its toolbar in a rail at the right edge (--rail-w, app-11-deck-visuals.css:617) and its cards 8 px (--gap) clear of it. */
 export const RAIL_W = 54, SIDEWAYS_GAP = 8;
-// The sheet's stops are every phone panel's (menu unification, stage 3: surface/sheet-stops.ts, the one function): Half a share of the screen (the original 520 px at most, held under
+// The sheet's stops are every phone panel's (menu unification, stage 3: surface/sheet-stops.ts, the one function): Half a share of the screen (520 px at most, held under
 // HALF_SHARE of it; an upright tablet 45 %) grown to hold the open pane's least, never within FULL_CLEAR of Full; Full the room (a tablet 62 % of the screen); Peek the head row,
 // tabs and grab bar (owner, 20 Nov). They were this file's own until 27 Nov and are the same to the pixel (tests/sheet-detents.test.ts, tests/fixtures/tests-sheet-stops.json).
 export { HALF_PX as TESTS_HALF_PX, PEEK_H, HALF_SHARE, FULL_CLEAR, halfCap, WANT_CLEAR, wantCap } from '../surface/sheet-stops.ts';

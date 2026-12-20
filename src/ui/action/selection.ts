@@ -1,5 +1,5 @@
 // What is selected on the figure: a vessel, an organ, a lobule part. The tap-anything card shows for it. A vessel the scene picks (a tap on the figure) selects itself; a
-// card, a Changes row, the search or Treat selects by this module, and a vessel is lit in the scene while it is the selection. One selection at a time, as in the original app.
+// card, a Changes row, the search or Treat selects by this module, and a vessel is lit in the scene while it is the selection. One selection at a time.
 import { create } from 'zustand';
 import { useTests } from '../tests/store.ts';
 
@@ -17,7 +17,7 @@ export function bindScene(light: (id: string | null) => void): void { lightVesse
 
 const same = (a: Sel | null, b: Sel | null) => a === b || (!!a && !!b && JSON.stringify(a) === JSON.stringify(b));
 
-/** Ascites has one home, the Tests card's Ascites pane (the original main.js select): selecting the abdomen (Treat's Paracentesis, the search's "Ascites", the fluid's station) opens
+/** Ascites has one home, the Tests card's Ascites pane: selecting the abdomen (Treat's Paracentesis, the search's "Ascites", the fluid's station) opens
  *  it instead of a card that would sit over the vessels, and nothing stays selected. */
 const isAbdomen = (sel: Sel | null): boolean => !!sel && ((sel.type === 'organ' && sel.id === 'abdomen') || (sel.type === 'node' && sel.id === 'EPI'));
 

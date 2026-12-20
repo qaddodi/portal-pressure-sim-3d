@@ -1,7 +1,7 @@
 // The running stitch at a surgical shunt's sewn end (stage-transitions.js anastomoses, suture-marks.js seamTable / seamDashes), lifted whole: the seam is the CURVE where the host vein's wall
-// crosses the shunt, found on the original courses at 21 places across the shunt (walking in from its end until the shunt is out of the host), smoothed, and drawn as dashes along it (a halo, then the
+// crosses the shunt, found on the courses at 21 places across the shunt (walking in from its end until the shunt is out of the host), smoothed, and drawn as dashes along it (a halo, then the
 // thread). The slanted curve is what makes it read as a join that follows the wall, not a ring. Here the curve is a quartic in the place across the shunt (a from -1 to 1, the side of the tube
-// the shader's `across` is on), which the 21 smoothed samples fit to the pixel, and the dashes keep the original count and length along it. A shunt whose end lies in no host keeps three ticks.
+// the shader's `across` is on), which the 21 smoothed samples fit to the pixel, and the dashes keep the count and length along it. A shunt whose end lies in no host keeps three ticks.
 // THE 3D COURSE (23 Nov, Mohammad: the Warren shunt's stitch ran along the limb, 23.8 units along a tube 12.6 wide): with smooth joins on, the seam is found on the course the tube is drawn on (shape.ts at rest), in 3D, against the host's 3D axis, so
 // the shader's own distance (`sl = Lw - aF`, along the 3D course) and the curve agree; the old hook into the host is no longer measured. With them off it is the art's own paths.
 // Pure: figure units, in from the start and from the end of the vessel.
@@ -16,7 +16,7 @@ import { coursesOf, REST } from './shape.ts';
 /** The surgical shunts that are sewn (the Warren, the portocaval, the mesocaval and the Meso-Rex). */
 export const SEWN_IDS: readonly string[] = ['S_DSR', 'S_PC', 'S_MC', 'REX'];
 type Pt = readonly [number, number];
-/** A point of a path in figure units (the figure's y runs down; the original paths have z = 0). */
+/** A point of a path in figure units (the figure's y runs down; the paths have z = 0). */
 type P3 = readonly [number, number, number];
 const WALL = 1, STEP = 0.75, TICKS = 10, NS = 21;
 
@@ -34,7 +34,7 @@ const distToLine = (cur: readonly P3[], x: number, y: number, z: number): number
   return m;
 };
 const lengthOf = (c: readonly P3[]): number => { let s = 0; for (let i = 1; i < c.length; i++) s += Math.hypot(c[i]![0] - c[i - 1]![0], c[i]![1] - c[i - 1]![1], c[i]![2] - c[i - 1]![2]); return s; };
-/** The point and the unit tangent at arc length d from the start of a polyline (the original frameAt, in 3D). */
+/** The point and the unit tangent at arc length d from the start of a polyline. */
 function frameAt(cur: readonly P3[], d: number): { x: number; y: number; z: number; tx: number; ty: number } {
   let s = 0;
   for (let i = 1; i < cur.length; i++) {
@@ -59,10 +59,10 @@ function pathOf(id: string): readonly P3[] | undefined {
   return p?.map((q): P3 => [q[0], q[1], 0]);
 }
 
-/** The veins a shunt can be sewn into: a vein, a collateral or a liver vessel that is not an artery (the original hostable). */
+/** The veins a shunt can be sewn into: a vein, a collateral or a liver vessel that is not an artery. */
 const hosts = (id: string) => NETWORK.filter((v) => !v.feeder && v.id !== id && v.tone !== 'artery' && (v.kind === 'vein' || v.kind === 'collateral' || v.kind === 'liver') && EDGE_PATH_PLANE[v.id]);
 
-/** the original seamTable: where the host's wall meets the shunt, for 21 places across it, as the distance in from its end; null when the end is not inside a host. */
+/** the seamTable: where the host's wall meets the shunt, for 21 places across it, as the distance in from its end; null when the end is not inside a host. */
 function seamTable(pt: (sl: number, a: number) => P3, du: (x: number, y: number, z: number) => number, maxSl: number): Float64Array | null {
   const tab = new Float64Array(NS);
   for (let i = 0; i < NS; i++) {
@@ -96,7 +96,7 @@ function liftedAbove(c: [number, number, number, number, number], floor: number)
   for (let i = 0; i <= 40; i++) { const a = -1 + i / 20; m = Math.min(m, c[0] + a * (c[1] + a * (c[2] + a * (c[3] + a * c[4])))); }
   return m >= floor ? c : [c[0] + (floor - m), c[1], c[2], c[3], c[4]];
 }
-/** the original seamDashes: the seam as one running stitch, `dash` long with `gap` between, the first and last half a gap in from the shunt's sides: how many, and one's share of the seam's length. */
+/** the seamDashes: the seam as one running stitch, `dash` long with `gap` between, the first and last half a gap in from the shunt's sides: how many, and one's share of the seam's length. */
 function dashPlan(pt: (sl: number, a: number) => P3, tab: Float64Array, dash: number, gap: number): { n: number; dash: number; per: number } {
   const at = (a: number): number => { const f = (Math.max(-1, Math.min(1, a)) + 1) / 2 * (NS - 1), i = Math.min(NS - 2, Math.floor(f)); return tab[i]! + (tab[i + 1]! - tab[i]!) * (f - i); };
   let total = 0, prev: P3 | null = null;
@@ -117,7 +117,7 @@ export function seamCurvesOf(id: string): readonly [SeamCurve | null, SeamCurve 
     const L = lengthOf(path), cand = hosts(id), R0 = own.radius * UNITS_PER_SCENE;
     const end = (atEnd: boolean): SeamCurve => {
       const e = sewn ? sewn[atEnd ? 1 : 0] : null;
-      // (the drawn radius at distance d from this end: narrowed inside a host and flared at the far end, plus the original wall; the original rAt)
+      // (the drawn radius at distance d from this end: narrowed inside a host and flared at the far end, plus the wall; the rAt)
       const rAt = (d: number): number => {
         const sl = atEnd ? L - d : d, s = sl / UNITS_PER_SCENE;
         const k = !e ? 1 : (e.inside && !e.sink ? (sideEndScale(s, e.hostR) as number) : 1) * (e.flare ? (flareScale(s, e.hostR) as number) : 1);
@@ -132,7 +132,7 @@ export function seamCurvesOf(id: string): readonly [SeamCurve | null, SeamCurve 
         const hr = h.radius * UNITS_PER_SCENE + WALL, u = hr - distToLine(hp, p0.x, p0.y, p0.z);
         if (u > bu) { bu = u; host = { path: hp, r: hr }; }
       }
-      const ticks: SeamCurve = { c: [Math.min(TICKS, L * 0.1), 0, 0, 0, 0], n: 0, dash: 1, per: 1 };   // (the original three ticks, 10 units in)
+      const ticks: SeamCurve = { c: [Math.min(TICKS, L * 0.1), 0, 0, 0, 0], n: 0, dash: 1, per: 1 };   //
       if (!host) return ticks;
       const hp = host.path, hr = host.r, tab = seamTable(pt, (x, y, z) => hr - distToLine(hp, x, y, z), Math.min(60, 0.45 * L));
       if (!tab) return ticks;

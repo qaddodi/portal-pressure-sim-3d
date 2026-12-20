@@ -1,4 +1,4 @@
-// The sinusoid's captions as the original writes them (sinusoid-view.js caption / pageRun, label-captions.js leadMarks), so the lifted stylesheets (styles/app-03-layouts.css `.sv-region`,
+// The sinusoid's captions (sinusoid-view.js caption / pageRun, label-captions.js leadMarks), so the lifted stylesheets (styles/app-03-layouts.css `.sv-region`,
 // `.sv-region-<key>`, `.sv-end`; app-01-chrome.css `.leader-dot`) set their type, case, colour and halo and nothing here repeats a number of theirs:
 //   a caption is <div class="sv-region sv-region-<key>" data-target="sinusoid:…"> <span>NAME</span> <span class="v"><b>figure</b> unit</span> … </div>
 //   the ends (the portal venule, the central vein) are written exactly as the Sinusoid's own, with `sv-end` added: 'sv-region sv-region-sin sv-end'.
@@ -8,9 +8,9 @@
 import { LEAD_LOOK } from './lead-look.ts';
 import type { NameKey } from './names.ts';
 
-/** The class a caption wears (original: caption(key, cls) with the ends' `'sv-region sv-region-sin sv-end'`, every other `sv-region sv-region-<key>`). */
+/** The class a caption wears (caption(key, cls) with the ends' `'sv-region sv-region-sin sv-end'`, every other `sv-region sv-region-<key>`). */
 export const regionClass = (key: NameKey): string => (key === 'in' || key === 'out' ? 'sv-region sv-region-sin sv-end' : `sv-region sv-region-${key}`);
-/** The names that are in sentence case (the readings' names): the original stylesheet rule, listed here only for the tests that hold the layer to it. */
+/** The names that are in sentence case (the readings' names): the stylesheet rule, listed here only for the tests that hold the layer to it. */
 export const SENTENCE_KEYS: readonly NameKey[] = ['in', 'out', 'sin', 'fen', 'lymph', 'inlet'];
 /** The accessory names (cells, bands, protein): they rank under the pressures on screen (app-03-layouts.css) and on paper (`data-rank`, names-dom.ts QUIET_PT). */
 export const QUIET_KEYS: readonly NameKey[] = ['hsc', 'hep', 'kup', 'bc', 'disse', 'alb'];

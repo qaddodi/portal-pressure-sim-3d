@@ -1,4 +1,4 @@
-// A value that changes under a fade (the original's swapFade): the old fades out on the exit curve, the new is put in, and it fades in. The one way a rating word (and the colour that goes
+// A value that changes under a fade: the old fades out on the exit curve, the new is put in, and it fades in. The one way a rating word (and the colour that goes
 // with it) changes on a card: the Readouts' rows and the data card's tiles both read it, so a word never changes, or turns colour, in one frame (HUMANIZED-DESIGN s2; UI critique 5 Dec, item 3).
 // `instant` puts the new value in at once (a band the model has not yet faded to, a row being built). Opacity only, on the compositor.
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';

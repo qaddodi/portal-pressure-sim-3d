@@ -11,7 +11,7 @@ import { budgetTable } from './budgets.ts';
 const net = buildLobule();
 const SIZES: [string, number, number][] = [['iPhone 393', 393, 852], ['iPhone 375', 375, 667], ['iPhone Plus 430', 430, 932], ['iPad portrait', 820, 1180], ['iPad landscape', 1180, 820], ['Mac', 1440, 900]];
 const FILLS = [0.46, 0.4, 0.3];   // the hexagon's corner-to-centre as a share of the shorter side's width: zoomed out to full width, and wider views
-const LEAD_MAX = budgetTable(import.meta.url, 'LEAD_MAX');   // px from the dot to the box: the central vein and sinusoids stand close; the tract names reach as far as the original (LOBULE_REACH 140)
+const LEAD_MAX = budgetTable(import.meta.url, 'LEAD_MAX');   // px from the dot to the box: the central vein and sinusoids stand close; the tract names reach as far (LOBULE_REACH 140)
 
 test('every name stands within a short leader of its dot, at every size, zoom, layer and slide request', () => {
   for (const [nm, w, h] of SIZES) for (const fill of FILLS) for (const lymph of [false, true]) for (const must of [undefined, new Set(['sin']), new Set(['cv', 'triad'])]) {

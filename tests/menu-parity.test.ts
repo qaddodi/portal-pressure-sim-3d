@@ -1,4 +1,4 @@
-// The menu's parity with the original: the patient preview's curve and chips, the tab swipe's rule, the sheet's ride, the popover's placement, the pushed page's swipe back.
+// The menu's parity: the patient preview's curve and chips, the tab swipe's rule, the sheet's ride, the popover's placement, the pushed page's swipe back.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -8,9 +8,9 @@ import { chipsOf, shownOf, type Snap } from '../src/ui/menu/umenu-logic.ts';
 import { profileScene, steepest, PROF_H } from '../src/ui/menu/profile-frame.ts';
 import { glide, follow } from '../src/ui/menu/motion.ts';
 import { settleMs } from '../src/ui/surface/page-push.ts';
-// @ts-ignore plain JS copied from the original
+// @ts-ignore plain JS copied in
 import { SNAPSHOTS, PATH } from '../src/ui/menu/snapshots.js';
-// @ts-ignore plain JS copied from the original
+// @ts-ignore plain JS copied in
 import { pageGo, PAGE_FAR, PAGE_MIN } from '../src/ui/menu/swipe.js';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 import { ctxOf, judge } from './charts-helpers.ts';
@@ -44,7 +44,7 @@ test('the chips: HVPG amber past 5, red from 10; PPG amber past 5 (his pick 4 De
   assert.equal(shownOf(4.96), 5);
 });
 
-test('the chips of the real patients read as the original snapshots do', () => {
+test('the chips of the real patients read as the snapshots do', () => {
   const csph = chipsOf(SNAP.csph!);
   assert.deepEqual(csph.map((c) => [c.word, c.value, c.cls]), [['HVPG ', '11.6', 'hp-chip high'], ['PPG ', '13.5', 'hp-chip high'], ['PV ', '17.7', 'hp-chip']]);
   assert.equal(chipsOf(SNAP.healthy!)[0]!.cls, 'hp-chip ok');
@@ -80,7 +80,7 @@ test('the preview words and the curve are the menu\'s patient preview', () => {
 });
 
 
-test('paging between tabs: a third of the width or a quick flick goes on, a flick back springs back (original pageGo)', () => {
+test('paging between tabs: a third of the width or a quick flick goes on, a flick back springs back', () => {
   assert.equal(pageGo(-(PAGE_FAR * 300 + 1), 600, 300, 0), true);
   assert.equal(pageGo(-50, 900, 300, 0), false, 'a short slow drag comes back');
   assert.equal(pageGo(-(PAGE_MIN + 5), 60, 300, 0), true, 'a short quick drag goes on');
@@ -95,7 +95,7 @@ test('the swipe and the pushed page are driven by the one clock, in transform an
   }
   const m = src('src/ui/menu/UMenu.tsx');
   assert.ok(/menuTabSwipe\(el/.test(m) && /attachTabSwipe\(panel, api\)/.test(m) && /enterCol\(/.test(m), 'the menu pages by the one tab swipe and plays the tab entrance');
-  assert.ok(/pvResize/.test(m) && /um-pv-old/.test(m) && /D_FLIP/.test(m), 'the preview cross-fades and eases its height as original does');
+  assert.ok(/pvResize/.test(m) && /um-pv-old/.test(m) && /D_FLIP/.test(m), 'the preview cross-fades and eases its height as expected');
   const menu = src('src/ui/surface/Menu.tsx');
   assert.ok(/pushPage\(/.test(menu) && /placePopover\(/.test(menu) && /leaveMs\('menu', mode\)/.test(menu), 'pages swipe back; the popover is placed by the rule; the leave takes the menus\' time');
 });
@@ -123,7 +123,7 @@ test('every phone sheet sits behind the dock and the timeline: one z-index, in m
   // (Search, the Guide and the page dialogs are the dialog shell's size-l layers in the sheets' clip, whose own z-index is --z-sheet-phone: they go under the dock with it; tests/dialog-shell.test.ts)
   assert.ok(css.includes('html.thumb-ui .sh-clip[data-clip="sheets"] { z-index: var(--z-sheet-phone); }'));
   assert.ok(/\{ z-index: var\(--z-sheet-phone\); \}/.test(css) && /\.um-scrim \{ z-index: calc\(var\(--z-sheet-phone\) - 1\); \}/.test(css));
-  // the dock is --z-panel + 20 (the original-10-thumb-dock.css), so 10 + 10 stays under it; the Frame sheets and the cards are lower still
+  // the dock is --z-panel + 20 (app-10-thumb-dock.css), so 10 + 10 stays under it; the Frame sheets and the cards are lower still
   assert.ok(/\.app\.thumb \.vdock:not\(\.mini\) \{ z-index: calc\(var\(--z-panel\) \+ 20\)/.test(src('src/ui/styles/app-10-thumb-dock.css')));
   for (const f of ['src/ui/shell/shell.css', 'src/ui/tests/tests.css', 'src/ui/action/action.css']) assert.ok(!/z-index: (?:[3-9]\d|\d{3,})\b[^;]*\}?/.test(src(f).split('\n').filter((l) => /\.sh-sheet \{|\.t-pos \{|\.ac-card \{/.test(l)).join('')), f);
 });
@@ -163,7 +163,7 @@ test('glide runs its frames to 1 and then says it is done; follow writes the num
   assert.deepEqual(wrote, [7]);
 });
 
-test('the Patients list is headed by original\'s From readings door (menu.js onFromReadings), which opens the readings sheet', async () => {
+test('the Patients list is headed by the From readings door, which opens the readings sheet', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../src/ui/menu/UMenu.tsx', import.meta.url), 'utf8');
   assert.match(src, /className="um-row um-fromread"[^>]*onClick=\{\(\) => openFromReadings\(\)\}/);

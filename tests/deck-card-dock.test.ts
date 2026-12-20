@@ -15,7 +15,7 @@ const world = () => {
   return { dock, tick: (ms: number) => { t += ms; const f = cb; cb = null; f?.(t); } };
 };
 
-test('the original\'s numbers: the card goes all but its 34 px edge, its words fade over the last third, a flick or past half decides', () => {
+test('the numbers: the card goes all but its 34 px edge, its words fade over the last third, a flick or past half decides', () => {
   assert.equal(closedPx(300), 266);
   assert.equal(shows(0), 1); assert.equal(shows(1), 0); assert.ok(shows(0.9) > 0 && shows(0.9) < 1, 'the words fade over the last third');
   assert.equal(translateAt(1, 266), '0 -266.00px');

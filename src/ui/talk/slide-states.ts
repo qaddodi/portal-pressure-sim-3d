@@ -15,7 +15,7 @@ const known = new Map<string, Fp[]>();
 export const fpsNow = (deck: Deck): Fp[] | null => known.get(deck.id) ?? ((bakedById(deck.id)?.states.map((r) => r?.fp ?? {}) as Fp[] | undefined) ?? null);   // (before the worker has them: the ones baked at build time)
 /** The fingerprint at each of the deck's slides (the opening and the quick check have none: index 0 is the first slide). Kept per deck, so a second ask is free. */
 export function slideFps(deck: Deck): Promise<Fp[]> {
-  // a talk ported from original (every deck but the slice's own): its states are the presenter's chain, worked out by the second engine (decks/hp/calc.ts), the same ones its words print
+  // a copied talk (every deck but the slice's own): its states are the presenter's chain, worked out by the second engine (decks/hp/calc.ts), the same ones its words print
   if (copiedOf(deck.id)) {
     return ensureStates(copiedOf(deck.id)!).then(() => {
       const fps = (useStates.getState().results[deck.id] ?? []).map((r) => (r?.fp ?? {}) as Fp);

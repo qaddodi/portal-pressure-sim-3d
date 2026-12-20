@@ -1,4 +1,4 @@
-// The deck as the original app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
+// The deck, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
 import { expandFactsIn } from '../../clinical/expand.ts';
 

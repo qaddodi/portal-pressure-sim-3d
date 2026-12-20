@@ -9,7 +9,7 @@ import { clock, type Clock } from '../clock/frame.ts';
 import { D_FLIP, easeMove } from '../ui/tests/kit/motion.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
 
 const WIDTH_PX = 2.5, DASH_PX = 6, GAP_PX = 4;
-/** The guide's alpha when whole (original .stent-guide). */
+/** The guide's alpha when whole (.stent-guide). */
 const ALPHA = 0.95;
 const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 const FS = `varying vec2 vUv; uniform vec3 color; uniform float lenPx; uniform float widthPx; uniform float dash; uniform float gap; uniform float alpha;

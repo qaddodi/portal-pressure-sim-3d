@@ -1,5 +1,5 @@
 // A name on the printed page is one line, never wrapped (design lead, 15 Dec 2026: "every chart name sits next to its own mark, with its leader ending on that mark. A name never wraps").
-// The original layout (layout.generated.js, a copy never edited here) breaks a name into two or three lines when it has no room beside its point on one; the paper takes that name and finds it one
+// The layout (layout.generated.js, a copy never edited here) breaks a name into two or three lines when it has no room beside its point on one; the paper takes that name and finds it one
 // line of its own: beside its point where a one-line place is clear, else the nearest clear place in the plot with a leader to the point. Pure on the layout's numbers; tests/plane-one-line.test.ts.
 import { measure } from '../measure.ts';
 import type { Box, Fr, PlacedName } from './model.ts';
@@ -61,7 +61,7 @@ export function oneLineNames(
     for (const k of [0, -0.3, 0.3, -0.6, 0.6]) { add('middle', slid(k), p.y - gap - h); add('middle', slid(k), p.y + gap); }
     for (let top = room[1]; top + h <= room[3]; top += 3) for (let x0 = room[0]; x0 + w <= room[2]; x0 += 5) add('start', x0, top);
     let best: (typeof spots)[number] | null = null, bestCost = Infinity, across = false;
-    // (clear of the cut-off lines first; where no place is, across one, as the original layout lets a name sit: the line breaks round the name)
+    // (clear of the cut-off lines first; where no place is, across one, as the layout lets a name sit: the line breaks round the name)
     for (const crossing of [false, true]) {
       if (best) break;
       const stand = [...avoid, ...others, ...discs, ...(crossing ? [] : walls)];

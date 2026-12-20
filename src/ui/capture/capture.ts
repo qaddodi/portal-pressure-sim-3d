@@ -42,7 +42,7 @@ export interface Drawn {
   /** pictures of the page (icons, the mark) that would not load: left out of this one */
   missing: string[];
   /** real ms of each part, when asked `timed`: the state record, the figure's draw (to the GPU's finish) and its read back,
-   *  the page's boxes and styles read (the cards' layout), the pictures loaded, the original paint */
+   *  the page's boxes and styles read (the cards' layout), the pictures loaded, the page's own paint */
   ms?: { state: number; draw: number; readback: number; read: number; masks: number; paint: number; pre: number; alloc: number; take_other: number };
 }
 

@@ -192,7 +192,7 @@ self.addEventListener('fetch', (e) => {
     const home = url.pathname === SCOPE.pathname || url.pathname === SCOPE.pathname + 'index.html';
     if (!home) return;
     e.respondWith((async () => {
-      // (past the HTTP cache, as the original's worker: the host lets a browser keep the page ten minutes, which showed the build before the one just deployed)
+      // (past the HTTP cache, the host lets a browser keep the page ten minutes, which showed the build before the one just deployed)
       const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
       const copy = await held(HOME);   // (a cache read: a few ms, while the network is already on its way)
       if (!copy) return net.catch(() => Response.error());

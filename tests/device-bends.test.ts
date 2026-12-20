@@ -52,7 +52,7 @@ for (const kind of Object.keys(DEVICE_BEND_RADII) as DeviceKind[]) {
   });
 }
 
-test('the test bites: the original\'s own tube path (the acute kink at the GE junction) is tighter than the tube\'s radius', async () => {
+test('the test bites: a tube path with the acute kink at the GE junction is tighter than the tube\'s radius', async () => {
   await organsReady;
   const raw = (tubePath() as { pts: [number, number][] }).pts.map(([x, y]) => [x3(x) + wayShift(y3(y)), y3(y), scopeZ(x3(x), y3(y))] as V3);
   const R = TUBE_MIN_BEND / UNITS_PER_SCENE, m = minBendRadius(raw, bendWindow(raw, R));

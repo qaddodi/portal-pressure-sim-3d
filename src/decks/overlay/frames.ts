@@ -1,4 +1,4 @@
-// The camera policy the 3D app lays over a slide's copied original `cam` (framing rules F1, F5, S6 and S12, docs/approved/framing-rules.md): a slide whose copied camera is a whole region but whose
+// The camera policy the 3D app lays over a slide's copied `cam` (framing rules F1, F5, S6 and S12, docs/approved/framing-rules.md): a slide whose copied camera is a whole region but whose
 // subject is a small part of it is framed on that part. These are DATA ABOUT SLIDES, so they sit with the other 3D additions to a slide (src/decks/overlay.ts merges each entry onto its slide
 // as the slide's own `frame` field); the camera code (hp/cams.ts) reads `slide.frame` and nothing else, and no deck is looked up by name anywhere.
 import type { CopiedSlide } from '../hp/types.ts';

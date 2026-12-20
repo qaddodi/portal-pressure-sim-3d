@@ -68,7 +68,7 @@ export function lymphRuns(inp: LymphInput): LymphRun[] {
     }
   }
   for (const c of carry) {
-    // a first-generation tube's two sides begin on the terminal lymphatic they drain into (original: the channel starts on it)
+    // a first-generation tube's two sides begin on the terminal lymphatic they drain into (the channel starts on it)
     if (c.kind === 's0') for (const side of [1, -1] as const) {
       const run = out.get(`${c.id}:${side}`);
       if (!run) continue;

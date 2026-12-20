@@ -1,4 +1,4 @@
-// B13c: the R-to-W decks are the original decks, whole. Words are copied by script, so these tests only have to show that the copy is complete and in the original order.
+// B13c: the R-to-W decks are the decks, whole. Words are copied by script, so these tests only have to show that the copy is complete and in the order.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';

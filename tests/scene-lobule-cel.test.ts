@@ -1,4 +1,4 @@
-// The lobule's tissue is cel shaded from the figure's ONE style (cel-style.ts): three tones about the pixel's own local lightness, hard edges, the original's casing ink on strong edges.
+// The lobule's tissue is cel shaded from the figure's ONE style (cel-style.ts): three tones about the pixel's own local lightness, hard edges, the casing ink on strong edges.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CEL_STYLE } from '../src/scene/cel-style.ts';
@@ -20,7 +20,7 @@ test('three tones, from the figure\'s one style: the band count is CEL_STYLE.BAN
   assert.equal(tissueTone(lb * (1 + 2 * CEL_STYLE.TISSUE.LIT_AT), lb), 2, 'a lit');
 });
 
-test('a flat cell is exactly the original\'s colour; a shaded one takes SHADE off the base, a lit one lifts LIT toward white; the colour keeps its hue and chroma', () => {
+test('a flat cell is exactly its colour; a shaded one takes SHADE off the base, a lit one lifts LIT toward white; the colour keeps its hue and chroma', () => {
   const flat = celTissueJS(cell, lb);
   for (let i = 0; i < 3; i++) assert.ok(Math.abs(flat[i]! - cell[i]!) < 1e-9, 'flat stays');
   // a little shade within a tone's width is still the base (no stripes on a near-flat area)
@@ -66,7 +66,7 @@ test('the plate is cel shaded with a faint line of its own colour; the neighbour
   assert.ok(ZONE_EDGES[0] > 0.18 && ZONE_EDGES[0] < 0.5 && ZONE_EDGES[1] > 0.5 && ZONE_EDGES[1] < 0.85);
 });
 
-test('the ink is the original\'s casing over the look\'s cell colour, in every look', () => {
+test('the ink is the casing over the look\'s cell colour, in every look', () => {
   for (const look of ['light', 'soft', 'dark', 'navy', 'black'] as const) {
     const ink = tissueInk(look);
     assert.ok(ink.every((v) => v >= 0 && v <= 1), look);

@@ -11,10 +11,10 @@ import { LENS_SHARED } from '../../scene/lenses/tokens.ts';
 export interface Palette {
   look: LookId;
   dark: boolean;
-  /** A token of the original chart looks by its name without the dashes ('text', 'surface-2', 'tr-wedge'). A name that does not exist throws: never a quiet fallback. */
+  /** A token of the chart looks by its name without the dashes ('text', 'surface-2', 'tr-wedge'). A name that does not exist throws: never a quiet fallback. */
   tok(name: string): Rgba;
   has(name: string): boolean;
-  /** Every token of this look (the original chart looks resolve their colours through it, so a chart and the card agree). */
+  /** Every token of this look (the chart looks resolve their colours through it, so a chart and the card agree). */
   table(): Readonly<Record<string, Rgba>>;
   mix: typeof mix;
   alpha(c: Rgba, a: number): Rgba;
@@ -22,7 +22,7 @@ export interface Palette {
 
 const cache = new Map<LookId, Palette>();
 
-/** How far each tint beside the surface sits from it toward the text, measured once in the original's own table (the original's surface-2 against its surface and text). */
+/** How far each tint beside the surface sits from it toward the text, measured once in the look's table (surface-2 against its surface and text). */
 const TINT_RATIOS: Record<LookId, Record<'surface-2' | 'surface-3' | 'border' | 'border-strong', number>> = {
   light: { 'surface-2': 0.0428, 'surface-3': 0.1077, border: 0.1756, 'border-strong': 0.3158 },
   soft: { 'surface-2': 0.0837, 'surface-3': 0.1838, border: 0.2484, 'border-strong': 0.3941 },
@@ -88,7 +88,7 @@ export function paletteOf(id: LookId): Palette {
     // LENS_SHARED.origin is SMV, IMV, splenic vein, artery, systemic): read from there, never a second typed copy (I-06, 4 Dec)
     'tr-sv': parseColour(LENS_SHARED.origin[2]), 'tr-smv': parseColour(LENS_SHARED.origin[0]),
   };
-  // the tints beside the surface keep the original distance from it, measured from the 3D card toward the 3D text
+  // the tints beside the surface keep their distance from it, measured from the 3D card toward the 3D text
   for (const n of ['surface-2', 'surface-3', 'border', 'border-strong'] as const) {
     const k = TINT_RATIOS[id][n] * 100;
     own[n] = mix('srgb', own.text!, k, own.surface!, 100 - k);

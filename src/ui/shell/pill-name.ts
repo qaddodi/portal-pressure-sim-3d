@@ -1,5 +1,5 @@
 // The short form of the patient's name that the top pill shows on a phone: ONE rule for every name, two lines of 15 characters at most.
-//   a preset: scenario-names.ts shortName (copied from the original app and made for the presets' names; "Decomp. cirrhosis")
+//   a preset: scenario-names.ts shortName (made for the presets' names; "Decomp. cirrhosis")
 //   a model patient: its own short form in its data (courses.ts `short`), shown only while the pill still names the patient (a disease put on the case renames it "Custom")
 //   any other name (a patient you saved, a name nobody planned for): the whole name when it fits two lines; else what comes before its first comma or bracket when that fits;
 //     else its words as far as two lines hold, with an ellipsis. Never a cut at the first comma first:

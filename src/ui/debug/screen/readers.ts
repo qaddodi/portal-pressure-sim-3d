@@ -1,6 +1,6 @@
 // The screen report's readers for the 3D app: one reader per part of what is on the screen, each handed the same two plain objects (the app's stores, app.ts; the page's
-// layout, raw.ts) and writing one JSON part and the words for it. Part names and the page part's fields are the original report's, so an original and a 3D report compare.
-// THE ONE RULE FOR READERS (the original): a reader takes the painter's own record and works nothing out a second way. No DOM and no app import here: a Node test hands in
+// layout, raw.ts) and writing one JSON part and the words for it. Part names and the page part's fields are the report's, so two reports compare.
+// THE ONE RULE FOR READERS: a reader takes the painter's own record and works nothing out a second way. No DOM and no app import here: a Node test hands in
 // made-up objects.
 import { registerReader } from '../core/registry.js';
 import type { AppSnapshot } from './app.ts';

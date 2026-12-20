@@ -10,7 +10,7 @@ import { type PlaneMap, mapX, mapY, unmapX, unmapY } from './placed-map.ts';
 
 
 import { clock } from '../../clock/frame.ts';
-/** Nodule bump height at full strength, scene units (the original nodules stand out about 2 to 3 units: 0.01). */
+/** Nodule bump height at full strength, scene units (nodules stand out about 2 to 3 units: 0.01). */
 export const NODULE_HEIGHT = 0.011;
 /** How far a nodule at the liver's rim stands out of its outline at full scarring, scene units (about 4 units of the figure: a scalloped edge, never inward, so the vessels keep their margin). */
 export const RIM_HEIGHT = 0.014;

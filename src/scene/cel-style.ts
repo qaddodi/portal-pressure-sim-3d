@@ -15,18 +15,18 @@ export const CEL_STYLE = {
   /** The direction toward the light on the SCREEN (x right, y up): the top left (was y down: -0.707, -0.707). No 3D shader reads it (all use LIGHT, in the world); it stays as the pinned number. */
   DIR: [-0.70710678, 0.70710678] as const,
   /** Where the tones change, in the lit-side measure `s` (-1 away from the light .. 1 toward it): below SHADE_AT is the shade tone, above LIT_AT the lit tone. (A tube's `s` is across the tube; a solid's is n·L.) */
-  SHADE_AT: -0.05,   // (original: -0.16; wider bands: the shade side is nearly half the tube)
-  LIT_AT: 0.45,   // (original: 0.24)
+  SHADE_AT: -0.05,   // (was -0.16; wider bands: the shade side is nearly half the tube)
+  LIT_AT: 0.45,   // (was 0.24)
   /** How strong each tone is: the shade takes this share off the base (x 1 - SHADE), the lit lifts this share toward white. */
-  SHADE: 0.38,   // (original: 0.17)
-  LIT: 0.3,   // (original: 0.15)
+  SHADE: 0.38,   // (was 0.17)
+  LIT: 0.3,   // (was 0.15)
   /** The ink line, in CSS px (never device px): LINE_R of the radius (a radius in CSS px too) held between LINE_MIN and LINE_MAX. A device-px clamp drew the same line 1.17 CSS px wide on a 3x iPhone and 3.5 CSS px on a 1x
    *  screen (external review, 20 Nov), so every shader converts with the renderer's pixel ratio (`dpr`) and the line is the same weight on every screen. 1.6 / 3 CSS px are 3.2 / 6 device px on a 2x Mac, where the 20 Nov figure was
    *  approved ("veins outlines should be thicker in general everywhere"; it was 3.5 / 6 device px). */
-  LINE_R: 0.3,   // (original: 0.14; 0.2 until Mohammad, 20 Nov: "veins outlines should be thicker in general everywhere")
-  LINE_MIN: 1.6,   // CSS px (original: 1.5; a thin vessel's line thins with its lumen under this radius, cel-ink.ts inkTaper, so it never swallows the vessel)
-  LINE_MAX: 3.0,   // CSS px (original: 3)
-  /** The ink's least alpha on every look (the original's casing is .64 on Light and .3 on Dark: a line that fades into the page is not a toon line). */
+  LINE_R: 0.3,   // (was 0.14; 0.2 until Mohammad, 20 Nov: "veins outlines should be thicker in general everywhere")
+  LINE_MIN: 1.6,   // CSS px (was 1.5; a thin vessel's line thins with its lumen under this radius, cel-ink.ts inkTaper, so it never swallows the vessel)
+  LINE_MAX: 3.0,   // CSS px (was 3)
+  /** The ink's least alpha on every look (the casing is .64 on Light and .3 on Dark: a line that fades into the page is not a toon line). */
   INK_ALPHA_MIN: 1.0,
   /** A band's edge is exactly this many device px across (the whole ramp, in the derivative of the measure it steps on): ONE pixel, never less. Under a pixel (it was 0.4) the step cannot be anti-aliased at all, it is a bare stair of
    *  whole pixels, jagged on every shade and shadow edge (Mohammad, 22 Nov: "the shadows and outlines are jagged"). One pixel is the narrowest a cel edge can be and still anti-alias: crisp, never a gradient. Every step reads this
@@ -50,7 +50,7 @@ export const CEL_STYLE = {
    *  SAT: chroma x this about the colour's own grey; LCAP: no tube is lighter than this luminance, nor has a channel above VCAP (a pale end of a ramp is darkened, hue kept);
    *  LCAP_DARK / VCAP_DARK: the same caps on the dark looks (Dark, Navy, Black), where a vessel must stand BRIGHTER than the organs behind it and the ground (Mohammad, 20 Nov: "the anatomy view should be more contrast, it's very basically dark now");
    *  SHADE_SAT: the shade tone's chroma x this (a touch more saturated, as a painter's shade is); 
-   *  RIM_SHARE: the share of the original's light inner rim a vessel keeps (0: no pale halo or white rim, the ink is the only edge);
+   *  RIM_SHARE: the share of the light inner rim a vessel keeps (0: no pale halo or white rim, the ink is the only edge);
    *  INK_OWN / INK_TONE: the outline is the look's casing ink mixed INK_OWN of the way to a deep tone (x INK_TONE) of the vessel's own colour, so it is a soft dark of the tube and never black or white, on every look;
    *  INK_TONE_DARK: the same on the dark looks, where the base is much brighter (LCAP_DARK) so the same share left the ink at the ground's own lightness and the outline vanished (Mohammad, 20 Nov, play-test: "in Dark the vessels show no ink edge"): a clear step lighter than the ground (Black's pure black included) and a clear step darker than the vessel's shade and the organ behind it, 1.6:1 or more each way (tests/dark-ink.test.ts);
    *  (the outline is never faded at a join: it is held back only inside a declared branch's trunk, smooth-joins.ts BURY, vessels/shaders.ts buryK) */

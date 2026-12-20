@@ -1,7 +1,7 @@
-// The stent as paths on the cylinder (pure: no GPU). Everything it places follows the original rules: the open cells of the bare stretch (rings of five crowns, every other one turned half a
+// The stent as paths on the cylinder (pure: no GPU). Everything it places follows the rules: the open cells of the bare stretch (rings of five crowns, every other one turned half a
 // crown so the crowns touch), the rounded rings nested along the graft, the gold band where the graft starts and the gold tab near the far end (stent-mesh.js stentLookD, copied: its constants and spacing are
 // read from the same numbers, in the mocks' unit u, a twelfth of the lumen's half width), and the lumen's narrowing from the engine's `profileAt` (the waist always mid, the end stenosis short, steps of
-// 0.5 cm and 0.5 mm). The original picture is a flat cut view; here the stent is the real tube (the graft almost clear, the wires opaque), so the lumen's colour shows from every side.
+// 0.5 cm and 0.5 mm). The picture is a flat cut view; here the stent is the real tube (the graft almost clear, the wires opaque), so the lumen's colour shows from every side.
 import { Vector3 } from 'three';
 import { type Ring, makeRings } from '../tube-rings.ts';
 import { profileAt } from '../../../engine/hales/portal/stent-geom.js';
@@ -122,7 +122,7 @@ export function* buildStentSteps(spec: StentSpec): Generator<void, StentPaths, v
     graftEnd = Math.min(A, sLast + Ac + 1.0 * u);
     tabAt = sLast - Pc * 0.55;
   }
-  // the graft: a smooth tube from the band to its clean end (the original draws it nearly clear on the shaded side; here the whole tube is almost clear)
+  // the graft: a smooth tube from the band to its clean end (nearly clear on the shaded side; here the whole tube is almost clear)
   const graft: Ring[] = [];
   if (covered) {
     const n = Math.max(8, Math.round((graftEnd - SB) / (3 * u)));

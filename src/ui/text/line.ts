@@ -5,7 +5,7 @@ import { parseToken, valueText } from './tokens.ts';
 
 export type Piece =
   | { t: 'text'; text: string }
-  /** A reading of any tile (the original's), now or `at` another slide of the deck; `decimals` 0 prints it whole. */
+  /** A reading of any tile, now or `at` another slide of the deck; `decimals` 0 prints it whole. */
   | { t: 'value'; key: string; decimals: number | null; at?: string; /** {map:mean}: the MAP alone */ mean?: true }
   /** A number typed in braces (a rule from the literature, not the patient): outlined like a cut-off. */
   | { t: 'literal'; text: string }
@@ -89,7 +89,7 @@ export interface Glued {
   /** that bracket, taken out of the words before it and held with the pill, so the two never part across a line ("an SSM >55 kPa (" over "59.4 kPa)") */
   before?: string;
 }
-/** A pill keeps the word before it and the stop after it on its line (the original rich glue(), pill(), termPill()): the space before a value, cut-off, number or step marker becomes a no-break space,
+/** A pill keeps the word before it and the stop after it on its line (glue(), pill(), termPill()): the space before a value, cut-off, number or step marker becomes a no-break space,
  *  and a following , . ; : (for a figure term also a closing bracket) is taken out of the words and held with its pill, so the two never part across a line. */
 export function gluePieces(pieces: readonly Piece[]): Glued[] {
   const items: Glued[] = pieces.map((p) => ({ p, stop: '' }));

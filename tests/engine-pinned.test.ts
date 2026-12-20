@@ -8,7 +8,7 @@ const pinned = JSON.parse(readFileSync('src/engine/PINNED.json', 'utf8')) as { e
 
 test('the pin names the engine commit (the simulation host is the engine itself: hales/host)', () => {
   assert.match(pinned.engine.commit, /^[0-9a-f]{40}$/);
-  assert.ok(!('host' in pinned), 'no entry for the original app: the host is in hales-engine');
+  assert.ok(!('host' in pinned), 'no host entry: the host is in hales-engine');
   assert.ok('hales/host/worker-core.js' in pinned.files && 'hales/host/protocol.d.ts' in pinned.files);
 });
 

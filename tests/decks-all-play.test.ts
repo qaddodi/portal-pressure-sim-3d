@@ -1,5 +1,5 @@
-// Every built-in talk plays by its id through the one path (copied deck -> hp/deck.ts toDeck): all 42 decks of the original menu are registered, open, validate,
-// and every slide carries its scene, its words parse, and the original fields the cards print (case question, caveat, source, summary table) arrive.
+// Every built-in talk plays by its id through the one path (copied deck -> hp/deck.ts toDeck): all 42 decks of the menu are registered, open, validate,
+// and every slide carries its scene, its words parse, and the fields the cards print (case question, caveat, source, summary table) arrive.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { UI } from '../src/ui/strings.generated.ts';
@@ -51,7 +51,7 @@ test('the quick check pages by whole questions, none dropped', () => {
   const q = ['a', 'b', 'c', 'd'];
   assert.deepEqual([0, 1].flatMap((p) => pageOf(q, 2, p)), q);
   assert.deepEqual(pageOf(q, 2, 0), ['a', 'b']);
-  assert.equal(decks.get('hvpg')!.checks.length, 4, 'the HVPG talk keeps all four of the original questions');
+  assert.equal(decks.get('hvpg')!.checks.length, 4, 'the HVPG talk keeps all four of the questions');
 });
 
 import { stopsOf, viewAt, goto } from '../src/ui/deck/presenter-machine.ts';

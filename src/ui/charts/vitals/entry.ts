@@ -1,4 +1,4 @@
-// The registry entry of the vitals monitor (original tool { kind: 'vitals' }, vitals-monitor.js). Specimens: made-up readings that show the look, never a patient.
+// The registry entry of the vitals monitor (tool { kind: 'vitals' }, vitals-monitor.js). Specimens: made-up readings that show the look, never a patient.
 import type { ChartKind } from '../registry.ts';
 import { vitalsFrame, type Cell } from './model.ts';
 

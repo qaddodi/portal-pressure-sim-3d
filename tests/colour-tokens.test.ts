@@ -1,7 +1,7 @@
 // G3 (Plan 39): colours follow the look. (a) No 3D sheet writes a raw white or black as text on a themed fill (the Dark looks' blue fill #7C9BFF took white text at 2.63:1;
 // --on-accent and --on-danger exist for this). (b) In every look the ink on an accent or danger fill, the three text tones and the status colours reach 4.5:1 on the
 // card and the ground, and Light's amber still reads as amber beside its red. (c) Every look token a 3D rule reads with no fallback is defined for all five looks.
-// The values are resolved from the original tokens.css (src/ui/styles) plus 3D's base-overrides.css, by the cascade, not from a copy. Source-reading, node only.
+// The values are resolved from the tokens.css (src/ui/styles) plus 3D's base-overrides.css, by the cascade, not from a copy. Source-reading, node only.
 import { held } from './held.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -60,7 +60,7 @@ test('Light\'s deepened amber still reads as amber beside its red (hue, not ligh
   assert.equal(LOOKS.light.caution.toUpperCase(), '#8F6208');
 });
 
-// raw white or black as the text of a themed fill, in any 3D sheet (the copied sheets are the original's own)
+// raw white or black as the text of a themed fill, in any 3D sheet (the copied sheets are exempt)
 const RAW_TEXT = /^(#fff(fff)?|#000(000)?|white|black)$/i;
 const FILLS = /^var\(--(accent|danger|ok|caution|text|surface|bg|glass)\b/;
 // [file, selector part, reason]: a fill that is not a themed one, or ink that is meant to be fixed in every look

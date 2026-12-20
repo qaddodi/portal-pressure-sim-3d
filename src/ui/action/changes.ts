@@ -1,5 +1,5 @@
-// Everything set away from a healthy adult, worded as the original words it (inspector.js activeInterventions), with the edit that takes each back. Treat's Changes list,
-// the "n running" count, the search and History read it. tests/treat-changes.test.ts holds it equal to the original list for every preset and for edits of each branch.
+// Everything set away from a healthy adult, worded in words (inspector.js activeInterventions), with the edit that takes each back. Treat's Changes list,
+// the "n running" count, the search and History read it. tests/treat-changes.test.ts holds it equal to the list for every preset and for edits of each branch.
 import { DRUGS } from '../../engine/hales/portal/scenario.js';
 import { EDGES } from '../../engine/hales/portal/topology.js';
 import type { Params } from './params.ts';
@@ -12,14 +12,14 @@ const ZONE_WORD: Record<string, string> = { pre: 'Presinusoidal', sin: 'Sinusoid
 const EDGE_LABEL = new Map<string, string>((EDGES as { id: string; label?: string }[]).map((e) => [e.id, e.label ?? e.id]));
 const edgeName = (id: string) => EDGE_LABEL.get(id) || id;
 
-/** A number worded as the original words it: `pre` + the number (as a percent of `scale`, to `digits` places; -1 whole, -2 as it stands) + `suf`. */
+/** A number in words: `pre` + the number (as a percent of `scale`, to `digits` places; -1 whole, -2 as it stands) + `suf`. */
 function num(v: number, scale: number, digits: number): string {
   return digits === -2 ? String(v) : digits < 0 ? String(Math.round(v * scale)) : (v * scale).toFixed(digits);
 }
 const numbered = (key: string, pre: string, suf: string, v: number, scale: number, digits: number, remove: (q: Params) => void): Change => ({ key, label: `${pre}${num(v, scale, digits)}${suf}`, remove });
 const worded = (key: string, label: string, remove: (q: Params) => void): Change => ({ key, label, remove });
 
-/** The changes of these params, in the original order. A new list each call (a handful of rows; called on a change, never per frame). */
+/** The changes of these params, in the order. A new list each call (a handful of rows; called on a change, never per frame). */
 /** (No settings known, a null or a frame that carries none: nothing is changed. Frames carry `params` only on a change, so a caller that reads them off the frame gets nothing most of the time; owner, 20 Nov: Compare blanked the app with "Cannot read properties of null (reading 'cirrhosis')".) */
 export function activeInterventions(p: Params | null | undefined): Change[] {
   const out: Change[] = [];
@@ -75,7 +75,7 @@ export function activeInterventions(p: Params | null | undefined): Change[] {
 /** The interventions treatCount counts, besides any drug (chart.js). The esophageal balloon is not one of its own: it sits on the gastric balloon's tube, one treatment (below). */
 const TREATMENT_KEYS = new Set(['anticoag', 'diuretics', 'tips', 'dips', 'balloonGas', 'portocaval', 'dsrs', 'mesocaval', 'rex', 'occ:C5', 'splenicRx']);
 /** How many treatments are running now (drugs, shunts, the balloon tube, BRTO): the Treat card's "N running", which is the sum of its tabs' badges (orders.ts ranOn).
- *  One balloon tube is one treatment whether one balloon or both are up, as the Procedures tab counts it (bug hunt 4 Dec, S-4: "2 running" over badges adding to 1; the original chart.js
+ *  One balloon tube is one treatment whether one balloon or both are up, as the Procedures tab counts it (bug hunt 4 Dec, S-4: "2 running" over badges adding to 1; the chart.js
  *  counted the two balloons as two orders, the decided fix counts the tube once). */
 export function treatCount(p: Params | null | undefined): number {
   let n = 0;

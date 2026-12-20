@@ -22,7 +22,7 @@ Update 24 Nov 2026 (capture 4fb2f869 review). Mohammad: "i feel the landscape ip
 A summary table or chart slide (`visual: 'table'`) no longer stands alone in the column on a phone on its side: it was one card (title, line and the table) far taller than the column's room, clipped at the foot with the © line on the table (Lobule 10, Gradients 13, Where is the resistance? 12, Lowering pressure 9). It is the pair every slide with an instrument is: the words card, the table or chart under it, the swipe (`src/ui/cards/phone-panel.ts`, `tests/capture-4fb2f869.test.ts`). The outline, the quick check and a case still stand alone.
 
 
-**Anatomy cut-over (25 Nov 2026):** approved on the old flat figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+**Anatomy cut-over (25 Nov 2026):** the app draws the approved placement (docs/approved/anatomy-placement.md).
 
 ## 4 Dec UI review (L-03, L-11)
 - The pill is centred on the figure's room (the column's edge plus the planner's 16 px gap), not on the key's reach; it had stood 3 px left of that middle.

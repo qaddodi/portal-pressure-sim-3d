@@ -1,5 +1,5 @@
 // A case on one line, and the names strip over the six, as frames (tool-profile.js createProfileStrip; looks: chart-looks/profile.js 'prof.*', card.js 'card.hatch.*', hosts 'pstrip' and 'pstriph').
-// Every size, weight, colour and dash is asked of the original look tables. Not expressible in a Frame, and approximated: the line's gradient (the pressure ramp along the line) is drawn as short
+// Every size, weight, colour and dash is asked of the look tables. Not expressible in a Frame, and approximated: the line's gradient (the pressure ramp along the line) is drawn as short
 // butt-capped pieces, each in the ramp's colour at its place; the red blocks' hatching (a pattern fill) is the faint tint under diagonal stripes clipped to the block.
 import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
@@ -10,12 +10,12 @@ import { samplerFor } from '../../../scene/lenses/model.ts';
 import { stationLink } from '../link.ts';
 import { braceD, braceLine, namesLayout, profileOf, stripHeight, stripLayout, STATIONS, ZONE_LOOK, BRACE_NAME, type Fp } from './model.ts';
 
-/** The strips' type: the card's label size on a case's own strip, its cap size over the six; 12 px at least (the original fittedType). */
+/** The strips' type: the card's label size on a case's own strip, its cap size over the six; 12 px at least. */
 const typeOf = (c: ChartCtx) => Math.max(12, c.type.sm);
 const tw = (f: number) => (t: string, weight = 600) => measure(t, f, weight);
 const withAlpha = (c: Rgba, a: number): Rgba => [c[0], c[1], c[2], c[3] * a];
 
-/** The pressure ramp's colour at p mmHg in this look (the original colormap.js pressureColor), as a Rgba. */
+/** The pressure ramp's colour at p mmHg in this look, as a Rgba. */
 export const pressureRgba = (c: ChartCtx, p: number): Rgba => { const [r, g, b] = samplerFor(c.look, 'pressure').at(p, [0, 0, 0]); return [r, g, b, 1]; };
 
 /** One case's pressures on one line at c.w px: the readings joined by the line, the red blocks where the pressure falls, the zones' tints. null where the fingerprint has no profile. */

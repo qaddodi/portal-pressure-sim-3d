@@ -24,7 +24,7 @@ export function heroOf(hvpg: number, hidden: ReadonlySet<string> | null, measure
   }
   // a blocked hepatic vein takes no catheter, so there is no measurement either: the word where the number would be (hidden.ts HV_BLOCKED)
   if (hidden?.has('hvBlocked')) return { k: 'HVPG', num: NOT_SHOWN, word: NOT_MEASURABLE, sev: 'none', delta: '', dir: '' };
-  // an HVPG the case leaves unmeasured: the number of the measurement if there is one, else the dash (the original updateHero)
+  // an HVPG the case leaves unmeasured: the number of the measurement if there is one, else the dash
   if (hidden?.has('trueHVPG')) {
     const m = measured != null;
     return { k: 'HVPG', num: m ? fmt(measured, 1) : NOT_SHOWN, word: m ? 'Measured' : 'Not measured', sev: m ? sevTok(measured) : 'none', delta: '', dir: '' };

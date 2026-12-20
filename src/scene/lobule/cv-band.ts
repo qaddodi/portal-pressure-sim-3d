@@ -8,7 +8,7 @@ import { glslNum as F } from '../cel-glsl.ts';
 import { RELIEF_G, reliefS } from './relief.ts';
 import { clamp } from '../../shared/num.ts';
 
-/** the original's CV_FILL: the share of the lumen the scar takes at most. */
+/** the CV_FILL: the share of the lumen the scar takes at most. */
 export const CV_FILL = 0.55;
 /** The scar mesh reaches this share of the wall's radius (the wall's own line is drawn outside it). */
 export const CV_WALL = 0.995;

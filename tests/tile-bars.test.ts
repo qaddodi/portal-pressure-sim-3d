@@ -1,6 +1,6 @@
 // Every tile bar draws the normal range, and its bands wear the colours the rest of the app uses for the same reading (owner, 27 Nov 2026: "tiles should always have the normal values in the
 // bars, or what is the point of the bars; and the colour coding, amber, orange, etc."). The WHVP, portal vein and sinusoidal tiles had a bare grey track because ruling C1 took their ratings off
-// without keeping their bands: the bar's bands and the tile's rating are one table (src/ui/cards/ratings.ts over the original table's SCALE), so a bar can no longer be bare where a normal exists.
+// without keeping their bands: the bar's bands and the tile's rating are one table (src/ui/cards/ratings.ts over the table's SCALE), so a bar can no longer be bare where a normal exists.
 // Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

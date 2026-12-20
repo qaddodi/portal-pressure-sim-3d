@@ -5,7 +5,7 @@ import { createClock } from '../src/clock/frame.ts';
 import { createDock, DOCK_MS, OPEN_MS } from '../src/ui/cards/dock.ts';
 import { useUi } from '../src/ui/ui-store.ts';
 
-// Audit 20 Nov PM 5.4: the figure reframed only after a dock push had landed (the plan was published on settle). The original dockTo calls layout() and then reframe(ms) as the glide starts,
+// Audit 20 Nov PM 5.4: the figure reframed only after a dock push had landed (the plan was published on settle). The dockTo calls layout() and then reframe(ms) as the glide starts,
 // so the camera rides the card's own clock. The dock now says when a glide sets off, the card layer tells the store the room the card is going to, the scene link moves the camera there in the glide's time.
 const el = () => ({ style: { setProperty: () => undefined, removeProperty: () => '' } });
 const world = () => {

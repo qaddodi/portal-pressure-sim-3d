@@ -1,4 +1,4 @@
-// The two tester start guides (batch B15): the original PDFs with only the 3D build's words changed (tests/fixtures/guides-edits.json says which words). Node only: the PDF text is
+// The two tester start guides (batch B15): the PDFs with only the 3D build's words changed (tests/fixtures/guides-edits.json says which words). Node only: the PDF text is
 // checked from the bytes (the script writes its streams uncompressed), so no PDF tool is needed to run this.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -41,11 +41,11 @@ test('both guides are there under the stable names the testers get as links, as 
   assert.equal(FILES.length, Object.keys(edits.files).length);
 });
 
-test('they send the tester to the 3D preview, never the original one, and carry no email address', () => {
+test('they send the tester to the 3D preview, never another one, and carry no email address', () => {
   for (const f of FILES) {
     const b = read(f);
     assert.ok(b.includes(edits.url.to), `${f} does not name the 3D preview`);
-    assert.ok(!b.includes(edits.url.from), `${f} still names the original preview`);
+    assert.ok(!b.includes(edits.url.from), `${f} still names the old preview`);
     assert.ok(!/[\w.+-]+@[\w-]+\.(com|org|net|edu)/.test(b), `${f} carries an email address`);
   }
 });
@@ -69,7 +69,7 @@ test('the edits table is whole: every paragraph says where it is and what it may
   }
 });
 
-test('the words name what the 3D app shows now (R8, 25 Nov): the vessel card rows, the Tests tabs, the Figure presets; not the original\'s old labels', async () => {
+test('the words name what the 3D app shows now (R8, 25 Nov): the vessel card rows, the Tests tabs, the Figure presets; not the old labels', async () => {
   const { TABS, shortName } = await import('../src/ui/tests/panes.ts');
   for (const f of FILES) {
     const w = words(f);

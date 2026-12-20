@@ -20,9 +20,9 @@ export interface Palette {
   tones: Record<ToneKey, string>;
   /** Picked-vessel outline: white on the dark looks, the vessel's own deep colour (× 0.5) on the light ones (section 9). */
   highlight: 'deep' | 'white';
-  /** the original's organ painter for this look (--og-*: three tones per organ, light, dark, volume shade, the gut's opacity), copied by the retired copy script. */
+  /** the organ painter for this look (--og-*: three tones per organ, light, dark, volume shade, the gut's opacity), copied by the retired copy script. */
   organs: OrganTonesBase;
-  /** The organ layer's opacity on the page (the original's #organs > .organ, Soft's own) and the kidney's own. */
+  /** The organ layer's opacity on the page (Soft's own) and the kidney's own. */
   organLayer: number; kidneyLayer: number;
 }
 
@@ -55,7 +55,7 @@ export function organTone(hex: string, ink: string): string {
   return '#FFFFFF';
 }
 
-/** Light's organ layer: a deliberate step from the original's .55 (Mohammad, 19 Nov 2026: "Richer Light (layer .72)"), the same as Soft's, so the Light liver reads brown, not chalky. */
+/** Light's organ layer: a deliberate step from .55 (Mohammad, 19 Nov 2026: "Richer Light (layer .72)"), the same as Soft's, so the Light liver reads brown, not chalky. */
 export const LIGHT_ORGAN_LAYER = 0.72;
 
 /** Dark looks' organ layer: the old .55 let organs sink into the ground (Mohammad, 20 Nov: "the anatomy view should be more contrast, it's very basically dark now"); this lifts them

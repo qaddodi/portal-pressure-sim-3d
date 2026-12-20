@@ -6,8 +6,8 @@ import { shiftData, shiftTrail } from '../src/ui/charts/shift/data.ts';
 import { shiftEntry } from '../src/ui/charts/shift/entry.ts';
 import { ctxOf, eachLook, judge } from './charts-helpers.ts';
 
-// The expected numbers below were computed once by running the original functions (tool-shift.js, lines 39 to 137) in node.
-test('the axis, the curve, the column, the thinning and the stages are the original functions', () => {
+// The expected numbers below were computed once by running the functions (tool-shift.js, lines 39 to 137) in node.
+test('the axis, the curve, the column, the thinning and the stages are the shift functions', () => {
   assert.deepEqual(topScale([100, 120, 160, 45, 230, 88]), { min: 0, max: 250, step: 50, ticks: [0, 50, 100, 150, 200, 250] });
   assert.deepEqual(topScale([100, 95, 110, 102]), { min: 80, max: 120, step: 20, ticks: [80, 100, 120] });
   assert.deepEqual(topScale([100, 300, 20]), { min: 0, max: 350, step: 50, ticks: [0, 50, 100, 150, 200, 250, 300, 350] });

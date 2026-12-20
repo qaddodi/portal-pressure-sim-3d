@@ -26,7 +26,7 @@ export const proceduresPart = scenePart<CelScene>()({
   },
   /** The deck's catheter (route, free, wedge, hvpg): drawn by the procedure layer on the HVPG route of the figure, so it is the same device the Tests card plays. The slice catheter keeps the state
    *  (the labels read its tip) and draws nothing. */
-  /** The EUS-PPG's two targets in the world, for the cards that point to them: `tip` the hepatic vein's (the HV card), `ahead` the portal vein's (the PV card, the original `ahead`). */
+  /** The EUS-PPG's two targets in the world, for the cards that point to them: `tip` the hepatic vein's (the HV card), `ahead` the portal vein's (the PV card). */
   eusTargets(tip: Vector3, ahead: Vector3): boolean {
     this.probes.scope.targetAt(1, tip); this.probes.scope.targetAt(0, ahead);
     this.body.localToWorld(tip); this.body.localToWorld(ahead);

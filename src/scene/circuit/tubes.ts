@@ -76,7 +76,7 @@ export function customEnds(id: string, dmm: number): MapEnds | null {
   return { ends: [hostAt(c[1], own), hostAt(c[2], own)], own };
 }
 
-/** The least a branch is drawn: 1.2 figure units wide (the original `Math.max(1.2, w * k)`). */
+/** The least a branch is drawn: 1.2 figure units wide (`Math.max(1.2, w * k)`). */
 const MIN_BRANCH_W = 1.2;
 /** The caudate lane's own colour is its vein's; this is how long it takes to come in or go (ms), as a vessel that comes and goes does. */
 const EASE_MS = 320;
@@ -215,7 +215,7 @@ export class CircuitTubes {
   /** The routed course (map units) of a custom shunt, or null when none could be made. Kept: a shunt keeps its course while it is open, and nothing else on the map moves when another opens. */
   routeOf(id: string): readonly [number, number][] | null { return this.routed.get(id) ?? null; }
 
-  /** Routes the custom shunts that are open and have no course yet, each round everything drawn before it (the original routeCustomShunts). Returns the ones routed now. */
+  /** Routes the custom shunts that are open and have no course yet, each round everything drawn before it (routeCustomShunts). Returns the ones routed now. */
   routeOpen(open: Readonly<Record<string, number>>): string[] {
     const want = Object.keys(open).filter((id) => open[id]! > 0 && CUSTOM_EDGES.some((c) => c[0] === id)).sort();
     for (const id of this.routed.keys()) if (!want.includes(id)) this.routed.delete(id);

@@ -1,5 +1,5 @@
-// The figure key stands beside the slide pill, joined to it as one island, on every screen (Mohammad, 2 Dec 2026, option B of the lens key study; it replaced the original
-// docking ladder of 19 Nov). Its sizes are still the original pill's (LABEL_STYLE.KEY). Judged on each screen and for keys of every size.
+// The figure key stands beside the slide pill, joined to it as one island, on every screen (Mohammad, 2 Dec 2026, option B of the lens key study; it replaced the
+// docking ladder of 19 Nov). Its sizes are still the pill's (LABEL_STYLE.KEY). Judged on each screen and for keys of every size.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { isSideways } from '../src/ui/layout/card-rules.ts';

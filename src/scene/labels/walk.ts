@@ -1,4 +1,4 @@
-// The keyboard walk over the figure (the original stage.js: Tab steps through every structure, the arrows follow the flow). Pure: which vessel is
+// The keyboard walk over the figure. Pure: which vessel is
 // next, and what a screen reader hears. The component (VesselWalk.tsx) only turns these into buttons and focus.
 import { MAPPED } from '../vessels/network.ts';
 import { PART_OF } from '../../engine/hales/portal/topology.js';
@@ -15,7 +15,7 @@ function nameOf(edge: string, fallback: string): string {
 }
 
 /** The vessel one step along the flow (`down`) or against it (`up`) from `id`, given the sign of its flow now (negative: reversed, so the
- *  steps swap, as the original's ArrowRight does). The first drawn vessel that carries on from the node at that end, or null at the end of the line. */
+ *  steps swap). The first drawn vessel that carries on from the node at that end, or null at the end of the line. */
 export function step(id: string, dir: 'down' | 'up', flow: number, drawn: readonly WalkVessel[] = WALK): string | null {
   const v = drawn.find((x) => x.id === id);
   if (!v) return null;
@@ -40,7 +40,7 @@ export function neighbourInOrder(id: string, delta: 1 | -1, drawn: readonly Walk
   return i < 0 ? null : drawn[i + delta]?.id ?? null;
 }
 
-/** The figure's stations (the original fig-stations.js, the order the blood meets them, gut to heart): the arrows step through these, Shift + arrow follows the vessel along the flow. */
+/** The figure's stations: the arrows step through these, Shift + arrow follows the vessel along the flow. */
 export const STATIONS: readonly { name: string; ids: readonly string[] }[] = [
   { name: 'Superior mesenteric vein', ids: ['SMV_CONF'] },
   { name: 'Splenic vein', ids: ['SV_CONF'] },

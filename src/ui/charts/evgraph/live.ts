@@ -12,7 +12,7 @@ export interface FrameSource {
   /** the run reads a reading every 100 ms of model time: while its feed stands the engine must post a frame at every check, not only its heartbeat (engine/boot.ts holdTraces). Returns the release. */
   hold?(): () => void;
 }
-/** One reading per this many model seconds (original polled every 100 ms of the model's own clock). */
+/** One reading per this many model seconds (100 ms of the model's own clock). */
 export const FEED_DT = 0.1;
 
 let key = '';

@@ -1,6 +1,6 @@
-// The colour key of each lens (the original top bar's #legend, main.js renderLegend): a title and unit, a two-word caption for narrow screens,
+// The colour key of each lens (the top bar's #legend, main.js renderLegend): a title and unit, a two-word caption for narrow screens,
 // a bar with its numbers and ticks, or dots and short names for the stream lenses, and the sentence a screen reader gets. The words are the
-// the original (tests/lens-legend.test.ts finds every one in main.js when PPS_2D_REPO is set). Pure data: LensKey.tsx draws it.
+// the (tests/lens-legend.test.ts finds every one in main.js when PPS_2D_REPO is set). Pure data: LensKey.tsx draws it.
 import { LENS_SHARED, LENS_TOKENS } from './tokens.ts';
 import { LENS_WORDS } from './words.ts';
 import { type LensId, HEAT_MAX, flowPos, oxygenPos, rampOf } from './model.ts';
@@ -23,7 +23,7 @@ export interface LegendSpec {
   /** category dots with short names (Blood origin, First pass, direction, anatomy) */
   dots?: LegendDot[];
   note?: string;
-  /** words for the dots' row as a hover title, not printed (the original's First pass: `LG_FP_DOTS title`; printing it wrapped the lens bar to a second row) */
+  /** words for the dots' row as a hover title, not printed (the First pass: `LG_FP_DOTS title`; printing it wrapped the lens bar to a second row) */
   dotsTitle?: string;
   aria: string;
 }

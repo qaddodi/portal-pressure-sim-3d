@@ -1,8 +1,8 @@
-// Tests > Pressure > Along the circuit (charts.js createProfile, "the hydraulic grade line"): the pressure from gut to heart through the stations of the original's own path, the
+// Tests > Pressure > Along the circuit (charts.js createProfile, "the hydraulic grade line"): the pressure from gut to heart through the stations of its own path, the
 // healthy line dashed beneath it, the compared moment dotted, each station's value placed where it stands clear of the line and the dots, the LIVER band, and the HVPG and PPG
 // brackets with their pills. Where the plot is too short for its pills the brackets take rows of their own under the names ("band"), and where even that is too short the chart
 // becomes five stations in a row ("strip"). Pure in the pressures and the box (the same inputs, the same frame); the form (plot/band/strip) follows the box alone (formOf), so a test reads the words
-// without a browser. The stations, names, offsets and words are the original's, copied by the retired copy script; the drawing below is charts.js drawWith/drawStrip written as
+// without a browser. The stations, names, offsets and words are copied by script; the drawing below is charts.js drawWith/drawStrip written as
 // shapes (the GPU chart's display list) instead of canvas calls.
 import type { Frame, Shape, TextShape } from '../../charts/scene.ts';
 import type { Palette } from '../../charts/palette.ts';
@@ -58,7 +58,7 @@ const DIM_NAME = (k: string, hid?: ReadonlySet<string> | null) => `${k === 'PPG'
 const W = (s: string, size: number, weight: number) => measure(s, size, weight);
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 
-// the pressure ramp (pressure-ramp.ts, the one source), read over 0..35 in 256 steps as the original's colormap.js pressureColor does
+// the pressure ramp (pressure-ramp.ts, the one source), read over 0..35 in 256 steps
 const RAMPS = new Map<string, ReturnType<typeof sampler>>();
 export function pressureColour(p: number, look: string): Rgba {
   let s = RAMPS.get(look);
@@ -196,7 +196,7 @@ export function bracketSummary(inp: Pick<ProfileInput, 'metrics' | 'hidden' | 'p
   return out.length ? ` ${out.join('. ')}.` : '';
 }
 
-/** The stations a screen reader hears (original speak): the path's venous stations and their pressures. */
+/** The stations a screen reader hears: the path's venous stations and their pressures. */
 export function itemsOf(inp: Pick<ProfileInput, 'P' | 'pathId'>): { name: string; v: number }[] {
   const path = curPath(inp.pathId);
   return STATIONS.get(path.id)!.filter((n) => NI[n] != null && Number.isFinite(inp.P[NI[n]!])).map((n) => ({ name: nameOf(path, n), v: inp.P[NI[n]!]! }));
@@ -332,7 +332,7 @@ function drawPlot(inp: ProfileInput, path: ProfilePath, pal: Palette, look: stri
   if (polyHealthy) out.push({ k: 'path', pts: flat(smoothPoly(polyHealthy)), pen: { color: faint, w: 1.5, dash: DASH_HEALTHY, cap: 'round', join: 'round' } });
   if (inp.snap) out.push({ k: 'path', pts: flat(smoothPoly(mkPoly(inp.snap))), pen: { color: pal.tok('s1'), w: 2, dash: DASH_SNAP, cap: 'round', join: 'round' } });
   const P0 = venous.map((i) => [x(i), y(now[i]!)]);
-  // the line and the soft area under it, in the colour of each station run into the next (original grad: a horizontal gradient across the stations)
+  // the line and the soft area under it, in the colour of each station run into the next (a horizontal gradient across the stations)
   const curve = smoothPoly(P0);
   if (P0.length > 1) {
     const x0 = P0[0]![0]!, span = Math.max(1, P0[P0.length - 1]![0]! - x0);

@@ -1,6 +1,6 @@
 // The ultrasound probe's look: approved 23 Nov 2026 as "1A", the classic curvilinear probe (docs/approved/us-probe.md, mock /mnt/project-files/us-probe-mocks/option1-variants/). Pure numbers, no three:
 // the body's outline (a convex face, a head, a waist, a grip, a boot), the bands of other colour that lie flush on it (the lens, the accent ring, the rubber boot), the seams between them, the status bead and
-// the short cable that fades out. Units are the original's device px along the probe's axis from the face (the app draws them at PROBE.SCALE), y across.
+// the short cable that fades out. Units are the device px along the probe's axis from the face (the app draws them at PROBE.SCALE), y across.
 //
 // WHERE the probe stands is the layout search's (kit/dop-probe.js: PROBE.LEN 84 and HALF 17.5 are its room); this file only says what is drawn there.
 

@@ -13,7 +13,7 @@ test('ScalePill\'s root is pz-ab and never carries pz-scales; no component in sr
   assert.ok(cls.includes('pz-ab') && !cls.includes('pz-scales'), `ScalePill root class: ${cls.join(' ')}`);
   const walk = (d: URL): URL[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (e.name === 'engine' ? [] : walk(new URL(e.name + '/', d))) : /\.tsx?$/.test(e.name) ? [new URL(e.name, d)] : []);
   const users = walk(new URL('../src/', import.meta.url)).filter((f) => /pz-scales/.test(readFileSync(f, 'utf8').replace(/\/\/.*|\/\*[\s\S]*?\*\//g, ''))).map((f) => f.pathname);
-  assert.deepEqual(users, [], 'a 3D component renders the original\'s floating pill class');
+  assert.deepEqual(users, [], 'a 3D component renders the floating pill class');
 });
 
 test('the Scale choices resolve to position static (in the card\'s flow) inside the teaching card, on every layout', () => {

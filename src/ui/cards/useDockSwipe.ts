@@ -96,7 +96,7 @@ export function useDockSwipe(o: Opts) {
   }, [o.enabled]);
 }
 
-/** A tap on the tucked card's edge: it comes back (original: a tap on the handle opens the card). */
+/** A tap on the tucked card's edge: it comes back (a tap on the handle opens the card). */
 export function openDock(onSettle: (closed: boolean) => void): void {
   const els = dataEls();
   if (!els) { onSettle(false); return; }

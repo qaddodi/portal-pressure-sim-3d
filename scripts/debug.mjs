@@ -1,4 +1,4 @@
-// One command for every debug tool: `npm run debug -- <verb> ...` (the original scripts/debug.mjs, with the verbs the 3D app has). Node only: nothing here opens a browser
+// One command for every debug tool: `npm run debug -- <verb> ...` (scripts/debug.mjs, with the verbs the 3D app has). Node only: nothing here opens a browser
 // (owner's rule: no headless runs; the play-tests and the sweeps run on his Mac in the Claude desktop browser, and `links` prints exactly what to open there).
 //
 //   npm run debug                                         this list
@@ -15,7 +15,7 @@
 //   npm run debug -- doc [--check]                        regenerate (or check) the tables of docs/debug.md from the rules, limits and flags
 //
 // `--print` after a verb that runs another script shows the command and runs nothing. Never run a sweep on GitHub Actions or in the cloud: a Sweep, Phone check or Full check is a link
-// on the owner's Mac. (An original-only verb, `sweep decks|specimens|turns`, drives a headless browser there and has no 3D counterpart on purpose: `links` replaces it.)
+// on the owner's Mac. (The verb `sweep decks|specimens|turns` drives a headless browser there and has no 3D counterpart on purpose: `links` replaces it.)
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

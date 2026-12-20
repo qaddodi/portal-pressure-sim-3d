@@ -1,5 +1,5 @@
 // Tube vs patient (ir-curves.js): the stent's flow against one setting of the stent, twice. The solid line is the stent IN THE PATIENT, each point the live patient with only that setting changed and
-// settled on the engine's worker; the dashed line is the same stent as a TUBE ON A BENCH. The chart is the deck's own (charts/curve CurveCard) on the tool the original file builds (curveToolOf).
+// settled on the engine's worker; the dashed line is the same stent as a TUBE ON A BENCH. The chart is the deck's own (charts/curve CurveCard) on the tool the file builds (curveToolOf).
 // The sweep is one piece of work with a life: WAITING (the change has to stop for SETTLE_MS), LOADING (the live snapshot and fingerprint are asked for), then the card works out its points; a finished sweep
 // is kept by the card, and only a changed patient, setting, stent or day makes another. After a TIPS nothing here says HVPG.
 import { useEffect, useMemo, useRef, useState } from 'react';

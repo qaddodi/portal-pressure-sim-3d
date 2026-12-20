@@ -1,5 +1,5 @@
-// The stent pictures' numbers and layout (original: tool-stent.js, stent-drop-pic.js, stent-trace-pic.js, stent-waist.js; looks chart-looks/stent.js): the side view of a TIPS or DIPS, the
-// longitudinal traces along it and the staircase of where its pressure goes. Every function is the original, lifted: no DOM, no easing (a Chart glides between frames). Units are the original's own
+// The stent pictures' numbers and layout (tool-stent.js, stent-drop-pic.js, stent-trace-pic.js, stent-waist.js; looks chart-looks/stent.js): the side view of a TIPS or DIPS, the
+// longitudinal traces along it and the staircase of where its pressure goes. Every function is lifted: no DOM, no easing (a Chart glides between frames). Units are its own
 // (a 320 wide picture; a frame scales them to the card's width).
 import { smooth01 } from '../kit/num.js';
 import { geomFix, geomOf, profileAt } from '../../../engine/hales/portal/stent-geom.js';
@@ -109,7 +109,7 @@ export function readStent(src: any, id: StentId): StentRead | null {
   return out;
 }
 
-/** Everything the three pictures draw from, at one moment (the original card's goal channels, unscaled). */
+/** Everything the three pictures draw from, at one moment (the card's goal channels, unscaled). */
 export interface StentState {
   id: StentId; have: boolean;
   sh: Geom; /** the end stenosis (0 to 1) and where along the stent it sits (0 to 1) */ s: number; site: number;

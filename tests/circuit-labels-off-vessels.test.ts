@@ -1,5 +1,5 @@
-// A station's reading in the Circuit stands clear of every vessel's line where any clear spot exists, as the original's does ("a reading that sits on a vessel moves to the nearest clear spot",
-// stage-label-solve.js), and the hepatic artery's caption is its name alone: original gives it no number ("the hepatic artery has no number to drop"). Judged on the real map's courses
+// A station's reading in the Circuit stands clear of every vessel's line where any clear spot exists, ("a reading that sits on a vessel moves to the nearest clear spot",
+// stage-label-solve.js), and the hepatic artery's caption is its name alone: it has no number ("the hepatic artery has no number to drop"). Judged on the real map's courses
 // with the real solver (no DOM, no three.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,7 +31,7 @@ const crosses = (l: readonly number[], b: { x0: number; y0: number; x1: number; 
   return false;
 };
 
-test('the hepatic artery is named, with no number (original: no reading for it)', () => {
+test('the hepatic artery is named, with no number (no reading for it)', () => {
   const ha = buildCaptions(ctx()).meta.get('HA');
   assert.ok(ha, 'it shows');
   assert.ok(ha!.forms.length >= 1);

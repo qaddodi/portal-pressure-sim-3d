@@ -8,7 +8,7 @@ export async function reloadKeepingState(): Promise<void> {
   location.replace(reloadUrl(location.href, Date.now(), state));
 }
 
-/** Drops this copy's service worker and caches (this scope's only: the original and other apps on the origin keep theirs). */
+/** Drops this copy's service worker and caches (this scope's only: other apps on the origin keep theirs). */
 export async function dropThisCopy(): Promise<void> {
   const scope = new URL('./', location.href), pre = cachePrefix(location.href), jobs: Promise<unknown>[] = [];
   if (navigator.serviceWorker?.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then((rs) => Promise.all(rs.filter((r) => r.scope === scope.href).map((r) => r.unregister()))));

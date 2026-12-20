@@ -1,5 +1,5 @@
 // The slides the 3D app holds that the deck does not: put in by a review of the owner's (scripts/source-edits.mjs, VARICES_REVIEW, 24 Nov 2026).
-// tests/decks-rw-copy.test.ts holds this list to the patches, so a new one is named here or that test fails. (Moved from src/parity when the original parity scaffolding was retired, 3 Dec 2026.)
+// tests/decks-rw-copy.test.ts holds this list to the patches, so a new one is named here or that test fails. (Moved from src/parity when the parity scaffolding was retired, 3 Dec 2026.)
 export const OWN_3D_SLIDES: readonly string[] = [
   'varices/gastric', 'varices/redwale', 'varices/primary', 'varices/secondary',
   // (the trichrome teaching slides: Mohammad, 30 Nov 2026, "integrate the trichrome in some slides ... with some teaching points")

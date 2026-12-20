@@ -1,4 +1,4 @@
-// The Sweep (the original gallery/sweep.js): open each specimen in each look, wait until the page is still, read the screen report's self-checks, and end with ONE Run report
+// The Sweep: open each specimen in each look, wait until the page is still, read the screen report's self-checks, and end with ONE Run report
 // (report/emit.js sweepRun). Pure of the page: the page hands in `deps`, so a Node test drives it with a fake app.
 import { sweepRun } from '../core/api.ts';
 import type { Entry } from './catalog.ts';

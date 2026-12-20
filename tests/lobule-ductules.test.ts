@@ -21,7 +21,7 @@ test('the channel tapers to nothing toward the central vein (about 90 % of the w
   assert.ok(lyTaper(0.28) > 0.2 && lyTaper(0.28) < 0.8, 'a smooth way between');
 });
 
-test('no flat lymph sleeve is drawn, and the channels are tubes no wider than the original\'s: the part\'s widest tube is half a sinusoid\'s radius, at its own course', () => {
+test('no flat lymph sleeve is drawn, and the channels are tubes no wider than this: the part\'s widest tube is half a sinusoid\'s radius, at its own course', () => {
   const l3 = new Lobule3D(flat, createShared());
   l3.buildForTest('light');
   assert.equal(l3.partsForTest.find((p) => p.toonMesh.name === 'lobule3d/disse'), undefined, 'the Disse sleeve is gone');

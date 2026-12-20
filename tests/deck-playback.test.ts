@@ -1,4 +1,4 @@
-// Playing a deck as original plays it (audit 20 Nov PM, §3.1–3.8 and 3.10): one "slide landed" signal for what waits for the end of a slide's move, the time-lapse's tiles that climb with the days,
+// Playing a deck (audit 20 Nov PM, §3.1–3.8 and 3.10): one "slide landed" signal for what waits for the end of a slide's move, the time-lapse's tiles that climb with the days,
 // a new patient put in under a dimmed figure, devices that ease out, the lens reset, and one animated way out of a talk. Pure parts are run; the wiring is held to its source.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -84,7 +84,7 @@ test('slide-motion: a new patient dips, a lapse plays its days, a treated patien
   assert.equal(changeKind({}, false, false), 'same');
   assert.equal(morphMsFor({}), MORPH_ONE_MS);
   assert.equal(morphMsFor({ cath: 'route' }), MORPH_CATH_MS);
-  assert.ok(MORPH_ONE_MS === 1200 && MORPH_CATH_MS === 2000, 'original MORPH_ONE_MS and MORPH_MS');
+  assert.ok(MORPH_ONE_MS === 1200 && MORPH_CATH_MS === 2000, 'MORPH_ONE_MS and MORPH_MS');
 });
 
 test('the tiles of a running time-lapse read the live figure, not the slide\'s end; the rest of the deck stays', () => {
@@ -163,7 +163,7 @@ test('Esc, the ✕, Finish and a swipe past the last slide leave through one ani
   // (the page's Esc never ends a talk since 3 Dec, I-03: only the talk's own Esc, above, does)
 });
 
-test('a talk opens behind original\'s "Preparing the slides" cover, and the cover lifts when the first slide has landed', () => {
+test('a talk opens behind the "Preparing the slides" cover, and the cover lifts when the first slide has landed', () => {
   const t = src('src/ui/shell/talk.ts');
   assert.match(t, /coverUp\(deck\.title\)/);
   assert.match(t, /onLanded\(\(\) => \{ off\(\); if \(mine === startGen\) void coverDown\(\)/);
@@ -177,7 +177,7 @@ test('the figure is never dimmed by a case card or a slide change: no veil dip, 
   const layer = src('src/ui/cards/CardLayer.tsx');
   assert.doesNotMatch(layer, /on dip/, 'no wash behind a case card');
   assert.doesNotMatch(src('src/ui/deck-ui.css'), /pz-veil\.dip/);
-  // (the lifted original rule `#stageView.pz-out { opacity: .22 }` stays in the lifted css, but nothing in the 3D app ever puts the class on the view)
+  // (the lifted rule `#stageView.pz-out { opacity: .22 }` stays in the lifted css, but nothing in the 3D app ever puts the class on the view)
   for (const f of ['src/ui/cards/CardLayer.tsx', 'src/ui/cards/CardFrame.tsx', 'src/ui/shell/talk.ts', 'src/ui/talk/deck-model.ts', 'src/decks/hp/link.ts', 'src/ui/shell/figure-dip.ts']) assert.doesNotMatch(src(f).replace(/\/\/.*$/gm, ''), /['"`]pz-out['"`]/, f);
   // the lit/unlit label dim stays: the 3D labels are drawn by the scene, so the dim is the one alpha in scene/labels/alpha.ts (the lifted .lb.unlit css rule had nothing setting its class and left with the dead css, 3 Dec 2026)
   assert.match(src('src/scene/labels/alpha.ts'), /export const DIM_ALPHA = 0\.65;/, 'the lit/unlit label dim stays at 65 %');

@@ -1,4 +1,4 @@
-// The Circuit view: the change between the Anatomy and the Circuit, the circuit's quarter turn, and what stands on the map. One owner of the change's clock (the original stage's viewClock),
+// The Circuit view: the change between the Anatomy and the Circuit, the circuit's quarter turn, and what stands on the map. One owner of the change's clock (viewClock),
 // of the turn's, and of the vessels' tracks. The scene calls `update(now)` once a frame (the clock's camera phase) and asks `moving` whether another frame is needed.
 //   t   the change's eased share, 0 the body, 1 the map (a tween from where it stands to the end asked for, the camera's own ease and length: they land together)
 //   rr  the turn's eased share, 0 the wide map, 1 upright (flow bottom to top); it is part of the map course, never of the world, so nothing pops at either end
@@ -74,7 +74,7 @@ export class CircuitView {
     const to = circuit ? 1 : 0;
     this.change.aim(to, now, this.changeMs(to));
   }
-  /** How long the change takes from where it stands to `to` (the original viewXfLeftMs: the share still to go on its one clock). Reduce Motion: the camera's short form, which the camera
+  /** How long the change takes from where it stands to `to` (viewXfLeftMs: the share still to go on its one clock). Reduce Motion: the camera's short form, which the camera
    *  is asked for with this same number, so the map and the camera land together; never 0 (4 Dec M-03: it was 0 under the flag and kept 1300 ms while the camera took 300). */
   changeMs(to = this.change.target): number { return reducedMs(Math.abs(to - this.change.value) * VIEW_CHANGE_MS); }
   /** Stand the map upright (flow bottom to top) or lay it wide again. */

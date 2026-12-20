@@ -1,7 +1,7 @@
-// A card zoomed to the middle of the screen: the original card-zoom.js, ported (Mac and iPad on its side; Mohammad, 28 Oct: "the camera should like zoom on the
+// A card zoomed to the middle of the screen: the card-zoom.js, ported (Mac and iPad on its side; Mohammad, 28 Oct: "the camera should like zoom on the
 // card to display it centered large in middle of the screen", the text "shouldn't like make the text smaller"). The tapped card and the cards beside it
 // glide and grow as one piece by a transform about the tapped card's middle, so its words and pictures only get larger; a veil dims the rest of the page and
-// takes the tap back; the figure behind stays where it is. Nothing pauses. Same numbers as the original: at most 2.2 times, at least 1.2 (under that the card is large
+// takes the tap back; the figure behind stays where it is. Nothing pauses. At most 2.2 times, at least 1.2 (under that the card is large
 // enough already), the room round it a tenth of the shorter side between 72 and 110 px, 520 ms in on the arrive curve and 440 ms back, a zoom shut part of the
 // way in goes back in the part of the time it got. Written on the one clock (tween phase) as inline `translate` and `scale` (they compose with the rail's
 // transform and the height glide, which stay untouched). The tap, Esc, a slide change and a resize put it back.
@@ -22,7 +22,7 @@ export { zoomKOf, onZoomK } from './zoom-k.ts';
 export const LAID_ZOOM = false;
 // (the card's own two times, the owner's pick on the 19 Dec motion mock: in 520, out 340)
 export const ZOOM_MAX = 2.2, ZOOM_MIN = 1.2, ZOOM_MS = CARD_IN_MS, SHUT_MS = CARD_OUT_MS;
-export { easeArrive };   // (the original --ease-arrive: the one curve, clock/tween.ts)
+export { easeArrive };   // (the --ease-arrive: the one curve, clock/tween.ts)
 
 export interface Box { left: number; top: number; width: number; height: number }
 export interface Cur { dx: number; dy: number; s: number }

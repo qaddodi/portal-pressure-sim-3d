@@ -1,4 +1,4 @@
-// What the original files copied into ir/copied/ import from util.js, charts.js, trace-gl.js and store.js, in this app's terms. Hand-written; the copies name only what is here.
+// What the files copied into ir/copied/ import from util.js, charts.js, trace-gl.js and store.js, in this app's terms. Hand-written; the copies name only what is here.
 import { fmt as chartFmt } from '../../charts/fmt.ts';
 import { TOKENS } from '../../charts/kit/theme-tokens.js';
 import { PAPER_INK } from '../../charts/paper-ink.ts';
@@ -20,6 +20,6 @@ export const cssVar = (name) => { const k = name.replace(/^--/, ''); return TOKE
 export const FONT = (w = 500, px = 11) => `${w} ${px}px Inter`;
 /** The monitor is drawn on the drawer it is handed (ir/ctx-frame.ts), which stands in for the GPU's flat context: { ctx, w, h }. */
 export const fitPen = (cv, g) => g;
-/** The model's newest frame, as the original's store.get().frame. */
+/** The model's newest frame, as the store.get().frame. */
 // (the SHOWN pressures, or the slide's own while one is pinned: tests/slide/reads.ts, the one place a measurement is read from)
 export const store = { get: () => ({ frame: readFrame(latest.frame) }) };

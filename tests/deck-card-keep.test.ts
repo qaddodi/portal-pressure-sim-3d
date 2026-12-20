@@ -5,8 +5,8 @@ import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { dataKeys, keepData } from '../src/ui/cards/keep.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 
-// Mohammad, 20 Nov: in the Circulation deck the instrument card must persist from one slide to the next that shares it (original card-keep.js keepData), and only the words card change.
-test('the card the original keeps is one card here: the same key on both slides', async () => {
+// Mohammad, 20 Nov: in the Circulation deck the instrument card must persist from one slide to the next that shares it, and only the words card change.
+test('the card a slide keeps is one card here: the same key on both slides', async () => {
   const deck = (await loadBuiltin('circulation'))!;
   const stops = stopsOf(deck);
   const keys = dataKeys(deck, stops);

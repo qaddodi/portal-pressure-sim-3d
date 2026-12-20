@@ -1,5 +1,5 @@
 // The line the figure draws on the body for the disease, not on an organ: the flank (the abdominal wall's outline, drawn only once ascites bulges it: stage-transitions.js
-// drawAscites, `.flank`). It lies behind the organs. The original draws the navel's ring while the paraumbilical vein opens (caputK); the 3D figure does not (Mohammad, 22 Nov: the tan ring beside the
+// drawAscites, `.flank`). It lies behind the organs. The 3D figure draws no ring at the navel while the paraumbilical vein opens (caputK) (Mohammad, 22 Nov: the tan ring beside the
 // caput's hub was an artefact), but the eased share is kept (`state().navel`).
 import { ORDER } from '../compositor.ts';
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial } from 'three';
@@ -45,7 +45,7 @@ export class Landmarks {
   private caputHeld: number | null = null;
   private caput = new Eased(0, 0.3, 0.004);
   private fade = 1;
-  /** the flank's shown share (0 or 1): it comes in with the first litres, as the original (u >= 0.04 of 8.5 L) */
+  /** the flank's shown share (0 or 1): it comes in with the first litres (u >= 0.04 of 8.5 L) */
   private flankOn = false;
   constructor() {
     for (const m of [this.flank]) { m.frustumCulled = false; m.visible = false; this.group.add(m); }
@@ -55,7 +55,7 @@ export class Landmarks {
   applyLook(look: LookId): void {
     (this.flank.material as MeshBasicMaterial).color = rawColor(BODY_LINE[look]);
   }
-  /** The wall's outline follows the shown ascites volume (mL) in the original half-unit steps; it appears from 4% of 8.5 L. */
+  /** The wall's outline follows the shown ascites volume (mL) in the half-unit steps; it appears from 4% of 8.5 L. */
   setAscites(ml: number): void {
     const on = ml / 8500 >= 0.04, step = on ? bulgeStep(ml) : -1;
     this.flankOn = on;

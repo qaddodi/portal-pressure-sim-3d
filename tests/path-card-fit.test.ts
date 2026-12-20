@@ -58,7 +58,7 @@ function roomOf(vp: Vp, p: Awaited<ReturnType<typeof paths>>[number]): number {
   return Math.max(0, plan.maxH.data - (2 * cardPad(vp.w, vp.h).y + 2) - (p.tiles.length ? 56 : 0));
 }
 
-test('the fit\'s type: each role above 12 px steps down with k and never under 12 px, a role at 12 stays put, a line height follows its size, and k = 1 is the original table itself', () => {
+test('the fit\'s type: each role above 12 px steps down with k and never under 12 px, a role at 12 stays put, a line height follows its size, and k = 1 is the table itself', () => {
   assert.equal(rolesAt(1), ROLE);
   assert.equal(helpersAt(1), CARD_HELPERS);
   assert.equal(helpersAt(0.7), helpersAt(0.7), 'one helpers object for each step: the card layouts memoise their lines against it');

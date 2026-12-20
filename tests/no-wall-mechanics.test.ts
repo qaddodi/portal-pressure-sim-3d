@@ -1,4 +1,4 @@
-// The Endoscopy tab is the scope's views only (owner, 2 Dec 2026: "Remove wall mechanics so it's just scope views"). Wall mechanics (the varix's cross-section under Laplace's law, the original's
+// The Endoscopy tab is the scope's views only (owner, 2 Dec 2026: "Remove wall mechanics so it's just scope views"). Wall mechanics (the varix's cross-section under Laplace's law, its
 // createVarixWall) is gone at its root: no switch choice, no view, no model or geometry, no words, no card back, no slide tool and no styles. Each rule below reads the table or tree the app
 // is built from, so a slide, a back or a switch that brings it back fails here.
 import test from 'node:test';

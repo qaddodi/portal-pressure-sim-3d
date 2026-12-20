@@ -63,7 +63,7 @@ for (const [name, asks] of CASES) {
   test(`${name}: nothing of the scope shows above the esophagus's upper fade, going in or out`, () => {
     const r = walk(asks);
     assert.ok(r.excess <= TOL, `the scope is drawn ${r.excess.toFixed(3)} stronger than the esophagus at its height`);
-    assert.ok(r.top >= -40 - 1e-6, `the highest point of the scope that shows is at the original y ${r.top.toFixed(1)}, above where the esophagus is gone (-40)`);
+    assert.ok(r.top >= -40 - 1e-6, `the highest point of the scope that shows is at the figure y ${r.top.toFixed(1)}, above where the esophagus is gone (-40)`);
   });
 }
 
@@ -86,5 +86,5 @@ test('the EUS-PPG run that drives the scope (Tests card and its slides) from the
     const f = frame(sc); excess = Math.max(excess, f.excess); top = Math.min(top, f.top);
   }
   assert.ok(excess <= TOL, `drawn ${excess.toFixed(3)} stronger than the esophagus`);
-  assert.ok(top >= -40 - 1e-6, `highest shown at the original y ${top.toFixed(1)}`);
+  assert.ok(top >= -40 - 1e-6, `highest shown at the figure y ${top.toFixed(1)}`);
 });

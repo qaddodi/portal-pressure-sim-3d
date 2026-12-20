@@ -1,7 +1,7 @@
 // Mohammad 23 Nov: "EUS PPG slides do not display the PV and HV pressure as callouts". Root cause: a measurement's reading tags (scene/labels/proc-cards.ts `runCards`, drawn as label tags by the layer) were
 // started only by the Tests cards (ui/tests/endo/eus-run.ts, ir/run.ts). The talk's own run (ui/deck/procs-link.ts `begin`, `procedure.drive`) never started them, so on every slide that plays the EUS-PPG,
 // the HVPG catheter, the IR pressures or the TIPS gradient the figure showed no reading at all. Here: the talk's run starts, feeds and ends them for every kind that has readings, and the readings the
-// cards print come in the order the original spec says (PV, then HV, then their gradient) from the one place the Tests cards use.
+// cards print come in the order the spec says (PV, then HV, then their gradient) from the one place the Tests cards use.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -31,7 +31,7 @@ function run(kind: string): { kinds: string; text: ProcCards['text'] }[] {
 
 test('the EUS-PPG shows the PV reading, then the HV reading with it, then the gradient they make, then none', () => {
   const seen = run('eus'), s = seen.map((x) => x.kinds);
-  // the original spec: nothing, the PV (the portal target's card, key 'w' here), the HV beside it ('f'), the stack of the two with their gradient ('s'), then it goes as the scope does
+  // the spec: nothing, the PV (the portal target's card, key 'w' here), the HV beside it ('f'), the stack of the two with their gradient ('s'), then it goes as the scope does
   assert.deepEqual(s, ['', 'w', 'wf', 's', ''], 'the cards come in this order');
   const res = seen[3]!.text;
   assert.match(res.w, /\d/, 'the PV reads a number');
@@ -40,7 +40,7 @@ test('the EUS-PPG shows the PV reading, then the HV reading with it, then the gr
   assert.ok(res.hv != null && Number.isFinite(res.hv), 'and its band has a value');
 });
 
-test('every procedure kind that has readings in the original spec shows at least one reading on the figure', () => {
+test('every procedure kind that has readings in the spec shows at least one reading on the figure', () => {
   const kinds = Object.keys(READS).filter((k) => (specOf(k) as Spec | null)?.labels);
   for (const k of ['eus', 'hvpgcath', 'irivc', 'irpv', 'tipsgrad']) assert.ok(kinds.includes(k), `${k} has readings`);
   for (const k of kinds) assert.ok(run(k).some((x) => x.kinds.length > 0), `${k}: no reading ever stands`);

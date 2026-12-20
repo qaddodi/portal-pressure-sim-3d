@@ -1,11 +1,11 @@
-// Next during a time-lapse (original V-SLIDE-10, presenter.js `next` and `skipLapse`): the first Next runs the days that are left in about 600 ms and stops on the lapse's end; the
-// second goes on to the next slide. Back is not here: it leaves the slide (hp/link.ts stops the days as the position changes), as the original's `go` does.
+// Next during a time-lapse (V-SLIDE-10): the first Next runs the days that are left in about 600 ms and stops on the lapse's end; the
+// second goes on to the next slide. Back is not here: it leaves the slide (hp/link.ts stops the days as the position changes).
 //
 // This file is the seam, with no imports: the lapse player (decks/hp/lapse.ts) registers what it can do while days are running (`setLapseSkip`), and the presenter's move
 // (ui/ui-store.ts `move`, which every Next goes through: the keys, the clicker, the bar, a swipe, the presenter view) asks it first, as it asks the HVPG card (ui/talk/tool-step.ts).
 // The pure parts of the pace (what day the counter shows, how the rest of the days are run) are here too, so they are tested without an engine.
 
-/** How long Next gives the days that are left (original: `lapseFast { ms: 600 }`, `run { speed: lapseLeft / 0.6 }`). */
+/** How long Next gives the days that are left (`{ ms: 600 }`, `{ speed: lapseLeft / 0.6 }`). */
 export const SKIP_MS = 600;
 
 /** The days' counter as a straight line in time: at `t0` (ms) it showed `d0` days and runs `rate` days a ms, never past `days`. */
@@ -17,7 +17,7 @@ export const daysAt = (p: Pace, now: number): number => Math.min(p.days, Math.ma
 /** The pace a Next gives a lapse that has run to `d` of its days at `now`: the days left in SKIP_MS, the counter carrying on from `d` (it never jumps). */
 export const skipPace = (days: number, d: number, now: number): Pace => ({ t0: now, d0: d, rate: Math.max(0, days - d) / SKIP_MS, days });
 
-/** The engine's clock speed (sim days a second) that runs `left` days in SKIP_MS (original: at least 1). */
+/** The engine's clock speed (sim days a second) that runs `left` days in SKIP_MS (at least 1). */
 export const skipSpeed = (left: number): number => Math.max(1, left / (SKIP_MS / 1000));
 
 /** the slow push curve (cam-arc.js driftEase): it gathers speed over the first fifth, moves evenly, settles over the last, so a push of seconds neither crawls at its ends nor rushes in its middle. */

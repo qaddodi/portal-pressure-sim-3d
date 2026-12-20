@@ -1,4 +1,4 @@
-// Cards fit the screen and its edges (the original fit and edge rules, read from the cards part of the screen report). In the 3D app a card is web text: its words, its
+// Cards fit the screen and its edges (fit and edge rules, read from the cards part of the screen report). In the 3D app a card is web text: its words, its
 // size and its place are measured in the page, so the rules judge those numbers, never a picture.
 import { registerRule } from '../core/rules.js';
 import { typeFor } from '../../layout/device.ts';

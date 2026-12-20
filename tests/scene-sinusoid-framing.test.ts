@@ -1,4 +1,4 @@
-// The sinusoid's framing as the camera really lands it (CameraRig, the projection itself, no GPU): px per µm on the screen against the original's own rule
+// The sinusoid's framing as the camera really lands it (CameraRig, the projection itself, no GPU): px per µm on the screen against its own rule
 // (sinusoid-view.js ensureGeo: VW.tk = clamp(short / across, 3, 14), across = lerp(40, 54, smooth(380, 720, short))), on the phone in portrait first (390 x 844).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,20 +27,20 @@ const land = (W: number, H: number, room: { x: number; y: number; w: number; h: 
   return { rig, shares, portrait, short };
 };
 
-test('on an iPhone held upright the sinusoid lands at the original\'s own scale, whole screen, and the dive ends at 1', () => {
+test('on an iPhone held upright the sinusoid lands at its own scale, whole screen, and the dive ends at 1', () => {
   for (const [W, H] of [[390, 844], [393, 852], [430, 932], [375, 667]] as const) {
     const room = sinusoidRoom({ w: W, h: H, safe: { top: 47, right: 0, bottom: 34, left: 0 } }, figureRoomInputs({ w: W, h: H, safe: { top: 47, right: 0, bottom: 34, left: 0 } }, 'phone-portrait'));
     const { rig, shares, portrait, short } = land(W, H, room);
     assert.ok(portrait, 'a phone upright runs the sinusoid top to bottom');
     const k = pxPerUm(rig, -Math.PI / 2);
-    assert.ok(Math.abs(k - twoD(short)) < 0.02, `${W}x${H}: ${k.toFixed(2)} px/µm, the original ${twoD(short).toFixed(2)}`);
+    assert.ok(Math.abs(k - twoD(short)) < 0.02, `${W}x${H}: ${k.toFixed(2)} px/µm, the rule ${twoD(short).toFixed(2)}`);
     assert.ok(k > 8, `${W}x${H}: close in, the lumen and its walls large (${k.toFixed(2)} px/µm)`);
     assert.equal(shares[shares.length - 1], 1, 'landed: the dive share is 1');
     assert.equal(rig.isMoving, false, 'landed: the camera has stopped');
   }
 });
 
-test('a big screen is held to 14 px per µm, as the original clamps it (never closer in than that)', () => {
+test('a big screen is held to 14 px per µm, as the rule clamps it (never closer in than that)', () => {
   const room = { x: 12, y: 80, w: 1416, h: 700 };
   const { rig, short } = land(1440, 900, room);
   assert.ok(Math.abs(pxPerUm(rig, 0) - twoD(short)) < 0.02);

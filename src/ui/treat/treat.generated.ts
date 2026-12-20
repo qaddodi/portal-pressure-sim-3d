@@ -1,5 +1,5 @@
 // Edit this file directly: no script makes it any more.
-// Treat's words: every string the original Treat card, its Changes list and its toasts say.
+// Treat's words: every string the Treat card, its Changes list and its toasts say.
 export const TREAT_WORDS = {
   "drugs": [
     {

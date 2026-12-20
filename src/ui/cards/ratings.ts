@@ -1,4 +1,4 @@
-// What a data-card tile may say about its number (owner, 27 Nov 2026, rulings C1 and C2 on the external review of capture 3531bdfa). The original tables (ui/deck/kit/table-marks.js, kept
+// What a data-card tile may say about its number (owner, 27 Nov 2026, rulings C1 and C2 on the external review of capture 3531bdfa). The tables (ui/deck/kit/table-marks.js, kept
 // character for character) rate every reading with a word; three of those ratings have no guideline behind them, and one is stated for a single use of the drug:
 //   - the portal vein, wedged and sinusoidal pressures are absolute pressures no guideline grades, so their words are the plain "Normal", "High" and "Very high", never "Severe" (C1). They keep
 //     their BAR (owner, 27 Nov, later the same day: "tiles should always have the normal values in the bars, or what is the point of the bars"): the model's reference bands, the same
@@ -9,7 +9,7 @@
 //     hypertension, not cirrhotic CSPH, so its tile keeps the plain number;
 //   - the HVPG response is a fall of ≥10% or an HVPG ≤12 mmHg before any bleed (fact nsbb.response), and ≥20% or ≤12 mmHg after one (fact nsbb.response.after-bleed; owner, 11 Dec 2026,
 //     two rules); the slide names its use (`hvpgRule`, decks/overlay/controls.ts).
-// Every place that reads a tile's rating (the tile, its bar, the colour of a number in the words) asks here, never the original table directly, so the rule is one rule.
+// Every place that reads a tile's rating (the tile, its bar, the colour of a number in the words) asks here, never the table directly, so the rule is one rule.
 import { rateOf as rateOfBase, rateShown as rateShownBase, tileOf, tileShown, RAW, SCALE as SCALE_BASE } from '../deck/kit/table-marks.js';
 import { lsmContext } from '../cuts.ts';
 import { factText, factValue } from '../../clinical/facts.ts';
@@ -18,7 +18,7 @@ export type Rating = readonly [string | null, string];
 type Fp = Readonly<Record<string, number | null | undefined>>;
 type Scale = readonly [number, number, readonly number[]];
 
-/** Pressures no guideline grades: they keep the model's reference bands (the original table's, the summary arrows' too) and say it in plain words, never the table's "Severe". */
+/** Pressures no guideline grades: they keep the model's reference bands (the table's, the summary arrows' too) and say it in plain words, never the table's "Severe". */
 export const MODEL_BANDED: ReadonlySet<string> = new Set(['pv', 'whvp', 'sin']);
 /** The right-sided pressures (owner, 27 Nov): amber over the first line, red over the second, the summary table's own (table-marks.js RAW), so the tile, its bar and the table's arrow cannot drift. */
 export const OVER_RAW: ReadonlySet<string> = new Set(['fhvp', 'ivc', 'ra']);
@@ -58,7 +58,7 @@ const PLT_BELOW: Rating = Object.freeze(['info', `<${PLT_RULE_OUT}`]) as Rating;
 // (a count at the rule-out line or above is normal: no word, but the green the bar's normal band and the dot wear)
 const PLT_NORMAL: Rating = Object.freeze(['ok', '']) as Rating;
 
-/** The tile's rating of a reading in state `f` (the original table's, less the three ratings above). */
+/** The tile's rating of a reading in state `f`. */
 export function rateOf(k: string, f: Fp | null | undefined): Rating {
   const v = f?.[k];
   if (MODEL_BANDED.has(k)) {
@@ -91,7 +91,7 @@ export const rateShown = (k: string, f: Fp | null | undefined): Rating => {
   return f && f[k] != null ? rateOf(k, { ...f, [k]: tileShown(k, f[k]) }) : rateOf(k, f);
 };
 
-/** A tile's scale: from, to and the cut-off ticks between its bands, the original table's except the one platelet line, the response's own cut and the portal flow's fasting range. */
+/** A tile's scale: from, to and the cut-off ticks between its bands, the table's except the one platelet line, the response's own cut and the portal flow's fasting range. */
 export function scaleOf(k: string, f?: Fp | null): Scale | undefined {
   // lint-ok unsafe-cast: the table as rows by key, the cast this line has always made
   const s: Scale | undefined = (SCALE_BASE as unknown as Record<string, Scale | undefined>)[k];

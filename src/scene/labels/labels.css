@@ -15,12 +15,12 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 .lb-key-wrap { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; will-change: transform; }   /* (it holds the key's glass: no opacity promotion, see above) */
 .lb[data-on], .lb-key-wrap[data-on], .lb-lead[data-on], .lb-anchor[data-on], .cm[data-on], .wb[data-on] { visibility: visible; }
 
-/* ── a station's label, as the original draws it: no backing, a small name in the quiet ink, the reading large and bold, a halo round every
+/* ── a station's label, no backing, a small name in the quiet ink, the reading large and bold, a halo round every
    letter, a thin leader to a small ring on the vessel. Sizes, weights, gaps, the halo and the look's ink are custom properties the layer
-   writes from the copied original values (type.ts); this file holds no figure of its own. ── */
+   writes from the copied values (type.ts); this file holds no figure of its own. ── */
 .lb { display: flex; align-items: baseline; box-sizing: border-box; padding: 0 var(--lb-pad-x); white-space: nowrap;
   font-family: var(--font-ui, Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif); font-variant-numeric: tabular-nums; }
-/* (a strut stands the baseline where the original writes it: --b from the top of the box, written with the size) */
+/* (a strut stands the baseline where the type module writes it: --b from the top of the box, written with the size) */
 .lb::before { content: ""; align-self: baseline; display: block; width: 0; height: var(--b, 0px); }
 .lb > span, .lb-word { line-height: 1; -webkit-text-stroke: var(--lb-halo-w) var(--lb-halo); paint-order: stroke fill; stroke-linejoin: round; }
 .lb .lb-name:empty, .cl .cl-n:empty, .cl .cl-u:empty, .lb.cc .cc-key:empty { display: none; }   /* (an empty part takes no room: written as text, never as style.display) */
@@ -30,7 +30,7 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 /* (.lb-word: words that stand on the figure outside the label layer and are set exactly as a figure name, the scope lens's caption (ScopeLens.tsx): the same rule, so they never
    drift apart; the element carries typeVars and lookVars as the layer does. Mohammad, 4 Dec: the lens's labels "more look like the labels we use") */
 .lb .lb-name, .lb-word { min-width: 0; flex: none; font-size: var(--lb-f-name); font-weight: var(--lb-w-name); color: var(--lb-name); }
-/* (a two-line name: the first line stands over the last, which is the name beside the reading; one line of the name's size at the original line height, 1.24, up) */
+/* (a two-line name: the first line stands over the last, which is the name beside the reading; one line of the name's size at the line height, 1.24, up) */
 .lb .lb-name[data-above] { position: relative; }
 .lb .lb-name[data-above]::before { content: attr(data-above); position: absolute; left: 0; bottom: calc(100% + 0.24em); white-space: nowrap; line-height: 1; }
 .lb .lb-val { margin-left: var(--lb-g-val); position: relative; display: inline-block; font-size: var(--lb-f-val); font-weight: var(--lb-w-val); color: var(--lb-val); }
@@ -82,7 +82,7 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 .cm svg { position: absolute; overflow: visible; display: block; }
 .cm path { fill: var(--lb-val); stroke: var(--lb-halo); stroke-width: var(--lb-halo-w); paint-order: stroke fill; stroke-linejoin: round; }
 
-/* a station the slide's words light takes the term's colour (original .lb.term: the station colour, a step toward the text so it reads on every look) */
+/* a station the slide's words light takes the term's colour (.lb.term: the station colour, a step toward the text so it reads on every look) */
 .lb[data-tone] .lb-name, .lb[data-tone] .lb-val, .lb[data-tone] .lb-unit, .lb[data-tone] .lb-delta { color: color-mix(in srgb, var(--lb-tone) 80%, var(--lb-val)); }
 .lb-anchor[data-tone] { border-color: var(--lb-tone); }
 .lb-lead[data-tone] { background: var(--lb-tone); }
@@ -201,7 +201,7 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 
 
 /* ── what a slide stands on the figure besides the names (figure-cards.ts): a mark's words, a site's reading, a numbered step, a caliper. The card is the catheter's
-   (.cl); a step is its round form; the portal blood's split is the original markup, styled by its lifted rules (.cath-label.site.split). ── */
+   (.cl); a step is its round form; the portal blood's split is plain markup, styled by its lifted rules (.cath-label.site.split). ── */
 .cl[data-fig="mark"] .cl-k { letter-spacing: 0; }
 .cl[data-fig="step"] { justify-content: center; align-items: center; padding: 0; }   /* (centred both ways: the base rule's baseline alignment left a lone number at the top of its box; Inter's digits are centred on the line box at line-height 1) */
 /* the portal blood's split stands at the placer's corner (paintSplit writes translate3d(x0, y0)): the `.cath-label` rule shifts it by translate: -50% calc(-100% - 18px), which put it half its width
@@ -212,14 +212,14 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 .cl-cal { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; }
 .cl-cal[data-on] { visibility: visible; }
 .cl-cal-line { position: absolute; left: 0; top: 0; width: 1px; height: 2px; margin-top: -1px; transform-origin: 0 50%; background: var(--text); will-change: transform; }
-/* the Circuit's bracket under a span of stations (original .fx-span-line: the quiet ink, 1.6 px, round ends): its line and a tick at each end, each a thin bar moved by transform */
+/* the Circuit's bracket under a span of stations (.fx-span-line: the quiet ink, 1.6 px, round ends): its line and a tick at each end, each a thin bar moved by transform */
 .cl-span { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; }
 .cl-span[data-on] { visibility: visible; }
 .cl-span-seg { position: absolute; left: 0; top: 0; width: 1px; height: 1.6px; margin-top: -0.8px; transform-origin: 0 50%; background: var(--text-2); will-change: transform; }
 .cl-cal-tick { position: absolute; left: 0; top: 0; width: 2px; height: 12px; margin: -6px 0 0 -1px; background: var(--text); will-change: transform; }
 
 /* ── the Tests devices' readings (probe-labels.ts decides, probe-labels-dom.ts writes transform and opacity only) ──
-   The FibroScan probe's screen: the stiffness and "kPa" on its display, turned with its body (original .scan-probe .sp-read, .sp-unit: 12 px, the number at 700, the unit at 600, the orange of the
+   The FibroScan probe's screen: the stiffness and "kPa" on its display, turned with its body (.scan-probe .sp-read, .sp-unit: 12 px, the number at 700, the unit at 600, the orange of the
    waves darkened). The Doppler gate's callout: the vessel's name, its velocity and the unit, set as a station's label is (the same halo, ink and type), fading with the probe. */
 .pl { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; will-change: transform, opacity; white-space: nowrap; transform-origin: 0 0; line-height: 1; }
 .pl[data-on] { visibility: visible; }
@@ -245,8 +245,8 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 .wb-halo { stroke: color-mix(in srgb, var(--lb-halo) 50%, transparent); stroke-width: calc(var(--wb-w) + 3px); }
 .wb-path { stroke: var(--lb-val); stroke-width: var(--wb-w); }
 
-/* ── a slide's callout, as the original draws it (every callout of a slide: a thick ring on the place, a leader of the same stroke, the words in the same colour, no card; lobule-zoom.js callEl,
-   callLine, callRing; `small.call`: stroke 4, danger / accent / quiet ink). The marks on a vessel or an organ (block, treat) are the original's solid pill in the same colour. ── */
+/* ── a slide's callout, (every callout of a slide: a thick ring on the place, a leader of the same stroke, the words in the same colour, no card; lobule-zoom.js callEl,
+   callLine, callRing; `small.call`: stroke 4, danger / accent / quiet ink). The marks on a vessel or an organ (block, treat) are a solid pill in the same colour. ── */
 .lz-co { position: absolute; left: 0; top: 0; pointer-events: none; --co: var(--cl-danger, var(--danger)); --co-ink: var(--cl-danger-ink, var(--danger)); }
 .lz-co[data-tone="accent"] { --co: var(--accent); --co-ink: var(--accent); }
 .lz-co[data-tone="wedge"] { --co: var(--tr-wedge); --co-ink: var(--tr-wedge-ink); }

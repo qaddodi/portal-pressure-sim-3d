@@ -7,9 +7,9 @@ import { fullRoom, effectiveDistance } from '../src/scene/camera/room.ts';
 import { SLIDE_MAX_MS, SLIDE_MIN_MS, STEP_MAX, slideMsOf, slideSpanOf, stepOf, wholeViewOf, zoomShare } from '../src/scene/camera/slide-time.ts';
 import { zoomLimits, homePan } from '../src/scene/gesture/view.ts';
 
-// Audit 20 Nov PM, section 2: a slide's camera moves as the original's planSlide does (800 to 1400 ms, an even log glide, a step clock capped at 50 ms), and the zoom limits are the whole figure's.
+// Audit 20 Nov PM, section 2: a slide's camera moves as planSlide does (800 to 1400 ms, an even log glide, a step clock capped at 50 ms), and the zoom limits are the whole figure's.
 
-test('a slide move takes the original\'s slideMs, clamped to 800 to 1400 ms (a third of a screen in 480 ms read as a swoop)', () => {
+test('a slide move takes slideMs, clamped to 800 to 1400 ms (a third of a screen in 480 ms read as a swoop)', () => {
   assert.equal(slideMsOf(0), 480); assert.equal(slideMsOf(0.5), 480); assert.equal(slideMsOf(0.9375), 900);
   assert.ok(slideMsOf(5) > 900 && slideMsOf(5) < 1300, 'beyond the knee it slows on toward 1300 instead of stopping');
   for (const d of [0, 0.1, 0.3, 0.5, 1, 3, 20]) { const m = slideSpanOf(d); assert.ok(m >= SLIDE_MIN_MS && m <= SLIDE_MAX_MS, `${d}: ${m}`); }
@@ -92,7 +92,7 @@ test('a time-lapse\'s push (a curve of its own) keeps the wall clock so it ends 
   assert.match(src, /this\.step = this\.easeFn \? dt : stepOf\(dt\)/);
 });
 
-test('the whole figure seen from a close shot: its zoom is the ratio of the distances, and the limits are the original\'s (least at the whole, most 6 x the whole)', () => {
+test('the whole figure seen from a close shot: its zoom is the ratio of the distances, and the limits are set (least at the whole, most 6 x the whole)', () => {
   const room = fullRoom(800, 600);
   const whole = SHOTS.play, close = SHOTS.pick;
   const v = wholeViewOf({ ...close, r: 1, half: [0.3, 0.3] }, whole, room, 600, 800);

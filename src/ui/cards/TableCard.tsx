@@ -1,4 +1,4 @@
-// The summary table (the original `visual: 'table'`), drawn as the original draws it (presenter.js summaryTable, its own stylesheet in src/ui/styles: `.pz-table`): ONE heading row, a row per patient
+// The summary table (`visual: 'table'`; its own stylesheet in src/ui/styles: `.pz-table`): ONE heading row, a row per patient
 // (its site's heading over its name), and in each cell an arrow, against normal (or against the row it is compared with), in the colour that goes with it;
 // only the reference row prints its numbers (owner, 27 Nov: arrows without numbers on each row; this reversed L6's value in every cell).
 // On a phone each row is one line of a grid (styles: `.pz-table tr`). Every cell is computed by
@@ -16,12 +16,12 @@ import { readBox, readStyle, readMetric, readTextRects } from '../layout-snap.ts
 import { chooseHeads, wrapFits, roomFits, HEAD_AIR_PX, slantPitch, slantHeight, slantReach, slantLeftover, setHeads, headModeOf, groupRuns, showGroups, type HeadMode } from './table-heads.ts';
 import { unitRuns, bandNeeds, bandFits } from './table-heads.ts';
 
-/** the original purpose-drawn arrow (styles `.pz-arr`): one arrow, two, or the level dash for a cell within normal. */
+/** the purpose-drawn arrow (styles `.pz-arr`): one arrow, two, or the level dash for a cell within normal. */
 export const Arrow = ({ n }: { n: number }) => (
   <span className={`pz-arr${n < 0 ? ' dn' : ''}${n === 0 ? ' zero' : ''}`} aria-hidden="true"><i className="pz-ag"><i /></i></span>
 );
 const None = () => <span className="pz-nm" aria-hidden="true" />;
-/** A legend line with its symbols drawn as the table's own (the original withArrows): arrows, the dash and the ring. */
+/** A legend line with its symbols drawn as the table's own: arrows, the dash and the ring. */
 /** `rated`: the table's cells are rated against normal (not against a row), so a legend arrow wears the colour its cells do: one arrow past normal amber, two past the red cut-off red, below and level quiet (the cells' `data-rate`). */
 export const withArrows = (t: string, rated = false) => t.split(/(red ↑|↑↑|↓↓|↑|↓|•|○)/).map((x, i) => {
   const tone = (r: 'mid' | 'hi' | null, el: ReactNode) => (rated && r ? <span key={i} className="pz-lg" data-rate={r}>{el}</span> : el);

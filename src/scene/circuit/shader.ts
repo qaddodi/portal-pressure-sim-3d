@@ -1,6 +1,6 @@
 // The Anatomy-to-Circuit morph, in the vessel's vertex shader: every tube vertex stands where its body course puts it, and flies to where its map course puts it. The
 // vertex carries its map course's centre (cC) and direction (tC), its place round the tube in a frame that is fixed by the direction (fr), and its flow rank and its place
-// along the course (pk). The morph is the original flow peel (peel.ts) on each vertex's own rank; the tube is rebuilt round the morphed centre, so it never thins or
+// along the course (pk). The morph is the flow peel (peel.ts) on each vertex's own rank; the tube is rebuilt round the morphed centre, so it never thins or
 // folds as it turns from one plane to the other. The vessels the plain peel cannot carry (those that reverse, those with a pinned end) add their track (morph.ts).
 // At circT 0 nothing here runs: the body is drawn exactly as it was. At circT 1 the vertex is exactly the map course's.
 import { PEEL_DL } from './data.ts';
@@ -18,7 +18,7 @@ attribute vec2 cl;
 // the map course's heading turned so far (rad, counter-clockwise, from the vessel's start): the stent's cells keep their size round a corner (vessels/shaders.ts vSkew)
 attribute float turn;
 uniform float circT;
-// 1 on a vertex that stays where it is through the change, fading with the original's clamp(1 - 2 * T0) (see circuitMorph), read by the fragment stage as a dither (vessels/shaders.ts)
+// 1 on a vertex that stays where it is through the change, fading with the clamp(1 - 2 * T0) (see circuitMorph), read by the fragment stage as a dither (vessels/shaders.ts)
 varying float circStay;
 float circShare = 0.0;   // this vertex's share of the change (the peel on its rank), kept for the width and the units the shader reads after the morph
 uniform vec2 circRot;

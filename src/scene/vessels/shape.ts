@@ -1,4 +1,4 @@
-// A vessel's tubes at its present shape: its own course (coiled as it opens), the strands of a braided collateral, or a fan of tributaries. Built from the original
+// A vessel's tubes at its present shape: its own course (coiled as it opens), the strands of a braided collateral, or a fan of tributaries. Built from the
 // figure's own courses and rules (coil.ts, coil-table.ts); the scene rewrites a vessel's positions in place when the shape moves (VesselObject.reshape).
 import { CatmullRomCurve3, Vector3 } from '../math/plain3.ts';
 import { FAN_TIP_FROM, fanCaps, fanLensRanges, fanTips } from './feeder-fan.ts';
@@ -122,7 +122,7 @@ const to3 = (pts: readonly (readonly [number, number])[], z: number, from?: numb
   });
 };
 
-/** A course's own depths (the approved placement): `z[i]` at the share `u[i]` of its original rest course's length. */
+/** A course's own depths (the approved placement): `z[i]` at the share `u[i]` of its rest course's length. */
 export interface Depth { u: readonly number[]; z: readonly number[] }
 const depthCache = new WeakMap<object, Depth>();
 /** The depth profile of a placed coil plan, or undefined (today's tiers). */
@@ -245,7 +245,7 @@ const minR = len3(0.35);
 const CAV_MEET = 1 / 7;
 
 const restCoils = new Map<string, ReturnType<typeof coilCourses>>();
-/** A coiling vessel's original courses at rest (no coil, no spread, no pin). */
+/** A coiling vessel's courses at rest (no coil, no spread, no pin). */
 function restCoil(v: NetVessel): ReturnType<typeof coilCourses> {
   let r = restCoils.get(v.id);
   if (!r) { const p = v.plan as unknown as { base: [number, number][]; coils: boolean }; r = coilCourses(v.id, p.base, p.coils, 0, 1); restCoils.set(v.id, r); }
@@ -385,7 +385,7 @@ function coursesOfRaw(v: NetVessel, s: ShapeState): Course[] {
     const atRest = restCoil(v);
     const depth = depthOf(plan);
     let m = to3(main, z, zf, zt, de.sf, de.st, de.through, atRest.main, depth);
-    // smooth joins: a branch's end onto its trunk, the ends' widths and caps by the pairs (smooth-joins.ts); off, the course is the original rule's own
+    // smooth joins: a branch's end onto its trunk, the ends' widths and caps by the pairs (smooth-joins.ts); off, the course is the plain rule's own
     const sj = smoothJoinsOn() ? SMOOTH.get(v.id) : undefined;
     let buried: readonly [Buried | null, Buried | null] | undefined;
     if (sj) { const f = fitEnds(v, m); m = f.pts; buried = f.buried; }
@@ -401,7 +401,7 @@ function coursesOfRaw(v: NetVessel, s: ShapeState): Course[] {
       if (capless) { const cl: [boolean, boolean] = [capless[0], capless[1]]; cl[cut] = false; capless = cl; }
     }
     const along = liverTaperOf(v.id);
-    // (a surgical shunt sewn onto a vein narrows to the host's caliber at that end, sinks inside its wall and flares at its heel: original SIDE_HOSTS / SINK / FLARED)
+    // (a surgical shunt sewn onto a vein narrows to the host's caliber at that end, sinks inside its wall and flares at its heel)
     if (sj && NARROWS_INTO_NEIGHBOUR(v) && !sj.taper) { const n0 = narrowTo(v, 0), n1 = narrowTo(v, 1); if (n0 < 1 || n1 < 1) taper = [Math.min(taper?.[0] ?? 1, n0), Math.min(taper?.[1] ?? 1, n1)]; }
     const sewn = shuntEnds(v.id);
     if (sewn) taper = [Math.min(taper?.[0] ?? 1, endShare(sewn[0], rad)), Math.min(taper?.[1] ?? 1, endShare(sewn[1], rad))];
@@ -426,7 +426,7 @@ function coursesOfRaw(v: NetVessel, s: ShapeState): Course[] {
     // (strands that wind round one axis meet on it: their union at a gathered end is one strand wide, so each is the trunk's whole width there; strands that part at once share it, coil.ts WEAVE)
     const gathered = WEAVE[v.id] ? 1 : strands.length;
     const fit = bundle && FAN_IDS.has(v.id);
-    // a strand's original course into the scene, on its rest course's depth (the live strands, and for the fan below the same strands at rest)
+    // a strand's course into the scene, on its rest course's depth (the live strands, and for the fan below the same strands at rest)
     const strand3 = (c: { pts: readonly (readonly [number, number])[]; dz?: readonly number[] }, i: number): Vec3[] =>
       to3(c.pts as [number, number][], z, zf, zt, de.sf, de.st, de.through, atRest.strands[i]?.pts ?? (depth ? atRest.main : undefined), depth).map((p, j): Vec3 => (c.dz ? [p[0], p[1], p[2] + len3(c.dz[j] ?? 0)] : p));
     const gvK = v.id === 'C2' ? GV_STRAND_K : 1;
@@ -514,7 +514,7 @@ export const STRAND_RINGS_MAX = 600;
 
 /** The tube segments each course is built with, fixed at rest so a coil changes positions and never the vertex count. */
 export function tubularOf(v: NetVessel, minFirst = 0): number[] {
-  // (always counted on the original rule's courses, so the vertex count never depends on the smooth-joins switch: a toggle rewrites the tubes in place, VesselObject.reshape)
+  // (always counted on the plain rule's courses, so the vertex count never depends on the smooth-joins switch: a toggle rewrites the tubes in place, VesselObject.reshape)
   const was = smoothJoinsOn();
   setSmoothJoins(false);
   const rest = (() => { try { return coursesOf(v, REST); } finally { setSmoothJoins(was); } })(), plan = v.plan!;
@@ -544,7 +544,7 @@ export function bodyTubularOf(v: NetVessel, minFirst = 0): number[] {
     return ringsForBends(rest[i]!.pts, rest[i]!.radius, bd ? Math.max(n, Math.ceil((bd.len / bd.lambda) * BEAD_RINGS)) : n);
   });
 }
-/** A original course relaxed (Laplacian, ends held): the cavernoma's channels, wound in the trunk's frame, bend no tighter than the vessels they join. */
+/** A rest course relaxed (Laplacian, ends held): the cavernoma's channels, wound in the trunk's frame, bend no tighter than the vessels they join. */
 function relax2(p: readonly (readonly [number, number])[], iters: number): [number, number][] {
   let D = p.map((q): [number, number] => [q[0], q[1]]);
   for (let it = 0; it < iters; it++) D = D.map((q, i): [number, number] => (i === 0 || i === D.length - 1 ? q : [0.25 * D[i - 1]![0] + 0.5 * q[0] + 0.25 * D[i + 1]![0], 0.25 * D[i - 1]![1] + 0.5 * q[1] + 0.25 * D[i + 1]![1]]));

@@ -9,7 +9,7 @@ import { SKIN_FS, SKIN_VS } from '../src/scene/vessels/skin/shaders.ts';
 import { clotUniforms, pieceRanges } from '../src/scene/disease/clots.ts';
 import { drawnHost } from '../src/scene/disease/host.ts';
 
-test('gate 1: the wall side of a clot rests on the lumen\'s edge, never past it, at every share, side, occlusion and 50 seeds; the twin equals the original\'s clotRadius and clotShift', () => {
+test('gate 1: the wall side of a clot rests on the lumen\'s edge, never past it, at every share, side, occlusion and 50 seeds; the twin equals clotRadius and clotShift', () => {
   for (let k = 0; k < 50; k++) for (const v of [0.2, 0.5, 0.66, 1]) for (let i = 0; i <= 40; i++) {
     const id = `seed-${k}`, f = i / 40, { h, c } = clotShapeAt(v, f, id), seed = hashSeed(id);
     assert.ok(Math.abs(c) + h <= CLOT_INSIDE + 1e-9, `${id} v${v} f${f}: ${Math.abs(c) + h}`);

@@ -1,7 +1,7 @@
 // The Gut to Heart chart as the Tests > Pressure pane draws it (docs/approved/tests-pressure-chart.md): the slide card's chart, no red block, in one panel. Since 4 Dec 2026 (his "1" on
 // "strip under the names") the order down the panel is: the zone names, the plot, the HVPG / EUS-PPG / PPG brackets in a strip between the plot's foot and the x axis, the x axis, the
 // station names, the "sinusoidal" bracket, and the circuit strip (the subway line) last. The zone tints run unbroken from the panel's top to its foot.
-// Without room for the strip (a box too short for it) the brackets stand inside the plot at its foot, placed by the original layout's own placeBrackets.
+// Without room for the strip (a box too short for it) the brackets stand inside the plot at its foot, placed by the layout's own placeBrackets.
 import type { ChartCtx } from '../Chart.tsx';
 import type { Frame, Shape } from '../scene.ts';
 import { placeBrackets, BR_PAD, BR_GAP } from './layout.generated.js';
@@ -28,7 +28,7 @@ export function planInside(w: number, h: number, f: number, goal: Goal, hl: Prof
   return { size, w, h, f, tw, G, goal, hl, bf, spans, sides, pills: null, names, bfName, rows: at, placed: rows != null } as ProfilePlan & { rows: number[]; placed: boolean };
 }
 
-// (the original layout's placer, its `prev` typed as the rows it takes)
+// (the layout's placer, its `prev` typed as the rows it takes)
 const placeRows = placeBrackets as (G: unknown, tw: unknown, goal: Goal, hl: Prof | null, bf: Prof | null, sides: unknown, prev: number[] | null, pills: unknown) => number[] | null;
 
 /** Air between the "sinusoidal" bracket and the circuit strip, px. */

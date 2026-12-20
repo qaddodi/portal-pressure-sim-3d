@@ -1,7 +1,7 @@
 // The stent editor, layout M1 (owner, 22 Nov 2026, mocks in /mnt/project-files/visual-mocks/tips-card/M1-*-min.png): plain ruled rows (Diameter, Stenosis, Waist), each its name, its value and one small line, a chevron; a tap opens that
 // row's controls indented right under it (its sliders, its two-way choice told by weight, Done), another tap moves the editor to that row, a tap on the open row, Done or Escape closes it. The card's actions stay under it.
 // One component for the TIPS and DIPS vessel card (its line of three numbers), a custom shunt's card (registerPanel('stent')) and the Tests card's IR pane (`lead`, and a vessel card's editor for that
-// stent then folds to one line of its narrowings, the way into that view: original play-test F39). Its rows' words and the controls are in stent-rows.ts and stent-controls.ts; the
+// stent then folds to one line of its narrowings, the way into that view: play-test F39). Its rows' words and the controls are in stent-rows.ts and stent-controls.ts; the
 // rows are this app's own (stent-editor.css; the base tile rules no longer reach them). Each drag is one History entry (first move of a gesture); the later moves edit it; a change made anywhere else
 // (the other card, a slide, undo) is followed. The motion is transforms and opacity only (Web Animations, FLIP): what is below the open row rides to its place, the editor fades up; the boxes are read once on the tap.
 // (The stent's picture above the numbers is the charts thread's: src/ui/charts.)
@@ -202,7 +202,7 @@ export function StentEditor({ id, lead = false }: StentEditorProps) {
   );
 }
 
-/** The TIPS and DIPS vessel card's three numbers (original tips-vessel.js): the PPG, the flow, the peak velocity, as the engine's frame has them. */
+/** The TIPS and DIPS vessel card's three numbers (tips-vessel.js): the PPG, the flow, the peak velocity, as the engine's frame has them. */
 function VesselKeys({ id }: { id: string }) {
   // (the three numbers as printed, read in the engine's selector: a frame that prints the same re-renders nothing, so the row is built once and only its figures change)
   const printed = useEngine((s) => {

@@ -1,7 +1,7 @@
 // Every pressure label on the approved placement hangs on its own drawn vessel, where that vessel is the one seen. The placed vessels cross in depth, so a dot
 // chosen only by its distance from the other dots stood under another vessel and its leader pointed at that one: "Lower IVC" on the left portal vein, "Hepatic artery" on the portal vein (the
 // artery's trunk runs behind it, 0.034 from its centreline where the radii make 0.033), "IVC" at the hepatic veins' mouth, "Right sinusoids" at a node nothing drawn marks, and a slide's card
-// at today's original place of its node (owner's iPhone, Anatomy and the Circulation deck, 24 Nov). Root: stations.ts `spreadAtRest` and the solver's slides knew the other dots, not the other
+// at today's place of its node (owner's iPhone, Anatomy and the Circulation deck, 24 Nov). Root: stations.ts `spreadAtRest` and the solver's slides knew the other dots, not the other
 // vessels. Pinned here, in the free view and under every slide's way of naming stations (presenting), on a phone and a Mac, with the figure's base vessels and with every collateral and shunt drawn.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -91,7 +91,7 @@ test('the hepatic artery is named on a stretch of its tree that is seen (its tru
   assert.equal(STATIONS.find((x) => x.id === 'SIN_L'), undefined, 'the sinusoids are named once');
 });
 
-test("a slide's card at a node or a plate point stands at the placed place, not today's original one", () => {
+test("a slide's card at a node or a plate point stands at the placed place, not today's one", () => {
   for (const n of ['RA', 'CONF', 'IVCS', 'RHV', 'SIN_R', 'PVH']) {
     const want = placedNode(n)!, got = anchorPoint({ node: n }, new Vector3())!;
     assert.ok(got && Math.hypot(got.x - want[0], got.y - want[1], got.z - want[2]) < 1e-9, n);

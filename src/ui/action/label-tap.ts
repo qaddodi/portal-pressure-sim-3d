@@ -1,5 +1,5 @@
-// What a tap on a station's label opens (original: stage-label-layer.js, `onSelect({ type: 'node', id })`, then actions.js NODE_SEL: "a label or station stands for a structure: clicking
-// 'Portal vein' opens the portal vein's card"). The station is turned into the structure it stands for here, then taken as a tap on that structure is (tap-select.ts): a vessel is lit, an organ
+// What a tap on a station's label opens (`onSelect({ type: 'node', id })`: a label or station stands for a structure, so clicking
+// 'Portal vein' opens the portal vein's card). The station is turned into the structure it stands for here, then taken as a tap on that structure is (tap-select.ts): a vessel is lit, an organ
 // opens its card, a second tap lets go.
 import type { FigureHit } from '../../scene/organs/pick.ts';
 import { normalizeSel } from './cards.ts';

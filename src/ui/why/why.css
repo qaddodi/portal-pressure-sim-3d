@@ -1,5 +1,5 @@
 @layer components {
-/* Why? (original app-02-controls.css .why-pop, .waterfall, .wf-*), in the 3D shell's tokens. */
+/* Why? (app-02-controls.css .why-pop, .waterfall, .wf-*), in the 3D shell's tokens. */
 .why-body { padding: 4px 12px 14px; }
 .why-body > * { transition: opacity var(--d-small) var(--ease); }
 /* (the patient has moved since this answer: it stays, faded, until the new one lands, bug hunt S-3) */

@@ -12,12 +12,12 @@ export const TRACES: readonly TraceDef[] = [
   { id: 'IVCS', day: 'ivc' }, { id: 'VAR', day: null }, { id: 'SV', day: 'sv' }, { id: 'SMV', day: null },
 ];
 
-/** The seconds a trace's right edge runs behind the newest sample, so the line glides between frames (original LAG_S). */
+/** The seconds a trace's right edge runs behind the newest sample, so the line glides between frames. */
 export const LAG_S = 0.12;
-/** The seconds of samples a beats window keeps in view of its scale (original FINE_S). */
+/** The seconds of samples a beats window keeps in view of its scale. */
 const FINE_S = 22;
 
-/** The word of an HVPG: its band's short word, with the bleed line's risk (original wordOf). */
+/** The word of an HVPG: its band's short word, with the bleed line's risk. */
 export const BLEED_BAND = `${HVPG_WORDS.danger[0]} · ${BLEED_WORD.toLowerCase()}`;
 /** `bleeding`: the patient is bleeding now (the model's `bleeding`), so the band never adds "bleed risk" (Mohammad's pick 4 Dec, Gastric varices 4: "CSPH" alone while bleeding). */
 export const hvpgWordOf = (v: number, bleeding = false): string => (v >= HVPG_CUTS.bleed && !bleeding ? BLEED_BAND : HVPG_WORDS[hvpgSev(v) as 'ok'][0]);
@@ -32,7 +32,7 @@ export interface Series { x: number[]; mid: number[] }
 function lowerBound(a: ArrayLike<number>, v: number): number { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m]! < v) lo = m + 1; else hi = m; } return lo; }
 function upperBound(a: ArrayLike<number>, v: number): number { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m]! <= v) lo = m + 1; else hi = m; } return lo; }
 
-/** A series thinned to about two points to a pixel column (a pulsatile trace has thousands of samples; original line()'s stride), its last point kept. */
+/** A series thinned to about two points to a pixel column (a pulsatile trace has thousands of samples; one stride), its last point kept. */
 function thin(s: Series, px: number): Series {
   const n = s.x.length, stride = Math.max(1, Math.floor(n / Math.max(40, px * 2)));
   if (stride === 1) return s;
@@ -42,7 +42,7 @@ function thin(s: Series, px: number): Series {
   return { x, mid };
 }
 
-/** The record's samples of a channel in [x0, x1], thinned to what a line of `px` pixels can show (original series(), the beats window). */
+/** The record's samples of a channel in [x0, x1], thinned to what a line of `px` pixels can show (the beats window). */
 export function seriesOf(rec: Record_, key: Channel, x0: number, x1: number, px: number): Series {
   const t = rec.t, v = rec.ch[key];
   const from = t.length ? Math.max(x0 - 0.05, t[t.length - 1]! - FINE_S) : x0;

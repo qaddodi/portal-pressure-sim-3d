@@ -1,5 +1,5 @@
 // The place the bleeding stream may be: the stomach and the esophagus as the 3D mesh covers them on the screen (x right, y down, figure units). The stream is drawn in front of the organs,
-// so "inside the esophagus and stomach" can only be judged against what the mesh covers on the screen; the original outline (kit/stomach-lumen.js) is not that, it is wider on the right and
+// so "inside the esophagus and stomach" can only be judged against what the mesh covers on the screen; the outline (kit/stomach-lumen.js) is not that, it is wider on the right and
 // has no notch where the esophagus enters (the gap beside it that the stream used to cross). Pure arithmetic on a mesh's positions: scripts/gen-lumen-mask.mjs writes the table that
 // lumen-mask.generated.ts holds, and tests/bleed-in-lumen.test.ts rasterises the real mesh again and requires the table to equal it, so a re-placed organ cannot leave the stream outside.
 

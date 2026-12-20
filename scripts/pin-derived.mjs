@@ -45,7 +45,7 @@ export const NOT_PIN_DERIVED = {
   'gen-advanced.mjs': 'reads the retired checkout',
   'gen-details.mjs': 'reads the retired checkout',
   'gen-treat.mjs': 'reads the retired checkout',
-  'gen-rw-numbers.mjs': 'the original app\'s own numbers (--from a checkout)',
+  'gen-rw-numbers.mjs': 'its own numbers (--from a checkout)',
   'gen-ag-numbers-3d.mjs': 'one of the four departure records: run by gen-engine-departures.mjs',
   'gen-hp-numbers-3d.mjs': 'one of the four departure records: run by gen-engine-departures.mjs',
   'gen-rw-numbers-3d.mjs': 'one of the four departure records: run by gen-engine-departures.mjs',

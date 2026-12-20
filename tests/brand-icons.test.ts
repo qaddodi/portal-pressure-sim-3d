@@ -1,4 +1,4 @@
-// The app icon and favicon are the original's, same files, wired the same way: head links, manifest icons and the files themselves exist.
+// The app icon and favicon are the same files, wired the same way: head links, manifest icons and the files themselves exist.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';

@@ -27,7 +27,7 @@ export const PROGRAM_SETS: { name: string; load: () => Promise<Prog[]> }[] = [
 ];
 /** Programs in ?gl's raw list that the ladder does not compile, and why (tests/warm-ladder.test.ts: anything else not on the ladder fails). */
 export const NOT_WARMED: Record<string, string> = {
-  'doppler spectrum': 'the original synth source alone: only ever compiled joined into the spectrum program',
+  'doppler spectrum': 'the synth source alone: only ever compiled joined into the spectrum program',
   'fibroscan map': 'the pane starts it in parallel and shows the map when it is done (never a stalled frame)',
   'fibroscan map (show)': 'as the map',
 };

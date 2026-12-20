@@ -70,7 +70,7 @@ test('the shader holds the same numbers, and has no specular, no rim, no wall li
 
 test('every look wears its casing: its ink and alpha (the dark look\'s own in the Circuit, by its share, not by a lens being on), a veiled vessel half, and the dark looks\' light rim', () => {
   assert.deepEqual(Object.keys(CASING).sort(), [...LOOK_IDS].sort());
-  const fl = (a: number) => Math.max(a, CEL_STYLE.INK_ALPHA_MIN);   // the original's casing alphas (.64 light, .66 soft, .3 dark, .38 black/dark circuit, .34 navy), held at the ink's least
+  const fl = (a: number) => Math.max(a, CEL_STYLE.INK_ALPHA_MIN);   // the casing alphas (.64 light, .66 soft, .3 dark, .38 black/dark circuit, .34 navy), held at the ink's least
   assert.equal(CASING.light.a, fl(0.64)); assert.equal(CASING.soft.a, fl(0.66)); assert.equal(CASING.dark.a, fl(0.3)); assert.equal(CASING.dark.circ.a, fl(0.38)); assert.deepEqual(CASING.dark.circ.rgb, [...CIRC_RIM_DARK], 'dark looks wear a pale rim in the Circuit'); assert.equal(CASING.navy.circ.a, fl(0.34), 'only the dark look changes in the Circuit');
   for (const id of LOOK_IDS) assert.ok(CASING[id].a >= CEL_STYLE.INK_ALPHA_MIN && CASING[id].circ.a >= CEL_STYLE.INK_ALPHA_MIN, `${id}: ink, not a faint line`);
   assert.equal(CASING_BASE.light.a, 0.64); assert.equal(CASING_BASE.dark.a, 0.3); assert.equal(CASING_BASE.dark.circ.a, 0.38); assert.equal(CASING_BASE.navy.circ.a, 0.34, 'casing alphas');

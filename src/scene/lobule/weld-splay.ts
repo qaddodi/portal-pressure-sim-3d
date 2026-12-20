@@ -144,7 +144,7 @@ export function splayCourses(cs: readonly WeldCourse[], nodes: readonly SplayNod
         const H2 = (u: number) => [0, 1, 2].map((c) => (12 * u - 6) * n.J[c]! + (6 * u - 4) * L * dirs[i]![c]! + (-12 * u + 6) * P1[c]! + (6 * u - 2) * L * t1[c]!);
         // (the cubic is nearly straight, so it erases the course's wiggle on J..Q and met it at Q wherever the wiggle happened to be, a turn of -5 degrees per sample at the SOS ring's course, 23 Nov. The cubic stays
         //  as it is out to U0 of the way, so the skins' seams see the same arms; a quintic tail then carries its position, direction and curvature to the path's own at the wiggle's inflection)
-        // the turn (signed, about the plan's up) at sample k of the original path
+        // the turn (signed, about the plan's up) at sample k of the path
         const turnAt = (k: number) => { const A = P(k - 1), B = P(k), C = P(k + 1); return Math.atan2((B[0] - A[0]) * (C[1] - B[1]) - (B[1] - A[1]) * (C[0] - B[0]), (B[0] - A[0]) * (C[0] - B[0]) + (B[1] - A[1]) * (C[1] - B[1])); };
         let qE = q;
         if (q >= 1) {

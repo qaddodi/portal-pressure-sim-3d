@@ -44,7 +44,7 @@ test('the words: every value of every slide\'s line takes its series colour what
     }
     if (!RC[k]) plain.push(k);
   }
-  // (the readings with no series colour keep the original rating or station colour; the list may only shrink)
+  // (the readings with no series colour keep the rating or station colour; the list may only shrink)
   assert.deepEqual(plain.sort(), plain.sort().filter((k) => !RC[k]));
   assert.ok(['hvpg', 'ppg', 'pv', 'whvp', 'fhvp', 'ivc', 'ra', 'asc'].every((k) => keys.has(k) && RC[k]), 'the pressures and the ascites are in it');
 });

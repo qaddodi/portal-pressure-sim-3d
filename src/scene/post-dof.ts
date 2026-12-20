@@ -1,4 +1,4 @@
-// Depth of field for the dive into the lobule and the sinusoid (depth upgrade 4; owner, 19 Nov 2026: a deliberate step beyond the original, desktop only, behind Settings > Figure depth).
+// Depth of field for the dive into the lobule and the sinusoid (depth upgrade 4; owner, 19 Nov 2026: a deliberate step beyond the base figure, desktop only, behind Settings > Figure depth).
 // Inside the liver the camera is a few lobule radii from a thin slab, and a lens would keep that slab sharp and let what stands off it (the field's far side when the
 // camera is tilted, a vessel standing up from the plate) fall out of focus. Cheap and bounded, and zero when it is not wanted:
 //   - ONLY on a laptop or desktop (dofAllowed: a fine pointer, hover, a window 900 CSS px wide or more, not an iPad in Mac clothes), never with reduced motion, never with the

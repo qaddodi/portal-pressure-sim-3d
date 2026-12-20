@@ -18,7 +18,7 @@ export interface Shot {
   record: Drawn['record'];
   /** pictures of the page that would not load and are left out of this one */
   missing: string[];
-  /** real ms of each part (a `timed` draw): the state record, the figure's GPU draw and its read back, the cards' boxes and styles read, the pictures loaded, the original paint, the thumbnail */
+  /** real ms of each part (a `timed` draw): the state record, the figure's GPU draw and its read back, the cards' boxes and styles read, the pictures loaded, the paint, the thumbnail */
   ms?: { state: number; draw: number; readback: number; read: number; masks: number; paint: number; thumb: number; pre: number; alloc: number; take_other: number; enc_start: number; screen: number };
   /** real ms the encoder took, once the bytes are in (it works off this thread: the next picture is reached meanwhile) */
   encodeMs: Promise<number>;

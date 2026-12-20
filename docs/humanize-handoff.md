@@ -47,7 +47,7 @@ than the copied talks, and the say lines are deliberately spoken, so judge them 
 ## 3. The guardrails (the coordinator's brief, still in force)
 
 - Never change clinical meaning, a number, a unit, a citation, a `{fact:key}` or `{talk:id}` token, a `{reading}` brace or a `[label](term)` link.
-  Where a rewrite could shift meaning, keep the original and add it to `held.md` for the owner.
+  Where a rewrite could shift meaning, keep the current wording and add it to `held.md` for the owner.
 - Do not touch the page layout code (the page builder, notes-feather, notes-bleed, the journal layout, `handout.ts` layout): another thread owns it.
 - Baveno VIII is the only guideline named on screen. No em dashes.
 

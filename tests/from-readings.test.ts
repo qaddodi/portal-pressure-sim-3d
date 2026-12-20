@@ -1,4 +1,4 @@
-// From readings (Work backward): the original files are copied whole (the retired copy script), so a hand edit fails here; the search they run gives the textbook
+// From readings (Work backward): the files are copied whole, so a hand edit fails here; the search they run gives the textbook
 // cases their leaders; and a scenario opened as a patient is one the engine loads ("Yours").
 import test from 'node:test';
 import assert from 'node:assert/strict';

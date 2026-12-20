@@ -1,9 +1,9 @@
-// The lobule's network, as pure numbers (no three.js, no DOM): a port of the original `build()` in src/ui/lobule-zoom.js, in lobule radii
-// (R = 1, centre at 0,0, the original y-down plane; the view maps y to up). One representative lobule: a portal triad at each of the six
+// The lobule's network, as pure numbers (no three.js, no DOM): a port of the `build()` in src/ui/lobule-zoom.js, in lobule radii
+// (R = 1, centre at 0,0, the y-down plane; the view maps y to up). One representative lobule: a portal triad at each of the six
 // corners, inlet venules along the edges, sinusoids in three generations merging toward the central vein, anastomoses, arterioles into the
 // first stretch of the sinusoids, and the lymph: the portal tract's lymphatic, the terminal lymphatics along the edges and the space of Disse
 // beside each sinusoid. The bile layer is not drawn here (it is not one of B8's rows).
-// Same seed (7) and same order of random draws as the original build, so the 3D lobule is the same lobule.
+// Same seed (7) and same order of random draws as the build, so the 3D lobule is the same lobule.
 
 import { flareAt, sinK } from './kit/lobule-mouths.generated.js';
 import { lymphRuns, resampleRun, lyTaper } from './lymph.ts';
@@ -14,7 +14,7 @@ import { clamp } from '../../shared/num.ts';
 
 export type P2 = [number, number];
 
-/** What a course is. pv/ha/bd/lv/cv are seen end-on in the original picture and run along the lobule's axis in 3D. */
+/** What a course is. pv/ha/bd/lv/cv are seen end-on in the picture and run along the lobule's axis in 3D. */
 export type TubeKind = 'pv' | 'ha' | 'bd' | 'lv' | 'in' | 's0' | 's1' | 's2' | 'an' | 'cv' | 'tw' | 'lt' | 'ly';
 export const AXIAL_KINDS: ReadonlySet<TubeKind> = new Set(['pv', 'ha', 'bd', 'lv', 'cv']);
 
@@ -53,7 +53,7 @@ export interface LobuleNet {
   joins: { x: number; y: number; r: number }[];
 }
 
-/** Samples a course has (the original N_SAMPLES). */
+/** Samples a course has. */
 export const N = 40;
 /** The triad's layout (lobule-tract-labels.js): the small vessels sit TRIAD_D of R out, the arteriole and ductule TRIAD_A radians either side of the outward ray. */
 export const TRIAD_D = 0.09, TRIAD_A = 0.98;
@@ -86,7 +86,7 @@ export function at(pts: readonly P2[], u: number): P2 {
   return [lerp(pts[i]![0], pts[i + 1]![0], t), lerp(pts[i]![1], pts[i + 1]![1], t)];
 }
 
-/** A point on an inlet venule (lobule-look.js inletPoint): half-way along the edge, bowed in toward the centre, leaving the triad with the original slope and arriving flat. */
+/** A point on an inlet venule (lobule-look.js inletPoint): half-way along the edge, bowed in toward the centre, leaving the triad with the slope and arriving flat. */
 export const INLET_LEAN = 0.8 * Math.PI, INLET_MID = Math.sin(0.8 * Math.PI);
 export function inletBow(u: number): number { const u2 = u * u, u3 = u2 * u; return INLET_LEAN * (u3 - 2 * u2 + u) + INLET_MID * (3 * u2 - 2 * u3); }
 export function inletPoint(A: P2, B: P2, n: P2, bow: number, u: number): P2 {
@@ -244,7 +244,7 @@ export function* buildLobuleSteps(seed = 7, opts: { bend?: boolean } = {}): Gene
         const q = hexFrac(x, y);
         if (q > 0.975) continue;
         const l = cl * (0.84 + r() * 0.08), wd = w * (n > 1 ? 0.86 : 0.94), tone = r(), nu = (r() - 0.5) * 0.3, drop = r();
-        const jx = r() - 0.5, jy = r() - 0.5, ja = r() - 0.5;   // (the original jitter: how far a cell strays in cirrhosis, when the plates lose their order)
+        const jx = r() - 0.5, jy = r() - 0.5, ja = r() - 0.5;   // (the jitter: how far a cell strays in cirrhosis, when the plates lose their order)
         cells.push({ x, y, a, l, w: wd, tone, nu, q, drop, jx, jy, ja });
       }
     }

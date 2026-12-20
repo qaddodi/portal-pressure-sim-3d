@@ -16,7 +16,7 @@ const walk = (d: string, out: string[] = []): string[] => {
   return out;
 };
 const noComments = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '');
-/** The instrument's classes: `.dop` and every `.dop-*` (the original prefix), alone or in a compound (`.instrument-view.dop`). */
+/** The instrument's classes: `.dop` and every `.dop-*`, alone or in a compound (`.instrument-view.dop`). */
 const PREFIX = /(?<!\d)\.(?:dop(?![\w-])|dop-[a-z][\w-]*)/;
 /** Every selector of a sheet (one per comma alternative), with its at-rule blocks opened. */
 function selectors(css: string): string[] {

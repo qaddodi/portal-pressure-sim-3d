@@ -1,6 +1,6 @@
-// The History line for a change that was put away: what was on, said as what is off. Copied from the original (src/ui/removed-label.js), logic and words unchanged:
+// The History line for a change that was put away: what was on, said as what is off. Copied from the (src/ui/removed-label.js), logic and words unchanged:
 // the label of an active change ("TIPS 8 mm", "Splanchnic tone ×0.80") gets its number and unit cut, and a plain first word is lowered after "No", an acronym is not
-// ("No TIPS", "No carvedilol"). tests/timeline-words.test.ts compares it with the original file when PPS_2D_REPO points at a checkout.
+// ("No TIPS", "No carvedilol"). tests/timeline-words.test.ts compares it with the file when PPS_2D_REPO points at a checkout.
 
 const lowerFirst = (s: string) => s.replace(/^\S+/, (w) => (/^[A-Z][a-z]+$/.test(w) ? w.toLowerCase() : w));
 const bare = (label: string) => label.replace(/ [×\d].*$/, '');

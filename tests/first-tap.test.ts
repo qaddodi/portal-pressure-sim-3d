@@ -1,4 +1,4 @@
-// "The first tap" (src/decks/nw/first-tap.ts), the first talk written in the 3D app rather than copied from the original. What it must hold:
+// "The first tap" (src/decks/nw/first-tap.ts), the first talk written in the 3D app rather than copied. What it must hold:
 //  1. it is a built-in talk like the others: the menu lists it with its slide count, it loads through the one path, every slide asks first except the summary, and every ask can be played;
 //  2. one source per number: each fluid the model makes is given to the room with the model's own serum albumin, ascitic albumin and protein (to a tenth), so the question and
 //     the card that answers it cannot disagree; the fluids the model cannot make (no peritoneum) are the same numbers on the map as in the question;

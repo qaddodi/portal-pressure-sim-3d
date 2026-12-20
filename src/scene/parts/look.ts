@@ -94,7 +94,7 @@ export const lookPart = scenePart<CelScene>()({
   setLensRef(P: ArrayLike<number> | null): void { this.lens.setRef(P); this.moving = true; },
   /** A "change since" slide's reference (stage.changeRef): the node pressures the Since lens counts from, a slide's own state; null takes the arrival state again.  */
   setSinceRef(P: ArrayLike<number> | null): void { this.lens.setSinceRef(P); this.feedLobuleRef(); this.moving = true; },
-  /** The lobule's colours count from the Since reference while that lens is on, from the healthy patient otherwise (original: lobule-model.js sinceOf). */
+  /** The lobule's colours count from the Since reference while that lens is on, from the healthy patient otherwise (lobule-model.js sinceOf). */
   feedLobuleRef(): void { this.lobule.setReference(this.lens.lens === 'since' ? this.lens.sinceReference : this.healthyP); },
 });
 export type LookPart = typeof lookPart;

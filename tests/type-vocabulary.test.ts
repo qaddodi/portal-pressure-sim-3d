@@ -69,9 +69,9 @@ test('the symbols the Google latin subsets leave out are served in Inter and Fra
 
 // R5 (3 Dec): the sheets under src/ui/styles/ and the *.copied.* ones are this app's now. The tests above still walk only the sheets written here; this one checks the ladder is counted in EVERY stylesheet in src/ui, per file;
 // the lint holds each sheet to the count it had at the fork point (scripts/fork-counts.mjs; the counting is scripts/css-ratchets.mjs, its passing and failing sources are in tests/css-ratchets.test.ts).
-test("the ladder is counted in every stylesheet in src/ui, the original old ones too: px sizes, --fs-* and --s-* uses, off-ladder weights and tracking", async () => {
+test("the ladder is counted in every stylesheet in src/ui, the lifted ones too: px sizes, --fs-* and --s-* uses, off-ladder weights and tracking", async () => {
   const { typeLadderOf } = await import('../scripts/css-ratchets.mjs');
   const counts: Record<string, Record<string, number>> = {};
   for (const f of ALL.filter((p) => p.startsWith('src/ui/') && p.endsWith('.css') && !/\.generated\./.test(p))) { const c = typeLadderOf(readFileSync(f, 'utf8')); if (Object.keys(c).length) counts[f] = c; }
-  assert.ok(Object.keys(counts).some((f) => f.includes('/ui/styles/')), 'the original sheets are judged');
+  assert.ok(Object.keys(counts).some((f) => f.includes('/ui/styles/')), 'the lifted sheets are judged');
 });

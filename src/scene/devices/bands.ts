@@ -27,7 +27,7 @@ export class Bands {
   private laid3 = false;
 
   /** Each band is a true ring round the oesophagus the stomach mesh has (the scope's way, carried onto it: probes/eso-axis.ts), at the oesophagus's middle in depth,
-   *  square to its lean and as wide as the original rule keeps it inside the walls, so it sits in the oesophageal wall at any turn of the figure. Laid once the organ file is in. */
+   *  square to its lean and as wide as keeps it inside the walls, so it sits in the oesophageal wall at any turn of the figure. Laid once the organ file is in. */
   private lay3(): void {
     if (this.laid3 || !wayReady()) return;
     this.laid3 = true;
@@ -58,7 +58,7 @@ export class Bands {
       }
       writeRings(g, rings, WIRE_SIDES);
       this.geos.push(g);
-      // the original band is a plain 2.4 px stroke in --dev-platinum, no outline (app-02-controls.css .band-ring): no edge, and no growth beyond the stroke's own width
+      // the band is a plain 2.4 px stroke in --dev-platinum, no outline (app-02-controls.css .band-ring): no edge, and no growth beyond the stroke's own width
       const o = new DeviceObject(g, 'platinum', shared, { px: 0, order: 5, fat: 0 }, 'none');
       o.park();
       this.rings.push(o); this.group.add(inVesselPass(o.group));

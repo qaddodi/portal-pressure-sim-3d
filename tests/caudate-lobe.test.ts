@@ -26,7 +26,7 @@ test('the lobe is a closed egg about PLACED_CAUDATE, its front facing the viewer
   const edges = new Map<string, number>();
   for (let t = 0; t < idx.count; t += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]] as const) { const u = idx.getX(t + a), v = idx.getX(t + b), k = u < v ? `${u}|${v}` : `${v}|${u}`; edges.set(k, (edges.get(k) ?? 0) + 1); }
   assert.ok([...edges.values()].every((n) => n === 2), 'a closed surface');
-  {   // (placed path: the lobe is the approved mock's egg about PLACED_CAUDATE, not the original outline; organs-placed.test.ts pins its shape)
+  {   // (placed path: the lobe is the approved mock's egg about PLACED_CAUDATE, not the outline; organs-placed.test.ts pins its shape)
     const { c, ax } = PLACED_CAUDATE;
     let front = 0;
     for (let i = 0; i < pos.count; i++) {
@@ -42,7 +42,7 @@ test('the callout\'s anchor lies inside the lobe (it points at the real lobe)', 
   assert.ok(((x3(x) - PLACED_CAUDATE.c[0]) / PLACED_CAUDATE.ax[0]) ** 2 + ((y3(y) - PLACED_CAUDATE.c[1]) / PLACED_CAUDATE.ax[1]) ** 2 < 1, `anchor (${x}, ${y}) is inside the egg seen from the front`);
 });
 
-test('growth: the lobe enlarges as the original does, taller than wide, never shrinks', () => {
+test('growth: the lobe enlarges taller than wide, never shrinks', () => {
   assert.deepEqual(caudateScale(0), [1, 1]);
   const [sx, sy] = caudateScale(1);
   assert.ok(sx > 1 && sy > sx);

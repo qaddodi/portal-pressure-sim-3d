@@ -14,7 +14,7 @@ import { treeOf } from '../src/scene/vessels/liver-branches.ts';
 import { alongVein } from '../src/scene/vessels/starts.ts';
 import { PLACED_PATH_PLANE } from '../src/scene/anatomy/placed-network.ts';
 
-test('a vein that ends in its organ fades in from nothing over the original share of its length', () => {
+test('a vein that ends in its organ fades in from nothing over its share of its length', () => {
   const spl = fadeOf('V_SPL', false)!;
   // (the splenic vein is carried on into the spleen, so its fade-in covers that carried-on stretch: solid where it leaves the organ; see starts.ts)
   assert.deepEqual([spl.mode, spl.from, spl.a0, spl.a1, spl.keep], [1, 0, 0, 1, false]);
@@ -102,7 +102,7 @@ test('a lobar artery is gone where the portal branch it runs beside is gone: its
     {
       // (restated for the placed anatomy, the only one now: the approved placement runs the right hepatic artery between the portal vein and the cava, not 8 units beside the vein's
       // tip, so its fade ends at the point of its own drawn course NEAREST the portal branch's fade end, read in the one frame both are drawn in (fades.ts drawnArtery; it was read off
-      // the original course against the placed tree). The left one, beside its vein in the placement, ends beside it, the left portal vein's early fade included (no tree: its placed course).)
+      // the course against the placed tree). The left one, beside its vein in the placement, ends beside it, the left portal vein's early fade included (no tree: its placed course).)
       const d = (p: readonly number[]) => Math.hypot(p[0]! - pv[0], p[1]! - pv[1]);
       assert.ok(d(pa) <= Math.min(...art.map(d)) + 2, `${a} ends at its course's nearest point to ${host}'s fade end (${d(pa).toFixed(1)} vs ${Math.min(...art.map(d)).toFixed(1)})`);
       if (a === 'A_HL') assert.ok(d(pa) < 20, `${a} ends beside ${host}'s fade end (${d(pa).toFixed(1)})`);

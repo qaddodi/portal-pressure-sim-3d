@@ -40,7 +40,7 @@ test('the ratchets only go down: a sheet may not gain a hit against its fork-poi
   assert.equal(judgeRatchet({ 'src/a.css': 1 }, { 'src/a.css': 3 }).under.length, 1);
 });
 
-test('the counts see the app\'s stylesheets (the original sheets in styles/ and the *.copied.* sheets are judged too), under the three keys the lint reads', () => {
+test('the counts see the app\'s stylesheets (the sheets in styles/ and the *.copied.* sheets are judged too), under the three keys the lint reads', () => {
   const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name.endsWith('.css') ? [`${dir}/${e.name}`] : []);
   const counts = ratchetCounts(walk('src').map((path) => ({ path, text: readFileSync(path, 'utf8') })));
   assert.ok(Object.keys(counts.type).length > 20, 'the walk found the stylesheets');

@@ -1,4 +1,4 @@
-// The lobule's names stand where the original put them (lobule-tract-labels.js, lobule-zoom-labels.js): each on its vessel with a dot, a leader when its words stand away, never on a vessel's disc
+// The lobule's names stand where they are placed (lobule-tract-labels.js, lobule-zoom-labels.js): each on its vessel with a dot, a leader when its words stand away, never on a vessel's disc
 // seen end-on, none stranded far off at the bottom of the screen (Mohammad's Mac play-test, 19 Nov: the Bile ductule and Hepatic arteriole names floated with no leader or anchor; "Portal venule 17.2" sat
 // on a vessel's edge). The layer's own numbers (captions.ts + the solver) run here on the rest shots of a Mac and a phone.
 import { test } from 'node:test';
@@ -52,7 +52,7 @@ for (const room of ROOMS) for (const shot of Object.keys(SHOTS) as (keyof typeof
       assert.ok(placed.has('triad') && placed.has('cv'), `the venule and the central vein are named (placed: ${[...placed.keys()]})`);
       if (room.name !== 'iPhone landscape') assert.ok(placed.has('ha') && placed.has('bd'), `the arteriole and the ductule are named (placed: ${[...placed.keys()]})`);
     }
-    for (const it of stations) assert.ok(it.forms.every((f) => f.text !== ''), `${it.id}: no form is a reading alone or an empty box (the original builds the name always)`);
+    for (const it of stations) assert.ok(it.forms.every((f) => f.text !== ''), `${it.id}: no form is a reading alone or an empty box (the name is always built)`);
     for (const it of stations) {
       const p = placed.get(it.id);
       if (!p) continue;
@@ -80,7 +80,7 @@ test('the Portal venule name stands clear of the venule\'s own disc (it sat on t
   }
 });
 
-test('the tract names stand on the side their vessel faces (the original FACE_COS .5: a name more than 60 degrees off its own spoke is on the wrong side of the tract)', () => {
+test('the tract names stand on the side their vessel faces (FACE_COS .5: a name more than 60 degrees off its own spoke is on the wrong side of the tract)', () => {
   for (const room of ROOMS) {
     const { c, out, proj } = run(room, 'lobule');
     const t = net.triads[c.tri]!, v = proj(t.x, t.y);

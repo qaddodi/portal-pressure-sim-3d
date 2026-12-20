@@ -1,4 +1,4 @@
-// What the menu's Present column does with talks and scripts: the original presenter-library.js. Scripts are kept on this device (script-library.ts); a script is built from the
+// What the menu's Present column does with talks and scripts (presenter-library.js). Scripts are kept on this device (script-library.ts); a script is built from the
 // live model (a patient and its settings per step) or is an imported deck. Share links carry a script as #script=…; a built-in talk's link is ?script=<id>.
 import { create } from 'zustand';
 import { useEngine } from '../../engine/index.ts';
@@ -69,7 +69,7 @@ const here = () => `${location.origin}${location.pathname}`;
 export const scriptLink = (s: Script): string => `${here()}#script=${enc(s)}`;
 export const deckLink = (id: string): string => `${here()}?script=${id}`;
 export const shareScript = (s: Script): void => copy(scriptLink(s), W.linkCopiedScript);
-/** The link to what is on the screen: the patient with every setting, the view, the selection and the camera (shell/share.ts, the original share link); in a talk, the talk at its slide.
+/** The link to what is on the screen: the patient with every setting, the view, the selection and the camera (shell/share.ts, the share link); in a talk, the talk at its slide.
  *  (`patient` is the caller's patient; the link is read from the app itself, so the menu and the search copy the same one.) */
 export const viewLink = (_patient?: string): string => shareLinkNow();
 export const shareView = (_patient?: string): void => copy(viewLink(), SHARE_WORDS.copied);

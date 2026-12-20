@@ -82,8 +82,8 @@ test('the shaders choose the octave from the screen px with no floor short of CH
 
 // Mohammad, 20 Nov: "WAY TOO MANY chevrons". The spacing is one table: CHEV.PITCH_PX, 130 CSS px (b3058ef3 CHEV_PITCH). It had been 60 since the Mac fit was judged "no chevrons":
 // at 60 the lattice (0.5 to 1 pitch) was 30 to 60 px and the density 2.2x. The pitch is a CSS-px length at every device pixel ratio and every zoom, never a device-px or a per-zoom number.
-test('the spacing is the original\'s 130 CSS px at every device pixel ratio and zoom: the shader\'s pitch comes from CSS px (wpc), never from dpr', () => {
-  assert.equal(CHEV.PITCH_PX, 130, 'the original\'s pitch');
+test('the spacing is 130 CSS px at every device pixel ratio and zoom: the shader\'s pitch comes from CSS px (wpc), never from dpr', () => {
+  assert.equal(CHEV.PITCH_PX, 130, 'the pitch');
   for (const dpr of [1, 2, 3]) for (const [name, w, h] of FITS) for (const z of ZOOMS) {
     const ppuCss = pxPerUnit(w, h, z), wpc = 1 / ppuCss * 300 / 300;   // figure units under one CSS px (the canvas is w x h CSS px at every ratio: only the drawing buffer is x dpr)
     const lvl = chevLevel(CHEV.PITCH_PX * (1 / ppuCss), BASE);

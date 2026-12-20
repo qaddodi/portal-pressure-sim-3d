@@ -1,9 +1,9 @@
-// The change-from-healthy chart's inputs from the 3D engine (original: tool-shift.js configure/pin/progress read the deck's states; here the caller hands the same things over).
-// A slide's state is what the engine's 'sequence' gives (client.sequence: fp, trail, start); the trail keys a time-lapse slide keeps are SHIFT_KEYS (original shiftTrail).
+// The change-from-healthy chart's inputs from the 3D engine (tool-shift.js configure/pin/progress read the deck's states; here the caller hands the same things over).
+// A slide's state is what the engine's 'sequence' gives (client.sequence: fp, trail, start); the trail keys a time-lapse slide keeps are SHIFT_KEYS.
 import type { SeqStep } from '../../../engine/client.ts';
 import { SHIFT_KEYS, SHIFT_LINE, MOVED, shiftStages, stageVals, type ShiftSlide, type Readings, type Stage, type StageState, type Trail } from './model.ts';
 
-/** The keys a time-lapse slide under this chart keeps day by day (original shiftTrail): every reading the chart draws. false for a slide with no time-lapse. */
+/** The keys a time-lapse slide under this chart keeps day by day: every reading the chart draws. false for a slide with no time-lapse. */
 export const shiftTrail = (s: { lapse?: unknown } | null | undefined): readonly string[] | false => (s?.lapse ? SHIFT_KEYS : false);
 
 /** The chart's SVR is MAP ÷ CO, as the slide's equation ("MAP = CO × SVR") and its notes teach it ("93 ÷ 5 in health"). The engine's own svr is (MAP − RA) ÷ CO, which leaves out the right atrial pressure:

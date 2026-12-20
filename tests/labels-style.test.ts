@@ -1,6 +1,6 @@
-// A figure label is drawn as the original draws it (owner, 19 Nov: "the labeling system font outline etc should also reflect the 2D app"):
+// A figure label is drawn in the app's own label style (owner, 19 Nov: "the labeling system font outline etc should also reflect the 2D app"):
 // no backing, a small name, a large bold reading, a halo in the look's own colour, a thin leader to a small ring, uppercase spaced organ names.
-// The numbers are copied from the original source by the retired copy script; these tests hold
+// The numbers are copied from the source by the retired copy script; these tests hold
 // the 3D side to the copied numbers: sizes, line, gaps, halo, ring, per-look ink, and a stylesheet that carries no figure of its own.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,7 +16,7 @@ const NO_SAFE = { top: 0, right: 0, bottom: 0, left: 0 };
 const PHONE = { w: 390, h: 844, safe: NO_SAFE }, LAPTOP = { w: 1440, h: 900, safe: NO_SAFE };
 const measure = (t: string, size: number, _w: number, track = 0) => t.length * size * 0.5 + track * t.length;
 
-test('type sizes are the original roles: names 12 to 14 px, readings 16 to 22, units and organ captions 12, by the screen\'s short side', () => {
+test('type sizes are the label roles: names 12 to 14 px, readings 16 to 22, units and organ captions 12, by the screen\'s short side', () => {
   assert.equal(roleOf(LS.NAME.size), 'lab'); assert.equal(roleOf(LS.VALUE.size), 'val'); assert.equal(roleOf(LS.UNIT.size), 'cap');
   assert.equal(roleOf(LS.ORGAN.size), 'cap'); assert.equal(roleOf(LS.REVERSED.size), 'lab');
   assert.equal(fluid(PHONE), 0); assert.equal(fluid(LAPTOP), 1);
@@ -27,7 +27,7 @@ test('type sizes are the original roles: names 12 to 14 px, readings 16 to 22, u
   assert.ok(mid > 16 && mid < 22, 'between a phone and a laptop it grows with the short side');
 });
 
-test('a station line: name small, reading large, a gap that scales with the label size, height 1.24 of its tallest run, then the original padding', () => {
+test('a station line: name small, reading large, a gap that scales with the label size, height 1.24 of its tallest run, then the padding', () => {
   const runs = stationRuns('Portal vein', true, false);
   assert.deepEqual(runs.map((r) => r.kind), ['name', 'val']);
   assert.equal(runs[1].text, '00.0', 'laid out at its widest, so a ticking value keeps its box');
@@ -50,7 +50,7 @@ test('an organ name is uppercase, small, spaced, and centred on its organ with i
   assert.ok(Math.abs(b.w - (measure('STOMACH', 12, 0, LS.ORGAN.track * 12) + 2 * LS.ORGAN.padX)) < 1e-9);
 });
 
-test('the layer carries the original sizes, weights, gaps, halo, ring and leader as properties, and the halo grows with the label size', () => {
+test('the layer carries the sizes, weights, gaps, halo, ring and leader as properties, and the halo grows with the label size', () => {
   const v = typeVars(LAPTOP);
   assert.equal(v['--lb-f-name'], '14px'); assert.equal(v['--lb-f-val'], '22px'); assert.equal(v['--lb-f-organ'], '12px');
   assert.equal(v['--lb-w-name'], '600'); assert.equal(v['--lb-w-val'], '600'); assert.ok(Object.entries(v).filter(([k]) => k.startsWith('--lb-w-')).every(([, w]) => ['400', '500', '600'].includes(w)), 'every label weight is on the ladder (type.md: 400, 500, 600; 4 Dec T-02)');
@@ -60,7 +60,7 @@ test('the layer carries the original sizes, weights, gaps, halo, ring and leader
   assert.equal(typeVars(PHONE)['--lb-f-val'], '16px');
 });
 
-test('each look\'s label ink, halo, leader and ring are the original look\'s, and the 3D look\'s own text inks are the same colours', () => {
+test('each look\'s label ink, halo, leader and ring are the look\'s, and the 3D look\'s own text inks are the same colours', () => {
   const fold = (c: string) => c.toLowerCase().replace(/\s+/g, '');
   for (const id of LOOK_IDS) {
     const t = (LS.LOOKS as Record<string, Record<string, string>>)[id], v = lookVars(id, LAPTOP), look = LOOKS[id];
@@ -69,10 +69,10 @@ test('each look\'s label ink, halo, leader and ring are the original look\'s, an
     assert.equal(v['--lb-rev'], inkTwin(id, 'flow-reversed-ink', t)); assert.equal(v['--lb-alert'], inkTwin(id, 'danger-ink', t));
     if (id === 'light' || id === 'soft') assert.notEqual(v['--lb-rev'], t['flow-reversed'], `${id}: on paper the reversed mark is not the raw orange (the dark looks' orange is 5.6:1 already)`);
     assert.equal(v['--lb-name'], t['text-2']); assert.equal(v['--lb-val'], t['text']);
-    assert.equal(fold(look.text), fold(t['text']), `${id}: the 3D look\'s text is the original look\'s`);
+    assert.equal(fold(look.text), fold(t['text']), `${id}: the 3D look\'s text is the look\'s`);
     assert.equal(fold(look.text2), fold(t['text-2']), `${id}: text 2`);
     assert.equal(fold(look.text3), fold(t['text-3']), `${id}: text 3`);
-    assert.match(t['label-halo'], /^rgba\(/, `${id}: the halo is translucent, as the original\'s`);
+    assert.match(t['label-halo'], /^rgba\(/, `${id}: the halo is translucent`);
   }
   // Organ names wear the look's text-3 on every screen. The phone used to mix it 68% into the stage (looks review L8); that wash measured 2.49 to 3.91 against the halo, under AA, and was dropped
   // with the WCAG picks of 16 Dec (review card 2A, "phone --lb-organ"; type.ts lookVars). The test records that rule, so a wash that comes back on a phone fails here.
@@ -89,7 +89,7 @@ test('the stylesheet draws a station without a backing and holds no size, weight
   assert.ok(a > 0 && b > a);
   assert.ok(!/background:\s*var\(--(glass|surface)/.test(sec.replace(/\.lb-anchor[^}]*\}/, '')), 'no pill backing on a station');
   assert.ok(!/\bborder(-radius)?:/.test(sec.replace(/\.lb-anchor[^}]*\}/, '')), 'no pill border');
-  assert.ok(!/(font-size|font-weight):\s*\d/.test(sec), 'sizes and weights come from the original values the layer writes');
+  assert.ok(!/(font-size|font-weight):\s*\d/.test(sec), 'sizes and weights come from the values the layer writes');
   assert.ok(!/opacity:\s*0?\.\d/.test(sec), 'no opacity of its own (the dim value is alpha.ts\'s)');
   assert.match(sec, /-webkit-text-stroke: var\(--lb-halo-w\) var\(--lb-halo\); paint-order: stroke fill/, 'every letter has the look\'s halo, drawn under the fill');
   assert.match(sec, /\.lb\[data-region\] \.lb-name \{[^}]*letter-spacing: var\(--lb-track-organ\)/);
@@ -106,7 +106,7 @@ function controller(over: Partial<LabelDeps> = {}) {
   return new LabelController(deps);
 }
 
-test('a station\'s forms are its original line and padding, widest first: name and reading, short name and reading; never the reading alone', () => {
+test('a station\'s forms are its line and padding, widest first: name and reading, short name and reading; never the reading alone', () => {
   const ctl = controller();
   const pv = STATIONS.find((s) => s.id === 'CONF')!;
   const forms = ctl.stationForms(pv);
@@ -124,9 +124,9 @@ test('a station\'s forms are its original line and padding, widest first: name a
   assert.ok(phone.stationForms(pv)[0].h < forms[0].h, 'forms follow the screen: the reading is smaller on a phone');
 });
 
-test('the original label words and type numbers in the copied file are the ones the 3D labels use (no second copy)', () => {
+test('the label words and type numbers in the copied file are the ones the 3D labels use (no second copy)', () => {
   const src = readFileSync('src/scene/labels/type.ts', 'utf8');
-  assert.ok(!/\b(11\.5|650|1\.24|0\.78)\b/.test(src.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')), 'type.ts holds no original number: all come from LABEL_STYLE');
+  assert.ok(!/\b(11\.5|650|1\.24|0\.78)\b/.test(src.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')), 'type.ts holds no copied number: all come from LABEL_STYLE');
   assert.equal(LABEL_NAMES.LABEL_STYLE.NAME.size, 11.5);
 });
 

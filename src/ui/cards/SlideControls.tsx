@@ -15,7 +15,7 @@ import { midSentence } from './what-if-name.ts';
 import { capturePointer } from '../surface/gesture.ts';
 import { Control } from '../surface/Button.tsx';
 
-/** original shows no scale pill (Anatomy, Lobule, Sinusoid) in a talk; kept off here the same. */
+/** No scale pill (Anatomy, Lobule, Sinusoid) in a talk. */
 export const SCALE_PILL = false;
 const SCALE_LABEL = { anatomy: 'Anatomy', lobule: 'Lobule', sinusoid: 'Sinusoid' } as const;
 
@@ -34,7 +34,7 @@ export function SlideControls({ slide, deck }: { slide: Slide; deck: Deck }) {
   );
 }
 
-/** the original's one row (ab-short.ts) for ANY row of choices on a teaching card: measured with the full names, then the compact names where it would wrap, then closed up and scaled, then two
+/** The one row (ab-short.ts) for ANY row of choices on a teaching card: measured with the full names, then the compact names where it would wrap, then closed up and scaled, then two
  * balanced rows; again whenever
  *  the card's width changes or the fonts arrive. One hook for every row (the compare chips and the scale pill alike), so a row of choices cannot stand unfitted: Mohammad, 25 Nov, "in
   * teaching slides make sure
@@ -104,7 +104,7 @@ function WhatIf({ slide, deck, i }: { slide: Slide; deck: Deck; i: number }) {
   );
 }
 
-/** A button that works only while it is held (original strainEl): pressed, the engine's Valsalva starts; let go (a lost pointer, a blur, a hidden page, the slide leaving too), the model recovers. */
+/** A button that works only while it is held: pressed, the engine's Valsalva starts; let go (a lost pointer, a blur, a hidden page, the slide leaving too), the model recovers. */
 function Strain({ label, slideKey }: { label: string; slideKey: string }) {
   const [down, setDown] = useState(false);
   const release = () => { setDown(false); strainHold(false); };

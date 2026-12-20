@@ -61,7 +61,7 @@ export class ProbeLayer {
     const f = this.fibro.update(dt, now, on(s.fibro.on) && !wait, s.fibro.organ, this.env.organBox, this.env.kpa(s.fibro.organ), this.env.screen ?? null, this.env.organEdge ?? null) || wait;
     let e: boolean;
     if (drive) {
-      // the glue slide's procedure plays the scope (the procedure layer's frame: the original record, not the Tests card's store); the figure leaving the body takes it too
+      // the glue slide's procedure plays the scope (the procedure layer's frame, not the Tests card's store); the figure leaving the body takes it too
       this.gluing = true;
       e = this.scope.update(dt, !away, 'glue', 'pv', drive.u, drive.needle, drive, now);
     } else if (this.gluing) {

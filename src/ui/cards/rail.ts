@@ -1,13 +1,13 @@
-// The cards' rail: how a slide change moves the cards, ported from the original card-throw.js (same distances, times, curve, stagger and
+// The cards' rail: how a slide change moves the cards, ported from card-throw.js (same distances, times, curve, stagger and
 // direction), then refined. Every card that moves (its glass-and-words box and its shadow plate) is moved here, by an inline transform
 // and opacity written in the clock's tween phase: no CSS animation runs on a card, so the box and its shadow never part, and a long frame
 // holds them together. A card already moving is taken from wherever it is (Next pressed mid-entrance, a swipe let go): its next move
 // starts from there, never from a jump.
 //
-// the original's rules kept: the old cards ride out along one rail, a card's width and a gap (24 px) away, OUT_MS (340 ms) on cubic-bezier(.32,.72,0,1),
+// the rules kept: the old cards ride out along one rail, a card's width and a gap (24 px) away, OUT_MS (340 ms) on cubic-bezier(.32,.72,0,1),
 // gone from sight by 85 % of their way; the new cards come in from THROW_IN px to the side the talk comes from, whole by 40 % of their
 // way, the second card 40 ms behind the first. Forward goes right to left, back goes left to right.
-// Refined on top of the original: a data card travels a little less far than the words (a slight parallax, so the two never move as one slab),
+// Refined: a data card travels a little less far than the words (a slight parallax, so the two never move as one slab),
 // a finger drags the cards the whole way with a soft stop rather than a quarter of its travel, and a swipe commits on where the card
 // would come to rest from the finger's speed, so a short quick flick goes on and a slow drag let go short springs back.
 
@@ -17,7 +17,7 @@ import { D_SMALL } from '../a11y/motion.ts';
 import { CARD_IN_MS, CARD_OUT_MS, EASE_RAIL } from '../motion.ts';
 import { COMMIT_AXIS_RATIO, COMMIT_BACK_PX_PER_MS, COMMIT_LOOKAHEAD_MS, COMMIT_MIN_PX, COMMIT_REST_PX } from '../surface/gesture.ts';
 
-/** A card whose height changes glides to it over the original's glideCard time (card-glide.js: D_SURFACE, 420 ms) on the arrive curve (clock/tween.ts ARRIVE_CSS). */
+/** A card whose height changes glides to it over the glideCard time (card-glide.js: D_SURFACE, 420 ms) on the arrive curve (clock/tween.ts ARRIVE_CSS). */
 export const GLIDE_MS = 420;
 export const OUT_MS = CARD_OUT_MS, IN_MS = CARD_IN_MS;
 export const RAIL_MS = 560, RAIL_GAP = 24, THROW_IN = 56, THROW_OUT = 56, FIRST_MS = 640, FIRST_RISE = 14, STAGGER = 40, BACK_MS = 280;
@@ -88,7 +88,7 @@ export function createRail(clock: Clock = theClock) {
   const pos: Pt = { x: 0, o: 0 };
 
   // (A card moved here has NO CSS transition on transform or opacity while it moves: the lifted base rules give `.pz-shade.pz-card` a 420 ms transition after a 120 ms
-  // delay, and a transition restarted by every frame's write never gets going: the card stood still and then faded at its place. the original's card-throw.js writes
+  // delay, and a transition restarted by every frame's write never gets going: the card stood still and then faded at its place. card-throw.js writes
   // `transition: none` first for the same reason.)
   const put = (els: Styled[], x: number, o: number, par: number, rise = 0) => {
     const tx = `translateX(${(x * par).toFixed(2)}px)${rise ? ` translateY(${((1 - o) * rise).toFixed(2)}px)` : ''}`, op = o <= 0 ? '0' : o >= 1 ? '1' : o.toFixed(3);
@@ -108,7 +108,7 @@ export function createRail(clock: Clock = theClock) {
   }
   const anyOut = () => { for (const r of runs.values()) if (r.kind === 'out') return true; return false; };
   function step(f: FrameInfo) {
-    // the new cards go in only when the old are wholly out (original waits for throwsOut()): no card ever lies over another
+    // the new cards go in only when the old are wholly out (waits for throwsOut()): no card ever lies over another
     if (!anyOut()) for (const r of runs.values()) if (r.after != null) { r.delay = r.after; r.elapsed = 0; r.after = undefined; }
     let left = advance([...runs.values()], f.motionDt);
     // (the old cards went out inside this frame's time: the new set off in the same frame with what is left of it, not a frame later. A frame of

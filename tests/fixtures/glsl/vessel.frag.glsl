@@ -345,7 +345,7 @@ float meanVelocity(float q, float dmm) {
   float r = max(dmm, 0.5) * 0.05;
   return q / (3.14159265 * r * r);
 }
-// ---- the original flow heads (chevron-glsl.js, blood-heads.js) ----
+// ---- the flow heads (chevron-glsl.js, blood-heads.js) ----
 
 // a head's half width: SHARE of the lumen's radius, at least MIN_W_PX wide (wpc: the units under one CSS px), never over SHARE_MAX of the radius
 float chevHw(float R, float wpc) { return min(0.6 * R, max(0.55 * R, 2.0 * wpc)); }
@@ -856,7 +856,7 @@ void main() {
     c = mix(c, mix(base, vec3(lum(base) > 0.5 ? 0.15 : 0.92), 0.5), smoothstep(0.62 - amt - nzW, 0.62 - amt + nzW, nz) * 0.3);
   }
 
-  // the flow heads, on the tube's surface as the original composite lays them
+  // the flow heads, on the tube's surface as the composite lays them
   float pxArc = fwPx;   // (derivatives taken at the top of main, before any discard)
   float acrossW = fwAw;
   // THE HEAD'S ARC ON THE SCREEN, not on the surface (25 Nov: heads bow when the tube tilts out of the screen). vUv.x is the arc of the AXIS point of this pixel's ring; the surface point sits a radius nearer the eye, so on a tilted tube its plane of constant arc
@@ -956,7 +956,7 @@ void main() {
     c = mix(c, mix(inkColor, inkColorCirc, circT), braidU.x * braidEnd * max(0.84 * nearW, 0.18 * farW));
   }
   // the running stitch at a surgical shunt's sewn end (suture-marks.js seamDashes): dashes along the curve where the host's wall crosses the shunt (a slanted curve), a dark halo under a thin thread,
-  // with the original's thread and edge colours; a shunt in no host keeps the original's three ticks. The distance to the curve is taken square to it (its slant against the tube's half width).
+  // with the thread and edge colours; a shunt in no host keeps the three ticks. The distance to the curve is taken square to it (its slant against the tube's half width).
   if ((seamA[0].x > 0.0 || seamA[1].x > 0.0) && circT < 0.001) {
     float Lw = len * vU, aF = vUv.x * Lw, aa = clamp(across, -1.0, 1.0), rr = max(vR, 0.3), tw = 0.0, te = 0.0;
     for (int e = 0; e < 2; e++) {

@@ -27,7 +27,7 @@ test('the PostCSS plugin rewrites a rule\'s selector and leaves the declarations
   assert.equal(rule.selector, '.instrument-workspace .dop-stats > div:not([hidden]):not([data-fade="off"])');
 });
 
-test('the build registers the plugin, so every copied original rule that says `:not([hidden])` is read the 3D way', () => {
+test('the build registers the plugin, so every copied rule that says `:not([hidden])` is read the 3D way', () => {
   const cfg = readFileSync('vite.config.ts', 'utf8');
   assert.match(cfg, /import \{ fadeHidden \} from '\.\/scripts\/fade-hidden\.mjs'/);
   // (the twins plugin runs after it, and Reduce Motion's mirror last: vite.config.ts, scripts/reduce-mirror.mjs)

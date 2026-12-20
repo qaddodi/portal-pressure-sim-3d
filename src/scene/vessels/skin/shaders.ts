@@ -165,7 +165,7 @@ varying vec3 vPos;       // the rest position now (after the growth morph): each
 ${SWELL_OF_GLSL}
 uniform float circBoost;
 uniform float circPerPx;
-// the original's width on the map (widthAt at t = 1; the tube's own circWidthOf): a vein clamp(1.3 max(2.6, 2 d^0.72) 0.95, 6, 15) times the boost, an artery 3, a liver bed 8 times the boost
+// the width on the map (widthAt at t = 1; the tube's own circWidthOf): a vein clamp(1.3 max(2.6, 2 d^0.72) 0.95, 6, 15) times the boost, an artery 3, a liver bed 8 times the boost
 float circWidthAt(float d, float kind, float boost) {
   if (kind > 1.5) return 8.0 * boost;
   if (kind > 0.5) return 3.0;

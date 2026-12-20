@@ -21,7 +21,7 @@ import { sceneSource } from './helpers/scene-source.ts';
 
 const src = (p: string): string => readFileSync(new URL(`../src/scene/${p}`, import.meta.url), 'utf8');
 
-// ---- 1.1: a vessel with no map course stays where it is and fades by the original's 1 - 2 * T0 ----
+// ---- 1.1: a vessel with no map course stays where it is and fades by 1 - 2 * T0 ----
 test('every vessel with no map course (each `~F` group, the liver\'s branching veins) carries zero course attributes, stays put in the Circuit\'s change and fades by clamp(1 - 2 * T0)', () => {
   assert.match(CIRCUIT_VS_HEAD, /if \(cl\.y <= 0\.0\) \{ circStay = clamp\(1\.0 - 2\.0 \* circT, 0\.0, 1\.0\); return; \}/, 'the shader fades a courseless vertex by the clamp and never morphs it');
   assert.match(CIRCUIT_VS_HEAD, /circStay = 1\.0;\n  if \(circT <= 0\.0\) return;/, 'at rest it is whole');
@@ -60,7 +60,7 @@ test('the fans are not on the Circuit\'s own (1 - t) leaving list: that fade, co
 });
 
 // ---- 1.2: conditional tributaries are graded ----
-test('a conditional tributary group is graded by the model\'s live: alpha is live, width is 0.5 + 0.5 * live (original stage-tubes.js), at the original in and out rates, never in one frame', () => {
+test('a conditional tributary group is graded by the model\'s live: alpha is live, width is 0.5 + 0.5 * live, at its in and out rates, never in one frame', () => {
   assert.equal(liveWidth(0), 0.5); assert.equal(liveWidth(1), 1); assert.equal(liveWidth(0.4), 0.7);
   const seen: number[] = [];
   const obj = { setLiveWidth: (w: number) => seen.push(w) };

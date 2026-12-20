@@ -51,12 +51,12 @@ export function watchViewport(measure: () => void, env: WatchEnv): () => void {
 // They follow the SCREEN (its size, its layout class) and nothing else, so they are written when the screen changes, never for content.
 const px = (n: number): string => `${Math.round(n)}px`;
 
-/** original main.js publishes on the root what the menu sheets and the palette read: on the thumb dock a sheet rests one gap (M.sheetGap) above the dock's top edge (--thumb-occ, --sheet-foot-screen)
+/** main.js publishes on the root what the menu sheets and the palette read: on the thumb dock a sheet rests one gap (M.sheetGap) above the dock's top edge (--thumb-occ, --sheet-foot-screen)
  *  and stops under the top bar (--thumb-top); the foot's height (the dock and the view pill over it) is --bot-occ, for what stands outside .app, the note (--toast-foot / --bot-occ, main.js). */
 export function publishScreenVars(vp: Viewport, thumb: boolean, root: HTMLElement = document.documentElement): void {
   const d = layoutClass(thumb);
   root.classList.toggle('thumb-ui', thumb);
-  const occ = thumb ? vp.safe.bottom + sheetFoot(d) : 0;   // (from the screen's bottom, safe area included, as original measures it)
+  const occ = thumb ? vp.safe.bottom + sheetFoot(d) : 0;   // (from the screen's bottom, safe area included)
   const put = (k: string, v: string): void => { root.style.setProperty(k, v); };   // (the screen's own numbers: the one write the lint rule root-custom-property lets stand)
   put('--sheet-gap', px(M.sheetGap)); put('--thumb-occ', px(occ)); put('--sheet-foot-screen', px(occ));
   put('--thumb-top', thumb ? px(vp.safe.top + topBarH(vp, d)) : '0px');

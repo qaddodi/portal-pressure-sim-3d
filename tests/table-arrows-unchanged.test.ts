@@ -18,7 +18,7 @@ ensureChartsBaked();
 const decks = await Promise.all(UI.decks.map(async ({ id }) => (await loadBuiltin(id))!));
 const tables = decks.flatMap((d) => d.slides.filter((s: Slide) => s.table).map((s: Slide) => ({ d, s, name: `${d.id}/${s.id}` })));
 
-test('a gradient or liver flow under 10% of its baseline is level, 10% or more keeps its arrow; the other columns keep the original steps', () => {
+test('a gradient or liver flow under 10% of its baseline is level, 10% or more keeps its arrow; the other columns keep their steps', () => {
   assert.equal(UNCHANGED_UNDER, 0.1, 'one band for every column (14 Dec, review F1)');
   // (liver blood flow, his pick 4 Dec, Landmark trials summary: a covered TIPS moved it 71 to 71 in one row and 65 to 70 in the next, and only the second wore a green arrow)
   assert.equal(dirAgainst('liver', { liver: 69.8 }, { liver: 64.6 }), 0, '8% is level');

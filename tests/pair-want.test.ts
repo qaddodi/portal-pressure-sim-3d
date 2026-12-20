@@ -1,4 +1,4 @@
-// Plan 43 Part A: a pair is judged by what its instrument WANTS, so the title steps before a chart is squeezed (the original order). Node only.
+// Plan 43 Part A: a pair is judged by what its instrument WANTS, so the title steps before a chart is squeezed. Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -72,7 +72,7 @@ test('fitToRoom: held down to the room (never under 11 em), grown up to the ceil
   assert.equal(fitToRoom(own, 60, f, ceil), 11 * f);
   assert.equal(fitToRoom(own, 226, f, ceil), own, 'a room that only just holds it');
   assert.equal(fitToRoom(own, 280, f, ceil), 278, 'room to spare: it takes the room less 2 px');
-  assert.equal(fitToRoom(own, 900, f, ceil), ceil, 'never past the original\'s own ceiling');
+  assert.equal(fitToRoom(own, 900, f, ceil), ceil, 'never past its own ceiling');
   assert.equal(fitToRoom(own, 900, f), own, 'no ceiling (a phone on its side, a stacked card): unchanged');
   for (let room = 0; room <= 600; room += 7) {
     const h = fitToRoom(own, room, f, ceil)!;

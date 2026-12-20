@@ -1,4 +1,4 @@
-// The scopes read slim and real, not toy-like (owner, 20 Nov 2026: "too cartoony and too prominent"): round tubes (not 8 facets), slimmer than the original radius, fine depth marks, a soft black.
+// The scopes read slim and real, not toy-like (owner, 20 Nov 2026: "too cartoony and too prominent"): round tubes (not 8 facets), slimmer than the first radius, fine depth marks, a soft black.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MARK_HALF, SCOPE_RADIAL, SCOPE_SLIM, SCOPE_TUBE } from '../src/scene/devices/probes/scope.ts';

@@ -1,17 +1,17 @@
-// The lobule as a true 3D scene (Settings > Figure depth > 3D lobule and sinusoid; Mohammad, 20 Nov 2026: "You just rebuild in 3D then. And make it perfect"). The same lobule the original draws
-// (lobule-zoom.js build, ported in lobule/geometry.ts: the same seed, cells, courses and triads), built as solid, cel-shaded shapes in the flat lobule's own frame, so its shots, names,
+// The lobule as a true 3D scene (Settings > Figure depth > 3D lobule and sinusoid; Mohammad, 20 Nov 2026: "You just rebuild in 3D then. And make it perfect"). The same lobule
+// (lobule/geometry.ts: the same seed, cells, courses and triads), built as solid, cel-shaded shapes in the flat lobule's own frame, so its shots, names,
 // taps and dive fit unchanged:
 //
 //   the plates     every hepatocyte of the cords as a raised tile with a rounded bevel (its size, angle, zone tone, the dead cells of zone 3 in congestion, the cirrhotic jitter), a domed
-//                  nucleus each, on the hexagon's ground in the original's gap colour
+//                  nucleus each, on the hexagon's ground in the gap colour
 //   the vessels    the sinusoids, cross-links, inlet venules, the arterioles' twigs, the terminal lymphatics and the canaliculi as smooth round tubes at their own widths (widths.ts), lying in
 //                  the grooves between the plates, in the lens's colour along their length (the flat view's inkAt); the space of Disse a pale sleeve under each sinusoid
 //   the mouths     the central vein, the tracts' portal venule, arteriole, ductule and lymphatic as round openings going down into the slab (a lip, a wall, a dark floor), 64 segments
-//   the marks      what the original paints over the cells beyond the cells themselves (the nutmeg of congestion, the Zones, Disse's collagen, the activated stellate cells, the septa, the tracts'
-//                  and the vein's collagen) is the original's own painter (lobule-paint.js) on one plate laid over the tiles, with the cells left out, so no disease mark is lost
+//   the marks      what is painted over the cells beyond the cells themselves (the nutmeg of congestion, the Zones, Disse's collagen, the activated stellate cells, the septa, the tracts'
+//                  and the vein's collagen) is lobule-paint.js's painter on one plate laid over the tiles, with the cells left out, so no disease mark is lost
 //
 // It reads the flat view's state (eased values, layers, widths as they swell and shrink, lens colours), so the two never disagree: this file draws, the flat view keeps the model, the
-// names, the taps and the clock. Flow marks: the original's chevrons ride on the flat view's own tubes, which are hidden here, so this scene shows none (the blood's colour along each sinusoid
+// names, the taps and the clock. Flow marks: the chevrons ride on the flat view's own tubes, which are hidden here, so this scene shows none (the blood's colour along each sinusoid
 // still runs from the portal's to the central vein's).
 import { ORDER } from '../compositor.ts';
 import { LinearSRGBColorSpace, Sphere, ShapeUtils, Vector2, CanvasTexture, CustomBlending, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Float32BufferAttribute, Texture, Vector3, Vector4, type BufferAttribute, BufferGeometry } from 'three';
@@ -26,7 +26,7 @@ import { TRACT_PATTERN, tractScales } from '../lobule/tract-venule.ts';
 import { LobuleDew } from '../lobule/dew.ts';
 import type { UnitShape } from '../lobule/geometry.ts';
 import { AN_K, DISC_R, DUCT_R, LT_R, RS_N, lyTaper, congShare, inletRadius, sinRadius, twigR } from '../lobule/widths.ts';
-/** The space of Disse's band and the widest bile canaliculus (lobule radii), which shrink to nothing as their layers go off (original: lobule-zoom-field.js, lobule-bile.js). */
+/** The space of Disse's band and the widest bile canaliculus (lobule radii), which shrink to nothing as their layers go off. */
 const BILE_BC_R = 0.0036;
 import { CASING } from '../vessels/cel-ink.ts';
 import { LensFade } from '../lenses/fade.ts';
@@ -364,7 +364,7 @@ export class Lobule3D {
   private readonly inlets: MicroPart;
   private readonly twigs: MicroPart;
   private readonly lt: MicroPart;
-  /** The lymph channels beside the sinusoids (the original's `ly`): thin tubes tapering toward the central vein. */
+  /** The lymph channels beside the sinusoids: thin tubes tapering toward the central vein. */
   private readonly duct: MicroPart;
   private readonly bile: MicroPart;
   private readonly mouthPv: MicroPart;
@@ -405,7 +405,7 @@ export class Lobule3D {
   get vesselsReady(): boolean { return this.vesselsBuilt; }
   private weldsAsked = false;
   private disposed = false;
-  // the marks plate: the original's painter with the cells left out
+  // the marks plate: the painter with the cells left out
   private readonly marks: Mesh;
   private readonly marksMat: ShaderMaterial;
   /** the lobule unit's outline, rings and zones (lobule/mark.ts UnitInk), made with the marks plate so its program compiles under the splash */
@@ -786,7 +786,7 @@ export class Lobule3D {
     const cas = CASING[look].rgb.map((v) => v / 255);
     for (const p of [this.sin.s0, this.sin.s1, this.sin.s2, this.sin.an, this.twigs, this.lt, this.duct, this.bile, this.mouthCv, this.mouthLv, this.mouthPv,
       this.mouthPvM, this.mouthPvF, this.inlets, this.mouthHa, this.mouthBd]) p.setVesselInk(cas);
-    // the parts of one tone (the lens does not colour them, as in the original)
+    // the parts of one tone (the lens does not colour them)
     const tone = (k: string) => hexToRgb01((P as Record<string, string>)[k]!);
     // (the arterioles' tone is their vertices' now, segment 'art' of the lens's ink: the artery's own under every lens, the hepatic artery's blood under the stream lenses)
     this.mouthBd.setTint(tone('bile')); this.bile.setTint(tone('bile'));
@@ -800,7 +800,7 @@ export class Lobule3D {
     this.inkKey = '';
   }
 
-  /** The lens's colours along the vessels (the original's inkOf: the portal venule's at the edge to the central vein's) and, under Blood origin and First pass, across them (the streams side by
+  /** The lens's colours along the vessels (the portal venule's at the edge to the central vein's) and, under Blood origin and First pass, across them (the streams side by
    *  side, each vertex at its place across): lobule/ink.ts inkAcross, the one rule. Rewritten whenever a colour would change (inkSignature: the colours
    *  themselves, never a hand-kept list of inputs). */
   /** The vessels' colours laid ahead of the first frame, in steps of the micro priming (the look, then one coloured part a step, then the colours shown): what that frame's
@@ -1022,7 +1022,7 @@ export class Lobule3D {
     return glide || morphing || h.opacity < 1;
   }
 
-  /** Every hepatocyte as the original paints it (lobule-paint.js paintLobule): its colour by zone and tone, zone 3's cells dead in congestion, the plates thickening and losing order in cirrhosis. */
+  /** Every hepatocyte as paintLobule paints it (lobule-paint.js): its colour by zone and tone, zone 3's cells dead in congestion, the plates thickening and losing order in cirrhosis. */
   private buildCells(look: LookId, cu: number, sj: number): void {
     const g = this.cellSteps(look, cu, sj);
     while (!g.next().done);
@@ -1105,7 +1105,7 @@ export class Lobule3D {
       const top = LZ.cellTop * (1 - 0.6 * dk);
       pillow(cb, outline, top, LZ.cellBot, Math.min(lw, ww) * R * BEVEL, col, 3);
       {
-        // the nucleus: the original's dot at nu along the cell, a low dome in the cell's colour under the nodule ink
+        // the nucleus: the dot at nu along the cell, a low dome in the cell's colour under the nodule ink
         const nr = Math.max(1e-6, Math.max(0.0023, ww * 0.16) * R * (1 - dk)), ca = Math.cos(a), sa = Math.sin(a);
         const nx = cx + k.nu * lw * ca, ny = cy + k.nu * lw * sa;
         const nc = mix3(col, nucInk, Math.min(1, nucA * 2.4));
@@ -1115,7 +1115,7 @@ export class Lobule3D {
     this.cellNext = { cb, nb };
   }
 
-  /** The hexagon's ground (original: the lobule filled in the gap colour at 1.015), with a hole under every mouth so the openings go down into the slab. */
+  /** The hexagon's ground (the lobule filled in the gap colour at 1.015), with a hole under every mouth so the openings go down into the slab. */
   private groundKey = '';
   private buildGround(kcv: number, lymph: boolean): void {
     const key = `${Math.round(kcv * 50)}|${lymph}`;
@@ -1892,8 +1892,8 @@ export class Lobule3D {
       yield* coloured(this.duct, t.b, null, t.W, t.K); this.duct.geometry.setAttribute('swell', new Float32BufferAttribute(sw, 2)); this.duct.geometry.setAttribute('inkR', new Float32BufferAttribute(t.IR, 1)); this.duct.geometry.setAttribute('hug', new Float32BufferAttribute(hg, 4));
     }
     if (pace.due()) yield;
-    // the Bile layer, laid out as the original lays it (bile.ts, a port of lobule-bile.js): a channel beside each plate's sinusoid from a quarter of the way out, thickening outward, a short
-    // canal of Hering square into a duct along the edge outside the lymphatic, each half edge's duct into its corner's ductule; the original's radii; arrowheads toward the ductule
+    // the Bile layer, laid out by bile.ts: a channel beside each plate's sinusoid from a quarter of the way out, thickening outward, a short
+    // canal of Hering square into a duct along the edge outside the lymphatic, each half edge's duct into its corner's ductule; the lobule radii; arrowheads toward the ductule
     {
       if (plan) {
         const d: PartData = { b: new MeshBuilder(), W: [], K: [], ir: [] }, keys = new Set<string>();
@@ -2033,19 +2033,19 @@ export class Lobule3D {
 
 /** What shows between the cells: where the tiles do not reach (the wedges beside a sinusoid, where the cords part around it) and in the narrow gaps between them, one colour, the dark of the tile's own casing.
  *  the gap colour (groundOf) is pale, and the cells have only a hair of line, so there the clefts read as tissue; here every tile is outlined and its gap is dark, so the same pale ground in a
- *  wider cleft stood out as a grey-green plate (Mohammad 20 Nov 2026: "those big plates"). The cells keep their colours (buildCells mixes them over groundOf, as the original). */
+ *  wider cleft stood out as a grey-green plate (Mohammad 20 Nov 2026: "those big plates"). The cells keep their colours (buildCells mixes them over groundOf). */
 export function floorOf(bg: RGB, gap: RGB, dark: boolean, ink: RGB): [number, number, number] {
   return mix3(groundOf(bg, gap, dark), ink, FLOOR_INK);
 }
 /** The share of the casing's ink in the floor: nearly all, a trace of the gap's hue. */
 export const FLOOR_INK = 0.85;
 
-/** the original's hexagon fill under the cells: the page and the gap colour mixed (MIXC), then the gap laid over at half. */
+/** the hexagon fill under the cells: the page and the gap colour mixed (MIXC), then the gap laid over at half. */
 function groundOf(bg: RGB, gap: RGB, dark: boolean): [number, number, number] {
   const mixc = mix3(bg, gap, 0.55);
   return mix3(mixc, gap, dark ? 0.55 : 0.5);
 }
-/** the original's cell base: the liver's first tone (Dark: 0.28 of the way from the gap to it). */
+/** the cell base: the liver's first tone (Dark: 0.28 of the way from the gap to it). */
 function cellBase(look: LookId): [number, number, number] {
   const L = lookColours(look), cell = L.rgb01('--og-liver-1'), gap = L.rgb01('--og-liver-2');
   return L.dark ? mix3(gap, cell, 0.28) : [cell[0], cell[1], cell[2]];
@@ -2136,7 +2136,7 @@ export function flowAux(b: MeshBuilder, before: number, pts: readonly (readonly 
 
 void BILE_ID;
 
-/** A flat context that ignores its first `n` fill() calls (the original's painter fills the hexagon's ground and the gap before the cells: the 3D tiles and ground stand for those). */
+/** A flat context that ignores its first `n` fill() calls (the painter fills the hexagon's ground and the gap before the cells: the 3D tiles and ground stand for those). */
 export function skipFirstFills(ctx: CanvasRenderingContext2D, n: number): CanvasRenderingContext2D {
   let left = n;
   return new Proxy(ctx, {

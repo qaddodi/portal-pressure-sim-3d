@@ -1,6 +1,6 @@
 // The Details face of a tap-anything card (the inspector's selection panel, opened by tapping the card's name): for a vessel its direction word, pressures in and out, drop, flow, velocity,
 // diameter, resistance and recruitment (or the healthy flow), Doppler here and Why; for an organ its readings and About; for a compartment its pressures and the vessels that meet there.
-// The words are lifted from the original app by scripts/gen-details.mjs (details.generated.ts); the readings are worked out from a frame here and held to the original formulas' answers by
+// The words are lifted by scripts/gen-details.mjs (details.generated.ts); the readings are worked out from a frame here and held to the formulas' answers by
 // tests/action-details.test.ts (tests/fixtures/details-baseline.json). Pure: nothing here draws.
 import { NODES, dMinOf } from '../../engine/hales/portal/topology.js';
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
@@ -88,7 +88,7 @@ function nodeDetails(id: string): Details | null {
   };
 }
 
-// each organ's readings, in the order (and under the names) the original panel lists them
+// each organ's readings, in the order (and under the names) the panel lists them
 const ORGAN_READ: Record<string, ((env: Env) => string)[]> = {
   liver: [({ f }) => mmHg(pf(f)[NI.SIN_R!]!), (e) => num(m(e).hvpg, 1, ' mmHg'), (e) => num(m(e).liverPerfPct, 0, '%'), (e) => lpm(m(e).arterialIn)],
   heart: [({ f }) => mmHg(pf(f)[NI.RA!]!), (e) => lpm(m(e).co), (e) => num(m(e).map, 0, ' mmHg'), (e) => num(m(e).hr, 0, ' /min')],
@@ -103,10 +103,10 @@ function organDetails(id: string): Details | null {
   return { key: `d:o:${id}`, kicker: o.kicker, title: o.title, why: o.why, stats: o.stats.map((k, i) => ({ k, read: reads[i]! })), about: { title: WORDS.about, text: o.about } };
 }
 
-/** The Details face for a selection (a station stands for its structure, as for the card), or null where the original has none (a lobule part: its card has no Details). */
+/** The Details face for a selection (a station stands for its structure, as for the card), or null where there is none (a lobule part: its card has no Details). */
 export function detailsFor(selIn: Sel | null): Details | null {
   if (!selIn) return null;
-  const sel = normalizeSel(selIn) ?? selIn;   // (the original: normalizeSel(sel) || sel)
+  const sel = normalizeSel(selIn) ?? selIn;
   if (sel.type === 'edge') return edgeDetails(sel.id);
   if (sel.type === 'node') return nodeDetails(sel.id);
   if (sel.type === 'organ') return organDetails(sel.id);

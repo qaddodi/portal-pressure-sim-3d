@@ -1,5 +1,5 @@
 // buildScreen(env): the screen report, a pure function of what it is handed (the app's stores, app.ts, and the page's layout, raw.ts). It runs the registered readers
-// in order, each into its own part, then the rules over the result. Synchronous, no pixels, no GL read-back, no timers (the original screen/build.js).
+// in order, each into its own part, then the rules over the result. Synchronous, no pixels, no GL read-back, no timers (screen/build.js).
 //
 //   buildScreen({ app, dom, detail, only, rules, history, ...more })  ->  { v: 1, detail, <part id>: part, ..., errors?, findings? }
 //   A reader that throws is counted (caught) and named in report.errors; the other parts still come. A part is left out when its reader returns null.

@@ -2,13 +2,13 @@
 // share; no bias satisfies both (plans 11, 19: torn, angle-dependent, faded ends). Here the clot is a shape in the lumen's own coordinates (along the vein, across the lumen), decided by the pixel of the tube it lies in, so it has the
 // vein's depth, outline, fades, cava cut and junction weights by construction and is inside the wall because it is clipped to the lumen before the ink band.
 //
-// THE SHAPE is the original's (kit/clot-shape.js, unchanged: clotSpan, clotRadius, clotShift, clotSide), in lumen units (the lumen's half width = 1):
+// THE SHAPE is kit/clot-shape.js (unchanged: clotSpan, clotRadius, clotShift, clotSide), in lumen units (the lumen's half width = 1):
 //   half width  h(f) = clotRadius(v, 2 INSIDE, f, seed)     f = the share along the clot, 0..1
 //   centre      c(f) = side (INSIDE - h(f))                  against the wall the seed picks, the wall side resting on the lumen's edge
 //   inside      |lat - c(f)| < h(f)
 // The ends are crisp rounded caps beyond f = 0 and f = 1: an ellipse of half axes (CLOT_CAP_LEN lumen radii along, h at the end across). NO alpha ramp anywhere: the edge is one device pixel of anti-aliasing (the distance in px is analytic,
 // not a derivative: a fwidth after a discard is garbage on a device that drops the lane, as the rest of the vessel shader notes).
-// GROWTH: the span follows the original's clotSpan(v) and h follows v, so the clot grows from the middle out, along and across, with the eased v (the lesion ease) and recedes the same way.
+// GROWTH: the span follows the clotSpan(v) and h follows v, so the clot grows from the middle out, along and across, with the eased v (the lesion ease) and recedes the same way.
 //
 // THE UNIFORMS, per piece of the vein (a vein cut into pieces is one vein: each piece takes its share of the whole clot):
 //   clotA = (f0, df, side * v, length)   the share along the clot at the piece's own u (0..1 along the piece) is f = f0 + df u; v 0: no clot; length: the whole clot's length, figure units (the caps' length is in lumen radii)
@@ -43,19 +43,19 @@ const smooth = (a: number, b: number, x: number): number => { const t = clamp((x
 
 export interface ClotUniform { f0: number; df: number; /** side * v (0: no clot) */ sv: number; /** figure units */ length: number; p1: number; p2: number }
 
-/** The veins whose clot lies on the wall OPPOSITE the one the original's seed picks (Mohammad, 30 Nov: "make the clot grow from the opposite wall of PV").
+/** The veins whose clot lies on the wall OPPOSITE the one the seed picks (Mohammad, 30 Nov: "make the clot grow from the opposite wall of PV").
  *  The portal trunk's clot grew from the wall beside the hepatic artery; it now grows from the other wall, the side of the portal vein's label.
  *  Only the wall changes: lumps, size, tones and growth are the seed's, as before. The wall is the tube's screen-lateral, so it is the same wall from every camera.
  *  docs/approved/pv-clot-wall.md. */
 export const CLOT_WALL_FLIPPED: ReadonlySet<string> = new Set(['PV_TRUNK']);
 
-/** The two lump phases of a vein's seed (the original's clotRadius draws them from the seed). */
+/** The two lump phases of a vein's seed (the clotRadius draws them from the seed). */
 export function clotPhases(id: string): { p1: number; p2: number; seed: number; side: number } {
   const seed = hashSeed(id), r = rng(seed ^ 0x9E3779B9), p1 = r() * 6.283, p2 = r() * 6.283;
   return { p1, p2, seed, side: CLOT_WALL_FLIPPED.has(id) ? -clotSide(seed) : clotSide(seed) };
 }
 
-/** The clot's half width and centre at share `f` along it, in lumen units: the original's clotRadius and clotShift on a lumen of width 2 * CLOT_INSIDE. */
+/** The clot's half width and centre at share `f` along it, in lumen units: the clotRadius and clotShift on a lumen of width 2 * CLOT_INSIDE. */
 export function clotShapeAt(v: number, f: number, id: string): { h: number; c: number } {
   const { seed, side } = clotPhases(id), h = clotRadius(v, 2 * CLOT_INSIDE, f, seed);
   return { h, c: clotShift(2 * CLOT_INSIDE, h, side) };

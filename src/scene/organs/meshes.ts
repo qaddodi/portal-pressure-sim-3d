@@ -1,5 +1,5 @@
-// Simple organs inflated from the original organ outlines (art/organs-simple/build.py). Shared frame:
-// X=(x-700)/300, Y=-(y-556)/300, organs straddle z=0, every front face at z <= 0.26. The esophagus is part of 'stomach' (the original SEAM_D).
+// Simple organs inflated from the organ outlines (art/organs-simple/build.py). Shared frame:
+// X=(x-700)/300, Y=-(y-556)/300, organs straddle z=0, every front face at z <= 0.26. The esophagus is part of 'stomach' (SEAM_D).
 // The vertex data is a static asset (public/anatomy/organs.bin, int16 positions at 1/q, uint16 indices), fetched once at boot so it
 // stays out of the entry chunk. ORGAN_MESHES[id]() is synchronous and works once `organsReady` has resolved.
 import { BufferGeometry, Float32BufferAttribute, Uint16BufferAttribute } from 'three';

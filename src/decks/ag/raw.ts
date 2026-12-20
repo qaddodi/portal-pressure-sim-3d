@@ -1,5 +1,5 @@
 // The 14 decks A to G as the copy wrote them (nothing laid over them): one lazy loader each, so the app opens without carrying them. Read them through source.ts `loadSource`, which
-// lays the 3D overlay on (decks/overlay.ts); a deck read from here is the original deck and nothing else.
+// lays the 3D overlay on (decks/overlay.ts); a deck read from here is the deck and nothing else.
 import type { CopiedDeck } from './types.ts';
 
 export const AG_IDS = ['albumin', 'ascites', 'budd-chiari', 'carvedilol', 'cause-treated', 'choose-treatment', 'circuit', 'circulation', 'day', 'doppler', 'encephalopathy', 'endoscopy', 'gastric-varices'] as const;

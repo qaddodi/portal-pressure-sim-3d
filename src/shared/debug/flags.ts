@@ -1,4 +1,4 @@
-// The one place the debug tools read the page's address (the original flags.js, for the flags the 3D app has). Every flag is a row of FLAGS, with where it works
+// The one place the debug tools read the page's address. Every flag is a row of FLAGS, with where it works
 // (`gate`: 'live' everywhere, 'local' the preview copy or a local run) and its old spellings. A file asks `flagOn('perf')` or `flagValue('debug')`; it never matches
 // location.search itself (tests/debug-flags.test.ts counts such reads in src/ui/debug). What each flag means is prose that only the doc table and `npm run debug -- flags` read, so it lives in flag-meanings.ts (the boot entry carries only this table: id, group, gate, spelling; tests/boot-entry.test.ts keeps it a stub).
 // Pure and dependency-free: a Node test loads it.

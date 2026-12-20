@@ -5,7 +5,7 @@
 // out from the landing (organs/pool-level.ts poolUniforms) and by the mark at the tear (tear.ts), so the three never part.
 //
 // The stream is a parabola, thrown out from the tear and falling to the landing on the pool's surface (jet.ts pathAt). Its throw is what makes it arc, so the way to keep it in is to throw it no
-// farther than the organs allow: the landing is the farthest point toward the original's own landing at which every point of the path is `STREAM_MARGIN` clear of the wall and the landing itself is
+// farther than the organs allow: the landing is the farthest point toward the aimed landing at which every point of the path is `STREAM_MARGIN` clear of the wall and the landing itself is
 // `SPLASH_MARGIN` clear (the splash drops spread about that far). The wall is the real mesh as the screen covers it (lumen.ts), notch beside the esophagus and all.
 import { SITES } from './kit/anatomy-b4.ts';
 import { frontZ, lumenClearance, streamZ } from './lumen.ts';
@@ -33,13 +33,13 @@ export const MARGIN_RAMP = 70;
 export const SPLASH_MARGIN = 14;
 /** How many points of the path are judged. */
 export const FIT_STEPS = 64;
-/** The tear's height at the esophageal varix (figure units): the original's (the varix site's y plus 12, and one more for the thread's first row), where the varix meets the cardia. */
+/** The tear's height at the esophageal varix (figure units): the varix site's y plus 12, and one more for the thread's first row, where the varix meets the cardia. */
 const VAR_TEAR_DROP = 13;
 
 /** The vessels that carry each site's varix, as the 3D figure places them (anatomy/placed-network.ts), in flow order: the coronary vein's run up the
  *  esophagus, and the short gastric veins on to the gastrorenal shunt round the fundus. */
 export const VARIX_COURSE: Readonly<Record<BleedSite, readonly string[]>> = { VAR: ['C1a'], GV: ['C2', 'C5'] };
-/** Where the original app leaves its tear (figure units): only an aim. The 3D placement moves every vessel (the fundal loops crest 10 units below the original's
+/** Where the tear is aimed (figure units): only an aim. The 3D placement moves every vessel (the fundal loops crest 10 units below the aim's
  *  point), so the tear is the vessel's own nearest point, never this one. */
 const AIM: Record<BleedSite, readonly [number, number]> = {
   VAR: [SITES.varix![0]!, SITES.varix![1]! + VAR_TEAR_DROP],
@@ -74,7 +74,7 @@ export function inwardTo(x: number, y: number, margin: number): number {
 export interface Tear { x: number; y: number; /** scene depth of the vessel's near surface at the tear: where the blood leaves it */ z: number }
 const TEARS: Partial<Record<BleedSite, Tear>> = {};
 /** The tear's point (figure units, x right, y down) and depth, for `site`: ON the site's own placed varix vessel (the point of its drawn course nearest
- *  the original's aim), moved inward only as far as the stream's room from the wall needs; the depth is the vessel's near surface there. One rule for the
+ *  the aim), moved inward only as far as the stream's room from the wall needs; the depth is the vessel's near surface there. One rule for the
  *  esophageal varix and the gastric one, so a bleed always leaves the vein that is bleeding. */
 export function tearAt(site: BleedSite): Tear {
   const kept = TEARS[site];
@@ -109,7 +109,7 @@ export function streamDepth(site: BleedSite, x: number, y: number, landY?: numbe
 }
 /** How far above the landing (figure units) the stream's depth starts easing onto the wall, and how far in front of the wall's depth it ends (scene z). */
 export const LAND_DEPTH_EASE = 110, LAND_WALL_GAP = 0.02;
-/** Where the original app aims the stream's landing, before the organs' walls are asked (kit/bleed-shapes.js: the tear's x plus 62 for the esophageal varix, plus 3 for the gastric). */
+/** Where the stream's landing is aimed, before the organs' walls are asked (kit/bleed-shapes.js: the tear's x plus 62 for the esophageal varix, plus 3 for the gastric). */
 const aimX = (site: BleedSite): number => (site === 'GV' ? SITES.fundus![0]! + 3 : SITES.varix![0]! + 8 + 62);
 
 export interface StreamFit {
@@ -140,7 +140,7 @@ export function fitStream(site: BleedSite, rate: number, yl: number): StreamFit 
   memo = { site, rate, yl };
   const [x0, y0] = tearOf(site), spurt = spurtOf(rate), aim = aimX(site);
   JP.x0 = x0; JP.y0 = y0; JP.yl = yl; JP.spurt = spurt;
-  // (the shallow throw first, then steeper starts; for each, from the original's landing back toward the tear, step 2: the first that keeps the whole path
+  // (the shallow throw first, then steeper starts; for each, from the landing back toward the tear, step 2: the first that keeps the whole path
   // and the landing clear is the farthest the stream
   //  may be thrown; none at all, the roomiest of every one tried)
   const dir = aim >= x0 ? -1 : 1, n = Math.max(0, Math.ceil(Math.abs(aim - x0) / 2)), drop = Math.max(14, yl - y0);

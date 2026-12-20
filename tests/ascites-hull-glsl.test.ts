@@ -26,14 +26,14 @@ const uniforms = (cam: PerspectiveCamera, ml: number, R: number, living = 1): Hu
   return { R, Tf: HULL_TF_MAX * k, Tb: HULL_TB_MAX * k, off: 0, restEye: [cam.position.x, cam.position.y, cam.position.z], living, phase: 0, amp: 0, slosh: 0, pxu: 1 };
 };
 const poly = outlinePolygon(ABDOMEN_OUTLINES[68]!);
-/** Sample original points inside the cavity (below y = 500): their scene x, y and wall distance. */
+/** Sample flat points inside the cavity (below y = 500): their scene x, y and wall distance. */
 function samples(): { x: number; y: number; aW: number }[] {
   const out: { x: number; y: number; aW: number }[] = [];
   for (let x = 380; x <= 1040; x += 33) for (let y = 480; y <= 700; y += 22) out.push({ x: x3(x), y: y3(y), aW: wallDistance(poly, x, y) });
   return out;
 }
 
-test('head-on is original: every front, back and lid vertex projects onto its flat point from the rest eye, and the lid has no area', () => {
+test('head-on is flat: every front, back and lid vertex projects onto its flat point from the rest eye, and the lid has no area', () => {
   const cam = camera();
   for (const ml of [800, 5000, 8500]) {
     const pts = samples(), R = Math.max(...pts.map((p) => p.aW)), u = uniforms(cam, ml, R);
@@ -43,7 +43,7 @@ test('head-on is original: every front, back and lid vertex projects onto its fl
       const got = hullVertex(v, u), a = px(cam, got), b = px(cam, flat);
       assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.1, `${ml} mL (${p.x.toFixed(2)}, ${p.y.toFixed(2)}) aK ${aK} lid ${aLid}: ${a} vs ${b}`);
     }
-    // the lid: the same original point at every aK lands on one screen point
+    // the lid: the same flat point at every aK lands on one screen point
     const p = pts[40]!, ends = [-1, 0, 1].map((aK) => px(cam, hullVertex({ x: p.x, y: p.y, aW: p.aW, aD: 0, aK, aLid: 1, aE: hullProfile(p.aW / R) }, u)));
     assert.ok(Math.hypot(ends[0]![0] - ends[2]![0], ends[0]![1] - ends[2]![1]) < 0.1, 'the lid collapses to the surface line');
   }
@@ -71,13 +71,13 @@ test('Living fluid off is flat: thickness 0 puts every vertex on the middle plan
   assert.equal(u.Tf, 0); assert.equal(u.Tb, 0);
   for (const aK of [-1, 1]) assert.equal(hullVertex({ x: 0.2, y: 0.1, aW: 300, aD: 50, aK, aLid: 0, aE: 1 }, u)[2], HULL_MID);
   assert.equal(hullAlpha(0.4, 'back', 'back', 0), 0); assert.equal(hullAlpha(0.4, 'lid', 'front', 0), 0);
-  assert.equal(hullAlpha(0.4, 'front', 'front', 0, 0), 0.4, 'the front sheet is the original\'s whole alpha');
+  assert.equal(hullAlpha(0.4, 'front', 'front', 0, 0), 0.4, 'the front sheet is the whole alpha');
 });
 
 test('head-on alpha is flat: the front sheet carries the whole alpha (so the organs under it are tinted as before), the back sheet adds only when turned, the highlight adds at most 0.035', () => {
   for (const aPlane of [0.1, 0.24, 0.4]) {
     const front = hullAlpha(aPlane, 'front', 'front', 1);
-    assert.equal(front, aPlane, 'the front sheet is the original\'s whole alpha, living or not');
+    assert.equal(front, aPlane, 'the front sheet is the whole alpha, living or not');
     assert.equal(hullAlpha(aPlane, 'back', 'back', 1), 0, 'head-on the back sheet adds nothing');
     const turned = hullAlpha(aPlane, 'back', 'back', 1, 0, HEADON_FORM, 1);
     assert.ok(Math.abs(turned - (1 - Math.sqrt(1 - aPlane))) < 1e-12 && turned > 0, 'turned it adds depth');

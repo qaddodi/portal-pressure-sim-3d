@@ -20,7 +20,7 @@ export interface Shot {
   roll?: number;
   /** Half extents (scene units, in the view plane) of what the shot must keep in the free room. */
   half: [number, number];
-  /** The half extents on a narrow stage (a phone, under `NARROW_STAGE` px wide), where the shot is framed differently (the lobule's: the original's phone frame box). */
+  /** The half extents on a narrow stage (a phone, under `NARROW_STAGE` px wide), where the shot is framed differently (the lobule's: the phone frame box). */
   halfNarrow?: [number, number];
   /** Points (scene x, y and, for a station, its depth z) that must stand `KEEP_PX` or more inside the free room, whatever room the cards leave: the stations a slide labels (decks/hp/cams.ts
    *  withStations). The room solver (room.ts `effectiveDistance`) pulls back until they do, projected through the shot's own turn at the point's own depth (a point with no z stands at
@@ -42,7 +42,7 @@ export interface Shot {
 /** A point a shot keeps in its room: scene x and y, and its depth when it has one of its own. */
 export type KeepPoint = readonly [number, number] | readonly [number, number, number];
 
-/** A stage narrower than this is a phone (original: `phoneMQ`, the lobule's `W < 720`). */
+/** A stage narrower than this is a phone (the lobule's `W < 720`). */
 export const NARROW_STAGE = 720;
 /** A room narrower than this frames a shot in its phone box (`halfNarrow`), px: the box is for a narrow ROOM, whatever the screen (review 4 Dec F-07: judged by the screen's width, a phone on its
  *  side, 874 or 956 wide, took the laptop box in a room 402 to 456 wide). Upright phones' rooms are 402 to 440; the narrowest laptop or iPad room is over 600. */
@@ -64,14 +64,14 @@ export function framedHalf(shot: { half: readonly [number, number]; halfNarrow?:
 export type ShotName = 'route' | 'free' | 'wedge' | 'hvpg' | 'play' | 'pick';
 
 /** Vertical field of view, degrees. The anatomy is a long lens (atlas-look-plan §6, owner's decision B, 19 Nov): at rest the figure is nearly
- *  orthographic, so the 3D plate lines up with the original flat one and a turn still shows depth. (30° until 19 Nov.) */
+ *  orthographic, so the 3D plate reads flat from the front and a turn still shows depth. (30° until 19 Nov.) */
 export const FOV = 14;
 /** The distance that frames, at `FOV`, what a 30° lens framed at `r`: the shots below were set for the 30° lens, and the distance scales by the ratio of the half-angle tangents. */
 export const lensDistance = (r: number, fov = FOV): number => (r * Math.tan((15 * Math.PI) / 180)) / Math.tan((fov * Math.PI) / 360);
 
 // Positions are the figure's own (1400 x 1000 units, the confluence at 700, 556) carried by figure-frame.ts: x = (xPlane - 700) / 300, y = -(yPlane - 556) / 300. The figure is
 // about 4.7 x 3.3 scene units; `r` is the nearest the camera may sit and `half` what the shot must keep in the free room, so the room solver does the framing.
-// The rest shots (title, play, pick) look straight at the plate (yaw 0, pitch 0): that is the atlas, and what the original shows. The orbit is the reward for touching
+// The rest shots (title, play, pick) look straight at the plate (yaw 0, pitch 0): that is the atlas, and the front view. The orbit is the reward for touching
 // (the drag turns it, ±25°, and it springs back to the shot: gesture/controller.ts). The catheter shots keep a small turn, because they look past the liver at the hepatic veins.
 const TODAY_SHOTS: Readonly<Record<ShotName, Shot>> = {
   // route: from the neck down the SVC, the right atrium and the IVC to the hepatic vein junction
@@ -143,14 +143,14 @@ export function placedShot(s: Shot, names: readonly string[], margin = SHOT_MARG
   return { ...s, target, half: [grow(s.half[0], 0), grow(s.half[1], 1)], ...(s.halfNarrow ? { halfNarrow: [grow(s.halfNarrow[0], 0), grow(s.halfNarrow[1], 1)] as [number, number] } : {}) };
 }
 /** The whole figure as a shot (free play): aimed at the middle of the organs' silhouette (VISIBLE_FIGURE_NAMES), across and up and down, and framed on what it reaches plus WHOLE_MARGIN. Root cause of the lopsided figure (Mohammad, 25 Nov, a phone screenshot: 68 pt of empty room on the left and 43 on the right, 37 above and 23 below, measured
- *  on the organs): the aim was the original plate's (712, 491) carried across, not the figure's own middle, and the frame took in the vessels and the esophagus' faded top as well. */
+ *  on the organs): the aim was the plate's (712, 491) carried across, not the figure's own middle, and the frame took in the vessels and the esophagus' faded top as well. */
 function wholeFigureShot(s: Shot, names: readonly string[], extra: Box3 | null = null): Shot {
   const drawn = boxOfNames(names, true).box;
   if (!drawn) throw new Error('the whole figure names nothing placed');
   // (`extra`: what else is drawn now and belongs to the whole figure, the ascites' water: camera/whole.ts)
   const now: Box3 = extra ? unionBox3([drawn, extra])! : drawn;
   const c = centreOf(now);
-  // (the figure's own middle, across and up and down: not the original plate's aim, which stood 12.5 pt right of it and 0.125 units too high)
+  // (the figure's own middle, across and up and down: not the plate's aim, which stood 12.5 pt right of it and 0.125 units too high)
   const target: Vec3 = [c[0], c[1], c[2]], reach = viewReach(now, { ...s, target });
   return { ...s, target, half: [reach[0] + WHOLE_MARGIN, reach[1] + WHOLE_MARGIN], fill: WHOLE_FILL };
 }

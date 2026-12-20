@@ -1,11 +1,11 @@
-// A page pushed over a sheet's own content, moved by the finger and by the frame clock (original page-push.js, ported line for line): the one mover of Settings' pages, History, Help and Treat's
+// A page pushed over a sheet's own content, moved by the finger and by the frame clock (page-push.js, ported line for line): the one mover of Settings' pages, History, Help and Treat's
 // Changes page (treat/page-push.ts folded in). The page
 // slides in from the right over what it covers, which slides back a third as far and fades; a swipe right from anywhere on the page takes it with the finger, one number (how far it stands
 // from home, px) written each frame the page's glide runs and on each move of the finger, and a let-go carries the finger's speed on (a flick, or a pull past SHEET_CLOSE_PX /
 // SHEET_CLOSE_SHARE of the page's width, goes back; a short pull comes home) as the sheets' own do. It moves by `transform` (never `translate`, which a sheet's own ride writes), and what it
 // covers by `transform` and `opacity`; or, on a card whose height glide rides what is inside it by `transform` (Treat), by `translate` (prop), one property per mover;
 // written by the clock (menu/motion.ts), never by a timer. A sideways drag only: a vertical one scrolls the page's list (touch-action: pan-y).
-// @ts-ignore plain JS copied from the original
+// @ts-ignore plain JS copied
 import { easeArrive, settleSlope, releaseSpeed, isFlick, D_SMALL, SHEET_FLICK_MIN, SHEET_FLICK_FAR, SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../tests/kit/ease.js';
 import { CARRY_MAX, easeCarry } from '../../shared/motion.ts';
 import { follow, glide, type Glide } from '../menu/motion.ts';
@@ -26,7 +26,7 @@ export interface PushOpts {
   tag?: string;
 }
 
-/** The settle's length: a short way home is quicker (original run()). */
+/** The settle's length: a short way home is quicker (run()). */
 export const settleMs = (dist: number, W: number) => Math.round(D_SMALL * (0.5 + 0.5 * Math.min(1, Math.abs(dist) / W)));
 /** (Treat's name for it) */
 export const slideMs = settleMs;

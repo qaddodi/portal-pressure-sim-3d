@@ -83,7 +83,7 @@ test('the vessel vertex shader carries the lengths and the slope, and the tubes 
 });
 
 // ── the resistors' numbers ──
-test('a resistor line is 2.5 px at x1, 6.9 at x2, 11.3 at x4 and 13 from about x5.3 (the original)', () => {
+test('a resistor line is 2.5 px at x1, 6.9 at x2, 11.3 at x4 and 13 from about x5.3', () => {
   assert.equal(resWidth(1), 2.5); assert.equal(resWidth(2), 6.9); assert.equal(resWidth(4), 11.3); assert.equal(resWidth(6), 13); assert.equal(resWidth(100), 13);
   assert.equal(resWidth(0.5), 2.5);
   assert.equal(resHeat(1), 0); assert.equal(resHeat(2), 0.5); assert.equal(resHeat(4), 1); assert.equal(resHeat(50), 1);
@@ -118,7 +118,7 @@ test('the liver\'s resistor is two zigzags, each led from its sinusoid station t
     assert.equal(s.polys[0]!.length, (RES_TEETH + 2) * 2);
   }
 });
-test('the resistors\' words and place are the original\'s', () => {
+test('the resistors\' words and place are kept', () => {
   assert.deepEqual(RES_LABEL, { rLiver: 'Liver resistance', rColl: 'Collateral resistance', rGut: 'Splanchnic resistance' });
   assert.deepEqual([...RES_LIVER], [812, 303, 888, 303, 812, 387, 888, 387]);
 });
@@ -148,7 +148,7 @@ test('every station is named, on a phone too (the azygos, the lower IVC); the li
   assert.ok(ids(buildCaptions(fakeCtx({ compact: true, must: new Set(['COL']) }))).has('COL'));
   assert.ok(ids(zoomed).size > ids(full).size);
 });
-test('a station has three forms (name, short name, reading alone) and the original\'s sides, turned with the map', () => {
+test('a station has three forms (name, short name, reading alone) and the sides, turned with the map', () => {
   const wide = buildCaptions(fakeCtx()), tall = buildCaptions(fakeCtx({ upright: true }));
   const c = wide.items.find((i) => i.id === 'CONF')!, ct = tall.items.find((i) => i.id === 'CONF')!;
   assert.deepEqual(c.dirs, CIRCUIT_LABELS.CONF!.dirs);
@@ -235,7 +235,7 @@ test('every branch of the liver\'s four trees is a tube on the map, fixed to its
   assert.ok(((first.toon.uniforms.radius!.value) as number) < pre.radius);
   t.dispose();
 });
-test('a branch starts and ends where the original tree does, in the map\'s place', () => {
+test('a branch starts and ends where the tree does, in the map\'s place', () => {
   const t = tubes();
   const o = t.objects[0]!, pos = o.toonMesh.geometry.getAttribute('position');
   const d = CIRCUIT_TREES.PRE_R![0]!.d, pts = courseOf(d), a = mapToScene(pts[0]![0], pts[0]![1]);
@@ -288,7 +288,7 @@ test('a custom shunt lies on the body too: drawn with the body before the map is
   t.routeOpen(open);
   for (let i = 0; i < 20; i++) t.update(50, ctx({ open }));
   const k = t.ids.findIndex((e) => e.kind === 'custom'), o = t.objects[k]!;
-  assert.equal(o.group.visible, true, 'on the body as soon as it is open (the Anatomy draws it on its own course, original custom-shunt-paths.js)');
+  assert.equal(o.group.visible, true, 'on the body as soon as it is open (the Anatomy draws it on its own course, custom-shunt-paths.js)');
   assert.equal(o.fade, 1);
   const len0 = (o.toon.uniforms.len as { value: number }).value;
   for (let i = 0; i < 20; i++) t.update(50, ctx({ open, ramp: 1, t: 1 }));
@@ -354,7 +354,7 @@ test('a Circuit slide frames its region of the map, draws the resistors its site
   const deck = await loadAgDeck('circuit' as never) as unknown as { slides: never[] };
   const plans = deck.slides.map((s, i) => planSlide('circuit', s, i));
   assert.ok(plans.length > 5);
-  for (const p of plans.filter((q) => q.id !== 'summary')) {   // (the summary table is the body's, as in the original: it names no view)
+  for (const p of plans.filter((q) => q.id !== 'summary')) {   // (the summary table is the body's: it names no view)
     assert.equal(p.scene.view, 'circuit', p.id); assert.ok(p.scene.circuit, `${p.id} carries the map's region`);
   }
   const ohm = plans.find((p) => p.id === 'ohm')!;
@@ -376,13 +376,13 @@ test('a Circuit slide frames its region of the map, draws the resistors its site
   assert.ok(Math.abs(circuitShot(true).half[0] - whole.half[1]) < 1e-9);
 });
 
-test('a tier is named in the original\'s mixed case at 10.5 px / 650 at its band, and the tiers are drawn as soft full-width washes and the dot grid eases off when zoomed in', () => {
+test('a tier is named in mixed case at 10.5 px / 650 at its band, and the tiers are drawn as soft full-width washes and the dot grid eases off when zoomed in', () => {
   const b = buildCaptions(fakeCtx({ compact: true })), zones = b.items.filter((i) => b.meta.get(i.id)?.kind === 'zone');
   assert.ok(zones.length >= 3, 'the tiers are named');
-  for (const z of zones) { const n = b.meta.get(z.id)!.forms[0]!.name; assert.notEqual(n, n.toUpperCase(), `${n}: mixed case, as the original writes it`); }
+  for (const z of zones) { const n = b.meta.get(z.id)!.forms[0]!.name; assert.notEqual(n, n.toUpperCase(), `${n}: mixed case`); }
   assert.equal(ZONE_PX, 10.5); assert.equal(ZONE_WEIGHT, 650); assert.equal(ZONE_TRACK, 0);
   const css = readFileSync(new URL('../src/scene/circuit/captions.css', import.meta.url), 'utf8').match(/\.lb\.cc-zone \.lb-name \{[^}]*\}/)![0];
-  assert.doesNotMatch(css, /letter-spacing|opacity|uppercase/, 'no tracking, no fade, no capitals: the original\'s .lb-zone');
+  assert.doesNotMatch(css, /letter-spacing|opacity|uppercase/, 'no tracking, no fade, no capitals: .lb-zone');
   const layer = readFileSync(new URL('../src/scene/circuit/map-layer.ts', import.meta.url), 'utf8');
   assert.match(layer, /DOT_CALM/);
   assert.doesNotMatch(layer, /TIER_LINE/, 'no line is drawn between the tiers');
@@ -533,9 +533,9 @@ test('a station name with no abbreviation of its own is shortened before its rea
   assert.equal(b.meta.get('SIN_R')!.forms[0]!.name, 'Sinusoids');
   assert.ok(!b.meta.has('CV_L'), 'nor the left central veins'); assert.equal(b.meta.get('CV_R')!.forms[0]!.name, 'Central veins');
   const l = b.items.find((i) => i.id === 'KID_L')!, m = b.meta.get('KID_L')!;
-  assert.deepEqual(m.forms.map((f) => f.name), ['Left kidney', 'L kidney'], 'no form is a reading alone (65878f1a: original leaves a name with no room to its dot)');
+  assert.deepEqual(m.forms.map((f) => f.name), ['Left kidney', 'L kidney'], 'no form is a reading alone (65878f1a: a name left with no room to its dot)');
   assert.ok(l.forms[1]!.w < l.forms[0]!.w, 'each form is narrower than the last');
-  assert.deepEqual(b.meta.get('RPV')!.forms.map((f) => f.name), ['Right portal vein', 'RPV'], 'the original\'s own abbreviation is kept');
+  assert.deepEqual(b.meta.get('RPV')!.forms.map((f) => f.name), ['Right portal vein', 'RPV'], 'its own abbreviation is kept');
 });
 
 test('a name never hangs from a leader drawn across the vessels when it can stand clear: the hepatic artery\'s name stood north of the sinusoids on a leader through all of them', async () => {
@@ -560,7 +560,7 @@ test('a vessel with no map course (the tributary fans, the liver\'s branching ve
   assert.ok(feeders.every((v) => !COURSES.has(v.id)), 'none has a map course, so none carries cl (its length of the map course is 0 by default)');
   assert.ok(MAPPED.every((v) => COURSES.get(v.id)!.lenC > 0), 'every mapped vessel has a map course of some length');
   const scene = sceneSource();
-  assert.match(scene, /else this\.fans\.set\(o, def\.id\)/, 'and a vessel without one is a fan: the Circuit\'s shader fades it as the original does (1 - 2 * T0)');
+  assert.match(scene, /else this\.fans\.set\(o, def\.id\)/, 'and a vessel without one is a fan: the Circuit\'s shader fades it (1 - 2 * T0)');
 });
 
 // 4 Dec bug hunt M3: the liver's inner stations are named by the map's size on the screen, not only by a hand's zoom

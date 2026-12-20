@@ -25,7 +25,7 @@ import { len3 } from '../src/scene/figure-frame.ts';
 const deg = (r: number) => (r * 180) / Math.PI;
 
 
-test('the FibroScan numbers are the original app\'s: tip, arc, pace, turns and the place on each organ', () => {
+test('the FibroScan numbers are fixed: tip, arc, pace, turns and the place on each organ', () => {
   assert.deepEqual(SCAN.TIP, [66, 48]); assert.equal(SCAN.SPAN, 150); assert.equal(SCAN.HALF, 0.5);
   assert.equal(SCAN.TURN.liver, 45); assert.equal(SCAN.TURN.spleen, 135);
   assert.deepEqual(SCAN.AT.liver, [0.13, 0.09]); assert.deepEqual(SCAN.AT.spleen, [0.8, 0.16]);
@@ -61,7 +61,7 @@ test('the Doppler probe keeps the monitor\'s angle to the flow: 50 degrees where
   assert.equal(dopplerPose('NOT_A_VESSEL', null), null);
 });
 
-test('the Doppler gate stands where the original puts it: the vessel\'s middle, the hepatic artery four fifths along, a stent at its proximal, middle or distal third', () => {
+test('the Doppler gate stands on the vessel\'s middle, the hepatic artery four fifths along, a stent at its proximal, middle or distal third', () => {
   assert.equal(gateFraction('PV_TRUNK', null), null);
   assert.equal(gateFraction('A_HEP', null), 0.8);
   assert.ok(gateFraction('TIPS', 'proximal')! < gateFraction('TIPS', 'mid')! && gateFraction('TIPS', 'mid')! < gateFraction('TIPS', 'distal')!);
@@ -137,7 +137,7 @@ test('a new vessel eases the probe out and in at its new place; a new organ does
   for (let i = 0; i < 60; i++) { d.update(16, true, 'PV_TRUNK', null); f.update(16, i * 16, true, 'liver', box, 5); }
   const first = d.placed!.gate.clone(), tip = f.placement.tip.clone();
   d.update(16, true, 'RHV_IVC', null); f.update(16, 2000, true, 'spleen', box, 5);
-  f.update(16, 2016, true, 'spleen', box, 5);   // (the original's ease starts at the clock of the change: one frame on, it has begun)
+  f.update(16, 2016, true, 'spleen', box, 5);   // (the ease starts at the clock of the change: one frame on, it has begun)
   assert.ok(d.shown < 1 && d.shown > 0, 'it starts to leave, it does not jump');
   assert.ok(f.shown < 1 && f.shown > 0);
   assert.equal(f.loopOnly, false, 'leaving is a change a still picture waits for, not the probe\'s loop');
@@ -209,7 +209,7 @@ test('the Tests card drives the devices: Doppler, FibroScan (with the exam\'s or
   off();
 });
 
-// ── the devices keep clear of the cards (the original stage-doppler.js, stage-scan.js), and wear their readings ──
+// ── the devices keep clear of the cards, and wear their readings ──
 import { basisAt, toPlate, toScreen, newBasis, type Box, type ScreenEnv } from '../src/scene/devices/probes/screen.ts';
 import { scanTilt, scanBody, headCovered, scanTurnOf } from '../src/scene/devices/probes/fibro-place.ts';
 import { probeCards, CARD_PAD } from '../src/scene/devices/probes/cards.ts';
@@ -218,7 +218,7 @@ import { beginLabelBoxes, addLabelBox, probeAvoid } from '../src/scene/labels/pr
 import { useUi } from '../src/ui/ui-store.ts';
 import { figureTop } from '../src/ui/layout/figure-top.ts';
 
-/** A stand-in camera: the figure's plane drawn at `k` px per the original px, centred in a stage of 1000 by 700, the cards given. */
+/** A stand-in camera: the figure's plane drawn at `k` px per figure px, centred in a stage of 1000 by 700, the cards given. */
 const stageEnv = (cards: Box[] = [], k = 1.5, presenting = false): ScreenEnv => ({
   project: (p, out) => { out.x = 500 + (p.x / len3(1)) * k; out.y = 350 - (p.y / len3(1)) * k; return out; },
   size: () => ({ w: 1000, h: 700 }),
@@ -298,7 +298,7 @@ test('the Doppler probe on a screen keeps its body out from under the cards it c
   d.dispose();
 });
 
-test('the readings the devices wear: the probe\'s screen number, turned with its body and flipped where it points left (the original draws nothing on the Doppler probe)', () => {
+test('the readings the devices wear: the probe\'s screen number, turned with its body and flipped where it points left (nothing is drawn on the Doppler probe)', () => {
   assert.equal(scanText(5), '5.0'); assert.equal(scanText(null), '—'); assert.equal(scanText(12.34), '12.3');
   assert.equal(scanFlips(45), false); assert.equal(scanFlips(135), true);
   assert.ok(scanTransform(100, 50, 135).includes('rotate(180deg)') && !scanTransform(100, 50, 45).includes('rotate(180deg)'));
@@ -348,7 +348,7 @@ test('the echoendoscope follows the EUS-PPG\'s procedure frame: the way in, the 
   sc.dispose();
 });
 
-// ── a measurement's reading cards and the names standing aside (the original proc-anim.js `labels`, `quiet`) ──
+// ── a measurement's reading cards and the names standing aside ──
 import { cardsOf, toneOfCls } from '../src/scene/labels/proc-cards.ts';
 import { useLabels, type ProcCards } from '../src/scene/labels/store.ts';
 import { LabelController, NO_STATE } from '../src/scene/labels/controller.ts';
@@ -394,7 +394,7 @@ test('quiet: the figure\'s names stand aside while a measurement plays, and a pr
   ctl.setState({ ...NO_STATE, named: new Set(['LHV']), quiet: false });
   const some = ctl.active().length;
   ctl.setState({ ...NO_STATE, named: new Set(['LHV']), quiet: true });
-  assert.ok(some > 0 && ctl.active().length === 0, 'quiet takes the names away (they fade, the original cathHid)');
+  assert.ok(some > 0 && ctl.active().length === 0, 'quiet takes the names away (they fade)');
   const pc = blankCards(); pc.text.f = '5.0'; pc.text.w = '9.0';
   ctl.setState({ ...NO_STATE, proc: pc });
   assert.equal(ctl.cathText(), pc.text, 'the cards print the procedure\'s own words');

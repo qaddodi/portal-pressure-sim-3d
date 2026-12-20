@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 // A card that stands alone in the middle (the title card, the quick check, a chart or plane panel, a case) is centred in the slot the planner gives it (plan.ts centredBox).
-// Root cause (4 Dec): the panel keeps the original reading width (app-09 `.pz-rw-*`, `.pz-case`'s 920 cap), a share of its containing box. In the original that box was the screen; here it is the
+// Root cause (4 Dec): the panel keeps the reading width (app-09 `.pz-rw-*`, `.pz-case`'s 920 cap), a share of its containing box. It was once the screen; here it is the
 // planner's slot, so the card came out narrower than the slot and hung from its left edge: the Mac title card 895 px in a 1092 px slot, 98 px left of centre; the quick check 83,
 // a plane 136, a chart 106; an iPad on its side 72 to 113; an iPhone on its side 30 to 47 px left in its column; a case 16 px. The deck layer now centres every such card in its
 // slot (deck-ui.css, `margin: 0 auto`), and no stylesheet may set a sideways margin on the card itself at a weight that beats it, on any screen.

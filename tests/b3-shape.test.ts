@@ -21,7 +21,7 @@ test('a wiggle keeps both ends and stays within its amplitude; a small one is th
   assert.equal(wiggle(a, 0.2, 1), a);
 });
 
-test('the varix size and spread are the original rules: 2 mm resting, 7 and 8 mm full; the strands fan 55 % to 100 %', () => {
+test('the varix size and spread are the rules: 2 mm resting, 7 and 8 mm full; the strands fan 55 % to 100 %', () => {
   assert.equal(varixSize('VAR', 2), 0); assert.equal(varixSize('VAR', 7), 1); assert.equal(varixSize('GV', 8), 1); assert.equal(varixSize('GV', undefined), 1);
   assert.equal(varixSpreadK(0), 0.55); assert.equal(varixSpreadK(1), 1);
 });
@@ -30,7 +30,7 @@ test('a collateral coils as it opens with no step: straight below a fifth, stren
   const c = new CoilState();
   c.step(0.2, 1, 16, true); assert.equal(c.wig, 0);
   c.step(0.45, 1, 16, true); assert.ok(Math.abs(c.wig - (1.5 + 3.5 * 0.45)) < 0.06);
-  c.step(1, 1, 16, true); assert.ok(Math.abs(c.wig - 5) < 0.06, 'full: the original strength');
+  c.step(1, 1, 16, true); assert.ok(Math.abs(c.wig - 5) < 0.06, 'full: the strength');
   let last = 0, worst = 0;
   for (let i = 0; i <= 100; i++) { c.step(i / 100, 1, 16, true); worst = Math.max(worst, Math.abs(c.wig - last)); last = c.wig; }
   assert.ok(worst < 0.25, `the biggest move of the coil in 0.01 of opening was ${worst}`);
@@ -39,7 +39,7 @@ test('a collateral coils as it opens with no step: straight below a fifth, stren
   assert.equal(c.wig, 0, 'and straight again once closed');
 });
 
-test('the braids: the varices, the rectal and retroperitoneal veins and the gastric channel carry the original strand data, drawn as at most three separate strands each (no mesh)', () => {
+test('the braids: the varices, the rectal and retroperitoneal veins and the gastric channel carry the strand data, drawn as at most three separate strands each (no mesh)', () => {
   assert.equal(STRANDS_BASE.C1a!.length, 5); assert.equal(STRANDS_BASE.C2!.length, 4); assert.equal(STRANDS_BASE.C4!.length, 5); assert.equal(STRANDS_BASE.C7!.length, 4);
   for (const id of ['C1a', 'C2', 'C4', 'C7']) {
     const v = NETWORK_BY_ID.get(id)!;

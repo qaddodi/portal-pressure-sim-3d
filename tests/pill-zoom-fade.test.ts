@@ -51,7 +51,7 @@ test('the whole bar fades only where it holds no glass: blur off, or a browser w
   assert.doesNotMatch(deck, /backdrop-filter/, 'blur is named in glass.css only');
 });
 
-test('the pill\'s own border and shadow ride on its face, the same numbers as the original\'s (app-05-presenter-cards.css), so it can fade without leaving an empty outline', () => {
+test('the pill\'s own border and shadow ride on its face, the same numbers as app-05-presenter-cards.css), so it can fade without leaving an empty outline', () => {
   const twoD = rule(presCss, /^\.pz-bar \{([^\n]*)\}/m);
   const tenPct = rule(twoD, /border: 1px solid (color-mix\(in srgb, var\(--text\) 10%, transparent\))/);
   const shadow = rule(twoD, /box-shadow: ([^;]*);/);

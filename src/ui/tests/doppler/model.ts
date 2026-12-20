@@ -1,8 +1,8 @@
-// The Doppler's model (original doppler.js): the record of the probe's velocity, the reading and its words (the copied `createReading`: the 3 s mean, the peak, the trough, the median beat, a stent's
+// The Doppler's model: the record of the probe's velocity, the reading and its words (the copied `createReading`: the 3 s mean, the peak, the trough, the median beat, a stent's
 // gates, the vessel's usual range, `interpret`), the tiles, the range gauge, and the spectrum as a chart frame. Nothing here touches the page: a pane feeds it the model's frames and draws
 // the frame it returns through the shared chart GPU drawer.
 //
-// The spectrum. the original draws each spectral line into a ring texture with its own shader (doppler-synth.js: the line's band, the speckle, the wall filter, the log compression, the colour maps).
+// The spectrum: each spectral line is drawn into a ring texture with its own shader (doppler-synth.js: the line's band, the speckle, the wall filter, the log compression, the colour maps).
 // The 3D app has ONE chart context that draws shapes (src/ui/charts/gl.ts), so each spectral line (a 2 px column) is a short stack of shapes laid by the same numbers: the band's top P and low
 // edge L from `lineBand` (the copied one), the power profile S the shader gives (brightest just under the outline, dimmer to the baseline), the wall filter's cubic fade at the baseline, the
 // colour maps and shading (the copied dopplerColor), and a speckle that is a fixed hash of the line's number, so the grain scrolls with the trace and never flickers. What is not drawn: the log
@@ -128,7 +128,7 @@ export class DopplerModel {
   private motion = false;
   private ink: Rgba = [0.2431, 0.8784, 0.6471, 1];
   /** time lapse (doppler.js): the shift that makes the bedside samples follow the replay, the template of the last beats, the replay's own state, and where the next bedside sample is to land */
-  /** whether the Speed tile is shown: a vessel with a usual range has it (original showStat(Speed, !!normal)); kept while a new vessel acquires */
+  /** whether the Speed tile is shown: a vessel with a usual range has it (showStat(Speed, !!normal)); kept while a new vessel acquires */
   private speedOn = false;
   private tOff = 0;
   private tpl: Template | null = null;
@@ -154,7 +154,7 @@ export class DopplerModel {
   private pinSeen = -1;
   /** the GPU draws the spectrum's pixels under the shapes (spectrum-gl.ts, its own shaders); false: the spectrum is laid from shapes (no WebGL2, or the program failed) */
   gpu = false;
-  /** the chart canvas's device pixel ratio (a spectral line is one device pixel wide, as in the original) */
+  /** the chart canvas's device pixel ratio (a spectral line is one device pixel wide) */
   dpr = 1;
   /** the trace's numbers for the frame just built (read by the picture under the shapes) */
   spec: SpectrumDraw | null = null;
@@ -163,7 +163,7 @@ export class DopplerModel {
   private colA = new Float32Array(0);
   private colB = new Float32Array(0);
 
-  /** a slide's data card (original `--dop-ov`): the reading is the slide's own steady one, not the beat-to-beat live mean (set by the pane) */
+  /** a slide's data card: the reading is the slide's own steady one, not the beat-to-beat live mean (set by the pane) */
   slide = false;
   /** On a slide's data card the report sits over the monitor's top strip (--dop-ov): the strip's height in px (doppler.js ovTop, yLab); null: the Tests card's, the words above the trace. */
   ovTop: number | null = null;
@@ -180,7 +180,7 @@ export class DopplerModel {
     st.t = now;
     return st.v;
   }
-  /** The slide's own velocity in the probed vessel as the scanner reads it (original pinnedVel: the settled state's flows and widths), NaN when the slide pins none. */
+  /** The slide's own velocity in the probed vessel as the scanner reads it (pinnedVel: the settled state's flows and widths), NaN when the slide pins none. */
   private pinnedVel(): number { return Math.abs(this.pinnedSigned()); }
   /** The same with its sign (the scanner's way: toward or away from the probe), NaN off a slide or when the slide pins none. */
   private pinnedSigned(): number {
@@ -220,7 +220,7 @@ export class DopplerModel {
   /** Forget the record (the page's own began again, or its past was filled in in front): the next ingest reads it afresh. */
   reset(): void { this.clearBuf(); this.probe = null; this.lastT = -Infinity; this.gateNow = ''; }
 
-  /** Take in the model's newest frame and whatever the page's record gained since the last call (original `ingest`). */
+  /** Take in the model's newest frame and whatever the page's record gained since the last call. */
   ingest(f: Any, rec: SampleFeed = feed): void {
     this.frame = f;
     const probe = (this.src ? this.src.probe : useDopplerProbe.getState().probe) || rec.probe;
@@ -239,7 +239,7 @@ export class DopplerModel {
     const pin = f.clock === 'disease' ? NaN : this.pinnedRecord();
     if (f.clock === 'disease' || (Number.isFinite(pin) && this.synth)) {
       // (A time lapse has no bedside samples: the model jumps a day at a time. The trace keeps scrolling at bedside speed by replaying the last recorded beats, scaled so their mean eases to the
-      // vessel's current mean velocity, original doppler.js startSynth / runSynth.)
+      // vessel's current mean velocity, doppler.js startSynth / runSynth.)
       if (!this.synth && this.buf.length) this.synth = this.startSynth();
       if (!this.synth) { this.sync(); return; }
       const s = f.samples as { vel?: ArrayLike<number> } | null | undefined;
@@ -549,7 +549,7 @@ export class DopplerModel {
   cycleSweep(): void { this.manualSweep = true; this.sweepIndex = (this.sweepIndex + 1) % SWEEP_SECONDS.length; this.scaleSt.scale = null; }
 
   // ── the report ──
-  /** The words and numbers beside the trace (original `updateReport`). */
+  /** The words and numbers beside the trace. */
   report(): Report {
     this.sync();
     const rd = this.rd, f = this.frame;
@@ -650,7 +650,7 @@ export class DopplerModel {
   }
 
   // ── the spectrum ──
-  /** Model time at the right edge: ~0.16 s of wall time behind the newest sample so there is always data to draw, eased back to that lag, not jumped (original clockNow). */
+  /** Model time at the right edge: ~0.16 s of wall time behind the newest sample so there is always data to draw, eased back to that lag, not jumped. */
   private clockNow(nowMs: number): number {
     const last = this.buf[this.buf.length - 1]![0]!, f = this.frame;
     const dt = this.wallLast ? Math.min(clock.hitchCap(100) / 1000, (nowMs - this.wallLast) / 1000) : 0;
@@ -664,7 +664,7 @@ export class DopplerModel {
   /** True while the trace is moving by itself (the model runs, on the seconds clock or in a time lapse's replay): the pane holds the clock. */
   get live(): boolean { return !!this.frame?.running; }
 
-  /** The mean velocity at time t, signed for the display (NaN outside the record); binary search, the record is sorted (original velAt). */
+  /** The mean velocity at time t, signed for the display (NaN outside the record); binary search, the record is sorted. */
   private velAt(t: number, pol: number, gf: number): number {
     const b = this.buf, n = b.length;
     if (!n || t < b[0]![0]! || t > b[n - 1]![0]!) return NaN;
@@ -675,7 +675,7 @@ export class DopplerModel {
     return pol * g * (tb > ta ? va + (vb - va) * clamp((t - ta) / (tb - ta), 0, 1) : va);
   }
 
-  /** The chart frame for a box w × h (CSS px) at wall time `nowMs`. `ink` is the box's own colours (the monitor is black in every look, as the original one is). */
+  /** The chart frame for a box w × h (CSS px) at wall time `nowMs`. `ink` is the box's own colours (the monitor is black in every look). */
   frameFor(w: number, h: number, nowMs: number, label: string, ink?: Rgba): Frame {
     if (ink) this.ink = ink;
     const shapes: Shape[] = [];
@@ -760,7 +760,7 @@ export class DopplerModel {
     const baseY = Math.round(H * baseF);
     const pxPerV = (baseF >= 0.5 ? baseY : H - baseY) / scale;
     const yB = padT + baseY;
-    // the spectrum, one line to a device pixel, the newest at the right edge; a line's number is its place in time, so its grain scrolls with the trace (original: g.cps = RW / sweep)
+    // the spectrum, one line to a device pixel, the newest at the right edge; a line's number is its place in time, so its grain scrolls with the trace (g.cps = RW / sweep)
     const dpr = this.dpr, RW = Math.max(1, Math.round(W * dpr)), RH = Math.max(1, Math.round(H * dpr));
     const cps = RW / sweep, cNow = Math.floor(tNow * cps);
     const wfV = Math.max(1.2, 0.025 * scale), uK = 1 / (0.7 * scale);
@@ -797,7 +797,7 @@ export class DopplerModel {
 
   private dopplerInk(): Rgba { return this.ink; }
 
-  /** The calipers' pick for this frame (original calNow): on a portal vein they stand on the beat the reading's pulsatility and pattern come from. */
+  /** The calipers' pick for this frame: on a portal vein they stand on the beat the reading's pulsatility and pattern come from. */
   private caliperNow(tNow: number, W: number, rd: Any, kind: string) {
     // (an artery's calipers stand on the reading's beat too: its resistive index is that beat's, whatever the sweep)
     const r = rd.reading(), beat = (kind === 'portal' || kind === 'artery') && r && r.beatPi >= 0;
@@ -818,7 +818,7 @@ export class DopplerModel {
     return riForms(psv, sg * edv, Math.round(ri * 100) / 100) as string[];
   }
 
-  /** The GPU's trace for this frame (original `lineParams`, doppler.js): every line's numbers by screen column, and the shaders' geometry. A line's jitter and gain follow the lines before it
+  /** The GPU's trace for this frame (`lineParams`, doppler.js): every line's numbers by screen column, and the shaders' geometry. A line's jitter and gain follow the lines before it
    *  (jit = 0.45 jit + rn, gain = 0.5 gain + rn: the outline's jag and the band's shimmer), here from a hash of the line's number, started a dozen lines early so the first columns carry no start-up. */
   private lines(RW: number, RH: number, cps: number, cNow: number, g: { sgn: number; gf: number; k: number; scale: number; baseY: number; pxPerV: number; H: number; dpr: number; padL: number; padT: number; wfV: number; uK: number }): SpectrumDraw {
     if (this.colA.length < RW * 4) { this.colA = new Float32Array(RW * 4); this.colB = new Float32Array(RW * 4); }
@@ -990,7 +990,7 @@ export class DopplerModel {
     if (Math.abs(by - ey) >= 14) text(padL + W + 13, by, '0', { color: [1, 1, 1, 0.78], key: 'pair-zero' });
   }
 
-  /** One band stretch's colour: the grey spectrum, or the colour map's own (original doppler-synth.js shade, dopplerColor.js). */
+  /** One band stretch's colour: the grey spectrum, or the colour map's own (doppler-synth.js shade, dopplerColor.js). */
   private shade(I: number, u: number, lineS: number): Rgba {
     if (this.mode === 'spectrum') { const a = Math.min(1, I); return [236 / 255, 240 / 255, 250 / 255, a]; }
     const col = dopplerColor(this.mode, { u, s: lineS }) as number[];
@@ -1007,6 +1007,6 @@ function unit(c: number, n: number): number {
   h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; h = Math.imul(h, 3266489917); h ^= h >>> 16;
   return (h >>> 8) / 16777216;
 }
-/** A line's own jitter, a sum of three draws centred on 0 (original `rn`). */
+/** A line's own jitter, a sum of three draws centred on 0. */
 const rnHash = (c: number, n: number) => unit(c, n * 7) + unit(c, n * 7 + 1) + unit(c, n * 7 + 2) - 1.5;
 export { PROBES, MINUS };

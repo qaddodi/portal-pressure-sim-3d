@@ -1,4 +1,4 @@
-// The stents' readings for the label layer: whether a stent is drawn and settled, its geometry, and what each of its three Doppler points reads (original velItem, stage-label-items.js 308-335).
+// The stents' readings for the label layer: whether a stent is drawn and settled, its geometry, and what each of its three Doppler points reads (velItem, stage-label-items.js 308-335).
 // One reading rule, pure but for the stores it is handed (tests/labels-stent.test.ts judges it with a frame and a few flags).
 import { EDGES, stentReadsOf } from '../../engine/hales/portal/topology.js';
 import { stentOpen } from '../../engine/hales/portal/stent-ease.js';
@@ -15,9 +15,9 @@ type Edge = { id: string };
 const EI = new Map((EDGES as Edge[]).map((e, i) => [e.id, i]));
 const PI: Record<StentPoint, number> = { proximal: 0, mid: 1, distal: 2 };
 
-/** A stent's labels wait this long after it is drawn and open (original STENT_CALM_MS): the model settles, and the numbers with it. */
+/** A stent's labels wait this long after it is drawn and open (STENT_CALM_MS): the model settles, and the numbers with it. */
 export const STENT_CALM_MS = 1200;
-/** A number that pulses with each beat, read as its mean over the last few seconds (original beatMean): a plain average until tau has passed. */
+/** A number that pulses with each beat, read as its mean over the last few seconds (beatMean): a plain average until tau has passed. */
 export class BeatMean {
   private readonly m = new Map<string, { v: number; t: number; n: number }>();
   mean(key: string, x: number, now: number, tau = 6): number {

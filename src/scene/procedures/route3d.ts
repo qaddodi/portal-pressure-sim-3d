@@ -1,5 +1,5 @@
 // A route in the scene: the route (route.ts, figure world units) carried by the one linear map of figure-frame.ts, with a depth for each sample from the tier of the vessel it runs in, so a
-// device sits exactly where the vessel it travels is and stays registered with it as the figure turns. Lengths stay in figure units (they are the original's: `d` below is a length along the route
+// device sits exactly where the vessel it travels is and stays registered with it as the figure turns. Lengths stay in figure units (`d` below is a length along the route
 // in those units, `u` is a share), radii and positions are scene units.
 import { Vector3 } from '../math/plain3.ts';
 import { NETWORK_BY_ID, type NetVessel } from '../vessels/network.ts';
@@ -221,7 +221,7 @@ export const LUMEN_COMFORT = 0.5;
 /** How far from a vessel's drawn centreline the axis may go where the bend limit rounds a corner the Gaussian left tight, as a share of the drawn radius
  *  (the shaft is about 0.17 of it wide, so its wall stays inside 0.9). */
 export const CORNER_COMFORT = 0.72;
-/** The shaft's radius as a share of the radius the original app draws it at (stage-cath.js: 0.26 to 0.34 of the vein): thin and refined (owner, 20 Nov 2026: "thick chunky tube"). */
+/** The shaft's radius as a share of the vein's radius (stage-cath.js: 0.26 to 0.34 of the vein): thin and refined (owner, 20 Nov 2026: "thick chunky tube"). */
 export const CATHETER_SLIM = 0.62;
 
 /** Half the width (route samples) the live width is blurred over, and the most the lumen is taken to swell (a balloon fills a dilated vein, but never a vein of any size). */
@@ -273,7 +273,7 @@ export function route3d(kind: string): Route3D | null {
   }
   // The device runs INSIDE the lumen, ON the centreline: each sample that lies on a vessel is put exactly on that vessel's own centreline (read now from the course its tube is built on, depth included, so a changed
   // course or node depth is followed). Where the route turns from one vessel into the next (the cava into a hepatic or renal vein) the two centrelines meet at their node, so the corner is a sharp turn at that
-  // node and never a chord across the cava's lumen. Only a stretch with no vessel (the lead-in) keeps the original rule's own point and the tier depth.
+  // node and never a chord across the cava's lumen. Only a stretch with no vessel (the lead-in) keeps the rule's own point and the tier depth.
   const offX = new Float32Array(n), offY = new Float32Array(n), pieceIds: (string | null)[] = new Array(n).fill(null), drawnR = new Float32Array(n).fill(Infinity);
   const partAt = (d: number): RoutePart | undefined => r.parts.find((q) => d <= q.d1 + 1e-6 && d >= q.d0 - 1e-6) ?? r.parts[r.parts.length - 1];
   for (let i = 0; i < n; i++) {
@@ -511,7 +511,7 @@ export function route3d(kind: string): Route3D | null {
   return out;
 }
 
-/** A route's named stretches as u (0..1 of the way in, the share `ProcCatheter` takes): the original stage.cathStops. `tract` is the TIPS's way through the liver, `rpv` the right portal vein. */
+/** A route's named stretches as u (0..1 of the way in, the share `ProcCatheter` takes): the stage.cathStops. `tract` is the TIPS's way through the liver, `rpv` the right portal vein. */
 export function stopsOf(r3: Route3D): Record<string, [number, number]> {
   const r = r3.route, span = r.free - r.start || 1;
   return Object.fromEntries(Object.entries(r.spans).map(([k, [a, b]]) => [k, [(a - r.start) / span, (b - r.start) / span] as [number, number]]));

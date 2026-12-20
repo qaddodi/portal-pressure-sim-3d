@@ -1,7 +1,7 @@
 // The Settings menu, on the menu markup (main.js openSettings: .menu.app-menu with titled .menu-group sections, its rows the one Row (surface/Row.tsx), the look tiles, the Figure detail steps).
-// The original rows, in its order and words (rows.ts, from the inventory). The same sheet opens from the top bar's gear (a panel under it), from the
-// phone's bottom bar (a sheet from the foot) and from the presenter pill's gear (a panel above it). While a talk is on, the Model rows and Reset are left out, as in the original.
-// Model: Advanced physiology is a page of this menu (Advanced.tsx, the original panel's own rows); From readings opens the original flow in its own menu (readings/FromReadings.tsx).
+// The rows, in order and words (rows.ts, from the inventory). The same sheet opens from the top bar's gear (a panel under it), from the
+// phone's bottom bar (a sheet from the foot) and from the presenter pill's gear (a panel above it). While a talk is on, the Model rows and Reset are left out.
+// Model: Advanced physiology is a page of this menu (Advanced.tsx, the panel's own rows); From readings opens its flow in its own menu (readings/FromReadings.tsx).
 import { copyText } from '../shell/copy-text.ts';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { UI } from '../strings.generated.ts';
@@ -176,7 +176,7 @@ function Item({ row, push }: { row: Row; push(p: PageId): void }) {
   return <MenuItem icon={ICON[l] ?? 'info'} label={l} onClick={go} />;
 }
 
-/** the original look-chooser.js: the looks as a grid of tiles, each drawing its look (a ground, a card on it, two lines of ink and a bar of the accent); System shows Light and Dark side by side. */
+/** The looks as a grid of tiles, each drawing its look (a ground, a card on it, two lines of ink and a bar of the accent); System shows Light and Dark side by side. */
 const half = (id: string) => <i className="look-half" data-look={id}><i className="look-card"><b /><b className="short" /><u /></i></i>;
 function Looks({ names }: { names: Row[] }) {
   const cur = useSettings((s) => s.look);
@@ -194,7 +194,7 @@ function Looks({ names }: { names: Row[] }) {
   );
 }
 
-/** Figure depth (3D only): the five switches that go beyond the original, each on its own so the figure can be compared with the original (depth-rows.ts). */
+/** Figure depth (3D only): the five switches that go beyond the base figure, each on its own so the figure can be compared with it (depth-rows.ts). */
 function DepthGroup() {
   return (
     <MenuGroup title="Figure depth">
@@ -233,7 +233,7 @@ export function SettingsSheet({ place = 'top' }: { place?: 'top' | 'bar' }) {
   const talk = useTalkOn();
   const phone = barRowsInSettings(useUi((s) => s.device));
   const label = UI.topbar.find((t) => t.id === 'btnSettings')!.label!;
-  // Help and the rest are pages inside this menu (the original menu recs P4): they slide in over the rows with a back row, and the menu stays open
+  // Help and the rest are pages inside this menu: they slide in over the rows with a back row, and the menu stays open
   const [pageId, setPageId] = useState<PageId | null>(null);
   const open = useShell((s) => s.sheet === 'settings');
   useEffect(() => { if (!open) setPageId(null); else void warmFromReadings().catch(() => undefined); }, [open]);   // (From readings is loaded by the time its row is tapped)

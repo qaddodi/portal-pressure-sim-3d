@@ -1,4 +1,4 @@
-// A line for a screen reader only (original util.js announce): written into one visually hidden live region.
+// A line for a screen reader only: written into one visually hidden live region.
 let el: HTMLElement | null = null;
 export function announce(text: string): void {
   if (typeof document === 'undefined') return;

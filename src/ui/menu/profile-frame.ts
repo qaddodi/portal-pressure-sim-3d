@@ -1,6 +1,6 @@
 // The patient preview's pressure curve (menu.js paintProfile): a patient's settled pressure from the splanchnic bed to the right atrium, 0 to 30 mmHg, as a frame for the GPU chart
 // (Chart.tsx). Blood runs downhill, so the steepest fall, where the resistance sits, is the thicker segment with a faint red wash behind it when it is over 5 mmHg. Same numbers, same
-// geometry, same colours (the look's pressure ramp) as the original; only the drawing target differs (shapes for the GPU instead of canvas calls).
+// geometry, same colours (the look's pressure ramp); only the drawing target differs (shapes for the GPU instead of canvas calls).
 import { withAlpha } from '../charts/colour.ts';
 import type { ChartCtx } from '../charts/Chart.tsx';
 import { pen, type Frame, type Shape } from '../charts/scene.ts';

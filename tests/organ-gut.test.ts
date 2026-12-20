@@ -34,7 +34,7 @@ const tones = (look: 'light' | 'soft'): Tones => {
   const p = PALETTES[look], og = p.organs.tones.gut, t = art.tokens[look]!;
   return { o1: rgbOf(og[0]), o2: rgbOf(og[1]), o3: rgbOf(og[2]), light: [1, 1, 1, p.organs.light[3]], tok: { ...t, hi: [1, 1, 1], ao: [t.ao[0] / 255, t.ao[1] / 255, t.ao[2] / 255, t.ao[3]] }, soft: look === 'soft' };
 };
-test('every art paints with the original\'s widths and opacities, clipped and faded as its groups say', () => {
+test('every art paints with the placed widths and opacities, clipped and faded as its groups say', () => {
   const calls: string[] = [];
   const mk = (): CanvasCtx => ({
     save() {}, restore() {}, setTransform() {}, translate() {}, clip() { calls.push('clip'); }, fill() { calls.push('fill'); }, stroke() { calls.push(`stroke ${this.lineWidth} ${this.lineCap}`); },
@@ -42,7 +42,7 @@ test('every art paints with the original\'s widths and opacities, clipped and fa
   });
   const env = { path: () => ({ moveTo() {}, lineTo() {}, closePath() {} }) as unknown as Path2D, surface: () => ({ ctx: mk(), canvas: {} }) };
   for (const look of ['light', 'soft'] as const) for (const a of Object.values(art.arts)) paintArt(env, mk(), a, tones(look), () => {});
-  assert.ok(calls.includes('stroke 0.9 butt') && calls.includes('stroke 23.5 butt'), 'the stomach\'s hairline and a loop\'s wall at their original widths');
+  assert.ok(calls.includes('stroke 0.9 butt') && calls.includes('stroke 23.5 butt'), 'the stomach\'s hairline and a loop\'s wall at their placed widths');
   assert.ok(calls.includes('layer'), 'the colon\'s shade group lays on at its opacity');
   // the loops' own tones (app-06-plate.css): rim = o1 64% o3, wall = o1, in Light; Soft leans o1 toward the middle tone
   const t = tones('light'), s = tones('soft');
@@ -53,7 +53,7 @@ test('every art paints with the original\'s widths and opacities, clipped and fa
 });
 
 const attr = (g: BufferGeometry, n: string) => g.getAttribute(n);
-test('the esophagus lies where the original\'s does: the stomach\'s pillow rises up the original outline (x 775 to 799 at the top) and no higher than the original draws it (y -90)', () => {
+test('the esophagus lies where the outline does: the stomach\'s pillow rises up the outline (x 775 to 799 at the top) and no higher than y -90', () => {
   const g = ORGAN_MESHES.stomach!(), pos = g.getAttribute('position');
   const poly = art.eso.poly;
   const px = poly.filter((_, i) => i % 2 === 0), py = poly.filter((_, i) => i % 2 === 1);
@@ -61,18 +61,18 @@ test('the esophagus lies where the original\'s does: the stomach\'s pillow rises
   // (placed path: the stomach moves by its own exact map (placed-map.ts), so the old frame is read back through it; the tube's last stretch above y -40 is not kept, placed.ts OESO_GONE)
   const m = planeMap('stomach'), X = (i: number) => xPlane(unmapX(m, pos.getX(i))), Y = (i: number) => yPlane(unmapY(m, pos.getY(i)));
   let top = 1e9; for (let i = 0; i < pos.count; i++) top = Math.min(top, Y(i));
-  assert.ok(top >= -90 - 1 && top <= -40, `the pillow's top is at the original y ${top}, where the fade has it clear`);
+  assert.ok(top >= -90 - 1 && top <= -40, `the pillow's top is at y ${top}, where the fade has it clear`);
   let n = 0;
   for (let i = 0; i < pos.count; i++) {
     const x = X(i), y = Y(i);
-    if (y < 0) { n++; assert.ok(x >= 775 - 0.5 && x <= 799 + 0.5, `a vertex of the tube at the original (${x.toFixed(1)}, ${y.toFixed(1)}) is off the original's esophagus`); }
+    if (y < 0) { n++; assert.ok(x >= 775 - 0.5 && x <= 799 + 0.5, `a vertex of the tube at (${x.toFixed(1)}, ${y.toFixed(1)}) is off the esophagus`); }
   }
   assert.ok(n > 100);
   // its flat path mapped through the frame agrees with the pillow at the cardia end too
   assert.ok(Math.abs(x3(Math.min(...px)) - x3(775)) < 1e-9 && y3(Math.min(...py)) > 2.1);
 });
 
-test('the esophagus fades up as the original\'s esoFadeG (opaque by y 40, gone by y -40), in its own tone over the cardia (y 226 to 262), and fades its outline too', () => {
+test('the esophagus fades up as esoFadeG (opaque by y 40, gone by y -40), in its own tone over the cardia (y 226 to 262), and fades its outline too', () => {
   const g = ORGAN_MESHES.stomach!();
   esoAttributes(g, art.eso);
   const pos = g.getAttribute('position'), a = attr(g, 'esoA'), e = attr(g, 'eso');

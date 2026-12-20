@@ -1,5 +1,5 @@
 // The dock's strip in every view and the hint, derived from the real sources the app mounts (the components are .tsx, which node cannot import, so this reads
-// them and the stylesheets they depend on): the Mac play-test (20 Nov) showed no readouts in the Sinusoid because the original's CSS hides the lobule group unless the strip carries `lob`,
+// them and the stylesheets they depend on): the Mac play-test (20 Nov) showed no readouts in the Sinusoid because the CSS hides the lobule group unless the strip carries `lob`,
 // and the hint note sat under the view pill because the toast stood at a fixed 84 px from the foot instead of above the dock.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,7 +16,7 @@ test('the strip reads HVPG and PPG in every view, Lobule and Sinusoid included: 
   assert.ok(!/ro-group\[data-group="lobule"\]|\.readouts:not\(\.lob\)/.test(css), 'no sheet rule for the retired lobule group');
 });
 
-test('the tile reads as the original\'s: "%" with " of healthy" in .u-x', () => {
+test('the tile reads: "%" with " of healthy" in .u-x', () => {
   assert.match(bar, /'unit pct'/);
   assert.match(bar, /className="u-x"/);
 });

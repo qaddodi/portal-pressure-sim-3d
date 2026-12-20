@@ -1,6 +1,6 @@
-// The balloon tamponade tube (Sengstaken-Blakemore style, the original balloon-gas.js and balloon-eso.js, copied): a tube slides down the esophagus into the stomach, its gastric
+// The balloon tamponade tube (Sengstaken-Blakemore style, the balloon-gas.js and balloon-eso.js, copied): a tube slides down the esophagus into the stomach, its gastric
 // balloon fills and the tube
-// is drawn up so the balloon seats against the cardia, and only then the esophageal balloon fills. Let down, the reverse. The tube follows the original path (`tubePath`) with its turn at the
+// is drawn up so the balloon seats against the cardia, and only then the esophageal balloon fills. Let down, the reverse. The tube follows the path (`tubePath`) with its turn at the
 // cardia rounded to the tube's minimum bend radius (the one path builder, bend-path.ts; tamponade-path.ts `tubeLine`); both balloons are bodies of
 // revolution about the tube: rings centred ON the tube's line, round about it. The gastric one is a flattened sphere held in by the stomach's wall on both sides alike, drawn up so its
 // face lies against the GE junction (`gasRings`), the esophageal one the long balloon that follows the esophagus's own walls (`balloonShape`). Both balloons are glass (translucent, the
@@ -219,7 +219,7 @@ export class Tamponade {
     void esoAt;
   }
 
-  /** The arrow is fixed to the esophagus (balloon-gas.js `pullArrow`), so it is built once: a round shaft of the original stroke's width (1.5) and a cone for the head's triangle. */
+  /** The arrow is fixed to the esophagus (balloon-gas.js `pullArrow`), so it is built once: a round shaft of the stroke's width (1.5) and a cone for the head's triangle. */
   private buildPull(): void {
     this.pullBuilt = true;
     const { line, head } = pullArrow() as { line: [number, number][]; head: [number, number][] };

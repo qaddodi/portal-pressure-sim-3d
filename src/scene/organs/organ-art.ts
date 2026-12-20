@@ -1,7 +1,7 @@
-// What the original draws on its organs that the pillows do not: the small bowel's loops (rims, edges, walls, shade and light), the colon's haustra, bands and rim shade, the
+// What the organs carry that the pillows do not: the small bowel's loops (rims, edges, walls, shade and light), the colon's haustra, bands and rim shade, the
 // organs' surface lines (the stomach's rugae, the spleen's, kidney's and heart's hairlines) and the esophagus (its own tone, its top fade and the seam where its tone gives
-// way to the stomach's: stage.js esoFadeG, seamFG). The art is the original's own paths (public/anatomy/organ-art.json, the retired copy script), painted once per look into a small
-// texture per organ (organ-art-paint.ts) and laid on the pillow by its position in the original frame, so it is cut to the pillow's outline, sits under the organ's ink and the
+// way to the stomach's: stage.js esoFadeG, seamFG). The art is the paths in public/anatomy/organ-art.json, painted once per look into a small
+// texture per organ (organ-art-paint.ts) and laid on the pillow by its position in the figure frame, so it is cut to the pillow's outline, sits under the organ's ink and the
 // other organs hide it as they hide the fill. The organ painter (organ-shader.ts) is not edited: the patch below wraps its `main`, so a change there merges clean.
 import { type BufferGeometry, CanvasTexture, DataTexture, Float32BufferAttribute, LinearMipmapLinearFilter, type ShaderMaterial, type Texture, Vector2, Vector3, Vector4 } from 'three';
 import { ORGAN_TONES_BASE } from '../../looks/organ-tones.ts';
@@ -41,19 +41,19 @@ if (typeof fetch === 'function' && typeof window !== 'undefined') {
     .then(setArtData, (e) => { console.error(e); reportFileLoss('organ-art'); settle(); });
 } else settle();   // (outside a browser nothing is fetched: the tests give the data with setArtData, or run without it)
 
-/** Texture pixels to an original unit: the figure is drawn at one to three pixels a unit, and the hairlines are 0.9 wide. */
+/** Texture pixels to a figure unit: the figure is drawn at one to three pixels a unit, and the hairlines are 0.9 wide. */
 export const ART_PX_PER_UNIT = 2;
 const MAX_SIDE = 2048;
-/** The right edge of what counts as esophagus beside the cardia (the original's esophagus outline ends at x 813): left of it, above the seam, the esophagus's own tone shows. */
+/** The right edge of what counts as esophagus beside the cardia (the esophagus outline ends at x 813): left of it, above the seam, the esophagus's own tone shows. */
 const ESO_RIGHT_MARGIN = 3;
-/** Placed: over how many figure units right of the esophagus's outline its tone gives way to the stomach's (esoAttributes): whole up to the outline, as the original's, then a ramp, never a cut. */
+/** Placed: over how many figure units right of the esophagus's outline its tone gives way to the stomach's (esoAttributes): whole up to the outline, then a ramp, never a cut. */
 const ESO_RIGHT_SOFT = 8;
 
-/** The stomach's own box (the original's stomach outline, without the oesophagus), in the scene, where the stomach is (placed-map.ts). */
+/** The stomach's own box (the stomach outline, without the oesophagus), in the scene, where the stomach is (placed-map.ts). */
 const stomachBoxOf = (d: ArtData): [number, number, number, number] => mapBox(planeMap('stomach'), [x3(d.stomachBox[0]), y3(d.stomachBox[1]), d.stomachBox[2] / UNITS_PER_SCENE, d.stomachBox[3] / UNITS_PER_SCENE]);
 const lookOf = (p: Palette): LookId => LOOK_IDS.find((id) => ORGAN_TONES_BASE[id] === p.organs) ?? 'light';
 
-/** The per-vertex numbers of the esophagus on the stomach's pillow (the pillow is one shape with it, as the original's SEAM_D is): `eso` how much of the esophagus's own tone shows
+/** The per-vertex numbers of the esophagus on the stomach's pillow (the pillow is one shape with it, as SEAM_D is): `eso` how much of the esophagus's own tone shows
  *  (1 above y 226, none below y 262, as seamFG), `esoA` how much of the figure shows (1 below y 40, none above y -40, as esoFadeG). Linear in y, so the pillow's fine
  *  triangles carry them exactly. Positions are the scene's (figure-frame.ts yPlane). */
 const smooth01 = (t: number): number => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
@@ -158,7 +158,7 @@ export function patchedShaders(vs: string, fs: string, inkVs: string, inkFs: str
   if (o.eso) {
     const [ex, ey, ew, eh] = o.eso.box;
     vd += 'attribute float eso;\nvarying float vEso;\nvarying float vEsoT;\n';
-    // the esophagus's own gradient over its own box (original: og-eso, x1 .15 y1 0 to x2 .85 y2 1)
+    // the esophagus's own gradient over its own box (og-eso, x1 .15 y1 0 to x2 .85 y2 1)
     vb += `  vEso = eso;
   vec2 xyPlane = vec2(
     (position.x - ${f(ESO_MAP.ox)}) / ${f(ESO_MAP.sx)} * ${UNITS_PER_SCENE.toFixed(1)} + ${ORIGIN_PLANE.x.toFixed(1)},
@@ -219,7 +219,7 @@ export class OrganArt {
     }
     const u = toon.uniforms;
     if (isStomach) {
-      // the original's stomach gradient runs over the stomach's own outline, not over the pillow it shares with the esophagus (which is 2.4 times as tall)
+      // the stomach gradient runs over the stomach's own outline, not over the pillow it shares with the esophagus (which is 2.4 times as tall)
       (u.box!.value as Vector4).set(...stomachBoxOf(d!));
       esoAttributes(g, d!.eso, m);
       u.eso1 = { value: new Vector3() }; u.eso2 = { value: new Vector3() };

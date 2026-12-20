@@ -40,7 +40,7 @@ test('figure layer: the fallback says the figure stopped, with Reload and Copy d
   assert.match(h, />Reload</); assert.match(h, />Copy details</); assert.ok(!/portal-pressure-simulator|2D simulator/.test(h), 'no link to the retired app (owner, 1 Dec: "Yes remove")');
   assert.ok(!/KID/.test(h), 'the failed child is gone');
 });
-test('root layer: a full card with Reload and Copy details, and no original link', () => {
+test('root layer: a full card with Reload and Copy details, and no other link', () => {
   const h = html(caught(m.AppBoundary, { layer: 'root', children: 'KID' }, new Error('shell threw')).render());
   assert.match(h, /Something went wrong/); assert.match(h, /sh-crash-root/); assert.match(h, />Reload</); assert.match(h, />Copy details</); assert.ok(!/2D simulator/.test(h), 'no old link');
 });

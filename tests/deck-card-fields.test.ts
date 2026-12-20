@@ -34,7 +34,7 @@ test('every field of every slide of every deck is classified: none can be droppe
   const unknown = new Set<string>();
   let slides = 0;
   for (const { id, c } of everySlide()) { slides++; for (const f of Object.keys(c)) if (!(f in FIELD_HOME)) unknown.add(`${id}: ${f}`); }
-  assert.deepEqual([...unknown], [], 'an original field that decks/hp/fields.ts does not name');
+  assert.deepEqual([...unknown], [], 'a field that decks/hp/fields.ts does not name');
   assert.ok(slides >= 508, `slides read (${slides})`);
 });
 
@@ -65,7 +65,7 @@ test('each slide field the Slide carries is on the Slide, under the property the
       if (home !== 'slide' || !(f in c) || !has(c[f])) continue;
       if (WHEN[f] && !WHEN[f]!(c)) continue;
       const prop = SLIDE_PROP[f] ?? f;
-      // (the slice's four slides keep the HVPG ladder card in place of the original hvpg instrument: the Tests cards' tool:hvpg)
+      // (the slice's four slides keep the HVPG ladder card in place of the hvpg instrument: the Tests cards' tool:hvpg)
       if (id === 'hvpg' && f === 'tool' && ['route', 'free', 'wedge', 'hvpg'].includes(s.id)) continue;
       carried++;
       if (!has((s as unknown as Record<string, unknown>)[prop])) missing.push(`${id}/${s.id}: ${f} -> ${prop}`);
@@ -154,7 +154,7 @@ test('the line\'s one pill: a line with no braced value pills its first value wi
   assert.equal(autoPill({ line: 'The gradient is 12 mmHg and falls to 8 mmHg.' }), '12 mmHg');
   assert.equal(autoPill({ line: 'The gradient is 12 mmHg.', pill: false }), null);
   assert.equal(autoPill({ line: 'The gradient is {hvpg} and the cut is 10 mmHg.' }), null);
-  assert.equal(autoPill({ line: 'Step {#2} comes first, then 6 to 8 g per liter.' }), null, 'a step marker is no value, and g is no unit of the original rule');
+  assert.equal(autoPill({ line: 'Step {#2} comes first, then 6 to 8 g per liter.' }), null, 'a step marker is no value, and g is no unit of the rule');
   assert.equal(autoPill({ line: 'A varix ≥5 mm is large.' }), '≥5 mm');
   let off = 0;
   for (const { id, s } of everySlide()) if (s.pill === false) { assert.equal(autoPill(s), null, `${id}/${s.id}`); off++; }
@@ -196,7 +196,7 @@ test('the plane visual hands each slide\'s own plane (a name, or a base with its
   assert.match(src, /plane=\{cs\.plane as never\}/);
 });
 
-test('the two walls are drawn on the GPU as a frame of their own for each wall, with the words of the original', () => {
+test('the two walls are drawn on the GPU as a frame of their own for each wall, with its own words', () => {
   assert.ok(CHARTS.some((k) => k.kind === 'walls' && k.status === 'done'));
   const c = ctxOf('light', 330);
   const gut = wallsFrame(false, c), sin = wallsFrame(true, c);

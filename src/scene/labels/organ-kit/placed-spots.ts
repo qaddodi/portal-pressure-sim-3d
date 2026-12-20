@@ -1,5 +1,5 @@
-// The organ names' other spots on the APPROVED placement (docs/approved/anatomy-placement.md): organ-names.js `nameSpots`, the original rule, run on the placed organs'
-// front silhouettes and name anchors (anatomy/source.ts PLACED_ORGAN_RINGS, PLACED_ORGAN_NAMES) instead of the original outlines. The copied file is not edited: its constants are read
+// The organ names' other spots on the APPROVED placement (docs/approved/anatomy-placement.md): organ-names.js `nameSpots`, the rule, run on the placed organs'
+// front silhouettes and name anchors (anatomy/source.ts PLACED_ORGAN_RINGS, PLACED_ORGAN_NAMES) instead of the outlines. The copied file is not edited: its constants are read
 // from it, and only the outlines it reads are swapped. Worked out once per name, the first time it is asked, and kept.
 // @ts-ignore copied plain JS
 import { NAME_ORGAN, NEAR, REACH, STEP, APART, MOST } from './organ-names.js';

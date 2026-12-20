@@ -93,7 +93,7 @@ export const vesselsPart = scenePart<CelScene>()({
     yield;
     yield* this.shapes.primeSteps();
   },
-  /** Which vessels are drawn now (a collateral opens by its flow and size; the original figure's rules, network.ts presenceOf). */
+  /** Which vessels are drawn now (a collateral opens by its flow and size; the figure's rules, network.ts presenceOf). */
   syncPresence(f: NonNullable<typeof latest.frame>, instant: boolean): void {
     // the embolized vessels first: presence, the shapes, the fade, the width and the ring all read the one list (vessels/embolized.ts)
     { const ids = embolizedIds((this.src.params() ?? null) as DiseaseParams | null); setEmbolized(ids); if (this.embol.set(ids, instant)) this.moving = true; }
@@ -162,7 +162,7 @@ export const vesselsPart = scenePart<CelScene>()({
   pick(id: string | null): void { this.highlight.set(id); this.syncNamed(); },
   /** A card's station name points at these vessels (rec 84): lit as a pick lights them, beside the pick (the cava whole while it is pointed at, as a pick makes it); the camera never moves. */
   pointVessels(ids: readonly string[]): void { this.highlight.point(ids); this.syncNamed(); },
-  /** A slide is about the caudate lobe: the caudate's own lane shows in the Circuit (the original: stage-outlines.js pinOrgans). */
+  /** A slide is about the caudate lobe: the caudate's own lane shows in the Circuit (stage-outlines.js pinOrgans). */
   setCaudatePin(on: boolean): void { this.caudPin = on; this.moving = true; },
 });
 export type VesselsPart = typeof vesselsPart;

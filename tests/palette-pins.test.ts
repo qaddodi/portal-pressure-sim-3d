@@ -53,7 +53,7 @@ test('the scene clears to the page\'s own ground in every look, as its numbers a
   assert.match(src, /gl\.setClearColor\(this\.clearColor\(\)\)/, 'the frame asks for the one ground, wherever the figure is drawn');
 });
 
-test('the ascites is the original\'s straw in every look: --ascites at --ascites-a, never a mustard of its own', () => {
+test('the ascites is straw in every look: --ascites at --ascites-a, never a mustard of its own', () => {
   for (const id of LOOK_IDS) {
     assert.equal(ASCITES_INK[id].hex.toLowerCase(), tok(id, '--ascites').toLowerCase(), `${id} colour`);
     assert.equal(ASCITES_INK[id].a, parseFloat(tok(id, '--ascites-a')), `${id} alpha`);
@@ -62,7 +62,7 @@ test('the ascites is the original\'s straw in every look: --ascites at --ascites
   }
 });
 
-test('the ascites pool is painted as the original\'s fluidAt paints it: see-through at the surface, the whole ink by 28 units under, a pale meniscus on top, one mesh', () => {
+test('the ascites pool is painted as the fluidAt paints it: see-through at the surface, the whole ink by 28 units under, a pale meniscus on top, one mesh', () => {
   const ink: [number, number, number] = [0.8, 0.6, 0.4];
   const top = fluidTone(ink, 0.4, 0), deep = fluidTone(ink, 0.4, DEEP_AT);
   assert.ok(Math.abs(top[3] - 0.4 * SURFACE_SHARE) < 1e-9, 'the surface carries .55 of the ink');
@@ -84,7 +84,7 @@ test('the ascites pool is painted as the original\'s fluidAt paints it: see-thro
   a.dispose();
 });
 
-test('the vessels\' ink is the original\'s casing (rgb and alpha per look), held at the figure\'s least alpha; the light rim is the original\'s: white at --vessel-rim-a', () => {
+test('the vessels\' ink is the casing (rgb and alpha per look), held at the figure\'s least alpha; the light rim: white at --vessel-rim-a', () => {
   for (const id of LOOK_IDS) {
     const rgb = tok(id, '--casing-rgb').split(/\s+/).map(Number);
     assert.deepEqual([...CASING_BASE[id].rgb], rgb, `${id} ink`);

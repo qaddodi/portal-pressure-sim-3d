@@ -2,9 +2,9 @@
 // stomach, a black insertion tube 12 units across with a rigid grey tip and a dark lens. Ways to work with it, one scope:
 //   'scope'  to the cardia, looking (the plain endoscopy card). Banding adds nothing to it and never moves it (owner, 22 Nov 2026: "DO NOT put an extra thing on the scope with banding nor move the scope when bands apply"):
 //            the bands are the varices' own (src/scene/devices/bands.ts); the scope has no ligator cap, no ring and no mode for them;
-//   'eus'    the linear echoendoscope to a station in the stomach: its bending section turns the tip until the needle's line from the working channel meets the target (eusPose, the original own), the
+//   'eus'    the linear echoendoscope to a station in the stomach: its bending section turns the tip until the needle's line from the working channel meets the target (eusPose), the
 //            ultrasound sector fans out, and the 25-gauge needle crosses the wall into the left portal vein (station 'pv') or the left hepatic vein (station 'hv').
-// The route, the stations, the targets, the bend's limits and the needle's exit are the original's, copied by script; the scope travels at a steady pace and eases between places, never cutting.
+// The route, the stations, the targets, the bend's limits and the needle's exit are copied by script; the scope travels at a steady pace and eases between places, never cutting.
 import { ORDER } from '../../compositor.ts';
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, RingGeometry, Vector3 } from 'three';
 import { builtInTone } from '../../materials/cel.ts';
@@ -32,7 +32,7 @@ import type { ScopeMode, ScopeSite } from './state.ts';
 
 type P2 = [number, number];
 export const SCOPE_Z = TIER_Z.mid + 0.03;
-/** The scope's pace down its way, figure units a second (the original pass takes about five seconds for the whole way). */
+/** The scope's pace down its way, figure units a second. */
 export const SCOPE_SPEED = 170;
 const RAD = Math.PI / 180;
 const STEP = 1.2;
@@ -45,7 +45,7 @@ export const SCOPE_START_S = 0.25;
 /** The plain scope (the distal oesophagus view) stops this far above the cardia, figure units, so the tip is in the oesophagus a little above the gastro-oesophageal junction. */
 export const SCOPE_UP = 86;   // (was 40: 20 Nov, "a bit higher looking down at the esophagus, maybe 10% higher": 10 % of the way's length from the top of the figure to the cardia, about 46 units, more)
 
-/** The scope's way as the original lays it: the lead-in above the figure, the esophagus, the cardia and the proximal stomach, resampled every STEP units. */
+/** The scope's way as laid: the lead-in above the figure, the esophagus, the cardia and the proximal stomach, resampled every STEP units. */
 export interface ScopeWay {
   pts: P2[]; cum: number[]; total: number;
   /** the lengths along the way where the cardia ends, and the hepatic vein's station is nearest */
@@ -55,7 +55,7 @@ export interface ScopeWay {
 }
 let kept: ScopeWay | null = null, keptGlue: ScopeWay | null = null, keptRetro: ScopeWay | null = null;
 export function scopeWay(): ScopeWay { return (kept ||= makeWay(EUS_ROUTE)); }
-/** The way of the glue slide's scope (original EUS_GLUE_ROUTE): the esophagus, one wide turn through the cardia and on under the fundus to the station over the varix. */
+/** The way of the glue slide's scope: the esophagus, one wide turn through the cardia and on under the fundus to the station over the varix. */
 export function glueScopeWay(): ScopeWay { return (keptGlue ||= makeWay(EUS_GLUE_ROUTE)); }
 /** The way of the retroflexed scope (Tests > Endoscopy > Stomach): the echoendoscope's esophagus and cardia, then the descent into the body and the straight tip. retro.ts turns
  *  the bending section from its end. */
@@ -127,7 +127,7 @@ export function prepareEso(): void { esoCentre(); wayShift(0); }
 // (The organ is drawn moved along z by ORGAN_Z (organs/z.ts), but the grid is baked from the raw mesh: the scope ran 0.06 in front of the oesophagus's real middle, so any turned view slid it off the tube
 //  (owner, 20 Nov 2026: "the scope is NOT inside the esophagus"). The middle is the placed organ's: the raw middle plus the organ's own shift.)
 export const scopeZ = (x: number, y: number): number => { const g = esoCentre(); return g ? centreAt(g, x, y) + (ORGAN_Z.stomach ?? 0) : SCOPE_Z; };
-/** The original way carried sideways onto the oesophagus the stomach mesh has (eso-axis.ts), worked out once when the organ file is in (0 until then). */
+/** The way carried sideways onto the oesophagus the stomach mesh has (eso-axis.ts), worked out once when the organ file is in (0 until then). */
 let shiftFn: ((y: number) => number) | null = null;
 export function wayShift(y: number): number {
   if (!shiftFn) {
@@ -147,7 +147,7 @@ export function wayShift(y: number): number {
 export function wayReady(): boolean { wayShift(0); return !!shiftFn; }
 /** The scene point of a figure point on the scope's way: through the middle of the oesophagus and stomach. */
 const at3 = (p: readonly number[], out: Vector3): Vector3 => { const y = y3(p[1]!), x = x3(p[0]!) + wayShift(y); return out.set(x, y, scopeZ(x, y)); };
-/** A scene point back on the scope's own figure plane (the original way's units, the placed shift taken off): where the original pose aims. */
+/** A scene point back on the scope's own figure plane (the way's units, the placed shift taken off): where the pose aims. */
 const onWay = (p: Vector3): P2 => [xPlane(p.x - wayShift(p.y)), yPlane(p.y)];
 /** The scene point of a target in the liver (a vein the needle enters): on the vessels' plane. */
 const atVessel = (p: readonly number[], out: Vector3): Vector3 => out.set(x3(p[0]!), y3(p[1]!), VESSEL_PLANE_Z);
@@ -273,7 +273,7 @@ export const SCOPE_GROOVE = (t: { scope: string }): string => mixHex(t.scope, '#
 export const SCOPE_CREAM = (t: { scopeTip: string }): string => mixHex(t.scopeTip, '#FFFFFF', 0.3);
 /** The insertion tube's tone: black polymer lifted a little toward the tip's grey, a soft glossy black, never a near-black slab (owner, 20 Nov 2026: "too cartoony and too prominent"). */
 export const SCOPE_TUBE = (t: { scope: string; scopeTip: string }): string => mixHex(t.scope, t.scopeTip, 0.18);
-/** The scope is slimmer than the original's radius (owner's photos: a slim tube), and every tube of it is round (SCOPE_RADIAL sides, not 8 facets). */
+/** The scope is slimmer than its plain radius (owner's photos: a slim tube), and every tube of it is round (SCOPE_RADIAL sides, not 8 facets). */
 export const SCOPE_SLIM = 0.7, SCOPE_RADIAL = 24;
 export const SCOPE_NEEDLE = '#D5DAE2', SCOPE_LIGHT = '#F6EEDB', MARK_WHITE = '#F4F2EC';
 /** The tip's face on a forward-viewing endoscope: the lens, two light guides and the working channel, as stubs standing this far (figure units) off the end, at offsets of the tube's radius. */
@@ -310,7 +310,7 @@ export class EndoScope {
   private readonly parts_: { shaft: ProbePart; bend: ProbePart; tip: ProbePart; lens: ProbePart; needle: ProbePart; face: ProbePart; port: ProbePart; array: ProbePart; lights: ProbePart[]; chan: ProbePart };
   /** the shaft's rings in all (the longer of the two ways): its uv.x runs 0 to 1 over them */
   private readonly N: number;
-  /** the hit's two rings and the manometer's two ripples at the target (original eusDraw: flash, ring) */
+  /** the hit's two rings and the manometer's two ripples at the target */
   /** the parts the scope's own numbers ease (see `update`), and the parts the mode switches off this frame (kept: no allocation in a frame) */
   private own: ProbePart[] | null = null; private readonly off = new Set<ProbePart>();
   private readonly rippleRings: ProbePart[] = [];
@@ -418,7 +418,7 @@ export class EndoScope {
   private setTargets(): void {
     (['pv', 'hv'] as const).forEach((station, i) => {
       const [id, f] = (EUS_TARGETS as unknown as Record<string, [string, number]>)[station]!;
-      // (the target is ON the vein's drawn centreline, depth included, and the original pose aims at it on the way's own plane)
+      // (the target is ON the vein's drawn centreline, depth included, and the pose aims at it on the way's own plane)
       const c = centrelineOf(id);
       if (c) { const p = c.pointAt(f); this.targets3[i].set(p[0], p[1], p[2]); this.targets[i] = onWay(this.targets3[i]); return; }
       const path = (EDGE_PATH_PLANE as Record<string, P2[]>)[id]!;
@@ -427,14 +427,14 @@ export class EndoScope {
       atVessel(this.targets[i], this.targets3[i]);
     });
   }
-  /** The placed targets in the scene (their original twins `targets` are on the way's plane) */
+  /** The placed targets in the scene (their twins `targets` are on the way's plane) */
   private readonly targets3: [Vector3, Vector3] = [new Vector3(), new Vector3()];
   private readonly glueT3 = new Vector3();
-  /** The aim's target now in the scene: between the two (the original TGT), or the varix's point. */
+  /** The aim's target now in the scene: between the two, or the varix's point. */
   private target3(out: Vector3): Vector3 { return this.mode === 'glue' ? out.copy(this.glueT3) : out.lerpVectors(this.targets3[0], this.targets3[1], this.tgt); }
   /** One of the two targets in the scope's plane (0 the portal vein's, 1 the hepatic vein's): where the EUS-PPG's cards point. */
   targetAt(i: 0 | 1, out: Vector3): Vector3 { return out.copy(this.targets3[i]); }
-  /** The aim's target now: between the two (the original TGT). */
+  /** The aim's target now: between the two. */
   private target(out: P2 = [0, 0]): P2 {
     if (this.mode === 'glue') { out[0] = this.glueT[0]; out[1] = this.glueT[1]; return out; }
     const a = this.targets[0], b = this.targets[1], k = this.tgt;
@@ -478,7 +478,7 @@ export class EndoScope {
     const straight = !(Math.abs(phi) > 1e-4 && bendLen > 0.01), len0 = Math.min(EUS_BEND_MIN as number, dA);
     if (straight && len0 > 0.5) { shaftEnd = dA - len0; bendLen = len0; phi = 0; }
     // (owner, 20 Nov 2026: "the bending part should be longer": a real bending section is several widths long. The cover runs BEND_LEN back from the rigid tip; where the pose turns over a shorter
-    //  length, the extra lies straight along the way before the turn, so the tip, the port and the needle's aim stay exactly the original's.)
+    //  length, the extra lies straight along the way before the turn, so the tip, the port and the needle's aim stay exactly as they were.)
     const extra = Math.max(0, Math.min(BEND_LEN - bendLen, shaftEnd)), turnLen = straight ? 0 : bendLen;
     shaftEnd -= extra; bendLen += extra;
     // the shaft: the way's rings up to where the bend (or the rigid tip) begins
@@ -498,7 +498,7 @@ export class EndoScope {
     if (showBend) {
       const n = this.bend.n - 1;
       // (owner, 20 Nov 2026: "EUS scope also has the bendy region": the turn runs through the whole cover, eased in and out, not a short knee. Walked so, its end misses the pose's tip start by a
-      //  little; that miss is taken up smoothly along the cover (none at the shaft, all of it at the tip), so the tip, the port and the needle's aim stay exactly the original's.)
+      //  little; that miss is taken up smoothly along the cover (none at the shaft, all of it at the tip), so the tip, the port and the needle's aim stay exactly as they were.)
       const turn = this.retro > RETRO_EPS && way === this.retroWay ? plateauTurn : smoothTurn;
       const xs: number[] = [], ys: number[] = [];
       bendWalk(way, shaftEnd, bendLen, turnLen > 0 ? phi : 0, turn, n, xs, ys);
@@ -598,7 +598,7 @@ export class EndoScope {
     }
   }
 
-  /** The hit's rings and the manometer's ripples at the target (original eusDraw: two discs running out and fading, in the vein's colour), at `now` ms. */
+  /** The hit's rings and the manometer's ripples at the target (two discs running out and fading, in the vein's colour), at `now` ms. */
   private layRings(now: number, vis: boolean): void {
     const eus = this.mode === 'eus' && vis, T = this.target3(this.v);
     const hv = this.tgt >= 0.5, pvC: PartColour = PV_RING, hvC: PartColour = HV_RING as PartColour;
@@ -774,7 +774,7 @@ export class EndoScope {
     if (this.way === this.eusWay && this.retro < RETRO_EPS && Math.abs(hold - this.d) < 0.5) return 'eso';
     return null;
   }
-  /** The glue slide's scope once its procedure is taken off: parked where it stood, it fades out in place (original parkMs, 600 ms), never travelling back up the esophagus. True while it fades. */
+  /** The glue slide's scope once its procedure is taken off: parked where it stood, it fades out in place (600 ms), never travelling back up the esophagus. True while it fades. */
   leave(dtMs: number): boolean {
     if (this.d < 0.5 && this.gone === 0) return false;
     this.gone = Math.min(1, this.gone + Math.max(0, dtMs) / 600);

@@ -1,4 +1,4 @@
-// A slide's card on an organ points at the organ where the approved placement draws it (figure-calls.ts organAnchor). Root cause pinned: the anchor was the original's point read as if the organ had
+// A slide's card on an organ points at the organ where the approved placement draws it (figure-calls.ts organAnchor). Root cause pinned: the anchor was a plate point read as if the organ had
 // not moved, so the kidney's, the spleen's, the atrium's and the caudate lobe's cards stood beside their meshes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

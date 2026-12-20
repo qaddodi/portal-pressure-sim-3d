@@ -1,4 +1,4 @@
-// What Send feedback adds on any copy, the live site included (the original's packet/feedback.js; bible review 19 Nov 2026, 7.5): the screen's self-checks as a short text for the
+// What Send feedback adds on any copy, the live site included (the packet/feedback.js; bible review 19 Nov 2026, 7.5): the screen's self-checks as a short text for the
 // email, and the whole packet to copy. Loaded by the Settings row only when Send feedback is tapped (a lazy chunk; the live site never loads it otherwise). Reads the screen once,
 // on that tap; nothing is sent by the app.
 import { packetNow, stateNow, buildInfo } from './sources.ts';

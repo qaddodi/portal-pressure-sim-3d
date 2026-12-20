@@ -1,4 +1,4 @@
-// A slide's camera name, as a 3D shot. The original frames a REGION of its anatomy plate (decks.js REGIONS: a box in plate units), a raw box, or the
+// A slide's camera name, as a 3D shot. A shot frames a REGION of its anatomy plate (a box in plate units), a raw box, or the
 // whole plate ('fit'); the Lobule and Sinusoid views have their own names. The 3D figure is the same plate given depth in one shared frame
 // (scene/figure-frame.ts; docs/b3-vessels-blood-lenses.md), so the shot is the box's middle and half extents in that frame,
 // seen face-on, and the scene's room solver pulls back until it fits the room the cards leave. Nothing here is a drawing.
@@ -19,9 +19,9 @@ export { FRAME_FIXES, CONTEXT_FLOOR, CLOSE_UPS, WIDE_ROUTES, ROUTE_TO_STATIONS }
 
 export type Box = readonly [number, number, number, number];
 
-/** The whole anatomy plate: the original `fit` (x 300 to 1120, y 0 to 920, decks.js). */
+/** The whole anatomy plate: the `fit` (x 300 to 1120, y 0 to 920, decks.js). */
 export const PLATE: Box = [300, 0, 1120, 920];
-/** What a slide with no `cam` frames: the original presenter's default region (presenter-proc.js camBox). */
+/** What a slide with no `cam` frames: the presenter's default region (presenter-proc.js camBox). */
 export const DEFAULT_CAM = 'route';
 
 /** Plate units to the scene's X and Y (the one map: scene/figure-frame.ts). */
@@ -29,7 +29,7 @@ const SCALE = UNITS_PER_SCENE;
 export const sceneX = x3;
 export const sceneY = y3;
 
-/** Face-on, the way the rest shots look (camera/shots.ts: yaw 0, pitch 0, the atlas and what the original shows); the viewer can orbit from here. The catheter shots keep their small turns. */
+/** Face-on, the way the rest shots look (camera/shots.ts: yaw 0, pitch 0, what the atlas shows); the viewer can orbit from here. The catheter shots keep their small turns. */
 export const YAW = 0, PITCH = 0;
 /** The body's middle plane in depth: the figure's own, so a shot's perspective centre sits in the middle of what it shows. */
 export const DEPTH = -0.2;

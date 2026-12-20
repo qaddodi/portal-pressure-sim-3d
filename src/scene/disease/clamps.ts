@@ -1,6 +1,6 @@
 // A narrowed vessel, as the figure marks it (stage-clamps.js clampAt, stage.js waist): where a vein has a stenosis (params.stenosis: the IVC web, a dysfunctional shunt),
 // the vessel pinches at its middle with a smooth waist about 2.5 widths long, and a pair of small arrowheads, one each side, point at the narrowest place from just off the
-// narrowed wall (the original clamp: tip at half the narrowed width + 3, in the text's own colour). A stent's own narrowing (its waist, its end stenosis) is the stent's (devices/stent);
+// narrowed wall (clamp: tip at half the narrowed width + 3, in the text's own colour). A stent's own narrowing (its waist, its end stenosis) is the stent's (devices/stent);
 // this layer narrows every other vessel's. The narrowing eases in and out with LESION_TAU like a clot, with the vessel it is on (never pops).
 // The arrowheads are NOT in the 3D scene (Mohammad, 20 Nov: "the arrows that show the stenosis should be more elegant, and should be 2D not 3D laid on"): this layer only says where
 // they stand (marks(): the waist's middle, the vessel's width there, how narrowed it is, how much of it shows) and labels/clamp-marks.ts draws them flat, on the screen, like the

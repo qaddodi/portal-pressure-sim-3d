@@ -1,4 +1,4 @@
-// The vitals monitor (vitals-monitor.js): its frame is a pure function of the cells, the strip and the rails; the numbers are the original (vital-read: the hold, the cut-offs, the bedside pressure),
+// The vitals monitor (vitals-monitor.js): its frame is a pure function of the cells, the strip and the rails; the numbers are vital-read's (the hold, the cut-offs, the bedside pressure),
 // and a slide's tool.show / hold / rail pick what is drawn. Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

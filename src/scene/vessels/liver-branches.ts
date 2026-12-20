@@ -3,7 +3,7 @@
 // The vessels branch once more where they fade into the liver (Mohammad, 20 Nov: "have the portal veins branch one more time before fading; same for hepatic veins ... about 2 per branch
 // into the Z axes"; "umbilical vein ... extend it a little then branch it into the liver"). Each host vein gets two children that leave it part-way along its end and spread apart as they
 // run on into the liver, one forward and one back in depth, fading out (portal veins, the umbilical vein) or in (hepatic veins) the way the host does. They are decoration on the host's own
-// course (a tributary group, like the original figure's fans), derived from it: no new edges, flows or numbers.
+// course (a tributary group, like the figure's fans), derived from it: no new edges, flows or numbers.
 import { PLACED_BRANCHES, PLACED_PATH_PLANE, PLACED_SPLIT, toPlane } from '../anatomy/placed-network.ts';
 import { firstPieceOf, lastPieceOf } from '../anatomy/whole-pieces.ts';
 

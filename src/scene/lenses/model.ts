@@ -1,4 +1,4 @@
-// The colour lenses: what colour each vessel wears under each lens, from an engine frame. The rules are the original (stage-tubes.js, colormap.js,
+// The colour lenses: what colour each vessel wears under each lens, from an engine frame. The rules are those of stage-tubes.js, colormap.js,
 // blood.js); the ramps are copied from it per look (tokens.ts). One vessel has two colours, at its upstream and downstream ends, and the
 // GPU blends them along it; the Blood origin and First pass lenses instead give each vessel lanes (streams side by side) from fractions.
 import { NODES, PORTAL_TERRITORY } from '../../engine/hales/portal/topology.js';
@@ -64,7 +64,7 @@ export const newLensData = (): LensData => ({ lens: 'neutral', mode: 0, grad: ne
 
 const samplers = new Map<string, Sampler>();
 type RampName = keyof Pick<LensTokens, 'pressure' | 'flow' | 'velocity' | 'heat' | 'drop' | 'oxygen'>;
-/** The stops a lens wears in a look: pressure and velocity from their own modules (the one source each, authored as drawn: RAW_LENSES), the others the original ramps. */
+/** The stops a lens wears in a look: pressure and velocity from their own modules (the one source each, authored as drawn: RAW_LENSES), the others their ramps. */
 export const rampOf = (look: LookId, name: RampName) => (name === 'pressure' ? PRESSURE_RAMP[look] : name === 'velocity' ? VELOCITY_RAMP[look] : LENS_TOKENS[look][name]);
 export const samplerFor = (look: LookId, name: RampName): Sampler => {
   const key = `${look}|${name}`;

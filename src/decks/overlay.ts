@@ -1,5 +1,5 @@
 // What the 3D app adds to a slide, in ONE place. The 3D files (src/decks/*/…copied.ts) hold a talk's own words and are edited directly
-// (since 28 Nov 2026 the original is no longer their master copy). What the 3D app adds to a slide sits here, keyed by "deck/slide", and is merged
+// (since 28 Nov 2026 no copy elsewhere is their master). What the 3D app adds to a slide sits here, keyed by "deck/slide", and is merged
 // onto the slide's own fields when the deck loads (`withOverlay`, called by source.ts for every deck, whoever wrote it).
 // A slide then carries its 3D additions as ordinary fields (`frame`, `also`, `scores`, `split`, `interact`), and nothing downstream looks a deck
 // or a slide up by name: a deck you author yourself writes the same fields and gets the same behaviour.

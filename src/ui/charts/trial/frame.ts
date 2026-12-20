@@ -1,4 +1,4 @@
-// The trial card as a frame: the layout's rectangles, strokes and words, wearing the looks of the original chart table (chart-looks/trial.js).
+// The trial card as a frame: the layout's rectangles, strokes and words, wearing the looks of the chart table (chart-looks/trial.js).
 import type { ChartCtx } from '../Chart.tsx';
 import { measure } from '../measure.ts';
 import { look } from '../looks.ts';

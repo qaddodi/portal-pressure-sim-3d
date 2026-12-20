@@ -1,4 +1,4 @@
-// What the profile reads from the 3D engine (original: tool-profile.js profileOf / healthy() / before(), presenter-tools.js's ctx). The chart's inputs are fingerprints, the
+// What the profile reads from the 3D engine (tool-profile.js profileOf / healthy() / before(), presenter-tools.js's ctx). The chart's inputs are fingerprints, the
 // readings the tiles print (src/engine/hales/portal/fingerprint.js: pv, whvp, fhvp, ivc, ra, int, cv, hvpg, ppg, eus, `at.P` the node pressures, tipsFlow / dipsFlow):
 // the engine's 'sequence' answer carries one per slide (src/ui/talk/slide-states.ts), a live frame gives the same readings (fpFromFrame).
 import { tenthGap } from '../../../engine/hales/core/gap.js';
@@ -18,7 +18,7 @@ export function profileInputs(fp: Fp | null | undefined, healthy?: Fp | null, be
 }
 
 
-/** The earlier state a slide's `from` names (original before()): a slide id → that slide's fingerprint; `true` → the nearest slide before this one whose state differs.
+/** The earlier state a slide's `from` names (before()): a slide id → that slide's fingerprint; `true` → the nearest slide before this one whose state differs.
  *  slides: the slides in order, each with its id; fpOf(id): a slide's fingerprint; index: this slide's place. */
 export function beforeOf(from: boolean | string | null | undefined, o: { slides: readonly { id?: string }[]; index: number; fp: Fp | null; fpOf(id: string): Fp | null | undefined }): Fp | null {
   if (!from) return null;
@@ -46,7 +46,7 @@ export function fpFromFrame(f: Pick<EngineFrame, 'P' | 'Pf' | 'metrics'>): Fp {
 let healthy: Promise<Fp | null> | null = null;
 /** The healthy patient's fingerprint if it is known at once (baked at build time, or worked out already). */
 const healthyNow = (): Fp | null => (bakedHealthy() as Fp | null) ?? null;
-/** The healthy patient's fingerprint (original: the presenter's `live.base`): worked out once, by the engine's own chain. */
+/** The healthy patient's fingerprint (the presenter's `live.base`): worked out once, by the engine's own chain. */
 export function healthyFp(): Promise<Fp | null> {
   const baked = healthyNow();
   if (baked) return Promise.resolve(baked);

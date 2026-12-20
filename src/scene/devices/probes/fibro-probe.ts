@@ -1,6 +1,6 @@
 // The FibroScan probe (stage-scan.js): a transducer on the skin at the organ's upper outer edge (the liver's top left, the spleen's upper right), turned 45 degrees down toward the organ
 // (135 for the spleen, down and in), with a shear wave sent out of its tip three times a second: a soft arc that spreads and fades as it crosses the organ. The waves' pace follows the stiffness (steeper than
-// linear: 35 px/s at 5 kPa, 240 at 25) so a stiff liver's fronts race and a healthy one's drift. Every number (shapes, turn, place on the organ, pace, colours) is the original's, copied by script.
+// linear: 35 px/s at 5 kPa, 240 at 25) so a stiff liver's fronts race and a healthy one's drift. Every number (shapes, turn, place on the organ, pace, colours) is copied by script.
 //
 // The probe is screen-sized (a 220 px frame at any zoom) and keeps itself on the screen (fibro-place.ts, scanTurn): steeper where its body would run off the left edge, flatter under the
 // top bar, away from a slide's card, and its head and cable fade where a card covers them (the waves stay). With a screen (the scene's) it does all of that on the screen's pixels and writes the result back on the
@@ -49,14 +49,14 @@ export function tapAt(p: number): number {
   while (i < TAP_O.length - 2 && p >= TAP_O[i + 1]!) i++;
   return TAP_V[i]! + (TAP_V[i + 1]! - TAP_V[i]!) * tapCurve((p - TAP_O[i]!) / (TAP_O[i + 1]! - TAP_O[i]!));
 }
-/** The turn eases over D_SURFACE (original: scanEase ang). */
+/** The turn eases over D_SURFACE. */
 const TURN_TAU = 0.14;
 
-/** Where the tip stands on an organ's box (original: fractions from its left and its top) and the direction the beam points, in the figure's plane. */
+/** Where the tip stands on an organ's box and the direction the beam points, in the figure's plane. */
 export function fibroPlace(box: Box3, organ: FibroOrgan, out: { tip: Vector3; dir: Vector3 } = { tip: new Vector3(), dir: new Vector3() }, edge: OrganEdge | null = null): { tip: Vector3; dir: Vector3 } {
   const [fx, fy] = SCAN.AT[organ] as [number, number], turn = (SCAN.TURN[organ] as number) * RAD;
   out.tip.set(box.min.x + (box.max.x - box.min.x) * fx, box.max.y - (box.max.y - box.min.y) * fy, box.max.z + 0.02);
-  out.dir.set(Math.cos(turn), -Math.sin(turn), 0);   // (the original turn is clockwise on a y-down screen)
+  out.dir.set(Math.cos(turn), -Math.sin(turn), 0);   // (the turn is clockwise on a y-down screen)
   // The plane point is a fraction of the organ's outline box, which is on the outline there; a fraction of the mesh's box is not (the mesh is inflated and scaled). The tip is the silhouette on the
   // line through that point along the probe's aim: on the organ's edge, the beam going in.
   if (edge && edge(organ, out.tip, out.dir, SNAP)) { out.tip.copy(SNAP); out.tip.z += 0.02; }
@@ -79,7 +79,7 @@ export class FibroProbe {
   /** the tap: when the next one is due and when this one began (ms), and the pad's offset along the axis now (px) */
   private nextTap = 0; private tapT0 = -1; tipX = 0;
   private readonly body: TubeBuf; private readonly pad: TubeBuf; private readonly screen: TubeBuf; private readonly cable: TubeBuf;
-  /** SCAN.N packets of three arcs each (original .sp-pk: a ripple ahead, the crest, a ripple behind), WAVE_ARCS per packet */
+  /** SCAN.N packets of three arcs each (.sp-pk: a ripple ahead, the crest, a ripple behind), WAVE_ARCS per packet */
   private readonly waves: { buf: TubeBuf; part: ProbePart; r: number }[] = [];
   private readonly beamGeo = new BufferGeometry();
   private readonly beamMat = new MeshBasicMaterial({ transparent: true, vertexColors: true, depthTest: false, depthWrite: false, side: DoubleSide });
@@ -97,14 +97,14 @@ export class FibroProbe {
   private U = len3(1);
   private readonly lifted = new Vector3(); private readonly liftPt = { x: 0, y: 0 };
   private turn = 0; private turnGoal = 0; private headGoal = 1; private headAt = 0; private shapeKey = '';
-  /** the probe's fade, and its head's and cable's, each eased as the original's are (ArriveTrack) */
+  /** the probe's fade, and its head's and cable's, each eased (ArriveTrack) */
   private readonly opT = new ArriveTrack(0); private readonly headT = new ArriveTrack(1);
   private get headOp(): number { return this.headT.value; }
-  /** the tilt below the level the probe stands at (original scan.deg) and its turn on the screen (scan.turn), degrees */
+  /** the tilt below the level the probe stands at and its turn on the screen (scan.turn), degrees */
   deg = 45;
   /** the tip on the screen now (px), the probe's turn there (degrees clockwise from +x, y down), and its body's box: what the reading's labels stand by */
   readonly screenAt = { x: 0, y: 0, turn: 45, placed: false, headOp: 1, /** how far the lifted display stands from the tip's own place on the screen (px): the display is drawn lifted off the body, so a tilted camera moves it, and its number with it */ dx: 0, dy: 0 };
-  /** the stiffness the probe's screen reads (kPa), eased to the model's over 0.6 s as original scan.k is; null before the model has one */
+  /** the stiffness the probe's screen reads (kPa), eased to the model's over 0.6 s; null before the model has one */
   reading: number | null = null;
 
   constructor(shared: CelShared) {
@@ -180,7 +180,7 @@ export class FibroProbe {
     pos.needsUpdate = col.needsUpdate = true; this.beamGeo.computeBoundingSphere();
   }
 
-  /** The pad (original .sp-tip) along the axis, `tipX` px along it: the tap moves only this. */
+  /** The pad along the axis, `tipX` px along it: the tap moves only this. */
   private layPad(): void {
     const { tip } = this.place, [px0, , pw, ph] = SCAN.PAD as [number, number, number, number, number], [tx] = SCAN.TIP as [number, number], S = this.padS, X = this.tipX;
     [[px0 - tx, ph / 2 * 0.7], [px0 - tx + pw / 2, ph / 2], [px0 - tx + pw, ph / 2 * 0.7]].forEach(([u, r], i) => { const g = this.pad.rings[i]!; g.c.copy(tip).addScaledVector(this.padAx, u! + X); g.t.copy(this.padDir); g.r = S * r!; });
@@ -260,7 +260,7 @@ export class FibroProbe {
       const B = basisAt(env, this.place.tip, this.B);
       this.U = 1 / B.sc; towardCamera(B, this.nrm);
       const size = env.size();
-      // (a slide's cards turn it only while a slide is presenting; its head fades under any card: original scanCards, scanHead)
+      // (a slide's cards turn it only while a slide is presenting; its head fades under any card)
       const cards: readonly Box[] = env.cards();
       const deg = scanTilt(B.ox, B.oy, spleen, size.w, env.presenting?.() ? cards : []);
       this.deg = deg; this.turnGoal = scanTurnOf(deg, spleen);
@@ -279,7 +279,7 @@ export class FibroProbe {
     const key = `${this.U.toFixed(6)}|${this.turn.toFixed(2)}|${view}`;;
     if (key !== this.shapeKey) { this.shapeKey = key; this.shape(env); }
     for (const o of this.headPartsList) { o.present(); o.setAlpha(this.shown * this.headOp); }
-    // the tip's tap, once a second from the first frame the probe shows: only the pad moves, a little, along the probe's own axis (original scanTick / scanStep; none with Reduce Motion)
+    // the tip's tap, once a second from the first frame the probe shows: only the pad moves, a little, along the probe's own axis (scanTick / scanStep; none with Reduce Motion)
     if (env?.reduceMotion?.()) { this.tapT0 = -1; }
     else {
       if (!(nowMs < this.nextTap)) { this.nextTap = this.nextTap && nowMs - this.nextTap < 250 ? this.nextTap + TAP_EVERY_MS : nowMs + TAP_EVERY_MS; this.tapT0 = nowMs; }
@@ -289,10 +289,10 @@ export class FibroProbe {
     if (tx !== this.tipX) { this.tipX = tx; this.layPad(); }
     // the shear wave: a front every EVERY seconds; each spreads at the pace the stiffness gives and fades by the time it has crossed `span`
     const v = waveSpeed(kpa), span = clamp(v * 2.5, 70, SCAN.SPAN);
-    if (nowMs >= this.next) { this.fronts.push(0); this.next = nowMs + SCAN.EVERY * 1000; }   // (a front starts at the tip: original scan.fronts.push(0); SCAN.GAP is the ripples' widest gap)
+    if (nowMs >= this.next) { this.fronts.push(0); this.next = nowMs + SCAN.EVERY * 1000; }   // (a front starts at the tip: SCAN.GAP is the ripples' widest gap)
     for (let i = 0; i < this.fronts.length; i++) this.fronts[i]! += v * dt;
     this.fronts = this.fronts.filter((r) => r < span).slice(-SCAN.N);
-    // (the ripples tighten when fronts are close, so neighbours never merge: original gap)
+    // (the ripples tighten when fronts are close, so neighbours never merge)
     const gap = clamp(v * SCAN.EVERY * 0.4, 2, SCAN.GAP);
     this.waves.forEach((w, i) => {
       const pk = Math.floor(i / WAVE_ARCS), j = i % WAVE_ARCS, r = this.fronts[pk];

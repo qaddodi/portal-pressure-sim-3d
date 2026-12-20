@@ -1,8 +1,8 @@
 // The TIPS figure of Tests > IR > TIPS as one chart frame (tips-figure.js): the stent drawn to scale, the veins either side, the device as a cut view, the waist's and the end stenosis's brackets,
 // the three Doppler gates' numbers and the two ends' under it, and (chart) the chart on the same x: Velocity (the scanner's along the path, the usual range as a band, a dot at each gate) or
-// Pressure (the pressure along it, the PPG's bracket at the left edge, the drop across the stent at its hepatic end). Every number and every row is the original file's own (kit/figure-parts.js:
+// Pressure (the pressure along it, the PPG's bracket at the left edge, the drop across the stent at its hepatic end). Every number and every row is the file's own (kit/figure-parts.js:
 // figLayout, xOf, vTop, pTop, the words); the pieces are drawn on the shared chart GL as a frame, in the same order and with the same looks (chart-looks/stent.js tf.*), each piece carrying
-// the strength the original piece held (the lens crossfades by strength, so the frame keeps the same pieces and a Chart glides between two of them).
+// the strength the piece held (the lens crossfades by strength, so the frame keeps the same pieces and a Chart glides between two of them).
 import { PSG } from '../../../engine/hv-flag.ts';
 import type { ChartCtx } from '../../charts/Chart.tsx';
 import { look, type Look } from '../../charts/looks.ts';
@@ -41,7 +41,7 @@ export interface FigKeep {
 }
 export const newKeep = (): FigKeep => ({ usualPick: 0, ppgPick: 0 });
 
-/** The wires of the cut stent in the order the original piece draws them. */
+/** The wires of the cut stent in the order the piece draws them. */
 const WIRES = ['backBare', 'backCov', 'frontBare', 'frontCov', 'glint', 'band', 'tab'] as const;
 /** The path strings of the device (M and L only, with Z closing the cover's bands) as polylines, one per sub path. */
 export function subPaths(d: string): { pts: number[]; closed: boolean }[] {
@@ -102,7 +102,7 @@ export function tipsFigureFrame(st: StentState, c: ChartCtx, o: FigOpts): Frame 
   const W = Math.max(200, c.w);
   const L = figLayout(W, { labels, chart }) as Record<string, number>;
   if (chart && o.room !== undefined) {
-    // (the chart's box shortened: the rows the original layout sets from its foot follow it, figure-parts.js figLayout)
+    // (the chart's box shortened: the rows the layout sets from its foot follow it, figure-parts.js figLayout)
     const chH = tipsChartH(L.chH!, L.heroH!, o.room);
     L.chH = chH; L.plotBot = L.cTop! + chH - 4; L.pZero = L.cTop! + chH - 4 - 52; L.h = L.heroH! + 6 + chH;
   }
@@ -253,7 +253,7 @@ export function tipsFigureFrame(st: StentState, c: ChartCtx, o: FigOpts): Frame 
 }
 
 interface ChartIn { lens: TipsLens; ex: number; cm: number; ivc: number; len: number; sh: StentState['sh']; keep: FigKeep }
-/** The velocity axis's and the pressure axis's round tops for this stent (the original follower glided these as they stepped; a Chart glides the frame). */
+/** The velocity axis's and the pressure axis's round tops for this stent (the follower glided these as they stepped; a Chart glides the frame). */
 export function axesOf(st: StentState): { vHi: number; pHi: number } {
   const t = traceFor(traceIn(st), makeTrace()), kd = scanK(st.id);
   let mx = 0;

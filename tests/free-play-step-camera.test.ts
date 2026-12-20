@@ -63,7 +63,7 @@ export function subjectOf(kind: string, step: number): { shot: string; samples: 
     const d = r3.tipD(f.u), R = Math.max(r3.lumen(Math.min(r.total, d)) * UNITS_PER_SCENE, r3.rc * UNITS_PER_SCENE * 2);
     const tip = r3.point(d, new Vector3()), pts = [tip];
     if (shot !== 'way') {
-      // (the balloon behind the tip and the vein just ahead: the original's own reach, cath-shot.ts)
+      // (the balloon behind the tip and the vein just ahead: its own reach, cath-shot.ts)
       pts.push(r3.point(Math.max(0, d - R * BEHIND_RADII), new Vector3()), r3.point(Math.min(r.total, d + R * Math.min(AHEAD_RADII, 2)), new Vector3()));
       const legs: [number, number][] = [];
       if (shot === 'fill' || shot === 'work') legs.push(r.focus as [number, number]);

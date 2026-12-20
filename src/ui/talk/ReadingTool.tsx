@@ -41,7 +41,7 @@ export function ReadingTool({ procedure, fp, of }: { procedure: unknown; fp: Rec
     };
     return { tk, src, set: (p: boolean) => { playing = p; } };
   }, [script, paper, at]);
-  // the procedure's clock: each frame the figure plays one of this script's kinds, its time is the card's; a first kind starting again sets the later ones back (original `procAt`)
+  // the procedure's clock: each frame the figure plays one of this script's kinds, its time is the card's; a first kind starting again sets the later ones back
   useEffect(() => {
     if (!script) return;
     for (const k of Object.keys(run.tk)) delete run.tk[k];

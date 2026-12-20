@@ -307,7 +307,7 @@ varying vec3 vP;
 // its front; uWash.x its strength (0: none, as on every slide but one). The blood in it is still: its marks die away.
 uniform vec4 uWash;
 uniform vec3 uWashCol;
-// (uWashR > 0: the lobule's wash, a front of radius uWash.w lobule radii from the central vein out, uWashR local units to a lobule radius: original lobule-wash.js)
+// (uWashR > 0: the lobule's wash, a front of radius uWash.w lobule radii from the central vein out, uWashR local units to a lobule radius)
 uniform float uWashR;
 float washA() {
   if (uWash.x <= 0.0) return 0.0;

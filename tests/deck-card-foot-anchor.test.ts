@@ -15,7 +15,7 @@ test('a words card on a phone or an upright tablet hangs from its foot', () => {
   // (the card stands in its glide windows, card-window.ts: the outer window hangs from the edge and the card fills it)
   assert.match(css, /\.dk-pos\[data-anchor="foot"\] > \.dk-win \{ top: auto; bottom: 0; \}/);
   assert.match(css, /data-anchor="mid"\] > \.dk-win \{ bottom: auto; \}/);
-  assert.ok(css.indexOf('.dk-pos[data-anchor] > .dk-win') > css.indexOf('.deck-ui.pz .dk-card[data-card].pz-shade'), 'after the original reset rules');
+  assert.ok(css.indexOf('.dk-pos[data-anchor] > .dk-win') > css.indexOf('.deck-ui.pz .dk-card[data-card].pz-shade'), 'after the reset rules');
 });
 
 test('it is revealed from its foot up and sinks from the top down, the shadow plate scaled from the foot', () => {

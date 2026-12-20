@@ -1,4 +1,4 @@
-// Where an organ's name stands: the original organ-names.js (copied), on the screen. A name keeps to its organ (or beside it, as the original NEAR says),
+// Where an organ's name stands: the organ-names.js (copied), on the screen. A name keeps to its organ (or beside it, per NEAR),
 // steps to the next spot where a vessel runs under it, and keeps off the other organs where it can.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,10 +14,10 @@ import { LABEL_NAMES } from '../src/scene/labels/names.ts';
 import { STATIONS } from '../src/scene/labels/stations.ts';
 import { placedAnchor } from '../src/scene/labels/organ-kit/placed-spots.ts';
 
-// the plate itself as the screen: one canvas px an original unit, shifted
+// the plate itself as the screen: one canvas px a plate unit, shifted
 const to = (x: number, y: number): [number, number] => [x + 40, y + 60];
 
-test('every organ the plate names has a station, at its place, and the outlines and spots files are kept here, edited directly (the original app is no longer their master, 28 Nov 2026)', () => {
+test('every organ the plate names has a station, at its place, and the outlines and spots files are kept here, edited directly (owner, 28 Nov 2026)', () => {
   assert.deepEqual(ORGAN_LABELS, Object.entries(LABEL_NAMES.ORGAN_AT).map(([k, v]) => [k, ...v]), 'ORGAN_LABELS = the names file\'s ORGAN_AT');
   for (const [word] of ORGAN_LABELS) assert.ok(STATIONS.some((s) => s.kind === 'organ' && s.name === word && s.atPlane), `${word} has its station`);
   assert.equal(NEAR, 28);

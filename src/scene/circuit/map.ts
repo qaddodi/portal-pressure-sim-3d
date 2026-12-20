@@ -1,10 +1,10 @@
-// Where the original circuit's map stands in the 3D scene. The map is a flat plate in the scene, facing the camera, written in the original's own units (VB_CIRC: x runs right, y down)
-// and carried into scene units by one scale; the quarter turn that stands it upright (flow bottom to top) is applied to the course about the map's centre, as the original
+// Where the circuit's map stands in the 3D scene. The map is a flat plate in the scene, facing the camera, written in its own units (VB_CIRC: x runs right, y down)
+// and carried into scene units by one scale; the quarter turn that stands it upright (flow bottom to top) is applied to the course about the map's centre,
 // app lays the circuit's side out already turned (circ-turn.js), and is the same turn in the shader (shader.ts circRotate) and here.
 import { VB_CIRC } from './data.ts';
 
-/** Scene units per map unit. The 3D body's warp scales the original anatomy by 0.0054 across and 0.0075 up; the map keeps the mean, so a vessel of a given diameter is as thick
- *  against its lane as it is against the original map's. */
+/** Scene units per map unit. The 3D body's warp scales the anatomy by 0.0054 across and 0.0075 up; the map keeps the mean, so a vessel of a given diameter is as thick
+ *  against its lane as it is against the map's. */
 export const MAP_K = 0.0065;
 /** The map's centre in the scene, and the plane's depth (the camera looks straight at it). */
 export const MAP_CENTRE = { x: 0, y: 0.45, z: 0 } as const;

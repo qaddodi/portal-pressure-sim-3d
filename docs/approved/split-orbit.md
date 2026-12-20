@@ -51,4 +51,4 @@ Mohammad, 3 Dec, from the camera-depth mocks (`/mnt/project-files/camera-depth-m
 
 
 
-**Anatomy cut-over (25 Nov 2026):** approved on the old flat figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+**Anatomy cut-over (25 Nov 2026):** the app draws the approved placement (docs/approved/anatomy-placement.md).

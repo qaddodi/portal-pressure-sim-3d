@@ -1,4 +1,4 @@
-// The talk so far as a frame (original: talk-trace.js draw() and drawMiles()); looks: chart-looks/talk.js and plot.js, host 'talk'. Every word is the chart's type size (12 px at least).
+// The talk so far as a frame (draw() and drawMiles()); host 'talk'. Every word is the chart's type size (12 px at least).
 import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';

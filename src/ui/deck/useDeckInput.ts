@@ -25,7 +25,7 @@ const toggleFull = () => {
 export function useDeckInput() {
   useEffect(() => {
     let digits = '', timer: TimerId | undefined;
-    // the laser is the talk's own: made with it, kept from slide to slide, put away under the black screen and when the talk ends (the original ink-gl.js: active() is "a talk, not blacked")
+    // the laser is the talk's own: made with it, kept from slide to slide, put away under the black screen and when the talk ends (the ink-gl.js: active() is "a talk, not blacked")
     const laser = createLaser({ active: () => { const u = useUi.getState(); return !!u.deck && !u.black; } });
     const offPos = useUi.subscribe((st, prev) => { if (st.black && !prev.black) laser.set(false); });
     const clear = () => { digits = ''; clock.cancel(timer); };

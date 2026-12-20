@@ -31,7 +31,7 @@ export function jpegInfo(b: Uint8Array): { w: number; h: number; comps: 1 | 3 } 
   }
   return null;
 }
-/** The calls the sheet painter makes: a canvas's the original context has them all, and so does PdfDraw. */
+/** The calls the sheet painter makes: a canvas's the context has them all, and so does PdfDraw. */
 export interface Draw {
   font: string; fillStyle: string | Gradient | CanvasPattern; globalAlpha: number; textBaseline: CanvasTextBaseline;
   /** the CSS `font-variation-settings` and the layout features of the type being drawn, which a canvas's font string cannot say (a canvas ignores them) */

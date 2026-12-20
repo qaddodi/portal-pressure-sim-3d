@@ -1,4 +1,4 @@
-// A hepatic vein's a, S, v and D waves in the newest settled whole beat (original doppler.js hvWaves): beats are cut at the a-waves (the reversals toward the probe's atrial side); between two,
+// A hepatic vein's a, S, v and D waves in the newest settled whole beat: beats are cut at the a-waves (the reversals toward the probe's atrial side); between two,
 // the two deepest forward troughs are S (first) and D, v is the turn toward the baseline between them. Read from a lightly smoothed trace; nothing is named when the pattern is not
 // triphasic (no clear reversal, or a single forward wave). Only the newest beat whose closing a-wave has settled (the last 0.35 s can still change) is named, so the letters never shift.
 export type Wave = [number, number, string];

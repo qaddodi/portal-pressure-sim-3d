@@ -33,7 +33,7 @@ const SHOT_NEAR = { near: true }, SHOT_FAR = { near: false };   // (cathFocus's 
 // ── The tracing: the one monitor (monitor.js), dark in both themes, on the HVPG catheter's script ──
 // st: { ph: the phase, t: ms on the procedure's clock (T), v: { fhvp, whvp, hvpg }, blocked, running: still sweeping, wave: the model's beat and
 // breath for the waves (hvpg-clock.js syncWave; null: the trace's own) }
-// g: the GPU drawer (trace-gl.js): the whole monitor drawn by the GPU through its original context, every word, line and fill, with this
+// g: the GPU drawer (trace-gl.js): the whole monitor drawn by the GPU through its own context, every word, line and fill, with this
 // canvas left blank; null, or where the GPU cannot draw now, on this canvas as before.
 // The HVPG catheter's script: the free sweep, the balloon up and the pressure riding it to the wedge, the wedge read once it has held, then the HVPG.
 // (The monitor's number is the mean, as the callout on the figure reads it; it follows the trace only while the balloon is still changing it.)

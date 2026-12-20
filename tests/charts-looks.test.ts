@@ -9,7 +9,7 @@ import { ctxOf } from './charts-helpers.ts';
 const KEYS = Object.keys(TABLE as Record<string, unknown>);
 const PARAMS = { tone: 'ok', c: 'accent', rx: 'caution' };
 
-test('the original look tables run here as they run in the original: every piece resolves in every look with this look\'s own colours', () => {
+test('the look tables run here: every piece resolves in every look with this look\'s own colours', () => {
   assert.ok(KEYS.length >= 400, `${KEYS.length} looks`);
   const warn = console.warn, said: string[] = [];
   console.warn = (...a: unknown[]) => { said.push(a.join(' ')); };
@@ -27,18 +27,18 @@ test('the original look tables run here as they run in the original: every piece
   assert.deepEqual(said.filter((s) => /no token|no look/.test(s)), [], 'a token the look lacks');
 });
 
-test('the trial card says what the original trial table says (a spot check of the numbers that decide the look)', () => {
+test('the trial card says what the trial table says (a spot check of the numbers that decide the look)', () => {
   const c = ctxOf('light', 330);
   const H = { host: 'trial' };
   assert.equal(look(c, H, 'trial.pct').weight, 600);
   assert.ok(Math.abs(look(c, H, 'trial.pct').size! - 2.5 * c.type.sm) < 1e-9);
-  assert.equal(look(c, H, 'trial.pct').ls, -0.015);   // (--ls-tight: the ladder's one tight tracking, 4 Dec review T-03; the original table had -0.03)
+  assert.equal(look(c, H, 'trial.pct').ls, -0.015);   // (--ls-tight: the ladder's one tight tracking, 4 Dec review T-03)
   assert.equal(look(c, H, 'trialfit.x').width, 2);
   const bar = look(c, H, 'trial.bar', {}, { tone: 'ok' }).fill!;
   assert.ok(Math.abs(bar[3] - 0.72) < 1e-6, 'the bar is the arm colour at 72%');
 });
 
-test('the charts take every style from the original table: no frame writes a stroke width, a dash or a type size of its own', () => {
+test('the charts take every style from the look table: no frame writes a stroke width, a dash or a type size of its own', () => {
   const FRAMES = ['trial/frame', 'stiff/frame', 'saag/frame', 'forest/frame', 'lumen/frame', 'flows/frame', 'flowtime/frame', 'criteria/zones'];
   for (const f of FRAMES) {
     const src = readFileSync(new URL(`../src/ui/charts/${f}.ts`, import.meta.url), 'utf8');

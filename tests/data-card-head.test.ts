@@ -1,4 +1,4 @@
-// The data card's heading (presenter-question.js cardTitle): the slide's `dataTitle`, else its instrument's title, else "The patient"; short on a phone. Held to the original files' own words.
+// The data card's heading (presenter-question.js cardTitle): the slide's `dataTitle`, else its instrument's title, else "The patient"; short on a phone. Held to the files' own words.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -22,7 +22,7 @@ test('a card with no instrument is "The patient"; dataTitle wins; an instrument 
   assert.equal(cardTitle({ tool: { kind: 'evgraph', title: 'What the procedure changes' } }, false), 'What the procedure changes');
   assert.equal(cardTitle({ tool: { kind: 'evgraph' } }, false), 'What the stent changes');
   assert.equal(cardTitle({ tool: { kind: 'fluid', window: true } }, false), 'Fluid balance');
-  assert.equal(cardTitle({ tool: { kind: 'stiffness' } }, false), '', 'a kind original titles nowhere has no title');
+  assert.equal(cardTitle({ tool: { kind: 'stiffness' } }, false), '', 'a kind that is titled nowhere has no title');
   assert.equal(cardTitle({ tool: { kind: 'trace', range: 'beats' } }, false), 'Pressure, beat by beat'.replace(' ', ' ').replace(/-/g, '‑'));
   assert.equal(cardTitle({ tool: { kind: 'evgraph', title: 'What the self-expanding stent changes' } }, false), 'What the self‑expanding stent changes', 'a hyphen in a title never breaks');
   assert.deepEqual(titleUnits('Fluid balance · mL/day'), ['Fluid balance · ', 'mL/day', '']);

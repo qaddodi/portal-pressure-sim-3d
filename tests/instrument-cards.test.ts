@@ -42,7 +42,7 @@ test('every listed slide carries its instrument, keeps every tile the instrument
   }
 });
 
-test('the instrument goes on the slide as the original copy wrote it otherwise: words, camera, controls and key readings unchanged; laid on twice it changes nothing', async () => {
+test('the instrument goes on the slide as the copy wrote it otherwise: words, camera, controls and key readings unchanged; laid on twice it changes nothing', async () => {
   const { AG_LOADERS } = await import('../src/decks/ag/raw.ts');
   const { HP_LOADERS } = await import('../src/decks/hp/raw.ts');
   const { RW_LOADERS } = await import('../src/decks/rw/kit/index.ts');

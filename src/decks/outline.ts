@@ -1,4 +1,4 @@
-// The opening slide of every talk: the outline (its sections, in order) and its objectives, as the original app builds them (decks.js withOverview).
+// The opening slide of every talk: the outline (its sections, in order) and its objectives, (decks.js withOverview).
 // A deck never writes this slide itself: the sections are its own (`sections`), else its kicker groups when there are three to five, else the slide titles.
 // The card is the same for every talk; the name tab is the deck's short name (decks.js TOPICS, strings.generated.ts) or, for your own, its title when short.
 

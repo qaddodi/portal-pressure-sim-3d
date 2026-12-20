@@ -2,7 +2,7 @@
 // (List | Forest, the one raised control), the patient's HVPG and PPG, varices and ascites as figures, then "Closest to this patient" and each trial as a ruled row (its name, the comparison, how many
 // key rules it meets, a chevron), and the folded sections (Also possible, Not this patient with the rules that keep trials out, Needs history the model lacks) as rows with their counts. A tap opens a
 // trial in place with its drawing, the entry rules as a checklist and its source. Forest: every trial's primary ratio on one scale, the closest in full ink. It is a declared scrolling list
-// (pane-need.ts NEEDS). The decisions are trials-model.ts (the original, kept); the drawings are the B10 cards. Its look is trials.css, the one sheet that names .trials-*.
+// (pane-need.ts NEEDS). The decisions are trials-model.ts (kept); the drawings are the B10 cards. Its look is trials.css, the one sheet that names .trials-*.
 // The Tests card (B11) mounts this pane; it renders on its own too (?trials, src/ui/trials/mount.tsx).
 import { ViewSwap } from '../surface/ViewSwap.tsx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -61,7 +61,7 @@ function ModelLine({ t, c }: { t: Parameters<typeof modelLineOf>[0]; c: Ctx }) {
 }
 
 /** A strip that folds open and shut instead of popping (util.js foldHidden): it opens from nothing and fades in, or fades and folds shut and is hidden once gone, so what stands under it eases to its
- *  place. Reduce Motion: a fade only. A second change mid-way turns round from where it has got to. The strip stays mounted (the original keeps the node, `hidden`). */
+ *  place. Reduce Motion: a fade only. A second change mid-way turns round from where it has got to. The strip stays mounted. */
 function Fold({ open, className, children }: { open: boolean; className?: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const first = useRef(true);
@@ -111,7 +111,7 @@ function TrialRow({ p, hero, open, onOpen }: { p: Placed; hero: boolean; open: b
   );
 }
 
-/** The open trial under its row (the original blockFor): the lesson, the drawing, the other results, the entry rules as a checklist, the Model line, Baveno VIII in short and the source. */
+/** The open trial under its row: the lesson, the drawing, the other results, the entry rules as a checklist, the Model line, Baveno VIII in short and the source. */
 function Open({ p, c }: { p: Placed; c: Ctx }) {
   const { t, fit } = p;
   const rules = ruleRows(fit);

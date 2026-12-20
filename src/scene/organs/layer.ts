@@ -61,10 +61,10 @@ export const organSelectLine = (c: RGB, ink: RGB, dark: boolean): [number, numbe
 const rgba = (v: readonly number[]) => new Vector4(v[0]! / 255, v[1]! / 255, v[2]! / 255, v[3]!);
 
 /** The drawing order (back to front), as the approved mock sorts it in the front view: the caudate lobe on the liver's back first, so the liver's wash lies over it; then the liver; then the gut as one
- *  surface, the stomach in it, depth-tested behind the organs already drawn (the original #gutHide: cut away where the liver lies in front of it), on bare page elsewhere. */
+ *  surface, the stomach in it, depth-tested behind the organs already drawn (#gutHide: cut away where the liver lies in front of it), on bare page elsewhere. */
 export { ORGAN_ORDER };
 
-/** Puts the original organ painter (organ-shader.ts) in place of the toon fill: the uniforms the paint fills each look, and the organ's own box for the gradient.
+/** Puts the organ painter (organ-shader.ts) in place of the toon fill: the uniforms the paint fills each look, and the organ's own box for the gradient.
  *  The fill is blended at the layer's opacity, so organs show through each other; it writes depth, and each organ's outline is drawn right after it, so the
  *  hull is hidden behind its own fill and shows only round the silhouette. */
 /** The dive's cutaway window, one for every organ (scene.ts writes it each frame from the camera's distance to the place dived to; camera/dive.ts cutUniform). Nothing cleared at rest. */
@@ -161,7 +161,7 @@ function useOrganShader(o: CelObject, g: BufferGeometry, id: string, depth: { va
     ink.stencilFunc = NotEqualStencilFunc; ink.stencilFail = KeepStencilOp; ink.stencilZFail = KeepStencilOp; ink.stencilZPass = KeepStencilOp;
   }
   if (!ORGAN_STYLE[id]?.ao) return null;
-  // the original .org-ao: a flat soft seat round the outline (the stroke's outer half), under the fill and the line, in the organ's group. Drawn after the fill with the hull's
+  // .org-ao: a flat soft seat round the outline (the stroke's outer half), under the fill and the line, in the organ's group. Drawn after the fill with the hull's
   // depth test, so it shows only where the fill is not, and before the outline, so the line lies over it.
   const seat = new ShaderMaterial({ name: 'organ seat',
     vertexShader: ORGAN_INK_VS, fragmentShader: INK_FS, side: BackSide, transparent: true, depthWrite: false,
@@ -279,9 +279,9 @@ export class OrganLayer {
   private readonly uDepth = { value: 0 };
   private readonly depthE = new Eased(0, 0.14);
   private depthGoal = 0; private fillInstant = true;
-  /** the AO seats (original .org-ao) of the organs that have one, and the meshes that draw them */
+  /** the AO seats of the organs that have one, and the meshes that draw them */
   private readonly seats = new Map<string, ShaderMaterial>();
-  /** the original art on the organs (the bowel's loops, the colon's haustra, the stomach's rugae) and the esophagus's fade: organ-art.ts */
+  /** the art on the organs (the bowel's loops, the colon's haustra, the stomach's rugae) and the esophagus's fade: organ-art.ts */
   private readonly art = new OrganArt();
   /** The caudate lobe (caudate.ts): how far it is shown (a slide about it asks; it eases in and out, 0 to 1) and how far it has grown (its veins carry the liver's outflow, 0 to 1). */
   private readonly lobeShown = new Eased(0, 0.3);
@@ -489,7 +489,7 @@ export class OrganLayer {
   }
   /** How far the bleed's ripples and the mound where the stream lands stand (0..1, eased with the bleed): the stream's end reads the same number as the shader's mound. */
   get rippleShown(): number { return this.ripple.value; }
-  /** The organ outline is in the figure's units (ORGAN_INK_VS), so it needs no phone trim: keep the original 1.1 (kidney 1.4) on every device. */
+  /** The organ outline is in the figure's units (ORGAN_INK_VS), so it needs no phone trim: keep 1.1 (kidney 1.4) on every device. */
   setPhone(phone: boolean): void { this.phone = phone; for (const [id, o] of this.byId) { o.setPhone(phone); o.ink.uniforms.px!.value = ORGAN_STYLE[id]!.px; } }
   /** The organs' dim besides the lens's, 0..1: its goal (eased by the clock in `update`), and the eased value the ascites' pool reads. */
   setFigureDim(k: number): void { this.figureDimGoal = k; }
@@ -660,7 +660,7 @@ export class OrganLayer {
     if (k === this.lobeKey) return;
     this.lobeKey = k;
     o.setFade(f);
-    // the original scale(1 + grow * k) about CAUDATE.anchor: x and y only, the dome keeps its height
+    // the scale(1 + grow * k) about CAUDATE.anchor: x and y only, the dome keeps its height
     const [sx, sy] = caudateScale(this.lobeGrown.value), [ax, ay] = caudateAnchor3();
     o.group.scale.set(sx, sy, 1); o.group.position.set(ax * (1 - sx), ay * (1 - sy), 0);
   }
@@ -681,7 +681,7 @@ export class OrganLayer {
   private paint(): boolean {
     const p = this.palette;
     if (!p) return false;
-    // the organs lie on the page, not on a plate (the original #backdrop is off): a dimmed or ghosted organ goes toward the page
+    // the organs lie on the page, not on a plate (#backdrop is off): a dimmed or ghosted organ goes toward the page
     const page = rgbOf(p.bg), dark = p.highlight === 'white';
     // (the blood is the jet's own colour, handed in by the disease layer: disease/paint.ts bloodColour. The fallback is only for a layer used alone.)
     const k = { plate: page, dark, bleed: this.bloodRGB ?? rgbOf('#8E1A20'), bg: page };
@@ -754,14 +754,14 @@ export class OrganLayer {
   }
 
   /** The painter's uniforms: the two gradient stops, the organ's one colour (what the vertex paint is measured from), the page, the layer, and the outline:
-   *  the wash's is the organ's own third tone at its alpha under the layer, pre-mixed against the page (original: .62 × .55, so about a third); the cel's is the organ's own ink tone, bold. */
+   *  the wash's is the organ's own third tone at its alpha under the layer, pre-mixed against the page (.62 × .55, so about a third); the cel's is the organ's own ink tone, bold. */
   private setColours(id: string, o: CelObject, t1: RGB, t2: RGB, c: RGB, o3: RGB, inkA: number, layer: number, page: RGB, og: OrganTonesBase, shown: number): void {
     const u = o.toon.uniforms;
     (u.o1!.value as Color).setRGB(t1[0], t1[1], t1[2]); (u.o2!.value as Color).setRGB(t2[0], t2[1], t2[2]); (u.o3!.value as Color).setRGB(o3[0], o3[1], o3[2]);
     (u.color!.value as Color).setRGB(c[0], c[1], c[2]); (u.page!.value as Color).setRGB(page[0], page[1], page[2]);
     u.layer!.value = layer;
     (u.ogLight!.value as Vector4).copy(rgba(og.light)); (u.ogDark!.value as Vector4).copy(rgba(og.dark)); (u.volShade!.value as Vector4).copy(rgba(og.volShade));
-    // #ogVol's two ends (its light is --light-ink at its stop's opacity, its shade the volume shade at its own) and the form's steps (the atrium's fainter: original .organ-heart-ra)
+    // #ogVol's two ends (its light is --light-ink at its stop's opacity, its shade the volume shade at its own) and the form's steps (the atrium's fainter: `.organ-heart-ra`)
     const v = og.vol, st = ORGAN_STYLE[id]!;
     (u.volLight!.value as Vector4).copy(rgba(v.light)); (u.volShade!.value as Vector4).set(og.volShade[0] / 255, og.volShade[1] / 255, og.volShade[2] / 255, v.shadeA);
     (u.volGeo!.value as Vector4).set(v.cx, v.cy, v.r, v.lightEnd); u.volShadeAt!.value = v.shadeStart;
@@ -774,7 +774,7 @@ export class OrganLayer {
     (o.ink.uniforms.hiColor!.value as Color).setRGB(hi[0], hi[1], hi[2]);
     const seat = this.seats.get(id);
     if (seat) {
-      // the original .org-ao seat
+      // the .org-ao seat
       (seat.uniforms.color!.value as Color).setRGB(og.ao[0] / 255, og.ao[1] / 255, og.ao[2] / 255);
       seat.uniforms.inkA!.value = og.ao[3] * layer * shown ;   // in the organ's group: at the layer's opacity, and as faded as the organ
       seat.uniforms.px!.value = og.aoW / 2;                             // the stroke is centred on the outline: its outer half shows
@@ -801,7 +801,7 @@ export class OrganLayer {
   }
 
   /** The gut part a pointer ray hits first (the approved placement's tubes, and the stomach), as its id, and where (scene x); null for none. Hidden or faded parts are never hit. The figure's own tap (pick) still takes only the
-   *  liver, the heart and the spleen, as the original does: this tells a tap on the gut apart for a caller that wants to say which part it is. */
+   *  liver, the heart and the spleen: this tells a tap on the gut apart for a caller that wants to say which part it is. */
   pickGut(rc: Raycaster): { id: 'stomach' | 'duodenum' | 'bowel' | 'colon'; x: number } | null {
     const meshes = [];
     for (const id of GUT_GROUP) { const o = this.byId.get(id); if (o && o.group.visible && o.fade > 0.02) { o.group.updateWorldMatrix(true, false); meshes.push(o.toonMesh); } }
@@ -814,7 +814,7 @@ export class OrganLayer {
     return null;
   }
 
-  /** The original organs this layer draws, for the parity table. */
+  /** The organs this layer draws. */
   get ids(): string[] { return [...this.byId.keys()]; }
 
   dispose(): void {

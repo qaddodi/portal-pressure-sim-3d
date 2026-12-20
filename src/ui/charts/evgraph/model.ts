@@ -1,7 +1,7 @@
-// The procedure's graph (original: event-graph.js, the slide instrument tool { kind: 'evgraph' }): what a TIPS, BRTO or BATO does to two of the slide's readings, drawn as it happens.
+// The procedure's graph (the slide instrument tool { kind: 'evgraph' }): what a TIPS, BRTO or BATO does to two of the slide's readings, drawn as it happens.
 // The same chart as the time-lapse graph (flowtime): the same plot, legend, lines, heads and looks, on a clock of its own: seconds of the model's clock around the moment the procedure
 // changes the patient (0): PRE_S seconds before it, EVENT_S after. Pure: the spec, the scales (each fixed before anything is drawn, so nothing moves while the line runs), the
-// geometry, and the run of points the model gives after the change. Lifted from event-graph.js (names and numbers are the original file's).
+// geometry, and the run of points the model gives after the change.
 import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 import { PSG_TARGET } from '../../../engine/hales/portal/pressure-cuts.js';
 import { PSG } from '../../../engine/hv-flag.ts';
@@ -31,7 +31,7 @@ export function procKindOf(proc: unknown): string | null {
   return o?.stented && PLUG_STENTED[k] ? PLUG_STENTED[k]! : k;
 }
 
-/** The slide fields the graph reads (the original slide's). */
+/** The slide fields the graph reads. */
 // (`follows`: the procedure a later part of a cut slide follows, decks/overlay.ts)
 export interface EvSlide {
   procedure?: unknown; follows?: unknown; visual?: unknown; lapse?: unknown; graph?: false | readonly string[];

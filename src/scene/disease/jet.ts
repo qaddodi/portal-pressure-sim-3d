@@ -1,10 +1,10 @@
 // The variceal bleed's jet, as a shape (pure: numbers in, numbers out; bleed.ts puts them on the GPU).
 //
-// original (blood.js bleedShapesInto, veins-gl.js): a thread leaves the tear, throws out toward where it lands (x = land - (land - x0) * e^(-y / 26)), thins as it falls, pinches
+// (blood.js bleedShapesInto, veins-gl.js): a thread leaves the tear, throws out toward where it lands (x = land - (land - x0) * e^(-y / 26)), thins as it falls, pinches
 // into beads that slide down it (the lower it is, the more of it is beads), and lands in the pool. It is steady, it never beats (Mohammad, 6 Nov 2026). This keeps all of that
 // and gives it a body: a narrow orifice that widens, a true arc under gravity (a parabola through the tear and the landing, thrown a little up first), a stream that necks
 // into beads and sheds spray, a splash where it lands, and a lens of blood on the surface. The strength follows the model's bleeding rate: `spurt` (0 an ooze, 1 a fast bleed),
-// the original's own smooth(25, 70, rate), and the thread's width from the same k as the original.
+// smooth(25, 70, rate), and the thread's width from the same k.
 //
 // Units are the figure's (x right, y DOWN, 1400 x 1000): the layer turns them to the scene with x3 / y3. Nothing here allocates once the buffers are made.
 import { x3, y3 } from '../figure-frame.ts';
@@ -27,7 +27,7 @@ export const TUBE_TRIS = JET_SEG * JET_RAD * 2 + 2 * JET_RAD;
 export const BLOB_TRIS = BLOB_LON * 2 * BLOB_RINGS;
 export const TRIS = TUBE_TRIS + N_BLOB * BLOB_TRIS;
 
-/** How much thicker the 3D stream is than the original thread (the original's is a pixel-fine line; this has a body and an outline to carry). */
+/** How much thicker the 3D stream is than a pixel-fine thread (this has a body and an outline to carry). */
 export const THICKEN = 1.7;
 export const LANDING_LIFE = 0.42;                // seconds a splash drop is in the air
 
@@ -58,7 +58,7 @@ const frac = (x: number): number => x - Math.floor(x);
 /** A fixed pseudo-random 0..1 for an integer (a drop's own size, side and phase never change). */
 export const hash = (i: number): number => frac(Math.sin(i * 12.9898 + 4.1) * 43758.5453);
 
-/** The the original's bleed rate to strength: 0 an ooze, 1 a fast bleed. */
+/** The bleed rate to strength: 0 an ooze, 1 a fast bleed. */
 export const spurtOf = (rate: number | undefined): number => smooth(25, 70, rate || 50);
 
 /** How much of the stream is there: the part of its path from `lo` to `hi` (0..1 of the way from the tear to the landing), and how thick it is (0..1). */
