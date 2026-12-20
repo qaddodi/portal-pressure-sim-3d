@@ -48,7 +48,7 @@ const T_null_Hepatopetal = tup(null, 'Hepatopetal');
 const T_hi_Reversed = tup('hi', 'Reversed');
 const T_hi_Stasis = tup('hi', 'Stasis');
 const T_mid_Slow = tup('mid', 'Slow');
-/** The main portal vein's Slow cut (cm/s): the talks' normal floor, one fact (his pick, 16 Dec 2026; it was 15). */
+/** The main portal vein's Slow cut (cm/s): the talks' normal floor, one fact (his OK, 20 Dec 2026; it was 15). */
 const PV_SLOW = factValue('velocity.ge-16-cms');
 const T_mid_Moderate = tup('mid', 'Moderate');
 const T_ok_Small = tup('ok', 'Small');

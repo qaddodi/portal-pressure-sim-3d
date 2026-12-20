@@ -34,7 +34,7 @@ test('judgeFlow and the summary table switch to stasis at the same velocity', ()
   }
 });
 
-// The Slow cut is the talks' normal floor (velocity.ge-16-cms, his pick 16 Dec; it was 15 in the model): the Doppler's portal range, the summary table, the dock tile and the curve chart's line read it.
+// The Slow cut is the talks' normal floor (velocity.ge-16-cms; his OK for the model, 20 Dec; it was 15): the Doppler's portal range, the summary table, the dock tile and the curve chart's line read it.
 test('the main portal vein reads Slow under the talks\' normal floor, everywhere', () => {
   const floor = factValue('velocity.ge-16-cms');
   assert.equal(floor, 16);
@@ -46,6 +46,14 @@ test('the main portal vein reads Slow under the talks\' normal floor, everywhere
     assert.equal(String(RATE.pvVel(v)[1]), word, `table at ${v}`);
     assert.equal(tile.s!(1, { pvVel: v }), word, `dock tile at ${v}`);
   }
+});
+
+// The 15 cm/s facts are Stine's and Zocco's PVT risk cut-off, cited in the talks; the app's own screens (About, tiles, Doppler) describe the model's mark, which is 16.
+test('no app screen outside the talks cites the PVT risk cut-off as the model\'s Slow mark', () => {
+  const bad: string[] = [];
+  const walk = (d: string) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (/\.(ts|tsx|js)$/.test(n)) readFileSync(p, 'utf8').split('\n').forEach((line, i) => { if (/(velocity|flow)\.lt-15-cms/.test(line)) bad.push(`${p}:${i + 1}`); }); } };
+  for (const d of ['src/ui', 'src/scene']) walk(d);
+  assert.deepEqual(bad, []);
 });
 
 test('the talks\' stasis figure is the engine cut', () => {

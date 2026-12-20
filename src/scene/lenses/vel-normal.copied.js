@@ -14,7 +14,7 @@ export { FLOW_CUTS };
 const EI = Object.fromEntries(EDGES.map((e, i) => [e.id, i]));
 // The one table of usual velocities (cm/s, [lo, hi]) of the vessels the Doppler samples: its PROBES read their `normal` from here (doppler.js),
 // and the stent's 90–190 cm/s is read from here wherever the Doppler judges a stent. A sampled vessel missing here (the collaterals) has no normal.
-// The main portal vein's floor is the talk's own normal (velocity.ge-16-cms, his pick 16 Dec; was 15): every Slow mark reads it from here.
+// The main portal vein's floor is the talk's own normal (velocity.ge-16-cms; his OK for the model, 20 Dec; was 15): every Slow mark reads it from here.
 export const PROBE_NORMAL = Object.freeze({
   PV_TRUNK: [factValue('velocity.ge-16-cms'), 40], PVH_R: [12, 35], PVH_L: [12, 35], SMV_CONF: [10, 30], V_INT: [10, 30], SV_CONF: [10, 30], V_SPL: [10, 30],
   RHV_IVC: [10, 40], MHV_IVC: [10, 40], LHV_IVC: [10, 40], IVCS_RA: [10, 50],

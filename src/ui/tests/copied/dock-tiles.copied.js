@@ -9,7 +9,7 @@ import { useMeasured } from '../hidden.ts';
 import { ascitesTrace } from '../abdomen/shown.ts';
 const store = { get: () => ({ lastHVPG: useMeasured.getState().lastHVPG }) };
 const vel = (m) => m.pvVelMean ?? m.pvVel;
-const PV_SLOW = factValue('velocity.ge-16-cms');   // (the main portal vein's Slow cut, the talks' normal floor: his pick, 16 Dec 2026)
+const PV_SLOW = factValue('velocity.ge-16-cms');   // (the main portal vein's Slow cut, the talks' normal floor: his OK, 20 Dec 2026)
 const ASCITES_WORDS = ['None', 'Small', 'Moderate', 'Large'];
 const fromTile = (k) => ({ u: TILE[k].u, d: TILE[k].d ?? 1, title: TILE[k].long });
 export const TILES = [
