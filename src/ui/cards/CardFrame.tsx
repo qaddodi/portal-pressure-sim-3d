@@ -11,6 +11,7 @@ import { rail, GLIDE_MS, STAGGER, PARALLAX, RAIL_MS, IN_MS, OUT_DONE, RAIL_CSS, 
 import { useUi } from '../ui-store.ts';
 import { closedPx } from './dock.ts';
 import { CREDIT } from '../shell/words.ts';
+import { useMark } from '../shell/marks.ts';
 import { layoutOf, CARD_R, isSideways } from '../layout/rules2d.ts';
 import { centredKind, centredBox, panelVisual, footRadius, credRow, CRED_ROW } from '../layout/plan.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
@@ -426,6 +427,9 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   // the outline, the quick check and a case stand alone in the middle on 2D's own surfaces (`.pz-panel`, `.pz-case.on`); every other card is glass
   const alone = centredKind(entry.id);
   const surface = alone === 'panel' ? `pz-panel${extra ? ` ${extra}` : ''}` : alone === 'case' ? 'pz-case on' : entry.id === 'ladder' ? `pz-data${extra ? ` ${extra}` : ''}` : `pz-shade pz-card${stackCls}`;
+  const onShade = surface.startsWith('pz-shade'), onPanel = surface.startsWith('pz-panel');
+  const cred = !data && (lay === 'stack' || lay === 'tab' ? onShade && credRow(vp) > 0 : isSideways(vp.w, vp.h) && (onShade || onPanel));
+  useMark(cardRef, '.deck-ui', 'cred', cred);   // (chrome-3d.css fades the floating credit while a card carries its own; a mark on the layer, never :has() on it)
   return (
     <div className="dk-pos" {...(pre ? PRE_POS : null)} data-anchor={anchor !== 'top' ? anchor : undefined} data-live={live && !out} data-centred={alone || undefined} data-slot={data ? 'data' : 'words'} data-rect-h={Math.round(rect.h)} data-tucked={tuck || undefined} style={{ ...vars, width: rect.w, transform: `translate3d(${snapPx(rect.x)}px, ${snapPx(anchor === 'foot' ? rect.y + rect.h : anchor === 'mid' ? rect.y + rect.h / 2 : rect.y)}px, 0)`, ...(tuck ? { translate: `0 ${snapPx(-closedPx(rect.h))}px` } : lift ? { translate: `0 ${snapPx(-lift)}px` } : null), ...(swap && !reduced() ? { transition: `transform ${IN_MS}ms ${RAIL_CSS} ${OUT_DONE}ms` } : null) }}>
       <div ref={plateRef} className="dk-plate" data-phase={phase} {...(pre ? PRE_PLATE : null)}
@@ -439,7 +443,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
         {/* 2D's handle in the data card's foot (a touch screen, both cards up): a push up on the card puts it away. Every data card has it (the summary table's too: it docks the same way) */}
         {/* An iPhone's credit: one line in the foot of the words card, in the same place on every slide, never over its words (2D `.pz-cred`; the foot's padding and the pill's place leave its row, plan.ts CRED_ROW) */}
         {/* (drawn only where its row is kept: plan.ts credRow on a phone and an upright iPad, every card with words on a sideways phone) */}
-        {!data && (lay === 'stack' || lay === 'tab' ? surface.startsWith('pz-shade') && credRow(vp) > 0 : isSideways(vp.w, vp.h) && (surface.startsWith('pz-shade') || surface.startsWith('pz-panel'))) && <span className="pz-cred" aria-hidden="true">{CREDIT}</span>}
+        {cred && <span className="pz-cred" aria-hidden="true">{CREDIT}</span>}
         {(entry.id === 'ladder' || entry.id === 'table') && lay !== 'wide' && lay !== 'short' && <span className="pz-grip" aria-hidden="true" />}
       </div>
       </div></div></div>

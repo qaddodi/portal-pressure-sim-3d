@@ -25,12 +25,12 @@ test('the pill stands CRED_ROW higher in the card, so the credit row under it is
 
 test('the words card carries the credit line and the foot padding leaves its row; the floating credit yields to it', () => {
   const frame = readFileSync('src/ui/cards/CardFrame.tsx', 'utf8');
-  assert.match(frame, /!data && \(lay === 'stack' \|\| lay === 'tab' \? surface\.startsWith\('pz-shade'\) && credRow\(vp\) > 0 : isSideways\(vp\.w, vp\.h\) && \(surface\.startsWith\('pz-shade'\) \|\| surface\.startsWith\('pz-panel'\)\)\) && <span className="pz-cred" aria-hidden="true">\{CREDIT\}<\/span>/);
+  assert.match(frame, /const cred = !data && \(lay === 'stack' \|\| lay === 'tab' \? onShade && credRow\(vp\) > 0 : isSideways\(vp\.w, vp\.h\) && \(onShade \|\| onPanel\)\);\s+useMark\(cardRef, '\.deck-ui', 'cred', cred\);[\s\S]*\{cred && <span className="pz-cred" aria-hidden="true">\{CREDIT\}<\/span>\}/);
   const css = readFileSync('src/ui/deck-ui.css', 'utf8');
   assert.match(css, /@media \(min-height: 601px\) \{ \.deck-ui:is\(\[data-layout="phone"\], \[data-layout="tablet-tall"\]\) \.dk-card:not\(\[data-card="ladder"\], \[data-card="table"\]\) \.dk-in \{ padding-bottom: calc\(var\(--pill-room\) \+ var\(--cred-row\) \+ var\(--key-rise, 0px\)\)/);
   assert.equal(CRED_ROW, 20, "CardFrame sets --cred-row from CRED_ROW");
   const chrome = readFileSync('src/ui/shell/chrome-3d.css', 'utf8');
-  assert.match(chrome, /\.deck-ui:is\(\[data-layout="phone"\], \[data-layout="tablet-tall"\]\):has\(\.pz-cred\) ~ \.sh-root\[data-mode="deck"\] \.stage-credit\.placed \{ opacity: 0; \}/, 'the floating credit yields only while a card carries its own row; a slide with a table alone (no words card) keeps one line (capture 2a54261a)');
+  assert.match(chrome, /\.deck-ui:is\(\[data-layout="phone"\], \[data-layout="tablet-tall"\]\)\[data-cred\] ~ \.sh-root\[data-mode="deck"\] \.stage-credit\.placed \{ opacity: 0; \}/, 'the floating credit yields only while a card carries its own row; a slide with a table alone (no words card) keeps one line (capture 2a54261a)');
   const two = readFileSync('src/ui/styles/app-05-presenter-cards.css', 'utf8');
   assert.ok(!two.includes('.pz-cred { display: block'), 'one row rule (deck-ui.css) for phone, sideways phone and tall tablet (P-18)');
   assert.match(css, /\.deck-ui:is\(\[data-layout="phone"\], \[data-layout="phone-side"\], \[data-layout="tablet-tall"\]\) \.dk-card \.pz-cred \{ display: block; position: absolute;/);

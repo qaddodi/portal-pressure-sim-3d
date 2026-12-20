@@ -256,10 +256,6 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .action-card.docked .ac-name { font-size: var(--t-body); }   /* (the same rule for the details face: card.js sets ac-scroll while whichever face shows is taller than its room, so tall details scroll up and down by touch, never sideways) */
 /* With Measure / Instruments open on a phone the card rises above the sheet. */
 .app.dock-open:not(.instrument-focus) .action-card.docked { bottom: var(--bot-occ, 0px); --ac-max: calc(100% - var(--bot-occ, 0px) - var(--top-safe, 56px) - 56px); }
-/* The sheet may grow as far as the screen allows with the card above it: its tallest size leaves room for a full card. */
-/* (17 Nov 2026, F46, iPad portrait and phone: the card and Tests together covered the whole figure. With Tests open the card is a strip of its name and state, 56 px (stack-plan.js STRIP),
-   and Tests' Half height leaves the figure a 200 px band above it (dock-sheet.js stops). Tests' tallest size still leaves the strip its room.) */
-.app.dock-open:not(.instrument-focus):has(.action-card.docked:not([hidden])) .instrument-workspace.float-ui:not(.side) { max-height: calc(100% - var(--top-safe, 0px) - 56px - 14px); }
 .app.dock-open:not(.instrument-focus) .action-card.docked { min-height: 0; height: 56px; overflow: hidden; }
 .app.dock-open:not(.instrument-focus) .action-card.docked > .ac-body { overflow: hidden; padding-top: 0; padding-bottom: 0; justify-content: center; height: 100%; }
 .app.dock-open:not(.instrument-focus) .action-card.docked > .ac-body > :not(.ac-nr) { display: none; }

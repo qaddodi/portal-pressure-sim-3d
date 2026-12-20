@@ -127,3 +127,16 @@ test('the real figure: the key of the organ layers stands still at rest while th
   }
   s.dispose();
 });
+
+test('the organ map is a quarter while the camera moves and half at rest (his yes, 19 Dec), and keeps both sizes so a gesture never allocates', async () => {
+  const { MAP_MOTION, mapSide } = await import('../src/scene/organ-veil/organ-map.ts');
+  assert.equal(mapSide(1000), 500); MAP_MOTION.moving = true;
+  try { assert.equal(mapSide(1000), 250); } finally { MAP_MOTION.moving = false; }
+  const m = new OrganMap(), ensure = (w: number, h: number) => (m as unknown as { ensure(w: number, h: number): void }).ensure(w, h);
+  try {
+    ensure(500, 400); const half = ORGAN_VEIL_U.tOrgCol.value;
+    ensure(250, 200); const quarter = ORGAN_VEIL_U.tOrgCol.value;
+    ensure(500, 400); assert.equal(ORGAN_VEIL_U.tOrgCol.value, half, 'rest takes back the half map it had');
+    ensure(250, 200); assert.equal(ORGAN_VEIL_U.tOrgCol.value, quarter, 'the next move takes back the quarter one');
+  } finally { m.dispose(); }
+});

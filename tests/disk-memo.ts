@@ -43,14 +43,23 @@ const dir = (): string => {
   mkdirSync(d, { recursive: true });
   return d;
 };
+/** The named boundaries a memo may stop at: files whose code draws or lays out and never decides what a deterministic run returns. A memo that stops at one lists it in `skip`; tests/bake-sig.test.ts loads the run and fails when a file it reads sits past a boundary unnamed. */
+export const BOUNDARIES: Record<string, RegExp> = {
+  scene: /^\/?src\/(scene\/(?!procedures\/)|debug\/)/,   // (the 3D figure, its materials and shaders; the procedure tables are read by the decks' numbers, so they stay keyed)
+  components: /^\/?src\/.*\.tsx$/,   // (React components: they draw what the model's numbers already decided)
+};
 const sigs = new Map<string, string>();
-const sigOf = (entries: readonly string[], salt: string): string => {
-  const k = entries.join('|');
+const sigOf = (entries: readonly string[], salt: string, skip: readonly string[] = []): string => {
+  const k = `${entries.join('|')}#${skip.join(',')}`;
   let s = sigs.get(k);
-  if (!s) { const h = createHash('sha256'); h.update(process.version); for (const e of entries) h.update(bakeSig(`${root}${e}`)); s = h.digest('hex'); sigs.set(k, s); }
+  if (!s) {
+    const h = createHash('sha256'); h.update(process.version);
+    for (const e of entries) h.update(bakeSig(`${root}${e}`, [], (r: string) => skip.some((b) => BOUNDARIES[b]!.test(r))));
+    s = h.digest('hex'); sigs.set(k, s);
+  }
   return createHash('sha256').update(s).update(salt).digest('hex').slice(0, 20);
 };
-const file = (name: string, entries: readonly string[], salt: string): string => `${dir()}${name}-${sigOf(entries, salt)}.json`;
+const file = (name: string, entries: readonly string[], salt: string, skip: readonly string[] = []): string => `${dir()}${name}-${sigOf(entries, salt, skip)}.json`;
 
 function save(path: string, name: string, value: unknown): void {
   try {
@@ -60,6 +69,8 @@ function save(path: string, name: string, value: unknown): void {
     writeFileSync(tmp, text); renameSync(tmp, path);
     const old = readdirSync(dir()).filter((f) => f.startsWith(`${name}-`) && f.endsWith('.json')).map((f) => ({ f, t: statSync(dir() + f).mtimeMs })).sort((a, b) => b.t - a.t).slice(KEEP);
     for (const { f } of old) rmSync(dir() + f, { force: true });
+    const week = Date.now() - 7 * 864e5;   // (a name that carries its inputs, `seq-<hash>`, is never superseded by name: what nothing has read for a week goes)
+    for (const f of readdirSync(dir())) if (f.endsWith('.json') && statSync(dir() + f).mtimeMs < week) rmSync(dir() + f, { force: true });
   } catch (e) { if (process.env.PPS_MEMO_LOG) console.warn(`[memo] ${name}: not kept (${e instanceof Error ? e.message : e})`); }
 }
 function load<T>(path: string): { v: T } | null {
@@ -67,17 +78,17 @@ function load<T>(path: string): { v: T } | null {
 }
 
 /** `make()`'s value, from disk when the files `entries` import (repo-relative) and the `salt` (what the run reads that no import names: a deck's words) are the ones it was made from, else made now and kept. The value must be plain data (objects, arrays, numbers, strings, typed arrays). */
-export async function memoAsync<T>(name: string, entries: readonly string[], make: () => Promise<T>, salt = ''): Promise<T> {
+export async function memoAsync<T>(name: string, entries: readonly string[], make: () => Promise<T>, salt = '', skip: readonly string[] = []): Promise<T> {
   if (process.env.PPS_NO_MEMO) return make();
-  const path = file(name, entries, salt), had = load<T>(path);
+  const path = file(name, entries, salt, skip), had = load<T>(path);
   if (had) return had.v;
   const v = await make();
   save(path, name, v);
   return v;
 }
-export function memo<T>(name: string, entries: readonly string[], make: () => T, salt = ''): T {
+export function memo<T>(name: string, entries: readonly string[], make: () => T, salt = '', skip: readonly string[] = []): T {
   if (process.env.PPS_NO_MEMO) return make();
-  const path = file(name, entries, salt), had = load<T>(path);
+  const path = file(name, entries, salt, skip), had = load<T>(path);
   if (had) return had.v;
   const v = make();
   save(path, name, v);

@@ -25,10 +25,9 @@ import { stamp } from '../boot/timeline.ts';
 import { lateProgramCheck, rebaseLateWatch } from '../boot/late-programs.ts';
 import { talkOn } from '../state/deck.ts';
 import { useSettings } from '../state/settings.ts';
-import { figureDpr, ratioLadder, stagePixels } from './quality.ts';
+import { figureDpr, stagePixels } from './quality.ts';
 import { liveDpr, onLiveDpr, setLiveDpr } from './figure-dpr.ts';
-import { govern, newGovernor } from './detail-governor.ts';
-import { cutsFor, maxDrop, setDetailCuts } from './detail-cuts.ts';
+import { MAP_MOTION } from './organ-veil/organ-map.ts';
 import { FrameProbe, LITE_FRAME_MS } from '../state/lite.ts';
 import { aaMode, canvasBuffers } from './post-aa.ts';
 import { INSPECT } from './vessels/debug-view.ts';
@@ -346,33 +345,21 @@ function SceneBridge() {
   // Settings > Figure detail caps the pixel ratio; with Sharp while moving off, the figure drops to 1x while a gesture or a camera move runs and comes back sharp when it settles (2D's rule)
   const setDpr = useThree((s) => s.setDpr);
   useEffect(() => {
-    let was = -1, settle: TimerId | null = null, applied = 0;
-    // N1: the governor judges the frames that are drawn (detail-governor.ts); a notch it asks for is taken at rest, so the figure never changes size under a move
-    const gov = newGovernor(clock.now());
+    let was = -1, settle: TimerId | null = null;
+    // (the figure's detail never steps down by itself: he asked for full detail always, 19 Dec, docs/decisions.md)
     const apply = () => {
       const st = useSettings.getState();
       const moving = !!(cel.rig.isMoving || gesturesRef.current?.active);
-      const ratio = window.devicePixelRatio || 1, ladder = ratioLadder(ratio);
-      // (the notches worth taking here: the three before the ratio, then the rungs under the chosen one, detail-cuts.ts)
-      gov.max = maxDrop(ladder.indexOf(figureDpr(st.figureDetail, true, false, ratio, st.lite, stagePixels(), 0)));
-      if (!moving) applied = st.autoDetail ? Math.min(gov.drop, gov.max) : 0;
-      const cuts = cutsFor(applied);
-      if (setDetailCuts(cuts)) { clock.invalidate('figure-detail'); document.documentElement.dataset.detailDrop = String(applied); }
-      // (past the three, a notch is a rung down this screen's own ladder of ratios, quality.ts)
-      const d = figureDpr(st.figureDetail, st.sharpMoving, moving, ratio, st.lite, stagePixels(), cuts.ratioDrop);
+      if (MAP_MOTION.moving !== moving) { MAP_MOTION.moving = moving; clock.invalidate('figure-detail'); }
+      const d = figureDpr(st.figureDetail, st.sharpMoving, moving, window.devicePixelRatio || 1, st.lite, stagePixels());
       if (d !== was) { was = d; setDpr(d); setLiveDpr(d); clock.invalidate('figure-detail'); }
       // (no frame runs once everything has stopped, so a motion that ended between frames is looked at again shortly)
       clock.cancel(settle);
-      if (moving && (!st.sharpMoving || (st.autoDetail ? gov.drop : 0) !== applied)) settle = clock.after(apply, 200);
+      // (always: the organ map is a quarter while the camera moves and comes back to half when it settles)
+      if (moving) settle = clock.after(apply, 200);
     };
     apply();
     const off = clock.on('camera', apply, 1, { name: 'figure detail' });
-    // (only a frame that followed a frame that drew the figure: a card glide's frames cost the figure nothing, and would read as calm)
-    const offGov = clock.on('tags', (f) => {
-      if (!useSettings.getState().autoDetail || !f.prevFig) return;
-      const was = gov.drop;
-      if (govern(gov, f.time, f.dt, f.prevMs, f.pace) !== was) { clock.cancel(settle); settle = clock.after(apply, 200); }
-    }, 90, { name: 'detail governor' });
     const un = useSettings.subscribe(apply);
     // (a window that grows past the pixel budget, or shrinks back under it, changes the ratio at once)
     window.addEventListener('resize', apply);
@@ -385,7 +372,7 @@ function SceneBridge() {
       ratioQuery?.addEventListener('change', onRatio);
     };
     watchRatio();
-    return () => { off(); offGov(); un(); window.removeEventListener('resize', apply); ratioQuery?.removeEventListener('change', onRatio); clock.cancel(settle); };
+    return () => { off(); un(); window.removeEventListener('resize', apply); ratioQuery?.removeEventListener('change', onRatio); clock.cancel(settle); };
   }, [setDpr]);
 
   // The lite figure paces its frames (clock.setFrameFloor): about 20 a second, the same frames further apart. Its pixel ratio is the Figure detail

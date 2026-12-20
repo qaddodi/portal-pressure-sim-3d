@@ -150,7 +150,6 @@
 @media (min-height: 601px) {
   /* (the card-foot credit's own rule is deck-ui.css's, one for every screen: review 3 Dec P-18) */
   .pz.stack:not(.tab) { --pz-sb: calc(var(--safe-b) + 20px); }
-  .app.presenting:has(.pz-shade.stack:not(.tab)) .stage-credit { display: none; }
 }
 .pz.stack.tab .pz-text { bottom: calc(max(26px, 65px - var(--pz-lh)) + 8px + var(--pz-sb)); }
 .pz.stack.tab .pz-bar { bottom: calc(29px + var(--pz-sb)); }

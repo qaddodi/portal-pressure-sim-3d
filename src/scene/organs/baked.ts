@@ -26,6 +26,9 @@ export const RAW_IDS: readonly string[] = ['stomach'];
 /** An organ's second, coarser level is kept in the file under its id and this suffix (organs/placed.ts LEVELS, meshes.ts LOD_IDS): the same arrays as any organ, made by prepareOrgans
  *  on the level-1 table. */
 export const LOD_SUFFIX = '@1';
+/** An organ whose FIRST picture is its coarse level (meshes.ts LOD_BY_SIZE: every fit draws it coarse) has the coarse level in the boot file under LOD_SUFFIX and its fine level in the
+ *  late file under this one (review 19 Dec, A-5: the first picture never draws them fine, so the boot does not carry them). */
+export const FINE_SUFFIX = '@0';
 
 interface Head { digest: string; organs: { id: string; /** the organ's arrays by name (q, ix, depthAo, ringD, rimD, rimC, shadeN, hullN, esoA, nrm, and each EXTRA_ATTRS name) */ a: Record<string, PackRef>; verts: number; indices: number; wide: boolean; eso: boolean; /** a subdivided organ keeps only its parent triangles (this many indices); the children are made on load */ sub?: number; /** the rim strip's profile (rim-profile.ts), when the organ has one */ prof?: number[]; /** further per-vertex floats it carries (EXTRA_ATTRS: the placed stomach's cut, the duodenum's share of the stomach's look) */ extra?: string[]; /** its surface normal is kept in the file, not made again from the triangles: a gut tube's round one, or one the file's grid cannot give back (the placed stomach's twice-split esophagus has triangles a few grid steps wide) */ nrm?: true; /** a gut tube (prepare.ts userData.tube) */ tube?: true }[]; raw: { id: string; verts: number; indices: number; /** the finished organ whose positions and triangles these are (no arrays of its own) */ of?: string; a?: { q: PackRef; ix: PackRef } }[] }
 const pad4 = (n: number) => (n + 3) & ~3;
@@ -92,9 +95,9 @@ export function encodeOrgans(
   for (const [id, g] of raw) {   // (organs as the file gives them, before prepare: what the scope's esophagus is fitted to; the stomach's mesh in meshes.ts)
     const pos = g.getAttribute('position').array, q = new Int16Array(pos.length);
     for (let i = 0; i < q.length; i++) q[i] = Math.round(pos[i]! * BAKED_Q);
-    const ix = new Uint16Array(g.index!.array), twin = kept.get(id);
+    const at = kept.has(id) ? id : id + FINE_SUFFIX, ix = new Uint16Array(g.index!.array), twin = kept.get(at);   // (the finished stomach is under its fine name in the late file)
     const alike = !!twin && twin.q.length === q.length && twin.ix.length === ix.length && twin.q.every((v, i) => v === q[i]) && twin.ix.every((v, i) => v === ix[i]);
-    head.raw.push({ id, verts: pos.length / 3, indices: g.index!.array.length, ...(alike ? { of: id } : { a: { q: w.add(q), ix: w.add(ix) } }) });
+    head.raw.push({ id, verts: pos.length / 3, indices: g.index!.array.length, ...(alike ? { of: at } : { a: { q: w.add(q), ix: w.add(ix) } }) });
   }
   const json = new TextEncoder().encode(JSON.stringify(head)), data = w.finish(), start = pad4(8 + json.length);
   const out = new Uint8Array(start + data.length), dv = new DataView(out.buffer);
@@ -116,6 +119,10 @@ export interface BakedOrgans {
   organs: [string, BufferGeometry][];
   /** the coarser level of the organs that have one (LOD_IDS), by id: the same attributes as the organ's own, other vertices and triangles */
   lod: Record<string, BufferGeometry>;
+  /** the fine level of the organs whose first picture is the coarse one (FINE_SUFFIX), by id, once the late file is in */
+  fine: Record<string, BufferGeometry>;
+  /** the organs that stand in `organs` at their coarse level until the fine one comes (A-5) */
+  coarseFirst: ReadonlySet<string>;
   /** the organs as the organs file has them (before prepare), by id: made on first ask */
   raw: Record<string, () => BufferGeometry>;
 }
@@ -159,9 +166,16 @@ export function decodeOrgans(buf: ArrayBuffer): BakedOrgans | null {
       const q = twin ? twin.q : get<Int16Array>(r.a?.q), ix = twin ? twin.ix : get<Uint16Array>(r.a?.ix);
       raw[r.id] = () => { const g = new BufferGeometry(), pos = new Float32Array(q.length); for (let i = 0; i < pos.length; i++) pos[i] = q[i]! / BAKED_Q; g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setIndex(new Uint16BufferAttribute(ix.slice(), 1)); g.computeVertexNormals(); return g; };
     }
-    const lod: Record<string, BufferGeometry> = {};
-    const own1 = organs.filter(([id]) => !id.endsWith(LOD_SUFFIX));
-    for (const [id, g] of organs) if (id.endsWith(LOD_SUFFIX)) lod[id.slice(0, -LOD_SUFFIX.length)] = g;
-    return { digest: head.digest, organs: own1, lod, raw };
+    const lod: Record<string, BufferGeometry> = {}, fine: Record<string, BufferGeometry> = {}, own1: [string, BufferGeometry][] = [], coarseFirst = new Set<string>();
+    const plain = new Set(organs.map(([id]) => id));
+    for (const [id, g] of organs) {
+      if (id.endsWith(FINE_SUFFIX)) { fine[id.slice(0, -FINE_SUFFIX.length)] = g; continue; }
+      if (!id.endsWith(LOD_SUFFIX)) { own1.push([id, g]); continue; }
+      const base = id.slice(0, -LOD_SUFFIX.length);
+      lod[base] = g;
+      // (a coarse level with no fine one beside it is the organ's first picture: it stands in the organs' order where the fine one would)
+      if (!plain.has(base) && !organs.some(([k]) => k === base + FINE_SUFFIX)) { own1.push([base, g]); coarseFirst.add(base); }
+    }
+    return { digest: head.digest, organs: own1, lod, fine, raw, coarseFirst };
   } catch { return null; }
 }

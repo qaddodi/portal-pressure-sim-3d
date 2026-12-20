@@ -193,6 +193,15 @@ export const ATLAS_PX = 2048 * 1024;
 /** How long the surface keeps room no frame has needed before it gives it back (ms): long enough that a chart drawn every few seconds never makes it again. */
 export const SHRINK_MS = 10_000;
 
+/** The least room the surface keeps: the screen's own size at the charts' ratio, under `cap`, so every pane and card on this screen fits one surface made once
+ *  (his iPhone ?perf, 19 Dec: a Doppler/Tests swipe grew it twice, 206 and 136 ms "hand over (new size)", and a pause past SHRINK_MS gave the room back to grow again). {0, 0} with no window. */
+export function screenRoom(cssW: number, cssH: number, dpr: number, cap = ATLAS_PX): { w: number; h: number } {
+  if (!(cssW > 0 && cssH > 0)) return { w: 0, h: 0 };
+  const r = Math.min(MAX_DPR, Math.max(1, dpr || 1)), w = Math.min(MAX_SIDE, Math.ceil(cssW * r));
+  return { w, h: Math.min(MAX_SIDE, Math.ceil(cssH * r), Math.max(1, Math.floor(cap / w))) };
+}
+const roomNow = (): { w: number; h: number } => (typeof window === 'undefined' ? { w: 0, h: 0 } : screenRoom(window.innerWidth, window.innerHeight, window.devicePixelRatio));
+
 /** One chart to place: its picture's size in device pixels, and whether it has a picture under its shapes (that one must sit at the surface's corner). */
 export interface AtlasItem { pw: number; ph: number; under: boolean }
 /** Where item `i` is drawn: x from the left, y from the BOTTOM (GL's pixels). */
@@ -258,12 +267,12 @@ export function flushCharts(): void {
   const d = shared;
   if (!d || !d.ok) return;   // (lost: every chart draws again when it is back)
   const s = d.surface as OffscreenCanvas, now = clock.now(), items = jobs.map((j) => ({ pw: j.pw, ph: j.ph, under: !!j.under }));
-  // (room no frame has needed for SHRINK_MS is given back: a frame that needs at least half the surface keeps all of it)
-  const need = planAtlas(items, { w: 0, h: 0 });
+  // (room no frame has needed for SHRINK_MS is given back, never under the screen's own room; a frame that needs at least half the surface keeps all of it)
+  const room = roomNow(), need = planAtlas(items, room);
   if (need.w * need.h * 2 >= s.width * s.height) roomNeededAt = now;
   const shrink = now - roomNeededAt > SHRINK_MS;
   if (shrink) roomNeededAt = now;   // (the size given back is the one kept: the next frames measure from it, never each from its own need)
-  const plan = shrink ? need : planAtlas(items, { w: s.width, h: s.height });
+  const plan = shrink ? need : planAtlas(items, { w: Math.max(s.width, room.w), h: Math.max(s.height, room.h) });
   let drawMs = 0, handMs = 0, copyMs = 0, resized = false;
   for (const pass of plan.passes) {
     const t0 = clock.now();
@@ -294,7 +303,9 @@ function sharedDrawer(): Drawer | null {
   if (shared && (shared.ok || shared.lost)) return shared;
   if (sharedFailed || typeof OffscreenCanvas === 'undefined') return null;
   try {
-    const d = new Drawer(new OffscreenCanvas(1, 1), () => undefined, () => { for (const c of clients) { c.redraw(); c.onRestored?.(); } });   // (as a chart with its own context does)
+    // (made at the screen's room, in the warm ladder that makes it first: no chart frame remakes its buffers on this screen)
+    const room = roomNow(), surface = new OffscreenCanvas(Math.max(1, room.w), Math.max(1, room.h));
+    const d = new Drawer(surface, () => undefined, () => { for (const c of clients) { c.redraw(); c.onRestored?.(); } });   // (as a chart with its own context does)
     if (!d.ok) { sharedFailed = true; return null; }
     shared = d;
     return d;

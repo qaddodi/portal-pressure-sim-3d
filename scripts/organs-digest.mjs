@@ -33,7 +33,7 @@ export function organsDigest() {
 }
 /** The baked file the page will fetch. */
 export const BAKED_ORGANS_FILE = at('public/anatomy/organs-baked.bin');
-/** The organs' second (coarser) level, a file of its own that the page reads after its first picture (organs/lod-late.ts): it is 0.5 MB of the boot when it rides in the first file. */
+/** The organs' late file, read after the first picture (organs/meshes.ts fetchOrganLod): the level of each two-level organ that the first picture does not draw, and the raw stomach. */
 export const BAKED_ORGANS_LOD_FILE = at('public/anatomy/organs-lod.bin');
 /** Whether the baked file on disk carries this build's digest: the page's own question (src/scene/organs/meshes.ts), asked by the bake before it skips and by the build before it tells the page the digest. */
 export async function bakedOrgansCurrent(digest = organsDigest()) {

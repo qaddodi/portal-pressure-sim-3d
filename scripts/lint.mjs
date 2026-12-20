@@ -114,8 +114,7 @@ if (mine.problem) problems.push(`touched lines: ${mine.problem}`);
 if (mine.skipped) skipped.push('rules on lines you changed');
 const textOf = (p) => files.find((f) => f.path === p)?.text ?? '';
 const touchedFails = touchedHits(hits, mine.touched, textOf, isTouched);
-const wideFails = mine.touched ? wideHits.filter((h) => isTouched(mine.touched, h.path, h.line)) : [];
-for (const h of wideFails) problems.push(`${h.path}:${h.line}: ${h.message} (a line you add or change)`);
+for (const h of wideHits) problems.push(`${h.path}:${h.line}: ${h.message}`);   // (strict: every line, 19 Dec 2026)
 const longAll = longLines(files);
 const longCounts = Object.fromEntries(Object.entries(longAll).filter(([p]) => !legacyFile(p)));
 const longTouched = longLinesTouched(files.filter((f) => !legacyFile(f.path)), mine.touched, isTouched);
@@ -176,4 +175,4 @@ for (const r of over) {
 if (skipped.length) console.log(`lint: PPS_SKIP_GIT=1, so these checks did not run: ${skipped.join(', ')}`);
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 const old = Object.fromEntries([...TOUCHED_RULES].map((r) => [r, hits.filter((h) => h.rule === r).length]));
-console.log(`lint: ok (${files.length} files; old hits tolerated until their line is touched: ${Object.entries(old).map(([k, v]) => `${k} ${v}`).join(', ')}, wide-has ${wideHits.length - wideFails.length}, long-line ${Object.values(longCounts).reduce((a, b) => a + b, 0)} in ${Object.keys(longCounts).length} files)`);
+console.log(`lint: ok (${files.length} files; old hits tolerated until their line is touched: ${Object.entries(old).map(([k, v]) => `${k} ${v}`).join(', ')}, long-line ${Object.values(longCounts).reduce((a, b) => a + b, 0)} in ${Object.keys(longCounts).length} files)`);

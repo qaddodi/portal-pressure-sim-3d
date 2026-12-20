@@ -419,8 +419,9 @@ export function UMenu() {
   const beside = pv.shown && pvLast.current ? (
     <Beside hover={pvLast.current} on={!!hovered} panel={ref.current} make={pvFor} onEnter={() => clock.cancel(hideT.current)} onLeave={() => { hideT.current = clock.after(() => setHover(null), PREVIEW_HIDE_MS); }} />
   ) : null;
+  const menuClasses = [words && here > 0 && 'filtered', empty.show && 'um-none'].filter(Boolean).join(' ') || undefined;
   return (
-    <Menu id="menu" ctl={ctl} skin="umenu" width="l" label="Menu" title="Menu" closeLabel="Close the menu" field={field} extraCls={words && here > 0 ? 'filtered' : undefined}
+    <Menu id="menu" ctl={ctl} skin="umenu" width="l" label="Menu" title="Menu" closeLabel="Close the menu" field={field} extraCls={menuClasses}
       data={{ 'data-tab': tab }} onKeyDown={onKeyDown} beside={beside}>
       <div className="um-tabs" role="tablist" aria-label="Menu">
         {TABS.map((t) => (

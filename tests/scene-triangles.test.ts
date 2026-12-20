@@ -14,7 +14,8 @@ const bb = gunzipSync(readFileSync(new URL('../public/anatomy/organs-baked.bin',
 const baked = decodeOrgans(bb.buffer.slice(bb.byteOffset, bb.byteOffset + bb.byteLength) as ArrayBuffer)!;
 // (the second levels are a file of their own, read after the first picture: the page's layers take them on arrival, organs/meshes.ts onOrganLod; here they are in before the scene is made)
 const lb = gunzipSync(readFileSync(new URL('../public/anatomy/organs-lod.bin', import.meta.url)));
-Object.assign(baked.lod, decodeOrgans(lb.buffer.slice(lb.byteOffset, lb.byteOffset + lb.byteLength) as ArrayBuffer)!.lod);
+const lateFile = decodeOrgans(lb.buffer.slice(lb.byteOffset, lb.byteOffset + lb.byteLength) as ArrayBuffer)!;
+Object.assign(baked.lod, lateFile.lod); Object.assign(baked.fine, lateFile.fine);
 const { CelScene } = await import('../src/scene/scene.ts');
 const B = budgets(import.meta.url);
 const CSS_W = 440, CSS_H = 894, DPR = 1.5;   // an iPhone's Anatomy
@@ -58,18 +59,15 @@ test('triangles sent per pass at the phone fit stay under their ceilings', async
   assert.ok(got.backMask!.sent <= B.BACK_MASK_SENT_MAX!, `back mask sent ${got.backMask!.sent} > ${B.BACK_MASK_SENT_MAX}`);
 });
 
-test('the detail governor\'s coarse notch draws every organ with two levels coarse, the gut as one, and sends fewer triangles', async () => {
-  const { DETAIL_CUTS } = await import('../src/scene/detail-cuts.ts');
+test('every organ with two levels is coarse at the phone\'s fit (the gut too since his yes, 19 Dec), and fine drawn three times as tall', async () => {
   const { sc, cam } = await scene(1);
   const lay = sc.disease.organs, at = (): Record<string, number> => lay.detail as Record<string, number>;
-  for (const id of ['duodenum', 'bowel', 'colon']) assert.equal(at()[id], 0, `${id} at the fit keeps its fine level until the coarse gut is approved`);
-  const rest = countLayer(sc.scene, cam, PASSES.organs).sent, mapRest = countLayer(sc.scene, cam, PASSES.organMap).sent;
-  DETAIL_CUTS.coarse = true;
+  for (const [id, lv] of Object.entries(at())) assert.equal(lv, 1, `${id} at the phone's fit is coarse by its size`);
+  const coarse = countLayer(sc.scene, cam, PASSES.organs).sent;
   try {
-    lay.setDetail(cam, CSS_H * DPR);
-    for (const [id, lv] of Object.entries(at())) assert.equal(lv, 1, `${id} under the notch is coarse`);
-    const cut = countLayer(sc.scene, cam, PASSES.organs).sent, mapCut = countLayer(sc.scene, cam, PASSES.organMap).sent;
-    console.log(`# coarse notch: organs pass ${rest} -> ${cut}, organ map ${mapRest} -> ${mapCut}`);
-    assert.ok(cut < rest * 0.85 && mapCut < mapRest * 0.8, `the notch cut the organs pass ${rest} -> ${cut} and the map ${mapRest} -> ${mapCut}`);
-  } finally { DETAIL_CUTS.coarse = false; lay.setDetail(cam, CSS_H * DPR); }
+    lay.setDetail(cam, 3 * CSS_H * DPR);
+    for (const [id, lv] of Object.entries(at())) assert.equal(lv, 0, `${id} drawn large is fine`);
+    const fine = countLayer(sc.scene, cam, PASSES.organs).sent;
+    assert.ok(coarse < fine * 0.85, `the coarse levels send ${coarse} triangles against ${fine}`);
+  } finally { lay.setDetail(cam, CSS_H * DPR); }
 });

@@ -25,20 +25,24 @@ else {
     console.log(ok ? `${name} is for ${digest}` : `${name} is missing or not for ${digest}`);
     process.exit(ok ? 0 : 1);
   } else {
-    const { setOrganData, ORGAN_MESHES, LOD_MESHES } = await import('../src/scene/organs/meshes.ts');
+    const { setOrganData, ORGAN_MESHES, LOD_MESHES, LOD_BY_SIZE } = await import('../src/scene/organs/meshes.ts');
     const { caudateGeometry } = await import('../src/scene/organs/caudate.ts');
     const { prepareOrgans, prepareLevelOne } = await import('../src/scene/organs/prepare.ts');
-    const { RAW_IDS, LOD_SUFFIX, encodeOrgans } = await import('../src/scene/organs/baked.ts');
+    const { RAW_IDS, LOD_SUFFIX, FINE_SUFFIX, encodeOrgans } = await import('../src/scene/organs/baked.ts');
     const f = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
     setOrganData(f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength));
     const t = Date.now();
     const made = prepareOrgans({ ...ORGAN_MESHES, caudate: caudateGeometry });   // (the page's own table: layer.ts build())
     // (the second level of the organs that have one, with the first's fields read at its vertices: organs/lod.ts)
     const t1 = Date.now();
-    const level1 = prepareLevelOne(new Map(made), LOD_MESHES).map(([id, g]) => [id + LOD_SUFFIX, g]);
-    // (two files: the first picture needs the level-0 organs only; the second level is read once the page is up, organs/lod-late.ts, and the organs draw at level 0 until it is in)
-    const raw = encodeOrgans(made, digest, RAW_IDS.map((id) => [id, ORGAN_MESHES[id]()])), gz = gzipSync(raw, { level: 9 });
-    const rawLod = encodeOrgans(level1, digest), gzLod = gzipSync(rawLod, { level: 9 });
+    const one = new Map(prepareLevelOne(new Map(made), LOD_MESHES)), first = (id) => LOD_BY_SIZE.includes(id) && one.has(id);
+    // (two files, review 19 Dec A-5: the boot's holds each organ at the level every fit draws it (the coarse one of LOD_BY_SIZE, in the organs' order); the late one, read once
+    // the page is up, holds their fine level, the coarse level of the rest and the raw stomach the scope fits to)
+    const boot = made.map(([id, g]) => (first(id) ? [id + LOD_SUFFIX, one.get(id)] : [id, g]));
+    const late = [...made.filter(([id]) => first(id)).map(([id, g]) => [id + FINE_SUFFIX, g]), ...[...one].filter(([id]) => !first(id)).map(([id, g]) => [id + LOD_SUFFIX, g])];
+    const level1 = [...one];
+    const raw = encodeOrgans(boot, digest), gz = gzipSync(raw, { level: 9 });
+    const rawLod = encodeOrgans(late, digest, RAW_IDS.map((id) => [id, ORGAN_MESHES[id]()])), gzLod = gzipSync(rawLod, { level: 9 });
     console.log(`organs: level 1 of ${level1.length} organs prepared in ${Date.now() - t1} ms`);
     writeFileSync(out, gz);
     writeFileSync(BAKED_ORGANS_LOD_FILE, gzLod);

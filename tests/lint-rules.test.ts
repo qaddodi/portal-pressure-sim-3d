@@ -402,6 +402,17 @@ test('wide-has: a :has() on a whole layer (#app/.app, .sh-root, .deck-ui) fails;
   for (const css of bad) assert.equal(wideHasHits(css).length, 1, css);
   const good = ['.app.thumb.treat-up .vdock { opacity: 0; }', '.app .topbar:has(#viewSeg > .x) .y { top: 0; }', '.app-bar:has(.x) { top: 0; }', '.nb-views:has(> #stainSeg) { top: 0; }', '.nb-stain[data-off] { top: 0; }'];
   for (const css of good) assert.deepEqual(wideHasHits(css), [], css);
+  // (every question the sheets asked at the 19 Dec sweep: a fade in the :has(), or a layer asked through a :not() or a list)
+  for (const css of ['.app.dock-open:has(#dock.side) .vdock { right: 0; }', '.app.dock-open.tests-grad:not(:has(#dock[data-state="peek"])) .vdock { display: none; }',
+    '.deck-ui:is([data-layout="phone"]):has(.pz-cred) ~ .sh-root .stage-credit { opacity: 0; }', '.umenu:has(.um-empty[data-fade="off"]) .um-cols { flex: 1 1 auto; }',
+    '.pz-tile:has(.pzb-was:not([hidden])) .pzt-d { visibility: hidden; }', '#app:not(.thumb) .topbar:has(#viewSeg > [data-view="sinusoid"]:not([hidden])) .lg-scale { width: 64px; }']) assert.equal(wideHasHits(css).length, 1, css);
+  for (const css of ['.sh-root.sh-root[data-case-own] .zoom-pill { translate: 0 0; }', '.dock-body:has(.swipe-peer) .dock-pane.active { animation: none; }', '.pz .pz-data.has-tool > .pz-dh:has(> .pz-hr:not([data-n="0"])) { top: 0; }',
+    '.vdock:has(.readouts.all) { top: 0; }', '.card-head.tabbed[data-tabs="head"] > .card-title { display: none; }']) assert.deepEqual(wideHasHits(css), [], css);
+});
+
+test('wide-has: no stylesheet in src asks a layer or a fade a :has() question (strict, every line)', () => {
+  const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith('.css') ? [`${d}/${e.name}`] : []));
+  for (const f of walk('src')) assert.deepEqual(wideHasHits(readFileSync(f, 'utf8')).map((h) => `${f}:${h.line}`), [], f);
 });
 
 test('text-cloud: a text-shadow on the teaching card\'s words fails; elsewhere, or none, passes (owner ruling Q13, 3 Dec)', () => {

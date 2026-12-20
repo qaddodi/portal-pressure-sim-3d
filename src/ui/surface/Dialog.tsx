@@ -15,6 +15,7 @@ import { CloseX, GrabBar } from './parts.tsx';
 import { keyboardFit, type CancelBy, type DialogId, type DialogSize } from './dialog-fit.ts';
 import { openDialog, focusables } from './dialog-stack.ts';
 import { useSheetSwipe } from '../shell/use-sheet-swipe.ts';
+import { useMark } from '../shell/marks.ts';
 import { clock } from '../../clock/frame.ts';
 import './dialog.css';
 
@@ -42,6 +43,7 @@ export function Dialog({ id, size, open, label, role = 'dialog', onCancel, initi
   const layer = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), opener = useRef<HTMLElement | null>(null);
   const cancel = useRef(onCancel);
   cancel.current = onCancel;
+  useMark(layer, '.sh-root', 'dialog-up', open);   // (shell.css: the zoom pill fades while one is up; a mark, not :has() on the root layer)
   // on the stack while open: Esc, a press outside and Tab are the shell's (dialog-stack.ts)
   useLayoutEffect(() => (open ? openDialog({ id, box: () => box.current, cancel: (by) => cancel.current(by) }) : undefined), [open, id]);
   // focus in, in the commit that shows it; back to the opener as it closes, when focus is still in the dialog (or nowhere): a surface that took it meanwhile keeps it

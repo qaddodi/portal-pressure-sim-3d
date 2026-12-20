@@ -7,7 +7,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { UI } from '../strings.generated.ts';
 import { useSettings, FIGURE_DETAIL } from '../../state/settings.ts';
 import { figureDpr } from '../../scene/quality.ts';
-import { DEPTH_ROWS, AUTO_DETAIL_ROW, BUILD_PILL_ROW } from './depth-rows.ts';
+import { DEPTH_ROWS, BUILD_PILL_ROW } from './depth-rows.ts';
 import { needsMotionAsk } from '../../scene/camera/tilt-input.ts';
 import { buildLabel, settingsBuildRow, checkWords, type CheckPhase } from '../shell/build-pill.ts';
 import { checkForUpdateNow } from '../../pwa/update.ts';
@@ -62,11 +62,6 @@ function FigureDetail() {
   );
 }
 
-/** Auto detail (3D only, N1): the figure's own governor (scene/detail-governor.ts) may take detail off when frames run slow. */
-function AutoDetail() {
-  const on = useSettings((s) => s.autoDetail);
-  return <MenuToggle checked={on} icon={AUTO_DETAIL_ROW.icon} label={AUTO_DETAIL_ROW.label} sub={AUTO_DETAIL_ROW.hint} onChange={(v) => useSettings.getState().set('autoDetail', v)} />;
-}
 
 /** Preview pill (3D only, preview builds only): the switch for the orange tab at the top edge. The build itself is the first row of Settings (BuildRow), pill shown or not. */
 function BuildPillRow() {
@@ -228,7 +223,6 @@ function FigureMore() {
     <MenuGroup title="Display">
       <Switch row={settingsRow('Display', 'Blur effect')} />
       <FigureDetail />
-      <AutoDetail />
       <Switch row={settingsRow('Display', 'Sharp while moving')} />
     </MenuGroup>
     <DepthGroup />

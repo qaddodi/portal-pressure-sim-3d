@@ -28,6 +28,7 @@ import { historyName } from '../histories/meta.ts';
 import { startTopbarMotion } from './topbar-motion.ts';
 import { useTalkOn } from '../../state/deck.ts';
 import { fadeAttrs } from '../fade.tsx';
+import { useMark } from './marks.ts';
 import { useUi } from '../ui-store.ts';
 import { STAIN_ID, setStainPick, stainOfFigure, DROPS, DROP_PATH, DROP_GLOSS, type StainPick } from './figure-switch.ts';
 import { stainPillOn } from './room.ts';
@@ -63,6 +64,8 @@ export function ViewPills() {
     window.addEventListener('resize', keep);
     return () => { window.removeEventListener('resize', keep); stopFold(el); };
   }, []);
+  // (app-08-cards.css: the bar steps its legend aside for the Sinusoid's tab; a mark on the bar, never :has() on it)
+  useMark(seg, '.topbar', 'sin-pill', pillViews().includes('sinusoid'));
   return (
     <div className="seg" id="viewSeg" role="group" aria-label="View" data-view-pills ref={seg}>
       {VIEWS.map((v) => {

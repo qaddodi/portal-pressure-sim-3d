@@ -9,10 +9,10 @@ import { MORE_NOW, PRESET_LABEL, PRESET_LINE } from '../src/ui/settings/preset-r
 
 const src = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
-test('three presets, in the order the sheet shows them, each setting all nine switches', () => {
+test('three presets, in the order the sheet shows them, each setting all eight switches', () => {
   assert.deepEqual([...PRESET_IDS], ['cool', 'balanced', 'rich']);
-  assert.equal(PRESET_KEYS.length, 9);
-  assert.deepEqual([...PRESET_KEYS].sort(), ['autoDetail', 'blur', 'figureDetail', 'sharpMoving', ...DEPTH_KEYS].sort());
+  assert.equal(PRESET_KEYS.length, 8);
+  assert.deepEqual([...PRESET_KEYS].sort(), ['blur', 'figureDetail', 'sharpMoving', ...DEPTH_KEYS].sort());
   for (const id of PRESET_IDS) assert.deepEqual(Object.keys(presetValues(id)).sort(), [...PRESET_KEYS].sort(), id);
 });
 
@@ -25,18 +25,18 @@ test('Balanced is what the app starts with, on a Mac and on a phone', () => {
   assert.equal(presetOf(DEFAULTS), 'balanced');
 });
 
-test('Basic is the low-cost end: soft 1x that stays 1x in a gesture, no glass, and every depth effect off; Auto detail stays on', () => {
+test('Basic is the low-cost end: soft 1x that stays 1x in a gesture, no glass, and every depth effect off', () => {
   const c = presetValues('cool');
   assert.equal(FIGURE_DETAIL[c.figureDetail].aim, 'floor');
-  assert.equal(c.blur, false); assert.equal(c.sharpMoving, false); assert.equal(c.autoDetail, true);
+  assert.equal(c.blur, false); assert.equal(c.sharpMoving, false);
   for (const k of DEPTH_KEYS) assert.equal(c[k], false, k);
 });
 
-test('Rich is every effect on at the sharpest detail, held (Auto detail off), on a phone too', () => {
+test('Rich is every effect on at the sharpest detail, on a phone too', () => {
   {
     const r = presetValues('rich');
     assert.equal(FIGURE_DETAIL[r.figureDetail].aim, 'top');
-    assert.equal(r.blur, true); assert.equal(r.autoDetail, false);
+    assert.equal(r.blur, true);
     for (const k of DEPTH_KEYS) assert.equal(r[k], true, k);
   }
 });
@@ -89,12 +89,12 @@ test('the words: a label and a line for each preset and for Custom, plain, and t
   for (const w of Object.values(PRESET_LINE)) assert.doesNotMatch(w, /—|–|→/, 'no dashes or arrows in the words');
 });
 
-test('Settings shows the presets with a More page that keeps every individual switch (Blur, Figure detail, Auto detail, Sharp while moving, the five depth switches)', () => {
+test('Settings shows the presets with a More page that keeps every individual switch (Blur, Figure detail, Sharp while moving, the five depth switches)', () => {
   const sheet = src('../src/ui/settings/SettingsSheet.tsx');
   assert.match(sheet, /<FigurePresets /);
   assert.match(sheet, /function FigureMore\(\)/);
   const more = sheet.slice(sheet.indexOf('function FigureMore()'), sheet.indexOf('export function SettingsSheet'));
-  for (const piece of ['Blur effect', '<FigureDetail />', '<AutoDetail />', 'Sharp while moving', '<DepthGroup />']) assert.ok(more.includes(piece), piece);
+  for (const piece of ['Blur effect', '<FigureDetail />', 'Sharp while moving', '<DepthGroup />']) assert.ok(more.includes(piece), piece);
   assert.equal(DEPTH_ROWS.length, 5);
   assert.doesNotMatch(sheet, /<DepthGroup \/> : null\}\n\s*<\/Fragment>/, 'the depth switches are no longer on the main page');
 });

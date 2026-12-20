@@ -1,7 +1,6 @@
 // ?perf on a device: a small readout of the clock (frame work times, the slowest frames and who asked for them) with Copy.
 // Diagnostic only: it exists when the page address has ?perf, writes its own text twice a second, and is not part of any card.
 import { clock } from '../../clock/frame.ts';
-import { DETAIL_CUTS, cutsWords } from '../../scene/detail-cuts.ts';
 import { perfReport, perfStrip } from './report.ts';
 import { useSettings } from '../../state/settings.ts';
 import { resolveLook } from '../../looks/looks.ts';
@@ -18,6 +17,7 @@ import { createLedger } from '../../clock/ledger.ts';
 import { gpuMeterStats, resetGpuMeter, startGpuMeter } from '../../clock/gpu-meter.ts';
 import { calibrationLine, calibrationMs, startCalibration } from '../../clock/calibrate.ts';
 import { stamps } from '../../boot/timeline.ts';
+import { benchText, runBench } from './bench.ts';
 
 // The text ?perf and Settings > Diagnostics > Show frame breakdown both show and Copy: one source, so the two never differ.
 // what the figure is drawn with now: the canvas's pixel ratio against the screen's, and what takes the edges (post-aa.ts describe)
@@ -26,8 +26,8 @@ import { stamps } from '../../boot/timeline.ts';
 const glassWord = (): string => (document.documentElement.hasAttribute('data-noglass') ? 'glass: blur off' : 'glass: blur on');
 const figureLine = (): string => {
   const d = cel.post.describe(), w = innerWidth || 1;
-  if (!d.width) return `figure: no pass target yet · edges: ${d.aa} · ${glassWord()} · ${cutsWords(DETAIL_CUTS)}`;
-  return `figure: ${d.width}×${d.height} canvas = ${(d.width / w).toFixed(2)}x on a ${devicePixelRatio}x screen · edges: ${d.aa} · ${glassWord()} · ${cutsWords(DETAIL_CUTS)}`;
+  if (!d.width) return `figure: no pass target yet · edges: ${d.aa} · ${glassWord()}`;
+  return `figure: ${d.width}×${d.height} canvas = ${(d.width / w).toFixed(2)}x on a ${devicePixelRatio}x screen · edges: ${d.aa} · ${glassWord()}`;
 };
 export const perfText = (): string => perfReport(clock.stats(), {
   ua: navigator.userAgent,
@@ -49,7 +49,7 @@ export const perfText = (): string => perfReport(clock.stats(), {
   ledger: clock.ledger ? { counted: clock.ledger.counted, overOwn: clock.ledger.overOwn, rows: clock.ledger.rows() } : null,
   chip: gpuMeterStats(),
   calibration: metering ? calibrationLine(calibrationMs()) : undefined,
-});
+}) + benchText();
 
 // The meter (spike plan, 10 Dec, section E): every frame after the lift held to the frame budget, the chip's time by a fence, what a frame made on the chip, and the calibration number.
 // Started by ?perf and by Settings > Diagnostics, never otherwise: until then the clock hands no frame to a ledger and the context is not wrapped.
@@ -87,6 +87,8 @@ export function mountPerf(): void {
   const text = perfText;
   mk('Copy', () => { void navigator.clipboard?.writeText(text()).catch(() => undefined); });
   mk('Reset', resetPerf);
+  // (Bench: the figure timed with the blur, the post pass and the pixel ratio each taken off, bench.ts)
+  mk('Bench', () => { runBench(perfText, resetPerf, () => tick()); });
   mk('Detail', () => { open = !open; pre.style.display = open ? 'block' : 'none'; tick(); });
   mk('Hide', () => { box.style.display = 'none'; hidden = true; });
   box.append(pill, strip, pre, row);

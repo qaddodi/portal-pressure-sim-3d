@@ -265,3 +265,11 @@ test('the split counts no gap the clock did not choose: not across a switch of k
   assert.equal(sp.moving.gaps, 1); assert.equal(sp.moving.fps, null, 'under 4 gaps gives no rate');
   assert.equal(splitFrames(w, g, k, 0, 0).idle.n, 0);
 });
+
+test('the Bench reads each step\'s moving rate, gap and chip median from the text ?perf pastes', async () => {
+  const { readStep } = await import('../src/ui/perf/bench.ts');
+  const t = 'moving frames (a hold or a change asked, the display\'s rate): 235 frames, work median 6.0 ms, p95 13.0 ms, worst 23.0 ms · 22.2 fps (frame to frame median 45.0 ms, p95 77.0 ms over 232 gaps)\n'
+    + 'the chip, timed by a fence after each drawn frame (read every 2 ms): 74 frames, median 35.0 ms, p95 57.0, worst 85.0; 0 never signalled';
+  assert.equal(readStep(t), '22.2 fps, gap 45.0 ms, chip 35.0 ms');
+  assert.equal(readStep(''), 'no moving frames, chip not read');
+});

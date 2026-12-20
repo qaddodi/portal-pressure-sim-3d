@@ -117,7 +117,7 @@ test('the pieces are wired: boot decides on a software renderer, Stage times the
   assert.match(src('../src/main.tsx'), /bootLite\(\{ capture: capturing, software: !capturing && softwareRenderer\(\), liteBy: useSettings\.getState\(\)\.liteBy \}\);\n\s*if \(liteNow === 'lite'\) useSettings\.getState\(\)\.setLite\(true, 'device'\)/);
   const stage = src('../src/scene/Stage.tsx');
   assert.match(stage, /new FrameProbe\(\)/); assert.match(stage, /clock\.setFrameFloor\(was \? LITE_FRAME_MS : 0\)/);
-  assert.match(stage, /st\.lite, stagePixels\(\), cuts\.ratioDrop\)/, 'the pixel ratio follows lite');
+  assert.match(stage, /st\.lite, stagePixels\(\)\)/, 'the pixel ratio follows lite');
   const sheet = src('../src/ui/settings/SettingsSheet.tsx');
   assert.doesNotMatch(sheet, /Lite|setLite/);
 });

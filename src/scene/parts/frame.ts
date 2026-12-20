@@ -83,8 +83,9 @@ export const framePart = scenePart<CelScene>()({
         const streamsMoving = this.blood.streams.step(now, this.flowRate.value);
         const chainMoving = this.blood.chain.step(now, this.blood.streams, (id) => this.flow.carriesHeads(id), this.circuit.t);
         const flowMoving = this.flow.step(dt);
-        // (the marks going round at a steady rate are ambient; a Pause or Play easing the rate, the chevrons easing, are changes the eye follows: full rate)
-        if (streamsMoving && !flowMoving && !chainMoving && !this.flowRate.easing) c.ambient.add('flow');
+        // (the marks going round at a steady rate, and the chain easing after a speed alone, are ambient; a Pause or Play easing the rate, the chevrons easing, a link made or broken: full rate)
+        const chainChange = chainMoving && this.blood.chain.reshaping;
+        if ((streamsMoving || chainMoving) && !flowMoving && !chainChange && !this.flowRate.easing) c.ambient.add('flow');
         // (the body's marks go round on their own clock, but a body that is not drawn (the Lobule or the Sinusoid at rest) has nobody watching them: they ask for no frame)
         return this.body.visible && anyMoving(flowMoving, streamsMoving, chainMoving);
       } },

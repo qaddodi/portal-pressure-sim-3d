@@ -127,15 +127,15 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
 @media (max-width: 380px) { .topbar #viewSeg button { padding: 6px 3px; } }
 /* Phone: one view-switcher size in every view (with or without the Sinusoid tab), so the row never changes size. */
 @media (max-width: 720px) { .topbar #viewSeg button { font-size: var(--t-cap); letter-spacing: var(--ls-tight); }
-  .topbar #viewSeg:has(> [data-view="sinusoid"]:not([hidden])) > button:where([data-view]) { padding-left: 3px; padding-right: 3px; }
-  #app:not(.thumb) .topbar:has(#viewSeg > [data-view="sinusoid"]:not([hidden])) .lg-scale { width: 64px; }
-  #app:not(.thumb) .topbar:has(#viewSeg > [data-view="sinusoid"]:not([hidden])) .lg-num { font-size: var(--t-cap); } }
+  .topbar[data-sin-pill][data-sin-pill][data-sin-pill] #viewSeg > button:where([data-view]) { padding-left: 3px; padding-right: 3px; }
+  #app#app:not(.thumb) .topbar[data-sin-pill][data-sin-pill][data-sin-pill] .lg-scale { width: 64px; }
+  #app#app:not(.thumb) .topbar[data-sin-pill][data-sin-pill][data-sin-pill] .lg-num { font-size: var(--t-cap); } }
 /* Lobule on a narrow phone: four views leave the lens about 55-80 px, too little for its title, numbers and scale (the numbers
    landed on each other). It keeps just the colour scale, sized to the room that is left, with the chevron; the numbers are in the menu. */
 @media (max-width: 479px) {
-  #app:not(.sin-focus):not(.thumb) .topbar:has(#viewSeg > [data-view="sinusoid"]:not([hidden])) :is(.lg-cap, .lg-num) { display: none; }
-  #app:not(.sin-focus):not(.thumb) .topbar:has(#viewSeg > [data-view="sinusoid"]:not([hidden])) .lg-scale { width: clamp(12px, calc(100vw - 341px), 56px); height: 16px; }
-  #app:not(.sin-focus):not(.thumb) .topbar:has(#viewSeg > [data-view="sinusoid"]:not([hidden])) .legend { gap: 0; }
+  #app#app:not(.sin-focus):not(.thumb) .topbar[data-sin-pill][data-sin-pill][data-sin-pill] :is(.lg-cap, .lg-num) { display: none; }
+  #app#app:not(.sin-focus):not(.thumb) .topbar[data-sin-pill][data-sin-pill][data-sin-pill] .lg-scale { width: clamp(12px, calc(100vw - 341px), 56px); height: 16px; }
+  #app#app:not(.sin-focus):not(.thumb) .topbar[data-sin-pill][data-sin-pill][data-sin-pill] .legend { gap: 0; }
 }
 
 .chip-btn[hidden] { display: none; }

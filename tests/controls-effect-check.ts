@@ -57,14 +57,16 @@ function flowsMoved(a: Fp | undefined, b: Fp | undefined): boolean {
   return false;
 }
 
+/** What decides a deck's verdict: this file's imports, stopping at the figure (src/scene) and React components; the lens list, the one value read from the scene, is in the salt. tests/bake-sig.test.ts holds the boundary. */
+export const MEMO_ENTRIES = ['tests/controls-effect-check.ts'], MEMO_SKIP = ['scene', 'components'];
 export interface Seen { where: string; what: string }
 
 /** Check every control of every slide of these decks; returns what each control was seen to do (for a report). */
 export async function checkDecks(ids: readonly string[]): Promise<Seen[]> {
   const seen: Seen[] = [], fails: string[] = [], pendingHit = new Set<string>();
   for (const id of ids) {
-    // (the engine plays each deck's presses the same every time, so the verdict is kept on disk per deck, keyed on every file this imports and the deck's words: tests/disk-memo.ts, PPS_NO_MEMO=1 runs it live)
-    const one = await memoAsync(`controls-effect-${id}`, ['tests/controls-effect-check.ts'], () => checkDeck(id), fnv(JSON.stringify((await loadSource(id)).slides)));
+    // (the engine plays each deck's presses the same every time, so the verdict is kept on disk per deck, keyed on the files this imports up to the figure and the deck's words: tests/disk-memo.ts, PPS_NO_MEMO=1 runs it live)
+    const one = await memoAsync(`controls-effect-${id}`, MEMO_ENTRIES, () => checkDeck(id), fnv(JSON.stringify([(await loadSource(id)).slides, LENS_IDS])), MEMO_SKIP);
     seen.push(...one.seen); fails.push(...one.fails); for (const k of one.pendingHit) pendingHit.add(k);
   }
   for (const k of Object.keys(PENDING)) if (pendingHit.has(k)) fails.push(`${k}: now shows a change; take it off PENDING`);
