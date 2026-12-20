@@ -12,7 +12,9 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }).trim();
 const env = process.env;
 const repo = env.GITHUB_REPOSITORY ?? '', token = env.GITHUB_TOKEN ?? '', head = git('rev-parse', 'HEAD');
-const api = async (path, init = {}) => fetch(`https://api.github.com/repos/${repo}/${path}`, { ...init, headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'user-agent': 'ci-gate', ...init.headers } });
+const send = async (path, init = {}) => fetch(`https://api.github.com/repos/${repo}/${path}`, { ...init, headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'user-agent': 'ci-gate', ...init.headers } });
+// (a socket kept idle through the 5-minute run is dead by the time the result is posted: EPIPE on 20 Dec, so a failed request is made again on a fresh one)
+const api = async (path, init = {}) => { for (let i = 1; ; i++) { try { return await send(path, init); } catch (e) { if (i >= 4) throw e; await new Promise((r) => setTimeout(r, 2000 * i)); } } };
 const statusOf = async (sha) => { const r = await api(`commits/${sha}/statuses?per_page=100`); return r.ok ? ((await r.json()).find((s) => s.context === CONTEXT) ?? null) : null; };
 const out = (text) => { console.log(text); if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `${text}\n`); };
 

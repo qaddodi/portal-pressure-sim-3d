@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
 const DOCS = ['AGENTS.md', 'docs/interfaces.md'];
@@ -18,7 +19,10 @@ const spans = (text: string): string[] => [...text.replace(/```[\s\S]*?```/g, ''
 /** A branch (`claude/…`), a remote branch (`origin/main`), a repository (`qaddodi/…`) or a URL path (`/guides/`) is not a file of this repo. */
 const elsewhere = (s: string) => /^(claude|codex|qaddodi|dist|origin)\//.test(s) || s.startsWith('/') || s.startsWith('.');   // (a build's output, a file extension)
 const isPath = (s: string) => !elsewhere(s) && /^[\w./@*-]+$/.test(s) && (s.includes('/') || /\.(ts|tsx|md|mjs|js|json|css|pdf|html|yml)$/.test(s)) && !/^(https?:|\/\/)/.test(s) && !/^[.\d]+$/.test(s);
+// A gitignored path is a generated output (public/baked, the bakes): a fresh clone has none until a bake, so naming one is no stale reference.
+const ignored = (p: string): boolean => { try { execFileSync('git', ['check-ignore', '-q', p], { stdio: 'ignore' }); return true; } catch { return false; } };
 const pathExists = (s: string): boolean => {
+  if (ignored(s.replace(/^\.\.?\//, ''))) return true;
   if (!s.includes('/') && !s.includes('*')) return names.has(s) || existsSync(s);
   const p = s.replace(/^\.\.?\//, '').replace(/\/$/, '');
   const stem = p.includes('*') ? p.slice(0, p.indexOf('*')).replace(/\/[^/]*$/, '') : p;
