@@ -27,3 +27,11 @@ test('main\'s build can read the gate status, and a finished bake runs the gate 
   const merge = (obj(obj(bake.jobs).merge).steps as Yaml[]).map(obj);
   assert.ok(merge.some((s) => String(s.run ?? '').includes('workflows/gate.yml/dispatches')), 'the merge job starts the gate');
 });
+
+test('the gate restores the bake caches from the very paths the deploy and the bake save them under (a cache is found by its path), so a finished bake is seen and a run is not PARTIAL for ever', () => {
+  const caches = (name: string) => (obj(obj(wf(name).jobs)[name === 'gate.yml' ? 'gate' : 'deploy']).steps as Yaml[]).map(obj)
+    .filter((s) => String(s.uses).startsWith('actions/cache/restore@')).map((s) => [String(obj(s.with).key).split('-')[0], String(obj(s.with).path)] as const);
+  const first = (l: (readonly [string, string])[]) => new Map(l.filter(([k], i) => l.findIndex(([j]) => j === k) === i));
+  const gate = first(caches('gate.yml')), deploy = first(caches('pages.yml'));
+  for (const kind of ['enginebakes', 'bakes', 'modules']) assert.equal(gate.get(kind), deploy.get(kind), `${kind}: the gate and the deploy name one path`);
+});
