@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseWords, cutoffText, plainText, valueText, bpText, type Piece } from '../src/decks/rw/numbers.ts';
-import { TARGETS_2D } from '../src/decks/rw/kit/plate.ts';
+import { TARGETS_BASE } from '../src/decks/rw/kit/plate.ts';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
 import { RW_IDS, DECKS, built } from './decks-rw-helpers.ts';
 
@@ -34,7 +34,7 @@ for (const id of RW_IDS) {
       for (const p of parseWords(t) as Piece[]) {
         if (p.t === 'value') { assert.ok(TILE[p.key], `${where}: {${p.key}} is no tile`); if (p.at) assert.ok(ids.has(p.at), `${where}: {${p.key}@${p.at}} names no slide of the deck`); }
         else if (p.t === 'literal') assert.ok(!/^[a-z]\w*$/i.test(p.text) || /\s/.test(p.text), `${where}: {${p.text}} looks like a reading that is not one (a typo?)`);
-        else if (p.t === 'term') assert.ok(TARGETS_2D[p.term], `${where}: [${p.label}](${p.term}) points at no term`);
+        else if (p.t === 'term') assert.ok(TARGETS_BASE[p.term], `${where}: [${p.label}](${p.term}) points at no term`);
       }
     };
     for (const s of DECKS[id]!.slides) for (const t of texts(s)) check(t, `${id}/${s.id}`);

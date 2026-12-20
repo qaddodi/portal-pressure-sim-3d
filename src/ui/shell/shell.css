@@ -5,7 +5,7 @@
 
 .sh-root { position: fixed; inset: 0; z-index: var(--z-chrome, 20); pointer-events: none; font-family: var(--ui); color: var(--text);
   --sh-pad-top: calc(var(--safe-t, 0px) + var(--m-top-pad)); --sh-pad-x: var(--m-side-pad);
-  /* a top sheet ends over the dock and the view pill (2D's --bot-occ, published on the page), never under them: Compare and the Guide ran down to y 760 on a laptop, under the dock and the zoom pill */
+  /* a top sheet ends over the dock and the view pill (--bot-occ, published on the page), never under them: Compare and the Guide ran down to y 760 on a laptop, under the dock and the zoom pill */
   /* the right column's one standard width (surface/panel-place.ts stdWidth: 420 px, 38 % of a narrow screen, never under 290; owner, 27 Nov, section 6 question 3): Treat, History,
      Compare and Why read it; Tests keeps its own wider rule (tests/place.ts) */
   --panel-std: clamp(290px, 38vw, 420px); }
@@ -18,7 +18,7 @@
   --fs-zoom-r: max(0px, calc(var(--panel-reach, 0px) + 8px - var(--gap, 12px)));
 }
 .sh-root.sh-root[data-dialog-up] .zoom-pill { opacity: 0; pointer-events: none; }
-/* (a phone held sideways still draws Treat as 2D's sheet across the foot, app-07-floating.css under this same query: no room beside it, the pill fades while it is up) */
+/* (a phone held sideways still draws Treat as the original's sheet across the foot, app-07-floating.css under this same query: no room beside it, the pill fades while it is up) */
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .sh-root:not([data-bottom="true"]) .app.treat-up .zoom-pill { opacity: 0; pointer-events: none; }
 .sh-root [hidden] { display: none !important; }
 :where(.sh-root button) { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -41,7 +41,7 @@
 /* (a phone sheet: the one sheet pair, menu-motion.css --sheet-in / --sheet-out) */
 .sh-root[data-bottom="true"] .sh-sheet { transition: opacity var(--sheet-out) var(--sheet-out-ease), transform var(--sheet-out) var(--sheet-out-ease), visibility 0s linear var(--sheet-out), translate var(--sheet-out) var(--sheet-out-ease); }
 .sh-root[data-bottom="true"] .sh-sheet[data-open="true"] { transition: opacity var(--sheet-in) var(--sheet-ease), transform var(--sheet-in) var(--sheet-ease), visibility 0s, translate var(--sheet-in) var(--sheet-ease); }
-.sh-root[data-bottom="true"][data-mode="free"] .sh-sheet { left: var(--sh-col-l, calc(var(--safe-l, 0px) + var(--edge-phone))) !important; right: var(--sh-col-r, calc(var(--safe-r, 0px) + var(--edge-phone))) !important; margin-left: 0 !important; width: auto !important; top: auto !important; bottom: calc(var(--safe-b, 0px) + var(--m-phone-inset) + var(--m-phone-timeline-h) + var(--m-phone-tabs-pad-top) + var(--m-phone-tab-h) + var(--m-phone-tabs-pad-bottom) + var(--m-phone-inset)); border-radius: var(--r-card); max-height: 78%; transform: translateY(var(--sheet-rise, 24px)); }   /* (a phone's sheet is inset 6 px and rounded all round, like every sheet in 2D's thumb layout: app-10-thumb-dock.css) */
+.sh-root[data-bottom="true"][data-mode="free"] .sh-sheet { left: var(--sh-col-l, calc(var(--safe-l, 0px) + var(--edge-phone))) !important; right: var(--sh-col-r, calc(var(--safe-r, 0px) + var(--edge-phone))) !important; margin-left: 0 !important; width: auto !important; top: auto !important; bottom: calc(var(--safe-b, 0px) + var(--m-phone-inset) + var(--m-phone-timeline-h) + var(--m-phone-tabs-pad-top) + var(--m-phone-tab-h) + var(--m-phone-tabs-pad-bottom) + var(--m-phone-inset)); border-radius: var(--r-card); max-height: 78%; transform: translateY(var(--sheet-rise, 24px)); }   /* (a phone's sheet is inset 6 px and rounded all round, like every sheet in the thumb layout: app-10-thumb-dock.css; lint-ok long-line: one rule) */
 .sh-root[data-bottom="true"][data-mode="free"] .sh-sheet[data-open="true"] { transform: none; }
 /* an upright iPad: the one 70 % column every sheet stands in (tokens.css --col-inset; Treat, the action card, the stop card, the case bar and Tests already did; 4 Dec 2026 bug hunt S5) */
 .sh-root[data-bottom="true"][data-mode="free"][data-device="tablet-portrait"] .sh-sheet { --sh-col-l: var(--col-inset); --sh-col-r: var(--col-inset); }
@@ -130,11 +130,11 @@
 .sh-diag-box[data-on="true"] { opacity: 1; visibility: visible; transition-delay: 0s; pointer-events: auto; }
 
 
-/* ════════ the 2D app's chrome, from its stylesheets (every number is in metrics.ts with the rule it comes from) ════════ */
-/* (these two element resets weigh nothing, `:where` over the whole selector: `.sh-root button` weighed more than the 2D one-class rules, so it won every tie and stripped `.tb-act` of its padding 0 11px, border, background and its 600 14px font) */
-:where(.sh-root button:not(#app button)) { border: 0; background: transparent; padding: 0; }   /* (inside #app the buttons are 2D's: it resets none of these, its own rules set what they need and the rest is the browser's: .sheet-grab is padding 1px 6px, a 2px border, cursor default) */
+/* ════════ the original chrome, from its stylesheets (every number is in metrics.ts with the rule it comes from) ════════ */
+/* (these two resets weigh nothing (`:where`): `.sh-root button` weighed more than one-class rules, so it won every tie and stripped `.tb-act` of its padding, border, background and font) */
+:where(.sh-root button:not(#app button)) { border: 0; background: transparent; padding: 0; }   /* (in #app the lifted buttons reset none: .sheet-grab is padding 1px 6px, 2px border, cursor default) */
 .sh-root :where(.sh-ic) { flex: none; }
-/* The always-on chrome (top bar, view pill, dock, zoom group, credit, frame rate) is the 2D app's own markup and stylesheets (src/ui/styles); chrome-3d.css only lays them over the canvas. */
+/* The always-on chrome (top bar, view pill, dock, zoom group, credit, frame rate) is the original's own markup and stylesheets (src/ui/styles); chrome-3d.css only lays them over the canvas. */
 
 /* The credit hides while a message stands at the foot (Credit.tsx marks itself `data-note` while the toast shows; the rule weighs what `html.thumb-ui:has(.sh-toast[data-on])` did, and no `:has()` looks down from the page's root, 13 Dec 2026): its frost is in the figure's canvas, so the credit read through the note. The note this shell shows (phone play-test, 20 Nov: the credit under the hint). */
 html.thumb-ui .app .stage-credit[data-note] { opacity: 0; pointer-events: none; }   /* (it fades on the credit’s own opacity ease, chrome-3d.css) */
@@ -144,11 +144,11 @@ html.thumb-ui .app .stage-credit[data-note] { opacity: 0; pointer-events: none; 
 .sh-crash, .sh-lazyfail { animation: sh-fade-in var(--d-small) var(--ease-arrive) both; }
 .sh-crash-figure { z-index: var(--z-stage, 1); }
 .sh-lazyfail { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 16px; color: var(--text-2); font: var(--t-body) / 1.4 var(--ui); }
-/* The one wait cue (wait-cue.ts, splash plan A7): 2D's spinner and words in a quiet pill over the figure, which stays faintly visible under it. */
+/* The one wait cue (wait-cue.ts, splash plan A7): the original spinner and words in a quiet pill over the figure, which stays faintly visible under it. */
 .sh-waitcue { position: fixed; left: 50%; top: 50%; translate: -50% -50%; width: max-content; max-width: min(calc(100vw - 32px), 420px); box-sizing: border-box; z-index: var(--z-chrome, 20); display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 10px 16px; border-radius: var(--r-card); background: var(--glass-tint); box-shadow: var(--glass-shadow); border: 1px solid var(--edge); color: var(--text-2); font: 500 var(--t-body) / 1.2 var(--ui); opacity: 0; pointer-events: none; transition: opacity var(--d-small) var(--ease-arrive); }
 .sh-waitcue.in-host { position: absolute; }
 .sh-waitcue.on { opacity: 1; }
-/* (own pace: the spinner's turn, 2D's 1.1 s) */
+/* (own pace: the spinner's turn, the original 1.1 s) */
 .sh-waitcue i { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--text) 12%, transparent); border-top-color: color-mix(in srgb, var(--text) 52%, transparent); animation: pz-spin 1.1s linear infinite; }
 /* A lazy part's place while its code comes (LazyBoundary): a quiet frame at the pane's height, so the pane does not open empty and then pop; the part itself fades in when it lands (the fade is run by LazyBoundary's Arrive). */
 .sh-lazyhold { position: relative; border-radius: var(--r-inner); background: color-mix(in srgb, var(--text) 3%, transparent); border: 1px solid color-mix(in srgb, var(--text) 8%, transparent); animation: sh-fade-in var(--d-small) var(--ease-arrive) both; }
@@ -184,7 +184,7 @@ html.thumb-ui .app .stage-credit[data-note] { opacity: 0; pointer-events: none; 
 .ns-drop { position: relative; }
 .ns-wait { position: absolute; inset: -3px; opacity: 0; pointer-events: none; transition: opacity var(--d-small) var(--ease); }
 .ns-wait i { display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--text) 12%, transparent);
-  border-top-color: color-mix(in srgb, var(--text) 52%, transparent); animation: pz-spin 1.1s linear infinite; animation-play-state: paused; } /* (own pace: the spinner's turn, 2D's 1.1 s) */
+  border-top-color: color-mix(in srgb, var(--text) 52%, transparent); animation: pz-spin 1.1s linear infinite; animation-play-state: paused; } /* (own pace: the spinner's turn, the original 1.1 s) */
 #stainSeg button[data-wait] .ns-wait { opacity: 1; transition-delay: .15s; }
 #stainSeg button[data-wait] .ns-wait i { animation-play-state: running; }
 /* A phone: the full pill is 381 px, which the screen's less 16 px holds from 397. From 420 down the tile and the paddings tighten, from 360 to 419 again (334 px: the view pill is 340, so it fits

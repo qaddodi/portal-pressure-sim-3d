@@ -1,5 +1,5 @@
 // B5 on the Treat card: the eleven procedure tiles reach the figure (claims derived from the card's own table), the tamponade tube has its marker bands and its traction arrow (stage-balloon.js),
-// and the Paracentesis tile opens the Ascites instrument as 2D's select() does.
+// and the Paracentesis tile opens the Ascites instrument as the original's select() does.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -20,14 +20,14 @@ test('the tamponade tube has two platinum marker bands at the esophageal balloon
   assert.equal(t.state.gas, 1);
   assert.ok(t.marks[0].group.visible && t.marks[1].group.visible, 'both bands on a tube that is in');
   assert.ok(t.pull > 0.99 && t.pullLine.group.visible && t.pullHead.group.visible, 'the tube is drawn up: the arrow shows');
-  // the bands are short rings (a unit of the 2D figure's length) on the tube, so they are inside its box
+  // the bands are short rings (a unit of the figure's length) on the tube, so they are inside its box
   t.tube.toonMesh.geometry.computeBoundingBox();
   const box = t.tube.toonMesh.geometry.boundingBox!.clone().expandByScalar(0.01);
   for (const m of t.marks) {
     const pos = m.toonMesh.geometry.getAttribute('position');
     for (let i = 0; i < pos.count; i++) { assert.ok(Number.isFinite(pos.getX(i) + pos.getY(i) + pos.getZ(i))); assert.ok(box.containsPoint({ x: pos.getX(i), y: pos.getY(i), z: pos.getZ(i) } as never), 'a band is on the tube'); }
   }
-  // the arrow is the 2D one: up the esophagus's side from 152 to 124
+  // the arrow is the original one: up the esophagus's side from 152 to 124
   const a = pullArrow() as { line: number[][]; head: number[][] };
   assert.equal(a.line[0]![1], PULL.from); assert.equal(a.head[0]![1], PULL.to);
   // let down: no pull, no arrow; out: nothing of the tube

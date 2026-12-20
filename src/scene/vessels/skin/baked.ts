@@ -35,7 +35,7 @@ export function skinsDigest(js: readonly SkinJunction[], tubes: ReadonlyMap<stri
   // tube with no recorded input gives its vertices. Numbers are summed, never rounded and hashed: rounding put Safari's last bits on the other side of a grid line, and every Mac and iPhone
   // meshed its skins live)
   const p = new Printer();
-  // (the approved placement's skins are named as such: a file the 2D figure's anatomy baked under the same name (before the cut-over) never passes for them, whatever its numbers)
+  // (the approved placement's skins are named as such: a file the figure's anatomy baked under the same name (before the cut-over) never passes for them, whatever its numbers)
   p.text(ANATOMY_ID);
   p.walk(js);
   p.group();

@@ -2,7 +2,7 @@
 
 Complaint (Mohammad, 23 Nov): "the anatomy -> lobule zoom is still not zooming into the correct place; especially when I'm zoomed into a different area in anatomy".
 
-Rule now: the dive always lands on the liver's one anchor (`LIVER_2D` in `src/scene/lobule/frames.ts`, between the right portal vein and the IVC, owner 20 Nov), framed in the room, from whatever zoom and pan the hand had. The place is never chosen from the camera. The flight eases from the picture as it stands (rig.startDiveHand / stepDiveHand), nothing jumps on the first frame.
+Rule now: the dive always lands on the liver's one anchor (`LIVER_PLANE` in `src/scene/lobule/frames.ts`, between the right portal vein and the IVC, owner 20 Nov), framed in the room, from whatever zoom and pan the hand had. The place is never chosen from the camera. The flight eases from the picture as it stands (rig.startDiveHand / stepDiveHand), nothing jumps on the first frame.
 
 Rejected: choosing the place from where he looks or the nearest liver point on screen (put the lobule on the liver's rim or on a vein). Test: `tests/dive-always-to-the-liver.test.ts`.
 
@@ -12,10 +12,10 @@ Rejected: choosing the place from where he looks or the nearest liver point on s
 - Case slides: the camera stays where the last slide left it while the case card shows and the patient blends in; the slide's move starts at Next on the card (scene-link.ts; `tests/camera-case-card.test.ts`, which replaced `case-card-camera-waits.test.ts` in db6d1abd).
 
 
-**Anatomy cut-over (25 Nov 2026):** approved on the 2D figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+**Anatomy cut-over (25 Nov 2026):** approved on the old flat figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
 
 ## 25 Nov 2026 ruling (Mohammad)
-- A phone's whole-lobule shot (`lobule`, `lobule:fit`) is the lobule's own bounds wide (1.12 R a side) instead of 2D's 1.05 R: the corners' arteriole and bile-ductule dots and the tract glow were cut at the screen's edge (capture af1c51a0, iPhone Circulation 5 and Ascites 3). The hexagon is about 89 % of the room's width on a phone (was 95 %). Stations are unchanged. Test: `tests/scene-lobule-fit.test.ts`.
+- A phone's whole-lobule shot (`lobule`, `lobule:fit`) is the lobule's own bounds wide (1.12 R a side) instead of the earlier 1.05 R: the corners' arteriole and bile-ductule dots and the tract glow were cut at the screen's edge (capture af1c51a0, iPhone Circulation 5 and Ascites 3). The hexagon is about 89 % of the room's width on a phone (was 95 %). Stations are unchanged. Test: `tests/scene-lobule-fit.test.ts`.
 
 ## 26 Nov 2026: nothing switches in the dive (Mohammad: "zooming from anatomy to lobule ... some flickering happens")
 Stepping the real scene frame by frame (node) found two things that changed in ONE frame, both ways: the organ veil, switched by the view's name (off at the dive's first frame, on at the way out's landing), and the neighbours' ground (the dive frame's backdrop), whole at the frame the dive frame is switched on, so the page behind and around the body turned to the lobules' tone at once (Dark look: grey 26 to 62).
@@ -36,7 +36,7 @@ two), both ways. The hold is set at once from rest (where nothing shows it) and 
 `tests/dive-pass-through.test.ts`.
 
 ## 30 Nov 2026: lobule <-> sinusoid eases harder (Mohammad: "zooming from lobule to sinusoid it seems is a linear motion; it shouldn't be")
-Traced on a Mac: the camera's zoom was already on a log scale, but its ease was the plain cubic (log-progress at each tenth of the 1.8 s: 0.03 0.11 0.22 0.35 0.51 0.65 0.79 0.90 0.98), a top speed of only 1.5 times the average, which reads as an even glide. Now `easeInside` (rig.ts): half cubic, half 2D's quintic; both ends at rest, top speed about 1.7 times the average, crossfade still about 0.5 s. Durations and end framings unchanged. Every other dive already ran the quintic. Tests: `tests/dive-ease.test.ts`, `tests/dive-speeds.test.ts`.
+Traced on a Mac: the camera's zoom was already on a log scale, but its ease was the plain cubic (log-progress at each tenth of the 1.8 s: 0.03 0.11 0.22 0.35 0.51 0.65 0.79 0.90 0.98), a top speed of only 1.5 times the average, which reads as an even glide. Now `easeInside` (rig.ts): half cubic, half quintic; both ends at rest, top speed about 1.7 times the average, crossfade still about 0.5 s. Durations and end framings unchanged. Every other dive already ran the quintic. Tests: `tests/dive-ease.test.ts`, `tests/dive-speeds.test.ts`.
 
 Later 30 Nov (Mohammad: "still feels off ... like slow", then "YES" to the fix): the cause was the time, not the curve. 1.82 s for 4.3 doublings is 2.4 a second (peak 4.1) against Anatomy -> Lobule's 6.6 (peak 12.5). Lobule <-> Sinusoid is now 1.3 s (`DIVE_SINUSOID_MS`): about 3.3 a second, peak about 5.6, the crossfade about 0.35 s. The ease (`easeInside`) is kept.
 

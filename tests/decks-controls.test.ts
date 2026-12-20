@@ -1,4 +1,4 @@
-// The live controls of a slide (compare buttons, response, what-if, scale pill) come from the copied 2D fields, none typed per slide.
+// The live controls of a slide (compare buttons, response, what-if, scale pill) come from the copied original fields, none typed per slide.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { controlsOf, patchOf, valueAt, NSBB_LEVELS } from '../src/decks/controls.ts';
@@ -53,7 +53,7 @@ test('the scale pill lists the slide\'s own scale first, then the others with wh
   assert.deepEqual(l.list, ['anatomy', 'lobule', 'sinusoid']);
 });
 
-test('every deck: the controls of every slide come over, and the counts match the 2D fields', async () => {
+test('every deck: the controls of every slide come over, and the counts match the original fields', async () => {
   let compare = 0, whatIf = 0, scales = 0;
   for (const { id } of UI.decks) {
     const d = (await loadBuiltin(id))!, c = copiedOf(id);

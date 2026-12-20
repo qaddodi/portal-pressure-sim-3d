@@ -1,4 +1,4 @@
-// A stent in a vein the model has no device for (a slide's `stented`: the right hepatic vein, the IVC). The 2D app draws the same mesh over the middle of the vein
+// A stent in a vein the model has no device for (a slide's `stented`: the right hepatic vein, the IVC). The original draws the same mesh over the middle of the vein
 // (stage-venous.js VST_SPAN 0.25 to 0.75): the open cells alone, end to end, no graft, as wide as the vein's lumen, coming in whole on its own clock (1100 ms in, 660 out) and
 // going out the same way. It is the TIPS stent's own wire builder (stent-build.ts) laid on the vein's own course; nothing narrows (the vein is not the shunt).
 import { CatmullRomCurve3, Group, Vector3 } from 'three';

@@ -1,4 +1,4 @@
-// Active variceal bleeding, as the 2D figure draws it (stage.js bleedSpray, blood.js bleedShapes: copied) and then some: a jet leaves the rupture (the esophageal varix, or the
+// Active variceal bleeding, as the figure draws it (stage.js bleedSpray, blood.js bleedShapes: copied) and then some: a jet leaves the rupture (the esophageal varix, or the
 // fundus for a gastric varix), arcs down into the stomach, necks into beads, sheds spray, and lands in the pool with a splash (jet.ts has the shape; it is steady, never a beat:
 // BLEED_STEADY, Mohammad 6 Nov 2026, with a slow flow running down it). It grows out of the tear when a rupture starts and drains off from its tail when the bleed stops (no
 // pop). The 3D stomach is opaque, so the pool is the stomach taking the blood's colour (organs/layer.ts, by poolFill), and the jet is a cel-shaded stream in front of it, with an
@@ -84,7 +84,7 @@ export class BleedLayer {
   /** how far the jet has grown out of the tear (0 to 1), and how far it has drained off from its tail (0 to 1) */
   private grow = new Eased(0, 0.45, 0.003);
   private drain = new Eased(0, 0.7, 0.003);
-  /** where it lands (2D units): eased, so a rising pool never makes it jump */
+  /** where it lands (figure units): eased, so a rising pool never makes it jump */
   private land = new Eased(0, 0.4, 0.05);
   private surf = new Eased(0, 0.4, 0.05);
   /** how steeply it leaves the wall, eased too: the fit may change it with the fill, and the stream must never jump */

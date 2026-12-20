@@ -1,5 +1,5 @@
-// The main menu on the 2D app's own markup and class names (menu.js build / sections / deckRow / patientRow): `.umenu` with `.um-top` (the search field and the close button),
-// `.um-tabs`, `.um-cols` holding the Present, Patients and Histories lists, `.um-empty` and `.um-foot`. Its stylesheet is 2D's (src/ui/styles). Its frame, head, grab bar, close,
+// The main menu on its own markup and class names (menu.js build / sections / deckRow / patientRow): `.umenu` with `.um-top` (the search field and the close button),
+// `.um-tabs`, `.um-cols` holding the Present, Patients and Histories lists, `.um-empty` and `.um-foot`. Its stylesheet is the original (src/ui/styles). Its frame, head, grab bar, close,
 // presence, scrim and placement are the one menu shell's (surface/Menu.tsx): a menu under the menu button that floats, a bottom sheet with a scrim where every surface is a sheet
 // (surface/mode.ts), in the page only while open and leaving by `.out`. This file is its content: the search, the tabs and their swipe, the lists, the keyboard and the previews.
 // A row opens a talk or a patient; the ⓘ opens the preview under it (`.um-inline`), and a mouse that rests on a row shows the same preview beside the panel (`.um-pv`).
@@ -23,7 +23,7 @@ import { glide, type Glide } from './motion.ts';
 import { attachTabSwipe, type TabSwipeApi } from '../surface/tab-swipe.ts';
 import { readMetric } from '../layout-snap.ts';
 import { profileScene, PROF_H } from './profile-frame.ts';
-// @ts-ignore plain JS copied from the 2D app
+// @ts-ignore plain JS copied from the original app
 import { SNAPSHOTS } from './snapshots.js';
 import { I } from '../shell/icons.tsx';
 import { Button, Control } from '../surface/Button.tsx';
@@ -52,11 +52,11 @@ import { Fade, fadeAttrs } from '../fade.tsx';
 import { ACTION_NAMES } from '../shell/action-names.ts';
 import { OWNS_DRAG } from '../surface/gesture.ts';
 const PRESET_SUMMARY: Record<string, string> = Object.fromEntries((PRESETS as { id: string; summary?: string }[]).map((p) => [p.id, p.summary ?? '']));
-const TABS = [...(UI.menus.mainMenu.tabs as readonly { id: MenuTab; label: string }[]), { id: 'histories', label: 'Histories' }] as readonly { id: MenuTab; label: string }[];   // (the 2D menu has two lists; the third is this app's)
+const TABS = [...(UI.menus.mainMenu.tabs as readonly { id: MenuTab; label: string }[]), { id: 'histories', label: 'Histories' }] as readonly { id: MenuTab; label: string }[];   // (the third list)
 const TAB_ICON: Record<MenuTab, string> = { present: 'projector', patients: 'scenario', histories: 'clock' };
 /** menu.js place: under the menu button, 8 px clear, held 12 px in from the window's sides, kept on its side (cut to the room, never flipped over the button). */
 const MENU_AT: PlaceOpts = { margin: 12, flip: false };
-/** The preview beside the panel goes as its floating menu does (surface/motion.ts); the one under a row folds shut over 2D --d-small. */
+/** The preview beside the panel goes as its floating menu does (surface/motion.ts); the one under a row folds shut over original --d-small. */
 const PV_LEAVE_MS = leaveMs('menu', 'float'), INLINE_LEAVE_MS = D_SMALL + LEAVE_SLACK_MS;
 
 interface Row { key: string; find: string; more: string }
@@ -119,7 +119,7 @@ function ScriptPv({ s, close }: { s: Script; close(): void }) {
 }
 
 /** menu.js patientPreview: the group and where it sits, the name, the pressure curve from the splanchnic bed to the right atrium (the GPU's, a Chart) with its caption, the chips (HVPG,
- *  PPG, PV, Hepatofugal; coloured by the standing cut-offs) and the summary. A patient with no settled snapshot (one made from readings) has the words alone, as in 2D. */
+ *  PPG, PV, Hepatofugal; coloured by the standing cut-offs) and the summary. A patient with no settled snapshot (one made from readings) has the words alone, as in the original. */
 function PatientPv({ id, label, group }: { id: string; label: string; group: string }) {
   const s = (SNAPSHOTS as Record<string, Snap | undefined>)[id], nm = hvpgNotMeasurable(s?.fp);
   return (
@@ -179,7 +179,7 @@ function ghostCol(panel: HTMLElement, tab: MenuTab): void {
 }
 
 /**
- * The menu's lists on the one tab swipe (2D menu.js swipeTabs): the list beside the open one is put over the room in view at the touch, while it is hidden, so as the drag reaches for it only
+ * The menu's lists on the one tab swipe (menu.js swipeTabs): the list beside the open one is put over the room in view at the touch, while it is hidden, so as the drag reaches for it only
  * its class changes (.um-peer); the list that lands and the one that leaves change places in one task (the tab, the peer class and the scroll together). Returns the remover.
  */
 function menuTabSwipe(panel: HTMLElement, setTab: (t: MenuTab) => void): () => void {
@@ -316,7 +316,7 @@ export function UMenu() {
   const shownH = useMemo(() => new Set([...filterRows(histRows, query)].map((r) => r.key)), [histRows, query]);
   const shownP = useMemo(() => new Set([...filterRows(presentRows, query)].map((r) => r.key)), [presentRows, query]);
   const shownT = useMemo(() => new Set([...filterRows(patientRows, query)].map((r) => r.key)), [patientRows, query]);
-  // (2D menu.js: Work backward's door heads the Patients list)
+  // (menu.js: Work backward's door heads the Patients list)
   const frShown = useMemo(() => [...filterRows([{ key: 'fr', find: fold('From readings work backward enter measured pressures stiffness reverse search scenarios'), more: fold('Enter what you measured and see which lesions could give it') }], query)].length > 0, [query]);
   const words = wordsOf(query).length > 0;
   const counts = { present: shownP.size, patients: shownT.size, histories: shownH.size };

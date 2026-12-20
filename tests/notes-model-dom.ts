@@ -306,7 +306,8 @@ export const countFigs = (e: El): number => (e.tagName === 'figure' && (e.hasCla
 export interface Laid { id: string; paper: PaperName; sheets: El[]; blank: number[]; lastFill: number; why: Record<string, number>[]; figsIn: number }
 const decks = new Map<string, Deck>();
 /** A talk's notes laid on a paper by the app's page maker, in the model; each sheet's blank share (the last measured down to where the notes end) and how much of its page the last fills. */
-export async function layTalk(id: string, paper: PaperName, algorithms = false): Promise<Laid> {
+/** `once`: the talk's first full laying only, none of the fuller layings after it (LayWatch.spare), as a device short of time prints it: for a rule every laid sheet keeps. */
+export async function layTalk(id: string, paper: PaperName, algorithms = false, o: { once?: boolean } = {}): Promise<Laid> {
   const d = decks.get(id) ?? (await loadBuiltin(id))!;
   decks.set(id, d);
   const box = PAPERS[paper], doc = new Doc();
@@ -320,7 +321,8 @@ export async function layTalk(id: string, paper: PaperName, algorithms = false):
   // (the page maker reads a line's height to count the lines of a key line it breaks, as the browser gives it: the model's leading for the box)
   const g = globalThis as { getComputedStyle?: unknown }, had = g.getComputedStyle;
   g.getComputedStyle = (e: El) => ({ lineHeight: `${faceOf(e).lead * PX}px`, marginTop: '0px' });
-  try { paginate(doc as unknown as Document, full as unknown as HTMLElement, { box, head: d.title, label: 'Lecture notes' }); } finally { g.getComputedStyle = had; }
+  const watch = o.once ? { spare: () => false } : undefined;
+  try { paginate(doc as unknown as Document, full as unknown as HTMLElement, { box, head: d.title, label: 'Lecture notes', watch }); } finally { g.getComputedStyle = had; }
   const sheets = full.children[0]!.children;
   const m = sheets.map((s, i) => measure(s, box, i === sheets.length - 1));
   return { id, paper, sheets, blank: m.map((x) => x.blank), lastFill: m.at(-1)?.fill ?? 0, why: m.map((x) => x.why), figsIn };

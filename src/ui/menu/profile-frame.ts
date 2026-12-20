@@ -1,12 +1,12 @@
-// The patient preview's pressure curve (2D menu.js paintProfile): a patient's settled pressure from the splanchnic bed to the right atrium, 0 to 30 mmHg, as a frame for the GPU chart
+// The patient preview's pressure curve (menu.js paintProfile): a patient's settled pressure from the splanchnic bed to the right atrium, 0 to 30 mmHg, as a frame for the GPU chart
 // (Chart.tsx). Blood runs downhill, so the steepest fall, where the resistance sits, is the thicker segment with a faint red wash behind it when it is over 5 mmHg. Same numbers, same
-// geometry, same colours (the look's pressure ramp) as 2D; only the drawing target differs (shapes for the GPU instead of canvas calls).
+// geometry, same colours (the look's pressure ramp) as the original; only the drawing target differs (shapes for the GPU instead of canvas calls).
 import { withAlpha } from '../charts/colour.ts';
 import type { ChartCtx } from '../charts/Chart.tsx';
 import { pen, type Frame, type Shape } from '../charts/scene.ts';
 import { pressureColour } from '../charts/profile/pressure-colour.ts';
 
-export const PROF_H = 56;   // 2D .hp-prof height
+export const PROF_H = 56;   // .hp-prof height
 const PROF_DASH = [2, 3], PROF_GRID = [10, 20], PROF_PAD = 3, PROF_MAX = 30;
 const profX = (i: number, W: number, n: number) => PROF_PAD + (i * (W - 2 * PROF_PAD)) / (n - 1);
 const profY = (p: number, H: number) => H - PROF_PAD - (Math.max(0, Math.min(PROF_MAX, p)) / PROF_MAX) * (H - 2 * PROF_PAD - 4);

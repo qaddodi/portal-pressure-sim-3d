@@ -1,6 +1,6 @@
-// The corner credit of the 2D page: `.stage-credit`, placed by 2D's credit.js at the figure's bottom-left corner, 12 px in; where a bar covers that corner (the thumb dock spans the width) it rides above the view pill.
+// The corner credit (`.stage-credit`, credit.js) at the figure's bottom-left corner, 12 px in; where a bar covers it (the thumb dock spans the width) it rides above the view pill.
 // It is put once per layout change, never per frame.
-// 2D's credit.js rule, copied (credit-spots.js): the credit is never on or touching a bar, a card or a menu; a bottom corner rises above whatever covers it, then the
+// the original credit.js rule, copied (credit-spots.js): the credit is never on or touching a bar, a card or a menu; a bottom corner rises above whatever covers it, then the
 // other corners are tried, and with none free it is hidden (`covered`). The translucent bottom bar used to show the line through itself.
 import { useLayoutEffect, useRef } from 'react';
 import { useUi } from '../ui-store.ts';
@@ -172,7 +172,7 @@ export function Credit() {
       // the figure is the screen inside the safe areas; the frame-rate counter stands at the bottom corner too, so the credit's bottom corner rides above it
       const rise = fps ? M.fpsInset + M.fpsFont * M.fpsLine + 4 : 0;
       const fig = { l: vp.safe.left, t: vp.safe.top, r: vw - vp.safe.right, b: vh - vp.safe.bottom - rise };
-      // the Sinusoid's vessel runs across the whole screen: the credit keeps off it (2D's `avoid` hook), and with no bare spot left it is hidden. While the camera is still flying to the view the vessel is not where it will land: look again once it has.
+      // the Sinusoid's vessel crosses the whole screen: the credit keeps off it (`avoid`), and with no bare spot left it hides. Mid-flight the vessel is not where it lands: look again once it has.
       const sinus = view === 'sinusoid';
       const ves = sinus ? sinusoidVessel() : null;
       if (sinus && !ves) { el.classList.add('moving'); again(); return; }   // (fades out, comes back once the view has landed)

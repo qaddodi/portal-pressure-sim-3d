@@ -13,7 +13,7 @@ export function chartH(w: number, h: number): number {
   const lay = layoutOf(w, h), k = lay === 'stack' || lay === 'tab' ? CHART_K.stacked : CHART_K.floating;
   return Math.min(CHART_MAX, Math.max(CHART_MIN, Math.round(k * h)));
 }
-/** The same, for a phone on its side (its pictures keep the sideways rules of 2D: model.ts layoutHeight): false there, so no caller uses the table for it. */
+/** The same, for a phone on its side (its pictures keep the sideways rules of the original: model.ts layoutHeight): false there, so no caller uses the table for it. */
 export const usesTable = (w: number, h: number): boolean => !isSideways(w, h);
 
 // The scope's picture on a slide's card (owner, 28 Nov: one size all the time, and a card never grows once it has landed): a share of the screen's height, held inside its width.

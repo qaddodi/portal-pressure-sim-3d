@@ -1,4 +1,4 @@
-// What the page can say for a bug packet (the 2D app's packet/sources.js): the screen report with its findings, the recorder's last seconds with the motion rules run over
+// What the page can say for a bug packet (the original's packet/sources.js): the screen report with its findings, the recorder's last seconds with the motion rules run over
 // them, the state link, the device and the build. Everything is optional: a build without the recorder still makes a packet, and the packet says what it lacks.
 // Runs on a tap, never in a frame.
 import { buildPacket } from '../core/packet.js';

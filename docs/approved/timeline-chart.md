@@ -33,7 +33,7 @@ Its buttons (Done, the foot words, Undo · Redo) are superseded by `docs/approve
 
 ## Never
 - Make up a lab: no value is drawn for sodium, creatinine, bilirubin, INR or MELD unless the case gives one.
-- Draw on canvas 2D or SVG; the lines are the chart GPU's, the words its text layer.
+- Draw on a flat canvas or SVG; the lines are the chart GPU's, the words its text layer.
 
 ## Event-paced day axis (24 Nov 2026)
 **Reference:** option 2 of `/mnt/project-files/time-axis-mocks-24nov/` (`o2.png`; generator `gen.py`). Mohammad, 24 Nov: "I like o2". Asked first: "is there a way to kinda break up long stretches without real things happening? like // in the x axis, and when lots of things are happening, the x-axis has more room to breathe".
@@ -92,7 +92,7 @@ Mohammad, 24 Nov: "when it expands it doesn't animate transition." Root cause: t
 - Cut-offs on the stiffness, platelet, flow, pressure, varix and encephalopathy lanes stay (Mohammad, 24 Nov: "Do it we can remove if it sucks").
 
 
-**Anatomy cut-over (25 Nov 2026):** approved on the 2D figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+**Anatomy cut-over (25 Nov 2026):** approved on the old flat figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
 
 ## Chart words and lanes fit (27 Nov 2026)
 Defects found in the promotion pictures (build 8aa43d3d), all in the app's chart frame (`src/ui/bigtime/frame.ts`), none in the capture tool. No look changed; only what is drawn where.

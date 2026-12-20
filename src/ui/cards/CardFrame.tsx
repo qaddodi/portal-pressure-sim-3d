@@ -42,23 +42,23 @@ interface Props {
   label?: string;
   pointer?: { onPointerDown: PointerEventHandler; onPointerUp: PointerEventHandler; onPointerCancel: PointerEventHandler };
   overflow?: boolean;
-  /** the 2D data card's own state classes (tiles-only, col, has-tool, tool-only: presenter.js dataIn), written on the data card only */
+  /** the original data card's own state classes (tiles-only, col, has-tool, tool-only: presenter.js dataIn), written on the data card only */
   extra?: string;
-  /** a tap on the card (2D: a case card is lifted by a tap, as by Next) */
+  /** a tap on the card (original: a case card is lifted by a tap, as by Next) */
   onTap?(e: MouseEvent<HTMLDivElement>): void;
-  /** a visual panel's 2D visual (table, plane, walls…) */
+  /** a visual panel's original visual (table, plane, walls…) */
   visual?: string;
   /** the whole group of cards on this slide is measured and its fonts are in: a card comes in only then, so the cards arrive together and at their final size */
   go?: boolean;
-  /** the card is the data card (it comes in 40 ms behind the words and travels a little less far: 2D's stagger, plus a slight parallax) */
+  /** the card is the data card (it comes in 40 ms behind the words and travels a little less far: the original stagger, plus a slight parallax) */
   data?: boolean;
   /** the first cards of a talk fade in where they stand; every later one slides in */
   fresh?: boolean;
-  /** a tap on the card's empty part zooms it to the middle (a wide screen; 2D card-zoom.js) */
+  /** a tap on the card's empty part zooms it to the middle (a wide screen; card-zoom.js) */
   zoomable?: boolean;
   /** the words are changing while this card stays (the data card kept across a slide): it moves to its new place with the new cards, on their curve, never before and never out and back in */
   swap?: boolean;
-  /** the data card is docked (2D's dock): it stays up, slid away to its handle, its words faded; a tap on its edge brings it back */
+  /** the data card is docked (the original dock): it stays up, slid away to its handle, its words faded; a tap on its edge brings it back */
   tuck?: boolean;
   /** a phone on its side: the card column is scrolled, so this card rests slid up by this many px (the same for both cards: the instrument in the middle, the words bleeding off the top) */
   lift?: number;
@@ -72,7 +72,7 @@ interface Props {
   canPage?: boolean;
 }
 
-/** 2D's markLong (presenter.js): a title that sets in more than 2.4 lines is a long one and takes the smaller step (`.pz-h.long`, --s-big), so a long title never fills the card.
+/** the original markLong (presenter.js): a title that sets in more than 2.4 lines is a long one and takes the smaller step (`.pz-h.long`, --s-big), so a long title never fills the card.
  *  Judged at the full size each time (the class is taken off, measured, put back), so a resize or a new title is judged afresh. A phone's stacked card has its own small title. */
 /** The longest a leaving card waits for the cards replacing it before it goes anyway. */
 export const HOLD_OUT_MS = 700;
@@ -90,7 +90,7 @@ export function markLong(root: HTMLElement | null, on: boolean): void {
 
 /** A title sets in at most two lines (owner, 3 Dec 2026), at one of two sizes (owner, 3 Dec 2026, card "One second size, reword the rest"): the size its card gives
  *  it, or, when that sets in more than two lines, ONE second size, his floor for the screen (titleSecondPx: the card's body text x FLOORS.titleRatio). Never a step in between and never
- *  smaller (the 3 % steps to 1.25 x the body are gone). A title 2D's markLong took to `.long` takes the second size too, so a card shows a title at one of two sizes only. Decided here, in the
+ *  smaller (the 3 % steps to 1.25 x the body are gone). A title the original markLong took to `.long` takes the second size too, so a card shows a title at one of two sizes only. Decided here, in the
  *  card's full pass, before it lands, so a title never changes size on screen. A title that still runs over at the second size is worded shorter (tests/title-two-lines.test.ts). */
 export function unfitTitles(root: HTMLElement | null): void {
   root?.querySelectorAll<HTMLElement>('.pz-h').forEach((t) => { t.style.removeProperty('--pz-tfit'); delete t.dataset.fit; });
@@ -131,7 +131,7 @@ export function fitTitles(root: HTMLElement | null, ratio: number, narrow = fals
     if (narrow && !long && lines(ttl) === 2 && nearOneLine(ttl, second, () => lines(ttl))) return false;
     return long || lines(ttl) > 2;
   });
-  // (its full size, before 2D's long step: the second size is never larger than the size the card gave it. Taken off every long one, read once, put back)
+  // (its full size, before the original long step: the second size is never larger than the size the card gave it. Taken off every long one, read once, put back)
   const longOnes = needs.filter((ttl) => ttl.classList.contains('long'));
   longOnes.forEach((ttl) => ttl.classList.remove('long'));
   const fulls = needs.map((ttl) => parseFloat(readStyle(ttl).fontSize));
@@ -253,7 +253,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   useLayoutEffect(() => {
     const el = innerRef.current;
     if (!el) return;
-    // a centred card (2D's panel and case) keeps its padding on the card itself, so its height is its words' and that padding
+    // a centred card (the original panel and case) keeps its padding on the card itself, so its height is its words' and that padding
     // `full`: the fit is made from scratch (the card's first measure, a new width, a new step). A pass the observer starts after the card is let in (`live`) only measures: it never changes a class, --pz-fit
     // or a chart's box in place unless the card is really past its room (Plan 43: nothing re-spaces while a card shows or moves). A card on its way out never measures: it keeps the layout it left with.
     let sameStepPass = false;   // (set around the one measure a kept data card makes when only its slide changed)
@@ -269,7 +269,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
       }
       const card = cardRef.current, cs = card && centredKind(entry.id) ? getComputedStyle(card) : null;
       const pad = cs ? (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) : 0;
-      // 2D's fit (presenter-zoom.js): a panel taller than its room zooms its contents down (--pz-fit, `.pz-panel > *`) until they fit, the words never under 12 px; only past that does the card split.
+      // the fit (presenter-zoom.js): a panel taller than its room zooms its contents down (--pz-fit, `.pz-panel > *`) until they fit, the words never under 12 px; only past that does the card split.
       // A pass the observer makes after the card landed fits to the box the card LANDED with when that is the smaller room (the box never grows, so what came after the lock, a late row, a title re-broken, a table's heads
       // set again, zooms down into it instead of standing clipped: A-D1, A-D2, C-D1 of capture 3531bdfa).
       if (card && cs && centredKind(entry.id) === 'panel') {
@@ -405,7 +405,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   }, [out, go]);
   const leave = out && (go !== false || late);
 
-  // The rail (rail.ts, 2D's card throw): in from the side the talk comes from, out the way it goes, on the one clock; no CSS animation
+  // The rail (rail.ts, the original card throw): in from the side the talk comes from, out the way it goes, on the one clock; no CSS animation
   const dir: Dir = useUi((s) => s.dir);
   const par = data ? PARALLAX.data : PARALLAX.words;
     useLayoutEffect(() => {
@@ -422,9 +422,9 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
     const t = clock.after(() => onGone(entry.key), RAIL_MS + 500);
     return () => clock.cancel(t);
   }, [leave, entry.key, onGone]);
-  // the 2D app's own classes (src/ui/styles): the words' card is its glass `pz-shade` with `pz-text` inside; the data card is `pz-data`
+  // its own classes (src/ui/styles): the words' card is its glass `pz-shade` with `pz-text` inside; the data card is `pz-data`
   const lay = layoutOf(vp.w, vp.h), stackCls = lay === 'stack' ? ' stack' : lay === 'tab' ? ' stack tab' : '';
-  // the outline, the quick check and a case stand alone in the middle on 2D's own surfaces (`.pz-panel`, `.pz-case.on`); every other card is glass
+  // the outline, the quick check and a case stand alone in the middle on its own surfaces (`.pz-panel`, `.pz-case.on`); every other card is glass
   const alone = centredKind(entry.id);
   const surface = alone === 'panel' ? `pz-panel${extra ? ` ${extra}` : ''}` : alone === 'case' ? 'pz-case on' : entry.id === 'ladder' ? `pz-data${extra ? ` ${extra}` : ''}` : `pz-shade pz-card${stackCls}`;
   const onShade = surface.startsWith('pz-shade'), onPanel = surface.startsWith('pz-panel');
@@ -440,8 +440,8 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
         role="group" aria-label={label} onClick={onTap && emptyOnly(onTap)} data-zoomable={zoomable || undefined} data-visual={entry.id === 'title' ? 'outline' : entry.id === 'check' ? 'check' : entry.id === 'visual' ? visual || 'table' : undefined} style={{ ...({ '--cred-row': `${CRED_ROW}px` } as CSSProperties), height: ready ? (animH ?? hOn) : undefined, ...(bottomR != null ? { borderRadius: round(r) } : null) }} {...pointer}
         {...(pre ? PRE_CARD(surface) : null)}>
         <div ref={innerRef} className={entry.id === 'ladder' || alone ? 'dk-in' : 'dk-in pz-text'} style={tuck ? { opacity: 0 } : undefined}>{children}</div>
-        {/* 2D's handle in the data card's foot (a touch screen, both cards up): a push up on the card puts it away. Every data card has it (the summary table's too: it docks the same way) */}
-        {/* An iPhone's credit: one line in the foot of the words card, in the same place on every slide, never over its words (2D `.pz-cred`; the foot's padding and the pill's place leave its row, plan.ts CRED_ROW) */}
+        {/* the original handle in the data card's foot (a touch screen, both cards up): a push up on the card puts it away. Every data card has it (the summary table's too: it docks the same way) */}
+        {/* An iPhone's credit: one line in the card foot, in the same place on every slide, never over the words (`.pz-cred`; the foot's padding and the pill leave its row, plan.ts CRED_ROW) */}
         {/* (drawn only where its row is kept: plan.ts credRow on a phone and an upright iPad, every card with words on a sideways phone) */}
         {cred && <span className="pz-cred" aria-hidden="true">{CREDIT}</span>}
         {(entry.id === 'ladder' || entry.id === 'table') && lay !== 'wide' && lay !== 'short' && <span className="pz-grip" aria-hidden="true" />}

@@ -1,7 +1,7 @@
-// The procedure's graph (2D: event-graph.js, the slide instrument tool { kind: 'evgraph' }): what a TIPS, BRTO or BATO does to two of the slide's readings, drawn as it happens.
+// The procedure's graph (original: event-graph.js, the slide instrument tool { kind: 'evgraph' }): what a TIPS, BRTO or BATO does to two of the slide's readings, drawn as it happens.
 // The same chart as the time-lapse graph (flowtime): the same plot, legend, lines, heads and looks, on a clock of its own: seconds of the model's clock around the moment the procedure
 // changes the patient (0): PRE_S seconds before it, EVENT_S after. Pure: the spec, the scales (each fixed before anything is drawn, so nothing moves while the line runs), the
-// geometry, and the run of points the model gives after the change. Lifted from event-graph.js (names and numbers are the 2D file's).
+// geometry, and the run of points the model gives after the change. Lifted from event-graph.js (names and numbers are the original file's).
 import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 import { PSG_TARGET } from '../../../engine/hales/portal/pressure-cuts.js';
 import { PSG } from '../../../engine/hv-flag.ts';
@@ -31,7 +31,7 @@ export function procKindOf(proc: unknown): string | null {
   return o?.stented && PLUG_STENTED[k] ? PLUG_STENTED[k]! : k;
 }
 
-/** The slide fields the graph reads (the 2D slide's). */
+/** The slide fields the graph reads (the original slide's). */
 // (`follows`: the procedure a later part of a cut slide follows, decks/overlay.ts)
 export interface EvSlide {
   procedure?: unknown; follows?: unknown; visual?: unknown; lapse?: unknown; graph?: false | readonly string[];
@@ -188,7 +188,7 @@ export function valAt(run: Pick<EvRun, 'pts' | 'n' | 'on'> | null, before: reado
 }
 
 // ── The layout ──
-// A word's width as Inter sets it (measure.ts), as every other chart lays its words out. 2D's event-graph.js guessed `length * f * 0.6`, 'near enough' for its SVG text; the GPU chart's words are the real
+// A word's width as Inter sets it (measure.ts), as every other chart lays its words out. event-graph.js guessed `length * f * 0.6`, 'near enough' for its SVG text; the GPU chart's words are the real
 // glyphs, and the guess put the last value ("32%", bold) 3.7 px past the box's right edge on a narrow card, cut off.
 const cw = (t: string, f: number, b?: boolean | number) => measure(t, f, b ? 700 : 500);
 export { cw as evCw };

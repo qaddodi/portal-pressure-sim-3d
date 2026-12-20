@@ -1,6 +1,6 @@
 // The foot note (the first-run hint "Click a vessel or the liver to change it.", a preset's note) stands above the dock; no name, reading or leader of the lobule, and none of the sinusoid, may stand under
 // it (Mohammad's Mac play-test, Budd-Chiari lobule: the hint sat on the Portal venule and Central vein names). The note's rect is measured by the Toast and published (ui/shell/foot-note.ts); the labels
-// keep out of it while it shows and the dock (the lobule's names end at 2D's --bot-occ) always.
+// keep out of it while it shows and the dock (the lobule's names end at the original's --bot-occ) always.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';

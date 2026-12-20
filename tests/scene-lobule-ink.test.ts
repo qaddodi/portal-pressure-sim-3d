@@ -1,4 +1,4 @@
-// The lobule's vessels wear the colour lens along their length, as the 2D lobule colours its lumen (lobule-zoom-field.js inkOf / tubeRGB), instead of one flat tone.
+// The lobule's vessels wear the colour lens along their length, as the original lobule colours its lumen (lobule-zoom-field.js inkOf / tubeRGB), instead of one flat tone.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { samplerFor } from '../src/scene/lenses/model.ts';
@@ -23,7 +23,7 @@ test('under the pressure lens a vessel wears the ramp\'s colour at its pressure:
   assert.ok(!near(inkAt(c, 'sin', 1, [0, 0, 0]), inkAt(c, 'sin', 0, [0, 0, 0]), 0.05), 'the two ends differ: the vessel runs from one colour to the other');
 });
 
-test('the lenses the 2D lobule has each colour it: change from the reference, oxygen, drop, flow, direction, velocity, neutral; the origin lenses grey it', () => {
+test('the lenses the original lobule has each colour it: change from the reference, oxygen, drop, flow, direction, velocity, neutral; the origin lenses grey it', () => {
   const out: [number, number, number] = [0, 0, 0], base = inkAt(ctx(), 'sin', 1, [0, 0, 0]);
   const ref = new Float32Array(200).fill(5);
   for (const lens of ['delta', 'since', 'heat', 'oxygen', 'drop', 'flow', 'direction', 'velocity', 'neutral', 'origin', 'firstpass', 'system'] as const) {
@@ -44,7 +44,7 @@ test('capillarized sinusoids are drained toward the lobule\'s shade, never brigh
   assert.ok(sinW(1) === 1 && sinW(0.05) === 0 && sinW(0.5) > 0 && sinW(0.5) < 1);
 });
 
-test('under Blood origin the sources run as lanes side by side across the vessel (the 2D streams), each as wide as its share, the systemic remainder last; other lenses give one colour three times', () => {
+test('under Blood origin the sources run as lanes side by side across the vessel, each as wide as its share, the systemic remainder last; other lenses give one colour three times', () => {
   const lanes = { pre: [[1, 0, 0, 0], [1, 0, 0, 0]], sin: [[0.5, 0.25, 0, 0], [0, 0, 0, 0.25]], post: [[0, 0, 0, 0], [0, 0, 0, 0]] } as const;
   const m = model({ lanes: { origin: lanes as never, pass: lanes as never } });
   const out = new Array(9).fill(0);

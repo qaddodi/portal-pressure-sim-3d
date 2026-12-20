@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-// 2D's teaching card (presenter-question.js) is its title, equation, line, caveat and cite: no kicker row above the title. A card never pages (owner, 28 Nov, e5ff861c: words that do not fit are cut into
+// The teaching card (presenter-question.js) is title, equation, line, caveat and cite: no kicker row above the title. A card never pages (owner, 28 Nov, e5ff861c: words that do not fit are cut into
 // more slides), so it carries no page count either, and no style for one stays behind.
 test('the teaching card has no kicker row and no page count', () => {
   const src = readFileSync('src/ui/cards/TeachingCard.tsx', 'utf8');

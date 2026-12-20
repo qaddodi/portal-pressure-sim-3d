@@ -1,12 +1,12 @@
-// The Doppler probe on the figure (2D dop-probe.js, "B1 + white"; stage-doppler.js places it): a small probe off the vessel, its line of sight running straight to the vessel, the sample volume's two bars
+// The Doppler probe on the figure (dop-probe.js, "B1 + white"; stage-doppler.js places it): a probe off the vessel, its line of sight running straight to the vessel, the sample volume's two bars
 // across the line inside the lumen, and the flow axis through the gate. The gate stands at the vessel's middle (a stent: the third the Doppler samples; the hepatic artery: four fifths along), the line
 // meets the flow at the monitor's 50 degrees, from the side the flow comes toward, or away from for the hepatic veins and the IVC. All the numbers (PROBE, gateDims, gateFrac, awayFromProbe, the stent's
-// thirds, and the search that finds the probe a place clear of the cards: fitPoseInto, createProbeMind, probeSwing, probeTurn, probeFade) are the 2D app's, copied.
+// thirds, and the search that finds the probe a place clear of the cards: fitPoseInto, createProbeMind, probeSwing, probeTurn, probeFade) are the original's, copied.
 //
-// Where it stands is worked out on the screen, as 2D does (the probe is a screen-sized thing: 65 px long at any zoom), and written back on the plate through the figure's own map at the gate (screen.ts):
+// Where it stands is worked out on the screen, (the probe is a screen-sized thing: 65 px at any zoom), and written back on the plate through the figure's own map at the gate (screen.ts):
 //  - with a screen (the scene's), the search picks the side, end and distance clear of the Tests card, the slide's cards and the bars, and of the labels where a side allows; the probe swings round the
 //    gate to a new place in real time, swings out (turning 60 degrees away from the vessel and fading) when it goes or its vessel changes, and comes back already turned to its place;
-//  - without one (node tests, a bare layer) it keeps the 2D numbers at the figure's own scale, on the side that looks out from the figure's middle, and eases in and out.
+//  - without one (node tests, a bare layer) it keeps the numbers at the figure's own scale, on the side that looks out from the figure's middle, and eases in and out.
 import { ORDER } from '../../compositor.ts';
 import { Mesh, Vector3, BufferGeometry, BufferAttribute, MeshBasicMaterial, DoubleSide, Color, Group } from 'three';
 import { builtInTone } from '../../materials/cel.ts';
@@ -187,7 +187,7 @@ export class DopplerProbe {
   private readonly rim: ProbePart; private readonly cableRim: ProbePart;
   private readonly wedgeGeo = new BufferGeometry();
   private readonly wedge: Mesh;
-  private readonly wedgeMat = new MeshBasicMaterial({ transparent: true, vertexColors: true, depthTest: false, depthWrite: false, side: DoubleSide });   // (the beam fades from the probe's face to nothing past the vessel: 2D #dpr-wedge, .46 to 0)
+  private readonly wedgeMat = new MeshBasicMaterial({ transparent: true, vertexColors: true, depthTest: false, depthWrite: false, side: DoubleSide });   // (beam fades past the vessel, .46 to 0)
   private pose: DopplerPose | null = null;
   private readonly tmp = new Vector3();
   private readonly tmp2 = new Vector3();
@@ -205,8 +205,8 @@ export class DopplerProbe {
   /** the parts the sample volume's closing takes away: the axis and the two bars */
   private closing: ProbePart[] = [];
 
-  // ── the screen's search (stage-doppler.js dprobePaint): the 2D record `dpr`, kept ──
-  private on = false;                  // drawn at its place (2D dpr.on)
+  // ── the screen's search (stage-doppler.js dprobePaint): the record `dpr`, kept ──
+  private on = false;                  // drawn at its place (the original dpr.on)
   private has = false;
   private oP = 1;                      // how far it has swung out: 0 at its place, 1 out
   private headP = 1; private headOff = false;
@@ -242,8 +242,8 @@ export class DopplerProbe {
       return buf;
     };
     // The head is the classic curvilinear probe (owner, 23 Nov 2026, "just build 1A", docs/approved/us-probe.md; shapes and swatches in probe-shape.ts): one body (a cream shell on the light looks, a pale one on the dark) with the
-    // lens, the accent ring and the rubber boot lying flush on it as bands, the seams between them, a bead in the look's accent on the grip, and a short cable that fades out. Its line is 2D's (--dop-head-ink, white on the
-    // light looks and black on the dark ones, 1.6 px) on a 4 px rim in --dop-head-rim (the inverse), so it reads on any vessel. A stroke 2D centres on the path sits half inside it: the fill shrinks by half the line (`fat`),
+    // lens, the accent ring and the rubber boot lying flush on it as bands, the seams, a bead in the accent on the grip, and a short cable that fades out. Its line is (--dop-head-ink, white on the
+    // light looks, black on dark, 1.6 px) on a 4 px rim in --dop-head-rim (the inverse), so it reads anywhere. A stroke sits half inside the path: the fill shrinks by half a line (`fat`),
     // the line is drawn out to half beyond. The colours are authored as drawn (`raw`): the vessels' caps would grey a cream shell.
     const swatch = (look: string) => SWATCH[schemeOf(look)];
     const BODY: PartStyle = { raw: true, fat: -DOP_BODY_PX / 2 };
@@ -260,7 +260,7 @@ export class DopplerProbe {
     // the cable runs from its free end (ring 0) to the boot, so the tail fade takes the free end out as a gradient, never a cut
     this.cable = mk('poly', (_t, look) => swatch(look).boot, CABLE.rings, 0.5, 3, true, { raw: true, edge: 'none', fat: 0, radial: 12 });
     this.parts[this.parts.length - 1]!.setTailFade(CABLE.fade);
-    // the marks are the 2D's: white lines on a black rim in every theme (--dop-mark, --dop-rim), the rim 1.2 px outside a 2 px line (the gate's bars 3 px with 1.3)
+    // the marks are the original's: white lines on a black rim in every theme (--dop-mark, --dop-rim), the rim 1.2 px outside a 2 px line (the gate's bars 3 px with 1.3)
     const MARK: PartStyle = { flat: true, rim: '#000000' };
     const m0 = this.parts.length;
     this.sight = mk('graft', '#FFFFFF', 2, 1.2, 5, false, MARK);
@@ -273,7 +273,7 @@ export class DopplerProbe {
     this.parts.push(this.rim); this.headParts.push(this.rim); this.group.add(this.rim.group);
     this.cableRim = new ProbePart(this.cable.geometry, 'poly', shared, (t) => t.dopHeadRim, { px: 0, order: 1, spec: 0 }, { flat: true, edge: 'none', fat: DOP_RIM_PX / 2, radial: 12 });
     this.cableRim.setTailFade(CABLE.fade); this.parts.push(this.cableRim); this.headParts.push(this.cableRim); this.group.add(this.cableRim.group);
-    // the beam's stops are 2D's (dop-probe.js #dpr-wedge: --dop-glow at .46 at the face, .22 at .8 of the way, 0 at the far wall): the apex, the far corners, and the 0.8 line between
+    // the beam's stops are the original's (dop-probe.js #dpr-wedge: --dop-glow at .46 at the face, .22 at .8 of the way, 0 at the far wall): the apex, the far corners, and the 0.8 line between
     this.wedgeGeo.setAttribute('position', new BufferAttribute(new Float32Array(15), 3));
     this.wedgeGeo.setAttribute('color', new BufferAttribute(new Float32Array([0, 0, 0, WEDGE_STOPS[0], 0, 0, 0, WEDGE_STOPS[2], 0, 0, 0, WEDGE_STOPS[2], 0, 0, 0, WEDGE_STOPS[1], 0, 0, 0, WEDGE_STOPS[1]]), 4));
     this.wedgeGeo.setIndex([0, 3, 4, 3, 1, 2, 3, 2, 4]);
@@ -282,7 +282,7 @@ export class DopplerProbe {
     this.group.add(this.wedge);
   }
 
-  /** Writes the probe's geometry for a frame and what is drawn (the 2D probe's marks in its own frame: x from the gate toward the probe, y across). */
+  /** Writes the probe's geometry for a frame and what is drawn (the original probe's marks in its own frame: x from the gate toward the probe, y across). */
   private lay(f: Frame, d: Draw, scr: { ox: number; oy: number; ang: number } | null = null): void {
     const S = PROBE.SCALE * d.k, U = f.U, px = (v: number) => v * S * U;
     const g = probeGeomInto(this.geom, d.D, d.r, d.phi, d.k, d.out) as ReturnType<typeof makeProbeGeom>;
@@ -382,7 +382,7 @@ export class DopplerProbe {
     }
   }
 
-  /** Steps the probe toward what is asked (on a vessel, or away); true while it moves. `env`: the screen (the scene's); without it the probe keeps the 2D numbers at the figure's scale. `nowMs`: the clock. */
+  /** Steps the probe toward what is asked (on a vessel, or away); true while moving. `env`: the screen (the scene's); without it the probe keeps its numbers at the figure's scale. `nowMs`: clock. */
   update(dtMs: number, on: boolean, edge: string, seg: DopplerSeg, env: ScreenEnv | null = null, nowMs = 0): boolean {
     return env ? this.stepScreen(dtMs, nowMs, on, edge, seg, env) : this.stepFigure(dtMs, on, edge, seg);
   }
@@ -422,13 +422,13 @@ export class DopplerProbe {
     this.wedge.visible = vis; this.wedgeMat.opacity = a;
   }
 
-  // ── with a screen: the 2D probe's own rules ──
+  // ── with a screen: the original probe's own rules ──
   private busyAround(env: ScreenEnv, B: Basis, id: string, R: number, out: number[][]): number[][] {
     return busyList(projectorOf(env), B, id, R, out, this.gate3, this.tmp, this.sm, this.busyPool);
   }
 
   /** The probe's place (stage-doppler.js dprobePaint's search), chosen ONCE and then held (owner, 23 Nov 2026: "just pick a spot right away and doesn't change so easily unless needed").
-   *  The 2D search ran every 50 to 150 ms for as long as the slide stood, against inputs that never stop changing (the labels that settle around the probe, the camera's map, the quieter-figure score), and its kept
+   *  The search ran every 50 to 150 ms for as long as the slide stood, against inputs that never settle (the labels around the probe, the camera's map, the quieter-figure score), and its kept
    *  place gave way to a "better" one whenever any of them shifted: the probe jumped from side to side. Now:
    *   - a probe not yet shown picks when the camera has landed and the cards have stopped moving (LAND_MS, CARD_STILL_MS), at once and without a second wait for the place to hold;
    *   - a probe shown only checks that its place is still clear of the cards and the stage (labels and the quieter-figure score are not asked: they make way for the probe, it does not make way for them), every VERIFY_MS;
@@ -479,7 +479,7 @@ export class DopplerProbe {
     key = hMix(key, Math.round(size.w / 8)); key = hMix(key, Math.round(size.h / 8));
     for (const c of cards) { key = hMix(key, Math.round(c.x0 / 16)); key = hMix(key, Math.round(c.y0 / 16)); key = hMix(key, Math.round(c.x1 / 16)); key = hMix(key, Math.round(c.y1 / 16)); }
     this.mind.sync(key);
-    // (the labels showing when the place is chosen are weighed, as 2D does; they are never asked again)
+    // (the labels showing when the place is chosen are weighed, as the original does; they are never asked again)
     // (a fresh place lists the drawings' points in a frame of its own and searches in the next: met cold, both together were 20 to 28 ms in node; a place stood on and now covered does both at once)
     const bk = `${edge}|${seg ?? ''}`, hold = this.busyHold;
     if (!placed && (this.busyFor !== bk || now - hold.at > 100 || Math.abs(B.ox - hold.x) > 1 || Math.abs(B.oy - hold.y) > 1)) {
@@ -499,7 +499,7 @@ export class DopplerProbe {
     const act = this.mind.act({ pose, tgt: next, on: this.on, cur: this.has ? this.cur : null, sig: holds, now, instant: true, swing }) as 'go' | 'hide' | 'hold' | 'restart' | 'wait' | 'jump';
     if (act === 'hold') return 'hold';
     // (While the view is being moved it never goes: the figure under the hand is a layout that changes every frame, and "no place" there is not an answer yet. It is asked again, and if there is still none
-    //  450 ms after the view settles it hides then: the 2D app's own rule, whose camera never turned under the hand.)
+    //  450 ms after the view settles it hides then: the original's own rule, whose camera never turned under the hand.)
     if (act === 'hide') return swing && this.on ? 'hold' : 'hide';
     if (act === 'restart') { this.searchAt = -1e9; return 'wait'; }
     if (act === 'wait') return 'wait';
@@ -532,7 +532,7 @@ export class DopplerProbe {
     else {
       this.swap = false;
       const B = basisAt(env, this.gate3, this.basis);
-      // The view moves under the hand as well as in a glide (an orbit, a pan, a pinch): the gate's place and the plate's map change from frame to frame. 2D's rules for a camera that moves (swing to a far
+      // The view moves under the hand as well as in a glide (an orbit, a pan, a pinch): the gate's place and the plate's map change each frame. The rules for a camera that moves (swing to a far
       // place, never fade out and in at it; never hide) are for all of it, not only the glides `env.moving` names: the probe used to jump (fade out, fade in) or hide at random as the figure was turned.
       const V = this.viewKey;
       if (Math.abs(B.ox - V[0]!) > 0.4 || Math.abs(B.oy - V[1]!) > 0.4 || Math.abs(B.a - V[2]!) > 0.2 || Math.abs(B.b - V[3]!) > 0.2 || Math.abs(B.c - V[4]!) > 0.2 || Math.abs(B.d - V[5]!) > 0.2) { V[0] = B.ox; V[1] = B.oy; V[2] = B.a; V[3] = B.b; V[4] = B.c; V[5] = B.d; this.viewAt = now; }
@@ -598,7 +598,7 @@ export class DopplerProbe {
     addStroke(out, L[LINE_SIGHT * 4]!, L[LINE_SIGHT * 4 + 1]!, L[LINE_SIGHT * 4 + 2]!, L[LINE_SIGHT * 4 + 3]!, 6);
     addClaim(out, L[LINE_AXIS * 4]!, L[LINE_AXIS * 4 + 1]!, L[LINE_AXIS * 4 + 2]!, L[LINE_AXIS * 4 + 3]!, 6);
   }
-  /** The place it stands at (side of the vessel, reach, end, size: the 2D search's names), for tests; null while it is not placed. */
+  /** The place it stands at (side of the vessel, reach, end, size: the original search's names), for tests; null while it is not placed. */
   get standsAt(): { side: number; reach: number; rev: boolean; k: number } | null { return this.on ? { side: this.side, reach: this.reach, rev: this.rev, k: this.k } : null; }
   /** True while the probe is drawn or swinging out (the layer keeps asking for frames). */
   get active(): boolean { return this.shown > 0 || this.on; }

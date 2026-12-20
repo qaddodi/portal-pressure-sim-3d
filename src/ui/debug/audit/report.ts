@@ -133,7 +133,7 @@ export function lags(b: Bundle): Lag[] {
 
 /** What no run of this can see, first, so a clean report is not read as "all good". */
 export const CANNOT_SEE = [
-  'Taste: whether anything looks ugly, un-2D or off is still your eye. Pixels are never read.',
+  'Taste: whether anything looks ugly, off-style or off is still your eye. Pixels are never read.',
   'Frame rates in a frame are THIS computer\'s GPU, not an iPhone\'s or iPad\'s. Run ?audit=here on the iPhone and the iPad for their real numbers.',
   'The sampler reads layout every 33 ms while it runs, so frame rates here run a little under the app\'s own (?perf).',
   'The tab must stay in front for the whole run: a hidden tab stops the clock and every number after it is wrong (the report says so when it happened).',

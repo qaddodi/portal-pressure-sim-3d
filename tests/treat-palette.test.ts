@@ -1,4 +1,4 @@
-// The search's Change and Treat orders: their clamps, labels and take-down gating, against the 2D palette.js (the numbers are the ones its commands use).
+// The search's Change and Treat orders: their clamps, labels and take-down gating, against the original palette.js (the numbers are the ones its commands use).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { UI } from '../src/ui/strings.generated.ts';
@@ -7,7 +7,7 @@ import { isWiredCommand } from '../src/ui/search/wired.ts';
 
 const env = { say() {}, select() {}, action() {} };
 
-test('every Change and Treat command the 2D palette lists is an order here', () => {
+test('every Change and Treat command the original palette lists is an order here', () => {
   const rows = UI.search.commands.filter((c) => c.group === 'Treat' || c.group === 'Change');
   assert.equal(rows.length, 39);
   const missing = rows.filter((c) => !isOrderCommand(c.group, c.title)).map((c) => `${c.group}/${c.title}`);

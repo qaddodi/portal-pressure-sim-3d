@@ -360,10 +360,10 @@ test('Anatomy never rests zoomed out past its fit: the host gives kMin 1 for the
   assert.match(src, /home: \(\) => wholeHome\(\)/);
 });
 
-// 2D measures the zoom limits on the whole plate, not on the shot now up (audit 2.5): from a close shot the hand reaches the whole figure and no further, and never zooms 6x past the close-up
+// Original measures the zoom limits on the whole plate, not on the shot now up (audit 2.5): from a close shot the hand reaches the whole figure and no further, and never zooms 6x past the close-up
 const closeShot = { k: 0.4, x: 120, y: -60 } as const;   // the hand view that frames the whole figure from a close shot: 0.4 of its zoom, panned
 const lim = { kMin: () => closeShot.k, kMax: () => 6 * closeShot.k, home: () => ({ ...closeShot }) };
-test('from a close shot a zoom-out step lands on the whole figure, centred, and the next one stays there (2D zoomOut: the last step out lands on the whole figure)', () => {
+test('from a close shot a zoom-out step lands on the whole figure, centred, and the next one stays there (zoomOut: the last step out lands on the whole figure)', () => {
   const r = rig(lim);
   for (let i = 0; i < 6; i++) { r.g.zoomStep(1 / 1.4); r.run(2000); }
   assert.ok(Math.abs(r.hand.k - closeShot.k) < 1e-6, `rests at the whole figure's zoom, not past it: ${r.hand.k}`);
@@ -382,7 +382,7 @@ test('a pinch out past the whole figure springs back to it (the limit is the who
   r.run(3000);
   assert.ok(Math.abs(r.hand.k - closeShot.k) < 1e-3, `${r.hand.k}`);
 });
-test('Fit on the Circuit toggles: from the shot\'s own framing to the whole map, and back (2D stage-fit.js)', () => {
+test('Fit on the Circuit toggles: from the shot\'s own framing to the whole map, and back (stage-fit.js)', () => {
   const r = rig({ ...lim, fitToggles: () => true });
   r.g.refit(); r.run(2500);
   assert.ok(Math.abs(r.hand.k - closeShot.k) < 1e-6 && Math.abs(r.hand.x - closeShot.x) < 1e-3, `to the whole map: ${JSON.stringify(r.hand)}`);
@@ -431,7 +431,7 @@ test('two fingers: sliding together tilts (no zoom), spreading zooms (no tilt); 
   assert.ok(r.hand.k > 1, 'the spread zoomed'); assert.equal(pitch, p0, 'and did not tilt');
 });
 
-test('zoom presses stack: pressed again while a glide runs, the step goes on from where that glide is going (2D zooms from vtTarget)', () => {
+test('zoom presses stack: pressed again while a glide runs, the step goes on from where that glide is going (original zooms from vtTarget)', () => {
   const r = rig();
   r.g.zoomStep(1.4); r.run(100); r.g.zoomStep(1.4); r.run(3000);
   assert.ok(Math.abs(r.hand.k - 1.4 * 1.4) < 1e-6, `${r.hand.k}`);

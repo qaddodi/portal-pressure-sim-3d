@@ -1,4 +1,4 @@
-// The lens ramps and colours, per look. Once a copy of the 2D table; since 4 Dec 2026 (UI review C-01) the per-look ones are read from the one look table,
+// The lens ramps and colours, per look. Once a copy of the original table; since 4 Dec 2026 (UI review C-01) the per-look ones are read from the one look table,
 // theme-tokens.js (ramp-*, artery, flow-*, tr-*), so the figure, its key and the page's stylesheet cannot disagree (tests/palette-one-source.test.ts).
 import '../../looks/looks.ts';   // (the figure's tones are laid over the table first)
 import { tokensOfLook } from '../../ui/charts/kit/theme-tokens.js';

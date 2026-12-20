@@ -1,4 +1,4 @@
-// The Tests card's divider (2D dock.js, the divider's pointer and key handlers): on the right it is the card's width, on a sheet its height. Mouse, touch and keyboard; it changes the layout, never the
+// The Tests card's divider (dock.js, the divider's pointer and key handlers): on the right it is the card's width, on a sheet its height. Mouse, touch and keyboard; it changes the layout, never the
 // simulation. A Mac and an iPad held sideways have one fixed width and no divider (owner, 6 Nov 2026: "a unified fixed width; i don't like we can make it bigger"); only a phone held sideways keeps
 // its divider (width), and a sheet that is not over the thumb dock its height (hidden by the stylesheet over the thumb dock, where the sheet's own pull does it: pull.ts).
 // Everything the drag needs is measured once as it begins. While it moves, a guide line follows the pointer by a transform alone, showing where the card's edge will be, and the card takes that

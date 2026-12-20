@@ -1,6 +1,6 @@
 // The central vein's collagen in SOS, Budd-Chiari and cirrhosis, drawn by ONE function of the radius and never painted (Mohammad, 23 Nov 2026, the iPad photo of the SOS slide: "Jesus fucking ugly").
 // Root cause of the two rings, the crinkle and the jagged lumen: the same collagen was drawn twice. Inside the wall an opaque scar mesh read the plate at its pre-scale place, outside it the marks plate showed
-// 2D's see-through fibre painter (an 0.4 fill of 18 overlapping bands), so a pale disc ringed a solid one 14 % apart; every fibre's flank then took the relief (|s| = 1) and the inner edge had lobes of 9 %.
+// the see-through fibre painter (an 0.4 fill of 18 overlapping bands), so a pale disc ringed a solid one 14 % apart; every fibre's flank then took the relief (|s| = 1), the inner edge lobes of 9 %.
 // Here the band is a round lumen, a dense core to the wall and a smooth fade outward, from the live wall radius and the eased growth of the vein's channel, in lobule radii. The marks plate draws it past the wall,
 // the scar mesh inside it, both through the same function of the same r, so they are equal at the wall and there is no seam. The JS twin below and the GLSL are written from the same numbers
 // (tests/cv-band.test.ts judges the colours and the relief without a GPU).
@@ -8,7 +8,7 @@ import { glslNum as F } from '../cel-glsl.ts';
 import { RELIEF_G, reliefS } from './relief.ts';
 import { clamp } from '../../shared/num.ts';
 
-/** 2D's CV_FILL: the share of the lumen the scar takes at most. */
+/** the original's CV_FILL: the share of the lumen the scar takes at most. */
 export const CV_FILL = 0.55;
 /** The scar mesh reaches this share of the wall's radius (the wall's own line is drawn outside it). */
 export const CV_WALL = 0.995;

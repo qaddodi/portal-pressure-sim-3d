@@ -1,4 +1,4 @@
-// The beat-by-beat card of a slide (2D tool { kind: 'trace', range: 'beats', ekg?, hvpgLane?, deltaLabel? }, pressure-time.js on a slide): the header (HVPG, its word) over the EKG-paper card (beat-frame.ts),
+// The beat-by-beat card of a slide (tool { kind: 'trace', range: 'beats', ekg?, hvpgLane?, deltaLabel? }, pressure-time.js on a slide): the header (HVPG, its word) over the EKG paper (beat-frame.ts),
 // drawn on the shared chart GL from the kept record (feed.ts). The numbers are the slide's own settled state (its pinned fingerprint `fp`), so they match its tiles to the digit; `before` is the
 // state the slide's event started from (its delta), drawn as two dotted lines and the old gap. The record keeps recording as the slide stays, the strip sweeping on while the model's own clock stands still.
 import { useEffect, useMemo, useRef } from 'react';

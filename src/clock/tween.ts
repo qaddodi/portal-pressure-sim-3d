@@ -11,7 +11,7 @@ export const MOTION = {
   /** tags fade back in after the camera lands (D_SMALL, the owner's pick on the 19 Dec motion mock) */ tagBackMs: D_SMALL,
   /** number roll */ rollMs: 400,
 } as const;
-/** 2D's --ease-arrive (tokens.css, ease.js EASE_ARRIVE), the one curve for what comes in: the CSS string and the function are the same curve. */
+/** the original --ease-arrive (tokens.css, ease.js EASE_ARRIVE), the one curve for what comes in: the CSS string and the function are the same curve. */
 export const ARRIVE_CSS = EASE_ARRIVE;
 /** The roll's glide: one time and one curve for everything that moves because a number rolled (a card's Roll box easing to its new width, Roll.tsx easeWidth; a chart's words beside
  *  a rolling number, charts/text-layer.ts ends; rec 74). */

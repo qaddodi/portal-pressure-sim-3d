@@ -20,7 +20,7 @@ test('a plate keeps its title across its top or in its words\' column, never bot
   const bad: string[] = [];
   let across = 0, beside = 0;
   for (const id of ['variceal-bleed', 'hvpg', 'circulation', 'sites', 'gastric-varices']) {
-    const laid = await layTalk(id, 'letter');
+    const laid = await layTalk(id, 'letter', false, { once: true });
     laid.sheets.forEach((sheet, i) => walk(sheet, (e) => {
       if (e.tagName !== 'section' || !has(e, 'plate')) return;
       const top = e.children.some((k) => has(k, 'plate-head'));

@@ -23,7 +23,7 @@ export function chartType(d: DeviceClass): ChartType {
 
 /** The most a slide card's chart words grow to (px): a chart's plot gives room to its words, so they follow the screen's data size only up to here (I-15). */
 export const SLIDE_SM_CAP = 16;
-/** A chart on a slide card (2D `.pz`) on a Mac or an iPad draws its words at the live screen's data size, the size of the tiles beside it, not the representative screen's: 13.6 px ticks beside
+/** A chart on a slide card (`.pz`) on a Mac or an iPad draws its words at the live screen's data size, the size of the tiles beside it, not the representative screen's: 13.6 px ticks beside
  *  18 px data read as fine print on the Mac and iPad he presents from (I-15, 4 Dec, his overnight rule A; type.md). Capped at SLIDE_SM_CAP; never under `chartType`. A phone keeps
  *  `chartType` (its data size is the representative one already, and its cards are fitted to it). */
 export function slideType(w: number, h: number, d: DeviceClass): ChartType {
@@ -33,7 +33,7 @@ export function slideType(w: number, h: number, d: DeviceClass): ChartType {
   return { sm, val: Math.round(sm * 1.7), name: Math.round(sm * 1.25) };
 }
 
-/** A chart in a full-screen panel (2D `.pz-panel`: the plane, the walls, the six ladders) draws in the panel's own caption size, the live screen's (2D `--s-cap`, `clamp(12px, 1.733 pzh, 21px)`), not the
+/** A chart in a full-screen panel (`.pz-panel`: the plane, the walls, the six ladders) draws in the panel's own caption size, the live screen's (`--s-cap`, `clamp(12px, 1.733 pzh, 21px)`), not the
  *  representative screen's: on a 1170 px high Mac that is 20 px, where `chartType` gave the 13 px of a 1280 by 800 window and the words looked tiny under a card that took the whole screen
  *  (Mohammad, 20 Nov). A stacked screen keeps `base`, which is already its own scale. Never under `base`. */
 export function panelType(w: number, h: number, base: ChartType): ChartType {
@@ -43,9 +43,9 @@ export function panelType(w: number, h: number, base: ChartType): ChartType {
   return { sm, val: Math.round(sm * 1.7), name: Math.round(sm * 1.25) };
 }
 
-/** A chart in the Tests card (2D `.instrument-workspace`, not inside a `.pz`): 2D draws it at the card scale of a wide screen whatever the device, `--pz-sm` = max(12, 0.74 x the caption size)
+/** A chart in the Tests card (`.instrument-workspace`, not inside a `.pz`): it is drawn at the card scale of a wide screen whatever the device, `--pz-sm` = max(12, 0.74 x the caption size)
  *  (chart-ctx.js chartCtx finds no `.pz`, so layout 'wide', part 'data'; fittedType then grows it to 12 at the least). That is 12 px on every phone and on a Mac up to a screen about 940 px tall, and grows
- *  with a taller screen. 3D gave it `chartType`'s 13.8 px on a phone, 15 % wider than 2D's, so the Fibro strip's platelets and verdict wrapped to two rows and the pane ran taller than 2D's
+ *  with a taller screen. 3D gave it `chartType`'s 13.8 px on a phone, 15 % wider than the card's own, so the Fibro strip's platelets and verdict wrapped to two rows and the pane ran taller
  *  (20 Nov play-test, 390 x 844: 164 px against 126). Never under 12 px. */
 export function toolType(w: number, h: number): ChartType {
   const sm = Math.max(12, Math.round(cardScale({ vw: w, vh: h, layout: 'wide', part: 'data' }).sm * 10) / 10);

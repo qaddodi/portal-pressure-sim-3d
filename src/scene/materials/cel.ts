@@ -210,7 +210,7 @@ export class CelObject {
     this.ink.uniforms.px.value = this.basePx - trim;
   }
 
-  /** The 2D figure's line for a thin tube (a strand of a plexus, a varix): the look's casing ink at its casing alpha, blended after the opaque bodies and tested against them (the same rule as the vessels' own, vessels/cel-ink.ts),
+  /** The line for a thin tube (a strand of a plexus, a varix): the look's casing ink at its casing alpha, blended after the opaque bodies, tested against them (as vessels/cel-ink.ts),
    *  held to `cssPx` CSS pixels (the figure's line, cel-style.ts LINE_MIN: the same weight on every screen; the ink pass converts with the renderer's ratio itself), and no specular glint. Organs and parts keep their solid ink. */
   setSoftInk(rgb: readonly [number, number, number], alpha: number, cssPx: number): void {
     (this.ink.uniforms.color.value as Color).setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, LinearSRGBColorSpace);

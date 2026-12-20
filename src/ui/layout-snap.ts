@@ -2,7 +2,7 @@
 // it reads each element's box and computed style here, so the page's own files keep their read allowance falling.
 
 /** An element's box on the page, in CSS px (transforms included). */
-// (the one readBox: the 2D sheet's and the Tests dock's helpers re-export it, 12-prong review P10-11; a missing element throws, as it always did)
+// (the one readBox: the base sheet's and the Tests dock's helpers re-export it, 12-prong review P10-11; a missing element throws, as it always did)
 export const readBox = (el: Element | null | undefined): DOMRect => el!.getBoundingClientRect();
 /** The boxes of an element, one for each line it covers (an inline element that wraps has several; its one bounding box would cover the words between). */
 export const readLineBoxes = (el: Element): DOMRect[] => [...el.getClientRects()];

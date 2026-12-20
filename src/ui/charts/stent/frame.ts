@@ -1,5 +1,5 @@
-// The stent pictures as frames (2D: tool-stent.js side view, stent-trace-pic.js, stent-drop-pic.js; looks chart-looks/stent.js). Each picture is laid out in the 2D units (a 320 wide picture), then
-// every coordinate, stroke width, dash and type size is scaled to the card's width: the SVG's viewBox did the same in 2D. Words are at least 12 px.
+// The stent pictures as frames (tool-stent.js side view, stent-trace-pic.js, stent-drop-pic.js; looks chart-looks/stent.js). Each picture is laid out in the figure units (a 320 wide picture), then
+// every coordinate, stroke width, dash and type size is scaled to the card's width: the SVG's viewBox did the same in the original. Words are at least 12 px.
 import type { ChartCtx } from '../Chart.tsx';
 import { look, type Look } from '../looks.ts';
 import type { Rgba } from '../colour.ts';
@@ -15,7 +15,7 @@ import { clamp } from '../../../shared/num.ts';
 const H = { host: 'stent' };
 const a = (c: Rgba, k: number): Rgba => [c[0], c[1], c[2], c[3] * k];
 
-/** The words' size in units for a card of width W: 12 px at the least, the card's data size when the picture is wide, never over 16 units (2D fitAll). */
+/** The words' size in units for a card of width W: 12 px at the least, the card's data size when the picture is wide, never over 16 units (original fitAll). */
 export function unitSize(c: ChartCtx): { k: number; fs: number } {
   const W = Math.max(200, c.w), k = W / VW;
   return { k, fs: Math.max(12 / k, Math.min(16, Math.max(9, c.type.sm / k))) };

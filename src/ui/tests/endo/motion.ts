@@ -1,4 +1,4 @@
-// How the scope's field moves between states (2D instruments.js createEndoscopy draw()): the size, presence and stigmata follow the model's running mean continuously (SIZE_TAU_MS), a banded
+// How the scope's field moves between states (the original instruments.js createEndoscopy draw()): the size, presence and stigmata follow the model's running mean continuously (SIZE_TAU_MS), a banded
 // column deflates at once and its knuckle and band cinch in a beat later (DEFLATE_TAU_MS, BAND_TAU_MS, BAND_DELAY_MS), the balloon and the bleed ease in and out. Pure and on the display clock
 // (dt in ms), so a paused model still finishes an ease. Nothing is drawn here.
 import { endoGrow, airRatio, airFlat } from '../kit/endo-size.js';

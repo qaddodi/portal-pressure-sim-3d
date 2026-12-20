@@ -1,5 +1,5 @@
-// The forest plot of the landmark trials and one trial's arms as bars (2D: trial-forest.js, host 'forest'). Pure: the same trials at the same width and type
-// size always give the same drawing. Words and rules are the 2D file's; every word is set at 12 px or more.
+// The forest plot of the landmark trials and one trial's arms as bars (original: trial-forest.js, host 'forest'). Pure: the same trials at the same width and type
+// size always give the same drawing. Words and rules are the original file's; every word is set at 12 px or more.
 import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 import { trialOf, wrapWords, KIND_WORDS, type Trial } from '../trial/model.ts';
 import type { Measure } from '../flows/layout.ts';

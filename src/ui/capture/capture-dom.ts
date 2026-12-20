@@ -1,5 +1,5 @@
 // The impure half of Capture: the page read once, element by element, into a drawing list (what the person sees: boxes, borders, shadows, words, the icons' shapes, the charts' canvases),
-// and that list painted on one 2D canvas at the device's pixel ratio. The figure itself is the stage drawn once at that ratio (scene/figure-shot.ts), laid in where its canvas stands, so
+// and that list painted on one flat canvas at the device's pixel ratio. The figure itself is the stage drawn once at that ratio (scene/figure-shot.ts), laid in where its canvas stands, so
 // the cards, tags, legends, bars and sheets come out over it in the order the page paints them. Runs on a tap, never in a frame. (figure-image-dom.ts does the same for the label layers only;
 // the two share the painter for boxes, words, shapes and lines.) What a picture cannot carry: a frosted glass's blur and a CSS mask; the glass's colour and its shadow come out.
 import { clock, type TimerId } from '../../clock/frame.ts';

@@ -1,5 +1,5 @@
-// What colour a lobule vessel wears under the colour lens: a port of the 2D lobule's `inkOf`/`tubeRGB` (lobule-zoom-field.js), on the scene's own lens ramps
-// (lenses/model.ts, the 2D app's colormap copied per look). A vessel has a colour at each end and the GPU blends along it; here every vertex of a tube carries
+// What colour a lobule vessel wears under the colour lens: a port of the original lobule's `inkOf`/`tubeRGB` (lobule-zoom-field.js), on the scene's own lens ramps
+// (lenses/model.ts, the original colormap copied per look). A vessel has a colour at each end and the GPU blends along it; here every vertex of a tube carries
 // its own, which is the same straight line in colour between the two ends (the sinusoid's value runs from the central vein's to the inlet's by `sinW`).
 //   seg: 'pv' the portal venule (end-on), 'in' the inlet venule (w along it 0 at the tract .. 1 at the sinusoids), 'sin' a sinusoid or anastomosis (w = sinW(rho), 1 at
 //   the lobule's edge, 0 at the central vein), 'cv' the central vein, 'art' the arteriole's twig (one tone, the lens does not colour it: a junction skin that joins a twig to its sinusoid
@@ -17,10 +17,10 @@ import { LOBULE_PALETTES } from './tones.ts';
 
 export type Seg = 'pv' | 'in' | 'sin' | 'cv' | 'art';
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-/** The lobule's own pressure steps are shown to the half mmHg, as the 2D painter does (qP). */
+/** The lobule's own pressure steps are shown to the half mmHg, as the original painter does (qP). */
 const qP = (v: number) => Math.round(v * 2) / 2;
 
-/** How far out along the sinusoids a point is, weighted as the 2D painter does: 0 at the central vein, 1 at the lobule's edge (sinW). */
+/** How far out along the sinusoids a point is, weighted as the original painter does: 0 at the central vein, 1 at the lobule's edge (sinW). */
 export const sinW = (rho: number): number => clamp((rho - 0.075) / (0.92 - 0.075), 0, 1) ** 0.8;
 
 const NI: Record<string, number> = Object.fromEntries((NODES as { id: string }[]).map((n, i) => [n.id, i]));
@@ -41,7 +41,7 @@ export interface InkContext {
 }
 
 const VEL_RANGE: [number, number] = [1 / 1.5, 1.5];
-const SHADE: Rgb = hexToRgb01('#603A5C');   // (the 2D --lz-shade)
+const SHADE: Rgb = hexToRgb01('#603A5C');   // (the original --lz-shade)
 const NEUTRAL_GREY: Rgb = hexToRgb01(LENS_SHARED.neutral);
 const tmp: Rgb = [0, 0, 0];
 
@@ -66,7 +66,7 @@ export function inkAt(c: InkContext, seg: Seg, w: number, out: Rgb): Rgb {
     const sat = seg === 'pv' ? a : seg === 'in' ? lerp(a, b, w) : seg === 'cv' ? cc : cc + (b - cc) * w;
     v = samplerFor(c.look, 'oxygen').at(oxygenPos(sat), tmp);
   } else if (lens === 'origin' || lens === 'firstpass') {
-    v = NEUTRAL_GREY;   // (the 2D app greys the lumen and draws the origin lanes over it)
+    v = NEUTRAL_GREY;   // (the original app greys the lumen and draws the origin lanes over it)
   } else if (lens === 'neutral') {
     const P = LOBULE_PALETTES[c.look].tones, a = hexToRgb01(P.portal), b = hexToRgb01(P.sys), k = seg === 'cv' ? 1 : seg === 'sin' ? 1 - w : 0;
     v = [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
@@ -76,7 +76,7 @@ export function inkAt(c: InkContext, seg: Seg, w: number, out: Rgb): Rgb {
     else if (lens === 'direction') v = hexToRgb01(m.rev[e] ? tok.flowReversed : tok.flowNormal);
     else if (lens === 'flow') v = samplerFor(c.look, 'flow').at(flowPos(Math.abs(m.Qs[e]) * MPS_TO_LPM), tmp);
     else v = samplerFor(c.look, 'velocity').at(velPos(Math.abs(m.Qs[e]) / Math.max(1e-6, Math.abs(m.Q0[e] ?? m.Qs[e])), VEL_RANGE), tmp);
-  } else {   // 'system' and anything else: the pressure's own colours, not rounded (the 2D default)
+  } else {   // 'system' and anything else: the pressure's own colours, not rounded (the original default)
     const x = seg === 'pv' || seg === 'in' ? m.P1 : seg === 'cv' ? m.P3 : m.P3 + (m.P2 - m.P3) * w;
     v = samplerFor(c.look, 'pressure').at(x, tmp);
   }

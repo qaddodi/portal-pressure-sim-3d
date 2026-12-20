@@ -1,4 +1,4 @@
-// The Tests card's shell, as the 2D dock has it (dock.js, dock-sheet.js, seg-glide.js, swipe.js, hand-over.js, lazy-pane.js): the numbers it takes from the 2D app are copied by script and checked here;
+// The Tests card's shell, as the dock has it (dock.js, dock-sheet.js, seg-glide.js, swipe.js, hand-over.js, lazy-pane.js): the numbers it takes are copied by script and checked here;
 // the rules that are pure (place, store, the classes .app wears, the status words) are run; the gestures (swipe, pull, divider) are driven with stand-in elements and touch events, no browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,11 +15,11 @@ import type { PaneId } from '../src/ui/tests/panes.ts';
 import { attachDivider, sheetHeightOf } from '../src/ui/tests/dock/resize.ts';
 import { need } from '../src/ui/tests/dock/lazy.ts';
 import { TABS } from '../src/ui/tests/panes.ts';
-// @ts-ignore plain JS copied from the 2D app
+// @ts-ignore plain JS copied from the original app
 import { chosen } from '../src/ui/treat/seg-glide.ts';
-// @ts-ignore plain JS copied from the 2D app
+// @ts-ignore plain JS copied from the original app
 import { handOver } from '../src/ui/tests/kit/hand-over.js';
-// @ts-ignore plain JS copied from the 2D app
+// @ts-ignore plain JS copied from the original app
 import { testsHalfPx } from '../src/ui/tests/kit/stack-plan.js';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -27,7 +27,7 @@ const layer = read('src/ui/tests/TestsLayer.tsx');
 const safe = { top: 0, right: 0, bottom: 0, left: 0 };
 
 
-test('the sideways phone\'s rules are the 2D rules with .app wearing what :has(#dock.side) asked', () => {
+test('the sideways phone\'s rules are the original rules with .app wearing what :has(#dock.side) asked', () => {
   const css = read('src/ui/tests/dock/dock-side.generated.css');
   assert.match(css, /\.app\.dock-open\.dock-side \.vdock \{ right: calc\(var\(--safe-r\) \+ var\(--side-ws-w, 340px\)/, 'the play bar ends at the card');
   assert.match(css, /\.app\.dock-open\.dock-side \.vdock \.readouts \{ display: none; \}/);
@@ -45,7 +45,7 @@ test('placement numbers: the fixed side width, the sideways phone\'s remembered 
   assert.equal(dl, 'phone-landscape');
   assert.ok(Math.abs(testsPlace(ls, dl).rect.w - 379.8) < 1e-9); assert.equal(testsPlace(ls, dl, { widthPx: 430 }).rect.w, 430, 'the divider\'s width is kept');
   assert.ok(testsPlace(ls, dl).rect.h > 150, 'a phone held sideways has the laptop\'s foot, not the thumb dock\'s (the card was 134 px tall)');
-  assert.deepEqual(sheetStops('phone-portrait', 844, 600), [Math.round(HALF_SHARE * 844), 600], 'Half is 2D\'s 520 px, held under HALF_SHARE of the screen');
+  assert.deepEqual(sheetStops('phone-portrait', 844, 600), [Math.round(HALF_SHARE * 844), 600], 'Half is the original\'s 520 px, held under HALF_SHARE of the screen');
   // (and never nearer Full than WANT_CLEAR, the share included: Mohammad, 4 Dec 2026, "Half stops 100 px under Full", bug hunt S1)
   assert.deepEqual(sheetStops('phone-portrait', 1200, 600), [600 - WANT_CLEAR, 600]);
   assert.deepEqual(sheetStops('phone-portrait', 1200, 800), [TESTS_HALF_PX, 800]);
@@ -94,12 +94,12 @@ test('.app wears what the card tells it: dock-open, instrument-focus, tests-grad
   assert.ok(layer.includes('publishSideWidth(app, open && !away && side ? place.rect.w : null)'), '--side-ws-w follows the card\'s width');
 });
 
-test('the head\'s status: nothing while it runs, Paused, the day count (2D dayText); the Doppler\'s vessel is never named beside the title (its menu names it, 4 Dec W7)', () => {
+test('the head\'s status: nothing while it runs, Paused, the day count (original dayText); the Doppler\'s vessel is never named beside the title (its menu names it, 4 Dec W7)', () => {
   assert.equal(statusWords(true, 0), ''); assert.equal(statusWords(false, 0), 'Paused'); assert.equal(statusWords(true, 41), 'Day 41'); assert.equal(statusWords(false, 41), 'Paused · Day 41');
   assert.ok(!layer.includes('sub={status.vessel}') && !layer.includes('dop-on'), 'no vessel beside the title');
 });
 
-test('the layer builds the card the 2D dock does: the divider, the grab handle, the title and status, the pick hint, the staged and leaving panes', () => {
+test('the layer builds the card the original dock does: the divider, the grab handle, the title and status, the pick hint, the staged and leaving panes', () => {
   // (the title, its vessel line, the status and the tabs' slot markers are drawn by the one panel head, surface/PanelHead.tsx and Tabs.tsx)
   const head = read('src/ui/surface/PanelHead.tsx'), tabs = read('src/ui/surface/Tabs.tsx');
   assert.ok(layer.includes('titleClass="dock-title"') && head.includes('className={`card-title${titleClass'), 'the card has dock-title card-title');
@@ -113,9 +113,9 @@ test('the layer builds the card the 2D dock does: the divider, the grab handle, 
   assert.ok(swap.includes('STAGE_MAX = 320') && swap.includes("clock.on('tags'") && swap.includes('n >= 2'), 'two frames, at most 320 ms, then the swap');
   assert.ok(!swap.includes('tabOf'), 'every pane is a tab of its own: no swap in place, every change stages and fades');
   assert.ok(!/requestAnimationFrame/.test(swap + read('src/ui/surface/tab-swipe.ts') + read('src/ui/surface/sheet-pull.ts') + read('src/ui/tests/dock/resize.ts')), 'no raw requestAnimationFrame: the clock');
-  // the 2D sheets that style the states are the ones copied
+  // the original sheets that style the states are the ones copied
   const css = ['app-07-floating', 'app-10-thumb-dock'].map((f) => read(`src/ui/styles/${f}.css`)).join('\n');
-  for (const c of ['.dock-pane.pane-out:not(.active)', '.dock-pane.swipe-peer', '.staging', '.dock-guide', '.workspace-divider']) assert.ok(css.includes(c), `the lifted 2D CSS styles ${c}`);
+  for (const c of ['.dock-pane.pane-out:not(.active)', '.dock-pane.swipe-peer', '.staging', '.dock-guide', '.workspace-divider']) assert.ok(css.includes(c), `the lifted original CSS styles ${c}`);
 });
 
 test('lazy instruments: a tab for one still on its way waits for it; the ones built in are never waited for', () => {
@@ -236,7 +236,7 @@ test('the glide finds the one chosen button of a control (a fold\'s ghost, a hid
   assert.equal(handOver(keep, 'sheet', [top, null]), true); assert.equal(top.scrollTop, 0);
 });
 
-test('a phone\'s Half is 2D\'s (about 90 % of the room, 520 px at most) held under HALF_SHARE of the screen: a pane has its content and the card does not open high up', () => {
+test('a phone\'s Half is the original\'s (about 90 % of the room, 520 px at most) held under HALF_SHARE of the screen: a pane has its content and the card does not open high up', () => {
   const H = 812, R = H - 100 - 90 - 22;
   const [half, full] = sheetStops('phone-portrait', H, R);
   assert.equal(full, Math.round(R));

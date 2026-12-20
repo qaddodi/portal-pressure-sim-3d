@@ -71,7 +71,7 @@ test('the shell, its cut and the nucleus\'s section stay inside the wall\'s foot
   const b = new MeshBuilder(), w = newWeights(); buildShell(b, w, G, xs, -1, 'in', Z.disse); buildShell(b, w, G, xs, -1, 'out', Z.disse);
   assert.equal(w.cell.length, b.count); assert.equal(b.aux.length, b.count);
   for (let i = 0; i < b.count; i++) {
-    const yd = b.p[i * 3 + 1]!, z = b.p[i * 3 + 2]!;   // (side -1, the upper lining: scene y = the 2D's depth, up)
+    const yd = b.p[i * 3 + 1]!, z = b.p[i * 3 + 2]!;   // (side -1, the upper lining: scene y = the original's depth, up)
     assert.ok(yd <= 5.8 + 1e-6 && yd >= 0, 'not past the wall\'s far face, not across the axis');
     assert.ok(z <= 1e-9, 'never above the cut');
     assert.ok(Number.isFinite(b.aux[i]!) && b.aux[i]! >= 0, 'the place down the wall');

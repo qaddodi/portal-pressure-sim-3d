@@ -1,4 +1,4 @@
-// @ts-nocheck (the 2D app's own code, kept as it is)
+// @ts-nocheck (the original's own code, kept as it is)
 // The lobule's look (G21): pure helpers the lobule view draws with, kept here so they can be tested without a canvas.
 
 const LENS_GREY = { sat: 0.12, dim: 0.72 };   // (organ-dim.js LENS_GREY, copied)
@@ -202,7 +202,7 @@ function bandAngFlat(N, i) { return Math.atan2(N[2 * i + 1], N[2 * i]); }
 // A dive aimed at a station draws the lobule's layers over its whole box (lobule-zoom.js, padBox): the box around the lobule's
 // centre (x, y) out to r, past the screen W × H wherever it reaches beyond it, or null when the lobule is on screen already.
 // The wide copy's pixel ratio (lobule-zoom.js, buildWide): always the screen's own, unless the whole box would pass the budget for
-// it: WIDE_PX_TOUCH on an iPhone or iPad, where WebKit refuses 2D canvases past about 384 MB in all (30 M px is 120 MB; with the
+// it: WIDE_PX_TOUCH on an iPhone or iPad, where WebKit refuses canvases past about 384 MB in all (30 M px is 120 MB; with the
 // layers, the lobule's bitmap, the field and its tiles the dive stays under 300 MB); WIDE_PX on a computer. Every phone and iPad
 // keeps full detail: the widest iPad dive measured (13", landscape, no slide text) needs 25.3 M px.
 export const WIDE_PX_TOUCH = 30e6, WIDE_PX = 64e6, WIDE_TILE = 8.35e6;

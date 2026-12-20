@@ -1,4 +1,4 @@
-// The one pressure monitor as a chart frame: the 2D app's own monitor.js (copied, ir/kit/monitor.js) drawn on a recording context (ctx-frame.ts). Every measurement of the
+// The one pressure monitor as a chart frame: the original monitor.js (copied, ir/kit/monitor.js) drawn on a recording context (ctx-frame.ts). Every measurement of the
 // IR pane draws on it (the HVPG catheter, the PPG by IR, the PPG through a TIPS); a script says what the tip reads when (hvpg-script.js HVPG_SCRIPT, reading-scripts.js).
 import type { Frame } from '../../charts/scene.ts';
 import { FrameCtx } from './ctx-frame.ts';

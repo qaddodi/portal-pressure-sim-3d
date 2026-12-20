@@ -23,8 +23,8 @@ test('the azygos arch fades out to the left: alpha 0 at its free end rising to 1
     let len = 0; const seg: number[] = [];
     c.pts.forEach((p, i) => { if (i) { len += Math.hypot(p[0] - c.pts[i - 1]![0], p[1] - c.pts[i - 1]![1], p[2] - c.pts[i - 1]![2]); } seg.push(len); });
     const faded = f.to * len;
-    // (the landing of the collaterals: in the placed anatomy the esophageal collateral C1b ends on the arch 0.65 of the way along it (the 2D figure's node at [-0.42, 1.753] is not on the placed arch, which starts where the ascending lumbar C9 runs into
-    //  it). The fade runs from the free end to that landing and no further, so the collateral joins where the arch is whole; the 2D arch carried 30 units on behind its landing and faded over 3+ diameters there, the placed arch has 2.9 diameters
+    // (the collaterals' landing: collateral C1b ends on the placed arch 0.65 along it (the node at [-0.42, 1.753] is off it; the arch starts where the ascending lumbar C9 runs into
+    //  it). The fade runs from the free end to that landing, so it joins where the arch is whole; the old arch carried 30 units on and faded over 3+ diameters, the placed arch has 2.9
     //  before its landing, and the fade takes all of them)
     const c1 = coursesOf(NETWORK_BY_ID.get('C1b')!, REST)[0]!, q = c1.pts[c1.pts.length - 1]!;
     let bd = Infinity, at = 0;

@@ -1,4 +1,4 @@
-// The earlier reading shown faint beside a live reading instrument (2D presenter-question.js toolGhost, D3): a Doppler on the main portal vein, a FibroScan on the liver or the spleen, with the
+// The earlier reading shown faint beside a live reading instrument (presenter-question.js toolGhost, D3): a Doppler on the main portal vein, a FibroScan on the liver or the spleen, with the
 // number it read at the slide the change counts from ("Before 24 cm/s"). tool.delta, else the slide's own delta; none when a tile of the slide already gives the change and where it came from.
 import { fmt } from '../charts/fmt.ts';
 
@@ -7,7 +7,7 @@ const GHOST: Record<string, [string, string, number]> = { fibroscan: ['lsm', 'kP
 
 export interface Ghost { label: string; value: string }
 
-/** cs: the 2D slide; ids/kickers: the deck's slides in order; fpOf: a slide's settled fingerprint by id; stateOf: the slide each slide's state was made at (the slide before a `delta: true` is the one whose state it is). */
+/** cs: the slide; ids/kickers: the deck's slides in order; fpOf: a slide's settled fingerprint by id; stateOf: the slide each slide's state was made at (the slide before a `delta: true`). */
 export function ghostOf(cs: Rec, i: number, slides: readonly { id: string; kicker?: string }[], fpOf: (id: string) => Rec | null, stateOf: readonly number[]): Ghost | null {
   const tool = (cs.tool ?? {}) as Rec, kind = tool.kind === 'fibroscan' && tool.organ === 'spleen' ? 'spleen' : String(tool.kind ?? '');
   const g = GHOST[kind];

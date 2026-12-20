@@ -43,10 +43,10 @@ test('a healthy patient has no fluid: dashes in the tiles, the empty belly, the 
   assert.equal(abView(null, null, null), null);
 });
 
-test('the belly is 2D\'s own element, its fluid written as 2D writes it; the pressure is one figure row with its rating word only when it is high', async () => {
+test('the belly is the original\'s own element, its fluid written as the original writes it; the pressure is one figure row with its rating word only when it is high', async () => {
   const { frame } = await frameFor('cirr-decomp');
   const v = abView(frame.metrics, frame.params, 300)!;
-  // 2D instruments.js riseTxt: the fluid risen by whole percents
+  // the original instruments.js riseTxt: the fluid risen by whole percents
   assert.equal(riseTxt(0), '0px 100%'); assert.equal(riseTxt(0.85), '0px 15%'); assert.equal(riseTxt(v.fill), `0px ${100 - Math.round(v.fill * 100)}%`);
   assert.deepEqual(RATE_ARROW, { up: '▲', down: '▼', steady: '' });
   assert.equal(v.iapNum, `${v.iapV} mmHg`);

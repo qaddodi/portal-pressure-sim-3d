@@ -1,4 +1,4 @@
-// Where the portal blood goes, as numbers (ported from the 2D app's tool-flows.js): the shares of the one bar, from the model's flows.
+// Where the portal blood goes, as numbers (ported from the original tool-flows.js): the shares of the one bar, from the model's flows.
 // @ts-ignore the pinned engine copy is plain JS
 import { EDGES, PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES } from '../../../engine/hales/portal/topology.js';
 

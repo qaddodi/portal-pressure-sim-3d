@@ -31,7 +31,7 @@ export const renderPart = scenePart<CelScene>()({
     this.microDpr = dpr; this.micro?.lobule.setDpr(dpr);
     this.disease.organs.setDpr(dpr);
     MICRO_DPR.value = dpr;   // (the micro parts' lines drawn in the fill are CSS px wide on every screen)
-    // Two passes, as the 2D figure paints: the organs first, then the vessels (and what is in them) over the cleared depth, so no organ's relief ever hides a vessel and a joined
+    // Two passes, as the figure paints: the organs first, then the vessels (and what is in them) over the cleared depth, so no organ's relief ever hides a vessel and a joined
     // vessel never looks cut. (The vessels keep their own depth among themselves: their tiers.)
     const cam = this.rig.camera, mask = cam.layers.mask, ac = gl.autoClear;
     // the scene's matrices once, here: the mask passes draw from the layer lists (compositor.ts), which never update them, and the bounds below read them

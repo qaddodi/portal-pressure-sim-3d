@@ -1,4 +1,4 @@
-// Colours as [r, g, b, a] in 0..1 (straight alpha, sRGB), and the two mixes the 2D chart looks use: color-mix in srgb and in oklab,
+// Colours as [r, g, b, a] in 0..1 (straight alpha, sRGB), and the two mixes the original chart looks use: color-mix in srgb and in oklab,
 // premultiplied, with a missing percentage the rest of 100 and a total under 100 lowering the alpha (CSS Color 5).
 
 export type Rgba = readonly [number, number, number, number];

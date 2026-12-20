@@ -1,7 +1,7 @@
-// Where an organ's silhouette is, for a device that rests on its edge (the FibroScan probe: 2D puts its tip ON the organ's outline and aims it inward, stage-scan.js scanTipLocal). The 2D tip is a fraction of
-// the organ's box; the 3D organs are meshes inflated from the 2D outlines and then scaled (the spleen's size), so a fraction of their box lands wherever the mesh's shape puts it, inside the organ as often as
+// Where an organ's silhouette is, for a device on its edge (the FibroScan probe puts its tip ON the organ's outline and aims it inward, stage-scan.js scanTipLocal). The old tip is a fraction of
+// the organ's box; the 3D organs are meshes inflated from outlines, then scaled (the spleen's size), so a fraction of their box lands wherever the mesh's shape puts it, inside the organ as often as
 // on it (owner, 20 Nov 2026: "the fibroscanners are NOT on top of the organs... floating on top in front of it"). The tip is now found, not guessed: the organ's coverage of the plate is baked once from its
-// geometry (in the geometry's own frame, so the organ's current size and place cost nothing), and the line from the 2D point along the probe's aim is walked to the silhouette.
+// geometry (in the geometry's own frame, so the organ's current size and place cost nothing), and the line from the original point along the probe's aim is walked to the silhouette.
 import { Matrix4, Vector3, type BufferGeometry } from 'three';
 import { drain } from '../../organs/ge-junction.ts';
 

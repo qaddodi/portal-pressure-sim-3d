@@ -1,4 +1,4 @@
-// The stent's waist bracket in the figure (Mohammad, 21 Nov: "we used to have a bracket showing the waist of the TIPS in the 2D version"; 2D tips-figure.js and the card's picture draw it): a quiet
+// The stent's waist bracket in the figure (Mohammad, 21 Nov: "we used to have a bracket showing the waist of the TIPS in the 2D version"; tips-figure.js and the card's picture draw it): a quiet
 // bracket beside the stent, from where the waist's flat floor starts to where it ends, with a short tick at each end pointing at the stent. It FOLLOWS THE STENT'S CURVE (Mohammad, 26 Nov: it was a
 // straight bar between the two ends and cut across the wall on a bend): one SVG path through points on the stent's own axis, each offset one wall plus a gap along the axis's local normal (placeCurve, pure).
 // It is DOM like the stenosis arrowheads (clamp-marks.ts), written by the clock's tags phase (the path's text only when it moved by a tenth of a pixel, and `opacity`), and it fades in as the waist

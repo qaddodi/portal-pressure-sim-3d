@@ -35,7 +35,7 @@ import { HV_VALID_KEY, HV_READINGS, hvpgNotMeasurable, hvpgBesideStent } from '.
 
 import { clock } from '../../clock/frame.ts';
 import { reduced } from '../../ui/a11y/motion.ts';
-/** How long the figure takes to ease to the next slide's state when the patient stays (ms; slide-motion.ts: 2D's MORPH_ONE_MS). */
+/** How long the figure takes to ease to the next slide's state when the patient stays (ms; slide-motion.ts: the original MORPH_ONE_MS). */
 export const MORPH_MS = 1200;
 
 /** Every text of a deck that can print a reading taken at another slide ({ppg@narrow}): the slides' lines, their cases and case questions, the checks, and the words each compare button brings. */
@@ -64,11 +64,11 @@ export function linkStates(deck: Deck): () => void {
   // (the patients this talk's questions open on and its compare buttons make from nothing come in the talk's own baked file: fetched with the talk, so the first visit makes no patient, starts.ts)
   if (deck.slides.some((s, i) => startNeeded(s, copied.slides[i], i) || buttonStartsOf(copied.slides[i] ?? {}).length)) void loadStarts(deck.id);
   let morphed: unknown = null;
-  // where the talk came from (2D lastAt): a slide reached by Back or a jump back does not play its days (2D `back`), it shows where they ended
+  // where the talk came from (original lastAt): a slide reached by Back or a jump back does not play its days (original `back`), it shows where they ended
   let lastStop = -1, from = -1;
   // the stop whose time-lapse moved the camera (its push, or its end framing): the camera is brought to the next slide's own framing as it is left, whatever that slide asks of the scene
   let pushedAt = -1;
-  // a time-lapse waits for its slide to land (2D playLapse runs after the move: the camera still, the cards in, a case card lifted) and plays only if that slide is still the one on show
+  // a time-lapse waits for its slide to land (original playLapse runs after the move: the camera still, the cards in, a case card lifted) and plays only if that slide is still the one on show
   let waiting: { stop: number; run: () => void } | null = null;
   // (the capture's rest of a time-lapse slide, lapse-view.ts: which of the two the page shows now)
   let lapseShown: LapseShown = 'none';
@@ -124,7 +124,7 @@ export function linkStates(deck: Deck): () => void {
     // (the next slide's Lobule plate is painted ahead while this slide rests, when it has a patient of its own: scene/lobule/next-plate.ts)
     setNextPlate(stop.kind === 'slide' ? nextLobuleHint(stops, pos.stop, deck.slides, copied.slides, (j) => res?.[j], patient.reference) : null);
     const own = res?.[i]?.snap, cs0 = stop.kind === 'slide' ? copied.slides[i] : undefined;
-    // (2D `pre`: a slide that plays its procedure, going forward, lands on the state BEFORE it; its own state, with the result, comes only from the run, or Back from the slide after)
+    // (original `pre`: a slide that plays its procedure, going forward, lands on the state BEFORE it; its own state, with the result, comes only from the run, or Back from the slide after)
     // (a procedure that is an engine action, a band or a tap, has no params to undo: the state before it is the slide before's, as procs-link.ts snapsOfSlide runs it)
     const morph = !!(cs0?.procedure && (specOf(procKindOf(cs0.procedure) ?? '') as { morph?: boolean } | null)?.morph);
     const before = (res?.[i]?.before as { snap?: unknown } | null | undefined)?.snap ?? (morph && i > 0 ? res?.[i - 1]?.snap : undefined);
@@ -161,7 +161,7 @@ export function linkStates(deck: Deck): () => void {
         if (asked === 'end') lapseShown = 'end';
         if (cam) { pushedAt = pos.stop; queueMicrotask(() => showPushEnd(cam)); }   // (after the scene's own move to the slide's framing, so the figure goes once, to where the days end)
         // A new patient blends in: the engine eases every colour and value from the old patient's to the new one's over the slide's own time (morphMsFor), nothing darkens
-        // and nothing cuts (owner, 24 Nov 2026: no dim on a slide change, case card or not; the 2D app's dip under a wash is gone).
+        // and nothing cuts (owner, 24 Nov 2026: no dim on a slide change, case card or not; the original dip under a wash is gone).
         sendEngine({ type: 'morph', snap, ms: morphMsFor(cs) });   // (held until the engine is up when the talk opened first: engine/boot.ts)
       }
     }

@@ -1,5 +1,5 @@
 // Every catheter, tube, wire and scope bends smoothly (owner, 26 Nov 2026: the Sengstaken-Blakemore tube turned into the stomach at the GE junction in an acute kink; "real catheters ... don't kink like that").
-// Root cause: each device laid its own path from its anatomy's waypoints and none had to answer for how sharply it turned (the tamponade tube's 2D bend was 16 figure units, 20 tube radii; BRTO's and BATO's route
+// Root cause: each device laid its path from its anatomy's waypoints and none answered for how sharply it turned (the tamponade tube's old bend was 16 units, 20 tube radii; BRTO's and BATO's route
 // turned within about 1.5 shaft radii at the renal vein and the shunt). The rule is now ONE: a device has a minimum bend radius (bend-path.ts DEVICE_BEND_RADII, in its own shaft radii) and every path goes
 // through `limitBend`. This test walks every device's path as the scene draws it and fails if any stretch turns more tightly than its device's radius. A device kind with no sampler here fails the test, so a new
 // device cannot be added without its path being walked.
@@ -52,7 +52,7 @@ for (const kind of Object.keys(DEVICE_BEND_RADII) as DeviceKind[]) {
   });
 }
 
-test('the test bites: the 2D app\'s own tube path (the acute kink at the GE junction) is tighter than the tube\'s radius', async () => {
+test('the test bites: the original\'s own tube path (the acute kink at the GE junction) is tighter than the tube\'s radius', async () => {
   await organsReady;
   const raw = (tubePath() as { pts: [number, number][] }).pts.map(([x, y]) => [x3(x) + wayShift(y3(y)), y3(y), scopeZ(x3(x), y3(y))] as V3);
   const R = TUBE_MIN_BEND / UNITS_PER_SCENE, m = minBendRadius(raw, bendWindow(raw, R));

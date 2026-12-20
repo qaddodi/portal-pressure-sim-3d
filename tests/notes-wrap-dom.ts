@@ -6,20 +6,33 @@ export const SENTENCE_PX = 40;
 export const LINE_PX = 15;
 
 export class El {
-  children: El[] = []; parentElement: El | null = null; h = 0; attrs: Record<string, string> = {};
+  children: El[] = []; parentElement: El | null = null; attrs: Record<string, string> = {};
+  // (a height stands until something under the element changes: the page maker reads heights millions of times a talk, and each read walked the whole subtree)
+  #stale = true; #epoch = -1; #was = 0;
+  /** a change to this element: the document's version moves, and its height and every height above it are read again (`kids`: its children's too, whose size reads its style) */
+  touch(kids = false): void {
+    this.ownerDocument.version++;
+    // (from the parent up: an element whose height a test stands in for never clears its own mark, and its parents must still hear it)
+    this.#stale = true;
+    for (let e = this.parentElement; e && !e.#stale; e = e.parentElement) e.#stale = true;
+    if (kids) for (const c of this.children) c.#stale = true;
+  }
+  #h = 0;
+  get h(): number { return this.#h; }
+  set h(v: number) { this.#h = v; this.touch(); }
   vars: Record<string, string> = {};
   // (every change bumps the document's version, so a model may keep what it measured while nothing changes)
   #cls = ''; #text = '';
   get className(): string { return this.#cls; }
-  set className(v: string) { this.#cls = v; this.#tokens = null; this.ownerDocument.version++; }
+  set className(v: string) { this.#cls = v; this.#tokens = null; this.touch(); }
   get text(): string { return this.#text; }
-  set text(v: string) { this.#text = v; this.ownerDocument.version++; }
+  set text(v: string) { this.#text = v; this.touch(); }
   style = ((el: El) => ({
     // (written whole, as a browser takes it: the declarations it holds, and no other)
     get cssText(): string { return Object.entries(el.vars).map(([k, v]) => `${k}: ${v}`).join('; '); },
-    set cssText(v: string) { el.vars = {}; for (const d of v.split(';')) { const i = d.indexOf(':'); if (i > 0) el.vars[d.slice(0, i).trim()] = d.slice(i + 1).trim(); } el.ownerDocument.version++; },
-    setProperty: (k: string, v: string) => { el.vars[k] = v; el.ownerDocument.version++; },
-    removeProperty: (k: string) => { delete el.vars[k]; el.ownerDocument.version++; }, getPropertyValue: (k: string): string => el.vars[k] ?? '',
+    set cssText(v: string) { el.vars = {}; for (const d of v.split(';')) { const i = d.indexOf(':'); if (i > 0) el.vars[d.slice(0, i).trim()] = d.slice(i + 1).trim(); } el.touch(true); },
+    setProperty: (k: string, v: string) => { el.vars[k] = v; el.touch(true); },
+    removeProperty: (k: string) => { delete el.vars[k]; el.touch(true); }, getPropertyValue: (k: string): string => el.vars[k] ?? '',
   }))(this);
 
   readonly tagName: string; readonly ownerDocument: Doc;
@@ -34,19 +47,20 @@ export class El {
       remove: (...cs: string[]) => { const k = set(); for (const c of cs) k.delete(c); put(k); },
       toggle: (c: string, on: boolean) => { const k = set(); if (on) k.add(c); else k.delete(c); put(k); } };
   }
-  append(...xs: El[]) { this.ownerDocument.version++; for (const x of xs) { x.remove(); x.parentElement = this; this.children.push(x); } }
+  append(...xs: El[]) { this.touch(); for (const x of xs) { x.remove(); x.parentElement = this; this.children.push(x); } }
   insertBefore(x: El, ref: El | null) {
-    this.ownerDocument.version++; x.remove(); x.parentElement = this;
+    this.touch(); x.remove(); x.parentElement = this;
     const i = ref ? this.children.indexOf(ref) : -1;
     if (i < 0) this.children.push(x); else this.children.splice(i, 0, x);
   }
-  replaceChildren(...xs: El[]) { this.ownerDocument.version++; for (const c of this.children) c.parentElement = null; this.children = []; this.append(...xs); }
+  replaceChildren(...xs: El[]) { this.touch(); for (const c of this.children) c.parentElement = null; this.children = []; this.append(...xs); }
   replaceWith(...xs: El[]) {
-    this.ownerDocument.version++; const p = this.parentElement; if (!p) return;
+    const p = this.parentElement; if (!p) return;
+    p.touch();
     const i = p.children.indexOf(this); this.remove();
     for (const [j, x] of xs.entries()) { x.remove(); x.parentElement = p; p.children.splice(i + j, 0, x); }
   }
-  remove() { this.ownerDocument.version++; const p = this.parentElement; if (p) p.children.splice(p.children.indexOf(this), 1); this.parentElement = null; }
+  remove() { const p = this.parentElement; if (p) p.touch(); else this.ownerDocument.version++; if (p) p.children.splice(p.children.indexOf(this), 1); this.parentElement = null; }
   cloneNode(deep: boolean): El {
     const e = new El(this.tagName, this.ownerDocument);
     Object.assign(e, { className: this.className, text: this.text, h: this.h, attrs: { ...this.attrs }, vars: { ...this.vars } });
@@ -60,10 +74,10 @@ export class El {
   get nextElementSibling(): El | null { const p = this.parentElement; return p ? p.children[p.children.indexOf(this) + 1] ?? null : null; }
   get textContent(): string { return this.text + this.children.map((c) => c.textContent).join(''); }
   set textContent(t: string) { for (const c of this.children) c.parentElement = null; this.children = []; this.text = t; }
-  setAttribute(k: string, v: string) { this.attrs[k] = v; this.ownerDocument.version++; }
+  setAttribute(k: string, v: string) { this.attrs[k] = v; this.touch(); }
   getAttribute(k: string): string | null { return this.attrs[k] ?? null; }
   getAttributeNames(): string[] { return Object.keys(this.attrs); }
-  removeAttribute(k: string) { delete this.attrs[k]; this.ownerDocument.version++; }
+  removeAttribute(k: string) { delete this.attrs[k]; this.touch(); }
   matches(sel: string) { const [tag, ...cls] = sel.split('.'); return (!tag || tag === this.tagName) && cls.every((c) => this.classList.contains(c)); }
   querySelector(sel: string): El | null { for (const c of this.children) { if (c.matches(sel)) return c; const f = c.querySelector(sel); if (f) return f; } return null; }
   contains(x: El | null): boolean { for (let e = x; e; e = e.parentElement) if (e === this) return true; return false; }
@@ -71,6 +85,13 @@ export class El {
   get height(): number {
     // (the model of a real talk's page (notes-model-dom.ts): heights from the words' letters at the width an element is set at)
     if (this.ownerDocument.model) return this.ownerDocument.model.height(this);
+    // (a region of columns grows to what its sheet leaves it, which other parts of the sheet decide: read every time)
+    const d = this.ownerDocument;
+    if (this.hasClass('cols')) return this.measured();
+    if (this.#stale || this.#epoch !== d.epoch) { this.#was = this.measured(); this.#stale = false; this.#epoch = d.epoch; }
+    return this.#was;
+  }
+  private measured(): number {
     const kids = this.children.reduce((a, c) => a + c.height, 0);
     if (this.classList.contains('plate-sp')) return 0;
     if (this.classList.contains('fig')) return this.figHeight();
@@ -125,11 +146,19 @@ export class Doc {
   /** bumped by every change to any element of the document */
   version = 0;
   body = new El('body', this);
-  bodyOver = 0;
+  /** moves with each setting below, which every height reads */
+  epoch = 0;
+  #bodyOver = 0; #figPx = 0; #figAtMm = 1; #lineChars = 0;
+  get bodyOver(): number { return this.#bodyOver; }
+  set bodyOver(v: number) { this.#bodyOver = v; this.epoch++; this.version++; }
   /** how tall each figure prints, px, at `figAtMm` wide (0: figures take no height, as before) */
-  figPx = 0; figAtMm = 1;
+  get figPx(): number { return this.#figPx; }
+  set figPx(v: number) { this.#figPx = v; this.epoch++; this.version++; }
+  get figAtMm(): number { return this.#figAtMm; }
+  set figAtMm(v: number) { this.#figAtMm = v; this.epoch++; this.version++; }
   /** characters a line (0: paragraphs measured by their sentences) */
-  lineChars = 0;
+  get lineChars(): number { return this.#lineChars; }
+  set lineChars(v: number) { this.#lineChars = v; this.epoch++; this.version++; }
   /** the model of a real talk's page, where heights come from the words (notes-model-dom.ts); null: the stand-in heights above */
   model: { height(e: El): number; width(e: El): number; top(e: El): number; room(e: El): number } | null = null;
   /** reads markup into an element's children (set by notes-model-dom.ts) */

@@ -1,5 +1,5 @@
 // A fresh Doppler probe must appear while the view drifts a little under it (owner lead, 21 Nov: the gentle tilt, a laptop's pointer or a phone's motion sensor, moves the figure every frame in free play).
-// Root cause: the probe's "wait to see its place hold still for 200 ms" (2D createProbeMind, `sig`) was keyed on the plate's map to 0.01, the gate's place to 4 px and the turn to 5 degrees, so any drift
+// Root cause: the probe's "wait to see its place hold still for 200 ms" (createProbeMind, `sig`) was keyed on the plate's map to 0.01, the gate's place to 4 px and the turn to 5 degrees, so any drift
 // restarted the wait every search and a probe not yet shown never came in. What has to hold still is the PLACE it would take (side, end, size), not the view's numbers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

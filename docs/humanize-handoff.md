@@ -42,7 +42,7 @@ He asked that the writer use its own judgment, with his `HUMANIZER.md` (in `qadd
 - **US spelling, fixed in the talk itself**, never by a print-only replacement.
 
 The cases still most worth a reader's eye: the newer 3D-authored text (the amend files, Same gradient, Two lesions, Ten years) is more figurative
-than the copied 2D talks, and the say lines are deliberately spoken, so judge them as speech.
+than the copied talks, and the say lines are deliberately spoken, so judge them as speech.
 
 ## 3. The guardrails (the coordinator's brief, still in force)
 

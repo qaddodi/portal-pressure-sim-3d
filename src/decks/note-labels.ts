@@ -1,6 +1,6 @@
 // A compare button whose label names a treatment the patient cannot have prints a label in the notes that says so (14 Dec 2026, notes critic round 8: "TIPS Fig 15 panel a is labelled TIPS, but no
 // stent is drawn"). On the app the button says "TIPS" and its own words say a TIPS cannot be placed when no hepatic vein can be used; under a printed figure the label alone reads as a TIPS in place.
-// The label is for the notes' figure only (figures/states.ts), the button keeps its own. Added to the slide's compare row when the deck loads (overlay.ts AMEND), never typed into a copied 2D deck.
+// The label is for the notes' figure only (figures/states.ts), the button keeps its own. Added to the slide's compare row when the deck loads (overlay.ts AMEND), never typed into a copied deck.
 import type { CopiedDeck } from './hp/types.ts';
 
 /** The notes' label of a button, by deck, slide id and the button's own label. */

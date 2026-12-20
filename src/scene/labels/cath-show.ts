@@ -1,5 +1,5 @@
 // What the catheter's readings do on the figure, from the state of the case to the frame: which tags stand (FHVP at the tip, WHVP ahead of it, or the
-// stack the two make with the HVPG), where (cath.ts: the 2D app's own placing), and how they come and go (the 2D app's timings: a tag fades in
+// stack the two make with the HVPG), where (cath.ts: the original's own placing), and how they come and go (the original's timings: a tag fades in
 // over a surface step with a 6 px rise and out over a small step; the result's readings travel from where their tags stood, the bracket and leaders
 // follow at 650 ms and the HVPG at 750 ms with a small rise). Pure: no DOM, no three.js, no clock; the controller calls `solve` when the picture is still
 // and something changed, and `step` every frame; the layer writes what `frame` holds as transform and opacity.
@@ -41,7 +41,7 @@ export interface CathIn {
   kinds?: readonly CalloutKind[];
   kickers?: { f: string; w: string; h: string };
   tones?: { f: Tone; w: Tone };
-  /** The result stack stands midway between the two points (2D `mid`: the EUS-PPG's). */
+  /** The result stack stands midway between the two points (the original `mid`: the EUS-PPG's). */
   mid?: boolean;
   /** The vessels on the canvas (course and half width): a reading's tag stands clear of their walls (vessel-lines.ts vesselBands). Absent: only the cards and the stage's edge. */
   bands?: readonly VesselBand[];
@@ -104,7 +104,7 @@ export interface CathFrame { pills: PillDraw[]; sum: SumDraw | null }
 
 // `key` is what the layer redraws the leaders by (no place in it); `spot` is what a card IS: its side (a tag's width follows its number: a digit more or less is the same card, glided by its middle). A card that stands at a new place with the same spot GLIDES
 // there; only a card that changes spot (it flips to the other side, it takes another size) fades out where it stood and in again. `ax`/`ay` is the point the card was placed for: while the
-// picture moves a little (a tilt, the camera following the tip) the card rides it, drawn at its solved place plus how far its point has moved since (2D stage-cath.js: a reading is pinned
+// picture moves a little (a tilt, the camera following the tip) the card rides it, drawn at its solved place plus how far its point has moved since (the original stage-cath.js: a reading is pinned
 // to its point in the world and "any move glides there, never jumps"; it is placed again only at rest).
 interface PillTarget { id: PillId; reading: Reading; x: number; y: number; w: number; h: number; above: boolean; box: Box; key: string; spot: string; ax: number; ay: number }
 interface SumTarget {

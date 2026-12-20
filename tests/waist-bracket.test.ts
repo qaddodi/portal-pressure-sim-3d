@@ -1,4 +1,4 @@
-// The stent's waist bracket in the figure (Mohammad, 21 Nov: 2D showed a bracket over the TIPS waist; 3D showed only "6 mm × 0.5 cm"). Pure placing, node only.
+// The stent's waist bracket in the figure (Mohammad, 21 Nov: original showed a bracket over the TIPS waist; 3D showed only "6 mm × 0.5 cm"). Pure placing, node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

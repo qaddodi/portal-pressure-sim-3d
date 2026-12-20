@@ -1,8 +1,8 @@
-// Labels fade, never slide (look-and-feel section 7; the 2D rule of 16 Nov). A label that is wanted somewhere else, or with other words, does not blink out and in: the old picture stays where
-// it stood and fades out while the new one fades in where it stands now, over FADE.moveMs, the weights smootherstep(u) and 1 - smootherstep(u) (2D label-gl.js moveFade; Mohammad, 20 Nov audit 4.5:
+// Labels fade, never slide (look-and-feel section 7; the original rule of 16 Nov). A label that is wanted somewhere else, or with other words, does not blink out and in: the old picture stays where
+// it stood and fades out while the new one fades in where it stands now, over FADE.moveMs, the weights smootherstep(u) and 1 - smootherstep(u) (label-gl.js moveFade; Mohammad, 20 Nov audit 4.5:
 // "a moved label blinks out and in": 120 ms out then 180 ms in, one after the other, with nothing shown between).
 // A move that leaves the old and the new box overlapping, with the same words and the same spot on its vessel, is taken at once only while it stays within FADE.smallPx of where the picture last stood
-// (2D: a number whose width changes by a pixel must not be drawn twice). Further than that, or by many small steps adding up to it, it crosses over: a stream of re-solves (a card gliding, a vessel growing)
+// (a number whose width changes by a pixel must not be drawn twice). Further than that, or by small steps adding up to it, it crosses over: a stream of re-solves (a card gliding, a vessel growing)
 // must never walk a label across the screen at full opacity, nor jump it along its vessel (audit, 21 Nov: "SMALL BOWEL" slid 38 px, "Portal vein" 28 px).
 // A label that must go (no longer wanted) or a picture that was cut (`hold`) fades out at once and nothing new starts until the hold is over. Linear fades, on the one clock.
 // Pure: no DOM; the layer reads `frame` and writes transform and opacity.
@@ -65,7 +65,7 @@ export const outWeight = (u: number): number => inWeight(1 - u);
 export const samePlace = (a: Placement, b: Placement): boolean =>
   a.form === b.form && Math.abs(a.dx - b.dx) <= FADE.movePx && Math.abs(a.dy - b.dy) <= FADE.movePx && Math.abs(a.w - b.w) < 0.5 && Math.abs(a.h - b.h) < 0.5 && a.leader === b.leader && Math.abs(a.au - b.au) < 0.01;
 
-/** Whether the old and the new box are clear of each other (one is at least a box away from the other, along x or y): only then is a move worth crossing over (2D `apart`). */
+/** Whether the old and the new box are clear of each other (one is at least a box away from the other, along x or y): only then is a move worth crossing over (`apart`). */
 const apart = (a: Placement, b: Placement): boolean => Math.abs(a.dx - b.dx) >= b.w || Math.abs(a.dy - b.dy) >= b.h;
 
 export class LabelFader {

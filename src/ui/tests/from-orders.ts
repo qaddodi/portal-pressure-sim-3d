@@ -1,4 +1,4 @@
-// What an order or a card's button brings to the Tests card besides the pane it opens (2D actions.js, palette.js, main.js): a vessel card's Doppler button puts the probe on
+// What an order or a card's button brings to the Tests card besides the pane it opens (original actions.js, palette.js, main.js): a vessel card's Doppler button puts the probe on
 // that vessel before the Doppler opens; the search's "Doppler of the portal vein" puts it on the portal trunk. (Ascites is opened by the selection itself: action/selection.ts.
 // "Test TIPS in IR" names its stent here before the card is put away: handOverStent / takeStent.)
 import { useSelection } from '../action/selection.ts';
@@ -11,7 +11,7 @@ export function vesselSelected(): string | null {
   const n = normalizeSel(useSelection.getState().sel);
   return n?.type === 'edge' ? n.id : null;
 }
-/** Put the Doppler's probe on the selected vessel (2D `CTX.probe(id)`), before the card is put away. */
+/** Put the Doppler's probe on the selected vessel (original `CTX.probe(id)`), before the card is put away. */
 export function probeSelected(probe: (id: string) => void = setDopplerProbe): void {
   const id = vesselSelected();
   if (id) probe(id);

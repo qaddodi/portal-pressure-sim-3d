@@ -12,7 +12,7 @@ import { SKIN_GROWERS, type SkinArm, type SkinJunction, type Vec3 } from './type
 
 /** The kinds of vessel that are permanent (spec 4.1): a skin is built only where these meet. Collaterals and shunts grow from nothing and keep the fork method (`nbr`, `bury`); feeders are strands of a host. */
 export const PERMANENT_KINDS: ReadonlySet<string> = new Set(['vein', 'artery', 'arteriole', 'liver']);
-/** How far (in radii of the widest arm) an arm's end may lie from J (spec 4.2, amended): fitEnds puts the branches onto the trunk (within ATTACH_REACH of 1.6), and the one gap the 2D art leaves, CV_R's liver beds at 1.72, is spanned by the skin's hull. */
+/** How far (in widest-arm radii) an arm's end may lie from J (spec 4.2): fitEnds puts the branches onto the trunk (ATTACH_REACH 1.6); the gap left, CV_R's liver beds at 1.72, the hull spans. */
 export const SKIN_REACH = 6;
 /**
  * Whether a vessel drawn only while a route is open (the epigastric veins, NEEDS_C3) is a GROWING arm of the skin at its node:
@@ -165,7 +165,7 @@ export function withJointR(arms: SkinArm[], state: ShapeState = REST): SkinArm[]
  *     it is in now, and the skin is drawn the way the tubes are, as three COPIES of one geometry (front, solid, veil: skin-object.ts), each weighted by the arms' own shares of those copies, so a skin is never visible where its arms are not);
  *   - a vein that branches is one through-tube to the tip of its through branch (liver-branches.ts `cutEnd`): that end is not a node of the figure.
  * The arms are the main courses of those tubes, widest first (ties keep the network's order). `J` is the end point of the widest arm's course (4.2).
- * Read with Smooth vessel joins on (the scene builds skins only then): off, the branch ends are the 2D rule's own and lie where the art put them.
+ * Read with Smooth vessel joins on (the scene builds skins only then): off, the branch ends are the original rule's own and lie where the art put them.
  */
 export function findSkinJunctions(network: readonly NetVessel[] = NETWORK, state: ShapeState = REST): SkinJunction[] {
   const out: SkinJunction[] = [];
@@ -291,7 +291,7 @@ export function armReach(j: SkinJunction, network: readonly NetVessel[] = NETWOR
   });
 }
 
-/** How far apart in depth the arms' tiers are at the node (scene units), read on the 2D rule's own courses: a vessel's depth eases to its node's (shape.ts `to3`), so arms of different tiers still meet at one depth, and this is
+/** How far apart in depth the arms' tiers are at the node, a vessel's depth eases to its node's (shape.ts `to3`), so arms of different tiers still meet at one depth, and this is
  *  0 unless a vessel's course does not ease there. An arm that opens on another arm's wall away from J is read where it meets that wall, against its host's axis there. (Smooth joins' tuck, a branch ending a little behind its trunk's axis, is deliberate and is not counted.) The skin's screen-space ink (spec 4.7) is exact only when this is 0. */
 export function tierSpread(j: SkinJunction, network: readonly NetVessel[] = NETWORK, state: ShapeState = REST): number {
   const was = smoothJoinsOn();

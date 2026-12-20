@@ -1,4 +1,4 @@
-// The vessel animations that were not 2D's (audit 20 Nov PM, section 1): the branches and tributary fans that popped in after Circuit to Anatomy, the conditional tributaries that were on or off, the one linear
+// Vessel animations that were wrong (audit 20 Nov PM, s.1): the branches and tributary fans that popped in after Circuit to Anatomy, the conditional tributaries that were on or off, the one linear
 // 320 ms draw-on and retract for every kind of vessel, the selected vessel's glow that snapped off at a view switch, and the two writers of one fade. Each is pinned at its root cause, for every vessel the same cause reaches.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,9 +21,9 @@ import { sceneSource } from './helpers/scene-source.ts';
 
 const src = (p: string): string => readFileSync(new URL(`../src/scene/${p}`, import.meta.url), 'utf8');
 
-// ---- 1.1: a vessel with no map course stays where it is and fades by 2D's 1 - 2 * T0 ----
-test('every vessel with no map course (each `~F` group, the liver\'s branching veins) carries zero course attributes, stays where it is in the Circuit\'s change and fades by 2D\'s clamp(1 - 2 * T0)', () => {
-  assert.match(CIRCUIT_VS_HEAD, /if \(cl\.y <= 0\.0\) \{ circStay = clamp\(1\.0 - 2\.0 \* circT, 0\.0, 1\.0\); return; \}/, 'the shader fades a vertex with no course by 2D\'s curve and never morphs it');
+// ---- 1.1: a vessel with no map course stays where it is and fades by the original's 1 - 2 * T0 ----
+test('every vessel with no map course (each `~F` group, the liver\'s branching veins) carries zero course attributes, stays put in the Circuit\'s change and fades by clamp(1 - 2 * T0)', () => {
+  assert.match(CIRCUIT_VS_HEAD, /if \(cl\.y <= 0\.0\) \{ circStay = clamp\(1\.0 - 2\.0 \* circT, 0\.0, 1\.0\); return; \}/, 'the shader fades a courseless vertex by the clamp and never morphs it');
   assert.match(CIRCUIT_VS_HEAD, /circStay = 1\.0;\n  if \(circT <= 0\.0\) return;/, 'at rest it is whole');
   assert.match(shaderText(VESSEL_FS), /if \(circStay < 0\.999 &&[^\n]*>= circStay\) discard;/, 'the fragment stage dithers it out in the dive\'s own screen pattern');
   const noCourse = NETWORK.filter((v) => !COURSES.has(v.id));
@@ -60,7 +60,7 @@ test('the fans are not on the Circuit\'s own (1 - t) leaving list: that fade, co
 });
 
 // ---- 1.2: conditional tributaries are graded ----
-test('a conditional tributary group is graded by the model\'s live: alpha is live, width is 0.5 + 0.5 * live (2D stage-tubes.js), at the 2D in and out rates, never in one frame', () => {
+test('a conditional tributary group is graded by the model\'s live: alpha is live, width is 0.5 + 0.5 * live (original stage-tubes.js), at the original in and out rates, never in one frame', () => {
   assert.equal(liveWidth(0), 0.5); assert.equal(liveWidth(1), 1); assert.equal(liveWidth(0.4), 0.7);
   const seen: number[] = [];
   const obj = { setLiveWidth: (w: number) => seen.push(w) };
@@ -70,7 +70,8 @@ test('a conditional tributary group is graded by the model\'s live: alpha is liv
   f.set('C3~F:caput', 1);   // the paraumbilical route opens
   assert.equal(f.liveOf('C3~F:caput'), 0, 'not at once');
   let last = 0, ms = 0;
-  while (f.step(16, () => undefined)) { const v = f.liveOf('C3~F:caput'); assert.ok(v > last - 1e-9 && v - last <= 16 / PRESENCE_TIMES.other.in + 1e-9, 'fills in at the 2D rate'); last = v; ms += 16; assert.ok(ms < 4000); }
+  // lint-ok long-line: as it stood, one word changed
+  while (f.step(16, () => undefined)) { const v = f.liveOf('C3~F:caput'); assert.ok(v > last - 1e-9 && v - last <= 16 / PRESENCE_TIMES.other.in + 1e-9, 'fills in at its own rate'); last = v; ms += 16; assert.ok(ms < 4000); }
   assert.ok(ms >= PRESENCE_TIMES.other.in - 32, `took ${ms} ms`);
   assert.equal(f.liveOf('C3~F:caput'), 1);
   f.set('C3~F:caput', 0.3);
@@ -100,7 +101,7 @@ test('the scene draws the fan groups from one composed fade: the dive\'s dissolv
 });
 
 // ---- 1.3: per-kind eased draw-on and retract ----
-test('draw-on and retract take 2D\'s time for the kind (rex 2600 / 1200, shunt 900 / 700, collateral 1150, the epigastric veins 1500 / 1100) on 2D\'s easeInOut, never one linear 320 ms', () => {
+test('draw-on and retract take the time for the kind (rex 2600 / 1200, shunt 900 / 700, collateral 1150, the epigastric veins 1500 / 1100) on easeInOut, never one linear 320 ms', () => {
   assert.deepEqual(presenceMs('REX'), { in: 2600, out: 1200 });
   assert.deepEqual(presenceMs('TIPS'), { in: 900, out: 700 });
   assert.deepEqual(presenceMs('C1a'), { in: 1150, out: 1150 });

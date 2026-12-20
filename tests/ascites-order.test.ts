@@ -1,4 +1,4 @@
-// The pool is painted over the organ plate and the vessels in 2D (veins-gl.js fluidAt), and the AO seat fades with the organ's line.
+// The pool is painted over the organ plate and the vessels in the original (veins-gl.js fluidAt), and the AO seat fades with the organ's line.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AscitesLayer, POOL_ORDER, SHELL_BACK_ORDER } from '../src/scene/disease/ascites.ts';

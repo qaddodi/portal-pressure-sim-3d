@@ -1,4 +1,4 @@
-// WP1: the organs are 2D's quiet wash: the copied --og-* tones, laid on the page at the organ layer's opacity, outlined in their own third tone, never black.
+// WP1: the organs are the original's quiet wash: the copied --og-* tones, laid on the page at the organ layer's opacity, outlined in their own third tone, never black.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -16,16 +16,16 @@ import { x3, y3 } from '../src/scene/figure-frame.ts';
 
 const hex = (c: readonly number[]) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
 
-test('the organ layer sits at 2D\'s opacity: .55, Soft .72, the kidney .85 (Soft .88), the gut at --gut-a', () => {
-  assert.equal(organLayerAlpha(PALETTES.light, 'liver'), 0.72, 'Light at .72 by decision (19 Nov), not 2D .55');
-  assert.equal(organLayerAlpha(PALETTES.dark, 'liver'), 0.72, 'the dark looks at .72 by decision (20 Nov, more contrast), not 2D .55');
+test('the organ layer sits at the original\'s opacity: .55, Soft .72, the kidney .85 (Soft .88), the gut at --gut-a', () => {
+  assert.equal(organLayerAlpha(PALETTES.light, 'liver'), 0.72, 'Light at .72 by decision (19 Nov), not original .55');
+  assert.equal(organLayerAlpha(PALETTES.dark, 'liver'), 0.72, 'the dark looks at .72 by decision (20 Nov, more contrast), not original .55');
   assert.equal(organLayerAlpha(PALETTES.soft, 'liver'), 0.72);
   assert.equal(organLayerAlpha(PALETTES.light, 'kidney-l'), 0.85);
   assert.equal(organLayerAlpha(PALETTES.soft, 'kidney-l'), 0.88);
   assert.equal(organLayerAlpha(PALETTES.light, 'bowel'), 0.66);
 });
 
-test('2D\'s liver tones, washed on the page, land near 2D\'s effective liver (plan section 1) and lighter than the old opaque 3D liver on Light', () => {
+test('the original\'s liver tones, washed on the page, land near the original\'s effective liver (plan section 1) and lighter than the old opaque 3D liver on Light', () => {
   const p = PALETTES.light, og = p.organs.tones.liver;
   assert.deepEqual(og, ['#E3B8A7', '#C6826D', '#97513E']);
   const washed = mix(rgbOf(p.bg), mix(rgbOf(og[0]), rgbOf(og[1]), 0.5), 0.55);
@@ -52,11 +52,11 @@ test('the organ painter blends at the layer\'s opacity, fades without dots and k
 });
 
 
-// The visual review (19 Nov): 2D's inner shade strokes (.09/.15/.24 of og-dark) stack, so the darkest rim is og-dark at 1-(.91·.85·.76) ≈ .41 of its alpha:
-// .11 on Light (2D .12), .14 on Dark (2D .16); the earlier sum divided by .26 gave .48 and .65.
-test('the inner shade stacks as 2D\'s strokes, at og-dark\'s own alpha, on the lower right only', () => {
+// The visual review (19 Nov): the original's inner shade strokes (.09/.15/.24 of og-dark) stack, so the darkest rim is og-dark at 1-(.91·.85·.76) ≈ .41 of its alpha:
+// .11 on Light (original .12), .14 on Dark (original .16); the earlier sum divided by .26 gave .48 and .65.
+test('the inner shade stacks as the original\'s strokes, at og-dark\'s own alpha, on the lower right only', () => {
   assert.match(ORGAN_FS, /1\.0 - \(1\.0 - shadeSteps\.x\) \* \(1\.0 - shadeSteps\.y\) \* \(1\.0 - shadeSteps\.z\)\) \* smoothstep\(0\.35, 1\.0, turn\)/);
-  for (const id of LOOK_IDS) assert.deepEqual(PALETTES[id].organs.shade, [0.09, 0.15, 0.24], `${id}: 2D's three strokes' opacities, copied`);
+  for (const id of LOOK_IDS) assert.deepEqual(PALETTES[id].organs.shade, [0.09, 0.15, 0.24], `${id}: the original's three strokes' opacities, copied`);
   assert.match(ORGAN_FS, /ogDark\.a \* k \* lowerRight/);
   assert.doesNotMatch(ORGAN_FS, /\/ 0\.26/);
   const k = 1 - 0.91 * 0.85 * 0.76;
@@ -64,7 +64,7 @@ test('the inner shade stacks as 2D\'s strokes, at og-dark\'s own alpha, on the l
   assert.ok(Math.abs(PALETTES.dark.organs.dark[3] * k - 0.16) < 0.03);
 });
 
-test('the organ outline is in the figure\'s units (2D 1.1, kidney 1.4), floored at one device pixel, and the organs draw in 2D\'s order with the gut last', async () => {
+test('the organ outline is in the figure\'s units (original 1.1, kidney 1.4), floored at one device pixel, and the organs draw in the original\'s order with the gut last', async () => {
   const { ORGAN_INK_VS } = await import('../src/scene/organs/organ-shader.ts');
   const { ORGAN_ORDER } = await import('../src/scene/organs/layer.ts');
   assert.match(ORGAN_INK_VS, /max\(1\.0 \/ max\(dpr, 1\.0\), \(?px( \+ hiOn \* hiPx\))? \/ max\(wpc, 1e-6\)\)/);
@@ -73,10 +73,10 @@ test('the organ outline is in the figure\'s units (2D 1.1, kidney 1.4), floored 
   for (const id of Object.keys(ORGAN_STYLE)) assert.ok(ORGAN_ORDER.includes(id), id);
 });
 
-// ---- WP1b: the organ's colour on screen is 2D's composite, layer by layer -----------------------------------------------------------------------------------------------------
-// 2D paints an organ as a group (opaque fill, #ogVol, the inner shade strokes, the rim light; the 3D liver and stomach leave out the capsule sheen and the rim light, owner 20 Nov: too shiny) and lays the whole group on the stage at the layer's opacity.
-// `twoDLiver` composes that in 2D's order from the copied numbers; `shaderLiver` runs ORGAN_FS's arithmetic on the uniforms the real OrganLayer sets, so the copy, the palette and the
-// uniform plumbing are in the test as well as the maths. The 2D page's colour under the organs is --stage-bg, plain (the plate has no body shape: #backdrop is the diaphragm's line only).
+// ---- WP1b: the organ's colour on screen is the original's composite, layer by layer -----------------------------------------------------------------------------------------------------
+// an organ is a group (opaque fill, #ogVol, inner shade, rim; the 3D liver and stomach leave out the capsule sheen and rim light, owner 20 Nov: too shiny) laid at the layer's opacity.
+// `twoDLiver` composes that in the original's order from the copied numbers; `shaderLiver` runs ORGAN_FS's arithmetic on the uniforms the real OrganLayer sets, so the copy, the palette and the
+// uniform plumbing are in the test as well as the maths. The original page's colour under the organs is --stage-bg, plain (the plate has no body shape: #backdrop is the diaphragm's line only).
 type V3 = [number, number, number];
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const lerp3 = (a: readonly number[], b: readonly number[], t: number): V3 => [a[0]! + (b[0]! - a[0]!) * t, a[1]! + (b[1]! - a[1]!) * t, a[2]! + (b[2]! - a[2]!) * t];
@@ -99,7 +99,7 @@ interface Spot {
 }
 const CENTRE = (box: [number, number], svg: [number, number]): Spot => ({ box, svg, shade: [false, false, false], rim: false });
 
-/** 2D's liver at a spot, on a look: the group's paint in order, then the group at the layer's opacity over --stage-bg. */
+/** the original's liver at a spot, on a look: the group's paint in order, then the group at the layer's opacity over --stage-bg. */
 function twoDLiver(look: keyof typeof PALETTES, sp: Spot): V3 {
   const og = PALETTES[look].organs, [o1, o2] = og.tones.liver, v = og.vol, over = (dst: V3, src: readonly number[], a: number) => lerp3(dst, c01(src), a);
   // the gradient from the box's (.15,0) to (.85,1) in the box's own units
@@ -109,8 +109,8 @@ function twoDLiver(look: keyof typeof PALETTES, sp: Spot): V3 {
   c = over(c, v.light, v.light[3] * (1 - clamp01(r / v.lightEnd)));
   c = over(c, og.volShade, v.shadeA * clamp01((r - v.shadeStart) / (1 - v.shadeStart)));
   sp.shade.forEach((on, i) => { if (on) c = over(c, og.dark, og.dark[3] * og.shade[i]!); });
-  // (2D's rim light and capsule sheen are not on the 3D liver: too shiny, owner 20 Nov)
-  // (the layer's opacity is the look's own: Light's is Mohammad's .72, richer than 2D's .55 (palette.ts LIGHT_ORGAN_LAYER); every other look's is 2D's)
+  // (the original's rim light and capsule sheen are not on the 3D liver: too shiny, owner 20 Nov)
+  // (the layer's opacity is the look's own: Light's is Mohammad's .72, richer than the original's .55 (palette.ts LIGHT_ORGAN_LAYER); every other look's is the original's)
   return lerp3(rgbOf(PALETTES[look].bg), c, PALETTES[look].organLayer);
 }
 
@@ -154,29 +154,29 @@ async function liverLayer(look: keyof typeof PALETTES): Promise<{ u: U; seat: U 
 }
 
 for (const look of ['light', 'soft', 'dark'] as const) {
-  test(`WP1b ${look}: the liver's centre, and its lower right inner shade land on 2D's composite (ΔE well under 6)`, async () => {
+  test(`WP1b ${look}: the liver's centre, and its lower right inner shade land on the original's composite (ΔE well under 6)`, async () => {
     const { u, at } = await liverLayer(look), page = rgbOf(PALETTES[look].bg);
     const centre = CENTRE(...(Object.values(at(0.5, 0.5)) as [[number, number], [number, number]]));
     const rimSpot: Spot = { ...centre, box: [0.8, 0.9], shade: [true, true, true] };
     for (const [name, sp] of [['centre', centre], ['lower right shade', rimSpot]] as const) {
       const a = twoDLiver(look, sp), b = shaderOrgan(u, page, sp);
-      assert.ok(dE(a, b) < 2, `${look} ${name}: 2D ${hex(a)}, 3D ${hex(b)}, ΔE ${dE(a, b).toFixed(2)}`);
+      assert.ok(dE(a, b) < 2, `${look} ${name}: original ${hex(a)}, 3D ${hex(b)}, ΔE ${dE(a, b).toFixed(2)}`);
     }
   });
 }
 
-test('WP1b: the liver on Light and Dark is not the washed blob: its centre is the composite of 2D\'s layers; and it has no sheen and no rim light (too shiny)', async () => {
+test('WP1b: the liver on Light and Dark is not the washed blob: its centre is the composite of the original\'s layers; and it has no sheen and no rim light (too shiny)', async () => {
   for (const look of ['light', 'dark'] as const) {
     const { u, at } = await liverLayer(look), page = rgbOf(PALETTES[look].bg);
     const c = at(0.5, 0.5), centre = shaderOrgan(u, page, CENTRE(c.box, c.svg));
-    assert.ok(dE(twoDLiver(look, CENTRE(c.box, c.svg)), centre) < 6, `${look}: ΔE to 2D's centre`);
+    assert.ok(dE(twoDLiver(look, CENTRE(c.box, c.svg)), centre) < 6, `${look}: ΔE to the original's centre`);
     assert.equal(u.rimK!.value, 0, `${look}: no rim light on the liver`);
     assert.equal(u.sheenK, undefined, `${look}: no capsule sheen`);
   }
   assert.doesNotMatch(ORGAN_FS, /sheen/i);
 });
 
-test('WP1b: the rim light (og-light on the upper left edge) is off on the liver (and its caudate lobe, the liver\'s own dome), the stomach and the duodenum, 2D\'s on the others, in the see-through fill', () => {
+test('WP1b: the rim light (og-light on the upper left edge) is off on the liver (and its caudate lobe), the stomach and the duodenum, on for the others, in the see-through fill', () => {
   const layer = new OrganLayer(createShared(), Object.fromEntries(Object.keys(ORGAN_STYLE).map((id) => [id, () => new BoxGeometry(0.4, 0.3, 0.1)])));
   layer.applyLook(PALETTES.light); layer.update(0);
   for (const id of Object.keys(ORGAN_STYLE)) {
@@ -188,7 +188,7 @@ test('WP1b: the rim light (og-light on the upper left edge) is off on the liver 
   layer.dispose();
 });
 
-test('WP1b: Dark\'s #ogVol light is --light-ink at .22 as 2D draws it (it was --og-light at .14 × .22 / .55, a quarter of it)', async () => {
+test('WP1b: Dark\'s #ogVol light is --light-ink at .22 as the original draws it (it was --og-light at .14 × .22 / .55, a quarter of it)', async () => {
   const { u } = await liverLayer('dark');
   assert.deepEqual(u.volLight!.value.toArray(), [1, 1, 1, 0.22]);
   assert.match(ORGAN_FS, /volLight\.a \* \(1\.0 - clamp\(r \/ volGeo\.w/);

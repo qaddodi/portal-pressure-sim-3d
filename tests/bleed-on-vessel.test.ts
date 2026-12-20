@@ -1,10 +1,10 @@
 // Every bleed leaves the vein that is bleeding, and the blood in the stomach is a volume (Mohammad, 26 Nov, Play the case, stop 2, the gastric varix bleed: "the fundal varices are not bleeding from the actual vessel, also the
-// stomach is too full of blood"). Root causes: (1) the tear was the 2D app's point, but the 3D placement moves every vessel, so the fundal loops crest 10 units below it, and the stream rode on the stomach's front wall while the vein lies
+// stomach is too full of blood"). Causes: (1) the tear was the original point, but placement moves every vessel, so loops crest 10 below it, and the stream rode on the front wall while the vein lies
 // 0.2 deep inside it (the 14 degree view turns that gap into a sideways shift); (2) the pool's fill was the square root of the blood's share of the stomach, doubling a small bleed. The rules are general, so they are judged for every site.
 (globalThis as { location?: unknown }).location = { search: '', pathname: '/', hostname: 'localhost' };
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PLACED_PATH_2D, PLACED_Z } from '../src/scene/anatomy/placed-network.ts';
+import { PLACED_PATH_PLANE, PLACED_Z } from '../src/scene/anatomy/placed-network.ts';
 import { PLACED_VESSELS } from '../src/scene/anatomy/placement.generated.ts';
 import { streamZ, lumenClearance } from '../src/scene/disease/lumen.ts';
 import { VARIX_COURSE, STREAM_MARGIN, TEAR_DEPTH_EASE, nearestOnCourse, inwardTo, streamDepth, tearAt, tearOf, fitStream, type BleedSite } from '../src/scene/disease/stream-fit.ts';
@@ -19,7 +19,7 @@ const SITES: BleedSite[] = ['VAR', 'GV'];
 function courseOf(site: BleedSite): { pts: [number, number][]; zs: number[]; r: number } {
   const pts: [number, number][] = [], zs: number[] = [];
   let r = 0;
-  for (const id of VARIX_COURSE[site]) { PLACED_PATH_2D[id]!.forEach((p, i) => { pts.push([p[0], p[1]]); zs.push(PLACED_Z[id]![i]!); }); r = Math.max(r, PLACED_VESSELS[id]!.r); }
+  for (const id of VARIX_COURSE[site]) { PLACED_PATH_PLANE[id]!.forEach((p, i) => { pts.push([p[0], p[1]]); zs.push(PLACED_Z[id]![i]!); }); r = Math.max(r, PLACED_VESSELS[id]!.r); }
   return { pts, zs, r };
 }
 /** How far a point is from the nearest point of the course (figure units). */
@@ -32,10 +32,10 @@ test('nearestOnCourse: the nearest point of a course is on it, between its point
   assert.deepEqual([e.x, e.y, e.z], [10, 10, 3], 'past an end it is the end');
 });
 
-test('every site\'s tear is on its own varix vessel as the 3D figure draws it, whatever the 2D app\'s point was', () => {
+test('every site\'s tear is on its own varix vessel as the 3D figure draws it, whatever the original point was', () => {
   for (const site of SITES) {
     const c = courseOf(site), [x, y] = tearOf(site);
-    // (the gastric loops stand 10 units below the 2D app's tear: it was far off the vein, which the figure showed as a stream floating between the loops)
+    // (the gastric loops stand 10 units below the original tear: it was far off the vein, which the figure showed as a stream floating between the loops)
     const slide = Math.abs(inwardTo(farOn(c, x, y).x, y, STREAM_MARGIN) - farOn(c, x, y).x);
     const reach = c.r * 300 + slide + 1;
     assert.ok(farFrom(c, x, y) <= reach, `${site}: the tear is ${farFrom(c, x, y).toFixed(1)} from the vein, wants at most ${reach.toFixed(1)}`);
@@ -89,7 +89,7 @@ test('the pool grows in step with the blood lost: a share of what the stomach ho
   assert.equal(poolFill(9 * STOMACH_BLOOD_ML), 1, 'never over the lumen');
   for (const ml of [200, 400, 600, 900, 1200]) {
     assert.ok(Math.abs(poolFill(ml) - ml / STOMACH_BLOOD_ML) < 1e-9, `${ml} mL fills ${ml / STOMACH_BLOOD_ML} of the stomach`);
-    assert.ok(poolFill(ml) < Math.sqrt(ml / STOMACH_BLOOD_ML) - 0.05, `${ml} mL fills less than the 2D app's root rule`);
+    assert.ok(poolFill(ml) < Math.sqrt(ml / STOMACH_BLOOD_ML) - 0.05, `${ml} mL fills less than the original root rule`);
   }
   let last = 0;
   for (let ml = 0; ml <= 1600; ml += 50) { const f = poolFill(ml); assert.ok(f >= last, 'only more blood, more pool'); last = f; }

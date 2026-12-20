@@ -9,7 +9,7 @@ import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { coursesOf, REST } from '../src/scene/vessels/shape.ts';
 import { presetState } from './b4-presets.ts';
 
-test('every plexus the 2D figure has is a vessel here, so the strand layer draws none (no second pink copy over the first)', async () => {
+test('every plexus the original figure has is a vessel here, so the strand layer draws none (no second pink copy over the first)', async () => {
   for (const host of Object.keys(STRANDS)) assert.ok(strandsDrawnByVessels(host), `${host} is drawn by its vessel`);
   const s = new CelScene(); const d = s.disease;
   d.feed((await presetState('cirr-decomp')).frame as never, {}, null, { instant: true, presence: () => 1, recruit: () => 1 }, true); d.update(1000);
@@ -29,11 +29,11 @@ test('a varix is a few separate strands and no fill: the trunk tube is not drawn
   assert.equal(c8[0]!.radius, 0, 'and its trunk tube is not drawn: a hard violet block beside the clot');
 });
 
-test('the rectal varices run on further down the rectum than the 2D course and fade out over the extra stretch (Mohammad: "rectal varices should reach more")', async () => {
-  const { y2d } = await import('../src/scene/figure-frame.ts');
+test('the rectal varices run on further down the rectum than the original course and fade out over the extra stretch (Mohammad: "rectal varices should reach more")', async () => {
+  const { yPlane } = await import('../src/scene/figure-frame.ts');
   const { fadeOf } = await import('../src/scene/vessels/fades.ts');
   const c4 = NETWORK_BY_ID.get('C4')!, last = c4.pts[c4.pts.length - 1]!;
-  assert.ok(y2d(last[1]) >= 1000, `ends at y ${y2d(last[1]).toFixed(0)}, past the 2D figure's 928`);
+  assert.ok(yPlane(last[1]) >= 1000, `ends at y ${yPlane(last[1]).toFixed(0)}, past the original figure's 928`);
   const f = fadeOf('C4', false)!;
   assert.ok(f.mode === 2 && f.a1 === 0, 'faded out down the figure');
 });

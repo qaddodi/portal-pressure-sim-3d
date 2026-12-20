@@ -1,4 +1,4 @@
-// The lobule's tissue painting: the 2D app's own painter (lobule-paint.js paintLobule, copied by the retired copy script) paints the hepatocyte plates, their membranes
+// The lobule's tissue painting: its own painter (lobule-paint.js paintLobule, copied by the retired copy script) paints the hepatocyte plates, their membranes
 // and nuclei, the nutmeg of congestion, the collagen of fibrosis and cirrhosis and the stellate cells into a canvas, once per state ("drawn once into a cached canvas,
 // never per frame"); the 3D lobule (micro3d/lobule3d.ts) lays it under its cells with the shader here.
 import { CEL_TISSUE_GLSL } from './cel.ts';
@@ -23,8 +23,8 @@ import { retPlateRgb, hnePlateRgb, STROMA_GLSL } from './trichrome.ts';
 import type { StainKind } from './trichrome.ts';
 import { TRI_COVER, TRI_DENSITY, TRI_DENSITY_GAIN, TRI_DENSITY_STRENGTH, TRI_STREAK, triPlateRgb } from './trichrome.ts';
 
-/** The painting's world units per lobule radius: the 2D app's lobule is about this many CSS px across on an iPad, so every pixel rule in its painter
- *  (a 0.6 px membrane, a 0.9 px nucleus at least, the fibres' widths) lands as it does in 2D. */
+/** The painting's world units per lobule radius: the original lobule is about this many CSS px across on an iPad, so every pixel rule in its painter
+ *  (a 0.6 px membrane, a 0.9 px nucleus at least, the fibres' widths) lands as it does in the original. */
 export const PLATE_S = 400;
 /** The canvas covers the lobule out to this many radii each way: the hexagon's own fill reaches 1.015, but a portal tract's scar rings its corner whole (out to rt x 1.7 x 1.08 = 0.18 past it at the most), so
  *  the canvas reaches past that: at 1.04 the scar was cut off square just outside the hexagon (Mohammad 20 Nov: "it's clipped like at the hexagon"). */
@@ -53,7 +53,7 @@ export function plateKey(s: PlateState, look: LookId): string {
 const unkey = (k: string): PlateState => { const v = k.split('|')[1]!.split(',').map((x) => Number(x) / 32); return { congU: v[0]!, septU: v[1]!, fibSin: v[2]!, act: v[3]!, fibPre: v[4]!, fibPost: v[5]! }; };
 
 /** The plate's one quantiser for a live goal: steps of 1/32 with hysteresis, so a value sitting on the line between two steps (a live model's does, every frame) keeps ONE step and so one painting.
- *  A value leaves its step only when it is 0.75 of a step away (more than the half a plain rounding uses), and 0 and 1 are exact. The field's tile has the same rule (field.ts fieldQuantizer, 2D's fsQ). */
+ *  A value leaves its step only when it is 0.75 of a step away (more than the half a plain rounding uses), and 0 and 1 are exact. The field's tile has the same rule (field.ts fieldQuantizer). */
 export function plateQuantizer(): (s: PlateState) => PlateState {
   const last: Partial<PlateState> = {};
   const q = (k: keyof PlateState, x: number): number => {
@@ -95,13 +95,13 @@ export function plateInput(G: ReturnType<typeof plateShape>, sins: readonly SinC
   };
 }
 
-/** The one painting of a state (2D's painter): the page, the worker and the tests all paint through here. The central vein's collagen is not painted, cv-band.ts draws it from its radius. */
-type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
-export function paintPlateWorld(w: Ctx2D, n: number, sc: number, bx: number, by: number, input: ReturnType<typeof plateInput> & { zonesOn?: boolean }): void {
+/** The one painting of a state (the original painter): the page, the worker and the tests all paint through here. The central vein's collagen is not painted, cv-band.ts draws it from its radius. */
+type CanvasCtx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+export function paintPlateWorld(w: CanvasCtx, n: number, sc: number, bx: number, by: number, input: ReturnType<typeof plateInput> & { zonesOn?: boolean }): void {
   paintWorldInto(w, n, sc, bx, by, input);
 }
 
-/** Paints one state of the tissue into a 2D context the size of the plate's canvas (n × n). */
+/** Paints one state of the tissue into a canvas context the size of the plate's canvas (n × n). */
 export function paintPlate(ctx: CanvasRenderingContext2D, n: number, G: ReturnType<typeof plateShape>, sins: readonly SinCourse[], cvR: number, s: PlateState, look: LookId): void {
   const L = lookColours(look);
   useTokens((name: string, a?: number | string) => L.tk(name, a));

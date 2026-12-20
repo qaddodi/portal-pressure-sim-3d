@@ -1,9 +1,9 @@
-// Tests > Endoscopy (2D instruments.js createEndoscopy, dock.js): the endoscopic view of the distal esophagus: the varices as the model has them (size, red wale and cherry-red marks, the bleed),
+// Tests > Endoscopy (instruments.js createEndoscopy, dock.js): the endoscopic view of the distal esophagus: the varices as the model has them (size, red wale and cherry-red marks, the bleed),
 // the bands placed and the Band (EVL) button, EUS-PPG (EusPpg.tsx), and the stomach retroflexed as the second view (GastricView.tsx). The Tests pane is the approved instrument layout
 // (docs/approved/instrument-layout.md, 3 Dec 2026): head (Esophagus | Stomach), screen (the grade and red signs over the disc, the position under it), figures (Diameter, Wall thickness |
 // Bands placed, Cherry spots), action (Band the primary, Measure EUS-PPG a text button beside it). A slide's card is docs/approved/scope-card.md. Its one stylesheet is endo.css.
 // The tab holds the scope's views only (owner, 2 Dec: Wall mechanics is gone; tests/no-wall-mechanics.test.ts).
-// The picture is a frame on the charts' shared GPU drawer (frame.ts, built from the 2D shader's own columns); it eases as the 2D scope does (motion.ts) on the one clock.
+// The picture is a frame on the charts' shared GPU drawer (frame.ts, built from the original shader's own columns); it eases as the original scope does (motion.ts) on the one clock.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { engineFeed, shallow } from '../../live/live.ts';
 import { Live, LiveRoot, useLiveSel, useLiveStore } from '../../live/live.tsx';
@@ -129,7 +129,7 @@ function ScopeBody({ square, opt, slide, fill = false, ghost = false, bare = sli
   useEffect(() => { field.current.reset(); dirty.current = true; key.current = ''; clock.invalidate('endo-scope', DOM); }, [preset]);
   useEffect(() => { dirty.current = true; clock.invalidate('endo-scope', DOM); }, [look, square, opt.air, opt.red]);   // a slide's air or red: the field eases to it as it does to any change
   useEffect(() => { useScope.getState().setBands(bands); }, [bands]);
-  // the field itself is the 2D shader's, shaded under the frame's shapes on the shared drawer's context (endo-under.ts): it reads the state of the frame it is drawn with
+  // the field itself is the original shader's, shaded under the frame's shapes on the shared drawer's context (endo-under.ts): it reads the state of the frame it is drawn with
   useEffect(() => {
     const p = painter.current;
     p?.setUnder(endoUnder(() => (ctx.current ? { st: field.current.state, size: Math.round(ctx.current.w) } : null)));
@@ -204,7 +204,7 @@ function ScopeBody({ square, opt, slide, fill = false, ghost = false, bare = sli
 void scopeTear;
 
 export function EndoPane({ square, options, side = false }: PaneProps & {
-  /** a slide's own options (2D tool: air, red, readings); given, the pane is a slide's data card and reads the slide's own numbers (slide/pin.ts) */
+  /** a slide's own options (original tool: air, red, readings); given, the pane is a slide's data card and reads the slide's own numbers (slide/pin.ts) */
   options?: Record<string, unknown> | null }) {
   const air = scopeOptions(options).air, red = scopeOptions(options).red, readings = scopeOptions(options).readings;
   const opt = useMemo(() => ({ air, red, readings }), [air, red, readings]);

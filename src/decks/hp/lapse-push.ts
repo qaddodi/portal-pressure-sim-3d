@@ -1,4 +1,4 @@
-// The slow push of a time-lapse (2D presenter.js `pushTo`, `pushEnd`, `figView`): while the days run the camera drifts from the slide's own framing to `lapse.cam`, one even glide
+// The slow push of a time-lapse (presenter.js `pushTo`, `pushEnd`, `figView`): while the days run the camera drifts from the slide's own framing to `lapse.cam`, one even glide
 // that gathers speed over its first fifth and settles over its last (cam-arc.js driftEase), as long as the days. What the slide shows when its days are not played (Back, a jump
 // back) is the framing the days end on. The camera is the scene's (sceneApi.goTo, with the curve of its own); this file says where to, and when.
 import { sceneApi } from '../../scene/api.ts';
@@ -31,7 +31,7 @@ export function startPush(shot: Shot, endAt: number): void {
   go();
 }
 
-/** The days have ended (or Next ran them out): what is left of the push takes `ms`, the glide carrying the speed it has on and coming to rest (2D pushEnd); with no push begun it is one eased move there. */
+/** The days have ended (or Next ran them out): what is left of the push takes `ms`, the glide carrying the speed it has on and coming to rest (pushEnd); with no push begun, one eased move there. */
 export function endPush(shot: Shot, ms?: number): void {
   cancelPush();
   const r = room();

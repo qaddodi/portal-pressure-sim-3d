@@ -116,7 +116,7 @@ export interface FastRow {
   draws: number; phases: Record<string, number>; tries: number;
   /** the page's own work while the request ran, real ms by part (the clock's frames: engine, tween, camera, tags, and the labels' layer and solve; `frames` counts them) */
   frames: Record<string, number>;
-  /** the picture's own parts, real ms: state record, GPU draw, read back, the cards' layout read, pictures loaded, 2D paint, thumbnail, encode (filled in when the encoder ends) */
+  /** the picture's own parts, real ms: state record, GPU draw, read back, the cards' layout read, pictures loaded, the original paint, thumbnail, encode (filled in when the encoder ends) */
   shot: Record<string, number>;
   /** the host's own log of the last try, a line each with the ms since the request began: what it waited on and for how long (log.txt in the zip) */
   log: string[];
@@ -488,7 +488,7 @@ export const COLUMNS: readonly { name: string; get: (r: FastRow) => number | str
   { name: 'engine_ms', get: FR('engine'), ms: true }, { name: 'tween_ms', get: FR('tween'), ms: true },
   { name: 'camera_ms', get: FR('camera'), ms: true }, { name: 'tags_ms', get: FR('tags'), ms: true },
   { name: 'frames', get: FR('frames'), ms: false },
-  // the picture: the card layout read, pictures loaded, the 2D paint, the figure's GPU draw and its read back, the thumbnail, the encoder
+  // the picture: the card layout read, pictures loaded, the original paint, the figure's GPU draw and its read back, the thumbnail, the encoder
   { name: 'picture_ms', get: (r) => r.drawMs, ms: true },
   { name: 'state_ms', get: SH('state'), ms: true }, { name: 'card_read_ms', get: SH('read'), ms: true },
   { name: 'masks_ms', get: SH('masks'), ms: true }, { name: 'paint_ms', get: SH('paint'), ms: true },

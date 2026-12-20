@@ -1,4 +1,4 @@
-// A path of M, L, C and Z (what the organs' outlines are made of) flattened to polylines: the 2D app's flattenPath(d, tol) as organ-names.js asks it (shape-gl.js
+// A path of M, L, C and Z (what the organs' outlines are made of) flattened to polylines: the original flattenPath(d, tol) as organ-names.js asks it (shape-gl.js
 // is the GPU drawer and has no place here). Each subpath comes back as { pts: [x0, y0, x1, y1, …] }; a curve is cut so no piece is longer than `tol` units.
 export function flattenPath(d, tol = 2) {
   const toks = d.match(/[MLCZ]|-?\d*\.?\d+(?:e-?\d+)?/gi) || [];

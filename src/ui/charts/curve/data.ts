@@ -1,5 +1,5 @@
-// What the curve and the course read from the engine (2D: tool-curve.js curveWork / aim, tool-course.js courseWork; the worker call is the presenter's ctx.run =
-// the engine's 'sequence' message, src/engine/hales/host/worker-core.js). The pure part (the steps, the series, where the case sits) is the 2D code
+// What the curve and the course read from the engine (original: tool-curve.js curveWork / aim, tool-course.js courseWork; the worker call is the presenter's ctx.run =
+// the engine's 'sequence' message, src/engine/hales/host/worker-core.js). The pure part (the steps, the series, where the case sits) is the code
 // (curve-pure.generated.js, course-pure.generated.js); this file only joins it to the engine and keeps what was worked out.
 import * as P from './curve-pure.generated.js';
 import * as C from './course-pure.generated.js';
@@ -19,7 +19,7 @@ export type RunFn = (steps: unknown[], from?: unknown) => Promise<State[] | null
 export interface CurveWork { s: Any; dd: Any[] }
 export const curveKey = (tool: unknown, id: unknown) => JSON.stringify([id ?? 0, tool]);
 
-/** The curve for a slide, worked out once (2D curveWork): the sweep on the worker, then the dots made from a preset on fresh models. */
+/** The curve for a slide, worked out once (original curveWork): the sweep on the worker, then the dots made from a preset on fresh models. */
 export function curveWork(t: CurveTool, slide: SlideState, run: RunFn, fpOf?: (slideId: string) => Fp | null): Promise<CurveWork | null> {
   if (P.overScope(t)) {
     // (Nothing to run: the slide's own reading holds it all.)
@@ -35,7 +35,7 @@ export function curveWork(t: CurveTool, slide: SlideState, run: RunFn, fpOf?: (s
   });
 }
 
-/** The course for a slide (2D courseWork): the head from a fresh model, then the treatments from its last state. */
+/** The course for a slide (original courseWork): the head from a fresh model, then the treatments from its last state. */
 export function courseWork(t: Record<string, Any>, run: RunFn): Promise<Any | null> {
   return run(C.headSteps(t), null).then((head) => {
     const snap = head?.at(-1)?.snap;
@@ -43,7 +43,7 @@ export function courseWork(t: Record<string, Any>, run: RunFn): Promise<Any | nu
   });
 }
 
-/** Where the case sits and each line's value there (2D ringAt, then aim()'s reading from the curve): from the live params and fingerprint while a what-if slider or a compare
+/** Where the case sits and each line's value there (original ringAt, then aim()'s reading from the curve): from the live params and fingerprint while a what-if slider or a compare
  *  button drives the model, else the slide's own. */
 export function goalOf(t: CurveTool, ser: Any | null, slide: SlideState | null, live?: { params?: unknown; fp: Fp } | null): Goal | null {
   if (!slide) return null;

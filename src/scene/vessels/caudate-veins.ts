@@ -1,8 +1,8 @@
-// The caudate lobe's short hepatic veins (2D: anatomy.js CAUDATE.veins, stage.js `caud`; pin b3058ef3): three small veins that leave the lobe's tissue and open straight into the retrohepatic IVC's left wall, below the hepatic veins. In
+// The caudate's hepatic veins (anatomy.js CAUDATE.veins, stage.js `caud`, pin b3058ef3): three small veins from the lobe's tissue into the retrohepatic IVC's left wall, below the hepatic veins. In
 // Budd-Chiari they are the liver's outflow, patent while the three main hepatic veins are clotted. They are one tributary group on the IVC piece they enter (`<host>~F:caudate`, three courses), drawn only while a slide is about the lobe
 // and eased in and out by the scene (scene.ts setCaudate), and they open into the cava by the same rule as the hepatic veins (fades.ts CAVA_FEEDERS: the vein takes the cava's colour and its faint alpha at the wall and is cut away inside
 // the lumen, so both have one fade at the junction). Each one rises out of the lobe's own tissue (fades in over its first stretch, no end to see).
-import { PLACED_CAUDATE_HOST, PLACED_CAUDATE_VEINS, shareOn, to2D } from '../anatomy/placed-network.ts';
+import { PLACED_CAUDATE_HOST, PLACED_CAUDATE_VEINS, shareOn, toPlane } from '../anatomy/placed-network.ts';
 import { JOIN_SPAN, type BranchItem, type BranchSet } from './liver-branches.ts';
 
 /** The IVC piece the veins enter (the piece their ends lie on: the DIPS lands at the lobe's foot, below them) and the `when` of their group. */
@@ -10,13 +10,13 @@ export const CAUDATE_HOST: string = PLACED_CAUDATE_HOST;
 export const CAUDATE_WHEN = 'caudate-veins';
 /** The group's vessel id (network.ts). */
 export const CAUDATE_VEIN_ID = `${CAUDATE_HOST}~F:${CAUDATE_WHEN}`;
-/** Each vein's width at the cava, 2D units: 2D draws 3, 3.6 and 2.8 (a 3-unit tube is 1.5 px on a phone, under the cel outline's own width); here about twice that, still a third of the cava's 16. */
+/** Each vein's width at the cava, figure units: was 3, 3.6 and 2.8 (a 3-unit tube is 1.5 px on a phone, under the cel outline's own width); here about twice that, still a third of the cava's 16. */
 export const CAUDATE_WIDTHS: readonly number[] = [5.6, 6.6, 5.2];
-/** The group: three veins on the cava's piece. `hostW` is the cava's width in 2D units (network.ts NETWORK_HOST_W). */
+/** The group: three veins on the cava's piece. `hostW` is the cava's width in figure units (network.ts NETWORK_HOST_W). */
 /** The approved placement's three caudate veins (cv1 to cv3: out of the lobe on the liver's back into the cava's left wall), already joined into the cava's centreline (placed-network.ts), each at its own depth. */
 export function caudateVeinSet(hostW: number): BranchSet {
   const list = PLACED_CAUDATE_VEINS.map((c, i): BranchItem => {
-    const { pts, z } = to2D(c);
+    const { pts, z } = toPlane(c);
     return { k: CAUDATE_WIDTHS[i]! / hostW, fan: true, when: CAUDATE_WHEN, src: null, out: false, pts, dz: pts.map(() => 0), zs: z, taper: [0.5, 1], taperSpan: [1, JOIN_SPAN], join: 1 };
   });
   const at = PLACED_CAUDATE_VEINS.map((c) => Math.min(1, Math.max(0, shareOn(CAUDATE_HOST, c[c.length - 1]!))));

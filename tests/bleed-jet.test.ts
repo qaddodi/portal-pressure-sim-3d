@@ -31,7 +31,7 @@ test('the radius: a narrow mouth that widens, never negative, beads pinch it in 
   assert.ok(lo < 0.45 * hi, 'necks into beads below');
   let top = Infinity; for (let i = 0; i <= 50; i++) top = Math.min(top, r(0.1 * (i / 50), i * 0.02));
   assert.ok(top > 0.4 * r(0.3), 'no beads near the tear');
-  assert.ok(spurtOf(10) === 0 && spurtOf(120) === 1 && spurtOf(undefined) === spurtOf(50), 'the 2D\'s rate to strength');
+  assert.ok(spurtOf(10) === 0 && spurtOf(120) === 1 && spurtOf(undefined) === spurtOf(50), 'the original\'s rate to strength');
 });
 
 test('it eases: grows out of the tear, drains off its tail, thick at no end of it', () => {
@@ -116,7 +116,7 @@ test('the scope\'s jet: a path from the tear that arcs down and widens, an outli
   const shapes = (q: typeof o) => { const out: never[] = []; jetShapes(q, col, out, inside); return out.length; };
   assert.ok(shapes(o) >= 5, 'outline (3), fill, lit band, spray');
   assert.equal(shapes({ ...o, a: 0 }), 0);
-  assert.equal(shapes({ ...o, spurt: 0 }), 0, 'an ooze has no jet (the 2D\'s own)');
+  assert.equal(shapes({ ...o, spurt: 0 }), 0, 'an ooze has no jet (the original\'s own)');
   assert.ok(jetReach(0.2) < jetReach(0.6) && jetReach(1) === 1, 'it grows out as the bleed comes in');
   const lit = bleedShapes({ cx: 200, cy: 200, R: 190, jx: 150, jy: 100, t: 1.3, a: 1, rate: 90, fill: 0.5, hr: 80 });
   const none = bleedShapes({ cx: 200, cy: 200, R: 190, jx: 150, jy: 100, t: 1.3, a: 1, rate: 10, fill: 0.5, hr: 80 });

@@ -2,7 +2,7 @@
 // The courses bend as a ribbon can (paths.ts), and the depth ease (shape.ts to3) bounded a dive's SLOPE, never its curvature: the shunts drop 21 units to the cava over a quarter of their length.
 // Measured on the 3D courses, tightest bend radius over the tube's radius: S_PC 0.7, S_MC 0.8, S_DSR 0.9 to 1.0, LHV_IVC 0.9, RHV_IVC 0.9, C5 0.9, and a few more under 2. The cure is at the course (never in a shader). It was first tried at the depth ease too (a longer smoothstep, 6 dz / S^2 peak curvature); that moved the seam rings of the cava wall skin and the planner refused it (6 seam loops for 4 arms), and the fairing alone clears every course by a move of under a quarter of a tube radius, so only this remains:
 //   - `fairBends` (in 3D, so the depth dives too) relaxes the points of any stretch that still bends under the floor (the ends held where they are, so the end stays on its host) until every vertex clears it. A course that clears it is returned as it was, bit for bit, so its skins and its baked digest do not move.
-// Pure: points and numbers. Only with smooth joins on (shape.ts): the 2D rule's own courses (the Circuit's map, the ring counts) keep the art's path.
+// Pure: points and numbers. Only with smooth joins on (shape.ts): the original rule's own courses (the Circuit's map, the ring counts) keep the art's path.
 import { CatmullRomCurve3, Vector3 } from '../math/plain3.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
 

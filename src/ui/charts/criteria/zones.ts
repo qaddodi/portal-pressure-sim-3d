@@ -1,4 +1,4 @@
-// The Baveno VIII stiffness × platelet zones, drawn once for every chart that shows them (ported from the 2D app's baveno-zones.js and the zones
+// The Baveno VIII stiffness × platelet zones, drawn once for every chart that shows them (ported from the original baveno-zones.js and the zones
 // graph of tool-criteria.js). One geometry (Baveno VIII 1.15, 1.16, 1.19): CSPH is ruled out at LSM ≤15 kPa with platelets ≥150K, ruled in
 // at ≥25 kPa, the rest is indeterminate; a patient who cannot take an NSBB can skip the screening EGD at LSM <20 kPa with platelets ≥150 (the hatch).
 import { ctxLine } from '../stiff/context.ts';
@@ -97,7 +97,7 @@ export function hatchSegments(x: number, y: number, w: number, h: number, gap = 
   return out;
 }
 
-/** The 2D hatch's pattern is a 7 px tile turned 45° holding one 2 px stripe: so the stripes are the bands c ≤ x + y ≤ c + 2·√2 with c a multiple of 7·√2. Each stripe is
+/** The original hatch's pattern is a 7 px tile turned 45° holding one 2 px stripe: so the stripes are the bands c ≤ x + y ≤ c + 2·√2 with c a multiple of 7·√2. Each stripe is
  *  returned as the filled polygon (a sliver) it covers inside the rectangle, [x0, y0, x1, y1, …], never as a stroked line (no cap, no clipped end). */
 export function hatchSlivers(x: number, y: number, w: number, h: number, period = 7, thick = 2): number[][] {
   const step = period * Math.SQRT2, band = thick * Math.SQRT2, out: number[][] = [];

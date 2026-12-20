@@ -16,8 +16,8 @@ export const ENGINE_EDGE_IDS: ReadonlySet<string> = new Set((EDGES as { id: stri
 /** The newest frame's metrics (the bedside readings the procedures print), or null before a frame. */
 export const latestMetrics = (): unknown => latest.frame?.metrics ?? null;
 
-/** The live model's numbers in the fingerprint's terms (2D presenter-cards.js liveFp: the same function the second engine builds a slide's state with): a time-lapse plays on the live figure and its tiles read this.
- *  Null before a frame. The lymph's overflow, take-back and net stay unset (the engine's starling() is the worker's), as in 2D. */
+/** The live model's numbers in the fingerprint's terms (presenter-cards.js liveFp, which the second engine builds a slide's state with): a time-lapse plays on the live figure and its tiles read this.
+ *  Null before a frame. The lymph's overflow, take-back and net stay unset (the engine's starling() is the worker's), as in the original. */
 export function liveFp(): Record<string, number | null | undefined> | null {
   return frameFp(latest.frame, patient.params);
 }

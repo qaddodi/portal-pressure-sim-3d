@@ -26,7 +26,7 @@ test('every ported slide carries its own scene, and the labels link can name its
   }
 });
 
-test('the HVPG deck has its 16 slides (the 2D deck\'s 13, two of the gradients talk\'s, 2 Dec 2026, and the Garcia-Tsao paper slide, 11 Dec); the slice\'s four keep their plates and the other twelve are planned from the 2D deck', () => {
+test('the HVPG deck has its 16 slides (13, two of the gradients talk\'s, 2 Dec 2026, and the Garcia-Tsao paper slide, 11 Dec); the slice\'s four keep their plates, twelve are planned', () => {
   assert.equal(HVPG_DECK.slides.length, 16);
   assert.deepEqual(HVPG_DECK.slides.filter((s) => s.shot).map((s) => s.id), ['route', 'free', 'wedge', 'hvpg']);
   assert.ok(HVPG_DECK.slides.filter((s) => !s.shot).every((s) => s.scene));
@@ -50,7 +50,7 @@ test('the other eleven decks are in the registry and open when asked, and the ti
   assert.equal(lazyDecks().find((x) => x.id === 'kidney')!.slides, d.slides.length);
 });
 
-test('a fraction in a 2D equation stays a fraction (parallel resistances read 1/R, never R)', async () => {
+test('a fraction in an original equation stays a fraction (parallel resistances read 1/R, never R)', async () => {
   const [lhs, eq, rhs] = eqParts('<mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>R</mi><mtext>total</mtext></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub class="eq-wedge"><mi>R</mi><mtext>liver</mtext></msub></mrow></mfrac><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>R</mi><mtext>collaterals</mtext></msub></mrow></mfrac>');
   assert.equal(lhs!.tag, 'mfrac');
   assert.deepEqual(lhs!.num, [{ tag: 'mn', text: '1' }]);

@@ -1,9 +1,9 @@
-// The 2D app's card rules, ported as pure functions (owner, 19 Nov 2026: how cards are laid out and behave on iPhone, landscape iPhone, iPad and Mac
-// must be the same as the 2D app, or better). Sources, in qaddodi/portal-pressure-simulator at the commit tests/fixtures/card-rules-baseline.json names:
+// The the original's card rules, ported as pure functions (owner, 19 Nov 2026: how cards are laid out and behave on iPhone, landscape iPhone, iPad and Mac
+// must be the same as the original app, or better). Sources, in qaddodi/portal-pressure-simulator at the commit tests/fixtures/card-rules-baseline.json names:
 //   src/ui/util.js (the media queries), src/ui/card-scale.js (the type roles), src/ui/card-type.js (the steps, phonePlan, figFloorOf),
 //   src/ui/card-shuffle.js (the wallet's numbers), styles/app-04-presenter.css (--pz-b, --pz-cm, --pz-cp, --pz-cw), app-05-presenter-cards.css (the stack).
-// tests/card-rules-parity.test.ts runs these against the 2D modules and the 2D stylesheet's own formulas for every 2D device size.
-// Nothing here reads a page. Where the 3D app does better than the 2D one (the words never take a smaller size; a pair that cannot stack goes beside), it says so.
+// tests/card-rules-parity.test.ts runs these against the original modules and the stylesheet's own formulas for every device size.
+// Nothing here reads a page. Where the 3D app does better than the original one (the words never take a smaller size; a pair that cannot stack goes beside), it says so.
 import { rolePx } from '../type-roles.ts';
 import { COL_SHARE } from './column.ts';
 import { clamp } from '../num.ts';
@@ -25,7 +25,7 @@ export const isStackMQ = (w: number, h: number) => w <= 767 || (w <= 1100 && por
 export const isShortSide = (w: number, h: number) => !portraitOf(w, h) && h <= SIDEWAYS_MAX_H;
 /** (min-width: 700px) and (max-width: 1100px) and portrait. */
 export const isTabletUp = (w: number, h: number) => w >= 700 && w <= 1100 && portraitOf(w, h);
-/** A phone held sideways: the wallet column (the 2D app gives it the Mac and iPad landscape layout, the compact one, and a wallet for a pair). */
+/** A phone held sideways: the wallet column (the original app gives it the Mac and iPad landscape layout, the compact one, and a wallet for a pair). */
 export const isSideways = (w: number, h: number) => isShortSide(w, h) && w <= 1023;
 
 /** What kind of screen this is, named once for the whole app (W2, UI production audit, 2 Dec): `phone` held upright (and any narrow window), `phone-side` a phone held sideways (the wallet),
@@ -83,7 +83,7 @@ export function cardWidth(vw: number, vh: number, layout: Layout, ts = 1): numbe
   if (isSideways(vw, vh)) return sideColW(vw);
   return Math.min(clamp(Math.min(0.38 * vw, 23.5 * bodyB(vw, vh, ts)), 340, 640), 0.42 * vw);
 }
-/** The corner of every card, on every device: tokens.css `--r-card`, held equal by tests/card-corner.test.ts. Was 2D's clamp(16, 2.2 vh, 28) floating and 18 stacked (review 3 Dec, 8). */
+/** The corner of every card, on every device: tokens.css `--r-card`, held equal by tests/card-corner.test.ts. Was the original clamp(16, 2.2 vh, 28) floating and 18 stacked (review 3 Dec, 8). */
 export const CARD_R = 16;
 /** The gap between the words' card and the data card under it: 0.6 of the margin (presenter-ladders.js). */
 export const pairGap = (vw: number, vh: number, layout: Layout, ts = 1) => Math.round(0.6 * margin(vw, vh, layout, ts));
@@ -117,7 +117,7 @@ export function bandK(vw: number, vh: number): number {
   return clamp((vh - BAND_FROM) / (BAND_TO - BAND_FROM), 0, 1);
 }
 
-/** The card's sizes at this place, px: the same numbers the 2D stylesheet computes (its --s-cap … --s-title), with the compact and wide sizes blended across the band (bandK). */
+/** The card's sizes at this place, px: the same numbers the stylesheet computes (its --s-cap … --s-title), with the compact and wide sizes blended across the band (bandK). */
 export function cardScale(inp: ScaleIn): Roles {
   const k = bandK(inp.vw, inp.vh);
   if (!(inp.layout === 'short' || inp.layout === 'wide') || k <= 0 || k >= 1) return scaleAt(inp);
@@ -127,7 +127,7 @@ export function cardScale(inp: ScaleIn): Roles {
   return o as Roles;
 }
 
-/** The 2D app's own sizes, step at 860 and all (the parity test reads them; the app reads cardScale). */
+/** The the original's own sizes, step at 860 and all (the parity test reads them; the app reads cardScale). */
 export function scaleAt(inp: ScaleIn): Roles {
   const { vw, vh, part, layout } = inp;
   const card = inp.card ?? false, ts = inp.ts ?? 1, bk = inp.bk ?? 1, tk = inp.tk ?? 1;
@@ -194,7 +194,7 @@ export const shufTop = (H: number, h: number, edge: number = SHUF.edge, k = 1) =
 /** The wallet's search order (presenter-ladders.js): the first three widths in each of the two tighter rooms, every width in the last. A slide takes the first step where the words alone and the data card fit. */
 export const WALLET_STEPS: ReadonlyArray<{ room: number; col: number }> = [0, 1, 2].flatMap((room) => Array.from({ length: room < 2 ? SHUF.colsUsual : SHUF.cols.length }, (_, col) => ({ room, col })));
 
-/** A card's inner padding (px): the 2D app's --pz-cp on a floating card; a stacked card's words stand 13 px in, its data card 10 by 12. */
+/** A card's inner padding (px): the original app's --pz-cp on a floating card; a stacked card's words stand 13 px in, its data card 10 by 12. */
 export function cardPad(vw: number, vh: number): { x: number; y: number } {
   const layout = layoutOf(vw, vh);
   if (layout === 'stack' || layout === 'tab') return { x: 14, y: 12 };

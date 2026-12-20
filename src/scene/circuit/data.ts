@@ -1,4 +1,4 @@
-// World units of the 2D circuit (the map is VB_CIRC wide and tall, y runs down). Courses are SVG path text (M, L, Q, C) sampled in src/scene/circuit/paths.ts.
+// World units of the original circuit (the map is VB_CIRC wide and tall, y runs down). Courses are SVG path text (M, L, Q, C) sampled in src/scene/circuit/paths.ts.
 /** The circuit's view box: x, y, width, height. */
 export const VB_CIRC: readonly [number, number, number, number] = [30,30,1360,730];
 /** Each edge's circuit course (SVG path), every piece of a divided vein included. */

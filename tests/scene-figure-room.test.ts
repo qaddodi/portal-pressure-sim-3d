@@ -1,4 +1,4 @@
-// The room the camera frames the Sinusoid and the Lobule in is 2D's own (sinusoid-view.js freeRect, lobule-zoom.js liveFreeInto), from the same inputs, so the lumen's centre lands where 2D's does
+// The room the camera frames the Sinusoid and the Lobule in is its own (sinusoid-view.js freeRect, lobule-zoom.js liveFreeInto), from the same inputs, so the lumen's centre lands where it did
 // (Mohammad's side-by-side: ~14 px higher in 3D). Pure numbers: the room's centre is the view's centre (camera/room.ts viewOffset).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ const vpOf = (w: number, h: number) => ({ w, h, safe: { top: 0, right: 0, bottom
 const SIZES: Array<[number, number]> = [[800, 600], [1024, 768], [1440, 900]];
 const centre = (r: { x: number; y: number; w: number; h: number }) => [r.x + r.w / 2, r.y + r.h / 2];
 
-/** 2D's freeRect, evaluated from its own source at the pin when a checkout is there, else written out here (the same sums). */
+/** the original freeRect, evaluated from its own source at the pin when a checkout is there, else written out here (the same sums). */
 function twoD(kind: 'sin' | 'lob', W: number, H: number, i: FigureRoomInputs): { l: number; t: number; r: number; b: number } {
   const css: Record<string, number> = { '--top-safe': i.topSafe, '--cmp-h': i.cmpH, '--pz-t': i.pzT, '--pz-b': i.pzB, '--pz-l': i.pzL, '--pz-r': i.pzR, '--bot-occ': i.botOcc, '--dock-occ': i.botOcc, '--right-occ': 0 };
   const cssN = (k: string) => css[k] || 0;
@@ -26,7 +26,7 @@ function twoD(kind: 'sin' | 'lob', W: number, H: number, i: FigureRoomInputs): {
   return { l, t, r: Math.max(l + 80, r0), b: b0 };
 }
 
-test('the Sinusoid room is 2D\'s freeRect: centre equal at 800x600, 1024x768, 1440x900, with and without a card, presenting or not', () => {
+test('the Sinusoid room is the original\'s freeRect: centre equal at 800x600, 1024x768, 1440x900, with and without a card, presenting or not', () => {
   for (const [w, h] of SIZES) {
     const vp = vpOf(w, h), base = figureRoomInputs(vp, layoutClass(false));
     for (const cmpH of [0, 56]) for (const card of [false, true]) for (const presenting of [false, true]) {
@@ -38,12 +38,12 @@ test('the Sinusoid room is 2D\'s freeRect: centre equal at 800x600, 1024x768, 14
   }
 });
 
-test('free play on a laptop gives the Sinusoid 2D\'s numbers: 12 px sides, the top bar + 48, the foot (--bot-occ 122) + 8 under it', () => {
+test('free play on a laptop gives the Sinusoid the original\'s numbers: 12 px sides, the top bar + 48, the foot (--bot-occ 122) + 8 under it', () => {
   const r = viewRoom('sinusoid', vpOf(1440, 900), 'desktop');
   assert.deepEqual(r, { x: 12, y: 56 + 48, w: 1440 - 24, h: 900 - 130 - 104 });
 });
 
-test('the Lobule room is 2D\'s liveFreeInto: centre equal at the same sizes, with and without a card\'s room', () => {
+test('the Lobule room is the original\'s liveFreeInto: centre equal at the same sizes, with and without a card\'s room', () => {
   for (const [w, h] of SIZES) {
     const vp = vpOf(w, h), base = figureRoomInputs(vp, layoutClass(false));
     for (const cmpH of [0, 56]) for (const card of [false, true]) {
@@ -54,10 +54,10 @@ test('the Lobule room is 2D\'s liveFreeInto: centre equal at the same sizes, wit
   }
 });
 
-test('a phone: the thumb bar\'s foot takes the same sum 2D publishes (--bot-occ), the room follows it', () => {
+test('a phone: the thumb bar\'s foot takes the same sum the original publishes (--bot-occ), the room follows it', () => {
   const vp = { w: 390, h: 844, safe: { top: 47, right: 0, bottom: 34, left: 0 } };
   const i = figureRoomInputs(vp, layoutClass(true));
-  assert.equal(i.topSafe, 47 + 50, 'a phone\'s top bar: 8 px of padding and a 42 px pill (2D main.js measures it into --top-safe)');
+  assert.equal(i.topSafe, 47 + 50, 'a phone\'s top bar: 8 px of padding and a 42 px pill (original main.js measures it into --top-safe)');
   const r = sinusoidRoom(vp, i);
   assert.equal(r.y, 47 + 50 + 48);
   assert.equal(r.y + r.h, Math.round(844 - (i.botOcc + 8)));

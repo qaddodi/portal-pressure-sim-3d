@@ -7,7 +7,7 @@ import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
 
 const run = (s: CelScene, from: number, to: number) => { for (let t = from; t <= to; t += 16) s.update(t); };
 
-test('a vein that ends on the faint cava fades into it over its last stretch (2D IVC_JOIN); the cava itself, the hepatic veins and the stents do not', () => {
+test('a vein that ends on the faint cava fades into it over its last stretch (IVC_JOIN); the cava itself, the hepatic veins and the stents do not', () => {
   for (const id of ['LRV_IVC', 'RRV_IVC', 'RHV_IVC', 'TIPS', 'DIPS', 'IVC_IS', 'ILI_IVC']) assert.equal(ivcJoinSpan(id), 0, id);
   for (const id of ['S_PC', 'S_MC', 'C7']) {
     const t = fadeOf(id, false)!;

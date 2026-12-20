@@ -1,4 +1,4 @@
-// @ts-nocheck (the 2D app's own code, kept as it is)
+// @ts-nocheck (the original's own code, kept as it is)
 // Where the vessels that join a disc seen end-on (the lobule's central vein, portal venule, arteriole, bile ductule) open its rim.
 //
 // The Tube draws such a disc's wall as an ink line all round, and none where a vessel joins it, so the vessel flows in (tube-cel-glsl.js celDisc, ringOpen reads the mask

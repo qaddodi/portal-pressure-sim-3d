@@ -1,4 +1,4 @@
-// How the Tests card changes instrument (2D dock.js pickNow / stageIn / pickCommit / paneOut, the owner's rule "nothing pops", 15 and 17 Nov 2026):
+// How the Tests card changes instrument (the original dock.js pickNow / stageIn / pickCommit / paneOut, the owner's rule "nothing pops", 15 and 17 Nov 2026):
 //   1. a tab for an instrument still on its way waits for it, the pane on show stays up (afterLoad);
 //   2. the new pane is built first, hidden in place (`.active.staging`: opacity 0, ignoring touches, in the same grid cell), given two frames to size and draw, at most STAGE_MAX ms;
 //   3. then the card swaps in one task: the new pane is `.landed` (no entrance of its own) and the old one stays over it as `.pane-out`, fading out over D_FLIP, then goes.
@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { clock, DOM, type TimerId } from '../../../clock/frame.ts';
 import type { PaneId } from '../panes.ts';
 import { afterLoad } from './lazy.ts';
-// @ts-ignore plain JS copied from the 2D app
+// @ts-ignore plain JS copied from the original
 import { afterMs } from '../kit/motion.js';
 
 export const STAGE_MAX = 320;

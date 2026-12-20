@@ -1,4 +1,4 @@
-// Audit 4.9 (item 25): the TIPS and DIPS stents' own labels and the Doppler's prox / mid / dist velocity column, as the 2D app has them (geomItem, velItem).
+// Audit 4.9 (item 25): the TIPS and DIPS stents' own labels and the Doppler's prox / mid / dist velocity column, as the original has them (geomItem, velItem).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
@@ -35,7 +35,7 @@ function world(vp = mac, k: Partial<Knobs> = {}, shot: Shot | 'play' = 'play') {
   };
 }
 
-test('MM writes a whole number as one and any other with one decimal (2D MM)', () => {
+test('MM writes a whole number as one and any other with one decimal (original MM)', () => {
   assert.equal(MM(10), '10'); assert.equal(MM(9.97), '10'); assert.equal(MM(6.3), '6.3'); assert.equal(MM(5), '5'); assert.equal(MM(5.5), '5.5');
 });
 

@@ -1,5 +1,5 @@
-// An overlay that stands on an organ or a vessel stands at THAT thing's depth, never on one plane for the whole figure (27 Nov, the 2D-plate audit; the same root cause as the spleen caliper, tests/caliper-on-poles.test.ts).
-// The 2D figure was one flat plate, so a 2D point had no depth and 0.26 was "the front". The approved placement gives every organ its own depth (spleen front -0.12, kidney -0.17) and puts the varix at about -0.03;
+// An overlay that stands on an organ or a vessel stands at THAT thing's depth, never on one plane for the whole figure (27 Nov audit; the spleen caliper's root cause, tests/caliper-on-poles.test.ts).
+// The figure was one flat plate, so a point had no depth and 0.26 was "the front". The placement gives each organ its depth (spleen front -0.12, kidney -0.17) and puts the varix at about -0.03;
 // the camera's 14 degree turn changes a depth gap into a sideways slide, so a mark at 0.26 on the spleen, or a ring at 0.36 on the varix, floats beside what it names.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ import { hasOrganFront, organFrontZ, organMidZ } from '../src/scene/organs/organ
 import { silhouettes } from '../src/scene/labels/organ-screen.ts';
 import { organAnchor } from '../src/ui/deck/figure-calls.ts';
 import { anchorPoint } from '../src/scene/labels/figure-cards.ts';
-import { ORGAN_ANCHOR_2D } from '../src/scene/labels/figure-targets.ts';
+import { ORGAN_ANCHOR_PLANE } from '../src/scene/labels/figure-targets.ts';
 import { ScopeRing, ringZ, RING_REST } from '../src/scene/disease/scope-ring.ts';
 import { tearAt } from '../src/scene/disease/stream-fit.ts';
 import { x3, y3 } from '../src/scene/figure-frame.ts';
@@ -31,12 +31,12 @@ test('an organ\'s front and middle depth are the placed organ\'s own', () => {
 test('an organ\'s mark stands on the organ\'s own front, every organ the figure marks', () => {
   const out = new Vector3();
   let n = 0;
-  for (const organ of Object.keys(ORGAN_ANCHOR_2D)) {
+  for (const organ of Object.keys(ORGAN_ANCHOR_PLANE)) {
     // (the caudate lobe's mark stands on its egg's own dome: tests/caudate-lobe.test.ts)
     if (organ === 'caudate') continue;
     n++;
     const a = organAnchor(organ);
-    assert.ok('at2d' in a, organ);
+    assert.ok('atPlane' in a, organ);
     assert.ok(Number.isFinite(a.z) && a.z !== OLD_PLANE, `${organ}: has its own depth`);
     assert.equal(anchorPoint(a, out)!.z, a.z, `${organ}: the point the card is drawn from`);
     if (hasOrganFront(organ)) assert.equal(a.z, organFrontZ(organ), `${organ}: its mark's depth`);
@@ -74,21 +74,21 @@ test('the scope ring stands on its varix at the varix\'s depth (the turned figur
   r.dispose();
 });
 
-test('at rest the scope ring is centred on the placed varix, not on the 2D plate\'s esophagus', async () => {
-  const { PLACED_PATH_2D } = await import('../src/scene/anatomy/placed-network.ts');
+test('at rest the scope ring is centred on the placed varix, not on the plate\'s esophagus', async () => {
+  const { PLACED_PATH_PLANE } = await import('../src/scene/anatomy/placed-network.ts');
   const { RING } = await import('../src/scene/disease/kit/scope-lens-rule.js');
-  const c = PLACED_PATH_2D['C1a']!;
+  const c = PLACED_PATH_PLANE['C1a']!;
   const at = c.reduce((b, p) => (Math.abs(p[1] - RING.y) < Math.abs(b[1] - RING.y) ? p : b), c[0]!);
   assert.ok(Math.abs(RING_REST.x - at[0]) < 1e-9 && RING_REST.y === RING.y, 'on the vein at the rule\'s height');
-  assert.ok(Math.abs(RING.x - at[0]) > RING.r * 0.7, 'the 2D point was about a ring radius off it');
+  assert.ok(Math.abs(RING.x - at[0]) > RING.r * 0.7, 'the plate point was about a ring radius off it');
 });
 
-test('the figure\'s extent (the camera\'s pan limits, the label layer\'s figure height) is the placed figure\'s, not the 2D plate\'s rectangle', async () => {
+test('the figure\'s extent (the camera\'s pan limits, the label layer\'s figure height) is the placed figure\'s, not the plate\'s rectangle', async () => {
   const { PLATE_BOUNDS } = await import('../src/scene/anatomy/placeholder.ts');
   const { boxOfNames, VISIBLE_FIGURE_NAMES } = await import('../src/scene/anatomy/source.ts');
   const b = boxOfNames(VISIBLE_FIGURE_NAMES).box!;
   assert.deepEqual([PLATE_BOUNDS.x0, PLATE_BOUNDS.y0, PLATE_BOUNDS.x1, PLATE_BOUNDS.y1], [b[0], b[1], b[3], b[4]]);
-  // every drawn organ is inside it (the 2D plate's rectangle cut off the foot and the esophagus's top)
+  // every drawn organ is inside it (the plate's rectangle cut off the foot and the esophagus's top)
   for (const [id, o] of Object.entries(PLACED_ORGAN_BOX)) {
     if (id === 'rectum' || id === 'gej' || id === 'caudate' || id === 'colon') continue;
     assert.ok(o[0] >= PLATE_BOUNDS.x0 - 1e-6 && o[3] <= PLATE_BOUNDS.x1 + 1e-6 && o[1] >= PLATE_BOUNDS.y0 - 1e-6 && o[4] <= PLATE_BOUNDS.y1 + 1e-6, `${id} is inside the figure's extent`);

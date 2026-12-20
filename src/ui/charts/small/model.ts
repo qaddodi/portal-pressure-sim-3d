@@ -1,5 +1,5 @@
-// The all-patients chart (2D: visual-allpatients.js, visual: 'allpatients'): the typed face of the 2D app's own pure model (allpatients-model.js, copied by
-// the retired copy script) and the smooth line the 2D chart draws (tool-course.js smoothPath, copied the same way), flattened to the points a frame draws.
+// The all-patients chart (the original: visual-allpatients.js, visual: 'allpatients'): the typed face of the original's own pure model (allpatients-model.js, copied by
+// the retired copy script) and the smooth line the original chart draws (tool-course.js smoothPath, copied the same way), flattened to the points a frame draws.
 import * as M from './allpatients-model.generated.js';
 import { smoothPath as smoothD } from './smooth.generated.js';
 
@@ -37,7 +37,7 @@ export const worstFirst = M.worstFirst as (ser: Series) => Series;
 export const fmtOf = M.fmtOf as (k: string) => (v: number) => string;
 export const dodge = M.dodge as <T extends { y: number }>(items: T[], gap: number, lo?: number, hi?: number) => (T & { ly: number })[];
 export const wrap = M.wrap as (text: string, px: number, f: number) => string[];
-/** The geometry for a card W px wide (2D layout()). ser null: the frame alone (no words, no key). */
+/** The geometry for a card W px wide (the original layout()). ser null: the frame alone (no words, no key). */
 /** need: what one key block's words take at type size f, px (the frame measures them: its least width and the step between its value columns);
  *  a phone's key stands two blocks a row only where each holds it. */
 export const layout = M.layout as (W: number, ser: Series | null, foot?: string[], need?: ((f: number) => { w: (pitch: number) => number; pitch: number }) | null, maxH?: number) => Geo;
@@ -61,10 +61,10 @@ export function flatten(d: string, step = 3): number[] {
   }
   return out;
 }
-/** A smooth line through [x, y] points as a polyline (2D smoothPath, then flattened). */
+/** A smooth line through [x, y] points as a polyline (the original smoothPath, then flattened). */
 export const smoothPts = (pts: readonly (readonly [number, number])[]): number[] => (pts.length < 2 ? pts.flat() : flatten((smoothD as (p: unknown, j?: boolean) => string)(pts)));
 
-/** The chart in a sentence (2D: the svg's aria-label). */
+/** The chart in a sentence (the original: the svg's aria-label). */
 export function allPatientsWords(ser: Series | null): string {
   if (!ser) return 'HVPG over two years, four patients: calculating';
   const fmt = fmtOf('hvpg');

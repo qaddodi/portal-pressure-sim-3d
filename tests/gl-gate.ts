@@ -114,7 +114,7 @@ export const RAW_HOSTS: { programs: string[]; file: string; list: RegExp | null;
 ];
 /** Programs that are text only, never given to a driver as they stand (with the reason). */
 export const RAW_NOT_DRAWN: Record<string, string> = {
-  'doppler spectrum': 'the 2D line shader as copied (it draws into a ring texture); spectrum-gl.ts joins its pieces into `doppler spectrum (chart)`, which is the program drawn',
+  'doppler spectrum': 'the original line shader as copied (it draws into a ring texture); spectrum-gl.ts joins its pieces into `doppler spectrum (chart)`, which is the program drawn',
 };
 
 export function hostUniforms(h: (typeof RAW_HOSTS)[number]): string[] {

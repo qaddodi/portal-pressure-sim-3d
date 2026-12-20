@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { expandFactText } from '../src/clinical/expand.ts';
 
-// Mohammad, 21 Nov 2026 (review findings 6 and 17): wording the 3D app keeps on purpose where it departs from the 2D copies (Baveno VIII 1.14 to 1.16, 7.4).
-// The deck files are generated; a re-copy from 2D would undo these edits, and this test then fails.
+// Mohammad, 21 Nov 2026 (review findings 6 and 17): wording the 3D app keeps on purpose where it departs from the original copies (Baveno VIII 1.14 to 1.16, 7.4).
+// The deck files are generated; a re-copy from the original would undo these edits, and this test then fails.
 const DECKS = ['src/decks/hp/data/hvpg.ts', 'src/decks/hp/data/outflow.ts', 'src/decks/ag/circulation.ts',
   'src/decks/rw/kit/recompensation.ts', 'src/decks/rw/kit/ten-years.ts'];
 // (a deck's source holds {fact:key} where a clinical number is: the words are read with the table's text filled in, as a talk prints them)

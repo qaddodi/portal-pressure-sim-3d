@@ -1,4 +1,4 @@
-// Gentle tilt (depth upgrade 3, owner-approved exception to match-2D, 19 Nov 2026; parallax rebuild 28 Nov 2026, docs/approved/tilt-parallax.md): the figure turns a few degrees toward the pointer
+// Gentle tilt (depth upgrade 3, owner-approved exception to matching the original, 19 Nov; parallax rebuild 28 Nov, docs/approved/tilt-parallax.md): the figure turns a few degrees toward the pointer
 // on a laptop; on a phone or tablet it counter-rotates against the device (parallax: it stays where it is in space behind the glass), so the depth
 // reads. It is an OFFSET ADDED to the rig's yaw and pitch when the camera is written (rig.apply) and is never stored in the
 // hand's or the orbit's state, so Fit, Home and refit still return to the exact rest view and what the fit computes is measured without it (rig.fitRect).

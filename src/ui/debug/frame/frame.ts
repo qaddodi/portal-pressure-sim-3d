@@ -1,4 +1,4 @@
-// The device sizes (the 2D app's gallery/device-frame.js, whose `?debug=frame` page was retired 3 Dec 2026): the frames the audit, the promo and the stress runs hold the app in, at a phone's or iPad's size,
+// The device sizes (gallery/device-frame.js, whose `?debug=frame` page was retired 3 Dec 2026): the frames the audit, the promo and the stress runs hold the app in, at a phone's or iPad's size,
 // so the app inside sees a 390 px wide screen and its media queries lay a card out as a phone does. One frame at a time, because WebKit keeps about 16 WebGL contexts per
 // page and each app instance uses several (tests/webgl-budget.test.ts).
 //   fitScale(390, 844, 1200, 800) -> 0.9 (drawn at 0.9 so the whole phone shows; the app inside still sees 390 x 844)

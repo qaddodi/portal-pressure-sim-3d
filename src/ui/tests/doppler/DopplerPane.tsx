@@ -1,7 +1,7 @@
-// Tests > Doppler (2D doppler.js in the dock): pulsed-wave velocity in one vessel as the scanner draws it (a grey-scale spectrum on black, flow toward the transducer above the baseline),
+// Tests > Doppler (original doppler.js in the dock): pulsed-wave velocity in one vessel as the scanner draws it (a grey-scale spectrum on black, flow toward the transducer above the baseline),
 // with the reading a sonographer would report beside it: the direction, the velocity against the vessel's usual range, the waveform pattern, and tiles (Speed, Max, Trough, Pulsatility,
-// the portal vein's congestion index, a stent's three gates). The vessel menu, the display (Spectrum, Color, Variance), Invert and the sweep window are the 2D controls.
-// The words and judgements are the 2D app's (copied: copied/doppler-*.copied.js); the spectrum is drawn on the GPU by the shared chart drawer (model.ts says how).
+// the portal vein's congestion index, a stent's three gates). The vessel menu, the display (Spectrum, Color, Variance), Invert and the sweep window are the original controls.
+// The words and judgements are the original app's (copied: copied/doppler-*.copied.js); the spectrum is drawn on the GPU by the shared chart drawer (model.ts says how).
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import './doppler-card.css';
 import { I } from '../../shell/icons.tsx';
@@ -48,7 +48,11 @@ const judged = (t: Tile): boolean => t.k === 'Speed' || t.k === 'RI' || !!t.seg;
 const lastDev = new Map<string, string>();
 const devWord = (t: Tile): string => { if (t.dev) lastDev.set(t.k, t.dev); return lastDev.get(t.k) ?? 'low'; };
 
-export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose beats the trace reshapes with (shape-bank.ts) */ bank?: BankSpec | null; /** a slide's own options (2D tool: mode, calipers, pair, scale, baseline, waves); the next slide returns to the defaults unless it names them */ options?: Record<string, unknown>; /** a slide's data card: the slide's own steady reading (slide/pin.ts), the stent's three places named but not picked (2D createDoppler pickGate: false) */ slide?: boolean }) {
+export function DopplerPane(p: PaneProps & {
+  /** a slide's what-if slider, whose beats the trace reshapes with (shape-bank.ts) */ bank?: BankSpec | null;
+  /** a slide's own options (mode, calipers, pair, scale, baseline, waves); the next slide returns to the defaults unless it names them */ options?: Record<string, unknown>;
+  /** a slide's data card: the slide's own steady reading (slide/pin.ts), the stent's three places named but not picked (createDoppler pickGate: false) */ slide?: boolean;
+}) {
   const model = useRef<DopplerModel | null>(null);
   if (!model.current) { model.current = new DopplerModel(); model.current.gpu = typeof WebGL2RenderingContext !== 'undefined'; model.current.slide = !!p.slide; if (p.options) model.current.configure(p.options); }
   const m = model.current;
@@ -71,7 +75,7 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   const setGate = useDopplerProbe((s) => s.setGate);
   const gate = useDopplerProbe((s) => s.gate);
   const dirty = useRef(true);
-  // the spectrum is drawn at the size the 2D stylesheet gives its box (.dop-box: 1.6 to 1 beside the report, the height left on a sheet), read by an observer (Cv.tsx)
+  // the spectrum is drawn at the size the stylesheet gives its box (.dop-box: 1.6 to 1 beside the report, the height left on a sheet), read by an observer (Cv.tsx)
   const h0 = Math.max(150, Math.round(p.plot)), cv = useCv(h0), h = cv.h, host = usePaneHost();
   const ctxRef = useRef<ChartCtx | null>(null);
   const aria = useRef(dopplerChartName(m.mode));
@@ -79,10 +83,10 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   //  trace 150 px tall in a panel laid out 226 px, Mohammad's phone, 20 Nov)
   const hRef = useRef(h);
   hRef.current = h;
-  // a slide's data card: the report sits over the monitor's top strip (2D --dop-ov), the trace begins under the strip's words (2D stripLayout: their bottom less the box's top, plus 4 px)
+  // a slide's data card: the report sits over the monitor's top strip (original --dop-ov), the trace begins under the strip's words (original stripLayout: their bottom less the box's top, plus 4 px)
   const reportRef = useRef<HTMLDivElement>(null);
   const [ovTop, setOvTop] = useState<number | null>(null);
-  // (2D doppler.js reads `--dop-ov` from the box's style, which its stylesheet sets on a slide's data card, on the Tests card beside the figure and on a phone's sheet: the report sits over the monitor's top strip
+  // (doppler.js reads `--dop-ov` from the box's style, which its stylesheet sets on a slide's data card, on the Tests card and a phone's sheet: the report sits over the monitor's top strip
   //  and the label and settings go along the foot. It was read from `p.slide` only, so the Tests card drew them along the top, under the report's words, 20 Nov 2026.)
   m.ovTop = ovTop;
 
@@ -99,7 +103,7 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
     pt.show(m.frameFor(c.w, hRef.current, clock.now(), aria.current, c.pal.tok('doppler')), false);
     if (m.busy) clock.invalidate('doppler', DOM);   // (a mark or a letter is easing: frames until it is still, with the model paused too)
   };
-  // the spectrum's pixels are 2D's own shaders, drawn under the chart's shapes on the shared context (spectrum-gl.ts); where that cannot be built the shapes lay the spectrum instead
+  // the spectrum's pixels are its own shaders, drawn under the chart's shapes on the shared context (spectrum-gl.ts); where that cannot be built the shapes lay the spectrum instead
   useEffect(() => {
     const pt = painter.current;
     if (!pt || !m.gpu) return;
@@ -163,7 +167,7 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   useEffect(() => { dirty.current = true; clock.invalidate('doppler', DOM); }, [ovTop]);
 
   const modes = DOPPLER_MODES as { id: DopMode; label: string; short: string }[];
-  // (the gauge's middle runs between its two round ends' centres, 4 px in from each: its share of the track less the two half ends; the track's width is read when the browser reports a new one, 2D gaugeWrite)
+  // (the gauge's middle runs between its round ends' centres, 4 px in from each: its share of the track less two half ends; the track's width is read when the browser reports a new one, gaugeWrite)
   const trackRef = useRef<HTMLDivElement>(null);
   const [trackW, setTrackW] = useState(0);
   useEffect(() => {

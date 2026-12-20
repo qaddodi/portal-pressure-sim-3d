@@ -29,7 +29,7 @@ import type { ArmSeam, SeamRing, SkinSet } from './skin/skin-set.ts';
 import type { VesselObject } from './vessel-object.ts';
 import { gate } from '../gate.ts';
 
-/** The figure's units in one scene unit on the body (the marks' lengths are figure units, as 2D's). */
+/** The figure's units in one scene unit on the body (the marks' lengths are figure units, as the original's). */
 export const SUTURE_UNITS = 300;
 /** Columns across the ribbon: the half circle it lies on, 24 chords. */
 export const SUTURE_COLS = 24;

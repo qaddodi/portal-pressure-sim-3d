@@ -82,7 +82,7 @@ for (const [name, sc] of Object.entries(SCREENS)) {
     };
     fits('title', 0, false); fits('check', 0, false);
     HVPG_DECK.slides.forEach((s, i) => { if (s.vignette) fits('case', i, false); fits('teach', i, !!s.ladder); });
-    // KNOWN GAP (19 Nov, B12 hand-off): the 2D HVPG deck's fourth question with its answer open is estimated at 424 px against 373 px on a phone on its side, even one question to a page.
+    // KNOWN GAP (19 Nov, B12 hand-off): the original HVPG deck's fourth question with its answer open is estimated at 424 px against 373 px on a phone on its side, even one question to a page.
     // The estimate is conservative (it needs a device check on the Mac); it is the one named allowance, and any other card still fails.
     const known = (o: string) => name === 'iphone-landscape' && o.startsWith('check ');
     assert.deepEqual(over.filter((o) => !known(o)), [], `would need a smaller type or a page break the layer cannot make on ${name}`);

@@ -1,5 +1,5 @@
-// The 2D card rules name a card's contents as its direct children; here they sit in `.dk-in` (CardFrame.tsx). scripts/dk-in-twins.mjs makes each such rule's twin where the CSS is built, so none is lost.
-// (27 Nov, the 2D-plate audit; the header readings were the first one found, d1a30038.) This holds the plugin's rule, and that no lifted rule is left without a twin in the sheets it reads.
+// The lifted card rules name a card's contents as its direct children; here they sit in `.dk-in` (CardFrame.tsx). scripts/dk-in-twins.mjs makes each such rule's twin when the CSS is built.
+// (27 Nov, the plate audit; the header readings were the first one found, d1a30038.) This holds the plugin's rule, and that no lifted rule is left without a twin in the sheets it reads.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -30,7 +30,7 @@ test('the twin follows its rule, with the same declarations; a rule with a zoom 
   assert.equal(await run(out), out, 'idempotent: a twin is not twinned');
 });
 
-test('every lifted 2D card rule in src/ui has its twin once built (a new one is picked up with no hand-written copy)', async () => {
+test('every lifted original card rule in src/ui has its twin once built (a new one is picked up with no hand-written copy)', async () => {
   const dirs = ['src/ui/styles', 'src/ui'];
   const files = [...new Set(dirs.flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.css')).map((f) => `${d}/${f}`)))];
   let twinned = 0;

@@ -74,7 +74,7 @@
 .trials-today { color: var(--text); }
 .trials-src { font: 500 var(--trials-caption)/1.4 var(--ui); color: var(--text-3); }
 
-/* the Model line's words come in with a fade (2D swapFade) */
+/* the Model line's words come in with a fade (swapFade) */
 @keyframes trials-in { from { opacity: 0; } to { opacity: 1; } }
 .trials-model-v { animation: trials-in var(--d-small) var(--ease-arrive) both; }
 }

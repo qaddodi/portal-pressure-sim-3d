@@ -1,4 +1,4 @@
-// THE ONE CHEVRON (Mohammad, 20 Nov: "use the same chevron shape as the anatomy; chevrons unified. also the blood chevrons black; just like anatomy"): the 2D app's flow head (chevron-glsl.js chevHead:
+// THE ONE CHEVRON (Mohammad, 20 Nov: "use the same chevron shape as the anatomy; chevrons unified. also the blood chevrons black; just like anatomy"): the flow head (chevron-glsl.js chevHead:
 // a slim head with a notched back, its point leading the way the blood goes, a hard-edged ring round it), the same in the Anatomy's vessels (vessels/shaders.ts) and in the 3D lobule and sinusoid tubes
 // (micro3d/cel3d.ts). Its tone on blood is the Anatomy's: dark ink (the look's chevron ink mixed a little with the lumen's own colour) on a light lumen, cream on a dark one, decided by the lumen's luminance with a latch
 // (hysteresis) and a short ease so a head never flips back and forth or pops (lenses/chevron-ink.ts), and always the dark ring. The GLSL is one chunk; tests/b3-chevron-unified.test.ts pins that both sites include it.
@@ -13,7 +13,7 @@ import { glslNum as F } from '../cel-glsl.ts';
  *   its length along the vessel is LEN_OF_W x its width (1.4: a narrow point of about 39 degrees, the tip sharp, never rounded); its edge is ramped EDGE_PX device px and its ring is
  *  RING_CSS CSS px wide (chevRing). Spacing: heads stand one size apart, LEAVE_FROM to LEAVE_TO of an octave
  *  of zoom apart from the finer lattice's pitch to twice it (chevKeep: 97 to 174 px, below), on every tube from MIN_R_PX of radius (under 3 px across there is none). */
-/** WHEN a head is dark ink and when it is cream (external review, 20 Nov: "chevron ink flips dark/cream at a hard luminance threshold"; Mohammad: nothing pops). The linear luminance of the lumen as DRAWN: 2D's step at AT (0.26: cream is 3:1 or more up to it, near
+/** WHEN a head is dark ink and when it is cream (review, 20 Nov: "chevron ink flips at a hard luminance threshold"; Mohammad: nothing pops). Luminance as DRAWN: step at AT (0.26: cream up to it, near
  *  black above it). A vessel's ink is LATCHED (chevron-ink.ts): cream once its mean luminance falls under AT - HYST, dark once it rises over AT + HYST, and kept as it was between the two, so a pressure that hovers at the threshold never flickers it. The
  *  change eases over EASE_MS (a head's tone glides, never snaps). Where no vessel has a latched value (the stream lenses' lanes, the plain anatomy) the tone is a short eased step of +-BAND about AT: narrow, so a head is never a grey halfway. */
 export const CHEV_INK = { AT: 0.26, HYST: 0.04, BAND: 0.02, EASE_MS: 200 } as const;

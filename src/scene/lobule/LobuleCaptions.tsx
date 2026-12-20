@@ -90,7 +90,7 @@ function lobuleAdapter(core: CaptionCore) {
       val = document.createElement('span'); val.className = 'lb-val'; r.appendChild(val);   // (a zone's too: the oxygen lens prints the saturation after its name)
       if (m.kind === 'station') {
         lead = document.createElement('i'); lead.className = 'lb-lead'; root.appendChild(lead);
-        // (2D draws the dot on what each name names, leader or none; a lobule unit's vein is ringed by the unit's own ink, unit-ink.ts)
+        // (the original draws the dot on what each name names, leader or none; a lobule unit's vein is ringed by the unit's own ink, unit-ink.ts)
         if (m.ring !== false) { ring = document.createElement('i'); ring.className = 'lb-anchor'; root.appendChild(ring); }
       }
       root.appendChild(r);

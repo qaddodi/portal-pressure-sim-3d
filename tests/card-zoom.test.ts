@@ -5,7 +5,7 @@ import { flatCarrier, createCardZoom } from '../src/ui/cards/card-zoom.ts';
 import { FLAGS } from '../src/ui/debug/flags.ts';
 import { FLAG_MEANINGS } from '../src/ui/debug/flag-meanings.ts';
 
-// ?zoom2d=1 (off by default; Mohammad, 2 Dec 2026, Safari draws a zoomed card soft): while a card is zoomed it is drawn as a plain 2D layer, so the two can be compared in Safari with one tap.
+// ?zoomflat=1 (off by default; Mohammad, 2 Dec 2026, Safari draws a zoomed card soft): while a card is zoomed it is drawn as a plain flat layer, so the two can be compared in Safari with one tap.
 test('flatCarrier writes a carrier translate3d as the same flat translate and leaves other spellings', () => {
   assert.equal(flatCarrier('translate3d(12.5px, 40px, 0)'), 'translate(12.5px, 40px)');
   assert.equal(flatCarrier('translate3d(12.5px,40px,0px)'), 'translate(12.5px, 40px)');
@@ -14,11 +14,11 @@ test('flatCarrier writes a carrier translate3d as the same flat translate and le
   assert.equal(flatCarrier(''), null);
 });
 
-test('zoom2d is a registered preview flag with a meaning, and the CSS under body[data-zoom2d] drops the blur and the containment for a solid fill', () => {
-  assert.ok(FLAGS.some((f) => f.id === 'zoom2d' && f.gate === 'local'));
-  assert.ok((FLAG_MEANINGS.zoom2d ?? '').length > 40);
+test('zoomflat is a registered preview flag with a meaning, and the CSS under body[data-zoomflat] drops the blur and the containment for a solid fill', () => {
+  assert.ok(FLAGS.some((f) => f.id === 'zoomflat' && f.gate === 'local'));
+  assert.ok((FLAG_MEANINGS.zoomflat ?? '').length > 40);
   const css = readFileSync(new URL('../src/ui/glass.css', import.meta.url), 'utf8');
-  const at = css.indexOf('body[data-zoom2d] .dk-card {');
+  const at = css.indexOf('body[data-zoomflat] .dk-card {');
   assert.ok(at > 0);
   const rule = css.slice(at, css.indexOf('}', at));
   assert.ok(!rule.includes('!important'), 'the humanized layer decides, no !important');
@@ -36,10 +36,10 @@ test('with flat carriers the zoom writes them flat while it is up, marks the bod
   const z = createCardZoom();
   assert.ok(z.open({ focus: [bare()], others: [], area, reduce: true, mark, flat: [carrier] }));
   assert.equal(props.get('transform'), 'translate(400px, 300px)');
-  assert.equal(mark.dataset.zoom2d, '');
+  assert.equal(mark.dataset.zoomflat, '');
   await z.close({ instant: true });
   assert.equal(props.get('transform'), 'translate3d(400px, 300px, 0)');
-  assert.equal('zoom2d' in mark.dataset, false);
+  assert.equal('zoomflat' in mark.dataset, false);
 });
 
 test('a carrier the layout wrote again while the zoom was up is left as the layout wrote it', async () => {
@@ -52,10 +52,10 @@ test('a carrier the layout wrote again while the zoom was up is left as the layo
   assert.equal(props.get('transform'), 'translate3d(10px, 20px, 0)');
 });
 
-test('without flat carriers the zoom writes no zoom2d mark', () => {
+test('without flat carriers the zoom writes no zoomflat mark', () => {
   const mark = { dataset: {} as Record<string, string | undefined> };
   const z = createCardZoom();
   z.open({ focus: [bare()], others: [], area, reduce: true, mark });
-  assert.equal('zoom2d' in mark.dataset, false);
+  assert.equal('zoomflat' in mark.dataset, false);
   z.reset();
 });

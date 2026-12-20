@@ -1,4 +1,4 @@
-// The true-3D lobule (Settings > Figure depth > 3D lobule and sinusoid): its geometry builds, is finite, faces the right way, stays in budget, and its widths are 2D's.
+// The true-3D lobule (Settings > Figure depth > 3D lobule and sinusoid): its geometry builds, is finite, faces the right way, stays in budget, and its widths are the original's.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { type BufferAttribute, Vector3 } from 'three';
@@ -44,7 +44,7 @@ test('every triangle faces the way its normals do (nothing is culled or lit insi
   }
 });
 
-test('the sinusoids are 2D\'s width: a tube\'s first ring is sinRadius x R (never wider)', () => {
+test('the sinusoids are the original width: a tube\'s first ring is sinRadius x R (never wider)', () => {
   const part = l3.partsForTest.find((p) => p.toonMesh.name === 'lobule3d/sinusoids-0')!;
   const pos = part.geometry.getAttribute('position') as BufferAttribute;
   const c = flat.net.courses.find((k) => k.kind === 's0')!;
@@ -54,7 +54,7 @@ test('the sinusoids are 2D\'s width: a tube\'s first ring is sinRadius x R (neve
   assert.ok(Math.abs(r - sinRadius('s0', c.rho[0]!) * LOBULE_R) < 1e-5, `radius ${r}`);
 });
 
-test('the central vein is a smooth round mouth: its lip is a circle of 2D\'s radius, 64 segments', () => {
+test('the central vein is a smooth round mouth: its lip is a circle of the original radius, 64 segments', () => {
   const part = l3.partsForTest.find((p) => p.toonMesh.name === 'lobule3d/central-vein')!;
   const pos = part.geometry.getAttribute('position') as BufferAttribute;
   const cv = flat.net.courses.find((k) => k.kind === 'cv')!, o = cv.pts[Math.floor(cv.pts.length / 2)]!, ox = o[0] * LOBULE_R, oy = -o[1] * LOBULE_R;
@@ -68,7 +68,7 @@ test('the Bile layer\'s courses are the flat view\'s own', () => {
   assert.equal(buildBile(flat.net).length, (flat as unknown as { bilePick: unknown[] }).bilePick.length);
 });
 
-test('the marks plate leaves out exactly 2D\'s ground fills', () => {
+test('the marks plate leaves out exactly the original ground fills', () => {
   let fills = 0;
   const ctx = { fill() { fills++; }, fillStyle: '' } as unknown as CanvasRenderingContext2D;
   const p = skipFirstFills(ctx, 2);
@@ -182,11 +182,11 @@ test('the wedge\'s wash (HVPG slide 5) is drawn on the 3D lobule\'s sinusoids an
   assert.ok((m3 as unknown as { mouthCv: { mats: { toon: { uniforms: Record<string, { value: { x: number } }> } } } }).mouthCv.mats.toon.uniforms.uWash!.value.x < 1e-3);
 });
 
-test('SOS: the scar is one round annulus that never crosses the middle; its band (cv-band.ts) grows with fibPost as 2D grows its plug (Mohammad 20 and 21 Nov)', async () => {
+test('SOS: the scar is one round annulus that never crosses the middle; its band (cv-band.ts) grows with fibPost as the original grows its plug (Mohammad 20 and 21 Nov)', async () => {
   const { buildCvScar, cvScarGrowth, CV_FILL } = await import('../src/scene/micro3d/lobule3d.ts');
   const { cvGeom, CV_MESH_IN } = await import('../src/scene/lobule/cv-band.ts');
   const { BufferGeometry, BufferAttribute } = await import('three');
-  assert.equal(CV_FILL, 0.55, '2D CV_FILL');
+  assert.equal(CV_FILL, 0.55, 'CV_FILL');
   assert.equal((await import('../src/scene/micro3d/lobule3d.ts') as Record<string, unknown>).CV_SCAR_ALPHA, undefined, 'no see-through strength: one opaque collagen, its strength is its inner radius (Plan 24)');
   assert.equal(cvScarGrowth(0), 0); assert.ok(Math.abs(cvScarGrowth(1) - 1) < 1e-9);
   const rw = 0.21, g = new BufferGeometry(); buildCvScar(g, rw, 0.03);

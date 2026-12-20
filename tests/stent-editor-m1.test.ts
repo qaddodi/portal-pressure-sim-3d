@@ -62,13 +62,13 @@ test('what stands below the open row rides to its place and the editor fades up:
   assert.doesNotMatch(panel, /\.animate\(\[\{ ?(height|width|top|left)/);
 });
 
-test('the 2D tile rules are gone from src/ui/styles and no 3D markup uses their class names', () => {
-  assert.doesNotMatch(plate, /\.se-row\b/, 'the 2D tile rules are gone from the base sheet: nothing in 3D makes their classes');
+test('the original tile rules are gone from src/ui/styles and no 3D markup uses their class names', () => {
+  assert.doesNotMatch(plate, /\.se-row\b/, 'the original tile rules are gone from the base sheet: nothing in 3D makes their classes');
   const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = join(d, n); return statSync(f).isDirectory() ? (n === 'styles' ? [] : walk(f)) : /\.(tsx|ts|css)$/.test(n) ? [f] : []; });
   for (const f of walk('src/ui')) {
     if (held(f)) continue;
     const src = readFileSync(f, 'utf8');
-    assert.doesNotMatch(src, /className="[^"]*\bse-(row|panel|tin|paper|rows)\b/, `${f} uses a 2D tile class`);
+    assert.doesNotMatch(src, /className="[^"]*\bse-(row|panel|tin|paper|rows)\b/, `${f} uses an original tile class`);
   }
 });
 
@@ -98,7 +98,7 @@ test('the card that holds the editor stands up to 560 px tall on a side card, so
 test('the action card\'s height glides when its content changes height: the paper is a plate scaled by a transform, the words ride on a sheet, the first frame is written inline, nothing animates a layout property', () => {
   const card = read('src/ui/action/ActionCard.tsx');
   assert.match(card, /<i ref=\{plate\} className="ac-plate" data-glass aria-hidden="true" \/>/);
-  // (the one height glide, surface/height-glide.ts, over the copied frames of 2D card-glide.js)
+  // (the one height glide, surface/height-glide.ts, over the copied frames of the original card-glide.js)
   const glide = read('src/ui/surface/height-glide.ts'), frames = read('src/ui/treat/card-glide.ts');
   assert.match(frames, /scaleY\(\$\{k\.toFixed\(4\)\}\)/);
   assert.match(frames, /translateY\(\$\{d\.toFixed\(1\)\}px\)/);

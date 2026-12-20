@@ -1,4 +1,4 @@
-// The retroflexed scope's geometry (owner, 2 Dec 2026: Tests > Endoscopy > Stomach, the scope on the figure turns back on itself in the stomach and looks up at the cardia). Held against the PLACED stomach mesh, not the 2D outline:
+// The retroflexed scope's geometry (owner, 2 Dec 2026: Tests > Endoscopy > Stomach, the scope turns back on itself and looks up at the cardia). Held against the PLACED stomach mesh:
 // the placement moved the stomach, and the two differ by up to 35 figure units. Every sample of the scope's axis (the shaft down the descent, the bending section at every angulation, the rigid tip's end) stays inside the
 // mesh's silhouette by more than the tube's own half width, the depth is the stomach's middle between its faces, the way to the cardia is the echoendoscope's own (so the switch continues the scope, never re-enters it), the
 // shaft has no kink, and at full angulation the lens looks within 20 degrees of the cardia from at least 70 units away.
@@ -43,7 +43,7 @@ const mask = async () => {
   };
   return { clearance, zmin, zmax };
 };
-/** A point of the scope's own plane (2D units) on the placed figure, as scope.ts lays it. */
+/** A point of the scope's own plane (figure units) on the placed figure, as scope.ts lays it. */
 const onFigure = (p: readonly number[]): [number, number] => { const y = y3(p[1]!); return [x3(p[0]!) + wayShift(y), y]; };
 
 test('the way to the cardia is the echoendoscope\'s own, so the switch continues the scope and never re-enters it', async () => {
@@ -85,7 +85,7 @@ test('at every angulation the scope stays inside the placed stomach: the shaft, 
     axis.push(ps.end);
     for (const q of axis) {
       const [x, y] = onFigure(q), c = clearance(x, y), z = scopeZ(x, y);
-      if (c < worst) { worst = c; at = `retro ${r}, at 2D (${q[0].toFixed(0)}, ${q[1].toFixed(0)})`; }
+      if (c < worst) { worst = c; at = `retro ${r}, at the original (${q[0].toFixed(0)}, ${q[1].toFixed(0)})`; }
       assert.ok(z >= zmin && z <= zmax, `depth between the stomach's faces (${z.toFixed(3)})`);
     }
   }

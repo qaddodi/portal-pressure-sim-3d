@@ -1,8 +1,8 @@
 // Done once to an organ mesh when it is built (layer.ts build), pure arithmetic on the geometry:
-// 1. `smoothSilhouette`: the organ files are 2D's outlines resampled every 2.5 figure units, and that sampling carries the outline's own wobble (a step of a unit or so from one sample to the next), which shows as a saw-tooth
+// 1. `smoothSilhouette`: the organ files are outlines resampled every 2.5 figure units, and that sampling carries a wobble (a step of a unit or so between samples), which shows as a saw-tooth
 //    on the rim and on the ink that follows it. The silhouette (the edges where the mesh turns from facing the eye to facing away) is a ring of vertices; each is moved toward its neighbours along the ring a few times
 //    (a low-pass, never more than MAX_MOVE), and the vertices inside follow by a falling share, so the rim is a smooth curve and no triangle is pinched.
-// (`tailFade`, the 2D duodenum's free end faded out, went with the cut-over: the placed duodenum runs on into the bowel's tube.)
+// (`tailFade`, the original duodenum's free end faded out, went with the cut-over: the placed duodenum runs on into the bowel's tube.)
 import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute } from 'three';
 
 const XY = 1e5;

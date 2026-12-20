@@ -73,7 +73,7 @@ test('the gauge\'s flag is the verdict\'s own judgment, not a second one (the pa
 });
 
 test('a portal vein\'s phasicity class is the same wherever the window ends (the median beat of the whole window, not the one nearest its mean)', () => {
-  // one beat in four is damped (0.04) among beats that read Phasic (0.12); since 14 Dec the cut is 0.095, so these are the engine's own numbers, not 2D's: a 3 s window holds only two or three whole beats, so one pick or an average of two flipped with where it ended
+  // one beat in four is damped (0.04) among Phasic beats (0.12); since 14 Dec the cut is 0.095 (engine's own): a 3 s window holds 2 or 3 beats, so one pick or an average flipped with where it ended
   const amp = (beat: number) => (beat % 4 === 3 ? 0.4 : 1.2);
   const classes = new Set<string>();
   for (let end = 6; end < 10; end += 0.2) classes.add(read('PV_TRUNK', 18, amp, end).pattern);

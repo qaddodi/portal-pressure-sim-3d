@@ -4,7 +4,7 @@
 // lumen. The fenestrae are cylinders along the shell's outward normal, straight through its thickness: the cut passes through the axis of the first of each slot, so the cut edge shows it as a
 // half-pipe gutter, and a second bore, lower on the curve, shows the same hole whole.
 //
-// Everything here is pure geometry in the sinusoid's frame (µm; y down as 2D's, z toward the viewer): the scene (sinusoid3d.ts) puts it in the plane (y up) and gives it colours and shaders.
+// Everything here is pure geometry in the sinusoid's frame (µm; y down as the original's, z toward the viewer): the scene (sinusoid3d.ts) puts it in the plane (y up) and gives it colours and shaders.
 import { MeshBuilder, Pacer, meshWork } from './cel3d.ts';
 import { SEED, nucAt } from '../sinusoid/layout.ts';
 import { clamp } from '../../shared/num.ts';

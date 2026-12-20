@@ -1,7 +1,7 @@
-// An instrument card's readings stand in its header (2D: `.pz-dh > .pz-hr`, TilesCard TilesHead). 2D's rules that show them name the header as the data card's DIRECT child
+// An instrument card's readings stand in its header (the original: `.pz-dh > .pz-hr`, TilesCard TilesHead). The original rules that show them name the header as the data card's DIRECT child
 // (`.pz-data.has-tool > .pz-dh > .pz-hr`); here the card's words sit one box deeper (`.pz-data > .dk-in > .pz-dh`, cards/CardFrame.tsx), so none matched and `.pz-hr { display: none }` stood for every
 // card: no instrument card showed its readings (owner, 27 Nov: the sinusoidal pressure beside the ladder on Presinusoidal portal hypertension 3 was not on screen).
-// Root cause: a lifted 2D rule that names the header by `>` is one box short. deck-ui.css carries the twin of each, with `.dk-in` between; this pins that every such rule has one.
+// Root cause: a lifted original rule that names the header by `>` is one box short. deck-ui.css carries the twin of each, with `.dk-in` between; this pins that every such rule has one.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
 import { type HealthyRef, type LobuleModel, disseProfile, easeToward, lobuleModel, lymphProtein, lymphRate, lymphSeal, sinusoidTargets } from '../src/scene/lobule/model.ts';
 
-// The lobule reads the engine as the 2D app does (lobule-model.js, sinusoid-model.js): same inputs, same targets.
+// The lobule reads the engine as the original does (lobule-model.js, sinusoid-model.js): same inputs, same targets.
 interface Out { type: string; [k: string]: unknown }
 
 async function patient(id: string) {

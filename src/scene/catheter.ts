@@ -11,7 +11,7 @@ import { NETWORK_BY_ID } from './vessels/network.ts';
 // the right atrium and the IVC, turns into the right hepatic vein and stops there, the balloon on its tip. Centreline in scene units, the same map as the vessels (catheter-route.ts).
 
 export const CATHETER_ROUTE: readonly Vec3[] = catheterRoute();
-/** The vein the tip reads in (its lumen's radius, scene units): the catheter is about 0.3 of it, as in the 2D app (stage-cath.js: Rf * 0.26 to 0.34), and the balloon fills it. */
+/** The vein the tip reads in (its lumen's radius, scene units): the catheter is about 0.3 of it, as in the original (stage-cath.js: Rf * 0.26 to 0.34), and the balloon fills it. */
 const VEIN_R = NETWORK_BY_ID.get('RHV_IVC')!.radius;
 export const CATHETER_RADIUS = VEIN_R * 0.3;
 /** Balloon size when fully inflated (ellipsoid radii along and across the catheter): across, most of the lumen. */

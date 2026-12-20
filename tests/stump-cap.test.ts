@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { DIVIDED, PINCH_W, divideOf } from '../src/scene/vessels/divide.ts';
 import { REST, STUMP_RING_STEP, bodyTubularOf, coursesOf, denseRingsOf } from '../src/scene/vessels/shape.ts';
 import { buildTubes, ringShare } from '../src/scene/vessels/tubes.ts';
-import { EDGE_PATH_2D } from '../src/scene/vessels/paths.ts';
+import { EDGE_PATH_PLANE } from '../src/scene/vessels/paths.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { tubularFor } from '../src/scene/vessels/tubes.ts';
 import { VESSEL_FS, VESSEL_VS } from '../src/scene/vessels/shaders.ts';
@@ -56,7 +56,7 @@ test('ringShare packs n segments over the share d at its end and spreads the res
 });
 
 test('the tie and the running stitch are a pale suture with a dark edge, never orange', () => {
-  assert.doesNotMatch(PROCEDURE_MARKS_GLSL, /0\.910, 0\.455, 0\.165|0\.227, 0\.114, 0\.039/, 'the 2D thread and its brown edge are gone');
+  assert.doesNotMatch(PROCEDURE_MARKS_GLSL, /0\.910, 0\.455, 0\.165|0\.227, 0\.114, 0\.039/, 'the original thread and its brown edge are gone');
   const m = /THREAD = vec3\(([\d.]+), ([\d.]+), ([\d.]+)\)/.exec(PROCEDURE_MARKS_GLSL)!;
   const [r, g, b] = [m[1], m[2], m[3]].map(Number) as [number, number, number];
   assert.ok(r > 0.85 && g > 0.8 && b > 0.7 && r - b < 0.2, `a pale thread, not a colour (${r} ${g} ${b})`);

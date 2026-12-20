@@ -1,4 +1,4 @@
-// The copied 2D modules answer exactly what the 2D app's own do (tests/fixtures/b4-baseline.json, written by the retired copy script from the 2D source).
+// The copied original modules answer exactly what its own do (tests/fixtures/b4-baseline.json, written by the retired copy script from the original source).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -14,7 +14,7 @@ import { CAV_CHANNELS, LENS_GREY } from '../src/scene/disease/kit/anatomy-b4.ts'
 const fx = JSON.parse(readFileSync(new URL('./fixtures/b4-baseline.json', import.meta.url), 'utf8'));
 const near = (a: number, b: number, what: string) => assert.ok(Math.abs(a - b) < 1e-9, `${what}: ${a} vs ${b}`);
 
-test('the liver: shrink, surface and the displacement field are the 2D figure\'s', () => {
+test('the liver: shrink, surface and the displacement field are the figure\'s', () => {
   for (const [c, g, v] of fx.liverShrink) near(liverShrink(c, g), v, `liverShrink(${c}, ${g})`);
   for (const [c, gloss, nod] of fx.liverSurface) { const s = liverSurface(c); near(s.gloss, gloss, `gloss ${c}`); near(s.nod, nod, `nod ${c}`); }
   for (const [x, y, c, ox, oy] of fx.liverField) { const p = liverField(x, y, c); near(p[0]!, ox, `field x ${x},${y},${c}`); near(p[1]!, oy, `field y ${x},${y},${c}`); }
@@ -38,7 +38,7 @@ test('clots: radius, span and the wall they lie on, per vein', () => {
   for (const [id, side] of fx.clotSide) assert.equal(clotSide(hashSeed(id)), side, id);
 });
 
-test('the cavernoma grows in channel by channel, and each channel winds as the 2D figure draws it', () => {
+test('the cavernoma grows in channel by channel, and each channel winds as the figure draws it', () => {
   for (const [r, want] of fx.cavGrow) near(cavGrow(r, 0.22), want, `cavGrow ${r}`);
   for (const [i, row] of fx.cavOffset) [30, 50, 80, 100, 130].forEach((u, k) => near(cavOffset(CAV_CHANNELS.C8![i]!, u, 150), row[k], `cavOffset ${i} ${u}`));
 });

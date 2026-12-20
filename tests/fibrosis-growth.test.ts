@@ -27,7 +27,7 @@ const rasterOf = (s: typeof H) => { const r = rasterCtx(N); r.skipFills(2); pain
 const layer = (() => { const r = rasterCtx(N); paintCollagenWorld(r.ctx, N, sc, -B, -B, collagenInput(shape, cv, look), 'tracts'); return r; })();
 const layerS = (() => { const r = rasterCtx(N); paintCollagenWorld(r.ctx, N, sc, -B, -B, collagenInput(shape, cv, look), 'septa'); return r; })();
 
-/** The pixels 2D's own painting gives to its (wider) septa bands: judged by septa-dominant.test.ts, not here (Plan 31 widened and doubled them on purpose; the rope of strands lies inside). */
+/** The pixels the old painting gives its (wider) septa bands: judged by septa-dominant.test.ts, not here (Plan 31 widened and doubled them on purpose; the rope of strands lies inside). */
 const oldBand = (() => {
   const m = new Uint8Array(N * N), g = { P: new Float64Array(54), N: new Float64Array(54), Wd: new Float64Array(27), n: 26, L0: 1 };
   for (const b of septaBands(shape)) {
@@ -48,7 +48,7 @@ test('the collagen layer over the tissue with none of it equals today\'s one-pas
   const cmp = (a: { alpha: Float32Array; rgb: Float32Array }, b: { alpha: Float32Array; rgb: Float32Array }, over: typeof layer | null) => {
     let ok = 0, bad = 0; const worst = { d: 0, at: 0 };
     for (let i = 0; i < a.alpha.length; i++) {
-      if (tau[4 * i] !== NEVER || oldBand[i]) { ok++; continue; }   // (Plan 31 widened and doubled the septa on purpose: the pixels they reach are judged by septa-dominant.test.ts; every other pixel is still 2D's painting)
+      if (tau[4 * i] !== NEVER || oldBand[i]) { ok++; continue; }   // (Plan 31 widened the septa on purpose: septa-dominant.test.ts judges those pixels; every other pixel is unchanged)
       const ca = over ? over.alpha[i]! : 0, ba = b.alpha[i]! * (1 - ca) + ca;
       let d = Math.abs(a.alpha[i]! - ba) * 255;
       for (let c = 0; c < 3; c++) d = Math.max(d, Math.abs(a.rgb[3 * i + c]! - (b.rgb[3 * i + c]! * (1 - ca) + (over ? over.rgb[3 * i + c]! : 0))));

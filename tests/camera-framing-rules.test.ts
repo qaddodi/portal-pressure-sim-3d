@@ -119,7 +119,7 @@ const shotOfSlide = (deck: string, slide: string): Shot => {
   return d.slides.find((s) => s.id === slide)!.scene!.shot;
 };
 
-test('F1: each frame fix replaces the camera it says it does (a re-copy that moves the 2D camera is noticed), and the slide plays the fix', async () => {
+test('F1: each frame fix replaces the camera it says it does (a re-copy that moves the camera is noticed), and the slide plays the fix', async () => {
   for (const [key, fix] of Object.entries(FRAME_FIXES)) {
     const [deck, slide] = key.split('/') as [string, string];
     const s = await copiedSlide(deck, slide);
@@ -175,7 +175,7 @@ test('S9: every Circuit view fills 90 % or more of the limiting side of the free
           const fill = Math.max((shot.half[0] * 2 * pxu) / dv.room.w, (shot.half[1] * 2 * pxu) / dv.room.h);
           assert.ok(fill >= 0.9 && fill <= 0.93, `${deck.id}/${s.slide.id} ${dv.name}: fills ${(fill * 100).toFixed(0)} % of its limiting side`);
           assert.ok(d > shot.r, `${deck.id}/${s.slide.id} ${dv.name}: the room decides, not the nearest distance`);
-          if (sc.circuit?.kMax) {   // (2D's kMax: never more than kMax times the whole map's fit)
+          if (sc.circuit?.kMax) {   // (the original's kMax: never more than kMax times the whole map's fit)
             const whole = circuitShot(upright), dw = effectiveDistance(whole, dv.room, dv.h, dv.w);
             assert.ok(d >= dw / sc.circuit.kMax - 1e-6, `${deck.id}/${s.slide.id} ${dv.name}: closer than kMax ${sc.circuit.kMax}`);
           }

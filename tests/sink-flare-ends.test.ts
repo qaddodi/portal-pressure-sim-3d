@@ -1,4 +1,4 @@
-// Every sewn end (shunt-ends.ts: the Warren and portocaval rows and every collateral, shunt and stent end that lands on a host's wall) is drawn the way 2D draws it, narrowed, sunk and flared, on the tube's own rings, so it cannot fold (final weld plan, step 8).
+// Every sewn end (shunt-ends.ts: Warren and portocaval rows and every collateral, shunt and stent end on a wall) is narrowed, sunk and flared on its rings, so it cannot fold (weld plan, step 8).
 // Pinned over every end of the table, on the network's real courses: the last ring stands inside its host or within half its radius of the wall, the radius over the end's last rings runs flare then narrowing (one valley, no wobble),
 // and no ring crosses the next (the radius changes by less than the rings' spacing, so the surface never doubles back). Node only. (The base normals blending into the host's: not done, the vertex stage takes the radial direction from the normal attribute.)
 import { test } from 'node:test';
@@ -35,7 +35,7 @@ test('every sewn end: last ring inside its host or within half its radius of the
       assert.ok(worst <= 0.5 * pe.hostR, `${v.id} end ${end}: the last ring stands ${(worst / pe.hostR).toFixed(2)} host radii outside the wall`);
       // the radius along the end's last rings (30, or up to the middle of a short tube): at most one change of direction (the flare falls away from the wall, the narrowing eases back out to the tube's own width)
       let dir = 0, turns = 0;
-      // (not the rings of the closing itself: an end inside its host closes to nothing over the last 0.6 host radii (2D sideEndScale). That stretch was under one ring on the 2D courses, so only the end ring was skipped; the placed S_DSR is 0.30 long
+      // (not the closing: an end in its host closes to nothing over its last 0.6 radii (sideEndScale). Old courses: under a ring, so the end ring alone was skipped; the placed S_DSR is 0.30 long
       //  on 32 rings (0.0094 apart) against a closing of 0.0116, so its first ring in still closes, and that rise toward the flare's peak is no wobble)
       const closing = pe.inside && !pe.sink ? 0.6 * pe.hostR : 0;
       let q0 = 1;

@@ -17,7 +17,10 @@ export type FigureMsg =
   /** the frame could not walk the talk at all */
   | { nf: 'failed'; why: string }
   /** draw no more */
-  | { nf: 'stop' };
+  | { nf: 'stop' }
+  /** the frame asks to be made wide (WIDE_FRAME) for the figures of a wide view, or the Mac's size again; the page answers `sized` once it is */
+  | { nf: 'size'; wide: boolean }
+  | { nf: 'sized' };
 
 /** The start of the key an instrument's picture is kept under beside the slides' figures (a block id never starts so): `scope:<slide id>`, `abdomen:<slide id>`. */
 export const INSTRUMENT_KINDS = ['scope', 'abdomen'] as const;
@@ -34,7 +37,8 @@ export function isFigureMsg(v: unknown): v is FigureMsg {
   if (!v || typeof v !== 'object') return false;
   const m = v as Record<string, unknown>;
   switch (m.nf) {
-    case 'hello': case 'done': case 'stop': return true;
+    case 'hello': case 'done': case 'stop': case 'sized': return true;
+    case 'size': return typeof m.wide === 'boolean';
     case 'start':
       return str(m.deck) && typeof m.ratio === 'number' && m.ratio >= 1 && m.ratio <= 3
         && (m.only === undefined || (Array.isArray(m.only) && m.only.every(str)));

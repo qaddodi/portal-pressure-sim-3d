@@ -76,7 +76,7 @@ test('a surface that draws the X says Done nowhere in it, and a card drawn once 
   assert.match(fr.slice(fr.lastIndexOf("h('button'", card), card), /ui-b-secondary/, 'Open as patient is secondary on every scenario card');
 });
 
-test('the old button, switch and 2D toast classes are gone from every sheet and every source: one Button, one Seg, one toast (.sh-toast)', () => {
+test('the old button, switch and original toast classes are gone from every sheet and every source: one Button, one Seg, one toast (.sh-toast)', () => {
   const cssFiles = (dir: string, out: string[] = []): string[] => {
     for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) cssFiles(p, out); else if (n.endsWith('.css')) out.push(p); }
     return out;

@@ -1,4 +1,4 @@
-// The tab pager's pure helpers, unit-tested without a browser. (The presenter swipe, card swipe and case fling the 2D file also held were never called here and went
+// The tab pager's pure helpers, unit-tested without a browser. (The presenter swipe, card swipe and case fling the original file also held were never called here and went
 // on 2 Dec with the gesture table, surface/gesture.ts, which also says what a touch must leave alone: `own`, passed in by the caller.)
 
 /** True when a touch that starts on `el` belongs to something else: a slider, the slide list, the card while it docks

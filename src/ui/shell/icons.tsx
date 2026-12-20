@@ -11,5 +11,5 @@ export function Icon({ n, className }: { n: string; className?: string }) {
   return <Glyph n={n} cls={`sh-ic${className ? ` ${className}` : ''}`} />;
 }
 
-/** An icon in the 2D markup's classes, `ic ic-NAME` (no wrapper class of ours: the stylesheet sizes it in each place). */
+/** An icon in the original markup's classes, `ic ic-NAME` (no wrapper class of ours: the stylesheet sizes it in each place). */
 export const I = ({ n, className = '' }: { n: string; className?: string }) => <Glyph n={n} cls={`ic ic-${n}${className ? ` ${className}` : ''}`} />;

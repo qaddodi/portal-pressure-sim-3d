@@ -1,4 +1,4 @@
-// The time-lapse graph (2D lapse-graph.js + slide-instrument.js, PC-6: the graph is the slide's instrument card): every time-lapse slide that names no instrument and has two plottable tiles gets the
+// The time-lapse graph (lapse-graph.js + slide-instrument.js, PC-6: the graph is the slide's instrument card): every time-lapse slide that names no instrument and has two plottable tiles gets the
 // flow-time chart, the deck's model steps ask the engine for that chart's trail (one point a day), and a procedure slide gets its event graph and its `before` state.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,7 +30,7 @@ test('a time-lapse slide with two plottable tiles and no instrument gets the flo
 
 test('the deck steps of a flow-time slide ask the engine for its lines (one point a day), a procedure slide for its before state', async () => {
   const all = await decks();
-  // (the copied decks name this chart as the slide's tool already, as the 2D decks do; what was missing is the steps' ask for its trail)
+  // (the copied decks name this chart as the slide's tool already, as the original decks do; what was missing is the steps' ask for its trail)
   const got = all.flatMap((d) => d.slides.map((s, i) => ({ d, s, i })).filter((x) => x.i > 0 && x.s.lapse && (x.s.tool as { kind?: string } | undefined)?.kind === 'flowtime'));
   assert.ok(got.length > 30, `${got.length} time-lapse slides carry the chart`);
   const pick = got.find((x) => (x.s.days as number) <= 60 && !x.s.preset) ?? got[0]!;

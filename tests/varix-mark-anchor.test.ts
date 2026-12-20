@@ -32,17 +32,17 @@ const clear = (RING.r + BADGE_R + 4) / UNITS_PER_SCENE;
 const marksOnVarix = slides.filter(({ s }) => figurePlan(s).marks.some((m) => m.edges.some((e) => VARIX_CALIPERS.has(e))));
 
 test('the tear is the jet\'s own first point, outside the scope ring', () => {
-  // each tear is the jet's first point, on its own varix vessel (stream-fit.ts tearAt): the esophageal one on the esophagus's far left wall, at the 2D app's height
+  // each tear is the jet's first point, on its own varix vessel (stream-fit.ts tearAt): the esophageal one on the esophagus's far left wall, at the original height
   const rows = bleedShapes({ site: 'VAR', total: 0 }, 50, { varix: SITES.varix, fundus: SITES.fundus }) as number[][];
-  assert.ok(Math.abs(tearPoint('VAR')[1] - rows[1]![1]) < 5, 'about the 2D app\'s height: the esophageal varix runs the length of the tube');
-  assert.ok(tearPoint('VAR')[0] < rows[1]![0]! - 8, 'on the far left wall: left of where the 2D app starts it');
+  assert.ok(Math.abs(tearPoint('VAR')[1] - rows[1]![1]) < 5, 'about the original\'s height: the esophageal varix runs the length of the tube');
+  assert.ok(tearPoint('VAR')[0] < rows[1]![0]! - 8, 'on the far left wall: left of where the original starts it');
   const fit = fitStream('VAR', 50, 330);
   assert.deepEqual([fit.x0, fit.y0], [...tearPoint('VAR')], 'the jet starts at the tear');
   const [tx, ty] = tearPoint('VAR');
   assert.ok(Math.hypot(tx - RING.x, ty - RING.y) > RING.r + BADGE_R + 4, 'the tear is clear of the ring and its badge');
   const gv = bleedShapes({ site: 'GV', total: 0 }, 50, { varix: SITES.varix, fundus: SITES.fundus }) as number[][];
-  // (the gastric tear is on the fundal loops as the 3D figure draws them, not at the 2D app's point: tests/bleed-on-vessel.test.ts)
-  assert.ok(Math.hypot(tearPoint('GV')[0] - gv[1]![0]!, tearPoint('GV')[1] - gv[1]![1]!) < 25, 'near where the 2D app has it');
+  // (the gastric tear is on the fundal loops as the 3D figure draws them, not at the original point: tests/bleed-on-vessel.test.ts)
+  assert.ok(Math.hypot(tearPoint('GV')[0] - gv[1]![0]!, tearPoint('GV')[1] - gv[1]![1]!) < 25, 'near where the original has it');
 });
 
 test('there are slides with a mark on the varix columns', () => assert.ok(marksOnVarix.length >= 1));
@@ -59,8 +59,8 @@ test('every slide with a mark on the varix: with a bleed running the mark is at 
       const m = plan.marks.find((mm) => mm.label && c.text === mm.label);
       if (!m || !m.edges.some((e) => VARIX_CALIPERS.has(e))) continue;
       if (bleed === 'VAR') {
-        assert.ok('at2d' in c.anchor, `${id}: the mark points at the tear`);
-        const [tx, ty] = tearPoint('VAR'), a = (c.anchor as { at2d: readonly [number, number] }).at2d;
+        assert.ok('atPlane' in c.anchor, `${id}: the mark points at the tear`);
+        const [tx, ty] = tearPoint('VAR'), a = (c.anchor as { atPlane: readonly [number, number] }).atPlane;
         assert.ok(Math.hypot(a[0] - tx, a[1] - ty) < 1, `${id}: ${a} is the tear ${tx},${ty}`);
         atTear++;
       } else if ('edge' in c.anchor) {
@@ -85,8 +85,8 @@ test('the old point was inside the ring (the fault), and a gastric bleed points 
   for (let i = 0; i <= 100; i++) { c.getPointAt(i / 100, p); nearest = Math.min(nearest, Math.hypot(p.x - ringCentre.x, p.y - ringCentre.y)); }
   assert.ok(nearest < clear, 'C1a runs through the ring and its badge');
   const gv = figureCalls({ ...(figurePlan(slides[0]!.s)), marks: [{ edges: ['C2'], organ: null, label: 'Gastric varix', kind: 'block', free: false }] } as never, { ...reads, bleed: 'GV' }).cards[0]!;
-  assert.ok('at2d' in gv.anchor);
-  assert.deepEqual([...(gv.anchor as { at2d: readonly number[] }).at2d], [...tearPoint('GV')]);
+  assert.ok('atPlane' in gv.anchor);
+  assert.deepEqual([...(gv.anchor as { atPlane: readonly number[] }).atPlane], [...tearPoint('GV')]);
   assert.ok(TEAR_EDGES.GV.has('C2'));
   const none = figureCalls({ ...(figurePlan(slides[0]!.s)), marks: [{ edges: ['C2'], organ: null, label: 'Gastric varix', kind: 'block', free: false }] } as never, { ...reads, bleed: null }).cards[0]!;
   assert.ok('edge' in none.anchor, 'no bleed: the vessel\'s own point');

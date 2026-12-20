@@ -1,4 +1,4 @@
-// The structure kinds the 2D app's card gallery listed, and the selection each stands for: a test fixture that walks every card a structure opens (it was
+// The structure kinds the original card gallery listed, and the selection each stands for: a test fixture that walks every card a structure opens (it was
 // src/ui/action/structures.ts, which the app never loaded: 4 Dec UI review, E-28). What a tap actually picks is the live pickers' (scene/organs/pick.ts, scene/lobule/pick.ts).
 import type { Sel } from '../src/ui/action/selection.ts';
 

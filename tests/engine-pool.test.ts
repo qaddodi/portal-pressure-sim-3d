@@ -60,7 +60,7 @@ test('a stop is silent and the wait is generous', () => {
 });
 
 const files = (dir: string): string[] => readdirSync(dir).flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? files(p) : /\.(ts|tsx)$/.test(n) ? [p] : []; });
-test('one file starts the simulation worker, and the engine has no entry in the 2D app', () => {
+test('one file starts the simulation worker, and the engine has no entry in the original', () => {
   const starters = files('src').filter((f) => /new Worker\([^)]*engine\/worker\.ts|new Worker\(new URL\('\.\/worker\.ts'/.test(readFileSync(f, 'utf8')));
   assert.deepEqual(starters, ['src/engine/pool.ts']);
   const pinned = JSON.parse(readFileSync('src/engine/PINNED.json', 'utf8'));

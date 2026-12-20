@@ -1,4 +1,4 @@
-// A talk of your own as a deck: a script (a patient and its settings per step) or an imported deck file (the 2D deck format), read as data and never run. It is played by the SAME path as a
+// A talk of your own as a deck: a script (a patient and its settings per step) or an imported deck file (the deck format), read as data and never run. It is played by the SAME path as a
 // built-in deck (decks/author.ts checks it field by field, hp/deck.ts toDeck plays it), so a slide of yours can use every field a built-in slide can: its figure's camera and lens, its data card,
 // its tools and procedures, its patient and its numbers. What the app cannot play comes back as `notices`, in plain words, never dropped quietly.
 import type { Deck } from '../../decks/schema.ts';

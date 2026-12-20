@@ -101,7 +101,7 @@ function circuitAdapter(core: CaptionCore) {
       } else { root_.appendChild(name); if (val) root_.appendChild(val); if (rev) root_.appendChild(rev); }
       if (kind === 'station') { lead = document.createElement('i'); lead.className = 'lb-lead'; root.appendChild(lead); }
       if (kind === 'zone' && m.link) {
-        // the Liver's and the Heart's titles open their cards (2D: there is no organ to click in the Circuit)
+        // the Liver's and the Heart's titles open their cards (original: there is no organ to click in the Circuit)
         const organ = m.link;
         root_.classList.add('cc-link'); root_.setAttribute('role', 'button'); root_.tabIndex = 0;
         root_.setAttribute('aria-label', `${m.forms[0]!.name}: open its card`);
@@ -262,7 +262,7 @@ function circuitAdapter(core: CaptionCore) {
         const e = els.get(id);
         if (!e?.val) continue;
         const i = NODE_AT.get(m.node!), v = f && i !== undefined ? circuitReading(m.node!, f, i) : '';
-        const show = m.forms[Math.min(p.form, m.forms.length - 1)]!.value && useBlood.getState().chips ? v : '';   // (Pressure values off: the name only, as 2D's `.chips-off .lb-val`)
+        const show = m.forms[Math.min(p.form, m.forms.length - 1)]!.value && useBlood.getState().chips ? v : '';   // (Pressure values off: the name only, as the original's `.chips-off .lb-val`)
         if (e.valText !== show) writeVal(e, show);
       }
     };

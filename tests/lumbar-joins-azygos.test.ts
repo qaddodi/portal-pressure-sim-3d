@@ -1,5 +1,5 @@
 // The ascending lumbar collateral (C9) is the cava's own collateral (Mohammad, 20 Nov: "in Budd-Chiari the ascending lumbar vein should be faded just like the IVC, behind the liver, and should join somewhere
-// systemically; it shouldn't just end abruptly into the void"). Root causes: (1) 2D joins it to the azygos TRUNK at y 108, a trunk that is not drawn in 3D, so it ended 78 units short of the arch; (2) it was
+// systemically; it shouldn't just end abruptly into the void"). Root causes: (1) it joined the azygos TRUNK at y 108, a trunk not drawn in 3D, so it ended 78 units short of the arch; (2) it was
 // drawn solid, as a vessel in front of the liver, not as the cava is (receded, only as the veil copy over the organs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { CelScene } from '../src/scene/scene.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { REST, coursesOf } from '../src/scene/vessels/shape.ts';
 import { CAVA_LIKE, CAVA_RECEDE, fadeOf } from '../src/scene/vessels/fades.ts';
-import { NODE_POS_2D } from '../src/scene/vessels/paths.ts';
+import { NODE_POS_PLANE } from '../src/scene/vessels/paths.ts';
 import { FAINT_ONLY_LAYER } from '../src/scene/vessels/vessel-object.ts';
 import { x3, y3 } from '../src/scene/figure-frame.ts';
 import { PLACED_NODE_3D } from '../src/scene/anatomy/placed-network.ts';
@@ -20,7 +20,7 @@ test('the ascending lumbar collateral runs on into the azygos start (Plan 16D): 
   assert.ok(d * 700 <= 0.5, `the lumbar vein ends ${(d * 700).toFixed(3)} px from where the arch starts (one ring)`);
   assert.equal(c9.to, 'AZY');
   assert.equal(arch.from, 'AZY', 'the arch starts at the node the collateral ends at');
-  const c1b = NETWORK_BY_ID.get('C1b')!, [ax, ay] = NODE_POS_2D.AZY!, e1 = c1b.pts[c1b.pts.length - 1]!;
+  const c1b = NETWORK_BY_ID.get('C1b')!, [ax, ay] = NODE_POS_PLANE.AZY!, e1 = c1b.pts[c1b.pts.length - 1]!;
   {
     // (restated for the placed anatomy, the only one now: the node is the placed AZY, and the collateral lands ON the arch's drawn course (within its radius, depth included), within 30 units (0.1) along it)
     const n = PLACED_NODE_3D.AZY!, cl = centrelineOf('AZY_SVC')!, u = cl.nearestU(e1), q = cl.pointAt(u);

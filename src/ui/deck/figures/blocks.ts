@@ -1,7 +1,7 @@
 // Which blocks of the Lecture notes print the slide's figure, and the moment and paper box each is drawn at (owner, 13 Dec 2026: figures with the app's own labels in the notes;
 // he picked option A of /mnt/project-files/notes-figures-12dec/recs.md, drawn on the reader's device when Print notes is pressed). Pure: node judges it over every talk.
 //
-// A block prints a figure where the room sees one (the slide has a scene or a named shot, and no summary table or centred 2D panel over a faded figure), and only where the
+// A block prints a figure where the room sees one (the slide has a scene or a named shot, and no summary table or centred panel over a faded figure), and only where the
 // picture differs from the block before it: the same view, camera, lens, names, patient and catheter make the same picture, so it prints once (recs.md section 4, choice 3).
 // The moment is the slide as the room last sees it: the last card of a cut slide at its last beat (the walk in the frame steps to the slide's end, capture-jump.ts stepToEnd).
 import type { Deck, Slide, SlideScene } from '../../../decks/schema.ts';
@@ -94,7 +94,7 @@ const wordsOf = (sc: SlideScene | undefined | null): string | null => (sc?.lobul
  *  A trial that follows the slide's own patient (`trial`, `trialpair`) keeps its figure: the patient is in its words. */
 export const NO_PATIENT_TOOLS: readonly string[] = ['study', 'forest'];
 
-/** A slide the room sees the figure on, and whose figure is about what the block says: one with a scene or a named shot, not a summary table, a centred 2D panel over the faded figure,
+/** A slide the room sees the figure on, and whose figure is about what the block says: one with a scene or a named shot, not a summary table, a centred panel over the faded figure,
  *  nor a card about other people's data (NO_PATIENT_TOOLS). */
 export const showsFigure = (s: Slide): boolean =>
   !!(s.scene || s.shot) && !isExaggerated(s) && !s.table && !s.visual && !NO_PATIENT_TOOLS.includes(String((s.tool as { kind?: unknown } | undefined)?.kind ?? ''));
@@ -121,7 +121,7 @@ const subset = (a: readonly string[], b: readonly string[]): boolean => a.every(
 const within = (a: Picture, b: Picture): boolean => a.base === b.base && subset(a.names, b.names);
 
 /** The state of the patient each slide stands on, as a key: two slides with the same key are on the same patient, the same numbers.
- *  The 2D deck's fields apply to the slide before's in order (decks/hp/types.ts: a preset,
+ *  The deck's fields apply to the slide before's in order (decks/hp/types.ts: a preset,
  *  its days, parameters, action, ramp), so a slide that sets none leaves the patient as it was, and `sameAs` goes back to an earlier slide's settled state. A talk with no such fields (a person's own)
  *  has each slide's `model`, kept the same way. */
 export function patientStates(d: Pick<Deck, 'slides'>, cs: { slides: readonly unknown[] } | undefined): string[] {

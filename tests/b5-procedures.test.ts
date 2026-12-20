@@ -9,7 +9,7 @@ import { CATH_END } from '../src/scene/procedures/kit/cath-arrival.js';
 import { DEVICE_TOKENS } from '../src/scene/procedures/kit/device-tokens.ts';
 import { NETWORK_BY_ID, SHUNT_IDS, presenceOf } from '../src/scene/vessels/network.ts';
 
-test('every catheter route of the 2D app is laid on the 3D vessels, from the neck or the skin to its stop', () => {
+test('every catheter route of the original is laid on the 3D vessels, from the neck or the skin to its stop', () => {
   for (const k of ROUTE_KINDS) {
     const r = routeOf(k), r3 = route3d(k);
     assert.ok(r && r3, `${k} is laid`);
@@ -19,7 +19,7 @@ test('every catheter route of the 2D app is laid on the 3D vessels, from the nec
   }
 });
 
-test('a procedure with a route plays: its tip travels in, and the TIPS shows needle, wire, flash and balloon at the 2D times', () => {
+test('a procedure with a route plays: its tip travels in, and the TIPS shows needle, wire, flash and balloon at the original times', () => {
   const s = new CelScene();
   const tips = specOf('tips') as { T: Record<string, number> };
   const T = tips.T;
@@ -46,7 +46,7 @@ test('the layer plays on the clock: it asks for frames while it plays, then stop
   s.dispose();
 });
 
-test('the HVPG deck states come from the 2D table: balloon and column only on wedge and result', () => {
+test('the HVPG deck states come from the original table: balloon and column only on wedge and result', () => {
   const s = new CelScene();
   for (const mode of ['route', 'free', 'wedge', 'result', 'blocked'] as const) {
     s.procs.showHvpg(mode, 1);
@@ -56,13 +56,13 @@ test('the HVPG deck states come from the 2D table: balloon and column only on we
   s.dispose();
 });
 
-test('the deck catheter is drawn by the procedure layer on the 2D HVPG route; the slice catheter keeps the state and draws nothing', () => {
+test('the deck catheter is drawn by the procedure layer on the original HVPG route; the slice catheter keeps the state and draws nothing', () => {
   const s = new CelScene();
   s.setCatheter({ advance: 1, balloon: 1 });
   assert.equal(s.catheter.group.visible, false);
   assert.equal(s.procs.frame.u, 1);
   assert.equal(s.procs.frame.balloon, 1);
-  // the labels read the slice catheter's tip: it sits where the deck catheter's tip is (the same 2D rule, 62 % along the right hepatic vein)
+  // the labels read the slice catheter's tip: it sits where the deck catheter's tip is (the same the original rule, 62 % along the right hepatic vein)
   const a = s.catheter.tipPosition(new Vector3()), b = s.procs.tipPosition(new Vector3())!;
   assert.ok(a.distanceTo(b) < 0.15, `tips agree within a vein's width (${a.distanceTo(b).toFixed(3)})`);
   s.dispose();
@@ -90,7 +90,7 @@ test('the six shunts are vessels: drawn while the engine gives them a diameter, 
 
 // (the Meso-Rex bypass's tube is no longer slid back in depth while it is shown: in 3D its crossings are real ones, and the slide left its welded ends behind. tests/shunt-continuity.test.ts holds every shunt on its course)
 
-test('the specs the layer plays are the 2D app\'s: BRTO, BATO, TIPS and the coils, the measurements', () => {
+test('the specs the layer plays are the original\'s: BRTO, BATO, TIPS and the coils, the measurements', () => {
   for (const k of [...Object.keys(PROCS), ...Object.keys(PLUGS)]) {
     const f = procFrame(k, specOf(k).T.end - 1);
     assert.ok(f.opacity >= 0 && f.opacity <= 1, k);

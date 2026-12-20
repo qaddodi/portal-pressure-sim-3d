@@ -1,5 +1,5 @@
 // Every built-in talk by id: the 14 of A to G (src/decks/ag) and the 16 of R to W (src/decks/rw) join the 12 of H to P (src/decks/hp) in one registry, played by ONE path:
-// a copied 2D deck -> hp/deck.ts `toDeck` (words, the slide's camera by hp/cams.ts, its view and lens, tiles and tables, the case, the check) with its numbers from the
+// a copied deck -> hp/deck.ts `toDeck` (words, the slide's camera by hp/cams.ts, its view and lens, tiles and tables, the case, the check) with its numbers from the
 // second engine's 'sequence' (hp/calc.ts, streamed per slide) printed by hp/link.ts. The ag and rw folders keep their own derived tables (needs, hooks, parity rows); they no longer
 // play anything of their own. The menu knows an id and a slide count; the deck's words are a chunk read when the talk opens.
 import type { Deck } from './schema.ts';

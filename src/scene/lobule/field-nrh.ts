@@ -113,7 +113,7 @@ function reachOf(poly: readonly Pt[], s: Pt, th: number): number {
   return Number.isFinite(best) ? best : 0;
 }
 
-/** Paints one tile of the nodule field into a 2D context (its pixels `tw` x `th`, lobule radius `R` px): `nrh` 0..1 how hypertrophic the nodules are, `septa` 0..1 how much of the band is collagen. */
+/** Paints one tile of the field into a canvas context (its pixels `tw` x `th`, lobule radius `R` px): `nrh` 0..1 how hypertrophic the nodules are, `septa` 0..1 how much of the band is collagen. */
 export function paintNrhField(c: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, tw: number, th: number, R: number, p: NrhPaint, nrh: number, septa = 0): void {
   const cells = noduleCells(R), { cv: veins, shut } = landmarks(R, cells), k = Math.min(1, Math.max(0, nrh / NRH_FULL)), s = Math.min(1, Math.max(0, septa)), w = BAND_W * R;
   const gross = p.gross === true;

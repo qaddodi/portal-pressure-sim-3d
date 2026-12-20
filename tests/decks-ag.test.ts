@@ -1,7 +1,7 @@
-// Batch B13a: decks A to G. The copy is the 2D app's (words, steps, camera names), every slide has a camera and a dependency list, no field of a 2D slide is
-// dropped, and every {number} in the words is the engine's, printed as the 2D app prints it.
+// Batch B13a: decks A to G. The copy is the original (words, steps, camera names), every slide has a camera and a dependency list, no field of an original slide is
+// dropped, and every {number} in the words is the engine's, printed as the original prints it.
 import { OWN_3D_SLIDES } from './own-slides.ts';
-import { RETIRED_TALKS, goneFrom2D } from './retired-talks.ts';
+import { RETIRED_TALKS, goneEarlier } from './retired-talks.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { varixFloorRunning } from '../src/ui/cuts.ts';
 import { test } from 'node:test';
@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { AG_IDS, isAgDeck } from '../src/decks/ag/index.ts';
 import type { CopiedDeck, CopiedSlide } from '../src/decks/ag/types.ts';
 import { camPlan } from '../src/decks/hp/cams.ts';
-import { CIRC_REGIONS_2D } from '../src/decks/ag/regions.generated.ts';
+import { CIRC_REGIONS_PLANE } from '../src/decks/ag/regions.generated.ts';
 import { chainOf, changes, tokensOf, valueText } from '../src/decks/hp/numbers.ts';
 import { box2Of, placedRegionBox } from '../src/scene/anatomy/source.ts';
 import { placedFitBox } from '../src/decks/rw/cams.ts';
@@ -32,7 +32,7 @@ const slides = decks.flatMap((d) => d.slides.map((s) => ({ deck: d, slide: s }))
 
 
 
-test('every deck has what the cards need: a title, 2 to 4 objectives, a quick check, and the 2D menu\'s names', () => {
+test('every deck has what the cards need: a title, 2 to 4 objectives, a quick check, and the original menu\'s names', () => {
   for (const d of decks) {
     assert.ok(d.title && d.summary && d.level, d.id);
     assert.ok(d.objectives.length >= 2 && d.objectives.length <= 4, `${d.id} objectives`);
@@ -46,7 +46,7 @@ test('Baveno VIII only: no deck word names Baveno VII', () => {
 });
 
 // ---- the camera ----
-// (The cameras are the live planner's, hp/cams.ts camPlan: the 2D box-to-shot copy that used to sit here framed the old plate and was reached only by tests, so it is gone.)
+// (The cameras are the live planner's, hp/cams.ts camPlan: the original box-to-shot copy that used to sit here framed the old plate and was reached only by tests, so it is gone.)
 test('a by-name camera frames the vessels and stations it names, grown a little, inside its near region\'s union', () => {
   const sp = camPlan({ on: ['V_INT', 'V_SPL', 'V_IMV', 'SIN_RR', 'SIN_LL', 'RA'], near: 'route' });
   assert.equal(sp.kind, 'body');
@@ -73,16 +73,16 @@ test('Circuit slides carry a circuit camera, lobule slides a lobule camera, the 
     const shot = main.shot;
     assert.ok(Number.isFinite(shot.yaw) && Number.isFinite(shot.r) && shot.half[0] > 0, where);
   }
-  assert.ok(Object.keys(CIRC_REGIONS_2D).length >= 9);
+  assert.ok(Object.keys(CIRC_REGIONS_PLANE).length >= 9);
 });
 
 // ---- the model's steps and the numbers ----
 /** The index of the slide whose engine state slide i shows: its own, or the last before it that changed the model (the first slide always has its own). */
-/** The deck's slides the 2D app has (the fixtures below are 2D's: a slide the 3D talk added, own-slides.ts, has no row there). */
+/** The deck's slides the original has (the fixtures below are the original: a slide the 3D talk added, own-slides.ts, has no row there). */
 const twoD = (d: CopiedDeck): CopiedSlide[] => d.slides.filter((s) => !OWN_3D_SLIDES.includes(`${d.id}/${s.id}`));
 const stateOf = (slides: readonly CopiedSlide[]): number[] => { let last = 0; return slides.map((s, i) => (changes(s) || i === 0 ? (last = i) : last)); };
 
-test('the chain is the 2D presenter\'s own rule (the outline first, then a step per slide), and the fixture has the same slides', () => {
+test('the chain is the original presenter\'s own rule (the outline first, then a step per slide), and the fixture has the same slides', () => {
   for (const d of decks) {
     const chain = chainOf(twoD(d)), own = stateOf(twoD(d)), fx = nums.decks[d.id]!;
     assert.equal(chain.length, twoD(d).length + 1);
@@ -117,7 +117,7 @@ test('every {number} in a slide\'s words is a reading the engine gives, printed 
 });
 
 test('replaying the first model step of four decks in the engine gives the fixture\'s numbers (within float tolerance)', async () => {
-  // (the 2D app's numbers, except where this engine has moved on: deck-numbers-ag-3d.json, scripts/gen-ag-numbers-3d.mjs, npm run gen:departures)
+  // (the original numbers, except where this engine has moved on: deck-numbers-ag-3d.json, scripts/gen-ag-numbers-3d.mjs, npm run gen:departures)
   const moved = departures('deck-numbers-ag-3d.json') as Record<string, { fp: Record<string, number> }>;
   for (const id of AG_FIRST_STEP_DECKS) {
     const d = decks.find((x) => x.id === id)!;

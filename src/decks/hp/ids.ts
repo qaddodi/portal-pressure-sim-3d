@@ -1,4 +1,4 @@
-// The decks of batch B13b, in the 2D app's order, with the names the 2D menu and the deck tab use.
+// The decks of batch B13b, in the original order, with the names the original menu and the deck tab use.
 // (no slide count here: the menu reads it from the decks themselves, src/decks/slide-counts.generated.ts)
 export const HP_DECKS: readonly { id: string; short: string; head: string; topic: string }[] = [
  {

@@ -1,6 +1,6 @@
-// A measurement's reading cards on the figure (2D proc-anim.js `labels`, drawn by stage-cath.js as the HVPG catheter's are): the EUS-PPG's PV at the portal vein's target and HV at the hepatic vein's,
-// the IR pressures' IVC, portal vein and PPG beside the catheter's tip, the HVPG measurement's FHVP, WHVP and the stack they come together in. The 2D spec says which cards stand now and what they print;
-// this turns that into what the label layer's catheter cards (cath-show.ts) draw, and asks the figure's names to stand aside while the needle works (2D `quiet`). Pure but for the store it writes.
+// A measurement's reading cards on the figure (proc-anim.js `labels`, drawn by stage-cath.js as the HVPG catheter's are): the EUS-PPG's PV at the portal vein's target and HV at the hepatic vein's,
+// the IR pressures' IVC, portal vein and PPG beside the catheter's tip, the HVPG measurement's FHVP, WHVP and the stack they come together in. The spec says which cards stand now and what they print;
+// this turns that into what the label layer's catheter cards (cath-show.ts) draw, and asks the figure's names to stand aside while the needle works (`quiet`). Pure but for the store it writes.
 import { Vector3 } from 'three';
 import { READS, markAt, specOf, procFrame } from '../procedures/kit/proc-anim.js';
 import { sceneApi } from '../api.ts';
@@ -10,7 +10,7 @@ import type { Tone } from './cath.ts';
 import { readFrame } from '../../ui/tests/slide/reads.ts';
 import { LS } from './type.ts';
 
-/** The 2D card record (proc-anim.js): key 'f' stands at the tip, 'w' ahead of it, 'g' is the IR gradient (at the tip), 's' the stack with its rows and its result. */
+/** The original card record (proc-anim.js): key 'f' stands at the tip, 'w' ahead of it, 'g' is the IR gradient (at the tip), 's' the stack with its rows and its result. */
 interface Card { mid?: boolean; key?: string; at?: string; kicker?: string; text?: string; unit?: string; cls?: string; rows?: Card[]; calc?: Card }
 
 /** A card's class as the layer's tone: the veins' own colours, or the band of a result. */
@@ -55,7 +55,7 @@ export interface CardRun {
   end(): void;
 }
 
-/** The time from which a measurement's result has been read: the mark of its last reading (2D markT). From then the 2D spec takes the cards away as the scope or the catheter comes out. */
+/** The time from which a measurement's result has been read: the mark of its last reading (markT). From then the spec takes the cards away as the scope or the catheter comes out. */
 export function resultAt(kind: string): number {
   const spec = specOf(kind) as { steps?: unknown[] } | null;
   return spec?.steps?.length ? markAt(kind, spec.steps.length - 1) : Infinity;
@@ -72,7 +72,7 @@ export const CATHETER_READS: ReadonlySet<string> = new Set(['hvpgcath', 'irivc',
 /** How long before the catheter moves its cards stop being wanted: their fade out and a few frames' slack. */
 export const CLEAR_LEAD_MS = LS.CATH.MS.small + 200;
 const U0 = { u: 0 }, U1 = { u: 0 }, U2 = { u: 0 };
-// (the 2D copy's `into = null` default types its record as null: the real one is any object it writes `u` into)
+// (the original copy's `into = null` default types its record as null: the real one is any object it writes `u` into)
 const uOf = procFrame as (kind: string, t: number, stops?: Record<string, [number, number]> | null, into?: object | null) => { u: number };
 /** Whether the catheter of a run is moving at `t` or will move within CLEAR_LEAD_MS (read from its own choreography, procFrame). False for a kind not in CATHETER_READS. */
 export function catheterMoving(kind: string, t: number): boolean {
@@ -82,8 +82,8 @@ export function catheterMoving(kind: string, t: number): boolean {
 }
 
 /**
- * Starts a measurement's cards. `quiet`: the figure's names stand aside for the run (2D: the EUS-PPG's and the IR pressures'). `capture`: the run takes its own readings at the marks (the HVPG's; the
- * EUS-PPG's and the IR pressures' are taken by their panes, which also say the numbers). `keep`: the result, once read, stays where it was read when the 2D spec would take it away with the scope or
+ * Starts a measurement's cards. `quiet`: the figure's names stand aside for the run (the EUS-PPG's and the IR pressures'). `capture`: the run takes its own readings at the marks (the HVPG's; the
+ * EUS-PPG's and the IR pressures' are taken by their panes, which also say the numbers). `keep`: the result, once read, stays where it was read when the spec would take it away with the scope or
  * the catheter (a talk slide: Mohammad, 25 Nov, "the PPG-EUS calculation stays on the screen until we go to the next slide"); a time before the result (Back) takes it away as ever. Call
  * `frame(t, modelFrame)` from the procedure's frame and `end()` when it ends.
  */
@@ -93,7 +93,7 @@ export function runCards(kind: string, o: { quiet?: boolean; capture?: boolean; 
   const out: Card[] = [];
   const liveAt = o.points ?? pointsOf(kind), res = resultAt(kind), seat = { tip: new Vector3(), ahead: new Vector3(), has: false };
   let stands = false;   // the result has been read: its cards stand where they were read, whatever the scope or the catheter does next
-  // (a kept result points where it was read: the catheter's tip has left by the time the 2D spec would take the cards away, and the cards must not follow it out)
+  // (a kept result points where it was read: the catheter's tip has left by the time the original spec would take the cards away, and the cards must not follow it out)
   const points = !o.keep ? liveAt : (tip: Vector3, ahead: Vector3): boolean => {
     if (!stands) return liveAt(tip, ahead);
     if (!seat.has) { if (!liveAt(tip, ahead)) return false; seat.tip.copy(tip); seat.ahead.copy(ahead); seat.has = true; return true; }
@@ -111,7 +111,7 @@ export function runCards(kind: string, o: { quiet?: boolean; capture?: boolean; 
       // (a reading is taken from the shown pressures, or the slide's own, never the instant's beat: tests/slide/reads.ts)
       const f = readFrame(live0 as Parameters<typeof readFrame>[0]);
       if (o.capture && spec.capture && spec.steps) {
-        // each reading is taken once its callout has come (2D playProcedure: capture at the step's mark)
+        // each reading is taken once its callout has come (the original playProcedure: capture at the step's mark)
         for (let i = got + 1; i < spec.steps.length; i++) { if (t >= markAt(kind, i)) { spec.capture(i, rd, f); got = i; } else break; }
       }
       spec.labels(t, rd, f, out);
@@ -121,7 +121,7 @@ export function runCards(kind: string, o: { quiet?: boolean; capture?: boolean; 
       if (o.keep && !gone) {
         if (t < res) { stands = false; seat.has = false; }
         else if (out.length || into.kinds.length) {
-          // the result's own frame: where it is read is where it stands; what the 2D spec shows after it (nothing: it goes as the scope does) does not take it away
+          // the result's own frame: where it is read is where it stands; what the original spec shows after it (nothing: it goes as the scope does) does not take it away
           if (!stands) { stands = true; seat.has = false; }
           if (!out.length) return;
         }

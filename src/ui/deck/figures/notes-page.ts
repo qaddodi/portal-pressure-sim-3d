@@ -34,7 +34,7 @@ export function frameRatio(screenW: number, screenH: number, deviceRatio: number
 /** The walk, done by the app in the frame: the frame is asked for the talk once it is up, and each figure it posts is handed on. */
 export function frameWalk(
   frame: HTMLIFrameElement, win: Pick<Window, 'addEventListener' | 'removeEventListener'> & { location: { origin: string } }, ratio: number,
-  o: { only?: string[]; ready?: boolean } = {},
+  o: { only?: string[]; ready?: boolean; size?(wide: boolean): void } = {},
 ): Walk {
   return (deck: Deck, asked, on) => new Promise<void>((done, fail) => {
     let timer = clock.afterReal(() => end(new Error('the app did not start in the frame')), HELLO_MS, 'notes-page');
@@ -55,6 +55,7 @@ export function frameWalk(
       // (a figure is filed by its own key: the frame's list can differ from the page's, a slide cut into cards at the frame's size and not the page's, and its numbers then run apart)
       else if (m.nf === 'shot' || m.nf === 'miss') { again(); const j = m.block == null ? m.i : asked.findIndex((a) => a.block === m.block); if (j >= 0) on.took(j, m.nf === 'shot' ? m.svg : null); }
       else if (m.nf === 'extra') { again(); on.extra?.(m.key, m.svg); }
+      else if (m.nf === 'size') { again(); o.size?.(m.wide); send({ nf: 'sized' }); }
       else if (m.nf === 'done') end();
       else if (m.nf === 'failed') end(new Error(m.why));
     };
@@ -104,19 +105,19 @@ function pageWalk(env: { doc: Document; win: Window }): { walk: Walk; release():
     for (const [k, v] of kept) if (isInstrumentKey(k)) on.extra?.(k, v);
     const left = asks.map((a, i) => ({ a, i })).filter((x) => !kept.has(x.a.block));
     if (!left.length) return;
-    // (only the figures not kept are drawn, by the app in the frame; reuse the one booted iframe and resize it in place for wide figures instead of cold-booting a second app)
-    const parts = [{ size: undefined, part: left.filter((x) => !x.a.wide) }, { size: WIDE_FRAME, part: left.filter((x) => x.a.wide) }].filter((x) => x.part.length);
-    for (const { size, part } of parts) {
-      if (on.stopped()) break;
-      const reused = !!frame;
-      if (!frame) frame = makeFrame(size);
-      // (the frame at this part's shape, set each time: a book walks talk after talk in the one frame, and a talk after a wide part is drawn at the Mac's size again)
-      else { frame.style.width = `${(size ?? MAC).w}px`; frame.style.height = `${(size ?? MAC).h}px`; }
-      // (a figure drawn in the wide frame is marked, so the page prints it across the sheet: notes-wrap.ts WIDE_MARK)
-      const mark = (svg: string | null): string | null => (size && svg ? svg.replace(/^<svg /, '<svg data-wide="" ') : svg);
-      const sub: WalkHooks = { ...on, at: (j) => on.at(part[j]?.i ?? j), took: (j, svg) => on.took(part[j]?.i ?? j, mark(svg)) };
-      await frameWalk(frame, win, ratio, { ...(part.length < asks.length ? { only: part.map((x) => x.a.block) } : {}), ready: reused })(d, part.map((x) => x.a), sub);
-    }
+    // (only the figures not kept are drawn, by the app in the frame, in one walk: the frame asks to be made wide for the wide views' figures, after the others, so the talk is opened once)
+    const reused = !!frame, fit = (wide: boolean): void => {
+      const size = wide ? WIDE_FRAME : MAC;
+      if (frame) { frame.style.width = `${size.w}px`; frame.style.height = `${size.h}px`; }
+    };
+    if (!frame) frame = makeFrame();
+    // (a book walks talk after talk in the one frame: each talk starts at the Mac's size)
+    else fit(false);
+    // (a figure drawn in the wide frame is marked, so the page prints it across the sheet: notes-wrap.ts WIDE_MARK)
+    const mark = (wide: boolean | undefined, svg: string | null): string | null => (wide && svg ? svg.replace(/^<svg /, '<svg data-wide="" ') : svg);
+    const sub: WalkHooks = { ...on, at: (j) => on.at(left[j]?.i ?? j), took: (j, svg) => on.took(left[j]?.i ?? j, mark(left[j]?.a.wide, svg)) };
+    const only = left.length < asks.length ? { only: left.map((x) => x.a.block) } : {};
+    await frameWalk(frame, win, ratio, { ...only, ready: reused, size: fit })(d, left.map((x) => x.a), sub);
   };
   const release = (): void => {
     if (frame) fadeAway(frame, D_SMALL, EASE_ARRIVE, (fn, ms) => clock.afterReal(fn, ms, 'notes-page'))();   // (under the sheet: nothing is seen go)

@@ -1,4 +1,4 @@
-// Two readings over time on one chart (2D: flow-time.js, the presenter's flow-time tool): the portal pressure and flow around a meal, or two of a slide's readings over the days of its
+// Two readings over time on one chart (the original: flow-time.js, the presenter's flow-time tool): the portal pressure and flow around a meal, or two of a slide's readings over the days of its
 // time-lapse. Two y-axes (the lower line on the left, the upper on the right), each fitted tight to its own line. Pure: the series, the scales, the geometry and where the first values stand.
 import { READING_COLOUR as RC } from '../plot/reading-colours.generated.js';
 import { decOf, pairScales, yOf, niceStep, type Scale, type ScaleOpt } from '../plot/scales.ts';
@@ -123,8 +123,8 @@ export const tickRoom = (w: number, f: number, keys: readonly string[], bandEm: 
   const legend = legendOf(keys, f), rows = legend[0]!.w + legend[1]!.w + 2 * f <= w ? 1 : 2;
   return (rows * 1.5 + 1.9 + 1.7 + 0.55) * f + bandEm * f + (ticks - 1) * TICK_PITCH_MIN;
 };
-/** The height the chart is drawn at: what it wants, held to the room its card leaves it (2D presenter-zoom.js fitFlowTime: `room >= min ? min(preferred, room) : keep it`) and, on a phone's stacked card,
- *  to 2D's one height for it (`.pz.stack.stack .pz-flowtime { --ft-h: min(43cqi, 144px) }`, never under what its words need). The card's box takes THIS height (charts.css), so the picture is never taller than the box it stands in. */
+/** The height the chart is drawn at: what it wants, held to the room its card leaves it (presenter-zoom.js fitFlowTime: `room >= min ? min(preferred, room) : keep it`) and, on a phone's stacked card,
+ *  to the one height for it (`.pz.stack.stack .pz-flowtime { --ft-h: min(43cqi, 144px) }`, never under what its words need). The card's box takes THIS height (charts.css). */
 export function flowTimeFit(w: number, f: number, keys: readonly string[] = MEAL_LINES, bandEm = 0, room = 0, cap = 0, ticks = 0): number {
   const { min, preferred } = flowTimeHeight(w, f, keys, bandEm), bands = bandEm * f;
   let h = preferred;

@@ -1,5 +1,5 @@
 // The ONE place a site's pressure becomes text, for every slide and every screen size (root rule, 25 Nov, capture 36b7deac: schistosomiasis read 9 on the chart and 8 on the six-case
-// table, sinusoidal obstruction 12.4 and 13, three copies of the 2D profile code each printing its own way).
+// table, sinusoidal obstruction 12.4 and 13, three copies of the original profile code each printing its own way).
 //
 //   a station's pressure (gut, portal vein, wedge, hepatic vein, IVC, RA …)  → whole mmHg, `stationText`
 //   a gradient (HVPG, PPG, EUS-PPG)                                           → one decimal, `gapText`

@@ -23,7 +23,7 @@ const headShown = (R: number): number => smooth(CHEV.MIN_R_PX, CHEV.MIN_R_PX + 0
 const len = (pts: readonly (readonly number[])[]): number => { let s = 0; for (let i = 1; i < pts.length; i++) s += Math.hypot(pts[i]![0]! - pts[i - 1]![0]!, pts[i]![1]! - pts[i - 1]![1]!); return s; };
 const hex = (c: readonly number[]) => '#' + c.map((v) => Math.round(Math.min(255, Math.max(0, v * 255))).toString(16).padStart(2, '0')).join('');
 const h2 = (s: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16) / 255) as [number, number, number];
-/** The head's tone on a vessel of ONE colour (the latch's first decision, lenses/chevron-ink.ts, and 2D's step): near black on a lit tone lighter than 0.26 (linear luminance), cream on a darker one. */
+/** The head's tone on a vessel of ONE colour (the latch's first decision, lenses/chevron-ink.ts): near black on a lit tone lighter than 0.26 (linear luminance), cream on a darker one. */
 const chevCore = (lit: readonly number[]): [number, number, number] => {
   const L = 0.2126 * lit[0]! ** 2.2 + 0.7152 * lit[1]! ** 2.2 + 0.0722 * lit[2]! ** 2.2;
   const dark = h2(LENS_SHARED.chevron), light = h2(LENS_SHARED.chevronLight);
@@ -31,7 +31,7 @@ const chevCore = (lit: readonly number[]): [number, number, number] => {
 };
 
 test('the heads follow the CHEV table: 55 percent of the lumen wide (4 px at least on a thin tube, never over 60 percent), 1.4 x as long as wide, sharp, centred, from a tube 3 px across', () => {
-  assert.ok(CHEV.PITCH_PX === 130 && CHEV.MIN_R_PX <= 1.5, '2D\'s pitch (b3058ef3 CHEV_PITCH = 130)');
+  assert.ok(CHEV.PITCH_PX === 130 && CHEV.MIN_R_PX <= 1.5, 'the original\'s pitch (b3058ef3 CHEV_PITCH = 130)');
   assert.ok(CHEV.SHARE === 0.55 && CHEV.SHARE_MAX === 0.6 && CHEV.MIN_W_PX === 4 && CHEV.LEN_OF_W >= 1.3 && CHEV.LEN_OF_W <= 1.5 && CHEV.EDGE_PX <= 0.7 && CHEV.RING_CSS <= 0.5 && CHEV.RING_MIN_DEV >= 1);
   assert.match(VESSEL_FS, new RegExp(`float Pt = ${CHEV.PITCH_PX}\\.0 \\* wpc;`));
   assert.match(VESSEL_FS, /smoothstep\(1\.5 \* wpc, 2\.1 \* wpc, R\)/);
@@ -58,7 +58,7 @@ test('the heads follow the CHEV table: 55 percent of the lumen wide (4 px at lea
   assert.ok(headShown(1.4) === 0 && headShown(2.1) === 1, 'none only under 3 px across');
   // the lattice (chevKeep): the in-between heads are whole until f = 0.42 of an octave and gone from f = 0.58, so the heads on show stand 130 x 2^-f apart (down to 92 px) and twice that once the odd ones have left (up to 184 px): 0.7 to 1.4 pitches
   const lo = CHEV.PITCH_PX * Math.pow(2, -CHEV.LEAVE_AT), hi = CHEV.PITCH_PX * Math.pow(2, CHEV.LEAVE_AT);
-  assert.ok(lo >= 0.7 * CHEV.PITCH_PX - 1e-9 && hi <= 1.42 * CHEV.PITCH_PX, `spacing ${lo.toFixed(0)} to ${hi.toFixed(0)} px (2D's pitch, 130)`);
+  assert.ok(lo >= 0.7 * CHEV.PITCH_PX - 1e-9 && hi <= 1.42 * CHEV.PITCH_PX, `spacing ${lo.toFixed(0)} to ${hi.toFixed(0)} px (the original pitch, 130)`);
 });
 
 test('at the default fit every labelled vessel 4.2 px across or more shows a head 55 percent of its lumen (4 px at least, 60 percent at most), over the real network', () => {

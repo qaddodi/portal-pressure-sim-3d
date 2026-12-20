@@ -3,7 +3,7 @@ import { edgeById } from '../../../engine/hales/portal/topology.js';
 import { GEOM_RANGE, TAPER_CM, WAIST_MAX, WAIST_STEP, endSiteOf, geomDefault, geomOf, kindOf, lumenShown, withEnd, withWaist } from '../../../engine/hales/portal/stent-geom.js';
 import { currentParams, updateParams } from '../params.ts';
 import { pct } from '../read.ts';
-// (2D's `store.get().params` is the 3D app's `currentParams()`; its updateParams takes the same patch or edit and { label }.)
+// (the original's `store.get().params` is the 3D app's `currentParams()`; its updateParams takes the same patch or edit and { label }.)
 const STENT_CTL = new Map();   // stent id → its controls (made once per stent: alloc-rare)
 export function stentControls(id) {
   let c = STENT_CTL.get(id);

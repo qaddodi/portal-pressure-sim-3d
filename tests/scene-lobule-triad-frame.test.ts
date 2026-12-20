@@ -1,4 +1,4 @@
-// The portal triad's frame (framing rule S7, Mohammad 25 Nov): 1.75 times closer than 2D's station, centred on the tract, the triad and its collagen cuff whole in the room on every device.
+// The portal triad's frame (framing rule S7, Mohammad 25 Nov): 1.75 times closer than the original's station, centred on the tract, the triad and its collagen cuff whole in the room on every device.
 // Pure numbers, no browser: the room solver and the lobule's own room.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -26,7 +26,7 @@ const REACH_R = TRACT_REACH_PX / PX_PER_R;   // the collagen cuff's reach from t
 /** The triad's own extent from the tract's centre (-1, 0): the small vessels stand TRIAD_D out, the arteriole and ductule TRIAD_A either side of that ray. */
 const TRIAD_X0 = -TRIAD_D - DISC_R.lv, TRIAD_Y = TRIAD_D * Math.sin(TRIAD_A) + DISC_R.bd;
 
-test('the triad frame is centred on the tract and 1.75 times closer than 2D\'s station (zoom 2 to 3.5) on every screen', () => {
+test('the triad frame is centred on the tract and 1.75 times closer than the original\'s station (zoom 2 to 3.5) on every screen', () => {
   for (const [W, H] of SCREENS) {
     const { aim, pxR } = triadOn(W, H);
     assert.ok(Math.abs(aim + 1) < 0.01, `${W}x${H}: aimed at ${aim.toFixed(3)} R, the tract stands at -1 R`);

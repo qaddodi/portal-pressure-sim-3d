@@ -1,4 +1,4 @@
-// The sinusoid on a portrait screen (2D: sinusoid-view.js ensureGeo / layoutEnds / stepView): top to bottom, the portal end up. The CAMERA rolls a quarter turn (the shot's `roll`), the plane
+// The sinusoid on a portrait screen (sinusoid-view.js ensureGeo / layoutEnds / stepView): top to bottom, the portal end up. The CAMERA rolls a quarter turn (the shot's `roll`), the plane
 // never turns, so the lobule and the sinusoid turn together in one move (Mohammad 20 Nov 2026); the ends' arrows and the traffic follow the screen; the wedge's wash reaches the shader.
 // No GPU here: the numbers and the uniforms.
 import { readFileSync } from 'node:fs';
@@ -21,7 +21,7 @@ const xk = (v: SinusoidView) => v.nameGeom.xk;
 const open = (v: SinusoidView) => { v.setVisible(true); v.snapTargets(targets()); v.update(0); return v; };
 const run = (v: SinusoidView, from: number, ms: number) => { for (let t = from; t <= from + ms; t += 16) v.update(t); return from + ms; };
 
-test('2D\'s rule: a stage narrower than 0.95 of its height is a portrait stage', () => {
+test('the original\'s rule: a stage narrower than 0.95 of its height is a portrait stage', () => {
   assert.equal(isPortrait(390, 844), true);
   assert.equal(isPortrait(820, 1180), true);
   assert.equal(isPortrait(1440, 900), false);
@@ -31,11 +31,11 @@ test('2D\'s rule: a stage narrower than 0.95 of its height is a portrait stage',
   assert.ok(Math.abs(xkFor(true) - 12) < 12 && Math.abs(xkFor(false) - 6) < 12, 'near the wanted places, moved onto bare lining');
 });
 
-test('the plane\'s turn puts the portal end at the top and 2D\'s upper lining on the right (2D: ang = PI/2 on a y-down screen)', () => {
+test('the plane\'s turn puts the portal end at the top and the original\'s upper lining on the right (the original: ang = PI/2 on a y-down screen)', () => {
   const a = PORTRAIT_ANGLE;
   const along = framePoint(10, 0, 1, a), down = framePoint(0, 5, 1, a);
   assert.ok(Math.abs(along[0]) < 1e-12 && along[1] < 0, 'positive x (toward the central vein) runs DOWN the screen');
-  assert.ok(down[0] < 0 && Math.abs(down[1]) < 1e-12, 'the shader\'s +y (the lower lining) is on the LEFT: the upper lining (stellate cell, fenestrae) on the right, as 2D names it');
+  assert.ok(down[0] < 0 && Math.abs(down[1]) < 1e-12, 'the shader\'s +y (the lower lining) is on the LEFT: the upper lining (stellate cell, fenestrae) on the right, as the original names it');
   const flat = framePoint(10, 5, 1, 0);
   assert.deepEqual([flat[0], flat[1]], [10, -5], 'wide: x right, the shader\'s y down');
   for (const ang of [0, a, a / 2]) { const p = framePoint(12.5, -3.25, U, ang), q = planePoint(p[0], p[1], U, ang); assert.ok(Math.abs(q.x - 12.5) < 1e-9 && Math.abs(q.y + 3.25) < 1e-9, `round trip at ${ang}`); }
@@ -63,14 +63,14 @@ test('anchors, as the rolled camera shows them: in a portrait the portal end is 
   const a = (n: string): [number, number] => { const p = v.anchor(n); return [p[0] * c - p[1] * sn, p[0] * sn + p[1] * c]; };
   assert.ok(a('in')[1] > a('lumen')[1] && a('lumen')[1] > a('out')[1], 'portal venule, lumen, central vein, top to bottom');
   assert.ok(Math.abs(a('in')[0]) < 1e-9 && Math.abs(a('out')[0]) < 1e-9, 'the ends on the axis');
-  assert.ok(a('hsc')[0] > a('lumen')[0] && a('fen')[0] > a('lumen')[0], 'the stellate cell and the fenestrae in the right plate, as 2D\'s tall layout');
-  assert.ok(a('disse')[0] < a('lumen')[0] && a('kup')[0] < a('lumen')[0] + 1e-9 && a('lymph')[0] < a('lumen')[0], 'the space of Disse, the lymph and the Kupffer cell on the left (2D layoutTall)');
+  assert.ok(a('hsc')[0] > a('lumen')[0] && a('fen')[0] > a('lumen')[0], 'the stellate cell and the fenestrae in the right plate, as the original\'s tall layout');
+  assert.ok(a('disse')[0] < a('lumen')[0] && a('kup')[0] < a('lumen')[0] + 1e-9 && a('lymph')[0] < a('lumen')[0], 'the space of Disse, the lymph and the Kupffer cell on the left (layoutTall)');
   assert.ok(a('hep')[0] > a('lumen')[0], 'the hepatocyte named in the right plate, with the stellate cell');
   // micrometres back from a frame point, whatever the turn
   const hscP = v.anchor('hsc'), m = v.micrometres(hscP[0], hscP[1]);
   assert.ok(m.y < 0 && Math.abs(m.x) < 200, 'the stellate cell is on the shader\'s upper (y < 0) side');
   const w = open(new SinusoidView(createShared()));
-  assert.ok(w.anchor('disse')[1] > w.anchor('lumen')[1] && w.anchor('hep')[1] < w.anchor('lumen')[1], 'wide: Disse in the upper plate, the hepatocyte in the lower, as 2D\'s wide layout names them');
+  assert.ok(w.anchor('disse')[1] > w.anchor('lumen')[1] && w.anchor('hep')[1] < w.anchor('lumen')[1], 'wide: Disse in the upper plate, the hepatocyte in the lower, as the wide layout names them');
 });
 
 /** The angle (radians, counter-clockwise on the screen, y up) the world's +x axis lies at in the rig's picture: it is how the lobule (whose x runs along its capillary) and the sinusoid plane (which lies along it) show. */
@@ -130,7 +130,7 @@ test('the viewer\'s turn and tilt stay about the screen\'s axes on a rolled came
   assert.ok(along > 0 && Math.abs(along) > 0.9 * d.length(), `the camera swings along its own right, not across it (${along} of ${d.length()})`);
 });
 
-test('the shot: halves swap on a tall screen; with the room\'s short side the plates fill it as 2D\'s ensureGeo (40 to 54 µm across)', () => {
+test('the shot: halves swap on a tall screen; with the room\'s short side the plates fill it as the original\'s ensureGeo (40 to 54 µm across)', () => {
   const w = sinusoidShot(), t = sinusoidShot(true);
   assert.ok(w.half[0] > w.half[1] && t.half[1] > t.half[0], 'the long side along the flow');
   assert.deepEqual([t.half[0], t.half[1]], [w.half[1], w.half[0]]);
@@ -141,7 +141,7 @@ test('the shot: halves swap on a tall screen; with the room\'s short side the pl
   assert.ok(phone.half[0] < ipad.half[0], 'closer in on a phone');
   const µm = (s: ReturnType<typeof sinusoidShot>) => (s.half[0] * 2) / FILL / SIN_SCALE / (SINUSOID_L / 97.4);
   assert.ok(Math.abs(µm(phone) - acrossUm(390)) < 1e-6, `a phone shows ${acrossUm(390).toFixed(1)} µm across its width, shows ${µm(phone).toFixed(1)}`);
-  assert.ok(Math.abs(µm(ipad) - 820 / 14) < 1e-6, '2D clamps the scale to 14 px per µm: an iPad shows more µm across, never fewer');
+  assert.ok(Math.abs(µm(ipad) - 820 / 14) < 1e-6, 'the original clamps the scale to 14 px per µm: an iPad shows more µm across, never fewer');
   assert.ok(restScale(390) >= 3);
   assert.ok(Math.abs(restScale(820) - (820 * FILL) / acrossUm(820)) < 1e-9, 'the camera\'s own scale: across µm fill FILL of the short side');
 });
@@ -157,7 +157,7 @@ test('the box the hand keeps on screen is the plane\'s own (the roll turns it on
   assert.ok(r.y1 - r.y0 > r.x1 - r.x0, 'on a portrait screen the stretch stands tall');
 });
 
-test('the ends\' arrows stand just inside the free room\'s ends (2D: layoutEnds), the same distance each way, the arrow no wider than the lumen', () => {
+test('the ends\' arrows stand just inside the free room\'s ends (the original: layoutEnds), the same distance each way, the arrow no wider than the lumen', () => {
   const [a, b, s] = endsFor(10, 900, false, 5);
   assert.ok(a < 0 && b > 0 && Math.abs(a + b) < 1e-12);
   assert.ok(Math.abs(b - (450 - 32) / 10) < 1e-9, '32 px inside a wide room\'s end');
@@ -173,7 +173,7 @@ test('the ends\' arrows stand just inside the free room\'s ends (2D: layoutEnds)
   v.setScreen(0, 0); assert.deepEqual([...v.ends].slice(0, 2), [-46, 46]);
 });
 
-test('the traffic runs over the stretch on screen, and no further than the pores are laid out (2D: VW.vis)', () => {
+test('the traffic runs over the stretch on screen, and no further than the pores are laid out (the original: VW.vis)', () => {
   const v = open(new SinusoidView(createShared()));
   const vis = (v as unknown as { VW: { vis: [number, number] } }).VW.vis;
   assert.deepEqual([...vis], [-70, 70]);

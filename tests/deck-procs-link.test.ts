@@ -115,7 +115,7 @@ test('every catheter state is one the presenter draws; blocked stops at the osti
   assert.equal(CATH_END.free.ring, 'free');
 });
 
-test('OSTIUM_U is where the 2D tip stops: two figure units before the hepatic vein begins', () => {
+test('OSTIUM_U is where the original tip stops: two figure units before the hepatic vein begins', () => {
   const r = route3d('hvpg')!.route;
   assert.ok(Math.abs((r.hv0 - 2 - r.start) / (r.free - r.start) - OSTIUM_U) < 0.0005);
 });

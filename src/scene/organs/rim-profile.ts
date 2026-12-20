@@ -1,4 +1,4 @@
-// The tilt of an organ's surface in from its silhouette, as a smooth function of the distance from the rim. The organ files are 2D's outlines inflated into pillows whose height depends only on the distance to the
+// The tilt of an organ's surface in from its silhouette, as a smooth function of the rim distance. The organ files are outlines inflated into pillows whose height depends only on the distance to the
 // outline (art/organs-simple/build.py zprof: sqrt(1 - (1 - t)^2), t = distance / radius), so the surface stands up vertical at the rim and flattens within a few units: the cel shade (organ-shader.ts: the dark crescent on the
 // lower right, the lit edge on the upper left, the depth steps) lives in exactly that strip. Cut by the interpolated vertex normal, that strip is one or two rows of 5-unit triangles whose own rows are not
 // equally far from the rim, and the crescent's edge came out as the triangles' saw-teeth (Mohammad, 22 Nov: "how is this smoothed?"). So in the strip the shader takes the tilt from the profile at the pixel's

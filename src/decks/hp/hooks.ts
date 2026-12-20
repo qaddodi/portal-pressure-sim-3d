@@ -1,6 +1,6 @@
-// What a slide needs from the rest of the 3D app, derived from the fields the 2D deck gives it, and who builds it.
+// What a slide needs from the rest of the 3D app, derived from the fields the deck gives it, and who builds it.
 //
-// A slide of the 2D app can ask for a tool in its data card (Doppler, a chart, a monitor), a visual, a procedure played on the figure, compare
+// A slide of the original can ask for a tool in its data card (Doppler, a chart, a monitor), a visual, a procedure played on the figure, compare
 // buttons, a slider, a time-lapse, callouts, a lens, a catheter. Most of those belong to other batches (docs/parity-plan.md). This file does not build
 // them: it names each one a slide uses as a FEATURE with its owner batch, says whether it has landed, and gives every slide its list of needs. A slide is
 // PRESENT when its words, numbers and shot are here; it is WIRED when every feature it needs has landed. A later batch lands a feature by making
@@ -47,7 +47,7 @@ const TABLE: Feature[] = [
   done('cath:route', 'S2', 'The HVPG catheter: route', 'src/scene/catheter.ts'), done('cath:free', 'S2', 'The HVPG catheter: free', 'src/scene/catheter.ts'),
   done('cath:wedge', 'S2', 'The HVPG catheter: wedged', 'src/scene/catheter.ts'), done('cath:result', 'S2', 'The HVPG catheter: result', 'src/scene/catheter.ts'),
   done('cath:blocked', 'B5', 'The HVPG catheter against a blocked hepatic vein (Budd–Chiari)', 'src/ui/deck/procs-link.ts'),
-  done('tiles', 'B13b', "The data card of tiles: each reading from the engine on the 2D tile (rating word and colour, scale bar, the change from another state), an instrument card's readings in its header", 'src/ui/cards/TilesCard.tsx'),
+  done('tiles', 'B13b', "The data card of tiles: each reading from the engine (rating word and colour, scale bar, change), an instrument card's readings in its header", 'src/ui/cards/TilesCard.tsx'),
   // charts and instruments in the data card
   chart('criteria', 'Guideline rule list with live rows, or the Baveno VIII zones graph'),
   chart('flowtime', 'Lines over days'), chart('trial', 'A trial card'),
@@ -78,7 +78,7 @@ const TABLE: Feature[] = [
   done('mark', 'B6', 'A ring and a callout on a vessel of the figure', 'src/ui/deck/figure-link.ts'),
   done('callout', 'B6', 'A callout with a leader to a place in the lobule', 'src/ui/deck/figure-link.ts'),
   done('glow', 'B3', 'Parts of the figure glow while the slide is up', 'src/ui/deck/figure-link.ts'),
-  done('ripple', 'B3', 'Pulse ripples along the vessels (2D draws no halo either: the slide\'s glow is what shows)', 'src/ui/deck/figure-link.ts'),
+  done('ripple', 'B3', 'Pulse ripples along the vessels (the original draws no halo either: the slide\'s glow is what shows)', 'src/ui/deck/figure-link.ts'),
   done('calipers', 'B11', 'Calipers on a varix or the spleen', 'src/ui/deck/figure-link.ts'),
   done('layers:zones', 'B8', 'The lobule\'s zone bands', 'src/ui/deck/procs-link.ts'),
   done('layers:zonemarks', 'B8', 'The lobule\'s zone numbers 1 2 3 with their arrows', 'src/scene/lobule/captions.ts'),
@@ -96,7 +96,7 @@ const TABLE: Feature[] = [
 ];
 
 /** The slide-field needs the cards print now, each with the file that prints it (tests/deck-card-fields.test.ts holds the file and the printing). A need is added here only once the card shows
- *  the field the way the 2D card does; the fields' own table is decks/hp/fields.ts. */
+ *  the field the way the original card does; the fields' own table is decks/hp/fields.ts. */
 export const CARD_LANDED: Readonly<Record<string, string>> = {
   'card:site': 'src/ui/cards/TeachingCard.tsx',          // the level tab and the kicker colour (cards/card-fields.ts siteTag)
   'card:cite': 'src/ui/cards/TeachingCard.tsx',          // the source line under the words
@@ -105,7 +105,7 @@ export const CARD_LANDED: Readonly<Record<string, string>> = {
   'card:steps': 'src/ui/cards/Line.tsx',                 // the {#n} step markers in the words (the figure's numbered glow is fig:glow-steps)
   'card:cohort': 'src/ui/charts/small/AllPatientsCard.tsx',      // the all-patients chart reads the slide's cohort
   'card:chart-foot': 'src/ui/charts/small/AllPatientsCard.tsx',  // and its footnote
-  // a time-lapse's graph is its instrument card: the copy gives the slide the flow-time or procedure chart (2D slide-instrument.js), the data card mounts it
+  // a time-lapse's graph is its instrument card: the copy gives the slide the flow-time or procedure chart (slide-instrument.js), the data card mounts it
   'data:graph': 'src/ui/talk/ToolCard.tsx',
   'visual:plane-options': 'src/ui/talk/ToolCard.tsx',    // the plane visual hands the slide's own plane to the chart
   'data:spans': 'src/scene/labels/figure-cards.ts',      // the Circuit's bracket under a span of stations and its reading (ui/deck/figure-plan.ts spans, figure-calls.ts, labels/span-math.ts)
@@ -117,7 +117,7 @@ export const CARD_LANDED: Readonly<Record<string, string>> = {
 
 export const FEATURES: ReadonlyMap<string, Feature> = new Map(TABLE.map((f) => [f.id, f]));
 
-/** The visuals that are charts: landed when the chart registry says so (the 2D name on the left, the chart kind on the right). */
+/** The visuals that are charts: landed when the chart registry says so (the original name on the left, the chart kind on the right). */
 const VISUAL_CHART: Readonly<Record<string, string>> = { allpatients: 'small', ladders: 'ladder', walls: 'walls', ranked: 'ranked' };
 
 /** The feature a need id stands for: a line of the table, or one of the families the registries keep (a tool kind, a procedure, a visual that is a chart), so a feature that lands in

@@ -1,6 +1,6 @@
 // Audit 12 Dec (440 x 736 phone): Sites 11 stood 80 px past its card, and every tabbed panel's fit was dead for the same reason.
 // A centred panel fits by zooming its `.dk-in` (`.pz-panel > *`) down to the zoom that brings its SMALLEST lettering to 12 px (card-fit.ts floorOf). The card's corner name tab is inside that `.dk-in`
-// (2D's `.pz-panel > .pz-tabname { zoom: 1 }` names a child of the panel, which it is not here), and its own lettering is exactly 12 px, so it was the smallest lettering of every tabbed panel and the floor
+// (`.pz-panel > .pz-tabname { zoom: 1 }` names a child of the panel, which it is not here), and its own lettering is exactly 12 px, so it was the smallest lettering of any tabbed panel and the floor
 // was 1: the fit loop in CardFrame never ran, whatever the room, and the card stood clipped. Now the tab is counter-zoomed to 12 px at any fit and does not judge the floor.
 // Node only: the page is stood in for by plain objects, the CSS is read as text.
 import test from 'node:test';

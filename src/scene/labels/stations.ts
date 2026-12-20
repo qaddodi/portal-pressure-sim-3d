@@ -1,12 +1,12 @@
 // The figure's named places: which stations carry a label in the 3D scene, where each one's dot stands (the middle of the vessel it
-// names, as in the 2D app: LABEL_VESSEL), what it is called (the 2D app's own words, names.ts) and how important it is.
+// names, as in the original: LABEL_VESSEL), what it is called (the original words, names.ts) and how important it is.
 // Words and priorities are copied; only the 3D anchors are written here. The vessels are the scene's (anatomy/vessels.ts), named by
 // topology edge, so a station whose vessel is not drawn yet simply has no label (a test lists them).
 import { WHOLE_OF, WHOLE_PIECES, hostOf, pieceAtShare, pieceEndingAt, piecesOf } from '../anatomy/whole-pieces.ts';
 import { CatmullRomCurve3, Vector3 } from 'three';
 import { NETWORK_BY_ID, MAPPED, type NetVessel } from '../vessels/network.ts';
 import { REST, coursesOf } from '../vessels/shape.ts';
-import { EDGE_PATH_2D, placedNode, placedEdge, PLACED_ORGAN_NAMES } from '../anatomy/source.ts';
+import { EDGE_PATH_PLANE, placedNode, placedEdge, PLACED_ORGAN_NAMES } from '../anatomy/source.ts';
 import { x3, y3 } from '../figure-frame.ts';
 import { LABEL_NAMES as N } from './names.ts';
 import type { Dir } from './geometry.ts';
@@ -18,7 +18,7 @@ export type StationKind = 'vessel' | 'point' | 'organ';
 export interface Station {
   id: string;
   kind: StationKind;
-  /** Full name and short form, from the 2D app. */
+  /** Full name and short form, from the original. */
   name: string;
   abbr: string | null;
   /** The topology edge whose middle carries the dot (a vessel station). */
@@ -26,22 +26,22 @@ export interface Station {
   /** Every piece of the course `at` walks, when the name stands for a stretch the engine's junction table cuts into pieces (the lower IVC's four):
    *  a pick on any of them is this station's. Absent: `vessel` alone. */
   pieces?: readonly string[];
-  /** 2D priority (higher wins when space is short). */
+  /** the original priority (higher wins when space is short). */
   pri: number;
-  /** Shown from the start (the 2D CHIP_NODES) rather than only when the slide or the viewer names it (ANAT_EXTRA). */
+  /** Shown from the start (the original CHIP_NODES) rather than only when the slide or the viewer names it (ANAT_EXTRA). */
   core: boolean;
   /** A reading: the topology node whose pressure the label carries (none for an organ's name). */
   node: string | null;
   dirs: readonly Dir[];
-  /** An organ's name: where the 2D plate puts it (ORGAN_LABELS), in 2D world units. */
-  at2d?: readonly [number, number];
+  /** An organ's name: where the original plate puts it (ORGAN_LABELS), in figure world units. */
+  atPlane?: readonly [number, number];
   /** The dot's course in the scene (a vessel) or its fixed point. */
   at: (u: number, out: Vector3) => Vector3;
   /** Where a slide's frame holds a point station whose name stands on its organ: the node it always kept, so the name's move re-frames nothing (cams.ts `stationDot`). */
   frameAt?: readonly [number, number, number];
   /** Whether the dot may slide along a course. */
   slides: boolean;
-  /** Where along the course the dot stands at rest (0..1): the middle (the 2D app's LABEL_VESSEL), or the nearest clear place to it where the middle is within `DOT_UNITS` of a more important
+  /** Where along the course the dot stands at rest (0..1): the middle (the original LABEL_VESSEL), or the nearest clear place to it where the middle is within `DOT_UNITS` of a more important
    *  station's dot. Fixed here, in scene units, so it never depends on the screen or the zoom (it was spread in px at solve time: at the default zoom "Lower IVC" slid down the cava off the
    *  portal confluence it passes, zoomed in the dots stood far enough apart in px and it jumped back to its middle, beside the confluence; Mac play-test, 20 Nov). */
   u0: number;
@@ -54,7 +54,7 @@ export interface Station {
 }
 
 const names = N.SHORT as Record<string, string>;
-const abbrs = Object.fromEntries(Object.entries(N.ABBR as Record<string, string>).filter(([id, a]) => !Object.entries(names).some(([o, n]) => o !== id && n === a))) as Record<string, string>;   // (2D's short forms, except one that is another station's own name: "Lower IVC" never shortens to "IVC", which is the IVC above it, with another number)
+const abbrs = Object.fromEntries(Object.entries(N.ABBR as Record<string, string>).filter(([id, a]) => !Object.entries(names).some(([o, n]) => o !== id && n === a))) as Record<string, string>;
 const lv = N.LABEL_VESSEL as Record<string, string>;
 const pri = N.ANAT_PRI as Record<string, number>;
 const extra = new Set<string>(N.ANAT_EXTRA);
@@ -64,9 +64,9 @@ const curves = new Map<string, CatmullRomCurve3>();
 export const curveOf = (edge: string): CatmullRomCurve3 | null => {
   let c = curves.get(edge);
   if (!c) {
-    // (the course the scene draws, as it is drawn: the 2D figure's own x and y, and the depth the tube has, which eases from its tier to its end node's depth over each end (shape.ts to3), so the
+    // (the course the scene draws, as it is drawn: the figure's own x and y, and the tube's depth, which eases from its tier to its end node's depth over each end (shape.ts to3), so the
     // dots of a vessel that rises toward a junction (the cava, at the hepatic veins) stay on the tube in a turned view. Until 19 Nov 2026 this read the first slice's hand-placed courses
-    // (anatomy/vessels.ts), 100 to 500 2D units from the drawn vessels ("Lower IVC" hung on the portal vein), then the tier's flat depth, which left the dot 8 to 16 px off the cava's rising end.)
+    // (anatomy/vessels.ts), 100 to 500 figure units from the drawn vessels ("Lower IVC" hung on the portal vein), then the tier's flat depth, which left the dot 8 to 16 px off the cava's rising end.)
     const def = NETWORK_BY_ID.get(edge);
     if (!def || def.feeder) return null;
     curves.set(edge, c = new CatmullRomCurve3(coursesOf(def, REST)[0]!.pts.map((p) => new Vector3(p[0], p[1], p[2]))));
@@ -76,12 +76,12 @@ export const curveOf = (edge: string): CatmullRomCurve3 | null => {
 
 /** Fixed scene points for stations that are not one vessel: the right atrium, the right liver's sinusoids, the varices and the fundal varices. An organ's name stands at the placed organ's
  *  name anchor, on its front face. */
-const at2d = (x: number, y: number, z: number): [number, number, number] => [x3(x), y3(y), z];
+const atPlane = (x: number, y: number, z: number): [number, number, number] => [x3(x), y3(y), z];
 /** Where a topology node stands in the scene, as the figure draws it: the approved placement's node (where its vessels that meet there end, anatomy/placed-bounds.ts). Every reader of a node's place reads it here. */
 export const nodeAt = (id: string): [number, number, number] => {
   const p = placedNode(id); if (!p) throw new Error(`no placed node ${id}`); return [p[0], p[1], p[2]];
 };
-/** A point station's place: its node, and the nearest point of the drawn vessels the 2D app lights for it (TARGETS), so the dot is on a tube: the placed fundal varices' node is
+/** A point station's place: its node, and the nearest point of the drawn vessels the original lights for it (TARGETS), so the dot is on a tube: the placed fundal varices' node is
  *  the mean of the ends that meet there, 0.042 off the gastric varix drawn through it (2.2 px off its edge on a phone). */
 const ON_PLACED = 0.015;
 function pointAt(id: string): [number, number, number] {
@@ -100,17 +100,17 @@ function pointAt(id: string): [number, number, number] {
   }
   return best;
 }
-/** Every organ the 2D app names (ORGAN_LABELS): its id here, and the word the 2D plate writes. */
+/** Every orgthe original names (ORGAN_LABELS): its id here, and the word the original plate writes. */
 const ORGAN_WORD: Record<string, string> = { liver: 'Liver', spleen: 'Spleen', stomach: 'Stomach', colon: 'Colon', kidney: 'Kidney', bowel: 'Small bowel', esophagus: 'Esophagus', heart: 'Right atrium' };
-/** Where an organ's name stands, 2D world units: a point inside the placed organ's front silhouette nearest the 2D plate's place (or beside the organ as the 2D name stands beside it),
+/** Where an organ's name stands, figure world units: a point inside the placed organ's front silhouette nearest the original plate's place (or beside the organ as the original name stands beside it),
  *  measured once by scripts/gen-placed-organs.mjs. */
 const organAt = (word: string): readonly [number, number] | undefined => { const p = PLACED_ORGAN_NAMES[word]; return p && [p[0], p[1]]; };
 const ORGAN_POINTS: Record<string, [number, number, number]> = Object.fromEntries(Object.entries(ORGAN_WORD).map(([id, word]) => {
   const p = organAt(word);
-  if (!p) throw new Error(`the 2D app has no organ name "${word}"`);
-  return [id, at2d(p[0], p[1], PLACED_ORGAN_NAMES[word]![2])];   // (on the organ's own front face, which has real depth)
+  if (!p) throw new Error(`the original has no organ name "${word}"`);
+  return [id, atPlane(p[0], p[1], PLACED_ORGAN_NAMES[word]![2])];   // (on the organ's own front face, which has real depth)
 }));
-/** A point station whose 2D target lights an organ and no vessel (the right atrium: TARGETS organ 'heart') stands on that organ's front face, where its name stands, not at its topology node:
+/** A point station whose target lights an organ and no vessel (the right atrium: TARGETS organ 'heart') stands on that organ's front face, where its name stands, not at its topology node:
  *  the atrium's node is where the cava ends, on the cava's line at the heart's left edge, so "Right atrium 15" hung on the cava with the heart beside it and read as the IVC's name
  *  (hvpg Fig 16, where-resistance Fig 5, sites Fig 12; notes review 15 Dec, N2). tests/station-on-structure.test.ts. */
 const organOfTarget = (id: string): [number, number, number] | null => {
@@ -127,10 +127,10 @@ const DIRS: Record<string, readonly Dir[]> = {
 };
 
 function vesselStation(id: string): Station | null {
-  // (a name hangs on the piece 2D named. One 2D named by its host's id when 2D drew the vein whole (the splenic vein), which the engine's
-  //  junction table cuts since, hangs on the piece the vein's middle falls in; a vein 2D had already cut keeps its first piece)
-  const cutIn2D = (h: string): boolean => piecesOf(h).filter((q) => q in EDGE_PATH_2D).length > 1;
-  const edge = lv[id] ? (hostOf(lv[id]!) === lv[id] && !cutIn2D(lv[id]!) ? pieceAtShare(lv[id]!, 0.5) : lv[id]) : undefined;
+  // (a name hangs on the piece the original named. One the original named by its host's id when the original drew the vein whole (the splenic vein), which the engine's
+  //  junction table cuts since, hangs on the piece the vein's middle falls in; a vein the original had already cut keeps its first piece)
+  const cutInPlane = (h: string): boolean => piecesOf(h).filter((q) => q in EDGE_PATH_PLANE).length > 1;
+  const edge = lv[id] ? (hostOf(lv[id]!) === lv[id] && !cutInPlane(lv[id]!) ? pieceAtShare(lv[id]!, 0.5) : lv[id]) : undefined;
   const c = edge ? curveOf(edge) : null;
   if (!edge || !c) return null;
   return {
@@ -153,9 +153,12 @@ function pointStation(id: string): Station | null {
 
 function organStation(id: string): Station {
   const p = ORGAN_POINTS[id];
-  // the 2D app's own word for the organ (ORGAN_LABELS), so the name is copied, not typed
+  // the original word for the organ (ORGAN_LABELS), so the name is copied, not typed
   const word = (N.ORGAN_NAMES as readonly string[]).find((w) => w === ORGAN_WORD[id]) ?? ORGAN_WORD[id];
-  return { id: `organ:${id}`, kind: 'organ', at2d: organAt(word) as readonly [number, number], name: word, abbr: null, vessel: null, pri: 2, core: false, node: null, dirs: [], at: (_u, out) => out.set(p[0], p[1], p[2]), slides: false, u0: 0.5, tone: null };
+  return {
+    id: `organ:${id}`, kind: 'organ', atPlane: organAt(word) as readonly [number, number], name: word, abbr: null, vessel: null, pri: 2, core: false, node: null, dirs: [],
+    at: (_u, out) => out.set(p[0], p[1], p[2]), slides: false, u0: 0.5, tone: null,
+  };
 }
 
 /** Every station the figure has (before the rest places are chosen: a placed station whose vessel is nowhere seen is left out below). */
@@ -176,7 +179,7 @@ export const DOT_UNITS = 0.3;
  *  the IVC's first tenth is the hepatic veins' mouth), so a dot chosen only by its distance from the other dots stood under another vessel and its leader pointed at that one ("Lower IVC" on the
  *  left portal vein, "Hepatic artery" on the portal vein, "IVC" at the veins' mouth; owner's iPhone, 24 Nov). In the front view (the plane the figure is read in) the dot keeps clear of every other
  *  vessel's centreline by both radii and SEEN_MARGIN: first of every vessel the figure can draw (the collaterals and shunts a preset adds), else of the ones always drawn. A station with no such
- *  spot on its vessel rests on the next vessel the 2D app lights for it (the hepatic artery's trunk is nowhere seen: its name stands on its right branch), and with none has no label, as a vessel
+ *  spot on its vessel rests on the next vessel the original lights for it (the hepatic artery's trunk is nowhere seen: its name stands on its right branch), and with none has no label, as a vessel
  *  not drawn has none. */
 export const SEEN_MARGIN = 0.012;
 const SEEN_US = Array.from({ length: 45 }, (_, i) => 0.06 + i * 0.02).sort((a, b) => Math.abs(a - 0.5) - Math.abs(b - 0.5) || a - b);
@@ -219,8 +222,8 @@ const REST_STEPS = 100;
 /** Where a name's dot rests on its vessel when the seen-and-apart search below would put it elsewhere: the lower IVC's is low on its vein (0.4 along it, among the veins' seen stretch below the liver). The search chose its top, among the liver's veins and beside the right sinusoids' name,
  *  and the name found no place near it once the figure was framed closer (a 112 px leader on a phone; Mohammad 25 Nov, "Zoom fit ... more zoomed", tests/labels-small-figure.test.ts). The right sinusoids' is 0.3 along its vessel, further out and clear of the HA, CONF and RHV dots and the CONF name: with the figure centred and filling 0.94 of a 393 pt phone's room, every other point of it (0.45 and on) left the name no place (tests/labels-give-way.test.ts). */
 const AT_REST_U: Readonly<Record<string, number>> = { IVCI: 0.4, SIN_R: 0.25 };
-/** A name whose vessel 2D drew as ONE stretch that the engine's junction table cuts into pieces keeps that stretch, so the dot rests and slides over the same course however many pieces it has:
- *  the lower IVC's is the cava from IVCI to IVC_D (one piece, `IVC_IS_1`, when 2D drew it; four now), at 0.4 along it (`AT_REST_U`). `to` is the junction node the stretch ends at. */
+/** A name whose vessel was drawn as ONE stretch that the engine's junction table cuts into pieces keeps that stretch, so the dot rests and slides over the same course however many pieces it has:
+ *  the lower IVC's is the cava from IVCI to IVC_D (one piece, `IVC_IS_1`, when the original drew it; four now), at 0.4 along it (`AT_REST_U`). `to` is the junction node the stretch ends at. */
 const STRETCH: Readonly<Record<string, { host: string; to: string }>> = { IVCI: { host: 'IVC_IS', to: 'IVC_D' } };
 (function spreadAtRest() {
   const dots: Vector3[] = [], tmp = new Vector3();
@@ -230,9 +233,9 @@ const STRETCH: Readonly<Record<string, { host: string; to: string }>> = { IVCI: 
     const apart = (p: Vector3) => dots.every((q) => Math.hypot(q.x - p.x, q.y - p.y) >= DOT_UNITS);
     const nearest = (p: Vector3) => (dots.length ? Math.min(...dots.map((q) => Math.hypot(q.x - p.x, q.y - p.y))) : Infinity);
     if (s.slides) {
-      // its own vessel, else the other vessels the 2D app lights for it (TARGETS: the hepatic artery's are its trunk and its right and left branches), where it is seen
+      // its own vessel, else the other vessels the original lights for it (TARGETS: the hepatic artery's are its trunk and its right and left branches), where it is seen
       let best = -1, bestK = -1, bestEdge = s.vessel!;
-      // (its own vessel first; failing that, the seen spot of the others nearest the middle of its own, where the 2D app puts the name)
+      // (its own vessel first; failing that, the seen spot of the others nearest the middle of its own, where the original puts the name)
       const mid = s.at(0.5, new Vector3());
       // (and last, the other stretches of the same whole vein: the azygos arch is 3 radii long since its node moved to where the esophageal
       //  collateral lands, under the cava and the vena cava's wall everywhere, so its name stands on the vein below it)
@@ -276,7 +279,7 @@ const STRETCH: Readonly<Record<string, { host: string; to: string }>> = { IVCI: 
   }
 })();
 
-/** Every station the 3D scene can label now, in the 2D app's order of importance. */
+/** Every station the 3D scene can label now, in the original order of importance. */
 export const STATIONS: readonly Station[] = ALL_STATIONS.filter((s) => !unseen.has(s.id));
 /** The stations the approved placement leaves without a label because none of their vessels is seen anywhere in the front view. Empty today. */
 export const UNSEEN_STATIONS: ReadonlySet<string> = unseen;
@@ -298,9 +301,9 @@ export const stationById = (id: string): Station | undefined => STATIONS.find((s
 /** The station a drawn vessel's label belongs to (a vessel is picked by edge ID; its station is the one whose label hangs from it). */
 export const stationOfVessel = (edge: string): string | null => STATIONS.find((s) => s.vessel === edge || s.pieces?.includes(edge))?.id ?? null;
 
-/** Which stations a deck term points at (the deck's `terms` field names figure parts by these ids). The words are the 2D app's own (TARGETS, figure-targets.ts: each term's station, vessels, organ
+/** Which stations a deck term points at (the deck's `terms` field names figure parts by these ids). The words are the original (TARGETS, figure-targets.ts: each term's station, vessels, organ
  *  and colour); a term with no station of its own (an organ, the Circuit's resistors, a lobule part) answers with no station, and what it lights is the figure link's (ui/deck/figure-plan.ts). The first
- *  lines are the ones that light more than the 2D target's one station (the cava's two stretches). */
+ *  lines are the ones that light more than the original target's one station (the cava's two stretches). */
 const ALSO: Readonly<Record<string, readonly string[]>> = { ivc: ['IVCS', 'IVCI'] };
 export const TERM_STATIONS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
   Object.entries(TARGETS_FIG).map(([k, t]) => [k, ALSO[k] ?? (t.node ? [t.node] : [])]),

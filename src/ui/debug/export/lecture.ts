@@ -373,7 +373,7 @@ export function lectureOf(inp: LectureInput, clockMs: () => number): LectureOut 
     const wireName = `wire/${String(n).padStart(2, '0')}-${slug(s.id)}.svg`;
     if (wantWire) {
       const notDrawn = body3d ? undefined : plan.scene.view === 'circuit'
-        ? 'Circuit map view: a 2D diagram, not drawn in node'
+        ? 'Circuit map view: a flat diagram, not drawn in node'
         : `${plan.scene.view} view: a close-up of the liver's own structure, not drawn in node`;
       const placed = fr.plan.cards.map((cd) => ({ name: cd.slot === 'words' ? 'Words card' : 'Data card', note: `planned, height estimated ${Math.round(cd.rect.h)} px` }));
       wires.push({ name: wireName, svg: wireSvg(fr, { title: `${deck.title}, slide ${n}: ${s.title}`, notDrawn, labels: plan.scene.labels, cards: placed }) });

@@ -5,7 +5,7 @@ const FONT = (size: number, weight: number) => `${weight} ${size}px Inter, syste
 
 /** Text width in px at a font, measured on one hidden canvas (build time only: never in a frame). The widths are kept by text, size and weight, so the cache is dropped (`reset`) whenever a font finishes
  *  loading: a width taken while Inter, its weight or its symbols face was still arriving is the fallback font's, and kept it for good ("+8.3 mmHg" ran off the screen's edge, Next bleed 9, capture 2c00c0ce).
- *  `ctx` is the canvas's 2D context (a stand-in in node). */
+ *  `ctx` is the canvas's context (a stand-in in node). */
 export function makeMeasure(ctx: { font: string; measureText(t: string): { width: number } } | null = typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null): Measure & { reset(): void } {
   const cache = new Map<string, number>();
   const m = ((text: string, size: number, weight: number, track = 0) => {

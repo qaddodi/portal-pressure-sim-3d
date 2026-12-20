@@ -3,19 +3,19 @@
    (`@layer components { … }`). This is the only line that names the order, and a layer is placed where it is first named, so this file is imported before every other sheet (main.tsx
    first, styles/index.css first) and nothing may name a layer before it. tests/css-layers.test.ts holds all of this.
      tokens      the design tokens: custom properties only (this file).
-     base        what is true of every page before any component. Empty today: the page rules (shell/global.css) and the zero-weight easing (shell/ease.css) restate the lifted 2D sheets' universal
+     base        what is true of every page before any component. Empty today: the page rules (shell/global.css) and the zero-weight easing (shell/ease.css) restate the lifted sheets' universal
                  rules and each other by specificity and order (`input { user-select: text }` over `* { user-select: none }`; the look glide's `*` over the easing's `:where` list), and a lower
                  layer would lose every one of those. They share `components` with them.
-     shell       the app's frame: the bars, the dock, the sheets, the menus. Empty today: the shell's sheets and the lifted 2D sheets restate each other by specificity in both directions
+     shell       the app's frame: the bars, the dock, the sheets, the menus. Empty today: the shell's sheets and the lifted sheets restate each other by specificity in both directions
                  (a shell rule beats a card's, a card's beats the shell's), so a boundary between them would change the look of about a hundred rules. They share `components` until they are reconciled.
-     components  every card, chart, surface, bar and deck: the lifted 2D sheets (styles/app-*.css and the rest) and the 3D sheets of each part.
+     components  every card, chart, surface, bar and deck: the lifted sheets (styles/app-*.css and the rest) and the 3D sheets of each part.
      humanized   the retired pills, chips and badges taken off, and the one glass (humanized.css, glass.css): wins over every component by its layer, never by `!important`.
      numbers     which digits are tabular and which proportional (numbers.css): wins over every component by its layer; it was a stack of `!important` rules.
      reduce      Reduce Motion's mirror of each rule's transition, its fades kept and its motion dropped: written by the build only (scripts/reduce-mirror.mjs), no sheet's own.
      a11y        what a person asked of the system: reduced motion, no ring without a keyboard (a11y/*.css, shell/focus-ring.css): wins over everything. */
 @layer tokens, base, shell, components, humanized, numbers, reduce, a11y;
 
-/* The registered custom properties (`@property`), lifted out of the 2D sheets they were in. They sit in no layer on purpose: a registration is global, not a rule that competes in the cascade,
+/* The registered custom properties (`@property`), lifted out of the original sheets they were in. They sit in no layer on purpose: a registration is global, not a rule that competes in the cascade,
    and a browser that does not take `@property` inside `@layer` would lose the animated variables below. (The one place outside a layer: tests/css-layers.test.ts.) */
 /* The viewport units as lengths (4 Dec 2026, Mohammad: zoomed cards sharp on a Mac, option 1). Every viewport length in a stylesheet is built as
    `calc(N * var(--u-vh))` (scripts/viewport-units.mjs, the PostCSS step): `--u-vh` is `1vh` registered as a <length>, so it is resolved to px once, on the root, and inherited as px. WebKit does not scale a viewport unit by CSS `zoom`, a px length it does: a card laid out in a zoomed carrier

@@ -1,11 +1,11 @@
-// The stent pictures' numbers and layout (2D: tool-stent.js, stent-drop-pic.js, stent-trace-pic.js, stent-waist.js; looks chart-looks/stent.js): the side view of a TIPS or DIPS, the
-// longitudinal traces along it and the staircase of where its pressure goes. Every function is the 2D one, lifted: no DOM, no easing (a Chart glides between frames). Units are the 2D pictures' own
+// The stent pictures' numbers and layout (original: tool-stent.js, stent-drop-pic.js, stent-trace-pic.js, stent-waist.js; looks chart-looks/stent.js): the side view of a TIPS or DIPS, the
+// longitudinal traces along it and the staircase of where its pressure goes. Every function is the original, lifted: no DOM, no easing (a Chart glides between frames). Units are the original's own
 // (a 320 wide picture; a frame scales them to the card's width).
 import { smooth01 } from '../kit/num.js';
 import { geomFix, geomOf, profileAt } from '../../../engine/hales/portal/stent-geom.js';
 import { STENT_SITES, STENT_SPANS, stentSite, dopplerK, edgeById } from '../../../engine/hales/portal/topology.js';
 import { stentTrace, makeTrace, TRACE_N } from '../../../engine/hales/portal/stent-trace.js';
-import { stentNormal as stentNormal2D, velPos as velPos2D } from '../../../scene/lenses/vel-normal.js';
+import { stentNormal as stentNormalBase, velPos as velPosBase } from '../../../scene/lenses/vel-normal.js';
 import { clamp } from '../../../shared/num.ts';
 
 
@@ -77,9 +77,9 @@ export function openVelocity(flowLpm: number, dMm: number, id: StentId): number 
 /** The scanner's reading over the mean velocity for this stent. */
 export const scanK = (id: StentId) => dopplerK(edgeById(id));
 /** The range the stent's peak velocity is read against ([lo, hi] cm/s): 90 to 190 for an 8 to 10 mm stent, scaled for the open diameter (velNormal.js stentNormal). */
-export const stentNormal = (id: StentId, d: number): [number, number] => stentNormal2D(id, d) as [number, number];
+export const stentNormal = (id: StentId, d: number): [number, number] => stentNormalBase(id, d) as [number, number];
 /** A velocity's place on the velocity ramp against a vessel's range (velNormal.js velPos). */
-export const velPos = (v: number, r: readonly [number, number]): number => velPos2D(v, r as [number, number]);
+export const velPos = (v: number, r: readonly [number, number]): number => velPosBase(v, r as [number, number]);
 
 export const stentTitle = (t: { vessel?: string; show?: string[] } | null | undefined) => {
   const v = t?.vessel === 'DIPS' ? 'DIPS' : 'TIPS', show = Array.isArray(t?.show) ? t!.show! : ['lumen'];
@@ -109,7 +109,7 @@ export function readStent(src: any, id: StentId): StentRead | null {
   return out;
 }
 
-/** Everything the three pictures draw from, at one moment (the 2D card's goal channels, unscaled). */
+/** Everything the three pictures draw from, at one moment (the original card's goal channels, unscaled). */
 export interface StentState {
   id: StentId; have: boolean;
   sh: Geom; /** the end stenosis (0 to 1) and where along the stent it sits (0 to 1) */ s: number; site: number;

@@ -1,6 +1,6 @@
 // The lens as the scene holds it: two lens states on the GPU (the one leaving and the one arriving), a crossfade between them on the one clock,
 // and the colours recomputed from the engine's frames. Nothing here draws or loops; the scene's update() steps it and says whether to go on.
-//   setLens('velocity')   starts the crossfade (420 ms, the 2D app's surface time); a lens switched again before it has landed finishes at once
+//   setLens('velocity')   starts the crossfade (420 ms, the original surface time); a lens switched again before it has landed finishes at once
 //   onFrame(frame)        the engine has a newer frame: the arriving lens is worked out again (at most every 90 ms)
 import { DataTexture, FloatType, NearestFilter, RGBAFormat } from 'three';
 import { type FrameLike, type LensContext, type LensData, type LensId, DEFAULT_LENS, LENS_EDGE_COUNT, computeLens, firstPassColours, newLensData, originColours } from './model.ts';
@@ -42,11 +42,11 @@ export class LensField {
   /** The flow heads' tone per vessel: latched and eased (chevron-ink.ts), written into the arriving lens's colour texture. */
   private readonly ink = new ChevronInk();
   private lastStep = -1;
-  /** The network the Since lens counts its change from (2D: stage.js sinceP, set by a slide through changeRef; until one is set, the state the figure showed as the lens came in). */
+  /** The network the Since lens counts its change from (original: stage.js sinceP, set by a slide through changeRef; until one is set, the state the figure showed as the lens came in). */
   private since: Float32Array | null = null;
   /** True while `since` is that arrival state (taken by the lens itself) and not one a slide set. */
   private sinceAuto = false;
-  /** True while Compare's pinned moment is the reference (it outranks the Since reference, as in 2D REF()). */
+  /** True while Compare's pinned moment is the reference (it outranks the Since reference, as in the original REF()). */
   private refIsCompare = false;
   private readonly sinceCtx: LensContext = { healthy: null, ref: null };
 

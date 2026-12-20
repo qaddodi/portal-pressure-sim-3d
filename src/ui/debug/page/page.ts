@@ -1,9 +1,9 @@
-// The debug page (the 2D app's gallery/page.js), at /preview/?debug: the real app with a small panel on top. Plain DOM, one style block, loaded only on the preview copy.
+// The debug page (the original gallery/page.js), at /preview/?debug: the real app with a small panel on top. Plain DOM, one style block, loaded only on the preview copy.
 //   bar     Report (the "What's wrong here?" sheet), Browse (the catalog), previous and next specimen, the open specimen's name, Tools
 //   Browse  a search box and the catalog as a tree: figure views, sheets, slides by talk, patients; a tap opens the real thing the way the app opens it
 //   Tools   the look, Freeze (pause the model), Shoot (the panel away, Esc brings it back), Copy link, Check (the screen's self-checks now), Sweep, Phone check, Full check, benches
 //   ?debug=check runs the Phone check on load, ?debug=full the long walk, ?sweep=<specimens|affected>, ?only=<ids> narrows any of them
-// Every run ends in ONE report in the 2D app's format (core/run.js), shown in the panel with Copy. Nothing here runs per frame: every read and write is a tap or a step.
+// Every run ends in ONE report in the original format (core/run.js), shown in the panel with Copy. Nothing here runs per frame: every read and write is a tap or a step.
 import { Vector3 } from 'three';
 import { buildCatalog, byId, resolveSpec, defaultSweep, SECTION_NAMES, type Entry, type Section } from './catalog.ts';
 import { liveCatalog, loadAllDecks, openEntry, settle, problems, memoryMB, setLook, journeys, caughtCount } from './live.ts';
@@ -127,7 +127,7 @@ export async function mountPage(kind: 'gallery' | 'check' | 'full'): Promise<voi
   const spec = el('input', '', undefined, { type: 'text', placeholder: 'Specimens: all, slide:hvpg, view, sheet:help … (empty: one of each)', 'aria-label': 'Specimens to sweep' }) as HTMLInputElement;
   const looksIn = el('input', '', undefined, { type: 'text', placeholder: 'Looks: light,dark (empty: this look)', 'aria-label': 'Looks to sweep' }) as HTMLInputElement;
   const sweep = async (specText: string, looks: string[]) => {
-    // ('affected' (the specimens a change touches) needs the 2D app's file-to-card table, which is not ported: it is named as unknown in the report, never swept as nothing)
+    // ('affected' (the specimens a change touches) needs the original file-to-card table, which is not ported: it is named as unknown in the report, never swept as nothing)
     const r = specText ? resolveSpec(cat, specText) : { entries: defaultSweep(cat), unknown: [] };
     await busyWhile('Sweeping', async () => {
       const run = await runSweep(r.entries, looks.length ? looks : [document.documentElement.dataset.look ?? 'light'], { open: openEntry, setLook, settle, problems, errors: caughtCount, memoryMB, size: `${innerWidth}x${innerHeight}` }, { unknown: r.unknown, shouldStop: () => stop, onStep: (d, n, x) => { status.textContent = `Sweep ${d} of ${n}: ${x.id} (${x.look})`; } });

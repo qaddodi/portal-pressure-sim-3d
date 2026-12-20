@@ -1,5 +1,5 @@
 // Compare's work: pin the moment now (or one from History), end it, and carry the figure's choice of Then, Now or Change out (the pinned frame held on show, or the Change lens counting
-// from the pinned pressures). 2D: timeline.js togglePin / pinFrom, main.js (compareView 'A' shows the pinned frame; 'D' colours by change).
+// from the pinned pressures). The original: timeline.js togglePin / pinFrom, main.js (compareView 'A' shows the pinned frame; 'D' colours by change).
 import { latest, holdFrame, patient } from '../../engine/index.ts';
 import { onLeaveHeld } from '../../engine/store.ts';
 import { clock } from '../../clock/frame.ts';

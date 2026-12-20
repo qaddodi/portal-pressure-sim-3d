@@ -1,5 +1,5 @@
 // Mohammad, 25 Nov: "the esophageal varices should be more sensitive to pressure and appear thicker with earlier pressure cuz even grade 3 seem not that full on anatomy view".
-// The root: a strand's drawn width followed the varix's diameter only through the shader's swell (a vein's 2D width rule, 1.3 max(2.6, 2 d^0.72)), so a large varix was barely 1.6 times a threshold one,
+// The root: a strand's drawn width followed the varix's diameter only through the shader's swell (a vein's width rule, 1.3 max(2.6, 2 d^0.72)), so a large varix was barely 1.6 times a threshold one,
 // and the third column opened only from 4.75 mm. Now the strands thicken with the varix's size (shape.ts varixThickK, early growth) and open earlier (STRAND_OPEN_LAST), and they still lie on the
 // oesophagus's wall at every size (their gap is their own drawn radius: shape.ts wallGap into coil.ts wrapEso). Node only. Run: node --test tests/varix-width.test.ts
 import { test } from 'node:test';

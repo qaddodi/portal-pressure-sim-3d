@@ -1,8 +1,8 @@
-// The 2D figure's vessel line and shading (tube-cel-glsl.js, tokens.css): the numbers in cel-ink.ts, held against the shader text and the scene's uniforms.
+// The figure's vessel line and shading (tube-cel-glsl.js, tokens.css): the numbers in cel-ink.ts, held against the shader text and the scene's uniforms.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Color } from 'three';
-import { CASING, CIRC_RIM_DARK, CASING_2D, CEL, RIM_A, TAPER_FROM, TAPER_TO, celTones, litMeasure, inkTaper, inkWidthCss, inkWidthDev } from '../src/scene/vessels/cel-ink.ts';
+import { CASING, CIRC_RIM_DARK, CASING_BASE, CEL, RIM_A, TAPER_FROM, TAPER_TO, celTones, litMeasure, inkTaper, inkWidthCss, inkWidthDev } from '../src/scene/vessels/cel-ink.ts';
 import { CEL_STYLE } from '../src/scene/cel-style.ts';
 import { CEL_TUBE_GLSL, glslNum as F } from '../src/scene/cel-glsl.ts';
 import { LOOK_IDS, PALETTES } from '../src/scene/palette.ts';
@@ -68,12 +68,12 @@ test('the shader holds the same numbers, and has no specular, no rim, no wall li
   assert.match(VESSEL_FS, /gl_FragColor = vec4\(c, aOut \* mix\(1\.0, fadeHere, inkT \* vanishK\)\);/, 'opaque at rest: vFade is 1 outside a fade zone, cavaCut 0 on every vessel but a hepatic vein that opens into the cava');
 });
 
-test('every look wears 2D\'s casing: its ink and alpha (the dark look\'s own in the Circuit, by its share, not by a lens being on), a veiled vessel half, and the dark looks\' light rim', () => {
+test('every look wears its casing: its ink and alpha (the dark look\'s own in the Circuit, by its share, not by a lens being on), a veiled vessel half, and the dark looks\' light rim', () => {
   assert.deepEqual(Object.keys(CASING).sort(), [...LOOK_IDS].sort());
-  const fl = (a: number) => Math.max(a, CEL_STYLE.INK_ALPHA_MIN);   // 2D's casing alphas (.64 light, .66 soft, .3 dark, .38 black/dark circuit, .34 navy), held at the ink's least
+  const fl = (a: number) => Math.max(a, CEL_STYLE.INK_ALPHA_MIN);   // the original's casing alphas (.64 light, .66 soft, .3 dark, .38 black/dark circuit, .34 navy), held at the ink's least
   assert.equal(CASING.light.a, fl(0.64)); assert.equal(CASING.soft.a, fl(0.66)); assert.equal(CASING.dark.a, fl(0.3)); assert.equal(CASING.dark.circ.a, fl(0.38)); assert.deepEqual(CASING.dark.circ.rgb, [...CIRC_RIM_DARK], 'dark looks wear a pale rim in the Circuit'); assert.equal(CASING.navy.circ.a, fl(0.34), 'only the dark look changes in the Circuit');
   for (const id of LOOK_IDS) assert.ok(CASING[id].a >= CEL_STYLE.INK_ALPHA_MIN && CASING[id].circ.a >= CEL_STYLE.INK_ALPHA_MIN, `${id}: ink, not a faint line`);
-  assert.equal(CASING_2D.light.a, 0.64); assert.equal(CASING_2D.dark.a, 0.3); assert.equal(CASING_2D.dark.circ.a, 0.38); assert.equal(CASING_2D.navy.circ.a, 0.34, '2D\'s own casing alphas are kept as CASING_2D');
+  assert.equal(CASING_BASE.light.a, 0.64); assert.equal(CASING_BASE.dark.a, 0.3); assert.equal(CASING_BASE.dark.circ.a, 0.38); assert.equal(CASING_BASE.navy.circ.a, 0.34, 'casing alphas');
   assert.equal(RIM_A.light, 0); assert.equal(RIM_A.dark, 0.3);
   const s = new CelScene();
   const o = s.vesselObject('PV_TRUNK')!;
@@ -123,7 +123,7 @@ test('the vessel shader holds the same taper and leaves the picked ring alone', 
   assert.match(src, /\(inkPx \* endK \+ hiPx \* vHi\)/);
 });
 
-test('the outline is continuous by construction: painted in the tube\'s own fragment shader from its exact lateral distance to the axis (no second mesh, no stencil, no depth tie); a strand\'s ink still shares the one stencil (2D tube-joint.js)', async () => {
+test('the outline is continuous: painted in the tube\'s fragment shader from its distance to the axis (no second mesh, stencil or depth tie); a strand\'s ink shares the stencil', async () => {
   const { readFileSync } = await import('node:fs');
   const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
   assert.match(VESSEL_VS, /vCen = vec3\(cc\.x, cc\.y, cc\.w\);/, 'the vertex stage passes the axis');

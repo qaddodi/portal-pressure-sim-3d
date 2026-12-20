@@ -14,6 +14,9 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
   const u = new URL(d.name + (d.isDirectory() ? '/' : ''), dir);
   return d.isDirectory() ? (d.name === 'engine' || d.name === 'node_modules' ? [] : walk(u)) : d.name.endsWith('.css') ? [u] : [];
 });
+const COLOURISH = /^(#|(rgba?|hsla?|color|color-mix|oklch|oklab|lab|lch|var)\(|transparent$|currentcolor$)/i;
+/** The colour a `background` shorthand sets: its colour layer, or the initial transparent. */
+const colourOf = (v) => splitTop(v, ' ').filter((t) => COLOURISH.test(t)).pop() ?? 'transparent';
 const splitTop = (s, ch) => { const out = []; let depth = 0, cur = ''; for (const c of s) { if (c === '(' || c === '[') depth++; if (c === ')' || c === ']') depth--; if (c === ch && depth === 0) { out.push(cur); cur = ''; } else cur += c; } out.push(cur); return out.map((x) => x.trim()).filter(Boolean); };
 
 /** Every rule of every stylesheet under `root` (a URL), in source order: { selector, decls: Map(prop -> {value, important}), order, file }. */
@@ -29,6 +32,8 @@ export function loadRules(root = new URL('../src/', import.meta.url)) {
         const prop = d.slice(0, i).trim().toLowerCase(); let value = d.slice(i + 1).trim(); const important = /!important\s*$/.test(value);
         if (important) value = value.replace(/\s*!important\s*$/, '');
         decls.set(prop, { value, important });
+        // (a `background` shorthand also sets the colour: a clearing `background-color` lost to a stronger `background: var(--surface)` unseen, 20 Dec black box)
+        if (prop === 'background') decls.set('background-color', { value: colourOf(value), important });
       }
       for (const sel of splitTop(layoutsOf(m[1].trim()).sel, ',')) rules.push({ selector: sel, decls, order: order++, layer, file: f.pathname.split('/src/')[1] });
     }

@@ -1,5 +1,5 @@
-// Next during a time-lapse (2D V-SLIDE-10): the first Next runs the days that are left in 600 ms, the second moves on; the counter never jumps; the camera's slow push has 2D's curve and
-// is planned only where 2D plans it (lapse.cam, not a visual or catheter slide, on the anatomy).
+// Next during a time-lapse (original V-SLIDE-10): the first Next runs the days that are left in 600 ms, the second moves on; the counter never jumps; the camera's slow push has the original curve and
+// is planned only where original plans it (lapse.cam, not a visual or catheter slide, on the anatomy).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { daysAt, driftEase, lapseNext, setLapseSkip, skipPace, skipSpeed, SKIP_MS } from '../src/ui/deck/lapse-next.ts';
@@ -37,14 +37,14 @@ test('the counter carries on from the day it was at and reaches the end in 600 m
   for (let t = 0; t <= SKIP_MS; t += 10) { const v = daysAt(p, now + t); assert.ok(v >= last); last = v; }
 });
 
-test('the engine clock runs the days left in 600 ms, at least one day a second (2D lapseLeft / 0.6)', () => {
+test('the engine clock runs the days left in 600 ms, at least one day a second (original lapseLeft / 0.6)', () => {
   assert.equal(skipSpeed(60), 100);
   assert.ok(Math.abs(skipSpeed(7.5) - 12.5) < 1e-9);
   assert.equal(skipSpeed(0.3), 1);
   assert.equal(skipSpeed(0), 1);
 });
 
-test('the push curve is 2D\'s driftEase: even in the middle, easing at both ends, from 0 to 1', () => {
+test('the push curve is the original\'s driftEase: even in the middle, easing at both ends, from 0 to 1', () => {
   assert.equal(driftEase(0), 0);
   assert.equal(driftEase(1), 1);
   assert.equal(driftEase(-1), 0);
@@ -61,7 +61,7 @@ test('the push curve is 2D\'s driftEase: even in the middle, easing at both ends
 
 const slide = (o: Partial<CopiedSlide>): CopiedSlide => ({ id: 'x', days: 60, lapse: { seconds: 8, cam: 'varices' }, cam: 'fit', ...o }) as unknown as CopiedSlide;
 
-test('a push is planned from lapse.cam as 2D does', () => {
+test('a push is planned from lapse.cam as the original does', () => {
   const s = pushShotOf(slide({}));
   assert.ok(s, 'lapse.cam names a region the slide does not already frame');
   assert.deepEqual(s, (camPlan('varices') as { shot: unknown }).shot);
@@ -89,7 +89,7 @@ test('every lapse.cam in the copied decks is a push on the anatomy', async () =>
   assert.ok(n >= 1, 'the varices deck has one');
 });
 
-test('the camera\'s slow push is one straight glide on 2D\'s curve for the days\' whole length, and Next brings it to rest (never a zigzag)', async () => {
+test('the camera\'s slow push is one straight glide on the original\'s curve for the days\' whole length, and Next brings it to rest (never a zigzag)', async () => {
   const { CameraRig } = await import('../src/scene/camera/rig.ts');
   const { camPlan } = await import('../src/decks/hp/cams.ts');
   const shotOf = (c: string) => (camPlan(c) as { shot: import('../src/scene/camera/shots.ts').Shot }).shot;

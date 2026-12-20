@@ -18,7 +18,7 @@ self.onmessage = (e: MessageEvent<Ask>): void => {
       // (one canvas for the batch: every picture of a run is the same size)
       if (!canvas || canvas.width !== bitmap.width || canvas.height !== bitmap.height) canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
       const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('no 2D context in the worker');
+      if (!ctx) throw new Error('no canvas context in the worker');
       // ('copy': the whole canvas takes the picture, nothing of the one before is left under it)
       ctx.globalCompositeOperation = 'copy';
       ctx.drawImage(bitmap, 0, 0);

@@ -82,7 +82,7 @@ function inHalf(b: Box, side: 'twin' | 'main'): Box {
 
 const NODE_AT = new Map<string, number>((NODES as unknown as { id: string }[] | [string][]).map((n, i) => [Array.isArray(n) ? n[0] : (n as { id: string }).id, i]));
 
-/** The stations either side of a narrowed vessel (2D `flagged`: the findings name them). */
+/** The stations either side of a narrowed vessel (original `flagged`: the findings name them). */
 function stenosedNodes(): string[] {
   const sten = (shownParams() as { stenosis?: Record<string, number> } | null)?.stenosis;
   const out: string[] = [];
@@ -206,7 +206,7 @@ export function LabelLayer() {
       },
       hidden: () => cel.circuit.t > 0 || cel.circuit.toCircuit || cel.diving || figurePending(),   // (the station names and their values stand only where the body is settled: not over a dive, going in or coming back; the small views have their own captions)
       anatomy: () => cel.view === 'body' && cel.circuit.t === 0 && !cel.circuit.toCircuit && !cel.diving,   // (the readout callouts: only where the body stands settled, never over a dive, going in or coming back)
-      // the varices and the fundal varices: 2D's hasVarices (a label only where the patient has them; the one whose card is open stays)
+      // the varices and the fundal varices: the original's hasVarices (a label only where the patient has them; the one whose card is open stays)
       present: (id) => {
         const sel = useSelection.getState().sel, m = (latest.frame as unknown as { metrics?: { varix?: { present?: boolean }; gastricVarix?: { present?: boolean; d?: number } } } | null)?.metrics;
         if (sel?.type === 'organ' && sel.id === (id === 'VAR' ? 'varices' : 'gastric')) return true;
@@ -340,7 +340,7 @@ export function LabelLayer() {
     // (a twin coming or going moves both halves' bounds: both place again)
     const offSplit = useSplitUi.subscribe((s, p) => { if (s.on !== p.on || s.cx !== p.cx) { ctl.markDirty(); twinCtl.markDirty(); clock.invalidate('labels-split'); } });
     const offPick = usePick.subscribe(pushState);
-    // the 2D type at this screen (sizes follow the short side) and the look's own ink, halo and ring: written on the layer, never in a frame
+    // the original type at this screen (sizes follow the short side) and the look's own ink, halo and ring: written on the layer, never in a frame
     const putVars = (v: Record<string, string>) => { for (const [k, val] of Object.entries(v)) root.style.setProperty(k, val); };
     const applyType = () => { const { vp } = ui.getState(); putVars(typeVars(vp)); putVars(lookVars(lookRef.current, vp)); putVars(cathVars(vp)); putVars(cathLook(lookRef.current)); ctl.invalidateForms(); clock.invalidate('labels-type'); };
     applyType();
@@ -505,7 +505,7 @@ function paint(r: Rec, d: Draw, ctl: LabelController): void {
         if (d.note) el.setAttribute('data-note', ''); else el.removeAttribute('data-note');
       }
     }
-    // a stent point's number colour (the velocity lens's against the stent's own normal), the point the Doppler samples (its name in bold) and the colour the slide's words give this station (2D .lb.term).
+    // a stent point's number colour (the velocity lens's against the stent's own normal), the Doppler's point (its name in bold) and the colour the slide's words give this station (.lb.term).
     // Each is part of the label's look, which is in LabelFader's key: a change of it crosses over like new words (this picture is written while it stands at zero, the old one keeps the old look in its ghost),
     // so it is written here plainly. The station's ring is not crossed by the fader (it has no ghost): it restyles.
     const tint = d.tint ?? '', tone = d.tone ? toneCss(d.tone) : '', gate = !!d.gate;
@@ -539,7 +539,7 @@ function paint(r: Rec, d: Draw, ctl: LabelController): void {
   }
 }
 
-/** A stent's own label written as lines (stent-labels.ts encodeGeo): each line a row of runs at the 2D sizes of this screen, its baseline where the 2D app writes it. Written when its words change, while it is invisible. */
+/** A stent's own label written as lines (stent-labels.ts encodeGeo): each line a row of runs at this screen's sizes. Written when its words change, while it is invisible. */
 function writeGeo(r: Rec, word: string): void {
   if (!r.geo || r.geoWord === word) return;
   r.geoWord = word;
@@ -548,7 +548,7 @@ function writeGeo(r: Rec, word: string): void {
   for (const line of decodeGeo(word)) {
     const row = document.createElement('div');
     row.className = 'lb-gl';
-    const h = geoLineSize(line, vp, (t, size) => t.length * size * 0.56).h;   // (only the height is used: the line's tallest run at the 2D line height)
+    const h = geoLineSize(line, vp, (t, size) => t.length * size * 0.56).h;   // (only the height is used: the line's tallest run at the original line height)
     row.style.height = `${px(h)}px`; row.style.setProperty('--b', `${px(baselineAt(h, 0))}px`);
     line.forEach((run, i) => {
       const sp = document.createElement('span');
@@ -562,7 +562,7 @@ function writeGeo(r: Rec, word: string): void {
   }
 }
 
-/** The key's pill: the lens named, then its scale or its named swatches (the 2D app's presenter.js keyNodes). */
+/** The key's pill: the lens named, then its scale or its named swatches (the original presenter.js keyNodes). */
 type KeyM = NonNullable<ReturnType<typeof keyModel>>;
 const KEY_BLEND_MS = D_SMALL;
 /** The keys on show: the one the slide has, and each one it replaces while it fades out (key-items.ts). */

@@ -1,5 +1,5 @@
 // Mohammad 20 Nov: "why are the intestines overlapping SHINE brighter? ... it's ok everywhere else except the intestines".
-// Root cause: 2D draws the gut (colon, small bowel) as ONE see-through group (stage.js `organ-gut`, --gut-a on the group), so the colon covers the loops under it and the pair is as see-through as either alone;
+// Root cause: the gut (colon, small bowel) is ONE see-through group (stage.js `organ-gut`, --gut-a on it), so the colon covers the loops under it and the pair is as see-through as either alone;
 // the 3D organs are separate blended meshes, so the colon's alpha stacked on the bowel's wherever they cross. Each gut fill now marks the pixels it drew (stencil bit 2) and the next leaves them alone.
 import { STENCIL } from '../src/scene/compositor.ts';
 import test from 'node:test';

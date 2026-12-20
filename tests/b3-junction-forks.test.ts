@@ -23,7 +23,7 @@ test('the junctions the figure has are the coronary vein, the splenic vein, the 
   for (const id of ['LGV_CONF', 'SV_CONF', 'PVH_L', 'V_IMV', 'EPI_SVC', 'A_HL']) assert.ok(ids.has(id), `${id} is a junction branch`);
 });
 
-test('a branch and the trunk pieces it ends on are fork mates of each other, so the outline of the whole is the outline of the union (with Smooth vessel joins on; off, the 2D rule\'s own)', () => {
+test('a branch and the trunk pieces it ends on are fork mates of each other, so the outline of the whole is the outline of the union (with Smooth vessel joins on; off, the old rule\'s own)', () => {
   withJoins(() => {
     for (const { id, hosts } of junctionEnds()) {
       assert.deepEqual(nbrMatesOf(id).filter((m) => hosts.includes(m)).sort(), [...hosts].sort(), `${id} sees its trunk`);

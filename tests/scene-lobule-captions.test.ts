@@ -1,4 +1,4 @@
-// The lobule's words are 2D's (lobule-zoom-labels.js): three zone names with the Zones layer, the stations with their readings, the lymph only with its layer, each tract name on the side its vessel faces.
+// The lobule's words (lobule-zoom-labels.js): three zone names with the Zones layer, the stations with their readings, the lymph only with its layer, each tract name on the side its vessel faces.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
@@ -6,11 +6,11 @@ import { APOTHEM, ZONE_Q, ZONE_WORDS, buildLobuleCaptions, labelledTriad, readin
 import { solve } from '../src/scene/labels/solver.ts';
 
 const net = buildLobule();
-// the plate as the camera shows it: 600 px across, y down as 2D's
+// the plate as the camera shows it: 600 px across, y down as the original's
 const proj = (x: number, y: number): [number, number] => [400 + x * 300, 300 + y * 300];
 const ctx = (layers = { zones: true, lymph: false }, hide = false) => ({ proj, vp: { w: 800, h: 600 }, measure: (t: string) => t.length * 6, net, layers, hide });
 
-test('zone names: 2D\'s words, on the radius to the bottom edge at 0.83, 0.51 and 0.20 of the apothem, only with the Zones layer', () => {
+test('zone names: original\'s words, on the radius to the bottom edge at 0.83, 0.51 and 0.20 of the apothem, only with the Zones layer', () => {
   assert.deepEqual(ZONE_WORDS, [['Zone 1', 'periportal'], ['Zone 2', 'midzonal'], ['Zone 3', 'centrilobular']]);
   assert.deepEqual([...ZONE_Q], [0.83, 0.51, 0.2]);
   const on = buildLobuleCaptions(ctx());

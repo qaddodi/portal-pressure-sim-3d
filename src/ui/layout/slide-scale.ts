@@ -1,4 +1,4 @@
-// The slide cards' scale on this screen, in one place: the card layer's root classes and type variables (DeckUi.tsx, the 2D app's `pz` root) and every card's one width (plan.ts widthOf).
+// The slide cards' scale on this screen, in one place: the card layer's root classes and type variables (DeckUi.tsx, the original `pz` root) and every card's one width (plan.ts widthOf).
 import type { CSSProperties } from 'react';
 import { chartH } from './card-size.ts';
 import { typeFor, type Viewport } from './device.ts';
@@ -11,7 +11,7 @@ export function slideClasses(w: number, h: number): string {
   return ['pz', stacked && 'stack', layout === 'tab' && 'tab', layout === 'short' && 'short', bandK(w, h) > 0 && bandK(w, h) < 1 && 'band', !stacked && 'pz-card pz-wide'].filter(Boolean).join(' ');
 }
 
-/** The type and box variables the slide cards read (the 2D app's --fs-*, --pz-chart-px, card padding --pad-x/y and radius --r). */
+/** The type and box variables the slide cards read (the original --fs-*, --pz-chart-px, card padding --pad-x/y and radius --r). */
 export function slideVars(w: number, h: number): CSSProperties {
   const t = typeFor(w, h), pad = cardPad(w, h), layout = layoutOf(w, h);
   return {

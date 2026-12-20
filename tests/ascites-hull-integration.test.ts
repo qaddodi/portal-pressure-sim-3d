@@ -101,7 +101,7 @@ test('round when turned: the projected outline turns <= 15 degrees between rows 
     const q = new Vector3(...p).project(cam); return [(q.x * 0.5 + 0.5) * W, (0.5 - q.y * 0.5) * H];
   };
   const NT = 20, NS = 96, SHEET = (NS + 1) * NT;
-  // the floor's bands: 3 under 2D's shallow floor; the placed anatomy's floor is a round basin 160 units deep (ascites-cavity.ts), its corner is the cavity's own curve (docs/approved/ascites-surface.md, the round belly) and covers six
+  // the floor's bands: 3 under the shallow floor; the placed floor is a round basin 160 deep (ascites-cavity.ts), its corner the cavity's curve (docs/approved/ascites-surface.md) and covers six
   const FLOOR_BANDS = 6;
   // (the last three bands, the floor, are left out: there the outline runs near-horizontal, so extreme-x per band is ill-conditioned, and its turn is the cavity's own floor curve, not the hull's)
   // the silhouette: for each band of image rows, the extreme projected x of the whole hull (both sheets), right side then left; sampled every BAND px

@@ -1,4 +1,4 @@
-// A word's width as Inter sets it, in CSS px, from the advance widths copied from the 2D app (no canvas, no page): the layout of a chart's words is
+// A word's width as Inter sets it, in CSS px, from the advance widths copied from the original (no canvas, no page): the layout of a chart's words is
 // decided from these, in the browser and in a test alike. Tabular figures share one advance, so a number is as wide as its digits say.
 import { ADVANCE } from './metrics.generated.ts';
 

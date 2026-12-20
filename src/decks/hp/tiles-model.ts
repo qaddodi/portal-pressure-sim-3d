@@ -6,9 +6,9 @@ import { valueText, type Fp } from './numbers.ts';
 import { readingGone } from '../../engine/hv-flag.ts';
 import { DERIVED_TILE, withResponse, withRespKey, respNote } from './derived-tiles.ts';
 
-export interface TileSpec { deck: string; slide: string; keys: string[]; key: string[]; /** a slide id, the slide before (true), or none */ delta: string | boolean | null; /** the readings left once the slide's chart shows its own (2D card-tiles.js ownKeys), for a laptop or tablet and for a phone */ own?: { wide: string[]; phone: string[] }; /** the response tile's baseline (2D `hvpgResp`): a slide id, or true for the slide before */ resp?: string | true }
+export interface TileSpec { deck: string; slide: string; keys: string[]; key: string[]; delta: string | boolean | null; own?: { wide: string[]; phone: string[] }; resp?: string | true }
 
-/** The keys the card prints on this screen: the slide's tiles less those its chart or instrument already shows (2D ownKeys). */
+/** The keys the card prints on this screen: the slide's tiles less those its chart or instrument already shows (the original ownKeys). */
 export const keysFor = (spec: TileSpec, onPhone: boolean): string[] => (spec.own ? (onPhone ? spec.own.phone : spec.own.wide) : spec.keys);
 
 interface TileRow { key: string; name: string; sub: string; text: string; key_: boolean; delta: { text: string; good: boolean | null } | null }

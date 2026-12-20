@@ -1,4 +1,4 @@
-// EUS-PPG on the Endoscopy tab (2D eus-ppg.js): the endoscopic ultrasound-guided portal pressure gradient, played step by step on the anatomy as the HVPG is (the figure's own procedure, proc-anim.js
+// EUS-PPG on the Endoscopy tab (eus-ppg.js): the endoscopic ultrasound-guided portal pressure gradient, played step by step on the anatomy as the HVPG is (the figure's own procedure, proc-anim.js
 // MEASURES.eus: the echoendoscope, its ultrasound sector and the 25-gauge needle, scene/procedures). Two parts: the "Measure EUS-PPG" text button beside Band in the pane's action row
 // (EusButton; docs/approved/instrument-layout.md, 3 Dec 2026: it left its own row for a text button beside Band) and the panel over the scope's screen: the one pressure monitor on the
 // needle's clock, the two readings and their difference as the needle takes them, the numbered steps and the step's words.

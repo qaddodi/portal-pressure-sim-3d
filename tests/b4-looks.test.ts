@@ -22,7 +22,7 @@ import { presetState } from './b4-presets.ts';
 
 const shared = (s: CelScene) => (s as unknown as { shared: CelShared }).shared;
 
-test('the kidney has its own plum in every look (2D --organ-kidney), not the spleen\'s', () => {
+test('the kidney has its own plum in every look (original --organ-kidney), not the spleen\'s', () => {
   assert.equal(ORGAN_STYLE['kidney-l']!.tone, 'kidney');
   assert.equal(LOOKS.light.kidney, '#A27F99'); assert.equal(LOOKS.soft.kidney, '#94718A');   // (Blush, docs/approved/palette-blush.md) assert.equal(LOOKS.dark.kidney, '#A07E8E');
   for (const id of LOOK_IDS) assert.notEqual(PALETTES[id].tones.kidney, PALETTES[id].tones.spleen, id);
@@ -114,7 +114,7 @@ test('the pool level: a fuller pool stands higher, the jet lands inside the box,
 });
 
 
-test('a stenosis pinches the vessel at its middle in the 2D waist, and a vessel with none is untouched', () => {
+test('a stenosis pinches the vessel at its middle in the original waist, and a vessel with none is untouched', () => {
   const sig = waistSigma(8, 200);
   assert.equal(waistNarrow(0.6, 0.5, sig), 0.6);
   assert.ok(waistNarrow(0.6, 0.5 + 3 * sig, sig) < 0.001, 'smooth back to the full lumen');
@@ -143,7 +143,7 @@ test('the navel\'s ring comes with the paraumbilical vein, in steps, and the fla
   l.setFade(0); assert.equal(l.state().flank, false, 'it goes with the body');
   const pts = flankPoints(0);
   {
-    // (restated for the placed anatomy, the only one now: the wall is the placed cavity round the placed gut (ascites-pool.ts placedCavity, pinned by tests/ascites-cavity.test.ts), not 2D's outline
+    // (restated for the placed anatomy, the only one now: the wall is the placed cavity round the placed gut (ascites-pool.ts placedCavity; tests/ascites-cavity.test.ts), not the old outline
     // from (336, 470) to (1088, 470); the flank is still that wall without its two top corners, its two ends level, one each side of the belly's axis)
     const poly = polyOf(0);
     assert.deepEqual(pts[0], poly[1]); assert.deepEqual(pts[pts.length - 1], poly[poly.length - 2]);

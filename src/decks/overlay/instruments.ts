@@ -1,5 +1,5 @@
 // A slide whose data card was tiles alone gets an instrument the app already draws (owner, 27 Nov, after reports/instrument-card-opportunities.md: "fix the stuff that needs fixing").
-// The copy stays the 2D deck character for character; this is laid on when a deck loads (decks/overlay.ts withOverlay), after the ladder rule (overlay/ladder.ts), by "deck/slide".
+// The copy stays the deck character for character; this is laid on when a deck loads (decks/overlay.ts withOverlay), after the ladder rule (overlay/ladder.ts), by "deck/slide".
 //
 // Each entry reuses, option for option, the `tool` another slide already gives the same claim (named in its comment), so nothing new is drawn: the card is one every other slide
 // with that kind already fits on a phone, a tablet and a Mac. A tile for a reading the instrument prints itself is dropped (the ladder prints every station and its brackets, as

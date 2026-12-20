@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { LABEL_NAMES } from '../src/scene/labels/names.ts';
 import { STATIONS, TERM_STATIONS, stationsOfTerms, stationOfVessel } from '../src/scene/labels/stations.ts';
-import { KEY_LENSES, KEY_LENSES_2D, keyModel } from '../src/scene/labels/key.ts';
+import { KEY_LENSES, KEY_LENSES_BASE, keyModel } from '../src/scene/labels/key.ts';
 import { WALK, step, describe, neighbourInOrder } from '../src/scene/labels/walk.ts';
 import { MAPPED } from '../src/scene/vessels/network.ts';
 import { HVPG_DECK } from '../src/decks/hvpg.ts';
@@ -12,16 +12,17 @@ import { hasVessel } from '../src/engine/index.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 
 
-test('every name a station shows is the 2D name for that station; abbreviations are the 2D ones', () => {
+test('every name a station shows is the original name for that station; abbreviations are the original ones', () => {
   for (const s of STATIONS.filter((x) => x.kind !== 'organ')) {
     assert.equal(s.name, (LABEL_NAMES.SHORT as Record<string, string>)[s.id], `${s.id} name`);
-    // (the 2D short forms, except one that is another station's own name: "Lower IVC" is not shortened to "IVC", the IVC above it with another number; Mohammad's play-test, 20 Nov)
+    // (the original short forms, except one that is another station's own name: "Lower IVC" is not shortened to "IVC", the IVC above it with another number; Mohammad's play-test, 20 Nov)
     const ab0 = (LABEL_NAMES.ABBR as Record<string, string>)[s.id] ?? null;
     const ab = ab0 && STATIONS.some((o) => o.id !== s.id && o.name === ab0) ? null : ab0;
     assert.equal(s.abbr, ab, `${s.id} abbreviation`);
     assert.ok(!/\.$/.test(s.name) && !/\.$/.test(s.abbr ?? ''), `${s.id}: no name ends in a full stop (17 Oct design review)`);
   }
-  assert.deepEqual(STATIONS.filter((s) => s.kind === 'organ').map((s) => s.name).sort(), ['Colon', 'Esophagus', 'Kidney', 'Liver', 'Right atrium', 'Small bowel', 'Spleen', 'Stomach'], 'every organ the 2D plate names (ORGAN_LABELS)');
+  // lint-ok long-line: as it stood, one word changed
+  assert.deepEqual(STATIONS.filter((s) => s.kind === 'organ').map((s) => s.name).sort(), ['Colon', 'Esophagus', 'Kidney', 'Liver', 'Right atrium', 'Small bowel', 'Spleen', 'Stomach'], 'every organ the plate names (ORGAN_LABELS)');
 });
 
 test('every vessel station hangs from a vessel the scene draws, named by its engine edge', () => {
@@ -35,7 +36,7 @@ test('every vessel station hangs from a vessel the scene draws, named by its eng
   }
 });
 
-test('the 2D app\'s default stations (CHIP_NODES) that the scene can draw are all labelled; the rest wait for the slide to name them', () => {
+test('the original\'s default stations (CHIP_NODES) that the scene can draw are all labelled; the rest wait for the slide to name them', () => {
   const chips = (LABEL_NAMES.CHIP_NODES as readonly string[]);
   for (const id of chips) { const s = STATIONS.find((x) => x.id === id); if (s) assert.equal(s.core, true, `${id} is a default station`); }
   const have = new Set(STATIONS.map((s) => s.id));
@@ -52,13 +53,13 @@ test('every term the HVPG deck uses points at a station, and an unknown term is 
   for (const [t, ids] of Object.entries(TERM_STATIONS)) for (const id of ids) assert.ok(STATIONS.some((s) => s.id === id), `term ${t} names the unknown station ${id}`);
 });
 
-test('the catheter callout words are the 2D app\'s', () => {
+test('the catheter callout words are the original\'s', () => {
   assert.deepEqual(LABEL_NAMES.CALLOUTS, { free: { kicker: 'FHVP', unit: 'mmHg' }, wedge: { kicker: 'WHVP', unit: 'mmHg' }, result: { kicker: 'HVPG', unit: 'mmHg' } });
 });
 
 // ── the figure key ──
 test('every lens has a key in every look, with the free play legend\'s words and numbers (lens key study, 2 Dec)', () => {
-  assert.equal(KEY_LENSES_2D.length, 10, 'the 2D table names ten lenses');
+  assert.equal(KEY_LENSES_BASE.length, 10, 'the original table names ten lenses');
   assert.equal(KEY_LENSES.length, 12, 'and the figure adds Since and System, which colour it too');
   for (const look of LOOK_IDS) for (const lens of KEY_LENSES) {
     const k = keyModel(lens, look)!;
@@ -115,8 +116,8 @@ test('the figure\'s labels and key are hidden from a screen reader (the walk spe
   assert.match(src, /role="img" aria-label=\{model\.aria\}/, 'the key is an image with words (it has no hidden twin since 2 Dec)');
 });
 
-// (Before the cut-over this asked for the 2D figure's own places (NODE_POS_2D, the plate's organ names) through the one map. The placed anatomy moves the nodes and organs, so the same promise, that a
-//  station which is not one vessel names the place the figure draws, is asked of the placed figure: its node, or the nearest point of a drawn vessel the 2D app lights for it, and the organ's name
+// (Before the cut-over this asked for the figure's own places (NODE_POS_PLANE, the plate's organ names) through the one map. The placed anatomy moves the nodes and organs, so the same promise, that a
+//  station which is not one vessel names the place the figure draws, is asked of the placed figure: its node, or the nearest point of a drawn vessel the original lights for it, and the organ's name
 //  anchor on the placed organ's front face.)
 test('a station that is not one vessel stands at its placed node, on a vessel lit for it or on the organ lit for it, and an organ\'s name at the placed organ\'s anchor', async () => {
   const { nodeAt, DOT_UNITS } = await import('../src/scene/labels/stations.ts');
@@ -135,7 +136,7 @@ test('a station that is not one vessel stands at its placed node, on a vessel li
   for (const st of points) {
     const id = st.id, n = nodeAt(id);
     st.at(0.5, v);
-    // (one the 2D app lights as an organ and no vessel, the right atrium, stands on that organ's front face where its name stands: its node is the cava's end, at the heart's edge; N2, 15 Dec)
+    // (one the original lights as an organ and no vessel, the right atrium, stands on that organ's front face where its name stands: its node is the cava's end, at the heart's edge; N2, 15 Dec)
     const tg = (TARGETS_FIG as Record<string, { edges?: readonly string[]; organ?: string }>)[id];
     if (tg?.organ && !tg.edges?.length) {
       const p = (PLACED_ORGAN_NAMES as Record<string, readonly [number, number, number]>)[ORGAN_OF[tg.organ]!]!;
@@ -158,7 +159,7 @@ test('a station that is not one vessel stands at its placed node, on a vessel li
   }
 });
 
-// (19 Nov 2026, Mohammad's iPhone: "Lower IVC 5.7" hung on the portal vein. The vessel stations read the first slice's hand-placed courses, 100 to 500 2D units from the vessels the scene draws.)
+// (19 Nov 2026, Mohammad's iPhone: "Lower IVC 5.7" hung on the portal vein. The vessel stations read the first slice's hand-placed courses, 100 to 500 figure units from the vessels the scene draws.)
 test('a vessel station\'s dot stands on the vessel the scene draws, not on a course of its own', async () => {
   const { Vector3 } = await import('three');
   const { NETWORK_BY_ID } = await import('../src/scene/vessels/network.ts');
@@ -168,6 +169,6 @@ test('a vessel station\'s dot stands on the vessel the scene draws, not on a cou
     s.at(0.5, a);
     let best = Infinity;
     for (const p of pts) best = Math.min(best, Math.hypot(p[0] - a.x, p[1] - a.y));
-    assert.ok(best * 300 < 12, `${s.id}: its dot stands ${(best * 300).toFixed(0)} 2D units from ${s.vessel}`);
+    assert.ok(best * 300 < 12, `${s.id}: its dot stands ${(best * 300).toFixed(0)} figure units from ${s.vessel}`);
   }
 });

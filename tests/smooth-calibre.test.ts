@@ -1,5 +1,5 @@
 // Smooth calibres (Mohammad, 20 Nov: "seamless and smooth calibres across the entirety of the app"; "the hepatic veins don't connect to the IVC"). Pinned: (1) every piece of a vein the engine cuts in pieces is drawn at one
-// calibre, whatever the exceptions (the superior cava's upper piece was 1.39 times its lower: 2D keys the 0.72 by the piece id); (2) no vessel's radius changes faster along its length than SLOPE_MAX (a step softened into a bulge is still a step);
+// calibre, regardless (the cava's upper piece was 1.39 times its lower: the 0.72 keyed by piece); (2) no radius changes faster along its length than SLOPE_MAX (a softened step is still a step);
 // (3) a vein that opens into the cava runs whole to its wall, takes the cava's colour AND opacity there, and is cut along the wall: it no longer dissolves to nothing before it, which left an oblique vein ending in a pale wedge short of the cava.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ import { CAVA_RECEDE, cavaEndSpan, opensIntoCava } from '../src/scene/vessels/fa
 import { CelScene } from '../src/scene/scene.ts';
 import { budgets } from './budgets.ts';
 
-/** The steepest a drawn vessel's radius may change along its own length (radius per unit run): about 14 degrees. 2D's SVC step made 0.40. */
+/** The steepest a drawn vessel's radius may change along its own length (radius per unit run): about 14 degrees. the original's SVC step made 0.40. */
 const SLOPE_MAX = budgets(import.meta.url).SLOPE_MAX;
 
 test('the pieces of a split vein share one calibre', () => {

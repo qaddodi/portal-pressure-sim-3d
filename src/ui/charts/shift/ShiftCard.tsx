@@ -25,7 +25,7 @@ export interface ShiftCardProps {
   waitDays?: boolean;
   /** a time-lapse playing: its trail and k (0 to 1), how far its days have played; the heads glide after k */
   lapse?: { trail: Trail; k: number } | null;
-  /** the box's height, px (default 220, as the 2D fallback) */
+  /** the box's height, px (default 220, as the original fallback) */
   height?: number;
 }
 

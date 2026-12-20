@@ -50,12 +50,12 @@ export function next(stops: Stop[], p: Pos): Pos {
   return p.stop + 1 < stops.length ? { stop: p.stop + 1, beat: 0 } : p;
 }
 
-/** A slide that opens on a card of its own before its words: a case (2D `vignette`), a question (`question`, `caseQ`) or an `interact` (`caseOf`). One navigation rule for all of them (owner, 2 Dec):
+/** A slide that opens on a card of its own before its words: a case (`vignette`), a question (`question`, `caseQ`) or an `interact` (`caseOf`). One navigation rule for all of them (owner, 2 Dec):
  *  the card is met going forward, by Next or by a jump forward, and never on the way back, by Back or a jump back, which land on the slide itself. A question's card used to be met on Back and
  *  skipped on a jump, a case's the other way round; and the figure holds the answer back only while the card is up (decks/hp/answer-hold.ts), so Back onto it would have taken the answer away. */
 const hasCase = (s: Stop | undefined): boolean => s?.kind === 'slide' && !!caseOf(s.slide);
 
-/** Back. The case card shows only going forward (2D presenter.js `to > lastAt`): Back from the slide it opens goes on to the slide before, never onto the card again. */
+/** Back. The case card shows only going forward (the original presenter.js `to > lastAt`): Back from the slide it opens goes on to the slide before, never onto the card again. */
 export function back(stops: Stop[], p: Pos): Pos {
   if (p.beat > 0 && !(p.beat === 1 && hasCase(stops[p.stop]))) return { stop: p.stop, beat: p.beat - 1 };
   if (p.stop === 0) return p;
@@ -64,11 +64,11 @@ export function back(stops: Stop[], p: Pos): Pos {
 
 /** Jump to the start of a stop (the progress dots). */
 /** Lands on a stop from outside the walk (the outline, a link, opening the deck at a slide). A slide that opens on a card (a case, a question, an `interact`) is met at the card only by a jump
- *  forward (`o.case`); a start, a resume, a link and a jump back land on the slide itself, as 2D's start (`noCase`) and `to > lastAt` do. */
+ *  forward (`o.case`); a start, a resume, a link and a jump back land on the slide itself, as the original's start (`noCase`) and `to > lastAt` do. */
 export const goto = (stops: Stop[], stop: number, o: { case?: boolean } = {}): Pos => {
   const at = Math.max(0, Math.min(stops.length - 1, stop | 0)), s = stops[at];
   if (s?.kind === 'slide' && hasCase(s) && s.beats > 1) return { stop: at, beat: o.case ? 0 : 1 };
-  // (a slide with beats is opened on its last view, so it stands with its whole point made: 2D slide-beats.js)
+  // (a slide with beats is opened on its last view, so it stands with its whole point made: the original slide-beats.js)
   const ends = s?.kind === 'slide' && !caseOf(s.slide) && (s.slide.beats?.length ?? 0) > 0;
   return { stop: at, beat: s?.kind === 'slide' && s.beats > 1 && ends ? s.beats - 1 : 0 };
 };
@@ -99,15 +99,15 @@ export function viewAt(stops: Stop[], p: Pos, lastShot: ShotName | Shot = lastSl
   if (s.kind === 'title') return { words: 'title', data: null, slide: null, shot: titleShot(), scene: null, cath: null, number, of };
   if (s.kind === 'check') return { words: 'check', data: null, slide: null, shot: lastScene ? lastScene.shot : lastShot, scene: lastScene, cath: null, number, of };
   const caseBeat = !!caseOf(s.slide) && p.beat === 0;
-  // the figure's views after the slide's own (2D `beats`): one per Next, the words and the data staying; a beat past the case beat is the slide itself (0) or one of its beats
+  // the figure's views after the slide's own (the original `beats`): one per Next, the words and the data staying; a beat past the case beat is the slide itself (0) or one of its beats
   const view = Math.max(0, p.beat - (caseOf(s.slide) ? 1 : 0)), beat = view > 0 ? s.slide.beats?.[view - 1] : undefined;
   if (beat) return { words: 'teach', data: dataOf(s.slide), slide: s.slide, shot: beat.shot, scene: beat, cath: s.slide.cath ?? null, number, of };
-  // a slide whose card is a summary table or a chart is 2D's one centred panel (title, line, then the table or chart in it): no words card and no data card beside it
+  // a slide whose card is a summary table or a chart is the original's one centred panel (title, line, then the table or chart in it): no words card and no data card beside it
   const panel = !caseBeat && dataOf(s.slide) === 'table';
   return {
     words: caseBeat ? 'case' : panel ? 'visual' : 'teach',
     data: caseBeat || panel ? null : dataOf(s.slide),
-    // (2D: behind a case card the camera backs out to the whole patient; the slide's own framing comes when the card is lifted)
+    // (the original: behind a case card the camera backs out to the whole patient; the slide's own framing comes when the card is lifted)
     // (the slide's own framing; on a case beat the camera stands back on the whole figure instead, the one rule of what it is asked for: camera-ask.ts, owner 25 Nov)
     slide: s.slide, shot: s.slide.scene ? s.slide.scene.shot : s.slide.shot ?? titleShot(),
     scene: s.slide.scene ?? null, cath: s.slide.cath ?? null, number, of,

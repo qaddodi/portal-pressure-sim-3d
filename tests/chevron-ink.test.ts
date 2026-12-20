@@ -23,7 +23,7 @@ function greyAt(L: number, dark = false): [number, number, number] {
   return [lo, lo, lo];
 }
 
-test('the table: 2D\'s step is the middle, the latch is a clear dead zone either side of it, and the fallback band is narrower than 2D\'s old blur', () => {
+test('the table: the original\'s step is the middle, the latch is a clear dead zone either side of it, and the fallback band is narrower than the original\'s old blur', () => {
   assert.equal(CHEV_INK.AT, 0.26);
   assert.ok(CHEV_INK.HYST >= 0.03 && CHEV_INK.AT - CHEV_INK.HYST > 0.15 && CHEV_INK.AT + CHEV_INK.HYST < 0.4);
   assert.ok(CHEV_INK.BAND <= CHEV_INK.HYST / 2, 'the eased step is inside the dead zone');
@@ -55,7 +55,7 @@ test('a vessel is seen once: its first decision is immediate (nothing is changin
   const ci = new ChevronInk(), k = 7;
   ci.decide(flat(k, greyAt(0.15)), 'light');   // dark tube: cream heads, at once
   assert.equal(ci.creamOf(k), true); assert.equal(ci.valueOf(k), 1); assert.equal(ci.moving, false);
-  assert.equal(ci.decide(flat(k, greyAt(CHEV_INK.AT + 0.01)), 'light'), false, 'over 2D\'s step but inside the dead zone: still cream');
+  assert.equal(ci.decide(flat(k, greyAt(CHEV_INK.AT + 0.01)), 'light'), false, 'over the original\'s step but inside the dead zone: still cream');
   assert.equal(ci.creamOf(k), true); assert.equal(ci.moving, false);
   assert.equal(ci.decide(flat(k, greyAt(CHEV_INK.AT + CHEV_INK.HYST + 0.02)), 'light'), true, 'past the dead zone: dark ink');
   assert.equal(ci.creamOf(k), false);

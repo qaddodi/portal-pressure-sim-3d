@@ -1,5 +1,5 @@
-// The line the 2D figure draws on the body for the disease, not on an organ: the flank (the abdominal wall's outline, drawn only once ascites bulges it: stage-transitions.js
-// drawAscites, `.flank`). It lies behind the organs. 2D also draws the navel's ring while the paraumbilical vein is open (caput medusae, stage-diaphragm.js caputK, in quarters); the 3D figure does not (Mohammad, 22 Nov: the tan ring beside the
+// The line the figure draws on the body for the disease, not on an organ: the flank (the abdominal wall's outline, drawn only once ascites bulges it: stage-transitions.js
+// drawAscites, `.flank`). It lies behind the organs. The original draws the navel's ring while the paraumbilical vein opens (caputK); the 3D figure does not (Mohammad, 22 Nov: the tan ring beside the
 // caput's hub was an artefact), but the eased share is kept (`state().navel`).
 import { ORDER } from '../compositor.ts';
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial } from 'three';
@@ -10,7 +10,7 @@ import { bulgeStep, bellyZ } from './ascites.ts';
 import { polyOf } from './ascites-pool.ts';
 import { Eased, stepHeld } from './follow.ts';
 
-/** The flank's line (2D .flank: --organ-body-line, 1.4 wide, at .8) */
+/** The flank's line (.flank: --organ-body-line, 1.4 wide, at .8) */
 export const FLANK_W = 1.4, FLANK_A = 0.8;
 /** The plate's line colour in each look (tokens.css --organ-body-line). */
 export const BODY_LINE: Record<LookId, string> = { light: '#CFC1AA', soft: '#B5A791', dark: '#3A3733', navy: '#2C3756', black: '#2A2A2E' };
@@ -18,10 +18,10 @@ export const BODY_LINE: Record<LookId, string> = { light: '#CFC1AA', soft: '#B5A
 export const FLANK_ORDER = ORDER.flank;
 const QUARTERS = [0, 0.25, 0.5, 0.75, 1];
 
-/** The flank line for a bulge step: the wall's outline without its two top corners, in 2D units. */
+/** The flank line for a bulge step: the wall's outline without its two top corners, in figure units. */
 export function flankPoints(step: number): [number, number][] { const p = polyOf(step); return p.slice(1, p.length - 1); }
 
-/** A flat ribbon of the given half width along a polyline (2D units in, scene units out), at depth z. */
+/** A flat ribbon of the given half width along a polyline (figure units in, scene units out), at depth z. */
 export function ribbon(pts: readonly (readonly [number, number])[], half: number, z: number): BufferGeometry {
   const pos: number[] = [], idx: number[] = [];
   for (let i = 0; i < pts.length; i++) {
@@ -45,7 +45,7 @@ export class Landmarks {
   private caputHeld: number | null = null;
   private caput = new Eased(0, 0.3, 0.004);
   private fade = 1;
-  /** the flank's shown share (0 or 1): it comes in with the first litres, as 2D (u >= 0.04 of 8.5 L) */
+  /** the flank's shown share (0 or 1): it comes in with the first litres, as the original (u >= 0.04 of 8.5 L) */
   private flankOn = false;
   constructor() {
     for (const m of [this.flank]) { m.frustumCulled = false; m.visible = false; this.group.add(m); }
@@ -55,7 +55,7 @@ export class Landmarks {
   applyLook(look: LookId): void {
     (this.flank.material as MeshBasicMaterial).color = rawColor(BODY_LINE[look]);
   }
-  /** The wall's outline follows the shown ascites volume (mL) in the 2D half-unit steps; it appears from 4% of 8.5 L. */
+  /** The wall's outline follows the shown ascites volume (mL) in the original half-unit steps; it appears from 4% of 8.5 L. */
   setAscites(ml: number): void {
     const on = ml / 8500 >= 0.04, step = on ? bulgeStep(ml) : -1;
     this.flankOn = on;

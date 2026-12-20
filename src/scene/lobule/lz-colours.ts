@@ -1,4 +1,4 @@
-// The 2D app's colour tokens, as the lobule's painter reads them (lobule-zoom.js tk, util.js cssRGB01), for one look: the per-look table the 2D
+// The the original's colour tokens, as the lobule's painter reads them (lobule-zoom.js tk, util.js cssRGB01), for one look: the per-look table the original
 // stylesheet is printed from (theme-tokens.js, copied) plus the lobule's colours that are the same in every look (lz-tokens.generated.js), var()
 // worked out here. Pure: no page and no styles read, so the painting is the same in node (the tests) as on a device, and a look change is one lookup.
 import '../../looks/looks.ts';   // (Blush's tissue tokens are laid over the generated table by looks.ts, before it is read)
@@ -13,7 +13,7 @@ export interface LookColours {
   readonly dark: boolean;
   /** A token's text with every var() worked out ('' when the look has no such token). */
   text(name: string): string;
-  /** The 2D tk: the token's colour as CSS text, or with alpha a as rgba(). */
+  /** The original tk: the token's colour as CSS text, or with alpha a as rgba(). */
   tk(name: string, a?: number | string): string;
   /** A token's colour as [r, g, b] in 0 … 1 (black when it is not a colour). */
   rgb01(name: string): RGB;

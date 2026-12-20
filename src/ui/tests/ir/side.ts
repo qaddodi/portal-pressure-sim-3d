@@ -1,4 +1,4 @@
-// What the HVPG pane says besides the tracing, as a pure function of the measurement's moment (2D hvpg-proc.js paintSide): the three readings with their words and bands, which of the four steps
+// What the HVPG pane says besides the tracing, as a pure function of the measurement's moment (original hvpg-proc.js paintSide): the three readings with their words and bands, which of the four steps
 // is done or on now, and the caption. A test reads it without a browser.
 import { T } from '../kit/hvpg-clock.js';
 import { fmt } from '../../charts/fmt.ts';

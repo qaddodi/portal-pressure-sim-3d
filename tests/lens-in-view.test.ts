@@ -50,7 +50,7 @@ test('every lens of the menu is offered in every view, the Sinusoid too, and its
 test('a lens with no meaning in a view falls back to Pressure there, and the key names what is drawn, never the lens asked for', () => {
   assert.equal(shownLens('lobule', 'system'), 'pressure', 'the lobule has no vein systems: it drew pressure under a System key');
   assert.equal(shownLens('sinusoid', 'system'), 'pressure', 'the sinusoid is where the two systems meet');
-  assert.equal(shownLens('sinusoid', 'neutral'), 'pressure', 'the 2D sinusoid has no uncoloured lumen');
+  assert.equal(shownLens('sinusoid', 'neutral'), 'pressure', 'the original sinusoid has no uncoloured lumen');
   assert.equal(shownLens('anatomic', 'system'), 'system');
   for (const v of LENS_VIEWS) for (const l of ALL) {
     const shown = shownLens(v, l);
@@ -61,7 +61,7 @@ test('a lens with no meaning in a view falls back to Pressure there, and the key
 
 test('the Sinusoid paints each lens from the sinusoid\'s own numbers, on the same ramps as the key', () => {
   const c = ctx(), out = rgb(), tok = LENS_TOKENS.light;
-  assert.ok(near(sinusoidLumen(c, 'pressure', out), samplerFor('light', 'pressure').at(14)), 'Pressure: P2, as the 2D sinusoid (not rounded)');
+  assert.ok(near(sinusoidLumen(c, 'pressure', out), samplerFor('light', 'pressure').at(14)), 'Pressure: P2, as the original sinusoid (not rounded)');
   assert.ok(near(sinusoidLumen(c, 'oxygen', out), samplerFor('light', 'oxygen').at(oxygenPos(0.78))), 'Oxygen: the sinusoid node\'s saturation');
   assert.ok(near(sinusoidLumen(c, 'flow', out), samplerFor('light', 'flow').at(flowPos(9 * MPS_TO_LPM))), 'Flow: the sinusoidal bed\'s flow');
   assert.ok(near(sinusoidLumen(c, 'drop', out), samplerFor('light', 'drop').at(8 / 12)), 'Pressure drop: across the sinusoids, P2 - P3');

@@ -23,7 +23,7 @@ const Chevron = ({ icon }: { icon: string }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_PATHS[icon]} /></svg>
 );
 
-/** The 2D app's pill: Back, where you are, Next (and the settings). Lower right of a wide screen; inside the foot of the words' card on a phone or an upright iPad.
+/** The original pill: Back, where you are, Next (and the settings). Lower right of a wide screen; inside the foot of the words' card on a phone or an upright iPad.
  */
 export function PresenterBar() {
   const stops = useUi((s) => s.stops);
@@ -67,7 +67,7 @@ export function PresenterBar() {
   // (the bar leaves with the talk: the key's clip closes with it)
   useLayoutEffect(() => () => { setKeyGlass({ '--kg-w': '0px', '--kg-h': '0px' }); }, []);
   const face = { '--key-l': `${reach.l}px`, '--key-t': `${reach.t}px`, '--cell': `${phoneCell(vp)}px`, '--icon': `${phoneIcon(vp)}px`, '--glide-ease': ease, '--glide-ms': ms } as CSSProperties;
-  // the 2D app's own pill markup: `.pz-bar` with `.pzb-pill` on a wide screen, `.phone` stacked; `.ib` buttons, the count `.pzb-n` > `.pzb-nt`
+  // the original's own pill markup: `.pz-bar` with `.pzb-pill` on a wide screen, `.phone` stacked; `.ib` buttons, the count `.pzb-n` > `.pzb-nt`
   return (
     <>
       {/* (data-keyed: the lens key stands in this pill, beside its buttons or above them on a sideways phone) */}
@@ -81,7 +81,7 @@ export function PresenterBar() {
           switch (c.id) {
             case 'prev': return <Control key={c.id} type="button" className="ib" aria-label={c.word} title={c.tip!} disabled={first} onClick={() => move('back')}><Chevron icon={c.icon!} /></Control>;
             case 'slides':
-              // 2D presenter-scales.js: the count is a button that opens the slide list (G); a slide with two beats (a case, then its slide) shows them as strokes under the number
+              // presenter-scales.js: the count is a button that opens the slide list (G); a slide with two beats (a case, then its slide) shows them as strokes under the number
               return (
                 <Control key={c.id} type="button" className="pzb-n" {...opener('slides', jump)} title={c.tip!} onClick={() => useUi.getState().setJump()}
                   aria-label={`Slide ${pos.stop + 1} of ${stops.length}. Open the ${c.word.toLowerCase()}`}>

@@ -11,6 +11,6 @@ export async function mountDebug(): Promise<void> {
   if (audit === 'capture') (await import('./audit/capture-child.ts')).mountCaptureChild();   // ?audit=capture: the app in a frame of the outer page, taking its pictures (capture-all.ts) and handing the files up
   const page = debugPage();
   if (page) (await import('./page/page.ts')).mountPage(page);
-  // the bug packet (chord, long press on the PREVIEW pill, pps.packet) is on every preview page, as in the 2D app
+  // the bug packet (chord, long press on the PREVIEW pill, pps.packet) is on every preview page, as in the original app
   (await import('./packet/trigger.ts')).installPacketTrigger();
 }

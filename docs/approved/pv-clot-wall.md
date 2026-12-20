@@ -5,6 +5,6 @@ Now: it lies on the opposite wall, the side of the "Portal vein" pressure label 
 
 ## Traits
 - Only the wall changed. Shape, lumps, size, colour, ink and the growth animation are exactly what they were (same seed, same code path).
-- The Budd-Chiari veins (RHV, MHV, LHV) keep their walls; 2D's copied `clotSide` is untouched.
+- The Budd-Chiari veins (RHV, MHV, LHV) keep their walls; the copied `clotSide` is untouched.
 
 Held by `tests/pv-clot-wall.test.ts`.

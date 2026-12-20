@@ -1,4 +1,4 @@
-// Every chart look of the 2D app and where it stands here (parity-plan batch B10). The inventory test prints the score ("x of y"); a chart is "done"
+// Every chart look of the original app and where it stands here (parity-plan batch B10). The inventory test prints the score ("x of y"); a chart is "done"
 // when its model, its card and its tests are in and a specimen of it is in the gallery (?charts).
 import type { ChartCtx } from './Chart.tsx';
 import type { Frame } from './scene.ts';
@@ -69,11 +69,11 @@ const STUDY_SPECIMEN: Study = {
 
 export interface Specimen { id: string; label: string; build(c: ChartCtx): Frame }
 export interface ChartKind {
-  /** the 2D tool kind or chart look (src/ui/decks/*.js `tool: { kind }`, the Tests card's pictures) */
+  /** the original tool kind or chart look (src/ui/decks/*.js `tool: { kind }`, the Tests card's pictures) */
   kind: string;
-  /** what it is, in the 2D app's words */
+  /** what it is, in the original words */
   what: string;
-  /** slides of the 2D decks that use it (from the plan's count) */
+  /** slides of the original decks that use it (from the plan's count) */
   slides?: number;
   status: 'done' | 'todo';
   specimens: Specimen[];

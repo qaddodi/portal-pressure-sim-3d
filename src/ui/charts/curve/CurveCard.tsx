@@ -11,7 +11,7 @@ import { engineRun } from './run.ts';
 import { bakedCurve } from '../baked/store.ts';
 import '../charts.css';
 
-// What was worked out, kept for the session by slide and tool (2D keeps it per deck): a slide that comes up again draws its lines in the first drawing.
+// What was worked out, kept for the session by slide and tool (the original keeps it per deck): a slide that comes up again draws its lines in the first drawing.
 const asked = new Map<string, Promise<unknown>>();
 const ready = new Map<string, unknown>();
 /** What is known on the spot: worked out this session, else baked at build time (charts/baked: the deck's file, fetched when the talk opened). The first drawing has it either way. */
@@ -41,7 +41,7 @@ export function warmCurve(tool: CurveTool | CourseTool, slide: SlideState | null
 }
 
 interface CardProps {
-  /** the slide's `tool: { kind: 'curve' | 'course', … }`, as the 2D decks write it */
+  /** the slide's `tool: { kind: 'curve' | 'course', … }`, as the decks write it */
   tool: CurveTool | CourseTool;
   /** the slide's own state: its fingerprint and parameters (what its tiles read), and the model state each point starts from. Null until it is worked out (the axes still show). */
   slide?: SlideState | null;
@@ -55,7 +55,7 @@ interface CardProps {
   id?: string;
   /** the chart's height, px; else about three fifths of its width */
   height?: number;
-  /** the room the data card leaves the chart, px (2D --pz-room, ToolCardBody's `room`): the chart is held to it */
+  /** the room the data card leaves the chart, px (the original --pz-room, ToolCardBody's `room`): the chart is held to it */
   room?: number;
 }
 

@@ -1,8 +1,8 @@
-// The talk so far (2D: talk-trace.js, the slide tool { kind: 'trace', range: 'talk' }): the portal, wedged and free hepatic pressures at every state up to the slide, one point each,
+// The talk so far (original: talk-trace.js, the slide tool { kind: 'trace', range: 'talk' }): the portal, wedged and free hepatic pressures at every state up to the slide, one point each,
 // Mohammad's "Two gaps" chart (6 Nov 2026): one panel, PV and WHVP with the band between them shaded, the band between WHVP and FHVP shaded too (the HVPG), the stage names level over the
 // plot, the treatments as thin neutral bars, the states of one visit under one bracket with a break between visits, and two rows of readings under the plot. Or the milestones style
 // (the HVPG alone). Pure layout lifted from talk-trace.js (milePlaces, wrapName, visitsOf, visitUnits, daysOf, spanWords, rxBars, keepClear, layoutTalk) and talk-chain.js (talkChain);
-// a word's width comes from the Inter advances (measure.ts), as 2D's glyph-measure does.
+// a word's width comes from the Inter advances (measure.ts), as the original glyph-measure does.
 import { measure } from '../measure.ts';
 import { fmt } from '../fmt.ts';
 import { tickStep } from '../axes.ts';
@@ -236,7 +236,7 @@ export function milesHeight(pts: readonly TalkPoint[], W: number, fs: number, ru
 }
 
 // ── The chain: the states up to a slide (talk-chain.js) ──
-/** The slide fields the chain reads (the 2D slide's). */
+/** The slide fields the chain reads (the slide's). */
 export interface TalkSlide { id?: string; title: string; tick?: string; milestone?: string; when?: string; days?: number; visual?: string }
 /** The time point of state k, its days counted from slide index f0 + 1: "Day 30", "Month 10", "Year 2". */
 export function whenOf(slides: readonly TalkSlide[], k: number, f0 = -1): string {

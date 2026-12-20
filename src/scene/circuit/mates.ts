@@ -1,6 +1,6 @@
 // Where one vessel carries on into another on the Circuit's map, and how they change calibre there: ONE rule for every pair, drawn by the vessel shader (vessels/shaders.ts circSwell).
 //
-// The 2D map draws a vessel at one width and blends two calibres across a join over a fixed run of the map (veins-gl.js: the caliber blends over the fillet's reach, not over a share of the lengths). The 3D map used to ease each vessel over
+// The map draws a vessel at one width and blends two calibres across a join over a fixed run (veins-gl.js: over the fillet's reach, not a share of lengths). The 3D map used to ease each vessel over
 // 30 % of ITS OWN length, to the mean of the two widths, with each side's ease ending flat at the node (Mohammad, 20 Nov: "why is this not smooth tapering?"):
 //   - the share is of each vessel's own length, so the same change of calibre took 6 map units on the 20 unit stretch before the right portal node and 36 on the bed after it: a short angled step on one side of the node, a long taper on the other;
 //   - both sides ending flat at the node made a plateau at the node (a shoulder) instead of one S curve through it;
@@ -16,7 +16,7 @@ import { registerMateIds } from './map-sewn.ts';
 import { MAP_K } from './map.ts';
 import { CIRC_EASE_PER_WIDTH } from './width.ts';
 
-/** How far each way from the node (map units) two vessels of different calibre are joined by one smoothstep: 12 map units each way, 24 in all, a taper of about 8 degrees for a vein meeting a bed. The 2D fillet's blend runs for about this long. */
+/** How far each way from the node (map units) two vessels of different calibre are joined by one smoothstep: 12 units each way, 24 in all, about 8 degrees for a vein meeting a bed. */
 export const CIRC_EASE = 12;
 
 export interface CircuitMate { /** the vessel this end carries on into */ id: string; /** the half length of their taper, map units: CIRC_EASE, or less where a short vessel could not take it (the same number on both sides of the pair) */ ease: number }
@@ -49,7 +49,7 @@ function build(): ReadonlyMap<string, [CircuitMate | null, CircuitMate | null]> 
     if ((out.get(a.id) ?? [])[a.end] || (out.get(b.id) ?? [])[b.end]) return;
     set(a.id, a.end, b.id); set(b.id, b.end, a.id);
   };
-  // 1. the body's own pairs (the 2D rule's run-ons, and every node of exactly two): the same pairs, now drawn whether or not a skin took the end over
+  // 1. the body's own pairs (the original rule's run-ons, and every node of exactly two): the same pairs, now drawn whether or not a skin took the end over
   for (const [id, s] of SMOOTH) for (const end of [0, 1] as const) { const m = s.mate[end]; if (m) pair({ id, end }, { id: m, end: otherEnd(id, end, m) }); }
   // 2. the map's rule: a node where exactly two permanent vessels of one kind meet carries one on into the other, whatever hangs on it (a collateral, a shunt: they are branches)
   const at = new Map<string, { id: string; end: 0 | 1 }[]>();

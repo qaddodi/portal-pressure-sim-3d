@@ -29,7 +29,7 @@ const { gateOf, gateFraction } = await import('../src/scene/devices/probes/doppl
 const { liverEdgeTable, NO_LIVER } = await import('../src/scene/disease/liver-edge.ts');
 const { HULL } = await import('../src/scene/disease/ascites-hull.ts');
 const { PLACED_GUT } = await import('../src/scene/anatomy/placement.generated.ts');
-const { y2d } = await import('../src/scene/figure-frame.ts');
+const { yPlane } = await import('../src/scene/figure-frame.ts');
 
 const bin = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
 setOrganData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
@@ -172,7 +172,7 @@ test('every Doppler gate is inside the lumen of the vessel it samples, on its dr
 
 test('the ascites keeps off the liver where the liver mesh is, and lies round the gut\'s own depth', () => {
   const edge = liverEdgeTable(0, 0), lg = ORGAN_MESHES.liver!(), pos = lg.getAttribute('position');
-  let low = -Infinity; for (let i = 0; i < pos.count; i++) low = Math.max(low, y2d(pos.getY(i)));
+  let low = -Infinity; for (let i = 0; i < pos.count; i++) low = Math.max(low, yPlane(pos.getY(i)));
   const cols = [...edge].filter((y) => y > NO_LIVER);
   assert.ok(cols.length > 10, 'the liver covers columns of the fluid');
   assert.ok(Math.abs(Math.max(...cols) - low) < 1, `the edge's lowest point is the mesh's (${Math.max(...cols).toFixed(1)} vs ${low.toFixed(1)})`);

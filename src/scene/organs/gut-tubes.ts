@@ -1,4 +1,4 @@
-// The approved placement's gut (docs/approved/anatomy-placement.md: "the small bowel is tubes packed under the colon"; "the antrum tapers into the duodenum with no line"; "only the rectum's end fades"). The 2D figure's gut pillows
+// The placed gut (anatomy-placement.md: "the small bowel is tubes packed under the colon"; "the antrum tapers into the duodenum with no line"; "only the rectum's end fades"). The figure's gut pillows
 // (duodenum, bowel, colon) and their painted loops and haustra are retired (plan question 7): the gut is round tubes along the mock's centrelines (PLACED_GUT): one tube from the stomach's cut through the duodenum, the packed
 // small-bowel loops and the ileum into the caecum, and the colon from the caecum to the rectum, with its haustra. The mock's own code (round-16 page/geom.js denseCurve, relax, gutCentrelines; script2.js tubeFrom), ported; the
 // small tube is cut in two where the duodenum hands over to the jejunum (the end of PLACED_GUT.upper), so a tap can tell them apart, sharing that ring exactly (same points, same normals): drawn as one gut surface (layer.ts) it has

@@ -14,7 +14,7 @@ test('every chart kind is listed once, a done one has a specimen, and every spec
   }
 });
 
-test('inventory score: charts done of charts in the 2D app', () => {
+test('inventory score: charts done of charts in the original app', () => {
   const s = chartScore();
   console.log(`# charts inventory: ${s.done} of ${s.of}`);
   assert.ok(s.done >= 1 && s.done <= s.of);

@@ -1,4 +1,4 @@
-// The 2D deck "tips-candidacy" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
+// The original deck "tips-candidacy" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
 

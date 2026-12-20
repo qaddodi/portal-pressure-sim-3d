@@ -109,11 +109,11 @@ export function useColumnStep(id: PanelId): number {
 }
 
 // The panel shell's hook (surface/Panel.tsx has the header): what every panel shares on a wide screen, on any element. Panel.tsx is this hook on a plain section; Treat and the
-// action card call it on their own 2D markup. It lives with the column order it reads, so the action card in the boot entry brings no file of its own for it.
+// action card call it on their own original markup. It lives with the column order it reads, so the action card in the boot entry brings no file of its own for it.
 /** What the shell puts on a panel's element: its marks (panel.css reads them) and, in float mode, the custom properties that place it. */
 export interface PanelShell { float: boolean; attrs: Record<string, string | boolean | undefined>; vars: Record<string, string> | null }
 
-/** The panel shell for an element the caller draws (Treat and the action card keep their 2D markup and their own sheet mode): the place, the height it publishes to the
+/** The panel shell for an element the caller draws (Treat and the action card keep their original markup and their own sheet mode): the place, the height it publishes to the
  *  one room channel, the stacking and the motion, in float mode. `Panel` is this hook on a plain section. */
 export function usePanelShell(id: PanelId, open: boolean, own: RefObject<HTMLElement | null>, plate?: boolean): PanelShell {
   const float = useSurfaceMode() === 'float';

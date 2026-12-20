@@ -1,6 +1,6 @@
-// The rows of the Settings and Help menus (2D's util.js menuItem, menuSection and main.js menuToggle): `.menu-group` > `.menu-title` and rows that are the one Row (surface/Row.tsx).
+// The rows of the Settings and Help menus (the original's util.js menuItem, menuSection and main.js menuToggle): `.menu-group` > `.menu-title` and rows that are the one Row (surface/Row.tsx).
 // The menu around them is the one menu shell (surface/Menu.tsx): Settings, Help, From readings and the figure's menus put these rows in it.
-// The group and title keep 2D's stylesheet (src/ui/styles); the rows are surface/row.css.
+// The group and title keep the original's stylesheet (src/ui/styles); the rows are surface/row.css.
 import { useId, type ReactNode } from 'react';
 import { Row, type RowEnd } from '../surface/Row.tsx';
 

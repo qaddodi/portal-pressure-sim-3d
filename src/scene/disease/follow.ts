@@ -1,4 +1,4 @@
-// The slow eases of the 2D figure's organs (stage-diaphragm.js easeLiver / updateOrgans, stage-tubes.js, lesion-ease.js), on the one clock:
+// The slow eases of the figure's organs (stage-diaphragm.js easeLiver / updateOrgans, stage-tubes.js, lesion-ease.js), on the one clock:
 // the liver's shape, congestion and tint (an exponential, 0.4 s), the ascites (a critically damped spring on volume^0.6), the spleen (as the model's own size),
 // a held step (a value that wavers inside a band never moves), and a clot's or narrowing's thickness (a moment, LESION_TAU). Frame-rate free: each step takes dt in seconds.
 import { easeTo, fluidSpring, fluidSpringFor, LIVER_TAU } from './kit/organ-ease.js';
@@ -37,7 +37,7 @@ export class LiverFollow {
     if (this.gLow === null || Math.abs(raw - this.gLow) > G_JUMP || instant) this.gLow = raw;
     else this.gLow += (raw - this.gLow) * -Math.expm1(-dt * 1000 / BREATH_TAU);
     this.gHeld = stepHeld(this.gHeld, this.gLow, 0.03);
-    this.tHeld = stepHeld(this.tHeld, t.tint * 2, 0.1);   // (the 2D holds the unhalved 0..1 and halves it)
+    this.tHeld = stepHeld(this.tHeld, t.tint * 2, 0.1);   // (the original holds the unhalved 0..1 and halves it)
     const cT = t.cirrhosis, gT = this.gHeld, tT = (this.tHeld ?? 0) * 0.5;
     const s = this.shown;
     if (!this.started || instant) { s.cirrhosis = cT; s.congestion = gT; s.tint = tT; this.started = true; }

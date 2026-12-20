@@ -1,4 +1,4 @@
-// @ts-nocheck (the 2D app's own code, kept as it is)
+// @ts-nocheck (the original code, kept as it is)
 import { EDGES } from '../../engine/hales/portal/topology.js';
 export const VESSEL = { PV_TRUNK: 'main portal vein', PVH_R: 'right portal vein', PVH_L: 'left portal vein', SV_CONF: 'splenic vein', SV_MID: 'splenic vein', V_SPL: 'splenic vein, at the hilum',
   SMV_CONF: 'superior mesenteric vein', RHV_IVC: 'right hepatic vein', MHV_IVC: 'middle hepatic vein', LHV_IVC: 'left hepatic vein', IVCS_RA: 'inferior vena cava',

@@ -1,21 +1,21 @@
-// What the copied 2D procedure modules (see the retired copy script) take from three of the 2D app's files this repo does not carry:
-// frame.js (its frame clock: here the one clock, src/clock/, drives procedures, so the 2D callers that ask for frames are not used),
-// motion.js (the move helpers: the curves are the 2D app's own, from ease.js), and shape-gl.js (only `flattenPath`, the outline polygon the balloon is fitted to).
+// What the copied original procedure modules (see the retired copy script) take from three of the original files this repo does not carry:
+// frame.js (its frame clock: here the one clock, src/clock/, drives procedures, so the original callers that ask for frames are not used),
+// motion.js (the move helpers: the curves are the original own, from ease.js), and shape-gl.js (only `flattenPath`, the outline polygon the balloon is fitted to).
 import { easeIn, easeMove } from './ease.js';
 
 export { easeIn, easeMove };
-/** The 2D frame scheduler. A copied module may make one at load; none of the copied pure functions calls it. */
+/** The original frame scheduler. A copied module may make one at load; none of the copied pure functions calls it. */
 export const frameFor = () => () => 0;
 export const cancelFrame = () => {};
 /** Reduce Motion is read by the 3D app's own settings, not here. */
 export const reduced = () => false;
 export const reduceMotionMQ = { matches: false, addEventListener() {}, removeEventListener() {} };
-/** The 2D app's reversible move (`playProcedure` uses it). The 3D player runs `procFrame(kind, t)` on the clock instead (src/scene/procedures/player.ts). */
-export function createReversible() { throw new Error('createReversible is the 2D app\'s move clock: the 3D app plays procFrame(kind, t) on its own clock'); }
+/** The original reversible move (`playProcedure` uses it). The 3D player runs `procFrame(kind, t)` on the clock instead (src/scene/procedures/player.ts). */
+export function createReversible() { throw new Error('createReversible is the original\'s move clock: the 3D app plays procFrame(kind, t) on its own clock'); }
 
 /**
  * The polygons of an SVG path of absolute M, L, C and Z commands, curves cut finely enough to stay within `tol` (world units): [{ pts: [x0, y0, x1, y1, …], closed }].
- * (The 2D app's shape-gl.js flattenPath, for the paths the anatomy writes: the two outlines the tamponade tube is fitted to.)
+ * (The original shape-gl.js flattenPath, for the paths the anatomy writes: the two outlines the tamponade tube is fitted to.)
  */
 export function flattenPath(d, tol = 0.25) {
   const toks = d.match(/[MLCZ]|-?\d*\.?\d+(?:e-?\d+)?/gi) || [];

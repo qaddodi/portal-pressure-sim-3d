@@ -63,7 +63,7 @@ test('the master amount is the shared one: the Settings switch glides it, 0 draw
   assert.match(o.shadow!.material.fragmentShader, /shadowAmt \* alpha \* fade/);
 });
 
-test('the colour is the look\'s own 2D --shadow-rgb, a touch stronger on the dark looks, painted with the palette', () => {
+test('the colour is the look\'s own --shadow-rgb, a touch stronger on the dark looks, painted with the palette', () => {
   for (const id of LOOK_IDS) {
     const c = shadowColour(id), [r, g, b] = LOOKS[id].shadowRgb.split(/\s+/).map(Number) as [number, number, number];
     assert.ok(Math.abs(c.r - r / 255) < 1e-6 && Math.abs(c.g - g / 255) < 1e-6 && Math.abs(c.b - b / 255) < 1e-6, id);

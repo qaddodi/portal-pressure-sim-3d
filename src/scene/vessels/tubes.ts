@@ -10,23 +10,23 @@ import type { ShuntEnd } from './shunt-ends.ts';
 
 export interface Course {
   pts: Vec3[]; radius: number;
-  /** the radius at the start and at the end as a share of `radius`: the tube eases to it over its first and last 30 % as the 2D tubes do (stage-tubes.js tubeRadius), so
+  /** the radius at the start and at the end as a share of `radius`: the tube eases to it over its first and last 30 % as the original tubes do (stage-tubes.js tubeRadius), so
    *  two vessels that run on into one another meet at one width */
   taper?: readonly [number, number];
   /** the fillet collars at the two ends where this tube ends on a trunk (network.ts Flare): extra radius at the wall that melts into the tube over `span` */
-  /** a varix's beading (varix-bead.js): the radius swells and narrows along it by `b`, phase `ph`, from `u0`, one bead every `lambda` of the course's `len` (2D units) */
+  /** a varix's beading (varix-bead.js): the radius swells and narrows along it by `b`, phase `ph`, from `u0`, one bead every `lambda` of the course's `len` (figure units) */
   bead?: { b: number; ph: number; u0: number; lambda: number; len: number };
   /** the ends that carry on into another tube, which need no cap (network.ts `joined`) */
   capless?: readonly [boolean, boolean];
   flare?: readonly [{ add: number; wall: number; span: number } | null, { add: number; wall: number; span: number } | null];
   /** smooth joins (smooth-joins.ts): the end is buried in a trunk, so its radius (the collar, the cap) stays under `max` for `d0` of course from the end and eases back to its own by `d1` */
   clamp?: readonly [Buried | null, Buried | null];
-  /** smooth joins: the share of the course each end's `taper` eases over (0.3 as the 2D tubes do; a vein narrowing into a thin bed funnels over the whole of it, so it never swells into a bulb) */
+  /** smooth joins: the share of the course each end's `taper` eases over (0.3; a vein narrowing into a thin bed funnels over the whole of it, so it never swells into a bulb) */
   taperSpan?: readonly [number, number];
   /** a narrowing written along a WHOLE host (shape.ts LIVER_TAPER): this course is the stretch [p, q] of the host's length,
    *  so its width at `u` is the host's own at share p + u (q - p), whichever piece the junction table makes of it */
   along?: AlongTaper;
-  /** a surgical shunt's sewn ends (shunt-ends.ts): the end inside its host narrows to nothing past the wall (2D sideEndScale) and the heel flares toward it (flareScale) */
+  /** a surgical shunt's sewn ends (shunt-ends.ts): the end inside its host narrows to nothing past the wall (the original sideEndScale) and the heel flares toward it (flareScale) */
   sewn?: readonly [ShuntEnd | null, ShuntEnd | null];
   /** smooth joins: nothing meets this end, so the tube tapers to a point over its last stretch (`pointLength`) instead of ending in a round cap */
   point?: readonly [boolean, boolean];
@@ -75,9 +75,9 @@ export const factorSpan = (t: readonly [number, number], sp: readonly [number, n
   const fs = u < sp[0] ? t[0] + (1 - t[0]) * smooth(u / sp[0]) : 1, fe = u > 1 - sp[1] ? 1 + (t[1] - 1) * smooth((u - (1 - sp[1])) / sp[1]) : 1;
   return fs < 1 && fe < 1 ? Math.min(fs, fe) : fs * fe;   // (two narrowings that overlap, a funnel and a tapered end, take the narrower: the radius then rises from each end to the middle and never dips on the way)
 };
-/** A shunt's sewn end (shunt-ends.ts) as a share of the tube's radius at distance `d` from that end: narrowed inside its host (2D sideEndScale), flared in front of the wall (flareScale). */
+/** A shunt's sewn end (shunt-ends.ts) as a share of the tube's radius at distance `d` from that end: narrowed inside its host (the original sideEndScale), flared in front of the wall (flareScale). */
 export const sewnAt = (e: ShuntEnd | null | undefined, end: number, d: number): number => (!e ? 1 : (e.inside && !e.sink ? (sideEndScale(d, e.hostR) as number) : 1) * (e.flare ? (flareScale(d, e.hostR) as number) : 1));
-/** The narrowing alone of a sewn end at distance `d`: inside its host's wall it closes toward SIDE_END_MIN (2D sideEndScale). */
+/** The narrowing alone of a sewn end at distance `d`: inside its host's wall it closes toward SIDE_END_MIN (the original sideEndScale). */
 const narrowAt = (e: ShuntEnd | null | undefined, d: number): number => (e && e.inside && !e.sink ? (sideEndScale(d, e.hostR) as number) : 1);
 const factorAt = (t: readonly [number, number] | undefined, u: number): number => (!t ? 1 : u < 0.3 ? t[0] + (1 - t[0]) * smooth(u / 0.3) : u > 0.7 ? 1 + (t[1] - 1) * smooth((u - 0.7) / 0.3) : 1);
 

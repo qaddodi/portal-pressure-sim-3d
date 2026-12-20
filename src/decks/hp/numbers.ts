@@ -1,8 +1,8 @@
 // The numbers of a talk: the model each slide stands on, and the words that print them.
 //
-// The 2D presenter computes a deck's states in one engine 'sequence' off screen: preset → params → settle → actions → days, each slide from the one before
-// (worker-core.js). The 3D app runs the SAME engine copy (src/engine/hales/host, the pinned hales-engine), so a number here is the number the 2D app shows
-// for the same steps. This file builds those steps from the copied deck exactly as 2D does (decks.js withOverview, tests/deck-states.js stepsOf), reads
+// The presenter computes a deck's states in one engine 'sequence' off screen: preset → params → settle → actions → days, each slide from the one before
+// (worker-core.js). The 3D app runs the SAME engine copy (src/engine/hales/host, the pinned hales-engine), so a number here is the number the original shows
+// for the same steps. This file builds those steps from the copied deck exactly as original does (decks.js withOverview, tests/deck-states.js stepsOf), reads
 // a slide's `{tokens}` (a reading, a reading at another slide, a cut-off, a typed number), and prints a reading as its tile does. It imports no engine:
 // tests feed it the host in node, the app feeds it the second engine worker (calc.ts).
 import { parseToken, type Fp } from '../../ui/text/tokens.ts';
@@ -32,7 +32,7 @@ export function stepOf(s: CopiedSlide): Step {
   return JSON.parse(JSON.stringify(st)) as Step;
 }
 
-/** The chain the 2D presenter runs for a deck: the outline slide first (it takes the first slide's patient, and the first slide then keeps it, unless that
+/** The chain the presenter runs for a deck: the outline slide first (it takes the first slide's patient, and the first slide then keeps it, unless that
  *  slide is a time-lapse or opens with a case), then every slide. `chain[i + 1]` is slide i's step. */
 export function chainOf(slides: readonly CopiedSlide[]): Step[] {
   const [first, ...rest] = slides;

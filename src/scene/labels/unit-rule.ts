@@ -1,5 +1,5 @@
 // One unit rule for the whole figure (capture 3531bdfa F-D4: "Portal vein 18.8" beside "IVC 4.8 mmHg" on one screen).
-// The solver picks a form per label, and a squeezed label sheds its unit first (2D shortenItem), so one tight corner
+// The solver picks a form per label, and a squeezed label sheds its unit first (shortenItem), so one tight corner
 // made one label bare while its neighbours kept "mmHg". A figure's reading labels now all say the unit or none does:
 // where the first solve left any of them bare, the whole figure is solved again with the bare forms only (the lens key
 // says the unit once). Pure data: node judges it.

@@ -12,7 +12,7 @@ import { tellCardResized, flipOffsets, ANSWER_IN_AT, ANSWER_OUT_BY } from './con
 import { motionFor, stillFrames } from '../a11y/motion.ts';
 import { Control } from '../surface/Button.tsx';
 
-/** The closing quick check, as the 2D app's: numbered questions; a tap opens the answer under its question, a second tap shuts it. One answer is open at a time.
+/** The closing quick check, as the original app's: numbered questions; a tap opens the answer under its question, a second tap shuts it. One answer is open at a time.
  *  The card is sized ONCE, for its questions and its tallest answer (owner: a card never grows after it appears): a hidden copy of the questions with every answer stacked in one place (`.pzc-ghost`) stands in the list's own grid,
  *  so the list is as tall as that copy whichever answer is open, and an answer opening or shutting changes no size. Nothing is measured: the grid does the sum.
  *  The rows share the spare room evenly, none is left as a band under the last question (29 Nov, Mohammad's pick).

@@ -1,6 +1,6 @@
-// A soft contact shadow under a device (Mohammad, 21 Nov 2026: "a soft shadow under the catheter and the scopes onto the tissue so it gives it some depth": his own spec, a deliberate step beyond 2D).
+// A soft contact shadow under a device (Mohammad, 21 Nov 2026: "a soft shadow under the catheter and the scopes onto the tissue so it gives it some depth": his own spec, beyond the original).
 // No shadow map and no second scene: the device's own tube is drawn once more, before the devices, as a blurred strip pushed away from the figure's one light (upper left front, so down and to the right) and
-// grown a little, painted in the look's own shadow colour (2D's --shadow-rgb) at a low alpha that is strongest along the tube's middle and falls to nothing at its edge (n.v), so no hard shape is ever drawn.
+// grown a little, painted in the look's own shadow colour (--shadow-rgb) at a low alpha that is strongest along the tube's middle and falls to nothing at its edge (n.v), so no hard shape shows.
 // A device draws with no depth test (it reads at its vessel's own place), and so does its shadow: it lands on whatever the figure holds just beneath it, vessel wall or organ, and never on the page.
 // It shares the device's own tail fade, balloon hole, reveal and dissolve uniforms, so it ends where the device ends and goes with it; its alpha follows the device's fade (set with setAlpha) and the
 // Settings switch (Figure depth > Device shadows), which glides (shared.shadow) so nothing pops.
@@ -58,7 +58,7 @@ void main() {
   gl_FragColor = vec4(shadowCol, a);
 }`;
 
-/** The shadow colour of a look: 2D's --shadow-rgb ('46 22 34') as a colour the scene's shaders write. */
+/** The shadow colour of a look: the original's --shadow-rgb ('46 22 34') as a colour the scene's shaders write. */
 export function shadowColour(look: LookId, out = new Color()): Color {
   const [r, g, b] = LOOKS[look].shadowRgb.split(/\s+/).map(Number) as [number, number, number];
   return out.setRGB(r / 255, g / 255, b / 255);

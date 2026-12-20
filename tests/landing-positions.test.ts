@@ -1,9 +1,9 @@
 // WHERE each collateral, shunt, stent, strand and the caput fan opens and closes on its host (owner, 21 Nov 2026: "does this also check WHERE shunts and collaterals open and close? especially for shunts").
-// For every end the 2D app's own anchor (its course's end point, and the whole vein it lies on, found in 2D's own courses) is read from the copied 2D data (paths.ts EDGE_PATH_2D, data.ts CIRCUIT_D, the
+// For every end the original anchor (its course end, and the whole vein it lies on, found in the original courses) is read from the copied data (paths.ts EDGE_PATH_PLANE, data.ts CIRCUIT_D, the
 // custom shunts' stations NODE_CIRCUIT through the copied router) and the 3D end is measured against it: the HOST (the whole vein, its pieces chained), the place along the host as a share u (measured between the
-// host's own first and last 2D points, so a carried-on start does not move it), the SIDE of the host (the sign of the cross product of the host's heading and the offset, in the figure's plane: the normal is z),
+// host's own first and last points, so a carried-on start leaves it), the SIDE of the host (the sign of the cross product of the host's heading and the offset, in the figure's plane: normal z),
 // and the distance from the axis in host radii. Tolerances: u 0.03, across 1 host radius (or the end's own radius where that is the wider against a thin host), same side (where both stand off the axis), and the 3D end stands within SEWN_TOL_R radii of the host axis in 3D (depth included),
-// so it never floats off it. The table is printed. A departure from 2D that the owner asked for is named in DELIBERATE, with its reason, and is checked to still be what it says. Node only.
+// so it never floats off it. The table is printed. A departure from the original that the owner asked for is named in DELIBERATE, with its reason, and is checked to still be what it says. Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JUNCTION_PIECES } from '../src/engine/hales/portal/topology.js';
@@ -12,8 +12,8 @@ import { isPermanent } from '../src/scene/vessels/skin/inventory.ts';
 import { REST, coursesOf } from '../src/scene/vessels/shape.ts';
 import { setSmoothJoins } from '../src/scene/vessels/join-mode.ts';
 import { SEWN_TOL_R } from '../src/scene/vessels/shunt-ends.ts';
-import { EDGE_PATH_2D, NODE_POS_2D } from '../src/scene/vessels/paths.ts';
-import { FEEDERS_2D } from '../src/scene/vessels/coil-table.ts';
+import { EDGE_PATH_PLANE, NODE_POS_PLANE } from '../src/scene/vessels/paths.ts';
+import { FEEDERS_BASE } from '../src/scene/vessels/coil-table.ts';
 import { x3, y3 } from '../src/scene/figure-frame.ts';
 import { CIRCUIT_D, CIRCUIT_TREES, CUSTOM_EDGES, NODE_CIRCUIT, ROUTER_STATIONS, VB_CIRC } from '../src/scene/circuit/data.ts';
 import { COURSES, mapCourse } from '../src/scene/circuit/course.ts';
@@ -52,7 +52,7 @@ const chain = (parts: readonly (readonly (readonly number[])[])[]): number[][] =
 interface Host { id: string; pts2: number[][]; pts3: number[][]; r: number }
 interface Landing { host: string; u: number; side: number; dR: number; dR3: number; lim: number; acc: number }
 
-/** The landing of a point on a host: the 2D end against the 2D host, the 3D end against the 3D host. u is read on the 3D host between the places its own 2D first and last points project to. */
+/** The landing of a point on a host: the original end against the original host, the 3D end against the 3D host. u is read on the 3D host between the places its first and last points project to. */
 function landings(p2: readonly number[], p3: readonly number[], hosts: readonly Host[], reach: number, guestR = 0): { two: Landing[]; three: Landing[] } {
   const two: Landing[] = [], three: Landing[] = [];
   for (const h of hosts) {
@@ -69,10 +69,10 @@ const rows: string[] = [];
 const fmt = (l: Landing | undefined): string => (l ? `${l.host.padEnd(9)} u${l.u.toFixed(3)} ${l.side > 0 ? '+' : l.side < 0 ? '-' : '0'} ${l.dR.toFixed(2)}R` : 'free'.padEnd(9));
 const sideOf = (l: Landing): number => (l.dR > 0.15 ? l.side : 0);
 
-/** Compares one end: every host the 2D end lies within reach of must be one the 3D end lies within reach of, at the same u, on the same side and the same distance across; the 3D end lies on no other. */
+/** Compares one end: every host the original end reaches must be one the 3D end reaches, at the same u, on the same side and the same distance across; the 3D end lies on no other. */
 function compare(label: string, two: Landing[], three: Landing[], failures: string[], exception?: { reason: string; lands?: string }): void {
   const best = (l: Landing[]) => l.slice().sort((a, b) => a.dR - b.dR)[0];
-  rows.push(`${label.padEnd(14)} 2D ${fmt(best(two))} | 3D ${fmt(best(three))}${exception ? '  [named: ' + exception.reason.slice(0, 40) + '...]' : ''}`);
+  rows.push(`${label.padEnd(14)} original ${fmt(best(two))} | 3D ${fmt(best(three))}${exception ? '  [named: ' + exception.reason.slice(0, 40) + '...]' : ''}`);
   if (exception) {
     if (exception.lands) assert.ok(three.some((l) => l.host === exception.lands && l.dR3 <= l.lim), `${label}: the named end no longer lands on ${exception.lands}: ${fmt(best(three))}`);
     else assert.equal(three.length, 0, `${label}: the named end was free and lands on ${fmt(best(three))}`);
@@ -83,23 +83,23 @@ function compare(label: string, two: Landing[], three: Landing[], failures: stri
   { placedCompare(label, two, three, required, failures); return; }
   const issues = (a: Landing, b: Landing): string[] => {
     const o: string[] = [];
-    if (Math.abs(a.u - b.u) > TOL_U) o.push(`${label}: on ${a.host} 2D u ${a.u.toFixed(3)}, 3D u ${b.u.toFixed(3)}`);
-    if (Math.abs(a.dR - b.dR) > b.acc) o.push(`${label}: on ${a.host} 2D ${a.dR.toFixed(2)}R off the axis, 3D ${b.dR.toFixed(2)}R`);
-    if (sideOf(a) && sideOf(b) && sideOf(a) !== sideOf(b)) o.push(`${label}: on ${a.host} 2D side ${a.side}, 3D side ${b.side}`);
+    if (Math.abs(a.u - b.u) > TOL_U) o.push(`${label}: on ${a.host} original u ${a.u.toFixed(3)}, 3D u ${b.u.toFixed(3)}`);
+    if (Math.abs(a.dR - b.dR) > b.acc) o.push(`${label}: on ${a.host} original ${a.dR.toFixed(2)}R off the axis, 3D ${b.dR.toFixed(2)}R`);
+    if (sideOf(a) && sideOf(b) && sideOf(a) !== sideOf(b)) o.push(`${label}: on ${a.host} original side ${a.side}, 3D side ${b.side}`);
     if (b.dR3 > b.lim) o.push(`${label}: on ${a.host} the 3D end floats ${b.dR3.toFixed(2)}R off the axis (depth included)`);
     return o;
   };
   if (required.length) {
     const found = required.map((a) => ({ a, b: three.find((l) => l.host === a.host) })).filter((x): x is { a: Landing; b: Landing } => !!x.b);
-    if (!found.length) failures.push(`${label}: 2D lands on ${required.map(fmt).join(' / ')}; in 3D the end is not on it (${fmt(best(three))}, 3D distance incl. depth ${best(three)?.dR3.toFixed(2) ?? '-'}R)`);
+    if (!found.length) failures.push(`${label}: original lands on ${required.map(fmt).join(' / ')}; the 3D end is not on it (${fmt(best(three))}, 3D distance ${best(three)?.dR3.toFixed(2) ?? '-'}R)`);
     else { const all = found.map((x) => issues(x.a, x.b)); if (all.every((l) => l.length)) failures.push(...all.reduce((m, l) => (l.length < m.length ? l : m))); }
-  } else if (three.some((l) => l.dR <= 0.5)) failures.push(`${label}: 2D's end is free, 3D's lies on ${fmt(best(three))}`);
-  for (const b of three) if (b.dR <= 0.5 && two.length && !two.some((l) => l.host === b.host)) failures.push(`${label}: the 3D end lies on ${fmt(b)}, which 2D's does not`);
+  } else if (three.some((l) => l.dR <= 0.5)) failures.push(`${label}: the original end is free, 3D's lies on ${fmt(best(three))}`);
+  for (const b of three) if (b.dR <= 0.5 && two.length && !two.some((l) => l.host === b.host)) failures.push(`${label}: the 3D end lies on ${fmt(b)}, which the original does not`);
 }
 
 /** Restated for the placed anatomy, the only one now (docs/approved/anatomy-placement.md): the approved placement lays every collateral and shunt on its own course, so WHERE along its host it lands
- *  (the share u, the side, the distance across) is the placement's, no longer the 2D figure's; tests/anatomy-placed-shunts.test.ts and placed-network.test.ts pin those (the TIPS, the DIPS, the Rex, the
- *  umbilical vein). What still holds from 2D, checked here: the end lands on the same WHOLE vein (placed-network.ts wholeOf: a vein's pieces are one vessel, so 2D's V_KID_L and 3D's LRV_IVC are both the left renal
+ *  (the share u, the side, the distance across) is the placement's, no longer the original's; anatomy-placed-shunts.test.ts and placed-network.test.ts pin those (the TIPS, the DIPS, the Rex, the
+ *  umbilical vein). What still holds, checked here: the end lands on the same WHOLE vein (wholeOf: a vein's pieces are one vessel, so the original V_KID_L and 3D's LRV_IVC are both the left renal
  *  vein), it is sewn to it (within reach of its axis in 3D, depth included: it never floats), and any other vein it touches is one that meets that vein at a node (an end at a confluence touches the veins of it). */
 function placedCompare(label: string, two: Landing[], three: Landing[], required: Landing[], failures: string[]): void {
   const whole = (h: string): string => wholeOf(h) ?? h;
@@ -108,10 +108,10 @@ function placedCompare(label: string, two: Landing[], three: Landing[], required
   const best = (l: Landing[]) => l.slice().sort((a, b) => a.dR3 - b.dR3)[0];
   if (required.length) {
     const want = new Set(required.map((l) => whole(l.host))), on = three.filter((l) => want.has(whole(l.host)));
-    if (!on.length) { failures.push(`${label}: 2D lands on ${required.map(fmt).join(' / ')}; in 3D the end is on no piece of ${[...want].join('/')} (${fmt(best(three))})`); return; }
+    if (!on.length) { failures.push(`${label}: original lands on ${required.map(fmt).join(' / ')}; in 3D the end is on no piece of ${[...want].join('/')} (${fmt(best(three))})`); return; }
     if (on.every((l) => l.dR3 > l.lim)) failures.push(`${label}: the 3D end floats ${best(on)!.dR3.toFixed(2)}R off ${best(on)!.host}'s axis (depth included)`);
-  } else if (three.some((l) => l.dR <= 0.5)) failures.push(`${label}: 2D's end is free, 3D's lies on ${fmt(best(three))}`);
-  for (const b of three) if (b.dR <= 0.5 && two.length && !two.some((l) => whole(l.host) === whole(b.host) || meets(l.host, b.host))) failures.push(`${label}: the 3D end lies on ${fmt(b)}, a vein that 2D's host does not meet`);
+  } else if (three.some((l) => l.dR <= 0.5)) failures.push(`${label}: the original end is free, 3D's lies on ${fmt(best(three))}`);
+  for (const b of three) if (b.dR <= 0.5 && two.length && !two.some((l) => whole(l.host) === whole(b.host) || meets(l.host, b.host))) failures.push(`${label}: the 3D end lies on ${fmt(b)}, a vein that the original host does not meet`);   // lint-ok long-line: one message
 }
 
 // ---- the Circuit's map ----
@@ -130,7 +130,7 @@ function mapHosts(): Host[] {
   return out;
 }
 
-test('Circuit: every collateral, shunt and stent end on the map lands where 2D\'s circuit puts it (host, share, side, distance across)', () => {
+test('Circuit: every collateral, shunt and stent end on the map lands where the original circuit puts it (host, share, side, distance across)', () => {
   rows.length = 0;
   const hosts = mapHosts(), failures: string[] = [];
   let checked = 0;
@@ -166,7 +166,7 @@ test('Circuit: every custom shunt the router makes opens and closes at its two s
     const mine = [pts[0]!, pts[pts.length - 1]!], want = [a, b];
     for (const end of [0, 1] as const) {
       if (Math.hypot(mine[end]![0] - want[end]![0], mine[end]![1] - want[end]![1]) > 0.5) failures.push(`${id} end ${end}: the routed course ends ${mine[end]} not at station ${want[end]}`);
-      // 2D's own anchor is the station itself (stage-geo.js routeCustomShunts: NODE_POS[e.from][1])
+      // the original's own anchor is the station itself (stage-geo.js routeCustomShunts: NODE_POS[e.from][1])
       const { two, three } = landings([want[end]![0], want[end]![1]], [mine[end]![0], mine[end]![1], 0], hosts, SEWN_TOL_R);
       compare(`map ${id}:${end}`, two, three, failures);
       checked++;

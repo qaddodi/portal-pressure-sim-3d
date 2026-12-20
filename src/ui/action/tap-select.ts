@@ -1,4 +1,4 @@
-// What a tap on the figure selects, as the 2D app's pick does (stage.js pick): a vessel opens its card, an organ (liver with its lobe, heart, spleen) opens its card, the belly's
+// What a tap on the figure selects, as the original pick does (stage.js pick): a vessel opens its card, an organ (liver with its lobe, heart, spleen) opens its card, the belly's
 // fluid opens the Ascites instrument, and a tap on nothing puts the selection away. A second tap on what is already selected puts it away (a phone's way to close a card).
 // A double tap on a named structure frames it (structureShot, below).
 import type { FigureHit } from '../../scene/organs/pick.ts';
@@ -26,7 +26,7 @@ export function tapSelect(hit: FigureHit | null, io: { picked: string | null; pi
 }
 
 // A double tap (or a double click) on a named vessel or organ frames it (camera audit F4, owner 3 Dec: "tap a name to frame it", free play only).
-// The frame is a slide's, by the slides' own rules, never a rule of its own: the subject's placed box with the room the 2D camera leaves round named
+// The frame is a slide's, by the slides' own rules, never a rule of its own: the subject's placed box with the room the original camera leaves round named
 // things (anatomy growBox3, what a slide's `{ on: [name] }` camera frames), as a body shot at the slides' nearest distance (decks/hp/cams.ts box3ToShot),
 // grown to hold the dots of the stations that name it (withStations: their labels keep KEEP_PX inside the room); the room solver then fits it at
 // FILL (92%) of the room the cards leave (camera/room.ts effectiveDistance). Nothing here is new anatomy: the boxes are the placement's, or for a vessel the

@@ -1,5 +1,5 @@
-// The Treat card's orders, as the 2D app's chart.js and surgical-shunts.js make them: what each one changes in the patient's settings, what says it is in place, what it
-// says to the learner (a toast, from the 2D app's own words: treat.generated.ts), and where it takes the figure. Pure on the params and on an injected Env, so a test runs it
+// The Treat card's orders, as the original chart.js and surgical-shunts.js make them: what each one changes in the patient's settings, what says it is in place, what it
+// says to the learner (a toast, from the original's own words: treat.generated.ts), and where it takes the figure. Pure on the params and on an injected Env, so a test runs it
 // without a screen. The model is the engine's: an order only edits the params (or sends the engine one of its actions: a fluid, a band).
 import { DRUGS } from '../../engine/hales/portal/scenario.js';
 import { TREAT_WORDS } from './treat.generated.ts';
@@ -108,7 +108,7 @@ function closeShunt(env: Env, how: ShuntWay): void {
 export interface Proc { id: string; icon: string; label: string; long: string; sub: string; placed?: (p: Params) => boolean; run(env: Env): void }
 const P = W.procedures, SUB = W.lines.procSubs, T = TOAST_WORDS;
 const proc = (id: keyof typeof P): { label: string; long: string } => P[id];
-/** The Procedures tab's orders, in the 2D app's order. `placed` says a procedure is in place (its tile takes the accent tint and a tick). */
+/** The Procedures tab's orders, in the original order. `placed` says a procedure is in place (its tile takes the accent tint and a tick). */
 export function procedures(): Proc[] {
   const out: Proc[] = [
     { id: 'band', icon: 'band', ...proc('band'), sub: SUB.band, run: (env) => { env.select({ type: 'organ', id: 'varices' }); env.action({ kind: 'band' }); } },

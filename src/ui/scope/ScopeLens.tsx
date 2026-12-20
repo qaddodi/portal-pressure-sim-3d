@@ -1,4 +1,4 @@
-// The scope view on the figure (2D scope-lens.js, mock C1: "C1 is perfect"), for every slide the 2D rule picks (scope-want.ts), in every deck. The ring on the varices is the scene's (disease/scope-ring.ts,
+// The scope view on the figure (scope-lens.js, mock C1: "C1 is perfect"), for every slide that scope-want.ts picks, in every deck. The ring on the varices is the scene's (disease/scope-ring.ts,
 // the GPU, in world units: it eases in and out and moves with every zoom, pan and turn); this is its tap and its lens. A tap on the ring opens a round lens in the nearest free space beside it (never over
 // the cards, the bar or the bleed), joined to it by a faint cone, with the existing endoscopic view in it (the Tests card's own scope: its GPU field, its bleed and bands, the slide's own numbers) and a
 // caption of the grade. The lens is kept to its ring: on every frame the layer is moved by one `transform` to the same offset from the ring, so ring and lens move as one, never eased behind the figure. The cone
@@ -29,7 +29,7 @@ import { Control } from '../surface/Button.tsx';
 const ScopeView = lazyRetry(() => import('../tests/endo/EndoPane.tsx').then((m) => ({ default: m.ScopeView })));
 /** How long the camera must hold still before the cone is laid again and the lens is looked at once more, ms (a settle wait, not a move). */
 const STILL_MS = 160;
-/** The ring's tap: at least 44 px across (2D ringHit's reach: the ring's radius and 8 px, never under 22). */
+/** The ring's tap: at least 44 px across (ringHit's reach: the ring's radius and 8 px, never under 22). */
 const HIT = 44;
 /** How many times the lens that opens by itself looks for the ring before it gives up (the ring eases in: a slow device brings it later), about 200 ms apart. */
 const AUTO_TRIES = 24;

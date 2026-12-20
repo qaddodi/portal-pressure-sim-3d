@@ -1,7 +1,7 @@
-// The ascites deck agrees with itself (3D amendments to the copied 2D deck, src/decks/ag/ascites-amend.ts): a colour means what it says, a card and its chart measure the same thing, and the
+// The ascites deck agrees with itself (the amendments, src/decks/ag/ascites-amend.ts): a colour means what it says, a card and its chart measure the same thing, and the
 // words say what the model's numbers say. The numbers are the engine's own (a slide's state, run in node: no browser, no picture).
 import { AG_IDS } from '../src/decks/ag/raw.ts';
-import { merged2d } from './merged-css.ts';
+import { mergedCss } from './merged-css.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -90,7 +90,7 @@ test('words that say "stabilizes" or "stable" agree with the day card: no slide 
   });
 });
 
-test('ROOT CAUSE of the missing dot: the SAAG plane takes its patients from the slide\'s own `of` list (beside its tool), not only from tool.of, which the 2D deck never sets', () => {
+test('ROOT CAUSE of the missing dot: the SAAG plane takes its patients from the slide\'s own `of` list (beside its tool), not only from tool.of, which the deck never sets', () => {
   const body = readFileSync(new URL('../src/ui/talk/ToolCardBody.tsx', import.meta.url), 'utf8');
   assert.match(body, /case 'saag': return <SaagCard rows=\{\(\(\(tool\.of \?\? cs\.of\)/);
   for (const id of ['hf', 'map']) { const sl = slide(deck, id); assert.equal(sl.tool.kind, 'saag'); assert.equal(sl.tool.of, undefined); assert.ok(sl.of.length >= 3, id); }

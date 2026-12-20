@@ -12,7 +12,7 @@ import { Control } from '../surface/Button.tsx';
 
 const z = (id: string) => UI.zoomGroup.find((x) => x.id === id)!;
 
-/** The zoom pill, as index.html has it (#zoomPill): zoom in, zoom out, Fit, and in the Circuit view Turn upright (the 2D stylesheet shows it under `.cmap`). Zoom in is off inside the sinusoid. */
+/** The zoom pill, as index.html has it (#zoomPill): zoom in, zoom out, Fit, and in the Circuit view Turn upright (the stylesheet shows it under `.cmap`). Zoom in is off inside the sinusoid. */
 export function ZoomGroup() {
   const view = useShell((s) => s.view);
   const pill = useRef<HTMLDivElement>(null);

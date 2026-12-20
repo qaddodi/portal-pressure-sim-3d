@@ -1,4 +1,4 @@
-// Tests > Ascites and paracentesis (2D instruments.js createAbdomen), built as the one instrument layout (docs/approved/instrument-layout.md, 3 Dec 2026): no head; the belly is the screen (the
+// Tests > Ascites and paracentesis (instruments.js createAbdomen), built as the one instrument layout (docs/approved/instrument-layout.md, 3 Dec 2026): no head; the belly is the screen (the
 // litres, the grade and the daily balance written in it) with the pressure dial hugging its left side, as before the layout (Mohammad, 3 Dec 2026: the gauge returns, the belly bigger);
 // SAAG | Fluid protein, Fluid albumin as figure rows; Serum albumin, Diuretics, Volume to drain and Albumin as settings rows; Drain the
 // one primary. Its look is its own sheet, abdomen.css beside this file (docs/approved/instruments-own-look.md): a host gives the root its box and nothing else. A slide's data card shows the
@@ -102,8 +102,8 @@ function Line({ on, warn = false, children }: { on: boolean; warn?: boolean; chi
 export const abdomenShape = (v: AbLive | null) => ({ has: !!v, serum: v?.serum ?? null, diuretics: !!v?.diuretics, fluid: !!v?.fluid, hasTap: !!v?.tap });
 interface PaneIn { square?: number; noteAside?: boolean; tight?: boolean; side?: boolean; sideBelly?: number; fill?: boolean; view?: AbTab }
 
-/** The pressure dial: one drawing in a 76 × 128 box (2D iapDial), as wide as the sheet makes its box (--ab-dw, the belly's height × 76 / 128).
- *  It alone follows the pressure: the knob eases round the ring (2D knobStep, D_SURFACE on the arrive curve); a still dial costs nothing. */
+/** The pressure dial: one drawing in a 76 × 128 box (iapDial), as wide as the sheet makes its box (--ab-dw, the belly's height × 76 / 128).
+ *  It alone follows the pressure: the knob eases round the ring (knobStep, D_SURFACE on the arrive curve); a still dial costs nothing. */
 function Dial({ tab }: { tab: AbTab }) {
   const getV = useLiveGet<AbLive>();
   const iap = useLiveSel<AbLive, number>((v) => (v ? v.iap : NaN));

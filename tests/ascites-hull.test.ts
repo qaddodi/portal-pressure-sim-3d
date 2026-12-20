@@ -1,4 +1,4 @@
-// Organic ascites hull, package A (21 Nov 2026): the layout. Root cause pinned: the old body was the 2D outline extruded straight back (flat back, wall ribbons with aW = 0 running from MID to MID - 0.3, a flat lid),
+// Organic ascites hull, package A (21 Nov 2026): the layout. Root cause: the old body was the outline extruded straight back (flat back, wall ribbons with aW = 0 from MID to MID - 0.3, a flat lid),
 // so any turn showed flat sides. The hull's wall vertices all lie on MID and its depth grows with aW. Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +6,7 @@ import { ABDOMEN_OUTLINES } from '../src/scene/disease/kit/anatomy-b4.ts';
 import { fluidLevel } from '../src/scene/disease/kit/fluid-step.js';
 import { bulgeStep, outlinePolygon } from '../src/scene/disease/ascites.ts';
 import { HULL, HullLayout, fluidBase, hullHit, hullProfile, hullThickness } from '../src/scene/disease/ascites-hull.ts';
-import { x2d, y2d } from '../src/scene/figure-frame.ts';
+import { xPlane, yPlane } from '../src/scene/figure-frame.ts';
 import { createHash } from 'node:crypto';
 import { steady, timeOf } from './timing.ts';
 
@@ -23,7 +23,7 @@ const tris = (L: HullLayout): number[][] => { const o: number[][] = []; for (let
 const area = (L: HullLayout, [a, b, c]: number[]): number => {
   const p = L.pos; return ((p[b! * 3]! - p[a! * 3]!) * (p[c! * 3 + 1]! - p[a! * 3 + 1]!) - (p[c! * 3]! - p[a! * 3]!) * (p[b! * 3 + 1]! - p[a! * 3 + 1]!)) / 2;
 };
-const xy2 = (L: HullLayout, v: number): [number, number] => [x2d(L.pos[v * 3]!), y2d(L.pos[v * 3 + 1]!)];
+const xy2 = (L: HullLayout, v: number): [number, number] => [xPlane(L.pos[v * 3]!), yPlane(L.pos[v * 3 + 1]!)];
 const zOf = (L: HullLayout, v: number, th: { tf: number; tb: number }): number => {
   const p = L.aE[v]!, k = L.aK[v]!;
   return L.aLid[v] ? MID + (th.tb * 0 + (k > 0 ? th.tf : th.tb) * (k > 0 ? 1 : -1)) * p * Math.abs(k) : MID + (k > 0 ? th.tf : -th.tb) * p;

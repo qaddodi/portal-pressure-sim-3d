@@ -1,4 +1,4 @@
-// "Why?" (2D why.js): one causal sentence, a contribution waterfall and the formula, for a number the model made. The rows, as a pure function of the worker's `explain` answer.
+// "Why?" (the original why.js): one causal sentence, a contribution waterfall and the formula, for a number the model made. The rows, as a pure function of the worker's `explain` answer.
 import { fmt } from '../charts/fmt.ts';
 
 export interface Contribution { label: string; delta: number; other?: boolean }
@@ -30,7 +30,7 @@ export function waterfall(r: Explanation): WfRow[] {
   });
 }
 
-/** The words, from 2D why.js; tests/compare-words.test.ts finds each in the 2D source when PPS_2D_REPO points at a checkout. */
+/** The words, from the original why.js; tests/compare-words.test.ts finds each in the original source when PPS_2D_REPO points at a checkout. */
 export const WHY = {
   title: 'Why?', calculating: 'Calculating the contributions…', failed: 'The model couldn’t calculate this right now.', other: 'Interaction and other',
   waterfall: (unit: string) => `Contribution of each change · ${unit}`,

@@ -1,12 +1,12 @@
-// A 2D deck as the 3D app plays it: the words (copied, never retyped), the camera shot of every slide (cams.ts), what it needs is read from decks/hp/hooks.ts, and its
-// model chain (numbers.ts). Everything 3D here is DERIVED from the copied slide, so a change in the 2D deck changes the 3D one with it and nothing is typed twice.
-// Deck-agnostic: `buildDeck` takes any copied 2D deck; the R-to-W loaders are in ./kit/index.ts.
+// A deck as the 3D app plays it: the words (copied, never retyped), the camera shot of every slide (cams.ts), what it needs is read from decks/hp/hooks.ts, and its
+// model chain (numbers.ts). Everything 3D here is DERIVED from the copied slide, so a change in the deck changes the 3D one with it and nothing is typed twice.
+// Deck-agnostic: `buildDeck` takes any copied deck; the R-to-W loaders are in ./kit/index.ts.
 import { SHOTS, type Shot } from '../../scene/camera/shots.ts';
-import { place, type Cam2D, type Placed } from './cams.ts';
+import { place, type PlaneCam, type Placed } from './cams.ts';
 import { parseWords, type Piece } from './numbers.ts';
 import type { CopiedDeck, CopiedSlide } from './types.ts';
 
-/** The words a slide carries, as the 2D deck has them (absent where the slide has none). */
+/** The words a slide carries, as the deck has them (absent where the slide has none). */
 export interface Words {
   kicker: string; title: string; line: string | null; notes: string; ask: [string, string];
   vignette: string | null; caseQ: string | null; caveat: string | null; cite: string | null;
@@ -24,7 +24,7 @@ export interface RwSlide {
   placed: Placed;
   /** The name this slide's camera shot is registered under (SHOTS), for the scene's `goTo`. A lobule or sinusoid slide has the scale view's shot. */
   shot: string;
-  /** The 2D slide, whole (every other field: tiles, tool, compare, lens …), for the batches that carry it out. */
+  /** The slide, whole (every other field: tiles, tool, compare, lens …), for the batches that carry it out. */
   copied: CopiedSlide;
 }
 
@@ -36,9 +36,9 @@ export interface RwDeck {
   copied: CopiedDeck;
 }
 
-/** Words of a 2D deck that 3D states otherwise, each keyed by the exact 2D text. A test fails when the 2D text changes (so the entry is reviewed and dropped), and nothing else is retyped here.
+/** Words of a deck that 3D states otherwise, each keyed by the exact original text. A test fails when the text changes (so the entry is reviewed and dropped), and nothing else is retyped here.
  *  21 Nov (owner's rule: Baveno VIII only): the NSBB response is a fall of ≥10% or to ≤12 mmHg
- *  in primary prophylaxis (fact nsbb.response: Baveno V and VI, kept by Baveno VIII; ≥20% or ≤12 after a bleed, owner 11 Dec 2026); 2D's check read ">10% and to <12". */
+ *  in primary prophylaxis (fact nsbb.response: Baveno V and VI, kept by Baveno VIII; ≥20% or ≤12 after a bleed, owner 11 Dec 2026); the original's check read ">10% and to <12". */
 export const WORD_FIXES: Record<string, string> = {
 };
 const said = (t: string): string => WORD_FIXES[t] ?? t;
@@ -58,7 +58,7 @@ export function buildDeck(c: CopiedDeck): RwDeck {
         vignette: str(s.vignette), caseQ: str(s.caseQ), caveat: str(s.caveat), cite: str(s.cite),
         pieces: line ? parseWords(line) : [],
       },
-      placed: place(s.cam as Cam2D, s.view),
+      placed: place(s.cam as PlaneCam, s.view),
       shot: shotName(c.id, s.id),
       copied: s,
     };

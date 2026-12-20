@@ -37,5 +37,5 @@ export function solverWarmer(rounds = 30): () => boolean {
 /** What the names' placement makes once and keeps, made a step at a time. */
 function* madeAhead(): Generator<void, void, void> {
   yield* figureCoursesSteps();
-  for (const s of STATIONS) if (s.kind === 'organ' && s.at2d) yield* placedNameSpotsSteps(s.name);
+  for (const s of STATIONS) if (s.kind === 'organ' && s.atPlane) yield* placedNameSpotsSteps(s.name);
 }

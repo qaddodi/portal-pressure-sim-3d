@@ -22,7 +22,7 @@ export const buildNote = (label: string): string => `Build ${label || 'local'}`;
 export const settingsBuildRow = (label: string, newer: string | null, busy: boolean): { text: string; action: string | null } =>
   ({ text: buildNote(label), action: busy ? 'Reloading…' : newer !== null ? 'Update now' : null });
 
-/** This copy's service worker scope and cache-name prefix (2D: `pps@<scope path>@`; the 3D app's caches use `pps3d@`). */
+/** This copy's service worker scope and cache-name prefix (original: `pps@<scope path>@`; the 3D app's caches use `pps3d@`). */
 export const cachePrefix = (href: string) => `pps3d@${new URL('./', href).pathname}@`;
 /** The address to reload to: this page's own, with `r` set to now, and (when `state` is given: the link to what is on the screen, share-wire.ts shareLinkNow) the talk and slide, or the
  *  patient with its settings, view, selection and camera, in place of whatever the address said when the page was opened (the page's address does not follow the screen, so reloading it

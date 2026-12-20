@@ -1,7 +1,7 @@
-// The search's "Go to" group (2D palette.js, "Go to a structure"): every drawn vessel by its name, and the organs. Choosing one selects it, as 2D's `ctx.select` does: the vessel
-// is lit on the figure and the tap-anything card opens for it (selection.ts); the abdomen goes to the Ascites instrument instead of a card (2D main.js select). The names are the
-// topology's own labels (the same list 2D builds), so a test holds this table to UI.search.commands, which is the 2D inventory's. Pure apart from the two stores it writes.
-// (2D's select does not move the camera, so neither does this.)
+// The search's "Go to" group (original palette.js, "Go to a structure"): every drawn vessel by its name, and the organs. Choosing one selects it, as the original's `ctx.select` does: the vessel
+// is lit on the figure and the tap-anything card opens for it (selection.ts); the abdomen goes to the Ascites instrument instead of a card (original main.js select). The names are the
+// topology's own labels (the same list original builds), so a test holds this table to UI.search.commands, which is the original inventory's. Pure apart from the two stores it writes.
+// (the original's select does not move the camera, so neither does this.)
 import { EDGES } from '../../engine/hales/portal/topology.js';
 import { HIDDEN_EDGES } from '../../scene/anatomy/source.ts';
 import { selectStructure, type Sel } from '../action/selection.ts';

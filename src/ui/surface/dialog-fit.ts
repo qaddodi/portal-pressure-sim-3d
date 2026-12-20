@@ -2,7 +2,7 @@
 //   where a dialog's foot rests: a size-l dialog in sheet mode is a sheet from the foot that rests on the dock, or on the on-screen keyboard while it is up;
 //     every other dialog (any size in float mode, a size-s one in sheet mode) is centred in the room above the keyboard.
 //   the keyboard: iOS draws it over the page without shrinking the layout viewport, so its height is the layout viewport's foot less the visual viewport's
-//     (2D palette.js fitList, util.js visibleBottom; Search's own fit until 27 Nov, now the shell's for every dialog).
+//     (palette.js fitList, util.js visibleBottom; Search's own fit until 27 Nov, now the shell's for every dialog).
 //   the focus trap: Tab and Shift Tab walk the dialog's controls and wrap at either end; focus that has left the dialog comes back to its first (or last) control.
 import type { SURFACES } from './kinds.ts';
 import type { SurfaceMode } from './mode.ts';

@@ -55,7 +55,7 @@ export const septaGrowth = (septU: number): number => growthForArea(SEPTA_AREA, 
 /** The portal-tract stage a full PSVD (`params.psvd` 1) draws: at the preset's 0.7 that is 0.56 against schisto's 0.62. */
 export const PSVD_TRACT = 0.8;
 /** The three channels' growth goals, from the lobule's fibrosis values: the septa by cirrhosis (area linear in c ^ 1.5), the portal tracts by the stage whose area is
- *  linear in the slider, and the vein by 2D's scarGrowth (with the painter's own onsets, 0.03 and 0.05). */
+ *  linear in the slider, and the vein by the original's scarGrowth (with the painter's own onsets, 0.03 and 0.05). */
 export function growGoal(s: { septU: number; fibPre: number; fibPost: number; psvdU?: number }): [number, number, number] {
   const g = (x: number) => clamp(x, 0, 1) ** 1.1;
   // (PSVD carries periportal scar on top of its narrowed venules, lighter than schisto's: his 20 Dec ruling, docs/pathology-spec.md decision 6)

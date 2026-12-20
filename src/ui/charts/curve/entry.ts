@@ -1,5 +1,5 @@
 // The registry entry of the curve chart (one file per chart, so the threads that port the charts never edit the same lines of registry.ts).
-// The 2D app's `curve` tool (a parameter sweep, or a reading against a reading) and its `course` tool (one reading over the days after an event) are one kind here, as there.
+// The original `curve` tool (a parameter sweep, or a reading against a reading) and its `course` tool (one reading over the days after an event) are one kind here, as there.
 import type { ChartKind } from '../registry.ts';
 import { againstSpecimen, courseSpecimen, courseWaitingSpecimen, relationSpecimen, tipsSpecimen } from './specimens.ts';
 

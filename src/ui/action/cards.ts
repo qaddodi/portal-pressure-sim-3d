@@ -1,5 +1,5 @@
-// The tap-anything cards: for a vessel, an organ or a part of the lobule, what it reads and what can be done to it. A port of the 2D app's actions.js (the card catalogue):
-// the same words, verbs, ranges and readings, held to the 2D app's own answers by tests/action-cards.test.ts (tests/fixtures/actions-baseline.json, scripts/gen-actions.mjs).
+// The tap-anything cards: for a vessel, an organ or a part of the lobule, what it reads and what can be done to it. A port of the original actions.js (the card catalogue):
+// the same words, verbs, ranges and readings, held to the original answers by tests/action-cards.test.ts (tests/fixtures/actions-baseline.json, scripts/gen-actions.mjs).
 // A card is a fixed description: its readings are functions of an Env (a frame, the patient's parameters, the healthy reference) and its verbs are carried out through an Act
 // (the changes go through updateParams, so each lands in History as one entry). Nothing here draws; ActionCard.tsx does.
 import { EDGES, JUNCTION_HOST_ENDS, partOf, SHUNT_PORTAL, SHUNT_SYSTEMIC, dMinOf, edgePresent } from '../../engine/hales/portal/topology.js';
@@ -370,7 +370,7 @@ for (const id of ['liver', 'heart', 'varices', 'gastric', 'spleen']) { const c =
 for (const e of edges) if (e.kind !== 'wedge') EDGE_CARD.set(e.id, edgeCard(e));
 const LOBULE_CARD = lobuleCards(), HEP_CARD = hepatocyteCards();
 
-/** The card for a selection, or null where it has none (a structure the 2D app has no card for either). */
+/** The card for a selection, or null where it has none (a structure the original has no card for either). */
 export function cardFor(selIn: Sel | null): Card | null {
   const sel = normalizeSel(selIn);
   if (!sel) return null;

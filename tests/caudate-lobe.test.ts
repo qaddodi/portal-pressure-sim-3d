@@ -1,15 +1,15 @@
-// The caudate lobe and its short hepatic veins in the anatomy (organs/caudate.ts, vessels/caudate-veins.ts; 2D pin b3058ef3 anatomy.js CAUDATE). Mohammad, 21 Nov, slide 8 of Sites and causes
-// (Budd-Chiari): "No real caudate lobe or veins from it at all": the callout pointed at empty liver. Root cause: the 3D app drew the 2D plate's caudate only as the Circuit's lane; the anatomy had no lobe mesh and the
+// The caudate lobe and its short hepatic veins in the anatomy (organs/caudate.ts, vessels/caudate-veins.ts; pin b3058ef3 anatomy.js CAUDATE). Mohammad, 21 Nov, slide 8 of Sites and causes
+// (Budd-Chiari): "No real caudate lobe or veins from it at all": the callout pointed at empty liver. Cause: the app drew the caudate only as the Circuit's lane; the anatomy had no lobe mesh and the
 // three short veins that CAUDATE draws were never built (network.ts NOT_DRAWN_FEEDERS). These pin the lobe's shape and place, the veins' course into the cava's wall, their fade and their cava rule, and the slide's calls.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CAUDATE_FRONT_Z, caudateGeometry, caudateScale } from '../src/scene/organs/caudate.ts';
-import { x2d, x3, y2d, y3 } from '../src/scene/figure-frame.ts';
+import { xPlane, x3, yPlane, y3 } from '../src/scene/figure-frame.ts';
 import { organFrontZ } from '../src/scene/organs/organ-front.ts';
 import { anchorPoint } from '../src/scene/labels/figure-cards.ts';
 import { AlwaysDepth, AlwaysStencilFunc, NotEqualStencilFunc, ReplaceStencilOp, Vector3 } from 'three';
 import { PALETTES } from '../src/scene/palette.ts';
-import { ORGAN_ANCHOR_2D } from '../src/scene/labels/figure-targets.ts';
+import { ORGAN_ANCHOR_PLANE } from '../src/scene/labels/figure-targets.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { CAUDATE_HOST, CAUDATE_VEIN_ID, CAUDATE_WHEN } from '../src/scene/vessels/caudate-veins.ts';
 import { cavaPieceOf, fadeOf, opensIntoCava } from '../src/scene/vessels/fades.ts';
@@ -26,7 +26,7 @@ test('the lobe is a closed egg about PLACED_CAUDATE, its front facing the viewer
   const edges = new Map<string, number>();
   for (let t = 0; t < idx.count; t += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]] as const) { const u = idx.getX(t + a), v = idx.getX(t + b), k = u < v ? `${u}|${v}` : `${v}|${u}`; edges.set(k, (edges.get(k) ?? 0) + 1); }
   assert.ok([...edges.values()].every((n) => n === 2), 'a closed surface');
-  {   // (placed path: the lobe is the approved mock's egg about PLACED_CAUDATE, not 2D's outline; organs-placed.test.ts pins its shape)
+  {   // (placed path: the lobe is the approved mock's egg about PLACED_CAUDATE, not the original outline; organs-placed.test.ts pins its shape)
     const { c, ax } = PLACED_CAUDATE;
     let front = 0;
     for (let i = 0; i < pos.count; i++) {
@@ -38,11 +38,11 @@ test('the lobe is a closed egg about PLACED_CAUDATE, its front facing the viewer
 });
 
 test('the callout\'s anchor lies inside the lobe (it points at the real lobe)', () => {
-  const a = organAnchor('caudate') as { at2d: readonly [number, number] }, [x, y] = a.at2d;
+  const a = organAnchor('caudate') as { atPlane: readonly [number, number] }, [x, y] = a.atPlane;
   assert.ok(((x3(x) - PLACED_CAUDATE.c[0]) / PLACED_CAUDATE.ax[0]) ** 2 + ((y3(y) - PLACED_CAUDATE.c[1]) / PLACED_CAUDATE.ax[1]) ** 2 < 1, `anchor (${x}, ${y}) is inside the egg seen from the front`);
 });
 
-test('growth: the lobe enlarges as 2D does, taller than wide, never shrinks', () => {
+test('growth: the lobe enlarges as the original does, taller than wide, never shrinks', () => {
   assert.deepEqual(caudateScale(0), [1, 1]);
   const [sx, sy] = caudateScale(1);
   assert.ok(sx > 1 && sy > sx);
@@ -52,8 +52,8 @@ test('the three short veins: in the network as one group on the cava, from insid
   const v = NETWORK_BY_ID.get(CAUDATE_VEIN_ID)!;
   assert.ok(v && v.feeder?.host === CAUDATE_HOST && v.feeder.when === CAUDATE_WHEN && v.plan?.kind === 'feeder');
   assert.equal(v.plan!.kind === 'feeder' && v.plan.list.length, 3, 'one course a vein (the approved cv1 to cv3)');
-  // (placed path: the cava is the approved IVC course, PLACED_COURSES.ivc, read in 2D units)
-  const ivc2 = (PLACED_COURSES.ivc ?? []).map((q) => [x2d(q[0]!), y2d(q[1]!)] as [number, number]), axisOf = ivc2;
+  // (placed path: the cava is the approved IVC course, PLACED_COURSES.ivc, read in figure units)
+  const ivc2 = (PLACED_COURSES.ivc ?? []).map((q) => [xPlane(q[0]!), yPlane(q[1]!)] as [number, number]), axisOf = ivc2;
   const axisX = (y: number) => axisOf.reduce((b, q) => (Math.abs(q[1] - y) < Math.abs(b[1] - y) ? q : b))[0];
   if (v.plan!.kind !== 'feeder') return;
   for (const f of v.plan!.list) {
@@ -120,8 +120,8 @@ test('the lobe on the liver\'s back is depth-tested and drawn before the liver; 
 
 test('a mark or step on the lobe sits on its dome, not at the organ plane in front of it; every other organ keeps its place', async () => {
   const deck = (await loadAgDeck('budd-chiari')) as unknown as CopiedDeck, s = deck.slides.find((x) => x.id === 'dx')!;
-  const cards = figureCalls(figurePlan(s)).cards, out = new Vector3(), lobe = organAnchor('caudate') as { at2d: readonly [number, number] };
-  const on = cards.filter((k) => 'at2d' in k.anchor && k.anchor.at2d[0] === lobe.at2d[0] && k.anchor.at2d[1] === lobe.at2d[1]);
+  const cards = figureCalls(figurePlan(s)).cards, out = new Vector3(), lobe = organAnchor('caudate') as { atPlane: readonly [number, number] };
+  const on = cards.filter((k) => 'atPlane' in k.anchor && k.anchor.atPlane[0] === lobe.atPlane[0] && k.anchor.atPlane[1] === lobe.atPlane[1]);
   assert.ok(on.length > 0, 'the slide has a card on the lobe');
   for (const k of on) { assert.equal((k.anchor as { z?: number }).z, CAUDATE_FRONT_Z); assert.equal(anchorPoint(k.anchor, out)!.z, CAUDATE_FRONT_Z); }
   assert.ok(Math.abs(CAUDATE_FRONT_Z - (PLACED_CAUDATE.c[2] + PLACED_CAUDATE.ax[2])) < 0.003, 'placed path: the egg\'s front');   // (the egg's own front pole)

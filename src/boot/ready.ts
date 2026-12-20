@@ -97,7 +97,7 @@ export function figureDrawn(): void {
   }
 }
 
-/** The renderer cannot produce the figure (its context was lost before the first picture): a terminal state, not a slow one. The splash says so with Reload and the 2D link (index.html `ppsBootRendererFail`); a start already released is left alone. */
+/** The renderer cannot produce the figure (context lost before the first picture): terminal. The splash says so with Reload (index.html `ppsBootRendererFail`); a released start stays. */
 export function rendererFailed(reason: string): void {
   if (done || !waiting) return;
   done = true; waiting = false;

@@ -25,7 +25,7 @@ test('the wallet swaps and a new slide brings the words back without counting as
 
 const stops = stopsOf(HVPG_DECK);
 
-test('the talk plays title, the 16 slides (the 2D deck\'s 13, two from the gradients talk, 2 Dec 2026, and the Garcia-Tsao paper, 11 Dec; a case first where a slide has one), quick check', () => {
+test('the talk plays title, the 16 slides (the deck\'s 13, two from the gradients talk, 2 Dec 2026, and the Garcia-Tsao paper, 11 Dec; a case first where a slide has one), quick check', () => {
   assert.deepEqual(stops.map((s) => (s.kind === 'slide' ? s.slide.id : s.kind)), ['title', 'route', 'free', 'wedge', 'wedge-sinusoid', 'hvpg', 'hvpg-paper', 'where', 'presin', 'eus', 'eus-ladder', 'how-ppg', 'ppg', 'heart', 'bc', 'plane', 'summary', 'check']);
   const walk = [first()]; for (let p = first(), n = next(stops, p); n.stop !== p.stop || n.beat !== p.beat; p = n, n = next(stops, p)) walk.push(n);
   const beats = stops.flatMap((s, i) => Array.from({ length: s.kind === 'slide' ? s.beats : 1 }, (_, b) => `${i}.${b}`));
@@ -42,7 +42,7 @@ test('Back from the first beat of a slide lands on the last beat of the slide be
   assert.deepEqual(goto(stops, 99), { stop: 17, beat: 0 });
 });
 
-test('the case card is met only going forward (2D `to > lastAt`, `noCase` on a start)', () => {
+test('the case card is met only going forward (original `to > lastAt`, `noCase` on a start)', () => {
   // Back from the slide a case opens goes on to the slide before: it never lands on the card again
   assert.deepEqual(back(stops, { stop: 1, beat: 1 }), { stop: 0, beat: 0 });
   // a start, a resume or a link lands on the slide itself; a jump forward still meets its card

@@ -1,5 +1,5 @@
 // The scope on paper (the printed lecture notes; owner, 14 Dec 2026: "build the missing ones in code ... endoscopy should print, clean, real looking"). The slide's endoscopic view is drawn
-// in the frame app (deck/figures/snap-walk.ts), where the slide's own state is the model's: the field is shaded by the 2D app's own shader on the charts' shared drawer (endo-under.ts), as the
+// in the frame app (deck/figures/snap-walk.ts), where the slide's own state is the model's: the field is shaded by its own shader on the charts' shared drawer (endo-under.ts), as the
 // pane does, and kept as a picture under the same bezel the card lays (frame.ts scopeFrame). It is a round picture of the lumen, no card around it. Written as an SVG the notes lay as a figure.
 import { latest } from '../../../engine/index.ts';
 import { gastricUp } from '../../../engine/hales/portal/scenario.js';

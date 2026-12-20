@@ -25,7 +25,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
   A stalled frame counts at most `MOTION_HITCH_MS` of motion, read as `f.motionDt`, never an animator's own clamp.
 - **One source of time (21 Nov).** Read time with `clock.now()`, wait with `clock.after(fn, ms, tag)` (page time, scaled, cancellable, counted in `clock.stats().timers`),
   poll with `clock.every`, cancel with `clock.cancel(id)`. `performance.now`, `setTimeout` and `setInterval` live only in `src/clock/` (`tests/one-time.test.ts`).
-  The byte-copied 2D `.js` files take injected timers; the lint's `raw-time` rule holds each to the hits it has at the fork point. The audit's speed mode is `clock.setScale(n)`.
+  The byte-copied `.js` files take injected timers; the lint's `raw-time` rule holds each to the hits it has at the fork point. The audit's speed mode is `clock.setScale(n)`.
 - **Per-frame DOM writes are `transform` and `opacity` only**, written by a clock system, never through React state.
 - **No card pages (owner, 28 Nov).** A slide's words, a case or a summary table's rows that do not fit their card are never paged ("1 of 2") and never scroll:
   the slide is cut into more slides, each with its own card (`SPLIT_PAGES` in `src/decks/overlay.ts`, laid on when the deck loads; the new slides are `<id>-2`, `<id>-3`; `tests/no-card-pages.test.ts`).
@@ -36,7 +36,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 - **Everything the pin feeds is listed and stamped (13 Dec).** `scripts/pin-derived.mjs` lists each family (departures `*-3d.json`, csph fingerprint, case numbers, histories, tutorial, action fresh frames);
   each generator writes the engine commit it was made at (`tests/fixtures/pin-stamps.json`, or its own stamp), `npm run repin -- --check` lists the stale ones, and `tests/pin-stamps.test.ts` fails while one is stale.
   A new `scripts/gen-*.mjs` must go in `DERIVED` (and stamp itself) or in `NOT_PIN_DERIVED` with the reason. Never edit a stamp.
-- **Numbers match the recorded baseline.** The 2D app is retired; the recorded numbers (`tests/fixtures/*-numbers*.json`, `tests/engine-numbers.test.ts`) are this app's own baseline.
+- **Numbers match the recorded baseline.** The recorded numbers (`tests/fixtures/*-numbers*.json`, `tests/engine-numbers.test.ts`) are this app's own baseline.
   When the engine deliberately moves on they are recorded from the engine by `repin` (every deck, every slide; `tests/engine-departures.ts`), never by hand; `tests/engine-departures.test.ts` fails until they are.
 - **A clinical number is typed once (`docs/clinical-facts.md`).** Every dose, duration, threshold and definition lives in `src/clinical/facts.ts` with its source statement
   and is read with `{fact:key}` in a deck's words, say lines and About, or `factText('key')` in code. `tests/clinical-facts.test.ts` fails when a fact's typed form appears outside the table,

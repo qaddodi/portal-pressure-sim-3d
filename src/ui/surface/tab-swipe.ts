@@ -1,15 +1,15 @@
 // The one sideways swipe between a surface's tabs (menu unification, stage 3: reports/menu-unification.md 3.2 "One tab swipe"; owner, 23 Nov: "can swipe between tabs of
-// menus on touch screens basically"). Generalised from the Tests card's (2D dock.js, the touch handlers on the body; menu.js swipeTabs for the menu's lists): the open pane
+// menus on touch screens basically"). Generalised from the Tests card's (original dock.js, the touch handlers on the body; menu.js swipeTabs for the menu's lists): the open pane
 // follows the finger with the next (or previous) tab's pane beside it, peeking in; on release it eases to whichever is nearer, or on to the next one after a quick flick
 // (pageGo, with the finger's own speed carried on). Past the first or last tab it gives a third of the finger and springs back. A vertical move stays the sheet's pull or
 // the list's scroll; a slider, a field and the stent editor keep their own drags (ownsSideways). Touch events are only sent by a touch screen, so a mouse never swipes.
 // The Tests card, Treat and the main menu wire this one; each says how its panes are found, put beside the open one and landed (the API below).
 // What is written while the finger moves is `transform` alone, by the clock (menu/motion.ts follow and glide); the page is read at the touch or at the claim, never as the
 // finger moves.
-// @ts-ignore plain JS copied from the 2D app
+// @ts-ignore plain JS copied from the original app
 import { ownsSideways, pageGo } from '../menu/swipe.js';
 import { OWNS_DRAG, axisFrom } from './gesture.ts';
-// @ts-ignore plain JS copied from the 2D app
+// @ts-ignore plain JS copied from the original app
 import { releaseSpeed, carryCurve, cssCurve, D_SMALL } from '../tests/kit/ease.js';
 import { follow, glide, type Glide } from '../menu/motion.ts';
 import { clock } from '../../clock/frame.ts';

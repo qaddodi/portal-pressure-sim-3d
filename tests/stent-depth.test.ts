@@ -1,5 +1,5 @@
 // The TIPS / DIPS stent and the vein stent hide behind a vessel nearer the camera (Mohammad, 30 Nov: "it feels like it is ALWAYS ON TOP of other blood vessels").
-// ROOT CAUSE: every DeviceObject drew with depthTest = false (the 2D rule "devices over the vessels"), so the stent's fill, ink and shadow ignored the vessels' depth.
+// ROOT CAUSE: every DeviceObject drew with depthTest = false (the original rule "devices over the vessels"), so the stent's fill, ink and shadow ignored the vessels' depth.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CelScene } from '../src/scene/scene.ts';

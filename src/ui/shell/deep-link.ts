@@ -1,6 +1,6 @@
-// Deep links, for a syllabus or a class page, as the 2D app reads them (main.js openDeepLink):
+// Deep links, for a syllabus or a class page, as the original reads them (main.js openDeepLink):
 //   ?script=<id> (&slide=<n>) (&slideId=<slide id>)   opens that talk at that slide (the first when absent); a slide id wins where the talk still has it, so a link made
-//                               before the talk was edited opens the slide it named (4 Dec review E-13); the number is the 2D app's and the fallback
+//                               before the talk was edited opens the slide it named (4 Dec review E-13); the number is the original and the fallback
 //   ?preset=<id>                opens that patient in free play
 //   ?home=explore|present       opens the menu, at Patients or at Present
 //   #s=<code>                   the share link (shell/share.ts); from a talk its code also names the talk and slide (`talk`), read by `talkInHash`

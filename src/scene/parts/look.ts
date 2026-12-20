@@ -92,9 +92,9 @@ export const lookPart = scenePart<CelScene>()({
   },
   /** Count Change and Congestion from a pinned moment's node pressures (Compare > Change), or from the healthy patient again (null). */
   setLensRef(P: ArrayLike<number> | null): void { this.lens.setRef(P); this.moving = true; },
-  /** A "change since" slide's reference (2D: stage.changeRef): the node pressures the Since lens counts from, a slide's own state; null takes the arrival state again. The lobule counts from the same one. */
+  /** A "change since" slide's reference (stage.changeRef): the node pressures the Since lens counts from, a slide's own state; null takes the arrival state again.  */
   setSinceRef(P: ArrayLike<number> | null): void { this.lens.setSinceRef(P); this.feedLobuleRef(); this.moving = true; },
-  /** The lobule's colours count from the Since reference while that lens is on, from the healthy patient otherwise (2D: lobule-model.js sinceOf). */
+  /** The lobule's colours count from the Since reference while that lens is on, from the healthy patient otherwise (original: lobule-model.js sinceOf). */
   feedLobuleRef(): void { this.lobule.setReference(this.lens.lens === 'since' ? this.lens.sinceReference : this.healthyP); },
 });
 export type LookPart = typeof lookPart;

@@ -1,5 +1,5 @@
 // The Doppler probe picks its place once and holds it (owner, 23 Nov 2026: "the ultrasound probe seems to be jumping around a lot to find its location ... just pick a spot right away and doesn't change so easily unless needed").
-// Root cause: the place search (2D fitPose) was re-run every 50 to 150 ms for as long as the slide stood, against inputs that change all the time (the labels it avoids, which settle around the probe; the camera's map; a card's
+// Root cause: the search (fitPose) was re-run every 50-150 ms while the slide stood, against inputs that keep changing (the labels it avoids, settling round the probe; the camera's map; a card's
 // glide), and its kept place gave way to "better" whenever a label crossed it or the quieter figure shifted. The place is now chosen once the camera and the cards have landed, then only verified against the cards and the stage
 // (labels and the quieter-figure score never move it); it is chosen again only when the vessel or third changes or the cards truly cover it for a moment.
 import { test } from 'node:test';

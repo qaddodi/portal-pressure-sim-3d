@@ -81,7 +81,7 @@ test('wording rules read the words on the cards', () => {
   assert.equal(buildScreen({ app: app(), dom: dom({ cards: [ok] }) }).findings.length, 0);
 });
 
-test('the screen report is plain data with the 2D app\'s parts, a summary text under 2 KB, and a stable form without times or memory', () => {
+test('the screen report is plain data with the original app\'s parts, a summary text under 2 KB, and a stable form without times or memory', () => {
   const s = buildScreen({ app: app(), dom: dom({ labels: [label('Portal vein', 40, 100)] }), detail: 'full' });
   for (const p of ['page', 'camera', 'cards', 'labels', 'figure', 'deck', 'a11y', 'health', 'findings']) assert.ok(p in s, p);
   assert.doesNotThrow(() => JSON.stringify(s));

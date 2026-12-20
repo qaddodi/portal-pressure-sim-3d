@@ -1,5 +1,5 @@
 // The audit's 21 Nov report (?audit v2), the findings that were the app's: the profile chart past its card's foot, the summary table's blood pressure cell; and the two that were the audit's own.
-import { merged2d } from './merged-css.ts';
+import { mergedCss } from './merged-css.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { cardSeries, cardSizeSnap, type Sample } from '../src/ui/debug/watch/mot
 
 const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('the profile chart is never taller than the room its data card leaves it (2D --pz-room, never under 11 em): the Mac case slides had it 88 to 141 px past the card', () => {
+test('the profile chart is never taller than the room its data card leaves it (--pz-room, never under 11 em): the Mac case slides had it 88 to 141 px past the card', () => {
   const f = 12, own = layoutHeight(430, f, 'wide', false, 9)!;
   assert.equal(heldToRoom(own, undefined, f), own, 'no room measured: the height as it is');
   assert.equal(heldToRoom(own, 0, f), own, 'a stacked card has no room');
@@ -26,10 +26,10 @@ test('the profile card is handed the room, and holds its height to it', () => {
   assert.match(pc, /deps=\{\[[^\]]*\broom\b/);
 });
 
-test('the summary table\'s blood pressure cell wears 2D\'s .bp (it wraps at its space), in the reference cell, the one cell that prints a number (presenter-question.js summaryTable)', () => {
+test('the summary table\'s blood pressure cell wears the original .bp (it wraps at its space), in the reference cell, the one cell that prints a number (presenter-question.js summaryTable)', () => {
   const t = src('src/ui/cards/TableCard.tsx');
   assert.match(t, /c\.k === 'map' \? 'num ref bp' : 'num ref'/);
-  assert.match(merged2d('app-04-presenter.css'), /td\.num\.bp \{ white-space: normal/);
+  assert.match(mergedCss('app-04-presenter.css'), /td\.num\.bp \{ white-space: normal/);
 });
 
 // a minimal element for roleOf: its own classes and its ancestors', matched against the selector lists roleOf asks for (.class, [class*="x"], tag)
@@ -39,12 +39,12 @@ const el = (classes: string[], ancestors: { classes: string[]; tag?: string }[] 
   return { classList: { contains: (c: string) => classes.includes(c) }, closest: (sel: string) => chain.find((n) => hit(n, sel)) ?? null } as unknown as Element;
 };
 
-test('the words\' size is the paragraph\'s: a figure\'s step marker (.pz-step, 2D\'s max(12px, .68em) circle) inside the words is not "the words shrank to fit" (the two slides with {#1} in the line)', () => {
+test('the words\' size is the paragraph\'s: a figure\'s step marker (.pz-step) inside the words is not "the words shrank to fit" (the two slides with {#1} in the line)', () => {
   const line = { classes: ['pz-line'] };
   assert.equal(roleOf(el([], [line])), 'body');
   assert.equal(roleOf(el(['pz-step'], [line])), 'other');
   assert.equal(roleOf(el(['pz-pill'], [line])), 'other');
-  assert.match(merged2d('app-04-presenter.css'), /\.pz-step \{[^}]*font-size: max\(12px, \.68em\)/);
+  assert.match(mergedCss('app-04-presenter.css'), /\.pz-step \{[^}]*font-size: max\(12px, \.68em\)/);
 });
 
 test('a card leaving and the one coming in are two series, so the swap of one for the other is not a card that "snapped" in height', () => {
@@ -127,7 +127,7 @@ test('a bare number cut off or off screen names the element it is in, and the le
   assert.match(src('src/clock/render-stats.ts'), /Math\.floor\(\(have\.length - 1\) \* 0\.6\)/);
 });
 
-test('a chart\'s own height shrinks with its card\'s fit (2D `.pz-curve { height: cv-h * var(--pz-fit) }`): at a fit under 1 the stent slides\' PPG chart stood 53 px past the card on an iPhone', async () => {
+test('a chart\'s height shrinks with its card\'s fit (`.pz-curve { height: cv-h * var(--pz-fit) }`): at a fit under 1 the stent slides\' PPG chart stood 53 px past the card on a phone', async () => {
   const { ctxOf } = await import('./charts-helpers.ts');
   const { fitHeight } = await import('../src/ui/charts/scene.ts');
   const { evGraphFrame } = await import('../src/ui/charts/evgraph/frame.ts');
@@ -164,7 +164,7 @@ test('the Tests cards, the deck screen and the doppler measure after the observe
 });
 
 test('the phone dock\'s readouts are never narrower than their tiles (a reading ran 14 to 21 px off the right edge after the Ascites, TIPS Doppler and Recompensation talks)', () => {
-  const css = merged2d('app-10-thumb-dock.css');
+  const css = mergedCss('app-10-thumb-dock.css');
   assert.match(css, /\.app\.thumb \.vdock \.readouts:not\(\.all\) \{ width: auto; min-width: max-content;/);
   assert.match(css, /\.vdock:not\(\.mini\) \.readouts:not\(\.all\) \{ width: auto; min-width: max-content; \}/);
 });

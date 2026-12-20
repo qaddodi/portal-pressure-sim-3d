@@ -1,5 +1,5 @@
 // A station's dot stands on its own structure (design lead, 15 Dec 2026, the notes render at 6b1eeecc4, N2: "Right atrium 15" hung on the cava with the heart beside it, so it read as the IVC's
-// name and "IVC 13" under it as the atrium's; hvpg Fig 16, where-resistance Fig 5, sites Fig 12). The 2D app lights the right atrium as the heart (TARGETS organ 'heart', no vessel); its
+// name and "IVC 13" under it as the atrium's; hvpg Fig 16, where-resistance Fig 5, sites Fig 12). The original app lights the right atrium as the heart (TARGETS organ 'heart', no vessel); its
 // topology node is where the cava ends, on the cava's line at the heart's left edge. A point station lit as an organ and no vessel stands on that organ's front face, clear of every vessel
 // drawn over it, on the screen and on paper, on every screen size.
 import { test } from 'node:test';
@@ -30,7 +30,7 @@ const organLit = STATIONS.filter((s) => {
   return s.kind === 'point' && !!t?.organ && !t.edges?.length;
 });
 
-test('a point station the 2D app lights as an organ stands on that organ\'s front face, with no vessel drawn over its dot', () => {
+test('a point station the original app lights as an organ stands on that organ\'s front face, with no vessel drawn over its dot', () => {
   assert.ok(organLit.some((s) => s.id === 'RA'), 'the right atrium is lit as the heart');
   const v = new Vector3();
   for (const s of organLit) {

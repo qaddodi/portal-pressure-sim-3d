@@ -22,7 +22,7 @@ const pal = paletteOf('light');
 const input = (over = {}) => ({ P: pressures(), metrics, healthy, ...over });
 const words = (f: { shapes: readonly { k: string }[] }) => (f.shapes.filter((s) => s.k === 'text') as TextShape[]);
 
-test('the path is the 2D app\'s: eight stations gut to heart, the liver span, the HVPG and PPG brackets', () => {
+test('the path is the original\'s: eight stations gut to heart, the liver span, the HVPG and PPG brackets', () => {
   const p = PATHS[0]!;
   assert.deepEqual(p.nodes, ['INT', 'CONF', 'RPV', 'SIN_R', 'CV_R', 'RHV', 'IVCS', 'RA']);
   assert.deepEqual(p.liver, ['RPV', 'CV_R']);
@@ -42,7 +42,7 @@ test('a roomy plot names the stations, writes each value, the LIVER band and bot
   for (const v of ['19.0', '15.0', '3.0']) assert.ok(w.includes(v), `${v} printed`);
 });
 
-test('narrow names turn 30° and end under their points (2D stagger); the axis follows the highest of now, healthy and the compared moment', () => {
+test('narrow names turn 30° and end under their points (original stagger); the axis follows the highest of now, healthy and the compared moment', () => {
   const o = profileFrame(input(), { w: 460, h: 300, pal }, newLock());
   const turned = words(o.frame).filter((t) => t.rot === -30);
   assert.equal(turned.length, 8, 'every station name is turned');
@@ -59,7 +59,7 @@ test('hiding the HVPG leaves its bracket and pill out; the PPG keeps its row', (
   assert.ok(!w.includes('HVPG ') && w.includes('PPG '));
 });
 
-test('a plot too short for its pills becomes the band under the names, and a shorter one the strip of five stations (2D: never a label over the line)', () => {
+test('a plot too short for its pills becomes the band under the names, and a shorter one the strip of five stations (original: never a label over the line)', () => {
   const lock = newLock();
   const band = profileFrame(input(), { w: 520, h: 190, pal }, lock);
   assert.ok(band.form === 'band' || band.form === 'strip', band.form);
@@ -102,12 +102,12 @@ test('a turned word glides its turn like its place (morph.ts blends rot)', () =>
 });
 
 
-// ── the readouts a case leaves unmeasured (2D store.js hiddenNow) ──
+// ── the readouts a case leaves unmeasured (store.js hiddenNow) ──
 import { hiddenOf } from '../src/ui/tests/hidden.ts';
 // (whether the HVPG can be taken is the engine's verdict on the moment, metrics hvpgValid; the parameters alone decide nothing: tests/hvpg-engine-validity.test.ts)
 const clotted = { thrombus: { RHV_IVC: 0.9 } }, open = { thrombus: { RHV_IVC: 0 } }, NM = { hvpgValid: false };
 
-test('hiddenNow: the HVPG shows (2D showHvpg, 11 Nov 2026) except where the hepatic vein takes no catheter; a slide shows the figures as they are, except a blocked vein\'s: no catheter takes it there either', () => {
+test('hiddenNow: the HVPG shows (showHvpg, 11 Nov) except where the hepatic vein takes no catheter; a slide shows the figures as they are, except a blocked vein\'s (no catheter there either)', () => {
   assert.equal(hiddenOf({ params: open }), null);
   assert.ok(hiddenOf({ params: clotted, read: NM })!.has('trueHVPG'), 'a clotted right hepatic vein: the HVPG stays unmeasured');
   assert.equal(hiddenOf({ params: open, presenting: true }), null, 'a Presenter slide shows it as it is');
@@ -136,7 +136,7 @@ const heroOf = (v: number, _range: string, hid: ReadonlySet<string> | null, meas
 import { readoutValue } from '../src/ui/tests/readouts-model.ts';
 import { TILES } from '../src/ui/tests/kit/dock-tiles.js';
 
-test('the measured flag (2D lastHVPG, hvpgMeasured): the IR measurement sets it, a new patient clears it; the Readouts tile, the beat card header and the IR note read it', () => {
+test('the measured flag (lastHVPG, hvpgMeasured): the IR measurement sets it, a new patient clears it; the Readouts tile, the beat card header and the IR note read it', () => {
   const hv = (TILES as Array<{ id: string }>).find((t) => t.id === 'hvpg') as never;
   const hid = new Set(['trueHVPG']);
   useMeasured.getState().clear();
@@ -151,7 +151,7 @@ test('the measured flag (2D lastHVPG, hvpgMeasured): the IR measurement sets it,
   useMeasured.getState().clear();
   assert.equal(useMeasured.getState().lastHVPG, null);
   assert.equal(hvpgNote(true, false), 'The same numbers as the HVPG tile.');
-  assert.equal(hvpgNote(false, false), 'The HVPG readouts are always shown.', '(2D showHvpg is on)');
+  assert.equal(hvpgNote(false, false), 'The HVPG readouts are always shown.', '(showHvpg is on)');
 });
 
 test('the HVPG bracket runs from a labelled WHVP marker at the measured value to the FHVP; the sinusoid keeps its dot and value (Mohammad, 21 Nov 2026)', () => {

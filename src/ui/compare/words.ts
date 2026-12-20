@@ -1,7 +1,7 @@
-// The words Compare says, from the 2D app (src/ui/compare.js, timeline.js, main.js renderBanner); tests/compare-words.test.ts finds each in the 2D source when PPS_2D_REPO points at a checkout.
+// The words Compare says, from the source app (src/ui/compare.js, timeline.js, main.js renderBanner); tests/compare-words.test.ts finds each in the source when PPS_2D_REPO points at a checkout.
 export const CMP = {
   then: 'Then', now: 'Now', change: 'Change',
-  pinned: 'Moment pinned. Change something, then switch between Then and Now.',   // 2D timeline.js togglePin
+  pinned: 'Moment pinned. Change something, then switch between Then and Now.',   // The original timeline.js togglePin
   stopped: 'Stopped comparing.',
   stop: 'Stop comparing', from: 'Compare from here', tableBtn: 'Differences', tableTitle: 'Every value, then and now, in a table',
   nowLive: 'Now · live', live: 'The live model',
@@ -15,4 +15,4 @@ export const thenTitle = (when: string) => `The model at ${when}`;
 export const changeTitle = (when: string) => `Change from ${when} to now`;
 export const showing = (when: string) => `Showing ${when}`;
 export const thenKicker = (when: string) => `Then · ${when}`;
-export const pinnedMoment = (label: string) => `Moment pinned: ${label}.`;   // 2D timeline.js (History's "Compare with now")
+export const pinnedMoment = (label: string) => `Moment pinned: ${label}.`;   // The original timeline.js (History's "Compare with now")

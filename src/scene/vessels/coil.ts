@@ -1,11 +1,11 @@
-// The 2D figure's coiling collaterals and their braids, as stage-paths.js wiggle / braid / blendFrom and stage-frame.js strandAt draw them (literal ports; the
-// tests compare them with the 2D source when PPS_2D_REPO is set). A collateral coils as it opens (stage-tubes.js: amplitude 1.5 + 3.5 of its opening once
+// The figure's coiling collaterals and their braids, as stage-paths.js wiggle / braid / blendFrom and stage-frame.js strandAt draw them (literal ports; the
+// tests compare them with the original source when PPS_2D_REPO is set). A collateral coils as it opens (stage-tubes.js: amplitude 1.5 + 3.5 of its opening once
 // past a quarter), the varices' strands fan out as far as their varix is big, and the strands leave and rejoin their trunk (anatomy.js STRANDS).
-import { STRANDS_2D, STRAND_FROM_2D, STRAND_HOLD_2D, STRAND_SOFT_2D, STRAIGHT_COLL_2D, WIG_CAP_2D } from './coil-table.ts';
-import { EDGE_PATH_2D as TODAY_PATH_2D } from '../anatomy/source.ts';
+import { STRANDS_BASE, STRAND_FROM_BASE, STRAND_HOLD_BASE, STRAND_SOFT_BASE, STRAIGHT_COLL_BASE, WIG_CAP_BASE } from './coil-table.ts';
+import { EDGE_PATH_PLANE as TODAY_PATH_PLANE } from '../anatomy/source.ts';
 import { PLACED_Z } from '../anatomy/placed-network.ts';
 import { aroundEso, onEso, ESO_VARIX_GAP } from '../anatomy/eso-wall.ts';
-import { UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../figure-frame.ts';
+import { UNITS_PER_SCENE, xPlane, x3, yPlane, y3 } from '../figure-frame.ts';
 import { clamp } from '../../shared/num.ts';
 
 export type P2 = [number, number];
@@ -26,7 +26,7 @@ export function wiggle(pts: readonly P2[], amp: number, seed: number, hold = 0, 
     let nx = -(b[1] - a[1]), ny = b[0] - a[0];
     const n = Math.hypot(nx, ny) || 1; nx /= n; ny /= n;
     const u = cum[i]! / L;
-    // (the envelope eases in and out (smoothstep), so the coil starts with no bend of its own at a sixth of the way; the 2D rule's ramp, min(1, 6u, 6(1 - u)), is a corner in its curvature)
+    // (the envelope eases in and out (smoothstep), so the coil starts with no bend of its own at a sixth of the way; the original rule's ramp, min(1, 6u, 6(1 - u)), is a corner in its curvature)
     let env = smooth01(u * 6) * smooth01((1 - u) * 6);
     if (hold) env *= smooth01((u - hold) / (1.4 * hold)) * smooth01((1 - u - hold) / (1.4 * hold));
     // (a strand that leaves its trunk at `from` brings its wiggle in from there, over a quarter of the course at most: the wiggle was at full swing
@@ -59,7 +59,7 @@ export function braid(pts: readonly P2[], off: number, u0 = 0, span: readonly [n
     const n = Math.hypot(nx, ny) || 1; nx /= n; ny /= n;
     if (soft) { nx = cx; ny = cy; }
     const s = Math.sin(Math.PI * clamp((i / (pts.length - 1) - u0) / (1 - u0), 0, 1));
-    const o = off * s * s;   // (every strand parts from its trunk tangent to it, sin squared; 2D's sine left it at an angle, a corner where the strand begins)
+    const o = off * s * s;   // (every strand parts from its trunk tangent to it, sin squared; the original's sine left it at an angle, a corner where the strand begins)
     return [p[0] + nx * o, p[1] + ny * o];
   });
 }
@@ -84,12 +84,12 @@ export const varixDOfSize = (site: 'VAR' | 'GV', size: number): number => VARIX_
 /** How far the varices have grown (store.js varixGrowth): 0 at the 2.5 mm cut-off, 1 at about 5.5 mm; none when absent. */
 export const varixGrowth = (present: boolean, d: number | undefined): number => (present && Number.isFinite(d) ? clamp(((d as number) - 2.5) / 3, 0.2, 1) : 0);
 
-export const isCoiling = (id: string, kind: string, spontaneous: boolean): boolean => kind === 'collateral' && !spontaneous && !STRAIGHT_COLL_2D.has(id);
+export const isCoiling = (id: string, kind: string, spontaneous: boolean): boolean => kind === 'collateral' && !spontaneous && !STRAIGHT_COLL_BASE.has(id);
 
-/** How far a collateral is open (0 to 1) before its coil begins to come on, and how far it is open when the coil has come on whole (the 2D rule's coil strength at that opening, 1.5 + 3.5 shown). */
+/** How far a collateral is open (0 to 1) before its coil begins to come on, and how far it is open when the coil has come on whole (the coil strength at that opening, 1.5 + 3.5 shown). */
 export const COIL_ON_FROM = 0.2, COIL_ON_TO = 0.45;
-/** The coil strength a collateral that is `shown` open takes: nothing below COIL_ON_FROM, then the 2D rule's own strength (1.5 + 3.5 shown) eased in over COIL_ON_FROM..COIL_ON_TO, never a step (Mohammad, 25 Nov: the gastric varices and the
- *  gastrorenal shunt "snap from being straight to being a little curved... Everything should be a transition"). Root cause: the 2D rule's coil was a switch (coiled once shown passed a quarter) with its target moving only for a change over 0.6,
+/** The coil strength of a collateral `shown` open: nothing below COIL_ON_FROM, then 1.5 + 3.5 shown eased over COIL_ON_FROM..COIL_ON_TO, never a step (Mohammad, 25 Nov: the gastric varices and the
+ *  gastrorenal shunt "snap from being straight to being a little curved... Everything should be a transition"). Root cause: the coil was a switch (past a quarter), its target moved only past 0.6,
  *  so the strength stepped from 0 to 2.4 and later in 0.6 jumps, and the quarter-second ease after each jump read as a snap. */
 export const coilTarget = (shown: number): number => {
   const e = clamp((shown - COIL_ON_FROM) / (COIL_ON_TO - COIL_ON_FROM), 0, 1);
@@ -136,9 +136,9 @@ export function pinCourse(pts: readonly P2[], rest: readonly P2[], pin: Pin): P2
   });
 }
 
-export interface CoilCourse { pts: P2[]; k: number; ph: number; /** 0 to 1: how much of it is drawn (a channel growing in, a strand a band has closed) */ live?: number; /** depth offset at each point, in 2D units (a woven strand goes over and under its neighbours) */ dz?: number[] }
+export interface CoilCourse { pts: P2[]; k: number; ph: number; /** 0 to 1 drawn */ live?: number; /** depth per point, figure units */ dz?: number[] }
 /** THE WEAVE (Mohammad, 22 Nov: the varices drawn as the gastrorenal shunt's braid, picked from the mocks as B2): the strands wind round the vein's axis, each at its own phase, so they cross over and under one another instead of bowing side by side.
- *  `turns` is how many times a strand goes round between where the strands leave the trunk (`u0`) and where they gather again; `reach` the radius of the winding, in 2D units; it is the same across and in depth. */
+ *  `turns` is how many times a strand goes round between leaving the trunk (`u0`) and gathering again; `reach` the radius of the winding, in figure units; it is the same across and in depth. */
 export const WEAVE: Readonly<Record<string, { turns: number; reach: number }>> = { C1a: { turns: 0.9, reach: 9 } };
 const weaveEnv = (v: number): number => smooth01(v / 0.3) * (1 - smooth01((v - 0.7) / 0.3));
 /** One woven strand: the course moved sideways by `reach` sin(angle) and in depth by `reach` cos(angle), the angle `phase` plus `turns` turns along the stretch from `u0`, the winding eased to nothing at both ends. */
@@ -171,7 +171,7 @@ const WRAP_RISE = 0.4;
 /** How a strand comes out to (or in to) its gap from the wall: over the first and last fifth of its parted stretch, so the whole column lies its own radius off the wall. With the turn's bump (wrapEnv) a strand wider than its trunk reached its gap only half way up and lay in the wall either side of it. */
 const WALL_EASE = 0.2;
 const wallEnv = (v: number): number => smooth01(v / WALL_EASE) * smooth01((1 - v) / WALL_EASE);
-/** How far out from the oesophagus's wall strand `i` of `n` (its 2D width share `k`) lies: shape.ts hands the strand's drawn radius at the present size, so it touches the wall at every size (ESO_VARIX_GAP when none is handed: the widest, at full size). */
+/** How far out from the oesophagus's wall strand `i` of `n` (its width share `k`) lies: shape.ts hands the strand's drawn radius, so it touches the wall at every size (ESO_VARIX_GAP when none). */
 export type WallGap = (i: number, n: number, k: number) => number;
 function wrapEso(base: readonly P2[], z: readonly number[], i: number, n: number, u0: number, gap: number): { pts: P2[]; dz: number[] } {
   const m = base.length - 1, off = (2 * Math.PI * (((i + Math.floor(n / 2)) % n) - Math.floor(n / 2))) / n, dz: number[] = [];
@@ -179,12 +179,12 @@ function wrapEso(base: readonly P2[], z: readonly number[], i: number, n: number
     const P = [x3(p[0]), y3(p[1]), z[j]!], a = aroundEso(P), v = clamp((j / m - u0) / (1 - u0), 0, 1), e = wrapEnv(v);
     const th = a.th + e * off, q = onEso(P[1]!, th, a.out + (gap - a.out) * wallEnv(v));
     dz.push(e > 0 ? (q[2] - P[2]!) * UNITS_PER_SCENE : 0);
-    return e > 0 ? [x2d(q[0]), y2d(q[1])] : p;
+    return e > 0 ? [xPlane(q[0]), yPlane(q[1])] : p;
   });
   return { pts, dz };
 }
 
-/** The 2D course of a collateral (or a liver bed) and its strands at coil `wig` and spread `spr`, as stage-frame.js builds them in the anatomic view. */
+/** The original course of a collateral (or a liver bed) and its strands at coil `wig` and spread `spr`, as stage-frame.js builds them in the anatomic view. */
 export function coilCourses(id: string, base: readonly P2[], coils: boolean, wig: number, spr: number, pin?: Pin, gap?: WallGap): { main: P2[]; strands: CoilCourse[] } {
   const live = coilCoursesFree(id, base, coils, wig, spr, gap);
   if (!pin || (pin[0] <= 0 && pin[1] <= 0)) return live;
@@ -192,29 +192,29 @@ export function coilCourses(id: string, base: readonly P2[], coils: boolean, wig
   return { main: pinCourse(live.main, rest.main, pin), strands: live.strands.map((c, i) => ({ ...c, pts: pinCourse(c.pts, rest.strands[i]!.pts, pin) })) };
 }
 function coilCoursesFree(id: string, base: readonly P2[], coils: boolean, wig: number, spr: number, gap?: WallGap): { main: P2[]; strands: CoilCourse[] } {
-  const u0 = STRAND_FROM_2D[id] ?? 0;
+  const u0 = STRAND_FROM_BASE[id] ?? 0;
   let main = base as P2[];
-  if (coils) { const wz = wiggle(base, Math.min(wig, WIG_CAP_2D[id] ?? Infinity), id.length); main = u0 ? blendFrom(base, wz, u0) : wz; }
-  // (a varix is a few separate strands, three at most: the 2D figure's five overlapped into a solid-looking bundle in 3D)
-  const all = STRANDS_2D[id] ?? [], rows = id !== 'C8' && !/^SIN/.test(id) && all.length > 3 ? [0, 1, 2].map((i) => all[Math.round((i * (all.length - 1)) / 2)]!) : all;
-  const soft = STRAND_SOFT_2D.has(id), sp0 = LOOK_SITE[id] ? spr : 1;
+  if (coils) { const wz = wiggle(base, Math.min(wig, WIG_CAP_BASE[id] ?? Infinity), id.length); main = u0 ? blendFrom(base, wz, u0) : wz; }
+  // (a varix is a few separate strands, three at most: the figure's five overlapped into a solid-looking bundle in 3D)
+  const all = STRANDS_BASE[id] ?? [], rows = id !== 'C8' && !/^SIN/.test(id) && all.length > 3 ? [0, 1, 2].map((i) => all[Math.round((i * (all.length - 1)) / 2)]!) : all;
+  const soft = STRAND_SOFT_BASE.has(id), sp0 = LOOK_SITE[id] ? spr : 1;
   const wv = WEAVE[id];
   const strands = rows.map((r, i): CoilCourse => {
     const [off, ph, k, ua, ub] = r as [number, number, number, number?, number?];
     if (wv) {
-      // (a course shorter than the 2D figure's (the varices, half as long) winds at the same pitch, not in the same number of turns: its turns and reach shrink with its length, so it curls no tighter)
-      const kL = Math.min(1, len2(base) / (len2(TODAY_PATH_2D[id] ?? base) || 1));
+      // (a course shorter than the figure's (the varices, half as long) winds at the same pitch, not in the same number of turns: its turns and reach shrink with its length, so it curls no tighter)
+      const kL = Math.min(1, len2(base) / (len2(TODAY_PATH_PLANE[id] ?? base) || 1));
       const z = WRAP.has(id) ? PLACED_Z[id] : undefined;
       if (z && z.length === base.length) { const w = wrapEso(base, z, i, rows.length, WRAP_FROM, gap ? gap(i, rows.length, k) : ESO_VARIX_GAP); return { pts: w.pts, k, ph, dz: w.dz }; }
       const w = weave(base, wv.reach * sp0 * kL, wv.turns * kL, (2 * Math.PI * i) / rows.length, u0);
       return { pts: u0 ? blendFrom(main, w.pts, u0) : w.pts, k, ph, dz: w.dz };
     }
     const fan = off * sp0, amp = 0.8 * wig + 3;
-    let sp = ua != null ? braid(base, fan, 0, [ua, ub!], ph) : soft ? wiggle(braid(main, fan, u0, null, 0, true), amp, ph, STRAND_HOLD_2D) : wiggle(braid(base, fan, u0), amp, ph, 0, u0);
+    let sp = ua != null ? braid(base, fan, 0, [ua, ub!], ph) : soft ? wiggle(braid(main, fan, u0, null, 0, true), amp, ph, STRAND_HOLD_BASE) : wiggle(braid(base, fan, u0), amp, ph, 0, u0);
     if (u0) sp = blendFrom(main, sp, u0);
     return { pts: sp, k, ph };
   });
   return { main, strands };
 }
-/** A 2D course's length. */
+/** An original course's length. */
 function len2(p: readonly (readonly [number, number])[]): number { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i]![0] - p[i - 1]![0], p[i]![1] - p[i - 1]![1]); return l; }

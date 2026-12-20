@@ -1,5 +1,5 @@
-// What the Tests devices keep clear of (2D blockers.js BLOCKER_SEL, stage-doppler.js dprCardsRead): the slide's cards (the words, the data card, the wallet's strip), the Tests card, and the bars
-// at the top and foot of the figure (the bars are not the figure's: nothing is drawn under them). Each box is grown by 6 px, as the 2D probe grows the cards it reads. The 2D reads the page's boxes
+// What the Tests devices keep clear of (blockers.js BLOCKER_SEL, stage-doppler.js dprCardsRead): the slide's cards (the words, the data card, the wallet's strip), the Tests card, and the bars
+// at the top and foot of the figure (the bars are not the figure's: nothing is drawn under them). Each box is grown by 6 px, as before. The probe reads the page's boxes
 // four times a second; here they are the UI's own numbers (the card layer and the Tests card publish them), so nothing is read from the page.
 import { useUi, talkRects } from '../../../ui/ui-store.ts';
 import { useTestsRoom } from '../../../ui/tests/room.ts';
@@ -9,7 +9,7 @@ import type { Box } from './screen.ts';
 import { probeKeyRoom } from '../../labels/probe-boxes.ts';
 import { chromeClaims } from '../../labels/chrome-claims.ts';
 
-/** How far the probe keeps off a card, px (2D dprCardsRead: 6). */
+/** How far the probe keeps off a card, px (original dprCardsRead: 6). */
 export const CARD_PAD = 6;
 
 const box = (r: Rect, m = 0): Box => ({ x0: r.x - m, y0: r.y - m, x1: r.x + r.w + m, y1: r.y + r.h + m });

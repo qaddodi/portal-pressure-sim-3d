@@ -1,4 +1,4 @@
-// 2D's colours the figure paints with, held against the 2D app's own tokens (src/ui/styles/tokens.css is the copy the app ships): the ground the renderer clears to, the ascites' straw, the vessels'
+// the colours the figure paints with, held against the tokens (src/ui/styles/tokens.css, the copy the app ships): the ground the renderer clears to, the ascites' straw, the vessels'
 // casing and light rim. A number that drifts from the tokens fails here, not on a phone.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { Color, LinearSRGBColorSpace } from 'three';
 import { LOOK_IDS, PALETTES, type LookId } from '../src/scene/palette.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { ASCITES_INK, AscitesLayer, DEEP_AT, POOL_ROWS, ROW_DEPTHS, SURFACE_SHARE, fluidTone } from '../src/scene/disease/ascites.ts';
-import { CASING, CASING_2D, RIM_A, RIM_INK } from '../src/scene/vessels/cel-ink.ts';
+import { CASING, CASING_BASE, RIM_A, RIM_INK } from '../src/scene/vessels/cel-ink.ts';
 import { CEL_STYLE } from '../src/scene/cel-style.ts';
 import { sceneSource } from './helpers/scene-source.ts';
 
@@ -53,7 +53,7 @@ test('the scene clears to the page\'s own ground in every look, as its numbers a
   assert.match(src, /gl\.setClearColor\(this\.clearColor\(\)\)/, 'the frame asks for the one ground, wherever the figure is drawn');
 });
 
-test('the ascites is 2D\'s straw in every look: --ascites at --ascites-a, never a mustard of its own', () => {
+test('the ascites is the original\'s straw in every look: --ascites at --ascites-a, never a mustard of its own', () => {
   for (const id of LOOK_IDS) {
     assert.equal(ASCITES_INK[id].hex.toLowerCase(), tok(id, '--ascites').toLowerCase(), `${id} colour`);
     assert.equal(ASCITES_INK[id].a, parseFloat(tok(id, '--ascites-a')), `${id} alpha`);
@@ -62,7 +62,7 @@ test('the ascites is 2D\'s straw in every look: --ascites at --ascites-a, never 
   }
 });
 
-test('the ascites pool is painted as 2D\'s fluidAt paints it: see-through at the surface, the whole ink by 28 units under, a pale meniscus on top, one mesh', () => {
+test('the ascites pool is painted as the original\'s fluidAt paints it: see-through at the surface, the whole ink by 28 units under, a pale meniscus on top, one mesh', () => {
   const ink: [number, number, number] = [0.8, 0.6, 0.4];
   const top = fluidTone(ink, 0.4, 0), deep = fluidTone(ink, 0.4, DEEP_AT);
   assert.ok(Math.abs(top[3] - 0.4 * SURFACE_SHARE) < 1e-9, 'the surface carries .55 of the ink');
@@ -84,13 +84,13 @@ test('the ascites pool is painted as 2D\'s fluidAt paints it: see-through at the
   a.dispose();
 });
 
-test('the vessels\' ink is 2D\'s casing (rgb and alpha per look), held at the figure\'s least alpha; the light rim is 2D\'s: white at --vessel-rim-a', () => {
+test('the vessels\' ink is the original\'s casing (rgb and alpha per look), held at the figure\'s least alpha; the light rim is the original\'s: white at --vessel-rim-a', () => {
   for (const id of LOOK_IDS) {
     const rgb = tok(id, '--casing-rgb').split(/\s+/).map(Number);
-    assert.deepEqual([...CASING_2D[id].rgb], rgb, `${id} ink`);
-    assert.equal(CASING_2D[id].a, parseFloat(tok(id, '--casing-a')), `${id} alpha`);
+    assert.deepEqual([...CASING_BASE[id].rgb], rgb, `${id} ink`);
+    assert.equal(CASING_BASE[id].a, parseFloat(tok(id, '--casing-a')), `${id} alpha`);
     assert.deepEqual([...CASING[id].rgb], rgb, `${id}: the shader's ink is the token's`);
-    assert.equal(CASING[id].a, Math.max(CASING_2D[id].a, CEL_STYLE.INK_ALPHA_MIN), `${id}: never fainter than the figure's ink`);
+    assert.equal(CASING[id].a, Math.max(CASING_BASE[id].a, CEL_STYLE.INK_ALPHA_MIN), `${id}: never fainter than the figure's ink`);
     assert.equal(RIM_A[id], parseFloat(tok(id, '--vessel-rim-a')), `${id} rim`);
   }
   assert.equal(RIM_INK.toUpperCase(), tok('light', '--light-ink').toUpperCase());

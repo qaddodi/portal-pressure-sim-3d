@@ -23,7 +23,7 @@ test('every way in goes through the one sheet: the top bar button, the thumb bar
   assert.match(readFileSync('src/ui/shell/ThumbBar.tsx', 'utf8'), /'search'/);
 });
 
-test('on a phone the keyboard moves the sheet: the dialog shell follows the visual viewport (2D palette.js fitList) and the palette\'s list keeps --pal-vh', () => {
+test('on a phone the keyboard moves the sheet: the dialog shell follows the visual viewport (original palette.js fitList) and the palette\'s list keeps --pal-vh', () => {
   // (the fit is the shell's for every dialog now: tests/dialog-shell.test.ts holds its arithmetic; the list above the keyboard on a wide screen shrinks in the box, in place of --pal-room)
   const d = readFileSync('src/ui/surface/Dialog.tsx', 'utf8');
   assert.match(d, /vv\?\.addEventListener\('resize', fit\); vv\?\.addEventListener\('scroll', fit\)/);

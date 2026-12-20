@@ -1,7 +1,7 @@
-// The neighbouring lobules, out of focus as 2D shows them (lobule-zoom-field.js, field-gl.js, tile-gl.js; atlas-look-plan.md §5.2). 2D's own field tile
+// The neighbouring lobules, out of focus as the original shows them (lobule-zoom-field.js, field-gl.js, tile-gl.js; atlas-look-plan.md §5.2). The original's own field tile
 // (drawTile, copied by the retired copy script: a repeat two lobules wide and two high, each lobule warmer toward its central vein, faint sinusoids,
-// soft septa, a triad at each corner) is painted once per look and tissue state, blurred as 2D's quiet copy is (blurWrapped, its Gaussian of
-// neighbourBlur(R)), and repeated on one flat plane under the lobule. A shader then does what 2D's field pass does at rest in the lobule view:
+// soft septa, a triad at each corner) is painted once per look and tissue state, blurred as the original quiet copy is (blurWrapped, its Gaussian of
+// neighbourBlur(R)), and repeated on one flat plane under the lobule. A shader then does what the original field pass does at rest in the lobule view:
 // drains it (saturation 0.45), lays the page's colour over it (0.42, then NEIGHBOUR_FLAT), fades it into the page from 1.1 R of the lobule in focus
 // (FADE_MID halfway, never more than EDGE_FADE at any screen corner) and softens it with distance (fieldDof's mip bias). One draw, no dither of its own: its alpha is scaled by the lobule's ground fade (one-fade.ts).
 // The page shows through where it fades (the clear colour is the page's), so on the dive in it never stands as an opaque square inside the liver.
@@ -31,7 +31,7 @@ export const FIELD_MORPH_MS = 1100;
  *  to the landing, so the liver's inside is lobules to every edge however far out the camera is (a single quad: the tile repeats, its mips keep the far ones calm). */
 export const FIELD_HALF = 900;
 /** The dive's breadth (0 at the lobule's framing, 1 from FIELD_WIDE_FAR of it out): how far the field reaches past the lobule in focus. At the framing it fades into the page from 1.1 of the lobule's
- *  radius as 2D's does; as the camera draws back it reaches the screen's edges, so from afar the liver's inside is hex lobules everywhere, never a patch on an empty page (Mohammad, 20 Nov 2026). */
+ *  radius as before; as the camera draws back it reaches the screen's edges, so from afar the liver's inside is hex lobules everywhere, never a patch on an empty page (Mohammad, 20 Nov). */
 export const FIELD_WIDE_NEAR = 1.15, FIELD_WIDE_FAR = 3;
 export function fieldWide(d: number, rest: number): number {
   if (!(rest > 0) || !Number.isFinite(d)) return 0;
@@ -73,7 +73,7 @@ void main() {
   vReal = vec2(position.x, -position.y) / ${LOBULE_R.toFixed(4)};
   vLob = ${voronoi ? 'mix(vReal, aReg, uVor)' : 'vReal'};
   mat4 pvm = projectionMatrix * modelViewMatrix;
-  // (the lobule in focus: its centre and a point on its rim, where the camera sees them; the fade and the blur are measured on the screen, as in 2D)
+  // (the lobule in focus: its centre and a point on its rim, where the camera sees them; the fade and the blur are measured on the screen, as in the original)
   vCen = pvm * vec4(0.0, 0.0, ${(-FIELD_Z).toFixed(4)}, 1.0);
   vEdge = pvm * vec4(${LOBULE_R.toFixed(4)}, 0.0, ${(-FIELD_Z).toFixed(4)}, 1.0);
   vAspect = abs(projectionMatrix[1][1] / projectionMatrix[0][0]);
@@ -199,7 +199,7 @@ void main() {
   float s = ${(EDGE_FADE / (2 * FADE_MID)).toFixed(6)};
   float r1 = max(r0 * ${FADE_SPAN.toFixed(6)}, r0 + max(0.0, reach - r0) / s);
   // (the fade is laid as transparency over the page, which is the same picture at rest, where the page is all there is behind it; on the way in, while the
-  // body still shows, the field comes in as the lobule grows on screen, as 2D's dive field does, instead of standing as a square in the liver)
+  // body still shows, the field comes in as the lobule grows on screen, as the original dive field does, instead of standing as a square in the liver)
   float a = mix((1.0 - fadeAt(d, r0, r1)) * smoothstep(0.05, 0.25, rd), 1.0, wide) * ready;
   // (the lattice's ring of this point: the Voronoi cells' outer edge is the lattice's own, so the two plates meet on it)
   float aq = vReal.x / 1.5, ar = vReal.y / 1.7320508 - aq * 0.5;
@@ -662,7 +662,7 @@ export class NeighbourField {
     return true;
   }
 
-  /** The surround's grey in a lens other than Pressure, k 0 (as drawn) … 1 (the lens's grey liver): 2D's surroundGrade. */
+  /** The surround's grey in a lens other than Pressure, k 0 (as drawn) … 1 (the lens's grey liver): the original surroundGrade. */
   /** The dive's focus, 0 sharp to 1 out of focus (the neighbours resolve as the camera lands). */
   setSoft(k: number): void { this.mat.uniforms.soft!.value = k; }
   /** The dive's breadth (fieldWide): 0 at the lobule's framing, 1 from afar. */

@@ -1,5 +1,5 @@
 // The TIPS needle's hit and the tract (owner, 22 Nov 2026: "a weird circle appears from the tip of the needle; the tract doesn't dilate").
-// Root causes: (1) 2D's two-ring "portal hit" was ported as flat RingGeometry discs, which in 3D float in the liver: every needle (the TIPS catheter's, the EUS-PPG and EUS-glue scope's) now shows the hit as
+// Root causes: (1) the two-ring "portal hit" was ported as flat ring discs, which in 3D float in the liver: every needle (the TIPS catheter's, the EUS-PPG and EUS-glue scope's) now shows the hit as
 // blood flashing back along the needle itself; (2) nothing drew the tract until the model took the shunt at `apply`, at full width: the tract is now drawn from the needle's hit and widens with the balloon.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

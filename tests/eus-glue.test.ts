@@ -28,7 +28,7 @@ const distToCourse = (p: [number, number]): number => {
   return best;
 };
 
-test('the slide plays: eusglue is a playing kind, its steps are the 2D\'s five, and it is open no more', async () => {
+test('the slide plays: eusglue is a playing kind, its steps are the original\'s five, and it is open no more', async () => {
   assert.ok(PROCEDURE_PLAYS.has('eusglue'));
   assert.equal('eusglue' in PROCEDURE_OPEN, false);
   const deck = (await loadAgDeck('gastric-varices')) as { slides: { id: string; procedure?: unknown }[] };
@@ -66,11 +66,11 @@ test('the scope in glue mode, driven by the procedure\'s frame: it stands at the
   const w = glueScopeWay();
   assert.ok(Math.abs(sc.d - w.total) < 1e-6);
   const st = new Vector3(x3(EUS_GLUE_STATION.at[0]), y3(EUS_GLUE_STATION.at[1]), sc.pose.tip.z);
-  // (the placed anatomy's varix lies elsewhere than the 2D figure's, so the bend carries the tip a little off the way's end toward it; the way's end itself is the 2D station)
+  // (the placed anatomy's varix lies elsewhere than the figure's, so the bend carries the tip a little off the way's end toward it; the way's end itself is the original station)
   assert.ok(sc.pose.tip.distanceTo(st) < len3(12), 'the tip is at the station');
   const T = glueTarget3(new Vector3());
-  assert.ok(Math.hypot(sc.pose.needleEnd.x - T.x, sc.pose.needleEnd.y - T.y) < len3(12), 'the needle ends on the varix');   // (the pose's 2D needle stops a little short of the placed varix; the drawn needle runs straight on to its target on the centreline, scope.ts)
-  // straight there: the bend does not turn the scope (the needle leaves square to it, no sharp bend: the 2D design)
+  assert.ok(Math.hypot(sc.pose.needleEnd.x - T.x, sc.pose.needleEnd.y - T.y) < len3(12), 'the needle ends on the varix');   // (scope.ts)
+  // straight there: the bend does not turn the scope (the needle leaves square to it, no sharp bend: the original design)
   const tipDir = sc.pose.dir, needleDir = new Vector3().subVectors(sc.pose.needleEnd, sc.pose.tip);
   assert.ok(needleDir.length() > len3(EUS_RIGID * 0.5));
   assert.ok(Math.abs(tipDir.angleTo(new Vector3(1, 0, 0))) < 0.6, 'the tip lies along the fundus');   // (the bend turns it a little toward the placed varix: 0.48 rad)
@@ -131,7 +131,7 @@ test('the cast sets on the coil first, then fills the lumen out to the spread ea
   assert.ok(full.hi - varix.f >= GLUE_SPREAD - 1e-9 && varix.f - full.lo >= GLUE_SPREAD - 1e-9, 'the full spread each way');
 });
 
-test('the coil is the 2D coil: it starts at the needle\'s point, curls on along the varix, stays inside its walls, and is longer the more is out', () => {
+test('the coil is the original coil: it starts at the needle\'s point, curls on along the varix, stays inside its walls, and is longer the more is out', () => {
   assert.deepEqual(coilLine(0, varix), []);
   const half = coilLine(0.5, varix), all = coilLine(1, varix);
   assert.ok(all.length >= 60 && all.length > half.length);
@@ -163,7 +163,7 @@ test('the glue cast and coil are drawn in the varix and come away with clear()',
   assert.ok(!g.coil.group.visible && !g.cast.group.visible);
 });
 
-test('the procedure layer draws the glue as the 2D frame says, drives the scope, and clears both', () => {
+test('the procedure layer draws the glue as the original frame says, drives the scope, and clears both', () => {
   const pr = new ProcedureLayer(createShared());
   const T = (specFor('eusglue')!.T as unknown as Record<string, number>);
   pr.seek('eusglue', T.travel0! + 10);

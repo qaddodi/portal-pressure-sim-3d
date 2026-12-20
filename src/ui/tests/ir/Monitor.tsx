@@ -1,4 +1,4 @@
-// The one pressure monitor on the card: the 2D monitor's frame (monitor.ts) in a box, redrawn on the clock's tween phase while its measurement plays and when its words change. The recorded trace
+// The one pressure monitor on the card: the monitor's frame (monitor.ts) in a box, redrawn on the clock's tween phase while its measurement plays and when its words change. The recorded trace
 // belongs to the source, not to this component, so the pane coming and going never redraws a trace differently.
 import { useContext, useEffect, useRef, type Ref } from 'react';
 import { clock } from '../../../clock/frame.ts';

@@ -1,4 +1,4 @@
-// The kind on a data card's tool box (2D presenter-tools.js: `box.dataset.kind`): the slide's tool kind, the procedure's graph taking the flow-time chart's box. None for a slide with no tool.
+// The kind on a data card's tool box (original presenter-tools.js: `box.dataset.kind`): the slide's tool kind, the procedure's graph taking the flow-time chart's box. None for a slide with no tool.
 import type { Slide } from '../../decks/schema.ts';
 
 // A summary on the plane (visual: 'plane') has no tool but still needs the box: the box measures the room its centred panel leaves the picture

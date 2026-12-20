@@ -9,7 +9,7 @@ export const CAV_CHANNELS: Record<string, { v: number; amp: number; cyc: number;
 export const APPENDIX_TIP = 999.8319187796873;
 export const ABDOMEN_FLOOR = 950;
 export const SPLEEN_CENTER: readonly [number, number] = [1040,362];
-/** The liver's pivot (stage-diaphragm.js: its shrink is about this point), in 2D units. */
+/** The liver's pivot (stage-diaphragm.js: its shrink is about this point), in figure units. */
 export const LIVER_PIVOT: readonly [number, number] = [560, 350];
 export const SITES: Record<string, number[]> = {"varix":[797,232],"fundus":[876,304],"umbilicus":[500,800]};
 /** The abdominal wall's outline by bulge step (half units, 0 to 34): anatomy.js abdomenOutline. */

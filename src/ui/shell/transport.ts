@@ -1,4 +1,4 @@
-// The play bar's reach into the engine: play and pause, the speed ladder, the jumps, restart, settle. Each is one message to the worker, as the 2D timeline sends it
+// The play bar's reach into the engine: play and pause, the speed ladder, the jumps, restart, settle. Each is one message to the worker, as the original timeline sends it
 // (main.js setSpeed, timeline.js jump). The play bar reads the engine's state back through `syncTransport`, which writes the store only when a shown word changes.
 import { engine, live, type EngineFrame } from '../../engine/index.ts';
 import { clock } from '../../clock/frame.ts';
@@ -7,7 +7,7 @@ import { jumpAhead } from '../timeline/index.ts';
 import { restartPatient } from '../patients/index.ts';
 import { guarded } from '../case/guard.ts';
 
-/** 2D: timeline.js fmtClock. A day count once days have passed; minutes and seconds (or hours) before. */
+/** the original: timeline.js fmtClock. A day count once days have passed; minutes and seconds (or hours) before. */
 export function fmtClock(t: number, day: number): string {
   if (day > 0) return `Day ${day}`;
   const s = Math.max(0, Math.floor(t)), m = Math.floor(s / 60), ss = String(s % 60).padStart(2, '0');

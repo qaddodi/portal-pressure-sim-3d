@@ -11,7 +11,7 @@ import { DopplerProbe } from '../src/scene/devices/probes/doppler-probe.ts';
 import { FibroProbe } from '../src/scene/devices/probes/fibro-probe.ts';
 import { len3 } from '../src/scene/figure-frame.ts';
 
-/** A stand-in camera that orbits the figure: yaw about the vertical and pitch about the horizontal, drawn at `k` px per 2D px, a mild perspective like the real one. */
+/** A stand-in camera that orbits the figure: yaw about the vertical and pitch about the horizontal, drawn at `k` px per figure px, a mild perspective like the real one. */
 const orbitEnv = (yawDeg: number, pitchDeg = 0, k = 1.5): ScreenEnv => {
   const y = (yawDeg * Math.PI) / 180, p = (pitchDeg * Math.PI) / 180, cy = Math.cos(y), sy = Math.sin(y), cp = Math.cos(p), sp = Math.sin(p);
   return {

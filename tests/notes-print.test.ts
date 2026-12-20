@@ -49,7 +49,7 @@ test('every talk prints one block per slide the author wrote: a slide cut into s
   }
 });
 
-test('the page shows no picture of the retired 2D app, carries the app\'s own two faces, and no inline handler', async () => {
+test('the page shows no picture of the original app, carries the app\'s own two faces, and no inline handler', async () => {
   const d = (await loadBuiltin('varices'))!;
   const html = handoutHTML(d, [], 'https://x.test/app/');
   assert.doesNotMatch(html, /<img|<figure|brand\/handout/);

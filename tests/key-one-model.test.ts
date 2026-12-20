@@ -1,6 +1,6 @@
 // One key model (lens key study, 2 Dec 2026; Mohammad picked one set of words): a slide's lens key says the free play legend's words, numbers and colours
 // (scene/lenses/legend.ts legendFor), in every look, wherever it stands (beside the slide pill, in the data card's first row). Root cause it pins: the slide key read the
-// 2D app's copied table, so it said other words than free play, carried no numbers, and called Velocity's relative colour cm/s.
+// the original's copied table, so it said other words than free play, carried no numbers, and called Velocity's relative colour cm/s.
 // And the key never gives up a word to fit: its size on every screen counts its name (unless a button carries it) and its unit.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

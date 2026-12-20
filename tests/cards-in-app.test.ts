@@ -1,4 +1,4 @@
-// The 2D cards live inside `.app` and the lifted 2D stylesheets reach them through it (`.app.dock-open .instrument-workspace { display: flex }` is the only rule that shows the Tests dock, found by the
+// The cards live inside `.app` and the lifted stylesheets reach them through it (`.app.dock-open .instrument-workspace { display: flex }` is the only rule that shows the Tests dock, found by the
 // 19 Nov play-test: the card was in the shell root, outside .app, computed display: none, and showed blank). Every card that wears those sheets is mounted inside #app.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

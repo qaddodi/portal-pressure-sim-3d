@@ -1,4 +1,4 @@
-// Carries out a slide's live controls on the live model and the figure (decks/controls.ts says what they are). The model changes the way the 2D presenter's buttons do:
+// Carries out a slide's live controls on the live model and the figure (decks/controls.ts says what they are). The model changes the way the presenter's buttons do:
 // a treatment or a response is `setParams` eased in, a patient or another slide's state is a `morph` to a state worked out off screen, a lens is the scene's lens,
 // a scale is the scene's view. The slide's own state comes back whenever the slide is shown again (hp/link.ts morphs to it).
 import { engine, onFrame } from '../../engine/index.ts';
@@ -45,14 +45,14 @@ function morph(snap: unknown): void {
   off = onFrame(() => { if (++frames >= MORPH_ANSWER_FRAMES) end(); });
 }
 
-/** A compare button, by what it does (decks/controls.ts howOf, 2D abChoice): switch the lens, ease the model to a state (a patient, another slide's, the slide's own), or patch the live
+/** A compare button, by what it does (decks/controls.ts howOf, original abChoice): switch the lens, ease the model to a state (a patient, another slide's, the slide's own), or patch the live
  *  parameters. A button that speaks brings its words to the card (variant-words.ts). `i` is the slide's index in the deck. */
 export const pickCompare = (deck: Deck, i: number, o: CompareOpt): Promise<void> => pressHeld(`the "${o.label}" button`, () => pickCompareRun(deck, i, o));
 async function pickCompareRun(deck: Deck, i: number, o: CompareOpt): Promise<void> {
   const slide = deck.slides[i];
   if (!slide) return;
   const key = `${deck.id}/${slide.id}`;
-  // a button that moves an instrument: the Doppler's sample spot, or one option of the slide's instrument; the model is left alone (2D abPick)
+  // a button that moves an instrument: the Doppler's sample spot, or one option of the slide's instrument; the model is left alone (original abPick)
   if (o.gate) { useDopplerProbe.getState().setGate(o.gate as Gate); return; }
   if (o.tool) { useToolPatch.getState().set(slideKey(deck, i), o.tool); return; }
   // (a unit button in a row that speaks brings its words too, as every other button does: lobule/voronoi's Textbook says what the textbook hexagon is. Until 10 Dec it only switched the
@@ -66,7 +66,7 @@ async function pickCompareRun(deck: Deck, i: number, o: CompareOpt): Promise<voi
   if (o.how === 'lens') {
     const own = slide.scene?.lens ?? DEFAULT_LENS;
     const lens = o.own && !(LENS_IDS as readonly string[]).includes(o.lens ?? '') ? own : o.lens!;
-    if ((LENS_IDS as readonly string[]).includes(lens)) { sceneApi.setLens(lens as LensId); pressLens(lens); }   // (2D lensPick: the key under the line follows)
+    if ((LENS_IDS as readonly string[]).includes(lens)) { sceneApi.setLens(lens as LensId); pressLens(lens); }   // (original lensPick: the key under the line follows)
     return;
   }
   const at = o.slide ? deck.slides.find((s) => s.id === o.slide) ?? null : null;
@@ -222,7 +222,7 @@ export function pickScale(deck: Deck, i: number, scale: Scale, land?: string): v
   sceneApi.showShot('body', shot ?? (land === 'fit' ? fit : own) ?? fit!, room);
 }
 
-// ── the hold-to-strain button (2D presenter-lapse.js strainHold): the engine's Valsalva, on only while it is held ──
+// ── the hold-to-strain button (presenter-lapse.js strainHold): the engine's Valsalva, on only while it is held ──
 let strainHeld = false;
 /** Press (true) or let go (false). A treatment button's rule: two clocks must not drive the model, so a time-lapse or a procedure in play ends first. The engine lets go by itself after 30 s.
  *  While the model is away from the slide's state, the slide's data cards follow it (slide-live.ts, judged from the frame: no flag of the button's own). */

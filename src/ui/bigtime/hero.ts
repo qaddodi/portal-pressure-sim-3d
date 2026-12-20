@@ -15,7 +15,7 @@ export const NOT_SHOWN = '—';
 export interface HeroChange { d: number | null; over: string }
 export interface Hero { k: string; num: string; word: string; sev: string; delta: string; dir: '' | 'up' | 'down' }
 
-/** The header's readings as words (2D updateHero): the HVPG, its band and its change; or the PSG once a stent is in; or what the case leaves unmeasured. `change` is over the window on the chart. */
+/** The header's readings as words (updateHero): the HVPG, its band and its change; or the PSG once a stent is in; or what the case leaves unmeasured. `change` is over the window on the chart. */
 export function heroOf(hvpg: number, hidden: ReadonlySet<string> | null, measured: number | null, ppg: number | null, change: HeroChange | null, bleeding = false): Hero {
   // a stent is in: no HVPG (a measurement from before the stent is not shown either), the gradient across the stent and its target instead (hv-flag.ts PSG, F-17)
   if (hidden?.has(HV_STENTED)) {
@@ -24,7 +24,7 @@ export function heroOf(hvpg: number, hidden: ReadonlySet<string> | null, measure
   }
   // a blocked hepatic vein takes no catheter, so there is no measurement either: the word where the number would be (hidden.ts HV_BLOCKED)
   if (hidden?.has('hvBlocked')) return { k: 'HVPG', num: NOT_SHOWN, word: NOT_MEASURABLE, sev: 'none', delta: '', dir: '' };
-  // an HVPG the case leaves unmeasured: the number of the measurement if there is one, else the dash (2D updateHero)
+  // an HVPG the case leaves unmeasured: the number of the measurement if there is one, else the dash (the original updateHero)
   if (hidden?.has('trueHVPG')) {
     const m = measured != null;
     return { k: 'HVPG', num: m ? fmt(measured, 1) : NOT_SHOWN, word: m ? 'Measured' : 'Not measured', sev: m ? sevTok(measured) : 'none', delta: '', dir: '' };

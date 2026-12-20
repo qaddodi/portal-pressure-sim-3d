@@ -1,4 +1,4 @@
-// A slide's own Doppler options (2D doppler.js configure, V20 to V29): the fixed velocity scale, the calipers with the index in the strip, the paired trace, the hepatic vein's waves named, the
+// A slide's own Doppler options (doppler.js configure, V20 to V29): the fixed velocity scale, the calipers with the index in the strip, the paired trace, the hepatic vein's waves named, the
 // display mode that resets with the next slide, and the earlier reading shown faint beside the instrument. Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -99,7 +99,7 @@ test('the earlier reading, faint beside the instrument: the main portal vein\'s 
   assert.equal(ghostOf({ tool: { kind: 'doppler', delta: 'missing' } }, 2, slides, fpOf, st), null);
 });
 
-test('on a slide\'s data card the report sits over the monitor\'s top strip: the trace starts under it and the vessel and settings run along the foot (2D --dop-ov); with no strip (ovTop null: a card laid out with no --dop-ov) they stay above', () => {
+test('on a slide\'s data card the report sits over the top strip: the trace starts under it, the vessel and settings run along the foot (--dop-ov); with no strip (ovTop null) they stay above', () => {
   const rec = new SampleFeed(); useDopplerProbe.setState({ probe: 'TIPS', gate: 'mid' });
   record(rec, 'TIPS', 8, (_t, p) => 90 + 20 * Math.sin(2 * Math.PI * p));
   const m = new DopplerModel(); m.ingest(frame(), rec);
@@ -122,7 +122,7 @@ test('the Doppler\'s clock draw reads the box\'s height from a ref (it is regist
   assert.ok(draw.includes('hRef.current') && !/frameFor\(c\.w, h,/.test(draw), 'draw uses the ref');
 });
 
-test('the report takes the top strip wherever 2D\'s stylesheet sets --dop-ov (the side Tests card, a phone\'s sheet, a slide), not on slides only: root cause of the settings line printing over the velocity readout (20 Nov)', async () => {
+test('the report takes the top strip where the lifted sheet sets --dop-ov (side card, phone sheet, slide), not slides only: root cause of the settings line over the readout (20 Nov)', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../src/ui/tests/doppler/DopplerPane.tsx', import.meta.url), 'utf8');
   assert.match(src, /getPropertyValue\('--dop-ov'\)/, 'the pane reads --dop-ov as doppler.js does');
@@ -130,5 +130,5 @@ test('the report takes the top strip wherever 2D\'s stylesheet sets --dop-ov (th
   assert.doesNotMatch(src, /m\.ovTop = p\.slide/);
   // (the instrument's one sheet sets it on its monitor in every face and host: the strip is always the screen's own top line, review R4)
   const css = readFileSync(new URL('../src/ui/tests/doppler/doppler-card.css', import.meta.url), 'utf8');
-  assert.match(css, /^\.dop-main > \.dop-box\.chart-box \{[^}]*--dop-ov: 1;/m, 'the monitor sets it, as 2D\'s side card did');
+  assert.match(css, /^\.dop-main > \.dop-box\.chart-box \{[^}]*--dop-ov: 1;/m, 'the monitor sets it, as the original\'s side card did');
 });

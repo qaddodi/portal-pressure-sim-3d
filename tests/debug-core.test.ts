@@ -1,4 +1,4 @@
-// The debug tools' shared core: the copied 2D files are never edited, the report format round-trips, a 2D paste is read by the 3D tools and the reverse, flags and limits are one table.
+// The debug tools' shared core: the copied original files are never edited, the report format round-trips, an original paste is read by the 3D tools and the reverse, flags and limits are one table.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -37,7 +37,7 @@ test('one report format: a run builds, validates, prints with its JSON block and
   assert.equal(parseReport(runBlock(run).replace('fit-small', 'fit-smaLL')).ok, false);
 });
 
-test('a report the 2D app wrote is read here, whole, and compared with a 3D one (tests/fixtures/run-baseline.txt, made by the 2D app\'s own report/run.js)', () => {
+test('a report the original wrote is read here, whole, and compared with a 3D one (tests/fixtures/run-baseline.txt, made by the original\'s own report/run.js)', () => {
   const r = parseReport(readFileSync(new URL('./fixtures/run-baseline.txt', import.meta.url), 'utf8'));
   assert.ok(r.ok, String(r.why));
   assert.equal(r.run.tool, 'phone-check');
@@ -64,7 +64,7 @@ test('a bug packet round-trips and carries the check sum; a changed packet is re
 });
 
 test('the flags are one table: the live site opens only the live ones; ?debug is the one name for the page and the old spellings hear it', () => {
-  assert.ok(FLAGS.every((f) => /^[a-z][a-z0-9]*$/.test(f.id)));   // (letters, and digits after the first: zoom2d)
+  assert.ok(FLAGS.every((f) => /^[a-z][a-z0-9]*$/.test(f.id)));   // (letters, and digits after the first: zoomflat)
   assert.equal(new Set(FLAGS.map((f) => f.id)).size, FLAGS.length);
   const live = { pathname: '/portal-pressure-sim-3d/', hostname: 'qaddodi.github.io', search: '?debug&perf' };
   const prev = { pathname: '/portal-pressure-sim-3d/preview/', hostname: 'qaddodi.github.io', search: '?debug=check&watch' };

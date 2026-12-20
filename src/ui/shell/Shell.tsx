@@ -1,5 +1,5 @@
 // The UI layer above the stage. Free play: the top bar, the view pills, the play bar and the zoom group (a laptop or an iPad on its side), or the top bar, the view row,
-// the play bar and the bottom bar (a phone or an upright iPad), with the 2D app's words and behaviour. A talk: its own cards, wallet and presenter pill (src/ui/DeckUi.tsx, its own chunk: ui/shell/deck-ui-load.ts).
+// the play bar and the bottom bar (a phone or an upright iPad). A talk: its own cards, wallet and presenter pill (src/ui/DeckUi.tsx, its own chunk: ui/shell/deck-ui-load.ts).
 // The sheets, the toast and the diagnostics are the same in both.
 import { memo, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { fadeChrome, watchFaders } from './deck-fade.ts';
@@ -123,7 +123,7 @@ function useFreeCamera() {
   useEffect(() => { if (refit !== seen.current) { seen.current = refit; sceneApi.refit(); } }, [refit]);
 }
 
-/** What 2D's main.js publishes on .app after measuring the bars: the cards, the zoom pill and the toast read them. Set when the screen or the layout changes, never per frame. */
+/** What the original's main.js publishes on .app after measuring the bars: the cards, the zoom pill and the toast read them. Set when the screen or the layout changes, never per frame. */
 function usePublishedLayout(app: React.RefObject<HTMLDivElement | null>, thumb: boolean) {
   const vp = useUi((s) => s.vp);
   const cardH = useActionRoom((s) => s.h);   // (a docked action card's height above the view pill's slot, 0 with none: its own resize observer, ActionCard.tsx)
@@ -160,7 +160,7 @@ function PublishedLayout({ app, thumb }: { app: React.RefObject<HTMLDivElement |
  *  They mount when the first case starts, every part faded in by its own `data-on` once its content is there, and stay mounted after. */
 const CaseUi = lazyRetry(() => import('../case/CaseUi.tsx').then((m) => ({ default: m.CaseUi })));
 
-/** The 2D chrome's measured numbers as `--m-*` on the shell root: the sheets' places (shell.css, history.css, why.css) read them, and without them every `calc(... var(--m-side-pad))` is invalid and the sheet falls to the corner. */
+/** The chrome's numbers as `--m-*` on the root: the sheets (shell.css, history.css, why.css) read them, without them each `calc(... var(--m-side-pad))` fails and a sheet falls to the corner. */
 const METRICS = metricVars() as CSSProperties;
 
 /**
@@ -231,7 +231,7 @@ export function Shell() {
             <KeptDock thumb={thumb} caseOn={caseOn} />
             {caseSeen && <Suspense fallback={null}><CaseUi thumb={thumb} /></Suspense>}
           </main>
-          {/* the Tests dock is a child of .app, as in 2D: the lifted stylesheets reach it through `.app.dock-open` (shell/InApp.tsx) */}
+          {/* the Tests dock is a child of .app, as in original: the lifted stylesheets reach it through `.app.dock-open` (shell/InApp.tsx) */}
           <KeptTestsSlot away={mode === 'deck'} />
         </div>
         <KeptSheetsSlot />

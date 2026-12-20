@@ -1,4 +1,4 @@
-// @ts-nocheck (the 2D app's own file, kept character for character)
+// @ts-nocheck (its own file, kept character for character)
 // Checks for what an imported or shared deck may carry into the page. Pure strings and objects (no DOM), so the
 // same code runs in the app, in the notes tab's HTML and in the tests.
 //

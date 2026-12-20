@@ -1,4 +1,4 @@
-// Organ depth (Settings > Figure depth > Organ depth; a deliberate step beyond 2D, owner 19 Nov 2026): one baked number per organ vertex, `depthAo` in 0..1 (stored as one normalized byte),
+// Organ depth (Settings > Figure depth > Organ depth; a deliberate step beyond original, owner 19 Nov 2026): one baked number per organ vertex, `depthAo` in 0..1 (stored as one normalized byte),
 // that says how tucked in that point is: high in a crease (the surface curves in on itself) and where one organ meets another. The organ shader (organ-shader.ts) turns it into
 // a soft three-step shade in the look's own dark tone, and it reads a hint of light from the upper left off the normal; nothing else is stored, no texture, no extra pass.
 //
@@ -6,10 +6,10 @@
 //   crease   the vertex against the mean of its neighbours along the normal (the umbrella Laplacian: positive when the neighbours stand out in front of it, as in a fold or a
 //            valley between two lobes), in units of the mean edge length;
 //   contact  a coarse voxel grid (cell CELL) records which organ occupies each cell; a vertex counts the other organs' cells in its 3x3x3 neighbourhood, nearer ones heavier.
-//            Organs that are one thing in 2D (the heart and its atrium) are one group and never darken each other.
+//            Organs that are one thing in original (the heart and its atrium) are one group and never darken each other.
 // Pure arithmetic on typed arrays (no three.js), so the tests run it on the real organs file in node.
 
-/** The side of a contact cell in the shared frame (300 units are one figure unit of 2D: 0.03 is 9 SVG units). */
+/** The side of a contact cell in the shared frame (300 units are one figure unit of original: 0.03 is 9 SVG units). */
 export const CELL = 0.03;
 /** The groups that are one organ for contact: the atrium is part of the heart, the caudate lobe part of the liver. */
 const GROUP_OF: Record<string, string> = { 'heart-ra': 'heart', caudate: 'liver' };

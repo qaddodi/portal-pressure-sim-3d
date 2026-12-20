@@ -103,7 +103,7 @@ test('Trials\' parts are the sheet\'s, in order: head (List | Forest), the patie
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'in the sheet\'s order');
   assert.match(src, /<Row className="trials-row" name=\{t\.short \?\? t\.name\} end=\{\{ kind: 'chevron' \}\}/, 'a trial is a ruled Row with a chevron');
   assert.match(src, /key rules met/, 'the closest say how many key rules they meet');
-  assert.doesNotMatch(src, /ratesOf|tr-pips|className="tr-/, 'the rates, the pips and the old 2D classes are gone');
+  assert.doesNotMatch(src, /ratesOf|tr-pips|className="tr-/, 'the rates, the pips and the old classes are gone');
   assert.match(read('src/ui/tests/pane-need.ts'), /trials: \{ kind: 'scrolls'/, 'Trials stays a declared scrolling list');
 });
 

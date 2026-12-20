@@ -8,7 +8,7 @@ import { reducedMs, fadeMs, REDUCED_MOVE_MS, D_SMALL, D_SURFACE, D_FLIP } from '
 
 const frame = (over: Record<string, unknown> = {}) => ({ metrics: { pv: 23, hvpg: 17, pvVel: 14, varix: { present: true, grade: { label: 'Large' } }, ascites: { grade: 2, volume: 800 }, ...over } });
 
-test('caption: the name, the pressures with the HVPG band, then varices, ascites and the flow, in the 2D app\'s words', () => {
+test('caption: the name, the pressures with the HVPG band, then varices, ascites and the flow, in the original app\'s words', () => {
   assert.equal(caption(frame() as never, { label: 'Cirrhosis' }), 'Cirrhosis. Portal pressure 23 mmHg, HVPG 17.0 mmHg (CSPH). Large varices, 0.8 L ascites, flow toward the liver.');
   assert.equal(caption(frame({ varix: undefined, ascites: undefined }) as never, { label: 'Healthy', }).split('. ').pop(), 'Flow toward the liver.');
   assert.match(caption(frame() as never), /^Custom patient\./);
@@ -50,7 +50,7 @@ test('announcer: a burst is not dropped and not chattered: the newest waiting wo
   b.advance(LIVE_GAP * 3); assert.deepEqual(b.said, ['one', 'four'], 'nothing is repeated');
 });
 
-test('announcer: after the gap a new word is spoken at once again; empty words are ignored; the gap is 3 s as in 2D', () => {
+test('announcer: after the gap a new word is spoken at once again; empty words are ignored; the gap is 3 s as in the original', () => {
   const b = bench();
   b.say('a'); b.say(''); b.say(null); b.say(undefined); assert.deepEqual(b.said, ['a']); assert.equal(b.timers.length, 0);
   b.advance(LIVE_GAP + 1); b.say('b'); assert.deepEqual(b.said, ['a', 'b']);

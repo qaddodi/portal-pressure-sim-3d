@@ -1,5 +1,5 @@
 // What a card's instruments WANT (Plan 43). A picture held to the room its card leaves it (the profile, the curves, the plane...) writes the height it wanted on its box (`data-want-gap`, charts/painter.ts, from
-// Frame.want). The card's own measured height is then the height of a squeezed card; the pair is judged by what the card would be at the instruments' wanted heights, so the title steps first (2D's order)
+// Frame.want). The card's own measured height is then the height of a squeezed card; the pair is judged by what the card would be at the instruments' wanted heights, so the title steps first
 // before a chart is ever squeezed. Pure on the numbers it is handed; `heldBy` reads the boxes.
 import { fitOf } from '../charts/fit.ts';
 

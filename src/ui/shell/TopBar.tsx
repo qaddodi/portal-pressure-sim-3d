@@ -1,5 +1,5 @@
-// The top bar, on the 2D app's own markup and class names (index.html #topbar): the patient pill (.tb-id), the figure's pill (.stage-bar.top > .sb-right: Layers, Blood and the colour key) and the actions pill
-// (.top-right: Treat, Tests, History, Settings, Search). Its stylesheet is the 2D app's (src/ui/styles); nothing here styles it.
+// The top bar, on its own markup and class names (index.html #topbar): the patient pill (.tb-id), the figure's pill (.stage-bar.top > .sb-right: Layers, Blood and the colour key) and the actions pill
+// (.top-right: Treat, Tests, History, Settings, Search). Its stylesheet is the original app's (src/ui/styles); nothing here styles it.
 import { UI } from '../strings.generated.ts';
 import { Fragment, useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react';
 import { useShell, LENS_IDS } from './store.ts';
@@ -43,7 +43,7 @@ interface Tb { id: string; label: string | null; title: string | null; text: str
 export const tb = (id: string): Tb => UI.topbar.find((t) => t.id === id) as unknown as Tb;
 const labelOf = (id: string) => tb(id).label ?? tb(id).text ?? id;
 
-/** The view switch (Circuit, Anatomy, Lobule, Sinusoid): 2D's #viewSeg. A second tap on the active view refits it. It always shows every view (views.ts: pillViews), and the buttons ease in and out as the view changes (pill-fold.ts). */
+/** The view switch (Circuit, Anatomy, Lobule, Sinusoid), #viewSeg. A second tap refits it. It shows every view (views.ts: pillViews), its buttons ease in and out with the view (pill-fold.ts). */
 export function ViewPills() {
   const view = useShell((s) => s.view);
   const ready = useShell((s) => s.ready);
@@ -83,7 +83,7 @@ function tapPill(id: ViewId, cur: ViewId) {
   if (t.type === 'refit') refitFigure(); else goToView(t.view);
 }
 
-/** The lens button: the colour key and a chevron (2D's #btnLayers). The lens menu (the one menu shell) opens from it; the button stays in the bar, where the 2D stylesheet addresses it.
+/** The lens button: the colour key and a chevron (the original #btnLayers). The lens menu (the one menu shell) opens from it; the button stays in the bar, where the stylesheet addresses it.
  *  A real button (UI production audit W7, 2 Dec): it was a div that wore `role="button"` and answered Enter and Space by hand. */
 function LensButton({ c }: { c: BarControl }) {
   const view = useShell((s) => s.view);
@@ -134,7 +134,7 @@ function Act({ c, id, className = '' }: { c: BarControl; id: string; className?:
   );
 }
 
-/** The stylesheets' hooks (the 2D markup's ids) and each bar control's own work. The word, the icon and where it stands are the table's (features.ts), never typed here. */
+/** The stylesheets' hooks (the original markup's ids) and each bar control's own work. The word, the icon and where it stands are the table's (features.ts), never typed here. */
 function TopControl({ c }: { c: BarControl }) {
   const sheet = useShell((s) => s.sheet);
   const settingsNewer = useUpdate((u) => u.commit) !== null;   // (a newer build is out: the gear turns accent, nothing added)
@@ -158,7 +158,7 @@ function TopControl({ c }: { c: BarControl }) {
   }
 }
 
-/** The top bar as index.html has it. A phone or an upright iPad (the 2D "thumb" layout) keeps the patient and the colour key here, the rest in the dock's tab row. */
+/** The top bar as index.html has it. A phone or an upright iPad (the original "thumb" layout) keeps the patient and the colour key here, the rest in the dock's tab row. */
 export function TopBar() {
   const mode = useTalkOn() ? 'deck' : 'free';
   const sheet = useShell((s) => s.sheet);
@@ -169,7 +169,7 @@ export function TopBar() {
   const patient = isCustomCase(patientId, currentParams()) ? 'Custom' : (UI.presets.find((p) => p.id === patientId)?.label ?? yoursName(patientId)) || historyName(patientId);
   const menu = tb('btnMenu');
   const barRef = useBarFit([patient, patientId, view, mode]);
-  // a button that comes or goes, a longer name, a new fit step: the bar glides to it (2D topbar-motion.js)
+  // a button that comes or goes, a longer name, a new fit step: the bar glides to it (original topbar-motion.js)
   useEffect(() => startTopbarMotion(), []);
   const short = pillShort(patient, patientId);
   // (what stands in the top bar on this screen, and in which of its two pills: the table's, features.ts barControls)

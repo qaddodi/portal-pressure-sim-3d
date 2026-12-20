@@ -1,5 +1,5 @@
 // THE OESOPHAGUS WHERE THE STOMACH MESH HAS IT (the placed anatomy: docs/approved/anatomy-placement.md moves the stomach, the oesophagus with it, 16 % toward the middle). The scope's way is
-// the 2D app's (eus-scope.js: its lead-in, the oesophagus, the cardia and the fundus, in the figure's own units); on the placed anatomy it is carried sideways, row by row, onto the oesophagus of the stomach
+// the original (eus-scope.js: its lead-in, the oesophagus, the cardia and the fundus, in figure units); on the placed anatomy it is carried sideways, row by row, onto the oesophagus of the stomach
 // mesh as it is built (organs/meshes.ts ORGAN_MESHES.stomach, whatever placement it holds), so the scope runs down the middle of the tube that is drawn and on into the stomach. Depth stays the scope's own
 // rule (scope.ts scopeZ: the organ's middle in depth; x and y only are read here, which ORGAN_Z never moves). Worked out once, from the geometry alone, when the organ file is in; pure.
 import type { BufferGeometry } from 'three';
@@ -31,9 +31,9 @@ function coverage(pos: ArrayLike<number>, index: ArrayLike<number>): { y0: numbe
   return { y0, h, x0, w, on };
 }
 
-/** The sideways shift (scene units, a function of scene y) that carries the 2D way onto the mesh's oesophagus: at each row where the slice of the mesh round the way is narrow (the oesophagus), the slice's
+/** The sideways shift (scene units, by scene y) that carries the original way onto the mesh's oesophagus: at each row where the slice of the mesh round the way is narrow (the oesophagus), the slice's
  *  middle less the way's x; above the top of the mesh the top row's, below the oesophagus (the cardia and the stomach) the lowest narrow row's, smoothed over a few rows so the way never kinks.
- *  `wayX(y)`: the 2D way's x at scene height y (null where the way is not there). */
+ *  `wayX(y)`: the original way's x at scene height y (null where the way is not there). */
 export function esoShift(geo: BufferGeometry, wayX: (y: number) => number | null): (y: number) => number {
   const pos = geo.getAttribute('position').array, idx = geo.index?.array;
   if (!idx) return () => 0;

@@ -1,9 +1,9 @@
-// A procedure's step callouts on the figure (2D proc-anim.js stepMark, `onMark`: "1 Needle in", "2 Stent", in the treatment's accent, at the vessel the step works on). They are the figure's own mark cards
+// A procedure's step callouts on the figure (proc-anim.js stepMark: "1 Needle in", "2 Stent", in the treatment's accent, at the vessel the step works on). They are the figure's own mark cards
 // (figure-cards.ts, kind 'mark'): this stands them with the slide's, under ids of their own so a slide's link leaves them alone, and takes them away again.
 import { useFigure } from './store.ts';
 import type { FigCard } from './figure-cards.ts';
 
-/** The callout 2D proc-anim.js `stepMarks` gives for a step: its words, the vessels it names (the first is where it stands), its kind (treat, note, block). */
+/** The callout proc-anim.js `stepMarks` gives for a step: its words, the vessels it names (the first is where it stands), its kind (treat, note, block). */
 export interface ProcMark { edges: readonly string[]; label: string; kind?: string; num?: string; word?: string; f?: number }
 
 const MAX = 4, PREFIX = 'proc:';

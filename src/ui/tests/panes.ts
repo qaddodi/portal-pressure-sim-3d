@@ -1,4 +1,4 @@
-// The instruments of the Tests card, with the 2D app's names and the order of its tabs (dock-words.js: dock.js SHORT, TINY, ORDER; the full names are the
+// The instruments of the Tests card, with the original's names and the order of its tabs (dock-words.js: dock.js SHORT, TINY, ORDER; the full names are the
 // inventory's `tests.panes`). Pressure is Along the circuit alone: the stay over time is the Chart's (src/ui/bigtime), not a Tests pane.
 import { UI } from '../strings.generated.ts';
 import { SHORT, TINY, ORDER } from './kit/dock-words.js';
@@ -13,7 +13,7 @@ export const shortName = (id: PaneId): string => (SHORT as Record<string, string
 /** the name a narrow card uses so every tab fits without scrolling */
 export const tinyName = (id: PaneId): string => (TINY as Record<string, string>)[id] ?? shortName(id);
 
-/** The instruments that are built in the 3D app (their tab shows the pane); the others say "not in the 3D app yet". tests/b11-parity.test.ts keeps this equal to what TestsLayer renders. */
+/** The instruments that are built in the 3D app (their tab shows the pane); the others say "not ready yet". tests/b11-parity.test.ts keeps this equal to what TestsLayer renders. */
 export const BUILT_PANES: readonly PaneId[] = [
   'readouts', 'abdomen', 'trials',
   // (one line per instrument, each its own thread's: a thread adds its own)
