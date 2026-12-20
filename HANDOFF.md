@@ -25,7 +25,7 @@ One report per push, as it lands, under 80 words. It gives: the hash; what was w
 
 ## 2. Getting started in a fresh container
 
-- `main` holds only a README. Check out `claude/project-thread-ge1swr`, then `npm ci --ignore-scripts` (no node_modules in a fresh container).
+- `main` holds the app too (origin/main is a merge of the integration branch, e216ef40, 19 Dec; the live site `/` is built from it). It is only ever moved on his word. Check out `claude/project-thread-ge1swr`, then `npm ci --ignore-scripts` (no node_modules in a fresh container).
 - Run `npm run pre-push` before every push (13 Dec: it prints progress, always ends, aims for under 5 minutes; the old hang was 37 test files each starting a cold chart bake at once). Install the git hook once with `npm run hooks`. If it says chart-data tests were NOT RUN, say so in your report. Known-red tests live in `tests/quarantine.json` (owner, reason, expiry); never `--no-verify`. Never run the whole suite or `npm run build` in a thread.
 - Boot timing tests need `node scripts/ensure-baked.mjs` first. The boot entry has a wire-byte budget (scripts/boot-budget.json, tests/boot-entry.test.ts; no file-count ceiling since 13 Dec): load code the first picture does not draw lazily.
 - A test may not add a regex or `includes` over raw source (source-grep ratchet, judged against the fork point: old greps stand, none may be added): read shader text through tests/shader-text.ts. Every ShaderMaterial needs a name; `half` is reserved in GLSL ES.
@@ -34,7 +34,7 @@ One report per push, as it lands, under 80 words. It gives: the hash; what was w
 
 ## 3. Where things stand (19 Dec 2026)
 
-- **Branch:** `claude/project-thread-ge1swr` is the integration branch and deploys the preview. `main` holds only a README. Nothing here has been seen on his devices unless a line says "seen".
+- **Branch:** `claude/project-thread-ge1swr` is the integration branch and deploys the preview. `main` holds the app (a merge of the integration branch, e216ef40, 19 Dec), moved only on his word. Nothing here has been seen on his devices unless a line says "seen".
 - **Engine pin:** `src/engine/PINNED.json` names the hales-engine commit the app is built on (read it there, not here; this line goes stale on every sync).
 - **What was built and when:** the log in docs/handoff/ (`npm run handoff -- list`) and `git log`. Older entries and the 10 Dec state: `docs/handoff-archive.md`.
 - **Work in flight:** read the newest `docs/handoff/` files (`npm run handoff -- list`); each thread logs its own push there. The 19 Dec whole-codebase review is in the project files (`codebase-review-19dec/`).
@@ -46,7 +46,7 @@ One report per push, as it lands, under 80 words. It gives: the hash; what was w
 3. Untreated tense ascites: the engine's renal blood flow rises to 1.5 and renin falls to 2.3 by 60 days. Clinical item, left on hold.
 4. TIPS at the cava: DONE for the stent device (16 Dec, MESH-06, see the log): the device runs on along the right hepatic vein to the engine's RHV_T. The drawn vein junction stays at 0.529 (the weld failed at 0.85 and 0.95); the waist, end stenosis and Doppler sites stay on the shunt tube.
 5. Preset switch slowness (settleQuick in the ascites fluid sub-steps, cirr-decomp 1.1 s to 8 s): bake at build, cheaper sub-step, or idle prewarm. Partly done (baked patients load).
-6. Main-branch merge of the integration branch: only when he says. Not requested.
+6. Main-branch merge of the integration branch: only when he says. main already holds one (e216ef40, 19 Dec); whether he intended it is a question put to him on 20 Dec.
 7. Model limits found while building the Doppler fit: a stent with a waist lifts the middle velocity only, so a middle reading below the ends is not reachable. (The hepatic artery's 270/120 is answered: engine PR 79, his pick A on 10 Dec. The artery's own Doppler factor and a smaller buffer at full portal loss give healthy 62/20 and 138 after TIPS; sources in /mnt/project-files/ha-doppler-fit-10dec/proposal.md. A real 79/30 after TIPS is still below every cohort, so the fit still lowers `habr` for that patient.) Next on the artery, picked: a separate thread to make it narrow after a meal (Fisher 1998, Joynt 1995, Numata 1998).
 8. Untreated cirrhosis at 100% stepped by weeks reaches RA 10 to 13 (CO ~11): the kidney balances only once the atrium is stretched. Kept by his ruling (10 Dec, "Keep it, document why"); why, the arithmetic and the laws tried are in the engine's literature/notes/untreated-ra-overflow.md (hales-engine PR 76, merged 10 Dec at 11aa72e; app pin unchanged, no numbers moved). Known off: CO above cohorts, atrium filled from inside.
 9. Engine reds, 13 Dec: none left. Engine PR 99 fixed four; PR 100 (a31c1be, no engine number moved) ruled on the other seven by his three cards: the ramp kept with sourced bars (TIPS clears a 7 L belly in about 2 weeks, faster than Quiroga's month; untreated plateau 6.1 L, 12.7 mmHg), the kidney's narrowing kept in a severe caval block (route opens 7.7 % of its range), and Budd-Chiari day-14 protein 2.29 g/dL noted as a limit. Five concessions in the engine's validation/concessions.json carry each ruling and what closes it. The app pin stays at 9331192 (PR 100 changed no src).
