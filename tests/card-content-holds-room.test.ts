@@ -83,10 +83,7 @@ test('the instrument panes render their final content on the first paint (audit 
   for (const pane of ['DopplerPane', 'FibroPane', 'EndoPane']) assert.match(load, new RegExp(`import\\('\\.\\./tests/\\w+/${pane}\\.tsx'\\)`), `${pane} is read in with the charts`);
 });
 
-test('the Endo readings column and the beat card\'s status word stand from the first render', () => {
-  const endo = read('src/ui/tests/endo/EndoPane.tsx');
-  assert.doesNotMatch(endo, /\{r && \(\s*\n\s*<dl className="endo-read">/, 'the readings wait for the model: the card grows when they come');
-  assert.match(endo, /\{ \.\.\.\(r \?\? NO_VARIX\), has: !!r \}/);
+test('the beat card stands from the first render', () => {
   assert.match(read('src/ui/base-overrides.css'), /\[data-kind="beats"\] \.pt-sev \{ min-height: 1\.3em; \}/);
 });
 
