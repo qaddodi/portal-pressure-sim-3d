@@ -43,7 +43,7 @@ import { courseOf } from './paths.ts';
 import { laneCourseOf, laneKeyOf } from './segment-lane.ts';
 import { halfWidthOfVessel, halfWidthPx } from './cap-width.ts';
 import { chromeClaims } from '../labels/chrome-claims.ts';
-import { resSig, resText } from './res-model.ts';
+import { resReading, resSig } from './res-model.ts';
 import { selectStructure } from '../../ui/action/selection.ts';
 import { SolveJob, captionsShareMs, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
 import { useCaptionLayer, type CaptionCore } from '../labels/caption-layer.ts';
@@ -223,7 +223,7 @@ function circuitAdapter(core: CaptionCore) {
             else if (m.kind === 'res') { e.name!.style.fontSize = `${fontPx(11.5, vp)}px`; e.val!.style.fontSize = `${fontPx(11.5, vp)}px`; if (e.key) { e.key.style.fontSize = `${fontPx(9.5, vp)}px`; } }
           }
           if (m.kind === 'res') {
-            const v = resText(cel.resistorsNow[m.res!] ?? 1);
+            const v = resReading(cel.resistorsNow[m.res!]);
             if (e.valText !== v) writeVal(e, v);
             e.root.setAttribute('aria-label', m.label ?? '');
           }
@@ -254,7 +254,7 @@ function circuitAdapter(core: CaptionCore) {
       for (const [id, p] of placed) {
         const m = metas.get(id);
         if (m?.kind === 'res') {   // (a resistor's ratio eases: its reading is written in place, the layout signature holds only its width, resSig)
-          const e = els.get(id), v = resText(cel.resistorsNow[m.res!] ?? 1);
+          const e = els.get(id), v = resReading(cel.resistorsNow[m.res!]);
           if (e?.val && e.valText !== v) writeVal(e, v);
           continue;
         }

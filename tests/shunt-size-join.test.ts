@@ -15,7 +15,7 @@ import { buildTubes } from '../src/scene/vessels/tubes.ts';
 import { shuntEnds } from '../src/scene/vessels/shunt-ends.ts';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
 import { drawnShuntD, cappedShuntIds } from '../src/engine/shunt-source.ts';
-import { EDGE_COUNT, EDGE_IDS, fillVesselData, indexOf } from '../src/engine/vessel-data.ts';
+import { EDGE_COUNT, EDGE_IDS, fillVesselData, VesselFillState, indexOf } from '../src/engine/vessel-data.ts';
 
 /** The engine's rest diameters of the vein each shunt leaves and of the shunt, mm (topology.js), and the swell a shunt is drawn at (the texture's diameter against the one it was built at). */
 const dNow = (id: string): number => EDGES.find((e: { id: string }) => e.id === id)!.d as number;
@@ -63,7 +63,7 @@ test('the drawn width: a shunt reads the smaller of its own and its source vein\
   assert.equal(drawnShuntD('TIPS', 8, dOf({ PV_TRUNK_1: 3 })), 8, 'a vessel with no rule keeps its diameter');
   const f = { Pf: new Float32Array(64), Qf: new Float32Array(EDGE_COUNT), D: new Float32Array(EDGE_COUNT) };
   for (const e of EDGES as { id: string; d?: number }[]) f.D[indexOf(e.id)] = e.d ?? 0;
-  const out = fillVesselData(f as never, new Float32Array(EDGE_COUNT * 4));
+  const out = fillVesselData(f as never, new Float32Array(EDGE_COUNT * 4), new VesselFillState());
   assert.equal(out[indexOf('S_PC') * 4 + 2], 12, 'the texture draws S_PC at the trunk\'s width');
   assert.equal(out[indexOf('S_MC') * 4 + 2], 6, 'the mesocaval shunt is drawn at the mesenteric vein\'s drawn calibre (6 mm\'s)');
   assert.equal(out[indexOf('PV_TRUNK') * 4 + 2], 12, 'the source itself is untouched');

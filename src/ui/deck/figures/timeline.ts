@@ -3,11 +3,10 @@
 // timelines, which two rests are drawn (the app's own, decks/hp/lapse-view.ts: day 0 and the days done, no day is ever played) and the words under each. The drawing is in-app.ts (reachRest).
 import type { Deck, Slide } from '../../../decks/schema.ts';
 import { blocksOf } from '../notes-model.ts';
-import { showsFigure, type FigureAsk } from './blocks.ts';
+import { showsFigure, type FigureAsk, type Rest } from './ask.ts';
 import { figKey, LABEL_MAX } from './group.ts';
 
-/** The two rests of a time-lapse the page can show without playing a day (decks/hp/lapse-view.ts LapseView). */
-export type Rest = 'start' | 'end';
+export type { Rest };
 export const RESTS: readonly Rest[] = ['start', 'end'];
 
 /** A slide that plays days on the live figure: the app's own test of a timeline (decks/hp/lapse.ts playsLapse), read from the deck's slide. */
