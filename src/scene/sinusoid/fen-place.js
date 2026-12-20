@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Where the Fenestrae callout and the Space of Disse's name sit on a wide sinusoid view (µm along the vessel, upper plate).
 // Three names share that side: the stellate cell's, beside its cell (fixed); the Fenestrae pill, with a thin leader down to an
 // open pore of the lining straight under it; and the Space of Disse's, on its band under them. None may touch another name, nor the leader (which

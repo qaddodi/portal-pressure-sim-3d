@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-check
 // The guideline path card's looks (7 Nov 2026): tool-path.js, host 'path'. The whole card is one model drawn on the GPU (svg-gl.js): the
 // connectors, the dots, and every word (path.<role>, the roles of tool-path.js ROLE). A piece's colour is the piece's data-p-tone (a token
 // name: text, ok, caution or danger); a piece on the patient's path has the class lit.

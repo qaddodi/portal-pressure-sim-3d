@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Corners in order of preference. A bottom corner rises above whatever covers it (up to the middle of the figure);
 // a top corner drops below whatever covers it.
 export const CORNERS = ['bl', 'br', 'tl', 'tr'];

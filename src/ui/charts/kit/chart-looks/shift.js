@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-check
 // The change-from-healthy chart's own looks (tool-shift.js, host 'shift'): the circulation's readings from the healthy patient to each state
 // of the talk, CO, SVR, MAP and blood volume as % of healthy in the upper panel, the portal pressure and the splanchnic inflow in the lower.
 // The shared plot pieces (the panel, the grid and its numbers, the unit) are plot.js; a number coloured as its line is time.js.

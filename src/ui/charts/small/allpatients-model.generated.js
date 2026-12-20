@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The all-patients chart's numbers and its layout (Mohammad, 7 Nov 2026, mock E1: "one large HVPG-over-time chart for all four patients ... a key shows HVPG,
 // stiffness and platelets at before, 1 year and 2 years"). Pure: it loads in node for the unit tests; the drawing is visual-allpatients.js.
 //

@@ -1,3 +1,4 @@
+// @ts-check
 // along PATH for every patient, with HVPG, portal pressure, portal flow (L/min) and ascites (L).
 export const PATH = [["INT","Gut"],["SMV","SMV"],["CONF","Portal v."],["SIN_R","Sinusoids"],["CV_R","Central v."],["RHV","Hepatic v."],["IVCS","IVC"],["RA","RA"]];
 export const SNAPSHOTS = {

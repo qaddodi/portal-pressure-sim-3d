@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The stiffness bar's looks (stiff-bar.js, host 'stiff'; review F5, 15 Nov 2026): Baveno VIII's rule of five under the FibroScan number. One type
 // size (the host's, em(1)), a step under it for the ticks and the zone words, told apart by weight and colour. The zones take the status colours
 // as tints over whatever the card is, so they read on every look; no line stands over the card's edge, and no glow.

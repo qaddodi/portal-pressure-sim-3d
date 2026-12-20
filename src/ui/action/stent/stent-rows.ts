@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { stentControls } from './stent-controls.ts';
 import { LUMEN_STEP, lumenShown, waistShown } from '../../../engine/hales/portal/stent-geom.js';
 /** The rows, by the controls' ids in actions.js stentControls: each opens its controls, in this order. */

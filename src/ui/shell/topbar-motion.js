@@ -1,3 +1,4 @@
+// @ts-check
 // Top bar motion: when a button appears or disappears (the Sinusoid view opening, the lobule layers
 // menu, the focused sinusoid mode hiding buttons, a patient name that is longer or shorter), the bar
 // does not pop. The new button fades and grows in, a removed one fades out as a ghost, and everything

@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The plane's looks (docs/chart-looks-in-code-plan.md WP9): visual-plane.js, hosts 'plane' (a summary's plot) and 'planecard' (the plot on a data
 // card). Written by hand from app.css's .pze-* rules in cascade order (the old line numbers beside each entry), those rules deleted in the same
 // change. The plot's own box, the key and the table's trace cells (.pze-plot, .pze-planewrap, .pze-key, .pze-ckey, .pze-wbox…) are page elements,

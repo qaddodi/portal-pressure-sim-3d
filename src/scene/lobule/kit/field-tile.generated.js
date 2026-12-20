@@ -1,4 +1,3 @@
-// @ts-nocheck (its own code, kept as it is: drawTile alone, wrapped)
 import { fibrousBand, fibrousCuff, fibrousTract, scarGrowth } from './lobule-paint.generated.js';
 import { lerp } from '../../../ui/charts/kit/num.js';
 

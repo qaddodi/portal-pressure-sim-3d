@@ -1,4 +1,3 @@
-// @ts-nocheck (its own code, kept as it is: the drawing half is src/ui/charts/curve/frame.ts and course-frame.ts)
 import { TILE, SCALE, RATE, numName } from '../../deck/kit/table-marks.js';
 import { HVPG_CUTS, HVPG_WORDS, PV_CUTS, PV_WORDS } from '../../../engine/hales/portal/pressure-cuts.js';
 import { READING_COLOUR } from '../plot/reading-colours.generated.js';

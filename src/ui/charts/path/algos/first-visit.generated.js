@@ -1,4 +1,3 @@
-// @ts-nocheck
 // First visit with suspected cACLD: Baveno VIII Fig. 1 and 1.3, 1.14 to 1.19 (see the notes in path-data.js). Moved out of path-data.js unchanged
 // (7 Nov 2026) so every algorithm is one module of the same shape (path-algos/README in the contract: tree, mapWords, lit, outcomes, reading, chips, patientFor, worst).
 import { act, inheritTone, NONE } from './helpers.generated.js';

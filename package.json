@@ -11,7 +11,7 @@
     "preview": "vite preview --outDir dist",
     "pretest": "node scripts/ensure-baked.mjs",
     "test": "node --test --test-force-exit --test-concurrency=4 \"tests/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node scripts/typecheck.mjs",
     "lint": "node scripts/lint.mjs",
     "handoff": "node scripts/handoff.mjs",
     "check": "npm run typecheck && npm run lint && npm test",

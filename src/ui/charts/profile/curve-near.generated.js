@@ -1,4 +1,3 @@
-// @ts-nocheck
 const DX = [], SL = [], TN = [];   // (a curve's spans: run in x, slope, tangent)
 
 /**

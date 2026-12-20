@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Whether a landmark trial (trials.js) enrolled a patient like the one on screen: each of the trial's entry rules checked against the model's
 // own numbers, where the model has the fact, and left open where it does not. Read by the Trials tab of the Tests card (trials-pane.js) and by
 // the deck's trial slides. Pure: the same trial, metrics and params always give the same answer.

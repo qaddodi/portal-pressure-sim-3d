@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-check
 // The criteria card's zones graph looks (docs/chart-looks-in-code-plan.md WP8): tool-criteria.js, host 'crit'. Written by hand from app.css's
 // .pzz-* rules (7594-7600, now deleted). The card's own rows (.pzc-*) are page elements, not model pieces, and stay on the stylesheet.
 // The rounded plot behind the zones is plot.bg (plot.js). The words' size is the builder's font-size attribute, so no size here.

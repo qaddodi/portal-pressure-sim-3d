@@ -1,4 +1,3 @@
-// @ts-nocheck (the file, kept character for character)
 // The summary tables' marks and the readouts' ratings, kept free of the page so a test can recompute every cell:
 // each column's cut-offs (CUT, the same as the readouts' status colors), the direction a cell's arrow points against
 // normal (dirAbs) or against a reference patient (dirRel), and the colour that goes with it.

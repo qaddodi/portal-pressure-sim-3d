@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The vessel cross-section's looks (docs/chart-looks-in-code-plan.md WP10): tool-lumen.js, host 'lumen'. Written by hand from app.css's .gl-*
 // rules (7431-7439, now deleted). The vessel's colour (--gl-v) was set by data-vessel on the card: the builder now writes data-vessel on the
 // picture's root, and a state reads it. The words' size is the builder's font-size attribute (12 on screen, held between 9 and 12 units: it

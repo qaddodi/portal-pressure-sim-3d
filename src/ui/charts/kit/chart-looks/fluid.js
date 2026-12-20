@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The fluid balance's looks (docs/chart-looks-in-code-plan.md WP10): tool-fluid.js, host 'fluid'. Written by hand from app.css's .gf-* and
 // .gs-* rules (7448-7507, the model's rules now deleted), in cascade order. Three pictures use them: the flow picture (gf), the day card's lymph
 // gauge (gs, 13 Nov 2026: Mohammad's pick "C, Two tiles") and the sinusoid-wall tug (gs). The card's own rows, tiles and slots are page elements and keep their rules.

@@ -1,4 +1,3 @@
-// @ts-nocheck (the code, kept as it is)
 // The lobule's tissue as the lobule view paints it into its bitmap (lobule-zoom.js paintWorld): the plates, the zones, the collagen
 // of fibrosis and cirrhosis, the stellate cells and the nutmeg of congestion. Kept apart from the view, with no page and no styles
 // in it: it draws through a flat-canvas API that paint-gl.js records and the GPU paints (1 Nov 2026, nothing off the GPU), from

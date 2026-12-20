@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Portal vein clot without cirrhosis: long-term anticoagulation. Baveno VIII Fig. 5 and 9.10 (checked on guidelines/baveno-viii-2026.pdf,
 // 7 Nov 2026): 9.10a a permanent major risk factor: long-term therapeutic anticoagulation (strong). 9.10b without one: long-term lower-dose
 // DOACs can be considered (weak). 9.10c after complete resolution of a reversible factor and with no permanent factor: stopping can be

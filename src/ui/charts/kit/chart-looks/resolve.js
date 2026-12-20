@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The resolver for chart looks written in code (docs/chart-looks-in-code-plan.md §2). A piece of a chart's model that carries data-look="<key>"
 // gets its look from the table (LOOKS, index.js) and the chart's context, never from the page's style. Nothing here reads a style, a
 // layout or a canvas: the context is built from the attributes on <html>, two media queries and what the chart itself hands over.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Can carvedilol be stopped once the cause is treated? (Recompensated, or cured and never decompensated: his W-16 ruling, 4 Dec.)
 // Baveno VIII 7.15 to 7.19. Stop only if CSPH resolution is confirmed: HVPG <10 mmHg off
 // carvedilol (7.16), or by stiffness: LSM <10 kPa, or LSM <15 with SSM <25 kPa (7.19). LSM >25 kPa may rule CSPH in. Varices and collaterals

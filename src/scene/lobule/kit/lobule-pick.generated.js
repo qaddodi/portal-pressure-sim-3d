@@ -1,4 +1,3 @@
-// @ts-nocheck (copied code, kept as it is)
 // Which vessel a tap on the Lobule picks, when several lie under it (16 Nov 2026: with Wet Disse the space of Disse is a sleeve that wraps its
 // sinusoid, and a tap on the sinusoid picked the lymph, Mohammad). The rule is the picture's: a point inside a vessel as drawn belongs to the one
 // drawn on top there (its depth, Z_OF in lobule-zoom-field.js), so a sinusoid wins inside its own lumen and the sleeve only in its band outside

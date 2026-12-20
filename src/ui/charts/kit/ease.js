@@ -1,4 +1,3 @@
-// @ts-nocheck
 // One easing family and one duration scale for the camera and the things that arrive (combined plan M2), the same curves in CSS
 // (tokens.css --ease-move, --ease-arrive) and here.
 //

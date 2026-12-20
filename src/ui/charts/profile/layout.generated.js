@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { monotoneSegs } from './curve-near.generated.js';
 import { NODES } from '../../../engine/hales/portal/topology.js';
 import { hvpgRate, ppgRate } from '../../../engine/hales/portal/pressure-cuts.js';

@@ -1,4 +1,3 @@
-// @ts-nocheck
 // One gliding selection for every segmented control and tab strip (sprint 1 Nov, brief 1). A segmented control (.seg), the
 // Tests / Treat tab row (.instr-tabs) and the menu's Present / Patients tabs (.um-tabs) each used to paint the chosen button's
 // own background, so a change faded one pill out and another in, in place: the selection blinked across. Now each control has

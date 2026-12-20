@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The stages of cirrhosis and the way back. Baveno VIII Fig. 2 and 3.1 to 3.5, 4.1 (checked on guidelines/baveno-viii-2026.pdf, 7 Nov 2026):
 //   cACLD (LSM ≥10 suggestive, ≥15 indicative; no current or previous decompensation). cACLD with CSPH: LSM ≥25, ANTICIPATE ≥75%,
 //   ANTICIPATE-NASH ≥75%, SSM >55 (the figure prints ≥55, the statement says >55), NICER ≥75%, varices, HVPG ≥10, collaterals. First

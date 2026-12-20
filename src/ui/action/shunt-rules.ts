@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { EDGES, SHUNT_PORTAL, SHUNT_SYSTEMIC, SHUNT_PORTAL_VEINS, customShuntId } from '../../engine/hales/portal/topology.js';
 import { procLabel } from '../../scene/procedures/kit/procedure-names.js';
 export const NAMED_RULES = {

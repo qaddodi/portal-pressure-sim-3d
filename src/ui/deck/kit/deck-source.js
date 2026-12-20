@@ -1,4 +1,3 @@
-// @ts-nocheck (the file, kept character for character)
 // Reads a presentation deck written as a .js file (the format of src/ui/decks/*.js, see
 // docs/deck-authoring-guide.md) without running it. The text is parsed and evaluated by a small
 // interpreter that knows only data: const declarations, objects, arrays, strings and template

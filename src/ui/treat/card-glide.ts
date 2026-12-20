@@ -1,4 +1,3 @@
-// @ts-nocheck
 // A card's own height glides when its content asks (17 Nov 2026, Mohammad's "nothing pops", and option A's tray: the card's foot jumped as a tray opened).
 // The card is laid out at its new height at once; what is seen moves by transforms only (FLIP): its plate, the glass the figure's GPU draws from the plate's
 // box, is scaled from the old height to the new about the edge that stays (the top on the shelf, the foot on a phone's card, which stands on its foot), and

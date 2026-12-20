@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { tickDecimals, axisNumber } from '../axes.ts';
 import { HVPG_CUTS, PPG_CUTS, HVPG_WORDS } from '../../../engine/hales/portal/pressure-cuts.js';
 import { BAVENO, BAVENO_AXES, bavenoRects, bavenoHatch } from '../criteria/zones.ts';

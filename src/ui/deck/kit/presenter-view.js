@@ -1,4 +1,3 @@
-// @ts-nocheck (copied file, kept character for character)
 // Presenter view, the talk's side (N1): publishes the slide on show to a second window over a BroadcastChannel and takes Next, Back and
 // jump from it. The window (presenter-view-page.js) draws text only, so it costs the main window no GPU. Nothing here touches the figure.
 

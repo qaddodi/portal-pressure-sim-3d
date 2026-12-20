@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The guideline path card's algorithms (the first two; since 7 Nov 2026 every one is a module in path-algos/, this file is their registry) and the patient's place on them (7 Nov 2026, Mohammad's pick: the whole chart on a Mac or
 // an iPad held sideways, the map and a reading on a phone; mocks at artifact QxXCFjXnD8dSki5UWgYWxG and G8n2ujW8wXL8sVxXpmygqx).
 // Plain data and plain functions, no page: tool-path.js draws them, tests/path-card.test.js holds them.

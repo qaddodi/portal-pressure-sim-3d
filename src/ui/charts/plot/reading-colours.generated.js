@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-check
 // The colour of each reading on a chart: ONE table, read by every chart that draws a reading as a line (the flow-time chart and the time-lapse and
 // procedure graphs that borrow it, flow-time.js LINE; the parameter curve, tool-curve.js lineMeta). Before this, each chart kept its own table and
 // a reading with no entry took a colour by its place in the chart (the first pink, the second blue), so the portal pressure and the PPG were

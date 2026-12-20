@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { edgeById } from '../../../engine/hales/portal/topology.js';
 import { GEOM_RANGE, TAPER_CM, WAIST_MAX, WAIST_STEP, endSiteOf, geomDefault, geomOf, kindOf, lumenShown, withEnd, withWaist } from '../../../engine/hales/portal/stent-geom.js';
 import { currentParams, updateParams } from '../params.ts';
