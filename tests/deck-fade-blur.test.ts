@@ -74,7 +74,7 @@ test('no stylesheet of ours promotes or fades, as a whole, a class that holds a 
 // The dock's own paint: a whole that no longer fades keeps whatever it draws itself. .vdock draws the pill's shadow and hairline (box-shadow), which stayed as an empty rounded outline in a talk.
 test('every holder that stays opaque in a talk has no paint of its own left: the dock\'s shadow goes with the parts', () => {
   assert.match(css, /\.sh-root\[data-mode="deck"\] > \.app \.vdock \{ box-shadow: none; \}/);
-  assert.match(css, /\.sh-root > \.app \.vdock \{ transition: box-shadow var\(--d-surface\) var\(--ease-arrive\); \}/);
+  assert.match(css, /\.sh-root > \.app \.vdock \{ transition: box-shadow var\(--d-surface\) var\(--ease-arrive\), background-color var\(--d-surface\) var\(--ease-arrive\); \}/);
   // the holders the talk fade keeps opaque, and what each paints itself (app-07-floating.css): the bar paints nothing; the dock paints a shadow, handled above; the pills that hold a face have none
   const f = readFileSync('src/ui/styles/app-07-floating.css', 'utf8');
   assert.match(f, /\.vdock \{[^}]*box-shadow: var\(--shadow-pill\)/);
@@ -86,7 +86,7 @@ test('every holder that stays opaque in a talk has no paint of its own left: the
 // Blur effect off (html[data-noglass]) in a talk: the dock's frosted face is display: none, so the dock's own fill (a solid surface) was all that was left of it, and it did not fade with the parts:
 // an empty dark rounded box at the foot of every slide (owner, 1 Dec 2026). Every whole the talk fades by its parts must clear its own paint, with blur off, in a talk.
 test('blur off: the dock\'s own fill leaves with its parts in a talk, and eases there (no empty box)', () => {
-  const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => l.includes('data-noglass'));
+  const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n');
   const find = (re: RegExp) => rules.find((l) => re.test(l));
   // (by the cascade, not by the rule's text: a heavier lifted `background: var(--surface)` beat the clearing rule and left the slab over the card, 20 Dec)
   const all = loadRules(), dock = (pre: string[]) => resolve(all, [...pre, 'main.stage-wrap', 'div.vdock.float-ui.stage-blocker'], ['background-color']) as Record<string, string | null>;
@@ -95,12 +95,24 @@ test('blur off: the dock\'s own fill leaves with its parts in a talk, and eases 
     assert.equal(o['background-color'], 'transparent', `${app}: the dock's fill goes in a talk with blur off (${o['background-color:rule']})`);
     assert.notEqual(dock(['html[data-noglass]', 'div.sh-root', app])['background-color'], 'transparent', `${app}: and stays in free play`);
   }
-  assert.match(find(/\.vdock \{ transition: [^}]*background-color var\(--d-surface\) var\(--ease-arrive\)/) ?? '', /background-color/, 'it eases, never pops');
-  assert.ok(find(/data-mode="deck"\] > \.app \.vdock::before \{ opacity: 0; \}/), 'the phone dock\'s ::before fill goes too');
-  assert.ok(find(/\.vdock::before \{ transition: opacity var\(--d-surface\)/), 'and eases');
+  assert.match(find(/^\.sh-root > \.app \.vdock \{ transition: [^}]*background-color var\(--d-surface\) var\(--ease-arrive\)/) ?? '', /background-color/, 'it eases, never pops');
+  assert.ok(find(/^\.sh-root\[data-mode="deck"\] > \.app \.vdock::before \{ opacity: 0; \}/), 'the phone dock\'s ::before fill goes too, in every blur state');
+  assert.ok(find(/^\.sh-root > \.app \.vdock::before \{ transition: opacity var\(--d-surface\)/), 'and eases');
   // the fills it clears are the ones the lifted sheets give the dock: if one is added elsewhere, this list must learn it
   const fills = [['src/ui/styles/app-07-floating.css', /\n\.vdock \{[^}]*background: var\(--glass\)/], ['src/ui/styles/app-10-thumb-dock.css', /\.app\.thumb \.vdock:not\(\.mini\)::before \{[^}]*background: var\(--glass\)/]] as const;
   for (const [f, re] of fills) assert.match(readFileSync(f, 'utf8'), re, `${f} still paints the dock`);
   // the top bar paints nothing of its own (its pills are the frosted parts and fade): no whole that fades by parts may keep a fill other than the dock's
   assert.doesNotMatch(readFileSync('src/ui/styles/app-07-floating.css', 'utf8'), /\n\.topbar \{[^}]*background:/);
+});
+
+// M1 (audit, 20 Dec): the dock keeps opacity 1 and fades only its parts, so a fill of its own in a talk is a blank bar over Previous and the slide count. The face fades; the dock owns no fill there.
+test('a talk: the dock has no fill of its own in any blur state, a browser with no backdrop blur included, and keeps one in free play', () => {
+  // (glass.css clears the dock under `html:not([data-noglass])` inside its @supports; the resolver flattens @supports, so that rule is taken out to model a browser without backdrop blur)
+  const all = loadRules(), noBackdrop = all.filter((r) => !(r.file === 'ui/glass.css' && r.selector.startsWith('html:not([data-noglass]) .vdock')));
+  const dock = (rules: typeof all, html: string, mode: string, app: string) => resolve(rules, [html, mode, app, 'main.stage-wrap', 'div.vdock.float-ui.stage-blocker'], ['background-color']) as Record<string, string | null>;
+  for (const rules of [all, noBackdrop]) for (const html of ['html', 'html[data-noglass]']) for (const app of ['div.app.thumb', 'div.app', 'div.app.presenting', 'div.app.thumb.presenting']) {
+    const o = dock(rules, html, 'div.sh-root[data-mode=deck]', app);
+    assert.equal(o['background-color'], 'transparent', `${html} ${app}: no fill in a talk (${o['background-color:rule']})`);
+  }
+  for (const app of ['div.app.thumb', 'div.app']) assert.notEqual(dock(noBackdrop, 'html', 'div.sh-root', app)['background-color'], 'transparent', `${app}: the solid fallback stays in free play`);
 });

@@ -69,6 +69,7 @@ To change who may write a fact, change the owner's file (add the action), not th
 | `useContextMenu` | `src/ui/shell/context-menu/store.ts` | The figure menu's open state: where, by finger or pointer, and on what. |
 | `useFootNote` | `src/shared/foot-note.ts` | Where the foot note (toast) stands, published for the figure's labels to keep off. |
 | `useShell` | `src/ui/shell/store.ts` | The shell: the view, the sheet or menu open, panels, dialog, the toast, the figure's switches, the transport, the shown patient's id, the refit counter. Written only by its own actions (`open`, `close`, `closeAll`, `clearOverlays`, `showDialog`, `closeDialog`, `setMenu`, `setView`, `setLanded`, `bumpRefit`, `setTransport`, `setPatientId`, `say`, `setFigure` ...). |
+| `useDockPlan` | `src/ui/shell/dock-plan.ts` | How the dock and the view pill stand on a phone held sideways (one row, stacked, compact), as use-dock-fit.ts measured it; room.ts publishes its bounds. Null on every other screen. |
 | `usePanelRoom` | `src/ui/surface/room.ts` | The box each open panel stands in: the one room channel the figure's room is taken from. |
 | `usePanelOrder` | `src/ui/surface/wire.ts` | The open panels in the order they came up. |
 | `useUi` | `src/ui/ui-store.ts` | The talk and the screen: the deck on show, the slide position, the viewport, the wallet card, the readings the cards print, the cards' boxes, the figure's room. `putPosition` and `clearReadings` are for the snapshot tool and a talk's link. |
