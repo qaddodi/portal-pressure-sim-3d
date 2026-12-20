@@ -1,6 +1,7 @@
 // Use the existing 12 px edge fades only while a pane has more content in that direction.
 // The viewport can stay the same size when a lazy instrument arrives or a treatment tab changes.
 import { useEffect, type RefObject } from 'react';
+import { observeThenFit } from '../layout/fit-later.ts';
 import { readMetric, readStyle } from '../layout-snap.ts';
 
 export function scrollEdges(top: number, visible: number, total: number) {
@@ -24,18 +25,13 @@ export function useScrollEdges(ref: RefObject<HTMLElement | null>, enabled = tru
       el.style.setProperty('--sedge-t', active && above ? '1' : '0');
       el.style.setProperty('--sedge-b', active && below ? '1' : '0');
     };
-    const sizes = new ResizeObserver(update);
-    const observe = () => {
-      sizes.disconnect();
-      sizes.observe(el);
-      for (const child of el.children) sizes.observe(child);
-    };
-    const children = new MutationObserver(observe);
+    const watch = () => observeThenFit([el, ...el.children], update);
+    let stop = watch();
+    const children = new MutationObserver(() => { stop(); stop = watch(); });
     children.observe(el, { childList: true });
-    observe();
     el.addEventListener('scroll', update, { passive: true });
     return () => {
-      sizes.disconnect();
+      stop();
       children.disconnect();
       el.removeEventListener('scroll', update);
       el.removeAttribute('data-scroll-edges');
