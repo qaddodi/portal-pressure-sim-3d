@@ -92,11 +92,11 @@ sheet 7 blank 9.3% fill 1.00
       div.plate-body y7.8 h140.9 w185.9 fig 156.2x140.9 "PV 20PV 21PV 22aPV 20PV 21"
         figure.fig.group y0.0 h140.9 w156.2 "PV 20PV 21PV 22aPV 20PV 21"
         div.plate-text y140.9 h51.2 w0.0 "The figure shows PARTO; al"
-sheet 8 blank 4.4% fill 1.00
+sheet 8 blank 3.8% fill 1.00
   div.cols y0.0 h227.8 w185.9 "PARTO (Cho et al., J Belg "
-    div.col y0.0 h227.8 w90.0 "PARTO (Cho et al., J Belg "
-      section.slide.cont y0.0 h227.8 w90.0 "PARTO (Cho et al., J Belg "
-    div.col y227.8 h218.2 w90.0 "Splenic vein thrombosisFun"
+    div.col y0.0 h227.3 w90.0 "PARTO (Cho et al., J Belg "
+      section.slide.cont y0.0 h227.3 w90.0 "PARTO (Cho et al., J Belg "
+    div.col y227.3 h218.2 w90.0 "Splenic vein thrombosisFun"
       section.slide.open y0.0 h218.2 w90.0 "Splenic vein thrombosisFun"
 sheet 9 blank 9.3% fill 1.00
   div.cols y0.0 h57.9 w185.9 "Doppler of the splenic vei"
