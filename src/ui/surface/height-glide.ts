@@ -1,4 +1,4 @@
-// The one height glide of a card or a sheet (2D card-glide.js, whose frames are copied in treat/card-glide.ts): the card is laid out at its new height at once, and what is seen
+// The one height glide of a card or a sheet (card-glide.js, whose frames are copied in treat/card-glide.ts): the card is laid out at its new height at once, and what is seen
 // moves by transforms only (FLIP). Its plate is scaled from the old height to the new about the edge that stays (the top on a side card, the foot on a sheet, which stands on its foot), and
 // on a sheet the words ride from where they stood, since its top moved. `ride` names the parts that stand below the change, `cut` the parts whose lower edge opens with the plate (a
 // clip-path), `free` a scroller that lets them show past its edge while the glide runs (.glide-free). `inline` also writes the first frame inline, so the frame that finds the new height

@@ -24,9 +24,9 @@ export const proceduresPart = scenePart<CelScene>()({
     for (const id of this.wedgeSet) if (!now.has(id)) (this.vessels.find((o) => o.edge?.id === id) as VesselObject | undefined)?.setWedge(0, 0, 0, -1, 0.02, 0.02, 0);
     this.wedgeSet = now;
   },
-  /** The deck's catheter (route, free, wedge, hvpg): drawn by the procedure layer on the HVPG route of the 2D figure, so it is the same device the Tests card plays. The slice catheter keeps the state
+  /** The deck's catheter (route, free, wedge, hvpg): drawn by the procedure layer on the HVPG route of the figure, so it is the same device the Tests card plays. The slice catheter keeps the state
    *  (the labels read its tip) and draws nothing. */
-  /** The EUS-PPG's two targets in the world, for the cards that point to them: `tip` the hepatic vein's (the HV card), `ahead` the portal vein's (the PV card, 2D's `ahead`). */
+  /** The EUS-PPG's two targets in the world, for the cards that point to them: `tip` the hepatic vein's (the HV card), `ahead` the portal vein's (the PV card, the original `ahead`). */
   eusTargets(tip: Vector3, ahead: Vector3): boolean {
     this.probes.scope.targetAt(1, tip); this.probes.scope.targetAt(0, ahead);
     this.body.localToWorld(tip); this.body.localToWorld(ahead);
@@ -41,7 +41,7 @@ export const proceduresPart = scenePart<CelScene>()({
   },
   setCatheter(s: CatheterState & { ring?: 'free' | 'wedge' | 'bad' | null; column?: number; clock?: number; read?: boolean; comm?: CommDraw }): void {
     this.catheterRead = s.read ?? true;
-    // (the still column fills after the balloon is up and the WHVP pill comes after the column, 2D cathTo: the labels read the slice's balloon as "wedged" at 0.999, so it says so only once the column is full)
+    // (the column fills after the balloon is up and the WHVP pill comes after the column, cathTo: the labels read the slice's balloon as "wedged" at 0.999, so it says so once the column is full)
     const col = s.column ?? s.balloon;
     this.catheter.set({ advance: s.advance, balloon: col >= 0.999 ? s.balloon : Math.min(s.balloon, 0.99) });
     this.catheter.group.visible = false;

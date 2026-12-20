@@ -1,4 +1,4 @@
-// @ts-nocheck (the 2D app's own code, kept as it is)
+// @ts-nocheck (its own code, kept as it is)
 // The instrument a slide gets when it names none (Mohammad, 15 Nov 2026, PC-6: a chart is an instrument card, "just another instrument card
 // that decks can use", never part of the teaching card; the trial card rule of 14 Nov, tests/instrument-slot.test.js).
 //   • a time-lapse slide whose two tiles can be plotted (lapse-graph.js) gets the flow-time chart: tool { kind: 'flowtime', clock, lines };

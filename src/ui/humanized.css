@@ -1,5 +1,5 @@
 @layer humanized {
-/* What is left of the 2D un-pill sheet (19 Dec 2026, review R4): the banned pills, chips and badges are deleted at their source in src/ui/styles and the sheets beside them, so nothing is taken off here any more.
+/* What is left of the un-pill sheet (19 Dec 2026, review R4): the banned pills, chips, badges are deleted at their source in src/ui/styles and the sheets beside them, so nothing is taken off here.
    These are the number-ink and no-halo rules of the slide's data card. They live in the humanized layer, which comes after `components` (styles/tokens.css), so they win over every component rule by the layer. tests/no-dot-pills.test.ts fails when a pill, chip, badge or dot comes back. */
 
 /* a "none" in a table cell was a hollow ring (.pz-nm): "N/A" (capitals, owner 17 Dec; src/shared/na.ts), never the dash, which is the level dash of a reading within normal (owner, 3 Dec) */
@@ -10,7 +10,7 @@
    Its rating is told by the rating's word and the bar, not by the number's colour. A reading with no series colour (no data-series) keeps its rating's ink. ── */
 .app .pz .pz-data .pz-tiles .pz-tile .pzt-v[data-series] { color: var(--vc); }
 .app .pz-hi > b[data-series] { color: var(--vc); }
-/* A header reading has no outline (28 Nov, Mohammad: black boxes behind "16.7" and "0.0" on the Fluid balance card, iPhone). The lifted 2D rule `.pz-hi > b` strokes it 3 px in --label-halo, which is a dark ink in a dark theme, under a Roll's overflow-hidden box: the dark stroke fills the box. The card is its own ground, so the reading needs no halo. */
+  /* A header reading has no outline (28 Nov, Mohammad: black boxes behind "16.7" and "0.0", iPhone): the lifted `.pz-hi > b` 3 px --label-halo stroke is dark in a dark theme and fills a Roll box. */
 .pz-hi > b, .pz-hi > b * { -webkit-text-stroke: 0; paint-order: normal; }
 /* …and no halo either (3 Dec, Mohammad: "black rectangle behind the numbers in the header of the data card", Wall stress, 16.2 and 7.3). The second paint on the reading was the card's own page-colour halo,
    the 10 px stage-bg cloud on `.pz-data` (app-04-presenter.css; removed 3 Dec by ruling Q13, docs/approved/unasked-glows.md), which every word of the card inherits. Under a Roll box (`overflow: visible clip`) that soft dark cloud is cut flat at the box's top and

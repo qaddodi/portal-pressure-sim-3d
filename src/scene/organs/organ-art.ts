@@ -1,17 +1,17 @@
-// What 2D draws on its organs that the pillows do not: the small bowel's loops (rims, edges, walls, shade and light), the colon's haustra, bands and rim shade, the
+// What the original draws on its organs that the pillows do not: the small bowel's loops (rims, edges, walls, shade and light), the colon's haustra, bands and rim shade, the
 // organs' surface lines (the stomach's rugae, the spleen's, kidney's and heart's hairlines) and the esophagus (its own tone, its top fade and the seam where its tone gives
-// way to the stomach's: stage.js esoFadeG, seamFG). The art is 2D's own paths (public/anatomy/organ-art.json, the retired copy script), painted once per look into a small
-// texture per organ (organ-art-paint.ts) and laid on the pillow by its position in the 2D frame, so it is cut to the pillow's outline, sits under the organ's ink and the
+// way to the stomach's: stage.js esoFadeG, seamFG). The art is the original's own paths (public/anatomy/organ-art.json, the retired copy script), painted once per look into a small
+// texture per organ (organ-art-paint.ts) and laid on the pillow by its position in the original frame, so it is cut to the pillow's outline, sits under the organ's ink and the
 // other organs hide it as they hide the fill. The organ painter (organ-shader.ts) is not edited: the patch below wraps its `main`, so a change there merges clean.
 import { type BufferGeometry, CanvasTexture, DataTexture, Float32BufferAttribute, LinearMipmapLinearFilter, type ShaderMaterial, type Texture, Vector2, Vector3, Vector4 } from 'three';
-import { ORGAN_TONES_2D } from '../../looks/organ-tones.ts';
+import { ORGAN_TONES_BASE } from '../../looks/organ-tones.ts';
 import type { LookId, Palette } from '../palette.ts';
 import { LOOK_IDS } from '../palette.ts';
 import { LUMA } from '../disease/kit/anatomy-b4.ts';
 import { type OrganInks, type OrganState, organColour, rgbOf } from './organ-look.ts';
-import { type Art, type ArtTokens, type Ctx2D, type Surface, paintArt } from './organ-art-paint.ts';
+import { type Art, type ArtTokens, type CanvasCtx, type Surface, paintArt } from './organ-art-paint.ts';
 import { CUT_DISCARD } from './organ-shader.ts';
-import { ORIGIN_2D, UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../figure-frame.ts';
+import { ORIGIN_PLANE, UNITS_PER_SCENE, xPlane, x3, yPlane, y3 } from '../figure-frame.ts';
 import { fetchBin } from '../../boot/fetch-bin.ts';
 import { reportFileLoss } from '../file-loss.ts';
 import { type PlaneMap, mapBox, planeMap, unmapX, unmapY } from './placed-map.ts';
@@ -41,21 +41,21 @@ if (typeof fetch === 'function' && typeof window !== 'undefined') {
     .then(setArtData, (e) => { console.error(e); reportFileLoss('organ-art'); settle(); });
 } else settle();   // (outside a browser nothing is fetched: the tests give the data with setArtData, or run without it)
 
-/** Texture pixels to a 2D unit: the figure is drawn at one to three pixels a unit, and the hairlines are 0.9 wide. */
+/** Texture pixels to an original unit: the figure is drawn at one to three pixels a unit, and the hairlines are 0.9 wide. */
 export const ART_PX_PER_UNIT = 2;
 const MAX_SIDE = 2048;
-/** The right edge of what counts as esophagus beside the cardia (2D's esophagus outline ends at x 813): left of it, above the seam, the esophagus's own tone shows. */
+/** The right edge of what counts as esophagus beside the cardia (the original's esophagus outline ends at x 813): left of it, above the seam, the esophagus's own tone shows. */
 const ESO_RIGHT_MARGIN = 3;
-/** Placed: over how many 2D units right of the esophagus's outline its tone gives way to the stomach's (esoAttributes): whole up to the outline, as 2D's, then a ramp, never a cut. */
+/** Placed: over how many figure units right of the esophagus's outline its tone gives way to the stomach's (esoAttributes): whole up to the outline, as the original's, then a ramp, never a cut. */
 const ESO_RIGHT_SOFT = 8;
 
-/** The stomach's own box (2D's stomach outline, without the oesophagus), in the scene, where the stomach is (placed-map.ts). */
+/** The stomach's own box (the original's stomach outline, without the oesophagus), in the scene, where the stomach is (placed-map.ts). */
 const stomachBoxOf = (d: ArtData): [number, number, number, number] => mapBox(planeMap('stomach'), [x3(d.stomachBox[0]), y3(d.stomachBox[1]), d.stomachBox[2] / UNITS_PER_SCENE, d.stomachBox[3] / UNITS_PER_SCENE]);
-const lookOf = (p: Palette): LookId => LOOK_IDS.find((id) => ORGAN_TONES_2D[id] === p.organs) ?? 'light';
+const lookOf = (p: Palette): LookId => LOOK_IDS.find((id) => ORGAN_TONES_BASE[id] === p.organs) ?? 'light';
 
-/** The per-vertex numbers of the esophagus on the stomach's pillow (the pillow is one shape with it, as 2D's SEAM_D is): `eso` how much of the esophagus's own tone shows
+/** The per-vertex numbers of the esophagus on the stomach's pillow (the pillow is one shape with it, as the original's SEAM_D is): `eso` how much of the esophagus's own tone shows
  *  (1 above y 226, none below y 262, as seamFG), `esoA` how much of the figure shows (1 below y 40, none above y -40, as esoFadeG). Linear in y, so the pillow's fine
- *  triangles carry them exactly. Positions are the scene's (figure-frame.ts y2d). */
+ *  triangles carry them exactly. Positions are the scene's (figure-frame.ts yPlane). */
 const smooth01 = (t: number): number => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
 export function esoAttributes(g: BufferGeometry, eso: ArtData['eso'], m: PlaneMap = planeMap('stomach')): void {
   const pos = g.getAttribute('position');
@@ -64,7 +64,7 @@ export function esoAttributes(g: BufferGeometry, eso: ArtData['eso'], m: PlaneMa
   const [s0, s1] = eso.seam, [f0, f1] = eso.fade;
   const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
   for (let i = 0; i < n; i++) {
-    const x = x2d(unmapX(m, pos.getX(i))), y = y2d(unmapY(m, pos.getY(i)));   // (the place on the 2D figure: the placed stomach is moved, placed-map.ts)
+    const x = xPlane(unmapX(m, pos.getX(i))), y = yPlane(unmapY(m, pos.getY(i)));   // (the place on the figure: the placed stomach is moved, placed-map.ts)
     // (the oesophagus's right edge gives way over ESO_RIGHT_SOFT units from its outline, not as a cut at `right`: the placed stomach's surface runs on past it there, and a cut laid a step of its tone across the cardia)
     const side = 1 - smooth01((x - (right - ESO_RIGHT_MARGIN)) / ESO_RIGHT_SOFT);
     a[i] = side * clamp01((s1 - y) / (s1 - s0));
@@ -84,7 +84,7 @@ export function wrapMain(src: string, decl: string, body: string, pre = ''): str
 }
 
 const f = (v: number) => v.toFixed(5);
-/** The stomach's move (placed-map.ts), which the oesophagus's own gradient undoes to find its place on the 2D figure. */
+/** The stomach's move (placed-map.ts), which the oesophagus's own gradient undoes to find its place on the figure. */
 const ESO_MAP = planeMap('stomach');
 export interface PatchOpts { art: boolean; eso: ArtData['eso'] | null; /** the organ fades out along y (the colon's rectum): fill and outline both, by the per-vertex `esoA` */ fade?: boolean;
   /** the placed stomach's cut (stomachCut): fill, outline and depth pass drop by CUT_DISCARD, a clean edge in the funnel */ cut?: boolean;
@@ -158,12 +158,12 @@ export function patchedShaders(vs: string, fs: string, inkVs: string, inkFs: str
   if (o.eso) {
     const [ex, ey, ew, eh] = o.eso.box;
     vd += 'attribute float eso;\nvarying float vEso;\nvarying float vEsoT;\n';
-    // the esophagus's own gradient over its own box (2D: og-eso, x1 .15 y1 0 to x2 .85 y2 1)
+    // the esophagus's own gradient over its own box (original: og-eso, x1 .15 y1 0 to x2 .85 y2 1)
     vb += `  vEso = eso;
-  vec2 xy2d = vec2(
-    (position.x - ${f(ESO_MAP.ox)}) / ${f(ESO_MAP.sx)} * ${UNITS_PER_SCENE.toFixed(1)} + ${ORIGIN_2D.x.toFixed(1)},
-    ${ORIGIN_2D.y.toFixed(1)} - (position.y - ${f(ESO_MAP.oy)}) * ${UNITS_PER_SCENE.toFixed(1)});
-  vEsoT = clamp(dot(vec2((xy2d.x - ${f(ex)}) / ${f(ew)}, (xy2d.y - ${f(ey)}) / ${f(eh)}) - vec2(0.15, 0.0), vec2(0.7, 1.0)) / 1.49, 0.0, 1.0);
+  vec2 xyPlane = vec2(
+    (position.x - ${f(ESO_MAP.ox)}) / ${f(ESO_MAP.sx)} * ${UNITS_PER_SCENE.toFixed(1)} + ${ORIGIN_PLANE.x.toFixed(1)},
+    ${ORIGIN_PLANE.y.toFixed(1)} - (position.y - ${f(ESO_MAP.oy)}) * ${UNITS_PER_SCENE.toFixed(1)});
+  vEsoT = clamp(dot(vec2((xyPlane.x - ${f(ex)}) / ${f(ew)}, (xyPlane.y - ${f(ey)}) / ${f(eh)}) - vec2(0.15, 0.0), vec2(0.7, 1.0)) / 1.49, 0.0, 1.0);
 `;
     fd += 'uniform vec3 eso1;\nuniform vec3 eso2;\nvarying float vEso;\nvarying float vEsoT;\n';
     // the stomach's gradient at this point, and the esophagus's: the esophagus's tone replaces it as vEso says; the figure fades out up the tube
@@ -183,7 +183,8 @@ const blank = (): Texture => { const t = new DataTexture(new Uint8Array([0, 0, 0
 function canvasOf(w: number, h: number): Surface | null {
   if (typeof document === 'undefined') return null;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
-  return { canvas: c, ctx: c.getContext('2d') as unknown as Ctx2D };
+  // lint-ok unsafe-cast: the canvas context as the paint target, the cast this line has always made
+  return { canvas: c, ctx: c.getContext('2d') as unknown as CanvasCtx };
 }
 
 /** The art of the organs: attaches to an organ's materials (patches its shaders, gives it its texture), paints the textures for a look, and takes the organ's state. */
@@ -200,7 +201,7 @@ export class OrganArt {
   attach(id: string, toon: ShaderMaterial, ink: ShaderMaterial, g: BufferGeometry, seat?: ShaderMaterial | null): boolean {
     if (id === 'stomach') { this.stomachToon = toon; this.shareGutLook(); }
     const d = data;
-    // the approved placement: the gut is tubes, and the bowel's loops and the colon's haustra and bands painted on the 2D pillows are retired (plan question 7); the colon's rectum fades by its tube's
+    // the approved placement: the gut is tubes, and the bowel's loops and the colon's haustra and bands painted on the pillows are retired (plan question 7); the colon's rectum fades by its tube's
     // own `esoA`, the duodenum wears the stomach's look by its `tos`, the stomach is cut where the funnel takes over (`cutA`). The art that stays (the stomach's rugae, the hairlines) is laid by the organ's move (placed-map.ts).
     const tube = id === 'duodenum' || id === 'bowel' || id === 'colon', cut = !!g.getAttribute('cutA'), tos = !!g.getAttribute('tos');
     if (!d && !tube && !cut) return false;
@@ -218,7 +219,7 @@ export class OrganArt {
     }
     const u = toon.uniforms;
     if (isStomach) {
-      // 2D's stomach gradient runs over the stomach's own outline, not over the pillow it shares with the esophagus (which is 2.4 times as tall)
+      // the original's stomach gradient runs over the stomach's own outline, not over the pillow it shares with the esophagus (which is 2.4 times as tall)
       (u.box!.value as Vector4).set(...stomachBoxOf(d!));
       esoAttributes(g, d!.eso, m);
       u.eso1 = { value: new Vector3() }; u.eso2 = { value: new Vector3() };
@@ -242,7 +243,7 @@ export class OrganArt {
   }
 
   /** The same per-vertex attributes `attach` gives an organ's geometry, for another level of the same organ (organs/lod.ts): the stomach's oesophagus gradient, laid by each vertex's
-   *  place on the 2D figure. */
+   *  place on the figure. */
   decorate(id: string, g: BufferGeometry): void {
     if (id === 'stomach' && data && !g.getAttribute('esoA')) esoAttributes(g, data.eso, planeMap(id));
   }
@@ -261,9 +262,13 @@ export class OrganArt {
     const surf = canvasOf(s.w, s.h);
     if (!surf) return;   // no canvas (a test): the organ keeps its blank texture
     const og = p.organs.tones[s.art.tone as keyof typeof p.organs.tones];
-    const t = { o1: rgbOf(og[0]), o2: rgbOf(og[1]), o3: rgbOf(og[2]), light: p.organs.light.map((v, i) => (i < 3 ? v / 255 : v)) as unknown as readonly [number, number, number, number], tok: { ...tok, hi: tok.hi.map((v) => v / 255) as unknown as ArtTokens['hi'], ao: tok.ao.map((v, i) => (i < 3 ? v / 255 : v)) as unknown as ArtTokens['ao'] }, soft: p.organs === ORGAN_TONES_2D.soft };
+    // lint-ok unsafe-cast: a mapped tuple keeps its length; the casts this line has always made, renamed only
+    const light = p.organs.light.map((v, i) => (i < 3 ? v / 255 : v)) as unknown as readonly [number, number, number, number];
+    // lint-ok unsafe-cast: as above
+    const hi = tok.hi.map((v) => v / 255) as unknown as ArtTokens['hi'], ao = tok.ao.map((v, i) => (i < 3 ? v / 255 : v)) as unknown as ArtTokens['ao'];
+    const t = { o1: rgbOf(og[0]), o2: rgbOf(og[1]), o3: rgbOf(og[2]), light, tok: { ...tok, hi, ao }, soft: p.organs === ORGAN_TONES_BASE.soft };
     const [bx, by] = s.art.box;
-    const base = (c: Ctx2D): void => { c.setTransform(s.scale, 0, 0, s.scale, -bx * s.scale, -by * s.scale); };
+    const base = (c: CanvasCtx): void => { c.setTransform(s.scale, 0, 0, s.scale, -bx * s.scale, -by * s.scale); };
     const env = {
       path: () => new Path2D(),
       surface: () => canvasOf(s.w, s.h),

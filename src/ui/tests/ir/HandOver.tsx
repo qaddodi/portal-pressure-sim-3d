@@ -1,7 +1,7 @@
-// The hand-over between the HVPG tracing and the PPG by IR's monitor (2D monitor-takeover.js createSwap): the one that leaves fades out, then the one that comes fades in, so nothing pops in or out
+// The hand-over between the HVPG tracing and the PPG by IR's monitor (monitor-takeover.js createSwap): the one that leaves fades out, then the one that comes fades in, so nothing pops in or out
 // (Reduce Motion keeps the fade: a cross-fade is allowed, an instant swap is not). Asked again mid-way, it finishes the fade it is in, then goes where the last ask says, so a quick run-and-stop never leaves
 // both up or neither. Where nothing is on screen to fade (the pane has no box) it swaps at once. Both fades are the Web Animations API, opacity only, on the box itself: the two are children of the
-// pane's view as in 2D (no wrapper of ours between the view and its .chart-box, so the 2D stylesheet's child rules reach it).
+// pane's view as in the original (no wrapper of ours between the view and its .chart-box, so the original stylesheet's child rules reach it).
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { D_SMALL, EASE_IN, EASE_ARRIVE } from '../kit/ease.js';
 

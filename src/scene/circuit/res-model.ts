@@ -1,5 +1,5 @@
 // The circuit's resistors, as numbers: the ratio each shows against the healthy liver, and how its zigzag is drawn from that ratio (width, heat colour, the widest line that still
-// reads as teeth). A port of the 2D app's stage-resistors.js (resRatio, liverRes, resWidth, resWidthFit, resHeat); the sizes come from data.ts (RES_SIZES). No DOM, no GPU.
+// reads as teeth). A port of the original stage-resistors.js (resRatio, liverRes, resWidth, resWidthFit, resHeat); the sizes come from data.ts (RES_SIZES). No DOM, no GPU.
 import { EDGES, NODES, edgePresent } from '../../engine/hales/portal/topology.js';
 import { RES_SIZES } from './data.ts';
 
@@ -60,7 +60,7 @@ const resLog = (r: number): number => Math.log2(Math.max(0.25, r || 1));
 /** The line's width in px at ratio r: 2.5 at x1, 6.9 at x2, 11.3 at x4, 13 from x5.3. */
 export const resWidth = (r: number): number => Math.round(clamp(W0 + WK * resLog(r), W0, W1) * 10) / 10;
 /**
- * The widest the line may be on screen and still read as teeth (2D resWidthFit): its parallel strokes keep 2 px of black between their outlines, and a V fills no deeper than
+ * The widest the line may be on screen and still read as teeth (resWidthFit): its parallel strokes keep 2 px of black between their outlines, and a V fills no deeper than
  * 45% of the teeth's height. `len` the zigzag's length and `amp` its amplitude (map units), `scQ` px a map unit. Where that caps the line the range is drawn in proportion below it.
  */
 export function resWidthFit(r: number, len: number, amp: number, scQ: number): number {

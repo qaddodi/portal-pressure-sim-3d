@@ -68,7 +68,7 @@ test('a picture the worker fails on ends its use: that one has no bytes, the nex
   e.warm(); w.said({ ready: true });
   const a = e.encode('a', 'image/jpeg'), b = e.encode('b', 'image/jpeg');
   await flush();
-  w.said({ id: w.sent[0]!.id, error: 'no 2D context in the worker' });
+  w.said({ id: w.sent[0]!.id, error: 'no original context in the worker' });
   assert.equal(await a.bytes, null);
   assert.equal(await b.bytes, null);   // (every picture still in the worker's hands is given up with it)
   assert.equal(w.terminated, 1);

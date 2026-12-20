@@ -134,7 +134,7 @@ test('the digest walks what the tubes are made FROM: noise on every vertex chang
   const j = [{ node: 'N', J: [0, 0, 0] as [number, number, number], arms: [] }];
   const d = (dy = 0, noise = 0) => skinsDigest(j, make(dy, noise));
   assert.ok(samePrint(d(), d(0, 3e-4)), 'noise on the vertices does not reach the digest');
-  assert.ok(!samePrint(d(), d(0.05)), 'a course moved by 0.05 of a unit (15 px of the 2D figure)');
+  assert.ok(!samePrint(d(), d(0.05)), 'a course moved by 0.05 of a unit (15 px of the figure)');
 });
 
 test('the build bakes the skins before the bundler, the scene builds nothing before the file is in, and the boot waits for it with the fonts and the engine', () => {

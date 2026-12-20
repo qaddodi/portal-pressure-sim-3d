@@ -3,7 +3,7 @@
 [data-pulling], [data-swiped] { transition: none !important; animation: none !important; }
 [data-pulled] { animation: none !important; }
 
-/* The grab bar of a phone's sheet (36 x 4, the action card's own): the one sign that it can be pulled down. 2D draws it on none of its thumb sheets (15 Oct: it covered the titles); Mohammad asked for it on all (20 Nov), so it sits in
+/* The grab bar of a phone's sheet (36 x 4, the action card's own): the sign it pulls down. Left off thumb sheets (15 Oct: it covered titles); Mohammad asked for it on all (20 Nov), so it sits in
    the top 10 px, above every head's padding, and is only a picture: the whole sheet is the handle (shell/sheet-swipe.ts). Shown where the sheet is a bottom sheet. */
 .sh-grabbar { display: none; position: absolute; z-index: 3; top: 6px; left: 50%; width: var(--grab-w); height: var(--grab-h); margin-left: calc(var(--grab-w) / -2); border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); pointer-events: none; }
 html.thumb-ui .sh-grabbar, .sh-root[data-bottom="true"][data-mode="free"] .sh-sheet > .sh-grabbar, .menu.as-sheet > .sh-grabbar, .umenu.sheet > .sh-grabbar { display: block; }
@@ -16,7 +16,7 @@ html.thumb-ui .sh-grabbar, .sh-root[data-bottom="true"][data-mode="free"] .sh-sh
 /* the one grab bar's button: a finger-sized target over the bar (.sh-grabbar draws it), shown where surfaces are sheets (html.thumb-ui is the same media query as surface/mode.ts) */
 .sf-grab:not(.sheet-grab) { visibility: hidden; pointer-events: none; position: absolute; z-index: 4; top: 0; left: 50%; width: calc(var(--hit) * 2); height: var(--hit); margin: 0 0 0 calc(var(--hit) * -1); padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
 html.thumb-ui .sf-grab:not(.sheet-grab) { visibility: visible; pointer-events: auto; }   /* (a clear hit area over the grab bar: it is only there where surfaces are sheets; nothing is drawn, so nothing pops) */
-/* (Tests' keeps the 2D button it had, .sheet-grab, placed by the lifted 2D rules and tests.css) */
+/* (Tests' keeps the original button it had, .sheet-grab, placed by the lifted original rules and tests.css) */
 .sf-grab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 8px; }
 
 /* Peek: what is under the head fades out and in with the sheet's settle, and is not reachable while hidden (the Tests card's own rule, tests.css data-peek) */

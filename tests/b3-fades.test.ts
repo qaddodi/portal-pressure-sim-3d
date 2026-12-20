@@ -1,4 +1,4 @@
-// The free ends of the vessels fade as the 2D figure draws them (tables copied from the 2D app): the veins that end in the organ they drain, the hepatic artery's ends, the veins that leave the plate.
+// The free ends of the vessels fade as the figure draws them (tables copied over): the veins that end in the organ they drain, the hepatic artery's ends, the veins that leave the plate.
 import { lastPieceOf, piecesOf } from '../src/scene/anatomy/whole-pieces.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,17 +9,17 @@ import { NETWORK } from '../src/scene/vessels/network.ts';
 
 import { HEP_FADE_IN } from '../src/scene/vessels/fades.ts';
 import { alongVeinStretch, startInOrganShare } from '../src/scene/vessels/starts.ts';
-import { EDGE_PATH_2D } from '../src/scene/vessels/paths.ts';
+import { EDGE_PATH_PLANE } from '../src/scene/vessels/paths.ts';
 import { treeOf } from '../src/scene/vessels/liver-branches.ts';
 import { alongVein } from '../src/scene/vessels/starts.ts';
-import { PLACED_PATH_2D } from '../src/scene/anatomy/placed-network.ts';
+import { PLACED_PATH_PLANE } from '../src/scene/anatomy/placed-network.ts';
 
-test('a vein that ends in its organ fades in from nothing over the 2D share of its length', () => {
+test('a vein that ends in its organ fades in from nothing over the original share of its length', () => {
   const spl = fadeOf('V_SPL', false)!;
   // (the splenic vein is carried on into the spleen, so its fade-in covers that carried-on stretch: solid where it leaves the organ; see starts.ts)
   assert.deepEqual([spl.mode, spl.from, spl.a0, spl.a1, spl.keep], [1, 0, 0, 1, false]);
   assert.ok(spl.to > 0.05 && spl.to < 0.5, `fade-in covers the stretch inside the spleen (${spl.to})`);
-  assert.equal(spl.to, startInOrganShare('V_SPL', EDGE_PATH_2D.V_SPL!));
+  assert.equal(spl.to, startInOrganShare('V_SPL', EDGE_PATH_PLANE.V_SPL!));
   for (const id of ['V_INT', 'V_COL', 'V_KID_L', 'LGV_CONF']) assert.ok(fadeOf(id, false), id);
   assert.deepEqual([...fadeOf('LGV_CONF', false)!.connect], ['C1a'], 'the coronary vein fades out at its upper end, never a blunt stub, until the varices are open (Mohammad, 20 Nov)');
 });
@@ -29,7 +29,7 @@ test('the hepatic artery fades in at its start and its branches out at their end
   assert.deepEqual([a.from, a.to, a.a0, a.a1, a.keep], [0, HEP_FADE_IN, 0, 1, true]);
   assert.deepEqual([r.a0, r.a1, r.keep], [1, 0, false]);
   // (the artery runs on to its bed's node: the fade starts where it did along the portal branch, 40% of the old course in, so at that share of the longer one)
-  assert.ok(Math.abs(r.from - 0.4 * alongVeinStretch('A_HR', EDGE_PATH_2D)) < 1e-12 && r.from < 0.4 && r.from > 0.2, 'the right artery fades out over the last stretch, as the portal branch beside it does');
+  assert.ok(Math.abs(r.from - 0.4 * alongVeinStretch('A_HR', EDGE_PATH_PLANE)) < 1e-12 && r.from < 0.4 && r.from > 0.2, 'the right artery fades out over the last stretch, as the portal branch beside it does');
 });
 
 test('the veins that run on out of the plate fade out down it', () => {
@@ -38,7 +38,7 @@ test('the veins that run on out of the plate fade out down it', () => {
   assert.ok(d.a0 === CAVA_RECEDE && d.a1 === 0 && d.from !== d.to, 'the cava is faint (CAVA_RECEDE) and fades out down the plate');
 });
 
-test('the vessels that have a free end in the 2D figure all have a fade in the scene, blended in its zone (and nowhere else)', () => {
+test('the vessels that have a free end in the figure all have a fade in the scene, blended in its zone (and nowhere else)', () => {
   const s = new CelScene();
   const faded = NETWORK.filter((v) => !v.feeder && fadeOf(v.id, v.tone === 'artery'));
   assert.ok(faded.length >= 9);
@@ -94,7 +94,7 @@ test('the cava is a background vessel: faint everywhere but where the superior c
 
 test('a lobar artery is gone where the portal branch it runs beside is gone: its fade ends at its companion\'s end, not at its bed (Mohammad, 20 Nov: "fade them earlier")', () => {
   for (const [a, host] of [['A_HR', lastPieceOf('PVH_R')], ['A_HL', lastPieceOf('PVH_L')]] as const) {
-    const f = fadeOf(a, true)!, hf = fadeOf(host, false)!, art = PLACED_PATH_2D[a]!,   /* (restated for the placed anatomy, the only one now: the artery's drawn course is the placed one, in treeOf's frame) */ th = treeOf(host)?.through ?? PLACED_PATH_2D[host]!;
+    const f = fadeOf(a, true)!, hf = fadeOf(host, false)!, art = PLACED_PATH_PLANE[a]!,   /* (restated for the placed anatomy, the only one now: the artery's drawn course is the placed one, in treeOf's frame) */ th = treeOf(host)?.through ?? PLACED_PATH_PLANE[host]!;
     assert.equal(f.to, companionEnd(a));
     assert.ok(f.to < 0.95 && f.to > f.from + 0.05, `${a} ends its fade before its bed's node (${f.to}), over a real stretch (from ${f.from})`);
     // the artery's point at the end of its fade lies at the portal branch's point where it reaches nothing (within the gap the artery keeps beside the vein, 8 units, and its drift toward its bed), so neither outlives the other
@@ -102,7 +102,7 @@ test('a lobar artery is gone where the portal branch it runs beside is gone: its
     {
       // (restated for the placed anatomy, the only one now: the approved placement runs the right hepatic artery between the portal vein and the cava, not 8 units beside the vein's
       // tip, so its fade ends at the point of its own drawn course NEAREST the portal branch's fade end, read in the one frame both are drawn in (fades.ts drawnArtery; it was read off
-      // the 2D course against the placed tree). The left one, beside its vein in the placement, ends beside it, the left portal vein's early fade included (no tree: its placed course).)
+      // the original course against the placed tree). The left one, beside its vein in the placement, ends beside it, the left portal vein's early fade included (no tree: its placed course).)
       const d = (p: readonly number[]) => Math.hypot(p[0]! - pv[0], p[1]! - pv[1]);
       assert.ok(d(pa) <= Math.min(...art.map(d)) + 2, `${a} ends at its course's nearest point to ${host}'s fade end (${d(pa).toFixed(1)} vs ${Math.min(...art.map(d)).toFixed(1)})`);
       if (a === 'A_HL') assert.ok(d(pa) < 20, `${a} ends beside ${host}'s fade end (${d(pa).toFixed(1)})`);

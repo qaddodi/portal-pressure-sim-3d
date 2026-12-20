@@ -1,6 +1,6 @@
 // Where the approved placement moves each organ in the front view (docs/approved/anatomy-placement.md: "the abdomen is pulled 16% toward the middle; the liver keeps its right lobe width"; the spleen toward the stomach; the kidney
 // further in). The mock moves an organ's outline by p -> t and then pulls its x toward xs[1] by xs[0] (page/geom.js inflateOrgan), never a turn or a scale in y: so the move is one axis-aligned map of the plane, X = sx * x + ox,
-// Y = y + oy. Everything 2D lays on an organ by its place in the 2D figure (the art, the oesophagus's seam, the stomach's box and pool, the liver's texture and cirrhotic field, the pivots it scales about) is laid on the moved
+// Y = y + oy. Everything laid on an organ by its place in the figure (art, oesophagus seam, stomach box and pool, liver texture and cirrhotic field, scaling pivots) is laid on the moved
 // organ through this map, so it lands where it did on the old one. Pure arithmetic.
 import { PLACED_ORGANS } from '../anatomy/placement.generated.ts';
 

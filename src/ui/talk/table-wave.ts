@@ -1,4 +1,4 @@
-// The summary table's Doppler column (2D col-wave.js, deck visuals V16: `cols: [..., 'wave']`, `wave: 'PV_TRUNK'` on the slide or on a row): a small trace in each row, eight seconds (two breaths, about nine beats) of that row's own velocity
+// The summary table's Doppler column (col-wave.js, deck visuals V16: `cols: [..., 'wave']`, `wave: 'PV_TRUNK'` on slide or row): a trace per row, eight seconds (two breaths) of the row's velocity
 // at the vessel, drawn as the scanner shows it (toward the probe above the baseline in the Doppler's toward colour, away below in its away colour; the hepatic veins and the IVC drain away from the probe, so their
 // forward flow is below). Each row is drawn on its own scale (the row's peak, never under 20 cm/s, so a still vein stays a line and a pulsing one shows its beats and breaths; the slide's `waveMax` puts every row on one scale), and the words and the hover give the real cm/s. The numbers are pure
 // here (a test holds them); WaveCell.tsx draws the shapes with the charts' one GPU drawer.

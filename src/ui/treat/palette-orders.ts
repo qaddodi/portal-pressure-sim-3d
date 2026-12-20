@@ -1,6 +1,6 @@
-// The orders the search offers (2D palette.js: the Change and Treat groups): each is the same verb the Treat card and the structure cards make, so it lands in History as one entry.
+// The orders the search offers (the original palette.js: the Change and Treat groups): each is the same verb the Treat card and the structure cards make, so it lands in History as one entry.
 // A number typed in the query is the argument ("tips 8", "cirrhosis 60", "albumin 2.5", "paracentesis 4"). `commandWork` is pure on its Env (an empty env gives the table's names,
-// which is how wired.ts and the parity claims read it), and a take-down is offered only for what is in place (2D `when`).
+// which is how wired.ts and the parity claims read it), and a take-down is offered only for what is in place (the original `when`).
 import { DRUGS } from '../../engine/hales/portal/scenario.js';
 import { updateParams, currentParams } from '../action/params.ts';
 import { SURGICAL, placeShunt, removeShunt, shuntName, procedures, giveFluid, type Env } from './orders.ts';
@@ -59,5 +59,5 @@ const NAMES = table(NO_ENV);
 export function commandWork(env: Env, group: string, title: string): Work | null { return table(env).get(`${group}/${title}`)?.work ?? null; }
 /** Whether the search offers a command now (a take-down only for what is in place). */
 export function commandOffered(group: string, title: string): boolean { const c = NAMES.get(`${group}/${title}`); return !c || c.when(currentParams()); }  // (the take-downs read `P?.`, so no patient offers none of them)
-/** Whether a command of the Change or Treat group does its 2D work here (for the parity claims). */
+/** Whether a command of the Change or Treat group does its original work here (for the parity claims). */
 export const isOrderCommand = (group: string, title: string): boolean => NAMES.has(`${group}/${title}`);

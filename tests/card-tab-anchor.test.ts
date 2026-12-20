@@ -67,7 +67,7 @@ test('.pz-text (the words card\'s inner) is already its own containing block by 
     if (!hasClass(sub, 'pz-text')) continue;
     for (const p of FORBIDDEN) if (declares(r.body, p) && !(p === 'transform' && /transition/.test(r.body) && !/transform\s*:/.test(r.body))) found.push(`${s} { ${p} }`);
   }
-  // the 2D leave (`.pz-leave`: the 3D rail never adds it to a card), the contrast mode's filter and the wide screen's `--pz-rise` lift (both move the words card's own box, and the card's shell with it: the tab goes with them)
+  // the leave (`.pz-leave`: the 3D rail never adds it to a card), the contrast filter and the wide screen's `--pz-rise` lift (both move the words card's box and its shell: the tab goes with them)
   const allowed = /\.pz-leave|\.pz-hi \.pz-text|\[data-out|\.pz-wide \.pz-text \{ translate/;
   assert.deepEqual(found.filter((f) => !allowed.test(f)), []);
   assert.match(all.find((r) => selectors(r.sel).includes('.pz-text') && /contain:/.test(r.body))?.body ?? '', /contain:\s*layout/, 'the words card\'s inner keeps `contain: layout` (the tab\'s anchor)');

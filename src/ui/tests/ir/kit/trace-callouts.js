@@ -1,6 +1,6 @@
 // Trace callouts (V-CHART-6, N6): a small marker that drops onto a trace where a reading is taken, so the room sees where the number
 // came from: "Free 8.1", "Wedge 22.4", "HVPG 14.3" on the HVPG tracing, "Peak 84" and "Trough 12" on a Doppler trace with calipers.
-// Pure placement and one drawer; both traces hand it the GPU's 2D context (trace-gl.js), so a marker is drawn by the GPU with the trace
+// Pure placement and one drawer; both traces hand it the GPU's drawing context (trace-gl.js), so a marker is drawn by the GPU with the trace
 // it sits on and moves with it, never as a DOM label. Nothing here allocates per frame (the words are kept per marker: a cell).
 
 import { FONT } from '../ir-shims.js';

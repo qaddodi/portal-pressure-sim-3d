@@ -1,4 +1,4 @@
-// The slide's procedure as the teaching card shows it (2D presenter-lapse.js procEl): its steps, the one on show, and whether it can play on this patient. Written by procs-link.ts
+// The slide's procedure as the teaching card shows it (original presenter-lapse.js procEl): its steps, the one on show, and whether it can play on this patient. Written by procs-link.ts
 // when a step changes (never per frame), read by ui/cards/ProcRow.tsx.
 import { create } from 'zustand';
 
@@ -9,7 +9,7 @@ export interface ProcState {
   steps: string[][];
   /** the step the figure is on (-1 none yet), and the one the card rings (the last reached) */
   at: number;
-  /** the step Next or Back has navigated to, set at once (2D's ring: after three quick Nexts it is on step 4 while the fill, `at`, is still on its way; on the last step it says the next Next moves on), -1 none */
+  /** the step Next or Back went to, set at once (after three quick Nexts it is on step 4 while the fill, `at`, is still on its way; on the last step it says the next Next moves on), -1 none */
   ring: number;
   phase: 'idle' | 'wait' | 'play' | 'done';
   /** why it cannot play on this patient ('' it can) */

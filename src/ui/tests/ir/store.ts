@@ -1,5 +1,5 @@
-// The IR pane's view: Measure (the HVPG, its Watch row, the PPG by IR) or TIPS (the stent's own test, 2D ir-tips.js), and which stent the TIPS view is on. `openStent` is the way in a stent
-// card's "Test TIPS in IR" takes (2D: dock.pane('hvpg').openStent(id)); false when the patient has no such stent.
+// The IR pane's view: Measure (the HVPG, its Watch row, the PPG by IR) or TIPS (the stent's own test, the original ir-tips.js), and which stent the TIPS view is on. `openStent` is the way in a stent
+// card's "Test TIPS in IR" takes (the original: dock.pane('hvpg').openStent(id)); false when the patient has no such stent.
 import { create } from 'zustand';
 import type { MeasureLens } from '../../../scene/lenses/measure.ts';
 import { shownParams } from '../../../engine/index.ts';
@@ -7,7 +7,7 @@ import { stentIds } from './kit/tips-parts.js';
 
 export type IrView = 'measure' | 'tips';
 export type StentId = 'TIPS' | 'DIPS';
-/** The view behind the TIPS view's menu: the stent itself, Tube vs patient, Compare (2D ir-tips.js sub). What colours the stent is the figure's lens (src/scene/lenses/measure.ts), not the pane's. */
+/** The view behind the TIPS view's menu: the stent itself, Tube vs patient, Compare (ir-tips.js sub). What colours the stent is the figure's lens (src/scene/lenses/measure.ts), not the pane's. */
 export type IrLens = MeasureLens;
 export type IrSub = 'inside' | 'curves' | 'compare';
 interface IrState {

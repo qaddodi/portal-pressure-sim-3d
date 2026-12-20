@@ -7,7 +7,7 @@
 //      meeting its duct). A T splits the host in two arms there, so every junction is 3 arms (2 for an end-to-end join), at most 4.
 //   2. CUT each arm back to a seam ring: one of its own tube rings, the first that stands clear of the other arms' blend (spec rule 4.4) and on the convex hull of all the rings.
 //   3. BUILD the skin between the seam rings (vessels/skin/mesh.ts buildSkin): one closed mesh, vertices of the seam rings copied bit for bit, so there is no crack, filled out as the
-//      smooth union (smooth-min) of the arms' tapered capsules, the blend 2D draws its forks with.
+//      smooth union (smooth-min) of the arms' tapered capsules, the blend the original draws its forks with.
 //
 // Pure (numbers in, numbers out): the scene (micro3d/lobule3d.ts) lays the tubes out from the plan and gives the skins to the part that holds their host. A junction that cannot be built (no
 // seam clears, the hull misses a ring, two junctions too close on one course) is left as it was: both tubes keep their round ends and overlap, and the planner says so in `skipped`.

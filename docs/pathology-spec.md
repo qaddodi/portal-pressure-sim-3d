@@ -84,7 +84,7 @@ diameter, C9 shut; at 90 % C9 opens).
 1. **Budd-Chiari lobule:** congestion only, no centrilobular ring.
 2. **Cardiac lobule (rhf, constrictive):** congestion only, no ring.
 3. **Budd-Chiari clot end:** the clot stops a vein width before the IVC's wall and before the trunk's (25 Nov, `docs/approved/budd-chiari-clot.md`).
-4. **Liver size:** keep today's (2D's 2.4 % cirrhotic shrink; congested livers grow 2 to 3 %).
+4. **Liver size:** keep today's (2.4 % cirrhotic shrink; congested livers grow 2 to 3 %).
 5. **Budd-Chiari lumbar-azygos route (5 Dec 2026):** shut, on the evidence above (card "Should the Budd-Chiari preset still require the lumbar-azygos collateral open?": "No: model
    caudate, fix the spec"; his words: "whatever we think is closest to physiology and good papers/evidence that supports it"). It was drawn open until then.
    Concession bcs-lumbar-caudate (engine validation/concessions.json) is closed with it.

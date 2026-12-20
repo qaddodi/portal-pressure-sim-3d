@@ -31,21 +31,21 @@ test('S_DSR is welded at both ends (SVD, LRV_S): a static full-size arm, no fold
     for (const d of ['SVD:S_DSR', 'LRV_S:S_DSR']) assert.ok(!b.set.dropped.includes(d), `${d} is not dropped`);
     const svd = b.set.skinOf('SVD'), lrv = b.set.skinOf('LRV_S');
     assert.ok(armsOf(svd).includes('S_DSR:0'), 'S_DSR is an arm of SVD');
-    // (placed anatomy: C6's renal end opens at LRV_S beside S_DSR, an arm of the same skin, as the 2D figure has it, not on a wall skin down the renal vein by the cava: placed-network.ts, tests/landing-frozen.test.ts)
+    // (placed anatomy: C6's renal end opens at LRV_S beside S_DSR, an arm of the same skin, not on a wall skin down the renal vein by the cava: placed-network.ts, tests/landing-frozen.test.ts)
     assert.ok(armsOf(lrv).includes('S_DSR:1'), 'S_DSR is an arm of LRV_S');
     assert.ok(armsOf(lrv).includes('C6:1') && !b.set.skinOf('wall:LRV_IVC:C61'), 'C6\'s renal end is welded at LRV_S, beside S_DSR');
     for (const [name, m] of [['SVD', svd], ['LRV_S', lrv]] as const) {
       assert.equal(foldedTriangles(m!.position, m!.normal, m!.index).length, 0, `${name}: no folds`);
     }
     for (const n of ['SVD', 'LRV_S']) assert.equal(b.set.plainOf(n), undefined, `${n}: the tubes' cut ends carry the weld`);
-    // (placed anatomy: the TIPS lands on the right hepatic vein where it builds, a static full-size arm; the 2D figure's crotch dropped it, flared and named)
+    // (placed anatomy: the TIPS lands on the right hepatic vein where it builds, a static full-size arm; the figure's crotch dropped it, flared and named)
     assert.ok(!b.set.dropped.includes('RHV_T:TIPS') && armsOf(b.set.skinOf('RHV_T')).includes('TIPS:1'), 'the TIPS is welded at RHV_T');
     assert.equal(foldedTriangles(b.set.skinOf('RHV_T')!.position, b.set.skinOf('RHV_T')!.normal, b.set.skinOf('RHV_T')!.index).length, 0, 'RHV_T: no folds');
   } finally { b.done(); }
 });
 
 test('PVH:DIPS is welded at both ends in the placed anatomy (PVH and IVC_D): a static full-size arm, no fold, nothing dropped for it', () => {
-  // (the 2D figure's PVH_R was shorter than the DIPS lay over it, so no ring cleared the blend and the DIPS stayed flared and named (rule 1); the placed right portal vein is long enough, and the DIPS builds at both of its nodes)
+  // (PVH_R was shorter than the DIPS lay over it, so no ring cleared the blend and it stayed flared and named (rule 1); the placed right portal vein is long enough, so the DIPS builds at both nodes)
   const b = built();
   try {
     assert.ok(!b.set.dropped.includes('PVH:DIPS') && !b.set.why['PVH:DIPS']);

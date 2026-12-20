@@ -66,7 +66,7 @@ test('the balloon is a ball a little shorter than it is wide, and wider than the
     assert.ok(length < 2 * widest, `q ${q}: ${(length * U).toFixed(1)} long and ${(2 * widest * U).toFixed(1)} wide: not flattened`);
     assert.ok(widest > 1.3 * j.radius, `q ${q}: ${(widest * U).toFixed(1)} wide half width against an opening of ${(j.radius * U).toFixed(1)}: it could slip through`);
   }
-  assert.ok(seat.b >= 0.5 * (GAS.bMax * 0.8) / U, 'the balloon keeps at least half the 2D app\'s size');
+  assert.ok(seat.b >= 0.5 * (GAS.bMax * 0.8) / U, 'the balloon keeps at least half the original\'s size');
 });
 
 test('the seat is worked out once and kept, and quickly (it runs on the first frame the balloon is drawn)', async () => {

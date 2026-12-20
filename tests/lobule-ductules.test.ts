@@ -1,6 +1,6 @@
 // The Lobule's lymph (Mohammad, 20 Nov 2026: "those lymph vessels should be drawn like on the outside of the blood vessels and taper to nothing closer to 90% of the way to the central vein"; before that "the lymph
 // ductules regressed", "big plates"). Root cause of the grey-green wedges beside the sinusoids: each space of Disse (`ly`) was drawn as a flat sleeve centred ON its sinusoid, 0.0132 a side (a sinusoid is 0.0065),
-// and where two sinusoids part at a small angle the two sleeves covered the cleft between them. 2D draws it as "a thin channel beside each sinusoid, between the sinusoid and its plate" (lobule-zoom.js `beside`,
+// and where two sinusoids part at a small angle the sleeves covered the cleft. It is drawn as "a thin channel beside each sinusoid, between the sinusoid and its plate" (lobule-zoom.js `beside`,
 // radiusAt 'ly'): a tube half a sinusoid's radius, tapering (lyTaper) to a thread by the central vein. The 3D draws exactly that and no sleeve, now on BOTH sides of every sinusoid and following its branches (tests/lobule-lymph.test.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,7 +21,7 @@ test('the channel tapers to nothing toward the central vein (about 90 % of the w
   assert.ok(lyTaper(0.28) > 0.2 && lyTaper(0.28) < 0.8, 'a smooth way between');
 });
 
-test('no flat lymph sleeve is drawn, and the channels are tubes no wider than 2D\'s: the part\'s widest tube is half a sinusoid\'s radius, at its own course', () => {
+test('no flat lymph sleeve is drawn, and the channels are tubes no wider than the original\'s: the part\'s widest tube is half a sinusoid\'s radius, at its own course', () => {
   const l3 = new Lobule3D(flat, createShared());
   l3.buildForTest('light');
   assert.equal(l3.partsForTest.find((p) => p.toonMesh.name === 'lobule3d/disse'), undefined, 'the Disse sleeve is gone');

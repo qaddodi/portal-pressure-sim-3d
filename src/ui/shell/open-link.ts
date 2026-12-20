@@ -1,4 +1,4 @@
-// Deep links on load, as the 2D app opens them (main.js openDeepLink): ?script=<id>&slide=<n> opens that talk at that slide, ?preset=<id> that patient in free play,
+// Deep links on load, as the original opens them (main.js openDeepLink): ?script=<id>&slide=<n> opens that talk at that slide, ?preset=<id> that patient in free play,
 // ?home=explore|present the menu at Patients or Present. A mistyped patient never opens another: it says so and opens Patients with the link's first word in the search.
 import { useShell } from './store.ts';
 import { parseDeepLink, queryFromId, talkInHash } from './deep-link.ts';
@@ -17,7 +17,7 @@ export async function applyDeepLink(search: string): Promise<void> {
 
 async function openFromAddress(search: string): Promise<void> {
   watchSharedAddress();   // (a share link pasted into the open tab later is applied as at start)
-  // A shared script (#script=…) adds itself to this device's library; the menu opens at Present so it shows (the 2D app opens it at Your scripts).
+  // A shared script (#script=…) adds itself to this device's library; the menu opens at Present so it shows (the original opens it at Your scripts).
   if (readScriptLink()) { useShell.getState().setMenu({ sheet: 'menu', menuTab: 'present' }); return; }
   const l = parseDeepLink(search), sh = useShell.getState();
   // (the one link a talk makes names its talk and slide inside the #s= code, shell/share.ts; it opens as the older `?script=&slide=` form does, which a link made before 9 Dec still is)
@@ -31,7 +31,7 @@ async function openFromAddress(search: string): Promise<void> {
   const back = savedForThisLoad();
   if (back?.free && (!l.preset || back.free.presetId === l.preset) && (!l.script || back.talk?.id === l.script.id)) restoreFree(back.free);
   if (l.script) {
-    // (2D presenter-start.js: a talk that is not there says so and opens nothing; a slide past the end opens the last one. The talk is read first when it is one read on opening.)
+    // (original presenter-start.js: a talk that is not there says so and opens nothing; a slide past the end opens the last one. The talk is read first when it is one read on opening.)
     const mine = back?.talk?.id === l.script.id ? back.talk : null;
     const slide = mine ? mine.slide : l.script.slide, slideId = mine ? mine.slideId : l.script.slideId;
     // (one that is not there opens the menu at Present and says so: talkMissing)

@@ -1,4 +1,4 @@
-// Lens ramps are interpolated in OKLab, as the 2D app's colormap.js does, so a ramp looks the same here. Colours are '#RRGGBB' in, sRGB 0..1 out
+// Lens ramps are interpolated in OKLab, as the original colormap.js does, so a ramp looks the same here. Colours are '#RRGGBB' in, sRGB 0..1 out
 // (the scene's shaders band and write sRGB as is, see materials/cel.ts rawColor).
 import type { Ramp } from './tokens.ts';
 
@@ -47,7 +47,7 @@ export function sampler(ramp: Ramp): Sampler {
   };
 }
 
-/** Straight three-colour scale (the Change lens: low, mid, high), interpolated in sRGB as the 2D app's deltaColor does. */
+/** Straight three-colour scale (the Change lens: low, mid, high), interpolated in sRGB as the original deltaColor does. */
 export function delta3(low: Rgb, mid: Rgb, high: Rgb, d: number, range = 12, out: Rgb = [0, 0, 0]): Rgb {
   const t = Math.max(-1, Math.min(1, d / range)), f = Math.abs(t), end = t < 0 ? low : high;
   for (let i = 0; i < 3; i++) out[i] = Math.round((mid[i]! + (end[i]! - mid[i]!) * f) * 255) / 255;

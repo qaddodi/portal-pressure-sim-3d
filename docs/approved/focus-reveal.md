@@ -6,7 +6,7 @@ Status: BUILT, PUSHED, NOT YET SEEN ON A DEVICE (Mohammad, 26 Nov 2026).
 "the esophagus is not being seen through the liver edge, perhaps we should make it visible during those slides, like give some fade to the tip of the liver (slowly fade it, transition to fade, not abruptly), and in normal situations, when we zoom into this area, maybe activate the fade if we're trying to look at the GE junction".
 
 ## Root cause
-The esophagus is part of the stomach's mesh, and the gut is drawn after the liver and depth-tested against it (2D's `#gutHide`): wherever the liver's left lobe lies in front, the esophagus and the cardia are cut away entirely, not washed. A colour fade of the liver alone would show the page there, not the esophagus. The organ veil's own sheet named it: "the stomach behind the liver ... cut away by depth; letting them show needs the organs drawn in depth order".
+The esophagus is part of the stomach's mesh, and the gut is drawn after the liver and depth-tested against it (`#gutHide`): wherever the liver's left lobe lies in front, the esophagus and the cardia are cut away entirely, not washed. A colour fade of the liver alone would show the page there, not the esophagus. The organ veil's own sheet named it: "the stomach behind the liver ... cut away by depth; letting them show needs the organs drawn in depth order".
 
 ## The rule (one, for every slide, deck, view and screen)
 A **focus** is a structure an organ hides (`FOCI` in `src/scene/focus-reveal/config.ts`). It is revealed by how much it is being looked at:

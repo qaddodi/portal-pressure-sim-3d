@@ -9,11 +9,11 @@ import { NODES } from '../src/engine/hales/portal/topology.js';
 import { ctxOf, eachLook, judge } from './charts-helpers.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 
-// The numbers below were computed once by running the 2D app's own functions (src/ui/tool-fluid.js fluidOf … fluidFlows, lifted out of the file with the DOM stubbed) at the same inputs.
+// The numbers below were computed once by running its own functions (src/ui/tool-fluid.js fluidOf … fluidFlows, lifted out of the file with the DOM stubbed) at the same inputs.
 const near = (a: number, b: number, m = '') => assert.ok(Math.abs(a - b) < 1e-9, `${m}: ${a} vs ${b}`);
 const FP = { hepLymph: 3.2, splLymph: 1.6, lymphCap: 4, lymphOver: 0.8, lymphBack: 0.3, lymphNet: 0.5 };
 
-test('the balance, its sentence and its day numbers are the 2D app\'s', () => {
+test('the balance, its sentence and its day numbers are the original app\'s', () => {
   const f = fluidOf(FP)!;
   near(f.made, 4.8, 'made'); near(f.carried, 4, 'carried'); near(f.spare, 0, 'spare'); near(f.drained, 4.3, 'drained'); near(f.perDay, 720, 'perDay');
   assert.equal(fluidWords(f), 'Ascites accumulates at about 720 mL/day.');
@@ -36,7 +36,7 @@ test('the balance, its sentence and its day numbers are the 2D app\'s', () => {
   assert.equal(mlInt(5360.4), '5,360');
 });
 
-test('the lymph gauge and the forces strip split a track as the 2D app does', () => {
+test('the lymph gauge and the forces strip split a track as the original app does', () => {
   const g = gaugeParts({ carried: 5760, over: 1150, room: 0 }, 200);
   near(g.car.w, 162.2149059334298, 'car w'); near(g.over.x, 164.2149059334298, 'over x'); near(g.over.w, 35.78509406657019, 'over w'); assert.equal(g.tick.op, 1);
   const g2 = gaugeParts({ carried: 3000, over: 0, room: 2000 }, 180);
@@ -46,7 +46,7 @@ test('the lymph gauge and the forces strip split a track as the 2D app does', ()
   assert.equal(tugParts(0, 0, 100).wall, 50);
 });
 
-test('the flow picture\'s nodes and bands sit where the 2D app puts them', () => {
+test('the flow picture\'s nodes and bands sit where the original app puts them', () => {
   const L = fluidFlows(fluidOf(FP)!, 360);
   assert.equal(L.xL, 78); assert.equal(L.xR, 210);
   const want = { left: [['liver', 29, 50.33333333333333, 42.666666666666664], ['gut', 77.66666666666666, 88.33333333333333, 21.333333333333332]],
@@ -67,7 +67,7 @@ test('the flow picture\'s nodes and bands sit where the 2D app puts them', () =>
   near(S.right[0]!.room, 12.521739130434776, 'shrinking room');
 });
 
-test('a band is a closed outline of the same curve the 2D path drew, and a part\'s outline keeps its ends', () => {
+test('a band is a closed outline of the same curve the original path drew, and a part\'s outline keeps its ends', () => {
   const b = bandPts(10, 5, 90, 25, 6);
   assert.equal(b.length, 4 * (BAND_N + 1));
   near(b[0]!, 10); near(b[1]!, 5); near(b[2 * BAND_N]!, 90); near(b[2 * BAND_N + 1]!, 25);   // the top edge, left to right
@@ -81,7 +81,7 @@ test('a band is a closed outline of the same curve the 2D path drew, and a part\
   assert.ok(Math.max(...q.filter((_, i) => i % 2 === 0)) <= 5 + 1e-9);
 });
 
-test('the forces are the engine\'s Starling terms, as the 2D card reads them', () => {
+test('the forces are the engine\'s Starling terms, as the card reads them', () => {
   const P = new Float64Array((NODES as unknown[]).length).fill(0);
   const id = (n: string) => (NODES as { id: string }[]).findIndex((x) => x.id === n);
   P[id('SIN_R')] = 32; P[id('CV_R')] = 14; P[id('SIN_L')] = 30; P[id('CV_L')] = 13;
@@ -130,7 +130,7 @@ test('what the card reads: the slide\'s fingerprint pins it, a live frame fills 
   assert.equal(wantsCaveat({}, { ...psvd, cirrhosis: 0.9 }), false, 'cirrhosis is fitted to its own lymph data');
 });
 
-test('every look and width: the day card, the flow picture and the strips are sound, with words of 12 px or more and the 2D look\'s colours', () => {
+test('every look and width: the day card, the flow picture and the strips are sound, with words of 12 px or more and the original look\'s colours', () => {
   const f = fluidOf(FP)!;
   const F: Forces = { out: 9.4, pull: 6.1, pc: 14.4, pi: 5, sigma: 0.4, pic: 23.75, pii: 8.5, sin: 18.4, cv: 7.8 };
   for (const [o, forces] of [[{}, null], [{ forces: true, caveat: true }, F], [{ window: true }, null], [{ window: true, forces: true }, F]] as const) {
@@ -143,7 +143,7 @@ test('every look and width: the day card, the flow picture and the strips are so
       }
     });
   }
-  // the day card's words are the 2D words
+  // the day card's words are the original words
   const w = fluidFrame(f, null, ctxOf('light', 330), { window: true }).shapes.filter((s): s is TextShape => s.k === 'text').map((s) => s.s);
   for (const s of ['Lymph formed', '6,910', ' mL/day', 'Lymphatics returning at capacity', 'Capacity 5,760', 'Transudation into the peritoneum', '1,150', 'Peritoneal reabsorption', '−430', 'Ascites accumulating', '▲ ', '720']) assert.ok(w.includes(s), `the day card says "${s}": ${w.join(' | ')}`);
   // with the forces: the equation in symbols, the net filtration, each arrow named with its value, sigma and Net in the plate, the lumen's two ends (Mohammad's pick, 9 Dec 2026)
@@ -181,7 +181,7 @@ test('the day card is drawn at one scale on every slide: its size comes from the
   assert.ok(at(600) > at(390), 'a wider card draws it larger');
 });
 
-test('the specimens are in the registry and the lymph day rounding is the 2D one', () => {
+test('the specimens are in the registry and the lymph day rounding is the original one', () => {
   assert.equal(fluidEntry.status, 'done');
   assert.ok(fluidEntry.specimens.length >= 4);
 });

@@ -1,4 +1,4 @@
-// Plan 42, part C: the 2D stylesheets say "showing" as `:not([hidden])`; the 3D app never sets `hidden` (a fade leaves `data-fade="off"`), so every such selector was always true: scaled tiles lost their
+// Plan 42, part C: the lifted stylesheets say "showing" as `:not([hidden])`; the 3D app never sets `hidden` (a fade leaves `data-fade`), so every such selector was true: scaled tiles lost their
 // change line, off Doppler stat tiles took room, the top bar's legend was narrowed on a phone. scripts/fade-hidden.mjs (a PostCSS plugin in vite.config.ts) makes `:not([hidden])` also exclude a faded-off
 // element, and fade.css gives a faded-off box display: none whatever its own display rule says. Node only, source-reading.
 import { test } from 'node:test';
@@ -27,7 +27,7 @@ test('the PostCSS plugin rewrites a rule\'s selector and leaves the declarations
   assert.equal(rule.selector, '.instrument-workspace .dop-stats > div:not([hidden]):not([data-fade="off"])');
 });
 
-test('the build registers the plugin, so every copied 2D rule that says `:not([hidden])` is read the 3D way', () => {
+test('the build registers the plugin, so every copied original rule that says `:not([hidden])` is read the 3D way', () => {
   const cfg = readFileSync('vite.config.ts', 'utf8');
   assert.match(cfg, /import \{ fadeHidden \} from '\.\/scripts\/fade-hidden\.mjs'/);
   // (the twins plugin runs after it, and Reduce Motion's mirror last: vite.config.ts, scripts/reduce-mirror.mjs)

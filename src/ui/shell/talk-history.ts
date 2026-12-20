@@ -8,7 +8,7 @@ import { talkInHash } from './deep-link.ts';
 
 const KEY = 'ppsTalk';
 
-/** The address of a talk that has ended carries no talk (2D stop: a reload, or a tab the phone discarded and brings back, must not start it again from the link that opened it). */
+/** The address of a talk that has ended carries no talk (original stop: a reload, or a tab the phone discarded and brings back, must not start it again from the link that opened it). */
 export function cleanAddress(): void {
   try {
     const u = new URL(location.href);

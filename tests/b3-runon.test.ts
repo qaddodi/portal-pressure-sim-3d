@@ -1,4 +1,4 @@
-// The 2D figure's run-ons (vein-joins.js smoothRunOn): the pairs of vessels that continue one another are found by the 2D rule and their courses are one smooth curve through
+// The the figure's run-ons (vein-joins.js smoothRunOn): the pairs of vessels that continue one another are found by the original rule and their courses are one smooth curve through
 // the join, so no kink shows where the splenic vein runs on into its next stretch, or a hepatic vein into the cava.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,8 +28,8 @@ test('no vessel runs on into two at one end, and a vessel never into itself', ()
   }
 });
 
-test('through a run-on the two courses meet with no kink (the cubic follows each course), where the raw 2D samples turned by up to 57 degrees', () => {
-  // (placed: the run-ons are made one curve in 3D by the placed network (placed-network.ts runOn), not by the 2D cubic: the two centrelines meet heading on, under the smooth bar's 5 degrees)
+test('through a run-on the two courses meet with no kink (the cubic follows each course), where the raw original samples turned by up to 57 degrees', () => {
+  // (placed: the run-ons are made one curve in 3D by the placed network (placed-network.ts runOn), not by the original cubic: the two centrelines meet heading on, under the smooth bar's 5 degrees)
   for (const r of RUN_ONS) {
     const a = centrelineOf(r.a)!, b = centrelineOf(r.b)!, h = (c: typeof a, u: 0 | 1) => { const p = c.pointAt(u), q = c.pointAt(u ? 1 - 0.003 / c.length : 0.003 / c.length); return [p[0] - q[0], p[1] - q[1], p[2] - q[2]]; };
     const A = h(a, r.ia), B = h(b, r.ib), turn = 180 - (Math.acos(Math.max(-1, Math.min(1, (A[0]! * B[0]! + A[1]! * B[1]! + A[2]! * B[2]!) / Math.hypot(...A) / Math.hypot(...B)))) * 180) / Math.PI;
@@ -39,7 +39,7 @@ test('through a run-on the two courses meet with no kink (the cubic follows each
 
 test('the scene course carries the smooth one: x and y by the one linear map', () => {
   const r = RUN_ONS.find((q) => q.a === lastPieceOf('V_SPL') && q.b === 'SV_MID')!;
-  // (placed: the course is the placed network's, point for point: the 2D course and its extension into the spleen are today's)
+  // (placed: the course is the placed network's, point for point: the original course and its extension into the spleen are today's)
   const c = courseOf('V_SPL'), P = PLACED_EDGE_3D.V_SPL!; assert.equal(c.length, P.length); c.forEach((p, i) => assert.ok(Math.hypot(p[0] - P[i]![0], p[1] - P[i]![1]) < 1e-9, `point ${i}`)); assert.ok(r);
 });
 
@@ -56,7 +56,7 @@ test('a node of two vessels meeting head on is a run-on pair, one meeting at a r
   assert.equal(bend.length, 0);
 });
 
-// ── forks: a branch blends into its trunk (the 2D figure's fillet) ──
+// ── forks: a branch blends into its trunk (the figure's fillet) ──
 import { NETWORK_BY_ID, RUN_ONS as RO } from '../src/scene/vessels/network.ts';
 import { buildTubes, flareAdd } from '../src/scene/vessels/tubes.ts';
 import { coursesOf } from '../src/scene/vessels/shape.ts';

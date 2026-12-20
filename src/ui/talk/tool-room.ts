@@ -1,6 +1,6 @@
-// The room a slide's data card leaves its instrument (2D presenter-zoom.js toolRoom → `--pz-room`): the card's height cap, less its padding and every other part it holds (the
+// The room a slide's data card leaves its instrument (original presenter-zoom.js toolRoom → `--pz-room`): the card's height cap, less its padding and every other part it holds (the
 // header, the gaps). Every picture sizes itself against it, never against the window: the guideline flowchart stood 624 px tall in a 768 px window (shunts, slide 5) and was cut off
-// at the card's foot, because the deck handed it no room and it drew the whole chart. Here it is measured the way 2D measures it, and handed down twice: as the `--pz-room` custom
+// at the card's foot, because the deck handed it no room and it drew the whole chart. Here it is measured the way the original measures it, and handed down twice: as the `--pz-room` custom
 // property on the card (the stylesheets' rules read it: the profile, the plane) and as a number in `ToolRoom` (the pictures the page's own code draws: the path card).
 import { createContext, useContext, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { toolRoomOf } from '../tests/slide/kit/tool-room.js';
@@ -32,7 +32,7 @@ export function roomOfBox(box: HTMLElement, cap: number): number {
   return toolRoomOf({ cap, rows, parts: parts as never[], gap: px(getComputedStyle(inner).rowGap), pad: pad(card) + (inner === card ? 0 : pad(inner)) });
 }
 
-/** A ref for the instrument's box, and the room it has (0 until measured). Sets `--pz-room` on the card too, as 2D does, and takes it off when the card has none. */
+/** A ref for the instrument's box, and the room it has (0 until measured). Sets `--pz-room` on the card too, as the original does, and takes it off when the card has none. */
 export function useToolRoom(): [RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement>(null);
   const cap = useContext(DataCap);

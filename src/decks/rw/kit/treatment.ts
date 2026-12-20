@@ -1,4 +1,4 @@
-// The 2D deck "treatment" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
+// The deck "treatment" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
 import { limitLine } from '../../../clinical/model-limits.ts';

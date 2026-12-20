@@ -1,4 +1,4 @@
-// @ts-nocheck (the 2D app's own code, kept as it is: the drawing half is src/ui/charts/menu/frame.ts)
+// @ts-nocheck (the original's own code, kept as it is: the drawing half is src/ui/charts/menu/frame.ts)
 import { RATE } from '../../deck/kit/table-marks.js';
 import { SEV_OF_RATE, psgSev } from '../../../engine/hales/portal/pressure-cuts.js';
 import { hvpgBesideShunt } from '../../../engine/hales/portal/topology.js';

@@ -3,7 +3,7 @@
    A ring belongs to the keyboard. ui/shell/return-focus.ts keeps `html[data-kbd]` on only while the last thing that reached the page was a navigating key (a tap, click or press takes it off).
    The browser's own :focus-visible is not enough: a text field always matches it, whatever put the caret there (a menu opening and focusing its Search), and a key pressed before a tap
    leaves its "keyboard" guess on for the focus a menu then moves into itself. So:
-   1. no keyboard, no ring: not an outline (any of the ~60 rules that draw one, in 2D's sheets or the app's own, in a menu, popover, card or the page), not the pseudo-element rings, not
+   1. no keyboard, no ring: not an outline (any of the ~60 rules that draw one, in the original sheets or the app's own, in a menu, popover, card or the page), not the pseudo-element rings, not
       a wrapper's. This sheet is in the `a11y` layer, the last of the cascade's order (styles/tokens.css), so it is the one place that arbitrates: no component rule's specificity or load order can bring a ring back,
       and it needs no `!important` (no sheet declares an outline `!important`; tests/focus-ring.test.ts).
    2. one ring per control: where a wrapper draws the ring (the menu's Search box), the bare field inside it draws none; the wrapper's ring is the field's.

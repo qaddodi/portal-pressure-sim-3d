@@ -1,6 +1,6 @@
 // An organ's long axis, read from the organ's own placed mesh: the two poles a length caliper (the spleen's "16.8 cm") stands on. Pure three.js arithmetic, no scene, no DOM.
-// Root cause of the spleen caliper beside its organ and running past its lower tip (27 Nov): the caliper's ends were 2D's two hand-read points of the plate, laid on the 3D plate by
-// the plain 2D-to-scene map at the front plane (z 0.26), as if the spleen had not moved. The approved placement moves the spleen (X = 0.84 x - 0.072, placed-map.ts), puts it far
+// Root cause of the spleen caliper beside its organ and running past its lower tip (27 Nov): the caliper's ends were the original two hand-read points of the plate, laid on the 3D plate by
+// the plain original-to-scene map at the front plane (z 0.26), as if the spleen had not moved. The approved placement moves the spleen (X = 0.84 x - 0.072, placed-map.ts), puts it far
 // behind that plane (its mid-depth is -0.22), and the camera turns the 0.48 gap in depth into a shift on the canvas: a line 30 px to the side that ended below the pole. A caliper stands
 // on the mesh's own poles in 3D, carried by the same move the organ's group wears, so no map or depth can leave it off its organ.
 import { type BufferGeometry, type Group, Vector3 } from 'three';

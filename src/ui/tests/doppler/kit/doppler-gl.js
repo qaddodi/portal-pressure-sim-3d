@@ -1,5 +1,5 @@
-// The trace's picture: the spectrum ring, the noise floor over it and the wall filter's dark band (2D draws it in the chart drawer's context, one fragment a pixel).
-// The 3D app draws the lines in the same pass (spectrum-gl.ts splices doppler-synth's shader into this one: no ring), so a line's pixels are the 2D ones.
+// The trace's picture: the spectrum ring, the noise floor over it and the wall filter's dark band (the original draws it in the chart drawer's context, one fragment a pixel).
+// The 3D app draws the lines in the same pass (spectrum-gl.ts splices doppler-synth's shader into this one: no ring), so a line's pixels are the original ones.
 export const DISPLAY_FS = `#version 300 es
 precision highp float;
 precision highp int;

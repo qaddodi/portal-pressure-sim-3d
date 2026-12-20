@@ -1,4 +1,4 @@
-// Every end of the map's own tubes (the liver's 24 branches, the caudate lane, the custom shunts) is sunk and flared as 2D draws it (circuit/map-ends.ts: sideEndScale / flareScale, the host's caliber), not butted
+// Every end of the map's own tubes (the liver's 24 branches, the caudate lane, the custom shunts) is sunk and flared (circuit/map-ends.ts: sideEndScale / flareScale, the host's caliber), not butted
 // against the vessel it leaves or reaches. A radius profile on the tube's own rings, so the rings keep their order and nothing can fold. Node only. Run: node --test tests/circuit-ends.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

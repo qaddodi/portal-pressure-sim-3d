@@ -28,7 +28,7 @@ export const figureShot = {
   bindRelease(f: (() => void) | null): void { off = f; },
 };
 
-/** A copy of what a canvas shows now (read in the task that drew it), on a 2D canvas that is not in the page. */
+/** A copy of what a canvas shows now (read in the task that drew it), on a flat canvas that is not in the page. */
 export function copyOfCanvas(el: HTMLCanvasElement): HTMLCanvasElement {
   const out = document.createElement('canvas'); out.width = el.width; out.height = el.height;
   out.getContext('2d')!.drawImage(el, 0, 0);

@@ -15,7 +15,7 @@ setOrganData(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLengt
 /** The most the way may turn between one sample and the next (degrees; samples are 0.004 apart) and the tightest bend radius it may have (scene units; the old way turned 15 degrees in one step, radius 0.015). */
 const MAX_TURN_DEG = budgets(import.meta.url).MAX_TURN_DEG;
 const MIN_RADIUS = 0.09;
-/** The whole way is allowed a little more below the oesophagus: the cardia and the stomach turn for real (the 2D way's own Gaussian-eased bend, unchanged), which the upper oesophagus never does. */
+/** The whole way is allowed a little more below the oesophagus: the cardia and the stomach turn for real (the way's own Gaussian-eased bend), which the upper oesophagus never does. */
 const MAX_TURN_ALL = budgets(import.meta.url).MAX_TURN_ALL;
 const MIN_RADIUS_ALL = 0.09;
 const UPPER_Y = 1.45;   // (the upper oesophagus: from the lead-in down to here, above the cardia's own bend)

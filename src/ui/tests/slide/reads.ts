@@ -1,6 +1,6 @@
 // The ONE place a measurement takes its numbers from (the EUS-PPG's needle, the HVPG catheter's, the IR PPG, the TIPS gradient: their callouts, their monitors, their words).
 //
-// The wrong source (23 Nov 2026, the HVPG deck review 1): the copied 2D procedure code reads `frame.P`, the engine's beat-by-beat pressures, taken at one instant of one beat and
+// The wrong source (23 Nov 2026, the HVPG deck review 1): the copied original procedure code reads `frame.P`, the engine's beat-by-beat pressures, taken at one instant of one beat and
 // one breath. Everything else on the screen (the tiles, the text's `{eus}`, the chart, the figure's labels) reads the SHOWN pressures: `Pf`, the mean over exactly one breath and one
 // beat (display-mean.js), which the slide's own state is made of. At the EUS slide's patient the instant's gap LPV − LHV swings 13.2 to 16.5 mmHg (mean 14.7) while the shown gap and
 // the slide's `{eus}` read 14.9, so the tracing said 14.1 where the text and chart said 14.9 (tests/reads-one-source.test.ts proves it in node).

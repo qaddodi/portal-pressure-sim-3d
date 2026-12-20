@@ -31,7 +31,7 @@ test('a custom shunt\'s tube is registered with the highlight and is pickable on
   settle(s, open);
   const [o] = s.tubes.pickable();
   assert.equal(o!.edge!.id, ID);
-  // (its body course is the one laid on the 3D veins, ends on the veins it names: tests/custom-shunt-course.test.ts; never the retired 2D plate path)
+  // (its body course is the one laid on the 3D veins, ends on the veins it names: tests/custom-shunt-course.test.ts; never the retired plate path)
   const body = s.tubes.pickCourses().find((c) => c.id === ID)!.body!, laid = customShuntCourse(ID, body.radius)!;
   for (const [k, host] of laid.hosts.entries()) {
     const p = body.pts[k ? body.pts.length - 1 : 0]!;

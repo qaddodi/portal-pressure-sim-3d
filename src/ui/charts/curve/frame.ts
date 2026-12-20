@@ -1,6 +1,6 @@
-// The parameter curve as a frame (2D: tool-curve.js createCurve: geo(), build() and paint(); looks: chart-looks/time.js 'cv.*', 'time.*', plot.js).
-// The 2D code builds an svg tree and places the words on every paint; here the same geometry and the same word placing (the lifted functions of
-// curve-pure.generated.js) give the shapes of one Frame. The case's ring and its value are never drawn in 2D either (his 29 Oct: "no more circles"):
+// The parameter curve as a frame (original: tool-curve.js createCurve: geo(), build() and paint(); looks: chart-looks/time.js 'cv.*', 'time.*', plot.js).
+// The original code builds an svg tree and places the words on every paint; here the same geometry and the same word placing (the lifted functions of
+// curve-pure.generated.js) give the shapes of one Frame. The case's ring and its value are never drawn in original either (his 29 Oct: "no more circles"):
 // the case is the upright dashed line (or the short tick up from the x axis with a reading on x).
 import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
@@ -20,7 +20,7 @@ import { varixFloorWord } from '../../../shared/cuts.ts';
 import { clamp } from '../../../shared/num.ts';
 
 type Any = any;
-/** The 2D tool object (a deck slide's `tool: { kind: 'curve', … }`), as the 2D app reads it. */
+/** The original tool object (a deck slide's `tool: { kind: 'curve', … }`), as the original reads it. */
 export type CurveTool = Record<string, Any>;
 /** The ring's place: the case's x and each line's value there (shown units); on: read from the curve at a what-if's setting. */
 export interface Goal { x: number | null; ys: (number | null)[]; on?: boolean }
@@ -34,7 +34,7 @@ export interface CurveSpec {
   goal?: Goal | null;
   atX?: number | null;
   height?: number;
-  /** the room the data card leaves the chart, px (2D --pz-room): the chart is never taller than it; absent or 0: none measured, or a stacked card */
+  /** the room the data card leaves the chart, px (original --pz-room): the chart is never taller than it; absent or 0: none measured, or a stacked card */
   room?: number;
   /** the header row the chart's own callouts freed, px (TilesHead's --dh-freed): added to the height the chart wants, so the card keeps its size */
   freed?: number;
@@ -48,7 +48,7 @@ export interface CurveOut {
 }
 
 const tokOf = (v: string) => v.replace(/^--/, '');
-/** A text's width as the layout reckons it before it is drawn (2D: near enough). */
+/** A text's width as the layout reckons it before it is drawn (original: near enough). */
 // (a word's width as Inter draws it: measure(), never a guess from its letter count; lint rule guessed-text-width)
 const cw = (t: unknown, f: number, b?: unknown) => measure(String(t), f, b ? 700 : 500);
 /** A word's real width in Inter, for running one word on from another. */
@@ -57,9 +57,9 @@ const dec = (sc: { ticks: number[] }): number => P.tickDec(sc.ticks);
 const H = { host: 'curve' };
 const withA = (c: Rgba, a: number): Rgba => [c[0], c[1], c[2], c[3] * a];
 
-/** The height a curve wants at width w in type f (the 2D card gives the chart what is left of it; here, a plot about three fifths as high as it is wide, with room for its rows). */
+/** The height a curve wants at width w in type f (the original card gives the chart what is left of it; here, a plot about three fifths as high as it is wide, with room for its rows). */
 /** A curve, course or menu's picture height: the screen's table height (layout/card-size.ts, Plan 45), never under 17 em (the least that keeps its tick and event names: at 186 px on an iPhone the course dropped "1.5 L" and
- *  "Treatment starts"); a phone on its side keeps 2D's own (0.62 of the width). */
+ *  "Treatment starts"); a phone on its side keeps the original's own (0.62 of the width). */
 export const curveHeight = (w: number, f: number) => { const t = tableH(); return t == null ? Math.round(Math.max(0.62 * w, 17 * f)) : Math.round(Math.max(t, 17 * f)); };
 
 // A dot's place on line j (shown units), or null: with against every line is the one reading, so a dot sits once, on the first.
@@ -125,7 +125,7 @@ export function curveGeo(t: CurveTool, ser: Any | null, dots: Any[], goal: Goal 
 type Seg = number[] & { w?: number };
 const seg = (a: number[], w?: number): Seg => Object.assign([...a], w == null ? {} : { w }) as Seg;
 
-/** The case's value on each line, as the slide's own state gives it (2D: ringAt, then aim()'s reading from the curve): see data.ts goalOf. */
+/** The case's value on each line, as the slide's own state gives it (original: ringAt, then aim()'s reading from the curve): see data.ts goalOf. */
 
 function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number, steps: boolean, alt: boolean, last: LastTry | null = null): CurveOut {
   const t = spec.tool, ser = spec.ser, dots = [...(spec.dots ?? []), ...(P.tagDots(t, ser) as Any[])], goal = spec.goal ?? null;
@@ -149,7 +149,7 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   const segs: Seg[] = [];
   if (ser) ser.ys.forEach((ys: number[], j: number) => { const Y = Yj(j), xs = lineX(j); for (let i = 1; i < ys.length; i++) if (Number.isFinite(ys[i - 1]) && Number.isFinite(ys[i])) segs.push(seg([X(xs[i - 1]), Y(ys[i - 1]), X(xs[i]), Y(ys[i])])); });
 
-  // ── layers, in the 2D svg's order ──
+  // ── layers, in the original svg's order ──
   const panelShapes: Shape[] = [], zoneShapes: Shape[] = [], gridShapes: Shape[] = [], cutShapes: Shape[] = [], xCutShapes: Shape[] = [], legendShapes: Shape[] = [], axisShapes: Shape[] = [];
   const leadShapes: Shape[] = [], stepShapes: Shape[] = [], atShapes: Shape[] = [], walkShapes: Shape[] = [], lineShapes: Shape[] = [], dotShapes: Shape[] = [], wordShapes: Shape[] = [];
 
@@ -307,7 +307,7 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     dotShapes.push({ k: 'circle', cx: p[0], cy: p[1], r: dr, fill: dl.fill, pen: { color: dl.stroke!, w: dl.width ?? 1 } });
   }));
 
-  // ── the words, placed clear of everything (2D paint) ──
+  // ── the words, placed clear of everything (original paint) ──
   const xk = P.xKeyOf(t);
   const ok = !!goal && Number.isFinite(goal.x);
   const atX = spec.atX ?? goal?.x;
@@ -394,7 +394,7 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
       endsSaid.push({ txt, px, py });
       const pl = P.placeWord(cs, tw, f, { ...ob, boxes, lines: ob.lines.map((q: Any) => ({ ...q, w: 3 })) });
       boxes.push(pl.box);
-      say(wordShapes, pl.x, pl.y, txt, lk('cv.name', {}, l.c), { anchor: pl.anchor as TextShape['anchor'] });   // (the weight is the look's own, cv.name: 2D's 700, as the line names have)
+      say(wordShapes, pl.x, pl.y, txt, lk('cv.name', {}, l.c), { anchor: pl.anchor as TextShape['anchor'] });   // (the weight is the look's own, cv.name: the original's 700, as the line names have)
     }
   });
   // The case's own numbers on the chart (3 Dec 2026): the varix and wall-stress chart by HVPG calls out each line's value at the case's marker,
@@ -599,7 +599,7 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   const shapes: Shape[] = [...panelShapes, ...zoneShapes, ...gridGapped, ...cutShapes, ...xCutShapes, ...legendShapes,
     ...(G.ag && !fits ? altShapes : []), ...axisShapes, ...stepShapes, ...atShapes, ...walkShapes, ...lineShapes, ...leadShapes, ...dotShapes,
     ...numbersOver, ...wordShapes];
-  // the walks sit under the lines in 2D's order (walks, arrows, lines, leads, dots, names): walks above are pushed with arrows; keep that order
+  // the walks sit under the lines in the original's order (walks, arrows, lines, leads, dots, names): walks above are pushed with arrows; keep that order
   return { frame: { w, h, shapes, label }, G, fits, crowded, names: { placed: named2.placed, groups, dr } };
 }
 
@@ -627,7 +627,7 @@ export function curveFrame(spec: CurveSpec, c: ChartCtx): CurveOut {
   return own > h + 0.5 ? { ...out, frame: { ...out.frame, want: Math.round(own) } } : out;
 }
 
-/** The same frame with the case's line at x (shown units): the line glides after its goal while the words stand where they were placed (2D moveAt: a frame of the glide moves that line and nothing else). */
+/** The same frame with the case's line at x (shown units): the line glides after its goal while the words stay put (moveAt: a frame of the glide moves that line and nothing else). */
 export function withAtX(out: CurveOut, x: number): Frame {
   const G = out.G, px = G.L + (G.R - G.L) * (clamp(x, Math.min(G.x0, G.x1), Math.max(G.x0, G.x1)) - G.x0) / ((G.x1 - G.x0) || 1);
   return { ...out.frame, shapes: out.frame.shapes.map((s) => (s.k === 'line' && s.key === 'cv-at' ? { ...s, x1: px, x2: px } : s)) };

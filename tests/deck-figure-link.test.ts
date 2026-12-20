@@ -1,5 +1,5 @@
 // The slide fields that draw on the figure (glow, marks, callout, sites, labels, tint, spot, steps, calipers, the lapse's glow, since ...) reach the scene: for every slide of every
-// deck (A to G, H to P, R to W: the copied 2D decks) each field resolves to calls on a vessel, an organ or a place the figure has, and nothing it names is dropped silently.
+// deck (A to G, H to P, R to W: the copied original decks) each field resolves to calls on a vessel, an organ or a place the figure has, and nothing it names is dropped silently.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
@@ -13,7 +13,7 @@ import { anchorPoint, placeCards, toneOf } from '../src/scene/labels/figure-card
 import { STATIONS, TERM_STATIONS, stationsOfTerms } from '../src/scene/labels/stations.ts';
 import { ORGAN_STYLE } from '../src/scene/organs/layer.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
-import { TARGETS_FIG, SETS_FIG, SITE_NODE_2D, SITE_DEF_2D } from '../src/scene/labels/figure-targets.ts';
+import { TARGETS_FIG, SETS_FIG, SITE_NODE_BASE, SITE_DEF_BASE } from '../src/scene/labels/figure-targets.ts';
 import { missingStations, missingTerms } from '../src/decks/hp/hooks.ts';
 import { loadSource } from '../src/decks/source.ts';
 
@@ -53,7 +53,7 @@ test('every slide of every deck: each figure field it uses resolves, nothing it 
 
 const has = (s: CopiedSlide, f: string) => s[f] != null && !(Array.isArray(s[f]) && (s[f] as unknown[]).length === 0);
 
-test('each field lands as scene calls: the ones that draw something draw it, the ones 2D draws nothing for say so', () => {
+test('each field lands as scene calls: the ones that draw something draw it, the ones original draws nothing for say so', () => {
   const seen: Record<string, number> = {};
   const bump = (k: string) => { seen[k] = (seen[k] ?? 0) + 1; };
   for (const { id, s } of slides) {
@@ -73,7 +73,7 @@ test('each field lands as scene calls: the ones that draw something draw it, the
       bump('sites');
       for (const k of s.sites as string[]) {
         // (the portal blood split is a site that is deliberately not drawn on the figure: Mohammad, 29 Nov, removed; the Portal flow card says it)
-        const shown = (SITE_DEF_2D[k] as { split?: unknown } | undefined)?.split !== undefined || c.cards.some((x) => x.id === `site:${k}`) || c.res.some((r) => r === k) || (!!SITE_NODE_2D[k] && p.labels.includes(SITE_NODE_2D[k]!));
+        const shown = (SITE_DEF_BASE[k] as { split?: unknown } | undefined)?.split !== undefined || c.cards.some((x) => x.id === `site:${k}`) || c.res.some((r) => r === k) || (!!SITE_NODE_BASE[k] && p.labels.includes(SITE_NODE_BASE[k]!));
         assert.ok(shown, `${id}: site ${k} shows nowhere`);
       }
     }
@@ -112,7 +112,7 @@ test('a named set stands for its vessels, an organ in the glow is outlined, a li
 });
 
 test('words that name a reading (WHVP, the wedged pressure) keep their station but never outline the liver; the organ named outright still does', () => {
-  // (Mohammad, 25 Nov, HVPG "The wedged pressure reflects sinusoidal pressure": the liver turned dark and glowed the moment the catheter wedged. 2D's target for WHVP carries the liver, 3D lights an organ only when the slide names it)
+  // (Mohammad, 25 Nov, "The wedged pressure reflects sinusoidal pressure": the liver went dark and glowed. The target for WHVP carries the liver, 3D lights an organ only if the slide names it)
   const wedge = decks.find((d) => d.id === 'hvpg')!.slides.find((x) => x.id === 'wedge')!;
   assert.ok(termsInLine(wedge).includes('whvp'), 'the wedge slide still points at the reading');
   const p = figurePlan(wedge);
@@ -166,7 +166,7 @@ test('no slide of any deck stands a site bubble on a station', () => {
 test('the calipers: the spleen along its axis, a varix across its vessel, a stent by its set diameter', () => {
   const c = figureCalls(figurePlan({ id: 'k', line: '', calipers: ['spleen', 'varix', 'TIPS'] } as unknown as CopiedSlide), reads);
   assert.deepEqual(c.calipers.map((k) => k.id), ['spleen', 'varix', 'TIPS']);
-  assert.deepEqual(c.calipers[0]!.line, { organ: 'spleen' });   // (the organ's own poles, never two hand-read points of the 2D plate: tests/caliper-on-poles.test.ts)
+  assert.deepEqual(c.calipers[0]!.line, { organ: 'spleen' });   // (the organ's own poles, never two hand-read points of the original plate: tests/caliper-on-poles.test.ts)
   assert.deepEqual(c.calipers[1]!.line, { across: 'C1a' });
   assert.equal(c.calipers[2]!.text, '8 mm');
 });
@@ -192,7 +192,7 @@ test('the cards are placed in the view, clear of the cards and of one another, e
 });
 
 test('no site of any kind that carries the portal blood split puts a card on the figure (Mohammad, 29 Nov: removed)', () => {
-  const keys = Object.keys(SITE_DEF_2D).filter((k) => SITE_DEF_2D[k]!.split);
+  const keys = Object.keys(SITE_DEF_BASE).filter((k) => SITE_DEF_BASE[k]!.split);
   assert.ok(keys.length > 0, 'the table still names the split site');
   for (const k of keys) {
     const s = { id: 's', line: '', sites: [k] } as unknown as CopiedSlide;

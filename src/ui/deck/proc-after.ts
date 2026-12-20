@@ -1,7 +1,7 @@
 // Where a procedure's graph ends: the state the procedure leaves the patient in, never the one it opened on.
 //
 // The wrong source (capture 3531bdfa, Shunts 7, "TIPS is placed through transjugular access"): the graph's line glides its last 30% toward the slide's own fingerprint (procs-link.ts evChange),
-// but a slide that plays a procedure with no parameters of its own lands on the state BEFORE it (hp/link.ts, 2D `pre`), so its own fingerprint is the pre-TIPS one: the PPG fell to 10 by +12 s
+// but a slide that plays a procedure with no parameters of its own lands on the state BEFORE it (hp/link.ts, `pre`), so its own fingerprint is the pre-TIPS one: the PPG fell to 10 by +12 s
 // and climbed back to 19.1 by +20 s, the chart ending on a failed TIPS. The state the procedure leaves is the slide's own with the procedure's `apply` laid on it, worked out on the second
 // engine like every control's (tests/proc-after.test.ts: for every deck, a TIPS or a stent procedure ends below where it began).
 import type { Seq } from '../talk/variant-state.ts';

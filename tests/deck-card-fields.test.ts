@@ -1,6 +1,6 @@
-// Every field of a 2D slide reaches the screen (batch B13, CARDS): the copied slide's fields are all classified (decks/hp/fields.ts), each one carried onto the Slide shows up there, and the
+// Every field of a slide reaches the screen (batch B13, CARDS): the copied slide's fields are all classified (decks/hp/fields.ts), each one carried onto the Slide shows up there, and the
 // teaching card's model (ui/cards/card-fields.ts) prints the level tab, the rail, the guidelines side by side, the source line, the causes and the line's pill for every slide that has them.
-// Pure functions only (the cards are thin TSX over them); the decks are the real copied 2D decks, nothing is typed per slide.
+// Pure functions only (the cards are thin TSX over them); the decks are the real copied decks, nothing is typed per slide.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -34,7 +34,7 @@ test('every field of every slide of every deck is classified: none can be droppe
   const unknown = new Set<string>();
   let slides = 0;
   for (const { id, c } of everySlide()) { slides++; for (const f of Object.keys(c)) if (!(f in FIELD_HOME)) unknown.add(`${id}: ${f}`); }
-  assert.deepEqual([...unknown], [], 'a 2D field that decks/hp/fields.ts does not name');
+  assert.deepEqual([...unknown], [], 'an original field that decks/hp/fields.ts does not name');
   assert.ok(slides >= 508, `slides read (${slides})`);
 });
 
@@ -65,7 +65,7 @@ test('each slide field the Slide carries is on the Slide, under the property the
       if (home !== 'slide' || !(f in c) || !has(c[f])) continue;
       if (WHEN[f] && !WHEN[f]!(c)) continue;
       const prop = SLIDE_PROP[f] ?? f;
-      // (the slice's four slides keep the HVPG ladder card in place of the 2D hvpg instrument: the Tests cards' tool:hvpg)
+      // (the slice's four slides keep the HVPG ladder card in place of the original hvpg instrument: the Tests cards' tool:hvpg)
       if (id === 'hvpg' && f === 'tool' && ['route', 'free', 'wedge', 'hvpg'].includes(s.id)) continue;
       carried++;
       if (!has((s as unknown as Record<string, unknown>)[prop])) missing.push(`${id}/${s.id}: ${f} -> ${prop}`);
@@ -154,7 +154,7 @@ test('the line\'s one pill: a line with no braced value pills its first value wi
   assert.equal(autoPill({ line: 'The gradient is 12 mmHg and falls to 8 mmHg.' }), '12 mmHg');
   assert.equal(autoPill({ line: 'The gradient is 12 mmHg.', pill: false }), null);
   assert.equal(autoPill({ line: 'The gradient is {hvpg} and the cut is 10 mmHg.' }), null);
-  assert.equal(autoPill({ line: 'Step {#2} comes first, then 6 to 8 g per liter.' }), null, 'a step marker is no value, and g is no unit of the 2D rule');
+  assert.equal(autoPill({ line: 'Step {#2} comes first, then 6 to 8 g per liter.' }), null, 'a step marker is no value, and g is no unit of the original rule');
   assert.equal(autoPill({ line: 'A varix ≥5 mm is large.' }), '≥5 mm');
   let off = 0;
   for (const { id, s } of everySlide()) if (s.pill === false) { assert.equal(autoPill(s), null, `${id}/${s.id}`); off++; }
@@ -168,7 +168,7 @@ test('a step marker of the line ({#n}) is a step, not a typed number', () => {
   for (const { c } of withSteps) assert.ok(parseLine(c.line ?? '').some((p) => p.t === 'step'));
 });
 
-test('a time-lapse\'s graph is its instrument card: a slide with a `graph` list has the flow-time or procedure chart (the copy gives it, 2D slide-instrument.js) and the data card mounts it', () => {
+test('a time-lapse\'s graph is its instrument card: a slide with a `graph` list has the flow-time or procedure chart (the copy gives it, slide-instrument.js) and the data card mounts it', () => {
   const src = readFileSync(new URL('../src/ui/talk/ToolCardBody.tsx', import.meta.url), 'utf8');
   for (const k of ['flowtime', 'evgraph']) assert.match(src, new RegExp(`case '${k}'`));
   const graphs = everySlide().filter(({ c }) => Array.isArray(c.graph));
@@ -196,7 +196,7 @@ test('the plane visual hands each slide\'s own plane (a name, or a base with its
   assert.match(src, /plane=\{cs\.plane as never\}/);
 });
 
-test('the two walls are drawn on the GPU as a frame of their own for each wall, with the words of 2D', () => {
+test('the two walls are drawn on the GPU as a frame of their own for each wall, with the words of the original', () => {
   assert.ok(CHARTS.some((k) => k.kind === 'walls' && k.status === 'done'));
   const c = ctxOf('light', 330);
   const gut = wallsFrame(false, c), sin = wallsFrame(true, c);

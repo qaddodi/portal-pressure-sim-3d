@@ -19,7 +19,7 @@ test('the Lobule\'s 3D vessels draw THE head, the blood\'s near black', () => {
   for (const p of ['this.sin.an', 'this.inlets', 'this.twigs']) assert.match(lob, new RegExp(`${p.replace(/\./g, '\\.')}\\.setFlow\\([^\\n]*, true, dpr\\);`), p);
 });
 
-test('the Lobule\'s heads: PITCH_PX (2D\'s 130) CSS px apart on a zoom lattice, 55 percent of the lumen wide (4 px at least, 60 percent at most), and SEEN at the fit: down to 1.5 CSS px of radius', () => {
+test('the Lobule\'s heads: PITCH_PX (130) CSS px apart on a zoom lattice, 55 percent of the lumen wide (4 px at least, 60 percent at most), and SEEN at the fit: down to 1.5 CSS px of radius', () => {
   assert.match(MICRO_FS, new RegExp(`${CHEV.PITCH_PX}\\.0 \\* wpc`));
   assert.match(MICRO_FS, /float hw = chevHw\(R, wpc\) \* chevSize\(kp\);/);
   assert.match(MICRO_FS, /smoothstep\(1\.5 \* wpc, 2\.1 \* wpc, R\)/);

@@ -139,7 +139,7 @@ export function layout(W, ser, foot = [], need = null, maxH = 0) {
   const blockH = (phone ? 3.05 : 1.75) * f + 3 * lh;
   // A phone's key stands two blocks side by side only where each block holds its words (`need(f)`: the reading names, the three columns of values a measured pitch
   // apart, the name and its verdict, measured by the frame); else one block a row, full width (root-cause audit 5 Dec 2026: at 300 to 330 px "HVPG" stood on "17.8", 14 to 27 px).
-  // (the 2D step of 4.1 f where two blocks hold it; else the measured step; else one block a row at the 2D step)
+  // (the original step of 4.1 f where two blocks hold it; else the measured step; else one block a row at the original step)
   const kn = phone && need ? need(f) : null, half = (W - 1.0 * f) / 2, wide = 4.1 * f;
   const pitch = !kn || half >= kn.w(wide) || half < kn.w(kn.pitch) ? wide : kn.pitch;
   const kcols = kn && half < kn.w(pitch) ? 1 : 2, krows = Math.ceil(4 / kcols);

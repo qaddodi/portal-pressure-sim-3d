@@ -20,7 +20,7 @@
 - A glow, a pill, a chip or a dot-and-pill; a box behind the numeral.
 
 
-**Anatomy cut-over (25 Nov 2026):** approved on the 2D figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+**Anatomy cut-over (25 Nov 2026):** approved on the old flat figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
 
 ## Fixes, not new looks (3 Dec 2026, Sites 2 on an iPhone Pro Max)
 - A number never stands under a card: when its eight places are covered it takes the nearest clear place within 140 px (`stepSpot`), never "the one that covers least".

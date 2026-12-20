@@ -1,4 +1,4 @@
-// One motion and shape vocabulary for the 3D-only UI (22 Nov 2026, visual polish review rec A). Root cause of the drift: 2D's scale lived in styles/tokens.css and was retyped as literals in a dozen TS and CSS files,
+// One motion and shape vocabulary for the UI (22 Nov, visual polish review rec A). Root cause of the drift: the original scale lived in styles/tokens.css and was retyped as literals in a dozen files,
 // so a sheet, a menu and a card opening together finished at different times, with radii and type sizes of their own. src/ui/motion.ts is now the TS copy of tokens.css and these checks keep both honest.
 // Source-level only (nothing is run in a browser).
 import { held } from './held.ts';
@@ -14,7 +14,7 @@ import { M } from '../src/ui/shell/metrics.ts';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-/** The 3D-only stylesheets (the 2D copies in styles/ and the *.copied.* files are not ours to edit). */
+/** The 3D-only stylesheets (the original copies in styles/ and the *.copied.* files are not ours to edit). */
 const CSS = [
   'src/ui/shell/global.css', 'src/ui/shell/shell.css', 'src/ui/shell/ease.css', 'src/ui/shell/menu-motion.css', 'src/ui/deck-ui.css', 'src/ui/action/action.css', 'src/ui/compare/compare.css',
   'src/ui/why/why.css', 'src/ui/history/history.css', 'src/ui/bigtime/bigtime.css', 'src/ui/histories/histories.css', 'src/ui/tests/tests.css', 'src/ui/tests/ir/ir.css', 'src/ui/charts/charts.css', 'src/scene/lenses/legend.css',
@@ -30,7 +30,7 @@ function lines(path: string) {
   const raw = read(path);
   const code = raw.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
   const rows = code.split('\n');
-  // a rule lifted from the 2D stylesheets (one `.dk-in` deeper, tests/card-motion.test.ts keeps it equal) is 2D's own line, in 2D's own px: it is not judged here
+  // a rule lifted from the original stylesheets (one `.dk-in` deeper, tests/card-motion.test.ts keeps it equal) is the original's own line, in the original's own px: it is not judged here
   return { raw: raw.split('\n'), code: rows.map((l) => (TWO_D.has(l.replace(' > .dk-in', '').trim()) ? '' : l)) };
 }
 const OWN_PACE = /own pace/i;

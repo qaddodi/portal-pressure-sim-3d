@@ -1,18 +1,18 @@
 @layer components {
-/* The sinusoid's names (SinusoidCaptions.tsx) are 2D's own captions: `.sv-region .sv-region-<key>` with a name and a `.v` reading (<b> figure, unit), which the copied 2D stylesheet
+/* The sinusoid's names (SinusoidCaptions.tsx) are the original's own captions: `.sv-region .sv-region-<key>` with a name and a `.v` reading (<b> figure, unit), which the copied base stylesheet
    (ui/styles/app-03-layouts.css) sets: the cells' and bands' names in small capitals, the readings' names in sentence case, the figure large and bold, the unit small. Here only what a
    3D layer needs of them: where they stand (a transform), when they show (opacity and visibility, written by the layer), and no CSS entrance or glide of their own (the layer fades them). */
 .sv-layer { z-index: var(--z-tags, 5); }
 .sv-layer .sv-region { opacity: 0; visibility: hidden; animation: none; transition: none; will-change: transform, opacity; }
 .sv-layer .sv-region[data-on] { visibility: visible; }
-/* the one line a tap adds (2D: the explained name's note, set in the unit's type) */
+/* the one line a tap adds (original: the explained name's note, set in the unit's type) */
 .sv-layer .sv-region .sv-note { font-size: calc(var(--t-cap) * var(--label-scale, 1)); font-weight: 500; color: var(--text-3); text-transform: none; letter-spacing: 0; white-space: normal; max-width: 26ch; }
-/* a leader: its hairline in the leader ink (labels.css .lb-lead); its dot as 2D draws it (app-01-chrome.css .leader-dot over .leader-dot-halo, sizes from lead-look.ts): the stage's paper, ringed in --text-2
+/* a leader: its hairline in the leader ink (labels.css .lb-lead); its dot (app-01-chrome.css .leader-dot over .leader-dot-halo, sizes from lead-look.ts): the stage's paper, ringed in --text-2
    (not the name's own colour), on the paper's halo out to its radius */
 .sv-layer .lb-anchor { width: var(--sv-dot); height: var(--sv-dot); margin: calc(var(--sv-dot) / -2) 0 0 calc(var(--sv-dot) / -2); border: var(--sv-dot-w) solid var(--text-2); background: var(--lb-ring-fill);
   box-shadow: 0 0 0 var(--sv-dot-halo) var(--lb-ring-fill); }
 
-/* an end's arrow, part of its name (the 3D sinusoid draws none in the scene): 2D's arrow (layoutEnds: 22 px, standing in the middle of the 48 px it keeps outside the name), in the name's ink on
+/* an end's arrow, part of its name (the 3D sinusoid draws none in the scene): the arrow (layoutEnds: 22 px, in the middle of the 48 px it keeps outside the name), in the name's ink on
    its halo, pointing toward its vessel off the view; it goes where its name goes */
 .sv-layer .sv-end-arrow { position: absolute; width: 24px; height: 21px; overflow: visible; fill: var(--text-2); stroke: var(--cap-outline); stroke-width: 0.16; stroke-linejoin: round; paint-order: stroke fill; }
 .sv-layer .sv-end-arrow-l { right: calc(100% + 12px); top: calc(50% - 10.5px); transform: rotate(180deg); }
@@ -24,7 +24,7 @@
 .sv-layer .sv-region[data-inline] { flex-direction: row; align-items: baseline; gap: 6px; }
 
 /* The Protein callout (legend.ts SINUSOID_CALLOUTS; Mohammad, 26 Nov: the Protein is no legend in the bar but a name with a leader to a fixed spot of the lumen): its word in the albumin's colour as the
-   legend wore it (the 2D base rule gives the small capitals and the halo), and the old key's swatch beside the word: a small round mark painted from the tokens the particles wear
+   legend wore it (the original base rule gives the small capitals and the halo), and the old key's swatch beside the word: a small round mark painted from the tokens the particles wear
    (`--key-fill` / `--key-edge`, written into the caption by region.ts from legend.ts), so the learner matches it to the particles without the leader riding on one. */
 .sv-layer .sv-region-alb { color: var(--albumin-ink); font-weight: 600; }
 .sv-layer .sv-mark { display: inline-block; flex: none; width: var(--mark-px, 8px); height: var(--mark-px, 8px); margin-right: 5px; vertical-align: 0.04em; border-radius: 50%;

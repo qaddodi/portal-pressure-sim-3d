@@ -24,6 +24,6 @@ test('the pan\'s focus on the Stomach site is one fixed point, inside the stomac
   const b = sc.retroFocus(new Vector3());
   assert.ok(a!.distanceTo(b!) < 1e-9, 'the same point mid-trip');
   assert.ok(sc.d > hold, 'the scope is on its way');
-  // below the cardia (2D y 250) and above the stomach's lowest margin, to the stomach's side of the esophagus
+  // below the cardia (plane y 250) and above the stomach's lowest margin, to the stomach's side of the esophagus
   assert.ok(a!.y < y3(250) && a!.y > y3(400), `the point lies in the stomach's height band (${a!.y})`);
 });

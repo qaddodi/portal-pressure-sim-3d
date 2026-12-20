@@ -59,7 +59,7 @@ page or the Presenter view opens, so it is no part of the first load.
 
 ## What changed from the old page
 
-- The pictures are gone. They were the retired 2D app's figures (`public/brand/handout/`, 14 MB, now deleted), so they showed
+- The pictures are gone. They were the earlier figures (`public/brand/handout/`, 14 MB, now deleted), so they showed
   a different app from the one the room sees.
 - Readings print in their own units. The old page printed every reading as mmHg ("4800.0 mmHg" for 4.8 L of ascites, "80.0 mmHg" for platelets),
   and so did the Presenter view's line; both now use the tile's format (`src/ui/deck/line-text.ts`).
@@ -120,7 +120,7 @@ under it in words and colours (`handout.ts figKeyHTML`, the app's own `keyModel`
   buttons; one that is also a slider or a time-lapse keeps that group. Tests: `tests/notes-proc-steps.test.ts`.
 - **Labels are real text** (`figures/svg.ts`): the label layers are read as the capture reads the page (`capture-dom.ts readLayers`) and written as SVG text with their halo
   (`paint-order: stroke`), leaders and rings as SVG lines and shapes; the figure is the only raster, a JPEG at 3x the box. Sharp at any zoom and found by a search in the PDF.
-- **Which blocks** (`figures/blocks.ts figureAsks`): a slide with a scene or a named shot, no summary table and no centred 2D panel, and only where the picture changes from the block
+- **Which blocks** (`figures/blocks.ts figureAsks`): a slide with a scene or a named shot, no summary table and no centred flat panel, and only where the picture changes from the block
   before (view, camera, lens, names, patient, catheter, time-lapse, instrument). 424 of 525 blocks over the 43 talks, about 10 a talk, 20 at most (Ascites).
 - **Button states** (14 Dec 2026, his words: "Buttons slides should have all states depending on what button figures"; `figures/states.ts`, `figures/press-opt.ts`): a slide whose compare row (treatment, patient, lens,
   the lobule's drawing) changes the figure is asked for as a group, one figure a button in the row's order, the slide's own button drawn as the slide ends and every other pressed. `snap-walk.ts` presses the button

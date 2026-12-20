@@ -1,4 +1,4 @@
-// "Yours": the patients From readings makes (2D main.js syncYours / openYours / forgetYours). The saved records live on this device (kit/yours-store.js); the engine is
+// "Yours": the patients From readings makes (main.js syncYours / openYours / forgetYours). The saved records live on this device (kit/yours-store.js); the engine is
 // told the whole list (the worker's `yours` message registers exactly those as presets) before one is loaded.
 import { engine } from '../../engine/index.ts';
 import { yoursRecord } from '../../engine/hales/portal/yours.js';

@@ -1,7 +1,7 @@
-// The beat-by-beat card of a slide (2D pressure-time.js drawBeatCard + drawBeatStill; Mohammad's pick d1b, 29 Oct): a black EKG strip and the wedged and free hepatic pressures on one sheet of EKG paper
+// The beat-by-beat card of a slide (pressure-time.js drawBeatCard + drawBeatStill; Mohammad's pick d1b, 29 Oct): a black EKG strip and the wedged and free hepatic pressures on one sheet of EKG paper
 // (the paper's squares one mmHg high and as wide), the HVPG the shaded gap between them in its status colour, the portal pressure over the wedged in its own colour, a caliper at "now" across the gap,
 // the readings in a column beside (or one line on top of a narrow card), and where the patient stood before the slide's event as two dotted lines with the old gap faint grey behind, named once.
-// The layout's numbers are the 2D app's own (kit/beat-card.js); the drawing is the chart GL's frame. Pure: the pane hands it the record, the readings and the box.
+// The layout's numbers are the original's own (kit/beat-card.js); the drawing is the chart GL's frame. Pure: the pane hands it the record, the readings and the box.
 import type { Frame, Shape } from '../../charts/scene.ts';
 import { withAlpha, type Rgba } from '../../charts/colour.ts';
 import type { Palette } from '../../charts/palette.ts';
@@ -14,9 +14,9 @@ import { seriesOf, hvpgWordOf, sevTok, type Record_, type Series } from '../../c
 import { beatTop, beatLayout, colPlan, paperFine, beforeLabelY, sinceText } from './kit/beat-card.js';
 
 const NOT_SHOWN = '—';
-/** the seconds the card shows (2D BEAT_CARD_S: 10 s was too much) */
+/** the seconds the card shows (the original BEAT_CARD_S: 10 s was too much) */
 export const BEAT_CARD_S = 5;
-/** the heart rate at which its number takes the alarm colour (2D HR_CUT: the vitals' own cut-off) */
+/** the heart rate at which its number takes the alarm colour (the original HR_CUT: the vitals' own cut-off) */
 export const HR_CUT = 110;
 const Z = (t: string): string => t.replace(/[0-9]/g, '0');
 
@@ -36,7 +36,7 @@ export interface BeatIn {
   /** the HVPG is withheld (a stent is in, the hepatic vein is blocked, or the case keeps it back: hidden.ts trueHVPG): the wedged and free lines, the gap, the caliper
    *  and every number of them are left out, so the card cannot give the HVPG away */
   noHvpg?: boolean;
-  /** a header above the card already gives the HVPG and its word (the slide's BeatCard): the card says it nowhere else, so the number stands once. 2D's card had no header, so it keeps its own copies. */
+  /** a header above the card already gives the HVPG and its word (the slide's BeatCard): the card says it nowhere else, so the number stands once. */
   headed?: boolean;
   /** the slide's words are about the blood pressure (tool.bp): the card prints it beside the heart rate (Variceal bleed 3, capture 52ef8e63: "blood pressure has fallen only slightly" with no pressure shown) */
   bp?: boolean;
@@ -49,7 +49,7 @@ export interface BeatIn {
 export interface BeatBox { w: number; h: number; pal: Palette }
 
 const finite = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
-/** The beat card's readings from a fingerprint or the live metrics (the `PIN` table of 2D: pv, whvp, fhvp, hr). */
+/** The beat card's readings from a fingerprint or the live metrics (the `PIN` table of the original: pv, whvp, fhvp, hr). */
 export function beatReadings(m: Record<string, unknown> | null | undefined): BeatReadings {
   const g = (k: string): number => (finite(m?.[k]) ? (m![k] as number) : NaN);
   const whvp = g('whvp'), fhvp = g('fhvp');

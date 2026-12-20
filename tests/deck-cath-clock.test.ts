@@ -1,4 +1,4 @@
-// The deck's HVPG catheter on the 2D app's one clock (hvpg-clock.js), and a procedure guided by Next, one step a press (2D presenter.js procNext / procBack).
+// The deck's HVPG catheter on the original one clock (hvpg-clock.js), and a procedure guided by Next, one step a press (the original presenter.js procNext / procBack).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
@@ -42,20 +42,20 @@ test('the step clock lands exactly on a stop, and turns round without a jump of 
   assert.ok(BACK_SPEED > 1);
 });
 
-test('the cath states stand where the tracing card reads its readings, and its numbers are 2D\'s own', () => {
+test('the cath states stand where the tracing card reads its readings, and its numbers are the original\'s own', () => {
   assert.equal(FREE_T, STEP_T.free);
   assert.equal(WEDGE_T, STEP_T.wedge);
   assert.equal(RESULT_T, STEP_T.result);
   assert.equal(targetT(null), 0);
   assert.equal(targetT('route'), T.travel1);
-  // the way in is 2D's route time at its travel speed
+  // the way in is the original route time at its travel speed
   assert.equal(T.travel1 - T.travel0, legMs(ROUTE_LEN.hvpg));
   assert.ok(ARRIVE_MS > T.travel0 && ARRIVE_MS < T.travel1);
   assert.ok(Math.abs(poseAt(ARRIVE_MS).advance - OSTIUM_U) < 1e-3, 'the blocked vein\'s tip stands at the ostium');
   assert.ok([null, 'route', 'free', 'wedge', 'result'].every((s, i, a) => i === 0 || rankOf(s as never) > rankOf(a[i - 1] as never)));
 });
 
-test('Next from the way in to the free reading to the wedge: the route takes the 2D time, the balloon fills over BALLOON_IN_MS on easeMove, the column after it, and the trace reads the same time', () => {
+test('Next from the way in to the free reading to the wedge: the route takes the original time, the balloon fills over BALLOON_IN_MS on easeMove, then the column; the trace reads that time', () => {
   const c = makeCathClock();
   aimCath(c, 'route');
   let moved = -1;
@@ -137,7 +137,7 @@ test('the free, wedge and result steps frame the tip and the balloon close up: f
   assert.equal(closeUpOf('blocked'), 'ostium');
 });
 
-test('the point ahead of the HVPG tip is 2D\'s (6.4 of the vein\'s radii on), not the tip again', () => {
+test('the point ahead of the HVPG tip is the original\'s (6.4 of the vein\'s radii on), not the tip again', () => {
   const sc = new CelScene();
   sc.procs.showHvpgState(1, 1, 'wedge', 0, 1);
   const tip = new Vector3(), ahead = new Vector3();

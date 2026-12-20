@@ -45,7 +45,7 @@ test('the series is in the units the tiles print, and a reading on x is sorted a
   assert.equal(rel.lx.length, 1);
 });
 
-test('the scales and cut-offs are the 2D ones: a pressure from zero up to a cut-off close above it', () => {
+test('the scales and cut-offs are the original ones: a pressure from zero up to a cut-off close above it', () => {
   assert.deepEqual(P.cutsOf('hvpg'), [{ v: 5, rate: 'mid' }, { v: 10, rate: 'hi' }]);
   // (PPG red from 10 on its own number (Mohammad, 4 Dec 2026, engine PPG_CUTS); its 12 stays the post-TIPS target only (ruling Q11 A, 3 Dec 2026); engine pressure-cuts.js)
   // (amber past 5, as the HVPG: his pick 4 Dec 2026 on Circuit 2, "Line at PPG 5"; it was 6)
@@ -96,7 +96,7 @@ test('the course: the steps, the series and a smooth line that never overshoots'
   assert.equal(C.courseOf({ reading: 'nonsense' }).reading, 'asc');
 });
 
-test('the frames: the case\'s line, the cut-offs\' names, the key and the axis words are where the 2D chart puts them', () => {
+test('the frames: the case\'s line, the cut-offs\' names, the key and the axis words are where the original chart puts them', () => {
   eachLook((look) => {
     for (const [w, d] of [[300, 'phone-portrait'], [330, 'desktop'], [430, 'tablet-portrait'], [330, 'phone-landscape']] as const) {
       const c = ctxOf(look, w, d);

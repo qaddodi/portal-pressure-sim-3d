@@ -31,7 +31,7 @@ import { valueText, VALUE_PENDING } from '../text/tokens.ts';
 /** The room each side of a sign in an equation. */
 const SIGN_GAP = '0.25em';
 const eqClass = (p: EqPart) => eqClassOf(p.tone);
-/** A slide's equation parts as MathML (2D `.pz-eq > math`): names, numbers, signs, subscripts and fractions, in 2D's own tags. */
+/** A slide's equation parts as MathML (the original `.pz-eq > math`): names, numbers, signs, subscripts and fractions, in the original's own tags. */
 function EqParts({ parts }: { parts: readonly EqPart[] }) {
   // (a sign's room is two explicit spaces of one width round an operator with none of its own: the browsers' operator dictionaries and `lspace`/`rspace` differ (on iOS "WHVP − FHVP" printed tight on the left of the minus and wide on the right), a space element does not)
   return <>{parts.map((p, i) => p.tag === 'mo' ? <Fragment key={i}><mspace width={SIGN_GAP} /><mo form="infix" lspace="0" rspace="0">{p.text}</mo><mspace width={SIGN_GAP} /></Fragment>
@@ -41,8 +41,9 @@ function EqParts({ parts }: { parts: readonly EqPart[] }) {
     : <mi key={i} className={eqClass(p)}>{p.text}</mi>)}</>;
 }
 
-export function TeachingCard({ slide, deck, read, fp, trim = false, panel = false }: { slide: Slide; deck?: Deck; read: (k: string, at?: string) => number | null | undefined; /** the slide's readings (the colour of a value's pill) */ fp?: Readonly<Record<string, number | null | undefined>>; trim?: boolean; /** 2D's visual panel: the head only (title, equation, line, caveat, cite) in `.pz-ph`; the table or chart follows it */ panel?: boolean }) {
-  // a compare button that switches the patient brings its own words (2D variantWords); a new slide shows its own
+// lint-ok long-line: as it stood, one word changed
+export function TeachingCard({ slide, deck, read, fp, trim = false, panel = false }: { slide: Slide; deck?: Deck; read: (k: string, at?: string) => number | null | undefined; /** the slide's readings (the colour of a value's pill) */ fp?: Readonly<Record<string, number | null | undefined>>; trim?: boolean; /** the visual panel: the head only (title, equation, line, caveat, cite) in `.pz-ph`; the table or chart follows it */ panel?: boolean }) {
+  // a compare button that switches the patient brings its own words (the original variantWords); a new slide shows its own
   const variant = useVariant((v) => (deck && v.key === `${deck.id}/${slide.id}` ? v.words : null));
   // (a slide that plays a procedure says what it will do until the figure shows the result: step-words.ts)
   // (a card that is leaving keeps the step it was on, so its words do not change as it fades out)
@@ -117,7 +118,7 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
     : text ? <p className="pz-line"><Line text={text} read={read} slide={rich} fp={rated} pill={f.pill} still={still} seen={seen} minus={live} raises={raises} /></p> : null;
   const eq = slide.eq;
   const rich = richOf(slide);
-  // the title's one step down when a sideways phone has no wider column left: 2D's own knob for it (--pz-tk), set from the trimmed size
+  // the title's one step down when a sideways phone has no wider column left: the original's own knob for it (--pz-tk), set from the trimmed size
   const kick: CSSProperties | undefined = trim ? { ['--pz-tk' as string]: 'var(--pz-tk-trim)' } : undefined;
   if (panel) {
     return (
@@ -146,7 +147,7 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
           {tab.also ? <span className="pz-tabalso" data-site={tab.also.site}>{tab.also.name}</span> : null}
         </span>
       ) : null}
-      {/* 2D's words card has no kicker row: the slide's name is its title (presenter-question.js). A card never pages (owner, 28 Nov): words that do not fit are cut into more slides, decks/overlay.ts (amendSplitPages). */}
+      {/* the words card has no kicker row: the slide's name is its title (presenter-question.js). A card never pages (owner, 28 Nov): extra words become more slides (amendSplitPages). */}
       {titles('h2', kick)}
       {eq && slide.eq && (
         <div className="pz-eq" role="math" aria-label={slide.eq.map((p) => (p.sub ? `${p.text} ${p.sub}` : p.text)).join(' ')}>

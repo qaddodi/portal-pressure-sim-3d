@@ -1,5 +1,5 @@
-// The "Figure depth (3D only)" rows of Settings: the steps beyond 2D the owner approved on 19 Nov 2026 ("Yes do all properly"), each behind its own switch so the figure can be
-// compared with 2D. Words are short and plain; 2D has no such rows (they are not in the parity table).
+// The "Figure depth (3D only)" rows of Settings: the steps beyond the original the owner approved on 19 Nov 2026 ("Yes do all properly"), each behind its own switch so the figure can be
+// compared with the original. Words are short and plain; the original has no such rows (they are not in the parity table).
 import type { DepthKey } from '../../state/settings.ts';
 
 export interface DepthRow { key: DepthKey; label: string; hint: string; icon: string; /** The hint on a device that asks before it reads its motion (iOS). */ hintAsk?: string }
@@ -16,7 +16,7 @@ export const DEPTH_ROWS: readonly DepthRow[] = [
 
 
 /**
- * Preview pill (Settings › Diagnostics, preview builds only; 3D only, so not in the 2D parity table): shows or hides the orange build tab at the top edge.
+ * Preview pill (Settings › Diagnostics, preview builds only; 3D only, so not in the original parity table): shows or hides the orange build tab at the top edge.
  * The build and "Update now" are one row at the top of Settings (SettingsSheet BuildRow), whether or not the pill is shown.
  */
 export const BUILD_PILL_ROW = {

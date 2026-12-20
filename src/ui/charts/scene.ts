@@ -99,7 +99,7 @@ export interface Frame {
   picture?: { href: string; x: number; y: number; w: number; h: number; r?: number };
 }
 
-/** A length of the chart's box under its card's fit (2D `.pz-curve { height: cv-h * var(--pz-fit) }`): a height by the chart's own aspect, or one the card gives it.
+/** A length of the chart's box under its card's fit (`.pz-curve { height: cv-h * var(--pz-fit) }`): a height by the chart's own aspect, or one the card gives it.
  *  A chart under a fit is built at the screen's width and scaled back (fit-frame.ts buildFitted), so its words keep their size; a length in the box's own pixels is then times the fit, in the
  *  built frame's pixels, so the picture keeps the room the card's fit gave it (iPhone: 53 px cut on the stent slides, a height read off the unzoomed width). */
 export const fitHeight = (h: number, c: { fit?: number }): number => (c.fit && c.fit > 0 && c.fit < 1 ? h * c.fit : h);
@@ -112,7 +112,7 @@ export const fitRoom = (r: number | undefined, c: { fit?: number }): number | un
 export const pen = (color: Rgba, w = 1, extra: Partial<Pen> = {}): Pen => ({ color, w, ...extra });
 
 /** A frame drawn k times as large, every length of it (coordinates, sizes, pens, dashes, halos). A chart laid out at the screen's own pixels and scaled by 1/fit comes out, under its card's
- *  zoom, at the size it was laid out in: the words of a chart that must never be under 12 px on the screen (the 2D app's rule) stay 12 px, whatever the card's fit. */
+ *  zoom, at the size it was laid out in: the words of a chart that must never be under 12 px on the screen (the original rule) stay 12 px, whatever the card's fit. */
 export function scaleFrame(f: Frame, k: number): Frame {
   if (k === 1) return f;
   const pen = (p: Pen | undefined): Pen | undefined => (p ? { ...p, w: p.w * k, ...(p.dash ? { dash: p.dash.map((d) => d * k) } : {}) } : p);

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { SKINS_EXTRAS, SKINS_SKIP, bakeSig, isCurrent, writeSig } from './bake-sig.mjs';
 
 process.env.PPS_NO_BAKED = '1';   // (the bake builds live: it must never lay in the file it is about to replace)
-// (the approved placement is the one anatomy since the cut-over: its digests name it (skin/baked.ts), so a file the 2D figure's anatomy baked under these names never passes for it)
+// (the approved placement is the one anatomy since the cut-over: its digests name it (skin/baked.ts), so a file the figure's anatomy baked under these names never passes for it)
 const out = fileURLToPath(new URL('../public/anatomy/skins.bin', import.meta.url));
 const outCircuit = fileURLToPath(new URL('../public/anatomy/circuit-skins.bin', import.meta.url));
 // Plan 50: a bake whose inputs are unchanged does nothing (the signature is in <out>.sig). The skins are the figure's vessels and their joins: what the lobule, the sinusoid, the decks and the UI do

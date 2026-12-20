@@ -14,7 +14,7 @@ type Rec = Record<string, unknown>;
 const EASE_S = 0.3;
 
 /**
- * The bedside monitor on a slide's data card (2D: tool { kind: 'vitals', show?: ['hr','map','co','hb'], hold?, rail?: 'hb' }, vitals-monitor.js): the schematic EKG strip timed to the model's
+ * The bedside monitor on a slide's data card (tool { kind: 'vitals', show?: ['hr','map','co','hb'], hold?, rail?: 'hb' }, vitals-monitor.js): the schematic EKG strip timed to the model's
  * own beats over up to three vital signs as large numbers. fp: the slide's settled state (its numbers, pinned); without it the live model's own. A reading past its cut-off takes the monitor's
  * alarm colour, held 1.5 s and cleared a little inside the cut-off, so a patient on a cut-off does not flicker. While the model's own clock stands still (a time-lapse, a state easing in)
  * the strip goes on by itself, laying beats at the heart rate shown.

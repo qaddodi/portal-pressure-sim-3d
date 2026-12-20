@@ -8,7 +8,7 @@ import { evLabel, type EvRun, type EvSpec } from './model.ts';
 import '../charts.css';
 
 /**
- * A procedure's graph for a slide (2D: tool { kind: 'evgraph' }, event-graph.js): two of the slide's readings around the moment the procedure changes the patient.
+ * A procedure's graph for a slide (original: tool { kind: 'evgraph' }, event-graph.js): two of the slide's readings around the moment the procedure changes the patient.
  * spec: eventGraphOf(slide). before: where the two lines start, the model's units ([lower, upper]). end: where they are expected to end (the slide's settled state), or omit.
  * run: the points the live model gives after the change (an EvRun the presenter pushes into: run.start() at the change, run.push(t, v0, v1) per reading, run.reset() going back);
  * the heads glide after its newest point, never jump. No run, or one not started: the graph before the change.

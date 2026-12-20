@@ -8,21 +8,22 @@ export interface Insets { top: number; right: number; bottom: number; left: numb
 export interface Rect { x: number; y: number; w: number; h: number }
 export interface Viewport { w: number; h: number; safe: Insets }
 
-/** The 2D app's classes (card-rules.ts, from its media queries): an iPhone held sideways is `phone-landscape` (the wallet), an iPhone upright `phone-portrait`,
+/** The original classes (card-rules.ts, from its media queries): an iPhone held sideways is `phone-landscape` (the wallet), an iPhone upright `phone-portrait`,
  *  an iPad upright `tablet-portrait` (the phone stack at 70 % width), Mac and iPad on its side `desktop`. */
 export const deviceOfLayout = (l: LayoutClass): DeviceClass => (l === 'phone-side' ? 'phone-landscape' : l === 'phone' ? 'phone-portrait' : l === 'tablet-tall' ? 'tablet-portrait' : 'desktop');
 export const deviceClass = (w: number, h: number): DeviceClass => deviceOfLayout(layoutClassOf(w, h));
 
 export const isPhone = (c: DeviceClass) => c === 'phone-portrait' || c === 'phone-landscape';
 
-/** The type of every card, in px: the 2D app's roles (card-rules.ts cardScale) for this screen. One table: the CSS reads it as custom properties, the tests judge it. */
+/** The type of every card, in px: the original roles (card-rules.ts cardScale) for this screen. One table: the CSS reads it as custom properties, the tests judge it. */
 export interface TypeScale {
-  deckTitle: number; slideTitle: number; /** the title one step down (2D WIDE.tight), never under its floor over the body: only where the words cannot get the height any other way */ slideTitleTrim: number; body: number; data: number; kicker: number; bigNumber: number;
+  // lint-ok long-line: as it stood, one word changed
+  deckTitle: number; slideTitle: number; /** the title one step down (WIDE.tight), never under its floor over the body: only where the words cannot get the height any other way */ slideTitleTrim: number; body: number; data: number; kicker: number; bigNumber: number;
   /** line-height multipliers */
   deckTitleLead: number; slideTitleLead: number; bodyLead: number;
 }
 
-/** What the 2D stylesheet gives the teaching card on this screen: the stacked layouts set the line in its label role and the heading in its value role
+/** What the original stylesheet gives the teaching card on this screen: the stacked layouts set the line in its label role and the heading in its value role
  *  (styles/app-05-presenter-cards.css .pz.stack); every floating card sets the line in body and the heading in title. */
 export function typeFor(w: number, h: number): TypeScale {
   if (isSideways(w, h)) {

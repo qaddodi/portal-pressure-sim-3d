@@ -1,4 +1,4 @@
-// The 2D figure draws the vessels behind the organs (BACK_EDGES) behind them; here the cava is drawn only as its copy over the organs, the others with the organs (an organ in front hides them) and again over them.
+// The vessels behind the organs (BACK_EDGES) are drawn behind them; here the cava only as its copy over the organs, the others with the organs (an organ in front hides them) and again over.
 // Every copy is OPAQUE (Mohammad, 20 Nov: "Why is the venacava glassy"): two flat tones and the ink, no alpha at rest.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,7 +14,7 @@ const veilAll = (id: string) => s.vesselObject(id)!.group.children.filter((c) =>
 /** The copy over the organs: one mesh, the body then the ink. */
 const veilMeshes = (id: string) => veilAll(id);
 
-test('every vessel the 2D figure puts behind the organs has its faint copy over them', () => {
+test('every vessel the figure puts behind the organs has its faint copy over them', () => {
   for (const id of BACK_EDGES) {
     const o = s.vesselObject(id);
     if (!o) continue;

@@ -1,4 +1,4 @@
-// What a slide asks of the figure's procedures, read from the copied 2D slide (pure: no scene, no clock). The 2D fields are `procedure` ('tips' | { kind, then?, auto?, target?, stented? }),
+// What a slide asks of the figure's procedures, read from the copied slide (pure: no scene, no clock). The original fields are `procedure` ('tips' | { kind, then?, auto?, target?, stented? }),
 // `stented` (veins shown with a stent in them), `layers` (the lobule's layers the slide turns on), `wash` and `cath`/`cathKeep`. procs-link.ts carries each out on the scene; the node
 // test (tests/deck-procs-link.test.ts) holds every slide of every deck to a procedure kind the layer can play and a scene call that exists.
 import { procKindOf, specOf } from '../../scene/procedures/kit/proc-anim.js';
@@ -17,7 +17,7 @@ export interface ProcPlan {
   kind: string;
   /** a reading played after it on the same card ({ kind: 'tips', then: 'tipsgrad' }) */
   then: string | null;
-  /** plays as the slide lands going forward (2D `auto`); every slide's Play button plays it */
+  /** plays as the slide lands going forward (original `auto`); every slide's Play button plays it */
   auto: boolean;
 }
 
@@ -44,7 +44,7 @@ export function legsOf(kind: string): [number, number][] {
   return stops.map((to, i) => [i ? stops[i - 1]! : 0, to] as [number, number]);
 }
 
-/** The veins a slide shows stented (edge ids; a `visual` slide shows none, as in 2D). */
+/** The veins a slide shows stented (edge ids; a `visual` slide shows none, as in the original). */
 export const stentedOf = (s: { stented?: unknown; visual?: unknown }): string[] => (!s.visual && Array.isArray(s.stented) ? (s.stented as unknown[]).filter((x): x is string => typeof x === 'string') : []);
 
 /** The lobule layers a slide turns on. */
@@ -60,7 +60,7 @@ export const LAYER_KEYS: readonly LayerKey[] = ['lymph', 'zones', 'zonemarks', '
  *  (The trichrome stain: Mohammad, 30 Nov, "make sure the slides know when to turn on and off trichrome"; the reticulin stain and H&E the same, 1 Dec.) */
 export const SLIDE_OWNED_LAYERS: readonly LayerKey[] = ['zones', 'zonemarks', 'units', 'trichrome', 'reticulin', 'hne'];
 
-/** The lobule's layers on a slide (2D slideLayers): the viewer's own lymph and bile, the slide-owned layers off, and whatever the slide names on. */
+/** The lobule's layers on a slide (original slideLayers): the viewer's own lymph and bile, the slide-owned layers off, and whatever the slide names on. */
 export function layersWant(viewer: Omit<Record<LayerKey, boolean>, 'zonemarks' | 'units'>, s: { layers?: unknown } | CopiedSlide): Record<LayerKey, boolean> {
   // (the zone marks, the numbers 1 2 3 with their arrows, and the lobule unit's outline (geometry.ts units) belong to a slide alone: the viewer has no switch for them)
   const want: Record<LayerKey, boolean> = { ...viewer, zonemarks: false, units: false };
@@ -75,7 +75,7 @@ export function askOf(s: CopiedSlide): ProcsAsk {
   return { procedure: procPlanOf(s), stented: stentedOf(s), layers: layersOf(s), wash: washOf(s), cath: typeof s.cath === 'string' ? s.cath : null, ghostStent: (s as { ghostStent?: unknown }).ghostStent === true };
 }
 
-/** The camera's own shots for a procedure's steps, on the tip (the 2D `way`, `tip`, `fill`, `work` legs). */
+/** The camera's own shots for a procedure's steps, on the tip (the original `way`, `tip`, `fill`, `work` legs). */
 const SHOT_R: Record<string, number> = { way: 3.7, tip: 2.4, fill: 2.4, work: 2.8 };
 const SHOT_HALF: Record<string, [number, number]> = { way: [0.9, 0.8], tip: [0.6, 0.5], fill: [0.6, 0.5], work: [0.7, 0.6] };
 /** The EUS-PPG's camera stands a little to the left of its shot (Mohammad, 23 Nov: "pan a little to the left"): the figure moves right, so the PV tag is not at the screen's edge. A share of the shot's half width. */
@@ -94,12 +94,12 @@ function tipShot0(name: string, at: { x: number; y: number; z: number }, kind?: 
   return r ? { yaw: -0.12, pitch: 0.03, r: lensDistance(r), target: [at.x, at.y, at.z], half: SHOT_HALF[name]! } : null;
 }
 
-// ── guided by Next (2D presenter.js procNext / procBack, his ask 29 Oct) ──
+// ── guided by Next (original presenter.js procNext / procBack, his ask 29 Oct) ──
 /** The vein the EUS-PPG's scope stands at on a step (the needle's position): the portal vein first, then the hepatic vein, and the result step stays where the needle last read, in the hepatic vein: the
  *  tracing's "needle in HV", the HV reading and the figure agree (HVPG deck review 1, 23 Nov 2026: step 4 stood the needle back in the portal vein, a station the fallback `pv` gave every step that was not 'hv'). */
 export const eusStationOf = (stepId: string): 'pv' | 'hv' => (stepId === 'hv' || stepId === 'done' ? 'hv' : 'pv');
 
-/** The stop step k ends at, ms of the procedure's own time (2D `P.stops[k]`: one stop for each step; the last of a kind that holds its last frame, the glue slide's scope, stops before the fade-out leg). */
+/** The stop step k ends at, ms of the procedure's own time (`P.stops[k]`: one stop per step; the last of a kind that holds its last frame, the glue slide's scope, stops before the fade-out leg). */
 export function stopOf(kind: string, k: number): number | null {
   const sp = specFor(kind);
   if (!sp || !sp.stops.length) return null;

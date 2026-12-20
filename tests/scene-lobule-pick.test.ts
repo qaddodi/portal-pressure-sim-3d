@@ -1,4 +1,4 @@
-// A tap on the lobule picks what 2D's does (lobule-zoom.js hitInto), so each part opens its own card: the triad and, inside it, the arteriole, the ductule and (Lymph on) the lymphatic; the central
+// A tap on the lobule picks by lobule-zoom.js hitInto, so each part opens its own card: the triad and, inside it, the arteriole, the ductule and (Lymph on) the lymphatic; the central
 // vein; a sinusoid, inlet or cross-link; the Bile layer's vessels only while it is on; the septa once cirrhosis draws them; the hepatocytes of the zone anywhere else.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -50,7 +50,7 @@ test('the septa are tapped once cirrhosis draws them', () => {
   assert.equal(lobuleHit(net, [], st({ septU: 0.05 }), mx * 0.97, my * 0.97)?.part, 'hep', 'not before: the edge is tissue');
 });
 
-test('every part a tap can pick has the card 2D shows for it', () => {
+test('every part a tap can pick has the card original shows for it', () => {
   for (const part of ['triad', 'in', 'sin', 'an', 'cv', 'ha', 'bd', 'bs', 'bh', 'lv', 'septum']) {
     const card = cardFor(lobuleSel({ part }));
     assert.ok(card && card.key === `l:${part}`, `${part}: its own card`);

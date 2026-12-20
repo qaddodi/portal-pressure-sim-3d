@@ -1,4 +1,4 @@
-// The boxes the Tests devices keep off where a side allows (2D stage-doppler.js DPR_AVOID): the labels and callouts showing. The label layer writes them each frame it lays labels out (in place, from a pool
+// The boxes the Tests devices keep off where a side allows (stage-doppler.js DPR_AVOID): the labels and callouts showing. The label layer writes them each frame it lays out (in place, from a pool
 // made once, so a frame allocates nothing); the Doppler probe's search reads them (screen.ts `avoid`). Pure data: node judges it.
 import type { Box } from '../devices/probes/screen.ts';
 

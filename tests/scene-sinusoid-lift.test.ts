@@ -1,4 +1,4 @@
-// The sinusoid's host is 2D's own model: its state, albumin traffic and palette, copied by the retired copy script (atlas look plan WP7). It draws nothing (everything is 3D:
+// The sinusoid's host is the original's own model: its state, albumin traffic and palette, copied by the retired copy script (atlas look plan WP7). It draws nothing (everything is 3D:
 // micro3d/sinusoid3d.ts draws from it). These tests hold the model: the state eases, the blood runs and the albumin rides it, the dive's share, the names' places, and the lobule hidden once landed.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -68,7 +68,7 @@ test('names stand on the right places: portal end left, the upper Disse above th
   const a = (n: string) => v.anchor(n);
   assert.ok(a('in')[0] < a('out')[0] && a('in')[1] === 0);
   assert.ok(a('disse')[1] > a('lumen')[1] && a('hsc')[1] > a('lumen')[1], 'the upper Disse and the stellate cell above the axis');
-  assert.ok(a('hep')[1] < a('lumen')[1], 'wide: the hepatocyte is named in the lower plate beside the lymph, as 2D\'s hepR does (tall: the right plate, with the stellate cell)');
+  assert.ok(a('hep')[1] < a('lumen')[1], 'wide: the hepatocyte is named in the lower plate beside the lymph, as the original\'s hepR does (tall: the right plate, with the stellate cell)');
   assert.ok(a('kup')[1] < a('lumen')[1] + 1e-9 || a('kup')[1] < 0.5 * UM.lum * U, 'the Kupffer cell low in the lumen');
   assert.ok(a('fen')[1] > 0, 'the fenestrae of the upper lining');
 });

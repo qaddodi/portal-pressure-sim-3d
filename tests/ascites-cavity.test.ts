@@ -1,5 +1,5 @@
 // The ascites cavity for the placed anatomy (24 Nov 2026, Mohammad picked "B, round belly" of the three mocks, /mnt/project-files/ascites-new-anatomy-24nov/ascites-options-A-B-C.png).
-// Root cause of the complaint ("the ascites no longer fits the new anatomy; a flat-walled tub around the gut"): the cavity was 2D's fixed outline (336..1088, floor 1041), drawn for the OLD organs. The placed gut is
+// Root cause of the complaint ("a flat-walled tub around the gut"): the cavity was a fixed outline (336..1088, floor 1041), drawn for the OLD organs. The placed gut is
 // x 453..1038 and its rectum reaches y 1098, so the tub stood 117 units wider than the gut each side and the rectum stuck out under its floor. The wall is now the gut's own edge plus a margin (ascites-cavity.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -60,7 +60,7 @@ test('the low-fill flare is kept: the wall never closes in faster than 8 degrees
   assert.ok((Math.atan2(l2 - wl, 14) * 180) / Math.PI < 12, 'the wall leans in more than 12 degrees at the 1.5 L waterline');
 });
 
-test('the wall is smooth (no corner sharper than 0.35 rad between neighbours), its order is 2D\'s (the two top corners first and last, for the flank line), and it grows outward with the volume', () => {
+test('the wall is smooth (no corner sharper than 0.35 rad between neighbours), its order starts and ends at the two top corners (for the flank line), and it grows outward with the volume', () => {
   let prev: [number, number][] | null = null;
   for (const st of STEPS) {
     const p = placedCavity(st, edges);

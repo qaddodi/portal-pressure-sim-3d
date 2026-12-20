@@ -1,4 +1,4 @@
-// The recorder's history as plain JSON, small enough to paste (screen-report plan step 2c; the bug packet, step 2d, carries it).
+// The recorder's history as plain JSON, small enough to paste (screen-report plan step 2c; the bug packet, the next step, carries it).
 //
 //   exportHistory({ samples, events, traces, vb, env, startedAt }, { seconds = 10, maxBytes = 60000 }) -> { v: 1, seconds, step, startedAt, vb, env, samples, events, traces }
 //   decodeHistory(history) -> the same with every sample whole (what the rules read)

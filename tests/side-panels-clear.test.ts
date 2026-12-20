@@ -25,7 +25,7 @@ const NEVER_OVER: readonly [RegExp, string][] = [
   [/\.vdock$/, 'the play bar: the pill stands above it'],
   [/\.topbar \.top-right\.float-pill$/, 'the top bar, above the figure'],
   [/\.action-card\.docked$/, 'a docked card above the view switch: the pill rises over it by --sheet-h (Shell.tsx)'],
-  [/^\.panel$/, "2D's patient chart: no 3D component renders it"],
+  [/^\.panel$/, "the original patient chart: no 3D component renders it"],
 ];
 
 /** the right-hand panels pinned to the right edge, and the file that publishes each one's box to the one room channel (surface/room.ts) */

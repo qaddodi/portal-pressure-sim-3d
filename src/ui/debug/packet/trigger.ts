@@ -1,4 +1,4 @@
-// The three ways to ask "What's wrong here?" (the 2D app's packet/trigger.js), on the preview copy only: the chord Alt+Shift+/ (Option+Shift+? on a Mac), a 0.7 s hold on the
+// The three ways to ask "What's wrong here?" (the original packet/trigger.js), on the preview copy only: the chord Alt+Shift+/ (Option+Shift+? on a Mac), a 0.7 s hold on the
 // orange PREVIEW pill (a short tap still reloads onto the newest build), and `pps.packet.open()` (the debug page's Tools button and the Settings link call it).
 //   pps.packet.build(note) -> the packet object   pps.packet.text(note) -> the text to paste   pps.packet.open() -> the sheet
 //   pps.packet.parse(text), pps.packet.apply(x)   -> read a packet; put a state's extras on this page (a replay in the browser)

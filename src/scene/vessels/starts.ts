@@ -1,19 +1,19 @@
-// Where a vessel starts inside its organ. The 2D figure starts the splenic vein at the hilum (SPL, the spleen's near edge) and fades it in over two thirds of its length, so it seems to
+// Where a vessel starts inside its organ. The original figure starts the splenic vein at the hilum (SPL, the spleen's near edge) and fades it in over two thirds of its length, so it seems to
 // begin in the gap beside the spleen. In 3D the vein is drawn in front of the organ and Mohammad asked that it start in the spleen (20 Nov): its course is carried on from the hilum,
-// along the way it already leaves it, to a point inside the organ, and it fades in over that carried-on stretch alone (solid at the hilum, where 2D's fade is still faint).
-// The 2D app's numbers are untouched: this only adds drawn length at one end. Points are in 2D units (the course's own).
-import { EDGE_PATH_2D } from '../anatomy/source.ts';
+// along the way it already leaves it, to a point inside the organ, and it fades in over that carried-on stretch alone (solid at the hilum, where the original fade is still faint).
+// The original numbers are untouched: this only adds drawn length at one end. Points are in figure units (the course's own).
+import { EDGE_PATH_PLANE } from '../anatomy/source.ts';
 import { piecesOf } from '../anatomy/whole-pieces.ts';
 type P2 = readonly [number, number];
 
-/** The extra start of a vessel: the 2D points before its first point, in order (the vein runs from the first of these on). */
+/** The extra start of a vessel: the original points before its first point, in order (the vein runs from the first of these on). */
 const START_IN_ORGAN: Readonly<Record<string, { to: P2; organ: string }>> = {
   V_SPL: { to: [1060, 337], organ: 'spleen' },
-  // (the azygos arch: it fades in at its left end, so the esophageal collateral, which meets it at its 2D start, must meet it where it is solid: the arch is carried on 30 units to the left, along the way it leaves the node, and fades in over that stretch alone; Mohammad, 20 Nov: "this collateral should join the azygous vein not where it is fading away")
+  // (the azygos arch fades in at its left end: the collateral meets it where solid, so it runs 30 left; Mohammad, 20 Nov: "this collateral should join the azygous vein not where it is fading away")
   AZY_SVC: { to: [547, 43], organ: 'thorax' },   // (the carried-on stretch behind the landing of the collaterals, 30 units: the arch's free left end FADES OUT over it, body and ink on one alpha, full width, no cap and no point (Mohammad, 22 Nov: "the azygos should fade to the left, not end with a knob"); shorter and the arch's depth slope to the cava steepens past vessel-wobble's limit)
 };
 
-const STEP = 3;   // 2D units between added points (the copied courses are sampled about every 1.8)
+const STEP = 3;   // figure units between added points (the copied courses are sampled about every 1.8)
 
 /** Courses cut short so an artery never crosses a vein (Mohammad, 20 Nov: "artery cannot cross the veins"): the points kept, [first, last). The hepatic artery runs beside the
  *  portal trunk from just past the coronary vein and the caput collateral (which its first stretch crossed) to just short of the cava (its last stretch ran onto it, and its two arterioles crossed
@@ -21,11 +21,11 @@ const STEP = 3;   // 2D units between added points (the copied courses are sampl
 const TRIM: Readonly<Record<string, readonly [number, number]>> = { A_HEP: [20, 64] };
 const trimmed = (id: string, path: readonly P2[]): readonly P2[] => { const t = TRIM[id]; return t && path.length >= t[1] ? path.slice(t[0], t[1]) : path; };
 
-/** The extra end of a vessel that runs on further than the 2D figure draws it: the rectal varices run on down the rectum (Mohammad, 20 Nov: "rectal varices should reach more"), the 2D course carried straight on along its last heading to `to`. */
+/** The extra end of a vessel that runs further than first drawn: the rectal varices run on down the rectum (Mohammad, 20 Nov: "rectal varices should reach more"), along the last heading to `to`. */
 const END_ON: Readonly<Record<string, P2>> = {
   C4: [742, 1010],
 };
-/** A vessel that RUNS ON INTO another's start (Mohammad, 22 Nov: "the junction itself sucks"; Plan 16D): the ascending lumbar vein is the azygos's origin, end to end (the azygos begins in the abdomen from the right ascending lumbar vein; 2D joins it to a trunk strand at y 108 that 3D does not draw).
+/** A vessel that RUNS ON INTO another's start (Mohammad, 22 Nov: "the junction itself sucks"; Plan 16D): the ascending lumbar vein is the azygos's origin (the old trunk strand at y 108 is not drawn).
  *  Its last `share` of the course (by length) is redrawn as one cubic Hermite curve from where it stood (its own heading there) to the start of `into`'s carried-on stretch (START_IN_ORGAN), arriving along the heading `into` leaves it by, so the two meet tangent-continuous: a smooth curve, never a corner. */
 const RUNS_INTO: Readonly<Record<string, { into: string; share: number }>> = { C9: { into: 'AZY_SVC', share: 0.25 } };
 /** The vessel `id` runs on into the start of (its end is that vessel's start, drawn as one vein), or null. */
@@ -34,7 +34,7 @@ export const runsInto = (id: string): string | null => RUNS_INTO[id]?.into ?? nu
 export const originsOf = (id: string): readonly string[] => Object.entries(RUNS_INTO).filter(([, r]) => r.into === id).map(([k]) => k);
 /** The point and heading (unit, the way the vessel runs) of the start of `into`'s course as drawn, where a vessel that runs on into it arrives. */
 export function startOfRunOn(into: string): { at: P2; dir: P2 } | null {
-  const s = START_IN_ORGAN[into], raw = EDGE_PATH_2D[into];
+  const s = START_IN_ORGAN[into], raw = EDGE_PATH_PLANE[into];
   if (!s || !raw) return null;
   const [ax, ay] = raw[0]!, d = Math.hypot(ax - s.to[0], ay - s.to[1]) || 1;
   return { at: s.to, dir: [(ax - s.to[0]) / d, (ay - s.to[1]) / d] };
@@ -57,7 +57,7 @@ function runOnInto(path: readonly P2[], r: { into: string; share: number }): rea
 }
 /** The tangents' length, as a share of the chord: shorter turns tighter (a bend of 62 degrees over the last quarter, 0.8: the tightest bend 6 of the vein's radii, 6 units' drift off its line), longer drifts wider. */
 const HERMITE_K = 0.8;
-const HERMITE_STEP = 1.5;   // 2D units between the points of the redrawn stretch: fine, so the last segment lies along the heading it arrives by
+const HERMITE_STEP = 1.5;   // figure units between the points of the redrawn stretch: fine, so the last segment lies along the heading it arrives by
 export const endOn = (id: string): P2 | null => END_ON[id] ?? null;
 
 /** `path` with its start carried into the organ (or its ends cut), or `path` itself for a vessel that has neither. */
@@ -110,16 +110,16 @@ function alongVeinBase(id: string, paths: Readonly<Record<string, readonly P2[]>
   const a = ALONG_VEIN[id];
   if (!a) return null;
   let host: P2[] = [];
-  // (the paths asked for are the 2D figure's own, cut where it cut its veins: the pieces the engine table has added since have none,
+  // (the paths asked for are the original figure's own, cut where it cut its veins: the pieces the engine table has added since have none,
   //  and the ones it has run end to end as the whole vein)
   for (const h of a.hosts) if (paths[h]) host = host.concat(host.length ? paths[h]!.slice(1) : paths[h]!);
   // (an artery that lands on no path at all would be drawn as nothing, in silence: name it)
-  if (!host.length) throw new Error(`along-vein ${id}: none of its hosts (${a.hosts.join(', ')}) has a 2D path to run beside`);
+  if (!host.length) throw new Error(`along-vein ${id}: none of its hosts (${a.hosts.join(', ')}) has an original path to run beside`);
   if (a.minX != null) host = host.filter((p) => p[0] >= a.minX!);
   if (a.maxX != null) host = host.filter((p) => p[0] <= a.maxX!);
   const n = host.length, out: P2[] = [];
   const normal = (i: number): P2 => { const p = host[Math.max(0, i - 1)]!, q = host[Math.min(n - 1, i + 1)]!, tx = q[0] - p[0], ty = q[1] - p[1], tl = Math.hypot(tx, ty) || 1; return [ty / tl, -tx / tl]; };
-  // the side below the vein on the page (2D y grows downward)
+  // the side below the vein on the page (figure y grows downward)
   let below = 0; for (let i = 0; i < n; i++) below += normal(i)[1];
   const side = (below >= 0 ? 1 : -1) * (a.above ? -1 : 1);
   for (let i = 0; i < n; i++) { const [nx, ny] = normal(i); out.push([host[i]![0] + side * nx * a.off, host[i]![1] + side * ny * a.off]); }
@@ -168,11 +168,11 @@ function alongVeinFull(id: string, paths: Readonly<Record<string, readonly P2[]>
     const base = alongVeinBase(id, paths);
     if (!base) return null;
     c = BED_OF[id] ? reachBed(id, base, drawn?.(BED_OF[id]!) ?? paths[BED_OF[id]!]!) : { path: base, stretch: 1 };
-    if (drawn || !BED_OF[id]) bedCache.set(id, c);   // (only the drawn course is kept: a caller without it gets the 2D one, for the stretch of a fade, and leaves the cache to the network's)
+    if (drawn || !BED_OF[id]) bedCache.set(id, c);   // (only the drawn course is kept: a caller without it gets the original one, for the stretch of a fade, and leaves the cache to the network's)
   }
   return c;
 }
-/** `drawn`: the course a vessel is drawn on (the bed's node is where its venule's DRAWN course ends, smoothed through the run-on, not where its 2D course does). */
+/** `drawn`: the course a vessel is drawn on (the bed's node is where its venule's DRAWN course ends, smoothed through the run-on, not where its original course does). */
 export function alongVein(id: string, paths: Readonly<Record<string, readonly P2[]>>, drawn?: (id: string) => readonly P2[]): readonly P2[] | null { return alongVeinFull(id, paths, drawn)?.path ?? null; }
 /** How much of the drawn course the part beside the portal branch is (1 for a course that does not run on to a bed): a fade that was laid over the last share of the old course starts at the same place on the longer one. */
 export const alongVeinStretch = (id: string, paths: Readonly<Record<string, readonly P2[]>>): number => alongVeinFull(id, paths)?.stretch ?? 1;

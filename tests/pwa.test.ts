@@ -1,4 +1,4 @@
-// Offline: the worker the build writes names its cache as the build pill expects, holds every built file, and the page falls back to its cache; no WebGL 2 shows the 2D link.
+// Offline: the worker the build writes names its cache as the build pill expects, holds every built file, and the page falls back to its cache; no WebGL 2 shows the original link.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -46,13 +46,13 @@ test('the worker\'s cache is one per scope and build, with the prefix the build 
   assert.doesNotThrow(() => new Function(sw));
 });
 
-test('where the browser has no WebGL 2 the page says so in plain words and sends no one to the retired 2D app', () => {
+test('where the browser has no WebGL 2 the page says so in plain words and sends no one to the original app', () => {
   assert.equal(hasWebGL2(() => ({ getContext: () => null })), false);
   assert.equal(hasWebGL2(() => ({ getContext: () => { throw new Error('no'); } })), false);
   assert.equal(hasWebGL2(() => ({ getContext: (id) => (id === 'webgl2' ? {} : null) })), true);
   assert.deepEqual(Object.keys(NO_WEBGL), ['title', 'body', 'reload']);
-  assert.doesNotMatch(JSON.stringify(NO_WEBGL), /2D|http/);
-  assert.ok(!('CRASH_2D_HREF' in WORDS), 'no link to the retired 2D app anywhere (owner, 1 Dec: "Yes remove")');
+  assert.doesNotMatch(JSON.stringify(NO_WEBGL), /original|http/);
+  assert.ok(!('CRASH_2D_HREF' in WORDS), 'no link to the original app anywhere (owner, 1 Dec: "Yes remove")');
 });
 
 // ---- the order the files are held in, the order old caches go in, and the registration ---------------------------------------------------------------------------
@@ -243,7 +243,7 @@ test('a page is asked past the HTTP cache, in the worker and when it is held at 
   w.on.fetch!({ request: { method: 'GET', url: 'https://x.test/app/', mode: 'navigate' }, respondWith: (p: Promise<unknown>) => { answered = p; }, waitUntil() {} } as never);
   await answered;
   assert.equal(w.fetched.at(-1), 'https://x.test/app/');
-  assert.deepEqual(w.inits.at(-1), { cache: 'no-cache', credentials: 'same-origin' }, 'a navigation is revalidated, as 2D\'s worker does');
+  assert.deepEqual(w.inits.at(-1), { cache: 'no-cache', credentials: 'same-origin' }, 'a navigation is revalidated, as the original\'s worker does');
 });
 
 test('a tab that stays open asks for a newer build itself and never reloads for it', () => {

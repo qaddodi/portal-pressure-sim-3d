@@ -35,7 +35,7 @@ export function pieceRanges(host: Host): Array<[number, number]> {
   return host.pieces.map((_, k) => [k === 0 ? 0 : end[k - 1]!, end[k]!] as [number, number]);
 }
 
-/** Where a vein's clot is anchored (plan 34c): Budd-Chiari is hepatic vein thrombosis, so the hepatic veins and the caudate vein are clotted at their OSTIUM and upstream; every other vein (the portal trunk, the splenic confluence, the renal veins) keeps 2D's clot from the middle. A table, not inferred. */
+/** Where a vein's clot is anchored (plan 34c): Budd-Chiari is hepatic vein thrombosis: hepatic and caudate veins clot from the OSTIUM up; every other vein keeps its clot from the middle. A table. */
 const OSTIUM = new Set(['RHV_IVC', 'MHV_IVC', 'LHV_IVC', CAUDATE_VEIN_ID]);
 export const clotAnchor = (id: string): 'ostium' | 'mid' => (OSTIUM.has(id) ? 'ostium' : 'mid');
 

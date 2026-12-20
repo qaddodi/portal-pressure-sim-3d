@@ -1,6 +1,6 @@
 // Whether a slide's `tool` kind plays from a slide: the one answer the three readiness tables read (decks/ag/needs.ts, decks/hp/hooks.ts, decks/rw/hooks-builtin.ts).
 // A chart kind is landed when the chart registry says it is done (model, card, tests, gallery specimen: ui/charts/registry.ts); an instrument kind when its entry of ui/talk/instruments.ts says it
-// plays (the pane that carries it from the slide is named there as evidence). The 2D `course` tool is the curve chart's second mode. Never a bare `true`.
+// plays (the pane that carries it from the slide is named there as evidence). The original `course` tool is the curve chart's second mode. Never a bare `true`.
 import { chartDone as kindDone } from '../charts/kinds.ts';
 import { instrumentOf } from './instruments.ts';
 

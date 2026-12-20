@@ -95,7 +95,7 @@ test('a name\'s leader prefers the side where it crosses no vessel (the leader o
   assert.ok(withLine.placed[0].dx < 0, 'with a vessel across the east leader, it stands west');
 });
 
-test('a must label that has to stand far off takes a spot no vessel runs under when one lies round the pocket (2D: every ring is clear)', () => {
+test('a must label that has to stand far off takes a spot no vessel runs under when one lies round the pocket (original: every ring is clear)', () => {
   const pocket: Box[] = [{ x0: 0, y0: 56, x1: 470, y1: 700 }, { x0: 530, y0: 56, x1: 1000, y1: 330 }, { x0: 470, y0: 56, x1: 530, y1: 250 }];
   const lines: [number, number, number, number][] = [[470, 360, 1000, 360], [470, 340, 1000, 340], [470, 380, 1000, 380]];
   const m = item('x', 500, 300, { forms: [form(150)], must: true });
@@ -122,7 +122,7 @@ test('a label whose near spots are taken keeps off the vessels at every far spot
   assert.equal(p.form, 1, 'it gives up the wide form, not the clear ground');
 });
 
-test('a lobule name (looseFar) may stand at a far spot with a vessel under it before it is given up: the net fills the view, and 2D\'s lobule orders append the unclear spots (the bile ductule vanished on an iPhone after 5316a81e)', () => {
+test('a lobule name (looseFar) may stand far over a vessel before giving up: the net fills the view, and lobule orders append the unclear spots (bile ductule vanished on iPhone, 5316a81e)', () => {
   // free ground: a corridor east of the dot with a vessel through it (a line under every spot there); the dot is boxed in on the other sides
   const blockers: Box[] = [{ x0: 0, y0: 56, x1: 440, y1: 700 }, { x0: 440, y0: 56, x1: 1000, y1: 270 }, { x0: 440, y0: 330, x1: 1000, y1: 700 }];
   const lines: [number, number, number, number][] = [[440, 300, 1000, 300]];
@@ -142,7 +142,7 @@ test('the diagnostic (?capwhy) names who stood in the way of a label\'s near spo
   assert.deepEqual(r.placed.map((p) => p.id).sort(), solve({ items: [a, b], view: VIEW, blockers: [] }).placed.map((p) => p.id).sort(), 'the answer is the same with or without it');
 });
 
-test('a station\'s name never takes the last resort of a spot over a vessel; the reader\'s own choices keep it (2D, 4 Nov: no labels covering the portal vein)', () => {
+test('a station\'s name never takes the last resort of a spot over a vessel; the reader\'s own choices keep it (original, 4 Nov: no labels covering the portal vein)', () => {
   // a corridor 140 wide that the label (138) fits only by touching the cards' edges (the last resort), with a vessel under every spot
   const blockers: Box[] = [{ x0: 0, y0: 56, x1: 430, y1: 700 }, { x0: 570, y0: 56, x1: 1000, y1: 700 }];
   const lines: [number, number, number, number][] = Array.from({ length: 40 }, (_, i) => [430, 70 + i * 14, 570, 70 + i * 14]);
@@ -153,7 +153,7 @@ test('a station\'s name never takes the last resort of a spot over a vessel; the
   assert.equal(solve({ items: [mk({ offVessels: true })], view: VIEW, blockers, lines: [] }).placed.length, 1, 'with no vessel under it, it stands');
 });
 
-// (5 Dec 2026, root-cause audit: the hepatic artery was exempt by name, a rule copied from the 2D app. It is shown wherever it is drawn, so the exemption only hid its
+// (5 Dec 2026, root-cause audit: the hepatic artery was exempt by name, a rule copied from the original. It is shown wherever it is drawn, so the exemption only hid its
 //  name on a line from labels-everywhere's count of asked names on a vessel (5 Mac figures of Two inflows). No station is exempt by name: one rule for every name.)
 test('the controller marks every station name offVessels but the picked vessel and what a slide names or shows; no station is exempt by its id', () => {
   const src = readFileSync(new URL('../src/scene/labels/controller.ts', import.meta.url), 'utf8');

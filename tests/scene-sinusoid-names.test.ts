@@ -1,4 +1,4 @@
-// The sinusoid's names (2D: sinusoid-view.js layoutEnds / layoutTags / layoutTall, fen-place.js, label-explain.js hitLabel): where each stands on a wide and a tall screen, level, inside the
+// The sinusoid's names (original: sinusoid-view.js layoutEnds / layoutTags / layoutTall, fen-place.js, label-explain.js hitLabel): where each stands on a wide and a tall screen, level, inside the
 // screen and clear of each other, tied to what it names; a tap on a name takes its card. Pure numbers: no DOM, no GPU.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -32,7 +32,7 @@ const by = (ns: NamePlacement[], key: NameKey) => ns.find((n) => n.key === key)!
 const box = (n: NamePlacement) => ({ x0: n.cx - n.w / 2, x1: n.cx + n.w / 2, y0: n.cy - n.hh / 2, y1: n.cy + n.hh / 2 });
 const overlap = (a: NamePlacement, b: NamePlacement) => { const p = box(a), q = box(b); return p.x0 < q.x1 && q.x0 < p.x1 && p.y0 < q.y1 && q.y0 < p.y1; };
 
-test('wide: the 2D names across the screen, level, on screen, each key once, none on another', () => {
+test('wide: the original names across the screen, level, on screen, each key once, none on another', () => {
   for (const [W, H] of [[1440, 900], [1024, 768], [844, 390]] as const) {
     const L = layout(W, H);
     const keys = L.names.map((n) => n.key).sort();
@@ -44,10 +44,10 @@ test('wide: the 2D names across the screen, level, on screen, each key once, non
   }
 });
 
-test('wide: the fenestrae pill is clear of the stellate cell\'s name (2D keeps 2 x 16 px at least) and has a callout down to the lining', () => {
+test('wide: the fenestrae pill is clear of the stellate cell\'s name (the original keeps 2 x 16 px at least) and has a callout down to the lining', () => {
   const L = layout(1440, 900), fen = by(L.names, 'fen'), hsc = by(L.names, 'hsc');
   assert.ok(Math.abs(fen.cx - hsc.cx) - fen.w / 2 - hsc.w / 2 >= 32 - 1e-6, `gap ${Math.abs(fen.cx - hsc.cx) - fen.w / 2 - hsc.w / 2}`);
-  assert.ok(fen.cy < L.C[1] && hsc.cy < L.C[1], 'the upper plate (2D: y < 0 is up on a wide screen)');
+  assert.ok(fen.cy < L.C[1] && hsc.cy < L.C[1], 'the upper plate (original: y < 0 is up on a wide screen)');
   assert.ok(by(L.names, 'lymph').cy > L.C[1] && by(L.names, 'hep').cy > L.C[1], 'the lymph and the hepatocyte in the lower plate');
   assert.ok(fen.leader, 'a pill above its pore has a leader');
   assert.ok(Math.abs(fen.leader!.x2 - fen.leader!.x1) < 40, 'the leader drops nearly straight');
@@ -62,7 +62,7 @@ test('wide: the activated stellate cell is named so, and a narrower room still p
   assert.equal(narrow.names.length, 11);
 });
 
-test('tall: top to bottom, every name level, the stellate cell\'s side on the right and the Kupffer cell\'s on the left (2D layoutTall)', () => {
+test('tall: top to bottom, every name level, the stellate cell\'s side on the right and the Kupffer cell\'s on the left (original layoutTall)', () => {
   for (const [W, H] of [[390, 844], [430, 932], [820, 1180]] as const) {
     const L = layout(W, H), n = (k: NameKey) => by(L.names, k);
     assert.deepEqual(L.names.map((x) => x.key).sort(), ['alb', 'disse', 'fen', 'hep', 'hsc', 'in', 'kup', 'lymph', 'out', 'sin'], `${W}x${H}: no canaliculus unless a slide points at it`);

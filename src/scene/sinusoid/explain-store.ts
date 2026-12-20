@@ -1,5 +1,5 @@
-// A tap on one of the sinusoid's names (2D: label-explain.js through sinusoid-view.js explainHit and lobule-zoom.js explainAt): in a talk, the name under the finger takes one more line saying what
-// the part is and its slide term lights (`sinusoid:<target>`); a second tap on it, or a talk that ends, puts it away. Outside a talk the names do nothing, as in 2D. The layer writes the names it
+// A tap on one of the sinusoid's names (label-explain.js through sinusoid-view.js explainHit and lobule-zoom.js explainAt): in a talk, the name under the finger takes one more line saying what
+// the part is and its slide term lights (`sinusoid:<target>`); a second tap on it, or a talk that ends, puts it away. Outside a talk the names do nothing, as before. The layer writes the names it
 // drew (for the hit) and reads the explained one; the stage's tap gesture calls `sinusoidTap`.
 import { create } from 'zustand';
 import { type NameKey, type NamePlacement, explainHit } from './names.ts';

@@ -22,7 +22,7 @@ export function TimelineSheet() {
   const { shown } = usePresence(open, leaveMs('panel', useSurfaceMode()));
   // (each opening starts with no cursor, before the first paint)
   useLayoutEffect(() => { if (open) useBig.getState().set({ cursor: null }); }, [open]);
-  // (a phone's chart follows a pull down and closes past a short one, as 2D's sheets do)
+  // (a phone's chart follows a pull down and closes past a short one, as the original sheets do)
   useSheetSwipe(ref, () => useShell.getState().close(), sheetMode);
   return (
     <Panel ref={ref} id="timeline" open={open} className="sh-sheet" data-kind="timeline" data-place="top" aria-label={BT.title}>

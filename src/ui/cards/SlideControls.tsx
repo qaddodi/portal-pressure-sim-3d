@@ -1,4 +1,4 @@
-// The live controls of a teaching card, as the 2D presenter's DOM and classes draw them (pz-ab / pz-abb buttons, pz-wi slider, the scale pill): compare buttons that switch the live
+// The live controls of a teaching card, as the presenter's DOM and classes draw them (pz-ab / pz-abb buttons, pz-wi slider, the scale pill): compare buttons that switch the live
 // model (treatments, a patient, another slide's state, the vessel lens), the beta-blocker response, a what-if slider, and the Anatomy / Lobule / Sinusoid pill.
 import { normalOf } from '../controls/normal-band.ts';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
@@ -15,7 +15,7 @@ import { midSentence } from './what-if-name.ts';
 import { capturePointer } from '../surface/gesture.ts';
 import { Control } from '../surface/Button.tsx';
 
-/** 2D shows no scale pill (Anatomy, Lobule, Sinusoid) in a talk; kept off here the same. */
+/** original shows no scale pill (Anatomy, Lobule, Sinusoid) in a talk; kept off here the same. */
 export const SCALE_PILL = false;
 const SCALE_LABEL = { anatomy: 'Anatomy', lobule: 'Lobule', sinusoid: 'Sinusoid' } as const;
 
@@ -25,7 +25,7 @@ export function SlideControls({ slide, deck }: { slide: Slide; deck: Deck }) {
   if (!c || i < 0) return null;
   return (
     <>
-      {/* 2D draws no scale pill on any slide (presenter-scales.js `scalesOf = () => []`; Mohammad, 12 Nov: "Remove the pill anyways"): a slide that wants the lobule or the sinusoid dives into it with its own camera */}
+      {/* No scale pill on any slide (presenter-scales.js scalesOf; Mohammad, 12 Nov: "Remove the pill anyways"): a slide that wants the lobule or the sinusoid dives into it with its own camera */}
       {SCALE_PILL && c.scales && <ScalePill slide={slide} deck={deck} i={i} />}
       {c.compare && <Compare slide={slide} deck={deck} i={i} />}
       {c.whatIf && <WhatIf slide={slide} deck={deck} i={i} />}
@@ -34,7 +34,7 @@ export function SlideControls({ slide, deck }: { slide: Slide; deck: Deck }) {
   );
 }
 
-/** 2D's one row (ab-short.ts) for ANY row of choices on a teaching card: measured with the full names, then the compact names where it would wrap, then closed up and scaled, then two
+/** the original's one row (ab-short.ts) for ANY row of choices on a teaching card: measured with the full names, then the compact names where it would wrap, then closed up and scaled, then two
  * balanced rows; again whenever
  *  the card's width changes or the fonts arrive. One hook for every row (the compare chips and the scale pill alike), so a row of choices cannot stand unfitted: Mohammad, 25 Nov, "in
   * teaching slides make sure
@@ -104,7 +104,7 @@ function WhatIf({ slide, deck, i }: { slide: Slide; deck: Deck; i: number }) {
   );
 }
 
-/** A button that works only while it is held (2D strainEl): pressed, the engine's Valsalva starts; let go (a lost pointer, a blur, a hidden page, the slide leaving too), the model recovers. */
+/** A button that works only while it is held (original strainEl): pressed, the engine's Valsalva starts; let go (a lost pointer, a blur, a hidden page, the slide leaving too), the model recovers. */
 function Strain({ label, slideKey }: { label: string; slideKey: string }) {
   const [down, setDown] = useState(false);
   const release = () => { setDown(false); strainHold(false); };
@@ -139,7 +139,7 @@ export function ScalePill({ slide, deck, i }: { slide: Slide; deck: Deck; i: num
   );
 }
 
-/** The time-lapse's counter under the words: a bar and "Day 12 of 60" (or "from → to"), as the 2D presenter draws it; a lapse that does not play on the figure reads as done. */
+/** The time-lapse's counter under the words: a bar and "Day 12 of 60" (or "from → to"), as the presenter draws it; a lapse that does not play on the figure reads as done. */
 /** Every time-lapse slide says, on its card, that the days are the model's and run fast (Mohammad's ruling Q10, 3 Dec: "time-lapse slides say 'model, accelerated'"; the human range is in
  *  the notes). One line under the counter, from this one place, in every deck: plain card words in the caption role, no chip or badge. */
 export const LAPSE_MODEL = 'Model, accelerated';

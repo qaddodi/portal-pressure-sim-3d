@@ -1,5 +1,5 @@
-// Eyes, 20 Nov (phone): the Layers sheet had the view pill drawn over its Labels row. Root cause: 2D takes the pill away while a sheet is up with `.menu-sheet-open` on .app (its lifted rule, app-10-thumb-dock.css),
-// and the 3D shell's sheets are not 2D's `.sheet-layer > .menu`, so nothing set it. Shell now marks .app for every phone sheet that rises over the dock. Since the one menu shell (stage 4 of the menu
+// Eyes, 20 Nov (phone): the Layers sheet had the pill over its Labels row. Root cause: the lifted rule (app-10-thumb-dock.css) hides the pill while a sheet is up with `.menu-sheet-open` on .app,
+// and the 3D shell's sheets are not the lifted `.sheet-layer > .menu`, so none set it. Shell now marks .app for every phone sheet over the dock. Since the one menu shell (stage 4 of the menu
 // unification), every menu is a sheet on the dock where surfaces are sheets (the lens, Blood and From readings menus too, which floated under the top bar before), so every menu is in the set.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

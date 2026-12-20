@@ -1,4 +1,4 @@
-// How a slide's braces print, as the 2D card prints them (callout-math.js valueText, presenter-words.js rich): one place for every deck and for the line on the card.
+// How a slide's braces print, as the card prints them (callout-math.js valueText, presenter-words.js rich): one place for every deck and for the line on the card.
 //   {hvpg}  a reading as its tile prints it, with its unit      {hvpg:0}  the same whole      {ppg@clot}  the reading at another slide of the deck
 //   {map:mean}  the mean arterial pressure alone ("76 mmHg"), where the words say MAP; {map} is the blood pressure with its mean in brackets
 //   {>=10 mmHg}  a cut-off, its sign kept                         {2 to 3 mg/24 h}  a typed number (a rule, not the patient)      {#2}  a figure's step marker
@@ -13,7 +13,7 @@ export { meanOf };
 export type Fp = Readonly<Record<string, number | boolean | null | undefined | number[]>>;
 export { VALUE_PENDING };
 
-/** A reading as 2D prints it in words (callout-math.js valueText): to its tile's decimals, with its unit; a whole number when asked; "…" while unknown. */
+/** A reading as the original prints it in words (callout-math.js valueText): to its tile's decimals, with its unit; a whole number when asked; "…" while unknown. */
 const bp = (sbp: number, dbp: number, map: number) => {
   const r = (v: number) => String(Math.round(v));
   if (!Number.isFinite(map)) return NOT_SHOWN;
@@ -116,7 +116,7 @@ export type Token =
 /** A cut-off keeps its sign: "≥10 mmHg" (table-marks.js cutText). */
 export const cutText = (c: string) => c.replace(/^>=\s*/, '≥').replace(/^<=\s*/, '≤').replace(/^([<>≥≤])\s+/, '$1');
 
-/** What the inside of one pair of braces is, in the 2D order: a step marker, a reading, a reading whole, a reading at another slide, a cut-off, a typed number. */
+/** What the inside of one pair of braces is, in the original order: a step marker, a reading, a reading whole, a reading at another slide, a cut-off, a typed number. */
 export function parseToken(body: string): Token {
   let m: RegExpExecArray | null;
   if ((m = /^#(\d+)$/.exec(body))) return { kind: 'step', n: Number(m[1]) };
@@ -135,7 +135,7 @@ export function tokensOf(text: string): { raw: string; token: Token }[] {
   return [...text.matchAll(/\{([^}]+)\}/g)].map((m) => ({ raw: m[0], token: parseToken(m[1]!) }));
 }
 
-/** A text with its braces filled in as the 2D card prints them: plain text, for the accessible name, the handout and the number test. `fpAt(id)` gives another slide's fingerprint. */
+/** A text with its braces filled in as the card prints them: plain text, for the accessible name, the handout and the number test. `fpAt(id)` gives another slide's fingerprint. */
 /** On paper a reading the words call approximate ("about", "around", "roughly", "nearly", "~") prints whole: "about 11.0 mmHg" claimed a precision the word denies (Sites 6, 14 Dec). */
 export const APPROXIMATE = /(?:\babout|\baround|\broughly|\bnearly|~)\s*$/i;
 /** The two readings a page sets side by side to say they agree but are not the same number: the wedged and the sinusoidal pressure. Where one text or one figure prints both, paper keeps

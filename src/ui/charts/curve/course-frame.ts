@@ -1,5 +1,5 @@
-// The course (one reading over the days after an event, with what is done after it) as a frame (2D: tool-course.js createCourse build(); looks: chart-looks/time.js 'co.z', 'cv.*', 'time.*').
-// The layout and the word placing are the 2D functions (course-pure.generated.js: compose); here their numbers become shapes.
+// The course (one reading over the days after an event, with what is done after it) as a frame (original: tool-course.js createCourse build(); looks: chart-looks/time.js 'co.z', 'cv.*', 'time.*').
+// The layout and the word placing are the original functions (course-pure.generated.js: compose); here their numbers become shapes.
 import type { ChartCtx } from '../Chart.tsx';
 import { look, type Look } from '../looks.ts';
 import { fitHeight, paperAsk, fitRoom, type Frame, type Shape, type TextShape } from '../scene.ts';
@@ -12,7 +12,7 @@ import { count } from '../../text/count.ts';
 import { paperCourse } from './paper-course.ts';
 
 type Any = any;
-/** The 2D tool object of a course: `{ kind: 'course', reading, from, event, wait, after, then, words }`. */
+/** The original tool object of a course: `{ kind: 'course', reading, from, event, wait, after, then, words }`. */
 export type CourseTool = Record<string, Any>;
 export interface CourseSpec { tool: CourseTool; /** the series from courseSeries(), or null while the days are being worked out (the zones, numbers and axes show; the lines come later) */ ser: Any | null; height?: number; /** the room the data card leaves the chart, px (--pz-room): never taller than it */ room?: number }
 

@@ -1,4 +1,4 @@
-// COPIED from the 2D app (qaddodi/portal-pressure-simulator src/ui/scenario-names.js), types added; re-copy rather than edit.
+// COPIED from the original (qaddodi/portal-pressure-simulator src/ui/scenario-names.js), types added; re-copy rather than edit.
 // The scenario pill's short forms (main.js): a phone shows a short form of a long name, wrapped to two lines if needed ("Decomp. cirrhosis", not "Decomp…"); the narrowest room
 // (a phone held sideways, 84 px) takes the compact form. Pure, so tests/scenario-names.test.js can check every preset's name fits two lines.
 export const LINE_CHARS = 15;   // (characters a line of the pill holds on a phone; two lines at most)

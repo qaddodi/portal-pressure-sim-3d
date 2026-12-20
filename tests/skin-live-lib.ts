@@ -1,5 +1,5 @@
 // The skin's outline at the LIVE swells (tests/skin-gate-lib.ts draws it at rest: every arm at its built width, every arm kept). The node-side twin of skin/shaders.ts for one patient's numbers: each arm's swell from the engine's
-// diameter by the 2D figure's rule (glsl-shared.ts swellOf), the growing arms that are not there left out (keepOf), the vertex stage's blended swell, the fragment stage's ink band and seam pad, and the depth hold-out. Nothing is drawn by a GPU.
+// diameter by the figure's rule (glsl-shared.ts swellOf), absent growing arms left out (keepOf), the vertex swell, the fragment ink band and seam pad, and the depth hold-out. No GPU.
 // A skin pixel is HOLE when the shader drops it (past the band) or INK when it keeps it as line only, at a place the live union (kept arms, no depth rule) says is lumen: what the figure shows black where it should be vessel.
 import { Group, Matrix4, PerspectiveCamera, Vector3, Vector4 } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
@@ -18,7 +18,7 @@ const smooth = (a: number, b: number, x: number): number => { const t = Math.min
 const smin = (a: number, b: number, k: number): number => { const h = Math.min(1, Math.max(0, 0.5 + 0.5 * (b - a) / Math.max(k, 1e-4))); return b + (a - b) * h - k * h * (1 - h); };
 const inkCss = (rCss: number): number => Math.min(CEL_STYLE.LINE_MAX, Math.max(CEL_STYLE.LINE_MIN, CEL_STYLE.LINE_R * rCss)) * inkTaper(rCss);
 
-/** An arm's live width against the one its tube was built at (glsl-shared.ts swellOf): the engine's diameter `d` by the 2D figure's rule. */
+/** An arm's live width against the one its tube was built at (glsl-shared.ts swellOf): the engine's diameter `d` by the figure's rule. */
 export function swellOf(d: number, baseD: number, kind: number): number {
   if (kind > 1.5) return 1;
   const w = (x: number): number => 1.3 * Math.max(2.6, 2 * Math.pow(Math.max(x, 0.1), 0.72));

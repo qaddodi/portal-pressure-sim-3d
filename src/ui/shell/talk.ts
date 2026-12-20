@@ -31,7 +31,7 @@ holdAwakeWhileTalk();   // (the screen stays awake while a talk is on, on this p
 let saved: Saved | null = null;
 /** The charts' chunk was asked for and has answered once (it is never asked for again: where it cannot be fetched the talk still opens, and a card asks again when it mounts). */
 let chartsTried = false;
-/** A start overtaken by a newer start, or by leaving (2D startGen): the older one installs nothing. Taken when a start has its talk in hand (`startTalk`), not when the cover begins:
+/** A start overtaken by a newer start, or by leaving (the original startGen): the older one installs nothing. Taken when a start has its talk in hand (`startTalk`), not when the cover begins:
  *  a first request still waiting on the talk's chunks must lose to a second one asked after it, whichever chunk answers last
  *  (11 Dec review: the older request resumed after the newer had begun, and its start took over). */
 let startGen = 0;
@@ -39,7 +39,7 @@ let stopping = false;
 const wait = (ms: number) => new Promise<void>((r) => clock.after(r, ms));
 /** A wait on the network (the fonts' files), in REAL time: the audit's speed mode must not shorten it (rule `race-page-time`). */
 const waitReal = (ms: number) => new Promise<void>((r) => clock.afterReal(r, ms));
-/** The slides' fonts, every subset they draw from, loaded under the start's cover (2D fontsIn): a subset is otherwise fetched on its first use and its words show in a stand-in first, then swap and change size. */
+/** The slides' fonts, every subset they draw from, loaded under the start's cover (fontsIn): a subset is otherwise fetched on first use and its words show in a stand-in, then swap and change size. */
 const fontsIn = (deck: Deck): Promise<unknown> => {
   if (typeof document === 'undefined' || !document.fonts?.load) return Promise.resolve();
   const faces: Promise<unknown>[] = ['400 16px Inter', '600 16px Inter', displayLoad(600, '32px')].map((f) => document.fonts.load(f, 'Aāαἀ').catch(() => undefined));
@@ -55,7 +55,7 @@ export function talkMissing(): void {
   useShell.getState().setMenu({ sheet: 'menu', menuTab: 'present' });
   useShell.getState().say(W.notFound);
 }
-/** Opens a talk at a slide (the 2D slide number minus one: 0 is the outline), or at the slide `slideId` names where the talk still has it (a link or a restored session: 4 Dec review E-13).
+/** Opens a talk at a slide (the slide number minus one: 0 is the outline), or at the slide `slideId` names where the talk still has it (a link or a restored session: 4 Dec review E-13).
  *  Returns false when there is no such talk, and then the menu opens at Present and says so. A built-in talk whose data is read
  *  when it opens (its own small chunk) opens as soon as it is in: `openById` is the one path, for the menu, the search, a link on a cold load and the debug page. */
 export function startTalk(deckId: string, at = 0, slideId: string | null = null): boolean {
@@ -83,7 +83,7 @@ function show(deck: Deck, at: number, slideId: string | null, mine: number): voi
   if (!toolCardReady() && !chartsTried) { void loadToolCard().then(() => { chartsTried = true; show(deck, at, slideId, mine); }); return; }
   void begin(deck, at, slideId, mine);
 }
-/** The start is one composed reveal (2D presenter-start.js start): a calm "Preparing the slides" cover fades over the screen, the projector layout, the first patient and the first slide are set
+/** The start is one composed reveal (presenter-start.js start): a calm "Preparing the slides" cover fades over the screen, the projector layout, the first patient and the first slide are set
  *  up under it, and it fades away once the first slide has landed (the camera still, its cards in). */
 async function begin(deck: Deck, at: number, slideId: string | null, mine: number): Promise<void> {
   if (mine !== startGen) return;
@@ -116,7 +116,7 @@ export function leaveTalk(): void {
   if (s) void restoreSaved(s);
 }
 
-/** Leaving the talk, every way (Esc, ✕, Finish, a swipe past the last slide), as 2D's stop() and putHealthy: the cards and the presenter's bar fade out (D_SMALL, on the rail), then the talk is taken down
+/** Leaving the talk, every way (Esc, ✕, Finish, a swipe past the last), as stop() and putHealthy do: the cards and the presenter's bar fade out (D_SMALL, on the rail), then the talk is taken down
  *  and the figure dims to 22 % while the patient the person came with is put back and the view is fitted, then the dim lifts. Nothing snaps: the one path, so Esc and ✕ end a talk the way Finish does. */
 export function stopTalk(): void {
   if (stopping || !talkOn()) return;
@@ -129,7 +129,7 @@ export function stopTalk(): void {
         const plate = plateOf(c);
         rail.leave(plate ? [c, plate] : [c], { dir: 1, par: 1, reduce });
       }
-      // the presenter's bar and what else floats over the talk fade with them (2D fades the cards and their glass, then chrome comes back in)
+      // the presenter's bar and what else floats over the talk fade with them (the original fades the cards and their glass, then chrome comes back in)
       // (the bar holds glass, so it never fades whole, or its frost goes flat: its face and parts fade by the attribute, deck-ui.css; the veil holds none)
       for (const b of document.querySelectorAll<HTMLElement>('.dk-bar')) b.setAttribute('data-leaving', '');
       const veils: (Animation | undefined)[] = [];

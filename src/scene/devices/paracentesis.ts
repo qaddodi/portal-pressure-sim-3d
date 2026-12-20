@@ -10,10 +10,10 @@ import { bulgeStep, polyOf } from '../disease/ascites-pool.ts';
 
 const U = UNITS_PER_SCENE;
 const SHAFT_N = 8, HUB_N = 5, LINE_N = 14, STREAM_N = 16, RIPPLE_N = 33;
-/** 2D units: the needle's radius, the hub's, the drain line's; the length of the shaft and of the hub; how far outside the wall the tip waits and how far inside the ascites it ends; the line's reach. */
+/** Figure units: the needle's radius, the hub's, the drain line's; the length of the shaft and of the hub; how far outside the wall the tip waits and how far inside it ends; the line's reach. */
 export const NEEDLE = { r: 1.1, hubR: 3.4, lineR: 1.5, shaft: 120, hub: 20, outside: 50, inside: 80, line: 90 } as const;
 /** The fluid that drains (approved 24 Nov 2026, Ascites 13, mock B "thin tapered stream with a soft ripple": docs/approved/ascites-stream.md): an amber core inside the drain line, a thin stream falling from its tip that thins as it falls,
- *  and a flat ripple where it lands. 2D units: the core's radius; the stream's radius at the tip and at its foot, and its length; the ripple's half width and half height, and its line's radius. */
+ *  and a flat ripple where it lands. Figure units: the core's radius; the stream's radius at the tip and at its foot, and its length; the ripple's half width and height, and its line's radius. */
 export const FLUID = { coreR: 0.85, streamTop: 2.4, streamFoot: 1.1, length: 100, ripple: [15, 2.7] as const, rippleR: 0.5 } as const;
 /** Down the lower belly on the figure's right flank (where the wall is crossed), pointing in and a little up. */
 const ENTRY_Y = 0.5, DIR: [number, number] = (() => { const l = Math.hypot(-1, -0.28); return [-1 / l, -0.28 / l]; })();

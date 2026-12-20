@@ -14,7 +14,7 @@ export function appCssTags(files) {
   return links.length ? [...links, `<script>${APP_CSS_SCRIPT}</script>`] : [];
 }
 
-/** The base sheets (src/ui/styles/index.css, begun as the 2D app's): every other sheet of the app is written to win a tie against them, so they must load first. */
+/** The base sheets (src/ui/styles/index.css, begun as the original app's): every other sheet of the app is written to win a tie against them, so they must load first. */
 export const BASE_SHEET = /\/src\/ui\/styles\/index\.css(\?|$)/;
 
 /**

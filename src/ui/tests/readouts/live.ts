@@ -1,4 +1,4 @@
-// What the Readouts tiles SHOW between the model's frames, as 2D's readouts-pane.js update() works it out (the rules, ported line for line; the DOM writes become an `Out` per tile that the pane draws):
+// What the Readouts tiles SHOW between the model's frames, as readouts-pane.js update() works it out (the rules, ported line for line; the DOM writes become an `Out` per tile that the pane draws):
 //   - a running mean (about 1.2 s) keeps a number steady through the beat; a real step or a paused model shows at once;
 //   - the page's one shown state (display-state.js createShownState, copied) glides the number and the bar after each model frame, so they move with the figure instead of stepping ten times a second;
 //   - a number that is not carried by the glide (a paused edit, a treatment) rolls to its new value, each changed digit in its own column (countTo, odo.ts);

@@ -1,13 +1,13 @@
-// The 2D line masks (stage-geo.js FADE_IN, SIN_FADE): the liver beds fade along their course, the hepatic and renal veins into the cava, C9 behind the liver.
+// The original line masks (stage-geo.js FADE_IN, SIN_FADE): the liver beds fade along their course, the hepatic and renal veins into the cava, C9 behind the liver.
 import { VESSEL_FS, VESSEL_VS } from '../src/scene/vessels/shaders.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CAVA_RECEDE, fadeOf } from '../src/scene/vessels/fades.ts';
-import { NODE_POS_2D } from '../src/scene/vessels/paths.ts';
+import { NODE_POS_PLANE } from '../src/scene/vessels/paths.ts';
 import { x3, y3 } from '../src/scene/figure-frame.ts';
 import { CelScene } from '../src/scene/scene.ts';
-import { EDGE_PATH_2D } from '../src/scene/anatomy/source.ts';
+import { EDGE_PATH_PLANE } from '../src/scene/anatomy/source.ts';
 import { PLACED_EDGE_3D } from '../src/scene/anatomy/placed-network.ts';
 import { sceneSource } from './helpers/scene-source.ts';
 
@@ -15,13 +15,13 @@ test('a liver bed fades along the line from its portal node to its venous node: 
   for (const [id, a, b] of [['SIN_RR', 'SIN_R', 'CV_R'], ['SIN_LL', 'SIN_L', 'CV_L']] as const) {
     const f = fadeOf(id, false)!;
     assert.equal(f.mode, 4, id);
-    const line2 = [x3(NODE_POS_2D[a]![0]), y3(NODE_POS_2D[a]![1]), x3(NODE_POS_2D[b]![0]), y3(NODE_POS_2D[b]![1])];
+    const line2 = [x3(NODE_POS_PLANE[a]![0]), y3(NODE_POS_PLANE[a]![1]), x3(NODE_POS_PLANE[b]![0]), y3(NODE_POS_PLANE[b]![1])];
     {
-      // (restated for the placed anatomy, the only one now: the 2D line moves with the vessel, rigidly, by how far the course's end nearest it moved from the 2D course to the placed one,
+      // (restated for the placed anatomy, the only one now: the original line moves with the vessel, rigidly, by how far the course's end nearest it moved from the original course to the placed one,
       // so the bed still fades where it did along itself; fades.ts placedFade)
       const dx = f.line![0] - line2[0]!, dy = f.line![1] - line2[1]!;
       assert.ok(Math.abs(f.line![2] - line2[2]! - dx) < 1e-12 && Math.abs(f.line![3] - line2[3]! - dy) < 1e-12, `${id}: the line moved rigidly`);
-      const was = EDGE_PATH_2D[id]!, now = PLACED_EDGE_3D[id]!;
+      const was = EDGE_PATH_PLANE[id]!, now = PLACED_EDGE_3D[id]!;
       const moved = [[was[0]!, now[0]!], [was.at(-1)!, now.at(-1)!]].some(([w, n]) => Math.hypot(n![0]! - x3(w![0]!) - dx, n![1]! - y3(w![1]!) - dy) < 1e-9);
       assert.ok(moved, `${id}: by the shift of one of its course's ends`);
     }
@@ -32,7 +32,7 @@ test('a liver bed fades along the line from its portal node to its venous node: 
 
 test('the hepatic veins fade into the cava (solid at the offset, to FADE_IN\'s alpha at the end); C9 dips behind the liver and is solid again above the dome', () => {
   const rhv = fadeOf('RHV_IVC', false)!;
-  assert.equal(rhv.mode, 3); assert.equal(rhv.a0, 1); assert.equal(rhv.a1, 1, 'solid to the cava\'s wall (2D\'s end alpha 0.5 is dropped: a pale wedge, Mohammad 20 Nov)'); assert.equal(rhv.from, 0);
+  assert.equal(rhv.mode, 3); assert.equal(rhv.a0, 1); assert.equal(rhv.a1, 1, 'solid to the cava\'s wall (end alpha 0.5 is dropped: a pale wedge, Mohammad 20 Nov)'); assert.equal(rhv.from, 0);
   assert.equal(fadeOf('C5', false)!.from, 0.6);
   assert.equal(fadeOf('C5', false)!.a1, 0.3, 'the default end alpha of FADE_IN is 0.3');
   const c9 = fadeOf('C9', false)!;
@@ -40,7 +40,7 @@ test('the hepatic veins fade into the cava (solid at the offset, to FADE_IN\'s a
   assert.ok(c9.from >= 0.85 && c9.from < 1, 'a short ramp');
 });
 
-test('the vessel shader carries both line modes with the 2D alpha (tube-geo.js tubeAlpha)', () => {
+test('the vessel shader carries both line modes with the original alpha (tube-geo.js tubeAlpha)', () => {
   const src = VESSEL_VS + VESSEL_FS;   // (the assembled program: the fade rule lives in the shared chunk glsl-shared.ts FADE_ALPHA_GLSL, which the vessel and net shaders both splice in)
   assert.match(src, /fadeMode > 3\.5/);
   assert.match(src, /smoothstep\(0\.0, max\(fadeA\.x, 1e-4\), fv\)/);
@@ -59,7 +59,7 @@ test('every faded vessel is blended in its fade zone and a line fade is on its o
   s.dispose();
 });
 
-test('the azygos tributary (2D FEEDERS.AZY_SVC) fades out down the figure by FEEDER_FADE_Y, so it never ends in a hook; other feeders keep no fade', () => {
+test('the azygos tributary (the original FEEDERS.AZY_SVC) fades out down the figure by FEEDER_FADE_Y, so it never ends in a hook; other feeders keep no fade', () => {
   const f = fadeOf('AZY_SVC~F', false, 'AZY_SVC')!;
   assert.equal(f.mode, 2);
   assert.equal(f.from, y3(110)); assert.equal(f.to, y3(176));
@@ -68,7 +68,7 @@ test('the azygos tributary (2D FEEDERS.AZY_SVC) fades out down the figure by FEE
   assert.match(sceneSource(), /fadeOf\(def\.id, def\.tone === 'artery', def\.feeder\?\.host\)/);
 });
 
-// The rectal varices ended solid in mid-belly on the placed anatomy: their band (laid on the 2D course carried on to starts.ts END_ON) was moved by 2D's own last point, 82 units short of that run-on end,
+// The rectal varices ended solid in mid-belly on the placed anatomy: their band (laid on the course carried on to starts.ts END_ON) was moved by its last point, 82 units short of that run-on end,
 // so it sat below the placed course's end and never touched it (fades.ts placedFade now moves it by the carried-on end). Every fade down (or up) the figure to nothing starts on its vessel's course and
 // is complete before the course's far end, so no such end is ever a solid cut in mid-air.
 test('every fade down or up the figure to nothing lies on its placed course and is complete before the course\'s far end (the rectal varices included)', async () => {

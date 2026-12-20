@@ -1,4 +1,4 @@
-// Where a time-lapse slide's days end the camera (2D presenter.js lapseCam), with no scene in it: planned from the copied slide alone, so a node test reads it.
+// Where a time-lapse slide's days end the camera (original presenter.js lapseCam), with no scene in it: planned from the copied slide alone, so a node test reads it.
 import type { Shot } from '../../scene/camera/shots.ts';
 import { slideShot } from './plan.ts';
 import type { CopiedSlide } from './types.ts';
@@ -7,7 +7,7 @@ const same = (a: readonly number[], b: readonly number[]) => a.every((v, i) => v
 const sameShot = (a: Shot, b: Shot) => a.r === b.r && a.yaw === b.yaw && a.pitch === b.pitch && same(a.target, b.target) && same(a.half, b.half);
 
 /**
- * Where a slide's days end the camera, or null (2D lapseCam, and pushTo's own conditions): the slide names `lapse.cam`, is not a visual or a catheter slide (those drive their own
+ * Where a slide's days end the camera, or null (original lapseCam, and pushTo's own conditions): the slide names `lapse.cam`, is not a visual or a catheter slide (those drive their own
  * camera), is on the anatomy (not the Circuit, not the lobule or sinusoid: a push is a move on the plate), and the framing is not the one it already has.
  */
 export function pushShotOf(s: CopiedSlide): Shot | null {

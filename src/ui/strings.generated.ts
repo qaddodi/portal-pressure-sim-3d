@@ -1,5 +1,5 @@
 // The interface words. Edit this file directly.
-// The 2D app's interface words. Every control, row and hint in the shell renders from here, so the 3D app says what the 2D app says.
+// The original interface words. Every control, row and hint in the shell renders from here, so the 3D app says what the original says.
 
 export const UI = {
  "topbar": [

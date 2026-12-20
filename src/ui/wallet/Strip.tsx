@@ -10,9 +10,9 @@ import { layoutOf } from '../layout/card-rules.ts';
 
 import { clock } from '../../clock/frame.ts';
 import { Control } from '../surface/Button.tsx';
-interface Props { entry: Entry; rect: Rect; behind: Slot; hvpg: string | null; slideTitle: string; /** the reader's dock: the data card's 34 px edge (2D), a grab bar and no name */ dock?: boolean; onSwap(): void; onGone(key: string): void }
+interface Props { entry: Entry; rect: Rect; behind: Slot; hvpg: string | null; slideTitle: string; /** reader's dock: 34 px, no name */ dock?: boolean; onSwap(): void; onGone(key: string): void }
 
-/** The card that is not showing, as a 48 px strip at the foot, drawn by the 2D wallet rules (`.pz-shuf`: the grab bar is its ::before, the name its ::after from `data-strip`): tap it, or swipe up or down, to bring that card forward. */
+/** The hidden card, as a 48 px strip at the foot, drawn by the wallet rules (`.pz-shuf`: grab bar ::before, name ::after from `data-strip`): tap or swipe it to bring that card forward. */
 export function Strip({ entry, rect, behind, hvpg, slideTitle, dock, onSwap, onGone }: Props) {
   const out = entry.phase === 'out';
   const vp = useUi((st) => st.vp);

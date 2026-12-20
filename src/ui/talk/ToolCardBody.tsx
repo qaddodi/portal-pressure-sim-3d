@@ -1,5 +1,5 @@
-// The chart of a slide's data card: the 2D slide's `tool: { kind, … }` (criteria, path, profile, curve, course, fluid, stent, lumen, flows, plane, trial, forest, saag, trace, shift,
-// evgraph, stiffness) or its `visual` (plane, ladders, allpatients) mounted as the chart Card that draws it, from the slide's own state in the talk (the 2D `ctx`: its fingerprint,
+// The chart of a slide's data card: the original slide's `tool: { kind, … }` (criteria, path, profile, curve, course, fluid, stent, lumen, flows, plane, trial, forest, saag, trace, shift,
+// evgraph, stiffness) or its `visual` (plane, ladders, allpatients) mounted as the chart Card that draws it, from the slide's own state in the talk (the original `ctx`: its fingerprint,
 // parameters, the healthy patient, the slides before it). The card is the one the chart batch built (src/ui/charts/*/…Card.tsx): this file only gives it its inputs.
 // An instrument that reads the live model (the Tests devices: Doppler, HVPG monitor, FibroScan, abdomen, readouts) is mounted in the Tests pane's own components.
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -148,7 +148,7 @@ export function ToolCard({ deck, slide }: { deck: Deck; slide: Slide }): ReactNo
 function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): ReactNode {
   const env = useEnv(deck, i);
   const vpw = useUi((x) => x.vp.w), vph = useUi((x) => x.vp.h);
-  const room = useToolRoomValue() || undefined;   // (the room the data card leaves this picture, 2D --pz-room: the path card and the plane keep inside it)
+  const room = useToolRoomValue() || undefined;   // (the room the data card leaves this picture, --pz-room: the path card and the plane keep inside it)
   const { copied, cs, st, fp, params, healthy, results, fpOf } = env;
   const tool = (cs.tool ?? {}) as Rec, onDrug = onCarvedilol(params);
   const kind = slide.visual && (CHART_VISUALS as readonly string[]).includes(slide.visual) ? `visual:${slide.visual}` : String(tool.kind ?? '');
@@ -193,7 +193,7 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
     }
     case 'stent': return <StentCard vessel={tool.vessel as never} show={tool.show as never} lens={tool.lens as never} color={tool.color as never} colorSwitch={tool.colorSwitch !== false} pick={tool.pick as never} panels={tool.panels as never} to={tool.to as never} max={tool.max as number | undefined} gate={tool.gate as never} fp={fp as never} frame={frame as never} params={params ?? patient.params} />;
     case 'lumen': return <LumenCard params={((x) => (isParams(x) ? x : null))(params ?? patient.params)} vessel={(tool.vessel as string | undefined) ?? 'PV_TRUNK'} site={(tool.site as string | undefined) ?? null} name={(tool.name as string | undefined) ?? null} ghost={typeof tool.was === 'string' ? ghostThrombus(results?.[copied.slides.findIndex((x) => x.id === tool.was)]?.params, (tool.vessel as string | undefined) ?? 'PV_TRUNK') : null} />;
-    // (the slide's own fingerprint, as 2D's tool-flows reads it (fp.at.Q): never the live frame, whose flows pulse with every beat and made the bar jump between 57 % and 81 %)
+    // (the slide's own fingerprint, as the original's tool-flows reads it (fp.at.Q): never the live frame, whose flows pulse with every beat and made the bar jump between 57 % and 81 %)
     case 'flows': return <FlowsCard of={tool.of === 'inflow' ? 'inflow' : 'portal'} input={flowsInputOf(fp as never)} healthy={flowsInputOf(healthy as never)} />;
     // lint-ok unsafe-cast: the copied tool is untyped JSON, read as every case of this switch reads it (the line changed only to lay the slide's BMI on the case, H4)
     case 'plane': return <PlaneCard plane={tool.plane as never} ring={withPatient(fp, tool.patient) as never} stops={trailStops(tool.trail as never, fpOf as never) ?? undefined} />;
@@ -217,7 +217,7 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
     case 'forest': return <ForestCard ids={(tool.ids as string[] | undefined) ?? []} />;
     case 'stiffness': return <StiffCard lsm={(fp?.lsm as number | null | undefined) ?? null} plt={(fp?.plt as number | null | undefined) ?? null} ctx={stiffCtxOf(fp, null)} note />;
     case 'trace':
-      // beat by beat: the live record on EKG paper, the numbers the slide's own, the state before its event as two dotted lines (2D pressure-time.js on a slide)
+      // beat by beat: the live record on EKG paper, the numbers the slide's own, the state before its event as two dotted lines (pressure-time.js on a slide)
       if (tool.range === 'beats') return <BeatCard fp={fp as never} before={(refOf(cs as never, i, copied.slides as never, fpOf, stateOf) as never) ?? null} deltaLabel={typeof tool.deltaLabel === 'string' ? tool.deltaLabel : undefined} ekg={tool.ekg !== false} bp={tool.bp === true} recorded={onPaper ? notesOf(deck.id)?.beats[slide.id] ?? null : null} />;
       return (
         <TraceCard
@@ -246,7 +246,7 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
 
 /** A Tests-card instrument as a slide's data card: the pane of the Tests card, sized to the card's width. It reads the live model; the slide's vessel, gate and organ are set when it comes up
  *  (ui/talk/instruments.ts says what each kind reads of the slide's tool), and a compare button or slider that moves one option of it is laid over the slide's own (tool-options.ts). */
-/** The state the slide's change started from: its delta (true: the slide before's state; a slide's id: that one's), 2D presenter-question.js refOf. */
+/** The state the slide's change started from: its delta (true: the slide before's state; a slide's id: that one's), presenter-question.js refOf. */
 function refOf(cs: CopiedSlide, i: number, slides: CopiedSlide[], fpOf: (id: string) => Fp | null, stateOf: readonly number[]): Fp | null {
   const tool = (cs.tool ?? {}) as Rec;
   const d = tool.delta != null ? tool.delta : (cs as Rec).delta ?? (i > 0 && !(cs as Rec).preset && changes(cs) ? true : null);
@@ -268,7 +268,7 @@ function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: Instr
     if (kind !== 'doppler' || !whatIf || !movesReadings(whatIf) || !own?.base || !vessel) return null;
     return { key: slideKey, vessel, base: own.base, paths: whatIf.paths, stops: sliderStops(whatIf), start: valueAt(own.params, whatIf.paths[0]!) ?? whatIf.min };
   }, [kind, whatIf, own?.base, own?.params, plan, slideKey]);
-  // the slide's own options are set whenever it is shown, and a button's patch is gone with it (2D: "set to the slide's options again whenever the slide is shown")
+  // the slide's own options are set whenever it is shown, and a button's patch is gone with it (original: "set to the slide's options again whenever the slide is shown")
   // (a layout effect: the pane re-renders with the slide's own options before the first paint and before the card is measured again, never a frame of the store's defaults first: liver as spleen)
   // (the Tests card's own vessel, gate and organ are given back when the last instrument slide leaves, and a leaving card never clears the arriving card's options: slide-claim.ts)
   useLayoutEffect(() => claimSlideOptions(() => {
@@ -280,7 +280,7 @@ function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: Instr
   const figure = !!plan.doppler?.figure, fibro = !!plan.organ, scope = !!plan.scope, points = !!plan.doppler?.points;
   // (a card that is leaving unmounts after the one that came in has mounted: its cleanup must not take the new slide's device off the figure, slide-claim.ts)
   useEffect(() => holdSlideDevices({ doppler: figure, fibro, endoscope: scope, points }), [figure, fibro, scope, points]);
-  // the slide's own numbers for the pane (2D presenter-tools pin): the settled state its tiles and words show, not the beat-to-beat live value
+  // the slide's own numbers for the pane (original presenter-tools pin): the settled state its tiles and words show, not the beat-to-beat live value
   useLayoutEffect(() => { setSlidePin(fp); }, [fp]);
   useEffect(() => claimSlide('pin', () => setSlidePin(null)), []);
   const room = useToolRoomValue(), host = useRef<HTMLDivElement>(null);

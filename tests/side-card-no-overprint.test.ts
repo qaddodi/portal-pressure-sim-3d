@@ -22,10 +22,10 @@ test('the header wraps instead of overprinting: the stent readings keep their ow
   assert.match(css, /\.ac-card \.ac-nr > \.ac-state \{ margin-left: auto; \}/);
 });
 
-test('the actions are a wrapping row of equal columns that are never narrower than their icon and word, and outrank the 2D stent grid', () => {
+test('the actions are a wrapping row of equal columns that are never narrower than their icon and word, and outrank the original stent grid', () => {
   assert.match(css, /\.ac-card > \.ac-body > \.ac-as\.ac-acts \{ display: flex; flex-wrap: wrap;/);
   assert.match(css, /\.ac-acts > \.ac-btn \{ flex: 1 1 0; min-width: max-content;/);
-  // the 2D rule is (0,3,0) (`.ac-panel:has(> .tv) + .ac-as`); ours is (0,4,0)
+  // the original rule is (0,3,0) (`.ac-panel:has(> .tv) + .ac-as`); ours is (0,4,0)
   assert.ok(('.ac-card > .ac-body > .ac-as.ac-acts'.match(/\./g) ?? []).length > ('.ac-panel:has(> .tv) + .ac-as'.match(/\./g) ?? []).length);
 });
 

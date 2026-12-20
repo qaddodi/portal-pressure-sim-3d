@@ -166,7 +166,7 @@ test('a segmented control is made of the shared tokens, so it reads the same in 
   const walk = (dir: string, out: string[] = []): string[] => { for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) walk(p, out); else if (n.endsWith('.css')) out.push(p); } return out; };
   const offenders: string[] = [];
   const decl = (css: string, sel: string, prop: string): string | undefined => { let v: string | undefined; postcss.parse(css).walkRules((r) => { if (r.selector === sel) r.walkDecls(prop, (d) => { v = d.value; }); }); return v; };
-  // (the lifted 2D sheets in src/ui/styles are their own; every sheet the 3D app wrote is held to it)
+  // (the lifted original sheets in src/ui/styles are their own; every sheet the 3D app wrote is held to it)
   for (const f of walk('src/ui').filter((q) => !q.startsWith('src/ui/styles/'))) postcss.parse(read(f)).walkDecls((d) => {
     if (d.value.includes('color-mix(') && d.value.split(/[\s,()]+/).some((w) => w === 'black' || w === 'white')) offenders.push(`${f}: ${d.parent && 'selector' in d.parent ? d.parent.selector : ''} { ${d.prop} }`);
   });

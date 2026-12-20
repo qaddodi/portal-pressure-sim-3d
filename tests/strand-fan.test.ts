@@ -1,5 +1,5 @@
 // Braid strands that land on a host's wall fan out and are cut at the wall (Mohammad, 22 Nov: "retroperitoneal veins aren't welded into the IVC ... they should just fan out with smooth gradient and seamless joint and each fan fades").
-// Root cause: the 2D braid brings every strand back to the trunk's one point and a sewn end sinks to the host's axis, so the strands piled into one pointed wedge inside the faint cava, outlines crossing; and the cava's cut-at-the-wall,
+// Root cause: the old braid brings each strand back to the trunk's one point and a sewn end sinks to the host's axis, so strands piled into a wedge inside the cava; and the cava's cut-at-the-wall,
 // cava colour and cava opacity rule (shaders.ts cavaCut) was keyed to a list of hepatic veins, so the retroperitoneal collateral (which fades into the cava, fades.ts ivcJoinSpan) had none of it.
 // Node only. Run: node --test tests/strand-fan.test.ts
 import { test } from 'node:test';
@@ -15,7 +15,7 @@ import { cavaJoinShare, ivcJoinSpan, landsOnCava, opensIntoCava } from '../src/s
 import { slicesFor } from '../src/scene/circuit/geometry.ts';
 
 type V = [number, number, number];
-/** three strands that leave one point side by side and meet again at the other: the 2D braid */
+/** three strands that leave one point side by side and meet again at the other: the original braid */
 const braid = (): V[][] => [-1, 0, 1].map((k) => Array.from({ length: 40 }, (_, i): V => { const t = i / 39; return [t, k * 0.05 * Math.sin(Math.PI * t), 0]; }));
 const endOf = (p: readonly V[], end: 0 | 1): V => p[end ? p.length - 1 : 0]!;
 

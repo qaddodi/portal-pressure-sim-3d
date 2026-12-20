@@ -3,14 +3,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HVPG_DECK } from '../src/decks/hvpg.ts';
-import { DECK as HVPG_2D } from '../src/decks/hp/data/hvpg.ts';
+import { DECK as HVPG_BASE } from '../src/decks/hp/data/hvpg.ts';
 
 const WORDS = ['kicker', 'title', 'line', 'notes', 'caveat', 'cite', 'vignette'] as const;
 
 test('every slide of the HVPG deck says what the one copy says, the slice\'s four included', () => {
-  assert.equal(HVPG_DECK.slides.length, HVPG_2D.slides.length);
+  assert.equal(HVPG_DECK.slides.length, HVPG_BASE.slides.length);
   for (const s of HVPG_DECK.slides) {
-    const c = HVPG_2D.slides.find((x) => x.id === s.id)!;
+    const c = HVPG_BASE.slides.find((x) => x.id === s.id)!;
     for (const k of WORDS) assert.equal((s as unknown as Record<string, unknown>)[k] ?? null, (c as Record<string, unknown>)[k] ?? null, `${s.id}.${k}`);
   }
   const wedge = HVPG_DECK.slides.find((s) => s.id === 'wedge')!;
@@ -21,7 +21,7 @@ test('every slide of the HVPG deck says what the one copy says, the slice\'s fou
 test('the HVPG talk is written once: no second copy of its slides, and the slice\'s four carry the deck\'s own fields plus their camera plates', async () => {
   const { toDeck } = await import('../src/decks/hp/deck.ts');
   const { withOverlay } = await import('../src/decks/overlay.ts');
-  const full = toDeck(withOverlay(HVPG_2D));
+  const full = toDeck(withOverlay(HVPG_BASE));
   for (const id of ['route', 'free', 'wedge', 'hvpg']) {
     const s = HVPG_DECK.slides.find((x) => x.id === id) as unknown as Record<string, unknown>;
     const f = full.slides.find((x) => x.id === id) as unknown as Record<string, unknown>;

@@ -4,7 +4,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { ORGAN_IDS, ORGAN_MESHES, setOrganData } from '../src/scene/organs/meshes.ts';
 import { PLACED_COURSES } from '../src/scene/anatomy/placement.generated.ts';
 
-// The organs are the 2D outlines with depth: every id the scene asks for, in the shared frame, front faces behind the vessels' tiers (z <= 0.26).
+// The organs are the original outlines with depth: every id the scene asks for, in the shared frame, front faces behind the vessels' tiers (z <= 0.26).
 test('organ file parses into every organ, in frame, behind the vessels', () => {
   const b = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
   setOrganData(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));

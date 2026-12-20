@@ -1,9 +1,9 @@
-// The teaching card's fields beyond its words, as pure functions the card draws and the tests read (2D: decks.js siteTag, presenter-cards.js rail, teach-extras.js sidesEl,
-// presenter-question.js causes, presenter-words.js the line's one pill). Names and rules are the 2D app's own.
+// The teaching card's fields beyond its words, as pure functions the card draws and the tests read (original: decks.js siteTag, presenter-cards.js rail, teach-extras.js sidesEl,
+// presenter-question.js causes, presenter-words.js the line's one pill). Names and rules are the original's own.
 import type { Deck, Slide } from '../../decks/schema.ts';
 
 // ── the level tab ──
-/** The level names (2D decks.js SITE_TAGS); `pvt` (portal vein thrombosis) is the prehepatic level. */
+/** The level names (original decks.js SITE_TAGS); `pvt` (portal vein thrombosis) is the prehepatic level. */
 export const SITE_TAGS: Record<string, string> = { pre: 'Prehepatic', pvt: 'Prehepatic', presin: 'Presinusoidal', sin: 'Sinusoidal', postsin: 'Postsinusoidal', post: 'Posthepatic', cardiac: 'Cardiac' };
 export interface SiteTag {
   site: string; name: string;
@@ -13,9 +13,9 @@ export interface SiteTag {
   also?: { site: string; name: string };
 }
 
-/** The level of a slide's block, as the tab in the card's top left corner (2D siteTag): on the slides of a deck that teaches more than one level, so the learner always knows which type of portal
+/** The level of a slide's block, as the tab in the card's top left corner (siteTag): on the slides of a deck that teaches more than one level, so the learner always knows which type of portal
  *  hypertension the slide is about. A deck about cirrhosis alone (every site sinusoidal) carries none, nor does a slide whose rail already marks the block, or a visual; a kicker that already
- *  says the level is not said twice. The card shows the title, never the kicker (TeachingCard: 2D's words card has no kicker row): a kicker that named the level took the tab off 13 slides
+ *  says the level is not said twice. The card shows the title, never the kicker (TeachingCard: the original's words card has no kicker row): a kicker that named the level took the tab off 13 slides
  *  and nothing on the card said it (bug hunt 4 Dec, W8c). Only the title, which the card shows, can say it already. */
 export function siteTag(deck: Pick<Deck, 'slides'>, s: Pick<Slide, 'site' | 'also' | 'rail' | 'visual' | 'title'>): SiteTag | null {
   if (!s.site || s.rail || s.visual || !deck.slides.some((x) => x.site && x.site !== 'sin')) return null;
@@ -34,7 +34,7 @@ export function tabOf(deck: Pick<Deck, 'slides'>, s: Pick<Slide, 'site' | 'also'
 }
 
 // ── the level rail ──
-/** The six levels along the route, portal vein to heart (2D presenter-cards.js SITES). The middle three are inside the liver. */
+/** The six levels along the route, portal vein to heart (original presenter-cards.js SITES). The middle three are inside the liver. */
 export const RAIL_LEVELS: readonly (readonly [string, string])[] = [['pre', 'Prehepatic'], ['presin', 'Presinusoidal'], ['sin', 'Sinusoidal'], ['postsin', 'Postsinusoidal'], ['post', 'Posthepatic'], ['cardiac', 'Cardiac']];
 /**
  * A level's name as the rail sets it: "Presinusoidal" and "Postsinusoidal" carry a soft hyphen after their prefix, so a column too narrow for the whole word breaks it
@@ -42,7 +42,7 @@ export const RAIL_LEVELS: readonly (readonly [string, string])[] = [['pre', 'Pre
  */
 export const railName = (name: string): string => name.replace(/^(Pre|Post)(?=(?:sinusoidal|hepatic)$)/, '$1\u00AD');
 export interface RailModel { cls: string; label: string; levels: { id: string; name: string; on: boolean }[] }
-/** The rail: 'all' names every level, a level id marks that one as the block, anything else shows the levels unmarked (2D rail(mode); a slide's `rail: true` marks its own site). */
+/** The rail: 'all' names every level, a level id marks that one as the block, anything else shows the levels unmarked (original rail(mode); a slide's `rail: true` marks its own site). */
 export function railOf(s: Pick<Slide, 'rail' | 'site'>): RailModel | null {
   if (!s.rail) return null;
   const mode = s.rail === 'all' ? 'all' : s.site ?? '';
@@ -55,17 +55,17 @@ export function railOf(s: Pick<Slide, 'rail' | 'site'>): RailModel | null {
 }
 
 // ── two guidelines side by side ──
-/** The two columns under the line (2D sidesOf): both need a name and words, and a slide has exactly two or none. */
+/** The two columns under the line (original sidesOf): both need a name and words, and a slide has exactly two or none. */
 export const sidesOf = (s: Pick<Slide, 'sides'>): { who: string; text: string }[] => (Array.isArray(s.sides) ? s.sides.filter((x) => x && typeof x.who === 'string' && x.who.trim() && typeof x.text === 'string' && x.text.trim()) : []);
 
 // ── the causes ──
 const PROPER = /^(?:Child|Budd|Wilson|Hodgkin|Kupffer|Doppler|Baveno|Laplace)\b/;
-/** The causes as a sentence's list (2D glue.js listCase): a name that is not a proper noun starts in lower case after the first. */
+/** The causes as a sentence's list (original glue.js listCase): a name that is not a proper noun starts in lower case after the first. */
 export const listCase = (items: readonly string[]): string => items.map((x, i) => (i && /^\p{Lu}\p{Ll}/u.test(x) && !PROPER.test(x) ? x[0]!.toLowerCase() + x.slice(1) : x)).join(', ');
 
 // ── the line's one pill ──
 const VAL = /(?:[<>≥≤]\s?)?\d+(?:\.\d+)?(?:\s(?:to|or)\s\d+(?:\.\d+)?)?\s?(?:mmHg|g\/dL|mL\/min|kPa|cm\/s|mm|%)(?![A-Za-z])/;
-/** A line with no braced value gets its first value with a unit set in a quiet pill (2D rich: `pill: false` for none). Returns that value as the line writes it, or null. */
+/** A line with no braced value gets its first value with a unit set in a quiet pill (original rich: `pill: false` for none). Returns that value as the line writes it, or null. */
 export function autoPill(s: Pick<Slide, 'line' | 'pill'>): string | null {
   if (s.pill === false || !s.line) return null;
   if (/\{(?!#\d+\})[^}]+\}/.test(s.line)) return null;

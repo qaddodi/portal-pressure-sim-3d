@@ -1,6 +1,6 @@
 // The sinusoid's words over the canvas: the two ends' names with their pressures, the sinusoid, the Kupffer cell, the stellate cell, the fenestrae, the space of Disse, the lymph, the
 // hepatocyte (and the
-// bile canaliculus when a slide points at it), in 2D's own layout (sinusoid/names.ts: wide across the screen, tall top to bottom with every name level) and the figure's one label type. They ride the
+// bile canaliculus when a slide points at it), in its own layout (sinusoid/names.ts: wide across the screen, tall top to bottom with every name level) and the figure's one label type. They ride the
 // picture while the camera pans or zooms it, are laid out again once it is still, and each one that must move crosses over by itself (labels/ride.ts CaptionRide: the one way every view's
 // captions stand
 // and move; they used to hide the moment anything moved, which the Circuit's and the Lobule's stopped doing on 20 Nov). Only transform and opacity are written per frame. A tap on one, in a
@@ -39,7 +39,7 @@ import { U } from './view.ts';
 import { framePoint } from './portrait.ts';
 import { MARK_PX, calloutOf } from './legend.ts';
 
-/** 2D's end arrow (sinusoid's shader, the 3D scene's arrowOutline): a short broad shaft and a wide head, pointing along +x, its size 1 (the head 0.92 tall). */
+/** the original end arrow (sinusoid's shader, the 3D scene's arrowOutline): a short broad shaft and a wide head, pointing along +x, its size 1 (the head 0.92 tall). */
 export const END_ARROW_D = 'M-0.58 -0.17 L0 -0.17 L0 -0.46 L0.52 0 L0 0.46 L0 0.17 L-0.58 0.17 Z';
 import { setSinusoidPlaced, useSinusoidNames } from './explain-store.ts';
 
@@ -63,7 +63,7 @@ export function SinusoidCaptions() {
   return <div ref={layer} className="lb-layer cc-layer sv-layer" aria-hidden="true" />;
 }
 
-/** The Sinusoid's part: 2D's layout of its names, the end arrows and the sizes kept by what each caption says; the rest is the shared core (caption-layer.ts). */
+/** The Sinusoid's part: the original layout of its names, the end arrows and the sizes kept by what each caption says; the rest is the shared core (caption-layer.ts). */
 function sinusoidAdapter(core: CaptionCore) {
     const { root, measure, gate, ghosts, hand } = core;
     const els = new Map<string, El>();
@@ -93,7 +93,7 @@ function sinusoidAdapter(core: CaptionCore) {
       const a = proj(0, 0), b = proj(1, 0), d = k === 'in' ? -1 : 1, dx = (b[0] - a[0]) * d, dy = (b[1] - a[1]) * d;
       return Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u');
     };
-    /** 2D's end arrow (arrowOutline: shaft and head), pointing along `dir`, placed outside the name on that side (names.css .sv-end-arrow) */
+    /** the original end arrow (arrowOutline: shaft and head), pointing along `dir`, placed outside the name on that side (names.css .sv-end-arrow) */
     const arrowEl = (dir: string): Element => {
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('class', `sv-end-arrow sv-end-arrow-${dir}`); svg.setAttribute('viewBox', '-0.66 -0.54 1.26 1.08'); svg.setAttribute('aria-hidden', 'true');
@@ -104,12 +104,12 @@ function sinusoidAdapter(core: CaptionCore) {
     };
     const make = (id: string): El => {
       const r = document.createElement('div');
-      r.className = regionClass(id as NameKey);   // (2D's own caption: its stylesheet sets the type, the case and the colour)
+      r.className = regionClass(id as NameKey);   // (its own caption: its stylesheet sets the type, the case and the colour)
       r.dataset.target = `sinusoid:${id}`;
       if (QUIET_KEYS.includes(id as NameKey)) r.dataset.rank = 'quiet';
       root.appendChild(r);
       const lead = document.createElement('i'); lead.className = 'lb-lead'; root.appendChild(lead);
-      // (no ring at the leader's end: 2D's paper-and-ink dot read as a white circle on the cell it names, mistaken for a nucleus, Mohammad 20 Nov 2026 "there is a white circle in it ... not
+      // (no ring at the leader's end: the original paper-and-ink dot read as a white circle on the cell it names, mistaken for a nucleus, Mohammad 20 Nov 2026 "there is a white circle in it ... not
       //  sure what that circle is"; the leader simply ends on the part)
       const e: El = { root: r, lead, ring: null, ringTx: '', tx: '', words: '' };
       els.set(id, e);
@@ -124,11 +124,11 @@ function sinusoidAdapter(core: CaptionCore) {
       e.append(...n.kids.map(node));
       return e;
     };
-    /** a caption's words written as 2D's pageRun writes them (only when they changed), and its element returned */
+    /** a caption's words written as the original pageRun writes them (only when they changed), and its element returned */
     const fill = (e: El, name: string, value: string, key: NameKey, explain: NameKey | null): El => {
       const co = calloutOf(key);
       const tree = regionTree(name, value, explain === key ? SV_NOTE[key] ?? null : null, co ? { fill: co.mark.fill, edge: co.mark.edge, px: MARK_PX } : null);
-      // the ends' arrows are 2D's (sinusoid-view.js layoutEnds and its shader's end arrow: a short broad shaft and a wide head, 22 px, in the name's ink on its halo), part of the name and
+      // the ends' arrows are the original (sinusoid-view.js layoutEnds and its shader's end arrow: a short broad shaft and a wide head, 22 px, in the name's ink on its halo), part of the name and
       // moving with it, outside it toward its vessel: left of the portal venule and right of the central vein on a wide screen, above the one and below the other on a tall one
       // (Mohammad 20 Nov 2026: "the arrow should not be a 3D thing; just make it part of the label", "should still be like the 2D version")
       const arrow = key === 'in' || key === 'out' ? endArrow(key) : '';
@@ -141,7 +141,7 @@ function sinusoidAdapter(core: CaptionCore) {
       }
       return e;
     };
-    // A caption's size as the page sets it (2D: the stylesheet's type, read once when its words change). 12-prong review P10-10, 3 Dec: the size was read from the live caption right after its
+    // A caption's size as the page sets it (original: the stylesheet's type, read once when its words change). 12-prong review P10-10, 3 Dec: the size was read from the live caption right after its
     // words were
     // written, one caption at a time inside the tags phase, so every caption forced a layout of its own. Now each size is kept by what the caption says (its words, its arrow, one line or two)
     // until the
@@ -194,7 +194,7 @@ function sinusoidAdapter(core: CaptionCore) {
       let built = solve();
       for (let n = 0; wanted.size && n < 4; n++) { measureWanted(); built = solve(); }
       const next = level === 'none' ? [] : built;
-      // (2D's layout is the place; the ride carries each name by its dot, the box standing where the layout put it against that dot)
+      // (the original layout is the place; the ride carries each name by its dot, the box standing where the layout put it against that dot)
       const spots = new Map<string, Spot>();
       for (const p of next) {
         const [ax, ay] = dotOf(p), b = placeOf(p);
@@ -264,7 +264,7 @@ function sinusoidAdapter(core: CaptionCore) {
       }
       for (const [id, e] of els) if (!shown.has(id)) hideCaption(e);
       ghosts.sweep(ghostOn);
-      // the end arrows follow their names (2D: a presenter slide that is not about an end dims both; outside a talk, 1)
+      // the end arrows follow their names (original: a presenter slide that is not about an end dims both; outside a talk, 1)
       const endA = on ? Math.max(0, Math.min(1, alpha)) : 0;
       // (the end arrows are part of the 3D: their change asks the figure for a frame, since this layer's own frames are page-only and leave the canvas as it was)
       if (cel.sinus.setEndShown(alpha > 0 || !on ? 1 : endA, alpha > 0 || !on ? 1 : endA)) clock.invalidate('sinusoid-ends');

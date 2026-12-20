@@ -248,7 +248,7 @@ export class Highlight {
     return moving;
   }
 
-  /** How much of the glow may show, 0 to 1 (the body's courses only: the Circuit lays the vessels out afresh). It eases with the Circuit's change (`glowGate`), as 2D's selection glow eases on its SEL_FADE: a
+  /** How much of the glow may show, 0 to 1 (the body's courses only; the Circuit lays out afresh). It eases with the Circuit's change (`glowGate`), as the selection glow eases on its SEL_FADE: a
    *  boolean made it snap off at the first frame of a view switch. */
   setGlowShown(shown: boolean | number): void { this.glowShown = typeof shown === 'number' ? Math.min(1, Math.max(0, shown)) : shown ? 1 : 0; }
 
@@ -261,7 +261,7 @@ export class Highlight {
   }
 }
 
-/** Fade in and out of a pinned organ's outline, ms (2D OL_FADE: a flip's step). */
+/** Fade in and out of a pinned organ's outline, ms (original OL_FADE: a flip's step). */
 export const PIN_FADE_MS = 300;
 // The organs a slide never outlines: the liver (Mohammad, 9 Dec 2026, on the Ascites talk's "Schistosomiasis stays dry, and cirrhosis fills" slide,
 // the cirrhotic liver ringed in a pale line: "I thought we're not doing outline for the liver anymore"; docs/approved/organ-glow.md). A slide's pin (`glow`, `spot`, a term,
@@ -272,7 +272,7 @@ export const PIN_FADE_MS = 300;
 export const ORGANS_WITHOUT_PIN: ReadonlySet<string> = new Set(['liver']);
 /** Whether an organ a slide pins (by the organ layer's id) takes the pinned outline: every organ but those in ORGANS_WITHOUT_PIN. A tapped organ always takes its selection outline. */
 export const organTakesPin = (id: string): boolean => !ORGANS_WITHOUT_PIN.has(id);
-/** The thin line of the normal-sized spleen inside an enlarged one (2D OL_LOOK.normal: 1.4 px, half an alpha). */
+/** The thin line of the normal-sized spleen inside an enlarged one (original OL_LOOK.normal: 1.4 px, half an alpha). */
 /** What a slide's pin and a tapped organ add to the organ's own 1.1 line: a modest step up (Mohammad, 20 Nov: "insanely thick"). */
 export const PIN_PX = 0, SELECT_PX = 0;   // (figure units, as the organ's own 1.1 line is: 1.6 and 3.6 drew a white band several times the line when zoomed, 20 Nov)
 /** What the spleen's normal-range ring is built with besides the organ's own ink shaders (the program stand-in, materials/prototypes.ts, wears the same). (The organs' glow is no hulls any more: organs/glow-mask.ts.) */
@@ -280,7 +280,7 @@ export const HALO_FLAGS = { side: BackSide, transparent: true, depthWrite: false
 
 export const NORMAL_LINE = { px: 1.4, alpha: 0.5 };
 
-/** A slide's outlined organs (2D `pinOrgans`: the organ's own deep tone, a wider line, fading in and out), by the organs' own ids. The line is the organ's ink hull at the
+/** A slide's outlined organs (original `pinOrgans`: the organ's own deep tone, a wider line, fading in and out), by the organs' own ids. The line is the organ's ink hull at the
  *  highlight width (`hiOn` on the organ's own object: the same uniforms a picked vessel uses, in the organ's own highlight colour). Organs the layer has not built yet are
  *  taken the frame they appear. Run after `Highlight.step`: it never touches a vessel, so the two never fight over `hiOn`. */
 export class OrganPins {
@@ -297,7 +297,7 @@ export class OrganPins {
   /** The organs the learner tapped (the selection): a heavy outline, in the same highlight colour; a slide's pin on the same organ keeps its own. */
   select(ids: readonly string[]): void { this.chosen = new Set(ids); }
   get selected(): readonly string[] { return [...this.chosen]; }
-  /** The normal-sized spleen's outline inside an enlarged one (2D `normalOutline`). */
+  /** The normal-sized spleen's outline inside an enlarged one (original `normalOutline`). */
   setNormalOutline(on: boolean): void { this.normal = on; }
 
   private masks = new Map<string, Mesh>();

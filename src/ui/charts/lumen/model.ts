@@ -1,4 +1,4 @@
-// A vessel in cross-section (2D: tool-lumen.js, host 'lumen'): the open lumen in the vessel's colour, a clot shaped by its grade (EASL 2025), a narrowing as a
+// A vessel in cross-section (original: tool-lumen.js, host 'lumen'): the open lumen in the vessel's colour, a clot shaped by its grade (EASL 2025), a narrowing as a
 // thicker wall, a stent as a fine ring, and the open share as a percentage. Pure: the picture's numbers from the model's params, the clot's outline, the words,
 // and the follower that moves the picture from one state of the model to the next (explicit `now`, so a test can step it).
 import { EDGES, STENT_SITES as SITE_U, edgeById, tightSite, JUNCTION_PIECES } from '../../../engine/hales/portal/topology.js';
@@ -13,7 +13,7 @@ export interface LumenParams { stenosis?: Record<string, number>; thrombus?: Rec
 // ── How the picture follows the model: a stream of small steps (a time-lapse, a slider) is followed in a straight line over the stream's own interval; a jump glides ──
 export const FOLLOW_JUMP = 0.12, FOLLOW_LONE = 0.01;
 export const FOLLOW_STREAM_MS = 320, FOLLOW_MIN_MS = 16, FOLLOW_MAX_MS = 300, FOLLOW_GAP0 = 45;
-/** a jump glides over a card's arrival time (the 2D app's D_SURFACE is 420 ms; the 3D app's motion scale gives its cards 280) */
+/** a jump glides over a card's arrival time (the original D_SURFACE is 420 ms; the 3D app's motion scale gives its cards 280) */
 // (a token, review A8-12: it read the old 280 ms card time)
 export const FOLLOW_GLIDE_MS = D_SMALL;
 const arrive = (k: number) => 1 - (1 - k) ** 3;

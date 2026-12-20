@@ -1,5 +1,5 @@
-// The slide to instrument and chart hookup (ui/talk/ToolCard.tsx, its body ToolCardBody.tsx): every tool kind and every option of a tool that any copied 2D slide uses is handled, derived from the decks, pure (no browser).
-// A new kind or option in a 2D deck fails here until ToolCard (through ui/talk/instruments.ts and the chart registry) carries it, and a readiness flag is held to the evidence that backs it.
+// The slide to instrument and chart hookup (ui/talk/ToolCard.tsx, ToolCardBody.tsx): every tool kind and option that any copied slide uses is handled, derived from the decks, pure (no browser).
+// A new kind or option in a deck fails here until ToolCard (through ui/talk/instruments.ts and the chart registry) carries it, and a readiness flag is held to the evidence that backs it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -53,7 +53,7 @@ test('every instrument kind has one entry and every one of the data card\'s inst
   }
 });
 
-test('every option of every instrument tool in the copied decks is read by the instrument (the audit of the 2D list)', () => {
+test('every option of every instrument tool in the copied decks is read by the instrument (the audit of the original list)', () => {
   const bad: string[] = [];
   const seen = new Map<string, Set<string>>();
   for (const t of TOOLS) {
@@ -62,7 +62,7 @@ test('every option of every instrument tool in the copied decks is read by the i
     const set = seen.get(t.kind) ?? new Set<string>(); Object.keys(t.tool).forEach((k) => k !== 'kind' && set.add(k)); seen.set(t.kind, set);
   }
   assert.deepEqual(bad, []);
-  // (the 2D decks use these options: if one stopped being used, the table can drop it)
+  // (the decks use these options: if one stopped being used, the table can drop it)
   for (const k of ['vessel', 'gate', 'mode', 'waves', 'pair', 'calipers', 'probe', 'points', 'scale', 'delta', 'title']) assert.ok(seen.get('doppler')!.has(k), `doppler.${k} is used by a slide`);
   for (const k of ['open', 'readings', 'air']) assert.ok(seen.get('scope')!.has(k), `scope.${k} is used by a slide`);
   assert.ok(seen.get('fibroscan')!.has('organ') && seen.get('hvpg')!.has('catheter'));
@@ -80,7 +80,7 @@ test('a Doppler slide names a vessel the pane samples, and its plan puts the pro
     if (plan.gate) { gated++; assert.ok(['proximal', 'mid', 'distal', 'site'].includes(plan.gate), `${t.at}: gate ${plan.gate}`); }
   }
   assert.ok(scope >= 1 && points >= 3 && gated >= 3, `scope ${scope}, points ${points}, gated ${gated}`);   // (4 each until the TIPS talk's two stent Doppler slides left for Doppler of TIPS, 2 Dec 2026)
-  assert.deepEqual(planOf('doppler', {}).doppler, { vessel: 'PV_TRUNK', gate: null, figure: true, points: false }, 'no vessel named: the main portal vein, as 2D');
+  assert.deepEqual(planOf('doppler', {}).doppler, { vessel: 'PV_TRUNK', gate: null, figure: true, points: false }, 'no vessel named: the main portal vein, as the original');
 });
 
 test('FibroScan stands over the organ the slide names, the scope is drawn down the esophagus', () => {

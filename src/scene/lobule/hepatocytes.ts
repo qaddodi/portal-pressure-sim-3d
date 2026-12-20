@@ -839,7 +839,7 @@ export class CellClient {
 
 // ---- the dead cells (was dead-cells.ts, merged here with the hepatocytes it kills; the tiles and CELLS_FS both use it) ----
 // Zone 3's dead hepatocytes in congestion (SOS, Budd-Chiari, heart failure), as a CONTINUOUS amount, never a coin toss per cell (Mohammad, 23 Nov 2026, the SOS slide: the ghost tiles mottled zone 3).
-// Root cause: 2D's rule (lobule-paint.js) is dead = q < 0.4 && cu > 0.12 && drop < cu x (1.25 - 1.6 q), with `drop` an independent random number per cell, so at SOS (cu 0.73) 73 % of the cells
+// Root cause: the rule (lobule-paint.js) is dead = q < 0.4 && cu > 0.12 && drop < cu x (1.25 - 1.6 q), with `drop` an independent random number per cell, so at SOS (cu 0.73) 73 % of the cells
 // at q 0.1-0.2 were
 // ghosts (a different colour, 70 % of the size, no nucleus, alpha 0.6) and the rest were live, side by side: salt and pepper with a hard edge at q 0.4 (37 % of neighbouring zone-3 pairs were
 // one dead beside one live).

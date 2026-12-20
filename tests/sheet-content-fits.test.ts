@@ -1,5 +1,5 @@
 // B11 (capture 0bc14020, iPhone): the Tests sheet's last line, "re-evaluate in 12 months (Baveno VIII 1.16, 1.17)", was cut off at the card's foot while a case played. The sheet itself stood right
-// (one gap over the case bar); what ran out was its content: 2D's phone rule held the FibroScan map at 180 px, and a Half sheet (a share of the screen, not 2D's 520 px) left the stiffness bar's
+// (one gap over the case bar); what ran out was its content: the original phone rule held the FibroScan map at 180 px, and a Half sheet (a screen share, not 520 px) left the stiffness bar's
 // words less than that. The rule pinned here: over every phone and upright iPad, in every case phase, (1) the sheet rests one gap over the dock as the bar makes it, whatever is up, and (2) the
 // words that stand under the map fit in the Half sheet with the map still at least FIBRO_MAP_MIN, because the map is the part that gives way, never the words, and (3) on a short phone, where the share of the
 // screen cannot hold the pane, Half grows to hold it (never to within FULL_CLEAR of Full) and only if it still cannot, the pane's note steps aside (pane-need.ts).
@@ -166,11 +166,11 @@ test('Peek and a side card ask nothing of the pane: no scroll is published for t
   inPhase('off');
 });
 
-test('the map\'s least is the one number: 2D held it at 180, which no share-of-the-screen Half leaves once the three-line note is up', () => {
+test('the map\'s least is the one number: the original held it at 180, which no share-of-the-screen Half leaves once the three-line note is up', () => {
   assert.ok(FIBRO_MAP_MIN < 180 && FIBRO_MAP_MIN >= 100, 'the map still reads');
   const { vp, d } = SCREENS[1]!;
   const half = testsPlace(vp, d, { sheetSize: 0 }).rect.h;
   const left = half - HEAD_H - around - stiffWordsH(vp.w, vp.h, 'liver', true);
-  assert.ok(left < 180, `with 2D's 180 px the iPhone's Half sheet (${Math.round(left)} px left) is the bug`);
+  assert.ok(left < 180, `with the original 180 px the iPhone's Half sheet (${Math.round(left)} px left) is the bug`);
   assert.equal(layoutVars(vp, d)['--fibro-map-min'], `${FIBRO_MAP_MIN}px`, 'the stylesheet reads the same number');
 });

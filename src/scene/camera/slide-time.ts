@@ -5,10 +5,10 @@ import { CARD_IN_MS } from '../../shared/motion.ts';
 import { type Room, effectiveDistance } from './room.ts';
 import type { View } from '../gesture/ease.ts';
 
-// What a deck slide's camera move takes and how its clock runs: 2D's src/ui/slide-cam.js (planSlide, createSlideClock) and ease.js (slideMs), lifted for the 3D rig.
+// What a deck slide's camera move takes and how its clock runs: the original src/ui/slide-cam.js (planSlide, createSlideClock) and ease.js (slideMs), lifted for the 3D rig.
 // Pure numbers, no GPU and no clock: tests/camera-slide-time.test.ts holds them.
 
-/** 2D's glide times (ease.js): 480 ms up to half a screen of reach, then in proportion to 900 ms (a hand's glide), and a slide's move slows on toward CAM_MS_FAR instead of stopping. */
+/** the original glide times (ease.js): 480 ms up to half a screen of reach, then in proportion to 900 ms (a hand's glide), and a slide's move slows on toward CAM_MS_FAR instead of stopping. */
 export const CAM_MS_MIN = 480, CAM_MS_MAX = 900, CAM_MS_FAR = 1300;
 /** The least and most a slide's move takes, ms (slide-cam.js: "a third of a screen in 480 ms read as a swoop"). */
 export const SLIDE_MIN_MS = 800, SLIDE_MAX_MS = 1400;
@@ -26,7 +26,7 @@ export const STEP_MAX = MOTION_HITCH_MS;
 /** A room change from rest: the card's arrival time (ui/motion.ts CARD_IN_MS, the owner's 340/520). */
 export const ROOM_MS = CARD_IN_MS;
 export type MoveKind = 'guided' | 'hand';
-/** The hand's glide for a reach of `d` screens (2D ease.js camMs): 480 ms up to half a screen, then in proportion, at most 900. */
+/** The hand's glide for a reach of `d` screens (the original ease.js camMs): 480 ms up to half a screen, then in proportion, at most 900. */
 export const handMsOf = (d: number): number => Math.round(Math.min(CAM_MS_MAX, CAM_MS_MIN * Math.max(1, d / 0.5)));
 /** A move's time by kind for a reach of `d` screens (not a dive). */
 export const moveMsOf = (kind: MoveKind, d: number): number => (kind === 'guided' ? slideSpanOf(d) : handMsOf(d));
@@ -43,15 +43,15 @@ export function frameReach(a: Pick<Shot, 'target' | 'half'>, b: Pick<Shot, 'targ
 /** Two frames nearer than this (a tenth of a screen) are one picture (camera audit D5, 3 Dec): a move that small reads as a twitch, not a change of subject, and took a slide's full 800 ms. */
 export const HOLD_REACH = 0.1;
 
-/** 2D's `slideMs`: a slide's glide for a reach of `d` screens (the pan in screens wide, the zoom with a doubling counting half a screen). */
+/** the original `slideMs`: a slide's glide for a reach of `d` screens (the pan in screens wide, the zoom with a doubling counting half a screen). */
 export function slideMsOf(d: number): number {
   const knee = (CAM_MS_MAX / CAM_MS_MIN) * 0.5;
   return Math.round(d <= knee ? CAM_MS_MIN * Math.max(1, d / 0.5) : CAM_MS_MAX + (CAM_MS_FAR - CAM_MS_MAX) * (1 - Math.exp(-(d - knee) / 1.5)));
 }
-/** 2D's `planSlide` span: the slide's glide time clamped to 800 to 1400 ms. */
+/** the original `planSlide` span: the slide's glide time clamped to 800 to 1400 ms. */
 export const slideSpanOf = (d: number): number => Math.min(SLIDE_MAX_MS, Math.max(SLIDE_MIN_MS, slideMsOf(d)));
 
-/** How much further a clock goes after a frame that took `dt` ms: never more than STEP_MAX, never backwards (2D createSlideClock). STEP_MAX is a stall cap in REAL ms, so it is
+/** How much further a clock goes after a frame that took `dt` ms: never more than STEP_MAX, never backwards (the original createSlideClock). STEP_MAX is a stall cap in REAL ms, so it is
  *  taken through the clock's own hitchCap: at the audit's or the snapshot's speed a frame's page time is that many times longer, and a fixed 50 ms cap made every glide take that many
  *  times the frames (the snapshot's 100x: a slide's glide 20 frames, 0.34 s, 12 Dec). At 1x it is STEP_MAX itself. */
 export const stepOf = (dt: number): number => Math.min(Math.max(0, dt), clock.hitchCap(STEP_MAX));
@@ -68,7 +68,7 @@ export function wholeViewOf(shot: Shot, whole: Shot, room: Pick<Room, 'w' | 'h'>
   return { k, x: -k * perUnit * (whole.target[0] - shot.target[0]), y: k * perUnit * (whole.target[1] - shot.target[1]) };
 }
 
-/** The share of a move's zoom done at progress `k` when the distance goes from `da` to `db` evenly on a log scale: (1/d - 1/da) / (1/db - 1/da), 2D's lerpInto `a`. The aim and the room go with it,
+/** The share of a move's zoom done at progress `k` when the distance goes from `da` to `db` evenly on a log scale: (1/d - 1/da) / (1/db - 1/da), lerpInto's `a`. The aim and the room go with it,
  *  so every point of the figure travels a straight line on the screen and the zoom goes one way (STG-4). With no change of distance it is `k`. */
 export function zoomShare(da: number, db: number, k: number): number {
   if (!(da > 0) || !(db > 0) || Math.abs(1 / da - 1 / db) < 1e-9) return k;

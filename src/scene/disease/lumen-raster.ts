@@ -1,5 +1,5 @@
-// The place the bleeding stream may be: the stomach and the esophagus as the 3D mesh covers them on the screen (x right, y down, the figure's 2D units). The stream is drawn in front of the organs,
-// so "inside the esophagus and stomach" can only be judged against what the mesh covers on the screen; the 2D app's outline (kit/stomach-lumen.js) is not that, it is wider on the right and
+// The place the bleeding stream may be: the stomach and the esophagus as the 3D mesh covers them on the screen (x right, y down, figure units). The stream is drawn in front of the organs,
+// so "inside the esophagus and stomach" can only be judged against what the mesh covers on the screen; the original outline (kit/stomach-lumen.js) is not that, it is wider on the right and
 // has no notch where the esophagus enters (the gap beside it that the stream used to cross). Pure arithmetic on a mesh's positions: scripts/gen-lumen-mask.mjs writes the table that
 // lumen-mask.generated.ts holds, and tests/bleed-in-lumen.test.ts rasterises the real mesh again and requires the table to equal it, so a re-placed organ cannot leave the stream outside.
 
@@ -11,11 +11,11 @@ export type MaskRow = readonly (readonly [number, number])[];
 interface Positions { count: number; getX(i: number): number; getY(i: number): number }
 interface Indices { count: number; getX(i: number): number }
 
-/** The rows of cells that the mesh's triangles cover when seen from the front. `x2d` and `y2d` take scene units to the figure's. */
-export function rasterMask(pos: Positions, idx: Indices | null, x2d: (x: number) => number, y2d: (y: number) => number): MaskRow[] {
+/** The rows of cells that the mesh's triangles cover when seen from the front. `xPlane` and `yPlane` take scene units to the figure's. */
+export function rasterMask(pos: Positions, idx: Indices | null, xPlane: (x: number) => number, yPlane: (y: number) => number): MaskRow[] {
   const on = new Uint8Array(MASK_W * MASK_H);
   const xs = new Float64Array(pos.count), ys = new Float64Array(pos.count);
-  for (let i = 0; i < pos.count; i++) { xs[i] = x2d(pos.getX(i)); ys[i] = y2d(pos.getY(i)); }
+  for (let i = 0; i < pos.count; i++) { xs[i] = xPlane(pos.getX(i)); ys[i] = yPlane(pos.getY(i)); }
   const tris = idx ? idx.count / 3 : pos.count / 3;
   const cut: number[] = [];
   for (let t = 0; t < tris; t++) {
@@ -56,20 +56,20 @@ export const frontCode = (z: number): string => Math.max(0, Math.min(255, Math.r
 export const frontZOf = (code: string): number => (parseInt(code, 16) - 50) / 100;
 
 /** The front wall's depth at each coarse cell: the largest z any triangle has there (the one nearest a viewer in front), as rows of FRONT_W two-digit codes. */
-export function rasterFront(pos: Positions & { getZ(i: number): number }, idx: Indices | null, x2d: (x: number) => number, y2d: (y: number) => number): string[] {
-  return rasterDepth(pos, idx, x2d, y2d, 1);
+export function rasterFront(pos: Positions & { getZ(i: number): number }, idx: Indices | null, xPlane: (x: number) => number, yPlane: (y: number) => number): string[] {
+  return rasterDepth(pos, idx, xPlane, yPlane, 1);
 }
 /** The back wall's depth at each coarse cell: the smallest z any triangle has there (the far wall seen through the lumen), same grid and codes as the front. */
-export function rasterBack(pos: Positions & { getZ(i: number): number }, idx: Indices | null, x2d: (x: number) => number, y2d: (y: number) => number): string[] {
-  return rasterDepth(pos, idx, x2d, y2d, -1);
+export function rasterBack(pos: Positions & { getZ(i: number): number }, idx: Indices | null, xPlane: (x: number) => number, yPlane: (y: number) => number): string[] {
+  return rasterDepth(pos, idx, xPlane, yPlane, -1);
 }
 /** `sign` 1 keeps the largest z of each cell (the front), -1 the smallest (the back). */
-function rasterDepth(pos: Positions & { getZ(i: number): number }, idx: Indices | null, x2d: (x: number) => number, y2d: (y: number) => number, sign: 1 | -1): string[] {
+function rasterDepth(pos: Positions & { getZ(i: number): number }, idx: Indices | null, xPlane: (x: number) => number, yPlane: (y: number) => number, sign: 1 | -1): string[] {
   const best = new Float64Array(FRONT_W * FRONT_H).fill(-Infinity);
   const tris = idx ? idx.count / 3 : pos.count / 3;
   for (let t = 0; t < tris; t++) {
     const v = [0, 1, 2].map((k) => (idx ? idx.getX(t * 3 + k) : t * 3 + k));
-    const X = v.map((i) => x2d(pos.getX(i))), Y = v.map((i) => y2d(pos.getY(i))), Z = v.map((i) => pos.getZ(i));
+    const X = v.map((i) => xPlane(pos.getX(i))), Y = v.map((i) => yPlane(pos.getY(i))), Z = v.map((i) => pos.getZ(i));
     const den = (Y[1]! - Y[2]!) * (X[0]! - X[2]!) + (X[2]! - X[1]!) * (Y[0]! - Y[2]!);
     if (Math.abs(den) < 1e-9) continue;
     const c0 = Math.max(0, Math.floor((Math.min(X[0]!, X[1]!, X[2]!) - MASK_X0) / FRONT_CELL)), c1 = Math.min(FRONT_W - 1, Math.floor((Math.max(X[0]!, X[1]!, X[2]!) - MASK_X0) / FRONT_CELL));

@@ -5,7 +5,7 @@
 // ring in a thin, hard-edged, un-smoothed band that came and went along the rim. Now the lumen's circle is this one function, the field is cut ON THE RING'S CENTRE LINE (the ring covers
 // ± half its width of any rounding either way), and `tests/scope-rim.test.ts` pins that for every size and pixel ratio.
 
-/** From the box's edge to the bezel's outer edge, CSS px (the 2D app's own 4). */
+/** From the box's edge to the bezel's outer edge, CSS px (the original 4). */
 export const BEZEL_INSET = 4;
 /** The bezel ring's width, CSS px: 7 on a light look; on a dark one it gives its outermost pixel to a hairline (`HAIRLINE`), so 6. */
 export const RING_W = 7;

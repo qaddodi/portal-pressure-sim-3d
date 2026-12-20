@@ -18,9 +18,9 @@ change is added here in the same push.
 | AI words in copy: delve, crucial, seamless, leverage, robust, "Let's", "Key takeaways", emoji | Plain words a person would say (section 4) |
 | Decorative gradients, glow accents, neon on dark, drop shadows for show | Colour only where it means something; the one shadow is the card's soft lift |
 
-Glass is the one owner exception to the usual "no glassmorphism" advice: cards, the bar and sheets are frosted like 2D's (owner, 19 Nov).
+Glass is the one owner exception to the usual "no glassmorphism" advice: cards, the bar and sheets are frosted (owner, 19 Nov).
 Keep it, but never add new glass surfaces or glows beyond it.
-One corner (3 Dec): `--r-control` 6 (a button, a field), `--r-inner` 10 (a block inside a card), `--r-card` 16 (every slide card, sheet, panel, menu, Treat and Tests card, on every device; it was 2D's clamp 16 to 28 floating and 18 stacked, and `--r-sheet` was this 16). `tests/card-corner.test.ts` holds it.
+One corner (3 Dec): `--r-control` 6 (a button, a field), `--r-inner` 10 (a block inside a card), `--r-card` 16 (every slide card, sheet, panel, menu, Treat and Tests card, on every device; it was a clamp 16 to 28 floating and 18 stacked, and `--r-sheet` was this 16). `tests/card-corner.test.ts` holds it.
 Glass belongs to the surface (3 Dec): a box that is frosted says `data-glass` (Panel, Menu, Dialog and CardFrame do it for their box; a bar, plate, card or note a component draws sets it itself), and `glass.css` has one rule per state (blur, reduced transparency, blur off, both) that reads it. A new surface is frosted in all four by wearing the attribute; tests/glass.test.ts lists every site.
 
 ## 1. Before you design anything
@@ -30,7 +30,7 @@ Glass belongs to the surface (3 Dec): a box that is frosted says `data-glass` (P
 - Load the `human-designer` (and for words, `human-writer`) skill before any mock.
 - Check every mock against section 0 before sending. A mock with a dot-pill is a failed mock.
 - Mocks use the app's real tokens, fonts and colour functions, and are checked at 4x before they are sent.
-- An approved look is the spec: read its sheet in `docs/approved/` and build exactly it. The 2D app is no longer the reference (owner, 22 Nov).
+- An approved look is the spec: read its sheet in `docs/approved/` and build exactly it.
 - Every option in a mock passes section 0 and the self-check in section 7 before the owner sees it. An option that breaks a rule is dropped, never offered and never recommended (owner, 24 Nov, on an underlined-tab option: "basically AI design and NOT humanized design").
 
 ## 2. Motion: everything eases
@@ -111,7 +111,7 @@ Note timing follows length (about 250 ms a word, 3.2-10 s) and a note stays whil
 
 ## 6. Callouts and readouts
 
-- **Callouts follow 2D:** a 4 px red ring, a red leader of the same weight, red words, a soft blur inside the ring, placed in clear space.
+- **Callouts:** a 4 px red ring, a red leader of the same weight, red words, a soft blur inside the ring, placed in clear space.
 - Leaders never cross vessels; names clear the tube edge by 3 px; leaders keep 8 px of air; the © credit is a keep-out.
 - **Readouts appear only once the reading has settled and the camera has settled**, never mid-dive or mid-zoom, and never flicker while measuring.
   A small move of what they point at is carried (they glide), not a cut.

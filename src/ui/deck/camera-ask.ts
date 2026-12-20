@@ -49,7 +49,7 @@ function widened(s: Shot, k: number): Shot {
 export function cameraAsk(v: View, at: CathState | null): CameraAsk {
   if (v.words === 'case') return { view: 'body', shot: 'play', chase: false, own: true };
   const view = (v.scene ? v.scene.view : 'body') as CameraAsk['view'], body = view === 'body' && !v.slide?.visual;
-  // (the catheter's own shots: the tip close up, the balloon just behind it and the vein ahead (2D cathFocus 'tip', both). The route step keeps the slide's own, the whole way in)
+  // (the catheter's own shots: the tip close up, the balloon just behind it and the vein ahead (original cathFocus 'tip', both). The route step keeps the slide's own, the whole way in)
   const close = body ? closeUpOf(at) : null;
   // (print notes: a station that does not step is framed wider, so the hexagon's corners stand in the tile)
   const station = notesCamera.stationWiden > 1 && view === 'lobule' && isWidenedStation(v.scene?.lobuleCam);

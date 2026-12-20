@@ -1,4 +1,4 @@
-// The words of the library, the import dialog and the handout: the 2D app's, character for character (presenter-library.js, menu.js, handout.js).
+// The words of the library, the import dialog and the handout: the original, character for character (presenter-library.js, menu.js, handout.js).
 export const W = {
   finishTalk: 'Finish the talk',
   newScriptTitle: 'New script', newScriptLabel: 'Name', newScriptValue: 'My script', newScriptYes: 'Create',

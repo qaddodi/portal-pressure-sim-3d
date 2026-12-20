@@ -1,4 +1,4 @@
-// The sinusoid's captions as 2D writes them (sinusoid-view.js caption / pageRun, label-captions.js leadMarks), so the 2D stylesheets that came with the app (styles/app-03-layouts.css `.sv-region`,
+// The sinusoid's captions as the original writes them (sinusoid-view.js caption / pageRun, label-captions.js leadMarks), so the lifted stylesheets (styles/app-03-layouts.css `.sv-region`,
 // `.sv-region-<key>`, `.sv-end`; app-01-chrome.css `.leader-dot`) set their type, case, colour and halo and nothing here repeats a number of theirs:
 //   a caption is <div class="sv-region sv-region-<key>" data-target="sinusoid:…"> <span>NAME</span> <span class="v"><b>figure</b> unit</span> … </div>
 //   the ends (the portal venule, the central vein) are written exactly as the Sinusoid's own, with `sv-end` added: 'sv-region sv-region-sin sv-end'.
@@ -8,9 +8,9 @@
 import { LEAD_LOOK } from './lead-look.ts';
 import type { NameKey } from './names.ts';
 
-/** The class a caption wears (2D: caption(key, cls) with the ends' `'sv-region sv-region-sin sv-end'`, every other `sv-region sv-region-<key>`). */
+/** The class a caption wears (original: caption(key, cls) with the ends' `'sv-region sv-region-sin sv-end'`, every other `sv-region sv-region-<key>`). */
 export const regionClass = (key: NameKey): string => (key === 'in' || key === 'out' ? 'sv-region sv-region-sin sv-end' : `sv-region sv-region-${key}`);
-/** The names that are in sentence case (the readings' names): 2D's stylesheet rule, listed here only for the tests that hold the layer to it. */
+/** The names that are in sentence case (the readings' names): the original stylesheet rule, listed here only for the tests that hold the layer to it. */
 export const SENTENCE_KEYS: readonly NameKey[] = ['in', 'out', 'sin', 'fen', 'lymph', 'inlet'];
 /** The accessory names (cells, bands, protein): they rank under the pressures on screen (app-03-layouts.css) and on paper (`data-rank`, names-dom.ts QUIET_PT). */
 export const QUIET_KEYS: readonly NameKey[] = ['hsc', 'hep', 'kup', 'bc', 'disse', 'alb'];
@@ -19,7 +19,7 @@ export const QUIET_KEYS: readonly NameKey[] = ['hsc', 'hep', 'kup', 'bc', 'disse
 export interface KeyMark { fill: string; edge: string; px: number }
 /** One node of a caption: a span or a bold figure, with its class and its children (text or nodes). */
 export interface RNode { tag: 'span' | 'b' | 'i'; cls?: string; style?: Readonly<Record<string, string>>; kids: (RNode | string)[] }
-/** A caption's children as 2D's pageRun writes them: the name (its lines split by the stylesheet's `white-space: pre-line`), then one `.v` per reading, its figure in <b> and its unit after it,
+/** A caption's children as pageRun writes them: the name (its lines split by the stylesheet's `white-space: pre-line`), then one `.v` per reading, its figure in <b> and its unit after it,
  *  split at `~` (`"100%~open"`, `"1,320~mL/day · Protein|87%~of plasma"`); a reading with no unit is the figure alone; after `word|`, the word on a line above it.
  *  `note` is the one line a tap adds (SV_NOTE), set in the unit's type. */
 export function regionTree(name: string, value: string, note: string | null = null, mark: KeyMark | null = null): RNode[] {
@@ -40,7 +40,7 @@ export function regionTree(name: string, value: string, note: string | null = nu
 /** The tree as one string, to tell when a caption's words have changed. */
 export const treeKey = (t: readonly RNode[]): string => JSON.stringify(t);
 
-/** The ringed dot where a leader lands (2D: `.leader-dot { fill: var(--stage-bg); stroke: var(--text-2); stroke-width: 1.3 }` of radius 2.4 over `.leader-dot-halo { fill: var(--stage-bg) }` of radius 5), as the CSS
+/** The ringed leader dot (`.leader-dot { fill: var(--stage-bg); stroke: var(--text-2); stroke-width: 1.3 }` of radius 2.4 over `.leader-dot-halo { fill: var(--stage-bg) }` of radius 5), as the CSS
  *  of one circle: the box is the dot and its ring (a stroke is centred on its radius), the halo the paper round it out to 5. */
 export function dotCss(): { size: number; ring: number; halo: number } {
   const { dotR, ringWidth, haloR } = LEAD_LOOK;

@@ -1,6 +1,6 @@
 // The Doppler's probe and sample gate, outside the pane: the pane is only in the page while it is open, and the figure's ultrasound probe (the scene's device) reads the same vessel and
 // shows only while the Doppler is the instrument on show. The vessel is the model's own (the frame names the vessel the worker's `vel` channel follows: engine `probe` message);
-// the gate is a stent's sample spot (2D store.dopGate, shared with the figure, whose stent glows in the Doppler's green over that third).
+// the gate is a stent's sample spot (original store.dopGate, shared with the figure, whose stent glows in the Doppler's green over that third).
 import { create } from 'zustand';
 import { sendEngine, onFrame } from '../../../engine/index.ts';
 import { useTests } from '../store.ts';
@@ -9,7 +9,7 @@ export type Gate = 'proximal' | 'mid' | 'distal' | 'site';
 interface DopplerProbe {
   /** the vessel (edge id) the probe samples */
   probe: string;
-  /** where along a TIPS or DIPS the trace and reading come from, or null for the 2D default ('mid') */
+  /** where along a TIPS or DIPS the trace and reading come from, or null for the original default ('mid') */
   gate: Gate | null;
   setGate(g: Gate | null): void;
 }

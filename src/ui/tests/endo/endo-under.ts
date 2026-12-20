@@ -1,4 +1,4 @@
-// The scope's picture, shaded per pixel by the 2D app's own shader (kit/endo-shader.js) on the shared chart drawer's context, under the chart's shapes (the drawer's `under` hook, as the
+// The scope's picture, shaded per pixel by the original's own shader (kit/endo-shader.js) on the shared chart drawer's context, under the chart's shapes (the drawer's `under` hook, as the
 // FibroScan's map and the Doppler's spectrum do: no second WebGL context). The field is a square inside the chart's buffer: the lumen's circle (R = half the box less 4 px for the bezel's outer edge); the
 // balloon, the bleed and the bezel are shapes over it (frame.ts). Everything the shader needs is the field state (grow, vis, red, def[4], kn[16]) and the columns' constants (endo-columns.js).
 import type { Under } from '../../charts/gl.ts';
@@ -16,7 +16,7 @@ const rgb = (name: string): [number, number, number] => {
   const c = parseColour(t);
   return [c[0] * 255, c[1] * 255, c[2] * 255];
 };
-/** The shader's text with its colours written in (2D's `G` and `G01`). */
+/** The shader's text with its colours written in (the original's `G` and `G01`). */
 export const endoShaderSource = (): string => endoFS(
   (n: string) => rgb(n).map((v) => v.toFixed(1)).join(', '),
   (n: string) => rgb(n).map((v) => (v / 255).toFixed(4)).join(', '),

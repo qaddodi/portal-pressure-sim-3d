@@ -1,4 +1,4 @@
-// The Trials pane's open trial: the Model line (2D trials-pane.js paintModel) and the Baveno VIII lines, as pure decisions.
+// The Trials pane's open trial: the Model line (original trials-pane.js paintModel) and the Baveno VIII lines, as pure decisions.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TRIALS, BAVENO_VIII } from '../src/ui/charts/trial/trials.generated.ts';
@@ -23,7 +23,7 @@ test('every trial\'s treated arm is read for what the model can run: a beta-bloc
   assert.equal(rxOn({ name: 'TIPS', patch: { tips: { on: true, d: 8 } } }, { tips: { on: false } }), false);
 });
 
-test('the Model line says what each case of the 2D card says: none, albumin, hidden, already on, waiting, the engine\'s numbers', () => {
+test('the Model line says what each case of the original card says: none, albumin, hidden, already on, waiting, the engine\'s numbers', () => {
   const bb = Object.values(TRIALS).find((x) => modelRx(x)?.name === 'carvedilol')!;
   const tipsT = Object.values(TRIALS).find((x) => modelRx(x)?.name === 'TIPS')!;
   const none = Object.values(TRIALS).find((x) => modelRx(x) === null)!;

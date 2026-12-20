@@ -1,5 +1,5 @@
 // A control in the shell whose work belongs to a later batch (Treat, Tests, History, Compare, the Circuit and lobule views…). The control is on the screen with the
-// 2D app's words; this table says whether anything is behind it. A batch that builds the feature calls `registerFeature` and the control starts working; until
+// the original words; this table says whether anything is behind it. A batch that builds the feature calls `registerFeature` and the control starts working; until
 // then a tap says so, once, in a line (never nothing, never a dead button). The parity score counts a control as present either way and as wired only when a handler is here.
 import { useShell } from './store.ts';
 import { notYet } from './words.ts';

@@ -19,8 +19,8 @@
   "expires": "2026-12-26"
  },
  "tests/audit-card-layout.test.ts": {
-  "owner": "Whoever last changed the 2D presenter stylesheet or merged2d (red at the integration tip, 19 Dec)",
-  "why": "Case 4 matches /\\.pz-step { font-size: max(12px, .68em) }/ in merged2d('app-04-presenter.css') and gets an empty input; red at origin/claude/project-thread-ge1swr (b0a0215) before the live-panes push, which does not touch it.",
+  "owner": "Whoever last changed the 2D presenter stylesheet or mergedCss (red at the integration tip, 19 Dec)",
+  "why": "Case 4 matches /\\.pz-step { font-size: max(12px, .68em) }/ in mergedCss('app-04-presenter.css') and gets an empty input; red at origin/claude/project-thread-ge1swr (b0a0215) before the live-panes push, which does not touch it.",
   "since": "2026-12-19",
   "expires": "2026-12-26"
  },

@@ -7,7 +7,7 @@
 // clock, curve and time as the card's edge. FLIP. Pure maths here; the card and its boxes are read once per change, at rest,
 // never in a frame. A figure that does not change size or place is left alone; Reduce Motion lands at once (menu/motion.ts glide).
 import { flushSync } from 'react-dom';
-// @ts-ignore plain JS copied from the 2D app
+// @ts-ignore plain JS copied from the original
 import { cssCurve, D_SMALL, EASE_ARRIVE } from '../kit/ease.js';
 import { glide, type Glide } from '../../menu/motion.ts';
 import { readBox } from '../../layout-snap.ts';
@@ -37,7 +37,7 @@ export function flipAt(f: Flip, k: number): { translate: string; scale: string }
 }
 const put = (el: HTMLElement, t: { translate: string; scale: string }): void => { el.style.translate = t.translate; el.style.scale = t.scale; };
 
-/** What a Tests pane draws its pictures in: the charts' boxes (2D `.chart-box`: profile, over time, doppler, HVPG, FibroScan),
+/** What a Tests pane draws its pictures in: the charts' boxes (original `.chart-box`: profile, over time, doppler, HVPG, FibroScan),
  * the Over-time beat card, and any box an instrument marks `data-figure` (the scope's disc, endo.css; the belly's dial, back beside the belly on Mohammad's ruling of 3 Dec 2026). */
 export const FIGURES = '.dock-pane.active :is(.chart-box, [data-figure])';
 

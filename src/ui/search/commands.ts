@@ -1,4 +1,4 @@
-// The search's commands: the 2D app's list (parity/inventory.json, through strings.generated.ts) with the work behind each. A command whose work is not in the 3D app yet
+// The search's commands: the original list (parity/inventory.json, through strings.generated.ts) with the work behind each. A command whose work is not in the 3D app yet
 // stays in the list (type "tips 8" and it is there) and says so when run; the empty field offers only what works.
 import { UI } from '../strings.generated.ts';
 import { norm, type Command } from './match.ts';
@@ -31,12 +31,12 @@ export interface Extra extends Command { wired: boolean }
 const DAYS: Record<string, number> = { '+1 week': 7, '+1 month': 30, '+6 months': 180, '+1 year': 365 };
 const FEATURE_OF: Record<string, FeatureId> = { 'Undo the last change': 'undo', 'Compare from here': 'compare', Tests: 'tests', 'Doppler of the portal vein': 'tests', Endoscopy: 'tests' };
 
-/** The work behind a 2D command, or null where it is not in the 3D app yet. */
+/** The work behind a command, or null where it is not in the 3D app yet. */
 export function work(group: string, title: string): ((n: number | null) => void) | null {
   const sh = () => useShell.getState();
   if (group === 'Tests') {
     const pane = TESTS_PANE[title];
-    // (2D palette.js: the Doppler command puts the probe on the portal trunk first)
+    // (original palette.js: the Doppler command puts the probe on the portal trunk first)
     if (pane && BUILT_PANES.includes(pane)) return () => { if (title === 'Doppler of the portal vein') setDopplerProbe('PV_TRUNK'); useTests.getState().show(pane); };
   }
   if (group === 'Time') {
@@ -51,7 +51,7 @@ export function work(group: string, title: string): ((n: number | null) => void)
     if (lens) return () => { sceneApi.setLens(lens.id as LensId); sh().say(lensToast(lens.name, lens.note)); };
     const view = VIEWS.find((v) => title === viewCommandTitle(v.id));
     if (view) return () => { goToView(view.id); };   // (every view of the one list, the sinusoid too)
-    if (title === 'Tests') return () => { runFeature('tests', title); };   // (2D ctx.instruments: the Tests card, up or down)
+    if (title === 'Tests') return () => { runFeature('tests', title); };   // (original ctx.instruments: the Tests card, up or down)
   }
   if (group === 'App') {
     // Home: back to the start of free play, from wherever the person is (a talk ends, the sheets close, the figure is the body again, fitted)
@@ -61,7 +61,7 @@ export function work(group: string, title: string): ((n: number | null) => void)
     if (title === 'Appearance: light or dark') return () => { const s = useSettings.getState(); s.setLook(document.documentElement.dataset.look === 'light' || document.documentElement.dataset.look === 'soft' ? 'dark' : 'light'); };
     const look = LOOK_IDS.find((id) => title === `Appearance: ${UI.looks.find((l) => l.id === id)!.name}`);
     if (look) return () => useSettings.getState().setLook(look as LookId);
-    if (title === 'Copy link to this view') return () => shareView();   // (the 2D share link: patient, settings, view, selection, camera; the menu's Copy link is the same one)
+    if (title === 'Copy link to this view') return () => shareView();   // (the original share link: patient, settings, view, selection, camera; the menu's Copy link is the same one)
   }
   return null;
 }
@@ -79,16 +79,16 @@ export function buildCommands(start: (deckId: string) => void): Extra[] {
     const view = c.group === 'View' ? VIEWS.find((v) => c.title === viewCommandTitle(v.id)) : undefined;
     add(c.group, c.title, work(c.group, c.title), view ? `${c.kw} ${VIEW_WORDS[view.id]}` : c.kw, c.num, c.hint, FEATURE_OF[c.title]);
   }
-  // Every figure view is a command, whether or not the 2D inventory lists it (it stops at the lobule; the sinusoid is the 3D app's own pill).
+  // Every figure view is a command, whether or not the original inventory lists it (it stops at the lobule; the sinusoid is the 3D app's own pill).
   for (const v of VIEWS) {
     const title = viewCommandTitle(v.id);
     if (!out.some((c) => c.group === 'View' && c.title === title)) add('View', title, work('View', title), VIEW_WORDS[v.id], null, '');
   }
-  if (!out.some((c) => c.group === 'Go to' && c.title === 'Ascites')) add('Go to', 'Ascites', work('Go to', 'Ascites'), 'organ select', null, '');   // (2D lists it; the inventory's Go to rows stop at the spleen)
+  if (!out.some((c) => c.group === 'Go to' && c.title === 'Ascites')) add('Go to', 'Ascites', work('Go to', 'Ascites'), 'organ select', null, '');   // (the Go to rows stop at the spleen)
   for (const [title, pane] of Object.entries(TESTS_PANE)) {
     if (!out.some((c) => c.group === 'Tests' && c.title === title)) add('Tests', title, work('Tests', title), `tests pane ${pane}`, null, '');
   }
-  // What the menus hold that the 2D list does not: every history, From readings, the Complete Book and the Over time chart (tests/search-everything.test.ts keeps the list whole)
+  // What the menus hold that the original list does not: every history, From readings, the Complete Book and the Over time chart (tests/search-everything.test.ts keeps the list whole)
   const openHistory = (id: string) => () => { void import('../histories/HistoryPv.tsx').then((m) => m.openFromMenu(id, false)); };
   for (const h of HISTORIES) add('History', h.name, openHistory(h.id), `histories story course ${h.group} ${h.where} ${h.path}`, null, '');
   add('App', 'From readings', () => { void import('../readings/FromReadings.tsx').then((m) => m.openFromReadings()); }, 'work backward fit readings hvpg doppler patient from measurements', null, '');

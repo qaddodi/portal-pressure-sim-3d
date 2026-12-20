@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { EndoScope, scopeEntryD, scopeWay, glueScopeWay, retroScopeWay, topFadeU } from '../src/scene/devices/probes/scope.ts';
-import { esoFadeAt, y2d } from '../src/scene/figure-frame.ts';
+import { esoFadeAt, yPlane } from '../src/scene/figure-frame.ts';
 
 const DT = 16, TOL = 0.06;
 type Ask = { on: boolean; mode: 'scope' | 'eus' | 'glue'; site?: 'eso' | 'gas'; place?: boolean; station?: 'pv' | 'hv' };
@@ -20,10 +20,10 @@ function alphaAt(part: any, u: number): number {
   return k * (U.fade.value as number);
 }
 
-/** The worst excess of the scope's drawn alpha over the esophagus's own at the same height, this frame, and the highest height (2D y, smaller is higher) where anything of it shows. */
+/** The worst excess of the scope's drawn alpha over the esophagus's own at the same height, this frame, and the highest height (figure y, smaller is higher) where anything of it shows. */
 function frame(sc: any): { excess: number; top: number } {
   let excess = 0, top = Infinity;
-  const look = (a: number, y: number, _what = ""): void => { const e = esoFadeAt(y2d(y)); excess = Math.max(excess, a - e); if (a > 0.01) top = Math.min(top, y2d(y)); };
+  const look = (a: number, y: number, _what = ""): void => { const e = esoFadeAt(yPlane(y)); excess = Math.max(excess, a - e); if (a > 0.01) top = Math.min(top, yPlane(y)); };
   const p = sc.parts_;
   if (!(sc.d > 0.5)) return { excess, top };
   const sh = sc.shaft, n = sh.n;
@@ -63,7 +63,7 @@ for (const [name, asks] of CASES) {
   test(`${name}: nothing of the scope shows above the esophagus's upper fade, going in or out`, () => {
     const r = walk(asks);
     assert.ok(r.excess <= TOL, `the scope is drawn ${r.excess.toFixed(3)} stronger than the esophagus at its height`);
-    assert.ok(r.top >= -40 - 1e-6, `the highest point of the scope that shows is at 2D y ${r.top.toFixed(1)}, above where the esophagus is gone (-40)`);
+    assert.ok(r.top >= -40 - 1e-6, `the highest point of the scope that shows is at the original y ${r.top.toFixed(1)}, above where the esophagus is gone (-40)`);
   });
 }
 
@@ -86,5 +86,5 @@ test('the EUS-PPG run that drives the scope (Tests card and its slides) from the
     const f = frame(sc); excess = Math.max(excess, f.excess); top = Math.min(top, f.top);
   }
   assert.ok(excess <= TOL, `drawn ${excess.toFixed(3)} stronger than the esophagus`);
-  assert.ok(top >= -40 - 1e-6, `highest shown at 2D y ${top.toFixed(1)}`);
+  assert.ok(top >= -40 - 1e-6, `highest shown at the original y ${top.toFixed(1)}`);
 });

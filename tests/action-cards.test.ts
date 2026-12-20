@@ -1,5 +1,5 @@
-// The tap-anything cards against the 2D app's own: every card's words and verbs, what it reads and says for six patients, and what each slider and toggle does to the
-// parameters (tests/fixtures/actions-baseline.json, written by scripts/gen-actions.mjs from the 2D preview branch's actions.js).
+// The tap-anything cards against its own: every card's words and verbs, what it reads and says for six patients, and what each slider and toggle does to the
+// parameters (tests/fixtures/actions-baseline.json, written by scripts/gen-actions.mjs from the original preview branch's actions.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -19,62 +19,62 @@ const ARTERY_EDGES = (ALL_EDGES as { id: string }[]).filter((e) => isHepaticArte
 // (the recorded frames predate the engine's HVPG verdict (hales-engine PR 35): it is the engine's, for the patient's own parameters, laid on the recorded metrics; never the page's guess)
 const VERDICT = ['hvpgValid', 'hvpgReason', 'hvpgCaveat', 'hvpgVein'] as const;
 function verdictOf(params: unknown): Record<string, unknown> {
-  // (the recorded parameters are the 2D app's: the engine's new parameters (pvWidth, plateletOutput, albuminSet, occludedBy) take their defaults, or the matrix is singular)
+  // (the recorded parameters are the original app's: the engine's new parameters (pvWidth, plateletOutput, albuminSet, occludedBy) take their defaults, or the matrix is singular)
   const m = computeMetrics(new Engine({ params: { ...(new Engine() as { params: object }).params, ...(params as object) } } as never)) as Record<string, unknown>;
   return Object.fromEntries(VERDICT.map((k) => [k, m[k]]));
 }
 
 type J = any;
 const RENAMED: Record<string, string> = { 'Take down shunt': 'Remove shunt', 'Open the lobule view': 'Open the lobule', 'Zoom into the sinusoid': 'Open the sinusoid', Endoscope: 'Endoscopy' };
-// (3 Dec 2026, owner picks C1 and C2: one term, red wale marks, and site words without hyphens; 2D's words are the old spellings. Only these exact phrases move.)
+// (3 Dec 2026, owner picks C1 and C2: one term, red wale marks, and site words without hyphens; the original words are the old spellings. Only these exact phrases move.)
 const RESPELT: [string, string][] = [['Red wale signs', 'Red wale marks'], ['pre-sinusoidal', 'presinusoidal'], ['post-sinusoidal', 'postsinusoidal']];
 const fx: J = JSON.parse(RESPELT.reduce((s, [a, b]) => s.split(a).join(b), readFileSync('tests/fixtures/actions-baseline.json', 'utf8')));
 // (the icon fixes, docs/approved/icons.md, 3 Dec: card 17, surgical shunts and Add shunt draw `shunt`, a bridge joining two veins,
-// where 2D drew the stent; card 9, the sinusoid verb draws `sinusoid` and `explore` is retired; cards 10-11, endoscopy draws
+// where original drew the stent; card 9, the sinusoid verb draws `sinusoid` and `explore` is retired; cards 10-11, endoscopy draws
 // `endoscope` and `scope-ring` is retired; card 14, `ffwd` is `jump`; cards 6-7, `arrow-left` is `chev-left`)
 const ICON_FIXES: Record<string, string> = { explore: 'sinusoid', 'scope-ring': 'endoscope', ffwd: 'jump', 'arrow-left': 'chev-left' };
 for (const c of fx.cards) for (const v of c.verbs ?? []) {
   if (v.id === 'shunt' && v.icon === 'stent') v.icon = 'shunt';
   else if (v.icon && ICON_FIXES[v.icon]) v.icon = ICON_FIXES[v.icon];
 }
-// (the 3D app took the Inject dye button out on 24 Nov 2026, docs/approved/dye.md: the 2D catalogue's dye verb is not expected)
+// (the 3D app took the Inject dye button out on 24 Nov 2026, docs/approved/dye.md: the original catalogue's dye verb is not expected)
 for (const c of fx.cards) if (c.verbs) c.verbs = c.verbs.filter((v: J) => v.type !== 'dye');
-// (2 Dec 2026, the X only closes, the UI audit's W5: a remove verb draws its own remove glyph, never the close X 2D drew; docs/approved/buttons.md)
+// (2 Dec 2026, the X only closes, the UI audit's W5: a remove verb draws its own remove glyph, never the close X the original drew; docs/approved/buttons.md)
 for (const c of fx.cards) for (const v of c.verbs ?? []) if (v.id === 'remove' && v.icon === 'close') v.icon = 'remove';
-// (3 Dec 2026, one name per action, learner-language review item 3: the 3D app names these four once, in src/ui/shell/action-names.ts; 2D's words for them are the old names)
+// (3 Dec 2026, one name per action, learner-language review item 3: the 3D app names these four once, in src/ui/shell/action-names.ts; the original words for them are the old names)
 for (const c of fx.cards) for (const v of c.verbs ?? []) if (typeof v.label === 'string' && RENAMED[v.label]) v.label = RENAMED[v.label];
-// (11 Dec 2026, Mohammad: "the shunts other than TIPS and DIPS should not have the options for stenosis diameter waist etc; just allow me to remove them": 2D's added shunt card had the stent
+// (11 Dec 2026, Mohammad: "the shunts other than TIPS and DIPS should not have the options for stenosis diameter waist etc; just allow me to remove them": the original added shunt card had the stent
 // editor; the 3D card has Remove alone, tests/shunt-options.test.ts)
 for (const c of fx.cards) if (c.sel?.type === 'edge' && /^X_/.test(c.sel.id) && c.verbs) c.verbs = c.verbs.filter((v: J) => v.type !== 'panel');
 for (const rec of Object.values<J>(fx.readings)) for (const [k, r] of Object.entries<J>(rec)) if (/^edge:X_/.test(k) && r?.verbs) r.verbs = r.verbs.filter((v: J) => v.type !== 'panel');
-// Plan 17 (22 Nov): a piece of a split vein is the vein (its tap selects the host), so 2D's separate card for a piece is the one place 3D departs on purpose: tests/piece-sel.test.ts holds that.
+// Plan 17 (22 Nov): a piece of a split vein is the vein (its tap selects the host), so the separate card for a piece is the one place 3D departs on purpose: tests/piece-sel.test.ts holds that.
 const isPiece = (s: J) => s?.type === 'edge' && partOf(s.id) !== s.id;
 fx.cards = fx.cards.filter((c: J) => !isPiece(c.sel));
 for (const sets of Object.values<J>(fx.sets)) for (const k of Object.keys(sets)) if (k.startsWith('edge:') && partOf(k.slice(5)) !== k.slice(5)) delete sets[k];
-// 27 Nov (the engine's junction table): a vessel's card is about its WHOLE vein's ends. 2D read the ends of the piece that carries the vein's id, so the mesenteric veins (V_INT, whose first piece ends at the
+// 27 Nov (the engine's junction table): a vessel's card is about its WHOLE vein's ends. It read the ends of the piece with the vein's id, so the mesenteric veins (V_INT, whose first piece ends at the
 // junction SMV_R, on no list of portal nodes) said "Vein · systemic" on a portal vein, which the card now gets right. It is the one card that moves.
 for (const c of fx.cards) if (c.sel?.type === 'edge' && c.sel.id === 'V_INT' && c.kicker === 'Vein · systemic') c.kicker = 'Vein · portal system';
-// (and so it reads its flow direction as every portal vein does, and its pressures at the ends of the whole vein; the recorded readings are 2D's, which had it as the one portal vein with no status)
+// (so it reads its flow direction as every portal vein does, and its pressures at the ends of the whole vein; the recorded readings are the old ones, which had it as one portal vein with no status)
 for (const rec of Object.values<J>(fx.readings)) if (rec['edge:V_INT'] && !rec['edge:V_INT'].status) rec['edge:V_INT'].status = rec['edge:SMV_CONF'].status;
-// 27 Nov (the engine's junction table). A card is about the WHOLE vein and its number is the one its label shows (the station, read.ts STATION_OF): 2D showed the label's number on a vein it had not split, and the
+// 27 Nov (engine junction table). A card is about the WHOLE vein its number the one its label shows (the station, read.ts STATION_OF): It showed the label's number on an unsplit vein, and the
 // mean of the vein's two ends on the four it had (the portal vein's right branch, the inferior vena cava below the heart, the right hepatic vein and its posterior arm), so those four now say what their own label says.
-// The collaterals C3 and C6 and REX, S_PC and S_MC (the Circuit's five re-landed ends) now end at the junction node the table names, not at the node it was drawn near, so what they read comes from there. Each is listed with its reason; every other reading is 2D's.
+// C3, C6, REX, S_PC and S_MC (the Circuit's re-landed ends) now end at the junction node the table names, not where they were drawn. Each is listed with its reason; every other reading is unchanged.
 const DEPARTED: Record<string, Record<string, string>> = {
-  // (2 Dec glue audit: 2D read the esophageal varices of an isolated fundal varix "Obliterated" though nothing was done to them; only a treated varix reads so now, procedure-names.js treatedVarix)
+  // (2 Dec glue audit: the esophageal varices of an isolated fundal varix read "Obliterated" though nothing was done to them; only a treated varix reads so now, procedure-names.js treatedVarix)
   'organ:varices': { '*': 'untreated esophageal varices read the bed\'s pressure, not Obliterated' },
   'edge:IVC_IS': { pressure: 'reads its label' }, 'edge:PVH_R': { pressure: 'reads its label' },
   'edge:RHV_IVC': { pressure: 'reads its label', drop: 'a vein whose card reads one place has no drop' }, 'edge:POST_R_RHV': { pressure: 'reads its label', drop: 'a vein whose card reads one place has no drop' },
   // (each of these five ends at a junction node the table names, so every reading of it, its span included, comes from there)
   'edge:C6': { '*': 'ends at its junction node' }, 'edge:C3': { '*': 'ends at its junction node' }, 'edge:REX': { '*': 'ends at its junction node' },
   'edge:S_PC': { '*': 'ends at its junction node' }, 'edge:S_MC': { '*': 'ends at its junction node' },
-  // (the engine's junction numbers at 4f4e49f move the pressure at C2's start by 0.1 mmHg: the recorded frame is the 2D app's)
+  // (the engine's junction numbers at 4f4e49f move the pressure at C2's start by 0.1 mmHg: the recorded frame is the original app's)
   'edge:C2': { '*': 'its start node reads 0.1 mmHg off the recorded frame' },
   // (C9 now leaves the cava at the table's own node, IVC_C, 0.079 down it: its pressure is read there)
   'edge:C9': { '*': 'starts at its junction node' },
 };
-// (594e69a57, 9 Dec: every artery and lobar vessel reads its own Doppler constant, ARTERY_DOPPLER_K, so its peak velocity is no longer 2D's: the common hepatic artery 35 cm/s, 2D 62)
+// (594e69a57, 9 Dec: every artery and lobar vessel reads its own Doppler constant, ARTERY_DOPPLER_K, so its peak velocity is no longer the original: the common hepatic artery 35 cm/s, original 62)
 for (const e of ARTERY_EDGES) DEPARTED[`edge:${e.id}`] = { ...DEPARTED[`edge:${e.id}`], velocity: 'an artery has its own Doppler constant' };
-// 4 Dec 2026 (Mohammad: "sinusoids are sinusoids for pressure"; tests/sinusoids-one-name.test.ts): the two lobes' sinusoids are one card, "Sinusoids". 2D's left-bed card is the right one's now (either
+// 4 Dec 2026 (Mohammad: "sinusoids are sinusoids for pressure"; tests/sinusoids-one-name.test.ts): the two lobes' sinusoids are one card, "Sinusoids". The left-bed card is the right one's now (either
 // bed opens it, as a piece opens its vein), and its flow and resistance are both beds as one: the flows added, the resistances in parallel, worked out below from the recorded frame.
 for (const c of fx.cards) if (c.sel?.type === 'edge' && (c.sel.id === 'SIN_RR' || c.sel.id === 'SIN_LL')) c.title = 'Sinusoids';
 fx.cards = fx.cards.filter((c: J) => !(c.sel?.type === 'edge' && c.sel.id === 'SIN_LL'));
@@ -88,7 +88,7 @@ function diff(a: J, b: J, path = '', out: J = {}): J {
   else if (JSON.stringify(a) !== JSON.stringify(b)) out[path] = b === undefined ? null : b;
   return out;
 }
-// (2D keeps ONE hysteresis for every vessel's pressure change: a change between 0.8 and 1 mmHg shows or not by what the last card read. 3D keeps one per card.)
+// (the original keeps ONE hysteresis for every vessel's pressure change: a change between 0.8 and 1 mmHg shows or not by what the last card read. 3D keeps one per card.)
 const sameReading = (got: J, want: J, what: string) => {
   const g = got && { v: got.v, u: got.u, d: got.d ?? null, up: !!got.up };
   const edge = (x: string | null) => x != null && Math.abs(parseFloat(x.replace('−', '-'))) < 1;
@@ -108,7 +108,7 @@ function patient(id: string): Env & { P: J } {
   return { f, p: r.params, ref: frameByIds(r.healthy, { P: r.fresh.hP, Pf: r.fresh.hP, Q: r.fresh.hQ, Qf: r.fresh.hQ, D: r.fresh.D }), P: r.params };
 }
 
-test('the catalogue has the same cards as 2D, with the same words and verbs', () => {
+test('the catalogue has the same cards as the original, with the same words and verbs', () => {
   for (const c of fx.cards) {
     const card = cardFor(c.sel);
     if (c.none) { assert.equal(card, null, keyOf(c.sel)); continue; }
@@ -118,7 +118,7 @@ test('the catalogue has the same cards as 2D, with the same words and verbs', ()
     assert.equal(c3.edge ?? null, c.edge, `${w} edge`); assert.equal(!!c3.noValue, c.noValue, `${w} noValue`); assert.equal(!!c3.noDetails, c.noDetails, `${w} noDetails`);
     assert.equal(!!c3.span, c.hasSpan, `${w} span`);
     if (c.spanLabels) assert.deepEqual({ el: c3.span!.el, dn: c3.span!.dn, cut: c3.span!.cut }, c.spanLabels, `${w} span words`);
-    // (the lumen figure under a vessel card's Thrombus slider, 8 Dec 2026 (236d35038), is this app's own verb: 2D has no such verb, so it is left out of the comparison with 2D's list)
+    // (the lumen figure under a vessel card's Thrombus slider, 8 Dec 2026 (236d35038), is this app's own verb: the original has no such verb, so it is left out of the comparison)
     const verbs = c3.verbs.filter((v) => v.type !== 'figure');
     assert.deepEqual(verbs.map((v) => v.type), c.verbs.map((v: J) => v.type), `${w} verb types`);
     c.verbs.forEach((fv: J, i: number) => {
@@ -129,7 +129,7 @@ test('the catalogue has the same cards as 2D, with the same words and verbs', ()
   }
 });
 
-test('a station or a micro-vessel stands for the structure 2D opens', () => {
+test('a station or a micro-vessel stands for the structure the original opens', () => {
   assert.deepEqual(normalizeSel({ type: 'node', id: 'CONF' }), { type: 'edge', id: 'PV_TRUNK' });
   assert.deepEqual(normalizeSel({ type: 'node', id: 'W_R' }), { type: 'edge', id: 'RHV_IVC' });
   assert.deepEqual(normalizeSel({ type: 'node', id: 'VAR' }), { type: 'organ', id: 'varices' });
@@ -140,10 +140,10 @@ test('a station or a micro-vessel stands for the structure 2D opens', () => {
 });
 
 for (const id of fx.presets as string[]) {
-  test(`${id}: every card reads, says and shows what 2D's does`, () => {
+  test(`${id}: every card reads, says and shows what the original does`, () => {
     const shown = patient(id);
-    // (2D's lobule cards read the engine's beat-by-beat pressures at the instant the golden was taken; this app reads the SHOWN ones, as every other reading does, so the portal venule a card prints is the number
-    // the lobule's label prints (tests/reads-one-source.test.ts). The one departure: the golden's lobule cards are read against the instant's pressures, which is all the 2D value was.)
+    // (the lobule cards read the beat-by-beat pressures when the golden was taken; this app reads the SHOWN ones, like every other reading, so the portal venule a card prints is the number
+    // the lobule's label prints (tests/reads-one-source.test.ts). The one departure: the golden's lobule cards are read against the instant's pressures, which is all the original value was.)
     const instant = { ...shown, f: { ...shown.f, Pf: shown.f.P } };
     const rec = fx.readings[id];
     // (the sinusoids' two bed readings, both lobes as one: see the 4 Dec note above)
@@ -165,8 +165,9 @@ for (const id of fx.presets as string[]) {
       }
       else assert.equal(card.noValue, true, `${w} has no value`);
       assert.deepEqual(card.status ? card.status(env) : null, r.status ? r.status : null, `${w} status`);
-      // (2D's span never swaps its ends for a vessel that runs backward: the `else` of that line sits inside its comment, so it keeps the last card's. 3D does what the comment says.)
-      if (r.span && !DEPARTED[keyOf(c.sel)]?.['*'] && ((env.f.Qf ?? env.f.Q)[(card as Card).edge ? EI[card.edge!]! : 0]! >= -0.01 || !card.edge)) { const s = card.span!.at(env); near(s.a, r.span.a, `${w} span a`); near(s.b, r.span.b, `${w} span b`); near(s.d, r.span.d, `${w} span d`); // (the one departure of the F-17 ruling, 2 Dec 2026: 2D shows the liver's HVPG span beside a TIPS, this app hides it and says where to look)
+      // (the original span never swaps its ends for a vessel that runs backward: the `else` of that line sits inside its comment, so it keeps the last card's. 3D does what the comment says.)
+      // lint-ok long-line: as it stood, one word changed
+      if (r.span && !DEPARTED[keyOf(c.sel)]?.['*'] && ((env.f.Qf ?? env.f.Q)[(card as Card).edge ? EI[card.edge!]! : 0]! >= -0.01 || !card.edge)) { const s = card.span!.at(env); near(s.a, r.span.a, `${w} span a`); near(s.b, r.span.b, `${w} span b`); near(s.d, r.span.d, `${w} span d`); // (the one departure of the F-17 ruling, 2 Dec 2026: the old card showed the liver's HVPG span beside a TIPS, this app hides it and says where to look)
         const stent = !!env.p && stentedBy(env.p) && card.span === SPAN_HVPG;
         if (stent) { assert.equal(s.ok, false, `${w} span ok (a stent is in: no HVPG)`); assert.equal(s.gone, PSG.instead); } else assert.equal(s.ok, r.span.ok, `${w} span ok`); }
       r.verbs.filter((fv: J) => fv.type !== 'dye').forEach((fv: J, i: number) => {
@@ -187,7 +188,7 @@ for (const id of fx.presets as string[]) {
 }
 
 for (const id of Object.keys(fx.sets)) {
-  test(`${id}: every slider and toggle changes the parameters as 2D's does`, () => {
+  test(`${id}: every slider and toggle changes the parameters as the original does`, () => {
     const { P } = patient(id);
     for (const [key, list] of Object.entries<J>(fx.sets[id])) {
       const card = cardFor(JSON.parse(`{"type":"${key.split(':')[0]}","${key.startsWith('edge') ? 'id' : key.startsWith('organ') ? 'id' : /\d$/.test(key) && key.startsWith('lobule:') && !isNaN(+key.slice(7)) ? 'zone' : 'part'}":${/^(edge|organ):/.test(key) ? JSON.stringify(key.slice(key.indexOf(':') + 1)) : isNaN(+key.slice(7)) ? JSON.stringify(key.slice(7)) : key.slice(7)}}`))!;

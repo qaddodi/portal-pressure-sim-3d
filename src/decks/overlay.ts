@@ -1,5 +1,5 @@
 // What the 3D app adds to a slide, in ONE place. The 3D files (src/decks/*/…copied.ts) hold a talk's own words and are edited directly
-// (since 28 Nov 2026 the 2D app is no longer their master copy). What the 3D app adds to a slide sits here, keyed by "deck/slide", and is merged
+// (since 28 Nov 2026 the original is no longer their master copy). What the 3D app adds to a slide sits here, keyed by "deck/slide", and is merged
 // onto the slide's own fields when the deck loads (`withOverlay`, called by source.ts for every deck, whoever wrote it).
 // A slide then carries its 3D additions as ordinary fields (`frame`, `also`, `scores`, `split`, `interact`), and nothing downstream looks a deck
 // or a slide up by name: a deck you author yourself writes the same fields and gets the same behaviour.
@@ -31,7 +31,7 @@ import { expandTalksIn } from './talk-links.ts';
 import { setBakedCut } from './hp/copied-of.ts';
 import { screenClass, screenCutsAt, eachPagesAt, eachTool, toolPartsAt, isBare, type ToolPart } from './screen-cuts.ts';
 
-/** The 3D fields a slide may carry beyond the 2D deck's own. */
+/** The 3D fields a slide may carry beyond the deck's own. */
 export interface SlideOverlay {
   /** a second level tab beside the slide's `site` (a level id) */
   also?: string;
@@ -46,7 +46,7 @@ export interface SlideOverlay {
 }
 export const OVERLAY_FIELDS = ['also', 'frame', 'scores', 'split', 'interact'] as const satisfies readonly (keyof SlideOverlay)[];
 
-/** Slides about two levels at once: the second level's tab beside the first (the 2D deck names one level per slide). Prehepatic 13: carvedilol is the cirrhosis beta-blocker (Baveno VIII), so the
+/** Slides about two levels at once: the second level's tab beside the first (the deck names one level per slide). Prehepatic 13: carvedilol is the cirrhosis beta-blocker (Baveno VIII), so the
  *  sinusoidal pressure problem carries a prehepatic clot (owner, 25 Nov). */
 const ALSO: Readonly<Record<string, string>> = { 'prehepatic/carv': 'pre' };
 
@@ -452,7 +452,7 @@ function holdFrames(deck: string, slides: CopiedSlide[]): CopiedSlide[] {
 
 // ---- a slide cut into several (was overlay.ts; kept in this file so the boot entry gains no file, tests/boot-entry.test.ts) -----------------------------------------
 // A slide whose words do not fit its card is cut into more slides, never into pages (Mohammad, 28 Nov: no "1 of 2", no card that changes size on a turn; "make it a whole new slide with a new
-// card"). The copied 2D deck stays as it is; this is laid on when the deck loads (decks/overlay.ts withOverlay, last), by "deck/slide": the slide becomes `n` slides in a row, the first keeping
+// card"). The copied deck stays as it is; this is laid on when the deck loads (decks/overlay.ts withOverlay, last), by "deck/slide": the slide becomes `n` slides in a row, the first keeping
 // its id and the others `<id>-2`, `<id>-3`. They stand on the same figure and keep the same instrument card (the card layer keeps a data card whose instrument is the same, ui/cards/keep.ts).
 //
 // The words are shared out by whole sentences, evenly, earlier slides taking the extra one: exactly what the page turn showed (ui/cards/pages.ts), so no word is added, dropped or reworded.
@@ -591,7 +591,7 @@ export const SPLIT_OWN: Readonly<Record<string, Readonly<Record<string, unknown>
   'variceal-bleed/path2-2': { mark: { edges: ['C1a', 'C1b'], label: 'Covered esophageal stent (preferred bridge)', kind: 'treat' } },
 };
 
-/** How many slides a talk has more than the 2D deck: every slide that became several adds the rest (the menu's count). */
+/** How many slides a talk has more than the deck: every slide that became several adds the rest (the menu's count). */
 export const splitExtra = (deckId: string, table: Readonly<Record<string, number>> = splitPages()): number =>
   Object.entries(table).reduce((a, [k, n]) => a + (k.startsWith(`${deckId}/`) ? n - 1 : 0), 0);
 

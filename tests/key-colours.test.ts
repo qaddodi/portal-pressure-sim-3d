@@ -1,5 +1,5 @@
 // The figure key (the chip on the figure: "Pressure drop Low → High") wears the colours the vessels are painted with: the lens colour key's own (legend.ts), in every look and for every lens
-// that has a key. It once kept the 2D table and drew green for Pressure drop while the vessels were purple (Mohammad, 22 Nov 2026). Root cause: a second copy of the colours; this fails on any divergence.
+// that has a key. It once kept a table and drew green for Pressure drop while the vessels were purple (Mohammad, 22 Nov 2026). Root cause: a second copy of the colours; this fails on any divergence.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -45,7 +45,7 @@ test('every key takes the legend\'s colours: velocity\'s bar is its legend\'s ba
   }
 });
 
-test('the key reads no 2D colour table of its own for ramps', () => {
+test('the key reads no original colour table of its own for ramps', () => {
   const src = readFileSync('src/scene/labels/key.ts', 'utf8');
   assert.ok(!/ramp-\$\{|`ramp-/.test(src), 'key.ts must not read the KEY_COLOURS ramp tokens');
 });

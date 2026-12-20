@@ -1,5 +1,5 @@
 // The atlas camera and the label anchors (atlas-look-plan §6, §7; owner's decision B, 19 Nov 2026): the anatomy rests face on with a long lens so the plate lines
-// up with the 2D app's, and every label dot stands on the vessel it names.
+// up with the original's, and every label dot stands on the vessel it names.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ import { REST as AT_REST, coursesOf } from '../src/scene/vessels/shape.ts';
 import { STATIONS } from '../src/scene/labels/stations.ts';
 import { TIER_Z } from '../src/scene/figure-frame.ts';
 import { TARGETS_FIG } from '../src/scene/labels/figure-targets.ts';
-/** A point station the 2D app lights as an organ and no vessel (the right atrium, the heart): it stands on that organ, not on a tube (tests/station-on-structure.test.ts; N2, 15 Dec). */
+/** A point station the original lights as an organ and no vessel (the right atrium, the heart): it stands on that organ, not on a tube (tests/station-on-structure.test.ts; N2, 15 Dec). */
 const organLit = (id: string): boolean => { const t = (TARGETS_FIG as Record<string, { edges?: readonly string[]; organ?: string }>)[id]; return !!t?.organ && !t.edges?.length; };
 const nodeZ = (id: string): number => NODE_Z.get(id)!;   // (the depth the vessels that meet at a node are drawn at; the dot's own place is stations.ts nodeAt)
 
@@ -96,14 +96,14 @@ test('Lower IVC and the SMV: at every rest shot and across the whole ±25° turn
 });
 
 test('a point station stands at the depth of its vessel, not on the front tier: the atrium on the cava, the varices on the collaterals', () => {
-  // (the placed anatomy has no tier planes: the atrium's point is where the cava's drawn course ends, the varices' where their course reaches their node, and neither is on the 2D front tier)
+  // (the placed anatomy has no tier planes: the atrium's point is where the cava's drawn course ends, the varices' where their course reaches their node, and neither is on the original front tier)
   const end = (id: string) => { const q = coursesOf(NETWORK_BY_ID.get(id)!, AT_REST)[0]!.pts; return q[q.length - 1]![2]; };
   assert.ok(Math.abs(nodeZ('RA') - end('IVCS_RA')) < 1e-6, `the atrium's point ${nodeZ('RA')} is on the cava's end ${end('IVCS_RA')}`);
   assert.ok(Math.abs(nodeZ('VAR') - end('C1a')) < 1e-6, `the varices' point ${nodeZ('VAR')} is on their course ${end('C1a')}`);
   for (const id of ['RA', 'VAR']) assert.ok(nodeZ(id) < TIER_Z.front - 0.02, `${id} is not on the front tier`);
   for (const id of ['RA', 'SIN_R', 'VAR']) assert.equal(nodeZ(id), NODE_Z.get(id), `${id}: where the vessels that meet there are drawn`);
   // (the dot is ON a drawn tube, inside its wall: stations.ts pointAt takes the placed node or the nearest point of a drawn target course (the atrium's dot is on the heart since 15 Dec);
-  //  on the 2D figure it was the node at the tier depth)
+  //  on the figure it was the node at the tier depth)
   for (const id of ['SIN_R', 'VAR']) {
     const p = STATIONS.find((x) => x.id === id)!.at(0, new Vector3());
     let inside = Infinity;
@@ -159,7 +159,7 @@ test('every station keeps its dot at every zoom: "Lower IVC" stands on the cava 
   };
   const iv = stationById('IVCI')!, conf = stationById('CONF')!;
   // (at rest each dot is where its own vessel is SEEN in the front view (stations.ts seenAt, the placed anatomy's rule: the lower cava passes behind the portal trunk and the renal veins, so its dot no longer
-  //  keeps the 2D figure's DOT_UNITS from the confluence's: no spot of it that is seen is that far from every other dot); the two never share a point, and the label solver keeps their names apart)
+  //  keeps the figure's DOT_UNITS from the confluence's: no spot of it that is seen is that far from every other dot); the two never share a point, and the label solver keeps their names apart)
   const ivAt = iv.at(iv.u0, new Vec()), confAt = conf.at(conf.u0, new Vec()), ivV = NETWORK_BY_ID.get(iv.vessel!)!;
   assert.ok(seenAt(ivV.host, ivV.radius, ivAt.x, ivAt.y, ivAt.z) > 0, 'Lower IVC rests where its cava is seen');
   assert.ok(Math.hypot(ivAt.x - confAt.x, ivAt.y - confAt.y) >= ivV.radius + NETWORK_BY_ID.get(conf.vessel!)!.radius, 'at rest the two dots are on two vessels, not one blot');
@@ -185,7 +185,7 @@ import { figureCourses } from '../src/scene/labels/stations.ts';
 test('the play shot\'s middle and half extents hold every organ outline and every vessel course at rest (it framed the plate, which is less: the foot was cut off in a short room: Tests sheet up, a slide)', () => {
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   const grow = (x: number, y: number) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); };
-  // (the organs as the placed anatomy draws them: their placed boxes, front view; the 2D plate's outlines (organ2d) are the old figure's, which reached x 1104 where no placed organ does)
+  // (the organs as the placed anatomy draws them: their placed boxes, front view; the original plate's outlines (organ2d) are the old figure's, which reached x 1104 where no placed organ does)
   for (const n of ['liver', 'stomach', 'esophagus', 'spleen', 'kidney-l', 'heart', 'heart-ra', 'duodenum', 'bowel', 'colon-seen']) {
     const b = placedBoxOfName(n); assert.ok(b, `no placed box for ${n}`);
     grow(b![0] * 300 + 700, -b![4] * 300 + 556); grow(b![3] * 300 + 700, -b![1] * 300 + 556);   // ([x0, y0, z0, x1, y1, z1])

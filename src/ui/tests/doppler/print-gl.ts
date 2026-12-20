@@ -1,4 +1,4 @@
-// The Doppler's spectrum as a picture, for the printed notes (owner, 14 Dec 2026: print the instruments as the app draws them, crisp). The app draws the trace with 2D's own shaders on the GPU
+// The Doppler's spectrum as a picture, for the printed notes (owner, 14 Dec 2026: print the instruments as the app draws them, crisp). The app draws the trace with its own shaders on the GPU
 // (spectrum-gl.ts); the notes run that same program once into the charts' shared context (charts/gl.ts pictureOf, no context of their own) at the paper's pixel ratio and keep the result as a
 // JPEG, so a spectrum on paper has the app's own grain, band and wall filter, not the stripes a vector stand-in can lay. The picture is made before the notes are written (the drawing is
 // asynchronous, the page is not), kept by the recording it is of; a recording with none (no WebGL2, or the program fails) is laid from shapes as before.

@@ -1,6 +1,6 @@
-// "Add shunt" (the card button, 2D: startShunt in stage-hover.js): from the selected vessel, the vessels it can be joined to light up, and a tap on one makes it
+// "Add shunt" (the card button; startShunt in stage-hover.js): from the selected vessel, the vessels it can be joined to light up, and a tap on one makes it
 // (TIPS, DIPS, portocaval, distal splenorenal, mesocaval or a custom shunt between the two stations), says "<name> created." and selects the new vessel. A tap on nothing, Esc or Cancel calls it off
-// ("Shunt canceled."). The card is put away while it waits (2D: a card is not shown while shunting) and comes back when it is called off. No hint card says what to tap (no tutorial popups, owner 22 Nov): the lit vessels are the cue. Registered as the 'shunt' feature by startShunting().
+// ("Shunt canceled."). The card is put away while it waits, back when called off. No hint card (no tutorial popups, owner 22 Nov): lit vessels are the cue. Registered as 'shunt' by startShunting().
 import { isFinger } from '../surface/gesture.ts';
 import { create } from 'zustand';
 import { clock } from '../../clock/frame.ts';
@@ -24,7 +24,7 @@ export const useShunting = create<{ now: Shunting | null }>(() => ({ now: null }
 let release: (() => void)[] = [];
 function end(): void { for (const f of release) f(); release = []; useShunting.setState({ now: null }); clearLayer('tool'); sceneApi.shunt.guide(null, 0, 0, ''); }
 
-/** Call the shunt off (Esc, Cancel, a tap on nothing): the vessel it started from is selected again, as 2D leaves it. */
+/** Call the shunt off (Esc, Cancel, a tap on nothing): the vessel it started from is selected again, as the original leaves it. */
 export function cancelShunt(silent = false): void {
   const s = useShunting.getState().now;
   if (!s) return;
@@ -44,7 +44,7 @@ function drop(id: string): void {
   selectStructure({ type: 'edge', id: c.select });
 }
 
-/** While a shunt waits (2D stage-hover.js shuntMove): a dashed line from the vessel it starts at follows the pointer, in the accent colour and in the danger colour over a vessel it cannot join; the target under the pointer
+/** While a shunt waits (stage-hover.js shuntMove): a dashed line from its start vessel follows the pointer, in the accent colour, danger over a vessel it cannot join; the target under the pointer
  *  is named: its name for the shunt it would make ("Distal splenorenal shunt") follows the pointer. Written once a frame by the clock, in transforms and opacity only (the line is drawn by the scene). */
 function aim(src: string, targets: ReadonlyMap<string, ShuntRule>): () => void {
   if (typeof document === 'undefined') return () => undefined;

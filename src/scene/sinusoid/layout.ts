@@ -1,12 +1,12 @@
-// Where everything of the sinusoid view stands: a port of the 2D app's placement (sinusoid-gl.js), in the sinusoid's own frame in micrometres (x along the flow,
-// portal end first; y across, up), so the 3D sinusoid has the same cells, pores, nuclei and canaliculi in the same places as the 2D one. The 2D shader and its
-// JavaScript share one integer hash; this is that hash and the functions built on it (tests/scene-sinusoid-layout.test.ts holds values taken from the 2D file).
+// Where everything of the sinusoid view stands: a port of the original placement (sinusoid-gl.js), in the sinusoid's own frame in micrometres (x along the flow,
+// portal end first; y across, up), so the 3D sinusoid has the same cells, pores, nuclei and canaliculi in the same places as the original one. The original shader and its
+// JavaScript share one integer hash; this is that hash and the functions built on it (tests/scene-sinusoid-layout.test.ts holds values taken from the original file).
 export const SLOT = 1;       // fenestra slots (µm): ten to a stretch of lining, with a sieve plate in it
 export const CELL = 24;      // hepatocyte pitch along a plate (µm)
 export const PORE_W = 0.6;
 /** The layers across the sinusoid, in µm, from its axis out: the lumen's half width, the endothelium, the space of Disse, one hepatocyte plate. */
 export const UM = { lum: 5, endo: 0.8, disse: 3.4, hep: 20 } as const;
-/** The 2D app's seeds: the main sinusoid's linings (upper, lower), its plates (upper, lower). */
+/** The original seeds: the main sinusoid's linings (upper, lower), its plates (upper, lower). */
 export const SEED = { poreUp: 3, poreDn: 5, nucUp: 41, nucDn: 42, plateUp: 29, plateDn: 71 } as const;
 
 const hsh = (x0: number): number => {
@@ -29,7 +29,7 @@ export function poreAt(j: number, sd: number): Pore | null {
 export const poreOpenness = (th: number, por: number): number => { const t = Math.min(1, Math.max(0, (por - th + 0.06) / 0.12)); return t * t * (3 - 2 * t); };
 /** Boundary j of a plate's cells (seed). */
 export const cellEdge = (j: number, sd: number): number => CELL * j + 7 * (h1(j, sd) - 0.5);
-/** A cell border's x at depth v into the plate (v 0 at its face on the space of Disse): the 2D's straight line with one gentle bend and a tilt, so neighbours fit like tiles. */
+/** A cell border's x at depth v into the plate (v 0 at its face on the space of Disse): the original's straight line with one gentle bend and a tilt, so neighbours fit like tiles. */
 export function edgeAt(j: number, sd: number, v: number): number {
   const vm = UM.hep * (0.3 + 0.4 * h1(j, sd + 9)), bend = 4 * (h1(j, sd + 10) - 0.5), tilt = 2.6 * (h1(j, sd + 11) - 0.5);
   return cellEdge(j, sd) + bend * (Math.abs(v - vm) / (0.5 * UM.hep) - 0.5) + tilt * (v / UM.hep - 0.5);
@@ -65,15 +65,15 @@ export function kupfferClear(want: number, nsd: number): number {
   }
   return best;
 }
-/** How far (µm) from a nucleus's centre its cell's swell hides the lining's fenestrae (2D: NUC_COVER). */
+/** How far (µm) from a nucleus's centre its cell's swell hides the lining's fenestrae (the original: NUC_COVER). */
 export const NUC_COVER = 4.4;
-/** Whether the swell of an endothelial nucleus (seed nsd) covers the lining at x (2D: underNucleus). */
+/** Whether the swell of an endothelial nucleus (seed nsd) covers the lining at x (the original: underNucleus). */
 export function underNucleus(x: number, nsd: number): boolean {
   const n = Math.floor(x / 38);
   for (let k = -1; k <= 1; k++) if (Math.abs(x - nucAt(n + k, nsd)) < NUC_COVER) return true;
   return false;
 }
-/** The fenestra a callout points at (2D: calloutPore): of a lining's pores near x, one the nuclei's swells leave showing, open the longest and near x, on screen between lo and hi when one is. x itself when none is clear. */
+/** The fenestra a callout points at (calloutPore): of a lining's pores near x, one the nuclei leave showing, open the longest, on screen between lo and hi. x itself when none is clear. */
 export function calloutPore(pores: readonly Pore[], x: number, lo: number, hi: number, nsd: number): number {
   for (let pass = 0; pass < 2; pass++) {
     const a = pass ? -Infinity : lo, b = pass ? Infinity : hi;
@@ -88,7 +88,7 @@ export function calloutPore(pores: readonly Pore[], x: number, lo: number, hi: n
   }
   return x;
 }
-/** The cell of a plate (seed) that holds x, written into `out` (2D: cellAtInto). */
+/** The cell of a plate (seed) that holds x, written into `out` (the original: cellAtInto). */
 export function cellAt(x: number, sd: number): HepCell {
   let j = Math.floor(x / CELL);
   if (x < cellEdge(j, sd)) j--; else if (x >= cellEdge(j + 1, sd)) j++;

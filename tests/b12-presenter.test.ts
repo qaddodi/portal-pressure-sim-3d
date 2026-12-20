@@ -22,7 +22,7 @@ test('every deck the app has opens with an outline of 3 to 5 lines and 2 to 4 ob
   for (const d of builtinDecks()) { assert.deepEqual(outlineProblems(d), [], d.id); assert.deepEqual(validateDeck(d), [], d.id); }
 });
 
-test('the outline is the deck\'s sections (the 2D deck\'s own), else its kicker groups, else its slide titles; the tab is its short name', () => {
+test('the outline is the deck\'s sections (the original deck\'s own), else its kicker groups, else its slide titles; the tab is its short name', () => {
   const h = builtinDeck('hvpg')!;
   assert.equal(outlineOf(h).length, h.sections!.length);
   assert.equal(OUTLINE_TITLE, 'Outline and objectives');
@@ -35,14 +35,14 @@ test('the outline is the deck\'s sections (the 2D deck\'s own), else its kicker 
   assert.deepEqual(outlineProblems({ id: 'x', slides: [], objectives: ['a'] } as unknown as Deck).length, 2, 'no outline and one objective are both named');
 });
 
-test('a talk is found by id: a built-in one, an old id the 2D app renamed (a renamed one that is not here yet opens nothing), none other', () => {
+test('a talk is found by id: a built-in one, an old id the original renamed (a renamed one that is not here yet opens nothing), none other', () => {
   assert.equal(deckOf('hvpg')?.id, 'hvpg');
   assert.ok(isAlias('bleed') && DECK_ALIAS.bleed === 'treatment');
   assert.equal(deckOf('nonsense'), null);
   assert.ok(!isAlias('toString') && !isAlias('__proto__'), 'an inherited name is no alias');
 });
 
-test('a script travels as a link and comes back the same, with any letters (the 2D encoding)', () => {
+test('a script travels as a link and comes back the same, with any letters (the original encoding)', () => {
   const s = { id: 'my-1', title: 'Ascítes: “a talk” — 肝', summary: 'x', steps: [{ title: 'Step', preset: 'csph', params: { a: 1.5 }, notes: '' }] };
   assert.deepEqual(dec(enc(s)), s);
   assert.match(enc(s), /^[\w-]+$/, 'url-safe');

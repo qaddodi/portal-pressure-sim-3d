@@ -194,7 +194,7 @@ varying float vU;
 varying float vRd;
 #endif
 #ifdef INK_SEAT
-// an organ's AO seat (layer.ts): one soft halo that is strongest at the outline and falls away to nothing at the hull's outer edge, a single monotonic ramp. 2D's .org-ao is a flat 9-unit stroke at 0.09, which at 2D's size is a faint
+// an organ's AO seat (layer.ts): one soft halo strongest at the outline, falling to nothing at the hull edge, one monotonic ramp. The old .org-ao is a flat 9-unit stroke at 0.09, at that size a faint
 // halo; here its flat band, a hard step at the hull's rim, read as one more concentric band beside the outline and the inner shade (review 21 Nov, #16). Twice the flat alpha at the outline, so the halo holds the same total.
 uniform float px;
 uniform float dpr;

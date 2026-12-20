@@ -1,5 +1,5 @@
 import { clock, type TimerId } from '../../../clock/frame.ts';
-// A rest pass for the copied 2D modules (rest-pass.js): `fn` runs once, in a task of its own after the one that asked, never inside a frame. The 2D scheduler adds a shared budget;
+// A rest pass for the copied modules (rest-pass.js): `fn` runs once, in a task of its own after the one that asked, never inside a frame. The original scheduler adds a shared budget;
 // the shell's few passes (a glide's measuring, a tab fit) need only the order and the task boundary.
 let next = 1;
 const pending = new Map<number, TimerId>();

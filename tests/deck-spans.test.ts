@@ -1,5 +1,5 @@
-// The Circuit's bracket (slide field `span`, 2D ext-callouts.js V25): every `span` of every copied deck resolves to two stations of the Circuit map, its words' tokens parse and print
-// the slide's numbers, the bracket's geometry is the 2D app's, and the figure link carries it to the label layer and clears it with the slide.
+// The Circuit's bracket (slide field `span`, original ext-callouts.js V25): every `span` of every copied deck resolves to two stations of the Circuit map, its words' tokens parse and print
+// the slide's numbers, the bracket's geometry is the original, and the figure link carries it to the label layer and clears it with the slide.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -34,7 +34,7 @@ test('every span names two stations of the Circuit map at different x, and its l
     for (const sp of list) {
       assert.ok(sp.from in CIRCUIT_NODES, `${id}: ${sp.from} is not a station of the Circuit`);
       assert.ok(sp.to in CIRCUIT_NODES, `${id}: ${sp.to} is not a station of the Circuit`);
-      assert.ok(spanOf(sp.from, sp.to), `${id}: ${sp.from} and ${sp.to} stand at one x: 2D draws nothing`);
+      assert.ok(spanOf(sp.from, sp.to), `${id}: ${sp.from} and ${sp.to} stand at one x: the original draws nothing`);
       const toks = tokensOf(sp.label);
       assert.ok(toks.length > 0 && toks.every((t) => t.token.kind === 'value'), `${id}: ${sp.label} names a reading`);
       assert.match(sp.label, /\{[^}]+\}/, `${id}: the label prints a number`);
@@ -58,7 +58,7 @@ test('the calls print the slide\'s own numbers in the bracket\'s words, and keep
   assert.deepEqual(EMPTY_CALLS.spans, []);
 });
 
-test('the bracket is the 2D app\'s: under the lowest lane, from one station\'s x to the other, ticks up toward the circuit', () => {
+test('the bracket is the original\'s: under the lowest lane, from one station\'s x to the other, ticks up toward the circuit', () => {
   const at = spanOf('CONF', 'IVCS', 100)!;
   assert.equal(at.x0, NODE_CIRCUIT.CONF![0]); assert.equal(at.x1, NODE_CIRCUIT.IVCS![0]);
   assert.equal(at.y, SPAN_Y); assert.equal(SPAN_Y, 742); assert.equal(SPAN_TICK, 10);

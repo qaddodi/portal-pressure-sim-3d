@@ -1,5 +1,5 @@
 // How the menu moves what a finger or a let-go moves: always one number, written as `transform` or `opacity` by a clock system in the frame (never raw requestAnimationFrame, never
-// the element's own timers). 2D drives the same moves with a held animation and Web Animations (num-move.js, menu.js swipeTabs, page-push.js); here the one clock does, so a frame is
+// the element's own timers). the original drives the same moves with a held animation and Web Animations (num-move.js, menu.js swipeTabs, page-push.js); here the one clock does, so a frame is
 // asked for only while something moves and the figure's own frames carry it.
 import { clock, DOM } from '../../clock/frame.ts';
 import { motionFor } from '../a11y/motion.ts';

@@ -2,12 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { closes } from '../src/ui/shell/sheet-swipe.ts';
-// @ts-ignore plain JS copied from the 2D app
+// @ts-ignore plain JS copied from the original app
 import { SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../src/ui/tests/kit/ease.js';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('a let-go closes the sheet past a short pull down or on a flick, and eases back otherwise (2D swipeSheet rules)', () => {
+test('a let-go closes the sheet past a short pull down or on a flick, and eases back otherwise (original swipeSheet rules)', () => {
   const H = 600, short = Math.min(SHEET_CLOSE_PX, H * SHEET_CLOSE_SHARE);
   assert.equal(closes(short + 5, 0.05, 0.05, H), true, 'past the short way');
   assert.equal(closes(short - 10, 0.05, 0.05, H), false, 'a short slow pull eases back');
@@ -48,10 +48,10 @@ test('the swipe moves the sheet by `translate` and makes the stylesheet give its
   const css = read('src/ui/shell/sheet-swipe.css');
   assert.match(css, /\[data-pulling\], \[data-swiped\] \{ transition: none !important; animation: none !important; \}/);
   assert.match(css, /\[data-pulled\] \{ animation: none !important; \}/);
-  assert.match(src, /pointerType === 'mouse'/, 'a mouse is not a swipe, as in 2D');
+  assert.match(src, /pointerType === 'mouse'/, 'a mouse is not a swipe, as in the original');
 });
 
-test('a phone\'s shell sheet is laid like 2D\'s thumb sheets (inset the one phone edge, 8 px, rounded all round) and its close button has a 44 px target', () => {
+test('a phone\'s shell sheet is laid like the original\'s thumb sheets (inset the one phone edge, 8 px, rounded all round) and its close button has a 44 px target', () => {
   const css = read('src/ui/shell/shell.css');
   const rule = /\.sh-root\[data-bottom="true"\]\[data-mode="free"\] \.sh-sheet \{([^}]*)\}/.exec(css)![1]!;
   // (an upright iPad sets --sh-col-l / --sh-col-r to its 70 % column, docs/approved/sheet-stops.md, bug hunt S5; a phone stands at the one phone edge, --edge-phone, 4 Dec UI review L-05)

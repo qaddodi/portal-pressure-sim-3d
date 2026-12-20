@@ -26,7 +26,7 @@ test('the registry has the 43 talks of the menu (42 before merges 9 and 10, 2 De
   assert.ok(lazyDecks().length >= 39);
 });
 
-test('a talk still being read does not open over a newer ask, nor after the person left (2D startGen)', async () => {
+test('a talk still being read does not open over a newer ask, nor after the person left (the original startGen)', async () => {
   const cold = lazyDecks().map((d) => d.id).filter((id) => !builtinDeck(id));
   assert.ok(cold.length >= 2, 'run before the talks are read');
   const seen: string[] = [];
@@ -59,7 +59,7 @@ test('a cold link opens every talk on the slide it names: known at once, read, t
     assert.equal(deckOf(id)?.id, id, 'and it is read from now on');
     // the last slide, a slide past the end, no slide, a slide that is no number
     assert.equal(landOn(id, parseDeepLink(`?script=${id}&slide=${stops}`).script!.slide, stops), stops - 1);
-    assert.equal(landOn(id, parseDeepLink(`?script=${id}&slide=9999`).script!.slide, stops), stops - 1, 'past the end: the last stop, as 2D clamps');
+    assert.equal(landOn(id, parseDeepLink(`?script=${id}&slide=9999`).script!.slide, stops), stops - 1, 'past the end: the last stop, as the original clamps');
     for (const q of [`?script=${id}`, `?script=${id}&slide=abc`, `?script=${id}&slide=0`, `?script=${id}&slide=-4`, `?script=${id}&slide=`]) assert.equal(landOn(id, parseDeepLink(q).script!.slide, stops), 0, q);
   }
 });
@@ -72,7 +72,7 @@ test('a link that names no talk opens nothing and says so; it never throws', asy
   }
   assert.deepEqual(parseDeepLink('?script='), {}, 'an empty id is no link');
   assert.equal(landOn('hvpg', NaN, 12), 0); assert.equal(landOn('hvpg', 4.9, 12), 4); assert.equal(landOn('hvpg', '7', 12), 7); assert.equal(landOn('hvpg', 5, 0), 0);
-  // the link, when the talk is not there, uses 2D's words and leaves the app in free play
+  // the link, when the talk is not there, uses the original's words and leaves the app in free play
   const link = src('src/ui/shell/open-link.ts');
   assert.match(link, /startTalk\(l\.script\.id, slide, slideId \?\? null\);/); assert.match(link, /const mine = back\?\.talk\?\.id === l\.script\.id \? back\.talk : null;/);
   assert.match(src('src/ui/shell/talk.ts'), /if \(!ok\) talkMissing\(\);/);
@@ -80,7 +80,7 @@ test('a link that names no talk opens nothing and says so; it never throws', asy
   assert.ok(!/deckOf\(/.test(link), 'the link no longer asks whether the talk is already read');
 });
 
-test('an old id opens the talk that took its slides, at the start, whatever slide the link named (2D DECK_ALIAS)', async () => {
+test('an old id opens the talk that took its slides, at the start, whatever slide the link named (the original DECK_ALIAS)', async () => {
   for (const [old, now] of Object.entries(DECK_ALIAS)) {
     assert.ok(isBuiltin(now), `${old} -> ${now}`);
     assert.equal(talkId(old), now); assert.equal(knownTalk(old), true);

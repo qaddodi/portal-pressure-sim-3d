@@ -1,4 +1,4 @@
-// Every one of the 21 presets, through the disease layer: the targets say what the 2D figure shows, and the layer builds finite geometry for them.
+// Every one of the 21 presets, through the disease layer: the targets say what the figure shows, and the layer builds finite geometry for them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CelScene } from '../src/scene/scene.ts';
@@ -13,7 +13,7 @@ const targets = (id: string) => { const s = states.get(id)!; return bodyTargets(
 
 test('there are 21 presets (PSVD and NRH joined at the 18 Dec pin)', () => assert.equal(ids.length, 21));
 
-test('each preset\'s disease reads as the 2D figure draws it', () => {
+test('each preset\'s disease reads as the figure draws it', () => {
   const t = (id: string) => targets(id);
   assert.deepEqual(t('healthy').thrombus, {}); assert.equal(t('healthy').ascites, 0); assert.equal(t('healthy').spleenScale, 1);
   assert.deepEqual(Object.keys(t('pvt-acute').thrombus), ['PV_TRUNK']);

@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import { shaderText } from './shader-text.ts';
 import { readFileSync } from 'node:fs';
 import { organsReady, setOrganData, ORGAN_MESHES } from '../src/scene/organs/meshes.ts';
-import { x2d, y2d } from '../src/scene/figure-frame.ts';
+import { xPlane, yPlane } from '../src/scene/figure-frame.ts';
 import { LIVER_BRANCHES, LIVER_BRANCH_HOSTS, SPLIT_AT } from '../src/scene/vessels/liver-branches.ts';
-import { EDGE_PATH_2D } from '../src/scene/vessels/paths.ts';
+import { EDGE_PATH_PLANE } from '../src/scene/vessels/paths.ts';
 import { lastPieceOf, pieceStartingAt } from '../src/scene/anatomy/whole-pieces.ts';
 
 type P = readonly [number, number];
@@ -17,7 +17,7 @@ async function liverMask(): Promise<(x: number, y: number) => boolean> {
   setOrganData(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); await organsReady; await new Promise((r) => setTimeout(r, 0));
   const g = ORGAN_MESHES.liver!(), pos = g.getAttribute('position'), idx = g.index!;
   const T: number[][] = [];
-  for (let t = 0; t < idx.count; t += 3) { const q = [0, 1, 2].map((k) => idx.getX(t + k)); T.push(q.flatMap((i) => [x2d(pos.getX(i)), y2d(pos.getY(i))])); }
+  for (let t = 0; t < idx.count; t += 3) { const q = [0, 1, 2].map((k) => idx.getX(t + k)); T.push(q.flatMap((i) => [xPlane(pos.getX(i)), yPlane(pos.getY(i))])); }
   return (px, py) => T.some(([ax, ay, bx, by, cx, cy]) => {
     const d = (bx! - ax!) * (cy! - ay!) - (by! - ay!) * (cx! - ax!);
     if (!d) return false;
@@ -52,7 +52,7 @@ test('siblings spread apart, and no branch comes near another hepatic vein or an
   const others = ['RHV_IVC_1', 'MHV_IVC', 'LHV_IVC', 'RHV_IVC'];
   for (const set of LIVER_BRANCHES.filter((b) => (LIVER_BRANCH_HOSTS.in as readonly string[]).includes(b.host))) {
     for (const o of others.filter((id) => id !== set.host)) {
-      for (const c of set.list) assert.ok(dist(c.pts, EDGE_PATH_2D[o]!) > 10, `${set.host}'s branch passes ${o}`);
+      for (const c of set.list) assert.ok(dist(c.pts, EDGE_PATH_PLANE[o]!) > 10, `${set.host}'s branch passes ${o}`);
     }
     for (const t of LIVER_BRANCHES.filter((b) => b.host !== set.host)) for (const c of set.list) for (const d of t.list) assert.ok(dist(c.pts, d.pts) > 10, `${set.host}'s branch meets ${t.host}'s`);
   }
@@ -61,8 +61,8 @@ test('siblings spread apart, and no branch comes near another hepatic vein or an
 test('the left hepatic vein is one tube that bends down into the left lobe, never up toward the capsule; its tip narrows gently and every branch narrows to about half', async () => {
   const { treeOf, TIP } = await import('../src/scene/vessels/liver-branches.ts');
   // (placed anatomy, round 18: the middle and left hepatic veins share a trunk, and the placed left hepatic vein starts in the left lobe as one tube with no split, so it has no tree (treeOf null) and no second branch.
-  //  The 2D pin read its tip off that tree; the tip is now the placed course's own first point (flow order: where the vein begins), and it must be the course's lowest point, the vein bending down into the lobe)
-  const host = EDGE_PATH_2D.LHV_IVC!;
+  //  The old pin read its tip off that tree; the tip is now the placed course's first point (where the vein begins), and it must be the course's lowest point, the vein bending down into the lobe)
+  const host = EDGE_PATH_PLANE.LHV_IVC!;
   assert.equal(treeOf('LHV_IVC'), null, 'the left hepatic vein has no split, so no second branch');
   const tip = host[0]!, lowest = Math.max(...host.map((p) => p[1]));
   assert.ok(tip[1] > lowest - 2, `its tip is at y ${tip[1].toFixed(0)}, not above the lowest point of its course (${lowest.toFixed(0)})`);

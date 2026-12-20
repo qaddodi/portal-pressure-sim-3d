@@ -45,10 +45,10 @@ const files = (dir: string, ok: (f: string) => boolean): string[] => readdirSync
 const stripComments = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 // ── 1. the source: nothing builds a bubble ──
-// (src/engine is the vendored engine and src/ui/styles the base stylesheets begun as the 2D app's: nothing in 3D creates the classes they style, which this scan of the code proves)
+// (src/engine is the vendored engine and src/ui/styles the base stylesheets begun as the original's: nothing in 3D creates the classes they style, which this scan of the code proves)
 const code = files('src', (f) => /\.(ts|tsx|js|css)$/.test(f) && !f.includes('src/engine/') && !f.includes('src/ui/styles/') && !f.endsWith('.generated.js'));
 
-test('no file of src/ names or builds the speech-bubble primitive: no pillGlass, makeCard, 2D pointer or outline copy, glass-and-rim classes or clip-path outlines', () => {
+test('no file of src/ names or builds the speech-bubble primitive: no pillGlass, makeCard, the original pointer or outline copy, glass-and-rim classes or clip-path outlines', () => {
   const banned: [RegExp, string][] = [
     [/pillGlass/, 'pillGlass'], [/makeCard/, 'makeCard'], [/callout-ptr/, 'callout-ptr'], [/callout-outline/, 'callout-outline'], [/\bPTR\b/, 'PTR'],
     [/cl-glass/, 'cl-glass'], [/cl-ring/, 'cl-ring'], [/cl-hair/, 'cl-hair'], [/clip-path:\s*path\(/, 'clip-path: path('], [/clipPath\s*=\s*`?path\(/, 'clipPath = path('],
@@ -59,7 +59,7 @@ test('no file of src/ names or builds the speech-bubble primitive: no pillGlass,
   assert.ok(code.length > 200, 'the scan saw the source');
 });
 
-test('the 2D pointer and outline are not copied', () => {
+test('the original pointer and outline are not copied', () => {
   const dir = readdirSync('src/scene/labels/cath-kit');
   assert.deepEqual(dir.filter((f) => /callout/.test(f)), []);
 });

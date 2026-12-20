@@ -48,7 +48,7 @@ The app draws it with one plate under the marks: `src/scene/lobule/hepatocytes.t
 `HEPATOCYTE_LOOK` in `src/scene/lobule/hepatocytes.ts`: `'tiles'` brings back the 3D tiles exactly as they were (commit 21a6ac4d); nothing else changes.
 
 ## Rejected
-- The rounded 3D tiles on a dark floor (2D's rounded rectangles, dark wedges between them, one same-size dot each, nothing changing in cirrhosis).
+- The rounded 3D tiles on a dark floor (rounded rectangles, dark wedges between them, one same-size dot each, nothing changing in cirrhosis).
 - A to J alone, and V2 to V4 (zone texture, raised cells, soft): kept in the mock folder for reference.
 - Cells crossing any vessel, at rest or swollen.
 

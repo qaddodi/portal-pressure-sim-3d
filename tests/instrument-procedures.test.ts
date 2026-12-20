@@ -13,7 +13,7 @@ import { featureOf } from '../src/decks/hp/hooks.ts';
 import { PROCEDURES } from '../src/scene/procedures/kit/procedure-names.js';
 import { loadSource } from '../src/decks/source.ts';
 
-/** The slides that play each instrument procedure (the 3D app's additions to the 2D deck, R4). */
+/** The slides that play each instrument procedure (the 3D app's additions to the deck, R4). */
 const PROCEDURE_SLIDES: Record<string, string> = {
   'variceal-bleed/band': 'evl', 'next-bleed/bands': 'evl', 'ten-years/bands': 'evl',
   'variceal-bleed/bridge': 'tamponade',

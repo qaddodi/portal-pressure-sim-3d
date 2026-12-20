@@ -1,5 +1,5 @@
-// The fluid balance's numbers and layout (2D: tool-fluid.js, host 'fluid'): the lymph made, split into what the lymphatics carry, what the belly takes back and what stays as
-// ascites; the day card's gauges; the forces across the sinusoid wall. Every function here is the 2D one, lifted: no DOM, no frame, nothing eased (a Chart glides between frames).
+// The fluid balance's numbers and layout (original: tool-fluid.js, host 'fluid'): the lymph made, split into what the lymphatics carry, what the belly takes back and what stays as
+// ascites; the day card's gauges; the forces across the sinusoid wall. Every function here is the original one, lifted: no DOM, no frame, nothing eased (a Chart glides between frames).
 import { NODES } from '../../../engine/hales/portal/topology.js';
 import { tissueP, sinusoidPull, pushOfHepLymph } from '../../../engine/hales/portal/lymph.js';
 import { lymphDay, LYMPH_UNIT } from './lymph-day.generated.js';
@@ -188,7 +188,7 @@ export function fluidFlows(f: Fluid, W: number, H = FLOW_H): Flows {
   return { xL, xR, NW: FLOW_NW, left, right, bands, W, H };
 }
 
-/** A band's outline (the top edge, a cubic with level tangents from (x0, y0) to (x1, y1), then the lower edge back) as [x, y, …], n segments each way: the same curve the 2D path drew. */
+/** A band's outline (the top edge, a cubic with level tangents from (x0, y0) to (x1, y1), then the lower edge back) as [x, y, …], n segments each way: the same curve the original path drew. */
 export const BAND_N = 40;
 export function bandPts(x0: number, y0: number, x1: number, y1: number, t: number, n = BAND_N): number[] {
   const m = (x0 + x1) / 2, out = new Array<number>(4 * (n + 1));
@@ -205,7 +205,7 @@ export function bandPts(x0: number, y0: number, x1: number, y1: number, t: numbe
 /** The names the flow picture's nodes carry. */
 export const NAMES: Record<NodeId, string> = { liver: 'Liver', gut: 'Bowel', carried: 'Lymphatics', back: 'Reabsorbed', build: 'Ascites' };
 
-/** What a node's number reads (the right-hand ones follow the 2D paint()). */
+/** What a node's number reads (the right-hand ones follow the original paint()). */
 export function nodeValue(id: NodeId, f: Fluid): string {
   const into = Math.max(0, f.made - f.carried);
   switch (id) {

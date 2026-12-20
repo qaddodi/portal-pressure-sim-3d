@@ -52,7 +52,7 @@ test('the camera dives with the lens: the body to the lobule widens to 35 in the
     assert.ok(Math.abs(rig.fov - last) < 2.5, `the lens moves smoothly (${last.toFixed(2)} -> ${rig.fov.toFixed(2)} at ${t} ms)`); last = rig.fov;
     assert.equal(rig.camera.fov, rig.fov, 'the camera wears it');
   }
-  assert.ok(peak === FOV, `the lens stays long (2D has none): ${peak.toFixed(1)}`);
+  assert.ok(peak === FOV, `the lens stays long (original has none): ${peak.toFixed(1)}`);
   assert.equal(rig.fov, FOV); assert.equal(rig.isMoving, false);
   // back out
   rig.goTo(SHOTS.play, room, 5000, DIVE_BODY_MS);

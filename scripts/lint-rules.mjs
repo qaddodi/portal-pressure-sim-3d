@@ -119,7 +119,7 @@ export const RULES = {
    *  pieces wherever its junction table puts a take-off, so a
    *   literal `PVH_L_1` or `IVC_IS_1` says "the second piece" or "the last piece" of a vein that has one more piece the day a row is added. Name the HOST (`PVH_L`) and ask
     *  scene/anatomy/whole-pieces.ts for its pieces (piecesOf,
-   *  firstPieceOf, lastPieceOf, pieceEndingAt). The 2D app's copied tables (`.copied.`, `.generated.`) are data from before the cut: their hits are held per file against the fork point (scripts/fork-counts.mjs); see legacyFile below. */
+   *  firstPieceOf, lastPieceOf, pieceEndingAt). The copied tables (`.copied.`, `.generated.`) are data from before the cut: their hits are held per file against the fork point (fork-counts.mjs). */
   'piece-id-literal': {
     applies: (p) => !vendored(p),
     visit: (n) => n.type === 'Literal' && typeof n.value === 'string' && NON_HOST_PIECES.has(n.value.split('~')[0]),
@@ -585,14 +585,14 @@ export const RULES = {
     },
   },
   /** One door to the anatomy (anatomy integration plan, phase 1, 24 Nov 2026): where organs and vessels are is read from src/scene/anatomy/source.ts only, so the new placement replaces the
-   *  data in one place. No file outside src/scene/anatomy imports the copied 2D courses (vessels/paths.ts) or the decks' region boxes (regions.generated.ts, regions.ts). */
+   *  data in one place. No file outside src/scene/anatomy imports the copied original courses (vessels/paths.ts) or the decks' region boxes (regions.generated.ts, regions.ts). */
   'anatomy-through-source': {
     applies: (p) => !vendored(p) && under(p, 'src') && !under(p, 'src/scene/anatomy'),
     visit: (n, text, path) => (n.type === 'ImportDeclaration' || n.type === 'ExportNamedDeclaration' || n.type === 'ExportAllDeclaration' || n.type === 'ImportExpression')
       && typeof n.source?.value === 'string' && /^src\/(scene\/vessels\/paths|decks\/(hp\/regions|ag\/regions\.generated))(\.ts)?$/.test(importTarget(path, n.source.value)),
   },
-  /** One map between the 2D figure and the scene (27 Nov 2026, the 2D-plate audit): src/scene/figure-frame.ts owns the origin (700, 556) and the scale (300). The origin's y, 556, is written nowhere else, in a number or in a
-   *  shader string: a second copy of the map is how a point of the 2D plate ends up laid on the 3D one by a map that has since moved (the spleen caliper, the organ marks). Import x3, y3, x2d, y2d, ORIGIN_2D. */
+  /** One map between the figure and the scene (27 Nov audit): src/scene/figure-frame.ts owns the origin (700, 556), scale (300). The origin's y, 556, is written nowhere else, in a number or in a
+   *  shader string: a second copy of the map is how a plate point ends up laid on the 3D one by a moved map (spleen caliper, marks). Import x3, y3, xPlane, yPlane, ORIGIN_PLANE. */
   'plate-map-literal': {
     applies: (p) => !vendored(p) && under(p, 'src') && p !== 'src/scene/figure-frame.ts',
     visit: (n) => (n.type === 'Literal' && (n.value === 556 || (typeof n.value === 'string' && /(^|[^\d.])556(\.0)?($|[^\d])/.test(n.value))))
@@ -692,7 +692,7 @@ export const RULES = {
   /** One motion set (menu unification, section 3.2): a surface's times come from ui/motion.ts (D_FLIP, D_SMALL, D_SURFACE, LEAVE_SLACK_MS) or surface/motion.ts (leaveMs, leaveCss and the
    *  surfaces' named own-pace times), never a millisecond count written where it is used. In src/ui/surface/ and the surface files (Treat, the Tests layer, History, Compare, Why, the
    *  action card, the main menu, Search, the pages, the timeline chart) no number of milliseconds is passed to clock.after, usePresence or an animate() duration, or given to a `*_MS`
-   *  const. A token scaled by a factor (`D_SMALL * 0.6`) is a token; a token with ms added (`D_SMALL + 40`) is not. 0 (the next turn) is no duration. The 2D copies keep theirs. */
+   *  const. A token scaled by a factor (`D_SMALL * 0.6`) is a token; a token with ms added (`D_SMALL + 40`) is not. 0 (the next turn) is no duration. The original copies keep theirs. */
   'surface-motion-tokens': {
     applies: (p) => p !== 'src/ui/surface/motion.ts' && p !== 'src/ui/surface/gesture.ts'
       && (under(p, 'src/ui/surface', 'src/ui/treat', 'src/ui/history', 'src/ui/compare', 'src/ui/why') || SURFACE_FILES.has(p)),
@@ -743,7 +743,7 @@ export const RULES = {
   },
   /** One button (owner's pick B "Ink", 2 Dec 2026; docs/approved/buttons.md): every pressable thing in src/ui is a Button of a kind, a Seg part or a Control (surface/Button.tsx, the one place the
    *  `<button>` element is written), a close is CloseX. A raw `<button>` (JSX, or `createElement('button')` in a .ts/.tsx file) outside src/ui/surface/ is a look picked by proximity again.
-   *  Strict since 19 Dec 2026 (review R3: the 98 old ones moved onto Control with no change of look). The debug tools, the ?perf overlay and the 2D .js copies (they build buttons with `h()`) are not counted. */
+   *  Strict since 19 Dec 2026 (review R3: the 98 old ones moved onto Control, same look). The debug tools, the ?perf overlay and the .js copies (they build buttons with `h()`) are not counted. */
   'raw-button': {
     applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/surface', 'src/ui/debug', 'src/ui/perf'),
     visit: (n) => n.type === 'JSXOpeningElement' && n.name.type === 'JSXIdentifier' && n.name.name === 'button'
@@ -851,7 +851,7 @@ export const RULES = {
     }),
   },
   /** One palette (4 Dec UI review C-01, C-15): a colour the app paints is a look token (theme-tokens.js, read through paletteOf, LOOKS or var(--x)), never typed in UI code. Hits: a string that
-   *  is a CSS colour (#hex, rgb(), rgba(), hsl()) or holds one inside a style text, and a channel typed as `0xNN / 255`. The debug tools (src/ui/debug) draw their own overlays and the copied 2D
+   *  is a CSS colour (#hex, rgb(), rgba(), hsl()) or holds one inside a style text, and a channel typed as `0xNN / 255`. The debug tools (src/ui/debug) draw their own overlays and the copied original
    *  chart looks (looks2d) are judged per file; the .copied. and .generated. files keep their own baseline. Fix: add the colour to theme-tokens.js and read it, or use a token that has it. */
   'raw-colour': {
     applies: (p) => under(p, 'src/ui') && /\.tsx?$/.test(p) && !/\.generated\./.test(p) && !held(p) && !under(p, 'src/ui/debug', 'src/ui/charts/kit'),
@@ -1049,7 +1049,7 @@ export function textCloud(text) {
 
 /** Rule `long-line` (touched lines, scripts/touched-lines.mjs; the per-file count file is gone): no source line you add or change over LONG_LINE characters. The review (F16) counted 1,169 lines over 300, mostly code with a long comment after it, which makes diffs and reviews hard to read.
  *  The existing long lines are not failed until the line is touched. A comment goes on its own line, above the code.
- *  The copied engine, the 2D copies (`.copied.`) and generated data (`.generated.`) are not hand-written here and are not counted. `files` is [{ path, text }]; returns { [path]: number of lines over the limit } for the files with any. */
+ *  The copied engine, copies (`.copied.`) and generated data (`.generated.`) are not counted. `files` is [{ path, text }]; returns { [path]: lines over } for the files with any. */
 export const LONG_LINE = 200;
 /** A line as the reader will see it: a clinical fact's token ({fact:key}, src/clinical/facts.ts) counts as the words it prints, so moving a number into the table never lengthens a line. */
 export const printedLine = (l) => l.replace(/\{fact:([\w.-]+)(\|pill)?\}/g, (m, k, pill) => { const f = FACTS[factKeyOf(k)]; return f ? f.text + (pill ? '{}' : '') : m; });

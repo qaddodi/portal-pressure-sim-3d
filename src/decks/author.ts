@@ -1,5 +1,5 @@
 // A deck you write yourself (a script of live states, an imported deck file) goes through the SAME path as a built-in deck: it is made into a copied-deck shape here, checked field by field,
-// and then played by `toDeck` like every other. There is no second, smaller deck format: the fields are the ones the 2D deck format has (decks/hp/fields.ts FIELD_HOME), plus the 3D
+// and then played by `toDeck` like every other. There is no second, smaller deck format: the fields are the ones the original deck format has (decks/hp/fields.ts FIELD_HOME), plus the 3D
 // overlay's (decks/overlay.ts). What cannot be played is NOT dropped quietly: each left-out field, and each value that would have broken a slide (an unknown camera, lens, preset or tool),
 // comes back in `notices` in plain words, and the slide keeps everything else it asked for.
 import { FIELD_HOME } from './hp/fields.ts';
@@ -27,7 +27,7 @@ export function safeLine(line: string): string {
   try { parseLine(line); return line; } catch { return line.replace(/\{([^}]*)\}/g, '$1'); }
 }
 
-/** The visuals a slide may ask for in place of its figure's card (the 2D `visual`). */
+/** The visuals a slide may ask for in place of its figure's card (the original `visual`). */
 export const VISUALS = new Set(['table', 'ladders', 'outline', 'check', 'plane', 'scale', 'quadrant', 'walls', 'allpatients', 'ranked']);
 const PRESET_IDS = new Set((PRESETS as readonly { id: string }[]).map((p) => p.id));
 const TOOL_KINDS = new Set<string>([...CHART_TOOLS, ...INSTRUMENT_TOOLS]);
@@ -85,7 +85,7 @@ export function authorSlide(raw0: Obj, i: number, deckId: string, deckTitle: str
   return out as CopiedSlide;
 }
 
-/** The copied-deck shape of a deck object (the 2D deck format: title, summary, objectives, slides, checks …), checked slide by slide. */
+/** The copied-deck shape of a deck object (the original deck format: title, summary, objectives, slides, checks …), checked slide by slide. */
 export function authorDeck(id: string, title: string, d: Obj, summary = ''): Authored {
   const notices: string[] = [];
   const used = new Set<string>();

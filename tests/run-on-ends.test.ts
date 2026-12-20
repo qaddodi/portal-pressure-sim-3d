@@ -73,7 +73,7 @@ test('every other sewn end is sewn as it was (the generated table, both join mod
   const now: Record<string, unknown> = {};
   for (const mode of [true, false]) { setSmoothJoins(mode); for (const v of NETWORK) { const e = shuntEnds(v.id); if (e) now[`${mode ? 'smooth' : '2d'}:${v.id}`] = e; } }
   setSmoothJoins(true);
-  // (The table was written on the 2D figure's courses; since the cut-over every end lands on the placed courses, so each sewn end's host width and direction are the placed ones. What the run-on fix must leave alone is
+  // (The table was written on the figure's courses; every end now lands on the placed courses, so each sewn end's host width and direction are the placed ones. The run-on fix must leave alone
   //  which ends are sewn and how (inside, sunk, flared, capped): that is compared. One end changed with the anatomy, not with the fix: the placed azygos is one curve, its lower course C9 running on into its arch
   //  (anatomy/placed-network.ts WHOLE_PIECES azygos), so C9's upper end is a run-on and is not sewn, by the same rule.)
   const kind = (t: Record<string, unknown>) => Object.fromEntries(Object.entries(t).map(([k, ends]) => [k, (ends as ({ inside: boolean; sink: boolean; flare: boolean; capped?: boolean } | null)[]).map((e) => e && { inside: e.inside, sink: e.sink, flare: e.flare, capped: !!e.capped })]));

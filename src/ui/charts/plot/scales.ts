@@ -1,5 +1,5 @@
 import { clamp } from '../../../shared/num.ts';
-// Axis scales for the over-time charts (2D: flow-time.js). Each line is fitted tight to its own range with round steps; two lines on their own axes share one count of
+// Axis scales for the over-time charts (the original: flow-time.js). Each line is fitted tight to its own range with round steps; two lines on their own axes share one count of
 // steps so the gridlines are one set, and one axis is widened (never both) when the two lines would end or start at nearly the same height. Pure.
 export interface Scale { min: number; max: number; ticks: number[] }
 export interface ScaleOpt { pad?: number; scale?: readonly [number, number, number] }

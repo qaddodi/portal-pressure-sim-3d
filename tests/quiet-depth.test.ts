@@ -1,4 +1,4 @@
-// Quiet depth on a turn: face on the picture is 2D's; turned, the organs' wash eases toward the page by up to a quarter (visual review, better than 2D 3).
+// Quiet depth on a turn: face on the picture is the original; turned, the organs' wash eases toward the page by up to a quarter (visual review, better than the original 3).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

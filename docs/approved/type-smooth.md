@@ -13,4 +13,4 @@
 - A (smooth 760 to 960): shrinks the full-screen 1440 x 900 data card (big number 41.6 to 38.7).
 - Keeping the step.
 
-Tests: `tests/type-smooth.test.ts`; `tests/card-rules-parity.test.ts` keeps the 2D step as `scaleAt` and checks the blend against it.
+Tests: `tests/type-smooth.test.ts`; `tests/card-rules-parity.test.ts` keeps the old step as `scaleAt` and checks the blend against it.

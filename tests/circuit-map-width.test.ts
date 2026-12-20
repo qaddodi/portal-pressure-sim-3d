@@ -1,4 +1,4 @@
-// The Circuit draws a vessel one width along its length (2D stage-tubes.js widthAt at t = 1). The body's tubes taper, flare, bead and funnel for the 3D figure (rk); the map's width must not inherit them (root cause of the
+// The Circuit draws a vessel one width along its length (stage-tubes.js widthAt at t = 1). The body's tubes taper, flare, bead and funnel (rk); the map's width must not inherit (root cause of the
 // hepatic veins and the upper portal branch pinching to a wedge at their nodes in the Circuit, 20 Nov: a branching vein's through branch tapers to half its width over its WHOLE length, and the map squeezes that length onto a 20 unit stub).
 import test from 'node:test';
 import assert from 'node:assert/strict';

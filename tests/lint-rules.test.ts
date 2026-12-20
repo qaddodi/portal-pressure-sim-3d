@@ -48,8 +48,8 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
     "export function Chart({ print }: P) { const a = useRef(0); const rows = useMemo(() => [a], [a]); if (print) { return <svg />; } return <div>{rows}</div>; } function plain(x: number) { if (x) return 1; return useless(x); } const Row = () => { const r = useRef(1); return <i>{r}</i>; };"],
   ['discarded-unsubscribe', 'src/ui/x.ts', "function mount() { useThing.subscribe(run); }", "function mount() { const off = useThing.subscribe(run); return off; } function page() { useThing.subscribe(run); // (lives for the page)\n }"],
   ['canvas-own-loop', 'src/ui/x.tsx', 'export const A = () => <Canvas camera={c}><Scene /></Canvas>;', 'export const A = () => <Canvas frameloop="never"><Scene /></Canvas>;'],
-  ['anatomy-through-source', 'src/scene/x.ts', "import { EDGE_PATH_2D } from './vessels/paths.ts'; import { REGIONS } from '../decks/hp/regions.ts';", "import { EDGE_PATH_2D } from './anatomy/source.ts'; // paths.ts is the source's\nconst s = 'paths.ts';"],
-  ['plate-map-literal', 'src/scene/x.ts', 'const y = 556 - u * 300; const g = `vec2(${a}, 556.0 - p.y)`;', 'const y = y2d(u); const g = `vec2(${a}, ${ORIGIN_2D.y.toFixed(1)})`; const t = 5560;'],
+  ['anatomy-through-source', 'src/scene/x.ts', "import { EDGE_PATH_PLANE } from './vessels/paths.ts'; import { REGIONS } from '../decks/hp/regions.ts';", "import { EDGE_PATH_PLANE } from './anatomy/source.ts'; // paths.ts is the source's\nconst s = 'paths.ts';"],
+  ['plate-map-literal', 'src/scene/x.ts', 'const y = 556 - u * 300; const g = `vec2(${a}, 556.0 - p.y)`;', 'const y = yPlane(u); const g = `vec2(${a}, ${ORIGIN_PLANE.y.toFixed(1)})`; const t = 5560;'],
   ['swallowed-engine-send', 'src/decks/x.ts', "try { engine().send({ type: 'morph', snap, ms }); } catch { /* not up */ }", "sendEngine({ type: 'morph', snap, ms }); try { await engine().request(m); } catch { return; } engine().send(m);"],
   ['raw-gap', 'src/ui/x.ts', 'const ppg = pv.y.map((v, i) => v - (valueAt(ivc, i) ?? 0)); const h = m.whvp - m.fhvp;', 'const ppg = tenthGap(pv, ivc); const d = day - start; const w = ivcW - 2; const fell = now.fhvp - was.fhvp;'],
   ['hv-blocked-direct', 'src/ui/x.ts', "import { hvBlocked, NOT_MEASURABLE } from '../engine/hales/portal/pressure-cuts.js';", "import { NOT_MEASURABLE } from '../engine/hales/portal/pressure-cuts.js'; import { hvpgNotMeasurable } from '../engine/hv-flag.ts';"],
@@ -148,7 +148,7 @@ test('every rule has a case here, and the exempt places stay exempt', () => {
   assert.deepEqual(lint('src/clock/frame.ts', 'performance.now()'), [], 'the clock owns time');
   assert.deepEqual(lint('src/clock/idle.ts', 'requestIdleCallback(f)'), [], 'the slot owns idle time');
   assert.deepEqual(lint('src/ui/layout-snap.ts', 'el.getBoundingClientRect()'), [], 'the layout service reads layout');
-  assert.deepEqual(lint('src/scene/anatomy/source.ts', "export { EDGE_PATH_2D } from '../vessels/paths.ts';"), [], 'the anatomy source owns the copied courses');
+  assert.deepEqual(lint('src/scene/anatomy/source.ts', "export { EDGE_PATH_PLANE } from '../vessels/paths.ts';"), [], 'the anatomy source owns the copied courses');
   assert.deepEqual(lint('src/ui/other.ts', 'clock.after(f, 1); clock.now()'), [], 'the card rule is for the card layer only');
   assert.deepEqual(lint('src/engine/host/worker.ts', 'setTimeout(f, 1); requestAnimationFrame(f)'), [], 'the copied engine is not this app');
   // the shells own the surfaces' roles, the one mode rule and the motion tokens; the TIPS views menu is an inline menu; a file that renders no surface may read the bars' layout
@@ -162,8 +162,8 @@ test('every rule has a case here, and the exempt places stay exempt', () => {
   assert.deepEqual(lint('src/ui/surface/mode.ts', "import { THUMB_MQ } from '../shell/thumb.ts';"), [], 'the one rule may name what it replaced');
   assert.deepEqual(lint('src/ui/x/Card.tsx', "import { usePanelShell } from '../surface/wire.ts';\nimport { isThumb } from '../shell/thumb.ts';"), ['one-sheet-rule'], 'usePanelShell renders a panel');
   assert.deepEqual(lint('src/ui/surface/motion.ts', 'export const PREVIEW_HIDE_MS = 220;'), [], 'the surfaces\' named times live in surface/motion.ts');
-  // (review 3 Dec, CH-01: the 2D copies are linted like any file; what they had on 3 Dec is held per file in scripts/lint-js-baseline.json, tests/lint-js-baseline.test.ts)
-  assert.deepEqual(lint('src/ui/treat/card-glide.ts', 'el.animate(f, 240);'), ['surface-motion-tokens'], 'the 2D copies are linted too');
+  // (review 3 Dec, CH-01: the original copies are linted like any file; what they had on 3 Dec is held per file in scripts/lint-js-baseline.json, tests/lint-js-baseline.test.ts)
+  assert.deepEqual(lint('src/ui/treat/card-glide.ts', 'el.animate(f, 240);'), ['surface-motion-tokens'], 'the original copies are linted too');
   assert.deepEqual(lint('src/ui/cards/Other.tsx', 'clock.after(f, 1400);'), [], 'the motion rule is for the surfaces');
 });
 
@@ -210,7 +210,7 @@ test('long-line: a new line over the limit is caught, existing ones are tolerate
     { path: 'src/decks/hp/data/hvpg.ts', text: long },
     { path: 'src/ui/strings.generated.ts', text: long },
   ]) as Record<string, number>;
-  // (review 3 Dec, CH-01: 2D copies and generated data are counted; scripts/lint-js-baseline.json holds their 3 Dec counts)
+  // (review 3 Dec, CH-01: the original copies and generated data are counted; scripts/lint-js-baseline.json holds their 3 Dec counts)
   assert.deepEqual(counts, { 'src/scene/a.ts': 2, 'src/decks/hp/data/hvpg.ts': 1, 'src/ui/strings.generated.ts': 1 }, 'a line of exactly the limit passes; the copied engine is not counted');
   const touched = new Map<string, Set<number> | null>([['src/scene/a.ts', new Set([2])]]);
   const isTouched = (t: Map<string, Set<number> | null>, p: string, n: number) => { const s = t.get(p); return s === null ? true : !!s?.has(n); };

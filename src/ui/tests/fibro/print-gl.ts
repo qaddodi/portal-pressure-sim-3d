@@ -1,4 +1,4 @@
-// The FibroScan's elastogram as a picture, for the printed notes (owner, 14 Dec 2026: print the instruments as the app draws them). The app draws the map with 2D's own shader
+// The FibroScan's elastogram as a picture, for the printed notes (owner, 14 Dec 2026: print the instruments as the app draws them). The app draws the map with the original's own shader
 // (kit/fibro-gl.js elastogramUnder); the notes run that program once into the charts' shared context (charts/gl.ts pictureOf, no context of their own) and keep the JPEG.
 // The panel asks for its picture while the notes are rendered (elastogramPrint: none yet, so it is written down), the notes make every picture asked for (makeElastograms), then render again.
 import { elastogramInputs } from './kit/fibro-model.js';

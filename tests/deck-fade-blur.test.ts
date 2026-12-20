@@ -29,10 +29,10 @@ test('the parts that fade are the ones the CSS names, and the frosted faces are 
   assert.match(shell, /useLayoutEffect\(\(\) => \{ if \(wasMode\.current === mode\) return;[^}]*fadeChrome\(appRef\.current, away\)/);
 });
 
-// The same cause in the other two places 2D fades a whole that holds a frosted face: the phone's view pill (.nb-views, holding .vp-face) and the top bar's figure row (.stage-bar.top, holding .tb-face).
-test('the phone view pill and the focus row keep their wholes opaque; their parts fade on 2D\'s timings', () => {
+// Same cause in the other two places that fade a whole holding a frosted face: the phone's view pill (.nb-views, with .vp-face) and the top bar's figure row (.stage-bar.top, with .tb-face).
+test('the phone view pill and the focus row keep their wholes opaque; their parts fade on the original\'s timings', () => {
   const twoD = readFileSync('src/ui/styles/app-10-thumb-dock.css', 'utf8'), cards = readFileSync('src/ui/styles/app-08-cards.css', 'utf8');
-  assert.match(twoD, /\.nb-views \{ opacity: 0; pointer-events: none; translate: 0 var\(--bar-sink, 0px\); transition: none; \}/, '2D still fades the whole pill; this holds the override to it');
+  assert.match(twoD, /\.nb-views \{ opacity: 0; pointer-events: none; translate: 0 var\(--bar-sink, 0px\); transition: none; \}/, 'original still fades the whole pill; this holds the override to it');
   assert.match(cards, /\.app\.figure-focus \.topbar\.two-rows \.stage-bar\.top \{ opacity: 0; visibility: hidden;/);
   // (3 Dec 2026: the dead-class sweep took the unused .menu out of this rule; the pill still comes back opaque while a sheet or the Treat card is open)
   assert.match(css, /\.app\.thumb:is\(\.dock-open, \.menu-sheet-open\) \.vdock:not\(\.mini\) > \.nb-views, [^{]*\.vdock:not\(\.mini\) > \.nb-views \{ opacity: 1; \}/);
@@ -74,7 +74,7 @@ test('no stylesheet of ours promotes or fades, as a whole, a class that holds a 
 test('every holder that stays opaque in a talk has no paint of its own left: the dock\'s shadow goes with the parts', () => {
   assert.match(css, /\.sh-root\[data-mode="deck"\] > \.app \.vdock \{ box-shadow: none; \}/);
   assert.match(css, /\.sh-root > \.app \.vdock \{ transition: box-shadow var\(--d-surface\) var\(--ease-arrive\); \}/);
-  // the holders the talk fade keeps opaque, and what each paints itself in 2D (app-07-floating.css): the bar paints nothing; the dock paints a shadow, handled above; the pills that hold a face have none
+  // the holders the talk fade keeps opaque, and what each paints itself (app-07-floating.css): the bar paints nothing; the dock paints a shadow, handled above; the pills that hold a face have none
   const f = readFileSync('src/ui/styles/app-07-floating.css', 'utf8');
   assert.match(f, /\.vdock \{[^}]*box-shadow: var\(--shadow-pill\)/);
   assert.match(f, /\.topbar \.tb-id \{[^}]*background: transparent; box-shadow: none;/);

@@ -7,18 +7,18 @@ import { D_FLIP, D_SMALL } from '../../shared/motion.ts';
 export const DIM_ALPHA = 0.65;
 
 export const FADE = {
-  /** A label that goes (it is no longer wanted, or the picture was cut) fades out where it stands in this long, never in one frame and never sliding: 2D's D_SMALL (ease.js), the time of a label's own change of state. */
+  /** A label that goes (it is no longer wanted, or the picture was cut) fades out where it stands in this long, never in one frame, never sliding: D_SMALL (ease.js), a label's own change of state. */
   outMs: D_SMALL,
   /** A label put at another spot, or given other words (a unit, a change badge, a shorter name), crosses over in this long: the old words fade out where they stood while the new fade in where they stand
-   *  now, both at once with nothing missing between (2D label-gl.js moveFade: D_SMALL 240 ms, the weights 1 - easeMove(u) and easeMove(u)). */
+   *  now, both at once with nothing missing between (the original label-gl.js moveFade: D_SMALL 240 ms, the weights 1 - easeMove(u) and easeMove(u)). */
   moveMs: D_SMALL,
-  /** A move of this many px or less (dx and dy of the box against its dot) is not a move (2D MOVE_PX): a number's width changing by a pixel never draws the words twice. */
+  /** A move of this many px or less (dx and dy of the box against its dot) is not a move (the original MOVE_PX): a number's width changing by a pixel never draws the words twice. */
   movePx: 3,
   /** A move this small (px, measured from where the picture last stood, not from the last frame) with the same words, the same spot on its vessel and overlapping boxes is taken at once; any more crosses over. */
   smallPx: 8,
-  /** A label that touches a card or the screen's edge fades out whole in this long, and back once it stands clear (2D roomFade; D_FLIP, 19 Dec motion mock): it is never seen cut. */
+  /** A label that touches a card or the screen's edge fades out whole in this long, and back once it stands clear (the original roomFade; D_FLIP, 19 Dec motion mock): it is never seen cut. */
   roomMs: D_FLIP,
-  /** Air kept between a label and a card or the edge before it fades out (px); once out it must stand this clear to come back (2D: 0 while shown, 4 px to return). */
+  /** Air kept between a label and a card or the edge before it fades out (px); once out it must stand this clear to come back (the original: 0 while shown, 4 px to return). */
   roomAir: 4,
   /** and comes in at its new spot in this long. */
   inMs: MOTION.tagBackMs,

@@ -39,6 +39,6 @@ export function closeEscStep(step: EscStep = escNow()): void {
   else if (step === 'treat') useTreat.getState().setOpen(false);
   else if (step === 'toast') sh.dismissToast();
   else if (step === 'selection') selectStructure(null);
-  else if (step === 'sinusoid') goToView('lobule');   // (2D: Esc in the sinusoid backs out to the lobule)
+  else if (step === 'sinusoid') goToView('lobule');   // (the original: Esc in the sinusoid backs out to the lobule)
   // ('talk': a talk ends only by its own Esc, deck/clicker.ts, in its order: the black screen, then the enlarged card, then the end. An Esc that reached here was a control's, I-03)
 }

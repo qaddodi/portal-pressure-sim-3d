@@ -34,7 +34,7 @@ analytic band (cv-band.ts: opaque tan ring, polygonal edge, glow collar) is reti
 - Cutting septa or tracts off at the hexagon line.
 
 
-**Anatomy cut-over (25 Nov 2026):** approved on the 2D figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+**Anatomy cut-over (25 Nov 2026):** approved on the old flat figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
 
 ## Staging against the sliders (Mohammad, 30 Nov 2026: "i like all except cirrhosis; shift it a little bit more to the right ... portal fibrosis should not develop quickly; that's essentially F3, and here it's showing up at 20%")
 Reference: `fibrosis-staging/strips-*.png` (before and after, slider 0 to 100 % in tens). Root cause: the three zone sliders run linearly x1 to x80 but every visual read ln(resistance), so the tracts' collagen area was 98 % of final at 10 % of the slider and the sinusoid lining whole at 30 %; the tracts' painted area is whole by growth 0.65; cirrhosis's septa were 75 % drawn at 20 %.

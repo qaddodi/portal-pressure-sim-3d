@@ -1,4 +1,4 @@
-// The vitals dock, on the 2D markup (index.html #vdock): the view pill (.nb-views, which 2D's main.js prepends), the timeline row (.stage-bar.bottom > .timeline), the readout strip and, on the thumb layout, the tab row.
+// The vitals dock, on index.html #vdock: the view pill (.nb-views, which main.js prepends), the timeline row (.stage-bar.bottom > .timeline), the readout strip and, on thumb, the tab row.
 import { ViewPills, StainPill } from './TopBar.tsx';
 import { Timeline, Readouts } from './PlayBar.tsx';
 import { ThumbBar } from './ThumbBar.tsx';

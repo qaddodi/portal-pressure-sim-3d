@@ -1,4 +1,4 @@
-// What the path card reads from the 3D engine, as the 2D app's tool-path.js reads it from its store: the model's liver stiffness, platelets, spleen stiffness and HVPG as the tiles print them
+// What the path card reads from the 3D engine, as the original tool-path.js reads it from its store: the model's liver stiffness, platelets, spleen stiffness and HVPG as the tiles print them
 import { tenthGap } from '../../text/line.ts';
 // (path-data.js patientFor), over the slide's own facts. Pure; the card calls them.
 import type { DeviceClass } from '../../layout/device.ts';

@@ -1,5 +1,5 @@
 // The colour key on every slide (Mohammad, 20 Nov: "the 2D version used to show what kind of lens is being used in every slide, with its legend"): a slide whose lens is not pressure shows its lens's key
-// (2D presenter.js paintKey), pressure shows it only on a slide with lens buttons, and a table, a chart, the outline and a case card show none. The table's names stand aside under a centred panel.
+// (presenter.js paintKey), pressure shows it only on a slide with lens buttons, and a table, a chart, the outline and a case card show none. The table's names stand aside under a centred panel.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { UI } from '../src/ui/strings.generated.ts';

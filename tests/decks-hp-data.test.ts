@@ -1,4 +1,4 @@
-// Batch B13b (decks H to P): the copied decks are the 2D app's, every slide is planned (a shot, a lens, its needs), and every need has an owner.
+// Batch B13b (decks H to P): the copied decks are the original's, every slide is planned (a shot, a lens, its needs), and every need has an owner.
 import { loadSource } from '../src/decks/source.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +17,7 @@ import { tokensOf } from '../src/decks/hp/numbers.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { playOrder } from '../scripts/play-order.mjs';
 import { OWN_3D_SLIDES } from './own-slides.ts';
-import { RENAMED_FROM_2D, goneFrom2D } from './retired-talks.ts';
+import { RENAMED_FROM_BASE, goneEarlier } from './retired-talks.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const decks = new Map<string, CopiedDeck>();
@@ -56,7 +56,7 @@ test('every slide has a camera: a region, a box, the plate or a lobule view, fra
       const [x0, y0, x1, y1] = c.box;
       assert.ok(x1 > x0 && y1 > y0, `${d.id}/${s.id} box`);
       const sh = c.shot;
-      // the box's corners sit inside the shot's half extents around its target (nothing the 2D camera frames is cut off)
+      // the box's corners sit inside the shot's half extents around its target (nothing the camera frames is cut off)
       for (const [x, y] of [[x0, y0], [x1, y1]] as const) {
         assert.ok(Math.abs(sceneX(x) - sh.target[0]) <= sh.half[0] + 1e-9 && Math.abs(sceneY(y) - sh.target[1]) <= sh.half[1] + 1e-9, `${d.id}/${s.id} corner in the shot`);
       }

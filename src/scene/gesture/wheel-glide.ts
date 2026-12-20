@@ -1,4 +1,4 @@
-// A mouse-wheel notch's zoom, glided (the 2D app's wheel-glide.js, same numbers). One notch runs over WHEEL_GLIDE_MS on the camera's own curve; a notch that comes while the
+// A mouse-wheel notch's zoom, glided (the original's wheel-glide.js, same numbers). One notch runs over WHEEL_GLIDE_MS on the camera's own curve; a notch that comes while the
 // last is still moving starts from where the zoom is and at the speed it has, so a run of notches reads as one continuous zoom. A trackpad stays direct.
 import { carried, easeCamera } from './ease.ts';
 import { carrySlope } from '../../shared/motion.ts';

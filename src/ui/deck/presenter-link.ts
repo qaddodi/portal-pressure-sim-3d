@@ -1,8 +1,8 @@
-// The talk's side of the Presenter view (2D presenter-view.js, copied as kit/presenter-view.js): while a talk is on show, every position it reaches is published to a second
+// The talk's side of the Presenter view (original presenter-view.js, copied as kit/presenter-view.js): while a talk is on show, every position it reaches is published to a second
 // window (?presenter-view=<session>, presenter-window.ts), and that window's Next, Back and jump come back here. One talk, one session, so a second tab never takes this one's keys.
 import { useUi, stepNext } from '../ui-store.ts';
 import { useShell } from '../shell/store.ts';
-import { createPresenterLink as create2d } from './kit/presenter-view.js';
+import { createPresenterLink as createBase } from './kit/presenter-view.js';
 import { lineText } from './line-text.ts';
 import { plainText } from '../text/tokens.ts';
 import { slideFps, type Fp } from '../talk/slide-states.ts';
@@ -14,7 +14,8 @@ interface Link {
   publish(deck: { id: string; title: string; minutes?: number }, slides: unknown[], i: number, beat?: number, beats?: number, sayFor?: (i: number) => (t: string) => string): void;
 }
 type Cmd = { c: 'next' | 'prev' | 'go'; i?: number } | { c: 'key'; k: string; code: string; shift: boolean };
-const createPresenterLink = create2d as unknown as (o: { onCmd(c: Cmd): void; onBlocked(): void }) => Link;
+// lint-ok unsafe-cast: the untyped .js factory given its type, the cast this line has always made
+const createPresenterLink = createBase as unknown as (o: { onCmd(c: Cmd): void; onBlocked(): void }) => Link;
 let link: Link | null = null;
 let off: (() => void) | null = null;
 let numbers: { deck: string; fps: Fp[] } | null = null;

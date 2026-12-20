@@ -1,4 +1,4 @@
-// The 3D app's amendments to the copied albumin deck (the copy stays the 2D deck character for character; these are laid on when it loads, by slide id, as ascites-amend.ts does,
+// The 3D app's amendments to the copied albumin deck (the copy stays the deck character for character; these are laid on when it loads, by slide id, as ascites-amend.ts does,
 // and tests/lvp-albumin.test.ts fails if a re-copy moves the words they anchor on).
 //
 // Albumin 3 is titled large-volume paracentesis, and the owner asked it to drain 6 L so the slide shows the dose rule at work (36 to 48 g, 26 Nov). ONE number says how much: LVP_ML.

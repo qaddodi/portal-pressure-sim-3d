@@ -10,7 +10,7 @@ const texts = (n: Node | string): string[] => (typeof n === 'string' ? [n] : (n.
 const all = (p: { body: Node }) => texts(p.body).join('\n');
 const find = (n: Node | string, f: (n: Node) => boolean): Node[] => (typeof n === 'string' ? [] : [...(f(n) ? [n] : []), ...(n.k ?? []).flatMap((c) => find(c, f))]);
 
-test('About the model is the 2D page: author, model, validation targets, status colours, references, licences', () => {
+test('About the model is the original page: author, model, validation targets, status colours, references, licences', () => {
   assert.equal(ABOUT.title, 'About the model');
   const t = all(ABOUT);
   for (const w of ['Created by', 'The model', 'Validation targets', 'Status colors', 'Reference review', 'Clinical review', 'References', 'Licenses', 'Educational simulation']) assert.ok(t.includes(w), w);
@@ -20,13 +20,13 @@ test('About the model is the 2D page: author, model, validation targets, status 
   assert.ok(find(ABOUT.body, (n) => n.t === 'table').length === 1, 'the status-colour table');
   assert.ok(find(ABOUT.body, (n) => n.t === 'a' && /pubmed/.test(String(n.p?.href))).length >= 3, 'PubMed links');
 });
-test('Privacy is the 2D page, with the feedback paragraph marked and the clear button left to the app', () => {
+test('Privacy is the original page, with the feedback paragraph marked and the clear button left to the app', () => {
   assert.equal(PRIVACY.title, 'Privacy');
   assert.equal(find(PRIVACY.body, (n) => !!n.p?.needsEmail).length, 1);
   assert.equal(find(PRIVACY.body, (n) => n.t === 'clear-row').length, 1);
   assert.ok(/no analytics, no trackers/.test(all(PRIVACY)));
 });
-test('drawn on 2D\'s class names, the feedback paragraph left out while no email is configured', () => {
+test('drawn on the original\'s class names, the feedback paragraph left out while no email is configured', () => {
   const html = renderToStaticMarkup(draw(PRIVACY.body, 0, (t) => (t === 'clear-row' ? 'CLEAR' : createElement('p', { className: 'sub' }, 'STORED'))) as never);
   assert.ok(html.includes('CLEAR') && html.includes('<p class="sub">STORED</p>'));
   assert.ok(!html.includes('Send feedback (in Settings)'));

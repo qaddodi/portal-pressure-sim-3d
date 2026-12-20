@@ -9,7 +9,7 @@ import { menuKey, menuWorkOf, type MenuWork } from './work.ts';
 import { bakedCurve } from '../baked/store.ts';
 import '../charts.css';
 
-// What was worked out, kept for the session by slide (2D keeps it per deck): a slide that comes up again draws its dots in the first drawing.
+// What was worked out, kept for the session by slide (original keeps it per deck): a slide that comes up again draws its dots in the first drawing.
 type Work = MenuWork;
 const asked = new Map<string, Promise<Work | null>>();
 const ready = new Map<string, Work>();
@@ -17,7 +17,7 @@ const ready = new Map<string, Work>();
 const waiting = new Set<string>();
 export const menuWaiting = (): boolean => waiting.size > 0;
 
-/** The treatments this patient could get, each worked out on the slide's own state by the engine's worker (one step a treatment, each from the slide's state), as dots (2D menuWork). */
+/** The treatments this patient could get, each worked out on the slide's own state by the engine's worker (one step a treatment, each from the slide's state), as dots (original menuWork). */
 export function menuWork(key: string, rows: readonly string[] | null, slide: SlideState, run = engineRun(slide)): Promise<Work | null> {
   let p = asked.get(key);
   if (p) return p;
@@ -27,7 +27,7 @@ export function menuWork(key: string, rows: readonly string[] | null, slide: Sli
   return p;
 }
 
-/** Every treatment option for the patient on the slide (2D `tool: { kind: 'menu', rows? }`). Until the numbers are there the frame shows alone and the dots come in over it. */
+/** Every treatment option for the patient on the slide (original `tool: { kind: 'menu', rows? }`). Until the numbers are there the frame shows alone and the dots come in over it. */
 export function MenuCard({ rows, slide, id, height }: { rows?: readonly string[] | null; slide: { fp: Fp; params?: unknown; base?: unknown; snap?: unknown } | null; id: string; height?: number }) {
   const key = useMemo(() => menuKey(id, rows), [id, rows]);
   // (worked out already, or baked with the deck's other chart numbers: the notes read this one, which have no engine to ask)

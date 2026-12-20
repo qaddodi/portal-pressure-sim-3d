@@ -1,6 +1,6 @@
 @layer components {
-/* The only CSS of ours the lifted 2D chrome needs: it sits over the 3D canvas instead of the 2D figure. The base stylesheets (src/ui/styles) style everything else. */
-/* The brand mark is a bitmap on its own tile (2D index.html's inline style: `.boot-mark, .brand-mark { background-image: var(--pps-mark) … }`). 3D's index.html has no such rule, so the
+/* The only CSS of ours the lifted original chrome needs: it sits over the 3D canvas instead of the figure. The base stylesheets (src/ui/styles) style everything else. */
+/* The brand mark is a bitmap on its own tile (original index.html's inline style: `.boot-mark, .brand-mark { background-image: var(--pps-mark) … }`). 3D's index.html has no such rule, so the
    top bar's mark was only its background colour (--brand-bg): a solid dark square. The url sits in this stylesheet so it resolves against it (a custom property's url() resolves where it is used). */
 .brand-mark { display: block; background-image: url("../brand/icons/mark.png"); background-position: center; background-size: 100% 100%; background-repeat: no-repeat; border-radius: 23.4%; }
 .sh-root > .app { position: absolute; inset: 0; background: transparent; pointer-events: none; height: 100%; }
@@ -26,8 +26,8 @@ html[data-noglass] .sh-root[data-mode="deck"] > .app .vdock::before { opacity: 0
    anywhere in the page restyled the whole page up to <html>, 12 Dec trace. `:is(#viewSeg-weight, [data-fades])` twice matches the mark alone and keeps the old rule's place in the cascade:
    its two :has() lists each counted the id in `.topbar #viewSeg`) */
 .sh-root[data-mode="deck"] > .app :is(.topbar, .vdock) :is(#viewSeg-weight, [data-fades]):is(#viewSeg-weight, [data-fades]), .sh-root > .app :is(.topbar, .vdock)[data-hidden="true"] :is(#viewSeg-weight, [data-fades]):is(#viewSeg-weight, [data-fades]) { opacity: 0; }
-/* The same cause as the talk fade above, two more places where 2D fades a whole that holds a frosted face (a faded whole is a backdrop root: the face loses its blur for the fade, as the Search sheet did).
-   The wholes stay opaque; their parts fade on 2D's own timings (tests/deck-fade-blur.test.ts).
+/* The same cause as the talk fade above, two more places that fade a whole holding a frosted face (a faded whole is a backdrop root: the face loses its blur for the fade, as the Search sheet did).
+   The wholes stay opaque; their parts fade on the original's own timings (tests/deck-fade-blur.test.ts).
    1. The phone's view pill steps aside for a sheet (app-10-thumb-dock.css): gone at once, back a beat late (.3 s). The pill's face (.vp-face) and its buttons fade, not .nb-views. */
 :root .app.thumb:is(.dock-open, .menu-sheet-open) .vdock:not(.mini) > .nb-views, :root .app.thumb.treat-up .vdock:not(.mini) > .nb-views { opacity: 1; }
 .app.thumb .vdock:not(.mini) > .nb-views > * { transition: opacity var(--d-small) var(--ease-arrive) .3s /* own pace: the view buttons wait for the pill to finish folding */, scale var(--d-flip) var(--ease-arrive); }
@@ -38,7 +38,7 @@ html[data-noglass] .sh-root[data-mode="deck"] > .app .vdock::before { opacity: 0
 :root .app.figure-focus .topbar.two-rows .stage-bar.top :is(#viewSeg-weight, [data-fades]):is(#viewSeg-weight, [data-fades]) { opacity: 0; transition: opacity var(--d-flip) var(--ease-in), scale var(--d-flip) var(--ease); }
 .sh-root[data-mode="deck"] > .app * { pointer-events: none !important; }
 .sh-root > .app .stage-credit.placed { opacity: 1; }
-/* The credit fades, never pops (2D's page shows and hides it at once; here the Sinusoid's vessel takes its corner away on a phone and it comes back when the view is left). The class is `.covered` (no bare spot) or `.moving` (a new spot: out, move, in). */
+/* The credit fades, never pops (on a phone the Sinusoid's vessel takes its corner, and it comes back on leaving). The class is `.covered` (no bare spot) or `.moving` (a new spot: out, move, in). */
 .sh-root > .app .stage-credit { transition: opacity var(--d-small) var(--ease-arrive); }
 .sh-root > .app .stage-credit:is(.covered, .moving) { opacity: 0; }
 /* The floating credit is page text over the figure: a vein, a catheter or a label under it ran through the line (Mac, Carvedilol 5 and Variceal bleed 14, capture 49141fb9).
@@ -47,8 +47,8 @@ html[data-noglass] .sh-root[data-mode="deck"] > .app .vdock::before { opacity: 0
   color: var(--text-2);   /* (the required © line reads at 4.5:1 or more in every look, on the flat ground and in the vignette's corner: tests/palette-one-source.test.ts; it was text at 62%, 3.60:1 in Soft's corner, UI review C-10) */
   text-shadow: 0 0 2px var(--bg), 0 0 5px color-mix(in srgb, var(--bg) 90%, transparent), 0 0 10px color-mix(in srgb, var(--bg) 70%, transparent);
 }
-/* On an iPhone a talk's words card carries the credit in its own foot row (2D `.pz-cred`), so the floating one, which hunted for bare figure and could land on a card's words, is away for the whole talk (2D app-05: display none; here it fades, and stays away between two cards) */
+/* On an iPhone a talk's words card carries the credit in its own foot row (`.pz-cred`), so the floating one is away for the whole talk (app-05: display none; here it fades) */
 @media (min-height: 601px) { .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"])[data-cred] ~ .sh-root[data-mode="deck"] .stage-credit.placed { opacity: 0; }   /* (DeckUi is the .sh-root's previous sibling, Shell.tsx. Only while a card that carries the credit is up: a slide whose one card is a table has no words card and so no foot row, and the floating line, which keeps clear of cards, bars and labels, stands for it: capture 2a54261a, HVPG 14, Doppler 13 and Sites 11 had no © at all) */ }
-/* the 2D menus and the sheet scrim sit in the shell, whose root takes no taps */
+/* the original menus and the sheet scrim sit in the shell, whose root takes no taps */
 .sh-clip-in > .menu:not(.leaving), .sh-clip-in > .umenu:not(.out), .sh-clip-in > .um-pv, .sh-clip-in > .um-scrim:not(.out) { pointer-events: auto; }
 }

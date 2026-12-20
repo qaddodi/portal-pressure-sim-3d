@@ -1,10 +1,10 @@
-// Keeps each vessel's shape where the 2D figure has it: a collateral coils as it opens and its strands fan out as far as their varix is big (stage-tubes.js), a
+// Keeps each vessel's shape where the figure has it: a collateral coils as it opens and its strands fan out as far as their varix is big (stage-tubes.js), a
 // fan of tributaries thins and thickens as its rule comes on. The positions are rewritten in place (VesselObject.reshape), and only while a shape moves.
 import { reportShape } from './live-shape.ts';
 import { type NetVessel, type PresenceFrame, collateralOpen, feederLive, recruitFrac } from './network.ts';
 import { isEmbolized } from './embolized.ts';
 import { CoilState, LOOK_SITE, type Pin, varixGrowth, varixSize, varixSpreadK } from './coil.ts';
-/** The least beading of the esophageal varices (share of a strand's radius), at their full size; the 2D figure's own (varix-bead.js BEAD_MAX 0.35) takes over once it is larger. */
+/** The least beading of the esophageal varices (share of a strand's radius), at their full size; the figure's own (varix-bead.js BEAD_MAX 0.35) takes over once it is larger. */
 export const VARIX_BEAD_FLOOR = 0.16;
 import { REST, type ShapeState, coursesOf, seamState, bodyTubularOf, varixPressRamp } from './shape.ts';
 import { type BuiltTubes, buildTubesSteps } from './tubes-gl.ts';
@@ -102,7 +102,7 @@ export class ShapeTracks {
       const id = it.v.id, p = it.v.plan!;
       const bs = (BEAD_SITE as Record<string, string>)[id];
       it.bead = bs ? Math.round((varixBead(this.mean[bs === 'varix' ? 'VAR' : 'GV'].m ?? undefined) as number) * 100) / 100 : 0;
-      // the esophageal varices are always a little beaded, more so the bigger they are (Mohammad, 20 Nov: "make them beaded a little bit"): a floor under the 2D figure's beading, which stays smooth below 6 mm
+      // the esophageal varices are always a little beaded, more so the bigger they are (Mohammad, 20 Nov: "make them beaded a little bit"): a floor under the beading, which stays smooth below 6 mm
       if (bs === 'varix') it.bead = Math.max(it.bead, Math.round(VARIX_BEAD_FLOOR * varixSize('VAR', this.mean.VAR.m ?? undefined) * 100) / 100);
       if (p.kind === 'feeder') { it.live = feederLive(it.v.feeder!, f, healthyQ); continue; }
       const site = VARIX_CHANNELS[id], rf = recruitFrac(id, f);

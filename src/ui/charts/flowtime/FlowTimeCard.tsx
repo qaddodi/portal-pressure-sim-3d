@@ -25,7 +25,7 @@ export function FlowTimeCard({ trail, k = 1, lines = MEAL_LINES, clock: ck = 'me
   const painter = useRef<ChartPainter | null>(null);
   const ctx = useRef<ChartCtx | null>(null);
   const shown = useRef(0), seen = useRef<unknown>(null);
-  // The height the card leaves the picture (2D fitFlowTime's --ft-room), and a phone's one height for it (2D `.pz.stack.stack .pz-flowtime`, 144 px): the chart is drawn no taller, and its box is as tall as it (charts.css),
+  // The height the card leaves the picture (fitFlowTime's --ft-room), and a phone's one height (`.pz.stack.stack .pz-flowtime`, 144 px): the chart is drawn no taller, its box as tall (charts.css),
   // so it can never stand past the card's foot (Mohammad, 21 Nov: the lower values and the last point cut off).
   const room = useContext(ToolRoom), vp = useUi((s) => s.vp), lay = layoutOf(vp.w, vp.h), cap = lay === 'stack' || lay === 'tab' ? 144 : 0;
   const spec = { ser: ser!, clock: ck, keys: lines, rx, height, room, cap, refs, stented };

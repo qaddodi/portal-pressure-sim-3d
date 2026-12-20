@@ -1,5 +1,5 @@
 // Edit this file directly: no script makes it any more.
-// The lobule parts' sentences, as the 2D cards say them.
+// The lobule parts' sentences, as the cards say them.
 import { fmt } from '../charts/fmt.ts';
 export const TRIAD_A = 'Blood enters the lobule here: portal venous blood (about three quarters) and hepatic arterial blood, with a bile ductule carrying bile the other way. Inlet venules run along the lobule’s edge and feed the sinusoids.';
 export const TRIAD_FIB = (x: number) => `Portal fibrosis (resistance ×${fmt(x, 1)}) narrows the venules before the sinusoids: presinusoidal portal hypertension, with a near-normal wedged pressure.`;

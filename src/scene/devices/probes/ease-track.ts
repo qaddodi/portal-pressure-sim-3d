@@ -1,4 +1,4 @@
-// One eased number, as 2D keeps the FibroScan probe's fades (scan-ease.js scanTo and stepTrack): a change of goal runs from where the number stands to the new goal over `dur` ms on the arrive curve
+// One eased number, for the FibroScan probe's fades (scan-ease.js scanTo and stepTrack): a change of goal runs from where the number stands to the new goal over `dur` ms on the arrive curve
 // (the CSS --ease), and a change while one runs goes as a CSS transition does: from where it stands, its time shortened when it turns back to where it came from (the reversing shortening factor).
 // Nothing here makes an object after the track is made.
 import { easeArrive } from '../../../ui/tests/kit/motion.js';   // lint-ok scene-imports-ui: the old shared kit, renamed

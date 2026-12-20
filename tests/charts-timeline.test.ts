@@ -16,7 +16,7 @@ test('two clocks: the first day in minutes and seconds, then a day count (the ti
   assert.equal(clockWords({ t: 8.5e6, day: 142 }), 'Day 142');
 });
 
-test('a jump counts the days up on the 2D curve: the same day at the same share of the 900 ms, 2D ease-out and rounding', async () => {
+test('a jump counts the days up on the original curve: the same day at the same share of the 900 ms, original ease-out and rounding', async () => {
   assert.equal(JUMP_MS, 900);
   for (const [d0, days, u] of [[0, 7, 0], [0, 7, 0.5], [142, 180, 0.4], [142, 180, 1], [30, 30, 0.1], [5, 180, 1.4], [5, 180, -1]] as const) {
     const uu = Math.min(1, Math.max(0, u));

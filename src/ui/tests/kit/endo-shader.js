@@ -1,6 +1,7 @@
-// The scope's field shader, the 2D app's own (src/ui/endo-gl.js FS at the pin b3058ef3), cut out by hand: per-pixel mucosa, the four varix columns with their relief and light, the band
-// knuckles and rings, the wet film, the Z-line and the dark lumen. Four changes only (the third: GLSL ES 3.00 spelling, `in` and `out`, for the drawer's WebGL2 context; the fourth: the circle the field is cut at is `CUT` (the 2D app's fixed 1.02) = scope-geometry.ts FIELD_CUT, the ring's centre line, so no pink stands past the bezel): the colours come from a lookup (`G` 0..255, `G01` 0..1: the scope tokens, scope-tokens.js) and the
-// field's origin is a uniform (`uOrigin`, device px) because here it is a square inside the chart's buffer, where the 2D app shades a texture of its own.
+// The scope's field shader, its own (src/ui/endo-gl.js FS at the pin b3058ef3), cut out by hand: per-pixel mucosa, the four varix columns with their relief and light, the band
+// lint-ok long-line: as it stood, one word changed
+// knuckles and rings, the wet film, the Z-line and the dark lumen. Four changes only (the third: GLSL ES 3.00 spelling, `in` and `out`, for the drawer's WebGL2 context; the fourth: the circle the field is cut at is `CUT` (the fixed 1.02) = scope-geometry.ts FIELD_CUT, the ring's centre line, so no pink stands past the bezel): the colours come from a lookup (`G` 0..255, `G01` 0..1: the scope tokens, scope-tokens.js) and the
+// field's origin is a uniform (`uOrigin`, device px) because here it is a square inside the chart's buffer, where the original app shades a texture of its own.
 export const ENDO_VS = '#version 300 es\nin vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }';
 export const endoFS = (G, G01, CUT = '1.000') => `#version 300 es
 precision highp float;

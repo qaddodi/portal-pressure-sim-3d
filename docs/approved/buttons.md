@@ -79,7 +79,7 @@ anywhere else.
   is secondary; the owner note's Back to ... is a text button; the From readings wizard's own buttons (its copied markup) carry the Button's classes.
 - **One Seg for every two-to-four part switch of an instrument:** Esophagus | Stomach, Measure | TIPS, the stent's lens, the sweep, Liver | Spleen, List | Forest (`.inst-seg` only keeps the Seg at its
   words' width at the head of the pane). The old `.pressure-switch` / `.ps-btn` and their glide are gone. Measure | TIPS dims its TIPS part while no stent stands (a tap says why), as it did.
-- **Gone from the sheets:** `.btn` (and `.primary`, `.ghost`, `.danger`, `.danger-fill`, `.sm`, `.block`), `.pressure-switch`, `.ps-btn`, and the 2D toast (`.toast`, `.toast-wrap`, `.toast.note`): the one toast is `.sh-toast`
+- **Gone from the sheets:** `.btn` (and `.primary`, `.ghost`, `.danger`, `.danger-fill`, `.sm`, `.block`), `.pressure-switch`, `.ps-btn`, and the old toast (`.toast`, `.toast-wrap`, `.toast.note`): the one toast is `.sh-toast`
   (`shell/Toast.tsx`). The lint rule **old-button-class** fails a `className` holding `btn`, `ps-btn` or `pressure-switch`; the raw-button allowance fell from 145 to 127.
 - **Sizes:** each button now takes `--hit` (a mouse's 36 px is 4 px over the old 32 and 8 over the old 28; touch is the 44 it already was). The Seg is `--hit` + 6 (the old switch was 26 + 4, 44 + 4 on touch).
   The pane-need rows are the calibrated figures and are unchanged.
@@ -89,7 +89,7 @@ anywhere else.
 The element `<button>` is written only in `src/ui/surface/` (Button, Seg, CloseX, SheetGrab and `Control`). `Control` (Button.tsx) is a pressable that draws nothing itself: a bar's key, a menu row,
 a tab, a pick of a choice or a stepper wears the class a sheet gives it, and it renders as it did. The lint rule raw-button is strict (no allowance, no touched-lines grace); it also catches
 `createElement('button')` in a .ts/.tsx file. Moving a `Control` onto a Button kind or the Seg is a look change and goes through his mocks first (icon heights, the one chosen state, the focus ring's offset).
-Still on the old looks: the `.seg`, `.ac-seg`, `.sr-seg`, `.dop-seg` copies (Compare's switch is the Seg since 19 Dec) of the two-part control, and the buttons the 2D `.js` copies build with `h()` (from-readings).
+Still on the old looks: the `.seg`, `.ac-seg`, `.sr-seg`, `.dop-seg` copies (Compare's switch is the Seg since 19 Dec) of the two-part control, and the buttons the `.js` copies build with `h()` (from-readings).
 
 ### His 19 Dec 2026 picks, built (mocks `/mnt/project-files/codebase-review-19dec/r3r4-mocks/`, "Yes, all recommended")
 - **Chosen:** an icon toggle that is on (`.ib`, `.tb-act`, `.ui-b-icon`) is the Seg's raised part (`--surface-2`, `--shadow-raised`, `--text`), written once in `surface/button.css`; no accent box.

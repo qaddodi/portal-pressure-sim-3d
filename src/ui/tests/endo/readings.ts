@@ -1,4 +1,4 @@
-// What the Endoscopy readings print for a frame, and a slide's options for the scope (2D instruments.js createEndoscopy update() and configure()). Pure: the pane renders it and the test reads it.
+// What the Endoscopy readings print for a frame, and a slide's options for the scope (instruments.js createEndoscopy update() and configure()). Pure: the pane renders it and the test reads it.
 import { fmt } from '../kit/num.js';
 import { airRatio } from '../kit/endo-size.js';
 import { endoscopyLabel } from '../kit/instrument-aria.js';
@@ -8,7 +8,7 @@ import { bandsPlaced } from '../../action/bands-on.ts';
 
 type Any = any;
 
-/** A slide's options for the scope (2D configure): the air's pressure in the lumen (mmHg; the varix is drawn and measured as seen at that pressure, the grade, the pressure inside it and the model are not touched),
+/** A slide's options for the scope (configure): the air's pressure in the lumen (mmHg; the varix is drawn and measured at that pressure; the grade, inner pressure and model are untouched),
  *  red (true or false: the red wale marks shown or hidden whatever the wall stress; absent: the model's rule) and readings (three more rows: the pressure in the varix, in the lumen and across the wall). */
 export interface EndoOpt { air: number; red: boolean | null; readings: boolean }
 export const scopeOptions = (t?: Record<string, unknown> | null): EndoOpt => ({

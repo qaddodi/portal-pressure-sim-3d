@@ -155,7 +155,7 @@ export interface WordsIn {
 }
 
 /** A title's size and height, as CardFrame decides them before the card lands (markLong, fitTitles; owner, 3 Dec: "One second size, reword the rest"): the card's size, or where that sets in
- *  more than two lines (or 2D's long step, past 2.4 lines on a floating card) ONE second size, the body x the title ratio. The title's own padding below it is in ems of the size it is set at. */
+ *  more than two lines (or a long step, past 2.4 lines on a floating card) ONE second size, the body x the title ratio. The title's own padding below it is in ems of the size it is set at. */
 export function titleBlock(text: string, sheet: WordsSheet, vp: Viewport): { px: number; lines: number; h: number } {
   const f = sheet.title, lead = f.lh / f.size, padEm = (f.pb - 2) / f.size, lsEm = (f.ls ?? 0) / f.size;
   const at = (px: number) => ({ ...f, size: px, ls: lsEm * px });

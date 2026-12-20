@@ -1,4 +1,4 @@
-// What the procedure's graph reads from the 3D engine, as 2D's presenter gives it (presenter-case.js evStart / evRun, presenter.js liveSet, presenter-cards.js liveFp):
+// What the procedure's graph reads from the 3D engine, as the original's presenter gives it (presenter-case.js evStart / evRun, presenter.js liveSet, presenter-cards.js liveFp):
 //  - where its lines start (the state the slide opened on, or the slide's own `before` state) and where they are expected to end (the slide's settled state);
 //  - each live reading, from the moment the procedure changes the patient, taken from the engine's frame as the tiles take theirs, toward the settled numbers at the end.
 // Pure apart from `feedFrame`'s reading of a frame; the presenter owns when the change happens (it calls run.start(), then feeds each frame it polls, every 100 ms).

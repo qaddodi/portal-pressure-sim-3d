@@ -114,7 +114,7 @@ function SceneBridge() {
   // The lite figure's first-frames check (state/lite.ts FrameProbe): until the device or the person has decided, the first five drawn frames of the figure
   // are timed; a machine that averages over 250 ms picks lite for itself.
   const probe = useRef<FrameProbe | null>(useSettings.getState().liteBy === null ? new FrameProbe() : null);
-  // The renderer lost its context. Before the first picture the splash cannot wait for a figure that will not come (boot/ready.ts says so, with Reload and the 2D link). After it, the figure is kept and brought back
+  // The renderer lost its context. Before the first picture the splash cannot wait for a figure that never comes (boot/ready.ts: Reload, the old link). After it, the figure is kept and brought back
   // (scene/context-loss.ts): the render phase pauses, a note fades in, and on restore the warm-up runs again (three re-sends its own textures, targets and geometry; it does not know which programs were warm).
   const rewarm = useRef<() => void>(() => undefined);
   useEffect(() => watchContext(gl.domElement, {
@@ -342,7 +342,7 @@ function SceneBridge() {
     clock.invalidate('look');
   }), [gl]);
 
-  // Settings > Figure detail caps the pixel ratio; with Sharp while moving off, the figure drops to 1x while a gesture or a camera move runs and comes back sharp when it settles (2D's rule)
+  // Settings > Figure detail caps the pixel ratio; with Sharp while moving off, the figure drops to 1x while a gesture or a camera move runs and comes back sharp when it settles (the original rule)
   const setDpr = useThree((s) => s.setDpr);
   useEffect(() => {
     let was = -1, settle: TimerId | null = null;
@@ -385,10 +385,10 @@ function SceneBridge() {
     return () => { un(); clock.setFrameFloor(0); };
   }, []);
 
-  // the figure's gestures (src/scene/gesture/): turn, pinch, pan, wheel and trackpad, the 2D app's pan and zoom ported
+  // the figure's gestures (src/scene/gesture/): turn, pinch, pan, wheel and trackpad, the original pan and zoom ported
   useEffect(() => {
     const el = gl.domElement;
-    // what a tap or a double tap at (x, y) is on: a station's label above the figure first, the structure it stands for (2D's label is a button over the stage: src/ui/action/label-tap.ts),
+    // what a tap or a double tap at (x, y) is on: a station's label above the figure first, the structure it stands for (the original label is a button over the stage: src/ui/action/label-tap.ts),
     // else the vessel or organ under the point
     const hitAt = (x: number, y: number, touch: boolean) => {
       const node = cel.view === 'body' ? labelAt(x, y) : null;
@@ -404,7 +404,7 @@ function SceneBridge() {
       centre: () => cel.rig.roomCentre(),
       fitRect: () => cel.rig.fitRect(),
       // (the sinusoid and the lobule keep their subject framed, and Anatomy never rests zoomed out past its fit (owner, 20 Nov: "spring back zoom to fit when i try to zoom out"): a pinch out stretches a little and springs back on release)
-      // Zoom limits are 2D's, measured on the WHOLE figure (the body, the whole Circuit map), not on the shot now up: from a close shot (a pick, a Tests shot, a Circuit slide's box) a pinch or − reaches the whole figure and
+      // Zoom limits are measured on the WHOLE figure (body or Circuit map), not on the shot now up: from a close shot (a pick, a Tests shot, a Circuit box) a pinch or − reaches the whole figure and
       // no further (the least rests at its fit), and the most is 6 x its fit, never 6 x the close-up. The lobule and the sinusoid keep their own subject framed (limits on their own fit).
       kMin: () => (cel.view === 'sinusoid' || cel.view === 'lobule' ? 1 : zoomLimits(wholeHome(), 1).kMin),
       kMax: () => (cel.view === 'sinusoid' || cel.view === 'lobule' ? K_MAX : zoomLimits(wholeHome(), 1).kMax),
@@ -419,11 +419,11 @@ function SceneBridge() {
       holdTurn: () => cel.rig.inspectOn,
       orbitPitch: () => cel.rig.pitchAngle,
       setOrbitPitch: (rad) => { const changed = cel.rig.setOrbitPitch(rad); if (changed) clock.invalidate('orbit'); return changed; },
-      // a tap picks what 2D's does (src/ui/action/tap-select.ts): a vessel, an organ (liver with its lobe, heart, spleen) or the belly's fluid; a tap on nothing puts the selection away
+      // a tap picks what the original does (src/ui/action/tap-select.ts): a vessel, an organ (liver with its lobe, heart, spleen) or the belly's fluid; a tap on nothing puts the selection away
       tap: (x, y, touch) => {
-        if (cel.view === 'sinusoid' && sinusoidTap(x, y, talkOn())) return;   // (2D's explain rule: a tap on a sinusoid name, in a talk: sinusoid/explain-store.ts)
+        if (cel.view === 'sinusoid' && sinusoidTap(x, y, talkOn())) return;   // (the original explain rule: a tap on a sinusoid name, in a talk: sinusoid/explain-store.ts)
         if (talkOn()) return;
-        if (cel.view === 'lobule') { const h = cel.pickLobule(x, y, raycaster.current); lobulePicked(h ? lobuleSel(h) : null, h); return; }   // (the lobule's parts, by 2D's own rule: lobule/pick.ts)
+        if (cel.view === 'lobule') { const h = cel.pickLobule(x, y, raycaster.current); lobulePicked(h ? lobuleSel(h) : null, h); return; }   // (the lobule's parts, by its own rule: lobule/pick.ts)
         tapSelect(hitAt(x, y, !!touch), { picked: cel.highlight.picked, pick: (id) => sceneApi.pick(id), body: cel.view === 'body' });
       },
       // a finger's tap on a vessel or organ the tap would pick (Anatomy and Circuit, free play) picks at once; on empty space, the lobule and the sinusoid it waits out a double tap (INT-04)

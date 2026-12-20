@@ -1,4 +1,4 @@
-// What the instrument procedures that have a device of their own draw at a time on their clock (ms of the procedure's own time), pure (no scene, no clock). The 2D procedure table (kit/proc-anim.js)
+// What the instrument procedures that have a device of their own draw at a time on their clock (ms of the procedure's own time), pure (no scene, no clock). The procedure table (kit/proc-anim.js)
 // frames the catheter kinds itself; the instruments of instrument-specs.ts are graft-style (their frame is zeros), so the two that put a device on the figure before the model's change give it here:
 //  - DIPS: the catheter down the cava to where the shunt leaves it, the needle across the liver into the portal vein (the hit, then the tract: tract.ts), the catheter on over the needle and the wire, the balloon dilating the tract, and the stent opening at T.apply;
 //  - paracentesis: the needle through the abdominal wall into the ascites (step 1), held while the fluid drains (step 2), drawn out (step 3).

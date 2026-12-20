@@ -1,4 +1,4 @@
-// The one live state of the Readouts tiles, kept for the page's life (2D builds the pane once and keeps it): the shown state (display-state.js, copied) stepped on the one clock, and the ReadoutsLive that
+// The one live state of the Readouts tiles, kept for the page's life (the pane is built once and kept): the shown state (display-state.js, copied) stepped on the one clock, and the ReadoutsLive that
 // works the tiles' numbers, bands and bars out from it. The pane binds to it while it is on screen: a model frame feeds it (engine `onFrame`, every frame), a glide steps it on the clock's tween phase.
 import { clock, DOM, type TimerId } from '../../../clock/frame.ts';
 import { latest, onFrame, shownParams, useEngine } from '../../../engine/index.ts';

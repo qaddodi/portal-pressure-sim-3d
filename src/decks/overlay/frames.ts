@@ -1,4 +1,4 @@
-// The camera policy the 3D app lays over a slide's copied 2D `cam` (framing rules F1, F5, S6 and S12, docs/approved/framing-rules.md): a slide whose copied camera is a whole region but whose
+// The camera policy the 3D app lays over a slide's copied original `cam` (framing rules F1, F5, S6 and S12, docs/approved/framing-rules.md): a slide whose copied camera is a whole region but whose
 // subject is a small part of it is framed on that part. These are DATA ABOUT SLIDES, so they sit with the other 3D additions to a slide (src/decks/overlay.ts merges each entry onto its slide
 // as the slide's own `frame` field); the camera code (hp/cams.ts) reads `slide.frame` and nothing else, and no deck is looked up by name anywhere.
 import type { CopiedSlide } from '../hp/types.ts';
@@ -9,8 +9,8 @@ export const ROUTE_TO_STATIONS = 'route-stations';
  *  zooming out and back. Resolved when the deck loads (overlay.ts withOverlay), so Next, Back and a jump all land on the same picture. */
 export const HOLD = 'hold';
 
-/** FRAMING RULE F1 (Mohammad, 25 Nov, docs/approved/framing-rules.md): a slide whose copied 2D camera is a whole region but whose subject is a small part of it is framed on that part. Each entry names the slide, the 2D camera it
- *  replaces (so a re-copy that moves the camera is noticed: tests/camera-framing-rules.test.ts), the frame that replaces it, and the context floor (half extent, scene units: no tighter than this, F5). The 2D deck is never edited. */
+/** RULE F1 (Mohammad, 25 Nov, framing-rules.md): a slide whose camera is a whole region but whose subject is a small part of it is framed on it. Each entry names the slide, the camera it
+ *  replaces (a re-copy that moves the camera is noticed: tests/camera-framing-rules.test.ts), its replacement frame, and the context floor (half extent, scene units, F5). The deck is never edited. */
 export interface FrameFix {
   was: string; cam: CopiedSlide['cam']; floor: number; turn?: FrameTurn;
   /** The frame leaves out the station of the slide's key reading (hp/plan.ts slideShot keeps it by default): where taking it in crowds the slide's names past what their leaders can clear. */
@@ -33,7 +33,7 @@ export const CONTEXT_FLOOR = 0.45;
  *  and the hepatic veins' mouths (to y 1.23) stay in. Same size as `hepatic`, so the two talks frame the veins alike (F10). */
 const HV_CAUDATE: [number, number, number, number] = [410, 100, 800, 400];
 const LPV_STENT: CopiedSlide['cam'] = { on: ['lpv', 'TIPS'] };
-/** Outflow 6's way back from the heart: the right atrium (2D y 127) down to the portal confluence (y 462), framed to the cava's and the hepatic veins' width (x 430 to 850) so the nine names it
+/** Outflow 6's way back from the heart: the right atrium (plate y 127) down to the portal confluence (y 462), framed to the cava's and the hepatic veins' width (x 430 to 850) so the nine names it
  *  asks have the room's whole height (the route's own width, 380 to 900, left the middle hepatic vein's name no spot but across the cava on a 390 px phone). */
 const PULSE_ROUTE: [number, number, number, number] = [430, 127, 850, 462];
 export const FRAME_FIXES: Record<string, FrameFix> = {

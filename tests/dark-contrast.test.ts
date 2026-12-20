@@ -15,7 +15,7 @@ const hex = (c: readonly number[]) => '#' + c.map((v) => Math.round(Math.min(255
 const onGround = (tone: string, bg: string, layer: number) => { const t = hexToRgb255(tone), g = hexToRgb255(bg); return hex(t.map((v, i) => layer * v + (1 - layer) * g[i]!)); };
 const lit = (tone: string) => hex(celTubeBase(hexToRgb255(tone).map((v) => v / 255) as [number, number, number], true).map((v) => v * 255));
 
-test('in the dark looks every organ is at least 3:1 over the ground, and the layer is the lifted one (2D\'s .55 left them at 2.4)', () => {
+test('in the dark looks every organ is at least 3:1 over the ground, and the layer is the lifted one (the original .55 left them at 2.4)', () => {
   for (const id of DARK) {
     const p = PALETTES[id];
     assert.equal(p.organLayer, DARK_ORGAN_LAYER); assert.ok(DARK_ORGAN_LAYER > 0.55);

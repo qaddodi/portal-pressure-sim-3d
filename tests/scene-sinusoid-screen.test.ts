@@ -1,5 +1,5 @@
-// The sinusoid's end arrows, protein dots and legend follow what the camera really shows (2D keeps its own scale and centre, VW.k and VW.C; 3D measures them on the screen): a model of the framing
-// drifted from the picture, which put the arrows at (or off) the screen's edge and the traffic over a stretch that was not the one on screen (about a third of 2D's dots).
+// The sinusoid's end arrows, protein dots and legend follow what the camera really shows (the original kept its own scale and centre, VW.k and VW.C; 3D measures the screen): a model of the framing
+// drifted from the picture, which put the arrows at (or off) the screen's edge and the traffic over a stretch that was not the one on screen (about a third of the original's dots).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -34,7 +34,7 @@ test('the arrows stand 32 px inside the room\'s ends about the room\'s middle, n
   assert.ok(Math.abs(e[0] - a2) < 1e-6 && Math.abs(e[1] - b2) < 1e-6, `ends ${e[0]}, ${e[1]}`);
 });
 
-test('the traffic runs over the stretch really on screen: centred where the screen is, a little past each end, so the same dots show as 2D\'s', () => {
+test('the traffic runs over the stretch really on screen: centred where the screen is, a little past each end, so the same dots show as the original\'s', () => {
   const dots = (k: number, centre: number) => {
     const v = new SinusoidView(createShared()); v.setVisible(true); v.setScreen(k, 800, 800, centre); run(v, 600);
     return v.spriteCount;

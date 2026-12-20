@@ -1,4 +1,4 @@
-// A slide's chart sits in 2D's tool box (`.pz-tool[data-kind]`, presenter-tools.js): the lifted rules size and fit each chart family by the kind on it (owner, 20 Nov: fix the root cause everywhere).
+// A slide's chart sits in a tool box (`.pz-tool[data-kind]`, presenter-tools.js): the lifted rules size and fit each chart family by the kind on it (owner, 20 Nov: fix the root cause everywhere).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ test('the box carries the slide\'s tool kind; the procedure\'s graph is the flow
   assert.equal(toolBoxKind({ visual: 'table' }), null);
 });
 
-test('the chart is mounted inside it, and the profile and flows boxes are containers one level below the card as in 2D', () => {
+test('the chart is mounted inside it, and the profile and flows boxes are containers one level below the card as in the original', () => {
   assert.match(readFileSync('src/ui/talk/ToolCard.tsx', 'utf8'), /className="pz-tool" data-kind=\{kind\}/);
   assert.match(readFileSync('src/ui/deck-ui.css', 'utf8'), /\.pz-data > \.dk-in > \.pz-tool:is\(\[data-kind="profile"\], \[data-kind="flows"\]\) \{ container-type: inline-size; \}/);
 });

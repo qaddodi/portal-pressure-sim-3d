@@ -303,11 +303,11 @@ uniform float uRetW;
 ${RET_BEHIND_GLSL}
 varying vec3 vVD;
 varying vec3 vP;
-// the wedged column's wash (2D sinusoid-gl.js wedgeA): an amber column in the stream from the central vein's end (uWash.z) toward the portal venule's (uWash.y), as far as uWash.w of the way, soft at
+// the wedged column's wash (sinusoid-gl.js wedgeA): an amber column in the stream from the central vein's end (uWash.z) toward the portal venule's (uWash.y), as far as uWash.w of the way, soft at
 // its front; uWash.x its strength (0: none, as on every slide but one). The blood in it is still: its marks die away.
 uniform vec4 uWash;
 uniform vec3 uWashCol;
-// (uWashR > 0: the lobule's wash, a front of radius uWash.w lobule radii from the central vein out, uWashR local units to a lobule radius: 2D lobule-wash.js)
+// (uWashR > 0: the lobule's wash, a front of radius uWash.w lobule radii from the central vein out, uWashR local units to a lobule radius: original lobule-wash.js)
 uniform float uWashR;
 float washA() {
   if (uWash.x <= 0.0) return 0.0;

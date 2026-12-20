@@ -1,6 +1,6 @@
 // Mohammad / visual review, 21 Nov 2026 (iPhone Pro Max, 430 x 932): the floating "© 2026 Mohammad Almeqdadi, MD" landed on card words (HVPG 9, Sites 4, Variceal 1).
 // Root cause: on a phone the credit hunted for bare figure among rectangles measured while the cards were still sliding, fading and re-measuring, so it could be placed on words that moved after.
-// Fix at the root, as 2D does on an iPhone (app-05 `.pz-cred`): the credit is one line in a foot row the words card reserves for it, the same place on every slide; the floating one stays away on a phone's talk.
+// Fix at the root, on an iPhone (app-05 `.pz-cred`): the credit is one line in a foot row the words card reserves for it, the same on every slide; the floating one stays away on a phone's talk.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

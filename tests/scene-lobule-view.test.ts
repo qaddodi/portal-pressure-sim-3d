@@ -19,9 +19,9 @@ const model = (o: Partial<LobuleModel> = {}): LobuleModel => ({
   lymph: 0.9, lymph0: 0.9, lyProt: 0.87, sigma: 0.15, iap: 5, alb: 4, s: 0, cong: 0, fibSin: 0, fibPre: 0, fibPost: 0, congU: 0, shuntU: 0, septU: 0, act: 0, ...o,
 });
 
-// ---- the network is the 2D app's lobule --------------------------------------------------------------------------------------------
+// ---- the network is the original lobule --------------------------------------------------------------------------------------------
 
-test('the lobule is the 2D app\'s: six corners, six triads, 48 + 24 + 12 sinusoids in three generations, one central vein, a lymphatic at every tract', () => {
+test('the lobule is the original\'s: six corners, six triads, 48 + 24 + 12 sinusoids in three generations, one central vein, a lymphatic at every tract', () => {
   assert.equal(net.triads.length, 6);
   assert.equal(kind('pv').length, 6); assert.equal(kind('ha').length, 6); assert.equal(kind('bd').length, 6); assert.equal(kind('lv').length, 6);
   assert.equal(kind('in').length, 12);
@@ -65,7 +65,7 @@ test('hepatocyte cords: cells fill the hexagon between the sinusoids, none outsi
   assert.ok(net.stellate.length >= 20, 'stellate cells in the space of Disse');
 });
 
-test('inlet venules leave their triad with the 2D slope and arrive flat, so two meet halfway without a kink', () => {
+test('inlet venules leave their triad with the original slope and arrive flat, so two meet halfway without a kink', () => {
   assert.equal(inletBow(0), 0);
   assert.ok(Math.abs(inletBow(1) - Math.sin(0.8 * Math.PI)) < 1e-12);
   assert.ok(Math.abs(inletBow(1) - inletBow(0.999)) < 2e-3, 'flat at the end');
@@ -73,7 +73,7 @@ test('inlet venules leave their triad with the 2D slope and arrive flat, so two 
 
 // ---- the shots ---------------------------------------------------------------------------------------------------------------------
 
-test('every camera name the 2D decks use has a shot, aimed at the lobule (or the sinusoid) and zoomed as in 2D', () => {
+test('every camera name the original decks use has a shot, aimed at the lobule (or the sinusoid) and zoomed as in original', () => {
   assert.deepEqual([...LOBULE_CAMS].sort(), ['lobule', 'lobule:central', 'lobule:central-close', 'lobule:field', 'lobule:fit', 'lobule:sinusoid', 'lobule:sinusoid-close', 'lobule:triad', 'lobule:triad-close',
     'lobule:unit-acinus', 'lobule:unit-classic', 'lobule:unit-portal', 'lobule:unit-voronoi', 'sinusoid']);
   const fit = lobuleShot('lobule');
@@ -82,13 +82,13 @@ test('every camera name the 2D decks use has a shot, aimed at the lobule (or the
   assert.deepEqual(lobuleShot('lobule:unit-classic'), fit);
   assert.deepEqual(fit.target, lobuleWorld([0, 0, 0]));
   const triad = lobuleShot('lobule:triad'), sin = lobuleShot('lobule:sinusoid'), cv = lobuleShot('lobule:central');
-  // the triad station is centred ON the left portal tract (25 Nov, framing rule S7: it was 12% of the way toward the centre) at 1.75 times 2D's zoom; the sinusoid station half way at twice the fit (shots are in world units: inside the liver)
+  // the triad station is ON the left portal tract (25 Nov, rule S7: it was 12% toward the centre) at 1.75 times the old zoom; the sinusoid station midway at twice the fit (world units, in the liver)
   assert.ok(Math.abs(triad.target[0] - lobuleWorld([-1 * LOBULE_R, 0, 0])[0]) < 1e-12);
   assert.ok(Math.abs(sin.target[0] - lobuleWorld([-0.5 * LOBULE_R, 0, 0])[0]) < 1e-12);
   assert.deepEqual(cv.target, lobuleWorld([0, 0, 0]));
-  // (the stations keep 2D's box, twice its zoom: 1.52 R of the fit before 24 Nov, unchanged when the whole-lobule fit tightened to its own bounds)
+  // (the stations keep the original's box, twice its zoom: 1.52 R of the fit before 24 Nov, unchanged when the whole-lobule fit tightened to its own bounds)
   for (const s of [sin, cv]) { assert.ok(Math.abs(s.half[0] * 2 - LOBULE_R * 1.52 * 0.92 * LOBULE_SCALE) < 1e-12); }
-  assert.ok(Math.abs(triad.half[0] * 2 - (LOBULE_R * 1.52 * 0.92 * LOBULE_SCALE) / 1.75) < 1e-12, 'the triad frame is 1.75 times closer than 2D\'s station');
+  assert.ok(Math.abs(triad.half[0] * 2 - (LOBULE_R * 1.52 * 0.92 * LOBULE_SCALE) / 1.75) < 1e-12, 'the triad frame is 1.75 times closer than original\'s station');
   const s = sinusoidShot();
   assert.deepEqual(s.target, sinusoidWorld([0, 0, 0]));
   assert.ok(s.half[0] > 3 * SIN_SCALE, 'the whole length of the sinusoid');

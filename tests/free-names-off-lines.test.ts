@@ -1,5 +1,5 @@
 // Root-cause audit (5 Dec 2026): one rule for every name in free play, as on a slide. A name the reader did not ask for (not the picked vessel's) never stands on a vessel line:
-// it takes a clear spot or gives way (his pick 5 Dec, "Organ names give way"; solver `offVessels`). The hepatic artery was exempt by its id, a rule copied from the 2D app
+// it takes a clear spot or gives way (his pick 5 Dec, "Organ names give way"; solver `offVessels`). The hepatic artery was exempt by its id, a rule copied from the original
 // (239bff791, 20 Nov), and on a Mac at the Key level with the collaterals drawn its name sat on a line. No station is exempt by name now: this walks free play on a phone,
 // a deck phone and a Mac, at the Key and All levels, zoomed out and in, with the base vessels and with every collateral and shunt drawn, and judges every station's name.
 import { test } from 'node:test';

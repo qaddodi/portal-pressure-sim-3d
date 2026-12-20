@@ -1,5 +1,5 @@
 // Owner's hard rule (22 Nov 2026, docs/HUMANIZED-DESIGN.md section 0): NEVER a pill with a dot, a status chip or a badge. A state is plain words in its colour.
-// The 2D stylesheets (src/ui/styles) bring pills of their own; src/ui/humanized.css takes the paint off the ones the app uses. This test finds every
+// The base stylesheets (src/ui/styles) bring pills of their own; src/ui/humanized.css takes the paint off the ones the app uses. This test finds every
 // style rule that paints a pill (a fully rounded fill or outline) on a class named pill, chip, badge or dot, that the app really makes, and fails unless the class is one of
 // the retired ones (humanized.css strips it) or a listed exception. A new pill, chip, badge or dot, or a base-sheet rule that brings one, fails here.
 import { test } from 'node:test';
@@ -42,7 +42,7 @@ function pillRules(): Hit[] {
   return hits;
 }
 /** Whether the app makes an element of this class: it stands as a whole word in a quoted string (a class list) in the app's own code. */
-// (the bare words `dot` and `pill` are in every comment and chart key: only a compound class name like `fr-pill` can be told apart; the 2D file's bare `.pill` and `.drug .dot` are markup the app never makes)
+// (the bare words `dot` and `pill` are in every comment and chart key: only a compound class like `fr-pill` tells apart; the old file's bare `.pill` and `.drug .dot` are markup the app never makes)
 const made = (cls: string) => cls.includes('-') && new RegExp(`['"\`](?:[\\w-]+ )*${cls}(?: [\\w-]+)*['"\`]`).test(srcText);
 
 test('no pill, chip, badge or dot the app makes is painted as one, except the retired (stripped) and the listed', () => {
@@ -59,7 +59,7 @@ test('the instrument\'s own sheet strips the paint of its retired class, and hum
     assert.ok(rules.length, `${c} has no rule in ${STRIPPED_IN[c]}`);
     assert.ok(rules.some((m) => /background:\s*none/.test(m[2]!) || /border-radius:\s*(0|var\(--r-card\))/.test(m[2]!)), `${c} is not stripped of its fill or rounding`);
   }
-  // (humanized.css once took the paint off the 2D sheets' pills; those rules are gone with the paint, so it holds no un-styling of a pill, chip or badge)
+  // (humanized.css once took the paint off the base sheets' pills; those rules are gone with the paint, so it holds no un-styling of a pill, chip or badge)
   const hum = read('src/ui/humanized.css');
   assert.ok(!/border-radius:\s*0\b|background:\s*none|box-shadow:\s*none/.test(hum), 'humanized.css takes paint off something: delete that paint at its source instead');
 });

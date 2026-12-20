@@ -1,4 +1,4 @@
-// The marks plate's painter in a worker (plate-client.ts): 2D's own painter (lobule-paint.js) draws one state of the tissue into an OffscreenCanvas and hands the page the finished picture's bytes (mip-chain.ts PicturePixels), so the 2048 px repaint
+// The marks plate painter in a worker (plate-client.ts): the painter (lobule-paint.js) draws a state into an OffscreenCanvas and hands back bytes (mip-chain.ts PicturePixels), so the 2048 px repaint
 // (100 to 300 ms on a phone) never runs on the page's own thread. Pure: the painter reads no page, and the look's colours are a table (lz-colours.ts).
 import { useTokens } from './kit/lobule-paint.generated.js';
 import { buildLobule } from './geometry.ts';

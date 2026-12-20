@@ -1,4 +1,4 @@
-// Plan 37 gate (c): the cascade resolver (scripts/css-cascade.mjs) decides what the stylesheets finally say, so a stronger old 2D rule cannot silently place or fill a 3D element.
+// Plan 37 gate (c): the cascade resolver (scripts/css-cascade.mjs) decides what the stylesheets finally say, so a stronger old the original rule cannot silently place or fill a 3D element.
 // Node only. stretch-allow.json lists the classes that really are full-width absolute/fixed (bars, tracks, veils); the list may only shrink.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

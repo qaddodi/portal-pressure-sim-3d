@@ -5,7 +5,7 @@ import { Button } from './Button.tsx';
 import './button.css';   // (the field's look lives with the buttons' so the first load parses no file more)
 
 /** The one close button: the icon Button, so it is --hit on every device (36 px with a mouse, 44 visible on touch; 3 Dec 2026 review 06 B-02 to B-04: it had no size of its own and stood
- *  at 28 to 40 px by where it was put, 44 only by an invisible ring). `className` keeps the class a lifted 2D stylesheet places it by (`card-close`, `um-x`, `ac-x`), which
+ *  at 28 to 40 px by where it was put, 44 only by an invisible ring). `className` keeps the class a lifted stylesheet places it by (`card-close`, `um-x`, `ac-x`), which
  *  says where it sits and never its size. */
 export function CloseX({ label = 'Close', title = 'Close (Esc)', onClose, className, style }: { label?: string; title?: string; onClose(): void; className?: string; style?: CSSProperties }) {
   return <Button kind="icon" icon="close" className={`sf-x${className ? ` ${className}` : ''}`} aria-label={label} title={title} style={style} onClick={() => onClose()} />;
@@ -17,7 +17,7 @@ export function GrabBar() {
 }
 
 /** The one grab bar of a panel's sheet with its button (stage 3, Tests' onGrab for every sheet): a tap takes Half to Full and back, and Peek up to Half (sheet-stops.ts grabStep).
- *  `className` keeps the class a lifted 2D stylesheet places it by (Tests' `sheet-grab`). */
+ *  `className` keeps the class a lifted stylesheet places it by (Tests' `sheet-grab`). */
 // (`bar`: draw the bar; the action card draws its own in its flow)
 // (`one`: the sheet has one stop above Peek, so a tap would move nothing: the button is off, 4 Dec 2026 UI review K-11)
 export function SheetGrab({ label, onGrab, className, bar = true, one = false }: { label: string; onGrab(): void; className?: string; bar?: boolean; one?: boolean }) {

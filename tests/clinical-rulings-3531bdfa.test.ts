@@ -1,5 +1,5 @@
 // The owner's clinical rulings C1 to C15 on the external review of capture 3531bdfa (27 Nov 2026) that are wording in a talk: every patch of CAPTURE_3531BDFA_CLINICAL is in the talk the app
-// loads (a re-copy from 2D, or a later patch over the same field, may not undo a ruling), and the general rules those rulings state hold over every talk. Node only.
+// loads (a re-copy from the original, or a later patch over the same field, may not undo a ruling), and the general rules those rulings state hold over every talk. Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadSource } from '../src/decks/source.ts';

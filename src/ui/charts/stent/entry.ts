@@ -1,4 +1,4 @@
-// The registry entry of the stent pictures (2D: tool-stent.js; slides: tips-complete's stent card, the Tests card's stent tabs). Specimens are made-up numbers, not a patient.
+// The registry entry of the stent pictures (original: tool-stent.js; slides: tips-complete's stent card, the Tests card's stent tabs). Specimens are made-up numbers, not a patient.
 import type { ChartKind } from '../registry.ts';
 import { dropFrame, traceFrame } from './frame.ts';
 import { tipsFigureFrame } from '../../tests/ir/tips-figure.ts';

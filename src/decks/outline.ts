@@ -1,4 +1,4 @@
-// The opening slide of every talk: the outline (its sections, in order) and its objectives, as the 2D app builds them (decks.js withOverview).
+// The opening slide of every talk: the outline (its sections, in order) and its objectives, as the original app builds them (decks.js withOverview).
 // A deck never writes this slide itself: the sections are its own (`sections`), else its kicker groups when there are three to five, else the slide titles.
 // The card is the same for every talk; the name tab is the deck's short name (decks.js TOPICS, strings.generated.ts) or, for your own, its title when short.
 
@@ -21,7 +21,7 @@ export function outlineOf(d: Pick<Deck, 'slides' | 'sections'>): string[] {
   return secs ? secs.map(([n]) => n) : titles.filter((t, i) => titles.indexOf(t) === i);
 }
 
-/** The name in the tab at a card's top right: the deck's short name, else its title when that is short enough, else none. `known` is the 2D menu's name for it. */
+/** The name in the tab at a card's top right: the deck's short name, else its title when that is short enough, else none. `known` is the menu's name for it. */
 export function tabName(d: Pick<Deck, 'title' | 'head'>, known?: string | null): string {
   const name = d.head ?? known ?? (d.title.length <= TAB_MAX ? d.title : '');
   return name;

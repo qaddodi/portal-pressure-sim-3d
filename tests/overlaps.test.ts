@@ -1,6 +1,6 @@
 // The inspector's overlap finder (src/scene/vessels/overlaps.ts; Mohammad 20 Nov: "show all the possible collaterals and shunts at once without too much overlap, and if there is we should be able to fix").
 // The approved placement lays every vessel in 3D clear of every crossing (docs/approved/anatomy-placement.md); whatever overlaps is a junction (a branch leaving its trunk, a bed starting in its vein), which the skins
-// and forks own; nothing else may. (The depth clearance that lifted the 2D figure's crossings off its flat tiers, clearance.ts, went with the cut-over.)
+// and forks own; nothing else may. (The depth clearance that lifted the figure's crossings off its flat tiers, clearance.ts, went with the cut-over.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NETWORK } from '../src/scene/vessels/network.ts';

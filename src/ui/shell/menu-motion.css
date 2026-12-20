@@ -1,5 +1,5 @@
 @layer components {
-/* The menus' and sheets' own motion (split from chrome-3d.css, which keeps only what the lifted 2D chrome needs over the canvas): the bottom-sheet ride, the folding preview rows, the page push's note, the colour key's cross-fade. */
+/* The menus' and sheets' own motion (split from chrome-3d.css): the bottom-sheet ride, the folding preview rows, the page push's note, the colour key's cross-fade. */
 /* ONE phone-sheet motion (owner, 23 Nov: "unify menu"; he picked the Layers / History / Why? motion): every phone sheet fades and rises --sheet-rise over --sheet-in, and leaves the same way back over --sheet-out (19 Dec pair)
    (a tap, a second tap on its tab and the scrim all close it by this; a swipe down carries the finger's own motion on, sheet-swipe.ts). The shell panels' sheets (shell.css .sh-sheet) use the same two tokens in
    their transition; the keyframes below are the same move for the menus that are mounted only while open (Settings, Help, the main menu). Change the tokens, never a menu's own numbers (tests/menu-parity.test.ts). */
@@ -29,7 +29,7 @@ html.thumb-ui .sh-clip-in { bottom: calc(-1 * var(--clip-foot)); }
 html.thumb-ui .sh-clip-in > :is(.menu, .umenu, .um-pv, .um-scrim) { position: absolute; }
 html.thumb-ui .sh-clip[data-clip="sheets"] { z-index: var(--z-sheet-phone); }
 html.thumb-ui .sh-clip:is([data-clip="tests"], [data-clip="cards"]) { z-index: var(--z-cards, 10); }
-/* the preview under a menu row folds open and shut by its own keyframes (2D transitions it from a class set a frame later; React mounts it open) */
+/* the preview under a menu row folds open and shut by its own keyframes (the original transitions it from a class set a frame later; React mounts it open) */
 @keyframes um-inline-in { from { grid-template-rows: 0fr; opacity: 0; } to { grid-template-rows: 1fr; opacity: 1; } }
 @keyframes um-inline-out { from { grid-template-rows: 1fr; opacity: 1; } to { grid-template-rows: 0fr; opacity: 0; } }
 .um-inline.on { animation: um-inline-in var(--d-small) var(--ease-arrive) both; }
@@ -38,7 +38,7 @@ html.thumb-ui .sh-clip:is([data-clip="tests"], [data-clip="cards"]) { z-index: v
 /* The first words in the preview card do not fade in a second time under the card's own fade in (menu.js placePreview: `next.style.animation = 'none'`). */
 .um-pv-first > .um-pv-in { animation: none; }
 
-/* A page pushed inside a menu (History and Help from Settings, 2D util.js menuPush + page-push.js): its slide, what it covers sliding back, and the swipe right that takes it with the
+/* A page pushed inside a menu (History and Help from Settings, the original util.js menuPush + page-push.js): its slide, what it covers sliding back, and the swipe right that takes it with the
    finger are written by the clock (surface/page-push.ts), as `transform` and `opacity` only; nothing here animates it. */
 /* the colour key: the old key fades out as the new one fades in, on one spot (LensKey.tsx); nothing swaps */
 .lens-key { display: grid; align-items: center; min-width: 0; }

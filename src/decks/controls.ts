@@ -1,7 +1,7 @@
-// The live controls a slide puts on its teaching card (the 2D slide's `compare`, `whatIf`, `response` and `scales`), as plain data. Pure: the card draws them
-// (ui/cards/SlideControls.tsx) and ui/deck/controls-run.ts carries them out on the live model. Read from the copied 2D slide, never typed per slide.
+// The live controls a slide puts on its teaching card (the slide's `compare`, `whatIf`, `response` and `scales`), as plain data. Pure: the card draws them
+// (ui/cards/SlideControls.tsx) and ui/deck/controls-run.ts carries them out on the live model. Read from the copied slide, never typed per slide.
 // A compare list or a what-if slider that moves an instrument (`gate`, `tool`) is carried like the others: `gate` is the Doppler's sample spot, `tool` the patch laid over the slide's own
-// instrument options (ui/talk/tool-options.ts); neither touches the model (2D presenter-lapse.js abPick, whatIfEl).
+// instrument options (ui/talk/tool-options.ts); neither touches the model (original presenter-lapse.js abPick, whatIfEl).
 import type { CopiedSlide } from './hp/types.ts';
 
 /** One button of a compare group: what it switches, by the first field it has. `own` marks the slide's own state (pressed when the slide opens). */
@@ -17,17 +17,17 @@ export interface CompareOpt {
   patient?: boolean;
   /** the Doppler gate or the instrument options this button sets (the model is left alone) */
   gate?: string; tool?: Record<string, unknown>;
-  /** the days the patient this button names lives at its params (2D `days`) */
+  /** the days the patient this button names lives at its params (original `days`) */
   days?: number;
   /** a change to the slide's own action, made where the slide does it (a tap given albumin, `{ kind: 'paracentesis', albumin: true }`): the slide's step is lived again from the slide before's state
    *  with this patched into the action of the same kind and the button's `days` after it, so the choice is made at the tap and the days that follow carry it (variant-state.ts) */
   action?: Record<string, unknown>;
-  /** the words this button brings with its patient (2D variantWords): its own title, line, kicker and level */
+  /** the words this button brings with its patient (original variantWords): its own title, line, kicker and level */
   title?: string; line?: string; kicker?: string; site?: string;
-  /** what pressing it does (2D abChoice): switch the lens, ease the model to a state (a patient, another slide, the slide's own), or patch the live parameters */
+  /** what pressing it does (original abChoice): switch the lens, ease the model to a state (a patient, another slide, the slide's own), or patch the live parameters */
   how: 'lens' | 'state' | 'params' | 'unit' | 'stain';
 }
-/** What a compare button does (2D presenter-words.js abChoice): a lens button switches the colours; a patient (`preset`), a time point (`slide`) or the slide's own button in a row
+/** What a compare button does (original presenter-words.js abChoice): a lens button switches the colours; a patient (`preset`), a time point (`slide`) or the slide's own button in a row
  *  that has one (or that names no parameters of its own) eases the model to a state; any other button patches the live parameters. */
 export function howOf(list: readonly { lens?: unknown; preset?: unknown; slide?: unknown; own?: unknown; params?: unknown; unit?: unknown; stain?: unknown }[], k: number): CompareOpt['how'] {
   const o = list[k]!;
@@ -60,11 +60,11 @@ export interface SlideControls {
   whatIf?: WhatIf;
   /** the scale pill: the scales offered, the slide's own first, and the camera each lands on (a lobule camera name, or the anatomy's region) */
   scales?: { own: Scale; list: Scale[]; cam: Partial<Record<Scale, string>> };
-  /** the hold-to-strain button (2D `strain: true` or `{ label }`): the engine's Valsalva while it is held */
+  /** the hold-to-strain button (original `strain: true` or `{ label }`): the engine's Valsalva while it is held */
   strain?: { label: string };
 }
 
-/** The beta-blocker response control (2D nsbb-response.js): three buttons that set the engine's nsbbGain; the slide's own gain marks its button. */
+/** The beta-blocker response control (original nsbb-response.js): three buttons that set the engine's nsbbGain; the slide's own gain marks its button. */
 export const NSBB_LEVELS = [
   { label: 'Non-responder', short: 'None', gain: 0 }, { label: 'Usual responder', short: 'Usual', gain: 1 }, { label: 'Strong responder', short: 'Strong', gain: 1.6 },
 ] as const;
@@ -165,7 +165,7 @@ export function controlsOf(s: CopiedSlide): SlideControls | undefined {
   return Object.keys(c).length ? c : undefined;
 }
 
-/** The words a compare button puts on the card (2D presenter-question.js variantWords): its own line, kicker and level; from the slide a time-point button names; or the slide's own
+/** The words a compare button puts on the card (original presenter-question.js variantWords): its own line, kicker and level; from the slide a time-point button names; or the slide's own
  *  (the slide's own button, and a button that says nothing, keeps what the slide says). `at` is the slide a `slide:` button names.
  *  The TITLE is never a button's (owner, 27 Nov, L7, review 3531bdfa B-D4): a compare button changes the numbers, the figure and the line's readings to its arm, and the card keeps the slide's
  *  own title, so a press never brings another slide's headline (Landmark trials 4, 7, 9, 13, 14 showed another slide's) and the title does not change under the viewer's finger.
@@ -180,7 +180,7 @@ export function variantWords(slide: { title: string; line: string; kicker: strin
   if (site) out.site = site;
   return out;
 }
-/** A row of compare buttons where some button speaks (2D `wordy`): only then does a parameter button bring words. */
+/** A row of compare buttons where some button speaks (original `wordy`): only then does a parameter button bring words. */
 // (a button that names another slide (`slide`) brings that slide's words, so it speaks too: the card then holds them and its height is decided once;
 // capture 3531bdfa, Landmark trials 4, 7, 9, 13, 14, whose buttons put another slide's title in a card sized for its own; tests/variant-reserve.test.ts)
 export const speaks = (opts: readonly CompareOpt[]): boolean => opts.some((o) => o.title || o.line || o.slide);

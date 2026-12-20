@@ -1,4 +1,4 @@
-// The circuit's courses are SVG path text (M, L, Q, C: anatomy.js route() and metroPath()). These sample them to points, as the 2D stage's
+// The circuit's courses are SVG path text (M, L, Q, C: anatomy.js route() and metroPath()). These sample them to points, as the original stage's
 // sample() does, and resample a polyline at even steps of arc length, the one parameter the body course and the map course share (s = 0 to 1).
 
 export type Pt = readonly [number, number];

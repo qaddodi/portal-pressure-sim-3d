@@ -1,7 +1,7 @@
 // 23 Nov (owner): "the Anatomy -> Lobule zoom is still not zooming into the correct place, especially when I'm zoomed into a different area in Anatomy".
 // Root cause: scene.placeDive chose the lobule's place from the camera (diveLook: the centre of the room he was looking at, else the nearest liver point on screen), then MOVED the lobule's frame
 // (LIVER_POINT) there. Zoomed off the liver, "nearest on screen" is the liver's rim; zoomed on it, any spot at all (on a vein, on the edge), and the place changed with every hand state. The place is
-// now the liver's one anchor (LIVER_2D, between the right portal vein and the IVC, owner 20 Nov), never chosen from the camera; only the camera's FLIGHT starts from where it is (rig.startDiveHand).
+// now the liver's one anchor (LIVER_PLANE, between the right portal vein and the IVC, owner 20 Nov), never chosen from the camera; only the camera's FLIGHT starts from where it is (rig.startDiveHand).
 // This runs the real path (scene.setView, scene.goTo, the real rig and rooms) from many hand states and screen sizes, in and back out.
 import assert from 'node:assert/strict';
 import { test, after } from 'node:test';
@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
 import { ORGAN_MESHES, setOrganData } from '../src/scene/organs/meshes.ts';
-import { LIVER_2D, LIVER_POINT, LIVER_Z, lobuleWorld, placedLiverPoint } from '../src/scene/lobule/frames.ts';
+import { LIVER_PLANE, LIVER_POINT, LIVER_Z, lobuleWorld, placedLiverPoint } from '../src/scene/lobule/frames.ts';
 import { x3, y3 } from '../src/scene/figure-frame.ts';
 import { lobuleShot } from '../src/scene/lobule/shots.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
@@ -19,7 +19,7 @@ const bin = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url
 setOrganData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
 void ORGAN_MESHES;
 
-// (restated for the placed anatomy, the only one now: the liver's one anchor is found by name on the placed courses, placedLiverPoint, not the old 2D plate's LIVER_2D)
+// (restated for the placed anatomy, the only one now: the liver's one anchor is found by name on the placed courses, placedLiverPoint, not the old original plate's LIVER_PLANE)
 const ANCHOR = placedLiverPoint();
 const SIZES = [{ name: 'phone', w: 390, h: 780, safe: 34 }, { name: 'ipad', w: 820, h: 1180, safe: 20 }, { name: 'mac', w: 1440, h: 900, safe: 0 }];
 // the hand's zoom and pan: home, zoomed on the middle, and zoomed on other parts (stomach, colon, off the liver, far pans), the cases he reported

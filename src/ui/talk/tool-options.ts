@@ -1,4 +1,4 @@
-// The options a slide's instrument is showing now, laid over the slide's own (2D presenter-tools.js `option(patch)`): a compare button `{ tool: { red: false } }` or a what-if slider on a tool
+// The options a slide's instrument is showing now, laid over the slide's own (presenter-tools.js `option(patch)`): a compare button `{ tool: { red: false } }` or a what-if slider on a tool
 // (`{ tool: 'air' }`) moves one option of the Doppler or the scope and leaves the model alone. The patch belongs to one slide (its `deck/slide` key) and is gone when the slide is: the slide's own
 // options are set again whenever it is shown. Pure state; ui/talk/ToolCard.tsx reads it, ui/talk/controls-run.ts writes it.
 import { create } from 'zustand';

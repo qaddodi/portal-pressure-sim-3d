@@ -1,4 +1,4 @@
-// The owner's standing numbers that the judges hold the screen to, named once with their date, their exceptions and their words (the 2D app's
+// The owner's standing numbers that the judges hold the screen to, named once with their date, their exceptions and their words (the original
 // selfcheck/limits.js, with the 3D app's own sources: layout/device.ts FLOORS and the labels' DIM_ALPHA). A judge imports its number from here; the words in
 // a finding are made from the same numbers, so they cannot disagree. `npm run debug -- limits` and docs/debug.md print the table. Pure: no DOM, no page.
 import { FLOORS } from '../layout/device.ts';

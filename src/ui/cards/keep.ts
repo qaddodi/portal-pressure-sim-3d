@@ -1,6 +1,6 @@
-// Which data card stays on screen when the slide changes: 2D's card-keep.js keepData, ported (b3058ef3). A slide whose data card is the very same instrument and tiles as the one before it
+// Which data card stays on screen when the slide changes: the original card-keep.js keepData, ported (b3058ef3). A slide whose data card is the very same instrument and tiles as the one before it
 // keeps that card: it stays where it is, live, and only the words card swaps. Here a card is named by its KEY, so "the same card" is "the same key": every stop gets the key of the
-// slide before it when 2D would keep that card, else a key of its own. The chain is worked out from the start of the deck, so a Back lands on the same keys a Next left.
+// slide before it when the original would keep that card, else a key of its own. The chain is worked out from the start of the deck, so a Back lands on the same keys a Next left.
 import type { Deck, Slide } from '../../decks/schema.ts';
 import type { Stop } from '../deck/presenter-machine.ts';
 import { copiedSlideOf } from '../../scene/labels/deck-link.ts';
@@ -9,7 +9,7 @@ import { splitPages, FIRST } from '../../decks/overlay.ts';
 
 type F = Record<string, unknown> & { tool?: { kind?: string; range?: string; catheter?: unknown } | null };
 
-// Fields that stop a card being kept: a time-lapse, the catheter or a live procedure driving the screen, a case card, a question card, a held question (2D OWN).
+// Fields that stop a card being kept: a time-lapse, the catheter or a live procedure driving the screen, a case card, a question card, a held question (OWN).
 const OWN = ['visual', 'lapse', 'cath', 'monitor', 'procedure', 'vignette', 'question', 'hold'];
 const cathCard = (s: F) => ['free', 'wedge', 'result'].includes(String(s.cath)) && s.tool?.kind === 'hvpg' && !!s.tool.catheter;
 const readCard = (s: F) => s.tool?.kind === 'reading' && !!s.procedure;
@@ -22,12 +22,12 @@ export const eases = (t: Tool) => !records(t) && !drawn(t);
 
 const fieldsOf = (deck: Deck, slide: Slide): F => ({ ...slide, ...(copiedSlideOf(deck.id, slide) ?? {}) }) as unknown as F;
 
-/** A slide's data card as its build reads it: the instrument and its options, the tiles, the card's title and clock. Null when the slide has none (2D dataPlan). */
+/** A slide's data card as its build reads it: the instrument and its options, the tiles, the card's title and clock. Null when the slide has none (dataPlan). */
 export function dataPlan(s: F | null): string | null {
   if (!s || s.visual || !(s.data === 'tiles' || s.tool || s.tiles || s.table || s.ladder)) return null;
   return JSON.stringify([s.tool ?? null, s.data ?? null, s.tiles ?? null, s.table ?? null, s.ladder ?? null, s.clock ?? null, s.dataTitle ?? '', !!s.hvpgResp]);
 }
-/** The patient changes with this slide (it names a preset or its own parameters): 2D's `swap`. */
+/** The patient changes with this slide (it names a preset or its own parameters): the original `swap`. */
 const swaps = (s: F) => !!(s.preset || s.params);
 
 // `next` is the next part of the slide that `prev` is a part of (a slide cut into several, decks/overlay.ts: `brto`, `brto-2`).
@@ -38,7 +38,7 @@ export const isNextPart = (deckId: string, prevId: string, nextId: string): bool
   return base !== nextId && splitPages()[`${deckId}/${base}`] != null && (prevId === base || prevId.startsWith(`${base}-`));
 };
 
-// 2D keepData for a slide pair. `part`: next is the next part of prev's slide. What the cut gives the first part only (FIRST:
+// keepData for a slide pair. `part`: next is the next part of prev's slide. What the cut gives the first part only (FIRST:
 // a procedure, a time-lapse, a question, the patient) does not stop the card being kept: the later part has none of it, and the
 // card goes on with the instrument it drew.
 export function keepData(prev: F, next: F, part = false): boolean {
@@ -55,9 +55,9 @@ export function keepData(prev: F, next: F, part = false): boolean {
 /** What a stop's data card is: its key, its kind, and the stop whose slide the card shows (an instrument the slide has itself, or the one a slide with none carries on). */
 export interface DataAt { key: string; kind: 'ladder' | 'table'; from: number }
 
-/** The data card at every stop of a talk (null where the stop has none). A slide with an instrument of its own keeps the one before it where 2D does (keepData). Mohammad, 20 Nov: a slide with
+/** The data card at every stop of a talk (null where the stop has none). A slide with its own instrument keeps the one before it where the original does (keepData). Mohammad, 20 Nov: a slide with
  *  no instrument of its own does not take the card away either, unless a case, a lapse, a catheter, a procedure, a question or a change of patient needs the screen: the card stays as it was
- *  and only the words change (the 2D app clears it; the 3D app is allowed to be better). */
+ *  and only the words change (the original clears it; the 3D app is allowed to be better). */
 export function dataKeys(deck: Deck, stops: Stop[]): (DataAt | null)[] {
   const out: (DataAt | null)[] = [];
   let prev: F | null = null, prevSlide: Slide | null = null, held: DataAt | null = null;

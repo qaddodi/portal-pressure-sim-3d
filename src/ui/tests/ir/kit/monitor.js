@@ -10,7 +10,7 @@
 // on the script's own clock (ms). The trace is recorded, never worked out again (trace-tape.js: Mohammad, 17 Nov 2026, "what's already been traced is
 // actually changing"): each sample is written once as the clock passes it, the level lv with the patient's beat and breath on it (hvpg-clock.js
 // traceWave, the pulse softened by damp), and every frame draws the samples as they were written. The HVPG catheter's script is hvpg-proc.js's; the procedure scripts are tool-reading.js's.
-// Drawn by the GPU through trace-gl.js's 2D context (fitPen), every word, line and fill; with no GPU, on the canvas as before.
+// Drawn by the GPU through trace-gl.js's flat context (fitPen), every word, line and fill; with no GPU, on the canvas as before.
 
 import { fmt, clamp, cssVar, onPaperNow } from '../ir-shims.js';
 import { FONT } from '../ir-shims.js';

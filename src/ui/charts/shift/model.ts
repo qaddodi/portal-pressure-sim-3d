@@ -1,9 +1,9 @@
-// The change from healthy (2D: tool-shift.js, host 'shift'; looks: chart-looks/shift.js, plot.js, time.js, talk.js). One chart that holds across a talk's slides: the x axis is the
+// The change from healthy (the original: tool-shift.js, host 'shift'; looks: chart-looks/shift.js, plot.js, time.js, talk.js). One chart that holds across a talk's slides: the x axis is the
 // talk's states in order, one slot each, fixed from the first slide; a slot shows only once its slide is reached. Upper panel: the cardiac output, the systemic vascular resistance,
 // the MAP and the blood volume as % of the first state (healthy), on one axis, with a dashed line at 100%. Lower panel: the portal pressure (mmHg, left axis) and the splanchnic
 // arterial inflow (L/min, right axis), each fitted to its own line (pairScales). Each line is smooth through its states and never overshoots one (a monotone cubic); a time-lapse's
 // stretch is the model's own day-by-day trail. The slide's `key` lights the lines it teaches (the others stay, faint). The right column names every line with its value.
-// This file is the pure part: every number below is the 2D file's, lifted, with the DOM and the svg-gl calls taken out (the frame is shift/frame.ts).
+// This file is the pure part: every number below is the original file's, lifted, with the DOM and the svg-gl calls taken out (the frame is shift/frame.ts).
 import { pairScales, type Scale } from '../plot/scales.ts';
 import { READING_COLOUR } from '../plot/reading-colours.generated.js';
 
@@ -155,7 +155,7 @@ export function reached(stages: readonly Stage[], vals: readonly (Readings | nul
   while (q < stages.length && stages[q]!.j <= at && vals[q]) q++;
   return q - 1;
 }
-/** The stage a pinned reading belongs to (2D pin): only the state this slide brings follows the model, or the last one under a what-if slider; never the first. -1: it is not taken. */
+/** The stage a pinned reading belongs to (the original pin): only the state this slide brings follows the model, or the last one under a what-if slider; never the first. -1: it is not taken. */
 export function pinStage(inp: ShiftInput): number {
   const i = reached(inp.stages, inp.vals, inp.at), s = inp.stages[i];
   if (!s || i < 1 || !(inp.whatIf || (s.j === inp.at && !s.start))) return -1;

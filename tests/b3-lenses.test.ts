@@ -18,7 +18,7 @@ const c = await frameFor('cirr-decomp');
 const ctx = { healthy: h.healthy, ref: Float32Array.from(h.healthy.P) };
 const edges = EDGES as { id: string; kind: string }[];
 
-test('all twelve lenses are the 2D app\'s, in its words', () => {
+test('all twelve lenses are the original\'s, in its words', () => {
   assert.equal(LENS_IDS.length, 12);
   assert.equal(LENS_WORDS.length, 10, 'ten lenses sit in the Layers menu');
   for (const [id, title, desc] of LENS_WORDS) { assert.ok(id && title && desc, id); assert.ok((LENS_IDS as readonly string[]).includes(id)); }
@@ -92,7 +92,7 @@ test('OKLab round-trips a colour', () => {
   }
 });
 
-test('every lens has a legend, in the 2D app\'s words, in every look', () => {
+test('every lens has a legend, in the original\'s words, in every look', () => {
   for (const look of ['light', 'dark', 'soft', 'navy', 'black'] as const) for (const lens of LENS_IDS) {
     const g = legendFor(lens, look);
     assert.ok(g.name && g.aria, `${lens} ${look}`);
@@ -182,7 +182,7 @@ test('newLensData has the edge count x GRAD_ROWS x RGBA gradient layout (ends, a
   assert.equal(LENS_EDGE_COUNT, EDGES.length);
 });
 
-// ---- the flow heads are the 2D app's ----
+// ---- the flow heads are the original ----
 import { Streams } from '../src/scene/blood/streams.ts';
 import { displaySpeed, PERIOD } from '../src/scene/blood/blood.js';
 import { edgeIndex as edgeIx } from '../src/scene/lenses/model.ts';
@@ -190,13 +190,13 @@ import { parseGlsl } from './glsl-parse.ts';
 
 const squash = (t: string) => t.replace(/\/\/.*$/gm, '').replace(/\s+/g, ' ').trim();
 
-test('the inks: dark head on a light lumen, cream on a dark one (a latched, eased step at 2D\'s luminance, never a grey halfway), orange reversed, a sepia outline always', () => {
-  assert.match(VESSEL_FS, /chevCreamSoft\(celTubeBase\(/);   // (a short eased step on 2D's luminance where the vessel has no latched ink: tests/chevron-ink.test.ts)
+test('the inks: dark head on a light lumen, cream on a dark one (a latched, eased step at the original\'s luminance, never a grey halfway), orange reversed, a sepia outline always', () => {
+  assert.match(VESSEL_FS, /chevCreamSoft\(celTubeBase\(/);   // (a short eased step on the original's luminance where the vessel has no latched ink: tests/chevron-ink.test.ts)
   assert.match(VESSEL_FS, /mix\(markDark \* 0\.5, markLight, cream\)/);
   assert.match(VESSEL_FS, /vec3\(0\.2314, 0\.1725, 0\.1333\)/);   // 59, 44, 34: the Light look's outline sepia
 });
 
-test('streams: a flowing vein\'s heads run at the 2D display speed, a still one stands, a reversed one runs the other way and is flagged', async () => {
+test('streams: a flowing vein\'s heads run at the original display speed, a still one stands, a reversed one runs the other way and is flagged', async () => {
   const s = new Streams();
   s.setHealthy(h.healthy as never);
   s.onFrame(c.frame as never);

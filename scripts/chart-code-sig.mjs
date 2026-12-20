@@ -15,7 +15,7 @@ export const STOPS = [
   [/^src\/decks\/(?!source\.ts$|hp\/numbers\.ts$|hp\/types\.ts$)/, 'the decks\' words: the deck\'s own signature (deckSig) covers them'],
   [/^src\/scene\/(?!lenses\/|vessels\/network|anatomy\/(placed|whole|vessels|source)|circuit\/(data|course|paths))/, 'the scene\'s drawing (meshes, cameras, shaders, labels, devices); only its data tables a chart reads are walked'],
   [/\.(tsx|css)$/, 'React and CSS: they draw what the data says'],
-  [/^src\/ui\/(shell|surface|menu|settings|cards|talk\/(?!table-)|keys|case|debug|capture|a11y|search|deck\/(?!from2d))/, 'the app\'s chrome: shells, menus, cards and keys draw and decide, they make no chart number'],
+  [/^src\/ui\/(shell|surface|menu|settings|cards|talk\/(?!table-)|keys|case|debug|capture|a11y|search|deck\/(?!fromOldLink))/, 'the app\'s chrome: shells, menus, cards and keys draw and decide, they make no chart number'],
 ];
 export const stopReason = (rel) => STOPS.find(([re]) => re.test(rel))?.[1] ?? null;
 const rel = (r) => r.replace(/^\//, '');

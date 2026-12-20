@@ -1,4 +1,4 @@
-// The motion recorder (the 2D app's watch/recorder.js): keeps the last seconds of camera, labels and cards as plain numbers in a ring, so the motion rules can judge
+// The motion recorder (the original watch/recorder.js): keeps the last seconds of camera, labels and cards as plain numbers in a ring, so the motion rules can judge
 // what the eye saw (a card that blinked, a label that slid, a camera that stopped part way) and a bug packet can carry it. Pure and Node-testable: the page's numbers come in
 // through `sources`, the clock and the DOM are the mount's business (watch/mount.ts).
 import { exportHistory as exportHistoryJs } from '../core/history.js';

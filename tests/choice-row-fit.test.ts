@@ -1,4 +1,4 @@
-// Plan 43 Part B: a row of choices is one line per button, never cut, never oversized. Node only: the widths are Inter's advances (charts/measure.ts, copied from 2D), the sizes 2D's CSS clamps.
+// Plan 43 Part B: a row of choices is one line per button, never cut, never oversized. Node only: the widths are Inter's advances (charts/measure.ts), the sizes the CSS clamps.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

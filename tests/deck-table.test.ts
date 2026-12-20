@@ -1,4 +1,4 @@
-// The summary table is 2D's (Mohammad, 20 Nov: "just arrows, and the table elegant"): ONE heading row for the whole table, a row per patient, an arrow and no number in each cell that compares
+// The summary table (Mohammad, 20 Nov: "just arrows, and the table elegant"): ONE heading row for the whole table, a row per patient, an arrow and no number in each cell that compares
 // (the numbers are the reference row's), and no separate "Patient" line above it. (The page's components are not run in node: the card's source is read, the cells it draws come from table-model.ts.)
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,7 +14,7 @@ test('the card draws one table with one heading row, a row per patient, and no p
   assert.equal((src.match(/<table>/g) ?? []).length, 1);
   assert.ok(!/dk-trow|dk-tcell|dk-tbl-head|dk-kicker/.test(src));
   assert.match(src, /<th>\{model\.rowHead\}<\/th>/, 'the row-name heading is the table\'s first heading, not a line of its own');
-  assert.match(src, /className=\{`pz-table/, '2D\'s own table rules (src/ui/styles)');
+  assert.match(src, /className=\{`pz-table/, 'the original\'s own table rules (src/ui/styles)');
 });
 
 // (owner, 27 Nov 2026: arrows without numbers on each row, the reference row keeps its numbers; this reversed L6's value in every cell. tests/table-arrows-unchanged.test.ts holds the rule over every deck.)
@@ -53,8 +53,8 @@ test('a phone\'s table: no group heading rows, the finding is a line under the n
 });
 
 // Night sweep on 8d3d25b (20 Nov): on an 8-column table the heads were clipped (WHV, FHV, HVP) and the first head said LEVEL. Heads that do not fit wrap, then slant (27 Nov: never upright, table-heads.ts), the name's column
-// takes the room they give back, and the row head is 2D's ("Level" unless the slide names its own).
-test('the table fits its heads: wrapped, then slanted when they do not fit, the name column follows; the row head is 2D\'s', async () => {
+// takes the room they give back, and the row head is the original's ("Level" unless the slide names its own).
+test('the table fits its heads: wrapped, then slanted when they do not fit, the name column follows; the row head is the original\'s', async () => {
   const { readFileSync } = await import('node:fs');
   const tsx = readFileSync(new URL('../src/ui/cards/TableCard.tsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../src/ui/deck-ui.css', import.meta.url), 'utf8');
@@ -62,5 +62,5 @@ test('the table fits its heads: wrapped, then slanted when they do not fit, the 
   assert.match(tsx, /scrollWidth > t\.clientWidth \+ 1/, 'measured, not guessed');
   assert.match(tsx, /className=\{mode === 'wrap' \? 'th-wr' : mode === 'slant' \? 'th-sl' : mode === 'stagger' \? 'th-st' : undefined\}/);
   assert.match(css, /\.pz-table\.dk-pztable:is\(\.dk-slant, \.dk-st\) \{ --dk-name: max\(calc\(20\.5rem - var\(--nc\) \* 1\.75rem\)/);
-  assert.match(model, /rowHead: spec\.rowHead \|\| 'Level'/, '2D words 1:1 (presenter.js summaryTable)');
+  assert.match(model, /rowHead: spec\.rowHead \|\| 'Level'/, 'the original words 1:1 (presenter.js summaryTable)');
 });

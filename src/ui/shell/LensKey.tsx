@@ -1,5 +1,5 @@
-// The colour key inside the lens button, on the 2D markup (main.js renderLegend): #legend > .lg-title (title + <small> unit), .lg-cap (the short caption a narrow bar shows), .lg-scale (the bar, ticks and numbers), or the stream
-// lenses' dots (.lg-cats.lg-dots) and note. Its words and ramps come from the lens model (scene/lenses/legend.ts); its look is the 2D stylesheet's.
+// The colour key in the lens button (main.js renderLegend): #legend > .lg-title (title + <small> unit), .lg-cap (the short caption of a narrow bar), .lg-scale (bar, ticks, numbers), or the stream
+// lenses' dots (.lg-cats.lg-dots) and note. Its words and ramps come from the lens model (scene/lenses/legend.ts); its look is the stylesheet's.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLens } from '../../scene/lenses/store.ts';
 import { legendFor } from '../../scene/lenses/legend.ts';

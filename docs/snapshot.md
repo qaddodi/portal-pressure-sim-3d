@@ -111,7 +111,7 @@ figure draw is `figureShot.take(..., { restore: false, timed: true })`, made in 
 measured (the cards are the app's own DOM), and one GPU draw per picture plus its read back cannot be avoided; both are timed.
 
 **What the zip says about time.** `timing.csv`: per picture, real ms of the request (reset, model, ui, settle, commit, quiet), the page's own frames in it (engine, tween, camera, tags, the labels'
-layer and solve: the clock's ledger hook, `createCostMeter`), and the picture (state record, GPU draw to the finish, read back, the cards' boxes and styles read, pictures loaded, 2D paint, thumbnail,
+layer and solve: the clock's ledger hook, `createCostMeter`), and the picture (state record, GPU draw to the finish, read back, the cards' boxes and styles read, pictures loaded, canvas paint, thumbnail,
 encoder). `timing-summary.txt`: the run's own steps (talks read in, host started, first talk opened, slides, files written) and, per step, sum, mean, median, 90th percentile and worst, with
 the five slowest pictures. The encoder and each talk's contact sheet and storage write run behind the next picture (async), not in the loop.
 The encoder is a worker (`src/ui/capture/picture-encode.ts`, `picture-encode-worker.ts`, `picture-encoder.ts`, 12 Dec; Settings > Capture screen uses the same one since 13 Dec): the screen is copied as a bitmap inside the shot's own call and encoded there, because Safari's `toBlob` encodes on the page's

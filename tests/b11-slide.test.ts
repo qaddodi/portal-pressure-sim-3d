@@ -1,5 +1,5 @@
 // The Tests instruments as the decks use them (a slide's `tool`): the beat-by-beat card on EKG paper, a slide's pinned numbers in the
-// scope, the FibroScan and the Doppler. The 2D app is the spec; the pure parts are 2D's own (copied/*). Node only.
+// scope, the FibroScan and the Doppler. The original is the spec; the pure parts are the original's own (copied/*). Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SampleFeed, CHANNELS } from '../src/ui/tests/feed.ts';
@@ -31,7 +31,7 @@ function recorded(secs: number, lv = { whvp: 20, RHV: 8, CONF: 21 }): SampleFeed
 const asRec = (f: SampleFeed) => ({ t: f.t, ch: f.ch, binT: f.binT, bin: f.bin, beats: f.beat.times, days: f.days, calm: (k: string) => f.calmOf(k) });
 const NOW = { whvp: 20, fhvp: 8, pv: 21, hr: 72, hvpg: 12 };
 
-test('the beat card: the column of readings, the paper, the strip, the caliper and the time axis, in the 2D layout', () => {
+test('the beat card: the column of readings, the paper, the strip, the caliper and the time axis, in the original layout', () => {
   const f = recorded(30), pal = paletteOf('light');
   const out = beatFrame({ rec: asRec(f) as never, head: f.last, now: NOW, before: null, ekg: true, noPv: false }, { w: 520, h: 280, pal });
   const w = words(out.frame.shapes), k = keys(out.frame.shapes);
@@ -115,7 +115,7 @@ test('on a slide the Doppler\'s reading is steady, and held to the slide\'s own 
 });
 
 
-// ── the gallery's 22 Doppler cards (2D gallery/catalog.js doppler/*): every option each one names is one the pane takes ──
+// ── the gallery's 22 Doppler cards (original gallery/catalog.js doppler/*): every option each one names is one the pane takes ──
 import { PROBES } from '../src/ui/tests/doppler/kit/doppler-tables.js';
 import { ghostOf } from '../src/ui/talk/ghost.ts';
 const DOP: Record<string, Record<string, unknown>> = {

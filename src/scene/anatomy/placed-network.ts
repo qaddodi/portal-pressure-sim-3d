@@ -13,8 +13,8 @@
 import { PLACED_VESSELS, PLACED_JOINS, PLACED_ORGANS } from './placement.generated.ts';
 import { DRAWN_COURSES } from './drawn-courses.ts';
 import { DRAWN_CHAINS } from '../drawn-junctions.ts';
-import { ANAT_HIDDEN, EDGE_PATH_2D, FIGURE_EDGES, HIDDEN_EDGES } from './source.ts';
-import { x2d, y2d } from '../figure-frame.ts';
+import { ANAT_HIDDEN, EDGE_PATH_PLANE, FIGURE_EDGES, HIDDEN_EDGES } from './source.ts';
+import { xPlane, yPlane } from '../figure-frame.ts';
 import { aroundEso, onEso } from './eso-wall.ts';
 import { WHOLE_HOSTS, WHOLE_PIECES, firstPieceOf, lastPieceOf, pieceEndingAt, piecesOf } from './whole-pieces.ts';
 import { settleRounds } from '../settle.ts';
@@ -140,7 +140,7 @@ export const PLACED_HV_TRUNK: { piece: string; joiner: string; at: V3; length: n
 /** The least a branch's arrival is off its host's axis (joinEnd). */
 // (a branch wider than its host arrives MERGE_MIN times their width ratio off its axis: C6, 1.34 times the renal vein, slid in at 40 and left a wall crotch whose normals turned 84 degrees between neighbours; at 54 it is 74)
 const MERGE_MIN = 40;
-/** How long a carried trunk is, in its radii (the 2D figure's right portal trunk, bifurcation to split: 8.3), and the right hepatic vein's extra length at the crowded cava. */
+/** How long a carried trunk is, in its radii (the figure's right portal trunk, bifurcation to split: 8.3), and the right hepatic vein's extra length at the crowded cava. */
 const TRUNK_R = 8;
 const SPLIT_PAST = 3;
 /** How far back along a branch its course may be re-routed to reach a landing the trunk sets. */
@@ -199,9 +199,9 @@ export interface PlacedSplit { /** where the split is along the drawn vein, 0 to
 export const PLACED_SPLIT: Record<string, PlacedSplit> = {};
 export const PLACED_CAUDATE_VEINS: V3[][] = [];
 export const PLACED_CAUDATE_R: number[] = [];
-export const PLACED_PATH_2D: Record<string, readonly (readonly [number, number])[]> = {};
+export const PLACED_PATH_PLANE: Record<string, readonly (readonly [number, number])[]> = {};
 export const PLACED_Z: Record<string, readonly number[]> = {};
-export const PLACED_NODE_2D: Record<string, readonly [number, number]> = {};
+export const PLACED_NODE_PLANE: Record<string, readonly [number, number]> = {};
 /** Built once, at load: the approved placement is the app's only anatomy. */
 function buildPlaced(): void {
   const COURSE: Record<string, V3[]> = {};
@@ -258,13 +258,13 @@ function buildPlaced(): void {
     }
     const chord = norm(sub(Jp, P0));
     // (the arrival is along the flow but never nearly parallel to it: at least MERGE_MIN off the host's axis, in the plane of the approach. A branch that slid in at 20 degrees (the DIPS on the cava) left a crotch too thin
-    //  for its skin, whose normals turned 88 degrees between neighbours; the 2D figure's own merges are 40 to 60)
+    //  for its skin, whose normals turned 88 degrees between neighbours; the figure's own merges are 40 to 60)
     let t1 = norm(add(chord, mul(tp, 0.9)));
     const mMin = MERGE_MIN * Math.max(1, rD / rP);
     { const c = dot(t1, tp), lo = Math.cos((mMin * Math.PI) / 180); if (c > lo) { let n = sub(chord, mul(tp, dot(chord, tp))); if (len(n) < 1e-6) n = sub(t0, mul(tp, dot(t0, tp))); if (len(n) > 1e-6) { n = norm(n); const a = (mMin * Math.PI) / 180; t1 = norm(add(mul(tp, Math.cos(a)), mul(n, Math.sin(a)))); } } }
     // (IN THE HOST'S PLANE AT THE MOUTH (the hepatic confluence's heavy ink, Mohammad 24 Nov): the figure is seen from the front, and an arrival that dives into its host from in front (the middle and left hepatic veins came down onto the cava
     //  sloping 0.27 and 0.23 away from the viewer) runs over the host's front wall for radii before it opens: its rim, 1.6 k in front of the cava, is the line drawn across the cava's lumen there (1.1 % of IVCS's lumen as line only, 0.1 % in
-    //  today's flat figure). A hepatic vein's arrival keeps its heading on the screen and takes the cava's own depth slope, so it opens from the side, as the 2D figure's do. Every other arrival keeps its depth: flattened, the portal
+    //  today's flat figure). A hepatic vein's arrival keeps its heading on the screen and takes the cava's depth slope, opening from the side. Every other keeps its depth: flattened, the portal
     //  branches moved PVH so the DIPS's skin there had no ring that clears the blend)
     if (flat) { const hx = Math.hypot(t1[0], t1[1]), px = Math.hypot(tp[0], tp[1]); if (px > 1e-6) t1 = norm([t1[0], t1[1], (tp[2] * hx) / px]); }
     const L = len(sub(Jp, P0));
@@ -330,7 +330,7 @@ function buildPlaced(): void {
   // THE TRUNKS CARRIED ON (Mohammad, 24 Nov: no old-style join may ship): the placed right portal trunk is 0.116 long, the right hepatic one about as short at the crowded cava, and each must hold its engine pieces
   // (PVH_R, PVH_R_1 to the TIPS's mouth; RHV_IVC from the TIPS's mouth to the cava) with a skin at both ends: a piece shorter than about four of its radii a side has no ring clear of the blends, and the skins at PVH, RPV_T
   // and IVCS fell back. So the trunk runs on along its through branch (one placed curve: the drawn picture is the same tube) until it is long enough, and the split, the side branch's root and the TIPS's mouth sit at its
-  // new end, as the 2D figure has them (the TIPS leaves at the split).
+  // new end, as the figure has them (the TIPS leaves at the split).
   const carry = (trunk: string, through: string, atEnd: boolean, need: number): void => {
     const T = COURSE[trunk]!, B = COURSE[through]!, have = lengthOf(T), sB = arc(B);
     if (have >= need) return;
@@ -339,8 +339,8 @@ function buildPlaced(): void {
     COURSE[trunk] = atEnd ? [...T, ...moved.slice(1)] : [...rev(moved), ...T.slice(1)];
     COURSE[through] = B.slice(k);
   };
-  // (the right portal vein's second branch leaves SPLIT_PAST of its radii past the TIPS's mouth, one more arm of that node's skin (RPV_T, as the 2D figure has it); the right hepatic vein's leaves RHV_SPLIT of its radii from
-  //  the TIPS's mouth, deep enough to be a junction of its own in the middle of the vein (skin/inventory.ts SKIN_REACH, the 2D figure's 8.6))
+  // (the right portal vein's second branch leaves SPLIT_PAST of its radii past the TIPS's mouth, one more arm of that node's skin (RPV_T); the right hepatic vein's leaves RHV_SPLIT of its radii from
+  //  the TIPS's mouth, deep enough to be a junction of its own in the middle of the vein (skin/inventory.ts SKIN_REACH, the figure's 8.6))
   carry('rpv', 'rpvp', true, (TRUNK_R + SPLIT_PAST) * rOf('rpv'));
   carry('rhv', 'rhvb', false, Math.max(lengthOf(COURSE.rhv!), RHV_MIN) + RHV_SPLIT * rOf('rhv'));
   /** Where the side branch leaves a carried trunk (its split), and where the TIPS does. */
@@ -427,7 +427,7 @@ function buildPlaced(): void {
   { const C = COURSE[HV_OSTIA.mouth]!; mouth.set(`${HV_OSTIA.host}|${HV_OSTIA.node}`, C[C.length - 1]!); }   // (the cava's node at the hepatic veins is the common trunk's ostium: TWO OSTIA)
   // (A FADING END IS NO MOUTH (Mohammad, 24 Nov: "Umbilical vein should grow from more proximal LPV"): the engine's LPV node is the left portal vein's far end, which the placement fades into the left lobe; the paraumbilical
   //  vein and the Meso-Rex bypass, which the engine joins there, were forced onto that fading tip, 0.37 past where the placement draws them leave, at the umbilical portion (the recessus of Rex). An end that fades is not
-  //  a place a vessel can open: a branch whose node is such an end lands on the host's wall where the placement draws it, as the 2D figure's umbilical vein leaves its wall (starts.ts leaveVein))
+  //  a place a vessel can open: a branch whose node is such an end lands on the host's wall where the placement draws it, as the figure's umbilical vein leaves its wall (starts.ts leaveVein))
   const fadesAt = (w: string, end: 0 | 1): boolean => !!PLACED_VESSELS[w]?.fade[end];
   const hostEndAt = (w: string, node: string): V3 | undefined => (nodeOfWholeEnd(w, 0) === node ? (fadesAt(w, 0) ? undefined : COURSE[w]![0]!) : nodeOfWholeEnd(w, 1) === node ? (fadesAt(w, 1) ? undefined : COURSE[w]![COURSE[w]!.length - 1]!) : undefined);
   /** Where the placement draws an end that lands on a host's fading end: the host's nearest point to it (the branch's placed end). */
@@ -475,7 +475,7 @@ function buildPlaced(): void {
       // (the node is where the first collateral or shunt lands. A collateral piece of a whole, drawn only when it is open (the lumbar vein, C9, the azygos's lower course), run on
       //  by a drawn piece (the arch): a branch that lands at that cut would meet its run-on at one point, sit on the arch's open (faded) start when the lumbar vein is hidden, and
       //  leave the arch 3 radii to the SVC, short of the 4 a skin needs on each side (the SVC's skin has no ring that clears its blend: tests/skin-inventory.test.ts). So the
-      //  branch lands on the drawn piece's wall AZY_LEAD_R of the vessel's radii past the cut, the 2D figure's own drawing (tests/azygos-origin.test.ts). The varices' end is that
+      //  branch lands on the drawn piece's wall AZY_LEAD_R of the vessel's radii past the cut, the figure's own drawing (tests/azygos-origin.test.ts). The varices' end is that
       //  far from its engine node, AZY: named in tests/junction-ends.test.ts, as the table cannot say where AZY is drawn.)
       else if (js.length) {
         at = js[0]!.hit.s / L;
@@ -735,7 +735,7 @@ function buildPlaced(): void {
 
   // ---- the liver beds (no placed course; drawn only on the Circuit): one smooth curve from the portal branch's split on through the lobe to where its hepatic vein begins, cut in three (the
   // inflow bed, the sinusoids, the outflow bed), so the beds are pieces of one curve and run on into one another; it leaves the portal vein along its heading and arrives along the hepatic vein's ----
-  const isBed = (e: Edge): boolean => e.kind === 'liver' && !!EDGE_PATH_2D[e.id] && !HIDDEN_EDGES.has(e.id) && !ANAT_HIDDEN.has(e.id);
+  const isBed = (e: Edge): boolean => e.kind === 'liver' && !!EDGE_PATH_PLANE[e.id] && !HIDDEN_EDGES.has(e.id) && !ANAT_HIDDEN.has(e.id);
   /** A cubic Hermite from A (heading tA) to B (heading tB), dense. */
   function hermite(A: V3, tA: V3, B: V3, tB: V3, k = 1): V3[] {
     const L = len(sub(B, A)) * k, n = Math.max(12, Math.round((len(sub(B, A)) * 2) / STEP)), pts: V3[] = [];
@@ -891,9 +891,9 @@ function buildPlaced(): void {
     PLACED_EDGE_3D[id] = R;
   }
 
-  // ---- 2D projections: the courses in the 2D figure's units, for the rules written in them (joins, coils, strands), and their depths ----
-  for (const [id, c] of Object.entries(PLACED_EDGE_3D)) { PLACED_PATH_2D[id] = c.map((p): P2 => [x2d(p[0]), y2d(p[1])]); PLACED_Z[id] = c.map((p) => p[2]); }
-  for (const [n, p] of Object.entries(PLACED_NODE_3D)) PLACED_NODE_2D[n] = [x2d(p[0]), y2d(p[1])];
+  // ---- plane projections: the courses in the figure's units, for the rules written in them (joins, coils, strands), and their depths ----
+  for (const [id, c] of Object.entries(PLACED_EDGE_3D)) { PLACED_PATH_PLANE[id] = c.map((p): P2 => [xPlane(p[0]), yPlane(p[1])]); PLACED_Z[id] = c.map((p) => p[2]); }
+  for (const [n, p] of Object.entries(PLACED_NODE_3D)) PLACED_NODE_PLANE[n] = [xPlane(p[0]), yPlane(p[1])];
 }
 buildPlaced();
 /** The cava's piece the caudate veins open into (vessels/caudate-veins.ts CAUDATE_HOST): the piece their ends lie on, wherever the cava is cut (the DIPS lands at the caudate's foot, below them). */
@@ -904,7 +904,7 @@ export const PLACED_CAUDATE_HOST: string = (() => {
   for (const id of WHOLE_PIECES.ivc!) { const c = PLACED_EDGE_3D[id]; if (!c) continue; const d = Math.max(...ends.map((p) => nearestOn(c, p).d)); if (d < bd) { bd = d; best = id; } }
   return best;
 })();
-/** A course as 2D points and depths. */
-export const to2D = (c: readonly V3[]): { pts: P2[]; z: number[] } => ({ pts: c.map((p): P2 => [x2d(p[0]), y2d(p[1])]), z: c.map((p) => p[2]) });
+/** A course as plane points and depths. */
+export const toPlane = (c: readonly V3[]): { pts: P2[]; z: number[] } => ({ pts: c.map((p): P2 => [xPlane(p[0]), yPlane(p[1])]), z: c.map((p) => p[2]) });
 /** Where along `host`'s piece (0 to 1, by length) the point nearest `p` lies. */
 export function shareOn(host: string, p: V3): number { const c = PLACED_EDGE_3D[host]!, h = nearestOn(c, p); return h.s / lengthOf(c); }

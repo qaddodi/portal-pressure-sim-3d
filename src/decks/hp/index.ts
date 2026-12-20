@@ -1,4 +1,4 @@
-// The decks of batch B13b (2D decks whose ids run from H to P), loaded one at a time: a deck's data is read only when it is opened.
+// The decks of batch B13b (original decks whose ids run from H to P), loaded one at a time: a deck's data is read only when it is opened.
 import { HP_DECKS } from './ids.ts';
 import type { CopiedDeck } from './types.ts';
 import { HP_LOADERS } from './raw.ts';

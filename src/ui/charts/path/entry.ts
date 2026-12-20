@@ -1,5 +1,5 @@
 // The registry entry of the path chart (one file per chart, so the threads that port the charts never edit the same lines of registry.ts).
-// Its specimens are the patients of real deck slides (the 2D decks' tool { kind: 'path', of, patient }), with made-up readings: a look, not a patient.
+// Its specimens are the patients of real deck slides (the original decks' tool { kind: 'path', of, patient }), with made-up readings: a look, not a patient.
 import type { ChartKind, Specimen } from '../registry.ts';
 import { pathFrame } from './frame.ts';
 import { patientOf } from './model.ts';

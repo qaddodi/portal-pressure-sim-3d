@@ -1,4 +1,4 @@
-// WCAG contrast of the five looks' text and signal colours against what they sit on (the 2D app's looks table bench, as a pure function a test and the debug page both call).
+// WCAG contrast of the five looks' text and signal colours against what they sit on (the original looks table bench, as a pure function a test and the debug page both call).
 // Text must reach 4.5:1 (the limit CONTRAST_TEXT), a signal colour used on its own as a mark 3:1 (WCAG 1.4.11); a colour that carries meaning also needs its second cue
 // (rules-a11y.ts a11y-colour-cue), so a signal that misses 3:1 is reported as a warning, never the only failure.
 import { LOOKS, LOOK_IDS, type LookId } from '../../looks/looks.ts';

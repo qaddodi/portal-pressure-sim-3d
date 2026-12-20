@@ -1,4 +1,4 @@
-// Bug hunt 4 Dec, M10: under the Direction lens every vein that turns back is coloured reversed, but only 2D's eleven stations could be named for it, the collaterals never, and the Circuit's
+// Bug hunt 4 Dec, M10: under the Direction lens every vein that turns back is coloured reversed, but only the original eleven stations could be named for it, the collaterals never, and the Circuit's
 // names carried no mark at all. Now every station on a vessel and every drawn route is named with the mark once its blood runs backwards, in the Anatomy and in the Circuit.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -34,7 +34,7 @@ test('the rejected liver looks are gone: one look, no flag to reach another', as
   assert.equal(T.CEL.colour, '#B07A45');
   assert.equal(FLAGS.some((f) => f.id === 'liver'), false, 'no ?liver flag to reach a rejected look');
 });
-test('a fully congested liver takes the 2D dusk (0.44 of the maroon in Light), never more', () => {
+test('a fully congested liver takes the original dusk (0.44 of the maroon in Light), never more', () => {
   const base = rgbOf('#B07868'), k = { plate: rgbOf('#F0EBE0'), dark: false, bleed: rgbOf('#8E1A20'), bg: rgbOf('#F0EBE0') };
   const full = organColour(base, { ...PLAIN, congestion: 1.6 }, k), half = organColour(base, { ...PLAIN, congestion: 0.5 }, k);
   const t = LIVER_TOKENS.light, want = base.map((b, i) => b + (t.cong[i]! - b) * t.congA);

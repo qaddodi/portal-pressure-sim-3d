@@ -1,4 +1,4 @@
-// The comparison line under the Tests head while a moment is pinned (2D dock.js updateHeader, .workspace-comparison): "Since <when>", then the HVPG, the liver flow and the shunt as their change
+// The comparison line under the Tests head while a moment is pinned (dock.js updateHeader, .workspace-comparison): "Since <when>", then the HVPG, the liver flow and the shunt as their change
 // since then. Folded away (hidden) when nothing is pinned. Its own component, so a model frame re-renders only this line, only while a moment is pinned, and only when a printed number changes.
 import { useEffect, useRef } from 'react';
 import { useCompare } from '../compare/store.ts';

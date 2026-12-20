@@ -1,7 +1,7 @@
-// The data card's dock, ported from the 2D app (presenter.js dockTouch / dockTo, GRIP 34): on a phone or an upright iPad with both cards up, the instrument card follows a finger that pushes it up
+// The data card's dock, ported from the original (presenter.js dockTouch / dockTo, GRIP 34): on a phone or an upright iPad with both cards up, the instrument card follows a finger that pushes it up
 // until only its edge (its handle) shows at the top, and follows a finger that pulls down anywhere to bring it back. Let go, it goes where it was heading: a quick flick (over 0.5 px/ms, just before
 // letting go) decides by its direction, else how far it got (past half). `lvl` is how far it is docked: 0 open, 1 closed. The card stays up the whole time (it is only slid away by a CSS `translate`,
-// and its words fade as it goes: 2D's dockShows), so a drag brings it back from where it is; written per frame on the one clock, transform-class properties and opacity only.
+// and its words fade as it goes: the original's dockShows), so a drag brings it back from where it is; written per frame on the one clock, transform-class properties and opacity only.
 
 import { clock as theClock, type Clock, type FrameInfo, type Hold, DOM } from '../../clock/frame.ts';
 import { easeArrive } from '../../clock/tween.ts';
@@ -14,7 +14,7 @@ const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
 /** How far the card travels to its closed place: its whole height but the edge (GRIP px) that stays showing. */
 export const closedPx = (h: number): number => Math.max(0, h - GRIP);
-/** How much of the card's words show at a level (2D dockShows: whole until it is two thirds shut, then gone by the time it is). */
+/** How much of the card's words show at a level (original dockShows: whole until it is two thirds shut, then gone by the time it is). */
 export const shows = (lvl: number): number => clamp((1 - lvl) / 0.35, 0, 1);
 /** The card's translate at a level. */
 export const translateAt = (lvl: number, px: number): string => `0 ${(-lvl * px).toFixed(2)}px`;
@@ -33,7 +33,7 @@ export const fadeAt = (p: number): number => (p < 0.5 ? 1 - p * 2 : (p - 0.5) * 
 
 export function createDock(clock: Clock = theClock) {
   let pos: Styled | null = null, inner: Styled | null = null, also: Styled[] = [], px = 0, lvl = 0, run: Run | null = null, hold: Hold | null = null, off: (() => void) | null = null;
-  /** Told when a glide sets off (where it goes, how long it takes): the figure's camera sets off on the same clock (2D presenter-zoom.js dockTo: `layout()` then `reframe(ms)` as the glide starts). */
+  /** Told when a glide sets off (where it goes, how long it takes): the figure's camera sets off on the same clock (presenter-zoom.js dockTo: `layout()` then `reframe(ms)` as the glide starts). */
   let onGlide: ((to: 0 | 1, ms: number) => void) | null = null;
   let fadeOp: number | null = null;   // (the card's opacity while a Reduce Motion cross-fade runs; null otherwise)
   const paint = () => {

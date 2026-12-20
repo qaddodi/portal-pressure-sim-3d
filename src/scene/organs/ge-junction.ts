@@ -1,6 +1,6 @@
 // THE GASTRO-OESOPHAGEAL JUNCTION AS THE STOMACH MESH HAS IT, in all three axes (owner, 26 Nov 2026: "the direction the gastric balloon is being tugged is not right; these are anterior
 // and posterior views and you can
-// clearly see it's missing the GE junction"). The tamponade tube and its balloon were seated from the 2D app's waypoints (the cardia at figure y 251 on the painted outline, the way
+// clearly see it's missing the GE junction"). The tamponade tube and its balloon were seated from the original waypoints (the cardia at figure y 251 on the painted outline, the way
 // down at 41 degrees), but the stomach
 // mesh is a different, placed shape with depth, so from any other view the tube left the oesophagus's wall early and the balloon sat in the fundus below and beside the opening. The
 // junction is read here from the

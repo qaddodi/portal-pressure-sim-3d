@@ -86,7 +86,7 @@ export class EmbolMarks {
   constructor() {
     for (const v of NETWORK) {
       if (v.kind !== 'collateral' || v.feeder || v.pts.length < 2) continue;
-      this.add(v.id, midOf(v.pts), v.radius * U * RING_K, 1e9);   // (2D units: the open vessel's radius times the ring's size)
+      this.add(v.id, midOf(v.pts), v.radius * U * RING_K, 1e9);   // (figure units: the open vessel's radius times the ring's size)
     }
     this.applyLook('light');
   }

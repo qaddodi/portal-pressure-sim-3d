@@ -20,7 +20,7 @@ test('PARTO and CARTO are plays of their own on BRTO\'s route: no balloon, a dev
     assert.equal(sp.route, 'brto', `${kind} runs BRTO's route`);
     assert.equal(sp.device, device);
     assert.equal(procKindOf(kind), kind);
-    assert.ok((PLUGS as Any)[kind] && !(PROCS as Any)[kind], 'they stay out of PROCS (the 2D treatment table)');
+    assert.ok((PLUGS as Any)[kind] && !(PROCS as Any)[kind], 'they stay out of PROCS (the original treatment table)');
     assert.deepEqual(sp.steps.map((s: string[]) => s[0]), ['enter', device === 'plug' ? 'plug' : 'coil', 'fill', 'done']);
     const T = sp.T;
     let balloon = 0, dev = 0, devEnd = 0, col = 0;

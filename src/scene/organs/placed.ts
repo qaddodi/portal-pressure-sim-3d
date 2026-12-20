@@ -1,6 +1,6 @@
 // The organs' meshes of the approved placement (docs/approved/anatomy-placement.md): heart, atrium, kidney, liver, spleen and stomach are the organs file's own outlines refined at the
 // rim and re-inflated round where the mock put them (inflate.ts: its own code, held to art/anatomy-placement/organsA.json), each at its own depth already (so organs/z.ts moves none of them again); the oesophagus stays part of
-// the stomach's mesh. The 2D gut pillows (duodenum, bowel, colon) are not drawn: those ids are the gut tubes (gut-tubes.ts). What the shader needs on top (the rim, the normals, the depth term, the outline's steps) is made by
+// the stomach's mesh. The gut pillows (duodenum, bowel, colon) are not drawn: those ids are the gut tubes (gut-tubes.ts). What the shader needs on top (rim, normals, depth, outline steps) is made by
 // prepare.ts as for every organ; this file only adds the stomach's cut where the duodenum's funnel takes over. Pure arithmetic.
 import { BufferGeometry, Float32BufferAttribute, Uint16BufferAttribute, Uint32BufferAttribute } from 'three';
 import { PLACED_GUT } from '../anatomy/placement.generated.ts';
@@ -30,7 +30,7 @@ function turningEdges(pos: Float32Array, idx: Uint32Array, nrm: Float32Array, le
   }
   return out;
 }
-/** Above this y the oesophagus has faded to nothing (2D esoFadeG: gone 40 units above the figure's top, organ-art.ts esoAttributes): its triangles are never seen and are not kept. */
+/** Above this y the oesophagus has faded to nothing (the original esoFadeG: gone 40 units above the figure's top, organ-art.ts esoAttributes): its triangles are never seen and are not kept. */
 const OESO_GONE = 2.03;
 /** The gut's ids: the tubes in placed mode (the duodenum's funnel, the small bowel, the colon). */
 export const TUBE_IDS: ReadonlySet<string> = new Set(['duodenum', 'bowel', 'colon']);

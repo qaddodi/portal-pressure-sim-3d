@@ -59,7 +59,7 @@ test('the eased rate drives the streams\' distance (the chevrons, the streaks an
   assert.match(scene, /this\.flowRate\.step\(dt \/ 1000, flowTarget\(this\.src\.liveFrame\(\)\?\.running, this\.calmFlow\)\);/);
   assert.match(scene, /this\.blood\.streams\.step\(now, this\.flowRate\.value\)/);
   assert.doesNotMatch(readFileSync(new URL('../src/scene/flow-rate.ts', import.meta.url), 'utf8'), /requestAnimationFrame\(/, 'one clock: no raw rAF');
-  // the advance is D += vd * speed * dt in the 2D app's own stream (blood.js): speed 0 stands it, speed 1 runs it, in between is the ease
+  // the advance is D += vd * speed * dt in its own stream (blood.js): speed 0 stands it, speed 1 runs it, in between is the ease
   assert.match(readFileSync(new URL('../src/scene/blood/blood.js', import.meta.url), 'utf8'), /st\.D = \(\(\(st\.D \+ st\.vd \* speed \* dt\)/);
 });
 

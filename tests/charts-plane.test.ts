@@ -10,24 +10,24 @@ import { ctxOf, eachLook, judge } from './charts-helpers.ts';
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const rd = (o: unknown) => JSON.parse(JSON.stringify(o, (_k, v) => (typeof v === 'number' ? r1(v) : v)));
 
-// The expected numbers were computed once by running the 2D app's own visual-plane.js (its pure functions, in the order its draw() asks for them) in node.
+// The expected numbers were computed once by running the original visual-plane.js (its pure functions, in the order its draw() asks for them) in node.
 const { ref: REF, misc: MISC } = JSON.parse(readFileSync(new URL('./fixtures/plane-reference.json', import.meta.url), 'utf8'));
 // (the cut-off lines of the reference are before the plot's edge takes them on: the test reads them from the layout's own list below)
 const CUTS: Record<string, unknown> = {};
 for (const k of ['hp', 'flow', 'csph']) { CUTS[k] = REF[k].cuts; delete REF[k].cuts; }
-// (The 2D planes drew the PPG's 12 as a red line with its number on the y axis. The PPG has no red line before a stent, its 12 being the post-TIPS target only
-// (ruling Q11 A, 3 Dec 2026; tests/plane-ppg-line.test.ts), so those two marks leave the PPG planes' references; everything else stays the 2D's.)
+// (The original planes drew the PPG's 12 as a red line with its number on the y axis. The PPG has no red line before a stent, its 12 being the post-TIPS target only
+// (ruling Q11 A, 3 Dec 2026; tests/plane-ppg-line.test.ts), so those two marks leave the PPG planes' references; everything else stays the original's.)
 type Mark = [string, number, number, string?];
 for (const k of ['hp', 'flow', 'cardHp']) {
   if (REF[k].lines) REF[k].lines = REF[k].lines.filter((l: Mark) => !/^PPG ≥12/.test(l[0]));
   REF[k].nums = REF[k].nums.filter((n: Mark) => !(n[0] === '12' && n[3] === 'start'));
 }
-// (The PPG's line is 5, read as the HVPG's, not the 2D's 6: his pick 4 Dec 2026 on Circuit 2, "Line at PPG 5" (tests/ppg-five-line.test.ts). Its number on the y axis says 5 and sits
+// (The PPG's line is 5, read as the HVPG's, not the original's 6: his pick 4 Dec 2026 on Circuit 2, "Line at PPG 5" (tests/ppg-five-line.test.ts). Its number on the y axis says 5 and sits
 // one mmHg lower; nothing else in either layout moves.)
 for (const [k, y] of [['hp', 207.8], ['cardHp', 169]] as const) {
   REF[k].nums = REF[k].nums.map((n: Mark) => (n[0] === '6' && n[3] === 'start' ? ['5', n[1], y, 'start'] : n));
 }
-// (an axis prints one count of decimals on every number (src/ui/charts/axes.ts tickDecimals, 16 Dec; tests/notes-chart-axes.test.ts): the flow plane's across axis, 0.5, 1, 1.5, 2 in the 2D, is 0.5, 1.0, 1.5, 2.0)
+// (an axis prints one decimal count on every number (src/ui/charts/axes.ts tickDecimals, 16 Dec; tests/notes-chart-axes.test.ts): the flow plane's axis, 0.5, 1, 1.5, 2 before, is 0.5, 1.0, 1.5, 2.0)
 REF.flow.nums = REF.flow.nums.map((n: Mark) => (n[3] === 'middle' && ['1', '2'].includes(n[0]) ? [`${n[0]}.0`, ...n.slice(1)] : n));
 // (the PPG's 12 was the horizontal cut-off of both PPG planes; the HVPG's vertical one stays)
 CUTS.hp = (CUTS.hp as number[][]).filter((c) => c[0] === c[2]); CUTS.flow = [];
@@ -43,7 +43,7 @@ const cardOf = (name: string, ring: Record<string, number>, W: number, H: number
   return rd({ dot: [L.dot!.x, L.dot!.y, L.dot!.r, L.dot!.g], words: L.cardWords.map((w) => [w.z.t, w.x, w.y, w.lines, w.fs, !!w.onLine]), nums: L.nums.map((n) => [n.text, n.x, n.y, n.anchor]), reading: planeReading(L.pl, ring) });
 };
 
-test('the planes, the fit, the zones and the tiles\' rounding are the 2D ones', () => {
+test('the planes, the fit, the zones and the tiles\' rounding are the original ones', () => {
   assert.equal(fitPlane(planeOf('hvpg-ppg')!, [{ f: { hvpg: 3, ppg: 4 } }, { f: { hvpg: 12.5, ppg: 15 } }]).x.max, 16);
   assert.deepEqual(MISC.fit, { min: 0, max: 14 });
   assert.deepEqual(rd(shownReading(planeOf('csph')!, { lsm: 24.96, plt: 149.6 })), MISC.shown);
@@ -64,18 +64,18 @@ test('the planes, the fit, the zones and the tiles\' rounding are the 2D ones', 
   assert.equal(planeTitle(planeOf('hvpg-ppg')), 'HVPG and PPG');
 });
 
-test('a summary lays out its names, zones, lines and numbers where the 2D draw() puts them', () => {
+test('a summary lays out its names, zones, lines and numbers where the original draw() puts them', () => {
   const HP: PlanePoint[] = [{ f: { hvpg: 3, ppg: 4 }, name: 'Healthy' }, { f: { hvpg: 12.5, ppg: 15 }, name: 'Cirrhosis' }, { f: { hvpg: 4, ppg: 9.5 }, name: 'Presinusoidal obstruction', short: 'Presinusoidal' }];
   assert.deepEqual(summaryOf('hvpg-ppg', HP, 330, 275, 13), REF.hp);
   assert.deepEqual(summaryOf('flow-ppg', [{ f: { pvFlow: 1.1, ppg: 3.5 }, name: 'Healthy' }, { f: { pvFlow: 0.85, ppg: 13.5 }, name: 'Cirrhosis' }], 330, 351, 13), REF.flow);
   assert.deepEqual(summaryOf('csph', [{ f: { lsm: 8.5, plt: 215 }, name: 'Healthy' }, { f: { lsm: 21, plt: 112 }, name: 'Cirrhosis' }], 330, 287, 13), REF.csph);
-  // the cut-off lines run to the plot's own edge (bled to 0 and W, as 2D draws them) and are broken where a name or a number sits across them
+  // the cut-off lines run to the plot's own edge (bled to 0 and W, as original draws them) and are broken where a name or a number sits across them
   const L = planeLayout({ plane: planeOf('hvpg-ppg')!, W: 330, H: 275, fs: 13, points: [{ f: { hvpg: 3, ppg: 4 }, name: 'Healthy' }, { f: { hvpg: 12.5, ppg: 15 }, name: 'Cirrhosis' }] });
   assert.ok(L.cuts.length >= (CUTS.hp as unknown[]).length);
   for (const c of L.cuts) assert.ok(Math.min(c.x1, c.x2, c.y1, c.y2) >= 0 && Math.max(c.x1, c.x2) <= 330 && Math.max(c.y1, c.y2) <= 275);
 });
 
-test('the data card lays out its dot and every zone\'s words as the 2D card does, and reads the case as the tiles print it', () => {
+test('the data card lays out its dot and every zone\'s words as the original card does, and reads the case as the tiles print it', () => {
   assert.deepEqual(cardOf('csph', { lsm: 22.4, plt: 118 }, 330, 152, 13), REF.cardCsph);
   assert.deepEqual(cardOf('hvpg-ppg', { hvpg: 12.04, ppg: 14.96 }, 330, 218, 13), REF.cardHp);
   assert.equal(planeReading(planeOf('csph')!, { lsm: 24.96, plt: 120 }), 'Stiffness 25.0 kPa · Platelets 120K · CSPH');

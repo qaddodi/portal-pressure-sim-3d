@@ -1,4 +1,4 @@
-// The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
+// The original deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
 import { EUS_LADDER } from '../../shared-slides.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';

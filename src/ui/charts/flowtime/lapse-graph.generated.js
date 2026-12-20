@@ -1,4 +1,4 @@
-// @ts-nocheck (the 2D app's own code, kept as it is)
+// @ts-nocheck (the original's own code, kept as it is)
 // The graph on a time-lapse slide's teaching card (Mohammad, 7 Nov 2026: "a graph of what's changing in time" on every slide with a bar that
 // runs forward in time; option A of the mocks: the bar becomes the graph). Which two readings a slide plots, and how they are told to the
 // flow-time chart (flow-time.js, the same chart the Varices and Treating the cause time-lapses carry on their data card): the slide's own

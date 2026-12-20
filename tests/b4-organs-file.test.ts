@@ -1,4 +1,4 @@
-// The organs the layer draws are the 2D figure's: with the real organs file loaded the scene builds all nine, in the patient's state, and a repeat build adds none.
+// The organs the layer draws are the figure's: with the real organs file loaded the scene builds all nine, in the patient's state, and a repeat build adds none.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { CelScene } from '../src/scene/scene.ts';
 import { bodyTargets } from '../src/scene/disease/targets.ts';
 import { presetState } from './b4-presets.ts';
 
-test('the organ layer builds the 2D figure\'s organs once the organs file is in, already in the patient\'s state', async () => {
+test('the organ layer builds the figure\'s organs once the organs file is in, already in the patient\'s state', async () => {
   const s = new CelScene();
   assert.equal(s.disease.organs.ids.length, 0, 'nothing before the file is in');
   const p = await presetState('cirr-decomp');

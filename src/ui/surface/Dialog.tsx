@@ -29,7 +29,7 @@ export interface DialogProps {
   onCancel(by: CancelBy): void;
   /** what takes focus as it opens (Search's field, the guard's Stay); by default a question's first control, and a page's own box */
   initialFocus?: RefObject<HTMLElement | null>;
-  /** the class the content's stylesheet draws the box by (`sh-dialog`, the 2D `modal` and `pal`) */
+  /** the class the content's stylesheet draws the box by (`sh-dialog`, the original `modal` and `pal`) */
   className?: string;
   style?: CSSProperties;
   children: ReactNode;
@@ -104,7 +104,7 @@ export function useDialogPresence(open: boolean): boolean {
   return open || present;
 }
 
-/** A page dialog's head and body (the 2D dialog's own markup, util.js openModal: header with the title, a line under it and the X; then .body), so About, References, Privacy
+/** A page dialog's head and body (the original dialog's own markup, util.js openModal: header with the title, a line under it and the X; then .body), so About, References, Privacy
  *  and the Guide read alike. The head stays in view over a long page, and a hairline marks its edge once the page has scrolled under it. `section` is scrolled to as it opens. */
 export function DialogPage({ open, title, sub, section, onClose, bodyClass, children }: {
   open: boolean; title: string; sub?: string | null; section?: string | null; onClose(): void; bodyClass?: string; children: ReactNode;

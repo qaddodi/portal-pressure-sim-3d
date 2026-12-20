@@ -1,4 +1,4 @@
-// The Details face against the 2D inspector's own answers (tests/fixtures/details-baseline.json, written by scripts/gen-details.mjs): the words, and every reading of an organ, a
+// The Details face against the original inspector's own answers (tests/fixtures/details-baseline.json, written by scripts/gen-details.mjs): the words, and every reading of an organ, a
 // vessel and a compartment for six patients.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,8 +14,8 @@ type J = any;
 const fx: J = JSON.parse(readFileSync('tests/fixtures/details-baseline.json', 'utf8'));
 // (the recorded frames are arrays in the engine's order before the junction table: laid out again by id, and what they cannot have comes from the engine's own frame, scripts/gen-actions-fresh.mjs)
 /** The vessels whose ends moved to the junction node the engine's table names; and the TIPS, whose lumped tract term the engine took out (hales-engine "Fix TIPS shunt
- *  flow", 5 Dec 2026, stent-geom.js KIND: both ends are real pieces of the circuit), so its velocity on the recorded frame is the stent's own (cirr-decomp-tips 134.6 cm/s, 2D 183.1). */
-const DEPARTED = new Set(['C3', 'REX', 'S_PC', 'TIPS', ...(ALL_EDGES as { id: string }[]).filter((e) => isHepaticArteryProbe(e)).map((e) => e.id)]);   // (every artery: its own Doppler constant, 594e69a57, 9 Dec, so its velocity is not 2D's)
+ *  flow", 5 Dec 2026, stent-geom.js KIND: both ends are real pieces of the circuit), so its velocity on the recorded frame is the stent's own (cirr-decomp-tips 134.6 cm/s, the original 183.1). */
+const DEPARTED = new Set(['C3', 'REX', 'S_PC', 'TIPS', ...(ALL_EDGES as { id: string }[]).filter((e) => isHepaticArteryProbe(e)).map((e) => e.id)]);   // (every artery: Doppler constant, 594e69a57)
 const fresh: J = JSON.parse(readFileSync('tests/fixtures/actions-baseline.json', 'utf8')).patients;
 function env(id: string): Env {
   const r = fx.patients[id], fz = fresh[id].fresh, fr = frameByIds(r.frame, fz);
@@ -23,7 +23,7 @@ function env(id: string): Env {
   return { f, p: r.params, ref: frameByIds(r.healthy, { P: fz.hP, Pf: fz.hP, Q: fz.hQ, Qf: fz.hQ, D: fz.D }) };
 }
 
-test('an organ says what 2D says: kicker, title, About, the stats under their names, for six patients', () => {
+test('an organ says what the original says: kicker, title, About, the stats under their names, for six patients', () => {
   for (const o of fx.organs) {
     const d = detailsFor({ type: 'organ', id: o })!;
     assert.ok(d, o);
@@ -33,7 +33,7 @@ test('an organ says what 2D says: kicker, title, About, the stats under their na
     for (const pid of fx.presets) {
       const e = env(pid), want: string[] = fx.patients[pid].organs[o];
       d.stats.forEach((s, i) => {
-        // (2D holds the belly's balance for seconds before it moves: its first answer is the number to the hundred, which is what the card shows for a still frame)
+        // (the original holds the belly's balance for seconds before it moves: its first answer is the number to the hundred, which is what the card shows for a still frame)
         if (o === 'abdomen' && s.k === 'Formation') return assert.match(s.read(e), /^[−-]?\d+ mL\/day$/);
         assert.equal(s.read(e), want[i], `${pid} ${o} ${s.k}`);
       });
@@ -41,7 +41,7 @@ test('an organ says what 2D says: kicker, title, About, the stats under their na
   }
 });
 
-test('a vessel says what 2D says: its direction word and its eight readings', () => {
+test('a vessel says what the original says: its direction word and its eight readings', () => {
   for (const id of fx.edges) {
     const d = detailsFor({ type: 'edge', id })!;
     assert.ok(d, id);
@@ -62,7 +62,7 @@ test('a vessel says what 2D says: its direction word and its eight readings', ()
   assert.deepEqual([c.kicker, c.why, c.stats[7]!.k], ['Collateral · C1', 'shunt', EDGE_STATS[5]]);
 });
 
-test('a compartment says what 2D says, and a station stands for its structure', () => {
+test('a compartment says what the original says, and a station stands for its structure', () => {
   for (const id of fx.nodes) {
     const d = detailsFor({ type: 'node', id });
     if (!d) continue;   // (a station that stands for a vessel or an organ opens that one's Details)
@@ -76,7 +76,7 @@ test('a compartment says what 2D says, and a station stands for its structure', 
   assert.equal(detailsFor({ type: 'node', id: 'AO' })!.key, 'd:n:AO');
 });
 
-test('a card has a Details face exactly where 2D has one (a lobule part has none)', () => {
+test('a card has a Details face exactly where the original has one (a lobule part has none)', () => {
   for (const sel of [{ type: 'edge', id: 'PV_TRUNK' }, { type: 'edge', id: 'TIPS' }, { type: 'edge', id: 'SIN_RR' }, { type: 'organ', id: 'liver' }, { type: 'organ', id: 'varices' }] as const) {
     const c = cardFor(sel)!;
     assert.equal(!c.noDetails, !!detailsFor(sel), JSON.stringify(sel));

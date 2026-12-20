@@ -14,7 +14,7 @@ test('every chart kind in charts.ts has a case in ToolCard', () => {
   for (const k of CHART_VISUALS) assert.ok(src.includes(`case 'visual:${k}'`), `visual ${k}`);
 });
 
-test('slides with a chart tool get a data card and a chart visual is the centred panel; the count of chart slides is what the 2D decks have', async () => {
+test('slides with a chart tool get a data card and a chart visual is the centred panel; the count of chart slides is what the original decks have', async () => {
   let charts = 0;
   for (const { id } of UI.decks) {
     const d = (await loadBuiltin(id))!;
@@ -25,7 +25,7 @@ test('slides with a chart tool get a data card and a chart visual is the centred
       // (an ask-first slide opens on its question, a centred case card; its chart card comes with the reveal, the next beat)
       const pos = { stop: i + 1, beat: s.vignette || s.question || (s as { interact?: unknown }).interact ? 1 : 0 };
       const v = viewAt(stops, pos);
-      // a chart tool is the instrument's data card beside the words; a summary table or a chart visual is 2D's one centred panel (words 'visual', no data card beside it: c85413e)
+      // a chart tool is the instrument's data card beside the words; a summary table or a chart visual is the original one centred panel (words 'visual', no data card beside it: c85413e)
       if (hasToolChart(s)) { assert.equal(v.data, 'ladder', `${id}/${s.id} has a data card`); assert.equal(v.words, 'teach', `${id}/${s.id}`); }
       else { assert.equal(v.data, null, `${id}/${s.id} is a centred panel`); assert.equal(v.words, 'visual', `${id}/${s.id}`); }
     });

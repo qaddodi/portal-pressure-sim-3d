@@ -1,5 +1,5 @@
 import { layoutOf, isSideways, pzh, clamp } from '../layout/card-rules.ts';
-// 2D's "a row of choices is one row" (presenter-ladders.js abShort): where the choices' full names would wrap, each button that has a compact label takes it (the full name stays its accessible name and tooltip), never a
+// "A row of choices is one row" (presenter-ladders.js abShort): where the full names would wrap, each button with a compact label takes it (the full name stays its accessible name), never a
 // second row, never a smaller size, on every screen. The 3D port had no such step, so six full names ("Portal vein thrombosis", "Sinusoidal obstruction"...) wrapped to two-line buttons of ragged widths in a tall
 // card (Mohammad, 20 Nov, Sites and causes 10/14: "disgusting teaching card with the buttons").
 

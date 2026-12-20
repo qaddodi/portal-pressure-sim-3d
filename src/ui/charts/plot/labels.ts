@@ -1,4 +1,4 @@
-// Where the first values of the over-time charts stand (2D: flow-time-labels.js). Each first value is a box that may stand over its start ring, under it, or beside it; it must
+// Where the first values of the over-time charts stand (original: flow-time-labels.js). Each first value is a box that may stand over its start ring, under it, or beside it; it must
 // be wholly inside the area, clear of every ring, every line, the axis numbers and the other first value; of the places that are clear the nearest to its own ring wins. Pure.
 export type Box = readonly [number, number, number, number];
 const BAD = 1e4, OUT = 1e6;

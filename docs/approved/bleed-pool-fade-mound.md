@@ -20,7 +20,7 @@ Tests: `tests/pool-fade-mound.test.ts`, `tests/bleed-in-lumen.test.ts`.
 - Test: tests/stream-inside.test.ts, tests/bleed-in-lumen.test.ts.
 
 ## Landing and ink (4 Dec, 5:30 PM, his words: "it's missing the target", "a black outline on the stream")
-- The mound is laid by the box the stomach is DRAWN in (layer.ts paintPool), the same space the stream lands in; the 2D figure's box put it 16% (22 units) off the tip.
+- The mound is laid by the box the stomach is DRAWN in (layer.ts paintPool), the same space the stream lands in; the old flat figure's box put it 16% (22 units) off the tip.
 - The stream's last 110 units ease onto the wall the pool is painted on (stream-fit.ts `streamDepth` landY), so a turned or tilted camera moves the tip and the mound together.
 - The stream's ink is the blood's red at 0.42, never black (bleed.ts `INK_BLOOD`).
 - Fade stays B (712 to 560, smootherstep), checked beside fade-sheet row B.

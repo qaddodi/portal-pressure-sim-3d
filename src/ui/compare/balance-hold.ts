@@ -1,6 +1,6 @@
 import { clock } from '../../clock/frame.ts';
 import { onPatientStart } from '../../engine/store.ts';
-// The daily balance a live readout shows (2D balance-hold.js, pure part). The model's rate swings with every breath and beat, so: average it over about 6 s of screen time, keep the
+// The daily balance a live readout shows (original balance-hold.js, pure part). The model's rate swings with every breath and beat, so: average it over about 6 s of screen time, keep the
 // shown hundred until the average is 100 mL/day past it, and change the shown value at most once every 1.5 s. step(raw, now) returns the value to show, or null when it stays.
 export function balanceHold({ tau = 6000, band = 100, hold = 1500 } = {}) {
   let avg: number | null = null, t = 0, shown: number | null = null, next = -Infinity;

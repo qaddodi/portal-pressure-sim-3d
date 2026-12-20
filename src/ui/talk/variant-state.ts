@@ -14,7 +14,7 @@ export interface Picked { /** the model the figure eases to (a snapshot); absent
 const asState = (r: { fp?: unknown; params?: unknown; trail?: unknown } | undefined): VariantState | null =>
   (r?.fp ? { fp: r.fp as VariantState['fp'], params: r.params, ...(r.trail ? { trail: r.trail } : {}) } : null);
 
-/** A patient button's key: the preset with the params, days and relax a button gives it (2D xKey). */
+/** A patient button's key: the preset with the params, days and relax a button gives it (the original xKey). */
 export const patientKey = (o: { preset: string; params?: unknown; days?: number }): string => o.preset + (o.params || o.days ? JSON.stringify([o.params, o.days]) : '');
 
 /** The state a compare button gives: a patient (`preset`) is worked out from a fresh model, a parameter change from the slide's own base (`own.base`), another slide's state is that slide's (`other`).

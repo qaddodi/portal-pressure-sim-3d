@@ -1,4 +1,4 @@
-// The motion scale in TS: the face of 2D's tokens.css (--d-flip, --d-small, --d-surface; --ease-arrive, --ease-move, --ease-in). Every TS file that times or eases a
+// The motion scale in TS: the face of the original's tokens.css (--d-flip, --d-small, --d-surface; --ease-arrive, --ease-move, --ease-in). Every TS file that times or eases a
 // thing in the page imports from here, and the CSS reads the custom properties: there is no third copy. tests/ui-vocabulary.test.ts parses tokens.css and fails when
 // the two differ, and fails a `cubic-bezier(` literal anywhere else in the 3D-only UI. Pure: no DOM, no imports, so a node test loads it. Also the curves as functions and the one carry.
 //   D_FLIP     a state changes: pressed, lit, on, a colour swap, a hover, a close
@@ -23,7 +23,7 @@ export const EASE_IN = 'cubic-bezier(.4, 0, 1, 1)';
  *  on the rail and in CSS (--d-card-in, shell/global.css). cards/rail.ts OUT_MS and IN_MS are these. */
 export const CARD_OUT_MS = 340;
 export const CARD_IN_MS = 520;
-/** own pace: the card rail's curve (2D's rail: old cards ride out, new ones come in; cards/rail.ts easeRail is the same curve as a function). */
+/** own pace: the card rail's curve (the original's rail: old cards ride out, new ones come in; cards/rail.ts easeRail is the same curve as a function). */
 export const EASE_RAIL = 'cubic-bezier(.32, .72, 0, 1)';
 /** own pace: a frame or two on top of a leave's CSS time before its element is unmounted, so the leave is never cut short by the unmount. */
 export const LEAVE_SLACK_MS = 60;
@@ -65,13 +65,13 @@ export const easeIn: Curve = cubicBezierOf(EASE_IN);
 export const linear: Curve = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t);
 /** The cubic smoothstep 3t² − 2t³ (a fade's weight, the rail's opacity, the dive's half): the one copy. */
 export const smoothstep: Curve = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
-/** The quintic smoothstep 6t⁵ − 15t⁴ + 10t³ (2D's camera curve): speed and acceleration both start and end at zero. */
+/** The quintic smoothstep 6t⁵ − 15t⁴ + 10t³ (the original's camera curve): speed and acceleration both start and end at zero. */
 export const smootherstep: Curve = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (6 * t - 15) + 10));
 /** The old default of `Ease` (19 Dec: the default is now `easeMove`, the owner's pick on the motion mock); kept for the eases that name it. */
 export const easeInOutCubic: Curve = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 // ── the one carry (19 Dec review I-5): a glide begun while another still moves starts at the speed it has ──
-/** The most carried slope a glide takes (the camera's 3; 2D's 0.8 dipped at every retarget and the picture pulsed). */
+/** The most carried slope a glide takes (the camera's 3; the original's 0.8 dipped at every retarget and the picture pulsed). */
 export const CARRY_MAX = 3;
 /** The glide's progress at its clock `t` with the old speed `c` (in its own progress per its whole time): the cubic Hermite from 0 to 1 that starts with slope c and ends
  *  at rest, blended into `base` (the glide's own curve, smootherstep by default) so a carry of 0 is exactly that curve. */

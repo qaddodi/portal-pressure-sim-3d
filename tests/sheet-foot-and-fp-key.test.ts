@@ -1,5 +1,5 @@
 // Eyes on bee29a3 (Mac): (1) the Compare and Guide sheets ran down to y 760, under the dock and the zoom pill; (2) the First pass lens printed its long note in the lens bar, which wrapped to a second row
-// and collapsed Blood, Treat, Tests and History to icons. Roots: (1) a top sheet's room ended at a fixed 92 px from the foot, not at the dock (--bot-occ); (2) 2D gives that sentence to the dots as a hover title.
+// and collapsed Blood, Treat, Tests and History to icons. Roots: (1) a top sheet's room ended 92 px from the foot, not at the dock (--bot-occ); (2) the dots carry that sentence as a hover title.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -14,7 +14,7 @@ test('top sheets end over the dock, from one variable', () => {
   // (History, Compare and Why are panels since 27 Nov: the panel shell places every float panel inside one band that ends over the foot, room.ts footHeight; surface/panel-place.ts)
   assert.match(readFileSync('src/ui/surface/panel-place.ts', 'utf8'), /bottom = vp\.h - vp\.safe\.bottom - footHeight\(d\)/);
 });
-test('the First pass key prints its dots only; the sentence is their hover title (2D LG_FP_DOTS)', () => {
+test('the First pass key prints its dots only; the sentence is their hover title (original LG_FP_DOTS)', () => {
   const g = legendFor('firstpass', 'light', 'healthy');
   assert.equal(g.note, undefined);
   assert.match(g.dotsTitle ?? '', /^Splanchnic blood by its route/);

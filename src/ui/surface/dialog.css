@@ -1,6 +1,6 @@
 @layer components {
 /* The dialog shell (surface/Dialog.tsx; reports/menu-unification.md 3.2). One layer per dialog: it is the scrim and the room the dialog stands in. The box inside wears its content's
-   own class (.sh-dialog, the 2D .modal and .pal), which draws its glass, radius and words; where it stands, how wide and tall it is and how it comes and goes are this file's.
+   own class (.sh-dialog, the original .modal and .pal), which draws its glass, radius and words; where it stands, how wide and tall it is and how it comes and goes are this file's.
    The room's foot is surface/dialog-fit.ts dialogFoot, with the same custom properties (tests/dialog-shell.test.ts holds the two together):
      float, and a size-s dialog anywhere: centred in the screen above the keyboard, --dlg-edge from every side (the safe area, or the keyboard, at the foot).
      sheet mode, size l: a sheet from the foot, resting where every phone sheet rests (--thumb-occ, one gap over the dock) or one gap over the keyboard, whichever is higher,
