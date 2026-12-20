@@ -70,12 +70,8 @@ sheet 7 blank 10.1% fill 1.00
       section.check.later.open y122.9 h95.7 w90.0 "Review questionsMore quest"
     div.col y218.6 h189.6 w90.0 "Section 6 · Without CSPH, "
       section.check.later.cont y0.0 h189.6 w90.0 "Section 6 · Without CSPH, "
-sheet 8 blank 3.3% fill 0.74
-  div.band.wide-band y0.0 h70.3 w185.9 "PatientHVPGPPG · PSGLSMPla"
-    section.slide.cont y0.0 h70.3 w185.9 "PatientHVPGPPG · PSGLSMPla"
-      div.top y0.0 h67.9 w185.9 "PatientHVPGPPG · PSGLSMPla"
-        figure.pic.wide.tbl y4.7 h63.3 w185.9 "PatientHVPGPPG · PSGLSMPla"
-  div.cols y70.3 h98.8 w185.9 "Chapter reviewCheck what y"
+sheet 8 blank 5.7% fill 0.43
+  div.cols y0.0 h98.9 w185.9 "Chapter reviewCheck what y"
     div.col y0.0 h97.9 w90.0 "Chapter reviewCheck what y"
       section.check.open y0.0 h97.9 w90.0 "Chapter reviewCheck what y"
     div.col y97.9 h86.3 w90.0 "A man with MASLD cirrhosis"

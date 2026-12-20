@@ -1,4 +1,4 @@
-# golden plan: circuit on letter, 9 sheets (the node model of tests/notes-model-dom.ts; record: node scripts/notes-golden.mjs circuit)
+# golden plan: circuit on letter, 8 sheets (the node model of tests/notes-model-dom.ts; record: node scripts/notes-golden.mjs circuit)
 sheet 1 blank 6.3% fill 1.00
   div.band y0.0 h64.3 w185.9 "Lecture notesPortal pressu"
     header.cover.long y0.0 h64.3 w185.9 "Lecture notesPortal pressu"
@@ -96,25 +96,11 @@ sheet 7 blank 4.5% fill 1.00
     div.col y225.1 h209.3 w90.0 "Along each line only splan"
       section.slide.cont y0.0 h98.6 w90.0 "Along each line only splan"
       section.slide y98.6 h110.7 w90.0 "Every patient lies on a li"
-sheet 8 blank 4.4% fill 1.00
-  div.cols y0.0 h39.3 w185.9 "Each change, read as ΔP = "
-    div.col y0.0 h38.3 w90.0 "Each change, read as ΔP = "
-      section.slide.open y0.0 h38.3 w90.0 "Each change, read as ΔP = "
-    div.col y38.3 h25.6 w90.0 "A meal raises Q; cirrhosis"
-      section.slide.cont y0.0 h25.6 w90.0 "A meal raises Q; cirrhosis"
-  div.band.wide-band y39.3 h86.2 w185.9 "CircuitFlow (Q)Liver RPPG "
-    section.slide.cont y0.0 h86.2 w185.9 "CircuitFlow (Q)Liver RPPG "
-      div.top y0.0 h83.8 w185.9 "CircuitFlow (Q)Liver RPPG "
-        figure.pic.wide.tbl y4.7 h79.2 w185.9 "CircuitFlow (Q)Liver RPPG "
-  div.cols y125.4 h102.4 w185.9 "Review questionsMore quest"
-    div.col y0.0 h101.3 w90.0 "Review questionsMore quest"
-      section.check.later.open y0.0 h101.3 w90.0 "Review questionsMore quest"
-    div.col y101.3 h97.3 w90.0 "Section 7 · A covered sten"
-      section.check.later.cont.open y0.0 h97.3 w90.0 "Section 7 · A covered sten"
-sheet 9 blank 7.0% fill 0.37
-  div.cols y0.0 h86.0 w185.9 "unchanged; a meal raises Q"
-    div.col y0.0 h84.9 w90.0 "unchanged; a meal raises Q"
-      section.check.later.cont y0.0 h14.6 w90.0 "unchanged; a meal raises Q"
-      section.check.open y14.6 h70.2 w90.0 "Chapter reviewCheck what y"
-    div.col y84.9 h72.6 w90.0 "Why does a TIPS lower the "
-      section.check.cont y0.0 h72.6 w90.0 "Why does a TIPS lower the "
+sheet 8 blank 3.4% fill 0.94
+  div.cols y0.0 h215.9 w185.9 "Each change, read as ΔP = "
+    div.col y0.0 h199.8 w90.0 "Each change, read as ΔP = "
+      section.slide y0.0 h63.9 w90.0 "Each change, read as ΔP = "
+      section.check.later.open y63.9 h135.9 w90.0 "Review questionsMore quest"
+    div.col y199.8 h214.8 w90.0 "Section 9 · Every patient "
+      section.check.later.cont y0.0 h72.0 w90.0 "Section 9 · Every patient "
+      section.check y72.0 h142.8 w90.0 "Chapter reviewCheck what y"

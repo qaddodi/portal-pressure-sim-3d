@@ -179,9 +179,9 @@
    ]
   },
   "ascites": {
-   "plan": "573a0fa28f9f",
+   "plan": "7c47b8e48bcc",
    "pages": 20,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 41,
    "largestMm2": 4301,
    "list": [
@@ -1239,9 +1239,9 @@
    ]
   },
   "cause-treated": {
-   "plan": "9f6a27a810c8",
+   "plan": "1ca2cc9d8e7b",
    "pages": 11,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 21,
    "largestMm2": 3475,
    "list": [
@@ -1456,9 +1456,9 @@
    ]
   },
   "choose-treatment": {
-   "plan": "44609b22f3bd",
+   "plan": "549360011cc8",
    "pages": 11,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 21,
    "largestMm2": 3858,
    "list": [
@@ -1673,9 +1673,9 @@
    ]
   },
   "circuit": {
-   "plan": "73d49968daf8",
+   "plan": "abb719ced598",
    "pages": 8,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 17,
    "largestMm2": 3301,
    "list": [
@@ -2365,9 +2365,9 @@
    ]
   },
   "encephalopathy": {
-   "plan": "98035f8a1546",
+   "plan": "be389009c3b0",
    "pages": 11,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 22,
    "largestMm2": 2458,
    "list": [
@@ -2848,9 +2848,9 @@
    ]
   },
   "gastric-varices": {
-   "plan": "cd18616b36b9",
+   "plan": "063e7bca3a2e",
    "pages": 13,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 21,
    "largestMm2": 2713,
    "list": [
@@ -3523,9 +3523,9 @@
    ]
   },
   "hyperdynamic": {
-   "plan": "5d89123069ef",
+   "plan": "a068fe29b7ec",
    "pages": 8,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 17,
    "largestMm2": 2558,
    "list": [
@@ -4078,9 +4078,9 @@
    ]
   },
   "lobule": {
-   "plan": "5c7d21c696c4",
+   "plan": "0c8b76d1dd8e",
    "pages": 12,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 25,
    "largestMm2": 4760,
    "list": [
@@ -4335,9 +4335,9 @@
    ]
   },
   "masld": {
-   "plan": "e29356c9ea37",
+   "plan": "68ff8cda8ada",
    "pages": 8,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 23,
    "largestMm2": 3102,
    "list": [
@@ -4536,9 +4536,9 @@
    ]
   },
   "meso-rex": {
-   "plan": "ee393d06cb69",
+   "plan": "100c09b6e2d3",
    "pages": 9,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 20,
    "largestMm2": 2925,
    "list": [
@@ -4729,9 +4729,9 @@
    ]
   },
   "ncph": {
-   "plan": "8d90900bba04",
+   "plan": "165fe5a036e2",
    "pages": 17,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 32,
    "largestMm2": 9435,
    "list": [
@@ -5219,9 +5219,9 @@
    ]
   },
   "outflow": {
-   "plan": "374df8f6bf29",
+   "plan": "104fc6d42425",
    "pages": 9,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 15,
    "largestMm2": 2708,
    "list": [
@@ -5501,9 +5501,9 @@
    ]
   },
   "prehepatic": {
-   "plan": "7aff0eb25b07",
+   "plan": "ae6b6edc6ee9",
    "pages": 15,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 25,
    "largestMm2": 4511,
    "list": [
@@ -6112,9 +6112,9 @@
    ]
   },
   "sites": {
-   "plan": "291b6e561733",
+   "plan": "bda4f2ddd148",
    "pages": 10,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 20,
    "largestMm2": 2300,
    "list": [
@@ -6876,9 +6876,9 @@
    ]
   },
   "tips-candidacy": {
-   "plan": "0dad6a3f0977",
+   "plan": "433a37c4ed10",
    "pages": 11,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 19,
    "largestMm2": 2621,
    "list": [
@@ -7061,9 +7061,9 @@
    ]
   },
   "tips-complete": {
-   "plan": "589df49dde58",
+   "plan": "7defc37f0fb7",
    "pages": 14,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 30,
    "largestMm2": 3906,
    "list": [
@@ -7752,11 +7752,11 @@
    ]
   },
   "two-inflows": {
-   "plan": "20cb1ab8a182",
+   "plan": "a48deaff15fa",
    "pages": 8,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 13,
-   "largestMm2": 2202,
+   "largestMm2": 3365,
    "list": [
     {
      "page": 1,
@@ -7800,6 +7800,14 @@
     },
     {
      "page": 4,
+     "x": 63.5,
+     "y": 204,
+     "w": 47.3,
+     "h": 30,
+     "kind": "hole"
+    },
+    {
+     "page": 4,
      "x": 155.5,
      "y": 20.8,
      "w": 45.5,
@@ -7808,50 +7816,42 @@
     },
     {
      "page": 4,
-     "x": 138.3,
-     "y": 176,
-     "w": 62.8,
-     "h": 16.3,
-     "kind": "hole"
-    },
-    {
-     "page": 4,
-     "x": 44.8,
-     "y": 220.5,
-     "w": 66.3,
-     "h": 15,
-     "kind": "hole"
-    },
-    {
-     "page": 5,
-     "x": 109.3,
-     "y": 21,
-     "w": 91.8,
-     "h": 18.3,
+     "x": 153,
+     "y": 241.5,
+     "w": 48,
+     "h": 15.5,
      "kind": "hole"
     },
     {
      "page": 5,
      "x": 57,
-     "y": 201.8,
+     "y": 164.5,
      "w": 51,
-     "h": 23.3,
+     "h": 25.5,
      "kind": "hole"
     },
     {
      "page": 6,
-     "x": 96.8,
-     "y": 239,
-     "w": 100.5,
-     "h": 18,
-     "kind": "hole"
-    },
-    {
-     "page": 6,
-     "x": 50.5,
-     "y": 214,
+     "x": 30.8,
+     "y": 201.3,
      "w": 60.3,
-     "h": 16.3,
+     "h": 55.8,
+     "kind": "hole"
+    },
+    {
+     "page": 6,
+     "x": 88.8,
+     "y": 76.3,
+     "w": 112.3,
+     "h": 19.5,
+     "kind": "hole"
+    },
+    {
+     "page": 6,
+     "x": 121.8,
+     "y": 241.3,
+     "w": 79.3,
+     "h": 15.8,
      "kind": "hole"
     },
     {
@@ -8371,9 +8371,9 @@
    ]
   },
   "varices": {
-   "plan": "8eade048f492",
+   "plan": "535a37bfafba",
    "pages": 11,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 24,
    "largestMm2": 2780,
    "list": [
@@ -8620,9 +8620,9 @@
    ]
   },
   "where-resistance": {
-   "plan": "dd0dc54bca70",
+   "plan": "d0c74cd0d0e8",
    "pages": 10,
-   "commit": "027841c",
+   "commit": "4f79c07",
    "holes": 21,
    "largestMm2": 2319,
    "list": [
