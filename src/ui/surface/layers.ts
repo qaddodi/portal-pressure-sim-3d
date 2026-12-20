@@ -67,11 +67,13 @@ export function closeTopLayer(): boolean {
 /** Whether an open layer keeps this key: the one question the talk asks before it takes a key (deck/useDeckInput.ts). */
 export const layerKeeps = (key: string): boolean => (key === 'Escape' ? topLayer() !== null : stack.some((l) => (l.keeps ? l.keeps(key) : true)));
 
-interface Ev { key?: string; isComposing?: boolean; preventDefault(): void; stopImmediatePropagation(): void }
+interface Ev { key?: string; isComposing?: boolean; repeat?: boolean; preventDefault(): void; stopImmediatePropagation(): void }
 
 /** Esc for the layer on top; true when a layer took it (the key then goes no further). Exported for node tests. */
 export function layerEscape(e: Ev, doc: Doc | null = here()): boolean {
   if (e.key !== 'Escape' || e.isComposing) return false;
+  // A held Esc must never reach the next popup, the card under it or the talk.
+  if (e.repeat) { e.stopImmediatePropagation(); return true; }
   const top = topLayer(doc);
   if (!top) return false;
   e.preventDefault(); e.stopImmediatePropagation();

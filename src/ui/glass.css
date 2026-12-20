@@ -79,7 +79,7 @@
 /* Blur effect off is the solid glass, the same fill as the reduced-transparency rule above (his words, 20 Dec 2026: "No blur = either very faint fade or no fade at all. Including menus"; glass.md).
    A talk's dock fill is cleared here, in the layer above the lifted fills: in theirs a heavier `background: var(--surface)` won and left a slab over the slide card (20 Dec). */
 html[data-noglass] :where([data-glass]), html[data-noglass] .dk-bar::before { background: var(--surface); }
-html[data-noglass] .sh-root[data-mode="deck"] > .app .vdock { background-color: transparent; }
+.sh-root[data-mode="deck"] > .app .vdock { background-color: transparent; }   /* (every blur state, a browser with no backdrop blur too: the dock's face fades, so the dock keeps no fill of its own in a talk) */
 /* where there is no backdrop blur the vdock keeps the lifted sheet's own fill, and its face is empty */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .vdock > .vd-face { display: none; } }
 /* No backdrop blur at all: the slide pill is one solid piece (its own), so it may fade whole when a card zooms or a talk ends (Plan 44; with blur it fades by its face and parts: deck-ui.css) */

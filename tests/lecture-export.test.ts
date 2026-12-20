@@ -114,3 +114,67 @@ test('honest export (review 3 Dec, 01-clinical F5, 04-slides X9): each button pr
     }
   } finally { eng.dispose(); }
 });
+
+// Audit H1 (20 Dec 2026): "No stent" said all portal blood must cross the sinusoids while 55% bypassed. A state with an open bypass (shunted flow, no stent flow)
+// carries no all-or-none claim anywhere (words, notes, answer, say, export), and "rises" or "falls" holds between the paired states.
+test('a state with an open bypass carries no all-or-none claim, and a direction word in a paired state\'s words is the direction the pair moves', async () => {
+  const { trustBaked, bakedById } = await import('../src/ui/charts/baked/store.ts');
+  const { mergeStates } = await import('../src/ui/charts/baked/view.ts');
+  const { buttonStates, deckResults } = await import('../src/ui/debug/export/lecture.ts');
+  const { nodeEngine } = await import('../src/ui/charts/baked/make.ts');
+  const { controlsOf } = await import('../src/decks/controls.ts');
+  const { sayOf } = await import('../src/decks/say/index.ts');
+  type Fp = Record<string, number | null | undefined>;
+  const ALL_OR_NONE = new RegExp([
+    String.raw`\b(?:all|every|each|whole|entire)\b[^.;]{0,40}\b(?:portal (?:blood|flow|inflow)|liter|drop)\b[^.;]{0,60}\b(?:sinusoid|through the liver|crosses? the liver)`,
+    String.raw`\bmust (?:cross|pass|go through)\b[^.;]{0,40}\bsinusoid`,
+    String.raw`\bonly (?:path|route|way)\b[^.;]{0,40}\b(?:liver|sinusoid)`,
+  ].join('|'), 'i');
+  assert.match('Without a stent every liter of portal blood crosses the sinusoids', ALL_OR_NONE, 'the guard catches the wording it was written for');
+  assert.match('all of the portal blood must cross the sinusoids, whose resistance holds the pressure up.', ALL_OR_NONE);
+  assert.doesNotMatch('In health every drop of portal blood passes the liver first.', ALL_OR_NONE, 'a healthy liver has no bypass to contradict');
+  // the decks whose compare button switches the stent off on the slide's own patient
+  const ids: string[] = [], offLines = new Set<string>();
+  for (const id of SOURCE_IDS) {
+    const d = (await loadSource(id)) as unknown as { slides: Parameters<typeof controlsOf>[0][] };
+    const off = (o: { params?: Record<string, unknown>; preset?: string }) => !o.preset && (o.params?.tips as { on?: boolean } | undefined)?.on === false;
+    const offs = d.slides.flatMap((s) => (controlsOf(s)?.compare?.opts ?? []).filter(off));
+    if (offs.length) ids.push(id);
+    for (const o of offs) if (o.line) offLines.add(o.line);
+  }
+  assert.ok(ids.includes('tips-complete'), 'the TIPS comparison is among them');
+  const eng = nodeEngine();
+  let open = 0, paired = 0;
+  try {
+    for (const id of ids) {
+      const copied = await loadSource(id), deck = toDeck(copied);
+      trustBaked(copied);
+      const results = deckResults(copied);
+      assert.ok(results, `${id}: baked chain (node scripts/bake-charts.mjs --only ${id})`);
+      const buttons = await buttonStates(deck, copied, results!, eng.sequence, (line) => offLines.has(line));
+      const at = { deck, copied, states: mergeStates(id, undefined), baked: bakedById(id), vp: viewportOf(mac.w, mac.h), screen: mac.name, wire: false, buttons };
+      const md = lectureOf(at, () => performance.now()).markdown;
+      deck.slides.forEach((s, i) => {
+        const states = [{ fp: results![i]?.fp as Fp | undefined, line: s.line }, ...(buttons[s.id] ?? []).filter((b) => !b.own).map((b) => ({ fp: b.fp as Fp | null | undefined, line: b.line }))];
+        const bypass = (f?: Fp | null) => !!f && (f.shunt ?? 0) > 0.02 && !((f.stentFlow ?? 0) > 0);
+        if (states.some((x) => bypass(x.fp))) {
+          open++;
+          const block = md.slice(md.indexOf(`id \`${s.id}\``)).split(/\n## \d+\. /)[0]!;
+          const words = [s.title, s.vignette, s.notes, s.ask?.[1], sayOf(id, s.id), block, ...states.map((x) => x.line)];
+          for (const w of words) assert.doesNotMatch(String(w ?? ''), ALL_OR_NONE, `${id}/${s.id}: a state with an open bypass says all or none`);
+        }
+        // two states with a pressure each: a line that says the pressure rises (falls) has the higher (lower) one of the pair
+        const two = states.filter((x) => typeof x.fp?.ppg === 'number');
+        if (two.length === 2 && two[0]!.fp!.ppg !== two[1]!.fp!.ppg) {
+          for (const [a, b] of [[two[0]!, two[1]!], [two[1]!, two[0]!]] as const) {
+            const up = /\bpressure rises\b|\bPPG rises\b/i.test(a.line), down = /\bpressure falls\b|\bPPG falls\b|\bgradient\b[^.]{0,80}\bfalls\b/i.test(a.line);
+            if (up) { paired++; assert.ok(a.fp!.ppg! > b.fp!.ppg!, `${id}/${s.id}: "${a.line}" says the pressure rises, and it does not against its pair`); }
+            if (down) { paired++; assert.ok(a.fp!.ppg! < b.fp!.ppg!, `${id}/${s.id}: "${a.line}" says the pressure falls, and it does not against its pair`); }
+          }
+        }
+      });
+    }
+  } finally { eng.dispose(); }
+  assert.ok(open >= 1, `${open} slides with an open bypass looked at`);
+  assert.ok(paired >= 2, `${paired} direction words checked against their pair (the TIPS comparison says both)`);
+});

@@ -14,6 +14,7 @@ import { stentBand, gateKindsOf } from '../../../engine/stent-typed.js';
 import { factText, factValue } from '../../../clinical/facts.ts';
 import { tenth } from '../../../engine/hales/core/gap.js';
 import { printsLitres } from '../../tests/abdomen/shown.ts';
+import { liverResistanceAt } from '../../../engine/liver-res.ts';
 
 export const NO_ASC = 150;
 export const ASC_G2 = 1500;   // mL: grade 2, the moderate belly, starts here   // mL: below it there is no ascites to tap (ultrasound grade 1 starts here)
@@ -319,7 +320,7 @@ const SPLIT = { shunt: 0, liver: 100, rate: 'ok' };
 export const portalSplit = (sh) => { const v = Math.min(1, Math.max(0, +sh || 0)), s = Math.round(v * 100); SPLIT.shunt = s; SPLIT.liver = 100 - s; SPLIT.rate = RATE.shunt(v)[0]; return SPLIT; };
 
 // The table's columns: the raw pressures shade above normal, the rest by their tile's rating.
-// Headers match the pressure chart's axis (PV, WHVP, FHVP, IVC, RA). res: the resistance inside the liver, as the model has it (rih). (PPG ÷ portal flow would also count the collaterals,
+// Headers match the pressure chart's axis (PV, WHVP, FHVP, IVC, RA). res: liver resistance as the circuit reads it (liver-res.ts). (PPG ÷ portal flow would also count the collaterals,
 // whose resistance rises as propranolol lowers the pressure, and read as if the drug raised the liver's.)
 export const COLS = { pv: 'PV', whvp: 'WHVP', fhvp: 'FHVP', ivc: 'IVC', ra: 'RA', hvpg: 'HVPG', eus: 'EUS-PPG', ppg: 'PPG', sin: 'Sinusoids', varix: 'Esophageal varix', gv: 'Fundal varix', asc: 'Ascites', liver: 'Liver flow', shunt: 'Shunted flow', saag: 'SAAG', tp: 'Protein', plt: 'Platelets', lsm: 'LSM', ssm: 'SSM', spleen: 'Spleen', map: 'BP', sbp: 'Systolic', rpp: 'APP', iap: 'IAP', hr: 'HR', hb: 'Hb', hbTo: 'Equilibrated Hb', co: 'Cardiac output', bv: 'Volume', he: 'HE risk (model)', pvFlow: 'Flow (Q)', pvVel: 'PV velocity', res: 'Liver R', tipsFlow: 'TIPS flow', dipsFlow: 'DIPS flow', tipsDp: 'Across stent', dipsDp: 'Across stent', tipsVel: 'Stent peak', dipsVel: 'Stent peak', tipsLumen: 'Lumen', dipsLumen: 'Lumen', tipsLocalPct: 'Local', dipsLocalPct: 'Local' };
 // Each column's cut-offs (the same as the readouts' status colors), shown on its heading (hover, or a tap under the table) so the legend can stay short.
@@ -339,7 +340,9 @@ export const PRESS = new Set(['pv', 'whvp', 'fhvp', 'ivc', 'ra', 'hvpg', 'eus', 
 // them: a whole number put an HVPG of 9.6 in the table as a red '10' beside an amber 9.6 tile (full app review PC-7, 15 Nov 2026).
 export const GRADIENTS = new Set(['hvpg', 'eus', 'ppg']);
 export const pressDp = (k) => (GRADIENTS.has(k) ? 1 : 0);
-export const fpv = (k, f) => (k === 'ivc' ? f.ivc ?? f.ra : k === 'res' ? f.rih ?? null : f[k]);
+// (the resistance column reads the network the row kept, through the circuit's own selector, liver-res.ts: null when it cannot be read; a row with no network keeps the engine's rih)
+const resOf = (f) => (f.at?.P && f.at?.Q ? liverResistanceAt(f.at) : f.rih ?? null);
+export const fpv = (k, f) => (k === 'ivc' ? f.ivc ?? f.ra : k === 'res' ? resOf(f) : f[k]);
 // A cell's direction: against the normal range ('abs': ↑ above, ↑↑ well above or past the red cut-off, ↓ below, a dash within),
 // or against a reference patient's value ('rel': the treatments table's baseline, or the row a row names).
 // Both read the value as the table prints it, so two cells showing the same number always carry the same arrow.

@@ -1,40 +1,40 @@
 {
- "_note": "Known-red test files the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry: owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart). An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete its entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
- "tests/device-presence.test.ts": {
-  "owner": "Sinusoid inlet thread (dbe14eea6)",
-  "why": "src/scene/micro3d/sinusoid3d.ts has 7 raw `.visible =` writes against an allowance of 3 since the inlet push; red at the integration branch tip on 18 Dec, not touched by the HVPG bridge push.",
-  "since": "2026-12-18",
-  "expires": "2026-12-25"
- },
+ "_note": "Known-red TESTS the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry is a test file with owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart), and `tests`: the exact NAMES of the red tests, each optionally with `expect`, text its failure message must contain. A failure the entry does not name, or one whose text changed, fails the gate like any other (a new red inside a quarantined file is not hidden). `(file)` names a file that times out or crashes before any test reports. An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete it from the entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
  "tests/views-rest.test.ts": {
   "owner": "Lobule field thread (whoever changed the Lobule's ambient frame ask)",
   "why": "'lobule playing asks at 0 a second, not 30': red with the sources of e41874364 as well, before the Sinusoid camera change in this push; no scene or Lobule file is touched by the PSVD slide pushes.",
   "since": "2026-12-19",
-  "expires": "2026-12-26"
- },
- "tests/audit-card-layout.test.ts": {
-  "owner": "Whoever last changed the 2D presenter stylesheet or mergedCss (red at the integration tip, 19 Dec)",
-  "why": "Case 4 matches /\\.pz-step { font-size: max(12px, .68em) }/ in mergedCss('app-04-presenter.css') and gets an empty input; red at origin/claude/project-thread-ge1swr (b0a0215) before the live-panes push, which does not touch it.",
-  "since": "2026-12-19",
-  "expires": "2026-12-26"
- },
- "tests/pathology-spec.test.ts": {
-  "owner": "PSVD and NRH patient thread (the psvd sin 9 step and the NRH patient work, engine 4c4ea25 and d1c11cf)",
-  "why": "'every preset has a row' (no row for nrh in docs/pathology-spec.md) and the psvd and nrh figure checks are red at the integration tip 1802cae; the engine step push (one-size steps, no number moved) does not touch the spec, the figure or the presets.",
-  "since": "2026-12-19",
-  "expires": "2026-12-26"
+  "expires": "2026-12-26",
+  "tests": [
+   {
+    "name": "in every view an untouched figure rests: paused it asks for no frame, playing it asks only ambient ones",
+    "expect": "lobule playing asks at 0 a second, not 30"
+   }
+  ]
  },
  "tests/slides-rest-with-no-input.test.ts": {
   "owner": "Finish on the last slide thread (57cf681, or a push between 1802cae and it)",
   "why": "Runs past 9 minutes with no result at the integration tip 57cf681 on the old engine pin as well (it passed in 143 s at 1802cae); the engine step push does not touch slides or talk flow.",
   "since": "2026-12-19",
-  "expires": "2026-12-26"
+  "expires": "2026-12-26",
+  "tests": [
+   {
+    "name": "(file)",
+    "expect": "timed out"
+   }
+  ]
  },
  "tests/notes-no-repeats.test.ts": {
   "owner": "Notes wording thread (whoever edits the ncph slide 14 and hyperdynamic slide 1 notes)",
   "why": "Red at the integration tip on 20 Dec, in the 18 Dec full run too: ncph slide 14's key and background lines repeat each other (100% the same words) and hyperdynamic slide 1 repeats at 71%.",
   "since": "2026-12-20",
-  "expires": "2026-12-27"
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "no talk's notes say anything twice within a slide",
+    "expect": "2 repeats"
+   }
+  ]
  },
  "tests/notes-journal-letter.test.ts": {
   "owner": "Notes page-layout thread (whoever owns the journal letter layout)",
@@ -43,24 +43,95 @@
   "expires": "2026-12-27",
   "covers": [
    "tests/notes-journal-suite.ts"
+  ],
+  "tests": [
+   {
+    "name": "L6: no last-page stub: the last page holds half its page or more",
+    "expect": "last page holds"
+   }
   ]
  },
  "tests/frame-cost-walk.test.ts": {
   "owner": "Frame-cost owner (whoever next touches scene micro or the Lobule/Sinusoid camera)",
   "why": "Red at the integration tip on 20 Dec, alone on a 4-core CPU container and in the 18 Dec full run: 'scene micro' and 'scene camera' frames over their node ceilings in the Lobule/Sinusoid walk. Node on CPU is not a phone, so not yet judged a real regression.",
   "since": "2026-12-20",
-  "expires": "2026-12-27"
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "every frame of the walk (background made first) holds every part to its budget or its measured ceiling",
+    "expect": "over its ceiling"
+   }
+  ]
  },
  "tests/boot-entry.test.ts": {
   "owner": "whoever grew the baked geometry",
   "why": "baked geometry measures 2231 kB against a 2165 kB budget on a fresh local bake at the integration tip on 20 Dec; not touched by the accessibility headings push (no baked file or boot import changed)",
   "since": "2026-12-20",
-  "expires": "2026-12-27"
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "the baked geometry the first picture waits for stays within its wire-byte budget (organs, skins, organ art: the files go as they are, gzipped at build time)",
+    "expect": "kB on the wire"
+   }
+  ]
  },
  "tests/bigtime.test.ts": {
   "owner": "Whoever last changed the timeline bar or its Chart button (found by the first complete Gate run)",
   "why": "Red at the integration tip on 20 Dec, reproduced locally and on the Gate runner, not touched by the gate pushes: case 19 'the bar has a Chart button that toggles the chart on What to graph' fails (expected true, got false); the other 48 cases pass.",
   "since": "2026-12-20",
-  "expires": "2026-12-27"
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "the chart is one tap from the timeline bar: a Chart button beside Compare, and on a phone held upright the word \"Chart\" takes the second reading's place (option 1, 24 Nov)",
+    "expect": "Chart button"
+   }
+  ]
+ },
+ "tests/first-tap.test.ts": {
+  "owner": "Engine pin a109254b thread (the cava narrows with the belly)",
+  "why": "Red at the integration tip a15853a6 on 20 Dec with its own fresh bake (engine pin a109254b, the cava under the belly), not touched by the audit e216 push.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "each fluid the model makes is given to the room as the model makes it, to a tenth; the fluids it cannot make are the same on the map as in the question"
+   }
+  ]
+ },
+ "tests/curve-dot-names.test.ts": {
+  "owner": "Engine pin a109254b thread (the cava narrows with the belly)",
+  "why": "Red at the integration tip a15853a6 on 20 Dec with its own fresh bake (engine pin a109254b, the cava under the belly), not touched by the audit e216 push.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "the cards still on numbers and a key need them (the list only goes down)"
+   }
+  ]
+ },
+ "tests/printed-case-numbers.test.ts": {
+  "owner": "Engine pin a109254b thread (the cava narrows with the belly)",
+  "why": "Red at the integration tip a15853a6 on 20 Dec with its own fresh bake (engine pin a109254b, the cava under the belly), not touched by the audit e216 push.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "a title's number and a case's number from before its time-lapse are the model's own reading"
+   },
+   {
+    "name": "a time-lapse chart's day-0 ascites says the remainder the page prints (Albumin Fig 4 read 0.5 L under \"leaving 0.4 L\": owner, 18 Dec)"
+   }
+  ]
+ },
+ "tests/doppler-hv-waves.test.ts": {
+  "owner": "Engine pin a109254b thread (the cava narrows with the belly)",
+  "why": "Red at the integration tip a15853a6 on 20 Dec with its own fresh bake (engine pin a109254b, the cava under the belly), not touched by the audit e216 push.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "a hepatic vein slide replays its patient with its waves: the same pattern as the live record, the four waves named on the healthy one"
+   }
+  ]
  }
 }

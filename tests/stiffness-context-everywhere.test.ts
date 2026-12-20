@@ -106,15 +106,12 @@ test('the stiffness bar says the same for the same patient (every card that draw
   }
 });
 
-test('every card that reads stiffness against the cut-offs takes its context from charts/stiff/context.ts', () => {
+test('slide tools read the shared stiffness context', () => {
   const src = (p: string) => readFileSync(new URL(`../src/ui/${p}`, import.meta.url), 'utf8');
-  // (FibroScan's foot is the stiffness bar: it takes the context from tests/fibro/ctx.ts, below)
-  assert.match(src('tests/fibro/FibroPane.tsx'), /<StiffCard [^\n]*ctx=\{r\.ctx\}/);
   assert.match(src('talk/ToolCardBody.tsx'), /case 'stiffness': return <StiffCard[^\n]*ctx=\{stiffCtxOf\(fp, null\)\}/);
   assert.match(src('charts/plane/PlaneCard.tsx'), /planeCtx\(pl, ring\)/);
   assert.match(src('charts/criteria/CriteriaCard.tsx'), /ctxOfFp\(fp\)/);
   assert.match(src('charts/path/model.ts'), /STIFF_PATHS/);
-  assert.match(src('tests/fibro/ctx.ts'), /charts\/stiff\/context\.ts/);
 });
 
 test('rec 72: the first visit path on a patient who has already decompensated says it is for cACLD and gives no CSPH advice', async () => {

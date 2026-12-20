@@ -10,7 +10,10 @@ import { mapToScene } from '../src/scene/circuit/map.ts';
 import { CIRCUIT_ATTRIBUTES } from '../src/scene/circuit/geometry.ts';
 import { PEEL_SPAN, peelAt, peelRank, peelSlope } from '../src/scene/circuit/peel.ts';
 import { TURN_DIR, ZONE_ORGAN, ZONE_PX, ZONE_WEIGHT, ZONE_TRACK, LANE_SPOTS, along, buildCaptions, type CapCtx } from '../src/scene/circuit/captions.ts';
-import { RES_KEYS, RES_TEETH, quantScale, resAmp, resHeat, resInk, resText, resWidth, resWidthFit, zigzag } from '../src/scene/circuit/res-model.ts';
+import { LIVER_DEAD_BAND, RES_KEYS, RES_TEETH, liverRatio, quantScale, resAmp, resHeat, resInk, resRatio, resReading, resText, resWidth, resWidthFit, zigzag } from '../src/scene/circuit/res-model.ts';
+import { MIN_SEGMENT_Q, Q_TO_LMIN, liverResistance, liverResistanceAt } from '../src/engine/liver-res.ts';
+import { EDGES, NODES } from '../src/engine/hales/portal/topology.js';
+import { fpv } from '../src/ui/deck/kit/table-marks.js';
 import { resShape } from '../src/scene/circuit/resistors.ts';
 import { courseOf } from '../src/scene/circuit/paths.ts';
 import { CircuitTubes } from '../src/scene/circuit/tubes.ts';
@@ -575,4 +578,69 @@ test('the liver opens by the map\'s size on the screen: a Mac or an iPad beside 
   const open = buildCaptions(fakeCtx({ liverOpen: true }));
   // (the sinusoids are named once, "Sinusoids", on the right bed's station: Mohammad, 4 Dec)
   assert.ok(open.items.some((it) => it.id === 'SIN_R'), 'SIN_R'); assert.ok(!open.items.some((it) => it.id === 'SIN_L'), 'no second sinusoids name');
+});
+
+// ---- the resistors' ratios (audit M2): one selector for the table and the diagram, signed dP / Q ----
+const topo = EDGES as { id: string; from: string; to: string }[];
+const nodeAt = (id: string): number => (NODES as { id: string }[]).findIndex((n) => n.id === id);
+const LOBE_DROPS: Record<string, [number, number]> = { PRE_R: [1.0, 6], SIN_RR: [9.0, 9], POST_R_RHV: [1.2, 5.5], PRE_L: [0.9, 3.4], SIN_LL: [8.0, 6.1], POST_L_LHV: [1.1, 4.3] };
+/** A frame whose liver segments each drop `dp` mmHg at flow `q` mL/s (id -> [dp, q]); every other node and edge sits at 0. */
+function liverFrame(seg: Record<string, [number, number]> = LOBE_DROPS, sign = 1): { P: Float64Array; Q: Float64Array } {
+  const P = new Float64Array(NODES.length), Q = new Float64Array(topo.length);
+  for (const [id, [dp, q]] of Object.entries(seg)) {
+    const k = topo.findIndex((e) => e.id === id), e = topo[k]!;
+    // (each lobe is a chain: the head node is set by its first segment, the others stack down from it)
+    P[nodeAt(e.from)] = (P[nodeAt(e.to)] ?? 0) + dp; Q[k] = q;
+  }
+  for (const lobe of [['POST_R_RHV', 'SIN_RR', 'PRE_R'], ['POST_L_LHV', 'SIN_LL', 'PRE_L']]) {
+    let level = 0;
+    for (const id of lobe) { const e = topo.find((x) => x.id === id)!; P[nodeAt(e.to)] = level; level += seg[id]![0]; P[nodeAt(e.from)] = level; }
+  }
+  if (sign < 0) { P.forEach((v, i) => { P[i] = -v; }); Q.forEach((v, i) => { Q[i] = -v; }); }
+  return { P, Q };
+}
+
+test('the liver\'s resistance is dP / Q: the same when every drop and flow reverses together, and never negative for a passive path', () => {
+  const a = liverResistance(...(Object.values(liverFrame()) as [Float64Array, Float64Array]))!, f = liverFrame(LOBE_DROPS, -1);
+  assert.ok(Number.isFinite(a) && a > 0);
+  assert.equal(liverResistance(f.P, f.Q), a, 'orientation invariant');
+  assert.equal(liverResistanceAt({ P: f.P, Q: f.Q }), a);
+  // a lobe's term is added as it is: 8 mmHg at 6.1 mL/s is not 8 over a magnitude floor
+  const seriesR = (ids: string[]) => ids.reduce((s, id) => s + LOBE_DROPS[id]![0] / (LOBE_DROPS[id]![1] * Q_TO_LMIN), 0);
+  const want = 1 / (1 / seriesR(['PRE_R', 'SIN_RR', 'POST_R_RHV']) + 1 / seriesR(['PRE_L', 'SIN_LL', 'POST_L_LHV']));
+  assert.ok(Math.abs(a - want) < 1e-9, `${a} vs ${want}`);
+});
+
+test('a flow that reverses against its drop, or that is too small to divide by, is unavailable (null), never NaN and never a floored number', () => {
+  for (const id of Object.keys(LOBE_DROPS)) {
+    const [dp] = LOBE_DROPS[id]!;
+    for (const q of [3, 0.5, MIN_SEGMENT_Q * 2, MIN_SEGMENT_Q / 2, 1e-9, 0, -1e-9, -MIN_SEGMENT_Q * 2, -3]) {
+      const f = liverFrame({ ...LOBE_DROPS, [id]: [dp, q] }), r = liverResistance(f.P, f.Q);
+      assert.ok(r === null || (Number.isFinite(r) && r > 0), `${id} at Q ${q}: ${r}`);
+      assert.equal(r === null, q < MIN_SEGMENT_Q, `${id} at Q ${q}: readable only with a flow with the drop, above ${MIN_SEGMENT_Q}`);
+    }
+  }
+  const nan = liverFrame(); nan.Q[topo.findIndex((e) => e.id === 'SIN_RR')] = NaN;
+  assert.equal(liverResistance(nan.P, nan.Q), null, 'a NaN flow reads as unavailable');
+  const ratio = resRatio('liver', liverFrame({ ...LOBE_DROPS, SIN_RR: [9, 0] }), liverFrame(), {});
+  assert.equal(ratio, null, 'the circuit shows no ratio, it does not hold x1.0');
+  assert.equal(resReading(ratio), '—');
+  assert.equal(resRatio('liver', liverFrame(), liverFrame({ ...LOBE_DROPS, PRE_R: [1, 0] }), {}), null, 'nor when the healthy reference is unreadable');
+});
+
+test('the table\'s resistance and the circuit\'s liver ratio are one selector on one baseline; the healthy dead band is only how the ratio is shown', () => {
+  const healthy = liverFrame(), stiff = liverFrame({ ...LOBE_DROPS, SIN_RR: [18, 9], SIN_LL: [16, 6.1] });
+  const r0 = fpv('res', { at: healthy })!, r1 = fpv('res', { at: stiff })!;
+  assert.equal(r0, liverResistance(healthy.P, healthy.Q));
+  const shown = resRatio('liver', stiff, healthy, {})!;
+  assert.ok(Math.abs(shown * r0! - r1!) < 1e-9, 'the diagram\'s ratio times the baseline is the table\'s number');
+  assert.equal(liverRatio(stiff, healthy), shown, 'outside the band nothing is changed');
+  const near = liverFrame({ ...LOBE_DROPS, SIN_RR: [9.2, 9] });
+  assert.ok(Math.abs(liverRatio(near, healthy)! - 1) > 0.001 && Math.abs(liverRatio(near, healthy)! - 1) < LIVER_DEAD_BAND);
+  assert.equal(resRatio('liver', near, healthy, {}), 1, 'a liver within the band shows exactly x1.0');
+  assert.notEqual(fpv('res', { at: near }), r0, 'the table prints the number as it is: the band is the diagram\'s presentation');
+  const rev = liverFrame(LOBE_DROPS, -1);
+  assert.equal(fpv('res', { at: rev }), r0, 'a reversed frame reads the same in the table');
+  assert.equal(fpv('res', { at: liverFrame({ ...LOBE_DROPS, SIN_RR: [9, 0] }) }), null, 'and an unreadable one is null, not the engine\'s floored rih');
+  assert.equal(fpv('res', { at: null, rih: 21.5 }), 21.5, 'a row that kept no network keeps the engine\'s own');
 });

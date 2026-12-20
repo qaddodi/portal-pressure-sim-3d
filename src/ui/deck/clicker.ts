@@ -41,6 +41,12 @@ export interface ClickEv { key: string; /** the key's place on the board: on an 
 
 /** What a key does in a talk, or null when it is not the talk's. */
 export function clickerKey(e: ClickEv, c: ClickCtx): ClickAct | null {
+  // Holding a clicker button sends one command. A field or list keeps its own repeating keys.
+  const action = clickerAction(e, c);
+  return e.repeat && action ? { type: 'swallow' } : action;
+}
+
+function clickerAction(e: ClickEv, c: ClickCtx): ClickAct | null {
   if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return null;
   const k = e.key, lk = k.length === 1 ? letterOf({ key: k, code: e.code ?? '' }) : k;
   if (c.jumpOpen) {
@@ -57,15 +63,15 @@ export function clickerKey(e: ClickEv, c: ClickCtx): ClickAct | null {
   if (k === 'Enter' && c.digits) { const n = Number(c.digits); return n >= 1 ? { type: 'go', stop: n - 1 } : { type: 'swallow', clear: true }; }
   // (a control that moves with the arrows, a tab strip, a list or a slider the keyboard is on, keeps Left, Right, Home, End and the Page keys: they never turn a slide under it, I-02)
   if (c.controlOwnsArrows && /^(Arrow(Left|Right)|Home|End|Page(Up|Down))$/.test(k)) return null;
-  if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') return e.repeat ? { type: 'swallow' } : { type: 'move', to: 'next' };
-  if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') return e.repeat ? { type: 'swallow' } : { type: 'move', to: 'back' };
+  if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') return { type: 'move', to: 'next' };
+  if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') return { type: 'move', to: 'back' };
   if (k === 'Home') return { type: 'move', to: 'first' };
   if (k === 'End') return { type: 'move', to: 'last' };
-  if ((k === 'ArrowUp' || k === 'ArrowDown') && c.wallet && !c.controlOwnsArrows) return e.repeat ? { type: 'swallow' } : { type: 'swap' };
+  if ((k === 'ArrowUp' || k === 'ArrowDown') && c.wallet && !c.controlOwnsArrows) return { type: 'swap' };
   if (lk === 'b' || k === '.' || lk === 'w') return { type: 'black' };
   if (lk === 'f') return { type: 'full' };
   if (lk === 'g') return { type: 'jump' };
-  if (lk === 'l') return e.repeat ? { type: 'swallow' } : { type: 'laser' };
+  if (lk === 'l') return { type: 'laser' };
   if (lk === 'p') return { type: 'presenter' };
   if (lk === 'n' || lk === 's' || k === 'F5') return { type: 'swallow' };   // (the app's own N and S stay off while presenting; a clicker's "start show" never reloads the page)
   return null;

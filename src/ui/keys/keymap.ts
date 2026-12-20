@@ -13,6 +13,8 @@ export interface KeyEv {
 export type Target = 'page' | 'text' | 'range' | 'switch' | 'button' | 'figure';
 export interface KeyCtx {
   target: Target;
+  /** A popup owns this key even when it was opened by a pointer. */
+  keptByLayer?: boolean;
   /** the search is open */
   searchOpen: boolean;
   /** a sheet or menu is open (Settings, Help, the main menu): letters are not the page's then */
@@ -49,9 +51,10 @@ const ARROWS_SPACE_ENTER = /^(Arrow(Left|Right|Up|Down)| |Enter)$/;
 /** What a key press does. `null` means it is not the page's (the browser or the focused control keeps it). */
 export function decideKey(e: KeyEv, c: KeyCtx): KeyAction | null {
   if (e.isComposing || e.keyCode === 229) return null;            // an input method is composing: its Enter and Esc are its own
+  if (c.keptByLayer && !c.searchOpen) return null;
   const mod = !!(e.ctrlKey || e.metaKey);
   const lower = (e.key || '').toLowerCase();
-  if (mod && lower === 'k') return { type: 'search-toggle' };
+  if (mod && lower === 'k') return e.repeat ? { type: 'ignore', prevent: true } : { type: 'search-toggle' };
   if (c.target === 'text') return null;                           // a field keeps its keys (Esc is handled by the field itself)
   // A slider or a switch left with focus keeps the keys it uses; the rest (Cmd Z, Space, the letters) are the page's.
   if (c.target === 'range' && ARROWS.test(e.key)) return null;

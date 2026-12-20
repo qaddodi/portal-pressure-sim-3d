@@ -160,7 +160,7 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
     const key = `${w}|${look}|${device}|${type.sm}|${fit}`;
     p.show(frame, glide && !first.current && key === lastKey.current);
     if (memo && frame.shapes.length) rememberBox(memo, w, frame.h * backScale(k, bc.w, frame.w));
-    const t = frameTable(frame), tk = tableKey(t);
+    const t = frameTable(frame.tableOf ?? frame), tk = tableKey(t);
     setTable((o) => (o && tableKey(o) === tk && o.caption === t.caption ? o : t));
     first.current = false;
     lastKey.current = key;

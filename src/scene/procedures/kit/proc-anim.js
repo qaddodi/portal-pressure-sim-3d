@@ -15,7 +15,7 @@ import { easeMove, createReversible, reduced } from './shims.js';
 import { NODES } from '../../../engine/hales/portal/topology.js';
 import { hvpgSev, ppgSev, EUS_SITE_NOTE } from '../../../engine/hales/portal/pressure-cuts.js';
 // (whether the HVPG can be taken: the engine's metrics hvpgValid and hvpgReason, read by engine/hv-flag.ts; review 3 Dec, CH-01)
-import { hvpgNotMeasurable, hvpgReason, HVPG_REASON_WORDS } from '../../../engine/hv-flag.ts';
+import { hvpgNotMeasurable, hvpgReason, HVPG_REASON_WORDS, eusNotMeasurable, eusWhy } from '../../../engine/hv-flag.ts';
 // (whether a TIPS has a route: a different question, the right hepatic vein's own patency, which the TIPS is made from; the engine's rule, pressure-cuts.js hvMeasure)
 import { hvMeasure } from '../../../engine/hales/portal/pressure-cuts.js';
 /** @import { ProcFrame, ProcStops, ProcCatheter, ProcStage, PlayOpts } from './proc-anim-types.js' */
@@ -238,7 +238,7 @@ export const MEASURES = {
     capture(i, rd, f) {
       const P = f?.P;
       if (i === 1) rd.pv = P ? r1(P[NODE_I.LPV]) : NaN;
-      if (i === 2) { rd.hv = P ? r1(P[NODE_I.LHV]) : NaN; rd.ppg = tenthGap(rd.pv, rd.hv, NaN); }   // (the two readings as printed: unification audit, finding 5)
+      if (i === 2) { rd.hv = P && !eusNotMeasurable(f?.metrics) ? r1(P[NODE_I.LHV]) : NaN; rd.ppg = tenthGap(rd.pv, rd.hv, NaN); }   // (as printed; shut LHV: none, audit H3)
     },
     // Its callouts are the HVPG catheter's (his ask, 6 Nov 2026: "the callouts should be similar to the HVPG callouts; PV... then HV...
     // then they come over each other and the difference is EUS-PPG"): the needle's reading on the portal vein as it reads, then the
@@ -247,7 +247,7 @@ export const MEASURES = {
     marks: () => NO_MARKS,
     labels(t, rd, f, out) {
       out.length = 0;
-      const T = EUS_T, P = f?.P, live = (i) => (P ? r1(P[i]) : NaN);
+      const T = EUS_T, P = f?.P, live = (i) => (P ? r1(P[i]) : NaN), shut = eusNotMeasurable(f?.metrics);
       // (The result stands while the scope comes out, and goes as the scope does: at the end, before the view goes home.)
       if (t >= T.end - EUS_SUM_OFF || t < T.pvRead0) return out;
       if (t >= EUS_MARK_T[3] && Number.isFinite(rd.ppg)) {
@@ -258,10 +258,10 @@ export const MEASURES = {
       }
       // (While the needle reads, the manometer's number as it settles; once read, the reading taken.)
       EUS_PV.text = mmHg(t >= EUS_MARK_T[1] && Number.isFinite(rd.pv) ? rd.pv : live(NODE_I.LPV)); out.push(EUS_PV);
-      if (t >= T.hvRead0) { EUS_HV.text = mmHg(t >= EUS_MARK_T[2] && Number.isFinite(rd.hv) ? rd.hv : live(NODE_I.LHV)); out.push(EUS_HV); }
+      if (t >= T.hvRead0 && !shut) { EUS_HV.text = mmHg(t >= EUS_MARK_T[2] && Number.isFinite(rd.hv) ? rd.hv : live(NODE_I.LHV)); out.push(EUS_HV); }
       return out;
     },
-    can: () => '', apply: (p) => p, had: () => false, undo: (p) => p, before: {},
+    can: (p, m) => eusWhy(m), apply: (p) => p, had: () => false, undo: (p) => p, before: {},
   },
   // The gradient across the new stent (TIPS step 5; AASLD 2024 p. 1197: no beta-blocker is needed once the portosystemic gradient is under 12 mmHg).
   // Not EUS: the same transjugular catheter that placed the stent goes on through it into the portal vein and reads the pressure, is drawn back to

@@ -47,3 +47,21 @@ export function judge(f: Frame, look: LookId, opts: { onCard?: boolean; slack?: 
   assert.equal(slabs.length, 0, `${look}: a filled rectangle with square corners (${slabs.join('; ')}): round it with the plot's clip (plotR) or give it a radius`);
   return { words, mesh: m };
 }
+
+/** The engine's own metrics, node pressures and fingerprint for a patient with the left, right, all or no hepatic vein shut at its ostium (the EUS-PPG's cases, audit H3). `reopen` shuts the left vein
+ *  and opens it again (a thrombus set to 0 and the same vein back). Each call builds an engine, about 300 ms. */
+export async function eusCase(which: 'normal' | 'left' | 'right' | 'all' | 'budd-chiari' | 'reopened'): Promise<{ m: any; P: ArrayLike<number>; fp: any }> {
+  const { PRESETS, defaultParams } = await import('../src/engine/hales/portal/scenario.js');
+  const { Engine } = await import('../src/engine/hales/portal/engine.js');
+  const { computeMetrics } = await import('../src/engine/hales/portal/metrics.js');
+  const { fingerprintOf } = await import('../src/engine/hales/portal/fingerprint.js');
+  let p: any = defaultParams();
+  const shut = (...v: string[]) => { for (const k of v) p.thrombus[`${k}_IVC`] = 1; };
+  if (which === 'left') shut('LHV');
+  else if (which === 'right') shut('RHV');
+  else if (which === 'all') shut('RHV', 'MHV', 'LHV');
+  else if (which === 'reopened') { shut('LHV'); p.thrombus.LHV_IVC = 0; }
+  else if (which === 'budd-chiari') p = (PRESETS as any[]).find((x) => x.id === 'budd-chiari').apply(p);
+  const e = new Engine({ params: p }), m = computeMetrics(e), P = e.Pf || e.P;
+  return { m, P, fp: fingerprintOf(m, { P }) };
+}

@@ -67,7 +67,8 @@ export const focusables = (box: HTMLElement): HTMLElement[] => [...box.querySele
 
 /** A control Tab can reach: not in a hidden or inert part of the dialog, and drawn (a palette's close button is display: none where the palette floats). */
 function shown(el: HTMLElement): boolean {
-  if (el.closest('[hidden], [inert]')) return false;
+  // Native buttons still match the selector when a list takes them out of the Tab order.
+  if (el.tabIndex < 0 || el.closest('[hidden], [inert]')) return false;
   return typeof el.checkVisibility === 'function' ? el.checkVisibility() : true;
 }
 

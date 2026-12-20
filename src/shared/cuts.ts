@@ -49,3 +49,4 @@ export { NOT_MEASURABLE, NOT_MEASURABLE_WHY, HV_VALID_KEY, hvpgNotMeasurable, hv
 export { notMeasurableWhy, validityReading, readingNotMeasurable, HV_READINGS } from '../engine/hv-flag.ts';
 export { stentedBy, hvpgBesideStent, PSG, psgAtTarget } from '../engine/hv-flag.ts';
 export { hvpgGone, hvpgGoneWord, readingGone, readingGoneWord, goneKeys } from '../engine/hv-flag.ts';
+export { EUS_VALID_KEY, eusValid, eusValue, eusNotMeasurable, eusReason, eusWhy, eusValidityReading } from '../engine/hv-flag.ts';

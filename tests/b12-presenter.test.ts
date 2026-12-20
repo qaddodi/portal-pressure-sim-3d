@@ -97,6 +97,20 @@ test('the clicker: a number then Enter jumps (three digits at most), arrows and 
   assert.equal(key('b', {}, { ctrlKey: true }), null, 'Ctrl or Cmd with a key stays the browser\'s');
 });
 
+test('a held presenter key runs only once, and the list and controls keep their repeating keys', () => {
+  const base: ClickCtx = { digits: '', jumpOpen: false, wallet: true, controlOwnsEnter: false, controlOwnsArrows: false, inField: false, stops: 20 };
+  const held = (key: string, ctx: Partial<ClickCtx> = {}) => clickerKey({ key, repeat: true }, { ...base, ...ctx });
+  for (const key of ['b', 'B', '.', 'w', 'g', 'l', 'f', 'p', 'Escape', '0', '3', 'Enter', ' ', 'Home', 'End', 'ArrowRight', 'ArrowUp', 'PageDown']) {
+    assert.deepEqual(held(key), { type: 'swallow' }, key);
+  }
+  for (const key of ['g', 'Escape']) assert.deepEqual(held(key, { jumpOpen: true }), { type: 'swallow' });
+  assert.deepEqual(held('Enter', { digits: '12' }), { type: 'swallow' });
+  assert.equal(held('ArrowDown', { jumpOpen: true }), null);
+  assert.equal(held('ArrowRight', { controlOwnsArrows: true }), null);
+  assert.equal(held('Enter', { controlOwnsEnter: true }), null);
+  assert.equal(held('b', { inField: true }), null);
+});
+
 test('the handout fills a slide\'s line with the model\'s numbers, prints a dash for one not known, carries the outline, objectives, notes, questions and the quick check', () => {
   assert.equal(lineText('The HVPG is {hvpg} and the {>=10 mmHg} cut-off, [portal vein](pv).', { hvpg: 11.64 }), 'The HVPG is 11.6 mmHg and the ≥10\u00a0mmHg cut-off, portal vein.');
   assert.equal(lineText('PV {pv:0}', {}), 'PV —');

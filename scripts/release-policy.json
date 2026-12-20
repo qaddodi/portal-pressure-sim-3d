@@ -1,0 +1,4 @@
+{
+ "_note": "The owner's release policy (scripts/release-gate.mjs). requireManifest: true refuses a main build whose commit carries no release-manifest.json (the pre-push gate's record, scripts/gate-manifest.mjs); false ships it and build-info.txt says the tests are not verified.",
+ "requireManifest": false
+}

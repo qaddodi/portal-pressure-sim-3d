@@ -4,7 +4,8 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { checkRoot } from './release-gate.mjs';
+import { checkRelease, manifestVerdict, policyOf, readManifest } from './release-gate.mjs';
+import { contentTree } from './gate-manifest.mjs';
 import { bundleEnv } from './dist-addresses.mjs';
 import { githubStatusOf, recordProblem, sameCode } from './gate-record.mjs';
 import { bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
@@ -71,8 +72,16 @@ if (lint.status !== 0) console.warn(`warning: lint failed\n${lint.stderr ?? ''}`
 const checks = [typeErrors ? `types: ${typeErrors} error${typeErrors === 1 ? '' : 's'}` : '', lint.status !== 0 ? 'lint failed' : '', ...failed.map((f) => `${f} failed`)].filter(Boolean).join(', ');
 if (onMain && checks) { console.error(`main does not ship with a failed check: ${checks}`); process.exit(1); }
 
-// The release gate (19 Dec): main ships only what went through the integration branch, whose every push passes the pre-push gate (scripts/release-gate.mjs).
-if (onMain) { const why = checkRoot(root); if (why) { console.error(`main does not ship: ${why}`); process.exit(1); } }
+// The release gate (19 Dec): main ships only what went through the integration branch, whose every push passes the pre-push gate (scripts/release-gate.mjs), and a manifest the commit carries must match its files (20 Dec audit M6).
+// What the build says of the tests comes from that manifest (scripts/gate-manifest.mjs), never from a bare "ok": with none, build-info.txt says "not verified".
+const chartKey = await import('../src/ui/charts/baked/key.ts').then((m) => String(m.engineKey()), () => '');
+const enginePin = (() => { try { return JSON.parse(readFileSync(`${root}src/engine/PINNED.json`, 'utf8')).engine?.commit ?? ''; } catch { return ''; } })();
+let testsVerdict = manifestVerdict(readManifest(root), { tree: contentTree(root), enginePin, chartKey }, policyOf(root));
+if (onMain) {
+  const gate = checkRelease(root, { chartKey }); testsVerdict = gate.tests;
+  if (gate.problem) { console.error(`main does not ship: ${gate.problem}`); process.exit(1); }
+  if (testsVerdict.status === 'absent') console.warn(`warning: ${testsVerdict.label}`);
+}
 // And the server gate (Gate workflow, 20 Dec audit H1): HEAD's code must carry a complete green `gate/quality` status, written by a run no push option can skip. No token or no answer is a refusal.
 if (onMain) {
   const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }).trim();
@@ -101,7 +110,9 @@ const cp2 = spawnSync(process.execPath, [fileURLToPath(new URL('./check-patients
 if (cp2.status !== 0) process.exit(cp2.status ?? 1);
 // (the decks whose chart numbers a branch build's budget left for the next build: scripts/bake-budget.mjs; preview-live.mjs starts that build)
 const leftFile = `${root}public/baked/LEFT`, chartsLeft = existsSync(leftFile) ? readFileSync(leftFile, 'utf8').split('\n').filter(Boolean).length : 0;
-writeFileSync(`${root}dist/build-info.txt`, `version ${release}\nbranch ${branch}\ncommit ${commit}\nbuilt ${new Date().toISOString()}\nchecks ${[checks, ...(failed.includes('css prune') ? ['css prune failed'] : [])].filter(Boolean).join(', ') || 'ok'}\ncharts_left ${chartsLeft}\n`);
+// (what was checked, by name: "checks ok" said nothing of the tests and little of the rest)
+const checksLine = [typeErrors ? `typecheck ${typeErrors} error${typeErrors === 1 ? '' : 's'}` : 'typecheck ok', lint.status !== 0 ? 'lint failed' : 'lint ok', failed.length ? `${failed.join(', ')} failed` : 'bakes ok'].join(', ');
+writeFileSync(`${root}dist/build-info.txt`, `version ${release}\nbranch ${branch}\ncommit ${commit}\nbuilt ${new Date().toISOString()}\nchecks ${checksLine}\ntests ${testsVerdict.label}\ncharts_left ${chartsLeft}\n`);
 const pw = spawnSync(process.execPath, [fileURLToPath(new URL('./pwa.mjs', import.meta.url)), `${root}dist`, `${commit}`], { cwd: root, stdio: 'inherit' });
 if (pw.status !== 0) process.exit(pw.status ?? 1);
 // What a first visit downloads before the app is usable (scripts/boot-bytes.mjs, the budget in scripts/boot-budget.json): printed, written to build-info.txt, and a build over the budget fails on main and says so on a branch.

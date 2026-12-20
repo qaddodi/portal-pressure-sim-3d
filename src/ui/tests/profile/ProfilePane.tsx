@@ -15,12 +15,14 @@ import { NOTE, LEGEND } from './kit/consts.js';
 import { bracketSummary, itemsOf, newLock, profileFrame, type ProfileInput } from './model.ts';
 import type { PaneProps } from '../TestsLayer.tsx';
 import { metricsOf } from '../frame.ts';
-import { hiddenNow, useHidden, HV_BLOCKED, HV_STENTED } from '../hidden.ts';
+import { hiddenNow, useHidden, HV_BLOCKED, HV_STENTED, EUS_BLOCKED } from '../hidden.ts';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 import { spansNow } from './spans.ts';
 import { fpFromFrame, profileInputs } from '../../charts/profile/data.ts';
 import { fitType, type Fp, type ProfilePlan } from '../../charts/profile/model.ts';
-import { ProfileMotion } from '../../charts/profile/glide.ts';
+import { ProfileMotion, restView } from '../../charts/profile/glide.ts';
+import { eusNote } from './eus-line.ts';
+import { geoKey, valueSig } from './target.ts';
 import { planInside, planBelow, belowFrame } from '../../charts/profile/inside.ts';
 import { profileFrame as chartFrame } from '../../charts/profile/frame.ts';
 
@@ -38,7 +40,7 @@ const keyOf = (i: ProfileInput): string => {
   let s = '';
   for (let k = 0; k < i.P.length; k++) s += `${Math.round(i.P[k]! * 10)},`;
   const m = i.metrics ?? {};
-  const hid = ['trueHVPG', 'pv', HV_BLOCKED, HV_STENTED].map((k) => (i.hidden?.has(k) ? 1 : 0)).join('');
+  const hid = ['trueHVPG', 'pv', HV_BLOCKED, HV_STENTED, EUS_BLOCKED].map((k) => (i.hidden?.has(k) ? 1 : 0)).join('');
   return `${s}|${m.whvp?.toFixed?.(1)}|${m.fhvp?.toFixed?.(1)}|${m.pv?.toFixed?.(1)}|${m.ivc?.toFixed?.(1)}|${i.healthy ? 1 : 0}|${hid}|${i.snap ? i.snap[0] : ''}`;
 };
 
@@ -62,7 +64,9 @@ export function ProfilePane({ plot }: PaneProps) {
   const lock = useRef(newLock());
   const motion = useRef<ProfileMotion | null>(null);
   if (!motion.current) motion.current = new ProfileMotion();
-  const plan = useRef<{ p: ProfilePlan; below: boolean } | null>(null), planKey = useRef('');
+  const plan = useRef<{ p: ProfilePlan; below: boolean } | null>(null), planKey = useRef(''), sigKey = useRef(''), told = useRef('');
+  const line = useRef<HTMLSpanElement>(null);
+  const [rev, setRev] = useState(0);
   const loop = useRef<{ off(): void; hold: { release(): void } } | null>(null);
   const last = useRef('');
   const snap = useCompare((s) => s.snap);
@@ -70,10 +74,16 @@ export function ProfilePane({ plot }: PaneProps) {
   useEngine((s) => s.presetId);
   useHidden();
 
-  const frameNow = (c: ChartCtx, now: number): Frame | null => {
-    const pl = plan.current, v = motion.current!.view(now);
-    return pl && v ? (pl.below ? belowFrame(pl.p, v, c) : chartFrame(pl.p, { ...v, blk: v.blk.map(() => 0), pills: null, pillA: 0 }, c)) : null;
+  const frameAt = (c: ChartCtx, v: NonNullable<ReturnType<ProfileMotion['view']>>): Frame => {
+    const pl = plan.current!;
+    return pl.below ? belowFrame(pl.p, v, c) : chartFrame(pl.p, { ...v, blk: v.blk.map(() => 0), pills: null, pillA: 0 }, c);
   };
+  const frameNow = (c: ChartCtx, now: number): Frame | null => {
+    const v = motion.current!.view(now);
+    return plan.current && v ? frameAt(c, v) : null;
+  };
+  /** The chart at rest on its target: what the hidden table is read from, so a screen reader hears the numbers the chart is aimed at, never a frame mid-glide. */
+  const frameRest = (c: ChartCtx): Frame | null => (plan.current ? frameAt(c, restView(plan.current.p)) : null);
   const stop = () => { loop.current?.off(); loop.current?.hold.release(); loop.current = null; };
   const kick = () => {
     if (loop.current) return;
@@ -90,17 +100,28 @@ export function ProfilePane({ plot }: PaneProps) {
   const aim = (c: ChartCtx): { frame: Frame; still: boolean } => {
     const hidden = hiddenNow(), inp = inputsNow(hidden), old = inputOf(hidden);
     if (old) last.current = keyOf(old);
-    if (!inp) { plan.current = null; planKey.current = ''; return { frame: { w: c.w, h, shapes: [], label: 'Pressure profile' }, still: true }; }
+    if (!inp) { plan.current = null; planKey.current = ''; sigKey.current = ''; return { frame: { w: c.w, h, shapes: [], label: 'Pressure profile' }, still: true }; }
     const spans = spansNow(hidden), f0 = Math.max(12, c.type.sm), m = motion.current!, now = clock.now();
     m.reduce = !!c.still;
     let below = true, f = f0;
-    const key = [c.w, h, spans.map(([k, n]) => k + n).join(), inp.goal.v.join(), inp.goal.hvpg, inp.goal.ppg, inp.goal.top, inp.hl?.v.join() ?? '', inp.bf?.v.join() ?? ''].join('|');
+    const key = geoKey(c.w, h, spans, inp.goal, inp.hl?.v.join() ?? '', inp.bf?.v.join() ?? ''), sig = valueSig(inp.goal, spans, !!inp.hl, !!inp.bf);
+    if (key === planKey.current && sig !== sigKey.current && plan.current) {
+      // (the layout stands but a number or a state the target is made of moved, an LPV or LHV alone for one: the same plan, aimed at the new goal, so the bracket and the table follow, audit M4)
+      sigKey.current = sig;
+      plan.current = { ...plan.current, p: { ...plan.current.p, goal: inp.goal } };
+      m.aim(inp.goal, plan.current.p, now);
+      m.tick(now);
+      kick();
+    }
     if (key !== planKey.current) {
       let p = planBelow(c.w, h, f0, inp.goal, inp.hl, inp.bf, spans, SNAP_NAME);
       // (no room for the strips under the plot: the chart alone; no room for that either: the compact chart)
       if (!p) { below = false; f = fitType(c.w, h, f0); p = planInside(c.w, h, f, inp.goal, inp.hl, inp.bf, spans, SNAP_NAME); }
-      if (!p || !old) { plan.current = null; planKey.current = ''; stop(); return { frame: old ? profileFrame(old, { w: c.w, h, pal: c.pal }, lock.current).frame : { w: c.w, h, shapes: [], label: '' }, still: false }; }
-      planKey.current = key;
+      if (!p || !old) {
+        plan.current = null; planKey.current = ''; sigKey.current = ''; stop();
+        return { frame: old ? profileFrame(old, { w: c.w, h, pal: c.pal }, lock.current).frame : { w: c.w, h, shapes: [], label: '' }, still: false };
+      }
+      planKey.current = key; sigKey.current = sig;
       plan.current = { p, below };
       m.aim(inp.goal, p, now);
       m.tick(now);
@@ -109,7 +130,12 @@ export function ProfilePane({ plot }: PaneProps) {
     return { frame: frameNow(c, now)!, still: true };
   };
 
-  // a new model frame aims the chart when what it prints changed; the label for a screen reader is rewritten once a second
+  /** The EUS-PPG's line under the note and its words for a screen reader, for the model as it stands: both operands beside the gradient, or why there is none (audit M3, H3). */
+  const noteNow = () => {
+    const f = latest.frame, hid = hiddenNow();
+    return eusNote(f ? (fpFromFrame(f) as Record<string, unknown>) : null, !!f && !hid?.has('pv') && !hid?.has('eus'));
+  };
+  // a new model frame aims the chart when what it prints changed (the layout kept apart from the numbers it is aimed at); the label for a screen reader is rewritten once a second
   useEffect(() => {
     let spoke = 0;
     const off = onFrame(() => {
@@ -120,8 +146,19 @@ export function ProfilePane({ plot }: PaneProps) {
         if (c) { const r = aim(c); if (!r.still || !loop.current) painter.current?.show(r.frame, !r.still); }
         clock.invalidate('profile', DOM);
       }
+      // (a target that moved, or the first one: the hidden table is read again from it, and the EUS line's numbers are written in their places)
+      if (told.current !== sigKey.current) {
+        told.current = sigKey.current;
+        const t = noteNow().line;
+        if (line.current && line.current.textContent !== t) line.current.textContent = t;
+        setRev((n) => n + 1);
+      }
       const now = clock.now();
-      if (now - spoke > 1000) { spoke = now; const items = profileLabel(itemsOf(inp), !!inp.hidden?.has('pv')) + (!inp.hidden?.has('pv') ? bracketSummary(inp) : ''); setLabel((o) => (o === items ? o : items)); }
+      if (now - spoke > 1000) {
+        spoke = now;
+        const say = noteNow().say, items = profileLabel(itemsOf(inp), !!inp.hidden?.has('pv')) + (!inp.hidden?.has('pv') ? bracketSummary(inp) : '') + (say ? ` ${say}` : '');
+        setLabel((o) => (o === items ? o : items));
+      }
     });
     return () => { off(); stop(); };
   }, [h]);
@@ -130,16 +167,16 @@ export function ProfilePane({ plot }: PaneProps) {
   return (
     <div className={host.view} data-pane="profile">
       <div className="chart-box" style={host.box(h0)}>
-        <Cv at={cv.ref}><Chart tag="profile" glide={false} painter={painter} deps={[h, snap]} label={aria}
+        <Cv at={cv.ref}><Chart tag="profile" glide={false} painter={painter} deps={[h, snap, rev]} label={aria}
           build={(c) => {
             ctx.current = c;
             planKey.current = '';
-            const r = aim(c);
-            return { ...r.frame, label: aria };
+            const r = aim(c), rest = frameRest(c);
+            return { ...r.frame, label: aria, ...(rest ? { tableOf: { ...rest, label: aria } } : null) };
           }} /></Cv>
       </div>
       <div className="chart-side">
-        <div className="sub">{NOTE_LINE}</div>
+        <div className="sub">{NOTE_LINE} <span ref={line} className="num" /></div>
       </div>
     </div>
   );

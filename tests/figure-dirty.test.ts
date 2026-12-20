@@ -58,6 +58,31 @@ test('an ask for the figure made during the frame, before its render phase (the 
   h.release();
 });
 
+test('an earlier DOM request never postpones a camera change to the next frame', () => {
+  const { f, c, draws } = rig();
+  c.on('tween', () => c.invalidate('chart', DOM));
+  c.on('camera', () => c.invalidate('scene'));
+  c.invalidate('menu', DOM);
+  f.tick();
+  assert.equal(draws(), 1);
+});
+
+test('a figure request after rendering counts only on the next frame', () => {
+  for (const ask of ['invalidate', 'hold']) {
+    const { f, c, draws } = rig();
+    const off = c.on('tags', () => {
+      if (ask === 'hold') c.hold('scene');
+      else c.invalidate('scene');
+    });
+    c.invalidate('menu', DOM);
+    f.tick(); off();
+    assert.equal(c.stats().figureDraws, 0, ask);
+    f.tick();
+    assert.equal(c.stats().figureDraws, draws());
+    assert.equal(draws(), 1, ask);
+  }
+});
+
 test('a DOM ask made inside a frame does not make that frame a figure frame', () => {
   const { f, c, draws } = rig();
   c.on('tween', () => { c.invalidate('menu', DOM); }, 0);
@@ -208,6 +233,25 @@ test('under a sheet, an ask for the figure made inside a frame (the scene\'s own
     for (let i = 0; i < 10; i++) f.tick();
     assert.equal(draws() - d0, 10, `${ask}: uncovered, every frame draws`);
     moving = false; st.held?.release();
+  }
+});
+
+test('a sheet paces new figure requests on DOM frames, including the first promoted draw', () => {
+  for (const ask of ['hold', 'invalidate']) {
+    const { f, c, draws } = rig();
+    c.setFigureBehind('chart', 200);
+    const chart = c.hold('chart', DOM);
+    const off = c.on('camera', () => {
+      if (ask === 'hold') c.hold('scene').release();
+      else c.invalidate('scene');
+    });
+    f.tick();
+    assert.equal(draws(), 1, ask);
+    f.tick(); off(); chart.release();
+    assert.equal(draws(), 1, ask);
+    f.tick(184);
+    assert.equal(draws(), 2, ask);
+    assert.equal(c.awake, false);
   }
 });
 

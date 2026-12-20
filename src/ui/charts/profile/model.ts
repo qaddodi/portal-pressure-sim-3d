@@ -3,10 +3,10 @@
 // the retired copy script into layout.generated.js; this file types it and adds the drawing's own numbers (the smooth line, the cuts the readings
 // make in it, the gridlines, the brace, the hatching), each lifted from the tool's model builder (buildModel / paintNow).
 import { measure } from '../measure.ts';
-import { NOT_MEASURABLE, hvpgNotMeasurable } from '../../../engine/hv-flag.ts';
+import { NOT_MEASURABLE, hvpgNotMeasurable, eusNotMeasurable } from '../../../engine/hv-flag.ts';
 import { gapText, stationText } from '../readings.ts';
 import * as L from './layout.generated.js';
-import { hvpgSentence } from './wedge.ts';
+import { hvpgSentence, eusSentence } from './wedge.ts';
 
 export const {
   STATIONS, SPANS, NO_SPANS, BRACE_NAME, FULL_NAMES, SHORT_NAMES, ZONES, BLOCK_FALL, NUM_PAD, BR_PAD, BR_GAP, PILL_GAP,
@@ -33,10 +33,16 @@ export type Rate = 'ok' | 'mid' | 'hi' | 'none';
 export type Span = readonly [string, string, string, string];
 /** A fingerprint as the engine reports it (src/engine/hales/portal/fingerprint.js): the tiles' numbers and `at.P`, the node pressures. */
 export type Fp = Record<string, unknown> & { at?: { P: ArrayLike<number> } | null };
-/** A profile: the eight stations' pressures in order, and the three gradients as the tiles give them. */
+/** A profile: the eight stations' pressures in order, and the three gradients as the tiles give them (`eus` is NaN where the engine cannot take it: never a 0). */
 export interface Prof { v: number[]; hvpg: number; eus: number; ppg: number }
 /** The profile the chart is aimed at, with the axis's top. */
-export interface Goal extends Prof { top: number; /** the measured wedged and free hepatic venous pressures (the Intra- and HV stations' readings), for the HVPG's sentence */ whvp?: number; fhvp?: number }
+export interface Goal extends Prof {
+  top: number;
+  /** the measured wedged and free hepatic venous pressures (the Intra- and HV stations' readings), for the HVPG's sentence */
+  whvp?: number; fhvp?: number;
+  /** the EUS needle's two veins, for the EUS-PPG's sentence (the bracket stands over the PV and HV stations, its number is theirs) */
+  lpv?: number; lhv?: number;
+}
 export type Box = [number, number, number, number];
 export type Tw = (t: string, weight?: number) => number;
 export interface Side { s: number; dx: number; by: number; box: Box }
@@ -289,24 +295,29 @@ export function bracketGeom(G: Geo, f: number, tw: Tw, r: number, v: number): Br
 
 /** The chart in a sentence, as the tool reads it aloud. */
 export function profileWords(goal: Prof, spans: readonly Span[]): string {
-  const labels = goal.v.map(whole), g = goal as Goal;
-  const hv = spans.some(([k]) => k === 'hvpg') ? hvpgSentence(g.whvp, g.fhvp) : null;   // (where the HVPG's two ends come from: the same sentence as Tests > Pressure)
-  return `Pressure from gut to heart: ${STATIONS.map((n, i) => `${SPOKEN[n]} ${labels[i]}`).join(', ')} mmHg.${spans.length ? ` ${spans.map(([k, name]) => `${name} ${gap1((goal as unknown as Record<string, number>)[k]!)}`).join(', ')}.` : ''}${hv ? ` ${hv}.` : ''}`;
+  const labels = goal.v.map(whole), g = goal as Goal, at = (k: string) => (k === 'hvpg' ? goal.hvpg : k === 'eus' ? goal.eus : goal.ppg);
+  // (the HVPG's two ends come from the same sentence as Tests > Pressure; the EUS-PPG's two veins are not the stations its bracket stands over)
+  const hv = spans.some(([k]) => k === 'hvpg') ? hvpgSentence(g.whvp, g.fhvp) : null;
+  const eus = spans.some(([k]) => k === 'eus') ? eusSentence(g.lpv, g.lhv) : null;
+  const stations = STATIONS.map((n, i) => `${SPOKEN[n]} ${labels[i]}`).join(', ');
+  const gaps = spans.length ? ` ${spans.map(([k, name]) => `${name} ${gap1(at(k))}`).join(', ')}.` : '';
+  return `Pressure from gut to heart: ${stations} mmHg.${gaps}${hv ? ` ${hv}.` : ''}${eus ? ` ${eus}.` : ''}`;
 }
 
 /** True for a slide whose catheter cannot enter a hepatic vein (its `cath` is 'blocked': Budd-Chiari). One test for every surface that would print what that catheter reads. */
 export const catheterBlocked = (slide: { cath?: string | null } | null | undefined): boolean => slide?.cath === 'blocked';
 
-/** The brackets that read a catheter in a hepatic vein: the HVPG, and the EUS-PPG whose needle goes through the same veins. */
+/** The brackets that read a catheter in a hepatic vein: the HVPG, and the EUS-PPG whose needle goes through the left one (it has its own verdict: hv-flag.ts eusNotMeasurable). */
 export const HEPATIC_VEIN_SPANS: readonly string[] = ['hvpg', 'eus'];
 
-/** The brackets in force: the slide's, less the HVPG once a stent is in, and less the two that need a catheter in a hepatic vein on a slide whose catheter cannot enter one
- *  (`blocked`: Budd-Chiari, the slide's `cath: 'blocked'`, whose words say these cannot be measured; capture 3531bdfa 26.10 printed "HVPG 0.3" under them). */
+/** The brackets in force: the slide's, less the HVPG once a stent is in, and the HVPG or EUS-PPG the engine says cannot be read (a `blocked` slide, Budd-Chiari, takes both: capture 3531bdfa).
+ *  The HVPG goes with the catheter's verdict, the EUS-PPG with its own: a shut left hepatic vein takes only the EUS-PPG (audit H3). */
 export function spansFor(want: readonly string[] | null | undefined, fp: Fp | null | undefined, blocked = false): Span[] {
   const list = spansOf(want);
   // (blocked: the slide says so (`cath`), or the state does: its fingerprint, a patient whose hepatic vein is blocked (ui/cuts.ts),
   //  whatever the slide's own flag, which a control, a preset or a treatment cannot move)
-  const open = blocked || hvpgNotMeasurable(fp) ? list.filter(([k]) => !HEPATIC_VEIN_SPANS.includes(k)) : list;
+  const noHv = blocked || hvpgNotMeasurable(fp), noEus = blocked || eusNotMeasurable(fp);
+  const open = noHv || noEus ? list.filter(([k]) => !(k === 'hvpg' && noHv) && !(k === 'eus' && noEus)) : list;
   return hasStent(fp) ? spansStented(open) : open;
 }
 

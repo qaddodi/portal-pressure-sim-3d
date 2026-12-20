@@ -7,7 +7,7 @@ import { fmt, NOT_SHOWN, plateletReading, unitAfter } from '../charts/fmt.ts';
 import { meanOf } from '../charts/mean.ts';
 import { varixFloorRunning } from '../cuts.ts';
 import { VALUE_PENDING } from '../../engine/hales/portal/pressure-cuts.js';
-import { readingGoneWord, readingGone, hvpgNotMeasurable, NOT_MEASURABLE } from '../../engine/hv-flag.ts';
+import { readingGoneWord, readingGone, readingNotMeasurable, NOT_MEASURABLE } from '../../engine/hv-flag.ts';
 
 export { meanOf };
 export type Fp = Readonly<Record<string, number | boolean | null | undefined | number[]>>;
@@ -87,7 +87,7 @@ export const paperOnce = (v: number | null | undefined, paper: boolean, screen: 
 export const PROSE_NOT_MEASURABLE = NOT_MEASURABLE.toLowerCase();
 export const PROSE_BESIDE_STENT = 'not read with a stent in';
 export const proseGoneWord = (key: string, fp: Fp | null | undefined): string | null =>
-  (readingGone(key, fp) ? (hvpgNotMeasurable(fp) ? PROSE_NOT_MEASURABLE : PROSE_BESIDE_STENT) : null);
+  (readingGone(key, fp) ? (readingNotMeasurable(key, fp) ? PROSE_NOT_MEASURABLE : PROSE_BESIDE_STENT) : null);
 export function valueText(key: string, fp: Fp | null | undefined, whole = false, place: Place = 'tile', mean = false, tenths = false): string {
   const T = TILE[key], v = fp?.[key];
   // (the HVPG of a patient whose hepatic vein is blocked is no number: ui/cuts.ts, "Not measurable")

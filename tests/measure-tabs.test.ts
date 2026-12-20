@@ -5,6 +5,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
 import { MEASURE_DEFAULT, MEASURE_TABS, measureOf } from '../src/scene/lenses/measure.ts';
 import { DEFAULT_LENS } from '../src/scene/lenses/model.ts';
 
@@ -16,6 +19,25 @@ test('the tabs read Pressure, then Velocity, and a card opens on Pressure, the f
   assert.equal(MEASURE_DEFAULT, 'pressure');
   assert.equal(MEASURE_DEFAULT, DEFAULT_LENS, 'a fresh figure and a fresh card agree');
   assert.equal(measureOf(DEFAULT_LENS), 'pressure');
+});
+
+test('IR keeps the Pressure and Velocity controls inert when the stent is hidden', { timeout: 120_000 }, async () => {
+  const server = await createServer({
+    configFile: false, logLevel: 'error', appType: 'custom',
+    server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  try {
+    const { useIr } = await server.ssrLoadModule('/src/ui/tests/ir/store.ts');
+    const { TipsView } = await server.ssrLoadModule('/src/ui/tests/ir/TipsView.tsx');
+    for (const sub of ['inside', 'curves', 'compare', 'inside']) {
+      // Server rendering reads the store's initial snapshot, scoped to this server.
+      useIr.getInitialState().sub = sub;
+      const html = renderToStaticMarkup(createElement(TipsView, { h: 400 }));
+      const group = html.match(/<div[^>]*aria-label="What the stent shows"[^>]*>/)?.[0];
+      assert.ok(group, sub);
+      assert.equal(/\binert=""/.test(group), sub !== 'inside', sub);
+    }
+  } finally { await server.close(); }
 });
 
 test('the tab is the figure\'s lens: Velocity only on the velocity lens, Pressure on every other', () => {

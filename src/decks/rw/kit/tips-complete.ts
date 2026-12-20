@@ -103,8 +103,8 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
        "on": false
       }
      },
-     "title": "Without a stent every liter of portal blood crosses the sinusoids",
-     "line": "Without the stent the PPG is {ppg} and all of the portal blood must cross the sinusoids, whose resistance holds the pressure up."
+     "title": "Without TIPS, portal pressure rises",
+     "line": "Without TIPS, portal pressure rises. Some blood still bypasses the liver through spontaneous collaterals."
     },
     {
      "label": "TIPS 8 mm",

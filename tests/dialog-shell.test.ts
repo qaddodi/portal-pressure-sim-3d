@@ -118,7 +118,7 @@ test('Tab is trapped: it walks the controls and wraps at either end; focus outsi
 /** A stand-in for a dialog's box and its controls (node has no DOM). */
 function fakeBox(n: number) {
   const focused: number[] = [];
-  const ctl = Array.from({ length: n }, (_, i) => ({ i, closest: () => null, focus: () => { focused.push(i); } }));
+  const ctl = Array.from({ length: n }, (_, i) => ({ i, tabIndex: 0, closest: () => null, focus: () => { focused.push(i); } }));
   const box = { contains: (t: unknown) => t === box || ctl.includes(t as never), querySelectorAll: () => ctl, focus: () => { focused.push(-1); } };
   return { box: box as unknown as HTMLElement, ctl, focused };
 }
@@ -126,6 +126,23 @@ const key = (k: string, extra: Record<string, unknown> = {}) => {
   const e = { key: k, prevented: false, stopped: false, preventDefault() { e.prevented = true; }, stopImmediatePropagation() { e.stopped = true; }, ...extra };
   return e;
 };
+
+test('Search wraps Tab between its field and Close, skipping the result buttons reached with the arrows', () => {
+  const { box, ctl, focused } = fakeBox(4);
+  ctl[2].tabIndex = -1;
+  ctl[3].tabIndex = -2;
+  const [input, close] = box.querySelectorAll('input,button');
+  const off = openDialog({ id: 'search', box: () => box, cancel() {} });
+  try {
+    assert.ok(dialogKey(key('Tab', { shiftKey: true }), { activeElement: input }));
+    assert.deepEqual(focused, [1]);
+    assert.ok(dialogKey(key('Tab'), { activeElement: close }));
+    assert.deepEqual(focused, [1, 0]);
+    ctl[1].tabIndex = -1;
+    assert.ok(dialogKey(key('Tab'), { activeElement: input }));
+    assert.deepEqual(focused, [1, 0, 0]);
+  } finally { off(); }
+});
 
 test('one Esc closes one thing, the top dialog first, and no one else hears it; a press outside the top one cancels it, a press inside does not', () => {
   const log: string[] = [];

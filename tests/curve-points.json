@@ -18,10 +18,6 @@
   "near": 26,
   "about": true
  },
- "doppler/relation | 15 cm/s": {
-  "kind": "mark",
-  "why": "the graph's cut-off mark ({fact:velocity.lt-15-cms}), not a point of the line"
- },
  "ncph/relation | 5 mmHg": {
   "kind": "at",
   "series": "ppg",

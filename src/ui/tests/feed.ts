@@ -14,6 +14,7 @@ import { recordDay, calmedDays } from '../../engine/hales/portal/trail-calm.js';
 import { treatmentKey } from '../../engine/hales/portal/change-events.js';
 import { TRACES, LAG_S } from '../charts/trace-shared.ts';
 import { dayExtras } from '../bigtime/day-keys.ts';
+import { eusNotMeasurable } from '../../engine/hv-flag.ts';
 import { chartRecord } from '../record/record.ts';
 import { CHANNELS as REC_CHANNELS, RAW_KEEP_S } from '../record/record.ts';
 
@@ -308,6 +309,7 @@ export class SampleFeed {
     const v: Record<string, number> = { hvpg: m.hvpg! };
     for (const t of TRACES) if (t.day) v[t.id] = m[t.day]!;
     Object.assign(v, extras);   // (the timeline chart's own lanes: ascites, the shunt, the cardiac output, the varix: bigtime/day-keys.ts)
+    v.eusValid = eusNotMeasurable(f.metrics) ? 0 : 1;   // (a day without an EUS-PPG says why: the engine's verdict, audit H3)
     // (Playing the case: the days run along the course kept as the future, so they are its own points, laid in as the model reaches them, never a second copy that ends the course.)
     if (this.replaying) { this.replayTo(f.day!); chartRecord.consumeFuture(f.day!); this.stepNext = false; return; }
     // (The patient moved past the moment History went back to, or the clock went back: the course after it is not this patient's any more.)
