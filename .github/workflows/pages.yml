@@ -191,6 +191,9 @@ jobs:
           VITE_FEEDBACK_EMAIL: ${{ secrets.FEEDBACK_EMAIL }}
           # (the chart numbers and the question patients are the Bake workflow's: scripts/bake-budget.mjs BAKES_ELSEWHERE)
           PPS_BAKES_ELSEWHERE: '1'
+          # The ratchets compare each file with its version at the fork point with the integration branch, and this checkout is that branch, shallow, with no
+          # ref to compare with: the lint fails closed (20 Dec 2026). The push gate and the Gate workflow both run them, so the build runs every other rule.
+          PPS_SKIP_GIT: '1'
         run: |
           VITE_BUILD="claude/project-thread-ge1swr@$(git rev-parse --short=8 HEAD)" npm run build
           mkdir -p ../site
