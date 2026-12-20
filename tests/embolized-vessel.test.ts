@@ -141,3 +141,16 @@ test('mounted: an embolized vessel of the scene is faded to EMBOL_FADE by the sc
   for (const v of s.vessels) assert.equal(v.fade, was.get(v.edge!.id), 'back to whole');
   s.dispose();
 });
+
+test('mounted: the hepatic vein communication is not drawn until asked, eases in and out through the one fade writer, and no raw visibility write is needed', async () => {
+  const { BRIDGE_VEIN_ID } = await import('../src/scene/vessels/bridge-vein.ts');
+  const s = new CelScene();
+  const g = s.vesselObject(BRIDGE_VEIN_ID)!.group;
+  assert.equal(g.visible, false, 'built absent');
+  const run = (ms: number): void => { for (let t = 0; t < ms; t += 50) s.feeders.step(50, () => s.pushFades()); };
+  s.setBridgeVein(true); run(3000);
+  assert.equal(g.visible, true, 'asked for: drawn');
+  s.setBridgeVein(false); run(3000);
+  assert.equal(g.visible, false, 'let go: gone once it has faded');
+  s.dispose();
+});

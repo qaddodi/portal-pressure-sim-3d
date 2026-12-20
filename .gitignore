@@ -21,3 +21,6 @@ __pycache__/
 *.whl
 src/engine/.hales-next-*
 src/engine/.hales-prev-*
+
+# (the pre-push gate's record of what it checked, scripts/gate-manifest.mjs: a release commit adds it with `git add -f`)
+/release-manifest.json
