@@ -390,10 +390,14 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
 
 /* The lobule's names take Anatomy's states on the GPU too (the rule above would otherwise hold their ink through a hover, a focus and a selection): the name in the accent ink
    (a selected one, a keyboard focus, a pointer over it). A lit term, above, keeps its colour. lobule-zoom.js sets .sel and mirrors the label again. */
-/* A phone on its side (844x390): the view pill stands beside the play bar in one row instead of above it, so the figure keeps that height
-   (Refit lobule, 3 Nov 2026: the figure had only 234 px of 390). The pair is centred; Compare shows its icon alone to make the room. */
-:where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting) .vdock:not(.mini) { left: calc(50% - 99px); }
-:where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting) .vdock:not(.mini) > .nb-views { left: calc(100% + 8px); right: auto; bottom: 5px; margin: 0; max-width: none; padding: 4px; }
+/* A phone on its side: the dock and the view pill stand in one row when the two fit the usable width, else the pill stands over the dock (shell/dock-fit.ts measures; use-dock-fit.ts writes the marks).
+   Row: the dock keeps its own width, left at --dock-pair-l. Stack: the dock takes the usable width. Compact: no readings in it, when even the dock alone is wider than that. */
+:where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting):not(.dock-side):not([data-dock-stack]) .vdock:not(.mini) { left: var(--dock-pair-l, var(--dock-l)); right: auto; width: max-content; max-width: none; transform: none; }
+:where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting):not([data-dock-stack]) .vdock:not(.mini) > .nb-views { left: calc(100% + 8px); right: auto; bottom: 5px; margin: 0; max-width: none; padding: 4px; }
+:where(:root[data-layout="phone-side"]) .app[data-dock-stack]:not(.thumb):not(.presenting):not(.dock-side) .vdock:not(.mini) { left: var(--dock-l); right: var(--dock-r); width: auto; max-width: none; transform: none; }
+:where(:root[data-layout="phone-side"]) .app[data-dock-stack]:not(.thumb):not(.presenting) .vdock:not(.mini) > .nb-views { left: 0; right: 0; bottom: calc(100% + 8px); margin: 0 auto; max-width: 100%; padding: 4px; }
+:where(:root[data-layout="phone-side"]) .app[data-dock-compact]:not(.thumb):not(.presenting) .vdock:not(.mini) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "st" "tl"; }
+:where(:root[data-layout="phone-side"]) .app[data-dock-compact]:not(.thumb):not(.presenting) .vdock:not(.mini) .readouts { display: none; }
 :where(:root[data-layout="phone-side"]) .nb-views #viewSeg button { padding: 0 9px; font-size: var(--t-lab); }
 :where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting) .vdock .tl-pin span { display: none; }
 :where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting) .vdock .tl-pin { width: var(--hit); padding: 0; justify-content: center; gap: 0; }

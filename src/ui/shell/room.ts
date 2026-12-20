@@ -6,6 +6,7 @@ import { M, FIBRO_MAP_MIN, botOcc, viewPillHeight } from './metrics.ts';
 import { isSideways } from '../layout/card-rules.ts';
 import { caseLift } from '../case/room.ts';
 import { isSheetLayout, type LayoutClass } from '../layout/layout-class.ts';
+import type { DockPlan } from './dock-fit.ts';
 
 /** The class whose room the figure has: the thumb layout (a screen up to 1100 px wide, held upright) has the bottom bar; everything else keeps the laptop's bars. */
 export const layoutClass = (thumb: boolean): DeviceClass => (thumb ? 'phone-portrait' : 'desktop');
@@ -60,7 +61,7 @@ export function freeRoom(vp: Viewport, d: DeviceClass): Rect {
 
 /** The custom properties the main.js publishes on `.app` (--top-safe, --vdock-h, --vdock-top, --vdock-edge, --bot-occ, --dock-occ), from the same sums (main.js syncCmpH):
  *  the dock's height plus the view pill above it is --vdock-h, the gap under the dock on top of that is --bot-occ. Numbers in px; the base stylesheets read them (zoom pill, cards, toasts). */
-export function layoutVars(vp: Viewport, d: DeviceClass): Record<string, string> {
+export function layoutVars(vp: Viewport, d: DeviceClass, dock?: DockPlan | null): Record<string, string> {
   const gap = dockInset(d), vdH = dockHeight(d), nbvH = M.viewGapAbove + viewPillHeight();
   const vdock = vdH + nbvH, px = (n: number) => `${Math.round(n)}px`;
   return {
@@ -68,6 +69,8 @@ export function layoutVars(vp: Viewport, d: DeviceClass): Record<string, string>
     '--bot-occ': px(vdock + gap), '--dock-occ': px(vdock + gap),
     // --nb-occ (= --sheet-foot) is where the cards on the dock rest, from the app's bottom (the bottom safe area included); --sheet-gap is the one gap over the dock's top edge
     '--nb-occ': px(vp.safe.bottom + sheetFoot(d)), '--sheet-foot': px(vp.safe.bottom + sheetFoot(d)), '--sheet-gap': px(M.sheetGap), '--fibro-map-min': px(FIBRO_MAP_MIN),
+    // (a phone held sideways: where the dock and the view pill together stand across the screen, from the plan the page measured)
+    ...(dock ? { '--dock-pair-x': px(dock.bounds.x), '--dock-pair-w': px(dock.bounds.w) } : {}),
   };
 }
 
