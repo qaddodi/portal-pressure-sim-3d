@@ -3,13 +3,14 @@
 // The group and title keep the stylesheet (src/ui/styles); the rows are surface/row.css.
 import { useId, type ReactNode } from 'react';
 import { Row, type RowEnd } from '../surface/Row.tsx';
+import { heading, LEVEL } from '../a11y/headings.tsx';
 
 /** menuSection: a titled group of rows; a group of radios is a radiogroup. */
 export function MenuGroup({ title, radios, children }: { title?: string | null; radios?: boolean; children: ReactNode }) {
   const id = useId();
   return (
     <div className="menu-group" role={radios ? 'radiogroup' : 'group'} aria-labelledby={title ? id : undefined}>
-      {title ? <div className="menu-title" id={id}>{title}</div> : null}
+      {title ? <div className="menu-title" id={id} {...heading(LEVEL.section)}>{title}</div> : null}
       {children}
     </div>
   );

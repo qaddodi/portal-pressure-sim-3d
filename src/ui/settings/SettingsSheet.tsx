@@ -35,6 +35,7 @@ import { FromReadings, FR_WORDS, openFromReadings, warmFromReadings } from '../r
 import { useTalkOn } from '../../state/deck.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { Control } from '../surface/Button.tsx';
+import { heading, LEVEL } from '../a11y/headings.tsx';
 
 const ICON: Record<string, string> = { 'Send feedback': 'mail', Help: 'help', 'Enter full screen': 'fullscreen', 'Blur effect': 'glass', 'Sharp while moving': 'motion', 'Keyboard shortcuts': 'keyboard', 'Advanced physiology': 'sliders', 'Show frame rate': 'frames', 'Show frame breakdown': 'breakdown', 'Reset everything…': 'reset' };
 const SWITCH: Record<string, 'blur' | 'sharpMoving' | 'keys' | 'showFps' | 'showBreakdown'> = { 'Blur effect': 'blur', 'Sharp while moving': 'sharpMoving', 'Keyboard shortcuts': 'keys', 'Show frame rate': 'showFps', 'Show frame breakdown': 'showBreakdown' };
@@ -55,7 +56,7 @@ function FigureDetail() {
   const options = FIGURE_DETAIL.map((f, i) => ({ value: String(i), label: f.name, title: `${f.name}: draws at ${figureDpr(i, true, false, device)}x on this screen` }));
   return (
     <>
-      <div className="menu-title">Figure detail</div>
+      <div className="menu-title" {...heading(LEVEL.section)}>Figure detail</div>
       <Seg className="fig-mp" label="Figure detail" options={options} value={String(Math.max(0, Math.min(FIGURE_DETAIL.length - 1, at)))}
         onChange={(v) => useSettings.getState().set('figureDetail', Number(v))} />
     </>
