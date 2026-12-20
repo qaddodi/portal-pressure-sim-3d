@@ -72,9 +72,6 @@ export function installCore(ctx: LayCtx): void {
     host.append(ctx.sheet);
     ctx.newRegion();
   };
-  // (the one place a laid node is taken off again: a block tried and not fitting, a plate that leaves the columns no room, a region laid again, a version of a sheet not kept; the sheets are laid
-  // off screen)
-  ctx.drop = (e: HTMLElement): void => e.remove();
   ctx.mm = (px: number): number => (px * 25.4) / 96;
   ctx.hOf = (e: HTMLElement): number => ctx.mm(readMetric(e, 'offsetHeight'));
   /** An element's top from the page's, px, through its offset parents (NaN where a box has no place, as in a document that lays nothing out). */

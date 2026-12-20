@@ -29,7 +29,9 @@ export * from './notes-lay-base.ts';
  *  Each sheet is laid in several versions (TRIES) from where the sheet before it ended, and the version that leaves the least of its page empty is kept: a page is composed, not poured. */
 function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n: number, o: SheetsOf, aims: HTMLElement | null, colophon: HTMLElement | null = null,
   toc: HTMLElement | null = null) {
-  const ctx = { doc, host, band, n, o, aims, colophon, toc } as LayCtx;
+  // (the one place a laid node is taken off again, off screen: a block tried and not fitting, a region laid again, a version of a sheet not kept)
+  const drop = (e: HTMLElement): void => e.remove();
+  const ctx = { doc, host, band, n, o, aims, colophon, toc, drop } as LayCtx;
   installCore(ctx);
   installSplit(ctx);
   installFit(ctx);
