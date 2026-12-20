@@ -13,6 +13,7 @@ import {
 import type { BufferGeometry, Camera, CompressedTextureMipmap, Material, Object3D, ShaderMaterial, Texture } from 'three';
 import type { MipLevel } from '../lobule/mip-chain.ts';
 import { organMapMaterial, organMapTargets } from '../organ-veil/organ-map.ts';
+import { targetTexture } from './target-texture.ts';
 import { ORGAN_VEIL } from '../organ-veil/config.ts';
 import { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER } from '../compositor.ts';
 
@@ -395,7 +396,8 @@ export function texturesOf(x: Material, seen: WeakSet<Texture>, out: Texture[] =
     // (an array of pictures is looked into; an array of numbers or vectors, some thousands long, is not)
     if (Array.isArray(v)) { if ((v[0] as Texture | undefined)?.isTexture) for (const t of v) take(t); return; }
     const t = v as Texture | null;
-    if (!t?.isTexture || seen.has(t) || t.image == null) return;
+    // (a target's texture is made by its target's first draw, never sent: target-texture.ts)
+    if (!t?.isTexture || seen.has(t) || t.image == null || targetTexture(t)) return;
     seen.add(t); out.push(t);
   };
   const u = (x as ShaderMaterial).uniforms;

@@ -7,7 +7,7 @@ import { MICRO_DPR } from '../micro3d/cel3d.ts';
 import { splitRegions, confine, type Region } from '../twin/region.ts';
 import { PASSES } from '../compositor.ts';
 import { ORGAN_VEIL, vesselZoomK, seeZoomK, veilShare } from '../organ-veil/config.ts';
-import { ORGAN_VEIL_U, resetOrganVeil } from '../organ-veil/uniforms.ts';
+import { ORGAN_VEIL_U } from '../organ-veil/uniforms.ts';
 import { mapSide } from '../organ-veil/organ-map.ts';
 import { FOCUS_REVEAL_U, resetFocusReveal } from '../focus-reveal/uniforms.ts';
 import { gate } from '../gate.ts';
@@ -170,7 +170,7 @@ export const renderPart = scenePart<CelScene>()({
     this.blood.chain.texture.dispose();
     for (const o of this.objects) o.dispose();
     (this.procs as typeof this.procs | undefined)?.dispose(); (this.probes as typeof this.probes | undefined)?.dispose();
-    this.organMap.dispose(); resetOrganVeil(); resetFocusReveal();
+    this.organMap.dispose(); resetFocusReveal();   // (the veil's uniforms: only the scene whose map they read resets them, organ-map.ts dispose)
     (this.tubes as typeof this.tubes | undefined)?.dispose(); (this.resistors as typeof this.resistors | undefined)?.dispose(); this.post.dispose(); this.glowFx.dispose(); this.organGlowFx.dispose();
     // (what no part's own list named: parts/sweep.ts)
     sweepScene(this, held);

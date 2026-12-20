@@ -9,7 +9,9 @@ import { SEE_DECL, VEIL_DECL } from '../src/scene/organ-veil/glsl.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
 import { SKIN_FS } from '../src/scene/vessels/skin/shaders.ts';
 import { ORGAN_FS } from '../src/scene/organs/organ-shader.ts';
-import { ORGAN_VEIL_U } from '../src/scene/organ-veil/uniforms.ts';
+import { NO_BACK, NO_ORGAN_COL, NO_ORGAN_DEP, ORGAN_VEIL_U } from '../src/scene/organ-veil/uniforms.ts';
+import { OrganMap } from '../src/scene/organ-veil/organ-map.ts';
+import { Color, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import { SHOTS, VEIL_WHOLE } from '../src/scene/camera/shots.ts';
 
 const OFF = { ...ORGAN_VEIL, on: false };
@@ -81,4 +83,28 @@ test('the organs behind and the organs in front are disjoint and every one is a 
   const all = new Set(['heart', 'heart-ra', 'kidney-l', 'spleen', 'caudate', 'liver', 'stomach', 'duodenum', 'bowel', 'colon']);
   for (const id of [...ORGAN_VEIL.behind, ...ORGAN_VEIL.inFront]) assert.ok(all.has(id), id);
   assert.deepEqual(ORGAN_VEIL.behind.filter((b) => ORGAN_VEIL.inFront.includes(b)), []);
+});
+
+test('the veil reads the map of the scene that draws it, whatever another scene makes, draws or lets go, kept map or not', () => {
+  const lists = { render() {} }, cc = new Color(1, 1, 1);
+  let rt: unknown = null;
+  const gl = { autoClear: true, getClearColor: (c: Color) => c.copy(cc), getClearAlpha: () => 1, setClearColor() {}, getRenderTarget: () => rt, setRenderTarget(t: unknown) { rt = t; }, render: lists.render };
+  const G = gl as unknown as WebGLRenderer, cam = new PerspectiveCamera(), U = ORGAN_VEIL_U, want = { veil: true, see: true };
+  const reads = () => [U.tOrgCol.value, U.tOrgDep.value, U.tSeeMask.value];
+  const page = new OrganMap(), scene = new Scene();
+  page.render(G, cam, scene, 400, 300, want);
+  const mine = reads();
+  assert.ok(mine[0]!.isRenderTargetTexture && (mine[1] as { isDepthTexture?: boolean }).isDepthTexture);
+  new OrganMap().dispose();
+  assert.deepEqual(reads(), mine, 'a scene that never drew a map (a split twin) leaves the page\'s alone when it goes');
+  const other = new OrganMap();
+  other.render(G, cam, new Scene(), 400, 300, want);
+  assert.notEqual(reads()[0], mine[0]);
+  page.render(G, cam, scene, 400, 300, want);
+  assert.equal(page.stats.kept, 1, 'nothing moved: the page keeps its map');
+  assert.deepEqual(reads(), mine, 'and binds it again, kept or drawn');
+  other.dispose();
+  assert.deepEqual(reads(), mine, 'another map let go does not reset the page\'s');
+  page.dispose();
+  assert.deepEqual(reads(), [NO_ORGAN_COL, NO_ORGAN_DEP, NO_BACK], 'the page\'s own dispose does');
 });
