@@ -100,4 +100,7 @@ const bb = spawnSync(process.execPath, [fileURLToPath(new URL('./boot-bytes.mjs'
 process.stdout.write(bb.stdout ?? ''); process.stderr.write(bb.stderr ?? '');
 writeFileSync(`${root}dist/build-info.txt`, `${readFileSync(`${root}dist/build-info.txt`, 'utf8')}boot ${((bb.stdout ?? '').match(/before usable: \d+ files, ([\d,]+) kB/) ?? [])[1] ?? '?'} kB before usable${bb.status === 1 ? ', OVER BUDGET' : ''}\n`);
 if (onMain && bb.status === 1) { console.error('main does not ship over its boot-byte budget'); process.exit(1); }
+// Source maps never ship (audit H3, 20 Dec): they leave dist/ last, for dist-maps/ (a stack trace is read against them there), and a map or a script naming one that is still in dist/ stops the build.
+const nm = spawnSync(process.execPath, [fileURLToPath(new URL('./no-maps.mjs', import.meta.url)), `${root}dist`, '--move', `${root}dist-maps`], { cwd: root, stdio: 'inherit' });
+if (nm.status !== 0) process.exit(nm.status ?? 1);
 console.log(`built v${release} ${branch}@${commit} → dist/`);
