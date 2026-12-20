@@ -333,7 +333,8 @@ test('root cause (EUS-PPG had no history line): every saved patient history carr
   for (const [id, load] of Object.entries(LOAD)) {
     const { days } = await (load as () => Promise<{ days: { v: Record<string, number> }[] }>)();
     const last = days[days.length - 1]!.v;
-    for (const k of want) assert.ok(k in last, `${id}: no "${k}" in its days: run node scripts/gen-histories.mjs`);
+    // (an EUS-PPG the engine says cannot be taken is left out, and the day says so: eusValid 0)
+    for (const k of want) assert.ok(k in last || (k === 'eus' && last.eusValid === 0), `${id}: no "${k}" in its days: run node scripts/gen-histories.mjs`);
   }
 });
 

@@ -4,7 +4,6 @@
  "day/fasting | 16.8 mmHg": "trial",
  "hvpg/hvpg-paper | 18.3 mmHg": "trial",
  "doppler/relation | 10 mmHg": "curve",
- "doppler/relation | 15 cm/s": "curve",
  "doppler/relation | 26 cm/s": "curve",
  "endoscopy/air | 9 mmHg": "normal",
  "first-tap/tb | 2,291": "trial",

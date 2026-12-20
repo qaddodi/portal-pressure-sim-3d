@@ -32,7 +32,7 @@ async function replay(d) {
   return out;
 }
 
-const out = { note: 'Recorded where this app\'s engine has deliberately moved on (engine ac66c99b and c92bf66b); every other deck is held to decks-hp-numbers.json.', decks: {} };
+const out = { note: 'Recorded from this app\'s engine where it has deliberately moved on from the recorded baseline (scripts/gen-hp-numbers-3d.mjs: engine ac66c99b and c92bf66b); every other deck is held to decks-hp-numbers.json.', decks: {} };
 for (const id of HP_IDS) {
   const d = await loadHpDeck(id), fps = await replay(d);
   // (the recorded rows are joined by slide id; a slide cut into parts by SPLIT_PAGES (`<id>-2`) has no recorded row of its own and takes its first part's readings, with no recorded words)

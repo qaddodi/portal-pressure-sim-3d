@@ -3,7 +3,7 @@
 // the retired copy script into layout.generated.js; this file types it and adds the drawing's own numbers (the smooth line, the cuts the readings
 // make in it, the gridlines, the brace, the hatching), each lifted from the tool's model builder (buildModel / paintNow).
 import { measure } from '../measure.ts';
-import { NOT_MEASURABLE, hvpgNotMeasurable, eusValid } from '../../../engine/hv-flag.ts';
+import { NOT_MEASURABLE, hvpgNotMeasurable, eusNotMeasurable } from '../../../engine/hv-flag.ts';
 import { gapText, stationText } from '../readings.ts';
 import * as L from './layout.generated.js';
 import { hvpgSentence, eusSentence } from './wedge.ts';
@@ -307,7 +307,7 @@ export function profileWords(goal: Prof, spans: readonly Span[]): string {
 /** True for a slide whose catheter cannot enter a hepatic vein (its `cath` is 'blocked': Budd-Chiari). One test for every surface that would print what that catheter reads. */
 export const catheterBlocked = (slide: { cath?: string | null } | null | undefined): boolean => slide?.cath === 'blocked';
 
-/** The brackets that read a catheter in a hepatic vein: the HVPG, and the EUS-PPG whose needle goes through the left one (it has its own verdict: hv-flag.ts eusValid). */
+/** The brackets that read a catheter in a hepatic vein: the HVPG, and the EUS-PPG whose needle goes through the left one (it has its own verdict: hv-flag.ts eusNotMeasurable). */
 export const HEPATIC_VEIN_SPANS: readonly string[] = ['hvpg', 'eus'];
 
 /** The brackets in force: the slide's, less the HVPG once a stent is in, and the HVPG or EUS-PPG the engine says cannot be read (a `blocked` slide, Budd-Chiari, takes both: capture 3531bdfa).
@@ -316,7 +316,7 @@ export function spansFor(want: readonly string[] | null | undefined, fp: Fp | nu
   const list = spansOf(want);
   // (blocked: the slide says so (`cath`), or the state does: its fingerprint, a patient whose hepatic vein is blocked (ui/cuts.ts),
   //  whatever the slide's own flag, which a control, a preset or a treatment cannot move)
-  const noHv = blocked || hvpgNotMeasurable(fp), noEus = blocked || !eusValid(fp);
+  const noHv = blocked || hvpgNotMeasurable(fp), noEus = blocked || eusNotMeasurable(fp);
   const open = noHv || noEus ? list.filter(([k]) => !(k === 'hvpg' && noHv) && !(k === 'eus' && noEus)) : list;
   return hasStent(fp) ? spansStented(open) : open;
 }

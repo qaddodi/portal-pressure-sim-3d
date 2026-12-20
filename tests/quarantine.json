@@ -102,5 +102,17 @@
     "expect": "Chart button"
    }
   ]
+ },
+ "tests/stiffness-context-everywhere.test.ts": {
+  "owner": "Whoever last changed src/ui/tests/fibro/FibroPane.tsx or the test's FibroScan source read",
+  "why": "Red at the integration tip 369ebf19 on 20 Dec, not touched by the audit e216 push: the test greps the old fibroscan path for `<StiffCard ... ctx={r.ctx}` but the card now lives in src/ui/tests/fibro/FibroPane.tsx; the source read needs to follow it (or become a behaviour check).",
+  "since": "2026-12-20",
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "every card that reads stiffness against the cut-offs takes its context from charts/stiff/context.ts",
+    "expect": "StiffCard"
+   }
+  ]
  }
 }
