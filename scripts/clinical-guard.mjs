@@ -22,6 +22,16 @@ import { createHash } from 'node:crypto';
 export const signoffHash = (f) => createHash('sha256').update(JSON.stringify({ text: f.text, value: f.value, unit: f.unit, source: f.source, also: f.also ?? null })).digest('hex').slice(0, 12);
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+
+// How far each fact's source has been read, DERIVED from the sign-off record (src/clinical/signoff.json) and nothing else (audit F-8, 20 Dec 2026): no second typed state to drift from it.
+// No person has reviewed a fact in this app; the highest state is an AI model's source check. `recite` (right number, wrong cite) is a partial read; `mismatch` is a conflict.
+export const CHECKS = ['unchecked', 'llm-source-check', 'partial', 'unsourced', 'model', 'conflict'];
+const OF_STATUS = { 'llm-source-check': 'llm-source-check', partial: 'partial', recite: 'partial', unsourced: 'unsourced', model: 'model', mismatch: 'conflict' };
+export const STATUSES = Object.keys(OF_STATUS);
+const SIGNOFF = join(ROOT, 'src', 'clinical', 'signoff.json');
+/** A fact's check from its record: 'unchecked' when it has none, or its record names no status. */
+let signoffRecords;
+export const checkOf = (key) => OF_STATUS[(signoffRecords ??= JSON.parse(readFileSync(SIGNOFF, 'utf8')))[key]?.status] ?? 'unchecked';
 export const TYPED_ALLOW = join(ROOT, 'tests', 'clinical-typed-allow.json');
 export const INVENTORY = join(ROOT, 'tests', 'clinical-figures-inventory.json');
 

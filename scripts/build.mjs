@@ -22,6 +22,8 @@ const figureTrees = FIGURE_CODE_DIRS.map((d) => sh('rev-parse', `HEAD:${d}`));
 const figureCode = figureTrees.every(Boolean) ? figureTrees.map((t) => t.slice(0, 6)).join('') : '';
 
 // The release: package.json's version, stamped into the bundle as VITE_RELEASE (About and the feedback draft show it; docs/release.md says how it is bumped).
+// The commit's own date (YYYY-MM-DD), stamped as VITE_BUILT: About's "Updated" line is read from it, never typed (audit F-10). '' when there is no git.
+const built = sh('log', '-1', '--format=%cs', 'HEAD');
 const release = JSON.parse(readFileSync(`${root}package.json`, 'utf8')).version;
 
 // The five bakes (the weld plan, the Anatomy's junction skins, the finished organs, every deck's chart data, the Lobule's collagen times) run AT ONCE, and each one skips itself when what it is made from is unchanged (Plan 50: a signature of its
@@ -70,7 +72,7 @@ if (onMain && checks) { console.error(`main does not ship with a failed check: $
 // The release gate (19 Dec): main ships only what went through the integration branch, whose every push passes the pre-push gate (scripts/release-gate.mjs).
 if (onMain) { const why = checkRoot(root); if (why) { console.error(`main does not ship: ${why}`); process.exit(1); } }
 
-const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
+const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_BUILT: built, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
 if (r.status !== 0) process.exit(r.status ?? 1);
 // No email address may be in the shipped files (scripts/dist-addresses.mjs); it stops the build on a branch as well as on main, because a published address cannot be taken back.
 const da = spawnSync(process.execPath, [fileURLToPath(new URL('./dist-addresses.mjs', import.meta.url)), `${root}dist`], { cwd: root, stdio: 'inherit' });
