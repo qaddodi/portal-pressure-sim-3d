@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { commitOf, releaseLine, feedbackBuild } from '../src/boot/release.ts';
+import { commitOf, releaseLine, feedbackBuild, builtOnWords, aboutLine } from '../src/boot/release.ts';
+import { ABOUT } from '../src/ui/shell/about.ts';
 import { feedbackBase, feedbackHref } from '../src/ui/shell/feedback.ts';
 import { feedbackAddressProblem, scanDist, strayAddresses } from '../scripts/dist-addresses.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -16,6 +17,16 @@ test('the release line names the version and the build, whichever the build has'
   assert.equal(releaseLine(undefined, 'dev'), 'source');
   assert.equal(releaseLine('1.0.0', undefined), 'Version 1.0.0');
   assert.equal(commitOf('local'), '');
+});
+
+test('About\'s "Updated" date is the build\'s own commit date, never typed (audit F-10)', () => {
+  assert.equal(builtOnWords('2026-12-20'), 'December 20, 2026');
+  assert.equal(builtOnWords('2027-01-05'), 'January 5, 2027');
+  assert.equal(builtOnWords(undefined), '');
+  assert.equal(builtOnWords(''), '');
+  assert.equal(aboutLine('2026-12-20', '1.0.0', 'main@abc12345'), 'Updated December 20, 2026 · Version 1.0.0 · build abc12345');
+  assert.equal(aboutLine(undefined, '1.0.0', 'main@abc12345'), 'Version 1.0.0 · build abc12345', 'a build with no date says none rather than a stale one');
+  assert.equal(ABOUT.sub, null, 'the page holds no hand-written date; Pages.tsx draws the line from the stamps');
 });
 
 test('the feedback draft carries the version, PREVIEW only on the preview copy', () => {

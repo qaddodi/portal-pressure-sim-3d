@@ -21,9 +21,9 @@ The HVPG talk (`src/decks/hp/data/hvpg.ts`) is part of the boot entry like the o
 `text` (exactly what prints), `value` and `unit`, `means` (one plain sentence, what a reviewer signs), `source` (document, the statement as the app cites it, and `quote`: the source's own
 words, or `null` until someone has copied them), `also` (sources named in speaker notes only: Baveno VIII is the only guideline named on screen), `check` and `guard`.
 
-`check` is honest about how far the source has been read: `unchecked` (cited, never read against the final text; most facts at the start), `matches-pre-proof` (read in the Baveno VIII accepted
-pre-proof and it says this; needs a `quote`), `citation-unverified` (the number is established, the table or statement named for it could not be found: EDU-06) and `conflict` (the app disagrees
-with itself or the source; the `note` says where, and the owner rules). The test prints every conflict with the run.
+A fact's check is not typed in the table: `checkOf(key)` (`scripts/clinical-guard.mjs`) derives it from that fact's record in `src/clinical/signoff.json`, so the two cannot disagree (audit F-8, 20 Dec 2026).
+`unchecked` (no record), `llm-source-check` (an AI model read the statement against the source text; **no person has reviewed it**), `partial`, `unsourced`, `model` (the app's own band, not a clinical claim)
+and `conflict` (the app disagrees with its source; the `note` says where, and the owner rules). The test prints the tally and every conflict. The highest state is an AI source check: nothing is marked reviewed by a person.
 
 ## The two ratchets (`scripts/clinical-guard.mjs`, `tests/clinical-facts.test.ts`)
 
@@ -64,9 +64,9 @@ count of unreviewed facts: that list, by key, is the reviewer's worklist.
 ### Source-check records (16 Dec 2026)
 
 A record may also carry `status`, `source`, `quote`, `evidence` and `note`: the source the fact was read against, the words read, the evidence level the source prints (LoE, SoR, agreement) and the verdict.
-`status` is `verified`, `recite` (the number is right, the statement the app cites does not hold it), `partial`, `mismatch`, `unsourced` (no readable source; includes guidelines whose text could not be read) or
-`model` (the app's own band or default, not a clinical claim). The test prints the tally. Records for AASLD 2021/2024 and EASL 2018 facts need those texts; read them before marking such a fact `verified`.
+`status` is `llm-source-check` (was `verified` until 20 Dec 2026: the word read as a person's review, and every record was made by Claude reading the source text), `recite` (the number is right, the statement the app cites does not hold it), `partial`, `mismatch`, `unsourced` (no readable source; includes guidelines whose text could not be read) or
+`model` (the app's own band or default, not a clinical claim). The test prints the tally. Records for AASLD 2021/2024 and EASL 2018 facts need those texts; read them before marking such a fact `llm-source-check`.
 
-After 16 Dec 2026 (second pass) the AASLD 2021 and 2024 and EASL 2018 and 2016 texts were read, so most `unsourced` facts became `verified`. The AASLD and EASL copies were society-hosted PDFs of the published text, not the publisher page.
-The `recite` status is no longer in use: a wrong statement number is corrected in the table (`source.ref`) and the fact becomes `verified`.
+After 16 Dec 2026 (second pass) the AASLD 2021 and 2024 and EASL 2018 and 2016 texts were read, so most `unsourced` facts became `llm-source-check`. The AASLD and EASL copies were society-hosted PDFs of the published text, not the publisher page.
+The `recite` status is no longer in use: a wrong statement number is corrected in the table (`source.ref`) and the fact becomes `llm-source-check`.
 A record may also carry `files`: the names of the source PDFs in the private engine repo's `literature/pdf/` (each with a `.txt` text layer; `literature/index.md` there lists every file and the fact keys it backs). Read the text there instead of searching for the source again.
