@@ -52,14 +52,6 @@ export const k01 = (t, a, b) => clamp01((t - a) / (b - a));
 
 /** How far the balloon stands at time tt on the procedure's clock. */
 export const balloonAt = (tt) => easeMove(k01(tt, T.inflate, T.wedge));
-/** The time on the procedure's clock at which the balloon stands at b (the inverse of balloonAt). */
-export function timeOfBalloon(b) {
-  if (b <= 0) return T.inflate;
-  if (b >= 1) return T.wedge;
-  let lo = 0, hi = 1;
-  for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (easeMove(mid) < b) lo = mid; else hi = mid; }
-  return T.inflate + ((lo + hi) / 2) * (T.wedge - T.inflate);
-}
 
 // ── The catheter's pressure wave (Mohammad, 17 Nov 2026: the old trace was "a zigzag" that "doesn't reflect the real heart beat of the patient") ──
 // What a pressure transducer on a catheter tip draws, in mmHg about the reading (the mean), from the patient's own heart rate and breath:

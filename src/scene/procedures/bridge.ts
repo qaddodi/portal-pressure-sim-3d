@@ -14,8 +14,6 @@ export const BRIDGE_VEIN = BRIDGE_HOST, BRIDGE_MOUTH_U = BRIDGE_MOUTH_AT;
 export const BRIDGE_BACK = 33;
 /** Route units the tip stands back from the usual wedge while it leaks (the first wedge, nearer the cava); the re-wedge brings it to the usual place, past the bridge. */
 export const WITHDRAW_D = 40;
-/** The bridge's radius as a share of the trunk's there. */
-export const BRIDGE_RADIUS_K = 0.42;
 
 /** What the scene draws: where the tip stands (1 the usual wedge, past the bridge; 0 withdrawn, leaking), how much of the bridge shows, how much contrast escapes (each 0..1). */
 export interface CommDraw { ahead: number; bridge: number; leak: number }

@@ -454,6 +454,18 @@ test('comment-lines: judged against the file at the fork point: shorter or the s
   for (const p of ['src/ui/x.ts', 'src/ui/x.css', 'tests/x.test.ts', 'scripts/x.mjs']) assert.equal(commentJudged(p), true, p);
 });
 
+test('file-lines: a file over 800 lines may not grow and a new one may not start over; generated, copied, engine and type stubs are not judged', () => {
+  const rule = TEXT_RATCHETS.find((r) => r.id === 'file-lines')!;
+  const lines = (n: number) => 'x();\n'.repeat(n);
+  const at = (path: string, n: number) => (countText(rule, [{ path, text: lines(n) }]) as Record<string, number>)[path] ?? 0;
+  assert.equal(at('src/ui/a.ts', 800), 0);
+  assert.equal(at('src/ui/a.ts', 850), 50);
+  assert.equal(judgeRatchet({ 'src/ui/a.ts': at('src/ui/a.ts', 850) }, { 'src/ui/a.ts': 50 }).over.length, 0);
+  assert.equal(judgeRatchet({ 'src/ui/a.ts': at('src/ui/a.ts', 851) }, { 'src/ui/a.ts': 50 }).over.length, 1);
+  assert.equal(judgeRatchet({ 'src/ui/new.ts': at('src/ui/new.ts', 801) }, {}).over.length, 1);
+  for (const p of ['src/engine/hales/x.ts', 'src/ui/x.generated.ts', 'src/ui/x.copied.js', 'src/ui/x.d.ts', 'tests/x.test.ts']) assert.equal(at(p, 2000), 0, p);
+});
+
 test('new-test-file: a new tests/**/*.test.ts must name its feature with a path that exists; old files and other new files are not judged', () => {
   const read = (p: string) => (p.includes('named') ? '// header\n// new-feature: src/ui/cards/\nimport x' : p.includes('bad') ? '// new-feature: nowhere\n' : 'import x\n// late: new-feature: src/ui/\n');
   const exists = (p: string) => p === 'src/ui/cards';

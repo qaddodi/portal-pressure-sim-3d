@@ -26,7 +26,7 @@ export const POOL_ROWS = ROW_DEPTHS.length + 1;
 const ROWS = POOL_ROWS;
 const X0 = 296, X1 = 1128, STEP = 8;
 /** The pool's columns start at x = POOL_X0 (figure units) and are POOL_STEP apart. */
-export const POOL_X0 = X0, POOL_STEP = STEP;
+const POOL_X0 = X0, POOL_STEP = STEP;
 export const POOL_COLS = Math.floor((X1 - X0) / STEP) + 1;
 const COLS = POOL_COLS;
 

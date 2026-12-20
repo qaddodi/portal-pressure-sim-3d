@@ -82,7 +82,6 @@ export function netChanged(records) {
 // and gastric varices' --vx): the bin moves only once the value is 0.4 mmHg from the one shown. The beat-filtered pressure breathes
 // across a bin's edge, and the colour then flipped between the same two shades a few times a second, each flip a write the organ layer
 // painted again for. (The vessel ends already hold their bins this way: stage.js qHold.) `prev` NaN: no bin yet.
-export const BIN_HOLD = 0.4;
 
 // The attributes that can move or hide a card, sheet or bar the framing and labels keep clear of (on it, or on a parent).
 export const PLACE_ATTRS = ['class', 'hidden', 'style', 'data-safe', 'data-safe-pad', 'data-safe-rest', 'data-full-h', 'data-folding', 'open'];
@@ -106,69 +105,6 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 export const inSvg = (n) => n.namespaceURI === SVG_NS;
 // The records an observer was handed, followed by those still queued on it (in the order they happened).
 const withQueued = (given, mo) => { const q = mo.takeRecords(); return given?.length ? (q.length ? [...given, ...q] : [...given]) : q; };
-export function createLayoutWatch({ root, exclude = inSvg, settle = 2500, now = () => performance.now(), MO = globalThis.MutationObserver, RO = globalThis.ResizeObserver, sel = PLACED } = {}) {
-  let until = now() + settle;   // (the first look is always taken)
-  const heard = new Set();   // (onTouch: told at each touch, so a look can be started by a change instead of a timer polling due())
-  const touch = () => { until = Math.max(until, now() + settle); for (const f of heard) f(); };
-  const places = (n) => n?.nodeType === 1 && !exclude(n) && (n.matches(sel) || !!n.querySelector(sel));
-  let sized = new Set();
-  const ro = RO ? new RO(() => touch()) : null;
-  const resync = () => {
-    if (!ro || !root) return;
-    const next = new Set(root.querySelectorAll(sel));
-    for (const el of sized) if (!next.has(el)) ro.unobserve(el);
-    for (const el of next) if (!sized.has(el)) ro.observe(el);
-    sized = next;
-  };
-  // (A pan's, a pinch's or a glide's own classes move no placed piece: their records are passed over, so a gesture alone does not keep
-  // the watch due for its settle time. 30 Oct, review G3.)
-  const relevant = (r) => {
-    if (r.type === 'childList') return [...(r.addedNodes || []), ...(r.removedNodes || [])].some(places);
-    if (classOnly(r, GESTURE_MOVE_FREE)) return false;
-    return r.attributeName === 'data-safe' || places(r.target);
-  };
-  // An observer's callback is handed the records delivered to it, and they are no longer queued for takeRecords(): they
-  // are read here with whatever was queued after them (a change landing between two due() checks counted, not dropped).
-  const groupMO = MO ? new MO((rs) => flush(rs, null)) : null;
-  const pageMO = MO ? new MO((rs) => flush(null, rs)) : null;
-  function flush(groupGiven = null, pageGiven = null) {
-    if (groupMO) { const rs = withQueued(groupGiven, groupMO).filter((r) => !classOnly(r, GESTURE_MOVE_FREE)); if (rs.length && netChanged(rs)) touch(); }
-    if (pageMO) {
-      const rs = withQueued(pageGiven, pageMO).filter(relevant);
-      if (rs.length && netChanged(rs)) { touch(); if (rs.some((r) => r.type === 'childList' || r.attributeName === 'data-safe' || r.attributeName === 'class')) resync(); }
-    }
-  }
-  if (root && pageMO) pageMO.observe(root, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: PLACE_ATTRS });
-  resync();
-  // A transition that paints without moving anything (a colour, a shadow) never changes a box; nor does a transform or a fade
-  // on something inside a placed piece (a transform moves no layout, and the piece's own box is what is measured). A teaching
-  // card's lapse bar scales its fill every few seconds, which kept the cards' boxes read ten times a second through a whole
-  // slide (Doppler of the portal system 5/13, 22 Oct).
-  const onMotion = (e) => {
-    const t = e.target;
-    if (t?.nodeType !== 1 || exclude(t)) return;
-    const own = places(t), prop = e.propertyName;
-    if (!own && !t.closest?.(sel)) return;
-    if (prop && (PAINT_ONLY.has(prop) || (!own && INNER_FREE.has(prop)))) return;
-    touch();
-  };
-  const motion = ['transitionrun', 'transitionend', 'transitioncancel', 'animationstart', 'animationend', 'animationcancel'];
-  const doc = root?.ownerDocument || root;
-  if (doc?.addEventListener) for (const t of motion) doc.addEventListener(t, onMotion, true);
-  return {
-    touch,
-    /** Calls fn at each change that makes the watch due (it must be cheap: start a look, not take one). Returns the stop. */
-    onTouch(fn) { heard.add(fn); return () => heard.delete(fn); },
-    /** Whether a measured box may have changed since the watch last settled. */
-    due() { flush(); return now() < until; },
-    /** The SVG groups whose boxes are measured (getBBox): any net change in them counts. */
-    addGroup(g) { groupMO?.observe(g, { subtree: true, childList: true, attributes: true, attributeOldValue: true, characterData: true, characterDataOldValue: true }); },
-    /** An element whose own class or style can change what the groups measure (the figure's svg, its wrapper). */
-    addNode(el) { groupMO?.observe(el, { attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style', 'hidden'] }); },
-    /** An element whose size counts (the stage itself). */
-    addBox(el) { ro?.observe(el); },
-  };
-}
 
 // One watch for the page, shared by the stage's framing and labels and by the corner credit.
 let shared = null;

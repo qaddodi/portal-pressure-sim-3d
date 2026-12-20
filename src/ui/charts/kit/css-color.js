@@ -452,7 +452,7 @@ export function cssColor(c) {
   return v;
 }
 /** In 8-bit steps, as a canvas holds a colour (its fillStyle read back, or a pixel read): what the old readers gave. Cached like cssColor's. */
-export function cssColor8(c) {
+function cssColor8(c) {
   const hit = seen8.get(c);
   if (hit) return hit;
   const x = cssColor(c), v = SLOTS8[slotAt8];
@@ -472,7 +472,7 @@ export function mixColor(space, a, pctA, b, pctB) {
 }
 
 /** A colour as the page computed it (rgb(), color(srgb …), oklab() from a color-mix, a token's raw value), as rgba() the GPU's pen reads; '' for none. */
-export function rgbaOf(c) {
+function rgbaOf(c) {
   if (!c || c === 'none' || c === 'transparent') return '';
   const [r, g, b, a] = cssColor(c);
   return a > 0 ? `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${+a.toFixed(4)})` : '';

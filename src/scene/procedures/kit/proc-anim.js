@@ -434,7 +434,7 @@ export const GRAFTS = {
 // on under the fundus, which is worth seeing once (GLUE_ESO_U: where the esophagus ends, as u, eus-scope.js EUS_GLUE_ROUTE's parts, held by
 // tests/eus-glue.test.js). One speed profile over the leg's time, built once: GLUE_ESO_SPEED times the turn's speed in the esophagus, eased
 // across GLUE_EASE_FROM..GLUE_EASE_TO of the time (done as the turn begins), eased in and out at the two ends; glueWay(p) is the way in as u.
-export const GLUE_ESO_U = 0.7025;
+const GLUE_ESO_U = 0.7025;
 const GLUE_WAY_MS = 3500, GLUE_ESO_SPEED = 2.5, GLUE_EASE_FROM = 0.34, GLUE_EASE_TO = 0.46;   // motion-scale: own pace (the glue scope's way in, his ask, 10 Nov 2026)
 const GLUE_MOVE = [[6000, GLUE_WAY_MS - 5700]];
 const GLUE_RUN = (() => {

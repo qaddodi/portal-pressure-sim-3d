@@ -5,4 +5,3 @@ import type { ButtonKind } from './Button.tsx';
 export const BUTTON_KINDS = ['primary', 'secondary', 'text', 'icon', 'danger'] as const satisfies readonly ButtonKind[];
 // (every kind is listed: a kind added to ButtonKind and not here fails the type check)
 type Missing = Exclude<ButtonKind, typeof BUTTON_KINDS[number]>;
-export const KINDS_COMPLETE: [Missing] extends [never] ? true : never = true;

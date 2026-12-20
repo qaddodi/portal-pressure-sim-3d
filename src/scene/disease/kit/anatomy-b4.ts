@@ -8,7 +8,6 @@ export const CAV_GROW = 0.28;
 export const CAV_CHANNELS: Record<string, { v: number; amp: number; cyc: number; ph: number; a: number; z: number; k: number; r0: number; ramp: number }[]> = {"C8":[{"v":-6.5,"amp":0,"cyc":0,"ph":0,"a":24.4,"z":24.4,"k":0.5,"r0":0.04,"ramp":17},{"v":21,"amp":3.2,"cyc":1.9,"ph":0,"a":19.4,"z":17,"k":0.78,"r0":0.1,"ramp":26},{"v":-22,"amp":3,"cyc":1.7,"ph":3.141592653589793,"a":16.8,"z":19.6,"k":0.68,"r0":0.22,"ramp":27},{"v":31,"amp":3.2,"cyc":1.9,"ph":3.141592653589793,"a":14.2,"z":12.2,"k":0.66,"r0":0.35,"ramp":33},{"v":-31.5,"amp":3,"cyc":1.7,"ph":0,"a":11.6,"z":14.4,"k":0.57,"r0":0.52,"ramp":33},{"v":41,"amp":3,"cyc":1.9,"ph":0,"a":9,"z":9,"k":0.57,"r0":0.6,"ramp":40}]};
 export const APPENDIX_TIP = 999.8319187796873;
 export const ABDOMEN_FLOOR = 950;
-export const SPLEEN_CENTER: readonly [number, number] = [1040,362];
 /** The liver's pivot (stage-diaphragm.js: its shrink is about this point), in figure units. */
 export const LIVER_PIVOT: readonly [number, number] = [560, 350];
 export const SITES: Record<string, number[]> = {"varix":[797,232],"fundus":[876,304],"umbilicus":[500,800]};
@@ -18,8 +17,6 @@ export const STRAND_FROM: Record<string, number> = {"C2":0.5,"C1a":0.22,"C4":0.6
 export const STRAND_SOFT: ReadonlySet<string> = new Set(["C8"]);
 export const SIN_EDGES: ReadonlySet<string> = new Set(["SIN_RR","SIN_LL"]);
 export const SEAM_D = "M775 -90 L 799 -90 L 798 0 C 800 90 805 190 811 238 C 813 250 822 256 840 247 C 850 242 859 241 868 242 C 910 238 948 260 966 296 C 984 332 990 380 984 424 C 976 480 940 524 886 546 C 846 562 796 566 756 552 C 738 546 724 536 714 522 L 708 508 C 712 498 722 494 734 494 C 764 494 794 484 812 462 C 822 450 828 436 830 420 C 834 392 830 350 822 320 C 815 298 804 282 798 268 C 793 256 790 244 788 222 C 785 160 781 90 776 0 Z";
-/** The embolized spleen's infarct: the edge of the dead lower part (the stroke) and the area it closes below (anatomy.js). */
-export const SPLEEN_PSE_EDGE = "M990 352 C 1012 344 1026 358 1046 346 C 1066 334 1086 342 1120 324";
 /** A lens other than Pressure takes the organs to this saturation and opacity (organ-dim.js LENS_GREY). */
 export const LENS_GREY: { sat: number; dim: number } = {"sat":0.12,"dim":0.72};
 export const LUMA: readonly number[] = [0.299,0.587,0.114];
