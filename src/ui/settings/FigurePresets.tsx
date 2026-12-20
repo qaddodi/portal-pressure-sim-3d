@@ -6,6 +6,7 @@ import { Fade } from '../fade.tsx';
 import { MenuItem } from '../shell/Menu.tsx';
 import { FIGURE_TITLE, MORE_ROW, PRESET_LABEL, PRESET_LINE } from './preset-rows.ts';
 import { Control } from '../surface/Button.tsx';
+import { heading, LEVEL } from '../a11y/headings.tsx';
 import './figure-presets.css';
 
 /** The preset the figure switches stand at now (null: a mix of the owner's own). */
@@ -19,7 +20,7 @@ export function FigurePresets({ onMore }: { onMore(): void }) {
   const line: PresetId | 'custom' = at ?? 'custom';
   return (
     <>
-      <div className="menu-title">{FIGURE_TITLE}</div>
+      <div className="menu-title" {...heading(LEVEL.section)}>{FIGURE_TITLE}</div>
       <div className="seg full menu-seg fig-presets" role="group" aria-label={FIGURE_TITLE}>
         {PRESET_IDS.map((id) => (
           <Control key={id} type="button" aria-pressed={at === id} onClick={() => useSettings.getState().setMany(presetValues(id))}>{PRESET_LABEL[id]}</Control>

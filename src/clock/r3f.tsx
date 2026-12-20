@@ -5,7 +5,7 @@
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 import { clock, RENDER_ORDER } from './frame.ts';
-import { glLost } from '../scene/gl-loss.ts';
+import { glLost } from './gl-loss.ts';
 
 export function ClockBridge() {
   const advance = useThree((s) => s.advance);

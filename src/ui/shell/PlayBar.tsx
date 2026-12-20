@@ -29,6 +29,7 @@ import { HOLD_MS } from '../surface/gesture.ts';
 import { tenthGap } from '../text/line.ts';
 import { holdArms } from './play-hold.ts';
 import { Control } from '../surface/Button.tsx';
+import { SrHeading } from '../a11y/headings.tsx';
 const pb = UI.playbar;
 
 function SpeedMenu() {
@@ -96,6 +97,7 @@ export function Readouts() {
   const ppg = pv != null && ivc != null ? tenthGap(pv, ivc) : null;
   return (
     <section className="readouts" id="strip" aria-label="Clinical readouts">
+      <SrHeading level={2}>Clinical readouts</SrHeading>
       <div className="ro-row">
         <div className="ro-group" data-group="pressure" role="group" aria-label="Pressure">
           <span className="ro-cap" aria-hidden="true">Pressure</span>

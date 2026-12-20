@@ -4,7 +4,7 @@
 import { create } from 'zustand';
 import { useUi } from '../ui-store.ts';
 import { viewAt, type Stop } from '../deck/presenter-machine.ts';
-import { copiedSlideOf } from '../../scene/labels/deck-link.ts';
+import { copiedSlideOf } from '../../decks/hp/copied-of.ts';
 import { scopeLensFor, scopeGrows } from '../../scene/disease/kit/scope-lens-rule.js';
 import type { Slide } from '../../decks/schema.ts';
 

@@ -116,7 +116,7 @@ async function packet() {
     return 0;
   }
   if (sub === 'link' && a) {
-    const { readStateLink } = await import('../src/ui/debug/packet/state.ts');
+    const { readStateLink } = await import('../src/ui/shell/share-state.ts');
     console.log(JSON.stringify(readStateLink(a), null, 2));
     return 0;
   }

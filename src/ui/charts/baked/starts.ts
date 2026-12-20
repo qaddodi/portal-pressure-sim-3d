@@ -7,6 +7,7 @@
 import { engineKey } from './key.ts';
 import { decodeState, encodeState } from './store.ts';
 import { clock } from '../../../clock/frame.ts';
+import { forBuild } from '../../../pwa/for-build.ts';
 
 /** A patient as it starts: the state the figure eases to, its parameters, the fingerprint its readings print, and (when asked for) its trail. */
 export interface StartState { snap: unknown; params: unknown; fp?: unknown; trail?: unknown }
@@ -42,7 +43,7 @@ export function loadStarts(deckId: string): Promise<void> {
     p = !browser ? Promise.resolve() : (async () => {
       try {
         const env = (import.meta as { env?: { BASE_URL?: string } }).env;
-        const r = await fetch(`${env?.BASE_URL ?? '/'}${startsFile(deckId)}`);
+        const r = await fetch(forBuild(`${env?.BASE_URL ?? '/'}${startsFile(deckId)}`));
         if (r.ok) held.set(deckId, (await r.json()) as BakedStarts);
       } catch { /* no file: the start is worked out live */ }
     })();

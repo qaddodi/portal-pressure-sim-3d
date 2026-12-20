@@ -5,7 +5,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { buildRun as buildRunJs, renderRun, parseReport, validateRun, compareRuns, runBlock } from '../src/ui/debug/core/run.js';
 import { finding as findingJs } from '../src/ui/debug/core/finding.js';
 import { buildPacket, packetText, parsePacket } from '../src/ui/debug/core/packet.js';
-import { shortReport, fitMailto } from '../src/ui/debug/core/short.js';
 import { FLAGS, flagOn, flagValue, debugPage } from '../src/ui/debug/flags.ts';
 import { knownFlags } from '../src/ui/debug/flag-meanings.ts';
 import { isPreview } from '../src/ui/debug/gate.ts';
@@ -59,8 +58,6 @@ test('a bug packet round-trips and carries the check sum; a changed packet is re
   const text = packetText(p);
   assert.ok(parsePacket(text).ok);
   assert.equal(parsePacket(text.replace('"csph"', '"cirr"')).ok, false);
-  assert.match(shortReport(p), /1 finding/);
-  assert.ok(encodeURIComponent(fitMailto('hello', 'x'.repeat(9000))).length <= 6000);
 });
 
 test('the flags are one table: the live site opens only the live ones; ?debug is the one name for the page and the old spellings hear it', () => {

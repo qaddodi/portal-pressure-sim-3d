@@ -1,7 +1,7 @@
 // Share links, (src/ui/share-flow.js): `#s=<code>` carries the patient, every setting (the sliders, drugs, shunts and treatments are all
 // in `params`), the view and the selection, so "Copy link to this view" reopens the same scenario, not only the same patient. The code is deck/kit/share-link.js's,
 // so a link made in either app opens in the other. What the 3D figure adds (the lobule or sinusoid view, the hand's turn, zoom and pan) rides in `x`, the bug packet's extras
-// (debug/packet/state.ts cleanExtras): it is ignored, and the flat drawing's camera (`cam`, in its own units) is ignored here.
+// (share-state.ts cleanExtras): it is ignored, and the flat drawing's camera (`cam`, in its own units) is ignored here.
 // ONE link everywhere: the page's own address and `#s=<code>`, in a talk too: there the code also names the talk and its slide (`talk`),
 // so the address is never a second kind (`?script=&slide=&slideId=#s=`, which the app wrote until 9 Dec; it still opens).
 // Nothing here touches the page: `ShareDeps` is what a link acts on, so tests/share-link.test.ts runs it with a fake app.
@@ -9,7 +9,7 @@ import { parseShare, cleanShare, encodeShare as encodeCode } from '../deck/kit/s
 import { PRESETS, deepMerge, defaultParams, sanitizeParamsReport } from '../../engine/hales/portal/scenario.js';
 import { EDGES, NODES } from '../../engine/hales/portal/topology.js';
 import { yoursRecord } from '../../engine/hales/portal/yours.js';
-import { cleanExtras, type Cam } from '../debug/packet/state.ts';
+import { cleanExtras, type Cam } from './share-state.ts';
 import { talkOfCode } from './deep-link.ts';
 import { DEFAULT_LENS } from '../../scene/lenses/model.ts';
 import { BLOOD_DEFAULT } from '../../scene/blood/options.ts';

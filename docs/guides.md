@@ -15,16 +15,16 @@ Two PDFs for the beta testers of the 3D app, served under stable names that test
 
 ## The pictures (25 Nov 2026, review R8)
 
-Ten shots of the running 3D app replace the earlier ones, in place and in the same shapes (five screens, each on a Mac-size window and an iPhone-size one): the top bar with the PREVIEW tab, the main menu open, the Tests card, the portal vein card, and Settings with Send feedback ringed. Each shot is cut to the shape of its place in the PDF; `scripts/capture-guide-shots.mjs` takes them and `scripts/guides-edits.json` (`pictures`) says which shot replaces which picture.
+Ten shots of the running 3D app replace the earlier ones, in place and in the same shapes (five screens, each on a Mac-size window and an iPhone-size one): the top bar with the PREVIEW tab, the main menu open, the Tests card, the portal vein card, and Settings with Copy feedback report ringed. Each shot is cut to the shape of its place in the PDF; `scripts/capture-guide-shots.mjs` takes them and `scripts/guides-edits.json` (`pictures`) says which shot replaces which picture.
 
 ```
-VITE_CHANNEL=preview VITE_BUILD=<branch>@<commit> VITE_FEEDBACK_EMAIL=feedback@example.invalid npx vite --port 5173 --host 127.0.0.1
+VITE_CHANNEL=preview VITE_BUILD=<branch>@<commit> npx vite --port 5173 --host 127.0.0.1
 node scripts/capture-guide-shots.mjs /tmp/shots                 # about 6 minutes: headless Chromium on SwiftShader, one page load a minute
 python3 scripts/guides-pictures.py /tmp/shots                   # lays the ten shots into the committed PDFs (copy-guides.py is retired) and stamps the display face they were taken under
 ```
 
 - **The pill in each picture names the build it was taken on** (`PREVIEW · <commit>`), so a tester's screenshot can be compared with the guide's. Retake after a change to any of the five screens, with `--refresh`; the captions and the words stay.
-- **The Send feedback row only exists when the build has an address** (`VITE_FEEDBACK_EMAIL`, see `feedback.ts`). The capture gives the run a made-up one (`feedback@example.invalid`): the row shows, no picture shows the address, and the guides carry none (`tests/guides.test.ts`). Never give it Mohammad's.
+- **The Settings row is Copy feedback report** and is always there (no address, no build variable). Taking the Settings pictures alone: `GUIDE_SHOTS=5 node scripts/capture-guide-shots.mjs <dir>`, then `python3 scripts/guides-pictures.py <dir> --present` (the other eight pictures and the display-face stamp stay). The guides carry no address (`tests/guides.test.ts`).
 - The figure is drawn by the software renderer, not a GPU: the shading is the same, edges can be a touch softer than on a Mac. Retake on the Mac if a picture ever has to be exact.
 - `--refresh` also says the changed paragraphs again from `guides-edits.json` (found by each paragraph's `find3d` words), so a sentence the app made untrue is a one-line edit there and a `--refresh`.
 
@@ -35,4 +35,4 @@ python3 scripts/guides-pictures.py /tmp/shots                   # lays the ten s
 
 ## When to update them
 
-When a change alters anything a guide shows or says (buttons, Settings rows, Send feedback, the first steps), update both PDFs in the same push and keep the file names. A Settings picture and its rows must match the app's Settings sheet (Appearance: Light, Soft, Dark, Navy, Black, System; Display: Figure Cool, Balanced, Rich and a More page holding Blur effect, Figure detail, Auto detail, Sharp while moving and the Figure depth switches (docs/approved/figure-presets.md); Keyboard shortcuts). `tests/guides.test.ts` checks the files exist, point at the 3D preview and carry no address.
+When a change alters anything a guide shows or says (buttons, Settings rows, Copy feedback report, the first steps), update both PDFs in the same push and keep the file names. A Settings picture and its rows must match the app's Settings sheet (Appearance: Light, Soft, Dark, Navy, Black, System; Display: Figure Cool, Balanced, Rich and a More page holding Blur effect, Figure detail, Auto detail, Sharp while moving and the Figure depth switches (docs/approved/figure-presets.md); Keyboard shortcuts). `tests/guides.test.ts` checks the files exist, point at the 3D preview and carry no address.

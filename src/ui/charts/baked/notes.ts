@@ -4,6 +4,7 @@
 // first load). Under node (a test) it is read from disk.
 import { BAKE_VERSION, engineKey, deckSig, fnv } from './key.ts';
 import { waitFor } from './store.ts';
+import { forBuild } from '../../../pwa/for-build.ts';
 
 /** The notes file's format (with the engine key and BAKE_VERSION it names the file; 2: ...; 4: a hepatic vein's Doppler recorded with the breath held, notes-make.ts BREATH_HELD_KINDS). */
 export const NOTES_VERSION = 4;
@@ -41,7 +42,7 @@ export const loadNotesDeckWhole = (id: string): Promise<void> => (browser ? fetc
 async function fetchDeck(id: string): Promise<void> {
   try {
     const env = (import.meta as { env?: { BASE_URL?: string } }).env;
-    const r = await fetch(`${env?.BASE_URL ?? '/'}${notesFile(id)}`);
+    const r = await fetch(forBuild(`${env?.BASE_URL ?? '/'}${notesFile(id)}`));
     if (r.ok) setNotes(id, (await r.json()) as NotesDeck);
   } catch { /* none: those cards stay off the paper */ }
 }

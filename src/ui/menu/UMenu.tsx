@@ -51,6 +51,7 @@ import { clock, type TimerId } from '../../clock/frame.ts';
 import { Fade, fadeAttrs } from '../fade.tsx';
 import { ACTION_NAMES } from '../shell/action-names.ts';
 import { OWNS_DRAG } from '../surface/gesture.ts';
+import { heading, LEVEL } from '../a11y/headings.tsx';
 const PRESET_SUMMARY: Record<string, string> = Object.fromEntries((PRESETS as { id: string; summary?: string }[]).map((p) => [p.id, p.summary ?? '']));
 const TABS = [...(UI.menus.mainMenu.tabs as readonly { id: MenuTab; label: string }[]), { id: 'histories', label: 'Histories' }] as readonly { id: MenuTab; label: string }[];   // (the third list)
 const TAB_ICON: Record<MenuTab, string> = { present: 'projector', patients: 'scenario', histories: 'clock' };
@@ -434,12 +435,12 @@ export function UMenu() {
         <section className="um-col" data-col="present" id="umcol-present" role="tabpanel" aria-labelledby="umtab-present">
           {topics.map((t) => (
             <Fade key={t.topic} as="div" axis="y" className="um-g" on={!hiddenGroup(t.decks.map((d) => 'd:' + d.id), shownP)}>
-              <div className="um-gl" id={`umt-${t.topic}`}><b>{t.label}</b></div>
+              <div className="um-gl" {...heading(LEVEL.section)} id={`umt-${t.topic}`}><b>{t.label}</b></div>
               <ul aria-labelledby={`umt-${t.topic}`}>{t.decks.map(deckItem)}</ul>
             </Fade>
           ))}
           <Fade as="div" axis="y" className="um-g scripts" on={!mineHidden}>
-            <div className="um-gl" id="umt-mine"><b>{W.yourScripts}</b>
+            <div className="um-gl" {...heading(LEVEL.section)} id="umt-mine"><b>{W.yourScripts}</b>
               <span className="um-gacts">
                 <Control className="um-link" title={W.newTitle} onClick={() => void newScript()}><I n="plus" /><span>{W.yourScriptsNew}</span></Control>
                 <Control className="um-link" title={W.importHint} onClick={openImport}><I n="upload" /><span>{W.yourScriptsImport}</span></Control>
@@ -448,7 +449,7 @@ export function UMenu() {
             {mine.length ? <ul aria-labelledby="umt-mine">{mine.map(scriptItem)}</ul> : <p className="um-note">{W.yourScriptsEmpty}</p>}
           </Fade>
           <Fade as="div" axis="y" className="um-g" on={!words || fold('complete book core 12 all talks pdf print').includes(fold(query))}>
-            <div className="um-gl" id="umt-book"><b>Complete Book</b><span>Magazine notes · US Letter</span></div>
+            <div className="um-gl" {...heading(LEVEL.section)} id="umt-book"><b>Complete Book</b><span>Magazine notes · US Letter</span></div>
             <div className="um-acts" style={{ padding: '4px 12px 10px' }}>
               <Btn icon="book-stack" label="Core 12 talks" onClick={() => notes('book-core')} />
               <Btn icon="book-stack" label="All talks" onClick={() => notes('book')} />
@@ -462,7 +463,7 @@ export function UMenu() {
           </li></ul></Fade>
           {groups.map((g) => (
             <Fade key={g.group} as="div" axis="y" className="um-g" on={!hiddenGroup(g.patients.map((p) => 'p:' + p.id), shownT)}>
-              <div className="um-gl" id={`umg-${g.group}`}><b>{g.group}</b><span>{GROUP_WHERE[g.group] || ''}</span></div>
+              <div className="um-gl" {...heading(LEVEL.section)} id={`umg-${g.group}`}><b>{g.group}</b><span>{GROUP_WHERE[g.group] || ''}</span></div>
               <ul aria-labelledby={`umg-${g.group}`}>
                 {g.patients.map((p) => {
                   const k = 'p:' + p.id;
@@ -479,7 +480,7 @@ export function UMenu() {
         <section className="um-col" data-col="histories" id="umcol-histories" role="tabpanel" aria-labelledby="umtab-histories">
           {historyGroups.map((g) => (
             <Fade key={g.group} as="div" axis="y" className="um-g" on={!hiddenGroup(g.rows.map((h) => 'h:' + h.id), shownH)}>
-              <div className="um-gl" id={`umh-${g.group}`}><b>{g.group}</b><span>{g.where}</span></div>
+              <div className="um-gl" {...heading(LEVEL.section)} id={`umh-${g.group}`}><b>{g.group}</b><span>{g.where}</span></div>
               <ul aria-labelledby={`umh-${g.group}`}>
                 {g.rows.map((h) => {
                   const k = 'h:' + h.id;

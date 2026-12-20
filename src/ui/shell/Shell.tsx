@@ -51,6 +51,7 @@ import { boxesOf, figureRoom, panelReach, usePanelRoom } from '../surface/room.t
 import { lazyRetry } from '../../boot/lazy-retry.ts';
 
 import { clock } from '../../clock/frame.ts';
+import { APP_TITLE, figureHeading } from '../a11y/page-headings.ts';
 import { publishScreenVars, watchViewport } from './viewport-watch.ts';
 /** The screen's size and its safe areas, measured when either changes (never per frame). Free play needs it too: the talk's own UI measures only while it is mounted. */
 function useViewport(probe: React.RefObject<HTMLDivElement | null>) {
@@ -219,6 +220,8 @@ export function Shell() {
   useChromeClaims(thumb);
   return (
     <>
+      {/* (the page's one h1, first in the page and outside .app, which a talk makes inert: the talk's slides are h2 under it) */}
+      <h1 className="sr-only">{APP_TITLE}</h1>
       {mode === 'deck' && <KeptDeckUiSlot />}
       <div className="sh-root" data-device={device} data-bottom={thumb} data-mode={mode} style={METRICS}>
         <div ref={probe} aria-hidden="true" style={{ position: 'absolute', visibility: 'hidden', pointerEvents: 'none', paddingTop: 'var(--safe-t)', paddingRight: 'var(--safe-r)', paddingBottom: 'var(--safe-b)', paddingLeft: 'var(--safe-l)' }} />
@@ -226,6 +229,7 @@ export function Shell() {
           + `${chartUp ? ' bt-up' : ''}${treatUp ? ' treat-up' : ''}${caseOn ? ' case-on' : ''}${testsCls}`} id="app" ref={appRef} inert={mode === 'deck'}>
           <KeptTopBar />
           <main className={`stage-wrap${view === 'circuit' ? ' cmap' : ''}`} id="stageWrap" aria-label="Figure">
+            <h2 className="sr-only">{figureHeading(view)}</h2>
             <div className={`stage-view${view === 'lobule' || view === 'sinusoid' ? ' in-lobule' : ''}`} id="stageView"><KeptZoomGroup /></div>
             <KeptCredit />
             <KeptDock thumb={thumb} caseOn={caseOn} />

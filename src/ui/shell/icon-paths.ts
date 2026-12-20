@@ -80,8 +80,6 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5.5M12 7.5v.01',
   // Privacy
   lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
-  // Send feedback
-  mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
   // Copy link
   share: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   // Print notes

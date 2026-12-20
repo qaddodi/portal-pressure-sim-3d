@@ -12,7 +12,7 @@ import { useSlidePin } from '../tests/slide/pin.ts';
 import { useUi } from '../ui-store.ts';
 import { viewAt } from './presenter-machine.ts';
 import { useFigure } from '../../scene/labels/store.ts';
-import { copiedSlideOf } from '../../scene/labels/deck-link.ts';
+import { copiedSlideOf } from '../../decks/hp/copied-of.ts';
 import { useStates } from '../../decks/hp/calc.ts';
 import { useLapse, startFpOf } from '../../decks/hp/lapse.ts';
 import { useVariant } from '../talk/variant-words.ts';

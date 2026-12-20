@@ -45,3 +45,18 @@ test('the retired keys are taken off at the first read, and live keys are left a
   await import(`../src/state/settings.ts?fresh=${Date.now()}`);
   assert.deepEqual([...kept.keys()], ['pps3d.settings.v1']);
 });
+
+test('the storage prefix carries the page folder, and unscoped keys move in once', async () => {
+  const { scopeOf, prefixFor, adoptLegacyKeys } = await import('../src/state/storage-scope.ts');
+  assert.equal(prefixFor('/'), 'pps3d.');
+  assert.equal(prefixFor(undefined), 'pps3d.');
+  assert.equal(prefixFor('/portal-pressure-sim-3d/preview/index.html'), 'pps3d@portal-pressure-sim-3d-preview.');
+  assert.notEqual(prefixFor('/portal-pressure-sim-3d/'), prefixFor('/portal-pressure-sim-3d/preview/'));
+  assert.equal(scopeOf('/Other Repo/'), 'other-repo');
+  const m = new Map<string, string>([['pps3d.settings.v1', '{"a":1}'], ['pps3d.blood', 'x'], ['unrelated', 'y']]);
+  const st = { get length() { return m.size; }, key: (i: number) => [...m.keys()][i] ?? null, getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); }, removeItem: (k: string) => { m.delete(k); } };
+  const p = prefixFor('/r/preview/');
+  assert.equal(adoptLegacyKeys(st, p), 2);
+  assert.deepEqual([...m.keys()].sort(), [`${p}blood`, `${p}settings.v1`, 'unrelated'].sort());
+  assert.equal(adoptLegacyKeys(st, 'pps3d.'), 0);
+});

@@ -5,8 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NETWORK } from '../src/scene/vessels/network.ts';
 import { setSmoothJoins } from '../src/scene/vessels/join-mode.ts';
-import { shuntEnds } from '../src/scene/vessels/shunt-ends.ts';
-import { REST, coursesOf, tubularOf } from '../src/scene/vessels/shape.ts';
+import { REST, coursesOf, shuntEnds, tubularOf } from '../src/scene/vessels/shape.ts';
 import { buildTubes } from '../src/scene/vessels/tubes.ts';
 import { isPermanent, nearestOnPolyline } from '../src/scene/vessels/skin/inventory.ts';
 

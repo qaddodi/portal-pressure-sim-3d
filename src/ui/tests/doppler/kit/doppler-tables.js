@@ -73,7 +73,6 @@ export function rangeNoteOf(p, normal, d) {
   }
   return t;
 }
-export const PROBES_BY_ID = new Map(PROBES.map((p) => [p.id, p]));
 export const PI_TEXT = [];   // (the calipers' index in words, for each hundredth up to 3)
 for (let i = 0; i <= 300; i++) PI_TEXT.push(`PI ${fmt(i / 100, 2)}`);
 export const SWEEP_SECONDS = [6, 3, 12];

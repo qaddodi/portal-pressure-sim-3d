@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Group } from 'three';
 import { checkText, limitsOf, runGlCheck } from '../src/debug/gl-check-run.ts';
-import type { GlHandle } from '../src/debug/gl-ref.ts';
+import type { GlHandle } from '../src/shared/gl-ref.ts';
 import { rawPrograms } from '../src/debug/gl-registry.ts';
 
 const FIBRO = readFileSync('src/ui/tests/fibro/kit/fibro-gl.js', 'utf8');

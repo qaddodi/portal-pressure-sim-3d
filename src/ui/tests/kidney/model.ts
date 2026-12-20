@@ -30,8 +30,6 @@ export const WORDS = {
   waiting: 'The model is not running yet.',
 } as const;
 
-/** The scale of the sodium bar, mmol/day, and of the water bars, L/day: the diet (and so the balance line) sits at the same place in every patient. */
-export const NA_SCALE = 100, L_SCALE = 0.7;
 /** Retained (or the diuretic's share) smaller than this is not named: the bars already say it (the settled treated patient is within a mmol of balance). */
 const NAME_MIN = 3;
 

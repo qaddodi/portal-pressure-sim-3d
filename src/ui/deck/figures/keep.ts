@@ -48,7 +48,7 @@ function ask<T>(db: IDBDatabase, mode: IDBTransactionMode, f: (s: IDBObjectStore
 }
 
 /** Whether talk `id`'s figures are kept for this build, read now: the menu calls it when it shows a talk, so its Print notes knows in the tap. */
-export async function primeKept(id: string, mine: object | null = null): Promise<boolean> {
+async function primeKept(id: string, mine: object | null = null): Promise<boolean> {
   const build = buildNow(), db = build ? await open() : null;
   if (!db) return false;
   const k = keepKey(build, id, mine), has = (await ask(db, 'readonly', (s) => s.getKey(k))) !== undefined;

@@ -12,8 +12,8 @@ export function TitleCard({ deck, page, pages }: { deck: Deck; page: number; pag
   return (
     <>
       <div className="pz-ph">
-        {(whole || page === 0) && <h1 className="pz-dtitle">{deck.title}</h1>}
-        <h2 className="pz-h">{whole ? OUTLINE_TITLE : head ? OUTLINE_HEAD : OBJECTIVES_TITLE}</h2>
+        {(whole || page === 0) && <h2 className="pz-dtitle">{deck.title}</h2>}
+        <h3 className="pz-h">{whole ? OUTLINE_TITLE : head ? OUTLINE_HEAD : OBJECTIVES_TITLE}</h3>
       </div>
       <div className="pz-outline">
         {head && (
@@ -24,7 +24,7 @@ export function TitleCard({ deck, page, pages }: { deck: Deck; page: number; pag
         )}
         {objectives && deck.objectives.length > 0 && (
           <section className="pzo-obj">
-            <h2 className="pz-sub">{OBJECTIVES_HEAD}</h2>
+            <h3 className="pz-sub">{OBJECTIVES_HEAD}</h3>
             <ul>{deck.objectives.map((o) => <li key={o}>{o}</li>)}</ul>
           </section>
         )}

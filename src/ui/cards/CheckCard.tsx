@@ -78,7 +78,7 @@ export function CheckCard({ deck, page = 0, pages = 1 }: { deck: Deck; page?: nu
     <>
       <NameTab deck={deck} air={false} />
       <div className="pz-ph">
-        <h1 className="pz-h">{CHECK_TITLE}</h1>
+        <h2 className="pz-h">{CHECK_TITLE}</h2>
         {/* (cut into parts on a screen too small for it, each part is a card of its own with no page counter: the questions number on from the last part's, review 3 Dec Q8 (a)) */}
         <p className="pz-line">{CHECK_LINE}</p>
       </div>

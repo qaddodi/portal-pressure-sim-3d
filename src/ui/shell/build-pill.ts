@@ -1,7 +1,8 @@
 // The build pill's pure parts (the tab itself is BuildPill.tsx).
 
-/** The text after "PREVIEW · ": the commit of `VITE_BUILD` ("branch@commit"), or nothing in a local run. */
-export const buildLabel = (build: string | undefined): string => { const c = (build ?? '').split('@').pop() ?? ''; return c && c !== 'dev' && c !== 'local' ? c : ''; };
+// (the commit label is the offline layer's, src/pwa/build-label.ts: the pill reads it, the service worker's cache name too; docs/layers.md)
+import { buildLabel } from '../../pwa/build-label.ts';
+export { buildLabel };
 export const BADGE_H = 16;
 /** The pill's two grounds, the only two it has: orange for the build this page runs, green when a newer one is out (tap to update).
  *  Nothing about the build's checks or the test suite is ever shown on it (Mohammad, 27 Nov: beta testers see it). */

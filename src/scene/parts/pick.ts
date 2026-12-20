@@ -11,17 +11,18 @@ import { COURSES } from '../circuit/course.ts';
 import { mapToScene, turnScenePt } from '../circuit/map.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
+import { PICK_REACH } from './pick-reach.ts';
 
 export const pickPart = scenePart<CelScene>()({
   /** The vessel under a point of the canvas (CSS px), or null: what a shunt's pointer is over. */
   vesselAtPoint(x: number, y: number): string | null {
     // (the vessel half of pickTargetAt alone: its organ, gut and fluid rays ran where no vessel is found and were thrown away; 1.70 to 0.57 ms a point, same ids)
-    return this.pickAt(x, y, this.shuntRay) ?? (this.figureView === 'body' ? this.nearVessel(x, y, 12) : null);
+    return this.pickAt(x, y, this.shuntRay) ?? (this.figureView === 'body' ? this.nearVessel(x, y, PICK_REACH.body.mouse) : null);
   },
   /** The vessel the pointer is on, in the Circuit: the nearest drawn course within a thumb's reach (screen px). */
   pickCircuit(x: number, y: number): string | null {
     if (this.circuit.t < 1) return null;
-    const rr = this.circuit.rr, reach = this.phone ? 16 : 10;
+    const rr = this.circuit.rr, reach = this.phone ? PICK_REACH.circuit.phone : PICK_REACH.circuit.mouse;
     let best: string | null = null, bestD = reach * reach;
     const v3 = new Vector3(), a = { x: 0, y: 0 };
     const along = (id: string, pts: readonly (readonly [number, number])[]): void => {
@@ -64,7 +65,8 @@ export const pickPart = scenePart<CelScene>()({
   /** What a tap at canvas point (x, y) opens, in the order (stage.js pick): the vessel under it, else the nearest vessel within reach of the finger (12 px, 18 for a touch),
    *  else the organ under it (the liver with its lobe, the heart, the spleen), else the belly's fluid, else nothing. Only the body takes organ and fluid taps (the Circuit has no organs). */
   pickTargetAt(x: number, y: number, raycaster: Raycaster, touch = false): FigureHit | null {
-    const edge = this.pickAt(x, y, raycaster) ?? (this.figureView === 'body' ? this.nearVessel(x, y, touch ? 18 : 12) : null);
+    const reach = touch ? PICK_REACH.body.touch : PICK_REACH.body.mouse;
+    const edge = this.pickAt(x, y, raycaster) ?? (this.figureView === 'body' ? this.nearVessel(x, y, reach) : null);
     if (edge) return { type: 'edge', id: edge };
     if (this.figureView !== 'body' || this.circuit.t > 0.5 || this.bodyShown < 0.5) return null;
     const o = this.disease.organs.pick(raycaster);   // (the ray is the one pickAt set)

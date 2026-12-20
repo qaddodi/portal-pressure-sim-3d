@@ -1,4 +1,4 @@
-import { clock } from '../../clock/frame.ts';
+import { clock } from '../clock/frame.ts';
 // Errors the page caught, counted: a window error, an unhandled rejection, and any `caught(site, error)` a module reports. The screen report's health
 // part, the Sweep and the Full check read the count; none of it runs per frame.
 interface Caught { site: string; message: string; at: number }

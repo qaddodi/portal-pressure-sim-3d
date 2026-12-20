@@ -98,8 +98,6 @@ function lean(p, poly, q, c) {
 const giveAt = (p, mouth) => 1 - smooth(Math.min(1, Math.max(0, (Math.hypot(p[0] - mouth[0], p[1] - mouth[1]) - GAS.reach[0]) / (GAS.reach[1] - GAS.reach[0]))));
 /** How near the wall the skin may come at a point: the seat at the junction, the margin away from it, eased between. */
 const standoff = (w) => GAS.seat + (GAS.margin - GAS.seat) * (1 - w);
-/** How near the wall the skin may come at a point p (given the cardia): the seat within the junction's reach, GAS.margin beyond it. */
-export const standoffAt = (p, mouth = [esoAt(251).c, 251]) => standoff(giveAt(p, mouth));
 /**
  * A balloon's outline (a ring of points) pressed on the wall: each point is eased back along the wall's normal to stand off the wall by at
  * least the standoff for where it is (the seat at the cardia, GAS.margin away from it), and softly: clearance c becomes
@@ -119,51 +117,6 @@ export function wallPress(ring, poly = paintedOutline(), mouth = [esoAt(251).c, 
     return d < 1e-4 ? p : [p[0] + n[0] * d, p[1] + n[1] * d];
   });
   return { ring: out, deepest, over };
-}
-/**
- * The balloon drawn up against the cardia does not stand off it: it is soft, the traction holds it to the junction, and it spreads across the whole of the
- * opening, the lesser curvature below it and the roof beside it, not only where the pear happened to meet them. Each point of the ring within the junction's reach
- * and within GAS.snug[0] of the wall is drawn out along the wall's normal until it stands the seat off it (a gap of GAS.snug[1] or more is left alone, the pull
- * easing off between), by `amount` (0 … 1, the traction's and the filling's): the cone's shoulder lies against the wall all across the cardia, and the flat top
- * of the balloon closes the opening. Away from the junction nothing moves.
- */
-export function snugPress(ring, amount, poly = paintedOutline(), mouth = [esoAt(251).c, 251]) {
-  if (amount <= 0) return ring;
-  const [near, far] = GAS.snug, n = ring.length;
-  const hold = (p) => standoff(giveAt(p, mouth)) + 0.3;   // (the nearest the skin comes to the wall at a point)
-  const apex = (p) => smooth(Math.min(1, Math.max(0, (Math.hypot(p[0] - mouth[0], p[1] - mouth[1]) - 4) / 8)));   // (not the neck at the tube: that stays on it)
-  // How far each point is drawn, as a vector along the wall's normal to it: out to the wall.
-  let move = ring.map((p) => {
-    const w = giveAt(p, mouth) * apex(p);
-    if (w <= 0) return [0, 0];
-    const { c, n: nr } = probe(p, poly), gap = c - hold(p);
-    if (gap <= 0) return [0, 0];
-    const d = gap * w * amount * lean(p, poly, [p[0] - nr[0] * c, p[1] - nr[1] * c], c) * (1 - smooth(Math.min(1, Math.max(0, (gap - near) / (far - near)))));
-    return [-nr[0] * d, -nr[1] * d];
-  });
-  // The pull itself is eased along the skin (a few passes of its neighbours' average), so the skin follows the wall in one smooth sweep, no corner where the pull begins.
-  for (let pass = 0; pass < 8; pass++) move = move.map((m, i) => { const a = move[(i + n - 1) % n], b = move[(i + 1) % n]; return [(a[0] + 2 * m[0] + b[0]) / 4, (a[1] + 2 * m[1] + b[1]) / 4]; });
-  // (Never through the wall: where the skin would come nearer than its standoff, the pull is eased back until it does not.)
-  const drawn = ring.map((p, i) => {
-    let f = 1;
-    for (let k = 0; k < 6; k++, f *= 0.6) {
-      const q = [p[0] + move[i][0] * f, p[1] + move[i][1] * f];
-      if (clearance(q, poly) >= Math.min(hold(q), clearance(p, poly))) return q;
-    }
-    return p;
-  });
-  // Where the skin was drawn out to a wall, a long stretch between two points is stepped, so a curve drawn through them does not swing.
-  const out = [];
-  drawn.forEach((p, i) => {
-    out.push(p);
-    const q = drawn[(i + 1) % n], m = Math.floor(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3.5);
-    for (let j = 1; j <= m; j++) out.push([p[0] + ((q[0] - p[0]) * j) / (m + 1), p[1] + ((q[1] - p[1]) * j) / (m + 1)]);
-  });
-  // (And a last look: a point the stepping left nearer the wall than its standoff is eased back off it.)
-  return out.map((p) => {
-    const { c, n: nr } = probe(p, poly), s = standoff(giveAt(p, mouth)) + 0.05;
-    return c >= s ? p : [p[0] + nr[0] * (s - c), p[1] + nr[1] * (s - c)];
-  });
 }
 
 // ── The pear ──────────────────────────────────────────
@@ -312,14 +265,6 @@ export function arcAtY(y, path = tubePath()) {
   while (i < path.pts.length - 1 && path.pts[i][1] < y) i++;
   const p = path.pts[i - 1], q = path.pts[i], u = (y - p[1]) / ((q[1] - p[1]) || 1);
   return path.arc[i - 1] + (path.arc[i] - path.arc[i - 1]) * u;
-}
-/**
- * Where the tube's tip is, as a length along the path: it slides in (a, 0 … 1) to GAS.slack past where it rests, then the traction (q, 0 … 1) draws
- * it up by that much, the gastric balloon seating against the cardia. Everything on the tube sits at its own distance behind the tip.
- */
-export function tubeTip(a, q = 0, path = tubePath()) {
-  const g = Math.min(1, Math.max(0, a));
-  return g * path.total - GAS.slack * Math.min(1, Math.max(0, q)) * g;
 }
 /**
  * A sheath on the tube between two lengths along it (s0 above s1), its half width half(t) at t (0 … 1) of the way down it: the balloon collapsed

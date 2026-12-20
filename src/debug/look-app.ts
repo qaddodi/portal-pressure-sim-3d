@@ -10,7 +10,7 @@ import { clock } from '../clock/frame.ts';
 import { cel, sceneApi } from '../scene/api.ts';
 import { useBlood } from '../scene/blood/options.ts';
 import { parseState, type LookState } from './look-states.ts';
-import { lookCapture } from './look-hook.ts';
+import { lookCapture } from '../scene/gl/look-hook.ts';
 
 export interface CaptureInfo { settled: boolean; ms: number; w: number; h: number; look: string; view: string; preset: string; build: string }
 export interface LookApi {

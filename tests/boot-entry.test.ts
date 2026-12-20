@@ -27,16 +27,11 @@ test('the walk sees the app (it is not vacuous)', () => {
 });
 
 test('the boot entry does not statically import the debug pages, the charts gallery or the chart registry', () => {
-  // the few lines of each that decide whether to fetch the rest stay in the entry
-  const stubs = new Set(['src/ui/debug/mount.ts', 'src/ui/debug/flags.ts', 'src/ui/debug/gate.ts', 'src/ui/debug/caught.ts',
-    'src/debug/shader-guard.ts', 'src/debug/shader-fail.ts', 'src/debug/gl-ref.ts',
-    'src/ui/debug/packet/state.ts', 'src/debug/look-hook.ts']);   // (the state link's pure cleaning, which the share link uses: 139 lines, imports only a type)
-  const limit = (s: string) => (s === 'src/ui/debug/packet/state.ts' ? 13000 : 8000);   // (flags.ts is the table of every ?flag, rows of id, group, gate: what each means is prose in flag-meanings.ts, which the entry never loads, so the stub does not grow with the words)
-  const heavy = (f: string) => f.startsWith('src/parity/') || f === 'src/ui/charts/registry.ts' || f.startsWith('src/ui/charts/gallery/') || f.startsWith('src/debug/')
-    || (f.startsWith('src/ui/debug/') && !f.startsWith('src/ui/debug/core/'));   // (debug/core: the short report text Send feedback puts in its mail)
-  const found = files.filter((f) => heavy(f) && !stubs.has(f));
+  // (20 Dec 2026, docs/layers.md: no stubs left. The gate and flags are shared/debug, the shader guard scene/gl, the share link's state ui/shell, and debug/ is fetched, lint rule debug-import)
+  const heavy = (f: string) => f.startsWith('src/parity/') || f === 'src/ui/charts/registry.ts' || f.startsWith('src/ui/charts/gallery/') || f.startsWith('src/debug/') || f.startsWith('src/ui/debug/');
+  const found = files.filter(heavy);
   assert.deepEqual(found.map(chain), [], 'a debug, gallery or parity module is statically imported by the boot entry (use a dynamic import)');
-  for (const s of stubs) if (files.includes(s)) assert.ok(statSync(resolve(root, s)).size < limit(s), `${s} is a stub of a few lines`);
+  for (const s of ['src/shared/debug/flags.ts', 'src/shared/debug/gate.ts']) if (files.includes(s)) assert.ok(statSync(resolve(root, s)).size < 8000, `${s} is a stub of a few lines`);
 });
 
 test('no chart family is in the boot entry through the registry: only what a card on the first screen draws with', () => {

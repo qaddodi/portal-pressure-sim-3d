@@ -84,7 +84,7 @@ function edt1(f: Float32Array, n: number, off: number, stride: number, v: Int32A
  * trilinear blending, so a query is
  * a handful of multiplies (the balloon's seat asks for tens of thousands). Positive in the lumen, negative outside the stomach; a point off the grid is outside.
  */
-export function meshClearance(pos: ArrayLike<number>, index: ArrayLike<number>, yMin: number, yMax: number): (x: number, y: number, z: number) => number {
+function meshClearance(pos: ArrayLike<number>, index: ArrayLike<number>, yMin: number, yMax: number): (x: number, y: number, z: number) => number {
   return drain(meshClearanceSteps(pos, index, yMin, yMax));
 }
 /** Runs a stepwise build to its end. */

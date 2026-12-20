@@ -9,9 +9,9 @@ import { braidRootEnds } from './braid-arm.ts';
 import { PHASE_2_NODES } from './nodes.ts';
 import { DIVIDED } from '../divide.ts';
 import { SKIN_GROWERS, type SkinArm, type SkinJunction, type Vec3 } from './types.ts';
+import { PERMANENT_KINDS, isPermanent, nearestOnPolyline } from './permanent.ts';
+export { PERMANENT_KINDS, isPermanent, nearestOnPolyline };
 
-/** The kinds of vessel that are permanent (spec 4.1): a skin is built only where these meet. Collaterals and shunts grow from nothing and keep the fork method (`nbr`, `bury`); feeders are strands of a host. */
-export const PERMANENT_KINDS: ReadonlySet<string> = new Set(['vein', 'artery', 'arteriole', 'liver']);
 /** How far (in widest-arm radii) an arm's end may lie from J (spec 4.2): fitEnds puts the branches onto the trunk (ATTACH_REACH 1.6); the gap left, CV_R's liver beds at 1.72, the hull spans. */
 export const SKIN_REACH = 6;
 /**
@@ -51,8 +51,6 @@ export function declaredRuns(arms: readonly Pick<SkinArm, 'vesselId' | 'end'>[])
 export const MIN_ARMS = 3;
 export const MAX_ARMS = 6;
 
-/** Whether a vessel is a permanent tube: one of the kinds above and not a feeder strand (`~F:`). */
-export const isPermanent = (v: NetVessel): boolean => !v.feeder && !v.id.includes('~F') && PERMANENT_KINDS.has(v.kind);
 
 /** The end of a permanent vessel that sits at `node`, as listed by the network: 0 its start, 1 its end (a vessel with both ends on one node counts twice). */
 export function permanentEndsByNode(network: readonly NetVessel[]): Map<string, { v: NetVessel; end: 0 | 1 }[]> {
@@ -92,20 +90,6 @@ export const NEAR_R = 1.6;
 /** A side-wall point is not at a host's end: within this share of its length of either end the host is a plain end arm, not a side one. */
 export const SIDE_EDGE = 0.02;
 
-/** The nearest point of a polyline to `p`: its distance, its share of the polyline's length (0..1) and the point. */
-export function nearestOnPolyline(pts: readonly Vec3[], p: Vec3): { d: number; u: number; at: Vec3 } {
-  let total = 0;
-  const cum = [0];
-  for (let i = 1; i < pts.length; i++) { total += Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1], pts[i]![2] - pts[i - 1]![2]); cum.push(total); }
-  let best = Infinity, bu = 0, bat: Vec3 = pts[0]!;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i]!, b = pts[i + 1]!, ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]] as const, l2 = ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2];
-    const t = l2 > 0 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1] + (p[2] - a[2]) * ab[2]) / l2)) : 0;
-    const q: Vec3 = [a[0] + ab[0] * t, a[1] + ab[1] * t, a[2] + ab[2] * t], d = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-    if (d < best) { best = d; bat = q; bu = total > 0 ? (cum[i]! + t * (cum[i + 1]! - cum[i]!)) / total : 0; }
-  }
-  return { d: best, u: bu, at: bat };
-}
 
 /** The point at share `u` of a polyline's length. */
 export function pointAtShare(pts: readonly Vec3[], u: number): Vec3 {

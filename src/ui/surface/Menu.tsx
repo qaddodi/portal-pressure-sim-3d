@@ -34,6 +34,7 @@ import { escapeInField } from './layers.ts';
 import { trapStep, menuFocusTarget } from './dialog-fit.ts';
 import { menuDomId } from './kinds.ts';
 import { MENU_SKINS, headOf, type MenuId, type MenuSkin, type MenuWidth } from './menu-head.ts';
+import { SrHeading, heading, LEVEL } from '../a11y/headings.tsx';
 import './menu.css';
 
 export type { MenuId, MenuSkin, MenuWidth };
@@ -157,7 +158,7 @@ function MenuPageView({ page, pushed, geo, leaving, onBack, onClose }: { page: M
     <div ref={el} className="menu-page" role="group" aria-label={page.title} inert={!pushed} style={geo ? { top: geo.top, height: geo.ch } : undefined}>
       <div className="sheet-head">
         <button type="button" className="menu-item menu-back" onClick={() => push.current?.pop(0)}><I n="chev-left" />{page.back}</button>
-        <span className="sheet-t">{page.title}</span>
+        <span className="sheet-t" {...heading(LEVEL.section)}>{page.title}</span>
         <CloseX onClose={onClose} />
       </div>
       {page.body}
@@ -203,11 +204,14 @@ function MenuFrame(p: MenuProps & { ctl: MenuCtl }) {
   const found = useSheetRoot(), root = mount === 'sheets' ? found : null;
   if (!shown || (mount === 'sheets' && !root)) return null;
   const h = headOf(mode, { field: field != null, always: headAlways });
+  // (the menu's title is its h2: the head's own words when a head shows them, else a name only a reader meets)
+  const titled = h.head && h.title === 'title';
   const rows = (<>
+    {!titled && <SrHeading level={LEVEL.menu}>{title}</SrHeading>}
     {h.grab && <GrabBar />}
     {h.head && (
       <div className={s.head}>
-        {h.title === 'field' ? field : <span className={s.title || undefined}>{title}</span>}
+        {h.title === 'field' ? field : <span className={s.title || undefined} {...heading(LEVEL.menu)}>{title}</span>}
         <CloseX label={closeLabel} onClose={close} className={s.x || undefined} />
       </div>
     )}

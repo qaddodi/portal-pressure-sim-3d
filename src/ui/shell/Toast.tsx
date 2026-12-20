@@ -16,7 +16,7 @@ interface Shown { id: number; text: string; label: string | null; tone: 'info' |
 const ofToast = (t: NonNullable<ReturnType<typeof useShell.getState>['toast']>): Shown => ({ id: t.id, text: t.text, label: t.action?.label ?? null, tone: t.tone });
 
 /** One line at the foot, faded in and out (opacity and transform). A second note while one is showing crossfades its words in place (the old fade out over TOAST_SWAP_MS, the new fade in), so the words never pop.
- *  The last text stays in place while the note fades out so nothing jumps. A finger or the pointer on the note holds it (the store times it). A toast may carry one button (Send feedback's "Copy full report"). */
+ *  The last text stays in place while the note fades out so nothing jumps. A finger or the pointer on the note holds it (the store times it). A toast may carry one button. */
 export function Toast() {
   const t = useShell((s) => s.toast);
   const [shown, setShown] = useState<Shown>({ id: 0, text: '', label: null, tone: 'info' });

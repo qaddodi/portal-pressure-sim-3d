@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, wideHasHits, naSpellingHits } from '../scripts/lint-rules.mjs';
+import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, wideHasHits, naSpellingHits, importCycles } from '../scripts/lint-rules.mjs';
 import { commentRuns, commentExcess, commentJudged } from '../scripts/comment-lines.mjs';
 import { newTestFileProblems } from '../scripts/test-growth.mjs';
 import { TEXT_RATCHETS, countText } from '../scripts/text-ratchets.mjs';
@@ -105,6 +105,12 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['scene-imports-ui', 'src/scene/labels/x.ts',
     "import { reduced } from '../../ui/a11y/motion.ts'; export { y } from '../../ui/y.ts'; const m = import('../../ui/z.ts'); import type { T } from '../../ui';",
     "import { reduced } from '../../shared/a11y/motion.ts'; import { u } from '../ui-like/x.ts'; const k = import('./ui/x.ts'); import { create } from 'zustand'; export { q } from './store.ts';"],
+  ['debug-import', 'src/ui/shell/x.ts',
+    "import { cleanExtras } from '../debug/packet/apply.ts'; export { a } from '../../debug/gl-check.tsx'; import { b, type C } from '../debug/audit/judge.ts';",
+    "import type { A } from '../debug/audit/judge.ts'; import { type B } from '../../debug/snapshot/types.ts'; const m = import('../debug/mount.ts'); import { f } from '../../shared/debug/flags.ts'; export type { D } from '../debug/x.ts';"],
+  ['layer-order', 'src/decks/x.ts',
+    "import { useUi } from '../ui/ui-store.ts'; export { s } from '../scene/api.ts'; import { b } from '../boot/spans.ts';",
+    "import type { U } from '../ui/ui-store.ts'; const m = import('../scene/api.ts'); import { c } from '../clock/frame.ts'; import { f } from '../clinical/facts.ts'; import { e } from '../engine/index.ts';"],
   ['shared-imports-up', 'src/shared/x.ts',
     "import { useShell } from '../ui/shell/store.ts'; import { cel } from '../scene/api.ts';",
     "import { clock } from '../clock/frame.ts'; import { a } from './a11y/motion.ts'; import { create } from 'zustand';"],
@@ -198,6 +204,14 @@ test('touched rules: an old hit stands, a hit on a line the branch adds or chang
   assert.deepEqual(lines(new Map([['src/scene/x.ts', new Set([1, 4, 6, 8])]])), [1, 8], 'lint-ok on the line above (4) or on the line (6) excuses it');
   assert.deepEqual(lines(new Map([['src/scene/new.ts', null], ['src/scene/x.ts', null]])), [1, 8], 'a new file is all touched');
   assert.deepEqual(touchedHits(hits, null, textOf, isTouched), [], 'when the touched lines are not known the caller reports that, nothing is guessed here');
+});
+
+test('import cycles: a loop of value imports is found, a type import or a dynamic import closes none, and src has none (docs/layers.md)', () => {
+  const f = (path: string, text: string) => ({ path, text });
+  assert.deepEqual(importCycles([f('src/a/x.ts', "import { y } from './y.ts';"), f('src/a/y.ts', "export { x } from './x.ts';"), f('src/a/z.ts', "import { x } from './x.ts';")]), [['src/a/x.ts', 'src/a/y.ts']]);
+  assert.deepEqual(importCycles([f('src/a/x.ts', "import { y } from './y.ts';"), f('src/a/y.ts', "import type { X } from './x.ts'; const m = import('./x.ts');")]), []);
+  const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(`${dir}/${e.name}`) : /\.(tsx?|m?js)$/.test(e.name) && !e.name.endsWith('.d.ts') ? [`${dir}/${e.name}`] : []);
+  assert.deepEqual(importCycles(walk('src').map((p) => f(p, readFileSync(p, 'utf8')))), []);
 });
 
 test('unresolved merge conflict markers are found, ordinary lines and rulers are not', () => {
@@ -458,6 +472,18 @@ test('comment-lines: judged against the file at the fork point: shorter or the s
   assert.equal(judgeRatchet({ 'src/ui/new.ts': excess('src/ui/new.ts', '// 1\n// 2\n// 3\n') }, {}).over.length, 1);   // a new file starts clean
   for (const p of ['src/engine/hales/x.ts', 'src/ui/action/shunt-rules.ts', 'src/ui/x.generated.ts', 'src/ui/x.d.ts', 'docs/x.ts', 'tests/fixtures/x.json']) assert.equal(commentJudged(p), false, p);
   for (const p of ['src/ui/x.ts', 'src/ui/x.css', 'tests/x.test.ts', 'scripts/x.mjs']) assert.equal(commentJudged(p), true, p);
+});
+
+test('file-lines: a file over 800 lines may not grow and a new one may not start over; generated, copied, engine and type stubs are not judged', () => {
+  const rule = TEXT_RATCHETS.find((r) => r.id === 'file-lines')!;
+  const lines = (n: number) => 'x();\n'.repeat(n);
+  const at = (path: string, n: number) => (countText(rule, [{ path, text: lines(n) }]) as Record<string, number>)[path] ?? 0;
+  assert.equal(at('src/ui/a.ts', 800), 0);
+  assert.equal(at('src/ui/a.ts', 850), 50);
+  assert.equal(judgeRatchet({ 'src/ui/a.ts': at('src/ui/a.ts', 850) }, { 'src/ui/a.ts': 50 }).over.length, 0);
+  assert.equal(judgeRatchet({ 'src/ui/a.ts': at('src/ui/a.ts', 851) }, { 'src/ui/a.ts': 50 }).over.length, 1);
+  assert.equal(judgeRatchet({ 'src/ui/new.ts': at('src/ui/new.ts', 801) }, {}).over.length, 1);
+  for (const p of ['src/engine/hales/x.ts', 'src/ui/x.generated.ts', 'src/ui/x.copied.js', 'src/ui/x.d.ts', 'tests/x.test.ts']) assert.equal(at(p, 2000), 0, p);
 });
 
 test('new-test-file: a new tests/**/*.test.ts must name its feature with a path that exists; old files and other new files are not judged', () => {

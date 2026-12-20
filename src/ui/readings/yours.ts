@@ -50,4 +50,4 @@ export async function adoptShared(y: { f: string; p: Record<string, number>; ste
   await syncYours(all);
   return rec.id;
 }
-export const forgetYours = (id: string): Promise<void> => syncYours(removeYours(id) as unknown[]);
+const forgetYours = (id: string): Promise<void> => syncYours(removeYours(id) as unknown[]);
