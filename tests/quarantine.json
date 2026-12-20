@@ -41,35 +41,5 @@
   "why": "Runs past 9 minutes with no result at the integration tip 57cf681 on the old engine pin as well (it passed in 143 s at 1802cae); the engine step push does not touch slides or talk flow.",
   "since": "2026-12-19",
   "expires": "2026-12-26"
- },
- "tests/ascites-deck-agree.test.ts": {
-  "owner": "Whoever last changed it on the integration branch (red at its tip d685b85, 19 Dec); flagged by the label-core thread",
-  "why": "Red at the integration branch tip d685b85 in a clean worktree, before the 2D-retirement rename push; that push does not change what it checks.",
-  "since": "2026-12-19",
-  "expires": "2026-12-26"
- },
- "tests/anatomy-source.test.ts": {
-  "owner": "Whoever last changed it on the integration branch (red at its tip d685b85, 19 Dec); flagged by the label-core thread",
-  "why": "Red at the integration branch tip d685b85 in a clean worktree, before the 2D-retirement rename push; that push does not change what it checks.",
-  "since": "2026-12-19",
-  "expires": "2026-12-26"
- },
- "tests/b4-presets.test.ts": {
-  "owner": "Whoever last changed it on the integration branch (red at its tip d685b85, 19 Dec); flagged by the label-core thread",
-  "why": "Red at the integration branch tip d685b85 in a clean worktree, before the 2D-retirement rename push; that push does not change what it checks.",
-  "since": "2026-12-19",
-  "expires": "2026-12-26"
- },
- "tests/words-model.test.ts": {
-  "owner": "Whoever last changed it on the integration branch (red at its tip d685b85, 19 Dec); flagged by the label-core thread",
-  "why": "Red at the integration branch tip d685b85 in a clean worktree, before the 2D-retirement rename push; that push does not change what it checks.",
-  "since": "2026-12-19",
-  "expires": "2026-12-26"
- },
- "tests/plane-names-search.test.ts": {
-  "owner": "Whoever last changed it on the integration branch (red at its tip d685b85, 19 Dec); flagged by the label-core thread",
-  "why": "Red at the integration branch tip d685b85 in a clean worktree, before the 2D-retirement rename push; that push does not change what it checks.",
-  "since": "2026-12-19",
-  "expires": "2026-12-26"
  }
 }

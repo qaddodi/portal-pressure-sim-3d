@@ -114,10 +114,9 @@ test('the heart-failure slide draws its own dot, a high SAAG with a high protein
   }
 });
 
-test('a pill that is followed by a stop (2.2 g/dL.) keeps only the hair of room: the rule reaches a pill inside its no-break span, as Line sets it', () => {
-  const css = merged2d('app-04-presenter.css');
-  assert.match(css, /\.pz-stop :is\(\.pz-val, \.pz-term\) \{ margin-inline-end: \.08em; \}/);
-  // (2D's own rule is the child combinator, which a pill inside its no-break span escapes; the descendant rule above is in base-overrides.css and out-ranks it by order)
+test('a value followed by a stop sits flush (the banned pill paint is gone, so no hair of room is left): as Line sets it, inside its no-break span', () => {
+  const css = readFileSync(new URL('../src/ui/deck-ui.css', import.meta.url), 'utf8');
+  assert.match(css, /\.pz-stop > :is\(\.pz-val, \.pz-term\) \{ padding-inline-end: 0; margin-inline-end: 0; \}/);
   const line = readFileSync(new URL('../src/ui/cards/Line.tsx', import.meta.url), 'utf8');
-  assert.match(line, /<span className="pz-nw"><span className=\{`pz-val/, 'the value pill sits inside .pz-nw, so it is never a direct child of .pz-stop');
+  assert.match(line, /<span className="pz-nw"><span className=\{`pz-val/, 'the value sits inside .pz-nw, so it is never a direct child of .pz-stop');
 });
