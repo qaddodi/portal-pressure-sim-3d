@@ -52,6 +52,14 @@ export class OrganMap {
     this.key = NaN; this.drawn = 0;
     this.w = w; this.h = h;
     this.map = t.map; this.back = t.back;
+  }
+
+  /** Whether the shared uniforms read this map's targets now. */
+  private owns(): boolean { return !!this.map && ORGAN_VEIL_U.tOrgCol.value === this.map.texture; }
+  // The uniforms are one set for every scene (uniforms.ts): the scene that draws a map puts its own targets in them on every draw, kept or not,
+  // so another scene's dispose or map can never leave the figure reading a texture it did not draw (a split twin's reset printed the veil off).
+  private bind(): void {
+    if (!this.map || !this.back) return;
     ORGAN_VEIL_U.tOrgCol.value = this.map.texture; ORGAN_VEIL_U.tOrgDep.value = this.map.depthTexture!; ORGAN_VEIL_U.tSeeMask.value = this.back.texture;
   }
 
@@ -60,6 +68,7 @@ export class OrganMap {
   render(gl: WebGLRenderer, cam: Camera, scene: Scene, fullW: number, fullH: number, want: { veil: boolean; see: boolean }): void {
     if (!want.veil && !want.see) { this.key = NaN; return; }
     this.ensure(mapSide(fullW), mapSide(fullH));
+    this.bind();
     // (the clear colour is part of the picture: the page's background under the organs' colour)
     const cc = gl.getClearColor(tmp);
     // (the scene's matrices are the frame's: the figure's render updated them once before this, 12-prong review P10-04)
@@ -89,10 +98,12 @@ export class OrganMap {
     cam.layers.mask = mask; gl.autoClear = ac; gl.setClearColor(c0, a0); gl.setRenderTarget(rt0);
   }
 
+  /** Its targets let go; the shared uniforms go back to the placeholders only when they read this map (a scene that never drew one leaves the page's alone). */
   dispose(): void {
+    const mine = this.owns();
     if (this.map && this.back) disposeTargets({ map: this.map, back: this.back });
     if (this.spare) disposeTargets(this.spare);
     this.map = null; this.back = null; this.spare = null;
-    resetOrganVeil();
+    if (mine) resetOrganVeil();
   }
 }

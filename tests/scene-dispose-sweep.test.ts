@@ -3,7 +3,7 @@
 // (a real twin's dispose is checked in tests/split-twin.test.ts, on the twin that file already builds)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BufferGeometry, DataTexture, Group, Mesh, ShaderMaterial, WebGLRenderTarget } from 'three';
+import { BufferGeometry, DataTexture, DepthTexture, Group, Mesh, ShaderMaterial, WebGLRenderTarget } from 'three';
 import { heldBy, liveScene, sweepScene } from '../src/scene/parts/sweep.ts';
 
 type Ev = { addEventListener(n: 'dispose', f: () => void): void };
@@ -26,4 +26,15 @@ test('a scene let go frees what it alone holds, keeps what a live scene draws, a
   for (const x of heldA) assert.equal(gone.has(x), !heldB.has(x));
   for (const x of heldB) assert.ok(!gone.has(x), 'B still draws it');
   assert.equal(sweepScene(B), heldB.size, 'the last scene let go frees all it holds');
+});
+
+test('a render target\'s depth texture is its target\'s too: the last scene that reads it never sweeps it', () => {
+  const rt = new WebGLRenderTarget(4, 4, { depthTexture: new DepthTexture(4, 4) });
+  const a = new Group(); a.add(new Mesh(new BufferGeometry(), new ShaderMaterial({ uniforms: { dep: { value: rt.depthTexture } } })));
+  const A = { uploadRoots: [a] };
+  liveScene(A);
+  assert.ok(!heldBy(A.uploadRoots).has(rt.depthTexture!), 'three flags only the colour texture isRenderTargetTexture');
+  let gone = false; rt.depthTexture!.addEventListener('dispose', () => { gone = true; });
+  sweepScene(A);
+  assert.equal(gone, false);
 });
