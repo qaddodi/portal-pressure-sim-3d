@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "1d75b4555522be6a2597bd85e58d91cedf6af2a1"
+    "commit": "a109254b3b5c7fc583917d528dc1684529d7eed4"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -18,7 +18,7 @@
     "hales/portal/bedside-rest.js": "27db3dc7051edd8d9768e92116406b9a380f0bc155f77ba5e483438a6751fec9",
     "hales/portal/change-events.js": "f25e06a42083474c447c1b1b52a7133db3f9d419a390160775ecde4c0833e646",
     "hales/portal/display-mean.js": "ea83113f93323a0992d469b151f8d83abc59b551ad0c613ed8556e098f15a1ca",
-    "hales/portal/engine.js": "06ce5b4dd05175b4f7afa2932c97fd78b67d2eb809183cabcb63cd2fc020b0c7",
+    "hales/portal/engine.js": "9c697fbceadf7a95c52b5f7f70a71f7fe405a1a9408b5a46e8ef9aab29726944",
     "hales/portal/events.js": "f9fde618d655a2baeac2f0f9428e0ea8266e9d55885506acbbfc9ea0e8d9721a",
     "hales/portal/explain-ids.js": "cfce11d62056055b0d8a23f3996cef6a13f7c3295eb8ec53ae02d026d7e2c61f",
     "hales/portal/explain.js": "03ffc6f9b3e9bbcd8d42ee0c891e15c565849d48e23c7183994cce607f83b7f8",
@@ -27,10 +27,10 @@
     "hales/portal/grades.js": "33b0c024b1dd5d35971d3a8bee4a949428159143f84e1bea57f22071e72682c1",
     "hales/portal/hb-refill.js": "e2e824d6abf074860f3aa53976649bbc7653925c479adbd417b4263c288ead22",
     "hales/portal/inverse-families.js": "f5ae1f6c74435b01ac7b304d23e05f3492f971f8d2bae0da59ef952a64c0bd69",
-    "hales/portal/inverse-library.js": "736a0d66f6d49ef6076d47fb74045f7fbe3d951347d668b942b4ab8dbe596c0c",
+    "hales/portal/inverse-library.js": "e2df14062966d521525b941c1100684b52261076394d5bc633b61485d765ff86",
     "hales/portal/inverse-run.js": "08bd3f6f0a7036a5eab401fb5e2b52f9dbb8462614d9f3b646ad7c79c7cda211",
     "hales/portal/inverse-try-cases.js": "09ca9162c72bd2a607896967068bc1004cfdc785ba573953798d097c02c59422",
-    "hales/portal/inverse-try-readings.js": "940ca8db9262c361f989e87b23201dbde010dfb95ac26ebe510c6d1057408705",
+    "hales/portal/inverse-try-readings.js": "213066ca83de17cdaad2dcfaa163c74ad7181df42bdb926de20d3bf1edc9e317",
     "hales/portal/inverse.js": "a0ee27df30d64232bdbb0afa1516b47ab2f6555ed9dae4d4a64b817be4a6d40b",
     "hales/portal/junctions.d.ts": "fe0440ad544cc76769dcdf222593c48a02276814cab67be00ddc735bb2f4d3a6",
     "hales/portal/junctions.js": "3a35a3239c3eb17db35304a5ac6be19bbcb909844cb06c67f468ca72c6b77bb6",

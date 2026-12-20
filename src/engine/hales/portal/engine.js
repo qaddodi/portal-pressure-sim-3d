@@ -592,6 +592,27 @@ export class Engine {
         const L = (over / span) * CAUDATE_ON_IVC.cm / 100, r = EDGES[k].d / 2000;   // (m)
         this.caudRp[k] = (8 * this.K.CAUDATE.mu * L) / (Math.PI * r ** 4) * 1e-6 / 133.322;   // (Pa.s/m^3 to mmHg.s/mL)
       } }
+    // WHAT HOLDS THE CAVA OPEN, PIECE BY PIECE (20 Dec 2026, thread "Fix tense-belly output with joint refit"). The tendon holds the foramen and the
+    // ostia fused to it (tetherE), and the liver's groove holds the retrohepatic cava behind the caudate (caudOn): both keep their resting resistance at
+    // any belly pressure. The cava BELOW the liver has nothing holding it: it lies free in the belly, so it keeps its own outside pressure (the belly's)
+    // and obeys the collapsible-vein law every other abdominal vein obeys (bellyE). Tethered along its whole length, as it was until today, the cava
+    // carried the squeezed belly's blood into the chest unimpeded: the model's output ROSE as the belly filled (ascites.co wrong-dir in four stages) and
+    // a tap did not move it (tap.co -0.09 % against Luca 1994's +11 %), where Luca's own account of the tap is this piece ("paracentesis by decreasing
+    // intraabdominal pressure increases venous return, which enhances central blood volume and cardiac output"), and a massive belly obstructing the
+    // cava is older still (Ranninger 1965, Lawrence 1958, both cited there).
+    // (Held in PROPORTION, not all or nothing: a piece is held over the share of its length the groove covers (caudOn) and free over the rest, two
+    // segments in series (bellyHeld, computeG). Whole-piece rules made the anatomy depend on where the shunt table happens to cut the cava: IVC_IS_3 is
+    // 22 % in the groove, and holding it whole cost the tap's output a point; independent senior review, 20 Dec 2026.)
+    this.bellyE = Uint8Array.from(EDGES, (e, k) => (this.tetherE[k] && partOf(e.id) === 'IVC_IS'
+      && !CHEST.has(NODES[this.edgeT[k]].ext) && this.caudOn[k] < 1 ? 1 : 0));
+    this.bellyHeld = Float64Array.from(EDGES, (e, k) => (this.bellyE[k] ? this.caudOn[k] : 0));
+    // (Their frame goes back with them: the tether loop above had given every crossing piece the hiatus's outside pressure and the crossing's own collapse
+    // offset (FRAME.pcrit, fitted for the tendon). A freed piece takes the belly's outside pressure and the lift its own ends carry, like the iliac and
+    // renal veins beside it; independent senior review, 20 Dec 2026, which found it collapsing 1 mmHg later than every other abdominal vein.)
+    for (let k = 0; k < this.E; k++) if (this.bellyE[k]) {
+      this.tetherE[k] = 0; this.edgeExt[k] = NODES[this.edgeF[k]].ext;
+      this.liftE[k] = Math.min(CAVAL_LIFT[EDGES[k].from] ?? 0, CAVAL_LIFT[EDGES[k].to] ?? 0);
+    }
     // (The liver's tissue is its nodes of kind 'liver', the sinusoids and central veins; every vessel with one end there carries blood into or out of it, and
     // caudEdge holds +1 where its flow leaves the tissue forward (to the hepatic veins, the caudate veins), -1 where it leaves only by running backward (the
     // portal venules and arterioles, which drain the liver when a shunt below it reverses the portal vein).)
@@ -1137,6 +1158,9 @@ export class Engine {
           // over the vein's state, max(0, caudR - t): the narrower of the two governs, the lobe's dent or the vein's own collapse under the outside pressure
           // (tube factor t), so a vein the belly has already flattened past the dent is not narrowed again by it. 0 off the cava.)
           const rp = caudR > 1 ? this.caudRp[k] : 0, dent = (t) => (rp > 0 ? rp * Math.max(0, caudR - t) : 0);
+          // (mix: the share of this piece the liver's groove holds at its resting width (bellyHeld), in series with the rest obeying the vein's own law.
+          // 0 for every vein the groove does not cover, which is all but the cava's own pieces, so mix is the law's own factor there.)
+          const hld = this.bellyHeld ? this.bellyHeld[k] : 0, mix = (t) => (hld > 0 ? hld + (1 - hld) * t : t);
           const lf = this.liftE[k], x = extE[this.edgeExt[k]] + lf, Pb = this.PbL;   // (the collapse point in the frame the vein's mechanics were set in: liftE)
           if (lf !== this._PbLift) { for (let i = 0; i < this.N; i++) Pb[i] = this.Pbase[i] - lf; this._PbLift = lf; }
           this.vx[k] = x;
@@ -1145,7 +1169,8 @@ export class Engine {
           // of a mmHg. Read from the pressures, its inlet swapped ends between one solve and the next: the solves of a quiet step never met (PICARD_MAX every
           // half-second step) and the cava cycled 2.20 to 2.31 mmHg across the chest's from one 10 s step to the next, a healthy patient set to decompensated
           // cirrhosis with 9 L (test/belly-lift-rest.mjs, 7 Dec 2026). Held to the flow, they meet in 0 to 4 solves, at 2.265 ± 0.001.)
-          const up = (this.tetherE[k] && this.Q[k] !== 0 ? this.Q[k] > 0 : P[f] >= P[t]) ? f : t, dn = up === f ? t : f;
+          // (and for the freed pieces of the cava, bellyE: those ARE the short junction-cut pieces the rule was written for, 20 Dec 2026.)
+          const up = ((this.tetherE[k] || this.bellyE[k]) && this.Q[k] !== 0 ? this.Q[k] > 0 : P[f] >= P[t]) ? f : t, dn = up === f ? t : f;
           // Starling resistor: downstream end collapsed → flow set by upstream − external pressure. (Not a hepatic vein's ostium while a covered stent
           // drains into that vein: the stent is placed through the vein's junction with the cava and holds it open, so its outlet cannot collapse in tense
           // ascites. Engine review F-11, 5 Dec 2026, independent review B5: at 9 L the collapsed ostium took 4.2 mmHg of an 8 mm TIPS's PPG. Read from the
@@ -1181,15 +1206,15 @@ export class Engine {
                 // Solved as a waterfall: flow = (P[up] - x) / R, so R is taken against the inlet's drive u, not the drop across the ends, and the dent and
                 // the venules add to it there. (Added against the drop, they shrank in proportion as the outlet fell below the outside pressure: the
                 // caudate's dent in tense ascites to 0.2 to 0.4 of itself, and the caudate's venular share with it; independent review, 6 Dec 2026.)
-                const ts = tv * u / (u - dd);
+                const ts = mix(tv) * u / (u - dd);
                 R = R * ts + dent(ts) + rv;
                 this.wf[k] = up === f ? 1 : -1;
                 this.wfx[k] = x;
                 this.wfw[k] = 1;
                 this.wfo[k] = 0;
-              } else R = R * tv + dent(tv) + rv;
+              } else { const tm = mix(tv); R = R * tm + dent(tm) + rv; }
             } else {
-              const fo = tubeResistanceFactor(P[f] - x, P[t] - x, Pb[f], Pb[t], kd);
+              const fo = mix(tubeResistanceFactor(P[f] - x, P[t] - x, Pb[f], Pb[t], kd));
               R = R * fo + dent(fo) + rv;
             }
           }
@@ -1600,8 +1625,10 @@ export class Engine {
       if (this.G[k] === 0) continue;
       const f = this.edgeF[k], t = this.edgeT[k], x = this.vx[k];
       const up = Pn[f] >= Pn[t] ? f : t, dn = up === f ? t : f;
-      // (a held-open crossing at the diaphragm hands over smoothly, HIATUS_BAND: no edge for a long step to cycle across)
-      if (this.crossE[k] && EDGES[k].kind !== 'collateral') {
+      // (a held-open crossing at the diaphragm hands over smoothly, HIATUS_BAND: no edge for a long step to cycle across. Not the freed pieces of the cava
+      // (bellyE): nothing hands those over, and left out of this guard a tense belly's long step cycled across their collapse point and the quiet settle
+      // stopped converging at 9 L and above; independent senior review, 20 Dec 2026.)
+      if (this.crossE[k] && !this.bellyE[k] && EDGES[k].kind !== 'collateral') {
         continue;
       }
       const w = Pn[dn] - x < 0 && Pn[up] - x > WF_INLET ? (up === f ? 1 : -1) : 0;
