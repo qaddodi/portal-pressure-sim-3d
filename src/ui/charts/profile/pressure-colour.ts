@@ -1,10 +1,10 @@
-// The pressure colour ramp: the look's stops (scene/lenses/pressure-ramp.ts), mixed in OKLab, read from a 256-step table over 0 to 35 mmHg,
+// The pressure colour ramp: the look's stops (scene/lenses/pressure-ramp.ts), mixed in OKLab, read from a 256-step table over 0 to the ramp's top (PRESSURE_TOP),
 // each colour rounded to whole 0-255 channels. 
-import { PRESSURE_RAMP } from '../../../scene/lenses/pressure-ramp.ts';
+import { PRESSURE_RAMP, PRESSURE_TOP } from '../../../scene/lenses/pressure-ramp.ts';
 import type { Rgba } from '../colour.ts';
 import type { LookId } from '../../../looks/looks.ts';
 
-const LUT_N = 256, LUT_MAX = 35;
+const LUT_N = 256, LUT_MAX = PRESSURE_TOP;
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const delin = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
 const ch255 = (c: number) => Math.round(Math.min(1, Math.max(0, delin(c))) * 255);

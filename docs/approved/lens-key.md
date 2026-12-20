@@ -33,7 +33,7 @@ A slide's key says the free play legend's words, numbers and colours (`legendFor
 | First pass | "First pass, not ammonia", Raw and Clear as short words |
 | Blood origin | SMV, IMV, SV, Systemic, HA (4 Dec: "Sys" spelled out; First pass keeps Sys, its key has no room for the longer word on an iPad on its side: 448 px in 430) |
 | Congestion | "mmHg above healthy" |
-| Ramps | their end numbers (Pressure 0 to 30 mmHg, Change −12, 0, +12) |
+| Ramps | their end numbers (Pressure 0 to ≥45 mmHg, Change −12, 0, +12) |
 
 ## The unit rule
 
