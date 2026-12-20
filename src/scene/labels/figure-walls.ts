@@ -14,11 +14,17 @@ import { useTestsRoom } from '../../ui/tests/room.ts';
 /** Every source of a wall, by name (tests/figure-walls checks each layer hears all of them). */
 export const WALL_SOURCES = ['callouts', 'chrome', 'credit', 'probe', 'scope', 'tests', 'footNote', 'boxes'] as const;
 
-/** Calls `wake` whenever any wall may have moved; returns the remover. */
-export function onFigureWalls(wake: () => void): () => void {
+export type WallSource = (typeof WALL_SOURCES)[number];
+/** The walls the anatomy layer's own frame writes (its callouts, its probe labels): it never wakes on them, or each solve wakes the next (60 fps at rest, 1802cae). */
+export const ANATOMY_OWN_WALLS: readonly WallSource[] = ['callouts', 'probe'];
+
+/** Calls `wake` whenever any wall may have moved, except the walls in `own` (written by the caller's own frame); returns the remover. */
+export function onFigureWalls(wake: () => void, own: readonly WallSource[] = []): () => void {
+  const on = (k: WallSource, sub: (fn: () => void) => () => void) => (own.includes(k) ? () => undefined : sub(wake));
   const offs = [
-    calloutClaims.subscribe(wake), chromeClaims.subscribe(wake), creditClaim.subscribe(wake), probeClaims.subscribe(wake), scopeClaims.subscribe(wake),
-    useTestsRoom.subscribe(wake), useFootNote.subscribe(wake), useUi.subscribe((s, p) => { if (s.boxes !== p.boxes || s.vp !== p.vp) wake(); }),
+    on('callouts', calloutClaims.subscribe), on('chrome', chromeClaims.subscribe), on('credit', creditClaim.subscribe), on('probe', probeClaims.subscribe),
+    on('scope', scopeClaims.subscribe), on('tests', useTestsRoom.subscribe), on('footNote', useFootNote.subscribe),
+    on('boxes', (fn) => useUi.subscribe((s, p) => { if (s.boxes !== p.boxes || s.vp !== p.vp) fn(); })),
   ];
   return () => { for (const off of offs) off(); };
 }

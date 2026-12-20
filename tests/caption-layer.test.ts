@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { boxStore, boxesKey } from '../src/scene/labels/claim-store.ts';
-import { WALL_SOURCES, onFigureWalls } from '../src/scene/labels/figure-walls.ts';
+import { ANATOMY_OWN_WALLS, WALL_SOURCES, onFigureWalls } from '../src/scene/labels/figure-walls.ts';
 import { calloutClaims } from '../src/scene/labels/callout-claims.ts';
 import { chromeClaims } from '../src/scene/labels/chrome-claims.ts';
 import { creditClaim } from '../src/scene/labels/credit-claim.ts';
@@ -65,4 +65,20 @@ test('the core makes the one ride and ghosts each caption layer rides on (none k
   assert.ok(got!.gate instanceof CaptionRide && got!.ghosts instanceof CaptionGhosts);
   run.stop();
   assert.ok(gone, 'the view is told when the layer goes');
+});
+
+// 1802cae: the anatomy layer heard the callouts it writes itself, so each solve woke the next and the figure redrew at 60 fps at rest (the speed thread, 721 of 724 idle frames).
+test('a layer that writes walls in its own frame (the anatomy: callouts, probe) rests: a solve never wakes the next, while every other wall still wakes it', () => {
+  let dirty = true, solves = 0, x = 100;
+  const off = onFigureWalls(() => { dirty = true; }, ANATOMY_OWN_WALLS);
+  // (its frame: a solve writes its own claims a pixel on each time, as the leaders follow the figure's drift)
+  const frame = () => { if (!dirty) return false; dirty = false; solves++; x++; calloutClaims.set([B(x)], [], [[x, 0, x + 9, 9]]); probeClaims.set([B(x + 300)]); return true; };
+  let asked = 0;
+  for (let i = 0; i < 120; i++) if (frame()) asked++;
+  assert.equal(solves, 1, 'one solve, then rest');
+  assert.ok(asked <= 1, `asked ${asked} frames at rest`);
+  chromeClaims.set([B(33)]);
+  assert.ok(dirty, 'a wall it does not write still wakes it');
+  off();
+  for (const reset of [() => calloutClaims.set([]), () => probeClaims.set([]), () => chromeClaims.set([])]) reset();
 });

@@ -3,7 +3,7 @@
 // (never through React state). The decisions (what is shown, where, when) are in controller.ts, the solver, the fader.
 import { labelsShareMs, placementPass } from './ride.ts';
 import { makeMeasure } from './measure.ts';
-import { onFigureWalls } from './figure-walls.ts';
+import { ANATOMY_OWN_WALLS, onFigureWalls } from './figure-walls.ts';
 import { onFontsArrive } from '../../shared/fonts-arrive.ts';
 import { figurePending } from '../../shared/figure-pending.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -345,7 +345,7 @@ export function LabelLayer() {
     const applyType = () => { const { vp } = ui.getState(); putVars(typeVars(vp)); putVars(lookVars(lookRef.current, vp)); putVars(cathVars(vp)); putVars(cathLook(lookRef.current)); ctl.invalidateForms(); clock.invalidate('labels-type'); };
     applyType();
     // (every wall the names keep off, the one list each label layer hears: figure-walls.ts. The names and the callouts place again at rest when any moves)
-    const offWalls = onFigureWalls(() => { ctl.markDirty(); figCards.markDirty(); clock.invalidate('labels-walls'); });
+    const offWalls = onFigureWalls(() => { ctl.markDirty(); figCards.markDirty(); clock.invalidate('labels-walls'); }, ANATOMY_OWN_WALLS);
     const offUi = ui.subscribe((s, p) => { if (s.vp !== p.vp) applyType(); if (s.boxes !== p.boxes || s.vp !== p.vp) { ctl.markDirty(); clock.invalidate('labels-boxes'); } });
     applyTypeRef.current = applyType;
     const offLink = linkLabelsToDeck();
