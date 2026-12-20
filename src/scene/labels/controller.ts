@@ -228,6 +228,10 @@ interface Meta {
 }
 
 /** What a placed label says (kept with its placement: the picture it leaves is drawn as it was). */
+/** How the picture moved this frame (LabelController.trackDots, carried on by trackCatheter). */
+interface Motion { moved: boolean; following: boolean; drifting: boolean; byHand: boolean }
+/** Whether the labels hold, rest or are behind the loading cover (LabelController.pace). */
+interface Pace { covered: boolean; hold: boolean; resting: boolean }
 interface Snap { word: string; unit: string; delta: boolean; alert: string; note: string; rev: boolean; bare: boolean; /** the colour the slide gave the label, whether it wore a velocity tint (its colour is live, never snapped) and the Doppler gate: part of the fader's key, so a new look crosses over like new words (polish B) */ tone: string | null; tinted: boolean; gate: boolean }
 export const GHOST = '~old';
 /** The words after a station's name as the layout reserves them: the widest number the lens ever sets, the unit, the badge (at its widest), the alert, or a note in place of the number. */
@@ -518,7 +522,22 @@ export class LabelController {
     const dt = this.last < 0 ? 16 : Math.min(clock.hitchCap(100), now - this.last);
     this.last = now;
     const all = d.hidden?.() ? [] : this.active();
+    const mo = this.trackDots(all);
+    const metas = this.keptExtras(all, mo);
+    const next = new Map<string, Meta>();
+    for (const m of metas) next.set(m.id, m);
+    this.dropUnwanted(next);
+    this.trackCatheter(mo);
+    const pace = this.pace(now, mo);
+    const { view, cathNow, procNow } = this.solveAtRest(now, metas, next, pace);
+    const busy = this.stepFades(dt, next, pace, !!(cathNow || procNow));
+    const roomBusy = this.drawOut(next, view, pace.hold, dt);
+    return busy || pace.hold || this.dirty || this.solveJob !== null || roomBusy || (this.blockedAt >= 0 && now - this.blockedAt < BLOCKED_SAYS.afterMs + 50);
+  }
 
+  /** 1. Where the dots are this frame, and how the picture moved (a cut, a hand, a glide or a drift). */
+  private trackDots(all: Meta[]): Motion {
+    const d = this.deps;
     // 1. where the dots are. A dot that jumped (a cut, a dive's far end) hides everything until the picture is still; a dot that moved by a little (a hand on the picture, the camera in flight) is carried:
     // every label keeps its place beside it, re-projected each frame.
     let moved = this.firstTick, cutDot = false;
@@ -541,6 +560,12 @@ export class LabelController {
     }
     if (cutDot && !this.cutAnchors) this.cutAnchors = this.anchors;   // (the places the dots stood at before the cut: the fading names keep them)
     this.anchors = anchors;
+    return { moved, following, drifting, byHand };
+  }
+
+  /** Zoomed in, the extra stations that have room round their dot. */
+  private keptExtras(all: Meta[], mo: Motion): Meta[] {
+    const d = this.deps, anchors = this.anchors, { byHand, following } = mo;
     // zoomed in, the other stations stand where 80 px round their dot is free of every other (they appear as the zoom makes room)
     let metas = all;
     if (all.some((m) => m.extra)) {
@@ -552,16 +577,21 @@ export class LabelController {
       this.extrasKept = [...kept];
       metas = all.filter((m) => !m.extra || kept.has(m.id));
     } else this.extrasKept = [];
-    const next = new Map<string, Meta>();
-    for (const m of metas) next.set(m.id, m);
-    // the set of labelled things changed: solve again (its key is built only when a rest compares it: 19 Dec review C-6, no long strings in a moving frame)
-    const setSig = (): string => { let k = ''; for (const m of metas) k += m.id + (m.rev ? '~' : '') + ':' + m.vkey + (m.optional ? '?' : '') + ','; return k; };
+    return metas;
+  }
+
+  /** The labels no longer asked for go at once; the key goes with the slide that showed it. */
+  private dropUnwanted(next: ReadonlyMap<string, Meta>): void {
     // a label that is no longer asked for goes at once (it fades out where it stands); the ones that come in wait for the picture to be still
     for (const id of this.wants.keys()) if (id !== 'key' && !next.has(id)) { this.wants.delete(id); this.dirty = true; }
     // The key belongs to the slide that shows it: when the slide has none (state.key null) it is no longer asked for and eases out where it stands, with the slide's own fade. It was the one
     // want that loop skipped and nothing else removed, so the lens key of one slide stayed on the figure, over everything, across every slide after it (Mohammad, 22 Nov: "the lens legend sticks around").
     if (!this.state.key && this.wants.delete('key')) this.dirty = true;
-    // the catheter's two points move with the picture too: where the tip and the point ahead stand now
+  }
+
+  /** The catheter's two points move with the picture too: a jump is a cut, a slide is carried. */
+  private trackCatheter(mo: Motion): void {
+    const d = this.deps, byHand = mo.byHand;
     const pr = this.state.proc, got = pr ? (pr.points(this.cTip, this.cAhead) ? 2 : 0) : d.cathere(this.cTip, this.cAhead, this.state.cath === 'blocked');
     const tipPx = got ? d.project(this.cTip, { x: 0, y: 0 }) : null, aheadPx = got ? d.project(this.cAhead, { x: 0, y: 0 }) : null;
     const nowTip: [number, number] | null = tipPx ? [tipPx.x, tipPx.y] : null, nowAhead: [number, number] | null = aheadPx ? [aheadPx.x, aheadPx.y] : null;
@@ -580,9 +610,14 @@ export class LabelController {
     let reach = false;
     for (const [k, on] of avail) { const was = this.cAvail.get(k); if (was !== undefined && was !== on && (!on || k === 'f')) reach = true; }
     this.cAvail = avail;
-    if (cutPt(nowTip, this.cTipPx) || (usesAhead && cutPt(nowAhead, this.cAheadPx)) || reach) { moved = true; if (!this.cutCard) this.cutCard = { tip: this.cTipPx, ahead: this.cAheadPx }; }
-    else if (slidPt(nowTip, this.cTipPx) || (usesAhead && slidPt(nowAhead, this.cAheadPx))) following = true;
+    if (cutPt(nowTip, this.cTipPx) || (usesAhead && cutPt(nowAhead, this.cAheadPx)) || reach) { mo.moved = true; if (!this.cutCard) this.cutCard = { tip: this.cTipPx, ahead: this.cAheadPx }; }
+    else if (slidPt(nowTip, this.cTipPx) || (usesAhead && slidPt(nowAhead, this.cAheadPx))) mo.following = true;
     this.cTipPx = nowTip; this.cAheadPx = nowAhead; this.cGot = got;
+  }
+
+  /** How long the picture has been still: whether labels hold, rest, or are behind the loading cover. */
+  private pace(now: number, mo: Motion): Pace {
+    const { moved, following, drifting } = mo;
     // A picture that moved places its labels again once it is still: the solve judges screen positions (cards, other labels, the vessels' lines), and none of them is in the signature below. Without
     // this a solve made while the camera stood somewhere else (the dive's far end, where every dot is off the screen and nothing can be placed) was kept for ever after the camera came back, and every
     // name stayed gone until a card happened to change (Mac play-test, 19 Nov: sinusoid back to Anatomy, 10+ seconds with no names).
@@ -599,8 +634,14 @@ export class LabelController {
     if (this.state.cath !== 'blocked' || this.state.proc) this.blockedAt = -1;
     else if (this.cGot >= 1 && !hold && this.blockedAt < 0) this.blockedAt = now;
     this.blockSay = this.blockedAt >= 0 && now - this.blockedAt >= BLOCKED_SAYS.afterMs ? BLOCKED_SAYS.then : BLOCKED_SAYS.first;
+    return { covered, hold, resting };
+  }
 
-    // 2. solve once the picture is still and something changed (the labelled set, a card, the view, the words)
+  /** 2. Solve once the picture is still and something changed (the labelled set, a card, the view, the words). */
+  private solveAtRest(now: number, metas: Meta[], next: ReadonlyMap<string, Meta>, { hold, resting }: Pace): { view: Box; cathNow: LabelState['cath'] | null; procNow: LabelState['proc'] | null } {
+    const d = this.deps;
+    // the set of labelled things changed: solve again (its key is built only when a rest compares it: 19 Dec review C-6, no long strings in a moving frame)
+    const setSig = (): string => { let k = ''; for (const m of metas) k += m.id + (m.rev ? '~' : '') + ':' + m.vkey + (m.optional ? '?' : '') + ','; return k; };
     const view = d.view(), claims = d.claims?.() ?? [], blockers = [...d.blockers(), ...claims];
     this.dock = this.keyDock();
     const keyBox = this.dock?.box ?? null;
@@ -645,16 +686,22 @@ export class LabelController {
       this.solveMs = d.now() - t0; this.solveStepMs = job.worstStep;
     } else { this.solveMs = 0; this.solveStepMs = 0; }
     for (const [id, m] of next) this.metas.set(id, m);   // (the words the label says now; the place it was solved at is in the fader)
+    return { view, cathNow, procNow };
+  }
 
-    // 3. fades (the catheter's cards have their own: the timings)
-    this.show.setText(this.cathText(), hold || !(cathNow || procNow));   // (frozen on the outgoing slide's numbers while the cards fade: the next patient's do not belong on them)
+  /** 3. Fades (the catheter's cards have their own: the timings). Returns true while one moves. */
+  private stepFades(dt: number, next: ReadonlyMap<string, Meta>, { covered, hold }: Pace, cathOn: boolean): boolean {
+    this.show.setText(this.cathText(), hold || !cathOn);   // (frozen on the outgoing slide's numbers while the cards fade: the next patient's do not belong on them)
     if (!hold) this.cutCard = null;   // (still again: the cards ride the picture as it is now)
     this.show.ride(this.cutCard ? this.cutCard.tip : this.cTipPx, this.cutCard ? this.cutCard.ahead : this.cAheadPx);
     const fadeDt = covered ? COVERED_DT : dt;
     this.refreshLooks(next);
-    const busy = anyMoving(this.fader.step(fadeDt, this.wants, hold), this.show.step(fadeDt, hold));   // (both step every frame: `||` froze the catheter cards while a label faded)
+    return anyMoving(this.fader.step(fadeDt, this.wants, hold), this.show.step(fadeDt, hold));   // (both step every frame: `||` froze the catheter cards while a label faded)
+  }
 
-    // 4. what to draw: each shown label at its spot, following its dot (a cut's dots: where they stood, see cutAnchors)
+  /** 4. What to draw: each shown label at its spot, following its dot. Returns true while a label eases for room or ring. */
+  private drawOut(next: ReadonlyMap<string, Meta>, view: Box, hold: boolean, dt: number): boolean {
+    const d = this.deps;
     if (!hold) this.cutAnchors = null;   // (the names are gone by the time hold ends, FADE.settleMs >= outMs: they come back riding their dots, whether or not the picture is still. Held until `resting` they stood at the old places while the camera still moved)
     const frozen = this.cutAnchors;
     this.out.length = 0;
@@ -731,7 +778,7 @@ export class LabelController {
     }
     this.room.prune(this.fader.frame);
     for (const id of this.ringK.keys()) if (!this.fader.frame.has(id)) this.ringK.delete(id);
-    return busy || hold || this.dirty || this.solveJob !== null || roomBusy || (this.blockedAt >= 0 && now - this.blockedAt < BLOCKED_SAYS.afterMs + 50);
+    return roomBusy;
   }
 
   /** What a label says beside its name, drawn: the words it had when it was placed (its box is that wide), the number and the badge's text from now. A form that has let the unit, badge and alert go says none of them. */
