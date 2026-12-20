@@ -26,7 +26,7 @@ export function CaseCard({ slide, deck, read }: { slide: Slide; deck: Deck; read
   // the case stood at a size chosen for narrower letters and its last line was cut, 05.2.1 of capture 3531bdfa). It is judged again when the fonts are in.
   const [fonts, setFonts] = useState(() => typeof document === 'undefined' || !document.fonts || document.fonts.status === 'loaded');
   useEffect(() => { if (!fonts) void document.fonts.ready.then(() => setFonts(true)); }, [fonts]);
-  // The original (presenter-case.js cardUp): the words run 2.5x the teaching card's (2x on a phone) and ease down, a tenth at a time, only as far as the card's room needs, never under 1.2x
+  // (presenter-case.js cardUp): the words run 2.5x the teaching card's (2x on a phone) and ease down, a tenth at a time, only as far as the card's room needs, never under 1.2x
   useLayoutEffect(() => {
     const inner = mark.current?.closest<HTMLElement>('.dk-in'), card = inner?.parentElement;
     if (!inner || !card) return;

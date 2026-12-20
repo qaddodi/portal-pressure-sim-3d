@@ -1,4 +1,4 @@
-// WHEN A VESSEL MEANDERS in the 3D figure (copy-b3-data.mjs: the one place the original courses are made; tests/vessel-wobble.test.ts pins it).
+// WHEN A VESSEL MEANDERS in the 3D figure (copy-b3-data.mjs: the one place the courses are made; tests/vessel-wobble.test.ts pins it).
 /** WHEN A VESSEL MEANDERS (Mohammad, 21 Nov: "IVC SVC from right atrium still not smooth and zigzagged"). The art bends each vein by a sine of up to 4.5 units, per ENGINE PIECE (stage-paths.js).
  *  At that scale that is a ripple under a pixel. The 3D figure zooms to a vessel's calibre, where a wave a fraction of a calibre deep is a wall that wobbles and steps, and every piece of one vein
  *  (IVC_IS_1, IVC_IS, IVCS_RA; SVC_RA_1, SVC_RA, V_UP) waves out of step. A wave deeper than the vessel is wide stays; a shallower one (MEANDER_MIN_R of the radius) is a wobble: smooth course.
@@ -12,7 +12,7 @@ export const MEANDER_KEPT = new Set(['IVC_IS', 'MHV_IVC', 'LHV_IVC']);
 // (the pieces of each cava host, read from the engine's junction table, never listed)
 const piecesOf = (host) => JUNCTION_PIECES[host] ?? [host];
 export const CAVA_PIECES = new Set([...piecesOf('ILI_IVC'), ...piecesOf('IVC_IS'), 'IVCS_RA', ...piecesOf('SVC_RA'), 'V_UP']);
-/** A vessel's radius in the original figure's units (stage.js vesselPx of its engine diameter, an artery half of it, a liver bed fixed; the cava and the superior cava at 0.72: network.ts
+/** A vessel's radius in the figure's units (stage.js vesselPx of its engine diameter, an artery half of it, a liver bed fixed; the cava and the superior cava at 0.72: network.ts
  *  widthPx), before the meander. */
 export function calibreOf(e, TOPO) {
   const d = e.id.startsWith('IVC') || e.id.startsWith('ILI_IVC') ? TOPO.EDGES.find((x) => x.id === 'IVC_IS').d : e.d ?? e.dMax ?? (TOPO.dMinOf(e) || 3);
@@ -32,7 +32,7 @@ export function meanderWanted(e, raw, TOPO) {
 
 /** HOSTS KEEP THE COURSE THEIR COLLATERALS WERE DRAWN AGAINST. A collateral or shunt ends at a fixed point on a vein's wall; straighten the vein and the end stands off it, which the skins take
  *  for no landing (the portocaval shunt and the lumbar collateral lost their skin, the azygos arch the coronary collateral's). So such a vein keeps its wave. `ends`: end points of growing vessels;
- *  `own`: the vein's course as the original bends it; `r`: its radius. */
+ *  `own`: the vein's course as it bends; `r`: its radius. */
 export const HOST_REACH_R = 2.5;
 export function hostsLanding(ends, own, r) {
   for (const q of ends) for (let i = 0; i < own.length; i++) if (Math.hypot(own[i][0] - q[0], own[i][1] - q[1]) <= HOST_REACH_R * r) return true;   // (an end at the vein's own node counts: the approach to a collateral that leaves the node, a catheter's route into it, was drawn against the wave's slope there)

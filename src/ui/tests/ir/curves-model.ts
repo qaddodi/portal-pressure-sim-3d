@@ -5,18 +5,18 @@ import type { StentId } from './store.ts';
 type Any = any;
 const GEOM_AT: Record<string, string> = { waist: 'waist', length: 'len' };
 
-/** The sweep's identity: a new sweep is worked out when the stent, the setting or the day changes (the original ir-curves.js update). */
+/** The sweep's identity: a new sweep is worked out when the stent, the setting or the day changes. */
 export function sweepKey(which: StentId, sweep: string, f: { clock?: string; day?: number } | null | undefined): string {
   const day = f?.clock === 'disease' && Number.isFinite(f.day) ? Math.floor(f.day as number) : 0;
   return `${which}|${sweep}|${day}`;
 }
-/** The parameters with the sweep's own setting filled from the stent's geometry where they leave it unset (the original liveParams). */
+/** The parameters with the sweep's own setting filled from the stent's geometry where they leave it unset. */
 export function liveParams(p: Any, st: Any, sweep: string, which: StentId): Any {
   const g = GEOM_AT[sweep], v = g && st?.geom ? st.geom[g] : null;
   if (g && Number.isFinite(v) && !Number.isFinite(p?.stentGeom?.[which]?.[g])) return { ...p, stentGeom: { ...p.stentGeom, [which]: { ...p.stentGeom?.[which], [g]: v } } };
   return p;
 }
-/** The ring's reading: the stent as it stands now, on the lines worked out for the sweep's moment (the original ring: tipsFlow and tipsBench). */
+/** The ring's reading: the stent as it stands now, on the lines worked out for the sweep's moment (the ring: tipsFlow and tipsBench). */
 export const ringFp = (st: Any, which: StentId): Record<string, number> => { const k = which === 'DIPS' ? 'dips' : 'tips'; return { [`${k}Flow`]: st?.flow, [`${k}Bench`]: st?.bench }; };
 /** A short stable word for a parameter record, so the same patient is not worked out twice. */
 export function paramsId(p: unknown): string {

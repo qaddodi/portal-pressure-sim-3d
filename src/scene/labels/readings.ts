@@ -1,4 +1,4 @@
-// What a station's label says besides its name: the unit, the change badge, the lens's own reading and its alerts. A copy of the original pressureRuns and layerRuns (stage-label-items.js 91-162),
+// What a station's label says besides its name: the unit, the change badge, the lens's own reading and its alerts. A copy of the pressureRuns and layerRuns (stage-label-items.js 91-162),
 // the one rule in one place, pure: node judges it with a frame and a few flags (tests/labels-readings.test.ts), the label layer feeds it the engine's newest frame.
 //   pressure lens (and every lens that reads pressure): the number, then the unit ("mmHg") only on a slide or on the selected station, then the change badge "+7.9" where it is asked for;
 //   flow lens: blood entering the station, L/min, and its change as a share ("+31%");
@@ -98,7 +98,7 @@ export interface ReadEnv {
   cmp: boolean;
   /** The change counts from an earlier state of this patient (a slide's Since reference), not the healthy one: its words say "vs before". */
   before?: boolean;
-  /** A talk is on (original presenting). */
+  /** A talk is on. */
   presenting: boolean;
   /** This station is the selected one. */
   selected: boolean;
@@ -137,7 +137,7 @@ const versus = (env: { cmp: boolean; before?: boolean; lens?: string }): string 
 /** Whether a change counts from an earlier state of this patient, not from the healthy one: Compare's pinned moment, or the state the slide's Since lens holds
  *  (a Since figure printed "+2.9 mmHg vs healthy" over a change from one unit of blood to three; reviewer, 14 Dec 2026). */
 export const comparesWithBefore = (env: { cmp: boolean; before?: boolean; lens?: string }): boolean => env.cmp || !!env.before || env.lens === 'since';
-/** A signed change as the original labels write it: a true plus or minus. */
+/** A signed change as the labels write it: a true plus or minus. */
 export const signed = (d: number, txt: string): string => `${d > 0 ? '+' : '−'}${txt}`;
 const fmt1 = (v: number): string => (Math.round(Math.abs(v) * 10) / 10).toFixed(1);
 /** fmtFlow: a flow under 0.05 L/min but above nothing reads "< 0.1". */
@@ -148,7 +148,7 @@ export function fmtFlow(v: number): string {
   return (v < 0 && Number(a.toFixed(1)) !== 0 ? '−' : '') + a.toFixed(1);
 }
 
-/** Blood entering a node per minute (L/min), from every model vessel (original throughput). The portal vein's station reads the portal vein's own flow, as the tile does. */
+/** Blood entering a node per minute (L/min), from every model vessel. The portal vein's station reads the portal vein's own flow, as the tile does. */
 export function throughput(Q: ArrayLike<number>, id: string): number {
   if (id === 'CONF') return (Q[EI.get('PV_TRUNK')!] ?? 0) * 0.06;
   let sum = 0;

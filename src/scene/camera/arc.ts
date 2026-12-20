@@ -1,4 +1,4 @@
-// The camera's long-move path, ported from the original (src/ui/cam-arc.js CamPath, after van Wijk and Nuij 2003, "smooth and efficient zooming and panning"):
+// The camera's long-move path, (src/ui/cam-arc.js CamPath, after van Wijk and Nuij 2003, "smooth and efficient zooming and panning"):
 // a short move (the two framings overlap) is the plain glide; a long one, from one close-up to another far across the figure, pulls back to a view that holds both
 // and comes in to the target, so the figure never streams past at full zoom. It never pulls back past the whole figure's fit. Pure numbers; rig.ts reads it.
 import type { Shot } from './shots.ts';

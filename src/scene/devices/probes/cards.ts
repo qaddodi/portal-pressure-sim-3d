@@ -9,7 +9,7 @@ import type { Box } from './screen.ts';
 import { probeKeyRoom } from '../../labels/probe-boxes.ts';
 import { chromeClaims } from '../../labels/chrome-claims.ts';
 
-/** How far the probe keeps off a card, px (original dprCardsRead: 6). */
+/** How far the probe keeps off a card, px (dprCardsRead: 6). */
 export const CARD_PAD = 6;
 
 const box = (r: Rect, m = 0): Box => ({ x0: r.x - m, y0: r.y - m, x1: r.x + r.w + m, y1: r.y + r.h + m });

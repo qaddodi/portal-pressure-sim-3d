@@ -1,4 +1,4 @@
-// @ts-nocheck (the original file, kept character for character)
+// @ts-nocheck (the file, kept character for character)
 // The summary tables' marks and the readouts' ratings, kept free of the page so a test can recompute every cell:
 // each column's cut-offs (CUT, the same as the readouts' status colors), the direction a cell's arrow points against
 // normal (dirAbs) or against a reference patient (dirRel), and the colour that goes with it.
@@ -155,7 +155,7 @@ export const RATE = {
   // Moderate under 0.45, High from there. It is the model's own index, not a clinical score, and its tile says so.
   he: (v) => (v < 0.2 ? T_ok_Low : v < 0.45 ? T_mid_Moderate : T_hi_High),
   // The HVPG response (slide field hvpgResp): the fall from a named slide's HVPG, in percent. Before any bleed a fall of 10% or more, or to 12 mmHg or less, marks a response
-  // (fact nsbb.response); after a bleed it is 20% or more, or to 12 mmHg or less (fact nsbb.response.after-bleed; owner, 11 Dec 2026, two rules). This original table rates by the 10% rule only:
+  // (fact nsbb.response); after a bleed it is 20% or more, or to 12 mmHg or less (fact nsbb.response.after-bleed; owner, 11 Dec 2026, two rules). This table rates by the 10% rule only:
   // the app asks src/ui/cards/ratings.ts, which reads the slide's own cut.
   // (respAt: the HVPG now, as its tile prints it; the bar's bands read the fall alone.)
   hvpgFall: (v, f) => (v >= 10 ? T_ok_10 : f?.respAt != null && f.respAt <= 12 ? T_ok_12_mmHg : T_hi_10),
@@ -254,7 +254,7 @@ const stentTiles = (k, name) => ({
   [`${k}LocalPct`]: { t: 'Local losses', n: 'Local', s: 'Share of the drop that is local', u: '%', d: 0, long: `The share of the pressure across the ${name} lost where blood enters and leaves it and where the jet leaves a narrowing, against friction along its length and tract.` },
 });
 Object.assign(TILE, stentTiles('tips', 'TIPS'), stentTiles('dips', 'DIPS'));
-// (the two readings the charts and the abdomen tab name that the original table had no tile for; added 3 Dec 2026 so the one table is the only table)
+// (the two readings the charts and the abdomen tab name that the table had no tile for; added 3 Dec 2026 so the one table is the only table)
 Object.assign(TILE, {
   iap: { t: 'Intra-abdominal pressure', n: 'IAP', s: 'Abdominal pressure', u: 'mmHg', d: 0 },
   aalb: { t: 'Ascitic albumin', n: 'Ascitic albumin', s: 'Ascitic fluid', u: 'g/dL', better: 1 },

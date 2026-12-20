@@ -1,5 +1,5 @@
 // The model's newest frame for a pane: read outside React (`latest.frame`), with a hook that re-renders a pane when a new frame lands (the engine's frame counter), never
-// more often than the model sends one. The metrics are the engine's own (computeMetrics); typed loosely here because the original instruments read many fields.
+// more often than the model sends one. The metrics are the engine's own (computeMetrics); typed loosely here because the instruments read many fields.
 import { useEngine, latest, shownParams } from '../../engine/index.ts';
 import type { EngineFrame } from '../../engine/index.ts';
 import { withStopReads } from '../case/stop-read.ts';

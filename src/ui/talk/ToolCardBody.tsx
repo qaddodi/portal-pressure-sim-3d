@@ -1,5 +1,5 @@
-// The chart of a slide's data card: the original slide's `tool: { kind, … }` (criteria, path, profile, curve, course, fluid, stent, lumen, flows, plane, trial, forest, saag, trace, shift,
-// evgraph, stiffness) or its `visual` (plane, ladders, allpatients) mounted as the chart Card that draws it, from the slide's own state in the talk (the original `ctx`: its fingerprint,
+// The chart of a slide's data card: the slide's `tool: { kind, … }` (criteria, path, profile, curve, course, fluid, stent, lumen, flows, plane, trial, forest, saag, trace, shift,
+// evgraph, stiffness) or its `visual` (plane, ladders, allpatients) mounted as the chart Card that draws it, from the slide's own state in the talk (the `ctx`: its fingerprint,
 // parameters, the healthy patient, the slides before it). The card is the one the chart batch built (src/ui/charts/*/…Card.tsx): this file only gives it its inputs.
 // An instrument that reads the live model (the Tests devices: Doppler, HVPG monitor, FibroScan, abdomen, readouts) is mounted in the Tests pane's own components.
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -193,7 +193,7 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
     }
     case 'stent': return <StentCard vessel={tool.vessel as never} show={tool.show as never} lens={tool.lens as never} color={tool.color as never} colorSwitch={tool.colorSwitch !== false} pick={tool.pick as never} panels={tool.panels as never} to={tool.to as never} max={tool.max as number | undefined} gate={tool.gate as never} fp={fp as never} frame={frame as never} params={params ?? patient.params} />;
     case 'lumen': return <LumenCard params={((x) => (isParams(x) ? x : null))(params ?? patient.params)} vessel={(tool.vessel as string | undefined) ?? 'PV_TRUNK'} site={(tool.site as string | undefined) ?? null} name={(tool.name as string | undefined) ?? null} ghost={typeof tool.was === 'string' ? ghostThrombus(results?.[copied.slides.findIndex((x) => x.id === tool.was)]?.params, (tool.vessel as string | undefined) ?? 'PV_TRUNK') : null} />;
-    // (the slide's own fingerprint, as the original's tool-flows reads it (fp.at.Q): never the live frame, whose flows pulse with every beat and made the bar jump between 57 % and 81 %)
+    // (the slide's own fingerprint, as tool-flows reads it (fp.at.Q): never the live frame, whose flows pulse with every beat and made the bar jump between 57 % and 81 %)
     case 'flows': return <FlowsCard of={tool.of === 'inflow' ? 'inflow' : 'portal'} input={flowsInputOf(fp as never)} healthy={flowsInputOf(healthy as never)} />;
     // lint-ok unsafe-cast: the copied tool is untyped JSON, read as every case of this switch reads it (the line changed only to lay the slide's BMI on the case, H4)
     case 'plane': return <PlaneCard plane={tool.plane as never} ring={withPatient(fp, tool.patient) as never} stops={trailStops(tool.trail as never, fpOf as never) ?? undefined} />;
@@ -268,7 +268,7 @@ function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: Instr
     if (kind !== 'doppler' || !whatIf || !movesReadings(whatIf) || !own?.base || !vessel) return null;
     return { key: slideKey, vessel, base: own.base, paths: whatIf.paths, stops: sliderStops(whatIf), start: valueAt(own.params, whatIf.paths[0]!) ?? whatIf.min };
   }, [kind, whatIf, own?.base, own?.params, plan, slideKey]);
-  // the slide's own options are set whenever it is shown, and a button's patch is gone with it (original: "set to the slide's options again whenever the slide is shown")
+  // the slide's own options are set whenever it is shown, and a button's patch is gone with it ("set to the slide's options again whenever the slide is shown")
   // (a layout effect: the pane re-renders with the slide's own options before the first paint and before the card is measured again, never a frame of the store's defaults first: liver as spleen)
   // (the Tests card's own vessel, gate and organ are given back when the last instrument slide leaves, and a leaving card never clears the arriving card's options: slide-claim.ts)
   useLayoutEffect(() => claimSlideOptions(() => {
@@ -280,7 +280,7 @@ function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: Instr
   const figure = !!plan.doppler?.figure, fibro = !!plan.organ, scope = !!plan.scope, points = !!plan.doppler?.points;
   // (a card that is leaving unmounts after the one that came in has mounted: its cleanup must not take the new slide's device off the figure, slide-claim.ts)
   useEffect(() => holdSlideDevices({ doppler: figure, fibro, endoscope: scope, points }), [figure, fibro, scope, points]);
-  // the slide's own numbers for the pane (original presenter-tools pin): the settled state its tiles and words show, not the beat-to-beat live value
+  // the slide's own numbers for the pane: the settled state its tiles and words show, not the beat-to-beat live value
   useLayoutEffect(() => { setSlidePin(fp); }, [fp]);
   useEffect(() => claimSlide('pin', () => setSlidePin(null)), []);
   const room = useToolRoomValue(), host = useRef<HTMLDivElement>(null);

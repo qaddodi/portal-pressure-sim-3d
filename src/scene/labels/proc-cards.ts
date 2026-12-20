@@ -10,7 +10,7 @@ import type { Tone } from './cath.ts';
 import { readFrame } from '../../ui/tests/slide/reads.ts';
 import { LS } from './type.ts';
 
-/** The original card record (proc-anim.js): key 'f' stands at the tip, 'w' ahead of it, 'g' is the IR gradient (at the tip), 's' the stack with its rows and its result. */
+/** The card record: key 'f' stands at the tip, 'w' ahead of it, 'g' is the IR gradient (at the tip), 's' the stack with its rows and its result. */
 interface Card { mid?: boolean; key?: string; at?: string; kicker?: string; text?: string; unit?: string; cls?: string; rows?: Card[]; calc?: Card }
 
 /** A card's class as the layer's tone: the veins' own colours, or the band of a result. */
@@ -72,7 +72,7 @@ export const CATHETER_READS: ReadonlySet<string> = new Set(['hvpgcath', 'irivc',
 /** How long before the catheter moves its cards stop being wanted: their fade out and a few frames' slack. */
 export const CLEAR_LEAD_MS = LS.CATH.MS.small + 200;
 const U0 = { u: 0 }, U1 = { u: 0 }, U2 = { u: 0 };
-// (the original copy's `into = null` default types its record as null: the real one is any object it writes `u` into)
+// (the copied `into = null` default types its record as null: the real one is any object it writes `u` into)
 const uOf = procFrame as (kind: string, t: number, stops?: Record<string, [number, number]> | null, into?: object | null) => { u: number };
 /** Whether the catheter of a run is moving at `t` or will move within CLEAR_LEAD_MS (read from its own choreography, procFrame). False for a kind not in CATHETER_READS. */
 export function catheterMoving(kind: string, t: number): boolean {
@@ -93,7 +93,7 @@ export function runCards(kind: string, o: { quiet?: boolean; capture?: boolean; 
   const out: Card[] = [];
   const liveAt = o.points ?? pointsOf(kind), res = resultAt(kind), seat = { tip: new Vector3(), ahead: new Vector3(), has: false };
   let stands = false;   // the result has been read: its cards stand where they were read, whatever the scope or the catheter does next
-  // (a kept result points where it was read: the catheter's tip has left by the time the original spec would take the cards away, and the cards must not follow it out)
+  // (a kept result points where it was read: the catheter's tip has left by the time the spec would take the cards away, and the cards must not follow it out)
   const points = !o.keep ? liveAt : (tip: Vector3, ahead: Vector3): boolean => {
     if (!stands) return liveAt(tip, ahead);
     if (!seat.has) { if (!liveAt(tip, ahead)) return false; seat.tip.copy(tip); seat.ahead.copy(ahead); seat.has = true; return true; }
@@ -111,7 +111,7 @@ export function runCards(kind: string, o: { quiet?: boolean; capture?: boolean; 
       // (a reading is taken from the shown pressures, or the slide's own, never the instant's beat: tests/slide/reads.ts)
       const f = readFrame(live0 as Parameters<typeof readFrame>[0]);
       if (o.capture && spec.capture && spec.steps) {
-        // each reading is taken once its callout has come (the original playProcedure: capture at the step's mark)
+        // each reading is taken once its callout has come (capture at the step's mark)
         for (let i = got + 1; i < spec.steps.length; i++) { if (t >= markAt(kind, i)) { spec.capture(i, rd, f); got = i; } else break; }
       }
       spec.labels(t, rd, f, out);
@@ -121,7 +121,7 @@ export function runCards(kind: string, o: { quiet?: boolean; capture?: boolean; 
       if (o.keep && !gone) {
         if (t < res) { stands = false; seat.has = false; }
         else if (out.length || into.kinds.length) {
-          // the result's own frame: where it is read is where it stands; what the original spec shows after it (nothing: it goes as the scope does) does not take it away
+          // the result's own frame: where it is read is where it stands; what the spec shows after it (nothing: it goes as the scope does) does not take it away
           if (!stands) { stands = true; seat.has = false; }
           if (!out.length) return;
         }

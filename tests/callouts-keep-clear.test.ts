@@ -30,7 +30,7 @@ test('the clear place is the nearest to the point, and the ones placed before it
 
 test('a callout with a clear place beside its point keeps it (the sweep is unchanged)', () => {
   const [o] = placeCards([card()], VIEW, []);
-  assert.ok(o!.y0 + 30 <= 300, 'above its point, as the original rule stands it first');
+  assert.ok(o!.y0 + 30 <= 300, 'above its point, as the rule stands it first');
   assert.ok(Math.abs(o!.y0 - (300 - 30 - 18)) < 20);
 });
 

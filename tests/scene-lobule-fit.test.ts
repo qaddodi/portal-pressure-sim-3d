@@ -1,4 +1,4 @@
-// The lobule's framing is the original: lobule-zoom.js fitInto fits a frame box (frameBox: a phone's 1.05 R by 1.02 R, a laptop's or iPad's 1.52 R by 1.04 R) whole into the free room,
+// The lobule's framing: lobule-zoom.js fitInto fits a frame box (frameBox: a phone's 1.05 R by 1.02 R, a laptop's or iPad's 1.52 R by 1.04 R) whole into the free room,
 // so on a phone the hexagon is nearly the room's width and the neighbours show above and below it (19 Nov: the build opened on the central vein at 3 to 5 times that).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -20,7 +20,7 @@ function hexOn(W: number, H: number, room: { x: number; y: number; w: number; h:
 }
 const roomOf = (W: number, H: number) => lobuleRoom({ w: W, h: H, safe: { top: 47, right: 0, bottom: 34, left: 0 } }, { topSafe: 47 + 44, cmpH: 0, pzT: 0, pzB: 0, pzL: 0, pzR: 0, botOcc: 34 + 150, presenting: false });
 
-test('on a phone held upright the whole hexagon is about the original\'s share of the free room\'s width, never the central vein alone', () => {
+test('on a phone held upright the whole hexagon is about its share of the free room\'s width, never the central vein alone', () => {
   const room = roomOf(390, 844), h = hexOn(390, 844, room);
   // the phone box is 1.05 R a side (the hexagon 95 % of the room), but the corners' dots and tract glow reach 1.12 R and were cut at the edge (capture af1c51a0, 25 Nov): the box is the lobule's own
   // bounds, k = room.w / (2.24 R), the hexagon (2 R wide) 2 / 2.24 = 89 % of the room; 4 Dec ("4 % air"): the bounds fill LOBULE_SHARE of it, 86 %
@@ -45,9 +45,9 @@ test('the deck and free-play cameras are one shot; the central vein station stay
   const fit = lobuleShot('lobule'), cv = lobuleShot('lobule:central');
   assert.deepEqual(lobuleShot('lobule:fit'), fit);
   assert.ok(fit.halfNarrow && cv.halfNarrow);
-  assert.ok(Math.abs(cv.halfNarrow[0] * 2 - LOBULE_R * 1.05 * FILL * LOBULE_SCALE) < 1e-15, 'the central vein station keeps the original\'s phone box at twice the zoom');
+  assert.ok(Math.abs(cv.halfNarrow[0] * 2 - LOBULE_R * 1.05 * FILL * LOBULE_SCALE) < 1e-15, 'the central vein station keeps the phone box at twice the zoom');
   assert.ok(Math.abs(fit.halfNarrow[0] - (LOBULE_R * 1.12 * FILL * LOBULE_SCALE) / LOBULE_SHARE) < 1e-15, 'the whole lobule on a phone is the lobule\'s own bounds wide');
-  // FILL is the room solver's share; the shot's extents are the original frame box times it
+  // FILL is the room solver's share; the shot's extents are the frame box times it
   assert.ok(Math.abs(fit.half[1] - (LOBULE_R * 0.98 * FILL * LOBULE_SCALE) / LOBULE_SHARE) < 1e-15);
 });
 
@@ -59,7 +59,7 @@ test('a blend of two poses keeps a narrow extent that only one of them has', () 
   assert.deepEqual(blendPose(a, b, 1).shot.halfNarrow, b.shot.halfNarrow);
 });
 
-test('the space of Disse shows only a rim beside its sinusoid: the original\'s width (the sinusoid and 0.12 to 0.54 of a lumen radius beyond), at most 0.0054 R wider', () => {
+test('the space of Disse shows only a rim beside its sinusoid: its width (the sinusoid and 0.12 to 0.54 of a lumen radius beyond), at most 0.0054 R wider', () => {
   for (const rho of [0.08, 0.2, 0.5, 0.8, 1]) {
     const sin = RS_N * (sinRadius('s0', rho) / RS_N), rim = disseRadius(rho) - sin;
     assert.ok(rim > 0.0009 && rim < 0.0055, `rho ${rho}: rim ${rim.toFixed(4)} R`);

@@ -1,6 +1,6 @@
-// The original chrome, measured from its stylesheets (never by eye). Every number names the rule it comes from in qaddodi/portal-pressure-simulator.
-// The shell's CSS reads them as custom properties (metricVars, set on .sh-root), so a number lives once; tests/shell-metrics.test.ts holds each to the original rule.
-// Pixels are CSS pixels; "wide" is the original layout of a laptop or an iPad held sideways (min-width 768 landscape, or 1101 up).
+// The chrome, measured from its stylesheets (never by eye). Every number names the rule it comes from in qaddodi/portal-pressure-simulator.
+// The shell's CSS reads them as custom properties (metricVars, set on .sh-root), so a number lives once; tests/shell-metrics.test.ts holds each to its rule.
+// Pixels are CSS pixels; "wide" is the layout of a laptop or an iPad held sideways (min-width 768 landscape, or 1101 up).
 
 export const M = {
   /** app-07-floating.css:191 `.app { --pill-h: 46px; --ctl-h: 40px }` (42 and 36 under 1100 px, :530). */
@@ -39,7 +39,7 @@ export const M = {
 } as const;
 
 /** The least the FibroScan map is drawn at on a phone's or an upright iPad's Tests sheet, px. The map takes the height
- *  left under its switch and over the stiffness bar's words, and gives way to them down to this: the original rule kept it at
+ *  left under its switch and over the stiffness bar's words, and gives way to them down to this: a fixed floor kept it at
  *  180 px, so on a Half sheet the three lines of the bar's note ran out of the card's foot (capture 0bc14020, the
  *  iPhone: "re-evaluate in 12 months" cut off). Published as `--fibro-map-min` (room.ts layoutVars) for
  *  base-overrides.css, and judged against the sheet's stops by tests/sheet-content-fits.test.ts. */
@@ -56,5 +56,5 @@ export function metricVars(): Record<string, string> {
 /** The dock's height above the screen foot on a laptop (the timeline), and the view pill above it: what the zoom pill and the figure's room clear. */
 export const dockTop = (): number => M.dockBottom + M.timelineH;
 export const viewPillHeight = (): number => M.viewPad * 2 + M.viewBtnH;
-/** `--bot-occ`: the dock and the view pill above it (the original measures it; here it is the same sum). */
+/** `--bot-occ`: the dock and the view pill above it (a sum). */
 export const botOcc = (): number => dockTop() + M.viewGapAbove + viewPillHeight();

@@ -1,6 +1,6 @@
 // The words on the map: the zone titles along the top, the stations' names and readings, the lanes' captions, and the resistors' readings ("R liver x2.3"). This builds what the one label
 // solver (labels/solver.ts) is given - every caption as an item with its forms, its preferred sides and its priority - from the map as it stands on the canvas; the solver places them clear
-// of the cards, the vessels and each other. Pure: no DOM, no three.js (node judges it). The words, sides and priorities are the original app's (data.ts, names.ts).
+// of the cards, the vessels and each other. Pure: no DOM, no three.js (node judges it). The words, sides and priorities are in data.ts and names.ts.
 import type { Box, Dir } from '../labels/geometry.ts';
 import { LABEL_NAMES } from '../labels/names.ts';
 import type { Form, Item } from '../labels/solver.ts';
@@ -8,7 +8,7 @@ import { type Measure, type Run, type Vp, boxSize, nameRun, revRun, stationRuns,
 import { CIRCUIT_LABELS, CIRCUIT_ZONES, LANE_CAPTIONS, LIVER_INNER, RES_FULL, RES_LABEL, ZONE_SHORT } from './data.ts';
 import { type ResKey, RES_OUTLINE, resAmp, resText } from './res-model.ts';
 
-/** Turned upright, a side given on the map points somewhere else on the screen (original TURN_DIR). */
+/** Turned upright, a side given on the map points somewhere else on the screen. */
 export const TURN_DIR: Readonly<Record<string, Dir>> = { N: 'W', W: 'S', S: 'E', E: 'N', NE: 'NW', NW: 'SW', SW: 'SE', SE: 'NE' };
 
 export type CapKind = 'station' | 'zone' | 'lane' | 'res';
@@ -23,11 +23,11 @@ export interface CapMeta {
   /** for a resistor: its key and the reading's text */
   res?: ResKey;
   label?: string;
-  /** upright, a zone title or a lane that runs up the screen is written turned to read bottom to top (original `it.rot`); the placed box is the turned one */
+  /** upright, a zone title or a lane that runs up the screen is written turned to read bottom to top; the placed box is the turned one */
   rot?: boolean;
   /** a station whose vessel's blood runs backwards: its name carries the reversal mark, as the Anatomy's does (bug hunt 4 Dec, M10) */
   rev?: boolean;
-  /** a zone title that opens an organ's card when tapped (original: the Liver's and the Heart's, there being no organ to click in the Circuit) */
+  /** a zone title that opens an organ's card when tapped (the Liver's and the Heart's, there being no organ to click in the Circuit) */
   link?: string;
 }
 
@@ -68,12 +68,12 @@ export interface CapCtx {
   reversed?(id: string): boolean;
   /** the blood in a lane's vessel (an edge id) runs backwards now: its caption carries the mark after its last line */
   laneReversed?(id: string): boolean;
-  /** half the drawn width (px) of the vessel a station stands on: a name keeps that much further off (original: `it.vw / 2`). Absent: 5. */
+  /** half the drawn width (px) of the vessel a station stands on: a name keeps that much further off. Absent: 5. */
   halfW?(id: string): number;
 }
 
 /** The zone titles that open a card (stage-label-solve.js: `{ 'Liver · sinusoids': 'liver', Heart: 'heart' }`). */
-/** A tier's name: its design size and weight, as the original zone title is (stage-label-solve.js: size 10.5, weight 650, mixed case, no tracking, --text-3). */
+/** A tier's name: its design size and weight (size 10.5, weight 650, mixed case, no tracking, --text-3). */
 export const ZONE_PX = 10.5;
 export const ZONE_WEIGHT = 650;
 export const ZONE_TRACK = 0;
@@ -105,7 +105,7 @@ export const abbrOf = (id: string): string | null => {
   const a = ABBR[id];
   return a && !Object.entries(SHORT).some(([o, n]) => o !== id && n === a) ? a : null;
 };
-/** The station ID -> the topology node whose pressure it reads (the same id: the original captions read the station's own). */
+/** The station ID -> the topology node whose pressure it reads (the same id: the captions read the station's own). */
 const readsNode = (id: string): string => id;
 
 export interface Built { items: Item[]; meta: Map<string, CapMeta> }
@@ -120,7 +120,7 @@ function bandSpan(ctx: CapCtx, x0: number, x1: number): { lo: number; hi: number
 }
 
 
-/** A station's name in its next shorter form when the original gave it none: its side word as a letter ("Left kidney" to "L kidney"). */
+/** A station's name in its next shorter form when it has none: its side word as a letter ("Left kidney" to "L kidney"). */
 export function compactName(name: string): string | null {
   const m = /^(Left|Right|Middle) (.+)$/.exec(name);
   return m ? `${m[1]![0]} ${m[2]}` : null;
@@ -128,7 +128,7 @@ export function compactName(name: string): string | null {
 
 /** The least priority a station shows at (every one: the azygos, the lower IVC and the renal vein are named on a phone as on a desktop). */
 export const MIN_PRI = 2;
-/** How far a reading may stand from its station to be clear of the vessels, px past the vessel's edge (the original rings 44 to 76, and its rescue's 90 to 118). */
+/** How far a reading may stand from its station to be clear of the vessels, px past the vessel's edge (the rings 44 to 76, and its rescue's 90 to 118). */
 export const CLEAR_REACH = 118;
 /** The map's scale (px a map unit) from which the liver's inner stations (the portal branches, the sinusoids, the central veins) are named without a hand's zoom: the sinusoid
  *  run, 100 map units, is 70 px or more on the screen (a Mac or an iPad beside a card, 0.73 to 1.05; a phone 0.19 to 0.41 until the hand zooms in), room for a name with
@@ -191,9 +191,9 @@ export function buildCaptions(ctx: CapCtx): Built {
   // (Upright, the title runs up the map's left edge, turned to read bottom to top, centred on the visible part of its band; it keeps 8 px from the canvas's edge, and a wide one 14 px from its top.)
   for (const [txt, x0, x1] of CIRCUIT_ZONES) {
     const span = bandSpan(ctx, x0, x1);
-    const tries = [txt, ...(ZONE_SHORT[txt] ?? [])];   // (mixed case, as the original app writes them: "Liver · sinusoids", never capitals)
+    const tries = [txt, ...(ZONE_SHORT[txt] ?? [])];   // (mixed case, as written: "Liver · sinusoids", never capitals)
     for (const t of tries) {
-      // (a tier's name: the original 10.5 px at 650, no tracking)
+      // (a tier's name: 10.5 px at 650, no tracking)
       const b0 = boxSize([{ ...nameRun(t), size: ZONE_PX, weight: ZONE_WEIGHT }], vp, measure), b = { ...b0, w: b0.w + ZONE_TRACK * ZONE_PX * t.length };
       const need = span.vertical ? b.h : b.w;
       if (span.hi - span.lo < need + 8) continue;
@@ -228,7 +228,7 @@ export function buildCaptions(ctx: CapCtx): Built {
     // a reading is never shown without the name it belongs to.)
     const dirs = CIRCUIT_LABELS[id]!.dirs.map((d) => (ctx.upright ? TURN_DIR[d] : d) as Dir);
     // (The hepatic artery's dot is in the sinusoid bundle, where no clear route may exist: its name is never left off; it takes a clear spot or leader if there is one, else the last resort: `must`.)
-    // (A reading that would stand on a vessel takes the nearest clear spot, on a short leader, as the original does; only with none does it keep the cheapest one with a line under it: `clearLines`.)
+    // (A reading that would stand on a vessel takes the nearest clear spot, on a short leader; only with none does it keep the cheapest one with a line under it: `clearLines`.)
     items.push({ id, ax, ay, au: 0.5, forms: forms.map((x) => x.f), pri: ctx.must.has(id) ? 100 : pri[id] ?? CIRCUIT_LABELS[id]!.pri, must: ctx.must.has(id) || id === 'HA', dirs, vw: ctx.halfW?.(id) ?? 5, clearLines: true, reach: CLEAR_REACH + (ctx.halfW?.(id) ?? 5) });
     meta.set(id, { id, kind: 'station', forms: formMeta, node: readsNode(id), ...(rev ? { rev } : {}) });
   }

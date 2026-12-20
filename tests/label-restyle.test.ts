@@ -202,7 +202,7 @@ test('a label that changes colour, tint or gate in place crosses over like new w
 
 test('the controller puts tone, tint and gate in the snapshot every frame, and the picture it leaves keeps its own (source)', () => {
   const c = readFileSync('src/scene/labels/controller.ts', 'utf8');
-  assert.match(c, /this\.refreshLooks\(next\);\n\s*const busy = anyMoving\(this\.fader\.step/, 'refreshed before every fader step');
+  assert.match(c, /this\.refreshLooks\(next\);\n\s*return anyMoving\(this\.fader\.step/, 'refreshed before every fader step');
   assert.match(c, /w\.snap = \{ \.\.\.was, \.\.\.now \}/, 'a changed look is a new snapshot, never a mutation of the one the old picture holds');
   assert.match(c, /tone: snap \? snap\.tone/, 'a picture is drawn in the look it was snapped with');
   assert.match(c, /tone: fs \? fs\.tone/, 'and the ghost in the old one');

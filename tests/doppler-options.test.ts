@@ -130,5 +130,5 @@ test('the report takes the top strip where the lifted sheet sets --dop-ov (side 
   assert.doesNotMatch(src, /m\.ovTop = p\.slide/);
   // (the instrument's one sheet sets it on its monitor in every face and host: the strip is always the screen's own top line, review R4)
   const css = readFileSync(new URL('../src/ui/tests/doppler/doppler-card.css', import.meta.url), 'utf8');
-  assert.match(css, /^\.dop-main > \.dop-box\.chart-box \{[^}]*--dop-ov: 1;/m, 'the monitor sets it, as the original\'s side card did');
+  assert.match(css, /^\.dop-main > \.dop-box\.chart-box \{[^}]*--dop-ov: 1;/m, 'the monitor sets it, as the side card did');
 });

@@ -45,14 +45,14 @@ function morph(snap: unknown): void {
   off = onFrame(() => { if (++frames >= MORPH_ANSWER_FRAMES) end(); });
 }
 
-/** A compare button, by what it does (decks/controls.ts howOf, original abChoice): switch the lens, ease the model to a state (a patient, another slide's, the slide's own), or patch the live
+/** A compare button, by what it does (decks/controls.ts howOf, abChoice): switch the lens, ease the model to a state (a patient, another slide's, the slide's own), or patch the live
  *  parameters. A button that speaks brings its words to the card (variant-words.ts). `i` is the slide's index in the deck. */
 export const pickCompare = (deck: Deck, i: number, o: CompareOpt): Promise<void> => pressHeld(`the "${o.label}" button`, () => pickCompareRun(deck, i, o));
 async function pickCompareRun(deck: Deck, i: number, o: CompareOpt): Promise<void> {
   const slide = deck.slides[i];
   if (!slide) return;
   const key = `${deck.id}/${slide.id}`;
-  // a button that moves an instrument: the Doppler's sample spot, or one option of the slide's instrument; the model is left alone (original abPick)
+  // a button that moves an instrument: the Doppler's sample spot, or one option of the slide's instrument; the model is left alone
   if (o.gate) { useDopplerProbe.getState().setGate(o.gate as Gate); return; }
   if (o.tool) { useToolPatch.getState().set(slideKey(deck, i), o.tool); return; }
   // (a unit button in a row that speaks brings its words too, as every other button does: lobule/voronoi's Textbook says what the textbook hexagon is. Until 10 Dec it only switched the
@@ -66,7 +66,7 @@ async function pickCompareRun(deck: Deck, i: number, o: CompareOpt): Promise<voi
   if (o.how === 'lens') {
     const own = slide.scene?.lens ?? DEFAULT_LENS;
     const lens = o.own && !(LENS_IDS as readonly string[]).includes(o.lens ?? '') ? own : o.lens!;
-    if ((LENS_IDS as readonly string[]).includes(lens)) { sceneApi.setLens(lens as LensId); pressLens(lens); }   // (original lensPick: the key under the line follows)
+    if ((LENS_IDS as readonly string[]).includes(lens)) { sceneApi.setLens(lens as LensId); pressLens(lens); }   // (lensPick: the key under the line follows)
     return;
   }
   const at = o.slide ? deck.slides.find((s) => s.id === o.slide) ?? null : null;

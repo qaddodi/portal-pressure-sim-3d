@@ -49,7 +49,7 @@ for (const kind of KINDS) {
     assert.equal(useLabels.getState().proc, null, 'the slide being left takes it away');
   });
 
-  test(`${kind}: without keep (the Tests cards) the original spec still takes the result away with the scope`, () => {
+  test(`${kind}: without keep (the Tests cards) the spec still takes the result away with the scope`, () => {
     useLabels.getState().set({ proc: null, quiet: false });
     const { run } = play(kind, false);
     const p = useLabels.getState().proc;

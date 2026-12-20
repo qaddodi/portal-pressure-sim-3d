@@ -1,5 +1,5 @@
 // The main menu on its own markup and class names (menu.js build / sections / deckRow / patientRow): `.umenu` with `.um-top` (the search field and the close button),
-// `.um-tabs`, `.um-cols` holding the Present, Patients and Histories lists, `.um-empty` and `.um-foot`. Its stylesheet is the original (src/ui/styles). Its frame, head, grab bar, close,
+// `.um-tabs`, `.um-cols` holding the Present, Patients and Histories lists, `.um-empty` and `.um-foot`. Its stylesheet is in src/ui/styles. Its frame, head, grab bar, close,
 // presence, scrim and placement are the one menu shell's (surface/Menu.tsx): a menu under the menu button that floats, a bottom sheet with a scrim where every surface is a sheet
 // (surface/mode.ts), in the page only while open and leaving by `.out`. This file is its content: the search, the tabs and their swipe, the lists, the keyboard and the previews.
 // A row opens a talk or a patient; the ⓘ opens the preview under it (`.um-inline`), and a mouse that rests on a row shows the same preview beside the panel (`.um-pv`).
@@ -23,7 +23,7 @@ import { glide, type Glide } from './motion.ts';
 import { attachTabSwipe, type TabSwipeApi } from '../surface/tab-swipe.ts';
 import { readMetric } from '../layout-snap.ts';
 import { profileScene, PROF_H } from './profile-frame.ts';
-// @ts-ignore plain JS copied from the original app
+// @ts-ignore plain JS copied as it is
 import { SNAPSHOTS } from './snapshots.js';
 import { I } from '../shell/icons.tsx';
 import { Button, Control } from '../surface/Button.tsx';
@@ -56,7 +56,7 @@ const TABS = [...(UI.menus.mainMenu.tabs as readonly { id: MenuTab; label: strin
 const TAB_ICON: Record<MenuTab, string> = { present: 'projector', patients: 'scenario', histories: 'clock' };
 /** menu.js place: under the menu button, 8 px clear, held 12 px in from the window's sides, kept on its side (cut to the room, never flipped over the button). */
 const MENU_AT: PlaceOpts = { margin: 12, flip: false };
-/** The preview beside the panel goes as its floating menu does (surface/motion.ts); the one under a row folds shut over original --d-small. */
+/** The preview beside the panel goes as its floating menu does (surface/motion.ts); the one under a row folds shut over --d-small. */
 const PV_LEAVE_MS = leaveMs('menu', 'float'), INLINE_LEAVE_MS = D_SMALL + LEAVE_SLACK_MS;
 
 interface Row { key: string; find: string; more: string }
@@ -119,7 +119,7 @@ function ScriptPv({ s, close }: { s: Script; close(): void }) {
 }
 
 /** menu.js patientPreview: the group and where it sits, the name, the pressure curve from the splanchnic bed to the right atrium (the GPU's, a Chart) with its caption, the chips (HVPG,
- *  PPG, PV, Hepatofugal; coloured by the standing cut-offs) and the summary. A patient with no settled snapshot (one made from readings) has the words alone, as in the original. */
+ *  PPG, PV, Hepatofugal; coloured by the standing cut-offs) and the summary. A patient with no settled snapshot (one made from readings) has the words alone. */
 function PatientPv({ id, label, group }: { id: string; label: string; group: string }) {
   const s = (SNAPSHOTS as Record<string, Snap | undefined>)[id], nm = hvpgNotMeasurable(s?.fp);
   return (

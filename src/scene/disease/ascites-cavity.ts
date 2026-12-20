@@ -7,7 +7,7 @@
 // at its middle (a belly, not a tub) and joined at JOIN_Y to a rounded floor that passes FLOOR_PAD under the rectum. Above y 620 the wall holds the gut's x at 620 (the colon's flexures start there).
 // Pure: `placedCavity(step, rings)` takes the rings, so the tests need no anatomy switch; polyOf (ascites-pool.ts) uses it.
 export const CAVITY = {
-  /** The wall's top (original y): the polygon's top corners, as the original outline has them. */
+  /** The wall's top: the polygon's top corners, as the outline has them. */
   TOP: 440, DY: 4,
   /** Margin from the gut's edge: empty belly and full belly (figure units). */
   M0: 36, M1: 58,
@@ -53,7 +53,7 @@ const bez = (a: readonly number[], b: readonly number[], c: readonly number[], d
   return out;
 };
 
-/** The gut's smoothed left and right edge at every row (original y = TOP + i * DY), from the rings. Cached by the caller. */
+/** The gut's smoothed left and right edge at every row (y = TOP + i * DY), from the rings. Cached by the caller. */
 export function gutEdges(rings: GutRings): { left: number[]; right: number[] } {
   const g = gutEdgesSteps(rings);
   for (;;) { const r = g.next(); if (r.done) return r.value; }

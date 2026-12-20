@@ -30,7 +30,7 @@ test('the twin follows its rule, with the same declarations; a rule with a zoom 
   assert.equal(await run(out), out, 'idempotent: a twin is not twinned');
 });
 
-test('every lifted original card rule in src/ui has its twin once built (a new one is picked up with no hand-written copy)', async () => {
+test('every lifted card rule in src/ui has its twin once built (a new one is picked up with no hand-written copy)', async () => {
   const dirs = ['src/ui/styles', 'src/ui'];
   const files = [...new Set(dirs.flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.css')).map((f) => `${d}/${f}`)))];
   let twinned = 0;

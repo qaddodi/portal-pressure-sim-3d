@@ -52,7 +52,7 @@ export const framePart = scenePart<CelScene>()({
         this.followInlet(now);
         const camMoving = this.rig.update(now);
         this.shared.restEye.value.copy(this.rig.restEye); this.shared.offRest.value = this.rig.offRest;
-        this.circuitScale();   // (the map's lines widen as it is zoomed out, as the original's circBoost)
+        this.circuitScale();   // (the map's lines widen as it is zoomed out, as the circBoost)
         // (the focus reveal follows what the camera looks at, eased: a slide's frame and a hand's zoom alike, focus-reveal/config.ts)
         this.focusReveal.setOpened(this.probes.opens);
         const revealMoving = this.focusReveal.step(dt / 1000, (r) => lookOf(this.rig, r));

@@ -1,12 +1,12 @@
-// The timeline's one drawn piece (original: timeline.js, "the day count"): a jump of the disease clock counts the days up over the clock's own words, drawn on the GPU in the
+// The timeline's one drawn piece (timeline.js, "the day count"): a jump of the disease clock counts the days up over the clock's own words, drawn on the GPU in the
 // clock's size, weight and colour (look small.day, chart-looks/small.js). The rest of the timeline (play, speed, History, Compare) is page markup and lives in
 // src/ui/timeline and src/ui/shell. Two clocks: the first day is told in minutes and seconds (the model runs in real time), every later moment as a day count.
 import { fmtClock } from '../../timeline/model.ts';
 
 export { fmtClock };
-/** How long the jump's count runs (original timeline.js jump(): 900 ms). */
+/** How long the jump's count runs (timeline.js jump(): 900 ms). */
 export const JUMP_MS = 900;
-/** original ease.js easeOut3. */
+/** ease.js easeOut3. */
 export const easeOut3 = (u: number) => 1 - (1 - u) ** 3;
 const clamp01 = (u: number) => Math.min(1, Math.max(0, u));
 
@@ -20,7 +20,7 @@ export interface ClockSpec {
   t: number; day: number;
   /** a jump under way: where it started (the day), how many days it carries, and how far along it is (0 to 1). Absent: the clock as it stands. */
   jump?: { from: number; days: number; u: number } | null;
-  /** the clock's own type (original reads it from the page's clock: its size and weight) */
+  /** the clock's own type (read from the page's clock: its size and weight) */
   size?: number; weight?: number;
   align?: 'start' | 'middle' | 'end';
 }

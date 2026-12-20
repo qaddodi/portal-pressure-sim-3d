@@ -9,8 +9,8 @@ import { Roll } from './Roll.tsx';
 
 const RATE = { ok: 'ok', caution: 'mid', danger: 'hi' } as const;
 
-/** The data card, on the original's own markup (`.pz-dh`, `.pz-tiles`, `.pz-tile`, `.pzt-k`, `.pzt-v`): the pressures the slide has measured so far, one tile each, each the original tile (its name
- *  and unit from the original table, its rating word and colour, its scale bar: tile-model.ts); on the result slide the subtraction and its band. */
+/** The data card, on its own markup (`.pz-dh`, `.pz-tiles`, `.pz-tile`, `.pzt-k`, `.pzt-v`): the pressures the slide has measured so far, one tile each, each one tile (its name
+ *  and unit from the table, its rating word and colour, its scale bar: tile-model.ts); on the result slide the subtraction and its band. */
 export function LadderCard({ ladder, readings }: { ladder: NonNullable<Slide['ladder']>; readings: Readings }) {
   const rows = ladderRows(ladder.rows, readings);
   const gap = ladder.result ? gapOf(readings) : null;

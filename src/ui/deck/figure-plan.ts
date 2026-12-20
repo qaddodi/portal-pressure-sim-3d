@@ -1,5 +1,5 @@
-// What a slide asks the FIGURE to draw, worked out from the slide's own fields and the original's own tables (scene/labels/figure-targets.ts), never typed per slide.
-// The original presenter does this in presenter-words.js `slideTargets` and presenter-overlays.js `paintOverlays` (its labels, the station colours its terms give, its glows, outlined organs,
+// What a slide asks the FIGURE to draw, worked out from the slide's own fields and the tables (scene/labels/figure-targets.ts), never typed per slide.
+// The presenter does this in presenter-words.js `slideTargets` and presenter-overlays.js `paintOverlays` (its labels, the station colours its terms give, its glows, outlined organs,
 // marks, sites, calipers, spotlight, steps and the lapse's glow); here the same sums are written once, in node-testable form, and figure-link.ts applies the result to the scene.
 // Every id the plan names is checked against what the 3D figure has (`unresolved`), so a field that points at nothing fails a test instead of drawing nothing quietly.
 import type { CopiedSlide } from '../../decks/hp/types.ts';
@@ -32,7 +32,7 @@ export const isVessel = (id: string): boolean => NETWORK_BY_ID.has(id);
 const vesselKnown = (id: string): boolean => NETWORK_BY_ID.has(id) || HIDDEN_EDGES.has(id) || (ENGINE_EDGES.has(id) && false);
 const ORGAN_IDS = new Set(Object.keys(ORGAN_STYLE));
 
-/** A colour the original names by a token ('pv': the station's --tr-pv; '--tour-sys': a custom property; 'accent'), as the CSS value the figure's layers use. */
+/** A colour a deck names by a token ('pv': the station's --tr-pv; '--tour-sys': a custom property; 'accent'), as the CSS value the figure's layers use. */
 export const toneCss = (tone: string | null | undefined): string => (!tone ? 'var(--text-2)' : tone === 'accent' ? 'var(--accent)' : tone.startsWith('--') ? `var(${tone})` : `var(--tr-${tone})`);
 
 export interface GlowItem { id: string; tone: string | null; /** ms after the slide lands (glowSeq) */ at: number; soft: boolean }
@@ -57,9 +57,9 @@ export interface FigurePlan {
   /** The lobule's and sinusoid's own parts lit (their labels take the colour). */
   lit: string[];
   marks: MarkItem[];
-  /** A mark on the caudate lobe: the Circuit draws the lobe's own lane (original pinOrgans). */
+  /** A mark on the caudate lobe: the Circuit draws the lobe's own lane (pinOrgans). */
   caudate: boolean;
-  /** The lobe is drawn with its short hepatic veins (the slide pins 'caudate', not only 'caudate-lobe': original pinOrgans `caud.show(on, veins)`). */
+  /** The lobe is drawn with its short hepatic veins (the slide pins 'caudate', not only 'caudate-lobe': pinOrgans `caud.show(on, veins)`). */
   caudateVeins: boolean;
   /** The lobule's pointer: where it points and its words. */
   /** `reads`: the lobule's stations (captions.ts CapKey) whose pressure stands beside their names while this callout shows (3D only: the wedge slide's Sinusoids and central vein);
@@ -110,7 +110,7 @@ export function termsInLine(s: CopiedSlide, line: string = s.line ?? ''): string
   return [...keys];
 }
 
-/** Words that name a pressure reading, not an organ. the original's target for them carries the organ the reading is taken in (WHVP: the liver), and 3D does not light it.
+/** Words that name a pressure reading, not an organ. the target for them carries the organ the reading is taken in (WHVP: the liver), and 3D does not light it.
  *  Lighting it darkened and outlined the liver the moment the catheter wedged (Mohammad, 25 Nov: "why does the liver turn dark and glow when the catheter
  *  wedges? it shouldn't"). A reading's station label (the sinusoids) stays; an organ is outlined only when the slide names the organ. */
 export const READING_TARGETS: ReadonlySet<string> = new Set(['whvp']);
@@ -145,7 +145,7 @@ export function askedVessels(glowField: unknown): string[] {
   return ids.flatMap((id) => (TARGETS_FIG[id] ? [...(TARGETS_FIG[id]!.edges ?? [])] : [id])).filter((e) => NETWORK_BY_ID.has(e));
 }
 /** The station label that calls out vessel `e` (owner ruling Q14, 3 Dec 2026, docs/approved/organ-glow.md: a vessel a slide's glow or spotlight names is called out by its label, never lit):
- *  the station on that vein (its own or one of its pieces), else the station of the original target that owns the vessel (the splenic vein's, the SMV's, the hepatic artery's, the varices'
+ *  the station on that vein (its own or one of its pieces), else the station of the target that owns the vessel (the splenic vein's, the SMV's, the hepatic artery's, the varices'
  *  point), else null (it gets a name card: figure-calls.ts). */
 export function calloutStation(e: string): string | null {
   const h = hostOfEdge(e);
@@ -245,7 +245,7 @@ export function figurePlan(s: CopiedSlide): FigurePlan {
   const pins: OrganPin[] = [...organs].map(([id, tone]) => ({ id, tone }));
   for (const o of pins) if (!ORGAN_IDS.has(o.id) && o.id !== 'caudate' && o.id !== 'caudate-lobe') bad('organ', o.id);
   // An outlined organ is named (4 Dec bug hunt M8: Budd-Chiari 8 outlined the caudate lobe and never named it; three other slides name it with a note mark). An organ with no organ name of its own
-  // on the figure (labels/stations.ts has eight) is named by a note mark in its original words, unless a mark of the slide already names it.
+  // on the figure (labels/stations.ts has eight) is named by a note mark in its words, unless a mark of the slide already names it.
   for (const o of pins) {
     const organ = o.id === 'caudate-lobe' ? 'caudate' : o.id;
     if (ORGAN_NAMED.has(organ) || !ORGAN_MARKS_BASE.includes(organ) || !ORGAN_ANCHOR_PLANE[organ]) continue;

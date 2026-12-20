@@ -1,6 +1,6 @@
 // The one copyright line (owner, 26 Nov 2026: "keep the MD"). Its source is CREDIT in src/ui/shell/words.ts; everything else reads it from there:
 // the corner credit and the cards' foot (Credit.tsx, CardFrame.tsx), the page's <meta name="copyright"> (index.html's __CREDIT__, filled by vite.config.ts),
-// the About page (scripts/source-edits.mjs turns the original About's own line into RIGHTS) and the Hales flyer (art/hales-flyer/render.cjs). tests/credit-one-source.test.ts pins it.
+// the About page (scripts/source-edits.mjs turns the About's own line into RIGHTS) and the Hales flyer (art/hales-flyer/render.cjs). tests/credit-one-source.test.ts pins it.
 import { CREDIT } from '../src/ui/shell/words.ts';
 
 export { CREDIT };

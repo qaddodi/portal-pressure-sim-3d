@@ -1,5 +1,5 @@
 // The atlas camera and the label anchors (atlas-look-plan §6, §7; owner's decision B, 19 Nov 2026): the anatomy rests face on with a long lens so the plate lines
-// up with the original's, and every label dot stands on the vessel it names.
+// up with the figure's own frame, and every label dot stands on the vessel it names.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ import { REST as AT_REST, coursesOf } from '../src/scene/vessels/shape.ts';
 import { STATIONS } from '../src/scene/labels/stations.ts';
 import { TIER_Z } from '../src/scene/figure-frame.ts';
 import { TARGETS_FIG } from '../src/scene/labels/figure-targets.ts';
-/** A point station the original lights as an organ and no vessel (the right atrium, the heart): it stands on that organ, not on a tube (tests/station-on-structure.test.ts; N2, 15 Dec). */
+/** A point station lit as an organ and no vessel (the right atrium, the heart): it stands on that organ, not on a tube (tests/station-on-structure.test.ts; N2, 15 Dec). */
 const organLit = (id: string): boolean => { const t = (TARGETS_FIG as Record<string, { edges?: readonly string[]; organ?: string }>)[id]; return !!t?.organ && !t.edges?.length; };
 const nodeZ = (id: string): number => NODE_Z.get(id)!;   // (the depth the vessels that meet at a node are drawn at; the dot's own place is stations.ts nodeAt)
 
@@ -96,7 +96,7 @@ test('Lower IVC and the SMV: at every rest shot and across the whole ±25° turn
 });
 
 test('a point station stands at the depth of its vessel, not on the front tier: the atrium on the cava, the varices on the collaterals', () => {
-  // (the placed anatomy has no tier planes: the atrium's point is where the cava's drawn course ends, the varices' where their course reaches their node, and neither is on the original front tier)
+  // (the placed anatomy has no tier planes: the atrium's point is where the cava's drawn course ends, the varices' where their course reaches their node, and neither is on the front tier)
   const end = (id: string) => { const q = coursesOf(NETWORK_BY_ID.get(id)!, AT_REST)[0]!.pts; return q[q.length - 1]![2]; };
   assert.ok(Math.abs(nodeZ('RA') - end('IVCS_RA')) < 1e-6, `the atrium's point ${nodeZ('RA')} is on the cava's end ${end('IVCS_RA')}`);
   assert.ok(Math.abs(nodeZ('VAR') - end('C1a')) < 1e-6, `the varices' point ${nodeZ('VAR')} is on their course ${end('C1a')}`);
@@ -185,7 +185,7 @@ import { figureCourses } from '../src/scene/labels/stations.ts';
 test('the play shot\'s middle and half extents hold every organ outline and every vessel course at rest (it framed the plate, which is less: the foot was cut off in a short room: Tests sheet up, a slide)', () => {
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   const grow = (x: number, y: number) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); };
-  // (the organs as the placed anatomy draws them: their placed boxes, front view; the original plate's outlines (organ2d) are the old figure's, which reached x 1104 where no placed organ does)
+  // (the organs as the placed anatomy draws them: their placed boxes, front view; the plate's outlines (organ2d) are the old figure's, which reached x 1104 where no placed organ does)
   for (const n of ['liver', 'stomach', 'esophagus', 'spleen', 'kidney-l', 'heart', 'heart-ra', 'duodenum', 'bowel', 'colon-seen']) {
     const b = placedBoxOfName(n); assert.ok(b, `no placed box for ${n}`);
     grow(b![0] * 300 + 700, -b![4] * 300 + 556); grow(b![3] * 300 + 700, -b![1] * 300 + 556);   // ([x0, y0, z0, x1, y1, z1])

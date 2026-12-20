@@ -1,4 +1,4 @@
-// The deck as the original holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
+// The deck as held here, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
 import { expandFactsIn } from '../../clinical/expand.ts';
 import { WHERE_SLIDES } from './ascites-where.ts';

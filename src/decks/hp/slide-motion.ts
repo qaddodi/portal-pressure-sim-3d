@@ -7,7 +7,7 @@ import { modelBank } from '../../ui/talk/model-bank.ts';
 import type { CopiedSlide } from './types.ts';
 
 export const MORPH_ONE_MS = 1200;   // the patient's change under a camera glide (presenter.js MORPH_ONE_MS)
-export const MORPH_CATH_MS = 2000;  // ... on a catheter or an instrument slide, which has its own pace (original MORPH_MS)
+export const MORPH_CATH_MS = 2000;  // ... on a catheter or an instrument slide, which has its own pace (MORPH_MS)
 
 export const freshPatient = (s: Pick<CopiedSlide, 'preset'> | null | undefined, lap: boolean, pre: boolean): boolean => !!s?.preset && !lap && !pre;
 
@@ -17,7 +17,7 @@ export function changeKind(s: Pick<CopiedSlide, 'preset' | 'lapse' | 'params' | 
   return s?.params || s?.action || s?.procedure ? 'treat' : 'same';
 }
 
-/** How long the figure takes to ease to a slide's state when the patient stays (original: MORPH_ONE_MS under a glide; a slide with a catheter or an instrument keeps the longer one). */
+/** How long the figure takes to ease to a slide's state when the patient stays (MORPH_ONE_MS under a glide; a slide with a catheter or an instrument keeps the longer one). */
 type MotionSlide = Pick<CopiedSlide, 'cath' | 'tool'> | null | undefined;
 const easeMsFor = (s: MotionSlide): number => (s?.cath || s?.tool ? MORPH_CATH_MS : MORPH_ONE_MS);
 /**

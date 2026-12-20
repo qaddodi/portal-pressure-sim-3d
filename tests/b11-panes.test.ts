@@ -1,6 +1,6 @@
-// The Tests card's panes are the original's own markup, so the base stylesheets (src/ui/styles) lay them out and dress them: a pane's view is `.instrument-view[data-pane]`, the child
+// The Tests card's panes are their own markup, so the base stylesheets (src/ui/styles) lay them out and dress them: a pane's view is `.instrument-view[data-pane]`, the child
 // of the card's `.dock-pane`, with its head row (a switch) before it, as dock.js builds them. No class of ours lays a pane out, no rule of ours pads a pane (the .dock-pane has its own).
-// What cannot be the same element, an original <canvas>, is a <div class="cv"> placed by the flat canvas rules copied by script.
+// What cannot be the same element, a <canvas>, is a <div class="cv"> placed by the flat canvas rules copied by script.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -26,7 +26,7 @@ function rulesOf(text: string): [string, string][] {
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const baseCss = () => readdirSync(new URL('../src/ui/styles/', import.meta.url)).filter((f) => f.endsWith('.css') && f !== 'index.css').map((f) => read(`src/ui/styles/${f}`)).join('\n');
 
-test('the card puts a pane\'s parts straight into .dock-pane: no wrapper between the pane and its view, so the original\'s child rules (.dock-pane > .instrument-view) reach it', () => {
+test('the card puts a pane\'s parts straight into .dock-pane: no wrapper between the pane and its view, so the child rules (.dock-pane > .instrument-view) reach it', () => {
   const layer = read('src/ui/tests/TestsLayer.tsx');
   assert.match(layer, /<PaneHost\.Provider value="dock">\{body\(/, 'a context provider renders no element');
   assert.doesNotMatch(layer, /display: 'contents'/);
@@ -34,7 +34,7 @@ test('the card puts a pane\'s parts straight into .dock-pane: no wrapper between
   assert.ok((baseCss().match(/\.dock-pane(\[[^\]]*\])*(\.active)? > \.instrument-view/g) ?? []).length > 0);
 });
 
-test('every pane\'s view is the original\'s .instrument-view with its data-pane, and its switch is the one Seg, before the view', () => {
+test('every pane\'s view is an .instrument-view with its data-pane, and its switch is the one Seg, before the view', () => {
   const views: [string, RegExp[]][] = [
     // (IR is built in the one instrument layout, its own root in the host's view: docs/approved/instrument-layout.md, tests/instrument-own-sheet.test.ts)
     ['src/ui/tests/ir/IrPane.tsx', [/className=\{host\.view\} data-pane="hvpg"/, /className="ir-pane" data-view=\{view\}/, /className="ir-head"/, /<Seg label="IR view"/]],
@@ -46,7 +46,7 @@ test('every pane\'s view is the original\'s .instrument-view with its data-pane,
     ['src/ui/trials/TrialsPane.tsx', [/className="instrument-view trials-view" data-pane="trials" data-mode=\{mode\}/, /<Seg<'list' \| 'forest'> className="inst-seg" label="Trials view"/, /className="trials-body"/]],
   ];
   for (const [file, res] of views) { const src = read(file); for (const re of res) assert.match(src, re, `${file}: ${re}`); }
-  // the view's class on a slide's card is the original's .pz-inst (presenter-tools.js), in the Tests card .instrument-view
+  // the view's class on a slide's card is .pz-inst (presenter-tools.js), in the Tests card .instrument-view
   assert.match(read('src/ui/tests/Cv.tsx'), /view: slide \? 'pz-inst' : 'instrument-view'/);
   assert.match(read('src/ui/tests/Cv.tsx'), /createContext<'dock' \| 'slide'>\('slide'\)/, 'only the Tests card is the dock: a card anywhere else keeps the height it is handed');
 });
@@ -65,7 +65,7 @@ test('no pane carries a class or a stylesheet of ours for its layout: the invent
   assert.doesNotMatch(read('src/ui/trials/trials.css'), /\.tr-pane|\.tr-sw/, 'the Trials pane has no .tr-pane (the Treat card has one of its own: the two rules met)');
 });
 
-test('the chart\'s place in its box is the original\'s canvas rules with `canvas` rewritten to `.cv`, copied by script', () => {
+test('the chart\'s place in its box is the canvas rules with `canvas` rewritten to `.cv`, copied by script', () => {
   const css = read('src/ui/tests/kit/cv.css');
   assert.match(css, /\.chart-box \.cv \{ position: absolute; inset: 0; width: 100%; height: 100%; \}/);
   // (the Doppler places its own: doppler-card.css `.dop-box > .cv`, review R4; IR its monitor's: ir.css; FibroScan's box is named by its hook)
@@ -74,11 +74,11 @@ test('the chart\'s place in its box is the original\'s canvas rules with `canvas
   // each instrument's box holds a .cv, and the chart is drawn at the height the stylesheet gave it (the handed height only until the box has one)
   for (const f of ['ir/Monitor.tsx', 'fibro/FibroPane.tsx', 'endo/EndoPane.tsx', 'endo/GastricView.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']) assert.match(read(`src/ui/tests/${f}`), /<Cv at=\{cv\.ref\}>/, `${f} draws into a .cv`);
   assert.equal(cvHeight(0, 212.4), 212); assert.equal(cvHeight(263, 212), 263);
-  // in the Tests card no box is handed a height inline (original sizes it: a share of the card, a shape); only a slide's card, which has no base wrapper yet, keeps the handed one
+  // in the Tests card no box is handed a height inline (the base rules size it: a share of the card, a shape); only a slide's card, which has no base wrapper yet, keeps the handed one
   for (const f of ['ir/Monitor.tsx', 'fibro/FibroPane.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']) assert.doesNotMatch(read(`src/ui/tests/${f}`), /style=\{\{ height: h \}\}/, `${f} sets its box's height inline`);
 });
 
-test('every container the panes\' original container queries ask for is on the original\'s own element in the card', () => {
+test('every container the panes\' container queries ask for is on its own element in the card', () => {
   const all = baseCss();
   // the named ones: ws is the card, tpane the pane; the unnamed ones resolve against the nearest (the pane, .endo-stage, a tile, .ab-belly, .ir-tips, .ir-keys, the boxes)
   assert.match(all, /\.instrument-workspace\.float-ui \{ container-name: ws; container-type: inline-size;/);
@@ -88,13 +88,13 @@ test('every container the panes\' original container queries ask for is on the o
   for (const n of named) assert.ok(have.has(n), `@container ${n}: no element is named ${n}`);
   const layer = read('src/ui/tests/TestsLayer.tsx');
   assert.match(layer, /instrument-workspace float-ui/); assert.match(layer, /className=\{`dock-pane \$\{cls\}`\} data-pane=\{id\} id=\{leaver == null \? `pane-\$\{id\}` : undefined\}/);
-  // the side card says one column the way the original does (.instrument-workspace.side { --one-col: 1 }), and the card hands the original's two sizes to its panes
+  // the side card says one column the same way (.instrument-workspace.side { --one-col: 1 }), and the card hands the two sizes to its panes
   assert.match(layer, /side \? ' side' : ''/); assert.match(layer, /--plot-h/); assert.match(layer, /--square-size/);
   // nothing of ours overrides a container on the card or the pane
   // (an instrument that owns its look is a container of its own, its root: ir.css, readouts.css)
   for (const f of ['src/ui/tests/tests.css']) assert.doesNotMatch(read(f), /container(-type|-name)?\s*:/, `${f} sets a container`);
 });
 
-test('the belly\'s fluid and the pressure bar are written as the original writes them (translate only)', () => {
+test('the belly\'s fluid and the pressure bar are written with translate only', () => {
   assert.equal(riseTxt(0.5), '0px 50%');
 });

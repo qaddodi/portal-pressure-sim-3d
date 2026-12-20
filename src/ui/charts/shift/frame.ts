@@ -1,4 +1,4 @@
-// The change-from-healthy chart as a frame (the original: tool-shift.js build(); looks: chart-looks/shift.js, plot.js, time.js, talk.js). Everything that decides a place is shift/model.ts.
+// The change-from-healthy chart as a frame (tool-shift.js build(); looks: chart-looks/shift.js, plot.js, time.js, talk.js). Everything that decides a place is shift/model.ts.
 import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
@@ -18,7 +18,7 @@ const tw = (t: string, size: number, weight = 600) => measure(t, size, weight);
 export interface ShiftSpec extends ShiftInput {
   /** a time-lapse playing: its stretch is drawn from its trail to `shown` of its days, the lines' heads on it */
   lapse?: LapseState | null;
-  /** the box's height, px (the card gives it; the original fallback is 220) */
+  /** the box's height, px (the card gives it; the fallback is 220) */
   height?: number;
 }
 export interface ShiftOut { frame: Frame; G: Geo; S: Scales; /** how many states show */ n: number }

@@ -1,4 +1,4 @@
-// How the profile moves between states (original: tool-profile.js tick / aim / paintNow, display-state.js follow2): the shown numbers follow the goal on a two-stage filter
+// How the profile moves between states (tool-profile.js tick / aim / paintNow, display-state.js follow2): the shown numbers follow the goal on a two-stage filter
 // (the same curve at 60 or 120 Hz), the red blocks, the brackets (held back on a question slide), the pills and the lines' names fade or glide over FADE_MS.
 // Pure: the card gives it times (ms on the page's clock) and reads the view it should draw at that time.
 import { blocksOf, FADE_MS, NS, whole0, type Box, type Goal, type LineName, type ProfilePlan, type Prof } from './model.ts';
@@ -20,7 +20,7 @@ export function follow2(v: number, w: number, T: number, dt: number, tau: number
 interface Fade { a: number; from: number; t0: number }
 /** The move token's ease of a fade begun at t0, 0 to 1 over FADE_MS (was a cosine; the owner's pick on the 19 Dec motion mock). */
 const ease = (t0: number, now: number) => easeMove(Math.min(1, Math.max(0, (now - t0) / FADE_MS)));
-/** A fade's opacity now (original blkOp). */
+/** A fade's opacity now (blkOp). */
 export const fadeAt = (b: Fade, now: number) => b.from + (b.a - b.from) * ease(b.t0, now);
 interface Glide { x: number; y: number; fx: number; fy: number; t0: number }
 const glideX = (a: Glide, now: number) => a.fx + (a.x - a.fx) * ease(a.t0, now);

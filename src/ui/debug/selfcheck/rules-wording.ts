@@ -1,9 +1,9 @@
-// Words follow US and Baveno VIII usage (the original wording rules over the words on the screen). The 3D app's words come from the decks (the retired copy script), so
+// Words follow US and Baveno VIII usage (wording rules over the words on the screen). The 3D app's words come from the decks (the retired copy script), so
 // the same word lists judge both; here they judge the text the cards on the screen hold. Pure over the report's cards part.
 import { registerRule } from '../core/rules.js';
 
 interface W { id: string; why: string; re: RegExp }
-/** Subset of the original wording.js rules that read a screen of words (the full list stays in the original; docs/debug.md lists what is carried). */
+/** Subset of the wording rules that read a screen of words (docs/debug.md lists what is carried). */
 export const WORDING: readonly W[] = [
   { id: 'wording-em-dash', why: 'No em-dash in learner text (owner); a lone dash standing for an empty table value is a placeholder, not text', re: /—/ },
   { id: 'wording-older-baveno', why: 'The guideline is Baveno VIII only, never VII (owner, 18 Nov 2026)', re: /Baveno\s*(VII\b(?!I)|7\b|V\b|VI\b)/ },

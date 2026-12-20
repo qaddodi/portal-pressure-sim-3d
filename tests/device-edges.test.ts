@@ -1,6 +1,6 @@
-// The probes and instruments wear the original's own materials and edges, not the look's ink hairline (audit 20 Nov PM, section 6, rows 6.1 to 6.8). Root cause it pins: every device part took
+// The probes and instruments wear the materials and edges, not the look's ink hairline (audit 20 Nov PM, section 6, rows 6.1 to 6.8). Root cause it pins: every device part took
 // DeviceObject's default edge ('ink'), so the scope's black polymer, the Doppler head's rim, the FibroScan's lines and the bands all drew in the figure's outline colour. Each part now
-// names its edge (devices/edges.ts), from the device tokens generated from the original tokens.css.
+// names its edge (devices/edges.ts), from the device tokens generated from the tokens.css.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Color } from 'three';
@@ -28,7 +28,7 @@ const luma = (h: string): number => { const n = parseInt(h.slice(1), 16); return
 const rawLuma = luma;
 const sh = createShared();
 
-test('the device table carries the original scope, port and Doppler head tokens for every look, and the copy is current', () => {
+test('the device table carries the scope, port and Doppler head tokens for every look, and the copy is current', () => {
   const light = DEVICE_TOKENS.light, dark = DEVICE_TOKENS.dark;
   assert.deepEqual([light.scope, light.scopeTip, light.scopeFace, light.scopeEdge, light.port], ['#2B2E33', '#5C5E66', '#C7C9CC', '#0B0D12', '#0D0D0F']);
   assert.deepEqual([light.dopHeadRim, light.dopHeadInk, light.dopFace, light.dopGlow], ['#000000', '#FFFFFF', '#15181D', '#1F2433']);
@@ -47,7 +47,7 @@ test('the edge rules: none draws nothing, the needle is the catheter\'s dark edg
   }
   assert.equal(SCOPE_EDGE_A, 0.26);
   assert.equal(mixHex('#000000', '#FFFFFF', 0.5), '#808080');
-  // dark looks' hairline is light, light looks' is dark: the original --dev-scope-edge flips with the look
+  // dark looks' hairline is light, light looks' is dark: the --dev-scope-edge flips with the look
   assert.ok(parseInt(scopeSoftHex(DEVICE_TOKENS.dark).slice(1, 3), 16) > parseInt(scopeSoftHex(DEVICE_TOKENS.light).slice(1, 3), 16));
 });
 
@@ -57,11 +57,11 @@ for (const id of LOOK_IDS) {
     sc.applyPalette(PALETTES[id]);
     const [shaft, bend, tip, lens, needle, face, port, array, light0, light1, chan, ...rest] = sc.parts as unknown as DeviceObject[];
     const rings = rest.slice(0, 3);   // (the two ripples and the flashback; then the needle's sheath, which has the scope's own soft edge)
-    // (the redesign, 20 Nov: the shaft is the original black polymer; the bending section a lifted black; the distal housing silver; the transducer cap cream with a dark face; the needle steel)
+    // (the redesign, 20 Nov: the shaft is the black polymer; the bending section a lifted black; the distal housing silver; the transducer cap cream with a dark face; the needle steel)
     assert.equal(fill(shaft!), raw(SCOPE_TUBE(t)), 'insertion tube: --dev-scope, softened'); assert.equal(edge(shaft!), raw(scopeSoftHex(t))); assert.equal(edgeA(shaft!), SCOPE_EDGE_A);
     assert.equal(fill(bend!), raw(SCOPE_BEND(t))); assert.equal(edge(bend!), raw(scopeSoftHex(t))); assert.equal(edgeA(bend!), SCOPE_EDGE_A);
     assert.equal(fill(tip!), raw(SCOPE_SILVER(t)), 'the distal housing is silver'); assert.equal(edgeA(tip!), SCOPE_EDGE_A, 'the same quiet edge as the tube');
-    assert.ok(rawLuma(fill(tip!)) > rawLuma(raw(t.scopeTip)) + 0.1, 'lighter than the original tip grey');
+    assert.ok(rawLuma(fill(tip!)) > rawLuma(raw(t.scopeTip)) + 0.1, 'lighter than the tip grey');
     assert.equal(fill(face!), raw(SCOPE_CREAM(t))); assert.equal(edgeA(face!), SCOPE_EDGE_A);
     assert.equal(fill(array!), raw(t.port), 'the transducer\'s face is dark'); assert.equal(edgeA(array!), 0);
     assert.equal(fill(light0!), raw(SCOPE_LIGHT)); assert.equal(fill(light1!), raw(SCOPE_LIGHT)); assert.equal(fill(chan!), raw(t.port)); assert.equal(fill(lens!), raw(t.port), 'the lens is dark glass');
@@ -88,7 +88,7 @@ for (const id of LOOK_IDS) {
     assert.notEqual(t.dopHeadRim, t.dopHeadInk, 'the rim is the inverse of the line');
     // the colours are authored as drawn (the vessels' caps would grey the cream shell)
     for (const o of [head!, lens!, ring!, boot!, cable]) assert.ok(o.toon.fragmentShader.includes('tubeRawK = 1.0;'), 'raw tube tones');
-    // the fill is shrunk by half the line and the rim grown by half its width: the original strokes are centred on the path
+    // the fill is shrunk by half the line and the rim grown by half its width: the strokes are centred on the path
     assert.equal(head!.toon.uniforms.fatPx!.value, -0.8); assert.equal(rim.toon.uniforms.fatPx!.value, 2);
     // the beam: --dop-glow, three stops
     const col = (d as unknown as { wedgeGeo: { getAttribute(n: string): { getX(i: number): number; getW(i: number): number } } }).wedgeGeo.getAttribute('color');
@@ -120,7 +120,7 @@ test('the bands are a plain platinum stroke with no outline and no growth beyond
   b.dispose();
 });
 
-test('the Doppler beam\'s middle stop is the original\'s: .46 at the face, .22 at .8, 0 at the far wall', () => {
+test('the Doppler beam\'s middle stop is .46 at the face, .22 at .8, 0 at the far wall', () => {
   assert.deepEqual([...WEDGE_STOPS], [0.46, 0.22, 0]); assert.equal(WEDGE_MID, 0.8);
 });
 
@@ -168,7 +168,7 @@ test('with a screen the Doppler\'s marks are thin strokes over the figure (scree
   d.dispose();
 });
 
-test('the tip vibrates as the original\'s does: a tap once a second, the pad +2, -1.2, +0.6 px along the axis over 420 ms, nothing else moves', () => {
+test('the tip vibrates: a tap once a second, the pad +2, -1.2, +0.6 px along the axis over 420 ms, nothing else moves', () => {
   assert.equal(tapAt(0), 0); assert.equal(tapAt(1), 0); assert.ok(Math.abs(tapAt(0.2) - TAP_V[1]) < 1e-9 && Math.abs(tapAt(0.45) - TAP_V[2]) < 1e-9 && Math.abs(tapAt(0.7) - TAP_V[3]) < 1e-9);
   const sh = createShared(), f = new FibroProbe(sh), box = () => ({ min: { x: -1, y: -0.5, z: -0.2 }, max: { x: 1, y: 0.5, z: 0.2 } }) as never;
   const seen: number[] = [];

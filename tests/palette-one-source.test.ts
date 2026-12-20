@@ -2,7 +2,7 @@
 // with the figure's own tones (Blush, organs, Soft's vessels, the pressure ramp's flat stops) laid over it by src/looks/looks.ts. The stylesheet's block is printed from it
 // (scripts/gen-theme.mjs), and the charts, the lens ramps, the device materials and looks.ts's UI colours read it. Before this, seven copies drifted: Light's amber was
 // #8F6208 on the page and #B07A0A in the baked chart table, so every "moderate" chart word was a second amber; the fluid chart drew the pre-Blush organs; the HVPG-PPG
-// plane's key swatches mixed the original violet. This file fails on any second value. Node only, no browser.
+// plane's key swatches mixed the violet. This file fails on any second value. Node only, no browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -52,7 +52,7 @@ test('no second copy of the palette: the baked chart table and the dead key tabl
 });
 
 test('every look: the charts draw each token in the page\'s colour (within 1/255), Light\'s amber and every ink mixed from it included', () => {
-  // (the surface tints keep the original distance from the 3D card, palette.ts TINT_RATIOS: a chart's own grounds, not the page's)
+  // (the surface tints keep the distance from the 3D card, palette.ts TINT_RATIOS: a chart's own grounds, not the page's)
   const TINTS = new Set(['surface-2', 'surface-3', 'border', 'border-strong']);
   const bad: string[] = [];
   let n = 0;

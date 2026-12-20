@@ -1,4 +1,4 @@
-// Viewer settings, kept in localStorage (a convenience, never needed to run): the look and the original's
+// Viewer settings, kept in localStorage (a convenience, never needed to run): the look and the
 // Settings rows (Display: Blur effect, Figure detail, Sharp while moving, Keyboard shortcuts; Diagnostics: frame rate, frame breakdown).
 import { create } from 'zustand';
 import { LOOK_IDS, type LookChoice } from '../looks/looks.ts';
@@ -7,7 +7,7 @@ import { LITE_KEYS, withLite, type LiteBy, type LiteOwn } from './lite.ts';
 /** Settings › Figure detail: three steps, each aimed at a rung of the screen's own ladder of pixel ratios
  *  (scene/quality.ts ratioLadder: the ratios the screen divides by a whole number, so no edge is ever resampled). What a step does therefore depends on the device: Soft is
  *  always 1x; Standard is the rung nearest 1.5x (2x on a 2x Mac or iPad, 1.5x on a 3x iPhone); Sharp is the top rung, up to 2x
- *  (the same as Standard on a 2x screen, which the sheet says). Names follow the original's words (fig-detail-words.js): Standard is the default, one step below is Soft, one above Sharp. */
+ *  (the same as Standard on a 2x screen, which the sheet says). Standard is the default, one step below is Soft, one above Sharp. */
 export const FIGURE_DETAIL = [{ name: 'Soft', aim: 'floor' }, { name: 'Standard', aim: 'default' }, { name: 'Sharp', aim: 'top' }] as const;
 export const FIGURE_DETAIL_DEFAULT = 1;
 
@@ -15,7 +15,7 @@ export interface Settings {
   look: LookChoice;
   /** True once the viewer picked a look in Settings: until then the app follows the device (System; looks.js: a missing pps.theme is System): dark on a dark device, light on a light one. */
   lookChosen: boolean;
-  /** Blur effect: the frosted glass under cards, the pill, the strip and menus. On by default on every device, as in the original app; off is the solid look (html[data-noglass]). */
+  /** Blur effect: the frosted glass under cards, the pill, the strip and menus. On by default on every device. Off is the solid look (html[data-noglass]). */
   blur: boolean;
   /** index into FIGURE_DETAIL */
   figureDetail: number;
@@ -26,7 +26,7 @@ export interface Settings {
   showBreakdown: boolean;
   /** Preview pill (preview builds only): the orange "PREVIEW · commit · checks" tab at the top edge. Off by default; on shows it, and Settings › Diagnostics still says which build this is. */
   showBuildPill: boolean;
-  /** Figure depth (3D only, a deliberate step beyond the original; Settings › Figure depth). Each is its own switch so the owner can compare with the original: see DEPTH_KEYS. */
+  /** Figure depth (3D only, a deliberate step beyond the base figure; Settings › Figure depth). Each is its own switch so the owner can compare each with the base figure: see DEPTH_KEYS. */
   organDepth: boolean;
   tilt: boolean;
   /**

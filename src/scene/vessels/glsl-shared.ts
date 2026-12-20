@@ -334,7 +334,7 @@ export const PROCEDURE_MARKS_GLSL = /* glsl */ `  ${THREAD_GLSL}   // (a pale su
     c = mix(c, mix(inkColor, inkColorCirc, circT), braidU.x * braidEnd * max(0.84 * nearW, 0.18 * farW));
   }
   // the running stitch at a surgical shunt's sewn end (suture-marks.js seamDashes): dashes along the curve where the host's wall crosses the shunt (a slanted curve), a dark halo under a thin thread,
-  // with the original's thread and edge colours; a shunt in no host keeps the original's three ticks. The distance to the curve is taken square to it (its slant against the tube's half width).
+  // with the thread and edge colours; a shunt in no host keeps the three ticks. The distance to the curve is taken square to it (its slant against the tube's half width).
   if ((seamA[0].x > 0.0 || seamA[1].x > 0.0) && circT < 0.001) {
     float Lw = len * vU, aF = vUv.x * Lw, aa = clamp(across, -1.0, 1.0), rr = max(vR, 0.3), tw = 0.0, te = 0.0;
     for (int e = 0; e < 2; e++) {

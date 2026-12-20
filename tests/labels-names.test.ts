@@ -12,10 +12,10 @@ import { hasVessel } from '../src/engine/index.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 
 
-test('every name a station shows is the original name for that station; abbreviations are the original ones', () => {
+test('every name a station shows is the name for that station; abbreviations are the set ones', () => {
   for (const s of STATIONS.filter((x) => x.kind !== 'organ')) {
     assert.equal(s.name, (LABEL_NAMES.SHORT as Record<string, string>)[s.id], `${s.id} name`);
-    // (the original short forms, except one that is another station's own name: "Lower IVC" is not shortened to "IVC", the IVC above it with another number; Mohammad's play-test, 20 Nov)
+    // (short forms, except one that is another station's own name: "Lower IVC" is not shortened to "IVC", the IVC above it with another number; Mohammad's play-test, 20 Nov)
     const ab0 = (LABEL_NAMES.ABBR as Record<string, string>)[s.id] ?? null;
     const ab = ab0 && STATIONS.some((o) => o.id !== s.id && o.name === ab0) ? null : ab0;
     assert.equal(s.abbr, ab, `${s.id} abbreviation`);
@@ -36,7 +36,7 @@ test('every vessel station hangs from a vessel the scene draws, named by its eng
   }
 });
 
-test('the original\'s default stations (CHIP_NODES) that the scene can draw are all labelled; the rest wait for the slide to name them', () => {
+test('the default stations (CHIP_NODES) that the scene can draw are all labelled; the rest wait for the slide to name them', () => {
   const chips = (LABEL_NAMES.CHIP_NODES as readonly string[]);
   for (const id of chips) { const s = STATIONS.find((x) => x.id === id); if (s) assert.equal(s.core, true, `${id} is a default station`); }
   const have = new Set(STATIONS.map((s) => s.id));
@@ -53,13 +53,13 @@ test('every term the HVPG deck uses points at a station, and an unknown term is 
   for (const [t, ids] of Object.entries(TERM_STATIONS)) for (const id of ids) assert.ok(STATIONS.some((s) => s.id === id), `term ${t} names the unknown station ${id}`);
 });
 
-test('the catheter callout words are the original\'s', () => {
+test('the catheter callout words are fixed', () => {
   assert.deepEqual(LABEL_NAMES.CALLOUTS, { free: { kicker: 'FHVP', unit: 'mmHg' }, wedge: { kicker: 'WHVP', unit: 'mmHg' }, result: { kicker: 'HVPG', unit: 'mmHg' } });
 });
 
 // ── the figure key ──
 test('every lens has a key in every look, with the free play legend\'s words and numbers (lens key study, 2 Dec)', () => {
-  assert.equal(KEY_LENSES_BASE.length, 10, 'the original table names ten lenses');
+  assert.equal(KEY_LENSES_BASE.length, 10, 'the table names ten lenses');
   assert.equal(KEY_LENSES.length, 12, 'and the figure adds Since and System, which colour it too');
   for (const look of LOOK_IDS) for (const lens of KEY_LENSES) {
     const k = keyModel(lens, look)!;
@@ -117,7 +117,7 @@ test('the figure\'s labels and key are hidden from a screen reader (the walk spe
 });
 
 // (Before the cut-over this asked for the figure's own places (NODE_POS_PLANE, the plate's organ names) through the one map. The placed anatomy moves the nodes and organs, so the same promise, that a
-//  station which is not one vessel names the place the figure draws, is asked of the placed figure: its node, or the nearest point of a drawn vessel the original lights for it, and the organ's name
+//  station which is not one vessel names the place the figure draws, is asked of the placed figure: its node, or the nearest point of a drawn vessel that lights for it, and the organ's name
 //  anchor on the placed organ's front face.)
 test('a station that is not one vessel stands at its placed node, on a vessel lit for it or on the organ lit for it, and an organ\'s name at the placed organ\'s anchor', async () => {
   const { nodeAt, DOT_UNITS } = await import('../src/scene/labels/stations.ts');
@@ -136,7 +136,7 @@ test('a station that is not one vessel stands at its placed node, on a vessel li
   for (const st of points) {
     const id = st.id, n = nodeAt(id);
     st.at(0.5, v);
-    // (one the original lights as an organ and no vessel, the right atrium, stands on that organ's front face where its name stands: its node is the cava's end, at the heart's edge; N2, 15 Dec)
+    // (one lit as an organ and no vessel, the right atrium, stands on that organ's front face where its name stands: its node is the cava's end, at the heart's edge; N2, 15 Dec)
     const tg = (TARGETS_FIG as Record<string, { edges?: readonly string[]; organ?: string }>)[id];
     if (tg?.organ && !tg.edges?.length) {
       const p = (PLACED_ORGAN_NAMES as Record<string, readonly [number, number, number]>)[ORGAN_OF[tg.organ]!]!;

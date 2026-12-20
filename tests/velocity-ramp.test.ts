@@ -1,7 +1,7 @@
 // ONE source for the velocity ramp (ramp F, Indigo · Teal · Coral, Mohammad 22 Nov 2026: "Go with F"): lenses/velocity-ramp.ts. Held to numbers per look, as the pressure ramp is (pressure-ramp.test.ts):
 // the colours are what the vessels DRAW (authored as drawn, RAW_LENSES), so they are measured as they are. OKLab differences are x100; colour blindness is Machado 2009 at full strength.
 //   no sample within 10 of that look's artery red; slow, normal and fast differ by 14 or more for normal, deutan and protan vision (normal against fast under deutan vision is 12.5 or more on the dark looks: their coral is at the sRGB edge); the lit tone is 1.6:1 or more against the page at every position;
-//   the legend's stops are the ramp; nothing but the ramp module reads the original velocity ramp.
+//   the legend's stops are the ramp; nothing but the ramp module reads the velocity ramp.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -89,7 +89,7 @@ test('the legend\'s stops are the ramp as drawn (no transform), the aria names i
   }
 });
 
-test('nothing but the ramp module (and the copies that hold the original\'s own) reads the original velocity ramp', () => {
+test('nothing but the ramp module (and the copies that hold their own) reads the velocity ramp', () => {
   const ALLOWED = new Set(['src/scene/lenses/tokens.ts', 'src/scene/lenses/velocity-ramp.ts', 'src/scene/lenses/model.ts', 'src/scene/labels/names.ts', 'src/parity/b3.ts',
     'src/ui/charts/kit/theme-tokens.js']);
   const bad: string[] = [];
@@ -98,6 +98,6 @@ test('nothing but the ramp module (and the copies that hold the original\'s own)
     if (/LENS_TOKENS\s*(\[[^\]]*\]|\.\w+)\s*\.velocity\b|'ramp-velocity'|"ramp-velocity"/.test(t)) bad.push(p);
   } } };
   walk('src');
-  assert.deepEqual(bad, [], 'a second reader of the original velocity ramp: read samplerFor(look, "velocity") or VELOCITY_RAMP');
+  assert.deepEqual(bad, [], 'a second reader of the velocity ramp: read samplerFor(look, "velocity") or VELOCITY_RAMP');
   assert.match(readFileSync('src/scene/lenses/model.ts', 'utf8'), /name === 'velocity' \? VELOCITY_RAMP\[look\]/);
 });

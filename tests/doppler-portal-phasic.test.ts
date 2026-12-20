@@ -31,7 +31,7 @@ function beatPi(id: string, patch?: Record<string, unknown>): number {
 }
 const pattern = (pi: number) => (pi > 0.5 ? 'Pulsatile' : pi > PORTAL_PHASIC_PI ? 'Phasic' : 'Monophasic');
 
-test('the reading cuts the portal vein pattern at the shared cut, not at the original\'s 0.15 (the departure from the original)', () => {
+test('the reading cuts the portal vein pattern at the shared cut, not at 0.15 (the departure from the copied cut)', () => {
   assert.equal((reading.match(/pi > PORTAL_PHASIC_PI \? 'Phasic'/g) || []).length, 2, 'both portal branches use the cut');
   assert.doesNotMatch(reading, /pi > 0\.15 \? 'Phasic'/);
   assert.equal(pulsatility(10, 5) > PORTAL_PHASIC_PI, true);

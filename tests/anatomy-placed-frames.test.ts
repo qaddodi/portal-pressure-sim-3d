@@ -121,7 +121,7 @@ test('every slide camera of every talk frames its named subject where the placem
   let n = 0;
   const hpDecks = await Promise.all(HP_IDS.map((id: string) => loadHpDeck(id)));
   for (const d of hpDecks) for (const s of d.slides as Slide[]) for (const c of cams(s)) {
-    const plan = hp.camPlan((c ?? undefined) as never);   // (no camera: the original presenter's default region)
+    const plan = hp.camPlan((c ?? undefined) as never);   // (no camera: the presenter's default region)
     assert.equal(plan.kind, 'body');
     framesSubject(`${d.id}/${s.id} ${JSON.stringify(c)}`, (plan as { shot: Shot }).shot, subjectOf(c ?? hp.DEFAULT_CAM));
     n++;
@@ -143,7 +143,7 @@ test('every slide camera of every talk frames its named subject where the placem
   assert.ok(n > 440, `only ${n} slide cameras read`);   // (470+ until the 2 Dec review retired two talks and six slides: tests/retired-talks.ts)
 });
 
-test('a slide plan still carries its box, in the original figure\'s units, round the placed subject', () => {
+test('a slide plan still carries its box, in the figure\'s units, round the placed subject', () => {
   const p = hp.camPlan('liver') as { box: readonly number[]; shot: Shot };
   const b = src.PLACED_ORGAN_BOX.liver!;
   assert.ok(p.box[0] <= b[0] * 300 + 700 && p.box[2] >= b[3] * 300 + 700 && p.box[1] <= 556 - b[4] * 300 && p.box[3] >= 556 - b[1] * 300);
@@ -151,7 +151,7 @@ test('a slide plan still carries its box, in the original figure\'s units, round
 
 // ---- the organ names ----
 const inRing = (x: number, y: number, P: readonly (readonly [number, number])[]) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i]![1] > y) !== (P[j]![1] > y) && x < ((P[j]![0] - P[i]![0]) * (y - P[i]![1])) / (P[j]![1] - P[i]![1]) + P[i]![0]) c = !c; return c; };
-test('every organ name stands on its placed organ (inside its front silhouette, or beside it where the original name stands beside), with spots to step to', async () => {
+test('every organ name stands on its placed organ (inside its front silhouette, or beside it where the name stands beside), with spots to step to', async () => {
   const { NAME_ORGAN } = await import('../src/scene/labels/organ-kit/organ-names.js' as string) as { NAME_ORGAN: Record<string, string> };
   const BESIDE = new Set(['Spleen', 'Kidney', 'Esophagus']);
   for (const [word, at] of Object.entries(src.PLACED_ORGAN_NAMES)) {
@@ -203,7 +203,7 @@ function onScreen(f: Pick<Frame, 'shot'>, b: Box3, s: (typeof SCREENS)[number]) 
 }
 /** Least zoom a placed slide keeps of today's on the same screen (the body drawn as big as today's, within 5 %), unless its named subject needs the room. */
 const KEEP_ZOOM = 0.95;
-// (the original figure's frames, frozen at the cut-over from its last default commit f17b151a: `node tests/anatomy/slide-frames.ts` there)
+// (the figure's frames, frozen at the cut-over from its last default commit f17b151a: `node tests/anatomy/slide-frames.ts` there)
 const todayFrames = JSON.parse(readFileSync(`${root}tests/fixtures/slide-frames-today.json`, 'utf8')) as Record<string, Frame>;
 const placedFrames = await slideFrames();
 
@@ -222,7 +222,7 @@ test('every region names only what today\'s region box shows at least half of (a
 });
 
 test('every body slide of every talk draws its named subject inside the free room between the cards, at today\'s zoom or as close as the subject allows (iPhone, iPad, Mac)', () => {
-  // every slide the original figure framed is still a body slide (a slide that stopped being one is a decision, so the frozen frame is dropped on purpose); a slide added since has no frame of
+  // every slide the figure framed is still a body slide (a slide that stopped being one is a decision, so the frozen frame is dropped on purpose); a slide added since has no frame of
   // today's, so it is held to the room alone (and a card split off a long slide, `<id>-2`, has none either)
   assert.deepEqual(Object.keys(todayFrames).filter((k) => !(k in placedFrames) && !goneEarlier(k)), []);   // (but the slides the 2 Dec review took out)
   const circ = SCREENS[0]!.room;

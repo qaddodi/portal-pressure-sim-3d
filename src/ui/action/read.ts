@@ -1,4 +1,4 @@
-// What a tap-anything card prints, worked out from a frame: the original actions.js readings (edgeValue, bedStats, the span bar, a pressure and its change from the reference)
+// What a tap-anything card prints, worked out from a frame: the actions.js readings (edgeValue, bedStats, the span bar, a pressure and its change from the reference)
 // without its allocation tricks (a card is one component, drawn when a number changes, not a hand-managed cell). Pure: the frame, the patient's parameters and the healthy
 // reference go in, texts come out; tests/action-cards.test.ts holds every reading to its own answers.
 import { EDGES, NODES, JUNCTION_HOST_ENDS, JUNCTION_PIECES, partOf } from '../../engine/hales/portal/topology.js';
@@ -114,7 +114,7 @@ export const SPAN_HVPG: SpanDef = {
 };
 
 const oxy = new WeakMap<object, Float32Array>();
-/** The saturation at a vessel's two ends, as the blood passes through it (the original oxygenFor().edge): a liver sinusoid takes its extraction, an artery stays arterial. */
+/** The saturation at a vessel's two ends, as the blood passes through it (the oxygenFor().edge): a liver sinusoid takes its extraction, an artery stays arterial. */
 function edgeSat(e: Edge, k: number, f: EngineFrame): [number, number] {
   const Q = qf(f);
   let node = oxy.get(Q);

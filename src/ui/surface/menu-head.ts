@@ -1,4 +1,4 @@
-// The menu shell's pure rules (surface/Menu.tsx), apart so node tests read them: which menus there are, the original class each one wears, its width tier, and what its head holds in each mode.
+// The menu shell's pure rules (surface/Menu.tsx), apart so node tests read them: which menus there are, the class each one wears, its width tier, and what its head holds in each mode.
 import type { SurfaceMode } from './mode.ts';
 import { SURFACES, type SurfaceId } from './kinds.ts';
 
@@ -7,11 +7,11 @@ export type MenuId = { [K in SurfaceId]: (typeof SURFACES)[K]['kind'] extends 'm
 export const MENU_IDS = (Object.keys(SURFACES) as SurfaceId[]).filter((k) => SURFACES[k].kind === 'menu') as MenuId[];
 
 /**
- * The original markup each menu keeps, so its lifted stylesheet (src/ui/styles) still draws it: the frame's class, the class it wears as a sheet, the class it leaves by, the class of its
- * head row and of its X (the original's own, kept beside the shell's `sf-x`).
- *   menu   original util.js popover / menuPush: `.menu`, `.as-sheet`, `.leaving`, `.sheet-head` (Settings, Help, From readings, Blood, Layers, lens, speed, jump to)
- *   umenu  original menu.js: `.umenu`, `.sheet`, `.out`, `.um-top` with `.um-x` (the main menu)
- *   jump   original presenter.js toggleJump: `.pz-jump`, `.pz-leave`, `.pzj-h` (the presenter's slide list; its sheet look is the deck's own `.pz.stack .pz-jump`)
+ * The markup each menu keeps, so its lifted stylesheet (src/ui/styles) still draws it: the frame's class, the class it wears as a sheet, the class it leaves by, the class of its
+ * head row and of its X (kept beside the shell's `sf-x`).
+ *   menu   util.js popover / menuPush: `.menu`, `.as-sheet`, `.leaving`, `.sheet-head` (Settings, Help, From readings, Blood, Layers, lens, speed, jump to)
+ *   umenu  menu.js: `.umenu`, `.sheet`, `.out`, `.um-top` with `.um-x` (the main menu)
+ *   jump   presenter.js toggleJump: `.pz-jump`, `.pz-leave`, `.pzj-h` (the presenter's slide list; its sheet look is the deck's own `.pz.stack .pz-jump`)
  */
 export const MENU_SKINS = {
   menu: { base: 'menu', sheet: 'as-sheet from-dock', leaving: 'leaving', head: 'sheet-head', title: 'sheet-t', x: '' },

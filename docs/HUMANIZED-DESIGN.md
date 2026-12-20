@@ -89,7 +89,7 @@ Note timing follows length (about 250 ms a word, 3.2-10 s) and a note stays whil
 
 ## 5. The figure
 
-- **Cel shaded:** ink outlines and clean shapes, flat light from the upper left. Mohammad, 4 Dec 2026: "Cel shading does not mean never visible tone steps." A crisp one-pixel antialiased tone step is part of the look (vessels' two tones, Organ depth, the pool's bands: "Keep today's hard step", `docs/approved/cel-tone-steps.md`). Do not smooth it. Organs keep their original look (3-tone organ bands were
+- **Cel shaded:** ink outlines and clean shapes, flat light from the upper left. Mohammad, 4 Dec 2026: "Cel shading does not mean never visible tone steps." A crisp one-pixel antialiased tone step is part of the look (vessels' two tones, Organ depth, the pool's bands: "Keep today's hard step", `docs/approved/cel-tone-steps.md`). Do not smooth it. Organs keep their soft wash (3-tone organ bands were
   tried and hated). The cirrhotic liver default is cel15: nodular outline, faint soft face, no drawn cells. Lobule fibrosis has no black ink.
 - **Flow marks are chevrons**, never bands or stripes: calm and laminar in healthy vessels, turbulence only past a real
   narrowing. A vessel shows ONE size of head at one zoom, whole heads standing 92 to 184 px apart (the lattice halves or doubles inside

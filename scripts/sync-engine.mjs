@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Copies hales-engine (core, portal and the simulation host with its typed protocol) into src/engine/hales/ at a pinned commit, and records it
 // in src/engine/PINNED.json with a hash of every file. Nothing in the 3D app edits that folder by hand; tests/engine-pinned.test.ts fails when
-// a file and its hash disagree. (Until 22 Nov the host, worker-core.js, came from the original repo; it is the engine's own now: src/host/.)
+// a file and its hash disagree. (Until 22 Nov the host, worker-core.js, was copied in; it is the engine's own now: src/host/.)
 //
 //   node scripts/sync-engine.mjs [--engine <dir>] [--engine-ref <ref>] [--allow-unmerged] [--no-fetch: from a fetch under a day old] [--out <dir>: the tests]
 //   npm run repin -- --engine-ref <ref>     does this and then makes every record the new pin changes (scripts/repin.mjs); prefer it

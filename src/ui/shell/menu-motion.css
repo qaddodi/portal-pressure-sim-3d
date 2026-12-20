@@ -29,7 +29,7 @@ html.thumb-ui .sh-clip-in { bottom: calc(-1 * var(--clip-foot)); }
 html.thumb-ui .sh-clip-in > :is(.menu, .umenu, .um-pv, .um-scrim) { position: absolute; }
 html.thumb-ui .sh-clip[data-clip="sheets"] { z-index: var(--z-sheet-phone); }
 html.thumb-ui .sh-clip:is([data-clip="tests"], [data-clip="cards"]) { z-index: var(--z-cards, 10); }
-/* the preview under a menu row folds open and shut by its own keyframes (the original transitions it from a class set a frame later; React mounts it open) */
+/* the preview under a menu row folds open and shut by its own keyframes (React mounts it open) */
 @keyframes um-inline-in { from { grid-template-rows: 0fr; opacity: 0; } to { grid-template-rows: 1fr; opacity: 1; } }
 @keyframes um-inline-out { from { grid-template-rows: 1fr; opacity: 1; } to { grid-template-rows: 0fr; opacity: 0; } }
 .um-inline.on { animation: um-inline-in var(--d-small) var(--ease-arrive) both; }
@@ -38,7 +38,7 @@ html.thumb-ui .sh-clip:is([data-clip="tests"], [data-clip="cards"]) { z-index: v
 /* The first words in the preview card do not fade in a second time under the card's own fade in (menu.js placePreview: `next.style.animation = 'none'`). */
 .um-pv-first > .um-pv-in { animation: none; }
 
-/* A page pushed inside a menu (History and Help from Settings, the original util.js menuPush + page-push.js): its slide, what it covers sliding back, and the swipe right that takes it with the
+/* A page pushed inside a menu (History and Help from Settings): its slide, what it covers sliding back, and the swipe right that takes it with the
    finger are written by the clock (surface/page-push.ts), as `transform` and `opacity` only; nothing here animates it. */
 /* the colour key: the old key fades out as the new one fades in, on one spot (LensKey.tsx); nothing swaps */
 .lens-key { display: grid; align-items: center; min-width: 0; }

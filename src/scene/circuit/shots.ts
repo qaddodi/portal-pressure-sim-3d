@@ -16,8 +16,8 @@ export function circuitBounds(upright: boolean): { x0: number; x1: number; y0: n
   return { x0: MAP_CENTRE.x - hx, x1: MAP_CENTRE.x + hx, y0: MAP_CENTRE.y - hy, y1: MAP_CENTRE.y + hy, z: MAP_CENTRE.z };
 }
 
-/** A part of the map in the room (a Circuit slide's `cam` or `zone`: a box in map units, x y x2 y2 as the original's CIRC_REGIONS). Standing upright, the box is turned with the map about its centre.
- *  `kMax` is the slide's closest zoom as a multiple of the whole map's fit (the original `kMax`): the shot never frames less than the whole map's half over it. */
+/** A part of the map in the room (a Circuit slide's `cam` or `zone`: a box in map units, x y x2 y2). Standing upright, the box is turned with the map about its centre.
+ *  `kMax` is the slide's closest zoom as a multiple of the whole map's fit: the shot never frames less than the whole map's half over it. */
 export function circuitBoxShot(box: readonly [number, number, number, number], upright: boolean, kMax: number | null = null): Shot {
   const [x0, y0, x1, y1] = box;
   const c = mapToScene((x0 + x1) / 2, (y0 + y1) / 2), t = turnScenePt(c[0], c[1], upright ? 1 : 0);

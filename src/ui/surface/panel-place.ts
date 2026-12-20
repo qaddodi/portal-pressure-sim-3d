@@ -1,11 +1,11 @@
 // Where a panel stands on a wide screen (menu unification, stage 2: reports/menu-unification.md 3.2 "Float placement"). One rule for every panel in float mode, in place of
-// a fixed CSS box per panel (History 460 px, Compare 400, Why 440, Treat 400 from the original --card-treat, the action card 340 under its own top, the stop card 400) and Treat's own
+// a fixed CSS box per panel (History 460 px, Compare 400, Why 440, Treat 400 from --card-treat, the action card 340 under its own top, the stop card 400) and Treat's own
 // step-left beside Tests (treat/beside.ts, folded in here).
 //   column  from the surface table (kinds.ts SURFACES): the left holds what you are looking at (the action card, the stop card), the right the tools you opened.
 //   width   the right column's standard width is one token, PANEL_STD (420 px, owner 27 Nov, section 6 question 3; CSS --panel-std), narrower only where the screen is
 //           (38 % of it, never under 290: a phone held sideways, 321 px at 844); Tests keeps its own 500 to 600 px rule as the column's wide tier (tests/place.ts).
 //           The left column is M.sideCardW (340 px).
-//   top     one gap under the top bar (room.ts topBarH, the --top-safe the original sheets read).
+//   top     one gap under the top bar (room.ts topBarH, the --top-safe the sheets read).
 //   height  fitted to the content up to the room, which ends at the foot (the dock and the view pill over it, room.ts footHeight: the figure's own foot); History is tall.
 //   step    the right column holds up to two panels side by side, any two, when both fit and leave the figure FIGURE_MIN px (fitsTogether); the one opened first keeps
 //           the right edge and the next stands left of it with one gap (columnSteps), gliding there by a translate. No two panels ever overlap.
@@ -23,7 +23,7 @@ import { SURFACES, type Column, type PanelId } from './kinds.ts';
 export const PANEL_STD = 420;
 /** The narrowest a right-hand panel gets, and the share of the screen it may take where 420 px is too much of it (a phone held sideways). */
 export const PANEL_MIN = 290, PANEL_SHARE = 0.38;
-/** The gap a panel keeps from the screen's edge and from the panel beside it (the original --gap). */
+/** The gap a panel keeps from the screen's edge and from the panel beside it. */
 export const PANEL_GAP = WIDE_EDGE;
 /** The gap under the top bar (layout/column.ts TOP_GAP: 12, like every other gap round a panel; 4 Dec 2026 UI review L-10). */
 export const PANEL_TOP_GAP = TOP_GAP;

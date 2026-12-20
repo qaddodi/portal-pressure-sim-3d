@@ -55,7 +55,7 @@ function bendOnce(courses: Course[], lv: readonly P2[]): boolean {
   const nodes = findNodes(refined, TOUCH).filter((nd) => !avoid.some((d) => hyp(nd.J[0] - d.x, nd.J[1] - d.y) < d.r));
   const bent = splayCourses(refined, nodes);
   mine.forEach(({ c, n }, k) => {
-    // (refineEnds put new samples between the first and second and between the last two: find the original samples among the refined ones, which it never moves)
+    // (refineEnds put new samples between the first and second and between the last two: find the samples among the refined ones, which it never moves)
     const o = wc[k]!.pts, f = refined[k]!.pts, same = (a: V3, b: V3) => a[0] === b[0] && a[1] === b[1];
     const k0 = n > 2 ? f.findIndex((p, i) => i > 0 && same(p, o[1]!)) - 1 : 0;
     let moved = false;

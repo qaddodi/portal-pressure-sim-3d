@@ -15,7 +15,7 @@ import { COL_SHARE } from '../layout/column.ts';
 /** An instrument's Seg on touch, where every sheet is: --hit (44) and its 3 px padding over and under (surface/button.css .ui-seg). The pane's rows are counted at it, never at the old
  *  30 px switch and 34 px mode row (4 Dec bug hunt S7: the least was 8 to 20 px short on touch, so a picture stood under its floor at Half). */
 export const SEG_H = 44 + 6;
-/** What stands round a pane's picture in the sheet's body (the original's stylesheets, as measured on the iPhone capture 0bc14020): the dock pane's
+/** What stands round a pane's picture in the sheet's body (as measured on the iPhone capture 0bc14020): the dock pane's
  *  10 px over and 12 px under, its 10 px gap under the Liver / Spleen switch (a Seg, SEG_H) and the view's 8 px gap over the bar. The bar has no margin of its own since the
  *  one instrument layout (docs/approved/instrument-layout.md, 3 Dec 2026: the bar straight under the screen). */
 export const AROUND = { pad: 10 + 12, switch: SEG_H, paneGap: 10, viewGap: 8, barMargin: 0 } as const;
@@ -48,7 +48,7 @@ export function fibroLineH(w: number, organ: 'liver' | 'spleen'): number {
 }
 
 /** How a pane meets the sheet's height. 'fixed': its content has a least height (a picture at its floor and the rows that stand round it) and Half grows to hold it. 'scrolls': the pane is a list that
- *  scrolls inside the card by the original's own rule (`.dock-pane { overflow: hidden auto }`), so it never clips: it needs no more than its head. */
+ *  scrolls inside the card by the rule (`.dock-pane { overflow: hidden auto }`), so it never clips: it needs no more than its head. */
 export type PaneFit = {
   kind: 'fixed'; body: (i: NeedIn) => number;
   /** the body with its picture at the size the pane wants (Ascites: the belly as large as it stood beside the dial), where that is more than its floor: resolveNeed takes the pane's steps to keep it
@@ -61,14 +61,14 @@ export type PaneFit = {
   sideNoNote?: true;
 } | { kind: 'scrolls'; why: string };
 
-/** The picture's floor in every pane that flexes one: the original's phone-sheet rule `.chart-box { flex: 1 1 0; min-height: 130px }` (app-08-cards.css, the @container ws block). */
+/** The picture's floor in every pane that flexes one: the phone-sheet rule `.chart-box { flex: 1 1 0; min-height: 130px }` (app-08-cards.css, the @container ws block). */
 export const CHART_MIN = 130;
 /** The scope's disc at its floor (endo.css: `max(100px, …)` on the disc, `--endo-chrome + 100px` on its room). */
 export const SCOPE_MIN = 100;
 /** The disc a phone's Half grows toward (Mohammad, 3 Dec 2026: "the scope card should be really big scope"): the screen's full width, the screen less the sheet's insets (2 x 8), the
  *  pane's padding (2 x 14) and the screen's own (2 x 12). An upright iPad's sheet (wider than 600) keeps its Half: its disc is large there already. */
 export const scopeWant = (w: number): number => (w > 600 ? 0 : Math.max(SCOPE_MIN, w - 2 * 8 - 2 * 14 - 2 * 12));
-/** The rows that stand round a picture, in px, from the original's own rules (font size x line height, button and chip heights) and checked
+/** The rows that stand round a picture, in px, from the rules (font size x line height, button and chip heights) and checked
  *  against the rows of the iPhone capture 0bc14020 (390 x 844, Half 439): a row that wraps is counted at the lines it has at 375 px. */
 const ROW = {
   /** the view's gap between its parts (.instrument-view { gap: 8px }) */
@@ -263,7 +263,7 @@ export function sheetHalf(i: Pick<NeedIn, 'w' | 'h'>, half: number, R: number, h
 
 /** The Tests card's place with the open pane's least content held: the one composition TestsLayer and the tests read. A side card (no Half) is placed as it is.
  *  `scrollMin` is the fallback for a pane whose least still does not fit the sheet as it stands (Half grown as far as it may, or Full): the pane's view keeps that height (its body less the card's
- *  padding) and the pane scrolls inside the card, by the original's own `.dock-pane { overflow: hidden auto }`, instead of clipping its last rows. 0 when the pane fits. */
+ *  padding) and the pane scrolls inside the card, by `.dock-pane { overflow: hidden auto }`, instead of clipping its last rows. 0 when the pane fits. */
 export function fitPlace(
   vp: Viewport, device: DeviceClass, o: PlaceOpts, pane: PaneId, organ: 'liver' | 'spleen',
 ): { place: TestsPlace; noteAside: boolean; tight: boolean; scrollMin: number; side?: boolean; over?: number; belly?: number } {

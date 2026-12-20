@@ -160,7 +160,7 @@ test('real network: no two skins on a vessel leave less than MIN_STUB_R radii of
     const nodes = b.draws.map(nodeOf);
     assert.ok(nodes.includes('SVC') && nodes.includes('SVC_E') && !nodes.includes('SVC_E+SVC'), nodes.join(','));
     assert.ok(b.set.skinOf('SVC')!.junction.arms.some((a) => a.vesselId === 'SVC_RA_1') && b.set.skinOf('SVC_E')!.junction.arms.some((a) => a.vesselId === 'SVC_RA_1'), 'the piece between them is an arm of both');
-    assert.ok(MIN_STUB_R > 0.9 && MIN_STUB_R < 2.18, 'the threshold still splits a sliver (the original SVC pair, 0.9) from a stretch of trunk (the original CONF / PVT_L pair, 2.2)');
+    assert.ok(MIN_STUB_R > 0.9 && MIN_STUB_R < 2.18, 'the threshold still splits a sliver (the SVC pair, 0.9) from a stretch of trunk (the CONF / PVT_L pair, 2.2)');
     const ends = new Map<string, { node: string; u: number; end: number }[]>();
     const sideCut = new Set<string>();   // (a vessel with a hole in its wall, a side-wall junction's two cuts: the end 1 cut lies before the end 0 cut there, on purpose)
     for (const d of b.draws) { const sm = b.set.skinOf(nodeOf(d))!; for (const c of sm.cuts) if (c.side) sideCut.add(c.vesselId); }

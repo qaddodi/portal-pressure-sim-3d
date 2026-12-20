@@ -1,4 +1,4 @@
-// Batch B13b (decks H to P): the copied decks are the original's, every slide is planned (a shot, a lens, its needs), and every need has an owner.
+// Batch B13b (decks H to P): the copied decks stand as copied, every slide is planned (a shot, a lens, its needs), and every need has an owner.
 import { loadSource } from '../src/decks/source.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

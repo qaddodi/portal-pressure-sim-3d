@@ -26,7 +26,7 @@ test('the profile card is handed the room, and holds its height to it', () => {
   assert.match(pc, /deps=\{\[[^\]]*\broom\b/);
 });
 
-test('the summary table\'s blood pressure cell wears the original .bp (it wraps at its space), in the reference cell, the one cell that prints a number (presenter-question.js summaryTable)', () => {
+test('the summary table\'s blood pressure cell wears the .bp (it wraps at its space), in the reference cell, the one cell that prints a number (presenter-question.js summaryTable)', () => {
   const t = src('src/ui/cards/TableCard.tsx');
   assert.match(t, /c\.k === 'map' \? 'num ref bp' : 'num ref'/);
   assert.match(mergedCss('app-04-presenter.css'), /td\.num\.bp \{ white-space: normal/);

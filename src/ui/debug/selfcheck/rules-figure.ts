@@ -1,4 +1,4 @@
-// The model and the figure agree: the engine is up, and a pressure wears the colour its cut-offs give the number shown (the original pressure-colour rule, over the play bar's readouts).
+// The model and the figure agree: the engine is up, and a pressure wears the colour its cut-offs give the number shown (the pressure-colour rule, over the play bar's readouts).
 import { registerRule } from '../core/rules.js';
 import { hvpgSev, ppgSev, HVPG_CUTS, PPG_CUTS } from '../../../engine/hales/portal/pressure-cuts.js';
 

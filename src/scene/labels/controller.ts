@@ -2,11 +2,11 @@
 // Everything it needs from outside comes in through `LabelDeps`, so node runs it with fakes (tests/labels-controller.test.ts) and the
 // layer (LabelLayer.tsx) only feeds it the real camera and writes its answer to the DOM. Called once per frame in the clock's `tags` phase.
 //
-// Labels ride the picture (the original: "labels part of the figure"). A hand on it (a tilt, a turn, a pan, a zoom) and the camera in flight (a slide's glide, a Fit) alike: each label keeps its place
+// Labels ride the picture ("labels part of the figure"). A hand on it (a tilt, a turn, a pan, a zoom) and the camera in flight (a slide's glide, a Fit) alike: each label keeps its place
 // beside its vessel's own 3D point, re-projected every frame (its leader follows), and the names are placed again, only where they must change, once the picture has been still for FOLLOW_MS
 // (Mohammad, 20 Nov: "the labels should know we're tilting and still call out the correct thing"; audit 4.4: every slide's camera move hid every label until 180 ms after it landed). A dot
 // that jumps (a cut, a dive's far end) is not carried: everything fades and returns FADE.settleMs after the picture stops. A label that is wanted at another spot or with other words crosses
-// over from the old picture to the new (fade.ts); a label that comes to stand under a card or past the edge fades out whole and back once clear (roomFade, the original ROOM_MS).
+// over from the old picture to the new (fade.ts); a label that comes to stand under a card or past the edge fades out whole and back once clear (roomFade, ROOM_MS).
 import { anyMoving } from '../any-moving.ts';
 import { Vector3 } from 'three';
 import { FADE, labelOpacity } from './alpha.ts';
@@ -66,7 +66,7 @@ export interface LabelDeps {
   leads?(): readonly (readonly [number, number, number, number])[];
   /** Text width in px (the pill's font); called at build time only, never per frame. */
   measure(text: string, size: number, weight: number, track?: number): number;
-  /** The screen (CSS px, with its safe insets): label type sizes follow its short side, as the original's do, and the key docks by the screen's layout. */
+  /** The screen (CSS px, with its safe insets): label type sizes follow its short side, and the key docks by the screen's layout. */
   vp(): Viewport;
   /** The words' card, when one stands. */
   words(): Rect | null;
@@ -85,7 +85,7 @@ export interface LabelDeps {
   hidden?(): boolean;
   /** The Anatomy is the figure (the catheter and its reading cards live on the body: a hepatic vein is not in the Lobule, the Sinusoid or the Circuit). Absent: always. */
   anatomy?(): boolean;
-  /** Whether the varices (VAR) or the fundal varices (GV) exist now, as the original hasVarices answers it: no varices, no callout (a healthy patient's node is only the balance between
+  /** Whether the varices (VAR) or the fundal varices (GV) exist now, as the hasVarices answers it: no varices, no callout (a healthy patient's node is only the balance between
    *  the coronary vein and the azygos, and a "varices" label on it would mislead), and the fundus label comes in with its varices. Absent: the old behaviour (VAR always, GV never). */
   present?(id: 'VAR' | 'GV'): boolean;
   /** How tall the whole figure stands on the screen now, CSS px (the plate's top to its bottom). Absent: the figure is never too small for its names. */
@@ -100,7 +100,7 @@ export interface LabelDeps {
   hand?(): HandView;
   /** The Figure menu's label level (none, key, all). Absent: key. */
   level?(): LabelLevel;
-  /** The Blood menu's Pressure values (the original `layers.chips`): off, a station's label is its name only (the original `.chips-off .lb-val { display: none }`). Absent: on. */
+  /** The Blood menu's Pressure values: off, a station's label is its name only. Absent: on. */
   chips?(): boolean;
   /** The stations either side of a narrowed vessel (the findings flag them). Absent: none. */
   stenosed?(): readonly string[];
@@ -137,7 +137,7 @@ export interface LabelState {
   organNames: boolean;
   /** only these organ stations are named while `organNames` is on (null/absent: all); an organ the slide names (`shown`) is named anyway */
   organOnly?: ReadonlySet<string> | null;
-  /** a procedure asks the figure's names to stand aside while it works (the original `quiet`) */
+  /** a procedure asks the figure's names to stand aside while it works */
   quiet: boolean;
   /** a centred panel stands over the figure: the names stand aside */
   panel?: boolean;
@@ -145,7 +145,7 @@ export interface LabelState {
   proc: ProcCards | null;
   /** The lens whose colour key the slide shows on the figure (names.ts LENS_KEY), or null for none. */
   key: string | null;
-  /** A talk is on (the original `presenting`): the figure names exactly what the slide names (`named` and `shown`, and the one picked), nothing else; free play names its own set (free-set.ts). */
+  /** A talk is on: the figure names exactly what the slide names (`named` and `shown`, and the one picked), nothing else; free play names its own set (free-set.ts). */
   presenting: boolean;
 }
 
@@ -175,7 +175,7 @@ export interface Draw {
   deltaWhole?: string;
   /** The colour token the slide's words give this station (null: its own ink). */
   tone: string | null;
-  /** Where the station's ring stands on its vessel (station only; every station has one, as in the original). */
+  /** Where the station's ring stands on its vessel (station only; every station has one). */
   dot: { x: number; y: number } | null;
   /** Where the named point stands on the screen, always (null only for the key): the dot's place whether or not a ring is drawn there. A name beside its vessel has no ring and no leader (plan 21), so `dot` is null while the point is still where the name points; anything that asks "where is this label's point" reads this. */
   anchor: { x: number; y: number } | null;
@@ -197,7 +197,7 @@ export interface Draw {
   ringAlpha: number;
   /** The key's dock (its wrap width and least height; key only). */
   dock?: Dock | null;
-  /** Padding round the words inside the box (the original), px. */
+  /** Padding round the words inside the box px. */
   pad: { x: number; y: number };
   /** Leader from the dot to the box (station only; when the label stands away from its vessel). */
   leader: { x: number; y: number; len: number; angle: number } | null;
@@ -216,7 +216,7 @@ interface Meta {
   vkey: string;
   /** The live extras now (the number in place of the pressure, the badge's text, the alert, the note). */
   ex: Extras;
-  /** Shown whole beside its vessel or not at all (the original `minor`). */
+  /** Shown whole beside its vessel or not at all. */
   optional?: boolean;
   /** One of the extra stations (shown zoomed in, only where room is free). */
   extra?: boolean;
@@ -228,6 +228,10 @@ interface Meta {
 }
 
 /** What a placed label says (kept with its placement: the picture it leaves is drawn as it was). */
+/** How the picture moved this frame (LabelController.trackDots, carried on by trackCatheter). */
+interface Motion { moved: boolean; following: boolean; drifting: boolean; byHand: boolean }
+/** Whether the labels hold, rest or are behind the loading cover (LabelController.pace). */
+interface Pace { covered: boolean; hold: boolean; resting: boolean }
 interface Snap { word: string; unit: string; delta: boolean; alert: string; note: string; rev: boolean; bare: boolean; /** the colour the slide gave the label, whether it wore a velocity tint (its colour is live, never snapped) and the Doppler gate: part of the fader's key, so a new look crosses over like new words (polish B) */ tone: string | null; tinted: boolean; gate: boolean }
 export const GHOST = '~old';
 /** The words after a station's name as the layout reserves them: the widest number the lens ever sets, the unit, the badge (at its widest), the alert, or a note in place of the number. */
@@ -289,7 +293,7 @@ export class LabelController {
   private readonly pa = { x: 0, y: 0 };
   private firstTick = true;
   private keySize: { w: number; h: number } | null = null;
-  /** The room each drawn label has now (0 under a card or past the edge, 1 clear), eased over FADE.roomMs (the original roomFade). */
+  /** The room each drawn label has now (0 under a card or past the edge, 1 clear), eased over FADE.roomMs. */
   private readonly room = new RoomFade();
   /** Each station ring's presence (0..1): a ring stands on its vessel only while a leader runs from it to the words; a name beside its vessel names it by standing there and needs no dot (plan 21), so
    *  the ring eases out over FADE.outMs when its leader goes and back when it returns (never switched off). */
@@ -337,7 +341,7 @@ export class LabelController {
   /** The extra stations' ids the last frame kept (zoomed in: those with 80 px free round their dot). */
   extrasKept: string[] = [];
 
-  /** What is labelled now, in drawing order. A talk names exactly what the slide names; free play names the set the original Key, All and None levels name (free-set.ts). */
+  /** What is labelled now, in drawing order. A talk names exactly what the slide names; free play names the set the Key, All and None levels name (free-set.ts). */
   active(): Meta[] {
     const st = this.state;
     const list: Meta[] = [];
@@ -394,7 +398,7 @@ export class LabelController {
         list.push(m);
       }
     }
-    // a TIPS or DIPS stent that is drawn and settled has its own label, and where a slide reads it at its three Doppler points, three more (the original stage-label-solve.js)
+    // a TIPS or DIPS stent that is drawn and settled has its own label, and where a slide reads it at its three Doppler points, three more
     const sv = d.stents?.() ?? null;
     if (sv) {
       for (const sid of STENT_IDS) {
@@ -425,7 +429,7 @@ export class LabelController {
     return list.filter((m) => m.station.kind !== 'organ' && (st.named.has(m.station.id) || st.shown.has(m.station.id) || (!!st.picked && m.station.vessel === st.picked)));
   }
 
-  /** Whether a station's label carries a number (the original: the hepatic artery's is its name only: its pressure sits off the venous scale and says little). */
+  /** Whether a station's label carries a number (the hepatic artery's is its name only: its pressure sits off the venous scale and says little). */
   private hasNumber = (s: Station): boolean => (s.stent ? s.stent.pt !== 'geo' : !!s.node && s.id !== 'HA' && (this.deps.chips?.() ?? true));
 
   /** A stent's label (geomItem / velItem). Its stent: one label, a line each for the diameter, the waist and the end stenosis, shortened by whole lines. A point: its name and velocity, one form. */
@@ -467,7 +471,7 @@ export class LabelController {
     const vkey = `${say.value ?? ''}|${say.unit ?? ''}|${say.delta ?? ''}|${say.alert ?? ''}|${say.note ?? ''}`;
     return { id: s.id, kind: 'station', station: s, forms: this.stationForms(s, rev, vkey, say), vwUnits: 0, rev, say, vkey, ex };
   }
-  /** The forms a station can take, widest first (the original: the full name and reading, the short name and reading, the reading alone).
+  /** The forms a station can take, widest first (the full name and reading, the short name and reading, the reading alone).
    *  Each is its words' width and height in the label type (type.ts) plus the padding; none has a pill. `say` is what follows the name (the unit, the badge, the alert: laid out at the widest). */
   stationForms(s: Station, reversed = false, vkey = '', say: Say = {}): Form[] {
     const key = s.id + (reversed ? '|r' : '') + '|' + vkey + '|' + s.name;
@@ -487,7 +491,7 @@ export class LabelController {
       }
       if (s.abbr && s.abbr !== s.name) forms.push(form(s.abbr, stationRuns(s.abbr, has, reversed, '00.0', say)));
       // (never the number alone: a bare reading says nothing, "5.0" floating in the liver. A name with no room as its short form is left out; Mohammad's play-test, 20 Nov)
-      // (the original shortenItem: where a label has no room, the unit and the badge go first and the number stays: "Azygos 6.7". Forms here are wider first, so the same steps follow each other.)
+      // (the shortenItem: where a label has no room, the unit and the badge go first and the number stays: "Azygos 6.7". Forms here are wider first, so the same steps follow each other.)
       if (has && (say.unit || say.delta || say.alert) && !say.note && !namesQuantity(say.unit ?? '')) {
         const bare: Say = { value: say.value };
         const f1 = form(s.name, stationRuns(s.name, has, reversed, '00.0', bare)); f1.bare = true; forms.push(f1);
@@ -518,7 +522,22 @@ export class LabelController {
     const dt = this.last < 0 ? 16 : Math.min(clock.hitchCap(100), now - this.last);
     this.last = now;
     const all = d.hidden?.() ? [] : this.active();
+    const mo = this.trackDots(all);
+    const metas = this.keptExtras(all, mo);
+    const next = new Map<string, Meta>();
+    for (const m of metas) next.set(m.id, m);
+    this.dropUnwanted(next);
+    this.trackCatheter(mo);
+    const pace = this.pace(now, mo);
+    const { view, cathNow, procNow } = this.solveAtRest(now, metas, next, pace);
+    const busy = this.stepFades(dt, next, pace, !!(cathNow || procNow));
+    const roomBusy = this.drawOut(next, view, pace.hold, dt);
+    return busy || pace.hold || this.dirty || this.solveJob !== null || roomBusy || (this.blockedAt >= 0 && now - this.blockedAt < BLOCKED_SAYS.afterMs + 50);
+  }
 
+  /** 1. Where the dots are this frame, and how the picture moved (a cut, a hand, a glide or a drift). */
+  private trackDots(all: Meta[]): Motion {
+    const d = this.deps;
     // 1. where the dots are. A dot that jumped (a cut, a dive's far end) hides everything until the picture is still; a dot that moved by a little (a hand on the picture, the camera in flight) is carried:
     // every label keeps its place beside it, re-projected each frame.
     let moved = this.firstTick, cutDot = false;
@@ -541,7 +560,13 @@ export class LabelController {
     }
     if (cutDot && !this.cutAnchors) this.cutAnchors = this.anchors;   // (the places the dots stood at before the cut: the fading names keep them)
     this.anchors = anchors;
-    // zoomed in, the other stations stand where 80 px round their dot is free of every other (the original: they appear as the zoom makes room)
+    return { moved, following, drifting, byHand };
+  }
+
+  /** Zoomed in, the extra stations that have room round their dot. */
+  private keptExtras(all: Meta[], mo: Motion): Meta[] {
+    const d = this.deps, anchors = this.anchors, { byHand, following } = mo;
+    // zoomed in, the other stations stand where 80 px round their dot is free of every other (they appear as the zoom makes room)
     let metas = all;
     if (all.some((m) => m.extra)) {
       const compact = d.vp().w < COMPACT_W, base = all.filter((m) => !m.extra).map((m) => m.id);
@@ -552,16 +577,21 @@ export class LabelController {
       this.extrasKept = [...kept];
       metas = all.filter((m) => !m.extra || kept.has(m.id));
     } else this.extrasKept = [];
-    const next = new Map<string, Meta>();
-    for (const m of metas) next.set(m.id, m);
-    // the set of labelled things changed: solve again (its key is built only when a rest compares it: 19 Dec review C-6, no long strings in a moving frame)
-    const setSig = (): string => { let k = ''; for (const m of metas) k += m.id + (m.rev ? '~' : '') + ':' + m.vkey + (m.optional ? '?' : '') + ','; return k; };
+    return metas;
+  }
+
+  /** The labels no longer asked for go at once; the key goes with the slide that showed it. */
+  private dropUnwanted(next: ReadonlyMap<string, Meta>): void {
     // a label that is no longer asked for goes at once (it fades out where it stands); the ones that come in wait for the picture to be still
     for (const id of this.wants.keys()) if (id !== 'key' && !next.has(id)) { this.wants.delete(id); this.dirty = true; }
     // The key belongs to the slide that shows it: when the slide has none (state.key null) it is no longer asked for and eases out where it stands, with the slide's own fade. It was the one
     // want that loop skipped and nothing else removed, so the lens key of one slide stayed on the figure, over everything, across every slide after it (Mohammad, 22 Nov: "the lens legend sticks around").
     if (!this.state.key && this.wants.delete('key')) this.dirty = true;
-    // the catheter's two points move with the picture too: where the tip and the point ahead stand now
+  }
+
+  /** The catheter's two points move with the picture too: a jump is a cut, a slide is carried. */
+  private trackCatheter(mo: Motion): void {
+    const d = this.deps, byHand = mo.byHand;
     const pr = this.state.proc, got = pr ? (pr.points(this.cTip, this.cAhead) ? 2 : 0) : d.cathere(this.cTip, this.cAhead, this.state.cath === 'blocked');
     const tipPx = got ? d.project(this.cTip, { x: 0, y: 0 }) : null, aheadPx = got ? d.project(this.cAhead, { x: 0, y: 0 }) : null;
     const nowTip: [number, number] | null = tipPx ? [tipPx.x, tipPx.y] : null, nowAhead: [number, number] | null = aheadPx ? [aheadPx.x, aheadPx.y] : null;
@@ -580,9 +610,14 @@ export class LabelController {
     let reach = false;
     for (const [k, on] of avail) { const was = this.cAvail.get(k); if (was !== undefined && was !== on && (!on || k === 'f')) reach = true; }
     this.cAvail = avail;
-    if (cutPt(nowTip, this.cTipPx) || (usesAhead && cutPt(nowAhead, this.cAheadPx)) || reach) { moved = true; if (!this.cutCard) this.cutCard = { tip: this.cTipPx, ahead: this.cAheadPx }; }
-    else if (slidPt(nowTip, this.cTipPx) || (usesAhead && slidPt(nowAhead, this.cAheadPx))) following = true;
+    if (cutPt(nowTip, this.cTipPx) || (usesAhead && cutPt(nowAhead, this.cAheadPx)) || reach) { mo.moved = true; if (!this.cutCard) this.cutCard = { tip: this.cTipPx, ahead: this.cAheadPx }; }
+    else if (slidPt(nowTip, this.cTipPx) || (usesAhead && slidPt(nowAhead, this.cAheadPx))) mo.following = true;
     this.cTipPx = nowTip; this.cAheadPx = nowAhead; this.cGot = got;
+  }
+
+  /** How long the picture has been still: whether labels hold, rest, or are behind the loading cover. */
+  private pace(now: number, mo: Motion): Pace {
+    const { moved, following, drifting } = mo;
     // A picture that moved places its labels again once it is still: the solve judges screen positions (cards, other labels, the vessels' lines), and none of them is in the signature below. Without
     // this a solve made while the camera stood somewhere else (the dive's far end, where every dot is off the screen and nothing can be placed) was kept for ever after the camera came back, and every
     // name stayed gone until a card happened to change (Mac play-test, 19 Nov: sinusoid back to Anatomy, 10+ seconds with no names).
@@ -599,8 +634,14 @@ export class LabelController {
     if (this.state.cath !== 'blocked' || this.state.proc) this.blockedAt = -1;
     else if (this.cGot >= 1 && !hold && this.blockedAt < 0) this.blockedAt = now;
     this.blockSay = this.blockedAt >= 0 && now - this.blockedAt >= BLOCKED_SAYS.afterMs ? BLOCKED_SAYS.then : BLOCKED_SAYS.first;
+    return { covered, hold, resting };
+  }
 
-    // 2. solve once the picture is still and something changed (the labelled set, a card, the view, the words)
+  /** 2. Solve once the picture is still and something changed (the labelled set, a card, the view, the words). */
+  private solveAtRest(now: number, metas: Meta[], next: ReadonlyMap<string, Meta>, { hold, resting }: Pace): { view: Box; cathNow: LabelState['cath'] | null; procNow: LabelState['proc'] | null } {
+    const d = this.deps;
+    // the set of labelled things changed: solve again (its key is built only when a rest compares it: 19 Dec review C-6, no long strings in a moving frame)
+    const setSig = (): string => { let k = ''; for (const m of metas) k += m.id + (m.rev ? '~' : '') + ':' + m.vkey + (m.optional ? '?' : '') + ','; return k; };
     const view = d.view(), claims = d.claims?.() ?? [], blockers = [...d.blockers(), ...claims];
     this.dock = this.keyDock();
     const keyBox = this.dock?.box ?? null;
@@ -632,7 +673,7 @@ export class LabelController {
       const still = now - this.lastDrift >= FOLLOW_MS;
       this.sig = sig; this.dirty = false; this.settleSolve = !still;
       for (const [id, m] of next) this.metas.set(id, m);
-      // the catheter's cards stand first (cath.ts: the original placing, clear of the cards and the key); the stations keep clear of them
+      // the catheter's cards stand first (cath.ts: the placing, clear of the cards and the key); the stations keep clear of them
       this.show.solve({ vp: d.vp(), cath: cathNow, measure: d.measure, band: this.cathBand(view), blockers, bands: cathNow || procNow ? vesselBands((p, o) => d.project(p, o), d.drawn) : [], tip: this.cTipPx, ahead: this.cAheadPx, got: this.cGot, text: this.cathText(), ...(procNow ? { kinds: procNow.kinds, kickers: procNow.kickers, tones: procNow.tones, ...(procNow.mid ? { mid: true } : {}) } : {}) });
       // (a placement is a job: it runs on in the next frames when it does not fit this frame's share (deps.solveBudgetMs); a newer one replaces one still running)
       // (the probe's footprint is a room the names keep out of but a sampled vessel's name reaches into, as a ring's do (solver `encircled`);
@@ -645,16 +686,22 @@ export class LabelController {
       this.solveMs = d.now() - t0; this.solveStepMs = job.worstStep;
     } else { this.solveMs = 0; this.solveStepMs = 0; }
     for (const [id, m] of next) this.metas.set(id, m);   // (the words the label says now; the place it was solved at is in the fader)
+    return { view, cathNow, procNow };
+  }
 
-    // 3. fades (the catheter's cards have their own: the original timings)
-    this.show.setText(this.cathText(), hold || !(cathNow || procNow));   // (frozen on the outgoing slide's numbers while the cards fade: the next patient's do not belong on them)
+  /** 3. Fades (the catheter's cards have their own: the timings). Returns true while one moves. */
+  private stepFades(dt: number, next: ReadonlyMap<string, Meta>, { covered, hold }: Pace, cathOn: boolean): boolean {
+    this.show.setText(this.cathText(), hold || !cathOn);   // (frozen on the outgoing slide's numbers while the cards fade: the next patient's do not belong on them)
     if (!hold) this.cutCard = null;   // (still again: the cards ride the picture as it is now)
     this.show.ride(this.cutCard ? this.cutCard.tip : this.cTipPx, this.cutCard ? this.cutCard.ahead : this.cAheadPx);
     const fadeDt = covered ? COVERED_DT : dt;
     this.refreshLooks(next);
-    const busy = anyMoving(this.fader.step(fadeDt, this.wants, hold), this.show.step(fadeDt, hold));   // (both step every frame: `||` froze the catheter cards while a label faded)
+    return anyMoving(this.fader.step(fadeDt, this.wants, hold), this.show.step(fadeDt, hold));   // (both step every frame: `||` froze the catheter cards while a label faded)
+  }
 
-    // 4. what to draw: each shown label at its spot, following its dot (a cut's dots: where they stood, see cutAnchors)
+  /** 4. What to draw: each shown label at its spot, following its dot. Returns true while a label eases for room or ring. */
+  private drawOut(next: ReadonlyMap<string, Meta>, view: Box, hold: boolean, dt: number): boolean {
+    const d = this.deps;
     if (!hold) this.cutAnchors = null;   // (the names are gone by the time hold ends, FADE.settleMs >= outMs: they come back riding their dots, whether or not the picture is still. Held until `resting` they stood at the old places while the camera still moved)
     const frozen = this.cutAnchors;
     this.out.length = 0;
@@ -683,11 +730,11 @@ export class LabelController {
       const ax = a.x, ay = a.y;
       const ring = s.from && !fz ? d.project(pr, this.pt2) : a;
       // (on paper an organ's caption stands on its own organ's middle, its anchor there, or is left out where an organ in front covers that point (design lead, 15 Dec 2026:
-      // KIDNEY printed on the left gastric vein, RIGHT ATRIUM on the IVC); the screen keeps the original places: organ-screen.ts organPaperAt)
+      // KIDNEY printed on the left gastric vein, RIGHT ATRIUM on the IVC); the screen keeps the placed positions: organ-screen.ts organPaperAt)
       const onPaper = notesNames.on && m.station.kind === 'organ' && !!m.station.atPlane ? organPaperAt(m.station.name, paperSil ??= silhouettes(paperTo)) : null;
       if (onPaper?.hidden) continue;
       const box = onPaper ? { x0: onPaper.x - s.p.w / 2, y0: onPaper.y - s.p.h / 2, x1: onPaper.x + s.p.w / 2, y1: onPaper.y + s.p.h / 2 } : boxOf(s.p, ax, ay);
-      // a label that comes to stand under a card or past the edge (carried by the camera, or a card sliding in) fades out whole and back once clear: never seen cut (the original roomFade)
+      // a label that comes to stand under a card or past the edge (carried by the camera, or a card sliding in) fades out whole and back once clear: never seen cut
       roomBlk.length = nWalls;
       for (const t of this.taken) roomBlk.push(t);
       const ra = this.room.of(id, box, view, roomBlk, dt);
@@ -731,7 +778,7 @@ export class LabelController {
     }
     this.room.prune(this.fader.frame);
     for (const id of this.ringK.keys()) if (!this.fader.frame.has(id)) this.ringK.delete(id);
-    return busy || hold || this.dirty || this.solveJob !== null || roomBusy || (this.blockedAt >= 0 && now - this.blockedAt < BLOCKED_SAYS.afterMs + 50);
+    return roomBusy;
   }
 
   /** What a label says beside its name, drawn: the words it had when it was placed (its box is that wide), the number and the badge's text from now. A form that has let the unit, badge and alert go says none of them. */
@@ -879,7 +926,7 @@ export class LabelController {
     return true;
   }
 
-  /** The room the catheter's cards use: the figure's free room (between the cards the screen carries), inside the view (the original `lim` and `top`: the
+  /** The room the catheter's cards use: the figure's free room (between the cards the screen carries), inside the view (the `lim` and `top`: the
    *  free band's edges, which also say whether the stack is tight). */
   private cathBand(view: Box): Box {
     const f = this.deps.free();

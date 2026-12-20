@@ -1,4 +1,4 @@
-// Made-up series for the gallery and the tests (specimen numbers, not a patient's): what the worker would hand back for a sweep, as the original code reads it.
+// Made-up series for the gallery and the tests (specimen numbers, not a patient's): what the worker would hand back for a sweep.
 import type { ChartCtx } from '../Chart.tsx';
 import type { Frame } from '../scene.ts';
 import * as P from './curve-pure.generated.js';

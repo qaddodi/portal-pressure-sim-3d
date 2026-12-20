@@ -8,7 +8,7 @@ import { TOKEN_OF_RATE } from '../../engine/hales/portal/pressure-cuts.js';
 export type Fp = Readonly<Record<string, number | null | undefined>>;
 /**
  * A reading's colour in the words: its SERIES colour, the one its chart, its tile and the figure's label wear (owner, 27 Nov, L13: one colour per number; series-tone.ts).
- * Only a reading with no series colour keeps the original valTone: the rating its tile gives (green, amber, red), else the station it is read at.
+ * Only a reading with no series colour keeps the valTone: the rating its tile gives (green, amber, red), else the station it is read at.
  * After a TIPS the PPG is read against its 12 mmHg reference line, as its tile reads it.
  */
 export function pillTone(k: string, fp: Fp | undefined, tips = false): { tone: string | null; rate: string | null } {

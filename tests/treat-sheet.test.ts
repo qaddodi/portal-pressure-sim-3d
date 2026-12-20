@@ -18,7 +18,7 @@ test('the Treat sheet stands on the one set of stops every sheet uses (surface/s
   assert.ok(s.half <= halfCap(s.half, s.full));
 });
 
-test('the card-height glide: the plate scales from the old height, a card on its foot rides its words, parts below the change ride and parts opening are cut (original card-glide.js)', () => {
+test('the card-height glide: the plate scales from the old height, a card on its foot rides its words, parts below the change ride and parts opening are cut', () => {
   const up = glideFrames(300, 400, false), foot = glideFrames(300, 400, true);
   assert.equal(up.origin, '50% 0');
   assert.equal(up.words, null);
@@ -29,7 +29,7 @@ test('the card-height glide: the plate scales from the old height, a card on its
   assert.deepEqual(cutFrames(300, 400), [{ clipPath: 'inset(-6px -6px 94.0px -6px)' }, { clipPath: 'inset(-6px)' }]);
 });
 
-test('Changes is remembered: it starts closed, stays open after a visit, a damaged value starts closed, Advanced physiology is the other way round (original pps.chartOpen3)', () => {
+test('Changes is remembered: it starts closed, stays open after a visit, a damaged value starts closed, Advanced physiology is the other way round', () => {
   const s = mem();
   assert.equal(startsOpen('changes', readOpen(s)), false, 'starts closed');
   const set = readOpen(s);
@@ -44,15 +44,15 @@ test('Changes is remembered: it starts closed, stays open after a visit, a damag
   assert.equal(startsOpen('changes', readOpen(null)), false, 'no storage: closed, no throw');
 });
 
-test('the Changes page slides for as long as the distance asks, the rest of the sheet stands back (original page-push.js)', () => {
+test('the Changes page slides for as long as the distance asks, the rest of the sheet stands back', () => {
   assert.equal(slideMs(390, 390), 240);
   assert.equal(slideMs(0, 390), 120);
   assert.equal(slideMs(-195, 390), 180);
   assert.equal(PAGE_AWAY, 0.3);
 });
 
-test('the sheet is the original\'s markup, class for class, glued to the base stylesheets and the one clock', () => {
-  // (the head and the tab strip are the one panel head's, surface/PanelHead.tsx and Tabs.tsx: their classes are the original card's still)
+test('the sheet\'s markup holds, class for class, glued to the base stylesheets and the one clock', () => {
+  // (the head and the tab strip are the one panel head's, surface/PanelHead.tsx and Tabs.tsx: their classes are the card's still)
   const card = readFileSync('src/ui/treat/TreatCard.tsx', 'utf8');
   assert.match(card, /<PanelHead className="tc-head"/, 'Treat\'s head is the one panel head');
   assert.match(card, /variant: 'text', className: 'treat-tabs'/, 'its tabs are the one strip, text variant');

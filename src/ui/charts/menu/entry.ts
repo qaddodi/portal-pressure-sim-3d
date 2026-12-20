@@ -1,5 +1,5 @@
-// The registry entry of the treatment menu (the original `tool: { kind: 'menu' }`, the Tests card's "Treatment menu" gallery cards menu/full, menu/rows and menu/clot). Its specimens are made-up
-// readings for the treatments the original rules offer a made-up patient (menuOptions on his settings), not a patient: a look, not a number.
+// The registry entry of the treatment menu (`tool: { kind: 'menu' }`, the Tests card's "Treatment menu" gallery cards menu/full, menu/rows and menu/clot). Its specimens are made-up
+// readings for the treatments the rules offer a made-up patient (menuOptions on his settings), not a patient: a look, not a number.
 import type { ChartKind } from '../registry.ts';
 import { menuFrame, type MenuDot } from './frame.ts';
 import { baseName } from './menu-pure.generated.js';

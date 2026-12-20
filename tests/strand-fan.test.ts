@@ -15,7 +15,7 @@ import { cavaJoinShare, ivcJoinSpan, landsOnCava, opensIntoCava } from '../src/s
 import { slicesFor } from '../src/scene/circuit/geometry.ts';
 
 type V = [number, number, number];
-/** three strands that leave one point side by side and meet again at the other: the original braid */
+/** three strands that leave one point side by side and meet again at the other: the braid */
 const braid = (): V[][] => [-1, 0, 1].map((k) => Array.from({ length: 40 }, (_, i): V => { const t = i / 39; return [t, k * 0.05 * Math.sin(Math.PI * t), 0]; }));
 const endOf = (p: readonly V[], end: 0 | 1): V => p[end ? p.length - 1 : 0]!;
 

@@ -22,7 +22,7 @@ test('the tabs are the dock\'s eight instruments and Kidney after Ascites (Moham
 });
 
 
-test('placement: a wide screen docks the card on the right at the original width; a phone takes a sheet over the foot; the figure keeps the rest', () => {
+test('placement: a wide screen docks the card on the right at the dock width; a phone takes a sheet over the foot; the figure keeps the rest', () => {
   assert.equal(sideWidth(1000), 500); assert.equal(sideWidth(1440), 500); assert.equal(sideWidth(2400), 600);
   const safe = { top: 0, right: 0, bottom: 0, left: 0 };
   const mac = { w: 1440, h: 900, safe }, d = deviceClass(mac.w, mac.h);
@@ -36,15 +36,15 @@ test('placement: a wide screen docks the card on the right at the original width
   assert.equal(s.kind, 'sheet');
   assert.ok(s.rect.y + s.rect.h <= phone.h && s.rect.x >= 0 && s.rect.x + s.rect.w <= phone.w);
   const rest = roomWith(freeRoom(phone, dp), s);
-  assert.ok(rest.h >= 0 && rest.y + rest.h <= s.rect.y, 'the figure keeps what the sheet leaves above it (original Half is one fixed 520 px, capped by the room: dock-sheet.js stops)');
+  assert.ok(rest.h >= 0 && rest.y + rest.h <= s.rect.y, 'the figure keeps what the sheet leaves above it (Half is one fixed 520 px, capped by the room: dock-sheet.js stops)');
 });
 
-// ── the card is the original dock's markup (dock.js: head row with the tabs and the close, .instr-tabs.ws-tabs, .it-full / .it-short, roving tabindex, arrow keys) ──
+// ── the card is the dock's markup (dock.js: head row with the tabs and the close, .instr-tabs.ws-tabs, .it-full / .it-short, roving tabindex, arrow keys) ──
 import { fitTabs } from '../src/ui/surface/tab-fit.ts';
 import { TAB_ICONS } from '../src/ui/tests/kit/dock-words.js';
 
-test('the Tests card wears the original dock\'s classes, so the lifted sheets style it (no copy of them)', () => {
-  // (the head and the tab strip are the one panel head's, surface/PanelHead.tsx and Tabs.tsx, which emit the original dock's classes: .card-head, .tabbed, .instr-tabs, .card-close)
+test('the Tests card wears the dock\'s classes, so the lifted sheets style it (no copy of them)', () => {
+  // (the head and the tab strip are the one panel head's, surface/PanelHead.tsx and Tabs.tsx, which emit the dock's classes: .card-head, .tabbed, .instr-tabs, .card-close)
   const head = readFileSync(new URL('../src/ui/surface/PanelHead.tsx', import.meta.url), 'utf8'), tabs = readFileSync(new URL('../src/ui/surface/Tabs.tsx', import.meta.url), 'utf8');
   const all = [layer, head, tabs, readFileSync(new URL('../src/ui/tests/CompareLine.tsx', import.meta.url), 'utf8')].join('\n');
   assert.match(layer, /<PanelHead className="dock-head"[^>]*yieldTitle/, 'the head is the one panel head; its title steps aside for the tabs');
@@ -53,7 +53,7 @@ test('the Tests card wears the original dock\'s classes, so the lifted sheets st
   assert.ok(tabs.includes('tabIndex={t.id === value ? 0 : -1}'), 'roving tabindex: only the open tab is in the tab order');
   assert.ok(/'ArrowLeft', 'ArrowRight', 'Home', 'End'/.test(tabs), 'arrow keys, Home and End move between the tabs');
   assert.ok(layer.includes("document.getElementById('tabInstruments')?.focus()"), 'closing returns focus to the Tests button');
-  assert.deepEqual(Object.keys(TAB_ICONS as Record<string, string>), PANE_ORDER, 'every tab has its original icon');
+  assert.deepEqual(Object.keys(TAB_ICONS as Record<string, string>), PANE_ORDER, 'every tab has its icon');
 });
 
 test('the tab row fits its width as dock.js fitTabs does: compact under 780, narrow under 520, tight under 420, and a bare open tab where its name would be cut', () => {

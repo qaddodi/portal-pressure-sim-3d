@@ -8,7 +8,7 @@ import { DERIVED_TILE, withResponse, withRespKey, respNote } from './derived-til
 
 export interface TileSpec { deck: string; slide: string; keys: string[]; key: string[]; delta: string | boolean | null; own?: { wide: string[]; phone: string[] }; resp?: string | true }
 
-/** The keys the card prints on this screen: the slide's tiles less those its chart or instrument already shows (the original ownKeys). */
+/** The keys the card prints on this screen: the slide's tiles less those its chart or instrument already shows. */
 export const keysFor = (spec: TileSpec, onPhone: boolean): string[] => (spec.own ? (onPhone ? spec.own.phone : spec.own.wide) : spec.keys);
 
 interface TileRow { key: string; name: string; sub: string; text: string; key_: boolean; delta: { text: string; good: boolean | null } | null }

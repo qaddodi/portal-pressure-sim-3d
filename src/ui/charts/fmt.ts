@@ -1,4 +1,4 @@
-// How a chart prints a number and a live reading: the original fmt (a true minus, never "−0") and its tile table (name, unit, scale, decimals).
+// How a chart prints a number and a live reading: fmt (a true minus, never "−0") and its tile table (name, unit, scale, decimals).
 import { TILE, type TileInfo } from './tiles.generated.ts';
 import { nths } from '../../engine/hales/core/gap.js';
 

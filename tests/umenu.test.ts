@@ -24,7 +24,7 @@ test('fold and the search match as the menu does', () => {
   assert.deepEqual(wordsOf('  A  b '), ['a', 'b']);
 });
 
-test('the "nothing here" note counts the other tab, as the original words it', () => {
+test('the "nothing here" note counts the other tab, as its words say', () => {
   assert.deepEqual(emptyNote('present', 0, 2, 'x'), { show: true, text: 'No presentation matches.', other: '2 patients match' });
   assert.equal(emptyNote('patients', 0, 1, 'x').other, '1 presentation matches');
   assert.equal(emptyNote('present', 0, 1, 'x').other, '1 patient matches');
@@ -43,14 +43,14 @@ test('every patient group has its words', () => {
   for (const g of ['Yours', 'Normal', 'Prehepatic', 'Presinusoidal', 'Sinusoidal', 'Postsinusoidal', 'Posthepatic', 'Cardiac']) assert.ok(GROUP_WHERE[g], g);
 });
 
-test('the main menu is on the original\'s .umenu markup and the old sh-* menu is gone', () => {
+test('the main menu is on the .umenu markup and the old sh-* menu is gone', () => {
   const menu = src('src/ui/menu/UMenu.tsx');
-  // its frame (.umenu, .sheet, .out), head row (.um-top with .um-x) and scrim are the menu shell's, on the same original classes (surface/menu-head.ts MENU_SKINS)
+  // its frame (.umenu, .sheet, .out), head row (.um-top with .um-x) and scrim are the menu shell's, on the same classes (surface/menu-head.ts MENU_SKINS)
   const shell = src('src/ui/surface/Menu.tsx') + src('src/ui/surface/menu-head.ts');
   const css = ['app-07-floating', 'app-02-controls', 'app-03-layouts'].map((f) => src(`src/ui/styles/${f}.css`)).join('\n');
   for (const c of ['umenu', 'um-top', 'um-search', 'um-q', 'um-x', 'um-tabs', 'um-tab', 'um-cols', 'um-col', 'um-g', 'um-gl', 'um-row', 'um-t', 'um-m', 'um-info', 'um-inline', 'um-foot', 'um-esc', 'um-empty', 'um-link', 'um-pv', 'um-scrim']) {
     assert.ok(menu.includes(c) || shell.includes(c), `${c} in the menu markup`);
-    assert.ok(new RegExp(`\\.${c}\\b`).test(css), `.${c} is in the original stylesheet`);
+    assert.ok(new RegExp(`\\.${c}\\b`).test(css), `.${c} is in the stylesheet`);
   }
   assert.ok(/umenu: \{ base: 'umenu', sheet: 'sheet', leaving: 'out', head: 'um-top', title: '', x: 'um-x' \}/.test(shell));
   // the second grab bar (.um-grab) is gone: it was hidden wherever the menu is a sheet (`html.thumb-ui .umenu.sheet .um-grab`), and the shell draws the one bar
@@ -61,7 +61,7 @@ test('the main menu is on the original\'s .umenu markup and the old sh-* menu is
   assert.ok(/Sheets/.test(src('src/ui/shell/Sheets.tsx')) && src('src/ui/shell/Sheets.tsx').includes('<UMenu />'));
 });
 
-test('Help and the other pages are pushed inside Settings, on the original\'s .menu-page markup (History is the Chart\'s Story now)', () => {
+test('Help and the other pages are pushed inside Settings, on the .menu-page markup (History is the Chart\'s Story now)', () => {
   const pop = src('src/ui/surface/Menu.tsx'), settings = src('src/ui/settings/SettingsSheet.tsx');
   const css = src('src/ui/styles/app-02-controls.css');
   for (const c of ['menu-root', 'menu-page', 'menu-back', 'pushed']) { assert.ok(pop.includes(c), `${c} in the markup`); assert.ok(new RegExp(`\\.${c}\\b`).test(css), `.${c} is in the stylesheet`); }

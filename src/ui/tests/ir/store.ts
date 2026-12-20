@@ -1,5 +1,5 @@
-// The IR pane's view: Measure (the HVPG, its Watch row, the PPG by IR) or TIPS (the stent's own test, the original ir-tips.js), and which stent the TIPS view is on. `openStent` is the way in a stent
-// card's "Test TIPS in IR" takes (the original: dock.pane('hvpg').openStent(id)); false when the patient has no such stent.
+// The IR pane's view: Measure (the HVPG, its Watch row, the PPG by IR) or TIPS (the stent's own test, the ir-tips.js), and which stent the TIPS view is on. `openStent` is the way in a stent
+// card's "Test TIPS in IR" takes (dock.pane('hvpg').openStent(id)); false when the patient has no such stent.
 import { create } from 'zustand';
 import type { MeasureLens } from '../../../scene/lenses/measure.ts';
 import { shownParams } from '../../../engine/index.ts';

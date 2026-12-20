@@ -1,4 +1,4 @@
-// Where a floating menu sits beside its button: The original util.js placeAt (the one placer, for the popover, the main menu and the Why card) and the placing step of util.js popover (`put`: a
+// Where a floating menu sits beside its button: util.js placeAt (the one placer, for the popover, the main menu and the Why card) and the placing step of util.js popover (`put`: a
 // settings-style menu below its button takes the room down to the bar or the stage's foot, and opens above a button that is low on the screen), ported line for line. Written once as a
 // menu opens and on a resize: `translate` from the window's corner (left and top are never written, so nothing is laid out), clear of the notch (env() is 0 elsewhere).
 import { clamp } from '../tests/kit/num.js';
@@ -25,7 +25,7 @@ export const visibleBottom = (): number => {
 };
 
 /** The lowest a floating menu or card may reach (util.js stageBottom): the free stage's foot, above the bottom bar, for a menu that opens from the top bars; the visible bottom for one that
- *  opens from the dock itself. (the original reads its free-stage record; here the dock's own top is the stage's foot.) */
+ *  opens from the dock itself. (here the dock's own top is the stage's foot.) */
 export function stageBottom(anchor: Element | null, doc: Document = document): number {
   const vb = visibleBottom() - cssPx('--safe-b', doc.documentElement);
   if (anchor?.closest?.('.vdock, .thumb-bar')) return vb;

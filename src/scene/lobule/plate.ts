@@ -23,8 +23,8 @@ import { retPlateRgb, hnePlateRgb, STROMA_GLSL } from './trichrome.ts';
 import type { StainKind } from './trichrome.ts';
 import { TRI_COVER, TRI_DENSITY, TRI_DENSITY_GAIN, TRI_DENSITY_STRENGTH, TRI_STREAK, triPlateRgb } from './trichrome.ts';
 
-/** The painting's world units per lobule radius: the original lobule is about this many CSS px across on an iPad, so every pixel rule in its painter
- *  (a 0.6 px membrane, a 0.9 px nucleus at least, the fibres' widths) lands as it does in the original. */
+/** The painting's world units per lobule radius: the lobule is about this many CSS px across on an iPad, so every pixel rule in its painter
+ *  (a 0.6 px membrane, a 0.9 px nucleus at least, the fibres' widths) lands as set. */
 export const PLATE_S = 400;
 /** The canvas covers the lobule out to this many radii each way: the hexagon's own fill reaches 1.015, but a portal tract's scar rings its corner whole (out to rt x 1.7 x 1.08 = 0.18 past it at the most), so
  *  the canvas reaches past that: at 1.04 the scar was cut off square just outside the hexagon (Mohammad 20 Nov: "it's clipped like at the hexagon"). */
@@ -95,7 +95,7 @@ export function plateInput(G: ReturnType<typeof plateShape>, sins: readonly SinC
   };
 }
 
-/** The one painting of a state (the original painter): the page, the worker and the tests all paint through here. The central vein's collagen is not painted, cv-band.ts draws it from its radius. */
+/** The one painting of a state (the painter): the page, the worker and the tests all paint through here. The central vein's collagen is not painted, cv-band.ts draws it from its radius. */
 type CanvasCtx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 export function paintPlateWorld(w: CanvasCtx, n: number, sc: number, bx: number, by: number, input: ReturnType<typeof plateInput> & { zonesOn?: boolean }): void {
   paintWorldInto(w, n, sc, bx, by, input);

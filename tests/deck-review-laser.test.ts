@@ -1,6 +1,6 @@
-// Production review, bug 1: L never turned the laser on in a talk (the key was decided, then dropped where it is carried out). The laser is the original spotlight (ink-gl.js) and
-// behaves as the original's: L toggles it, it stays on from slide to slide, the black screen and the talk's end put it away, Esc is the talk's (not the laser's), a held finger on the
-// figure (never on a card or a button) shows it. And no other key of the original's presenter is decided and then dropped.
+// Production review, bug 1: L never turned the laser on in a talk (the key was decided, then dropped where it is carried out). The laser is the spotlight (ink-gl.js) and
+// behaves so: L toggles it, it stays on from slide to slide, the black screen and the talk's end put it away, Esc is the talk's (not the laser's), a held finger on the
+// figure (never on a card or a button) shows it. And no other key of the presenter is decided and then dropped.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -22,16 +22,16 @@ test('L is the laser: once per press, never from a field, never with Ctrl, Cmd o
   assert.deepEqual(key('ش', {}, { code: 'KeyB' }), { type: 'black' }); assert.deepEqual(key('ل', {}, { code: 'KeyG' }), { type: 'jump' });
 });
 
-test('every key the original\'s presenter takes (presenter.js onKey) is decided the same way here', () => {
-  // [key, what the original does]: transcribed from onKey at the pin
+test('every key the presenter takes (presenter.js onKey) is decided the same way here', () => {
+  // [key, what it does]: transcribed from onKey at the pin
   const TWO_D: [string, string][] = [
     ['ArrowRight', 'move:next'], ['PageDown', 'move:next'], [' ', 'move:next'], ['Enter', 'move:next'], ['ArrowLeft', 'move:back'], ['PageUp', 'move:back'], ['Backspace', 'move:back'],
     ['Home', 'move:first'], ['End', 'move:last'], ['b', 'black'], ['.', 'black'], ['w', 'black'], ['f', 'full'], ['g', 'jump'], ['l', 'laser'], ['p', 'presenter'],
     ['n', 'swallow'], ['s', 'swallow'], ['F5', 'swallow'], ['Escape', 'escape'], ['7', 'digit'],
   ];
   for (const [k, want] of TWO_D) { const a = key(k)!; assert.equal(a.type === 'move' ? `move:${a.to}` : a.type, want, k); }
-  for (const k of ['d', 'e', 'x', 'Tab', 'ArrowUp', 'ArrowDown', '?', '/']) assert.equal(key(k), null, `the original leaves ${k} alone (the pen has no key in the original)`);
-  // a number that names no slide is dropped with the Enter, so the next Enter moves on (the original: digits = '' before the test)
+  for (const k of ['d', 'e', 'x', 'Tab', 'ArrowUp', 'ArrowDown', '?', '/']) assert.equal(key(k), null, `${k} is left alone (the pen has no key)`);
+  // a number that names no slide is dropped with the Enter, so the next Enter moves on (digits = '' before the test)
   assert.deepEqual(key('Enter', { digits: '0' }), { type: 'swallow', clear: true });
   assert.deepEqual(key('Enter', { digits: '12' }), { type: 'go', stop: 11 });
 });
@@ -47,20 +47,20 @@ test('no decided key is dropped where it is carried out: every act but "swallow"
     if (a !== 'swallow') assert.ok(!/^(case |break;)/.test(m[1]!.trim()), `${a} is decided, then dropped: ${m[1]}`);
   }
   assert.match(t, /case 'laser': laser\.toggle\(\)/);
-  // The original: Esc puts the black screen away, else ends the talk; the laser has no Esc of its own and is not put away by a new slide
+  // Esc puts the black screen away, else ends the talk; the laser has no Esc of its own and is not put away by a new slide
   assert.match(t, /case 'escape': talkEscape\(ui\)/);
-  assert.match(t, /ui\.black\) \{ ui\.setBlack\(false\); return; \}[\s\S]*cardZoom\.close\(\)[\s\S]*scopeLens\.close\(\)[\s\S]*else stopTalk\(\)/);   // (the original: a zoomed card first glides back)
-  assert.ok(!/st\.pos !== prev\.pos\) laser\.set\(false\)/.test(t), 'the laser stays on from slide to slide, as in the original (only the pen\'s strokes are a slide\'s)');
-  assert.match(t, /active: \(\) => .*!u\.black/, 'not under the black screen (the original active())');
+  assert.match(t, /ui\.black\) \{ ui\.setBlack\(false\); return; \}[\s\S]*cardZoom\.close\(\)[\s\S]*scopeLens\.close\(\)[\s\S]*else stopTalk\(\)/);   // (a zoomed card first glides back)
+  assert.ok(!/st\.pos !== prev\.pos\) laser\.set\(false\)/.test(t), 'the laser stays on from slide to slide (only the pen\'s strokes are a slide\'s)');
+  assert.match(t, /active: \(\) => .*!u\.black/, 'not under the black screen (active())');
 });
 
-// (the hold and its slop are the gesture table's since 2 Dec, surface/gesture.ts: one press and hold for the figure, a reading's link, Play and the laser; the original had 500 ms within 10 px)
-test('the spotlight is the original\'s: the table\'s hold within its slop, 62% veil, the window R = min(W, H) x 0.09 in 50 to 100 px, whole from 1.55 R', () => {
+// (the hold and its slop are the gesture table's since 2 Dec, surface/gesture.ts: one press and hold for the figure, a reading's link, Play and the laser; it was 500 ms within 10 px)
+test('the spotlight: the table\'s hold within its slop, 62% veil, the window R = min(W, H) x 0.09 in 50 to 100 px, whole from 1.55 R', () => {
   assert.deepEqual([HOLD_MS, HOLD_SLOP, VEIL, EAT_MS], [380, 8, 0.62, 600]);
   assert.equal(radius(390, 844), 50); assert.equal(radius(1440, 900), 81); assert.equal(radius(3000, 2000), 100);
   assert.equal(halfOf(100), 155); assert.equal(halfOf(81), 126);
   const css = src('src/ui/deck/laser.css');
-  assert.match(css, /--stage-bg/); assert.match(css, /62%/); assert.match(css, /var\(--d-flip\) linear/, 'the original fades it over D_FLIP, linearly');
+  assert.match(css, /--stage-bg/); assert.match(css, /62%/); assert.match(css, /var\(--d-flip\) linear/, 'it fades over D_FLIP, linearly');
   assert.match(css, /calc\(var\(--r\) \* \.8\)/); assert.match(css, /calc\(var\(--r\) \* \.75\)/, '0.8 R + 0.75 R = 1.55 R');
 });
 

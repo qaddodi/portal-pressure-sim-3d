@@ -60,11 +60,11 @@ function JumpMenu({ compare }: { compare: boolean }) {
   );
 }
 
-const SCALE_MAX = 25;   // (original dock.js TILES: scale [0, 25] for both)
+const SCALE_MAX = 25;   // (scale [0, 25] for both)
 const MMHG: Scale = { lo: 0, hi: SCALE_MAX };
 const posIn = (sc: Scale, v: number) => Math.min(1, Math.max(0, (v - sc.lo) / (sc.hi - sc.lo)));
 
-/** One headline reading, as the original tile-el.js builds it: .metric.primary.inert > .k, .v (.val, .unit), .rb (.rb-fill, .rb-tick), .s (.status). */
+/** One headline reading, as the tile-el.js builds it: .metric.primary.inert > .k, .v (.val, .unit), .rb (.rb-fill, .rb-tick), .s (.status). */
 function Tile({ id, k, value, from, sev, word, ticks, scale = MMHG, unit = 'mmHg', unitWords = '', fixed = 1, whole = 2, unitRoom }: { id: string; k: string; value: number | null; from: number; sev: string; word: string; ticks: number[]; scale?: Scale; unit?: string; unitWords?: string; fixed?: number; whole?: number; unitRoom?: string }) {
   const shown = value == null ? null : value.toFixed(fixed);
   const switching = useSwitching((s) => s.on);   // (a new patient: the number rolls to the new one; live ticks stay plain)
@@ -87,7 +87,7 @@ function ChartWord() {
     title={PLAY_TITLES.chart} onClick={() => runFeature('chart', BT.title)}><I n="chart" className="mi-ic" /><span>Chart</span></Control>;
 }
 
-/** The dock's readout strip: HVPG and PPG (original dock.js PRIMARY), in every view. Mohammad, 5 Dec 2026: the Lobule and Sinusoid views keep HVPG and PPG too (no % sinusoidal / % portal tiles). */
+/** The dock's readout strip: HVPG and PPG, in every view. Mohammad, 5 Dec 2026: the Lobule and Sinusoid views keep HVPG and PPG too (no % sinusoidal / % portal tiles). */
 export function Readouts() {
   const upright = useUi((s) => s.device) === 'phone-portrait';
   const hvpg = useEngine((s) => s.hvpg), pv = useEngine((s) => s.pv), ivc = useEngine((s) => s.ivc), nm = useEngine((s) => s.hvBlocked), stented = useEngine((s) => s.stented);
@@ -109,7 +109,7 @@ export function Readouts() {
   );
 }
 
-/** The timeline row of the dock, as the original timeline.js builds it: .tl-left > .tl-split (.tl-speed, .ib.play) and .tl-restart, .tl-time, .tl-jumps > .tl-ff, .tl-pin. */
+/** The timeline row of the dock, as the timeline.js builds it: .tl-left > .tl-split (.tl-speed, .ib.play) and .tl-restart, .tl-time, .tl-jumps > .tl-ff, .tl-pin. */
 export function Timeline({ phone }: { phone: boolean }) {
   const { running, speed, lapse, time } = useShell((s) => s.transport);
   const hold = useRef<{ t: TimerId | undefined; held: boolean }>({ t: undefined, held: false });

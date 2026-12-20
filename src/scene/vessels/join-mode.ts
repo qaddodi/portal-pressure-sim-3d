@@ -1,5 +1,5 @@
 // The "Smooth vessel joins" switch as the vessel code sees it (always on since 21 Nov 2026, its Settings switch removed; the scene sets it before any tube). A step beyond the figure: every new code
-// path in src/scene/vessels reads this alone: off, the figure is exactly the original rule's (the older node tests run with it off, its default here). Tests still set it to see the off drawing.
+// path in src/scene/vessels reads this alone: off, the figure is exactly the rule's (the older node tests run with it off, its default here). Tests still set it to see the off drawing.
 let on = false;
 /** Whether vessel joins are drawn as one smooth tube (the switch's present value). */
 export const smoothJoinsOn = (): boolean => on;

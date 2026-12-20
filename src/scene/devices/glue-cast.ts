@@ -1,4 +1,4 @@
-// EUS-guided coils and glue (the original `eusglue`, proc-anim.js ENDO.eusglue; Baveno VIII 5.40): what the echoendoscope leaves in the fundal varix. The scope and its needle are the
+// EUS-guided coils and glue (the `eusglue`, proc-anim.js ENDO.eusglue; Baveno VIII 5.40): what the echoendoscope leaves in the fundal varix. The scope and its needle are the
 // probes' (probes/scope.ts, 'glue' mode); this is the rest of what stage-cath.js and eus-scope.js draw: the coil pushed out of the needle's point that curls on inside the varix and stays
 // (eus-scope.js layCoil, run as it is: its wire's centreline is read back from the vertices it lays), the cyanoacrylate cast that sets on the coil and then fills the lumen (an opaque plug in the
 // glue's own material, stage-cath.js: first along the coil's span, then out to the spread each way), and the hit's two rings at the needle's point. All of it is laid on C2's own course (the short
@@ -19,7 +19,7 @@ type P2 = [number, number];
 const U = UNITS_PER_SCENE;
 // The one coil (glue/embolization audit, 2 Dec 2026). An embolization coil is a platinum wire that curls on inside a vein from the needle's or the catheter's point and stays.
 // The EUS-guided coil in the fundal varix and the coil a TIPS leaves in the coronary vein were two routines (the EUS one ran eus-scope.js layCoil; the TIPS one was a flat six-turn
-// ellipse of its own), so one device was two shapes. Both are laid by `coilLine` / `writeCoilRings` below (layCoil, the original's own rule, run as it is) on the drawn course of the
+// ellipse of its own), so one device was two shapes. Both are laid by `coilLine` / `writeCoilRings` below (layCoil, run as it is) on the drawn course of the
 // vessel they lie in; the TIPS catheter imports them from here.
 /** The coil's samples at most (eus-scope.js COIL_N). */
 export const COIL_RINGS = 73;
@@ -37,7 +37,7 @@ export function coilVessel(course: readonly (readonly number[])[], f: number, ra
   return v;
 }
 
-/** The coil's wire as the original lays it once `k` (0..1) of it is out: its centreline in figure units, or [] when none is drawn (not out yet, or the lumen too narrow). */
+/** The coil's wire as it is laid once `k` (0..1) of it is out: its centreline in figure units, or [] when none is drawn (not out yet, or the lumen too narrow). */
 export function coilLine(k: number, g: CoilVessel): P2[] {
   const V: number[] = [], draws: { first: number; count: number }[] = [];
   const first = (layCoil as (...a: unknown[]) => number)({ coil: k }, g, () => [0, 0, 0], 0, 1, V, draws, 0);
@@ -99,7 +99,7 @@ const COIL_RADIAL = WIRE_SIDES, CAST_RADIAL = DEVICE_SIDES;
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 const ease = (t: number): number => { const k = clamp01(t); return k * k * (3 - 2 * k); };
 
-/** The varix the glue goes into, as the original route lays it: C2's course, the needle's point on it, and the stretch of its centreline round the point (lumenPath). */
+/** The varix the glue goes into, as the route lays it: C2's course, the needle's point on it, and the stretch of its centreline round the point (lumenPath). */
 export interface GlueVarix extends CoilVessel { id: string }
 export function glueVarix(rad = 0, geo: Record<string, { cur: number[][] }> = geoNow()): GlueVarix {
   const r: { glue?: GlueVarix & { rad: number } } = {};

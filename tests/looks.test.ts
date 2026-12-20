@@ -36,7 +36,7 @@ test('CSS variables exist for every look and agree with the table', () => {
   for (const id of LOOK_IDS) { const v = lookVars(id); assert.equal(v['--bg'], LOOKS[id].bg); assert.equal(v['--vein-portal'], LOOKS[id].portal); }
 });
 
-test('settings: the app follows the device (System) as the original page does with no saved look, a chosen look is kept, and bad storage falls back', () => {
+test('settings: the app follows the device (System) with no saved look, a chosen look is kept, and bad storage falls back', () => {
   assert.equal(DEFAULTS.look, 'system');
   assert.deepEqual(parseSettings(null), DEFAULTS);
   assert.deepEqual(parseSettings('{not json'), DEFAULTS);

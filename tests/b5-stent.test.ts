@@ -14,7 +14,7 @@ const straight = (over: Partial<StentSpec> = {}): StentSpec => ({
   geom: { len: 8, waist: 0, trans: 0, red: 0 }, s: 0, site: 5 / 6, covered: true, ...over,
 });
 
-test('the steps are the original\'s: 0.5 cm for the waist, 0.5 mm for a lumen', () => {
+test('the steps are 0.5 cm for the waist, 0.5 mm for a lumen', () => {
   assert.equal(WAIST_STEP, 0.5);
   assert.equal(LUMEN_STEP, 0.5);
 });

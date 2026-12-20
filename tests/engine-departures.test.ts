@@ -1,4 +1,4 @@
-// The rule behind the parity fixtures (tests/engine-departures.ts): this app's engine may move on from the original numbers, but only through records taken FROM the engine by one command, never by
+// The rule behind the parity fixtures (tests/engine-departures.ts): this app's engine may move on from the recorded numbers, but only through records taken FROM the engine by one command, never by
 // hand, and never left behind when the engine moves. Why a rule and not four fixtures: on 26 Nov hales-engine ba0e3c4 and 6ed0928 (the ascites refill) and b95ecb5 (collaterals shrink back slowly)
 // shifted the settled state of every patient with a belly or a shunt, in 9 H-to-P decks and all 16 R-to-W decks, and the hand-listed departures (two decks here, six there) said nothing: the live runs
 // that would have caught it are the Mac's (RW_FULL, DECKS_HP_FULL), so it surfaced as two red tests weeks of engine commits later.
@@ -22,7 +22,7 @@ test('the departures were recorded at the engine the app now runs: a pin move re
 test('every departure record has its generator in the one command, and every generator writes a record the tests read', () => {
   const all = readFileSync(new URL('../scripts/gen-engine-departures.mjs', import.meta.url), 'utf8');
   const family = readdirSync(new URL('./fixtures/', import.meta.url)).filter((f) => /^(rw-numbers|decks-hp-numbers|deck-numbers-ag|advanced-numbers)-3d\.json$/.test(f));
-  assert.deepEqual(family.sort(), ['advanced-numbers-3d.json', 'deck-numbers-ag-3d.json', 'decks-hp-numbers-3d.json', 'rw-numbers-3d.json'], 'the original-parity families');
+  assert.deepEqual(family.sort(), ['advanced-numbers-3d.json', 'deck-numbers-ag-3d.json', 'decks-hp-numbers-3d.json', 'rw-numbers-3d.json'], 'the parity families');
   for (const f of family) {
     const gen = readdirSync(new URL('../scripts/', import.meta.url)).filter((s) => /^gen-.*-3d\.mjs$/.test(s) && readFileSync(new URL(`../scripts/${s}`, import.meta.url), 'utf8').includes(`tests/fixtures/${f}`));
     assert.equal(gen.length, 1, `${f} is written by exactly one generator`);
@@ -31,18 +31,18 @@ test('every departure record has its generator in the one command, and every gen
   assert.match(readFileSync(new URL('../package.json', import.meta.url), 'utf8'), /"gen:departures": "node scripts\/gen-engine-departures\.mjs"/);
 });
 
-test('a record holds only what departs: every deck in it is a deck of the original fixture, shaped like it, and moves at least one reading', () => {
+test('a record holds only what departs: every deck in it is a deck of the recorded fixture, shaped like it, and moves at least one reading', () => {
   const hp2 = inPlayDecks(fx('decks-hp-numbers.json').decks as Record<string, HpRow[]>);
   const hp = hpNumbers();
   for (const [id, rows] of Object.entries(departures('decks-hp-numbers-3d.json') as Record<string, HpRow[]>)) {
     assert.ok(hp2[id], `${id} is a deck`);
-    // (a slide the talk cut into parts, SPLIT_PAGES, 28 Nov, has parts the deck does not: `<id>-2`; they stand in the record after their first part and are not compared with original)
+    // (a slide the talk cut into parts, SPLIT_PAGES, 28 Nov, has parts the deck does not: `<id>-2`; they stand in the record after their first part and are not compared)
     const twoIds = new Set(hp2[id]!.map((r) => r.id)), own = rows.filter((r) => twoIds.has(r.id));
-    assert.deepEqual(own.map((r) => r.id), hp2[id]!.map((r) => r.id), `${id}: the slides are the original deck's (in the order the talk plays them)`);
-    // (a slide the 3D talk added of its own, like the stain slides of the lobule talk, is recorded after the slide it follows and is not compared with the original: the slides above keep their order)
-    // (a deck also departs when a {token} prints another text than the original's: the words moved, as {hvpg:0} printing the tile's one decimal)
+    assert.deepEqual(own.map((r) => r.id), hp2[id]!.map((r) => r.id), `${id}: the slides are the deck's (in the order the talk plays them)`);
+    // (a slide the 3D talk added of its own, like the stain slides of the lobule talk, is recorded after the slide it follows and is not compared: the slides above keep their order)
+    // (a deck also departs when a {token} prints another text than recorded: the words moved, as {hvpg:0} printing the tile's one decimal)
     const moved = own.some((r, i) => Object.entries(hp2[id]![i]!.fp).some(([k, v]) => rel(r.fp[k] ?? NaN, v) > 2e-5) || r.tokens.some((tk, j) => tk[1] !== hp2[id]![i]!.tokens[j]?.[1]));
-    assert.ok(moved, `${id}: recorded but no reading or printed token moved: delete it, the original numbers are the truth`);
+    assert.ok(moved, `${id}: recorded but no reading or printed token moved: delete it, the recorded numbers are the truth`);
     assert.deepEqual(hp[id], rows, `${id}: the loader reads the record`);
   }
   const rw2 = fx('rw-numbers.json').decks as Record<string, Record<string, number>[]>;
@@ -59,19 +59,19 @@ test('a record holds only what departs: every deck in it is a deck of the origin
   }
 });
 
-test('the Advanced physiology table: a recorded row is a row of the original table that moved, by a small shift (a model change is not a recording job), and the loader reads it', () => {
+test('the Advanced physiology table: a recorded row is a row of the recorded table that moved, by a small shift (a model change is not a recording job), and the loader reads it', () => {
   const two = fx('advanced-baseline.json') as AdvancedFx, rec = advancedRecord(), mine = advancedNumbers();
   const keys = Object.keys(two.base);
   // The one named exception to the 10% bound (engine 4f4e49f, junction table): with the spontaneous splenorenal shunt open the portal flow is small (0.24 to 0.29 mL/s),
   // so moving the shunt's take-off to where it is drawn moves pvFlow and pvVel by 0.05 mL/s, 20 to 30 percent of a small number.
   // And (engine 7011389, the reflex in decompensated cirrhosis, "Fix blood pressure control after TIPS and taps", 6 Dec 2026, Mohammad: "just merge"): the baroreflex now
-  // answers the systemic tone, so at tone 0.4 the heart rate is 87 (original 102, -15%) with the output kept up, the FHVP and the IVC 0.46 and 0.47 mmHg over the original values beyond
-  // the caval gap (11, 13%); at tone 2.5 the heart rate is 62 (original 56, +10%) and the varix 6.3 mm (original 5.5, +14%). Each is its own named key, never a wider default.
+  // answers the systemic tone, so at tone 0.4 the heart rate is 87 (recorded 102, -15%) with the output kept up, the FHVP and the IVC 0.46 and 0.47 mmHg over the values beyond
+  // the caval gap (11, 13%); at tone 2.5 the heart rate is 62 (recorded 56, +10%) and the varix 6.3 mm (recorded 5.5, +14%). Each is its own named key, never a wider default.
   // And (hales-engine d5c3ec3, the kidney: sodium and water balance, 6 Dec 2026, Mohammad: "Yes accept"): the kidney now holds the volume the dilated
-  // circulation keeps, so at splanchnic tone 0.4 the FHVP is 6.9 mmHg (original 4.9; 0.52 over it beyond the caval gap, 11%), inside the usual 5 to 10.
-  // Same cause, Mohammad's card "Accept all five" (6 Dec 2026): splanchnic tone 0.4, IVC 6.0 (original 4.0, 12%) and heart rate 78 (original 87, -10%);
-  // systemic tone 0.4, IVC 5.8 (original 3.7, 16%) and RA 3.6 (original 3.1, 14%); systemic tone 2.5, output 5.5 (original 4.9, 11%).
-  // And (hales-engine f42728c, the lobes' arterial plexus, 7 Dec 2026): at systemic tone 0.4 the FHVP moves 6.28 -> 6.32 mmHg (+0.04), which takes it 0.64 over the original
+  // circulation keeps, so at splanchnic tone 0.4 the FHVP is 6.9 mmHg (recorded 4.9; 0.52 over it beyond the caval gap, 11%), inside the usual 5 to 10.
+  // Same cause, Mohammad's card "Accept all five" (6 Dec 2026): splanchnic tone 0.4, IVC 6.0 (recorded 4.0, 12%) and heart rate 78 (recorded 87, -10%);
+  // systemic tone 0.4, IVC 5.8 (recorded 3.7, 16%) and RA 3.6 (recorded 3.1, 14%); systemic tone 2.5, output 5.5 (recorded 4.9, 11%).
+  // And (hales-engine f42728c, the lobes' arterial plexus, 7 Dec 2026): at systemic tone 0.4 the FHVP moves 6.28 -> 6.32 mmHg (+0.04), which takes it 0.64 over the recorded value
   // value beyond the caval gap (15.3%, was 14.4%). Its key goes 0.15 -> 0.16 for that 0.04 mmHg; nothing else in the table moved past its bound.
   const ALLOWED_SHIFT: Readonly<Record<string, number>> = {
     'splanchnicTone=0.4 fhvp': 0.15, 'splanchnicTone=0.4 ivc': 0.15, 'splanchnicTone=0.4 hr': 0.15,
@@ -80,11 +80,11 @@ test('the Advanced physiology table: a recorded row is a row of the original tab
     'systemicTone=0.4 fhvp': 0.16, 'systemicTone=0.4 ivc': 0.2, 'systemicTone=0.4 hr': 0.2, 'systemicTone=2.5 hr': 0.15, 'systemicTone=2.5 varix': 0.2,
   };
   // The engine's named level shift (hales-engine 6abeae3, "Fix resting liver pressures", 6 Dec 2026): every node that drains through the IVC rests CAVAL_GAP mmHg higher
-  // than the original had it, so FHVP − RA reads 2.6 as the cohorts do. A pressure read below the cava's way to the atrium (WHVP, FHVP, portal vein, IVC) is judged after
+  // than recorded, so FHVP − RA reads 2.6 as the cohorts do. A pressure read below the cava's way to the atrium (WHVP, FHVP, portal vein, IVC) is judged after
   // taking that level off; the gradients (HVPG, PPG) and the atrium do not carry it. Anything left over 10% is still a model change to look at.
   const LIFTED: ReadonlySet<string> = new Set(['whvp', 'fhvp', 'pv', 'ivc']);
   const small = (a: Record<string, number>, b: Record<string, number>, where: string) => {
-    assert.ok(keys.some((k) => a[k] !== b[k]), `${where}: recorded but no reading moved: delete it, the original numbers are the truth`);
+    assert.ok(keys.some((k) => a[k] !== b[k]), `${where}: recorded but no reading moved: delete it, the recorded numbers are the truth`);
     for (const k of keys) {
       const share = ALLOWED_SHIFT[`${where} ${k}`] ?? 0.1, lift = LIFTED.has(k) ? CAVAL_GAP : 0;
       assert.ok(Math.abs(a[k]! - lift - b[k]!) <= Math.max(share * Math.abs(b[k]!), 0.05), `${where} ${k}: ${b[k]} became ${a[k]} (${lift} of it the caval gap), over a ${share * 100}% shift: a model change to look at, not to record`);
@@ -93,7 +93,7 @@ test('the Advanced physiology table: a recorded row is a row of the original tab
   if (rec.base) small(rec.base, two.base, 'base');
   assert.deepEqual(mine.base, rec.base ?? two.base);
   const ids = new Set(two.cases.map(advancedKey));
-  for (const k of Object.keys(rec.cases)) assert.ok(ids.has(k), `${k} is a case of the original table`);
+  for (const k of Object.keys(rec.cases)) assert.ok(ids.has(k), `${k} is a case of the recorded table`);
   for (const c of two.cases) {
     const r = rec.cases[advancedKey(c)];
     if (r) small(r, c.readings, advancedKey(c));

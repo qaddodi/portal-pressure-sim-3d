@@ -23,7 +23,7 @@ const Chevron = ({ icon }: { icon: string }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_PATHS[icon]} /></svg>
 );
 
-/** The original pill: Back, where you are, Next (and the settings). Lower right of a wide screen; inside the foot of the words' card on a phone or an upright iPad.
+/** The pill: Back, where you are, Next (and the settings). Lower right of a wide screen; inside the foot of the words' card on a phone or an upright iPad.
  */
 export function PresenterBar() {
   const stops = useUi((s) => s.stops);
@@ -67,7 +67,7 @@ export function PresenterBar() {
   // (the bar leaves with the talk: the key's clip closes with it)
   useLayoutEffect(() => () => { setKeyGlass({ '--kg-w': '0px', '--kg-h': '0px' }); }, []);
   const face = { '--key-l': `${reach.l}px`, '--key-t': `${reach.t}px`, '--cell': `${phoneCell(vp)}px`, '--icon': `${phoneIcon(vp)}px`, '--glide-ease': ease, '--glide-ms': ms } as CSSProperties;
-  // the original's own pill markup: `.pz-bar` with `.pzb-pill` on a wide screen, `.phone` stacked; `.ib` buttons, the count `.pzb-n` > `.pzb-nt`
+  // the pill markup: `.pz-bar` with `.pzb-pill` on a wide screen, `.phone` stacked; `.ib` buttons, the count `.pzb-n` > `.pzb-nt`
   return (
     <>
       {/* (data-keyed: the lens key stands in this pill, beside its buttons or above them on a sideways phone) */}

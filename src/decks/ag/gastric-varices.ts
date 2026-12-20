@@ -1,4 +1,4 @@
-// The deck as the original holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
+// The deck, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
 import { expandFactsIn } from '../../clinical/expand.ts';
 
@@ -379,8 +379,8 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
      + "the case can be shorter. The drawbacks in that series: a larger sheath, a shunt too wide for the largest plug cannot be treated this way, complete "
      + "obliteration on follow-up CT was less often reached than after BRTO, and post-embolization syndrome was more common; bleeding control and technical "
      + "success were similar. The series was retrospective and the operator chose the technique, so it cannot say which is better. CARTO (Yamamoto 2020, "
-     + "CARTO-II, a retrospective single-center series, which describes the original CARTO of Lee et al. 2014): coils are packed into the shunt and stay "
-     + "there, and sclerosant is injected into the varix. In the original order the coils go in first, in place of the balloon; in CARTO-II a balloon catheter "
+     + "CARTO-II, a retrospective single-center series, which describes the CARTO of Lee et al. 2014): coils are packed into the shunt and stay "
+     + "there, and sclerosant is injected into the varix. In the CARTO order the coils go in first, in place of the balloon; in CARTO-II a balloon catheter "
      + "is still used and the coils are placed after the sclerosant to keep it from escaping, so the balloon comes out sooner than in classic BRTO. Coils cost "
      + "more than a balloon, and there was no head-to-head comparison with BRTO or PARTO. BATO (AASLD 2024, which refers to Abraldes et al. for the "
      + "techniques): the catheter is passed transhepatically into the right portal vein, along the portal and splenic veins and into the feeding short gastric "

@@ -1,6 +1,6 @@
-// The routes a catheter travels, laid on the vessels' own courses (B5). The original lays them in stage-cath.js `procRoute` / `cathRoute` from the figure's drawn courses
-// and the vessels' drawn radii; route-placed.ts runs the same code on the approved placement's drawn courses, in 3D, in the original figure's world units, so every rule that
-// belongs to a route (where the tip stops, where each leg starts) is the original's. `route3d.ts` carries the result into the scene.
+// The routes a catheter travels, laid on the vessels' own courses (B5). stage-cath.js lays them in `procRoute` / `cathRoute` from the figure's drawn courses
+// and the vessels' drawn radii; route-placed.ts runs the same code on the approved placement's drawn courses, in 3D, in the figure's world units, so every rule that
+// belongs to a route (where the tip stops, where each leg starts) is the same. `route3d.ts` carries the result into the scene.
 //
 // A route is a smoothed polyline `pts` through the vessels' centrelines, with `raw` (the vessels' own centrelines, where the walls are), `rad` (the lumen's radius at each
 // point), `cum` (arc length) and `parts` (each leg: its vessel, name, and where it starts and ends along the route). Positions along a route are lengths `d` in figure units.
@@ -67,7 +67,7 @@ export function smoothRoute(pts: P2[], rad: number[], marks: number[]): { P: P2[
   return { P, raw, Rr, idx };
 }
 
-/** The route kinds this module lays (the original catheter routes; the echoendoscope's are B11's). */
+/** The route kinds this module lays (the catheter routes; the echoendoscope's are B11's). */
 export const ROUTE_KINDS = ['hvpg', 'tips', 'tipscoil', 'tipscoilin', 'brto', 'brtoC6', 'ivcread', 'ppgperc', 'bato', 'dips'] as const;
 
 const kept = new Map<string, Route>();

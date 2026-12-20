@@ -25,7 +25,7 @@ test('the name takes the first form that fits; a narrow phone starts at two line
   assert.equal(pickForm(NAME_FORMS, () => false), 'c2');
   assert.equal(pickForm(NAME_FORMS_NARROW, () => true), 's2');
 });
-test('every patient has a short and a compact form, as in the original', () => {
+test('every patient has a short and a compact form', () => {
   for (const p of UI.presets) { const s = shortName(p.label); assert.ok(s.length > 0 && s.length <= p.label.length, p.label); assert.ok((COMPACT[s] ?? s).length > 0); }
   assert.equal(shortName('Decompensated cirrhosis + TIPS'), 'Cirrhosis + TIPS');
 });

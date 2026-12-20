@@ -1,6 +1,6 @@
 // The data card's tiles. tests/fixtures/tiles-baseline.json (the retired generator, --from a checkout) holds what the tile modules (table-marks.js, card-tiles.js,
 // num.js, vital-read.js) give for every slide of the decks H to P that has tiles or an instrument with readings in its header, on the engine's state of that slide: which tiles, and per tile its
-// name, number, unit, rating class and word, scale bar and "from" line. The 3D tiles (src/ui/cards/tile-model.ts, which TilesCard draws) must equal it, on the original engine's numbers and, for
+// name, number, unit, rating class and word, scale bar and "from" line. The 3D tiles (src/ui/cards/tile-model.ts, which TilesCard draws) must equal it, on the recorded engine's numbers and, for
 // the HVPG talk, on the numbers of this app's own engine replaying the talk. No browser.
 import { shownBy } from '../src/ui/deck/kit/card-tiles.js';
 import { PSG } from '../src/engine/hv-flag.ts';
@@ -25,7 +25,7 @@ const tilesBaseline = JSON.parse(readFileSync(new URL('./fixtures/tiles-baseline
 const nums = JSON.parse(readFileSync(new URL('./fixtures/decks-hp-numbers.json', import.meta.url), 'utf8')) as { decks: Record<string, { id: string; fp: Fp }[]> };
 nums.decks = inPlayDecks(nums.decks as never) as never;
 
-/** The tiles whose rating is not the original table's (src/ui/cards/ratings.ts). */
+/** The tiles whose rating is not the recorded table's (src/ui/cards/ratings.ts). */
 /** Tiles the owner asked for beyond the slide's (W14, 27 Nov 2026): deck/slide -> tile keys. */
 const ADDED_TILES: Record<string, string[]> = {
   // (8 Dec 2026: the schistosomiasis wedge slide shows the WHVP beside the sinusoids, as the HVPG talk's does)
@@ -51,12 +51,12 @@ const ADDED_TILES: Record<string, string[]> = {
   'landmark-trials/who-tips': ['hvpg'],
   'kidney/pressure': ['map', 'iap'],
 };
-// (slides whose tiles or key the owner's 3 Dec rulings changed, so they are no longer the original card: his Q9 built the kidney talk on the blood pressure with the APP on one slide,
+// (slides whose tiles or key the owner's 3 Dec rulings changed, so they are no longer the recorded card: his Q9 built the kidney talk on the blood pressure with the APP on one slide,
 // and the review's key rule (a key names a number the slide shows) took the spleen stiffness off masld/bmi's key; tests/hp-talk-words.test.ts and tests/instrument-words.test.ts pin them)
-// (landmark-trials/earlytips: the card shows the shunted share its line cites, cccb7fdc8, 4 Dec UI review W-07; the original card showed liver flow)
+// (landmark-trials/earlytips: the card shows the shunted share its line cites, cccb7fdc8, 4 Dec UI review W-07; the recorded card showed liver flow)
 const OWN_TILES: ReadonlySet<string> = new Set(['masld/bmi', 'kidney/tense', 'kidney/tap', 'kidney/carv', 'kidney/terli', 'kidney/staging', 'landmark-trials/earlytips']);
-// (ppg: his Q11 A, 3 Dec: 12 is the post-TIPS target only, so before a stent the PPG's bar has no 12 band, where the original drew one; this file's last tests pin both bars)
-// (pvVel: his 4 Dec pick, TIPS Doppler 8: Stasis is near-zero flow only, under 5 cm/s (engine FLOW_CUTS.stasis), so its bar's first band is 5 wide where the original drew 15, 76c401c7e)
+// (ppg: his Q11 A, 3 Dec: 12 is the post-TIPS target only, so before a stent the PPG's bar has no 12 band, where the recorded card drew one; this file's last tests pin both bars)
+// (pvVel: his 4 Dec pick, TIPS Doppler 8: Stasis is near-zero flow only, under 5 cm/s (engine FLOW_CUTS.stasis), so its bar's first band is 5 wide where the recorded card drew 15, 76c401c7e)
 const OWN_RATING: ReadonlySet<string> = new Set(['pv', 'whvp', 'sin', 'plt', 'pvFlow', 'fhvp', 'ra', 'ivc', 'hvpgFall', 'hvpg', 'eus', 'ppg', 'pvVel']);
 
 /** Equal, but for the positions on a bar (percent of its width): the fixture keeps the numbers to six digits, so a position may differ in the fourth decimal. */
@@ -67,7 +67,7 @@ function same(a: unknown, b: unknown, at: string): void {
     for (const k of Object.keys(a)) same((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], `${at}.${k}`);
     return;
   }
-  // (the one departure from the original: the post-TIPS PPG word is "Below 12 mmHg", not "… reference", so it stays on one row of a narrow tile)
+  // (the one departure from the record: the post-TIPS PPG word is "Below 12 mmHg", not "… reference", so it stays on one row of a narrow tile)
   // (and the reviewer's, 24 Nov 2026: the stiffness tile says what it measures, a stiffness of 15 to 25 kPa reads "Likely cACLD" (Baveno VIII 1.3), and the ascites tile says the size of the volume, never a clinical grade)
   // (and the owner's, 4 Dec 2026, "Say blood, keep numbers": the shunted share counts arterial blood too, so its tile is "Blood shunted", docs/approved/flows-bar.md)
   // (and the owner's C5, 3 Dec 2026: tile names spelled out, PV pressure, Esophageal varix, LSM, Cardiac output, Shunted flow)
@@ -80,14 +80,14 @@ function same(a: unknown, b: unknown, at: string): void {
 }
 
 // A slide whose numbers this app's engine has moved on from the recorded (tests/engine-departures.ts, npm run gen:departures) keeps the recorded shape (which tiles, which readings
-// in the header, instrument card or not, each tile's name and unit), and its values are the tile code's own on the recorded numbers of that slide. Every other slide is the original tile to the digit.
+// in the header, instrument card or not, each tile's name and unit), and its values are the tile code's own on the recorded numbers of that slide. Every other slide is the recorded tile to the digit.
 const departed = (id: string, sid: string): Record<string, number> | null => {   // (joined by slide id: a talk can hold slides the deck had elsewhere, tests/retired-talks.ts)
   const rec = hpNumbers()[id]?.find((r) => r.id === sid)?.fp, two = nums.decks[id]?.find((r) => r.id === sid)?.fp;
   return rec && two && Object.entries(two).some(([k, v]) => Math.abs((rec[k] ?? NaN) - (v as number)) > 1e-9 + 2e-5 * Math.abs(v as number)) ? rec : null;
 };
 
 async function check(d: CopiedDeck, results: { fp: Fp }[], where: string, live = false) {
-  // (a slide whose tiles the pressure ladder or a reused instrument took over, decks/overlay/ladder.ts and instruments.ts, is no longer the original tile card:
+  // (a slide whose tiles the pressure ladder or a reused instrument took over, decks/overlay/ladder.ts and instruments.ts, is no longer the recorded tile card:
   // tests/ladder-for-tiles.test.ts and tests/instrument-cards.test.ts pin what it is now)
   const raw = ((await HP_LOADERS[d.id]?.()) as CopiedDeck | undefined)?.slides ?? [];
   for (const row0 of tilesBaseline.decks[d.id] ?? []) {
@@ -99,7 +99,7 @@ async function check(d: CopiedDeck, results: { fp: Fp }[], where: string, live =
     const gone = shownBy(d.slides[i]) as string[];
     const exp = { ...row, keys: row.keys.filter((k: string) => !gone.includes(k)), head: row.head.filter((k: string) => !gone.includes(k)), tiles: row.tiles.filter((t) => !gone.includes(t.k as string)) };
     const got0 = tilesAt(d.slides, results as never, i, row.phone)!;
-    // (a tile the owner added on a slide, 27 Nov 2026 ruling W14, stands beside the original tiles; tests/numbers-shown.test.ts pins that the number a slide's words cite is shown)
+    // (a tile the owner added on a slide, 27 Nov 2026 ruling W14, stands beside the recorded tiles; tests/numbers-shown.test.ts pins that the number a slide's words cite is shown)
     // (one the slide's picture prints, a criteria row with its gauge, is shown there and not again in the header: bug hunt W1, 4 Dec 2026)
     const added = (ADDED_TILES[`${d.id}/${row.id}`] ?? []).filter((k: string) => !gone.includes(k));
     for (const k of added) assert.ok(got0.keys.includes(k), `${where}/${row.id}: the added tile ${k} is on the slide`);
@@ -109,10 +109,10 @@ async function check(d: CopiedDeck, results: { fp: Fp }[], where: string, live =
     assert.deepEqual(got.head, exp.head, `${at}: which readings stand in the header`);
     assert.equal(got.toolOnly, row.toolOnly, `${at}: instrument card`);
     assert.equal(got.tiles.length, exp.tiles.length, `${at}: tiles`);
-    // (only the engine's own replay can differ from the original: the original-numbers run above feeds the tile code the numbers themselves)
+    // (only the engine's own replay can differ from the record: the recorded-numbers run above feeds the tile code the numbers themselves)
     const rec = live ? departed(d.id, row.id) : null;
     const want = rec ? tilesAt(d.slides, [...results.slice(0, i), { fp: rec, params: (results[i] as { params?: unknown }).params }] as never, i, row.phone)! : null;
-    if (want) assert.deepEqual(got.tiles.map((t) => [t.k, t.name, t.unit]), exp.tiles.map((t) => [t.k, t.name, t.unit]), `${at}: which tiles, named as in the original`);
+    if (want) assert.deepEqual(got.tiles.map((t) => [t.k, t.name, t.unit]), exp.tiles.map((t) => [t.k, t.name, t.unit]), `${at}: which tiles, named as recorded`);
     got.tiles.forEach((t, n) => {
       // (F-17: beside a stent no HVPG is shown; tests/hvpg-beside-tips.test.ts pins what the tile says instead)
       if (t.k === 'hvpg' && t.word === PSG.instead) return;
@@ -128,14 +128,14 @@ async function check(d: CopiedDeck, results: { fp: Fp }[], where: string, live =
 }
 
 for (const id of HP_IDS) {
-  test(`${id}: every tile of every slide is the original's (name, number, unit, rating word and colour, scale bar, "from" line), on the original engine's numbers`, async () => {
-    // (the deck's own slides: the numbers fixture is the original's, slide for slide; a slide cut into several, decks/overlay.ts, reads the same numbers on each part)
+  test(`${id}: every tile of every slide is the recorded one (name, number, unit, rating word and colour, scale bar, "from" line), on the recorded engine's numbers`, async () => {
+    // (the deck's own slides: the numbers fixture is the recorded one, slide for slide; a slide cut into several, decks/overlay.ts, reads the same numbers on each part)
     const d0 = await loadSource(id, false) as Awaited<ReturnType<typeof loadHpDeck>>;
-    // (the slides a review of the owner's added have no original numbers: own-slides.ts)
+    // (the slides a review of the owner's added have no recorded numbers: own-slides.ts)
     const d = { ...d0, slides: d0.slides.filter((s) => !OWN_3D_SLIDES.includes(`${id}/${s.id}`)) };
     const g = nums.decks[id]!;
     assert.equal(g.length, d.slides.length);
-    // (the original engine's parameters are not in the numbers fixture: a slide on a TIPS reads its PPG against the 12 mmHg line, which the fixture rows say)
+    // (the recorded engine's parameters are not in the numbers fixture: a slide on a TIPS reads its PPG against the 12 mmHg line, which the fixture rows say)
     let last = 0;
     const stateOf = d.slides.map((s, j) => (j === 0 || changes(s) ? (last = j) : last));
     const results = g.map((x) => ({ fp: x.fp, params: undefined as unknown }));
@@ -144,8 +144,8 @@ for (const id of HP_IDS) {
   });
 }
 
-// The HVPG talk end to end: this app's engine replays its slides (the same 'sequence' the presenter runs) and the tiles come out as the original's.
-test('hvpg: the tiles on the numbers of this app\'s own engine replaying the talk equal the original app\'s', async () => {
+// The HVPG talk end to end: this app's engine replays its slides (the same 'sequence' the presenter runs) and the tiles come out as recorded.
+test('hvpg: the tiles on the numbers of this app\'s own engine replaying the talk equal the recorded ones', async () => {
   const d = await loadHpDeck('hvpg');
   const seq = sequencer(1);
   const core = createCore((m: never) => seq.message(m));
@@ -156,7 +156,7 @@ test('hvpg: the tiles on the numbers of this app\'s own engine replaying the tal
   await check(d, results, 'hvpg (engine)', true);
 });
 
-test('the HVPG slides: the original tiles by name (HVPG slides 4, 9 and 11), so a change to the model or a tile table shows here by slide', async () => {
+test('the HVPG slides: the recorded tiles by name (HVPG slides 4, 9 and 11), so a change to the model or a tile table shows here by slide', async () => {
   const d = await loadHpDeck('hvpg');
   // (the numbers joined by slide id; a slide the deck had elsewhere, the gradients talk's two, reads the one before it)
   let prev: Fp = {} as Fp;
@@ -170,10 +170,10 @@ test('the HVPG slides: the original tiles by name (HVPG slides 4, 9 and 11), so 
   const heart = slide('heart');
   // (3 Dec 2026: the Gut to Heart chart prints the three at its stations, so its header says none of them: tests/data-card-no-repeats.test.ts)
   assert.deepEqual(heart.tiles.map((t) => [t.k, t.text, t.rate, t.key]), []);
-  for (const id of ['route', 'free', 'wedge', 'hvpg', 'presin', 'ppg', 'eus-ladder', 'bc', 'plane', 'summary']) assert.equal(slide(id).tiles.length, 0, `${id} has no tiles in the original`);
+  for (const id of ['route', 'free', 'wedge', 'hvpg', 'presin', 'ppg', 'eus-ladder', 'bc', 'plane', 'summary']) assert.equal(slide(id).tiles.length, 0, `${id} has no tiles in the record`);
 });
 
-test('a tile prints, rates and sits on its bar as the original tile does', () => {
+test('a tile prints, rates and sits on its bar', () => {
   const f = { hvpg: 11.1, ppg: 13.1, whvp: 16.3465, plt: 90.1, asc: 4980 };
   assert.equal(tileVal('hvpg', 11.1), '11.1');
   assert.equal(tileVal('plt', 90.1), '90.1'.replace('.1', ''), 'platelets print whole');
@@ -191,14 +191,14 @@ test('a tile prints, rates and sits on its bar as the original tile does', () =>
   assert.equal(tileView('hvpg', f).delta, '', 'a tile with no start says nothing, and keeps its line');
 });
 
-test('the tiles card is drawn on the original markup, and its data card wears the original card\'s state classes', () => {
+test('the tiles card is drawn on the card markup, and its data card wears the card\'s state classes', () => {
   const card = readFileSync(new URL('../src/ui/cards/TilesCard.tsx', import.meta.url), 'utf8');
   for (const c of ['pz-tiles', 'pz-tile', 'pzt-k', 'pzt-vu', 'pzt-v', 'pzt-r', 'pzt-d', 'pzt-bar', 'pzb-track', 'pzb-zs', 'pzb-z', 'pzb-t', 'pzb-l', 'pzb-now', 'pzb-was', 'pzb-link', 'pz-dh', 'pz-hr', 'pz-hi', 'pz-hk']) assert.ok(card.includes(`"${c}`) || card.includes(`'${c}`) || card.includes(`${c}\``) || card.includes(`${c}$`) || card.includes(`${c} `), `TilesCard draws .${c}`);
   const layer = readFileSync(new URL('../src/ui/cards/CardLayer.tsx', import.meta.url), 'utf8');
   assert.match(layer, /'tiles-only'.*'col'.*'has-tool tool-only'/s);
 });
 
-test('the original HVPG quick check has four questions and pages by whole questions, evenly, on a screen too short for them (never a smaller type)', async () => {
+test('the HVPG quick check has four questions and pages by whole questions, evenly, on a screen too short for them (never a smaller type)', async () => {
   const { maxPages, pageOf } = await import('../src/ui/cards/pages.ts');
   const d = await loadHpDeck('hvpg');
   assert.equal(d.checks.length, 4);

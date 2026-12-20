@@ -34,7 +34,7 @@ test('a pinch keeps the point under the fingers\' midpoint under it, as it zooms
   }
 });
 
-test('zoom limits as in the original app: 0.6 to 6, stretching a little past them while a pinch holds, then back', () => {
+test('zoom limits: 0.6 to 6, stretching a little past them while a pinch holds, then back', () => {
   assert.equal(K_MIN, 0.6); assert.equal(K_MAX, 6);
   assert.equal(softK(3), 3);
   assert.ok(softK(12) > K_MAX && softK(12) < 12);
@@ -77,7 +77,7 @@ test('the spring-back puts a view inside the limits and never leaves the figure 
   assert.ok(c.x >= r.x0 - 1e-6 && c.x <= r.x1 + 1e-6 && c.y >= r.y0 - 1e-6 && c.y <= r.y1 + 1e-6);
 });
 
-test('the glide takes 480 ms for a short move and at most 900 ms, on the original app\'s curve', () => {
+test('the glide takes 480 ms for a short move and at most 900 ms, on its curve', () => {
   const a = { k: 1, x: 0, y: 0 };
   assert.equal(camMs(a, { k: 1.05, x: 5, y: 0 }, 800), CAM_MS_MIN);
   assert.equal(camMs(a, { k: 6, x: 900, y: 0 }, 800), CAM_MS_MAX);
@@ -88,7 +88,7 @@ test('the glide takes 480 ms for a short move and at most 900 ms, on the origina
   assert.ok(Math.abs(mid.k - 2) < 1e-9, 'zoom is even in the log');
 });
 
-test('mouse notches and trackpad scrolls are told apart as the original app does', () => {
+test('mouse notches and trackpad scrolls are told apart', () => {
   assert.equal(isPadWheel({ deltaMode: 0, deltaX: 0, deltaY: 4, wheelDeltaY: -12 }), true, 'a pad reports 3× in the legacy delta');
   assert.equal(isPadWheel({ deltaMode: 0, deltaX: 0, deltaY: 100, wheelDeltaY: -120 }), false, 'a notch');
   assert.equal(isPadWheel({ deltaMode: 0, deltaX: 3, deltaY: 100, wheelDeltaY: -120 }), true, 'a sideways delta is a pad');

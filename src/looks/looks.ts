@@ -12,7 +12,7 @@ export interface Look {
   bg: string; /** card surface */ card: string; /** glass pill/tag fill */ glass: string; text: string; text2: string; text3: string; accent: string; accentSoft: string;
   /** hairline edge of a card */ edge: string; /** shadow strength (alpha scale) */ sa: number;
   ok: string; caution: string; danger: string;
-  /** ink on an accent fill (original --on-accent, tokens.css: tests/colour-tokens.test.ts keeps the two equal) and on a danger fill (--on-danger, 3D's own) */ onAccent: string; onDanger: string;
+  /** ink on an accent fill (--on-accent, tokens.css: tests/colour-tokens.test.ts keeps the two equal) and on a danger fill (--on-danger, 3D's own) */ onAccent: string; onDanger: string;
   /** body plate behind the organs: flat, no shading, no ink */
   plate: string;
   /** hull outline colour */
@@ -20,7 +20,7 @@ export interface Look {
   /** shadow colour as "r g b" for rgb(var(--shadow-rgb) / a) */
   shadowRgb: string;
   /** organ tones */
-  liver: string; spleen: string; gut: string; stomach: string; heart: string; /** the left kidney's own plum (original --organ-kidney) */ kidney: string;
+  liver: string; spleen: string; gut: string; stomach: string; heart: string; /** the left kidney's own plum (--organ-kidney) */ kidney: string;
   /** vessel tones */
   portal: string; systemic: string;
   /** shadow-band multiplier on the base colour (spec section 2) */
@@ -32,7 +32,7 @@ export interface Look {
 // The far lobules are painted from their own two tones, a lighter cell over a deeper gap (--og-field-1 and -2),
 // so they stay readable under the blur and the wash. Vessel identities, the pressure and flow ramps, the status colours and the grounds are untouched.
 //
-// The original token table (kit/theme-tokens.js) is generated and never edited, so the lobule's four tissue tokens are laid over it here, once, before any reader builds a look's tokens
+// The token table (kit/theme-tokens.js) is generated and never edited, so the lobule's four tissue tokens are laid over it here, once, before any reader builds a look's tokens
 // (it is part of looks.ts, which lz-colours.ts imports for it:
 // one file fewer in the boot entry, whose file ceiling the separate file hit).
 // The page's CSS variables carry the same values (lookVars), for the readers that take them from the document (the sinusoid's palette).
@@ -63,7 +63,7 @@ const darkOrgans = { liver: '#A88C82', spleen: '#93889A', kidney: '#A07E8E', gut
 const VESSELS: Readonly<Record<'light' | 'soft', { portal: string; systemic: string }>> = { light: { portal: '#B8326F', systemic: '#3F7FCB' }, soft: { portal: '#A8306A', systemic: '#3A74B8' } };
 
 // One palette (4 Dec UI review C-01): the figure's own tones are laid over the look table here, once, so the stylesheet (scripts/gen-theme.mjs prints it), the charts
-// (charts/palette.ts) and the lobule (lz-colours.ts) read the same organ, vessel and pressure-ramp colours as the figure. Before, the table kept the original tones under the same names.
+// (charts/palette.ts) and the lobule (lz-colours.ts) read the same organ, vessel and pressure-ramp colours as the figure. Before, the table kept its tones under the same names.
 {
   const organTokens = (o: Readonly<Record<'liver' | 'spleen' | 'kidney' | 'gut' | 'stomach' | 'heart', string>>) => ({
     'organ-liver': o.liver, 'organ-spleen': o.spleen, 'organ-kidney': o.kidney, 'organ-gut': o.gut, 'organ-stomach': o.stomach, 'organ-heart': o.heart,
@@ -121,7 +121,7 @@ export function lookVars(id: LookId): Record<string, string> {
 
 /** The tokens the base stylesheet (src/ui/styles/tokens.css) defines for each look, keyed on `data-theme` and `data-palette`. Not inline: that would beat the stylesheet and keep a 3D colour. */
 const TOKENS_FROM_BASE = new Set(['--bg', '--surface', '--glass', '--text', '--text-2', '--text-3', '--accent', '--accent-soft', '--ok', '--caution', '--danger']);
-/** the original's attributes for a look (looks.js): Light, Soft and Dark are themes; Navy and Black are palettes of the dark theme. */
+/** the attributes for a look (looks.js): Light, Soft and Dark are themes; Navy and Black are palettes of the dark theme. */
 export function themeAttrs(id: LookId): { theme: 'light' | 'soft' | 'dark'; palette: 'navy' | 'black' | null } {
   if (id === 'navy' || id === 'black') return { theme: 'dark', palette: id };
   return { theme: id, palette: null };

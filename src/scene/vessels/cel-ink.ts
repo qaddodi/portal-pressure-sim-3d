@@ -1,4 +1,4 @@
-// The original figure's vessel line and shading, in one place (tube-cel-glsl.js CEL and styles/tokens.css --casing-rgb / --casing-a), with the JS twin of the arithmetic the vertex and fragment
+// The figure's vessel line and shading, in one place (tube-cel-glsl.js CEL and styles/tokens.css --casing-rgb / --casing-a), with the JS twin of the arithmetic the vertex and fragment
 // shaders run (shaders.ts), so a test can hold the shader's numbers: the outline is `LINE_R` of the radius held between LINE_MIN and LINE_MAX CSS px (scaled by the pixel ratio), in the look's casing
 // colour at the look's casing alpha; the fill is exactly two tones (shade, base) lit by the one WORLD light (CEL_STYLE.LIGHT, n.L), so two pieces of one vein shade the
 // same at a join and a camera that orbits changes no shade; there is no highlight and no rim.
@@ -20,7 +20,7 @@ export const CASING_BASE: Readonly<Record<LookId, { rgb: readonly [number, numbe
   navy: { rgb: [6, 10, 20], a: 0.34, circ: { rgb: [6, 10, 20], a: 0.34 } },
   black: { rgb: [0, 0, 0], a: 0.38, circ: { rgb: [0, 0, 0], a: 0.38 } },
 };
-/** The casing the shaders wear: the original, with the alpha held at the figure's least (cel-style INK_ALPHA_MIN), so the line reads as ink on every look. */
+/** The casing the shaders wear: the table's, with the alpha held at the figure's least (cel-style INK_ALPHA_MIN), so the line reads as ink on every look. */
 const floorA = (a: number) => Math.max(a, CEL_STYLE.INK_ALPHA_MIN);
 /** The outline of a vessel on the Circuit's dark looks: a soft near-black grey (pure black is lost on a near-black map; a pale rim was too thick: Mohammad, 20 Nov), read by an inner fade. */
 export const CIRC_RIM_DARK: readonly [number, number, number] = [40, 42, 48];

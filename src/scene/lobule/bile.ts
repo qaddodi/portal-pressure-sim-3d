@@ -1,10 +1,10 @@
-// The Lobule's bile, laid out as the original lays it (lobule-bile.js addBile at the pinned commit; Mohammad, 20 Nov 2026: "check the 2D version to see how the bile
+// The Lobule's bile, laid out (lobule-bile.js addBile at the pinned commit; Mohammad, 20 Nov 2026: "check the 2D version to see how the bile
 // ducts are laid ... and try to mimick"). Bile runs against the blood, central vein to portal tract: one channel per hepatocyte plate starts against its sinusoid, in the
 // space of Disse, about a quarter of the way out from the central vein, tapering in from nothing, and runs beside the sinusoid (never into or under it), thickening outward.
 // At the limiting plate it crosses under the inlet venule and the lymphatic as a short canal of Hering and meets, square, the duct that runs along the lobule's edge just
 // outside the lymphatic. Each half of an edge has one such duct, from the middle of the edge to its corner's bile ductule. The duct on the ductule's own side curves in from
 // below; the one on the far side curves down between the portal venule and the lymphatic's disc into the top of the ductule.
-// Pure numbers, in lobule radii (R = 1, the original y-down plane), like geometry.ts. The original pixel floors (a 2 px gap, a 0.9 px radius) are dropped: here R is 1.
+// Pure numbers, in lobule radii (R = 1, the y-down plane), like geometry.ts. The pixel floors (a 2 px gap, a 0.9 px radius) are dropped: here R is 1.
 import { type Course, type LobuleNet, type P2, N, at, curve } from './geometry.ts';
 
 export interface BileCourse {

@@ -1,4 +1,4 @@
-// The lobule's vessels wear the colour lens along their length, as the original lobule colours its lumen (lobule-zoom-field.js inkOf / tubeRGB), instead of one flat tone.
+// The lobule's vessels wear the colour lens along their length, as the lobule colours its lumen (lobule-zoom-field.js inkOf / tubeRGB), instead of one flat tone.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { samplerFor } from '../src/scene/lenses/model.ts';
@@ -23,7 +23,7 @@ test('under the pressure lens a vessel wears the ramp\'s colour at its pressure:
   assert.ok(!near(inkAt(c, 'sin', 1, [0, 0, 0]), inkAt(c, 'sin', 0, [0, 0, 0]), 0.05), 'the two ends differ: the vessel runs from one colour to the other');
 });
 
-test('the lenses the original lobule has each colour it: change from the reference, oxygen, drop, flow, direction, velocity, neutral; the origin lenses grey it', () => {
+test('the lenses the lobule has each colour it: change from the reference, oxygen, drop, flow, direction, velocity, neutral; the origin lenses grey it', () => {
   const out: [number, number, number] = [0, 0, 0], base = inkAt(ctx(), 'sin', 1, [0, 0, 0]);
   const ref = new Float32Array(200).fill(5);
   for (const lens of ['delta', 'since', 'heat', 'oxygen', 'drop', 'flow', 'direction', 'velocity', 'neutral', 'origin', 'firstpass', 'system'] as const) {

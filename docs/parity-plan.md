@@ -1,15 +1,14 @@
-> **Retired (27 Nov 2026).** The `?parity` scoreboard, its score and its matches list are gone with the original app. `src/parity/b*.ts` keep exporting `claims` (derived from the tables the UI renders from) and the tests that import them hold each named control, word and card to the screen; `parity/inventory.json` still feeds `strings.generated.ts`.
+> **Closed (27 Nov 2026).** The `?parity` scoreboard, its score and its matches list are gone. `src/parity/b*.ts` keep exporting `claims` (derived from the tables the UI renders from) and the tests that import them hold each named control, word and card to the screen; `parity/inventory.json` still feeds `strings.generated.ts`.
 
-# Parity plan: the whole original app, 1:1, in 3D
+# Parity plan: every feature, in 3D
 
-19 Nov 2026, 3 PM ET, version 1. Plan only. It is read against the original's preview branch (`claude/settings-topbar-icon-flvft1`, tip b3058ef3, with
-the engine now vendored from hales-engine). It builds on `slice-plan.md`, `look-and-feel.md` and the three slice threads already running
+19 Nov 2026, 3 PM ET, version 1. Plan only. The engine is vendored from hales-engine. It builds on `slice-plan.md`, `look-and-feel.md` and the three slice threads already running
 (shell and engine, scene, cards and presenter).
 
-**Goal.** Everything a person can see, read, tap or change in the original app exists in the 3D app with the same words, the same numbers and
-the same behaviour. Only the drawing changes. Where 1:1 is impossible or would be worse in 3D, section 6 lists it for your call.
+**Goal.** Everything a person can see, read, tap or change exists in the 3D app with one set of words, numbers and
+behaviour. Where a feature cannot carry over or would be worse in 3D, section 6 lists it for your call.
 
-## 1. What the original app has (inventory)
+## 1. What the app has (inventory)
 
 Sizes: about 156,000 lines of UI JavaScript in 600 files, 10,000 lines of CSS, 42 decks with 512 slides (5,700 lines of deck data).
 
@@ -37,17 +36,16 @@ Sizes: about 156,000 lines of UI JavaScript in 600 files, 10,000 lines of CSS, 4
 
 Three checks, all fast, none headless, none on Actions.
 
-1. **The inventory test.** A script in the original repo writes `parity/inventory.json`: every deck and slide id, every tool kind, data kind,
+1. **The inventory test.** A script writes `parity/inventory.json`: every deck and slide id, every tool kind, data kind,
    lens and camera name used, every preset, every Settings row, every shortcut, every control label (`aria-label`), every card specimen in the
-   the original gallery catalog, every Treat and Tests item, and every device and callout on the figure (section 3.1). The 3D repo has a test that reads it and lists what the 3D app does not have yet, with a
+   gallery catalog, every Treat and Tests item, and every device and callout on the figure (section 3.1). A test reads it and lists what the app does not have yet, with a
    score ("x of y"). Each batch owns its rows and is done when its rows are all there. The score goes in every push report.
-2. **Words.** Every user-facing string in the 3D app comes from the original source (deck files copied by script; UI strings in one table generated
-   from the original's). A test fails on any string that differs. Clinical wording rules (Baveno VIII, AASLD) and the original clinical-wording lint
-   run on the 3D strings too.
-3. **Numbers.** Both apps run the same hales-engine copy, so numbers match when the inputs match. The test replays each slide's preset and
-   actions in the engine (as `npm run model -- --deck <id> --slide <n> --json` does in the original repo) and compares every number the 3D slide
-   shows with the original output. Free play: the same check for every preset and each Treat action.
-4. **Behaviour** (on your devices). Each batch ends with a short device checklist (the same taps on the original and 3D apps give the same result),
+2. **Words.** Every user-facing string in the 3D app comes from one source (deck files copied by script; UI strings in one generated table). A test fails on any string that differs. Clinical wording rules (Baveno VIII, AASLD) and the clinical-wording lint
+   run on the strings too.
+3. **Numbers.** The app runs the pinned hales-engine copy, so numbers match when the inputs match. The test replays each slide's preset and
+   actions in the engine (as `npm run model -- --deck <id> --slide <n> --json` does) and compares every number the slide
+   shows with the engine's output. Free play: the same check for every preset and each Treat action.
+4. **Behaviour** (on your devices). Each batch ends with a short device checklist (the same taps give the same result),
    which you or a play-test thread on your Mac runs.
 
 ## 3. Batches
@@ -63,7 +61,7 @@ integration branch (owned by the shell thread). Every batch follows the look spe
 | **B1 Shell parity** | `src/ui/shell/` (top bar, play bar, zoom group, bottom bar on phones, sheets that rise and halve), `src/ui/settings/`, `src/ui/search/`, `src/ui/keys/`, `src/pwa/`, deep links | S1, S3 | top bar, play bar, all Settings rows, search, every shortcut, deep links, offline |
 | **B2 Patients and model controls** | `src/ui/patients/`, `src/ui/timeline/`, `src/ui/history/`, `src/ui/compare/`, `src/ui/why/` | S1, B1 | 20 presets in groups, two clocks and jumps, History and go back, Compare, Why? |
 | **B3 Vessels, blood and lenses** | `src/scene/vessels/`, `src/scene/blood/`, `src/scene/lenses/` | S2 | every drawn vessel by ID (arteries included), moving blood, chevrons (flow marks A), 12 colour lenses, the Blood menu's figure options, the colour legend |
-| **B4 Organs, disease and collaterals** | `src/scene/organs/`, `src/scene/disease/` (clots, cavernoma, varices, ascites, spleen, cirrhotic liver, bleeding, dye) | S2, B3 | every disease state of the 20 presets as the original figure shows it |
+| **B4 Organs, disease and collaterals** | `src/scene/organs/`, `src/scene/disease/` (clots, cavernoma, varices, ascites, spleen, cirrhotic liver, bleeding, dye) | S2, B3 | every disease state of the 20 presets |
 | **B5 Procedures, catheters and balloons** | `src/scene/procedures/` (TIPS and DIPS with the stent geometry rules, surgical shunts, meso-Rex), `src/scene/devices/catheters/` and `src/scene/devices/balloons/` (every catheter, wire, needle and balloon in section 3.1), the stent tile editor in `src/ui/treat/stent/` | B3, B4 | every procedure, catheter and balloon on the figure (section 3.1) |
 | **B6 Labels, callouts and figure key** | `src/scene/labels/` (one solver: labels never under cards, fade between spots), `src/scene/callouts/` (every callout kind in section 3.1), figure key, a11y vessel walk (Tab, arrows along the flow) | S2, S3 | every label, callout and the key; keyboard walk |
 | **B7 Circuit view and morph** | `src/scene/circuit/` | B3 | Circuit, upright turn, Anatomy to Circuit morph (in 3D the tubes fly from the body onto the flat map) |
@@ -78,31 +76,30 @@ integration branch (owned by the shell thread). Every batch follows the look spe
 
 ### 3.1 Devices and callouts on the figure
 
-Everything the original app draws on the figure for a test or procedure, each with its batch, its inventory row and whether the artist models it.
-Each one must appear, move and read exactly as in the original (same placement rules, same states, same pressure pills), and each is scored in the
+Everything the figure draws for a test or procedure, each with its batch, its inventory row and whether the artist models it.
+Each one appears, moves and reads by one set of rules (placement, states, pressure pills), and each is scored in the
 inventory as `device:<id>` or `callout:<id>`.
 
-| Item | In the original app | Batch | Inventory row | 3D model |
-|---|---|---|---|---|
-| Doppler ultrasound probe on the skin, with its beam and sample gate | `dop-probe.js`, `stage-doppler.js` | B11 | `device:us-probe` | Artist: curvilinear probe head |
-| FibroScan probe on the right flank, with its measured region | `fibroscan.js`, `fibroscan-gl.js` | B11 | `device:fibroscan-probe` | Artist: FibroScan probe |
-| Endoscope on the figure (through the mouth to the oesophagus, stomach and fundus), and the view from its tip | `stage-scope.js`, `scope*.js`, `endo-*.js` | B11 | `device:endoscope`, `view:scope` | Shaft is a curve we build; artist: scope tip with lens and light |
-| Endoscopic band ligation: cap, bands on varices, banded varix settling | `band-ring.js`, `band-ease.js`, `band-settle.js`, `rx-bands.js` | B11 (scope) and B5 (bands on the figure) | `device:band-ligator`, `device:band` | Artist: ligator cap and band ring |
-| EUS scope with the needle into the portal vein and hepatic vein (EUS-PPG) | `eus-scope.js`, `eus-ppg.js` | B11 | `device:eus-scope`, `device:eus-needle` | Artist: echoendoscope tip; needle is a curve |
-| HVPG balloon catheter through the jugular, right atrium and IVC into a hepatic vein: route, free, wedge, result, blocked (Budd–Chiari) | `stage-cath.js`, `cath-*.js`, `hvpg-balloon.js` | B5 | `device:hvpg-catheter` (5 states) | Shaft is a curve; artist: catheter tip and balloon (deflated and inflated shapes) |
-| IR TIPS kit: sheath, needle pass from hepatic vein to portal vein, wire, balloon dilation, stent | `ir-tips.js`, `tips-figure.js`, `stent-*.js` | B5 | `device:tips-sheath`, `device:tips-needle`, `device:wire`, `device:tips-balloon`, `device:stent` | Shafts and wire are curves; stent mesh is built by us from the stent geometry rules; artist: needle tip and balloon |
-| Balloon tamponade: oesophageal and gastric balloons | `balloon-eso.js`, `balloon-gas.js`, `stage-balloon.js` | B5 | `device:balloon-eso`, `device:balloon-gas` | Artist: tube and both balloons, inflate as a shape key |
-| BRTO balloon in the gastrorenal shunt | treat item `brto` | B5 | `device:brto-balloon` | Artist: balloon catheter tip |
-| Dye injection and its spread | `dye-*.js` | B4 | `device:dye` | No model (a flow effect) |
-| Pressure pills on catheters and needles | `cath-pill.js`, `cath-leads.js` | B6 | `callout:cath-pill` | No model (tags) |
-| Slide callouts (a label with a leader to a place on the figure) | `callout*.js`, `ext-callouts.js` | B6 | `callout:slide` | No model |
-| Monitor trace callouts (WHVP − FHVP on the figure and the monitor) | `trace-callouts.js` | B6 with B11 | `callout:trace` | No model |
-| Shunt callout (small, no backing) | `ext-callouts.js` | B6 | `callout:shunt` | No model |
-| Waist bracket and mm per section on the stent | `stent-waist.js`, `ext-stent.js` | B6 with B5 | `callout:stent` | No model |
+| Item | Batch | Inventory row | 3D model |
+|---|---|---|---|
+| Doppler ultrasound probe on the skin, with its beam and sample gate | B11 | `device:us-probe` | Artist: curvilinear probe head |
+| FibroScan probe on the right flank, with its measured region | B11 | `device:fibroscan-probe` | Artist: FibroScan probe |
+| Endoscope on the figure (through the mouth to the oesophagus, stomach and fundus), and the view from its tip | B11 | `device:endoscope`, `view:scope` | Shaft is a curve we build; artist: scope tip with lens and light |
+| Endoscopic band ligation: cap, bands on varices, banded varix settling | B11 (scope) and B5 (bands on the figure) | `device:band-ligator`, `device:band` | Artist: ligator cap and band ring |
+| EUS scope with the needle into the portal vein and hepatic vein (EUS-PPG) | B11 | `device:eus-scope`, `device:eus-needle` | Artist: echoendoscope tip; needle is a curve |
+| HVPG balloon catheter through the jugular, right atrium and IVC into a hepatic vein: route, free, wedge, result, blocked (Budd–Chiari) | B5 | `device:hvpg-catheter` (5 states) | Shaft is a curve; artist: catheter tip and balloon (deflated and inflated shapes) |
+| IR TIPS kit: sheath, needle pass from hepatic vein to portal vein, wire, balloon dilation, stent | B5 | `device:tips-sheath`, `device:tips-needle`, `device:wire`, `device:tips-balloon`, `device:stent` | Shafts and wire are curves; stent mesh is built by us from the stent geometry rules; artist: needle tip and balloon |
+| Balloon tamponade: oesophageal and gastric balloons | B5 | `device:balloon-eso`, `device:balloon-gas` | Artist: tube and both balloons, inflate as a shape key |
+| BRTO balloon in the gastrorenal shunt | B5 | `device:brto-balloon` | Artist: balloon catheter tip |
+| Dye injection and its spread | B4 | `device:dye` | No model (a flow effect) |
+| Pressure pills on catheters and needles | B6 | `callout:cath-pill` | No model (tags) |
+| Slide callouts (a label with a leader to a place on the figure) | B6 | `callout:slide` | No model |
+| Monitor trace callouts (WHVP − FHVP on the figure and the monitor) | B6 with B11 | `callout:trace` | No model |
+| Shunt callout (small, no backing) | B6 | `callout:shunt` | No model |
+| Waist bracket and mm per section on the stent | B6 with B5 | `callout:stent` | No model |
 
 Rules for all of them in 3D: shafts, wires and needles are curves built at runtime so they follow the vessels exactly; device heads are small
-low-poly models in the same cel shading and ink; devices are drawn in front of the anatomy they sit in (the same "vessels in front of bowel" rule
-as the original); every callout is a DOM tag placed by the one clock, fading between spots, never under a card.
+low-poly models in the same cel shading and ink; devices are drawn in front of the anatomy they sit in (the "vessels in front of bowel" rule); every callout is a DOM tag placed by the one clock, fading between spots, never under a card.
 
 ## 4. Order
 
@@ -123,16 +120,15 @@ when its inventory rows are all present, words and numbers tests pass, and you h
 ## 5. Rules every batch follows
 
 - Read `docs/look-and-feel.md`, `docs/slice-plan.md` and this plan first.
-- Words come from the original source, never retyped. Numbers come from the engine, never typed.
+- Words come from their one source, never retyped. Numbers come from the engine, never typed.
 - One frame loop; DOM moves only by transform and opacity; render on demand.
 - No headless runs, no Actions minutes, fast unit tests only, push report on every push (hash, what changed, how to test, what could still be
   wrong, inventory score).
 - Fix at the root, check the whole app for the same bug, add a test.
-- The original app keeps working throughout; 3D work never edits the original repo except the inventory script.
 
 ## 6. Where 1:1 does not translate (your calls)
 
-| Original feature | In 3D | Recommendation |
+| Feature | In 3D | Recommendation |
 |---|---|---|
 | Settings › Blur effect (GPU frosted glass) | Cards are Soft lift web cards, no blur | Keep the row and make it switch glass on for Mac and iPad later; off by default on iPhone |
 | Settings › Figure detail (megapixels) | Becomes the pixel-ratio cap | Keep the row, same names, mapped to 1x, 1.5x, 2x |
@@ -145,5 +141,5 @@ when its inventory rows are all present, words and numbers tests pass, and you h
 ## 7. Before launching
 
 1. Merge PR #1 on the 3D repo (docs) or let the shell thread take it into its integration branch.
-2. Add the inventory script to the original repo (part of B1's first push, read-only on the original app).
+2. Add the inventory script (part of B1's first push).
 3. Launch wave 1 only after the slice passes your device test, so the batches build on a look you have approved.

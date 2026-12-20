@@ -1,4 +1,4 @@
-// Slide procedures that play a Treat order on the figure (22 Nov 2026, the review round's R4): EVL, balloon tamponade, DIPS, DSRS and paracentesis. The original procedure table (kit/proc-anim.js) has
+// Slide procedures that play a Treat order on the figure (22 Nov 2026, the review round's R4): EVL, balloon tamponade, DIPS, DSRS and paracentesis. The procedure table (kit/proc-anim.js) has
 // catheters, the scope's measurements and the graft; these five have no catheter on a route, so each is a graft-style timeline (a clock, numbered steps, a callout on the part it works on) whose
 // model change is the Treat order's own, and the figure draws what the model says with the devices Treat already uses: the bands (devices/bands.ts), the tamponade tube
 // (devices/balloons), the DIPS stent and the surgical shunt's vessel, the ascites and the abdomen card's IAP dial.

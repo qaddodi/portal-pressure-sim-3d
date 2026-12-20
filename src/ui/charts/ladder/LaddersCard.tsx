@@ -82,7 +82,7 @@ function CellHead({ r, hold = false }: { r: LadderRow; hold?: boolean }) {
         row.dataset.size = f.size.toFixed(2);
         const sizes = grid ? Array.from(grid.querySelectorAll<HTMLElement>('.pz-cell-k')).map((h) => parseFloat(h.dataset.size ?? '')).filter((n) => n > 0) : [f.size];
         const one = causeSizeOf(f.size, sizes);
-        // (Applied to the DOM here, as original does, never through React state: this pass strips the size and the class first, and a state that came out the same would leave them stripped.)
+        // (Applied to the DOM here, never through React state: this pass strips the size and the class first, and a state that came out the same would leave them stripped.)
         if (one !== m.fs) tt.style.fontSize = `${one.toFixed(2)}px`;
         row.classList.toggle('under', f.under);
         // (A neighbour that has already measured is told when the grid's rule changes under it: it measures again, once.)
@@ -112,7 +112,7 @@ function CellHead({ r, hold = false }: { r: LadderRow; hold?: boolean }) {
   );
 }
 
-/** A wide screen's cell: the profile chart for the row, in the ladder's cell variant (original tool-profile.js in 'cell'). */
+/** A wide screen's cell: the profile chart for the row, in the ladder's cell variant. */
 // (on paper the cell's head, its HTML, is left behind with the card: the chart carries the case's name, which the notes print over it)
 const inCell = (r: LadderRow, healthy: Fp | null, lad = 1, h?: number): ReactNode => <ProfileCard fp={r.f} healthy={healthy} cell={{ lad, ...(h ? { h } : {}) }} name={r.name} />;
 
@@ -154,7 +154,7 @@ function LadderChart({ r, healthy, chart }: { r: LadderRow; healthy: Fp | null; 
   return <div ref={cc} className="pz-cc">{chart(r, healthy, lad, box || undefined)}</div>;
 }
 
-/** The six levels side by side (original visual: 'ladders'): each case in a cell of its own, the site and cause in its first row, its Gut to heart chart under it. A phone draws each case on one
+/** The six levels side by side (visual: 'ladders'): each case in a cell of its own, the site and cause in its first row, its Gut to heart chart under it. A phone draws each case on one
  *  line (the strip) with the stations named once over the six; a wide screen's cell holds `chart`, the profile chart for the row (the `profile` chart; absent, the cell shows the strip).
  *  slide: the slide with its `of` rows; deck: the deck it is in (a row names a slide of it); data: the rows when the caller has them (a specimen, a test); run: how to ask the model. */
 type LaddersProps = {

@@ -3,7 +3,7 @@
 // the pane it leaves stays up and no pane ever shows empty (copied holdUntilLoaded). Asked for as a finger or the pointer reaches a tab, when the card opens, and when the app is idle.
 import type { PaneId } from '../panes.ts';
 import { retryImport } from '../../../boot/lazy-retry.ts';
-// @ts-ignore plain JS copied from the original app
+// @ts-ignore plain JS copy
 import { holdUntilLoaded as holdUntilLoadedJs } from '../kit/hold-until-loaded.js';
 
 export const LOADERS = {
@@ -34,5 +34,5 @@ export function need(id: PaneId): Promise<void> | null {
 /** Every instrument's code, in the background (the card opened, or the app is idle). */
 export function needAll(): void { for (const id of Object.keys(LOADERS) as Lazy[]) void need(id); }
 
-/** afterLoad(id, go): calls go() once the instrument for `id` is in, and says whether it is waiting; the latest ask wins (original lazy-pane.js holdUntilLoaded, copied). */
+/** afterLoad(id, go): calls go() once the instrument for `id` is in, and says whether it is waiting; the latest ask wins. */
 export const afterLoad = holdUntilLoadedJs((id: PaneId) => ({ need: () => need(id) })) as (id: PaneId, go: () => void) => boolean;

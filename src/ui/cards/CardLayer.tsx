@@ -154,10 +154,10 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const partsBase = view ? keyOfWords(view) : '';
   const pagesKey = `${partsBase}@${vp.w}x${vp.h}`;
   const pair = !!view?.data;
-  // the original steps for a stacked pair too tall for the screen (pair-ladder.ts): the title, then the data card's blocks; one index per slide and size, taken before the words page
+  // the steps for a stacked pair too tall for the screen (pair-ladder.ts): the title, then the data card's blocks; one index per slide and size, taken before the words page
   const [ladMap, setLadMap] = useState<Record<string, number>>({});
   const [ladBase, setLadBase] = useState<Record<string, PairBase>>({});
-  // the last step, when even the smallest blocks leave the data card too tall: its own fit (original presenter-zoom.js fitEach: its zoom, --pz-fit, never under 12 px on the screen)
+  // the last step, when even the smallest blocks leave the data card too tall: its own fit (presenter-zoom.js fitEach: its zoom, --pz-fit, never under 12 px on the screen)
   const [fitMap, setFitMap] = useState<Record<string, number>>({});
   // (an iPhone on its side has one width, its side column, and the same steps a Mac pair has: the title, the data card's blocks, its fit, then the words page; the old wallet's wider columns are gone)
   const step = 0, trim = false;
@@ -256,7 +256,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const wordsHit = view ? hit(wordsKey) : undefined;
   const dataHit = view?.data ? hit(dataKey) : undefined;
   // the pair is too tall for the screen as measured at this step of the ladder (both cards judged at it): by its height, or by what its instrument WANTS when the room squeezed it (plan.short: the title steps
-  // first, the original order, before a chart is held short)
+  // first, the order, before a chart is held short)
   const pairOver = ladOn && (plan.overflow.length > 0 || plan.short) && wordsHit?.sig === sig && dataHit?.sig === sig;
   const ladBusy = pairOver && (!ladBase[pagesKey] || lad < cands.length - 1);
   // (a card that keeps its size is fitted only when the figure's give has been spent and it still stands past its box: zoomed, never cut off; the split table keeps that rare)
@@ -279,7 +279,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
       return;
     }
     if (fitBusy) {
-      // the data card's zoom, from its measured height against its cap, never so far that its smallest words go under 12 px (original: the card's floor)
+      // the data card's zoom, from its measured height against its cap, never so far that its smallest words go under 12 px
       const card = liveCard('data')?.querySelector<HTMLElement>('.dk-in') ?? null;
       let minPx = Infinity;
       if (card) { const w = document.createTreeWalker(card, NodeFilter.SHOW_TEXT); let n = 0; for (let t = w.nextNode(); t && n < 400; t = w.nextNode(), n++) { if (t.textContent?.trim() && t.parentElement) minPx = Math.min(minPx, parseFloat(getComputedStyle(t.parentElement).fontSize) || Infinity); } }
@@ -406,12 +406,12 @@ export function CardLayer({ deck }: { deck: Deck }) {
     }, AHEAD_MS);
     return () => clock.cancel(t);
   }, [standing, pagesKey, deck, stops, pos, dataAt, sidewaysNow, pressedLens, rekeys, badPre]);
-  // the first cards of a talk fade in where they stand; every later one slides in from the side the talk comes from (the original first card has no way to come from)
+  // the first cards of a talk fade in where they stand; every later one slides in from the side the talk comes from (the first card has no way to come from)
   const seen = useRef(false);
   const fresh = !seen.current;
   useLayoutEffect(() => { if (wordsStack.entries.length || dataStack.entries.length) seen.current = true; });
 
-  // the original card zoom (card-zoom.js): a tap on the empty part of a card on a wide screen zooms it to the middle, the other card riding along; a tap on the veil,
+  // the card zoom (card-zoom.js): a tap on the empty part of a card on a wide screen zooms it to the middle, the other card riding along; a tap on the veil,
   // Esc, a slide change or a new size puts it back. Only a card that stands whole (nothing leaving or waiting to come in).
   // (Plan 43: by device, not by screen height. 'wide' and 'short' are one card layout; the gate named 'wide' and so turned the zoom off on every iPad under 860 px tall)
   const zoomsHere = zoomsOn(plan.layout, plan.sideways) && !alone && !!(dataShown || wordsShown);
@@ -450,7 +450,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     if (cell && card.contains(cell) && emptyTap(e.target, cell)) { zoomCell(cell, card); return; }
     if (zoomsHere && emptyTap(e.target, card)) zoomOpen(card);
   };
-  // the original corner button on an instrument's card (.pz-zbtn, presenter-start.js: `onclick: () => zoomToggle()`): the same zoom as a tap on the card's empty part, and the same way back
+  // the corner button on an instrument's card (.pz-zbtn, presenter-start.js: `onclick: () => zoomToggle()`): the same zoom as a tap on the card's empty part, and the same way back
   const zoomButton = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();   // (the card's own tap would read it as a second one)
     if (justDragged() || !zoomsHere) return;
@@ -458,7 +458,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     const card = e.currentTarget.closest<HTMLElement>('.dk-card');
     if (card) zoomOpen(card);
   };
-  // the corner button is offered where the card has room to grow (original presenter-ladders.js `zoomOn`: wide, and `zoom.plan()` is not null), which is when it would grow by at least ZOOM_MIN
+  // the corner button is offered where the card has room to grow (presenter-ladders.js `zoomOn`: wide, and `zoom.plan()` is not null), which is when it would grow by at least ZOOM_MIN
   const dataBox = dataShown?.rect;
   const zoomableData = zoomsHere && !!dataBox && !!zoomPlan({ left: dataBox.x, top: dataBox.y, width: dataBox.w, height: dataBox.h }, zoomArea(), zoomMargin(zoomArea(), plan.layout));
   // a slide change, a new size (the window's or a card's: the plan was made for the card's size at the tap) or a leaving layout glides the zoom back (nothing in the app snaps: Mohammad, 20 Nov), as the slide's own cards go out and come in on the rail
@@ -604,14 +604,14 @@ export function CardLayer({ deck }: { deck: Deck }) {
     return stood;
   });
 
-  // the original veil: behind the outline and the quick check the page is washed to its own colour (92%), so the card stands on a clear field
+  // the veil: behind the outline and the quick check the page is washed to its own colour (92%), so the card stands on a clear field
   const veil = view.words === 'title' || view.words === 'check' || view.words === 'visual';
   return (
     <>
       {/* (no wash behind a case card: the figure stays whole, the card's own glass and blur set it off; owner, 24 Nov 2026) */}
       {/* (a phone on its side keeps the figure in view beside its one column: no veil) */}
       <div className={`pz-veil${plan.sideways ? '' : view.words === 'check' ? ' on soft' : veil ? ' on' : ''}`} aria-hidden="true" />
-      {/* the original zoom veil: the page dims a little and a tap on it puts the card back */}
+      {/* the zoom veil: the page dims a little and a tap on it puts the card back */}
       <div ref={zveilRef} className="pz-zveil" aria-hidden="true" onClick={() => { void cardZoom.close({ reduce: reduceMotion() }); }} />
       {frames(wordsStack, 'words')}
       {frames(dataStack, 'data')}

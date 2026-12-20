@@ -1,4 +1,4 @@
-// The shapes the copied decks have (src/decks/hp/data/*.copied.ts). A slide's fields are the deck's own, documented at the top of the original
+// The shapes the copied decks have (src/decks/hp/data/*.copied.ts). A slide's fields are the deck's own, documented at the top of
 // src/ui/decks.js; they are kept as written, so the type only names the ones the 3D layer reads and leaves the rest open.
 
 export type Json = string | number | boolean | null | Json[] | { [k: string]: Json };

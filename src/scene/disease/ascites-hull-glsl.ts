@@ -58,7 +58,7 @@ void main() {
   float dEdge = lid ? min(zF - z, z - zB) * 300.0 : 0.0;
   vec3 p0 = vec3(position.xy, ${f(HULL_MID)});
   p0.y += poolLift(wx, aW, aD, pxu) / 300.0;
-  // the meniscus curl: the lid's edges and the sheets' top rows climb by the wall climb, only off rest (uOff), so the original surface line does not move head-on
+  // the meniscus curl: the lid's edges and the sheets' top rows climb by the wall climb, only off rest (uOff), so the surface line does not move head-on
   p0.y += uOff * uLiving * ${f(CLIMB_PX)} / pxu * exp(-dEdge * pxu / ${f(CLIMB_FALL_PX)}) * (1.0 - smoothstep(0.0, ${f(RIPPLE_DEPTH)}, aD)) / 300.0;
   // the rest-ray slide: along the ray from the rest eye through the flat point to the hull's depth
   float s = (uRestEye.z - z) / (uRestEye.z - ${f(HULL_MID)});

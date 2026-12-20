@@ -1,5 +1,5 @@
 // The Circuit's map cuts each vein at the engine's junction table and lands every collateral, shunt and tributary there (Brief C of docs/real-junctions, 27 Nov 2026).
-// The root cause it pins: where a vessel meets another was written twice, once in the engine's JUNCTION_ROWS and once, piece by piece, in the copied original courses, so a new row had no map course.
+// The root cause it pins: where a vessel meets another was written twice, once in the engine's JUNCTION_ROWS and once, piece by piece, in the copied courses, so a new row had no map course.
 // The general rule: the map is a pure function of the table (junction-cuts.ts cutMap), so (1) every host's whole map course is what the copy draws, only cut; (2) every row has its junction
 // on the host, every piece of every host has a course, in the table's order; (3) every joiner's end lies at its junction (within a host's width on the morph's own samples); (4) a junction the old
 // drawing placed keeps its place (nothing moves when the pin does); (5) a row added to the table, on a whole vein or on a divided one, still builds and its pieces have a course.
@@ -58,7 +58,7 @@ test('every host\'s whole map course is the copy\'s, only cut: the pieces chain 
   }
 });
 
-test('every row of the table has its junction on its host, in the table\'s order, and the original drawing\'s own place stands where there is one', () => {
+test('every row of the table has its junction on its host, in the table\'s order, and the drawing\'s own place stands where there is one', () => {
   for (const r of rows) {
     const j = MAP_JUNCTIONS.get(r.node);
     assert.ok(j, `${r.node}: a junction on the map`);
@@ -66,8 +66,8 @@ test('every row of the table has its junction on its host, in the table\'s order
     assert.ok(offLine(j!.at, whole) < 0.01, `${r.node}: its map point is on ${r.host}`);
     assert.ok(j!.share > 0 && j!.share < 1, `${r.node}: part-way along ${r.host}`);
     const own = JUNCTION_CIRCUIT[r.node];
-    if (own) assert.ok(j!.own && dist(j!.at, own) < 0.01, `${r.node}: the original's own place kept (${own})`);
-    else assert.ok(!j!.own && Math.abs(j!.share - r.at) < 1e-6, `${r.node}: no original place, so the table's share ${r.at}`);
+    if (own) assert.ok(j!.own && dist(j!.at, own) < 0.01, `${r.node}: the drawing's own place kept (${own})`);
+    else assert.ok(!j!.own && Math.abs(j!.share - r.at) < 1e-6, `${r.node}: no own place, so the table's share ${r.at}`);
   }
   for (const [host, ids] of Object.entries(pieces)) {
     const shares = rows.filter((r) => r.host === host).sort((a, b) => a.at - b.at).map((r) => MAP_JUNCTIONS.get(r.node)!.share);
@@ -102,8 +102,8 @@ test('every collateral, shunt and tributary end on the map lies at its junction,
   assert.ok(checked >= 11 && onMorph >= 8, `${checked} joiner ends checked, ${onMorph} on the morph's samples`);
 });
 
-test('a junction the original drawing placed does not move its lanes: only the ends the table moves are carried', () => {
-  // (a lane with a joiner end at a junction the original drawing never had is carried at that end, so its course is not the copy's: the check is of the lanes whose every junction the drawing placed)
+test('a junction the drawing placed does not move its lanes: only the ends the table moves are carried', () => {
+  // (a lane with a joiner end at a junction the drawing never had is carried at that end, so its course is not the copy's: the check is of the lanes whose every junction the drawing placed)
   const carried = new Set(rows.filter((r) => !MAP_JUNCTIONS.get(r.node)!.own).flatMap((r) => r.ends.map(([e]) => e)));
   for (const r of rows) {
     const j = MAP_JUNCTIONS.get(r.node)!;
@@ -138,7 +138,7 @@ test('a row added to the table, on a whole vein or on a divided one, still build
 });
 
 test('re-ending a lane keeps its other corners, lands on the point, and never runs a lane over another', () => {
-  // the original router's text is its corners and one reach: reading it back and writing it again changes nothing
+  // the router's text is its corners and one reach: reading it back and writing it again changes nothing
   for (const id of ['TIPS', 'DIPS', 'C3', 'REX', 'S_PC', 'S_MC', 'C6', 'S_DSR', 'C7', 'EPI_SVC', 'AP_L', 'LGV_CONF']) {
     const { pts, r } = cornersOf(CIRCUIT_D[id]!), a = courseOf(route(pts, r)), b = courseOf(CIRCUIT_D[id]!);
     assert.ok(a.every((p) => offLine(p, b) < 0.01) && b.every((p) => offLine(p, a) < 0.01), `${id}: corners and reach rewrite the lane exactly`);

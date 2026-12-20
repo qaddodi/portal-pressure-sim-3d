@@ -1,4 +1,4 @@
-// The Phone check and the Full check (the original gallery/walk.js, journeys.js): a walk of the moves a person makes, view to view, slide to slide, sheet after sheet; after each
+// The Phone check and the Full check: a walk of the moves a person makes, view to view, slide to slide, sheet after sheet; after each
 // step the page settles and the self-checks read the screen. The Full check also reads the memory estimate after each step, so a leak shows as a climb, and the errors counted.
 // Ends with ONE Run report (report/emit.js walkRun). Pure of the page: `deps` is the app, so a Node test walks a fake one.
 import { walkRun } from '../core/api.ts';

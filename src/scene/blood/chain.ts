@@ -1,9 +1,9 @@
-// Parcels carried through junctions: the original stream chain (blood.js createStreamChain, copied by the retired copy script), run on the same items stage-blood.js chainRows
+// Parcels carried through junctions: the stream chain (blood.js createStreamChain, copied by the retired copy script), run on the same items stage-blood.js chainRows
 // builds. A vessel whose blood comes on from another (its parent: the largest inflow at the node where its blood enters) draws the parent's heads, carried on at its own speed: the
 // shader reads a head's place as se = A + B s along the root's stream, so a head runs out of one vessel and into the next instead of fading at each end. Each link eases its
 // weight in and out, so nothing pops. One 208 x 2 float texture goes to the GPU (row 0: root + 1, A, B, weight; row 1: the weights of a link at the vessel's from and to end,
 // parent + 1, the root's tube radius); nothing is made per frame once the items exist.
-// What is not here is the original's head-run bookkeeping (stage-blood.js headRun: the lattice each row keeps while a link forms, lets go or moves, and the zoom's level swap): the
+// What is not here is the head-run bookkeeping (stage-blood.js headRun: the lattice each row keeps while a link forms, lets go or moves, and the zoom's level swap): the
 // weights' easing hides a link changing, and the spacing follows the zoom in the shader (shaders.ts chevOne).
 import { DataTexture, FloatType, NearestFilter, RGBAFormat } from 'three';
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
@@ -27,7 +27,7 @@ interface EdgeInfo { id: string; from: string; to: string; path: readonly (reado
 const edges = FIGURE_EDGES as { id: string; from: string; to: string; kind: string; shunt?: string }[];
 const NE = edges.length;
 
-/** Each chainable vessel's original course (the figure's own units: the chain's ends sit within CHAIN_NEAR of one another there) and its length. Arteries and the NO_CHAIN veins carry none. */
+/** Each chainable vessel's course (the figure's own units: the chain's ends sit within CHAIN_NEAR of one another there) and its length. Arteries and the NO_CHAIN veins carry none. */
 export const INFO: readonly (EdgeInfo | null)[] = edges.map((e) => {
   const v = NETWORK_BY_ID.get(e.id);
   if (!v || v.feeder || (isArteryEdge(e as never) && !CHAIN_ARTERIES.has(e.id)) || NO_CHAIN.has(e.id) || v.plan?.kind !== 'coil') return null;

@@ -33,7 +33,7 @@ test('the vessel card, the Tests sheet and the Treat sheet all rest at the same 
     const treat = sheetPlace(vp, sheetFoot(d), 300);
     assert.equal(vp.h - (treat.rect.y + treat.rect.h), foot, `Treat at ${vp.w}`);
     const v = layoutVars(vp, d);
-    assert.equal(v['--nb-occ'], `${foot}px`, 'the cards\' own foot, the original\'s --nb-occ, safe area included');
+    assert.equal(v['--nb-occ'], `${foot}px`, 'the cards\' own foot, --nb-occ, safe area included');
     assert.equal(v['--sheet-gap'], `${M.sheetGap}px`);
     // the gap over the dock's top edge is the same everywhere
     assert.equal(foot - (vp.safe.bottom + dockInset(d) + dockHeight(d)), M.sheetGap);

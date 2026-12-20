@@ -2,8 +2,8 @@ import { Chart } from '../Chart.tsx';
 import { WALLS_ARIA, WALLS_BOX, WALLS_COPY, wallsFrame } from './frame.ts';
 import '../charts.css';
 
-/** Why a clot before the liver leaves the abdomen dry (the original visual: 'walls'): the intestinal capillary and the hepatic sinusoid, each a panel with its name, a line under it, the wall drawn
- *  on the GPU and two lines of what follows. The panels' classes are the original's (side by side on a wide card, one above the other on a stacked one). */
+/** Why a clot before the liver leaves the abdomen dry (visual: 'walls'): the intestinal capillary and the hepatic sinusoid, each a panel with its name, a line under it, the wall drawn
+ *  on the GPU and two lines of what follows. The panels' classes are fixed (side by side on a wide card, one above the other on a stacked one). */
 export function WallsCard({ only }: { only?: unknown }) {   // (`only`: a part of a cut slide shows one of the two)
   return (
     <div className="pz-visual pz-walls" role="img" aria-label={WALLS_ARIA}>

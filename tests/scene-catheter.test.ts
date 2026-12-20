@@ -62,7 +62,7 @@ test('the catheter and balloon use the thin ink the spec gives small parts (0.9 
 test('the route runs on the figure\'s own vessels: neck, SVC, atrium, IVC, then out the right hepatic vein', () => {
   const r = CATHETER_ROUTE;
   // (restated for the placed anatomy, the only one now: the route is laid in 3D on the drawn centrelines (route-placed.ts), so "on the vessel" is inside its lumen at that point,
-  // measured in 3D against the centreline's own radius; the old original courses and tier depths are retired)
+  // measured in 3D against the centreline's own radius; the hand-read courses and tier depths are gone)
   const near = (id: string, at: number) => {
     const c = centrelineOf(id)!, p = c.pointAt(at), tol = c.radiusAt(at);
     return r.some((q) => Math.hypot(q[0] - p[0]!, q[1] - p[1]!, q[2] - p[2]!) < tol);
@@ -78,7 +78,7 @@ test('the route runs on the figure\'s own vessels: neck, SVC, atrium, IVC, then 
   for (let i = 1; i < r.length; i++) assert.ok(Math.abs(r[i]![2] - r[i - 1]![2]) < 0.12, `z step at ${i}`);
 });
 
-test('the tip ends inside the right hepatic vein\'s main trunk (the original\'s 62 % on the old figure), and the catheter is thinner than the vein', () => {
+test('the tip ends inside the right hepatic vein\'s main trunk (62 % on the old figure), and the catheter is thinner than the vein', () => {
   const end = CATHETER_ROUTE.at(-1)!;
   // (restated for the placed anatomy, the only one now: the HVPG wedges in the MAIN right hepatic vein, short of its fork (Mohammad 24 Nov, route-placed.ts WEDGE_ALONG), so the tip is
   // in the middle of the trunk's lumen and nearer its centreline than any branch's; tests/anatomy-placed-devices.test.ts pins where along the trunk)

@@ -123,7 +123,7 @@ function useFreeCamera() {
   useEffect(() => { if (refit !== seen.current) { seen.current = refit; sceneApi.refit(); } }, [refit]);
 }
 
-/** What the original's main.js publishes on .app after measuring the bars: the cards, the zoom pill and the toast read them. Set when the screen or the layout changes, never per frame. */
+/** What is published on .app after measuring the bars: the cards, the zoom pill and the toast read them. Set when the screen or the layout changes, never per frame. */
 function usePublishedLayout(app: React.RefObject<HTMLDivElement | null>, thumb: boolean) {
   const vp = useUi((s) => s.vp);
   const cardH = useActionRoom((s) => s.h);   // (a docked action card's height above the view pill's slot, 0 with none: its own resize observer, ActionCard.tsx)
@@ -231,7 +231,7 @@ export function Shell() {
             <KeptDock thumb={thumb} caseOn={caseOn} />
             {caseSeen && <Suspense fallback={null}><CaseUi thumb={thumb} /></Suspense>}
           </main>
-          {/* the Tests dock is a child of .app, as in original: the lifted stylesheets reach it through `.app.dock-open` (shell/InApp.tsx) */}
+          {/* the Tests dock is a child of .app: the lifted stylesheets reach it through `.app.dock-open` (shell/InApp.tsx) */}
           <KeptTestsSlot away={mode === 'deck'} />
         </div>
         <KeptSheetsSlot />

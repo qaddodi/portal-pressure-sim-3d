@@ -1,5 +1,5 @@
 @layer components {
-/* The one panel head (PanelHead.tsx): what is the shell's own. The title's font, the X's box and the head's padding are the lifted original card head's
+/* The one panel head (PanelHead.tsx): what is the shell's own. The title's font, the X's box and the head's padding are the lifted card head's
    (styles/app-08-cards.css .card-head, .card-title, .card-meta, .card-close), which now reaches every panel, Treat, Tests, History, Compare and Why alike. */
 
 /* (The head's padding, --card-head-pad, is one token on :root, so it reaches a panel wherever it is mounted: inside #app or in the shell's own root.) */

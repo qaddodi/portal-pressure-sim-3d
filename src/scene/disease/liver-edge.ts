@@ -1,4 +1,4 @@
-// The liver's lower edge, for the ascites' liver cut. The original keeps the straw off a congested liver ("over the dusky liver its straw turned the lower lobe into a brown blotch",
+// The liver's lower edge, for the ascites' liver cut. The figure keeps the straw off a congested liver ("over the dusky liver its straw turned the lower lobe into a brown blotch",
 // organ picks, round 26): stage-organs.js morphLiver sets `liverFluidCut = smooth01(congestion / 0.5)`, builds `liverFloor = lowerEdge(outline)` (the liver's lower edge in its own frame,
 // one number per column across the fluid's rectangle, stage-organs.js lowerEdge) and veins-gl.js fluidAt multiplies the fluid by 1 - cut * (1 - smoothstep(-px, px, lu.y - edge)), `lu`
 // being the point in the liver's frame (undone from its shrink about 560, 350). This file is that edge (the same outline, the same morph, the same columns: kit/liver-outline.js,
@@ -24,7 +24,7 @@ const baseLiver = () => base ?? (() => {
   return (base = { pts, nm: outlineNormals(pts), nod: contourNodules(LIVER_OUTLINE.L, N) });
 })();
 
-/** stage-organs.js lowerEdge: the lowest y (the original, y down) of the outline `P` in each of FLUID_COLS columns across FLUID_R, NO_LIVER where it has none. Written into `out`. */
+/** stage-organs.js lowerEdge: the lowest y (y down) of the outline `P` in each of FLUID_COLS columns across FLUID_R, NO_LIVER where it has none. Written into `out`. */
 export function lowerEdge(P: ArrayLike<ArrayLike<number>>, out: Float32Array): Float32Array {
   out.fill(NO_LIVER);
   return lowerEdgeInto(P, out);
@@ -46,7 +46,7 @@ function lowerEdgeInto(P: ArrayLike<ArrayLike<number>>, out: Float32Array): Floa
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 /** The liver's lower edge for the shown cirrhosis `c` and congestion `g` (0..1), written into `out` (FLUID_COLS floats): the outline as reshaped (morphOutline, before its shrink). */
 export function liverEdgeTable(c: number, g: number, out: Float32Array = new Float32Array(FLUID_COLS)): Float32Array {
-  // (the lower edge of the liver mesh as it is built, once the organ file is in; until then the original outline's)
+  // (the lower edge of the liver mesh as it is built, once the organ file is in; until then the outline's)
   const m = meshEdge();
   if (m) { out.set(m); return out; }
   const q = EDGE_STEPS, cc = Math.round(clamp01(c) * q) / q, gg = Math.round(clamp01(g) * q) / q, b = baseLiver();

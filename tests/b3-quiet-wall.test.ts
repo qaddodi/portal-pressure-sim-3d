@@ -1,5 +1,5 @@
 // Visual review 10.3 and 10.5: quiet depth on a turn takes the back tier toward the page by 8% (eased, nothing at rest), and an artery carries a lighter inner wall line.
-// (the back tier is the list read through the engine's pieces: anatomy/source.ts, so a vein the table cuts (IVC_IS into IVC_IS_1..3) stays whole; the raw list has only the original ids, J12)
+// (the back tier is the list read through the engine's pieces: anatomy/source.ts, so a vein the table cuts (IVC_IS into IVC_IS_1..3) stays whole; the raw list has only the base ids, J12)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CelScene } from '../src/scene/scene.ts';

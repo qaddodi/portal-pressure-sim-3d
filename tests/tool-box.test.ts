@@ -13,7 +13,7 @@ test('the box carries the slide\'s tool kind; the procedure\'s graph is the flow
   assert.equal(toolBoxKind({ visual: 'table' }), null);
 });
 
-test('the chart is mounted inside it, and the profile and flows boxes are containers one level below the card as in the original', () => {
+test('the chart is mounted inside it, and the profile and flows boxes are containers one level below the card', () => {
   assert.match(readFileSync('src/ui/talk/ToolCard.tsx', 'utf8'), /className="pz-tool" data-kind=\{kind\}/);
   assert.match(readFileSync('src/ui/deck-ui.css', 'utf8'), /\.pz-data > \.dk-in > \.pz-tool:is\(\[data-kind="profile"\], \[data-kind="flows"\]\) \{ container-type: inline-size; \}/);
 });

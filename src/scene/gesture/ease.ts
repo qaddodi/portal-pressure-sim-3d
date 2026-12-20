@@ -1,5 +1,5 @@
-// The the original camera glide maths (src/ui/ease.js there), ported unchanged in behaviour so a hand-placed view eases and springs back the same way.
-// A view is { k, x, y }: zoom and pan. Here x and y are CSS pixels of the canvas; the original are its own view-box units (camMs takes the screen width `w` in
+// The camera glide maths (src/ui/ease.js), ported unchanged in behaviour so a hand-placed view eases and springs back the same way.
+// A view is { k, x, y }: zoom and pan. Here x and y are CSS pixels of the canvas; not view-box units (camMs takes the screen width `w` in
 // the same units, so the ratios are the same).
 
 export interface View { k: number; x: number; y: number }
@@ -23,7 +23,7 @@ export function camMs(a: View, b: View, w: number, max = CAM_MS_MAX): number {
 }
 
 /** A glide begun while another still moves starts from where the view is and at the speed it has (nothing snaps, nothing stops dead): the one carry, shared/motion.ts, the camera's
- *  (the owner's pick on the 19 Dec motion mock; the original's 0.8 cap dipped at every hand-off). */
+ *  (the owner's pick on the 19 Dec motion mock; the 0.8 cap dipped at every hand-off). */
 export { CARRY_MAX };
 
 /** The hand's speed along the glide from `from` to `to`, in that glide's own progress per ms; 0 when still or going away. */
@@ -74,7 +74,7 @@ export function createGlideTracker() {
   };
 }
 
-/** Lerp of two views as the original does it: zoom in the log, pan tied to the zoom so the glide runs along one path. */
+/** Lerp of two views by zoom in the log, pan tied to the zoom so the glide runs along one path. */
 export function lerpView(a: View, b: View, p: number, out: View = { k: 1, x: 0, y: 0 }): View {
   const k = a.k * Math.pow(b.k / a.k, p);
   const r = b.k / a.k, lr = Math.log(r);

@@ -1,6 +1,6 @@
 // The one tab strip of a panel (menu unification, stage 1: reports/menu-unification.md 3.2 "Head"). Treat's words (variant `text`, with a count beside a name) and
 // Tests' instruments (variant `icon`, an icon and a name that steps down by tab-fit.ts) are the same control: role tablist / tab, only the open tab in the tab order
-// (roving tabindex), the arrow keys, Home and End move along it and choose. It wears the class names the lifted the original stylesheets draw (.instr-tabs, .instr-tab, and the
+// (roving tabindex), the arrow keys, Home and End move along it and choose. It wears the class names the lifted stylesheets draw (.instr-tabs, .instr-tab, and the
 // strip's own .treat-tabs or .ws-tabs), so the one gliding chosen piece (seg-glide) finds it and Tests' 1 / 2 slot markers (data-slot) still show.
 import { useLayoutEffect, useRef, type KeyboardEvent, type Ref } from 'react';
 import { I } from '../shell/icons.tsx';
@@ -36,7 +36,7 @@ export interface TabsProps {
   onPick(id: string): void;
   /** the strip's name for a screen reader */
   label: string;
-  /** the strip's own class the original stylesheets know it by (treat-tabs, ws-tabs) */
+  /** the strip's own class the stylesheets know it by (treat-tabs, ws-tabs) */
   className?: string;
   /** the step the names take (tab-fit.ts); PanelHead hands it down */
   fit?: TabFit;
@@ -55,7 +55,7 @@ export function Tabs({ variant, items, value, onPick, label, className, fit = FI
     if (typeof ref === 'function') ref(el);
     else if (ref) ref.current = el;
   };
-  // In a tight row the open tab shows its name and the others give way at once: each slides from where it stood, by translate (the original dock.js layout(): WAAPI, composite add).
+  // In a tight row the open tab shows its name and the others give way at once: each slides from where it stood, by translate (dock.js layout(): WAAPI, composite add).
   const was = useRef<Record<string, number> | null>(null);
   const chosenKey = items.map((t) => (t.selected ?? t.id === value ? `${t.id}${t.slot ?? ''}` : '')).join('|');
   useLayoutEffect(() => {

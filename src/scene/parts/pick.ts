@@ -55,13 +55,13 @@ export const pickPart = scenePart<CelScene>()({
     }
     return null;
   },
-  /** What a tap on the lobule is (a part, and the zone for the hepatocytes), by the original's own rule (lobule/pick.ts), or null; only while the lobule is the view. */
+  /** What a tap on the lobule is (a part, and the zone for the hepatocytes), by its own rule (lobule/pick.ts), or null; only while the lobule is the view. */
   pickLobule(x: number, y: number, raycaster: Raycaster): LobuleHit | null {
     if (this.figureView !== 'lobule') return null;
     raycaster.setFromCamera(new Vector2((x / this.width) * 2 - 1, -(y / this.height) * 2 + 1), this.rig.camera);
     return this.lobule.hitRay(raycaster.ray, this.rig.camera, { w: this.width, h: this.height });
   },
-  /** What a tap at canvas point (x, y) opens, in the original order (stage.js pick): the vessel under it, else the nearest vessel within reach of the finger (12 px, 18 for a touch),
+  /** What a tap at canvas point (x, y) opens, in the order (stage.js pick): the vessel under it, else the nearest vessel within reach of the finger (12 px, 18 for a touch),
    *  else the organ under it (the liver with its lobe, the heart, the spleen), else the belly's fluid, else nothing. Only the body takes organ and fluid taps (the Circuit has no organs). */
   pickTargetAt(x: number, y: number, raycaster: Raycaster, touch = false): FigureHit | null {
     const edge = this.pickAt(x, y, raycaster) ?? (this.figureView === 'body' ? this.nearVessel(x, y, touch ? 18 : 12) : null);
@@ -76,7 +76,7 @@ export const pickPart = scenePart<CelScene>()({
     if (wet) return organHit('abdomen', wet.x);
     return null;
   },
-  /** The drawn vessel nearest the point within `reach` CSS px of its edge (screen space, from the courses as laid; original nearbyEdge), or null. */
+  /** The drawn vessel nearest the point within `reach` CSS px of its edge (screen space, from the courses as laid), or null. */
   nearVessel(x: number, y: number, reach: number): string | null {
     const a = new Vector3(), b = new Vector3(), pa = { x: 0, y: 0 }, pb = { x: 0, y: 0 };
     const one = this.rig.project(b.set(1, 0, 0), pb), zero = this.rig.project(a.set(0, 0, 0), pa);

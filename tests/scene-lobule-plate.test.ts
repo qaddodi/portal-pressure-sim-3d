@@ -1,5 +1,5 @@
-// The lobule as a flat plate (WP5, atlas-look-plan.md §5): the tissue is the original painter on one flat plate, the vessels lie in one plane on it,
-// the end-on vessels are flat discs, the neighbouring lobules are the original field out of focus, and the camera looks at it face on.
+// The lobule as a flat plate (WP5, atlas-look-plan.md §5): the tissue is the painter on one flat plate, the vessels lie in one plane on it,
+// the end-on vessels are flat discs, the neighbouring lobules are the field out of focus, and the camera looks at it face on.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -11,7 +11,7 @@ import { lookColours } from '../src/scene/lobule/lz-colours.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 import { fadeAt, fadeOuter, FADE_MID } from '../src/scene/lobule/kit/lobule-look.generated.js';
 
-/** A the original context that records what is drawn (every method a no-op that counts), enough for the original painters. */
+/** A context that records what is drawn (every method a no-op that counts), enough for the painters. */
 function recorder(w = 64, h = 64) {
   const calls: Record<string, number> = {};
   const t = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -36,7 +36,7 @@ const SICK = { congU: 0.8, septU: 1, fibSin: 0.8, act: 0.9, fibPre: 0.7, fibPost
 const sins = net.courses.filter((c) => c.kind === 's0').map((c) => ({ c, r: 0.0095 }));
 
 
-test('the plate is the original\'s painter: every hepatocyte a rounded cell with a membrane and a nucleus, the limiting plate a hairline, in every look', () => {
+test('the plate is the painter: every hepatocyte a rounded cell with a membrane and a nucleus, the limiting plate a hairline, in every look', () => {
   for (const look of LOOK_IDS) {
     const { ctx, calls } = recorder();
     paintPlate(ctx, PLATE_PX, G, sins, 0.07, H, look);
@@ -46,7 +46,7 @@ test('the plate is the original\'s painter: every hepatocyte a rounded cell with
   }
 });
 
-test('disease is painted as the original paints it: zone 3 drops out with congestion, nutmeg, collagen bands, the tracts\' and the central vein\'s collars, stellate cells', () => {
+test('disease is painted: zone 3 drops out with congestion, nutmeg, collagen bands, the tracts\' and the central vein\'s collars, stellate cells', () => {
   const a = recorder(), b = recorder();
   paintPlate(a.ctx, PLATE_PX, G, sins, 0.07, H, 'light');
   paintPlate(b.ctx, PLATE_PX, G, sins, 0.07, SICK, 'light');
@@ -57,7 +57,7 @@ test('disease is painted as the original paints it: zone 3 drops out with conges
   assert.ok((b.calls.stop ?? 0) >= 3, 'the nutmeg\'s radial gradient');
 });
 
-test('the plate\'s shape is the 3D network in the painter\'s units, with the original\'s cirrhosis jitter kept for every cell', () => {
+test('the plate\'s shape is the 3D network in the painter\'s units, with the cirrhosis jitter kept for every cell', () => {
   assert.equal(G.R, PLATE_S); assert.equal(G.cells.length, net.cells.length);
   for (const k of G.cells) for (const j of [k.jx, k.jy, k.ja]) assert.ok(j >= -0.5 && j <= 0.5);
   assert.equal(G.lobules[0]!.corners.length, 6);
@@ -70,21 +70,21 @@ test('a state is painted at 1/32 steps: an easing model asks for a few paintings
   assert.notEqual(plateKey(H, 'light'), plateKey(H, 'dark'), 'a new look paints again');
 });
 
-test('the lobule is seen face on, as the original shows it', () => {
+test('the lobule is seen face on', () => {
   for (const c of LOBULE_CAMS) if (c !== 'sinusoid') { const s = lobuleShot(c); assert.equal(s.yaw, 0); assert.equal(s.pitch, 0); }
 });
 
-test('the neighbours are the original\'s field tile: a repeat two lobules wide and two high, painted with the look\'s liver, veins and septa', () => {
+test('the neighbours are the field tile: a repeat two lobules wide and two high, painted with the look\'s liver, veins and septa', () => {
   const { ctx, calls } = recorder();
   const made: [number, number][] = [];
   const out = paintFieldTile('light', { su: 0.5, pre: 0.5, post: 0.5, sin: 0.5, cong: 0.5 }, (w, h) => { made.push([w, h]); return { width: w, height: h, getContext: () => ctx } as unknown as HTMLCanvasElement; });
   assert.deepEqual(made, [[Math.round(6 * FIELD_TILE_R), Math.round(2 * Math.sqrt(3) * FIELD_TILE_R)]]);
   assert.ok(out.cv);
   assert.ok((calls.quadraticCurveTo ?? 0) > 100, 'rounded plates and curved sinusoids');
-  assert.ok((calls.putImageData ?? 0) === 1, 'blurred once, as the original\'s quiet copy');
+  assert.ok((calls.putImageData ?? 0) === 1, 'blurred once, as the quiet copy is');
 });
 
-test('the field\'s state follows the original\'s eighths with hysteresis, and its fade is the original\'s (clear to 1.1 R, at most half faded at a screen corner)', () => {
+test('the field\'s state follows the eighths with hysteresis, and its fade is set (clear to 1.1 R, at most half faded at a screen corner)', () => {
   const q = fieldQuantizer();
   const a = q({ septU: 0.5, fibPre: 0, fibPost: 0, fibSin: 0, congU: 0 });
   const b = q({ septU: 0.56, fibPre: 0, fibPost: 0, fibSin: 0, congU: 0 });

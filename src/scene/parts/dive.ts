@@ -30,7 +30,7 @@ export const divePart = scenePart<CelScene>()({
   inDive(): boolean { return this.figureView === 'lobule' || this.figureView === 'sinusoid' || this.hideLeftBehind; },
   /** The sinusoid's tissue is one opaque plane to every edge of the screen once the camera has landed on it (the lobule is then hidden: nothing of the lobule is ever seen through or around it). While the
    *  camera flies between the lobule and the sinusoid (the view being left stays drawn until it lands) the tissue comes in over the lobule by how far the dive has gone (the pose's own distance: the
-   *  shots' `r`, blended geometrically, whatever the room and the screen), as the original's zoom does it. */
+   *  shots' `r`, blended geometrically, whatever the room and the screen), as the zoom does it. */
   stepSinusDive(): void {
     // (only while the camera is really flying: a dive share kept past the landing would hold the tissue dim, its detail, names and arrows away)
     const flying = this.hideLeftBehind && this.sinus.isVisible && this.rig.isMoving;
@@ -70,7 +70,7 @@ export const divePart = scenePart<CelScene>()({
     return o;
   },
   stepPortrait(): void {
-    const r = this.rig.targetRoom, st = this.rig.stageSize, p = isPortrait(st.w, st.h);   // (the original's rule on the stage: ensureGeo(W, H))
+    const r = this.rig.targetRoom, st = this.rig.stageSize, p = isPortrait(st.w, st.h);   // (the rule on the stage: ensureGeo(W, H))
     if (p !== this.portrait) {
       this.portrait = p;
       this.sinus.setPortrait(p);

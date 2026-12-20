@@ -1,12 +1,12 @@
-// Where a vessel starts inside its organ. The original figure starts the splenic vein at the hilum (SPL, the spleen's near edge) and fades it in over two thirds of its length, so it seems to
+// Where a vessel starts inside its organ. A vein's course can start at the hilum (SPL, the spleen's near edge) and fade in over two thirds of its length, so it seems to
 // begin in the gap beside the spleen. In 3D the vein is drawn in front of the organ and Mohammad asked that it start in the spleen (20 Nov): its course is carried on from the hilum,
-// along the way it already leaves it, to a point inside the organ, and it fades in over that carried-on stretch alone (solid at the hilum, where the original fade is still faint).
-// The original numbers are untouched: this only adds drawn length at one end. Points are in figure units (the course's own).
+// along the way it already leaves it, to a point inside the organ, and it fades in over that carried-on stretch alone (solid at the hilum, where the fade is still faint).
+// The numbers are untouched: this only adds drawn length at one end. Points are in figure units (the course's own).
 import { EDGE_PATH_PLANE } from '../anatomy/source.ts';
 import { piecesOf } from '../anatomy/whole-pieces.ts';
 type P2 = readonly [number, number];
 
-/** The extra start of a vessel: the original points before its first point, in order (the vein runs from the first of these on). */
+/** The extra start of a vessel: the points before its first point, in order (the vein runs from the first of these on). */
 const START_IN_ORGAN: Readonly<Record<string, { to: P2; organ: string }>> = {
   V_SPL: { to: [1060, 337], organ: 'spleen' },
   // (the azygos arch fades in at its left end: the collateral meets it where solid, so it runs 30 left; Mohammad, 20 Nov: "this collateral should join the azygous vein not where it is fading away")
@@ -110,11 +110,11 @@ function alongVeinBase(id: string, paths: Readonly<Record<string, readonly P2[]>
   const a = ALONG_VEIN[id];
   if (!a) return null;
   let host: P2[] = [];
-  // (the paths asked for are the original figure's own, cut where it cut its veins: the pieces the engine table has added since have none,
+  // (the paths asked for are the figure's own, cut where it cut its veins: the pieces the engine table has added since have none,
   //  and the ones it has run end to end as the whole vein)
   for (const h of a.hosts) if (paths[h]) host = host.concat(host.length ? paths[h]!.slice(1) : paths[h]!);
   // (an artery that lands on no path at all would be drawn as nothing, in silence: name it)
-  if (!host.length) throw new Error(`along-vein ${id}: none of its hosts (${a.hosts.join(', ')}) has an original path to run beside`);
+  if (!host.length) throw new Error(`along-vein ${id}: none of its hosts (${a.hosts.join(', ')}) has a path to run beside`);
   if (a.minX != null) host = host.filter((p) => p[0] >= a.minX!);
   if (a.maxX != null) host = host.filter((p) => p[0] <= a.maxX!);
   const n = host.length, out: P2[] = [];
@@ -168,11 +168,11 @@ function alongVeinFull(id: string, paths: Readonly<Record<string, readonly P2[]>
     const base = alongVeinBase(id, paths);
     if (!base) return null;
     c = BED_OF[id] ? reachBed(id, base, drawn?.(BED_OF[id]!) ?? paths[BED_OF[id]!]!) : { path: base, stretch: 1 };
-    if (drawn || !BED_OF[id]) bedCache.set(id, c);   // (only the drawn course is kept: a caller without it gets the original one, for the stretch of a fade, and leaves the cache to the network's)
+    if (drawn || !BED_OF[id]) bedCache.set(id, c);   // (only the drawn course is kept: a caller without it gets the one, for the stretch of a fade, and leaves the cache to the network's)
   }
   return c;
 }
-/** `drawn`: the course a vessel is drawn on (the bed's node is where its venule's DRAWN course ends, smoothed through the run-on, not where its original course does). */
+/** `drawn`: the course a vessel is drawn on (the bed's node is where its venule's DRAWN course ends, smoothed through the run-on, not where its placed course does). */
 export function alongVein(id: string, paths: Readonly<Record<string, readonly P2[]>>, drawn?: (id: string) => readonly P2[]): readonly P2[] | null { return alongVeinFull(id, paths, drawn)?.path ?? null; }
 /** How much of the drawn course the part beside the portal branch is (1 for a course that does not run on to a bed): a fade that was laid over the last share of the old course starts at the same place on the longer one. */
 export const alongVeinStretch = (id: string, paths: Readonly<Record<string, readonly P2[]>>): number => alongVeinFull(id, paths)?.stretch ?? 1;

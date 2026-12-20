@@ -202,7 +202,7 @@ export const SKIN_COPY_LAYER = [VESSEL_LAYER, 0, VESSEL_LAYER] as const;
 // ---- the occlusion table (was scene/occlusion.ts) -------------------------------------------------------------------------------------------------------------------------
 // THE OCCLUSION TABLE (GFX-01, 2 Dec graphics review): which thing the figure draws BEHIND which organ, as data, in one place.
 //
-// The figure keeps the original rule that vessels are drawn over the organs (two passes over a cleared depth, scene/compositor.ts). Where the original picture drew a thing BEHIND an organ, 3D
+// The figure keeps the rule that vessels are drawn over the organs (two passes over a cleared depth, scene/compositor.ts). Where the picture drew a thing BEHIND an organ, 3D
 // restores it by authored special cases: the vessels' veil copy (vessels/vessel-object.ts setBehindOrgans), the organ veil (organ-veil/: an organ in front pales what lies behind it, and lets
 // the organs behind show through) and the focus reveal (focus-reveal/: the liver's tip fades where the GE junction lies behind it). Each of those used
 // to hold its own list. They all read this table:
@@ -241,7 +241,7 @@ export interface OcclusionRow {
   why: string;
 }
 
-/** Every organ the Anatomy figure draws: the original picture's "behind the organs" meant all of them. */
+/** Every organ the Anatomy figure draws: the picture's "behind the organs" meant all of them. */
 export const EVERY_ORGAN: readonly string[] = ORGAN_ORDER;
 
 /** The organs the others let show through (the organ veil's first pass; Mohammad 25 Nov: kidney, spleen and caudate first) lie behind these. */

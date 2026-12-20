@@ -1,4 +1,4 @@
-// The HVPG catheter's tracing as a slide's data card (the original tool-hvpg.js, `tool: { kind: 'hvpg' }`): the one pressure monitor on the HVPG script, the readings the slide's state settles at.
+// The HVPG catheter's tracing as a slide's data card (the tool-hvpg.js, `tool: { kind: 'hvpg' }`): the one pressure monitor on the HVPG script, the readings the slide's state settles at.
 //   catheter: true on a slide whose figure has the catheter (cath 'free' | 'wedge' | 'result'): the card shows the step the catheter is at, the slide's number as the callout prints it, and the
 //     trace rides the balloon: arriving on the wedge slide, the pressure rises over the balloon's own fill time; arriving on 'result' holds the finished tracing.
 //   no catheter: stepped onto going forward it shows the free pressure and waits; each Next takes the next reading (the balloon up and the pressure riding it to the wedge, then the HVPG); Back

@@ -1,4 +1,4 @@
-// Treat's orders: each does what the original does to the patient's settings and says what it says (the words are generated from the original: treat.generated.ts).
+// Treat's orders: each does what it says to the patient's settings (the words are generated: treat.generated.ts).
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -92,7 +92,7 @@ test('band ligation selects the varices and sends the engine its band action; pa
 
 interface ShuntRow { preset: string; blocked: Record<string, string>; on: Record<string, boolean>; applied: Record<string, Record<string, unknown>> }
 const rows = (JSON.parse(readFileSync('tests/fixtures/changes-baseline.json', 'utf8')) as { shunts: ShuntRow[] }).shunts;
-test('the surgical shunts check, apply and report as the original app does, for every preset', () => {
+test('the surgical shunts check, apply and report as expected, for every preset', () => {
   assert.equal(SURGICAL.length, 5);
   for (const r of rows) {
     const p = preset(r.preset) as Record<string, unknown>;

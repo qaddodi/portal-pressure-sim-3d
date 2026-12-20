@@ -1,4 +1,4 @@
-// Compare on screen (original main.js renderBanner, compare.js section): the switch under the top bar (Then, Now, Change and the Differences button), the "Showing <then>" badge, and the
+// Compare on screen (main.js renderBanner, compare.js section): the switch under the top bar (Then, Now, Change and the Differences button), the "Showing <then>" badge, and the
 // Differences table (compare/Differences.tsx). They are always in the page and fade (opacity), never pop.
 import { Control } from '../surface/Button.tsx';
 import { Seg, type SegOption } from '../surface/Seg.tsx';

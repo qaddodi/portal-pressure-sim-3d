@@ -1,4 +1,4 @@
-// MathML in JSX: the words' card sets a slide's equation as the original does (`.pz-eq > math`), typeset by the browser.
+// MathML in JSX: the words' card sets a slide's equation (`.pz-eq > math`), typeset by the browser.
 import 'react';
 declare module 'react' {
   namespace JSX {

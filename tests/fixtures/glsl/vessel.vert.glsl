@@ -55,7 +55,7 @@ uniform float hiFade;
 uniform float hiPx;
 uniform float inkOn;   // 0 on a dotted thread (no outline), else 1
 uniform float lensUse;   // 0 on an ARTERY (it keeps its own colour), 1 on a vein: here it also says whose wall the line is built for (cel-style ARTERY)
-uniform float liveW;   // a conditional tributary group's width share, the original 0.5 + 0.5 * live (feeders.ts): 1 for every other vessel
+uniform float liveW;   // a conditional tributary group's width share, 0.5 + 0.5 * live (feeders.ts): 1 for every other vessel
 uniform float dpr;   // device pixels to a CSS pixel (the renderer's pixel ratio)
 // the fade at a free end (fades.ts modes 1 to 4: along, down the figure, linear mask, linear with a dip); (from, to, alpha at from, alpha at to); fadeKeep 1: the Circuit does not let go of it
 uniform float fadeMode;
@@ -86,7 +86,7 @@ attribute vec2 cl;
 // the map course's heading turned so far (rad, counter-clockwise, from the vessel's start): the stent's cells keep their size round a corner (vessels/shaders.ts vSkew)
 attribute float turn;
 uniform float circT;
-// 1 on a vertex that stays where it is through the change, fading with the original's clamp(1 - 2 * T0) (see circuitMorph), read by the fragment stage as a dither (vessels/shaders.ts)
+// 1 on a vertex that stays where it is through the change, fading with the clamp(1 - 2 * T0) (see circuitMorph), read by the fragment stage as a dither (vessels/shaders.ts)
 varying float circStay;
 float circShare = 0.0;   // this vertex's share of the change (the peel on its rank), kept for the width and the units the shader reads after the morph
 uniform vec2 circRot;
@@ -179,7 +179,7 @@ float buryK(float d0, float d1) {   // d0, d1: the figure units from the start a
   float k1 = bury.y > 0.0 ? smoothstep(0.5 * bury.y * vU, bury.y * vU, d1) : 1.0;
   return k0 * k1;
 }
-uniform float circBoost;   // the original circBoost: the map's lines are drawn up to 1.75 times wide when it is zoomed out (stage-tubes.js)
+uniform float circBoost;   // the circBoost: the map's lines are drawn up to 1.75 times wide when it is zoomed out (stage-tubes.js)
 uniform float circPerPx;   // map units under one CSS pixel here
 uniform vec3 cmate0;   // the vessel this one's start and end carry on into on the MAP (circuit/mates.ts), as mate0 and mate1: x < 0 where nothing
 uniform vec3 cmate1;
@@ -252,7 +252,7 @@ void main() {
   vec3 aTan = tang;
   circuitMorph(aPos, aNor, aTan);
 
-  // the width follows the engine's diameter by the original figure's own rule (stage-tubes.js widthAt): a vein 1.3 * max(2.6, 2 d^0.72), an artery half of that (at
+  // the width follows the engine's diameter by the figure's own rule (stage-tubes.js widthAt): a vein 1.3 * max(2.6, 2 d^0.72), an artery half of that (at
   // least 1.8), the liver's beds fixed; the ratio to the width the course was built at is the swell. The figure's own smallest radius is 0.35 units.
   float swell = 1.0;
   if (useData > 0.5 && widthKind < 1.5) {
@@ -322,7 +322,7 @@ void main() {
   // tones) is this one radius, so a narrowed stretch keeps its outline and its flow marks are sized to the lumen they are drawn in. They were made from the radius WITHOUT the pinch: the line was placed at the old wall, outside the pinched tube, so
   // the outline vanished through the narrowing, and the heads were built for a wide tube and spilled over a thin one (Mohammad, 20 Nov, the stenosed portal vein).
   float narrowK = 1.0 - clamp(narrow, 0.0, 0.97);
-  vR = radius * rkE * swell * narrowK * vU;   // the lumen's half width in the original figure's units
+  vR = radius * rkE * swell * narrowK * vU;   // the lumen's half width in the figure's units
   vR0 = radius * rkE * swell * vU;
   vec3 cenW = aPos - aNor * (radius * rkE);   // the ring's centre
   vec4 cc = projectionMatrix * (modelViewMatrix * vec4(cenW, 1.0));

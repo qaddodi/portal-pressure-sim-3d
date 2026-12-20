@@ -165,7 +165,7 @@ export function withJointR(arms: SkinArm[], state: ShapeState = REST): SkinArm[]
  *     it is in now, and the skin is drawn the way the tubes are, as three COPIES of one geometry (front, solid, veil: skin-object.ts), each weighted by the arms' own shares of those copies, so a skin is never visible where its arms are not);
  *   - a vein that branches is one through-tube to the tip of its through branch (liver-branches.ts `cutEnd`): that end is not a node of the figure.
  * The arms are the main courses of those tubes, widest first (ties keep the network's order). `J` is the end point of the widest arm's course (4.2).
- * Read with Smooth vessel joins on (the scene builds skins only then): off, the branch ends are the original rule's own and lie where the art put them.
+ * Read with Smooth vessel joins on (the scene builds skins only then): off, the branch ends are the rule's own and lie where the art put them.
  */
 export function findSkinJunctions(network: readonly NetVessel[] = NETWORK, state: ShapeState = REST): SkinJunction[] {
   const out: SkinJunction[] = [];

@@ -18,11 +18,11 @@ import { WHOLE_OF, piecesOf } from './whole-pieces.ts';
 
 /** A 3D box in scene units: [x0, y0, z0, x1, y1, z1]. */
 export type Box3 = readonly [number, number, number, number, number, number];
-/** A the original figure box in its world units: [x0, y0, x1, y1] (y down). */
+/** A figure box in its world units: [x0, y0, x1, y1] (y down). */
 export type Box2 = readonly [number, number, number, number];
 type V3 = readonly [number, number, number];
 
-// (the one map between the original figure and the scene: figure-frame.ts)
+// (the one map between the figure and the scene: figure-frame.ts)
 const X3 = x3, Y3 = y3, X2 = xPlane, Y2 = yPlane;
 
 /** Each engine edge that is a stretch of a whole placed vessel (the app's pieces of each vessel the mock draws whole): read from the engine's junction table (whole-pieces.ts), not listed. */
@@ -67,7 +67,7 @@ function morphSamples(): { t: V3; d: V3 }[] {
   }
   return samples;
 }
-/** Where a point of today's the original figure (world units) lies in the placement: moved as the placed vessels nearest it moved (inverse-distance weights of the nearest), at their depth. */
+/** Where a point of today's figure (world units) lies in the placement: moved as the placed vessels nearest it moved (inverse-distance weights of the nearest), at their depth. */
 export function placedMorph(xPlane: number, yPlane: number): V3 {
   const x = X3(xPlane), y = Y3(yPlane);
   const near = morphSamples().map((s) => ({ s, d: Math.hypot(s.t[0] - x, s.t[1] - y) })).sort((a, b) => a.d - b.d).slice(0, 6);
@@ -77,7 +77,7 @@ export function placedMorph(xPlane: number, yPlane: number): V3 {
 }
 
 const edgeCache = new Map<string, readonly V3[] | null>();
-/** An engine edge's course in the placement (scene units, flow order), or null where the edge draws nothing (no the original course and no placed one). */
+/** An engine edge's course in the placement (scene units, flow order), or null where the edge draws nothing (no figure course and no placed one). */
 export function placedEdge(id: string): readonly V3[] | null {
   if (edgeCache.has(id)) return edgeCache.get(id)!;
   let out: readonly V3[] | null = null;
@@ -104,7 +104,7 @@ function nodeEnds(): Map<string, V3[]> {
   }
   return ends;
 }
-/** A topology node's place in the placement: where the placed vessels that end there end (their mean), or its original place carried by the morph. Null for a node with neither. */
+/** A topology node's place in the placement: where the placed vessels that end there end (their mean), or its unmoved place carried by the morph. Null for a node with neither. */
 export function placedNode(id: string): V3 | null {
   const at = nodeEnds().get(id);
   if (at?.length) { const m = (k: 0 | 1 | 2) => at.reduce((s, p) => s + p[k], 0) / at.length; return [m(0), m(1), m(2)]; }
@@ -147,7 +147,7 @@ export function placedBoxOfName(n: string): Box3 | null {
   if (NODE_POS_PLANE[n] || nodeEnds().has(n)) { const p = placedNode(n); return p ? [p[0], p[1], p[2], p[0], p[1], p[2]] : null; }
   return null;
 }
-/** Today's box of one name, in scene units (z 0: today's figure is a plate): the original course, organ box or node, or the mock's copy of today for a draw-only branch. */
+/** Today's box of one name, in scene units (z 0: today's figure is a plate): the figure course, organ box or node, or the mock's copy of today for a draw-only branch. */
 export function todayBoxOfName(n: string): Box3 | null {
   const o = ORGAN_BOX_PLANE[n];
   if (o) return [X3(o[0]), Y3(o[3]), 0, X3(o[2]), Y3(o[1]), 0];
@@ -165,18 +165,18 @@ export function boxOfNames(names: readonly string[], placed = true): { box: Box3
   return { box: unionBox3(boxes), unknown };
 }
 
-/** Room round a named subject, as the original camera leaves it round named things (cam-frame.js growBox: 8 % of the larger side), at least `floor` scene units. */
+/** Room round a named subject, as the camera leaves it round named things (cam-frame.js growBox: 8 % of the larger side), at least `floor` scene units. */
 export const GROW = 0.08, GROW_FLOOR = 0.1;
 export function growBox3(b: Box3, floor = GROW_FLOOR): Box3 {
   const m = Math.max(GROW * Math.max(b[3] - b[0], b[4] - b[1]), floor);
   return [b[0] - m, b[1] - m, b[2], b[3] + m, b[4] + m, b[5]];
 }
-/** A scene box as the original figure's world box [x0, y0, x1, y1] (what the deck plans carry as `box`). */
+/** A scene box as the figure's world box [x0, y0, x1, y1] (what the deck plans carry as `box`). */
 export const box2Of = (b: Box3): Box2 => [X2(b[0]), Y2(b[4]), X2(b[3]), Y2(b[1])];
 export const centreOf = (b: Box3): V3 => [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2];
 
 /**
- * What each camera region of the decks shows, by name (the original REGIONS boxes, read once: what each box was drawn round). Placed, a region frames today's box moved as what it
+ * What each camera region of the decks shows, by name (the REGIONS boxes, read once: what each box was drawn round). Placed, a region frames today's box moved as what it
  * shows moved (carriedBox2), grown only where these names would reach past it, so every slide that names a region frames its subject wherever the placement put it, at today's zoom.
  * A name here is one today's box shows at least half of (tests/anatomy-placed-frames.test.ts): a vessel the box only touches (the neck's V_UP above the route box) would pull the frame to it.
  */
@@ -201,15 +201,15 @@ export const REGION_SUBJECTS: Readonly<Record<string, readonly string[]>> = {
   splenic: ['V_SPL', 'SV_MID', 'SV_CONF', 'spleen'],
 };
 
-// ---- an original camera box carried onto the placement: today's box, moved as what it SHOWS moved (the stretches of the healthy figure's vessels inside it, the organs it holds whole) ----
-// A the original slide box frames a piece of the figure with room round it, at a zoom. Placed, it frames the same piece wherever the placement moved it, at the same zoom: the box keeps its size and
+// ---- a camera box carried onto the placement: today's box, moved as what it SHOWS moved (the stretches of the healthy figure's vessels inside it, the organs it holds whole) ----
+// A slide box frames a piece of the figure with room round it, at a zoom. Placed, it frames the same piece wherever the placement moved it, at the same zoom: the box keeps its size and
 // moves by the mean move of the points it shows, and sits at their depth. Whole names would not do: a vessel that only enters the box (the neck's vein above the route box, a collateral
 // crossing a raw box) pulled the frame out to its far end, so the subject the slide is about was drawn small and pushed under a card (24 Nov, the Circulation talk on the iPhone: the
 // route frame rose 0.31 units to hold the neck, and the portal vein and the gut went under the story card). The slide's named subject is then taken in whole (placedRegionBox).
 const VESSEL_STEPS = 48;
 /** Whether a point lies in today's box `b` (scene units, [x0, y0, x1, y1]). */
 const inBox = (b: readonly number[], x: number, y: number): boolean => x >= b[0]! - 1e-9 && x <= b[2]! + 1e-9 && y >= b[1]! - 1e-9 && y <= b[3]! + 1e-9;
-/** What an original box shows of the healthy figure, as pairs of points (today's, scene units at depth 0, and where the placement put it): the vessels' points inside it (each placed by its share
+/** What a box shows of the healthy figure, as pairs of points (today's, scene units at depth 0, and where the placement put it): the vessels' points inside it (each placed by its share
  *  of the way along the whole placed course) and the corners of the organs it holds whole. Empty: the box holds none of the figure. */
 export function shownByBox2(b: Box2): { today: V3; placed: V3 }[] {
   const B = [X3(b[0]), Y3(b[3]), X3(b[2]), Y3(b[1])] as const, out: { today: V3; placed: V3 }[] = [];
@@ -228,7 +228,7 @@ export function shownByBox2(b: Box2): { today: V3; placed: V3 }[] {
   }
   return out;
 }
-/** A the original box carried onto the placement: today's box (scene units), its size kept, moved by the mean move of what it shows, at the depth of what it shows. A box that shows none of the
+/** A box carried onto the placement: today's box (scene units), its size kept, moved by the mean move of what it shows, at the depth of what it shows. A box that shows none of the
  *  figure moves as the figure round its middle moved (placedMorph). */
 export function carriedBox2(b: Box2): Box3 {
   const B = [X3(b[0]), Y3(b[3]), X3(b[2]), Y3(b[1])] as const, s = shownByBox2(b);
@@ -270,7 +270,7 @@ export function subjectOfBox2(b: Box2, hidden: ReadonlySet<string> = new Set()):
   }
   return out;
 }
-/** The placed box a raw the original slide box frames: the box carried onto the placement (carriedBox2), grown only where its subject would reach past it. */
+/** The placed box a raw slide box frames: the box carried onto the placement (carriedBox2), grown only where its subject would reach past it. */
 export function placedBoxOfBox2(b: Box2, hidden?: ReadonlySet<string>): Box3 {
   const { box } = boxOfNames(subjectOfBox2(b, hidden));
   return unionBox3([carriedBox2(b), box])!;

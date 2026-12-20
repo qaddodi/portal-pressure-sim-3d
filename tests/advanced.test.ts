@@ -1,5 +1,5 @@
-// Advanced physiology (Settings › Model): the original panel's rows, words, ranges and defaults (advanced.generated.ts, written from the original source by scripts/gen-advanced.mjs),
-// and the engine's numbers after each control is moved, equal to the original's own (tests/fixtures/advanced-baseline.json, written by the same script from the original engine).
+// Advanced physiology (Settings › Model): the panel's rows, words, ranges and defaults (advanced.generated.ts, written by scripts/gen-advanced.mjs),
+// and the engine's numbers after each control is moved, equal to the recorded ones (tests/fixtures/advanced-baseline.json, written by the same script).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,12 +10,12 @@ import { actionLabel } from '../src/ui/action/send.ts';
 import { runAdvanced } from './advanced-run.ts';
 import { advancedNumbers } from './engine-departures.ts';
 
-// the original readings, with the rows where this engine has moved on from them taken from the engine (tests/engine-departures.ts, `npm run gen:departures`)
+// the recorded readings, with the rows where this engine has moved on from them taken from the engine (tests/engine-departures.ts, `npm run gen:departures`)
 const fx = advancedNumbers();
 const KEYS = Object.keys(fx.base);
 const run = (edits: ((p: unknown) => void)[]) => runAdvanced(fx.preset, KEYS, edits);
 
-test('the panel is the original one: four sections in its order, its eleven controls, its three buttons', () => {
+test('the panel has four sections in its order, its eleven controls, its three buttons', () => {
   assert.deepEqual(ADV_SECTIONS.map((s) => s.title), ['Inflow and vascular tone', 'Hepatic circulation', 'Anatomical variants', 'Simulation']);
   assert.deepEqual(ADV_SECTIONS.flatMap((s) => s.controls), ['splanchnicTone', 'systemicTone', 'habr', 'apShunt', 'grShunt', 'srShunt', 'pulsatile', 'respiration', 'respDepth', 'bleeding', 'detRupture']);
   assert.deepEqual(ADV_SECTIONS.map((s) => s.acts), [false, false, false, true]);
@@ -32,7 +32,7 @@ test('every slider prints what the format prints, across its range', () => {
   }
 });
 
-test('a control reads the default patient as the original does, and writes one leaf of the settings', () => {
+test('a control reads the default patient as recorded, and writes one leaf of the settings', () => {
   const p = defaultParams();
   for (const c of Object.values(ADV_CONTROLS)) {
     if (c.type === 'slider') { assert.equal(advGet(c, p), c.def, c.id); assert.equal(advChanged(c, c.def!), false); assert.equal(advChanged(c, c.max), true); }
@@ -50,7 +50,7 @@ test('a control reads the default patient as the original does, and writes one l
   assert.equal(advLabel(ADV_CONTROLS.habr, 1, true), 'Reset Hepatic arterial buffer');
 });
 
-test('the engine\'s numbers after each control is moved equal the recorded ones (the original\'s, except where this engine has moved on)', async () => {
+test('the engine\'s numbers after each control is moved equal the recorded ones (except where this engine has moved on)', async () => {
   assert.equal(fx.cases.length, 22);
   const got = await run([() => {}, ...fx.cases.map((c) => (p: unknown) => advSet(ADV_CONTROLS[c.id], p, c.value))]);
   assert.deepEqual(got[0], fx.base);

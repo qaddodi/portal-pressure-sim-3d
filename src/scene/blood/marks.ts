@@ -1,4 +1,4 @@
-// Moving blood: which vessels carry the original flow heads. The Blood menu gates it: chevrons off shows none, "key chevrons only" keeps the portal story (blood.js keyChevron), and a vessel that
+// Moving blood: which vessels carry flow heads. The Blood menu gates it: chevrons off shows none, "key chevrons only" keeps the portal story (blood.js keyChevron), and a vessel that
 // is not drawn (a closed collateral) carries none. Amounts fade at the highlight's 180 ms, so nothing pops.
 import type { CelObject } from '../materials/cel.ts';
 import { FLOW_FADE_MS } from '../flow.ts';
@@ -24,7 +24,7 @@ export function keyChevron(id0: string, open: (id: string) => boolean = () => fa
 /** `quiet`: a procedure is on the figure (the HVPG, TIPS, BRTO, EUS, a shunt's surgery…): no chevrons while it runs (Mohammad, 20 Nov), easing out as it starts and back as it ends. */
 export interface BloodOptions { chevrons: boolean; keyChevrons: boolean; presenting: boolean; quiet?: boolean }
 
-/** Whether a vessel carries heads (1) or not (0), before fading: the original has one style of flow head and the Blood menu's two choices (Chevrons, Key
+/** Whether a vessel carries heads (1) or not (0), before fading: there is one style of flow head and the Blood menu has two choices (Chevrons, Key
  *  chevrons only, which is always on while presenting); a vessel that is not drawn (a closed collateral) carries none. */
 export function markGoal(o: BloodOptions, key: boolean, drawn: boolean): number {
   if (!o.chevrons || !drawn || o.quiet) return 0;
@@ -41,7 +41,7 @@ export class BloodMarks {
     for (const o of vessels) if (o.edge) this.tracks.set(o.edge.id, { obj: o, id: o.edge.id, amount: 0, key: keyChevron(o.edge.id), drawn: true });
   }
 
-  /** Whether vessel `id` is drawn now: it takes part in the parcels carried through junctions (chain.ts) whether or not the Blood menu shows its heads, as in the original. */
+  /** Whether vessel `id` is drawn now: it takes part in the parcels carried through junctions (chain.ts) whether or not the Blood menu shows its heads. */
   carriesHeads(id: string): boolean { return this.tracks.get(id)?.drawn ?? false; }
 
   setOptions(o: Partial<BloodOptions>): void { this.options = { ...this.options, ...o }; }

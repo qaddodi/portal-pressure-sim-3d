@@ -38,7 +38,7 @@ test('a card that grows or shrinks (a page, a chart arriving) recentres the pair
   }
 });
 
-test('a pair too tall to centre keeps the original\'s rule: at the top margin (rising into it a few px), never lower than the foot allows', () => {
+test('a pair too tall to centre keeps the rule: at the top margin (rising into it a few px), never lower than the foot allows', () => {
   const vp = WIDE.mac, m = margin(vp.w, vp.h, layoutOf(vp.w, vp.h));
   const p = planLayout(vp, pair(420, 400)), g = group(p.cards);
   assert.equal(g.top, 34, 'a pair too tall to centre keeps its top margin (P-16: no pin 4 px from the top); the planner caps it instead');

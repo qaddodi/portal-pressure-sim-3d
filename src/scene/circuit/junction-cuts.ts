@@ -1,16 +1,16 @@
 // Where the Circuit's map cuts each vein, and where each collateral, shunt and tributary joins it: read from the engine's junction table
-// (topology.js JUNCTION_ROWS and JUNCTION_PIECES), not copied piece by piece from the original app (27 Nov, Brief C of docs/real-junctions:
+// (topology.js JUNCTION_ROWS and JUNCTION_PIECES), not copied piece by piece (27 Nov, Brief C of docs/real-junctions:
 // "where a vessel meets another is defined twice", and a new row in the table had no map course, so build() threw).
 //
 // The rule, from first principles. A vein that something joins part-way along is ONE vein on the map: its whole course (the copy's pieces of it
 // joined in order, skipping a piece the copy has no course for: the copy is older than the table) is cut at each junction into the table's
-// pieces, in the table's order (from the vein's own start). Each cut stands where the original drawing put that junction (JUNCTION_CIRCUIT, the point
+// pieces, in the table's order (from the vein's own start). Each cut stands where the drawing puts that junction (JUNCTION_CIRCUIT, the point
 // its lanes were drawn to) while that drawing has one, else at the table's `at` (the share of the course from its start). The first is the map's
 // own choice, kept so nothing on the map moves when the pin does (MAP_JUNCTIONS has both shares: `share` and `table`); the second is how every
-// junction the original drawing never had gets its place. A joiner's end that is not at its junction (a vessel that, originally, joined the vein's end
-// station) is carried to it (`reEnd`): the last run of the lane slides along, or ramps in, and its other corners stay as the original router made them.
+// junction the drawing never had gets its place. A joiner's end that is not at its junction (a vessel that, originally, joined the vein's end
+// station) is carried to it (`reEnd`): the last run of the lane slides along, or ramps in, and its other corners stay as the router made them.
 //
-// Nothing here names a piece, a vein or a vessel: the table, the copy and the original junction points are arguments (`cutMap`), so a test adds a row
+// Nothing here names a piece, a vein or a vessel: the table, the copy and the junction points are arguments (`cutMap`), so a test adds a row
 // to the table and the map still builds.
 import { CIRCUIT_D, JUNCTION_CIRCUIT } from './data.ts';
 import { courseOf, cumulative, type Pt } from './paths.ts';
@@ -32,7 +32,7 @@ export interface MapJunction {
   /** where on the host's whole map course (0 its start, 1 its end), and the point there */
   share: number;
   at: P;
-  /** the table's own share of the host, and whether the map's stands elsewhere because the original drawing placed this junction */
+  /** the table's own share of the host, and whether the map's stands elsewhere because the drawing placed this junction */
   table: number;
   own: boolean;
 }
@@ -101,7 +101,7 @@ export function cornersOf(d: string): { pts: P[]; r: number } {
   return { pts, r: r || 16 };
 }
 
-/** The unit direction of a leg snapped to the eight the original router draws in. */
+/** The unit direction of a leg snapped to the eight the router draws in. */
 function snap(a: Pt, b: Pt): P {
   const dx = b[0] - a[0], dy = b[1] - a[1], ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
   return [Math.cos(ang), Math.sin(ang)];
@@ -136,7 +136,7 @@ function segDist(q: Pt, a: Pt, b: Pt): number {
 /**
  * A lane's corners with its LAST end carried to `to`. Two ways, the one that runs on top of the other lanes least wins (the slide when they tie):
  * the slide keeps the last leg's direction and moves the run before it to meet it; the ramp keeps that run and the leg's line and joins `to` by a 45 degree ramp.
- * The lane's other corners stay as the original router made them. With one corner to spare the last corner joins `to` straight.
+ * The lane's other corners stay as the router made them. With one corner to spare the last corner joins `to` straight.
  */
 export function reEnd(pts: readonly P[], to: P, rad: number, others: readonly (readonly Pt[])[]): P[] {
   const n = pts.length;
@@ -168,7 +168,7 @@ export interface CutInput {
 }
 /**
  * Every vein's map course cut at the table's junctions, and every joiner's end at its junction. A pure function of the table (`rows`, `pieces`),
- * the copied courses (`d`) and the original drawing's junction points (`own`).
+ * the copied courses (`d`) and the drawing's junction points (`own`).
  */
 export function cutMap(input: CutInput): MapCuts {
   const { pieces, d, own } = input;
@@ -197,7 +197,7 @@ export function cutMap(input: CutInput): MapCuts {
       let s = r.at * total;
       if (o) {
         const pr = project(whole, cum, o);
-        if (pr.off > SAME) throw new Error(`${r.node}: the original drawing's junction point is ${pr.off.toFixed(1)} units off ${host}`);
+        if (pr.off > SAME) throw new Error(`${r.node}: the drawing's junction point is ${pr.off.toFixed(1)} units off ${host}`);
         s = pr.s;
       }
       cuts.push(s);

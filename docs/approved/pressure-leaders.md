@@ -7,4 +7,4 @@
 - Pinned by `tests/labels-cath-show.test.ts` (no leader crosses text, across devices).
 
 
-**Anatomy cut-over (25 Nov 2026):** approved on the old flat figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+**Anatomy cut-over (25 Nov 2026):** the app draws the approved placement (docs/approved/anatomy-placement.md).

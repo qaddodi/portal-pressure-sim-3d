@@ -1,5 +1,5 @@
-// The 3D app's card rules are the original, per device: iPhone, iPhone on its side, iPad both ways, Mac (and the sizes between).
-// tests/fixtures/card-rules-baseline.json is what the original modules and its stylesheet's own formulas give (scripts/gen-parity-the original.mjs, Node only);
+// The 3D app's card rules match the baseline, per device: iPhone, iPhone on its side, iPad both ways, Mac (and the sizes between).
+// tests/fixtures/card-rules-baseline.json is what the card modules and the stylesheet's own formulas give (a Node-only script);
 // src/ui/layout/card-rules.ts must give the same numbers on every size. A rule that differs here is a rule the owner would see differ on a device.
 
 import test from 'node:test';
@@ -11,9 +11,9 @@ import {
 } from '../src/ui/layout/card-rules.ts';
 
 const fx = JSON.parse(readFileSync(new URL('./fixtures/card-rules-baseline.json', import.meta.url), 'utf8'));
-const near = (a: number, b: number, what: string, tol = 1e-6) => assert.ok(Math.abs(a - b) <= tol, `${what}: 3D ${a} vs the original ${b}`);
+const near = (a: number, b: number, what: string, tol = 1e-6) => assert.ok(Math.abs(a - b) <= tol, `${what}: 3D ${a} vs baseline ${b}`);
 
-test('the constants are the original ones', () => {
+test('the constants match the baseline', () => {
   assert.equal(SHORT_H, fx.constants.SHORT_H);
   assert.equal(SIDEWAYS_MAX_H, fx.constants.SIDEWAYS_MAX_H);
   assert.equal(GRIP, fx.constants.GRIP);
@@ -25,7 +25,7 @@ test('the constants are the original ones', () => {
 });
 
 for (const z of fx.sizes) {
-  test(`${z.id} ${z.w}×${z.h}: layout, type, geometry and wallet equal the original`, () => {
+  test(`${z.id} ${z.w}×${z.h}: layout, type, geometry and wallet equal the baseline`, () => {
     assert.equal(layoutOf(z.w, z.h), z.layout, 'layout');
     assert.equal(isSideways(z.w, z.h), z.sideways, 'sideways');
     assert.equal(isShortSide(z.w, z.h), z.shortSide, 'short side');
@@ -36,7 +36,7 @@ for (const z of fx.sizes) {
     if (z.layout === 'wide' || z.layout === 'short') {
       near(margin(z.w, z.h, z.layout), z.geometry.cm, 'margin --pz-cm');
       near(padding(z.w, z.h, z.layout), z.geometry.cp, 'padding --pz-cp');
-      // an iPhone on its side leaves the original one wide card: two side columns (docs/approved/landscape-phone.md, Mohammad 23 Nov)
+      // an iPhone on its side leaves one wide card: two side columns (docs/approved/landscape-phone.md, Mohammad 23 Nov)
       if (!z.sideways) near(cardWidth(z.w, z.h, z.layout), z.geometry.cw, 'width --pz-cw');
       else near(cardWidth(z.w, z.h, z.layout), sideColW(z.w), 'a sideways card is a side column');
     } else {
@@ -58,20 +58,20 @@ for (const z of fx.sizes) {
   });
 }
 
-test('the phone stack plans the same as the original over every height and card size', () => {
+test('the phone stack plans the same as the baseline over every height and card size', () => {
   assert.ok(fx.phonePlans.length > 100);
   for (const { in: i, out } of fx.phonePlans) assert.deepEqual(phonePlan(i), out, JSON.stringify(i));
 });
 
-test('a title keeps its floor over its words as the original does', () => {
+test('a title keeps its floor over its words as the baseline does', () => {
   for (const t of fx.titleFloor) near(titleFloorK(t.title, t.body), t.k, `title ${t.title} over body ${t.body}`);
 });
 
-test('the wallet tries its columns in the original order: three usual widths in each of two rooms, then every width in the last room', () => {
+test('the wallet tries its columns in the baseline order: three usual widths in each of two rooms, then every width in the last room', () => {
   assert.deepEqual(WALLET_STEPS.map((s) => `${s.room}.${s.col}`), ['0.0', '0.1', '0.2', '1.0', '1.1', '1.2', '2.0', '2.1', '2.2', '2.3', '2.4', '2.5', '2.6']);
 });
 
-test('the app departs from the original step only inside the 800 to 900 band, and only by a blend of the two sizes (docs/approved/type-smooth.md)', () => {
+test('the app departs from the baseline step only inside the 800 to 900 band, and only by a blend of the two sizes (docs/approved/type-smooth.md)', () => {
   for (const h of [801, 820, 860, 861, 880, 899]) {
     const k = bandK(1440, h), lay = layoutOf(1440, h);
     const s = scaleAt({ vw: 1440, vh: h, layout: 'short', part: 'data' }), w = scaleAt({ vw: 1440, vh: h, layout: 'wide', part: 'data' }), got = cardScale({ vw: 1440, vh: h, layout: lay, part: 'data' });

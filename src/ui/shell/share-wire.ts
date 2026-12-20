@@ -1,4 +1,4 @@
-// The share link on the real app: what it reads (the stores, the scene's camera) and what a link acts on (share.ts holds the rules, as the original share-flow.js does).
+// The share link on the real app: what it reads (the stores, the scene's camera) and what a link acts on (share.ts holds the rules, as the share-flow.js does).
 import { useShell } from './store.ts';
 import { useUi } from '../ui-store.ts';
 import { slideIdAt } from '../deck/slide-at.ts';
@@ -46,7 +46,7 @@ export function shareNow(): ShareNow {
     yours: yoursRecipe(useEngine.getState().presetId ?? sh.patientId),
   };
 }
-/** The address that reopens what is on the screen (original share(): the page's own path and `#s=`; in a talk, the talk and its slide). */
+/** The address that reopens what is on the screen (share(): the page's own path and `#s=`; in a talk, the talk and its slide). */
 export const shareLinkNow = (): string => shareUrl(shareNow(), `${location.origin}${location.pathname}`);
 
 let camGen = 0;

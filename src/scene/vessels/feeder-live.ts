@@ -1,4 +1,4 @@
-// A conditional group of tributaries (the epigastric network of the caput, the umbilical and the caudate's own lane) is graded, not on or off: the original draws it at the model's own `live`, 0 to 1
+// A conditional group of tributaries (the epigastric network of the caput, the umbilical and the caudate's own lane) is graded, not on or off: it is drawn at the model's own `live`, 0 to 1
 // (stage-tubes.js feeders: `fd.live = lv`, `fd.w = w * k * fk * (0.5 + 0.5 * lv)`), so alpha is `live` and the width is `0.5 + 0.5 * live` of its full one: a caput network fills in, thin and faint, as the
 // paraumbilical route is recruited, and thins out as it closes. Here that is a dither share (the object's `fade`, composed with the dive's and the Circuit's: scene.ts composeFade) and the vertex stage's
 // `liveW`. The model's number is smooth in model time but stepped (a new patient jumps it), so the drawing chases it at the rate its draw-on and retract times give (PRESENCE_TIMES.other: 1500 in,
@@ -6,9 +6,9 @@
 import type { VesselObject } from './vessel-object.ts';
 import { PRESENCE_TIMES } from './presence-track.ts';
 
-/** The original width share of a tributary group at `live`: half of it at none, all of it at 1. */
+/** The width share of a tributary group at `live`: half of it at none, all of it at 1. */
 export const liveWidth = (live: number): number => 0.5 + 0.5 * live;
-/** Below this a group is not drawn at all (the original binds a tributary or strand only while `live > 0.02`). */
+/** Below this a group is not drawn at all (a tributary or strand only while `live > 0.02`). */
 export const LIVE_FLOOR = 0.02;
 
 interface Entry { obj: VesselObject; conditional: boolean; target: number; cur: number; seen: boolean }

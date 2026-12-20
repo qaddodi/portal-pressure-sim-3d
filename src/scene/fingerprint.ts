@@ -62,7 +62,7 @@ export class Printer {
 export const printString = (p: Fingerprint): string => `${p.key}|${p.sums.map((s) => s.toPrecision(17)).join(',')}`;
 
 /** How far a group's sums may move and still be the same figure: this share of the group's size (its sum of |x|, or of x squared for that sum). One ulp on every sin and cos in node moved
- *  the Anatomy's worst group by 5e-4 of its size (a smoothing step a thousandth of a unit apart: a third of an original pixel); a vessel grown, coiled or moved moves its group by far more. */
+ *  the Anatomy's worst group by 5e-4 of its size (a smoothing step a thousandth of a unit apart: a third of a pixel); a vessel grown, coiled or moved moves its group by far more. */
 export const TOL = 2e-3, ABS_TOL = 1e-9;
 
 /** Whether two fingerprint strings name the same figure: equal everywhere but the sums, and every sum within TOL of its group's size. */

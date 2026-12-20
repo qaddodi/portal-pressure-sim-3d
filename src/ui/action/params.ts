@@ -1,4 +1,4 @@
-// The patient's settings as the cards change them: the original updateParams (store.js) on the 3D app's engine. A change is a patch or a function on a copy of the
+// The patient's settings as the cards change them: the updateParams (store.js) on the 3D app's engine. A change is a patch or a function on a copy of the
 // current params; it goes to the worker (setParams) and is adopted here at once, so the next press reads what this one made. Every learner change is one history
 // entry with its label (what History and Undo list). The engine owns the numbers: nothing here computes a pressure.
 import { deepMerge } from '../../engine/hales/portal/scenario.js';
@@ -25,12 +25,12 @@ let future: Entry[] = [];
 type Hook = (a: { label: string; history: boolean; prev?: Params; next?: Params }) => void;
 const hooks = new Set<Hook>();
 
-/** The patient's settings now (the original `store.get().params`). Empty until the first patient is loaded. */
+/** The patient's settings now (the `store.get().params`). Empty until the first patient is loaded. */
 export function currentParams(): Params { return (patient.params ?? null) as Params; }
 
 let base: { id: string; params: Params } | null = null;
 /** A patient was loaded (a preset, a restart, a deep link): what it came with is a fact about the patient, not a change to undo, and the history starts again from there,
- *  as the original loadPreset does. `params` are the patient's own settings (the worker's `presetLoaded`). */
+ *  as loadPreset does. `params` are the patient's own settings (the worker's `presetLoaded`). */
 export function presetStarted(id: string, params: Params): void {
   base = { id, params: structuredClone(params) }; past = []; future = []; bump();
   patientStarted();
@@ -45,7 +45,7 @@ export function putChanges(k: KeptChanges): void {
   patientStarted();
   for (const h of hooks) h({ label: '', history: false });
 }
-/** The loaded patient's own settings (the original `presetBase`), or null when there is none yet. */
+/** The loaded patient's own settings, or null when there is none yet. */
 /** The patient as it stands now becomes the base: a slide's state, a link's or a restored patient's is a fact about the patient, not a change of the learner's. Treat's "Your changes" counts from
  *  here, Clear all returns here, and Undo does not walk back through what came before it. */
 export function rebase(): void { const p = currentParams(); if (!p) return; base = { id: base?.id ?? '', params: structuredClone(p) }; past = []; future = []; bump(); }

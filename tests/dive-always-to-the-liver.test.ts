@@ -19,7 +19,7 @@ const bin = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url
 setOrganData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
 void ORGAN_MESHES;
 
-// (restated for the placed anatomy, the only one now: the liver's one anchor is found by name on the placed courses, placedLiverPoint, not the old original plate's LIVER_PLANE)
+// (restated for the placed anatomy, the only one now: the liver's one anchor is found by name on the placed courses, placedLiverPoint, not the old plate's LIVER_PLANE)
 const ANCHOR = placedLiverPoint();
 const SIZES = [{ name: 'phone', w: 390, h: 780, safe: 34 }, { name: 'ipad', w: 820, h: 1180, safe: 20 }, { name: 'mac', w: 1440, h: 900, safe: 0 }];
 // the hand's zoom and pan: home, zoomed on the middle, and zoomed on other parts (stomach, colon, off the liver, far pans), the cases he reported

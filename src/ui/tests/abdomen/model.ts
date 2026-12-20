@@ -12,10 +12,10 @@ import { SEV, GRADE, GRADE_TIP, IAP_MAX, iapSev, IAP_WORD, IAP_SAY, r1 } from '.
 import type { M } from '../frame.ts';
 import { ALBUMIN_PER_L, DIURETICS_PANE, LVP_OVER_L, PER_L_TEXT, litres1, lvpAlbuminText } from '../../../decks/lvp-albumin.ts';
 
-export const FLUID_MIN_ML = 150;   // (below this there is nothing to tap: the original `a.volume > 150`)
+export const FLUID_MIN_ML = 150;   // (below this there is nothing to tap: `a.volume > 150`)
 export { IAP_MAX, IAP_SAY, IAP_WORD, GRADE, GRADE_TIP };
 
-/** The original labels and tips this pane writes that are not tables (instruments.js createAbdomen). tests/b11-abdomen.test.ts checks each against the original source when it is at hand. */
+/** The labels and tips this pane writes that are not tables (instruments.js createAbdomen). tests/b11-abdomen.test.ts checks each against the source when it is at hand. */
 export type AbTab = 'belly' | 'fluid';
 export const WORDS = {
   drain: 'Drain', noAscites: 'No ascites', albumin: 'Albumin', optional: 'Optional', advised: 'Advised',
@@ -28,7 +28,7 @@ export const WORDS = {
   views: [['belly', 'Abdomen'], ['fluid', 'Fluid balance']] as const, viewsAria: 'Ascites view',
   tiles: ['SAAG', 'Fluid protein', 'Fluid albumin'], unit: 'g/dL', none: 'No ascites to sample', little: 'Too little ascites to sample',
 } as const;
-// (the original card gives one dose, the rule's high end, ALBUMIN_PER_L[1]; the cut-off and the grams are the shared rule's, decks/lvp-albumin.ts)
+// (the card gives one dose, the rule's high end, ALBUMIN_PER_L[1]; the cut-off and the grams are the shared rule's, decks/lvp-albumin.ts)
 const HI = ALBUMIN_PER_L[1];
 export const albuminTip = (L: number, warn: boolean): string => (warn
   ? `For >${LVP_OVER_L} L, give albumin (${Math.round(L * HI)} g, ${HI} g per liter of ascites removed) to prevent post-paracentesis circulatory dysfunction.`
@@ -87,7 +87,7 @@ function tapNumbers(m: unknown, params: unknown): ReturnType<typeof tapOf> | nul
   return a ? tapOf(a.volume, a.albumin, (params as { albumin?: number } | null)?.albumin, a.totalProtein) : null;
 }
 
-/** The pane's readings from a frame's metrics and the patient's settings (the original createAbdomen update). `rate` is the held balance (balance-hold.js), or null before one.
+/** The pane's readings from a frame's metrics and the patient's settings (createAbdomen update). `rate` is the held balance (balance-hold.js), or null before one.
  *  `course`: the balance in mL a day a playing case says for its day (case/rate.ts, from the course's days); it stands in for the live rate in the line and the words under the litres, so the
  *  card reads the same on every device and at every moment of a stop. */
 export function abView(m: M, params: M, held: number | null, course: number | null = null): AbView | null {
@@ -114,9 +114,9 @@ export function abView(m: M, params: M, held: number | null, course: number | nu
   };
 }
 
-/** The belly's fluid, as the original writes it (instruments.js riseTxt: risen by sliding up inside the belly, whole percents; `fill` is 0 to 1). */
+/** The belly's fluid, (instruments.js riseTxt: risen by sliding up inside the belly, whole percents; `fill` is 0 to 1). */
 export const riseTxt = (fill: number): string => `0px ${100 - Math.round(fill * 100)}%`;
-/** The daily balance's arrow (the original rateLabel). */
+/** The daily balance's arrow (rateLabel). */
 export const RATE_ARROW = { up: '▲', down: '▼', steady: '' } as const;
 
 const sevTok = (s: string): string => (s === 'danger' ? 'danger' : s === 'caution' ? 'caution' : 'ok');
@@ -128,7 +128,7 @@ const ink = (pal: Palette, tok: string): Rgba => (pal.has(`${tok}-ink`) ? pal.to
 export const DIAL_NUM_Y = 63, DIAL_NUM_HALF = 0.5 * 25 * 0.85, DIAL_GAP = 3.5;
 
 /** The abdominal pressure as the left half of a dial: 0 at the bottom, 30 mmHg at the top, green below 12, amber to 20, red above; the coloured arc fills to the reading and a knob rides the ring.
- *  One drawing in a 76 × 128 box (the original iapDial), scaled to the box. `shown` is the knob's value as it glides, the reading otherwise. */
+ *  One drawing in a 76 × 128 box (iapDial), scaled to the box. `shown` is the knob's value as it glides, the reading otherwise. */
 export function dialFrame(iap: number, shown: number, w: number, h: number, pal: Palette): Frame {
   const k = w / 76, C = 64, R = 56, TX = 42, X = (x: number) => (x + 12) * k, Y = (y: number) => y * k;
   const pt = (v: number, r: number): [number, number] => { const t = Math.PI / 2 + (v / IAP_MAX) * Math.PI; return [C + r * Math.cos(t), C + r * Math.sin(t)]; };

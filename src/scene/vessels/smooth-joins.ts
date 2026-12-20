@@ -2,7 +2,7 @@
 // Built once from the network's own rules (network.ts: the run-on pairs, the forks), nothing here is drawn per frame, and nothing here is read unless the switch is on (join-mode.ts).
 //
 //   * Run-on pairs (two vessels that carry on into one another): the two tubes share the join's ring (same centre, same radius: both ease to the mean width over the last 30 %,
-//     including pairs of different caliber that the original rule leaves with a step), have no cap there, and the vertex shader eases their live engine widths to one as well (`mate`),
+//     including pairs of different caliber that the rule leaves with a step), have no cap there, and the vertex shader eases their live engine widths to one as well (`mate`),
 //     so no ring or step shows when the engine widens one and not the other.
 //   * Branch ends (a vessel that ends on a trunk without carrying on into it): the end is moved onto the trunk's centreline (`attach`, shape.ts `fitEnds`) and its collar and cap kept
 //     inside the trunk, so there is no gap between the branch's last ring and the trunk's wall and no cap standing out of the far side.
@@ -15,7 +15,7 @@ import { runsInto } from './starts.ts';
 export interface SmoothEnds {
   /** radius at each end as a share of `radius` (a run-on pair eases to the mean of the two) */
   taper?: readonly [number, number];
-  /** the share of the course each end's taper eases over: 0.3 (the original tubes' own) except a wide vein narrowing into a thin bed, which funnels over the whole of it */
+  /** the share of the course each end's taper eases over: 0.3 (tubes' own) except a wide vein narrowing into a thin bed, which funnels over the whole of it */
   span: readonly [number, number];
   /** the end carries on into another tube: no cap */
   joined: readonly [boolean, boolean];
@@ -29,7 +29,7 @@ export interface SmoothEnds {
   free: readonly [boolean, boolean];
 }
 
-/** How close a branch's end has to be to a trunk (in the trunk's radii) to be moved onto its centreline: nearer than this is a drawing gap or stub, farther is the original art's own placing. */
+/** How close a branch's end has to be to a trunk (in the trunk's radii) to be moved onto its centreline: nearer than this is a drawing gap or stub, farther is the art's own placing. */
 export const ATTACH_REACH = 1.6;
 /** The share of a trunk's radius a branch's end collar and cap may take while buried in it (so they never stand out of its far wall). */
 export const BURY = 0.8;
@@ -62,7 +62,7 @@ function build(): ReadonlyMap<string, SmoothEnds> {
     // strands it feeds (Mohammad, 20 Nov: "this junction should be smooth. I thought you smoothened every junction"). Only the live width and the cap: a collateral keeps its own end radius (shape.ts narrowTo, the strands' own taper), so
     // no `taper`, no funnel here.
     if (isCollateral(a.v) || isCollateral(b.v)) {
-      // (two collaterals the original rule runs on into one another are one vessel at that node: the coronary vein and the varices' drain to the azygos, the fundal varices into the gastrorenal shunt)
+      // (two collaterals the rule runs on into one another are one vessel at that node: the coronary vein and the varices' drain to the azygos, the fundal varices into the gastrorenal shunt)
       taken.add(`${a.v.id}|${a.end}`); taken.add(`${b.v.id}|${b.end}`);
       const da = outward(a.v, a.end), db = outward(b.v, b.end);
       const straight = !!da && !!db && da[0] * db[0] + da[1] * db[1] + da[2] * db[2] < -0.9;
@@ -84,7 +84,7 @@ function build(): ReadonlyMap<string, SmoothEnds> {
   };
   const at = new Map<string, { v: NetVessel; end: 0 | 1 }[]>();
   for (const v of mains) for (const [n, end] of [[v.from, 0], [v.to, 1]] as const) { const a = at.get(n) ?? []; a.push({ v, end }); at.set(n, a); }
-  // the original rule's own run-on pairs first (they pick the pair at a fork), then the nodes of exactly two
+  // the rule's own run-on pairs first (they pick the pair at a fork), then the nodes of exactly two
   for (const r of RUN_ONS) { const a = byId.get(r.a), b = byId.get(r.b); if (a && b) pair({ v: a, end: r.ia }, { v: b, end: r.ib }); }
   // a vessel that runs on into another's START (starts.ts RUNS_INTO: ascending lumbar into azygos, Plan 16D) is one tube with it: the raw courses do not meet there, so the pair is made here
   for (const v of mains) { const into = runsInto(v.id), b = into ? byId.get(into) : undefined; if (b) pair({ v, end: 1 }, { v: b, end: 0 }); }

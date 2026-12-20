@@ -9,7 +9,7 @@ import { PLEXUS_EDGES } from '../../engine/vessel-data.ts';
 // (the vessels the figure draws behind the organs are the occlusion table's rows, scene/compositor.ts OCCLUSION: the veil copies, the organ veil and the focus reveal read the one table)
 import { vesselsBehind } from '../compositor.ts';
 export { NODE_POS_PLANE, EDGE_PATH_PLANE, HIDDEN_NODES } from '../vessels/paths.ts';
-// The original sets name a vein by the piece ids the original engine cut it into (`IVC_IS_1`, `ILI_IVC_1`). The engine's junction table cuts a vein at every row (27 Nov),
+// The sets name a vein by the piece ids it was cut into (`IVC_IS_1`, `ILI_IVC_1`). The engine's junction table cuts a vein at every row (27 Nov),
 // so a set that has a vein has ALL its pieces, whatever their number: a host in the set brings every piece of it.
 const pieces = JUNCTION_PIECES as Record<string, readonly string[]>;
 const wholeVeins = (ids: ReadonlySet<string>): ReadonlySet<string> => new Set([...ids].flatMap((id) => (pieces[id] ? [...pieces[id]!] : [id])));

@@ -1,5 +1,5 @@
 @layer components {
-/* The stent cards (tool-stent.js): the pictures stack in one column; the switches are the Tests dock's switch look (the original-11-deck-visuals.css .sc-color, .sc-lens, .sc-tracesw). */
+/* The stent cards (tool-stent.js): the pictures stack in one column; the switches are the Tests dock's switch look (11-deck-visuals.css .sc-color, .sc-lens, .sc-tracesw). */
 .pz-stent { display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; box-sizing: border-box; color: var(--text); }
 .pz-stent-sw { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; flex: none; align-self: center; }   /* (a choice told by weight, as the action card's: .ac-seg in action/action.css) */
 .pz-stent-btn { position: relative; appearance: none; display: inline-flex; flex-direction: column; align-items: center; border: 0; background: transparent; color: var(--text-3); font: 500 max(12px, var(--fs-data, 13px)) / var(--hit) var(--ui, system-ui); padding: 0; cursor: pointer; min-height: var(--hit); transition: color var(--d-small) var(--ease); }

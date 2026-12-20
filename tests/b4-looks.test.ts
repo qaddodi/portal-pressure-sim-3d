@@ -22,7 +22,7 @@ import { presetState } from './b4-presets.ts';
 
 const shared = (s: CelScene) => (s as unknown as { shared: CelShared }).shared;
 
-test('the kidney has its own plum in every look (original --organ-kidney), not the spleen\'s', () => {
+test('the kidney has its own plum in every look (--organ-kidney), not the spleen\'s', () => {
   assert.equal(ORGAN_STYLE['kidney-l']!.tone, 'kidney');
   assert.equal(LOOKS.light.kidney, '#A27F99'); assert.equal(LOOKS.soft.kidney, '#94718A');   // (Blush, docs/approved/palette-blush.md) assert.equal(LOOKS.dark.kidney, '#A07E8E');
   for (const id of LOOK_IDS) assert.notEqual(PALETTES[id].tones.kidney, PALETTES[id].tones.spleen, id);
@@ -114,7 +114,7 @@ test('the pool level: a fuller pool stands higher, the jet lands inside the box,
 });
 
 
-test('a stenosis pinches the vessel at its middle in the original waist, and a vessel with none is untouched', () => {
+test('a stenosis pinches the vessel at its middle in its waist, and a vessel with none is untouched', () => {
   const sig = waistSigma(8, 200);
   assert.equal(waistNarrow(0.6, 0.5, sig), 0.6);
   assert.ok(waistNarrow(0.6, 0.5 + 3 * sig, sig) < 0.001, 'smooth back to the full lumen');

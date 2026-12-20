@@ -1,6 +1,6 @@
 // The corner credit (`.stage-credit`, credit.js) at the figure's bottom-left corner, 12 px in; where a bar covers it (the thumb dock spans the width) it rides above the view pill.
 // It is put once per layout change, never per frame.
-// the original credit.js rule, copied (credit-spots.js): the credit is never on or touching a bar, a card or a menu; a bottom corner rises above whatever covers it, then the
+// the credit.js rule, copied (credit-spots.js): the credit is never on or touching a bar, a card or a menu; a bottom corner rises above whatever covers it, then the
 // other corners are tried, and with none free it is hidden (`covered`). The translucent bottom bar used to show the line through itself.
 import { useLayoutEffect, useRef } from 'react';
 import { useUi } from '../ui-store.ts';

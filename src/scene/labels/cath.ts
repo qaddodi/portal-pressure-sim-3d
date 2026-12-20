@@ -1,10 +1,10 @@
 // The catheter's readings on the figure: a tag (words with a halo, "FHVP 8.1 mmHg" on one line, the station labels' own look) with a leader and a dot to the point
 // it was taken at (FHVP at the tip, WHVP ahead of it), then, when the result is in, the two readings stacked with a bracket joining them, the HVPG they give beside
-// it, and a thin leader from each reading to where it was taken (the original stage-cath.js, cath-pill.js, cath-place.js; app.css .cath-sum). There is no card, no
-// glass and no pointer: the original speech-bubble outline is not copied here at all (Mohammad, 22 and 23 Nov).
+// it, and a thin leader from each reading to where it was taken (the stage-cath.js, cath-pill.js, cath-place.js; app.css .cath-sum). There is no card, no
+// glass and no pointer: the speech-bubble outline is not copied here at all (Mohammad, 22 and 23 Nov).
 //
-// Nothing here is a number of this file's own. The sizes, gaps, bracket, leader, delays and curves are LABEL_STYLE (names.ts, read from the original source by
-// the retired copy script); the places of the readings are the original's own code, copied whole (cath2d/*.copied.js). What is written here is the sums that
+// Nothing here is a number of this file's own. The sizes, gaps, bracket, leader, delays and curves are LABEL_STYLE (names.ts, read from the source by
+// the retired copy script); the places of the readings are the code, copied whole (cath2d/*.copied.js). What is written here is the sums that
 // join them to a screen of the 3D figure: how big a tag is (worked out from the text's width, so node can judge it), where the stack's rows stand, and the leaders'
 // paths. Pure: no DOM, no three.js.
 import { easeMove, easeArrive } from '../../clock/tween.ts';
@@ -32,7 +32,7 @@ const ceil2 = (n: number) => Math.ceil(n * 100) / 100;
 
 // ── the type and the tag ──
 
-/** The air round a tag's words in its box, px (a mark's, the original's own MARK_AIR). */
+/** The air round a tag's words in its box, px (a mark's, the MARK_AIR). */
 export const TAG_AIR = 2;
 /** A reading's type at this screen: the station labels' own roles (a name, a number, a unit), so "FHVP 8.1 mmHg" reads as "Varices 17.7" does. */
 export interface TagType { name: number; num: number; unit: number; /** the portal blood's split headline only */ big: number; gapVal: number; gapUnit: number; air: number; line: number }
@@ -105,7 +105,7 @@ export interface PillOut {
 
 const shiftBox = (b: Box, dx: number): Box => ({ x0: b.x0 - dx, y0: b.y0, x1: b.x1 - dx, y1: b.y1 });
 
-/** The two readings' places, together (cath-pill.js placePillsInto, the original's own): above or below their points and slid sideways so neither stands on a
+/** The two readings' places, together (cath-pill.js placePillsInto, the own): above or below their points and slid sideways so neither stands on a
  *  card, the stage's edge or the other. A reading keeps its place while it stays clear (cath-pill.js pillsClear), and only then; the tag is kept in the band
  *  with its leader on the point (stage-cath.js cathLabels). */
 export function placePills(items: readonly PillIn[], band: Band, blockers: readonly Box[], bands: readonly VesselBand[] = []): PillOut[] {
@@ -229,7 +229,7 @@ export interface SumGeom {
   tight: boolean; swap: boolean;
 }
 
-/** The stack box's least height, px. The original draws the bracket as an `<svg>` with no height until it has measured the box, and an svg with no height is
+/** The stack box's least height, px. The bracket is an `<svg>` with no height until it has measured the box, and an svg with no height is
  *  150 px tall (the replaced-element default), so its box (`.cath-sum-box`, items centred) is never shorter than that: on a phone the two one-line
  *  readings (about 75 px) stand centred in a 150 px box, which is what the placing and the leaders' room are worked from. Copied, not corrected. */
 export const STACK_MIN_H = 150;
@@ -252,7 +252,7 @@ export function sumLayout(t: TagType, rows: readonly [Reading, Reading], calc: R
   };
 }
 
-/** The stack's top-left (cath-place.js placeBeside, the original's own): beside the points, above or below them, clear of the cards and of the vein between the
+/** The stack's top-left (cath-place.js placeBeside, the own): beside the points, above or below them, clear of the cards and of the vein between the
  *  points, whichever covers least. Canvas px in and out. */
 export function placeStack(tip: Pt, ahead: Pt, bw: number, bh: number, band: Band, blockers: readonly Box[], mid = false): { x: number; y: number } {
   if (mid) return placeMid(tip, ahead, bw, bh, band, blockers);
@@ -267,7 +267,7 @@ export function placeStack(tip: Pt, ahead: Pt, bw: number, bh: number, band: Ban
 
 /** The EUS-PPG's stack (`mid`): midway between its two points, which stand far apart (the hepatic vein's and the portal vein's), so its leaders are short. It stands beside them (right,
  *  else left, whichever
- *  covers less of a card), centred on the middle of the two, kept in the band. The original placing keeps clear of the whole stretch between the points and so sent it to the top of the screen
+ *  covers less of a card), centred on the middle of the two, kept in the band. The placing keeps clear of the whole stretch between the points and so sent it to the top of the screen
  *  (Mohammad, 23 Nov). */
 export function placeMid(tip: Pt, ahead: Pt, bw: number, bh: number, band: Band, blockers: readonly Box[]): { x: number; y: number } {
   const S = C.STACK, top = stackTop(band), lim = band.y1, yMax = Math.max(top, lim - bh - 12);
@@ -300,7 +300,7 @@ export function leadersOf(boxAt: Pt, geom: SumGeom, points: readonly [Pt, Pt], t
   return { d, dots: [[points[0][0] - x, points[0][1] - y], [points[1][0] - x, points[1][1] - y]] };
 }
 
-/** The stack's order of rows and its leaders as the original plans them (cath-leads.js, copied): the order that follows the points (the reading whose point stands lower is
+/** The stack's order of rows and its leaders (cath-leads.js, copied): the order that follows the points (the reading whose point stands lower is
  *  the lower row; a near tie keeps `kept`), the other order only when the first crosses its leaders or runs one through the other row and the other does not.
  *  The rows' sizes come from `geom`, whatever order it was laid out in; the leaders leave straight out of their rows (beside the points), from the edge that faces
  *  them, or round the column's far end. Paths in the box's own frame, with the dots on the points; `swap` is the order to lay the rows out in, `clean` whether nothing crosses. */
@@ -390,7 +390,7 @@ export function placeClean(at: { x: number; y: number }, geom: SumGeom, points: 
   return best ? { x: best.x, y: best.y, plan: best.plan } : { ...at, plan: first };
 }
 
-/** Where the numbered stack stands (no leaders: the rows and the points carry the numbers 1 and 2). Its box is 150 px tall (STACK_MIN_H, the original svg default) round readings that fill about
+/** Where the numbered stack stands (no leaders: the rows and the points carry the numbers 1 and 2). Its box is 150 px tall (STACK_MIN_H, the svg default) round readings that fill about
  *  half of that,
  *  so a place is judged by what is drawn (the rows, the bracket, the HVPG), not by the empty box: the stack never stands on a point or on the vein between them, with the air a number
  *  beside a point needs
@@ -426,7 +426,7 @@ export const numberRows = (rows: readonly [Reading, Reading]): [Reading, Reading
 
 // ── how they come ──
 
-/** A CSS cubic-bezier, solved: the original's own curves (tokens.css --ease-move, --ease-arrive). */
+/** A CSS cubic-bezier, solved: the curves (tokens.css --ease-move, --ease-arrive). */
 export function bezier([x1, y1, x2, y2]: readonly number[]): (t: number) => number {
   const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
   const X = (t: number) => ((ax * t + bx) * t + cx) * t, Y = (t: number) => ((ay * t + by) * t + cy) * t;

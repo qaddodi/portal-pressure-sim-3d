@@ -1,4 +1,4 @@
-// The talk's side of the Presenter view (original presenter-view.js, copied as kit/presenter-view.js): while a talk is on show, every position it reaches is published to a second
+// The talk's side of the Presenter view (presenter-view.js, copied as kit/presenter-view.js): while a talk is on show, every position it reaches is published to a second
 // window (?presenter-view=<session>, presenter-window.ts), and that window's Next, Back and jump come back here. One talk, one session, so a second tab never takes this one's keys.
 import { useUi, stepNext } from '../ui-store.ts';
 import { useShell } from '../shell/store.ts';

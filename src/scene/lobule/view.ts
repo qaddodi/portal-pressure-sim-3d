@@ -1,11 +1,11 @@
-// The lobule's host: its network (built once from the same layout the original draws, geometry.ts), the model's state eased toward the engine's frame, the layers and their fades, the lens's
-// ink context, the wedge's wash, what a tap lands on (the original's own rule, pick.ts), the halo on a tapped part (mark.ts) and the out-of-focus neighbouring lobules (field.ts). It draws nothing
+// The lobule's host: its network (built once from the same layout geometry.ts holds), the model's state eased toward the engine's frame, the layers and their fades, the lens's
+// ink context, the wedge's wash, what a tap lands on (pick.ts), the halo on a tapped part (mark.ts) and the out-of-focus neighbouring lobules (field.ts). It draws nothing
 // of the lobule itself: every vessel, cell and mouth is the 3D lobule's (micro3d/lobule3d.ts), which reads its state from here (Mohammad 20 Nov 2026: "remove the 2D stuff from the code").
 //
 //   const lobule = new LobuleView(cel.shared, { look });           cel.scene.add(lobule.group);
 //   lobule.setVisible(true);                                       // the view is on (nothing is stepped while it is off)
 //   lobule.setModel(lobuleModel(frame, healthy));                  // from the engine frame; states ease in, nothing jumps
-//   lobule.setLayers({ lymph: true, zones: false });               // the toolbar's Layers (the original starts with lymph on)
+//   lobule.setLayers({ lymph: true, zones: false });               // the toolbar's Layers
 //   lobule.startWash(now) / stopWash();                            // HVPG slide 5: the wedge's amber from the central vein out
 //   lobule.update(now) → true while anything moves                 // called by the scene, in the clock's order
 import { type Camera, type Group, Matrix4, Plane, type Ray, Vector2, Vector3 } from 'three';
@@ -43,19 +43,19 @@ import { smoothstep } from '../../shared/motion.ts';
 /** Tags hang just over the plate (it is flat: a point any higher would slide against the tissue as the view turns). */
 const ANCHOR_Z = 0.05;
 const R = LOBULE_R;
-/** The Bile layer's widest canaliculus and its canals of Hering (lobule radii; original lobule-bile.js). */
+/** The Bile layer's widest canaliculus and its canals of Hering (lobule radii). */
 const BC_R = 0.0036, BH_R = 0.0075;
-/** the original's three dark shares of a sinusoid kind that congestion widens (zone 3: 1 - smooth(0.24, 0.56, rho), at the middle of each generation): radiusAt's `1 + 1.5 congU z3`. */
+/** the three dark shares of a sinusoid kind that congestion widens (zone 3: 1 - smooth(0.24, 0.56, rho), at the middle of each generation): radiusAt's `1 + 1.5 congU z3`. */
 /** Ids of the Bile layer's vessels for picking. */
 const BILE_ID = 2_000_000;
-/** the original's lymphatic caliber against the healthy flow (lobule-zoom-field.js lyWr): 1 at a normal rate. */
+/** the lymphatic caliber against the healthy flow: 1 at a normal rate. */
 const lyWr = (lr: number, k: number) => 1 + k * smooth(1, 4, lr) - 0.12 * (1 - smooth(0.3, 1, lr));
 
 // (zonemarks: the numbers 1 2 3 and their arrows across the lobule, zone-marks.ts; a slide's own, drawn by the captions)
 // (units: the unit's outline drawn even for the Classic lobule, a slide's own (geometry.ts units); free play draws it only for a unit that is not the Classic one)
 export interface LobuleLayers { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean; reticulin?: boolean; hne?: boolean; zonemarks?: boolean; units?: boolean }
 export interface LobuleViewOptions { look?: LookId; canvas?: MakeCanvas }
-/** How long the surround takes to grey (or come back) when the lens changes (original: the lens crossfade). */
+/** How long the surround takes to grey (or come back) when the lens changes. */
 const GREY_MS = 350;
 /** The regular hexagon's corners and the Voronoi cell's they are eased onto (the k-th onto the k-th). */
 const HEX6 = hexAbout([0, 0]);
@@ -157,7 +157,7 @@ export class LobuleView {
     this.model = m;
     const g = this.goal;
     g.fibSin = m.fibSin; g.fibPre = m.fibPre; g.fibPost = m.fibPost; g.congU = m.congU; g.septU = m.septU; g.act = m.act; g.psvdU = m.psvdU ?? 0; g.nrhU = m.nrhU ?? 0;
-    g.lum = m.zone.sin ** -0.12;   // (original radiusAt: the sinusoid's width is / sin^0.12 and, by zone 3's share of each generation, x (1 + 1.5 congU))
+    g.lum = m.zone.sin ** -0.12;   // (radiusAt: the sinusoid's width is / sin^0.12 and, by zone 3's share of each generation, x (1 + 1.5 congU))
     // (the blood's speed follows the heart: the live beat's flow when there is one, the shown mean's otherwise; the colours, widths and readings above are the steady model's)
     g.flow = beat ? (beat.rev ? -Math.abs(beat.flow) : Math.abs(beat.flow)) : m.rev.sin ? -Math.abs(m.flow) : Math.abs(m.flow);
     g.portal = m.rev.pre ? -Math.abs(m.portal) : Math.abs(m.portal);
@@ -185,7 +185,7 @@ export class LobuleView {
   get currentLens(): LensId { return this.lens; }
   get askedLens(): LensId { return this.asked; }
   private asked: LensId = 'pressure';
-  /** Every lens but Pressure (and the neutral one) greys the anatomy's organs; the neighbouring lobules take the same grey (original: surroundGrade). */
+  /** Every lens but Pressure (and the neutral one) greys the anatomy's organs; the neighbouring lobules take the same grey. */
   private greyGoal(): number { return this.lens !== 'pressure' && this.lens !== ('neutral' as LensId) ? 1 : 0; }
   /** The tissue the field should show: the model's targets (painted once per state, not every eased frame). */
   /** Asks the neighbours' tile while hidden (the priming), so the first zoom in finds it laid (it was first asked at the first shown frame). */
@@ -241,7 +241,7 @@ export class LobuleView {
     return moving;
   }
 
-  /** A vessel's radius at its sample i as drawn now, in lobule radii: the original's radiusAt (widths.ts) with the state's widening and narrowing. */
+  /** A vessel's radius at its sample i as drawn now, in lobule radii: radiusAt (widths.ts) with the state's widening and narrowing. */
   radiusNow(t: PickTube, i: number): number {
     const c = this.cur, k = t.kind, n = t.pts.length;
     if (k === 's0' || k === 's1' || k === 's2' || k === 'an') { const rho = (t as Course).rho[i]!; return sinRadius(k, rho) * c.lum * (1 + 1.5 * c.congU * congShare(rho)); }
@@ -263,7 +263,7 @@ export class LobuleView {
   /** The central vein's radius as drawn now (lobule radii). */
   get cvRadiusNow(): number { return (DISC_R.cv + 0.05 * this.cur.congU) * (1 - 0.3 * this.cur.fibPost); }
 
-  /** What a tap at lobule-plane point (x, y) (lobule radii, y down) is, with `pxPerR` screen pixels to a radius (the original's own rule, pick.ts). */
+  /** What a tap at lobule-plane point (x, y) (lobule radii, y down) is, with `pxPerR` screen pixels to a radius (pick.ts). */
   hit(x: number, y: number, pxPerR: number): LobuleHit | null {
     return lobuleHit(this.net, [...this.net.courses, ...this.bilePick], {
       septU: this.cur.septU, lymphOn: this.layers.lymph, bileOn: this.layers.bile, radius: (t, i) => this.radiusNow(t, i), cvRadius: this.cvRadiusNow, pxPerR,

@@ -37,7 +37,7 @@ const TAG = 'fibro';
 const { F: FIELDS, NB, t0: WAVE_T0 } = elastogramInputs();
 const reducedMotion = reduced;
 
-// the simulation's clock for the picture (original clock.js simTime): it stops while the model is paused and carries on from the same value on resume
+// the simulation's clock for the picture: it stops while the model is paused and carries on from the same value on resume
 let acc = 0, lastReal: number | null = null;
 function simTime(now: number, running: boolean): number {
   if (lastReal !== null && running) acc += Math.min(Math.max(now - lastReal, 0), clock.hitchCap(200));
@@ -98,7 +98,7 @@ function StiffBar({ organ, isSlide, platelets, bar, noteAside }: { organ: OrganI
 }
 
 interface FibroIn {
-  /** a slide's data card: the slide's own numbers (slide/pin.ts), no Liver/Spleen switch (original createFibroScan switcher: false) */ slide?: boolean
+  /** a slide's data card: the slide's own numbers (slide/pin.ts), no Liver/Spleen switch */ slide?: boolean
   /** a slide's tool.bar === false leaves the stiffness bar out; platelets: the slide's tiles name `plt` (the bar then says the platelets too) */ bar?: boolean; platelets?: boolean
 }
 export function FibroPane(props: PaneProps & FibroIn) {
@@ -195,7 +195,7 @@ function FibroBody({ plot, noteAside = false, side = false, slide = false, bar =
 
   // The approved layout (docs/approved/instrument-layout.md, FibroScan): the head (Liver | Spleen, the one raised control), the screen (the elastogram, its kPa in its own top line), the
   // approved stiffness bar under it and the line under the bar: the bar's note (the rule of five, the 15 to 25 kPa note, the 100 Hz probe's, or the congested or vascular note; Mohammad,
-  // 3 Dec 2026), which steps aside where the sheet has no room for it (pane-need.ts resolveNeed). A slide's card has no head and no line (original createFibroScan switcher: false; it never drew the
+  // 3 Dec 2026), which steps aside where the sheet has no room for it (pane-need.ts resolveNeed). A slide's card has no head and no line (it never draws the
   // note). Its look is fibro.css, the one sheet that names .fibroscan-*; a host sizes the box by [data-box="fibroscan"] and nothing inside it.
   const rows = ((ORGAN as Record<string, { rows?: [string, string][] }>)[organ]?.rows ?? []);
   return (

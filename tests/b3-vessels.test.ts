@@ -162,13 +162,13 @@ test('a vessel starts and ends where the figure puts its end nodes (a course tha
   let on = 0; const mapped = NETWORK.filter((v) => !v.feeder); for (const v of mapped) for (const [n, p] of [[v.from, v.pts[0]!], [v.to, v.pts[v.pts.length - 1]!]] as const) { const q = PLACED_NODE_3D[n]; if (q && Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 0.002) on++; } assert.ok(on > mapped.length, `${on} ends sit on their nodes`);
 });
 
-test('over and under follow the original tiers: the portal tree over the network, the network over the collaterals, arteries beside, the cava behind', () => {
+test('over and under follow the tiers: the portal tree over the network, the network over the collaterals, arteries beside, the cava behind', () => {
   const z = (id: string) => NETWORK_BY_ID.get(id)!.pts[0]![2];
   // (placed: tiers are draw-order hints only, each course has the placement's depth: the portal trunk is still in front of the hepatic vein and the cava, the rest is the placement's, pinned point for point above)
   assert.ok(z('PV_TRUNK') > z('RHV_IVC') && z('PV_TRUNK') > z('IVCS_RA'), 'portal trunk over the hepatic vein and the cava');
 });
 
-test('widths are the original figure\'s: the portal trunk, an artery at half, the liver\'s beds fixed', () => {
+test('widths: the portal trunk, an artery at half, the liver\'s beds fixed', () => {
   const pv = NETWORK_BY_ID.get('PV_TRUNK')!, ha = NETWORK_BY_ID.get('A_HEP')!, sin = NETWORK_BY_ID.get('SIN_RR')!;
   const d = (id: string) => (EDGES as { id: string; d?: number; dMax?: number }[]).find((e) => e.id === id)!;
   assert.equal(pv.radius, radiusOf(vesselPx(d('PV_TRUNK').d ?? 12)));

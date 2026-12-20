@@ -1,4 +1,4 @@
-// The Readouts pane's rows, worked out from the model's metrics exactly as the original's readouts-pane.js and dock.js do: each tile's value, its decimals and unit, the status word and
+// The Readouts pane's rows, worked out from the model's metrics exactly as the readouts-pane.js and dock.js do: each tile's value, its decimals and unit, the status word and
 // colour band (the tile's own `s` and `st`), and where it sits on its scale bar. Pure: the same metrics give the same rows. The tile table is dock.js's, copied.
 import { TILES, GROUPS } from './kit/dock-tiles.js';
 import { VITALS, vitalReading, bpText } from './kit/vital-read.js';
@@ -19,7 +19,7 @@ export interface Row {
   /** a blood pressure is written 120/80 (93): the part before the mean */
   pre?: string;
   word: string; band: Band;
-  /** the unit and its small extra ("%" and " of tear stress"), as the original tile writes them in two pieces (tile-el.js) */
+  /** the unit and its small extra ("%" and " of tear stress"), as the tile writes them in two pieces (tile-el.js) */
   u?: string; ux?: string;
   /** the blood pressure's three pieces: "120/80", then the mean ("93") in brackets (readouts-pane.js .v-bp, .v-map) */
   bp?: { pre: string; mean: string };
@@ -49,7 +49,7 @@ export interface Static {
   vital: boolean; bp: boolean;
 }
 const posOf = (S: readonly [number, number, ...unknown[]]) => (v: number) => pos(S[0], S[1], v);
-/** The tiles of each group, in the original dock's order (dock.js TILES, GROUPS). */
+/** The tiles of each group, in the dock's order (dock.js TILES, GROUPS). */
 export function tileStatics(): { group: string; label: string; tiles: Static[] }[] {
   return GROUP_LIST.map(([g, label]) => ({
     group: g, label,
@@ -133,7 +133,7 @@ export function vitalRows(m: M, running: boolean, now: number, state: Record<str
   });
 }
 
-/** The tab's reading: readouts past a cut-off now. (The original also counted the abdominal perfusion pressure, which has no cut-off, so a healthy patient read "1 abnormal": left out here.) */
+/** The tab's reading: readouts past a cut-off now. (The abdominal perfusion pressure has no cut-off, so it is not counted: counting it made a healthy patient read "1 abnormal".) */
 export function readoutsSummary(m: M, params: unknown): string {
   let n = 0;
   // lint-ok long-line: as it stood; the line only lost its dead eslint-disable comment; lint-ok unsafe-cast: as it stood; the line only lost its dead eslint-disable comment

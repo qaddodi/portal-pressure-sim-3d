@@ -1,4 +1,4 @@
-// The names, short forms, priorities and key words are the original, character for character.
+// The names, short forms, priorities and key words are held character for character.
 // content hash 74c3e69b69ad
 
 export const LABEL_NAMES = {

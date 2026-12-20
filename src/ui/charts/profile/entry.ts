@@ -1,6 +1,6 @@
 // The registry entry of the profile chart (one file per chart, so the threads that port the charts never edit the same lines of registry.ts).
 // Specimens: made-up but plausible pressures (the model's shapes: a cirrhotic liver's fall at the sinusoid, a clot in the portal vein, a block after the liver),
-// never a patient. The original gallery's specimens are profile/default, spans, from, block-pvt and block-hepatic (src/ui/gallery/catalog.js).
+// never a patient. The gallery's specimens are profile/default, spans, from, block-pvt and block-hepatic (src/ui/gallery/catalog.js).
 import type { ChartKind } from '../registry.ts';
 import type { ChartCtx } from '../Chart.tsx';
 import { profileFrameAtRest } from './frame.ts';

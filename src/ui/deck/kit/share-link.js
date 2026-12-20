@@ -1,4 +1,4 @@
-// @ts-nocheck (the original's own file, kept character for character)
+// @ts-nocheck (kept character for character)
 // Share links (#s=…) are read from a URL anyone can edit, so nothing in one is applied as it stands: keys that
 // could reach an object's prototype are dropped as the JSON is read, and the view, selection, camera and
 // patient are checked against what the app can show. A link the app wrote itself always passes unchanged.

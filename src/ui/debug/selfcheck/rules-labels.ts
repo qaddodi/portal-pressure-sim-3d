@@ -1,4 +1,4 @@
-// Labels stay clear and whole (the original label rules, read from the labels and cards parts).
+// Labels stay clear and whole (label rules, read from the labels and cards parts).
 import { registerRule } from '../core/rules.js';
 import { area, overlap, inside, isUp, pct, type Box } from './helpers.ts';
 

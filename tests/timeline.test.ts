@@ -1,4 +1,4 @@
-// The timeline's rules, as the original createTimeline has them (src/ui/timeline.js): a change is debounced into one entry, an action or a jump is its own, an event is an
+// The timeline's rules, as createTimeline has them (src/ui/timeline.js): a change is debounced into one entry, an action or a jump is its own, an event is an
 // entry, going back keeps later entries ahead until something new happens, Undo and Redo walk the restorable ones, a reset drops every timer of the history before it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

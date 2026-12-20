@@ -1,6 +1,6 @@
 // THE ROUTES ON THE PLACED ANATOMY (anatomy integration, docs/approved/anatomy-placement.md). A catheter's route is laid IN 3D on the vessels' drawn centrelines
-// (vessels/centreline.ts centrelineOf: the course and radius each tube is built from, whatever placement it holds), never on courses with tier depths: the same specs as route.ts (the original
-// app's legs, names, stops and shares), the same builder, on a geometry whose points are [figure x, figure y, depth in figure units]. The route's `raw3` is the vessels' own centreline at every sample
+// (vessels/centreline.ts centrelineOf: the course and radius each tube is built from, whatever placement it holds), never on courses with tier depths: the same specs as route.ts (its
+// legs, names, stops and shares), the same builder, on a geometry whose points are [figure x, figure y, depth in figure units]. The route's `raw3` is the vessels' own centreline at every sample
 // (route3d.ts lays the device on it and rounds the corners inside the lumen), `pts` its projection on the figure, `cum` its length in 3D, so every reader of a route keeps working.
 // The HVPG wedges in the MAIN right hepatic vein, not its branch (Mohammad 24 Nov, replacing question 4): the tip goes out along the vein's trunk and stops short of its fork (WEDGE_ALONG).
 import { JUNCTION_PIECES } from '../../engine/hales/portal/topology.js';

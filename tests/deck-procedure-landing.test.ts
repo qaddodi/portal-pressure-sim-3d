@@ -18,7 +18,7 @@ import { loadSource } from '../src/decks/source.ts';
 test('only Back from the slide after lands a procedure slide done; any other way in lands before the procedure', () => {
   assert.equal(landsDone(5, 4), true);
   assert.equal(landsDone(3, 4), false, 'forward');
-  assert.equal(landsDone(9, 4), false, 'a jump back opens before, as the original');
+  assert.equal(landsDone(9, 4), false, 'a jump back opens before');
   assert.equal(landsDone(-1, 0), false, 'the first arrival');
   const s = { procedure: 'tips' as never };
   assert.equal(opensBefore(s, true, false), true);

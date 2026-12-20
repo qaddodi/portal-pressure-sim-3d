@@ -1,6 +1,6 @@
 // The few helpers the copied "From readings" files call (copied/*.copied.js, the retired copy script), on the 3D app: util.js's element builder, icon, popover,
 // crossfades and announcer; ease.js's and motion.js's constants; prefs.js and caught.js. The flow's own markup, words and rules are the copies; this file is only what they
-// stand on. The "popover" here is the 3D menu (the one menu shell, surface/Menu.tsx, on the original `.menu.fr-pop` rules): FromReadings.tsx hands its body over with setPopoverHost.
+// stand on. The "popover" here is the 3D menu (the one menu shell, surface/Menu.tsx, on the `.menu.fr-pop` rules): FromReadings.tsx hands its body over with setPopoverHost.
 // Nothing here asks for a frame: a swap is two opacity animations on the compositor (Web Animations).
 import { announce as say } from '../a11y/announce.ts';
 import { STORAGE_PREFIX } from '../../state/settings.ts';
@@ -36,7 +36,7 @@ export function h(tag: string, attrs: Attrs = null, ...children: Kid[]): HTMLEle
   addKids(el, children);
   return el;
 }
-/** An icon of the app's one stroke family (shell/icon-paths.ts), in the original markup's classes. */
+/** An icon of the app's one stroke family (shell/icon-paths.ts), in the markup's classes. */
 export function svgIcon(id: string, cls = ''): Element {
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
   const at = { class: `ic ic-${id}${cls ? ` ${cls}` : ''}`, viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false', fill: 'none', stroke: 'currentColor' };
@@ -93,7 +93,7 @@ export function swapText(el: HTMLElement, txt: string, then?: () => void): void 
 export const announce = (msg: string): void => say(msg);
 
 // ── prefs.js, caught.js ──
-const keyFor = (k: string) => STORAGE_PREFIX + k.replace(/^pps\./, '');   // (under the 3D app's own prefix, so Reset everything clears it and the original copy on the same site is never read)
+const keyFor = (k: string) => STORAGE_PREFIX + k.replace(/^pps\./, '');   // (under the 3D app's own prefix, so Reset everything clears it and nothing else on the same site is read)
 export const prefs = {
   getItem(k: string): string | null { try { return localStorage.getItem(keyFor(k)); } catch { return null; } },
   // (it throws on purpose when storage refuses (Private Browsing, a full quota): every caller catches it, and the From readings store keeps the list in memory for the page's life

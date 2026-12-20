@@ -1,5 +1,5 @@
 // One catheter on its route: the HVPG's, the TIPS kit's (sheath, needle, wire, dilation balloon, coil), BRTO's and BATO's occlusion balloon and the sclerosant, the PPG catheters. It draws what
-// `procFrame(kind, t)` of the original app says at time t (proc-anim.js): how far in the tip is (u), the balloon (0 to 1), the needle and wire tips, the portal hit's rings, the coil and the column
+// `procFrame(kind, t)` says at time t (proc-anim.js): how far in the tip is (u), the balloon (0 to 1), the needle and wire tips, the portal hit's rings, the coil and the column
 // (wedged blood or sclerosant) — each laid on the route as stage-cath.js cathGL lays them, in the same proportions (the shaft's radius rc, the taper, the marker bands, the balloon fitted to the
 // vein by hvpg-balloon.js, the needle's bevel, the wire's hairline). Parts are device objects: drawn over the anatomy, never under a vessel they sit in.
 import { Color, Group, CylinderGeometry, RingGeometry, type BufferGeometry, Vector3, Float32BufferAttribute } from 'three';
@@ -28,7 +28,7 @@ const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 const withTang = (g: BufferGeometry): BufferGeometry => { if (!g.getAttribute('tang')) g.setAttribute('tang', new Float32BufferAttribute(new Float32Array(g.getAttribute('position').count * 3), 3)); return g; };
 
-/** What a procedure shows at one moment: the fields of the original `procFrame` record the catheter draws, and the colour name of the tip's reading ring. */
+/** What a procedure shows at one moment: the fields of the `procFrame` record the catheter draws, and the colour name of the tip's reading ring. */
 /** The reading ripples' colour, by name: the HVPG's free and wedged pressures, a bad (aborted) read, the portal vein's and the IVC's. */
 export type RingName = 'free' | 'wedge' | 'bad' | 'pv' | 'ivc';
 export interface CatheterState {
@@ -277,7 +277,7 @@ export class ProcCatheter {
   /** The point just ahead of the tip, where a wedged reading hangs. On the HVPG's route: the point 6.4 free-vein radii on (stage-cath.js), past the tip's way; on the others, `share` of the way on. */
   aheadAt(u: number, out = new Vector3(), share = 0.04): Vector3 {
     const { r3 } = this, r = r3.route;
-    // (inside the amber column, which runs from the tip to the end of the vein it is in: the original place, held to 0.6 of that stretch so the reading hangs IN the column, never past it)
+    // (inside the amber column, which runs from the tip to the end of the vein it is in: its place, held to 0.6 of that stretch so the reading hangs IN the column, never past it)
     if (r.kind === 'hvpg') {
       const d = this.tipDist(u), end = r.parts.find((q) => q.id && d <= q.d1 + 1e-6 && d >= q.d0 - 1e-6)?.d1 ?? r.total;
       return r3.point(d + Math.min(r3.lumen(r.free) * U * 6.4, (end - d) * 0.6), out);
@@ -556,7 +556,7 @@ export const plugProfile = (t: number): number => {
 const Z = new Vector3(0, 0, 1);
 /** A point and direction `len` figure units from share f along vein `id`, going with its drawn course (dir +1) or against it (-1), in the scene. */
 export function veinPoint(id: string, f: number, dir: number, len: number, pos: Vector3, tan: Vector3): void {
-  // (on the vein's drawn centreline, depth included, never its original course on a tier)
+  // (on the vein's drawn centreline, depth included, never its course on a tier)
   const c = centrelineOf(id);
   if (c) {
     const u = Math.min(1, Math.max(0, f + (dir * len) / Math.max(1e-6, c.length * U))), p = c.pointAt(u), t = c.tangentAt(u);

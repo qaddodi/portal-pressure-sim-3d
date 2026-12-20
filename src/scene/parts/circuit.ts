@@ -67,7 +67,7 @@ export const circuitPart = scenePart<CelScene>()({
     const p = mapToScene(s.at[0], s.at[1]), q = turnScenePt(p[0], p[1], this.circuit.rr);
     return out.set(q[0], q[1], p[2]);
   },
-  /** The map's size on the screen now: the original circBoost (the lines widen as it is zoomed out, 1 to 1.75) and the map units under one CSS pixel (the floor of every line's width). */
+  /** The map's size on the screen now: circBoost (the lines widen as it is zoomed out, 1 to 1.75) and the map units under one CSS pixel (the floor of every line's width). */
   circuitScale(): void {
     const cam = this.rig.camera, h = this.rig.stageSize.h, sc = mapPxPerUnit(h, cam.projectionMatrix.elements[5]!, cam.position.distanceTo(this.mapPt));
     this.circuit.shared.circBoost.value = circBoostOf(sc);

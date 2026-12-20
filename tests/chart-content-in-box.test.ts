@@ -94,7 +94,7 @@ test('the checker sees a word set past the box and words over words (it is not a
   assert.equal(outside(f).length, 1, 'the word is outside; the rect with no width paints nothing');
 });
 
-test('a chart wrapper that the original sheets give a height is held to its picture (charts.css), so the card is as tall as the chart', () => {
+test('a chart wrapper that the sheets give a height is held to its picture (charts.css), so the card is as tall as the chart', () => {
   const dir = new URL('../src/ui/styles/', import.meta.url);
   const sheets = readdirSync(dir).filter((n) => n.endsWith('.css')).map((n) => readFileSync(new URL(n, dir), 'utf8')).join('\n');
   const held = readFileSync(new URL('../src/ui/charts/charts.css', import.meta.url), 'utf8') + readFileSync(new URL('../src/ui/deck-ui.css', import.meta.url), 'utf8');
@@ -107,7 +107,7 @@ test('a chart wrapper that the original sheets give a height is held to its pict
   // (the wrapper itself is the rule's subject: `.pz-table .pz-arr .pz-ag { height }` sizes an arrow inside it, not the wrapper)
   const sized = [...wrappers].filter((c) => new RegExp(`(^|\\n)[^{}]*\\.${c}(?![\\w-])(?:[:[][^\\s,{]*)*\\s*[,{][^}]*?(?<![\\w-])height:`).test(sheets));
   const unheld = sized.filter((c) => !heldBy.includes(`.${c}`) && c !== 'pz-prof');
-  assert.deepEqual(unheld, [], `the original gives ${unheld.join(', ')} a height of its own and charts.css does not hold it to the picture`);
+  assert.deepEqual(unheld, [], `${unheld.join(', ')} gives a height of its own and charts.css does not hold it to the picture`);
   assert.match(readFileSync(new URL('../src/ui/deck-ui.css', import.meta.url), 'utf8'), /\.pz-tool > \.pz-prof \{ height: auto;/, 'the profile is held in deck-ui.css');
 });
 

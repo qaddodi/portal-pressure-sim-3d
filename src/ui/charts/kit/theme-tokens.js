@@ -101,7 +101,7 @@ export const TOKENS = {
     'dop-toward': 'rgb(224, 90, 48)', 'dop-away': '#5072E0',
     // the shadow under the shunt's aiming tip (action/shunt.ts; typed there until 4 Dec, UI review C-15)
     'shadow-aim': '0 1px 6px rgba(0, 0, 0, .25)',
-    // (Pressure drop is purple, the ramp the vessels and the key wear: the green original ramp was a second copy, 22 Nov; key-colours.test.ts)
+    // (Pressure drop is purple, the ramp the vessels and the key wear: the green ramp was a second copy, 22 Nov; key-colours.test.ts)
     'ramp-drop': '#E4DBEA 0, #B79ADB .3, #7A4FB5 .65, #3F2A6B 1',
     // anatomy plate: tissue tones [light face, shaded face, outline], muted so vessels lead
     'og-liver-1': '#e3b8a7', 'og-liver-2': '#c6826d', 'og-liver-3': '#97513e',

@@ -80,11 +80,11 @@ for (const [name, vp] of Object.entries(SCREENS) as [keyof typeof SCREENS, (type
       if (h.plan.cards.length === 1 && !h.plan.strip && centredKind(h.plan.cards[0]!.id) === 'panel') return;
       h.settle();
       const view: Box = { x0: vp.safe.left, y0: talkTop(vp), x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom };
-      // a small screen may drop the least important stations (the original does too); never one the slide names, and never the portal vein
-      // (On the sideways iPhone the wallet's card stays centred as in the original, leaving two strips beside it; a name that would fall under the card
+      // a small screen may drop the least important stations; never one the slide names, and never the portal vein
+      // (On the sideways iPhone the wallet's card stays centred, leaving two strips beside it; a name that would fall under the card
       // drops or fades there and is never kept by moving the card: so there, only what is shown is judged, and the strips still carry labels.)
       const never = new Set([...h.lab.named, 'CONF']);
-      // Under the HVPG catheter the figure's names are hidden, as in the original (`cath-on`): its cards stand alone.
+      // Under the HVPG catheter the figure's names are hidden (`cath-on`): its cards stand alone.
       if (h.lab.cath) assert.equal(h.ctl.out.filter((d) => d.kind === 'station').length, 0, 'the names are hidden under the catheter');
       else {
         // (every screen, the sideways phones too: UI review 4 Dec, B-12, the sideways phone had been exempt)
@@ -113,7 +113,7 @@ for (const [name, vp] of Object.entries(SCREENS) as [keyof typeof SCREENS, (type
         for (let m = n + 1; m < cards.length; m++) assert.ok(!hits(c, grow(cards[m], 2)), `cath card ${n} overlaps ${m}`);
         const under = h.blockers.some((b) => hits(c, b));
         if (sideways(name)) {
-          // beside the centred wallet card the strips can be narrower than a card: the original then stands it where it covers least, and so do we (never dropped)
+          // beside the centred wallet card the strips can be narrower than a card: it then stands where it covers least, and so do we (never dropped)
           const strip = Math.max(Math.min(...h.blockers.map((b) => b.x0)) - view.x0, view.x1 - Math.max(...h.blockers.map((b) => b.x1)));
           assert.ok(!under || strip < c.x1 - c.x0, `cath card ${n} stands under a card although a strip of ${Math.round(strip)} px is wide enough`);
         } else assert.ok(!under, `cath card ${n} stands under a card`);

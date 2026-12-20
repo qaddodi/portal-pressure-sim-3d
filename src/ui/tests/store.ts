@@ -1,4 +1,4 @@
-// The Tests card's own state: whether it is up, which instrument it shows, the FibroScan's organ. Remembered on this device as the original remembers
+// The Tests card's own state: whether it is up, which instrument it shows, the FibroScan's organ. Remembered on this device under
 // `pps.instruments` (the instrument left open comes back). Nothing here is per-frame.
 import { create } from 'zustand';
 import { STORAGE_PREFIX } from '../../state/settings.ts';
@@ -6,7 +6,7 @@ import type { PaneId } from './panes.ts';
 import { PANES } from './panes.ts';
 
 const KEY = `${STORAGE_PREFIX}tests.v1`;
-interface Saved { pane?: PaneId; /** the sheet's height as a share of the stage and the sideways phone's card width in px (original `pps.instruments` h and w) */ h?: number | null; w?: number | null }
+interface Saved { pane?: PaneId; /** the sheet's height as a share of the stage and the sideways phone's card width in px (`pps.instruments` h and w) */ h?: number | null; w?: number | null }
 function load(): Saved { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}') as Saved; return o && typeof o === 'object' ? o : {}; } catch { return {}; } }
 function save(s: Saved) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage unavailable */ } }
 
@@ -20,14 +20,14 @@ interface TestsStore {
   pane: PaneId;
   fibro: FibroOrgan;
   state: TestsState;
-  /** the second instrument shown with `pane` where the card has room for two (original `open` holds up to two); null: one */
+  /** the second instrument shown with `pane` where the card has room for two (`open` holds up to two); null: one */
   second: PaneId | null;
-  /** waiting for a tab to be picked as the second instrument (original `picking`: the tabs outline, a hint says so) */
+  /** waiting for a tab to be picked as the second instrument (the tabs outline, a hint says so) */
   picking: boolean;
   /** the remembered sheet height (share of the stage) and sideways-phone width (px), null until the divider is used */
   heightRatio: number | null;
   widthPx: number | null;
-  /** the phone's sheet: 0 Half, 1 Full (original dock-sheet.js size); Half on every opening */
+  /** the phone's sheet: 0 Half, 1 Full; Half on every opening */
   /** the phone's sheet: 0 Half, 1 Full, 2 Peek (the head row only, the figure free above it) */
   sheetSize: 0 | 1 | 2;
   show(id: PaneId, o?: { alongside?: boolean }): void;
@@ -35,12 +35,12 @@ interface TestsStore {
   close(): void;
   setFibro(o: FibroOrgan): void;
   setState(s: TestsState): void;
-  /** the "second instrument" picker (original toggleSecond): with two up, back to one; picking, cancel; else wait for a tab */
+  /** the "second instrument" picker: with two up, back to one; picking, cancel; else wait for a tab */
   toggleSecond(): void;
-  /** a tab picked while waiting: it becomes the second instrument (original pickNow) */
+  /** a tab picked while waiting: it becomes the second instrument */
   pickSecond(id: PaneId): void;
   endPick(): void;
-  /** Esc (original dock.js): ends a pick, else takes a focused instrument back to open, else closes the card */
+  /** Esc: ends a pick, else takes a focused instrument back to open, else closes the card */
   back(): void;
   setSize(o: { h?: number | null; w?: number | null }): void;
   setSheetSize(n: 0 | 1 | 2): void;

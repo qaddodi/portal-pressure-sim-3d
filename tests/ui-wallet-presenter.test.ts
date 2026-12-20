@@ -42,7 +42,7 @@ test('Back from the first beat of a slide lands on the last beat of the slide be
   assert.deepEqual(goto(stops, 99), { stop: 17, beat: 0 });
 });
 
-test('the case card is met only going forward (original `to > lastAt`, `noCase` on a start)', () => {
+test('the case card is met only going forward (`to > lastAt`, `noCase` on a start)', () => {
   // Back from the slide a case opens goes on to the slide before: it never lands on the card again
   assert.deepEqual(back(stops, { stop: 1, beat: 1 }), { stop: 0, beat: 0 });
   // a start, a resume or a link lands on the slide itself; a jump forward still meets its card

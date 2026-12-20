@@ -1,4 +1,4 @@
-// 07 interactions I-05 (3 Dec 2026): on an iPhone a slider moved only by its 28 px thumb; the original "follow a finger anywhere on the track" (util.js enhanceRanges) was never
+// 07 interactions I-05 (3 Dec 2026): on an iPhone a slider moved only by its 28 px thumb; the "follow a finger anywhere on the track" rule was never
 // ported, against docs/approved/sliders.md ("the whole 44 px row height to press"). Root cause: the row left a finger to the native range. Now the row's track takes a finger or a pen
 // through the one press-and-drag of a track (surface/gesture.ts scrub, controls/SliderRow.tsx fingerHands). Every slider in the app is this row (tests/slider-always-wrapped.test.ts),
 // so the rule is checked here once, for every range shape and both thumb sizes, and holds on every card, slide, editor and Settings row.

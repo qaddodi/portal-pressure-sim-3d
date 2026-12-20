@@ -24,7 +24,7 @@ export const useShunting = create<{ now: Shunting | null }>(() => ({ now: null }
 let release: (() => void)[] = [];
 function end(): void { for (const f of release) f(); release = []; useShunting.setState({ now: null }); clearLayer('tool'); sceneApi.shunt.guide(null, 0, 0, ''); }
 
-/** Call the shunt off (Esc, Cancel, a tap on nothing): the vessel it started from is selected again, as the original leaves it. */
+/** Call the shunt off (Esc, Cancel, a tap on nothing): the vessel it started from is selected again. */
 export function cancelShunt(silent = false): void {
   const s = useShunting.getState().now;
   if (!s) return;

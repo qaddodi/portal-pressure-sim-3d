@@ -1,5 +1,5 @@
-// The pressure colour ramp (original: colormap.js pressureColor): the look's stops (scene/lenses/pressure-ramp.ts), mixed in OKLab, read from a 256-step table over 0 to 35 mmHg,
-// each colour rounded to whole 0-255 channels as the original rounds it. 
+// The pressure colour ramp: the look's stops (scene/lenses/pressure-ramp.ts), mixed in OKLab, read from a 256-step table over 0 to 35 mmHg,
+// each colour rounded to whole 0-255 channels. 
 import { PRESSURE_RAMP } from '../../../scene/lenses/pressure-ramp.ts';
 import type { Rgba } from '../colour.ts';
 import type { LookId } from '../../../looks/looks.ts';

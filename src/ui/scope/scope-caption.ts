@@ -1,4 +1,4 @@
-// The caption under the lens (the original scope-lens.js caption): the varices' grade and an active bleed or the bands on them. Pure: the lens writes it when it changes.
+// The caption under the lens: the varices' grade and an active bleed or the bands on them. Pure: the lens writes it when it changes.
 import { bandsPlaced } from '../action/bands-on.ts';
 type Frame = any;
 export function captionOf(f: Frame): string {

@@ -1,4 +1,4 @@
-// The HVPG deck as the 3D app plays it: every slide of the deck, in the original order but for the PPG slide,
+// The HVPG deck as the 3D app plays it: every slide of the deck, in the talk's order but for the PPG slide,
 // which plays after the two EUS slides (a review's move, MOVE_AFTER in scripts/source-edits.mjs).
 // The four slides of the first slice (route, free, wedge, hvpg) keep their plates:
 // a named camera shot, the catheter and the ladder card (the fields SLICE names, read from the one deck, plus the 3D fields below). Their words are the planned deck's.

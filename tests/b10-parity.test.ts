@@ -20,7 +20,7 @@ import { keysFor, tileRows } from '../src/decks/hp/tiles-model.ts';
 
 
 
-test('the treatment menu offers what the original rules offer, and draws one dot for each', () => {
+test('the treatment menu offers what the rules offer, and draws one dot for each', () => {
   const all = (menuOptionsOf({}) as { id: string }[]).map((m) => m.id);
   assert.ok(all.includes('carvedilol') && all.includes('tips8') && all.includes('warren'));
   assert.ok(!all.includes('recanalization'), 'no clot, nothing to recanalize');

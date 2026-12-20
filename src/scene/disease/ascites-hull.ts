@@ -96,7 +96,7 @@ function spanInto(poly: readonly (readonly [number, number])[], y: number, out: 
 }
 
 /** How far the front and back reach from MID (scene units): the aspect times the deepest wall distance (R, scene units), times `small` (a first film, radius R under SMALL_R, is a thin lens) and the
- *  living switch (0 is the original's flat pool). R grows with the volume and the cavity's bulge, so the depth scales with severity without a second volume curve. */
+ *  living switch (0 is a flat pool). R grows with the volume and the cavity's bulge, so the depth scales with severity without a second volume curve. */
 export function hullThickness(R: number, living: number, half = R): { tf: number; tb: number } {
   const r = Math.max(0, half) / UNITS_PER_SCENE, k = smooth01(0, HULL.SMALL_R, R) * Math.min(1, Math.max(0, living));
   return { tf: Math.min(HULL.TF_MAX, HULL.ASPECT_F * r) * k, tb: Math.min(HULL.TB_MAX, HULL.ASPECT_B * r) * k };
@@ -236,7 +236,7 @@ export class HullLayout {
         else { const u = (j - (nd - 1)) / (NT - nd); t = t5 + (1 - t5) * (1 - (1 - u) * (1 - u)); }
         if (j === NT - 1) t = 1;
         const x = this.sx[i]! + dx * t, y = this.sy[i]! + dy * t, v = i * NT + j;
-        // the distance to the nearest wall point (the original). Only the distance: the slope (aG) is the round glass's, written for every vertex below (a direction away from the wall was worked
+        // the distance to the nearest wall point (only the distance: the slope (aG) is the round glass's, written for every vertex below (a direction away from the wall was worked
         // out here and written, then always overwritten there; audit 10 Dec, 2.2). A segment whose nearer end in y is already farther than the best so far cannot win: skipped.
         // (the nearest segment of the vertex before it is tried first: a vertex's neighbour is nearly always nearest the same stretch of wall, which makes `best` small at once, and a segment whose
         //  bounding box lies farther than `best` is skipped without its distance; the minimum over the same segments, so the same number)

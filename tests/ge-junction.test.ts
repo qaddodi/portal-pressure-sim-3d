@@ -1,6 +1,6 @@
 // The gastro-oesophageal junction is read from the stomach mesh itself, in all three axes (owner, 26 Nov 2026: "the direction the gastric balloon is being tugged is not right; these
 // are anterior and posterior views and
-// you can clearly see it's missing the GE junction"). Root cause: the tamponade tube was seated from the original waypoints, but the placed 3D stomach is a different shape with depth,
+// you can clearly see it's missing the GE junction"). Root cause: the tamponade tube was seated from its flat waypoints, but the placed 3D stomach is a different shape with depth,
 // so from any view but the front the tube
 // left the oesophagus's wall early. These tests pin what the junction is: the opening where the narrow oesophageal tube meets the roof, the way the oesophagus runs into it, and the
 // mesh as a signed distance.

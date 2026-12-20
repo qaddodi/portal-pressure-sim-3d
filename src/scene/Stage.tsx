@@ -342,7 +342,7 @@ function SceneBridge() {
     clock.invalidate('look');
   }), [gl]);
 
-  // Settings > Figure detail caps the pixel ratio; with Sharp while moving off, the figure drops to 1x while a gesture or a camera move runs and comes back sharp when it settles (the original rule)
+  // Settings > Figure detail caps the pixel ratio; with Sharp while moving off, the figure drops to 1x while a gesture or a camera move runs and comes back sharp when it settles
   const setDpr = useThree((s) => s.setDpr);
   useEffect(() => {
     let was = -1, settle: TimerId | null = null;
@@ -385,10 +385,10 @@ function SceneBridge() {
     return () => { un(); clock.setFrameFloor(0); };
   }, []);
 
-  // the figure's gestures (src/scene/gesture/): turn, pinch, pan, wheel and trackpad, the original pan and zoom ported
+  // the figure's gestures (src/scene/gesture/): turn, pinch, pan, wheel and trackpad, pan and zoom
   useEffect(() => {
     const el = gl.domElement;
-    // what a tap or a double tap at (x, y) is on: a station's label above the figure first, the structure it stands for (the original label is a button over the stage: src/ui/action/label-tap.ts),
+    // what a tap or a double tap at (x, y) is on: a station's label above the figure first, the structure it stands for (a label is a button over the stage: src/ui/action/label-tap.ts),
     // else the vessel or organ under the point
     const hitAt = (x: number, y: number, touch: boolean) => {
       const node = cel.view === 'body' ? labelAt(x, y) : null;
@@ -419,9 +419,9 @@ function SceneBridge() {
       holdTurn: () => cel.rig.inspectOn,
       orbitPitch: () => cel.rig.pitchAngle,
       setOrbitPitch: (rad) => { const changed = cel.rig.setOrbitPitch(rad); if (changed) clock.invalidate('orbit'); return changed; },
-      // a tap picks what the original does (src/ui/action/tap-select.ts): a vessel, an organ (liver with its lobe, heart, spleen) or the belly's fluid; a tap on nothing puts the selection away
+      // a tap picks (src/ui/action/tap-select.ts): a vessel, an organ (liver with its lobe, heart, spleen) or the belly's fluid; a tap on nothing puts the selection away
       tap: (x, y, touch) => {
-        if (cel.view === 'sinusoid' && sinusoidTap(x, y, talkOn())) return;   // (the original explain rule: a tap on a sinusoid name, in a talk: sinusoid/explain-store.ts)
+        if (cel.view === 'sinusoid' && sinusoidTap(x, y, talkOn())) return;   // (the explain rule: a tap on a sinusoid name, in a talk: sinusoid/explain-store.ts)
         if (talkOn()) return;
         if (cel.view === 'lobule') { const h = cel.pickLobule(x, y, raycaster.current); lobulePicked(h ? lobuleSel(h) : null, h); return; }   // (the lobule's parts, by its own rule: lobule/pick.ts)
         tapSelect(hitAt(x, y, !!touch), { picked: cel.highlight.picked, pick: (id) => sceneApi.pick(id), body: cel.view === 'body' });

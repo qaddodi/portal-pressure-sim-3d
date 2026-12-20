@@ -1,4 +1,4 @@
-// The original deck "variceal-bleed" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
+// The deck "variceal-bleed" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
 import { DRAWS } from '../../study-draws.ts';

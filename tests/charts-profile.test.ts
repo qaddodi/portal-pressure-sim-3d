@@ -19,7 +19,7 @@ const fpOf = (id: string) => { if (!memo.has(id)) memo.set(id, csphFingerprint(i
 const r1 = (v: number) => +v.toFixed(1);
 const CSPH_RECORDED = JSON.parse(readFileSync('tests/fixtures/csph-fingerprint.json', 'utf8')) as Fp;
 
-test('the stations and the profile the engine gives: the same eight pressures and gradients the original tool reads', async () => {
+test('the stations and the profile the engine gives: the same eight pressures and gradients the tool reads', async () => {
   assert.deepEqual(STATIONS, ['INT', 'CONF', 'RPV', 'SIN_R', 'CV_R', 'RHV', 'IVCS', 'RA']);
   const csph = profileOf(await fpOf('csph'))!;
   // The numbers are the recorded csph fingerprint's (tests/fixtures/csph-fingerprint.json, re-recorded with every pin move), never typed here:
@@ -106,9 +106,9 @@ test('the brace and the hatching: the brace\'s ends are braceD\'s, the stripes s
   for (let i = 1; i < cs.length; i++) assert.ok(Math.abs(cs[i]! - cs[i - 1]! - 8 * Math.SQRT2) < 1e-6, 'the stripes are 8 px apart');
 });
 
-test('the layout: names, zones and brackets fit as the original tool fits them, at phone and Mac widths', () => {
+test('the layout: names, zones and brackets fit, at phone and Mac widths', () => {
   const tw = twAt(13);
-  // the same numbers as the copied original code gives with this app's measure
+  // the same numbers as the copied code gives with this app's measure
   const wide = profileGeo(700, 280, 13, tw, false, SPANS);
   assert.equal(wide.fit.rows, 1);
   assert.deepEqual(wide.fit.names, ['Intestine', 'Portal vein', 'Pre-', 'Intra-', 'Post-', 'Hepatic vein', 'IVC', 'RA']);
@@ -170,8 +170,8 @@ test('the colour of a pressure: the look\'s own pressure ramp (v2, src/scene/len
   assert.deepEqual(pressureColour('light', 0, 0.5), [152 / 255, 185 / 255, 209 / 255, 0.5]);
 });
 
-test('the glide: the shown numbers follow the goal on the original filter, blocks fade in, a hold takes the brackets out', async () => {
-  // follow2 is the original display-state filter: it settles on the target and never overshoots by much
+test('the glide: the shown numbers follow the goal on the filter, blocks fade in, a hold takes the brackets out', async () => {
+  // follow2 is the display-state filter: it settles on the target and never overshoots by much
   let v = 0, w = 0;
   for (let i = 0; i < 400; i++) { const r = follow2(v, w, 10, 1 / 60, 0.2, 0.005); v = r.v; w = r.w; assert.ok(v <= 10.2); }
   assert.equal(v, 10);
@@ -233,7 +233,7 @@ test('the frame: every piece in every look, no word under 12 px, nothing outside
       }
     });
   }
-  // the line starts and ends in the pressure ramp's colours at the first and last stations (the original gradient)
+  // the line starts and ends in the pressure ramp's colours at the first and last stations (the gradient)
   const c = ctxOf('light', 400), p = await of('csph'), plan = planProfile(400, 0, 13, goalOf(p, healthy, null), healthy, null, SPANS), f = profileFrameAtRest(plan, c);
   const strokes = f.shapes.filter((s) => s.k === 'path' && s.pen && s.pen.w === 3 && !s.pen.dash) as unknown as { k: 'path'; pts: number[]; pen: { color: readonly number[] } }[];
   assert.ok(strokes.length > 30);
@@ -364,7 +364,7 @@ test('a frame in the middle of a glide keeps the box; held, it has no bracket an
   assert.ok(words(f1).includes(words0(mid.shown.v[0]!)) && !words(f1).includes(words0(b.v[0]!)), 'the reading shown is the glide\'s, not the goal\'s');
   assert.ok(words(f2).includes('HVPG') && words(f2).includes('PPG'));
   const pen15 = (f: { shapes: readonly { k: string; pen?: { w: number } }[] }) => f.shapes.filter((s) => s.k === 'path' && s.pen?.w === 1.5).length;
-  assert.ok(pen15(f3) < pen15(f2), 'held: the brackets\' ticks and bars are out (the pills stay, as in the original)');
+  assert.ok(pen15(f3) < pen15(f2), 'held: the brackets\' ticks and bars are out (the pills stay)');
   // (the readings are plain words, said once: under the plot in the bracket, and where the brackets are held back, in the plot's top right)
   assert.equal(words(f2).filter((w) => w === 'HVPG').length, 1, 'at rest: the bracket says HVPG, the top-right words have yielded');
   assert.equal(words(f3).filter((w) => w === 'HVPG').length, 1, 'held: the bracket\'s name is out, the readings stand in the top right');
@@ -378,7 +378,7 @@ test('Gut to Heart is spacier at the same height (23 Nov): zone names one word, 
   for (const [w, d] of [[300, 'phone-portrait'], [398, 'phone-portrait'], [430, 'tablet-portrait'], [720, 'desktop']] as const) {
     const c = ctxOf('dark', w, d), f = Math.max(12, c.type.sm), tw = twAt(f), h = heightFor(w, f, SPANS);
     const old = geoBase(w, h, f, tw, false, SPANS), G = profileGeo(w, h, f, tw, false, SPANS);
-    assert.equal(G.need, old.need, `${w}: the floor of the card's height is the original tool's, so the card is as tall as before`);
+    assert.equal(G.need, old.need, `${w}: the floor of the card's height is the tool's, so the card is as tall as before`);
     assert.ok(G.Z - G.T >= old.Z - old.T - 0.01, `${w}: the plot is never shorter than before`);
     if (old.zone.lines === 2) { assert.ok(G.T < old.T && G.zone.word, `${w}: the zone strip lost its second line`); assert.ok(G.Z - G.T > old.Z - old.T + 14, `${w}: the plot gained at least 14 px`); }
     for (let k = 0; k < SPANS.length; k++) assert.ok(G.brY(k) > G.Z && G.brY(k) < G.B, `${w}: bracket row ${k} stands in its band`);

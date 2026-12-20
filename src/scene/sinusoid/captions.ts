@@ -53,7 +53,7 @@ export const PROTEIN_WORD = 'Protein', PROTEIN_OF = 'of plasma';
 /** What the pores and the lymph read in a portal-venule disease (model.ts sinusoidUnsettled): no source gives either for it, so no number. */
 const NOT_ESTABLISHED = '—~not established';
 
-/** The readings, as the original writes them (`value~unit`).
+/** The readings, as they are written (`value~unit`).
  *  `pUnit`: the three pressures say mmHg wherever the lens key in force does not (labels/unit-rule.ts pressureSays;
  *  2 Dec: bare numbers under the velocity lens read as cm/s). */
 export function readings(m: CapModel | null, porosity: number, pUnit = false, lens: MicroLens = 'pressure', ref: ArrayLike<number> | null = null, inlet: string | null = null): NamesInput['text'] {
@@ -97,7 +97,7 @@ export function linesOf(name: string, value: string, key: NameKey, explain: Name
     note: explain === key ? SV_NOTE[key] ?? null : null,
   };
 }
-/** A name's box on the canvas: each line at the label type's size, the original padding round them. */
+/** A name's box on the canvas: each line at the label type's size, the padding round them. */
 export function boxOf(l: Lines, vp: Vp, measure: Measure): [number, number] {
   const rows = [...l.name.map((t) => lineSize([nameRun(t)], vp, measure)), ...l.value.map((t) => lineSize([valueRun(t)], vp, measure)), ...(l.note ? [lineSize([nameRun(l.note)], vp, measure)] : [])];
   const w = Math.max(...rows.map((r) => r.w), 0), h = rows.reduce((s, r) => s + r.h, 0);
@@ -127,16 +127,16 @@ export const namesOn = (view: string, drawn: boolean, held = false): boolean => 
 /** A name's translate and size on the canvas (px): its box's corner. Never a turn: a tall screen's names read across. */
 export const placeOf = (p: Pick<NamePlacement, 'cx' | 'cy' | 'w' | 'hh'>): { x: number; y: number; w: number; h: number } => ({ x: p.cx - p.w / 2, y: p.cy - p.hh / 2, w: p.w, h: p.hh });
 
-/** the original side margin of the room the names stand in (sinusoid-view.js freeRect: l = 12, r = W - 12) and the breathing room under the top bar (its `+ 8`). */
+/** the side margin of the room the names stand in (sinusoid-view.js freeRect: l = 12, r = W - 12) and the breathing room under the top bar (its `+ 8`). */
 export const NAMES_SIDE = 12, NAMES_TOP = 8;
 /** Air between the names and the foot note over them (px). */
 export const FOOT_GAP = 6;
 /** The room the names keep to: the figure's own room (the one the camera frames the sinusoid in: the screen less the top bar and the foot, or what the cards leave in a talk), kept 12 px in from its sides
- *  and 8 under its top, as the original's freeRect keeps it. It is NOT `boxes.free` (the cards' plan): in free play that is never published, stays empty, and put every name against the left edge. */
+ *  and 8 under its top, as freeRect keeps it. It is NOT `boxes.free` (the cards' plan): in free play that is never published, stays empty, and put every name against the left edge. */
 export function namesFree(room: { x: number; y: number; w: number; h: number } | null | undefined, stage: { w: number; h: number }, note?: { y0: number } | null): Rect {
   const r = room && room.w > 1 && room.h > 1 ? room : { x: 0, y: 0, w: stage.w, h: stage.h };
   const l = r.x + NAMES_SIDE, t = r.y + NAMES_TOP, rr = r.x + r.w - NAMES_SIDE, b = r.y + r.h;
-  // the foot note, while it shows, is a floor the names keep over (original stands a note over the dock; a name under it cannot be read)
+  // the foot note, while it shows, is a floor the names keep over (a note stands over the dock; a name under it cannot be read)
   const floor = note ? Math.min(b, note.y0 - FOOT_GAP) : b;
   return { l: Math.round(l), t: Math.round(t), r: Math.round(Math.max(l + 80, rr)), b: Math.round(Math.max(t + 80, floor)) };
 }

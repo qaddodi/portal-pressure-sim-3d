@@ -88,7 +88,7 @@ test('a 0.66 thrombus from a tap on the lower portal vein narrows both pieces by
   assert.ok(D('PV_TRUNK_1') >= D('PV_TRUNK') - 0.05, `PV_TRUNK_1 ${D('PV_TRUNK_1')} distends at least as the trunk's ${D('PV_TRUNK')}`);
   const h = drawnHost('PV_TRUNK')!, sw = swellsOf(h, frame.D), us = clotUniforms(h, 0.66, sw.cava ?? 1, 'PV_TRUNK');
   assert.equal(us.length, h.pieces.length, 'every piece of the vein carries the clot');
-  // the clot's span across all the pieces is the original's clotSpan(0.66) of the whole vein: share f runs 0 at 0.2548 and 1 at 0.7452 of the vein (plan 26)
+  // the clot's span across all the pieces is clotSpan(0.66) of the whole vein: share f runs 0 at 0.2548 and 1 at 0.7452 of the vein (plan 26)
   const rs = pieceRanges(h);
   assert.ok(Math.abs(us[0]!.f0 * ((0.7452 - 0.2548) * h.length) + 0.2548 * h.length - rs[0]![0]) < 1e-6);
   for (let k = 1; k < us.length; k++) assert.ok(Math.abs((us[k - 1]!.f0 + us[k - 1]!.df) - us[k]!.f0) < 1e-9, `no gap or step at the joint of pieces ${k - 1} and ${k}`);

@@ -1,14 +1,14 @@
 @layer humanized {
 /* ── THE glass: one style for every panel, menu, pill and card (Mohammad, 19 Nov 2026: "blur doesn't work for the menus, the UI and the cards; make it work and unified") ──
-   the original rule (glass-gl.js CARD, 11 Nov 2026: "Tint and blur of glass should be the same EVERYWHERE"): the figure behind the glass blurred at 22 px with saturation 1.15, under the
-   surface at 66 % (--glass-tint, app-03-layouts.css, from --pz-frost). the original draws that in the figure's GPU canvas and marks the glass [data-gl]; the 3D app has no such canvas
-   layer, and every lifted original rule says "glass without [data-gl] is the solid surface" (app-11-deck-visuals.css), so lifted pills, menus and cards showed solid or merely
+   the rule (glass-gl.js CARD, 11 Nov 2026: "Tint and blur of glass should be the same EVERYWHERE"): the figure behind the glass blurred at 22 px with saturation 1.15, under the
+   surface at 66 % (--glass-tint, app-03-layouts.css, from --pz-frost). that is drawn in the figure's GPU canvas and marks the glass [data-gl]; the 3D app has no such canvas
+   layer, and every lifted rule says "glass without [data-gl] is the solid surface" (app-11-deck-visuals.css), so lifted pills, menus and cards showed solid or merely
    translucent. Here the browser blurs what is behind the glass, on the compositor, with the one pair of numbers below; this file is the only place that does.
    Why here: the lifted sheets pin their glass to the solid surface with rules of very high specificity; this file is in the `humanized` layer, which comes after every component's, so its one rule
    overrides them all by layer, with no `!important`, and nothing else sets glass (a rule that must beat it, the toast's own `[data-gl]` fill, is `!important` in its component layer and wins, since for important rules the earlier layer wins).
    Off (html[data-noglass], Settings > Blur effect), reduced transparency or Increase Contrast: the solid surface, no blur (20 Dec 2026). A browser with no backdrop blur: the lifted sheets' own solid look.
    Backdrop blur only sees the page behind it up to the nearest ancestor that is itself glass (a backdrop root), so glass is never nested: a glass whose box holds another glass or
-   a popover carries its frost on a face (a child painted behind its words: .vd-face, .dk-bar::before), as the original .tb-face does.
+   a popover carries its frost on a face (a child painted behind its words: .vd-face, .dk-bar::before), as .tb-face does.
    WHO IS GLASS (Fable review of 3 Dec, 7): the surface says so, not a list here. Panel, Menu, Dialog and CardFrame (the shells), and each bar, plate, card and note a component draws, set `data-glass` on the box that is frosted;
    there is one rule per state below (blur, reduced transparency, blur off) and each reads the attribute, so a new surface is frosted in all three by wearing it. tests/glass.test.ts holds the sites and these rules.
    Why :where( and not :is(: a glass weighs nothing, so the rule is (0,1,1) and a deliberate override of a glass wins, even a class-only one (the callout cards' fill; plan 21, 22 Nov: the old list held `.topbar #viewSeg` and :is() weighed its id, (1,2,1)). */
@@ -34,7 +34,7 @@
   /* A backdrop blur sees nothing past an ancestor that is fading (opacity < 1 makes it a backdrop root), so a glass inside a fading wrapper is drawn unblurred until the fade ends and the blur then
      "comes in" (owner, 20 Nov: "when the search menu appears, it appears without blur then the blur comes in"). The base sheets faded .pal-back and .modal-back with the panel inside; no shell draws
      those wrappers now: every dialog's box (.pal, .modal) stands in the dialog shell's layer (surface/dialog.css .sf-layer), which eases only its colour, and fades itself with its own blur. */
-  /* the upright and wide teaching cards' split sheet: its own box is no glass, its two pieces are (the original app-09-tests.css: a third panel round them was a bug) */
+  /* the upright and wide teaching cards' split sheet: its own box is no glass, its two pieces are (app-09-tests.css: a third panel round them was a bug) */
   html:not([data-noglass]) :is(.pz.stack.stack .pz-data.pz-sheet, .pz.pz-wide.pz-wide .pz-data.pz-sheet)::before,
   html:not([data-noglass]) :is(.pz.stack.stack .pz-data.pz-sheet, .pz.pz-wide.pz-wide .pz-data.pz-sheet)::after {
     background: var(--glass-tint);
@@ -64,7 +64,7 @@
   .vdock > .vd-face { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; box-shadow: var(--shadow-pill-edge); }
 /* (the face is the dock's glass and paints over the dock's own box, so the dock's hairline (--shadow-pill) was hidden under it: the timeline pill had no outline where the view pill above it did.
    The face wears the one pill outline, as the view pill's face does; Mohammad, 4 Dec 2026: "the timeline pill needs the outline like other UI pills") */
-  /* the phone dock: The original paints its own opaque layers (the 92 % ::before, the tab row's face and its square top) and takes them off only when its GPU glass is on ([data-gl]).
+  /* the phone dock: It paints its own opaque layers (the 92 % ::before, the tab row's face and its square top) and takes them off only when its GPU glass is on ([data-gl]).
      Here the face is the one glass, so those layers go and only the tab row's hairline stays; blur off ([data-noglass]) keeps them as the solid look. */
   html:not([data-noglass]) .app.thumb .vdock:not(.mini)::before { background: none; box-shadow: none; }
   html:not([data-noglass]) .app.thumb .vdock:not(.mini) .thumb-bar { box-shadow: none; }

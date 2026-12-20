@@ -1,5 +1,5 @@
 // The camera's close-up of the HVPG catheter's tip (presenter.js cathTo: cathFocus('tip', ..., { both: true })): centred between the tip and the vein ahead of it, where the wedged reading hangs, and
-// framed so the balloon behind the tip fills the free room. The original showed it about six times closer than the whole figure; the old wedge shot was 2 to 3 times wider: a speck.
+// framed so the balloon behind the tip fills the free room. It is shown about six times closer than the whole figure; the old wedge shot was 2 to 3 times wider: a speck.
 // The frame is read from the route itself (what the balloon is: fitBalloon in devices/catheters/proc-catheter.ts), so it follows the vein's real size. Pure: no scene, no clock.
 import { Vector3 } from 'three';
 import { route3d } from '../../scene/procedures/route3d.ts';
@@ -11,7 +11,7 @@ import { lensDistance, viewAxes, viewOffsetOf } from '../../scene/camera/shots.t
 
 /** The turn the catheter shots keep (shots.ts free/wedge): a little off the front, because they look past the liver at the hepatic veins. */
 const YAW = -0.18, PITCH = 0.04;
-/** How far ahead of the tip the frame reaches, in radii of the vein the tip is in (the original: `ahead` is 6.4 of them). */
+/** How far ahead of the tip the frame reaches, in radii of the vein the tip is in (`ahead` is 6.4 of them). */
 export const AHEAD_RADII = 6.4;
 /** How far behind the tip the balloon reaches, in the vein's radii: the gap (4.2 catheter radii, the catheter is 0.3 of the vein) and the balloon's own length when fully up (2 x 1.6 radii), a little over. */
 export const BEHIND_RADII = 4.6;

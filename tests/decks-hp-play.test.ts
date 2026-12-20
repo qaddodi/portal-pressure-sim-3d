@@ -50,7 +50,7 @@ test('the other eleven decks are in the registry and open when asked, and the ti
   assert.equal(lazyDecks().find((x) => x.id === 'kidney')!.slides, d.slides.length);
 });
 
-test('a fraction in an original equation stays a fraction (parallel resistances read 1/R, never R)', async () => {
+test('a fraction in an equation stays a fraction (parallel resistances read 1/R, never R)', async () => {
   const [lhs, eq, rhs] = eqParts('<mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>R</mi><mtext>total</mtext></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub class="eq-wedge"><mi>R</mi><mtext>liver</mtext></msub></mrow></mfrac><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>R</mi><mtext>collaterals</mtext></msub></mrow></mfrac>');
   assert.equal(lhs!.tag, 'mfrac');
   assert.deepEqual(lhs!.num, [{ tag: 'mn', text: '1' }]);

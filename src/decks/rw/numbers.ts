@@ -1,4 +1,4 @@
-// A slide's numbers: the model state each slide sets (the original presenter's step chain, exactly), and the words' {tokens} read from that state.
+// A slide's numbers: the model state each slide sets (the presenter's step chain, exactly), and the words' {tokens} read from that state.
 // Deck-agnostic: any deck (copied/*.ts) goes in. Numbers come from the engine, never typed: this file only decides WHICH state a slide is in and how a
 // reading is printed; the engine (src/engine/hales/host, the host's `sequence`) computes it. The state of slide i is its own when it changes the model, else the last one that did.
 import { fmt, NOT_SHOWN } from '../../ui/charts/fmt.ts';
@@ -22,7 +22,7 @@ const stepOf = (s: CopiedSlide): Step => (changes(s)
   : {});
 
 /**
- * The slides as the original presenter shows them (decks.js withOverview): the outline slide comes first and takes the first slide's model fields, which the
+ * The slides as the presenter shows them (decks.js withOverview): the outline slide comes first and takes the first slide's model fields, which the
  * first slide then keeps (so the figure does not change between them) unless it is a time-lapse; a first slide that opens with a case loads its patient afresh.
  * Entry 0 is the outline, entry i + 1 is deck slide i; the quick check that follows is not listed (it keeps the last slide's state).
  */
@@ -41,7 +41,7 @@ export const stepsOf = (deck: CopiedDeck): Step[] => shownSlides(deck).map(stepO
 
 /**
  * The fingerprint of every shown slide: index 0 the outline, i + 1 deck slide i, and one more at the end for the quick check (the last slide's state).
- * A slide that does not change the model reads the last one that did (original tests/deck-states.js).
+ * A slide that does not change the model reads the last one that did.
  */
 export async function deckFingerprints(deck: CopiedDeck, run: RunSteps): Promise<Fingerprint[]> {
   const shown = shownSlides(deck);
@@ -108,7 +108,7 @@ export function bpText(sbp: number | null | undefined, dbp: number | null | unde
   return Number.isFinite(sbp) && Number.isFinite(dbp) ? `${r(sbp!)}/${r(dbp!)} (${r(bedsideMean(Math.round(sbp!), Math.round(dbp!)))})` : `MAP ${r(map)}`;
 }
 
-/** The text a reading prints as in running text (the original valueText): to its tile's decimals (whole: a whole number), with its unit; VALUE_PENDING ("…", the engine's
+/** The text a reading prints as in running text: to its tile's decimals (whole: a whole number), with its unit; VALUE_PENDING ("…", the engine's
  *  pressure-cuts.js, the one copy) while unknown. */
 export { VALUE_PENDING };
 // (one function for it: ui/text/tokens.ts, which also says "Not measurable" for a patient whose hepatic vein is blocked)

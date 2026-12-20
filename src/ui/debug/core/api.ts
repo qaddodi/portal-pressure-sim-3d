@@ -1,4 +1,4 @@
-// The copied the original files are plain JS, whose defaults give them narrow types; these are the same functions typed for how the 3D tools call them. No logic here.
+// The copied files are plain JS, whose defaults give them narrow types; these are the same functions typed for how the 3D tools call them. No logic here.
 import { sweepRun as sweepRunJs, walkRun as walkRunJs, checkRun as checkRunJs } from './emit.js';
 import { renderRun as renderRunJs, parseReport as parseReportJs, compareRuns as compareRunsJs, validateRun as validateRunJs, runBlock as runBlockJs } from './run.js';
 

@@ -18,13 +18,13 @@ const style = (tone: string | null) => (tone ? { ['--tone' as string]: toneVar(t
 /** A slide's line, typeset: live readings roll, cut-offs and bold words are bold, figure terms are tagged for the scene.
  *  `pill`: the value a line without a braced one sets in a quiet pill (card-fields.ts autoPill). (lint-ok long-line: the next line as it stood) */
 export function Line({ text, read, slide, fp, pill, still = false, seen, minus, raises, eases = false }: { text: string; read: (k: string, at?: string) => number | null | undefined; /** the slide's own terms, key and bold words (rich): what to set in a pill or in bold */ slide?: RichSlide; /** the slide's readings, for the colour of a value's pill */ fp?: Fp; pill?: string | null; /** no control can bring a very different reading: a reading reserves only its own width (roll-reserve.ts), so no gap stands after it */ still?: boolean; /** the texts a reading takes on this slide (a time-lapse's ends and its chart's days): its box is as wide as the widest */ seen?: (key: string, whole: boolean) => readonly string[] | undefined; /** a reading that can go below zero holds a minus slot (false unless a slider or a strain can take it there) */ minus?: boolean; /** the slide's only control is a slider that can only raise a reading (roll-reserve.ts RAISING): no minus slot */ raises?: boolean; /** the slide's only controls are compare buttons that move the readings of one shared line: a reading's box eases to its own width as it rolls, so no gap stands after a short value (roll-reserve.ts readingsEase) */ eases?: boolean }): ReactNode {
-  // (original rich: the line is glued first, so a number keeps its unit and a name its dash on one line)
+  // (the line is glued first, so a number keeps its unit and a name its dash on one line)
   // (the look on screen: a lens the words name wears the figure key's colour for it in this look, lens-tone.ts)
   const look = useLookId();
   const pieces = parseLine(nb(text));
   pill = pill ? nb(pill) : pill;
   let done = false;
-  // (the spleen's word wears its status colour while it is not normal, as original rateTone gives it)
+  // (the spleen's word wears its status colour while it is not normal)
   const set = typesetter(slide ?? {}, () => { const r = fp ? rateShown('spleen', fp)[0] : null; return r && r !== 'ok' ? (TOKEN_OF_RATE as Record<string, string | undefined>)[r] ?? null : null; });
   const words = (t: string, k: string): ReactNode => nodes(set.set(t), k, look);
   const items = gluePieces(pieces);

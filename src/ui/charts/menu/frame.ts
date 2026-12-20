@@ -1,4 +1,4 @@
-// The treatment menu as a frame (the original: tool-menu.js build(); looks: chart-looks/time.js 'cv.*', 'time.*' and plot.js, host 'curve': the menu is the curve's card). Every treatment this
+// The treatment menu as a frame (tool-menu.js build(); looks: chart-looks/time.js 'cv.*', 'time.*' and plot.js, host 'curve': the menu is the curve's card). Every treatment this
 // patient could get is a dot at the PPG it reaches (up) against the share of portal blood it sends past the liver (across), coloured by the PPG's own rating; the ring is the patient as he
 // stands. Every dot is one size and there is no size key (his pick 1, 4 Dec 2026, on the shunted-share mock: the shunt is the axis now, and the liver's total flow barely moves between
 // treatments, so a size could say nothing new; docs/approved/shunt-axis.md).

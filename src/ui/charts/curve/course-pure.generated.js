@@ -1,4 +1,4 @@
-// @ts-nocheck (the original code, kept as it is: the drawing half is src/ui/charts/curve/frame.ts and course-frame.ts)
+// @ts-nocheck (the code, kept as it is: the drawing half is src/ui/charts/curve/frame.ts and course-frame.ts)
 import { TILE, RATE } from '../../deck/kit/table-marks.js';
 import { lineMeta, cutsOf, fmtTick, placeWord } from './curve-pure.generated.js';
 import { measure } from '../measure.ts';

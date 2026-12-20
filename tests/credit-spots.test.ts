@@ -1,4 +1,4 @@
-// The corner credit keeps clear of bars and cards as the original's credit.js does (copied: the retired copy script): a bar over its corner lifts it above the bar, and it never sits on one.
+// The corner credit keeps clear of bars and cards (credit.js, copied): a bar over its corner lifts it above the bar, and it never sits on one.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';

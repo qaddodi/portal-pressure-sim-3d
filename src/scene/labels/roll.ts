@@ -10,8 +10,8 @@ import { stillFrames } from '../../shared/a11y/motion.ts';
  *  removed when its animation ends, is cancelled, or in any case a little after it should have ended. */
 const rolls = new WeakMap<HTMLElement, number>();
 
-/** A change smaller than this (mmHg) is a reading breathing round a boundary (a beat-filtered pressure at 4.55 reads 4.5 then 4.6 then 4.5), not news: the text is swapped in place, as the original
- *  app does (refreshValues writes the new text where the old stood), and never rolls. A roll runs 400 ms, so a reading that flips every second or two would show its old number under its new one
+/** A change smaller than this (mmHg) is a reading breathing round a boundary (a beat-filtered pressure at 4.55 reads 4.5 then 4.6 then 4.5), not news: the text is swapped in place
+ *  (refreshValues writes the new text where the old stood), and never rolls. A roll runs 400 ms, so a reading that flips every second or two would show its old number under its new one
  *  nearly all the time ("IVC 4.6" with a grey 4.5 behind it, Mac play-test, 19 and 20 Nov: on first load, while the model settles, and after a tilt). */
 export const ROLL_MIN = 0.5;
 const num = (t: string): number => (/^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN);

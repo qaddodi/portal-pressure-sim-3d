@@ -1,4 +1,4 @@
-// @ts-nocheck (the original's own file, kept character for character)
+// @ts-nocheck (kept character for character)
 // Keeps the screen awake while a talk (or projector mode) is up (A24, 13 Nov 2026). A presenter who stops on one slide for a long question
 // should not find the laptop or iPad dimmed and locked. Uses the Screen Wake Lock API where the browser has it (Safari 16.4+, Chrome, Edge,
 // Firefox 126+); elsewhere it does nothing and the screen behaves as before.

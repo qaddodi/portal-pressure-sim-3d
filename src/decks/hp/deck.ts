@@ -1,4 +1,4 @@
-// A copied the original deck as the deck the 3D app plays (the schema of src/decks/schema.ts): words as copied, the slide's own camera, view and lens from the plan,
+// A copied deck as the deck the 3D app plays (the schema of src/decks/schema.ts): words as copied, the slide's own camera, view and lens from the plan,
 // the data card (tiles) from the slide's fields, and `numbers: 'states'`, so every number a slide prints comes from that slide's own state in the engine.
 // Nothing here is typed per slide; a slide that asks for something the 3D figure cannot do yet keeps its words and its shot and is listed by hooks.ts.
 import { setCopied } from './copied-of.ts';
@@ -28,8 +28,8 @@ function closeOf(html: string, tag: string, from: number): number {
   throw new Error(`equation "${html}" has an unclosed <${tag}>`);
 }
 
-/** The original equation (HTML-ish strings: `<mi>`, `<mn>`, `<msub><mi>P</mi><mtext>portal vein</mtext></msub>`, `<mfrac><mrow>..</mrow><mrow>..</mrow></mfrac>`) as the card's parts.
- *  Every tag the original equations use is kept: a fraction dropped to its two halves read "1/R = 1/R_liver + 1/R_coll" as "R = R_liver + R_coll". */
+/** The equation (HTML-ish strings: `<mi>`, `<mn>`, `<msub><mi>P</mi><mtext>portal vein</mtext></msub>`, `<mfrac><mrow>..</mrow><mrow>..</mrow></mfrac>`) as the card's parts.
+ *  Every tag the equations use is kept: a fraction dropped to its two halves read "1/R = 1/R_liver + 1/R_coll" as "R = R_liver + R_coll". */
 export function eqParts(html: string): EqPart[] {
   const out: EqPart[] = [];
   let i = 0;
@@ -72,7 +72,7 @@ const knownTerms = (t: CopiedSlide['terms']): Record<string, string> | undefined
   return Object.keys(out).length ? out : undefined;
 };
 
-/** The original summary table (`visual: 'table'`: cols, of, vs, asc, rowHead, foot, note, calm, focusRow, wave, waveMax, numbers) as the table card's spec. */
+/** The summary table (`visual: 'table'`: cols, of, vs, asc, rowHead, foot, note, calm, focusRow, wave, waveMax, numbers) as the table card's spec. */
 export function tableOf(s: CopiedSlide): TableSpec | undefined {
   if (s.visual !== 'table' || !Array.isArray(s.of)) return undefined;
   const pick = ['cols', 'of', 'vs', 'asc', 'rowHead', 'foot', 'note', 'calm', 'focusRow', 'wave', 'waveMax', 'window', 'numbers'] as const;
@@ -80,10 +80,10 @@ export function tableOf(s: CopiedSlide): TableSpec | undefined {
 }
 
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined);
-/** A the original `cite` is a string or a list of them (one line each); the card prints them joined. */
+/** A `cite` is a string or a list of them (one line each); the card prints them joined. */
 const citeOf = (v: unknown): string | undefined => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').join(' · ') || undefined : str(v));
 
-/** A the original `sides` list: the two guidelines' names and words, as the card sets them. */
+/** A `sides` list: the two guidelines' names and words, as the card sets them. */
 const sidesOf = (v: unknown): { who: string; text: string }[] | undefined => {
   if (!Array.isArray(v)) return undefined;
   const two = v.filter((x): x is { who: string; text: string } => !!x && typeof x.who === 'string' && !!x.who.trim() && typeof x.text === 'string' && !!x.text.trim()).map((x) => ({ who: x.who, text: x.text }));
@@ -91,7 +91,7 @@ const sidesOf = (v: unknown): { who: string; text: string }[] | undefined => {
 };
 const strList = (v: unknown): string[] | undefined => (Array.isArray(v) && v.length && v.every((x) => typeof x === 'string') ? (v as string[]) : undefined);
 
-/** The figure's views after the slide's own, one per Next (the original slide-beats.js beatView: each beat builds on the one before, and changes only the figure). */
+/** The figure's views after the slide's own, one per Next (slide-beats.js beatView: each beat builds on the one before, and changes only the figure). */
 function beatScenes(deckId: string, s: CopiedSlide, i: number): SlideScene[] | undefined {
   if (!Array.isArray(s.beats) || !s.beats.length || s.visual) return undefined;
   let v: CopiedSlide = s;

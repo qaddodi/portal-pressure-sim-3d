@@ -26,7 +26,7 @@ export function bindTests(): () => void {
   };
   // the Doppler pane's vessel and sample gate (a stent's third) place the probe
   const syncDop = (): void => {
-    // (the third of a stent the gate stands at: 'site' is the stent's tightest narrowing, no gate the mid stent; original stentGate. A vessel that is no stent has none.)
+    // (the third of a stent the gate stands at: 'site' is the stent's tightest narrowing, no gate the mid stent; stentGate. A vessel that is no stent has none.)
     const d = useDopplerProbe.getState(), edge = (EDGES as { id: string }[]).find((e) => e.id === d.probe);
     const seg: DopplerSeg = isStent(edge) ? (stentGate(d.gate, shownParams(), d.probe) as DopplerSeg) : null, p = useProbes.getState().doppler;
     if (p.edge !== d.probe || p.seg !== seg) useProbes.getState().setDoppler({ edge: d.probe, seg });
@@ -40,7 +40,7 @@ export function bindTests(): () => void {
     if (p.mode !== mode || p.station !== station || p.site !== site) useProbes.getState().setEndoscope({ mode, station, site });
   };
   sync(); syncDop(); syncScope();
-  // the cards the devices keep clear of moved (a slide's card, the Tests card's place, the bars): they look again (the original probe reads the page's boxes four times a second)
+  // the cards the devices keep clear of moved (a slide's card, the Tests card's place, the bars): they look again (the probe reads the page's boxes four times a second)
   const offBoxes = useUi.subscribe((s, p) => { if (s.boxes !== p.boxes || s.vp !== p.vp) clock.invalidate('probe-cards'); });
   const offRoom = useTestsRoom.subscribe((s, p) => { if (s.place !== p.place) clock.invalidate('probe-cards'); });
   const offs = [useTests.subscribe(sync), useProbes.subscribe((s, prev) => { if (s.slide !== prev.slide) sync(); }), useDopplerProbe.subscribe(syncDop), useScope.subscribe(syncScope), offBoxes, offRoom];

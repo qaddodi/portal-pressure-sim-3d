@@ -1,6 +1,6 @@
-// How a figure label is set: the original's type, copied (names.ts LABEL_STYLE). A label is no pill: its words stand on the figure with a
-// halo (the look's own halo colour round every letter), a small name in the quiet ink and the reading large and bold. Sizes are the original roles
-// (reading, name, caption) at this screen's short side; gaps and the line height scale as the original's do. Pure: node judges all of it.
+// How a figure label is set: the type, copied (names.ts LABEL_STYLE). A label is no pill: its words stand on the figure with a
+// halo (the look's own halo colour round every letter), a small name in the quiet ink and the reading large and bold. Sizes are the roles
+// (reading, name, caption) at this screen's short side; gaps and the line height scale with it. Pure: node judges all of it.
 import { LABEL_NAMES } from './names.ts';
 // lint-ok scene-imports-ui: the label inks read the one look table's ink twins, as lenses/tokens.ts reads its ramps (tests/palette-one-source.test.ts)
 import { tokensOfLook } from '../../ui/charts/kit/theme-tokens.js';
@@ -9,21 +9,21 @@ export const LS = LABEL_NAMES.LABEL_STYLE;
 export type Role = 'cap' | 'lab' | 'val';
 export interface Vp { w: number; h: number }
 
-/** A run's role from its design size (the original's roleOf): readings are 'val', names 'lab', units and captions 'cap'. */
+/** A run's role from its design size (the roleOf): readings are 'val', names 'lab', units and captions 'cap'. */
 export const roleOf = (size: number): Role => (size >= LS.ROLE_VAL_FROM ? 'val' : size >= LS.ROLE_LAB_FROM ? 'lab' : 'cap');
 /** How far the screen is from a phone (0) to a laptop (1), by its short side. */
 export const fluid = (vp: Vp): number => Math.min(1, Math.max(0, (Math.min(vp.w, vp.h) - LS.FLUID_FROM) / LS.FLUID_SPAN));
 /** A run's size on screen, px. */
 export const fontPx = (size: number, vp: Vp): number => { const [a, b] = LS.ROLES[roleOf(size)]; return a + (b - a) * fluid(vp); };
 
-/** A role's size at this screen, px (the original rolePx). */
+/** A role's size at this screen, px. */
 export const rolePx = (role: keyof typeof LS.ROLES, vp: Vp): number => { const [a, b] = LS.ROLES[role]; return a + (b - a) * fluid(vp); };
 
 export type RunKind = 'name' | 'val' | 'unit' | 'delta' | 'alert' | 'note' | 'rev' | 'organ';
 // (`k`: a screen's own enlargement of this run, the Lobule's readings, LOBULE_K; 1 when absent)
 export interface Run {
   k?: number; kind: RunKind; text: string; size: number; weight: number;
-  /** space before it, in label-size units (the original gap) */ gap: number; /** letter spacing in em */ track: number }
+  /** space before it, in label-size units */ gap: number; /** letter spacing in em */ track: number }
 
 const run = (kind: RunKind, text: string, size: number, weight: number, gap = 0, track = 0): Run => ({ kind, text, size, weight, gap, track });
 export const nameRun = (text: string): Run => run('name', text, LS.NAME.size, LS.NAME.weight);
@@ -58,7 +58,7 @@ export function stationRuns(name: string, hasValue: boolean, reversed: boolean, 
 
 export type Measure = (text: string, size: number, weight: number, trackPx?: number) => number;
 
-/** A label's own size: the line's width and height (the original lineW and LINE_H), without padding. */
+/** A label's own size: the line's width and height, without padding. */
 export function lineSize(runs: readonly Run[], vp: Vp, measure: Measure): { w: number; h: number } {
   let w = 0, hi = 0;
   runs.forEach((r, i) => {
@@ -69,7 +69,7 @@ export function lineSize(runs: readonly Run[], vp: Vp, measure: Measure): { w: n
   return { w, h: hi * LS.LINE_H };
 }
 
-/** The box a label takes on the figure: its line and the original padding round it. */
+/** The box a label takes on the figure: its line and the padding round it. */
 export function boxSize(runs: readonly Run[], vp: Vp, measure: Measure, organ = false): { w: number; h: number; padX: number; padY: number } {
   const { w, h } = lineSize(runs, vp, measure);
   const padX = organ ? LS.ORGAN.padX : LS.PAD.x, padY = organ ? LS.ORGAN.padY : LS.PAD.y;
@@ -82,12 +82,12 @@ export const baselineAt = (boxH: number, padY: number, above = 0): number => pad
 /** Names that may take two lines where one line has no room: the first line stands over the second, which carries the reading. Empty since 4 Dec: the one name it held, "Right sinusoids"
  *  (Mohammad, 25 Nov, "Yes": "Right" over "sinusoids 7.0"), is "Sinusoids" now, one word (Mohammad, 4 Dec: "sinusoids are sinusoids for pressure"; docs/approved/key-station-labels.md). */
 export const TWO_LINES: Readonly<Record<string, string>> = {};
-/** How high the lines above a name's last line stand at this screen (px): one line of the name at the original line height for each. */
+/** How high the lines above a name's last line stand at this screen (px): one line of the name at the line height for each. */
 export const nameAbove = (lines: number, vp: Vp): number => Math.max(0, lines - 1) * fontPx(LS.NAME.size, vp) * LS.LINE_H;
 /** The number of lines a form's words are written on. */
 export const linesOf = (word: string): number => (word.match(/\n/g)?.length ?? 0) + 1;
 
-/** The halo's width round a letter, px (the original stroke: at least 2, else 3 times the label size). */
+/** The halo's width round a letter, px (the stroke: at least 2, else 3 times the label size). */
 export const haloPx = (): number => Math.max(LS.HALO.min, LS.HALO.perK * LS.LABEL_K);
 
 /** The weight of the name of the stent point the Doppler samples (class lb-gate): 600, the ladder's heaviest (docs/approved/type.md weights 400, 500, 600; it was once 750; 4 Dec review T-02). */

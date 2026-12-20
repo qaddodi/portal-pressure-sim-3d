@@ -1,6 +1,6 @@
 // The bile goes UNDER the blood, never through it (Mohammad, 20 Nov 2026: "bile ducts go right through blood vessels still in lobule"). Root cause: the bile part drew in the same tier as the vessels, writing depth, and
 // its centre line (lanes beside each sinusoid, the canals of Hering over the inlets) crosses sinusoids, cross-links and inlets, so where it did the later-drawn bile was stamped over the blood and
-// read as a duct running through it. The original drew the bile in its lowest tier (lobule-pick.js); the scene now draws it first of the vessels, without depth, so every vessel paints over it.
+// read as a duct running through it. The bile was once drawn in the lowest tier (lobule-pick.js); the scene now draws it first of the vessels, without depth, so every vessel paints over it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { BufferAttribute } from 'three';

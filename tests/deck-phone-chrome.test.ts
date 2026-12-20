@@ -13,13 +13,13 @@ const side = { w: 852, h: 393, safe: { top: 0, right: 59, bottom: 21, left: 59 }
 const needs: Need[] = [{ id: 'teach', slot: 'words', h: 230 }, { id: 'ladder', slot: 'data', h: 200 }];
 const hit = (a: { x: number; y: number; w: number; h: number }, b: typeof a) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
-test('the presenter pill ends with Exit (original: "Exit the presentation"), shows the count, and stands above the cards it sits inside', () => {
+test('the presenter pill ends with Exit ("Exit the presentation"), shows the count, and stands above the cards it sits inside', () => {
   const bar = read('src/ui/deck/PresenterBar.tsx');
   assert.match(bar, /stopTalk\(\)/, 'Exit leaves the talk');
   // (its one name, End talk, and its Esc tooltip are the bar table's: tests/bar-table.test.ts)
   assert.match(bar, /case 'end-talk'/);
   assert.match(bar, /pzb-nt/, 'the count is drawn on every screen, an iPhone on its side too');
-  assert.doesNotMatch(bar, /\{!sideways && \(\s*\/\/ original presenter-scales/, 'the count is no longer left out on its side');
+  assert.doesNotMatch(bar, /\{!sideways && \(\s*\/\/ presenter-scales/, 'the count is no longer left out on its side');
   const css = read('src/ui/deck-ui.css');
   const z = (sel: string) => Number(new RegExp(`${sel.replace(/[.]/g, '\\.')}\\s*\\{[^}]*z-index:\\s*(\\d+)`).exec(css)?.[1]);
   assert.ok(z('.dk-bar') >= 4, 'the pill is above the cards (they come after it in the page; a phone\'s pill is inside the words card\'s foot)');
@@ -31,11 +31,11 @@ test('the pill is wide enough for its buttons and stays on the screen', () => {
   for (const vp of [phone, mac, side]) { const r = barOf(vp).rect; assert.ok(r.x >= 0 && r.x + r.w <= vp.w && r.y + r.h <= vp.h, `${vp.w}x${vp.h}`); }
 });
 
-test('the dock (original): a phone with both cards up puts the data card away to a strip at the top, and the figure gets the room it left', () => {
+test('the dock: a phone with both cards up puts the data card away to a strip at the top, and the figure gets the room it left', () => {
   const open = planLayout(phone, needs), away = planLayout(phone, needs, 'words', 0, true);
   assert.equal(open.docked, false); assert.equal(away.docked, true);
   assert.deepEqual(away.cards.map((c) => c.id), ['teach'], 'only the words stay');
-  assert.equal(away.strip?.slot, 'data'); assert.equal(away.strip?.id, 'ladder'); assert.equal(away.strip?.rect.h, GRIP); assert.equal(GRIP, 34, 'the original\'s closed card edge');
+  assert.equal(away.strip?.slot, 'data'); assert.equal(away.strip?.id, 'ladder'); assert.equal(away.strip?.rect.h, GRIP); assert.equal(GRIP, 34, 'the closed card edge');
   const css = read('src/ui/deck-ui.css'); assert.match(css, /\.dk-strip\[data-dock\] \{ height: 34px; \}/);
   assert.deepEqual(away.cards[0].rect, open.cards.find((c) => c.slot === 'words')!.rect, 'the words do not move');
   assert.ok(away.free.h > open.free.h, `the figure's room grows (${open.free.h} -> ${away.free.h})`);

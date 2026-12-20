@@ -1,5 +1,5 @@
 // Edit this file directly: no script makes it any more.
-// The Details face's words: what a vessel, an organ and a compartment say about themselves, as the original inspector says them.
+// The Details face's words: what a vessel, an organ and a compartment say about themselves, as the inspector says them.
 export const WORDS = {
   "change": "Change this vessel from its card on the figure.",
   "aboutEdge": "About this vessel",

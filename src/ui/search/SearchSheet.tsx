@@ -1,4 +1,4 @@
-// Search (Ctrl or Cmd K, "/", or the top bar's Search): the original palette. A field and a list; ↑ ↓ choose, Enter runs, Esc closes. A number in the field is the argument
+// Search (Ctrl or Cmd K, "/", or the top bar's Search): the palette. A field and a list; ↑ ↓ choose, Enter runs, Esc closes. A number in the field is the argument
 // ("tips 8"). An empty field offers a few of what works; "Nothing matches" says what to try. A size-l dialog of the dialog shell (surface/Dialog.tsx; owner, 27 Nov: Search becomes
 // a dialog): the shell centres it, makes it a sheet that rests on the keyboard on a phone, fades it, and closes it on Esc, a press outside, its X and a pull down.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -51,7 +51,7 @@ export function SearchSheet() {
       el.classList.add('still');
       size.current = [w, h]; el.style.width = `${w}px`; el.style.height = `${h}px`;
       el.style.translate = `${x}px ${y}px`; el.style.scale = ''; el.style.opacity = '1';
-      void readMetric(el, 'offsetWidth');   // the new place is drawn with no transition, then it is let go (the original: 'still' is dropped a frame later)
+      void readMetric(el, 'offsetWidth');   // the new place is drawn with no transition, then it is let go ('still' is dropped a frame later)
       el.classList.remove('still');
       return;
     }
@@ -88,7 +88,7 @@ export function SearchSheet() {
     else if (e.key === 'Enter') { e.preventDefault(); run(at); }
   };
   // closing: the shell fades it (leaveMs('dialog')); the list stays as it was until it has gone
-  // The original palette.js markup: .pal (.pal-top: icon, field, close; .pal-list of .pal-item; .pal-foot), on the original stylesheet; the shell's layer is its backdrop
+  // The palette.js markup: .pal (.pal-top: icon, field, close; .pal-list of .pal-item; .pal-foot), on the stylesheet; the shell's layer is its backdrop
   return (
     <Dialog id="search" size="l" open={open} label="Search" onCancel={cancel} initialFocus={input} className="pal">
       <div className="pal-top">

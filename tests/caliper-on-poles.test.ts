@@ -57,12 +57,12 @@ test('the spleen\'s poles stand at its top and its bottom, inside its depth: the
     assert.ok(e.x >= bb.min.x && e.x <= bb.max.x, 'a pole is over the organ in x');
     assert.ok(e.z >= bb.min.z && e.z <= bb.max.z, `a pole is at the organ's depth (z ${e.z.toFixed(3)} of ${bb.min.z.toFixed(3)}..${bb.max.z.toFixed(3)}), not on the front plane`);
   }
-  // the old ends (the original hand-read points, plain map, z 0.26) were off the organ: that is the bug this test keeps out
+  // the old ends (hand-read points, plain map, z 0.26) were off the organ: that is the bug this test keeps out
   const old = [[1030, 268], [1040, 460]].map(([x, y]) => new Vector3(x3(x!), y3(y!), 0.26));
   assert.ok(old.every((e) => Math.abs(e.z - (bb.min.z + bb.max.z) / 2) > 0.3), 'the old front-plane ends stood 0.4 and more in front of the spleen');
   const m = planeMap('spleen');
   assert.ok(Math.abs(mapX(m, old[0]!.x) - p.x) < 0.05 || Math.abs(mapX(m, old[0]!.x) - q.x) < 0.05, 'the placed map explains the sideways shift (the old x was the unplaced one)');
-  assert.ok(Math.abs(old[0]!.x - hi.x) > 0.1, 'the old end was over 0.1 scene units (30 px of the original plate) off the pole in x');
+  assert.ok(Math.abs(old[0]!.x - hi.x) > 0.1, 'the old end was over 0.1 scene units (30 px of the plate) off the pole in x');
 });
 
 test('a spleen drawn at 16.8 cm: the caliper\'s ends are the poles of the scaled spleen, and its length is that reading over the base', () => {

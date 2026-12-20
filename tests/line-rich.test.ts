@@ -1,4 +1,4 @@
-// A slide's words are typeset the way the original presenter does (presenter-words.js rich): station words in their colour, key words in bold, disease names in a pill.
+// A slide's words are typeset the way the presenter does (presenter-words.js rich): station words in their colour, key words in bold, disease names in a pill.
 // The first block judges the typesetter on lines of the circulation talk (what the owner saw plain on the iPad, 20 Nov: "portal vein", "right atrium", "splenic" had no colour);
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

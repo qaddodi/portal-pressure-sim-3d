@@ -1,5 +1,5 @@
-// How the map's own tubes (circuit/tubes.ts: the liver's branches, the caudate lane, the custom shunts) meet the vessel they leave or reach: sunk and flared as original draws every end, never a
-// fillet and never a pipe pushed against a vein (original fork-joins.js sideEndScale / flareScale, stage-tubes.js SINK / FLARED; the body's own table is vessels/shunt-ends.ts). The end narrows to the
+// How the map's own tubes (circuit/tubes.ts: the liver's branches, the caudate lane, the custom shunts) meet the vessel they leave or reach: sunk and flared every end, never a
+// fillet and never a pipe pushed against a vein (the body's own table is vessels/shunt-ends.ts). The end narrows to the
 // host's caliber (at least SHUNT_END_MIN of its own), its round end SINKS inside the host's wall (a sink is narrowed, not reduced further) and its heel FLARES toward the wall. A radius profile on the
 // tube's own rings, so the rings stay in order along the course: nothing can fold, there is no skin to morph, and the flow marks, colour, fade and draw-on are the tube's own.
 // Pure and cheap: a few numbers per ring, made once when the tube is (a custom shunt at the moment it is routed), nothing per frame.
@@ -8,7 +8,7 @@ import { Float32BufferAttribute, Vector3, type CatmullRomCurve3 } from 'three';
 import { flareScale, sideEndScale } from '../vessels/fork-joins.js';
 import { SHUNT_END_MIN, type ShuntEnd } from '../vessels/shunt-ends.ts';
 
-/** The share of the course each end's narrowing eases over (the original tubes' own 30 %). */
+/** The share of the course each end's narrowing eases over (tubes' own 30 %). */
 export const END_SPAN = 0.3;
 const smooth = (u: number): number => u * u * (3 - 2 * u);
 

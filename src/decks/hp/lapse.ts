@@ -1,4 +1,4 @@
-// A time-lapse slide (original `lapse`: days played on the live figure, "Day 12 of 60", or "from → to"): the live model runs the slide's days on the engine's disease clock
+// A time-lapse slide (`lapse`: days played on the live figure, "Day 12 of 60", or "from → to"): the live model runs the slide's days on the engine's disease clock
 // ('lapse', eased ramp and all) from the slide before's state, the counter under the words follows, and when the days are done the figure eases to the slide's computed end.
 // The clock is the engine's own; here only the counter and the hand-over. Leaving the slide stops it. Next runs what is left of the days in 600 ms (ui/deck/lapse-next.ts) and the
 // camera's slow push (lapse-push.ts) rides with them.
@@ -15,7 +15,7 @@ import { count } from '../../ui/text/count.ts';
 export const useLapse = create<{ key: string; d: number; n: number; done: boolean }>(() => ({ key: '', d: 0, n: 0, done: false }));
 
 const words = (n: number) => (n >= 60 && n % 30 === 0 ? count(n / 30, 'month') : count(n, 'day'));
-/** The counter's words (original lapseText). */
+/** The counter's words (the lapse text). */
 export function lapseText(s: { lapse?: { from?: string; to?: string } | null }, d: number, n: number, done: boolean): string {
   const l = s.lapse;
   return l?.to ? (done ? l.to : `${l.from} → ${l.to}`) : done ? `${words(n)} later` : `Day ${Math.round(d)} of ${n}`;
@@ -96,12 +96,12 @@ function begin(r: Run, fast: boolean): void {
 }
 
 /**
- * Next while days run (original skipLapse): what is left of them runs in SKIP_MS (the clock speeds up, the ramp is unchanged) and stops on the end; the counter, the camera's push and the
+ * Next while days run (skip): what is left of them runs in SKIP_MS (the clock speeds up, the ramp is unchanged) and stops on the end; the counter, the camera's push and the
  * figure's own landing carry on from where they are. True the first time; false once it has been done (the next Next moves on) or when no days run.
  */
 function skip(): boolean {
   const r = run;
-  // (a Next while the days are only being set up does not run them out: it moves on, so a quick Next-Next never stops on a lapse slide, original V-SLIDE-5)
+  // (a Next while the days are only being set up does not run them out: it moves on, so a quick Next-Next never stops on a lapse slide, V-SLIDE-5)
   if (!r || r.phase === 'settle' || r.phase === 'fast' || r.phase === 'landing') return false;
   const now = clock.now();
   clearTimers();
@@ -140,13 +140,13 @@ export function playLapse(key: string, s: CopiedSlide, start: unknown, end: unkn
   after(start && !settled ? SETTLE_MS : 0, () => begin(r, false));
 }
 
-/** A slide whose days will play once it has landed (original paintLapse at the press): the counter stands at day 0 and not done, so the tiles and the words show where the days begin. */
+/** A slide whose days will play once it has landed (at the press): the counter stands at day 0 and not done, so the tiles and the words show where the days begin. */
 export function readyLapse(key: string, s: CopiedSlide): void {
   stopLapse();
   useLapse.setState({ key, d: 0, n: s.days as number, done: false });
 }
 
-/** A slide whose days are not played (arrived by Back or a jump back, original `back`): the counter reads them done. (The camera's part is lapse-push.ts `showPushEnd`.) */
+/** A slide whose days are not played (arrived by Back or a jump back): the counter reads them done. (The camera's part is lapse-push.ts `showPushEnd`.) */
 export function showLapseEnd(key: string, s: CopiedSlide): void {
   stopLapse();
   useLapse.setState({ key, d: s.days as number, n: s.days as number, done: true });

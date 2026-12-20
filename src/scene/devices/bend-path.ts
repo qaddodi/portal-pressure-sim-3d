@@ -1,8 +1,8 @@
 // THE ONE PATH BUILDER FOR EVERY CATHETER, TUBE, WIRE AND SCOPE (owner, 26 Nov 2026: the Blakemore tube turned into the stomach at the GE junction in an acute kink; "real catheters bend
 // smoothly, they don't kink like that").
-// Root cause: each device laid its own path from its anatomy waypoints (the tamponade tube from the original bend of 16 figure units, the catheters from a Gaussian over the route, the
+// Root cause: each device laid its own path from its anatomy waypoints (the tamponade tube from the bend of 16 figure units, the catheters from a Gaussian over the route, the
 // scope from a Gaussian over
-// the original way) and none of them had to answer for how sharply it turned, so a corner in the anatomy became a corner in the tube. Here is the one rule: a device has a MINIMUM BEND RADIUS,
+// the way) and none of them had to answer for how sharply it turned, so a corner in the anatomy became a corner in the tube. Here is the one rule: a device has a MINIMUM BEND RADIUS,
 // and a path that is
 // built for it is relaxed until no stretch of it turns more tightly than that. Every device path goes through `limitBend`; `tests/device-bends.test.ts` samples every device's path with
 // `minBendRadius` and fails

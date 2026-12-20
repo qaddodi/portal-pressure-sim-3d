@@ -45,7 +45,7 @@ Title (serif 540), Body, Data, Kicker, Big number. At 1440 x 900: 49.9 / 20.8 / 
 - Take away the step numeral's 700, or the deck title's 540.
 
 
-**Anatomy cut-over (25 Nov 2026):** approved on the old flat figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+**Anatomy cut-over (25 Nov 2026):** the app draws the approved placement (docs/approved/anatomy-placement.md).
 
 ## The ratchet over every stylesheet (3 Dec 2026, review R5 and R11)
 The ladder above is the target for every stylesheet in `src/ui`, including `src/ui/styles/` and the `*.copied.*` sheets: they are this app's own. They have not been converted yet. Until they are, `tests/type-vocabulary.test.ts` and the lint rule `type-ladder` (`scripts/css-ratchets.mjs`) count, per file, five things that are off the ladder: `px-size` (a font-size or `font` shorthand in px), `fs-token` (`var(--fs-*)`, the steps 12, 14, 16, 20, 28), `s-token` (`var(--s-*)`, the presenter steps), `weight` (anything but 400, 500, 600) and `tracking` (anything but 0, `--caps-ls`, `--ls-tight`, `--lb-track-organ`). The counts are in `tests/type-ratchet.json`, a frozen file (`scripts/frozen.mjs`): a count may only go down, `node scripts/lint.mjs --update` lowers it, a new sheet starts at 0.

@@ -37,7 +37,7 @@ export class LiverFollow {
     if (this.gLow === null || Math.abs(raw - this.gLow) > G_JUMP || instant) this.gLow = raw;
     else this.gLow += (raw - this.gLow) * -Math.expm1(-dt * 1000 / BREATH_TAU);
     this.gHeld = stepHeld(this.gHeld, this.gLow, 0.03);
-    this.tHeld = stepHeld(this.tHeld, t.tint * 2, 0.1);   // (the original holds the unhalved 0..1 and halves it)
+    this.tHeld = stepHeld(this.tHeld, t.tint * 2, 0.1);   // (holds the unhalved 0..1 and halves it)
     const cT = t.cirrhosis, gT = this.gHeld, tT = (this.tHeld ?? 0) * 0.5;
     const s = this.shown;
     if (!this.started || instant) { s.cirrhosis = cT; s.congestion = gT; s.tint = tT; this.started = true; }

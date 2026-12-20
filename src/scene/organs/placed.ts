@@ -30,7 +30,7 @@ function turningEdges(pos: Float32Array, idx: Uint32Array, nrm: Float32Array, le
   }
   return out;
 }
-/** Above this y the oesophagus has faded to nothing (the original esoFadeG: gone 40 units above the figure's top, organ-art.ts esoAttributes): its triangles are never seen and are not kept. */
+/** Above this y the oesophagus has faded to nothing (the esoFadeG: gone 40 units above the figure's top, organ-art.ts esoAttributes): its triangles are never seen and are not kept. */
 const OESO_GONE = 2.03;
 /** The gut's ids: the tubes in placed mode (the duodenum's funnel, the small bowel, the colon). */
 export const TUBE_IDS: ReadonlySet<string> = new Set(['duodenum', 'bowel', 'colon']);

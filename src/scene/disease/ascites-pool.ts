@@ -60,7 +60,7 @@ export function* gutEdgesStepwise(): Generator<void, void, void> {
 }
 export const polyOf = (step: number) => POLYS.get(step) ?? (POLYS.set(step, placedCavity(step, gutEdgesOnce())), POLYS.get(step)!);
 
-/** Where a vertical line at x crosses the polygon: its lowest and highest y (the original, y down), or null outside it. */
+/** Where a vertical line at x crosses the polygon: its lowest and highest y (y down), or null outside it. */
 export function crossings(poly: readonly [number, number][], x: number): [number, number] | null {
   let lo = Infinity, hi = -Infinity;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -94,7 +94,7 @@ export const FEATHER_PX = 2, RIPPLE_REST_PX = 30;
 export const CLIMB_PX = 20, CLIMB_FALL_PX = 28, RIPPLE_DEPTH = 16;
 /** The surface sags a little between its two walls: SAG_PX at the middle, none at a wall, easing in over SAG_FALL_PX from it (Mohammad, 23 Nov: mock C, "soft meniscus + faint sag"; docs/approved/ascites-surface.md). */
 export const SAG_PX = 5, SAG_FALL_PX = 90;
-/** The ripple's crest-to-mean at the original's full amplitude (2 units): never less than the original's own units, and at least this many CSS px (so it reads on a phone). */
+/** The ripple's crest-to-mean at the full amplitude (2 units): never less than its own units, and at least this many CSS px (so it reads on a phone). */
 export const RIPPLE_PX = 3.5, RIPPLE_AMP_PLANE = 2;
 /** The crisp pale line on the surface: full to LINE_FROM_PX under it, gone by LINE_TO_PX, LINE_K toward white (a cel line over the meniscus); and a soft sheen, SHEEN_K toward white, over SHEEN_PX. */
 export const LINE_FROM_PX = 1.4, LINE_TO_PX = 3.2, LINE_K = 0.55, SHEEN_PX = 34, SHEEN_K = 0.2;
@@ -102,13 +102,13 @@ export const LINE_FROM_PX = 1.4, LINE_TO_PX = 3.2, LINE_K = 0.55, SHEEN_PX = 34,
 export const RICH_FROM = 40, RICH_TO = 190, RICH_K = 0.85, RICH_SAT = 1.8, RICH_VAL = 1;
 /** The slosh: the swing's own frequency (rad/s) and damping ratio, the tilt per unit of level speed (units per unit/s), and the most the surface tilts at a wall (scaled up when small). */
 export const SLOSH_W = 4.8, SLOSH_ZETA = 0.28, SLOSH_GAIN = 0.025, SLOSH_MAX = 6;
-/** the original's ripple clock: the phase advances dt / 1.1 s at the full flow rate (stage-transitions.js), over 20 pi. */
+/** the ripple clock: the phase advances dt / 1.1 s at the full flow rate (stage-transitions.js), over 20 pi. */
 export const RIPPLE_PERIOD = 1.1, RIPPLE_WRAP = 20 * Math.PI;
 /** The Living fluid switch glides over this many seconds (a smoothed exponential: it never snaps). */
 export const LIVING_TAU = 0.15;
 
 const ss = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-/** How much the ripple and the slosh are enlarged where a figure unit is under a pixel: RIPPLE_PX over the pixels of the original's own full amplitude, from 1 (a big figure) to 5. */
+/** How much the ripple and the slosh are enlarged where a figure unit is under a pixel: RIPPLE_PX over the pixels of the full amplitude, from 1 (a big figure) to 5. */
 export const rippleBoost = (pxu: number): number => Math.min(5, Math.max(1, RIPPLE_PX / (RIPPLE_AMP_PLANE * Math.max(pxu, 1e-3))));
 
 /** How far the water at a vertex is lifted (units, up positive): two-sine ripple, wall climb and slosh tilt, on the top RIPPLE_DEPTH units. `pxu`: CSS px per unit. The shader sums the same. */
@@ -185,7 +185,7 @@ varying float vW;
 varying float vPxu;
 void poolBase(float d, float lineD, float lineW) {
   float px = lineD * vPxu;   // distance from the line's edge in CSS px
-  // the original's fluidAt: ${SURFACE_SHARE} of the ink at the surface, the whole of it by ${DEEP_AT} units under, a soft pale meniscus
+  // fluidAt: ${SURFACE_SHARE} of the ink at the surface, the whole of it by ${DEEP_AT} units under, a soft pale meniscus
   float a = uInkA * (${f(SURFACE_SHARE)} + ${f(1 - SURFACE_SHARE)} * smoothstep(0.0, ${f(DEEP_AT)}, d));
   vec3 c = mix(uInk, mix(uInk, vec3(1.0), ${f(MENISCUS)}), exp(-d * d / ${f(MENISCUS_FALL)}));
   // Living fluid: a glassy sheen over the top of the water and a crisp pale line on the surface (both in px), richer amber far under it, and the edge fading out over the last ${FEATHER_PX} px
@@ -197,6 +197,6 @@ void poolBase(float d, float lineD, float lineW) {
   float wpx = vW * vPxu;
 float edge = mix(1.0, smoothstep(0.0, ${f(FEATHER_PX)}, wpx), uLiving);
   gl_FragColor = vec4(c, min(1.0, a * edge) * uOpacity);
-  // the original's liver cut (veins-gl.js fluidAt): the straw is kept off a congested liver, above its lower edge
+  // the liver cut (veins-gl.js fluidAt): the straw is kept off a congested liver, above its lower edge
   gl_FragColor.a *= liverKeep(vWPlane, 1.0 / max(vPxu, 1e-3));
 }`;

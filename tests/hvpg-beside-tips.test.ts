@@ -122,11 +122,11 @@ const EXEMPT: Record<string, string> = {
   'src/ui/charts/trial/TrialCard.tsx': 'a trial\'s own entry criterion (the trial\'s words, about patients before the stent)',
   'src/ui/charts/trial/frame.ts': 'a trial\'s own entry criterion (the trial\'s words, about patients before the stent)',
   'src/ui/histories/courses.ts': 'the Look closer label of a history\'s HVPG pane (a button, not a reading)',
-  'src/ui/text/words-base.ts': 'the original words copy (names only)',
-  'src/ui/tests/kit/dock-tiles.js': 'the original tile table (names the tile); the rows go through readouts-model.ts and tile-model.ts',
-  'src/ui/tests/kit/idle-keys.js': 'the original copy (compare line); it takes the hidden set\'s answer (CompareLine.tsx)',
-  'src/ui/tests/profile/kit/anatomy.js': 'the original anatomy copy (names the bracket; the profile model drops it)',
-  'src/ui/tests/ir/kit/hvpg-script.js': 'the original catheter script copy (the run\'s words; the IR pane shows the PSG beside a stent)',
+  'src/ui/text/words-base.ts': 'the words copy (names only)',
+  'src/ui/tests/kit/dock-tiles.js': 'the tile table (names the tile); the rows go through readouts-model.ts and tile-model.ts',
+  'src/ui/tests/kit/idle-keys.js': 'the copy (compare line); it takes the hidden set\'s answer (CompareLine.tsx)',
+  'src/ui/tests/profile/kit/anatomy.js': 'the anatomy copy (names the bracket; the profile model drops it)',
+  'src/ui/tests/ir/kit/hvpg-script.js': 'the catheter script copy (the run\'s words; the IR pane shows the PSG beside a stent)',
 };
 const ASKS = /stentedBy|hvpgBesideStent|stentedMetrics|hvpgGone|readingGone|goneKeys|HV_STENTED|stentDay|PSG|hasStent/;
 const LABEL = /HVPG \$\{|'HVPG'|"HVPG"|`HVPG|name: 'HVPG'|label: 'HVPG'/;

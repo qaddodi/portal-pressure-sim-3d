@@ -17,22 +17,22 @@ export interface ScreenEnv {
   projector?(): (p: Vector3, out: Pt) => Pt;
   /** The stage's size, CSS px. */
   size(): { w: number; h: number };
-  /** The pieces that cover the figure: the slide's cards, the Tests card, the bars (blockers.js BLOCKER_SEL, padded as the original probe pads them). */
+  /** The pieces that cover the figure: the slide's cards, the Tests card, the bars (blockers.js BLOCKER_SEL, padded as the probe pads them). */
   cards(): readonly Box[];
   /** The labels and callouts showing, which the probe's line of sight keeps off where a side allows. */
   avoid?(): readonly Box[];
-  /** Reduce Motion: the probe fades where it stands and never swings (the original dprShape). */
+  /** Reduce Motion: the probe fades where it stands and never swings. */
   reduceMotion?(): boolean;
   /** The camera is in a glide (a shot, a card's room): a probe not yet shown waits for it to land. */
   moving?(): boolean;
-  /** A slide is presenting: the FibroScan probe turns away from the slide's cards then (the original scanCards), not for the dock's card. */
+  /** A slide is presenting: the FibroScan probe turns away from the slide's cards then, not for the dock's card. */
   presenting?(): boolean;
 }
 
 /**
  * The map from the screen to the figure at a scene point, ONE rule for every device that stands on the body (the Doppler probe, the FibroScan probe, whatever comes next).
  *
- * A device is a screen-sized thing (a probe is 65 or 220 px at any zoom, the original's own numbers), anchored at a 3D point on the body and drawn in the plane through that point
+ * A device is a screen-sized thing (a probe is 65 or 220 px at any zoom, the numbers), anchored at a 3D point on the body and drawn in the plane through that point
  * that FACES THE CAMERA (a billboard anchored at the point), never in the figure's own plane. The figure's plane turns edge-on when the figure is orbited to the side:
  * a map taken from it (the inverse of the plate's 2 by 2) goes to infinity there and the probe grew into a disc the size of the screen
  * (owner, 2 Dec 2026: "the fibroscan probe is insane when I move around"). The camera's own plane never degenerates.

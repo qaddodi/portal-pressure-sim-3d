@@ -81,11 +81,11 @@ test('every drawn vessel has a body course and a map course on the same samples'
   }
 });
 
-test('the vessels that reverse and the ends that are pinned are the ones the original names', () => {
+test('the vessels that reverse and the ends that are pinned are the ones the names', () => {
   const rev = MAPPED.filter((v) => revOf(COURSES.get(v.id)!, 0)).map((v) => v.id);
   const pinned = MAPPED.filter((v) => COURSES.get(v.id)!.pins).map((v) => v.id);
   console.log(`circuit: reverse (wide) ${rev.join(' ')} | pinned ${pinned.join(' ')}`);
-  // the original's own examples (stage-geo.js): the portal chain from the spleen to the liver, the left renal vein, the hepatic artery
+  // the examples (stage-geo.js): the portal chain from the spleen to the liver, the left renal vein, the hepatic artery
   for (const id of ['V_SPL', 'PV_TRUNK', 'LRV_IVC', 'A_HEP']) assert.ok(rev.includes(id), `${id} runs the other way in the circuit`);
   assert.ok(rev.length < MAPPED.length / 2, 'most vessels do not');
   assert.ok(pinned.length > 0, 'a side join (the left gastric vein on the portal trunk) is found');

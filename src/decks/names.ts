@@ -10,7 +10,7 @@
 // "Right heart failure"); the short names are the ones the decks already used where room is short, made one per cause.
 
 /** The three places along the route, over the pressure profile: PREHEPATIC, INTRAHEPATIC, POSTHEPATIC where they fit, PRE, INTRA, POST where they do not, PRE over HEPATIC on two lines
- *  (the original chart's own words; Mohammad, 26 Nov, on "Before / In / After the liver": "PREHEPATIC is much better", "PRE is good too", "it's obvious": the bare words next to the axis'
+ *  (the chart's own words; Mohammad, 26 Nov, on "Before / In / After the liver": "PREHEPATIC is much better", "PRE is good too", "it's obvious": the bare words next to the axis'
  *  Pre- / Intra- / Post- sub-labels are not confusing to him and stay). `one`: the whole name; `word`: the first word; `second`: the second line; `clinical`: the term the kickers keep. */
 export interface LiverZone { readonly id: 'before' | 'in' | 'after'; readonly one: string; readonly word: string; readonly second: string; readonly clinical: string }
 export const LIVER_ZONES: readonly [LiverZone, LiverZone, LiverZone] = [

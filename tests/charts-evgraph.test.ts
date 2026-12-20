@@ -6,7 +6,7 @@ import { evgraphEntry } from '../src/ui/charts/evgraph/entry.ts';
 import { ctxOf, eachLook, judge } from './charts-helpers.ts';
 import type { TextShape, PathShape } from '../src/ui/charts/scene.ts';
 
-// (The original numbers below were computed once by running event-graph.js's own functions in Node on the same inputs: eventScale('ppg', [19.3, 11], 12), eventScale('liver', …) and so on.)
+// (The numbers below were computed once by running event-graph.js's own functions in Node on the same inputs: eventScale('ppg', [19.3, 11], 12), eventScale('liver', …) and so on.)
 const TIPS = eventGraphOf({ procedure: 'tips', tiles: ['ppg', 'liver'] })!;
 
 test('which slides carry a graph, and its two lines', () => {
@@ -52,8 +52,8 @@ test('the scales are fixed before drawing: from zero for a pressure, a round top
   assert.ok(Math.abs(fr(near, 0, 11) - fr(near, 1, 33)) >= 0.28 - 1e-9 || near[1].max >= b.max);
 });
 
-test('the numbers equal the original file\'s own for the same inputs (event-graph.js run in Node on them once)', () => {
-  // (b and g, the PPG with no stent: the original file drew a red 12 there; the PPG's red is 10 since his 4 Dec ruling (72aabd4), so those two carry the 10 line and a red zone over it, set below)
+test('the numbers equal the file\'s own for the same inputs (event-graph.js run in Node on them once)', () => {
+  // (b and g, the PPG with no stent: the file drew a red 12 there; the PPG's red is 10 since his 4 Dec ruling (72aabd4), so those two carry the 10 line and a red zone over it, set below)
   const two: any = {"a": {"min": 0, "max": 25, "cuts": [{"v": 12, "rate": "ok"}], "zones": [{"a": 0, "b": 12, "rate": "ok", "target": true}]}, "b": {"min": 0, "max": 25, "cuts": [], "zones": []}, "c": {"min": 0, "max": 100, "cuts": [{"v": 55, "rate": "hi"}, {"v": 75, "rate": "mid"}], "zones": [{"a": 0, "b": 55, "rate": "hi"}, {"a": 55, "b": 75, "rate": "mid"}]}, "d": {"min": 0, "max": 8, "cuts": [{"v": 2.5, "rate": "mid"}, {"v": 5, "rate": "hi"}], "zones": [{"a": 2.5, "b": 5, "rate": "mid"}, {"a": 5, "b": 8, "rate": "hi"}]}, "e": [{"min": 0, "max": 25, "cuts": [{"v": 12, "rate": "ok"}], "zones": [{"a": 0, "b": 12, "rate": "ok", "target": true}]}, {"min": 0, "max": 200, "cuts": [{"v": 55, "rate": "hi"}, {"v": 75, "rate": "mid"}], "zones": [{"a": 0, "b": 55, "rate": "hi"}, {"a": 55, "b": 75, "rate": "mid"}]}], "f": [{"min": 0, "max": 25, "cuts": [{"v": 12, "rate": "ok"}], "zones": [{"a": 0, "b": 12, "rate": "ok", "target": true}]}, {"min": 0, "max": 250, "cuts": [{"v": 55, "rate": "hi"}, {"v": 75, "rate": "mid"}], "zones": [{"a": 0, "b": 55, "rate": "hi"}, {"a": 55, "b": 75, "rate": "mid"}]}], "g": [{"min": 0, "max": 25, "cuts": [], "zones": []}, {"min": 0, "max": 8, "cuts": [{"v": 2.5, "rate": "mid"}, {"v": 5, "rate": "hi"}], "zones": [{"a": 2.5, "b": 5, "rate": "mid"}, {"a": 5, "b": 8, "rate": "hi"}]}], "h": [0.5000000000000001, [46.5, "start", 113], [293.5, "end", 113]], "spec": [{"kind": "brto", "word": "Shunt occluded", "lines": ["ppg", "gv"], "target": null}, {"kind": "tips", "word": "Stent open", "lines": ["ppg", "varix"], "target": 12}]};
   const plain = JSON.stringify({ min: 0, max: 25, cuts: [], zones: [] }), red10 = { min: 0, max: 25, cuts: [{ v: 10, rate: 'hi' }], zones: [{ a: 10, b: 25, rate: 'hi' }] };
   for (const k of Object.keys(two)) {

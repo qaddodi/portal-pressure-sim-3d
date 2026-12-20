@@ -89,7 +89,7 @@ export function landsOnCava(id: string): boolean { const e = edgeById.get(id); r
 /** The superior cava's two stretches are the cava itself, not a vein that joins it: they run on into the right atrium solid, as the inferior cava does (Mohammad, 20 Nov: "a hard
  *  colour step in the IVC at the right atrium": the SVC faded to 0.3 at the atrium where the IVC meets it whole). */
 const SVC_STRETCH: ReadonlySet<string> = new Set(piecesOf('SVC_RA'));
-/** Its alpha at the cava's wall: the cava's own (the original IVC_JOIN was 0.3 against its veil of 0.4; the cava here is drawn at CAVA_RECEDE, and a vessel that merges into a faded one comes
+/** Its alpha at the cava's wall: the cava's own (the cava is drawn at CAVA_RECEDE, and a vessel that merges into a faded one comes
  *  to the same fade at the junction: Mohammad, 20 Nov). */
 export const IVC_JOIN_ALPHA = CAVA_RECEDE;
 /** A branching portal vein and its side branch stay whole until the side branch has cleared the vein (a share of the run past the split): fading both over the overlap stacked their alphas into a dark ghost stub at every fork (Mohammad, 20 Nov). */
@@ -97,7 +97,7 @@ export const FORK_CLEAR = 0.5;
 // (the ends the figure draws, the arterial plexus collapsed: the hepatic artery ends at the sinusoids, engine/vessel-data.ts)
 const edgeById = new Map((FIGURE_EDGES as { id: string; from: string; to: string; kind: string }[]).map((e) => [e.id, e]));
 const lenOfPath = (p: readonly (readonly [number, number])[]): number => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i]![0] - p[i - 1]![0], p[i]![1] - p[i - 1]![1]); return l; };
-// (a node the original drawing has a place for, or a junction node of the engine's table, which the original drawing never had: the shunts and collaterals that land on the cava land on those now)
+// (a node the drawing has a place for, or a junction node of the engine's table, which the drawing never had: the shunts and collaterals that land on the cava land on those now)
 const drawnPlane = (n: string): boolean => !!NODE_POS_PLANE[n] || JNODE.has(n);
 /** The share of its length over which vessel `id` fades into the faint cava, or 0 for a vessel that does not end on it. */
 export function ivcJoinSpan(id: string): number {
@@ -143,7 +143,7 @@ function fadeIn(id: string): TipFade | null {
   return { mode: 3, from: r[4]!, to: 1, a0: 1, a1: r[5] ?? 0.3, line: sceneLine(r[0]!, r[1]!, r[2]!, r[3]!), keep: false, connect: [] };
 }
 
-/** The share of the hepatic artery's drawn length it fades in over (original: 0.28 of its whole run, most of which is not drawn now). */
+/** The share of the hepatic artery's drawn length it fades in over. */
 export const HEP_FADE_IN = 0.85;
 
 /** The portal branches end, and the hepatic veins begin, in the liver's tissue (the sinusoids between are not drawn): the share of each one's length it fades over. */
@@ -176,9 +176,9 @@ export const PLACED_LIVER_FADE_HOST: Readonly<Record<string, readonly [number, n
 export const PLACED_LIVER_FADE: Readonly<Record<string, readonly [number, number]>> = placedHostFade(PLACED_LIVER_FADE_HOST);
 export const LIVER_FADE_IN: Readonly<Record<string, number>> = { [piecesOf('RHV_IVC')[0]!]: 0.6, MHV_IVC: 0.6, LHV_IVC: 0.6 };
 
-/** The rectal varices run on further down (starts.ts END_ON): they fade out over the new stretch instead of the original one. */
+/** The rectal varices run on further down (starts.ts END_ON): they fade out over the new stretch instead of the shorter one. */
 const FADE_DOWN_ON: Readonly<Record<string, readonly [number, number]>> = { C4: [940, 1005] };
-/** The lobar arteries' map ends (the original lets them run out under the lane tips; here they fade to nothing over the last 70 % of the course, gone before the lane, so no blunt end shows). */
+/** The lobar arteries' map ends (they fade to nothing over the last 70 % of the course, gone before the lane, so no blunt end shows). */
 export const MAP_ART_FADE: readonly [number, number] = [0.3, 0.9];
 const ART_OUT_SHARE: Readonly<Record<string, number>> = { A_HR: 0.6, A_HL: 0.5 };
 
@@ -193,13 +193,13 @@ export const CAVA_LIKE: ReadonlySet<string> = new Set([...IVC_EDGES, 'C9']);
 const CAVA_RA_RAMP = 0.5;
 export const C9_JOIN_RAMP = 0.12;
 export function cavaEndSpan(_id: string): number { return 0; }
-/** A hepatic vein that opens into the cava (not a renal vein, which is receded to the cava's tone already) keeps its alpha to the wall: the original end alpha for it (0.5) is dropped. */
+/** A hepatic vein that opens into the cava (not a renal vein, which is receded to the cava's tone already) keeps its alpha to the wall: an end alpha of 0.5 for it is dropped. */
 export const keepsAlphaToCava = (id: string): boolean => opensIntoCava(id) && id !== 'LRV_IVC' && id !== 'RRV_IVC';
 export function fadeOf(id: string, isArtery: boolean, feederHost?: string): TipFade | null {
   const f = placedFade(id, fadeOf0(id, isArtery, feederHost));
   if (CAVA_LIKE.has(id)) {
     // (the ascending lumbar collateral: the cava's tone along its whole run behind the liver and over the dome, climbing to full only over its last stretch where it joins the azygos arch, as the cava does at the atrium;
-    //  the original dip behind the liver and its solid return above the dome are gone: the part above the dome was a full-strength purple in a faded figure)
+    //  the dip behind the liver and its solid return above the dome are gone: the part above the dome was a full-strength purple in a faded figure)
     if (id === 'C9') return { mode: 1, from: 1 - C9_JOIN_RAMP, to: 1, a0: CAVA_RECEDE, a1: 1, keep: false, connect: [] };
     if (id === 'IVCS_RA') return { mode: 1, from: 1 - CAVA_RA_RAMP, to: 1, a0: CAVA_RECEDE, a1: 1, keep: false, connect: [] };
     return f ? { ...f, a0: f.a0 * CAVA_RECEDE, a1: f.a1 * CAVA_RECEDE } : { mode: 1, from: 0, to: 1, a0: CAVA_RECEDE, a1: CAVA_RECEDE, keep: false, connect: [] };
@@ -208,13 +208,13 @@ export function fadeOf(id: string, isArtery: boolean, feederHost?: string): TipF
   if (k == null) return f;
   return f ? { ...f, a0: f.a0 * k, a1: f.a1 * k } : { mode: 1, from: 0, to: 1, a0: k, a1: k, keep: false, connect: [] };
 }
-/** Placed: a fade written in the figure's places (down the figure, mode 2; across a line, modes 3 and 4) moves with the vessel: by how far the end it is nearest moved from the original course to the
+/** Placed: a fade written in the figure's places (down the figure, mode 2; across a line, modes 3 and 4) moves with the vessel: by how far the end it is nearest moved from the rest course to the
  *  placed one, so the vessel still fades where it did along itself (the veins into the cava fade at the cava's new wall, the cava down where it leaves the figure). A fade along the vessel (mode 1) needs nothing. */
 function placedFade(id: string, f: TipFade | null): TipFade | null {
   if (!f || f.mode === 1) return f;
   const was = EDGE_PATH_PLANE[id], now = PLACED_EDGE_3D[id];
   if (!was || !now || was.length < 2 || now.length < 2) return f;
-  // (a vessel that runs on further than drawn (starts.ts END_ON: the rectal varices) had its fade laid on that carried-on end, so that end moved to the placed one; read off the original's own last
+  // (a vessel that runs on further than drawn (starts.ts END_ON: the rectal varices) had its fade laid on that carried-on end, so that end moved to the placed one; read off the rest course's own last
   //  point instead, the rectal varices' band was shifted 82 units too far down, below the placed course's end, and the varices ended solid in mid-belly)
   const last = endOn(id) ?? was[was.length - 1]!;
   const ends = [[x3(was[0]![0]), y3(was[0]![1]), now[0]!] as const, [x3(last[0]), y3(last[1]), now[now.length - 1]!] as const];
@@ -229,7 +229,7 @@ function placedFade(id: string, f: TipFade | null): TipFade | null {
  *  the artery is fully faded (not drawn). 1 for an artery with no branching companion. */
 const COMPANION_END = new Map<string, number>();
 /** The artery's course as the network draws it, in the same frame as its companion's tree (treeOf): the placed course on the placed anatomy (network.ts basePathOf), the course run on beside the vein
- *  otherwise. (Measured on the original course while the tree was the placed one, the fade's end was read off a different figure: A_HR's ended about 40 units from its portal branch's.) */
+ *  otherwise. (Measured on the rest course while the tree was the placed one, the fade's end was read off a different figure: A_HR's ended about 40 units from its portal branch's.) */
 const drawnArtery = (id: string): readonly (readonly [number, number])[] | null => (PLACED_PATH_PLANE[id] ?? null);
 export function companionEnd(id: string): number {
   const hit = COMPANION_END.get(id); if (hit != null) return hit;

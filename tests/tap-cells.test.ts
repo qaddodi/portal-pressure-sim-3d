@@ -12,16 +12,16 @@ const dockCss = readFileSync('src/ui/styles/app-10-thumb-dock.css', 'utf8');
 const presCss = readFileSync('src/ui/styles/app-05-presenter-cards.css', 'utf8');
 const px = (s: string) => Number(/^(-?[\d.]+)px$/.exec(s.trim())?.[1]);
 
-test('the view pill: the original segment reaches 7 px past its 30 px capsule above and below (44 px), ours also take half the 2 px gap each side, so cells meet and never overlap', () => {
+test('the view pill: the segment reaches 7 px past its 30 px capsule above and below (44 px), ours also take half the 2 px gap each side, so cells meet and never overlap', () => {
   assert.match(dockCss, /\.nb-views :is\(#viewSeg, #stainSeg\) button \{[^}]*height: 30px/);
   assert.match(dockCss, /\.nb-views :is\(#viewSeg, #stainSeg\) \{[^}]*gap: 2px/);
   const two = /\.nb-views :is\(#viewSeg, #stainSeg\) button::after \{ content: ""; position: absolute; inset: (-?\d+)px 0; \}/.exec(dockCss);
-  assert.ok(two, 'the original tap reach is there');
+  assert.ok(two, 'the tap reach is there');
   const ours = /\.nb-views :is\(#viewSeg, #stainSeg\) button::after \{ inset: (-?\d+)px (-?\d+)px; \}/.exec(chrome);
-  assert.ok(ours, 'our override is in tap-cells.css (imported by the shell after the original sheets)');
+  assert.ok(ours, 'our override is in tap-cells.css (imported by the shell after the lifted sheets)');
   const [v, h] = [Number(ours![1]), Number(ours![2])];
   assert.equal(30 - 2 * v, 44, 'a segment\'s cell is 44 px tall');
-  assert.equal(v, Number(two![1]), 'the reach above and below is the original\'s');
+  assert.equal(v, Number(two![1]), 'the reach above and below is the segment\'s');
   assert.equal(-h, 1, 'half the 2 px gap each side: the neighbour cell starts where this one ends');
   assert.equal(2 + 2 * h, 0, 'two neighbours\' cells meet exactly, they do not cross');
 });
@@ -83,7 +83,7 @@ test('the press tint is ::before, so the cells\' ::after is free and nothing els
     for (const m of readFileSync(`src/ui/styles/${f}.css`, 'utf8').matchAll(/([^{}]*)(?:\.ib|pzb-n)([^{},]*)::after/g)) if (/pz-bar|pzb|dk-bar/.test(m[0])) assert.fail(`the lifted sheet paints ${m[0].slice(0, 80)} on a tap-cell button`);   // lint-ok long-line: one test line
   }
 });
-test('the shell loads the view pill\'s cells after the original sheets', () => {
+test('the shell loads the view pill\'s cells after the lifted sheets', () => {
   const shell = readFileSync('src/ui/shell/Shell.tsx', 'utf8');
   assert.ok(shell.indexOf("import './chrome-3d.css'") >= 0 && shell.indexOf("import './tap-cells.css'") > shell.indexOf("import './chrome-3d.css'"));
   const main = readFileSync('src/main.tsx', 'utf8'); assert.ok(main.indexOf('./ui/styles/index.css') < main.indexOf('./App.tsx'));

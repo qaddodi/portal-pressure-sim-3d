@@ -47,7 +47,7 @@ test('the scene has exactly one R3F <Canvas>, and the charts\' drawer makes one 
 });
 
 const TWO_D_ONLY = new Set([join('src', 'scene', 'labels', 'measure.ts'), join('src', 'ui', 'capture', 'capture-dom.ts'), join('src', 'ui', 'capture', 'capture.ts'), join('src', 'ui', 'debug', 'audit', 'capture-all.ts'), join('src', 'ui', 'debug', 'audit', 'capture-settle.ts'), join('src', 'ui', 'debug', 'audit', 'capture-shot.ts'), join('src', 'ui', 'debug', 'promo', 'outer.ts'),
-  // (the static capture's page canvas: the figure and the cards laid into one original picture per shot, pooled by size)
+  // (the static capture's page canvas: the figure and the cards laid into one picture per shot, pooled by size)
   join('src', 'debug', 'snapshot', 'static', 'framebuffer.ts'),
   // (the AI exports' preview maker: one flat canvas a captured picture, after the run, on the debug page only; review-image.ts)
   join('src', 'ui', 'debug', 'audit', 'review-image.ts'),
@@ -64,8 +64,8 @@ test('a chart, a card or a deck never makes a chart canvas by hand: it goes thro
   const bad: string[] = [];
   for (const f of files) {
     if (f === join('src', 'ui', 'charts', 'painter.ts') || f === join('src', 'scene', 'labels', 'LabelLayer.tsx') || f === PROBE) continue;
-    // (the lobule's plate: the original painter's flat canvas, sent as a texture of the scene's own context; it makes no GL context of its own)
-    // (the organs' art, the same: the original's gut art painted into a flat canvas once per look and sent as a texture; organ-art.ts)
+    // (the lobule's plate: the painter's flat canvas, sent as a texture of the scene's own context; it makes no GL context of its own)
+    // (the organs' art, the same: the gut art painted into a flat canvas once per look and sent as a texture; organ-art.ts)
     if (f === join('src', 'scene', 'organs', 'organ-art.ts')) { assert.ok(!/getContext\(\s*['"`]webgl/.test(readFileSync(f, 'utf8')), 'the art\'s canvas is flat-only'); continue; }
     if (f === join('src', 'scene', 'lobule', 'plate.ts')) { assert.ok(!/getContext\(\s*['"`]webgl/.test(readFileSync(f, 'utf8')), 'the plate\'s canvas is flat-only'); continue; }
     // (the look board's pixel reader: a flat canvas to read a picture's bytes, on the debug page only)

@@ -1,4 +1,4 @@
-// The FibroScan pane's picture as a Frame (original fibroscan.js paintWith/drawStill, line for line, in CSS px): over the map (drawn by the GPU under the shapes, kit/fibro-gl.js) the depth
+// The FibroScan pane's picture as a Frame (fibroscan.js paintWith/drawStill, line for line, in CSS px): over the map (drawn by the GPU under the shapes, kit/fibro-gl.js) the depth
 // words inside its left edge, the time words inside its bottom edge, the two dotted window lines, the fitted line, the big reading with "kPa" and the exam's name in the lower right, and the
 // map's own edge. Every word carries a dark halo so it reads on any colour of the map. Pure: the same inputs give the same frame.
 import type { Frame, Shape } from '../../charts/scene.ts';
@@ -9,10 +9,10 @@ import { DEPTH0, DEPTH_SPAN, WIN0, WIN1, WAVE_T0, DASH, DEPTH_TXT, TIME_TXT, ORG
 import { fibroscanLabel } from '../kit/instrument-aria.js';
 
 export type OrganId = 'liver' | 'spleen';
-export const MAP_RADIUS = 12;   // the map's corners, px (original: rrect(…, 12))
-/** the words' size: the canvas's font size in the original (12 px, the floor of a card's data words) */
+export const MAP_RADIUS = 12;   // the map's corners, px (rrect(…, 12))
+/** the words' size: the canvas's font size (12 px, the floor of a card's data words) */
 export const CAP = 12;
-/** the reading's outline: the map's darkest tone, solid (original tokens.css --fibroscan-halo) */
+/** the reading's outline: the map's darkest tone, solid (tokens.css --fibroscan-halo) */
 export const HALO: Rgba = [22 / 255, 12 / 255, 9 / 255, 1];
 const WHITE = (a: number): Rgba => [1, 1, 1, a];
 const BLACK = (a: number): Rgba => [0, 0, 0, a];
@@ -31,7 +31,7 @@ export interface FibroIn {
 /** What the layout of the still words depends on (a change of any rebuilds them; the wave line and the reading follow the frame). */
 export interface Layout { m: number; TK: number; big: number; RY: number; ux: number; uw: number; ns: number; ny: number; by: number; tstep: number }
 
-/** Where the words stand in a w × h map (original drawStill): their margins, the reading's fitted size, the units and the exam's name. `widest` is the widest reading the number is fitted to. */
+/** Where the words stand in a w × h map (drawStill): their margins, the reading's fitted size, the units and the exam's name. `widest` is the widest reading the number is fitted to. */
 export function layoutOf(w: number, h: number, widest: string): Layout {
   const side = h < 200 && w > h * 2.2, FLOOR = 12;
   const TK = side ? FLOOR : CAP, m = Math.round(CAP * 0.7);

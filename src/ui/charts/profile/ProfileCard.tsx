@@ -37,7 +37,7 @@ export interface ProfileCardProps {
   height?: number;
   /** the ladder's cell variant (the instrument in a wide screen's grid cell) */
   cell?: CellOpts;
-  /** the room the data card leaves the chart, px (the original --pz-room; 0 or absent: none measured, or a stacked card): the chart is never taller than it */
+  /** the room the data card leaves the chart, px (--pz-room; 0 or absent: none measured, or a stacked card): the chart is never taller than it */
   room?: number;
   /** on paper, the case the chart is of, where the card names it beside the chart (a ladder's cell): printed over it (Chart `name`) */
   name?: string;
@@ -90,7 +90,7 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
   const build = (c: ChartCtx): Frame => {
     ctx.current = c;
     const f0 = Math.max(12, cell ? (cell.chCap ?? c.type.sm) * (cell.lad ?? 1) : c.type.sm);
-    // (the box this layout gives the ladder, as the original CSS does; a cell of the six ladders has its own, and an explicit height wins)
+    // (the box this layout gives the ladder, as the CSS does; a cell of the six ladders has its own, and an explicit height wins)
     // (`base` is what the chart WANTS: the screen's table height (layout/card-size.ts; a phone on its side keeps its own); `own` what its card's room gives it: held to the room)
     const vp = useUi.getState().vp, lay = layoutOf(vp.w, vp.h), side = isSideways(vp.w, vp.h);
     // (under the card's fit the chart is built at the screen's width, its words at their own size (fit-frame.ts): the lengths the card gives, and the layout's height taken at the box's own width,

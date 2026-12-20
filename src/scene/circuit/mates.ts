@@ -49,7 +49,7 @@ function build(): ReadonlyMap<string, [CircuitMate | null, CircuitMate | null]> 
     if ((out.get(a.id) ?? [])[a.end] || (out.get(b.id) ?? [])[b.end]) return;
     set(a.id, a.end, b.id); set(b.id, b.end, a.id);
   };
-  // 1. the body's own pairs (the original rule's run-ons, and every node of exactly two): the same pairs, now drawn whether or not a skin took the end over
+  // 1. the body's own pairs (the rule's run-ons, and every node of exactly two): the same pairs, now drawn whether or not a skin took the end over
   for (const [id, s] of SMOOTH) for (const end of [0, 1] as const) { const m = s.mate[end]; if (m) pair({ id, end }, { id: m, end: otherEnd(id, end, m) }); }
   // 2. the map's rule: a node where exactly two permanent vessels of one kind meet carries one on into the other, whatever hangs on it (a collateral, a shunt: they are branches)
   const at = new Map<string, { id: string; end: 0 | 1 }[]>();

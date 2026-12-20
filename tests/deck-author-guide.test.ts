@@ -84,7 +84,7 @@ test('the commit table is the ways of asking', () => {
 });
 
 test('every file, test and API the guide names exists', () => {
-  // (the original repo's own guides are named as such, and are not in this repo)
+  // (the guides of other repos are named as such, and are not in this repo)
   const OTHER_REPO = new Set(['docs/deck-authoring-guide.md', 'docs/deck-authoring-quick-guide.md', 'docs/deck-behavior-vision.md']);
   const missing: string[] = [];
   for (const t of ticks(guide)) {
@@ -103,7 +103,7 @@ test('every file, test and API the guide names exists', () => {
 });
 
 test('the facts the guide states are the code\'s: the deck count, the display and glue tokens, the stain slides', async () => {
-  assert.equal(Number(/\((\d+) of them, and the talks written in 3D\)/.exec(guide)![1]), UI.decks.length - NW_IDS.length, 'the number of built-in decks copied from the original');
+  assert.equal(Number(/\((\d+) of them, and the talks written in 3D\)/.exec(guide)![1]), UI.decks.length - NW_IDS.length, 'the number of built-in decks copied in');
   const css = read('src/ui/shell/global.css') + read('src/ui/styles/tokens.css');
   for (const t of ticks(guide).filter((x) => /^--[\w-]+$/.test(x))) assert.ok(css.includes(`${t}:`), `${t} is a token the guide names and no stylesheet defines it`);
   const stain = ticks(lines.find((l) => l.includes('The five stain slides'))!).filter((x) => /^[\w-]+\/[\w-]+$/.test(x));

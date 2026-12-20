@@ -585,7 +585,7 @@ export const RULES = {
     },
   },
   /** One door to the anatomy (anatomy integration plan, phase 1, 24 Nov 2026): where organs and vessels are is read from src/scene/anatomy/source.ts only, so the new placement replaces the
-   *  data in one place. No file outside src/scene/anatomy imports the copied original courses (vessels/paths.ts) or the decks' region boxes (regions.generated.ts, regions.ts). */
+   *  data in one place. No file outside src/scene/anatomy imports the copied courses (vessels/paths.ts) or the decks' region boxes (regions.generated.ts, regions.ts). */
   'anatomy-through-source': {
     applies: (p) => !vendored(p) && under(p, 'src') && !under(p, 'src/scene/anatomy'),
     visit: (n, text, path) => (n.type === 'ImportDeclaration' || n.type === 'ExportNamedDeclaration' || n.type === 'ExportAllDeclaration' || n.type === 'ImportExpression')
@@ -692,7 +692,7 @@ export const RULES = {
   /** One motion set (menu unification, section 3.2): a surface's times come from ui/motion.ts (D_FLIP, D_SMALL, D_SURFACE, LEAVE_SLACK_MS) or surface/motion.ts (leaveMs, leaveCss and the
    *  surfaces' named own-pace times), never a millisecond count written where it is used. In src/ui/surface/ and the surface files (Treat, the Tests layer, History, Compare, Why, the
    *  action card, the main menu, Search, the pages, the timeline chart) no number of milliseconds is passed to clock.after, usePresence or an animate() duration, or given to a `*_MS`
-   *  const. A token scaled by a factor (`D_SMALL * 0.6`) is a token; a token with ms added (`D_SMALL + 40`) is not. 0 (the next turn) is no duration. The original copies keep theirs. */
+   *  const. A token scaled by a factor (`D_SMALL * 0.6`) is a token; a token with ms added (`D_SMALL + 40`) is not. 0 (the next turn) is no duration. The copied files keep theirs. */
   'surface-motion-tokens': {
     applies: (p) => p !== 'src/ui/surface/motion.ts' && p !== 'src/ui/surface/gesture.ts'
       && (under(p, 'src/ui/surface', 'src/ui/treat', 'src/ui/history', 'src/ui/compare', 'src/ui/why') || SURFACE_FILES.has(p)),
@@ -851,7 +851,7 @@ export const RULES = {
     }),
   },
   /** One palette (4 Dec UI review C-01, C-15): a colour the app paints is a look token (theme-tokens.js, read through paletteOf, LOOKS or var(--x)), never typed in UI code. Hits: a string that
-   *  is a CSS colour (#hex, rgb(), rgba(), hsl()) or holds one inside a style text, and a channel typed as `0xNN / 255`. The debug tools (src/ui/debug) draw their own overlays and the copied original
+   *  is a CSS colour (#hex, rgb(), rgba(), hsl()) or holds one inside a style text, and a channel typed as `0xNN / 255`. The debug tools (src/ui/debug) draw their own overlays and the copied
    *  chart looks (looks2d) are judged per file; the .copied. and .generated. files keep their own baseline. Fix: add the colour to theme-tokens.js and read it, or use a token that has it. */
   'raw-colour': {
     applies: (p) => under(p, 'src/ui') && /\.tsx?$/.test(p) && !/\.generated\./.test(p) && !held(p) && !under(p, 'src/ui/debug', 'src/ui/charts/kit'),

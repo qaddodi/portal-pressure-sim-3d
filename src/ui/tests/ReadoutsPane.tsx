@@ -3,7 +3,7 @@
 // which opens the From readings flow (readings/FromReadings.tsx). A list that scrolls in the card (pane-need.ts NEEDS). A row says what drives it when tapped (Why?); an HVPG not yet measured opens
 // the procedure that measures it; Ascites opens its own pane. While a moment is pinned each row says its change from then in place of its word. Its look is readouts/readouts.css alone.
 //
-// What a row shows between the model's frames is readouts/live.ts (the original's update(): the 1.2 s running mean, the shown state's glide, the roll of a number that is not carried by the glide, the
+// What a row shows between the model's frames is readouts/live.ts (the update(): the 1.2 s running mean, the shown state's glide, the roll of a number that is not carried by the glide, the
 // band that changes once its number has landed, the flash on a worse band). Here each row only draws its `Out`: the number's text (or the roll of its changed digits, a transform the compositor
 // eases), the word and band under a fade. Nothing is written in a frame by React.
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';

@@ -4,7 +4,7 @@ export const TIP_FADE_BASE: Record<string, number> = {"V_SPL":0.66,"V_INT":0.645
 export const ART_FADE_BASE: Record<string, { in?: number; out?: number }> = {"A_HEP":{"in":0.28},"A_HR":{"out":0.3},"A_HL":{"out":0.3}};
 /** A fading tip is drawn solid to its end while any of these collaterals is open. */
 export const TIP_CONNECT_BASE: Record<string, readonly string[]> = {"LGV_CONF":["C1a"]};
-/** Veins that run on out of the plate fade out between these two heights (original y, world units). */
+/** Veins that run on out of the plate fade out between these two heights (y in world units). */
 export const FADE_DOWN_Y_PLANE: Record<string, readonly [number, number]> = {"C4":[892,928],"EPI_ILI":[870,925],"ILI_IVC":[800,870],"V_UP":[38,4]};
 /** A tributary that sinks into a retroperitoneal vein fades out down the figure between these two heights (stage-geo.js FEEDER_FADE_Y: the azygos's), solid above the first. */
 export const FEEDER_FADE_Y_PLANE: Record<string, readonly [number, number]> = {"AZY_SVC":[110,176]};

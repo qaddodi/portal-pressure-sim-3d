@@ -18,7 +18,7 @@ import type { CopiedDeck } from '../src/decks/hp/types.ts';
 
 const ids: string[] = UI.decks.map((d) => d.id);
 
-test('every built-in deck is read through one loader, and there are as many as the original menu lists', () => {
+test('every built-in deck is read through one loader, and there are as many as the menu lists', () => {
   assert.deepEqual([...SOURCE_IDS].sort(), [...ids].sort());
 });
 

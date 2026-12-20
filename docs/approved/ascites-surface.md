@@ -31,7 +31,7 @@ Tests: `tests/ascites-cavity.test.ts`; `tests/ascites-hull-integration.test.ts` 
 Floor ruling (25 Nov, Mohammad on capture 349aee92: "make the ascites start a little bit higher place? its initial base a bit higher, just a bit lower than the rectum basically"): the floor's lowest point is 14 units under the rectum (`FLOOR_PAD` 12, it was 40, so 42 under). Only the floor rose; the wall, the bow, the flare, the surface and the depth are as above. Test: `tests/ascites-cavity.test.ts` (6 to 25 units under the rectum). Side by side: `/mnt/project-files/ascites-new-anatomy-24nov/floor-before-after.png`.
 
 
-**Anatomy cut-over (25 Nov 2026):** approved on the old flat figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+**Anatomy cut-over (25 Nov 2026):** the app draws the approved placement (docs/approved/anatomy-placement.md).
 
 ## Round glass, narrower (30 Nov 2026)
 Approved look: **A2** of `/mnt/project-files/ascites-shapes-1dec/round4-A-narrower-5L.png` (third column). Mohammad picked it ("A2") on 30 Nov at 10:25 PM ET, after rounds 1 to 4 of 3D shape mocks.

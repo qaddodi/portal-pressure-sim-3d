@@ -1,4 +1,4 @@
-// The lobule's and the sinusoid's camera shots, as the original's slide cameras name them (decks: cam 'lobule' | 'lobule:fit' | 'lobule:triad' |
+// The lobule's and the sinusoid's camera shots, as the slide cameras name them (decks: cam 'lobule' | 'lobule:fit' | 'lobule:triad' |
 // 'lobule:sinusoid' | 'lobule:central' | 'sinusoid'). A shot is the same `Shot` the rest of the scene uses, so `sceneApi.goTo(shot, room)` flies to
 // it straight from wherever the camera is (no fit waypoint, 950 ms), fitted into the room the cards leave free.
 //
@@ -41,7 +41,7 @@ export const unitCam = (u: UnitId): LobuleCam => `lobule:unit-${u}`;
 /** The portal triad's frame (Mohammad, 25 Nov, "do it", S7): 1.75 times closer than the 2x station (zoom 3.5), centred ON the tract (corner at pi, x = -1 R; vessels reach -1.106 R, collagen 0.23 R,
  *  collagen-edge.ts TRACT_REACH_PX), not 0.12 R in from it. The triad was 18 % of a Mac room's width and 24 % of a phone's; it is now 31 % to 45 %, the schisto cuff (0.23 R each way) still whole (30 px or more of air upright, 11 px on a phone held sideways: tests/scene-lobule-triad-frame.test.ts). */
 export const TRIAD_ZOOM = 3.5;
-/** The original's framing of a part: how far from the portal corner (the left one, at angle π) toward the centre the station is, and the zoom over the fit. */
+/** The framing of a part: how far from the portal corner (the left one, at angle π) toward the centre the station is, and the zoom over the fit. */
 const STATION = {
   fit: { wf: 1, zoom: 1 },
   triad: { wf: 0, zoom: TRIAD_ZOOM },
@@ -59,18 +59,18 @@ const CLOSE = {
   central: { wf: 1, zoom: 3.5 },
 } as const;
 
-/** Face on, as the original shows the lobule: a flat plate seen square (decision B of the atlas plan). The viewer can still orbit from here (the camera rig's limit). */
+/** Face on, as the lobule is shown: a flat plate seen square (decision B of the atlas plan). The viewer can still orbit from here (the camera rig's limit). */
 const YAW = 0, PITCH = 0;
 /** the frame box of the fitted lobule (lobule-zoom.js frameBox: half widths wx, hy in lobule radii; it is fitted into the free room whole, fitInto): a phone's keeps the hexagon nearly the
  *  room's width (1.05 R, so the six neighbours round it show above and below), a laptop's or iPad's leaves 1.52 R either side for the labels. The room solver keeps FILL of the room for the
- *  subject, so each half is made FILL of the original's, and the hexagon lands the size the original's `k` gives it. */
+ *  subject, so each half is made FILL of the framing's, and the hexagon lands the size `k` gives it. */
 const FIT_HALF: [number, number] = [LOBULE_R * 1.52 * FILL, LOBULE_R * 1.04 * FILL];
 const FIT_HALF_NARROW: [number, number] = [LOBULE_R * 1.05 * FILL, LOBULE_R * 1.02 * FILL];
 /** The whole-lobule shot ('lobule' / 'lobule:fit') frames the lobule's own bounds (24 Nov, Mohammad: "could be more zoomed in so the entire lobule fits the available space"): the hexagon's corners and the glow of the
  *  portal tracts on them reach 1.12 R either side and 0.98 R up and down (measured on the shipped picture), so the free room is fitted to that box on every screen, not to 1.52 R of room for labels
  *  (labels sit on leaders). A narrow stage keeps its own box, the lobule's width. The stations (triad, sinusoid, central) keep their box (FIT_HALF): not part of the whole-lobule fit. */
 // (4 Dec, his pick "4 % air", review F-06: the bounds were made FILL of themselves and the solver keeps FILL of the room, so the corners and the glow touched the room's edge, zero air. Now the
-//  bounds fill LOBULE_SHARE of the room's limiting side, 2 % of air each side: the lobule about 4 % smaller. FIT_HALF and FIT_HALF_NARROW above are times FILL on purpose, to land the original's `k`)
+//  bounds fill LOBULE_SHARE of the room's limiting side, 2 % of air each side: the lobule about 4 % smaller. FIT_HALF and FIT_HALF_NARROW above are times FILL on purpose, to land `k`)
 /** The share of the free room's limiting side the whole lobule's bounds fill (Mohammad, 4 Dec: "4 % air"). */
 export const LOBULE_SHARE = 0.96;
 const FIT_BOUNDS: [number, number] = [(LOBULE_R * 1.12 * FILL) / LOBULE_SHARE, (LOBULE_R * 0.98 * FILL) / LOBULE_SHARE];
@@ -92,7 +92,7 @@ export function lobuleShot(cam: LobuleCam): Shot {
   const close = cam.endsWith('-close');
   const part = cam === 'lobule' || cam === 'lobule:fit' ? 'fit' : (cam.slice(7).replace('-close', '') as 'triad' | 'sinusoid' | 'central');
   const st = close ? CLOSE[part as 'triad' | 'sinusoid' | 'central'] : STATION[part];
-  // the corner at angle π (x = -1) is the portal tract the original framing starts from; the station lies wf of the way from it to the centre.
+  // the corner at angle π (x = -1) is the portal tract the framing starts from; the station lies wf of the way from it to the centre.
   // The whole lobule and the central vein look at the centre.
   const along = part === 'fit' || part === 'central' ? 0 : -1 + st.wf;
   return {
@@ -149,13 +149,13 @@ export function sinusoidBox(): V3[] {
   return out;
 }
 
-/** Lobule coordinates (the original plane: x right, y DOWN, in lobule radii) to the lobule's own local units, on the slab's middle plane plus z. */
+/** Lobule coordinates (the lobule plane: x right, y DOWN, in lobule radii) to the lobule's own local units, on the slab's middle plane plus z. */
 export function lobuleToScene(x: number, y: number, z = 0, out: V3 = [0, 0, 0]): V3 {
   out[0] = LOBULE_ORIGIN[0] + x * LOBULE_R; out[1] = LOBULE_ORIGIN[1] - y * LOBULE_R; out[2] = LOBULE_ORIGIN[2] + z;
   return out;
 }
 
-/** The plate's z at a place: 0 everywhere. The lobule is a flat histology plate, as the original draws it (WP5, atlas-look-plan.md §5.1): every course lies in one
+/** The plate's z at a place: 0 everywhere. The lobule is a flat histology plate (WP5, atlas-look-plan.md §5.1): every course lies in one
  *  plane, over the painted tissue, so nothing shows a side wall from any angle the camera takes. (It was a swell of ±0.14, which put courses under the tissue.) */
 export function slabZ(_x: number, _y: number): number {
   return 0;

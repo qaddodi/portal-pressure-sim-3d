@@ -53,7 +53,7 @@ test('every instrument kind has one entry and every one of the data card\'s inst
   }
 });
 
-test('every option of every instrument tool in the copied decks is read by the instrument (the audit of the original list)', () => {
+test('every option of every instrument tool in the copied decks is read by the instrument (the audit of the list)', () => {
   const bad: string[] = [];
   const seen = new Map<string, Set<string>>();
   for (const t of TOOLS) {
@@ -80,7 +80,7 @@ test('a Doppler slide names a vessel the pane samples, and its plan puts the pro
     if (plan.gate) { gated++; assert.ok(['proximal', 'mid', 'distal', 'site'].includes(plan.gate), `${t.at}: gate ${plan.gate}`); }
   }
   assert.ok(scope >= 1 && points >= 3 && gated >= 3, `scope ${scope}, points ${points}, gated ${gated}`);   // (4 each until the TIPS talk's two stent Doppler slides left for Doppler of TIPS, 2 Dec 2026)
-  assert.deepEqual(planOf('doppler', {}).doppler, { vessel: 'PV_TRUNK', gate: null, figure: true, points: false }, 'no vessel named: the main portal vein, as the original');
+  assert.deepEqual(planOf('doppler', {}).doppler, { vessel: 'PV_TRUNK', gate: null, figure: true, points: false }, 'no vessel named: the main portal vein');
 });
 
 test('FibroScan stands over the organ the slide names, the scope is drawn down the esophagus', () => {

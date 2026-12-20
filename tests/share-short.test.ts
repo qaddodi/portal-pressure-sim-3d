@@ -101,7 +101,7 @@ test('a link made before 9 Dec (the long form, whole settings) still opens exact
   assert.deepEqual(opened(short).params, opened(longOld).params);
   assert.deepEqual(opened(short).s.fig, opened(longOld).s.fig);
   assert.equal(opened(longOld).s.preset, 'healthy');
-  // (a link from the original: v 1, a partial patch)
+  // (a link of v 1, a partial patch)
   assert.deepEqual(readShare(`#s=${encodeShare({ v: 1, preset: 'healthy', params: { cirrhosis: 0.4 }, view: 'anatomic' })}`, IDS), { preset: 'healthy', params: { cirrhosis: 0.4 }, view: 'anatomic' });
 });
 

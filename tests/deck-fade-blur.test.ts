@@ -31,9 +31,9 @@ test('the parts that fade are the ones the CSS names, and the frosted faces are 
 });
 
 // Same cause in the other two places that fade a whole holding a frosted face: the phone's view pill (.nb-views, with .vp-face) and the top bar's figure row (.stage-bar.top, with .tb-face).
-test('the phone view pill and the focus row keep their wholes opaque; their parts fade on the original\'s timings', () => {
+test('the phone view pill and the focus row keep their wholes opaque; their parts fade on their own timings', () => {
   const twoD = readFileSync('src/ui/styles/app-10-thumb-dock.css', 'utf8'), cards = readFileSync('src/ui/styles/app-08-cards.css', 'utf8');
-  assert.match(twoD, /\.nb-views \{ opacity: 0; pointer-events: none; translate: 0 var\(--bar-sink, 0px\); transition: none; \}/, 'original still fades the whole pill; this holds the override to it');
+  assert.match(twoD, /\.nb-views \{ opacity: 0; pointer-events: none; translate: 0 var\(--bar-sink, 0px\); transition: none; \}/, 'it still fades the whole pill; this holds the override to it');
   assert.match(cards, /\.app\.figure-focus \.topbar\.two-rows \.stage-bar\.top \{ opacity: 0; visibility: hidden;/);
   // (3 Dec 2026: the dead-class sweep took the unused .menu out of this rule; the pill still comes back opaque while a sheet or the Treat card is open)
   assert.match(css, /\.app\.thumb:is\(\.dock-open, \.menu-sheet-open\) \.vdock:not\(\.mini\) > \.nb-views, [^{]*\.vdock:not\(\.mini\) > \.nb-views \{ opacity: 1; \}/);

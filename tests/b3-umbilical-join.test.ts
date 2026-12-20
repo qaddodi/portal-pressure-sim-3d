@@ -17,12 +17,12 @@ const distToPath = (p: readonly number[], path: readonly (readonly number[])[]) 
   return best;
 };
 
-test('the umbilical vein starts on the left portal vein\'s own axis, well before the vein\'s end, and carries on along its original course', () => {
+test('the umbilical vein starts on the left portal vein\'s own axis, well before the vein\'s end, and carries on along its figure course', () => {
   const c3 = ptsPlane('C3'), lpv = [...ptsPlane('PVH_L'), ...ptsPlane('PVH_L_1').slice(1)];
   assert.ok(distToPath(c3[0]!, lpv) < 0.5, 'it starts on the vein\'s axis');
   const end = lpv[lpv.length - 1]!, d = Math.hypot(c3[0]![0] - end[0], c3[0]![1] - end[1]);
   assert.ok(d > 20, `it leaves ${d.toFixed(0)} units short of the vein's end, where the vein is still wide`);
-  // (restated for the placed anatomy: the approved placement draws the vein on its own course down the belly's front, not the original's, so what holds from the original is where it ENDS:
+  // (restated for the placed anatomy: the approved placement draws the vein on its own course down the belly's front, not the figure course, so what holds from the figure is where it ENDS:
   //  on the epigastric pair's joint, where both of the pair start (the weld needs the vein to end where the pair does))
   const last = NETWORK_BY_ID.get('C3')!.pts.at(-1)!;
   for (const id of ['EPI_SVC', 'EPI_ILI']) { const s0 = NETWORK_BY_ID.get(id)!.pts[0]!; assert.ok(Math.hypot(last[0] - s0[0], last[1] - s0[1], last[2] - s0[2]) < 1e-6, `it ends where ${id} starts (the pair's joint)`); }

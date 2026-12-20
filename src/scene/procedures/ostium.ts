@@ -1,6 +1,6 @@
-// How far along the HVPG catheter's route (0..1, the share the catheter takes) its tip stands at a blocked hepatic vein's ostium: the original tip stops two figure units before the
+// How far along the HVPG catheter's route (0..1, the share the catheter takes) its tip stands at a blocked hepatic vein's ostium: the tip stops two figure units before the
 // vein begins (stage-cath.js: `r.hv0 - 2`), so (hv0 - 2 - start) / (free - start) on the route. tests/deck-procs-link.test.ts holds it to the route's own numbers.
-// Read from the route laid on the placed courses (route-placed.ts), where the tip goes on into the lower branch, so the share is its own (the original figure's was 0.7448).
+// Read from the route laid on the placed courses (route-placed.ts), where the tip goes on into the lower branch, so the share is its own (0.7448 on the flat figure).
 import { routeOf } from './route.ts';
 
 const placedOstium = (): number => { const r = routeOf('hvpg')!; return (r.hv0 - 2 - r.start) / (r.free - r.start); };

@@ -1,11 +1,11 @@
 // A slide's camera as a 3D shot (parity plan B13: "each deck's 3D shots"). Deck-agnostic: any deck's `cam` goes in, a placed view comes out.
 //
-// The original forms (src/ui/cam-frame.js): 'fit' or none; a region name (REGIONS); [x0,y0,x1,y1] a raw box; ['portal','spleen'] a union of regions;
+// The forms (src/ui/cam-frame.js): 'fit' or none; a region name (REGIONS); [x0,y0,x1,y1] a raw box; ['portal','spleen'] a union of regions;
 // { on: [names], near?: region } what the names point at (vessel ids, stations, organs, term targets, '@sets'); 'lobule', 'lobule:fit|triad|sinusoid|central'
 // and 'sinusoid' (the lobule and sinusoid views); on a Circuit slide a Circuit region. The anatomy's plate and the 3D scene share one frame
 // (scene/figure-frame.ts, depth 0.2 mid-body: docs/scene.md), so a flat box becomes a 3D shot by arithmetic, never by hand:
 // the shot's target is the box's centre, its half extents the box's, and the room solver (camera/room.ts) fits it into whatever room the cards leave.
-// The slide's `kMax` (the most the original camera may zoom) is the 3D shot's nearest distance.
+// The slide's `kMax` (the most the camera may zoom) is the 3D shot's nearest distance.
 import { ORIGIN_PLANE, UNITS_PER_SCENE, x3, y3 } from '../../scene/figure-frame.ts';
 import { SHOTS, WHOLE_MARGIN, DECK_WHOLE_FILL, type Shot } from '../../scene/camera/shots.ts';
 import {
@@ -22,7 +22,7 @@ export const toY = (y: number): number => y3(y) + 0;
 
 /** The depth the camera looks at: the middle of the vessels (0.30 to 0.54 in front) and the organs (which straddle 0). */
 export const TARGET_Z = 0.2;
-/** The tilt and turn of every body shot: the free-play rest pose (the camera rig's own `play` shot), so every slide sees the plate as original drew it, a hair from the front. */
+/** The tilt and turn of every body shot: the free-play rest pose (the camera rig's own `play` shot), so every slide sees the plate a hair from the front. */
 const POSE = { yaw: SHOTS.play.yaw, pitch: SHOTS.play.pitch };
 /** A region may not be framed tighter than this (scene units, half extents): the nearest the 3D camera sits is the HVPG wedge shot's, and no closer than it reads. */
 export const MIN_HALF = 1.0;
@@ -93,7 +93,7 @@ export function boxOf(cam: PlaneCam): PlaneBox | null {
 
 // ---- the approved placement: a camera frames its subject's placed bounds, by name ----
 
-/** The organs a term target or a name may point at, as the placement calls them (the original 'caudate-lobe' is the caudate). */
+/** The organs a term target or a name may point at, as the placement calls them. */
 const PLACED_ORGAN: Readonly<Record<string, string>> = { 'caudate-lobe': 'caudate' };
 /** What a list of names points at, as placed names (engine edges, organ parts, nodes): `namesBox`'s walk through the sets, the term targets and the organs, with the same unknowns. */
 export function namesPlaced(on: readonly string[]): { names: string[]; unknown: string[] } {

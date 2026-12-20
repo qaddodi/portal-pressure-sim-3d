@@ -1,4 +1,4 @@
-// The reading the Tests devices wear on the figure, as the original app draws them. Pure: node judges all of it; probe-labels-dom.ts writes it.
+// The reading the Tests devices wear on the figure. Pure: node judges all of it; probe-labels-dom.ts writes it.
 //  - The FibroScan probe's own screen: the live stiffness and "kPa" printed on the display, turned with the probe's body (stage-scan.js `.sp-read`, drawn by label-gl.js: 12 px, the number at 700 and
 //    the unit at 600 in the waves' orange darkened; the spleen's probe, past the upright, has them turned a half turn about the screen's centre so they read the right way up).
 import { NOT_SHOWN } from '../../ui/charts/fmt.ts';
@@ -15,7 +15,7 @@ export const probeLabel: ProbeLabelRec = {
   dop: { on: false, alpha: 0, shut: false, lines: new Float32Array(16) },
 };
 
-/** The strokes' widths, px (the line, and the black rim round it): the original 2 and 4.4 (the gate's bars 3 and 5.6) drawn thinner, as the owner asked, 20 Nov 2026. */
+/** The strokes' widths, px (the line, and the black rim round it): drawn thinner than 2 and 4.4 (the gate's bars than 3 and 5.6), as the owner asked, 20 Nov 2026. */
 export const DOP_LINE_PX = [1.4, 1.4, 2, 2] as const, DOP_RIM_STROKE_PX = [3, 3, 4, 4] as const;
 
 /** The transform of a stroke from (x0, y0) to (x1, y1): a 1 px element laid along it by its length and turn (as a leader is). */

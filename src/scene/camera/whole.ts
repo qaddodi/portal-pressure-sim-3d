@@ -12,7 +12,7 @@ import { SHOTS, torsoHalf, wholeFigureWith, type Shot } from './shots.ts';
 export function ascitesBox(ml: number): Box3 | null {
   if (!(poolFade(ml) > 0)) return null;
   const poly = polyOf(bulgeStep(ml)), h = fluidLevel(ml).h;
-  // (original y runs down: the water is where y is below the surface's own y, fluidBase, at that x)
+  // (y runs down: the water is where y is below the surface's own y, fluidBase, at that x)
   const under = (p: readonly [number, number]) => p[1] - fluidBase(p[0], h);
   let x0 = Infinity, x1 = -Infinity, yTop = Infinity, yBottom = -Infinity;
   const take = (x: number, y: number) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); yTop = Math.min(yTop, y); yBottom = Math.max(yBottom, y); };

@@ -1,4 +1,4 @@
-// The six ladders' numbers from the engine (original: presenter-question.js rowsOf, the deck's states and the healthy base). Each row is a slide of the deck (its own state, from the
+// The six ladders' numbers from the engine (presenter-question.js rowsOf, the deck's states and the healthy base). Each row is a slide of the deck (its own state, from the
 // deck's chain of states: src/decks/rw/numbers.ts) or a patient no slide shows (a fresh model with its preset and parameters), and the healthy patient is the dashed
 // reference the red blocks are judged against. `run` is the worker's 'sequence' (EngineClient.sequence): a test hands it a fake.
 import { deckFingerprints, type Fingerprint, type RunSteps, type Step } from '../../../decks/rw/numbers.ts';

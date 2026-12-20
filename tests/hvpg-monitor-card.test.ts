@@ -1,4 +1,4 @@
-// Mohammad, 20 Nov: on the HVPG slides (free, wedge, result) the top card showed the pressures alone; the HVPG monitor tracing (original tool-hvpg.js) was missing.
+// Mohammad, 20 Nov: on the HVPG slides (free, wedge, result) the top card showed the pressures alone; the HVPG monitor tracing was missing.
 // Root cause: the slice's plates (decks/hvpg.ts) were built from the old copied slide, which has no `tool`, and only some fields of the slide were carried over, so the slide never asked
 // for the monitor (`tool: { kind: 'hvpg', catheter: true }`) that the deck gives it. Every slide of every deck that has a tool in the deck must have it here.
 import { test } from 'node:test';
@@ -30,7 +30,7 @@ test('the card layer draws the pressures ladder only for a slide with no instrum
   assert.match(src, /sn\.dslide\?\.ladder && !sn\.dslide\.tool \? <LadderCard/);
 });
 
-test('the free and the wedge slide are one card, so the tracing runs on across the Next that inflates the balloon (original card-keep)', async () => {
+test('the free and the wedge slide are one card, so the tracing runs on across the Next that inflates the balloon', async () => {
   const { keepData } = await import('../src/ui/cards/keep.ts');
   const { copiedSlideOf } = await import('../src/scene/labels/deck-link.ts');
   const f = (id: string) => { const s = HVPG_DECK.slides.find((x) => x.id === id)!; return { ...s, ...(copiedSlideOf(HVPG_DECK.id, s) ?? {}) } as never; };

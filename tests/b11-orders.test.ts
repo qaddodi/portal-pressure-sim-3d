@@ -1,5 +1,5 @@
-// Every order and card button against the original: which Tests pane it opens, what it selects, what it starts (the original chart.js treatBody, actions.js, palette.js, main.js select
-// and doAction). A new order has to be put in the table here, so one that should open an instrument cannot land without it.
+// Every order and card button: which Tests pane it opens, what it selects, what it starts.
+// A new order has to be put in the table here, so one that should open an instrument cannot land without it.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -27,7 +27,7 @@ const shut = () => { useTests.setState({ open: false, pane: 'profile' }); useSel
 const tests = (): PaneId | null => (useTests.getState().open ? useTests.getState().pane : null);
 beforeEach(() => { load('cirr-decomp'); shut(); });
 
-// What each order of the Procedures tab does in the original: the Tests pane it opens (null: none), what is left selected, the engine action it sends.
+// What each order of the Procedures tab does: the Tests pane it opens (null: none), what is left selected, the engine action it sends.
 const PROCS: Record<string, { pane: PaneId | null; sel: Sel | null; action?: string }> = {
   band: { pane: null, sel: { type: 'organ', id: 'varices' }, action: 'band' },
   balloon: { pane: null, sel: { type: 'organ', id: 'varices' } },
@@ -44,11 +44,11 @@ const PROCS: Record<string, { pane: PaneId | null; sel: Sel | null; action?: str
   carto: { pane: null, sel: { type: 'organ', id: 'gastric' } },
   spleen1: { pane: null, sel: { type: 'organ', id: 'spleen' } },
   spleen2: { pane: null, sel: { type: 'organ', id: 'spleen' } },
-  // Ascites has one home, the Tests card's Ascites pane: the order opens it and nothing stays selected (the original main.js select)
+  // Ascites has one home, the Tests card's Ascites pane: the order opens it and nothing stays selected
   paracentesis: { pane: 'abdomen', sel: null },
 };
 
-test('every Procedures order opens the Tests pane the original opens (Paracentesis: Ascites), selects what the original selects and sends what the original sends', () => {
+test('every Procedures order opens its Tests pane (Paracentesis: Ascites), selects what it should and sends what it should', () => {
   assert.deepEqual(procedures().map((p) => p.id).sort(), Object.keys(PROCS).sort(), 'every order is in the table');
   for (const p of procedures()) {
     load('cirr-decomp'); shut();
@@ -71,7 +71,7 @@ test('Paracentesis opens Ascites from any pane and with the card already up; a s
   assert.equal(useSelection.getState().sel, null);
 });
 
-test('a drug, a standing order and a fluid open no pane (the original: they change the patient where the card stands)', () => {
+test('a drug, a standing order and a fluid open no pane (they change the patient where the card stands)', () => {
   for (const c of drugChips()) { shut(); pressChip(c.id); assert.equal(tests(), null, c.id); }
   for (const f of fluids()) { shut(); const env = spy(); giveFluid(env, f.id); assert.equal(tests(), null, f.id); assert.deepEqual(env.actions, [{ kind: 'infuse', fluid: f.id }]); }
 });
@@ -121,7 +121,7 @@ test('every card button that opens an instrument runs its feature, and the Tests
   assert.match(readFileSync('src/ui/tests/ir/ir-feature.ts', 'utf8'), /takeStent\(\) \?\? \(sel\?\.type === 'edge' \? sel\.id : null\)/);
 });
 
-test('a vessel card\'s Doppler button puts the probe on that vessel (the original CTX.probe(id)); a station stands for its vessel; no vessel, no move', () => {
+test('a vessel card\'s Doppler button puts the probe on that vessel; a station stands for its vessel; no vessel, no move', () => {
   const got: string[] = [];
   useSelection.setState({ sel: { type: 'edge', id: 'SV_CONF' } });
   probeSelected((id) => got.push(id));
@@ -142,7 +142,7 @@ test('a vessel card\'s Doppler button puts the probe on that vessel (the origina
 });
 
 // ── the search's orders ──
-test('the search: Paracentesis drains at once (the original palette.js), Go to > Ascites opens the pane, every Go to and Tests command is wired', () => {
+test('the search: Paracentesis drains at once, Go to > Ascites opens the pane, every Go to and Tests command is wired', () => {
   const env = spy();
   commandWork(env, 'Treat', 'Paracentesis')!(4);
   assert.deepEqual(env.actions, [{ kind: 'paracentesis', mL: 4000, albumin: true }]);
@@ -162,7 +162,7 @@ test('the search: Paracentesis drains at once (the original palette.js), Go to >
   assert.match(readFileSync('src/ui/search/commands.ts', 'utf8'), /'Doppler of the portal vein'\) setDopplerProbe\('PV_TRUNK'\)/);
 });
 
-// ── what an action answers with (the original doAction) ──
+// ── what an action answers with ──
 const withVarices = { metrics: { varix: { present: true } }, bands: 0 }, none = { metrics: { varix: { present: false } }, bands: 0 };
 test('a band: none without varices, four at most, and each says its count; a fluid, a Valsalva and a paracentesis say what was done', () => {
   assert.deepEqual(actionAnswer({ kind: 'band' }, none), { send: false, say: 'No varices to band.' });

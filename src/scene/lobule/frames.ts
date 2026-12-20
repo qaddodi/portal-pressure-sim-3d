@@ -1,10 +1,10 @@
 // Where the lobule and the sinusoid stand: INSIDE the liver, one inside the other (owner, 19 Nov: "the lobule and sinusoid views have to be INSIDE. so like a
 // dive in"). Three frames, each a place and a scale, each built in its own comfortable local units:
-//   the scene (the body plate, the original frame src/scene/figure-frame.ts)  >  the lobule (a point inside the right lobe, 1/150 of the scene)  >  the sinusoid (a point on a
+//   the scene (the body plate, the frame src/scene/figure-frame.ts)  >  the lobule (a point inside the right lobe, 1/150 of the scene)  >  the sinusoid (a point on a
 //   sinusoid of the lobule, about a tenth of the lobule's own scale again).
 // The camera's dive is one straight move through them (camera/rig.ts blends the distance and the framing geometrically when the scales differ a lot).
 // A point is "inside the liver" when it lies inside the liver mesh; the placeholder right lobe is an ellipsoid (anatomy/placeholder.ts), and the artist's
-// real liver replaces it, so the place is ONE constant in the original frame (LIVER_PLANE) to move when the mesh differs (tests/scene-dive.test.ts checks it is inside).
+// real liver replaces it, so the place is ONE constant in the figure frame (LIVER_PLANE) to move when the mesh differs (tests/scene-dive.test.ts checks it is inside).
 import { xPlane, x3, yPlane, y3 } from '../figure-frame.ts';
 import type { V3 } from './shots.ts';
 import { NETWORK } from '../vessels/network.ts';
@@ -46,7 +46,7 @@ export function placedLiverPoint(): V3 {
 }
 export const LOBULE_SCALE = 1 / 1500;
 
-/** Where the sinusoid stands in the lobule's local units (the original 'lobule:sinusoid' station: half-way from the left portal corner to the centre, on the slab), and its scale
+/** Where the sinusoid stands in the lobule's local units (the 'lobule:sinusoid' station: half-way from the left portal corner to the centre, on the slab), and its scale
  *  against the lobule's: one local sinusoid unit is SIN_REL lobule units, so the sinusoid's lumen (0.34) is as wide as the lobule's own sinusoid tube (0.036). */
 export const SIN_LOCAL: V3 = [-1.3213, 0.2455, 0];
 // (owner, 20 Nov: the sinusoid view lines up with a real sinusoid of the lobule, mid zone 2: this is point 23 of the lobule's own course 90 (a second-generation sinusoid, hexFrac 0.49,
@@ -69,5 +69,5 @@ export function sinusoidWorld(p: V3, out: V3 = [0, 0, 0]): V3 {
   return out;
 }
 
-/** The place back in the original frame (for the artist and the tests). */
+/** The place back in the figure frame (for the artist and the tests). */
 export const liverPlane = (): { x: number; y: number } => ({ x: xPlane(LIVER_POINT[0]), y: yPlane(LIVER_POINT[1]) });

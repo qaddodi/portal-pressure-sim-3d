@@ -1,6 +1,6 @@
-// The organs' own fill: the original's three-tone organ painter (the #og-<organ> gradient, the og-vol radial, the inner shade strokes s1..s3 and the top-left rim light),
-// laid at the organ layer's opacity over whatever is behind (atlas-look-plan.md 2.5 and 2.6; the visual review's 2.1 to 2.4). layer.ts blends the organs in the original's order,
-// each once per pixel, so they show through each other as the original's groups do. Plain strings so the tests can read them without a GPU.
+// The organs' own fill: the three-tone organ painter (the #og-<organ> gradient, the og-vol radial, the inner shade strokes s1..s3 and the top-left rim light),
+// laid at the organ layer's opacity over whatever is behind (atlas-look-plan.md 2.5 and 2.6; the visual review's 2.1 to 2.4). layer.ts blends the organs in their order,
+// each once per pixel, so they show through each other. Plain strings so the tests can read them without a GPU.
 import { FADE_GLSL, INK_RIM_GLSL } from '../materials/shaders.ts';
 import { CEL_LIGHT_UNIT } from '../cel-glsl.ts';
 import { RIM_SPECK } from './rim-profile.ts';
@@ -208,7 +208,7 @@ void main() {
     float nl = (nt.r - 0.5) * 2.0;
     fill = mix(fill, nl > 0.0 ? ogLight.rgb : ogDark.rgb, abs(nl) * nodK.x * nodAmt);
   }
-  // #ogVol (the original stage.js): --light-ink at its first stop's opacity from the centre out to the light's end, then --og-vol-shade from its start to the rim
+  // #ogVol (stage.js): --light-ink at its first stop's opacity from the centre out to the light's end, then --og-vol-shade from its start to the rim
   float r = distance(vBox, volGeo.xy) / volGeo.z;
   fill = mix(fill, volLight.rgb, volLight.a * (1.0 - clamp(r / volGeo.w, 0.0, 1.0)));
   fill = mix(fill, volShade.rgb, volShade.a * clamp((r - volShadeAt) / (1.0 - volShadeAt), 0.0, 1.0));
@@ -220,12 +220,12 @@ void main() {
     fill = mix(fill, infPale, inside * infA.x * mix(${num(RIM_K)}, ${num(CORE_K)}, core));
     infLn = (1.0 - smoothstep(0.5 * ${num(EDGE_PX)} * infAa, 0.5 * ${num(EDGE_PX)} * infAa + infAa, abs(infSd))) * infA.x;
   }
-  // the inner shade: three soft steps of the turn away from the eye (the original strokes 30/18/8 px)
+  // the inner shade: three soft steps of the turn away from the eye (strokes 30/18/8 px)
   // (the turn is measured against the figure's own facing axis (+z in the world), not the camera's: tilting or orbiting must never change an organ's shading, Mohammad 20 Nov 2026
-  //  "when i tilt, the organs and everything loses shading or becomes darker"; at the rest view the eye is on that axis, so the look there is exactly the original's)
+  //  "when i tilt, the organs and everything loses shading or becomes darker"; at the rest view the eye is on that axis, so the look there is unchanged)
   vec3 nw = nws;
   float ndv = clamp(nw.z, 0.0, 1.0);
-  // the steps stack as the original's strokes do (each over the last), at og-dark's own alpha, and sit on the lower right edge: the original moves its shade
+  // the steps stack as strokes (each over the last), at og-dark's own alpha, and sit on the lower right edge: the shade moves
   // strokes by (-3.5, -5) inside the organ's clip, so the upper left edge gets almost none
   vec2 side = length(nw.xy) > 1e-4 ? normalize(nw.xy) : vec2(0.0);
   float lowerRight = smoothstep(-0.35, 0.65, dot(side, vec2(0.57, -0.82)));
@@ -236,7 +236,7 @@ void main() {
   // the rim light on the edge that faces the top left
   float lit = smoothstep(0.62, 0.8, turn) * clamp(dot(side, vec2(-0.6, 0.8)), 0.0, 1.0);
   fill = mix(fill, ogLight.rgb, ogLight.a * rimK * lit);
-  // Organ depth (a step beyond the original; with depthAmt 0 nothing below runs and the fill is exactly the wash above). Three soft steps, in the look's own tones:
+  // Organ depth (a step beyond the wash; with depthAmt 0 nothing below runs and the fill is exactly the wash above). Three soft steps, in the look's own tones:
   // the baked tuck (creases, where one organ meets another) in og-dark, the side turned from a light at the upper left of the screen in og-dark, the side facing it in og-light
   // (the tuck keeps the light out). One baked byte per vertex and one dot: no texture, no pass.
   if (depthAmt > 0.001) {
@@ -251,7 +251,7 @@ void main() {
     fill = mix(fill, ogLight.rgb, clamp(ogLight.a * 0.5 * toward, 0.0, 1.0) * depthAmt);
   }
   fill = mix(fill, infLine, infLn * ${num(LINE_A)});   // (the edge's line is laid last: the shade and the light never wash it out)
-  // the organ lies on whatever is behind it at the layer's opacity, as the original's organ groups do (blended in the original's order: layer.ts); the dive fades the layer, no dots.
+  // the organ lies on whatever is behind it at the layer's opacity (blended in their order: layer.ts); the dive fades the layer, no dots.
   // the organ veil (organ-veil/config.ts): an organ in front of the kidney, the spleen or the caudate lobe lets it show, its fill taken down where the one behind is, as the zoom closes (its line stays)
   // the blood, as the jet is drawn (CelObject, bleed.ts): matte, three cel bands of the world light between its shade and its colour, the band edge one device pixel wide.
   // It replaces the organ's wash below the surface, so the pool and the stream are one material, not a tinted wall.
@@ -284,7 +284,7 @@ void main() {
   gl_FragColor = vec4(fill, lay * fade * win);
 }`;
 
-/** The organ outline: the hull's width in the figure's units (the original's .org-line is 1.1 SVG units, the kidney 1.4), so it scales with the figure as the original's does,
+/** The organ outline: the hull's width in the figure's units (the .org-line is 1.1 SVG units, the kidney 1.4), so it scales with the figure,
  *  never under one device pixel. Feeds INK_FS (its varyings vHi and vU). */
 export const ORGAN_INK_VS = /* glsl */ `
 ${INK_RIM_GLSL}

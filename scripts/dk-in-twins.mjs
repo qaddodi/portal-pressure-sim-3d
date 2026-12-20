@@ -1,8 +1,8 @@
-// The original card rules name a card's contents as its direct children (`.pz-data > .pz-dh`, `.pz-data.has-tool > .pz-tool`). Here the contents sit one box deeper: the card is
+// The card rules name a card's contents as its direct children (`.pz-data > .pz-dh`, `.pz-data.has-tool > .pz-tool`). Here the contents sit one box deeper: the card is
 // `.pz-data > .dk-in > (.pz-dh, .pz-tool, ...)` (src/ui/cards/CardFrame.tsx), so none of those rules matched and the card went without them: 296 slides hid their header readings (d1a30038, found by hand), and
-// 31 more rules (tool boxes, headers, the criteria card's header) never applied either (27 Nov, the plate audit). Like scripts/fade-hidden.mjs, the meaning of the original
-// sheets is restored where the CSS is built: every rule that names the card's direct child gets its twin, through the `.dk-in` box. `:where()` keeps the twin at the original rule's own specificity,
-// so ties against other rules fall out as they did originally. A rule written for 3D that already goes through `.dk-in` has no twin made.
+// 31 more rules (tool boxes, headers, the criteria card's header) never applied either (27 Nov, the plate audit). Like scripts/fade-hidden.mjs, the meaning of the
+// sheets is restored where the CSS is built: every rule that names the card's direct child gets its twin, through the `.dk-in` box. `:where()` keeps the twin at the rule's own specificity,
+// so ties against other rules fall out as they did. A rule written for 3D that already goes through `.dk-in` has no twin made.
 const ROOTS = ['pz-data', 'pz-panel', 'pz-case'];
 /** Children a card keeps as its own direct children (CardFrame.tsx): the twin would match nothing. */
 const STAYS = ['dk-in', 'pz-grip', 'pz-cred'];

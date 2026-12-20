@@ -15,7 +15,7 @@ import { PLACED_ORGAN_NAMES } from '../anatomy/source.ts';
 
 type Ring = [number, number][];
 const flat = new Map<string, Ring[]>();
-/** The organ's front silhouette as rings of the original world points (the approved placement's, measured once: anatomy/placed-organs.generated.ts; kept). */
+/** The organ's front silhouette as rings of the world points (the approved placement's, measured once: anatomy/placed-organs.generated.ts; kept). */
 function ringsOf(id: string): Ring[] {
   let r = flat.get(id);
   if (!r) flat.set(id, r = (PLACED_ORGAN_RINGS[id] ?? []).map((q) => q.map(([x, y]) => [x, y] as [number, number])).filter((q) => q.length > 2));

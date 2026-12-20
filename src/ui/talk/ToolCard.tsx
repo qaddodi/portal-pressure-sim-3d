@@ -10,7 +10,7 @@ import { ToolRoom, useToolRoom } from './tool-room.ts';
 export function ToolCard(props: ToolCardProps): ReactNode {
   const [B, setB] = useState<ComponentType<ToolCardProps> | null>(toolCardBody);
   useEffect(() => { let on = true; if (!B) void loadToolCard().then(() => { const b = toolCardBody(); if (on && b) setB(() => b); }); return () => { on = false; }; }, [B]);
-  // the original box (presenter-tools.js `.pz-tool[data-kind]`): its lifted rules size and fit each chart by the kind on it (the profile's height, the scope's row), so a chart is never mounted bare
+  // the box (presenter-tools.js `.pz-tool[data-kind]`): its lifted rules size and fit each chart by the kind on it (the profile's height, the scope's row), so a chart is never mounted bare
   const kind = toolBoxKind(props.slide);
   // the room the card leaves this box (presenter-zoom.js toolRoom): measured from the card, handed to the picture
   const [box, room] = useToolRoom();

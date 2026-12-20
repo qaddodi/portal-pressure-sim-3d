@@ -1,4 +1,4 @@
-// A 3D-side wording of an original deck line (plan.ts WORD_FIXES) is kept only while the text it replaces is unchanged: once the original is fixed and copied again, this fails and the entry goes.
+// A 3D-side wording of a deck line (plan.ts WORD_FIXES) is kept only while the text it replaces is unchanged: once the deck is fixed and copied again, this fails and the entry goes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WORD_FIXES, buildDeck } from '../src/decks/rw/plan.ts';
@@ -7,7 +7,7 @@ import { plainText } from '../src/decks/rw/numbers.ts';
 
 test('every wording fix replaces text the copied decks still hold', () => {
   const all = JSON.stringify(VARICES);
-  for (const k of Object.keys(WORD_FIXES)) assert.ok(all.includes(JSON.stringify(k).slice(1, -1)), `the original no longer says: ${k.slice(0, 60)}`);
+  for (const k of Object.keys(WORD_FIXES)) assert.ok(all.includes(JSON.stringify(k).slice(1, -1)), `the deck no longer says: ${k.slice(0, 60)}`);
 });
 
 test('Collaterals and varices, check 4: the NSBB response is ≥10% or to ≤12 mmHg (Baveno VIII)', () => {

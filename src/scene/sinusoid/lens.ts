@@ -1,6 +1,6 @@
 // What the colour lens paints in the Sinusoid view (the table of what it means: lenses/in-view.ts). Pure: a lens, a look and the lobule's model in, colours out.
 //   the lumen       every lens but the stream ones, at the sinusoid node (the lobule's ink at the sinusoid's own value: inkAt 'sin', w = 1).
-//                   Pressure keeps the original sinusoid's own rule (P2, not rounded).
+//                   Pressure keeps the sinusoid's own rule (P2, not rounded).
 //   the red cells   Blood origin and First pass: the blood has mixed by here, so each cell wears one stream's colour, picked by its own fixed draw against the shares halfway along the sinusoid
 //                   (streamsOf, the very streams the lobule's vessels are drawn with; First pass: the gut blood half cleared). Under every other lens the cells keep their own red.
 import { samplerFor } from '../lenses/model.ts';

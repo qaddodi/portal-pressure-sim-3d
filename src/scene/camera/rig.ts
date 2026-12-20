@@ -19,7 +19,7 @@ import type { ChasePose } from './chase.ts';
 import { BODY_TILT_LIMIT, FOV, ORBIT_HOME_OMEGA, ORBIT_LIMIT, TILT_LIMIT, TURN_LIMIT_DEG, SHOTS, VEIL_WHOLE, type Shot, type ShotName } from './shots.ts';
 import { clock } from '../../clock/frame.ts';
 
-/** The lens swell in a plunge (dive.ts: 14 -> 35 degrees). OFF (20 Nov 2026, owner: the camera moves 1:1 as the original does; it has no lens): the dive is the distance and the framing alone. */
+/** The lens swell in a plunge (dive.ts: 14 -> 35 degrees). OFF (20 Nov 2026, owner: the camera moves 1:1; it has no lens): the dive is the distance and the framing alone. */
 export const LENS_SWELL = false;
 /** The long-move pull-back (arc.ts). OFF (20 Nov 2026, owner: "zoom in and out should still be ONE shot, not zigzaggy"): a zoom out and in again inside one move reads as a zigzag. */
 export const LONG_ARC = false;
@@ -59,14 +59,14 @@ export const orbitHome = (x0: number, t: number, omega = ORBIT_HOME_OMEGA): numb
   return x0 * (1 + omega * s) * Math.exp(-omega * s);
 };
 
-/** The camera's curve: the quintic smootherstep (clock/tween.ts; the original camera ease). Its speed and its acceleration both start and end at zero, so a long glide has no catch half way. */
+/** The camera's curve: the quintic smootherstep (clock/tween.ts). Its speed and its acceleration both start and end at zero, so a long glide has no catch half way. */
 export const easeCamera = smootherstep;
 export { easeInOutCubic };
 /** The carry of a glide begun while another is moving: the one carry, shared/motion.ts (19 Dec review I-5), on the camera's own curve. */
 export { CARRY_MAX, easeCarry };
 /** The ease of a dive inside the liver, lobule <-> sinusoid (30 Nov 2026, Mohammad: "zooming from lobule to sinusoid it seems is a linear motion;
  *  it shouldn't be"). The zoom is already on a log scale; the plain cubic it ran on left the first and last tenth of the move at 3 % and 2 % of the zoom
- *  and a top speed of 1.5 times the average, which reads as an even glide. Halfway between the cubic and the original quintic (easeCamera): both ends at rest,
+ *  and a top speed of 1.5 times the average, which reads as an even glide. Halfway between the cubic and the quintic (easeCamera): both ends at rest,
  *  top speed about 1.7 times the average, and the crossfade (share 0.42 to 0.86) still gets about 0.5 s, not the quintic's 0.4 s. tests/dive-ease.test.ts. */
 export const easeInside = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : 0.5 * smoothstep(k) + 0.5 * easeCamera(k));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -129,7 +129,7 @@ const isDive = (a: Pose, b: Pose) => Math.max(a.shot.r, b.shot.r) / Math.max(1e-
  *  A dive (the two distances differ by more than DIVE_RATIO: into the liver, the lobule, the sinusoid, and back out) zooms the way the eye does: the distance and the
  *  framing change by the same ratio every moment (geometric, so the picture grows evenly instead of nothing happening and then a plunge at the end), and the aim
  *  settles on the target as the distance closes (the target's share is the distance covered), so the place dived to stays in the middle of the picture all the way. */
-/** A shot may fit one side only (half 0 on the other: the sinusoid fits its short side, the original rule). For blending, the free side takes the extent the room's shape gives the fitted one,
+/** A shot may fit one side only (half 0 on the other: the sinusoid fits its short side). For blending, the free side takes the extent the room's shape gives the fitted one,
  *  which frames the shot exactly the same at the end. Blending a 0 straight (geo falls back to a line to 0) made the fit distance sag and then collapse near the end of the move: the camera
  *  ran 2.2x closer in one frame as the Lobule -> Sinusoid zoom landed (and the same going out). */
 function fillHalf(p: Pose): Pose {
@@ -142,7 +142,7 @@ function fillHalf(p: Pose): Pose {
 export interface ZoomEnds { da: number; db: number; px?: number }
 /** The even glide (cam-arc.js, STG-4): the zoom runs on a log scale, so it neither rushes at one end nor crawls at the other, and the aim and the room go with the ZOOM's share (not the clock's)
  *  so that every point of the figure travels a straight line on the screen: a point's place is `o + p·s`, the zoom `s` is linear in the share q by its definition, and the offset `o` (the room's middle
- *  less the aim times the zoom) is made linear in q too, which gives the aim as the original's pan: it is derived from the offsets, not interpolated itself (interpolated, it bows every point's path).
+ *  less the aim times the zoom) is made linear in q too, which gives the aim as the pan: it is derived from the offsets, not interpolated itself (interpolated, it bows every point's path).
  *  Linear in the distance (what this did until 20 Nov) zoomed in with a rush at its end, out with a rush at its start, and curved the paths. `z`: the move's zoom ends (rig.zoomEnds); without it the shots' own
  *  `r`, and the aim goes with the share q directly. Angles stay linear (a turn is not a zoom). */
 export function blendPose(a0: Pose, b0: Pose, k: number, arc = 1, z?: ZoomEnds): Pose {
@@ -299,13 +299,13 @@ export class CameraRig {
     const room = this.cur.room, sc = this.scaleNow.w > 1 ? this.scaleNow : room.w > 1 ? room : { w: this.width, h: this.height };
     return effectiveDistance(this.cur.shot, sc, this.height, this.width);
   }
-  /** the original long-move path (arc.ts) for this move, or null for the plain glide. */
+  /** the long-move path (arc.ts) for this move, or null for the plain glide. */
   private long: LongPath | null = null;
   private readonly longPath = new LongPath();
   /** What the last frame advanced the move's clock by, ms. */
   private step = 0;
   private active = false;
-  /** The curve of a move that brings its own (a time-lapse's slow push: the original driftEase); null for the plain glide's easeCarry. */
+  /** The curve of a move that brings its own (a time-lapse's slow push: driftEase); null for the plain glide's easeCarry. */
   private easeFn: ((k: number) => number) | null = null;
   private orbit = 0;
   private orbitFrom = 0;
@@ -544,7 +544,7 @@ export class CameraRig {
   }
   /** A dive to `shot`'s time: its zoom at the one dive speed (dive.ts DIVE_SPEED). Every dive's time comes from here or from `diveMs` with this zoom. */
   diveMsTo(shot: ShotName | Shot, room?: Pick<Room, 'w' | 'h'>): number { return diveMsOfZoom(this.diveZoomTo(shot, room)); }
-  /** How far a move to `shot` goes on screen, in the original units (the pan in screens wide, the zoom with a doubling counting half a screen, combined), and whether it is a dive. */
+  /** How far a move to `shot` goes on screen, in screen units (the pan in screens wide, the zoom with a doubling counting half a screen, combined), and whether it is a dive. */
   private reach(shot: ShotName | Shot): { d: number; dive: boolean } {
     const t = typeof shot === 'string' ? SHOTS[shot] : shot, a = this.cur.shot;
     return { d: frameReach(a, t), dive: Math.max(a.r, t.r) / Math.max(1e-9, Math.min(a.r, t.r)) > DIVE_RATIO };
@@ -554,7 +554,7 @@ export class CameraRig {
     return { da: live && this.distNow > 0 ? this.distNow : effectiveDistance(this.from.shot, this.scaleFrom, this.height, this.width), db: effectiveDistance(this.to.shot, this.scaleTo, this.height, this.width), px: this.height / (2 * Math.tan((FOV * Math.PI) / 360)) };
   }
   /** The hand view that frames the whole figure (`whole`: the body's play shot, the Circuit's whole map) in the room the camera is fitted to, seen from the shot it is going to; null when that shot already is it.
-   *  What the hand's zoom limits and its zoomed-out resting place are measured on (original measures them on the whole plate: scene/gesture/view.ts zoomLimits). */
+   *  What the hand's zoom limits and its zoomed-out resting place are measured on (measured on the whole plate: scene/gesture/view.ts zoomLimits). */
   wholeView(whole: Shot): View | null {
     const sc = this.scaleTo.w > 1 ? this.scaleTo : this.targetRoom;
     return wholeViewOf(this.to.shot, whole, sc, this.height, this.width);

@@ -1,4 +1,4 @@
-// The copied original modules answer exactly what its own do (tests/fixtures/b4-baseline.json, written by the retired copy script from the original source).
+// The copied modules answer exactly what their own do (tests/fixtures/b4-baseline.json).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

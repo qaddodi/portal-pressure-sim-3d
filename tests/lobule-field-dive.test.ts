@@ -11,7 +11,7 @@ import { sceneSource } from './helpers/scene-source.ts';
 
 test('the field reaches every edge from afar and narrows onto the lobule as the camera lands, monotonically, the same both ways', () => {
   const rest = 0.01;
-  assert.equal(fieldWide(rest, rest), 0, 'at the lobule\'s framing: the original\'s own fade into the page');
+  assert.equal(fieldWide(rest, rest), 0, 'at the lobule\'s framing: its own fade into the page');
   assert.equal(fieldWide(rest * 0.5, rest), 0, 'zoomed in: the same');
   assert.equal(fieldWide(rest * 10, rest), 1, 'from afar: lobules to every edge');
   assert.equal(fieldWide(Infinity, rest), 0, 'outside a dive: nothing');

@@ -13,7 +13,7 @@ export interface FluidCardProps {
   frame?: FluidFrameLike | null;
   /** the patient's params (albumin, cirrhosis, diuretics) */
   params?: FluidParams | null;
-  /** the original tool's options: `window` the day card, `forces` the sinusoid wall's forces, `caveat` always show the line that its rates are the model's own */
+  /** the tool's options: `window` the day card, `forces` the sinusoid wall's forces, `caveat` always show the line that its rates are the model's own */
   window?: boolean;
   forces?: boolean;
   caveat?: boolean;

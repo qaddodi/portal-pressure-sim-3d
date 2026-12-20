@@ -1,7 +1,7 @@
-// The data card's tiles, on the original markup (presenter-cards.js buildTiles) and so its own stylesheet (src/ui/styles): per tile the name (.pzt-k), the number and its unit
+// The data card's tiles, on the markup (presenter-cards.js buildTiles) and so its own stylesheet (src/ui/styles): per tile the name (.pzt-k), the number and its unit
 // (.pzt-vu > .pzt-v + small), the rating's word (.pzt-r), the line that says where it started (.pzt-d) and the scale bar (.pzt-bar: bands, cut-off ticks and numbers, a ring where it
 // started and a dot where it is). Which tiles, their words and their numbers are tile-model.ts, from the slide's own state in the engine; this file only draws them.
-// An instrument card's readings stand in its header row instead (.pz-dh > .pz-hr > .pz-hi) and its tiles card is not drawn (the original: .pz-data.tool-only .pz-tiles is hidden).
+// An instrument card's readings stand in its header row instead (.pz-dh > .pz-hr > .pz-hi) and its tiles card is not drawn (.pz-data.tool-only .pz-tiles is hidden).
 import { tightUnit } from '../charts/fmt.ts';
 import { headClass, headKind } from './head-class.ts';
 import { fitLabels } from './tile-labels.ts';
@@ -33,7 +33,7 @@ import { seriesAttrs } from '../text/series-tone.ts';
 import { Control } from '../surface/Button.tsx';
 
 const slideOf = (copied: { slides: readonly object[] } | null | undefined, id: string): object | null => copied?.slides.find((x) => (x as { id?: string }).id === id) ?? null;
-/** A slide's tiles from its state: the slide's own (the last one before it that changed the patient, as the original has it), the state its change counts from, and the page's phone-ness. */
+/** A slide's tiles from its state: the slide's own (the last one before it that changed the patient), the state its change counts from, and the page's phone-ness. */
 export function useSlideTiles(deckId: string, slideId: string): (SlideTiles & { live?: boolean }) | null {
   // (the baked states count as in: the words card has always read them, and a tile that waited for the live chain showed "—" under words that already had the number, audit f9a5d2e0, tips-complete 10 and two-lesions 9)
   const liveResults_ = useStates((s) => s.results[deckId]);
@@ -64,7 +64,7 @@ export function useSlideTiles(deckId: string, slideId: string): (SlideTiles & { 
   }, [copied, results, slideId, vp.w, vp.h, lap, after, liveKey]);
 }
 
-/** The card's header (.pz-dh): its title, and an instrument card's readings beside it. The title is the original cardTitle (presenter-question.js): the slide's own `dataTitle`, else its instrument's
+/** The card's header (.pz-dh): its title, and an instrument card's readings beside it. The title is the cardTitle (presenter-question.js): the slide's own `dataTitle`, else its instrument's
  *  (ui/talk/tool-title.ts), else "The patient" for a tiles card with no instrument; a phone, or a phone held sideways, takes the short form of a long one. A unit in it keeps its own case (.pz-unit). */
 export function TilesHead({ deckId, slideId, onZoom }: { deckId: string; slideId: string; /** the corner zoom button */ onZoom?: (e: MouseEvent<HTMLButtonElement>) => void }) {
   const t = useSlideTiles(deckId, slideId);
@@ -173,7 +173,7 @@ export function Tile({ t, live }: { t: TileView; live?: boolean }) {
   );
 }
 
-/** The original card fit that is a decision of layout, not of the numbers (presenter-zoom.js fitCards): a name wider than its tile takes its short form, then wraps; a scale bar's cut-off
+/** The card fit that is a decision of layout, not of the numbers (presenter-zoom.js fitCards): a name wider than its tile takes its short form, then wraps; a scale bar's cut-off
  *  numbers stay inside it, and where two would come within 8 px of each other it shows none; a row whose bars show no number keeps no row for them. Read once, written once. */
 export function useTileFit(row: RefObject<HTMLDivElement | null>, sig: string) {
   useLayoutEffect(() => {

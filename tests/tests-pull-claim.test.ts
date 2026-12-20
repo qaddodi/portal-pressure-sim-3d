@@ -83,7 +83,7 @@ test('a mouse with no button down does not pull', () => {
   assert.deepEqual(r.calls, []);
 });
 
-test('a phone\'s sheet always shows its 36 x 4 grab bar (original hides it until focused)', async () => {
+test('a phone\'s sheet always shows its 36 x 4 grab bar', async () => {
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(new URL('../src/ui/tests/tests.css', import.meta.url), 'utf8');
   assert.match(css, /\.t-pos\[data-kind="sheet"\] \.sheet-grab \{ opacity: 1;/);

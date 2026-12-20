@@ -1,5 +1,5 @@
 // The figure's coiling collaterals and their braids, as stage-paths.js wiggle / braid / blendFrom and stage-frame.js strandAt draw them (literal ports; the
-// tests compare them with the original source when PPS_2D_REPO is set). A collateral coils as it opens (stage-tubes.js: amplitude 1.5 + 3.5 of its opening once
+// tests compare them with the source when PPS_2D_REPO is set). A collateral coils as it opens (stage-tubes.js: amplitude 1.5 + 3.5 of its opening once
 // past a quarter), the varices' strands fan out as far as their varix is big, and the strands leave and rejoin their trunk (anatomy.js STRANDS).
 import { STRANDS_BASE, STRAND_FROM_BASE, STRAND_HOLD_BASE, STRAND_SOFT_BASE, STRAIGHT_COLL_BASE, WIG_CAP_BASE } from './coil-table.ts';
 import { EDGE_PATH_PLANE as TODAY_PATH_PLANE } from '../anatomy/source.ts';
@@ -26,7 +26,7 @@ export function wiggle(pts: readonly P2[], amp: number, seed: number, hold = 0, 
     let nx = -(b[1] - a[1]), ny = b[0] - a[0];
     const n = Math.hypot(nx, ny) || 1; nx /= n; ny /= n;
     const u = cum[i]! / L;
-    // (the envelope eases in and out (smoothstep), so the coil starts with no bend of its own at a sixth of the way; the original rule's ramp, min(1, 6u, 6(1 - u)), is a corner in its curvature)
+    // (the envelope eases in and out (smoothstep), so the coil starts with no bend of its own at a sixth of the way; the straight ramp, min(1, 6u, 6(1 - u)), is a corner in its curvature)
     let env = smooth01(u * 6) * smooth01((1 - u) * 6);
     if (hold) env *= smooth01((u - hold) / (1.4 * hold)) * smooth01((1 - u - hold) / (1.4 * hold));
     // (a strand that leaves its trunk at `from` brings its wiggle in from there, over a quarter of the course at most: the wiggle was at full swing
@@ -59,7 +59,7 @@ export function braid(pts: readonly P2[], off: number, u0 = 0, span: readonly [n
     const n = Math.hypot(nx, ny) || 1; nx /= n; ny /= n;
     if (soft) { nx = cx; ny = cy; }
     const s = Math.sin(Math.PI * clamp((i / (pts.length - 1) - u0) / (1 - u0), 0, 1));
-    const o = off * s * s;   // (every strand parts from its trunk tangent to it, sin squared; the original's sine left it at an angle, a corner where the strand begins)
+    const o = off * s * s;   // (every strand parts from its trunk tangent to it, sin squared; a plain sine left it at an angle, a corner where the strand begins)
     return [p[0] + nx * o, p[1] + ny * o];
   });
 }
@@ -184,7 +184,7 @@ function wrapEso(base: readonly P2[], z: readonly number[], i: number, n: number
   return { pts, dz };
 }
 
-/** The original course of a collateral (or a liver bed) and its strands at coil `wig` and spread `spr`, as stage-frame.js builds them in the anatomic view. */
+/** The base course of a collateral (or a liver bed) and its strands at coil `wig` and spread `spr`, as stage-frame.js builds them in the anatomic view. */
 export function coilCourses(id: string, base: readonly P2[], coils: boolean, wig: number, spr: number, pin?: Pin, gap?: WallGap): { main: P2[]; strands: CoilCourse[] } {
   const live = coilCoursesFree(id, base, coils, wig, spr, gap);
   if (!pin || (pin[0] <= 0 && pin[1] <= 0)) return live;
@@ -216,5 +216,5 @@ function coilCoursesFree(id: string, base: readonly P2[], coils: boolean, wig: n
   });
   return { main, strands };
 }
-/** An original course's length. */
+/** A base course's length. */
 function len2(p: readonly (readonly [number, number])[]): number { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i]![0] - p[i - 1]![0], p[i]![1] - p[i - 1]![1]); return l; }

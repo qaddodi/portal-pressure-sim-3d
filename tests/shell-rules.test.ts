@@ -1,5 +1,5 @@
-// The shell's pure rules against the original's: the generated words are current, the search ranks as the palette does, deep links read as main.js reads them, the view pills
-// follow view-tap.js, Settings lists every original row once, and the commands the empty field offers all have work behind them.
+// The shell's pure rules: the generated words are current, the search ranks as the palette does, deep links read as main.js reads them, the view pills
+// follow view-tap.js, Settings lists every row once, and the commands the empty field offers all have work behind them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -61,7 +61,7 @@ test('view pills: a second tap refits; the pill shows every view from any view; 
   assert.equal(zoomInDisabled('sinusoid'), true);
 });
 
-test('Settings: every original row once, in its sheet order, and none that the original sheet does not have', () => {
+test('Settings: every row once, in its sheet order, and none that the sheet does not have', () => {
   const labels = SECTIONS.flatMap((s) => s.rows.map((r) => `${r.row.section ?? 'Top'}/${r.row.label}`));
   assert.equal(new Set(labels).size, labels.length);
   const inv = UI.settings.filter((r) => r.kind !== 'title').map((r) => `${r.section ?? 'Top'}/${r.label}`);
@@ -82,7 +82,7 @@ test('the figure\'s room: a laptop keeps the top bar and the play bar; a phone k
   assert.ok(footHeight('phone-portrait') > footHeight('desktop'));
 });
 
-test('the clock reads as the original timeline\'s: m:ss, then h:mm:ss, then the day alone', () => {
+test('the clock reads as the timeline\'s: m:ss, then h:mm:ss, then the day alone', () => {
   assert.equal(fmtClock(14, 0), '0:14');
   assert.equal(fmtClock(3725, 0), '1:02:05');
   assert.equal(fmtClock(8, 142), 'Day 142');

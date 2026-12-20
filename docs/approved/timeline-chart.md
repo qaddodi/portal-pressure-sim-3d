@@ -92,7 +92,7 @@ Mohammad, 24 Nov: "when it expands it doesn't animate transition." Root cause: t
 - Cut-offs on the stiffness, platelet, flow, pressure, varix and encephalopathy lanes stay (Mohammad, 24 Nov: "Do it we can remove if it sucks").
 
 
-**Anatomy cut-over (25 Nov 2026):** approved on the old flat figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+**Anatomy cut-over (25 Nov 2026):** the app draws the approved placement (docs/approved/anatomy-placement.md).
 
 ## Chart words and lanes fit (27 Nov 2026)
 Defects found in the promotion pictures (build 8aa43d3d), all in the app's chart frame (`src/ui/bigtime/frame.ts`), none in the capture tool. No look changed; only what is drawn where.

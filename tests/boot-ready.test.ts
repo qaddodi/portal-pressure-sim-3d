@@ -132,7 +132,7 @@ test('inline cover: Keep waiting restores the splash and a ready signal after it
   assert.equal(d.boot.className, 'done', 'the app being ready does');
 });
 
-test('inline cover: a genuinely failed renderer stays up with Reload (no link to the retired original simulator, owner 1 Dec), and nothing lifts it', async () => {
+test('inline cover: a genuinely failed renderer stays up with Reload (no link to another simulator, owner 1 Dec), and nothing lifts it', async () => {
   const c = await runCover('renderer-failure');
   c.ctx.ppsBootRendererFail('context lost');
   assert.equal(c.boot.className, 'failed'); assert.match(c.boot.innerHTML, /Reload/); assert.ok(!/portal-pressure-simulator|2D simulator/.test(c.boot.innerHTML), 'no link');

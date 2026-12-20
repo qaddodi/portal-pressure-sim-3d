@@ -1,7 +1,7 @@
-// Tests > Doppler (original doppler.js in the dock): pulsed-wave velocity in one vessel as the scanner draws it (a grey-scale spectrum on black, flow toward the transducer above the baseline),
+// Tests > Doppler (doppler.js in the dock): pulsed-wave velocity in one vessel as the scanner draws it (a grey-scale spectrum on black, flow toward the transducer above the baseline),
 // with the reading a sonographer would report beside it: the direction, the velocity against the vessel's usual range, the waveform pattern, and tiles (Speed, Max, Trough, Pulsatility,
-// the portal vein's congestion index, a stent's three gates). The vessel menu, the display (Spectrum, Color, Variance), Invert and the sweep window are the original controls.
-// The words and judgements are the original app's (copied: copied/doppler-*.copied.js); the spectrum is drawn on the GPU by the shared chart drawer (model.ts says how).
+// the portal vein's congestion index, a stent's three gates). The vessel menu, the display (Spectrum, Color, Variance), Invert and the sweep window are the controls of doppler.js.
+// The words and judgements are copied ( copied/doppler-*.copied.js); the spectrum is drawn on the GPU by the shared chart drawer (model.ts says how).
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import './doppler-card.css';
 import { I } from '../../shell/icons.tsx';
@@ -83,7 +83,7 @@ export function DopplerPane(p: PaneProps & {
   //  trace 150 px tall in a panel laid out 226 px, Mohammad's phone, 20 Nov)
   const hRef = useRef(h);
   hRef.current = h;
-  // a slide's data card: the report sits over the monitor's top strip (original --dop-ov), the trace begins under the strip's words (original stripLayout: their bottom less the box's top, plus 4 px)
+  // a slide's data card: the report sits over the monitor's top strip (--dop-ov), the trace begins under the strip's words (stripLayout: their bottom less the box's top, plus 4 px)
   const reportRef = useRef<HTMLDivElement>(null);
   const [ovTop, setOvTop] = useState<number | null>(null);
   // (doppler.js reads `--dop-ov` from the box's style, which its stylesheet sets on a slide's data card, on the Tests card and a phone's sheet: the report sits over the monitor's top strip

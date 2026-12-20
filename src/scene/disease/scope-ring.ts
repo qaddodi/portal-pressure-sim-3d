@@ -1,8 +1,8 @@
-// The scope ring on the varices (the original scope-lens-rule.js ringShapes, stage-clamps.js: "drawn by the GPU, in world units, so it moves with every zoom, pan and view change as the bands on the
+// The scope ring on the varices (scope-lens-rule.js ringShapes, stage-clamps.js: "drawn by the GPU, in world units, so it moves with every zoom, pan and view change as the bands on the
 // same esophagus do"). One camera-facing quad at the lower esophagus's varix columns, in the figure's own units, and one fragment shader that draws everything in figure units: a dashed ring
 // (16 dashes with round ends, 0.55 of each turn) that fills into a solid one as its lens opens, each line with the labels' halo under it so it reads on
 // any vessel in either theme. It has no icon badge
-// (the original ring wore a disc with a scope's end face on its upper-right edge; the owner's ruling L9, 27 Nov, review 3531bdfa E-D9: a ring and no badge, so
+// (the ring once wore a disc with a scope's end face on its upper-right edge; the owner's ruling L9, 27 Nov, review 3531bdfa E-D9: a ring and no badge, so
 // nothing round and white stands on the varix). Its shown share and its opening ease on the clock (never a pop); a line is never
 // thinner than a pixel and a half on the screen, so it stays a line at a far zoom. The page draws nothing of it.
 import { ORDER, VESSEL_LAYER } from '../compositor.ts';
@@ -29,7 +29,7 @@ export function ringZ(y: number): number {
   for (let i = 0; i < c.length; i++) { const d = Math.abs(c[i]![1] - y); if (d < bd) { bd = d; best = i; } }
   return (z[best] ?? 0) + (PLACED_VESSELS[RINGED]?.r ?? 0);
 }
-/** Where the ring stands at rest (figure units): at the scope rule's height (RING.y) ON the ringed varix as the placement draws it. The rule's own x (798) is the original plate's
+/** Where the ring stands at rest (figure units): at the scope rule's height (RING.y) ON the ringed varix as the placement draws it. The rule's own x (798) is the plate's
  *  esophagus, and the placed varix runs 15 units left of it, a whole ring radius (17), so the ring stood beside its vein even face on. */
 export const RING_REST: { readonly x: number; readonly y: number } = (() => {
   const c = PLACED_PATH_PLANE[RINGED];

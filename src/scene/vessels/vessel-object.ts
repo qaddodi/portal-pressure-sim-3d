@@ -61,7 +61,7 @@ export interface VesselOptions extends Omit<CelOptions, 'tone'> {
   shadow?: boolean;
 }
 
-/** original stage-tubes.js widthAt at the Circuit (t = 1): a vein clamp(vesselPx(D) * 0.95, 6, 15) and the boost, an artery 3 (finer shunts less), a liver bed 8 and the boost. */
+/** widthAt at the Circuit (t = 1): a vein clamp(vesselPx(D) * 0.95, 6, 15) and the boost, an artery 3 (finer shunts less), a liver bed 8 and the boost. */
 export const circuitWidth = (widthKind: 0 | 1 | 2, fine = 1): readonly [number, number, number, number] => (widthKind === 1 ? [CIRC_ARTERY * fine, 0, 0, MIN_PX.artery] : widthKind === 2 ? [CIRC_BED, 1, 0, MIN_PX.bed] : [-1, 1, 0, MIN_PX.vein]);
 
 /** Every per-vertex attribute a built tube carries for the vessel shader. `lensR` (a fan's stretch of the host's colour ramp) and `tipK` (a fan's fading tip) were left off this list, so `withRk` dropped them and every course of a fan wore the whole ramp
@@ -231,7 +231,7 @@ export class VesselObject extends CelObject {
     { const [r, g, b] = CASING[look].rgb; (u.inkColor!.value as Color).setRGB(r / 255, g / 255, b / 255, LinearSRGBColorSpace); }   // (the look's casing ink, tokens.css --casing-rgb)
     u.shadeK!.value = p.shade;
     rawColor(p.body, u.pageCol!.value as Color);   // (the plate: where the back tier eases to on a turn)
-    // the original look's line: its casing ink (set above, p.ink) at its casing alpha, and a dark lumen's light rim on the dark looks
+    // the look's line: its casing ink (set above, p.ink) at its casing alpha, and a dark lumen's light rim on the dark looks
     u.casingA!.value = CASING[look].a; u.casingCircA!.value = CASING[look].circ.a;
     { const [r, g, b] = CASING[look].circ.rgb; (u.inkColorCirc!.value as Color).setRGB(r / 255, g / 255, b / 255, LinearSRGBColorSpace); }
     const rim = rawColor(RIM_INK);
@@ -571,7 +571,7 @@ export class VesselObject extends CelObject {
     // drawn with the organs (layer 0), or, the cava, not drawn solid at all (its mesh stays for picking, on a layer no pass draws)
     this.applyBehind();
   }
-  /** The cava shown whole (the original's F_WHOLE, selected or named): the organs do not fade it. It eases over from the veil's 0.4 to 1, and once whole it is drawn solid over the organs, in its tier
+  /** The cava shown whole (F_WHOLE, selected or named): the organs do not fade it. It eases over from the veil's 0.4 to 1, and once whole it is drawn solid over the organs, in its tier
    *  behind every vessel of the network; back, it is the veil again. */
   setWholeShare(k: number): void {
     const v = this.veil;
@@ -614,7 +614,7 @@ export class VesselObject extends CelObject {
     this.toonMesh.layers.set(v.whole ? v.overLayer : v.faint && k <= 0.001 ? FAINT_ONLY_LAYER : 0);
   }
   private whole = 0; private lift = 0;
-  /** Opaque (cel shaded) organs hide what the original wash let through, so a veiled vessel's veil takes `lift` of it back (OrganLayer.veilLift); 0 is the original veil exactly. */
+  /** Opaque (cel shaded) organs hide what the wash let through, so a veiled vessel's veil takes `lift` of it back (OrganLayer.veilLift); 0 is the veil unchanged. */
   setVeilLift(lift: number): void {
     const v = this.veil;
     if (!v || lift === this.lift) return;
@@ -625,7 +625,7 @@ export class VesselObject extends CelObject {
   /** A closed potential collateral: a dotted thread with no ink. */
   setDotted(on: boolean): void { this.toon.uniforms.dotted!.value = on ? 1 : 0; this.toon.uniforms.inkOn!.value = on ? 0 : 1; this.isDotted = on; this.syncShadow(); }
   /** Stagnant-blood smoke on or off: OFF by default (no blobs inside a tube); a slide that asks for stasis turns it on. */
-  /** A conditional tributary group's width share (original: `0.5 + 0.5 * live`; 1 for every other vessel). */
+  /** A conditional tributary group's width share (`0.5 + 0.5 * live`; 1 for every other vessel). */
   /** The vein's clot in this piece (disease/clot-field.ts), or none: written by the clot layer, read by the shader and by the junction skins that carry this piece as an arm. */
   setClot(c: import('../disease/clot-field.ts').ClotUniform | null): void {
     const a = this.toon.uniforms.clotA!.value as Vector4, p = this.toon.uniforms.clotP!.value as Vector4;

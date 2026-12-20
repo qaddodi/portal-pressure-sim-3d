@@ -13,7 +13,7 @@ const W: Reading = { kicker: 'WHVP', value: '17.5', unit: 'mmHg', tone: 'wedge' 
 const H: Reading = { kicker: 'HVPG', value: '12.5', unit: 'mmHg', tone: 'danger' };
 const band = { x0: 0, y0: 56, x1: 1280, y1: 800 };
 
-test('the original card numbers are the kept ones', () => {
+test('the card numbers are the kept ones', () => {
   assert.equal(PILL_GAP, 18);
   assert.equal(LS.CATH.CARD.radius, 14); assert.equal(LS.CATH.MS.surface, 420);
 });
@@ -79,7 +79,7 @@ test('the stack stands clear of the vein between its points; each leader runs fr
   assert.deepEqual(L.dots[0], [ahead[0] - at.x, ahead[1] - at.y]);
 });
 
-test('the summary comes as the original app\'s: the readings travel, then the bracket and leaders, then the HVPG', () => {
+test('the summary comes in this order: the readings travel, then the bracket and leaders, then the HVPG', () => {
   assert.deepEqual([SUM_MS.travel, SUM_MS.brace, SUM_MS.calc], [420, 650, 750]);
   const a = sumFlow(0, true), z = sumFlow(SUM_MS.total, true);
   assert.equal(a.flip, 1); assert.equal(a.lead, 0); assert.equal(a.calc, 0); assert.equal(z.flip, 0); assert.equal(z.lead, 1); assert.equal(z.calc, 1); assert.equal(z.calcRise, 0);

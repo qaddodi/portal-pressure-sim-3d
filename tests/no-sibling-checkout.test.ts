@@ -1,4 +1,4 @@
-// No test needs the retired original's checkout (review 2 Dec, F-06 / ARCH-04). 31 test files imported tests/two-d-pin.ts and several more read `PPS_2D_REPO` or a path under /home/claude/: each
+// No test needs a sibling checkout (review 2 Dec, F-06 / ARCH-04). 31 test files imported tests/two-d-pin.ts and several more read `PPS_2D_REPO` or a path under /home/claude/: each
 // of those tests SKIPPED, or returned early, wherever the checkout was absent (the cloud, Actions, a fresh clone), so it guarded nothing there and said nothing. The old app is retired; the numbers
 // the tests hold are this app's own recorded baseline (AGENTS.md "Numbers match the recorded baseline"), moved on by `npm run gen:departures`, never compared with a sibling repository.
 // The rule is general: a test reads this repository and nothing beside it.
@@ -19,7 +19,7 @@ const REACHES = [/two-d-pin/, /pinned2D/, /PPS_2D_(?:REPO|CHECKOUT|DIR)\b/, /\/h
 /** The lines of a source text that are code or prose a reader would take for a use: comments are kept (a comment that says "when PPS_2D_REPO is set" describes a test that no longer exists). */
 export const reaches = (text: string): string[] => text.split('\n').flatMap((l, i) => (REACHES.some((re) => re.test(l)) ? [`${i + 1}: ${l.trim().slice(0, 100)}`] : []));
 
-test('the detector sees each way a test reached for the checkout, and not an ordinary mention of the original app', () => {
+test('the detector sees each way a test reached for the checkout, and not an ordinary mention of another app', () => {
   assert.equal(reaches("import { pinned2D } from './two-d-pin.ts';").length, 1);
   assert.equal(reaches('const repo = process.env.PPS_2D_REPO;').length, 1);
   assert.equal(reaches("const TWO = '/home/claude/portal-pressure-simulator/src/ui';").length, 1);
@@ -52,8 +52,11 @@ test('no source file opens with a note that it was copied from the retired app',
 // The same ruling for what the code says: no code name and no comment names the retired app; quoted owner words stay as he said them.
 const API_2D = new Set(['sampler2D', 'texture2D', 'TEXTURE_2D', 'CanvasRenderingContext2D', 'OffscreenCanvasRenderingContext2D', 'CanvasRenderingContext2DSettings', 'Path2D',
   'texImage2D', 'texSubImage2D', 'texStorage2D', 'copyTexImage2D', 'copyTexSubImage2D', 'compressedTexImage2D', 'framebufferTexture2D', 'TEXTURE_BINDING_2D', 'setTexture2D']);
+// "the original" was the retired app's stand-in name (owner, 19 Dec: retire it completely), so a comment may not lean on it either
+const OLD_APP = /\b2[dD]\b|\bthe original\b|\boriginal's\b/i;
+const saysOld = (c: string): boolean => OLD_APP.test(c.replace(/"[^"\n]*("|$)/gm, ''));
 export function sayings2d(path: string, text: string): string[] {
-  if (path.endsWith('.css')) return [...text.matchAll(/\/\*[\s\S]*?\*\//g)].filter((m) => /\b2[dD]\b/.test(m[0].replace(/"[^"\n]*("|$)/gm, ''))).map(() => `${path}: a comment says 2D`);
+  if (path.endsWith('.css')) return [...text.matchAll(/\/\*[\s\S]*?\*\//g)].filter((m) => saysOld(m[0])).map(() => `${path}: a comment says 2D`);
   const ast = parseAst(text, { lang: path.endsWith('.tsx') ? 'tsx' : path.endsWith('.ts') ? 'ts' : 'js' });
   const out: string[] = [], quiet = text.split('');
   const walk = (n: unknown): void => {
@@ -65,11 +68,12 @@ export function sayings2d(path: string, text: string): string[] {
     for (const k in o) walk((o as Record<string, unknown>)[k]);
   };
   walk(ast);
-  for (const m of quiet.join('').matchAll(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g)) if (/\b2[dD]\b/.test(m[0].replace(/"[^"\n]*("|$)/gm, ''))) out.push(`${path}: a comment says 2D: ${m[0].trim().slice(0, 90)}`);
+  for (const m of quiet.join('').matchAll(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g)) if (saysOld(m[0])) out.push(`${path}: a comment says 2D: ${m[0].trim().slice(0, 90)}`);
   return out;
 }
 test('no code name and no comment names the retired app (owner, 19 Dec); the canvas and WebGL names are the browser\'s', () => {
   assert.deepEqual(sayings2d('a.ts', 'const STRANDS_2D = 1; // as the 2D app draws it\nconst ok = "2D"; // he said "like 2D"\n'), ['a.ts: STRANDS_2D', 'a.ts: a comment says 2D: // as the 2D app draws it']);
+  assert.deepEqual(sayings2d('b.ts', 'const w = 560; // the original width\nconst s = "the original stent";\n'), ['b.ts: a comment says 2D: // the original width']);
   const files = [...tracked(), ...walk2('src', /\.css$/)].filter((p) => !p.startsWith('src/engine/') && p !== SELF.replace(/\\/g, '/'));
   assert.deepEqual(files.flatMap((p) => sayings2d(p, readFileSync(p, 'utf8'))), []);
 });

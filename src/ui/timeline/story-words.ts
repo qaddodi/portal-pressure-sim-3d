@@ -1,4 +1,4 @@
-// What the timeline panel says (docs/approved/timeline-story.md). History's own words (Go back here, Compare with now, the empty note) stay in history/words.ts, from the original.
+// What the timeline panel says (docs/approved/timeline-story.md). History's own words (Go back here, Compare with now, the empty note) stay in history/words.ts.
 export const STORY = {
   day: (d: number) => `Day ${Math.round(d)}`,
   days: (a: number, b: number) => (Math.round(a) === Math.round(b) ? `Day ${Math.round(a)}` : `Day ${Math.round(a)}–${Math.round(b)}`),

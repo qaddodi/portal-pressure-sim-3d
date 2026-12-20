@@ -4,7 +4,7 @@ import { D_SMALL as SMALL, reduced } from '../a11y/motion.ts';
 
 import { clock } from '../../clock/frame.ts';
 export const D_SMALL = SMALL;
-/** the original's rest pass runs between frames, after the task that changed the DOM; a zero-delay task is the same moment. */
+/** the rest pass runs between frames, after the task that changed the DOM; a zero-delay task is the same moment. */
 export const restPass = (fn: () => void): number => clock.after(fn, 0) as unknown as number;
 export { readBox } from '../layout-snap.ts';
 export const readMetric = (e: Element, k: string): number => (e as unknown as Record<string, number>)[k] ?? 0;

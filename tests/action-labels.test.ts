@@ -1,5 +1,5 @@
-// A tap on a station's label opens the structure it stands for (original: stage-label-layer.js blockEl, actions.js NODE_SEL), the varices' and the fundus' labels are the way to their cards,
-// the hepatic arteriole is a tap target of its own in the lobule, and the Details face keeps its head and scrolls what is under it (the original .ad-scroll).
+// A tap on a station's label opens the structure it stands for (stage-label-layer.js blockEl, actions.js NODE_SEL), the varices' and the fundus' labels are the way to their cards,
+// the hepatic arteriole is a tap target of its own in the lobule, and the Details face keeps its head and scrolls what is under it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -25,7 +25,7 @@ test('a label is hit inside its box (with a finger\'s slack), the topmost first;
   assert.equal(labelNodeAt([draw('key', 100, 100, { kind: 'key' })], 110, 110), null, 'the key');
 });
 
-test('a station label stands for the structure the original\'s NODE_SEL says, and every station with a node has a card', () => {
+test('a station label stands for the structure NODE_SEL names, and every station with a node has a card', () => {
   assert.deepEqual(labelHit('CONF'), { type: 'edge', id: 'PV_TRUNK' });
   assert.deepEqual(labelHit('SIN_R'), { type: 'edge', id: 'SIN_RR' });
   assert.deepEqual(labelHit('VAR'), { type: 'organ', id: 'varices' });
@@ -50,7 +50,7 @@ test('the varices\' and the fundus\' cards open from their labels, and a second 
 
 
 
-test('the label layer gates the varices as the original does: VAR only with varices, GV (the fundus) only with its own', () => {
+test('the label layer gates the varices VAR only with varices, GV (the fundus) only with its own', () => {
   const vp = { w: 1280, h: 800, safe: { top: 0, right: 0, bottom: 0, left: 0 } };
   let on = { VAR: false, GV: false };
   const deps = { now: () => 0, project: (_p: Vector3, o: { x: number; y: number }) => o, vp: () => vp, reversed: () => false, pressure: () => null, measure: (t: string, s: number) => t.length * s * 0.56, present: (id: 'VAR' | 'GV') => on[id] } as unknown as LabelDeps;
@@ -64,7 +64,7 @@ test('the label layer gates the varices as the original does: VAR only with vari
   assert.ok(!new LabelController({ ...deps, present: undefined } as unknown as LabelDeps).active().some((m) => m.id === 'GV'), 'with no answer GV stays out and VAR as it was');
 });
 
-test('the Details face keeps its head and scrolls what is under it, never sideways, scrollbar hidden (original .ad-scroll); the face itself does not scroll', () => {
+test('the Details face keeps its head and scrolls what is under it, never sideways, scrollbar hidden (.ad-scroll); the face itself does not scroll', () => {
   const css = readFileSync('src/ui/action/action.css', 'utf8');
   const rule = (sel: string) => css.split('\n').find((l) => l.startsWith(`${sel} {`)) ?? '';
   assert.match(rule('.ad-scroll'), /overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var\(--text-3\) transparent; touch-action: pan-y/);

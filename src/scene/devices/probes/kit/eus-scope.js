@@ -79,7 +79,7 @@ const GLUE_WAY = smoothWay([ESO, GLUE_TURN, FUNDUS]);
 // The retroflexed stomach (owner, 2 Dec 2026: Tests > Endoscopy > Stomach; the 3D figure's own): the same gastroscope, down the esophagus and through the cardia on the echoendoscope's own
 // way, then on down the body of the stomach, straight ahead for as far as its bending section and rigid tip are long (RETRO_STRAIGHT), where it then angulates back on itself until the lens looks up at the cardia
 // (scope.ts, retro.ts). The way ends at the scope's straight tip; the turn is the bending section's, not the way's. The descent is laid by the fit in tests/retro-way.test.ts: it keeps the scope inside the placed
-// stomach (the mesh, not the original outline) through the whole sweep.
+// stomach (the mesh, not the outline) through the whole sweep.
 /** The bending section and rigid tip, world units: the straight stretch the way holds beyond where the bend starts (scope.ts BEND_LEN + EUS_RIGID, a test holds them equal). */
 export const RETRO_STRAIGHT = 74;
 /** The descent: its heading (degrees below the page's right, y down), its straight length, and the one gentle arc after it (radius, signed degrees: negative turns toward the figure's right and up). */

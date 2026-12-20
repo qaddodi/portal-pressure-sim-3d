@@ -1,4 +1,4 @@
-// A talk by id: a built-in deck (src/decks/registry.ts; an old id the original app renamed opens the deck that took its slides), else one of your own.
+// A talk by id: a built-in deck (src/decks/registry.ts; an old id that was renamed opens the deck that took its slides), else one of your own.
 // Most built-in talks are read when they are opened (registry.ts `registerLazyDeck`), so there are two questions and they have different answers before a talk is first opened:
 //   knownTalk(id)   is there such a talk (asked at once: a link, the menu, the search);
 //   loadDeck(id)    the talk itself, read now if it has not been (asked by whatever opens, prints or lists it).
@@ -9,7 +9,7 @@ import { readMine } from './script-library.ts';
 import { userDeck } from './user-deck.ts';
 
 /** Talks Mohammad's talks review of 2 Dec 2026 folded into another (merges 9 and 10, docs/approved/talks-menu.md): the old id opens the successor.
- *  The tests that hold a talk to the original inventory read this too (tests/retired-talks.ts). */
+ *  The tests that hold a talk to the retired-talks inventory read this too (tests/retired-talks.ts). */
 export const RETIRED_TALKS: Readonly<Record<string, string>> = { shunts: 'tips-complete', gradients: 'hvpg' };
 /** Old links and bookmarks: a talk merged into another, or renamed, still opens by its old id, at its first slide (decks.js DECK_ALIAS). */
 export const DECK_ALIAS: Readonly<Record<string, string>> = { 'where-block': 'sites', bleed: 'treatment', 'refractory-bleed': 'variceal-bleed', 'blood-volume': 'hyperdynamic', 'beta-blockers': 'treatment', 'read-doppler': 'doppler', 'pvt-cirrhosis': 'prehepatic', 'right-heart': 'outflow', 'tips-journey': 'tips-complete', ...RETIRED_TALKS, 'first-visit': 'stiffness', 'one-year': 'ten-years', tap: 'ascites', spleen: 'stiffness', 'transplant-doppler': 'doppler' };
@@ -33,7 +33,7 @@ export async function loadDeck(id: string): Promise<Deck | null> {
   return isBuiltin(talkId(id)) ? ((await loadBuiltin(talkId(id))), deckOf(id)) : null;
 }
 /** The stop a talk of `stops` stops opens on when asked for `at` (the slide number minus one; 0 is the outline): an old id opens its successor at the start (the number it was
- *  linked with means nothing there), a number past the end the last stop, anything else that is no number the start (original presenter-start.js `want0`). */
+ *  linked with means nothing there), a number past the end the last stop, anything else that is no number the start. */
 export function landOn(id: string, at: unknown, stops: number): number {
   const n = isAlias(id) ? 0 : Math.max(0, Math.trunc(Number(at)) || 0);
   return Math.max(0, Math.min(n, stops - 1));
@@ -41,7 +41,7 @@ export function landOn(id: string, at: unknown, stops: number): number {
 
 export interface OpenFx { /** show the talk at this stop */ open(d: Deck, at: number): void; /** the talk could not be read (offline, a stale page) */ fail(): void }
 let asked = 0;
-/** A newer open, or leaving, overtakes one still being read (original startGen). */
+/** A newer open, or leaving, overtakes one still being read. */
 export const cancelOpen = (): void => { asked++; };
 /** THE way a talk is opened by id, read or not: false at once when there is no such talk; otherwise it opens now, or as soon as it is read unless something newer was asked meanwhile.
  *  `at` is passed on as asked (the talk's own stop count clamps it where it is shown: `landOn`), except for an old id, which opens at the start. */

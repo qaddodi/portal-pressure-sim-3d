@@ -1,6 +1,6 @@
-// The original's chart looks, run as the original app runs them. The look tables (looks2d/chart-looks/*.js: tok, mix, param, em, scale…), their resolver and the pure files the resolver needs
-// are copied whole from the original app by the retired copy script; this file only asks them. A chart never writes a stroke width, an alpha or a type size of its own: it asks
-// `look(c, 'trial.bar', …)` and draws what comes back, so a chart can not drift from the original look. The colours come from the 3D look's own palette (the card the chart sits on).
+// The chart looks. The look tables (looks2d/chart-looks/*.js: tok, mix, param, em, scale…), their resolver and the pure files the resolver needs
+// are copied whole by the retired copy script; this file only asks them. A chart never writes a stroke width, an alpha or a type size of its own: it asks
+// `look(c, 'trial.bar', …)` and draws what comes back, so a chart can not drift from the look. The colours come from the 3D look's own palette (the card the chart sits on).
 import type { ChartCtx } from './Chart.tsx';
 import { paletteOf } from './palette.ts';
 import type { Rgba } from './colour.ts';
@@ -12,7 +12,7 @@ import type { LookId } from '../../looks/looks.ts';
 /** Data text is never under 12 px (the bible; owner, 17 Nov 2026). */
 export const MIN_WORD = 12;
 const css = (c: Rgba) => `color(srgb ${c[0]} ${c[1]} ${c[2]} / ${c[3]})`;
-// the original resolver asks for the tokens of a context; the context's `theme` carries this app's look id, so its colours are the card's own
+// the resolver asks for the tokens of a context; the context's `theme` carries this app's look id, so its colours are the card's own
 const maps = new Map<string, Record<string, string>>();
 setTokenSource((ctx: { theme: string }) => {
   let m = maps.get(ctx.theme);
@@ -24,10 +24,10 @@ setTokenSource((ctx: { theme: string }) => {
   return m;
 });
 
-/** Every look key a chart has asked for since the page loaded (the parity tests read which of the original tables a drawn chart really uses). */
+/** Every look key a chart has asked for since the page loaded (the parity tests read which of the tables a drawn chart really uses). */
 export const LOOKS_ASKED = new Set<string>();
 
-/** What the original table says for one piece, in the numbers a frame draws with. A property the entry leaves alone is absent. */
+/** What the table says for one piece, in the numbers a frame draws with. A property the entry leaves alone is absent. */
 export interface Look {
   fill?: Rgba; stroke?: Rgba;
   /** stroke width, px */
@@ -45,7 +45,7 @@ export interface Look {
   hidden?: boolean; none?: boolean;
 }
 
-/** The sizes the original card hands a chart (card-scale.js): the host's base size comes from them (HOSTS in chart-looks/index.js). */
+/** The sizes the card hands a chart (card-scale.js): the host's base size comes from them (HOSTS in chart-looks/index.js). */
 export interface LookCtxIn { host: string; sm?: number; cap?: number; lab?: number; fs12?: number; chCap?: number; in?: string; boxW?: number; px?: number; svk?: number; dark?: boolean; layout?: string; lad?: number }
 
 const colour = (v: unknown): Rgba | undefined => {

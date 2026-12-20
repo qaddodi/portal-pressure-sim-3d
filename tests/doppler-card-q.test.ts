@@ -69,7 +69,7 @@ test('doppler-card.css decides every property it sets, on a laptop, a phone and 
   assert.deepEqual(bad, []);
 });
 
-test('an original longhand (a left border on each figure, its padding) cannot beat the shorthand that takes it off: no other sheet sets one on a figure', () => {
+test('a lifted longhand (a left border on each figure, its padding) cannot beat the shorthand that takes it off: no other sheet sets one on a figure', () => {
   const bad: string[] = [];
   for (const [ctx, pre] of Object.entries(CONTEXTS)) {
     for (const p of ['border-left', 'border-right', 'border-bottom', 'padding-left', 'padding-right', 'padding-top', 'padding-bottom']) {

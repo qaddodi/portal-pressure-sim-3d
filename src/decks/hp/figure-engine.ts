@@ -17,7 +17,7 @@ export const ENGINE_EDGE_IDS: ReadonlySet<string> = new Set((EDGES as { id: stri
 export const latestMetrics = (): unknown => latest.frame?.metrics ?? null;
 
 /** The live model's numbers in the fingerprint's terms (presenter-cards.js liveFp, which the second engine builds a slide's state with): a time-lapse plays on the live figure and its tiles read this.
- *  Null before a frame. The lymph's overflow, take-back and net stay unset (the engine's starling() is the worker's), as in the original. */
+ *  Null before a frame. The lymph's overflow, take-back and net stay unset (the engine's starling() is the worker's). */
 export function liveFp(): Record<string, number | null | undefined> | null {
   return frameFp(latest.frame, patient.params);
 }

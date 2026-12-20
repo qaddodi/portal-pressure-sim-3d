@@ -3,7 +3,7 @@
 // of the Sinusoid view: the lumen and its wall, as a strip across the whole screen (the sinusoid runs off both ends of it), padded a little. Pure: the scene's projection is passed in, so a test can give it a camera.
 export interface Rect { l: number; t: number; r: number; b: number }
 
-/** How far (px) the credit stays from the vessel's wall, as the original art test pads the art it avoids (18, then 8, then 4: the middle tier). */
+/** How far (px) the credit stays from the vessel's wall, as the art test pads the art it avoids (18, then 8, then 4: the middle tier). */
 export const VESSEL_PAD = 8;
 /** The stretch (µm) either side of the view's middle that the strip is measured over: far past any screen's edge (a screen shows at most about 280 µm: 844 px at the 3 px per µm floor). */
 const REACH_UM = 400;
@@ -26,5 +26,5 @@ export function widestWall(wall: (xUm: number) => number, from = -120, to = 120,
   return w;
 }
 
-/** the original `avoid`: true for a box of the credit that touches the vessel's box (grown by `pad`). */
+/** the `avoid`: true for a box of the credit that touches the vessel's box (grown by `pad`). */
 export const avoidVessel = (v: Rect, pad = VESSEL_PAD) => (box: Rect): boolean => box.l < v.r + pad && box.r > v.l - pad && box.t < v.b + pad && box.b > v.t - pad;

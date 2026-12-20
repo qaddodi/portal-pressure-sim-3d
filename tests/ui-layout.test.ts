@@ -16,7 +16,7 @@ const needs = (words = 280, data = 220): Need[] => [{ id: 'teach', slot: 'words'
 const inside = (r: Rect, w: number, h: number) => r.x >= 0 && r.y >= 0 && r.x + r.w <= w + 0.5 && r.y + r.h <= h + 0.5;
 const hit = (a: Rect, b: Rect) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
-test('a screen is told apart by the original app\'s media queries', () => {
+test('a screen is told apart by the media queries', () => {
   for (const [name, s] of Object.entries(SCREENS)) assert.equal(deviceClass(s.vp.w, s.vp.h), s.device, name);
 });
 
@@ -156,7 +156,7 @@ test('the pill is on screen on every layout', () => {
   for (const s of Object.values(SCREENS)) { const b = barOf(s.vp); assert.ok(inside(b.rect, s.vp.w, s.vp.h), s.device); assert.ok(b.rect.h >= (b.edge === 'card' && s.vp.w < 600 || isSideways(s.vp.w, s.vp.h) ? BAR_H_PHONE : 44)); }
 });
 
-test('type floors on every screen the original app has: body 17 px floating and 16 stacked, titles 1.4× body (1.33× stacked), data text 12 px or more', () => {
+test('type floors on every screen: body 17 px floating and 16 stacked, titles 1.4× body (1.33× stacked), data text 12 px or more', () => {
   const sizes: [number, number][] = [[1440, 900], [1440, 780], [1913, 1188], [1180, 820], [820, 1180], [390, 844], [844, 390], [375, 667], [320, 568], [667, 375], [430, 932], [744, 1133], [1024, 768], [1280, 720], [700, 500]];
   for (const [w, h] of sizes) assert.deepEqual(checkTypeScale(w, h), [], `${w}×${h}`);
   assert.ok(checkTypeScale(1440, 900, { ...typeFor(1440, 900), body: 16 }).length, 'a 16 px body on a Mac is caught');

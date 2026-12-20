@@ -23,5 +23,5 @@ export interface KeyCallout { readonly key: NameKey; readonly word: string; read
 export const SINUSOID_CALLOUTS: readonly KeyCallout[] = [{ key: 'alb', word: 'Protein', mark: { shape: 'circle', ...ALBUMIN_TOKENS } }];
 /** The callout for a name key, or undefined when the name is not a key entry. */
 export const calloutOf = (key: string): KeyCallout | undefined => SINUSOID_CALLOUTS.find((c) => c.key === key);
-/** The circle's diameter (px), as the key's swatch was (original: .sv-legend i.alb { width: 8px; height: 8px }), and the gap between it and its word (original: .sv-legend span { gap: 5px }). */
+/** The circle's diameter (px), as the key's swatch was, and the gap between it and its word (.sv-legend span { gap: 5px }), the circle 8 px by 8 px. */
 export const MARK_PX = 8, MARK_GAP = 5;

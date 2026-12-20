@@ -1,5 +1,5 @@
-// A device part (catheter shaft, balloon, needle, stent wire…): the scene's cel object in a device material from the original --dev-* tokens (the look's own, per look),
-// drawn in front of the anatomy it sits in (the original rule "devices over the vessels"): no depth test, drawn after everything else, so a catheter in a vein reads at the vein's own place
+// A device part (catheter shaft, balloon, needle, stent wire…): the scene's cel object in a device material from the --dev-* tokens (the look's own, per look),
+// drawn in front of the anatomy it sits in: no depth test, drawn after everything else, so a catheter in a vein reads at the vein's own place
 // and keeps it as the figure turns. It can fade (alpha), for the catheter's leave and a balloon's latex.
 import { ORDER } from '../compositor.ts';
 import { Color, Vector4, type BufferGeometry, type Object3D } from 'three';
@@ -16,7 +16,7 @@ import { D_SMALL, easeMove } from '../../ui/tests/kit/motion.js';   // lint-ok s
 
 export type DeviceTone = 'collar' | 'poly' | 'steel' | 'platinum' | 'latex' | 'nylon' | 'graft' | 'gold' | 'stentWire' | 'stentGlint' | 'glue' | 'ptfe' | 'thread' | 'marker'
   | 'trWedge' | 'trPv' | 'trIvc' | 'trScler' | 'monFree' | 'monWedge' | 'monAlarm'
-  /** the look's accent (the original --accent: the tamponade's traction arrow) */ | 'accent';
+  /** the look's accent (--accent: the tamponade's traction arrow) */ | 'accent';
 const TOKEN_OF: Record<Exclude<DeviceTone, 'accent'>, keyof DeviceTokens> = {
   collar: 'polyEdge', poly: 'poly', steel: 'steel', platinum: 'platinum', latex: 'latex', nylon: 'nylon', graft: 'graft', gold: 'stentGold', stentWire: 'stentWire', stentGlint: 'stentGlint',
   glue: 'glue', ptfe: 'ptfe', thread: 'sutureThread', marker: 'stentMarker', trWedge: 'trWedge', trPv: 'trPv', trIvc: 'trIvc', trScler: 'trScler', monFree: 'monFree', monWedge: 'monWedge', monAlarm: 'monAlarm',
@@ -43,7 +43,7 @@ export function withAlpha(src: string, from: string, to: string): string {
   return src.replace(from, to);
 }
 
-/** `fat`: device px the part grows by on each side (FAT_PX when left out; negative shrinks the fill, so an outline can sit half inside it as the original's strokes do). */
+/** `fat`: device px the part grows by on each side (FAT_PX when left out; negative shrinks the fill, so an outline can sit half inside it as the strokes do). */
 /** `shadow`: the tube's radius (scene units) when the part casts a soft contact shadow (devices/contact-shadow.ts); left out, none. */
 export interface DeviceOptions { bands?: 2 | 3; spec?: 0 | 1; px?: number; order?: number; tubeTones?: boolean; fat?: number; shadow?: number; depthTested?: boolean }
 
@@ -94,7 +94,7 @@ export class DeviceObject extends CelObject {
     this.ink.uniforms.alpha = { value: 1 };
     this.toon.fragmentShader = 'uniform float alpha;\n' + withAlpha(this.toon.fragmentShader, 'gl_FragColor = vec4(c, 1.0);', 'gl_FragColor = vec4(c, alpha);');
     // (the ink's alpha is the soft ink's own `inkA` (1 for a hard ink) and the pick's solid ring: a device's fade multiplies the first)
-    // (edgeA: the outline's own strength, the original's per-part hairline alpha; the fade multiplies it)
+    // (edgeA: the outline's own strength, the per-part hairline alpha; the fade multiplies it)
     this.ink.uniforms.edgeA = { value: 1 };
     this.ink.fragmentShader = 'uniform float alpha;\nuniform float edgeA;\n' + withAlpha(this.ink.fragmentShader, 'mix(inkA, 1.0, clamp(vHi, 0.0, 1.0))', 'mix(inkA, 1.0, clamp(vHi, 0.0, 1.0)) * alpha * edgeA');
     // a thin device (a catheter, a wire) is always a few pixels of fill: both passes grow by FAT_PX device px each way, the fill first and the outline outside it (a hairline catheter was only its outline)

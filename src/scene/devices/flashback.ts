@@ -1,4 +1,4 @@
-// The portal hit of a needle (TIPS, EUS-guided PPG, EUS glue) as FLASHBACK: blood runs back along the needle from its point, holds, drains. The original drew two flat rings at the point
+// The portal hit of a needle (TIPS, EUS-guided PPG, EUS glue) as FLASHBACK: blood runs back along the needle from its point, holds, drains. Two flat rings were once drawn at the point
 // (proc-anim.js `flash`); in 3D a flat ring is a disc floating in the liver (owner, 22 Nov: "a weird circle that appears from the tip of the needle"), so every needle shows the same
 // hit as its own stretch filled with blood. `f` is the hit's 0..1 window of the procedure frame. Shared by the catheter's needle (proc-catheter.ts) and the scope's (probes/scope.ts).
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
