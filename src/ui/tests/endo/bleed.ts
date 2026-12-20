@@ -20,8 +20,6 @@ const sway = (t: number, rho: number, side: number) => (0.016 * Math.sin(rho * 9
 /** The angle a pool edge leaves the centre at, rho of the way out (grow widens the wedge: the thin skirt). */
 const edgeAng = (t: number, phi: number, grow: number, side: number, rho: number) => (side > 0 ? phi - grow + sway(t, rho, 1) : Math.PI - phi + grow - sway(t, rho, -1));
 
-export { ribbon };
-
 export interface BleedIn {
   cx: number; cy: number; R: number;
   /** the tear, px (on a varix column: scopeTear) */

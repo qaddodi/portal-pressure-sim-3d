@@ -3,7 +3,7 @@ import { DataTexture, FloatType, NearestFilter, RGBAFormat } from 'three';
 import type { EngineFrame } from './hales/host/protocol.d.ts';
 import { easeInOutCubic } from '../clock/tween.ts';
 import { clock } from '../clock/frame.ts';
-import { EDGE_COUNT, TEXTURE_WIDTH, embolWidthVersion, fillVesselData } from './vessel-data.ts';
+import { EDGE_COUNT, TEXTURE_WIDTH, VesselFillState, embolWidthVersion, fillVesselData } from './vessel-data.ts';
 import { drawnDiameterVersion, hasDrawnDiameters } from './tract-override.ts';
 
 /** How long what is drawn takes to travel from the old patient's numbers to the new one's (the 2D app's surface time). */
@@ -17,6 +17,8 @@ export class VesselData {
   readonly texture = new DataTexture(this.data, TEXTURE_WIDTH, 1, RGBAFormat, FloatType);
   private readonly target = new Float32Array(EDGE_COUNT * 4);
   private readonly from = new Float32Array(EDGE_COUNT * 4);
+  // (this renderer's own fill history: never shared with another VesselData, and cleared at a new patient)
+  private readonly fill = new VesselFillState();
   private seen = -1;
   private ovSeen = 0;
   private ovOn = false;
@@ -45,7 +47,8 @@ export class VesselData {
       this.seen = version; this.ovSeen = ov; changed = true;
       if (newer || on !== this.ovOn) this.fresh = true;
       this.ovOn = on;
-      fillVesselData(frame, this.target);
+      if (newer && frame.jump) this.fill.reset();
+      fillVesselData(frame, this.target, this.fill);
       // (a slide's change of patient lands as it ends: the vessels the blend could not carry on the way, a collateral's width among them, take their landed width in that one frame, so it is
       // glided like the change itself, never a snap: measured in node, a collateral 1.37 to 1.97 mm in one frame, tests/vessel-data-landing.test.ts)
       const landing = this.wasMorphing && !frame.morphing;

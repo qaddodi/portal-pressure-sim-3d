@@ -13,7 +13,7 @@ import { flashbackEnv, flashbackFront } from '../src/scene/devices/flashback.ts'
 import { TRACT_NEEDLE_MM, TRACT_STENT_MM, tractDiameter, tractTimes } from '../src/scene/procedures/tract.ts';
 import { specOf } from '../src/scene/procedures/kit/proc-anim.js';
 import { drawnDiameter, setDrawnDiameter, drawnDiameterVersion } from '../src/engine/tract-override.ts';
-import { EDGE_COUNT, fillVesselData, indexOf } from '../src/engine/vessel-data.ts';
+import { EDGE_COUNT, fillVesselData, VesselFillState, indexOf } from '../src/engine/vessel-data.ts';
 import { NETWORK_BY_ID, presenceOf } from '../src/scene/vessels/network.ts';
 
 const src = (p: string): string => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -64,13 +64,13 @@ test('the TIPS timeline: no tract before the hit, a needle\'s width as it lands,
 
 test('a drawn diameter is the floor under the engine\'s: it draws the tract before the model has it, and the engine takes over at its own width with no step', () => {
   const k = indexOf('TIPS'), mk = (d: number) => { const D = new Float32Array(EDGE_COUNT).fill(5); D[k] = d; return { Pf: new Float32Array(500), Qf: new Float32Array(EDGE_COUNT), D }; };
-  const out = new Float32Array(EDGE_COUNT * 4), v0 = drawnDiameterVersion();
+  const out = new Float32Array(EDGE_COUNT * 4), st = new VesselFillState(), v0 = drawnDiameterVersion();
   setDrawnDiameter('TIPS', 3);
   assert.ok(drawnDiameterVersion() > v0);
-  assert.equal(fillVesselData(mk(0) as never, out)[k * 4 + 2], 3, 'drawn before the model has it');
-  assert.equal(fillVesselData(mk(8) as never, out)[k * 4 + 2], 8, 'the engine\'s wider diameter wins: no shrink at apply');
+  assert.equal(fillVesselData(mk(0) as never, out, st)[k * 4 + 2], 3, 'drawn before the model has it');
+  assert.equal(fillVesselData(mk(8) as never, out, st)[k * 4 + 2], 8, 'the engine\'s wider diameter wins: no shrink at apply');
   setDrawnDiameter('TIPS', 8);
-  assert.equal(fillVesselData(mk(0) as never, out)[k * 4 + 2], 8, 'dilated to the stent\'s width when the model takes over');
+  assert.equal(fillVesselData(mk(0) as never, out, st)[k * 4 + 2], 8, 'dilated to the stent\'s width when the model takes over');
   // the presence rule sees it too: the tract is shown while it is drawn
   const e = NETWORK_BY_ID.get('TIPS')!;
   const f = { D: mk(0).D, Q: new Float32Array(EDGE_COUNT), Qf: new Float32Array(EDGE_COUNT) } as never;

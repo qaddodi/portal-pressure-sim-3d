@@ -3,8 +3,7 @@
 import { useUi } from '../../ui/ui-store.ts';
 import { viewAt, lastSlideShot, lastCath, type Stop } from '../../ui/deck/presenter-machine.ts';
 import type { CathState, Slide, SlideScene } from '../../decks/schema.ts';
-import type { CopiedSlide } from '../../decks/hp/types.ts';
-import { copiedOf } from '../../decks/hp/copied-of.ts';
+import { copiedSlideOf } from '../../decks/hp/copied-slide.ts';
 import { figurePlan } from '../../ui/deck/figure-plan.ts';
 import { stationsOfTerms } from './stations.ts';
 import { useLabels } from './store.ts';
@@ -155,8 +154,7 @@ export function pressLens(lens: string): void {
   useLabels.getState().set({ pressed: lens, key: keyHomes({ own: null, buttons: true, pressed: lens, cardStands: keyCardStands(stops, deck?.id, data) }).dock });
 }
 
-/** The copied slide a played slide came from (a copied talk keeps its words in `copiedOf`). */
-export const copiedSlideOf = (deckId: string | undefined, slide: Slide): CopiedSlide | undefined => (deckId ? copiedOf(deckId)?.slides.find((x) => x.id === slide.id) : undefined);
+export { copiedSlideOf };
 
 /** What the labels show at a position: the stations the slide names, and the catheter state. The case card (a beat before the slide) names
  *  nothing and shows no reading: nothing has been measured yet. The quick check keeps the result on the figure. A copied slide names what its
