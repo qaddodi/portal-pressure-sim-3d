@@ -408,6 +408,37 @@ test('a file with no hash in its name is never served from the build before it (
   assert.equal((await (await ask(off, bin))).tag, 'old build', 'offline, with nothing of this build\'s, the build before still answers');
 });
 
+test('a tab left open through a deploy is answered from the copy of ITS build when it asks for a file with no hash, never from the newest (20 Dec audit M4)', async () => {
+  const pre = 'pps3d@/app/@', file = 'https://x.test/app/baked/charts-k1-albumin.json', sw = buildSw({ build: 'new', files: [], boot: ['index.html'], later: ['baked/charts-k1-albumin.json'] });
+  const ask = async (w: ReturnType<typeof runSw>, q: string) => { let out: unknown; await w.fire('fetch', { request: { method: 'GET', url: file + q, mode: 'cors' }, respondWith: (p: Promise<unknown>) => { out = p; } }); return out as Promise<{ tag?: string; status?: number }>; };
+  const net = { status: 200, type: 'basic', clone() { return this; }, tag: 'network' };
+  // caches are listed in the order they were made: gone, old, new
+  const w = runSw(sw, [`${pre}old`, `${pre}new`], { fetch: () => Promise.resolve(net) });
+  w.store.get(`${pre}old`)!.set(file, { tag: 'old build' }); w.store.get(`${pre}new`)!.set(file, { tag: 'new build' });
+  assert.equal((await ask(w, '?b=old')).tag, 'old build', 'a tab on the build before reads that build\'s own copy, not the new one');
+  assert.equal(w.fetched.length, 0, 'and the host is not asked');
+  assert.equal((await ask(w, '?b=new')).tag, 'new build', 'a tab on this build reads this build\'s copy');
+  assert.equal((await ask(w, '')).tag, 'new build', 'a page that does not say (a tab from before the stamp) is answered as ever');
+  w.store.get(`${pre}old`)!.delete(file);
+  assert.equal((await ask(w, '?b=old')).status, 404, 'a file the older build never held is a plain 404: the page works the data out live, it is never handed the new format');
+  assert.equal(w.fetched.length, 0);
+  const ahead = runSw(sw, [`${pre}new`, `${pre}newer`], { fetch: () => Promise.resolve(net) });
+  ahead.store.get(`${pre}new`)!.set(file, { tag: 'new build' });
+  assert.equal((await ask(ahead, '?b=newer')).tag, 'network', 'a page of a build made after this worker (loaded while this worker was still the active one) is answered by the host, never by this older copy');
+  assert.equal(ahead.inits.at(-1)?.cache, 'no-cache');
+  const pruned = runSw(sw, [`${pre}new`], { fetch: () => Promise.resolve(net) });
+  assert.equal((await ask(pruned, '?b=gone')).tag, 'network', 'a build whose cache is gone is answered by the host');
+});
+
+test('the data files with no hash are asked for with the build that asks, in a page and in a worker, and a local run adds nothing', async () => {
+  const { forBuild } = await import('../src/pwa/for-build.ts');
+  assert.equal(forBuild('baked/charts-k-a.json', 'abc1234'), 'baked/charts-k-a.json?b=abc1234');
+  assert.equal(forBuild('https://x.test/patients/baked.json?v=ff', 'abc1234'), 'https://x.test/patients/baked.json?v=ff&b=abc1234');
+  assert.equal(forBuild('baked/charts-k-a.json', ''), 'baked/charts-k-a.json');
+  const { bakedPatientsUrl } = await import('../src/engine/baked-url.ts');
+  assert.equal(bakedPatientsUrl('https://x.test/assets/worker-a.js', 'f'.repeat(32), 'abc1234'), `https://x.test/patients/baked.json?v=${'f'.repeat(16)}&b=abc1234`);
+});
+
 test('the organs file the page reads only when the baked organs cannot be used is held in neither list (the install and the quiet fill hold the baked organs, which carry every organ)', () => {
   const built: Record<string, string> = {
     'index.html': '<script type="module" src="./assets/index-Zz.js"></script>',

@@ -1,5 +1,5 @@
 // The engine's public face for the rest of the app. Import from here, not from ./hales or ./host.
-export { bootEngine, engine, sendEngine, holdTraces, tracesHolders, START_PRESET } from './boot.ts';
+export { bootEngine, engine, sendEngine, holdTraces, tracesHolders, onForeignPatient, START_PRESET } from './boot.ts';
 export { useEngine, latest, live, holdFrame, shownParams, viewingHeld, patient, onFrame, perShownFrame, useShownKey, tenthOf } from './store.ts';
 export type { HealthyRef } from './store.ts';
 export { indexOf, hasVessel, EDGE_IDS, EDGE_COUNT, fillVesselData } from './vessel-data.ts';

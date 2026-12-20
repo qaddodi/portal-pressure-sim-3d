@@ -8,6 +8,7 @@
 import { planWelds, type WeldCourse, type WeldPlan } from './welds.ts';
 import { decodePlan, weldDigest } from './weld-codec.ts';
 import { fetchBin } from '../../boot/fetch-bin.ts';
+import { forBuild } from '../../pwa/for-build.ts';
 
 export interface WeldRequest { courses: WeldCourse[]; avoid: { x: number; y: number; r: number }[] }
 
@@ -29,7 +30,7 @@ export function weldBytes(): Promise<ArrayBuffer | null> {
   seen = 0;
   const env = (import.meta as { env?: { BASE_URL?: string } }).env;
   // (by progress, and asked for once more: boot/fetch-bin.ts; the share of the file that has come is what the cue says)
-  const read = fetchBin(`${env?.BASE_URL ?? '/'}${BAKED_WELDS}`, { gunzip: true, label: 'welds', onProgress: (k) => { seen = k; tell(); } }).catch(() => null);
+  const read = fetchBin(forBuild(`${env?.BASE_URL ?? '/'}${BAKED_WELDS}`), { gunzip: true, label: 'welds', onProgress: (k) => { seen = k; tell(); } }).catch(() => null);
   bytes = read.then((b) => { if (!b) bytes = null; return b; });
   return bytes;
 }
