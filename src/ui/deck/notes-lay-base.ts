@@ -604,3 +604,71 @@ export const LEADLESS = 0.5;
 /** The lines of the opening paragraph page 1 keeps under the opening figure when none stand beside it (L7: a journal's opening page starts its words). */
 export const LEAD_LINES = 3;
 
+export const pxMm = (px: number): number => (px * 25.4) / 96;
+export const elKids = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElement[];
+// (an svg element's className is not a string: its class attribute is read instead)
+export const hasCls = (e: Element, cls: string): boolean => (typeof e.className === 'string' ? e.className : (e.getAttribute('class') ?? '')).split(' ').includes(cls);
+
+/** A region whose only content is one picture in one column, the other empty: set in the middle of the measure and grown to LONE_GROW of a column while the sheet holds it (decisions.md). */
+export function centreLoneIn(sheet: HTMLElement, colW: number, over: () => boolean): void {
+  const kids = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElement[];
+  const only = (e: HTMLElement, f: HTMLElement): boolean => e === f || (kids(e).length === 1 && only(kids(e)[0]!, f));
+  for (const r of kids(sheet).filter((k) => k.className.split(' ').includes('cols'))) {
+    const cs = kids(r), full = cs.filter((c) => c.children.length);
+    if (cs.length !== 2 || full.length !== 1 || full[0]!.children.length !== 1) continue;
+    const holder = full[0]!.firstElementChild as HTMLElement, figsIn = (e: HTMLElement): HTMLElement[] => (e.tagName.toLowerCase() === 'figure' ? [e] : kids(e).flatMap(figsIn)), pics = figsIn(holder);
+    const f = pics[0];
+    if (pics.length !== 1 || !f || !f.className.split(' ').includes('pic') || f.className.split(' ').includes('wide') || !only(holder, f)) continue;
+    const now = `${pxMm(readMetric(f, 'offsetWidth')).toFixed(1)}mm`;
+    r.classList.add('lone');
+    cs[0]!.append(holder);
+    f.style.setProperty('width', now);
+    for (const k of LONE_GROW) {
+      if (colW * k <= parseFloat(now)) break;
+      f.style.setProperty('width', `${(colW * k).toFixed(1)}mm`);
+      if (!over()) break;
+      f.style.setProperty('width', now);
+    }
+  }
+}
+/**
+ * A figure set narrower than its column while the column was laid (fitHere, footFig, elastic, lone: each sets the width that fitted the room it had then) is grown back once its sheet is laid,
+ * and again once every sheet is finished, to the widest width up to the column's (`colW`, mm) that keeps its column whole, the sheet no taller and its foot where it stands (owner, 16 Dec,
+ * ten-years Letter p8 Fig. 17 at 55% of its column: "wtf empty. bigger figure"). What came after it in the column, or a later pass (notes-end.ts), may have left room it never got back.
+ * Stepped down from the column's width, not halved: a figure's words and the lines after it break at its width, so a wider one can come out shorter. `grew` hears each figure grown.
+ */
+export function growNarrowIn(sheet: HTMLElement, colW: number, grew: (f: HTMLElement, was: string) => void = () => {}): void {
+  const kids = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElement[];
+  const num = (e: HTMLElement, k: 'scrollHeight' | 'clientHeight' | 'offsetTop'): number => readMetric(e, k);
+  const over = (c: HTMLElement): boolean => num(c, 'scrollHeight') > num(c, 'clientHeight') + 0.5;
+  const foot = kids(sheet).find((k) => hasCls(k, 'sheet-foot'));
+  // (walked, not searched: the model's page has no selector search)
+  const walk = (e: HTMLElement): HTMLElement[] => (e.tagName.toLowerCase() === 'figure' ? [e] : kids(e).flatMap(walk));
+  const walkRound = (e: HTMLElement): HTMLElement[] => (e.tagName.toLowerCase() === 'svg' ? (e.getAttribute('data-round') ? [e] : []) : kids(e).flatMap(walkRound));
+  for (const r of kids(sheet).filter((k) => hasCls(k, 'cols'))) {
+    for (const c of kids(r)) {
+      for (const f of kids(c).flatMap(walk).filter((x) => parseFloat(x.style.getPropertyValue('width')) < colW - 0.5)) {
+        const was = f.style.getPropertyValue('width'), w0 = parseFloat(was), sh0 = num(sheet, 'scrollHeight'), ft0 = foot ? num(foot, 'offsetTop') : 0;
+        const fits = (x: number): boolean => {
+          f.style.setProperty('width', `${x.toFixed(1)}mm`);
+          return !over(c) && num(sheet, 'scrollHeight') <= sh0 + 0.5 && (!foot || !Number.isFinite(ft0) || num(foot, 'offsetTop') <= ft0 + 0.5);
+        };
+        let lo = w0;
+        for (let x = colW; x > w0 + 0.5; x -= GROW_MM) if (fits(x)) { lo = x; break; }
+        f.style.setProperty('width', lo > w0 + 0.5 ? `${lo.toFixed(1)}mm` : was);
+        if (lo > w0 + 0.5) grew(f, was);
+      }
+      // (a picture that fills only the middle of its box, a roundel: set wider inside its figure, centred, the caption kept at the figure's width, up to ROUND_CAP of it)
+      for (const svg of kids(c).flatMap(walkRound)) {
+        const was = svg.style.getPropertyValue('width'), s0 = parseFloat(was) / 100, sh0 = num(sheet, 'scrollHeight'), ft0 = foot ? num(foot, 'offsetTop') : 0;
+        let hit = s0;
+        for (let x = ROUND_CAP; x > s0 + 0.01; x -= ROUND_STEP) {
+          svg.style.setProperty('width', `${(x * 100).toFixed(1)}%`);
+          if (!over(c) && num(sheet, 'scrollHeight') <= sh0 + 0.5 && (!foot || !Number.isFinite(ft0) || num(foot, 'offsetTop') <= ft0 + 0.5)) { hit = x; break; }
+        }
+        svg.style.setProperty('width', hit > s0 + 0.01 ? `${(hit * 100).toFixed(1)}%` : was);
+        if (hit > s0 + 0.01) grew(svg, was);
+      }
+    }
+  }
+}
