@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { RESTORE_WAIT_MS, watchContext, type Timers } from '../src/scene/context-loss.ts';
 import { loseContextFor, LOSE_MS } from '../src/debug/gl-lose.ts';
-import { glLost, setGlLoss } from '../src/scene/gl-loss.ts';
+import { glLost, setGlLoss } from '../src/clock/gl-loss.ts';
 
 /** A fake canvas and a fake clock for the timers. */
 function rig(early = false) {

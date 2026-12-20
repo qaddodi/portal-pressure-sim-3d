@@ -8,6 +8,7 @@ import { InteractControls } from './InteractControls.tsx';
 import { StudyAsk, StudySource } from './StudyAsk.tsx';
 import { studyOfSlide } from './study-of.ts';
 import { Line } from './Line.tsx';
+import { heading, LEVEL } from '../a11y/headings.tsx';
 
 /** A case's words as they print: a text with a reading's brace is typeset by the line's own setter (the reading's number, its unit glued); one without is the text as it stands. */
 const words = (t: string, read: (k: string, at?: string) => number | null | undefined): ReactNode => (/\{[^}]+\}/.test(t) ? <Line text={t} read={read} still /> : t);
@@ -51,7 +52,7 @@ export function CaseCard({ slide, deck, read }: { slide: Slide; deck: Deck; read
     return (
       <div className="pz-study-frame">
        <div className="pz-study-card" data-draw={study.draw ? '' : undefined}>
-        <span ref={mark} className="pz-site pz-case-tag" data-study=""><StudySource study={study} /></span>
+        <span ref={mark} className="pz-site pz-case-tag" data-study="" {...heading(LEVEL.slide)}><StudySource study={study} /></span>
         <StudyAsk study={study} />
         {q}
         {slide.caseQ ? <p className="pz-case-p pz-case-q">{words(glueShort(slide.caseQ), read)}</p> : null}
@@ -62,7 +63,7 @@ export function CaseCard({ slide, deck, read }: { slide: Slide; deck: Deck; read
   }
   return (
     <>
-      <span ref={mark} className="pz-site pz-case-tag">{c.kicker}</span>
+      <span ref={mark} className="pz-site pz-case-tag" {...heading(LEVEL.slide)}>{c.kicker}</span>
       {q}
       {slide.caseQ ? <p className="pz-case-p pz-case-q">{words(glueShort(slide.caseQ), read)}</p> : null}
       {slide.interact && deck ? <InteractControls slide={slide} deck={deck} /> : null}

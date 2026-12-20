@@ -4,7 +4,7 @@
 import type { Object3D } from 'three';
 import { type Program, budget } from './gl-programs.ts';
 import { allPrograms } from './gl-registry.ts';
-import type { GlHandle } from '../scene/gl/gl-ref.ts';
+import type { GlHandle } from '../shared/gl-ref.ts';
 
 import { clock } from '../clock/frame.ts';
 export interface Row { name: string; ok: boolean; how: 'three' | 'text'; log: string; ms: number; warn: string[] }

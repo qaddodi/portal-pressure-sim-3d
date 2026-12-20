@@ -49,7 +49,7 @@ To change who may write a fact, change the owner's file (add the action), not th
 | `useCircuitTurn` | `src/scene/circuit/pref.ts` | Whether the Circuit stands upright or wide (follows the screen, the turn button changes it). |
 | `useProbes` | `src/scene/devices/probes/state.ts` | What the Tests devices on the figure are asked to show: the Doppler probe, the FibroScan probe, the endoscope. |
 | `useFileLoss` | `src/scene/file-loss.ts` | Which of the figure's data files did not load, for the note over the figure. |
-| `useGlLoss` | `src/scene/gl-loss.ts` | Whether the graphics context is gone. |
+| `useGlLoss` | `src/clock/gl-loss.ts` | Whether the graphics context is gone. |
 | `useIntent` | `src/scene/intent.ts` | What the figure should show, as plain data in layers (one writer per layer). |
 | `useFigure` | `src/scene/labels/store.ts` | The slide's figure marks the labels draw: cards, calipers, spans, reads, lit parts. Written through its `set` patch (an open door). |
 | `useLabels` | `src/scene/labels/store.ts` | What the label layer needs from the talk and the viewer: pressed lens, key, quiet, organ names, procedure cards. Written through its `set` patch (an open door: see the follow-ups below). |
