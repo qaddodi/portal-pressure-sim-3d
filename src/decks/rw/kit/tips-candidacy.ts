@@ -366,7 +366,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "title": "The stent reduces the ascites but bypasses the sinusoids",
    "line": "Two months on, the ascites is {asc} and the PSG {ppg}; {shunt} of the blood bypasses the liver, yet liver blood flow holds at {liver} of normal as the artery makes up the difference.",
    "ask": [
-    "What does the liver lose when a TIPS clears ascites?",
+    "What does the liver lose when a TIPS reduces ascites?",
     "Portal perfusion: much of the portal blood bypasses the liver, and the artery makes up the liver's blood flow."
    ],
    "site": "sin",
@@ -415,12 +415,12 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
     "renin"
    ],
    "delta": "ascites",
-   "notes": "The stent gives portal blood a low-resistance path to the right heart. The portal pressure falls, the fluid stops forming and the ascites drains; in " +
-    "this illustration the ascites falls within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear " +
-    "it, and diuretics are used with caution meanwhile. A stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing " +
-    "control of the ascites. The share of the blood that bypasses the liver is called the shunt fraction; it counts both the portal blood and the arterial " +
-    "blood that leaves through the stent. The renal measurements show why the fluid stops forming: with the stent the kidney stops retaining sodium, so the " +
-    "urine sodium rises and the renin falls over the weeks. Quiroga and colleagues found the same in 17 patients with refractory ascites a month after a " +
+   "notes": "The stent gives portal blood a low-resistance path to the right heart. In this simulation the portal pressure falls and the ascites decreases " +
+    "over several weeks without disappearing. After TIPS for refractory ascites, many patients need fewer taps, but some still need paracentesis " +
+    "months later (Quiroga, PMID 7705810, and Piecha, PMID 32039356). In refractory ascites, patients with 8 mm covered stents needed repeat paracentesis more often " +
+    "than those with 10 mm stents. Encephalopathy rates were similar (Miraglia, PMID 28121521). The shunt fraction counts both the portal and arterial " +
+    "blood that leaves through the stent. In the model, urine sodium rises and renin falls over the weeks after stent placement. " +
+    "Quiroga and colleagues found the same in 17 patients with refractory ascites a month after a " +
     "TIPS: more sodium in the urine and less plasma renin, with the arterial pressure unchanged (Hepatology 1995). Sources: AASLD 2021; Baveno VIII 6.5; " +
     "PMID 7705810."
   },
@@ -713,7 +713,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
      "risk index with the stent is {he} (0 to 1, not a chance of HE).",
    "notes": "For an elective TIPS, Baveno VIII asks for a review of the encephalopathy history and medicines and for rifaximin to be considered, and rifaximin is a " +
     "strong recommendation; it adds that a past episode is not an absolute contraindication and that the decision is individualized. The rifaximin trial " +
-    "enrolled patients scheduled for TIPS for ascites or to prevent rebleeding. A smaller stent also lowers the risk. If encephalopathy returns after the " +
+    "enrolled patients scheduled for TIPS for ascites or to prevent rebleeding. For ascites, use the smallest effective diameter. If encephalopathy returns after the " +
     "stent despite treatment, reducing or occluding the stent may be considered. Sources: Baveno VIII 6.5, 6.14, 6.15, 6.16, 6.17; AASLD 2021.",
    "ask": [
     "Is a past episode of overt encephalopathy an absolute contraindication to an elective TIPS?",

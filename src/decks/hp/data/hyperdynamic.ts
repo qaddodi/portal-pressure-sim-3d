@@ -51,13 +51,13 @@ const DECK_DATA: CopiedDeck = {
    ],
    "tick": "Healthy",
    "eq": [
-    "<mi>MAP</mi><mo>=</mo><mi>CO</mi><mo>×</mo><mi>SVR</mi>",
-    "Mean arterial pressure: cardiac output times systemic vascular resistance"
+    "<mi>MAP</mi><mo>≈</mo><mi>CO</mi><mo>×</mo><mi>SVR</mi>",
+    "Mean arterial pressure is approximately cardiac output times systemic vascular resistance"
    ],
    "kicker": "Health",
    "title": "A healthy circulation at rest",
    "line": "At rest the cardiac output is {co} at a heart rate of {hr}. The blood pressure is {map}, with the MAP in parentheses, and the blood volume is {bv}.",
-   "notes": "Strictly, CO × SVR gives the pressure drop from the aorta to the right atrium. Each later state changes these values. The graph plots each later state against this one: the cardiac output, the systemic vascular resistance, the mean arterial pressure and the blood volume as a percentage of healthy, and under them the portal pressure and the splanchnic arterial inflow.",
+   "notes": "CO × SVR gives the pressure drop from the aorta to the right atrium. The graph estimates SVR from MAP and cardiac output, omitting right atrial pressure. Each later state changes these values. The graph plots each later state against this one: the cardiac output, the systemic vascular resistance, the mean arterial pressure and the blood volume as a percentage of healthy, and under them the portal pressure and the splanchnic arterial inflow.",
    "ask": [
     "If the cardiac output rises and the mean arterial pressure falls, what has happened to the systemic resistance?",
     "It has fallen, by more than the output rose."
@@ -122,17 +122,17 @@ const DECK_DATA: CopiedDeck = {
     "map"
    ],
    "eq": [
-    "<mi>MAP</mi><mo>=</mo><mi>CO</mi><mo>×</mo><mi>SVR</mi>",
-    "Mean arterial pressure: cardiac output times systemic vascular resistance"
+    "<mi>MAP</mi><mo>≈</mo><mi>CO</mi><mo>×</mo><mi>SVR</mi>",
+    "Mean arterial pressure is approximately cardiac output times systemic vascular resistance"
    ],
    "kicker": "Cirrhosis",
    "site": "sin",
    "title": "Is the heart failing?",
    "line": "The cardiac output rises to {co}, yet the blood pressure is {map}. A higher flow with no rise in pressure means the systemic vascular resistance has fallen.",
-   "notes": "How can the cardiac output be high when the arterial pressure is low? Because the systemic vascular resistance has fallen enough that even the higher output cannot raise the pressure. Rearranged, SVR = MAP ÷ CO: {map:mean@rest} ÷ {co@rest} in health, and {map:mean} ÷ {co} in this patient, clearly lower. The same pattern marks vasodilation in sepsis or pregnancy, and it is the opposite of heart failure, with its low output and vasoconstriction. Both values can still be within their normal ranges (4 to 8 L/min, and a MAP {fact:map.ge-65-mmhg}): what counts is the change from baseline, not a cut-off. The heart is also affected. Cirrhotic cardiomyopathy, a latent mix of reduced contractility, diastolic dysfunction and a prolonged QT interval, shows under strain, as at TIPS insertion or transplantation (Møller and Henriksen, J Hepatol 2010). The model's heart has no such dysfunction: its high output comes from the vasodilation alone.",
+   "notes": "How can the cardiac output be high when the arterial pressure is low? Because the systemic vascular resistance has fallen enough that even the higher output cannot raise the pressure. SVR = (MAP minus right atrial pressure) ÷ CO. The graph omits right atrial pressure, so it estimates SVR as MAP ÷ CO. Compare {map:mean@rest} ÷ {co@rest} at rest with {map:mean} ÷ {co} in this patient. The fall from baseline fits systemic vasodilation. The heart is also affected. Cirrhotic cardiomyopathy, a latent mix of reduced contractility, diastolic dysfunction and a prolonged QT interval, shows under strain, as at TIPS insertion or transplantation (Møller and Henriksen, J Hepatol 2010). The model's heart has no such dysfunction: its high output comes from the vasodilation alone.",
    "ask": [
     "A patient with cirrhosis has a MAP of 75 mmHg and a cardiac output of 7 L/min. Is the heart failing?",
-    "No. A cardiac output above normal with a low MAP means a low systemic vascular resistance (SVR): the hyperdynamic circulation."
+    "These readings alone cannot rule heart failure in or out. They suggest low systemic vascular resistance, which fits the hyperdynamic circulation of cirrhosis."
    ]
   },
   {

@@ -19,6 +19,8 @@ export function ReadingTool({ procedure, fp, of }: { procedure: unknown; fp: Rec
   const { script } = useMemo(() => readingPlan(procedure, of), [procedure, of]);
   const [n, setN] = useState(0);
   const fpRef = useRef(fp); fpRef.current = fp;
+  // A held EUS monitor needs a fresh trace when the patient changes, even with the needle paused.
+  const eusPin = script?.id === 'eus' ? fp : null;
   // (on paper, the lecture notes: the procedure played through, every reading taken, as the slide leaves it; each kind's clock past its end holds the script at its end: reading-scripts clockOf)
   const env = useContext(ChartEnv), paper = !!env?.print, at = env?.print?.step;
   const run = useMemo(() => {
@@ -40,7 +42,7 @@ export function ReadingTool({ procedure, fp, of }: { procedure: unknown; fp: Rec
       },
     };
     return { tk, src, set: (p: boolean) => { playing = p; } };
-  }, [script, paper, at]);
+  }, [script, paper, at, eusPin]);
   // the procedure's clock: each frame the figure plays one of this script's kinds, its time is the card's; a first kind starting again sets the later ones back
   useEffect(() => {
     if (!script) return;
@@ -69,5 +71,6 @@ export function ReadingTool({ procedure, fp, of }: { procedure: unknown; fp: Rec
     return () => { off(); hold?.release(); };
   }, [script, run]);
   if (!script) return null;
-  return <div className="pz-mon pz-reading dock-pane-host" data-instrument="reading"><Monitor src={run.src} h={170} deps={[n, script.id]} className="chart-box hvpg-box" /></div>;
+  const deps = [n, script.id, eusPin];
+  return <div className="pz-mon pz-reading dock-pane-host" data-instrument="reading"><Monitor src={run.src} h={170} deps={deps} className="chart-box hvpg-box" /></div>;
 }

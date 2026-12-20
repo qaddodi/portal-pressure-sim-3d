@@ -1,6 +1,6 @@
 // What the Kidney screens work out from the view for their slots (the Sodium bar's labels, the Blood picture's heights, the Fluid split's names), once per view.
 // The geometry is the card's own (round 18 C2, round 19 pick B); it left the pane's render so a number can change with no render.
-import { WORDS, type KidneyView, type NaPart, type Reading } from './model.ts';
+import { BLOOD_NORMAL, WORDS, type KidneyView, type NaPart, type Reading } from './model.ts';
 import { measure } from '../../charts/measure.ts';
 import { placeRow } from './place-row.ts';
 import { kidneySvg, kidneyVesselsSvg } from './kidney-figure.ts';
@@ -56,18 +56,29 @@ export const BP = (() => {
 export const BLOOD_FIG = kidneySvg(BP.X, BP.Y, BP.sc, 'kd-kidb', true) + kidneyVesselsSvg(BP.X, BP.Y, BP.sc, BP.A, BP.V, true);
 /** A pressure's height in the picture, mmHg to px (kept between 0 and 100 mmHg). */
 export const atMmHg = (p: number): number => BP.y0 - Math.max(0, Math.min(100, p)) * BP.k;
-/** The perfusion's words fit over its number between the vessels from this many px of clear gap; under it the name stands beside the number. */
-export const HERO_STACK = 54;
+export const MAP_FLOOR = atMmHg(BLOOD_NORMAL.mapMin);
+export const MAP_LEADER = 106;
+export const MAP_LABEL_Y = 11;
+export const READING_X = 24;
 /** The width of a picture reading's number and unit at the phone's sizes (the answer 32, units 13), for the name set beside it. */
 export const heroW = (r: Reading): number => measure(r.n, 32, 600) + (r.dir ? measure('↑', 32, 600) + 1 : 0) + (r.unit ? 6 + measure(r.unit, 13, 500) : 0);
 
-export interface BloodDerived { iapN: number; yA: number; yV: number; mid: number; clear: number }
-/** The Blood picture's heights: the artery's and the vein's pressures on the mmHg scale (a typical patient's while there is no reading), the middle between them, and the clear gap. */
-export const bloodOf = once((v: KidneyView): BloodDerived => {
+/** Reserve the guide through every pulse. Both perfusion layouts share an anchor so their crossfade also stays below the line. */
+export function bloodPositions(artery: number, vein: number) {
+  const yA = atMmHg(artery), yV = atMmHg(vein);
+  // The stacked words extend 22 px above and 29 below their anchor. Leave 4 px at the guide and clear both vessels' casings.
+  const top = Math.max(MAP_FLOOR + 26, yA + 29);
+  const stacked = top <= yV - 37;
+  const ideal = (yA + yV) / 2;
+  const mid = stacked ? Math.max(top, Math.min(ideal, yV - 37)) : Math.max(MAP_FLOOR + 26, Math.min(yV - 27, Math.max(yA + 26, ideal)));
+  const artAt = Math.min(yA, MAP_FLOOR);
+  const veinAt = Math.min(BP.h - 52, Math.max(yV, mid + 22));
+  return { yA, yV, mid, stacked, artAt, veinAt };
+}
+
+export const bloodOf = once((v: KidneyView) => {
   const b = v.blood;
-  const iapN = b && Number.isFinite(Number(b.iap.n)) ? Number(b.iap.n) : 5;
-  const yA = atMmHg(b ? Number(b.art.n) : 90), yV = atMmHg(b ? Number(b.vein.n) : 8);
-  return { iapN, yA, yV, mid: (yA + yV) / 2, clear: yV - yA - 9 };
+  return { iapN: b?.iapN ?? 5, ...bloodPositions(b ? Number(b.art.n) : 90, b ? Number(b.vein.n) : 8) };
 });
 
 export interface SplitPart { name: string; n: string; i: number; x: number; nx: number; end: number }

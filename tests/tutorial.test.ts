@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { facts, content } from '../scripts/tutorial/data.mjs';
+import { facts, content, tutorialReadings } from '../scripts/tutorial/data.mjs';
 import { sourceHash } from '../scripts/tutorial/build.mjs';
 import { AUTHOR, CREDIT } from '../src/ui/shell/words.ts';
 import { tutorialHref, TUTORIAL_FILES } from '../src/ui/shell/tutorial-link.ts';
@@ -27,10 +27,32 @@ function strings(v: unknown, at = '', out: [string, string][] = []): [string, st
 test('every number placeholder resolves to a reading of the model', () => {
   for (const [at, s] of strings(C)) {
     for (const m of s.matchAll(/\{([a-z0-9-]+)\.([a-zA-Z]+)\}/g)) {
-      const v = m[1] === 'decks' ? D.decks[m[2]] : D.numbers[m[1]]?.[m[2]];
+      const row = m[1] === 'limits' || m[1] === 'decks' ? D[m[1]] : D.numbers[m[1]];
+      if (at.includes('.see.rows') && m[2] === 'hvpg' && row?.hvpgSev === null && s === m[0]) continue;
+      const v = row?.[m[2]];
       assert.ok(Number.isFinite(v), `${at}: {${m[1]}.${m[2]}} has no value in tutorial/data.json`);
     }
   }
+});
+
+test('tutorial tables keep unavailable gradients out and rate the displayed gradient with the app', () => {
+  const base = { hvpg: 8, whvp: 13, fhvp: 5, ppg: 10.4 };
+  for (const n of [tutorialReadings({ ...base, hvpgValid: false }, {}), D.numbers['budd-chiari']]) {
+    assert.equal(n.hvpgWord, 'Not measurable');
+    assert.equal(n.hvpgSev, null);
+    for (const key of ['hvpg', 'whvp', 'fhvp']) assert.ok(!(key in n));
+  }
+  for (const n of [tutorialReadings(base, { tips: { on: true } }), tutorialReadings(base, { dips: { on: true } }), D.numbers['cirr-decomp-tips']]) {
+    assert.equal(n.stented, true);
+    assert.ok(!('hvpg' in n));
+    assert.equal(n.ppgSev, n.ppg < D.limits.psgTarget ? 'ok' : 'danger');
+  }
+  assert.partialDeepStrictEqual(tutorialReadings({ ...base, hvpg: 0 }, {}), { hvpg: 0 });
+  assert.equal(tutorialReadings(base, {}).hvpgSev, 'caution');
+  assert.equal(tutorialReadings(base, {}).ppgSev, 'danger');
+  assert.equal(tutorialReadings({ ...base, ppg: 5.3 }, {}).ppgSev, 'caution');
+  assert.equal(D.limits.patients, D.presets.length);
+  for (const [, s] of strings(C)) assert.ok(!s.startsWith('!{'), 'colors follow the patient, never a hand-marked table cell');
 });
 
 test('every control the steps name in bold is the label of a control the app shows, read from the table that places it', async () => {
@@ -85,6 +107,7 @@ test('the numbers in tutorial/data.json are what the model gives now', async () 
   const now = await facts(C);
   assert.deepEqual(now.numbers, D.numbers, 'the model moved: npm run tutorial');
   assert.equal(now.engine, D.engine);
+  assert.deepEqual(now.limits, D.limits);
   assert.ok(ALL.length > 0);
 });
 

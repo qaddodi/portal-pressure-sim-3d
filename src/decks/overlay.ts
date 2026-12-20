@@ -76,7 +76,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
     commit: { kind: 'choose', options: [
       { text: 'Start carvedilol now', why: 'Baveno VIII 3.16 advises against a beta-blocker to prevent decompensation when CSPH is absent.' },
       { text: 'No beta-blocker yet; treat the cause and screen for HCC', right: true,
-        why: 'There is no CSPH to treat. He starts weight loss, glycemic control and ultrasound {fact:surveillance.every-6-months} (Baveno VIII 3.16).' },
+        why: 'Without CSPH, skip carvedilol for decompensation prevention (Baveno VIII 3.16). Screen for HCC by ultrasound {fact:surveillance.every-6-months}.' },
     ] },
   },
   // the two albumin papers' questions (11 Dec 2026, moved here from the copied deck: a copy carries no 3D field)

@@ -25,7 +25,8 @@ import { balanceHold } from '../kit/balance-hold.js';
 import { caseBalance } from '../../case/rate.ts';
 import { metricsOf, paramsNow } from '../frame.ts';
 import { reduced } from '../../a11y/motion.ts';
-import { abView, dialFrame, IAP_MAX, riseTxt, RATE_ARROW, WORDS, albuminTip, albuminLine, tapWords, tapPeak, tapRemoved, tapDrainL, TAP_RESERVE, type AbView, type AbTab } from './model.ts';
+import { iapReading } from '../kit/abdomen-slice.js';
+import { abView, dialFrame, iapLabel, IAP_MAX, riseTxt, RATE_ARROW, WORDS, albuminTip, albuminLine, tapWords, tapPeak, tapRemoved, tapDrainL, TAP_RESERVE, type AbView, type AbTab } from './model.ts';
 import './abdomen.css';
 import { useView } from '../views.ts';
 import { shallow } from '../../live/live.ts';
@@ -107,13 +108,13 @@ interface PaneIn { square?: number; noteAside?: boolean; tight?: boolean; side?:
 function Dial({ tab }: { tab: AbTab }) {
   const getV = useLiveGet<AbLive>();
   const iap = useLiveSel<AbLive, number>((v) => (v ? v.iap : NaN));
-  const label = useLiveSel<AbLive, string>((v) => (v ? `${WORDS.iapKey} ${v.iapNum}, ${v.iapWord}` : ''));
+  const label = useLiveSel<AbLive, string>((v) => (v ? iapLabel(v.iapNum, v.iapWord) : ''));
   const dialPainter = useRef<ChartPainter | null>(null);
   const dialCtx = useRef<ChartCtx | null>(null);
   const knob = useRef<{ shown: number; goal: number }>({ shown: NaN, goal: 0 });
   const pal = useLookId();
   const dial = (c: ChartCtx, now: number, shown: number) => dialFrame(now, shown, c.w, Math.round(c.w * 128 / 76), c.pal);
-  const goal = Number.isFinite(iap) ? Math.min(Math.max(0, Math.round(iap) || 0), IAP_MAX) : 0;
+  const goal = Number.isFinite(iap) ? Math.min(Math.max(0, iapReading(iap).position), IAP_MAX) : 0;
   useEffect(() => {
     const k = knob.current;
     k.goal = goal;

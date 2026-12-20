@@ -82,8 +82,7 @@ const BLEED_72H_DATA: CopiedDeck = {
             },
             {
               text: "His first hemoglobin",
-              why: "It lags. It falls over {fact:interval.range-24-to-72-hours} as the plasma refills, so a near-normal first value does not mean a "
-                + "small bleed.",
+              why: "The first hemoglobin can be near normal even after a large bleed. It may fall as plasma volume recovers.",
             },
             { text: "The lactate alone", why: "A raised lactate supports shock, but the vital signs come first and change first." },
           ],
@@ -243,7 +242,7 @@ const BLEED_72H_DATA: CopiedDeck = {
             },
             {
               text: "Once the hemoglobin settles",
-              why: "The hemoglobin settles over {fact:interval.range-24-to-72-hours}. The endoscopy does not wait for it (5.18).",
+              why: "Hemoglobin may fall as plasma volume recovers. Endoscopy should not wait for it to stabilize (5.18).",
             },
           ],
         },

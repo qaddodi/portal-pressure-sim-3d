@@ -88,9 +88,9 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     summary: 'Pregnancy adds inflow against a fixed resistance. Screen in the second trimester, treat high-risk varices, and plan the delivery.',
   },
   hyperdynamic: {
-    rest: 'A healthy circulation at rest. The MAP is cardiac output times systemic vascular resistance; every later slide moves these numbers.',
+    rest: 'At rest, cardiac output times systemic vascular resistance gives the pressure drop from the aorta to the right atrium.',
     dilate: 'Nitric oxide dilates the splanchnic and systemic arteries. The heart rate and output rise, yet the blood pressure does not rise.',
-    resist: 'More flow at a lower pressure means the systemic vascular resistance has fallen by even more. That is vasodilation, the opposite of heart failure.',
+    resist: 'More flow at a lower pressure suggests systemic vasodilation. These readings alone cannot exclude heart failure.',
     volume: 'The arteries are sensed as underfilled, so renin, the sympathetic system and vasopressin switch on. The kidneys retain sodium and water, and ascites begins.',
     forward: 'Move the slider. Splanchnic dilation adds portal inflow and keeps the pressure high; constriction, as an NSBB does, lowers it.',
     full: 'She has a larger blood volume than in health, and the portal system holds part of it. Volume changes the portal inflow.',
@@ -145,7 +145,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     bleed: 'Child–Pugh C 11, banded this morning, octreotide running. One unit is in; the transfusion trial asked when to give the next.',
     'transfusion-arms': 'Two more units raise his portal pressure. In the trial the HVPG rose only in the liberal arm, and survival was lower.',
     'who-tips': 'Child–Pugh C qualifies him for a preemptive TIPS. His HVPG would not: that criterion needs {fact:tips.preemptive.hvpg} at the bleed.',
-    earlytips: 'The 2010 trial: a covered TIPS within {fact:trial.early-tips.window} in high-risk patients improved one-year survival. '
+    earlytips: 'In the 2010 trial, a covered TIPS within {fact:trial.early-tips.window} after randomization improved one-year survival in high-risk patients. '
       + 'Watch the gradient fall to a PSG under the target and the portal blood turn into the stent.',
     lvtips: 'The second trial took any Child–Pugh B or C, a wider group than today\'s criteria. Transplant-free survival was again better with a preemptive TIPS.',
     monescillo: 'Here the HVPG alone chose who was randomized: ≥20 mmHg {fact:tips.within-24-hours}. A preemptive TIPS lowered treatment failure.',
@@ -216,7 +216,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
   circuit: {
     ohm: 'Pressure drop equals flow times resistance. Across the liver, it rises when either rises, and in cirrhosis both do.',
     where: 'Most of the arterial pressure is spent across the splanchnic arterioles. A healthy liver adds only a few mmHg.',
-    meal: 'A meal raises portal flow by about half. In a healthy liver the gradient barely moves, because the resistance is so low.',
+    meal: 'A meal raises portal flow. In a healthy liver the gradient barely moves, because the resistance is so low.',
     resist: 'Fibrosis raises intrahepatic resistance several-fold. About a quarter of it is vascular tone, which drugs can reverse.',
     both: 'Ask the room whether the same meal raises the gradient more in cirrhosis. It does: the extra flow now crosses a higher resistance.',
     parallel: 'Collaterals run in parallel with the liver and carry much of the flow. They do not normalize the gradient.',
@@ -236,7 +236,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
   doppler: {
     probe: 'Above the baseline is flow toward the transducer, which for the portal vein means toward the liver. Normal is {fact:velocity.ge-16-cms}.',
     hepatic: 'Hepatic vein flow runs toward the heart, below the baseline: S and D waves, a small v, and a brief reversal with atrial contraction.',
-    meal: 'Portal flow rises {fact:flow.range-40-to-80-pct} within 30 minutes of a meal. Scan fasting, or you overestimate the velocity and miss slow flow.',
+    meal: 'Portal flow rises after a meal. The rise can be smaller in cirrhosis. Scan fasting because a meal can mask slow flow.',
     slow: 'Sinusoidal resistance slows the portal flow. A main portal vein velocity {fact:velocity.lt-16-cms} with a widened vein, angle-corrected, supports portal hypertension.',
     normal: 'Read every waveform in the same order: direction, then velocity, then shape. Normal is hepatopetal, continuous, with mild respiratory variation.',
     a1: 'Below the baseline: hepatofugal flow, out through a splenorenal shunt. It means a large spontaneous shunt and a worse prognosis.',

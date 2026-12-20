@@ -581,16 +581,8 @@ const ASCITES_DATA: CopiedDeck = {
     }
    ],
    "data": "tiles",
-   "tiles": [
-    "asc",
-    "pv",
-    "salb",
-    "una",
-    "renin"
-   ],
-   "key": [
-    "salb"
-   ],
+   "tiles": ["asc", "pv", "salb", "una", "renin"],
+   "key": ["salb"],
    "delta": "tense",
    "kicker": "Large-volume paracentesis",
    "title": "What goes with a large-volume paracentesis?",
@@ -601,7 +593,10 @@ const ASCITES_DATA: CopiedDeck = {
      + "response to the fall in arterial filling and urine sodium falls; with albumin both change less. The model's kidney balances sodium but has no serum "
      + "sodium, filtration rate or creatinine, so no AKI or hyponatremia shows, and in patients the heart rate and blood pressure barely change. "
      + "The 20% albumin is given during or after the procedure; it prevents post-paracentesis circulatory dysfunction better than saline or synthetic "
-     + "colloids. For {fact:volume.lt-5-l}, albumin is optional. LVP is safe in a single session of a few hours. The slight fall in portal pressure comes from "
+     + "colloids. For {fact:volume.lt-5-l} removed, the BSG/BASL guideline gives a weak recommendation to consider albumin in patients with "
+     + "acute-on-chronic liver failure (ACLF) or a high risk of acute kidney injury after paracentesis (section 6.2, PMID 33067334). "
+     + "In a randomized trial in patients with ACLF, albumin reduced post-paracentesis circulatory dysfunction (PMID 31849085). "
+     + "LVP is safe in a single session of a few hours. The slight fall in portal pressure comes from "
      + "the lower IAP, and the variceal pressure falls with it. After removal of {fact:volume.gt-5-l}, splanchnic vasodilation worsens and the effective "
      + "arterial blood volume falls over the following days: post-paracentesis circulatory dysfunction, with a rise in plasma renin, hyponatremia, AKI and "
      + "faster reaccumulation of ascites. Sources: Ginès, Gastroenterology 1996, PMID 8831595.",

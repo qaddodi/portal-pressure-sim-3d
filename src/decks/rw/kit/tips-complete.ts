@@ -429,11 +429,11 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "site": "sin",
    "title": "The diameter of the stent",
    "line": "At 12 mm the PSG is {ppg} and liver blood flow is {liver} of normal, with diminishing returns per millimeter. Baveno VIII advises stepwise dilation only if ascites persists.",
-   "notes": "Post-TIPS hepatic encephalopathy is more common with larger stents, older age and prior encephalopathy, and liver failure and heart failure are the " +
-    "feared complications when hepatic or cardiac reserve is poor. Baveno VIII aims for the smallest diameter that gives an adequate response and advises " +
-    "stepwise dilation only if ascites persists. AASLD 2021 prefers a small-diameter covered stent, under 10 mm, because stents of {fact:tips.stent.range} " +
-    "gave less encephalopathy without losing control of the ascites. Persistent hepatic encephalopathy can be treated by TIPS reduction. In this patient " +
-    "the stent carries far more blood than the sinusoids. Sources: Baveno VIII 6.5, 6.6; AASLD 2021.",
+   "notes": "Older age and prior encephalopathy increase the risk of hepatic encephalopathy after TIPS. Poor hepatic or cardiac reserve raises the risk of organ failure. " +
+    "For variceal rebleeding, Wang found less spontaneous overt encephalopathy with 8 mm than with 10 mm covered stents and similar rebleeding rates. " +
+    "For refractory ascites, Riggio found more repeat paracentesis with 8 mm and no significant difference in encephalopathy. " +
+    "Baveno VIII advises the smallest diameter that works and stepwise dilation if ascites persists. Persistent encephalopathy may warrant TIPS reduction. " +
+    "Sources: Baveno VIII 6.5, 6.6. Wang (PMID 28506905) and Riggio (PMID 20537753).",
    "ask": [
     "Why are TIPS stents often left at {fact:tips.stent.range}?",
     "To lower the gradient enough while preserving hepatic portal perfusion and limiting the risk of hepatic encephalopathy and heart failure."
@@ -1009,7 +1009,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
     "that talk.",
    "ask": [
     "What is the trade-off of every portosystemic shunt?",
-    "A lower gradient in exchange for less hepatic portal perfusion and more hepatic encephalopathy."
+    "A lower gradient in exchange for less hepatic portal perfusion and a higher risk of hepatic encephalopathy."
    ]
   }
  ],

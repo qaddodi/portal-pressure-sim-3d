@@ -5,6 +5,7 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkRelease, manifestVerdict, policyOf, readManifest } from './release-gate.mjs';
+import { deployLint } from './deploy-lint.mjs';
 import { contentTree } from './gate-manifest.mjs';
 import { bundleEnv } from './dist-addresses.mjs';
 import { githubStatusOf, recordProblem, sameCode } from './gate-record.mjs';
@@ -36,14 +37,15 @@ const onMain = branch === 'main';
 const failed = [];
 const bakeNow = (script) => new Promise((done) => { const c = spawn(process.execPath, [fileURLToPath(new URL(`./${script}`, import.meta.url)), ...(script === 'bake-charts.mjs' ? chartArgs : script === 'bake-starts.mjs' ? startsArgs : [])], { cwd: root, stdio: 'inherit' }); c.once('error', () => done(1)); c.once('close', (code) => done(code ?? 1)); });
 // (the typecheck and the lint, about 8 s together, run beside the bakes: they read the source, the bakes write files)
-const capture = (args) => new Promise((done) => { let out = '', err = ''; const c = spawn(process.execPath, args, { cwd: root }); c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { err += d; }); c.once('error', () => done({ status: 1, stdout: out, stderr: err })); c.once('close', (code) => done({ status: code ?? 1, stdout: out, stderr: err })); });
+const lintPlan = deployLint(root);
+const capture = (args, env = process.env) => new Promise((done) => { let out = '', err = ''; const c = spawn(process.execPath, args, { cwd: root, env }); c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { err += d; }); c.once('error', () => done({ status: 1, stdout: out, stderr: err })); c.once('close', (code) => done({ status: code ?? 1, stdout: out, stderr: err })); });
 // (a branch build bakes the charts for at most BAKE_BUDGET_S and leaves the rest to the next build: scripts/bake-budget.mjs; main bakes them all)
 // (on the integration branch's deploy the Bake workflow makes the chart numbers and the question patients, and the deploy takes them from the cache: PPS_BAKES_ELSEWHERE, scripts/bake-budget.mjs)
 const elsewhere = bakesElsewhere({ onMain, env: process.env });
 const chartArgs = chartArgsFor({ onMain, elsewhere }), startsArgs = startsArgsFor({ elsewhere });
 // (no Lobule collagen-times bake since 10 Dec: the strands replaced that atlas and nothing on the page read the file, yet a failed bake could stop a main build; audit 5.1)
 const [weldCode, skinCode, organCode, chartCode, patientsCode, startsCode, tsc, lint] = await Promise.all([...['bake-welds.mjs', 'bake-skins.mjs', 'bake-organs.mjs', 'bake-charts.mjs', 'bake-patients.mjs', 'bake-starts.mjs'].map(bakeNow),
-  capture([fileURLToPath(new URL('./typecheck.mjs', import.meta.url))]), capture([fileURLToPath(new URL('./lint.mjs', import.meta.url))])]);
+  capture([fileURLToPath(new URL('./typecheck.mjs', import.meta.url))]), capture([fileURLToPath(new URL('./lint.mjs', import.meta.url))], lintPlan.env)]);
 // (the Lobule's weld plan: a phone plans nothing, it fetches the file)
 if (weldCode !== 0) { console.warn('warning: the Lobule weld plan was not baked; the page will plan it in a worker'); failed.push('weld bake'); }
 // (the Anatomy's junction skins: planning and meshing the 14 of them is seconds of CPU, a stall before the first picture)
@@ -111,7 +113,7 @@ if (cp2.status !== 0) process.exit(cp2.status ?? 1);
 // (the decks whose chart numbers a branch build's budget left for the next build: scripts/bake-budget.mjs; preview-live.mjs starts that build)
 const leftFile = `${root}public/baked/LEFT`, chartsLeft = existsSync(leftFile) ? readFileSync(leftFile, 'utf8').split('\n').filter(Boolean).length : 0;
 // (what was checked, by name: "checks ok" said nothing of the tests and little of the rest)
-const checksLine = [typeErrors ? `typecheck ${typeErrors} error${typeErrors === 1 ? '' : 's'}` : 'typecheck ok', lint.status !== 0 ? 'lint failed' : 'lint ok', failed.length ? `${failed.join(', ')} failed` : 'bakes ok'].join(', ');
+const checksLine = [typeErrors ? `typecheck ${typeErrors} error${typeErrors === 1 ? '' : 's'}` : 'typecheck ok', lintPlan.label(lint.status), failed.length ? `${failed.join(', ')} failed` : 'bakes ok'].join(', ');
 writeFileSync(`${root}dist/build-info.txt`, `version ${release}\nbranch ${branch}\ncommit ${commit}\nbuilt ${new Date().toISOString()}\nchecks ${checksLine}\ntests ${testsVerdict.label}\ncharts_left ${chartsLeft}\n`);
 const pw = spawnSync(process.execPath, [fileURLToPath(new URL('./pwa.mjs', import.meta.url)), `${root}dist`, `${commit}`], { cwd: root, stdio: 'inherit' });
 if (pw.status !== 0) process.exit(pw.status ?? 1);

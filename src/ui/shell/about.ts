@@ -146,7 +146,7 @@ const ABOUT_DATA: Page = {
      {
       "t": "li",
       "k": [
-       "Model calibration: no variceal rupture at an HVPG {fact:hvpg.lt-12-mmhg} (a simplification: real varices can bleed <12)"
+       "With spontaneous bleeding enabled, a varix can rupture in the model if wall stress exceeds the tear point, even at an HVPG {fact:hvpg.lt-12-mmhg}."
       ]
      },
      {

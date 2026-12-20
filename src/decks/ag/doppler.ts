@@ -172,9 +172,9 @@ const DOPPLER_DATA: CopiedDeck = {
    "delta": true,
    "kicker": "Doppler",
    "title": "Portal Doppler after a meal",
-   "line": "Within 30 minutes of a meal, the splanchnic arterioles dilate and portal flow rises by {fact:flow.range-40-to-80-pct}. Scan fasting, or velocity is overestimated and slow flow missed.",
-   "notes": "This rise in portal flow after a meal is called postprandial hyperemia. Portal velocity rises by up to 100%, and the rise is still present at 1 hour; "
-     + "the response is blunted in cirrhosis. A normal liver accommodates the extra flow with little rise in pressure. A meal can mask the slow flow of early "
+   "line": "After a meal, the splanchnic arterioles dilate and portal flow rises. Scan fasting because a rise in velocity can mask slow flow.",
+   "notes": "This rise in portal flow after a meal is called postprandial hyperemia. In cirrhosis, more blood may flow through collaterals, "
+     + "so the rise in portal flow can be smaller (Iwao, PMID 8939220). A normal liver accommodates the extra flow with little rise in pressure. A meal can mask the slow flow of early "
      + "cirrhosis. Liver stiffness also rises after a meal, which is why VCTE (FibroScan) is also done fasting.",
    "ask": [
     "Why is portal Doppler done fasting?",

@@ -93,10 +93,9 @@ const TEN_YEARS_DATA: CopiedDeck = {
     "indeterminate zone, so HVPG measurement decides. HVPG = WHVP − FHVP (wedged minus free hepatic venous pressure). An HVPG {fact:gradient.gt-5-mmhg} is " +
     "portal hypertension; {fact:hvpg.ge-10-mmhg} is clinically significant (CSPH), where varices and decompensation can develop, and the risk rises with " +
     "the gradient. HVPG measurement is the reference standard but invasive, so most centers reserve it for trials, uncertain cases and evaluation before " +
-    "liver resection. The weight-loss target is {fact:share.ge-7-to-10-pct}, with control of lipids and alcohol abstinence as well. HCC surveillance, " +
-    "with or without AFP, begins at the diagnosis of cirrhosis and continues indefinitely. In this patient the injury is never removed, so every later step " +
-    "over the next ten years can be shown in the same man. Fibrosis advances steadily in the model; nothing else changes until carvedilol. Sources: Baveno " +
-    "VIII 3.16.",
+    "liver resection. He works with his care team on weight loss, diabetes and lipid control, and avoids alcohol. His cirrhosis warrants HCC surveillance. " +
+    "The surveillance interval follows AASLD HCC guidance (PMID 37199193). Baveno VIII 3.16 addresses the beta-blocker decision. " +
+    "In this case the liver injury continues and fibrosis advances steadily in the model.",
    "ask": [
     "Does a man with compensated cirrhosis and an HVPG {fact:hvpg.lt-10-mmhg} need carvedilol?",
     "No. Baveno VIII advises against a beta-blocker to prevent decompensation without CSPH."

@@ -110,9 +110,11 @@ export function linkStates(deck: Deck): () => void {
       if (typeof fp?.[n.key] === 'number') r[`${n.key}@${n.at}`] = fp[n.key] as number;
       // (a reading at another slide whose HVPG the engine says cannot be measured says so beside its number, ui/cuts.ts: the words print "Not measurable")
       if (HV_READINGS.includes(n.key) && hvpgNotMeasurable(fp)) r[`${HV_VALID_KEY}@${n.at}`] = 0;
-      if (n.key === 'eus' && eusNotMeasurable(fp)) r[`${EUS_VALID_KEY}@${n.at}`] = 0;
+      if (n.key === 'eus' && fp) r[`${EUS_VALID_KEY}@${n.at}`] = eusNotMeasurable(fp) ? 0 : 1;
       // (and one at a slide with a stent in carries the stent's flows, so its words print "Use the PSG", never an HVPG: hv-flag.ts, F-17)
-      if (HV_READINGS.includes(n.key) && hvpgBesideStent(fp)) for (const k of ['tipsFlow', 'dipsFlow']) if (typeof fp?.[k] === 'number') r[`${k}@${n.at}`] = fp[k] as number;
+      if (HV_READINGS.includes(n.key) && hvpgBesideStent(fp)) {
+        for (const k of ['stentFlow', 'tipsFlow', 'dipsFlow']) if (typeof fp?.[k] === 'number') r[`${k}@${n.at}`] = fp[k] as number;
+      }
       if (n.key === 'map') for (const k of ['sbp', 'dbp']) if (typeof fp?.[k] === 'number') r[`${k}@${n.at}`] = fp[k] as number;
     }
     useUi.getState().setReadings(r);

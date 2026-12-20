@@ -18,6 +18,13 @@ test('the Blood readings: sourced normals, perfusion and flow without one, arter
   assert.equal(kidneyView({ ...base, perf: null as never }, 2700, true, 8)!.blood, null, 'no Blood numbers before the clock has run a day');
 });
 
+test('the IAP arrow uses the measured pressure and the ring stays near it even when the number needs a less-than sign', () => {
+  for (const [iap, n, dir] of [[11.6, '11.6', 0], [11.99, '<12', 0], [12, '12', 1], [19.8, '19.8', 1], [19.99, '<20', 1], [20, '20', 1]] as const) {
+    const b = kidneyView(base, 2700, true, iap)!.blood!;
+    assert.deepEqual([b.iap.n, b.iap.dir, b.iapN], [n, dir, iap]);
+  }
+});
+
 test('renal blood flow prints one decimal on the card and on the tile alike (F-9: the model has no second decimal to give)', async () => {
   const { tileView } = await import('../src/ui/cards/tile-model.ts');
   for (const [v, want] of [[1.5198, '1.5'], [0.77, '0.8'], [0.2103, '0.2'], [1.0118, '1.0']] as const) {

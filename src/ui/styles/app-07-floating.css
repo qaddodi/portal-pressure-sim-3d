@@ -244,7 +244,7 @@
 .um-col.more, .um-cols.more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
 /* Scroll edges (scroll-edges.js): a list that scrolls fades 12 px at an end only while there is more beyond it, the depth easing on
    --d-small; the mask is on the scrolling element itself, never on its glass. Placed after the .more fades above, which it takes over from. */
-.um-col.se, .um-cols.se, .tc-body.se, .instrument-workspace .dock-pane.se {
+.um-col.se, .um-cols.se, .tc-body[data-scroll-edges], .instrument-workspace .dock-pane[data-scroll-edges] {
   --se-d: 12px;
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 calc(var(--sedge-t) * var(--se-d)), #000 calc(100% - var(--sedge-b) * var(--se-d)), transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 calc(var(--sedge-t) * var(--se-d)), #000 calc(100% - var(--sedge-b) * var(--se-d)), transparent); }

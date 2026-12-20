@@ -18,7 +18,7 @@ import { k01, clockWave, WEDGE_DAMP, PORTAL_DAMP, newWave, syncWave } from '../.
 import { HVPG_TEXT, monitorTitle } from './monitor.js';
 import { specOf, markAt, READS } from '../../../../scene/procedures/kit/proc-anim.js';
 import { hvpgSev, ppgSev, psgSev } from '../../../../engine/hales/portal/pressure-cuts.js';
-import { PSG } from '../../../../engine/hv-flag.ts';
+import { eusNotMeasurable, NOT_MEASURABLE, PSG } from '../../../../engine/hv-flag.ts';
 import { NODES } from '../../../../engine/hales/portal/topology.js';
 import { store } from '../ir-shims.js';
 
@@ -54,7 +54,7 @@ function scripts() {
   const at = (lv, damp) => (t, v) => { const p = lv(t, v); return fin(p) ? p + clockWave(t, damp(t)) : NaN; };
   // (Until a reading is taken, the number is the live vein's, as the figure's callout beside the tip prints it (the model's frame, else the slide's
   // numbers), so it never jumps when the reading lands; the gradient until taken is the difference of the two as printed.)
-  const live = (fp) => store.get().frame?.metrics || fp, nodes = (fp) => store.get().frame?.P || null;
+  const live = (fp) => store.get().frame?.metrics || fp;
 
   // HVPG: the free sweep, the balloon up and the pressure riding it to the wedge, the wedge read once the column has held, then the HVPG.
   const hc = clockOf([['hvpgcath', H.travel1 + 300, H.deflate0]]), hs = (x) => hc.S('hvpgcath', x);
@@ -90,6 +90,7 @@ function scripts() {
   const eA = es(markAt('eus', 1)), eB = es(markAt('eus', 2)), eG = es(markAt('eus', 3));
   const eus = {
     id: 'eus', kinds: ['eus'], clock: ec, start: 0, win: [0, ec.total], enterWord: 'Needle advancing',
+    unavailable: `EUS-PPG ${NOT_MEASURABLE.toLowerCase()}.`,
     heads: ['NEEDLE PRESSURE · LEFT PORTAL VEIN, THEN LEFT HEPATIC VEIN · mmHg', 'NEEDLE PRESSURE · mmHg', 'NEEDLE · mmHg'],
     notes: { idle: ['The tracing starts once the needle is in the portal vein.', 'Starts in the portal vein.'], wait: ['Waiting for the portal vein.'], probe: [''] },
     lv: eLv, keys: ['PV', 'HV', 'EUS-PPG'], sev: hvpgSev,
@@ -106,7 +107,17 @@ function scripts() {
     ticks: [[eHv0, 'needle in HV']],
     marks: [eA, eB, eG],
     damp: eDamp, at: at(eLv, eDamp), ymax: ymaxOf,
-    vals: (fp, o) => { const P = nodes(fp), R = READS.eus; o.a = r1(or(R.pv, P ? P[NI.LPV] : fp?.lpv)); o.b = r1(or(R.hv, P ? P[NI.LHV] : fp?.lhv)); o.g = r1(or(R.ppg, o.a - o.b)); return o; },
+    vals: (fp, o, needle = false) => {
+      // A closed site still has a pressure. Neither that pressure nor a previous needle's capture is a reading.
+      o.unavailable = eusNotMeasurable(fp) ? 1 : 0;
+      if (o.unavailable) { o.a = o.b = o.g = NaN; return o; }
+      // Only the live endoscopy needle owns READS.eus. A slide (including print) owns its fingerprint.
+      const P = needle ? store.get().frame?.P : fp?.at?.P, R = needle ? READS.eus : null;
+      o.a = r1(or(R?.pv, or(P?.[NI.LPV], fp?.lpv)));
+      o.b = r1(or(R?.hv, or(P?.[NI.LHV], fp?.lhv)));
+      o.g = r1(or(needle ? R?.ppg : fp?.eus, o.a - o.b));
+      return o;
+    },
   };
 
   // PPG by IR: the catheter from the neck reads the IVC; then, another way in, the portal vein through the skin and the liver; then the gradient.
@@ -195,6 +206,7 @@ export function takenOf(S, tk, out = [false, false, false]) {
 const KEY3 = ['a', 'b', 'g'];
 /** The card's spoken summary of the readings taken. */
 export function readingWords(S, v, taken) {
+  if (v.unavailable && S.unavailable) return S.unavailable;
   const say = (i) => (taken[i] && fin(v[KEY3[i]]) ? `${S.keys[i]} ${fmt(v[KEY3[i]], 1)} mmHg` : `${S.keys[i]} not read yet`);
   return `${say(0)}, ${say(1)}, ${say(2)}.`;
 }

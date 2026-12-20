@@ -493,17 +493,14 @@
   "note": "Statement is for variceal bleeding; the app also reads it for the stent gradient in general."
  },
  "tips.stent.range": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
+  "name": "Source check (Codex AI, PubMed abstracts)",
+  "date": "2026-12-20",
   "hash": "35e40ce726e7",
-  "status": "partial",
-  "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 6.5 (principle only)",
-  "quote": "the stent may be re-dilated to the smallest diameter that achieves an adequate response",
-  "evidence": "6.5 LoE 3; SoR weak; 97%",
-  "files": [
-   "baveno8"
-  ],
-  "note": "The principle is supported. The \"8 to 10 mm\" figure itself I could not tie to a trial abstract (the table already marks it citation-unverified)."
+  "status": "llm-source-check",
+  "source": "Wang 2017 (PMID 28506905), Riggio 2010 (PMID 20537753), Miraglia 2017 (PMID 28121521)",
+  "quote": "Cirrhotic patients were randomly assigned to receive TIPS with an 8mm or 10mm covered stent to prevent variceal rebleeding.",
+  "evidence": "Two randomized trials and a retrospective cohort",
+  "note": "Wang reported less spontaneous overt HE with 8 mm and similar rebleeding rates. For refractory ascites, Riggio and Miraglia found greater paracentesis needs with 8 mm. The prior Baveno VIII 6.5 check supported the principle of the smallest effective diameter only."
  },
  "pv.normal": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1090,16 +1087,6 @@
   ],
   "note": "McNaughton gives 16-40. Both quote the peak velocity."
  },
- "flow.range-40-to-80-pct": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "53b530b53a4a",
-  "status": "partial",
-  "source": "Fisher et al., Radiology 1998;207:711 (PMID 9609894)",
-  "quote": "portal venous flow rose from 144.2 to 201.7 mL/min and from 209.2 to 331.9 mL/min 30 minutes after a liquid meal (+40% and +59%) in 14 healthy volunteers",
-  "evidence": "prospective, 14 healthy volunteers",
-  "note": "The lower end and the middle of the range are in the abstract. The upper end (about +79% at 30 minutes) I saw only in a search summary of another healthy-volunteer study. In cirrhosis the rise is blunted (Radiology 1996, PMID 8939220), which the slides do not say."
- },
  "followup.every-6-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
@@ -1605,24 +1592,14 @@
   ]
  },
  "interval.range-24-to-72-hours": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "6175d783c3e8",
-  "status": "unsourced",
-  "source": "No primary study found",
-  "quote": "—",
-  "evidence": "—",
-  "note": "No primary study found. Two educational pages give 24 to 72 hours; a Medscape workup page says redistribution begins after 8 to 12 hours, and a historical review gives a human plasma refill of 20 to 40 hours. Not contradicted, but it is a physiology teaching range."
- },
- "interval.range-4-to-6-months": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "a9e22e73eee0",
-  "status": "partial",
-  "source": "Asia-Pacific guideline on ascites (Hepatol Int 2023, doi 10.1007/s12072-023-10536-7), seen as a search summary; Gines 2002 (PMID 12454841)",
-  "quote": "\"ascites will resolve slowly over 4-6 months in approximately 80% of patients\" (APASL; a general ascites statement, not TIPS-specific)",
-  "evidence": "guideline text, not read in full",
-  "note": "The slide attaches it to TIPS. The Gines RCT abstract gives no time to resolution. Not contradicted; the TIPS-specific figure is unsourced."
+  "name": "Source check (Codex AI, pinned engine)",
+  "date": "2026-12-20",
+  "hash": "a2f596e309af",
+  "status": "model",
+  "source": "Pinned engine, portal/engine.js and portal/hb-refill.js",
+  "quote": "the hemoglobin falls over the next 24 to 72 hours",
+  "evidence": "Model illustration",
+  "note": "The refill time constant is 10 hours. No primary source establishing a fixed clinical 24 to 72 hour interval was identified."
  },
  "interval.range-6-to-12-weeks": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1962,19 +1939,6 @@
   "files": [
    "baveno8"
   ]
- },
- "map.ge-65-mmhg": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "51dfa8764c24",
-  "status": "partial",
-  "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 4.6",
-  "quote": "mean arterial pressure <65 mmHg is the \"persistently low\" line",
-  "evidence": "4.6 LoE 2; 95%",
-  "files": [
-   "baveno8"
-  ],
-  "note": "65 as the lower end of normal MAP is general physiology."
  },
  "map.gt-65-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
@@ -2409,19 +2373,6 @@
   "quote": "—",
   "evidence": "—",
   "note": "A grading band in the app, not a clinical claim."
- },
- "share.ge-7-to-10-pct": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "3394f7081d56",
-  "status": "partial",
-  "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 2.13; AASLD MASLD guidance (unread)",
-  "quote": "≥10% weight reduction is associated with a ≥30% relative reduction in LSM",
-  "evidence": "2.13 LoE 3; 83%",
-  "files": [
-   "baveno8"
-  ],
-  "note": "The \"7 to 10%\" target is AASLD wording; Baveno says ≥10%."
  },
  "share.ge-90-pct": {
   "name": "Source check (Claude, against the readable source text)",
@@ -3128,5 +3079,15 @@
    "mcnaughton2011"
   ],
   "note": "Resolved 19 Dec 2026 by his 16 Dec pick: normal is 16 cm/s or more, abnormal is under 16 (one pair). Both papers give the peak velocity; the app prints a mean."
+ },
+ "nrh.ph-autopsy": {
+  "name": "Source check (Codex AI, PubMed abstracts)",
+  "date": "2026-12-20",
+  "hash": "27afc8456b37",
+  "status": "llm-source-check",
+  "source": "Wanless, Hepatology 1990 (PMID 2189821)",
+  "quote": "only 4.7% of these had evidence of portal hypertension",
+  "evidence": "Autopsy series of 2,500 consecutive cases including 64 with nodular regenerative hyperplasia",
+  "note": "The percentage refers to the subgroup with nodular regenerative hyperplasia."
  }
 }

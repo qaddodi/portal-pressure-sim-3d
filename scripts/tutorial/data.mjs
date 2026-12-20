@@ -4,6 +4,9 @@
 // the committed data.json no longer matches, so a model change is a rebuild (npm run tutorial), never a stale PDF.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createCore } from '../../src/engine/hales/host/worker-core.js';
+import { HV_READINGS, hvpgNotMeasurable, NOT_MEASURABLE, PSG, psgSev, psgWord, stentedBy } from '../../src/engine/hv-flag.ts';
+import { HVPG_CUTS, PPG_CUTS, hvpgSev, hvpgWord, ppgSev, ppgWord } from '../../src/engine/hales/portal/pressure-cuts.js';
+import { tenth } from '../../src/engine/hales/core/gap.js';
 import { UI } from '../../src/ui/strings.generated.ts';
 import { ABBREVIATIONS } from '../../src/decks/names.ts';
 import { AUTHOR, CREDIT } from '../../src/ui/shell/words.ts';
@@ -15,6 +18,22 @@ const ROOT = new URL('../../', import.meta.url);
 export const KEYS = ['pv', 'whvp', 'fhvp', 'hvpg', 'ppg', 'ra', 'ivc', 'map', 'lsm', 'pvVel'];
 
 export const content = () => JSON.parse(readFileSync(new URL('tutorial/content.json', ROOT), 'utf8'));
+
+/** Keep unavailable readings out of every table and illustration. A patent vein beside a stent still calls for the PSG. */
+export function tutorialReadings(m, params) {
+  const stented = stentedBy(params);
+  const hidden = hvpgNotMeasurable(m) || stented;
+  const values = KEYS.filter((k) => Number.isFinite(m[k]) && !(hidden && HV_READINGS.includes(k)));
+  const numbers = Object.fromEntries(values.map((k) => [k, tenth(m[k])]));
+  return {
+    ...numbers,
+    hvpgWord: hidden ? (stented ? PSG.instead : NOT_MEASURABLE) : hvpgWord(numbers.hvpg),
+    hvpgSev: hidden ? null : hvpgSev(numbers.hvpg),
+    stented,
+    ppgWord: stented ? psgWord(numbers.ppg) : ppgWord(numbers.ppg),
+    ppgSev: stented ? psgSev(numbers.ppg) : ppgSev(numbers.ppg),
+  };
+}
 
 /** One patient at equilibrium: the preset, then any drugs or vessel changes, settled. */
 async function run(sc) {
@@ -33,9 +52,10 @@ async function run(sc) {
     await core.handle({ type: 'settle' });
   }
   await core.handle({ type: 'metrics', reqId: 2 });
-  core.dispose();
   const m = out.filter((x) => x.type === 'metrics').pop().result;
-  return Object.fromEntries(KEYS.filter((k) => Number.isFinite(+m[k])).map((k) => [k, Math.round(+m[k] * 10) / 10]));
+  const readings = tutorialReadings(m, core.engine().params);
+  core.dispose();
+  return readings;
 }
 
 /** Every scenario the content needs: all menu patients (the Patients chapter prints them all) and the content's own extras. */
@@ -60,6 +80,7 @@ export async function facts(c = content()) {
     author: AUTHOR,
     credit: CREDIT,
     numbers,
+    limits: { hvpgRed: HVPG_CUTS.red, ppgAmber: PPG_CUTS.amber, ppgRed: PPG_CUTS.red, psgTarget: PSG.target, patients: UI.presets.length },
     presets: UI.presets.map((p) => ({ id: p.id, group: p.group, label: p.label })),
     decks: { count: UI.decks.length, core: UI.decks.filter((d) => d.level === 'core').length },
     talks: UI.topics.map((t) => ({ label: t.label, talks: t.decks.map((d) => d.short) })),

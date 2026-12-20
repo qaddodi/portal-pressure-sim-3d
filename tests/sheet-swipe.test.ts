@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { scrollEdges } from '../src/ui/surface/scroll-edges.ts';
 import { closes } from '../src/ui/shell/sheet-swipe.ts';
 // @ts-ignore plain JS copied
 import { SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../src/ui/tests/kit/ease.js';
@@ -96,4 +97,14 @@ test('every phone menu is pulled down to close: Search, and every menu of the on
   for (const f of ['src/ui/bigtime/TimelineSheet.tsx', 'src/ui/surface/Menu.tsx']) assert.match(readFileSync(f, 'utf8'), /useSheetSwipe\(/, f);
   assert.match(readFileSync('src/ui/surface/sheet-pull.ts', 'utf8'), /export function attachSheetPull/, 'every panel sheet, Tests included, has the one three-stop pull, which closes past Peek');
   assert.match(readFileSync('src/ui/tests/TestsLayer.tsx', 'utf8'), /attachSheetPull\(card, pos, \{/);
+});
+
+test('Treat and Tests fade only the edges that have more content, including fractional scroll and elastic overscroll', () => {
+  for (const [visible, total] of [[102, 208], [476, 573], [520, 864]] as const) {
+    const max = total - visible;
+    for (const top of [-12, 0, 0.5]) assert.deepEqual(scrollEdges(top, visible, total), [false, true]);
+    assert.deepEqual(scrollEdges(max / 2, visible, total), [true, true]);
+    for (const top of [max - 0.5, max, max + 12]) assert.deepEqual(scrollEdges(top, visible, total), [true, false]);
+    for (const height of [total - 1, total, total + 1, 0]) assert.deepEqual(scrollEdges(max, height, total), [false, false]);
+  }
 });

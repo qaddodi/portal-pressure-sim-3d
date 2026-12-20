@@ -199,7 +199,7 @@ test('a fact\'s check is derived from its sign-off record and says what the read
   assert.ok(!Object.values(signoff).some((s) => s.status === 'verified'), 'the word "verified" read as a person\'s review: the record says llm-source-check');
   for (const [key, s] of Object.entries(signoff)) {
     assert.ok(s.status && new Set(STATUSES).has(s.status), `${key}: a status the check derivation knows (${STATUSES.join(', ')})`);
-    if (s.status === 'llm-source-check') assert.ok(s.name.includes('Claude') && s.source && s.quote, `${key}: an AI source check names its reader, its source and the words it read`);
+    if (s.status === 'llm-source-check') assert.ok(/\b(?:Claude|Codex AI)\b/.test(s.name) && s.source && s.quote, `${key}: an AI source check names its reader, its source and the words it read`);
   }
   for (const k of FACT_KEYS) {
     assert.ok(!('check' in FACTS[k]), `${k}: a fact holds no typed check; it is read from signoff.json`);

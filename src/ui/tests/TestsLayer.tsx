@@ -24,6 +24,7 @@ import { CompareLine } from './CompareLine.tsx';
 import { ReadoutsPane } from './ReadoutsPane.tsx';
 import { startFeed } from './feed.ts';
 import { notYet } from '../shell/words.ts';
+import { useScrollEdges } from '../surface/scroll-edges.ts';
 import { useSurfaceMode } from '../surface/mode.ts';
 import { need, needAll, LOADERS } from './dock/lazy.ts';
 import { usePaneSwap } from './dock/swap.ts';
@@ -92,6 +93,7 @@ const BUILT: Partial<Record<PaneId, (p: PaneProps) => ReactNode>> = {
  *  (dock.js paneOut: D_FLIP, EASE_IN, forwards), then goes. */
 function Pane({ id, cls, leaver, done, children }: { id: PaneId; cls: string; leaver?: number; done(k: number): void; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
+  useScrollEdges(ref, leaver == null);
   useLayoutEffect(() => {
     const el = ref.current;
     if (leaver == null || !el) return;

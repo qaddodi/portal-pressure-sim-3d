@@ -192,7 +192,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "title": "Minutes after the rupture",
    "line": "Minutes later the heart rate is {hr} and the blood pressure has fallen to {map}. The hemoglobin has not moved; it falls to about {hbTo} over hours.",
    "notes": "Whole blood is lost, red cells and plasma together, so the first hemoglobin concentration may be close to normal even in shock and can underestimate "
-     + "the blood lost. It falls over the next {fact:interval.range-24-to-72-hours} as interstitial fluid and infusions restore the plasma volume (hemodilution). Judge severity by "
+     + "the blood lost. The model illustrates hemodilution over {fact:interval.range-24-to-72-hours} as plasma volume recovers. In patients, the timing varies. Judge severity by "
      + "the vital signs, urine output and lactate. Intubate before endoscopy for altered consciousness, as with hepatic encephalopathy, or ongoing "
      + "hematemesis. The kidney is affected early: renal perfusion and blood flow fall with the pressure, long before the hemoglobin does. Sources: Baveno VIII 5.5.",
    "ask": [

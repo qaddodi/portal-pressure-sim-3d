@@ -2,6 +2,7 @@
 // A reading instrument on a slide shows these, not the beat-to-beat live value, so every screen reads the same number at any moment of the slide. ToolCard writes it when the card comes up and
 // whenever the slide's state changes; the panes read it only while `slide` (a data card) is on. Pure state: nothing here draws.
 import { create } from 'zustand';
+import type { ScopeRecord } from '../../../shared/scope-record.ts';
 import { NODES } from '../../../engine/hales/portal/topology.js';
 const VAR = (NODES as { id: string }[]).findIndex((n) => n.id === 'VAR');
 
@@ -30,11 +31,12 @@ export function setSlideLive(key: string | null): void {
 export const slideLive = (key?: string): boolean => { const l = useSlidePin.getState().live; return key === undefined ? l !== null : l === key; };
 
 /** The slide's varix: its size at rest and the pressure in it (createEndoscopy pin: fp.varix and the varix node's pressure of the slide's own state), or null off a slide. */
-export function pinnedVarix(): { d: number; ptm: number } | null {
-  const fp = slideFp() as { varix?: unknown; at?: { P?: ArrayLike<number> } } | null | undefined;
+export interface VarixPin { d: number; ptm: number; scope?: ScopeRecord; fp?: Fp }
+export function pinnedVarix(): VarixPin | null {
+  const fp = slideFp() as (Record<string, unknown> & { scope?: ScopeRecord; at?: { P?: ArrayLike<number> } }) | null | undefined;
   if (!fp || !Number.isFinite(num(fp.varix))) return null;
   const P = fp.at?.P;
-  return { d: num(fp.varix), ptm: P ? num(P[VAR]) : NaN };
+  return { d: num(fp.varix), ptm: P ? num(P[VAR]) : NaN, scope: fp.scope, fp };
 }
 /** The slide's stiffness for an organ (fibroscan.js pin): lsm for the liver, ssm for the spleen; null when the slide has none. */
 export function pinnedStiff(organ: 'liver' | 'spleen'): number | null {

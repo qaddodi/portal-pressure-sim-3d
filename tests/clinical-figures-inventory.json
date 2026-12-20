@@ -128,7 +128,6 @@
   ],
   "src/decks/ag/circuit.ts": [
    "teaching | is about | 90 mmHg",
-   "teaching | rises about | 50%",
    "teaching | meets about | 2 mmHg"
   ],
   "src/decks/ag/circulation.ts": [
@@ -156,8 +155,6 @@
   "src/decks/ag/doppler.ts": [
    "teaching | gradient. Within | 2 years",
    "teaching | falls from | 25 to 12 cm/s",
-   "teaching | up to | 100%",
-   "teaching | present at | 1 hour",
    "teaching | found in | 26%",
    "teaching | with cirrhosis | 10.8%",
    "case | has had | 5 days",
@@ -171,7 +168,7 @@
    "teaching | HVPG of | 3 mmHg"
   ],
   "src/decks/ag/encephalopathy.ts": [
-   "teaching | started about | 2 weeks",
+   "teaching | rifaximin about | 2 weeks",
    "case | C cured | 2 years",
    "teaching | more than | 90%",
    "teaching | follow-up of | 14 months",
@@ -192,7 +189,7 @@
    "trial | rifaximin started | 14 days",
    "teaching | … from | 53%",
    "teaching | 53% to | 34%",
-   "case | started about | 2 weeks"
+   "case | rifaximin about | 2 weeks"
   ],
   "src/decks/ag/endoscopy.ts": [
    "case | tear stress | 70%",
@@ -274,9 +271,9 @@
    "teaching | rifaximin started | 14 days",
    "trial | ratio and | 95%",
    "trial | survival at | 1 year",
-   "trial | 1 year | 86%",
+   "trial | bleed was | 86%",
    "trial | 86% against | 61%",
-   "trial | earlier trial | 93%",
+   "trial | survival was | 93%",
    "trial | 93% against | 52%"
   ],
   "src/decks/hp/data/lobule.ts": [
@@ -769,7 +766,6 @@
    "teaching | the first | 72 hours",
    "teaching | the first | 6 weeks",
    "case | needs a | 5 L",
-   "teaching | … about | 80%",
    "case | ascites. Bilirubin | 4.1 mg/dL",
    "case | 1.8 creatinine | 1.4 mg/dL",
    "case | 13 creatinine | 1.2 mg/dL",

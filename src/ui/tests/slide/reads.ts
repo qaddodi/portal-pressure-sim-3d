@@ -9,7 +9,7 @@
 // monitor, the callouts, the words and the chart can never disagree on a slide. Off a slide (the Tests cards) it is the live model's shown pressures.
 import { slideFp } from './pin.ts';
 import { stopReads, withStopReads } from '../../case/stop-read.ts';
-import { EUS_VALID_KEY, eusValidityReading } from '../../../engine/hv-flag.ts';
+import { EUS_VALID_KEY, eusValidityReading, eusReason, eusValue } from '../../../engine/hv-flag.ts';
 
 interface Frame { P: ArrayLike<number>; Q: ArrayLike<number>; Pf?: ArrayLike<number>; Qf?: ArrayLike<number>; metrics?: unknown }
 /** The reading keys the pinned state overrides in the frame's metrics: the ones the procedures print (copied proc-anim.js capture, reading-scripts.js). */
@@ -31,6 +31,14 @@ export function readFrame<F extends Frame>(f: F | null | undefined): F | null {
     for (const k of KEYS) if (typeof fp[k] === 'number' && Number.isFinite(fp[k])) m[k] = fp[k];
     // (the pinned state's own verdict on the EUS-PPG: its left hepatic vein, not the live model's)
     m[EUS_VALID_KEY] = eusValidityReading(fp)[EUS_VALID_KEY];
+    m.eusReason = eusReason(fp);
+    m.eus = eusValue(fp);
+    m.gradients = { ...(m.gradients as object), eus: m.eus, eusReason: m.eusReason, eusValid: !!m[EUS_VALID_KEY] };
+    // Discard the live catheter's wedge and reason when the pinned study replaces it.
+    if (fp.hvpgValid !== undefined || fp.wedgeValid !== undefined) {
+      for (const k of ['hvpgValid', 'hvpgReason', 'hvpgCaveat', 'hvpgVein', 'wedgeValid', 'wedgeReason', 'venogram']) m[k] = fp[k];
+      delete m.measured;
+    }
     view = { ...f, P: fp.at.P, Q: fp.at.Q ?? f.Qf ?? f.Q, metrics: m };
   } else view = { ...f, P: f.Pf ?? f.P, Q: f.Qf ?? f.Q, ...(f.metrics ? { metrics: withStopReads(f.metrics as object) } : {}) };
   kept = { f, fp: fp ?? null, rd, view };

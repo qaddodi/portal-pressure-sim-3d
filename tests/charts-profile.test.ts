@@ -15,6 +15,13 @@ import { ctxOf, eachLook, judge, eusCase } from './charts-helpers.ts';
 import { eusValid, eusValue, eusNotMeasurable, eusWhy, eusReason, readingGone, readingNotMeasurable, hvpgNotMeasurable } from '../src/engine/hv-flag.ts';
 import { eusOperands, eusSentence } from '../src/ui/charts/profile/wedge.ts';
 import { eusNote } from '../src/ui/tests/profile/eus-line.ts';
+import { refusalOf } from '../src/ui/tests/endo/eus-guard.ts';
+import { hiddenOf } from '../src/ui/tests/hidden.ts';
+import { spansNow } from '../src/ui/tests/profile/spans.ts';
+import { tableModel, type ResolvedRow } from '../src/ui/talk/table-model.ts';
+import { Engine } from '../src/engine/hales/portal/engine.js';
+import { defaultParams } from '../src/engine/hales/portal/scenario.js';
+import { computeMetrics } from '../src/engine/hales/portal/metrics.js';
 import { tenthGap } from '../src/engine/hales/core/gap.js';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 
@@ -526,6 +533,41 @@ test('the EUS-PPG has its own verdict (audit H3): left only, right only, every v
   // the chart's sentence for a screen reader follows: operands when drawn, nothing for the EUS-PPG when not
   assert.match(profileWords(profileInputs(normal.fp)!.goal, spansFor(['eus'], normal.fp)), /EUS-PPG 3\.2: left portal vein 8\.8 minus left hepatic vein 5\.6/);
   assert.doesNotMatch(profileWords(profileInputs(left.fp)!.goal, spansFor(['eus'], left.fp)), /EUS-PPG/);
+});
+
+test('a failed right catheter leaves an open left EUS site readable in the procedure, pressure chart and table', () => {
+  const cells = (fp: Fp) => {
+    const row = { spec: { id: 'one', ref: true }, i: 0, f: fp, title: 'One', kicker: '' } as ResolvedRow;
+    return tableModel({ cols: ['hvpg', 'eus'], asc: false, of: ['one'] }, [row]).rows[0]!.cells.map((c) => c.kind);
+  };
+  for (const issue of ['occluded', 'communication', 'both closed']) {
+    const p = defaultParams();
+    Object.assign(p.catheter, { vein: 'R', wedged: true, communication: issue === 'communication' });
+    if (issue !== 'communication') Object.assign(p.thrombus, { RHV_IVC: 1 });
+    if (issue === 'both closed') Object.assign(p.thrombus, { LHV_IVC: 1 });
+    const e = new Engine({ params: p }), metrics = computeMetrics(e) as { gradients: { eus: number | null } };
+    const fp = fpFromFrame({ P: e.Pf || e.P, metrics } as never);
+    const live = spansNow(hiddenOf({ params: p, read: metrics })).map(([key]) => key);
+    assert.deepEqual(live, issue === 'both closed' ? ['ppg'] : ['eus', 'ppg']);
+    assert.ok(hvpgNotMeasurable(metrics) && hvpgNotMeasurable(fp), issue);
+    if (issue === 'both closed') {
+      assert.match(refusalOf(metrics), /left hepatic vein is blocked/);
+      assert.equal(eusValue(fp), null);
+      assert.deepEqual(cells(fp), ['blank', 'blank']);
+    } else {
+      assert.equal(refusalOf(metrics), '');
+      assert.ok(Number.isFinite(metrics.gradients.eus));
+      assert.equal(eusValue(fp), metrics.gradients.eus);
+      assert.deepEqual(spansFor(['hvpg', 'eus'], fp).map(([k]) => k), ['eus']);
+      assert.deepEqual(cells(fp), ['blank', 'ref']);
+    }
+  }
+  const old = { hvpgValid: false, eus: 1.9, lpv: 9.3, lhv: 7.4 };
+  assert.equal(eusValue(old), null, 'legacy fingerprints may contain an invalid raw subtraction');
+  assert.deepEqual(cells({ ...old, hvpgValid: true, wedgeValid: false }), ['blank', 'blank']);
+  assert.doesNotMatch(eusWhy(old), /left hepatic vein is blocked/);
+  assert.equal(eusValue({ hvpgValid: false, gradients: { eus: 0 } }), 0);
+  assert.equal(eusValue({ hvpgValid: false, gradients: { eus: 1, eusValid: false } }), null);
 });
 
 test('the EUS-PPG bracket stands over the PV and HV stations but its number is LPV less LHV (audit M3): both operands are written, and they reproduce the gradient to a tenth', async () => {

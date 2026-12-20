@@ -65,7 +65,7 @@ export function abdomenFrame(v: AbView, pal: Palette, b = BELLY): Frame {
   const cx = ox + b / 2, halo = { color: pal.tok('surface'), w: 3 };
   shapes.push({ k: 'text', x: cx, y: oy + b * 0.46, s: `${v.num} L`, size: b * 0.17, weight: 600, color: pal.tok('text'), anchor: 'middle', baseline: 'middle', halo, key: 'litres' });
   shapes.push({ k: 'text', x: cx, y: oy + b * 0.6, s: v.grade, size: b * 0.065, weight: 600, color: pal.tok('text'), anchor: 'middle', baseline: 'middle', halo, key: 'grade' });
-  const label = `Abdomen, ${v.num} liters of fluid, intra-abdominal pressure ${v.iapNum}`;
+  const label = `Abdomen, ${v.num} liters of fluid, ${dial.label.toLowerCase()}`;
   return { w: ox + b + MARGIN, h: b + 2 * MARGIN, shapes, label, caption: abdomenCaption(v) };
 }
 

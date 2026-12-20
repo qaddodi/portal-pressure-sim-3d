@@ -14,6 +14,7 @@ import { readMetric } from '../layout-snap.ts';
 import { I } from '../shell/icons.tsx';
 import { Button, Control } from '../surface/Button.tsx';
 import { useUi } from '../ui-store.ts';
+import { useScrollEdges } from '../surface/scroll-edges.ts';
 import { useSurfaceMode } from '../surface/mode.ts';
 import { usePanelSheet } from '../surface/use-sheet.ts';
 import { stopsFor, stopVars } from '../surface/sheet-stops.ts';
@@ -137,6 +138,7 @@ export function TreatCard() {
   const thumb = useSurfaceMode() === 'sheet', phone = isPhone(device);
   const { about, mine, p } = useChanges();
   const ref = useRef<HTMLElement>(null), tabsRef = useRef<HTMLDivElement>(null), bodyRef = useRef<HTMLDivElement>(null), paneRef = useRef<HTMLDivElement>(null), rowRef = useRef<HTMLButtonElement>(null);
+  useScrollEdges(bodyRef, open && !!p && !page);
   const pageRef = useRef<HTMLDivElement>(null), secRef = useRef<HTMLDetailsElement>(null);
   const [gone, setGone] = useState<Record<string, boolean>>({ fluids: true, procs: true });   // (a pane whose fade is over takes no height: tp-gone)
   const [mounted, setMounted] = useState(false), [top, setTop] = useState(0);

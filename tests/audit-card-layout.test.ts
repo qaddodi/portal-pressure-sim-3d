@@ -9,7 +9,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { heldToRoom, layoutHeight } from '../src/ui/charts/profile/model.ts';
-import { IAP_SAY } from '../src/ui/tests/abdomen/model.ts';
 import { collectCues, roleOf } from '../src/ui/debug/screen/raw.ts';
 import { cardSeries, cardSizeSnap, type Sample } from '../src/ui/debug/watch/motion-rules.ts';
 
@@ -131,14 +130,16 @@ test('the intra-abdominal pressure dial has its number and word, and a fill insi
     const { PaneHost } = await server.ssrLoadModule('/src/ui/tests/Cv.tsx');
     const { AbdomenPane } = await server.ssrLoadModule('/src/ui/tests/abdomen/AbdomenPane.tsx');
     const { latest } = await server.ssrLoadModule('/src/engine/store.ts');
-    for (const [band, iap] of [5, 14, 24].entries()) {
+    const cases = [
+      [5, '5', 'normal'], [11.6, '11.6', 'normal'], [11.99, 'less than 12', 'normal'], [12, '12', 'high'],
+      [19.8, '19.8', 'high'], [19.99, 'less than 20', 'high'], [20, '20', 'very high'], [24, '24', 'very high'],
+    ] as const;
+    for (const [iap, reading, word] of cases) {
       const ascites = { volume: 3200, grade: 2, iap, ratePerDay: 240, albumin: 1.4, totalProtein: 2.8 };
       latest.frame = { metrics: { ascites }, P: new Float32Array(64).fill(8) };
       const html = renderToStaticMarkup(createElement(PaneHost.Provider, { value: 'dock' }, createElement(AbdomenPane)));
       const dial = html.match(/<[^>]*role="img"[^>]*aria-label="(Intra-abdominal pressure [^"]+)"/);
-      const word = IAP_SAY[band];
-      assert.ok(word?.trim());
-      assert.equal(dial?.[1], `Intra-abdominal pressure ${iap} mmHg, ${word}`);
+      assert.equal(dial?.[1], `Intra-abdominal pressure ${reading} mmHg, ${word}`);
     }
   } finally { await server.close(); }
 

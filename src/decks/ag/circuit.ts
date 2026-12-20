@@ -188,8 +188,9 @@ const CIRCUIT_DATA: CopiedDeck = {
    "kicker": "The circuit",
    "title": "A meal in a healthy liver",
    "line": "A healthy liver offers very little resistance, so even a large rise in flow adds little pressure (gradient = flow × resistance).",
-   "notes": "In humans portal flow rises by {fact:flow.range-40-to-80-pct} after a meal; in this example it rises about 50%. The extra flow is the Q term. The same "
-     + "meal in cirrhosis is shown below. The response takes 30 minutes in a patient, and the disease does not advance in that time.",
+   "notes": "Fisher and colleagues measured higher portal flow in healthy volunteers 30 minutes after a liquid meal (PMID 9609894). "
+     + "The rise can be smaller in cirrhosis because some blood flows through collaterals (Iwao, PMID 8939220). The extra flow is the Q term. "
+     + "The same meal in cirrhosis is shown below.",
    "ask": [
     "Why does a meal barely change portal pressure in a healthy liver?",
     "The extra flow crosses a very low resistance."
@@ -435,7 +436,7 @@ const CIRCUIT_DATA: CopiedDeck = {
    "title": "A covered stent in parallel",
    "line": "A covered stent in parallel with the sinusoids has far lower resistance than they or any collateral, so it carries most portal flow: the gradient "
      + "falls from a PPG of {ppg@parallel} without a stent to a portosystemic gradient (PSG) of {ppg}.",
-   "notes": "Covered stents are {fact:tips.stent.range} wide. The gradient falls to {fact:psg.target}; the cost is reduced hepatic portal perfusion and a "
+   "notes": "The chart includes covered stents {fact:tips.stent.range} wide. The gradient falls to {fact:psg.target}; the cost is reduced hepatic portal perfusion and a "
      + "risk of hepatic encephalopathy. An 8 mm stent is a compromise between the two. The wider the stent, the lower the PSG and the more portal blood "
      + "bypasses the liver, while liver blood flow barely moves because the hepatic artery makes up the difference. The graph shows the PSG and the shunted "
      + "share of the blood at each stent width, and the ring marks this stent. Drag Stent width and the ring follows.",

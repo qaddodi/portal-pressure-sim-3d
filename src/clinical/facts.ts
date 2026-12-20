@@ -237,9 +237,9 @@ const HAND = {
   },
   'trial.early-tips.window': {
     text: '72 hours', value: 72, unit: 'hours',
-    means: 'The 2010 early-TIPS trial placed the covered stent within 72 hours of the bleed in its high-risk patients (the trial\'s own protocol, not the guideline\'s wording).',
+    means: 'The 2010 early-TIPS trial placed the covered stent within 72 hours after randomization in high-risk patients (the trial\'s own protocol, not the guideline\'s wording).',
     source: { doc: 'Early-TIPS trial (2010)', ref: 'the trial protocol, as the slides cite it', quote: null },
-    guard: ['TIPS within 72 hours(?: in high-risk patients|, or continued drugs)'],
+    guard: ['TIPS within 72 hours after randomization'],
   },
   'hb.transfuse.target': {
     text: '7 to 8 g/dL', value: [7, 8], unit: 'g/dL',
@@ -434,11 +434,11 @@ const HAND = {
   // ---- the covered stent ----
   'tips.stent.range': {
     text: '8 to 10 mm', value: [8, 10], unit: 'mm',
-    means: 'A covered TIPS stent of 8 to 10 mm gives less encephalopathy than a wider one without losing control of the portal hypertension.',
+    means: 'Trials compared 8 mm and 10 mm covered TIPS stents. The effects on encephalopathy and symptom control depend on the indication.',
     source: { doc: 'the trials', ref: 'the covered 8 and 10 mm stents compared in the trials', quote: null },
     also: [{ doc: B8, ref: '6.5', quote: null }],
     note: 'Re-cited 3 Dec 2026 (external review 01-clinical C19, M11): Baveno VIII 6.5 names no diameter, only "the smallest diameter that achieves an adequate '
-      + 'response". Cite 6.5 for that principle, never for the millimetres.',
+      + 'response". For variceal rebleeding see Wang (PMID 28506905). For ascites see Riggio (PMID 20537753) and Miraglia (PMID 28121521).',
     guard: ['8 to 10 mm'],
   },
 

@@ -14,7 +14,12 @@
    "ivc": 5.4,
    "map": 91.4,
    "lsm": 5,
-   "pvVel": 27.3
+   "pvVel": 27.3,
+   "hvpgWord": "Normal",
+   "hvpgSev": "ok",
+   "stented": false,
+   "ppgWord": "Up to 5",
+   "ppgSev": "ok"
   },
   "postprandial": {
    "pv": 10.6,
@@ -26,7 +31,12 @@
    "ivc": 5.3,
    "map": 89.4,
    "lsm": 5,
-   "pvVel": 42.3
+   "pvVel": 42.3,
+   "hvpgWord": "Normal",
+   "hvpgSev": "ok",
+   "stented": false,
+   "ppgWord": "Over 5",
+   "ppgSev": "caution"
   },
   "pvt-acute": {
    "pv": 32.5,
@@ -38,7 +48,12 @@
    "ivc": 5.2,
    "map": 91,
    "lsm": 5,
-   "pvVel": 0
+   "pvVel": 0,
+   "hvpgWord": "Normal",
+   "hvpgSev": "ok",
+   "stented": false,
+   "ppgWord": "10 or more",
+   "ppgSev": "danger"
   },
   "pvt-chronic": {
    "pv": 20.7,
@@ -50,7 +65,12 @@
    "ivc": 6.5,
    "map": 84.7,
    "lsm": 5,
-   "pvVel": 0
+   "pvVel": 0,
+   "hvpgWord": "Normal",
+   "hvpgSev": "ok",
+   "stented": false,
+   "ppgWord": "10 or more",
+   "ppgSev": "danger"
   },
   "svt": {
    "pv": 9.3,
@@ -62,7 +82,12 @@
    "ivc": 5.8,
    "map": 91.9,
    "lsm": 5,
-   "pvVel": 18
+   "pvVel": 18,
+   "hvpgWord": "Normal",
+   "hvpgSev": "ok",
+   "stented": false,
+   "ppgWord": "Up to 5",
+   "ppgSev": "ok"
   },
   "schisto": {
    "pv": 22.8,
@@ -74,7 +99,12 @@
    "ivc": 7.1,
    "map": 84,
    "lsm": 5.5,
-   "pvVel": 17.8
+   "pvVel": 17.8,
+   "hvpgWord": "Normal",
+   "hvpgSev": "ok",
+   "stented": false,
+   "ppgWord": "10 or more",
+   "ppgSev": "danger"
   },
   "psvd": {
    "pv": 24.8,
@@ -86,7 +116,12 @@
    "ivc": 7.7,
    "map": 83.3,
    "lsm": 9.5,
-   "pvVel": 13.2
+   "pvVel": 13.2,
+   "hvpgWord": "Normal",
+   "hvpgSev": "ok",
+   "stented": false,
+   "ppgWord": "10 or more",
+   "ppgSev": "danger"
   },
   "nrh": {
    "pv": 9.6,
@@ -98,7 +133,12 @@
    "ivc": 5.4,
    "map": 91.5,
    "lsm": 5,
-   "pvVel": 27.3
+   "pvVel": 27.3,
+   "hvpgWord": "Normal",
+   "hvpgSev": "ok",
+   "stented": false,
+   "ppgWord": "Up to 5",
+   "ppgSev": "ok"
   },
   "cirr-comp": {
    "pv": 13.8,
@@ -110,7 +150,12 @@
    "ivc": 5.7,
    "map": 89.8,
    "lsm": 12.4,
-   "pvVel": 26.2
+   "pvVel": 26.2,
+   "hvpgWord": "Mild",
+   "hvpgSev": "caution",
+   "stented": false,
+   "ppgWord": "Over 5",
+   "ppgSev": "caution"
   },
   "csph": {
    "pv": 19.4,
@@ -122,7 +167,12 @@
    "ivc": 6.3,
    "map": 86,
    "lsm": 23.7,
-   "pvVel": 24.5
+   "pvVel": 24.5,
+   "hvpgWord": "CSPH",
+   "hvpgSev": "danger",
+   "stented": false,
+   "ppgWord": "10 or more",
+   "ppgSev": "danger"
   },
   "masld-csph": {
    "pv": 20.5,
@@ -134,7 +184,12 @@
    "ivc": 6.5,
    "map": 85.3,
    "lsm": 23.7,
-   "pvVel": 22.7
+   "pvVel": 22.7,
+   "hvpgWord": "CSPH",
+   "hvpgSev": "danger",
+   "stented": false,
+   "ppgWord": "10 or more",
+   "ppgSev": "danger"
   },
   "cirr-decomp": {
    "pv": 25.5,
@@ -146,19 +201,26 @@
    "ivc": 8,
    "map": 84.6,
    "lsm": 40.6,
-   "pvVel": 16.4
+   "pvVel": 16.4,
+   "hvpgWord": "CSPH",
+   "hvpgSev": "danger",
+   "stented": false,
+   "ppgWord": "10 or more",
+   "ppgSev": "danger"
   },
   "cirr-decomp-tips": {
    "pv": 16.5,
-   "whvp": 16.5,
-   "fhvp": 8.5,
-   "hvpg": 8,
    "ppg": 8.2,
    "ra": 5.9,
    "ivc": 8.3,
    "map": 83,
    "lsm": 48,
-   "pvVel": 37.7
+   "pvVel": 37.7,
+   "hvpgWord": "Use the PSG",
+   "hvpgSev": null,
+   "stented": true,
+   "ppgWord": "At target",
+   "ppgSev": "ok"
   },
   "cirr-hepatofugal": {
    "pv": 20.9,
@@ -170,7 +232,12 @@
    "ivc": 8.3,
    "map": 85.7,
    "lsm": 44.1,
-   "pvVel": -11.7
+   "pvVel": -11.7,
+   "hvpgWord": "CSPH",
+   "hvpgSev": "danger",
+   "stented": false,
+   "ppgWord": "10 or more",
+   "ppgSev": "danger"
   },
   "gastric-varix": {
    "pv": 27.4,
@@ -182,7 +249,12 @@
    "ivc": 9.3,
    "map": 86.2,
    "lsm": 46.3,
-   "pvVel": 15.4
+   "pvVel": 15.4,
+   "hvpgWord": "CSPH",
+   "hvpgSev": "danger",
+   "stented": false,
+   "ppgWord": "10 or more",
+   "ppgSev": "danger"
   },
   "pregnancy": {
    "pv": 21.5,
@@ -194,7 +266,12 @@
    "ivc": 7.5,
    "map": 82.9,
    "lsm": 25.4,
-   "pvVel": 32.5
+   "pvVel": 32.5,
+   "hvpgWord": "CSPH",
+   "hvpgSev": "danger",
+   "stented": false,
+   "ppgWord": "10 or more",
+   "ppgSev": "danger"
   },
   "sos": {
    "pv": 18.4,
@@ -206,19 +283,26 @@
    "ivc": 5.9,
    "map": 89,
    "lsm": 22.8,
-   "pvVel": 23.8
+   "pvVel": 23.8,
+   "hvpgWord": "CSPH",
+   "hvpgSev": "danger",
+   "stented": false,
+   "ppgWord": "10 or more",
+   "ppgSev": "danger"
   },
   "budd-chiari": {
    "pv": 23.6,
-   "whvp": 23.1,
-   "fhvp": 22.6,
-   "hvpg": 0.5,
    "ppg": 17.3,
    "ra": 3.2,
    "ivc": 6.3,
    "map": 75.4,
    "lsm": 35.2,
-   "pvVel": 10.6
+   "pvVel": 10.6,
+   "hvpgWord": "Not measurable",
+   "hvpgSev": null,
+   "stented": false,
+   "ppgWord": "10 or more",
+   "ppgSev": "danger"
   },
   "ivc-web": {
    "pv": 18.1,
@@ -230,7 +314,12 @@
    "ivc": 15.7,
    "map": 93.1,
    "lsm": 22.6,
-   "pvVel": 22.4
+   "pvVel": 22.4,
+   "hvpgWord": "Normal",
+   "hvpgSev": "ok",
+   "stented": false,
+   "ppgWord": "Up to 5",
+   "ppgSev": "ok"
   },
   "rhf": {
    "pv": 20.5,
@@ -242,7 +331,12 @@
    "ivc": 18.6,
    "map": 84.9,
    "lsm": 28.2,
-   "pvVel": 15.5
+   "pvVel": 15.5,
+   "hvpgWord": "Normal",
+   "hvpgSev": "ok",
+   "stented": false,
+   "ppgWord": "Up to 5",
+   "ppgSev": "ok"
   },
   "constrictive": {
    "pv": 19.2,
@@ -254,7 +348,12 @@
    "ivc": 17,
    "map": 89.2,
    "lsm": 25.1,
-   "pvVel": 18.8
+   "pvVel": 18.8,
+   "hvpgWord": "Normal",
+   "hvpgSev": "ok",
+   "stented": false,
+   "ppgWord": "Up to 5",
+   "ppgSev": "ok"
   },
   "csph-carvedilol": {
    "pv": 17,
@@ -266,7 +365,12 @@
    "ivc": 6.6,
    "map": 81.4,
    "lsm": 23.7,
-   "pvVel": 19
+   "pvVel": 19,
+   "hvpgWord": "Mild",
+   "hvpgSev": "caution",
+   "stented": false,
+   "ppgWord": "10 or more",
+   "ppgSev": "danger"
   },
   "csph-propranolol": {
    "pv": 18.7,
@@ -278,7 +382,12 @@
    "ivc": 6.9,
    "map": 85.7,
    "lsm": 23.7,
-   "pvVel": 21.4
+   "pvVel": 21.4,
+   "hvpgWord": "CSPH",
+   "hvpgSev": "danger",
+   "stented": false,
+   "ppgWord": "10 or more",
+   "ppgSev": "danger"
   },
   "healthy-pv-clot": {
    "pv": 30.6,
@@ -290,8 +399,20 @@
    "ivc": 3.5,
    "map": 85.4,
    "lsm": 5,
-   "pvVel": 0
+   "pvVel": 0,
+   "hvpgWord": "Normal",
+   "hvpgSev": "ok",
+   "stented": false,
+   "ppgWord": "10 or more",
+   "ppgSev": "danger"
   }
+ },
+ "limits": {
+  "hvpgRed": 10,
+  "ppgAmber": 5,
+  "ppgRed": 10,
+  "psgTarget": 12,
+  "patients": 21
  },
  "presets": [
   {

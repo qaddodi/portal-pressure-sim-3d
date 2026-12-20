@@ -52,7 +52,7 @@ def fonts(tmp):
 # ------------------------------------------------------------------------------------------------ words
 def num(key):
     a, b = key.split('.')
-    if a == 'decks': return str(D['decks'][b])
+    if a in ('decks', 'limits'): return str(D[a][b])
     return f'{N[a][b]:.1f}'
 
 
@@ -66,8 +66,15 @@ def md(s):
 
 
 def cell(s):
-    red = s.startswith('!')
-    return f'<td class="{"red" if red else ""}">{md(s.lstrip("!"))}</td>'
+    match = re.fullmatch(r'\{([a-z0-9-]+)\.(hvpg|ppg)\}', s)
+    if not match: return f'<td>{md(s)}</td>'
+    patient, key = match.groups()
+    n = N[patient]
+    if key == 'hvpg' and key not in n:
+        return '<td>—</td>' if n['stented'] else f'<td>{md(n["hvpgWord"])}</td>'
+    prefix = 'PSG ' if key == 'ppg' and n['stented'] else ''
+    red = n[key + 'Sev'] == 'danger'
+    return f'<td class="{"red" if red else ""}">{prefix}{md(s)}</td>'
 
 
 def see_table(see):
@@ -115,12 +122,11 @@ def table(kind, phone):
             out.append(f'<tr class="grp"><td colspan="3"><p class="kick">{md(g)}</p></td></tr>')
             for p in D['presets']:
                 if p['group'] != g: continue
-                n = N[p['id']]
-                h = f'<td class="{"red" if n["hvpg"] >= 10 else ""}">{n["hvpg"]:.1f}</td>'
-                q = f'<td class="{"red" if n["ppg"] >= 12 else ""}">{n["ppg"]:.1f}</td>'
-                out.append(f'<tr><td class="l">{md(p["label"])}</td>{h}{q}</tr>')
-        return (f'<table class="grid pts num"><tr><th>Patient</th><th>HVPG</th><th>PPG</th></tr>{"".join(out)}</table>'
-                '<p class="unit soft">mmHg, at rest. Red: HVPG 10 or more, PPG 12 or more.</p>')
+                readings = ''.join(cell('{' + p['id'] + '.' + k + '}') for k in ('hvpg', 'ppg'))
+                out.append(f'<tr><td class="l">{md(p["label"])}</td>{readings}</tr>')
+        legend = md('mmHg at rest. HVPG ≥{limits.hvpgRed} and PPG ≥{limits.ppgRed} appear in red. After TIPS, read the PSG instead.')
+        return (f'<table class="grid pts num"><thead><tr><th>Patient</th><th>HVPG</th><th>PPG / PSG</th></tr></thead><tbody>{"".join(out)}</tbody></table>'
+                f'<p class="unit soft">{legend}</p>')
     raise KeyError(kind)
 
 
@@ -202,7 +208,7 @@ def back(phone):
                  for m, v, w, s in b['thresholds']) if phone else ''.join(f'<tr><td class="m">{md(m)}</td><td class="v num">{md(v)}</td><td>{md(w)}</td><td class="s {"soft" if s == "The model" else ""}">{md(s)}</td></tr>'
                  for m, v, w, s in b['thresholds'])
     out.append(f'''<section class="chap"><p class="kick partname">At the back</p><h2>The thresholds the app uses</h2>
-  <p class="lead">Where a number on screen turns amber or red, and why. Baveno VIII grades the gradients; the rest are this model’s own bands.</p>
+  <p class="lead">The app uses Baveno VIII criteria alongside its own reference bands.</p>
   <table class="grid thr">{'<tr><th>Measure</th><th>What the app says</th></tr>' if phone else '<tr><th>Measure</th><th>Value</th><th>What the app says</th><th>From</th></tr>'}{th}</table>
   <p class="teach">{md(b["thresholdsNote"])}</p>''')
     lo = ''.join(f'<li><p>{md(x)}</p></li>' for x in b['leavesOut'])
@@ -234,7 +240,7 @@ p {{ margin: 0; }}
 b {{ font-weight: 600; color: {INK}; }}
 table {{ border-collapse: collapse; width: 100%; }}
 .num {{ font-variant-numeric: tabular-nums; }}
-.red, td.red {{ color: {DANGER}; font-weight: 600; }}
+.red, .grid td.red {{ color: {DANGER}; font-weight: 600; }}
 section.chap, section.cover {{ break-before: page; }}
 section.cover {{ break-before: auto; }}
 .pic svg, .phone svg, .pic2 svg {{ display: block; width: 100%; }}
@@ -255,6 +261,8 @@ section.cover {{ break-before: auto; }}
 .grid .l, .grid .m, .grid .key {{ color: {INK}; font-weight: 500; }}
 .grid .l.serif {{ font-weight: 600; }}
 .grid .v {{ color: {INK}; font-weight: 600; white-space: nowrap; }}
+.pts tr.grp {{ break-after: avoid; }}
+.pts td:last-child, .pts th:last-child {{ white-space: nowrap; }}
 .pts td:nth-child(n+2), .pts th:nth-child(n+2) {{ text-align: right; }}
 .plain {{ list-style: none; padding: 0; }}
 .plain li {{ border-bottom: .5pt solid {RULE}; color: {INK2}; }}
@@ -316,7 +324,7 @@ h3 {{ font-size: 15pt; margin-top: 9mm; }}
 .keys td:first-child, .abbr td:first-child {{ width: 30mm; }}
 .thr .m {{ width: 32mm; }} .thr .v {{ width: 40mm; }} .thr .s {{ width: 22mm; font-size: 8pt; }}
 .thr + .teach {{ margin-top: 6mm; }}
-.pts {{ width: 120mm; }}
+.pts td:nth-child(2) {{ white-space: nowrap; }}
 .plain {{ margin: 3mm 0 0; }} .plain li {{ padding: 2mm 0; font-size: 9.2pt; line-height: 1.5; }}
 '''
 

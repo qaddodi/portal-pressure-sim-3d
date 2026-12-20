@@ -456,7 +456,7 @@ const DECK_DATA: CopiedDeck = {
    "cite": "Baveno VIII 5.31",
    "line": "The stent drops his PPG of {ppg@who-tips} to a portosystemic gradient (PSG) of {ppg}, under the {12 mmHg} post-TIPS target. Shunted blood rises from {shunt@who-tips} to {shunt}.",
    "notes": "The early TIPS trial (García-Pagán, N Engl J Med 2010) randomized 63 high-risk patients, Child–Pugh C or B with active bleeding, {fact:interval.within-24-hours} of "
-     + "admission, after vasoactive drugs and endoscopic therapy: a covered TIPS within {fact:trial.early-tips.window}, or continued drugs with EVL. Rebleeding or failure to "
+     + "admission, after vasoactive drugs and endoscopic therapy: a covered TIPS within {fact:trial.early-tips.window} after randomization, or continued drugs with EVL. Rebleeding or failure to "
      + "control bleeding fell from 14 of 31 to 1 of 32, and 1-year survival was 86% against 61%. AASLD 2024 does not require a beta-blocker once a TIPS brings "
      + "the PSG {fact:psg.target} (stated for gastric varices). Because the sinusoids lose portal perfusion after a TIPS, the stent is reserved for high-risk patients.",
    "ask": [
@@ -772,8 +772,8 @@ const DECK_DATA: CopiedDeck = {
    "line": "Each row is one trial's ratio and 95% CI; <1 favors the treatment. The 2010 preemptive TIPS and covered TIPS trials reported none, so they are not shown.",
    "pill": false,
    "notes": "The mark is the ratio, the line its confidence interval, and the upright line a ratio of 1, no difference between the arms. The rows are hazard ratios "
-     + "and an odds ratio, each as the paper reported it. They measure different things, so they are never pooled into one number. Their outcome was survival at 1 year: 86% against 61% "
-     + "with the earlier trial, 93% against 52% with the later; these are two of the largest differences among the trials discussed. The timolol and "
+     + "and an odds ratio, each as the paper reported it. They measure different things, so they are never pooled into one number. Two trials omitted from this plot reported survival at 1 year. "
+     + "Overall survival after a high-risk bleed was 86% against 61%. In recurrent ascites, transplant-free survival was 93% against 52%. The timolol and "
      + "HVPG-guided trials reported no ratio either.",
    "ask": [
     "How do you read a ratio on this chart?",

@@ -223,11 +223,32 @@ export function createClock(env: Env) {
   // (a stalled-frame cap in page ms: `realMs` at 1x times the speed, so the audit's 20x does not make every glide take twenty times the frames)
   const hitchCap = (realMs: number) => realMs * Math.max(1, scale);
   let lost = 0;   // (page ms that stalled frames did not count as motion: motionAt)
+  let motionMark: number | null = null;
+  // A start recorded between frames must already exclude the stall the next frame will discard.
+  const pendingLoss = (t: number) => motionMark === null ? 0 : Math.max(0, t - motionMark - hitchCap(MOTION_HITCH_MS));
+  function markMotion(t: number) {
+    lost += pendingLoss(t);
+    motionMark = t;
+  }
+  function motionAt(t?: number) {
+    if (inFrame && motionMark !== null) return Math.min(t ?? motionMark, motionMark) - lost;
+    const at = t ?? now();
+    // Hand-driven scene updates can supply dates beyond this clock's current frame.
+    if (!running || motionMark === null || (env === browserEnv && handTime) || (t !== undefined && t > now())) return at - lost;
+    // Skip mode replays the gap in substeps. A stamp between frames cannot get ahead of the first one.
+    if (skipOn) return Math.min(at, motionMark) - lost;
+    return at - lost - pendingLoss(at);
+  }
+  function changePace(at: number) {
+    if (!running || inFrame || motionMark === null) return;
+    markMotion(at);
+    last = at;
+  }
   const wanted = () => holds.size > 0 || asked.size > 0 || nextAsked.size > 0;
 
   function schedule() {
     if (rafId || !wanted()) return;
-    if (!running) { running = true; last = 0; wokeAt = now(); for (const l of listeners) l(true); }
+    if (!running) { running = true; last = 0; motionMark = null; wokeAt = now(); for (const l of listeners) l(true); }
     rafId = env.raf(run);
   }
 
@@ -267,8 +288,6 @@ export function createClock(env: Env) {
       pace: Math.max(floorMs, hold0 && !lastAmbient ? 0 : paceMs),
     };
     last = start;
-    // (the one stall rule as a time line: what each stalled frame did not count as motion, summed, so motionAt() is page time with the stalls cut out)
-    if (!(skipOn && info.dt > SKIP_CHUNK * 1.5)) lost += Math.max(0, dtRaw - info.motionDt);
     // (a frame run for a hold or an ordinary ask restarts the count; an ambient one keeps to whole intervals, and never bursts after a stall)
     ambientDue = hold0 ? start + paceMs : Math.max(ambientDue + paceMs, start + paceMs * 0.5);
     asked.clear();
@@ -278,11 +297,12 @@ export function createClock(env: Env) {
       const n = Math.min(SKIP_MAX_STEPS, Math.ceil(info.dt / SKIP_CHUNK)), step = info.dt / n, t0 = info.time - info.dt;
       for (let i = 1; i < n; i++) {
         const sub: FrameInfo = { time: t0 + i * step, dt: step, motionDt: Math.min(step, hitchCap(MOTION_HITCH_MS)), frame: info.frame, prevMs: 0, prevFig: false, pace: 0 };
+        markMotion(sub.time);
         for (const p of SKIP_PHASES) for (const s of listOf(p)) { try { s.fn(sub); } catch (err) { console.error(`[clock] ${p} system threw`, err); } }
       }
-      lost += n * Math.max(0, step - Math.min(step, hitchCap(MOTION_HITCH_MS)));
       info.dt = step; info.motionDt = Math.min(step, hitchCap(MOTION_HITCH_MS));
     }
+    markMotion(start);
     const phases = { engine: 0, tween: 0, camera: 0, render: 0, tags: 0 } as Record<Phase, number>;
     cost.clear();
     for (const p of PHASES) {
@@ -377,9 +397,9 @@ export function createClock(env: Env) {
     /** Motion time at page time `t` (default now): page time with every stall cut to the one stall rule's MOTION_HITCH_MS, so a timed move that reads its progress as
      *  `motionAt(now) - motionAt(start)` pauses where it stood across a stall, as `f.motionDt` does, instead of jumping (review A8-02). Off the clock's frames (a node test
      *  turning time by hand) it is page time itself. */
-    motionAt: (t: number = now()) => t - lost,
+    motionAt,
     /** Skip mode: one drawn frame runs the motion systems in steps of SKIP_CHUNK ms, so every glide lands in a frame (the audit's Animations: Skipped, with a big scale). */
-    setSkip(on: boolean) { skipOn = on; },
+    setSkip(on: boolean) { if (on !== skipOn) changePace(now()); skipOn = on; },
     get skipping() { return skipOn; },
     /**
      * Freeze (the snapshot tool, docs/snapshot.md): page time stands still at the moment of the call. `now()` and every frame's `time` read that moment,
@@ -389,8 +409,9 @@ export function createClock(env: Env) {
      */
     freeze(on: boolean) {
       if (on === (frozenAt !== null)) return;
-      if (on) frozenAt = now();
-      else { const at = frozenAt!; frozenAt = null; page0 = at; real0 = env.now(); last = 0; }
+      if (on) { frozenAt = now(); changePace(frozenAt); }
+      else { const at = frozenAt!; frozenAt = null; page0 = at; real0 = env.now(); }
+      last = 0;
       this.invalidate('freeze');
     },
     get frozen() { return frozenAt !== null; },
@@ -398,7 +419,9 @@ export function createClock(env: Env) {
     setDrawing(on: boolean) { drawing = on; if (on) this.invalidate('drawing'); },
     setScale(n: number) {
       const k = Number.isFinite(n) && n > 0 ? n : 1;
-      page0 = now(); real0 = env.now(); scale = k;
+      page0 = now(); real0 = env.now();
+      if (k !== scale) changePace(page0);
+      scale = k;
     },
     /** Run `fn` after `ms` of PAGE time (1/scale of the wall time, never under 16 ms for a short wait). Holds no frames. Returns an id for cancel(). `tag` names it in ?perf. */
     after(fn: (...a: never[]) => void, ms: number, tag = 'after'): TimerId {

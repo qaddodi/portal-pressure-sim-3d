@@ -346,13 +346,6 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])20 to 40 cm/s(?![\\w/])"],
   },
-  "flow.range-40-to-80-pct": {
-    text: "40 to 80%", value: [40, 80], unit: "%",
-    means: "In humans portal flow rises by 40 to 80% after a meal.",
-    source: { doc: "Fisher et al., Radiology 1998", ref: "Portal venous flow after a liquid meal in healthy volunteers", quote: null },
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])40 to 80%(?![\\w/])"],
-  },
   "followup.every-6-months": {
     text: "every 6 months", value: 6, unit: "months",
     means: "Patients with recompensated cirrhosis stay under follow-up by a hepatologist every 6 months, with hepatocellular carcinoma surveillance.",
@@ -660,17 +653,10 @@ export const FIGURES = {
   },
   "interval.range-24-to-72-hours": {
     text: "24 to 72 hours", value: [24, 72], unit: "hours",
-    means: "After the first hemoglobin reading, which is close to normal even in shock, the hemoglobin falls over the next 24 to 72 hours as interstitial fluid and infusions come in.",
-    source: { doc: "the talks", ref: "no source found yet (source check 16 Dec 2026)", quote: null },
+    means: "The model illustrates plasma refill and a fall in hemoglobin over 24 to 72 hours after blood loss. The timing in patients varies.",
+    source: { doc: "house", ref: "portal/engine.js RED.refillTau and portal/hb-refill.js", quote: "the hemoglobin falls over the next 24 to 72 hours" },
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])24 to 72 hours(?![\\w/])"],
-  },
-  "interval.range-4-to-6-months": {
-    text: "4 to 6 months", value: [4, 6], unit: "months",
-    means: "In patients, ascites after TIPS takes about 4 to 6 months to clear, and about 80% clear it.",
-    source: { doc: "APASL ascites guideline (Hepatol Int 2023)", ref: "statement on time to resolution of ascites", quote: null },
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])4 to 6 months(?![\\w/])"],
   },
   "interval.range-6-to-12-weeks": {
     text: "6 to 12 weeks", value: [6, 12], unit: "weeks",
@@ -868,13 +854,6 @@ export const FIGURES = {
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 2.13, 2.6", quote: null },
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥30%(?![\\w/])"],
-  },
-  "map.ge-65-mmhg": {
-    text: "≥65 mmHg", value: 65, unit: "mmHg",
-    means: "A mean arterial pressure of 65 mmHg or higher is the lower end of the normal range, and a pressure below it counts as persistently low.",
-    source: { doc: "Baveno VIII", ref: "4.6", quote: null },
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])≥65 mmHg(?![\\w/])"],
   },
   "map.gt-65-mmhg": {
     text: ">65 mmHg", value: 65, unit: "mmHg",
@@ -1161,13 +1140,6 @@ export const FIGURES = {
     source: { doc: "the model", ref: "the app's own grading band in the About table", quote: null },
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥60%(?![\\w/])"],
-  },
-  "share.ge-7-to-10-pct": {
-    text: "≥7 to 10%", value: [7, 10], unit: "%",
-    means: "The weight-loss target is 7 to 10% or more, and a loss of at least 10% is associated with a 30% relative fall in liver stiffness.",
-    source: { doc: "Baveno VIII", ref: "2.13", quote: null },
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])≥7 to 10%(?![\\w/])"],
   },
   "share.ge-90-pct": {
     text: "≥90%", value: 90, unit: "%",

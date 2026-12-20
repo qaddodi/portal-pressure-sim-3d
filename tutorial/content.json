@@ -1,7 +1,7 @@
 {
   "title": "Learning the Portal Pressure Simulator",
   "subtitle": "A first afternoon at the model, for hepatologists",
-  "lede": "The simulator is one lumped-parameter hemodynamic model of the portal circulation, from the splanchnic bed to the right atrium. One model solves every pressure and flow on screen, and nothing is keyed to a slide: narrow a vein, place a TIPS or jump six months ahead, and the numbers follow. Each chapter has you do a few things at the app, tells you the numbers you should see so you know you are in the right place, and then says what the result teaches. The thresholds are Baveno VIII’s. It is a teaching model: its values are illustrative, and it is not for diagnosis or treatment decisions.",
+  "lede": "The simulator is one lumped-parameter hemodynamic model of the portal circulation, from the splanchnic bed to the right atrium. One model solves every pressure and flow on screen, and nothing is keyed to a slide: narrow a vein, place a TIPS or jump six months ahead, and the numbers follow. Each chapter has you do a few things at the app, tells you the numbers you should see so you know you are in the right place, and then says what the result teaches. The tables distinguish Baveno VIII thresholds from model reference lines. It is a teaching model: its values are illustrative, and it is not for diagnosis or treatment decisions.",
   "phoneLede": "Start with Part 1. It takes fifteen minutes, and after it you can find anything else in the app yourself.",
   "scenarios": {
     "csph-carvedilol": {
@@ -73,7 +73,7 @@
               [
                 "HVPG",
                 "{healthy.hvpg}",
-                "!{csph.hvpg}"
+                "{csph.hvpg}"
               ],
               [
                 "PPG",
@@ -200,7 +200,7 @@
               [
                 "HVPG",
                 "{healthy.hvpg}",
-                "!{csph.hvpg}"
+                "{csph.hvpg}"
               ],
               [
                 "Portal vein",
@@ -236,7 +236,7 @@
       "chapters": [
         {
           "id": "patients",
-          "title": "Twenty patients, prehepatic to cardiac",
+          "title": "{limits.patients} patients, prehepatic to cardiac",
           "toc": "Load by site; set the HVPG against the PPG",
           "minutes": 15,
           "lead": "The menu’s patients, grouped by where the resistance lies.",
@@ -244,7 +244,7 @@
           "do": [
             "Open the menu and choose **Patients**. The list is grouped by site: Normal, Prehepatic, Presinusoidal, Sinusoidal, Postsinusoidal, Posthepatic and Cardiac.",
             "Each patient shows a small pressure profile before you load it. Press one to load it.",
-            "For each one, read the HVPG and the PPG from **Tests**, **Readouts**."
+            "Open **Tests**, **Readouts**. Compare HVPG with PPG. With a TIPS, read the portosystemic gradient (PSG) instead."
           ],
           "table": "patients",
           "teach": "The HVPG against the PPG separates the sites. Before the sinusoids, the HVPG is normal and the PPG high. In right heart failure every pressure is high and both gradients are near zero. In Budd–Chiari syndrome the catheter often cannot enter the hepatic veins, so the app says the HVPG is not measurable.",
@@ -283,7 +283,7 @@
               [
                 "PPG",
                 "{healthy.ppg}",
-                "!{healthy-pv-clot.ppg}"
+                "{healthy-pv-clot.ppg}"
               ]
             ],
             "unit": "mmHg, settled"
@@ -330,7 +330,7 @@
             "cols": [
               "",
               "HVPG",
-              "PPG",
+              "PPG / PSG",
               "MAP"
             ],
             "rows": [
@@ -348,7 +348,7 @@
               ],
               [
                 "  with carvedilol",
-                "!{csph-carvedilol.hvpg}",
+                "{csph-carvedilol.hvpg}",
                 "{csph-carvedilol.ppg}",
                 "{csph-carvedilol.map}"
               ],
@@ -361,13 +361,13 @@
               [
                 "  with TIPS",
                 "{cirr-decomp-tips.hvpg}",
-                "!{cirr-decomp-tips.ppg}",
+                "{cirr-decomp-tips.ppg}",
                 "{cirr-decomp-tips.map}"
               ]
             ],
             "unit": "mmHg"
           },
-          "teach": "Carvedilol lowers the HVPG more than propranolol because its α1 blockade also lowers intrahepatic tone, at the cost of a lower MAP. A TIPS takes the PPG down by bypassing the liver, but that means less first-pass extraction and more encephalopathy.",
+          "teach": "Carvedilol lowers the HVPG more than propranolol because its α1 blockade also lowers intrahepatic tone, at the cost of a lower MAP. After TIPS, read the PSG instead of the HVPG. Blood bypasses the liver, reducing first-pass extraction and increasing the risk of encephalopathy.",
           "next": "On the TIPS patient, open **First pass** in the lenses, then **Tests**, **IR** and its TIPS view."
         },
         {
@@ -490,13 +490,13 @@
       [
         "HVPG",
         "12 mmHg",
-        "Where this model’s varices start to bleed: the faint “Bleed risk” line on the Chart",
+        "The “Bleed risk” line on the Chart",
         "The model"
       ],
       [
         "PPG",
-        "≥6 · ≥12 mmHg",
-        "Amber, then red, on the tiles; no guideline line of its own",
+        ">{limits.ppgAmber} · ≥{limits.ppgRed} mmHg",
+        "Amber, then red on the tiles before TIPS",
         "The model"
       ],
       [
@@ -536,11 +536,11 @@
         "Baveno VIII"
       ]
     ],
-    "thresholdsNote": "A threshold applies to a gradient (HVPG, or a direct portal–systemic gradient), never to the pressure in one vessel. Color on screen always comes with a word: “PPG 14 · high”, “≥10 · CSPH”.",
+    "thresholdsNote": "After TIPS, the app shows the PSG with a target below {limits.psgTarget} mmHg. The color bands for absolute portal pressure are separate from the gradient bands.",
     "leavesOut": [
       "It is a lumped-parameter model: each vessel is one segment with a resistance and a compliance, not a three-dimensional flow field.",
       "Its values are illustrative. They are calibrated to sit in the right ranges and move the right way, not to predict one patient.",
-      "Some calibrations are the model’s own, not a guideline’s: varices that bleed from an HVPG of 12 mmHg, and the amber and red bands of the PPG and the portal vein pressure.",
+      "The bleed risk line marks a warning. Whether a varix tears in the model depends on wall stress and the spontaneous bleeding setting.",
       "It is a teaching tool. Do not use it for diagnosis or treatment decisions."
     ]
   },

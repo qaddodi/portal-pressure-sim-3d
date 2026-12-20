@@ -2,7 +2,7 @@
 // pressures in ONE hepatic vein (the catheter's, else the first it can reach of the right, middle and left); when no vein can be entered (each shut at its ostium: Budd-Chiari) the
 // engine says so in its metrics and in every state's fingerprint: hvpgValid false, with hvpgReason ('vein-occluded': the catheter's own vein is shut; 'no-accessible-hepatic-vein':
 // every one is), and hvpgCaveat 'ostial-narrowing' for a vein read through a narrowed ostium. The numbers are still there (a plot keeps working), so every surface that prints or
-// draws the HVPG, the WHVP, the FHVP or the EUS gradient asks `hvpgNotMeasurable` of the record it holds (metrics, a fingerprint, or the readings made from one) and says
+// draws the HVPG, WHVP or FHVP asks hvpgNotMeasurable. EUS has its own independent verdict below. A failed reading says
 // "Not measurable" instead. Until 6 Dec 2026 this file guessed it from the patient's parameters (the right vein's clot over 0.8, pressure-cuts.js hvBlocked) and stamped `hvBlocked: 1`
 // on each state; a vein the engine reads past (it moves to the middle vein when only the right one is shut) still read "Not measurable", and a reading the engine refuses did not.
 // tests/hvpg-engine-validity.test.ts holds the app to it: no file outside the pinned engine decides validity from the parameters.
@@ -70,14 +70,16 @@ export const EUS_VALID_KEY = 'eusValid';
 const num = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
 const gradientsOf = (r: Rec): Rec => at(r, 'gradients') as Rec;
 const eusField = (r: Rec, k: string): unknown => { const v = at(r, k); return v !== undefined ? v : at(gradientsOf(r), k); };
-/** Whether the engine says the EUS-PPG cannot be taken: its flag, else the HVPG's own verdict (every hepatic vein shut, so the left one is), metrics.gradients.eus null, or a fingerprint's `eus` null beside its two veins' pressures. */
+/** Use the EUS verdict first. Older metrics give the same verdict as a finite gradient or null.
+ *  Older fingerprints can contain a raw subtraction even behind a closed vein, so keep the HVPG fallback for them. */
 export function eusNotMeasurable(r: Rec): boolean {
-  const flag = eusField(r, EUS_VALID_KEY), hv = at(r, HV_VALID_KEY);
+  const flag = eusField(r, EUS_VALID_KEY);
   // (the engine's own flag is the word where it is there, both ways: a pinned state's valid 1 outranks the live frame's null)
   if (flag === false || flag === 0) return true;
   if (flag === true || flag === 1) return false;
-  if (hv === false || hv === 0) return true;
-  if (at(gradientsOf(r), 'eus') === null) return true;
+  const gradient = at(gradientsOf(r), 'eus');
+  if (gradient !== undefined) return !num(gradient);
+  if (hvpgNotMeasurable(r)) return true;
   return at(r, 'eus') === null && num(at(r, 'lpv')) && num(at(r, 'lhv'));
 }
 /** The EUS-PPG as the engine took it, or null: a finite number only where the verdict allows it. A valid zero is 0. */
@@ -92,15 +94,28 @@ export const eusValid = (r: Rec): boolean => eusValue(r) != null;
 export function eusReason(r: Rec): string | null {
   if (!eusNotMeasurable(r)) return null;
   const why = eusField(r, 'eusReason');
-  return typeof why === 'string' && why ? why : 'left-hepatic-vein-shut';
+  if (typeof why === 'string' && why) return why;
+  // A legacy fingerprint alone cannot establish the left vein's status from a failed catheter study.
+  if (eusField(r, EUS_VALID_KEY) === undefined && at(gradientsOf(r), 'eus') === undefined
+    && hvpgNotMeasurable(r) && at(r, 'hvpgReason') !== 'no-accessible-hepatic-vein') return 'no-eus-verdict';
+  return 'left-hepatic-vein-shut';
 }
 export const EUS_REASON_WORDS: Readonly<Record<string, string>> = Object.freeze({
+  'no-eus-verdict': 'this record does not confirm access to both veins',
   'left-hepatic-vein-shut': 'the left hepatic vein is blocked',
   'left-portal-vein-shut': 'the left portal vein is blocked',
   'left-veins-shut': 'the left portal or left hepatic vein is blocked',
 });
 /** "EUS-PPG not measurable: the left hepatic vein is blocked." for a card with room for it; the empty string where the EUS-PPG can be taken. */
 export const eusWhy = (r: Rec): string => { const k = eusReason(r); return k ? `EUS-PPG ${NOT_MEASURABLE.toLowerCase()}: ${EUS_REASON_WORDS[k] ?? EUS_REASON_WORDS['left-veins-shut']}.` : ''; };
+/** Preserve an engine verdict already present. Older fingerprints always subtracted the pressure nodes,
+ *  even when the metrics explicitly refused EUS. Fill that gap from the same patient's metrics only. */
+export function carryEus<T extends object>(fp: T, metrics: Rec): T {
+  if (at(fp, EUS_VALID_KEY) !== undefined || at(gradientsOf(metrics), 'eus') === undefined) return fp;
+  const value = eusValue(metrics);
+  return Object.assign(fp, { eus: value, eusValid: value !== null, eusReason: eusReason(metrics) });
+}
+
 /** The verdict as a readings map carries it (numbers only), always set so a map merged over an older one never keeps the older 0. */
 export const eusValidityReading = (r: Rec): Record<string, number> => ({ [EUS_VALID_KEY]: eusNotMeasurable(r) ? 0 : 1 });
 

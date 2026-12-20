@@ -40,3 +40,26 @@ test('the build on main runs the gate, the live checkout has its history, nothin
   const scripts = JSON.parse(readFileSync('package.json', 'utf8')).scripts;
   assert.equal(scripts.nightly, undefined); assert.equal(scripts['release:check'], undefined);
 });
+
+test('deploy lint reports missing base refs and still fails on a genuine lint error', async () => {
+  const { deployLint } = await import('../scripts/deploy-lint.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'deploy-lint-'));
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: dir, stdio: 'pipe' });
+  git('init', '-q', '-b', 'main');
+  git('-c', 'user.name=test', '-c', 'user.email=test@example.invalid', 'commit', '--allow-empty', '-m', 'test');
+  const env = { PATH: process.env.PATH };
+  const plan = deployLint(dir, env);
+  assert.equal(plan.env.PPS_SKIP_GIT, '1');
+  assert.equal('PPS_SKIP_GIT' in env, false);
+  assert.equal(plan.label(0), 'lint ok (git checks skipped: no base branch)');
+  assert.equal(plan.label(1), 'lint failed (git checks skipped: no base branch)');
+  for (const branch of ['main', INTEGRATION]) {
+    const ref = 'refs/remotes/origin/' + branch;
+    git('update-ref', ref, 'HEAD');
+    const full = deployLint(dir, plan.env);
+    assert.equal(full.env.PPS_SKIP_GIT, undefined);
+    assert.equal(full.label(0), 'lint ok');
+    assert.equal(full.label(1), 'lint failed');
+    git('update-ref', '-d', ref);
+  }
+});

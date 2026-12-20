@@ -55,9 +55,10 @@ export function Line({ text, read, slide, fp, pill, still = false, seen, minus, 
         const v = read(p.key, p.at);
         // (the HVPG the engine says cannot be measured reads "Not measurable", in no status colour: the engine's hvpgValid rides in the readings beside the number as 0, ui/cuts.ts)
         // (or a stent is in at that state: no HVPG beside it, its flows ride in the readings the same way, hv-flag.ts, F-17)
-        const why = { [HV_VALID_KEY]: read(HV_VALID_KEY, p.at), [EUS_VALID_KEY]: read(EUS_VALID_KEY, p.at), tipsFlow: read('tipsFlow', p.at), dipsFlow: read('dipsFlow', p.at) };
+        const why = { [HV_VALID_KEY]: read(HV_VALID_KEY, p.at), [EUS_VALID_KEY]: read(EUS_VALID_KEY, p.at),
+          stentFlow: read('stentFlow', p.at), tipsFlow: read('tipsFlow', p.at), dipsFlow: read('dipsFlow', p.at) };
         const nm = readingGone(p.key, why);
-        const text = v == null ? '…' : valueText(p.key, { [p.key]: v, ...(nm ? why : null), sbp: read('sbp', p.at), dbp: read('dbp', p.at) }, p.decimals === 0, 'prose', !!p.mean);
+        const text = valueText(p.key, { [p.key]: v, ...(nm ? why : null), sbp: read('sbp', p.at), dbp: read('dbp', p.at) }, p.decimals === 0, 'prose', !!p.mean);
         // (a reading shown eases its box to its own width; one not yet in keeps its typical width, so its arrival does not re-wrap the line)
         const eased = eases && !p.at && text !== VALUE_PENDING;
         const { tone, rate } = v == null || nm ? { tone: null, rate: null } : pillTone(p.key, p.at ? { ...fp, [p.key]: fp?.[`${p.key}@${p.at}`], mapFrom: undefined } : fp);

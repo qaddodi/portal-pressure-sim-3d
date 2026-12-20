@@ -176,7 +176,7 @@ export function ProfilePane({ plot }: PaneProps) {
           }} /></Cv>
       </div>
       <div className="chart-side">
-        <div className="sub">{NOTE_LINE} <span ref={line} className="num" /></div>
+        <div className="sub"><span className="profile-intro">{NOTE_LINE} </span><span ref={line} className="num" /></div>
       </div>
     </div>
   );

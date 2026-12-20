@@ -124,7 +124,7 @@ export function drawMonitor(cv, g, S, st) {
   // (The tape is written whether or not the monitor has room to draw it: a trace recorded while its card was too small is there when it grows.)
   let tp = TAPES.get(cv);
   if (!tp) TAPES.set(cv, tp = createTape());   // alloc-rare: once per monitor canvas
-  if (st.ph === 'run') tapeAdvance(tp, S, Math.min(st.t, S.win[1]), st.v, st.wave); else tapeClear(tp);
+  if (st.ph === 'run' && !st.v?.unavailable) tapeAdvance(tp, S, Math.min(st.t, S.win[1]), st.v, st.wave); else tapeClear(tp);
   TP = tp;
   const p = fitPen(cv, g);
   try { monOn(p, S, st); } finally { p.ctx.end?.(); }
@@ -140,6 +140,11 @@ function monOn({ ctx, w, h: hh }, S, st) {
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
   // (Every word on the monitor at 13 px or more; the header takes the longest form that clears the big reading. Mohammad, 13 Nov 2026: "the fonts are way too small for the size of the monitor".)
   const { big, fs, k: HK } = traceRoom(W, H, 10); FS = fs;
+  if (v?.unavailable && S.unavailable) {
+    ctx.font = FONT(600, FS);
+    monitorNote(ctx, S.unavailable, 0, w, hh / 2);
+    return;
+  }
   // (The header keeps the width it had before its words moved to the axis: it stands above the big number, never beside it, so it may run as far past the number's left as it did; it still ends
   // well inside the monitor, as AX - x is under the number's width.)
   ctx.font = FONT(700, big); const room = W - ctx.measureText('88.8').width - 12;

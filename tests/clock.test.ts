@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createClock, PHASES, scaledDelay, type Env } from '../src/clock/frame.ts';
+import { createClock, MOTION_HITCH_MS, PHASES, scaledDelay, SKIP_MAX_STEPS, type Env } from '../src/clock/frame.ts';
 import { cubicBezier, easeArrive, easeInOutCubic } from '../src/clock/tween.ts';
 import { Ease } from '../src/clock/ease.ts';
 
@@ -163,6 +163,80 @@ function fakeTime() {
   };
   return { env, advance, waiting: () => waits.size };
 }
+
+test('a chart or catheter started during a stalled frame cannot begin with negative elapsed motion', () => {
+  const f = fakeTime(), c = createClock(f.env);
+  const h = c.hold('chart', { draws: 'dom' });
+  f.advance(0);
+  assert.equal(c.motionAt(9400) - c.motionAt(9000), 400, 'a hand-driven scene keeps its own dates');
+  const start = c.motionAt();
+  let stamp = 0;
+  c.after(() => { stamp = c.motionAt(); }, 500);
+  const chart: number[] = [], catheter: number[] = [];
+  c.on('tween', () => catheter.push(c.motionAt() - stamp));
+  c.on('render', (frame) => chart.push(c.motionAt(frame.time) - stamp));
+  f.advance(516); f.advance(16); f.advance(16);
+  assert.deepEqual(chart, [0, 16, 32]);
+  assert.deepEqual(catheter, chart);
+  assert.equal(stamp - start, MOTION_HITCH_MS);
+  h.release();
+});
+
+test('a slow tween and the lens it starts share the frame timestamp', () => {
+  const f = fake(), c = createClock(f.env);
+  const seen: number[] = [];
+  c.on('tween', () => {
+    f.env.now = () => f.at() + 300;
+    seen.push(c.motionAt(c.now()), c.motionAt());
+  });
+  c.on('camera', (frame) => seen.push(c.motionAt(frame.time)));
+  c.invalidate('lens'); f.tick();
+  assert.deepEqual(seen, [f.at(), f.at(), f.at()]);
+});
+
+test('motion time stays continuous through a speed change, freeze, idle and restart', () => {
+  const f = fakeTime(), c = createClock(f.env);
+  const h = c.hold('scene');
+  c.setScale(4); f.advance(0);
+  const start = c.motionAt();
+  const seen: number[] = [];
+  c.afterReal(() => {
+    seen.push(c.motionAt());
+    c.setScale(1); seen.push(c.motionAt());
+    c.freeze(true); seen.push(c.motionAt());
+  }, 100);
+  f.advance(120); f.advance(100);
+  seen.push(c.motionAt()); c.freeze(false); seen.push(c.motionAt());
+  assert.deepEqual(seen, Array(5).fill(start + 4 * MOTION_HITCH_MS));
+  h.release(); f.advance(16); assert.equal(c.awake, false);
+  const idle = c.motionAt();
+  f.advance(800);
+  assert.equal(c.motionAt(), idle + 800);
+  c.invalidate('camera'); f.advance(16);
+  assert.equal(c.motionAt(), idle + 816);
+});
+
+test('skip mode advances the motion clock by each substep, including when the step count is capped', () => {
+  const f = fakeTime(), c = createClock(f.env);
+  c.setSkip(true);
+  const h = c.hold('snapshot');
+  f.advance(16);
+  const first = c.motionAt();
+  const seen: number[] = [], expected: number[] = [];
+  let elapsed = 0;
+  c.afterReal(() => seen.push(c.motionAt()), 500);
+  expected.push(first);
+  c.on('tween', (frame) => {
+    elapsed += frame.motionDt;
+    seen.push(c.motionAt(frame.time), c.motionAt());
+    expected.push(first + elapsed, first + elapsed);
+  });
+  f.advance(SKIP_MAX_STEPS * MOTION_HITCH_MS * 2);
+  assert.equal(elapsed, SKIP_MAX_STEPS * MOTION_HITCH_MS);
+  assert.deepEqual(seen, expected);
+  assert.equal(c.motionAt(), first + elapsed);
+  h.release();
+});
 
 test('clock.now is the env time; setScale makes it run n times faster without a jump, and back', () => {
   const f = fakeTime(), c = createClock(f.env);

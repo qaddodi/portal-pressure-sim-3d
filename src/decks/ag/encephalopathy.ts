@@ -23,8 +23,8 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "A patient whose HE recurs despite lactulose, rifaximin and treatment of every precipitant. Closing the shunt raises the portal pressure, so varices and ascites can develop or worsen."
   ],
   [
-   "Name the two choices that lower the risk of HE after an elective TIPS.",
-   "The narrowest stent that controls the indication, and rifaximin started about 2 weeks before."
+   "What can lower HE risk after elective TIPS for recurrent variceal bleeding?",
+   "Choose the smallest stent that controls bleeding and consider rifaximin about 2 weeks before TIPS."
   ],
   [
    "After an 8 mm TIPS, most of the portal blood bypasses the liver and the patient develops overt HE. What do you do first, and what is the last resort?",
@@ -440,14 +440,14 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "vignette": "A 70-year-old man with alcohol-associated cirrhosis, abstinent for 2 years, has recurrent variceal bleeding despite EVL and carvedilol and is scheduled for TIPS. He has no history of hepatic encephalopathy.",
    "line": "The 8 mm stent lowers the portosystemic gradient (PSG) to {ppg}, under its target ({fact:psg.target|pill}), and liver blood flow holds at {liver} of normal, now mostly arterial.",
    "notes": "The encephalopathy risk index, which scales the fraction of blood bypassing the liver by the severity of cirrhosis and has no clinical validation, is High at both diameters and rises with the stent diameter; the wider stent also sends more portal blood around the liver. "
-    + "Overt HE follows a TIPS in about a third of patients; older age, prior HE, a wider stent and poorer liver function raise the risk. "
-    + "In a randomized trial, 8 mm stents caused less HE than 10 mm stents without more rebleeding, so the narrowest stent that controls the bleeding or the ascites is preferred. "
+    + "Overt HE follows a TIPS in about a third of patients. Older age, prior HE and poorer liver function raise the risk. "
+    + "In a randomized trial to prevent variceal rebleeding, 8 mm covered stents led to less spontaneous overt HE than 10 mm stents, with similar rebleeding rates (Wang, PMID 28506905). "
     + "In another trial (Bureau, Ann Intern Med 2021, 197 patients), rifaximin started 14 days before a TIPS lowered the incidence of overt HE {fact:tips.within-168-days} from 53% to 34%, and Baveno VIII advises considering it before an elective TIPS. "
     + "Before the TIPS, the history of overt HE and its treatment are carefully assessed; a prior episode is not an absolute contraindication, and the decision is individualized. "
     + "In the US rifaximin is available as {fact:rifaximin.dose-550-mg}, and this use is off-label. Sources: Baveno VIII 6.5, 6.14, 6.15, 6.16.",
    "ask": [
     "He has no history of HE. What lowers his risk of HE after the TIPS?",
-    "The narrowest stent that controls the indication, and rifaximin started about 2 weeks before."
+    "Choose the smallest stent that controls bleeding and consider rifaximin about 2 weeks before TIPS."
    ]
   },
   {
@@ -516,7 +516,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
     + "The horizontal axis is the shunted share of the blood.",
    "ask": [
     "Why is the narrowest stent that controls the indication the one to choose?",
-    "A wider stent lowers the PPG further but diverts more portal blood around the liver, and the risk of HE rises with the share that bypasses the liver."
+    "A wider stent lowers the PPG further but diverts more portal blood around the liver, raising the model’s HE risk index."
    ]
   },
   {
@@ -565,7 +565,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
     + "Sources: Baveno VIII 6.5.",
    "ask": [
     "An 8 mm stent brings the PSG {fact:psg.target}. Why not dilate it to 12 mm?",
-    "The PSG is already under its target. A wider stent lowers it slightly more and diverts more hepatic flow, with more HE."
+    "The PSG is already under its target. A wider stent lowers it slightly more and diverts more portal blood, raising the model’s HE risk index."
    ]
   },
   {
@@ -629,7 +629,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "notes": "A spontaneous shunt and a placed one have the same trade-off, and closing or narrowing either reverses it. Treat the precipitant and give lactulose and rifaximin first; turn to the shunt only when HE recurs.",
    "ask": [
     "What is the trade-off of every portosystemic shunt?",
-    "A lower portal pressure gradient, with less portal blood through the liver and more HE."
+    "A lower portal pressure gradient, with less portal blood through the liver and a higher risk of HE."
    ]
   }
  ]

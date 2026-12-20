@@ -117,6 +117,11 @@
 .ab-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); width: 100%; min-height: var(--ab-row); margin: 0; padding: var(--sp-1) 0;
   border: 0; border-top: 1px solid var(--hairline); border-radius: 0; background: none; color: var(--text); font: inherit; text-align: left;
   transition: min-height var(--d-small) var(--ease); }
+/* A compact stepper already fills the row's entire tap height. Paint the divider within that height. */
+.ab[data-fit]:not([data-side]) .ab-row:not(.ab-tg) {
+  min-height: var(--hit); padding-block: 0; border-top: 0;
+  background: linear-gradient(var(--hairline), var(--hairline)) top / 100% 1px no-repeat;
+}
 .ab-tg { cursor: pointer; touch-action: manipulation; }
 .ab-tg:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .ab-rn { display: flex; flex-direction: column; min-width: 0; }

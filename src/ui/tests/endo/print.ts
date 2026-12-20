@@ -2,15 +2,14 @@
 // in the frame app (deck/figures/snap-walk.ts), where the slide's own state is the model's: the field is shaded by its own shader on the charts' shared drawer (endo-under.ts), as the
 // pane does, and kept as a picture under the same bezel the card lays (frame.ts scopeFrame). It is a round picture of the lumen, no card around it. Written as an SVG the notes lay as a figure.
 import { latest } from '../../../engine/index.ts';
-import { gastricUp } from '../../../engine/hales/portal/scenario.js';
+import { scopeExam, fieldInput, overlayInput, liveOverlay } from './exam.ts';
 import { paletteOf } from '../../charts/palette.ts';
 import { paperPalette } from '../../charts/paper-ink.ts';
 import { frameSvg } from '../../charts/svg.ts';
 import { pictureOf } from '../../charts/gl.ts';
 import type { Frame } from '../../charts/scene.ts';
-import { metricsOf } from '../frame.ts';
-import { pinnedVarix } from '../slide/pin.ts';
-import { FieldMotion, OverlayMotion, scopeRatio, type ScopeIn } from './motion.ts';
+import { pinnedVarix, type VarixPin } from '../slide/pin.ts';
+import { FieldMotion, OverlayMotion, type ScopeIn } from './motion.ts';
 import { endoUnder } from './endo-under.ts';
 import { scopeFrame, type OverlayState } from './frame.ts';
 import { readingsOf, type EndoOpt } from './readings.ts';
@@ -21,19 +20,16 @@ export const SCOPE_SIDE = 300, SCOPE_DPR = 3;
 type Any = any;
 
 /** What the scope's field is drawn from for a frame and a slide's options: the slide's own varix size where it pins one, else the model's. Null while the model has no varix to read. Pure. */
-export function scopeInput(f: Any, pin: { d: number } | null, opt: EndoOpt): ScopeIn | null {
-  const vx = metricsOf(f)?.varix;
-  if (!f || !vx) return null;
-  return { d: pin && Number.isFinite(pin.d) ? pin.d : vx.d, ratio: scopeRatio(vx), air: vx.air, bands: f.bands || 0, snap: true, airOpt: opt.air, redOpt: opt.red };
+export function scopeInput(f: Any, pin: VarixPin | null, opt: EndoOpt): ScopeIn | null {
+  const exam = scopeExam(f, pin);
+  return exam ? fieldInput(exam, opt, true) : null;
 }
 
-/** What goes over the scope field in print (jet, blood pool, esophageal balloon), read from the model frame the same way EndoPane draws it. Pure. */
-export function scopeOverlay(f: Any, tearGrow: number): OverlayState {
-  const m = metricsOf(f), over = new OverlayMotion();
-  const bleedNow = !!(f?.bleed?.active && f.bleed.site === 'VAR');
-  const shut = gastricUp(f?.params || {});
-  over.step(0, { balloon: !!f?.params?.balloonEso, shut, bleedNow, total: f?.bleed?.total ?? 0, still: true });
-  return { balloon: over.bal, jet: over.jet, pool: over.pool, rate: m?.bleeding?.rate, hr: m?.vitals?.hr ?? m?.hr, seconds: 0.3, tearGrow };
+/** Use the same exam for the bleed and balloons as for the varix, even while the picture is being drawn. */
+export function scopeOverlay(f: Any, tearGrow: number, pin: VarixPin | null = null): OverlayState {
+  const exam = pin ? scopeExam(f, pin) : liveOverlay(f), over = new OverlayMotion();
+  if (exam) over.step(0, overlayInput(exam, true));
+  return { balloon: over.bal, jet: over.jet, pool: over.pool, rate: exam?.rate, hr: exam?.hr, seconds: 0.3, tearGrow };
 }
 
 /** The caption, in a textbook's words: the view and what it shows (the size word, red wale marks, active bleeding and bands; never a measurement, the slide's key line gives those). Pure. */
@@ -61,9 +57,9 @@ export async function scopePaperSvg(opt: EndoOpt, id: string): Promise<string | 
   const st = field.state, rd = readingsOf(f, opt, pin);
   if (!rd) return null;
   const pal = paperPalette(paletteOf('light')), px = Math.round(SCOPE_SIDE * SCOPE_DPR);
+  const over = scopeOverlay(f, st.g, pin);
   const href = await pictureOf(endoUnder(() => ({ st, size: SCOPE_SIDE })), px, px, 0.92);
   if (!href) return null;
-  const over = scopeOverlay(f, st.g);
   const frame = scopeFrame({ field: st, over }, SCOPE_SIDE, pal, 'Endoscopic view of the distal esophagus');
   // (the picture is the whole box, round: the bezel over it covers its edge)
   const shown: Frame = { ...frame, caption: scopeCaption({ ...rd, ...redDrawn(st.red) }, over.jet > 0), picture: { href, x: 0, y: 0, w: SCOPE_SIDE, h: SCOPE_SIDE, r: SCOPE_SIDE / 2 } };

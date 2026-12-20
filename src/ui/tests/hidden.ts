@@ -33,6 +33,8 @@ export const HV_BLOCKED = 'hvBlocked';
 export { HV_STENTED };
 /** The marker that says the EUS-PPG cannot be taken: its own verdict (the left hepatic vein, audit H3), which the HVPG's flag misses where only that vein is shut. */
 export const EUS_BLOCKED = 'eusBlocked';
+/** An invalid catheter study with a confirmed independent left-sided EUS reading. */
+export const EUS_AVAILABLE = 'eusAvailable';
 
 export interface HiddenIn {
   /** the view's own hidden set (st.hiddenReadouts) */
@@ -56,7 +58,8 @@ export function hiddenOf({ base = null, presenting = false, measured = false, pa
   const id = `${why ?? ''}|${noEus ? 1 : 0}`;
   let set = cache.sets.get(id);
   if (!set) {
-    set = new Set([...(base ?? []), ...(why === 'blocked' ? ['trueHVPG', HV_BLOCKED] : why ? ['trueHVPG', HV_STENTED] : []), ...(noEus ? [EUS_BLOCKED] : [])]);
+    const eus = noEus ? [EUS_BLOCKED] : why === 'blocked' ? [EUS_AVAILABLE] : [];
+    set = new Set([...(base ?? []), ...(why === 'blocked' ? ['trueHVPG', HV_BLOCKED] : why ? ['trueHVPG', HV_STENTED] : []), ...eus]);
     cache.sets.set(id, set);
   }
   return set;

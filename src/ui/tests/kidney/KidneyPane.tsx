@@ -12,7 +12,7 @@ import { fadeAttrs } from '../../fade.tsx';
 import { metricsOf, paramsNow } from '../frame.ts';
 import { kidneyView, WORDS, type KidneyTab, type KidneyView, type NaPart, type Reading } from './model.ts';
 import { iapRingSvg } from './kidney-figure.ts';
-import { BP, BLOOD_FIG, HERO_STACK, NA_NAME, NA_ORDER, NO_READING, atMmHg, bloodOf, heroW, naOf, splitOf } from './derive.ts';
+import { BP, BLOOD_FIG, MAP_FLOOR, MAP_LABEL_Y, MAP_LEADER, READING_X, NA_NAME, NA_ORDER, NO_READING, bloodOf, heroW, naOf, splitOf } from './derive.ts';
 import './kidney.css';
 import { useView } from '../views.ts';
 import { shallow } from '../../live/live.ts';
@@ -101,7 +101,8 @@ export function SodiumScreen() {
  *  width whatever the scale (non-scaling-stroke), so a change of pressure glides as a transform. */
 const RUN = `M-2000,0 H${(BP.xb - 6 + 0.5).toFixed(2)}`;
 const BEND = `M${(BP.xb - 6).toFixed(2)},0 C${(BP.xb + BP.bend * 0.15).toFixed(2)},0 ${(BP.x1 - BP.bend * 0.55).toFixed(2)},1 ${BP.x1.toFixed(2)},1`;
-const MAP65 = atMmHg(65);
+const perfWords = WORDS.perf.split(' ');
+const besidePerf = (v: KidneyView) => ({ x: 22 + heroW(blood('perf')(v)) });
 const ty = (y: number): Record<string, string> => ({ transform: `translateY(${y.toFixed(2)}px)` });
 
 /** A reading drawn in the picture (SVG text, so it moves with the picture's transforms on every browser): number, arrow, unit, normal, as Read prints them. */
@@ -150,6 +151,10 @@ export function BloodScreen() {
             <stop className="kd-mask-on" offset="0" /><stop className="kd-mask-off" offset="1" /></linearGradient>
           <mask id="kd-mask-d" maskUnits="userSpaceOnUse" x="-400" y="0" width="420" height={h + 4}><rect x="-400" y="0" width="420" height={h + 4} fill="url(#kd-fade-d)" /></mask>
         </defs>
+        {has ? <g transform={`translate(-${MAP_LEADER},0)`} stroke="var(--caution)" strokeWidth="1" strokeDasharray="3 3" opacity="0.55">
+          <line x1={12 + MAP_LEADER} x2="100%" y1={MAP_FLOOR} y2={MAP_FLOOR} />
+          <svg x="100%" width="1" height={h} overflow="visible"><path fill="none" d={`M0,${MAP_FLOOR} V${MAP_LABEL_Y - 4} h5`} /></svg>
+        </g> : null}
         <g mask="url(#kd-mask-l)">
           <svg x="100%" y="0" width="1" height={h} overflow="visible">
             <g mask="url(#kd-mask-d)"><path className="kd-ureter-c" d={U} /><path className="kd-ureter" d={U} /></g>
@@ -160,24 +165,28 @@ export function BloodScreen() {
         {has ? <>
           {/* Baveno VIII 4.6 MAP 65 floor reference line on the shared mmHg axis. 16 Dec: it said "hold", which read as advice to hold the beta-blocker; */}
           {/* the line is the lower limit the MAP stays above. */}
-          <line x1={12} x2="96%" y1={MAP65} y2={MAP65} stroke="var(--caution)" strokeWidth="1" strokeDasharray="3 3" opacity="0.55" />
-          <text x={50} y={MAP65 - 4} className="kd-t" fill="var(--text-3)" opacity="0.75">MAP 65 floor</text>
+          <text x="100%" dx={-6} y={MAP_LABEL_Y} textAnchor="end" className="kd-t" fill="var(--text-3)" opacity="0.75">MAP 65 floor</text>
           {/* the gap: a double arrow from vessel to vessel, its shaft a unit line stretched by a scale, its heads carried by translation */}
           <K as="path" className="kd-arrow kd-gap" d="M4,0 V1" vectorEffect="non-scaling-stroke"
             style={(v) => ({ transform: `translateY(${(bloodOf(v).yA + 7).toFixed(2)}px) scaleY(${(bloodOf(v).yV - bloodOf(v).yA - 15).toFixed(3)})` })} />
           <K as="path" className="kd-arrow kd-gap" d="M1,3 L4,0 L7,3" style={(v) => ty(bloodOf(v).yA + 7)} />
           <K as="path" className="kd-arrow kd-gap" d="M1,-3 L4,0 L7,-3" style={(v) => ty(bloodOf(v).yV - 8)} />
-          <K as="g" className="kd-wd" style={(v) => ty(bloodOf(v).yA)}>
-            <K as="text" className="kd-t" x={50} y={-30} attrs={(v) => ({ 'data-off': v.blood?.art.dir ? '' : undefined })}>{WORDS.artery}</K><ReadT x={50} y={-9} at={blood('art')} /></K>
-          <K as="g" className="kd-wd" style={(v) => ty(bloodOf(v).yV)}>
-            <K as="text" className="kd-t" x={50} y={25} attrs={(v) => ({ 'data-off': v.blood?.vein.dir ? '' : undefined })}>{WORDS.vein}</K><ReadT x={50} y={47} at={blood('vein')} /></K>
+          <K as="g" className="kd-wd" style={(v) => ty(bloodOf(v).artAt)}>
+            <K as="text" className="kd-t" x={READING_X} y={-30} attrs={(v) => ({ 'data-off': v.blood?.art.dir ? '' : undefined })}>{WORDS.artery}</K>
+            <ReadT x={READING_X} y={-9} at={blood('art')} /></K>
+          <K as="g" className="kd-wd" style={(v) => ty(bloodOf(v).veinAt)}>
+            <K as="text" className="kd-t" x={READING_X} y={25} attrs={(v) => ({ 'data-off': v.blood?.vein.dir ? '' : undefined })}>{WORDS.vein}</K>
+            <ReadT x={READING_X} y={47} at={blood('vein')} /></K>
           <K as="g" className="kd-wd" style={(v) => ty(bloodOf(v).mid)}>
             {/* over the number where the gap holds both, beside it where it does not; the two crossfade */}
-            <K as="g" className="kd-hero" attrs={(v) => ({ 'data-on': bloodOf(v).clear >= HERO_STACK ? '' : undefined })}>
+            <K as="g" className="kd-hero" attrs={(v) => ({ 'data-on': bloodOf(v).stacked ? '' : undefined })}>
               <text className="kd-t" x={16} y={-9}>{WORDS.perf}</text><ReadT x={16} y={21} at={blood('perf')} hero />
             </K>
-            <K as="g" className="kd-hero" attrs={(v) => ({ 'data-on': bloodOf(v).clear >= HERO_STACK ? undefined : '' })}>
-              <ReadT x={16} y={11} at={blood('perf')} hero /><K as="text" className="kd-t" y={11} attrs={(v) => ({ x: 24 + heroW(blood('perf')(v)) })}>{WORDS.perf}</K></K>
+            <K as="g" className="kd-hero" paintOrder="stroke" stroke="var(--surface-2)" strokeWidth={4} strokeLinejoin="round"
+              attrs={(v) => ({ 'data-on': bloodOf(v).stacked ? undefined : '' })}>
+              <ReadT x={16} y={11} at={blood('perf')} hero />
+              <K as="text" className="kd-t" y={-3} attrs={besidePerf}>{perfWords[0]}<K as="tspan" y={12} attrs={besidePerf}>{perfWords[1]}</K></K>
+            </K>
           </K>
         </> : null}
       </K>

@@ -230,9 +230,9 @@ const DECK_DATA: CopiedDeck = {
      + "of recent PVT without cirrhosis, anticoagulation recanalized the portal vein in 39%, the splenic vein in 80% and the superior mesenteric vein in 73%, "
      + "and splenic vein obstruction and ascites predicted failure; in a retrospective study recanalization was 62% when treatment began within a week of "
      + "symptoms and under {fact:share.under-20-pct} when later. In this patient the thrombus clears completely over 6 months, the favorable case rather than "
-     + "the average, and the cross-section at 6 months shows a fully patent lumen with no residual thrombus. Untreated, the thrombus persists, and "
-     + "{fact:interval.within-6-months} the varices enlarge, splenomegaly develops and the platelet count falls, which is cavernous transformation (described "
-     + "below).",
+     + "the average, and the cross-section at 6 months shows a fully patent lumen with no residual thrombus. In the untreated simulation the vein stays blocked "
+     + "and the varices enlarge {fact:interval.within-6-months}. Splenomegaly and thrombocytopenia can also result from portal hypertension. "
+     + "Cavernous transformation means a network of venous channels forms in or around the thrombosed portal vein (De Gaetano, PMID 7572494).",
    "ask": [
     "How long is anticoagulation continued for recent PVT without cirrhosis?",
     "{fact:interval.ge-6-months}, started as soon as possible (Baveno VIII 9.6, 9.8); long term when a permanent major risk factor remains (9.10)."
