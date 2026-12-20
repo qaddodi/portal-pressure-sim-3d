@@ -10,8 +10,17 @@ export const GATES = [STENT_SITES.proximal, STENT_SITES.mid, STENT_SITES.distal]
 export const HEAD = 1.2;
 export const GUTTER = 24, CHART_H = 190, CHART_H_WIDE = 196, WIDE = 460;
 
-/** The figure's rows for a card W px wide: px a cm along, px a mm across, the stent's two ends, the axis, the rows of words and the heights. Written into o. */
-export function figLayout(W, { labels = true, chart = false } = {}, o = {}) {
+/** @typedef {{ W: number, pxCm: number, k: number, x0: number, x1: number, pvH: number, hvH: number, labY: number, brY: number, cy: number, gateY: number }} FigRows */
+/** @typedef {{ heroH: number, chart: boolean, chH: number, cTop: number, titleY: number, plotTop: number, plotBot: number, ladTop: number, pZero: number, h: number }} FigBoxes */
+/** @typedef {FigRows & FigBoxes & { [name: string]: number | boolean }} FigLayout */
+/**
+ * The figure's rows for a card W px wide: px a cm along, px a mm across, the stent's two ends, the axis, the rows of words and the heights. Written into o.
+ * @param {number} W
+ * @param {{ labels?: boolean, chart?: boolean }} [opts]
+ * @param {FigLayout} [o]
+ * @returns {FigLayout}
+ */
+export function figLayout(W, { labels = true, chart = false } = {}, o = /** @type {FigLayout} */ ({})) {
   o.W = W;
   o.pxCm = W / (REF_CM + 2 * VEIN_CM); o.k = o.pxCm / 10;
   o.x0 = VEIN_CM * o.pxCm; o.x1 = W - VEIN_CM * o.pxCm;

@@ -42,7 +42,7 @@ const elsewhere = bakesElsewhere({ onMain, env: process.env });
 const chartArgs = chartArgsFor({ onMain, elsewhere }), startsArgs = startsArgsFor({ elsewhere });
 // (no Lobule collagen-times bake since 10 Dec: the strands replaced that atlas and nothing on the page read the file, yet a failed bake could stop a main build; audit 5.1)
 const [weldCode, skinCode, organCode, chartCode, patientsCode, startsCode, tsc, lint] = await Promise.all([...['bake-welds.mjs', 'bake-skins.mjs', 'bake-organs.mjs', 'bake-charts.mjs', 'bake-patients.mjs', 'bake-starts.mjs'].map(bakeNow),
-  capture([fileURLToPath(new URL('../node_modules/typescript/lib/tsc.js', import.meta.url)), '--noEmit']), capture([fileURLToPath(new URL('./lint.mjs', import.meta.url))])]);
+  capture([fileURLToPath(new URL('./typecheck.mjs', import.meta.url))]), capture([fileURLToPath(new URL('./lint.mjs', import.meta.url))])]);
 // (the Lobule's weld plan: a phone plans nothing, it fetches the file)
 if (weldCode !== 0) { console.warn('warning: the Lobule weld plan was not baked; the page will plan it in a worker'); failed.push('weld bake'); }
 // (the Anatomy's junction skins: planning and meshing the 14 of them is seconds of CPU, a stall before the first picture)

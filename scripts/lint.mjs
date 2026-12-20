@@ -13,7 +13,7 @@ import { commentJudged } from './comment-lines.mjs';
 import { newTestFileProblems } from './test-growth.mjs';
 import { checkDup } from './dup-blocks.mjs';
 import { reachability, judge as judgeReach, readAllowed } from './reachability.mjs';
-import { countGreps, judgeGreps, grepExempt } from './source-grep-ratchet.mjs';
+import { countGreps, countReads, judgeGreps, grepExempt } from './source-grep-ratchet.mjs';
 import { ratchetCounts, judgeRatchet, RATCHET_KEYS, RATCHET_RULE, RATCHET_HINT } from './css-ratchets.mjs';
 import { held, saysWhy, legacyFile, legacyCounts, judgeLegacy, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, judgeCssShape, wideHasHits, reducedMotionCounts, judgeReducedMotion, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, naSpellingHits, storesMade, storeTableProblems, importCycles } from './lint-rules.mjs';
 
@@ -74,6 +74,9 @@ for (const f of tracked) if (f.endsWith('.css') && f.startsWith('src/')) for (co
   const grepsVs = versus(fk, testFiles, (list) => Object.fromEntries(list.map(({ path, text }) => [path, countGreps(text)]).filter(([, n]) => n)));
   const greps = judgeGreps(grepsVs.now, grepsVs.then);
   if (greps.over.length) problems.push(`source-grep ratchet: ${greps.over.length} test file(s) have more raw-source greps than at the fork point (read the assembled text through tests/shader-text.ts, check the behaviour or add a lint rule; the allowance is frozen):`, ...greps.over.slice(0, 12).map((o) => `  ${o}`), ...(greps.over.length > 12 ? [`  ... and ${greps.over.length - 12} more (node scripts/source-grep-ratchet.mjs lists them all)`] : []));
+  const readsVs = versus(fk, testFiles, (list) => Object.fromEntries(list.map(({ path, text }) => [path, countReads(text)]).filter(([, n]) => n)));
+  const reads = judgeGreps(readsVs.now, readsVs.then);
+  if (reads.over.length) problems.push(`source-read ratchet: ${reads.over.length} test file(s) read more code files than at the fork point (a test checks behaviour, not source text: docs/tests-check-behaviour.md; import the function and call it):`, ...reads.over.slice(0, 12).map((o) => `  ${o}`));
   const frozen = checkFrozen(root);
   problems.push(...frozen.problems);
   if (frozen.skipped) skipped.push('frozen allowances');

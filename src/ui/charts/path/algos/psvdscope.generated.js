@@ -1,4 +1,3 @@
-// @ts-nocheck
 // PSVD or NCPF: is a scope needed? Baveno VIII 8.46 to 8.48 (checked on guidelines/baveno-viii-2026.pdf, 7 Nov 2026):
 //   8.46 screening for gastroesophageal varices at diagnosis (strong); repeat every 2 years with no varices, every 1 year with small varices.
 //   8.47 at diagnosis and in follow-up, no endoscopy if SSM is <40 kPa and bilirubin <1 mg/dL (<17 µmol/L). A patient at exactly SSM 40,

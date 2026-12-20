@@ -1,5 +1,6 @@
-import { EDGES, dopplerK, stentReadsOf, stentGate } from '../../../../engine/hales/portal/topology.js';
-import { gateKindsFromParams, reductionJet, kindOf } from '../../../../engine/hales/portal/stent-geom.js';
+import { EDGES, dopplerK, stentGate } from '../../../../engine/hales/portal/topology.js';
+import { reductionJet, kindOf } from '../../../../engine/hales/portal/stent-geom.js';
+import { gateKindsFromParams, stentReadsOf } from '../../../../engine/stent-typed.js';
 import { stentStill } from '../../../../engine/hales/portal/flow-cuts.js';
 import { velNormal, judgeFlow } from '../../../../scene/lenses/vel-normal.js';
 import { pulsatility } from '../../kit/doppler-marks.js';
@@ -147,6 +148,7 @@ export function createReading(env) {
   // (seen: the reading the strip shows, signed and at the stent's gate, and the open stent's velocity its segment tiles read from: a stent's
   // words are judged on the numbers beside them, so "Patent" never sits beside a 191, nor "High velocity" beside a 189.)
   const SEEN = { gated: NaN, open: NaN };
+  /** @param {{ gated: number, open: number } | null} [seen] */
   function interpret(r0, g = 1, seen = null) {
     const p = meta(), normal = normalOf(p), open = Math.abs(r0.mean);
     let r = r0;
@@ -173,12 +175,13 @@ export function createReading(env) {
       // the right too) runs back toward it, often slowly, so slow reversed flow there is still a direction, not stasis.
       // The right branch probe sits between the bifurcation and a TIPS, so it flows on toward the stent, hepatopetal.
       const stent = frame?.D ? (frame.D[EI.TIPS] > 0 ? 'TIPS' : frame.D[EI.DIPS] > 0 ? 'DIPS' : null) : null;
+      const stentId = stent ?? '';   // (the notes are only read with a branch, which needs a stent)
       const branch = stent && (p.id === 'PVH_L' || p.id === 'PVH_R') ? p.id : null;
       const toStent = branch === 'PVH_R' && stent === 'TIPS' ? 1 : -1;
       if (branch && (toStent < 0 ? r.mean < -2 : r.mean > 2)) {
         dir = toStent < 0 ? 'Hepatofugal' : 'Hepatopetal'; sev = 'ok';
         pattern = pi > 0.5 ? 'Pulsatile' : pi > PORTAL_PHASIC_PI ? 'Phasic' : 'Monophasic';
-        note = toStent < 0 ? NOTE_BACK[stent] : 'Expected with a TIPS: the segment before the stent flows hepatopetal into it; beyond the stent the right branches are hepatofugal.';
+        note = toStent < 0 ? NOTE_BACK[stentId] : 'Expected with a TIPS: the segment before the stent flows hepatopetal into it; beyond the stent the right branches are hepatofugal.';
         return say(dir, sev, pattern, note, pi, true);
       }
       if (!reverses && (j.none || j.stasis)) { dir = 'Stasis'; sev = 'danger'; }
@@ -195,7 +198,7 @@ export function createReading(env) {
         : pattern === 'Monophasic' ? 'Hepatopetal and continuous: a stiff liver, as in cirrhosis, damps the phasicity a healthy portal vein shows.'
         : 'Normal: hepatopetal with mild phasicity.';
       // Flow toward the liver in a branch that a working stent would reverse: the stent no longer draws it, as when it narrows.
-      if (branch && dir === 'Hepatopetal') { sev = 'caution'; note = NOTE_NOT_EXPECTED[stent]; }
+      if (branch && dir === 'Hepatopetal') { sev = 'caution'; note = NOTE_NOT_EXPECTED[stentId]; }
     } else if (p.kind === 'hepatic') {
       dir = r.mean < 0 ? 'Reversed' : 'Toward the heart'; sev = r.mean < 0 ? 'danger' : 'ok';
       // A reversal over 15 cm/s and 0.4 of the forward peak is more than the a-wave: tricuspid regurgitation or a high atrium.

@@ -15,6 +15,9 @@ export const POLL_MS = 100;         // motion-scale: not a move (a wait's timing
 /**
  * Is anything still arriving? The presenter changing cards, the camera or the view change gliding, the lobule's camera, a card not yet styled, a running animation that will
  * end, fonts loading. pps: window.pps (or a stand-in); doc: the document, or null for the motion half only; anims(doc): the animation list; changing: frame.js inChange().
+ * @param {*} pps
+ * @param {Document|null} [doc]
+ * @param {{ anims?: (doc: Document) => Animation[], changing?: boolean }} [opts]
  */
 function pageBusy(pps, doc = null, { anims = () => [], changing = false } = {}) {
   try {
@@ -30,7 +33,8 @@ function pageBusy(pps, doc = null, { anims = () => [], changing = false } = {}) 
     if (doc.querySelector(held ? '.pz-load.on, .pz-cover, .action-card.ac-prep' : '.pz-load.on, .pz-cover, .pz.pz-prep, .pz-text[aria-busy="true"], .pz-data[aria-busy="true"], .action-card.ac-prep')) return true;
     if (doc.fonts && doc.fonts.status === 'loading') return true;
     // (The Doppler pane's marker glides to each new reading of the live model, always: a gallery page's own chrome and that marker are not motion to wait for.)
-    const running = anims(doc)?.some((a) => a.playState === 'running' && Number.isFinite(a.effect?.getTiming?.().iterations) && !a.effect?.target?.closest?.('[data-gallery], .dop-mark'));
+    const tgt = (a) => /** @type {KeyframeEffect|null} */ (a.effect)?.target;
+    const running = anims(doc)?.some((a) => a.playState === 'running' && Number.isFinite(a.effect?.getTiming?.().iterations) && !tgt(a)?.closest?.('[data-gallery], .dop-mark'));
     if (running) return true;
   } catch { /* (a page that cannot be asked is not held up) */ }
   return false;

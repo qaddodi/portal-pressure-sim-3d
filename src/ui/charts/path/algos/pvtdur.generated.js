@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Recent portal vein clot: how long to anticoagulate. Baveno VIII 9.6 to 9.10 (checked on guidelines/baveno-viii-2026.pdf, 7 Nov 2026):
 //   9.6 anticoagulate at once, at a therapeutic dose (strong). 9.7 with recent SMV extension, assess for intestinal ischaemia.
 //   9.8 ≥6 months (strong); stopping may be considered (weak) after complete recanalisation at 3 months, with the reversible risk factor

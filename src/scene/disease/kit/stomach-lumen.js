@@ -7,7 +7,7 @@ export const STO_Y0 = 258, STO_DY = 4, STO_N = 80;
 
 // SEAM_D as a polygon (its curves cut into short chords).
 function outline() {
-  const toks = SEAM_D.match(/[MLCZ]|-?\d+(?:\.\d+)?/g), pts = [];
+  const toks = /** @type {RegExpMatchArray} */ (SEAM_D.match(/[MLCZ]|-?\d+(?:\.\d+)?/g)), pts = [];
   let i = 0, cur = [0, 0];
   const num = () => parseFloat(toks[i++]);
   while (i < toks.length) {

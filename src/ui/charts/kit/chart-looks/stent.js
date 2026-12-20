@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The stent cards' looks (src/ui/tool-stent.js, 16 Nov 2026): the side view of a TIPS or DIPS and the staircase of where its pressure goes.
 // New entries, so no stylesheet rule is behind them: the colours are the app's own tokens (the stent's metal, the veins' colours, the
 // flow and ramp colours the figure uses), the words' size is the builder's font-size attribute (12 px on screen, as the cross-section's).

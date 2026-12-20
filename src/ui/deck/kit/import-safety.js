@@ -1,4 +1,5 @@
-// @ts-nocheck (its own file, kept character for character)
+// @ts-check
+
 // Checks for what an imported or shared deck may carry into the page. Pure strings and objects (no DOM), so the
 // same code runs in the app, in the notes tab's HTML and in the tests.
 //
@@ -23,9 +24,11 @@ const ATTR = /\s+([A-Za-z-]+)\s*=\s*"([^"]*)"/g;
 const ENTITY = /&(?:[A-Za-z][A-Za-z0-9]{1,31}|#[0-9]{1,7}|#x[0-9A-Fa-f]{1,6});/y;
 const MAX_ML = 4000, MAX_DEPTH_ML = 24;
 
+/** @param {unknown} ml @returns {string | null} */
 export function cleanMathML(ml) {
   if (typeof ml !== 'string' || !ml || ml.length > MAX_ML) return null;
   let out = '', i = 0;
+  /** @type {string[]} */
   const stack = [];
   while (i < ml.length) {
     const c = ml[i];
@@ -62,7 +65,7 @@ export function cleanMathML(ml) {
   return stack.length ? null : out;
 }
 
-/** A slide's eq pair [MathML, legend]: its markup cleaned, or null. */
+/** A slide's eq pair [MathML, legend]: its markup cleaned, or null. @param {unknown} eq @returns {[string, string] | null} */
 export const cleanEq = (eq) => {
   if (!Array.isArray(eq) || eq.length < 1 || eq.length > 2) return null;
   const ml = cleanMathML(eq[0]);
@@ -78,6 +81,7 @@ const GROUPS = new Set(['tips', 'dips', 'stenosis', 'thrombus', 'fibrosis', 'sco
 // (The bare names are the engine's ranged numbers, its own list (scenario.js PARAM_RANGES, engine review H1, 3 Dec 2026), so a curve can only drive a number the gate clamps; never the seed.)
 const NAMES = new Set(Object.keys(PARAM_RANGES).filter((k) => k !== 'seed'));
 
+/** @param {unknown} p */
 export function safeParamPath(p) {
   if (typeof p !== 'string' || !p || p.length > 60) return false;
   const keys = p.split('.');
@@ -86,37 +90,52 @@ export function safeParamPath(p) {
 }
 
 /** Whether anywhere in an imported value an own key is a prototype key, or a `param` names an unsafe setting. Returns the first offending path text, or ''. */
+/** @param {unknown} v @param {number} [depth] @param {Set<unknown>} [seen] @returns {string} */
 export function unsafeIn(v, depth = 0, seen = new Set()) {
   if (!v || typeof v !== 'object' || depth > 60 || seen.has(v)) return '';
   seen.add(v);
   if (Array.isArray(v)) { for (const x of v) { const r = unsafeIn(x, depth + 1, seen); if (r) return r; } return ''; }
-  for (const k of Object.keys(v)) {
+  const rec = /** @type {Record<string, unknown>} */ (v);
+  for (const k of Object.keys(rec)) {
     if (BAD_KEYS.has(k)) return k;
-    if (k === 'param' && typeof v[k] === 'string' && !safeParamPath(v[k])) return `param “${v[k].slice(0, 40)}”`;
-    const r = unsafeIn(v[k], depth + 1, seen);
+    const val = rec[k];
+    if (k === 'param' && typeof val === 'string' && !safeParamPath(val)) return `param “${val.slice(0, 40)}”`;
+    const r = unsafeIn(val, depth + 1, seen);
     if (r) return r;
   }
   return '';
 }
 
 // ── Setting paths on a params object ──
+/** @param {unknown} o @param {string} k @returns {boolean} */
 const ownKey = (o, k) => o !== null && typeof o === 'object' && Object.hasOwn(o, k);
+/** @param {unknown} p @returns {string[]} */
 export const pathOf = (p) => String(p || '').split('.').filter(Boolean);
 /** The value at a dotted path of a params object (own properties only; a prototype path reads nothing). */
-export const getAt = (o, path) => (safeParamPath(path) ? pathOf(path).reduce((x, k) => (ownKey(x, k) ? x[k] : undefined), o) : undefined);
+/** @param {unknown} o @param {string} path @returns {unknown} */
+export const getAt = (o, path) => (safeParamPath(path) ? pathOf(path).reduce((x, k) => (ownKey(x, k) ? /** @type {Record<string, unknown>} */ (x)[k] : undefined), o) : undefined);
 /** The params patch that sets path to v (a TIPS or DIPS diameter switches its shunt on), merged over also. */
+/** @typedef {{ [key: string]: unknown }} Tree */
+/** @param {string} path @param {unknown} v @param {Tree | null} [also] @returns {Tree} */
 export function patchOf(path, v, also = null) {
-  const keys = pathOf(path), out = also ? structuredClone(also) : {};
+  const keys = pathOf(path);
+  /** @type {Tree} */
+  const out = also ? structuredClone(also) : {};
   if (!safeParamPath(path)) return out;   // (an unsafe path, e.g. through __proto__, changes nothing)
   let at = out;
-  keys.slice(0, -1).forEach((k) => { at = at[k] = ownKey(at, k) && at[k] && typeof at[k] === 'object' ? at[k] : {}; });
-  at[keys.at(-1)] = v;
+  keys.slice(0, -1).forEach((k) => { const next = at[k]; at = /** @type {Tree} */ (at[k] = ownKey(at, k) && next && typeof next === 'object' ? next : {}); });
+  at[/** @type {string} */ (keys.at(-1))] = v;
   if (keys.length === 2 && (keys[0] === 'tips' || keys[0] === 'dips') && keys[1] === 'd') at.on = true;
   return out;
 }
 /** b merged over a (objects key by key, anything else replaced), a fresh copy. */
+/** @param {Tree | null | undefined} a @param {Tree | null | undefined} b @returns {Tree} */
 export function mergeOf(a, b) {
+  /** @type {Tree} */
   const out = a && typeof a === 'object' ? structuredClone(a) : {};
-  for (const [k, v] of Object.entries(b || {})) if (!BAD_KEYS.has(k)) out[k] = v && typeof v === 'object' && !Array.isArray(v) && out[k] && typeof out[k] === 'object' ? mergeOf(out[k], v) : structuredClone(v);
+  for (const [k, v] of Object.entries(b || {})) {
+    const was = out[k];
+    if (!BAD_KEYS.has(k)) out[k] = v && typeof v === 'object' && !Array.isArray(v) && was && typeof was === 'object' ? mergeOf(/** @type {Tree} */ (was), /** @type {Tree} */ (v)) : structuredClone(v);
+  }
   return out;
 }

@@ -33,7 +33,9 @@ const RING_STEPS = 40;   // (points per half ring: about 16 per crown, so a crow
  * Returns { backBare, backCov, graft: [[d, opacity]], frontBare, frontCov, glint, band, tab } (path data; '' or [] where there is none).
  */
 export function stentLookD(f, A, bare = A, k = 1) {
-  const e = A * Math.min(1, Math.max(0, k)), out = { backBare: '', backCov: '', graft: [], frontBare: '', frontCov: '', glint: '', band: '', tab: '' };
+  /** @type {{ backBare: string, backCov: string, graft: [string, number][], frontBare: string, frontCov: string, glint: string, band: string, tab: string }} */
+  const out = { backBare: '', backCov: '', graft: [], frontBare: '', frontCov: '', glint: '', band: '', tab: '' };
+  const e = A * Math.min(1, Math.max(0, k));
   if (!(e > 0.5)) return out;
   const p0 = f(0, 1), q0 = f(0, -1), R0 = Math.hypot(p0[0] - q0[0], p0[1] - q0[1]) / 2 || 1, u = R0 / 12;   // (u: the mocks' unit, a twelfth of the half-width)
   const covered = bare > 0.5 && bare < A - 4 * u;
@@ -160,11 +162,13 @@ export function stentLookD(f, A, bare = A, k = 1) {
  * frame's units), ampB / ampC how far the bare and covered rings reach in from their wall.
  * Returns { wall, backBare, backCov, frontBare, frontCov, glint, band, tab, graft: [] } (path data; '' where there is none): wall is the cover's two bands (filled), the
  * rest are strokes.
+ * @param {{ t?: number, step?: number, ampB?: number, ampC?: number }} [opts]
  */
 export function stentCutD(f, A, bare = A, opts = {}) {
+  /** @type {{ wall: string, backBare: string, backCov: string, frontBare: string, frontCov: string, glint: string, band: string, tab: string, graft: [string, number][] }} */
   const out = { wall: '', backBare: '', backCov: '', frontBare: '', frontCov: '', glint: '', band: '', tab: '', graft: [] };
   if (!(A > 0.5)) return out;
-  const t = opts.t > 0 ? opts.t : 1.6, step = Math.max(2, opts.step > 0 ? opts.step : 6), ampB = opts.ampB ?? 3, ampC = opts.ampC ?? 2;
+  const ot = opts.t ?? 0, os = opts.step ?? 0, t = ot > 0 ? ot : 1.6, step = Math.max(2, os > 0 ? os : 6), ampB = opts.ampB ?? 3, ampC = opts.ampC ?? 2;
   const covered = bare > 0.5 && bare < A - 2 * step, SB = covered ? bare : A;
   const P = (q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
   // a point `off` outside the lumen's edge on wall v (outside: away from the other wall)

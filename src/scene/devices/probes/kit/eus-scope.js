@@ -157,7 +157,7 @@ export const GLUE_PATH_HALF = 16, GLUE_PATH_STEP = 0.5;
 export function lumenPath(P, f, half) {
   const cum = [0];
   for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
-  const L = cum.at(-1), d0 = Math.max(0, f * L - half), d1 = Math.min(L, f * L + half), n = Math.max(2, Math.round((d1 - d0) / GLUE_PATH_STEP) + 1);
+  const L = cum[cum.length - 1], d0 = Math.max(0, f * L - half), d1 = Math.min(L, f * L + half), n = Math.max(2, Math.round((d1 - d0) / GLUE_PATH_STEP) + 1);
   const x = new Float64Array(n), y = new Float64Array(n), tx = new Float64Array(n), ty = new Float64Array(n);
   let j = 1;
   for (let i = 0; i < n; i++) {
@@ -194,6 +194,7 @@ const head = (q) => Math.atan2(q.t[1], q.t[0]);
 const BEND_N = 16;
 /** The bending section from d0 to dA along the route, turning by phi on top of the route's own heading; each of its BEND_N + 1 points
  *  (the first is the route's own at d0) handed to put(x, y). Returns the last point in out. */
+/** @param {((x: number, y: number) => void) | null} [put] */
 function bendWalk(r, at, d0, dA, phi, out, put = null) {
   const q0 = at(r, d0), L = dA - d0, ds = L / BEND_N;
   let x = q0.p[0], y = q0.p[1];
@@ -250,7 +251,13 @@ export const newTip = () => ({ c1: [0, 0], c2: [0, 0], a1: [0, 0], side: [0, 0],
 // hairline (light on the dark looks), the rigid tip's grey, the transducer's pale face, the port, the needle's steel, the catheter's dark
 // edge (the coil's), the coil's platinum and its pale fibres; the ultrasound sector is drawn in the Doppler's glow (--dop-glow), as its wedge is.
 // Read through rgb() once a call, written in place into MAT.
+/** @typedef {number[] | null} MaybeRgb */
+/**
+ * @type {{ soft: number[], tow: MaybeRgb, away: MaybeRgb, scope: MaybeRgb, edge: MaybeRgb, tip: MaybeRgb, face: MaybeRgb, port: MaybeRgb,
+ *   steel: MaybeRgb, ink: MaybeRgb, platinum: MaybeRgb, fibre: MaybeRgb, fan: MaybeRgb }}
+ */
 const MAT = { soft: [0, 0, 0], tow: null, away: null, scope: null, edge: null, tip: null, face: null, port: null, steel: null, ink: null, platinum: null, fibre: null, fan: null };
+/** @param {(css: string) => number[]} rgb */
 function materials(rgb) {
   MAT.scope = rgb('var(--dev-scope)'); MAT.edge = rgb('var(--dev-scope-edge)'); MAT.tip = rgb('var(--dev-scope-tip)'); MAT.face = rgb('var(--dev-scope-face)');
   MAT.port = rgb('var(--dev-port)'); MAT.steel = rgb('var(--dev-steel)'); MAT.ink = rgb('var(--dev-poly-edge)'); MAT.platinum = rgb('var(--dev-platinum)');
@@ -340,6 +347,7 @@ function eusDraw(st, r, tipD, at, rgb, px = 0) {
       V.push(ax, ay, FD[0], FD[1], 0, 0);
       for (const e of [a, b]) { rot(FD[0], FD[1], e, SPOT); V.push(ax + SPOT[0] * reach, ay + SPOT[1] * reach, FD[0], FD[1], Math.cos(e), Math.sin(e)); }
     }
+    /** @type {{ mode: number, tri: boolean, first: number, count: number, col: number[] | null, alpha: number, len: number, dop?: typeof DOP }} */
     const fan = { mode: 9, tri: true, first, count: N * 3, col: M.fan, alpha: 0.2 * st.fan * op, len: FAN_HALF };
     if (r.glue?.path) {
       // (The glue slide's color Doppler: the varix's lumen in the fan's frame, and the fan as the needle and coil are lit by it.)
@@ -350,6 +358,7 @@ function eusDraw(st, r, tipD, at, rgb, px = 0) {
     draws.push(fan);
   } else ECHO.k = 0;
   // A tube along the centreline from length a to b, its half width w(d) (a function of the length, or a number).
+  /** @param {number | ((d: number) => number)} w @param {number[] | null} [fade] @param {number[] | null} [taper] */
   const tube = (a, b, w, mode, col, alpha, fade = null, taper = null) => {
     const first = V.length / 6;
     let last = -1;
@@ -511,7 +520,7 @@ const COIL_OUT = { dir: 1, rho: 0, span: 0 };
  * varix laid), rho (its loops' largest radius across the vessel, the lumen less the wire's edge and a gap) and span (its length along the
  * vessel from the point, world units). Written into out (kept) and returned; eusDraw lays the coil by it, and the stage fills the glue as far (stage-cath.js).
  */
-export function coilReach(glue, out = {}) {
+export function coilReach(glue, out = /** @type {{ dir: number, rho: number, span: number }} */ ({})) {
   const pa = glue.path, rad = glue.rad;
   out.dir = glue.dir || (pa.n - 1 - pa.at >= pa.at ? 1 : -1);   // (dir: the TIPS catheter's coil runs on up the vein, the way it came)
   const room = (out.dir > 0 ? pa.n - 1 - pa.at : pa.at) * pa.step;
@@ -520,5 +529,7 @@ export function coilReach(glue, out = {}) {
   return out;
 }
 // (The scope's centreline as drawn, for the tests: its samples' count and coordinates, kept.)
+/** @type {{ n: number, x: Float64Array | null, y: Float64Array | null }} */
 const LINE = { n: 0, x: null, y: null };
+/** @type {{ V: number[], draws: object[], tip: number[] | null, needle: number[] | null, line: typeof LINE | null, coil: number, coilTip: number, coilTipY: number }} */
 const OUT = { V, draws, tip: null, needle: null, line: null, coil: -1, coilTip: 0, coilTipY: 0 };

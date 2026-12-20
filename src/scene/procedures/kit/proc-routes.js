@@ -160,6 +160,10 @@ export function rawRoute(spec, geo) {
   const pts = [], marks = [], parts = [];
   const B = {
     pts(list, id, f, name = 'lead') { marks.push(pts.length); parts.push({ name }); for (const q of list) pts.push(q); },
+    /**
+     * @param {string} id
+     * @param {{ rev?: boolean, a?: number, b?: number, until?: ((q: number[]) => boolean) | null, near?: number[] | null, from?: number[] | null, name?: string }} [o]
+     */
     vessel(id, { rev = false, a = 0, b = 1, until = null, near = null, from = null, name = id } = {}) {
       const base = wholeOf(geo, id)?.P || geo[id].cur, P0 = rev ? base.slice().reverse() : base, c = lenTo(P0), n = c[c.length - 1] || 1;
       if (near) { let best = Infinity; P0.forEach((q, i) => { const dd = Math.hypot(q[0] - near[0], q[1] - near[1]); if (dd < best) { best = dd; b = c[i] / n; } }); }

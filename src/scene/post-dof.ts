@@ -94,6 +94,8 @@ export function diveBlur(d: number, rest: number, gone: number, whole: number, h
   // (the peak is the landing dive's, and the pass-through's as the hold takes over: the one blend, so a hold easing in or out is never a step)
   return (DOF_DIVE_PEAK + h * (DOF_PASS_PEAK - DOF_DIVE_PEAK)) * up * (down + h * (1 - down));
 }
+/** The strength the sinusoid's focus band draws at: its own pull `band`, or the dive's whole-screen blur `whole` when that is stronger (0 where no band is drawn). */
+export const bandStrength = (band: number, whole: number): number => (band > 0 ? Math.max(band, whole) : 0);
 /** The taps of the gather: each reads a pre-filtered mip level (no noise), so a dozen make a smooth disc. */
 export const DOF_TAPS = 12;
 

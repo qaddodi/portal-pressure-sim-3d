@@ -14,7 +14,8 @@ export function runJob(m) {
     const r = runPatient(m.f, m.p, { artery });
     return { t: 'row', seq: m.seq, key: m.key, artery, row: rowOf(m.f, m.p, r) };
   } catch (err) {
-    return { t: 'error', seq: m.seq, key: m.key, artery, message: String((err && err.message) || err) };
+    const e = /** @type {{ message?: string } | null} */ (err);
+    return { t: 'error', seq: m.seq, key: m.key, artery, message: String((e && e.message) || err) };
   }
 }
 

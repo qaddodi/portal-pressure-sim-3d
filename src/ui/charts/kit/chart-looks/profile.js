@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The pressure ladder's own looks (docs/chart-looks-in-code-plan.md WP6): tool-profile.js, hosts 'prof' (the chart), 'pstrip' and 'pstriph' (the
 // phone grid's strips). Written by hand from app.css's .ppf-* and .pps-* rules in cascade order (the old line numbers beside each entry), those
 // rules deleted in the same change. The gridlines, the unit and the numbers' type are plot.js (host 'prof').

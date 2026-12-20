@@ -117,7 +117,7 @@ if (knownRed) say(`pre-push: known red, one list (tests/quarantine.json): ${know
 if (quarantine.expired.length) say(`pre-push: quarantine EXPIRED, these are ordinary tests again: ${quarantine.expired.map((f) => f.replace(/^tests\//, '')).join(', ')}. Fix them, or write a new \`since\` and a reason.`);
 
 // ---- the typecheck and the lint start at once (one core each); then the bakes the tests lay in
-const checks = Promise.all([step('typecheck', ['node_modules/typescript/lib/tsc.js', '--noEmit']), step('lint', ['scripts/lint.mjs'])]);
+const checks = Promise.all([step('typecheck', ['scripts/typecheck.mjs']), step('lint', ['scripts/lint.mjs'])]);
 const checkNames = ['typecheck', 'lint'];
 // The tests build a CelScene, which lays the baked skins in instead of meshing them live (one `new CelScene()` is 30 s of CPU without): each bake skips itself when its signature says nothing it is made from changed,
 // so this is 0 s except the first time in a fresh container (about 35 s, beside the typecheck and the lint).

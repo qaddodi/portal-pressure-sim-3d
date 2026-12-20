@@ -128,7 +128,8 @@ export function elastogramUnder(F) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.bindTexture(gl.TEXTURE_2D, null);
-    const g = { vao, tex, mapT, fbo, mw: 0, mh: 0, prog: null, show: null, U: {}, S: {}, failed: false };
+    /** @typedef {Record<string, WebGLUniformLocation | null>} Locs */
+    const g = { vao, tex, mapT, fbo, mw: 0, mh: 0, prog: null, show: null, U: /** @type {Locs} */ ({}), S: /** @type {Locs} */ ({}), failed: false };
     // (Published once the driver says it is compiled: never a wait in a frame.)
     publishWhenDone(gl, [started, started2], () => {
       if (G !== g || gl.isContextLost()) return;
@@ -184,6 +185,8 @@ export function elastogramUnder(F) {
     gl.bindTexture(gl.TEXTURE_2D, null);
     drew = true;
   };
+  /** @type {(() => void) | undefined} */
+  under.onReady = undefined;
   under.set = (a) => { args = a; };
   /** Whether the last frame drew the map. */
   under.drew = () => drew;

@@ -90,6 +90,7 @@ export function createInverseRemote(makeWorker, { setTimer = setTimeout, clearTi
     pump();
   }
   // Runs the patients of `list` not yet in the table; resolves true when every one is in, false when the request it belongs to is over.
+  /** @param {(() => void) | null} [onRow] */
   function runAll(list, artery, mySeq, onRow = null) {
     return new Promise((resolve) => {
       if (mySeq !== seq) { resolve(false); return; }

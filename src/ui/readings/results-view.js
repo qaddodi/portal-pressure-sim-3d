@@ -12,6 +12,8 @@
 import { h, svgIcon, swapText } from './readings-dom.ts';
 import { READINGS, READING_KEYS, MIN_READINGS, FEW_READINGS, numberText, modelText, rangeText, factsSummary } from '../../engine/hales/portal/inverse.js';
 import { FAMILY, LESION, U_MIN, U_MAX } from '../../engine/hales/portal/inverse-families.js';
+/** @typedef {{ isOpen?: (id: string) => boolean, toggle?: (id: string, on: boolean) => void, openPatient?: (id: string) => void, change?: () => void, startOver?: () => void }} ResultFns */
+/** @typedef {ResultFns & { fold?: (item: HTMLElement, box: HTMLElement, open: boolean) => void, lead?: (Node | null)[] }} ResultHooks */
 
 /** A reading taken after the TIPS in a paired study (the engine's READINGS: `needs: 'pair'`). */
 export const isAfter = (k) => READINGS[k]?.needs === 'pair';
@@ -71,11 +73,11 @@ const TRACK_NAME = {
   bcs: 'Hepatic veins', ivcweb: 'IVC stenosis', post: 'Central veins',
 };
 const UNIT_OF = {
-  sinus: { at: (u) => Math.round(LESION.sinus.set(u).scar * 100), pct: true },
-  presin: { at: (u) => Math.round(LESION.presin.set(u).pre), times: true },
-  post: { at: (u) => Math.round(LESION.post.set(u).post), times: true },
-  pvt: { at: (u) => LESION.pvt.set(u).clot, pct: true },
-  ivcweb: { at: (u) => LESION.ivcweb.set(u).stenosis, pct: true },
+  sinus: { at: (u) => Math.round(/** @type {{ scar: number }} */ (LESION.sinus.set(u)).scar * 100), pct: true },
+  presin: { at: (u) => Math.round(/** @type {{ pre: number }} */ (LESION.presin.set(u)).pre), times: true },
+  post: { at: (u) => Math.round(/** @type {{ post: number }} */ (LESION.post.set(u)).post), times: true },
+  pvt: { at: (u) => /** @type {{ clot: number }} */ (LESION.pvt.set(u)).clot, pct: true },
+  ivcweb: { at: (u) => /** @type {{ stenosis: number }} */ (LESION.ivcweb.set(u)).stenosis, pct: true },
 };
 export function trackRange(k, rg) {
   if (rg.whole) return 'not set';
@@ -159,7 +161,7 @@ function nextOf(res) {
  * The results in words and numbers. `ctx`: { status, round, rounds } from the live fit (inverse-remote), `raw` what was typed (for the facts until the engine
  * sync), `ruled` the ruled-out line the flow words and `waitingWords` what it says while a stent's patients are run.
  */
-export function resultsModel(res, ctx = {}) {
+export function resultsModel(res, ctx = /** @type {{ status?: string, round?: number, rounds?: number, raw?: object, ruled?: string, waitingWords?: string }} */ ({})) {
   const have = rowKeys(res.readings);
   const top = res.families.filter((f) => f.status === 'best' || f.status === 'tie');
   const possible = res.families.filter((f) => f.status === 'possible');
@@ -284,7 +286,7 @@ function cardEl(c, m, hk) {
  * The results view. `hk`: { isOpen(id), toggle(id, open), fold(item, box, open), openPatient(id), change(), startOver(), lead: [nodes above the list] }.
  * Returns { el, update(model) }: update writes a new round into the slots and returns true, or returns false when the shape changed (the flow rebuilds).
  */
-export function buildResults(m, hk = {}) {
+export function buildResults(m, hk = /** @type {ResultHooks} */ ({})) {
   const shape = shapeOf(m);
   const status = h('p', { class: 'frr-status', 'aria-live': 'polite' }, m.status);
   const head = h('p', { class: 'frr-head' }, m.head), sub = h('p', { class: 'frr-sub' }, m.sub);
@@ -311,7 +313,7 @@ export function buildResults(m, hk = {}) {
     h('p', { class: 'fr-fine' }, h('b', {}, 'Model scenarios, not diagnoses.'), ' Saved on this device only.'),
     h('div', { class: 'fr-foot' }, h('div', { class: 'fr-btns' },
       h('button', { type: 'button', class: 'ui-b ui-b-secondary', onclick: () => hk.change?.() }, 'Change a reading'),
-      hk.startOver ? h('button', { type: 'button', class: 'ui-b ui-b-text ui-b-quiet frr-over', onclick: () => hk.startOver() }, 'Start over') : null)));
+      hk.startOver ? h('button', { type: 'button', class: 'ui-b ui-b-text ui-b-quiet frr-over', onclick: () => hk.startOver?.() }, 'Start over') : null)));
 
   function update(n) {
     if (shapeOf(n) !== shape) return false;

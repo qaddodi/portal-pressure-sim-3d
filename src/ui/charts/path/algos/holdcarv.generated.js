@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Hold or restart carvedilol in decompensation: Baveno VIII 4.6 and 4.7. Reduce the dose or stop it for persistently low pressure
 // (systolic <90 or mean <65 mmHg) and/or HRS-AKI; restart and re-titrate once the HRS-AKI has resolved and/or the pressure has recovered.
 // Patient { held, sbp, hrs, map? }: a slide that types sbp or map is judged on what it types (a story the model's patient does not show); one that
@@ -48,6 +47,7 @@ export default {
   patientFor(tool, fp, shown = (k, v) => v) {
     const t = tool?.patient || {}, b = { ...DEFAULT, ...t };
     const typed = Number.isFinite(t.sbp) || Number.isFinite(t.map), live = !typed && fp && Number.isFinite(fp.sbp) && Number.isFinite(fp.map);
+    /** @type {{ held: boolean, sbp: number, hrs: boolean, map?: number }} */
     const p = { held: !!b.held, sbp: live ? Math.round(shown('sbp', fp.sbp)) : Number.isFinite(b.sbp) ? b.sbp : DEFAULT.sbp, hrs: !!b.hrs };
     if (live) p.map = Math.round(shown('map', fp.map));
     else if (Number.isFinite(b.map)) p.map = b.map;
