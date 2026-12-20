@@ -52,7 +52,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
    "vignette": "A 53-year-old woman with HCV cirrhosis, SVR 4 years ago, has recurrent esophageal variceal bleeding despite band ligation and a beta-blocker. She has a fasting Doppler study before planned TIPS.",
    "kicker": "Before TIPS",
    "title": "The study before TIPS",
-   "line": "Sinusoidal resistance slows the main portal vein to {fact:velocity.lt-15-cms|pill}, so the portal veins are indigo or blue on the velocity map. Under the trace, the model draws the hepatic vein triphasic. Every follow-up study is compared with this one.",
+   "line": "Sinusoidal resistance slows the main portal vein to {fact:velocity.lt-16-cms|pill}, so the portal veins are indigo or blue on the velocity map. Under the trace, the model draws the hepatic vein triphasic. Every follow-up study is compared with this one.",
    "notes": "The pre-TIPS study documents portal vein patency and records flow direction and velocity. In decompensated cirrhosis main portal vein flow may also be " +
     "bidirectional or hepatofugal. On the velocity map each vessel is judged against its own normal range: indigo is slower, teal normal and coral " +
     "faster, and after TIPS these velocities should rise. The strip under the trace is the right hepatic vein, whose waveform follows right atrial " +

@@ -1765,7 +1765,7 @@ export const FIGURES = {
   "velocity.lt-5-cms": {
     text: "<5 cm/s", value: 5, unit: "cm/s",
     means: "The model's stasis cut (engine FLOW_CUTS.stasis): a main portal vein under 5 cm/s reads Stasis and the warning appears; "
-      + "from 5 to 15 cm/s it reads Slow (Mohammad, 4 Dec 2026).",
+      + "from 5 cm/s up to the normal floor (velocity.ge-16-cms) it reads Slow (Mohammad, 4 Dec 2026; the floor moved from 15 to 16 on 20 Dec).",
     source: { doc: "the model", ref: "engine FLOW_CUTS.stasis (Mohammad, 4 Dec 2026)", quote: null },
     note: 'Re-cited 10 Dec 2026 (audit): the scraped tag read Baveno VIII 6.13, which is LOLA for hepatic encephalopathy.',
     check: 'unchecked',

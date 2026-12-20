@@ -12,7 +12,7 @@ import { SAAG_PORTAL, TP_HIGH, TP_SBP } from '../../../engine/hales/portal/ascit
 import { LSM_CUTS, lsmContext } from '../../../engine/hales/portal/lsm-cuts.js';
 import { TRANSFUSE } from '../../../engine/hales/portal/transfusion-cuts.js';
 import { stentBand, gateKindsOf, reductionJet } from '../../../engine/hales/portal/stent-geom.js';
-import { factText } from '../../../clinical/facts.ts';
+import { factText, factValue } from '../../../clinical/facts.ts';
 import { tenth } from '../../../engine/hales/core/gap.js';
 import { printsLitres } from '../../tests/abdomen/shown.ts';
 
@@ -48,6 +48,8 @@ const T_null_Hepatopetal = tup(null, 'Hepatopetal');
 const T_hi_Reversed = tup('hi', 'Reversed');
 const T_hi_Stasis = tup('hi', 'Stasis');
 const T_mid_Slow = tup('mid', 'Slow');
+/** The main portal vein's Slow cut (cm/s): the talks' normal floor, one fact (his pick, 16 Dec 2026; it was 15). */
+const PV_SLOW = factValue('velocity.ge-16-cms');
 const T_mid_Moderate = tup('mid', 'Moderate');
 const T_ok_Small = tup('ok', 'Small');
 const T_hi_Low = tup('hi', 'Low');
@@ -103,8 +105,8 @@ export const RATE = {
   plt: (v) => (v < 100 ? T_hi_Severe : v < 150 ? T_mid_Low : T_ok_Normal),
   // (A flow that reads 0.0 is no flow, as with a clotted portal vein: it has no direction.)
   pvFlow: (v) => (v < 0 ? T_hi_Hepatofugal : v === 0 ? T_hi_No_flow : T_null_Hepatopetal),
-  // Main portal vein velocity on Doppler: 15 cm/s or more normal, slower is slow, under FLOW_CUTS.stasis either way stasis (as the Doppler tool's judgeFlow), backward past it reversed.
-  pvVel: (v) => (v <= -FLOW_CUTS.stasis ? T_hi_Reversed : v < FLOW_CUTS.stasis ? T_hi_Stasis : v < 15 ? T_mid_Slow : T_ok_Normal),
+  // Main portal vein velocity on Doppler: PV_SLOW (16 cm/s) or more normal, slower is slow, under FLOW_CUTS.stasis either way stasis (as the Doppler tool's judgeFlow), backward past it reversed.
+  pvVel: (v) => (v <= -FLOW_CUTS.stasis ? T_hi_Reversed : v < FLOW_CUTS.stasis ? T_hi_Stasis : v < PV_SLOW ? T_mid_Slow : T_ok_Normal),
   liver: (v) => (v <= FLOW_CUTS.liverSevere ? T_hi_Severe : v <= FLOW_CUTS.liverLow ? T_mid_Low : T_ok_Normal),
   shunt: (v) => (v >= FLOW_CUTS.shuntLarge ? T_hi_Large : v >= FLOW_CUTS.shuntModerate ? T_mid_Moderate : T_ok_Small),
   // (The blood pressure: low at a mean <65 or a systolic <90 mmHg, Baveno VIII 4.6's two limits for carvedilol.)
@@ -178,7 +180,7 @@ export const TILE = {
   gv: { t: 'Gastric varix', n: 'Fundal varix', s: 'Fundal, diameter', u: 'mm', better: -1 },
   spleen: { t: 'Spleen', s: 'Length', u: 'cm', better: -1, long: 'Spleen length. Splenomegaly >13 cm; splenic sequestration lowers the platelet count.' },
   plt: { t: 'Platelets', s: 'Thousands per µL', u: 'K', d: 0, better: 1 },
-  pvFlow: { t: 'Portal vein flow', n: 'Portal flow', s: 'Mean', u: 'L/min', long: 'Portal blood flow toward the liver, averaged over a few breaths (negative = hepatofugal). With the main portal vein thrombosed it is the flow the cavernoma carries around the clot. Normal ≥0.9 L/min at ≥15 cm/s (Doppler).' },
+  pvFlow: { t: 'Portal vein flow', n: 'Portal flow', s: 'Mean', u: 'L/min', long: `Portal blood flow toward the liver, averaged over a few breaths (negative = hepatofugal). With the main portal vein thrombosed it is the flow the cavernoma carries around the clot. Normal ≥0.9 L/min at ${factText('velocity.ge-16-cms')} (Doppler).` },
   pvVel: { t: 'Portal vein velocity', n: 'PV velocity', s: 'Doppler, main portal vein', u: 'cm/s', d: 0, better: 1 },
   liver: { t: 'Liver blood flow, % of healthy', n: 'Liver flow', s: 'Portal + arterial, % of healthy', u: '%', d: 0, better: 1, long: 'Total liver blood flow (portal vein plus hepatic artery), % of the model\u2019s healthy baseline. A model quantity, not liver function.' },
   shunt: { t: 'Blood shunted', n: 'Shunted flow', s: '% of the blood bypassing the liver', u: '%', x: 100, d: 0, better: -1, long: 'Fraction of splanchnic (mesenteric and splenic) venous blood that bypasses the liver through portosystemic collaterals and shunts.' },
@@ -288,7 +290,7 @@ export const SCALE = {
   hvpg: [0, 25, [HVPG_CUTS.amber, HVPG_CUTS.red]], eus: [0, 25, [HVPG_CUTS.amber, HVPG_CUTS.red]], ppg: [0, 25, [PPG_CUTS.amber, PPG_CUTS.red]], pv: [0, 30, [10, 15]], sin: [0, 20, [9, 12]], whvp: [0, 30, [10, 15]], fhvp: [0, 20, [8]],
   saag: [0, 3, [SAAG_PORTAL]], tp: [0, 5, [TP_SBP, TP_HIGH]], asc: [0, 8, [0.15, 1.5, 5]],
   varix: [0, 10, [2.5, 5]], gv: [0, 10, [2.5, 5]], spleen: [8, 22, [13, 16]], plt: [0, 300, [100, 150]],
-  pvFlow: [-0.6, 2, [0]], pvVel: [0, 50, [FLOW_CUTS.stasis, 15]], liver: [0, 125, [FLOW_CUTS.liverSevere, FLOW_CUTS.liverLow]], shunt: [0, 100, [Math.round(FLOW_CUTS.shuntModerate * 100), Math.round(FLOW_CUTS.shuntLarge * 100)]], map: [40, 120, [KIDNEY_CUTS.mapBeta]], sbp: [60, 160, [KIDNEY_CUTS.sbpBeta]], rpp: [30, 100, []],
+  pvFlow: [-0.6, 2, [0]], pvVel: [0, 50, [FLOW_CUTS.stasis, PV_SLOW]], liver: [0, 125, [FLOW_CUTS.liverSevere, FLOW_CUTS.liverLow]], shunt: [0, 100, [Math.round(FLOW_CUTS.shuntModerate * 100), Math.round(FLOW_CUTS.shuntLarge * 100)]], map: [40, 120, [KIDNEY_CUTS.mapBeta]], sbp: [60, 160, [KIDNEY_CUTS.sbpBeta]], rpp: [30, 100, []],
   tipsFlow: [0, 3, []], dipsFlow: [0, 3, []], tipsBench: [0, 3, []], dipsBench: [0, 3, []], tipsDp: [0, 16, []], dipsDp: [0, 16, []], tipsVel: [0, 400, STENT_RANGE], dipsVel: [0, 400, STENT_RANGE], tipsLumen: [0, 12, []], dipsLumen: [0, 12, []], tipsLocalPct: [0, 100, []], dipsLocalPct: [0, 100, []],
   lsm: [0, 35, [LSM_CUTS.unlikely, LSM_CUTS.likely, LSM_CUTS.ruleIn]], ssm: [0, 100, [SSM_CUTS.resolved, SSM_CUTS.spareScope, SSM_CUTS.ruleIn]], clot: [0, 100, [5, 50]], ra: [0, 20, [8]], ivc: [0, 20, [8]], salb: [1.5, 5.5, [3.5]], hb: [4, 18, [TRANSFUSE.lo, 12]], hbTo: [4, 18, [TRANSFUSE.lo, 12]], hr: [30, 200, [60, 100]],
   // (Volume and output were a plain bar until 22 Oct. The model's patients run from 3.0 to 8.4 L/min, which the output's scale holds. The volume's
@@ -325,7 +327,7 @@ export const COLS = { pv: 'PV', whvp: 'WHVP', fhvp: 'FHVP', ivc: 'IVC', ra: 'RA'
 export const CUT = { pv: '↑ >10, ↑↑ ≥15 mmHg (the model\'s bands)', whvp: '↑ >10, ↑↑ ≥15 mmHg (the model\'s bands)', fhvp: '↑ >8, ↑↑ >16 mmHg', ivc: '↑ >8, ↑↑ >16 mmHg', ra: '↑ >8, ↑↑ >16 mmHg',
   hvpg: '↑ >5, ↑↑ ≥10 mmHg', eus: '↑ >5, ↑↑ ≥10 mmHg (the HVPG\'s lines as a model reference, not validated for the EUS-PPG)', ppg: `↑ >${PPG_CUTS.amber}, ↑↑ ≥${PPG_CUTS.red} mmHg; after a TIPS, the post-TIPS target <${PSG_TARGET} mmHg`, sin: '↑ ≥9, ↑↑ ≥12 mmHg', varix: '↑ 2.5 to 5 mm, ↑↑ ≥5 mm', gv: '↑ 2.5 to 5 mm, ↑↑ ≥5 mm (fundal varix)',
   plt: '↓ <150, ↓↓ <100K', lsm: '↑ 10 to 25, ↑↑ ≥25 kPa (rules in CSPH; in MASLD only with BMI <30)', ssm: `↑ ${SSM_CUTS.spareScope} to ${SSM_CUTS.ruleIn}, ↑↑ >${SSM_CUTS.ruleIn} kPa`, spleen: '↑ >13, ↑↑ >16 cm', liver: '↓ ≤75%, ↓↓ ≤55%', shunt: `↑ ${factText('share.ge-10-pct')}, ↑↑ ${factText('share.ge-30-pct')}`, map: `↓↓ systolic <${KIDNEY_CUTS.sbpBeta} or mean <${KIDNEY_CUTS.mapBeta} mmHg`, sbp: `↓↓ <${KIDNEY_CUTS.sbpBeta} mmHg`, hr: '↑↑ >100 beats/min (slow, <60, is not flagged)', hb: '↓ <12, ↓↓ <7 g/dL', hbTo: '↓ <12, ↓↓ <7 g/dL, after plasma re-equilibration', co: '↓↓ <4 L/min (high, >8, is not flagged)', bv: '↓↓ <4.5 L (high, >5.5, is not flagged)', he: '↑ 0.2 to 0.45, ↑↑ ≥0.45 (the model\'s index, not a clinical score)',
-  asc: '↑ grade 1, ↑↑ grade 2 or 3', saag: `↑ ≥${SAAG_PORTAL} g/dL: portal hypertension; ↓ <${SAAG_PORTAL}`, tp: `↑ ≥${TP_HIGH} g/dL, ↓ <${TP_HIGH} (ascitic fluid protein)`, pvFlow: '↓ <0.9 L/min, ↓↓ stasis or reversed; ↑ >1.3 L/min (fasting normal)', pvVel: '↓ <15 cm/s (slow), ↓↓ stasis or reversed (main portal vein, Doppler)' };
+  asc: '↑ grade 1, ↑↑ grade 2 or 3', saag: `↑ ≥${SAAG_PORTAL} g/dL: portal hypertension; ↓ <${SAAG_PORTAL}`, tp: `↑ ≥${TP_HIGH} g/dL, ↓ <${TP_HIGH} (ascitic fluid protein)`, pvFlow: '↓ <0.9 L/min, ↓↓ stasis or reversed; ↑ >1.3 L/min (fasting normal)', pvVel: `↓ ${factText('velocity.lt-16-cms')} (slow), ↓↓ stasis or reversed (main portal vein, Doppler)` };
 /** A cut-off as the words write it: a comparison is always a symbol (> < ≥ ≤), never "more than" or "150,000+" (Mohammad, 26 Oct); "{>=10 mmHg}" reads "≥10 mmHg". */
 export const cutText = (c) => String(c).replace(/^>=\s*/, '≥').replace(/^<=\s*/, '≤').replace(/^([<>≥≤])\s+/, '$1');
 // Raw pressures, in whole mmHg: ↑ over the first, ↑↑ over the second. PV and WHVP follow the portal pressure readout (normal 10 or less, high from 15).

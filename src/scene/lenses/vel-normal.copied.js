@@ -7,14 +7,16 @@
 import { EDGES, JUNCTION_PIECES, dopplerK } from '../../engine/hales/portal/topology.js';
 import { FLOW_CUTS } from '../../engine/hales/portal/flow-cuts.js';
 import { stentBand } from '../../engine/hales/portal/stent-geom.js';
+import { factValue } from '../../clinical/facts.ts';
 
 export { FLOW_CUTS };
 
 const EI = Object.fromEntries(EDGES.map((e, i) => [e.id, i]));
 // The one table of usual velocities (cm/s, [lo, hi]) of the vessels the Doppler samples: its PROBES read their `normal` from here (doppler.js),
 // and the stent's 90–190 cm/s is read from here wherever the Doppler judges a stent. A sampled vessel missing here (the collaterals) has no normal.
+// The main portal vein's floor is the talk's own normal (velocity.ge-16-cms, his pick 16 Dec; was 15): every Slow mark reads it from here.
 export const PROBE_NORMAL = Object.freeze({
-  PV_TRUNK: [15, 40], PVH_R: [12, 35], PVH_L: [12, 35], SMV_CONF: [10, 30], V_INT: [10, 30], SV_CONF: [10, 30], V_SPL: [10, 30],
+  PV_TRUNK: [factValue('velocity.ge-16-cms'), 40], PVH_R: [12, 35], PVH_L: [12, 35], SMV_CONF: [10, 30], V_INT: [10, 30], SV_CONF: [10, 30], V_SPL: [10, 30],
   RHV_IVC: [10, 40], MHV_IVC: [10, 40], LHV_IVC: [10, 40], IVCS_RA: [10, 50],
   A_HEP: [30, 100], A_HR: [30, 100], A_HL: [30, 100],
   TIPS: [90, 190], DIPS: [90, 190],

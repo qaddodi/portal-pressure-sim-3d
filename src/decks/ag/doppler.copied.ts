@@ -516,16 +516,16 @@ const DOPPLER_DATA: CopiedDeck = {
    "kicker": "Summary",
    "site": "sin",
    "title": "A normal portal velocity does not rule out CSPH",
-   "line": "CSPH is present at an HVPG of {hvpg}, yet main portal vein velocity is still {pvVel}. In the model velocity falls {fact:velocity.lt-15-cms|pill} only at an HVPG of about 19 mmHg.",
+   "line": "CSPH is present at an HVPG of {hvpg}, yet main portal vein velocity is still {pvVel}. In the model velocity falls {fact:velocity.lt-16-cms|pill} only at an HVPG of about 19 mmHg.",
    "notes": "Each point is the same liver at a different degree of cirrhosis, from mild to severe, settled for a year, with its velocity and portal flow plotted "
      + "against the HVPG. The velocity stays near 26 cm/s up to an HVPG of 10 mmHg. The portal flow first rises with the hyperdynamic circulation, then falls "
      + "as the collaterals carry more of the inflow. So the Doppler signs are specific but insensitive: a normal portal velocity does not exclude CSPH. The "
      + "velocity plotted is the mean along the vein; the published cut-offs use the peak velocity, {fact:velocity.lt-16-cms} together with a dilated "
-     + "vein (Iranpour 2016; McNaughton and Abu-Yousef 2011), and the graph marks 15 cm/s. The ring marks the patient with CSPH. Real patients vary far more "
+     + "vein (Iranpour 2016; McNaughton and Abu-Yousef 2011), and the graph draws that same line on the mean. The ring marks the patient with CSPH. Real patients vary far more "
      + "than this single liver does. Sources: AASLD 2024 Fig. 2.",
    "ask": [
     "A patient has an HVPG of 12 mmHg and a portal vein velocity of 24 cm/s. Does the normal Doppler rule out CSPH?",
-    "No. The velocity usually falls {fact:velocity.lt-15-cms} only at a much higher gradient, so a normal Doppler does not exclude CSPH."
+    "No. The velocity usually falls {fact:velocity.lt-16-cms} only at a much higher gradient, so a normal Doppler does not exclude CSPH."
    ]
   },
   {

@@ -7,27 +7,44 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { FLOW_CUTS } from '../src/engine/hales/portal/flow-cuts.js';
-import { judgeFlow } from '../src/scene/lenses/vel-normal.copied.js';
-import { RATE } from '../src/ui/deck/from2d/table-marks.js';
+import { judgeFlow, PROBE_NORMAL } from '../src/scene/lenses/vel-normal.copied.js';
+import { RATE, SCALE } from '../src/ui/deck/from2d/table-marks.js';
+import { TILES } from '../src/ui/tests/copied/dock-tiles.copied.js';
+import { factValue } from '../src/clinical/facts.ts';
 import { FIGURES } from '../src/clinical/figures.ts';
 
-const VELS = [0.5, 1.5, 3, 4.9, 5, 5.1, 6, 8.5, 9, 12, 14.9, 15, 30];
+const VELS = [0.5, 1.5, 3, 4.9, 5, 5.1, 6, 8.5, 9, 12, 14.9, 15, 15.5, 16, 30];
+const PV = PROBE_NORMAL.PV_TRUNK as [number, number];
 
 test('the stasis cut is under 5 cm/s, and 8.5 cm/s reads slow, not stasis', () => {
   assert.equal(FLOW_CUTS.stasis, 5);
   assert.ok(FLOW_CUTS.stasisOff > FLOW_CUTS.stasis, 'the event clears above the cut (hysteresis)');
-  const j = judgeFlow(8.5, null, [15, 40]);
+  const j = judgeFlow(8.5, null, PV);
   assert.equal(j.stasis, false);
   assert.equal(j.word, 'slow');
 });
 
 test('judgeFlow and the summary table switch to stasis at the same velocity', () => {
   for (const v of VELS) {
-    const j = judgeFlow(v, null, [15, 40]);
+    const j = judgeFlow(v, null, PV);
     const table = String(RATE.pvVel(v)[1]);
-    const want = v < FLOW_CUTS.none ? 'none' : v < FLOW_CUTS.stasis ? 'stasis' : v < 15 ? 'slow' : 'normal';
+    const want = v < FLOW_CUTS.none ? 'none' : v < FLOW_CUTS.stasis ? 'stasis' : v < PV[0] ? 'slow' : 'normal';
     assert.equal(j.word, want, `judgeFlow at ${v} cm/s`);
     if (v >= FLOW_CUTS.none) assert.equal(table, want === 'stasis' ? 'Stasis' : want === 'slow' ? 'Slow' : 'Normal', `table at ${v} cm/s`);
+  }
+});
+
+// The Slow cut is the talks' normal floor (velocity.ge-16-cms, his pick 16 Dec; it was 15 in the model): the Doppler's portal range, the summary table, the dock tile and the curve chart's line read it.
+test('the main portal vein reads Slow under the talks\' normal floor, everywhere', () => {
+  const floor = factValue('velocity.ge-16-cms');
+  assert.equal(floor, 16);
+  assert.equal(PV[0], floor, 'the Doppler and the velocity map (PROBE_NORMAL)');
+  assert.ok((SCALE as Record<string, [number, number, number[]]>).pvVel[2].includes(floor), 'the curve chart and the table bar draw the cut');
+  const tile = (TILES as { id: string; s?: (v: number, m: object) => string }[]).find((t) => t.id === 'pvflow')!;
+  for (const [v, word] of [[15.5, 'Slow'], [16.5, 'Normal']] as const) {
+    assert.equal(judgeFlow(v, null, PV).word, word.toLowerCase(), `judgeFlow at ${v}`);
+    assert.equal(String(RATE.pvVel(v)[1]), word, `table at ${v}`);
+    assert.equal(tile.s!(1, { pvVel: v }), word, `dock tile at ${v}`);
   }
 });
 
