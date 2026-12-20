@@ -41,11 +41,6 @@ export const DERIVED = [
  * so whoever writes it has to decide, and say, whether a pin move makes its output stale.
  */
 export const NOT_PIN_DERIVED = {
-  'gen-actions.mjs': 'reads the retired checkout (docs/retired-copy-scripts.md)',
-  'gen-advanced.mjs': 'reads the retired checkout',
-  'gen-details.mjs': 'reads the retired checkout',
-  'gen-treat.mjs': 'reads the retired checkout',
-  'gen-rw-numbers.mjs': 'its own numbers (--from a checkout)',
   'gen-ag-numbers-3d.mjs': 'one of the four departure records: run by gen-engine-departures.mjs',
   'gen-hp-numbers-3d.mjs': 'one of the four departure records: run by gen-engine-departures.mjs',
   'gen-rw-numbers-3d.mjs': 'one of the four departure records: run by gen-engine-departures.mjs',

@@ -35,11 +35,5 @@
   "why": "Runs past 9 minutes with no result at the integration tip 57cf681 on the old engine pin as well (it passed in 143 s at 1802cae); the engine step push does not touch slides or talk flow.",
   "since": "2026-12-19",
   "expires": "2026-12-26"
- },
- "tests/pin-stamps.test.ts": {
-  "owner": "The retire-2D-names thread (afc01c79)",
-  "why": "scripts/pin-derived.mjs NOT_PIN_DERIVED still lists gen-actions.mjs, which afc01c79 deleted: red at the integration tip itself; one line to delete. Not touched by the notes golden-plan push.",
-  "since": "2026-12-20",
-  "expires": "2026-12-27"
  }
 }
