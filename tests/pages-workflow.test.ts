@@ -24,13 +24,13 @@ const lines = (y: Yaml | undefined): string[] => str(y).split('\n').filter(Boole
 
 test('Pages builds main to / and the integration branch to /preview/ and runs no tests (10 Dec: the daily Actions run was dropped; 19 Dec: no nightly either, main ships on the pre-push gate)', () => {
   const checkouts = stepsOf('deploy').filter((s) => str(s.uses).startsWith('actions/checkout@'));
-  assert.deepEqual(checkouts.map((s) => [withOf(s).ref, withOf(s).path]), [['main', 'live'], ['claude/project-thread-ge1swr', 'preview']]);
+  assert.deepEqual(checkouts.map((s) => [withOf(s).ref, withOf(s).path]), [['main', 'live'], ["${{ inputs.sha || 'claude/project-thread-ge1swr' }}", 'preview']]);
   const build = stepNamed('deploy', 'Build the preview (integration branch) into site/preview');
   assert.equal(obj(build.env).VITE_CHANNEL, 'preview');
   assert.ok(str(build.run).includes('cp -r dist ../site/preview'));
-  assert.deepEqual(Object.keys(jobs), ['deploy'], 'the deploy alone: no test job spends Actions minutes');
+  assert.deepEqual(Object.keys(jobs), ['hold', 'deploy'], 'the hold and the deploy: no test job spends Actions minutes');
   assert.ok(Number(job('deploy')['timeout-minutes']) >= 20, 'room for a cold build of main (10 Dec audit 1.2)');
-  for (const j of ['deploy']) for (const r of runs(j)) assert.ok(!/npm (run )?test\b|npm run check|playwright/i.test(r), `no step runs a push-time suite or a browser: ${r}`);
+  for (const j of ['hold', 'deploy']) for (const r of runs(j)) assert.ok(!/npm (run )?test\b|npm run check|playwright/i.test(r), `no step runs a push-time suite or a browser: ${r}`);
   assert.ok(!runs('deploy').some((r) => r.includes('tests-daily')), 'the deploy only builds');
 });
 
@@ -116,9 +116,14 @@ test('the deploy is tried up to three times, and only the last attempt can fail 
   assert.deepEqual(stepsOf('deploy').filter((s) => /^sleep \d+$/.test(str(s.run))).map((s) => str(s.run)), ['sleep 15', 'sleep 45'], 'a wait before each retry');
 });
 
-test('a push cancels only an older deploy', () => {
+test('a held run never cancels a deploy: the hold is its own job outside the group, and a deploy is never cancelled (20 Dec: the preview froze from 1:17 to 6:08 AM)', () => {
   assert.equal(wf.concurrency, undefined, 'concurrency is per job');
-  assert.deepEqual(job('deploy').concurrency, { group: 'pages', 'cancel-in-progress': 'true' });
+  assert.equal(job('hold').concurrency, undefined, 'the hold is in no group: a held push cannot cancel anything');
+  assert.deepEqual(job('deploy').concurrency, { group: 'pages', 'cancel-in-progress': 'false' });
+  assert.equal(job('deploy').needs, 'hold');
+  assert.equal(job('deploy').if, "needs.hold.outputs.held != 'true'");
+  assert.equal(str(obj(job('hold').outputs).held), '${{ steps.hold.outputs.held }}');
+  assert.equal(stepNamed('hold', 'Hold the deploy while the chart numbers are being baked').run, 'node scripts/deploy-hold.mjs');
   assert.ok(!stepsOf('deploy').some((s) => str(withOf(s).path).includes('tests-status') || str(withOf(s).path).includes('tests-started')), 'the deploy lays no test result and keeps no test marker');
 });
 
