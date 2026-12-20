@@ -86,7 +86,7 @@ test('renal perfusion pressure and renal blood flow carry their numbers only: a 
   // (an instrument card's header row prints the same readings short: name, number, unit)
   assert.deepEqual(tileView('renalPerf', { renalPerf: 72.4 }).head, { name: 'Renal perfusion', text: '72', unit: 'mmHg' });
   assert.deepEqual(tileView('una', { una: 41.2 }).head, { name: 'Urine Na', text: '41', unit: 'mmol/day' });
-  assert.equal(tileView('rbf', { rbf: 0.774 }).text, '0.77'); assert.equal(tileView('rbf', { rbf: 0.774 }).unit, 'L/min');
+  assert.equal(tileView('rbf', { rbf: 0.774 }).text, '0.8'); assert.equal(tileView('rbf', { rbf: 0.774 }).unit, 'L/min');
   // the ranges hold every patient the engine has
   for (const id of ['healthy', 'cirr-decomp', 'budd-chiari', 'rhf', 'pregnancy', 'sos']) {
     const { fp } = stateOf(id);

@@ -2,6 +2,7 @@
 // Sodium: urine sodium split into the kidney's own and the diuretic's, against the urine sodium that keeps balance. Fluid: the day's water in and out, and the volume above dry weight
 // split into plasma, interstitial and ascites. Pure here: the view of a frame's metrics, every word the pane prints, and the bars' shares.
 import { fmt } from '../../charts/fmt.ts';
+import { TILE } from '../../deck/kit/table-marks.js';
 import { DIURETICS_PANE } from '../../../decks/lvp-albumin.ts';
 import { MAP_BETA_CUT } from '../../../engine/hales/portal/kidney-cuts.js';
 
@@ -73,7 +74,7 @@ function bloodOf(k: Record<string, number | null>, iap: number | null | undefine
     // (perfusion = artery less vein exactly, from the rounded two, so the three numbers agree on the card)
     perf: { n: String(a - v), unit: WORDS.mmHg, range: '', dir: 0 },
     iap: { n: i == null ? '–' : String(i), unit: WORDS.mmHg, range: `(<${BLOOD_NORMAL.iapMax})`, dir: i != null && i >= BLOOD_NORMAL.iapMax ? 1 : 0 },
-    rbf: { n: k.rbf == null ? '–' : fmt(k.rbf, 2), unit: WORDS.lMin, range: '', dir: 0 },
+    rbf: { n: k.rbf == null ? '–' : fmt(k.rbf, TILE.rbf.d), unit: WORDS.lMin, range: '', dir: 0 },
   };
 }
 
