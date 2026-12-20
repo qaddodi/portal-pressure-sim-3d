@@ -2,7 +2,7 @@
 // Runs once after boot on the preview copy (debug/mount.ts); the deep link (the talk, the patient) is the app's own load path and has been applied by then.
 import { sceneApi } from '../../../scene/api.ts';
 import { applyExtras } from '../../shell/share-apply.ts';
-import { cleanExtras, type Extras } from './state.ts';
+import { cleanExtras, type Extras } from '../../shell/share-state.ts';
 import { updateParams, presetBase } from '../../action/params.ts';
 import { useEngine } from '../../../engine/index.ts';
 import { flagValue } from '../flags.ts';

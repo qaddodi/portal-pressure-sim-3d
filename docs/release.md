@@ -4,13 +4,11 @@ How a build gets its version, what the live site ships, and the checklist for a 
 
 ## Version and build
 - The version is `package.json` `version` (now `1.0.0-beta.1`). `scripts/build.mjs` stamps it as `VITE_RELEASE`; the commit is `VITE_BUILD` (`branch@commit`).
-- Settings > Help > About shows "Updated <month> · Version 1.0.0-beta.1 · build 7e5d6f99". The Send feedback draft's `Build:` line is "v1.0.0-beta.1 · PREVIEW · 7e5d6f99" on the preview copy and "v1.0.0-beta.1 · 7e5d6f99" on the live site; the report packet carries it too. `dist/build-info.txt` has it.
+- Settings > Help > About shows "Updated <month> · Version 1.0.0-beta.1 · build 7e5d6f99". The copied feedback report's `Build:` line is "v1.0.0-beta.1 · PREVIEW · 7e5d6f99" on the preview copy and "v1.0.0-beta.1 · 7e5d6f99" on the live site; the report packet carries it too. `dist/build-info.txt` has it.
 - To release: change `version` in `package.json` and `package-lock.json` (both top entries), commit, tag `v<version>` on the merge commit.
 
 ## The feedback address
-The address is public by design: it is a mailto link in the shipped JavaScript, and a static site has no server side to hide it in (a GitHub secret hides it only from the run's log; audit C1, 20 Dec 2026, found the owner's own Gmail in 10 chunks). So it must be a role alias or a mailbox made for feedback, never a personal one. It is the repository **variable** `PUBLIC_FEEDBACK_EMAIL` (Settings > Secrets and variables > Actions > Variables), which the workflow hands to both builds as `VITE_FEEDBACK_EMAIL`. It is not in the repository (`tests/release.test.ts` greps `src`, `scripts`, `public`, `index.html` and `.github` for a mail address). Unset, the Send feedback row and the Privacy paragraph about it are absent.
-
-`scripts/dist-addresses.mjs` guards it: `scripts/build.mjs` refuses a `VITE_FEEDBACK_EMAIL` on a personal mailbox provider (Gmail, Outlook, iCloud and the like) before the bakes, and after the bundle is written scans every text file in `dist/` and stops the build, on a branch as well as on main, if any address other than that one (reserved test names such as `.invalid` aside) is in it. `tests/release.test.ts` pins the rule.
+None ships (owner, 20 Dec 2026). The feedback mailto link made the app carry an address, and a static site has no server side to hide one in: a GitHub secret hides a value only from the run's log, and audit C1 found the owner's own Gmail in 10 chunks of the preview. `feedbackEmail()` (`src/ui/shell/words.ts`) returns nothing, so the Send feedback row, the crash note's send button and the About paragraph about the mail draft are absent, whatever the workflow passes as `VITE_FEEDBACK_EMAIL`. `scripts/dist-addresses.mjs` is the guard: `scripts/build.mjs` runs it after the bundle is written and stops the build, on a branch as well as on main, if any text file in `dist/` holds an email address (reserved test names such as `.invalid` aside). `tests/release.test.ts` pins both. Testers send a report by Settings > Copy feedback report (or the crash note's Copy report), which puts it on the clipboard to paste into any message; the guides, the tutorial and About say so.
 
 ## What each copy ships
 - `/preview/` (integration branch, `VITE_CHANNEL=preview`): everything, with the orange build pill and every debug tool (`?audit`, `?inspect`, `?joins`, `?look`, `?charts`, `?trials`, `?parity`, `?debug`, `?watch`).
@@ -39,7 +37,7 @@ Safari 16.4, Chrome and Edge 110, Firefox 115, or newer. `index.html` (`floorOk(
 ## Release checklist
 1. The review's P0 items (error boundaries, lazy-load retry, context loss) pushed and seen by Mohammad.
 2. Stall work (`rebuild-3d/code-review-21nov.md` items 1 to 5) closed, or listed as known.
-3. Version bumped; `PUBLIC_FEEDBACK_EMAIL` variable set to a role alias; tester guides updated to the live address (they still say `/preview/` and the PREVIEW tab).
+3. Version bumped; no email address in the build (`scripts/dist-addresses.mjs`); tester guides updated to the live address (they still say `/preview/` and the PREVIEW tab).
 4. Device pass on the exact commit: `docs/device-checklist.md`.
 4b. The integration branch's last push passed `npm run pre-push`.
 5. Mohammad says merge: merge the integration branch into `main`; `/` becomes the app and `/preview/` equals it.

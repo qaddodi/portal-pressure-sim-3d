@@ -5,7 +5,7 @@
 import { useUpdate } from './update-state.ts';
 import { clock } from '../clock/frame.ts';
 import { talkOn } from '../state/deck.ts';
-import { buildLabel } from '../ui/shell/build-pill.ts';
+import { buildLabel } from './build-label.ts';
 
 /** How often the page asks the host which build is out while it is in front. */
 export const POLL_MS = 60_000;

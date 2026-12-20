@@ -52,13 +52,17 @@ export function holdTraces(tag: string): () => void {
   };
 }
 
+/** How the page puts the patient its labels name back into the worker, after a switch the stall gave up on was loaded late (client.ts putBack). The patients module sets it; none set means it cannot be put back. */
+let putBack: (() => Promise<boolean>) | null = null;
+export const onForeignPatient = (fn: (() => Promise<boolean>) | null): void => { putBack = fn; };
+
 /** How long the first patient may take before the boot gives up on a worker that never answers (a blocked or stalled worker file). Long, so a slow first load still gets its worker. */
 export const BOOT_WAIT_MS = 30000;
 const crashed = (message: string) => setCrashed(message);
 
 /** Start the engine. `worker` is injectable for tests; the app passes nothing and gets the real worker. A worker that cannot be made, fails, or never answers within `waitMs`
  *  rejects and leaves the status 'crashed' with the reason: the boot never waits for ever (main.tsx then shows the reason with Reload). */
-export async function bootEngine(worker?: WorkerLike, preset = START_PRESET, waitMs = BOOT_WAIT_MS): Promise<EngineClient> {
+export async function bootEngine(worker?: WorkerLike, preset = START_PRESET, waitMs = BOOT_WAIT_MS, stallMs?: number): Promise<EngineClient> {
   if (!worker) {
     try { worker = enginePool.live(); }
     catch (e) { crashed((e as Error).message); throw e; }
@@ -67,10 +71,13 @@ export async function bootEngine(worker?: WorkerLike, preset = START_PRESET, wai
   let loaded = false;   // (frames of the default patient, posted before the first patient is loaded, are never adopted)
   client = new EngineClient(worker, {
     // (a frame that arrives while a patient switch is asked and not answered was built for the patient being left: its parameters are not adopted, store.ts adoptFrame)
-    onFrame: (f) => { if (!loaded) return; adoptFrame(f, mine.switching); clock.invalidate('engine-frame'); link?.framed(); },
+    // (a `foreign` frame was built for a patient the page turned down, while it puts its own back: nothing of it is taken in, the paint is still acknowledged so the worker is never held)
+    onFrame: (f, foreign) => { if (!loaded) return; if (foreign) { link?.framed(); return; } adoptFrame(f, mine.switching); clock.invalidate('engine-frame'); link?.framed(); },
     onCrash: crashed,
+    stallMs,
     after: (fn, ms) => { const id = clock.afterReal(fn, ms, 'engine-stall'); return () => clock.cancel(id); },
     onStall: (stalled) => setStalled(stalled),
+    onForeignPatient: () => (putBack ? putBack() : Promise.resolve(false)),
   });
   const mine = client;
   // (the page tells the engine when it is hidden and when it has painted: page-link.ts)

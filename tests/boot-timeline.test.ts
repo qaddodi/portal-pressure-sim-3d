@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 
 const doc = { documentElement: { dataset: {} as Record<string, string> } };
 (globalThis as { document?: unknown }).document = doc;
-const { setRenderer } = await import('../src/debug/gl-ref.ts');
+const { setRenderer } = await import('../src/shared/gl-ref.ts');
 const late = await import('../src/boot/late-programs.ts');
 const tl = await import('../src/boot/timeline.ts');
 const lt = await import('../src/boot/longtasks.ts');

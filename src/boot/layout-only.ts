@@ -1,4 +1,4 @@
-import { flagOn } from '../ui/debug/flags.ts';
+import { flagOn } from '../shared/debug/flags.ts';
 
 /**
  * `?layout` (preview copy or a local run only; the flag's gate and the live build's channel both keep it off the live site): the page boots with no WebGL and draws no figure.

@@ -120,8 +120,8 @@ function plain(out) {
   }
   return { groups, runOn: out.ra >= 0 ? [out.ra, out.rb] : null };
 }
-export const forkJoins = (dirs) => plain(forkJoinsInto(dirs, dirs.length, newJoinAnswer()));
-export const nodeJoins = (ends) => plain(nodeJoinsInto(ends, ends.length, newJoinAnswer()));
+const forkJoins = (dirs) => plain(forkJoinsInto(dirs, dirs.length, newJoinAnswer()));
+const nodeJoins = (ends) => plain(nodeJoinsInto(ends, ends.length, newJoinAnswer()));
 
 // inside the vein, a little short of its centreline. Over its last stretch there its lumen narrows (to SIDE_END_MIN), so
 // its round end sits well inside the vein's walls and never shows past the far wall as a bump: the scale of its radius at

@@ -21,7 +21,8 @@ Portal Pressure Simulator, 3D build (updated 19 November 2026) · self-assessmen
 | Criterion | Level | Status | Notes |
 |-----------|-------|--------|-------|
 | 1.1.1 Non-text content | A | Partially supports | The figure is named and described (above). The instrument canvases (Doppler, endoscopy, the lobule and sinusoid dive) are named where they are built; the pictures themselves are not described in detail. |
-| 1.3.1 Info and relationships | A | Partially supports | Chart numbers are exposed as data tables; the Tests panes are summarised in text only. |
+| 1.3.1 Info and relationships | A | Partially supports | Chart numbers are exposed as data tables; the Tests panes are summarised in text only. The page has a heading outline (see Headings below). |
+| 2.5.8 Target size (minimum) | AA | Supports with one exception | A drawn vessel is a pointer target at least 24 px across (the pick reach, `src/scene/parts/pick-reach.ts`). The 69 keyboard-walk buttons are 1 by 1 px by design: they are clipped out of hit testing, so no pointer reaches them (not a pointer target; WCAG's definition of a target is a region that accepts a pointer action). Exception: the sheet grab handle on a phone's Tests sheet is 56 by 14 px (a pull handle; the X, the tabs and the pull itself reach the same stops). |
 | 1.4.1 Use of colour | A | Supports in code, to be checked on device | Rule `a11y-colour-cue`. |
 | 1.4.11 Non-text contrast | AA | Supports with exceptions | Faint "potential collateral" ghosts are intentionally below 3:1; they are decorative until the layer is switched on. |
 | 2.2.2 Pause, stop, hide | A | Partially supports | The live data traces scroll while the model runs, also under Reduce Motion; the model's clock can be paused. |
@@ -38,9 +39,13 @@ Portal Pressure Simulator, 3D build (updated 19 November 2026) · self-assessmen
 
 ## Contact
 
-Report an accessibility problem through Send feedback (Settings), or the repository's issue tracker; include the browser, assistive technology and the steps to reproduce.
+Report an accessibility problem through Copy feedback report (Settings), or the repository's issue tracker; include the browser, assistive technology and the steps to reproduce.
 
 
 ## Chart numbers (21 Nov 2026)
 
 A chart is a canvas with real words over it, wrapped in one `role="img"` with a one-sentence label. Its numbers are now also a visually hidden `<table>` beside the image (`charts/table.ts`, written by `Chart.tsx`): a caption (the chart's sentence), a row for each line of the chart, a cell for each word on it, derived from the same frame the chart draws so it cannot differ. `tests/charts-data-table.test.ts` checks every chart kind in every look. The Tests panes (Doppler, Endoscopy, FibroScan) also hand the table their instrument readings as name and value rows (`tests/readings-rows.ts`, the `readings` prop of `Chart`): the direction, speed, pattern and indices, the grade, diameter and pressures, the stiffness in kPa. The monitors draw their numbers as words, so their frames already fill the table. Not yet read with VoiceOver.
+
+## Headings (20 December 2026)
+
+The audit found no h1 to h3 on the page. One outline now: **h1** the app (`Portal Pressure Simulator`, first in the page, outside `#app` so a talk, which makes `#app` inert, keeps it); **h2** each region (Figure: the view that is up; Clinical readouts), panel (Treat, Tests, Chart, Compare, Why), menu and dialog (Settings, Show, the main menu, Search, Guide, About), and each slide's title in a talk (a case, question or "your turn" slide is headed by its kicker); **h3** their sections (a menu group, a Tests pane, the talk's Outline and Objectives). Nothing is drawn differently: a title the stylesheet already draws on a div gets `role="heading"` and a level (`heading()` in `src/ui/a11y/headings.tsx`), a name that is not drawn is an `SrHeading`. A panel whose head gives its title up to the tabs (Tests) hides it visually, never with `display: none`. The self-check rule `a11y-heading-outline` reads the live page (no heading, a second h1, an empty heading, a skipped level); `tests/headings-outline.test.ts` renders each surface and pins the levels.

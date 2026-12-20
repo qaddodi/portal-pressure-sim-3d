@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { zoomPillUp } from '../src/ui/shell/room.ts';
 import { LAYOUT_CLASSES } from '../src/ui/layout/card-rules.ts';
 import { SURFACES } from '../src/ui/surface/kinds.ts';
-import { sheetName, cleanExtras } from '../src/ui/debug/packet/state.ts';
+import { sheetName, cleanExtras } from '../src/ui/shell/share-state.ts';
 
 // iPhone, 19 Nov 2026 (bf442b6): in the Lobule the Layers sheet drew twice, two panels over each other. The top bar's popover and the foot's sheet both opened on the same kind while one of them
 // was hidden. Since 2 Dec ("Show everywhere", the UI production audit's W7) there is ONE surface, `show`, and ONE `<Menu id="show">` (shell/ShowMenu.tsx), mounted with the sheets on every screen:

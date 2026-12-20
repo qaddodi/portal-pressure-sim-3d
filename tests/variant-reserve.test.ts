@@ -38,7 +38,7 @@ test('TeachingCard renders them in one grid cell, the shown one on, the rest hid
   assert.match(tc, /className="pz-vars"/);
   assert.match(tc, /data-var=\{on \? 'on' : 'off'\}/);
   assert.match(tc, /'aria-hidden': true, inert: true/);
-  assert.match(tc, /titles\('h1'\)/, 'the panel form too');
+  assert.match(tc, /titles\('h2'\)/, 'the panel form too (a slide title is an h2 on every card: tests/headings-outline.test.ts)');
   assert.match(tc, /titles\('h2', kick\)/);
   const css = readFileSync('src/ui/deck-ui.css', 'utf8');
   assert.match(css, /\.pz-vars \{ display: grid; \}/);

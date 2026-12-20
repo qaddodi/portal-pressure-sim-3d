@@ -14,7 +14,7 @@ import './labels.css';
 import { clock, DOM } from '../../clock/frame.ts';
 import { whenQuiet } from '../../clock/idle.ts';
 import { solverWarmer } from './solver-warm.ts';
-import { latest, patient, shownParams, indexOf } from '../../engine/index.ts';
+import { latest, patient, shownParams, indexOf, figureMetricsOf } from '../../engine/index.ts';
 import { flowReversed } from '../lenses/vel-normal.js';
 import { NODES } from '../../engine/hales/portal/topology.js';
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
@@ -208,7 +208,7 @@ export function LabelLayer() {
       anatomy: () => cel.view === 'body' && cel.circuit.t === 0 && !cel.circuit.toCircuit && !cel.diving,   // (the readout callouts: only where the body stands settled, never over a dive, going in or coming back)
       // the varices and the fundal varices: hasVarices (a label only where the patient has them; the one whose card is open stays)
       present: (id) => {
-        const sel = useSelection.getState().sel, m = (latest.frame as unknown as { metrics?: { varix?: { present?: boolean }; gastricVarix?: { present?: boolean; d?: number } } } | null)?.metrics;
+        const sel = useSelection.getState().sel, m = figureMetricsOf(latest.frame) as { varix?: { present?: boolean }; gastricVarix?: { present?: boolean; d?: number } } | undefined;
         if (sel?.type === 'organ' && sel.id === (id === 'VAR' ? 'varices' : 'gastric')) return true;
         return id === 'VAR' ? !!m?.varix?.present : (m?.gastricVarix?.d ?? 0) > 0 && !!m?.gastricVarix?.present;
       },

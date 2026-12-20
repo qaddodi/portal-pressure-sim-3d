@@ -26,7 +26,7 @@ export function rnd() { seedX = (seedX * 1664525 + 1013904223) >>> 0; return see
 // reads them within its call and keeps none).
 export const COLS = [];
 for (let c = 0; c < NCOL; c++) COLS.push({ a0: 0, ph: 0, ph2: 0, ph3: 0, A1: 0, A2: 0, f1: 0, f2: 0, w0: 0, amp: 0, zb: [], ampK: 0, vk: 0 });
-export function makeColumns(grow, bands) {
+function makeColumns(grow, bands) {
   seedX = 7 >>> 0;
   const A1 = 0.025 + 0.3 * grow;
   for (let c = 0; c < NCOL; c++) {

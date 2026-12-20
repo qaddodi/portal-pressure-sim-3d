@@ -62,7 +62,10 @@ export const FILE_LOSS = {
   art: 'The fine detail on the organs didn’t load. Reload to bring it back.',
 } as const;
 /** The quiet note when the app is left broken by errors no boundary sees (ErrorNote.tsx, boot/crash-net.ts). */
-export const ERROR_NOTE = { text: 'Something small went wrong in the background. You can keep going, or reload to be safe.', reload: 'Reload', copy: 'Copy details', copied: 'Copied', keep: 'Keep going', send: 'Send report' } as const;
+export const ERROR_NOTE = {
+  text: 'Something small went wrong in the background. You can keep going, or reload to be safe.',
+  reload: 'Reload', copy: 'Copy details', copied: 'Copied', keep: 'Keep going', report: 'Copy report',
+} as const;
 
 /** Titles of the play bar's controls */
 export const PLAY_TITLES = {
@@ -83,18 +86,11 @@ export const ZOOM_SINUSOID = { label: 'Back to the lobule', out: 'Back to the lo
 export const PATIENT_FAILED = 'That patient didn’t load. Try again, or choose another from Patients.';
 export const FEEDBACK = {
   subject: 'Portal Pressure Simulator feedback', ask: 'What happened, and what did you expect to happen?', keep: 'Please keep these details:',
-  /** after the draft was handed over: the words follow what happened (4 Dec review E-16), never "your email app has it" when none opened */
-  opened: 'Your email app has the short report. Want the full one too?', copyFull: 'Copy full report',
-  /** when the page kept focus: no claim either way (a mail app can open without taking focus), only the way to send it without one */
-  noApp: 'No email draft? Copy the report and the address, then paste them into any email.', copyAll: 'Copy report',
-  copied: 'Full report copied. Paste it below your message.', copiedAll: 'Report copied, with the address to send it to.', copyFailed: 'Couldn’t copy it from here.',
+  /** the report is on the clipboard and nothing was sent: the person chooses where it goes (owner, 20 Dec: copy only, no address ships) */
+  copied: 'Report copied. Paste it into a message, and say what happened.', copyFailed: 'Couldn’t copy it from here.', copyAgain: 'Copy report',
 } as const;
 
 /** The author, as the menu credits him and as the lecture notes name him under each talk's title. */
 export const AUTHOR = 'Mohammad Almeqdadi, MD';
 /** The corner credit of the page (index.html, `.stage-credit`); every printed page of the lecture notes carries it. */
 export const CREDIT = `© 2026 ${AUTHOR}`;
-
-/** The feedback address, from the build (VITE_FEEDBACK_EMAIL), never from the source; empty when the build has none.
- *  Here, not in feedback.ts, so the crash note can ask without loading the draft builder. */
-export const feedbackEmail = (): string => String(import.meta.env?.VITE_FEEDBACK_EMAIL ?? '');

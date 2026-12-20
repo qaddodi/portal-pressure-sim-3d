@@ -50,7 +50,7 @@ import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { useStates, ensureStates } from '../../decks/hp/calc.ts';
 import { mergeStates } from '../charts/baked/view.ts';
 import { inputsIn, wordsStateIndex } from './inputs-in.ts';
-import { flagValue } from '../debug/flags.ts';
+import { flagValue } from '../../shared/debug/flags.ts';
 import { NET_MS, HARD_MS, PANE_MS, settleHoldMs, AHEAD_MS, giveUpAfter } from './arrival.ts';
 import { arrivalGate, measureWhy, heldText } from './arrival-gate.ts';
 import { tokensOf } from '../text/tokens.ts';

@@ -6,14 +6,11 @@ import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkRelease, manifestVerdict, policyOf, readManifest } from './release-gate.mjs';
 import { contentTree } from './gate-manifest.mjs';
+import { bundleEnv } from './dist-addresses.mjs';
 import { bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
-import { feedbackAddressProblem } from './dist-addresses.mjs';
 import { bakesElsewhere, chartArgsFor, startsArgsFor } from './bake-budget.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-// The feedback address ships in the bundle for anyone to read (a static site has no server side), so it must be a role alias, never a personal mailbox: refused before the bakes, not after them.
-const addressWhy = feedbackAddressProblem(process.env.VITE_FEEDBACK_EMAIL);
-if (addressWhy) { console.error(`the feedback address (VITE_FEEDBACK_EMAIL) cannot ship: ${addressWhy}`); process.exit(1); }
 const sh = (...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim(); } catch { return ''; } };
 // (VITE_BUILD, when the caller sets it, is the build id as "branch@commit": the Pages workflow builds two checkouts and names each.)
 const preset = process.env.VITE_BUILD?.split('@');
@@ -85,9 +82,9 @@ if (onMain) {
   if (testsVerdict.status === 'absent') console.warn(`warning: ${testsVerdict.label}`);
 }
 
-const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_BUILT: built, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
+const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...bundleEnv(process.env), VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_BUILT: built, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
 if (r.status !== 0) process.exit(r.status ?? 1);
-// No email address but the one public feedback address may be in the shipped files (scripts/dist-addresses.mjs); it stops the build on a branch as well as on main, because a published address cannot be taken back.
+// No email address may be in the shipped files (scripts/dist-addresses.mjs); it stops the build on a branch as well as on main, because a published address cannot be taken back.
 const da = spawnSync(process.execPath, [fileURLToPath(new URL('./dist-addresses.mjs', import.meta.url)), `${root}dist`], { cwd: root, stdio: 'inherit' });
 if (da.status !== 0) process.exit(da.status ?? 1);
 // The MIT notices go with the app (About › Licenses links them; audit 10 Dec: the file stayed in the repo, so the shipped app carried none)
@@ -115,4 +112,7 @@ const bb = spawnSync(process.execPath, [fileURLToPath(new URL('./boot-bytes.mjs'
 process.stdout.write(bb.stdout ?? ''); process.stderr.write(bb.stderr ?? '');
 writeFileSync(`${root}dist/build-info.txt`, `${readFileSync(`${root}dist/build-info.txt`, 'utf8')}boot ${((bb.stdout ?? '').match(/before usable: \d+ files, ([\d,]+) kB/) ?? [])[1] ?? '?'} kB before usable${bb.status === 1 ? ', OVER BUDGET' : ''}\n`);
 if (onMain && bb.status === 1) { console.error('main does not ship over its boot-byte budget'); process.exit(1); }
+// Source maps never ship (audit H3, 20 Dec): they leave dist/ last, for dist-maps/ (a stack trace is read against them there), and a map or a script naming one that is still in dist/ stops the build.
+const nm = spawnSync(process.execPath, [fileURLToPath(new URL('./no-maps.mjs', import.meta.url)), `${root}dist`, '--move', `${root}dist-maps`], { cwd: root, stdio: 'inherit' });
+if (nm.status !== 0) process.exit(nm.status ?? 1);
 console.log(`built v${release} ${branch}@${commit} → dist/`);

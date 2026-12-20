@@ -77,7 +77,7 @@ interface ShellState {
   /** Close from a press that may be on the sheet's own opener (a scrim or backdrop press): the opener's click that follows does not reopen it. */
   closeByPress(): void;
   toggle(sheet: Place): void;
-  /** One line at the foot; with an `action` it stays ACTION_MS and carries a button (Send feedback's "Copy full report"). */
+  /** One line at the foot; with an `action` it stays ACTION_MS and carries a button (Copy feedback report's "Copy report" after a refused copy). */
   say(text: string, tone?: 'info' | 'bad', action?: ToastAction, sticky?: boolean): void;
   /** A finger or the pointer is on the note (true) or has left it (false): it stays while held, then fades TOAST_LINGER_MS after. A sticky note is never timed. */
   holdToast(on: boolean): void;

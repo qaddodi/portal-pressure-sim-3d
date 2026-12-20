@@ -7,7 +7,7 @@ import { useShell } from '../../ui/shell/store.ts';
 import { goToView } from '../../ui/shell/view-actions.ts';
 import { setStainPick } from '../../ui/shell/figure-switch.ts';
 import { until } from '../../ui/debug/audit/capture-settle.ts';
-import { lookCapture } from '../look-hook.ts';
+import { lookCapture } from '../../scene/gl/look-hook.ts';
 import { afterReal, note } from './host-lib.ts';
 import { SnapshotError, type MicroTarget } from './types.ts';
 import type { Req } from './coordinator.ts';

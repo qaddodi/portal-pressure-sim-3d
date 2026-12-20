@@ -6,7 +6,7 @@ export const stentIds = (p, out = []) => { out.length = 0; if (p?.tips?.on) out.
 export const STENT_RANGE = RANGE;
 const PEAK_BAND = [0, 0];   // alloc-rare: made once (peakBand's range for a stent of another diameter, read at once)
 /** The range for this stent's own diameter (stent-geom.js stentBand: the reference range for 8 to 10 mm, scaled and provisional for another). */
-export const peakBand = (st) => stentBand(st?.d, STENT_RANGE, PEAK_BAND);
+const peakBand = (st) => stentBand(st?.d, STENT_RANGE, PEAK_BAND);
 const JET_KINDS = [null, null, null];   // alloc-rare: made once (read at once)
 const mm = (x) => String(Math.round(x * 10) / 10);
 /** The line under the chip: the stent's width, then each of its two narrowings as the editor names them (the waist mid stent, the stenosis at its

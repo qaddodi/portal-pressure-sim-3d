@@ -50,12 +50,14 @@ test('they send the tester to the 3D preview, never another one, and carry no em
   }
 });
 
-test('the words that are not true of the 3D app are gone (a loading screen, a feedback card after ten minutes) and what Send feedback does now is said', () => {
+test('the words that are not true of the 3D app are gone (a loading screen, a feedback card after ten minutes) and what Copy feedback report does now is said', () => {
   for (const f of FILES) {
     const w = words(f);
     assert.ok(!/loading screen/.test(w), `${f} still mentions a loading screen`);
     assert.ok(!/asks once/.test(w), `${f} still mentions the timed feedback card`);
-    says(w, /a short report of what the app's own checks found/, `${f} does not say what Send feedback carries`);
+    says(w, /what the app's own checks found/, `${f} does not say what Copy feedback report carries`);
+    assert.ok(!/starts an email|Send feedback|draft/i.test(w), `${f} still describes a mail draft`);
+    says(w, /the app sends\s+nothing/, `${f} does not say the app sends nothing`);
     says(w, /3D build/, f);
     says(w, /Light, Soft, Dark, Navy, Black or System/, `${f}: the Settings row list changed`);
   }

@@ -5,7 +5,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setLiveSlide, judgeLive } from '../src/ui/talk/slide-live.ts';
 import { slideLive, slideFp, setSlidePin } from '../src/ui/tests/slide/pin.ts';
-import { setShownFp, settledFrame } from '../src/scene/labels/settled.ts';
+import { setShownFp, settledFrame, setMorphToShown } from '../src/scene/labels/settled.ts';
+import { readFrame } from '../src/ui/tests/slide/reads.ts';
+import { adoptFrame } from '../src/engine/store.ts';
 import { useVariant } from '../src/ui/talk/variant-words.ts';
 import { useLapse } from '../src/decks/hp/lapse.ts';
 import { useProc, NO_PROC } from '../src/ui/deck/procs-state.ts';
@@ -112,4 +114,25 @@ test('S-1: on every what-if slider slide of every talk, mid-drag, the tile, the 
   setLiveSlide(null); setShownFp(null);
   assert.ok(slides >= 15, `${slides} slider slides went live mid-drag`);
   assert.ok(checked >= 60, `${checked} readings checked`);
+});
+
+// While the figure eases to the slide's state (the slide change's morph) a label and a reading print the slide's numbers, as its words do; the old patient's and the blend are never printed.
+test('a slide change\'s morph: the labels and the readings print the slide\'s own numbers all through it, and the live frame again once it has landed', () => {
+  const mid = { ...AWAY, morphing: true, metrics: { pv: 99, ivc: 77 } };
+  const FPV = { ...FP, ivc: 5.5 };
+  assert.equal(settledFrame(mid, FPV as never), mid, 'no morph asked for the slide: the live frame (a procedure\'s or a slider\'s morph goes elsewhere)');
+  setMorphToShown(true);
+  const v = settledFrame(mid, FPV as never)!;
+  assert.deepEqual([v.Pf, (v.metrics as { pv: number }).pv, (v.metrics as { ivc: number }).ivc], [FPV.at.P, 17.7, 5.5], 'morphing to the slide: its numbers');
+  setSlidePin(FPV);
+  const r = readFrame(mid as never) as unknown as { P: number[]; metrics: { pv: number } };
+  assert.deepEqual([r.P, r.metrics.pv], [FPV.at.P, 17.7], 'a reading taken mid-morph with the slide\'s state pinned');
+  setSlidePin(null);
+  const f = (morphing: boolean) => ({ type: 'frame', morphing, jump: false, metrics: {}, params: undefined }) as never;
+  adoptFrame(f(false));
+  assert.equal(settledFrame(mid, FPV as never)!.Pf, FPV.at.P, 'a frame before the morph began does not end it');
+  adoptFrame(f(true)); adoptFrame(f(false));
+  assert.equal(settledFrame(mid, FPV as never), mid, 'landed: the flag is down, the next morph (a procedure\'s) reads live');
+  setMorphToShown(true); setShownFp(null);
+  assert.equal(settledFrame(mid, FPV as never), mid, 'leaving the slide ends it too');
 });

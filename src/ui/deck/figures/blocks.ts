@@ -6,7 +6,6 @@
 // The moment is the slide as the room last sees it: the last card of a cut slide at its last beat (the walk in the frame steps to the slide's end, capture-jump.ts stepToEnd).
 import type { Deck, Slide, SlideScene } from '../../../decks/schema.ts';
 import { blocksOf } from '../notes-model.ts';
-import { isExaggerated } from '../../../decks/exaggerated.ts';
 import { FIG_MAX, figKey, type OtherCase } from './group.ts';
 import { copiedOf } from '../../../decks/hp/copied-of.ts';
 import { procPlanOf } from '../procs-plan.ts';
@@ -14,6 +13,8 @@ import { withStates } from './states.ts';
 import { figureStops, sliderOf } from './slider-stops.ts';
 import { withDays, type Rest } from './timeline.ts';
 import { withSteps } from './proc-steps.ts';
+import { NO_PATIENT_TOOLS, showsFigure } from './shows-figure.ts';
+export { NO_PATIENT_TOOLS, showsFigure };
 import { stationWidenFor } from '../camera-ask.ts';
 
 /** The paper box a figure is drawn in, CSS px (recs.md section 4, choice 4): neither a phone's nor a Mac's framing but the same for every reader. Both short sides are under 390 px, so the
@@ -88,16 +89,6 @@ const CAM_WORDS: Readonly<Record<string, string>> = {
 };
 const wordsOf = (sc: SlideScene | undefined | null): string | null => (sc?.lobuleCam ? CAM_WORDS[sc.lobuleCam] ?? null : null);
 
-/** The cards that speak of people the figure is not: a paper's own cohort (a 1985 series, dogs, a trial's arms) and the pooled effects of several trials (the forest plot).
- *  The room keeps the last patient on the figure behind them, so on paper it would sit beside a text that is not about that patient
- *  (14 Dec 2026, Mohammad: "a lot of those figures make no sense based on text"; HVPG "HVPG and bleeding in 93 patients" printed the catheter in the wedged vein).
- *  A trial that follows the slide's own patient (`trial`, `trialpair`) keeps its figure: the patient is in its words. */
-export const NO_PATIENT_TOOLS: readonly string[] = ['study', 'forest'];
-
-/** A slide the room sees the figure on, and whose figure is about what the block says: one with a scene or a named shot, not a summary table, a centred panel over the faded figure,
- *  nor a card about other people's data (NO_PATIENT_TOOLS). */
-export const showsFigure = (s: Slide): boolean =>
-  !!(s.scene || s.shot) && !isExaggerated(s) && !s.table && !s.visual && !NO_PATIENT_TOOLS.includes(String((s.tool as { kind?: unknown } | undefined)?.kind ?? ''));
 
 /** One picture as the notes judge it: `base` is what the picture is of (the camera and lens, the patient it stands on, the catheter, the time-lapse, the procedure's state, a split orbit), and
  *  `names` the names it carries. Two pictures with the same base show the same thing; the one with more names says more (a subset's names are all on the other). */

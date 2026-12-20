@@ -48,6 +48,7 @@ import { lazyRetry } from '../../boot/lazy-retry.ts';
 import { LazyBoundary } from '../shell/LazyBoundary.tsx';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { Fade, fadeAttrs } from '../fade.tsx';
+import { SrHeading, LEVEL } from '../a11y/headings.tsx';
 
 // each instrument is its own file in its own folder (a thread works in one folder; the stubs say "not ready yet" until the instrument lands)
 // (the loaders are dock/lazy.ts's: one import each, so a tab touched, a card opened or an idle moment asks for the code before the pane is wanted)
@@ -100,7 +101,10 @@ function Pane({ id, cls, leaver, done, children }: { id: PaneId; cls: string; le
     a.finished.then(fin, fin);
     return () => a.cancel();
   }, [leaver, done]);
-  return <section ref={ref} className={`dock-pane ${cls}`} data-pane={id} id={leaver == null ? `pane-${id}` : undefined} role={leaver == null ? 'tabpanel' : undefined} aria-label={PANES[id].name} aria-hidden={leaver == null ? undefined : true}>{children}</section>;
+  // (the pane is the tab panel; its name is also an h3 for a reader)
+  const kids = <><SrHeading level={LEVEL.section}>{PANES[id].name}</SrHeading>{children}</>;
+  // lint-ok long-line: the pane's one element, as it stood
+  return <section ref={ref} className={`dock-pane ${cls}`} data-pane={id} id={leaver == null ? `pane-${id}` : undefined} role={leaver == null ? 'tabpanel' : undefined} aria-label={PANES[id].name} aria-hidden={leaver == null ? undefined : true}>{kids}</section>;
 }
 
 /** `away`: a talk is on. The layer stays mounted (leaving a talk used to mount this whole dock in the one commit that also unmounts the deck's UI: a 50 ms+ stall every time), but hidden, and it keeps no room. */

@@ -942,13 +942,6 @@
   "src/decks/templates.ts": [
    "case | gradient of | 14 mmHg"
   ],
-  "src/ui/deck/handout.ts": [
-   "teaching | .pic width | 100%",
-   "teaching | 0 0 | 100%",
-   "teaching | .colophon flex-basis | 100%",
-   "teaching | html -webkit-text-size-adjust | 100%",
-   "teaching | block width | 100%"
-  ],
   "src/ui/histories/courses.ts": [
    "teaching | TIPS in | 24 hours",
    "teaching | day for | 12 weeks",

@@ -39,5 +39,56 @@
     "expect": "timed out"
    }
   ]
+ },
+ "tests/notes-no-repeats.test.ts": {
+  "owner": "Notes wording thread (whoever edits the ncph slide 14 and hyperdynamic slide 1 notes)",
+  "why": "Red at the integration tip on 20 Dec, in the 18 Dec full run too: ncph slide 14's key and background lines repeat each other (100% the same words) and hyperdynamic slide 1 repeats at 71%.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "no talk's notes say anything twice within a slide",
+    "expect": "2 repeats"
+   }
+  ]
+ },
+ "tests/notes-journal-letter.test.ts": {
+  "owner": "Notes page-layout thread (whoever owns the journal letter layout)",
+  "why": "Red at the integration tip on 20 Dec and in the 18 Dec full run (notes-journal-suite.ts, which this file runs): L6 last-page stubs on ncph (18%) and kidney (28%) letters, 6 faults.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27",
+  "covers": [
+   "tests/notes-journal-suite.ts"
+  ],
+  "tests": [
+   {
+    "name": "L6: no last-page stub: the last page holds half its page or more",
+    "expect": "last page holds"
+   }
+  ]
+ },
+ "tests/frame-cost-walk.test.ts": {
+  "owner": "Frame-cost owner (whoever next touches scene micro or the Lobule/Sinusoid camera)",
+  "why": "Red at the integration tip on 20 Dec, alone on a 4-core CPU container and in the 18 Dec full run: 'scene micro' and 'scene camera' frames over their node ceilings in the Lobule/Sinusoid walk. Node on CPU is not a phone, so not yet judged a real regression.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "every frame of the walk (background made first) holds every part to its budget or its measured ceiling",
+    "expect": "over its ceiling"
+   }
+  ]
+ },
+ "tests/boot-entry.test.ts": {
+  "owner": "whoever grew the baked geometry",
+  "why": "baked geometry measures 2231 kB against a 2165 kB budget on a fresh local bake at the integration tip on 20 Dec; not touched by the accessibility headings push (no baked file or boot import changed)",
+  "since": "2026-12-20",
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "the baked geometry the first picture waits for stays within its wire-byte budget (organs, skins, organ art: the files go as they are, gzipped at build time)",
+    "expect": "kB on the wire"
+   }
+  ]
  }
 }

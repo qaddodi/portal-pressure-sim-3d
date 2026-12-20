@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { useGlLoss } from './gl-loss.ts';
+import { useGlLoss } from '../clock/gl-loss.ts';
 import { useFileLoss } from './file-loss.ts';
 import { reloadKeepingState } from '../boot/reload.ts';
 import { FILE_LOSS, GL_LOSS } from './../ui/shell/words.ts';

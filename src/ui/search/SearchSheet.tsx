@@ -16,6 +16,7 @@ import { CloseX, Field } from '../surface/parts.tsx';
 import { useSurfaceMode } from '../surface/mode.ts';
 import type { CancelBy } from '../surface/dialog-fit.ts';
 import { Control } from '../surface/Button.tsx';
+import { SrHeading, LEVEL } from '../a11y/headings.tsx';
 
 // (a press outside is recorded, so the tail of that press on Search's own opener does not open it again: store.ts closeByPress)
 const cancel = (by: CancelBy) => { if (by === 'press') useShell.getState().closeByPress(); else useShell.getState().close(); };
@@ -91,6 +92,7 @@ export function SearchSheet() {
   // The palette.js markup: .pal (.pal-top: icon, field, close; .pal-list of .pal-item; .pal-foot), on the stylesheet; the shell's layer is its backdrop
   return (
     <Dialog id="search" size="l" open={open} label="Search" onCancel={cancel} initialFocus={input} className="pal">
+      <SrHeading level={LEVEL.dialog}>Search</SrHeading>
       <div className="pal-top">
         <Icon n="search" className="pal-ic" />
         <Field ref={input} className="pal-input" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder={UI.search.placeholder[phone ? 0 : 1]} aria-label={UI.topbar.find((t) => t.id === 'btnPalette')!.label!}

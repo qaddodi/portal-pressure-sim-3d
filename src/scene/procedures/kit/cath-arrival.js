@@ -12,10 +12,5 @@ export const CATH_END = Object.freeze({
   blocked: { balloon: 0, column: 0, show: ['abort'], ring: 'bad' },
 });
 
-/** The camera's legs for a catheter step, in order: 'route' (following the catheter in), 'tip' (close on it). u: how far in the catheter is (0..1). */
-export function cathLegs(mode, u, instant) {
-  if (mode === 'route') return ['route'];
-  return instant ? ['tip'] : [...(u < 0.999 ? ['route'] : []), 'tip'];
-}
 
 

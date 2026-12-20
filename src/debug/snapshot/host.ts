@@ -29,7 +29,7 @@ import { setCoveredLook } from '../../boot/ready.ts';
 import { setShapeBudget, SHAPE_BUDGET_MS } from '../../scene/vessels/shape-track.ts';
 import { setLobuleAtOnce } from '../../scene/micro3d/lobule3d.ts';
 import { readUiWalls } from '../../scene/circuit/ui-walls.ts';
-import { lookCapture } from '../look-hook.ts';
+import { lookCapture } from '../../scene/gl/look-hook.ts';
 import { renderStats } from '../../clock/render-stats.ts';
 import { tallyDraws } from './draw-tally.ts';
 import { readRect, readMetric } from '../../ui/layout-snap.ts';

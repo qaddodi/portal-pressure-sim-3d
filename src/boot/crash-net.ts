@@ -1,9 +1,9 @@
 // The global net for what an error boundary cannot see: a throw in an event handler or a timer (window `error`), a promise nobody caught (`unhandledrejection`), and a clock system that throws (the frame loop
-// catches it so one system cannot stop the others, then asks this). Every fault is kept (the last 20), counted as `caught()` for the audit, written into Send feedback's report and the crash cards' Copy details.
+// catches it so one system cannot stop the others, then asks this). Every fault is kept (the last 20), counted as `caught()` and carried in the feedback report and Copy details.
 // When the app is left broken (BROKEN_COUNT faults inside BROKEN_WINDOW_MS: a storm, not a stray) the same quiet recovery as a lost graphics context appears: a pill that fades in with Reload, Copy details and Keep going
 // (ErrorNote.tsx). Keep going silences the pill for QUIET_MS; the faults are still kept. Nothing here runs per frame, and nothing is sent anywhere.
 import { create } from 'zustand';
-import { caught } from '../ui/debug/caught.ts';
+import { caught } from '../shared/caught.ts';
 import { setClockFaultSink, clock } from '../clock/frame.ts';
 
 export interface Fault {

@@ -15,7 +15,7 @@ export const NODULE_SIZE = 1.29;
 // Regenerative nodules as a packing of irregular polygons (a Voronoi diagram of dart-thrown
 // sites, each with its own random spacing, so nodule sizes mix evenly over the whole
 // liver). These are the sites, [[x, y]], inside (or just outside) the outline.
-export function nodularSites(outline) {
+function nodularSites(outline) {
   // Even-odd test, with the outline's edges bucketed into horizontal bands so each test walks only
   // the few edges that span its row (the same edges and arithmetic as a full walk, so the same answer).
   // A full walk per test froze the first load for seconds.

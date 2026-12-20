@@ -123,7 +123,7 @@ test('P6: the user-facing word tables speak in the app\'s voice (no "could not",
   for (const s of all) assert.doesNotMatch(s, BANNED, s);
   const html = src('index.html');
   for (const m of html.match(/<p>[^<]*<\/p>/g) ?? []) assert.doesNotMatch(m, BANNED, m);
-  for (const f of ['src/ui/shell/send-feedback.ts', 'src/ui/shell/Pages.tsx']) for (const m of src(f).match(/say\('[^']*'/g) ?? []) assert.doesNotMatch(m, BANNED, m);
+  for (const f of ['src/ui/shell/copy-report.ts', 'src/ui/shell/Pages.tsx']) for (const m of src(f).match(/say\('[^']*'/g) ?? []) assert.doesNotMatch(m, BANNED, m);
 });
 
 test('no instructional popup is left: the shunt hint card ("Click a glowing vein…") is gone, and no toast or card says "Click a vessel"', () => {

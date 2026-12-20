@@ -100,5 +100,24 @@
     "tests/key-fits-card.test.ts": true,
     "tests/catheter-ring-turns.test.ts": true,
     "tests/core-asks-nothing.test.ts": true
+  },
+  "rechecked": {
+    "at": "ddd2dda",
+    "date": "2026-12-20",
+    "note": "The files this record names as failing, run again alone at the integration tip (tests/quarantine.json owns the ones still red; a file no longer in the repo is 'removed'). The rest of the record is the 18 Dec full run, unchanged.",
+    "results": {
+      "tests/b12-presenter.test.ts": "pass",
+      "tests/budgets-not-inline.test.ts": "pass",
+      "tests/controls-effect-f.test.ts": "pass",
+      "tests/curve-points.test.ts": "pass",
+      "tests/notes-chart-names.test.ts": "pass",
+      "tests/rw-talk-words.test.ts": "pass",
+      "tests/background-step-cap.test.ts": "pass",
+      "tests/first-open-spikes.test.ts": "pass",
+      "tests/notes-blank-gate-red.test.ts": "removed",
+      "tests/notes-no-repeats.test.ts": "fail",
+      "tests/frame-cost-walk.test.ts": "fail",
+      "tests/notes-journal-suite.ts": "fail"
+    }
   }
 }

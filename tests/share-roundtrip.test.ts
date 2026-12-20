@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { shareUrl, readShare, type ShareNow } from '../src/ui/shell/share.ts';
-import { FIGURE_FLAGS, UNIT_IDS } from '../src/ui/debug/packet/state.ts';
+import { FIGURE_FLAGS, UNIT_IDS } from '../src/ui/shell/share-state.ts';
 import { BLOOD_SWITCHES, LAYER_SWITCHES } from '../src/ui/shell/figure-switch.ts';
 import { UNIT_IDS as SCENE_UNITS } from '../src/scene/lobule/geometry.ts';
 import { FIGURE_DEFAULTS } from '../src/ui/shell/store.ts';

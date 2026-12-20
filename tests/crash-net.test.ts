@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { BROKEN_COUNT, BROKEN_WINDOW_MS, QUIET_MS, KEEP, createNet, crashDetails, ignorable, toFault } from '../src/boot/crash-net.ts';
 import { createClock } from '../src/clock/frame.ts';
 import { setClockFaultSink } from '../src/clock/frame.ts';
-import { caughtCount, resetCaught } from '../src/ui/debug/caught.ts';
+import { caughtCount, resetCaught } from '../src/shared/caught.ts';
 
 function net(online = true) {
   let t = 1000, broken = 0, quiet = 0;
@@ -84,7 +84,7 @@ test('wiring: the net is installed before the app, feeds caught() once, and the 
   assert.ok(m.indexOf('installCrashNet();') > 0 && m.indexOf('installCrashNet();') < m.indexOf('async function start'));
   const net = readFileSync('src/boot/crash-net.ts', 'utf8');
   assert.match(net, /addEventListener\('error'/); assert.match(net, /addEventListener\('unhandledrejection'/); assert.match(net, /setClockFaultSink\(/);
-  assert.ok(!/addEventListener/.test(readFileSync('src/ui/debug/caught.ts', 'utf8')), 'one listener per event, not two counts');
+  assert.ok(!/addEventListener/.test(readFileSync('src/shared/caught.ts', 'utf8')), 'one listener per event, not two counts');
   assert.match(readFileSync('src/App.tsx', 'utf8'), /<ErrorNote \/>/);
   assert.match(readFileSync('src/ui/debug/packet/sources.ts', 'utf8'), /rule: 'uncaught-error'/);
   for (const f of ['src/ui/shell/AppBoundary.tsx', 'src/ui/cards/CardBoundary.tsx', 'src/ui/shell/LazyBoundary.tsx']) assert.match(readFileSync(f, 'utf8'), /noteFault\(/, f);
@@ -128,12 +128,12 @@ test('a blocked or broken sessionStorage never throws; a link’s script never r
   assert.equal(viewOf('#script=SECRETPAYLOAD'), '#script');
   assert.equal(viewOf(''), '/');
 });
-test('the feedback draft lists recent errors only when there are some; the note offers Send report only with an address in the build', () => {
+test('the feedback report lists recent errors only when there are some; the crash note offers Copy report, which needs no address', () => {
   const c = { build: 'b', device: 'd', screen: 's', view: 'v' };
   assert.ok(!feedbackBase(c).includes('Recent errors'));
   assert.match(feedbackBase({ ...c, errors: '[x] boom' }), /Recent errors:\n\[x\] boom$/);
   assert.equal(typeof faultsText, 'function');
   const note = readFileSync('src/ui/shell/ErrorNote.tsx', 'utf8');
-  assert.match(note, /email \? <Button[^]*?>\{ERROR_NOTE\.send\}/);
-  assert.match(readFileSync('src/ui/shell/send-feedback.ts', 'utf8'), /errors: faultsText\(DRAFT_ERRORS\)/);
+  assert.match(note, /onClick=\{copyWholeReport\}>\{copied === 'report' \? ERROR_NOTE\.copied : ERROR_NOTE\.report\}/);
+  assert.match(readFileSync('src/ui/shell/copy-report.ts', 'utf8'), /errors: faultsText\(\)/);
 });

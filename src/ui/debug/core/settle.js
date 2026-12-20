@@ -16,7 +16,7 @@ export const POLL_MS = 100;         // motion-scale: not a move (a wait's timing
  * Is anything still arriving? The presenter changing cards, the camera or the view change gliding, the lobule's camera, a card not yet styled, a running animation that will
  * end, fonts loading. pps: window.pps (or a stand-in); doc: the document, or null for the motion half only; anims(doc): the animation list; changing: frame.js inChange().
  */
-export function pageBusy(pps, doc = null, { anims = () => [], changing = false } = {}) {
+function pageBusy(pps, doc = null, { anims = () => [], changing = false } = {}) {
   try {
     if (changing) return true;
     const st = pps?.stage;
