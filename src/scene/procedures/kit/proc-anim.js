@@ -18,38 +18,7 @@ import { hvpgSev, ppgSev, EUS_SITE_NOTE } from '../../../engine/hales/portal/pre
 import { hvpgNotMeasurable, hvpgReason, HVPG_REASON_WORDS } from '../../../engine/hv-flag.ts';
 // (whether a TIPS has a route: a different question, the right hepatic vein's own patency, which the TIPS is made from; the engine's rule, pressure-cuts.js hvMeasure)
 import { hvMeasure } from '../../../engine/hales/portal/pressure-cuts.js';
-/**
- * @typedef {object} ProcFrame
- * @property {number} u @property {number} balloon @property {number} column @property {number} opacity @property {number} step
- * @property {string} shot @property {number} needle @property {number} wire @property {number} flash @property {number} aim
- * @property {number} tgt @property {number} fan @property {number} read
- * @property {number} [coil] @property {number} [fade] @property {number} [plug]
- */
-/** @typedef {Record<string, number[]>} ProcStops The route's stretches as u (stage.cathStops), each [u0, u1]. */
-/**
- * @typedef {object} ProcCatheter
- * @property {string} route @property {number} u @property {number} needle @property {number} wire @property {number} flash @property {number} coil
- * @property {number} balloon @property {string | undefined} balloonSpan @property {number} column @property {string} columnColor @property {number} aim
- * @property {number} tgt @property {number} fan @property {number} read @property {number} fade @property {string | null} ring @property {number} clock
- * @property {number} opacity @property {object[]} labels @property {boolean} keep @property {string | false} follow
- */
-/**
- * The stage a procedure plays on (the scene's api).
- * @typedef {object} ProcStage
- * @property {(c: ProcCatheter | null) => void} setCatheter
- * @property {() => ProcStops | null} [cathStops]
- * @property {(shot: string, ms: number, opt: object) => boolean} cathFocus
- * @property {() => boolean} [gliding]
- * @property {() => void} [cathForget]
- */
-/**
- * @typedef {object} PlayOpts
- * @property {boolean} [stepped] @property {number} [to] @property {(() => void) | null} [apply] @property {(() => void) | null} [unapply]
- * @property {((f: ProcFrame, t: number) => void) | null} [onFrame] @property {((step: number) => void) | null} [onStep]
- * @property {((mark: object | false | null, names: string[] | null, marks?: object[]) => void) | null} [onMark]
- * @property {((end: { done: boolean, rewound: boolean }) => void) | null} [onEnd] @property {(() => object) | null} [read]
- * @property {boolean} [hold] @property {(() => void) | null} [onHold] @property {number} [from] @property {boolean} [park] @property {boolean} [quiet]
- */
+/** @import { ProcFrame, ProcStops, ProcCatheter, ProcStage, PlayOpts } from './proc-anim-types.js' */
 const rhvShut = (p) => !hvMeasure(p, 'R').passes;
 import { tenthGap } from '../../../engine/hales/core/gap.js';
 const NODE_I = Object.fromEntries(NODES.map((n, i) => [n.id, i]));
@@ -70,31 +39,14 @@ const nextFrame = frameFor('proc-anim');
 // (apply comes after step 3's stop, as step 4 starts: the model closes the shunt, and its plug's X shows, only at step 4, "Shunt closed";
 // at 15500 it landed inside step 3, so the X was on the shunt while the sclerosant step was on show. Mohammad, 7 Nov 2026.)
 // (The travel legs, the balloons and the shots are timed from one table, hvpg-clock.js: a leg takes legMs of its route's length at one speed,
-// a balloon BALLOON_IN_MS up and BALLOON_OUT_MS down on easeMove, a shot the camera's own camMs. What was written out per procedure is laid
-// out from it below; the gaps between events are the ones the tables always had. Old and new travel times, ms: TIPS in 3700 -> 3600, its
-// catheter over the wire 1400 -> 2400, BRTO 6200 -> 6200, BATO 6200 -> 9100, EUS scope 4900 -> 5200, glue 5700 -> 6200, HVPG 4000 -> 3400.)
+// a balloon BALLOON_IN_MS up and BALLOON_OUT_MS down on easeMove, a shot the camera's own camMs; the gaps between events are the ones the tables always had.)
 const LEG = { tips: legMs(ROUTE_LEN.tips), tipsOver: legMs(ROUTE_LEN.tipsOver), tipsCoil: legMs(ROUTE_LEN.tipsCoil), brto: legMs(ROUTE_LEN.brto), brtoC6: legMs(ROUTE_LEN.brtoC6), bato: legMs(ROUTE_LEN.bato), eus: legMs(ROUTE_LEN.eus), eusglue: legMs(ROUTE_LEN.eusglue), ivc: legMs(ROUTE_LEN.ivc), perc: legMs(ROUTE_LEN.perc), hvpg: legMs(ROUTE_LEN.hvpg) };
 /** A table of event times (ms) with the events at or after each `at` moved by `d`, for each [at, d] of moves, in the table as first written. */
-/**
- * @overload
- * @param {number[]} T
- * @param {number[][]} moves
- * @returns {number[]}
- */
-/**
- * @overload
- * @param {Record<string, number>} T
- * @param {number[][]} moves
- * @returns {Record<string, number>}
- */
-/**
- * @param {number[] | Record<string, number>} T
- * @param {number[][]} moves
- */
-function retime(T, moves) {
+/** @template {number[] | Record<string, number>} X @param {X} T @param {number[][]} moves @returns {X} */
+const retime = (T, moves) => {
   const at = (x) => { let d = 0; for (let i = 0; i < moves.length; i++) if (x >= moves[i][0]) d += moves[i][1]; return x + d; };
-  return Array.isArray(T) ? T.map(at) : Object.fromEntries(Object.entries(T).map(([k, x]) => [k, at(x)]));
-}
+  return /** @type {X} */ (Array.isArray(T) ? T.map(at) : Object.fromEntries(Object.entries(T).map(([k, x]) => [k, at(x)])));
+};
 // BRTO and BATO (one table of gaps, a leg of its own length each).
 const oblitT = (leg) => {
   const travel1 = 300 + leg, inflate0 = travel1 + 900, inflate1 = inflate0 + BALLOON_IN_MS, fill0 = inflate1 + 1200, fill1 = fill0 + 5000, apply = fill1 + 1300;
@@ -197,8 +149,7 @@ export const PROCS = {
   },
 };
 export const PROC_KINDS = Object.keys(PROCS);
-// The measurements played the same way, step by step on the anatomy, that change nothing in the model: EUS-PPG (Tests › Scope).
-// They stay out of PROCS (the HVPG card's treatment buttons and their tests), and every player below takes them through specOf.
+// The measurements played the same way, step by step, that change nothing in the model: EUS-PPG (Tests › Scope). They stay out of PROCS (the HVPG card's buttons); players take them through specOf.
 // EUS-PPG, the endoscopic ultrasound-guided portal pressure gradient (Huang 2017; the EchoTip Insight technique): a linear
 // echoendoscope in the stomach, and one 25-gauge FNA needle, primed with heparinized saline and joined to a compact manometer by
 // non-compressible tubing, passed through the stomach wall and the left lobe into the left portal vein (its umbilical part), then
@@ -469,21 +420,15 @@ export const GRAFTS = {
     before: { rex: false },
   },
 };
-// A treatment through the echoendoscope (EUS-guided coils and glue, Baveno VIII 5.40), played as BRTO and BATO are, step by step with a
-// numbered callout on the varix. It changes the model (the varix is closed), so it is not a measurement; it is not a catheter either, so
-// it stays off the HVPG card's treatment buttons (PROCS). A slide plays it: Gastric varices, its own Coils and glue slide just before Treat the spleen (his ask, 7 Nov 2026: "EUS
-// guided coiling and glue injection ... before embolizing and removing the spleen as a step").
-// The scope goes down the esophagus, through the cardia on one wide turn and on under the fundus to a station over the varix
-// (eus-scope.js EUS_GLUE_ROUTE); straight there, its transducer faces the varix and the needle goes square from it into the varix (no sharp
-// bend: his ask). Coils are pushed out of the needle's point and curl on inside the varix, then cyanoacrylate is injected over them and casts it.
-// The model then closes the varix alone (occluded C2: its X sits on the varix, never on the gastrorenal shunt, and the flow in it slows to
-// a stop as the model eases), as step 5 starts, after the glue's stop (as BRTO's shunt closes only at its step 4).
-// (Written for a way in of 5700 ms, 300 to 6000; retimed to GLUE_WAY_MS.)
-// His ask, 10 Nov 2026 ("do it except 10", recs/eus-glue-steps.md item 6, option a): the way in is about 3.5 s, not 6.2 s. The esophagus is
-// 70% of the route and shows nothing new on this slide, so the scope cruises down it fast and slows only for the turn through the cardia and
-// on under the fundus, which is worth seeing once (GLUE_ESO_U: where the esophagus ends, as u, eus-scope.js EUS_GLUE_ROUTE's parts, held by
-// tests/eus-glue.test.js). One speed profile over the leg's time, built once: GLUE_ESO_SPEED times the turn's speed in the esophagus, eased
-// across GLUE_EASE_FROM..GLUE_EASE_TO of the time (done as the turn begins), eased in and out at the two ends; glueWay(p) is the way in as u.
+// A treatment through the echoendoscope (EUS-guided coils and glue, Baveno VIII 5.40), played as BRTO and BATO are, step by step with a numbered callout on the varix.
+// It changes the model (the varix is closed), so it is not a measurement, and not a catheter, so it stays off the HVPG card's treatment buttons (PROCS). A slide plays it: Gastric varices,
+// its own Coils and glue slide just before Treat the spleen (his ask, 7 Nov 2026: "EUS guided coiling and glue injection ... before embolizing and removing the spleen as a step").
+// The scope goes down the esophagus, through the cardia on one wide turn and on under the fundus to a station over the varix (eus-scope.js EUS_GLUE_ROUTE); straight there, its transducer
+// faces the varix and the needle goes square from it into the varix (his ask). Coils are pushed out of the needle's point and curl inside the varix, then cyanoacrylate is injected over them.
+// The model then closes the varix alone (occluded C2: its X sits on the varix, never on the gastrorenal shunt, and the flow in it slows to a stop), as step 5 starts, after the glue's stop.
+// His ask, 10 Nov 2026 ("do it except 10", recs/eus-glue-steps.md item 6, option a): the way in is about 3.5 s, not 6.2 s: the scope cruises down the esophagus
+// (70% of the route, GLUE_ESO_U as u, held by tests/eus-glue.test.js) and slows for the turn through the cardia; one speed profile over the leg's time, built once,
+// GLUE_ESO_SPEED times the turn's speed there, eased across GLUE_EASE_FROM..GLUE_EASE_TO of the time and in and out at the two ends; glueWay(p) is the way in as u.
 const GLUE_ESO_U = 0.7025;
 const GLUE_WAY_MS = 3500, GLUE_ESO_SPEED = 2.5, GLUE_EASE_FROM = 0.34, GLUE_EASE_TO = 0.46;   // motion-scale: own pace (the glue scope's way in, his ask, 10 Nov 2026)
 const GLUE_MOVE = [[6000, GLUE_WAY_MS - 5700]];
@@ -704,12 +649,7 @@ export const stepMarks = (kind, i) => {
  * not out) and flash (0..1 of the portal hit's rings, 0: none) }. stops: the route's stretches as u (stage.cathStops),
  * for the TIPS its tract ({ tract: [u0, u1] }); without them the tract sits where it usually does. into: a record to write it in (a
  * playing procedure keeps one for its frames), else a new one.
- * @param {string} kind
- * @param {number} t
- * @param {ProcStops | null} [stops]
- * @param {ProcFrame | null} [into]
- * @param {number} [from]
- * @returns {ProcFrame}
+ * @param {string} kind @param {number} t @param {ProcStops | null} [stops] @param {ProcFrame | null} [into] @param {number} [from] @returns {ProcFrame}
  */
 export function procFrame(kind, t, stops = null, into = null, from = 0) {
   const rec = into || /** @type {ProcFrame} */ ({});
@@ -872,11 +812,7 @@ const BACK_SPEED = 1.6, RUSH_SPEED = 6, AUTO_HOLD = 1600, LAND_MS = 160, STILL_M
  * before its start. park (stepped only): the run starts already standing at stop `to`, the clock there, without playing the steps before it and without calling apply()
  * (the model already has the change: Back onto a played-through slide, his ask, 10 Nov 2026); going back past T.apply still calls unapply(). Returns { next, back, to, stop({ home }), running, at, step }.
  */
-/**
- * @param {ProcStage} stage
- * @param {string} kind
- * @param {PlayOpts} [opts]
- */
+/** @param {ProcStage} stage @param {string} kind @param {PlayOpts} [opts] */
 export function playProcedure(stage, kind, { stepped = false, to = 0, apply = null, unapply = null, onFrame = null, onStep = null, onMark = null, onEnd = null, read = null, hold = false, onHold = null, from = 0, park = false, quiet = false } = {}) {
   const P = specOf(kind), T = P.T, n = P.stops.length, rd = READS[kind];
   // (hold: the last step stops where the stent is in and the balloon down, the catheter still in, for a reading to go on from there (release); from: the place, u,

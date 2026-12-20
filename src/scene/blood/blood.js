@@ -1,5 +1,4 @@
 // Moving blood: what the GPU draws in each lumen, computed from the model's flows.
-//
 // The picture keeps four things true and exaggerates only two scales:
 //   direction   parcels move the way the model's flow goes, and reverse with it;
 //   speed       a parcel's speed rises with mean velocity (on a √ scale, so 4× faster reads as 2×);
@@ -8,13 +7,12 @@
 //   profile     lanes nearer the axis run faster: laminar flow, the centre lane at twice the mean,
 //               as in Poiseuille flow (venous Reynolds numbers are in the hundreds).
 // Time is slowed and speed compressed so motion can be followed; ranking is never changed.
-//
-// Also computed here: stagnant blood (slow flow in a large vein, shown as drifting "smoke", the
-// spontaneous echo contrast seen on ultrasound), where each vessel's blood comes from (mixing at
+// Also computed here: stagnant blood (slow flow in a large vein, shown as drifting "smoke", the spontaneous echo contrast seen on ultrasound), where each vessel's blood comes from (mixing at
 // every junction weighted by flow), the breathing and heartbeat in the flow (optional, amplified),
 // and a dye bolus that travels the network, conserved along each vessel and mixed (flow-weighted)
 // only at junctions.
 
+/** @import { StreamChain, StreamItem } from './stream-types.js' */
 import { FLOW_CUTS } from '../../engine/hales/portal/flow-cuts.js';
 const D_SURFACE = 420;   // (ease.js)
 const smooth01 = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));   // (num.js)
@@ -694,10 +692,6 @@ export function chainParents(items, out = new Int32Array(items.length)) {
  * `easing`: whether a weight or a B is still on its way (the figure is kept awake).
  */
 export function createStreamChain() {
-  /**
-   * @typedef {{ par: (string | number)[], root: (string | number)[], A: number[], B: number[], w: number[], ef: number[], et: number[], easing: boolean,
-   *   step: (items: StreamItem[], shareW?: number, shareB?: number) => StreamChain }} StreamChain */
-  /** @typedef {{ key: string, s0: number, sj: number, m?: boolean, down?: unknown, up?: unknown }} StreamItem */
   // Each key's state lives in slot `SK.get(key)` of these lists (one list a field), written in place; a slot freed when its key goes is
   // used again by the next key. (Fields: p parent key, r root key, w weight, B, A, sj, s0, pA, pB, fresh, stable.)
   const SK = new Map(), sKey = [], sLive = [], sP = [], sR = [], sW = [], sB = [], sBt = [], sA = [], sSj = [], sS0 = [], sPA = [], sPB = [], sFresh = [], sStable = [], free = [];
