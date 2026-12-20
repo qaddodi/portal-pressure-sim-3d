@@ -119,9 +119,9 @@ if (quarantine.expired.length) say(`pre-push: quarantine EXPIRED, these are ordi
 // ---- the typecheck and the lint start at once (one core each); then the bakes the tests lay in
 const checks = Promise.all([step('typecheck', ['scripts/typecheck.mjs']), step('lint', ['scripts/lint.mjs'])]);
 const checkNames = ['typecheck', 'lint'];
-// The tests build a CelScene, which lays the baked skins in instead of meshing them live (one `new CelScene()` is 30 s of CPU without): each bake skips itself when its signature says nothing it is made from changed,
-// so this is 0 s except the first time in a fresh container (about 35 s, beside the typecheck and the lint).
-if (mine.length) await Promise.all(['bake-skins', 'bake-welds', 'bake-organs'].map((b) => step(b, [`scripts/${b}.mjs`])));
+// The tests build a CelScene, which lays the baked skins in instead of meshing them live, and tests/baked-patients.test.ts reads the patients bake, which is gitignored and made at build
+// (20 Dec 2026). Each bake skips itself on its signature, so this is 0 s unless what it is made from changed: a fresh container, or the engine pin moving.
+if (mine.length) await Promise.all(['bake-skins', 'bake-welds', 'bake-organs', 'bake-patients'].map((b) => step(b, [`scripts/${b}.mjs`])));
 
 // ---- the chart data: restored from the shared cache, the stale decks baked within a budget, and the tests that read it run only when it is current
 let chartsOk = true;
