@@ -118,7 +118,11 @@ export class ProfileMotion {
         shown.v[i] = r.v; this.w.v[i] = r.w;
         if (!(Math.abs(shown.v[i]! - goal.v[i]!) < NEAR_V && Math.abs(this.w.v[i]! - goal.v[i]!) < NEAR_V)) done = false;
       }
-      for (const k of ['hvpg', 'eus', 'ppg', 'top'] as const) { const r = follow2(shown[k], this.w[k], goal[k], dt, SHOWN_TAU, EPS); shown[k] = r.v; this.w[k] = r.w; }
+      for (const k of ['hvpg', 'eus', 'ppg', 'top'] as const) {
+        // (a gradient the engine cannot take is NaN: nothing to follow to or from, it stands at once, and a reading that returns starts at its own value)
+        if (!Number.isFinite(goal[k]) || !Number.isFinite(shown[k]) || !Number.isFinite(this.w[k])) { shown[k] = this.w[k] = goal[k]; continue; }
+        const r = follow2(shown[k], this.w[k], goal[k], dt, SHOWN_TAU, EPS); shown[k] = r.v; this.w[k] = r.w;
+      }
       if (!(Math.abs(shown.top - goal.top) < NEAR_TOP && Math.abs(this.w.top - goal.top) < NEAR_TOP)) done = false;
     }
     if (done) { copyGoal(shown, goal); copyGoal(this.w, goal); this.tickAt = 0; }

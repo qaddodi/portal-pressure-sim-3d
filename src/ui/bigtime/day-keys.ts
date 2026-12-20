@@ -1,6 +1,7 @@
 // What a day's point of the record holds besides the pressures the Over time list already kept (feed.ts noteDay): the measures the timeline chart draws in its own lanes.
 // Pure: a frame in, the readings out; a reading the frame does not carry is left out (never a made-up 0), so a lane draws only the days the model gave a value.
 import { NODES } from '../../engine/hales/portal/topology.js';
+import { eusNotMeasurable } from '../../engine/hv-flag.ts';
 
 const NI: Record<string, number> = Object.fromEntries((NODES as { id: string }[]).map((n, i) => [n.id, i]));
 
@@ -27,7 +28,8 @@ export function dayExtras(f: DayFrame): Record<string, number> {
   const P = f.Pf;
   // the EUS-PPG: the left portal vein less the left hepatic vein as the needle reads them, each at a tenth (the monitor's own sum, tests/endo/eus-source.ts pinLive)
   const lpv = P ? num(P[NI.LPV!]) : null, lhv = P ? num(P[NI.LHV!]) : null;
-  if (lpv != null && lhv != null) out.eus = Math.round((Math.round(lpv * 10) / 10 - Math.round(lhv * 10) / 10) * 10) / 10;
+  // (a day whose left hepatic vein is shut has no EUS-PPG: left out, never a 0)
+  if (lpv != null && lhv != null && !eusNotMeasurable(m)) out.eus = Math.round((Math.round(lpv * 10) / 10 - Math.round(lhv * 10) / 10) * 10) / 10;
   if (P) for (const [k, node] of [['var', 'VAR'], ['smv', 'SMV']] as const) { const i = NI[node], v = i == null ? null : num(P[i]); if (v != null) out[k] = v; }
   return out;
 }

@@ -8,7 +8,7 @@ import { COLS, CUT, PRESS, TILE, NO_ASC, STEP_REL, atShown, dirAbs, dirRel, rate
 import { SAAG_PORTAL, TP_HIGH, saagPortal, tpHigh } from '../../engine/hales/portal/ascites-cuts.js';
 import { absentWord } from '../cuts.ts';
 import { NOT_MEASURABLE } from '../../engine/hales/portal/pressure-cuts.js';
-import { hvpgNotMeasurable, hvpgBesideStent, HV_READINGS } from '../../engine/hv-flag.ts';
+import { hvpgNotMeasurable, eusNotMeasurable, hvpgBesideStent, HV_READINGS } from '../../engine/hv-flag.ts';
 import { lcFirst } from '../../engine/hales/portal/lc-first.js';
 import { meanOf } from '../charts/mean.ts';
 import { fmt, unitAfter } from '../charts/fmt.ts';
@@ -168,7 +168,11 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
   };
   const isRef = (r: ResolvedRow, n: number) => !!r.spec.ref || (rel && !r.spec.vs && n === 0);
   // (a row's blank cells: the ones its words give, and the HVPG of any patient whose hepatic vein is blocked, whatever the row says: ui/cuts.ts)
-  const blank = (r: ResolvedRow) => (hvpgNotMeasurable(r.f) ? [...new Set([...(r.spec.blank ?? []), ...HV_READINGS])] : r.spec.blank ?? []);
+  const blank = (r: ResolvedRow) => {
+    const own = r.spec.blank ?? [];
+    if (hvpgNotMeasurable(r.f)) return [...new Set([...own, ...HV_READINGS])];
+    return eusNotMeasurable(r.f) ? [...new Set([...own, 'eus'])] : own;
+  };
   // (beside a stent no row shows an HVPG, the reference row included: hv-flag.ts, F-17)
   const afterTips = (r: ResolvedRow, k: string, _n: number) => k === 'hvpg' && hvpgBesideStent(r.f);
   const paperOf = (k: string, f: Fp): { pv?: number } => { const v = paperNumber(k, f); return v == null ? {} : { pv: v }; };

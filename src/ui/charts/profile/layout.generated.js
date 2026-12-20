@@ -2,7 +2,7 @@
 import { monotoneSegs } from './curve-near.generated.js';
 import { NODES } from '../../../engine/hales/portal/topology.js';
 import { hvpgRate, ppgRate } from '../../../engine/hales/portal/pressure-cuts.js';
-import { PSG, psgRate } from '../../../engine/hv-flag.ts';
+import { PSG, psgRate, eusValue } from '../../../engine/hv-flag.ts';
 // (anatomy.js PROFILE_PATHS[0], the stations the Patients chart draws)
 const PROFILE_PATHS = [{ id: 'main', nodes: ['INT', 'CONF', 'RPV', 'SIN_R', 'CV_R', 'RHV', 'IVCS', 'RA'], names: { INT: 'Intestine', CONF: 'Portal vein', RPV: 'Portal venule', SIN_R: 'Sinusoid', CV_R: 'Central vein', RHV: 'Hepatic vein', IVCS: 'IVC', RA: 'RA' }, liver: ['RPV', 'CV_R'] }];
 // (The PPG's 12 mmHg is the post-TIPS target and nothing else (Mohammad, 3 Dec 2026, ruling Q11: "The line shows only after a stent, labelled as the
@@ -149,14 +149,14 @@ export function blockBox(G, tw, p, i) {
   return [x0, x1, y0, i >= n ? Math.max(y0 + 4, G.Z) : Math.max(y0 + 4, yg(p.v[i + 1]) + 0.36 * f)];
 }
 
-/** A fingerprint's profile: the eight stations' pressures (mmHg) in order, and its HVPG and PPG as the tiles give them;
- *  null without a fingerprint. */
+/** A fingerprint's profile: the eight stations' pressures (mmHg) in order, and its HVPG, EUS-PPG and PPG as the tiles give them (the EUS-PPG NaN where the engine
+ *  says it cannot be taken: a valid 0 stays 0, hv-flag.ts eusValue); null without a fingerprint. */
 export function profileOf(fp) {
   if (!fp) return null;
   const P = fp.at?.P;
   const v = STATIONS.map((n) => { const k = AT_FP[n], x = k && Number.isFinite(fp[k]) ? fp[k] : P ? P[NI[n]] : NaN; return Number.isFinite(x) ? +x : NaN; });
   if (v.some((x) => !Number.isFinite(x))) return null;
-  return { v, hvpg: fp.hvpg, eus: Number.isFinite(fp.eus) ? fp.eus : 0, ppg: fp.ppg };
+  return { v, hvpg: fp.hvpg, eus: eusValue(fp) ?? NaN, ppg: fp.ppg };
 }
 
 /** The instrument drawn once at its own size (w0 px wide, type f0) and scaled down as one piece to the room W it has: k, never above 1. Its type

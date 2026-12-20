@@ -88,6 +88,8 @@ export interface Frame {
   /** a chart laid out on time (a trace, the EKG paper): it moves by itself from one frame to the next, so it is never blended with the frame before it (painter.ts `glides`):
    *  blend() pairs the shapes by their place in the list, and when a line of the paper leaves the left edge every line is paired with its neighbour and glides the wrong way */
   scrolls?: true;
+  /** a live chart that eases its numbers: the frame at rest on its goal, which the hidden table is read from (the drawn frame is mid-glide, its words are not the numbers the chart is aimed at) */
+  tableOf?: Frame;
   /** the chart's numbers are still being worked out: the frame is the box it will fill with one quiet line saying so (fit.ts waitingFrame); Chart.tsx marks its host `data-chart-waiting` */
   pending?: true;
   /**

@@ -6,6 +6,7 @@ import { NODES } from '../../../engine/hales/portal/topology.js';
 import type { EngineFrame } from '../../../engine/hales/host/protocol.d.ts';
 import { bakedHealthy } from '../baked/store.ts';
 import { engine } from '../../../engine/index.ts';
+import { eusNotMeasurable, eusReason } from '../../../engine/hv-flag.ts';
 import { goalOf, profileOf, type Fp, type Goal, type Prof } from './model.ts';
 
 /** The profile's inputs from the three fingerprints a slide has: its own, the healthy one and (for `from`) the earlier state. null where the slide has no profile. */
@@ -14,7 +15,8 @@ export function profileInputs(fp: Fp | null | undefined, healthy?: Fp | null, be
   if (!p) return null;
   const hl = profileOf(healthy), bf = profileOf(before);
   const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
-  return { p, hl, bf, goal: { ...goalOf(p, hl, bf), whvp: num(fp?.whvp), fhvp: num(fp?.fhvp) } };
+  // (the EUS-PPG's two veins, so the chart can say what its bracket subtracts: charts/profile/eus.ts)
+  return { p, hl, bf, goal: { ...goalOf(p, hl, bf), whvp: num(fp?.whvp), fhvp: num(fp?.fhvp), lpv: num(fp?.lpv), lhv: num(fp?.lhv) } };
 }
 
 
@@ -37,7 +39,9 @@ export function fpFromFrame(f: Pick<EngineFrame, 'P' | 'Pf' | 'metrics'>): Fp {
   const m = f.metrics as unknown as Record<string, any>, P = f.Pf || f.P;
   return {
     pv: m.pv, whvp: m.whvp, fhvp: m.fhvp, hvpg: tenthGap(m.whvp, m.fhvp, m.hvpg), ra: m.vitals?.ra ?? m.ra, ivc: m.ivc, ppg: tenthGap(m.pv, m.ivc, m.ppg),
-    eus: P ? tenthGap(P[LPV]!, P[LHV]!, P[LPV]! - P[LHV]!) : null,
+    // (the engine's verdict first: metrics.gradients.eus is null where the left hepatic vein is shut, so no gap is worked out from the two nodes then: audit H3)
+    eus: P && !eusNotMeasurable(m) ? tenthGap(P[LPV]!, P[LHV]!, P[LPV]! - P[LHV]!) : null,
+    lpv: P ? P[LPV]! : null, lhv: P ? P[LHV]! : null, eusReason: eusReason(m), hvpgValid: m.hvpgValid !== false,
     tipsFlow: m.tips ? m.tips.flow : null, dipsFlow: m.dips ? m.dips.flow : null,
     at: { P },
   } as Fp;

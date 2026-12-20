@@ -37,7 +37,8 @@ Rejected the same day: option 2 (names under the nodes, the line between the axi
 - One line of note above: "Pressure from gut to heart. The steepest drop marks the site of highest resistance."
 - **The brackets stand in a strip right under the band, over the plot** (round 11), one row each, in this order: **HVPG**, **EUS-PPG**, **PPG** (the PSG beside a stent),
   placed in rows, not by the old placer. The EUS-PPG spans the portal vein to the hepatic vein (his "PV-HV for this graph"), its number the EUS monitor's own (left portal vein
-  less left hepatic vein, the engine fingerprint's `eus`), on the HVPG's cut-offs. No EUS-PPG where the hepatic vein is blocked or the portal vein is hidden.
+  less left hepatic vein, the engine fingerprint's `eus`), on the HVPG's cut-offs. No EUS-PPG where the engine says it cannot be taken (its own verdict, `hv-flag.ts` `eusValid`: the left hepatic vein shut, with the HVPG still read in another vein; every vein shut, Budd-Chiari) or the portal vein is hidden.
+  The bracket stands over PV and HV but its number is LPV less LHV, so one line after the note gives both ("EUS-PPG 1.9 = LPV 9.3 − LHV 7.4", numbers only, `eus-line.ts`), and the screen reader's description names the veins in full. Where it cannot be taken the same place says why: "EUS-PPG not measurable: the left hepatic vein is blocked." (audit H3, M3, 20 Dec 2026).
 - **A subway band on top**, in the same panel: the zone tints run unbroken from the band down through the strip and the chart, and the zone names (PRE, INTRA, POST) stand at the band's top.
 - The band is **one subway line, one way, gut to right atrium** (V1, as round 10's S1): three gut tracks fade in from nothing on the left and join the line at 45 degrees at the gut's
   stop; the line parts into **three tracks through the liver at 45 degrees** (after PV) and joins again (after Post-); **a round stop at every station** (a ring of the text colour

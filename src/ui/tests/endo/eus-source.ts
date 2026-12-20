@@ -4,6 +4,7 @@
 // component, so the pane coming and going never draws the trace differently. Pure: no scene, no clock (the run is eus-run.ts).
 import { latest } from '../../../engine/store.ts';
 import { readFrame } from '../slide/reads.ts';
+import { eusNotMeasurable } from '../../../engine/hv-flag.ts';
 import { NODES } from '../../../engine/hales/portal/topology.js';
 import { newWave, syncWave } from '../kit/hvpg-clock.js';
 import { scriptOf, phaseOf, takenOf, readingWords } from '../ir/kit/reading-scripts.js';
@@ -28,7 +29,8 @@ const out: { st: MonitorState; v: Obj } = { st: { ph: 'idle', t: 0, v: null, run
 /** The live veins' pressures: the monitor's readings before the needle has taken its own. */
 export function pinLive(): void {
   const P = readFrame(latest.frame)?.P;   // (the shown pressures, or the slide's own: the same numbers as the text and the chart, tests/slide/reads.ts)
-  M.fp.lpv = P ? r1(P[NI.LPV!]!) : NaN; M.fp.lhv = P ? r1(P[NI.LHV!]!) : NaN; M.fp.eus = r1(M.fp.lpv - M.fp.lhv);
+  const shut = eusNotMeasurable(readFrame(latest.frame)?.metrics as object | undefined);   // (a left hepatic vein the engine says is shut has no reading, so no gradient: audit H3)
+  M.fp.lpv = P ? r1(P[NI.LPV!]!) : NaN; M.fp.lhv = P && !shut ? r1(P[NI.LHV!]!) : NaN; M.fp.eus = r1(M.fp.lpv - M.fp.lhv);
 }
 /** A new run: the monitor starts afresh, waiting for the needle. */
 export function resetMonitor(): void { M.tk = {}; M.take++; pinLive(); }
