@@ -59,15 +59,15 @@ test('the pill and Settings reload through the one path (boot/reload.ts loadNewe
 
 test('the build and the update are ONE row, the very first row of Settings (every size: one sheet serves Mac, iPad and iPhone), on preview builds only', () => {
   const sheet = src('../src/ui/settings/SettingsSheet.tsx');
-  // the first group's first child is the build row, ahead of Send feedback and every other row
+  // the first group's first child is the build row, ahead of Copy feedback report and every other row
   const first = sheet.slice(sheet.indexOf('<MenuGroup title={sec.title}>'));
   const firstChild = first.slice(first.indexOf('\n') + 1).trimStart();
   assert.match(firstChild, /^\{i === 0 && import\.meta\.env\.VITE_CHANNEL === 'preview' \? <BuildRow \/> : null\}/);
   assert.equal(sheet.split('<BuildRow />').length - 1, 1, 'drawn once, nowhere else');
   assert.equal(sheet.indexOf('<MenuGroup title={sec.title}>'), sheet.lastIndexOf('<MenuGroup title={sec.title}>'), 'one Settings group renderer: no second layout for another size');
-  // Send feedback (the first listed row) is in the same first group, after it
+  // Copy feedback report (the first listed row) is in the same first group, after it
   const rows = src('../src/ui/settings/rows.ts');
-  assert.match(rows.slice(rows.indexOf('SECTIONS')), /^SECTIONS[^\n]*\n\s*\{ title: null, rows: \[\n\s*\{ row: settingsRow\(null, 'Send feedback'\) \}/);
+  assert.match(rows.slice(rows.indexOf('SECTIONS')), /^SECTIONS[^\n]*\n\s*\{ title: null, rows: \[\n\s*\{ row: settingsRow\(null, 'Copy feedback report'\) \}/);
   // the row: ONE element holding the build and its two icon actions (a button cannot hold a button, so the row itself is not one)
   const row = sheet.slice(sheet.indexOf('function BuildRow'), sheet.indexOf('function useFullscreen'));
   assert.equal(row.split('className="bt-act"').length - 1, 1, 'one button element draws the actions');
@@ -95,7 +95,7 @@ test('a newer build turns the build row\'s Update now and the Settings gear/tab 
 test('Settings has no "What\'s wrong here?" row (Mohammad, 2 Dec); the report stays on the bar, the pill hold and the chord', () => {
   const sheet = src('../src/ui/settings/SettingsSheet.tsx');
   assert.doesNotMatch(sheet, /wrong here|WrongHere|pps\?*\.packet/i, 'no row, component or packet call in the Settings sheet');
-  assert.match(sheet, /if \(!email\) return null;/, 'with no feedback address the Send feedback row is simply absent');
+  assert.match(sheet, /label=\{l\} onClick=\{\(\) => \{ close\(\); void copyReport\(\); \}\}/, 'the Copy feedback report row is always there: it needs no address');
   assert.match(src('../src/ui/debug/packet/trigger.ts'), /Alt\+Shift/, 'the other ways to open the report are still there');
 });
 

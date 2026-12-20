@@ -26,8 +26,7 @@ import { I, Icon } from '../shell/icons.tsx';
 import { barRowsInSettings } from '../shell/room.ts';
 import { FULLSCREEN, CAPTURE, RECORD } from '../shell/words.ts';
 import { useRecording, recordAvailable, toggleRecording, warmRecording, recordRow } from '../capture/record-model.ts';
-import { feedbackEmail } from '../shell/feedback.ts';
-import { sendFeedback } from '../shell/send-feedback.ts';
+import { copyReport } from '../shell/copy-report.ts';
 import { SECTIONS, settingsRow, type Row } from './rows.ts';
 import { Advanced } from './Advanced.tsx';
 import { FlowGroup, LabelsGroup } from './LabelsGroup.tsx';
@@ -36,7 +35,9 @@ import { useTalkOn } from '../../state/deck.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { Control } from '../surface/Button.tsx';
 
-const ICON: Record<string, string> = { 'Send feedback': 'mail', Help: 'help', 'Enter full screen': 'fullscreen', 'Blur effect': 'glass', 'Sharp while moving': 'motion', 'Keyboard shortcuts': 'keyboard', 'Advanced physiology': 'sliders', 'Show frame rate': 'frames', 'Show frame breakdown': 'breakdown', 'Reset everything…': 'reset' };
+const ICON: Record<string, string> = {
+  Help: 'help', 'Enter full screen': 'fullscreen', 'Blur effect': 'glass', 'Sharp while moving': 'motion', 'Keyboard shortcuts': 'keyboard',
+  'Advanced physiology': 'sliders', 'Show frame rate': 'frames', 'Show frame breakdown': 'breakdown', 'Reset everything…': 'reset' };
 const SWITCH: Record<string, 'blur' | 'sharpMoving' | 'keys' | 'showFps' | 'showBreakdown'> = { 'Blur effect': 'blur', 'Sharp while moving': 'sharpMoving', 'Keyboard shortcuts': 'keys', 'Show frame rate': 'showFps', 'Show frame breakdown': 'showBreakdown' };
 
 function Switch({ row }: { row: Row }) {
@@ -159,11 +160,7 @@ function Item({ row, push }: { row: Row; push(p: PageId): void }) {
   const close = () => useShell.getState().close();
   const fs = useFullscreen();
   const l = row.label;
-  if (l === 'Send feedback') {
-    const email = feedbackEmail();
-    if (!email) return null;
-    return <MenuItem icon="mail" label={l} onClick={() => { close(); void sendFeedback(email); }} />;
-  }
+  if (l === 'Copy feedback report') return <MenuItem icon="copy" label={l} onClick={() => { close(); void copyReport(); }} />;
   if (l === 'Enter full screen') {
     if (!fs.can) return /iPhone|iPod/.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches ? <small className="mm-role-note fs-hint">{FULLSCREEN.iphone}</small> : null;
     return <MenuItem icon={fs.on ? 'fullscreen-exit' : 'fullscreen'} label={fs.on ? FULLSCREEN.exit : FULLSCREEN.enter} title={FULLSCREEN.hint} onClick={fs.toggle} />;

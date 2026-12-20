@@ -454,8 +454,8 @@
         "A video of this window, saved when you stop it, where the browser allows it."
       ],
       [
-        "Send feedback",
-        "An email to the author with the build, the device and a link to the exact view. Nothing is sent until you send it."
+        "Copy feedback report",
+        "Copies a report with the build, the device and a link to the exact view. Paste it into a message to the author: the app sends nothing."
       ],
       [
         "Advanced physiology",

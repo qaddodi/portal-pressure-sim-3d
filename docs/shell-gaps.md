@@ -8,7 +8,7 @@ The tests for this push are in `tests/shell-gaps.test.ts`.
 |---|---|---|
 | Settings rows: Appearance (Light, Soft, Dark, Navy, Black, System), Display (Blur effect, Figure detail and its two steps, Sharp while moving, Keyboard shortcuts), Diagnostics, Reset | ok. No "Flow marks" row or setting (`tests/looks.test.ts` holds it out) | none |
 | Settings > Advanced physiology | ok: the page has its four sections and the three actions (`settings/Advanced.tsx`); re-checked 21 Nov | none |
-| Settings > Send feedback | ok: the row exists only when the build has `VITE_FEEDBACK_EMAIL`; no address in the repo (`tests/feedback-short.test.ts`) | none |
+| Settings > Copy feedback report | ok: always there, copies the report and sends nothing; no address in the repo or the build (`tests/feedback-short.test.ts`, `tests/release.test.ts`) | none |
 | Keys: Space, `[ ]`, `.`, Z, Ctrl/Cmd Z, P, A, L, `+ - 0`, `/`, Ctrl/Cmd K, ?, I, T, J, 1-9, Esc, held key is one press, text field keeps its keys, keys-off leaves Esc and Ctrl/Cmd | ok (`keys/keymap.ts` is a port) | none |
 | Shift C also cycles the lens | was missing | done: `keymap.ts` |
 | ? in a talk opens the guide at "While presenting" | was missing (opened at the top) | done: `useKeys.ts` |

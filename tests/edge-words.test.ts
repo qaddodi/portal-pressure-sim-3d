@@ -1,6 +1,7 @@
 // The launch, error and edge words (4 Dec UI review, rows E-01, E-03 to E-06, E-08, E-12 to E-18, E-20): each note says what happened and what to do,
 // names the device it is on, and never shows internal details (docs/HUMANIZED-DESIGN.md section 4).
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 test('E-13: a link and a restored session name the slide by id, which still opens it after the talk is edited', async () => {
@@ -41,21 +42,11 @@ test('E-12: a talk that is not there opens the menu at Present and says so, as a
   assert.ok(W.notFound.endsWith('Choose one from Present.'));
 });
 
-test('E-16: Send feedback says the email app has the report only when one opened; otherwise it offers the report and the address to copy', async () => {
-  const { mailOpened, MAIL_OPEN_MS } = await import('../src/ui/shell/send-feedback.ts');
-  const { clock } = await import('../src/clock/frame.ts');
-  const { FEEDBACK } = await import('../src/ui/shell/words.ts');
-  const target = () => { const h = new Map<string, () => void>(); return { addEventListener: (k: string, f: () => void) => h.set(k, f), removeEventListener: (k: string) => h.delete(k), fire: (k: string) => h.get(k)?.(), h }; };
-  const w1 = target(), d1 = target();
-  const p1 = mailOpened(w1 as never, d1 as never); w1.fire('blur');
-  assert.equal(await p1, true, 'the window lost focus: a mail app took it');
-  assert.equal(w1.h.size + d1.h.size, 0, 'the listeners are gone');
-  const w2 = target(), d2 = target(), real = (clock as unknown as { afterReal: typeof clock.afterReal }).afterReal;
-  let fire: (() => void) | null = null, ms = 0;
-  (clock as unknown as { afterReal: unknown }).afterReal = (f: () => void, m: number) => { fire = f; ms = m; return real.call(clock, () => undefined, 0); };
-  try { const p2 = mailOpened(w2 as never, d2 as never); assert.equal(ms, MAIL_OPEN_MS); fire!(); assert.equal(await p2, false, 'the page kept focus: no mail app'); }
-  finally { (clock as unknown as { afterReal: unknown }).afterReal = real; }
-  assert.ok(FEEDBACK.noApp.startsWith('No email draft?'), 'the fallback claims nothing about the mail app');
+test('E-16: Copy feedback report claims only what it did: the report is on the clipboard, nothing was sent, and a refusal says so and offers one more tap', async () => {
+  const { FEEDBACK, ERROR_NOTE } = await import('../src/ui/shell/words.ts');
+  for (const w of [FEEDBACK.copied, FEEDBACK.copyFailed, FEEDBACK.copyAgain, ERROR_NOTE.report]) assert.ok(!/mail|send|sent|address/i.test(w), `${w}: nothing is sent, and no address is held`);
+  assert.match(FEEDBACK.copied, /^Report copied\./);
+  assert.match(FEEDBACK.copyFailed, /^Couldn’t copy/);
 });
 
 // ---- the voice of every edge note (feature 6 of the review): what happened, then what to do; no "could not"; no internal parameter path; "Tap" never in a note a Mac shows; every Settings path real ----

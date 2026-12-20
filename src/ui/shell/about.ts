@@ -1029,11 +1029,8 @@ const PRIVACY_DATA: Page = {
    {
     "t": "p",
     "k": [
-     "Send feedback (in Settings) opens a draft in your own email app with your device, screen size, how fast the page is running, which blurs the browser is drawing, a short list of recent errors and page reloads, a few lines on what the app's own checks found on the screen, and a link to the view you were on. Nothing is sent unless you send that email yourself."
-    ],
-    "p": {
-     "needsEmail": true
-    }
+     "Copy feedback report (in Settings) puts a report on your clipboard: your device, screen size, how fast the page is running, which blurs the browser is drawing, a short list of recent errors and page reloads, a few lines on what the app's own checks found on the screen, and a link to the view you were on. Nothing is sent by the app: you paste the report into a message yourself, wherever you choose."
+    ]
    },
    {
     "t": "p",

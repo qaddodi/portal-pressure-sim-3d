@@ -142,11 +142,11 @@
               false
             ],
             [
-              "Send feedback",
+              "Copy feedback report",
               true
             ],
             [
-              ". It starts an email to Mohammad with your build, device, screen, a link to the exact view you were on and a short report of what the app's own checks found. Nothing is sent until you send the email. Settings also has ",
+              ". It copies a report with your build, device, screen, a link to the exact view you were on and what the app's own checks found. Paste it into a message to Mohammad; the app sends nothing. Settings also has ",
               false
             ],
             [
@@ -283,6 +283,20 @@
             ]
           ],
           "find3d": "so the build is clear"
+        },
+        {
+          "page": 1,
+          "size": 7.488,
+          "leading": 10.08,
+          "find": "on Mac (left) and on iPhone (right)",
+          "width": 480,
+          "find3d": "on Mac (left) and on iPhone (right)",
+          "runs": [
+            [
+              "Tap the gear, then Copy feedback report: on Mac (left) and on iPhone (right).",
+              false
+            ]
+          ]
         }
       ]
     },
@@ -371,15 +385,15 @@
               true
             ],
             [
-              " (Settings, in the bottom bar on iPhone), then ",
+              " (Settings, in the bottom bar on iPhone), and then ",
               false
             ],
             [
-              "Send feedback",
+              "Copy feedback report",
               true
             ],
             [
-              ". It starts an email to Mohammad with your build, device, screen, a link to the exact view and a short report of what the app's own checks found. Nothing is sent until you send the email. Settings also has ",
+              ". It copies a report with your build, device, screen, a link to the exact view and what the app's own checks found. Paste it into a message to Mohammad; the app sends nothing. Settings also has ",
               false
             ],
             [
@@ -572,6 +586,34 @@
             ]
           ],
           "find3d": "so the build is clear"
+        },
+        {
+          "page": 5,
+          "size": 9.36,
+          "leading": 12.6,
+          "find": "iPhone: Settings, then",
+          "width": 350,
+          "find3d": "iPhone: Settings, then",
+          "runs": [
+            [
+              "iPhone: Settings, then Copy feedback report.",
+              false
+            ]
+          ]
+        },
+        {
+          "page": 5,
+          "size": 9.36,
+          "leading": 12.6,
+          "find": "Mac: the gear, then",
+          "width": 350,
+          "find3d": "Mac: the gear, then",
+          "runs": [
+            [
+              "Mac: the gear, then Copy feedback report.",
+              false
+            ]
+          ]
         }
       ]
     }
@@ -587,5 +629,19 @@
     "bd7d08": "phone-3-tests",
     "d3286c": "phone-4-vessel",
     "8aa7fa": "phone-5-settings"
-  }
+  },
+  "headings": [
+    {
+      "page": 1,
+      "from": "Send feedback",
+      "to": "Copy feedback report",
+      "file": "beta-start-guide"
+    },
+    {
+      "page": 5,
+      "from": "Send feedback",
+      "to": "Copy feedback report",
+      "file": "beta-start-guide-iphone"
+    }
+  ]
 }

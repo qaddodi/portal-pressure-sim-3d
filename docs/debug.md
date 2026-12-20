@@ -2,7 +2,7 @@
 
 How to report something that looks wrong, what the app can tell about itself, and what an agent does with your report. Written for Mohammad first (what to press, what comes back, what the tools can and cannot see); the last section is for agents. Where a card or tool does not exist yet, section 11 names it.
 
-Everything here is on the preview copy (`/preview/`) or a local run. The live site has only Send feedback (section 12), `?perf` and `?gl`: its build (`VITE_CHANNEL=live`) does not contain the other tools at all (`tests/live-no-debug.test.ts`).
+Everything here is on the preview copy (`/preview/`) or a local run. The live site has only Copy feedback report (section 12), `?perf` and `?gl`: its build (`VITE_CHANNEL=live`) does not contain the other tools at all (`tests/live-no-debug.test.ts`).
 
 ## 1. The short version
 
@@ -222,7 +222,7 @@ Not built yet, each open work and not forgotten: replay and `compare` of a packe
 
 ## 12. For testers
 
-On the live site, Settings > **Send feedback** opens an email draft in the tester's own mail app with the build, the device, the screen size, **a link back to this exact view** (the camera and sliders too) and a few lines on what the app's own checks found on the screen (at most 1,800 characters; the whole link is capped at 6,000 characters so any mail app takes it; the details are never cut, the short report is cut first). A toast then offers **Copy full report**, which puts the whole report on the clipboard to paste under the message. Nothing is sent by the app: the person sends the email. The address comes from the build (`VITE_FEEDBACK_EMAIL`), never from the source, so the row is there only when the build has one.
+On the live site, Settings > **Copy feedback report** (and the crash note's **Copy report**) puts a report on the clipboard: the build, the device, the screen size, **a link back to this exact view** (the camera and sliders too), the errors the page kept and the whole packet of what the app's own checks found on the screen (`src/ui/shell/copy-report.ts`). A toast says it is copied; a browser that refuses the copy leaves a **Copy report** button on the toast, one more tap. Nothing is sent by the app and no address is held: the person pastes the report into a message wherever they choose (owner, 20 Dec 2026).
 
 ## 13. The switches (reference)
 
@@ -302,4 +302,4 @@ Address flags, where each works (live site, or the preview and a local run only)
 
 **The files that are copies.** `src/ui/debug/core/*.copied.js` are the pure report, packet, rule-registry and screen-text files (a hash manifest fails a hand edit). The 3D tools (readers, rules, recorder, page) are written here against them.
 
-**Where the code is.** `src/ui/debug/selfcheck/` (rules), `src/ui/debug/screen/` (readers, app snapshot), `src/ui/debug/packet/` (packet, state link and its apply, sheet, trigger, the Send feedback read), `src/ui/debug/watch/` (recorder and motion rules), `src/ui/debug/frame/` (the device sizes), `src/ui/debug/page/` (the page, Check, Sweep, benches), `src/ui/a11y/` (see `docs/accessibility.md`), `scripts/debug.mjs` and `scripts/debug-doc.mjs`.
+**Where the code is.** `src/ui/debug/selfcheck/` (rules), `src/ui/debug/screen/` (readers, app snapshot), `src/ui/debug/packet/` (packet, state link and its apply, sheet, trigger, the Copy feedback report read), `src/ui/debug/watch/` (recorder and motion rules), `src/ui/debug/frame/` (the device sizes), `src/ui/debug/page/` (the page, Check, Sweep, benches), `src/ui/a11y/` (see `docs/accessibility.md`), `scripts/debug.mjs` and `scripts/debug-doc.mjs`.

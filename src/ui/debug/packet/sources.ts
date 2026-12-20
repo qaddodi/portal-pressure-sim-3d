@@ -76,7 +76,7 @@ export async function packetNow({ note = '' }: { note?: string } = {}): Promise<
     where: f.log.replace(/\s+/g, ' ').slice(0, 400), why: 'A GPU refuses a program no node test compiles; open ?gl for every program', owner: 'src/scene/gl/shader-guard.ts', scope: 'gpu',
   }));
   if (refused.length) findings = [...refused, ...(findings ?? [])];
-  // the errors the page kept (handlers, timers, promises, a clock system, a boundary's catch: boot/crash-net.ts) go in the report as findings, so Send feedback carries them
+  // the errors the page kept (handlers, timers, promises, a clock system, a boundary's catch: boot/crash-net.ts) go in the report as findings, so Copy feedback report carries them
   const faults = recentFaults().slice(-5).map((f) => ({ rule: 'uncaught-error', what: `${f.site}: ${f.message}`, where: f.stack }));
   if (faults.length) findings = [...(findings ?? []), ...faults];
   const mem = app.memory;

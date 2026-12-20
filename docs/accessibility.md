@@ -38,7 +38,7 @@ Portal Pressure Simulator, 3D build (updated 19 November 2026) · self-assessmen
 
 ## Contact
 
-Report an accessibility problem through Send feedback (Settings), or the repository's issue tracker; include the browser, assistive technology and the steps to reproduce.
+Report an accessibility problem through Copy feedback report (Settings), or the repository's issue tracker; include the browser, assistive technology and the steps to reproduce.
 
 
 ## Chart numbers (21 Nov 2026)
