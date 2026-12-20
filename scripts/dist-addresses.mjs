@@ -1,8 +1,6 @@
 #!/usr/bin/env node
-// The build's privacy check: no email address may be in the shipped files except the one public feedback address, and that one may never be a personal mailbox.
-// A static site has no server side, so a VITE_* value is a string literal in the bundle for anyone to read (a GitHub secret only hides it from the run's log; audit C1, 20 Dec 2026).
-// `node scripts/dist-addresses.mjs [dist]` exits 1 and lists each file with the (masked) address it holds; scripts/build.mjs runs it right after the bundle is written and stops the build on a branch too.
-// The one allowed address is VITE_FEEDBACK_EMAIL (the repository variable PUBLIC_FEEDBACK_EMAIL): a role alias or a mailbox made for feedback, public by design. Reserved test names (RFC 2606) are placeholders.
+// Build privacy check (audit C1, 20 Dec): a static site publishes every VITE_* string, so no address may be in dist/ but the one public feedback address, never a personal mailbox.
+// `node scripts/dist-addresses.mjs [dist]` exits 1 and lists each masked address with its file; build.mjs runs it after the bundle, on a branch too (docs/release.md).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +13,7 @@ const PERSONAL = /^(?:gmail|googlemail|outlook|hotmail|live|msn|yahoo|ymail|rock
 
 export const isPlaceholder = (domain) => PLACEHOLDER.test(domain);
 export const isPersonalMailbox = (domain) => PERSONAL.test(domain);
-/** `***@gmail.com`: the domain says what kind of address it is, and the run's log never holds the person. */
+/** `***@gmail.com`: the domain says what kind it is; the run's log never holds the person. */
 export const mask = (address) => address.replace(/^[^@]*@/, '***@');
 
 /** Why `address` may not be the build's feedback address, or '' (empty is fine: the build then has no Send feedback row). */

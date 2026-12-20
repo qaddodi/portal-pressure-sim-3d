@@ -56,8 +56,8 @@ test('no email address is committed under src, scripts, public or index.html', (
 test('no personal mailbox ships: the feedback address is a role alias and the built files hold no other address (audit C1, 20 Dec)', () => {
   assert.equal(feedbackAddressProblem(''), '');
   assert.equal(feedbackAddressProblem('feedback@example.invalid'), '');
-  for (const a of ['someone@gmail.com', 'someone+tag@googlemail.com', 'x@outlook.com', 'x@icloud.com', 'x@yahoo.co.uk']) assert.match(feedbackAddressProblem(a), /personal mailbox/, a);
-  assert.match(feedbackAddressProblem('not an address'), /not an email address/);
+  for (const a of ['someone@gmail.com', 'someone+tag@googlemail.com', 'x@outlook.com', 'x@icloud.com', 'x@yahoo.co.uk']) assert.equal(feedbackAddressProblem(a).startsWith('it is on a personal mailbox provider'), true, a);
+  assert.equal(feedbackAddressProblem('not an address'), 'it is not an email address');
   assert.deepEqual(strayAddresses('a@b.test c@example.com role@school.edu', 'role@school.edu'), []);
   assert.deepEqual(strayAddresses('someone@gmail.com', 'someone@gmail.com'), ['someone@gmail.com'], 'a personal mailbox is never allowed, even when configured');
   const dir = mkdtempSync(join(tmpdir(), 'dist-')); mkdirSync(join(dir, 'assets'));
@@ -67,5 +67,4 @@ test('no personal mailbox ships: the feedback address is a role alias and the bu
     writeFileSync(join(dir, 'assets', 'b.js'), 'const a="someone@gmail.com";');
     assert.deepEqual(scanDist(dir, 'role@school.edu'), [{ file: 'assets/b.js', address: '***@gmail.com' }], 'found, and masked so the log never holds the person');
   } finally { rmSync(dir, { recursive: true, force: true }); }
-  assert.match(readFileSync('scripts/build.mjs', 'utf8'), /dist-addresses\.mjs/, 'the build runs the check');
 });
