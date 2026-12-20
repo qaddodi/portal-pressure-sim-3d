@@ -23,11 +23,13 @@ export function namesCommit(served, want) {
   const a = (served ?? '').trim().toLowerCase(), b = (want ?? '').trim().toLowerCase();
   return a.length >= 7 && b.length >= 7 && (a.startsWith(b) || b.startsWith(a));
 }
+/** What build-info.txt says was checked, for the live line: failed static checks, and always what is known of the tests ("not verified" is said, never left out). Older builds wrote `checks ok`. */
+export const checksNote = (info) => `${info.checks && info.checks !== 'ok' && /fail|error/.test(info.checks) ? `; checks: ${info.checks}` : ''}${info.tests ? `; tests: ${info.tests}` : ''}`;
 /** The one line a thread may report: "live: …" only for a match, or for a newer build that CONTAINS the commit (`inside`: git says the wanted commit is an ancestor of the served one; parallel pushes
  *  cancel each other's deploys, so the preview often serves a later commit that carries this work). */
 export function verdict(info, want, minutes, inside = false) {
-  if (!namesCommit(info.commit, want) && inside) return { live: true, line: `live: ${want} is inside the served build ${info.commit} (built ${info.built ?? 'time unknown'}${info.checks && info.checks !== 'ok' ? `; checks: ${info.checks}` : ''})` };
-  if (namesCommit(info.commit, want)) return { live: true, line: `live: ${want} (built ${info.built ?? 'time unknown'}${info.checks && info.checks !== 'ok' ? `; checks: ${info.checks}` : ''})` };
+  if (!namesCommit(info.commit, want) && inside) return { live: true, line: `live: ${want} is inside the served build ${info.commit} (built ${info.built ?? 'time unknown'}${checksNote(info)})` };
+  if (namesCommit(info.commit, want)) return { live: true, line: `live: ${want} (built ${info.built ?? 'time unknown'}${checksNote(info)})` };
   const serving = info.commit ? `preview serves ${info.commit}${info.built ? ` (built ${info.built})` : ''}` : 'preview build-info.txt could not be read';
   return { live: false, line: `NOT LIVE after ${minutes} min: ${serving}, expected ${want}. The deploy may have failed or still be running: check the Pages run before saying "live".` };
 }

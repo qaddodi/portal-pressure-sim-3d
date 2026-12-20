@@ -10,19 +10,20 @@
 //   --test-timeout <s> (150)      one test file longer than this is stopped and counts as failed
 //   npm run hooks                 installs it as the repo's git pre-push hook (git config core.hooksPath .githooks)
 // What it never does: fall back to `main` (it holds only a README, so every file would count as changed), print nothing for minutes, or skip a test without naming it.
-// A failure that is not yours and cannot be fixed now goes in tests/quarantine.json (owner, reason, expiry within 14 days): the gate still runs that test, prints it, and does not fail on it; an expired entry is an ordinary test again.
+// A red that is not yours goes in tests/quarantine.json (owner, reason, 14-day expiry, the red tests' NAMES): the gate runs the file and fails on any failure the entry does not name. Every run writes release-manifest.json.
 // A test is "about" a changed file when it IMPORTS it, at any depth (scripts/import-graph.mjs, scripts/pre-push-select.mjs); a changed test file always runs. The tree-wide tests (ratchets, allow-lists, "no raw X in src") import nothing
 // a change touches, so they are found by reading the repository (scripts/global-checks.mjs) and run every time, except the slow ones named, frozen, in tests/global-slow.json. A change also runs the tests it can AFFECT (tests/area-sweeps.json).
 // The tests that read the baked chart data run only when that data is current: when it is stale they are NAMED as not run (a cold bake is 8 minutes, and 37 of them baking at once is what made this gate look hung on 13 Dec).
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { testPasses } from './serial-lane.mjs';
 import { DEEP_BUDGET_SECONDS, SLOW_WARN_SECONDS, addSweeps, areaSweeps, longestFirst, selectWithDepth, shareGroups, sharedSweeps, withinBudget } from './pre-push-select.mjs';
 import { affectedBy, buildGraph } from './import-graph.mjs';
 import { globalTests } from './global-checks.mjs';
-import { fitBudget, foldTimings, progressLine, readQuarantine, resolveBase, splitByCharts, unexpectedSkip } from './gate-lib.mjs';
+import { FILE_LEVEL, fitBudget, foldTimings, judgeQuarantine, parseRunReport, progressLine, readQuarantine, resolveBase, splitByCharts, unexpectedSkip } from './gate-lib.mjs';
+import { MANIFEST_FILE, buildManifest, contentTree, dirtyFiles } from './gate-manifest.mjs';
 import { cacheDir, restore, save } from './bake-cache.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -74,6 +75,7 @@ const today = new Date().toISOString().slice(0, 10);
 const quarantine = readQuarantine(json('tests/quarantine.json', {}), today, (f) => existsSync(`${root}${f}`));
 if (quarantine.problems.length) die(`tests/quarantine.json is not valid:\n  ${quarantine.problems.join('\n  ')}`);
 const quarantined = new Set([...quarantine.active.keys()].map((f) => f.replace(/^tests\//, '')));
+const named = (e) => e.tests.map((t) => (t.name === FILE_LEVEL ? 'the file itself' : `"${t.name.length > 60 ? `${t.name.slice(0, 57)}...` : t.name}"`)).join(', ');
 
 // ---- what runs
 const graph = all ? null : buildGraph(files, read);
@@ -108,7 +110,7 @@ if (sweeps.size) say(`pre-push: ${sweeps.size} sweep test file(s) for what the c
 if (plan.left.length) say(`pre-push: NOT RUN here, ${plan.left.length} test file(s) that reach the change deeper than the ${DEEP_BUDGET_SECONDS} s budget allows (\`--deep\` runs them): ${plan.left.slice(0, 8).join(', ')}${plan.left.length > 8 ? ', ...' : ''}`);
 if (fit.left.length) say(`pre-push: NOT RUN here, ${fit.left.length} test file(s) not run on a push (\`--deep\` runs them): ${fit.left.filter((l) => l.why === 'slow').length ? `over 45 s each: ${fit.left.filter((l) => l.why === 'slow').map((l) => `${l.file} (${l.seconds.toFixed(0)} s)`).join(', ')}` : ''}${fit.left.some((l) => l.why === 'budget') ? `; past the ${BUDGET} s budget: ${fit.left.filter((l) => l.why === 'budget').map((l) => l.file).join(', ')}` : ''}`);
 say(`pre-push: ${mine.length} test file(s) will run, about ${fit.estimate} s on ${cpus().length} cores beside the typecheck and the lint`);
-if (quarantine.active.size) say(`pre-push: ${quarantine.active.size} quarantined test file(s) (tests/quarantine.json): they run, and their red does not fail the gate. ${[...quarantine.active].map(([f, e]) => `${f.replace(/^tests\//, '')} (${e.owner}, to ${e.expires})`).join('; ')}`);
+if (quarantine.active.size) say(`pre-push: ${quarantine.active.size} quarantined test file(s) (tests/quarantine.json): they run, and the red tests they name do not fail the gate (any other failure in them does). ${[...quarantine.active].map(([f, e]) => `${f.replace(/^tests\//, '')}: ${named(e)} (${e.owner}, to ${e.expires})`).join('; ')}`);
 if (quarantine.expired.length) say(`pre-push: quarantine EXPIRED, these are ordinary tests again: ${quarantine.expired.map((f) => f.replace(/^tests\//, '')).join(', ')}. Fix them, or write a new \`since\` and a reason.`);
 
 // ---- the typecheck and the lint start at once (one core each); then the bakes the tests lay in
@@ -145,21 +147,51 @@ if (!chartsOk) { mine = plain; say(`pre-push: NOT RUN, ${notRunCharts.length} te
 
 // ---- the tests
 const maySkip = json('tests/may-skip.json', {});
-/** One `node --test` run; a run that passed but skipped a test its file may not skip is a FAILED run (a gate that skips did not run: review 16 Dec TEST-05, scripts/gate-lib.mjs skipsIn). */
-const nodeTest = async (fs, sharedRun) => { const r = await node(fs.length > 1 ? `${fs.length} sweep files` : fs[0], ['--test', '--test-force-exit', ...(sharedRun ? ['--experimental-test-isolation=none'] : []), ...fs.map((f) => `tests/${f}`)], { limit: TEST_TIMEOUT * (sharedRun ? 2 : 1), env: { PPS_BAKE_NO_AUTO: '1' } }); const why = r.code === 0 ? unexpectedSkip(r.out, fs.map((f) => `tests/${f}`), maySkip) : null; return why ? { ...r, code: 1, out: `${r.out}\n${why}` } : r; };
-const failed = [], failedQuarantined = [], slow = [], passedQuarantined = [], observed = {};
+/** One `node --test` run; a run that passed but skipped a test its file may not skip is a FAILED run (a gate that skips did not run: review 16 Dec TEST-05, scripts/gate-lib.mjs skipsIn).
+ *  The TAP text stays on stdout for people; the gate reporter writes one line per test to a file, which says WHICH tests failed (quarantine entries match by name). */
+let reportSeq = 0;
+const nodeTest = async (fs, sharedRun) => {
+  const reportFile = `${tmpdir()}/pps-gate-${process.pid}-${reportSeq++}.jsonl`;
+  const args = ['--test', '--test-force-exit', ...(sharedRun ? ['--experimental-test-isolation=none'] : []), '--test-reporter=tap', '--test-reporter-destination=stdout',
+    `--test-reporter=${root}scripts/gate-reporter.mjs`, `--test-reporter-destination=${reportFile}`, ...fs.map((f) => `tests/${f}`)];
+  const r = await node(fs.length > 1 ? `${fs.length} sweep files` : fs[0], args, { limit: TEST_TIMEOUT * (sharedRun ? 2 : 1), env: { PPS_BAKE_NO_AUTO: '1' } });
+  const report = parseRunReport((() => { try { return readFileSync(reportFile, 'utf8'); } catch { return ''; } })());
+  rmSync(reportFile, { force: true });
+  const why = r.code === 0 ? unexpectedSkip(r.out, fs.map((f) => `tests/${f}`), maySkip) : null;
+  return { ...r, code: why ? 1 : r.code, out: why ? `${r.out}\n${why}` : r.out, report };
+};
+const failed = [], failedQuarantined = [], slow = [], passedQuarantined = [], observed = {}, ran = new Set(), failedNames = [], knownRed = [], mendedNames = [];
 let doneCount = 0, total = 0;
 const live = new Set();
 const beat = setInterval(() => { if (total) say(progressLine({ done: doneCount, total, running: [...live], seconds: secs(), failed: failed.length })); }, 15000);
 beat.unref();
+/** The failures of a run that did not pass: the tests the reporter named, or the whole file (a timeout, a crash before any test reported, an unexpected skip). */
+const failuresOf = (r) => {
+  const list = [...r.report.failures];
+  if (r.timedOut) list.push({ name: FILE_LEVEL, message: `timed out after ${TEST_TIMEOUT} s` });
+  else if (!list.length) list.push({ name: FILE_LEVEL, message: r.out.trim().split('\n').slice(-6).join(' ').slice(-600) });
+  return list;
+};
 const report = (f, r) => {
-  doneCount++;
+  doneCount++; ran.add(f);
   observed[f] = r.timedOut ? TEST_TIMEOUT : Math.round(r.seconds * 10) / 10;
-  const q = quarantined.has(f);
-  const mark = r.code === 0 ? 'ok  ' : q ? 'KNOWN' : 'FAIL';
-  console.log(`${mark} ${f} (${r.seconds.toFixed(1)} s)${r.timedOut ? ` TIMED OUT after ${TEST_TIMEOUT} s` : ''}${q ? ` [quarantined: ${quarantine.active.get(`tests/${f}`).owner}]` : ''}`);
-  if (r.code !== 0) { (q ? failedQuarantined : failed).push(f + (r.timedOut ? ' (timed out)' : '')); if (!q) console.log(r.out.split('\n').slice(-60).join('\n')); }
-  else if (q) passedQuarantined.push(f);
+  const q = quarantine.active.get(`tests/${f}`);
+  const fails = r.code === 0 ? [] : failuresOf(r);
+  // a quarantined file's red counts only where the entry names the test (and its failure text); anything else in it is a new failure
+  const judged = q && fails.length ? judgeQuarantine(q, { failures: fails, passed: r.report.passed }) : null;
+  const fresh = r.code === 0 ? [] : judged ? judged.fresh : fails.map((x) => ({ name: x.name, why: '' }));
+  const mark = r.code === 0 ? 'ok  ' : fresh.length ? 'FAIL' : 'KNOWN';
+  console.log(`${mark} ${f} (${r.seconds.toFixed(1)} s)${r.timedOut ? ` TIMED OUT after ${TEST_TIMEOUT} s` : ''}${q ? ` [quarantined: ${q.owner}]` : ''}`);
+  if (r.code !== 0) {
+    for (const x of fresh) failedNames.push(`${f}::${x.name}`);
+    if (fresh.length) {
+      failed.push(f + (r.timedOut ? ' (timed out)' : ''));
+      if (q) console.log(`pre-push: ${f} is quarantined, but ${fresh.length} failure(s) in it are not what the entry names: ${fresh.map((x) => `"${x.name}"${x.why ? ` (${x.why})` : ''}`).join('; ')}`);
+      console.log(r.out.split('\n').slice(-60).join('\n'));
+    } else failedQuarantined.push(f);
+    if (judged) { knownRed.push({ file: `tests/${f}`, tests: judged.known }); for (const n of judged.mended) mendedNames.push(`${f}: ${n}`); }
+    if (judged?.missing.length) console.warn(`pre-push: tests/quarantine.json names test(s) ${f} did not report: ${judged.missing.join('; ')} (renamed or deleted: fix the entry)`);
+  } else if (q) passedQuarantined.push(f);
   if (r.seconds > SLOW_WARN_SECONDS) slow.push(`${f} ${r.seconds.toFixed(0)} s`);
 };
 /** Runs the files, the longest first, on every core; the `sharedSet` files (the area sweeps) run as one group per core in shared processes, a group that fails runs each file alone again, and only a file that fails alone fails the push. */
@@ -174,7 +206,7 @@ async function runTests(fs, lanes, sharedSet) {
     g.forEach((f) => live.add(f));
     const r = await nodeTest(g, true);
     g.forEach((f) => live.delete(f));
-    if (r.code === 0) { for (const f of g) { doneCount++; console.log(`ok   ${f} (shared run)`); } say(`ok   ${g.length} sweep files in one process (${r.seconds.toFixed(1)} s)`); return; }
+    if (r.code === 0) { for (const f of g) { doneCount++; ran.add(f); console.log(`ok   ${f} (shared run)`); } say(`ok   ${g.length} sweep files in one process (${r.seconds.toFixed(1)} s)`); return; }
     say('pre-push: the shared run failed; each of its files runs alone to say which fail on their own');
     const before = failed.length + failedQuarantined.length;
     for (const f of g) await one(f);
@@ -192,15 +224,29 @@ try {
   mkdirSync(seenFile.replace(/[^/]+$/, ''), { recursive: true });
   writeFileSync(`${seenFile}.part`, `${JSON.stringify(fresh, null, 1)}\n`); renameSync(`${seenFile}.part`, seenFile);
 } catch { /* the memory of timings is a convenience: a folder that cannot be written is no failure */ }
-const checksOk = (await checks).every(Boolean);
+const [typecheckOk, lintOk] = await checks;
+const checksOk = typecheckOk && lintOk;
 const total_s = secs();
+// What this run checked and did not, for whoever releases it (scripts/gate-manifest.mjs, judged by scripts/release-gate.mjs). Written whether the run passed or not; a failed one says so.
+const notRun = { chartData: notRunCharts, budget: fit.left.filter((l) => l.why === 'budget').map((l) => l.file), slow: fit.left.filter((l) => l.why === 'slow').map((l) => l.file), deeper: plan.left, sweepsSlow: swept.slow, treeWideSlow: wide.left.map((f) => f.replace(/^tests\//, '')) };
+const partial = Object.values(notRun).some((l) => l.length);
+try {
+  const dirty = dirtyFiles(root);
+  const chartKey = await import('../src/ui/charts/baked/key.ts').then((m) => String(m.engineKey()), () => '');
+  const manifest = buildManifest({ tree: contentTree(root), commit: gitOk('rev-parse', '--verify', '-q', 'HEAD') ? git('rev-parse', 'HEAD') : '', branch: gitOk('rev-parse', '--abbrev-ref', 'HEAD') ? git('rev-parse', '--abbrev-ref', 'HEAD') : '',
+    dirty: dirty === null || dirty.length > 0, dirtyFiles: dirty ?? ['(git could not say)'], enginePin: json('src/engine/PINNED.json', {}).engine?.commit ?? '', chartKey, base, fork, written: new Date().toISOString(), node: process.version,
+    scope: all ? 'all' : deepFlag ? 'deep' : 'changed', typecheck: typecheckOk, lint: lintOk, executed: [...ran].map((f) => `tests/${f}`), failed: failedNames, quarantined: knownRed, quarantinedPassing: [...passedQuarantined.map((f) => `tests/${f}`), ...mendedNames], notRun, partial });
+  writeFileSync(`${root}${MANIFEST_FILE}.part`, `${JSON.stringify(manifest, null, 1)}\n`); renameSync(`${root}${MANIFEST_FILE}.part`, `${root}${MANIFEST_FILE}`);
+  say(`pre-push: wrote ${MANIFEST_FILE} (tree ${manifest.tree.slice(0, 9)}, ${manifest.tests.executed.length} test file(s) run, ${manifest.result}${partial ? ', PARTIAL' : ''}${manifest.dirty ? ', DIRTY working tree' : ''})`);
+} catch (e) { console.warn(`pre-push: the manifest could not be written (${e.message}); a release of this tree will say its tests are not verified`); }
 say(`${failed.length ? 'FAIL' : 'ok  '} tests: ${mine.length} run, ${failed.length} failed${failedQuarantined.length ? `, ${failedQuarantined.length} known red (quarantined)` : ''}${notRunCharts.length ? `, ${notRunCharts.length} not run (chart data stale)` : ''} (${total_s.toFixed(0)} s wall)`);
 if (slow.length) console.warn(`WARNING: a test file over ${SLOW_WARN_SECONDS} s is a test to fix (build once, share the scene, lay in the baked plan): ${slow.join(', ')}`);
 if (passedQuarantined.length) console.warn(`pre-push: these quarantined tests PASS now: delete their entries from tests/quarantine.json: ${passedQuarantined.join(', ')}`);
+if (mendedNames.length) console.warn(`pre-push: these quarantined tests PASS now: delete them from their entries in tests/quarantine.json: ${mendedNames.join('; ')}`);
 if (total_s > BUDGET) console.warn(`pre-push: over the ${BUDGET} s budget (${total_s.toFixed(0)} s). The slowest: ${slow.join(', ') || 'no single file; the typecheck, lint and bakes ran first'}. Speed it up or move a slow tree-wide test to tests/global-slow.json's list of things to fix.`);
 if (!checksOk || failed.length) {
   console.error(`pre-push: FAILED${failed.length ? `: ${failed.join(', ')}` : ''}${checksOk ? '' : ' (the typecheck or the lint, above)'}. Fix it and push again. Never push past the gate: a red that is not yours and cannot be fixed now goes in tests/quarantine.json with an owner and an expiry, so it is named, owned and ends.`);
   process.exit(1);
 }
-say(`pre-push: ok${notRunCharts.length ? ` (PARTIAL: ${notRunCharts.length} chart-data test(s) not run, named above)` : ''}`);
+say(`pre-push: ok${partial ? ` (PARTIAL: ${Object.values(notRun).reduce((n, l) => n + l.length, 0)} test file(s) not run, named above${notRunCharts.length ? `; ${notRunCharts.length} of them read stale chart data` : ''})` : ''}`);
 process.exit(0);

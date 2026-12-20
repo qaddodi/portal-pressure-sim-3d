@@ -7,6 +7,7 @@ import { Vector2, Vector4 } from 'three';
 import { DOF_BAND_FRAC, DOF_DIVE_PEAK, PostDof, diveBlur } from '../src/scene/post-dof.ts';
 import { DIVE_IN, DIVE_OUT } from '../src/scene/scene.ts';
 import { sceneSource } from './helpers/scene-source.ts';
+import { CelScene } from '../src/scene/scene.ts';
 
 const rest = 0.009, gone = Math.max(DIVE_IN, 2 * rest);
 
@@ -50,8 +51,22 @@ test('the pass is the focus band\'s, fully eased out: the same circle at every p
 
 test('the scene asks for it in the dive, never in Circuit, and leaves the pass to the sinusoid\'s own focus pull when that is drawn', () => {
   const src = sceneSource();
-  assert.match(src, /o\.whole = this\.figureView !== 'circuit' && this\.inDive\(\) \? diveBlur\(d, this\.lobuleRest\(\), this\.diveIn\(\), DIVE_OUT, this\.passHold\.value\) : 0;/);
   assert.match(src, /if \(!band && into && fk\.whole > 0\) band = this\.post\.dof\.uniformFrame\(into\.height, fk\.whole\) > 0;/);
   // (the band, when the sinusoid's is drawn, takes the stronger of the two: a lobule passed through hands its blur over without a step, tests/dive-pass-through.test.ts)
   assert.match(src, /this\.post\.dof\.bandFrame\(cam, _bA, _bB, _bE0, _bE1, into!\.width, into!\.height, Math\.max\(bandK, fk\.whole\), _bEnds\)/);
+});
+
+test('the scene measures the blur against the frame it lands on: the wide field frame reads as landed, the lobule frame blurs there', () => {
+  const s = new CelScene(), at = (d: number, lock: number): number => {
+    s.figureView = 'lobule'; s.fieldLock = () => lock;
+    s.rig.camera.position.set(s.livePoint.x, s.livePoint.y, s.livePoint.z + d);
+    return s.focusNow().whole;
+  };
+  const field = s.fieldRest(), lobule = s.lobuleRest();
+  assert.ok(field > lobule * 1.2, 'the field frame stands farther out than the lobule frame');
+  assert.equal(at(field, 1), 0, 'locked to the field frame, landed on it: sharp');
+  assert.ok(at(field, 0) > 0, 'the same distance measured against the lobule frame would still be blurring');
+  assert.ok(at(field * 2, 1) > 0, 'and moving out of the field frame blurs');
+  s.figureView = 'circuit'; assert.equal(s.focusNow().whole, 0, 'never in the Circuit');
+  s.dispose();
 });

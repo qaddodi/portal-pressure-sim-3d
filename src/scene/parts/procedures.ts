@@ -2,7 +2,6 @@
 // Part of CelScene (scene.ts): these methods are mixed into the class, so `this` is the scene. Moved from scene.ts as they were.
 import { Vector3 } from 'three';
 import { VesselObject } from '../vessels/vessel-object.ts';
-import { BRIDGE_VEIN_ID } from '../vessels/bridge-vein.ts';
 import { type CatheterState } from '../catheter.ts';
 import type { CommDraw } from '../procedures/bridge.ts';
 import { clock } from '../../clock/frame.ts';
@@ -14,7 +13,6 @@ export const proceduresPart = scenePart<CelScene>()({
   syncWedge(): void {
     const want = this.procs.bridgeWanted();
     if (want !== this.bridgeVeinOn) this.setBridgeVein(want);
-    { const o = this.vesselObject(BRIDGE_VEIN_ID); if (o) o.group.visible = want || this.feeders.liveOf(BRIDGE_VEIN_ID) > 0.002; }
     const w = this.procs.wedgeTint(), now = new Set<string>();
     if (w) for (const o of this.vessels) {
       const id = o.edge?.id, p = id ? w.pieces.get(id) : undefined;

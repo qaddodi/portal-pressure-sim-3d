@@ -2,14 +2,18 @@
 // And the repository's own tests/quarantine.json: it must be valid, so a bad entry stops the gate for everyone at once rather than being read differently by each push.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { FIXED_SECONDS, INTEGRATION, QUARANTINE_MAX_DAYS, SLOW_LEFT_SECONDS, fitBudget, foldTimings, newFailures, progressLine, readQuarantine, resolveBase, splitByCharts } from '../scripts/gate-lib.mjs';
+import { FILE_LEVEL, FIXED_SECONDS, INTEGRATION, QUARANTINE_MAX_DAYS, SLOW_LEFT_SECONDS, fitBudget, foldTimings, judgeQuarantine, newFailures, parseRunReport, progressLine, readQuarantine, resolveBase, splitByCharts } from '../scripts/gate-lib.mjs';
 import { cacheDir, wanted } from '../scripts/bake-cache.mjs';
+import { checkRelease, checkRoot, manifestVerdict } from '../scripts/release-gate.mjs';
+import { MANIFEST_FILE, buildManifest, contentTree, dirtyFiles, judgeManifest } from '../scripts/gate-manifest.mjs';
+import { checksNote } from '../scripts/preview-live.mjs';
 import { affectedBy, buildGraph } from '../scripts/import-graph.mjs';
 
-const entry = (over: Record<string, unknown> = {}) => ({ owner: 'Fix red app tests', why: 'the wording edits of 12 Dec trip the repeats check', since: '2026-12-13', expires: '2026-12-20', ...over });
+const entry = (over: Record<string, unknown> = {}) => ({ owner: 'Fix red app tests', why: 'the wording edits of 12 Dec trip the repeats check', since: '2026-12-13', expires: '2026-12-20', tests: [{ name: 'repeats check' }], ...over });
 const q = (file: string, e: unknown, today = '2026-12-14') => readQuarantine({ [file]: e }, today, () => true);
 
 test('the base is the integration branch; it is fetched when missing, and never replaced by main', () => {
@@ -40,6 +44,46 @@ test('a quarantine entry needs an owner, a reason, two days, and at most 14 days
   assert.equal(q('src/x.ts', entry()).problems.length, 1, 'only test files');
   assert.equal(readQuarantine({ 'tests/gone.test.ts': entry() }, '2026-12-14', () => false).problems.length, 1, 'a file that is gone is a problem: delete the entry');
   assert.equal(readQuarantine({ _note: 'x' }, '2026-12-14', () => true).problems.length, 0);
+});
+
+test('a quarantine entry names its red tests (never a whole file), each once, with failure text only when it has some', () => {
+  for (const [what, tests] of [['none', undefined], ['empty', []], ['no name', [{ expect: 'x' }]], ['blank name', [{ name: ' ' }]], ['twice', [{ name: 'a' }, { name: 'a' }]], ['blank expect', [{ name: 'a', expect: '' }]]] as const) {
+    assert.equal(q('tests/x.test.ts', entry({ tests })).problems.length, 1, what);
+  }
+  const ok = q('tests/x.test.ts', entry({ tests: ['bare name', { name: 'with text', expect: 'got 2' }, { name: FILE_LEVEL }] }));
+  assert.deepEqual(ok.active.get('tests/x.test.ts').tests, [{ name: 'bare name', expect: '' }, { name: 'with text', expect: 'got 2' }, { name: FILE_LEVEL, expect: '' }]);
+});
+
+const line = (r: string, name: string, message = '') => JSON.stringify({ r, name, file: 'f', nesting: 0, message });
+const judge = (tests: { name: string; expect?: string }[], lines: string[]) => judgeQuarantine({ tests: tests.map((t) => ({ expect: '', ...t })) }, parseRunReport(lines.join('\n')));
+
+test('a quarantined test that fails as named is known; a new failure in the same file, or the named one failing differently, is fresh and blocks', () => {
+  const t = [{ name: 'old red', expect: 'expected 3' }];
+  assert.deepEqual(judge(t, [line('fail', 'old red', 'it expected 3 got 4'), line('pass', 'other')]).fresh, []);
+  assert.deepEqual(judge(t, [line('fail', 'old red', 'it expected 3 got 4'), line('fail', 'brand new red', 'boom')]).fresh.map((f) => f.name), ['brand new red']);
+  assert.match(judge(t, [line('fail', 'old red', 'TypeError: x is undefined')]).fresh[0]!.why, /fails differently/);
+  assert.deepEqual(judge(t, [line('fail', 'old red', 'it expected\n   3')]).fresh, [], 'line breaks and runs of spaces do not matter');
+});
+
+test('a quarantined test that passes now, or that the file no longer reports, is named for the entry to drop', () => {
+  const r = judge([{ name: 'fixed' }, { name: 'gone' }, { name: 'still red' }], [line('pass', 'fixed'), line('fail', 'still red', 'x')]);
+  assert.deepEqual(r.mended, ['fixed']); assert.deepEqual(r.missing, ['gone']); assert.deepEqual(r.known, ['still red']);
+});
+
+test('against a real node --test run through the gate reporter: only the named red is known, the second red in the file blocks, and a whole-file failure is the (file) name', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gate-reporter-')), file = join(dir, 'fx.test.js'), out = join(dir, 'report.jsonl');
+  writeFileSync(file, "import { test } from 'node:test'; import assert from 'node:assert/strict';\ntest('green', () => {});\ntest('known red', () => assert.equal(1, 2, 'one is not two'));\ntest('new red', () => assert.fail('a new break'));\ntest.skip('skipped', () => {});\ntest('parent', async (t) => { await t.test('child red', () => assert.fail('inside a subtest')); });\n");
+  const run = (f: string) => { spawnSync(process.execPath, ['--test', '--test-force-exit', '--test-reporter=tap', '--test-reporter-destination=stdout', `--test-reporter=${new URL('../scripts/gate-reporter.mjs', import.meta.url).pathname}`, `--test-reporter-destination=${out}`, f], { encoding: 'utf8', env: Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'NODE_TEST_CONTEXT')) }); return parseRunReport(readFileSync(out, 'utf8')); };
+  const report = run(file);
+  assert.deepEqual(report.passed.sort(), ['green'], 'a skip and a parent that only holds a failed child are neither passes nor failures');
+  assert.deepEqual(report.failures.map((f) => f.name).sort(), ['child red', 'known red', 'new red']);
+  assert.match(report.failures.find((f) => f.name === 'known red')!.message, /one is not two/);
+  const j = judgeQuarantine({ tests: [{ name: 'known red', expect: 'one is not two' }] }, report);
+  assert.deepEqual(j.known, ['known red']); assert.deepEqual(j.fresh.map((f) => f.name).sort(), ['child red', 'new red'], 'the quarantined file still fails the gate for what it does not name');
+  const crash = join(dir, 'crash.test.js'); writeFileSync(crash, "throw new Error('boom before any test');\n");
+  const dead = run(crash);
+  assert.deepEqual(dead.failures.map((f) => f.name), [FILE_LEVEL], 'a file that dies before any test reports is one failure, named for the file');
+  assert.deepEqual(judgeQuarantine({ tests: [{ name: FILE_LEVEL, expect: '' }] }, dead).fresh, [], 'and an entry that names the file covers it');
 });
 
 test('the repository\'s own tests/quarantine.json is valid, and every entry still names a test file', () => {
@@ -101,4 +145,66 @@ test('the budget keeps what the change touched, then what names it, then the fas
 
 test('remembered timings move halfway to the new seconds, so one loaded run does not decide', () => {
   assert.deepEqual(foldTimings({ 'a.test.ts': 10 }, { 'a.test.ts': 20, 'b.test.ts': 3.04 }), { 'a.test.ts': 15, 'b.test.ts': 3 });
+});
+
+const NOW = { tree: 'tree-a', enginePin: 'pin-a', chartKey: 'key-a' };
+const gateRun = (over: Record<string, unknown> = {}) => buildManifest({ tree: 'tree-a', commit: 'c', enginePin: 'pin-a', chartKey: 'key-a', written: 'now', typecheck: true, lint: true, executed: ['tests/a.test.ts', 'tests/b.test.ts'], failed: [], notRun: {}, ...over });
+
+test('the manifest names what the gate checked: the tree, the pin, the key, the files that ran, what failed, the quarantined reds and every NOT RUN list', () => {
+  const m = gateRun({ failed: ['tests/c.test.ts::boom'], quarantined: [{ file: 'tests/q.test.ts', tests: ['old red'] }], notRun: { chartData: ['tests/d.test.ts'], slow: [] } });
+  assert.deepEqual([m.tree, m.enginePin, m.chartKey, m.result, m.partial], ['tree-a', 'pin-a', 'key-a', 'fail', true]);
+  assert.deepEqual(m.tests.executed, ['tests/a.test.ts', 'tests/b.test.ts']); assert.deepEqual(m.tests.failed, ['tests/c.test.ts::boom']); assert.equal(m.tests.quarantined[0]!.tests[0], 'old red');
+  assert.equal(gateRun().result, 'pass'); assert.equal(gateRun().partial, false);
+  assert.equal(gateRun({ lint: false }).result, 'fail', 'a lint that failed is a failed run');
+});
+
+test('an untested tree is reported, not passed off: no manifest says "not verified" and does not block; the owner\'s policy can make it block', () => {
+  const v = judgeManifest(null, NOW);
+  assert.equal(v.status, 'absent'); assert.deepEqual(v.problems, []); assert.match(v.label, /^not verified/);
+  assert.deepEqual(manifestVerdict(null, NOW, {}).problems, []);
+  assert.match(manifestVerdict(null, NOW, { requireManifest: true }).problems[0]!, /requires one/);
+  assert.equal(judgeManifest({ unreadable: true }, NOW).status, 'unreadable'); assert.equal(judgeManifest({ unreadable: true }, NOW).problems.length, 1);
+});
+
+test('a stale manifest blocks: other files, another engine pin or chart key, a dirty working tree, a failed run; a partial one ships and says so', () => {
+  assert.deepEqual([judgeManifest(gateRun(), NOW).status, judgeManifest(gateRun(), NOW).problems.length], ['ok', 0]);
+  const stale = judgeManifest(gateRun(), { ...NOW, tree: 'tree-b' });
+  assert.equal(stale.status, 'stale'); assert.match(stale.problems[0]!, /did not run on these files/); assert.match(stale.label, /^NOT verified/);
+  assert.match(judgeManifest(gateRun(), { ...NOW, enginePin: 'pin-b' }).problems[0]!, /engine/);
+  assert.match(judgeManifest(gateRun(), { ...NOW, chartKey: 'key-b' }).problems[0]!, /chart key/);
+  assert.equal(judgeManifest(gateRun({ dirty: true, dirtyFiles: ['src/x.ts'] }), NOW).status, 'dirty');
+  const failed = judgeManifest(gateRun({ failed: ['tests/a.test.ts::red'] }), NOW);
+  assert.equal(failed.status, 'failed'); assert.match(failed.problems[0]!, /did not pass: tests\/a.test.ts::red/);
+  const part = judgeManifest(gateRun({ notRun: { chartData: ['tests/z.test.ts'] } }), NOW);
+  assert.equal(part.status, 'partial'); assert.deepEqual(part.problems, []); assert.match(part.label, /PARTIAL: 1 test file\(s\) not run/);
+  assert.match(judgeManifest(gateRun(), NOW).label, /gate ran 2 test file\(s\) on tree tree-a/);
+});
+
+test('against a real repository: a manifest for these files ships (also when a release commit adds it), a stale one blocks, none ships as not verified', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'release-manifest-'));
+  const git = (...a: string[]) => execFileSync('git', a, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const commit = (msg: string) => { git('add', '-f', '.'); git('-c', 'user.email=a@b.c', '-c', 'user.name=t', 'commit', '-q', '-m', msg); };
+  git("init", "-q", "-b", "main"); writeFileSync(join(dir, 'a'), '1'); commit('one');
+  git('checkout', '-q', '-b', INTEGRATION); writeFileSync(join(dir, 'a'), '2'); commit('two');
+  git('update-ref', `refs/remotes/origin/${INTEGRATION}`, 'HEAD'); git('checkout', '-q', 'main'); git('merge', '-q', '--ff-only', INTEGRATION);
+  const tree = contentTree(`${dir}/`), put = (m: unknown) => writeFileSync(join(dir, MANIFEST_FILE), JSON.stringify(m));
+  assert.equal(tree, git('rev-parse', 'HEAD^{tree}'));
+  assert.equal(checkRelease(`${dir}/`).tests.status, 'absent'); assert.equal(checkRelease(`${dir}/`).problem, '', 'no manifest: ships, as not verified');
+  put(gateRun({ tree })); commit('release manifest');
+  assert.notEqual(git('rev-parse', 'HEAD^{tree}'), tree, 'the release commit has another tree than the integration tip');
+  assert.equal(contentTree(`${dir}/`), tree, 'but its content tree, without the manifest, is the tip\'s');
+  const ok = checkRelease(`${dir}/`);
+  assert.equal(ok.problem, '', 'a release commit that only adds the manifest ships'); assert.equal(ok.tests.status, 'ok');
+  put(gateRun({ tree: 'some-other-tree' })); commit('stale manifest');
+  assert.match(checkRoot(`${dir}/`), /did not run on these files/, 'a manifest made for other files blocks the release');
+  put(gateRun({ tree, failed: ['tests/a.test.ts::red'] })); commit('failed manifest');
+  assert.match(checkRoot(`${dir}/`), /did not pass/);
+  assert.deepEqual(dirtyFiles(`${dir}/`), [], 'the manifest file itself never makes a tree dirty');
+  writeFileSync(join(dir, 'a'), 'changed after the gate ran'); assert.deepEqual(dirtyFiles(`${dir}/`), ['a']);
+});
+
+test('what a build says of its checks is named, and the live line always says what is known of the tests', () => {
+  assert.equal(checksNote({ checks: 'typecheck ok, lint ok, bakes ok', tests: 'not verified: no pre-push manifest for this tree (x)' }), '; tests: not verified: no pre-push manifest for this tree (x)');
+  assert.match(checksNote({ checks: 'typecheck 2 errors, lint ok, bakes ok', tests: 'gate ran 4 test file(s)' }), /^; checks: typecheck 2 errors.*; tests: gate ran 4/);
+  assert.equal(checksNote({ checks: 'ok' }), '', 'an older build says "checks ok" and nothing of tests');
 });

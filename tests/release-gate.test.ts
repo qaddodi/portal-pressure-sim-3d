@@ -33,7 +33,7 @@ test('against a real repository: fast-forward and squash ship, a commit of other
 });
 
 test('the build on main runs the gate, the live checkout has its history, nothing reads a test record, and there is no /beta/', () => {
-  assert.match(readFileSync('scripts/build.mjs', 'utf8'), /if \(onMain\) \{ const why = checkRoot\(root\)/);
+  assert.match(readFileSync('scripts/build.mjs', 'utf8'), /if \(onMain\) \{\n  const gate = checkRelease\(root/);
   const wf = readFileSync('.github/workflows/pages.yml', 'utf8');
   assert.match(wf, /branches: \[main, claude\/project-thread-ge1swr\]/);
   assert.doesNotMatch(wf, /beta/i);
