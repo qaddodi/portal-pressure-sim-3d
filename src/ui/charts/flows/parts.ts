@@ -1,6 +1,7 @@
 // Where the portal blood goes, as numbers (ported from the tool-flows.js): the shares of the one bar, from the model's flows.
 // @ts-ignore the pinned engine copy is plain JS
-import { EDGES, PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES } from '../../../engine/hales/portal/topology.js';
+import { EDGES } from '../../../engine/hales/portal/topology.js';
+import { grossFlows } from './route-flows.ts';
 
 type Edge = { id: string; shunt?: string; portal?: boolean };
 const EDGE_LIST = EDGES as Edge[];
@@ -32,7 +33,6 @@ export const MAX_ROUTES = 4;
 /** The portal bar's heading, one source for the card's title and the chart's spoken label. */
 export const FLOWS_TITLE = 'Through the liver or around it, %';
 export const FLOWS_SHORT = 'Liver or around';
-const STENTS = new Set(['TIPS', 'DIPS']);
 
 export interface Part { id: PartId; name: string; tone: string; pct: number }
 
@@ -52,24 +52,11 @@ export interface FlowsInput { Q: ArrayLike<number>; shunt: number; customShunts?
 /** The share of the portal blood the liver keeps and the share that bypasses it, in whole percents. */
 export const portalSplit = (sh: number) => { const s = Math.round(Math.min(1, Math.max(0, +sh || 0)) * 100); return { shunt: s, liver: 100 - s }; };
 
-/** The shunted blood by route, counted as the shunt fraction is: each collateral and surgical shunt's forward flow, and a stent's only as far as
- *  it takes portal-trunk blood that no longer reaches the sinusoids. */
+/** The shunted blood by route (mL/s) from the one gross-flow selector: every collateral, surgical shunt and stent in full, grouped as ROUTES names them. */
 export function routeFlows(Q: ArrayLike<number>, customShunts: Record<string, unknown> | null = null) {
-  const q = (id: string) => Q[EI[id]!] || 0;
-  const by: Record<string, number> = Object.fromEntries(ROUTES.map(([k]) => [k, 0]));
-  const of: Record<string, string> = Object.fromEntries(ROUTES.flatMap(([k, , , ids]) => ids.map((id) => [id, k])));
-  let stentQ = 0;
-  const stent: Record<string, number> = {};
-  for (const id of PORTOSYSTEMIC_EDGES as string[]) {
-    const v = Math.max(0, q(id));
-    if (STENTS.has(id)) { stentQ += v; stent[id] = v; } else by[of[id]!]! += v;
-  }
-  const portalIn = Math.max(0, q('PRE_R')) + Math.max(0, q('PRE_L'));
-  const stented = Math.min(stentQ, Math.max(0, Math.max(0, q('PV_TRUNK')) - portalIn - Math.max(0, q('C3'))));
-  for (const id of STENTS) if (stentQ > 0) by[of[id]!]! += (stented * (stent[id] || 0)) / stentQ;
-  let custom = 0;
-  for (const e of EDGE_LIST) if (e.shunt === 'custom' && !e.portal && customShunts?.[e.id]) custom += Math.max(0, q(e.id));
-  return { by, custom };
+  const g = grossFlows(Q, customShunts);
+  const by: Record<string, number> = Object.fromEntries(ROUTES.map(([k, , , ids]) => [k, ids.reduce((s, id) => s + (g.byEdge[id] || 0), 0)]));
+  return { by, custom: g.custom, total: g.total };
 }
 
 // A route the bar names already keeps its name against one that is only a little larger (KEEP_NAMED ×): two routes of about the same flow on either side
