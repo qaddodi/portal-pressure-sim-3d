@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, wideHasHits, naSpellingHits } from '../scripts/lint-rules.mjs';
+import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, wideHasHits, naSpellingHits, importCycles } from '../scripts/lint-rules.mjs';
 import { commentRuns, commentExcess, commentJudged } from '../scripts/comment-lines.mjs';
 import { newTestFileProblems } from '../scripts/test-growth.mjs';
 import { TEXT_RATCHETS, countText } from '../scripts/text-ratchets.mjs';
@@ -195,6 +195,14 @@ test('touched rules: an old hit stands, a hit on a line the branch adds or chang
   assert.deepEqual(lines(new Map([['src/scene/x.ts', new Set([1, 4, 6, 8])]])), [1, 8], 'lint-ok on the line above (4) or on the line (6) excuses it');
   assert.deepEqual(lines(new Map([['src/scene/new.ts', null], ['src/scene/x.ts', null]])), [1, 8], 'a new file is all touched');
   assert.deepEqual(touchedHits(hits, null, textOf, isTouched), [], 'when the touched lines are not known the caller reports that, nothing is guessed here');
+});
+
+test('import cycles: a loop of value imports is found, a type import or a dynamic import closes none, and src has none (docs/layers.md)', () => {
+  const f = (path: string, text: string) => ({ path, text });
+  assert.deepEqual(importCycles([f('src/a/x.ts', "import { y } from './y.ts';"), f('src/a/y.ts', "export { x } from './x.ts';"), f('src/a/z.ts', "import { x } from './x.ts';")]), [['src/a/x.ts', 'src/a/y.ts']]);
+  assert.deepEqual(importCycles([f('src/a/x.ts', "import { y } from './y.ts';"), f('src/a/y.ts', "import type { X } from './x.ts'; const m = import('./x.ts');")]), []);
+  const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(`${dir}/${e.name}`) : /\.(tsx?|m?js)$/.test(e.name) && !e.name.endsWith('.d.ts') ? [`${dir}/${e.name}`] : []);
+  assert.deepEqual(importCycles(walk('src').map((p) => f(p, readFileSync(p, 'utf8')))), []);
 });
 
 test('unresolved merge conflict markers are found, ordinary lines and rulers are not', () => {

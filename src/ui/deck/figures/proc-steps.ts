@@ -10,7 +10,8 @@ import { procPlanOf, specFor, stopOf, type ProcPlan } from '../procs-plan.ts';
 import type { PrintStep } from '../../charts/print-step.ts';
 import { stopsOf } from '../presenter-machine.ts';
 import { procOfStop } from '../proc-of-stop.ts';
-import { showsFigure, type FigureAsk } from './blocks.ts';
+import type { FigureAsk } from './blocks.ts';
+import { showsFigure } from './shows-figure.ts';
 import { FIG_MAX, LABEL_MAX, figKey } from './group.ts';
 
 /** A procedure slide as the notes read it: how many steps its card lists and the words of each (the card's own title for the step). */

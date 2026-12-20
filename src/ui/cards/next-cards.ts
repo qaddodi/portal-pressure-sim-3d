@@ -7,7 +7,8 @@
 // so what was built would be built again), and not a data card that a procedure holds back until it is done.
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { apply, samePos, viewAt, lastSlideShot, type Pos, type Stop, type View } from '../deck/presenter-machine.ts';
-import { copiedSlideOf, keyCardStands, cardKeyAt } from '../../scene/labels/deck-link.ts';
+import { keyCardStands, cardKeyAt } from '../../scene/labels/deck-link.ts';
+import { copiedSlideOf } from '../../decks/hp/copied-of.ts';
 import type { DataAt } from './keep.ts';
 import { phoneView } from './phone-panel.ts';
 import { gatedSlide } from './proc-gate.ts';

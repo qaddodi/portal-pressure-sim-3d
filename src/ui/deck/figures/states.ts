@@ -14,7 +14,7 @@ import type { Deck, Slide } from '../../../decks/schema.ts';
 import type { CompareOpt } from '../../../decks/controls.ts';
 import { blocksOf } from '../notes-model.ts';
 import type { FigureAsk } from './blocks.ts';
-import { showsFigure } from './blocks.ts';
+import { showsFigure } from './shows-figure.ts';
 import { sliderOf } from './slider-stops.ts';
 import type { OtherCase } from './group.ts';
 
