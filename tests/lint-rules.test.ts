@@ -132,6 +132,9 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['reduced-motion-skip', 'src/scene/lobule/X.ts',
     "class V { reduce = false; step(dt: number) { const k = this.reduce ? 1 : dt / 300; return k; } }",
     "class V { step(dt: number) { const k = dt / motionFor('fade', 300).ms; const on = reduced() ? 'calm' : 'live'; return [k, on]; } }"],
+  ['scene-reads-held-metrics', 'src/scene/x.ts', 'const d = f.metrics?.varix?.d; const { metrics } = f; const g = f[\'metrics\'];',
+    "const d = figureMetricsOf(f)?.varix?.d; const t = { metrics: 1 }; // lint-ok scene-reads-held-metrics: a number a person reads\nconst k = f.metrics?.lsm;"],
+  ['readable-reads-figure-metrics', 'src/ui/x.ts', 'const m = f.figureMetrics; const n = figureMetricsOf(f);', 'const m = f.metrics; const n = tenthOf(m.hvpg);'],
 ];
 
 for (const [rule, path, bad, good] of CASES) {
@@ -144,6 +147,9 @@ for (const [rule, path, bad, good] of CASES) {
 test('every rule has a case here, and the exempt places stay exempt', () => {
   assert.deepEqual([...new Set(CASES.map((c) => c[0]))].sort(), Object.keys(RULES).sort());
   assert.deepEqual(lint('src/clock/frame.ts', 'requestAnimationFrame(f)'), [], 'the clock owns the animation frame');
+  assert.deepEqual(lint('src/scene/procedures/kit/proc-anim.js', 'const m = f?.metrics;'), [], 'a catheter monitor prints the settled readings');
+  assert.deepEqual(lint('src/ui/tests/x.ts', 'const m = f.metrics;'), [], 'a card reads the held metrics: that is the rule');
+  assert.ok(lint('src/scene/labels/x.ts', 'const m = latest.frame.metrics;').includes('scene-reads-held-metrics'), 'a label layer is the scene too');
   assert.ok(lint('src/scene/x.ts', 'let left = Math.min(0.1, Math.max(0, dt)); const d = Math.min(0.1, dtMs / 1000);').filter((r) => r === 'fixed-stall-cap').length >= 1, 'a frame delta capped by a number of its own');
   assert.deepEqual(lint('src/clock/frame.ts', 'performance.now()'), [], 'the clock owns time');
   assert.deepEqual(lint('src/clock/idle.ts', 'requestIdleCallback(f)'), [], 'the slot owns idle time');

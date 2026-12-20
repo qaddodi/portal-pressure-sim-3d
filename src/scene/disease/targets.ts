@@ -2,6 +2,7 @@
 // stage-tubes.js, stage-clamps.js, varix-look.js), read from the engine's frame and parameters. Pure: no three.js, so the tests run it for every preset.
 // The rules that carry a memory (a held step, a breath low-pass, an ease) live in follow.ts; this file is the raw target each of them chases.
 import { NODES } from '../../engine/hales/portal/topology.js';
+import { figureMetricsOf } from '../../engine/figure-frame.ts';
 import { clamp } from './kit/num.js';
 import { varixSize } from './kit/varix-look.js';
 import { liverShrink, liverSurface } from './kit/liver-morph.js';
@@ -15,8 +16,11 @@ export interface DiseaseFrame {
   slow?: { spleen?: number; ascites?: number };
   bleed?: { active?: boolean; site?: string | null; total?: number; G?: number; clot?: number };
   bands?: number;
-  metrics?: { varix?: { d?: number }; gastricVarix?: { d?: number }; bleeding?: { rate?: number } } & Record<string, unknown>;
+  metrics?: DiseaseMetrics;
+  /** the live blend while the host eases to another patient (engine/figure-frame.ts): the figure draws from it, `metrics` is the settled patient's */
+  figureMetrics?: DiseaseMetrics;
 }
+type DiseaseMetrics = { varix?: { d?: number }; gastricVarix?: { d?: number }; bleeding?: { rate?: number } } & Record<string, unknown>;
 /** The patient's parameters this file reads (scenario.js defaultParams). */
 export interface DiseaseParams {
   cirrhosis?: number; splenicRx?: number; thrombus?: Record<string, number>; stenosis?: Record<string, number>; occluded?: Record<string, boolean>;
@@ -56,7 +60,7 @@ export function bodyTargets(f: DiseaseFrame, p: DiseaseParams, healthyP: ArrayLi
   const hp = healthyP;
   const cvUp = hp ? Math.max(PA[NI.CV_R]! - hp[NI.CV_R]!, PA[NI.CV_L]! - hp[NI.CV_L]!) : 0;
   const c = Math.min(1, p.cirrhosis ?? 0), g = clamp((cvUp - 4) / 10, 0, 1);
-  const m = f.metrics ?? {};
+  const m = figureMetricsOf(f) ?? {};
   return {
     cirrhosis: c, congestion: g, tint: clamp((psin - 8) / 16, 0, 1) * 0.5,
     liverScale: liverShrink(c, g),
