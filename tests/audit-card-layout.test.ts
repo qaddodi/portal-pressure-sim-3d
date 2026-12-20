@@ -1,10 +1,16 @@
 // The audit's 21 Nov report (?audit v2), the findings that were the app's: the profile chart past its card's foot, the summary table's blood pressure cell; and the two that were the audit's own.
 import { mergedCss } from './merged-css.ts';
+import { parseCss } from './css-parse.ts';
+import { len } from './tap-size-helpers.ts';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { heldToRoom, layoutHeight } from '../src/ui/charts/profile/model.ts';
-import { roleOf } from '../src/ui/debug/screen/raw.ts';
+import { IAP_SAY } from '../src/ui/tests/abdomen/model.ts';
+import { collectCues, roleOf } from '../src/ui/debug/screen/raw.ts';
 import { cardSeries, cardSizeSnap, type Sample } from '../src/ui/debug/watch/motion-rules.ts';
 
 const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -44,7 +50,13 @@ test('the words\' size is the paragraph\'s: a figure\'s step marker (.pz-step) i
   assert.equal(roleOf(el([], [line])), 'body');
   assert.equal(roleOf(el(['pz-step'], [line])), 'other');
   assert.equal(roleOf(el(['pz-pill'], [line])), 'other');
-  assert.match(mergedCss('app-04-presenter.css'), /\.pz-step \{[^}]*font-size: max\(12px, \.68em\)/);
+  const sheet = 'app-04-presenter.css';
+  const size = parseCss(sheet, mergedCss(sheet)).filter((r) => r.sel === '.pz-step')
+    .flatMap((r) => r.decls).findLast((d) => d.prop === 'font-size')?.value;
+  assert.ok(size);
+  const markerPx = (body: number) => len(size.replaceAll('em', ` * ${body}px`), new Map());
+  assert.equal(markerPx(12), 12, 'at the floor the marker stays legible');
+  assert.equal(markerPx(16), 14.4, 'in larger words the marker is nine tenths of the paragraph');
 });
 
 test('a card leaving and the one coming in are two series, so the swap of one for the other is not a card that "snapped" in height', () => {
@@ -110,9 +122,32 @@ test('the audit reads a scrolling list\'s rows below its fold, and a sheet over 
   assert.match(src('src/ui/debug/audit/judge.ts'), /overlap\(k\.box, k\.clip\) <= 0\) continue/);
 });
 
-test('the intra-abdominal pressure dial is named with its number and its word, and a fill inside a named picture is not "colour only" (a11y-colour-cue, 23 findings in the first run, 7 in the next)', () => {
-  assert.match(src('src/ui/tests/abdomen/AbdomenPane.tsx'), /<Chart tag="ab-dial"[^>]*label=\{`\$\{WORDS\.iapKey\} \$\{v\.iapNum\}, \$\{v\.iapWord\}`\}/);
-  assert.match(src('src/ui/debug/screen/raw.ts'), /el\.closest\('\[role="img"\]\[aria-label\]'\)/);
+test('the intra-abdominal pressure dial has its number and word, and a fill inside a named picture is not "colour only"', async () => {
+  const server = await createServer({
+    configFile: false, logLevel: 'error', appType: 'custom',
+    server: { middlewareMode: true, watch: null, ws: false, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  try {
+    const { PaneHost } = await server.ssrLoadModule('/src/ui/tests/Cv.tsx');
+    const { AbdomenPane } = await server.ssrLoadModule('/src/ui/tests/abdomen/AbdomenPane.tsx');
+    const { latest } = await server.ssrLoadModule('/src/engine/store.ts');
+    for (const [band, iap] of [5, 14, 24].entries()) {
+      const ascites = { volume: 3200, grade: 2, iap, ratePerDay: 240, albumin: 1.4, totalProtein: 2.8 };
+      latest.frame = { metrics: { ascites }, P: new Float32Array(64).fill(8) };
+      const html = renderToStaticMarkup(createElement(PaneHost.Provider, { value: 'dock' }, createElement(AbdomenPane)));
+      const dial = html.match(/<[^>]*role="img"[^>]*aria-label="(Intra-abdominal pressure [^"]+)"/);
+      const word = IAP_SAY[band];
+      assert.ok(word?.trim());
+      assert.equal(dial?.[1], `Intra-abdominal pressure ${iap} mmHg, ${word}`);
+    }
+  } finally { await server.close(); }
+
+  const fill = (named: boolean) => ({
+    tagName: 'i', dataset: { sev: 'ok' }, getAttribute: () => null, hasAttribute: () => false, matches: () => false,
+    closest: (selector: string) => named && selector === '[role="img"][aria-label]' ? {} : null,
+  });
+  const doc = Object.assign(Object.create(null), { querySelectorAll: () => [fill(true), fill(false)] });
+  assert.deepEqual(collectCues(doc).map((cue) => cue.named), [true, false]);
 });
 
 test('a blood pressure reading may break after its slash, so "114/68" never runs under the next phone column (iPhone audit: kidney 12, albumin 12, tipping 10, 26 to 28% overlaps)', () => {

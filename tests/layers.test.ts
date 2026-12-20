@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { openLayer, layerEscape, topLayer, layerIds, layerKeeps, type Layer } from '../src/ui/surface/layers.ts';
 import { openDialog, dialogKey, keyIsAbove } from '../src/ui/surface/dialog-stack.ts';
 import { foldWants, commitLanded } from '../src/ui/controls/slider-focus.ts';
+import { decideKey, type KeyCtx } from '../src/ui/keys/keymap.ts';
 
 const key = (k: string, extra: Record<string, unknown> = {}) => { const e = { key: k, ...extra, prevented: false, stopped: false, preventDefault() { e.prevented = true; }, stopImmediatePropagation() { e.stopped = true; } }; return e; };
 const nowhere = { activeElement: null };
@@ -53,6 +54,39 @@ test('a layer opened over a dialog gets Esc before it (a slider\'s − and + ins
   assert.ok(!layerEscape(arrow, nowhere) && !arrow.prevented);
   offD();
   assert.equal(topLayer(nowhere), null);
+});
+
+test('a held Esc never closes a second layer or reaches the page underneath', () => {
+  const log: string[] = [], l = layers(log);
+  const dialog = openLayer(l.dialog), menu = openLayer(l.menu);
+  layerEscape(key('Escape'), nowhere);
+  menu();
+  const held = key('Escape', { repeat: true });
+  assert.ok(layerEscape(held, nowhere) && held.stopped);
+  dialog();
+  assert.deepEqual(log, ['menu:esc']);
+  assert.ok(layerEscape(key('Escape', { repeat: true }), nowhere));
+  assert.ok(!layerEscape(key('Escape'), nowhere));
+});
+
+test('an open popup keeps Space and page shortcuts even after a pointer press, while sliders and Search keep their own rules', () => {
+  const ctx: KeyCtx = { target: 'button', tabbed: false, searchOpen: false, sheetOpen: false, talk: false, keysOn: true, cardOpen: true };
+  const page = (k: string, talk = false) => decideKey({ key: k }, { ...ctx, talk, keptByLayer: keyIsAbove(k) });
+  const popup = openLayer({ id: 'vessel-menu', close() {} });
+  for (const k of [' ', 't', 'a', '1', 'Delete', '/', '?']) {
+    assert.equal(page(k), null, k);
+    assert.equal(page(k, true), null, k);
+  }
+  popup();
+  const steps = openLayer({ id: 'slider-steps', keeps: (k) => k === 'Escape', close() {} });
+  assert.equal(page(' ')?.type, 'play-pause');
+  assert.equal(page('t')?.type, 'treat');
+  steps();
+  const search = openDialog({ id: 'search', box: () => null, cancel() {} });
+  const toggle = (repeat: boolean) => decideKey({ key: 'k', ctrlKey: true, repeat }, { ...ctx, target: 'text', searchOpen: true, keptByLayer: keyIsAbove('k') });
+  assert.equal(toggle(false)?.type, 'search-toggle');
+  assert.deepEqual(toggle(true), { type: 'ignore', prevent: true });
+  search();
 });
 
 test('an input method that is composing keeps its Esc', () => {

@@ -203,8 +203,7 @@ export function createClock(env: Env) {
   let floorMs = 0, floorAt = 0;   // (the frame floor: the lite figure's pacing, setFrameFloor)
   const behind = new Map<string, number>();   // (sheets that cover the figure, by tag: the slowest figure cadence each allows, ms)
   let behindMs = 0, behindAt = 0;
-  // (this frame's figure was held back by a sheet's cadence: an ask for the figure made while it runs (the scene's own "I moved") is carried to the next frame, never drawn in this one)
-  let behindNow = false;
+  let beforeRender = false;
   const ring = new Float32Array(RING);   // frame work times (ms)
   const gaps = new Float32Array(RING);
   const idleKind = new Uint8Array(RING);   // (1: a frame the clock paced itself, ambient only; 0: one at the display's rate, for ?perf's split)
@@ -259,14 +258,7 @@ export function createClock(env: Env) {
     // (an ambient-only figure ask is answered when its interval is due, so a card glide or a running instrument at the display's rate
     // does not redraw the figure at the display's rate; skip mode draws every ask)
     frameFig = figFull || (figAmb && (skipOn || frozenAt !== null || start >= figDue - 1));
-    // (a sheet that covers the figure (setFigureBehind): the 3D is drawn at most once a `behindMs`, the ask carried to the next frame so the last picture is never stale; the page around it
-    // keeps the display's rate. Root cause of a hot iPhone with the Chart open, 2 Dec: the figure under the sheet drew 60 times a second, and the sheet's blur re-blurred it every time.)
-    behindNow = false;
-    if (frameFig && behindMs > 0 && !skipOn && behindAt > 0 && start - behindAt < behindMs - 1) {
-      frameFig = false; nextFigFull = true; nextAsked.add('figure-behind'); behindNow = true;
-    }
-    if (frameFig) behindAt = start;
-    if (frameFig) figDue = figFull || !figDue ? start + paceMs : Math.max(figDue + paceMs, start + paceMs * 0.5);
+    beforeRender = true;
     const dtRaw = last ? start - last : 0;
     const info: FrameInfo = {
       time: start, dt: dtRaw, frame: frame++, prevMs: last ? lastMs : 0, prevFig: last ? lastFig : false,
@@ -294,6 +286,16 @@ export function createClock(env: Env) {
     const phases = { engine: 0, tween: 0, camera: 0, render: 0, tags: 0 } as Record<Phase, number>;
     cost.clear();
     for (const p of PHASES) {
+      // Apply the sheet's cadence after the camera can request a draw, even on a frame that began for the page alone.
+      if (p === 'render') {
+        beforeRender = false;
+        if (frameFig && behindMs > 0 && !skipOn && behindAt > 0 && start - behindAt < behindMs - 1) {
+          frameFig = false; nextFigFull = true; nextAsked.add('figure-behind');
+        } else if (frameFig) {
+          behindAt = start;
+          figDue = figFull || !figAmb || !figDue ? start + paceMs : Math.max(figDue + paceMs, start + paceMs * 0.5);
+        }
+      }
       const t0 = now();
       let at = t0;
       for (const s of listOf(p)) {
@@ -355,8 +357,7 @@ export function createClock(env: Env) {
       const key = Symbol(tag);
       holds.set(key, tag);
       if (o.steady) steady.add(key);
-      // (a hold for the figure taken inside a frame draws that frame too, unless a sheet's cadence held it back: the hold itself asks again next frame)
-      if (o.draws === 'dom') domHolds.add(key); else if (inFrame && !behindNow) frameFig = true;
+      if (o.draws === 'dom') domHolds.add(key); else if (beforeRender) frameFig = true;
       schedule();
       return { release: () => { domHolds.delete(key); const was = steady.delete(key); if (holds.delete(key) && !was && holds.size - steady.size === 0) for (const l of [...calmListeners]) l(); } };
     },
@@ -435,14 +436,11 @@ export function createClock(env: Env) {
       const full = !o.ambient, fig = o.draws !== 'dom';
       // (an ambient ask may name the pace it needs, `fps`: the frame waits the shortest interval any of its asks named, never longer than the clock's ambient one)
       const ms = !full && o.fps !== undefined && Number.isFinite(o.fps) && o.fps > 0 ? 1000 / o.fps : Infinity;
-      if (running && rafId === 0) {
+      if (inFrame) {
         nextMs = Math.min(nextMs, ms);
         nextAsked.add(tag);
         if (full) nextFull = true;
-        // (an ordinary ask for the figure made in a frame, before its render phase, makes this frame a figure frame too; an ambient one waits for its interval.
-        // Not a frame a sheet's cadence held back (setFigureBehind): the ask waits for the frame whose turn it is. Root cause, 3 Dec: the scene's own "I moved", asked in the
-        // camera phase, drew every frame under the Chart on a phone while the model played: 2422 of 2422 frames drew the figure, and the sheet's blur re-blurred each one.)
-        if (fig) { if (full) { nextFigFull = true; if (!behindNow) frameFig = true; } else nextFigAmb = true; }
+        if (fig) { if (full) { nextFigFull = true; if (beforeRender) frameFig = true; } else nextFigAmb = true; }
       } else {
         askedMs = Math.min(askedMs, ms);
         asked.add(tag);

@@ -12,22 +12,6 @@
    }
   ]
  },
- "tests/audit-card-layout.test.ts": {
-  "owner": "Whoever last changed the 2D presenter stylesheet or mergedCss (red at the integration tip, 19 Dec)",
-  "why": "Case 4 matches /\\.pz-step { font-size: max(12px, .68em) }/ in mergedCss('app-04-presenter.css') and gets an empty input; red at origin/claude/project-thread-ge1swr (b0a0215) before the live-panes push, which does not touch it. On 20 Dec, when entries began to name tests, a second red test in the file showed (the intra-abdominal pressure dial's label, regex no longer matches its source); it is named here with the same owner and the same expiry, and is not touched by the 20 Dec gate audit branch.",
-  "since": "2026-12-19",
-  "expires": "2026-12-26",
-  "tests": [
-   {
-    "name": "the words' size is the paragraph's: a figure's step marker (.pz-step) inside the words is not \"the words shrank to fit\" (the two slides with {#1} in the line)",
-    "expect": "pz-step"
-   },
-   {
-    "name": "the intra-abdominal pressure dial is named with its number and its word, and a fill inside a named picture is not \"colour only\" (a11y-colour-cue, 23 findings in the first run, 7 in the next)",
-    "expect": "ab-dial"
-   }
-  ]
- },
  "tests/slides-rest-with-no-input.test.ts": {
   "owner": "Finish on the last slide thread (57cf681, or a push between 1802cae and it)",
   "why": "Runs past 9 minutes with no result at the integration tip 57cf681 on the old engine pin as well (it passed in 143 s at 1802cae); the engine step push does not touch slides or talk flow.",
@@ -100,18 +84,6 @@
    {
     "name": "the chart is one tap from the timeline bar: a Chart button beside Compare, and on a phone held upright the word \"Chart\" takes the second reading's place (option 1, 24 Nov)",
     "expect": "Chart button"
-   }
-  ]
- },
- "tests/stiffness-context-everywhere.test.ts": {
-  "owner": "Whoever last changed src/ui/tests/fibro/FibroPane.tsx or the test's FibroScan source read",
-  "why": "Red at the integration tip 369ebf19 on 20 Dec, not touched by the audit e216 push: the test greps the old fibroscan path for `<StiffCard ... ctx={r.ctx}` but the card now lives in src/ui/tests/fibro/FibroPane.tsx; the source read needs to follow it (or become a behaviour check).",
-  "since": "2026-12-20",
-  "expires": "2026-12-27",
-  "tests": [
-   {
-    "name": "every card that reads stiffness against the cut-offs takes its context from charts/stiff/context.ts",
-    "expect": "StiffCard"
    }
   ]
  },

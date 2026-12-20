@@ -49,13 +49,15 @@ function simTime(now: number, running: boolean): number {
 interface Reading { lsm: number | null; ssm: number | null; plt: number | null; ctx: 'congested' | 'vascular' | null; word: { liver: string; spleen: string } }
 interface FibroLive extends Reading { shown: string }
 function readingNow(slide = false): Reading {
-  const m = metricsOf(latest.frame);
-  // (a slide's card shows the slide's own settled stiffness, the tiles' and the words' number; the live value swings with each beat)
-  const pl = slide ? pinnedStiff('liver') : null, ps = slide ? pinnedStiff('spleen') : null;
-  const lsm = pl ?? (Number.isFinite(m?.lsm) ? (m.lsm as number) : null), ssm = ps ?? (Number.isFinite(m?.ssm) ? (m.ssm as number) : null);
-  const plt = Number.isFinite(m?.spleen?.platelets) ? (m.spleen.platelets as number) : null;
+  // Keep the verdict and the map on the same patient while the live model catches up with the slide.
+  const fp = slide ? slideFp() : null;
+  const m = fp ?? metricsOf(latest.frame);
+  const lsm = fp ? pinnedStiff('liver') : Number.isFinite(m?.lsm) ? (m.lsm as number) : null;
+  const ssm = fp ? pinnedStiff('spleen') : Number.isFinite(m?.ssm) ? (m.ssm as number) : null;
+  const count = fp ? fp.plt : m?.spleen?.platelets;
+  const plt = typeof count === 'number' && Number.isFinite(count) ? count : null;
   return {
-    lsm, ssm, plt, ctx: ctxOf(slide ? slideFp() : null, m),
+    lsm, ssm, plt, ctx: ctxOf(fp, m),
     word: { liver: lsm == null ? '' : (RATE.lsm(lsm, m) as string[])[1] ?? '', spleen: ssm == null ? '' : (RATE.ssm(ssm, m) as string[])[1] ?? '' },
   };
 }

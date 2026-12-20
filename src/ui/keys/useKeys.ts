@@ -17,7 +17,7 @@ import { triggerCardVerb, cardIsOpen, removeFromCard } from '../action/card-keys
 import { SETTLED, lensToast, speedToast } from '../shell/words.ts';
 import { closeEscStep } from './esc-now.ts';
 import { isPanel } from '../surface/kinds.ts';
-import { dialogOpen } from '../surface/dialog-stack.ts';
+import { dialogOpen, keyIsAbove } from '../surface/dialog-stack.ts';
 import { talkOn } from '../../state/deck.ts';
 import { isCaptureKey } from '../capture/capture-model.ts';
 import { isRecordKey, recordAvailable, toggleRecording, warmRecording } from '../capture/record-model.ts';
@@ -79,7 +79,7 @@ export function useKeys() {
       if (isRecordKey(e) && recordAvailable()) { e.preventDefault(); void toggleRecording(); return; }   // (Option Shift R: start recording the window, or stop and save; only where the browser can)
       const sh = useShell.getState();
       const a = decideKey(e, { target: targetOf(e.target), searchOpen: sh.sheet === 'search', sheetOpen: (sh.sheet !== null && !isPanel(sh.sheet)) || sh.dialog !== null || dialogOpen(),
-        talk: talkOn(), keysOn: useSettings.getState().keys, inSinusoid: sh.view === 'sinusoid', cardOpen: cardIsOpen(), tabbed: focusByKeyboard() });
+        keptByLayer: keyIsAbove(e.key), talk: talkOn(), keysOn: useSettings.getState().keys, inSinusoid: sh.view === 'sinusoid', cardOpen: cardIsOpen(), tabbed: focusByKeyboard() });
       if (!a) return;
       if (a.type === 'ignore') { if (a.prevent) e.preventDefault(); return; }
       if (a.type === 'play-pause' ? a.prevent : a.type === 'search-toggle' || a.type === 'search-open' || a.type === 'help' || a.type === 'zoom' || a.type === 'step' || (a.type === 'card-remove' && removeFromCard.available())) e.preventDefault();

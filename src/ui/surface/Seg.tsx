@@ -6,9 +6,11 @@ import './button.css';
 /** `disabled`: the part cannot be chosen now (IR's TIPS with no stent). It stays pressable so its surface can say why, and says aria-disabled; its dim is the surface's own (3 Dec review 06 B-14). */
 export interface SegOption<T extends string> { value: T; label: string; title?: string; disabled?: boolean }
 
-export function Seg<T extends string>({ options, value, onChange, label, className }: { options: readonly SegOption<T>[]; value: T; onChange(v: T): void; label: string; className?: string }) {
+export function Seg<T extends string>({ options, value, onChange, label, className, inert }: {
+  options: readonly SegOption<T>[]; value: T; onChange(v: T): void; label: string; className?: string; inert?: boolean;
+}) {
   return (
-    <div className={`ui-seg${className ? ` ${className}` : ''}`} role="group" aria-label={label}>
+    <div className={`ui-seg${className ? ` ${className}` : ''}`} role="group" aria-label={label} inert={inert}>
       {options.map((o) => (
         <button key={o.value} type="button" aria-pressed={o.value === value} aria-disabled={o.disabled || undefined} title={o.title} onClick={() => onChange(o.value)}>{o.label}</button>
       ))}
