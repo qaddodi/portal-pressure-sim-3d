@@ -237,8 +237,7 @@ export const MEASURES = {
     capture(i, rd, f) {
       const P = f?.P;
       if (i === 1) rd.pv = P ? r1(P[NODE_I.LPV]) : NaN;
-      // (the two readings as printed: unification audit, finding 5; a left hepatic vein the engine says is shut takes no reading, so no gradient: audit H3)
-      if (i === 2) { rd.hv = P && !eusNotMeasurable(f?.metrics) ? r1(P[NODE_I.LHV]) : NaN; rd.ppg = tenthGap(rd.pv, rd.hv, NaN); }
+      if (i === 2) { rd.hv = P && !eusNotMeasurable(f?.metrics) ? r1(P[NODE_I.LHV]) : NaN; rd.ppg = tenthGap(rd.pv, rd.hv, NaN); }   // (as printed; shut LHV: none, audit H3)
     },
     // Its callouts are the HVPG catheter's (his ask, 6 Nov 2026: "the callouts should be similar to the HVPG callouts; PV... then HV...
     // then they come over each other and the difference is EUS-PPG"): the needle's reading on the portal vein as it reads, then the
@@ -261,7 +260,6 @@ export const MEASURES = {
       if (t >= T.hvRead0 && !shut) { EUS_HV.text = mmHg(t >= EUS_MARK_T[2] && Number.isFinite(rd.hv) ? rd.hv : live(NODE_I.LHV)); out.push(EUS_HV); }
       return out;
     },
-    // (the engine says whether the needle can reach both veins: metrics.gradients.eus null and eusValid, hv-flag.ts)
     can: (p, m) => eusWhy(m), apply: (p) => p, had: () => false, undo: (p) => p, before: {},
   },
   // The gradient across the new stent (TIPS step 5; AASLD 2024 p. 1197: no beta-blocker is needed once the portosystemic gradient is under 12 mmHg).

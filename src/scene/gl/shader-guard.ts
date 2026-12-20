@@ -4,6 +4,8 @@
 // shows a red pill, the bug packet carries it) and a frame is asked for. A broken shader then looks plain, not missing.
 import { type Material, type Mesh, type Object3D, type ShaderMaterial, Color, DoubleSide, MeshBasicMaterial } from 'three';
 import { reportShaderFailure } from './shader-fail.ts';
+// (a refused veil never drew, so it takes a material that draws nothing rather than a raw visibility switch)
+export const NO_DRAW = new MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false, name: 'no-draw' });
 
 /** The part of three's WebGLRenderer the guard uses (so a test can hand it a stand-in). */
 export interface GuardRenderer {
@@ -43,7 +45,7 @@ export function installShaderGuard(renderer: GuardRenderer, root: Object3D, afte
     for (const { mesh, m } of worn) {
       // a veil (the faint copy over the organs, and its depth-only pass) has no plain form worth drawing: the solid tube it veils is drawn
       const d = m.defines as Record<string, unknown> | undefined;
-      if (d?.VEIL || (m.name === 'skin' && d?.SKIN_COPY === 2) || m.name === 'pool' || m.name.startsWith('pool-')) mesh.visible = false;   // (veil copy too; the ascites pool, a grey slab, is hidden)
+      if (d?.VEIL || (m.name === 'skin' && d?.SKIN_COPY === 2) || m.name === 'pool' || m.name.startsWith('pool-')) mesh.material = NO_DRAW;   // (veil copy too; the ascites pool, a grey slab, is hidden)
       else mesh.material = plainFor(m);
     }
     reportShaderFailure({ kind: worn.length ? kindOf(worn[0]!.m, worn[0]!.mesh) : lent.length ? lent[0]!.name || 'post aa' : 'scene', meshes: worn.length + lent.length, log });
