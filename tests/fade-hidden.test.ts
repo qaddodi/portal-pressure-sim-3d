@@ -42,7 +42,7 @@ test('every stylesheet that says `:not([hidden])` is covered by the rewrite (non
     const out = fadeAwareSelector(r.sel);
     assert.ok(!/:not\(\[hidden\]\)(?!:not\(\[data-fade="off"\]\))/.test(out), `${f}: ${r.sel}`);
   }
-  assert.ok(n >= 10, `${n} rules read "showing" as :not([hidden])`);   // (a floor that the parser finds them; marks replace some, lint wide-has, 19 Dec)
+  assert.ok(n >= 5, `${n} rules read "showing" as :not([hidden])`);   // (a floor that the parser finds them; marks replace some, lint wide-has, 19 Dec)
 });
 
 test('fade.css: a faded-off element that is not a grid-collapsing one goes to display: none whatever its own rule says, and its fade still plays', () => {

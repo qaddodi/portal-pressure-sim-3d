@@ -54,7 +54,7 @@
   "ipad": 26.5,
   "mouse": 18.5
  },
- ".app.dock-open:has(#dock.side) .vdock:not(.mini) > .nb-views #viewSeg button": {
+ "#app.app.dock-open.dock-side .vdock:not(.mini) > .nb-views #viewSeg button": {
   "phone": 26.5,
   "ipad": 26.5,
   "mouse": 18.5
@@ -431,7 +431,7 @@
   "phone": 8,
   "ipad": 8
  },
- ".topbar #viewSeg:has(> [data-view=\"sinusoid\"]:not([hidden])) > button": {
+ ".topbar[data-sin-pill][data-sin-pill][data-sin-pill] #viewSeg > button": {
   "phone": 26.5,
   "ipad": 26.5,
   "mouse": 18.5
