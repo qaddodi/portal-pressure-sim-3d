@@ -29,7 +29,7 @@ export function Dock({ thumb, caseOn }: { thumb: boolean; caseOn: boolean }) {
     return observeThenFit([bar, right, box], put);
   }, []);
   return (
-    <div ref={dock} className="vdock float-ui stage-blocker" id="vdock" data-safe="bottom">
+    <div className="vdock float-ui stage-blocker" id="vdock" data-safe="bottom" ref={dock}>
       <span className="vd-face" data-glass aria-hidden="true" />
       <div ref={views} className="nb-views" id="nbViews" data-safe="bottom" data-safe-pad="12"><span className="vp-face" data-glass aria-hidden="true" /><ViewPills /></div>
       <StainPill />
