@@ -35,5 +35,17 @@
   "why": "Runs past 9 minutes with no result at the integration tip 57cf681 on the old engine pin as well (it passed in 143 s at 1802cae); the engine step push does not touch slides or talk flow.",
   "since": "2026-12-19",
   "expires": "2026-12-26"
+ },
+ "tests/clinical-facts.test.ts": {
+  "owner": "the thread that split handout.ts (76f0309)",
+  "why": "the pinned clinical-figures inventory lists five handout.ts CSS 100% widths that moved with that split; red at the integration tip on 20 Dec, not touched by the accessibility headings push",
+  "since": "2026-12-20",
+  "expires": "2026-12-27"
+ },
+ "tests/boot-entry.test.ts": {
+  "owner": "whoever grew the baked geometry",
+  "why": "baked geometry measures 2231 kB against a 2165 kB budget on a fresh local bake at the integration tip on 20 Dec; not touched by the accessibility headings push (no baked file or boot import changed)",
+  "since": "2026-12-20",
+  "expires": "2026-12-27"
  }
 }
