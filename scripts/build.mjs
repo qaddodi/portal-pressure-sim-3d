@@ -5,6 +5,7 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkRoot } from './release-gate.mjs';
+import { bundleEnv } from './dist-addresses.mjs';
 import { bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
 import { bakesElsewhere, chartArgsFor, startsArgsFor } from './bake-budget.mjs';
 
@@ -72,7 +73,7 @@ if (onMain && checks) { console.error(`main does not ship with a failed check: $
 // The release gate (19 Dec): main ships only what went through the integration branch, whose every push passes the pre-push gate (scripts/release-gate.mjs).
 if (onMain) { const why = checkRoot(root); if (why) { console.error(`main does not ship: ${why}`); process.exit(1); } }
 
-const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_BUILT: built, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
+const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...bundleEnv(process.env), VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_BUILT: built, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
 if (r.status !== 0) process.exit(r.status ?? 1);
 // No email address may be in the shipped files (scripts/dist-addresses.mjs); it stops the build on a branch as well as on main, because a published address cannot be taken back.
 const da = spawnSync(process.execPath, [fileURLToPath(new URL('./dist-addresses.mjs', import.meta.url)), `${root}dist`], { cwd: root, stdio: 'inherit' });
