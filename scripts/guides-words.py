@@ -107,6 +107,14 @@ def main():
             c = page['/Contents'].get_object()
             if not hasattr(c, 'set_data'): sys.exit(f'{name} page {para["page"] + 1}: the page content is not one stream')
             c.set_data(rewrite(page.get_contents().get_data().decode('latin1'), para, f'{name} page {para["page"] + 1}').encode('latin1'))
+        for h in EDITS.get('headings', []):
+            if h['file'] != name: continue
+            page = writer.pages[h['page']]
+            c = page['/Contents'].get_object()
+            data = page.get_contents().get_data().decode('latin1')
+            old, new = f'({h["from"]}) Tj T* ET', f'({h["to"]}) Tj T* ET'
+            if data.count(old) + data.count(new) != 1: sys.exit(f'{name} page {h["page"] + 1}: the heading "{h["from"]}" is not in one block')
+            c.set_data(data.replace(old, new).encode('latin1'))
         with open(path, 'wb') as f: writer.write(f)
         print(f'wrote {path.relative_to(ROOT)} ({path.stat().st_size // 1024} KB)')
 

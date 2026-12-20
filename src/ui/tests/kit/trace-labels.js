@@ -6,8 +6,6 @@ const CW = 9.2;                  // average width of a label's characters at its
 const SLANT = Math.SQRT1_2;      // sin and cos of 45°
 export const LABEL_MAX = 24;     // longer ticks are cut with an ellipsis
 
-/** A tick as the chart shows it. */
-export const traceLabel = (t) => { const s = (t || '').trim(); return s.length > LABEL_MAX ? s.slice(0, LABEL_MAX - 1).trimEnd() + '…' : s; };
 
 /** The time point under a state: its days so far, unless the state sits on the same day as the one before (a slide that changes
  *  the patient at the same visit, as a drug does): that one is `same`, or the slide's own words. */

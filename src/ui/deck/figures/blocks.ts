@@ -6,14 +6,15 @@
 // The moment is the slide as the room last sees it: the last card of a cut slide at its last beat (the walk in the frame steps to the slide's end, capture-jump.ts stepToEnd).
 import type { Deck, Slide, SlideScene } from '../../../decks/schema.ts';
 import { blocksOf } from '../notes-model.ts';
-import { FIG_MAX, figKey } from './group.ts';
-import { showsFigure, type FigureAsk, type Moment } from './ask.ts';
+import { FIG_MAX, figKey, type OtherCase } from './group.ts';
 import { copiedOf } from '../../../decks/hp/copied-of.ts';
 import { procPlanOf } from '../procs-plan.ts';
 import { withStates } from './states.ts';
 import { figureStops, sliderOf } from './slider-stops.ts';
-import { withDays } from './timeline.ts';
+import { withDays, type Rest } from './timeline.ts';
 import { withSteps } from './proc-steps.ts';
+import { NO_PATIENT_TOOLS, showsFigure } from './shows-figure.ts';
+export { NO_PATIENT_TOOLS, showsFigure };
 import { stationWidenFor } from '../camera-ask.ts';
 
 /** The paper box a figure is drawn in, CSS px (recs.md section 4, choice 4): neither a phone's nor a Mac's framing but the same for every reader. Both short sides are under 390 px, so the
@@ -28,11 +29,36 @@ export const isMicroscope = (s: Slide): boolean => s.scene?.view === 'lobule' ||
 /** The least pixel ratio a microscope figure is drawn at (about 300 dpi at 110 mm on paper), and the JPEG quality it is kept at (the thin coloured lines of the tissue keep their edges). */
 export const MICRO_RATIO = 2, MICRO_QUALITY = 0.92;
 
+/** The moment of a slide a figure is drawn at: the slide's end (its last beat, its procedure done, as the room last sees it),
+ *  or one of its camera views (`n` 0 is the slide's own, 1 on are its beats).
+ *  or, on a slide whose slider moves the model, the slider put at `x` (the figure `n` of `of` along it: slider-stops.ts, slider-step.ts).
+ *  A timeline's figure is at one of the two rests of its days (`rest`: day 0, or the days done; timeline.ts).
+ *  A procedure's figure is at the end of one of its steps (`step`: the `n`th of `of`, 0 the first; proc-steps.ts), the readings settled. */
+export type Moment = { k: 'end' } | { k: 'view'; n: number } | { k: 'slider'; x: number; n: number; of: number } | { k: 'rest'; rest: Rest } | { k: 'step'; n: number; of: number };
+
 // (the figures of a block are kept under figKey(of, k), at most FIG_MAX: figures/group.ts, the one contract of every figure thread)
 export { FIG_MAX, figKey };
-// (what a figure is asked for lives in ask.ts, which states, timeline and proc-steps read without reading this file; they are the same names here)
-export { NO_PATIENT_TOOLS, showsFigure } from './ask.ts';
-export type { FigureAsk, Moment } from './ask.ts';
+
+export interface FigureAsk {
+  /** the key the figure is kept under (figKey): the block's first slide id for its first figure, `<id>#2`, `<id>#3`... for the others */
+  block: string;
+  /** the block it prints in: its first slide's id (the notes place the figure under that block's title) */
+  of: string;
+  /** the slide whose state is drawn: the block's last card for the end, the slide's own for a view of it or its start */
+  slide: string;
+  /** the lens the figure is coloured by (its key prints under the figure), or null */
+  lens: string | null;
+  /** where in the slide it is drawn */
+  at: Moment;
+  /** a few plain words for a panel of a group (the view's name: "Portal tract"), or null where the view has none of its own */
+  label: string | null;
+  /** the figure is one of a slide's compare buttons' (states.ts): the button's place in the slide's row, its words, and whether it is the slide's own state (drawn as the slide ends; any
+   *  other is pressed first) */
+  button?: { k: number; of: number; label: string; own: boolean; other?: OtherCase };
+  /** drawn in the wide frame (WIDE_FRAME): the view stretches across the page (WIDE_VIEWS), so the app frames it in a room as wide as it is,
+   *  and it prints across the sheet (notes-wrap.ts WIDE_MARK) */
+  wide?: true;
+}
 
 /** The views whose subject lies across the stage (plan.ts figureAspect: the sinusoid, 3.4 along by 1.9 across). The app frames one in the free room it is given, so a square room
  *  (the Mac's frame, a card at its side) shows it as a band across a square tile, small once printed. Drawn in a frame as wide as the subject, the app itself lays the view across
@@ -62,6 +88,7 @@ const CAM_WORDS: Readonly<Record<string, string>> = {
   'lobule:central': 'Central vein', 'lobule:central-close': 'Central vein', 'sinusoid': 'Sinusoid',
 };
 const wordsOf = (sc: SlideScene | undefined | null): string | null => (sc?.lobuleCam ? CAM_WORDS[sc.lobuleCam] ?? null : null);
+
 
 /** One picture as the notes judge it: `base` is what the picture is of (the camera and lens, the patient it stands on, the catheter, the time-lapse, the procedure's state, a split orbit), and
  *  `names` the names it carries. Two pictures with the same base show the same thing; the one with more names says more (a subset's names are all on the other). */

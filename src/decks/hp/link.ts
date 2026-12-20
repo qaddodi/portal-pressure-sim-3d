@@ -30,7 +30,7 @@ import { buttonStartsOf, holdOf, patientStart, prefetchStart, startNeeded } from
 import { loadStarts } from '../../ui/charts/baked/starts.ts';
 import { nextLobuleHint } from './next-lobule.ts';
 import { setNextPlate } from '../../scene/lobule/next-plate.ts';
-import { setShownFp } from '../../scene/labels/settled.ts';
+import { setShownFp, setMorphToShown } from '../../scene/labels/settled.ts';
 import { HV_VALID_KEY, EUS_VALID_KEY, HV_READINGS, hvpgNotMeasurable, eusNotMeasurable, hvpgBesideStent } from '../../engine/hv-flag.ts';
 
 import { clock } from '../../clock/frame.ts';
@@ -164,6 +164,8 @@ export function linkStates(deck: Deck): () => void {
         // A new patient blends in: the engine eases every colour and value from the old patient's to the new one's over the slide's own time (morphMsFor), nothing darkens
         // and nothing cuts (owner, 24 Nov 2026: no dim on a slide change, case card or not; the dip under a wash is gone).
         sendEngine({ type: 'morph', snap, ms: morphMsFor(cs) });   // (held until the engine is up when the talk opened first: engine/boot.ts)
+        // (the figure is going to the slide's own state: its labels print that state's numbers all through the morph, scene/labels/settled.ts)
+        setMorphToShown(snap === own && morphMsFor(cs) > 0);
       }
     }
   };

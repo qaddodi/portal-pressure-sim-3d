@@ -28,6 +28,7 @@ import { LiverWeep } from './weep.ts';
 import { liverOverflow, weepAmount } from './dew.ts';
 import { type BodyTargets, type DiseaseFrame, type DiseaseParams, bodyTargets } from './targets.ts';
 import { clock, MOTION_HITCH_MS } from '../../clock/frame.ts';
+import { figureMetricsOf } from '../../engine/figure-frame.ts';
 import { lapTimer } from '../any-moving.ts';
 
 export type { BodyTargets, DiseaseFrame, DiseaseParams };
@@ -165,7 +166,7 @@ export class DiseaseLayer {
     lap('disease: clots');
     moving = this.clamps.set(this.stenosis, ctx.presence, dt, inst) || moving;
     moving = this.bandsShown.to(t.bands, dt, inst) || moving;
-    const m = f.metrics ?? {};
+    const m = figureMetricsOf(f) ?? {};
     lap('disease: clamps');
     const weeping = this.stepWeep(now, dt, inst, m, flowRate);
     lap('disease: weep');

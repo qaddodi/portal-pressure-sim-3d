@@ -106,3 +106,9 @@ test('the tutorial draws the bars from the app\'s bar table, and draw.py types n
   assert.match(chrome, /BAR_TOP/); assert.match(chrome, /BAR_THUMB/);
   assert.doesNotMatch(draw, /\bCards\b|kind == 'cards'|panel_gallery|'Pin'/, 'draw.py still holds the deleted Cards gallery drawing');
 });
+
+test('the Settings table says Copy feedback report, which copies and sends nothing (owner, 20 Dec: no address ships)', () => {
+  const c = readFileSync(new URL('../tutorial/content.json', import.meta.url), 'utf8');
+  assert.match(c, /"Copy feedback report"/);
+  assert.doesNotMatch(c, /Send feedback|An email to the author/);
+});

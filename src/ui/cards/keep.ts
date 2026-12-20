@@ -3,7 +3,7 @@
 // slide before it when that card is kept, else a key of its own. The chain is worked out from the start of the deck, so a Back lands on the same keys a Next left.
 import type { Deck, Slide } from '../../decks/schema.ts';
 import type { Stop } from '../deck/presenter-machine.ts';
-import { copiedSlideOf } from '../../decks/hp/copied-slide.ts';
+import { copiedSlideOf } from '../../decks/hp/copied-of.ts';
 import { hasToolChart, hasVisualChart } from '../../decks/charts.ts';
 import { splitPages, FIRST } from '../../decks/overlay.ts';
 

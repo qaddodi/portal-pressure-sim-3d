@@ -13,8 +13,6 @@ import { flattenPath } from './flatten.js';
 /** The organ outline each caption belongs to (anatomy.js ORGANS ids; a band shape such as the colon takes its ring). */
 export const NAME_ORGAN = { Liver: 'liver', Stomach: 'stomach', Spleen: 'spleen', Colon: 'colon', Kidney: 'kidney-l', 'Small bowel': 'bowel', Esophagus: 'esophagus', 'Right atrium': 'heart' };
 
-/** The captions that stand on two lines, one word each (stage.js): wider than the room their organ leaves between the vessels at its sides on one. */
-export const NAME_BREAK = new Set(['Right atrium']);
 
 /** How far past its organ's outline a name that stands beside it may step, in world units. */
 export const NEAR = 28;

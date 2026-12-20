@@ -110,7 +110,7 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
   }, [deck, slide.id, fp, liveStates]);
   // (a title's short last word is glued to the one before it only where the card's line is long enough for that to cost little: title-breaks.ts GLUE_MIN_EMS)
   const ems = useUi((s) => titleEms(s.vp));
-  const titles = (Tag: 'h1' | 'h2', style?: CSSProperties) => many
+  const titles = (Tag: 'h2', style?: CSSProperties) => many
     ? <div className="pz-vars">{list.map((w) => { const on = idOf(w) === here; return <Tag key={idOf(w)} className="pz-h" style={style} data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}>{titleText(w.title, ems)}</Tag>; })}</div>
     : <Tag className="pz-h" style={style}>{titleText(shown.title, ems)}</Tag>;
   const lines = () => many
@@ -125,7 +125,7 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
       <>
         {deck && <NameTab deck={deck} air={false} />}
         <div className="pz-ph">
-          {titles('h1')}
+          {titles('h2')}
           {eq && slide.eq && (
             <div className="pz-eq" role="math" aria-label={slide.eq.map((p) => (p.sub ? `${p.text} ${p.sub}` : p.text)).join(' ')}>
               <math><mrow><EqParts parts={slide.eq} /></mrow></math>

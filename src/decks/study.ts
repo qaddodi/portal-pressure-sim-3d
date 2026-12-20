@@ -129,8 +129,6 @@ export function studyOf(tool: unknown): Study | null {
 export const studyTitle = (s: Pick<Study, 'authors' | 'year'>): string => `${s.authors} ${s.year}`;
 /** The question card's source line: who, as the paper is cited ("Garcia-Tsao et al."), and where and when. */
 export const studySource = (s: Pick<Study, 'authors' | 'year' | 'journal'>): { who: string; where: string } => ({ who: `${s.authors} et al.`, where: `${s.journal} · ${s.year}` });
-/** The question card's kicker, where a case card says "Case": the year and the journal. */
-export const studyKicker = (s: Pick<Study, 'year' | 'journal'>): string => `${s.year} · ${s.journal}`;
 
 /** The card in a sentence for a screen reader and the printed notes. */
 export function studyWords(s: Study): string {

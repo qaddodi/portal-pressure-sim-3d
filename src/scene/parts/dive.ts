@@ -13,6 +13,7 @@ import { diveShare, isPortrait, restScale } from '../sinusoid/index.ts';
 import { framePoint, measureScreen } from '../sinusoid/portrait.ts';
 import { U as SIN_UNIT } from '../sinusoid/view.ts';
 import { clock } from '../../clock/frame.ts';
+import { figureMetricsOf } from '../../engine/figure-frame.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
 import { SIN_SHOW_FROM, DIVE_IN, DIVE_OUT, FIGURE_FRONT_Z, FRONT_MARGIN, _bA, _bB, _bE0, _bE1, _bEnds } from './shared.ts';
@@ -123,7 +124,7 @@ export const divePart = scenePart<CelScene>()({
     const f = this.src.frame();
     if (!f) return;
     const shown = this.src.shown();   // (the shown pressures and flows, as every reading is: not the instant's beat)
-    const m = lobuleModel({ P: f.Pf ?? f.P, Q: f.Qf ?? f.Q, params: shown ?? undefined, metrics: f.metrics }, this.src.reference(), shown);
+    const m = lobuleModel({ P: f.Pf ?? f.P, Q: f.Qf ?? f.Q, params: shown ?? undefined, metrics: figureMetricsOf(f) }, this.src.reference(), shown);
     const beat = this.liveBeat(f);
     this.lobule.snapModel(m, beat ?? undefined); this.sinus.snapTargets(sinusoidTargets(m), beat ? bloodSpeed(beat.flow, beat.rev, m.zone.sin) : undefined); this.feedSinusInk();
   },
@@ -138,7 +139,7 @@ export const divePart = scenePart<CelScene>()({
   feedViews(snap: boolean): void {
     const f = this.src.frame();
     if (!f) return;
-    const m = lobuleModel({ P: f.Pf ?? f.P, Q: f.Qf ?? f.Q, params: this.src.shown() ?? undefined, metrics: f.metrics }, this.src.reference(), this.src.shown());
+    const m = lobuleModel({ P: f.Pf ?? f.P, Q: f.Qf ?? f.Q, params: this.src.shown() ?? undefined, metrics: figureMetricsOf(f) }, this.src.reference(), this.src.shown());
     const beat = this.liveBeat(f), live = beat ? bloodSpeed(beat.flow, beat.rev, m.zone.sin) : undefined;
     if (this.figureView === 'lobule') snap ? this.lobule.snapModel(m, beat ?? undefined) : this.lobule.setModel(m, beat ?? undefined);
     else if (this.figureView === 'sinusoid') {

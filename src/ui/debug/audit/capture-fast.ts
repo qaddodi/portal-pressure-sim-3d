@@ -12,7 +12,7 @@ import { raiseCurtain } from './curtain.ts';
 import { deckOrder, loadBuiltin } from '../../../decks/registry.ts';
 import { requestedTalks } from './capture-scope.ts';
 import { stopsOf } from '../../deck/presenter-machine.ts';
-import { procOfStop } from './capture-proc.ts';
+import { procOfStop } from '../../deck/proc-of-stop.ts';
 import { pictureKey } from '../../../debug/snapshot/static/pictures.ts';
 import { useUi } from '../../ui-store.ts';
 import { useSettings } from '../../../state/settings.ts';

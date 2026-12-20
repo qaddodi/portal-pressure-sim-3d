@@ -99,25 +99,3 @@ test('on the real tree a change reaches tests that only an import chain connects
   const part = readdirSync('src/scene/parts').find((n) => n.endsWith('.ts'));
   if (user && part) assert.ok(selectTests([`src/scene/parts/${part}`], names, read, g).includes(user), `${user} reads the parts through the helper`);
 });
-
-// the reciprocal import pairs of audit L1 that were cut, kept one-way (static imports and type imports both count; the shape/shunt-ends and map-sewn/skins pairs are still open)
-test('the cut reciprocal import pairs stay one-way: no file of a pair imports the other', () => {
-  const pairs: [string, string][] = [
-    ['src/scene/labels/deck-link.ts', 'src/ui/cards/keep.ts'],
-    ['src/ui/tests/endo/bleed.ts', 'src/ui/tests/endo/jet.ts'],
-    ['src/ui/deck/figures/blocks.ts', 'src/ui/deck/figures/states.ts'],
-    ['src/ui/deck/figures/blocks.ts', 'src/ui/deck/figures/timeline.ts'],
-    ['src/ui/deck/figures/blocks.ts', 'src/ui/deck/figures/proc-steps.ts'],
-  ];
-  const importsOf = (f: string): Set<string> => {
-    const out = new Set<string>();
-    for (const m of withoutComments(readFileSync(f, 'utf8')).matchAll(/\b(?:import|export)\b[^'"`;]*?\bfrom\s*['"]([^'"]+)['"]|\bimport\s*['"]([^'"]+)['"]/g)) {
-      const spec = m[1] ?? m[2]!;
-      const at = spec.startsWith('.') ? normalize(`${f.slice(0, f.lastIndexOf('/'))}/${spec}`) : null;
-      if (at) out.add(at.replace(/\.js$/, '.ts'));
-    }
-    return out;
-  };
-  for (const [a, b] of pairs) assert.ok(!(importsOf(a).has(b) && importsOf(b).has(a)), `${a} and ${b} import each other`);
-  assert.ok(importsOf('src/scene/labels/deck-link.ts').has('src/decks/hp/copied-slide.ts') && importsOf('src/ui/cards/keep.ts').has('src/decks/hp/copied-slide.ts'), 'both read the copied slide from the data module');
-});

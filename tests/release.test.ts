@@ -6,8 +6,9 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { commitOf, releaseLine, feedbackBuild, builtOnWords, aboutLine } from '../src/boot/release.ts';
 import { ABOUT } from '../src/ui/shell/about.ts';
-import { feedbackBase, feedbackHref } from '../src/ui/shell/feedback.ts';
-import { feedbackAddressProblem, scanDist, strayAddresses } from '../scripts/dist-addresses.mjs';
+import * as words from '../src/ui/shell/words.ts';
+import { feedbackBase } from '../src/ui/shell/feedback.ts';
+import { APP_VARS, bundleEnv, scanDist, strayAddresses } from '../scripts/dist-addresses.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
@@ -29,21 +30,20 @@ test('About\'s "Updated" date is the build\'s own commit date, never typed (audi
   assert.equal(ABOUT.sub, null, 'the page holds no hand-written date; Pages.tsx draws the line from the stamps');
 });
 
-test('the feedback draft carries the version, PREVIEW only on the preview copy', () => {
+test('the feedback report carries the version, PREVIEW only on the preview copy', () => {
   assert.equal(feedbackBuild('1.0.0-beta.1', 'b@7e5d6f99', 'preview'), 'v1.0.0-beta.1 · PREVIEW · 7e5d6f99');
   assert.equal(feedbackBuild('1.0.0-beta.1', 'main@7e5d6f99', 'live'), 'v1.0.0-beta.1 · 7e5d6f99');
   const body = feedbackBase({ build: feedbackBuild('1.0.0-beta.1', 'main@7e5d6f99', 'live'), device: 'd', screen: 's', view: 'v' });
   assert.match(body, /Build: v1\.0\.0-beta\.1 · 7e5d6f99/);
-  assert.match(decodeURIComponent(feedbackHref('a@b.test', { build: 'v1', device: 'd', screen: 's', view: 'v' })), /^mailto:a@b\.test\?/);
 });
 
-test('the build stamps package.json\'s version, and the workflow passes the public repository variable as the feedback address', () => {
+test('the build stamps package.json\'s version, and the workflow passes the repository secret as the feedback address', () => {
   const b = readFileSync('scripts/build.mjs', 'utf8');
   assert.match(b, /VITE_RELEASE: release/);
   assert.match(b, /readFileSync\(`\$\{root\}package\.json`/);
   assert.match(JSON.parse(readFileSync('package.json', 'utf8')).version, /^\d+\.\d+\.\d+/);
   const wf = readFileSync('.github/workflows/pages.yml', 'utf8');
-  assert.equal((wf.match(/VITE_FEEDBACK_EMAIL: \$\{\{ vars\.PUBLIC_FEEDBACK_EMAIL \}\}/g) ?? []).length, 2, 'both builds (preview and live) get the address');
+  assert.equal((wf.match(/VITE_FEEDBACK_EMAIL: \$\{\{ secrets\.FEEDBACK_EMAIL \}\}/g) ?? []).length, 2, 'both builds (preview and live) get the address');
 });
 
 /** No email address in the shipped sources: the feedback address is only ever the build's secret. (@example and @b.test style placeholders in tests are fine: tests/ is not scanned.) */
@@ -64,18 +64,25 @@ test('no email address is committed under src, scripts, public or index.html', (
   assert.deepEqual(hits, []);
 });
 
-test('no personal mailbox ships: the feedback address is a role alias and the built files hold no other address (audit C1, 20 Dec)', () => {
-  assert.equal(feedbackAddressProblem(''), '');
-  assert.equal(feedbackAddressProblem('feedback@example.invalid'), '');
-  for (const a of ['someone@gmail.com', 'someone+tag@googlemail.com', 'x@outlook.com', 'x@icloud.com', 'x@yahoo.co.uk']) assert.equal(feedbackAddressProblem(a).startsWith('it is on a personal mailbox provider'), true, a);
-  assert.equal(feedbackAddressProblem('not an address'), 'it is not an email address');
-  assert.deepEqual(strayAddresses('a@b.test c@example.com role@school.edu', 'role@school.edu'), []);
-  assert.deepEqual(strayAddresses('someone@gmail.com', 'someone@gmail.com'), ['someone@gmail.com'], 'a personal mailbox is never allowed, even when configured');
+test('no email address ships: the app reads no feedback address, and a built file holding one stops the build (audit C1, 20 Dec)', () => {
+  assert.equal(typeof (words as Record<string, unknown>).feedbackEmail, 'undefined', 'the page has no address to read');
+  assert.deepEqual(strayAddresses('a@b.test c@example.com d@x.invalid'), [], 'reserved test names are placeholders');
+  assert.deepEqual(strayAddresses('someone@gmail.com'), ['someone@gmail.com']);
   const dir = mkdtempSync(join(tmpdir(), 'dist-')); mkdirSync(join(dir, 'assets'));
   try {
-    writeFileSync(join(dir, 'assets', 'a.js'), 'const a="role@school.edu",b="x@example.invalid";');
-    assert.deepEqual(scanDist(dir, 'role@school.edu'), []);
+    writeFileSync(join(dir, 'assets', 'a.js'), 'const b="x@example.invalid";');
+    assert.deepEqual(scanDist(dir), []);
     writeFileSync(join(dir, 'assets', 'b.js'), 'const a="someone@gmail.com";');
-    assert.deepEqual(scanDist(dir, 'role@school.edu'), [{ file: 'assets/b.js', address: '***@gmail.com' }], 'found, and masked so the log never holds the person');
+    assert.deepEqual(scanDist(dir), [{ file: 'assets/b.js', address: '***@gmail.com' }], 'found, and masked so the log never holds the person');
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the bundler gets only the VITE_ variables the page reads: a feedback secret in the build environment never ships (20 Dec, preview builds failed from 5:23 AM)', () => {
+  const env = bundleEnv({ PATH: '/bin', VITE_FEEDBACK_EMAIL: 'someone@gmail.com', VITE_CHANNEL: 'preview', VITE_SOMETHING_NEW: 'x' });
+  assert.deepEqual(env, { PATH: '/bin', VITE_CHANNEL: 'preview' });
+  const read = new Set<string>();
+  const walk = (p: string) => { const st = statSync(p); if (st.isDirectory()) { for (const n of readdirSync(p)) walk(join(p, n)); return; } if (/\.(ts|tsx|js|mjs)$/.test(p)) for (const m of readFileSync(p, 'utf8').matchAll(/import\.meta[^;\n]*?\.?(VITE_[A-Z_]+)|\benv\??\.(VITE_[A-Z_]+)/g)) read.add(m[1] ?? m[2]); };
+  walk('src');
+  assert.deepEqual([...read].filter((v) => !APP_VARS.includes(v)), [], 'a variable the page reads is in APP_VARS, or the build would drop it');
+  assert.match(readFileSync('scripts/build.mjs', 'utf8'), /env: \{ \.\.\.bundleEnv\(process\.env\)/, 'build.mjs hands the bundler bundleEnv, never process.env whole');
 });

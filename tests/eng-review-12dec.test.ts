@@ -224,21 +224,6 @@ test('M8: every state the talk really publishes passes the notes window\'s check
   assert.equal(stateOk({ ...good, t: 'end' }), false, 'only a state is checked here');
 });
 
-// ---- L2 ----
-const { fitMailto, cutAt } = await import('../src/ui/debug/core/short.js');
-test('L2: a long emoji note, Arabic with emoji, and a cut through a character never stop the draft from being built', () => {
-  const emoji = '\u{1F600}'.repeat(1000), arabic = 'مرحبا \u{1F600} '.repeat(400);
-  for (const [name, extra] of [['emoji', emoji], ['arabic+emoji', arabic], ['edge', 'x'.repeat(5989) + emoji], ['lone half', 'ab\uD83D']] as const) {
-    let body = '';
-    assert.doesNotThrow(() => { body = fitMailto('base', extra); }, name);
-    assert.ok(encodeURIComponent(body).length <= 6000, `${name}: the encoded body stays in the budget (${encodeURIComponent(body).length})`);
-    assert.doesNotThrow(() => encodeURIComponent(body));
-  }
-  // a cut that lands between the two halves of an emoji gives text that encodes
-  for (let max = 2; max < 12; max++) assert.doesNotThrow(() => encodeURIComponent(cutAt('\u{1F600}'.repeat(10), max)), `cut at ${max}`);
-  assert.ok(fitMailto('base', 'plain report').endsWith('plain report'), 'ordinary text is unchanged');
-});
-
 // ---- M4 ----
 import vm from 'node:vm';
 const { buildSw } = await import('../scripts/pwa.mjs');

@@ -10,7 +10,6 @@
 export const LOOK_SITE = { C1a: 'VAR', C1b: 'VAR', C2: 'GV', C5: 'GV' };
 export const VARIX_REST_MM = 2;                // a resting vein: the model's floor (radius 1 mm)
 export const VARIX_FULL_MM = { VAR: 7, GV: 8 };   // drawn as the channels are sized, from here up
-export const VARIX_HOLD_MM = 0.5;              // the held step (as stage.js holds the overlays' varix size): a pulse across a rounding boundary moves nothing
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 

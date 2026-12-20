@@ -23,6 +23,7 @@ export function healthyFrame(h: HealthyProfile): EngineFrame {
   return {
     type: 'frame', changed: true, gen: 0, jump: false, t: 0, day: 0, clockS: 0, running: true, speed: 1, clock: 'hemo',
     pulsing: false, morphing: false, settling: false, phase: 0, P, Pf: P, Q, Qf: Q, ext: new Float32Array(0), D,
+    // lint-ok scene-reads-held-metrics: the healthy profile's own metrics (a reply, not a frame) go into the forged frame
     metrics: (h.metrics ?? { hvpg: 0, whvp: 0, fhvp: 0 }) as EngineFrame['metrics'], events: [], paramsRev: 0,
   };
 }

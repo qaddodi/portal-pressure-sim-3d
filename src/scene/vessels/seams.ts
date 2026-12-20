@@ -8,10 +8,10 @@
 import { EDGE_PATH_PLANE } from '../anatomy/source.ts';
 import { NETWORK, NETWORK_BY_ID } from './network.ts';
 import { UNITS_PER_SCENE } from '../figure-frame.ts';
-import { shuntEnds, sewnHostIds } from './shunt-ends.ts';
+import { sewnHostIds } from './shunt-ends.ts';
 import { flareScale, sideEndScale } from './fork-joins.js';
 import { smoothJoinsOn } from './join-mode.ts';
-import { coursesOf, REST } from './shape.ts';
+import { coursesOf, REST, shuntEnds } from './shape.ts';
 
 /** The surgical shunts that are sewn (the Warren, the portocaval, the mesocaval and the Meso-Rex). */
 export const SEWN_IDS: readonly string[] = ['S_DSR', 'S_PC', 'S_MC', 'REX'];

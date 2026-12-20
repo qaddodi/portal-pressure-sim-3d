@@ -15,7 +15,7 @@ import { checkDup } from './dup-blocks.mjs';
 import { reachability, judge as judgeReach, readAllowed } from './reachability.mjs';
 import { countGreps, judgeGreps, grepExempt } from './source-grep-ratchet.mjs';
 import { ratchetCounts, judgeRatchet, RATCHET_KEYS, RATCHET_RULE, RATCHET_HINT } from './css-ratchets.mjs';
-import { held, saysWhy, legacyFile, legacyCounts, judgeLegacy, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, judgeCssShape, wideHasHits, reducedMotionCounts, judgeReducedMotion, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, naSpellingHits, storesMade, storeTableProblems } from './lint-rules.mjs';
+import { held, saysWhy, legacyFile, legacyCounts, judgeLegacy, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, judgeCssShape, wideHasHits, reducedMotionCounts, judgeReducedMotion, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, naSpellingHits, storesMade, storeTableProblems, importCycles } from './lint-rules.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const problems = [];
@@ -98,6 +98,7 @@ const files = walk('src').map((path) => ({ path, text: readFileSync(join(root, p
 // One owner per fact (docs/store-owners.md): every store the source makes has a row, and every row has its store.
 if (existsSync(join(root, 'docs/store-owners.md'))) problems.push(...storeTableProblems(files.flatMap((f) => storesMade(f.path, f.text)), readFileSync(join(root, 'docs/store-owners.md'), 'utf8')));
 else problems.push('docs/store-owners.md is missing: it says which module owns each store');
+for (const c of importCycles(files)) problems.push(`import cycle: ${c.join(' <-> ')} import one another; move what both need into a leaf module (docs/layers.md)`);
 const allHits = lintFiles(files);
 // (the once-skipped files are judged per file against their frozen baseline; the rest against the per-rule allowances, as before)
 const hits = allHits.filter((h) => !legacyFile(h.path) || h.rule === 'parse-error');

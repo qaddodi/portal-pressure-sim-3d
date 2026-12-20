@@ -75,8 +75,17 @@ registerReader({
 // ── accessibility ──
 registerReader({
   id: 'a11y', owner: 'src/ui/a11y/describe.ts', order: 85,
-  read: ({ dom }: Ctx) => ({ lang: dom.a11y.lang, live: dom.a11y.live, figureName: dom.a11y.figureName, figureDescription: dom.a11y.figureDescription, reduced: dom.a11y.reduced, controls: dom.a11y.focusable, unnamed: dom.a11y.unnamed.slice(0, 12), cues: { n: dom.cues.length, bare: dom.cues.filter((c) => !c.text && !c.named).slice(0, 12).map((c) => ({ el: c.el, tone: c.tone })) } }),
-  text: (a: any) => [`Accessibility: lang ${a.lang || 'missing'}, live region ${a.live ? 'present' : 'MISSING'}, figure ${a.figureName ? 'named' : 'UNNAMED'}${a.figureDescription ? ` and described ("${a.figureDescription}")` : ', not yet described'}; Reduce Motion ${a.reduced ? 'on' : 'off'}; ${a.controls} controls, ${a.unnamed.length} without a name; ${a.cues.n} colour cues, ${a.cues.bare.length} with no words behind them.`],
+  read: ({ dom }: Ctx) => ({
+    lang: dom.a11y.lang, live: dom.a11y.live, figureName: dom.a11y.figureName, figureDescription: dom.a11y.figureDescription, reduced: dom.a11y.reduced,
+    controls: dom.a11y.focusable, unnamed: dom.a11y.unnamed.slice(0, 12), headings: dom.a11y.headings?.slice(0, 80),
+    cues: { n: dom.cues.length, bare: dom.cues.filter((c) => !c.text && !c.named).slice(0, 12).map((c) => ({ el: c.el, tone: c.tone })) },
+  }),
+  text: (a: any) => [
+    `Accessibility: lang ${a.lang || 'missing'}, live region ${a.live ? 'present' : 'MISSING'}, figure ${a.figureName ? 'named' : 'UNNAMED'}`
+    + `${a.figureDescription ? ` and described ("${a.figureDescription}")` : ', not yet described'}; Reduce Motion ${a.reduced ? 'on' : 'off'}; `
+    + `${a.controls} controls, ${a.unnamed.length} without a name; ${a.headings ? `${a.headings.length} headings` : 'headings not read'}; `
+    + `${a.cues.n} colour cues, ${a.cues.bare.length} with no words behind them.`,
+  ],
 });
 
 // ── the play bar's readouts ──

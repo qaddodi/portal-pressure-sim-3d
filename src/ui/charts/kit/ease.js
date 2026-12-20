@@ -158,7 +158,7 @@ export const carried = (eased, raw, c) => (c > 0 ? Math.min(1, eased + Math.min(
  * start: 15 Nov 2026) and hit 1 early beyond it; this one stays monotone and under 1 up to CAM_CARRY_MAX. Wheels, hands, cards and the
  * lobule keep `carried`.
  */
-export const CAM_CARRY_MAX = 2.5;
+const CAM_CARRY_MAX = 2.5;
 
 /**
  * How fast a finger was moving down the screen when it lifted, in px per ms (negative: up): over the last 100 ms of its trail
