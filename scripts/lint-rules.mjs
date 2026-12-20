@@ -44,6 +44,12 @@ export const reachesScene = (text) => {
   return v;
 };
 
+/** Whether the line at `pos`, or the line above it, says `lint-ok <rule>` (for a strict rule: the rule itself looks, `lintOkAt` below serves the touched ones). */
+const lintOkIn = (text, pos, rule) => {
+  const a = text.lastIndexOf('\n', pos - 1), b = a < 0 ? -1 : text.lastIndexOf('\n', a - 1), e = text.indexOf('\n', pos);
+  return new RegExp(`lint-ok:?\\s+${rule}\\b`).test(text.slice(b + 1, e < 0 ? undefined : e));
+};
+
 /** an element's laid-out size or place (reading one forces a layout after a write) */
 const LAYOUT_PROP = /^(offset|client|scroll)(Width|Height|Left|Top)$/;
 
@@ -212,6 +218,22 @@ export const RULES = {
       if (f?.type !== 'MemberExpression' || f.computed || f.property?.name !== 'replace' || a0?.type !== 'Literal' || a0.value !== '-') return false;
       return callName(f.object) === 'toFixed';
     },
+  },
+  /** The scene draws from `figureMetricsOf(frame)` (engine/figure-frame.ts), never `frame.metrics`: a morph holds that at the last settled patient's so no number a person reads is a blend of two.
+   *  A read of a number a person reads says `lint-ok scene-reads-held-metrics: <why>`; the procedure kit and lobule/model.ts (its caller chooses) are not judged. */
+  'scene-reads-held-metrics': {
+    applies: (p) => under(p, 'src/scene') && !under(p, 'src/scene/procedures/kit') && p !== 'src/scene/lobule/model.ts',
+    visit: (n, text) => {
+      const isMetrics = (k) => k?.type === 'Identifier' && k.name === 'metrics';
+      const reads = (n.type === 'MemberExpression' && (n.computed ? n.property?.type === 'Literal' && n.property.value === 'metrics' : isMetrics(n.property)))
+        || (n.type === 'ObjectPattern' && n.properties.some((q) => q.type === 'Property' && !q.computed && isMetrics(q.key)));
+      return reads && !lintOkIn(text, n.start, 'scene-reads-held-metrics');
+    },
+  },
+  /** The other side: `figureMetrics` is the live blend for the figure, so a card, pane, chart or deck may never read it. */
+  'readable-reads-figure-metrics': {
+    applies: (p) => under(p, 'src/ui', 'src/decks'),
+    visit: (n) => n.type === 'Identifier' && (n.name === 'figureMetrics' || n.name === 'figureMetricsOf'),
   },
   /** One clock: requestAnimationFrame / cancelAnimationFrame only in src/clock/frame.ts (draw through clock.hold / clock.invalidate / Ease). */
   'raf-outside-clock': {

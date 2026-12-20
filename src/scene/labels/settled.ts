@@ -8,6 +8,7 @@
 // the live frame. A node pressure can never print a different digit from the slide's own number for the same station (tests/one-number.test.ts).
 
 import { NODES } from '../../engine/hales/portal/topology.js';
+import { onFrame } from '../../engine/store.ts';
 
 /** A node pressure (mmHg) the live model may stray from the settled one and still be at rest on it: the display mean's own dead band (ui/tests/slide/reads.ts: 0.15) with room. */
 export const REST_P = 0.3;
@@ -23,14 +24,17 @@ export const REST_P_ARTERY = 1.0;
 interface Arr { readonly length: number; readonly [i: number]: number }
 /** The slide's settled state as the label layer needs it: its fingerprint, whose `at` holds the node pressures and edge flows. */
 export type ShownFp = (Readonly<Record<string, unknown>> & { at?: { P?: Arr; Q?: Arr } }) | null | undefined;
-interface FrameLike { P: Arr; Pf?: Arr; Q: Arr; Qf?: Arr; metrics?: object }
+interface FrameLike { P: Arr; Pf?: Arr; Q: Arr; Qf?: Arr; metrics?: object; morphing?: boolean }
 
 let shown: ShownFp = null, held = false;
 /** The fingerprint of the slide on show (the pressed control's, while one is pressed), or null off a slide (decks/hp/link.ts).
  *  `hold`: a control of the slide is pressed (a what-if slider, a compare button), so the words print the pressed state's numbers and the labels must too, whether or not the live model has
  *  finished easing to it. A slider's change is eased in WITHOUT settling (controls-run.ts dragWhatIf): the live model is a tenth or more off the settled state for seconds, and the label
  *  then read the live digit: the card said RA 19.7, the figure's label 19.8 (Cardiac 6, the tricuspid regurgitation slider, 28 Nov). */
-export function setShownFp(fp: ShownFp, hold = false): void { shown = fp ?? null; held = !!fp && hold; }
+export function setShownFp(fp: ShownFp, hold = false): void {
+  shown = fp ?? null; held = !!fp && hold;
+  if (!fp) setMorphToShown(false);
+}
 export const shownFp = (): ShownFp => shown;
 
 /** Whether the model stands exactly on a saved state the snapshot host put back and paused (set by the host, src/debug/snapshot/host-pin.ts; null in the app).
@@ -56,21 +60,31 @@ export function atRest(f: FrameLike, fp: ShownFp): boolean {
   return true;
 }
 
+/** The figure is easing to the shown slide's own state (decks/hp/link.ts): a label prints that state's numbers all through the morph, as the slide's words do, never a blend of two patients.
+ *  Not a procedure's or a slider's morph (they go elsewhere): the flag ends with the morph it was raised for. */
+let toShown = false, sawMorph = false, offMorph: (() => void) | null = null;
+export function setMorphToShown(on: boolean): void {
+  toShown = on; sawMorph = false;
+  offMorph?.(); offMorph = null;
+  if (on) offMorph = onFrame((f) => { if (f.morphing) sawMorph = true; else if (sawMorph) setMorphToShown(false); });
+}
+
 let kept: { f: FrameLike; fp: ShownFp; view: FrameLike; held: boolean } | null = null;
 /** The frame a label reads: the live one, or, while it is at rest on the slide's own state, that state's numbers (the same object back for the same frame and state: a label layer asks often). */
 export function settledFrame<F extends FrameLike>(f: F | null | undefined, fp: ShownFp = shown): F | null {
   if (!f) return null;
   if (!fp?.at?.P) return f;
-  const pinned = !!pinnedProbe?.();
-  if (kept && kept.f === f && kept.fp === fp && kept.held === (held || pinned)) return kept.view as F;
+  const pinned = !!pinnedProbe?.(), stands = held || pinned || (toShown && !!f.morphing);
+  if (kept && kept.f === f && kept.fp === fp && kept.held === stands) return kept.view as F;
   let view: FrameLike = f;
-  if (held || pinned || atRest(f, fp)) {
+  if (stands || atRest(f, fp)) {
+    // lint-ok scene-reads-held-metrics: the label prints these numbers, so they are the settled ones
     const m: Record<string, unknown> = { ...(f.metrics as Record<string, unknown> | undefined) };
     for (const k of KEYS) if (typeof fp[k] === 'number' && Number.isFinite(fp[k])) m[k] = fp[k];
     // (the right atrium's bar reading, `vitals.ra`, is the number the station prints before `ra`)
     if (typeof fp.ra === 'number' && m.vitals && typeof m.vitals === 'object') m.vitals = { ...(m.vitals as object), ra: fp.ra };
     view = { ...f, P: fp.at.P, Pf: fp.at.P, Q: fp.at.Q ?? f.Q, Qf: fp.at.Q ?? f.Qf, metrics: m };
   }
-  kept = { f, fp, view, held: held || pinned };
+  kept = { f, fp, view, held: stands };
   return view as F;
 }

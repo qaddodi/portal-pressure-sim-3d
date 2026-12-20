@@ -45,3 +45,66 @@ test('the old way: the same change with the engine not flagged as easing takes t
   const r = run(4, 9, 2000, false);
   assert.ok(r.settle > 2, `unflagged: ${r.settle.toFixed(1)} s`);
 });
+
+// The page never reads a number off a blend of two patients: the host's morph never re-solves the network (healthy to cirr-decomp: the ascites rate read -792 mL/day between 0 and +142).
+type Read = { hvpg: number; whvp: number; fhvp: number; pv: number; ivc: number; portalIn: number; vitals?: { co: number }; varix?: { d: number }; ascites?: { ratePerDay: number } };
+const READ: Record<string, (m: Read) => number> = {
+  hvpg: (m) => m.hvpg, whvp: (m) => m.whvp, fhvp: (m) => m.fhvp, pv: (m) => m.pv, ivc: (m) => m.ivc, portalIn: (m) => m.portalIn,
+  co: (m) => m.vitals?.co ?? NaN, varixD: (m) => m.varix?.d ?? NaN, ascitesPerDay: (m) => m.ascites?.ratePerDay ?? NaN,
+};
+test('a real morph, healthy to cirr-decomp: every readable metric stays within the two patients; the figure\'s own metrics are the live blend', async () => {
+  const { createCore } = await import('../src/engine/hales/host/worker-core.js');
+  const { adoptFrame, latest, useEngine } = await import('../src/engine/store.ts');
+  const { figureMetricsOf } = await import('../src/engine/figure-frame.ts');
+  type Msg = { type: string; snap?: unknown; reqId?: number; metrics?: Record<string, unknown>; morphing?: boolean };
+  const out: Msg[] = [];
+  // (a posted frame is copied on its way to the page: the host reuses one metrics record in place, so each is cloned as it is posted)
+  const core = createCore((m: Msg) => { out.push(m.type === 'frame' ? structuredClone(m) : m); });
+  await core.handle({ type: 'init' });
+  await core.handle({ type: 'run', running: false });
+  const snapOf = async (id: string, reqId: number) => { await core.handle({ type: 'preset', id, reqId }); await core.handle({ type: 'snapshot', reqId: reqId + 100 }); return out.filter((m) => m.type === 'snapshot').pop()!.snap; };
+  const A = await snapOf('healthy', 1), B = await snapOf('cirr-decomp', 2);
+  await core.handle({ type: 'restore', snap: A });
+  const from = out.length;
+  await core.handle({ type: 'morph', snap: B, ms: 700 });
+  await new Promise((ok) => setTimeout(ok, 1300));   // lint-ok raw-time: the host's own timers run in real time
+  core.dispose();
+  const frames = out.slice(from).filter((m) => m.type === 'frame');
+  const morph = frames.filter((f) => f.morphing), calm = frames.filter((f) => !f.morphing);
+  assert.ok(morph.length >= 10 && calm.length >= 1, `${morph.length} morph frames, ${calm.length} settled ones`);
+  // (the restore's own frame, the first of the morph, is the jump: the patient the morph starts from)
+  const a = frames[0]!.metrics as Read, b = calm[calm.length - 1]!.metrics as Read;
+  const seen: Record<string, number[]> = {}, live: Record<string, number[]> = {};
+  for (const f of frames) {
+    adoptFrame(f as unknown as Parameters<typeof adoptFrame>[0]);
+    const shown = latest.frame!;
+    if (!f.morphing || f === frames[0]) continue;
+    for (const [k, read] of Object.entries(READ)) {
+      (seen[k] ??= []).push(read(shown.metrics as Read));
+      (live[k] ??= []).push(read(figureMetricsOf(shown) as Read));
+    }
+    assert.equal(shown.figureMetrics, f.metrics, 'the live blend is kept for the figure');
+  }
+  for (const [k, read] of Object.entries(READ)) {
+    const lo = Math.min(read(a), read(b)), hi = Math.max(read(a), read(b));
+    assert.ok(seen[k]!.every((v) => v >= lo - 1e-9 && v <= hi + 1e-9), `${k}: a readable value left [${lo.toFixed(2)}, ${hi.toFixed(2)}]: ${seen[k]!.map((v) => v.toFixed(2)).join(' ')}`);
+  }
+  const asc = live.ascitesPerDay!, ends = [READ.ascitesPerDay!(a), READ.ascitesPerDay!(b)];
+  assert.ok(Math.min(...asc) < Math.min(...ends) - 50, `the live blend does leave the range (that is the case: ${Math.min(...asc).toFixed(0)} mL/day between ${ends.map((v) => v.toFixed(0)).join(' and ')}), so it must not be what is read`);
+  assert.deepEqual(seen.hvpg, seen.hvpg!.map(() => a.hvpg), 'the headline is held at the settled patient until landing');
+  assert.equal(useEngine.getState().hvpg, b.hvpg, 'landed: the headline is the new patient\'s (the tile rolls once)');
+  assert.equal(latest.frame!.figureMetrics, undefined, 'landed: no second field');
+});
+
+test('holdMorph: nothing settled yet reads live; a jump clears the hold; a settled frame is its own', async () => {
+  const { holdMorph } = await import('../src/engine/figure-frame.ts');
+  const settled = { hvpg: 5 }, blend = { hvpg: 9 };
+  const mid = { morphing: true, jump: false, metrics: blend } as never, jump = { morphing: true, jump: true, metrics: blend } as never, rest = { morphing: false, jump: false, metrics: blend } as never;
+  assert.equal(holdMorph(mid, null).shown, mid, 'boot: no settled frame yet, the live one');
+  assert.equal(holdMorph(mid, null).calm, null, 'and the live blend is never kept as the settled one');
+  const held = holdMorph(mid, settled as never);
+  assert.equal(held.shown.metrics, settled);
+  assert.equal(held.shown.figureMetrics, blend);
+  assert.equal(holdMorph(jump, settled as never).shown, jump, 'a jump: a new patient, nothing blends across it');
+  assert.equal(holdMorph(rest, settled as never).calm, blend, 'a settled frame becomes the one held');
+});
