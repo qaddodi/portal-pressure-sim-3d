@@ -28,16 +28,18 @@ function noiseField(w, hh, cell, seed) {
 
 const NB = 104; // the noise fields are laid out on this grid; the map is sampled at any resolution from it
 // (REDUCED_MQ: the pane reads Reduce Motion itself)
+/** @typedef {ReturnType<typeof noiseField>} NoiseField */
+/** @type {{ built: boolean, a1?: NoiseField, a2?: NoiseField, b1?: NoiseField, b2?: NoiseField, p1?: NoiseField, p2?: NoiseField }} */
 const FIELDS = { built: false };
 function fields() {
-  if (FIELDS.built) return FIELDS;
+  if (FIELDS.built) return /** @type {Required<typeof FIELDS>} */ (FIELDS);
   const W = NB * 4, H = NB * 3;
   // alloc-rare: made once (FIELDS.built is set by this very call)
   Object.assign(FIELDS, { built: true,
     a1: noiseField(W, H, NB / 10, 11), a2: noiseField(W, H, NB / 10, 12),
     b1: noiseField(W, H, NB / 6, 23), b2: noiseField(W, H, NB / 6, 24),
     p1: noiseField(W, H, NB / 3, 37), p2: noiseField(W, H, NB / 3, 38) });
-  return FIELDS;
+  return /** @type {Required<typeof FIELDS>} */ (FIELDS);
 }
 
 /** The elastogram for shear speed c (m/s) at time t (s), N × N RGBA pixels, worked out here: the GPU's map (fibroscan-gl.js, which

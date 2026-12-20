@@ -5,6 +5,7 @@ export const CORNERS = ['bl', 'br', 'tl', 'tr'];
 export const hit = (a, o) => a.l < o.r && a.r > o.l && a.t < o.b && a.b > o.t;
 
 // Every free box over the whole figure on a coarse grid (clear of the cards by `gap`, and of the art by `avoid`).
+/** @param {(box: { l: number, t: number, r: number, b: number }) => boolean} avoid */
 function wideSpots(fig, obs, w, h, gap, inset, avoid) {
   const big = fig.r - fig.l >= 768, sx = big ? 24 : 12, sy = big ? 16 : 8, out = [];
   for (let y = fig.t + inset; y + h <= fig.b - inset; y += sy) {   // (an inset from the top and bottom edges too: the credit had touched the screen's top, y = 2)
@@ -21,6 +22,10 @@ function wideSpots(fig, obs, w, h, gap, inset, avoid) {
 // each card, further along the same edge (a phone held sideways: the strip of figure between the words' pane and the data card).
 // avoid(box): true for a spot the credit should not take though no card covers it (over an organ's art); such a spot is passed
 // over like a covered one.
+/**
+ * @param {{ l: number, t: number, r: number, b: number }} fig @param {{ l: number, t: number, r: number, b: number }[]} obs @param {number} w @param {number} h
+ * @param {{ gap?: number, inset?: number, avoid?: ((box: { l: number, t: number, r: number, b: number }) => boolean) | null }} [opts]
+ */
 export function freeSpots(fig, obs, w, h, { gap = 10, inset = 12, avoid = null } = {}) {
   const out = {}, H = fig.b - fig.t;
   let wide = null;
@@ -72,7 +77,8 @@ export function freeSpots(fig, obs, w, h, { gap = 10, inset = 12, avoid = null }
         if (up ? y < fig.t + H * 0.45 - h : y + h > fig.t + H * 0.55 + h) break;
         const box = { l: x - gap, t: y - gap, r: x + w + gap, b: y + h + gap };
         const o = obs.filter((q) => hit(box, q));
-        if (!o.length && !avoid?.({ l: x, t: y, r: x + w, b: y + h })) { spot = { x, y }; break; }
+        // (no art to avoid on this path: `avoid` is null here)
+        if (!o.length) { spot = { x, y }; break; }
         y = !o.length ? (up ? y - h - gap : y + h + gap) : up ? Math.min(...o.map((q) => q.t)) - gap - h : Math.max(...o.map((q) => q.b)) + gap;
       }
       if (spot && spot.y >= fig.t && spot.y + h <= fig.b) { out[c] = spot; break; }

@@ -16,16 +16,27 @@
 import { D_SMALL, restPass, readBox, readMetric, readStyle, reduceMotionMQ } from './sheet-shim.ts';
 
 import { clock } from '../../clock/frame.ts';
+/** A button's box in its control's own px (x, y from the padding edge; w, h), and a control's frame in its parent. */
+interface Box { x: number; y: number; w: number; h: number }
+interface Frame { x: number; y: number }
+/** What the glide knows of one control: the chosen button, its box and frame, until when a glide runs, and a Reduce Motion fade's token. */
+interface SegState { btn: Element | null; box: Box | null; org: Frame | null; until: number; token: object | null }
+export interface SegGlide { now(ctl: HTMLElement): void; stop(): void }
 const SEL = '.seg, .instr-tabs, .um-tabs';
 const PICKED = '[aria-pressed="true"], [aria-selected="true"]';
 // The piece glides by its translate and scale only, on the compositor: its size is set at once and a scale from the old size to 1
 // plays over it (FLIP), so its edges travel as before. Reduce Motion keeps the fade. (No off switch: the glide by left, top, width
 // and height it replaces was a layout of the piece each frame, which the off-GPU gate does not allow.)
 
+/** What chosen() reads of a button (a test's stand-in has no DOM). */
+export interface ButtonLike { localName: string; hidden: boolean; dataset: DOMStringMap; matches(selector: string): boolean }
+
 /** The control's chosen button: the one, among its own buttons, that is pressed or selected; null when none or several. */
-export function chosen(ctl) {
-  let one = null;
-  for (const b of ctl.children) {
+export function chosen(ctl: Element): HTMLElement | null;
+export function chosen<B extends ButtonLike>(ctl: { readonly children: Iterable<B> }): B | null;
+export function chosen<B extends ButtonLike>(ctl: Element | { readonly children: Iterable<B> }): B | null {
+  let one: B | null = null;
+  for (const b of ctl.children as Iterable<B>) {
     if (b.localName !== 'button' || b.hidden || b.dataset?.ghost != null || !b.matches(PICKED)) continue;   // (a fold's ghost is a picture, not a choice)
     if (one) return null;
     one = b;
@@ -35,28 +46,29 @@ export function chosen(ctl) {
 
 /** The translation a button is drawn at now by its own transform or translate (px, its own), [0, 0] when none. Only a pure move
  *  counts (the view pill's fold slides its buttons by translateX); a transform that scales or turns is left in. */
-export function shiftNow(btn) {
+export function shiftNow(btn: Element): [number, number] {
   if (typeof getComputedStyle !== 'function') return [0, 0];
   const cs = readStyle(btn);
   let x = 0, y = 0;
   const m = /^matrix(3d)?\(([^)]*)\)$/.exec(String(cs?.transform ?? '').trim()), v = m ? m[2].split(',').map(Number) : null;
-  if (v && !m[1] && v.length === 6 && v[0] === 1 && v[1] === 0 && v[2] === 0 && v[3] === 1) { x += v[4]; y += v[5]; }
-  else if (v && m[1] && v.length === 16 && v.every((n, i) => n === ([0, 5, 10, 15].includes(i) ? 1 : i >= 12 && i <= 14 ? n : 0))) { x += v[12]; y += v[13]; }
+  if (v && m && !m[1] && v.length === 6 && v[0] === 1 && v[1] === 0 && v[2] === 0 && v[3] === 1) { x += v[4]; y += v[5]; }
+  else if (v && m && m[1] && v.length === 16 && v.every((n, i) => n === ([0, 5, 10, 15].includes(i) ? 1 : i >= 12 && i <= 14 ? n : 0))) { x += v[12]; y += v[13]; }
   if (cs?.translate && cs.translate !== 'none') { const [tx = 0, ty = 0] = String(cs.translate).split(/\s+/).map((t) => parseFloat(t) || 0); x += tx; y += ty; }
   return [x, y];
 }
 
 /** The control's border-box width unrounded (offsetWidth rounds to whole px, and a scale taken from it put the piece a third of a
  *  px off a wide pill's last button); 0 when the style gives none, and the caller falls back to offsetWidth. */
-export function borderW(cs) {
-  const n = (t) => parseFloat(t) || 0, w = n(cs?.width);
+export function borderW(cs: CSSStyleDeclaration | null | undefined): number {
+  if (!cs) return 0;
+  const n = (t: string | undefined) => parseFloat(t ?? '') || 0, w = n(cs.width);
   if (!w) return 0;
   return cs.boxSizing === 'border-box' ? w : w + n(cs.paddingLeft) + n(cs.paddingRight) + n(cs.borderLeftWidth) + n(cs.borderRightWidth);
 }
 
 /** The button's box in the control's own pixels (from its padding edge, in its scrolled content, where the piece is placed),
  *  whatever scale an ancestor is drawn at, where the button rests; null while either has no box (hidden, or its card not yet open). */
-export function boxIn(ctl, btn) {
+export function boxIn(ctl: Element, btn: Element): Box | null {
   const c = readBox(ctl), b = readBox(btn);
   const w = (typeof getComputedStyle === 'function' && borderW(readStyle(ctl))) || readMetric(ctl, 'offsetWidth');
   if (!c.width || !b.width || !w) return null;
@@ -74,7 +86,7 @@ export function boxIn(ctl, btn) {
 // pill: Sinusoid to Lobule takes it from its two-button home to the four-button one) starts from where the piece was drawn on the
 // screen, not from its old numbers in the moved control: those drew it one or two buttons off (on Anatomy, 2 Nov, Mohammad).
 const CENTRED = '.nb-views';
-export function frameOf(ctl) {
+export function frameOf(ctl: Element): Frame | null {
   const p = ctl.parentElement;
   if (!p) return null;
   const c = readBox(ctl), P = readBox(p);
@@ -88,43 +100,43 @@ export function frameOf(ctl) {
   return { x: (c.left - ax) / k - dx + (readMetric(ctl, 'clientLeft') || 0), y: (c.top - ay) / k - dy + (readMetric(ctl, 'clientTop') || 0) };
 }
 
-const same = (a, b) => !!a && !!b && Math.abs(a.x - b.x) < .05 && Math.abs(a.y - b.y) < .05 && Math.abs(a.w - b.w) < .05 && Math.abs(a.h - b.h) < .05;
+const same = (a: Box | null, b: Box | null) => !!a && !!b && Math.abs(a.x - b.x) < .05 && Math.abs(a.y - b.y) < .05 && Math.abs(a.w - b.w) < .05 && Math.abs(a.h - b.h) < .05;
 
-export function startSegGlide(root = document.body) {
+export function startSegGlide(root: HTMLElement = document.body): SegGlide | null {
   if (typeof MutationObserver === 'undefined') return null;
-  const states = new Map();   // control -> { btn, box, org, until, token }
+  const states = new Map<HTMLElement, SegState>();   // control -> its state
   const reduce = () => reduceMotionMQ.matches;
   const GPU = true;
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver((entries) => {
-    const seen = new Set();
+    const seen = new Set<HTMLElement>();
     for (const e of entries) {
-      const ctl = e.target.closest?.(SEL);
+      const ctl = e.target.closest<HTMLElement>(SEL);
       if (ctl && states.has(ctl) && !seen.has(ctl)) { seen.add(ctl); queue(ctl, false); }
     }
   }) : null;
   // (The observers only note which controls to place; the measuring runs in a rest pass, between frames and after the task that
   // changed the buttons, so a fold started in that task is already on them and taken off (boxIn): S4, 2 Nov.)
-  let queued = new Map(), restId = 0;
-  function queue(ctl, choice) {
+  let queued = new Map<HTMLElement, boolean>(), restId = 0;
+  function queue(ctl: HTMLElement, choice: boolean) {
     queued.set(ctl, queued.get(ctl) || choice);
     if (!restId) restId = restPass(settleQueued);
   }
   function settleQueued() {
     restId = 0;
     const now = queued;
-    queued = new Map();
+    queued = new Map<HTMLElement, boolean>();
     for (const [ctl, choice] of now) settle(ctl, choice);
   }
 
   // The piece at a box. `still`: with no transition, and flushed, so the next style pass finds nothing to animate.
   // The piece as drawn now (its own px in the control): where it is and how large, its transition included.
-  const drawnBox = (ps) => {
+  const drawnBox = (ps: CSSStyleDeclaration): Box => {
     const [tx = 0, ty = 0] = String(ps.translate === 'none' ? '' : ps.translate).split(/\s+/).filter(Boolean).map((v) => parseFloat(v) || 0);
     const [sx = 1, sy = sx] = String(ps.scale === 'none' ? '' : ps.scale).split(/\s+/).filter(Boolean).map((v) => parseFloat(v));
     return { x: (parseFloat(ps.left) || 0) + tx, y: (parseFloat(ps.top) || 0) + ty, w: (parseFloat(ps.width) || 0) * (Number.isFinite(sx) ? sx : 1), h: (parseFloat(ps.height) || 0) * (Number.isFinite(sy) ? sy : 1) };
   };
   // (moved: how far the control's frame moved its own origin since the piece was drawn, frameOf, taken off where it was.)
-  function put(ctl, box, still, moved = null) {
+  function put(ctl: HTMLElement, box: Box, still: boolean, moved: Frame | null = null) {
     const s = ctl.style;
     if (GPU && !still && !reduce() && ctl.classList.contains('glide-gpu')) {
       // FLIP: the piece's box as drawn now, then its new size set at once (no transition), the translate and scale that draw it where
@@ -150,7 +162,7 @@ export function startSegGlide(root = document.body) {
     s.setProperty('--gx', `${box.x}px`); s.setProperty('--gy', `${box.y}px`); s.setProperty('--gw', `${box.w}px`); s.setProperty('--gh', `${box.h}px`);
     if (still) { void readStyle(ctl, '::before').left; ctl.classList.remove('glide-still'); }
   }
-  function drop(ctl) {
+  function drop(ctl: HTMLElement) {
     ctl.classList.remove('seg-glide', 'glide-still', 'glide-follow');
     ctl.classList.remove('glide-gpu');
     for (const p of ['--gx', '--gy', '--gw', '--gh', '--go', '--gsx', '--gsy']) ctl.style.removeProperty(p);
@@ -159,8 +171,8 @@ export function startSegGlide(root = document.body) {
   /** Bring one control's piece to its choice. `moved`: the choice has just changed (glide); otherwise the choice is where it
    *  was and only the box may have moved (a resize, a button appearing: no animation; or, while a glide is under way, the
    *  piece follows on a short step). */
-  function settle(ctl, moved) {
-    let st = states.get(ctl);
+  function settle(ctl: HTMLElement, moved: boolean) {
+    let st: SegState | undefined = states.get(ctl);
     if (!ctl.isConnected) { states.delete(ctl); ro?.unobserve(ctl); return; }
     if (!st) { st = { btn: null, box: null, org: null, until: 0, token: null }; states.set(ctl, st); ro?.observe(ctl); }
     for (const b of ctl.children) if (b.localName === 'button') ro?.observe(b);
@@ -186,7 +198,7 @@ export function startSegGlide(root = document.body) {
           if (!ctl.isConnected || states.get(ctl) !== st || st.token !== token) return;
           const b2 = st.btn && boxIn(ctl, st.btn); if (b2) { st.box = b2; put(ctl, b2, true); } ctl.style.setProperty('--go', '1');
         };
-        const done = (e) => {
+        const done = (e?: TransitionEvent) => {
           if (e && (e.target !== ctl || e.pseudoElement !== '::before' || e.propertyName !== 'opacity')) return;
           ctl.removeEventListener('transitionend', done); ctl.removeEventListener('transitioncancel', done);
           place();
@@ -200,15 +212,16 @@ export function startSegGlide(root = document.body) {
     put(ctl, box, true);
   }
 
-  const gather = (node, into) => {
+  const gather = (node: Node, into: Set<HTMLElement>) => {
     if (node.nodeType !== 1) return;
-    if (node.matches(SEL)) into.add(node);
-    for (const c of node.querySelectorAll(SEL)) into.add(c);
+    const el = node as HTMLElement;
+    if (el.matches(SEL)) into.add(el);
+    for (const c of el.querySelectorAll<HTMLElement>(SEL)) into.add(c);
   };
 
   const mo = new MutationObserver((records) => note(records));
-  function note(records) {
-    const hit = new Map();   // control -> true when its choice may have changed
+  function note(records: MutationRecord[]) {
+    const hit = new Map<HTMLElement, boolean>();   // control -> true when its choice may have changed
     for (const r of records) {
       if (r.type === 'attributes') {
         const p = r.target.parentElement;
@@ -216,36 +229,36 @@ export function startSegGlide(root = document.body) {
         // (A button shown or hidden moves the others: placed again, no animation, unless the choice changed too.)
         hit.set(p, hit.get(p) || r.attributeName !== 'hidden');
       } else {
-        const found = new Set();
+        const found = new Set<HTMLElement>();
         for (const n of r.addedNodes) gather(n, found);
-        if (r.target.nodeType === 1 && r.target.matches?.(SEL)) found.add(r.target);
+        if (r.target.nodeType === 1 && (r.target as HTMLElement).matches?.(SEL)) found.add(r.target as HTMLElement);
         for (const c of found) hit.set(c, hit.get(c) || false);
       }
     }
     for (const [ctl, choice] of hit) queue(ctl, choice);
   }
 
-  const all = new Set(); gather(root, all);
+  const all = new Set<HTMLElement>(); gather(root, all);
   for (const c of all) settle(c, false);
   mo.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-selected', 'hidden'] });
   // (now: one control placed in the caller's task, with what its observers have not yet reported, so the frame the change is drawn
   // in already has the piece leaving from where it was: a rest pass a frame later let one frame draw the old numbers in the new row.)
-  function now(ctl) {
+  function now(ctl: HTMLElement) {
     note(mo.takeRecords());
     if (!queued.has(ctl)) return;
-    const choice = queued.get(ctl);
+    const choice = queued.get(ctl) ?? false;
     queued.delete(ctl);
     settle(ctl, choice);
   }
   return { now, stop() { mo.disconnect(); ro?.disconnect(); for (const [c] of states) drop(c); states.clear(); } };
 }
 
-let live = null;
+let live: SegGlide | null = null;
 /** Places a control's piece now, in the caller's task, right after it changed its buttons (seg-glide.js glideNow). */
-export function glideNow(ctl) { if (ctl) live?.now(ctl); }
+export function glideNow(ctl: HTMLElement | null | undefined) { if (ctl) live?.now(ctl); }
 /** Starts the glide on `root` (the card starts it on its own box). Returns the stopper. */
-export function startSegGlideOn(root) { live?.stop(); live = startSegGlide(root); return () => { live?.stop(); live = null; }; }
+export function startSegGlideOn(root: HTMLElement) { live?.stop(); live = startSegGlide(root); return () => { live?.stop(); live = null; }; }
 // The page's one glide, over the whole body (the shell's dock pills, the Tests layer's tabs): a handle of its own, so a card starting its own (startSegGlideOn) does not stop it.
 // It used to live in a second copy of this file (tests/copied/seg-glide.js), which a fix to this one never reached: the stain pill's first glide started 8 px low, 2 Dec 2026.
-let page = null;
-export function runSegGlide(root = document.body) { page?.stop(); page = startSegGlide(root); return () => { page?.stop(); page = null; }; }
+let page: SegGlide | null = null;
+export function runSegGlide(root: HTMLElement = document.body) { page?.stop(); page = startSegGlide(root); return () => { page?.stop(); page = null; }; }

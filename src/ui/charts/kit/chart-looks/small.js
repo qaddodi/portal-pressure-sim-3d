@@ -1,4 +1,5 @@
 // @ts-check
+
 // The small model drawings' looks (docs/chart-looks-in-code-plan.md WP11c): the timeline's jump-day count (timeline.js), and the lobule view's
 // slide pointer and fallback leaders (lobule-zoom.js). Written by hand from app.css in cascade order (the old line numbers beside each entry),
 // the rules that only these model pieces used deleted in the same change.

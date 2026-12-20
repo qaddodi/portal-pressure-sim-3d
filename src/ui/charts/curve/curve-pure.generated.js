@@ -72,14 +72,14 @@ export const curveSteps = (t) => {
 };
 /** The second sweeps: [{ label, params, pair }] (one or two, each with a label and a params object). */
 export function againstsOf(t) {
-  return [].concat(t?.against || []).filter((a) => a && typeof a.label === 'string' && a.label && a.params && typeof a.params === 'object' && !Array.isArray(a.params))
+  return /** @type {*[]} */ ([]).concat(t?.against || []).filter((a) => a && typeof a.label === 'string' && a.label && a.params && typeof a.params === 'object' && !Array.isArray(a.params))
     .slice(0, 2).map((a) => ({ label: a.label, params: a.params, pair: !!a.pair, of: typeof a.of === 'string' && (TILE[a.of] || LINE_ONLY[a.of]) ? a.of : null, dash: !!a.dash }));
 }
 /** The second sweep's { label, params, own }, or null: needs a label and a params object. */
 export function againstOf(t) {
   const a = againstsOf(t)[0];
   if (!a) return null;
-  const own = [].concat(t.against).find((x) => typeof x?.own === 'string' && x.own)?.own;
+  const own = /** @type {*[]} */ ([]).concat(t.against).find((x) => typeof x?.own === 'string' && x.own)?.own;
   return { label: a.label, params: a.params, own: own || 'This case' };
 }
 export { mergeOf };
@@ -132,7 +132,7 @@ export function curveSeries(t, states) {
   const lxs = yss.map((_, j) => (ags.length ? (j && !ags[j - 1].pair ? part(j).map((s) => valOf(s, xm)) : own) : own));
   const lx = [], ys = [], tags = [], pv = curveXs(t);
   yss.forEach((yv, j) => {
-    const pts = yv.map((y, i) => [lxs[j][i], y, pv[i]]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y)).sort((a, b) => a[0] - b[0]);
+    const pts = yv.map((y, i) => /** @type {[number, number, *]} */ ([lxs[j][i], y, pv[i]])).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y)).sort((a, b) => a[0] - b[0]);
     lx.push(pts.map((p) => p[0])); ys.push(pts.map((p) => p[1])); tags.push(pts.map((p) => p[2]));
   });
   return { xs: lx[0], ys, lx, ...(t.pointTag && !Array.isArray(t.points) ? { tags } : null) };
@@ -140,7 +140,7 @@ export function curveSeries(t, states) {
 
 // ── Scales ──
 const NICE = [1, 2, 2.5, 5, 10];
-export const niceStep = (raw) => { const p = Math.pow(10, Math.floor(Math.log10(Math.max(1e-9, raw)))); return NICE.find((s) => s * p >= raw - 1e-9) * p; };
+export const niceStep = (raw) => { const p = Math.pow(10, Math.floor(Math.log10(Math.max(1e-9, raw)))); return /** @type {number} */ (NICE.find((s) => s * p >= raw - 1e-9)) * p; };
 const ticksOf = (lo, step, n) => Array.from({ length: n }, (_, k) => +(lo + k * step).toPrecision(8));
 /** A reading's cut-offs in shown units, each with its rating ('mid', 'hi'), from its tile's scale bar. */
 export function cutsOf(k) {
@@ -272,8 +272,13 @@ export function xAxisRow(x0, x1, L, R, w, f, ax, most, last = false, paper = fal
 }
 
 // ── Where words go: clear of the lines, the cut-offs, the axes and each other ──
+/** @typedef {{ x: number, y: number, anchor: string, box: number[], lead: number[]|null, n: number, d: number, cross: number, cost: number, at: * }} Placed */
 const hitBox = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-/** Whether the segment p–q crosses or touches the box [x0, y0, x1, y1] (Liang–Barsky). */
+/**
+ * Whether the segment p–q crosses or touches the box [x0, y0, x1, y1] (Liang–Barsky).
+ * @param {number[]} seg
+ * @param {number[]} box
+ */
 export function segHits([x1, y1, x2, y2], [bx0, by0, bx1, by1]) {
   let t0 = 0, t1 = 1;
   const dx = x2 - x1, dy = y2 - y1;
@@ -326,7 +331,11 @@ export function placeWord(cands, w, fs, obstacles, near = null) {
   return best;
 }
 
-/** Whether the segments a–b and c–d cross (end to end of each, not just touching). */
+/**
+ * Whether the segments a–b and c–d cross (end to end of each, not just touching).
+ * @param {number[]} ab
+ * @param {number[]} cd
+ */
 const segsCross = ([ax, ay, bx, by], [cx, cy, dx, dy]) => {
   const o = (px, py, qx, qy, rx, ry) => Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px));
   return o(ax, ay, bx, by, cx, cy) * o(ax, ay, bx, by, dx, dy) < 0 && o(cx, cy, dx, dy, ax, ay) * o(cx, cy, dx, dy, bx, by) < 0;
@@ -384,6 +393,7 @@ export function placeDotNames(items, f, half, ob) {
   const hemmed = items.map((it) => spotsOf(it).filter((c) => trial(it, c, boxes, segs).n === 0).length);
   items.map((_, i) => i).sort((a, b) => hemmed[a] - hemmed[b] || a - b).forEach((i) => {
     const it = items[i];
+    /** @type {Placed|null} */
     let best = null;
     for (const c of spotsOf(it)) {
       const t = trial(it, c, boxes, segs), cost = (t.n ? 1e3 + t.n : 0) + t.d + (t.lead ? 0.6 * f : 0) + t.cross * f;
@@ -391,9 +401,10 @@ export function placeDotNames(items, f, half, ob) {
     }
     const ok = !!best && best.n === 0;
     // (Drawn from its left edge, middle or right edge as its spot says; x is the text's anchor point.)
-    const ax = best.anchor === 'end' ? best.box[2] - 3 : best.anchor === 'middle' ? (best.box[0] + best.box[2]) / 2 : best.box[0] + 3;
-    out[i] = { x: ax, y: best.y, anchor: best.anchor, box: best.box, lead: ok ? best.lead : null, ok, cross: best.cross };
-    if (ok) { boxes.push(best.box); if (best.lead) segs.push(Object.assign([...best.lead], { w: 2 })); }
+    const pick = /** @type {Placed} */ (best);
+    const ax = pick.anchor === 'end' ? pick.box[2] - 3 : pick.anchor === 'middle' ? (pick.box[0] + pick.box[2]) / 2 : pick.box[0] + 3;
+    out[i] = { x: ax, y: pick.y, anchor: pick.anchor, box: pick.box, lead: ok ? pick.lead : null, ok, cross: pick.cross };
+    if (ok) { boxes.push(pick.box); if (pick.lead) segs.push(Object.assign([...pick.lead], { w: 2 })); }
   });
   // (A name the crowd left no clear spot gets one more try with the padding round words and dots drawn in to a point: close, but clear.)
   const shrink = (b) => [b[0] + 2, b[1] + 2, b[2] - 2, b[3] - 2];
@@ -457,7 +468,7 @@ export function onCurve(t, params, base) {
   const a = structuredClone(params), keys = pathOf(t.param);
   let at = a;
   for (const k of keys.slice(0, -1)) { if (!ownKey(at, k) || !at[k] || typeof at[k] !== 'object') return false; at = at[k]; }
-  at[keys.at(-1)] = getAt(base, t.param);
+  at[/** @type {string} */ (keys.at(-1))] = getAt(base, t.param);
   if (keys.length === 2 && (keys[0] === 'tips' || keys[0] === 'dips') && keys[1] === 'd') at.on = getAt(base, `${keys[0]}.on`);
   return JSON.stringify(a) === JSON.stringify(base);
 }
@@ -485,7 +496,7 @@ export function xDomain(vals, from = null, to = null, d = null) {
   const step = wholeStep((b - a) / 5, d);
   let lo = Math.floor(a / step + 1e-9) * step, hi = Math.ceil(b / step - 1e-9) * step;
   if (a >= 0 && lo > 0 && lo <= (hi - lo) / 3 + 1e-9) lo = 0;
-  return [Number.isFinite(+from) && from !== null ? +from : +lo.toPrecision(8), Number.isFinite(+to) && to !== null ? +to : +hi.toPrecision(8)];
+  return [from !== null && Number.isFinite(+from) ? +from : +lo.toPrecision(8), to !== null && Number.isFinite(+to) ? +to : +hi.toPrecision(8)];
 }
 /** The first line's cut-offs: its tile's (cutsOf), or the slide's list (each with its rating from the tile), or none. */
 export function yCutsOf(t, k) {
@@ -523,7 +534,7 @@ export function tagDots(t, ser) {
     return { name: `${fmt(v, 0)} ${t.pointTag}`, fp, tag: true };
   });
 }
-export const dotsOf = (t) => (xKeyOf(t) ? [].concat(t.dots || []).filter((d) => d && (typeof d.slide === 'string' || typeof d.preset === 'string')).slice(0, 8) : []);
+export const dotsOf = (t) => (xKeyOf(t) ? /** @type {*[]} */ ([]).concat(t.dots || []).filter((d) => d && (typeof d.slide === 'string' || typeof d.preset === 'string')).slice(0, 8) : []);
 /** The dots joined by a faint line, as lists of indices into dotsOf(t), in order: every dot with `walk: true` on the chart, else
  *  the dots that share a `walk` name (each name its own patient's visits). A walk of one dot draws nothing. */
 export function walksOf(t) {

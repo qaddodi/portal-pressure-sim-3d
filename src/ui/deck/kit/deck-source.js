@@ -20,6 +20,7 @@ import { BAD_KEYS, cleanEq, unsafeIn } from './import-safety.js';
 const MAX_STEPS = 2e6, MAX_DEPTH = 200, MAX_LEN = 1e6;
 
 class DeckError extends Error {}
+/** @type {(msg: string, line?: number) => never} */
 const fail = (msg, line) => { throw new DeckError(line ? `Line ${line}: ${msg}` : msg); };
 
 // ── Tokens ──
@@ -79,13 +80,14 @@ function tokenize(src) {
       out.push({ t: 'tpl', parts, exprs, line: at }); continue;
     }
     if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(src[i + 1]))) {
-      const m = /^(?:0[xX][0-9a-fA-F_]+|(?:[0-9][0-9_]*)?\.?[0-9_]*(?:[eE][+-]?[0-9]+)?)/.exec(src.slice(i));
+      // (the pattern can match nothing, so it always answers)
+      const m = /** @type {RegExpExecArray} */ (/^(?:0[xX][0-9a-fA-F_]+|(?:[0-9][0-9_]*)?\.?[0-9_]*(?:[eE][+-]?[0-9]+)?)/.exec(src.slice(i)));
       const v = Number(m[0].replace(/_/g, ''));
       if (Number.isNaN(v)) fail(`“${m[0]}” is not a number`, line);
       out.push({ t: 'num', v, line }); i += m[0].length; continue;
     }
     if (/[A-Za-z_$À-￿]/.test(c)) {
-      const m = /^[A-Za-z0-9_$À-￿]+/.exec(src.slice(i));
+      const m = /** @type {RegExpExecArray} */ (/^[A-Za-z0-9_$À-￿]+/.exec(src.slice(i)));
       out.push({ t: 'id', v: m[0], line }); i += m[0].length; continue;
     }
     const p = PUNCT.find((q) => src.startsWith(q, i));
@@ -151,7 +153,9 @@ function parser(toks) {
     // (a, b) => body   |   a => body
     if (peek().t === 'id' && is('=>', 1)) { const p = next().v; next(); return { k: 'fn', params: [p], body: arrowBody() }; }
     if (is('(')) {
-      let j = k + 1, params = [];
+      let j = k + 1;
+      /** @type {string[] | null} */
+      let params = [];
       if (toks[j].t === 'p' && toks[j].v === ')') j++;
       else {
         while (toks[j].t === 'id') { params.push(toks[j].v); j++; if (toks[j].t === 'p' && toks[j].v === ',') j++; else break; }
@@ -310,7 +314,7 @@ function evaluator() {
         if (typeof key !== 'string' && typeof key !== 'number') fail('a property name must be text or a number', n.line);
         if (BAD_KEYS.has(String(key))) fail(`“${key}” is not allowed`, n.line);
         if ((Array.isArray(o) || typeof o === 'string') && key === 'length') return o.length;
-        if (Array.isArray(o) && ARRAY_METHODS.has(key)) return { method: key, of: o };
+        if (Array.isArray(o) && typeof key === 'string' && ARRAY_METHODS.has(key)) return { method: key, of: o };
         if (typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, key)) return o[key];
         if (typeof o === 'string' && typeof key === 'number') return o[key];
         return undefined;

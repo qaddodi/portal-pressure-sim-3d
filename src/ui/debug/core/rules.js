@@ -52,7 +52,11 @@ const rulesOwning = (file) => RULES.filter((r) => r.owner === file);
 
 const asSet = (v) => (v == null ? null : new Set(Array.isArray(v) ? v : [v]));
 
-/** Runs the rules over a report and/or a history of frames; see the header. Returns a plain array of findings. */
+/**
+ * Runs the rules over a report and/or a history of frames; see the header. Returns a plain array of findings.
+ * @param {*} input
+ * @param {{ history?: *, only?: *, skip?: *, kinds?: *, families?: *, env?: * }} [opts]
+ */
 export function runRules(input, { history, only, skip, kinds, families, env } = {}) {
   const want = asSet(only), drop = asSet(skip), ks = asSet(kinds), fams = asSet(families);
   const out = [];
@@ -67,7 +71,7 @@ export function runRules(input, { history, only, skip, kinds, families, env } = 
       const found = r.check(data, { env: env || {}, report: input && typeof input === 'object' && !Array.isArray(input) ? input : undefined });
       for (const f of found || []) if (f) out.push({ rule: r.id, why: r.why, owner: r.owner, ...f });
     } catch (e) {   // alloc-rare: a rule that throws is reported, not lost
-      out.push({ rule: 'rule-error', what: `rule ${r.id} threw`, where: String(e?.message || e), why: 'A broken rule hides real findings', owner: r.owner, of: r.id });
+      out.push({ rule: 'rule-error', what: `rule ${r.id} threw`, where: String(/** @type {Error|undefined} */ (e)?.message || e), why: 'A broken rule hides real findings', owner: r.owner, of: r.id });
     }
   }
   return out;

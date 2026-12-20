@@ -6,12 +6,6 @@
   "since": "2026-12-18",
   "expires": "2026-12-25"
  },
- "tests/dive-blur-anatomy.test.ts": {
-  "owner": "Whoever last changed the dive blur line in src/scene/scene.ts (red at the integration tip, 18 Dec)",
-  "why": "The test greps scene.ts for the `o.whole = ... diveBlur(d, this.lobuleRest(), ...)` line and it no longer matches; red at the integration branch tip before the HVPG communication push, which does not touch it.",
-  "since": "2026-12-18",
-  "expires": "2026-12-25"
- },
  "tests/views-rest.test.ts": {
   "owner": "Lobule field thread (whoever changed the Lobule's ambient frame ask)",
   "why": "'lobule playing asks at 0 a second, not 30': red with the sources of e41874364 as well, before the Sinusoid camera change in this push; no scene or Lobule file is touched by the PSVD slide pushes.",

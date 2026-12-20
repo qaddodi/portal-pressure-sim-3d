@@ -1,4 +1,5 @@
 // @ts-check
+
 // Looks shared by the over-time charts' plot pieces (docs/chart-looks-in-code-plan.md WP4): the rounded plot, the grid, the axis names, the
 // units and the series lines. Written by hand from app.css, in the order the cascade picks a winner (specificity, then the file's order);
 // each entry names the lines it replaces. The talk chart (host 'talk'), the flow-time chart ('flowtime') and the curve and course ('curve', time.js) read

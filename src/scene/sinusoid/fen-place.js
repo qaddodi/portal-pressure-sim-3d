@@ -14,6 +14,7 @@ const AV = [0, 0, 0, 0];
 const SPOT = { s: 0, c: 0, right: false };
 let spotHas = false;
 const JOINT = { ok: false, t: 0, xp: 0, xc: 0, xq: 0 }, ALONE = { ok: false, t: 0, xp: 0, xc: 0, xq: null };
+/** @type {{ xp: number, xc: number, xq: number | null }} */
 const OUT = { xp: 0, xc: 0, xq: null };
 const SLIDES = [0, -0.5, 0.5, -1, 1];
 

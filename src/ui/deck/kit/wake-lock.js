@@ -22,7 +22,7 @@ async function grab() {
     refused = '';
     s.addEventListener('release', () => { if (sentinel === s) sentinel = null; });   // (the browser let go: the page was hidden; it is asked again on return)
   } catch (e) {
-    refused = e?.name || 'refused';
+    refused = /** @type {{ name?: string } | null} */ (e)?.name || 'refused';
     caught('wake-lock:request', e);   // (not allowed now: the screen may sleep as it always did)
   } finally { asking = false; }
 }

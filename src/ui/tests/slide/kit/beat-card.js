@@ -31,7 +31,10 @@ export function colPlan(h, deltas) {
  * pressures' plot.
  * The result is one kept object (its ekg too), rewritten by each call: read it before the next call.
  */
+/** @typedef {{ top: number, bot: number }} Strip */
+/** @type {{ wide: boolean, colX: number | null, L: number, R: number, head: number, ekg: Strip | null, top: number, bot: number }} */
 const LAYOUT = { wide: false, colX: null, L: 0, R: 0, head: 0, ekg: null, top: 0, bot: 0 };
+/** @type {Strip} */
 const STRIP = { top: 0, bot: 0 };
 export function beatLayout(w, h, withEkg = true) {
   const wide = w >= 440 && h >= 170;
@@ -41,6 +44,7 @@ export function beatLayout(w, h, withEkg = true) {
   const avail = h - head - B - 14;
   const ekgH = withEkg && avail >= 100 ? Math.round(Math.min(46, Math.max(26, avail * 0.15))) : 0;   // (a strip, not a chart: Mohammad 29 Oct, "not that long")
   const y0 = 10 + head;
+  /** @type {Strip | null} */
   let ekg = null;
   if (ekgH) { ekg = STRIP; ekg.top = y0; ekg.bot = y0 + ekgH; }
   const top = (ekg ? ekg.bot + 12 : y0) + 4, bot = h - B;

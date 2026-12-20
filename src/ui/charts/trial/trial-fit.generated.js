@@ -146,6 +146,7 @@ export function fitTrial(trial, metrics, params, facts = null) {
     if (state === 'no') failed++;
     if (isDefining) { defining++; if (state === 'yes') defined++; }
     if (isDefining && !context) { key++; if (state === 'yes') keyMet++; }
+    /** @type {{ rule: string, state: *, value: *, defining: boolean, context: *, source: string|null, test?: *, need?: string }} */
     const row = { rule: String(e?.rule ?? ''), state, value: value ?? NOT_IN_MODEL, defining: isDefining, context, source: /\(case history\)/.test(value ?? '') ? 'case' : /earlier in this session/.test(value ?? '') ? 'session' : fn && state !== 'na' ? 'model' : null, test: fn ? e.test : null };
     if (e?.test === 'hvpg_ge' && Number.isFinite(e.value)) row.need = `≥${e.value}`;
     if (e?.test === 'albumin_lt' && Number.isFinite(e.value)) row.need = `<${e.value.toFixed(1)}`;

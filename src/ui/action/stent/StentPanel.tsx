@@ -47,7 +47,10 @@ export const setStentLead = (id: string, on: boolean): void => useStentLeads.set
 /** The folded line's way in: Tests › IR › TIPS on this stent. */
 export function openStentInIr(id: string): void { useStentLeads.setState({ focus: id }); runFeature('ir', `Test ${id} in IR`); }
 
-interface Ctl { id: string; type: string; label: string; min: number; max: number; step: number; format(v: number): string; get(p?: unknown): never; set(p: unknown, v: number): void; hist?: string; dimIf?(p: unknown): boolean; options?: [string, string][] }
+interface Ctl {
+  id: string; type: string; label: string; min: number; max: number; step: number; format(v: number): string;
+  get(p?: unknown): number | string; set(p: unknown, v: number): void; hist?: string; dimIf?(p: unknown): boolean; options?: [string, string][];
+}
 type Anim = Animation;
 
 /** A lumen slider's running value and what it writes: the slider shows mm, the params keep the share narrowed. */

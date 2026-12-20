@@ -47,6 +47,7 @@ export default {
   patientFor(tool, fp, shown = (k, v) => v) {
     const t = tool?.patient || {}, b = { ...DEFAULT, ...t };
     const typed = Number.isFinite(t.sbp) || Number.isFinite(t.map), live = !typed && fp && Number.isFinite(fp.sbp) && Number.isFinite(fp.map);
+    /** @type {{ held: boolean, sbp: number, hrs: boolean, map?: number }} */
     const p = { held: !!b.held, sbp: live ? Math.round(shown('sbp', fp.sbp)) : Number.isFinite(b.sbp) ? b.sbp : DEFAULT.sbp, hrs: !!b.hrs };
     if (live) p.map = Math.round(shown('map', fp.map));
     else if (Number.isFinite(b.map)) p.map = b.map;

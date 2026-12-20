@@ -23,7 +23,8 @@ import { createTape, tapeAdvance, tapeClear, tapeAt, tapeIndex, tapeT } from '..
 // The monitor's colours, dark in both themes (theme-tokens.js --mon-*; a reading's are the dark looks' trace colours, theme-tokens.js DARK_TRACE).
 export const MON_TOKENS = { bg: '--mon-bg', grid: '--mon-grid', line: '--mon-line', text: '--mon-text', bright: '--mon-bright',
   free: '--mon-free', wedge: '--mon-wedge', pv: '--mon-pv', ivc: '--mon-ivc', ok: '--mon-ok', caution: '--mon-caution', danger: '--mon-alarm' };
-export const C = Object.defineProperties({}, Object.fromEntries(Object.entries(MON_TOKENS).map(([k, n]) => [k, { get: () => cssVar(n) }])));
+const COLOURS = Object.defineProperties({}, Object.fromEntries(Object.entries(MON_TOKENS).map(([k, n]) => [k, { get: () => cssVar(n) }])));
+export const C = /** @type {{ [K in keyof typeof MON_TOKENS]: string }} */ (COLOURS);
 // The HVPG catheter's words on the monitor: its header, longest form first, and its notes before the tip is in, while it waits for the hepatic vein and while it
 // probes a thrombosed ostium. One table for Measure › HVPG (hvpg-proc.js) and the procedure slide's card (tool-reading.js): unification audit, finding 1.
 export const HVPG_TEXT = {

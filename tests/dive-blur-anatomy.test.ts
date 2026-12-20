@@ -2,11 +2,11 @@
 // the lobule towards the anatomy view?"): one blur over the whole screen, a function of the camera's distance alone (so out is in run backward), none at either rest, reusing the focus band's pass.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { Vector2, Vector4 } from 'three';
-import { DOF_BAND_FRAC, DOF_DIVE_PEAK, PostDof, diveBlur } from '../src/scene/post-dof.ts';
+import { DOF_BAND_FRAC, DOF_DIVE_PEAK, PostDof, bandStrength, diveBlur } from '../src/scene/post-dof.ts';
 import { DIVE_IN, DIVE_OUT } from '../src/scene/scene.ts';
-import { sceneSource } from './helpers/scene-source.ts';
+import { clock } from '../src/clock/frame.ts';
+import { fly } from './helpers/dive-fly.ts';
 
 const rest = 0.009, gone = Math.max(DIVE_IN, 2 * rest);
 
@@ -48,10 +48,19 @@ test('the pass is the focus band\'s, fully eased out: the same circle at every p
   assert.equal(calm.uniformFrame(1000, 0.3), 0, 'reduced motion: none');
 });
 
-test('the scene asks for it in the dive, never in Circuit, and leaves the pass to the sinusoid\'s own focus pull when that is drawn', () => {
-  const src = sceneSource();
-  assert.match(src, /o\.whole = this\.figureView !== 'circuit' && this\.inDive\(\) \? diveBlur\(d, this\.lobuleRest\(\), this\.diveIn\(\), DIVE_OUT, this\.passHold\.value\) : 0;/);
-  assert.match(src, /if \(!band && into && fk\.whole > 0\) band = this\.post\.dof\.uniformFrame\(into\.height, fk\.whole\) > 0;/);
-  // (the band, when the sinusoid's is drawn, takes the stronger of the two: a lobule passed through hands its blur over without a step, tests/dive-pass-through.test.ts)
-  assert.match(src, /this\.post\.dof\.bandFrame\(cam, _bA, _bB, _bE0, _bE1, into!\.width, into!\.height, Math\.max\(bandK, fk\.whole\), _bEnds\)/);
+test('the scene asks for it in the dive, never in Circuit, and the band takes the stronger of the two when the sinusoid\'s focus pull is drawn', async () => {
+  const { DIVE_BODY_MS } = await import('../src/scene/camera/dive.ts');
+  // Anatomy -> Lobule, stopped half way: the camera is where the body is going, so the dive asks for the whole-screen blur
+  const { s, runs: [, half] } = await fly([1440, 900], [['body', 0], ['lobule', DIVE_BODY_MS, 0.5 * DIVE_BODY_MS]]);
+  const now = clock.now() + 5000;
+  assert.ok(Math.max(...half!.map((f) => f.k)) > 0.1, 'the move asks for the blur on its way');
+  const asked = s.focusNow().whole;
+  assert.ok(asked > 0, 'the lobule view asks at this distance');
+  s.setView('circuit', now);
+  assert.equal(s.focusNow().whole, 0, 'the same camera in Circuit asks for none');
+  s.setView('lobule', now);
+  assert.equal(s.focusNow().whole, asked, 'and the lobule asks again, the same, by the distance alone');
+  assert.equal(bandStrength(0, 0.3), 0, 'no band drawn: the uniform pass is the dive\'s own, not the band\'s');
+  assert.equal(bandStrength(0.4, 0.3), 0.4, 'the sinusoid\'s pull is stronger: it keeps the band');
+  assert.equal(bandStrength(0.2, 0.3), 0.3, 'the dive\'s blur is stronger: the band draws it, so the hold hands over without a step');
 });

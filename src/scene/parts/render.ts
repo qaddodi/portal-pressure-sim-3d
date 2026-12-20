@@ -12,6 +12,7 @@ import { mapSide } from '../organ-veil/organ-map.ts';
 import { FOCUS_REVEAL_U, resetFocusReveal } from '../focus-reveal/uniforms.ts';
 import { gate } from '../gate.ts';
 import { drawUnresolved, resolveNow } from '../post-aa.ts';
+import { bandStrength } from '../post-dof.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
 import { heldBy, sweepScene } from './sweep.ts';
@@ -50,7 +51,7 @@ export const renderPart = scenePart<CelScene>()({
     // the sinusoid's own focus pull has the pass when it is drawn, at the stronger of the two (parts/dive.ts focusNow)
     const fk = this.focusNow(), bandK = into ? fk.band : 0;
     this.post.dof.bandOpen = this.microReady ? this.micro!.sinus.focusOpen : 1;
-    let band = bandK > 0 && this.post.dof.bandFrame(cam, _bA, _bB, _bE0, _bE1, into!.width, into!.height, Math.max(bandK, fk.whole), _bEnds) > 0;
+    let band = bandK > 0 && this.post.dof.bandFrame(cam, _bA, _bB, _bE0, _bE1, into!.width, into!.height, bandStrength(bandK, fk.whole), _bEnds) > 0;
     if (!band && into && fk.whole > 0) band = this.post.dof.uniformFrame(into.height, fk.whole) > 0;
     if (!band) this.post.dof.bandShare = 0;
     // an organ's glow: its mask and blur are made BEFORE the figure's first pass, because its lay is a quad inside that pass (behind the vessels, at the organ's own place in the organs' order),

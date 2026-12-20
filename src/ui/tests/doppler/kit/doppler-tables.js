@@ -14,6 +14,8 @@ export const probeName = (p, gate = '') => (gate ? p.byGate[gate] : p.name);   /
 // so their forward flow is below the baseline (away) and the a-wave reversal above it.
 // `short` is the vessel's one abbreviation (CHA, RPV, RHV…): the strip and foot name the vessel by it, and the Tests vessel menu shows it when the full name has no room
 // (vessel-groups.ts vesselLabel; Mohammad, 4 Dec: "When there is no space for the name of the vessel in the drop down selector it should use abbreviated name").
+/** @typedef {{ id: string, short: string, kind: string, normal: number[] | null, away?: boolean, name?: string, byGate?: Record<string, string> }} Probe */
+/** @type {Probe[]} */
 export const PROBES = [
   { id: 'PV_TRUNK', short: 'MPV', kind: 'portal', normal: PROBE_NORMAL.PV_TRUNK },
   { id: 'PVH_R', short: 'RPV', kind: 'portal', normal: PROBE_NORMAL.PVH_R },
@@ -38,6 +40,7 @@ export const PROBES = [
 for (const p of PROBES) p.name = p.kind === 'tips' ? `${p.short} ${stentCourse(EDGES[EI[p.id]])}` : p.short;
 // The fade a row takes when it comes in, and the two answers of the ?perf surfaces list: made once (animate() reads its keyframes and timing as it is called).
 // The sentences that name a stent, made once for each of the two (the stent is 'TIPS' or 'DIPS'), and the resistive index's words for each hundredth.
+/** @type {Record<string, string>} */
 export const NOTE_BACK = {}, NOTE_SLOW = {}, NOTE_NOT_EXPECTED = {};
 for (const st of ['TIPS', 'DIPS']) {
   NOTE_BACK[st] = `Expected with a ${st}: flow is directed retrograde toward the stent.`;
@@ -51,6 +54,7 @@ for (const st of ['TIPS', 'DIPS']) {
 // extremes, as before. A reversed diastole counts as zero flow.
 export const resistive = (hi, lo) => (hi > 0.5 ? (hi - Math.max(0, lo)) / hi : 0);
 export const arteryRI = (r) => (r.beatPi >= 0 ? resistive(r.beatHi, r.beatLo) : resistive(r.vmax, r.vmin));
+/** @type {string[]} */
 export const RI_TEXT = [];
 for (let i = 0; i <= 100; i++) RI_TEXT.push(`Resistive index ${fmt(i / 100, 2)}`);
 // A stent's name with the gate it samples at, for each gate (the label in the strip), and the strip's settings words for each window.

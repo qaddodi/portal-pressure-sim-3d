@@ -54,7 +54,7 @@ export function nameSpots(name) {
   const at = ORGAN_LABELS.find((q) => q[0] === name), rings = outlineOf(NAME_ORGAN[name]);   // alloc-rare: a caption's spots are worked out the first time that name is asked and kept in `kept` (and the outlines in `outlines`), never again
   let out = [];   // alloc-rare: a caption's spots are worked out the first time that name is asked and kept in `kept` (and the outlines in `outlines`), never again
   if (at && rings?.length) {
-    const [, ax, ay] = at, own = inside(rings, ax, ay), cands = [];   // alloc-rare: a caption's spots are worked out the first time that name is asked and kept in `kept` (and the outlines in `outlines`), never again
+    const [, ax, ay] = /** @type {[string, number, number]} */ (at), own = inside(rings, ax, ay), cands = [];   // alloc-rare: a caption's spots are worked out the first time that name is asked and kept in `kept` (and the outlines in `outlines`), never again
     for (let dx = -REACH; dx <= REACH; dx += STEP) for (let dy = -REACH; dy <= REACH; dy += STEP) {
       if (!dx && !dy) continue;
       const d = Math.hypot(dx, dy), x = ax + dx, y = ay + dy;

@@ -1,4 +1,5 @@
 // @ts-check
+
 // The clock a refit glide runs on. A glide that follows the cards (a data card tucked or untucked, a screen turned) starts just after a
 // layout pass and a label pass, on a phone often a frame or two of 100 ms or more. Timed on the wall clock, that frame carries the
 // glide a third of the way in one step: the view seems to snap to its new place and then settle. Here the clock moves on by what the

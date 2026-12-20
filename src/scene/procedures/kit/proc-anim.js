@@ -18,6 +18,38 @@ import { hvpgSev, ppgSev, EUS_SITE_NOTE } from '../../../engine/hales/portal/pre
 import { hvpgNotMeasurable, hvpgReason, HVPG_REASON_WORDS } from '../../../engine/hv-flag.ts';
 // (whether a TIPS has a route: a different question, the right hepatic vein's own patency, which the TIPS is made from; the engine's rule, pressure-cuts.js hvMeasure)
 import { hvMeasure } from '../../../engine/hales/portal/pressure-cuts.js';
+/**
+ * @typedef {object} ProcFrame
+ * @property {number} u @property {number} balloon @property {number} column @property {number} opacity @property {number} step
+ * @property {string} shot @property {number} needle @property {number} wire @property {number} flash @property {number} aim
+ * @property {number} tgt @property {number} fan @property {number} read
+ * @property {number} [coil] @property {number} [fade] @property {number} [plug]
+ */
+/** @typedef {Record<string, number[]>} ProcStops The route's stretches as u (stage.cathStops), each [u0, u1]. */
+/**
+ * @typedef {object} ProcCatheter
+ * @property {string} route @property {number} u @property {number} needle @property {number} wire @property {number} flash @property {number} coil
+ * @property {number} balloon @property {string | undefined} balloonSpan @property {number} column @property {string} columnColor @property {number} aim
+ * @property {number} tgt @property {number} fan @property {number} read @property {number} fade @property {string | null} ring @property {number} clock
+ * @property {number} opacity @property {object[]} labels @property {boolean} keep @property {string | false} follow
+ */
+/**
+ * The stage a procedure plays on (the scene's api).
+ * @typedef {object} ProcStage
+ * @property {(c: ProcCatheter | null) => void} setCatheter
+ * @property {() => ProcStops | null} [cathStops]
+ * @property {(shot: string, ms: number, opt: object) => boolean} cathFocus
+ * @property {() => boolean} [gliding]
+ * @property {() => void} [cathForget]
+ */
+/**
+ * @typedef {object} PlayOpts
+ * @property {boolean} [stepped] @property {number} [to] @property {(() => void) | null} [apply] @property {(() => void) | null} [unapply]
+ * @property {((f: ProcFrame, t: number) => void) | null} [onFrame] @property {((step: number) => void) | null} [onStep]
+ * @property {((mark: object | false | null, names: string[] | null, marks?: object[]) => void) | null} [onMark]
+ * @property {((end: { done: boolean, rewound: boolean }) => void) | null} [onEnd] @property {(() => object) | null} [read]
+ * @property {boolean} [hold] @property {(() => void) | null} [onHold] @property {number} [from] @property {boolean} [park] @property {boolean} [quiet]
+ */
 const rhvShut = (p) => !hvMeasure(p, 'R').passes;
 import { tenthGap } from '../../../engine/hales/core/gap.js';
 const NODE_I = Object.fromEntries(NODES.map((n, i) => [n.id, i]));
@@ -43,10 +75,26 @@ const nextFrame = frameFor('proc-anim');
 // catheter over the wire 1400 -> 2400, BRTO 6200 -> 6200, BATO 6200 -> 9100, EUS scope 4900 -> 5200, glue 5700 -> 6200, HVPG 4000 -> 3400.)
 const LEG = { tips: legMs(ROUTE_LEN.tips), tipsOver: legMs(ROUTE_LEN.tipsOver), tipsCoil: legMs(ROUTE_LEN.tipsCoil), brto: legMs(ROUTE_LEN.brto), brtoC6: legMs(ROUTE_LEN.brtoC6), bato: legMs(ROUTE_LEN.bato), eus: legMs(ROUTE_LEN.eus), eusglue: legMs(ROUTE_LEN.eusglue), ivc: legMs(ROUTE_LEN.ivc), perc: legMs(ROUTE_LEN.perc), hvpg: legMs(ROUTE_LEN.hvpg) };
 /** A table of event times (ms) with the events at or after each `at` moved by `d`, for each [at, d] of moves, in the table as first written. */
-const retime = (T, moves) => {
+/**
+ * @overload
+ * @param {number[]} T
+ * @param {number[][]} moves
+ * @returns {number[]}
+ */
+/**
+ * @overload
+ * @param {Record<string, number>} T
+ * @param {number[][]} moves
+ * @returns {Record<string, number>}
+ */
+/**
+ * @param {number[] | Record<string, number>} T
+ * @param {number[][]} moves
+ */
+function retime(T, moves) {
   const at = (x) => { let d = 0; for (let i = 0; i < moves.length; i++) if (x >= moves[i][0]) d += moves[i][1]; return x + d; };
   return Array.isArray(T) ? T.map(at) : Object.fromEntries(Object.entries(T).map(([k, x]) => [k, at(x)]));
-};
+}
 // BRTO and BATO (one table of gaps, a leg of its own length each).
 const oblitT = (leg) => {
   const travel1 = 300 + leg, inflate0 = travel1 + 900, inflate1 = inflate0 + BALLOON_IN_MS, fill0 = inflate1 + 1200, fill1 = fill0 + 5000, apply = fill1 + 1300;
@@ -80,6 +128,7 @@ const TIPS_STOPS = [TIPS_T.travel1 + 600, TIPS_T.over1 + 300, TIPS_T.inflate1 + 
 const tipsCoilT = () => {
   const T = TIPS_T, cv0 = T.deflate1 + 400, cv1 = cv0 + LEG.tipsCoil, coil0 = cv1 + 500, coil1 = coil0 + 2400, cvOut0 = coil1 + 700, cvOut1 = cvOut0 + LEG.tipsCoil;
   const apply = cvOut1 + 100, back = apply + 600;
+  /** @type {Record<string, number>} */
   const head = { ...T }; delete head.apply; delete head.back; delete head.end;   // (the TIPS's own, to where the balloon is let down)
   return { ...head, cv0, cv1, coil0, coil1, cvOut0, cvOut1, apply, back, end: back + 3000 };
 };
@@ -173,6 +222,7 @@ const EUS_ROW_PV = { at: 'ahead', kicker: 'PV', text: '', unit: 'mmHg', cls: 'pv
 const EUS_CALC = { kicker: 'EUS-PPG', text: '', unit: 'mmHg', cls: '' };
 const EUS_SUM = { key: 's', at: 'sum', mid: true, rows: [EUS_ROW_HV, EUS_ROW_PV], calc: EUS_CALC };   // (mid: placed midway between its two points; HV above PV, as their veins lie, so the leaders never cross: his ask, 6 Nov 2026)
 const EUS_RESULT_CLS = { danger: 'result danger', caution: 'result caution', ok: 'result ok' };
+/** @type {readonly object[]} */
 const NO_MARKS = Object.freeze([]);
 const mmHg = (v) => (Number.isFinite(v) ? v.toFixed(1) : '\u2014');
 // TIPS gradient (below): the catheter all the way in through the stent into the portal trunk (the TIPS leg and the leg over the wire, one
@@ -333,7 +383,7 @@ export const MEASURES = {
       return out;
     },
     // (the engine says whether a catheter can take it, and why not: metrics hvpgValid and hvpgReason)
-    can: (p, m) => (hvpgNotMeasurable(m) ? `No HVPG can be measured: ${HVPG_REASON_WORDS[hvpgReason(m)] ?? 'no hepatic vein can be entered'}.` : ''),
+    can: (p, m) => (hvpgNotMeasurable(m) ? `No HVPG can be measured: ${HVPG_REASON_WORDS[hvpgReason(m) ?? ''] ?? 'no hepatic vein can be entered'}.` : ''),
     apply: (p) => p, had: () => false, undo: (p) => p, before: {},
   },
   // The PPG by interventional radiology, part 1 (AASLD 2024: the portal pressure gradient is the portal vein pressure less the IVC pressure; the right atrial pressure is
@@ -598,6 +648,7 @@ export const READS = { eus: { pv: NaN, hv: NaN, ppg: NaN }, tipsgrad: { pv: NaN,
 // (No params at all: the checks below only read, so one empty record stands in, not a new one each call.)
 const NO_PARAMS = Object.freeze({});
 // (A callout names no stations: one empty list, never written to.)
+/** @type {string[]} */
 const NO_NAMES = [];
 const TRACT = [0.62, 0.86], RPV = [0.86, 0.93];
 // (How far into the right portal vein the TIPS catheter slides over the wire: the wire alone goes on into the trunk.)
@@ -653,18 +704,25 @@ export const stepMarks = (kind, i) => {
  * not out) and flash (0..1 of the portal hit's rings, 0: none) }. stops: the route's stretches as u (stage.cathStops),
  * for the TIPS its tract ({ tract: [u0, u1] }); without them the tract sits where it usually does. into: a record to write it in (a
  * playing procedure keeps one for its frames), else a new one.
+ * @param {string} kind
+ * @param {number} t
+ * @param {ProcStops | null} [stops]
+ * @param {ProcFrame | null} [into]
+ * @param {number} [from]
+ * @returns {ProcFrame}
  */
 export function procFrame(kind, t, stops = null, into = null, from = 0) {
+  const rec = into || /** @type {ProcFrame} */ ({});
   const P = specOf(kind), T = P.T, back = cruise(k01(t, T.back, T.end - 400));   // (going out is a travel leg too)
   const opacity = 1 - k01(t, T.end - 800, T.end);
   const step = t >= T.end ? -1 : stepAt(kind, t), shot = step >= 0 ? P.steps[step][4] : '';
-  if (kind === 'eus') return eusFrame(T, t, back, opacity, step, shot, into || {});
-  if (kind === 'hvpgcath') return hvFrame(T, t, back, opacity, step, shot, into || {});   // alloc-rare: only a caller that gives no record (a test); the run passes its own
-  if (P.readAs) return reachFrame(P, T, t, back, opacity, step, shot, into || {});   // alloc-rare: only a caller that gives no record (a test); the run passes its own
-  if (kind === 'tipsgrad') return gradFrame(T, t, back, opacity, step, shot, stops, into || {}, from);   // alloc-rare: only a caller that gives no record (a test); the run passes its own
-  if (kind === 'eusglue') return glueFrame(T, t, back, opacity, step, shot, into || {});   // alloc-rare: only a caller that gives no record (a test); the run passes its own
+  if (kind === 'eus') return eusFrame(T, t, back, opacity, step, shot, rec);
+  if (kind === 'hvpgcath') return hvFrame(T, t, back, opacity, step, shot, rec);   // alloc-rare: only a caller that gives no record (a test); the run passes its own
+  if (P.readAs) return reachFrame(P, T, t, back, opacity, step, shot, rec);   // alloc-rare: only a caller that gives no record (a test); the run passes its own
+  if (kind === 'tipsgrad') return gradFrame(T, t, back, opacity, step, shot, stops, rec, from);   // alloc-rare: only a caller that gives no record (a test); the run passes its own
+  if (kind === 'eusglue') return glueFrame(T, t, back, opacity, step, shot, rec);   // alloc-rare: only a caller that gives no record (a test); the run passes its own
   if (P.graft) {
-    const f = into || {};   // alloc-rare: only a caller that gives no record (a test, a pure read); the run passes its own
+    const f = rec;   // alloc-rare: only a caller that gives no record (a test, a pure read); the run passes its own
     f.u = 0; f.balloon = 0; f.column = 0; f.opacity = opacity; f.step = step; f.shot = shot; f.needle = 0; f.wire = 0; f.flash = 0; f.aim = 0; f.tgt = 0; f.fan = 0; f.read = 0;
     return f;
   }
@@ -674,7 +732,7 @@ export function procFrame(kind, t, stops = null, into = null, from = 0) {
     const go = cruise(k01(t, T.cv0, T.cv1)) * (1 - cruise(k01(t, T.cvOut0, T.cvOut1)));
     const u = (c * cruise(k01(t, T.travel0, T.travel1)) + (1 - c) * go) * (1 - back);
     const wd = c + (1 - c) * ease(k01(t, T.wire0, T.wire1)), wire = t >= T.wire0 ? Math.max(u, wd - (wd - u) * Math.min(1, back * 3)) : 0;
-    const f = into || {};   // alloc-rare: only a caller that gives no record (a test, a pure read); the run passes its own
+    const f = rec;   // alloc-rare: only a caller that gives no record (a test, a pure read); the run passes its own
     f.u = u; f.balloon = 0; f.column = 0; f.opacity = opacity; f.step = step; f.shot = shot; f.needle = 0; f.wire = wire > u ? wire : 0; f.flash = 0; f.aim = 0; f.tgt = 0; f.fan = 0; f.read = 0;
     f.coil = ease(k01(t, T.coil0, T.coil1));
     return f;
@@ -693,14 +751,14 @@ export function procFrame(kind, t, stops = null, into = null, from = 0) {
     const wd = nd + (1 - nd) * ease(k01(t, T.wire0, T.wire1)), wire = t >= T.wire0 ? Math.max(u, wd - (wd - u) * Math.min(1, back * 3)) : 0;
     const flash = t > T.flash0 && t < T.flash1 ? k01(t, T.flash0, T.flash1) : 0;
     const balloon = easeMove(k01(t, T.inflate0, T.inflate1)) * (1 - easeMove(k01(t, T.deflate0, T.deflate1)));
-    const f = into || {};   // alloc-rare: only a caller that gives no record (a test, a pure read); the run passes its own
+    const f = rec;   // alloc-rare: only a caller that gives no record (a test, a pure read); the run passes its own
     f.u = u; f.balloon = balloon; f.column = 0; f.opacity = opacity; f.step = step; f.shot = shot; f.needle = needle; f.wire = wire > u ? wire : 0; f.flash = flash; f.aim = 0; f.tgt = 0; f.fan = 0; f.read = 0;
     f.coil = coils ? ease(k01(t, T.coil0, T.coil1)) : 0;   // (the coil stays in the vein once it is out)
     return f;
   }
   if (P.device) {
     // PARTO and CARTO: the catheter in to the shunt, the plug opening (or the coils pushed out) there, the fill behind it, the catheter out; the device stays. No balloon.
-    const f = into || {};   // alloc-rare: only a caller that gives no record (a test, a pure read); the run passes its own
+    const f = rec;   // alloc-rare: only a caller that gives no record (a test, a pure read); the run passes its own
     const go = ease(k01(t, T.dev0, T.dev1));
     f.u = cruise(k01(t, T.travel0, T.travel1)) * (1 - back); f.balloon = 0; f.opacity = opacity; f.step = step; f.shot = shot; f.needle = 0; f.wire = 0; f.flash = 0; f.aim = 0; f.tgt = 0; f.fan = 0; f.read = 0;
     f.column = ease(k01(t, T.fill0, T.fill1)) * (1 - ease(k01(t, T.fillOut, T.fillEnd)));
@@ -710,7 +768,7 @@ export function procFrame(kind, t, stops = null, into = null, from = 0) {
   const u = cruise(k01(t, T.travel0, T.travel1)) * (1 - back);
   const balloon = easeMove(k01(t, T.inflate0, T.inflate1)) * (1 - easeMove(k01(t, T.deflate, T.back)));
   const column = ease(k01(t, T.fill0, T.fill1)) * (1 - ease(k01(t, T.fillOut, T.deflate)));
-  const f = into || {};   // alloc-rare: only a caller that gives no record (a test, a pure read); the run passes its own
+  const f = rec;   // alloc-rare: only a caller that gives no record (a test, a pure read); the run passes its own
   f.u = u; f.balloon = balloon; f.column = column; f.opacity = opacity; f.step = step; f.shot = shot; f.needle = 0; f.wire = 0; f.flash = 0; f.aim = 0; f.tgt = 0; f.fan = 0; f.read = 0;
   return f;
 }
@@ -814,6 +872,11 @@ const BACK_SPEED = 1.6, RUSH_SPEED = 6, AUTO_HOLD = 1600, LAND_MS = 160, STILL_M
  * before its start. park (stepped only): the run starts already standing at stop `to`, the clock there, without playing the steps before it and without calling apply()
  * (the model already has the change: Back onto a played-through slide, his ask, 10 Nov 2026); going back past T.apply still calls unapply(). Returns { next, back, to, stop({ home }), running, at, step }.
  */
+/**
+ * @param {ProcStage} stage
+ * @param {string} kind
+ * @param {PlayOpts} [opts]
+ */
 export function playProcedure(stage, kind, { stepped = false, to = 0, apply = null, unapply = null, onFrame = null, onStep = null, onMark = null, onEnd = null, read = null, hold = false, onHold = null, from = 0, park = false, quiet = false } = {}) {
   const P = specOf(kind), T = P.T, n = P.stops.length, rd = READS[kind];
   // (hold: the last step stops where the stent is in and the balloon down, the catheter still in, for a reading to go on from there (release); from: the place, u,
@@ -826,6 +889,7 @@ export function playProcedure(stage, kind, { stepped = false, to = 0, apply = nu
   // (One record for the frame and one for the catheter, kept for the whole run and written in place: the stage reads the catheter's as it
   // is given, and holds it only to read it again, so the last frame's values are what it keeps.)
   const fr = { u: 0, balloon: 0, column: 0, opacity: 0, step: 0, shot: '', needle: 0, wire: 0, flash: 0, aim: 0, tgt: 0, fan: 0, read: 0, coil: 0, fade: 0 };
+  /** @type {ProcCatheter} */
   const cat = { route: P.route || kind, u: 0, needle: 0, wire: 0, flash: 0, coil: 0, balloon: 0, balloonSpan: P.balloonSpan, column: 0, columnColor: kind === 'eusglue' ? 'var(--dev-glue)' : P.columnColor || 'var(--tr-scler)', aim: 0, tgt: 0, fan: 0, read: 0, fade: 0, ring: null, clock: 0, opacity: 0, labels: [], keep: !quiet, follow: false };   // (quiet: a measurement the learner starts from a card stands alone, as the HVPG catheter's readings do: the figure's names fade away while the needle works, setCatheter, and come back after)
   // (The procedure's clock, in ms of the sequence, 1 ms a ms forward and BACK_SPEED back: a reversible clock, so Back or Next while a step is still
   // moving slows the catheter and turns it round over D_FLIP, never in one frame. It lands exactly on each stop; the steps hold there.)

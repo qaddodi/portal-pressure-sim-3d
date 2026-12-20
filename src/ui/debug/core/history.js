@@ -35,8 +35,10 @@ export function packSamples(samples) {
 /** The inverse: every sample whole. */
 export function unpackSamples(samples) {
   const out = [];
+  /** @type {{ c: *, L: *, K: *, W?: * }} */
   let prev = { c: null, L: null, K: null };
   for (const q of samples) {
+    /** @type {{ t: *, c: *, L: *, K: *, W?: * }} */
     const s = { t: q.t, c: 'c' in q ? q.c : prev.c, L: 'L' in q ? q.L : prev.L, K: 'K' in q ? q.K : prev.K };
     if ('W' in q ? q.W !== undefined : prev.W !== undefined) s.W = 'W' in q ? q.W : prev.W;
     out.push(s); prev = s;

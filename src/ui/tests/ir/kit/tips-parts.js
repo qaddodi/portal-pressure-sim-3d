@@ -1,5 +1,6 @@
 import { STENT_RANGE as RANGE } from '../../../deck/kit/table-marks.js';
-import { stentBand, gateKindsOf, reductionJet, lumenShown } from '../../../../engine/hales/portal/stent-geom.js';
+import { reductionJet, lumenShown } from '../../../../engine/hales/portal/stent-geom.js';
+import { stentBand, gateKindsOf } from '../../../../engine/stent-typed.js';
 /** The stents the Tests view reads, in the order it names them: the TIPS, then the DIPS. (A drawn stent has no metrics yet: plan §8.) */
 export const stentIds = (p, out = []) => { out.length = 0; if (p?.tips?.on) out.push('TIPS'); if (p?.dips?.on) out.push('DIPS'); return out; };
 /** The Doppler card's own range for an 8 to 10 mm stent's peak velocity, cm/s (doppler.js, topology.js: 90 to 190; one copy, table-marks.js). */

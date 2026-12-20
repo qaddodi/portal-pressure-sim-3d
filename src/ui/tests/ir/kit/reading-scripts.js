@@ -52,6 +52,9 @@ function scripts() {
   // (The trace's height on the procedure's own clock: the script's level with the beat and breath on it, the pulse softened where damp says. The monitor
   // records the same wave on the patient's heart rate, trace-tape.js; this is that trace with no model beside it, for the tests.)
   const at = (lv, damp) => (t, v) => { const p = lv(t, v); return fin(p) ? p + clockWave(t, damp(t)) : NaN; };
+  // (Until a reading is taken, the number is the live vein's, as the figure's callout beside the tip prints it (the model's frame, else the slide's
+  // numbers), so it never jumps when the reading lands; the gradient until taken is the difference of the two as printed.)
+  const live = (fp) => store.get().frame?.metrics || fp, nodes = (fp) => store.get().frame?.P || null;
 
   // HVPG: the free sweep, the balloon up and the pressure riding it to the wedge, the wedge read once the column has held, then the HVPG.
   const hc = clockOf([['hvpgcath', H.travel1 + 300, H.deflate0]]), hs = (x) => hc.S('hvpgcath', x);
@@ -74,8 +77,9 @@ function scripts() {
     result: { show: hH - 400, at: hH, lo: 'a', hi: 'b', key: 'g', word: 'HVPG', sev: hvpgSev },
     ticks: [[hI0, 'balloon up']],
     marks: [hF, hW, hH],
+    damp: hDamp, at: at(hLv, hDamp), ymax: ymaxOf,
+    vals: (fp, o) => { const m = live(fp), R = READS.hvpgcath; o.a = r1(or(R.fh, m?.fhvp)); o.b = r1(or(R.wh, m?.whvp)); o.g = r1(or(R.hv, o.b - o.a)); return o; },
   };
-  hvpg.damp = hDamp; hvpg.at = at(hLv, hDamp);
 
   // EUS-PPG: the needle in the left portal vein, out, in the left hepatic vein (each reading a trace of its own: between them the needle is in neither), then the gradient
   // (taken once the needle is out of the hepatic vein: the clock runs on to the scope's way back, so it is reached).
@@ -101,8 +105,9 @@ function scripts() {
     result: { show: eG - 400, at: eG, lo: 'b', hi: 'a', key: 'g', word: 'EUS-PPG', sev: hvpgSev },
     ticks: [[eHv0, 'needle in HV']],
     marks: [eA, eB, eG],
+    damp: eDamp, at: at(eLv, eDamp), ymax: ymaxOf,
+    vals: (fp, o) => { const P = nodes(fp), R = READS.eus; o.a = r1(or(R.pv, P ? P[NI.LPV] : fp?.lpv)); o.b = r1(or(R.hv, P ? P[NI.LHV] : fp?.lhv)); o.g = r1(or(R.ppg, o.a - o.b)); return o; },
   };
-  eus.damp = eDamp; eus.at = at(eLv, eDamp);
 
   // PPG by IR: the catheter from the neck reads the IVC; then, another way in, the portal vein through the skin and the liver; then the gradient.
   const pc = clockOf([['irivc', I.travel1 + 300, I.back], ['irpv', P.travel1 + 300, P.back]]), pi = (x) => pc.S('irivc', x), pp = (x) => pc.S('irpv', x);
@@ -126,8 +131,9 @@ function scripts() {
     result: { show: pG - 400, at: pG, lo: 'a', hi: 'b', key: 'g', word: 'PPG', sev: ppgSev },
     ticks: [[pP0, 'portal vein']],
     marks: [pA, pB, pG],
+    damp: pDamp, at: at(pLv, pDamp), ymax: ymaxOf,
+    vals: (fp, o) => { const m = live(fp); o.a = r1(or(READS.irivc.iv, m?.ivc)); o.b = r1(or(READS.irpv.pv, m?.pv)); o.g = r1(or(READS.irpv.ppg, o.b - o.a)); return o; },
   };
-  ppg.damp = pDamp; ppg.at = at(pLv, pDamp);
 
   // The gradient through a TIPS (the PSG: UI review I-03, 4 Dec 2026; one name; the result word is the name alone: gradients only, his 4 Dec 10:14 AM): the catheter through the stent reads
   // the portal vein, is drawn back (the reading falls with it) and reads the IVC; then the gradient.
@@ -152,18 +158,10 @@ function scripts() {
     result: { show: gG - 400, at: gG, lo: 'b', hi: 'a', key: 'g', word: PSG.short, sev: psgSev },
     ticks: [[gP0, 'drawn back']],
     marks: [gA, gB, gG],
+    damp: gDamp, at: at(gLv, gDamp), ymax: ymaxOf,
+    vals: (fp, o) => { const m = live(fp), R = READS.tipsgrad; o.a = r1(or(R.pv, m?.pv)); o.b = r1(or(R.iv, m?.ivc)); o.g = r1(or(R.ppg, o.a - o.b)); return o; },
   };
-  tips.damp = gDamp; tips.at = at(gLv, gDamp);
 
-  // (The readings, as the procedure's callouts print them once each is taken, the slide's numbers until then.)
-  // (Until a reading is taken, the number is the live vein's, as the figure's callout beside the tip prints it (the model's frame, else the slide's
-  // numbers), so it never jumps when the reading lands; the gradient until taken is the difference of the two as printed.)
-  const live = (fp) => store.get().frame?.metrics || fp, nodes = (fp) => store.get().frame?.P || null;
-  hvpg.vals = (fp, o) => { const m = live(fp), R = READS.hvpgcath; o.a = r1(or(R.fh, m?.fhvp)); o.b = r1(or(R.wh, m?.whvp)); o.g = r1(or(R.hv, o.b - o.a)); return o; };
-  eus.vals = (fp, o) => { const P = nodes(fp), R = READS.eus; o.a = r1(or(R.pv, P ? P[NI.LPV] : fp?.lpv)); o.b = r1(or(R.hv, P ? P[NI.LHV] : fp?.lhv)); o.g = r1(or(R.ppg, o.a - o.b)); return o; };
-  ppg.vals = (fp, o) => { const m = live(fp); o.a = r1(or(READS.irivc.iv, m?.ivc)); o.b = r1(or(READS.irpv.pv, m?.pv)); o.g = r1(or(READS.irpv.ppg, o.b - o.a)); return o; };
-  tips.vals = (fp, o) => { const m = live(fp), R = READS.tipsgrad; o.a = r1(or(R.pv, m?.pv)); o.b = r1(or(R.iv, m?.ivc)); o.g = r1(or(R.ppg, o.a - o.b)); return o; };
-  for (const S of [hvpg, eus, ppg, tips]) S.ymax = ymaxOf;
   return { hvpg, eus, ppg, tips };
 }
 let SCRIPTS = null;

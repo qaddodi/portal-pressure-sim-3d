@@ -32,6 +32,8 @@ export function segHitsBox(sg, r, m) {
  *  The index is built in one of two kept buffers (segments, buckets and their lists reused, written in place: a rebuild allocates only
  *  when the picture has more segments or buckets than ever before), so the one a caller holds stays whole while the next is built in the
  *  other; an index older than the one before it has been written over. */
+/** @typedef {{ x0: number, y0: number, x1: number, y1: number, hw: number, stamp: number, id: string | null }} Seg */
+/** @returns {{ segs: Seg[], grid: Map<number, Seg[]>, cell: number, stamp: number, pool: Seg[], ver: number, near: object[], nearVer: number, nearX: number, nearY: number }} */
 const newIdx = () => ({ segs: [], grid: new Map(), cell: 64, stamp: 0, pool: [], ver: 0, near: [], nearVer: -1, nearX: NaN, nearY: NaN });
 const BUFS = [newIdx(), newIdx()];
 let bufAt = 0, CUM = new Float64Array(512);

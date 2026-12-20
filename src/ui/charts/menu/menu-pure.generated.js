@@ -26,7 +26,10 @@ export const MENU = [
 const BY_ID = Object.fromEntries(MENU.map((m) => [m.id, m]));
 
 /** The treatments offered to a patient (their settings): the menu's records in its order, less those already in place or not suited to him; `rows`
- *  (the slide's list of ids) offers only those. */
+ *  (the slide's list of ids) offers only those.
+ * @param {*} params
+ * @param {string[]|null} [rows]
+ */
 export function menuOptions(params, rows = null) {
   const p = params || {}, want = Array.isArray(rows) ? rows.filter((id) => BY_ID[id]) : null;
   return MENU.filter((m) => (!want || want.includes(m.id)) && !m.has(p) && m.can(p));
@@ -44,5 +47,5 @@ export function menuPoints(opts, outs) {
 }
 /** The PPG's rating colour token for a dot ('ok', 'caution', 'danger'), from the app's own cut-offs. Across a stent the gradient is the PSG, on its post-TIPS target (under 12);
  *  before one the PPG is red from 10 on the engine's PPG_CUTS (4 Dec), never on the 12 (his ruling Q11 A, 3 Dec 2026). */
-export const ratingTok = (ppg, stent = false) => (stent ? psgSev(ppg) : SEV_OF_RATE[RATE.ppg(ppg, {})[0]] || 'ok');
+export const ratingTok = (ppg, stent = false) => (stent ? psgSev(ppg) : SEV_OF_RATE[RATE.ppg(ppg)[0]] || 'ok');
 // (The chart's geometry and its names are frame.ts's: menuGeo and dot-labels.ts, measured, 2 Dec. The numbered key under the chart is gone: owner's pick B.)

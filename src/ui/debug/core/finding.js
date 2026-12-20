@@ -5,6 +5,9 @@
 //
 // scope: { specimen | slide | step, device, look }, whichever the tool knows (strings only).
 
+/** @typedef {{ rule: string, sev: 'fail'|'warn'|'note', what: string, where: string, why?: string, owner?: string, at?: string, scope?: Record<string, string> }} Finding */
+/** @typedef {{ rule?: string, sev?: string, what?: string, where?: string, why?: string, owner?: string, at?: string|number, scope?: object|null }} FindingParts */
+
 export const SEVS = ['fail', 'warn', 'note'];
 const SCOPE_KEYS = ['specimen', 'slide', 'step', 'deck', 'device', 'look'];
 
@@ -13,13 +16,19 @@ export const sevOf = (s) => (s === 'bad' || s === 'error' || s === 'fail' ? 'fai
 
 const tidyScope = (s) => {
   if (!s || typeof s !== 'object') return undefined;
+  /** @type {Record<string, string>} */
   const o = {};
   for (const k of SCOPE_KEYS) if (s[k] != null && s[k] !== '') o[k] = String(s[k]);
   return Object.keys(o).length ? o : undefined;
 };
 
-/** A Finding from its parts; every field a string, `sev` one of SEVS, empty optional fields left out. */
+/**
+ * A Finding from its parts; every field a string, `sev` one of SEVS, empty optional fields left out.
+ * @param {FindingParts} [parts]
+ * @returns {Finding}
+ */
 export function finding({ rule, sev, what, where, why, owner, at, scope } = {}) {
+  /** @type {Finding} */
   const f = { rule: String(rule || 'unknown'), sev: sevOf(sev), what: String(what ?? ''), where: String(where ?? '') };
   if (why) f.why = String(why);
   if (owner) f.owner = String(owner);

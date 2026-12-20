@@ -229,6 +229,7 @@ const KEY_CHEV_IDS = new Set(['V_INT', 'V_COL', 'V_IMV', 'V_SPL', 'SV_MID', 'V_S
 // A vein that carries an open collateral's blood on: the ascending lumbar collateral (C9) empties into the azygos
 // arch, so the azygos (AZY_SVC) beside it keeps its chevrons while the collateral is open.
 export const KEY_CHEV_LANES = { AZY_SVC: ['C9'] };
+/** @type {(id: string, i?: number, list?: string[]) => boolean} */
 const NEVER = () => false;
 /** Whether vessel `e` keeps its chevrons under Key chevrons only; `open(id)`: whether collateral `id` is drawn open. */
 export function keyChevron(e, open = NEVER) {
@@ -693,12 +694,17 @@ export function chainParents(items, out = new Int32Array(items.length)) {
  * `easing`: whether a weight or a B is still on its way (the figure is kept awake).
  */
 export function createStreamChain() {
+  /**
+   * @typedef {{ par: (string | number)[], root: (string | number)[], A: number[], B: number[], w: number[], ef: number[], et: number[], easing: boolean,
+   *   step: (items: StreamItem[], shareW?: number, shareB?: number) => StreamChain }} StreamChain */
+  /** @typedef {{ key: string, s0: number, sj: number, m?: boolean, down?: unknown, up?: unknown }} StreamItem */
   // Each key's state lives in slot `SK.get(key)` of these lists (one list a field), written in place; a slot freed when its key goes is
   // used again by the next key. (Fields: p parent key, r root key, w weight, B, A, sj, s0, pA, pB, fresh, stable.)
   const SK = new Map(), sKey = [], sLive = [], sP = [], sR = [], sW = [], sB = [], sBt = [], sA = [], sSj = [], sS0 = [], sPA = [], sPB = [], sFresh = [], sStable = [], free = [];
   let slots = 0;
   const close = (v, to, k, tol) => (Math.abs(to - v) <= tol ? to : v + (to - v) * k);
-  const api = { par: [], root: [], A: [], B: [], w: [], ef: [], et: [], easing: false };
+  /** @type {StreamChain} */
+  const api = { par: [], root: [], A: [], B: [], w: [], ef: [], et: [], easing: false, step: () => api };   // (step is set below)
   // (Kept from call to call so a step makes no Map, Set, array or closure: the parent of each item and whether it is done (2: being
   // visited), the index of each key, the stamp that marks a key for this call, and the call's items and easing shares.)
   const parIx = [], done = [], keepK = [];   // (keepK: the parent each item is drawn through now, chainParentsInto's keep)

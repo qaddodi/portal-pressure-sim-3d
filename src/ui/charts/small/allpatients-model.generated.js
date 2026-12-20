@@ -54,6 +54,8 @@ export function cohortSteps(s, deck) {
 
 /** The series in shown units from the run's states (outs, in the order cohortSteps made its steps): [{ name, c, clear, pace, pts: [{ m, hvpg, lsm, plt }] }], a point
  *  every three months from before to one year, or to two where the model adds a year; null when a state is missing or not a number. */
+/** @typedef {{ m: number, [k: string]: number }} Pt */
+/** @typedef {{ name: string, c: *, clear: *, pace: *, pts: Pt[] }} Series */
 export function seriesOf(s, deck, outs) {
   const made = cohortSteps(s, deck);
   if (!made || !Array.isArray(outs) || outs.length !== made.steps.length) return null;
@@ -75,16 +77,18 @@ export function seriesOf(s, deck, outs) {
       }
       t0 += st.days;
     }
+    /** @type {Pt[]} */
     const pts = [];
     for (const m of MONTHS) {
       const g = got.get(m);
       if (!g) break;
+      /** @type {Pt} */
       const pt = { m };
       KEYS.forEach((k, j) => { const v = g.row ? g.row[j + 1] : g.fp[k]; pt[k] = Number.isFinite(v) ? v * mx[k] : NaN; });
       if (KEYS.some((k) => !Number.isFinite(pt[k]))) return null;
       pts.push(pt);
     }
-    if (pts.length < 2 || pts[0].m !== 0 || pts.length !== MONTHS.indexOf(pts.at(-1).m) + 1) return null;
+    if (pts.length < 2 || pts[0].m !== 0 || pts.length !== MONTHS.indexOf(/** @type {Pt} */ (pts.at(-1)).m) + 1) return null;
     out.push({ name: p.name, c: p.c, clear: p.clear, pace: p.pace, pts });
   }
   return out;
@@ -131,6 +135,13 @@ const LO = 2, HI = 16;
  *  ser: the series, or null (the frame alone). foot: the small print, a list of sentences, under the chart (a phone: under the key). */
 /** The least a phone's plot is drawn (px) where its card has no more room. */
 export const PLOT_MIN = 150;
+/**
+ * @param {number} W
+ * @param {Series[]|null} ser
+ * @param {string[]} [foot]
+ * @param {((f: number) => { w: (x: number) => number, pitch: number })|null} [need]
+ * @param {number} [maxH]
+ */
 export function layout(W, ser, foot = [], need = null, maxH = 0) {
   const phone = W < PHONE_W;
   const f = phone ? 12 : clamp(Math.round(W / 66 * 2) / 2, 12, 15.5), lh = 1.34 * f;
@@ -163,14 +174,15 @@ export function layout(W, ser, foot = [], need = null, maxH = 0) {
   const lo = ser ? Math.min(LO, Math.floor(Math.min(...ser.flatMap((p) => p.pts.map((q) => q.hvpg))) - 0.5)) : LO;
   const hi = ser ? Math.max(HI, Math.ceil(Math.max(...ser.flatMap((p) => p.pts.map((q) => q.hvpg))) + 1)) : HI;
   const py = cap, B = chartH - foot_h - 0.2 * f, T = py + 0.8 * f, L = 2.5 * f, R = plotW - 0.8 * f;
-  const end = ser ? Math.max(...ser.map((p) => p.pts.at(-1).m)) : 24;
+  const end = ser ? Math.max(...ser.map((p) => /** @type {Pt} */ (p.pts.at(-1)).m)) : 24;
   const lead = 1.1 * f, right = 3.4 * f, span = R - L - lead - right;
   const X = (m) => L + lead + (m / 24) * span, Y = (v) => B - ((v - lo) / (hi - lo)) * (B - T);
   // (every 2 mmHg where the labels keep TICK_PITCH_MIN apart, else every 5 or 10, so the cut-off's own label stays on the step: the one tick rule, axes.ts)
   const ticks = [], tStep = tickStep((B - T) / (hi - lo), [2, 5, 10]);
   for (let v = Math.ceil(lo / tStep) * tStep; v <= hi; v += tStep) if (v !== CUT && Y(v) > T - 1 && B - Y(v) > 0.6 * f) ticks.push(v);
-  const xt = [[0, 'Before'], [6, '6 mo'], [12, '1 year'], [18, '18 mo'], [24, '2 years']].filter(([m]) => m <= end);
-  const G = { phone, W, H, f, lh, r, cap, foot: foot_h, note, py, B, T, L, R, plotW, chartH, lo, hi, X, Y, ticks, xt, end, blockH, lead, span };
+  const xt = /** @type {[number, string][]} */ ([[0, 'Before'], [6, '6 mo'], [12, '1 year'], [18, '18 mo'], [24, '2 years']]).filter(([m]) => m <= end);
+  const base = { phone, W, H, f, lh, r, cap, foot: foot_h, note, py, B, T, L, R, plotW, chartH, lo, hi, X, Y, ticks, xt, end, blockH, lead, span };
+  const G = /** @type {typeof base & { words?: *, key?: * }} */ (base);
   if (!ser) return G;
   // The words on the chart: the start values over the rings, the 1 and 2 year values beside their dots, each column moved apart along y.
   const gap = 1.22 * f, col = (m, up, dx) => dodge(ser.filter((p) => at(p, m, 'hvpg') != null).map((p) => ({ p, v: at(p, m, 'hvpg'), y: Y(at(p, m, 'hvpg')) - up })), gap, T + 0.5 * f, B - 0.5 * f)

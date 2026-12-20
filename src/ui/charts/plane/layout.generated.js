@@ -357,12 +357,15 @@ export function diagOf(pl, X, Y, fs = 13) {
   if (label) boxes.push(label.box);
   return { seg, boxes, label };
 }
+/** @typedef {{ text: string, x: number, y: number, anchor: string, box: number[] }} IsoLabel */
 /** The rays alone, with no names: [{ r, seg, atTop }], their thin boxes, and each ray's own boxes. null as isoOf. */
 export function isoRays(pl, X, Y) {
   const iso = pl.iso;
   const rays = (Array.isArray(iso) ? iso : iso?.rays || []).filter((r) => Number.isFinite(r) && r > 0);
   if (!rays.length || (pl.x.min ?? 0) !== 0 || (pl.y.min ?? 0) !== 0) return null;
-  const lines = [], rayBoxes = [], own = [];
+  /** @type {{ r: number, seg: { x1: number, y1: number, x2: number, y2: number }, atTop: boolean, label: IsoLabel|null }[]} */
+  const lines = [];
+  const rayBoxes = [], own = [];
   for (const r of [...rays].sort((a, b) => a - b)) {
     const xe = Math.min(pl.x.max, pl.y.max / r), ye = r * xe, atTop = pl.y.max / r < pl.x.max;
     const seg = { x1: X(0), y1: Y(0), x2: X(xe), y2: Y(ye) }, n = Math.max(1, Math.ceil(Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1) / 8)), mine = [];
@@ -400,6 +403,7 @@ export function isoOf(pl, X, Y, fr, fs = 13, avoid = []) {
   const order = lines.map((l, k) => k).sort((a, b) => lines[b].r - lines[a].r);
   for (const k of order) {
     const l = lines[k], len = Math.hypot(l.seg.x2 - l.seg.x1, l.seg.y2 - l.seg.y1);
+    /** @type {IsoLabel|null} */
     let found = null;
     // (At the end of its ray first, in full and then as its number; only then further in. A name slid in over the plot takes room the points' names need.)
     // (Clear of the points as well; else, in a plot where a point stands in every gap, clear of the other names and rays and over the point, never over a line.)
@@ -409,12 +413,11 @@ export function isoOf(pl, X, Y, fr, fs = 13, avoid = []) {
       const text = `R = ${l.r}`, w = est(text, fs, 0.62), { seg } = l;
       const label = l.atTop ? { text, anchor: 'start', x: seg.x2 + 5, y: seg.y2 + fs * 0.95 } : { text, anchor: 'end', x: seg.x2 - 4, y: seg.y2 - 4 };
       const x0 = label.anchor === 'start' ? label.x : label.x - w;
-      label.box = [x0 - 2, label.y - fs * 0.8 - 2, x0 + w + 2, label.y + fs * 0.25 + 2];
-      found = label;
+      found = { ...label, box: [x0 - 2, label.y - fs * 0.8 - 2, x0 + w + 2, label.y + fs * 0.25 + 2] };
     }
     taken.push(found.box); l.label = found;
   }
-  const boxes = [...rayBoxes, ...lines.map((l) => l.label.box)];
+  const boxes = [...rayBoxes, ...lines.map((l) => /** @type {IsoLabel} */ (l.label).box)];
   return { lines: lines.map(({ r, seg, label }) => ({ r, seg, label })), boxes };
 }
 /** The plane's lines as thin boxes words keep clear of: the cut-offs, the outlined boxes' edges, the diagonal and the lines of equal resistance. */
@@ -513,7 +516,7 @@ function placeNamesOnce(pts, fr, fs, r = 8, avoid = [], cross = [], pad = 0) {
   // and, when one is still left, with the dots' clear air and the words a size smaller and a name across a thin line (a cut-off, a ray, a trail) before it is left out. Each leader that does
   // cross is marked forced. Tried only then, so the rule holds wherever it can.)
   let pick = strictRun;
-  for (const [strict, av, tight] of [[false, avoidAll, false], [false, avoidAll.filter((o) => Math.min(o[2] - o[0], o[3] - o[1]) > 8), true]]) {
+  for (const [strict, av, tight] of /** @type {[boolean, *[], boolean][]} */ ([[false, avoidAll, false], [false, avoidAll.filter((o) => Math.min(o[2] - o[0], o[3] - o[1]) > 8), true]])) {
     if (!pick.bs[0]) break;
     const t = run(strict, av, tight);
     if (t.bs[0] < pick.bs[0]) pick = t;
@@ -568,10 +571,10 @@ function placeOnce(pts, fr, fs, r, avoid, first, cross = [], pad = 0, strict = t
   const out = new Array(pts.length).fill(null), named = [];
   for (const [p, i] of order) {
     // (The name on one line, then broken into narrower and narrower columns, so it can sit beside its point between two lines.)
-    const full = [[p.name], ...[Math.max(60, (fr.R - fr.L) / 3), 8 * fs, 6 * fs, 4 * fs].map((w) => fitWords(p.name, w, fs, 3))].filter(Boolean)
+    const full = [[p.name], ...[Math.max(60, (fr.R - fr.L) / 3), 8 * fs, 6 * fs, 4 * fs].map((w) => fitWords(p.name, w, fs, 3))].filter((x) => x != null)
       .filter((ls, k, all) => all.findIndex((o) => o.join('\n') === ls.join('\n')) === k);
     // (The short name, too, on one line and then broken: "Cirrhosis + meal" beside a crowded phone's points as two short lines.)
-    const shorts = p.short ? [[p.short], ...[8 * fs, 5 * fs].map((w) => fitWords(p.short, w, fs, 3))].filter(Boolean).filter((ls, k, all) => all.findIndex((o) => o.join('\n') === ls.join('\n')) === k) : null;
+    const shorts = p.short ? [[p.short], ...[8 * fs, 5 * fs].map((w) => fitWords(p.short, w, fs, 3))].filter((x) => x != null).filter((ls, k, all) => all.findIndex((o) => o.join('\n') === ls.join('\n')) === k) : null;
     // (over: the lines it may sit across are no bar, and the place crossing the fewest wins.)
     // (own: the name sits nearer its own point than any other, by 10 px, so two points close together never swap names.)
     const owns = (b) => pts.every((q) => q === p || Math.hypot(...near2(b, q)) >= Math.hypot(...near2(b, p)) + 10);
@@ -697,7 +700,10 @@ export const zoneRect = (pl, z) => {
 
 /** Each zone's words (and each outlined box's) placed in the room the names and lines leave: [{ z, cls, x, y, anchor, lines, box }].
  *  used: boxes already taken (names, lines); dots: the points' boxes. Words with no clear place are left out where the key
- *  names them; with no key (pl.key === false, the summary) they search the whole zone, so every zone keeps its words. */
+ *  names them; with no key (pl.key === false, the summary) they search the whole zone, so every zone keeps its words.
+ * @param {*[]|null} [only]
+ * @param {((boxes: number[][], z: *) => number)|null} [choose]
+ */
 export function placeZoneWords(pl, fr, X, Y, fs, used, dots, card = false, only = null, choose = null) {
   const out = [], taken = [...used], lh = fs * 1.2, noKey = (pl.key === false || pl.key === 'never') && !card;
   if (pl.noWords) return out;   // (a plane whose legend names its zones writes no words on the plot)
@@ -705,7 +711,7 @@ export function placeZoneWords(pl, fr, X, Y, fs, used, dots, card = false, only 
     const [x0, x1, y0, y1] = zoneRect(pl, z), wpx = Math.min(X(x1), fr.R) - Math.max(X(x0), fr.L) - 12;
     // (A zone listed earlier lies over this one's rectangle, so its words keep out of it.)
     const over = cls === 'pze-zw' ? pl.zones.slice(0, pl.zones.indexOf(z)).map((o) => { const [a0, a1, b0, b1] = zoneRect(pl, o); return [X(a0), Y(b1), X(a1), Y(b0)]; }) : [];
-    const forms = [fitWords(z.t, wpx, fs, 2), z.short && z.short !== z.t ? fitWords(z.short, wpx, fs, 2) : null].filter(Boolean);   // (the zone's short name where its full one has no room)
+    const forms = [fitWords(z.t, wpx, fs, 2), z.short && z.short !== z.t ? fitWords(z.short, wpx, fs, 2) : null].filter((x) => x != null);   // (the zone's short name where its full one has no room)
     const zl = Math.max(X(x0), fr.L) + 4, zr = Math.min(X(x1), fr.R) - 4, zt = Math.max(Y(y1), fr.T) + 4, zb = Math.min(Y(y0), fr.B) - 4;
     const inZone = (b) => b[0] >= zl && b[2] <= zr && b[1] >= zt && b[3] <= zb && !over.some((o) => b[0] < o[2] + 4 && b[2] > o[0] - 4 && b[1] < o[3] + 4 && b[3] > o[1] - 4);
     // (A zone's words keep a breath of room, WORD_PAD, from the names and lines already placed: "Both normal" sat flush between Healthy and Heart failure.)
@@ -721,6 +727,7 @@ export function placeZoneWords(pl, fr, X, Y, fs, used, dots, card = false, only 
       const boxAt = (x, y, anchor) => { const bx0 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2; return [bx0, y - fs * 0.85, bx0 + w, y + hgt + fs * 0.25]; };
       // (A box's words along its bottom edge from the right, else along its top; a zone's along its top from its corner, or
       // around its point. Never over a point, a line or other words, and inside the zone.)
+      /** @type {[number, number, string][]} */
       const tries = [];
       if (cls === 'pze-bxw') for (const ty of [Y(y0) - 6 - hgt, Y(y1) + 6 + fs * 0.85]) for (let tx = zr - 2; tx - w >= zl; tx -= 6) tries.push([tx, ty, 'end']);
       else if (z.at) for (const dy of [0, -lh, lh, -2 * lh, 2 * lh, -3 * lh, 3 * lh]) for (const dx of [0, -12, 12, -24, 24, -48, 48, -72, 72, -96, 96]) tries.push([x + dx, y + dy, 'middle']);
@@ -732,12 +739,13 @@ export function placeZoneWords(pl, fr, X, Y, fs, used, dots, card = false, only 
         const all = [...tries.filter(fits)];
         for (let ty = zt + fs * 0.85; ty + hgt + fs * 0.25 <= zb; ty += 2) for (let tx = zl; tx + w <= zr; tx += 4) if (fits([tx, ty, 'start'])) all.push([tx, ty, 'start']);
         const mid = (t) => { const b = boxAt(...t); return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; }, [cx, cy] = mid([x, y, z.at ? 'middle' : 'start']);
+        /** @type {[number, number, string][]} */
         const kept = [];
         for (const t of all.sort((a, b) => Math.hypot(...mid(a).map((v, i) => v - [cx, cy][i])) - Math.hypot(...mid(b).map((v, i) => v - [cx, cy][i])))) {
           const [mx, my] = mid(t);
           if (kept.length < 32 && kept.every((o) => { const [ox, oy] = mid(o); return Math.abs(ox - mx) >= w / 4 || Math.abs(oy - my) >= lh / 2; })) kept.push(t);
         }
-        if (kept.length) ok = choose(kept.map((t) => boxAt(...t)), z) ?? 0, ok = kept[ok];
+        if (kept.length) ok = kept[choose(kept.map((t) => boxAt(...t)), z) ?? 0];
       }
       // (With no key, then anywhere clear in the zone, nearest its usual place.)
       if (!ok && noKey && !choose) {
@@ -897,6 +905,7 @@ export function placeStopNames(stops, fr, fs, avoid = []) {
     const w = est(p.name, fs, 0.62);
     let got = null;
     for (const d of [9, 14, 20]) {
+      /** @type {[number, number, string][]} */
       const ways = [[d, 0, 'start'], [-d, 0, 'end'], [0, -d, 'middle'], [0, d, 'middle'], [d * 0.7, -d * 0.7, 'start'], [d * 0.7, d * 0.7, 'start'], [-d * 0.7, -d * 0.7, 'end'], [-d * 0.7, d * 0.7, 'end']];
       for (const [dx, dy, anchor] of ways) {
         const x = p.x + dx, x0 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;

@@ -1,4 +1,5 @@
 // @ts-check
+
 // The talk-so-far chart's own looks (docs/chart-looks-in-code-plan.md WP4): talk-trace.js, host 'talk'. Written by hand from app.css's .ptk-* and
 // .pz-talk rules in cascade order (the old line numbers beside each entry), those rules deleted in the same change. The shared plot pieces
 // (grid, axis, unit, series line, panel) are plot.js.

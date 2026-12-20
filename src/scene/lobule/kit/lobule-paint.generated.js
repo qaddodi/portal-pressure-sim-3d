@@ -20,6 +20,7 @@ function strokeRGB(c, a, al) { if (c.setStrokeRGBA) c.setStrokeRGBA(Math.round(a
 
 // The colour tokens the painting reads (a token, optionally with an alpha): on the page the live tokens (lobule-zoom.js tk), in the
 // worker the same tokens' values, sent with each job (TOKENS, tokenReader).
+/** @type {(name: string, alpha?: number | string) => string} */
 let tk = () => { throw new Error('lobule-paint: no tokens'); };
 export const useTokens = (f) => { tk = f; };
 /** Every token the painting reads (the worker is sent exactly these). */
@@ -39,6 +40,11 @@ export const tokenReader = (T) => (n, a) => {
 // detail: 0 … 1, fewer fibres and no nuclei when small on screen.
 export const fibHash = (i) => { let q = (i * 374761393 + 668265263) >>> 0; q = ((q ^ (q >>> 13)) * 1274126177) >>> 0; return (q >>> 8) / 16777216; };
 /** A band's centre line and widths: 27 samples (n = 26), each with its point P, unit normal N and width Wd; L0, the chord's length. */
+/**
+ * @param {number[]} A
+ * @param {number[]} B
+ * @param {{ w: number, seed?: number, e0?: number, e1?: number, amp?: number, path?: ((u: number) => number[]) | null }} o
+ */
 export function bandGeom(A, B, { w, seed = 0, e0 = 1.5, e1 = 1.5, amp = 0, path = null }) {
   const n = 26, P = [], N = [], Wd = [];
   const ph = fibHash(seed) * TAU, ph2 = fibHash(seed + 9) * TAU;
@@ -216,8 +222,10 @@ export function fibrousCuff(c, cx, cy, inner, outer, rgb, fibrosis) {
 // band, the middle of a short septum, the tract corners already drawn, and the tables the loops read.
 const MIXC = [0, 0, 0], BASE = [0, 0, 0], CT = [0, 0, 0], DEAD_DARK = [0.42, 0.33, 0.3], DEAD_LIGHT = [0.93, 0.86, 0.72];
 const PRE_DARK = [0.86, 0.78, 0.6], PRE_LIGHT = [0.78, 0.64, 0.44], SPURS = [1, 3, 5], ZONE_TOK = ['--lz-zone-1', '--lz-zone-2', '--lz-zone-3'];
+/** @type {[number, string][]} */
 const ZONE_AT = [[0, ZONE_TOK[2]], [0.18, ZONE_TOK[2]], [0.5, ZONE_TOK[1]], [0.85, ZONE_TOK[0]], [1, ZONE_TOK[0]]];   // (the gradient's stops by the share of R from the central vein)
 const SP = new Float64Array(33), PM = [0, 0];
+/** @type {{ w: number, rgb: number[] | null, a: number, e0: number, e1: number, amp: number, seed: number, pts: number[][] | null, path: ((o: object, u: number, out: number[]) => void) | null }} */
 const SO = { w: 0, rgb: null, a: 1, e0: 1.5, e1: 1.5, amp: 0, seed: 0, pts: null, path: null };
 function hexPath(c, l, k = 1) {
   c.beginPath();

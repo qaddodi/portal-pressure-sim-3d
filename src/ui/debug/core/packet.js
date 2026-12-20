@@ -123,7 +123,7 @@ export function parsePacket(text) {
   if (body == null) return { ok: false, why: 'no packet found: the text has no PACKET JSON block' };
   body = body.replace(/```(json)?/g, '').replace(/[\r\n]+/g, '').trim();
   let p;
-  try { p = JSON.parse(body); } catch (e) { return { ok: false, why: `the packet's JSON could not be read (${e.message}); copy it again from the app` }; }
+  try { p = JSON.parse(body); } catch (e) { return { ok: false, why: `the packet's JSON could not be read (${/** @type {Error} */ (e).message}); copy it again from the app` }; }
   if (!p || p.kind !== 'pps-bug-packet') return { ok: false, why: 'this JSON is not a bug packet' };
   if (p.v !== PACKET_V) return { ok: false, why: `packet version ${p.v}, this build reads ${PACKET_V}` };
   if (p.sum && !sumOk(p)) return { ok: false, why: 'the packet changed on its way (its check sum does not match): copy it again from the app, whole', packet: p };

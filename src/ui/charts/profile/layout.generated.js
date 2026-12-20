@@ -254,6 +254,7 @@ export function curveRuns(lines) {
 }
 
 /** Does the segment [x0, y0]–[x1, y1] enter the box [bx0, bx1, by0, by1]? (Clipped to the box's x span, then its y span.) */
+/** @param {number[]} a @param {number[]} b @param {number[]} box */
 function segHits([x0, y0], [x1, y1], [bx0, bx1, by0, by1]) {
   if (Math.max(x0, x1) < bx0 || Math.min(x0, x1) > bx1 || Math.max(y0, y1) < by0 || Math.min(y0, y1) > by1) return false;
   if (x1 === x0) return true;
@@ -263,6 +264,7 @@ function segHits([x0, y0], [x1, y1], [bx0, bx1, by0, by1]) {
 }
 
 /** Do the segments a–b and c–d cross? */
+/** @param {number[]} a @param {number[]} b @param {number[]} c @param {number[]} d */
 function segsCross([ax, ay], [bx, by], [cx, cy], [dx, dy]) {
   const o = (px, py, qx, qy, rx, ry) => Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px));
   return o(ax, ay, bx, by, cx, cy) * o(ax, ay, bx, by, dx, dy) < 0 && o(cx, cy, dx, dy, ax, ay) * o(cx, cy, dx, dy, bx, by) < 0;
@@ -296,7 +298,10 @@ export function labelPlacer(runs, obstacles, top, bottom, weights = [], [gx, gy]
  *  in the least crowded place. pts: [[x, y]] of the line, others: other lines' points, extra: [[x, y]] points off the line
  *  with a value (labels follows pts then extra), dots: [x, y, r], obstacles: more boxes to keep clear of, axis: the
  *  axis line's y. → [{ s: -1 above | 1 under | 0 beside, dx, by }]: the value's middle dx from its point, its baseline
- *  by under it. */
+ *  by under it.
+ * @param {*} pts @param {*} others @param {*} labels @param {number} f @param {*} tw @param {number} top
+ * @param {{ bottom?: number, left?: number, right?: number, extra?: number[][], dots?: number[][], dotR?: number, obstacles?: number[][], axis?: number|null }} [opts]
+ */
 export function valueSides(pts, others, labels, f, tw, top, { bottom = Infinity, left = -Infinity, right = Infinity, extra = [], dots = [], dotR = 0.36 * f, obstacles = [], axis = null } = {}) {
   const lines = [...curveRuns([pts, ...others]), ...(axis == null ? [] : [[[left - 50, axis], [right + 50, axis]]])];
   // (The ceiling holds the digits' ink: their 2 px halo, which draws nothing, may cross it. A value whose dot stands at the
@@ -371,7 +376,9 @@ export function valueSides(pts, others, labels, f, tw, top, { bottom = Infinity,
     if (!c) { tier = 2; c = C[i].find((c) => by(c) && [2, 6].includes(place.cost(c.b))); }
     // (Across a line, clear of every word, on its own dot's side of the others: a value past another line reads as its.)
     const far = (c) => place.cost(c.b) + (c.x ? 100 : 0);
-    if (!c) { tier = 3; c = C[i].filter((c) => mine(i, c.b) && Number.isFinite(place.cost(c.b))).reduce((a, c) => (!a || far(c) < far(a) ? c : a), null); }
+    /** @type {(a: (typeof C)[number][number]|undefined, c: (typeof C)[number][number]) => (typeof C)[number][number]} */
+    const pickFar = (a, c) => (!a || far(c) < far(a) ? c : a);
+    if (!c) { tier = 3; c = C[i].filter((c) => mine(i, c.b) && Number.isFinite(place.cost(c.b))).reduce(pickFar, undefined); }
     if (!c) tier = 4;
     c ??= C[i].reduce((a, c) => (place.crowd(c.b) + (mine(i, c.b) ? 0 : 1e7) + place.lineCost(c.b) * 1e6 < place.crowd(a.b) + (mine(i, a.b) ? 0 : 1e7) + place.lineCost(a.b) * 1e6 ? c : a), C[i][0]);
     place.take(c.b);
@@ -613,6 +620,7 @@ export function bracketBox(G, r, yy) {
 export const BR_PAD = 4;
 /** The room between two brackets (their boxes, ticks and labels): twice the pad the rest keep, so the HVPG's and the PPG's never stand tangled (iPad play-test F28, 17 Nov 2026: 8 px between bars). */
 export const BR_GAP = 10;
+/** @param {*} G @param {*} tw @param {*} goal @param {*} hl @param {*} bf @param {*} sides @param {number[]|null} [prev] @param {number[][]} [pills] */
 export function placeBrackets(G, tw, goal, hl, bf, sides, prev = null, pills = []) {
   const { f } = G, dotR = Math.max(4, 0.36 * f);
   const yg = (v) => G.Z - (G.Z - G.T) * Math.max(0, Math.min(v, goal.top)) / goal.top, ptsG = (p) => p.v.map((v, i) => [G.x(i), yg(v)]);
@@ -642,7 +650,7 @@ export function placeBrackets(G, tw, goal, hl, bf, sides, prev = null, pills = [
     const soft = (r, yy) => { const b = bracketBox(G, r, yy); return place.cost([b[0] + 1, b[1] - 1, b[2] + 1, b[3] - 1]) === 0; };
     const has = (r) => ys[r].some((v) => Math.abs(v - prev[r]) < 0.01) || soft(r, prev[r]), keep = [has(0), has(1)];
     if (keep[0] && keep[1] && apart(prev[0], prev[1])) return prev.slice();
-    const near = (r, ok) => ys[r].filter(ok).reduce((a, v) => (a == null || Math.abs(v - prev[r]) < Math.abs(a - prev[r]) ? v : a), null);
+    const near = (r, ok) => ys[r].filter(ok).reduce((a, v) => (a == null || Math.abs(v - prev[r]) < Math.abs(a - prev[r]) ? v : a), /** @type {number|null} */ (null));
     if (keep[1]) { const p = near(0, (v) => apart(v, prev[1])); if (p != null) return [p, prev[1]]; }
     if (keep[0]) { const q = near(1, (v) => apart(prev[0], v)); if (q != null) return [prev[0], q]; }
     let pair = null, d = Infinity;

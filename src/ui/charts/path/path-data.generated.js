@@ -35,8 +35,15 @@ import pvtgrid from './algos/pvtgrid.generated.js';
 import ladder from './algos/ladder.generated.js';
 import { leavesOf, cpClass } from './algos/helpers.generated.js';
 
+/**
+ * @typedef {{ id: string, label: string, kind: string, source: string, cite: string, tree?: *, live?: boolean, mapWords?: Record<string, string[]>, outcomes?: string[], worst?: *,
+ *   lit?: (p: *) => Set<string>, outcomeOf?: (L: Set<string>) => string|null, reading?: (key: string, p: *) => *,
+ *   chips?: (p: *, tiled?: *) => string[], patientFor: (tool: *, fp?: *, shown?: *) => * }} Algo
+ */
+
 /** Every algorithm by the name a slide gives (tool { kind: 'path', of }): its module (path-algos/<id>.js, the contract in each file's shape). */
-export const ALGOS = Object.fromEntries([first, bleed, gastric, ascites, stopcarv, holdcarv, secprop, psvdscope, pvtocc, pvtdur, psvdscore, recomp, pvtgrid, ladder].map((a) => [a.id, a]));
+const MODULES = [first, bleed, gastric, ascites, stopcarv, holdcarv, secprop, psvdscope, pvtocc, pvtdur, psvdscore, recomp, pvtgrid, ladder];
+export const ALGOS = /** @type {Record<string, Algo>} */ (Object.fromEntries(MODULES.map((a) => [a.id, a])));
 export const DEFAULT_OF = 'first-visit';
 /** The algorithm a tool names (an unknown name is the first-visit chart). */
 export const algoOf = (of) => ALGOS[of] || ALGOS[DEFAULT_OF];
