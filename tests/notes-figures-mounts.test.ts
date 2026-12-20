@@ -227,6 +227,30 @@ test('the notes page: with nothing kept, the Mac-size frame under the sheet draw
   assert.equal(p.listeners.length, 0, 'nothing more is listened for');
 });
 
+// (20 Dec: the wide views' figures were a second walk, which opened the talk in the frame again, 7 to 11 s; now one walk, the frame made wide inside it)
+test('the notes page asks the frame once for every figure, the wide views\' too: the frame is made wide when it asks and the Mac\'s size again', async () => {
+  const { runNotesPage } = await import('../src/ui/deck/figures/notes-page.ts');
+  const { figureAsks, WIDE_FRAME } = await import('../src/ui/deck/figures/blocks.ts');
+  const { isFigureMsg } = await import('../src/ui/deck/figures/protocol.ts');
+  assert.ok(isFigureMsg({ nf: 'size', wide: true }) && isFigureMsg({ nf: 'sized' }) && !isFigureMsg({ nf: 'size', wide: 'yes' }));
+  const d = (await loadBuiltin('ascites'))!, asks = figureAsks(d), wide = asks.findIndex((a) => a.wide);
+  assert.ok(wide >= 0 && asks.some((a) => !a.wide), 'a talk with figures of both shapes');
+  const p = framePage();
+  runNotesPage('ascites', { doc: p.doc, win: p.win as unknown as Window });
+  for (let i = 0; i < 50 && !p.listeners.length; i++) await tick();
+  p.say({ nf: 'hello' });
+  assert.equal(p.sent.filter((m) => m.nf === 'start').length, 1, 'one walk');
+  assert.equal(p.sent.at(-1)!.only, undefined, 'every figure in it');
+  const frame = p.body.querySelector('iframe') as unknown as { style: Record<string, string> };
+  p.say({ nf: 'size', wide: true });
+  assert.equal(frame.style.width, `${WIDE_FRAME.w}px`, 'made wide when the frame asks');
+  assert.deepEqual(p.sent.at(-1), { nf: 'sized' }, 'and told so');
+  p.say({ nf: 'size', wide: false });
+  assert.equal(frame.style.width, '1280px', 'and the Mac\'s size again');
+  p.say({ nf: 'done' });
+  await tick();
+});
+
 test('the notes page: Notes without figures stops the frame and lays the notes out at once', async () => {
   const { runNotesPage } = await import('../src/ui/deck/figures/notes-page.ts');
   const { FIG_WORDS } = await import('../src/ui/deck/figures/run.ts');

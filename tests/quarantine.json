@@ -24,12 +24,6 @@
   "since": "2026-12-19",
   "expires": "2026-12-26"
  },
- "tests/notes-figures-mounts.test.ts": {
-  "owner": "Notes page figure thread (red at the integration tip, 19 Dec)",
-  "why": "'the notes page: with nothing kept, the Mac-size frame under the sheet draws each figure' fails with the sources of 9d3e664 too, not touched by the Finish push.",
-  "since": "2026-12-19",
-  "expires": "2026-12-26"
- },
  "tests/pathology-spec.test.ts": {
   "owner": "PSVD and NRH patient thread (the psvd sin 9 step and the NRH patient work, engine 4c4ea25 and d1c11cf)",
   "why": "'every preset has a row' (no row for nrh in docs/pathology-spec.md) and the psvd and nrh figure checks are red at the integration tip 1802cae; the engine step push (one-size steps, no number moved) does not touch the spec, the figure or the presets.",
@@ -41,23 +35,5 @@
   "why": "Runs past 9 minutes with no result at the integration tip 57cf681 on the old engine pin as well (it passed in 143 s at 1802cae); the engine step push does not touch slides or talk flow.",
   "since": "2026-12-19",
   "expires": "2026-12-26"
- },
- "tests/notes-wrap.test.ts": {
-  "owner": "Notes stuck at 94% thread (notes layout speed follow-up)",
-  "why": "Passes alone in 109 s (77 of 77), but takes over 120 s before and after the notes-laying watch push, so with the gate's four files at once it passes the 150 s per-file limit and is stopped. The slowness is the node laying's own cost, not a wrong result.",
-  "since": "2026-12-20",
-  "expires": "2027-01-02"
- },
- "tests/notes-wide-grow.test.ts": {
-  "owner": "Notes stuck at 94% thread (notes layout speed follow-up)",
-  "why": "Passes alone in 120 s (136 s at the integration tip without this change), but takes over 120 s before and after the notes-laying watch push, so with the gate's four files at once it passes the 150 s per-file limit and is stopped. The slowness is the node laying's own cost, not a wrong result.",
-  "since": "2026-12-20",
-  "expires": "2027-01-02"
- },
- "tests/notes-side-head.test.ts": {
-  "owner": "Notes stuck at 94% thread (notes layout speed follow-up)",
-  "why": "Passes alone in 133 s, but takes over 120 s before and after the notes-laying watch push, so with the gate's four files at once it passes the 150 s per-file limit and is stopped. The slowness is the node laying's own cost, not a wrong result.",
-  "since": "2026-12-20",
-  "expires": "2027-01-02"
  }
 }
