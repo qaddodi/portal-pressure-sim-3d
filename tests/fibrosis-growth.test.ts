@@ -181,6 +181,11 @@ test('the growth goals come from the lobule\'s own values with the painter\'s on
   const g = growGoal({ septU: 1, fibPre: 1, fibPost: 1 });
   assert.deepEqual(g.map((v) => Math.round(v * 1000) / 1000), [1, 0.35, 0.3], 'Plan 31: at full cirrhosis the tracts and the vein yield to the septa');
   assert.deepEqual(growGoal({ septU: 0, fibPre: 1, fibPost: 1 }), [0, 1, 1], 'and with no cirrhosis (schisto, SOS) nothing changes');
+  // (PSVD draws a periportal scar lighter than schisto's, with no septa; no PSVD, or the NRH preset's 0.03, draws none: his 20 Dec ruling)
+  const psvd = growGoal({ septU: 0, fibPre: 0, fibPost: 0, psvdU: 0.7 }), schisto = growGoal({ septU: 0, fibPre: 0.62, fibPost: 0 });
+  assert.ok(psvd[1]! > 0.4 && psvd[1]! < schisto[1]! && psvd[0] === 0 && psvd[2] === 0, 'PSVD: tract scar only, lighter than schisto');
+  assert.deepEqual(growGoal({ septU: 0, fibPre: 0, fibPost: 0, psvdU: 0.03 }), [0, 0, 0]);
+  assert.deepEqual(growGoal({ septU: 0, fibPre: 1, fibPost: 0, psvdU: 0.7 }), [0, 1, 0], 'the larger of the two stages, never their sum');
 });
 
 test('GLSL: the plate shader parses and carries the growth rule', async () => {
