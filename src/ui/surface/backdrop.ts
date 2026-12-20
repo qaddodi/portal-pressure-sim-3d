@@ -7,6 +7,8 @@
 //
 // React owns `inert` on some of those elements (#app in a talk, a closing dialog's layer, the error note). A write React makes while the dialog is up is the page's wish, not ours:
 // a MutationObserver reads it, keeps the element inert while the dialog stays, and gives it that value, not the one it had, when the dialog goes.
+import { FOCUSABLE } from './gesture.ts';
+
 export interface BackEl {
   hasAttribute(n: string): boolean;
   getAttribute(n: string): string | null;
@@ -22,7 +24,12 @@ export const isLive = (el: BackEl): boolean => {
   return (live !== null && live !== 'off') || role === 'status' || role === 'alert';
 };
 
-export function createBackdrop<E extends BackEl>(watchOf: (seen: (els: E[]) => void) => BackWatch<E>, top: (el: E) => boolean, parentOf: (el: E) => E | null, kids: (el: E) => E[]) {
+/** Whether an element behind a dialog needs no `inert`: `aria-hidden` already takes it out of the accessibility tree, and with nothing in it to focus there is nothing else to hold back. */
+export const holdsNothing = (el: BackEl & { querySelector?(sel: string): unknown }, focusable: string): boolean => el.getAttribute('aria-hidden') === 'true' && !el.querySelector?.(focusable);
+
+export function createBackdrop<E extends BackEl>(
+  watchOf: (seen: (els: E[]) => void) => BackWatch<E>, top: (el: E) => boolean, parentOf: (el: E) => E | null, kids: (el: E) => E[], skip: (el: E) => boolean = () => false,
+) {
   const want = new Map<E, boolean>();   // (each element held behind, and the inert the page wants for it)
   let watch: BackWatch<E> | null = null;
   const seen = (els: E[]) => {
@@ -45,7 +52,7 @@ export function createBackdrop<E extends BackEl>(watchOf: (seen: (els: E[]) => v
     watch = watchOf(seen);
     for (let n: E = box, p = parentOf(n); p && !top(n); n = p, p = parentOf(n)) {
       for (const sib of kids(p)) {
-        if (sib === n || want.has(sib) || isLive(sib)) continue;
+        if (sib === n || want.has(sib) || isLive(sib) || skip(sib)) continue;
         want.set(sib, sib.hasAttribute('inert'));
         sib.setAttribute('inert', '');
         watch.observe(sib);
@@ -68,5 +75,5 @@ export function pageBackdrop(): PageBackdrop | null {
       take: () => elementsOf(mo.takeRecords()),
       disconnect: () => mo.disconnect(),
     };
-  }, (el) => el === document.body || el === document.documentElement, (el) => el.parentElement, (el) => Array.from(el.children));
+  }, (el) => el === document.body || el === document.documentElement, (el) => el.parentElement, (el) => Array.from(el.children), (el) => holdsNothing(el, FOCUSABLE));
 }
