@@ -122,10 +122,10 @@ test('a push cancels only an older deploy', () => {
   assert.ok(!stepsOf('deploy').some((s) => str(withOf(s).path).includes('tests-status') || str(withOf(s).path).includes('tests-started')), 'the deploy lays no test result and keeps no test marker');
 });
 
-test('the feedback address is only ever the public repository variable, never a secret (a static site publishes it), handed to the two builds and never echoed', () => {
+test('the feedback address is only ever a secret, handed to the two builds and never echoed', () => {
   const withAddress = stepsOf('deploy').filter((s) => 'VITE_FEEDBACK_EMAIL' in obj(s.env ?? {}));
   assert.equal(withAddress.length, 2, 'both builds (preview and live) get the address');
-  for (const s of withAddress) assert.equal(obj(s.env).VITE_FEEDBACK_EMAIL, '${{ vars.PUBLIC_FEEDBACK_EMAIL }}');
+  for (const s of withAddress) assert.equal(obj(s.env).VITE_FEEDBACK_EMAIL, '${{ secrets.FEEDBACK_EMAIL }}');
   for (const j of ['deploy']) assert.ok(!runs(j).some((r) => /echo[^\n]*FEEDBACK_EMAIL|printenv|\benv\b\s*$/m.test(r)), 'no step prints the address or the environment');
 });
 

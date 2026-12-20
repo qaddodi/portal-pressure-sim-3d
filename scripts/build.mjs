@@ -6,13 +6,9 @@ import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkRoot } from './release-gate.mjs';
 import { bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
-import { feedbackAddressProblem } from './dist-addresses.mjs';
 import { bakesElsewhere, chartArgsFor, startsArgsFor } from './bake-budget.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-// The feedback address ships in the bundle for anyone to read (a static site has no server side), so it must be a role alias, never a personal mailbox: refused before the bakes, not after them.
-const addressWhy = feedbackAddressProblem(process.env.VITE_FEEDBACK_EMAIL);
-if (addressWhy) { console.error(`the feedback address (VITE_FEEDBACK_EMAIL) cannot ship: ${addressWhy}`); process.exit(1); }
 const sh = (...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim(); } catch { return ''; } };
 // (VITE_BUILD, when the caller sets it, is the build id as "branch@commit": the Pages workflow builds two checkouts and names each.)
 const preset = process.env.VITE_BUILD?.split('@');
@@ -78,7 +74,7 @@ if (onMain) { const why = checkRoot(root); if (why) { console.error(`main does n
 
 const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_BUILT: built, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
 if (r.status !== 0) process.exit(r.status ?? 1);
-// No email address but the one public feedback address may be in the shipped files (scripts/dist-addresses.mjs); it stops the build on a branch as well as on main, because a published address cannot be taken back.
+// No email address may be in the shipped files (scripts/dist-addresses.mjs); it stops the build on a branch as well as on main, because a published address cannot be taken back.
 const da = spawnSync(process.execPath, [fileURLToPath(new URL('./dist-addresses.mjs', import.meta.url)), `${root}dist`], { cwd: root, stdio: 'inherit' });
 if (da.status !== 0) process.exit(da.status ?? 1);
 // The MIT notices go with the app (About › Licenses links them; audit 10 Dec: the file stayed in the repo, so the shipped app carried none)

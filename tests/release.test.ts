@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { commitOf, releaseLine, feedbackBuild, builtOnWords, aboutLine } from '../src/boot/release.ts';
 import { ABOUT } from '../src/ui/shell/about.ts';
 import { feedbackBase, feedbackHref } from '../src/ui/shell/feedback.ts';
-import { feedbackAddressProblem, scanDist, strayAddresses } from '../scripts/dist-addresses.mjs';
+import { scanDist, strayAddresses } from '../scripts/dist-addresses.mjs';
+import { feedbackEmail } from '../src/ui/shell/words.ts';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
@@ -37,13 +38,13 @@ test('the feedback draft carries the version, PREVIEW only on the preview copy',
   assert.match(decodeURIComponent(feedbackHref('a@b.test', { build: 'v1', device: 'd', screen: 's', view: 'v' })), /^mailto:a@b\.test\?/);
 });
 
-test('the build stamps package.json\'s version, and the workflow passes the public repository variable as the feedback address', () => {
+test('the build stamps package.json\'s version, and the workflow passes the repository secret as the feedback address', () => {
   const b = readFileSync('scripts/build.mjs', 'utf8');
   assert.match(b, /VITE_RELEASE: release/);
   assert.match(b, /readFileSync\(`\$\{root\}package\.json`/);
   assert.match(JSON.parse(readFileSync('package.json', 'utf8')).version, /^\d+\.\d+\.\d+/);
   const wf = readFileSync('.github/workflows/pages.yml', 'utf8');
-  assert.equal((wf.match(/VITE_FEEDBACK_EMAIL: \$\{\{ vars\.PUBLIC_FEEDBACK_EMAIL \}\}/g) ?? []).length, 2, 'both builds (preview and live) get the address');
+  assert.equal((wf.match(/VITE_FEEDBACK_EMAIL: \$\{\{ secrets\.FEEDBACK_EMAIL \}\}/g) ?? []).length, 2, 'both builds (preview and live) get the address');
 });
 
 /** No email address in the shipped sources: the feedback address is only ever the build's secret. (@example and @b.test style placeholders in tests are fine: tests/ is not scanned.) */
@@ -64,18 +65,15 @@ test('no email address is committed under src, scripts, public or index.html', (
   assert.deepEqual(hits, []);
 });
 
-test('no personal mailbox ships: the feedback address is a role alias and the built files hold no other address (audit C1, 20 Dec)', () => {
-  assert.equal(feedbackAddressProblem(''), '');
-  assert.equal(feedbackAddressProblem('feedback@example.invalid'), '');
-  for (const a of ['someone@gmail.com', 'someone+tag@googlemail.com', 'x@outlook.com', 'x@icloud.com', 'x@yahoo.co.uk']) assert.equal(feedbackAddressProblem(a).startsWith('it is on a personal mailbox provider'), true, a);
-  assert.equal(feedbackAddressProblem('not an address'), 'it is not an email address');
-  assert.deepEqual(strayAddresses('a@b.test c@example.com role@school.edu', 'role@school.edu'), []);
-  assert.deepEqual(strayAddresses('someone@gmail.com', 'someone@gmail.com'), ['someone@gmail.com'], 'a personal mailbox is never allowed, even when configured');
+test('no email address ships: the app reads no feedback address, and a built file holding one stops the build (audit C1, 20 Dec)', () => {
+  assert.equal(feedbackEmail(), '', 'the build variable no longer reaches the page, whatever the workflow passes');
+  assert.deepEqual(strayAddresses('a@b.test c@example.com d@x.invalid'), [], 'reserved test names are placeholders');
+  assert.deepEqual(strayAddresses('someone@gmail.com'), ['someone@gmail.com']);
   const dir = mkdtempSync(join(tmpdir(), 'dist-')); mkdirSync(join(dir, 'assets'));
   try {
-    writeFileSync(join(dir, 'assets', 'a.js'), 'const a="role@school.edu",b="x@example.invalid";');
-    assert.deepEqual(scanDist(dir, 'role@school.edu'), []);
+    writeFileSync(join(dir, 'assets', 'a.js'), 'const b="x@example.invalid";');
+    assert.deepEqual(scanDist(dir), []);
     writeFileSync(join(dir, 'assets', 'b.js'), 'const a="someone@gmail.com";');
-    assert.deepEqual(scanDist(dir, 'role@school.edu'), [{ file: 'assets/b.js', address: '***@gmail.com' }], 'found, and masked so the log never holds the person');
+    assert.deepEqual(scanDist(dir), [{ file: 'assets/b.js', address: '***@gmail.com' }], 'found, and masked so the log never holds the person');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
