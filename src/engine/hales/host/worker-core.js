@@ -103,9 +103,9 @@ export function slideSecs(st, e) {
 const KEPT_MAX = 24;
 // A loaded patient's run-in at the bedside, 40 s: the time its slow means take to settle (the baroreflex's and the vitals' filters: a 12 s run left the live model
 // moving 0.1 to 0.4 mmHg for the next 40 s, and across a cut-off on three slides, ENG-1 of 19 Nov 2026). The first 24 s in 20 ms steps with the beat on, which land
-// within 0.01 mmHg of the 4 ms clock for the pressures and cost a quarter of the steps; the last 16 s in 8 ms steps, which flush the vitals'
-// two 4 s filters of the systolic peak the coarse steps under-read by 1 to 2 mmHg (an 8 ms run reads 0.5 under the live clock's 4 ms, hemoStep).
-export const WARM_RUNS = deepFreeze([[0.02, 1200], [0.008, 2000]]);
+// within 0.01 mmHg of the 4 ms clock for the pressures and cost a quarter of the steps; the last 16 s in the live clock's own 4 ms steps (hemoStep), which flush
+// the vitals' two 4 s filters of the systolic peak the coarse steps under-read (8 ms steps there left the systolic 0.5 to 0.7 mmHg low, creeping up after every load; Mohammad's OK, 20 Dec 2026).
+export const WARM_RUNS = deepFreeze([[0.02, 1200], [0.004, 4000]]);
 export const WARM_STEPS = WARM_RUNS.reduce((n, r) => n + r[1], 0), WARM_SECS = WARM_RUNS.reduce((t, r) => t + r[0] * r[1], 0);
 /** The run-in as a generator that yields every `every` steps, for a job that must not hold the worker (the live load); atBedside runs it through. */
 export function* bedsideRun(e, every = 250) {
@@ -598,7 +598,7 @@ export function createCore(post, { baked } = {}) {
           if (b && !keptPresets.has(key)) { if (keptPresets.size >= KEPT_MAX) keptPresets.delete(keptPresets.keys().next().value); keptPresets.set(key, b.snap ? { snap: b.snap, ...(b.warm ? { warm: b.warm } : {}) } : { snap: b }); } }
         const opts = days != null ? { days: days + (PRESETS.find((p) => p.id === id)?.days || 0) } : {};
         const kKey = keptKey(id, opts.days, eng.params.seed);
-        // A patient switched to before comes back from the state its run-in ended at (10 Dec 2026, speed audit 2.3c: the 40 s run-in below is 3,200 steps, about 0.7 s on a laptop
+        // A patient switched to before comes back from the state its run-in ended at (10 Dec 2026, speed audit 2.3c: the 40 s run-in below is 5,200 steps (3,200 then), about 1 s on a laptop
         // and several times that on a phone, paid again on every switch to a patient already seen). Restored, the model steps on exactly as the run-in left it (pressures and flows
         // equal to the last bit after 8 s, test/warm-kept.mjs); only the shown means' breath window starts over, a few 1e-5 mmHg.
         const warm = beat ? keptPresets.get(kKey)?.warm : null;

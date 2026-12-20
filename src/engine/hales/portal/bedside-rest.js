@@ -10,8 +10,9 @@
 import { Engine } from './engine.js';
 import { computeMetrics } from './metrics.js';
 
-// (The means have settled by 40 s. 20 ms steps land within 0.02 mmHg of the bedside clock's 4 ms; coarser ones drift the baroreflex's slow state off by 0.06 mmHg and more.)
-const RUNS = [[0.02, 40]];
+// (The means have settled by 40 s. 20 ms steps land within 0.02 mmHg of the bedside clock's 4 ms for the pressures; the last 16 s in its own 4 ms steps flush the systolic filters
+// they under-read, as a load's run-in does (WARM_RUNS): all 20 ms left the healthy systolic climbing 1.1 mmHg once the page ran (Mohammad's OK, 20 Dec 2026).)
+const RUNS = [[0.02, 24], [0.004, 16]];
 let kept = null;
 let bakedData = null;
 
