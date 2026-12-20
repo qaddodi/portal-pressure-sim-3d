@@ -9,6 +9,12 @@ const TEXT = /\.(html|css|js|mjs|json|txt|md|svg|webmanifest|xml|yml|yaml)$/i;
 const ADDRESS = /[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})/g;
 const PLACEHOLDER = /^example\.|\.(?:invalid|test|example|localhost)$/i;
 
+/** The VITE_ variables the page reads. The bundler copies the whole env object wherever code reads it as an object (`import.meta.env?.X`), so any other VITE_ variable
+ *  in the build's environment (the workflow's feedback secret, 20 Dec) would ship in every such file: the build hands the bundler these and nothing else. */
+export const APP_VARS = ['VITE_BUILD', 'VITE_BUILT', 'VITE_CHANNEL', 'VITE_FIGURE_CODE', 'VITE_ORGANS_DIGEST', 'VITE_PATIENTS', 'VITE_RELEASE'];
+/** `env` without any VITE_ variable outside APP_VARS. */
+export const bundleEnv = (env) => Object.fromEntries(Object.entries(env).filter(([k]) => !k.startsWith('VITE_') || APP_VARS.includes(k)));
+
 /** `***@gmail.com`: the domain says what kind it is; the run's log never holds the person. */
 export const mask = (address) => address.replace(/^[^@]*@/, '***@');
 
