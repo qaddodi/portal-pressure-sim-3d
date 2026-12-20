@@ -2,14 +2,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { loadRules, resolve } from '../scripts/css-cascade.mjs';
 
 const css = readFileSync('src/ui/glass.css', 'utf8');
 const bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 // Fable review 3 Dec, 7: glass belongs to the surface, not to a list in glass.css. A box that is frosted says `data-glass` itself; glass.css has one rule per state (blur, reduced
-// transparency, blur off, both) that reads it. These are the boxes, by the class each wears and the file that draws it (the shells' own boxes, Panel, Menu and Dialog, are checked by their markup).
+// transparency, blur off) that reads it. These are the boxes, by the class each wears and the file that draws it (the shells' own boxes, Panel, Menu and Dialog, are checked by their markup).
 const SITES: readonly [cls: string, file: string][] = [
-  ['tb-face', 'src/ui/shell/TopBar.tsx'], ['tb-face', 'src/ui/shell/topbar-motion.copied.js'], ['top-right', 'src/ui/shell/TopBar.tsx'], ['zoom-pill', 'src/ui/shell/ZoomGroup.tsx'],
+  ['tb-face', 'src/ui/shell/TopBar.tsx'], ['tb-face', 'src/ui/shell/topbar-motion.js'], ['top-right', 'src/ui/shell/TopBar.tsx'], ['zoom-pill', 'src/ui/shell/ZoomGroup.tsx'],
   ['vd-face', 'src/ui/shell/Dock.tsx'], ['vp-face', 'src/ui/shell/Dock.tsx'], ['vp-face', 'src/ui/shell/TopBar.tsx'],
   ['fcm', 'src/ui/shell/context-menu/ContextMenu.tsx'], ['um-pv', 'src/ui/menu/UMenu.tsx'], ['sh-toast', 'src/ui/shell/Toast.tsx'], ['sh-glnote', 'src/ui/shell/ErrorNote.tsx'], ['sh-glnote', 'src/scene/ContextNote.tsx'],
   ['sheet-plate', 'src/ui/treat/TreatCard.tsx'], ['ac-plate', 'src/ui/action/ActionCard.tsx'], ['t-card', 'src/ui/tests/TestsLayer.tsx'], ['cmp-banner', 'src/ui/compare/CompareUi.tsx'],
@@ -23,7 +24,7 @@ const SHELLS: readonly [string, string, RegExp][] = [
   ['Menu', 'src/ui/surface/Menu.tsx', /<div ref=\{ref\} id=\{menuDomId\(id\)\} className=\{cn\} data-glass /],
   ['Dialog', 'src/ui/surface/Dialog.tsx', /<div ref=\{box\} data-glass className=\{`sf-dialog/],
 ];
-/** what the old lists named that no source draws as a class (2D names that nothing renders in the 3D app): a source that draws one must give its box data-glass */
+/** what the old lists named that no source draws as a class (names that nothing renders in the 3D app): a source that draws one must give its box data-glass */
 const DEAD = ['dk-jump', 'why-pop', 'pz-scales', 'pz-fk', 'tooltip', 'toast'];
 const srcFiles = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? (p.includes('/debug') ? [] : srcFiles(p)) : /\.(tsx?|js)$/.test(f) && !f.endsWith('.generated.ts') ? [p] : []; });
 /** the class tokens a source writes in a class attribute, assignment or classList call, with the file */
@@ -56,12 +57,12 @@ test('no source marks a box data-glass that this test does not know, and the nam
   const bar = readFileSync('src/ui/shell/TopBar.tsx', 'utf8');
   assert.ok(!bar.slice(bar.indexOf('<header'), bar.indexOf('</header>')).includes('<ViewPills'), 'the view pills are in the top bar: give #viewSeg data-glass');
 });
-test('glass.css names no surface: its four state rules read data-glass and no class of any box is in a glass rule', () => {
+test('glass.css names no surface: its three state rules read data-glass and no class of any box is in a glass rule', () => {
   const rules = [...bare.matchAll(/html(?:\[data-noglass\]|:not\(\[data-noglass\]\)) :where\(\[data-glass\]\)/g)];
-  assert.equal(rules.length, 4, 'one rule per state: blur, reduced transparency, blur off, both');
+  assert.equal(rules.length, 3, 'one rule per state: blur, reduced transparency, blur off (the same solid glass as reduced transparency)');
   assert.ok(!/:where\([^)]*\.(?:sh-|tb-|pz-|cs-|dk-card|t-card|menu|fcm|umenu|modal|pal\b|zoom-pill|case-bar)/.test(bare), 'a glass rule lists a surface by class');
 });
-test('the glass is 2D\'s: 22 px blur, 1.15 saturation, the 66 % surface tint, with the Safari prefix, and off with Blur effect off', () => {
+test('the glass: 22 px blur, 1.15 saturation, the 66 % surface tint, with the Safari prefix, and off with Blur effect off', () => {
   assert.match(bare, /--glass-blur: 22px/); assert.match(bare, /--glass-sat: 1\.15/);
   assert.match(bare, /--glass-filter: blur\(var\(--glass-blur\)\) saturate\(var\(--glass-sat\)\)/);
   assert.ok(bare.includes('-webkit-backdrop-filter: var(--glass-filter)'), 'with the Safari prefix');
@@ -71,7 +72,7 @@ test('the glass is 2D\'s: 22 px blur, 1.15 saturation, the 66 % surface tint, wi
 });
 test('reduced transparency is an override of the glass, never a gate on it (Safari does not know the query)', () => {
   assert.ok(!/@media\s+\(?not\s+\(prefers-reduced-transparency/.test(bare) && !/prefers-reduced-transparency:\s*no-preference/.test(bare));
-  assert.match(bare, /@media \(prefers-reduced-transparency: reduce\)/);
+  assert.match(bare, /@media \(prefers-reduced-transparency: reduce\), \(prefers-contrast: more\)/);  // Increase Contrast joins the solid glass (its edges: a11y/a11y.css)
 });
 test('glass is not nested: a glass holding a popover or another glass carries its frost on a face', () => {
   // the presenter pill holds the Settings sheet; the dock holds the view pill's face
@@ -82,7 +83,7 @@ test('glass is not nested: a glass holding a popover or another glass carries it
   const dock = readFileSync('src/ui/shell/Dock.tsx', 'utf8');
   assert.ok(dock.includes('className="vd-face" data-glass'), 'the dock has its face');
 });
-test('no other stylesheet declares a backdrop blur: the lifted 2D sheets declare none, and the 3D sheets leave it to glass.css', () => {
+test('no other stylesheet declares a backdrop blur: the lifted sheets declare none, and the 3D sheets leave it to glass.css', () => {
   const found: string[] = [];
   const walk = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (p.endsWith('.css') && !p.endsWith('glass.css')) {
     const t = readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -91,12 +92,12 @@ test('no other stylesheet declares a backdrop blur: the lifted 2D sheets declare
   walk('src');
   assert.deepEqual(found, []);
 });
-test('main imports the glass after the lifted 2D sheets', () => {
+test('main imports the glass after the lifted sheets', () => {
   const m = readFileSync('src/main.tsx', 'utf8');
   assert.ok(m.indexOf("./ui/styles/index.css") > -1 && m.indexOf("./ui/styles/index.css") < m.indexOf("./ui/glass.css"));
 });
 
-test('the phone dock is one glass: 2D\'s opaque layers (::before, tab row face and top) come off unless blur is off', () => {
+test('the phone dock is one glass: the opaque layers (::before, tab row face and top) come off unless blur is off', () => {
   for (const r of [
     /html:not\(\[data-noglass\]\) \.app\.thumb \.vdock:not\(\.mini\)::before \{ background: none; box-shadow: none; \}/,
     // (a case's bar keeps the glass the list gives it, so only the other bars lose their fill)
@@ -107,14 +108,14 @@ test('the phone dock is one glass: 2D\'s opaque layers (::before, tab row face a
 });
 
 // "When the search menu appears, it appears without blur then the blur comes in" (owner, 20 Nov). Root cause: a backdrop-filter sees only what is painted inside the nearest ancestor with opacity < 1
-// (a backdrop root), and 2D fades the wrappers .pal-back and .modal-back (crossfade) with the glass panel inside, so the panel was unblurred for the whole fade. The panel fades itself.
-test('no glass sits inside a fading wrapper: no shell draws a 2D wrapper that crossfades, the panels fade with their own blur', () => {
+// (a backdrop root), and the lifted sheets fade the wrappers .pal-back and .modal-back (crossfade) with the glass panel inside, so the panel was unblurred for the whole fade. The panel fades itself.
+test('no glass sits inside a fading wrapper: no shell draws a wrapper that crossfades, the panels fade with their own blur', () => {
   const l = readFileSync('src/ui/styles/app-03-layouts.css', 'utf8'), c = readFileSync('src/ui/styles/app-02-controls.css', 'utf8');
   assert.match(l, /\.pal \{[^}]*animation: scale-settle /); assert.match(c, /\.modal \{[^}]*animation: scale-settle /);
-  // the same cause anywhere: every wrapper of a glass panel that 2D crossfades (.pal-back, .modal-back) is drawn by no source; the dialog shell's layer stands in their place and
+  // the same cause anywhere: every wrapper of a glass panel that is crossfaded (.pal-back, .modal-back) is drawn by no source; the dialog shell's layer stands in their place and
   // eases only its colour (tests/dialog-shell.test.ts). A source that draws one again must neutralise its fade in glass.css first (a new one fails here).
   const wrappers = [...(l + c).matchAll(/^\.([\w-]+-back)(?:\.\w+)? *\{[^}]*animation: crossfade/gm)].map((m) => m[1]!);
-  assert.ok(wrappers.length >= 2, 'the walk found the 2D wrappers');
+  assert.ok(wrappers.length >= 2, 'the walk found the wrappers');
   const src = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? src(p) : /\.tsx?$/.test(f) ? [p] : []; });
   const drawn = src('src').map((f) => readFileSync(f, 'utf8')).join('\n');
   for (const w of new Set(wrappers)) {
@@ -147,7 +148,7 @@ const NOT_GLASS: readonly [RegExp, string][] = [
   [/^\.treat-card$/, 'Treat: its sheet plate (.tr-card > .sheet-plate) is the glass, so its height can glide'],
   [/^\.action-card$/, 'the action card: its plate (.ac-card > .ac-plate) is the glass'],
   [/^\.um-pv$/, 'the menu row preview: glass when it is on (data-glass while .um-pv.on)'],
-  [/^\.tool-card$/, "2D's tool card: no 3D component renders it"],
+  [/^\.tool-card$/, "the tool card: no 3D component renders it"],
   [/^\.ir-menu$/, "IR's TIPS views menu: it opens inside the Tests card, which is the glass, so it is not nested in a glass (its corner became --r-inner when ir.css took it, 3 Dec 2026, which is how this test first saw it)"],
 ];
 /** the classes of every box that says data-glass: the sites above, the shells' boxes (Panel's .sh-sheet, Dialog's .sh-dialog, .modal and .pal, Menu's three skins) and the one card frame's faces */
@@ -176,10 +177,14 @@ test('playing a case: on a phone the tab row keeps the glass while the dock\'s f
   assert.doesNotMatch(caseCss.replace(/\/\*[\s\S]*?\*\//g, ''), /\.cs-passing\[data-on="true"\] \{[^}]*opacity/, 'the notes\' wrapper never fades (the notes fade themselves)');
 });
 
-test('blur off keeps the tint, never an opaque slab: every surface that says data-glass wears the 66 % tint with no blur (reduced transparency keeps the solid)', () => {
-  assert.match(bare, /\nhtml\[data-noglass\] :where\(\[data-glass\]\) \{ background: var\(--glass-tint\); \}/, 'a blur-off rule restores the tint');
-  assert.ok(!/html\[data-noglass\] :where\([\s\S]*?\) \{[^}]*backdrop-filter: blur/.test(bare), 'blur off draws no blur');
-  assert.match(bare, /@media \(prefers-reduced-transparency: reduce\) \{\s*html\[data-noglass\] :where\(\[data-glass\]\) \{ background: var\(--surface\); \}/);
+test('blur off is the solid glass (owner, 20 Dec): every data-glass surface and the slide pill\'s face resolve to the opaque surface, in a talk or not, with no blur', () => {
+  const rules = loadRules(), boxes = [...SITES.map(([c]) => c), 'sf-panel', 'sf-menu', 'sf-dialog', 'menu', 'umenu', 'pal', 'modal'];
+  for (const c of boxes) for (const pre of [['html[data-noglass]'], ['html[data-noglass]', 'div.deck-ui.pz.stack'], ['html.thumb-ui[data-noglass]', 'div.app.thumb', 'div.vdock']]) {
+    const o = resolve(rules, [...pre, `div.${c}[data-glass]`], ['background-color']) as Record<string, string | null>;
+    assert.equal(o['background-color'], 'var(--surface)', `${pre.join(' ')} .${c}: ${o['background-color']} from ${o['background-color:rule']}`);
+  }
+  assert.match(bare, /\nhtml\[data-noglass\] :where\(\[data-glass\]\), html\[data-noglass\] \.dk-bar::before \{ background: var\(--surface\); \}/, 'the slide pill\'s face too');
+  assert.ok(!/html\[data-noglass\][^{]*\{[^}]*backdrop-filter: (var|blur)/.test(bare), 'blur off draws no blur');
 });
 
 // Fable rec 22: the Doppler's Vessel list has no lifted sheet's solid fill of its own, so its own sheet gives it the solid surface (a browser with no backdrop blur keeps it); the one glass paints its frost
@@ -190,13 +195,13 @@ test('the Doppler\'s Vessel list wears the solid surface under the glass, and gl
 });
 
 // Owner's choice, 5 Dec 2026 ("Lighter blur on phones"): on an iPhone the glass was about half the slow frames on the Tests screens (?perf at 2cb2d38a, p95 25 ms on, 13 ms off).
-test('a phone draws a lighter glass (less blur, no saturation pass) with the same tint; a tablet and a Mac keep 2D\'s', async () => {
+test('a phone draws a lighter glass (less blur, no saturation pass) with the same tint; a tablet and a Mac keep the full glass', async () => {
   const m = bare.match(/:root:is\(\[data-layout="phone"\], \[data-layout="phone-side"\]\) \{ --glass-blur: (\d+)px; --glass-sat: ([\d.]+); --glass-filter: blur\(var\(--glass-blur\)\); \}/);
   assert.ok(m, 'the phone layouts set the two glass numbers, and a filter with no saturate() in it (saturate(1) was still a pass)');
   const [, blur, sat] = m!.map(Number);
-  assert.ok(blur! < 22 && blur! > 0, 'less blur than 2D\'s 22 px, and still glass'); assert.equal(sat, 1, 'no saturation pass');
-  // (every iPhone is one of the two phone classes, no iPad is: the one screen table, ui/layout/rules2d.ts)
-  const { layoutClassOf } = await import('../src/ui/layout/rules2d.ts');
+  assert.ok(blur! < 22 && blur! > 0, 'less blur than the 22 px, and still glass'); assert.equal(sat, 1, 'no saturation pass');
+  // (every iPhone is one of the two phone classes, no iPad is: the one screen table, ui/layout/card-rules.ts)
+  const { layoutClassOf } = await import('../src/ui/layout/card-rules.ts');
   for (const [w, h] of [[375, 667], [440, 956], [956, 440], [667, 375]] as const) assert.match(layoutClassOf(w, h), /^phone/);
   for (const [w, h] of [[744, 1133], [1133, 744], [1024, 1366]] as const) assert.doesNotMatch(layoutClassOf(w, h), /^phone/);
 });

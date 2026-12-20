@@ -1,4 +1,4 @@
-// Batch B13b (decks H to P): the copied decks are the 2D app's, every slide is planned (a shot, a lens, its needs), and every need has an owner.
+// Batch B13b (decks H to P): the copied decks stand as copied, every slide is planned (a shot, a lens, its needs), and every need has an owner.
 import { loadSource } from '../src/decks/source.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,12 +12,12 @@ import { SLIDE_COUNTS } from '../src/decks/slide-counts.generated.ts';
 import { planDeck } from '../src/decks/hp/plan.ts';
 import { FEATURES, needsOf, readiness } from '../src/decks/hp/hooks.ts';
 import { camPlan, sceneX, sceneY, PLATE } from '../src/decks/hp/cams.ts';
-import { REGIONS } from '../src/decks/hp/regions.copied.ts';
+import { REGIONS } from '../src/decks/hp/regions.ts';
 import { tokensOf } from '../src/decks/hp/numbers.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { playOrder } from '../scripts/play-order.mjs';
 import { OWN_3D_SLIDES } from './own-slides.ts';
-import { RENAMED_FROM_2D, goneFrom2D } from './retired-2d.ts';
+import { RENAMED_FROM_BASE, goneEarlier } from './retired-talks.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const decks = new Map<string, CopiedDeck>();
@@ -56,7 +56,7 @@ test('every slide has a camera: a region, a box, the plate or a lobule view, fra
       const [x0, y0, x1, y1] = c.box;
       assert.ok(x1 > x0 && y1 > y0, `${d.id}/${s.id} box`);
       const sh = c.shot;
-      // the box's corners sit inside the shot's half extents around its target (nothing the 2D camera frames is cut off)
+      // the box's corners sit inside the shot's half extents around its target (nothing the camera frames is cut off)
       for (const [x, y] of [[x0, y0], [x1, y1]] as const) {
         assert.ok(Math.abs(sceneX(x) - sh.target[0]) <= sh.half[0] + 1e-9 && Math.abs(sceneY(y) - sh.target[1]) <= sh.half[1] + 1e-9, `${d.id}/${s.id} corner in the shot`);
       }
@@ -81,7 +81,7 @@ test('every slide is planned; every need has an owner batch; a landed feature ha
       if (readiness(d.slides[p.index]!).wired) wired++;
     }
   }
-  assert.equal(total, 138 + 5 - 3 + 2 + 1 + 1 + 1 + 1 - 1 + 3 - 2 + 5 + 4);   // (+4: the NRH and PSVD slides of ncph, 18 Dec) (+5: the HVPG re-wedge slides of ncph, 18 Dec; -2: PVT's two lumen slides and its duration card became part of their neighbours, +1 for the tumor slide, 11 Dec) (+3: kidney/two, dogs and jalan, the Kidney rebuild of 11 Dec 2026; +1: lobule/units, the ways the lobule is drawn; +1 lobule/voronoi, 8 Dec 2026; +1 next-bleed/nsbb-paper, the paper card, 11 Dec; -1 next-bleed/gastric, the fundal detour, which the Gastric varices talk teaches in full, 11 Dec)
+  assert.equal(total, 138 + 5 - 3 + 2 + 1 + 1 + 1 + 1 - 1 + 3 - 2 + 5 + 4 + 1);   // (+1: ncph psvd-sinusoid, 19 Dec) (+4: the NRH and PSVD slides of ncph, 18 Dec) (+5: the HVPG re-wedge slides of ncph, 18 Dec; -2: PVT's two lumen slides and its duration card became part of their neighbours, +1 for the tumor slide, 11 Dec) (+3: kidney/two, dogs and jalan, the Kidney rebuild of 11 Dec 2026; +1: lobule/units, the ways the lobule is drawn; +1 lobule/voronoi, 8 Dec 2026; +1 next-bleed/nsbb-paper, the paper card, 11 Dec; -1 next-bleed/gastric, the fundal detour, which the Gastric varices talk teaches in full, 11 Dec)
   console.log(`B13b: ${total} slides planned, ${wired} wired now; open needs by batch ${[...owners].filter(([, n]) => n).map(([b, n]) => `${b} ${n}`).join(', ')}`);
 });
 

@@ -13,7 +13,7 @@ The long form is AGENTS.md (how the code is built and checked) and docs/HUMANIZE
 3. **Root cause, everywhere.** Name the wrong code path, prove it with numbers, list every place that same path runs (every deck, slide, lens, look, Mac, iPad, iPhone) and fix them all in the same push, with a test that covers all of them, not just the case he showed. If the cause cannot be proven from code and node, say so in one line instead of pushing a guess. Fix only the complaint: card height, content, fonts and approved looks never change as a side effect.
 4. **Never say "fixed".** Until he has seen it fixed, the word is "pushed, not yet seen". This applies to every file in docs/handoff/.
 5. **Humanized, always.** Design: docs/HUMANIZED-DESIGN.md and the approved sheets in docs/approved/<feature>.md (read the sheet before touching a feature, update it in the same push whenever he rules on something). Hard bans: no pill with a dot, no chips or badges, no speech bubbles or tails, no underlined tabs or words, no serif on cards, no calculators, no glow unless he asks. Words: plain, physician voice (US), factual; Baveno VIII is the only guideline named on screen. Rejected looks never return (tests fail if they do).
-6. **He is not the tester.** Never ask him to look, test, screenshot or tell you what he sees. No browsers and no headless runs unless he approves each one with a numbered card saying why and how many runs (node tests and `npm run layout-check` rules are in AGENTS.md). GitHub Actions minutes are out until 1 Jan: run checks locally. Since 10 Dec no tests run on Actions at all; pages.yml only builds and deploys.
+6. **He is not the tester.** Never ask him to look, test, screenshot or tell you what he sees. No browsers and no headless runs unless he approves each one with a numbered card saying why and how many runs (node tests and `npm run layout-check` rules are in AGENTS.md). GitHub Actions minutes are out until 1 Jan: run checks locally. Since 10 Dec no tests run on Actions at all: pages.yml builds and deploys, and bake.yml bakes the chart numbers on each push to the integration branch (AGENTS.md, Preview).
 7. **Never cite physiology from memory.** Look it up in the session and say whether each number was read from the repo, read from the paper, or not verifiable.
 8. **Directive versus mock.** A directive ("fix", "build", "do it", a picked number) means build. "Mock", "options", "ideas", "show me" means pictures only: build nothing until he picks. "Investigate" or "why" means report the cause, build nothing. Ask only in numbered multiple-choice cards with one recommendation.
 9. **iPhone means 18 Pro and Pro Max only** (about 402 x 874 and 440 x 956 pt). A Safari window can be shorter (his self-test was 440 x 736), so nothing may clip there.
@@ -28,16 +28,16 @@ One report per push, as it lands, under 80 words. It gives: the hash; what was w
 - `main` holds only a README. Check out `claude/project-thread-ge1swr`, then `npm ci --ignore-scripts` (no node_modules in a fresh container).
 - Run `npm run pre-push` before every push (13 Dec: it prints progress, always ends, aims for under 5 minutes; the old hang was 37 test files each starting a cold chart bake at once). Install the git hook once with `npm run hooks`. If it says chart-data tests were NOT RUN, say so in your report. Known-red tests live in `tests/quarantine.json` (owner, reason, expiry); never `--no-verify`. Never run the whole suite or `npm run build` in a thread.
 - Boot timing tests need `node scripts/ensure-baked.mjs` first. The boot entry has a wire-byte budget (scripts/boot-budget.json, tests/boot-entry.test.ts; no file-count ceiling since 13 Dec): load code the first picture does not draw lazily.
-- Tests may not regex raw source (source-grep ratchet): read shader text through tests/shader-text.ts. Every ShaderMaterial needs a name; `half` is reserved in GLSL ES.
+- A test may not add a regex or `includes` over raw source (source-grep ratchet, judged against the fork point: old greps stand, none may be added): read shader text through tests/shader-text.ts. Every ShaderMaterial needs a name; `half` is reserved in GLSL ES.
 - Pictures without a browser: build the frame with `courseFrame` / `curveFrame` (tests/charts-helpers.ts), turn it into SVG with `frameSvg` (src/ui/charts/svg.ts), rasterize with cairosvg.
 - Project files (mocks, reviews, earlier handoffs) live outside the repo in the project's shared folder (`/mnt/project-files/` in Claude threads). Codex and other agents without it: ask Mohammad.
 
-## 3. Where things stand (13 Dec 2026)
+## 3. Where things stand (19 Dec 2026)
 
 - **Branch:** `claude/project-thread-ge1swr` is the integration branch and deploys the preview. `main` holds only a README. Nothing here has been seen on his devices unless a line says "seen".
-- **Engine pin:** `src/engine/PINNED.json` names the hales-engine commit the app is built on (85a8a1e on 13 Dec). Read it there, not here; this line goes stale on every sync.
+- **Engine pin:** `src/engine/PINNED.json` names the hales-engine commit the app is built on (read it there, not here; this line goes stale on every sync).
 - **What was built and when:** the log in docs/handoff/ (`npm run handoff -- list`) and `git log`. Older entries and the 10 Dec state: `docs/handoff-archive.md`.
-- **Work in flight tonight (13 Dec):** layout faults and overflow cards at 440 x 736, capture speed and the AI Review exports, hidden next-slide cards, the clinical review picks, and the review follow-ups (red tests, engine range guard, a `repin` command, a skin-opening test, shared agent files). Their threads log their own pushes below.
+- **Work in flight:** read the newest `docs/handoff/` files (`npm run handoff -- list`); each thread logs its own push there. The 19 Dec whole-codebase review is in the project files (`codebase-review-19dec/`).
 
 ## 4. Open problems and questions waiting for him
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fibroFrame, layoutOf, driftOf, CAP, MAP_RADIUS } from '../src/ui/tests/fibro/model.ts';
-import { ORGAN, ORGAN_WORDS, DEPTH_TXT, TIME_TXT, WIN0, WIN1, DEPTH0, DEPTH_SPAN, shearSpeed, elastogramPixels, elastogramInputs } from '../src/ui/tests/fibro/copied/fibro-model.copied.js';
+import { ORGAN, ORGAN_WORDS, DEPTH_TXT, TIME_TXT, WIN0, WIN1, DEPTH0, DEPTH_SPAN, shearSpeed, elastogramPixels, elastogramInputs } from '../src/ui/tests/fibro/kit/fibro-model.js';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { BUILT_PANES } from '../src/ui/tests/panes.ts';
 import type { TextShape, LineShape } from '../src/ui/charts/scene.ts';
@@ -11,7 +11,7 @@ import type { TextShape, LineShape } from '../src/ui/charts/scene.ts';
 const pal = paletteOf('light');
 const words = (f: ReturnType<typeof fibroFrame>) => f.shapes.filter((s): s is TextShape => s.k === 'text');
 
-test('the two exams are the 2D app\'s: the liver\'s orange at 50 Hz, the spleen\'s violet at 100 Hz, switched Liver / Spleen', () => {
+test('the two exams: the liver\'s orange at 50 Hz, the spleen\'s violet at 100 Hz, switched Liver / Spleen', () => {
   assert.equal(ORGAN.liver.name, 'LIVER · 50 Hz'); assert.equal(ORGAN.spleen.name, 'SPLEEN · 100 Hz');
   assert.deepEqual(ORGAN.liver.lo, [20, 10, 8]); assert.deepEqual(ORGAN.spleen.hi, [168, 104, 220]);
   assert.equal(ORGAN.liver.widest, '88.8'); assert.equal(ORGAN.spleen.widest, '100.0');
@@ -28,7 +28,7 @@ test('the shear speed is E = 3 rho c^2, and the CPU reference map is the right s
   assert.equal(NB, 104); assert.equal(t0, 8); const a1 = (F as unknown as { a1: { gw: number; cell: number } }).a1; assert.equal(a1.gw * a1.cell >= NB * 4, true);
 });
 
-test('the words stand where 2D puts them: depth 30, 45 mm, 60 inside the left edge; 0 ms to 80 along the foot; the reading, kPa and the exam in the top right and lower right', () => {
+test('the words stand where they should: depth 30, 45 mm, 60 inside the left edge; 0 ms to 80 along the foot; the reading, kPa and the exam in the top right and lower right', () => {
   const w = 460, h = 280, L = layoutOf(w, h, ORGAN.liver.widest);
   const f = fibroFrame({ organ: 'liver', txt: '21.4', kpa: 21.4, t: 3 }, w, h, pal, L);
   const t = words(f), by = (k: string) => t.find((s) => s.key === k)!;

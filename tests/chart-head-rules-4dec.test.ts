@@ -9,7 +9,7 @@ import { chartType, slideType, SLIDE_SM_CAP } from '../src/ui/charts/type.ts';
 import { typeFor } from '../src/ui/layout/device.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
-import { LENS_SHARED } from '../src/scene/lenses/tokens.copied.ts';
+import { LENS_SHARED } from '../src/scene/lenses/tokens.ts';
 import { parseColour } from '../src/ui/charts/colour.ts';
 import { WEDGE_C, HVPG_C, LINES } from '../src/ui/charts/trace/model.ts';
 import { READING_COLOUR } from '../src/ui/charts/plot/reading-colours.generated.js';

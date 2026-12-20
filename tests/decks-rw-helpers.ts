@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { DECKS } from '../src/decks/rw/copied/all.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { DECKS } from '../src/decks/rw/kit/all.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 import { buildDeck, type RwDeck } from '../src/decks/rw/plan.ts';
 
 export { RW_IDS, DECKS };

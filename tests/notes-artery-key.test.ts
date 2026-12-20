@@ -11,7 +11,7 @@ import { arteryKey, legendOf } from '../src/ui/deck/figures/legend.ts';
 import { handoutHTML, figKeyHTML } from '../src/ui/deck/handout.ts';
 import { keyModel } from '../src/scene/labels/key.ts';
 import { ARTERY_MIN_PX, arteryInRoom, lengthIn } from '../src/scene/artery-shot.ts';
-import { LENS_TOKENS } from '../src/scene/lenses/tokens.copied.ts';
+import { LENS_TOKENS } from '../src/scene/lenses/tokens.ts';
 
 const IDS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
 const NAMED = 'Hepatic artery (not on this scale)', OWN = '; the hepatic artery keeps its own red.';

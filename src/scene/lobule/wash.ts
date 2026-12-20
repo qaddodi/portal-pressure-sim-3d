@@ -1,4 +1,4 @@
-// The wedged column's wash (HVPG and PPG deck, slide 5): a port of the 2D app's sinusoid-wash.js and lobule-wash.js timing and span rules.
+// The wedged column's wash (HVPG and PPG deck, slide 5): a port of the sinusoid-wash.js and lobule-wash.js timing and span rules.
 // The balloon holds a still column of blood from the hepatic vein back through the central vein into the sinusoids, so once the view has
 // landed the wedge's amber fills the central vein and spreads outward along every sinusoid, in a front that runs from the centre to the
 // portal tracts. In the lobule the front is a radius (rho, in lobule radii); in the sinusoid it is the share of the one sinusoid's length,

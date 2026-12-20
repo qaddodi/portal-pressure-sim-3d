@@ -1,6 +1,6 @@
-// Where each vessel's blood comes from (Blood origin, First pass) and how much oxygen it carries: the 2D app's blood.js passes over the
+// Where each vessel's blood comes from (Blood origin, First pass) and how much oxygen it carries: the passes over the
 // network, ported. Blood mixes at every node weighted by inflow, nodes taken in the order blood reaches them. Pure and allocation-light
-// (a few scratch arrays kept between calls); tests/lens-blood-model.test.ts holds them to the 2D module's results when PPS_2D_REPO is set.
+// (a few scratch arrays kept between calls); tests/lens-blood-model.test.ts holds their results.
 import { EDGES, NODES } from '../../engine/hales/portal/topology.js';
 import { FLOW_CUTS } from '../../engine/hales/portal/flow-cuts.js';
 
@@ -16,7 +16,7 @@ const ET = Int16Array.from(edges.map((e) => nodeIx.get(e.to) ?? -1));
 export const FLOW_FLOOR = FLOW_CUTS.stillQ;
 const isFwd = (q: number) => q > -FLOW_FLOOR;
 
-/** The five named sources of the Blood origin lens, in the 2D app's order (blood.js ORIGINS); the sixth, systemic, is the remainder. */
+/** The five named sources of the Blood origin lens, in order; the sixth, systemic, is the remainder. */
 export const ORIGIN_N = 4;
 const SOURCE: Record<string, number> = { A_SMA: 0, A_LGA: 0, A_IMA: 1, A_SPL: 2, A_HEP: 3 };
 const SOURCE_PASS: Record<string, number> = { A_SMA: 0, A_LGA: 0, A_IMA: 0, A_SPL: 0, A_HEP: 3 };

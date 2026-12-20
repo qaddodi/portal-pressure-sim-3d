@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ICON_PATHS, ICON_STROKE } from '../src/ui/shell/icon-paths.ts';
-import { DEPTH_ROWS, AUTO_DETAIL_ROW } from '../src/ui/settings/depth-rows.ts';
+import { DEPTH_ROWS } from '../src/ui/settings/depth-rows.ts';
 
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const SRC = walk('src').filter((p) => /\.(tsx?|js|css)$/.test(p));
@@ -47,10 +47,9 @@ test('one meaning per glyph: the uses that borrowed another glyph have their own
   const rows = DEPTH_ROWS.map((r) => r.icon);
   assert.equal(new Set(rows).size, rows.length, 'each Figure depth row has its own glyph');
   assert.ok(!rows.includes('layers') && !rows.includes('liver'), 'layers is the Show menu, liver the organ');
-  assert.equal(AUTO_DETAIL_ROW.icon, 'detail-auto', 'Auto detail has its own glyph, not the Show menu\'s layers (pick 4A, 10 Dec)');
   const gauges = SRC.filter((p) => /\.(tsx?|js)$/.test(p) && !p.includes('icon-paths')).filter((p) => /['"]gauge['"]/.test(read(p)));
   assert.deepEqual(gauges, ['src/ui/shell/features.ts'], 'the gauge is Tests and nothing else');
-  const settings = read('src/ui/settings/SettingsSheet.tsx'), help = read('src/ui/shell/HelpSheets.tsx'), dock = read('src/ui/tests/copied/dock-words.copied.js');
+  const settings = read('src/ui/settings/SettingsSheet.tsx'), help = read('src/ui/shell/HelpSheets.tsx'), dock = read('src/ui/tests/kit/dock-words.js');
   assert.match(settings, /'Keyboard shortcuts': 'keyboard'/); assert.match(help, /'Keyboard shortcuts': 'keyboard', Touch: 'touch'/);
   // (the row that draws Touch reads the map's glyph, not Info: the map said touch and the row drew info, 3 Dec review 06 I-02)
   const touchRow = /<MenuItem key="Touch" icon=(?:"([^"]+)"|\{HELP_ICON\.Touch\})/.exec(help);
@@ -224,4 +223,12 @@ test('every glyph\'s ink box is centred on the 24 grid, not 11 of them (outliers
     if (Math.abs(cx - 12) > 1.25 || Math.abs(cy - 12) > 1.25) far.push(`${n} (${cx.toFixed(2)}, ${cy.toFixed(2)})`);
   }
   assert.deepEqual(far, []);
+});
+
+// H-6 (review 19 Dec 2026): a status tick or cross is the family's check and close, drawn, never a font glyph (its weight and centre change by device). The criteria row's data string and the
+// capture tool's symbol table name the glyph as data and are the two readers that stay.
+test('no ✓ or ✕ is drawn as text in the app: a tick is Icon check, a cross is Icon close', () => {
+  const DATA = new Set(['src/ui/charts/criteria/rows.ts', 'src/ui/charts/criteria/CriteriaCard.tsx', 'src/ui/capture/capture-model.ts']);
+  const bad = SRC.filter((p) => p.startsWith('src/ui/') && !p.includes('/debug/') && !p.includes('.generated.') && !DATA.has(p)).filter((p) => /[✓✕]/.test(read(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1')));
+  assert.deepEqual(bad, []);
 });

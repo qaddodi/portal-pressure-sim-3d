@@ -14,7 +14,7 @@ cards and the tests read it. It is to a clinical constant what the braces (`{hvp
 A token is filled in once, where the data is defined: every deck file (`src/decks/{ag,hp/data,rw/copied}`), the say tables and About keep their data constant exactly as it was (`const X_DATA = { … };`, so the
 tests that read a deck's source still parse it) and export `expandFactsIn(X_DATA)` (`src/clinical/expand.ts`). So whatever reads a deck (the presenter, the baked charts, the export, a test) reads the finished
 words. A token that names no fact is an error at load, never a blank.
-The HVPG talk (`src/decks/hp/data/hvpg.copied.ts`) is part of the boot entry like the others. The table's files (`facts.ts`, `figures.ts`, `expand.ts`, `source.ts`) are already in the boot entry, so it reads facts too and adds no boot file.
+The HVPG talk (`src/decks/hp/data/hvpg.ts`) is part of the boot entry like the others. The table's files (`facts.ts`, `figures.ts`, `expand.ts`, `source.ts`) are already in the boot entry, so it reads facts too and adds no boot file.
 
 ## What a fact carries
 
@@ -47,7 +47,7 @@ add the number to the table (with its source), then read it with `{fact:key}`. A
 
 ## Reviewer sign-off (for the outside hepatologist and IR review, EDU-13)
 
-`src/clinical/signoff.json` maps a key to `{ "name", "date": "YYYY-MM-DD", "hash" }`, where `hash` is the first 12 hex characters of the sha256 of the fact's JSON as the reviewer read it. A
+`src/clinical/signoff.json` maps a key to `{ "name", "date": "YYYY-MM-DD", "hash" }`, where `hash` is the first 12 hex characters of the sha256 of the fact's number and source as the reviewer read them (`signoffHash` in `scripts/clinical-guard.mjs`: text, value, unit, source and extra sources; the plain-words `means`, the note and the check can be reworded without it going stale, his ruling 19 Dec 2026). A
 sign-off for a key that is not in the table, or whose hash no longer matches, fails the test, so a changed fact shows as unreviewed until the reviewer reads it again. The test run prints the
 count of unreviewed facts: that list, by key, is the reviewer's worklist.
 

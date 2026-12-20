@@ -96,7 +96,7 @@ test('one name, one place: the figure has one Sinusoids station, Search one row,
   assert.deepEqual(EDGES.filter((e) => e.id === 'SIN_RR' || e.id === 'SIN_LL').map((e) => e.label), ['Sinusoids', 'Sinusoids']);
   assert.ok(NODES.filter((n) => n.id === 'SIN_R' || n.id === 'SIN_L').every((n) => n.label === 'Sinusoids (inlet)'));
   // (the central veins on the same terms, his pick 4 Dec: "Yes, one Central veins name")
-  const { LABEL_NAMES } = await import('../src/scene/labels/names.copied.ts');
+  const { LABEL_NAMES } = await import('../src/scene/labels/names.ts');
   const short = LABEL_NAMES.SHORT as Record<string, string>;
   assert.equal(short.CV_R, 'Central veins'); assert.equal(short.CV_L, undefined, 'the Circuit names the central veins once');
   assert.ok(NODES.filter((n) => n.id === 'CV_R' || n.id === 'CV_L').every((n) => n.label === 'Central veins'));

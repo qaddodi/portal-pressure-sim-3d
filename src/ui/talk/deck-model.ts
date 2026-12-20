@@ -1,5 +1,5 @@
-// The talk's patient: a slide that names one (`model`: a preset and its parameter changes, the 2D deck's `preset` and `params`) has it loaded when the slide comes up;
-// a slide that names none keeps the patient it is on. A start remembers the patient the person was on and leaving puts that patient back (the 2D app's `saved`).
+// The talk's patient: a slide that names one (`model`: a preset and its parameter changes, the deck's `preset` and `params`) has it loaded when the slide comes up;
+// a slide that names none keeps the patient it is on. A start remembers the patient the person was on and leaving puts that patient back.
 import { engine, useEngine } from '../../engine/index.ts';
 import { useUi } from '../ui-store.ts';
 import { useShell } from '../shell/store.ts';
@@ -116,7 +116,7 @@ export function linkModel(): () => void {
     const { stops, pos } = useUi.getState();
     if (!stops.length) return;
     prefetchModel(stops, pos);
-    // (the outline stands on the first slide's patient, as 2D's does: it is in under the start's cover, never dipped in)
+    // (the outline stands on the first slide's patient, it is in under the start's cover, never dipped in)
     const m = modelFor(stops, pos, seen);
     if (m && m !== seen) {
       const blend = seen !== null;   // (the first slide's patient is in before the talk is seen)

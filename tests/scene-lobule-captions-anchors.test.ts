@@ -1,4 +1,4 @@
-// The lobule's names stand where 2D puts them (lobule-tract-labels.js, lobule-zoom-labels.js): each on its real vessel with a dot, a leader whenever its words stand away, never on the disc of a vessel
+// The lobule's names stand where they are placed (lobule-tract-labels.js, lobule-zoom-labels.js): each on its vessel with a dot, a leader when its words stand away, never on a vessel's disc
 // seen end-on, none stranded far off at the bottom of the screen (Mohammad's Mac play-test, 19 Nov: the Bile ductule and Hepatic arteriole names floated with no leader or anchor; "Portal venule 17.2" sat
 // on a vessel's edge). The layer's own numbers (captions.ts + the solver) run here on the rest shots of a Mac and a phone.
 import { test } from 'node:test';
@@ -46,13 +46,13 @@ for (const room of ROOMS) for (const shot of Object.keys(SHOTS) as (keyof typeof
     // nothing is silently lost: every station is placed, or reported hidden (its vessel is off the view or under a card) or dropped
     for (const it of stations) assert.ok(placed.has(it.id) || out.hidden.includes(it.id) || out.dropped.includes(it.id), `${it.id} accounted for`);
     // the whole lobule shows its tract and its centre: those are named
-    // (a name of a small vessel that finds no room with a leader is left out, ring and all, as 2D leaves out a name no slide asks for rather than put it on a vessel with no leader: only the phone held sideways,
+    // (a small vessel's name with no room for a leader is left out, ring and all, rather than put on a vessel with no leader: only the phone held sideways,
     // where the tract's four names and the zone names share a band 130 px high, loses any. The old test passed on a six-pixel empty box standing for a name, which is no name.)
     if (shot === 'lobule') {
       assert.ok(placed.has('triad') && placed.has('cv'), `the venule and the central vein are named (placed: ${[...placed.keys()]})`);
       if (room.name !== 'iPhone landscape') assert.ok(placed.has('ha') && placed.has('bd'), `the arteriole and the ductule are named (placed: ${[...placed.keys()]})`);
     }
-    for (const it of stations) assert.ok(it.forms.every((f) => f.text !== ''), `${it.id}: no form is a reading alone or an empty box (2D builds the name always)`);
+    for (const it of stations) assert.ok(it.forms.every((f) => f.text !== ''), `${it.id}: no form is a reading alone or an empty box (the name is always built)`);
     for (const it of stations) {
       const p = placed.get(it.id);
       if (!p) continue;
@@ -80,7 +80,7 @@ test('the Portal venule name stands clear of the venule\'s own disc (it sat on t
   }
 });
 
-test('the tract names stand on the side their vessel faces (2D FACE_COS .5: a name more than 60 degrees off its own spoke is on the wrong side of the tract)', () => {
+test('the tract names stand on the side their vessel faces (FACE_COS .5: a name more than 60 degrees off its own spoke is on the wrong side of the tract)', () => {
   for (const room of ROOMS) {
     const { c, out, proj } = run(room, 'lobule');
     const t = net.triads[c.tri]!, v = proj(t.x, t.y);
@@ -90,7 +90,7 @@ test('the tract names stand on the side their vessel faces (2D FACE_COS .5: a na
       const b = boxOf(p, it.ax, it.ay), q = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
       const sx = it.ax - v[0], sy = it.ay - v[1], vx = q[0]! - v[0], vy = q[1]! - v[1];
       const cos = (vx * sx + vy * sy) / ((Math.hypot(sx, sy) || 1) * (Math.hypot(vx, vy) || 1));
-      // (60 degrees, 2D's FACE_COS; on the phone held upright the ductule's whole name does not fit east of the tract, which is 108 px from the screen's edge, so it stands 61 degrees round: the nearest side that
+      // (60 degrees, FACE_COS; on the phone held upright the ductule's whole name does not fit east of the tract (108 px from the screen's edge), so it stands 61 degrees round: the nearest side that
       // fits, never the wrong side of the tract)
       assert.ok(cos > (room.name === 'iPhone portrait' ? 0.45 : 0.5), `${room.name}: ${k}'s name is ${(Math.acos(cos) * 180 / Math.PI).toFixed(0)} degrees off its spoke`);
     }

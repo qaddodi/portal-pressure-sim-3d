@@ -2,7 +2,7 @@
 // table without that import first (live.ts, a test) got null for a measured HVPG. The table reads the app's own record (tests/hidden.ts useMeasured) itself now.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TILES } from '../src/ui/tests/copied/dock-tiles.copied.js';
+import { TILES } from '../src/ui/tests/kit/dock-tiles.js';
 import { useMeasured } from '../src/ui/tests/hidden.ts';
 
 test('the HVPG tile reads the measured HVPG with nothing else imported first', () => {

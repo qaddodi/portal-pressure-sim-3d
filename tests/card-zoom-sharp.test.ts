@@ -17,7 +17,7 @@ const files = walk('src');
 const text = (p: string) => readFileSync(join(root, p), 'utf8');
 
 test('every card, its plate, its carrier and all inside are never pinned at a raster scale, over an inline will-change too', () => {
-  const css = text('src/ui/css3d-over-2d.css');
+  const css = text('src/ui/base-overrides.css');
   const m = css.match(/\n:is\(([^)]*)\) \{ will-change: auto !important; \}/);
   assert.ok(m, 'the one rule is there, !important (the chart words carry their will-change inline)');
   const sel = m![1]!.split(',').map((s) => s.trim());
@@ -94,7 +94,7 @@ for (const [name, tScale] of [['a browser that scales a translate with the zoom'
     assert.ok(Math.abs(at.width - REST.width * 2.2) < 0.01, 'its width is s times the rest width, by layout');
     assert.equal(pg.carrier.style.v.zoom, '2.2000');
     assert.equal(pg.card.style.v.scale, undefined, 'no scale at rest'); assert.equal(pg.card.style.v.translate, undefined);
-    assert.match(pg.carrier.style.v.transform ?? '', /^translate\(/, 'a plain 2D translate, no 3D');
+    assert.match(pg.carrier.style.v.transform ?? '', /^translate\(/, 'a plain flat translate, no 3D');
     assert.equal(pg.carrier.style.v.transition, 'none', 'the swap is not eased');
   });
 }
@@ -163,7 +163,7 @@ test('the card measures its own height through the carrier zoom (a rect under it
   assert.equal((t.match(/\/ \(scaleOf\(el\) \* carrierZoomOf\(el\)\)/g) ?? []).length, 2, 'both measures divide it out');
 });
 
-test('a carrier the ?zoom2d flag wrote flat is laid out too, and put back as it was', () => {
+test('a carrier the ?zoomflat flag wrote flat is laid out too, and put back as it was', () => {
   const pg = page({ rest: REST });
   pg.carrier.style.setProperty('transform', `translate(${REST.left}px, ${REST.top}px)`);
   const got = settleByZoom([{ els: [pg.card as never], rest: REST, unit: 1 }], CUR, CX, CY, 2);

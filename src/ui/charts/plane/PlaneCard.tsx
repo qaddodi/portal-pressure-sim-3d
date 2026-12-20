@@ -4,7 +4,7 @@ import type { ChartPainter } from '../painter.ts';
 import { planeFrame } from './frame.ts';
 import { planeCtx, planeOf, planeWords, summaryHeight, toolPlane, type Fp, type PlanePoint, type PlaneSpec, type Stop, type WalkState } from './model.ts';
 import { useUi } from '../../ui-store.ts';
-import { layoutOf } from '../../layout/rules2d.ts';
+import { layoutOf } from '../../layout/card-rules.ts';
 import { pzhOf } from '../../layout/plan.ts';
 import '../charts.css';
 
@@ -19,7 +19,7 @@ export interface PlaneCardProps {
   stops?: readonly Stop[];
   /** the room the card leaves the chart, px (the guideline look's graph is never taller than it less its key and reading) */
   room?: number;
-  /** the plot's height, px; the default is the 2D one at this width */
+  /** the plot's height, px; the default is the one at this width */
   height?: number;
 }
 
@@ -40,7 +40,7 @@ export function PlaneCard({ plane, points, ring, stops, room, height }: PlaneCar
   if (!pl) return null;
   // (where Baveno VIII's stiffness rules do not apply to the case, a congested or a vascular liver, the card says so: one source with the bar and the FibroScan card, charts/stiff/context.ts)
   const ctx = card ? planeCtx(pl, ring) : null;
-  // a summary on a wide screen is 2D's plot height (the window's, not the width's); the data card and a phone keep theirs
+  // a summary on a wide screen is the plot height (the window's, not the width's); the data card and a phone keep theirs
   const own = height ?? (card ? undefined : summaryHeight(pl, layoutOf(vp.w, vp.h), pzhOf(vp)));
   const key = JSON.stringify([plane ?? null, points ?? null, ring ?? null, stops ?? null, room ?? null, own ?? null, ctx]);
   return (

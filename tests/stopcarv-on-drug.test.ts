@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
-import { RECOMPENSATION } from '../src/decks/rw/copied/recompensation.ts';
+import { RECOMPENSATION } from '../src/decks/rw/kit/recompensation.ts';
 import { shownSlides, stepsOf, type Step } from '../src/decks/rw/numbers.ts';
 import { pathPatient } from '../src/ui/charts/path/data.ts';
 import { chipsOf, litOf, outcomeOf, readingFor } from '../src/ui/charts/path/model.ts';

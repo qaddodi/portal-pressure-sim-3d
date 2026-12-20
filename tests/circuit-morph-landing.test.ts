@@ -1,5 +1,5 @@
 // During the Anatomy <-> Circuit change nothing of the map shows ahead of the vessel it belongs to (Mohammad, 21 Nov, iPhone: dots, bars and a vessel group "flying out and off
-// screen"): the station dots ride the flow peel from the anatomy to the map as 2D's nodePos does, and the map's skins and the tubes' map cut follow the peel's share, not the whole change's.
+// screen"): the station dots ride the flow peel from the anatomy to the map as nodePos does, and the map's skins and the tubes' map cut follow the peel's share, not the whole change's.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

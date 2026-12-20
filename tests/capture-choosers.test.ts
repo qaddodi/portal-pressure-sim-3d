@@ -15,8 +15,8 @@ const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = 
 /** The text of each <button …> opening tag: to the first `>` outside braces and quotes. */
 function buttons(src: string): string[] {
   const out: string[] = []; let i = 0;
-  while ((i = src.indexOf('<button', i)) >= 0) {
-    let j = i + 7, depth = 0, q = '';
+  while ((i = src.indexOf('<Control', i)) >= 0) {
+    let j = i + 8, depth = 0, q = '';
     for (; j < src.length; j++) { const c = src[j]!; if (q) { if (c === q && src[j - 1] !== '\\') q = ''; continue; } if (depth === 0 && (c === '"' || c === "'")) { q = c; continue; } if (c === '`') { q = c; continue; } if (c === '{') depth++; else if (c === '}') depth--; else if (c === '>' && depth === 0) break; }
     out.push(src.slice(i, j + 1)); i = j + 1;
   }

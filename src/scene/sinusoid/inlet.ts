@@ -8,6 +8,9 @@ import { clamp } from '../../shared/num.ts';
 export const INLET = { xJ: -19.5, xN: -27, w: 6, patent: 6.6 } as const;
 /** The funnel: the venule becomes the sinusoid over FUNNEL µm before `xJ`. */
 export const FUNNEL = 6;
+/** A portrait room shows about 37 µm of the sinusoid, so while the inlet is drawn the camera's middle moves this far (µm)
+ *  toward the portal end and the throat stays in the room (19 Dec, iPhone). */
+export const PORTRAIT_UPSTREAM_UM = 21;
 /** The narrowest lumen drawn, as a share of `patent` (the shell's fitted range, sinusoid-shape.ts SHAPE_NODES; the framed tract's least is 0.45). */
 export const RN_MIN = 0.4;
 /** Where the narrowed venule's name points from (µm off the axis): its leader ends 0.6 inside, in the wall at the narrowing. */

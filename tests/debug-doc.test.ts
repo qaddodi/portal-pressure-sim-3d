@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { tables, fill, GROUPS } from '../scripts/debug-doc.mjs';
-import { ruleList } from '../src/ui/debug/core/rules.copied.js';
+import { ruleList } from '../src/ui/debug/core/rules.js';
 
 const doc = readFileSync(new URL('../docs/debug.md', import.meta.url), 'utf8');
 

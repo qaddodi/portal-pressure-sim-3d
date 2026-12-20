@@ -1440,6 +1440,28 @@ test('the sheets laid in turns (paginateIn) are the sheets laid in one go, and t
   assert.ok(rests >= nA, `rested ${rests} times for ${nA} sheets`);
 });
 
+test('a watch over the laying hears every sheet; one that can spare no time lays the first laying only, and one that can spare all lays exactly the sheets an unwatched laying does (20 Dec, stuck at 94%)', async () => {
+  const build = (): { d: Doc; full: El } => {
+    const d = new Doc();
+    return { d, full: notes(d, [6, 3, 40, 5, 90, 8, 2].map((n, i) => block(d, { say: n, ...([true, false, true, true, true, false, false][i] ? { fig: {} } : {}) }))) };
+  };
+  const shape = (full: El): string => all(full).map((e) => `${e.tagName}.${e.className}`).join('|');
+  const box = sheetBox(), plain = build();
+  const n0 = paginate(plain.d as unknown as Document, asEl(plain.full), { box, head: 'Talk', label: 'Lecture notes' });
+  const run = async (spare: boolean) => {
+    const b = build(), layings: number[] = [];
+    let sheets = 0;
+    const watch = { laying: (k: number) => layings.push(k), sheet: () => { sheets++; }, spare: () => spare };
+    const n = await paginateIn(b.d as unknown as Document, asEl(b.full), { box, head: 'Talk', label: 'Lecture notes', watch }, () => undefined);
+    return { n, layings, sheets, shape: shape(b.full) };
+  };
+  const all1 = await run(true), none = await run(false);
+  assert.equal(all1.n, n0);
+  assert.equal(all1.shape, shape(plain.full), 'watching changes nothing laid');
+  assert.deepEqual(none.layings, [0], 'no time to spare: the first laying only');
+  assert.ok(none.sheets >= none.n && all1.sheets >= all1.n, 'every sheet kept is heard');
+});
+
 test('a figure drawn in the wide frame spans the sheet as a hero wherever its block stands, not only where it opens a part; any other wide view that opens no part, and a near-square one, stay as they were', () => {
   const d = new Doc();
   const hero = (aspect: number, kick: boolean, wide = false): boolean => storyOf(asEl(block(d, { fig: { aspect, wide }, say: 6, kick })))!.hero;

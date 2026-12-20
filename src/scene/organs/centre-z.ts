@@ -1,5 +1,5 @@
 // Where an organ's middle is in depth, at a point of the plate (owner, 20 Nov 2026: "the scope should be INSIDE the lumen, not outside the entire structure"). The organs are solid shapes
-// inflated from the 2D outlines (meshes.ts), straddling z = 0: a device that runs through one (the scope down the oesophagus and into the stomach) travels on the organ's own middle, the
+// inflated from the outlines (meshes.ts), straddling z = 0: a device that runs through one (the scope down the oesophagus and into the stomach) travels on the organ's own middle, the
 // halfway between where a line along z enters and leaves it. Worked out once, from the geometry alone, on a coarse grid (a few ms, never at a frame); a point outside the organ takes the
 // nearest middle the grid has (the scope's lead-in above the figure stays level with where it enters). Pure: it takes positions and indices, so a test loads it with the real organ file.
 import type { BufferGeometry } from 'three';

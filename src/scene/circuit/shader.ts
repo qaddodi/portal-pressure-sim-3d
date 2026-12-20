@@ -1,9 +1,9 @@
 // The Anatomy-to-Circuit morph, in the vessel's vertex shader: every tube vertex stands where its body course puts it, and flies to where its map course puts it. The
 // vertex carries its map course's centre (cC) and direction (tC), its place round the tube in a frame that is fixed by the direction (fr), and its flow rank and its place
-// along the course (pk). The morph is the 2D app's flow peel (peel.ts) on each vertex's own rank; the tube is rebuilt round the morphed centre, so it never thins or
+// along the course (pk). The morph is the flow peel (peel.ts) on each vertex's own rank; the tube is rebuilt round the morphed centre, so it never thins or
 // folds as it turns from one plane to the other. The vessels the plain peel cannot carry (those that reverse, those with a pinned end) add their track (morph.ts).
 // At circT 0 nothing here runs: the body is drawn exactly as it was. At circT 1 the vertex is exactly the map course's.
-import { PEEL_DL } from './data.copied.ts';
+import { PEEL_DL } from './data.ts';
 import { MAP_K } from './map.ts';
 import { PEEL_SPAN } from './peel.ts';
 
@@ -18,7 +18,7 @@ attribute vec2 cl;
 // the map course's heading turned so far (rad, counter-clockwise, from the vessel's start): the stent's cells keep their size round a corner (vessels/shaders.ts vSkew)
 attribute float turn;
 uniform float circT;
-// 1 on a vertex that stays where it is through the change, fading with 2D's clamp(1 - 2 * T0) (see circuitMorph), read by the fragment stage as a dither (vessels/shaders.ts)
+// 1 on a vertex that stays where it is through the change, fading with the clamp(1 - 2 * T0) (see circuitMorph), read by the fragment stage as a dither (vessels/shaders.ts)
 varying float circStay;
 float circShare = 0.0;   // this vertex's share of the change (the peel on its rank), kept for the width and the units the shader reads after the morph
 uniform vec2 circRot;
@@ -64,7 +64,7 @@ const CIRC_MORPH_GLSL = /* glsl */ `void circuitMorph(inout vec3 P, inout vec3 N
   circStay = 1.0;
   if (circT <= 0.0) return;
   // A vertex with no map course (cl.y 0: the fans of tributaries, the liver's branching veins, a collateral's strands, which VesselObject gives zero course attributes: circuit/geometry.ts withCircuitAttributes) never
-  // morphs: it stays on its anatomy point and fades by 2D's own clamp(1 - 2 * T0, 0, 1) (stage-vessels.js: gone by the change's half-way point, back over its second half), T0 being circT (eased as 2D's is).
+  // morphs: it stays on its anatomy point and fades by clamp(1 - 2 * T0, 0, 1) (stage-vessels.js: gone by the change's half-way point, back over its second half), T0 being circT.
   // Before, its missing course flew every vertex to the map's origin and it grew back out of a point on the way to the body.
   if (cl.y <= 0.0) { circStay = clamp(1.0 - 2.0 * circT, 0.0, 1.0); return; }
   // the body course's centre at this vertex, from the vertex's own offset (so w = 0 gives back the body's vertex exactly)

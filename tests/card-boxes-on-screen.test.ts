@@ -1,4 +1,4 @@
-// Every card and strip the planner places lies inside the screen, on every kind of screen, whatever height the data card measures; and the strip button keeps its width against the 2D phone rule
+// Every card and strip the planner places lies inside the screen, on every kind of screen, whatever height the data card measures; and the strip button keeps its width against the phone rule
 // that shrank it to a 2 px stub (the grey bar at the top left of fibrosis and spleen stiffness, 22 Nov: a data card too tall for a phone shows as a strip).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,7 +32,7 @@ test('every placed card and strip lies inside the screen, for any data height, d
   }
 });
 
-test('the strip keeps its full width against the 2D phone rule (width: auto !important)', () => {
+test('the strip keeps its full width against the phone rule (width: auto !important)', () => {
   const css = readFileSync(new URL('../src/ui/deck-ui.css', import.meta.url), 'utf8');
   assert.match(css, /\.deck-ui\.pz \.dk-strip\.pz-shade \{[^}]*width: 100% !important/);
   assert.match(readFileSync(new URL('../src/ui/styles/app-05-presenter-cards.css', import.meta.url), 'utf8'), /\.pz-shade\.stack \{[^}]*width: auto !important/);

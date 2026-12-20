@@ -1,4 +1,4 @@
-// The look board's pixel reading: a picture (a Blob or an address) into RGBA bytes, and RGBA bytes into a picture. A 2D canvas only (no GL context: the board page holds one app frame, tests/webgl-budget.test.ts);
+// The look board's pixel reading: a picture (a Blob or an address) into RGBA bytes and back. A flat canvas only (no GL context: the board page holds one app frame, tests/webgl-budget.test.ts);
 // used by the board page on a click or a finished capture, never per frame.
 export interface Pixels { w: number; h: number; data: Uint8ClampedArray; img: ImageBitmap }
 

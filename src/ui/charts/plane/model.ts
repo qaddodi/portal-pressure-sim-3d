@@ -1,5 +1,5 @@
-// The plane chart's layout (2D: visual-plane.js). Every function that decides a place, a size or a word is the 2D file's own, copied by the retired copy script into
-// layout.generated.js; this file adds the types and the one thing the 2D file does inside its DOM code: planeLayout(), the order in which draw() asks for the numbers, the
+// The plane chart's layout (visual-plane.js). Every function that decides a place, a size or a word is the file's own, copied by the retired copy script into
+// layout.generated.js; this file adds the types and the one thing the file does inside its DOM code: planeLayout(), the order in which draw() asks for the numbers, the
 // points' names, the zones' words, the lines, the trail's names and the card's words (visual-plane.js planePlot().draw), as a pure function of the box and the data.
 import { hvpgGone, hvpgGoneWord } from '../../../engine/hv-flag.ts';
 import {
@@ -20,7 +20,7 @@ import { factValue } from '../../../clinical/facts.ts';
 
 export type Box = [number, number, number, number];
 export type Fp = Readonly<Record<string, number | null | undefined>>;
-/** An axis: a fingerprint key with its range, ticks and names (2D: PLANES). */
+/** An axis: a fingerprint key with its range, ticks and names (PLANES). */
 export interface Axis { key: string; min?: number; max: number; ticks?: number[]; name?: string; short?: string; abbr?: string; only?: string; fullFrom?: number }
 export interface Zone { when?: [string, '<' | '<=' | '>' | '>=', number][]; t: string; short?: string; tone?: string; at?: [number, number]; note?: string }
 export interface PlaneDef {
@@ -39,7 +39,7 @@ export interface Stop { f: Fp; name: string }
 export const PLANES = PLANES0 as unknown as Record<string, PlaneDef>;
 // The flow-and-PPG plane's caption says what CSPH is (an HVPG of 10 mmHg or more). The PPG 12 line these names were for is gone: 12 is the post-TIPS target only (ruling Q11,
 // 3 Dec 2026, over C3 of 27 Nov), so no plane draws it; the names stay for a plane that still carries one, and tests/plane-ppg-line.test.ts holds that none does.
-// Made here, not in layout.generated.js (a re-copy from 2D would lose it); tests/plane-ppg-line.test.ts pins the words.
+// Made here, not in layout.generated.js (a re-copy would lose it); tests/plane-ppg-line.test.ts pins the words.
 export const PPG_LINE_NAME = 'PPG ≥12: bleeding risk';
 export const PPG_LINE_SHORT = 'PPG ≥12';
 export const CSPH_NOTE = 'CSPH is an HVPG of 10 mmHg or more.';
@@ -52,7 +52,7 @@ export const fitPlane = fitPlane0 as (pl: PlaneDef, points: readonly { f?: Fp | 
  *  it in the CSPH zone. The BMI is no model reading: the slide gives it (`tool.patient.bmi`) and the card lays it on the case's fingerprint as `bmi` (withPatient). */
 export const ruleInNotForBmi = (pl: PlaneDef, f: Fp, z: Zone | null): boolean =>
   isStiffPlane(pl) && Number(f.bmi) >= factValue('lsm.rulein.bmi') && !!z?.when?.some(([k, op]) => k === pl.x.key && (op === '>=' || op === '>'));
-/** The zone a reading falls in (2D zoneOf), but a case the rule-in does not cover is in the zone with no rule of its own, the indeterminate one (stiffness case 4 printed as CSPH at a BMI of 36). */
+/** The zone a reading falls in (zoneOf), but a case the rule-in does not cover is in the zone with no rule of its own, the indeterminate one (stiffness case 4 printed as CSPH at a BMI of 36). */
 export const zoneOf = (pl: PlaneDef, f: Fp): Zone | null => {
   const z = (zoneOf0 as (pl: PlaneDef, f: Fp) => Zone | null)(pl, f);
   return ruleInNotForBmi(pl, f, z) ? pl.zones.find((x) => !x.when) ?? z : z;
@@ -73,7 +73,7 @@ export interface Seg { x1: number; y1: number; x2: number; y2: number }
 export interface PlacedName { x: number; y: number; anchor: 'start' | 'middle' | 'end'; lines: string[]; box: Box; lead?: [number, number] | null; across?: boolean; forced?: boolean; fs?: number }
 export interface ZoneWords { z: Zone; cls: string; x: number; y: number; anchor: 'start' | 'middle' | 'end'; lines: string[]; box: Box; fs?: number; onLine?: boolean }
 
-/** The tile's printed number, 2D valOf. */
+/** The tile's printed number, the valOf. */
 /** A reading as printed; on paper a pressure (a tile in mmHg) prints whole, as every pressure does there (his ruling, 14 Dec: "Round gradients whole too"). */
 export const valOf = (k: string, v: number | null | undefined, paper = false) =>
   (v == null || !Number.isFinite(v) ? '—' : fmt(v * (TILE[k]?.x ?? 1), paper && TILE[k]?.u === 'mmHg' ? 0 : TILE[k]?.d ?? 1));
@@ -83,7 +83,7 @@ export const unitOf = (k: string) => TILE[k]?.u || '';
 // (a state with a stent in has no HVPG either, F-17: hv-flag.ts hvpgGone, the word is "Use the PSG")
 export const plotted = <T extends Fp | null | undefined>(f: T): T => (f && hvpgGone(f) ? ({ ...f, hvpg: null } as T) : f);
 const word = (a: Axis) => (a.short || a.name || a.key).split(',')[0]!;
-/** The case's reading under the card's plot: its two values and the zone they fall in (2D planeReading). */
+/** The case's reading under the card's plot: its two values and the zone they fall in. */
 export function planeReading(pl: PlaneDef, fp: Fp | null | undefined, ctx: string | null = null, paper = false): string {
   // (a case whose HVPG cannot be measured has no point on a plane that plots it: its other reading is still told, the HVPG says why it is not drawn)
   if (fp && hvpgGone(fp) && (pl.x.key === 'hvpg' || pl.y.key === 'hvpg')) {
@@ -103,12 +103,12 @@ export const isStiffPlane = (pl: PlaneDef | null | undefined): boolean => !!pl &
 /** The context of a case on this plane: 'congested' or 'vascular' where Baveno VIII's rules do not apply to it (charts/stiff/context.ts). */
 // (a slide that already says in its own words that the criteria do not apply, zoneNote, keeps them)
 export const planeCtx = (pl: PlaneDef | null | undefined, fp: Fp | null | undefined): string | null => (isStiffPlane(pl) && !pl!.zoneNote ? ctxOfFp(fp) : null);
-/** A tool's plane: its plane field, its own x, y and zones, or the CSPH plane (2D toolPlane). */
+/** A tool's plane: its plane field, its own x, y and zones, or the CSPH plane. */
 export const toolPlane = (t: { plane?: PlaneSpec; x?: Axis | string; y?: Axis | string; zones?: Zone[] | string; base?: string } | null | undefined): PlaneDef | null =>
   planeOf(t?.plane ?? (t?.x || t?.y || t?.zones ? ({ x: t.x, y: t.y, zones: t.zones, base: t.base } as PlaneSpec) : 'csph'));
-/** The words of a plane's heading: "Stiffness and platelets" (2D planeTitle). */
+/** The words of a plane's heading: "Stiffness and platelets". */
 export const planeTitle = (p: PlaneDef | null) => (p ? `${word(p.x)} and ${lcFirst(word(p.y))}` : 'Two readings');
-/** The chart in a sentence (2D aria-label). */
+/** The chart in a sentence. */
 export function planeWords(pl: PlaneDef, pts0: readonly { f: Fp; name: string }[], ring0: Fp | null | undefined, ctx: string | null = null): string {
   const pts = pts0.map((p) => ({ ...p, f: plotted(p.f) })), ring = plotted(ring0);
   const left = pts0.filter((p) => hvpgGone(p.f) && (pl.x.key === 'hvpg' || pl.y.key === 'hvpg')).map((p) => p.name);
@@ -120,10 +120,10 @@ export function planeWords(pl: PlaneDef, pts0: readonly { f: Fp; name: string }[
     + (left.length ? `; ${left.join(', ')}: HVPG ${(hvpgGoneWord(pts0.find((p) => p.name === left[0])?.f) ?? '').toLowerCase()}, so not plotted` : '');
 }
 
-// ── The plot's height for a width (2D app-11-deck-visuals.css, the stacked layout: a phone, an iPad's portrait card) ──
+// ── The plot's height for a width (app-11-deck-visuals.css, the stacked layout: a phone, an iPad's portrait card) ──
 const clampN = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 /** A summary's plot: a box of aspect 1.15 (zones), .94 (axes) or 1.2 (compact), as .pz.stack gives it. A card's plot: 66 % of the width between 210 and 300 px (140 to 190, 44 %, when compact), a wider one under a card with a key of its own. */
-/** A summary's plot on a wide or short screen, as 2D's CSS gives it (app-11 `.pze-plot`: `calc(44 * var(--pzh))`, at least 240 px; `.pze-short`, a compact plane: 34 pzh, at least 200 px): a height of the
+/** A summary's plot on a wide or short screen, per the CSS (app-11 `.pze-plot`: `calc(44 * var(--pzh))`, at least 240 px; `.pze-short`, a compact plane: 34 pzh, at least 200 px): a height of the
  *  WINDOW, never of the card's width. The stacked rule (aspect 1.15 of the width, `plotHeightOf`) on a 1200 px panel made a 1000 px plot, taller than the card's room, so the card's fit zoomed
  *  the whole chart down (Mohammad, 20 Nov: "the card is insanely huge and the text is small"). undefined on a stacked screen, which keeps the aspect. */
 export function summaryHeight(pl: PlaneDef, layout: string, pzh: number): number | undefined {
@@ -186,7 +186,7 @@ export interface PlaneLayout {
   trail: { stops: { x: number; y: number; name: string }[]; names: ({ x: number; y: number; anchor: 'start' | 'middle' | 'end'; box: Box } | null)[] };
 }
 
-/** One plot's whole layout: 2D planePlot's draw(), in the order it asks for things, with the DOM taken out. */
+/** One plot's whole layout: the planePlot's draw(), in the order it asks for things, with the DOM taken out. */
 function layoutOnce(inp: LayoutIn): PlaneLayout {
   const { W, H, fs, card = false } = inp, points = (inp.points ?? []).map((p) => ({ ...p, f: plotted(p.f), from: plotted(p.from) }));
   const pl = card ? inp.plane : fitPlane(inp.plane, points);
@@ -272,7 +272,7 @@ export function planeLayout(inp: LayoutIn): PlaneLayout {
 }
 type PlaceStop = { x: number; y: number; anchor: 'start' | 'middle' | 'end'; box: Box } | null;
 
-// ── The dot's way (2D paintWalk) ──
+// ── The dot's way ──
 /** The way the dot went since the slide came up: pairs in the plane's own units, kept by the card between its frames; armed once the dot has stood on the trail's last stop. */
 export interface WalkState { walk: number[]; armed: boolean }
 /** Move the dot to `cur` (px, the dot's place now) and keep its way: it starts where the dot stands on the last stop, drops back where the dot goes over its way again (a time-lapse played again or scrubbed back), and is thinned past 600 points. */
@@ -297,6 +297,6 @@ export function stepWalk(st: WalkState, L: PlaneLayout, stops: readonly Stop[], 
   }
 }
 
-// ── The key under the plot (2D: planeKey, planeCardKey, hatchKey; app-11-deck-visuals.css .pze-key, .pze-ckey, .pzc-key) ──
-/** The zones and boxes a key names, in the order 2D lists them. */
+// ── The key under the plot (planeKey, planeCardKey, hatchKey; app-11-deck-visuals.css .pze-key, .pze-ckey, .pzc-key) ──
+/** The zones and boxes a key names, in the order they are listed. */
 export const keyEntries = (pl: PlaneDef): (Zone & { box?: boolean })[] => [...pl.zones, ...(pl.boxes || []).map((b) => ({ ...b, box: true }))];

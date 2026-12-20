@@ -10,7 +10,7 @@ import { keyModel, KEY_LENSES } from '../src/scene/labels/key.ts';
 import { ARM_MS, CLOSE_MS, GLASS_MS, KEY_FADE_MS, glassBehindKey, glassCloses, keySizeOf, pillReach } from '../src/scene/labels/key-dock.ts';
 import { nextItems, settleItems, startItems, type KeyItems } from '../src/scene/labels/key-items.ts';
 import { ALL_SCREENS, type AnyScreenName } from './key-dock-helpers.ts';
-import { isSideways } from '../src/ui/layout/rules2d.ts';
+import { isSideways } from '../src/ui/layout/card-rules.ts';
 
 const NAMES = Object.keys(ALL_SCREENS) as AnyScreenName[];
 // cubic-bezier(.2, .8, .2, 1): tokens.css --ease-arrive, which --ease is too (the glass, the clip and the key's fade)

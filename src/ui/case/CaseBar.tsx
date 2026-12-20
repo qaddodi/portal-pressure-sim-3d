@@ -4,12 +4,14 @@
 // the bar flush on the tab row as one dock. The playhead and the played rail are two layers written by transform on the
 // one clock, from one fraction (case/played.ts) (History's strip does the same), so the days running never rebuild the chart.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { caseFeed } from './feed.ts';
+import { Live, LiveRoot, useLiveStore } from '../live/live.tsx';
 import { Chart } from '../charts/Chart.tsx';
 import { clock, DOM } from '../../clock/frame.ts';
 import { easeArrive, linear } from '../../clock/tween.ts';
 import { Ease } from '../../clock/ease.ts';
 import { I, Icon } from '../shell/icons.tsx';
-import { Button } from '../surface/Button.tsx';
+import { Button, Control } from '../surface/Button.tsx';
 import { useCase } from './store.ts';
 import { continueCase, goStop, leaveCase, nextStop, pauseCase, resumeCase } from './run.ts';
 import { caseAxis, caseStripScene, railY, stopAtFrac, CASE_STRIP } from './strip.ts';
@@ -21,12 +23,13 @@ import type { CaseView } from './view.ts';
 import { useScrub, type TrackKey } from '../surface/gesture.ts';
 
 /** The strip with its playhead: drawn once per stop (the names' weights), the playhead and the played rail moved on the clock, a drag surface over it. */
-function CaseStrip({ cv, at, day, h, names, onDrag, onBuilt }: { cv: CaseView; at: number; day: number; h: number; names: boolean; onDrag(d: number | null): void; onBuilt(): void }) {
+function CaseStrip({ cv, at, dragDay, h, names, onDrag, onBuilt }: { cv: CaseView; at: number; dragDay: number | null; h: number; names: boolean; onDrag(d: number | null): void; onBuilt(): void }) {
   const { v } = cv, stops = useCase((s) => s.stops);
   const axis = useMemo(() => caseAxis(v.marks.map((k) => k.day), v.full), [v]);
   const head = useRef<HTMLDivElement>(null), fill = useRef<HTMLElement>(null), surf = useRef<HTMLDivElement>(null), host = useRef<HTMLDivElement>(null);
   const pos = useRef<Ease | null>(null), writer = useRef<(() => void) | null>(null), width = useRef(0), drag = useRef<{ id: number; f: number } | null>(null);
   const travel = useCase((s) => s.phase === 'travel' && !s.paused);
+  useCase((s) => s.to);   // (the slider's words name the stop the days run to: render when it moves, not for a day)
   useEffect(() => () => { pos.current?.dispose(); writer.current?.(); }, []);
   // the playhead and the played rail: one fraction, two transforms (case/played.ts), eased to the day (the days running: a short linear step each tick, so it runs on smoothly)
   const glide = (f: number, ms: number, ease = easeArrive) => {
@@ -41,7 +44,12 @@ function CaseStrip({ cv, at, day, h, names, onDrag, onBuilt }: { cv: CaseView; a
     writer.current = off;
     p.to(f, { ms, curve: ease, done: () => { apply(); off(); if (writer.current === off) writer.current = null; } });
   };
-  useLayoutEffect(() => { if (!drag.current) glide(axis.frac(day), travel ? 170 : 420, travel ? linear : easeArrive); }, [axis, day, travel]);
+  // (the day the bar says is read from the store as it moves, so the days running never render this strip; the dragged day is the strip's own)
+  useLayoutEffect(() => {
+    const go = () => { if (!drag.current) glide(axis.frac(dragDay ?? useCase.getState().day), travel ? 170 : 420, travel ? linear : easeArrive); };
+    go();
+    return useCase.subscribe((s, prev) => { if (s.day !== prev.day) go(); });
+  }, [axis, dragDay, travel]);
   useEffect(() => {
     const el = surf.current;
     if (!el || typeof ResizeObserver !== 'function') return;
@@ -83,7 +91,7 @@ function CaseStrip({ cv, at, day, h, names, onDrag, onBuilt }: { cv: CaseView; a
     glide(axis.frac(stops[i]!.day), 320);
     goStop(i);
   };
-  const cancel = () => { drag.current = null; onDrag(null); glide(axis.frac(day), 320); };
+  const cancel = () => { drag.current = null; onDrag(null); glide(axis.frac(useCase.getState().day), 320); };
   // (the keys a slider has, surface/gesture.ts trackKey: the arrows a stop, Page Up and Down three, Home and End the first and the last stop)
   const keys = (_e: KeyboardEvent, k: TrackKey): boolean => {
     const i = useCase.getState().at, last = stops.length - 1;
@@ -111,31 +119,49 @@ function CaseStrip({ cv, at, day, h, names, onDrag, onBuilt }: { cv: CaseView; a
   );
 }
 
+interface Said { day: string; small: string }
+
+/** The day and where the case is: two slots on the case's own store, written as the days run (19 Dec review E-20); the bar around them does not render for a day. */
+function When({ dragDay, exploring }: { dragDay: number | null; exploring: boolean }) {
+  const now = useRef({ dragDay, exploring });
+  now.current = { dragDay, exploring };
+  const store = useLiveStore<Said>(() => {
+    const s = useCase.getState(), { dragDay: d, exploring: x } = now.current;
+    return d != null ? dragWords(d, s.stops, nearestStop(s.stops, d)) : barWords(s, x);
+  }, [caseFeed]);
+  useEffect(() => { store.refresh(); }, [store, dragDay, exploring]);
+  return (
+    <LiveRoot store={store}>
+      <div className="cb-when" aria-live="off"><Live<Said> as="b" text={(w) => w.day} /><Live<Said> as="small" text={(w) => w.small} /></div>
+    </LiveRoot>
+  );
+}
+
 export function CaseBar({ cv, thumb, exploring, on }: { cv: CaseView | null; thumb: boolean; exploring: boolean; on: boolean }) {
-  const s = useCase();
+  // (selectors: the bar renders for a stop, a phase or a pause, never for a day)
+  const at = useCase((s) => s.at), stopCount = useCase((s) => s.stops.length), phase = useCase((s) => s.phase), paused = useCase((s) => s.paused);
   const [dragDay, setDragDay] = useState<number | null>(null);
   const [built, setBuilt] = useState(false);
   const onBuilt = useMemo(() => () => setBuilt(true), []);
-  const last = s.at >= s.stops.length - 1;
-  const travel = s.phase === 'travel';
-  const running = travel && !s.paused;
-  const words = dragDay != null ? dragWords(dragDay, s.stops, nearestStop(s.stops, dragDay)) : barWords(s, exploring);
-  const prev = () => { if (travel) goStop(s.at); else if (s.at > 0) goStop(s.at - 1); };
-  const play = () => { if (travel) { if (s.paused) resumeCase(); else pauseCase(); } else continueCase(); };
+  const last = at >= stopCount - 1;
+  const travel = phase === 'travel';
+  const running = travel && !paused;
+  const prev = () => { if (travel) goStop(at); else if (at > 0) goStop(at - 1); };
+  const play = () => { if (travel) { if (paused) resumeCase(); else pauseCase(); } else continueCase(); };
   const ctl = (
     <div className="cb-ctl">
-      <button type="button" className="cb-ib" aria-label={CASE.prev} title={CASE.prev} disabled={!travel && s.at === 0} onClick={prev}><Icon n="skip-back" /></button>
-      <button type="button" className="cb-ib cb-play" aria-label={running ? CASE.pause : CASE.play} title={running ? CASE.pause : CASE.play} disabled={!travel && last} onClick={play}>
+      <Control className="cb-ib" aria-label={CASE.prev} title={CASE.prev} disabled={!travel && at === 0} onClick={prev}><Icon n="skip-back" /></Control>
+      <Control className="cb-ib cb-play" aria-label={running ? CASE.pause : CASE.play} title={running ? CASE.pause : CASE.play} disabled={!travel && last} onClick={play}>
         <I n={running ? 'pause' : 'play'} />
-      </button>
-      <button type="button" className="cb-ib" aria-label={CASE.next} title={CASE.next} disabled={!travel && last} onClick={() => nextStop()}><Icon n="skip-next" /></button>
+      </Control>
+      <Control className="cb-ib" aria-label={CASE.next} title={CASE.next} disabled={!travel && last} onClick={() => nextStop()}><Icon n="skip-next" /></Control>
     </div>
   );
-  const when = <div className="cb-when" aria-live="off"><b>{words.day}</b><small>{words.small}</small></div>;
+  const when = <When dragDay={dragDay} exploring={exploring} />;
   // (Leave is words, never the X, which only closes a surface: the UI audit's W5)
   const leave = <Button kind="text" quiet className="cb-leave" onClick={() => leaveCase()}>{thumb ? CASE.leaveShort : CASE.leave}</Button>;
   // (the thumb bar, phone and upright iPad: two rows, the strip without the stops' names, its height from the one sum, case/room.ts)
-  const strip = cv && <CaseStrip cv={cv} at={s.at} day={dragDay ?? s.day} h={thumb ? CASE_STRIP_H.bare : CASE_STRIP_H.names} names={!thumb} onDrag={setDragDay} onBuilt={onBuilt} />;
+  const strip = cv && <CaseStrip cv={cv} at={at} dragDay={dragDay} h={thumb ? CASE_STRIP_H.bare : CASE_STRIP_H.names} names={!thumb} onDrag={setDragDay} onBuilt={onBuilt} />;
   const rows = thumb ? { height: CASE_BAR_THUMB_H, paddingTop: CASE_BAR_ROWS.PAD_T, paddingBottom: CASE_BAR_ROWS.PAD_B, rowGap: CASE_BAR_ROWS.GAP } : undefined;
   return (
     <div className="case-bar stage-blocker" data-glass data-on={on && built} data-rows={thumb || undefined} style={rows} role="group" aria-label="The case" inert={!on}>

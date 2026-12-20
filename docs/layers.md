@@ -16,7 +16,7 @@ An arrow means "may import". `ui` may import `scene`. `scene` may import `shared
 
 ## `src/shared/`
 
-A file lives here when both `scene/` and `ui/` read it and it needs nothing from either: motion scale (`motion.ts`, `a11y/motion.ts`), type roles, gesture words, pressure cuts, the foot note store, the figure image and pending flags, the wait cue, the 2D layout rules (`layout/column.ts`, `rules2d.ts`, `device.ts`), the debug gate and flags.
+A file lives here when both `scene/` and `ui/` read it and it needs nothing from either: motion scale (`motion.ts`, `a11y/motion.ts`), type roles, gesture words, pressure cuts, the foot note store, the figure image and pending flags, the wait cue, the layout rules (`layout/column.ts`, `card-rules.ts`, `device.ts`), the debug gate and flags.
 
 Lint rule `shared-imports-up` (strict): a file in `src/shared` may not import `ui`, `scene`, `decks` or `debug`. The old address of each moved file is a one-line re-export (`export * from '../shared/...'`), so a UI file that imports the old path keeps working; new code imports the shared path.
 
@@ -28,7 +28,7 @@ What is left, and why it does not move yet:
 
 | Target | Lines | What it needs before it can move |
 |---|---|---|
-| `ui/tests/copied`, `ui/charts/looks2d` (copied 2D `.js`) | 20 | Byte copies with their own baselines; they move with the 2D look port, not by hand. |
+| `ui/tests/kit`, `ui/charts/kit` (copied `.js`) | 20 | Byte copies with their own baselines; they do not move by hand. |
 | `ui/ui-store.ts`, `ui/shell/store.ts`, `ui/action/selection.ts`, `ui/tests/room.ts`, `ui/case/room.ts`, `ui/shell/room.ts`, `ui/tests/store.ts`, `ui/compare/store.ts` | 27 | Stores the scene reads (what is selected, which sheet is up). Each splits in two: the fact (to `shared`) and the page's actions (stay in `ui`). One store per push. |
 | `ui/layout/figure-top.ts`, `ui/layout/plan.ts`, `ui/deck/figure-plan.ts`, `ui/tests/place.ts` | 12 | Layout that both sides use; needs its page-only half cut away first. |
 | `ui/charts/colour.ts`, `fmt.ts`, `palette.ts`, `fluid`, `stent`, `criteria`; `ui/text/line.ts`; `ui/action/read.ts`; `ui/surface/Button.tsx` | 14 | Small and movable; next batch. |

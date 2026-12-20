@@ -1,5 +1,5 @@
 // The second engine: a deck's states are computed off screen, one 'sequence' in a worker of their own, so the live figure never shows a half-made state
-// (the 2D app does the same, calc-client.js). Each slide's result is handed over as soon as it is ready, so a deck opens on its first slide without
+// (calc-client.js does the same). Each slide's result is handed over as soon as it is ready, so a deck opens on its first slide without
 // waiting for the last. One deck at a time; a second ask waits its turn.
 import { create } from 'zustand';
 import { chainOf, sequencer, type Fp, type Step, type StepResult } from './numbers.ts';

@@ -1,5 +1,5 @@
 // "How we learned portal hypertension": eleven papers, 1981 to 2010, each asked as a choice before it is shown (11 Dec 2026, deck review talk A, approved by Mohammad).
-// A talk written for the 3D app (no 2D copy). Every number on a paper's card was read from its PubMed abstract on 11 Dec 2026 (the record's `pmid`);
+// A talk written for the 3D app (written for it alone). Every number on a paper's card was read from its PubMed abstract on 11 Dec 2026 (the record's `pmid`);
 // the list, and the papers left out for want of an abstract, are in the project's history-talk-11dec/papers.md. The figure's numbers are the engine's.
 import type { CopiedDeck } from '../hp/types.ts';
 import { expandFactsIn } from '../../clinical/expand.ts';

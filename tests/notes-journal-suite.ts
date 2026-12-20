@@ -4,9 +4,10 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { TALKS, layTalk, type Laid, type PaperName } from './notes-model-dom.ts';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { budgetTable } from './budgets.ts';
-import { RULES, meanBlank, pageBlankGate } from './notes-journal-rules.ts';
+import { RULES, meanBlank } from './notes-journal-rules.ts';
+import { goldenFile, planOf } from './notes-golden-plan.ts';
 
 /** The column feet still left blank over a waiting figure, per paper (16 Dec: Letter 10 before the run-ahead fix, 8 after). */
 const WORDS_PAST_FIGURE_MAX = budgetTable(import.meta.url, 'WORDS_PAST_FIGURE_MAX');
@@ -41,11 +42,18 @@ test('L8: a table at its measure, flush left', () => judge(RULES.tableMeasure));
 test('L9: every figure and chart the notes carry is printed on a sheet', () => judge(RULES.figuresKept));
 test('L10: the opening figure keeps its size: it is not set smaller to make room for the objectives under it', () => judge(RULES.openingKept));
 if (paper === 'letter') {
-  test('the hard blank gate: no talk has more Letter pages over the blank limit than its ceiling (tests/page-blank-ceiling.json, a frozen file that only goes down)', () => {
-    const ceiling = (JSON.parse(readFileSync(new URL('./page-blank-ceiling.json', import.meta.url), 'utf8')) as { letterPagesOver: Record<string, number> }).letterPagesOver;
-    const f = pageBlankGate(laid, ceiling);
-    assert.deepEqual(f, [], `${f.length} talks over their ceiling`);
+  test('every talk is laid as its golden plan says (tests/fixtures/notes-golden: a change to a page shows in the diff of its plan; record with node scripts/notes-golden.mjs <talk>)', () => {
+    const f = laid.flatMap((t) => {
+      const file = goldenFile(t.id);
+      if (!existsSync(file)) return [`${t.id}: no golden plan (node scripts/notes-golden.mjs ${t.id})`];
+      const want = readFileSync(file, 'utf8').split('\n'), got = planOf(t).split('\n');
+      const at = got.findIndex((l, i) => l !== want[i]);
+      return at < 0 && want.length === got.length ? [] : [`${t.id}: line ${Math.max(0, at) + 1} was "${want[Math.max(0, at)]}", is "${got[Math.max(0, at)]}" (node scripts/notes-golden.mjs ${t.id})`];
+    });
+    const stray = readdirSync(new URL('./fixtures/notes-golden/', import.meta.url)).filter((n) => n.endsWith('.txt') && !TALKS.includes(n.slice(0, -4)));
+    assert.deepEqual([...f, ...stray.map((n) => `${n}: a golden plan for a talk that is gone`)], []);
   });
+  test('the model reads no baked file, so a plan is the same on a machine that has public/baked', () => assert.equal(process.env.PPS_NO_BAKED, '1'));
 }
 test('the mean page stays under its goal of blank paper (model numbers: a ratchet, the goal only goes down)', () => {
   const f = meanBlank(laid, paper);

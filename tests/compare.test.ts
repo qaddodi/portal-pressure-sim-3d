@@ -9,13 +9,13 @@ import { waterfall, shortLabel, type Explanation } from '../src/ui/why/model.ts'
 
 const M = (o: Record<string, number> = {}) => ({ hvpg: 11.6, pv: 17.7, ppg: 13.5, pvFlow: 1.16, liverPerfPct: 70, shuntFraction: 0.1, varix: { ratioMean: 0.5 }, ascites: { ratePerDay: 1200 }, ra: 3.7, map: 85, co: 5, ...o });
 
-test('the Compare table has the 2D rows in four groups', () => {
+test('the Compare table has its rows in four groups', () => {
   assert.equal(ROWS.length, 11);
   assert.equal(GROUPS.reduce((n, g) => n + g[1], 0), ROWS.length);
   assert.deepEqual(GROUPS.map((g) => g[0]), ['Pressure', 'Flow', 'Consequences', 'Systemic']);
 });
 
-test('the change column: same, up and down, with a true minus and the 2D marks', () => {
+test('the change column: same, up and down, with a true minus and its marks', () => {
   const rows = diffRows(M(), M({ hvpg: 8.1, pv: 17.7, co: 5.4 }), false);
   const by = (l: string) => rows.find((r) => r.label === l)!;
   assert.deepEqual([by('HVPG').a, by('HVPG').b, by('HVPG').text, by('HVPG').tri, by('HVPG').cls], ['11.6', '8.1', '−3.5', '▼', 'd down']);

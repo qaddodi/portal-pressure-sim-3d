@@ -60,6 +60,8 @@ test('no caption layer forces a new placement from a store subscription', () => 
   assert.doesNotMatch(readFileSync('src/scene/circuit/CircuitCaptions.tsx', 'utf8'), /const readWalls = \(\) => \{[^}]*gate\.invalidate/);
 });
 test('a font still forces one', () => {
-  assert.match(readFileSync('src/scene/lobule/LobuleCaptions.tsx', 'utf8'), /fonts\?\.ready\.then\(refont\)/);
-  assert.match(readFileSync('src/scene/sinusoid/SinusoidCaptions.tsx', 'utf8'), /fonts\?\.ready\.then\(refont\)/);
+  // (the shared core hears the fonts for every caption layer, and the Sinusoid drops its kept sizes with it)
+  assert.match(readFileSync('src/scene/labels/caption-layer.ts', 'utf8'), /onFontsArrive\(refont\)/);
+  for (const f of ['src/scene/lobule/LobuleCaptions.tsx', 'src/scene/sinusoid/SinusoidCaptions.tsx']) assert.match(readFileSync(f, 'utf8'), /useCaptionLayer\(/, f);
+  assert.match(readFileSync('src/scene/sinusoid/SinusoidCaptions.tsx', 'utf8'), /refont: \(\) => \{ sizes\.clear\(\); \}/);
 });

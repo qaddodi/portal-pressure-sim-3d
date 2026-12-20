@@ -1,9 +1,9 @@
-// The Readouts pane's rows, worked out from the model's metrics exactly as 2D's readouts-pane.js and dock.js do: each tile's value, its decimals and unit, the status word and
+// The Readouts pane's rows, worked out from the model's metrics exactly as the readouts-pane.js and dock.js do: each tile's value, its decimals and unit, the status word and
 // colour band (the tile's own `s` and `st`), and where it sits on its scale bar. Pure: the same metrics give the same rows. The tile table is dock.js's, copied.
-import { TILES, GROUPS } from './copied/dock-tiles.copied.js';
-import { VITALS, vitalReading, bpText } from './copied/vital-read.copied.js';
-import { SCALE, RATE } from '../deck/from2d/table-marks.js';
-import { fmt, clamp } from './copied/num.copied.js';
+import { TILES, GROUPS } from './kit/dock-tiles.js';
+import { VITALS, vitalReading, bpText } from './kit/vital-read.js';
+import { SCALE, RATE } from '../deck/kit/table-marks.js';
+import { fmt, clamp } from './kit/num.js';
 import { SEV_OF_RATE, NOT_MEASURABLE, NOT_SHOWN } from '../../engine/hales/portal/pressure-cuts.js';
 import { hvpgNotMeasurable, stentedBy, PSG } from '../../engine/hv-flag.ts';
 import type { M } from './frame.ts';
@@ -19,7 +19,7 @@ export interface Row {
   /** a blood pressure is written 120/80 (93): the part before the mean */
   pre?: string;
   word: string; band: Band;
-  /** the unit and its small extra ("%" and " of tear stress"), as the 2D tile writes them in two pieces (tile-el.js) */
+  /** the unit and its small extra ("%" and " of tear stress"), as the tile writes them in two pieces (tile-el.js) */
   u?: string; ux?: string;
   /** the blood pressure's three pieces: "120/80", then the mean ("93") in brackets (readouts-pane.js .v-bp, .v-map) */
   bp?: { pre: string; mean: string };
@@ -49,7 +49,7 @@ export interface Static {
   vital: boolean; bp: boolean;
 }
 const posOf = (S: readonly [number, number, ...unknown[]]) => (v: number) => pos(S[0], S[1], v);
-/** The tiles of each group, in the 2D dock's order (dock.js TILES, GROUPS). */
+/** The tiles of each group, in the dock's order (dock.js TILES, GROUPS). */
 export function tileStatics(): { group: string; label: string; tiles: Static[] }[] {
   return GROUP_LIST.map(([g, label]) => ({
     group: g, label,
@@ -76,7 +76,7 @@ export function readoutValue(t: { id: string; v(m: M): number; hideKey?: string;
   return meas ? meas.hvpg : null;
 }
 
-/** A tile's change from the pinned moment (2D readouts-pane.js: the difference of the tile's own number, to its last printed digit). */
+/** A tile's change from the pinned moment (readouts-pane.js: the difference of the tile's own number, to its last printed digit). */
 export function changeFrom(t: { v(m: M): number; d: number }, now: number, then: M | null): Row['cmp'] {
   if (!then) return undefined;
   const d = now - t.v(then);
@@ -133,7 +133,7 @@ export function vitalRows(m: M, running: boolean, now: number, state: Record<str
   });
 }
 
-/** The tab's own reading: how many readouts are past a cut-off right now. (The 2D count also took the abdominal perfusion pressure, which has no cut-off, so a healthy patient read "1 abnormal": it is left out here.) */
+/** The tab's reading: readouts past a cut-off now. (The abdominal perfusion pressure has no cut-off, so it is not counted: counting it made a healthy patient read "1 abnormal".) */
 export function readoutsSummary(m: M, params: unknown): string {
   let n = 0;
   // lint-ok long-line: as it stood; the line only lost its dead eslint-disable comment; lint-ok unsafe-cast: as it stood; the line only lost its dead eslint-disable comment

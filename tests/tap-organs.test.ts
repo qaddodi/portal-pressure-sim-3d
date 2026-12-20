@@ -1,4 +1,4 @@
-// A tap on an organ or the belly's fluid opens what 2D's does (stage.js pick: vessel, then the vessel near the finger, then the liver (with its lobe), heart or spleen, then the fluid).
+// A tap on an organ or the belly's fluid opens its card (stage.js pick: vessel, then the vessel near the finger, then the liver (with its lobe), heart or spleen, then the fluid).
 // The scene's side (which organ is under a point, and that the gut over the liver is no target) runs here on the real organ meshes; the selection's side (tap-select.ts) on the real store.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -7,7 +7,7 @@ import { Raycaster, Vector3 } from 'three';
 import { organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { LIVER_SPLIT_X, PICK_OF, lobeAt, organHit } from '../src/scene/organs/pick.ts';
-import { x2d, x3, y3 } from '../src/scene/frame2d.ts';
+import { xPlane, x3, y3 } from '../src/scene/figure-frame.ts';
 import { useTests } from '../src/ui/tests/store.ts';
 import { selectStructure, useSelection, holdScenePicks } from '../src/ui/action/selection.ts';
 import { tapSelect } from '../src/ui/action/tap-select.ts';
@@ -27,7 +27,7 @@ async function scene(): Promise<CelScene> {
   return s;
 }
 
-test('2D\'s rules: the liver (R left of 640, L right), the heart and its atrium, the spleen; the gut and the kidney take no tap', () => {
+test('the rules: the liver (R left of 640, L right), the heart and its atrium, the spleen; the gut and the kidney take no tap', () => {
   assert.equal(LIVER_SPLIT_X, 640);
   assert.deepEqual(Object.keys(PICK_OF).sort(), ['heart', 'heart-ra', 'liver', 'spleen']);
   assert.equal(PICK_OF['heart-ra'], 'heart');
@@ -154,7 +154,7 @@ test('the belly opens the Ascites instrument and leaves no card; a held tap (the
   release();
 });
 
-test('x2d reaches the 2D x the lobe is judged on', () => { assert.ok(Math.abs(x2d(x3(640)) - 640) < 1e-9); });
+test('xPlane reaches the x the lobe is judged on', () => { assert.ok(Math.abs(xPlane(x3(640)) - 640) < 1e-9); });
 
 // ── the heavy outline of a tapped organ ──
 import { ORGAN_INK_VS } from '../src/scene/organs/organ-shader.ts';

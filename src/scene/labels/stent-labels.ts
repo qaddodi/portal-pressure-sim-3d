@@ -1,4 +1,4 @@
-// A TIPS or DIPS stent's own labels, a copy of the 2D app's geomItem and velItem (stage-label-items.js 289-335, stage-label-solve.js 587-620):
+// A TIPS or DIPS stent's own labels, a copy of the geomItem and velItem (stage-label-items.js 289-335, stage-label-solve.js 587-620):
 //   the stent's label says what the stent is (Mohammad, 17 Nov: "show the diameter and the waist and length"): "TIPS 10 mm", under it its waist "6.3 mm × 3.0 cm" and its end stenosis
 //   "distal stenosis 5.0 mm" where it has them, a line each, shortened to the end stenosis alone where it has one (his pick, 4 Dec), else to the stent's line, and never to nothing;
 //   on a slide that reads the stent at its three Doppler points, three more labels stand in a column beside their dots: "TIPS proximal 99 cm/s", "TIPS mid …", "TIPS distal …" (on a phone
@@ -20,7 +20,7 @@ export const isStent = (id: string): id is StentId => (STENT_IDS as readonly str
 export const geoId = (sid: string): string => `${sid}:geo`;
 export const pointId = (sid: string, pt: StentPoint): string => `${sid}:${pt}`;
 
-/** A phone's three points read short (2D: stageBox().width < 700), so the column fits beside a small stent. */
+/** A phone's three points read short (stageBox().width < 700), so the column fits beside a small stent. */
 export const COMPACT_W = 700;
 export const SHORT: Readonly<Record<StentPoint, string>> = { proximal: 'Proximal', mid: 'Mid', distal: 'Distal' };   // (spelled out, UI review 4 Dec B-14)
 export const pointName = (sid: string, pt: StentPoint, compact: boolean): string => (compact ? SHORT[pt] : `${sid} ${pt}`);
@@ -33,14 +33,14 @@ export interface PointRead {
   /** the number's colour (the velocity lens's colour against the stent's own normal, drawn toward the text colour), "" for none */
   tint: string;
 }
-/** The stent's geometry as 2D stentFacts gives it. */
+/** The stent's geometry as the stentFacts gives it. */
 export interface GeoFacts { d: number; waist: number | null; wLen: number; sten: number | null; end: string }
 
 /** What the label layer knows of the stents now. */
 export interface StentView {
-  /** The stent is drawn, open and settled (2D stentReady): its labels stand. */
+  /** The stent is drawn, open and settled (stentReady): its labels stand. */
   ready(sid: StentId): boolean;
-  /** A slide that reads this stent at its three points calls all three out (2D `dop.all && dop.id === sid`). */
+  /** A slide that reads this stent at its three points calls all three out (`dop.all && dop.id === sid`). */
   all(sid: StentId): boolean;
   /** The third the Doppler samples on this stent now, or null (it is not on this stent). */
   sampled(sid: StentId): StentPoint | null;
@@ -52,13 +52,13 @@ export interface StentView {
 export interface GeoRun { k: 'name' | 'val' | 'unit'; t: string; size: number; weight: number; gap: number }
 export type GeoLine = GeoRun[];
 
-/** 2D MM: a whole number where it is one (within 0.05), else one decimal. */
+/** MM: a whole number where it is one (within 0.05), else one decimal. */
 export const MM = (v: number): string => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1));
 
 const num = (t: string, gap = 4, size = 14): GeoRun => ({ k: 'val', t, size, weight: 600, gap });
 const unit = (t: string, gap = 2.5): GeoRun => ({ k: 'unit', t, size: 10, weight: 500, gap });
 
-/** The stent's lines (2D geomItem): the stent and its diameter; its waist's numbers only ("6 mm × 4 cm"); its end stenosis. */
+/** The stent's lines (geomItem): the stent and its diameter; its waist's numbers only ("6 mm × 4 cm"); its end stenosis. */
 export function geoLines(sid: string, g: GeoFacts | null): GeoLine[] {
   const lines: GeoLine[] = [[{ k: 'name', t: sid, size: LS.NAME.size, weight: LS.NAME.weight, gap: 0 }, num(g ? MM(g.d) : ''), unit('mm')]];
   if (g?.waist != null) lines.push([num(MM(g.waist), 0, 12), unit('mm'), unit('×', 4), num(MM(g.wLen), 3, 12), unit('cm')]);
@@ -66,7 +66,7 @@ export function geoLines(sid: string, g: GeoFacts | null): GeoLine[] {
   return lines;
 }
 /** Its forms, one step each, never more than two steps: the whole; then, where it names an end stenosis, that line alone (Mohammad, 4 Dec 2026, his pick "Keep the stenosis line":
- *  the stenosis is what a slide warns of, and on the phones no place by the stent held both lines, TIPS Doppler 8, capture 94f3447 item 8); else the waist let go, as 2D geomSets. */
+ *  the stenosis is what a slide warns of, and on the phones no place by the stent held both lines, TIPS Doppler 8, capture 94f3447 item 8); else the waist let go, as the geomSets. */
 export function geoSets(lines: GeoLine[]): GeoLine[][] {
   const sten = lines.length > 1 && lines.at(-1)![0]!.k === 'name' ? lines.at(-1)! : null;
   if (sten) return [lines, [sten]];
@@ -74,9 +74,9 @@ export function geoSets(lines: GeoLine[]): GeoLine[][] {
 }
 
 const asRun = (r: GeoRun): Run => ({ kind: r.k === 'name' ? 'name' : r.k === 'val' ? 'val' : 'unit', text: r.t, size: r.size, weight: r.weight, gap: r.gap, track: 0 });
-/** A line's width and height at this screen (2D lineW and LINE_H). */
+/** A line's width and height at this screen (lineW and LINE_H). */
 export const geoLineSize = (line: GeoLine, vp: Vp, measure: Measure): { w: number; h: number } => lineSize(line.map(asRun), vp, measure);
-/** The box of a set of lines: the widest line, the heights added (2D: it.w = max lineW, it.h = sum LINE_H), without padding. */
+/** The box of a set of lines: the widest line, the heights added (it.w = max lineW, it.h = sum LINE_H), without padding. */
 export function geoSize(lines: GeoLine[], vp: Vp, measure: Measure): { w: number; h: number } {
   let w = 0, h = 0;
   for (const l of lines) { const s = geoLineSize(l, vp, measure); w = Math.max(w, s.w); h += s.h; }
@@ -94,7 +94,7 @@ export function decodeGeo(word: string): GeoLine[] {
 }
 
 // ── where the labels stand ──
-/** The fraction along each stent's course the stent's own label stands at (its middle; the third the Doppler samples while it is on that stent: 2D labelAnchor and dop.seg). */
+/** The fraction along each stent's course the stent's own label stands at (its middle; the third the Doppler samples while it is on that stent: labelAnchor and dop.seg). */
 export const geoFrac: Record<StentId, number> = { TIPS: 0.5, DIPS: 0.5 };
 
 const curves = new Map<string, CatmullRomCurve3 | null>();

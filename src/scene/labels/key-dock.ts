@@ -9,8 +9,8 @@
 // and the labels lost their unit when it did. Pure: node judges it on every screen.
 import type { Viewport } from '../../shared/layout/device.ts';
 import { barOf, cardColumn, sideBox, PILL_CORNER, PHONE_CELL, phoneCell, phonePillW } from '../../ui/layout/plan.ts';
-import { clamp, isSideways, layoutOf, pzh } from '../../shared/layout/rules2d.ts';
-import { LABEL_NAMES } from './names.copied.ts';
+import { clamp, isSideways, layoutOf, pzh } from '../../shared/layout/card-rules.ts';
+import { LABEL_NAMES } from './names.ts';
 import type { Box } from './geometry.ts';
 import type { KeyModel } from './key.ts';
 import { interWidth } from './inter-width.ts';
@@ -47,7 +47,7 @@ export function keyFormOf(vp: Pick<Viewport, 'w' | 'h'>): KeyForm {
   return l === 'stack' || l === 'tab' || isSideways(vp.w, vp.h) ? 'stack' : 'line';
 }
 
-/** The pill's own type (2D app-05-presenter-cards.css `.pz-bar.pzb-pill .pzb-n`: clamp(14px, 1.6 pzh, 17px), weight 600): the key in the pill speaks at the pill's size,
+/** The pill's own type (app-05-presenter-cards.css `.pz-bar.pzb-pill .pzb-n`: clamp(14px, 1.6 pzh, 17px), weight 600): the key in the pill speaks at the pill's size,
  *  so its name and the slide count share one type and one baseline (Mohammad, 2 Dec: the key "looks out of place"; it was 12 px against the count's 14.4 on a Mac). */
 export const PILL_TYPE = { min: 14, perPzh: 1.6, max: 17 } as const;
 /** The key's type size, px: the pill's on one line; the 12 px floor in the two-line form, where two lines share the pill's 44 px. The same for a scale and for swatches. */

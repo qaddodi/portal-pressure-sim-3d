@@ -4,6 +4,7 @@ import { SettingsSheet } from './SettingsSheet.tsx';
 import { barControl } from '../shell/features.ts';
 import { opener } from '../surface/kinds.ts';
 import { RecordStop } from '../capture/RecordIndicator.tsx';
+import { Control } from '../surface/Button.tsx';
 
 const gear = barControl('settings');
 
@@ -14,7 +15,8 @@ export function SettingsMenu({ stop = true }: { stop?: boolean } = {}) {
   return (
     <div className="dk-settings">
       {stop ? <RecordStop /> : null}
-      <button type="button" className="ib" {...opener('settings', open)} aria-label={gear.word} title={gear.tip ?? undefined} onClick={() => useShell.getState().toggle('settings')}><Icon n={gear.icon!} /></button>
+      <Control className="ib" {...opener('settings', open)} aria-label={gear.word} title={gear.tip ?? undefined}
+        onClick={() => useShell.getState().toggle('settings')}><Icon n={gear.icon!} /></Control>
       <SettingsSheet place="bar" />
     </div>
   );

@@ -2,12 +2,12 @@
 // Built once from the network's own rules (network.ts: the run-on pairs, the forks), nothing here is drawn per frame, and nothing here is read unless the switch is on (join-mode.ts).
 //
 //   * Run-on pairs (two vessels that carry on into one another): the two tubes share the join's ring (same centre, same radius: both ease to the mean width over the last 30 %,
-//     including pairs of different caliber that the 2D rule leaves with a step), have no cap there, and the vertex shader eases their live engine widths to one as well (`mate`),
+//     including pairs of different caliber that the rule leaves with a step), have no cap there, and the vertex shader eases their live engine widths to one as well (`mate`),
 //     so no ring or step shows when the engine widens one and not the other.
 //   * Branch ends (a vessel that ends on a trunk without carrying on into it): the end is moved onto the trunk's centreline (`attach`, shape.ts `fitEnds`) and its collar and cap kept
 //     inside the trunk, so there is no gap between the branch's last ring and the trunk's wall and no cap standing out of the far side.
 //   * Free ends (the end of a vessel nothing meets, with no alpha fade of its own): the tube tapers to a point (`free`) instead of ending in a round cap.
-//   * The cava ends in the right atrium where the approved placement puts the atrium (placed-network.ts): the 2D figure's slope to its back wall (NODE_RISE) went with the cut-over.
+//   * The cava ends in the right atrium where the approved placement puts the atrium (placed-network.ts): the figure's slope to its back wall (NODE_RISE) went with the cut-over.
 import { IVC_EDGES } from '../anatomy/source.ts';
 import { NETWORK, RUN_ONS, meetRadius, type NetVessel } from './network.ts';
 import { runsInto } from './starts.ts';
@@ -15,7 +15,7 @@ import { runsInto } from './starts.ts';
 export interface SmoothEnds {
   /** radius at each end as a share of `radius` (a run-on pair eases to the mean of the two) */
   taper?: readonly [number, number];
-  /** the share of the course each end's taper eases over: 0.3 (the 2D tubes' own) except a wide vein narrowing into a thin bed, which funnels over the whole of it */
+  /** the share of the course each end's taper eases over: 0.3 (tubes' own) except a wide vein narrowing into a thin bed, which funnels over the whole of it */
   span: readonly [number, number];
   /** the end carries on into another tube: no cap */
   joined: readonly [boolean, boolean];
@@ -29,7 +29,7 @@ export interface SmoothEnds {
   free: readonly [boolean, boolean];
 }
 
-/** How close a branch's end has to be to a trunk (in the trunk's radii) to be moved onto its centreline: nearer than this is a drawing gap or stub, farther is the 2D art's own placing. */
+/** How close a branch's end has to be to a trunk (in the trunk's radii) to be moved onto its centreline: nearer than this is a drawing gap or stub, farther is the art's own placing. */
 export const ATTACH_REACH = 1.6;
 /** The share of a trunk's radius a branch's end collar and cap may take while buried in it (so they never stand out of its far wall). */
 export const BURY = 0.8;
@@ -58,11 +58,11 @@ function build(): ReadonlyMap<string, SmoothEnds> {
   const pair = (a: { v: NetVessel; end: 0 | 1 }, b: { v: NetVessel; end: 0 | 1 }) => {
     if (a.v === b.v || (a.v.tone === 'artery') !== (b.v.tone === 'artery')) return;
     if (taken.has(`${a.v.id}|${a.end}`) || taken.has(`${b.v.id}|${b.end}`)) return;
-    // A COLLATERAL THAT CARRIES ON A VESSEL (the 2D rule's run-on: the coronary vein into the varices) is one tube with it: no cap at the join and the live widths eased to one, so a dilated vein never ends in a round cap against the thin
+    // A COLLATERAL THAT CARRIES ON A VESSEL (run-on: coronary vein into the varices) is one tube with it: no cap at the join live widths eased to one, so a dilated vein never caps against the thin
     // strands it feeds (Mohammad, 20 Nov: "this junction should be smooth. I thought you smoothened every junction"). Only the live width and the cap: a collateral keeps its own end radius (shape.ts narrowTo, the strands' own taper), so
     // no `taper`, no funnel here.
     if (isCollateral(a.v) || isCollateral(b.v)) {
-      // (two collaterals the 2D rule runs on into one another are one vessel at that node: the coronary vein and the varices' drain to the azygos, the fundal varices into the gastrorenal shunt)
+      // (two collaterals the rule runs on into one another are one vessel at that node: the coronary vein and the varices' drain to the azygos, the fundal varices into the gastrorenal shunt)
       taken.add(`${a.v.id}|${a.end}`); taken.add(`${b.v.id}|${b.end}`);
       const da = outward(a.v, a.end), db = outward(b.v, b.end);
       const straight = !!da && !!db && da[0] * db[0] + da[1] * db[1] + da[2] * db[2] < -0.9;
@@ -84,9 +84,9 @@ function build(): ReadonlyMap<string, SmoothEnds> {
   };
   const at = new Map<string, { v: NetVessel; end: 0 | 1 }[]>();
   for (const v of mains) for (const [n, end] of [[v.from, 0], [v.to, 1]] as const) { const a = at.get(n) ?? []; a.push({ v, end }); at.set(n, a); }
-  // the 2D rule's own run-on pairs first (they pick the pair at a fork), then the nodes of exactly two
+  // the rule's own run-on pairs first (they pick the pair at a fork), then the nodes of exactly two
   for (const r of RUN_ONS) { const a = byId.get(r.a), b = byId.get(r.b); if (a && b) pair({ v: a, end: r.ia }, { v: b, end: r.ib }); }
-  // a vessel that runs on into another's START (starts.ts RUNS_INTO: the ascending lumbar vein into the azygos, Plan 16D) is one tube with it: the raw 2D courses do not meet there, so the pair is made here
+  // a vessel that runs on into another's START (starts.ts RUNS_INTO: ascending lumbar into azygos, Plan 16D) is one tube with it: the raw courses do not meet there, so the pair is made here
   for (const v of mains) { const into = runsInto(v.id), b = into ? byId.get(into) : undefined; if (b) pair({ v, end: 1 }, { v: b, end: 0 }); }
   for (const list of at.values()) if (list.length === 2) pair(list[0]!, list[1]!);
   // the ends of what is left: a branch on a trunk, or nothing at all

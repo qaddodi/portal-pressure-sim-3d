@@ -12,6 +12,7 @@ import { OWN_WORK, rowOf, STEP_CAP_MS } from '../src/clock/budget.ts';
 import { createQuiet, type QuietEnv } from '../src/clock/idle.ts';
 import { createGpuMeter, NEVER_MS } from '../src/clock/gpu-meter.ts';
 import { frameBegin, frameEnd, setFrameHook, slowFrameStats, type InfoLike } from '../src/clock/render-stats.ts';
+import { splitFrames } from '../src/clock/frame-split.ts';
 import { calibrationLine, kernel } from '../src/clock/calibrate.ts';
 import { chipLines, ledgerLines, perfReport, stepLines } from '../src/ui/perf/report.ts';
 
@@ -229,4 +230,46 @@ test('a browser that signals a frame\'s fences together is told in the readout: 
   assert.match(chipLines(s).join('\n'), /marked frames whose fences all read signalled in one poll: \d+ of \d+ \(this browser signals a frame's fences together/);
   m.reset();
   assert.deepEqual(m.stats().together, { n: 0, of: 0 });
+});
+
+// The median that mixed two kinds of frame (19 Dec review B-7): a phone's ambient frames (paced by the clock at 15 a second) and its slow motion frames shared one figure.
+function mixedRun() {
+  let t = 0, cb: ((n: number) => void) | null = null, cost = 4;
+  const c = createClock({ raf: (f) => { cb = f; return 1; }, cancel: () => undefined, now: () => t });
+  c.setAmbientFps(15);
+  c.on('render', () => { t += cost; c.invalidate('flow', { ambient: true }); }, 0, { name: 'fake' });
+  const display = (seconds: number) => { for (const end = t + seconds * 1000; t < end;) { t += 1000 / 60; cb?.(t); } };
+  const h0 = c.hold('start'); display(0.2); h0.release();
+  display(8); cost = 30;                       // eight seconds of flow marks, then a camera move of slow frames
+  const h = c.hold('camera'); display(2); h.release();
+  return c.stats();
+}
+test('?perf splits the frames the clock paces itself from the ones at the display\'s rate, so neither median hides the other', () => {
+  const s = mixedRun(), sp = s.split;
+  assert.ok(sp.idle.n > 100 && sp.moving.n > 20, `both kinds seen: ${sp.idle.n} idle, ${sp.moving.n} moving`);
+  assert.ok(sp.idle.fps! > 13 && sp.idle.fps! < 17, `idle frames run at the ambient 15 a second: ${sp.idle.fps}`);
+  assert.ok(sp.moving.fps! < 25 && sp.moving.fps! > 15, `moving frames at their own, slower rate: ${sp.moving.fps}`);
+  assert.ok(sp.moving.p50 >= 30 && sp.idle.p50 <= 4.5, `work medians apart: moving ${sp.moving.p50}, idle ${sp.idle.p50}`);
+  assert.ok(s.p50 < sp.moving.p50, 'the one old median sat between the two and described neither');
+  const txt = perfReport(s, { ua: 'x', dpr: 3, size: '440×956', look: 'light', hash: 'h' });
+  assert.match(txt, /moving frames \(.*\): \d+ frames, work median 30\.0 ms, .*fps \(frame to frame median/);
+  assert.match(txt, /idle frames \(only flow marks.*\): \d+ frames, work median 4\.0 ms, .* 1[45]\.\d fps .*set to 15 a second/);
+});
+test('the split counts no gap the clock did not choose: not across a switch of kind, not the first frame after waking', () => {
+  const rows = (kinds: number[]) => ({ w: Float32Array.from(kinds.map(() => 1)), g: Float32Array.from(kinds.map(() => 50)), k: Uint8Array.from(kinds) });
+  const { w, g, k } = rows([1, 1, 1, 0, 0, 1, 1, 1, 1, 1]);
+  g[0] = 0;
+  const sp = splitFrames(w, g, k, 0, 10);
+  assert.equal(sp.idle.n, 8); assert.equal(sp.moving.n, 2);
+  assert.equal(sp.idle.gaps, 6, 'idle gaps: frames 1 and 2, and 6 to 9 (frame 0 woke, frame 5 follows a moving frame)');
+  assert.equal(sp.moving.gaps, 1); assert.equal(sp.moving.fps, null, 'under 4 gaps gives no rate');
+  assert.equal(splitFrames(w, g, k, 0, 0).idle.n, 0);
+});
+
+test('the Bench reads each step\'s moving rate, gap and chip median from the text ?perf pastes', async () => {
+  const { readStep } = await import('../src/ui/perf/bench.ts');
+  const t = 'moving frames (a hold or a change asked, the display\'s rate): 235 frames, work median 6.0 ms, p95 13.0 ms, worst 23.0 ms · 22.2 fps (frame to frame median 45.0 ms, p95 77.0 ms over 232 gaps)\n'
+    + 'the chip, timed by a fence after each drawn frame (read every 2 ms): 74 frames, median 35.0 ms, p95 57.0, worst 85.0; 0 never signalled';
+  assert.equal(readStep(t), '22.2 fps, gap 45.0 ms, chip 35.0 ms');
+  assert.equal(readStep(''), 'no moving frames, chip not read');
 });

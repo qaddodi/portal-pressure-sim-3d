@@ -3,19 +3,19 @@
    (`@layer components { … }`). This is the only line that names the order, and a layer is placed where it is first named, so this file is imported before every other sheet (main.tsx
    first, styles/index.css first) and nothing may name a layer before it. tests/css-layers.test.ts holds all of this.
      tokens      the design tokens: custom properties only (this file).
-     base        what is true of every page before any component. Empty today: the page rules (shell/global.css) and the zero-weight easing (shell/ease.css) restate the lifted 2D sheets' universal
+     base        what is true of every page before any component. Empty today: the page rules (shell/global.css) and the zero-weight easing (shell/ease.css) restate the lifted sheets' universal
                  rules and each other by specificity and order (`input { user-select: text }` over `* { user-select: none }`; the look glide's `*` over the easing's `:where` list), and a lower
                  layer would lose every one of those. They share `components` with them.
-     shell       the app's frame: the bars, the dock, the sheets, the menus. Empty today: the shell's sheets and the lifted 2D sheets restate each other by specificity in both directions
+     shell       the app's frame: the bars, the dock, the sheets, the menus. Empty today: the shell's sheets and the lifted sheets restate each other by specificity in both directions
                  (a shell rule beats a card's, a card's beats the shell's), so a boundary between them would change the look of about a hundred rules. They share `components` until they are reconciled.
-     components  every card, chart, surface, bar and deck: the lifted 2D sheets (styles/app-*.css and the rest) and the 3D sheets of each part.
+     components  every card, chart, surface, bar and deck: the lifted sheets (styles/app-*.css and the rest) and the 3D sheets of each part.
      humanized   the retired pills, chips and badges taken off, and the one glass (humanized.css, glass.css): wins over every component by its layer, never by `!important`.
      numbers     which digits are tabular and which proportional (numbers.css): wins over every component by its layer; it was a stack of `!important` rules.
      reduce      Reduce Motion's mirror of each rule's transition, its fades kept and its motion dropped: written by the build only (scripts/reduce-mirror.mjs), no sheet's own.
      a11y        what a person asked of the system: reduced motion, no ring without a keyboard (a11y/*.css, shell/focus-ring.css): wins over everything. */
 @layer tokens, base, shell, components, humanized, numbers, reduce, a11y;
 
-/* The registered custom properties (`@property`), lifted out of the 2D sheets they were in. They sit in no layer on purpose: a registration is global, not a rule that competes in the cascade,
+/* The registered custom properties (`@property`), lifted out of the sheets they were in. They sit in no layer on purpose: a registration is global, not a rule that competes in the cascade,
    and a browser that does not take `@property` inside `@layer` would lose the animated variables below. (The one place outside a layer: tests/css-layers.test.ts.) */
 /* The viewport units as lengths (4 Dec 2026, Mohammad: zoomed cards sharp on a Mac, option 1). Every viewport length in a stylesheet is built as
    `calc(N * var(--u-vh))` (scripts/viewport-units.mjs, the PostCSS step): `--u-vh` is `1vh` registered as a <length>, so it is resolved to px once, on the root, and inherited as px. WebKit does not scale a viewport unit by CSS `zoom`, a px length it does: a card laid out in a zoomed carrier
@@ -164,13 +164,14 @@
   /* the one grab bar (controls review C4, 2 Dec 2026): every sheet's, card's and strip's bar is drawn with these three; where it sits is its surface's. Before it ten bars
      were drawn eight ways (34 to 44 px wide, 3 to 5 px tall, five inks). tests/grab-bar.test.ts */
   --grab-w: 36px; --grab-h: 4px; --grab-ink: color-mix(in srgb, var(--text) 30%, transparent);
-  /* the upright iPad's one column (70 % of the screen) that every sheet, card, dock and menu over the foot stands in: its inset each side (tests/place.ts and layout/rules2d.ts read the same
+  /* the upright iPad's one column (70 % of the screen) that every sheet, card, dock and menu over the foot stands in: its inset each side (tests/place.ts and layout/card-rules.ts read the same
      15 %; 4 Dec 2026 bug hunt S5: Compare and Why stood full width). tests/sheet-one-half.test.ts */
   --col-inset: 15%;
   --edge-phone: var(--sp-2);   /* one phone edge from the safe inset (4 Dec 2026 UI review L-05): the dock, every sheet, the action card, the case sheet and the context sheet; layout/column.ts PHONE_EDGE */
   /* the thumb dock's two sides, ONE sum for everything that stands on it or is the dock (5 Dec 2026, the case bar stood 2 px wider each side than the tab row: it had taken the 6 px bottom inset for its sides):
      the dock itself, the case bar and any bar that joins it read these two, never a number of their own; an upright iPad's are the column's (below). tests/dock-sides-one.test.ts */
   --dock-l: var(--dock-col-l, calc(var(--safe-l, 0px) + var(--edge-phone))); --dock-r: var(--dock-col-r, calc(var(--safe-r, 0px) + var(--edge-phone)));
+  --bar-h: min(var(--hit), 40px); /* a top-bar button: --hit as far as the 46 px pill less its 3 px padding allows (a phone's 42 px pill: 36) */
   --hit: 36px; /* a control's visible short side: 36 px on a mouse screen, 44 px on touch (below); tests/tap-size.test.ts */
   --font-ui: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-num: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -206,7 +207,7 @@
 /* (touch: the one number a finger needs; every control that reads --hit follows, nothing sets it per surface) */
 @media (pointer: coarse) { :root { --hit: 44px; } }
 
-/* BEGIN generated: theme-tokens.js (do not edit between the markers: edit src/ui/charts/looks2d/theme-tokens.js, or the figure tones in src/looks/looks.ts, then npm run gen:theme) */
+/* BEGIN generated: theme-tokens.js (do not edit between the markers: edit src/ui/charts/kit/theme-tokens.js, or the figure tones in src/looks/looks.ts, then npm run gen:theme) */
 :root {
   --bg: #F1EBE0;
   --stage-bg: #F1EBE0;
@@ -237,7 +238,7 @@
   --ot-shunt: #D9731F;
   --ot-lsm: #A8553A;
   --ot-asc: #7A933F;
-  --danger: #C23F2A;
+  --danger: #9C1F2B;
   --critical: #85190F;
   --info: #2E4BB8;
   --disease: #8A3FB5;
@@ -862,7 +863,7 @@
   --stage-grid: rgba(100, 72, 36, .06);
   --ok: #0F6B57;
   --caution: #845200;
-  --danger: #AA3622;
+  --danger: #942233;
   --critical: #7E1C12;
   --label-halo: rgba(228, 218, 200, 0.9);
   --label-panel: rgba(228, 218, 200, 0.72);

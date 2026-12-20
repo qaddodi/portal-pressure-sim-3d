@@ -11,6 +11,9 @@ import { clock } from '../../clock/frame.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
 import { ANCHORS } from './shared.ts';
+import { sinusoidShot } from '../lobule/shots.ts';
+import { PORTRAIT_UPSTREAM_UM } from '../sinusoid/inlet.ts';
+import { isPortrait, shortSide } from '../sinusoid/portrait.ts';
 
 export const cameraPart = scenePart<CelScene>()({
   // ---- slide state ---------------------------------------------------------------------------
@@ -28,6 +31,21 @@ export const cameraPart = scenePart<CelScene>()({
     if ((this.figureView === 'lobule' || this.figureView === 'sinusoid') && !this.primedFor(this.figureView)) { this.hold({ shot, room, ms, ease }); this.buildMicroIdle(true); return; }
     this.hold(null);
     this.rig.goTo(shot, room, now, ms, keepHand, ease ?? null); this.moving = true;
+  },
+  /** The Sinusoid's shot for a room: on a portrait screen with the PSVD inlet drawn its middle sits upstream,
+   *  so the narrowed venule shows between the cards. */
+  sinusoidShotNow(portrait: boolean, room: Room): Shot {
+    this.sinusShift = portrait && this.sinus.inletWanted ? PORTRAIT_UPSTREAM_UM : 0;
+    return sinusoidShot(portrait, shortSide(portrait, room), this.sinusShift);
+  },
+  /** The patient's inlet came or went while the Sinusoid is up on a portrait screen (the model lands after the slide's move):
+   *  the camera glides to the other frame, from rest, the hand's zoom and pan kept. */
+  followInlet(now: number): void {
+    if (this.figureView !== 'sinusoid' || this.heldDive || this.rig.isMoving) return;
+    const st = this.rig.stageSize, portrait = isPortrait(st.w, st.h);
+    if ((portrait && this.sinus.inletWanted ? PORTRAIT_UPSTREAM_UM : 0) === this.sinusShift) return;
+    const room = this.rig.targetRoom, shot = this.sinusoidShotNow(portrait, room);
+    this.goTo(shot, room, now, this.rig.reachMs(shot), undefined, true);
   },
   /** The figure grew or shrank under a whole-figure frame (the ascites came, went or changed): the camera glides to the new fit from where it is,
    *  the viewer's zoom, pan and turn kept. Never a snap.
@@ -76,7 +94,7 @@ export const cameraPart = scenePart<CelScene>()({
   },
   /** The hand's zoom over the shot's own framing (1 = as framed). */
   get handZoom(): number { return this.rig.handZoom; },
-  /** Scene point of a named place, for tags and pins: a point on the 2D figure's own vessel, carried by the one map (frame2d.ts), so a tag sits on the vein. */
+  /** Scene point of a named place, for tags and pins: a point on the figure's own vessel, carried by the one map (figure-frame.ts), so a tag sits on the vein. */
   anchor(name: 'tip' | 'ra' | 'ivc' | 'rhv' | 'pv' | 'spleen', out = new Vector3()): Vector3 {
     if (name === 'tip') return this.catheter.curve.getPointAt(1, out);
     const [id, at] = ANCHORS[name];

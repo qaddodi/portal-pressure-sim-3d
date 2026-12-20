@@ -1,5 +1,5 @@
-// The tap-anything cards: for a vessel, an organ or a part of the lobule, what it reads and what can be done to it. A port of the 2D app's actions.js (the card catalogue):
-// the same words, verbs, ranges and readings, held to the 2D app's own answers by tests/action-cards.test.ts (tests/fixtures/actions-2d.json, scripts/gen-actions.mjs).
+// The tap-anything cards: for a vessel, an organ or a part of the lobule, what it reads and what can be done to it. A port of actions.js (the card catalogue):
+// the same words, verbs, ranges and readings, held to the recorded answers by tests/action-cards.test.ts (tests/fixtures/actions-baseline.json, scripts/gen-actions.mjs).
 // A card is a fixed description: its readings are functions of an Env (a frame, the patient's parameters, the healthy reference) and its verbs are carried out through an Act
 // (the changes go through updateParams, so each lands in History as one entry). Nothing here draws; ActionCard.tsx does.
 import { EDGES, JUNCTION_HOST_ENDS, partOf, SHUNT_PORTAL, SHUNT_SYSTEMIC, dMinOf, edgePresent } from '../../engine/hales/portal/topology.js';
@@ -7,7 +7,7 @@ import { EDGES, JUNCTION_HOST_ENDS, partOf, SHUNT_PORTAL, SHUNT_SYSTEMIC, dMinOf
 import { edgeWhy } from '../../engine/hales/portal/explain-ids.js';
 import { PREGNANCY_INFO } from '../../engine/hales/portal/scenario.js';
 import { stentStill } from '../../engine/hales/portal/flow-cuts.js';
-import { flowReversed } from '../../scene/lenses/vel-normal.copied.js';
+import { flowReversed } from '../../scene/lenses/vel-normal.js';
 import { fmt, plateletReading, withUnit } from '../charts/fmt.ts';
 import { TREAT_WORDS } from '../treat/treat.generated.ts';
 import * as W from './actions.generated.ts';
@@ -21,7 +21,7 @@ import { EI, NI, piecesOf, STATION_OF, SIN_EDGES, ST, SPAN_HVPG, spanOfEdge, edg
 import { lymphDay, lymphText, LYMPH_UNIT } from '../charts/fluid/lymph-day.generated.js';
 import { sinusoidUnsettled } from '../../scene/lobule/model.ts';
 import { useScope } from '../tests/endo/scope-state.ts';
-import { treatedVarix } from '../../scene/procedures/copied/procedure-names.js';
+import { treatedVarix } from '../../scene/procedures/kit/procedure-names.js';
 // The nodes a vessel's card is about: the ends of its whole vein, not of the piece the engine happens to give its id
 // (the engine cuts a vein where a shunt or a collateral joins it, so the first piece of the splenic vein
 // ends at a junction node that is on no list of portal or systemic nodes).
@@ -370,7 +370,7 @@ for (const id of ['liver', 'heart', 'varices', 'gastric', 'spleen']) { const c =
 for (const e of edges) if (e.kind !== 'wedge') EDGE_CARD.set(e.id, edgeCard(e));
 const LOBULE_CARD = lobuleCards(), HEP_CARD = hepatocyteCards();
 
-/** The card for a selection, or null where it has none (a structure the 2D app has no card for either). */
+/** The card for a selection, or null where it has none (a structure with no card). */
 export function cardFor(selIn: Sel | null): Card | null {
   const sel = normalizeSel(selIn);
   if (!sel) return null;

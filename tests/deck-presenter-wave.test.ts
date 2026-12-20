@@ -1,10 +1,10 @@
-// The summary table's Doppler column (2D col-wave.js): which slides carry it, how a row's trace is placed in its cell, and what the cell says in words.
+// The summary table's Doppler column (col-wave.js): which slides carry it, how a row's trace is placed in its cell, and what the cell says in words.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tableOf } from '../src/decks/hp/deck.ts';
-import { DOPPLER } from '../src/decks/ag/doppler.copied.ts';
-import { DECK as PREHEPATIC } from '../src/decks/hp/data/prehepatic.copied.ts';
-import { TWO_INFLOWS } from '../src/decks/rw/copied/two-inflows.ts';
+import { DOPPLER } from '../src/decks/ag/doppler.ts';
+import { DECK as PREHEPATIC } from '../src/decks/hp/data/prehepatic.ts';
+import { TWO_INFLOWS } from '../src/decks/rw/kit/two-inflows.ts';
 import { tableModel, type ResolvedRow } from '../src/ui/talk/table-model.ts';
 import { AWAY, MID, H, WAVE_MAX, wavePoints, waveStats, waveVessel, waveWords, waveMax, waveScale, packTrace, WAVE_SECS, WAVE_MIN, HEADING } from '../src/ui/talk/table-wave.ts';
 import { waveFrame } from '../src/ui/talk/table-wave-frame.ts';
@@ -104,7 +104,7 @@ test('Doppler cells keep air each side of the trace and the label, in every tabl
   const css = readFileSync(new URL('../src/ui/deck-ui.css', import.meta.url), 'utf8');
   const px = (re: RegExp) => Number(re.exec(css)?.[1]);
   const pad = px(/td\.num\.wave \{ padding-inline: (\d+)px/);
-  assert.equal(pad, WAVE_AIR_PX, 'the cell pads its trace by WAVE_AIR_PX on both sides, beating the 2D `td.num` padding');
+  assert.equal(pad, WAVE_AIR_PX, 'the cell pads its trace by WAVE_AIR_PX on both sides, beating the `td.num` padding');
   assert.equal(px(/\.dk-noflow \{ position: absolute; inset: auto (\d+)px/), WAVE_AIR_PX, 'the No flow label keeps to the same air');
   const cell = readFileSync(new URL('../src/ui/cards/WaveCell.tsx', import.meta.url), 'utf8');
   assert.match(cell, /\(c\.w \+ 2 \* WAVE_AIR_PX\) \* 0\.3/, 'the trace height reads the cell width plus its air: no row changes height');

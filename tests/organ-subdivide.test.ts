@@ -1,5 +1,5 @@
 // The coarse organs (kidney, spleen, heart, atrium, duodenum, the caudate lobe: 600 to 2400 points) get one round of interpolating subdivision when they are built (organs/subdivide.ts, run by prepare.ts, so in
-// the build's bake): their outlines and shade bands were jagged up close (Mohammad, 22 Nov). New points follow the cubic through each edge's ends and normals (a butterfly stencil rippled the duodenum's skinny triangles). Pinned here: every original point stays, the surface stays closed and about the same size, the surface really is
+// the build's bake): their outlines were jagged up close (Mohammad, 22 Nov). New points follow the cubic through edge ends. Pinned: every point stays, the surface stays closed, same size, and is
 // smoother (the angle between neighbouring triangles falls), the big organs and the liver's nodular outline are untouched, and the baked file rebuilds the children from the parent triangles alone.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -71,13 +71,13 @@ test('no organ of the approved placement is coarse enough to subdivide', () => {
   assert.deepEqual(COARSE, []);
 });
 
-test('subdivideOrgan: every original point stays exactly, each triangle becomes four, the surface stays closed and the same size', () => {
+test('subdivideOrgan: every point it had stays exactly, each triangle becomes four, the surface stays closed and the same size', () => {
   for (const id of COARSE) {
     const g = ALL[id]!(); smoothSilhouette(g);
     const before = Float32Array.from(g.getAttribute('position').array), t0 = g.index!.count / 3, a0 = area(g), c0 = edgeCounts(g);
     const added = subdivideOrgan(g), p = g.getAttribute('position');
     assert.ok(added > 0 && p.count === before.length / 3 + added, `${id}: points added`);
-    for (let i = 0; i < before.length; i++) assert.equal(p.array[i], before[i], `${id}: original coordinate ${i} kept`);
+    for (let i = 0; i < before.length; i++) assert.equal(p.array[i], before[i], `${id}: coordinate ${i} kept`);
     assert.equal(g.index!.count / 3, t0 * 4, `${id}: four triangles each`);
     for (let i = 0; i < g.index!.count; i++) assert.ok(g.index!.array[i]! < p.count, `${id}: index in range`);
     for (let i = 0; i < p.array.length; i++) assert.ok(Number.isFinite(p.array[i]!), `${id}: finite`);

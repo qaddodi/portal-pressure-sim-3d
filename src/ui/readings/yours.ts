@@ -1,8 +1,8 @@
-// "Yours": the patients From readings makes (2D main.js syncYours / openYours / forgetYours). The saved records live on this device (copied/yours-store.copied.js); the engine is
+// "Yours": the patients From readings makes (main.js syncYours / openYours / forgetYours). The saved records live on this device (kit/yours-store.js); the engine is
 // told the whole list (the worker's `yours` message registers exactly those as presets) before one is loaded.
 import { engine } from '../../engine/index.ts';
 import { yoursRecord } from '../../engine/hales/portal/yours.js';
-import { readYours, saveYours, removeYours } from './copied/yours-store.copied.js';
+import { readYours, saveYours, removeYours } from './kit/yours-store.js';
 
 interface Rec { id: string; label: string }
 /** One step of a patient made from readings (engine yours.js: cleanSteps): volume kept or given up, or settings set whole by dotted path. */

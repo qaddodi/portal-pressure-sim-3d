@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { stylesheets, parseCss } from './css-parse.ts';
 import { centredBox, cardColumn } from '../src/ui/layout/plan.ts';
-import { cardWidth } from '../src/ui/layout/rules2d.ts';
+import { cardWidth } from '../src/ui/layout/card-rules.ts';
 import { COL_SHARE, COL_INSET, PHONE_EDGE, TOP_GAP } from '../src/ui/layout/column.ts';
 import { testsPlace } from '../src/ui/tests/place.ts';
 import { abBellyWant } from '../src/ui/tests/pane-need.ts';

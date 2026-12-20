@@ -2,7 +2,7 @@
 // (List | Forest, the one raised control), the patient's HVPG and PPG, varices and ascites as figures, then "Closest to this patient" and each trial as a ruled row (its name, the comparison, how many
 // key rules it meets, a chevron), and the folded sections (Also possible, Not this patient with the rules that keep trials out, Needs history the model lacks) as rows with their counts. A tap opens a
 // trial in place with its drawing, the entry rules as a checklist and its source. Forest: every trial's primary ratio on one scale, the closest in full ink. It is a declared scrolling list
-// (pane-need.ts NEEDS). The decisions are trials-model.ts (the 2D app's, kept); the drawings are the B10 cards. Its look is trials.css, the one sheet that names .trials-*.
+// (pane-need.ts NEEDS). The decisions are trials-model.ts (kept); the drawings are the B10 cards. Its look is trials.css, the one sheet that names .trials-*.
 // The Tests card (B11) mounts this pane; it renders on its own too (?trials, src/ui/trials/mount.tsx).
 import { ViewSwap } from '../surface/ViewSwap.tsx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -18,14 +18,15 @@ import { ratiosOf, ratioWords } from '../charts/forest/model.ts';
 import { fmt } from '../charts/fmt.ts';
 import { TRIALS } from '../charts/trial/trials.generated.ts';
 import {
-  TRIAL_IDS, SECTIONS, MARK, MARK_WORD, NOT_IN_MODEL, patientFacts, figuresOf, sortTrials, closestOf, chipsOf, rowReason, comparisonOf, sourceLine, pipsOf, ruleRows, historyOf,
+  TRIAL_IDS, SECTIONS, MARK, MARK_ICON, MARK_WORD, NOT_IN_MODEL, patientFacts, figuresOf, sortTrials, closestOf, chipsOf, rowReason, comparisonOf, sourceLine, pipsOf, ruleRows, historyOf,
   modelRx, modelLineOf, bavenoLines, lcFirst, type Placed, type Sections, type WhatIf, type Figure,
 } from './trials-model.ts';
 import { whatIf, settledFor } from './what-if.ts';
-import { D_FLIP, D_SMALL, EASE_ARRIVE, EASE_IN } from '../tests/copied/motion.copied.js';
+import { D_FLIP, D_SMALL, EASE_ARRIVE, EASE_IN } from '../tests/kit/motion.js';
 import { reduced } from '../a11y/motion.ts';
 import { useView } from '../tests/views.ts';
 import { usePaneHost } from '../tests/Cv.tsx';
+import { Icon } from '../shell/icons.tsx';
 import './trials.css';
 
 type FoldKey = 'also' | 'no' | 'unknown';
@@ -33,7 +34,7 @@ type FoldKey = 'also' | 'no' | 'unknown';
 type Facts = ReturnType<typeof patientFacts>;
 interface Ctx { facts: Facts; bleeding: boolean; params: unknown; presetId: string; live: { ppg?: number; map?: number; hr?: number } }
 
-/** The Model line: the model's numbers for this patient settled with the trial's treatment (2D paintModel). It asks the second engine once per patient and treatment and reads the answer when it is in. */
+/** The Model line: the model's numbers for this patient settled with the trial's treatment (paintModel). It asks the second engine once per patient and treatment and reads the answer when in. */
 function ModelLine({ t, c }: { t: Parameters<typeof modelLineOf>[0]; c: Ctx }) {
   const rx = modelRx(t);
   const key = useMemo(() => `${c.presetId}|${rx?.name}|${JSON.stringify(c.params)}`, [c.presetId, c.params, rx?.name]);
@@ -59,8 +60,8 @@ function ModelLine({ t, c }: { t: Parameters<typeof modelLineOf>[0]; c: Ctx }) {
   );
 }
 
-/** A strip that folds open and shut instead of popping (2D util.js foldHidden): it opens from nothing and fades in, or fades and folds shut and is hidden once gone, so what stands under it eases to its
- *  place. Reduce Motion: a fade only. A second change mid-way turns round from where it has got to. The strip stays mounted (2D keeps the node, `hidden`). */
+/** A strip that folds open and shut instead of popping (util.js foldHidden): it opens from nothing and fades in, or fades and folds shut and is hidden once gone, so what stands under it eases to its
+ *  place. Reduce Motion: a fade only. A second change mid-way turns round from where it has got to. The strip stays mounted. */
 function Fold({ open, className, children }: { open: boolean; className?: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const first = useRef(true);
@@ -110,7 +111,7 @@ function TrialRow({ p, hero, open, onOpen }: { p: Placed; hero: boolean; open: b
   );
 }
 
-/** The open trial under its row (2D blockFor): the lesson, the drawing, the other results, the entry rules as a checklist, the Model line, Baveno VIII in short and the source. */
+/** The open trial under its row: the lesson, the drawing, the other results, the entry rules as a checklist, the Model line, Baveno VIII in short and the source. */
 function Open({ p, c }: { p: Placed; c: Ctx }) {
   const { t, fit } = p;
   const rules = ruleRows(fit);
@@ -121,7 +122,8 @@ function Open({ p, c }: { p: Placed; c: Ctx }) {
     const v = r.state === 'na' ? (r.value && r.value !== NOT_IN_MODEL ? r.value : NOT_IN_MODEL) : r.value;
     kids.push(
       <div key={i} className="trials-rule" role="listitem" data-state={r.state} data-minor={r.defining ? undefined : ''} aria-label={`${r.rule}: ${MARK_WORD[r.state]}, ${v}`}>
-        <span className="trials-mark" aria-hidden="true">{MARK[r.state]}</span><span className="trials-rule-r">{r.rule}</span><span className="trials-rule-v">{v}</span>
+        <span className="trials-mark" aria-hidden="true">
+          {MARK_ICON[r.state] ? <Icon n={MARK_ICON[r.state]!} className="trials-ic" /> : MARK[r.state]}</span><span className="trials-rule-r">{r.rule}</span><span className="trials-rule-v">{v}</span>
       </div>,
     );
   });

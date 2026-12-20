@@ -16,10 +16,10 @@ import { ClampLayer } from './clamps.ts';
 import { Landmarks } from './landmarks.ts';
 import { ScopeRing } from './scope-ring.ts';
 import { EmbolMarks } from './embol-marks.ts';
-import { varixWale } from '../vessels/varix-bead.copied.js';
+import { varixWale } from '../vessels/varix-bead.js';
 import { ClotLayer, clotPrepareJobs } from './clots.ts';
 import { liverCut, meshEdgeSteps } from './liver-edge.ts';
-import { poolFade } from './copied/fluid-step.js';
+import { poolFade } from './kit/fluid-step.js';
 import { stepsOf } from '../prepare.ts';
 import { bloodColour } from './paint.ts';
 import { Eased, FluidFollow } from './follow.ts';
@@ -27,7 +27,7 @@ import { StrandLayer } from './strands.ts';
 import { LiverWeep } from './weep.ts';
 import { liverOverflow, weepAmount } from './dew.ts';
 import { type BodyTargets, type DiseaseFrame, type DiseaseParams, bodyTargets } from './targets.ts';
-import { clock } from '../../clock/frame.ts';
+import { clock, MOTION_HITCH_MS } from '../../clock/frame.ts';
 import { lapTimer } from '../any-moving.ts';
 
 export type { BodyTargets, DiseaseFrame, DiseaseParams };
@@ -126,7 +126,7 @@ export class DiseaseLayer {
   update(now: number, flowRate = 1, motionDt?: number): boolean {
     // (`motionDt`: the frame's motion in ms, the clock's ONE stall rule, which scales with the page's speed; its own 0.1 s cap held every ease to 0.1 s of page time a frame,
     //  so at the snapshot's 100x the disease moved for 290 ms of real frames after the slide stood still, 12 Dec. A hand-turned call without it keeps the cap.)
-    const dt = motionDt !== undefined ? Math.max(0, motionDt) / 1000 : this.lastNow < 0 ? 0.016 : Math.min(clock.hitchCap(100) / 1000, (now - this.lastNow) / 1000);
+    const dt = motionDt !== undefined ? Math.max(0, motionDt) / 1000 : this.lastNow < 0 ? 0.016 : Math.min(clock.hitchCap(MOTION_HITCH_MS) / 1000, (now - this.lastNow) / 1000);
     this.lastNow = now;
     const t = this.targets, f = this.frame, ctx = this.ctx;
     let moving = this.moving;
@@ -152,7 +152,7 @@ export class DiseaseLayer {
     const ls = this.organs.liverShown;
     // (the first pool is made a step a frame and held back until then: made in one frame it was 29 ms in node; a capture's still frame makes it whole)
     const made = !(poolFade(Math.max(t.ascites, this.fluid.shown)) > 0 || liverCut(ls.congestion) > 0) || this.warmPool(t.ascites, captureStillOn());
-    if (made) this.ascites.setLiver(ls.cirrhosis, ls.congestion);   // (2D's liver cut: the straw stays off a congested liver)
+    if (made) this.ascites.setLiver(ls.cirrhosis, ls.congestion);   // (the liver cut: the straw stays off a congested liver)
     moving = this.fluid.follow(t.ascites, dt, inst) || moving || !made;
     this.ascites.set(made ? this.fluid.shown : 0);
     lap('disease: fluid');

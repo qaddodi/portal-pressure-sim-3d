@@ -6,20 +6,19 @@
 //   4. no fact's typed form appears outside the table beyond the counts in tests/clinical-typed-allow.json (it only goes down), and every other clinical quantity typed on a surface that
 //      carries clinical words (the talks, say lines, histories, About, handout: a trial result, a case value, a model output) is listed in tests/clinical-figures-inventory.json, which is pinned:
 //      adding, removing or changing one fails until the list is rewritten on purpose (scripts/clinical-guard.mjs says where each one is);
-//   5. a reviewer's sign-off (src/clinical/signoff.json) is keyed to the fact it read: it names a key that exists and the fact as it was when read, so a changed fact shows as unreviewed.
+//   5. a reviewer's sign-off (src/clinical/signoff.json) is keyed to the fact it read: it names a key that exists and the number and source as they were when read, so a changed number or source shows as unreviewed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { FACTS, FACT_KEYS, fact, factKeyOf, factPill, factText, factValue, isFactKey } from '../src/clinical/facts.ts';
 import { expandFactText, expandFactsIn } from '../src/clinical/expand.ts';
 import { AG_LOADERS } from '../src/decks/ag/raw.ts';
 import { HP_LOADERS } from '../src/decks/hp/raw.ts';
-import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { NW_LOADERS } from '../src/decks/nw/raw.ts';
 import { SAY } from '../src/decks/say/index.ts';
-import { ABOUT, PRIVACY } from '../src/ui/shell/about.copied.ts';
-import { compare, compareInventory, countTyped, inventory, pinnedInventory, srcFiles, typedAllow } from '../scripts/clinical-guard.mjs';
+import { ABOUT, PRIVACY } from '../src/ui/shell/about.ts';
+import { signoffHash, compare, compareInventory, countTyped, inventory, pinnedInventory, srcFiles, typedAllow } from '../scripts/clinical-guard.mjs';
 // @ts-ignore the pinned engine copy is plain JS
 import { HVPG_CUTS } from '../src/engine/hales/portal/pressure-cuts.js';
 // @ts-ignore the pinned engine copy is plain JS
@@ -171,7 +170,7 @@ test('the SSM rule-in cut is ">55 kPa" in the table, the model, the chart marks 
 test('a reviewer\'s sign-off names a fact that exists and the fact as it was when read; a changed fact is listed as unreviewed', (t) => {
   type Record1 = { name: string; date: string; hash: string; status?: string; source?: string; quote?: string };
   const signoff = JSON.parse(readFileSync(new URL('src/clinical/signoff.json', root), 'utf8')) as Record<string, Record1>;
-  const hash = (key: string) => createHash('sha256').update(JSON.stringify(fact(key as never))).digest('hex').slice(0, 12);
+  const hash = (key: string) => signoffHash(fact(key as never));
   const stale: string[] = [], unknown: string[] = [];
   for (const [key, s] of Object.entries(signoff)) {
     if (!isFactKey(key)) { unknown.push(key); continue; }
@@ -194,4 +193,14 @@ test('a reviewer\'s sign-off names a fact that exists and the fact as it was whe
   }
   t.diagnostic(`source checks: ${Object.entries(tally).map(([k, n]) => `${k} ${n}`).join(', ')}`);
   for (const k of FACT_KEYS.filter((k) => FACTS[k].check === 'conflict')) t.diagnostic(`CONFLICT for the owner: ${k}: ${FACTS[k].note}`);
+});
+
+test('a reviewer\'s sign-off covers the number and its source, not the plain-words meaning (19 Dec 2026)', () => {
+  const f = fact('albumin.dose-1p5-gkg');
+  const h = signoffHash(f);
+  assert.equal(signoffHash({ ...f, means: 'A different plain sentence about 1.5 g/kg.', note: 'a note', check: 'conflict' }), h, 'rewording the meaning keeps the review');
+  assert.notEqual(signoffHash({ ...f, text: '1.6 g/kg' }), h, 'a changed text is unreviewed');
+  assert.notEqual(signoffHash({ ...f, value: 2 }), h, 'a changed value is unreviewed');
+  assert.notEqual(signoffHash({ ...f, source: { ...f.source, ref: 'another statement' } }), h, 'a changed source is unreviewed');
+  assert.notEqual(signoffHash({ ...f, also: [{ doc: 'x', ref: 'y', quote: null }] }), h, 'an added source is unreviewed');
 });

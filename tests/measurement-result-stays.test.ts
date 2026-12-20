@@ -1,10 +1,10 @@
 // Mohammad, 25 Nov, the HVPG deck's EUS-PPG slide: "after the EUS-PPG is measured, the scope comes out but the PPG-EUS calculation stays on the screen until we go to the next slide; it shouldn't disappear
-// alone, and the camera shouldn't pan back". Root cause: a talk's measurement ended with its run (ui/deck/procs-link.ts onEnd): the 2D spec's labels take the result away as the scope or the catheter comes
+// alone, and the camera shouldn't pan back". Root cause: a measurement ended with its run (ui/deck/procs-link.ts onEnd): the spec's labels take the result away as the scope or the catheter comes
 // out, and the end sent the camera to the slide's own shot. Now a measurement that played through keeps its result cards, where they were read, and the camera where it is, until the slide is left.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
-import { READS, specOf } from '../src/scene/procedures/copied/proc-anim.js';
+import { READS, specOf } from '../src/scene/procedures/kit/proc-anim.js';
 import { CATHETER_READS, resultAt, runCards } from '../src/scene/labels/proc-cards.ts';
 import { useLabels } from '../src/scene/labels/store.ts';
 import { resultStays, talkCardOptions } from '../src/ui/deck/procs-link.ts';
@@ -49,7 +49,7 @@ for (const kind of KINDS) {
     assert.equal(useLabels.getState().proc, null, 'the slide being left takes it away');
   });
 
-  test(`${kind}: without keep (the Tests cards) the 2D spec still takes the result away with the scope`, () => {
+  test(`${kind}: without keep (the Tests cards) the spec still takes the result away with the scope`, () => {
     useLabels.getState().set({ proc: null, quiet: false });
     const { run } = play(kind, false);
     const p = useLabels.getState().proc;

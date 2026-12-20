@@ -1,5 +1,5 @@
-// Simple organs inflated from the 2D app's organ outlines (art/organs-simple/build.py). Shared frame:
-// X=(x-700)/300, Y=-(y-556)/300, organs straddle z=0, every front face at z <= 0.26. The esophagus is part of 'stomach' (2D SEAM_D).
+// Simple organs inflated from the organ outlines (art/organs-simple/build.py). Shared frame:
+// X=(x-700)/300, Y=-(y-556)/300, organs straddle z=0, every front face at z <= 0.26. The esophagus is part of 'stomach' (SEAM_D).
 // The vertex data is a static asset (public/anatomy/organs.bin, int16 positions at 1/q, uint16 indices), fetched once at boot so it
 // stays out of the entry chunk. ORGAN_MESHES[id]() is synchronous and works once `organsReady` has resolved.
 import { BufferGeometry, Float32BufferAttribute, Uint16BufferAttribute } from 'three';
@@ -35,11 +35,16 @@ const base = env?.BASE_URL ?? '/';
 // prepare.ts's work (about 2 s of CPU a start) and never fetches organs.bin (the raw stomach the scope fits to is in the file).
 // A page whose build made no such file, a browser with no gunzip, a digest that is not this build's, or a file that does not
 // decode: organs.bin as before, and the organs are made live.
-let baked: BakedOrgans | null = null;
+let baked: BakedOrgans | null = null, lateIn = false;
 /** The finished organs, once the baked file is in (null: none; the layer makes them from the organs file). */
 export const bakedOrgans = (): BakedOrgans | null => baked;
 /** Takes the baked organs (the browser fetch below; a test hands it a decoded file). */
-export function setBakedOrgans(b: BakedOrgans): void { baked = b; loaded(); }
+export function setBakedOrgans(b: BakedOrgans): void {
+  baked = b;
+  // (a file handed in with the late levels already laid on it, as the tests do, counts as in)
+  lateIn = Object.keys(b.fine ?? {}).length > 0 || Object.keys(b.lod).some((id) => !b.coarseFirst?.has(id));
+  loaded();
+}
 
 async function fetchBaked(want: string): Promise<BakedOrgans | null> {
   try {
@@ -50,38 +55,39 @@ async function fetchBaked(want: string): Promise<BakedOrgans | null> {
     return out;
   } catch (e) { console.warn('[boot] baked organs unavailable, making them live:', e instanceof Error ? e.message : e); return null; }
 }
-// The second level of the organs that have one (organs/lod.ts) is a file of its own (organs-lod.bin, scripts/bake-organs.mjs), 0.5 MB the first picture does not wait for: the warm ladder
-// reads it after the cover (boot/warm.ts, rung 'organs-lod') and the layers that are up take their coarse level on arrival (layer.ts adoptLod). Until then, and on a page that never
-// reads it (data saver, a failed fetch), every organ is drawn at level 0, which is what the page drew before there was a second level.
-const lodWatchers = new Set<(lod: Record<string, BufferGeometry>) => void>();
-/** The second levels now in, by organ id (empty until the file has arrived). */
+// The late file (organs-lod.bin, scripts/bake-organs.mjs), which the first picture does not wait for: the warm ladder reads it after the cover (boot/warm.ts, rung 'organs-lod'). It holds the
+// fine level of the organs every fit draws coarse (LOD_BY_SIZE: their coarse level is in the boot file, review 19 Dec A-5), the coarse level of the rest, and the raw stomach the scope fits to.
+// The layers that are up take each level on arrival (layer.ts adoptLate); until then, and on a page that never reads it (data saver, a failed fetch), each organ keeps the level it was built at.
+const lodWatchers = new Set<(b: BakedOrgans) => void>();
+/** The second levels now in, by organ id (the boot file's coarse-first organs at once; the rest once the late file is in). */
 export const organLods = (): Record<string, BufferGeometry> => baked?.lod ?? {};
-/** Takes the second levels (the fetch below; a test hands it a decoded file) and tells every layer that is waiting for them. */
-export function setOrganLod(lod: Record<string, BufferGeometry>): void {
+/** Takes the late file's levels and raw organs (the fetch below; a test hands it a decoded file) and tells every layer that is waiting for them. */
+export function setOrganLod(lod: Record<string, BufferGeometry>, fine: Record<string, BufferGeometry> = {}, raw: BakedOrgans['raw'] = {}): void {
   if (!baked) return;
-  baked.lod = { ...baked.lod, ...lod };
-  for (const w of [...lodWatchers]) w(baked.lod);
+  baked.lod = { ...baked.lod, ...lod }; baked.fine = { ...baked.fine, ...fine }; baked.raw = { ...baked.raw, ...raw };
+  lateIn = true;
+  for (const w of [...lodWatchers]) w(baked);
 }
-/** Calls `fn` with the second levels once they are in (at once when they already are); returns what ends the wait. */
-export function onOrganLod(fn: (lod: Record<string, BufferGeometry>) => void): () => void {
-  if (baked && Object.keys(baked.lod).length) { fn(baked.lod); return () => undefined; }
+/** Calls `fn` with the organs once the late file is in (at once when it already is); returns what ends the wait. */
+export function onOrganLod(fn: (b: BakedOrgans) => void): () => void {
+  if (baked && lateIn) { fn(baked); return () => undefined; }
   lodWatchers.add(fn);
   return () => { lodWatchers.delete(fn); };
 }
 /**
- * Reads the second levels' file in (the warm ladder's rung; touches no GL): resolves to what `setOrganLod` takes, or null when there is nothing to take
+ * Reads the late file in (the warm ladder's rung; touches no GL): resolves to the decoded file `setOrganLod` takes, or null when there is nothing to take
  * (organs made live, no gunzip, another build's file, a failed read).
  */
-export async function fetchOrganLod(): Promise<Record<string, BufferGeometry> | null> {
+export async function fetchOrganLod(): Promise<BakedOrgans | null> {
   const want = env?.VITE_ORGANS_DIGEST;
   if (!baked || !want || typeof DecompressionStream === 'undefined' || !inBrowser) return null;
   try {
     const buf = await fetchBin(`${base}anatomy/organs-lod.bin`, { gunzip: true, label: 'organs-lod' });
     if (!buf) return null;
     const out = await spanAsync('decode:organs-lod', async () => decodeOrgans(buf));
-    if (!out || out.digest !== want) { console.warn('[boot] the organs\' second level is for another build, left out'); return null; }
-    return out.lod;
-  } catch (e) { console.warn('[boot] the organs\' second level is unavailable, level 0 stays:', e instanceof Error ? e.message : e); return null; }
+    if (!out || out.digest !== want) { console.warn('[boot] the organs\' late file is for another build, left out'); return null; }
+    return out;
+  } catch (e) { console.warn('[boot] the organs\' late file is unavailable, each organ keeps its first level:', e instanceof Error ? e.message : e); return null; }
 }
 /** The raw organs file, the last resort: asked for twice (boot/fetch-bin.ts); if it still does not come the organs are missing and the figure SAYS so (file-loss.ts, ContextNote), with Reload. */
 const liveFile = async (): Promise<void> => {
@@ -119,9 +125,13 @@ const fileMesh = (id: string) => (): BufferGeometry => {
 export const ORGAN_MESHES: Record<string, () => BufferGeometry> = Object.fromEntries(ORGAN_IDS.map((id) => [id, make(id)]));
 /** The organs that have a coarser second level (placed.ts LEVELS: the same surface split where it bends by about a pixel, not by a third of one) for a figure drawn small. The liver is
  *  not one of them: the scarring reshapes
-  *  it vertex by vertex (liver-shape.ts) and its triangles are already 3 to 4 px; the heart's second level saves a sixth of it. The rest of the figure's organs are tubes and the lobe's
-  *  egg, made at one level. */
-export const LOD_IDS: readonly string[] = ['stomach', 'spleen', 'kidney-l', 'heart-ra'];
+  *  it vertex by vertex (liver-shape.ts) and its triangles are already 3 to 4 px; the heart's second level saves a sixth of it. The gut's tubes are made at two (gut-tubes.ts GUT_LEVELS);
+  *  the lobe's egg at one. */
+export const LOD_IDS: readonly string[] = ['stomach', 'spleen', 'kidney-l', 'heart-ra', 'duodenum', 'bowel', 'colon'];
+/** The organs whose coarse level a figure drawn small takes by its size (lod.ts levelFor); the gut joined on his yes to the 16-side mock (docs/decisions.md, 19 Dec). */
+export const LOD_BY_SIZE: readonly string[] = ['stomach', 'spleen', 'kidney-l', 'heart-ra', 'duodenum', 'bowel', 'colon'];
+/** The gut's tubes share rings where one hands over to the next, so they change level together, on one decision (layer.ts setDetail). */
+export const LOD_TOGETHER: readonly (readonly string[])[] = [['duodenum', 'bowel', 'colon']];
 /** The LOD organs' second-level meshes (placed.ts LEVELS[1]): the surface only; prepare.ts prepareLevelOne gives them the first level's fields. */
 const levelOne = (id: string) => (): BufferGeometry => {
   if (!buf) throw new Error('organs: data not loaded (await organsReady)');

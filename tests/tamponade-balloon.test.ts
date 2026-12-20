@@ -13,8 +13,8 @@ import { CelScene } from '../src/scene/scene.ts';
 import { DEVICE_SIDES, ringSides } from '../src/scene/devices/tube-rings.ts';
 import { GAS_B_MAX, GAS_FACE, GAS_LENGTH_RATIO, PULL, TUBE_R, WALL_HOLD, gasRings, gasSeat, gasTop, lineScene, pastJunction, tamponadePhase, tubeEnds, tubeLine, type GasRing } from '../src/scene/devices/balloons/tamponade-path.ts';
 import type { V3 } from '../src/scene/devices/bend-path.ts';
-import { GAS } from '../src/scene/procedures/copied/balloon-gas.js';
-import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
+import { GAS } from '../src/scene/procedures/kit/balloon-gas.js';
+import { UNITS_PER_SCENE } from '../src/scene/figure-frame.ts';
 
 const file = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
 setOrganData(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);

@@ -1,5 +1,5 @@
-// The pure parts of the measurement card (2D tool-reading.js): which script a slide's procedure is drawn with, and what the monitor shows for the procedure clocks. No React, so node can hold them to the decks.
-import { scriptOf, phaseOf, takenOf, readingWords, readingTitle } from '../tests/ir/copied/reading-scripts.copied.js';
+// The pure parts of the measurement card (tool-reading.js): which script a slide's procedure is drawn with, what the monitor shows for the procedure clocks. No React: node holds them to the decks.
+import { scriptOf, phaseOf, takenOf, readingWords, readingTitle } from '../tests/ir/kit/reading-scripts.js';
 
 export interface Script { id: string; kinds: string[]; clock: { now(tk: Record<string, number>): number }; vals(fp: unknown, o: Record<string, number>): Record<string, number>; marks: number[]; keys: string[] }
 

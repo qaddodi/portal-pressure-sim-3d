@@ -17,7 +17,7 @@ import { rawPrograms } from '../src/debug/gl-registry.ts';
 import { COURSES } from '../src/scene/circuit/course.ts';
 import { CIRC_SKIN_REACH, CircuitSkinSet, circuitFallbacks, circuitOldJoins, circuitFarGrowers, circuitRadius, circuitReach, circuitTube, findCircuitJunctions, turnMatrix, type CircuitSkinDeps } from '../src/scene/circuit/skins.ts';
 import { MAP_CENTRE, MAP_K, mapToScene, turnScenePt } from '../src/scene/circuit/map.ts';
-import { NODE_CIRCUIT } from '../src/scene/circuit/data.copied.ts';
+import { NODE_CIRCUIT } from '../src/scene/circuit/data.ts';
 import { foldedTriangles } from '../src/scene/vessels/skin/mesh.ts';
 import { weldOf } from '../src/scene/vessels/skin/plain.ts';
 import { armPresenceAt } from '../src/scene/vessels/skin/arm-twins.ts';
@@ -77,12 +77,12 @@ const BUILT = [...Object.keys(TABLE).filter((n) => !MERGED.some((m) => m.split('
 const armKeys = (j: { arms: readonly { vesselId: string; end: number; grow?: boolean }[] }): string[] => j.arms.filter((a) => !a.grow).map((a) => `${a.vesselId}:${a.end}`).sort();
 const growKeys = (j: { arms: readonly { vesselId: string; end: number; grow?: boolean }[] }): string[] => j.arms.filter((a) => a.grow).map((a) => `${a.vesselId}:${a.end}`).sort();
 
-test('the map finds the body\'s junctions: twenty-four nodes, their arms, growing arms and ends pinned; the two liver beds are named fallbacks, not hidden (the hepatic arteries stop at the lanes\' tips as 2D draws them)', () => {
+test('the map finds the body\'s junctions: twenty-four nodes, arms, growing arms and ends pinned; the two liver beds are named fallbacks (the hepatic arteries stop at the lanes\' tips)', () => {
   const js = findCircuitJunctions();
   assert.deepEqual(js.map((j) => j.node).sort(), Object.keys(TABLE).sort());
   for (const j of js) { assert.deepEqual(armKeys(j), [...TABLE[j.node]!].sort(), j.node); assert.deepEqual(growKeys(j), [...(GROWS[j.node] ?? [])].sort(), `${j.node}: growing arms`); }
   assert.deepEqual(circuitFarGrowers(), [], 'every growing arm ends at its station on the map: none is a side-wall landing there');
-  // the beds: the 2D art stops the arteriole at the comb beside the lanes (A_HR ends 30 map units off the bed's station) and the map draws it so (Mohammad, 21 Nov: "do it like 2D does it"): the bed is not a junction there
+  // the beds: the art stops the arteriole at the comb beside the lanes (A_HR ends 30 units off the bed) and the map draws it (Mohammad, 21 Nov: "do it like 2D does it"): no junction there
   assert.deepEqual(circuitFallbacks().map((f) => f.node).sort(), ['SIN_L', 'SIN_R']);
   assert.ok(circuitFallbacks().every((f) => f.why === 'an arm ends too far from the station'));
   assert.equal(CIRC_SKIN_REACH, SKIN_REACH, 'the map keeps the body\'s reach');
@@ -102,7 +102,7 @@ test('on the map every permanent arm of a node ends exactly on its station (a gr
   }
 });
 
-test('the map radius is half 2D\'s width at boost 1 with no floor, and the shader\'s width rule is the same formula (veins 6 to 15 by diameter, arteries 3, beds 8)', () => {
+test('the map radius is half the width at boost 1 with no floor, and the shader\'s width rule is the same formula (veins 6 to 15 by diameter, arteries 3, beds 8)', () => {
   assert.equal(circuitRadius({ widthKind: 1, baseD: 4, circFine: undefined }), 0.5 * 3 * MAP_K);
   assert.equal(circuitRadius({ widthKind: 2, baseD: 4, circFine: undefined }), 0.5 * 8 * MAP_K);
   for (const d of [1, 3, 5, 8, 12, 16, 25]) {
@@ -185,8 +185,8 @@ test('a build welds the sixteen skins with no fall back and no growing arm dropp
   } finally { scene.dispose(); setSmoothJoins(was); }
 });
 
-test('the hepatic arteries stop at the tips of the bed\'s lanes as 2D draws them and never cross a lane (Mohammad, 21 Nov: "do it like 2D does it"): SIN_R and SIN_L are no junction on the map, nothing is orphaned', () => {
-  // (the course is the 2D art's own, to its last point: A_HR (786, 333) to (800, 333), A_HL (786, 357) to (800, 357), beside the outermost lane of each bed)
+test('the hepatic arteries stop at the tips of the bed\'s lanes and never cross a lane (Mohammad, 21 Nov: "do it like 2D does it"): SIN_R and SIN_L are no junction, nothing is orphaned', () => {
+  // (the course is the art's own, to its last point: A_HR (786, 333) to (800, 333), A_HL (786, 357) to (800, 357), beside the outermost lane of each bed)
   const end = { A_HR: [800, 333], A_HL: [800, 357] } as const;
   for (const [id, e] of Object.entries(end)) {
     const pts = COURSES.get(id)!.mapPts, last = pts[pts.length - 1]!;

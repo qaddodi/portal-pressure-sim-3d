@@ -20,7 +20,7 @@ export const isShellPanel = (p: string | null | undefined): p is ShellPanelId =>
 /** What can be opened by name: a sheet of the menus' slot or a panel of the shell. */
 export type Place = Exclude<Sheet, null> | ShellPanelId;
 export type MenuTab = 'present' | 'patients' | 'histories';
-/** The ten lenses of the 2D menu, in its order (the scene's own list also holds the two a slide uses). */
+/** The ten lenses of the menu, in its order (the scene's own list also holds the two a slide uses). */
 export const LENS_IDS: readonly LensId[] = UI.lenses.map((l) => l.id as LensId);
 export type LabelLevel = 'key' | 'all' | 'none';
 
@@ -119,7 +119,7 @@ export function loadFigure(): Figure {
 const saveFigure = (f: Figure) => { try { localStorage.setItem(KEY, JSON.stringify({ ...f, triDefaultOff: true })); } catch { /* kept for this visit */ } };
 
 let toastId = 0, toastTimer: TimerId | undefined, toastSticky = false, toastHeld = false, toastDue = 0, toastTotal = 1, toastLeft = 0, runSeq = 0;
-/** The least a note stays (also 2D's own 3.2 s). */
+/** The least a note stays (also 3.2 s). */
 export const TOAST_MS = 3200;
 /** A note stays about a word's reading time per word (250 ms), never under TOAST_MS or over TOAST_MAX_MS, so a long one is not gone mid-sentence. */
 export const TOAST_WORD_MS = 250, TOAST_MAX_MS = 10000;
@@ -179,7 +179,7 @@ export const useShell = create<ShellState>((set, get) => ({
   },
   say: (text, tone = 'info', action, sticky = false) => {
     clock.cancel(toastTimer);
-    // (a sticky note stays until its owner closes it, as 2D's toast with `sticky`)
+    // (a sticky note stays until its owner closes it, as the toast with `sticky`)
     toastSticky = sticky; toastHeld = false;   // (a new note is timed on its own, even when the pointer still rests where the last one was)
     const ms = action ? ACTION_MS : toastMs(text);
     toastTotal = ms; toastDue = clock.now() + ms;

@@ -1,5 +1,6 @@
-// The words of the library, the import dialog and the handout: the 2D app's, character for character (presenter-library.js, menu.js, handout.js).
+// The words of the library, the import dialog and the handout, character for character (presenter-library.js, menu.js, handout.js).
 export const W = {
+  finishTalk: 'Finish the talk',
   newScriptTitle: 'New script', newScriptLabel: 'Name', newScriptValue: 'My script', newScriptYes: 'Create',
   newScriptSummary: 'Built from the live model.',
   scriptCreated: 'Script created with the current model as its first slide. Change the model and use “Add current state” to add more.',

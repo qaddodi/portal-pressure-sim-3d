@@ -41,7 +41,7 @@ export const painted = (c: Pick<Tag, 'op'>): number => Number(c.op) || 0;
 export function words(c: Tag, r: TagWords): void {
   const t = `${r.kicker}|${r.value}|${r.unit}`;
   if (c.text === t && c.tone === r.tone) return;
-  // A reading that ticks (the manometer's number while the needle reads, a beat-filtered pressure breathing round a rounding boundary) is written where it stands, as 2D's refreshValues does and
+  // A reading that ticks (the manometer's number while the needle reads, a beat-filtered pressure breathing round a rounding boundary) is written where it stands, as refreshValues does and
   // as the station labels do (roll.ts ROLL_MIN): the same kicker, unit and tone and a number within ROLL_MIN of the last is no change of words, so it never crosses over (a cross-fade per tick,
   // every few frames, was the callout flickering while it measured). A real change (a new reading, a dash coming to a number, another tone) still crosses over.
   if (c.tone === r.tone && c.text) {

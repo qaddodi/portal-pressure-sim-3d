@@ -1,4 +1,4 @@
-// The measurement card of a procedure slide (2D tool-reading.js, `tool: { kind: 'reading' }`): the one pressure monitor on the slide's measuring procedure (HVPG catheter, EUS-PPG, PPG by IR, PPG through a TIPS),
+// The measurement card of a procedure slide (tool-reading.js): the one pressure monitor on the slide's measuring procedure (HVPG catheter, EUS-PPG, PPG by IR or through a TIPS),
 // following the procedure's own clock as the figure plays it: before the tip is in the monitor waits, each reading is a live trace the clock records, and the numbers are the ones the figure's callouts print.
 // Pure parts: reading-plan.ts. The clock is the scene's procedure player (`procedurePlaying()` in shared/procedure-state.ts, which the scene writes: kind and ms),
 // the same one the IR pane's Watch row and the presenter's Play button start.
@@ -10,7 +10,7 @@ import { Monitor, type MonSource } from '../tests/ir/Monitor.tsx';
 import { ChartEnv } from '../charts/Chart.tsx';
 import { monitorFrame, type MonitorState } from '../tests/ir/monitor.ts';
 import { readingPlan, readingAt, readingMoving, type Script } from './reading-plan.ts';
-import { newWave, syncWave } from '../tests/copied/hvpg-clock.copied.js';
+import { newWave, syncWave } from '../tests/kit/hvpg-clock.js';
 
 type Rec = Record<string, unknown>;
 /** A procedure time past every script's end, ms (a clock is held at its end: reading-scripts clockOf). */
@@ -41,7 +41,7 @@ export function ReadingTool({ procedure, fp, of }: { procedure: unknown; fp: Rec
     };
     return { tk, src, set: (p: boolean) => { playing = p; } };
   }, [script, paper, at]);
-  // the procedure's clock: each frame the figure plays one of this script's kinds, its time is the card's; a first kind starting again sets the later ones back (2D `procAt`)
+  // the procedure's clock: each frame the figure plays one of this script's kinds, its time is the card's; a first kind starting again sets the later ones back
   useEffect(() => {
     if (!script) return;
     for (const k of Object.keys(run.tk)) delete run.tk[k];

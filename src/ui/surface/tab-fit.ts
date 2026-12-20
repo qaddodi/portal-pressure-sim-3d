@@ -5,7 +5,7 @@
 //    their own under the head. A strip whose panel lets its title step aside while the tabs are in the row (Tests: the open tab names the instrument) has no lead.
 //    Icon tabs can always make room down to an icon each, so they stay in the row until even that would not fit; text tabs never shrink ("text never shrinks"), so
 //    they stay in the row only while every name is whole beside the title.
-// 2. How far the names step down (fitTabs, the 2D dock.js fitTabs, first written for Tests): a wide strip shows every full name; under 780 px the short names
+// 2. How far the names step down (fitTabs, first written for Tests): a wide strip shows every full name; under 780 px the short names
 //    (.compact); under 520 the name under its icon (.narrow); under 420 (a phone's sheet, beside the close button) only the open tab keeps its name (.tight), and
 //    where even that would be cut the open tab is an icon too (.bare, "never a cut name"). The open tab's name is measured by its letters (a 12 px, 600-weight name
 //    is about 7.2 px a letter). Text tabs take no step: their row is chosen so their names are whole.

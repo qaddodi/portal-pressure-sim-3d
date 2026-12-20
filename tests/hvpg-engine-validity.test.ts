@@ -14,7 +14,7 @@ import { PRESETS, defaultParams } from '../src/engine/hales/portal/scenario.js';
 import { Engine } from '../src/engine/hales/portal/engine.js';
 import { computeMetrics } from '../src/engine/hales/portal/metrics.js';
 import { hvpgNotMeasurable } from '../src/engine/hv-flag.ts';
-import { SNAPSHOTS } from '../src/ui/menu/snapshots.copied.js';
+import { SNAPSHOTS } from '../src/ui/menu/snapshots.js';
 
 const metricsOf = (params: unknown) => computeMetrics(new Engine({ params } as never)) as { hvpgValid?: boolean; hvpgReason?: string | null };
 async function fps(steps: object[]): Promise<Record<string, unknown>[]> {

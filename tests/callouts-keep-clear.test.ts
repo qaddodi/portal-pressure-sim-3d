@@ -30,7 +30,7 @@ test('the clear place is the nearest to the point, and the ones placed before it
 
 test('a callout with a clear place beside its point keeps it (the sweep is unchanged)', () => {
   const [o] = placeCards([card()], VIEW, []);
-  assert.ok(o!.y0 + 30 <= 300, 'above its point, as the 2D rule stands it first');
+  assert.ok(o!.y0 + 30 <= 300, 'above its point, as the rule stands it first');
   assert.ok(Math.abs(o!.y0 - (300 - 30 - 18)) < 20);
 });
 
@@ -49,7 +49,7 @@ test('the callouts\' room is shared: a change tells the listeners once, the same
 test('the Circuit\'s captions keep off the callouts as they keep off cards and bars, and place again when the callouts move', () => {
   const src = readFileSync(new URL('../src/scene/circuit/CircuitCaptions.tsx', import.meta.url), 'utf8');
   assert.match(src, /const blockers = \(\): Box\[\] => \{ return \[[^\]]*calloutClaims\.boxes/);
-  assert.match(src, /calloutClaims\.subscribe\(\(\) => \{ clock\.invalidate\('circuit-captions'\)/);
+  assert.match(src, /useCaptionLayer\(/, 'the shared core wakes it on every wall, the callouts among them (figure-walls.ts)');
   const fc = readFileSync(new URL('../src/scene/labels/figure-cards.ts', import.meta.url), 'utf8');
   assert.match(fc, /calloutClaims\.set\(this\.boxes, cardRings\(ins\), this\.leads\)/);
 });

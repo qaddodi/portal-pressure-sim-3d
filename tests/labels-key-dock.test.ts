@@ -1,8 +1,8 @@
-// The figure key stands beside the slide pill, joined to it as one island, on every screen (Mohammad, 2 Dec 2026, option B of the lens key study; it replaced the 2D app's
-// docking ladder of 19 Nov). Its sizes are still the 2D pill's (LABEL_STYLE.KEY). Judged on each screen and for keys of every size.
+// The figure key stands beside the slide pill, joined to it as one island, on every screen (Mohammad, 2 Dec 2026, option B of the lens key study; it replaced the
+// docking ladder of 19 Nov). Its sizes are still the pill's (LABEL_STYLE.KEY). Judged on each screen and for keys of every size.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isSideways } from '../src/ui/layout/rules2d.ts';
+import { isSideways } from '../src/ui/layout/card-rules.ts';
 import { dockKey, keyFontPx, keyVars, keyRoom, pillBox, pillReach } from '../src/scene/labels/key-dock.ts';
 import { hits } from '../src/scene/labels/geometry.ts';
 import { LS } from '../src/scene/labels/type.ts';

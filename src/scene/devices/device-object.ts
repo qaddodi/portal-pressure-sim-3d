@@ -1,5 +1,5 @@
-// A device part (catheter shaft, balloon, needle, stent wire…): the scene's cel object in a device material from the 2D app's --dev-* tokens (the look's own, per look),
-// drawn in front of the anatomy it sits in (the 2D rule "devices over the vessels"): no depth test, drawn after everything else, so a catheter in a vein reads at the vein's own place
+// A device part (catheter shaft, balloon, needle, stent wire…): the scene's cel object in a device material from the --dev-* tokens (the look's own, per look),
+// drawn in front of the anatomy it sits in: no depth test, drawn after everything else, so a catheter in a vein reads at the vein's own place
 // and keeps it as the figure turns. It can fade (alpha), for the catheter's leave and a balloon's latex.
 import { ORDER } from '../compositor.ts';
 import { Color, Vector4, type BufferGeometry, type Object3D } from 'three';
@@ -7,16 +7,16 @@ import { CelObject, type CelShared, rawColor } from '../materials/cel.ts';
 import { INK_FS, TOON_FS } from '../materials/shaders.ts';
 import { PALETTES, type LookId, type Palette } from '../palette.ts';
 import { LOOKS } from '../../looks/looks.ts';
-import { DEVICE_TOKENS, type DeviceTokens } from '../procedures/copied/device-tokens.copied.ts';
+import { DEVICE_TOKENS, type DeviceTokens } from '../procedures/kit/device-tokens.ts';
 import { resolveEdge, type EdgeRule } from './edges.ts';
 import { ContactShadow, DEPTH_PUSH_GLSL, TAIL_GLSL } from './contact-shadow.ts';
 import { clock, type Clock } from '../../clock/frame.ts';
 import { Ease } from '../../clock/ease.ts';
-import { D_SMALL, easeMove } from '../../ui/tests/copied/motion.copied.js';
+import { D_SMALL, easeMove } from '../../ui/tests/kit/motion.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
 
 export type DeviceTone = 'collar' | 'poly' | 'steel' | 'platinum' | 'latex' | 'nylon' | 'graft' | 'gold' | 'stentWire' | 'stentGlint' | 'glue' | 'ptfe' | 'thread' | 'marker'
   | 'trWedge' | 'trPv' | 'trIvc' | 'trScler' | 'monFree' | 'monWedge' | 'monAlarm'
-  /** the look's accent (the 2D app's --accent: the tamponade's traction arrow) */ | 'accent';
+  /** the look's accent (--accent: the tamponade's traction arrow) */ | 'accent';
 const TOKEN_OF: Record<Exclude<DeviceTone, 'accent'>, keyof DeviceTokens> = {
   collar: 'polyEdge', poly: 'poly', steel: 'steel', platinum: 'platinum', latex: 'latex', nylon: 'nylon', graft: 'graft', gold: 'stentGold', stentWire: 'stentWire', stentGlint: 'stentGlint',
   glue: 'glue', ptfe: 'ptfe', thread: 'sutureThread', marker: 'stentMarker', trWedge: 'trWedge', trPv: 'trPv', trIvc: 'trIvc', trScler: 'trScler', monFree: 'monFree', monWedge: 'monWedge', monAlarm: 'monAlarm',
@@ -43,7 +43,7 @@ export function withAlpha(src: string, from: string, to: string): string {
   return src.replace(from, to);
 }
 
-/** `fat`: device px the part grows by on each side (FAT_PX when left out; negative shrinks the fill, so an outline can sit half inside it as 2D's strokes do). */
+/** `fat`: device px the part grows by on each side (FAT_PX when left out; negative shrinks the fill, so an outline can sit half inside it as the strokes do). */
 /** `shadow`: the tube's radius (scene units) when the part casts a soft contact shadow (devices/contact-shadow.ts); left out, none. */
 export interface DeviceOptions { bands?: 2 | 3; spec?: 0 | 1; px?: number; order?: number; tubeTones?: boolean; fat?: number; shadow?: number; depthTested?: boolean }
 
@@ -52,7 +52,7 @@ export const DEVICE_FADE_MS = D_SMALL;
 /** The 0..1 alpha under which a part is not drawn at all. */
 const GONE = 0.002;
 
-/** The sclerosant's colour per look: foam white (Mohammad, 25 Nov, picked A of the colour mocks; the 2D app's brown amber `trScler` was rejected, "the color of it kind of sucks"). Kept here, not in the copied tokens, so a re-copy of the 2D app's tokens cannot bring the amber back. */
+/** Sclerosant colour per look: foam white (Mohammad, 25 Nov, option A; brown amber was rejected, "the color of it kind of sucks"). Kept here, not in the tokens, so a re-copy cannot bring it back. */
 export const SCLEROSANT: Record<'light' | 'soft' | 'dark' | 'navy' | 'black', string> = { light: '#F7F2EA', soft: '#F7F2EA', dark: '#FFFFFF', navy: '#FFFFFF', black: '#FFFFFF' };
 export class DeviceObject extends CelObject {
   /** The clock a part's fades run on (a node test turns a hand-made one). */
@@ -72,7 +72,7 @@ export class DeviceObject extends CelObject {
   private readonly fromBase = new Color(); private readonly fromShade = new Color(); private readonly toBase = new Color(); private readonly toShade = new Color();
   private readonly mix: Ease;
   private palette: Palette | null = null;
-  /** The edge the device wears: the rule 2D gives that part (--dev-poly-edge on the catheter, the scope's soft hairline, the Doppler head's ink line; 'none' draws no outline; 'ink' the look's own). */
+  /** The edge the device wears: the part's rule (--dev-poly-edge on the catheter, the scope's soft hairline, the Doppler head's ink line; 'none' draws no outline; 'ink' the look's own). */
   private edgeRule: EdgeRule;
   /** The soft shadow the part casts on what is beneath it (tubes only; null on a part that casts none). */
   readonly shadow: ContactShadow | null;
@@ -94,7 +94,7 @@ export class DeviceObject extends CelObject {
     this.ink.uniforms.alpha = { value: 1 };
     this.toon.fragmentShader = 'uniform float alpha;\n' + withAlpha(this.toon.fragmentShader, 'gl_FragColor = vec4(c, 1.0);', 'gl_FragColor = vec4(c, alpha);');
     // (the ink's alpha is the soft ink's own `inkA` (1 for a hard ink) and the pick's solid ring: a device's fade multiplies the first)
-    // (edgeA: the outline's own strength, 2D's per-part hairline alpha; the fade multiplies it)
+    // (edgeA: the outline's own strength, the per-part hairline alpha; the fade multiplies it)
     this.ink.uniforms.edgeA = { value: 1 };
     this.ink.fragmentShader = 'uniform float alpha;\nuniform float edgeA;\n' + withAlpha(this.ink.fragmentShader, 'mix(inkA, 1.0, clamp(vHi, 0.0, 1.0))', 'mix(inkA, 1.0, clamp(vHi, 0.0, 1.0)) * alpha * edgeA');
     // a thin device (a catheter, a wire) is always a few pixels of fill: both passes grow by FAT_PX device px each way, the fill first and the outline outside it (a hairline catheter was only its outline)

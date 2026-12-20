@@ -109,7 +109,7 @@ export const FEATURES: readonly Feature[] = Object.freeze([
     slides: [],
     lenses: [],
     sources: ['src/engine', 'tests/fixtures'],
-    tests: ['tests/engine-*.test.ts', 'tests/decks-*numbers.test.ts', 'tests/decks-ag.test.ts', 'tests/advanced.test.ts', 'tests/tiles-2d.test.ts', 'tests/numbers-shown.test.ts'],
+    tests: ['tests/engine-*.test.ts', 'tests/decks-*numbers.test.ts', 'tests/decks-ag.test.ts', 'tests/advanced.test.ts', 'tests/tiles.test.ts', 'tests/numbers-shown.test.ts'],
   },
 ]);
 

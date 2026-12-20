@@ -9,7 +9,7 @@ import { paletteFor } from '../src/scene/palette.ts';
 import { OrganLayer } from '../src/scene/organs/layer.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { bodyTargets } from '../src/scene/disease/targets.ts';
-import { liverSurface } from '../src/scene/disease/copied/liver-morph.js';
+import { liverSurface } from '../src/scene/disease/kit/liver-morph.js';
 import { presetState } from './b4-presets.ts';
 import { steadyAsync, timeOf } from './timing.ts';
 

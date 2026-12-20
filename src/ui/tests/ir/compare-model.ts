@@ -1,6 +1,6 @@
-// The Compare view's table as data (2D ir-compare.js update): for the stent `which`, each row's Then (the pinned moment's metrics), Now (the live frame's) and the change, in the words the compare
-// table prints. The rows and changeOf are the 2D file's own (copied/compare-parts.copied.js); a test reads this without a browser.
-import { ROWS, DASH, num, changeOf, NOTHING_PINNED } from './copied/compare-parts.copied.js';
+// The Compare view's table as data (ir-compare.js update): for the stent `which`, each row's Then (the pinned moment's metrics), Now (the live frame's) and the change, in the words the compare
+// table prints. The rows and changeOf are the file's own (kit/compare-parts.js); a test reads this without a browser.
+import { ROWS, DASH, num, changeOf, NOTHING_PINNED } from './kit/compare-parts.js';
 import { fmt } from '../../charts/fmt.ts';
 
 export { NOTHING_PINNED, DASH };

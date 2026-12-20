@@ -1,4 +1,4 @@
-// The caption under the lens (2D scope-lens.js caption): the varices' grade and an active bleed or the bands on them. Pure: the lens writes it when it changes.
+// The caption under the lens: the varices' grade and an active bleed or the bands on them. Pure: the lens writes it when it changes.
 import { bandsPlaced } from '../action/bands-on.ts';
 type Frame = any;
 export function captionOf(f: Frame): string {
@@ -14,7 +14,7 @@ import { interWidth } from '../../scene/labels/inter-width.ts';
 
 /** The caption's lines and where the top of the first stands from the lens's centre, px (`inside`: within the disc). */
 export interface CapPlace { lines: string[]; top: number; inside: boolean }
-/** How far a line keeps from the disc's edge, px (past the halo); the line height, in type sizes (css3d-over-2d.css .pz-lens-cap); the old foot (the first line's top r − 34 from the centre). */
+/** How far a line keeps from the disc's edge, px (past the halo); the line height, in type sizes (base-overrides.css .pz-lens-cap); the old foot (the first line's top r − 34 from the centre). */
 export const CAP_EDGE = 6, CAP_LINE = 1.25, CAP_FOOT = 34, CAP_UNDER = 10;
 /** The highest the words may stand, in lens radii below the centre: they keep to the disc's foot and leave the middle (where the varices are) to the picture. */
 export const CAP_HIGHEST = 0.3;

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { route3d } from '../src/scene/procedures/route3d.ts';
-import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE } from '../src/scene/figure-frame.ts';
 
 for (const kind of ['hvpg']) {
   test(`the ${kind} catheter's path has no sharp elbow`, () => {

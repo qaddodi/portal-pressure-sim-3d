@@ -1,5 +1,5 @@
 @layer components {
 /* The app's icons are one family of inline stroke drawings (src/ui/shell/icon-paths.ts; owner's pick 3 Dec 2026, docs/approved/icons.md).
-   An icon in the 2D markup's classes, `ic ic-NAME`, is that same <svg>: 1em square unless the place it sits sizes it. */
+   An icon in the markup's classes, `ic ic-NAME`, is that same <svg>: 1em square unless the place it sits sizes it. */
 .ic { display: inline-block; flex: none; width: 1em; height: 1em; overflow: visible; }
 }

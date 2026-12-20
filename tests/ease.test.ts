@@ -24,8 +24,8 @@ test('a rate ease keeps the clock awake itself until it lands, then lets it slee
   run(f, 2); assert.equal(f.pending(), 0); assert.equal(c.awake, false); assert.deepEqual(c.stats().holds, []);
 });
 
-test('a rate ease is frame-rate independent: 180 ms end to end at 60, 30 and 10 frames a second', () => {
-  for (const ms of [16, 33, 100]) {
+test('a rate ease is frame-rate independent: 180 ms end to end at 60, 30 and 20 frames a second', () => {
+  for (const ms of [16, 33, 50]) {
     const f = fake(), c = createClock(f.env), e = new Ease(0, 'x', undefined, c);
     e.to(1, fadeRate(180)); let t = 0;
     while (e.moving && t < 2000) { f.tick(ms); t += ms; }
@@ -33,7 +33,19 @@ test('a rate ease is frame-rate independent: 180 ms end to end at 60, 30 and 10 
   }
 });
 
-test('a rate ease never takes a stall as one leap (a step is at most 100 ms)', () => {
+test('a rate and a follow ease count a stalled frame by the ONE stall rule (motionDt, at most MOTION_HITCH_MS), as a timed ease does (19 Dec review A-1)', () => {
+  for (const spec of [{ perMs: 1 / 1000 }, { tauMs: 1000 }] as const) {
+    const f = fake(), c = createClock(f.env), e = new Ease(0, 'x', undefined, c);
+    e.to(1, spec); f.tick(16);
+    const before = e.value; f.tick(100);   // a 100 ms frame counts 50 ms of motion, not its own 100
+    const stepped = e.value - before;
+    const g = fake(), d = createClock(g.env), h = new Ease(0, 'y', undefined, d);
+    h.to(1, spec); g.tick(16); const b2 = h.value; g.tick(50);
+    assert.ok(Math.abs(stepped - (h.value - b2)) < 1e-9, `a 100 ms stall moves it as 50 ms does (${JSON.stringify(spec)})`);
+  }
+});
+
+test('a rate ease never takes a stall as one leap', () => {
   const f = fake(), c = createClock(f.env), e = new Ease(0, 'x', undefined, c);
   e.to(1, { perMs: 1 / 1000 }); f.tick(16); f.tick(5000);
   assert.ok(e.value < 0.2, `value after a 5 s stall: ${e.value}`);
@@ -52,7 +64,8 @@ test('a timed ease follows its curve and retargets from where it stands', () => 
 test('a follow ease approaches exponentially and lands exactly within its band', () => {
   const f = fake(), c = createClock(f.env), e = new Ease(0, 'f', undefined, c);
   e.to(1, { tauMs: 50, within: 0.002 });
-  f.tick(50); assert.ok(e.value > 0.55 && e.value < 0.7, `one time constant: ${e.value}`);
+  f.tick(16);   // (the first frame after the clock wakes counts 16 ms of motion, the one stall rule)
+  const first = e.value; f.tick(50); assert.ok(first > 0.2 && first < 0.35 && e.value > 0.7 && e.value < 0.76, `a time constant and a bit: ${e.value}`);
   run(f, 60); assert.equal(e.value, 1); assert.equal(e.moving, false);
 });
 
@@ -77,6 +90,6 @@ test('movingEases lists the tags of the eases not at their goal', () => {
 test('at clock scale 10 a 180 ms fade is 18 ms of wall time', () => {
   const f = fake(), c = createClock(f.env), e = new Ease(0, 's', undefined, c);
   c.setScale(10); e.to(1, fadeRate(180));
-  f.tick(8); assert.ok(e.value > 0 && e.value < 1); f.tick(8); f.tick(8);
+  f.tick(8); assert.ok(e.value > 0 && e.value < 1); f.tick(8); f.tick(8); f.tick(8);   // (the first frame after waking counts 16 ms of motion)
   assert.equal(e.value, 1);
 });

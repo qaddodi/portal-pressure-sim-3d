@@ -21,7 +21,7 @@ export const flowPart = scenePart<CelScene>()({
     this.sinus.setBlood(this.bloodOpts);
     this.moving = true;
   },
-  /** (The 2D app has one style of flow head; the four options of the first slice are gone. Kept for the views that still take a mode.) */
+  /** (There is one style of flow head; the four options of the first slice are gone. Kept for the views that still take a mode.) */
   setFlowMode(mode: FlowMarkMode): void { this.sinus.setFlowMode(mode); this.moving = true; },
 });
 export type FlowPart = typeof flowPart;

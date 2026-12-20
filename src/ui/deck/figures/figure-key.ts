@@ -12,7 +12,7 @@ export const FIGURE_EPOCH = 1;
 
 /** The fields of a slide that make its picture (never its words). */
 const VIEW_FIELDS = ['shot', 'scene', 'beats', 'model', 'cath', 'lapse', 'tool', 'controls', 'split', 'sex', 'site', 'visual', 'table', 'ladder'] as const;
-/** The fields of the 2D deck's slides that set the patient a slide stands on (blocks.ts patientStates). */
+/** The fields of the deck's slides that set the patient a slide stands on (blocks.ts patientStates). */
 const PATIENT_FIELDS = ['preset', 'presetDays', 'params', 'action', 'days', 'relax', 'ramp', 'sameAs', 'procedure'] as const;
 
 const pick = (o: unknown, keys: readonly string[]): Record<string, unknown> => {

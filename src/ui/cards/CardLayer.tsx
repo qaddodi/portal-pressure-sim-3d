@@ -4,7 +4,7 @@ import { plateOf } from './card-window.ts';
 import { type Deck, type ReadingKey, type Slide } from '../../decks/schema.ts';
 import { useUi, atEnd, type Readings } from '../ui-store.ts';
 import { dock } from './dock.ts';
-import { finishTalk } from './finish.ts';
+import { advance, swipeEndArmed } from './advance.ts';
 import { dataKeys } from './keep.ts';
 import { procOver } from './proc-gate.ts';
 import { useProc } from '../deck/procs-state.ts';
@@ -20,7 +20,7 @@ import { pairSteps, stepVars, dataFitOf, type PairBase } from './pair-ladder.ts'
 import { planLayout, bareRoomOn, figureAspect, widthOf, centredKind, centredBox, panelVisual, noteRoom, type CardId, type Need, type Plan } from '../layout/plan.ts';
 import { SHOTS } from '../../scene/camera/shots.ts';
 import { phoneView } from './phone-panel.ts';
-import { layoutOf, isSideways } from '../layout/rules2d.ts';
+import { layoutOf, isSideways } from '../layout/card-rules.ts';
 import type { Rect } from '../layout/device.ts';
 import { useStack } from './useStack.ts';
 import type { Entry, Wanted } from './stack.ts';
@@ -92,8 +92,8 @@ export const MAX_REKEYS = 2;   // (the readiness gate decides when cards come in
 const ZERO: Rect = { x: 0, y: 0, w: 0, h: 0 };
 interface Snap { /** the deck the card was drawn for: a card that is leaving as the talk changes keeps its own deck as it keeps its own slide (the table of Next bleed 11 was asked for with Next bleed's id and the Outflow slide the card still held) */ deck: Deck; /** the lens whose key is the data card's first row (cardKeyAt, asked with the stop the card came from) */ dkey: string | null; slide: Slide | null; /** the slide whose instrument the data card shows (the slide itself, or the one before it whose card stays) */ dslide: Slide | null; pages: number; at: number; trim: boolean; /** the slide's readings as they stood while the card was the current one: a card that leaves keeps its own numbers ("13 mmHg" on Ascites 12 did not turn into the next slide's as it went) */ readings: Readings }
 
-/** `?zoom2d=1` (anything but 0): the zoom draws the cards flat. */
-const zoom2dOn = (): boolean => { const v = flagValue('zoom2d'); return v !== null && v !== '0'; };
+/** `?zoomflat=1` (anything but 0): the zoom draws the cards flat. */
+const zoomFlatOn = (): boolean => { const v = flagValue('zoomflat'); return v !== null && v !== '0'; };
 /** `?laidzoom=1`, or `window.__laidZoom = true` (scripts/zoom-measure.mjs flips it between two zooms of one card):
  *  a landed zoom is laid out at its real size (card-zoom-settle.ts) while LAID_ZOOM is off. */
 const laidZoomOn = (): boolean => {
@@ -154,14 +154,14 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const partsBase = view ? keyOfWords(view) : '';
   const pagesKey = `${partsBase}@${vp.w}x${vp.h}`;
   const pair = !!view?.data;
-  // 2D's steps for a stacked pair too tall for the screen (pair-ladder.ts): the title, then the data card's blocks; one index per slide and size, taken before the words page
+  // the steps for a stacked pair too tall for the screen (pair-ladder.ts): the title, then the data card's blocks; one index per slide and size, taken before the words page
   const [ladMap, setLadMap] = useState<Record<string, number>>({});
   const [ladBase, setLadBase] = useState<Record<string, PairBase>>({});
-  // the last step, when even the smallest blocks leave the data card too tall: its own fit (2D presenter-zoom.js fitEach: its zoom, --pz-fit, never under 12 px on the screen)
+  // the last step, when even the smallest blocks leave the data card too tall: its own fit (presenter-zoom.js fitEach: its zoom, --pz-fit, never under 12 px on the screen)
   const [fitMap, setFitMap] = useState<Record<string, number>>({});
   // (an iPhone on its side has one width, its side column, and the same steps a Mac pair has: the title, the data card's blocks, its fit, then the words page; the old wallet's wider columns are gone)
   const step = 0, trim = false;
-  const alone = view && !view.data ? centredKind(view.words) : null;   // the outline, the quick check and a case stand alone in the middle at 2D's own width
+  const alone = view && !view.data ? centredKind(view.words) : null;   // the outline, the quick check and a case stand alone in the middle at its own width
   const wide = alone ? centredBox(vp, alone, panelVisual({ id: view!.words, visual: view!.slide?.visual })).w : Math.round(widthOf(vp, pair, step));
   const hit = (key: string) => heights[`${key}@${wide}`];
   const h = (key: string) => hit(key)?.h ?? 0;
@@ -236,7 +236,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // lint-ok long-line: as it stood; the line only lost its dead eslint-disable comment
   const plan: Plan = useMemo(() => planLayout(vp, needs, wallet.active, step, docked, aspect, keyReach, keyOn), [vp, aspect, keyReach, keyOn, wallet.active, step, docked, needs.map((n) => `${n.id}:${n.slot}:${n.h}:${n.want ?? ''}:${n.hold ? 'h' : ''}${n.keeps ? 'k' : ''}`).join('|')]);
 
-  // The dock glide sets off: the figure's room for where the card is going is told at once, with the glide's length, so the camera reframes with the card, not after it lands (2D presenter-zoom.js dockTo:
+  // The dock glide sets off: the figure's room for where the card is going is told at once, with the glide's length, so the camera reframes with the card, not after (presenter-zoom.js dockTo:
   // layout() then reframe(ms)). `plan` above is for the settled state only, and publishes when the card has come to rest.
   const planFor = useRef<(docked: boolean) => Plan>(() => plan);
   planFor.current = (d) => planLayout(vp, needs, wallet.active, step, d, aspect, keyReach, keyOn);
@@ -256,7 +256,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const wordsHit = view ? hit(wordsKey) : undefined;
   const dataHit = view?.data ? hit(dataKey) : undefined;
   // the pair is too tall for the screen as measured at this step of the ladder (both cards judged at it): by its height, or by what its instrument WANTS when the room squeezed it (plan.short: the title steps
-  // first, 2D's order, before a chart is held short)
+  // first, the order, before a chart is held short)
   const pairOver = ladOn && (plan.overflow.length > 0 || plan.short) && wordsHit?.sig === sig && dataHit?.sig === sig;
   const ladBusy = pairOver && (!ladBase[pagesKey] || lad < cands.length - 1);
   // (a card that keeps its size is fitted only when the figure's give has been spent and it still stands past its box: zoomed, never cut off; the split table keeps that rare)
@@ -279,7 +279,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
       return;
     }
     if (fitBusy) {
-      // the data card's zoom, from its measured height against its cap, never so far that its smallest words go under 12 px (2D: the card's floor)
+      // the data card's zoom, from its measured height against its cap, never so far that its smallest words go under 12 px
       const card = liveCard('data')?.querySelector<HTMLElement>('.dk-in') ?? null;
       let minPx = Infinity;
       if (card) { const w = document.createTreeWalker(card, NodeFilter.SHOW_TEXT); let n = 0; for (let t = w.nextNode(); t && n < 400; t = w.nextNode(), n++) { if (t.textContent?.trim() && t.parentElement) minPx = Math.min(minPx, parseFloat(getComputedStyle(t.parentElement).fontSize) || Infinity); } }
@@ -406,12 +406,12 @@ export function CardLayer({ deck }: { deck: Deck }) {
     }, AHEAD_MS);
     return () => clock.cancel(t);
   }, [standing, pagesKey, deck, stops, pos, dataAt, sidewaysNow, pressedLens, rekeys, badPre]);
-  // the first cards of a talk fade in where they stand; every later one slides in from the side the talk comes from (2D's first card has no way to come from)
+  // the first cards of a talk fade in where they stand; every later one slides in from the side the talk comes from (the first card has no way to come from)
   const seen = useRef(false);
   const fresh = !seen.current;
   useLayoutEffect(() => { if (wordsStack.entries.length || dataStack.entries.length) seen.current = true; });
 
-  // 2D's card zoom (card-zoom.js): a tap on the empty part of a card on a wide screen zooms it to the middle, the other card riding along; a tap on the veil,
+  // the card zoom (card-zoom.js): a tap on the empty part of a card on a wide screen zooms it to the middle, the other card riding along; a tap on the veil,
   // Esc, a slide change or a new size puts it back. Only a card that stands whole (nothing leaving or waiting to come in).
   // (Plan 43: by device, not by screen height. 'wide' and 'short' are one card layout; the gate named 'wide' and so turned the zoom off on every iPad under 860 px tall)
   const zoomsHere = zoomsOn(plan.layout, plan.sideways) && !alone && !!(dataShown || wordsShown);
@@ -419,8 +419,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const reduceMotion = reduced;
   // the room a zoomed card has: the window inside its safe areas (a notch, the home bar), the one box the tap, the corner button and the glide all measure
   const zoomArea = () => ({ left: vp.safe.left, top: vp.safe.top, width: vp.w - vp.safe.left - vp.safe.right, height: vp.h - vp.safe.top - vp.safe.bottom });
-  // ?zoom2d=1 (off by default): the cards' carriers the zoom writes flat; none when the flag is off
-  const flatCarriers = (cards: HTMLElement[]) => (zoom2dOn() ? cards.flatMap((c) => { const k = c.closest<HTMLElement>('.dk-pos'); return k ? [k] : []; }) : undefined);
+  // ?zoomflat=1 (off by default): the cards' carriers the zoom writes flat; none when the flag is off
+  const flatCarriers = (cards: HTMLElement[]) => (zoomFlatOn() ? cards.flatMap((c) => { const k = c.closest<HTMLElement>('.dk-pos'); return k ? [k] : []; }) : undefined);
   // the zoom of one card (the tapped card, or the one whose corner button was pressed), the other card riding with it
   const zoomOpen = (card: HTMLElement) => {
     const live = [...document.querySelectorAll<HTMLElement>('.dk-card[data-card]:not([data-phase="out"])')];
@@ -450,7 +450,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     if (cell && card.contains(cell) && emptyTap(e.target, cell)) { zoomCell(cell, card); return; }
     if (zoomsHere && emptyTap(e.target, card)) zoomOpen(card);
   };
-  // 2D's corner button on an instrument's card (.pz-zbtn, presenter-start.js: `onclick: () => zoomToggle()`): the same zoom as a tap on the card's empty part, and the same way back
+  // the corner button on an instrument's card (.pz-zbtn, presenter-start.js: `onclick: () => zoomToggle()`): the same zoom as a tap on the card's empty part, and the same way back
   const zoomButton = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();   // (the card's own tap would read it as a second one)
     if (justDragged() || !zoomsHere) return;
@@ -458,7 +458,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     const card = e.currentTarget.closest<HTMLElement>('.dk-card');
     if (card) zoomOpen(card);
   };
-  // the corner button is offered where the card has room to grow (2D presenter-ladders.js `zoomOn`: wide, and `zoom.plan()` is not null), which is when it would grow by at least ZOOM_MIN
+  // the corner button is offered where the card has room to grow (presenter-ladders.js `zoomOn`: wide, and `zoom.plan()` is not null), which is when it would grow by at least ZOOM_MIN
   const dataBox = dataShown?.rect;
   const zoomableData = zoomsHere && !!dataBox && !!zoomPlan({ left: dataBox.x, top: dataBox.y, width: dataBox.w, height: dataBox.h }, zoomArea(), zoomMargin(zoomArea(), plan.layout));
   // a slide change, a new size (the window's or a card's: the plan was made for the card's size at the tap) or a leaving layout glides the zoom back (nothing in the app snaps: Mohammad, 20 Nov), as the slide's own cards go out and come in on the rail
@@ -485,17 +485,17 @@ export function CardLayer({ deck }: { deck: Deck }) {
   }, [note.foot, note.cx, note.w, vp.w]);
   useLayoutEffect(() => () => { for (const k of ['--note-dx', '--note-lift', '--note-w'] as const) publishReaderVar(k, null); }, []);
 
-  // a swipe on the last slide's card ends the talk (the figure comes back); anywhere else it moves the talk
+  // a swipe on the last slide's card bumps it once and a second one ends the talk (the figure comes back); anywhere else it moves the talk
   // (a swipe of any kind while a card is zoomed, on the card or on the dimmed page, or a trackpad's two-finger swipe, glides the zoom back and the slide stays: Plan 43. The buttons and arrow keys still change the slide)
   const goTo = (m: Move) => {
     if (cardZoom.on) { void cardZoom.close({ reduce: reduceMotion() }); return; }
-    if (m === 'next' && atEnd(useUi.getState())) finishTalk(); else move(m);
+    if (m === 'next') advance('swipe'); else move(m);
   };
   // a slide whose Next is a step (a procedure, the HVPG readings): its swipes only step; no card moves, vertically either
   const steppedSlide = () => procCanStep(1) || procCanStep(-1) || toolCanStep(1) || toolCanStep(-1) || lapseCanSkip();
   // every in-slide step the presenter's move takes before it moves the talk: a lapse's days, a card page, a procedure's step, a reading
   const stepsHere = (dx: number) => { const d = dx < 0 ? 1 : -1, at = Math.min(page === 'last' ? pages - 1 : page, pages - 1); return lapseCanSkip() && d > 0 || (d > 0 ? at < pages - 1 : at > 0) || procCanStep(d) || toolCanStep(d); };
-  // 2D's dock (ui/cards/dock.ts): on a phone or an upright iPad with both cards up, a push up anywhere on the slide slides the instrument card away to its handle, following the finger; a pull down
+  // the dock (ui/cards/dock.ts): on a phone or an upright iPad with both cards up, a push up anywhere on the slide slides the instrument card away to its handle, following the finger; a pull down
   // anywhere brings it back; a tap on its handle too
   // (a phone on its side: the two cards are one column on the left; the same swipe slides BOTH up until the instrument is in the middle, a swipe down brings the words back, and a tap on the card that peeks
   // does the same: docs/approved/landscape-phone.md. A new slide always starts on its words.)
@@ -522,7 +522,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     stays: stepsHere,
     // a slide change sends the cards out from where the finger let go; a page turned, or a beat of this slide, leaves them where they are (they ease back)
     leaves: (m) => {
-      if (m === 'next' && atEnd(useUi.getState())) return true;
+      if (m === 'next' && atEnd(useUi.getState())) return swipeEndArmed();
       const to = apply(stops, pos, m);
       if (samePos(to, pos)) return false;
       const v2 = phoneView(viewAt(stops, to, lastSlideShot(stops)), sidewaysNow, dataAt[to.stop]?.kind);
@@ -564,7 +564,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     }
   };
   const labelOf = (id: CardId) => ({ title: 'Talk', case: 'Case', teach: 'Slide', ladder: 'Pressures', table: 'Summary', check: 'Quick check', visual: 'Summary' })[id];
-  // a data card of tiles wears the 2D card's own state classes (presenter.js dataIn): every such card is tiles-only, a floating screen's is a column under the words, an instrument's has-tool and tool-only
+  // a data card of tiles wears its own state classes (presenter.js dataIn): every such card is tiles-only, a floating screen's is a column under the words, an instrument's has-tool and tool-only
   const dataClass = (e: Entry) => { const sl = snaps[e.key]?.dslide; return sl?.tiles || (sl && hasToolChart(sl)) ? ['tiles-only', stacked ? '' : 'col', sl.tool ? 'has-tool tool-only' : ''].filter(Boolean).join(' ') : undefined; };
   const swapping = wordsStack.entries.some((e) => e.phase === 'out');
   const frames = (stack: ReturnType<typeof useStack>, slot: 'words' | 'data') => stack.entries.map((e) => {
@@ -604,14 +604,14 @@ export function CardLayer({ deck }: { deck: Deck }) {
     return stood;
   });
 
-  // 2D's veil: behind the outline and the quick check the page is washed to its own colour (92%), so the card stands on a clear field
+  // the veil: behind the outline and the quick check the page is washed to its own colour (92%), so the card stands on a clear field
   const veil = view.words === 'title' || view.words === 'check' || view.words === 'visual';
   return (
     <>
       {/* (no wash behind a case card: the figure stays whole, the card's own glass and blur set it off; owner, 24 Nov 2026) */}
       {/* (a phone on its side keeps the figure in view beside its one column: no veil) */}
       <div className={`pz-veil${plan.sideways ? '' : view.words === 'check' ? ' on soft' : veil ? ' on' : ''}`} aria-hidden="true" />
-      {/* 2D's zoom veil: the page dims a little and a tap on it puts the card back */}
+      {/* the zoom veil: the page dims a little and a tap on it puts the card back */}
       <div ref={zveilRef} className="pz-zveil" aria-hidden="true" onClick={() => { void cardZoom.close({ reduce: reduceMotion() }); }} />
       {frames(wordsStack, 'words')}
       {frames(dataStack, 'data')}

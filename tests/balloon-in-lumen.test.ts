@@ -1,6 +1,6 @@
 // A balloon HUGS its vessel (Mohammad, 20 Nov: "maintained within the bounds of the blood vessel"; 25 Nov: "balloons everywhere on any catheter should wedge, hug the blood vessel, not be smaller than it"):
 // ONE path (balloonFit) for the HVPG, BRTO, BATO and the TIPS / DIPS dilation balloons. Fully inflated, every ring lies inside the DRAWN lumen of the vessel it is in, and the barrel of the glass fills it to the wall
-// (0.97 or more of the drawn radius, not the 2D route's nominal one), with short round caps. It swells smoothly: the barrel's radius never falls as the inflation rises.
+// (0.97 or more of the drawn radius, not the route's nominal one), with short round caps. It swells smoothly: the barrel's radius never falls as the inflation rises.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { balloonFit, HUG } from '../src/scene/devices/catheters/proc-catheter.ts';

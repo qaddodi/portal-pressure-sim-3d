@@ -1,13 +1,13 @@
-// The Settings menu, on 2D's menu markup (main.js openSettings: .menu.app-menu with titled .menu-group sections, its rows the one Row (surface/Row.tsx), the look tiles, the Figure detail steps).
-// The 2D app's rows, in its order and words (rows.ts, from the inventory). The same sheet opens from the top bar's gear (a panel under it), from the
-// phone's bottom bar (a sheet from the foot) and from the presenter pill's gear (a panel above it). While a talk is on, the Model rows and Reset are left out, as in 2D.
-// Model: Advanced physiology is a page of this menu (Advanced.tsx, the 2D panel's own rows); From readings opens the 2D flow in its own menu (readings/FromReadings.tsx).
+// The Settings menu, on the menu markup (main.js openSettings: .menu.app-menu with titled .menu-group sections, its rows the one Row (surface/Row.tsx), the look tiles, the Figure detail steps).
+// The rows, in order and words (rows.ts, from the inventory). The same sheet opens from the top bar's gear (a panel under it), from the
+// phone's bottom bar (a sheet from the foot) and from the presenter pill's gear (a panel above it). While a talk is on, the Model rows and Reset are left out.
+// Model: Advanced physiology is a page of this menu (Advanced.tsx, the panel's own rows); From readings opens its flow in its own menu (readings/FromReadings.tsx).
 import { copyText } from '../shell/copy-text.ts';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { UI } from '../strings.generated.ts';
 import { useSettings, FIGURE_DETAIL } from '../../state/settings.ts';
 import { figureDpr } from '../../scene/quality.ts';
-import { DEPTH_ROWS, AUTO_DETAIL_ROW, BUILD_PILL_ROW } from './depth-rows.ts';
+import { DEPTH_ROWS, BUILD_PILL_ROW } from './depth-rows.ts';
 import { needsMotionAsk } from '../../scene/camera/tilt-input.ts';
 import { buildLabel, settingsBuildRow, checkWords, type CheckPhase } from '../shell/build-pill.ts';
 import { checkForUpdateNow } from '../../pwa/update.ts';
@@ -34,6 +34,7 @@ import { FlowGroup, LabelsGroup } from './LabelsGroup.tsx';
 import { FromReadings, FR_WORDS, openFromReadings, warmFromReadings } from '../readings/FromReadings.tsx';
 import { useTalkOn } from '../../state/deck.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
+import { Control } from '../surface/Button.tsx';
 
 const ICON: Record<string, string> = { 'Send feedback': 'mail', Help: 'help', 'Enter full screen': 'fullscreen', 'Blur effect': 'glass', 'Sharp while moving': 'motion', 'Keyboard shortcuts': 'keyboard', 'Advanced physiology': 'sliders', 'Show frame rate': 'frames', 'Show frame breakdown': 'breakdown', 'Reset everything…': 'reset' };
 const SWITCH: Record<string, 'blur' | 'sharpMoving' | 'keys' | 'showFps' | 'showBreakdown'> = { 'Blur effect': 'blur', 'Sharp while moving': 'sharpMoving', 'Keyboard shortcuts': 'keys', 'Show frame rate': 'showFps', 'Show frame breakdown': 'showBreakdown' };
@@ -61,11 +62,6 @@ function FigureDetail() {
   );
 }
 
-/** Auto detail (3D only, N1): the figure's own governor (scene/detail-governor.ts) may take detail off when frames run slow. */
-function AutoDetail() {
-  const on = useSettings((s) => s.autoDetail);
-  return <MenuToggle checked={on} icon={AUTO_DETAIL_ROW.icon} label={AUTO_DETAIL_ROW.label} sub={AUTO_DETAIL_ROW.hint} onChange={(v) => useSettings.getState().set('autoDetail', v)} />;
-}
 
 /** Preview pill (3D only, preview builds only): the switch for the orange tab at the top edge. The build itself is the first row of Settings (BuildRow), pill shown or not. */
 function BuildPillRow() {
@@ -114,9 +110,9 @@ function BuildRow() {
       <I n="info" className="mi-ic" /><span className="bt-text" aria-live="polite">{checkWords(phase) ?? text}</span>
       <span className="bt-acts">
         {acts.map((a) => (
-          <button key={a.id} type="button" className="bt-act" aria-label={a.label} title={a.title} onClick={a.run}>
+          <Control key={a.id} type="button" className="bt-act" aria-label={a.label} title={a.title} onClick={a.run}>
             <Icon n={a.icon} />{a.text !== null ? <span>{a.text}</span> : null}
-          </button>
+          </Control>
         ))}
       </span>
     </div>
@@ -180,7 +176,7 @@ function Item({ row, push }: { row: Row; push(p: PageId): void }) {
   return <MenuItem icon={ICON[l] ?? 'info'} label={l} onClick={go} />;
 }
 
-/** 2D look-chooser.js: the looks as a grid of tiles, each drawing its look (a ground, a card on it, two lines of ink and a bar of the accent); System shows Light and Dark side by side. */
+/** The looks as a grid of tiles, each drawing its look (a ground, a card on it, two lines of ink and a bar of the accent); System shows Light and Dark side by side. */
 const half = (id: string) => <i className="look-half" data-look={id}><i className="look-card"><b /><b className="short" /><u /></i></i>;
 function Looks({ names }: { names: Row[] }) {
   const cur = useSettings((s) => s.look);
@@ -189,19 +185,19 @@ function Looks({ names }: { names: Row[] }) {
       {names.map((row) => {
         const id = row.label.toLowerCase() as LookChoice;
         return (
-          <button key={id} type="button" className="look-tile" data-look={id} aria-pressed={cur === id} onClick={() => useSettings.getState().setLook(id)}>
+          <Control key={id} type="button" className="look-tile" data-look={id} aria-pressed={cur === id} onClick={() => useSettings.getState().setLook(id)}>
             <span className="look-chip" aria-hidden="true">{id === 'system' ? <>{half('light')}{half('dark')}</> : half(id)}</span><span className="look-name">{row.label}</span><i className="look-spin" aria-hidden="true" />
-          </button>
+          </Control>
         );
       })}
     </div>
   );
 }
 
-/** Figure depth (3D only): the five switches that go beyond 2D, each on its own so the figure can be compared with 2D (depth-rows.ts). */
+/** Figure depth (3D only): the five switches that go beyond the base figure, each on its own so the figure can be compared with it (depth-rows.ts). */
 function DepthGroup() {
   return (
-    <MenuGroup title="Figure depth (3D only)">
+    <MenuGroup title="Figure depth">
       {DEPTH_ROWS.map((r) => <DepthSwitch key={r.key} row={r} />)}
     </MenuGroup>
   );
@@ -227,7 +223,6 @@ function FigureMore() {
     <MenuGroup title="Display">
       <Switch row={settingsRow('Display', 'Blur effect')} />
       <FigureDetail />
-      <AutoDetail />
       <Switch row={settingsRow('Display', 'Sharp while moving')} />
     </MenuGroup>
     <DepthGroup />
@@ -238,7 +233,7 @@ export function SettingsSheet({ place = 'top' }: { place?: 'top' | 'bar' }) {
   const talk = useTalkOn();
   const phone = barRowsInSettings(useUi((s) => s.device));
   const label = UI.topbar.find((t) => t.id === 'btnSettings')!.label!;
-  // Help and the rest are pages inside this menu (2D menu recs P4): they slide in over the rows with a back row, and the menu stays open
+  // Help and the rest are pages inside this menu: they slide in over the rows with a back row, and the menu stays open
   const [pageId, setPageId] = useState<PageId | null>(null);
   const open = useShell((s) => s.sheet === 'settings');
   useEffect(() => { if (!open) setPageId(null); else void warmFromReadings().catch(() => undefined); }, [open]);   // (From readings is loaded by the time its row is tapped)

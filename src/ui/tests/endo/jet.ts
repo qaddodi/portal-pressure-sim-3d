@@ -1,6 +1,6 @@
 // The jet the scope sees leaving the tear (the 3D figure's has the same shape: src/scene/disease/jet.ts): a stream that leaves the varix column toward the axis with a narrow
 // mouth, widens, arcs down under gravity, necks into beads and sheds a spray from its tip, cel-drawn: an ink outline that thins toward the tip, the blood's flat colour, and the lamp's lit
-// band along its upper edge. Steady, never a beat (blood.js BLEED_STEADY); the strength is the model's bleeding rate (the 2D's smooth(25, 70, rate)). It grows out of the tear as the bleed eases
+// band along its upper edge. Steady, never a beat (blood.js BLEED_STEADY); the strength is the model's bleeding rate (smooth(25, 70, rate)). It grows out of the tear as the bleed eases
 // in and shortens as it eases out.
 import { withAlpha, type Rgba } from '../../charts/colour.ts';
 import type { Shape } from '../../charts/scene.ts';
@@ -19,7 +19,7 @@ export const makeJetPath = (): JetPath => ({ pts: new Float64Array(2 * (JET_SEG 
 export interface JetIn { jx: number; jy: number; cx: number; cy: number; R: number; t: number; a: number; spurt: number; k: number }
 
 /** The reach of the jet while the bleed eases (0 nothing, 1 whole). */
-export const jetReach = (a: number, spurt = 1): number => smooth(0, 0.85, a) * smooth(0, 0.3, spurt);   // (an ooze, below the 2D's spurt, has no jet: it comes in with the rate, not at a step)
+export const jetReach = (a: number, spurt = 1): number => smooth(0, 0.85, a) * smooth(0, 0.3, spurt);   // (an ooze, below the spurt, has no jet: it comes in with the rate, not at a step)
 
 /** The stream's centreline and widths (px): it leaves the tear toward the axis and falls in an arc. Fills `out` and returns the tip's direction angle. */
 export function jetPath(o: JetIn, out: JetPath): number {

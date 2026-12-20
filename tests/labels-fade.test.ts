@@ -33,7 +33,7 @@ test('a label wanted at another spot crosses over: the old picture fades out whe
   assert.ok(crossing[0].mix < 0.05 && crossing[crossing.length - 1].mix > 0.9, 'the new picture takes over by easeMove');
   assert.ok(crossing.every((s, i) => i === 0 || s.mix >= crossing[i - 1].mix), 'monotonic');
   const ms = crossing.length * 16;
-  assert.ok(Math.abs(ms - FADE.moveMs) <= 32, `the crossing takes ${ms} ms, 2D's D_SMALL ${FADE.moveMs}`);
+  assert.ok(Math.abs(ms - FADE.moveMs) <= 32, `the crossing takes ${ms} ms, D_SMALL ${FADE.moveMs}`);
   assert.equal(trail[trail.length - 1].from, null);
   assert.equal(trail[trail.length - 1].mix, 1);
 });
@@ -82,7 +82,7 @@ test('new words (a unit, a change badge, a shorter name) cross over in place, an
   assert.equal(f.frame.get('a')!.from, null);
 });
 
-test('fades take the times of 2D: out 240 ms (D_SMALL), in 180 ms', () => {
+test('fades take their times: out 240 ms (D_SMALL), in 180 ms', () => {
   const f = new LabelFader();
   let t = 0;
   while (f.step(10, want(P(0)), false) || (f.frame.get('a')?.alpha ?? 0) < 1) { t += 10; if (t > 2000) break; }
@@ -129,7 +129,7 @@ const walk = (dir: string): string[] => readdirSync(dir).flatMap((n) => { const 
 test('the dim value lives only in alpha.ts', () => {
   const bad: string[] = [];
   for (const f of walk('src').filter((p) => /\.(ts|tsx|css)$/.test(p))) {
-    if (f.includes(join('src', 'engine', 'hales')) || f.includes(join('src', 'engine', 'host')) || f.endsWith(join('labels', 'alpha.ts')) || f.endsWith('names.copied.ts')) continue;
+    if (f.includes(join('src', 'engine', 'hales')) || f.includes(join('src', 'engine', 'host')) || f.endsWith(join('labels', 'alpha.ts')) || f.endsWith('names.ts')) continue;
     const text = readFileSync(f, 'utf8').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
     if (/DIM_ALPHA\s*=/.test(text) || /(?:opacity|alpha)\s*[:=]\s*0?\.65\b/.test(text)) bad.push(f);
   }

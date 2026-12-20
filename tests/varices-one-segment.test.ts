@@ -60,7 +60,7 @@ test('the two halves meet as one vessel at their station: no round cap, live wid
 });
 
 test('the varices\' strands surround the oesophagus: they part round its wall, never run through each other, and gather again into one vein at both ends', () => {
-  // (Mohammad, 24 Nov: "varices should be surrounding the esophagus". On the 2D figure the strands were a flat braid that changed lateral order and crossed over and under; on the placed anatomy they part round the
+  // (Mohammad, 24 Nov: "varices should be surrounding the esophagus". The strands were a flat braid that changed lateral order and crossed over and under; on the placed anatomy they part round the
   //  oesophagus' wall (anatomy/eso-wall.ts), one in front and two round its sides to the back, so they no longer cross: what they must do is spread round the wall and stay apart.)
   setSmoothJoins(true);
   const v = NETWORK_BY_ID.get('C1a')!, cs = coursesOf(v, { ...REST, strandsOn: true }).filter((c) => c.radius > 0);

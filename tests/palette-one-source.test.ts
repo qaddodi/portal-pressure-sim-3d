@@ -1,20 +1,20 @@
-// One palette source (4 Dec UI review C-01, C-10, C-15). Every colour that changes with the look is written once, in the look table: src/ui/charts/looks2d/theme-tokens.js,
+// One palette source (4 Dec UI review C-01, C-10, C-15). Every colour that changes with the look is written once, in the look table: src/ui/charts/kit/theme-tokens.js,
 // with the figure's own tones (Blush, organs, Soft's vessels, the pressure ramp's flat stops) laid over it by src/looks/looks.ts. The stylesheet's block is printed from it
 // (scripts/gen-theme.mjs), and the charts, the lens ramps, the device materials and looks.ts's UI colours read it. Before this, seven copies drifted: Light's amber was
 // #8F6208 on the page and #B07A0A in the baked chart table, so every "moderate" chart word was a second amber; the fluid chart drew the pre-Blush organs; the HVPG-PPG
-// plane's key swatches mixed the 2D violet. This file fails on any second value. Node only, no browser.
+// plane's key swatches mixed the violet. This file fails on any second value. Node only, no browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { LOOKS, LOOK_IDS, lookVars, type LookId } from '../src/looks/looks.ts';
-import { tokensOfLook } from '../src/ui/charts/looks2d/theme-tokens.js';
-import { withVarsResolved } from '../src/ui/charts/looks2d/chart-looks/resolve.js';
-import { parseCssColor } from '../src/ui/charts/looks2d/css-color.js';
+import { tokensOfLook } from '../src/ui/charts/kit/theme-tokens.js';
+import { withVarsResolved } from '../src/ui/charts/kit/chart-looks/resolve.js';
+import { parseCssColor } from '../src/ui/charts/kit/css-color.js';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { contrast, mix, parseColour, type Rgba } from '../src/ui/charts/colour.ts';
-import { LENS_SHARED, LENS_TOKENS } from '../src/scene/lenses/tokens.copied.ts';
-import { DEVICE_TOKENS } from '../src/scene/procedures/copied/device-tokens.copied.ts';
-import { LABEL_NAMES } from '../src/scene/labels/names.copied.ts';
+import { LENS_SHARED, LENS_TOKENS } from '../src/scene/lenses/tokens.ts';
+import { DEVICE_TOKENS } from '../src/scene/procedures/kit/device-tokens.ts';
+import { LABEL_NAMES } from '../src/scene/labels/names.ts';
 import { colourOf } from '../src/ui/bigtime/frame.ts';
 import { printedCss } from '../scripts/gen-theme.mjs';
 import { parseCss } from './css-parse.ts';
@@ -24,24 +24,24 @@ const tokensCss = src('src/ui/styles/tokens.css');
 const c8 = (c: ArrayLike<number> | null): number[] => (c ? [0, 1, 2].map((i) => Math.round(c[i]! * 255)).concat(Math.round(c[3]! * 1000) / 1000) : []);
 const near = (a: number[], b: number[], tol = 1) => a.length === 4 && b.length === 4 && a.every((x, i) => Math.abs(x - b[i]!) <= (i < 3 ? tol : 0.002));
 
-/** The page's custom properties on <html> for a look: tokens.css and css3d-over-2d.css by the cascade, then the properties applyLook writes inline. */
+/** The page's custom properties on <html> for a look: tokens.css and base-overrides.css by the cascade, then the properties applyLook writes inline. */
 const SEL: Record<LookId, string[]> = {
   light: [':root'], soft: [':root', ':root[data-theme="soft"]'], dark: [':root', ':root[data-theme="dark"]'],
   navy: [':root', ':root[data-theme="dark"]', ':root[data-theme="dark"][data-palette="navy"]'], black: [':root', ':root[data-theme="dark"]', ':root[data-theme="dark"][data-palette="black"]'],
 };
-const FROM_2D = new Set(['--bg', '--surface', '--glass', '--text', '--text-2', '--text-3', '--accent', '--accent-soft', '--ok', '--caution', '--danger']);
-const rules = [...parseCss('t', tokensCss), ...parseCss('o', src('src/ui/css3d-over-2d.css'), 100000)];
+const FROM_BASE = new Set(['--bg', '--surface', '--glass', '--text', '--text-2', '--text-3', '--accent', '--accent-soft', '--ok', '--caution', '--danger']);
+const rules = [...parseCss('t', tokensCss), ...parseCss('o', src('src/ui/base-overrides.css'), 100000)];
 function page(id: LookId): Record<string, string> {
   const m: Record<string, string> = {};
   const hits = rules.filter((r) => !r.ctx && SEL[id].includes(r.sel)).sort((a, b) => SEL[id].indexOf(a.sel) - SEL[id].indexOf(b.sel) || a.order - b.order);
   for (const h of hits) for (const d of h.decls) if (d.prop.startsWith('--')) m[d.prop.slice(2)] = d.value;
-  for (const [k, v] of Object.entries(lookVars(id))) if (!FROM_2D.has(k)) m[k.slice(2)] = v;
+  for (const [k, v] of Object.entries(lookVars(id))) if (!FROM_BASE.has(k)) m[k.slice(2)] = v;
   return withVarsResolved(m) as Record<string, string>;
 }
 
 test('the stylesheet\'s generated block is printed from the look table (npm run gen:theme), with no hand edit inside it', async () => {
   assert.equal(await printedCss(tokensCss), tokensCss, 'run npm run gen:theme');
-  assert.match(tokensCss, /BEGIN generated: theme-tokens\.js \(do not edit between the markers: edit src\/ui\/charts\/looks2d\/theme-tokens\.js/);
+  assert.match(tokensCss, /BEGIN generated: theme-tokens\.js \(do not edit between the markers: edit src\/ui\/charts\/kit\/theme-tokens\.js/);
   assert.ok(src('package.json').includes('"gen:theme": "node scripts/gen-theme.mjs"'), 'the banner\'s command exists');
 });
 
@@ -52,7 +52,7 @@ test('no second copy of the palette: the baked chart table and the dead key tabl
 });
 
 test('every look: the charts draw each token in the page\'s colour (within 1/255), Light\'s amber and every ink mixed from it included', () => {
-  // (the surface tints keep the 2D app's distance from the 3D card, palette.ts TINT_RATIOS: a chart's own grounds, not the page's)
+  // (the surface tints keep the distance from the 3D card, palette.ts TINT_RATIOS: a chart's own grounds, not the page's)
   const TINTS = new Set(['surface-2', 'surface-3', 'border', 'border-strong']);
   const bad: string[] = [];
   let n = 0;

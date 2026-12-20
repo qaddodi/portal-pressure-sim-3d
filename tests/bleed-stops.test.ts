@@ -16,7 +16,7 @@ import { stopsOf } from '../src/ui/case/stops.ts';
 import { GLUE_LOOK, SCOPE_LOOK } from '../src/ui/case/looks.ts';
 import { dayShift, SAME_DAY_PX, stripNames } from '../src/ui/case/strip.ts';
 import { lookSide, shortName, stopName } from '../src/ui/case/words.ts';
-import { specOf } from '../src/scene/procedures/copied/proc-anim.js';
+import { specOf } from '../src/scene/procedures/kit/proc-anim.js';
 import { PROCEDURE_PLAYS } from '../src/scene/procedures/plays.ts';
 import { VIEWS } from '../src/ui/shell/views.ts';
 import type { Baked } from '../src/ui/histories/types.ts';
@@ -118,7 +118,7 @@ test('the gastric course glues the varix the day it bleeds, and the days list sa
 test('the glue look plays a real procedure of the figure on the anatomy, and a look to watch opens no Tests card', () => {
   assert.equal(GLUE_LOOK.pane?.watch, 'eusglue');
   assert.ok(PROCEDURE_PLAYS.has('eusglue'), 'the scene plays it');
-  assert.ok(specOf('eusglue'), 'and the 2D choreography has it');
+  assert.ok(specOf('eusglue'), 'and the choreography has it');
   assert.ok(VIEWS.some((v) => v.id === GLUE_LOOK.tool), 'it is a view\'s look (the body, where the scope and the varix are drawn), not a card that would fold the stop');
   assert.equal(lookSide(GLUE_LOOK.tool), 'Anatomy');
 });

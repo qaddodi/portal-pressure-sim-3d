@@ -26,7 +26,7 @@ export function labelRows(els: readonly LabelEl[]): (string | number)[][] {
   }
   return rows;
 }
-/** Does a card hold anything: any words, or a picture (svg, canvas, image, table, math)? (The cards use the 2D app's pz-* classes, so asking for .dk-title or .dk-body, as this once did, called every ladder, visual and words card empty.) */
+/** Does a card hold anything: any words, or a picture (svg, canvas, image, table, math)? (The cards use pz-* classes: asking for .dk-title or .dk-body once called every card empty.) */
 export const hasContent = (el: Element): boolean => !!(el.textContent ?? '').trim() || !!el.querySelector('svg, canvas, img, video, table, math');
 
 export function domSources(doc: Document = document, win: Window = window): Sources {

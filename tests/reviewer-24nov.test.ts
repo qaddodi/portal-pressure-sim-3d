@@ -2,16 +2,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { slidesWord, sheetHeaderLines } from '../src/ui/capture/capture-model.ts';
-import { CAUSE_TREATED } from '../src/decks/ag/cause-treated.copied.ts';
-import { DOPPLER } from '../src/decks/ag/doppler.copied.ts';
-import { ENCEPHALOPATHY } from '../src/decks/ag/encephalopathy.copied.ts';
-import { ENDOSCOPY } from '../src/decks/ag/endoscopy.copied.ts';
-import { GASTRIC_VARICES } from '../src/decks/ag/gastric-varices.copied.ts';
-import { DECK as OUTFLOW } from '../src/decks/hp/data/outflow.copied.ts';
-import { RECOMPENSATION } from '../src/decks/rw/copied/recompensation.ts';
-import { TEN_YEARS } from '../src/decks/rw/copied/ten-years.ts';
-import { TIPS_CANDIDACY } from '../src/decks/rw/copied/tips-candidacy.ts';
-import { TIPS_COMPLETE } from '../src/decks/rw/copied/tips-complete.ts';
+import { CAUSE_TREATED } from '../src/decks/ag/cause-treated.ts';
+import { DOPPLER } from '../src/decks/ag/doppler.ts';
+import { ENCEPHALOPATHY } from '../src/decks/ag/encephalopathy.ts';
+import { ENDOSCOPY } from '../src/decks/ag/endoscopy.ts';
+import { GASTRIC_VARICES } from '../src/decks/ag/gastric-varices.ts';
+import { DECK as OUTFLOW } from '../src/decks/hp/data/outflow.ts';
+import { RECOMPENSATION } from '../src/decks/rw/kit/recompensation.ts';
+import { TEN_YEARS } from '../src/decks/rw/kit/ten-years.ts';
+import { TIPS_CANDIDACY } from '../src/decks/rw/kit/tips-candidacy.ts';
+import { TIPS_COMPLETE } from '../src/decks/rw/kit/tips-complete.ts';
 import { tableModel } from '../src/ui/talk/table-model.ts';
 
 type Slide = Record<string, any>;
@@ -95,14 +95,14 @@ test('a label never prints the slide before\'s patient: the figure stays pending
 
 // ---- the second report (iPhone captures of build 43583487) ----
 import { runStepsNode } from '../src/decks/rw/numbers-node.ts';
-import { TWO_INFLOWS } from '../src/decks/rw/copied/two-inflows.ts';
-import { CHOOSE_TREATMENT } from '../src/decks/ag/choose-treatment.copied.ts';
-import { CARVEDILOL } from '../src/decks/ag/carvedilol.copied.ts';
-import { CIRCULATION } from '../src/decks/ag/circulation.copied.ts';
-import { VARICEAL_BLEED } from '../src/decks/rw/copied/variceal-bleed.ts';
+import { TWO_INFLOWS } from '../src/decks/rw/kit/two-inflows.ts';
+import { CHOOSE_TREATMENT } from '../src/decks/ag/choose-treatment.ts';
+import { CARVEDILOL } from '../src/decks/ag/carvedilol.ts';
+import { CIRCULATION } from '../src/decks/ag/circulation.ts';
+import { VARICEAL_BLEED } from '../src/decks/rw/kit/variceal-bleed.ts';
 import { toolPlane, planeReading } from '../src/ui/charts/plane/model.ts';
 import { overLeaf } from '../src/ui/charts/path/frame.ts';
-import { STIFFNESS } from '../src/decks/rw/copied/stiffness.ts';
+import { STIFFNESS } from '../src/decks/rw/kit/stiffness.ts';
 
 test('Dual blood supply: the chart is the clot slide\'s own patient, so its end points are the share the line prints and the one it says is below half', async () => {
   const s = at(TWO_INFLOWS, 'relation'); assert.equal(s.tool.patient.preset, 'pvt-acute');
@@ -141,7 +141,7 @@ test('A tree\'s root over the middle of an odd row of leaves draws no dot (PVT 3
 });
 
 test('a tile\'s status word is one short row under its value, and the README counts pictures and slides from the final list', async () => {
-  const { ratedShown } = await import('../src/ui/cards/tiles-2d.ts');
+  const { ratedShown } = await import('../src/ui/cards/tile-model.ts');
   const w = ratedShown('ppg', { ppg: 9.1 } as never, true)[1];
   assert.equal(w, 'Below 12 mmHg'); assert.ok(w.length <= 14, 'one row in a narrow tile');
   const { countWords } = await import('../src/ui/capture/capture-model.ts');
@@ -151,9 +151,9 @@ test('a tile\'s status word is one short row under its value, and the README cou
 });
 
 // ---- third report (build 3252079e, 440 x 736): the words say what the model's values show; no grade bands on a volume axis; the <12 target is the gradient's ----
-import { ASCITES } from '../src/decks/ag/ascites.copied.ts';
+import { ASCITES } from '../src/decks/ag/ascites.ts';
 import { courseOf, layout } from '../src/ui/charts/curve/course-pure.generated.js';
-import { scriptById } from '../src/ui/tests/ir/copied/reading-scripts.copied.js';
+import { scriptById } from '../src/ui/tests/ir/kit/reading-scripts.js';
 
 test('TIPS follow-up 7 and candidacy: "reduces", not "clears", and the share of the blood that bypasses the liver is shown', () => {
   for (const d of [TIPS_CANDIDACY]) {
@@ -183,9 +183,9 @@ test('TIPS 14: the <12 mmHg target is not a line on the catheter-pressure axis; 
 });
 
 // ---- fourth and fifth reports (build 3252079e): one source for numbers and strips, no volume grades, preferred bridge, decisions on the rows ----
-import { TREATMENT } from '../src/decks/rw/copied/treatment.ts';
-import { TIPS_DOPPLER } from '../src/decks/rw/copied/tips-doppler.ts';
-import { ALBUMIN } from '../src/decks/ag/albumin.copied.ts';
+import { TREATMENT } from '../src/decks/rw/kit/treatment.ts';
+import { TIPS_DOPPLER } from '../src/decks/rw/kit/tips-doppler.ts';
+import { ALBUMIN } from '../src/decks/ag/albumin.ts';
 import { beatAgrees } from '../src/ui/tests/slide/beat-agree.ts';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
 import { cardTitle } from '../src/ui/talk/tool-title.ts';
@@ -234,7 +234,7 @@ test('no gauge, tile or chart axis prints a clinical ascites grade from a volume
   const words = ['Grade 1', 'Grade 2', 'Grade 3'];
   for (const t of Object.values(TILE) as { long?: string }[]) for (const w of words) assert.ok(!(t.long ?? '').includes(w));
   const src = (f: string) => readFileSync(new URL(f, import.meta.url), 'utf8');
-  for (const f of ['../src/ui/tests/copied/dock-tiles.copied.js', '../src/ui/tests/copied/abdomen-slice.copied.js', '../src/ui/bigtime/frame.ts']) for (const w of words) assert.ok(!src(f).includes(`'${w}'`) && !src(f).includes('`' + w), `${f} ${w}`);
+  for (const f of ['../src/ui/tests/kit/dock-tiles.js', '../src/ui/tests/kit/abdomen-slice.js', '../src/ui/bigtime/frame.ts']) for (const w of words) assert.ok(!src(f).includes(`'${w}'`) && !src(f).includes('`' + w), `${f} ${w}`);
 });
 test('the suggestions Mohammad picked: PVT velocities by case, the embolization site, the Doppler velocities and the HVPG before and after in the words', () => {
   assert.match(at(DECK_PREHEPATIC, 'anticoag').line, /normal liver the portal flow velocity is \{pvVel\}/); assert.match(at(DECK_PREHEPATIC, 'pvt-anticoag').line, /\{pvVel\}.*cirrhotic liver resists inflow/);
@@ -246,13 +246,13 @@ test('a pressure label says what its change is a change from (Where is the resis
   assert.equal(cardTitle({ tool: { kind: 'profile' } }, false), 'Pressure, gut to heart, mmHg'); assert.ok(StationExtras);
 });
 import { readFileSync } from 'node:fs';
-import { DECK as DECK_PREHEPATIC } from '../src/decks/hp/data/prehepatic.copied.ts';
+import { DECK as DECK_PREHEPATIC } from '../src/decks/hp/data/prehepatic.ts';
 import { pipeline } from './capture-source.ts';
 test('round 6 (fourth review): the tables compare each row with the state before it, and the model index has one name', async () => {
-  const { DECK: KIDNEY } = await import('../src/decks/hp/data/kidney.copied.ts');
-  const { DECK: HVPG } = await import('../src/decks/hp/data/hvpg.copied.ts');
-  const { ALBUMIN } = await import('../src/decks/ag/albumin.copied.ts');
-  const { COLS } = await import('../src/ui/deck/from2d/table-marks.js');
+  const { DECK: KIDNEY } = await import('../src/decks/hp/data/kidney.ts');
+  const { DECK: HVPG } = await import('../src/decks/hp/data/hvpg.ts');
+  const { ALBUMIN } = await import('../src/decks/ag/albumin.ts');
+  const { COLS } = await import('../src/ui/deck/kit/table-marks.js');
   const k = at(KIDNEY, 'summary') as Slide & { cols: string[]; of: { id: string; vs?: string }[] };
   assert.deepEqual(k.cols, ['map', 'iap']); assert.ok(COLS.iap);   // MAP and IAP: the APP is one slide's lesson, not a column (his Q9, 3 Dec 2026)
   assert.deepEqual(k.of.map((r) => r.vs ?? null), [null, 'arteries', 'tense', 'arteries', 'carv']);   // (the hemorrhage row left with its slide, 2 Dec 2026)

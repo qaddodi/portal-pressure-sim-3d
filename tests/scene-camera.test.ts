@@ -229,12 +229,12 @@ test('the scene draws only the background until the camera is placed, then the f
   assert.deepEqual(calls, ['clear', 'into texture', 'render', 'to canvas', 'into texture', 'render', 'depth', 'render', 'to canvas', 'render'], 'at the whole-figure framing the organ veil first draws its half-size map (organ-veil/), back to the canvas; then into the texture: the organs, the depth cleared, the vessels over them; then the canvas takes the filtered picture');
 });
 
-test('every shot looks at the 2D figure\'s own places (frame2d.ts), not at the old plate\'s', async () => {
-  const { x3, y3 } = await import('../src/scene/frame2d.ts');
+test('every shot looks at the figure\'s own places (figure-frame.ts), not at the plate\'s', async () => {
+  const { x3, y3 } = await import('../src/scene/figure-frame.ts');
   const { SHOTS: S } = await import('../src/scene/camera/shots.ts');
   const inFigure = (t: readonly number[]) => t[0]! >= x3(0) && t[0]! <= x3(1400) && t[1]! >= y3(1000) && t[1]! <= y3(-100);
   for (const [name, s] of Object.entries(S)) assert.ok(inFigure(s.target), `${name} target ${s.target}`);
-  // the hepatic-vein shots are centred on the right hepatic vein's own place (2D x 500 to 620, y 206 to 246), on the viewer's left of the trunk
+  // the hepatic-vein shots are centred on the right hepatic vein's own place (x 500 to 620, y 206 to 246), on the viewer's left of the trunk
   for (const n of ['free', 'wedge', 'hvpg'] as const) {
     assert.ok(S[n].target[0] < x3(620) && S[n].target[0] > x3(440), n);
     assert.ok(Math.abs(S[n].target[1] - y3(240)) < 0.4, n);
@@ -307,7 +307,7 @@ test('a move is smooth: the camera never reverses on its way, and a move retarge
 });
 
 import { LongPath, shotsOverlap } from '../src/scene/camera/arc.ts';
-test('2D\'s long-move path: overlapping framings glide plainly; far apart ones pull back (never past the fit) and land exactly; reachMs is 2D\'s camMs', () => {
+test('the long-move path: overlapping framings glide plainly; far apart ones pull back (never past the fit) and land exactly; reachMs is camMs', () => {
   const room = { x: 0, y: 0, w: 800, h: 600 };
   const near = { ...SHOTS.wedge, target: [...SHOTS.wedge.target] as [number, number, number] }, far = { ...SHOTS.route };
   const a = { ...SHOTS.hvpg, target: [0, 0, 0] as [number, number, number], half: [0.3, 0.25] as [number, number] }, b = { ...a, target: [3, -2, 0] as [number, number, number] };

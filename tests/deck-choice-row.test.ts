@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { rowWraps } from '../src/ui/cards/ab-short.ts';
 
 // Mohammad, 20 Nov (Sites and causes 10/14): "disgusting teaching card with the buttons". Six choices with their full names wrapped to two-line buttons of ragged widths (2, 2, 1, 1) and made the card so tall it pushed the
-// chart card off the screen. 2D's rule (presenter-ladders.js abShort): a row of choices is ONE row; where the full names would wrap, every button that has a compact label takes it, on every screen, at the same size.
+// chart card off the screen. The rule (abShort): a row of choices is ONE row; where the full names would wrap, every button with a compact label takes it, on every screen, at the same size.
 test('a row wraps when its buttons stand at more than one top, or it scrolls', () => {
   assert.equal(rowWraps([10, 10, 10, 10], 560, 560), false);
   assert.equal(rowWraps([10, 10, 62, 62, 114], 560, 560), true, 'several rows');
@@ -26,7 +26,7 @@ test('the compare row measures with the full names, then shows the compact label
 });
 
 test('every choice that is long enough to wrap has a compact label in the decks (Sites and causes)', () => {
-  const src = readFileSync('src/decks/rw/copied/sites.ts', 'utf8');
+  const src = readFileSync('src/decks/rw/kit/sites.ts', 'utf8');
   const i = src.indexOf('"compare": [', src.indexOf('"label": "Portal vein thrombosis"') - 80);
   assert.ok(i > 0);
   const block = src.slice(i, src.indexOf(']', i));

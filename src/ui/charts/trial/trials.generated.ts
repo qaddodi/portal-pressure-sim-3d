@@ -1,4 +1,3 @@
-// Copied from the 2D app's src/ui/trials.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 export interface TrialArm { label: string; short?: string; rate: number; n?: number; events?: number; side: 'treat' | 'control' }
 export interface TrialRatio { kind: 'HR' | 'OR' | 'RR'; est: number; lo: number; hi: number; of: string; vs?: string }
 export interface TrialEntry { rule: string; test: string | null; value?: number; minor?: boolean; context?: boolean }

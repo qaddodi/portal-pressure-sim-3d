@@ -11,7 +11,7 @@ import { sceneSource } from './helpers/scene-source.ts';
 
 test('the field reaches every edge from afar and narrows onto the lobule as the camera lands, monotonically, the same both ways', () => {
   const rest = 0.01;
-  assert.equal(fieldWide(rest, rest), 0, 'at the lobule\'s framing: 2D\'s own fade into the page');
+  assert.equal(fieldWide(rest, rest), 0, 'at the lobule\'s framing: its own fade into the page');
   assert.equal(fieldWide(rest * 0.5, rest), 0, 'zoomed in: the same');
   assert.equal(fieldWide(rest * 10, rest), 1, 'from afar: lobules to every edge');
   assert.equal(fieldWide(Infinity, rest), 0, 'outside a dive: nothing');
@@ -140,6 +140,10 @@ test('under the wide field frame the dissolved lobule is neither drawn nor stepp
     flat.setModel(model({ flow: 1.05, weep: 0.3 } as object));   // (an engine frame moves the patient a hair: one frame, and the eases land with it)
     run(2);
     assert.equal(run(30), false, 'the patient\'s drift has landed and the flow marks ask for no frame');
+    // (a stain asked while the lobule is dissolved still reaches the field: a Next from Reticulin to Trichrome left the tile on Reticulin, 19 Dec)
+    flat.setLayers({ trichrome: true });
+    run(5);
+    assert.equal((flat as unknown as { stainShown: string | null }).stainShown, 'trichrome', 'the field is told the stain');
     field.setSharp(0);
     run(2);
     assert.equal(a.group.visible, true, 'leaving the frame, the lobule is drawn again');

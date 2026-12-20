@@ -121,9 +121,12 @@ function adopt(t0: Twin): void {
   twin.resize(w, hh);
   const t = twin;
   const draw = (gl: WebGLRenderer, into: WebGLRenderTarget, region: Region, dpr: number) => t.draw(gl, into, region, dpr);
-  wipeAt = clock.now();
+  wipeAt = clock.motionAt();
   host.scene.split = { get at() { return currentAt(); }, drawTwin: draw };
-  offClock = clock.on('camera', (f) => { if (twin && twin.step(f.time)) clock.invalidate('twin'); if (wipeAt >= 0) { if (f.time - wipeAt < WIPE_MS) clock.invalidate('twin-wipe'); else wipeAt = -2; } }, 1, { name: 'split' });
+  offClock = clock.on('camera', (f) => {
+    if (twin && twin.step(f.time)) clock.invalidate('twin');
+    if (wipeAt >= 0) { if (clock.motionAt(f.time) - wipeAt < WIPE_MS) clock.invalidate('twin-wipe'); else wipeAt = -2; }
+  }, 1, { name: 'split' });
   if (last) applyCamera(last.shot, last.room, last.ms);
   else if (lastRoom) applyRoom(lastRoom);
   // (the page's figure glides into the right half as the cut sweeps in, in the same time, framed as a half frames it: fit.ts splitShot)
@@ -139,7 +142,7 @@ function currentAt(): number {
   if (!host || !lastRoom) return 0;
   const target = cutShare(lastRoom, host.stage().w);
   if (wipeAt === -2 || wipeAt < 0) return target;
-  const k = Math.min(1, (clock.now() - wipeAt) / WIPE_MS);
+  const k = Math.min(1, (clock.motionAt() - wipeAt) / WIPE_MS);
   return target * easeArrive(k);
 }
 

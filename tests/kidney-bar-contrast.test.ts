@@ -22,7 +22,7 @@ test('each part has a fill and an ink in the bar\'s rule, and the sheet paints t
 
 test('every part\'s words reach 4.5:1 on its fill, in every look', async () => {
   await import('../src/looks/looks.ts');
-  const { LOOK_IDS, tokensOfLook } = await import('../src/ui/charts/looks2d/theme-tokens.js');
+  const { LOOK_IDS, tokensOfLook } = await import('../src/ui/charts/kit/theme-tokens.js');
   const low: string[] = [];
   for (const look of LOOK_IDS) {
     const vars = { ...Object.fromEntries(Object.entries(tokensOfLook(look)).filter(([, v]) => v != null)), ...decls } as Record<string, string>;

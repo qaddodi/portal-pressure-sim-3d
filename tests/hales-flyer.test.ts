@@ -50,7 +50,7 @@ test('the flyer\'s copyright line comes from the one source (render.cjs fills ea
   const words = seen('flyer.html').replace(/\s+/g, ' ');
   assert.equal(text('flyer.html').match(/<b data-credit><\/b>/g)?.length, 2, 'each page\'s footer has an empty data-credit');
   assert.ok(!/©|&copy;/.test(text('flyer.html')), 'flyer.html types a copyright line of its own');
-  const about = readFileSync(new URL('../src/ui/shell/about.copied.ts', import.meta.url), 'utf8');
+  const about = readFileSync(new URL('../src/ui/shell/about.ts', import.meta.url), 'utf8');
   const line = /Educational simulation\.[^"'`]*/.exec(about)?.[0];
   assert.ok(line, 'the About page no longer has its disclaimer');
   assert.ok(words.includes(line), 'the flyer\'s disclaimer is not the About page\'s');

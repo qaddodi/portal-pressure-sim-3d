@@ -1,4 +1,3 @@
-// Copied from the 2D app's src/ui/tool-profile.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // @ts-nocheck
 import { monotoneSegs } from './curve-near.generated.js';
 import { NODES } from '../../../engine/hales/portal/topology.js';

@@ -9,13 +9,13 @@ import { LOOK_IDS } from '../src/looks/looks.ts';
 import { OrganLayer } from '../src/scene/organs/layer.ts';
 import { rgbOf } from '../src/scene/organs/organ-look.ts';
 import { poolSurfaceY } from '../src/scene/organs/pool-level.ts';
-import { LUMEN_BOTTOM, STO_Y0 } from '../src/scene/disease/copied/stomach-lumen.js';
+import { LUMEN_BOTTOM, STO_Y0 } from '../src/scene/disease/kit/stomach-lumen.js';
 import { BLOOD_TOKEN, bloodColour } from '../src/scene/disease/paint.ts';
-import { SCOPE_TOKENS } from '../src/ui/tests/copied/scope-tokens.copied.js';
+import { SCOPE_TOKENS } from '../src/ui/tests/kit/scope-tokens.js';
 import { parseColour } from '../src/ui/charts/colour.ts';
 import { bodyTargets } from '../src/scene/disease/targets.ts';
 import { CelScene } from '../src/scene/scene.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 import { presetState } from './b4-presets.ts';
 
 const shared = (s: CelScene) => (s as unknown as { shared: CelShared }).shared;

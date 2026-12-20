@@ -7,7 +7,7 @@
 //   - the stacking: the newest panel above (the open order, wire.ts usePanelOrder), every menu and dialog above every panel;
 //   - the role (a non-modal dialog, kinds.ts PANEL_ROLE) and the full-width chart's place: its own card's box, no room taken (it covers the figure);
 //   - NO close on a press outside (owner, 27 Nov, section 6 question 1: you work on the figure while a panel is open); Esc, its X, its opener and the slot table close it.
-// The mount point is the caller's: every panel is put inside #app through the cards' SheetClip (shell/InApp.tsx), where the lifted 2D stylesheets reach it.
+// The mount point is the caller's: every panel is put inside #app through the cards' SheetClip (shell/InApp.tsx), where the lifted stylesheets reach it.
 // Sheet mode (a phone, an upright iPad) is the panel's own as before: the shell adds nothing there.
 import { forwardRef, useCallback, useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { useShell } from '../shell/store.ts';

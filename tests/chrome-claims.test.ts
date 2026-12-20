@@ -113,7 +113,8 @@ for (const [file, lists, listens] of WRITERS) {
   test(`${file} keeps off the app's chrome (the shared list)`, () => {
     const src = readFileSync(file, 'utf8');
     assert.ok((src.match(/chromeClaims\.boxes/g) ?? []).length >= lists, `reads the list ${lists} time(s)`);
-    if (listens) assert.match(src, /chromeClaims\.subscribe/, 'and places again when it changes');
+    // (it listens through the one wall list, figure-walls.ts, directly or through the shared caption core)
+    if (listens) assert.match(src, /onFigureWalls\(|useCaptionLayer\(/, 'and places again when it changes');
   });
 }
 

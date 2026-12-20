@@ -1,6 +1,5 @@
 @layer components {
-/* Copied from the 2D app at b3058ef3 (styles/app-09-tests.css, the rules that read :has(#dock.side)). Kept here since 28 Nov 2026: edit this file directly.
-   The 3D card is not inside .app, so .app wears .dock-side while the side card is up (src/ui/tests/dock/app-classes.ts) where the 2D selector asks :has(#dock.side). */
+/* The 3D card is not inside .app, so .app wears .dock-side while the side card is up (src/ui/tests/dock/app-classes.ts) where the selector asks :has(#dock.side). */
 :where(:root[data-layout="phone-side"]) .app.dock-open.dock-side .vdock { right: calc(var(--safe-r) + var(--side-ws-w, 340px) + var(--rail-w, 0px) + 14px); width: auto; }
 :where(:root[data-layout="phone-side"]) .app.dock-open.dock-side .vdock .readouts { display: none; }
 :where(:root[data-layout="phone-side"]) .app.dock-open:not(.instrument-focus).dock-side .action-card.docked { right: calc(var(--safe-r) + var(--instr-occ, 0px) + 6px); }

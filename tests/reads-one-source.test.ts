@@ -9,7 +9,7 @@ import { createCore } from '../src/engine/hales/host/worker-core.js';
 import { loadHpDeck } from '../src/decks/hp/index.ts';
 import { chainOf, sequencer } from '../src/decks/hp/numbers.ts';
 import { NODES } from '../src/engine/hales/portal/topology.js';
-import { specOf } from '../src/scene/procedures/copied/proc-anim.js';
+import { specOf } from '../src/scene/procedures/kit/proc-anim.js';
 import '../src/scene/procedures/instrument-specs.ts';
 import { readFrame } from '../src/ui/tests/slide/reads.ts';
 import { setSlidePin } from '../src/ui/tests/slide/pin.ts';
@@ -73,7 +73,7 @@ test('the lobule and the procedures are fed the shown pressures and flows, never
 
 test('the EUS-PPG scope stands at the vein of its step: portal vein, then hepatic vein, and the result step stays in the hepatic vein where the needle read last', async () => {
   const { eusStationOf } = await import('../src/ui/deck/procs-plan.ts');
-  const { specOf: spec } = await import('../src/scene/procedures/copied/proc-anim.js');
+  const { specOf: spec } = await import('../src/scene/procedures/kit/proc-anim.js');
   const ids = (spec('eus') as { steps: unknown[][] }).steps.map((s) => String(s[0]));
   assert.deepEqual(ids, ['enter', 'pv', 'hv', 'done']);
   assert.deepEqual(ids.map(eusStationOf), ['pv', 'pv', 'hv', 'hv']);

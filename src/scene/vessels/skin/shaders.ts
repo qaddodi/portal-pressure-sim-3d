@@ -4,9 +4,9 @@
 //
 // The rules are the tube's own, spliced from vessels/glsl-shared.ts (swellOf, lensOfAt, the ink's colour and width, the pixel rule) and from the cel chunks, so on a seam ring, where one arm's weight is 1, the skin is the
 // tube: same position (VERTEX), same colour, same line. The skin differs from the tube in exactly four ways:
-//   1. It has no single centreline, so its ink is the OUTLINE OF THE SMOOTH UNION of its arms' live capsules in screen pixels (the 2D figure's own rule, fork-joins.copied.js), not a distance to one axis.
+//   1. It has no single centreline, so its ink is the OUTLINE OF THE SMOOTH UNION of its arms' live capsules in screen pixels (the figure's own rule, fork-joins.js), not a distance to one axis.
 //   2. Its flow marks (the chevrons) are the tubes' own, drawn once per arm on that arm's arc and blended by the arm weights (Mohammad, 20 Nov: they cross a junction, they do not break at the seam): see THE FLOW MARKS below.
-//   3. It has no Circuit MORPH: the body's skin fades out with `circT` (section 4.9). The Circuit has skins of its own (circuit/skins.ts, the program built with SKIN_CIRC): the same mesh builder on the map's courses, the map's widths (circSwellOf: 2D's
+//   3. No Circuit MORPH: the body's skin fades out with `circT` (section 4.9). The Circuit has its own skins (circuit/skins.ts): the same mesh builder on the map's courses and widths (circSwellOf:
 //      widthAt, the zoom's boost and the least width on the screen), the map's bolder line and its inner line, and in at the END of the change (SKIN_CIRC_IN). The map's turn is the object's matrix.
 //   4. It does no run-on mate easing: the weights do the blending.
 //
@@ -42,7 +42,7 @@ import { CIRC_INK_K, CIRC_INNER } from '../cel-ink.ts';
 import { CEL_STYLE } from '../../cel-style.ts';
 import { MAP_K, MAP_CENTRE, CIRC_C } from '../../circuit/map.ts';
 import { PEEL_DL, PEEL_SPAN } from '../../circuit/peel.ts';
-import { VB_CIRC } from '../../circuit/data.copied.ts';
+import { VB_CIRC } from '../../circuit/data.ts';
 import { SKIN_CIRC_IN, SKIN_CIRC_SPAN, SKIN_FIGURE_UNITS, SKIN_HOLD_TO_K } from './types.ts';
 import { skinNormalGlsl, skinTubeKeepGlsl, SKIN_SHADE_K, SKIN_SHADE_FLOOR_PX } from './exact-normal.ts';
 import { HEAD_WALL_GLSL, SKIN_WALL_GLSL } from './head-wall.ts';
@@ -55,7 +55,7 @@ import { CLOT_CONST_GLSL, CLOT_FN_GLSL, CLOT_INK_MAX_R, CLOT_LIFT_AT, CLOT_SHADE
 export const SKIN_ARMS = 6;
 /** The points of an arm's axis the fragment stage draws its ink from: the node J (the bridge over the art's gap, spec 10.5), the straight line's start, the seam, the far point. */
 export const SKIN_AXIS_PTS = 4;
-/** The figure's units in one scene unit on the body (the tube's vU at circShare 0, vessels/shaders.ts): the 2D figure's width and line rules are written in them. tests/skin-shaders.test.ts holds this to the vessel's own text. */
+/** Figure units in one scene unit on the body (vU at circShare 0, vessels/shaders.ts): the width and line rules are written in them. tests/skin-shaders.test.ts holds this to the vessel's own text. */
 export { SKIN_FIGURE_UNITS, SKIN_HOLD_TO_K };
 /** An arm whose live width share (its width times its growth) is under this is held out of the skin's outline, smoothly: a width of nothing is a line, not a vessel (the thorns on the SMV, Mohammad 20 Nov). */
 export const SKIN_ARM_ABSENT = 0.3;
@@ -73,7 +73,7 @@ export const SKIN_HOLD_GROW_TO_K = 1.25;
 /** AWAY FROM THE SEAMS, 3 k to 6 k. The ramp above was set on today's flat figure, where every arm of a junction lies within a k of one plane. The approved placement's arms meet with real depth: where a branch opens into its host,
  *  its rim stands in front of the host's wall, as far as 1.6 k (the middle hepatic vein at IVCS), while on the screen it lies inside the host's lumen. From 1 k that rim held the host out of the outline, and the branch's silhouette was inked
  *  across the host: the hepatic confluence's heavy dark lines, 1.1 % of IVCS's lumen drawn as line only (6.7 % at SMV, 3.3 % at PVH, 0.1 % today). On a seam ring the tube's own silhouette decides and the hold-out keeps 1 k to 2 k, because
- *  there it keeps a wall skin's arm from pulling in its host's line (tests/skin-agreement.test.ts). Between them it eases by the seam's weight, the seam pad's own 0.75 to 0.97 (skinHoldSeam). (On the 2D figure both were 1 k to 2 k.) */
+ *  there it keeps a wall skin's arm from pulling in its host's line (tests/skin-agreement.test.ts). Between them it eases by the seam's weight, the pad's 0.75 to 0.97 (skinHoldSeam). */
 export const SKIN_HOLD_FREE_FROM_K = 3;
 export const SKIN_HOLD_FREE_TO_K = 6;
 /** How many CSS px wider the outline's band is on a seam ring, so the skin never trims a pixel of the silhouette the cut tube no longer covers (the specks along the walls, Mohammad 20 Nov). */
@@ -86,7 +86,7 @@ export const SKIN_SEAM_PAD_PX = 1.5;
  * which left the pixel to a tube that had given its samples up: a hole.
  * The skin replaces the tube it overlaps, so it must win that test everywhere: it is lifted by this many CSS px (the pad's
  * own size, doubled, so a tilted camera's slope is covered) plus a floor for the facets' own sag, and never more than
- * SKIN_DEPTH_LIFT_MAX, well under the narrowest tier gap (the hepatic veins' to the artery's, 0.004, frame2d.ts TIER_Z), so no two
+ * SKIN_DEPTH_LIFT_MAX, well under the narrowest tier gap (the hepatic veins' to the artery's, 0.004, figure-frame.ts TIER_Z), so no two
  * vessels are reordered however far the camera is out.
  */
 export const SKIN_DEPTH_LIFT_PX = 2;
@@ -165,7 +165,7 @@ varying vec3 vPos;       // the rest position now (after the growth morph): each
 ${SWELL_OF_GLSL}
 uniform float circBoost;
 uniform float circPerPx;
-// 2D's width on the map (widthAt at t = 1; the tube's own circWidthOf): a vein clamp(1.3 max(2.6, 2 d^0.72) 0.95, 6, 15) times the boost, an artery 3, a liver bed 8 times the boost
+// the width on the map (widthAt at t = 1; the tube's own circWidthOf): a vein clamp(1.3 max(2.6, 2 d^0.72) 0.95, 6, 15) times the boost, an artery 3, a liver bed 8 times the boost
 float circWidthAt(float d, float kind, float boost) {
   if (kind > 1.5) return 8.0 * boost;
   if (kind > 0.5) return 3.0;
@@ -188,7 +188,7 @@ void main() {
   vec4 wA = weight;
   vec2 wB = weight2;
   wgA = wA; wgB = wB;
-  // each arm's live width (the engine's diameter by the 2D figure's rule), then the blend: on a seam ring the weight is 1 on its own arm, so this IS the tube's swell and the ring lands where the tube's ring lands.
+  // each arm's live width (the engine's diameter by the rule), then the blend: on a seam ring the weight is 1 on its own arm, so this IS the tube's swell and the ring lands where the tube's does.
   // an arm's LUMEN (swT: what the ink's capsule and the flow marks are made from) and the SHIFT its vertices take along their normals (swE; the same number now that nothing morphs): the one live width of the arm (the morph has already moved
   // them by the growth, so the engine's width is applied to the grown part only: radius g x R x swell = g R + g R (swell - 1))
   float swT[${SKIN_ARMS}];
@@ -379,7 +379,7 @@ ${SKIN_WALL_GLSL}
 ${HEAD_WALL_GLSL}
 // (the arms' exact 3D distances come first: the outline's depth hold-out below reads them)
 ${skinNormalGlsl(SKIN_ARMS, SKIN_AXIS_PTS, (sw) => `smoothstep(0.0, ${F(SKIN_ARM_ABSENT)}, ${sw})`, (arm) => `keepOf(${arm})`)}
-// the polynomial smooth-min of the 2D figure's own join (fork-joins.copied.js; spec 4.3): a blend k wide, and never lower than the smaller of the two
+// the polynomial smooth-min of the figure's own join (fork-joins.js; spec 4.3): a blend k wide, and never lower than the smaller of the two
 float skinSmin(float a, float b, float k) {
   float h = clamp(0.5 + 0.5 * (b - a) / max(k, 1e-4), 0.0, 1.0);
   return mix(b, a, h) - k * h * (1.0 - h);

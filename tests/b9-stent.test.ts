@@ -1,4 +1,4 @@
-// The stent editor (B9/B5: registerPanel('stent')): the controls and the tiles' words are the 2D app's, cut out by the retired copy script; the editor changes the params through updateParams,
+// The stent editor (B9/B5: registerPanel('stent')): the controls and the tiles' words are cut out by the retired copy script; the editor changes the params through updateParams,
 // one History entry per gesture; the panel is registered for the TIPS, DIPS and custom shunt cards.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,9 +6,9 @@ import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { defaultParams } from '../src/engine/hales/portal/scenario.js';
 import { setParams } from '../src/engine/store.ts';
-import { stentControls } from '../src/ui/action/stent/stent-controls.copied.ts';
-import { EDITOR_ROWS, rowValue, tileWords, splitValue, lumLo } from '../src/ui/action/stent/stent-rows.copied.ts';
-import { VESSEL_KEYS } from '../src/ui/action/stent/vessel-keys.copied.ts';
+import { stentControls } from '../src/ui/action/stent/stent-controls.ts';
+import { EDITOR_ROWS, rowValue, tileWords, splitValue, lumLo } from '../src/ui/action/stent/stent-rows.ts';
+import { VESSEL_KEYS } from '../src/ui/action/stent/vessel-keys.ts';
 import { canUndo, currentParams, historyNow, updateParams } from '../src/ui/action/params.ts';
 import { cardFor } from '../src/ui/action/cards.ts';
 import { lumenShown, shareFor } from '../src/engine/hales/portal/stent-geom.js';
@@ -17,7 +17,7 @@ type P = any;
 const fresh = (): P => { const p = defaultParams(); p.tips = { ...p.tips, on: true, d: 8 }; setParams(p); return p; };
 const ctl = (id: string, c: string) => stentControls(id).find((v: { id: string }) => v.id === c);
 
-test('the controls are the 2D list: diameter, stenosis, its end, the waist, its length, its ends', () => {
+test('the controls are the list: diameter, stenosis, its end, the waist, its length, its ends', () => {
   assert.deepEqual(stentControls('TIPS').map((v: { id: string }) => v.id), ['diameter', 'narrow', 'site', 'waistD', 'waist', 'ends']);
   assert.deepEqual(stentControls('DIPS').map((v: { id: string }) => v.id), ['diameter', 'narrow', 'site', 'waistD', 'waist', 'ends']);
   assert.deepEqual(stentControls('PV_TRUNK'), [], 'a vessel that is not a stent has none');
@@ -34,7 +34,7 @@ test('the diameter runs 6 to 12 mm on a TIPS or DIPS and 4 to 16 on a custom shu
   d.set(currentParams(), 10);
 });
 
-test('the tiles read as 2D: 8.0 mm / Whole stent, None / Ends clear, None / Uniform; a narrowing prints its lumen on the 0.5 mm step', () => {
+test('the tiles read: 8.0 mm / Whole stent, None / Ends clear, None / Uniform; a narrowing prints its lumen on the 0.5 mm step', () => {
   const p = fresh();
   assert.deepEqual(tileWords('dia', 'TIPS', p), ['8.0', 'mm', 'Whole stent']);
   assert.deepEqual(tileWords('end', 'TIPS', p), ['None', '', 'Ends clear']);
@@ -86,7 +86,7 @@ test('the TIPS card lists the stent panel, and the editor is registered as the c
   assert.match(readFileSync(new URL('../src/ui/action/stent/stent-load.ts', import.meta.url), 'utf8'), /import\('\.\/StentPanel\.tsx'\)/);
 });
 
-test('the vessel card\'s line of three numbers is the 2D list: PPG, flow, peak velocity', () => {
+test('the vessel card\'s line of three numbers is the list: PPG, flow, peak velocity', () => {
   assert.deepEqual(VESSEL_KEYS.map((k: { id: string }) => k.id), ['ppg', 'flow', 'peak']);
   assert.equal(VESSEL_KEYS[0].v({ ppg: 6.2 }, null), 6.2);
   assert.equal(VESSEL_KEYS[1].v({}, { flow: 0.9 }), 0.9);

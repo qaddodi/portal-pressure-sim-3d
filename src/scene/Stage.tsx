@@ -27,7 +27,7 @@ import { talkOn } from '../state/deck.ts';
 import { useSettings } from '../state/settings.ts';
 import { figureDpr, stagePixels } from './quality.ts';
 import { liveDpr, onLiveDpr, setLiveDpr } from './figure-dpr.ts';
-import { govern, newGovernor } from './detail-governor.ts';
+import { MAP_MOTION } from './organ-veil/organ-map.ts';
 import { FrameProbe, LITE_FRAME_MS } from '../state/lite.ts';
 import { aaMode, canvasBuffers } from './post-aa.ts';
 import { INSPECT } from './vessels/debug-view.ts';
@@ -80,10 +80,11 @@ export function wireScene(): void {
   wired = true;
   cel.bindData(vesselData.texture);
   unwire.push(clock.on('engine', (f) => {
-    if (vesselData.update(latest.frame, latest.version, f.time)) { if (vesselData.fresh) cel.dataChanged(); clock.invalidate('vessel-data'); }
+    if (vesselData.update(latest.frame, latest.version, clock.motionAt(f.time))) { if (vesselData.fresh) cel.dataChanged(); clock.invalidate('vessel-data'); }
     if (vesselData.easing) clock.invalidate('patient-glide');
   }, 0, { name: 'vessel data' }));
-  unwire.push(clock.on('tween', (f) => frames.run(f.time), 0, { name: 'gestures' }));
+  // (the glides run on the one stall rule's time line, so a stalled frame pauses them where they stood: 19 Dec review A-1)
+  unwire.push(clock.on('tween', (f) => frames.run(clock.motionAt(f.time)), 0, { name: 'gestures' }));
   unwire.push(clock.on('camera', (f) => {
     const moved = cel.update(f.time, f.motionDt);
     // (what the scene's update went to, by system: a slow frame in ?perf names it, "camera: scene lens")
@@ -113,7 +114,7 @@ function SceneBridge() {
   // The lite figure's first-frames check (state/lite.ts FrameProbe): until the device or the person has decided, the first five drawn frames of the figure
   // are timed; a machine that averages over 250 ms picks lite for itself.
   const probe = useRef<FrameProbe | null>(useSettings.getState().liteBy === null ? new FrameProbe() : null);
-  // The renderer lost its context. Before the first picture the splash cannot wait for a figure that will not come (boot/ready.ts says so, with Reload and the 2D link). After it, the figure is kept and brought back
+  // The renderer lost its context. Before the first picture the splash cannot wait for a figure that never comes (boot/ready.ts: Reload, the old link). After it, the figure is kept and brought back
   // (scene/context-loss.ts): the render phase pauses, a note fades in, and on restore the warm-up runs again (three re-sends its own textures, targets and geometry; it does not know which programs were warm).
   const rewarm = useRef<() => void>(() => undefined);
   useEffect(() => watchContext(gl.domElement, {
@@ -341,31 +342,24 @@ function SceneBridge() {
     clock.invalidate('look');
   }), [gl]);
 
-  // Settings > Figure detail caps the pixel ratio; with Sharp while moving off, the figure drops to 1x while a gesture or a camera move runs and comes back sharp when it settles (2D's rule)
+  // Settings > Figure detail caps the pixel ratio; with Sharp while moving off, the figure drops to 1x while a gesture or a camera move runs and comes back sharp when it settles
   const setDpr = useThree((s) => s.setDpr);
   useEffect(() => {
-    let was = -1, settle: TimerId | null = null, applied = 0;
-    // N1: the governor judges the frames that are drawn (detail-governor.ts); a notch it asks for is taken at rest, so the figure never changes size under a move
-    const gov = newGovernor(clock.now());
+    let was = -1, settle: TimerId | null = null;
+    // (the figure's detail never steps down by itself: he asked for full detail always, 19 Dec, docs/decisions.md)
     const apply = () => {
       const st = useSettings.getState();
       const moving = !!(cel.rig.isMoving || gesturesRef.current?.active);
-      if (!moving) applied = st.autoDetail ? gov.drop : 0;
-      // (a notch is a rung down this screen's own ladder of ratios, quality.ts)
-      const d = figureDpr(st.figureDetail, st.sharpMoving, moving, window.devicePixelRatio || 1, st.lite, stagePixels(), applied);
-      if (d !== was) { was = d; setDpr(d); setLiveDpr(d); clock.invalidate('figure-detail'); document.documentElement.dataset.detailDrop = String(applied); }
+      if (MAP_MOTION.moving !== moving) { MAP_MOTION.moving = moving; clock.invalidate('figure-detail'); }
+      const d = figureDpr(st.figureDetail, st.sharpMoving, moving, window.devicePixelRatio || 1, st.lite, stagePixels());
+      if (d !== was) { was = d; setDpr(d); setLiveDpr(d); clock.invalidate('figure-detail'); }
       // (no frame runs once everything has stopped, so a motion that ended between frames is looked at again shortly)
       clock.cancel(settle);
-      if (moving && (!st.sharpMoving || (st.autoDetail ? gov.drop : 0) !== applied)) settle = clock.after(apply, 200);
+      // (always: the organ map is a quarter while the camera moves and comes back to half when it settles)
+      if (moving) settle = clock.after(apply, 200);
     };
     apply();
     const off = clock.on('camera', apply, 1, { name: 'figure detail' });
-    // (only a frame that followed a frame that drew the figure: a card glide's frames cost the figure nothing, and would read as calm)
-    const offGov = clock.on('tags', (f) => {
-      if (!useSettings.getState().autoDetail || !f.prevFig) return;
-      const was = gov.drop;
-      if (govern(gov, f.time, f.dt, f.prevMs, f.pace) !== was) { clock.cancel(settle); settle = clock.after(apply, 200); }
-    }, 90, { name: 'detail governor' });
     const un = useSettings.subscribe(apply);
     // (a window that grows past the pixel budget, or shrinks back under it, changes the ratio at once)
     window.addEventListener('resize', apply);
@@ -378,7 +372,7 @@ function SceneBridge() {
       ratioQuery?.addEventListener('change', onRatio);
     };
     watchRatio();
-    return () => { off(); offGov(); un(); window.removeEventListener('resize', apply); ratioQuery?.removeEventListener('change', onRatio); clock.cancel(settle); };
+    return () => { off(); un(); window.removeEventListener('resize', apply); ratioQuery?.removeEventListener('change', onRatio); clock.cancel(settle); };
   }, [setDpr]);
 
   // The lite figure paces its frames (clock.setFrameFloor): about 20 a second, the same frames further apart. Its pixel ratio is the Figure detail
@@ -391,10 +385,10 @@ function SceneBridge() {
     return () => { un(); clock.setFrameFloor(0); };
   }, []);
 
-  // the figure's gestures (src/scene/gesture/): turn, pinch, pan, wheel and trackpad, the 2D app's pan and zoom ported
+  // the figure's gestures (src/scene/gesture/): turn, pinch, pan, wheel and trackpad, pan and zoom
   useEffect(() => {
     const el = gl.domElement;
-    // what a tap or a double tap at (x, y) is on: a station's label above the figure first, the structure it stands for (2D's label is a button over the stage: src/ui/action/label-tap.ts),
+    // what a tap or a double tap at (x, y) is on: a station's label above the figure first, the structure it stands for (a label is a button over the stage: src/ui/action/label-tap.ts),
     // else the vessel or organ under the point
     const hitAt = (x: number, y: number, touch: boolean) => {
       const node = cel.view === 'body' ? labelAt(x, y) : null;
@@ -410,7 +404,7 @@ function SceneBridge() {
       centre: () => cel.rig.roomCentre(),
       fitRect: () => cel.rig.fitRect(),
       // (the sinusoid and the lobule keep their subject framed, and Anatomy never rests zoomed out past its fit (owner, 20 Nov: "spring back zoom to fit when i try to zoom out"): a pinch out stretches a little and springs back on release)
-      // Zoom limits are 2D's, measured on the WHOLE figure (the body, the whole Circuit map), not on the shot now up: from a close shot (a pick, a Tests shot, a Circuit slide's box) a pinch or − reaches the whole figure and
+      // Zoom limits are measured on the WHOLE figure (body or Circuit map), not on the shot now up: from a close shot (a pick, a Tests shot, a Circuit box) a pinch or − reaches the whole figure and
       // no further (the least rests at its fit), and the most is 6 x its fit, never 6 x the close-up. The lobule and the sinusoid keep their own subject framed (limits on their own fit).
       kMin: () => (cel.view === 'sinusoid' || cel.view === 'lobule' ? 1 : zoomLimits(wholeHome(), 1).kMin),
       kMax: () => (cel.view === 'sinusoid' || cel.view === 'lobule' ? K_MAX : zoomLimits(wholeHome(), 1).kMax),
@@ -425,11 +419,11 @@ function SceneBridge() {
       holdTurn: () => cel.rig.inspectOn,
       orbitPitch: () => cel.rig.pitchAngle,
       setOrbitPitch: (rad) => { const changed = cel.rig.setOrbitPitch(rad); if (changed) clock.invalidate('orbit'); return changed; },
-      // a tap picks what 2D's does (src/ui/action/tap-select.ts): a vessel, an organ (liver with its lobe, heart, spleen) or the belly's fluid; a tap on nothing puts the selection away
+      // a tap picks (src/ui/action/tap-select.ts): a vessel, an organ (liver with its lobe, heart, spleen) or the belly's fluid; a tap on nothing puts the selection away
       tap: (x, y, touch) => {
-        if (cel.view === 'sinusoid' && sinusoidTap(x, y, talkOn())) return;   // (2D's explain rule: a tap on a sinusoid name, in a talk: sinusoid/explain-store.ts)
+        if (cel.view === 'sinusoid' && sinusoidTap(x, y, talkOn())) return;   // (the explain rule: a tap on a sinusoid name, in a talk: sinusoid/explain-store.ts)
         if (talkOn()) return;
-        if (cel.view === 'lobule') { const h = cel.pickLobule(x, y, raycaster.current); lobulePicked(h ? lobuleSel(h) : null, h); return; }   // (the lobule's parts, by 2D's own rule: lobule/pick.ts)
+        if (cel.view === 'lobule') { const h = cel.pickLobule(x, y, raycaster.current); lobulePicked(h ? lobuleSel(h) : null, h); return; }   // (the lobule's parts, by its own rule: lobule/pick.ts)
         tapSelect(hitAt(x, y, !!touch), { picked: cel.highlight.picked, pick: (id) => sceneApi.pick(id), body: cel.view === 'body' });
       },
       // a finger's tap on a vessel or organ the tap would pick (Anatomy and Circuit, free play) picks at once; on empty space, the lobule and the sinusoid it waits out a double tap (INT-04)
@@ -484,7 +478,7 @@ function SceneBridge() {
         openContextMenu(x, y, !!touch, { sel, open: () => tapSelect(hit, { picked: cel.highlight.picked, pick: (id) => sceneApi.pick(id), body: true }, false) });
       },
     }, {
-      now: () => clock.now(),
+      now: () => clock.now(), motionNow: () => clock.motionAt(),
       ask: frames.ask, cancel: frames.cancel,
       // (the controller keeps numeric handles, as its tests do; the clock's own handles are opaque, so they are kept here by number)
       timer: (fn, ms) => { const n = ++gestureTimerN; gestureTimers.set(n, clock.after(() => { gestureTimers.delete(n); fn(); }, ms)); return n; },

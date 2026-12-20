@@ -1,8 +1,8 @@
-// The TIPS figure of Tests > IR > TIPS as one chart frame (2D tips-figure.js): the stent drawn to scale, the veins either side, the device as a cut view, the waist's and the end stenosis's brackets,
+// The TIPS figure of Tests > IR > TIPS as one chart frame (tips-figure.js): the stent drawn to scale, the veins either side, the device as a cut view, the waist's and the end stenosis's brackets,
 // the three Doppler gates' numbers and the two ends' under it, and (chart) the chart on the same x: Velocity (the scanner's along the path, the usual range as a band, a dot at each gate) or
-// Pressure (the pressure along it, the PPG's bracket at the left edge, the drop across the stent at its hepatic end). Every number and every row is the 2D file's own (copied/figure-parts.copied.js:
+// Pressure (the pressure along it, the PPG's bracket at the left edge, the drop across the stent at its hepatic end). Every number and every row is the file's own (kit/figure-parts.js:
 // figLayout, xOf, vTop, pTop, the words); the pieces are drawn on the shared chart GL as a frame, in the same order and with the same looks (chart-looks/stent.js tf.*), each piece carrying
-// the strength the 2D piece held (the lens crossfades by strength, so the frame keeps the same pieces and a Chart glides between two of them).
+// the strength the piece held (the lens crossfades by strength, so the frame keeps the same pieces and a Chart glides between two of them).
 import { PSG } from '../../../engine/hv-flag.ts';
 import type { ChartCtx } from '../../charts/Chart.tsx';
 import { look, type Look } from '../../charts/looks.ts';
@@ -15,25 +15,25 @@ import { spanRate, spanTail } from '../../charts/profile/model.ts';
 import { samplerFor } from '../../../scene/lenses/model.ts';
 import { stentColourAt } from '../../../scene/lenses/stent-lens.ts';
 import { waistSpan, endSpan, profileAt, lumenShown, waistShown } from '../../../engine/hales/portal/stent-geom.js';
-import { stentCutD, bareOf } from '../../../scene/procedures/copied/stent-mesh.js';
+import { stentCutD, bareOf } from '../../../scene/procedures/kit/stent-mesh.js';
 import { TRACE_N, makeTrace } from '../../../engine/hales/portal/stent-trace.js';
 import {
   N_PROFILE, gateIndex, int, scanK, stentNormal, stentOutline, ten, traceFor, traceIn, type StentState,
 } from '../../charts/stent/model.ts';
 import {
   GATES, GUTTER, HEAD, figLayout, mmWord, dpWord, ppgWord, waistWord, sampleAt, xOf, vTop, pTop,
-} from './copied/figure-parts.copied.js';
+} from './kit/figure-parts.js';
 import { clamp } from '../../../shared/num.ts';
 
 export type TipsLens = 'velocity' | 'pressure';
 const H = { host: 'stent' };
 const mul = (c: Rgba, k: number): Rgba => [c[0], c[1], c[2], c[3] * k];
 const mix = (a: Rgba, b: Rgba, t: number): Rgba => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t];
-/** The 2D figure's word sizes: the gates' and the brackets' numbers 12, the veins' names and the chart's captions 11 (the chart type's floor is 12 px, looks.ts MIN_WORD). */
+/** The figure's word sizes: the gates' and the brackets' numbers 12, the veins' names and the chart's captions 11 (the chart type's floor is 12 px, looks.ts MIN_WORD). */
 const W12 = 12, W11 = 12;
 const SLICES = 64, VEIN_SLICES = 28;
 
-/** What the figure's SVG held in fixed pieces and the 2D file kept in closures: the usual-range word's spot and the PPG word's spot are kept between frames so a word never hops about as a slider moves. */
+/** What the SVG kept in closures: the usual-range word's spot and the PPG word's spot are kept between frames so a word never hops about as a slider moves. */
 export interface FigKeep {
   usualPick: number;
   /** the y the PPG word stands at (0: not placed yet) */
@@ -41,7 +41,7 @@ export interface FigKeep {
 }
 export const newKeep = (): FigKeep => ({ usualPick: 0, ppgPick: 0 });
 
-/** The wires of the cut stent in the order the 2D piece draws them. */
+/** The wires of the cut stent in the order the piece draws them. */
 const WIRES = ['backBare', 'backCov', 'frontBare', 'frontCov', 'glint', 'band', 'tab'] as const;
 /** The path strings of the device (M and L only, with Z closing the cover's bands) as polylines, one per sub path. */
 export function subPaths(d: string): { pts: number[]; closed: boolean }[] {
@@ -59,7 +59,7 @@ export function subPaths(d: string): { pts: number[]; closed: boolean }[] {
 }
 
 /** What the frame is made from, and what it is told about the figure's kind (a vessel card's is the stent alone; Tests > IR > TIPS has the chart). */
-export interface FigOpts { lens: TipsLens; labels?: boolean; chart?: boolean; keep?: FigKeep; /** the vessel card's compact figure: the rows packed tighter (CARD_TOP, CARD_GATE) and the veins outlined as the stent is */ card?: boolean; /** the Doppler third a slide reads: a band behind it from the brackets' row down to the gates' ticks (2D `gate`) */ gate?: 'proximal' | 'mid' | 'distal' | null;
+export interface FigOpts { lens: TipsLens; labels?: boolean; chart?: boolean; keep?: FigKeep; /** compact */ card?: boolean; /** Doppler third */ gate?: 'proximal' | 'mid' | 'distal' | null;
   /** the room the pane has for the chart's own box and all that stands above it (Tests sheet, ir pane): where it is short the chart gives way, never under TIPS_CHART_MIN */
   room?: number }
 /** What stands in the TIPS pane above the stent drawing: the head Seg (50), the stent's title row (44, the lens Seg at the tap size), the numbers line (20) and the two 8 px gaps. */
@@ -102,7 +102,7 @@ export function tipsFigureFrame(st: StentState, c: ChartCtx, o: FigOpts): Frame 
   const W = Math.max(200, c.w);
   const L = figLayout(W, { labels, chart }) as Record<string, number>;
   if (chart && o.room !== undefined) {
-    // (the chart's box shortened: the rows the 2D layout sets from its foot follow it, figure-parts.copied.js figLayout)
+    // (the chart's box shortened: the rows the layout sets from its foot follow it, figure-parts.js figLayout)
     const chH = tipsChartH(L.chH!, L.heroH!, o.room);
     L.chH = chH; L.plotBot = L.cTop! + chH - 4; L.pZero = L.cTop! + chH - 4 - 52; L.h = L.heroH! + 6 + chH;
   }
@@ -253,7 +253,7 @@ export function tipsFigureFrame(st: StentState, c: ChartCtx, o: FigOpts): Frame 
 }
 
 interface ChartIn { lens: TipsLens; ex: number; cm: number; ivc: number; len: number; sh: StentState['sh']; keep: FigKeep }
-/** The velocity axis's and the pressure axis's round tops for this stent (the 2D follower glided these as they stepped; a Chart glides the frame). */
+/** The velocity axis's and the pressure axis's round tops for this stent (the follower glided these as they stepped; a Chart glides the frame). */
 export function axesOf(st: StentState): { vHi: number; pHi: number } {
   const t = traceFor(traceIn(st), makeTrace()), kd = scanK(st.id);
   let mx = 0;

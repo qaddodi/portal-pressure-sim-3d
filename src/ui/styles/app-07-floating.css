@@ -22,8 +22,8 @@
 .topbar #viewSeg, .topbar .sb-right > .chip-btn, .topbar .lens-btn { box-shadow: var(--shadow-pill); background: var(--glass); }
 .topbar #viewSeg { padding: 3px; border-radius: var(--r-card); }
 .topbar #viewSeg button { padding: 6px 12px; }
-.topbar .sb-right > .chip-btn { border-color: transparent; height: 40px; border-radius: var(--r-control); }
-.topbar .lens-btn { height: 46px; border-radius: var(--r-control); border-color: transparent; padding: 0 10px; }
+.topbar .sb-right > .chip-btn { border-color: transparent; height: var(--bar-h); border-radius: var(--r-control); }
+.topbar .lens-btn { height: var(--bar-h); border-radius: var(--r-control); border-color: transparent; padding: 0 10px; }
 @media (hover: hover) { .topbar .lens-btn { --hv-bg: var(--surface); } .topbar .lens-btn:hover::before { opacity: 1 } }
 /* Narrower screens: the figure's controls take a row of their own under the pills. */
 @media (max-width: 1599px) {
@@ -32,13 +32,12 @@
 /* One row: make room by keeping the labels that matter. */
 @media (min-width: 1600px) and (max-width: 1799px) {
   .top-right .pal-l, .top-right .pal-btn kbd { display: none; }
-  .top-right .pal-btn { width: 38px; padding: 0; justify-content: center; }
+  .top-right .pal-btn { width: var(--bar-h); padding: 0; justify-content: center; }
 }
 
-.tb-act { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; min-height: 38px; padding: 0 11px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-2); cursor: pointer; font: 600 var(--t-body) var(--font-ui); position: relative; white-space: nowrap; }
+.tb-act { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: var(--bar-h); min-height: var(--bar-h); padding: 0 11px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-2); cursor: pointer; font: 600 var(--t-body) var(--font-ui); position: relative; white-space: nowrap; }
 @media (hover: hover) { .tb-act { --hv-bg: var(--surface-2); } .tb-act:hover::before { opacity: 1 } .tb-act:hover { color: var(--text); } }
 .tb-act :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
-.tb-act[aria-pressed="true"], .tb-act[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent-ink); }
 .top-right .measure-launch { border: 0; }
 
 /* The vitals dock: the play bar and the four key readouts in one floating card at the bottom.
@@ -139,13 +138,12 @@
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .tb-id .menu-btn { flex: 1 1 auto; min-width: 0; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .top-right .ib,
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .top-right .pal-btn,
-:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .tb-act { min-width: 36px; width: auto; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .tb-act { min-width: var(--bar-h); width: auto; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .top-right .ib,
-:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .top-right .pal-btn { width: 36px; padding: 0; justify-content: center; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .top-right .pal-btn { width: var(--bar-h); padding: 0; justify-content: center; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar .stage-bar.top { gap: 6px; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar #viewSeg button { padding: 6px 8px; }
-:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar .lens-btn { height: 40px; padding: 0 6px; }
-:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar .sb-right > .chip-btn { height: 40px; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar .lens-btn { padding: 0 6px; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .vdock { left: var(--dock-l); right: var(--dock-r); width: auto; transform: none; bottom: calc(var(--safe-b) + 6px); border-radius: var(--r-card); }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .vdock .stage-bar.bottom { height: 52px; padding: 0 6px; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .readouts { padding-bottom: 0; border-top: 0; }
@@ -185,7 +183,7 @@
 /* ── Floating layout, second pass ─────────────────────
    One system for every floating piece: pills 12 px round, cards 16 px, the same shadow, controls
    40 px high (36 on a phone), and the same short slide when a card opens. */
-.app { --pill-h: 46px; --ctl-h: 40px; }
+.app { --pill-h: 46px; --ctl-h: var(--bar-h); }
 
 /* The main menu: the first thing in the top bar, named after the current mode. */
 .menu-btn { display: inline-flex; align-items: center; gap: 8px; height: var(--ctl-h); padding: 0 8px 0 4px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text); cursor: pointer; font: inherit; flex: none; }
@@ -239,8 +237,8 @@
 @keyframes um-ghost-out { to { opacity: 0; } }
 .um-empty .um-other { display: inline-flex; margin-top: 6px; color: var(--accent-ink); }
 .um-empty .um-other[hidden] { display: none; }
-.umenu:has(.um-empty:not([hidden])) .um-cols { flex: 0 0 auto; }
-.umenu:has(.um-empty:not([hidden])) .um-empty { flex: 1 1 auto; }
+.umenu.umenu.umenu.um-none .um-cols { flex: 0 0 auto; }
+.umenu.umenu.umenu.um-none .um-empty { flex: 1 1 auto; }
 .um-col { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px 10px; }
 /* A list with more below fades out at the bottom, as the docked cards do, so a heading is never cut by the footer's line. */
 .um-col.more, .um-cols.more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
@@ -298,7 +296,7 @@
 .sheet-plate { display: none; }
 /* A plate gliding to a new size by transform (plate-glide.js): the box's own glass steps aside for the nine pieces, which carry it. */   /* (kept between glides, plate-glide.js platePieces) */
 /* A pill lent a face for its glide (topbar-motion growPill): its own glass steps aside while the face is its child, and returns when the face goes. */
-.tb-face-borrows { background: transparent !important; box-shadow: none !important; }   /* (set with the lent face, topbar-motion.copied.js; not `:has(> .tb-face-lent)`: a subject that names nothing restyled the whole page) */
+.tb-face-borrows { background: transparent !important; box-shadow: none !important; }   /* (set with the lent face, topbar-motion.js; not `:has(> .tb-face-lent)`: a subject that names nothing restyled the whole page) */
 /* (the words' cut: two opposite translates reveal or hide them as the card's height changes, menu.js pvResize; no clip-path) */
 .um-pv-cut, .um-pv-cutin { position: relative; }
 .um-pv.pv-resizing .um-pv-cut { overflow: hidden; }
@@ -416,7 +414,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 /* A tablet in landscape and a laptop keep one row by shortening labels. */
 @media (max-width: 1599px) {
   .top-right .pal-l, .top-right .pal-btn kbd, .legend .lg-title { display: none; }
-  .top-right .pal-btn { width: 38px; padding: 0; justify-content: center; }
+  .top-right .pal-btn { width: var(--bar-h); padding: 0; justify-content: center; }
   .lg-scale { width: 128px; }
 }
 @media (max-width: 1239px) { #btnBlood > span, #btnBlood .chev, #btnLobuleLayers > span, #btnLobuleLayers .chev { display: none; } }
@@ -434,7 +432,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 /* Zoom: one small pill on the right, clear of the dock and of any card on the right. */
 .zoom-pill { position: absolute; z-index: var(--z-hud); display: flex; flex-direction: column; gap: 2px; padding: 3px; border-radius: var(--r-card); background: var(--glass); box-shadow: var(--shadow-pill);
   right: calc(var(--safe-r) + var(--gap)); bottom: calc(var(--bot-occ, 120px) + 8px); transform: translateX(calc(-1 * var(--fs-zoom-r, 0px))); transition: opacity var(--d-surface, .42s) var(--ease), translate var(--d-small) var(--ease), transform var(--d-small) var(--ease); translate: 0 calc(-1 * var(--sheet-h, 0px)); }   /* (transform: it glides aside with a side card, as the figure does, instead of jumping by the card's width; --fs-zoom-r is the room only the cards that reach the pill's own rows take (free-stage.js): Treat, which ends 160 px above it, no longer moves it; a transform, not right, so the glide runs off the main thread and lays nothing out: round 2 review, RF2) */
-.zoom-pill .ib, .zoom-pill .stage-fit, .zoom-pill .stage-rotate { position: relative; translate: none; width: 36px; height: 36px; min-width: 0; min-height: 0; box-shadow: none; background: transparent; right: auto; bottom: auto; }
+.zoom-pill .ib, .zoom-pill .stage-fit, .zoom-pill .stage-rotate { position: relative; translate: none; width: var(--hit); height: var(--hit); min-width: 0; min-height: 0; box-shadow: none; background: transparent; right: auto; bottom: auto; }
 @media (hover: hover) { .zoom-pill .ib { --hv-bg: var(--surface-3); } .zoom-pill .ib:hover::before { opacity: 1 } }
 /* On a pointer device (a trackpad or wheel zooms) the pill rests at low ink and comes to full ink under the pointer, with focus, or while
    the view is away from its fit, where Fit is the button that matters (looks review L6). Touch keeps it at full: it is a real control there.
@@ -486,7 +484,6 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 .instrument-workspace .dock-head { flex-direction: column; align-items: stretch; height: auto !important; padding: var(--card-head-pad) !important; gap: 0; flex-wrap: nowrap !important; }
 .instrument-workspace .dock-title { display: flex; align-items: center; gap: 8px; margin: -4px 0; padding: 4px 0; min-width: 0; font: 600 var(--t-name)/1.2 var(--font-ui); color: var(--text); cursor: default; flex: 0 1 auto; }   /* (4 px padding the margin takes back: the title keeps the tap height it had at 16 px, tests/tap-size.test.ts) */
 .instrument-workspace .dock-title .dt-l { white-space: nowrap; overflow: hidden; max-width: none; }
-.instrument-workspace .dock-head .ib { width: 32px; height: 32px; }
 .instr-hint { margin: -4px 12px 10px; padding: 6px 10px; border-radius: var(--r-inner); background: var(--accent-soft); color: var(--accent-ink); font-size: var(--t-cap); }
 .instrument-workspace .dock-body { border-top: 1px solid var(--hairline); }
 .instrument-workspace .dock-body.stack { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
@@ -510,12 +507,11 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 }
 
 /* Phone and small landscape */
-:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .app { --pill-h: 42px; --ctl-h: 36px; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .app { --pill-h: 42px; --bar-h: min(var(--hit), 36px); }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .menu-btn { padding: 0 4px 0 3px; gap: 4px; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar .sb-right { padding: 0 2px; }
 /* (no `transform: none` here: the pill's aside, translateX(-var(--fs-zoom-r)), is 0 with nothing open, and a phone held sideways needs it while Treat or Why stands at the right) */
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .zoom-pill { flex-direction: row; right: calc(var(--safe-r) + 8px); }
-:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .zoom-pill .ib { width: 36px; height: 36px; }
 /* A phone in landscape keeps a slim row of the four readouts beside the play bar. */
 :where(:root[data-layout="phone-side"]) .readouts { display: block; }
 :where(:root[data-layout="phone-side"]) .vdock { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "st st" "tl ro"; }
@@ -590,7 +586,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
    pill's 2 px gap. (After the phone rules, which size every button in the pill.) */
 .zoom-pill .stage-rotate.ib { width: 0; height: 0; margin: -1px; overflow: hidden; opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
-.cmap .zoom-pill .stage-rotate.ib { width: 36px; height: 36px; margin: 0; opacity: 1; visibility: visible; pointer-events: auto;
+.cmap .zoom-pill .stage-rotate.ib { width: var(--hit); height: var(--hit); margin: 0; opacity: 1; visibility: visible; pointer-events: auto;
   transition: opacity var(--d-small) var(--ease) var(--d-flip), visibility 0s; }
 #app.sin-focus .zoom-pill .stage-rotate.ib { width: 0; height: 0; margin: -1px; opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
@@ -609,7 +605,6 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 .instr-tab[aria-selected="true"] > :is(svg, .ic) { stroke: var(--accent); }
 .instr-tabs.seg-glide::before { border-radius: 7px; box-shadow: var(--shadow-raised); }
 @media (forced-colors: none) { .instr-tabs.seg-glide .instr-tab[aria-selected="true"] { background: none; box-shadow: none; } }
-.instr-tab[data-slot="1"]::after, .instr-tab[data-slot="2"]::after { content: attr(data-slot); position: absolute; top: -4px; right: -2px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 600 var(--t-cap)/16px var(--font-ui); text-align: center; }
 .picking .instr-tab:not([aria-selected="true"]) { box-shadow: inset 0 0 0 1px var(--accent); }
 /* Narrow: the name under a small icon, so all five fit in one row. */
 @container ws (max-width: 560px) {

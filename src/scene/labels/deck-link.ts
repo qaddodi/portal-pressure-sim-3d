@@ -11,7 +11,7 @@ import { useLabels } from './store.ts';
 import { KEY_LENSES, STAIN_KEY, keyPlace, keyModel, keyNameShown } from './key.ts';
 import { keyRise, keySizeOf, keyFormOf } from './key-dock.ts';
 import type { Viewport } from '../../shared/layout/device.ts';
-import { isSideways } from '../../shared/layout/rules2d.ts';
+import { isSideways } from '../../shared/layout/card-rules.ts';
 import { DEFAULT_LENS, type LensId } from '../lenses/model.ts';
 import { shownLens } from '../lenses/in-view.ts';
 import { dataKeys, type DataAt } from '../../ui/cards/keep.ts';
@@ -155,12 +155,12 @@ export function pressLens(lens: string): void {
   useLabels.getState().set({ pressed: lens, key: keyHomes({ own: null, buttons: true, pressed: lens, cardStands: keyCardStands(stops, deck?.id, data) }).dock });
 }
 
-/** The copied 2D slide a played slide came from (a talk ported from 2D keeps its words in `copiedOf`). */
+/** The copied slide a played slide came from (a copied talk keeps its words in `copiedOf`). */
 export const copiedSlideOf = (deckId: string | undefined, slide: Slide): CopiedSlide | undefined => (deckId ? copiedOf(deckId)?.slides.find((x) => x.id === slide.id) : undefined);
 
 /** What the labels show at a position: the stations the slide names, and the catheter state. The case card (a beat before the slide) names
- *  nothing and shows no reading: nothing has been measured yet. The quick check keeps the result on the figure. A slide ported from 2D names what its
- *  own fields name (figure-plan.ts: the stations its `labels` and the words of its line point at, in the colours of the 2D targets). */
+ *  nothing and shows no reading: nothing has been measured yet. The quick check keeps the result on the figure. A copied slide names what its
+ *  own fields name (figure-plan.ts: the stations its `labels` and the words of its line point at, in the colours of its targets). */
 export function labelsAt(stops: Stop[], pos: { stop: number; beat: number }, deckId?: string, data?: readonly (DataAt | null)[]): LabelsAt {
   if (!stops.length) return NONE();
   const s = stops[pos.stop];

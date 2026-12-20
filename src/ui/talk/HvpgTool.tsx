@@ -1,4 +1,4 @@
-// The HVPG catheter's tracing as a slide's data card (2D tool-hvpg.js, `tool: { kind: 'hvpg' }`): the one pressure monitor on the HVPG script, the readings the slide's state settles at.
+// The HVPG catheter's tracing as a slide's data card (the tool-hvpg.js, `tool: { kind: 'hvpg' }`): the one pressure monitor on the HVPG script, the readings the slide's state settles at.
 //   catheter: true on a slide whose figure has the catheter (cath 'free' | 'wedge' | 'result'): the card shows the step the catheter is at, the slide's number as the callout prints it, and the
 //     trace rides the balloon: arriving on the wedge slide, the pressure rises over the balloon's own fill time; arriving on 'result' holds the finished tracing.
 //   no catheter: stepped onto going forward it shows the free pressure and waits; each Next takes the next reading (the balloon up and the pressure riding it to the wedge, then the HVPG); Back
@@ -6,31 +6,32 @@
 // The trace is recorded as the clock passes (trace-tape, in the copied monitor): a jump writes the finished tape at once, a step writes it as time runs. Pure parts: stepsOf, targetOf.
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { clock, DOM } from '../../clock/frame.ts';
+import { smoothstep } from '../../shared/motion.ts';
 import { latest } from '../../engine/index.ts';
 import { Monitor, type MonSource } from '../tests/ir/Monitor.tsx';
 import { ChartEnv } from '../charts/Chart.tsx';
 import { hvpgFrame, type TraceSt } from '../tests/ir/hvpg.ts';
-import { T, newWave, syncWave } from '../tests/copied/hvpg-clock.copied.js';
+import { T, newWave, syncWave } from '../tests/kit/hvpg-clock.js';
 import { HVPG_STEPS, STEP_T, stepsOf, levelsOf, startAt } from './hvpg-plan.ts';
 import { setToolStep } from './tool-step.ts';
 import { claimSlide } from './slide-claim.ts';
 import { cathScript } from '../deck/cath-clock.ts';
 import { tenthGap } from '../../engine/hales/core/gap.js';
 import { wedgeNotIsolated } from '../../engine/hv-flag.ts';
-import { reduceMotionMQ } from '../tests/copied/motion.copied.js';
+import { reduceMotionMQ } from '../tests/kit/motion.js';
 
 /** How long the tracing's levels take to ease to a new state on the slide (ms). */
 const LEVEL_EASE_MS = 600;
 const REDUCED = (): boolean => !!reduceMotionMQ?.matches;
 
 type Rec = Record<string, unknown>;
-/** What the card was showing when it was last taken down: a card that comes back within a moment (the next slide of the same measurement, or its re-mount) carries on from there (2D card-keep.js). */
+/** What the card was showing when it was last taken down: a card that comes back within a moment (the next slide of the same measurement, or its re-mount) carries on from there (card-keep.js). */
 let kept: { at: number; t: number; at0: number } | null = null;
 const KEEP_MS = 1500;
 
 export function HvpgTool({ fp, cath, catheter, forward, rewedge = false }: { fp: Rec | null; cath: unknown; catheter: boolean; forward: boolean; rewedge?: boolean }) {
   const follow = stepsOf({ catheter }, cath);
-  // (a wedge the engine calls not isolated draws its tracing giving way, no HVPG; the slide says when the balloon is past the branch: hvpg-script.copied.js scriptOf)
+  // (a wedge the engine calls not isolated draws its tracing giving way, no HVPG; the slide says when the balloon is past the branch: hvpg-script.js scriptOf)
   const leak = wedgeNotIsolated(fp);
   const lv = useMemo(() => levelsOf(fp), [fp]);
   const first = useRef(true);
@@ -47,10 +48,10 @@ export function HvpgTool({ fp, cath, catheter, forward, rewedge = false }: { fp:
   useEffect(() => {
     const c = L.current, from = c.lv;
     if (!lv || !from || REDUCED() || (from.fhvp === lv.fhvp && from.whvp === lv.whvp)) { c.lv = lv; c.easing = false; setLvN((x) => x + 1); return; }
-    const t0 = clock.now(), hold = clock.hold('hvpg-tool-levels', DOM);
+    const t0 = clock.motionAt(), hold = clock.hold('hvpg-tool-levels', DOM);
     c.easing = true;
     const off = clock.on('tween', () => {
-      const k = Math.min(1, (clock.now() - t0) / LEVEL_EASE_MS), e = k * k * (3 - 2 * k);
+      const k = Math.min(1, (clock.motionAt() - t0) / LEVEL_EASE_MS), e = smoothstep(k);
       const fhvp = from.fhvp + (lv.fhvp - from.fhvp) * e, whvp = from.whvp + (lv.whvp - from.whvp) * e;
       c.lv = k >= 1 ? lv : { fhvp, whvp, hvpg: tenthGap(whvp, fhvp) as number };
       if (k >= 1) { c.easing = false; end(); setLvN((x) => x + 1); }
@@ -88,10 +89,9 @@ export function HvpgTool({ fp, cath, catheter, forward, rewedge = false }: { fp:
     c.to = to; c.t = from; c.at = at;
     if (!c.lv || from >= to) { c.t = to; c.running = false; setN((x) => x + 1); return; }
     c.running = true; setN((x) => x + 1);
-    let last = clock.now();
     const hold = clock.hold('hvpg-tool', DOM);
-    const off = clock.on('tween', () => {
-      const now = clock.now(), dt = Math.min(clock.hitchCap(100), now - last); last = now;
+    const off = clock.on('tween', (f) => {
+      const dt = f.motionDt;
       // (with the catheter on the figure the card reads the figure's own time (scene-link.ts, the one hvpg-clock script), so the trace steps in the frame the balloon fills; with none, its own)
       c.t = Math.min(c.to, c.follow && cathScript.on ? Math.max(c.t, cathScript.t) : c.t + dt);
       if (c.t >= c.to) { c.running = false; setN((x) => x + 1); c.off?.(); c.off = null; }
@@ -115,7 +115,7 @@ export function HvpgTool({ fp, cath, catheter, forward, rewedge = false }: { fp:
       {!follow && (
         <ol className="mon-steps" aria-label="Readings, one for each Next" data-at={at}>
           {([['FHVP', 'Free pressure'], ['WHVP', 'Wedge pressure'], ['HVPG', 'Wedge minus free']] as const).map(([k, t], i) => (
-            <li key={k} title={t} data-state={i < at ? 'done' : i === at ? 'now' : undefined}><span className="ms-dot"><i className="ms-fill" /><b>{i + 1}</b></span><span>{k}</span></li>
+            <li key={k} title={t} data-state={i < at ? 'done' : i === at ? 'now' : undefined}><span className="ms-dot"><b>{i + 1}</b></span><span>{k}</span></li>
           ))}
         </ol>
       )}

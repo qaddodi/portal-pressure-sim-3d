@@ -1,4 +1,4 @@
-// The live controls of a teaching card, as the 2D presenter's DOM and classes draw them (pz-ab / pz-abb buttons, pz-wi slider, the scale pill): compare buttons that switch the live
+// The live controls of a teaching card, as the presenter's DOM and classes draw them (pz-ab / pz-abb buttons, pz-wi slider, the scale pill): compare buttons that switch the live
 // model (treatments, a patient, another slide's state, the vessel lens), the beta-blocker response, a what-if slider, and the Anatomy / Lobule / Sinusoid pill.
 import { normalOf } from '../controls/normal-band.ts';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
@@ -13,8 +13,9 @@ import { useStates } from '../../decks/hp/calc.ts';
 import { SliderRow } from '../controls/SliderRow.tsx';
 import { midSentence } from './what-if-name.ts';
 import { capturePointer } from '../surface/gesture.ts';
+import { Control } from '../surface/Button.tsx';
 
-/** 2D shows no scale pill (Anatomy, Lobule, Sinusoid) in a talk; kept off here the same. */
+/** No scale pill (Anatomy, Lobule, Sinusoid) in a talk. */
 export const SCALE_PILL = false;
 const SCALE_LABEL = { anatomy: 'Anatomy', lobule: 'Lobule', sinusoid: 'Sinusoid' } as const;
 
@@ -24,7 +25,7 @@ export function SlideControls({ slide, deck }: { slide: Slide; deck: Deck }) {
   if (!c || i < 0) return null;
   return (
     <>
-      {/* 2D draws no scale pill on any slide (presenter-scales.js `scalesOf = () => []`; Mohammad, 12 Nov: "Remove the pill anyways"): a slide that wants the lobule or the sinusoid dives into it with its own camera */}
+      {/* No scale pill on any slide (presenter-scales.js scalesOf; Mohammad, 12 Nov: "Remove the pill anyways"): a slide that wants the lobule or the sinusoid dives into it with its own camera */}
       {SCALE_PILL && c.scales && <ScalePill slide={slide} deck={deck} i={i} />}
       {c.compare && <Compare slide={slide} deck={deck} i={i} />}
       {c.whatIf && <WhatIf slide={slide} deck={deck} i={i} />}
@@ -33,7 +34,7 @@ export function SlideControls({ slide, deck }: { slide: Slide; deck: Deck }) {
   );
 }
 
-/** 2D's one row (ab-short.ts) for ANY row of choices on a teaching card: measured with the full names, then the compact names where it would wrap, then closed up and scaled, then two
+/** The one row (ab-short.ts) for ANY row of choices on a teaching card: measured with the full names, then the compact names where it would wrap, then closed up and scaled, then two
  * balanced rows; again whenever
  *  the card's width changes or the fonts arrive. One hook for every row (the compare chips and the scale pill alike), so a row of choices cannot stand unfitted: Mohammad, 25 Nov, "in
   * teaching slides make sure
@@ -73,10 +74,10 @@ function Compare({ slide, deck, i }: { slide: Slide; deck: Deck; i: number }) {
   const buttons = (
     <div ref={row} className="pz-ab" role="group" aria-label={name}>
       {opts.map((o, k) => (
-        <button key={k} type="button" className="pz-abb" aria-pressed={on === k} {...(o.short ? { 'data-full': o.label, 'data-short': o.short, 'aria-label': o.label, title: o.label } : {})}
+        <Control key={k} type="button" className="pz-abb" aria-pressed={on === k} {...(o.short ? { 'data-full': o.label, 'data-short': o.short, 'aria-label': o.label, title: o.label } : {})}
           onClick={() => { setOn(k); notePartPress(deck.id, slide.id, k, own); void pickCompare(deck, i, o); }}>
           {o.short ? <><span className="ab-f">{o.label}</span><span className="ab-s" aria-hidden="true">{o.short}</span></> : o.label}
-        </button>
+        </Control>
       ))}
     </div>
   );
@@ -103,7 +104,7 @@ function WhatIf({ slide, deck, i }: { slide: Slide; deck: Deck; i: number }) {
   );
 }
 
-/** A button that works only while it is held (2D strainEl): pressed, the engine's Valsalva starts; let go (a lost pointer, a blur, a hidden page, the slide leaving too), the model recovers. */
+/** A button that works only while it is held: pressed, the engine's Valsalva starts; let go (a lost pointer, a blur, a hidden page, the slide leaving too), the model recovers. */
 function Strain({ label, slideKey }: { label: string; slideKey: string }) {
   const [down, setDown] = useState(false);
   const release = () => { setDown(false); strainHold(false); };
@@ -115,11 +116,11 @@ function Strain({ label, slideKey }: { label: string; slideKey: string }) {
   }, [slideKey]);
   return (
     <div className="pz-ab pz-strain" role="group" aria-label="Strain on the live model" data-own="">
-      {/* lint-ok raw-button: a hold button reads the pointer going down and up, which the shared button does not carry */}
-      <button type="button" className="pz-abb pz-strain-b" data-hold="" aria-pressed={down} aria-label={`${label}: press and hold, let go to recover`} title="Press and hold"
+      <Control className="pz-abb pz-strain-b" data-hold="" aria-pressed={down} aria-label={`${label}: press and hold, let go to recover`} title="Press and hold"
         onPointerDown={(e) => { if (e.button) return; capturePointer(e.currentTarget, e.pointerId); press(); }}
         onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onBlur={release} onContextMenu={(e) => e.preventDefault()}
-        onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } }} onKeyUp={(e) => { if (e.key === ' ' || e.key === 'Enter') release(); }}>{label}</button>
+        onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } }}
+        onKeyUp={(e) => { if (e.key === ' ' || e.key === 'Enter') release(); }}>{label}</Control>
     </div>
   );
 }
@@ -132,13 +133,13 @@ export function ScalePill({ slide, deck, i }: { slide: Slide; deck: Deck; i: num
   return (
     <div ref={row} className="pz-ab" role="group" aria-label="Scale">
       {list.map((sc) => (
-        <button key={sc} type="button" className="pz-abb" aria-pressed={on === sc} onClick={() => { setOn(sc); pickScale(deck, i, sc, sc === own ? undefined : cam[sc]); }}>{SCALE_LABEL[sc]}</button>
+        <Control key={sc} type="button" className="pz-abb" aria-pressed={on === sc} onClick={() => { setOn(sc); pickScale(deck, i, sc, sc === own ? undefined : cam[sc]); }}>{SCALE_LABEL[sc]}</Control>
       ))}
     </div>
   );
 }
 
-/** The time-lapse's counter under the words: a bar and "Day 12 of 60" (or "from → to"), as the 2D presenter draws it; a lapse that does not play on the figure reads as done. */
+/** The time-lapse's counter under the words: a bar and "Day 12 of 60" (or "from → to"), as the presenter draws it; a lapse that does not play on the figure reads as done. */
 /** Every time-lapse slide says, on its card, that the days are the model's and run fast (Mohammad's ruling Q10, 3 Dec: "time-lapse slides say 'model, accelerated'"; the human range is in
  *  the notes). One line under the counter, from this one place, in every deck: plain card words in the caption role, no chip or badge. */
 export const LAPSE_MODEL = 'Model, accelerated';

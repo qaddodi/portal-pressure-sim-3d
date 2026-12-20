@@ -11,6 +11,7 @@ import { useUi } from '../ui-store.ts';
 import { useDialogs, closeDialog as closeDeckDialog } from '../deck/dialogs.ts';
 import { useGuard, leaving } from '../case/guard.ts';
 import { useCase } from '../case/store.ts';
+import { useCompare } from '../compare/store.ts';
 import { caseBarUp } from '../case/room.ts';
 import { closeContextMenu, useContextMenu } from './context-menu/store.ts';
 
@@ -41,6 +42,12 @@ const caseGuard: Closer = { open: () => !!useGuard.getState().ask, close: () => 
 /** A case's stop card (and its bar): the case stops here, as when the person takes it elsewhere themselves (guard.ts `leave`): the talk takes the figure over. */
 const caseStop: Closer = { open: () => caseBarUp(useCase.getState().phase), close: () => { if (caseBarUp(useCase.getState().phase)) leaving.leave(); } };
 
+/** Compare: its panel closes AND the pinned moment is let go, or a pin kept hidden behind the talk holds the figure on Then, or on the Change lens (19 Dec review E-13). */
+const comparing: Closer = {
+  open: () => PANEL_STATE.compare.open() || useCompare.getState().snap !== null,
+  close: () => { PANEL_STATE.compare.close(); useCompare.getState().stop(); },
+};
+
 /** How each surface is put away when a talk starts. */
 export const TALK_CLOSES: Record<SurfaceId, Closer> = {
   menu: inSlot('menu'), settings: inSlot('settings'), help: inSlot('help'), readings: inSlot('readings'), show: inSlot('show'), lens: inSlot('lens'),
@@ -49,7 +56,7 @@ export const TALK_CLOSES: Record<SurfaceId, Closer> = {
   slides: { open: () => useUi.getState().jump, close: () => { if (useUi.getState().jump) useUi.getState().setJump(false); } },
   // (the IR views' small menu stands inside the Tests card's IR tab: it goes with the card)
   'tips-views': PANEL_STATE.tests,
-  tests: PANEL_STATE.tests, treat: PANEL_STATE.treat, compare: PANEL_STATE.compare, why: PANEL_STATE.why, timeline: PANEL_STATE.timeline, action: PANEL_STATE.action,
+  tests: PANEL_STATE.tests, treat: PANEL_STATE.treat, compare: comparing, why: PANEL_STATE.why, timeline: PANEL_STATE.timeline, action: PANEL_STATE.action,
   stop: caseStop,
   search: inSlot('search'), guide: inSlot('guide'), reset: shellDialog('reset'), about: shellDialog('about'), privacy: shellDialog('privacy'),
   'deck-dialog': deckDialog, 'case-guard': caseGuard,

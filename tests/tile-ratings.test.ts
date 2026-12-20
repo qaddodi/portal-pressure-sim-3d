@@ -4,16 +4,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { rateOf, rateShown, scaleOf, bandsOf, MODEL_BANDED, PLT_RULE_OUT, RESPONSE_CUT } from '../src/ui/cards/ratings.ts';
-import { tileShown } from '../src/ui/deck/from2d/table-marks.js';
-import { ratedShown, tileView, respFp } from '../src/ui/cards/tiles-2d.ts';
+import { tileShown } from '../src/ui/deck/kit/table-marks.js';
+import { ratedShown, tileView, respFp } from '../src/ui/cards/tile-model.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { AG_IDS } from '../src/decks/ag/index.ts';
 import { HP_IDS } from '../src/decks/hp/index.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 
 const NONE = [null, ''];
 
-test('C1: the portal vein, wedged and sinusoidal pressures say "Normal", "High" and "Very high", never the 2D table\'s "Severe", and keep their bar (27 Nov, later)', () => {
+test('C1: the portal vein, wedged and sinusoidal pressures say "Normal", "High" and "Very high", never the lifted table\'s "Severe", and keep their bar (27 Nov, later)', () => {
   for (const k of MODEL_BANDED) for (const v of [0, 4, 9.5, 12, 16.3, 25, 40]) {
     const [cls, word] = rateOf(k, { [k]: v });
     assert.ok(cls === 'ok' || cls === 'mid' || cls === 'hi', `${k} ${v}`);
@@ -46,9 +46,9 @@ test('C1: "CSPH" is said only where CSPH can be said (not in a liver with no sin
   assert.notDeepEqual(rateOf('hvpg', { hvpg: 3, scar: 0.05, lsm: 4, ppg: 3 }), ['hi', 'CSPH']);
 });
 
-test('C1: every tile rating the app prints is the 2D table\'s or one of the ratings above (no word of its own anywhere else)', () => {
-  const src = readFileSync(new URL('../src/ui/cards/Line.tsx', import.meta.url), 'utf8') + readFileSync(new URL('../src/ui/cards/tiles-2d.ts', import.meta.url), 'utf8');
-  assert.doesNotMatch(src, /from '\.\.\/deck\/from2d\/table-marks\.js'[^;]*\brate(Of|Shown)\b/, 'a rating is asked of ratings.ts, never the 2D table directly');
+test('C1: every tile rating the app prints is in the lifted table or one of the ratings above (no word of its own anywhere else)', () => {
+  const src = readFileSync(new URL('../src/ui/cards/Line.tsx', import.meta.url), 'utf8') + readFileSync(new URL('../src/ui/cards/tile-model.ts', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /from '\.\.\/deck\/kit\/table-marks\.js'[^;]*\brate(Of|Shown)\b/, 'a rating is asked of ratings.ts, never the lifted table directly');
 });
 
 test('C2 (two rules, owner 11 Dec): the response tile judges the fall by the slide\'s use: 10% before a bleed, 20% after one, and an HVPG of 12 or less in both', () => {

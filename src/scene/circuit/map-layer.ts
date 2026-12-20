@@ -1,18 +1,18 @@
 // The map under and over the vessels in the Circuit: the dot grid running on past the figure and fading out in steps, the three tinted pressure zones (the pressure chart's own bands),
-// and the stations' dots. Ported from the 2D GPU's mapAt (veins-gl.js) and nodeVerts (stage.js): the same numbers, drawn in the map's own units. The layer is one group that turns about
-// the map's centre with the quarter turn; it fades in over the second half of the change (the 2D app: the zone bands and dots come in as the organs are gone).
+// and the stations' dots. Ported from the GPU's mapAt (veins-gl.js) and nodeVerts (stage.js): the same numbers, drawn in the map's own units. The layer is one group that turns about
+// the map's centre with the quarter turn; it fades in over the second half of the change.
 import { ORDER, VESSEL_LAYER } from '../compositor.ts';
 import {
   CustomBlending, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, Vector2, Vector4,
 } from 'three';
 import { rawColor } from '../materials/cel.ts';
-import { CIRCUIT_NODES, MAP_LOOKS, MAP_ZONE_X, VB_CIRC } from './data.copied.ts';
+import { CIRCUIT_NODES, MAP_LOOKS, MAP_ZONE_X, VB_CIRC } from './data.ts';
 import { CIRC_C, MAP_CENTRE, MAP_K, turnAngle } from './map.ts';
 import { COURSES } from './course.ts';
 import { peelAt, peelRank } from './peel.ts';
 import { MAPPED } from '../vessels/network.ts';
 
-/** A station's anatomy place (scene xyz): the end of a vessel that names it. A dot rides from here to its place on the map on the station's own share of the change (2D: nodePos). */
+/** A station's anatomy place (scene xyz): the end of a vessel that names it. A dot rides from here to its place on the map on the station's own share of the change. */
 function stationAnatomy(): Map<string, [number, number, number]> {
   const m = new Map<string, [number, number, number]>();
   for (const v of MAPPED) {
@@ -36,7 +36,7 @@ export function dotAt(anat: readonly [number, number, number] | undefined, final
   return out;
 }
 
-/** The map's own ramp (the 2D stage's `ma`): nothing over the first half of the change, then in over the second on a smoothstep. */
+/** The map's own ramp (the stage's `ma`): nothing over the first half of the change, then in over the second on a smoothstep. */
 export function mapRamp(t: number): number {
   if (t <= 0.5) return 0;
   if (t >= 1) return 1;
@@ -53,7 +53,7 @@ export const DOT_CALM = 0.3;
 export const DOT_CALM_PX: readonly [number, number] = [0.12, 0.35];
 /** A station dot's ring on a dark ground. */
 export const DOT_RING_DARK = '#e6eaf2';
-/** A station dot is never smaller than this on the screen, CSS px of radius, and its ring never thinner than this, CSS px (2D stage.js DOT_MIN_PX 4, the ring 1.6 wide). */
+/** A station dot is never smaller than this on the screen, CSS px of radius, and its ring never thinner than this, CSS px (stage.js DOT_MIN_PX 4, the ring 1.6 wide). */
 export const DOT_MIN_PX = 4;
 export const DOT_RING_MIN_PX = 0.75;
 export const DOT_RING_HALF = 0.8;
@@ -68,7 +68,7 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
-/** The 2D map's fragment: mapAt of veins-gl.js, premultiplied. */
+/** The map's fragment: mapAt of veins-gl.js, premultiplied. */
 export const PLATE_FS = /* glsl */ `
 const float BAND_SOFT = ${BAND_SOFT.toFixed(1)};   // (px)
 const float BAND_CALM = ${BAND_CALM.toFixed(2)};
@@ -199,7 +199,7 @@ export class MapLayer {
     });
     this.dots = new Mesh(g, this.dotMat);
     this.dots.renderOrder = ORDER.mapDots;
-    // the dots stand over the vessels, as 2D draws them last: in the vessels' own pass (the first pass is the organs and the plate, and every vessel is drawn over it)
+    // the dots stand over the vessels last: in the vessels' own pass (the first pass is the organs and the plate, and every vessel is drawn over it)
     this.dots.layers.set(VESSEL_LAYER);
     this.dots.frustumCulled = false;
     this.group.position.set(MAP_CENTRE.x, MAP_CENTRE.y, MAP_CENTRE.z);

@@ -6,7 +6,7 @@ import { FOLLOW_S } from '../bigtime/marks.ts';
 import { before, beforeAction, SETTLE_DAYS } from '../bigtime/facts.ts';
 import type { Entry } from './model.ts';
 import { PSG, stentedBy } from '../../engine/hv-flag.ts';
-import { isOcclusionProcedureKey } from '../../scene/procedures/copied/procedure-names.js';
+import { isOcclusionProcedureKey } from '../../scene/procedures/kit/procedure-names.js';
 
 /** The fields of an entry the rule reads (a baked EntryOut and a page's Entry both have them). */
 export interface StoryEntryIn { kind: string; sev?: string; step?: string; evId?: string }

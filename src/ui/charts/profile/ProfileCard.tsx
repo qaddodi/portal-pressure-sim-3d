@@ -12,7 +12,7 @@ import { tableH } from '../../layout/chart-box.ts';
 import { planOnPaper } from './inside.ts';
 import { planProfile, profileWords, spansFor, layoutHeight, heldToRoom, fitType, heightFor, type Fp, type ProfilePlan } from './model.ts';
 import { useUi } from '../../ui-store.ts';
-import { layoutOf, isSideways } from '../../layout/rules2d.ts';
+import { layoutOf, isSideways } from '../../layout/card-rules.ts';
 import { pzhOf } from '../../layout/plan.ts';
 import { profileInputs } from './data.ts';
 import '../charts.css';
@@ -37,7 +37,7 @@ export interface ProfileCardProps {
   height?: number;
   /** the ladder's cell variant (the instrument in a wide screen's grid cell) */
   cell?: CellOpts;
-  /** the room the data card leaves the chart, px (2D --pz-room; 0 or absent: none measured, or a stacked card): the chart is never taller than it */
+  /** the room the data card leaves the chart, px (--pz-room; 0 or absent: none measured, or a stacked card): the chart is never taller than it */
   room?: number;
   /** on paper, the case the chart is of, where the card names it beside the chart (a ladder's cell): printed over it (Chart `name`) */
   name?: string;
@@ -79,8 +79,9 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     if (loop.current) return;
     const m = motion.current!, h = clock.hold('chart:profile', DOM);
     const off = clock.on('tween', (fi) => {
-      const busy = m.tick(fi.time);
-      draw(fi.time);
+      // (the profile's fades and glides run on the one stall rule's time line, clock.motionAt: 19 Dec review A-1)
+      const t = clock.motionAt(fi.time), busy = m.tick(t);
+      draw(t);
       if (!busy) stop();
     }, 0, { name: 'ProfileCard' });
     loop.current = { off, hold: h };
@@ -89,10 +90,10 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
   const build = (c: ChartCtx): Frame => {
     ctx.current = c;
     const f0 = Math.max(12, cell ? (cell.chCap ?? c.type.sm) * (cell.lad ?? 1) : c.type.sm);
-    // (the box this layout gives the ladder, as 2D's CSS does; a cell of the six ladders has its own, and an explicit height wins)
-    // (`base` is what the chart WANTS: the screen's table height (layout/card-size.ts; a phone on its side keeps 2D's own); `own` what its card's room gives it: held down to the room, never grown into what the words leave over)
+    // (the box this layout gives the ladder, as the CSS does; a cell of the six ladders has its own, and an explicit height wins)
+    // (`base` is what the chart WANTS: the screen's table height (layout/card-size.ts; a phone on its side keeps its own); `own` what its card's room gives it: held to the room)
     const vp = useUi.getState().vp, lay = layoutOf(vp.w, vp.h), side = isSideways(vp.w, vp.h);
-    // (under the card's fit the chart is built at the screen's width, its words at their own size (fit-frame.ts): the lengths the card gives, and the 2D layout's height taken at the box's own width,
+    // (under the card's fit the chart is built at the screen's width, its words at their own size (fit-frame.ts): the lengths the card gives, and the layout's height taken at the box's own width,
     //  are in the box's own pixels, so times the fit; the picture keeps the room the fit gave it, never the type)
     const k = c.fit && c.fit > 0 && c.fit < FIT_BELOW ? c.fit : 1, fh = (v: number | undefined) => (v === undefined ? v : fitHeight(v, c));
     const table = fh(tableH() ?? layoutHeight(c.w / k, f0, lay, side, pzhOf(vp)));
@@ -105,7 +106,7 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     // (height 0 asks for the chart's own height: the empty box stands at it too, so the card lands at its full height)
     const waitH = asked === 0 ? heightFor(c.w, f, spans) : asked ?? base ?? 0;
     if (!inp) { plan.current = null; planKey.current = ''; return pendingFrame(`profile|${cellKey}`, c.w, waitH, '', c); }
-    const m = motion.current!, now = clock.now();
+    const m = motion.current!, now = clock.motionAt();
     // (on paper the chart stands at rest: its red blocks in, its numbers at their goal, nothing mid-fade)
     m.reduce = !!c.still;
     const key = [c.w, f, asked ?? '', cellKey, spans.map(([k]) => k).join(), fromLabel, inp.goal.v.join(), inp.goal.hvpg, inp.goal.ppg, inp.goal.eus, inp.goal.top,
@@ -126,7 +127,7 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
   };
 
   useEffect(() => {
-    const m = motion.current!, now = clock.now();
+    const m = motion.current!, now = clock.motionAt();
     m.setHold(hold, now);
     if (plan.current) { draw(now); kick(); }
   }, [hold]);

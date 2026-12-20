@@ -1,6 +1,6 @@
-// A small stand-in for the browser's DOM, enough to mount the From readings flow in node (src/ui/readings/copied/from-readings.copied.js builds its own markup with
-// dom2d.ts h()): elements, text, attributes, dataset, classList, events that bubble, and querySelector / closest over the selectors the flow uses (tag, .class, [attr],
-// [attr="v"], descendant and child combinators, comma lists). No layout and no animation: dom2d's swaps then fill at once, as they do with no box.
+// A small stand-in for the browser's DOM, enough to mount the From readings flow in node (src/ui/readings/kit/from-readings.js builds its own markup with
+// readings-dom.ts h()): elements, text, attributes, dataset, classList, events that bubble, and querySelector / closest over the selectors the flow uses (tag, .class, [attr],
+// [attr="v"], descendant and child combinators, comma lists). No layout and no animation: readings-dom's swaps then fill at once, as they do with no box.
 
 type Listener = (e: FakeEvent) => void;
 export interface FakeEvent { type: string; target: FakeNode; key?: string; defaultPrevented: boolean; preventDefault(): void }

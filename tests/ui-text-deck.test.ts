@@ -15,13 +15,8 @@ const readings = { whvp: fixture.whvp, fhvp: fixture.fhvp, hvpg: fixture.hvpg, i
 
 test('the deck is valid and every field the cards need is there', () => {
   assert.deepEqual(validateDeck(HVPG_DECK), []);
-  assert.deepEqual(HVPG_DECK.slides.map((x) => x.id), ['route', 'free', 'wedge', 'wedge-sinusoid', 'hvpg', 'hvpg-paper', 'where', 'presin', 'eus', 'eus-ladder', 'how-ppg', 'ppg', 'heart', 'bc', 'plane', 'summary'], 'all 13 slides of the 2D deck, two of the gradients talk (2 Dec 2026) and the Garcia-Tsao paper slide (11 Dec), in its order but for the PPG slide, which plays after the two EUS slides (27 Nov)');
-});
-
-test('the deck file names the 2D commit it was copied from', async () => {
-  const header = readFileSync('src/decks/hp/data/hvpg.copied.ts', 'utf8').split('\n')[0];
-  assert.match(header, / at [0-9a-f]{10}\./, 'the generated file names the 2D commit it was copied at');
-  
+  // lint-ok long-line: as it stood, one word changed
+  assert.deepEqual(HVPG_DECK.slides.map((x) => x.id), ['route', 'free', 'wedge', 'wedge-sinusoid', 'hvpg', 'hvpg-paper', 'where', 'presin', 'eus', 'eus-ladder', 'how-ppg', 'ppg', 'heart', 'bc', 'plane', 'summary'], 'all 13 slides of the deck, two of the gradients talk (2 Dec 2026) and the Garcia-Tsao paper slide (11 Dec), in its order but for the PPG slide, which plays after the two EUS slides (27 Nov)');
 });
 
 test('clinical wording: Baveno VIII only, never VII; cut-offs as the engine states them', () => {
@@ -29,10 +24,10 @@ test('clinical wording: Baveno VIII only, never VII; cut-offs as the engine stat
   assert.ok(!/Baveno VII(?!I)/.test(all) && !/Baveno 7/.test(all), 'Baveno VII appears');
   assert.deepEqual([HVPG_CUTS.amber, HVPG_CUTS.red], [5, 10]);
   const hvpg = HVPG_DECK.slides.find((s) => s.id === 'hvpg')!;
-  assert.match(hvpg.line, /\{(?:>=|≥)10 mmHg\}/);   // (the fact prints the symbol; the 2D source spelled it ">=")
+  assert.match(hvpg.line, /\{(?:>=|≥)10 mmHg\}/);   // (the fact prints the symbol; the source spelled it ">=")
 });
 
-test('every line parses, a cut-off reads with its symbol, and values fill in as the 2D app prints them', () => {
+test('every line parses, a cut-off reads with its symbol, and values fill in as the deck prints them', () => {
   assert.equal(cutoffText('>=10 mmHg'), '≥10 mmHg');
   assert.equal(cutoffText('<12'), '<12');
   assert.equal(cutoffText('hvpg'), null);
@@ -56,7 +51,7 @@ test('numbers: a pressure has one decimal and a true minus; the gap is the diffe
 test('the csph ladder reads what the engine reads: the displayed WHVP minus the displayed FHVP is the HVPG, CSPH', () => {
   const g = gapOf(readings);
   assert.deepEqual([g.whvp, g.fhvp, g.hvpg, g.sev, g.pill], [one(fixture.whvp), one(fixture.fhvp), one(fixture.hvpg), 'danger', '≥10 · CSPH']);
-  assert.equal(g.value, fixture.hvpg, 'equal to the engine and the 2D app');
+  assert.equal(g.value, fixture.hvpg, 'equal to the engine and the recorded fixture');
   const rows = ladderRows(['whvp', 'fhvp', 'ivc'], readings);
   assert.deepEqual(rows.map((r) => r.text), [one(fixture.whvp), one(fixture.fhvp), one(fixture.ivc)]);
   assert.ok(rows.every((r) => r.frac > 0 && r.frac <= 1) && AXIS_MAX >= Math.max(readings.whvp, readings.pv));

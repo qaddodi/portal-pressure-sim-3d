@@ -47,7 +47,7 @@ test('every vessel a merged skin hides whole lies inside the skin that replaces 
         checked++;
       }
     }
-    // (the 2D figure merged CONF and PVT_L over PV_TRUNK_1 and hid it; in the placed anatomy every piece between two junctions is longer than MIN_STUB_R radii (PV_TRUNK_1 8.1, SVC_RA_1 6.2), so no junctions merge and nothing is hidden today.
+    // (CONF and PVT_L merged over PV_TRUNK_1, hiding it; in the placed one every piece between junctions is longer than MIN_STUB_R radii (PV_TRUNK_1 8.1, SVC_RA_1 6.2): none merge, nothing hidden.
     //  The guard stays for any merge: a hidden vessel is exactly a merged skin's (its node joins two junctions' names with '+'), so every merged node hides one and nothing else hides any)
     for (const node of set.nodes) assert.equal(set.hiddenOf(node).length > 0, node.includes('+'), `${node}: a merged skin hides the piece between its junctions, and only a merged skin hides one`);
     assert.equal(checked, set.nodes.reduce((n, node) => n + set.hiddenOf(node).length, 0));

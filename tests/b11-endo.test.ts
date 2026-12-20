@@ -6,17 +6,17 @@ import { tessellate } from '../src/ui/charts/geometry.ts';
 import { scopeFrame } from '../src/ui/tests/endo/frame.ts';
 import { bleedShapes } from '../src/ui/tests/endo/bleed.ts';
 import { useScope } from '../src/ui/tests/endo/scope-state.ts';
-import { ENDO_WORDS } from '../src/ui/tests/copied/endo-words.copied.js';
+import { ENDO_WORDS } from '../src/ui/tests/kit/endo-words.js';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { BUILT_PANES } from '../src/ui/tests/panes.ts';
 import { readingsOf, scopeOptions } from '../src/ui/tests/endo/readings.ts';
-import { SCOPE_TOKENS } from '../src/ui/tests/copied/scope-tokens.copied.js';
+import { SCOPE_TOKENS } from '../src/ui/tests/kit/scope-tokens.js';
 import { parseColour } from '../src/ui/charts/colour.ts';
 
 const base: ScopeIn = { d: 6, ratio: 0.8, bands: 0, snap: false };
 function run(m: FieldMotion, inp: ScopeIn, ms: number) { let t = 1000, busy = true; for (; t < 1000 + ms; t += 50) busy = m.step(inp, t); return busy; }
 
-test('the Endoscopy tab is built and its words are the 2D copy', () => {
+test('the Endoscopy tab is built and its words are the copied words', () => {
   assert.ok(BUILT_PANES.includes('endoscopy'));
   assert.equal(ENDO_WORDS.tiles.grade, 'Grade');
   assert.equal('views' in ENDO_WORDS || 'wall' in ENDO_WORDS, false, 'the tab is the scope\'s views only: no Wall mechanics words');
@@ -92,7 +92,7 @@ test('the scope store tells the scene devices what the tab is doing', () => {
 });
 
 // ── a slide's options for the scope ──
-test('a slide\'s air, red and readings change what the tiles print, as 2D configure does', () => {
+test('a slide\'s air, red and readings change what the tiles print', () => {
   assert.deepEqual(scopeOptions({ air: 10, red: false, readings: true }), { air: 10, red: false, readings: true });
   assert.deepEqual(scopeOptions({ air: 99 }), { air: 20, red: null, readings: false });
   assert.deepEqual(scopeOptions(null), { air: 0, red: null, readings: false });
@@ -106,7 +106,7 @@ test('a slide\'s air, red and readings change what the tiles print, as 2D config
   assert.equal(ENDO_WORDS.pressures.length, 3);
 });
 
-test('the field is the 2D shader, per pixel, under the frame: the frame carries only what goes over it (balloon, bleed, bezel), and the shader has its colours, state and origin', async () => {
+test('the field is the shader, per pixel, under the frame: the frame carries only what goes over it (balloon, bleed, bezel), and the shader has its colours, state and origin', async () => {
   const { endoShaderSource } = await import('../src/ui/tests/endo/endo-under.ts');
   const pal = paletteOf('light');
   const m = new FieldMotion();
@@ -116,7 +116,7 @@ test('the field is the 2D shader, per pixel, under the frame: the frame carries 
   const src = endoShaderSource();
   assert.ok(src.startsWith('#version 300 es') && !src.includes('${') && !src.includes('gl_FragColor'));
   for (const u of ['uSize', 'uOrigin', 'uGrow', 'uVis', 'uRed', 'uC0', 'uC1', 'uDef', 'uKn']) assert.ok(src.includes(`uniform`) && src.includes(u), u);
-  // the colours of the 2D tokens are written in (the mucosa's pale salmon)
+  // the colours of the tokens are written in (the mucosa's pale salmon)
   const mucosa = parseColour(SCOPE_TOKENS['endo-mucosa']);
   assert.ok(src.includes(`vec3(${(mucosa[0] * 255).toFixed(1)}, ${(mucosa[1] * 255).toFixed(1)}, ${(mucosa[2] * 255).toFixed(1)})`));
 });

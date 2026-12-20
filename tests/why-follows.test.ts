@@ -8,12 +8,12 @@ import { setParams, useEngine, adoptFrame } from '../src/engine/store.ts';
 import { openWhy, useWhy, WHY_REASK_MS } from '../src/ui/why/store.ts';
 import { useShell } from '../src/ui/shell/store.ts';
 
-let hvpg = 10, asks = 0;
+let hvpg = 10, asks = 0, lag = 0;
 const worker: WorkerLike = {
   onmessage: null,
   postMessage(msg) {
     const m = msg as { type: string; reqId: number };
-    const reply = (x: unknown) => setTimeout(() => worker.onmessage?.({ data: { reqId: m.reqId, ...(x as object) } as never }), 0);
+    const reply = (x: unknown) => setTimeout(() => worker.onmessage?.({ data: { reqId: m.reqId, ...(x as object) } as never }), m.type === 'explain' ? lag : 0);
     if (m.type === 'preset') reply({ type: 'presetLoaded', params: {} });
     else if (m.type === 'healthyProfile') reply({ type: 'healthy', P: [], Q: [], metrics: {} });
     else if (m.type === 'explain') { asks++; reply({ result: { metric: 'hvpg', label: 'HVPG', unit: 'mmHg', total: hvpg, sentence: `HVPG is ${hvpg}.`, parts: [] } }); }
@@ -50,4 +50,22 @@ test('S-3: an open Why? follows the patient: a change fades the answer, and the 
   setParams({ carvedilol: 0 }); adoptFrame(frame(7));
   await wait(WHY_REASK_MS + 80);
   assert.equal(asks, n);
+});
+
+test('E-6: switching the metric while a re-ask is pending drops that re-ask, so the new metric\'s answer is the one that lands (19 Dec review)', async () => {
+  useShell.getState().closePanel('why');
+  hvpg = 10;
+  await openWhy('hvpg');
+  await wait();
+  // the patient moves: a re-ask of 'hvpg' is now waiting out WHY_REASK_MS
+  setParams({ carvedilol: 1 });
+  adoptFrame(frame(11));
+  // the person asks about another number before it fires, and the worker is slower than the wait
+  lag = WHY_REASK_MS + 60;
+  void openWhy('other');
+  await wait(2 * WHY_REASK_MS + 200);
+  lag = 0;
+  assert.equal(useWhy.getState().metric, 'other');
+  assert.equal(useWhy.getState().state, 'ready', 'not "Calculating" for ever');
+  useShell.getState().closePanel('why');
 });

@@ -1,4 +1,4 @@
-// When the scope ring stands (2D scope-lens.js vxFrame / goneNow, as a pure step so a test runs it): the slide wants it and the patient has varices (or the slide is one where they
+// When the scope ring stands (as a pure step so a test runs it): the slide wants it and the patient has varices (or the slide is one where they
 // grow: a time-lapse, a ramp, days passing, so the ring stands from its first frame and the lens shows them as they come). The ring comes on at once when the answer turns yes and goes only
 // after the answer has been no for GONE_MS (a patient loading, or a size crossing the 2.5 mm cut-off with the beat, never takes it down), and never under an open lens. A balloon
 // tamponade takes it at once: with a tube's balloon up there is no scope to look through (Mohammad, 6 Nov 2026: "remove the scope view button when there is a balloon tamponade").

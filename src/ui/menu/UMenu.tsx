@@ -1,5 +1,5 @@
-// The main menu on the 2D app's own markup and class names (menu.js build / sections / deckRow / patientRow): `.umenu` with `.um-top` (the search field and the close button),
-// `.um-tabs`, `.um-cols` holding the Present, Patients and Histories lists, `.um-empty` and `.um-foot`. Its stylesheet is 2D's (src/ui/styles). Its frame, head, grab bar, close,
+// The main menu on its own markup and class names (menu.js build / sections / deckRow / patientRow): `.umenu` with `.um-top` (the search field and the close button),
+// `.um-tabs`, `.um-cols` holding the Present, Patients and Histories lists, `.um-empty` and `.um-foot`. Its stylesheet is in src/ui/styles. Its frame, head, grab bar, close,
 // presence, scrim and placement are the one menu shell's (surface/Menu.tsx): a menu under the menu button that floats, a bottom sheet with a scrim where every surface is a sheet
 // (surface/mode.ts), in the page only while open and leaving by `.out`. This file is its content: the search, the tabs and their swipe, the lists, the keyboard and the previews.
 // A row opens a talk or a patient; the ⓘ opens the preview under it (`.um-inline`), and a mouse that rests on a row shows the same preview beside the panel (`.um-pv`).
@@ -16,17 +16,17 @@ import { leaveMs, PREVIEW_HIDE_MS, PREVIEW_NEXT_MS, PREVIEW_REST_MS } from '../s
 import { D_SMALL, LEAVE_SLACK_MS } from '../motion.ts';
 import { visibleBottom, type PlaceOpts } from '../shell/place.ts';
 import { Chart } from '../charts/Chart.tsx';
-import { clamp } from '../tests/copied/num.copied.js';
-import { easeArrive, D_FLIP } from '../tests/copied/ease.copied.js';
+import { clamp } from '../tests/kit/num.js';
+import { easeArrive, D_FLIP } from '../tests/kit/ease.js';
 import { reduced } from '../a11y/motion.ts';
 import { glide, type Glide } from './motion.ts';
 import { attachTabSwipe, type TabSwipeApi } from '../surface/tab-swipe.ts';
 import { readMetric } from '../layout-snap.ts';
 import { profileScene, PROF_H } from './profile-frame.ts';
-// @ts-ignore plain JS copied from the 2D app
-import { SNAPSHOTS } from './snapshots.copied.js';
+// @ts-ignore plain JS copied as it is
+import { SNAPSHOTS } from './snapshots.js';
 import { I } from '../shell/icons.tsx';
-import { Button } from '../surface/Button.tsx';
+import { Button, Control } from '../surface/Button.tsx';
 import { useUi } from '../ui-store.ts';
 import { resumeFor } from '../deck/resume.ts';
 import { readMine, type Script } from '../deck/script-library.ts';
@@ -52,11 +52,11 @@ import { Fade, fadeAttrs } from '../fade.tsx';
 import { ACTION_NAMES } from '../shell/action-names.ts';
 import { OWNS_DRAG } from '../surface/gesture.ts';
 const PRESET_SUMMARY: Record<string, string> = Object.fromEntries((PRESETS as { id: string; summary?: string }[]).map((p) => [p.id, p.summary ?? '']));
-const TABS = [...(UI.menus.mainMenu.tabs as readonly { id: MenuTab; label: string }[]), { id: 'histories', label: 'Histories' }] as readonly { id: MenuTab; label: string }[];   // (the 2D menu has two lists; the third is this app's)
+const TABS = [...(UI.menus.mainMenu.tabs as readonly { id: MenuTab; label: string }[]), { id: 'histories', label: 'Histories' }] as readonly { id: MenuTab; label: string }[];   // (the third list)
 const TAB_ICON: Record<MenuTab, string> = { present: 'projector', patients: 'scenario', histories: 'clock' };
 /** menu.js place: under the menu button, 8 px clear, held 12 px in from the window's sides, kept on its side (cut to the room, never flipped over the button). */
 const MENU_AT: PlaceOpts = { margin: 12, flip: false };
-/** The preview beside the panel goes as its floating menu does (surface/motion.ts); the one under a row folds shut over 2D --d-small. */
+/** The preview beside the panel goes as its floating menu does (surface/motion.ts); the one under a row folds shut over --d-small. */
 const PV_LEAVE_MS = leaveMs('menu', 'float'), INLINE_LEAVE_MS = D_SMALL + LEAVE_SLACK_MS;
 
 interface Row { key: string; find: string; more: string }
@@ -119,7 +119,7 @@ function ScriptPv({ s, close }: { s: Script; close(): void }) {
 }
 
 /** menu.js patientPreview: the group and where it sits, the name, the pressure curve from the splanchnic bed to the right atrium (the GPU's, a Chart) with its caption, the chips (HVPG,
- *  PPG, PV, Hepatofugal; coloured by the standing cut-offs) and the summary. A patient with no settled snapshot (one made from readings) has the words alone, as in 2D. */
+ *  PPG, PV, Hepatofugal; coloured by the standing cut-offs) and the summary. A patient with no settled snapshot (one made from readings) has the words alone. */
 function PatientPv({ id, label, group }: { id: string; label: string; group: string }) {
   const s = (SNAPSHOTS as Record<string, Snap | undefined>)[id], nm = hvpgNotMeasurable(s?.fp);
   return (
@@ -146,12 +146,12 @@ interface ItemProps { k: string; row: Row; filtered: boolean; current?: boolean;
 function Item({ k, row, filtered, current, info, open, onInfo, onHover, onPress, lead, text, sub, metas, pv }: ItemProps) {
   return (
     <li {...fadeAttrs(!filtered, 'y')}><div className="fade-in um-li-in">
-      <button type="button" className="um-row" data-k={k} data-find={row.find} aria-current={current ? 'true' : undefined} onClick={onPress}
+      <Control className="um-row" data-k={k} data-find={row.find} aria-current={current ? 'true' : undefined} onClick={onPress}
         onPointerEnter={(e) => { if (e.pointerType === 'mouse') onHover(e.currentTarget); }} onPointerLeave={() => onHover(null)}
         onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) onHover(e.currentTarget); }} onBlur={() => onHover(null)}>
         {lead}<span className="um-t rw-cur">{text}{sub}</span>{metas}{CHECK}
-      </button>
-      <button type="button" className="um-info" aria-label={`About ${info}`} aria-expanded={open} onClick={onInfo}><I n="info" /></button>
+      </Control>
+      <Control className="um-info" aria-label={`About ${info}`} aria-expanded={open} onClick={onInfo}><I n="info" /></Control>
       <Inline open={open}>{pv}</Inline>
     </div></li>
   );
@@ -179,7 +179,7 @@ function ghostCol(panel: HTMLElement, tab: MenuTab): void {
 }
 
 /**
- * The menu's lists on the one tab swipe (2D menu.js swipeTabs): the list beside the open one is put over the room in view at the touch, while it is hidden, so as the drag reaches for it only
+ * The menu's lists on the one tab swipe (menu.js swipeTabs): the list beside the open one is put over the room in view at the touch, while it is hidden, so as the drag reaches for it only
  * its class changes (.um-peer); the list that lands and the one that leaves change places in one task (the tab, the peer class and the scroll together). Returns the remover.
  */
 function menuTabSwipe(panel: HTMLElement, setTab: (t: MenuTab) => void): () => void {
@@ -316,7 +316,7 @@ export function UMenu() {
   const shownH = useMemo(() => new Set([...filterRows(histRows, query)].map((r) => r.key)), [histRows, query]);
   const shownP = useMemo(() => new Set([...filterRows(presentRows, query)].map((r) => r.key)), [presentRows, query]);
   const shownT = useMemo(() => new Set([...filterRows(patientRows, query)].map((r) => r.key)), [patientRows, query]);
-  // (2D menu.js: Work backward's door heads the Patients list)
+  // (menu.js: Work backward's door heads the Patients list)
   const frShown = useMemo(() => [...filterRows([{ key: 'fr', find: fold('From readings work backward enter measured pressures stiffness reverse search scenarios'), more: fold('Enter what you measured and see which lesions could give it') }], query)].length > 0, [query]);
   const words = wordsOf(query).length > 0;
   const counts = { present: shownP.size, patients: shownT.size, histories: shownH.size };
@@ -419,12 +419,15 @@ export function UMenu() {
   const beside = pv.shown && pvLast.current ? (
     <Beside hover={pvLast.current} on={!!hovered} panel={ref.current} make={pvFor} onEnter={() => clock.cancel(hideT.current)} onLeave={() => { hideT.current = clock.after(() => setHover(null), PREVIEW_HIDE_MS); }} />
   ) : null;
+  const menuClasses = [words && here > 0 && 'filtered', empty.show && 'um-none'].filter(Boolean).join(' ') || undefined;
   return (
-    <Menu id="menu" ctl={ctl} skin="umenu" width="l" label="Menu" title="Menu" closeLabel="Close the menu" field={field} extraCls={words && here > 0 ? 'filtered' : undefined}
+    <Menu id="menu" ctl={ctl} skin="umenu" width="l" label="Menu" title="Menu" closeLabel="Close the menu" field={field} extraCls={menuClasses}
       data={{ 'data-tab': tab }} onKeyDown={onKeyDown} beside={beside}>
       <div className="um-tabs" role="tablist" aria-label="Menu">
         {TABS.map((t) => (
-          <button key={t.id} type="button" className="um-tab" role="tab" id={`umtab-${t.id}`} data-tab={t.id} aria-selected={tab === t.id} aria-controls={`umcol-${t.id}`} onClick={() => setTab(t.id, true)}><I n={TAB_ICON[t.id]} className="um-hi" /><span>{t.label}</span></button>
+          <Control key={t.id} type="button" className="um-tab" role="tab" id={`umtab-${t.id}`} data-tab={t.id} aria-selected={tab === t.id}
+            aria-controls={`umcol-${t.id}`} onClick={() => setTab(t.id, true)}><I n={TAB_ICON[t.id]} className="um-hi"
+            /><span>{t.label}</span></Control>
         ))}
       </div>
       <div className="um-cols">
@@ -438,9 +441,8 @@ export function UMenu() {
           <Fade as="div" axis="y" className="um-g scripts" on={!mineHidden}>
             <div className="um-gl" id="umt-mine"><b>{W.yourScripts}</b>
               <span className="um-gacts">
-                <button type="button" className="um-link" title={W.newTitle} onClick={() => void newScript()}><I n="plus" /><span>{W.yourScriptsNew}</span></button>
-                {/* lint-ok raw-button: the Import link as it was; only its glyph changed (download to upload) */}
-                <button type="button" className="um-link" title={W.importHint} onClick={openImport}><I n="upload" /><span>{W.yourScriptsImport}</span></button>
+                <Control className="um-link" title={W.newTitle} onClick={() => void newScript()}><I n="plus" /><span>{W.yourScriptsNew}</span></Control>
+                <Control className="um-link" title={W.importHint} onClick={openImport}><I n="upload" /><span>{W.yourScriptsImport}</span></Control>
               </span>
             </div>
             {mine.length ? <ul aria-labelledby="umt-mine">{mine.map(scriptItem)}</ul> : <p className="um-note">{W.yourScriptsEmpty}</p>}
@@ -455,8 +457,8 @@ export function UMenu() {
         </section>
         <section className="um-col" data-col="patients" id="umcol-patients" role="tabpanel" aria-labelledby="umtab-patients">
           <Fade as="div" axis="y" className="um-g um-fr" on={frShown}><ul><li>
-            <button type="button" className="um-row um-fromread" data-k="from-readings" onClick={() => openFromReadings()}>   {/* lint-ok raw-button: a menu row, as it was */}
-              <I n="rewind" className="um-play um-frg" /><span className="um-t">From readings</span><span className="um-m">Work backward</span></button>
+            <Control className="um-row um-fromread" data-k="from-readings" onClick={() => openFromReadings()}>
+              <I n="rewind" className="um-play um-frg" /><span className="um-t">From readings</span><span className="um-m">Work backward</span></Control>
           </li></ul></Fade>
           {groups.map((g) => (
             <Fade key={g.group} as="div" axis="y" className="um-g" on={!hiddenGroup(g.patients.map((p) => 'p:' + p.id), shownT)}>
@@ -497,9 +499,8 @@ export function UMenu() {
         <Fade as="button" type="button" className="um-link um-other" on={!!empty.other} onClick={() => empty.otherTab && setTab(empty.otherTab, true)}>
           <span>{empty.other}</span><I n="chev-right" /></Fade></Fade>
       <footer className="um-foot">
-        <button type="button" className="um-link" onClick={() => { close(); shareView(patientId); }}><I n="share" /><span>{ACTION_NAMES.copyLink.short}</span></button>
-        {/* lint-ok raw-button: the Help link as it was; only its handler moved to the shell's own action */}
-        <button type="button" className="um-link" onClick={() => useShell.getState().open('help')}><I n="help" /><span>Help</span></button>
+        <Control className="um-link" onClick={() => { close(); shareView(patientId); }}><I n="share" /><span>{ACTION_NAMES.copyLink.short}</span></Control>
+        <Control className="um-link" onClick={() => useShell.getState().open('help')}><I n="help" /><span>Help</span></Control>
         <span className="um-esc">Esc closes</span>
       </footer>
     </Menu>

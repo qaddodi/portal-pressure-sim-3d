@@ -78,9 +78,9 @@ export function ratio(fg, bg) { const B = flat(bg, [0, 0, 0, 1]), a = lum(flat(f
 
 
 /** The inks the code writes from a look (so no stylesheet declares them) come from the setters themselves, never a copy: scene/labels/type.ts lookVars (--lb-*) and scene/labels/cath.ts cathLook (--cl-*, the readings' inks).
- *  The three caption layers set `--cc-ink` from the look's `text-3` (scene/{circuit,lobule,sinusoid}/*Captions.tsx: tests/contrast-pairs.test.ts reads each file for it). */
+ *  The three caption layers set `--cc-ink` from the look's `text-3` through their one core (scene/labels/caption-layer.ts: tests/contrast-pairs.test.ts reads it). */
 export const CAPTION_INK = 'text-3';
-export const CAPTION_FILES = ['src/scene/circuit/CircuitCaptions.tsx', 'src/scene/lobule/LobuleCaptions.tsx', 'src/scene/sinusoid/SinusoidCaptions.tsx'];
+export const CAPTION_FILES = ['src/scene/labels/caption-layer.ts'];
 
 /** Every value a component sheet gives a custom property on a selector of its own (`.cl[data-tone="free"] { --c-ink: … }`), by name. A :root rule is `rootDecls`. */
 export function scopedDecls(texts) {
@@ -136,7 +136,7 @@ export async function contrastPairs(root = '.') {
   const texts = files.map((f) => readFileSync(`${root}/${f}`, 'utf8'));
   const inks = [...inksOf(texts)].sort(), base = rootDecls(texts), scoped = scopedDecls(texts);
   await import('../src/looks/looks.ts');
-  const { LOOK_IDS, tokensOfLook } = await import('../src/ui/charts/looks2d/theme-tokens.js');
+  const { LOOK_IDS, tokensOfLook } = await import('../src/ui/charts/kit/theme-tokens.js');
   const { lookVars } = await import('../src/scene/labels/type.ts'), { cathLook } = await import('../src/scene/labels/cath.ts');
   const rows = [], unread = [];
   for (const look of LOOK_IDS) {

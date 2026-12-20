@@ -54,6 +54,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     psvd: 'A different patient, never outside Europe, with a big spleen and an LSM of 5.6 kPa.'
       + ' Porto-sinusoidal vascular disorder: the portal venules narrow and disappear, and a biopsy makes the diagnosis.',
     'psvd-venule': 'Find the artery and the bile duct first, then ask where the venule is. Here it has narrowed inside a thick wall. Step back, and some tracts are spared and one has no venule.',
+    'psvd-sinusoid': 'Zoom in past the block: the sinusoid is open. The resistance is upstream, in the venule, so the wedged catheter reads the sinusoid and the HVPG stays low.',
     'psvd-stain': 'Read this trichrome for what is missing: no septa ringing nodules. Without cirrhosis on an adequate core, the diagnosis holds.',
     'psvd-nodules': 'Both livers look nodular under reticulin. Ask the room what the trichrome will show before you switch the stain.',
     'psvd-nodules-trichrome': 'In nodular regenerative hyperplasia the collagen stays at the tracts. In cirrhosis it forms septa from tract to tract.',
@@ -114,7 +115,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     under: 'MASH, diabetes, a BMI of 36. Compare her HVPG and PPG on the card: in MASLD the HVPG can underestimate the portal pressure.',
     parts: 'At the same HVPG her PPG is higher. Part of her resistance is presinusoidal, upstream of where the wedge reads.',
     still: 'Her HVPG is still {fact:hvpg.ge-10-mmhg}, and that carries a much higher risk of decompensation. A value just below 10 is not reassuring.',
-    bmi: 'The {fact:stiffness.cutoff-25-kpa} rule needs a BMI <30. At hers, ANTICIPATE-NASH or NICER estimates the probability, and {fact:nicer.ge-75-pct} means CSPH.',
+    bmi: 'The {fact:stiffness.cutoff-25-kpa} rule needs a BMI <30. At hers, ANTICIPATE-NASH or NICER estimates the probability, and {fact:anticipate.rulein} means CSPH.',
     start: 'A different patient: LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets} rules CSPH out. He starts diet and exercise.',
     regress: 'A year on, his LSM has fallen, but not by {fact:lsmfall.ge-30-pct}. Without CSPH, a confirmed fall that large may mean regression by a stage.',
     'regress-lobule': 'Inside the lobule the septa are thinner. In patients regression is slower and uneven, and a falling LSM can also be resolving steatosis.',
@@ -233,7 +234,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     summary: 'Over a day the portal pressure moves with meals, fluid and breathing. Measure stiffness fasting; trust the HVPG after fluid.',
   },
   doppler: {
-    probe: 'Above the baseline is flow toward the transducer, which for the portal vein means toward the liver. Normal is {fact:velocity.ge-15-cms}.',
+    probe: 'Above the baseline is flow toward the transducer, which for the portal vein means toward the liver. Normal is {fact:velocity.ge-16-cms}.',
     hepatic: 'Hepatic vein flow runs toward the heart, below the baseline: S and D waves, a small v, and a brief reversal with atrial contraction.',
     meal: 'Portal flow rises {fact:flow.range-40-to-80-pct} within 30 minutes of a meal. Scan fasting, or you overestimate the velocity and miss slow flow.',
     slow: 'Sinusoidal resistance slows the portal flow. A main portal vein velocity {fact:velocity.lt-16-cms} with a widened vein, angle-corrected, supports portal hypertension.',

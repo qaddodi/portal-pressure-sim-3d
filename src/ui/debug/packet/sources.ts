@@ -1,7 +1,7 @@
-// What the page can say for a bug packet (the 2D app's packet/sources.js): the screen report with its findings, the recorder's last seconds with the motion rules run over
+// What the page can say for a bug packet (packet/sources.js): the screen report with its findings, the recorder's last seconds with the motion rules run over
 // them, the state link, the device and the build. Everything is optional: a build without the recorder still makes a packet, and the packet says what it lacks.
 // Runs on a tap, never in a frame.
-import { buildPacket } from '../core/packet.copied.js';
+import { buildPacket } from '../core/packet.js';
 import { appSnapshot } from '../screen/app.ts';
 import { collectDom } from '../screen/raw.ts';
 import { buildScreen, screenText } from '../screen/build.ts';
@@ -13,7 +13,7 @@ import { recentFaults } from '../../../boot/crash-net.ts';
 import { useShell } from '../../shell/store.ts';
 import { figureSwitches } from '../../shell/figure-switch.ts';
 import { useSettings } from '../../../state/settings.ts';
-import { readerList } from '../core/registry.copied.js';
+import { readerList } from '../core/registry.js';
 import { buildInfo } from '../build-info.ts';
 import { intentLog } from '../../../scene/intent-log.ts';
 import { shaderFailures } from '../../../debug/shader-fail.ts';

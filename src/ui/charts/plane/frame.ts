@@ -1,6 +1,6 @@
-// The plane chart as a frame (2D: visual-plane.js planePlot().draw, planeKey, planeCardKey, planeReading; looks: chart-looks/plane.js, hosts 'plane' and 'planecard', and crit.js for the
+// The plane chart as a frame (visual-plane.js planePlot().draw, planeKey, planeCardKey, planeReading; looks: chart-looks/plane.js, hosts 'plane' and 'planecard', and crit.js for the
 // guideline card's own look). A summary (visual: 'plane') draws a point with its name for each patient; the data card (tool: { kind: 'plane' }) draws the slide's case as a dot,
-// the trail of the slides before it, and each zone's words clear of both. Where a word, a line or a name stands is plane/model.ts (the 2D layout, copied); this file draws it.
+// the trail of the slides before it, and each zone's words clear of both. Where a word, a line or a name stands is plane/model.ts (the copied layout); this file draws it.
 import type { ChartCtx } from '../Chart.tsx';
 import { mix, withAlpha, type Rgba } from '../colour.ts';
 import { hatchSlivers } from '../criteria/zones.ts';
@@ -27,9 +27,9 @@ export interface PlaneIn {
   walk?: WalkState;
   /** where Baveno VIII's rules do not apply to the case ('congested' or 'vascular': charts/stiff/context.ts): the dot stays, dimmed, and the reading says so instead of naming a zone */
   ctx?: string | null;
-  /** the room the card leaves the chart, px (2D --pz-room): the guideline card's graph is never taller than it less the key and the reading */
+  /** the room the card leaves the chart, px (--pz-room): the guideline card's graph is never taller than it less the key and the reading */
   room?: number;
-  /** the plot's height, px; the default is the 2D one at this width */
+  /** the plot's height, px; the default is the one for this width */
   height?: number;
 }
 export interface PlaneOut { frame: Frame; layout: PlaneLayout; /** the plot's own height (the key and the reading come under it) */ plotH: number }
@@ -40,7 +40,7 @@ const fade = (c: Rgba | undefined, k: number | undefined): Rgba | undefined => (
 const plotR = (w: number, h: number) => Math.max(0, Math.min(10, w / 4, h / 4));
 
 /** The plane as a frame. A summary (not the data card) given the room its panel leaves it is never taller than it (Plan 43: never, whatever the room): the plot gives up the height the key, the sources and the
- *  reading under it need (2D sizes the plot by the window and lets the panel's fit zoom the rest; the zoom stops at 12 px words, past which the panel's foot cut the chart off: audit 95bbb8ec, 163 to 285 px on the
+ *  reading under it need (it once sized the plot by the window and let the panel's fit zoom the rest; past 12 px words the foot cut the chart off: audit 95bbb8ec, 163 to 285 px on the
  *  summary planes). The plot keeps 150 px where the room allows it; where it does not, the plot gives up more (never under PLOT_LEAST) and the frame reports the height it WANTS (Frame.want), so the panel
  *  zooms its contents down until the plane has its own plot (CardFrame's fit), instead of drawing the plane past its panel and cutting its axis, its lower zone and its last point off. */
 export const PLOT_LEAST = 96;
@@ -141,7 +141,7 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
     }
   }
 
-  // Under the plot: the key and, in the card, the case's reading (the 2D page's .pze-key, .pze-ckey, .pze-read, .pzc-key).
+  // Under the plot: the key and, in the card, the case's reading (.pze-key, .pze-ckey, .pze-read, .pzc-key).
   const pal = c.pal, cardL = (key: string, state: Record<string, unknown> = {}) => look(c, { host: 'planecard', px: fs }, key, state);
   const text2 = pal.tok('text-2'), text = pal.tok('text'), text3 = pal.tok('text-3');
   const swatch = (x: number, y: number, size: number, e: { tone?: string; box?: boolean }) => {

@@ -8,7 +8,7 @@ import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
 import { CHEV_ONE_GLSL } from '../src/scene/vessels/glsl-shared.ts';
 import { shaderText } from './shader-text.ts';
 import { MICRO_FS, microMaterials } from '../src/scene/micro3d/cel3d.ts';
-import { LENS_SHARED } from '../src/scene/lenses/tokens.copied.ts';
+import { LENS_SHARED } from '../src/scene/lenses/tokens.ts';
 import { Vector2 } from 'three';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');

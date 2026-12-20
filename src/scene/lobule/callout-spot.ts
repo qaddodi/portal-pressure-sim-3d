@@ -1,5 +1,5 @@
 // Where a slide's lobule callout ("Resistance", "Dilated zone 3 sinusoids") stands: on the net's own vessels, on the side the camera frames. Pure: the net in, a plate point and a ring radius out
-// (lobule radii, the 2D plane, y down), so it is judged in node (tests/callout-anchors.test.ts).
+// (lobule radii, the flat plane, y down), so it is judged in node (tests/callout-anchors.test.ts).
 //
 // Why it is not fixed geometry (Mohammad, 23 Nov: "the location should be around sinusoids, that's where resistance is. Not some random area to the right"): the old names ('triad:0', 'zone:2',
 // 'centre') were a corner at angle 0 that no lobule shot frames (the shots frame the corner at angle pi), a point 9 to 12 lumens off the nearest sinusoid on a hepatocyte plate, and the central vein.
@@ -22,7 +22,7 @@ export const SINUSOID_RING_R = 0.045;
 export const CV_RING_AIR = 1.2;
 /** The ring round the central vein at rest (the vein's resting radius with the air); the view widens it with the vein as it dilates. */
 export const CV_RING_R = DISC_R.cv * CV_RING_AIR;
-/** The ring round a portal tract (2D lobule-zoom-labels.js callRingAt: 1.6 times the portal venule's radius). */
+/** The ring round a portal tract (lobule-zoom-labels.js callRingAt: 1.6 times the portal venule's radius). */
 export const TRACT_RING_R = DISC_R.pv * 1.6;
 /** Where along a sinusoid (its distance from the centre, lobule radii) each sinusoid place stands, and how far it may drift to find a sample nearest the framed corner. */
 export const BAND = { mid: { rho: 0.5, tol: 0.02 }, zone3: { rho: 0.235, tol: 0.02 } } as const;

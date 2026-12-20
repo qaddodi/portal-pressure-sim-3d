@@ -9,9 +9,10 @@ import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { DISC_R } from '../src/scene/lobule/widths.ts';
 import { collagenInput, paintCollagenWorld } from '../src/scene/lobule/collagen-paint.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
-import { useTokens } from '../src/scene/lobule/from2d/lobule-paint.generated.js';
+import { useTokens } from '../src/scene/lobule/kit/lobule-paint.generated.js';
 import { rasterCtx } from './helpers/raster-ctx.ts';
 import { RELIEF_G } from '../src/scene/lobule/relief.ts';
+import { parseRaw } from './glsl-parse.ts';
 
 const net = buildLobule(), shape = { ...plateShape(net), cells: [] };
 const rcv0 = net.rcv0;
@@ -119,7 +120,5 @@ test('shader text: the vein\'s growth is the one front over its painted bundles,
   assert.match(fs, /vec2 veinUv\(vec2 uv\)/);
   assert.match(fs, /front\(tt\.y, uP\.z\) \* veinInner\(length\(uv - 0\.5\) \* CV_SPAN\)/);
   assert.doesNotMatch(fs, /float cvA = CV_A/, 'no analytic flat band any more: the vein is bundles');
-  const name = '@shaderfrog/glsl-parser'; let parse: ((s: string) => unknown) | null = null;
-  try { const m = await import(name); parse = (s) => m.parser.parse(s, { quiet: true }); } catch { /* not installed */ }
-  if (parse) parse(fs.replace(/^\n/, '').replace(/^#include.*$/gm, ''));
+  parseRaw(fs.replace(/^\n/, '').replace(/^#include.*$/gm, ''));
 });

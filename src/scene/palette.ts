@@ -1,7 +1,7 @@
 // What the scene paints with, derived from the one looks table (src/looks/looks.ts: look-and-feel.md sections 2, 3, 4 and 9).
 // The catheter's silver and the balloon's amber are the only tones the scene adds; the balloon is the look's caution colour.
 import { LOOKS, LOOK_IDS, type LookId } from '../looks/looks.ts';
-import { ORGAN_TONES_2D, type OrganTones2D } from '../looks/organ-tones.copied.ts';
+import { ORGAN_TONES_BASE, type OrganTonesBase } from '../looks/organ-tones.ts';
 
 export { LOOK_IDS };
 export type { LookId };
@@ -20,9 +20,9 @@ export interface Palette {
   tones: Record<ToneKey, string>;
   /** Picked-vessel outline: white on the dark looks, the vessel's own deep colour (× 0.5) on the light ones (section 9). */
   highlight: 'deep' | 'white';
-  /** 2D's organ painter for this look (--og-*: three tones per organ, light, dark, volume shade, the gut's opacity), copied by the retired copy script. */
-  organs: OrganTones2D;
-  /** The organ layer's opacity on the page (2D's #organs > .organ, Soft's own) and the kidney's own. */
+  /** the organ painter for this look (--og-*: three tones per organ, light, dark, volume shade, the gut's opacity), copied by the retired copy script. */
+  organs: OrganTonesBase;
+  /** The organ layer's opacity on the page (Soft's own) and the kidney's own. */
   organLayer: number; kidneyLayer: number;
 }
 
@@ -55,10 +55,10 @@ export function organTone(hex: string, ink: string): string {
   return '#FFFFFF';
 }
 
-/** Light's organ layer: a deliberate step from 2D's .55 (Mohammad, 19 Nov 2026: "Richer Light (layer .72)"), the same as Soft's, so the Light liver reads brown, not chalky. */
+/** Light's organ layer: a deliberate step from .55 (Mohammad, 19 Nov 2026: "Richer Light (layer .72)"), the same as Soft's, so the Light liver reads brown, not chalky. */
 export const LIGHT_ORGAN_LAYER = 0.72;
 
-/** The dark looks' organ layer (Dark, Navy, Black): 2D's .55 let the organs sink into the ground (Mohammad, 20 Nov: "the anatomy view should be more contrast, it's very basically dark now"); this is the step that lifts them clear of it
+/** Dark looks' organ layer: the old .55 let organs sink into the ground (Mohammad, 20 Nov: "the anatomy view should be more contrast, it's very basically dark now"); this lifts them
  *  while the vessels (brighter caps, cel-style TUBE.LCAP_DARK) still stand off them. Pinned by tests/dark-contrast.test.ts. */
 export const DARK_ORGAN_LAYER = 0.72;
 
@@ -68,7 +68,7 @@ export function paletteFor(id: LookId): Palette {
   return {
     bg: l.bg, body: l.plate, ink: l.ink, shade: l.shadeK,
     highlight: l.scheme === 'dark' ? 'white' : 'deep',
-    organs: ORGAN_TONES_2D[id], organLayer: id === 'light' ? LIGHT_ORGAN_LAYER : l.scheme === 'dark' ? DARK_ORGAN_LAYER : ORGAN_TONES_2D[id].layer, kidneyLayer: ORGAN_TONES_2D[id].kidney,
+    organs: ORGAN_TONES_BASE[id], organLayer: id === 'light' ? LIGHT_ORGAN_LAYER : l.scheme === 'dark' ? DARK_ORGAN_LAYER : ORGAN_TONES_BASE[id].layer, kidneyLayer: ORGAN_TONES_BASE[id].kidney,
     tones: {
       liver: organ(l.liver), spleen: organ(l.spleen), kidney: organ(l.kidney), gut: organ(l.gut), stomach: organ(l.stomach), heart: organ(l.heart), portal: l.portal, sys: l.systemic,
       cath: id === 'light' ? CATHETER_LIGHT : id === 'soft' ? CATHETER_SOFT : CATHETER_DARK, balloon: l.caution,

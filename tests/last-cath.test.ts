@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { toDeck } from '../src/decks/hp/deck.ts';
-import { DECK } from '../src/decks/hp/data/prehepatic.copied.ts';
+import { DECK } from '../src/decks/hp/data/prehepatic.ts';
 import type { Deck } from '../src/decks/schema.ts';
 import { stopsOf, cathPlace, catheterAt, lastCath } from '../src/ui/deck/presenter-machine.ts';
 

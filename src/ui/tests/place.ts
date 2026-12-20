@@ -1,4 +1,4 @@
-// Where the Tests card stands, as the 2D dock places it (dock.js): on a wide screen (Mac, an iPad held sideways) a tall card on the right with one fixed width
+// Where the Tests card stands, as dock.js places it: on a wide screen (Mac, an iPad held sideways) a tall card on the right with one fixed width
 // (sideFixed: 30 % of the screen between 500 and 600 px); on a phone or an upright iPad a sheet over the bottom of the figure. The card is sized to its content up to the room
 // it has; a pane that does not fit the room the card has scrolls (owner, 20 Nov 2026, for a phone's Half). Pure numbers: the scene frames the figure in what is left.
 import type { DeviceClass, Rect, Viewport } from '../layout/device.ts';
@@ -6,8 +6,8 @@ import { isPhone } from '../layout/device.ts';
 import { footHeight, topBarH, sheetFoot } from '../shell/room.ts';
 import { surfaceModeOf } from '../surface/mode.ts';
 import { M } from '../shell/metrics.ts';
-import { clamp } from './copied/num.copied.js';
-import { sheetDockVars } from './copied/dock-vars.copied.js';
+import { clamp } from './kit/num.js';
+import { sheetDockVars } from './kit/dock-vars.js';
 import { sheetStops as oneStops, sheetRoom, PEEK_H } from '../surface/sheet-stops.ts';
 import { COL_SHARE, COL_INSET, PHONE_EDGE, TOP_GAP } from '../layout/column.ts';
 
@@ -22,7 +22,7 @@ export const sidewaysWidth = (W: number, widthPx: number | null): number => clam
 export const SIDE_MAX_H = 760;
 /** A phone held sideways keeps its toolbar in a rail at the right edge (--rail-w, app-11-deck-visuals.css:617) and its cards 8 px (--gap) clear of it. */
 export const RAIL_W = 54, SIDEWAYS_GAP = 8;
-// The sheet's stops are every phone panel's (menu unification, stage 3: surface/sheet-stops.ts, the one function): Half a share of the screen (2D's 520 px at most, held under
+// The sheet's stops are every phone panel's (menu unification, stage 3: surface/sheet-stops.ts, the one function): Half a share of the screen (520 px at most, held under
 // HALF_SHARE of it; an upright tablet 45 %) grown to hold the open pane's least, never within FULL_CLEAR of Full; Full the room (a tablet 62 % of the screen); Peek the head row,
 // tabs and grab bar (owner, 20 Nov). They were this file's own until 27 Nov and are the same to the pixel (tests/sheet-detents.test.ts, tests/fixtures/tests-sheet-stops.json).
 export { HALF_PX as TESTS_HALF_PX, PEEK_H, HALF_SHARE, FULL_CLEAR, halfCap, WANT_CLEAR, wantCap } from '../surface/sheet-stops.ts';
@@ -89,9 +89,9 @@ export function testsPlace(vp: Viewport, device: DeviceClass, o: PlaceOpts = {})
   if (side) {
     // beside the figure: right-hand column (a phone held sideways docks on the right too, so the figure keeps the full height)
     if (device === 'phone-landscape') {
-      // a phone on its side (2D app-07-floating.css:595, app-09-tests.css:214, app-11-deck-visuals.css:617): the toolbar stands in a 54 px rail at the right edge, so the card ends 8 px + the rail from the edge (not 12 px: the card
+      // a phone on its side (app-07-floating.css:595, app-09-tests.css:214, app-11:617): the toolbar is a 54 px rail at the right, so the card ends 8 px + the rail from the edge (not 12 px: the card
       // covered the rail's Tests, History, Settings and Search); it starts 2 px under the top bar and runs down to 6 px above the bottom edge, the play bar having moved left beside it (dock-side.generated.css). 20 Nov play-test, 844 x 390: 3D 452 to 832
-      // wide and 216 tall, 2D 402 to 782 and 334.
+      // wide and 216 tall, originally 402 to 782 and 334.
       const wS = sidewaysWidth(vp.w, o.widthPx ?? null), yS = vp.safe.top + barH + 2, hS = Math.max(0, vp.h - yS - vp.safe.bottom - 6);
       return { kind: 'side', rect: { x: vp.w - vp.safe.right - SIDEWAYS_GAP - RAIL_W - wS, y: yS, w: wS, h: hS }, maxH: hS, vars: sideVars(wS, bodyOf(hS), count), focus: false, stops: null };
     }
@@ -102,8 +102,8 @@ export function testsPlace(vp: Viewport, device: DeviceClass, o: PlaceOpts = {})
     return { kind: 'side', rect: { x, y: top, w, h }, maxH, vars: sideVars(w, bodyOf(h), count), focus: false, stops: null };
   }
   // a sheet over the foot of the figure: the full width less the margins, rising from just above the bottom bars; Half or Full (dock-sheet.js)
-  // (its foot is the dock's top edge plus the one sheet gap, sheetFoot(), 2D's --thumb-occ: the view pill over the dock goes with the card, so the sheet does not stand above the room it leaves, a 50 px gap over the dock, 20 Nov play-test)
-  // (an upright iPad, 700 to 1100 px wide: 2D app-10-thumb-dock.css:175 sets the dock and the sheet to `left: 15%; right: 15%`, the 70 % column the cards of a talk keep; the tab row fits that width, so it
+  // (its foot is the dock's top plus one sheet gap, sheetFoot(), --thumb-occ: the view pill goes with the card, so the sheet does not stand 50 px above the room it leaves, 20 Nov play-test)
+  // (an upright iPad, 700-1100 px wide: app-10-thumb-dock.css:175 sets the dock and the sheet to `left: 15%; right: 15%`, the 70 % column the cards of a talk keep; the tab row fits that width, so it
   //  shows the short names, where a full-width sheet cut "Endoscopy" to "Endosc…", 20 Nov play-test)
   const tab = device === 'tablet-portrait', margin = PHONE_EDGE, w = tab ? Math.round(vp.w * COL_SHARE) : vp.w - vp.safe.left - vp.safe.right - 2 * margin, x = tab ? Math.round(vp.w * COL_INSET) : vp.safe.left + margin, foot = vp.safe.bottom + sheetFoot(device);
   // (the room every phone panel's sheet may fill: from under the top bar to its foot, less 22 px)

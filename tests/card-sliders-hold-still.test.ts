@@ -12,7 +12,7 @@ import { aboutLead, aboutNotes, blockOrder, blocksThatMoveSliders, hasSlider, la
 import { frameByIds } from './frame-by-id.ts';
 
 type J = any;
-const fx: J = JSON.parse(readFileSync('tests/fixtures/actions-2d.json', 'utf8'));
+const fx: J = JSON.parse(readFileSync('tests/fixtures/actions-baseline.json', 'utf8'));
 const read = (f: string) => readFileSync(f, 'utf8');
 const CARDS: Card[] = (fx.cards as J[]).filter((c) => !c.none).map((c) => cardFor(c.sel)).filter((c): c is Card => !!c);
 const SLIDER_CARDS = CARDS.filter(hasSlider);

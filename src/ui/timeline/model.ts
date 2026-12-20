@@ -1,6 +1,6 @@
-// The timeline's record: what the learner changed, what the model did, and a way back to each moment. A port of the 2D app's createTimeline (src/ui/timeline.js) without its
+// The timeline's record: what the learner changed, what the model did, and a way back to each moment. A port of the createTimeline (src/ui/timeline.js) without its
 // DOM: the same entries, the same rules (a change is debounced into one entry, a jump or an action is its own, threshold events are entries, going back keeps the later
-// entries ahead until something new happens, Undo and Redo walk the restorable ones), so the History list, Undo and Compare behave as they do in 2D.
+// entries ahead until something new happens, Undo and Redo walk the restorable ones), so the History list, Undo and Compare behave as one history.
 // Pure: the engine, the clock and the screen reach it through `TimelineHost`, so a test drives it in Node.
 import type { EngineFrame } from '../../engine/hales/host/protocol.d.ts';
 import { removedLabel } from './removed-label.ts';
@@ -24,7 +24,7 @@ export interface Entry {
   snap?: Snap; frame?: Pinned;
   /** the patient's settings after this entry, for an entry that was not taken on this page (a model patient's history has no snapshot to give: the chart reads the medicines from these) */
   params?: unknown;
-  /** the model could not save this moment: the row says so instead of being skipped by Undo unseen (2D review B4) */
+  /** the model could not save this moment: the row says so instead of being skipped by Undo unseen */
   snapFailed?: boolean;
   /** a moment of a history that came with the patient (baked): it can be shown again (goTo), but it is the past, not a change of this page's for Undo and Redo to walk */
   past?: boolean;
@@ -47,7 +47,7 @@ export interface TimelineHost {
   advance(days: number | 'event'): void;
   /** the patient's name for the start entry */
   scenarioLabel(): string;
-  /** the active changes of a set of parameters, key to label (2D inspector.js activeInterventions); the Treat batch supplies it */
+  /** the active changes of a set of parameters, key to label (inspector.js activeInterventions); the Treat batch supplies it */
   labelsOf(params: unknown): Map<string, string>;
   /** a one-line toast, and a line for a screen reader */
   say(text: string): void;
@@ -59,7 +59,7 @@ export interface TimelineHost {
   branched?(): void;
 }
 
-/** 2D: timeline.js fmtClock. A day count once days have passed; minutes and seconds (or hours) before. */
+/** timeline.js fmtClock. A day count once days have passed; minutes and seconds (or hours) before. */
 export const fmtClock = (t: number, day: number): string => {
   if (day > 0) return `Day ${day}`;
   const s = Math.max(0, Math.floor(t)), m = Math.floor(s / 60), ss = String(s % 60).padStart(2, '0');
@@ -75,7 +75,7 @@ const byTime = (a: Entry, b: Entry) => a.at - b.at || abs(a) - abs(b) || a.id - 
 export const atOf = (f: { clockS?: number; day?: number; t?: number }): number => Math.max(f.day ?? 0, (f.clockS ?? (f.day ?? 0) * 86400 + (f.t ?? 0)) / 86400);
 const clone = <T,>(v: T): T => (v === undefined ? v : structuredClone(v));
 
-/** 2D: timeline.js captureFrame. Typed arrays are copied, so the frame stays what it was when the model moves on. */
+/** timeline.js captureFrame. Typed arrays are copied, so the frame stays what it was when the model moves on. */
 export function captureFrame(f: EngineFrame, params: unknown): Pinned {
   const copy = (a: Float32Array | undefined) => (a ? a.slice() : a);
   return {
@@ -97,7 +97,7 @@ export class Timeline {
   private baseline: unknown = null;
   private pending: { label: string; timer: unknown; at: number } | null = null;
   private lastEv: Record<string, number> = {};
-  /** a timer belongs to the history that made it: a reset cancels every one (2D EXT-HIS-1) */
+  /** a timer belongs to the history that made it: a reset cancels every one */
   private gen = 0;
   private editSeq = 0;
   private listeners = new Set<() => void>();
@@ -290,7 +290,7 @@ export class Timeline {
     this.cursor_ = -1; this.baseline = clone(baseline); this.fire();
   }
 
-  // ---- a patient's history kept while a talk shows another (2D: patientHistory.save / load) ----
+  // ---- a patient's history kept while a talk shows another (patientHistory.save / load) ----
   save() { return { entries: this.entries_.slice(), cursor: this.cursor_, baseline: clone(this.baseline), trimmed: this.trimmed_ }; }
   load(s: { entries: Entry[]; cursor: number; baseline: unknown; trimmed?: boolean }): void {
     if (this.pending) this.host.cancel(this.pending.timer);

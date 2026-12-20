@@ -15,7 +15,7 @@ const { viewportOf } = await import('../src/ui/debug/export/frame.ts');
 const { DEVICES } = await import('../src/ui/debug/devices.ts');
 const { readingNotMeasurable, HV_READINGS, varixFloorWord } = await import('../src/ui/cuts.ts');
 const { valueText } = await import('../src/ui/text/tokens.ts');
-const { tileVal } = await import('../src/ui/cards/tiles-2d.ts');
+const { tileVal } = await import('../src/ui/cards/tile-model.ts');
 const { CASE_NUMBERS, CASE_BEFORE, typedValue } = await import('./case-numbers.ts');
 
 const mac = DEVICES.find((d) => d.id === 'mac')!;

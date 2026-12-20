@@ -103,3 +103,21 @@ test('a kept run reads back as it was made: typed arrays by their bytes, NaN, th
   memo('unit-refused', ['scripts/bake-sig.mjs'], make); memo('unit-refused', ['scripts/bake-sig.mjs'], make);
   assert.equal(made2, 2, 'a Map reads back as an object, so it is made again each time and never served from disk');
 });
+
+test('a memo that stops at a named boundary reads no file past it that is not named: the controls-effect run, loaded live, stays inside its key', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { BOUNDARIES } = await import('./disk-memo.ts');
+  const { MEMO_ENTRIES, MEMO_SKIP } = await import('./controls-effect-check.ts');
+  const root = new URL('..', import.meta.url).pathname;
+  const probe = "const { registerHooks } = await import('node:module'); const seen = new Set(); registerHooks({ resolve(s, c, n) { const r = n(s, c); if (r.url.startsWith('file://')) seen.add(r.url.slice(7)); return r; } });" +
+    "const m = await import('./tests/controls-effect-check.ts'); await m.checkDecks(['lobule']); console.log(JSON.stringify([...seen]));";
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', probe], { cwd: root, env: { ...process.env, PPS_NO_MEMO: '1' }, encoding: 'utf8', maxBuffer: 1 << 26 });
+  assert.equal(r.status, 0, r.stderr.slice(-400));
+  const loaded = (JSON.parse(r.stdout.trim().split('\n').pop()!) as string[]).map((f) => f.slice(root.length)).filter((f) => /^(src|tests)\//.test(f));
+  const skip = (p: string) => MEMO_SKIP.some((b: string) => BOUNDARIES[b]!.test(p));
+  const keyed = new Set(MEMO_ENTRIES.flatMap((e: string) => graph(root + e, skip)).map((f: string) => f.slice(root.length)));
+  // the scene files the run reads are the lens list's own imports (its value is in the memo's salt)
+  const named = new Set(graph(root + 'src/scene/lenses/model.ts').map((f: string) => f.slice(root.length)));
+  const outside = loaded.filter((f) => !keyed.has(f) && !named.has(f));
+  assert.deepEqual(outside, [], 'files the run reads that its key does not cover: add them to the entries, or stop at a named boundary and put the value they give in the salt');
+});

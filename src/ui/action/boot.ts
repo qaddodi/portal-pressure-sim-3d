@@ -34,7 +34,7 @@ export function startActions(): () => void {
   off.push(registerFeature('view:lobule', () => { goToView('lobule'); }));
   off.push(registerFeature('view:sinusoid', () => { goToView('sinusoid'); }));
   off.push(registerFeature('view:circuit', () => { goToView('circuit'); }));
-  // History: a change is named as the 2D app names it (activeInterventions), and every learner change is one entry (a slider drag is one: the timeline debounces it)
+  // History: a change is named by activeInterventions, and every learner change is one entry (a slider drag is one: the timeline debounces it)
   setInterventionLabels((p) => new Map(activeInterventions(p as never).map((a) => [a.key, a.label])));
   off.push(onParamsChange(({ label, history }) => { if (history) timeline.noteChange(label); }));
   // the inputs that go with what the figure was asked (src/scene/intent-log.ts: the last 60 s ride in a bug report)
@@ -54,7 +54,7 @@ export function startActions(): () => void {
   off.push(useSelection.subscribe((s, prev) => { if (s.sel !== prev.sel) mark(); }));
   // (two sinusoids are one card, so a tap from one to the other changes the mark but not the selection)
   const markTap = useLobulePick.subscribe(() => mark());
-  // a tap on the lobule: its part's card (2D hitInto), and a second tap on the same part puts it away; a tap on nothing clears a lobule card
+  // a tap on the lobule: its part's card, and a second tap on the same part puts it away; a tap on nothing clears a lobule card
   off.push(useLobulePick.subscribe((s) => {
     const cur = useSelection.getState().sel, p = s.picked;
     if (!p) { if (cur?.type === 'lobule') selectStructure(null); return; }

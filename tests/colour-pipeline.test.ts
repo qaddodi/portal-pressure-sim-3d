@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { Color, ColorManagement, LinearSRGBColorSpace, ShaderMaterial, SRGBColorSpace, SRGBTransfer } from 'three';
 import { BUILT_IN_TONES, CANVAS_COLOUR, builtInTone, linearTone, mixInLinear, outputSpace } from '../src/scene/materials/cel.ts';
 import { LOOKS } from '../src/looks/looks.ts';
-import { DEVICE_TOKENS } from '../src/scene/procedures/copied/device-tokens.copied.ts';
+import { DEVICE_TOKENS } from '../src/scene/procedures/kit/device-tokens.ts';
 import { LOBULE_PALETTES } from '../src/scene/lobule/index.ts';
 import { highlightColour } from '../src/scene/palette.ts';
 import { rawColor } from '../src/scene/materials/cel.ts';

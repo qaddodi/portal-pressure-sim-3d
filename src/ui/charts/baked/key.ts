@@ -15,9 +15,16 @@ export function fnv(s: string): string {
 // 5: `results`, each slide's whole chain result with its snapshots, store.ts; 6: the engine's own hvpgValid, hvpgReason, hvpgCaveat and hvpgVein replace `hvBlocked`)
 // (7: the treatment menu's dots, in `curves`, so the notes print them)
 export const BAKE_VERSION = 7;
+// The signature of the code the numbers are made by (scripts/chart-code-sig.mjs, 19 Dec review R7): the page has it from the build (vite `define`), node works it out from the same graph.
+declare const __CHART_CODE_SIG__: string | undefined;
+const nodeCodeSig = async (): Promise<string> => {
+  const spec = '../../../../scripts/chart-code-sig.mjs';   // (a variable address: the page's bundle never reaches for it)
+  return ((await import(/* @vite-ignore */ spec)) as { chartCodeSig(): string }).chartCodeSig();
+};
+export const CODE_SIG: string = typeof __CHART_CODE_SIG__ === 'string' ? __CHART_CODE_SIG__ : await nodeCodeSig();
 // (the engine's files, by hash, and not its commit: a re-pin to another commit with the same code, a merge landing on main, re-baked all 40 decks for nothing, about 8.5 minutes of a 10-minute deploy;
 //  6 Dec. The files are what the numbers are made from; tests/bake-budget.test.ts)
-export const engineKeyOf = (pin: { engine?: unknown; files: Record<string, string> }): string => fnv(JSON.stringify([BAKE_VERSION, pin.files, WAVE_SECS]));
+export const engineKeyOf = (pin: { engine?: unknown; files: Record<string, string> }, code: string = CODE_SIG): string => fnv(JSON.stringify([BAKE_VERSION, pin.files, WAVE_SECS, code]));
 export const engineKey = (): string => engineKeyOf(pinned);
 
 const sigs = new WeakMap<object, string>();

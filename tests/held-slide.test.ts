@@ -2,7 +2,7 @@
 // His d34fa43a brief: every tucked picture paid 5 to 9 ms to put back the state the model already stood on and 25 to 33 ms to wait for the page to be still, which settle does again.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keepsModel, type HeldNow, type HeldSlide } from '../src/debug/snapshot/held-slide.ts';
+import { keepsModel, modelWaitsStill, type HeldNow, type HeldSlide } from '../src/debug/snapshot/held-slide.ts';
 import { createPinState } from '../src/debug/snapshot/pin-state.ts';
 
 const snap = { t: 40 };
@@ -41,4 +41,9 @@ test('driven by the real pin state: a press after the pin is a move, a pause is 
   assert.equal(keepsModel(h, at()), '', 'a pause is no move');
   send({ type: 'setParams' });
   assert.notEqual(keepsModel(h, at()), '', 'a parameter press is');
+});
+
+test('the static apply proves the page still once, in the settle step; the runner page still checks after its pin', () => {
+  assert.equal(modelWaitsStill(true), false);
+  assert.equal(modelWaitsStill(false), true);
 });

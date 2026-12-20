@@ -1,4 +1,4 @@
-// One calm cue for every wait the viewer did not expect (splash plan A7, 22 Nov): 2D's "Preparing…" look (a small spinner and the words) in a quiet pill, shown only when the wait passes `after` ms (300 by default),
+// One calm cue for every unexpected wait (splash plan A7, 22 Nov): the "Preparing…" look (a small spinner and the words) in a quiet pill, shown when the wait passes `after` ms (300 by default),
 // eased in and out, never blanking the figure (it sits over it, the figure stays faintly visible). The three waits that can happen after the first picture all call it, so they read the same: a dive held for its
 // parts (scene.ts goTo), the Circuit's first open (view-actions.ts) and a pane whose code has not arrived (LazyBoundary). `tests/wait-cue.test.ts` checks that each held path calls it.
 import { clock } from '../../clock/frame.ts';

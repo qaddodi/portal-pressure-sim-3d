@@ -1,8 +1,8 @@
-// The one pressure monitor as a chart frame: the 2D app's own monitor.js (copied, ir/copied/monitor.copied.js) drawn on a recording context (ctx-frame.ts). Every measurement of the
-// IR pane draws on it (the HVPG catheter, the PPG by IR, the PPG through a TIPS); a script says what the tip reads when (hvpg-script.copied.js HVPG_SCRIPT, reading-scripts.copied.js).
+// The one pressure monitor as a chart frame: monitor.js (copied, ir/kit/monitor.js) drawn on a recording context (ctx-frame.ts). Every measurement of the
+// IR pane draws on it (the HVPG catheter, the PPG by IR, the PPG through a TIPS); a script says what the tip reads when (hvpg-script.js HVPG_SCRIPT, reading-scripts.js).
 import type { Frame } from '../../charts/scene.ts';
 import { FrameCtx } from './ctx-frame.ts';
-import { drawMonitor, monitorAxisX } from './copied/monitor.copied.js';
+import { drawMonitor, monitorAxisX } from './kit/monitor.js';
 
 /** What a monitor is handed (monitor.js drawMonitor st): the phase ('idle' no tip yet, 'enter' on its way, 'abort', 'run'), the script's clock t (ms), the readings, the model's beat and breath. */
 export interface MonitorState { ph: 'idle' | 'enter' | 'abort' | 'run'; t: number; v: Record<string, number> | null; running: boolean; wave: unknown; probing: boolean; paper?: boolean }

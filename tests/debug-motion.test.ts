@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { flash, stuckMid, labelSlide, labelDimAlpha, cardPop, cardSizeSnap, cardEmpty, cameraStraight, judgeMotion, type Sample } from '../src/ui/debug/watch/motion-rules.ts';
-import { runRules } from '../src/ui/debug/core/rules.copied.js';
+import { runRules } from '../src/ui/debug/core/rules.js';
 import '../src/ui/debug/selfcheck/plugins.ts';
 import { labelRows } from '../src/ui/debug/watch/sources.ts';
 

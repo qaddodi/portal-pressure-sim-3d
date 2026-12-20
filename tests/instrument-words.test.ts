@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DECK as KIDNEY } from '../src/decks/hp/data/kidney.copied.ts';
-import { ASCITES } from '../src/decks/ag/ascites.copied.ts';
+import { DECK as KIDNEY } from '../src/decks/hp/data/kidney.ts';
+import { ASCITES } from '../src/decks/ag/ascites.ts';
 import { parseToken, valueText } from '../src/ui/text/tokens.ts';
 import { LINE } from '../src/ui/charts/flowtime/model.ts';
 import { csphFingerprint } from '../scripts/gen-engine-fixture.mjs';
 
 // The review round's R3 (22 Nov 2026): the IAP is a reading a slide can name. The fingerprint carries it (hales-engine), the tile table has it, and the four slides that teach
-// APP = MAP − IAP print it. The words are edits of scripts/instrument-edits.mjs, run by every deck generator, so a re-copy from 2D keeps them.
+// APP = MAP − IAP print it. The words are edits of scripts/instrument-edits.mjs, run by every deck generator, so a re-copy keeps them.
 type Slide = { id: string; line?: string; tool?: { kind?: string; lines?: string[]; title?: string } };
 const slide = (deck: { slides?: Slide[]; sections?: unknown }, id: string): Slide => {
   const all: Slide[] = (deck as { slides: Slide[] }).slides ?? [];

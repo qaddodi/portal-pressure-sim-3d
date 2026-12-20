@@ -21,12 +21,12 @@ import { count } from '../text/count.ts';
 export { fmtClock, captureFrame } from './model.ts';
 export type { Entry, Pinned } from './model.ts';
 
-/** 2D: patientLabel (readouts-text.js): the preset's label, or Custom once the parameters have been moved. */
+/** patientLabel (readouts-text.js): the preset's label, or Custom once the parameters have been moved. */
 export const patientLabel = (id: string | null = useEngine.getState().presetId, params: unknown = id === useEngine.getState().presetId ? patient.params : null): string =>
   isCustomCase(id, params) ? 'Custom' : UI.presets.find((p) => p.id === id)?.label || historyName(id) || yoursName(id) || 'Custom';
 
 let labels: (params: unknown) => Map<string, string> = () => new Map();
-/** The Treat batch hands over 2D's activeInterventions (key to label of every active change) so a change is named as it is in 2D. */
+/** The Treat batch hands over activeInterventions (key to label of every active change) so a change is named the same way everywhere. */
 export function setInterventionLabels(fn: (params: unknown) => Map<string, string>): void { labels = fn; }
 export const getInterventionLabels = () => labels;
 
@@ -95,7 +95,7 @@ const publish = () => publishTimeline({ count: timeline.count(), canUndo: timeli
 export const republishUndo = publish;
 timeline.onChange(publish);
 
-/** 2D: the labels of the jumps (timeline.js JUMPS). */
+/** the labels of the jumps (timeline.js JUMPS). */
 export const JUMP_LONG: Record<number, string> = Object.fromEntries(UI.playbar.jumps.map((j) => [j.days, j.long]));
 /** A jump of the disease clock, recorded in History. `days` is a number of days or 'event' (until something happens). In a case it asks first (case/guard.ts). */
 export const jumpAhead = (days: number | 'event'): void => {

@@ -1,4 +1,4 @@
-// The 20 Nov audit, section 4 (labels): a slide names exactly what it asks for; free play names 2D's set for its level and zoom; labels carry the unit, the change badge, the lens's own reading and
+// The 20 Nov audit, section 4 (labels): a slide names exactly what it asks for; free play names the set for its level and zoom; labels carry the unit, the change badge, the lens's own reading and
 // its alerts; labels ride the camera and cross over, never blink; a label under a card or past the edge fades out whole.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -44,7 +44,7 @@ test('a slide shows only the stations its words light and its labels ask for: no
   assert.deepEqual(none.names(), [], 'a slide with no labels shows none');
 });
 
-test('on a slide the varices stand only with the patient\'s varices, as 2D gates them (presentLabels with VAR and GV deleted)', () => {
+test('on a slide the varices stand only with the patient\'s varices, as it gates them (presentLabels with VAR and GV deleted)', () => {
   let on = { VAR: false, GV: false };
   const w = world(mac, { present: (id: 'VAR' | 'GV') => on[id] }, { presenting: true, shown: new Set(['VAR', 'GV', 'RA']) });
   assert.deepEqual(w.ctl.active().map((m) => m.id).sort(), ['RA']);
@@ -79,7 +79,7 @@ test('the findings flag stations: varices, a raised right atrium, a vein whose b
   assert.ok(!freeSet(env({ hasVar: false })).show.has('VAR'), 'no varices, no varices callout');
 });
 
-test('zoomed in, the extra stations stand where 80 px (64 compact) round their dot is free of every other, in 2D\'s order', () => {
+test('zoomed in, the extra stations stand where 80 px (64 compact) round their dot is free of every other, in its order', () => {
   const dots = new Map([['CONF', { x: 100, y: 100 }], ['MHV', { x: 150, y: 100 }], ['LHV', { x: 400, y: 100 }], ['RPV', { x: 460, y: 100 }]]);
   assert.deepEqual(keepExtras(['MHV', 'LHV', 'RPV'], dots, ['CONF'], 80), ['LHV'], 'MHV is 50 px from CONF; RPV 60 px from LHV, which stood first');
   assert.deepEqual(keepExtras(['MHV', 'LHV', 'RPV'], dots, ['CONF'], 64), ['LHV'].concat([]), 'compact: 64 px, RPV (60 from LHV) still has no room');

@@ -1,9 +1,9 @@
 // The whole figure as the Fit frames it, from what is drawn NOW: the organs (shots.ts SHOTS.play) and, while the belly holds water, the ascites down to its lowest tip and out to its walls
 // (Mohammad, 25 Nov, iPhone: "when there is ascites the bottom fit should move so it includes the tip of the ascites on bottom"). The water is laid by ascites.ts from the cavity's outline
-// (ascites-cavity.ts, 2D units) under its surface, every vertex slid along the rest camera's ray onto that outline head-on, so its outline in the belly's plane is what the screen shows.
+// (ascites-cavity.ts, figure units) under its surface, every vertex slid along the rest camera's ray onto that outline head-on, so its outline in the belly's plane is what the screen shows.
 import type { Box3 } from '../anatomy/source.ts';
-import { x3, y3 } from '../frame2d.ts';
-import { poolFade, fluidLevel, fluidBase } from '../disease/copied/fluid-step.js';
+import { x3, y3 } from '../figure-frame.ts';
+import { poolFade, fluidLevel, fluidBase } from '../disease/kit/fluid-step.js';
 import { bulgeStep, polyOf } from '../disease/ascites-pool.ts';
 import { HULL } from '../disease/ascites-hull.ts';
 import { SHOTS, torsoHalf, wholeFigureWith, type Shot } from './shots.ts';
@@ -12,7 +12,7 @@ import { SHOTS, torsoHalf, wholeFigureWith, type Shot } from './shots.ts';
 export function ascitesBox(ml: number): Box3 | null {
   if (!(poolFade(ml) > 0)) return null;
   const poly = polyOf(bulgeStep(ml)), h = fluidLevel(ml).h;
-  // (2D y runs down: the water is where y is below the surface's own y, fluidBase, at that x)
+  // (y runs down: the water is where y is below the surface's own y, fluidBase, at that x)
   const under = (p: readonly [number, number]) => p[1] - fluidBase(p[0], h);
   let x0 = Infinity, x1 = -Infinity, yTop = Infinity, yBottom = -Infinity;
   const take = (x: number, y: number) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); yTop = Math.min(yTop, y); yBottom = Math.max(yBottom, y); };

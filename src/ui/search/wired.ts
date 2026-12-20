@@ -1,4 +1,4 @@
-// Which of the 2D palette's commands do their 2D work in the 3D app today (the rest are listed, found by typing, and say "not in the 3D app yet" when run; the empty field
+// Which of the palette's commands do their work in the 3D app today (the rest are listed, found by typing, and say "not ready yet" when run; the empty field
 // offers only these). Pure, so the parity claims and the tests can read it without the scene. commands.ts holds the work; a test keeps the two in step.
 import { EDGES, PART_OF } from '../../engine/hales/portal/topology.js';
 import { UI } from '../strings.generated.ts';
@@ -27,7 +27,7 @@ export const TESTS_PANE: Record<string, PaneId> = {
   Readouts: 'readouts',
   Trials: 'trials',
 };
-/** The palette's Go to commands (2D palette.js): a vessel by its name, or one of six structures. "Ascites" opens the Tests card's Ascites pane (the selection does that). */
+/** The palette's Go to commands: a vessel by its name, or one of six structures. "Ascites" opens the Tests card's Ascites pane (the selection does that). */
 const GO_ORGANS: Record<string, string> = { Liver: 'liver', 'Right heart': 'heart', 'Esophageal varices': 'varices', 'Fundal varices': 'gastric', Spleen: 'spleen', Ascites: 'abdomen' };
 const GO_EDGES = new Map<string, string>();
 for (const e of EDGES as readonly { id: string; kind?: string; label?: string }[]) if (e.label && e.kind !== 'wedge' && e.kind !== 'shunt' && !GO_EDGES.has(e.label)) GO_EDGES.set(e.label, (PART_OF as Record<string, string>)[e.id] ?? e.id);   // (a vein split in pieces is one vein)
@@ -42,7 +42,7 @@ export function isWiredCommand(group: string, title: string): boolean {
   if (group === 'View') return VIEW.has(title) || UI.lenses.some((l) => title === `Colored by ${l.name.toLowerCase()}`);
   if (group === 'App') return APP.has(title) || UI.looks.some((l) => title === `Appearance: ${l.name}`);
   if (group === 'Patient' || group === 'Present' || group === 'History') return true;
-  if (group === 'Go to') return GO_TO.has(title);   // (B6: select the vessel or organ, as 2D's palette does)
+  if (group === 'Go to') return GO_TO.has(title);   // (B6: select the vessel or organ, as the palette does)
   if (group === 'Treat' || group === 'Change') return isOrderCommand(group, title);   // (B9: the orders)
   return false;
 }

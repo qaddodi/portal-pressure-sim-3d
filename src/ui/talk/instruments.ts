@@ -1,15 +1,15 @@
-// The instruments a deck slide can put in its data card (2D presenter-tools.js `tool: { kind }`): which kind is which Tests pane, which options of the slide's `tool` each one reads (the 2D
+// The instruments a deck slide can put in its data card (presenter-tools.js `tool: { kind }`): which kind is which Tests pane, which options of the slide's `tool` each one reads (the
 // presenter's list, one place), and what a kind needs from the figure while its card is up (a probe on the vessel, an organ, the scope). Pure: ui/talk/ToolCard.tsx mounts the panes from this plan
-// and tests/deck-tools.test.ts holds every kind and option the copied decks use against it, so a new option in a 2D deck fails there until it is handled here.
+// and tests/deck-tools.test.ts holds every kind and option the copied decks use against it, so a new option in a deck fails there until it is handled here.
 import { INSTRUMENT_TOOLS } from '../../decks/charts.ts';
 
 export type Rec = Record<string, unknown>;
 export type InstrumentKind = (typeof INSTRUMENT_TOOLS)[number];
 
-/** How a kind is carried today: 'plays' (the pane plays from the slide, evidence says where), 'partial' (mounted, but a part of the 2D card is not drawn yet: `gap` says which). */
+/** How a kind is carried today: 'plays' (the pane plays from the slide, evidence says where), 'partial' (mounted, but a part of the card is not drawn yet: `gap` says which). */
 export interface InstrumentEntry {
   kind: InstrumentKind;
-  /** the 2D tool options this kind reads, besides `kind` (every key a copied slide uses must be here) */
+  /** the tool options this kind reads, besides `kind` (every key a copied slide uses must be here) */
   options: readonly string[];
   /** the file that carries it from the slide to the screen */
   evidence: string;
@@ -35,7 +35,7 @@ export const unhandledOptions = (tool: Rec): string[] => {
 };
 
 export type Organ = 'liver' | 'spleen';
-/** What a slide's instrument needs of the Tests state and the figure (2D presenter-tools.js show). */
+/** What a slide's instrument needs of the Tests state and the figure. */
 export interface InstrumentPlan {
   kind: InstrumentKind;
   /** the Doppler: the vessel it samples, the stent's sample spot the slide names (null: the stent's middle), whether a probe is drawn on the figure (none when the scope is the probe), and whether the figure calls out all three of a stent's points */

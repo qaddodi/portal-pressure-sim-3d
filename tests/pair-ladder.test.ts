@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pairSteps, stepVars, dataFitOf, DK } from '../src/ui/cards/pair-ladder.ts';
-import { WIDE, titleFloorK, dkFloorOf } from '../src/ui/layout/rules2d.ts';
+import { WIDE, titleFloorK, dkFloorOf } from '../src/ui/layout/card-rules.ts';
 
-// A stacked pair too tall for the screen takes 2D's steps (presenter-ladders.js): the title first, then the data card's blocks, the title ladder run again under each (shunts 3, 4 and 6,
+// A stacked pair too tall for the screen takes these steps (presenter-ladders.js): the title first, then the data card's blocks, the title ladder run again under each (shunts 3, 4 and 6,
 // carvedilol 2 at 1024 x 768 stood 24 to 65 px off the foot of the screen: 3D had only more pages of words and stopped after one per sentence).
-test('the steps run in 2D\'s order: the title at the full blocks, then at each smaller block step', () => {
+test('the steps run in this order: the title at the full blocks, then at each smaller block step', () => {
   const base = { titlePx: 35.5, bodyPx: 17.75, labelPx: 14 };
   const f = titleFloorK(35.5, 17.75), a = Math.max(WIDE.title, f), dkMin = dkFloorOf(14);
   const s = pairSteps(base);
@@ -52,7 +52,7 @@ test('the data card\'s own fit is the last step: to its room, never under 12 px'
   assert.equal(dataFitOf(462, 383, 16), Math.max(12 / 16, (383 / 462) * 0.985), 'zoomed to its room');
   assert.equal(dataFitOf(900, 383, 16), 0.5, 'past the 12 px floor the half is the last resort: no row is cut off (Recompensation 7, capture 2c00c0ce)');
   assert.equal(dataFitOf(500, 383, 16), (383 / 500) * 0.985, 'a card the 12 px floor can hold is zoomed only as far as its room asks');
-  assert.equal(dataFitOf(900, 383, 12), 0.5, 'lettering already at 12 px: 2D\'s last resort, half (dataFloor)');
+  assert.equal(dataFitOf(900, 383, 12), 0.5, 'lettering already at 12 px: the last resort, half (dataFloor)');
   assert.equal(dataFitOf(462, 437, 12), (437 / 462) * 0.985, 'Shunts 4 at 1024 x 768: the pair\'s 25 px come off the data card');
   assert.equal(dataFitOf(900, 383, 8), 0.5);
   assert.equal(dataFitOf(900, 383, Infinity), 1);

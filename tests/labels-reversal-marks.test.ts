@@ -1,4 +1,4 @@
-// Bug hunt 4 Dec, M10: under the Direction lens every vein that turns back is coloured reversed, but only 2D's eleven stations could be named for it, the collaterals never, and the Circuit's
+// Bug hunt 4 Dec, M10: under the Direction lens every vein that turns back is coloured reversed, but only the eleven stations could be named for it, the collaterals never, and the Circuit's
 // names carried no mark at all. Now every station on a vessel and every drawn route is named with the mark once its blood runs backwards, in the Anatomy and in the Circuit.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,7 +8,7 @@ import { LabelController, NO_STATE, type LabelDeps } from '../src/scene/labels/c
 import { NO_EXTRAS } from '../src/scene/labels/readings.ts';
 import { stationRuns } from '../src/scene/labels/type.ts';
 import { buildCaptions, type CapCtx } from '../src/scene/circuit/captions.ts';
-import { CIRCUIT_D, CIRCUIT_NODES, LANE_CAPTIONS } from '../src/scene/circuit/data.copied.ts';
+import { CIRCUIT_D, CIRCUIT_NODES, LANE_CAPTIONS } from '../src/scene/circuit/data.ts';
 import { courseOf } from '../src/scene/circuit/paths.ts';
 
 test('every Anatomy station on a vessel is flagged, with its mark, when its blood runs backwards', () => {

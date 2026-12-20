@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { layoutClassOf, layoutOf, isSideways, isStackMQ, isTabletUp, LAYOUT_CLASSES, SHORT_H, type LayoutClass } from '../src/ui/layout/rules2d.ts';
+import { layoutClassOf, layoutOf, isSideways, isStackMQ, isTabletUp, LAYOUT_CLASSES, SHORT_H, type LayoutClass } from '../src/ui/layout/card-rules.ts';
 import { publishLayout, layoutNow, isSheetLayout, onLayoutChange } from '../src/ui/layout/layout-class.ts';
 import { deviceClass, deviceOfLayout, isPhone } from '../src/ui/layout/device.ts';
 import { surfaceModeOf, surfaceModeNow, sheetMode } from '../src/ui/surface/mode.ts';
@@ -49,7 +49,7 @@ const OLD = {
   phoneMq: (w: number, h: number) => w <= 767 || (w <= 1023 && h <= 500 && !portrait(w, h)) || (w <= 1100 && portrait(w, h)),
   sideways: (w: number, h: number) => w <= 1023 && h <= 500 && !portrait(w, h),
   tablet: (w: number, h: number) => w >= 700 && w <= 1100 && portrait(w, h),
-  /** rules2d.ts layoutOf before W2. */
+  /** card-rules.ts layoutOf before W2. */
   layoutOf: (w: number, h: number) => {
     const shortSide = !portrait(w, h) && h <= 500;
     if ((w <= 767 || (w <= 1100 && portrait(w, h))) && !shortSide) return (w >= 700 && w <= 1100 && portrait(w, h)) ? 'tab' : 'stack';
@@ -188,7 +188,7 @@ test('each old screen query and the classes that replace it agree at every size,
     for (const [w, h] of GRID) {
       const was = mediaOk(`@media ${q}`, { id: 'mouse', w, h, coarse: false }), now = classes.includes(layoutClassOf(w, h));
       if (was === now) continue;
-      // the three places the old queries disagreed with each other (and with the cards, which asked rules2d): a phone's own width up to 767 held sideways (the stack query took it as a stack),
+      // the three places the old queries disagreed with each other (and with the cards, which asked card-rules): a phone's own width up to 767 held sideways (the stack query took it as a stack),
       // a narrow window held sideways with room (the sheet query did not take it as a phone), a window under 501 tall that is wider than a phone (the short-landscape query took it as a phone on its side)
       const c = layoutClassOf(w, h);
       const known = (c === 'phone-side' && w <= 767) || narrowLandscape(w, h) || (c === 'wide' && !portrait(w, h) && h <= 500);

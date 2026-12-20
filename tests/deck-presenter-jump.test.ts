@@ -1,4 +1,4 @@
-// The slide list (G), the black screen and the notes window carry the 2D app's own markup and rules (presenter.js toggleJump, toggleBlack; presenter-view-page.js).
+// The slide list (G), the black screen and the notes window carry their own markup and rules (presenter.js toggleJump, toggleBlack; presenter-view-page.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,7 +6,7 @@ import { jumpGroups, viewsOf } from '../src/ui/deck/presenter-views.ts';
 import { builtinDeck } from '../src/decks/registry.ts';
 import { clickerKey } from '../src/ui/deck/clicker.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
-import { keepAwake, awakeState } from '../src/ui/deck/from2d/wake-lock.js';
+import { keepAwake, awakeState } from '../src/ui/deck/kit/wake-lock.js';
 
 test('the slide list groups the stops under their kicker, a new group wherever the kicker changes, every stop once and in order', () => {
   const g = jumpGroups([{ kicker: '' }, { kicker: 'A' }, { kicker: 'A' }, { kicker: 'B' }, { kicker: 'A' }, { kicker: '' }]);
@@ -25,7 +25,7 @@ test('with the list open only G, Esc, Up and Down are the list\'s: Esc and G shu
   for (const k of ['ArrowDown', 'ArrowUp', 'Enter', ' ', 'b', '3']) assert.equal(clickerKey({ key: k }, c), null, k);
 });
 
-test('the list and the black screen use the 2D app\'s classes, so its lifted stylesheet draws them (pz-jump, pzj-h, pzj-list, pz-black)', () => {
+test('the list and the black screen use their classes, so its lifted stylesheet draws them (pz-jump, pzj-h, pzj-list, pz-black)', () => {
   const src = readFileSync('src/ui/deck/JumpList.tsx', 'utf8').replace(/^\/\/.*$/gm, '');
   // the list's frame, head and leave are the menu shell's jump skin (surface/menu-head.ts), its rows the list's own
   assert.match(src, /<Menu id="slides" ctl=\{ctl\} skin="jump"/);
@@ -36,9 +36,9 @@ test('the list and the black screen use the 2D app\'s classes, so its lifted sty
   for (const rule of ['.pz-jump {', '.pz-black {', '.pz-black.on {', '.pzj-list .n']) assert.ok(css.includes(rule), rule);   // (its rows are the one Row since the UI audit of 2 Dec: tests/surface-row.test.ts)
 });
 
-test('the notes window keeps its screen awake with the 2D wake-lock (asked again when the page returns), not a copy of it', () => {
+test('the notes window keeps its screen awake with the wake-lock (asked again when the page returns), not a copy of it', () => {
   const src = readFileSync('src/ui/deck/presenter-window.ts', 'utf8');
-  assert.match(src, /from '\.\/from2d\/wake-lock\.js'/);
+  assert.match(src, /from '\.\/kit\/wake-lock\.js'/);
   assert.ok(!/wakeLock\.request/.test(src));
   keepAwake(false);   // (no browser here: nothing is held, nothing throws)
   assert.equal(awakeState().held, false);

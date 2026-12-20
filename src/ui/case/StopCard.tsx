@@ -11,9 +11,11 @@ import { STORY } from '../timeline/story-words.ts';
 import { fmt, unitAfter } from '../charts/fmt.ts';
 import type { Numbers } from '../timeline/story.ts';
 import { Icon } from '../shell/icons.tsx';
-import { Button } from '../surface/Button.tsx';
+import { Button, Control } from '../surface/Button.tsx';
 import { useShell } from '../shell/store.ts';
 import { useCase } from './store.ts';
+import { caseFeed } from './feed.ts';
+import { Live, LiveRoot, useLiveSel, useLiveStore } from '../live/live.tsx';
 import { continueCase, endCase } from './run.ts';
 import { showShot } from './shot.ts';
 import { openLook } from './look-pane.ts';
@@ -43,9 +45,9 @@ function Look({ items }: { items: readonly CaseLook[] }) {
       <ul>
         {items.map((l) => (
           <li key={`${l.tool}:${l.label}`}>
-            <button type="button" onClick={() => openLook(l)}>
+            <Control onClick={() => openLook(l)}>
               <Icon n={LOOK_ICON[l.tool] ?? 'view'} /><span className="cs-lt">{l.label}</span><span className="cs-lw">{lookSide(l.tool)}</span>
-            </button>
+            </Control>
           </li>
         ))}
       </ul>
@@ -199,14 +201,14 @@ export function PhoneStopSheet({ cv, s, on, moved, back, onHeight }: { cv: CaseV
     <section ref={card} data-glass className="cs-card cs-sheet cs-phone stage-blocker" data-on={on} data-up={up || undefined} data-sheet={sheet.at} data-tone={s?.tone || undefined}
         aria-hidden={!on} inert={!on}
       style={{ ['--cs-hide' as string]: `${Math.round(hide)}px` }}>
-      <button type="button" className="cs-grab" aria-label={up ? CASE.pullDown : CASE.pullUp(n)} aria-expanded={up} onClick={sheet.grab} disabled={sheet.one}><i /></button>
+      <Control className="cs-grab" aria-label={up ? CASE.pullDown : CASE.pullUp(n)} aria-expanded={up} onClick={sheet.grab} disabled={sheet.one}><i /></Control>
       {s && <>
         <span className="cs-kick">{s.kicker}</span>
         <h2 ref={title} className="cs-title">{stopTitle(s.stop)}</h2>
         <StopBody cv={cv} s={s} />
         <Go s={s} card="phone"><Back moved={moved} back={back} /></Go>
-        {n > 0 ? <button type="button" className="cs-pull" onClick={() => setAt(up ? 'half' : 'full')}>
-          <Icon n={up ? 'chev-down' : 'chev-up'} /><span>{up ? CASE.pullDown : CASE.pullUp(n)}</span></button>
+        {n > 0 ? <Control className="cs-pull" onClick={() => setAt(up ? 'half' : 'full')}>
+          <Icon n={up ? 'chev-down' : 'chev-up'} /><span>{up ? CASE.pullDown : CASE.pullUp(n)}</span></Control>
           : null}
       </>}
       <div ref={more} className="cs-more" data-up={up || undefined}>
@@ -218,18 +220,38 @@ export function PhoneStopSheet({ cv, s, on, moved, back, onHeight }: { cv: CaseV
 
 /** The card on the way and the smaller events passing under it (the newest at the foot, the one before it fainter, the one before that gone). */
 export function TravelCard({ cv, on, sheet, phone }: { cv: CaseView; on: boolean; sheet: boolean; phone: boolean }) {
-  const { stops, at, to, day } = useCase();
-  const from = stops[at]?.day ?? 0;
-  const t = to != null ? travelWords(stops, to, day, cv.v.chapters) : null;
-  const notes = passedNotes(cv.notes, from, day, 3);
+  // (the words that count the days are slots on the case's store; the card renders for a stop, and for a note that passes)
+  const mine = useRef(cv);
+  mine.current = cv;
+  const store = useLiveStore<Trav>(() => {
+    const { stops, at, to, day } = useCase.getState(), c = mine.current;
+    return { t: to != null ? travelWords(stops, to, day, c.v.chapters) : null, notes: passedNotes(c.notes, stops[at]?.day ?? 0, day, 3) };
+  }, [caseFeed]);
+  useEffect(() => { store.refresh(); }, [store, cv]);
+  return <LiveRoot store={store}><TravelBody on={on} sheet={sheet} phone={phone} /></LiveRoot>;
+}
+
+interface Trav { t: ReturnType<typeof travelWords> | null; notes: PassNote[] }
+const T = Live<Trav>;
+const sameNotes = (a: PassNote[], b: PassNote[]) => a.length === b.length && a.every((x, i) => x.day === b[i]!.day && x.title === b[i]!.title);
+
+function TravelBody({ on, sheet, phone }: { on: boolean; sheet: boolean; phone: boolean }) {
+  const has = useLiveSel<Trav, boolean>((v) => !!v?.t);
+  const notes = useLiveSel<Trav, PassNote[]>((v) => v?.notes ?? NO_NOTES, sameNotes);
   const newest: PassNote | undefined = notes[notes.length - 1];
   return (
     <>
-      <section data-glass className={`cs-card cs-travel${sheet ? ' cs-sheet' : ''} stage-blocker`} data-on={on && !!t} aria-hidden={!on} inert={!on} aria-live="polite">
-        {t && <>
-          <span className="cs-kick">{t.kicker}</span>
-          {phone ? <h2 className="cs-title cs-small">{t.line}</h2> : <><h2 className="cs-title cs-small">{t.head}</h2><p className="cs-sub">{t.sub}</p></>}
-          {sheet && <p className="cs-sub cs-note1" key={newest ? newest.day : 'none'}>{newest ? <><b>{`Day ${newest.day}`}</b>{` ${newest.title}`}</> : phone ? t.sub : ''}</p>}
+      <section data-glass className={`cs-card cs-travel${sheet ? ' cs-sheet' : ''} stage-blocker`} data-on={on && has} aria-hidden={!on} inert={!on} aria-live="polite">
+        {has && <>
+          <T className="cs-kick" text={(v) => v.t?.kicker ?? ''} />
+          {phone
+            ? <T as="h2" className="cs-title cs-small" text={(v) => v.t?.line ?? ''} />
+            : <><T as="h2" className="cs-title cs-small" text={(v) => v.t?.head ?? ''} /><T as="p" className="cs-sub" text={(v) => v.t?.sub ?? ''} /></>}
+          {sheet && (
+            <p className="cs-sub cs-note1" key={newest ? newest.day : 'none'}>
+              {newest ? <><b>{`Day ${newest.day}`}</b>{` ${newest.title}`}</> : phone ? <T text={(v) => v.t?.sub ?? ''} /> : ''}
+            </p>
+          )}
         </>}
       </section>
       {/* (on a sheet, an iPad's or an iPhone's, the newest of them is a line in the card itself: the sheet is at the foot, far from where a note would pass) */}
@@ -241,6 +263,7 @@ export function TravelCard({ cv, on, sheet, phone }: { cv: CaseView; on: boolean
     </>
   );
 }
+const NO_NOTES: PassNote[] = [];
 
 export function useStopMoved(s: StopShown | null, on: boolean): [boolean, () => void] {
   const ready = useShell((x) => x.ready);

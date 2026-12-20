@@ -1,7 +1,7 @@
-// The slide list (G while presenting; the 2D toggleJump): every stop with its number, grouped by kicker, the one on show marked. A tap or Enter goes there. Up and Down move the focus.
+// The slide list (G while presenting; the toggleJump): every stop with its number, grouped by kicker, the one on show marked. A tap or Enter goes there. Up and Down move the focus.
 // It is a menu (surface/kinds.ts `slides`) on the one menu shell (surface/Menu.tsx): it floats above the pill's slide count that opens it (placed by shell/place.ts, cut to the room
 // between the top bar and the foot), rests at the foot as a sheet with a grab bar, its title and an X where every surface is a sheet, and closes on a press outside, its X, a choice,
-// the count again, a pull down, or Esc and G (the presenter's keys, deck/clicker.ts). Its open state stays the deck's (useUi.jump). It keeps the 2D app's markup and classes
+// the count again, a pull down, or Esc and G (the presenter's keys, deck/clicker.ts). Its open state stays the deck's (useUi.jump). It keeps the markup and classes
 // (presenter.js toggleJump: .pz-jump > .pzj-h, .pzj-list), so its lifted stylesheet (styles/app-05-presenter-cards.css) draws it, and it stays in the deck layer (`inline`).
 // Its rows are the one Row (surface/Row.tsx, UI audit 2 Dec): the slide on show by weight and a check, as in every menu, not a tint.
 import { useEffect, useLayoutEffect } from 'react';

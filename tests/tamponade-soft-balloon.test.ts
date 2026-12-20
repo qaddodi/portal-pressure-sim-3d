@@ -10,8 +10,8 @@ import { organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { DEVICE_SIDES, allocTube, makeRings, writeRings } from '../src/scene/devices/tube-rings.ts';
 import { GAS_LENGTH_RATIO, TUBE_R, gasProfile, gasRings, gasSeat, gasTop, tubeLine } from '../src/scene/devices/balloons/tamponade-path.ts';
-import { GAS } from '../src/scene/procedures/copied/balloon-gas.js';
-import { UNITS_PER_SCENE as U } from '../src/scene/frame2d.ts';
+import { GAS } from '../src/scene/procedures/kit/balloon-gas.js';
+import { UNITS_PER_SCENE as U } from '../src/scene/figure-frame.ts';
 import { steady, timeOf } from './timing.ts';
 
 const file = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
@@ -66,7 +66,7 @@ test('the balloon is a ball a little shorter than it is wide, and wider than the
     assert.ok(length < 2 * widest, `q ${q}: ${(length * U).toFixed(1)} long and ${(2 * widest * U).toFixed(1)} wide: not flattened`);
     assert.ok(widest > 1.3 * j.radius, `q ${q}: ${(widest * U).toFixed(1)} wide half width against an opening of ${(j.radius * U).toFixed(1)}: it could slip through`);
   }
-  assert.ok(seat.b >= 0.5 * (GAS.bMax * 0.8) / U, 'the balloon keeps at least half the 2D app\'s size');
+  assert.ok(seat.b >= 0.5 * (GAS.bMax * 0.8) / U, 'the balloon keeps at least half its size');
 });
 
 test('the seat is worked out once and kept, and quickly (it runs on the first frame the balloon is drawn)', async () => {

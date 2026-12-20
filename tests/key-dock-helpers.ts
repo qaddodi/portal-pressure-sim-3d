@@ -3,7 +3,7 @@
 import { dockKey, keySizeOf, keyRise, pillBox, type Dock } from '../src/scene/labels/key-dock.ts';
 import { keyModel, keyNameShown } from '../src/scene/labels/key.ts';
 import { barOf, cardColumn, credRow, planLayout } from '../src/ui/layout/plan.ts';
-import { layoutOf, isSideways } from '../src/ui/layout/rules2d.ts';
+import { layoutOf, isSideways } from '../src/ui/layout/card-rules.ts';
 import type { Viewport } from '../src/ui/layout/device.ts';
 import type { Box } from '../src/scene/labels/geometry.ts';
 

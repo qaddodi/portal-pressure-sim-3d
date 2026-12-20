@@ -1,35 +1,35 @@
-// How a figure label is set: the 2D app's type, copied (names.copied.ts LABEL_STYLE). A label is no pill: its words stand on the figure with a
-// halo (the look's own halo colour round every letter), a small name in the quiet ink and the reading large and bold. Sizes are the 2D roles
-// (reading, name, caption) at this screen's short side; gaps and the line height scale as the 2D app's do. Pure: node judges all of it.
-import { LABEL_NAMES } from './names.copied.ts';
-// lint-ok scene-imports-ui: the label inks read the one look table's ink twins, as lenses/tokens.copied.ts reads its ramps (tests/palette-one-source.test.ts)
-import { tokensOfLook } from '../../ui/charts/looks2d/theme-tokens.js';
+// How a figure label is set: the type, copied (names.ts LABEL_STYLE). A label is no pill: its words stand on the figure with a
+// halo (the look's own halo colour round every letter), a small name in the quiet ink and the reading large and bold. Sizes are the roles
+// (reading, name, caption) at this screen's short side; gaps and the line height scale with it. Pure: node judges all of it.
+import { LABEL_NAMES } from './names.ts';
+// lint-ok scene-imports-ui: the label inks read the one look table's ink twins, as lenses/tokens.ts reads its ramps (tests/palette-one-source.test.ts)
+import { tokensOfLook } from '../../ui/charts/kit/theme-tokens.js';
 
 export const LS = LABEL_NAMES.LABEL_STYLE;
 export type Role = 'cap' | 'lab' | 'val';
 export interface Vp { w: number; h: number }
 
-/** A run's role from its design size (the 2D app's roleOf): readings are 'val', names 'lab', units and captions 'cap'. */
+/** A run's role from its design size (the roleOf): readings are 'val', names 'lab', units and captions 'cap'. */
 export const roleOf = (size: number): Role => (size >= LS.ROLE_VAL_FROM ? 'val' : size >= LS.ROLE_LAB_FROM ? 'lab' : 'cap');
 /** How far the screen is from a phone (0) to a laptop (1), by its short side. */
 export const fluid = (vp: Vp): number => Math.min(1, Math.max(0, (Math.min(vp.w, vp.h) - LS.FLUID_FROM) / LS.FLUID_SPAN));
 /** A run's size on screen, px. */
 export const fontPx = (size: number, vp: Vp): number => { const [a, b] = LS.ROLES[roleOf(size)]; return a + (b - a) * fluid(vp); };
 
-/** A role's size at this screen, px (the 2D rolePx). */
+/** A role's size at this screen, px. */
 export const rolePx = (role: keyof typeof LS.ROLES, vp: Vp): number => { const [a, b] = LS.ROLES[role]; return a + (b - a) * fluid(vp); };
 
 export type RunKind = 'name' | 'val' | 'unit' | 'delta' | 'alert' | 'note' | 'rev' | 'organ';
 // (`k`: a screen's own enlargement of this run, the Lobule's readings, LOBULE_K; 1 when absent)
 export interface Run {
   k?: number; kind: RunKind; text: string; size: number; weight: number;
-  /** space before it, in label-size units (the 2D gap) */ gap: number; /** letter spacing in em */ track: number }
+  /** space before it, in label-size units */ gap: number; /** letter spacing in em */ track: number }
 
 const run = (kind: RunKind, text: string, size: number, weight: number, gap = 0, track = 0): Run => ({ kind, text, size, weight, gap, track });
 export const nameRun = (text: string): Run => run('name', text, LS.NAME.size, LS.NAME.weight);
 /** The reading, laid out at its widest (two digits before the point), so a value ticking from 9.8 to 10.2 keeps its box. */
 export const valueRun = (text: string, first = true): Run => run('val', text, LS.VALUE.size, LS.VALUE.weight, first ? 0 : LS.NAME_TO_VALUE);
-/** The unit after a reading (2D lb-unit: 10 px / 500, 2.5 gap), the change badge (lb-delta: 10.5 / 650, 6), an alert (lb-alert, as the badge), and words standing in for the number (a note: the unit's type, joined to the name by the name's gap). */
+/** The unit after a reading (lb-unit 10 px/500, 2.5 gap), the change badge (lb-delta 10.5/650, 6), an alert (as the badge), and words for the number (a note: unit type, joined by the name's gap). */
 export const unitRun = (text: string): Run => run('unit', text, LS.UNIT.size, LS.UNIT.weight, LS.UNIT.gap);
 export const deltaRun = (text: string): Run => run('delta', text, LS.DELTA.size, LS.DELTA.weight, LS.DELTA.gap);
 export const alertRun = (text: string): Run => run('alert', text, LS.DELTA.size, LS.DELTA.weight, LS.DELTA.gap);
@@ -41,7 +41,7 @@ export const organRun = (text: string): Run => run('organ', text.toUpperCase(), 
 export interface Say { value?: string; unit?: string; delta?: string; alert?: string; note?: string }
 export const NO_SAY: Say = Object.freeze({});
 
-/** A station's line: its name, its reading (when it has one), the unit, the change badge, an alert, and the reversal mark last, when its blood runs backwards (2D: the mark stays through every shortening). */
+/** A station's line: its name, its reading (when it has one), the unit, the change badge, an alert, and the reversal mark last, when its blood runs backwards (it stays through every shortening). */
 export function stationRuns(name: string, hasValue: boolean, reversed: boolean, value = '00.0', say: Say = NO_SAY): Run[] {
   const runs: Run[] = [];
   if (name) runs.push(nameRun(name));
@@ -58,7 +58,7 @@ export function stationRuns(name: string, hasValue: boolean, reversed: boolean, 
 
 export type Measure = (text: string, size: number, weight: number, trackPx?: number) => number;
 
-/** A label's own size: the line's width and height (the 2D lineW and LINE_H), without padding. */
+/** A label's own size: the line's width and height, without padding. */
 export function lineSize(runs: readonly Run[], vp: Vp, measure: Measure): { w: number; h: number } {
   let w = 0, hi = 0;
   runs.forEach((r, i) => {
@@ -69,31 +69,31 @@ export function lineSize(runs: readonly Run[], vp: Vp, measure: Measure): { w: n
   return { w, h: hi * LS.LINE_H };
 }
 
-/** The box a label takes on the figure: its line and the 2D padding round it. */
+/** The box a label takes on the figure: its line and the padding round it. */
 export function boxSize(runs: readonly Run[], vp: Vp, measure: Measure, organ = false): { w: number; h: number; padX: number; padY: number } {
   const { w, h } = lineSize(runs, vp, measure);
   const padX = organ ? LS.ORGAN.padX : LS.PAD.x, padY = organ ? LS.ORGAN.padY : LS.PAD.y;
   return { w: w + padX * 2, h: h + padY * 2, padX, padY };
 }
 
-/** Where the baseline stands from the top of a label's box (the 2D app writes text at 0.78 of its line). `above` is the height of the line or lines a two-line name stands on top of (nameAbove): the baseline is the last line's. */
+/** Where the baseline stands from the top of a label's box (text sits at 0.78 of its line). `above`: the height of the lines a two-line name stands on (nameAbove): the baseline is the last line's. */
 export const baselineAt = (boxH: number, padY: number, above = 0): number => padY + above + LS.BASELINE * (boxH - padY * 2 - above);
 
 /** Names that may take two lines where one line has no room: the first line stands over the second, which carries the reading. Empty since 4 Dec: the one name it held, "Right sinusoids"
  *  (Mohammad, 25 Nov, "Yes": "Right" over "sinusoids 7.0"), is "Sinusoids" now, one word (Mohammad, 4 Dec: "sinusoids are sinusoids for pressure"; docs/approved/key-station-labels.md). */
 export const TWO_LINES: Readonly<Record<string, string>> = {};
-/** How high the lines above a name's last line stand at this screen (px): one line of the name at the 2D line height for each. */
+/** How high the lines above a name's last line stand at this screen (px): one line of the name at the line height for each. */
 export const nameAbove = (lines: number, vp: Vp): number => Math.max(0, lines - 1) * fontPx(LS.NAME.size, vp) * LS.LINE_H;
 /** The number of lines a form's words are written on. */
 export const linesOf = (word: string): number => (word.match(/\n/g)?.length ?? 0) + 1;
 
-/** The halo's width round a letter, px (the 2D stroke: at least 2, else 3 times the label size). */
+/** The halo's width round a letter, px (the stroke: at least 2, else 3 times the label size). */
 export const haloPx = (): number => Math.max(LS.HALO.min, LS.HALO.perK * LS.LABEL_K);
 
-/** The weight of the name of the stent point the Doppler samples (class lb-gate): 600, the ladder's heaviest (docs/approved/type.md weights 400, 500, 600; 2D drew 750; 4 Dec review T-02). */
+/** The weight of the name of the stent point the Doppler samples (class lb-gate): 600, the ladder's heaviest (docs/approved/type.md weights 400, 500, 600; it was once 750; 4 Dec review T-02). */
 export const GATE_WEIGHT = 600;
 
-/** A slide's ring on the figure (2D lobule-zoom-labels.js RING_STROKE): the stroke of its ring and of its leader, px. The one source: the stylesheet reads it as `--co-w` (typeVars), figure-cards.ts as this. */
+/** A slide's ring on the figure (lobule-zoom-labels.js RING_STROKE): the stroke of its ring and of its leader, px. The one source: the stylesheet reads `--co-w` (typeVars), figure-cards.ts this. */
 export const RING_STROKE = 4;
 
 /** How much larger the Lobule's readings stand than the figure's, and how heavy its names

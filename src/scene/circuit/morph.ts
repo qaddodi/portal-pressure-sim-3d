@@ -1,4 +1,4 @@
-// A vessel's centreline at t of the change between the Anatomy and the Circuit, as the 2D stage draws it (stage-frame.js vesselAt), on the N samples of its course:
+// A vessel's centreline at t of the change between the Anatomy and the Circuit, as the stage draws it (stage-frame.js vesselAt), on the N samples of its course:
 // each point on its own share of the change (the flow peel), a vessel that runs the other way in the circuit carried in the frame of its chord, and an end that
 // joins another vessel part-way along it moved with that point of its host. Only the xy plane moves this way; depth eases straight from the body's to the map's.
 //

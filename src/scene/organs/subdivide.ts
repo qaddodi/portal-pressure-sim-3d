@@ -1,7 +1,7 @@
-// The coarse organs get more points once, when they are built (prepare.ts, so in the BUILD's bake: no per-frame work and no load work). The organ files are 2D's outlines inflated into pillows with a point every
+// The coarse organs get more points once, when they are built (prepare.ts, in the BUILD's bake: no per-frame or load work). The organ files are outlines inflated into pillows with a point every
 // 2.5 figure units on the rim and 5 to 7 inside, and the small organs (kidney, spleen, heart, atrium, duodenum, the caudate lobe) are only a thousand or two points: up close the outline shows corners and the
 // shade bands, which the shader cuts by the interpolated normal, wobble from one triangle to the next (Mohammad, 22 Nov: "the shadows and outlines are jagged, same for organs").
-// One round of interpolating subdivision (1 triangle -> 4): every original point stays exactly where it is (the shapes, the cirrhotic liver's outline and every nodule are untouched; only points are added), and each
+// One round of interpolating subdivision (1 triangle -> 4): every existing point stays put (the shapes, the cirrhotic liver's outline and every nodule are untouched; only points are added), and each
 // new point sits on the smooth curve through the edge's two ends and their normals (the middle of the cubic Bezier edge of a PN triangle: the chord's middle pulled back along the normals by the sag the chord has
 // from the surface). That is local to the edge, so it is as true on the duodenum's long skinny triangles and the pillows' irregular valences as on a sphere, where a butterfly stencil ripples a flat strip.
 // The rim, which is the silhouette, keeps contour.ts's 4-point rim rule in x and y, so the outline is the same curve `refineRim` makes for the big organs. New points are appended after the old ones, so every

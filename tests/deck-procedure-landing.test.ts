@@ -1,10 +1,10 @@
-// A slide that plays a procedure lands on the state BEFORE it (2D presenter.js `pre`), so the run's `apply` is the only thing that gives the result: no balloon dropped and played again, no stent
+// A slide that plays a procedure lands on the state BEFORE it (presenter.js `pre`), so the run's `apply` is the only thing that gives the result: no balloon dropped and played again, no stent
 // flashing out and in. And the procedure's graph follows the live model from that change on (ui/charts/evgraph/live.ts), in every deck. Node only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { landsDone, opensBefore } from '../src/decks/hp/slide-motion.ts';
@@ -18,7 +18,7 @@ import { loadSource } from '../src/decks/source.ts';
 test('only Back from the slide after lands a procedure slide done; any other way in lands before the procedure', () => {
   assert.equal(landsDone(5, 4), true);
   assert.equal(landsDone(3, 4), false, 'forward');
-  assert.equal(landsDone(9, 4), false, 'a jump back opens before, as 2D');
+  assert.equal(landsDone(9, 4), false, 'a jump back opens before');
   assert.equal(landsDone(-1, 0), false, 'the first arrival');
   const s = { procedure: 'tips' as never };
   assert.equal(opensBefore(s, true, false), true);

@@ -28,6 +28,7 @@ import { Row } from '../surface/Row.tsx';
 import { HOLD_MS } from '../surface/gesture.ts';
 import { tenthGap } from '../text/line.ts';
 import { holdArms } from './play-hold.ts';
+import { Control } from '../surface/Button.tsx';
 const pb = UI.playbar;
 
 function SpeedMenu() {
@@ -59,11 +60,11 @@ function JumpMenu({ compare }: { compare: boolean }) {
   );
 }
 
-const SCALE_MAX = 25;   // (2D dock.js TILES: scale [0, 25] for both)
+const SCALE_MAX = 25;   // (scale [0, 25] for both)
 const MMHG: Scale = { lo: 0, hi: SCALE_MAX };
 const posIn = (sc: Scale, v: number) => Math.min(1, Math.max(0, (v - sc.lo) / (sc.hi - sc.lo)));
 
-/** One headline reading, as 2D's tile-el.js builds it: .metric.primary.inert > .k, .v (.val, .unit), .rb (.rb-fill, .rb-tick), .s (.status). */
+/** One headline reading, as the tile-el.js builds it: .metric.primary.inert > .k, .v (.val, .unit), .rb (.rb-fill, .rb-tick), .s (.status). */
 function Tile({ id, k, value, from, sev, word, ticks, scale = MMHG, unit = 'mmHg', unitWords = '', fixed = 1, whole = 2, unitRoom }: { id: string; k: string; value: number | null; from: number; sev: string; word: string; ticks: number[]; scale?: Scale; unit?: string; unitWords?: string; fixed?: number; whole?: number; unitRoom?: string }) {
   const shown = value == null ? null : value.toFixed(fixed);
   const switching = useSwitching((s) => s.on);   // (a new patient: the number rolls to the new one; live ticks stay plain)
@@ -82,10 +83,11 @@ function Tile({ id, k, value, from, sev, word, ticks, scale = MMHG, unit = 'mmHg
 /** The timeline chart's button on a phone held upright (owner picked option 1 of timeline-bar-mocks-24nov, 24 Nov): the plain word with its icon, at the foot of the readout row where the second reading was. */
 function ChartWord() {
   const charting = useShell((s) => s.sheet === 'timeline');
-  return <button type="button" className="rd-chart" aria-pressed={charting} aria-haspopup={OPENER_POPUP} aria-label={BT.title} title={PLAY_TITLES.chart} onClick={() => runFeature('chart', BT.title)}><I n="chart" className="mi-ic" /><span>Chart</span></button>;
+  return <Control className="rd-chart" aria-pressed={charting} aria-haspopup={OPENER_POPUP} aria-label={BT.title}
+    title={PLAY_TITLES.chart} onClick={() => runFeature('chart', BT.title)}><I n="chart" className="mi-ic" /><span>Chart</span></Control>;
 }
 
-/** The dock's readout strip: HVPG and PPG (2D dock.js PRIMARY), in every view. Mohammad, 5 Dec 2026: the Lobule and Sinusoid views keep HVPG and PPG too (no % sinusoidal / % portal tiles). */
+/** The dock's readout strip: HVPG and PPG, in every view. Mohammad, 5 Dec 2026: the Lobule and Sinusoid views keep HVPG and PPG too (no % sinusoidal / % portal tiles). */
 export function Readouts() {
   const upright = useUi((s) => s.device) === 'phone-portrait';
   const hvpg = useEngine((s) => s.hvpg), pv = useEngine((s) => s.pv), ivc = useEngine((s) => s.ivc), nm = useEngine((s) => s.hvBlocked), stented = useEngine((s) => s.stented);
@@ -107,7 +109,7 @@ export function Readouts() {
   );
 }
 
-/** The timeline row of the dock, as 2D's timeline.js builds it: .tl-left > .tl-split (.tl-speed, .ib.play) and .tl-restart, .tl-time, .tl-jumps > .tl-ff, .tl-pin. */
+/** The timeline row of the dock, as the timeline.js builds it: .tl-left > .tl-split (.tl-speed, .ib.play) and .tl-restart, .tl-time, .tl-jumps > .tl-ff, .tl-pin. */
 export function Timeline({ phone }: { phone: boolean }) {
   const { running, speed, lapse, time } = useShell((s) => s.transport);
   const hold = useRef<{ t: TimerId | undefined; held: boolean }>({ t: undefined, held: false });
@@ -120,30 +122,32 @@ export function Timeline({ phone }: { phone: boolean }) {
     <div className="timeline" id="timeline" role="group" aria-label="Timeline">
       <div className="tl-left">
         <div className="tl-split">
-          <button type="button" className={`tl-speed${lapse ? ' lapse' : ''}`} {...opener('speed', sheet === 'speed')} title={PLAY_TITLES.speed}
-            aria-label={`${pb.controls[2]}, ${speedText}`} onClick={() => useShell.getState().toggle('speed')}>{speedText}</button>
+          <Control className={`tl-speed${lapse ? ' lapse' : ''}`} {...opener('speed', sheet === 'speed')} title={PLAY_TITLES.speed}
+            aria-label={`${pb.controls[2]}, ${speedText}`} onClick={() => useShell.getState().toggle('speed')}>{speedText}</Control>
           <Menu id="speed" side="above" align="start" width="s" label={PLAY_TITLES.speed} title={pb.controls[2]}>
             <SpeedMenu />
           </Menu>
-          <button type="button" className={`ib play${lapse && !running ? ' lapse' : ''}`} aria-label={running ? 'Pause' : 'Play'} title={PLAY_TITLES.playPause}
+          <Control className={`ib play${lapse && !running ? ' lapse' : ''}`} aria-label={running ? 'Pause' : 'Play'} title={PLAY_TITLES.playPause}
             onPointerDown={(e) => { hold.current.held = false; clock.cancel(hold.current.t); if (!holdArms(e)) return; hold.current.t = clock.after(() => { hold.current.held = true; useShell.getState().open('speed'); }, HOLD_MS); }}
             onPointerUp={() => clock.cancel(hold.current.t)} onPointerLeave={() => clock.cancel(hold.current.t)} onPointerCancel={() => clock.cancel(hold.current.t)} onContextMenu={(e) => e.preventDefault()}
             onClick={() => { if (hold.current.held) { hold.current.held = false; return; } togglePlay(); }}>
             <I n={running ? 'pause' : lapse ? 'playlapse' : 'play'} />
-          </button>
+          </Control>
         </div>
-        <button type="button" className="ib tl-restart" aria-label={pb.controls[1]} title={PLAY_TITLES.restart} onClick={() => { void restartPatient(); }}><I n="restart" /></button>
+        <Control className="ib tl-restart" aria-label={pb.controls[1]} title={PLAY_TITLES.restart} onClick={() => { void restartPatient(); }}><I n="restart" /></Control>
       </div>
       <span className="tl-time" aria-live="off"><span className="tl-t-long">{time}</span><span className="tl-t-short" aria-hidden="true">{time}</span></span>
       <div className="tl-jumps">
-        <button type="button" className="ib tl-ff" {...opener('jump', sheet === 'jump')} aria-label={pb.controls[4]} title={PLAY_TITLES.ffwd}
-          onClick={() => useShell.getState().toggle('jump')}><I n="jump" /></button>
+        <Control className="ib tl-ff" {...opener('jump', sheet === 'jump')} aria-label={pb.controls[4]} title={PLAY_TITLES.ffwd}
+          onClick={() => useShell.getState().toggle('jump')}><I n="jump" /></Control>
         <Menu id="jump" side="above" align="end" width="s" label={pb.controls[4]} title={pb.controls[4]}>
           <JumpMenu compare={phone} />
         </Menu>
       </div>
-      <button type="button" className="tl-pin tl-chart" aria-pressed={charting} aria-haspopup={OPENER_POPUP} aria-label={BT.title} title={PLAY_TITLES.chart} onClick={() => runFeature('chart', BT.title)}><I n="chart" className="mi-ic" /><span>Chart</span></button>
-      <button type="button" className="tl-pin" aria-pressed={comparing} aria-label={comparing ? CMP.stop : pb.controls[5]} title={comparing ? PLAY_TITLES.stopCompare : PLAY_TITLES.compare} onClick={() => runFeature('compare', pb.controls[5])}><I n="compare" className="mi-ic" /><span>{comparing ? 'Stop' : 'Compare'}</span></button>
+      <Control className="tl-pin tl-chart" aria-pressed={charting} aria-haspopup={OPENER_POPUP} aria-label={BT.title}
+        title={PLAY_TITLES.chart} onClick={() => runFeature('chart', BT.title)}><I n="chart" className="mi-ic" /><span>Chart</span></Control>
+      <Control className="tl-pin" aria-pressed={comparing} aria-label={comparing ? CMP.stop : pb.controls[5]} title={comparing ? PLAY_TITLES.stopCompare : PLAY_TITLES.compare}
+        onClick={() => runFeature('compare', pb.controls[5])}><I n="compare" className="mi-ic" /><span>{comparing ? 'Stop' : 'Compare'}</span></Control>
     </div>
   );
 }

@@ -1,10 +1,10 @@
-// The summary table's cells, as the 2D app's summaryTable works them out (presenter-question.js), kept free of the page so a test can recompute every cell: each row is a patient (a slide's state
+// The summary table's cells, as the summaryTable works them out (presenter-question.js), kept free of the page so a test can recompute every cell: each row is a patient (a slide's state
 // or one of its own), each cell an arrow against normal (or against the row it is compared with), the rating colour that goes with it, and the words a screen reader hears.
 // Only the reference row prints its reading (`printsValue`, table-words.ts); a cell's `text` is the hover and the screen reader's.
-// The cut-offs, the arrows and the colours are table-marks.js, copied verbatim from the 2D app (ui/deck/from2d/); nothing here is a second copy of them.
+// The cut-offs, the arrows and the colours are table-marks.js, copied verbatim from the (ui/deck/fromOldLink/); nothing here is a second copy of them.
 import type { TableRowSpec, TableSpec } from '../../decks/schema.ts';
 import { partRowsOf, rowRefs } from '../../decks/overlay.ts';
-import { COLS, CUT, PRESS, TILE, NO_ASC, STEP_REL, atShown, dirAbs, dirRel, rateAbs, effOf, neutralChange, fpv, pressDp, headOf, sameHead, tileOf } from '../deck/from2d/table-marks.js';
+import { COLS, CUT, PRESS, TILE, NO_ASC, STEP_REL, atShown, dirAbs, dirRel, rateAbs, effOf, neutralChange, fpv, pressDp, headOf, sameHead, tileOf } from '../deck/kit/table-marks.js';
 import { SAAG_PORTAL, TP_HIGH, saagPortal, tpHigh } from '../../engine/hales/portal/ascites-cuts.js';
 import { absentWord } from '../cuts.ts';
 import { NOT_MEASURABLE } from '../../engine/hales/portal/pressure-cuts.js';
@@ -25,7 +25,7 @@ export type Fp = Record<string, number | null | undefined>;
 
 /**
  * The share of its baseline a reading must move before a table calls it changed: one rule for every column (design lead, 14 Dec 2026, review F1). Owner, 27 Nov, L6: 16.4 to 15.2 on 07.11 is a drift
- * the words call unchanged, so it shows the level dash. table-marks.js (the 2D app's, copied) steps each column at its own small amount (0.5 mmHg for a gradient, 2 for a blood pressure or a
+ * the words call unchanged, so it shows the level dash. table-marks.js (copied) steps each column at its own small amount (0.5 mmHg for a gradient, 2 for a blood pressure or a
  * heart rate); that is too fine for a table that names a baseline, so the table asks this first, and a mark is an arrow only where the move is 10% or more of the baseline AND past the column's own
  * step. Until 14 Dec the band covered the gradients and liver flow only (liver flow: Mohammad's pick 4 Dec, capture 94f3447, Landmark trials summary: a covered TIPS read "unchanged" in one row
  * and a green up arrow in the next for 71 to 71 and 65 to 70), while the key said "a pressure within 10%" of every table: a blood pressure 2 to 9% off, a heart rate 6% down and a PV 2 to 7% up wore
@@ -35,7 +35,7 @@ export const UNCHANGED_UNDER = 0.1;
 /** What the key says the level dash means in a table that compares rows: the same words on every table, as the rule is the same on every column. "Too small to read" is the column's own step
  *  (table-marks.js STEP_REL: 0.5 mmHg for a gradient, 2 for a heart rate, 150 mL of ascites): a gradient 2.0 to 2.3 is 15% but 0.3 mmHg, under what a catheter reads. */
 export const STEADY = ` (a change under ${Math.round(UNCHANGED_UNDER * 100)}%, or too small to read)`;
-/** The arrow of a cell against another row: the 2D app's (dirRel), and the level dash where the cell moved less than UNCHANGED_UNDER of the baseline it is read against (any column). */
+/** The arrow of a cell against another row: the (dirRel), and the level dash where the cell moved less than UNCHANGED_UNDER of the baseline it is read against (any column). */
 export function dirAgainst(k: string, f: Fp, ref: Fp): number {
   const g = printedFp(k, f), h = printedFp(k, ref), d: number = dirRel(k, g, h);
   if (d === 0) return d;

@@ -1,4 +1,4 @@
-// The reading the Tests devices wear on the figure, as the 2D app draws them. Pure: node judges all of it; probe-labels-dom.ts writes it.
+// The reading the Tests devices wear on the figure. Pure: node judges all of it; probe-labels-dom.ts writes it.
 //  - The FibroScan probe's own screen: the live stiffness and "kPa" printed on the display, turned with the probe's body (stage-scan.js `.sp-read`, drawn by label-gl.js: 12 px, the number at 700 and
 //    the unit at 600 in the waves' orange darkened; the spleen's probe, past the upright, has them turned a half turn about the screen's centre so they read the right way up).
 import { NOT_SHOWN } from '../../ui/charts/fmt.ts';
@@ -15,7 +15,7 @@ export const probeLabel: ProbeLabelRec = {
   dop: { on: false, alpha: 0, shut: false, lines: new Float32Array(16) },
 };
 
-/** The strokes' widths, px (the line, and the black rim round it): 2D's 2 and 4.4 (the gate's bars 3 and 5.6) drawn thinner, as the owner asked, 20 Nov 2026. */
+/** The strokes' widths, px (the line, and the black rim round it): drawn thinner than 2 and 4.4 (the gate's bars than 3 and 5.6), as the owner asked, 20 Nov 2026. */
 export const DOP_LINE_PX = [1.4, 1.4, 2, 2] as const, DOP_RIM_STROKE_PX = [3, 3, 4, 4] as const;
 
 /** The transform of a stroke from (x0, y0) to (x1, y1): a 1 px element laid along it by its length and turn (as a leader is). */
@@ -24,7 +24,7 @@ export function strokeTransform(x0: number, y0: number, x1: number, y1: number):
   return `translate3d(${r(x0)}px,${r(y0)}px,0) rotate(${(Math.atan2(y1 - y0, x1 - x0)).toFixed(4)}rad) scaleX(${r(Math.hypot(x1 - x0, y1 - y0))})`;
 }
 
-/** Where the reading stands on the probe, in the probe's own frame (px from the tip, along the body and across it): the screen's centre, 2D (24, 48) against the tip (66, 48), the baseline 4.3 px under it. */
+/** Where the reading stands on the probe, in its own frame (px from the tip, along and across the body): the screen's centre (24, 48) against the tip (66, 48), the baseline 4.3 px under it. */
 export const SCAN_READ = { cx: -42, cy: 0, base: 4.3 } as const;
 /** The reading's text: the stiffness to one decimal, the dash while the model has none (scan-ease.js scanReadingText). */
 export const scanText = (k: number | null): string => (k != null && Number.isFinite(k) ? k.toFixed(1) : NOT_SHOWN);

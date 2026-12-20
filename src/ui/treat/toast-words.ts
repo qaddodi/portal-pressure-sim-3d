@@ -1,6 +1,6 @@
-// The Treat card's toasts in the app's own voice. treat.generated.ts is written from the 2D app's files (scripts/gen-treat.mjs) and is never edited by hand; where 3D says a line
-// differently (22 Nov, "humanized": plain words, contractions, what happened and then what to do), the line is here. Every key must exist in the generated table, so a 2D rename shows.
-// The "done" lines stay as 2D has them: they are clinical and exact.
+// The Treat card's toasts in the app's own voice. treat.generated.ts is written from the files (scripts/gen-treat.mjs) and is never edited by hand; where 3D says a line
+// differently (22 Nov, "humanized": plain words, contractions, what happened and then what to do), the line is here. Every key must exist in the generated table, so a rename shows.
+// The "done" lines stay as generated: they are clinical and exact.
 import { TREAT_WORDS } from './treat.generated.ts';
 
 const OVERRIDES = {

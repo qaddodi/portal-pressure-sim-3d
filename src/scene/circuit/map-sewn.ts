@@ -1,4 +1,4 @@
-// The ends of the network's own vessels (collaterals, shunts, stents) that no junction skin of the map welds: they are SUNK and FLARED on the map as 2D draws every end (circuit/map-ends.ts), the same profile the map's own tubes
+// The ends of the network's vessels (collaterals, shunts, stents) that no junction skin welds: SUNK and FLARED on the map as every end is (circuit/map-ends.ts), the same profile the map's own tubes
 // have (circuit/tubes.ts). A growing arm's end is ALWAYS sewn, whether or not a skin welds it: the tube is what grows (sunk and flared as the body's are, shunt-ends.ts) and the map's welded skin comes in over
 // it from growth 0.9 to 1 (vessels/skin/plain.ts, circuit/skins.ts); a skin's seam ring is a ring of that sewn tube. An end with no skin (a node that is no junction) or whose arm the skin refuses (`MAP_DROPPED`, pinned against what the
 // build drops by tests/circuit-skins.test.ts) keeps the tube's own end as well. The one end a skin takes whole is a PERMANENT arm's. Pure: it reads the inventory, never the skins. The profile is the vessel's `rkc` on the map (the radius share
@@ -46,7 +46,7 @@ export function sewnEnds(def: NetVessel): { ends: readonly [ShuntEnd | null, Shu
   return ends[0] || ends[1] ? { ends, own } : null;
 }
 
-/** THE MAP DRAWS A VESSEL AS ONE TUBE (2D's map has one lane per vessel). A vessel built of a trunk and its strands (the liver's sinusoid lanes SIN_RR and SIN_LL: five strands; the collaterals' braids) carries every strand on the
+/** THE MAP DRAWS A VESSEL AS ONE TUBE (one lane per vessel). A vessel built of a trunk and strands (the liver's lanes SIN_RR and SIN_LL: five; the collaterals' braids) carries every strand on the
  *  vessel's one map course, so on the map each strand is a second tube along the same line, with its own ring spacing, inside the trunk's: the lane drew streaky dark specks along its length (Mohammad, 24 Nov, iPhone, Healthy, Circuit;
  *  with the strands' map radius share `rkc` set to 0 the lane draws clean, with them it does not: headless A/B on the same frame). Where the trunk is drawn, only run 0 has a map radius; every later run and its caps get none (the morph shrinks them
  *  to nothing with the change, as a fan fades). Laid wherever a vessel's tubes are built (scene.ts, shape-track.ts, skins.ts), so a rebuild at a new shape keeps it. A vessel with no map course is left alone. */

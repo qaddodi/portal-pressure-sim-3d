@@ -1,4 +1,3 @@
-// Copied from the 2D app's src/ui/path-algos/psvdscore.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // @ts-nocheck
 // PSVD or NCPF diagnostic score. Baveno VIII Fig. 4 and 8.44 (checked on guidelines/baveno-viii-2026.pdf, 7 Nov 2026):
 //   clinical signs of portal hypertension: specific +3, non-specific +2, none 0. Liver histology: major lesion +5, minor +2, normal 0.

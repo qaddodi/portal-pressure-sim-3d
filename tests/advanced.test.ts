@@ -1,5 +1,5 @@
-// Advanced physiology (Settings › Model): the 2D panel's rows, words, ranges and defaults (advanced.generated.ts, written from the 2D source by scripts/gen-advanced.mjs),
-// and the engine's numbers after each control is moved, equal to the 2D app's own (tests/fixtures/advanced-2d.json, written by the same script from the 2D engine).
+// Advanced physiology (Settings › Model): the panel's rows, words, ranges and defaults (advanced.generated.ts, written by scripts/gen-advanced.mjs),
+// and the engine's numbers after each control is moved, equal to the recorded ones (tests/fixtures/advanced-baseline.json, written by the same script).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,12 +10,12 @@ import { actionLabel } from '../src/ui/action/send.ts';
 import { runAdvanced } from './advanced-run.ts';
 import { advancedNumbers } from './engine-departures.ts';
 
-// 2D's readings, with the rows where this engine has moved on from them taken from the engine (tests/engine-departures.ts, `npm run gen:departures`)
+// the recorded readings, with the rows where this engine has moved on from them taken from the engine (tests/engine-departures.ts, `npm run gen:departures`)
 const fx = advancedNumbers();
 const KEYS = Object.keys(fx.base);
 const run = (edits: ((p: unknown) => void)[]) => runAdvanced(fx.preset, KEYS, edits);
 
-test('the panel is the 2D one: four sections in its order, its eleven controls, its three buttons', () => {
+test('the panel has four sections in its order, its eleven controls, its three buttons', () => {
   assert.deepEqual(ADV_SECTIONS.map((s) => s.title), ['Inflow and vascular tone', 'Hepatic circulation', 'Anatomical variants', 'Simulation']);
   assert.deepEqual(ADV_SECTIONS.flatMap((s) => s.controls), ['splanchnicTone', 'systemicTone', 'habr', 'apShunt', 'grShunt', 'srShunt', 'pulsatile', 'respiration', 'respDepth', 'bleeding', 'detRupture']);
   assert.deepEqual(ADV_SECTIONS.map((s) => s.acts), [false, false, false, true]);
@@ -25,14 +25,14 @@ test('the panel is the 2D one: four sections in its order, its eleven controls, 
   assert.deepEqual([tone.min, tone.max, tone.step, tone.def, tone.normal], [0.4, 2.5, 0.01, 1, [0.85, 1.15]]);
 });
 
-test('every slider prints what the 2D format prints, across its range', () => {
+test('every slider prints what the format prints, across its range', () => {
   for (const [id, samples] of Object.entries(fx.formats)) {
     const c = ADV_CONTROLS[id] as AdvSlider;
     for (const [v, text] of samples) assert.equal(c.format(v), text, `${id} at ${v}`);
   }
 });
 
-test('a control reads the default patient as 2D does, and writes one leaf of the settings', () => {
+test('a control reads the default patient as recorded, and writes one leaf of the settings', () => {
   const p = defaultParams();
   for (const c of Object.values(ADV_CONTROLS)) {
     if (c.type === 'slider') { assert.equal(advGet(c, p), c.def, c.id); assert.equal(advChanged(c, c.def!), false); assert.equal(advChanged(c, c.max), true); }
@@ -50,7 +50,7 @@ test('a control reads the default patient as 2D does, and writes one leaf of the
   assert.equal(advLabel(ADV_CONTROLS.habr, 1, true), 'Reset Hepatic arterial buffer');
 });
 
-test('the engine\'s numbers after each control is moved equal the recorded ones (the 2D app\'s, except where this engine has moved on)', async () => {
+test('the engine\'s numbers after each control is moved equal the recorded ones (except where this engine has moved on)', async () => {
   assert.equal(fx.cases.length, 22);
   const got = await run([() => {}, ...fx.cases.map((c) => (p: unknown) => advSet(ADV_CONTROLS[c.id], p, c.value))]);
   assert.deepEqual(got[0], fx.base);
@@ -67,5 +67,5 @@ test('Settings opens the panel as its own page (no "not yet" line), and lists Fr
   assert.match(src, /body: <Advanced \/>/);
   assert.match(src, /onClick=\{openFromReadings\}/);
   const view = readFileSync('src/ui/settings/Advanced.tsx', 'utf8');
-  for (const cls of ['p-body chart-body adv-body', 'section chart-sec', 'section-body', 'ctl-top', 'ctl-label', 'SliderRow', 'reset-btn', 'toggle-row', 'adv-act']) assert.ok(view.includes(cls), `the 2D class ${cls}`);
+  for (const cls of ['p-body chart-body adv-body', 'section chart-sec', 'section-body', 'ctl-top', 'ctl-label', 'SliderRow', 'reset-btn', 'toggle-row', 'adv-act']) assert.ok(view.includes(cls), `the class ${cls}`);   // lint-ok long-line: the class list
 });

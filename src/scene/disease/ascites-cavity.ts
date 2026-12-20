@@ -1,17 +1,17 @@
 // The ascites cavity for the placed anatomy (docs/approved/ascites-surface.md, "Round belly"): the water's wall fitted to the new gut, picked by Mohammad on 24 Nov (mock B of
-// /mnt/project-files/ascites-new-anatomy-24nov/ascites-options-A-B-C.png: "B"). Why a new wall: today's cavity (ABDOMEN_OUTLINES, 2D's outline, ascites-pool.ts) is a fixed 336..1088 tub drawn for the OLD organs; the placed
-// gut is narrower (the colon spans x 453 to 1038, bowel 503 to 962 in the 2D frame) and its rectum reaches y 1098, below the old floor (1041), so the tub was 117 units wider than the gut each side and the rectum stuck out under it.
+// /mnt/project-files/ascites-new-anatomy-24nov/ascites-options-A-B-C.png: "B"). Why a new wall: the cavity (ABDOMEN_OUTLINES, ascites-pool.ts) is a 336..1088 tub drawn for the OLD organs; the placed
+// gut is narrower (the colon spans x 453 to 1038, bowel 503 to 962) and its rectum reaches y 1098, below the old floor (1041), so the tub was 117 units too wide each side and the rectum stuck out.
 //
-// Each side of the wall is the gut's own edge (colon and small bowel front silhouettes, PLACED_ORGAN_RINGS, per 2D y) plus a margin that grows with the volume (36 empty to 58 full), smoothed (a Gaussian of SIGMA), limited so the
+// Each side of the wall is the gut's edge (colon and small bowel fronts, PLACED_ORGAN_RINGS, per figure y) plus a margin growing from 36 empty to 58 full, smoothed (Gaussian SIGMA), limited so the
 // wall never closes in faster than LEAN going down, and less and less toward the join (the low-fill flare toward the colon, docs/approved/ascites-surface.md "Low-fill contour": a pool standing low has upright sides, never a wedge), bowed outward by BOW
 // at its middle (a belly, not a tub) and joined at JOIN_Y to a rounded floor that passes FLOOR_PAD under the rectum. Above y 620 the wall holds the gut's x at 620 (the colon's flexures start there).
 // Pure: `placedCavity(step, rings)` takes the rings, so the tests need no anatomy switch; polyOf (ascites-pool.ts) uses it.
 export const CAVITY = {
-  /** The wall's top (2D y): the polygon's top corners, as 2D's outline has them. */
+  /** The wall's top: the polygon's top corners, as the outline has them. */
   TOP: 440, DY: 4,
-  /** Margin from the gut's edge: empty belly and full belly (2D units). */
+  /** Margin from the gut's edge: empty belly and full belly (figure units). */
   M0: 36, M1: 58,
-  /** The Gaussian that smooths the gut's edge (2D units): wide enough that the wall is a belly, not the colon's bumps. */
+  /** The Gaussian that smooths the gut's edge (figure units): wide enough that the wall is a belly, not the colon's bumps. */
   SIGMA: 70,
   /** The most the wall may close in going down (dx per dy): about 8 degrees from vertical. */
   LEAN: 0.3,
@@ -19,7 +19,7 @@ export const CAVITY = {
   LEAN_FROM: 600,
   /** The wall flares out a little toward the top (the costal margin), by this much at the top corners, easing to nothing at GUT_FROM: the wall has curvature from its first row. */
   TOP_FLARE: 14,
-  /** The outward bow at mid height (2D units, a half sine from TOP to JOIN_Y). */
+  /** The outward bow at mid height (figure units, a half sine from TOP to JOIN_Y). */
   BOW: 56, BOW_TO: 980,
   /** Where the wall hands over to the rounded floor, and how far under the gut's lowest point (the rectum, y 1098) the floor passes. */
   JOIN_Y: 980, FLOOR_PAD: 12,
@@ -29,7 +29,7 @@ export const CAVITY = {
   FLOOR_AXIS: 775, FLOOR_PULL: 0.6,
   /** The floor's two Bezier handles as shares of the drop under the wall and of the way across (0.55 is an ellipse's quarter). */
   FLOOR_DOWN: 0.55, FLOOR_ACROSS: 0.55,
-  /** Each side of the wall pulled in by this (2D units) after the wall above is made; the rounded floor is then built from the narrowed walls (30 Nov 2026, Mohammad picked "A2", round glass narrower:
+  /** Each side of the wall pulled in by this (figure units) once the wall above is made; the rounded floor is built from the narrowed walls (30 Nov 2026, Mohammad picked "A2", round glass narrower:
    *  docs/approved/ascites-surface.md "Round glass, narrower"). The hull's depth keeps the slice's width before this (ascites-hull.ts hullSlice). */
   INSET: 55,
 } as const;
@@ -53,7 +53,7 @@ const bez = (a: readonly number[], b: readonly number[], c: readonly number[], d
   return out;
 };
 
-/** The gut's smoothed left and right edge at every row (2D y = TOP + i * DY), from the rings. Cached by the caller. */
+/** The gut's smoothed left and right edge at every row (y = TOP + i * DY), from the rings. Cached by the caller. */
 export function gutEdges(rings: GutRings): { left: number[]; right: number[] } {
   const g = gutEdgesSteps(rings);
   for (;;) { const r = g.next(); if (r.done) return r.value; }
@@ -88,7 +88,7 @@ export function* gutEdgesSteps(rings: GutRings): Generator<void, { left: number[
 /** Rows of the gut's edge (and of its smoothing) made between two looks at the clock. */
 const ROWS_PER_STEP = 24;
 
-/** The cavity's outline for a bulge step (0..68) as a polygon in 2D units: top left corner, down the left wall, the floor, up the right wall, top right corner (the same order as 2D's outline: landmarks.ts drops the two corners for the flank line). */
+/** The outline for a bulge step (0..68) as a polygon in figure units: top left corner, left wall, floor, right wall, top right corner (landmarks.ts drops both corners for the flank line). */
 const ease = (t: number): number => { const c = Math.min(1, Math.max(0, t)); return 1 - Math.cos((Math.PI / 2) * c); };
 
 export function placedCavity(step: number, edges: { left: number[]; right: number[] }): [number, number][] {

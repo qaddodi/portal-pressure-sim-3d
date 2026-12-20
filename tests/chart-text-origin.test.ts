@@ -10,7 +10,7 @@ test('chart words turn about their anchor', () => {
   assert.match(src, /rotate\(\$\{[^}]*\}deg\) translate\(/);
 });
 
-test('the shell resets never outrank a lifted 2D control rule', () => {
+test('the shell resets never outrank a lifted control rule', () => {
   const css = readFileSync(new URL('../src/ui/shell/shell.css', import.meta.url), 'utf8');
   assert.doesNotMatch(css, /^\.sh-root (?::where\()?button\b/m);
   assert.match(css, /:where\(\.sh-root button\)/);

@@ -1,4 +1,4 @@
-// Compare's state: the moment pinned (A, 2D's name for it), and which of Then, Now and Change the figure shows. There is no Compare mode: unpinning ends it (2D compare.js).
+// Compare's state: the moment pinned (A, the name for it), and which of Then, Now and Change the figure shows. There is no Compare mode: unpinning ends it.
 import { create } from 'zustand';
 import type { Pinned } from '../timeline/model.ts';
 
@@ -10,7 +10,7 @@ export interface Pin extends Pinned {
   when: string;
   /** the changes that were on then, by label */
   changes: string[];
-  /** a talk may name the two ends (2D `names`) */
+  /** a talk may name the two ends */
   names?: [string, string];
 }
 interface CompareState {

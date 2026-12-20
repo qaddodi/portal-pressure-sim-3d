@@ -14,7 +14,7 @@ const { paletteFor } = await import('../src/scene/palette.ts');
 const { bodyTargets } = await import('../src/scene/disease/targets.ts');
 const { presetState } = await import('../tests/b4-presets.ts');
 const { poolShade } = await import('../src/scene/organs/pool-level.ts');
-const { x2d, y2d } = await import('../src/scene/frame2d.ts');
+const { xPlane, yPlane } = await import('../src/scene/figure-frame.ts');
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const out = arg('out', 'pool-sheet.png'), totals = arg('totals', '20,400,1500').split(',').map(Number), looks = arg('looks', 'light,dark').split(','), S = Number(arg('scale', '1.6'));
@@ -44,7 +44,7 @@ async function shot(look, total, phase = 0) {
   const img = new Float32Array(W * H * 3);
   for (let i = 0; i < W * H; i++) { img[i * 3] = page[0]; img[i * 3 + 1] = page[1]; img[i * 3 + 2] = page[2]; }
   const zb = new Float32Array(W * H).fill(-1e9);
-  const P = (i) => ({ x: (x2d(pos.getX(i)) - X0) * S, y: (y2d(pos.getY(i)) - Y0) * S, z: pos.getZ(i), n: [nrm.getX(i), nrm.getY(i), nrm.getZ(i)], bx: (pos.getX(i) - box[0]) / box[2], by: (box[1] - pos.getY(i)) / box[3] });
+  const P = (i) => ({ x: (xPlane(pos.getX(i)) - X0) * S, y: (yPlane(pos.getY(i)) - Y0) * S, z: pos.getZ(i), n: [nrm.getX(i), nrm.getY(i), nrm.getZ(i)], bx: (pos.getX(i) - box[0]) / box[2], by: (box[1] - pos.getY(i)) / box[3] });
   for (let f = 0; f < idx.length; f += 3) {
     const a = P(idx[f]), c = P(idx[f + 1]), d = P(idx[f + 2]);
     const area = (c.x - a.x) * (d.y - a.y) - (d.x - a.x) * (c.y - a.y);
@@ -83,7 +83,7 @@ async function shot(look, total, phase = 0) {
       }
     }
   }
-  const lv = (pa[0]), sy = y2d(box[1] - pa[0] * box[3]);
+  const lv = (pa[0]), sy = yPlane(box[1] - pa[0] * box[3]);
   return { img, level: sy, total, fill: pa[2], surfaceBox: lv };
 }
 
@@ -107,4 +107,4 @@ const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(d
 const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(SW, 0); ihdr.writeUInt32BE(SH, 4); ihdr[8] = 8; ihdr[9] = 2;
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]));
-console.log(`wrote ${out} (${SW}x${SH}); surfaces (2D y): ${cells.map((c) => `${c.look}/${c.total}: ${c.level.toFixed(1)}`).join(', ')}`);
+console.log(`wrote ${out} (${SW}x${SH}); surfaces (figure y): ${cells.map((c) => `${c.look}/${c.total}: ${c.level.toFixed(1)}`).join(', ')}`);

@@ -11,7 +11,7 @@ import { OrganLayer } from '../src/scene/organs/layer.ts';
 import { ORGAN_FS } from '../src/scene/organs/organ-shader.ts';
 import { GUT_RENDER } from '../src/scene/compositor.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 import { shaderText } from './shader-text.ts';
 
 test('the stream is drawn before the stomach, so the wall lies over it (never over the wall)', () => {
@@ -63,7 +63,7 @@ test('the shader opens the wash along the stream on the screen, with the focus r
   assert.ok(WINDOW_PAD > 0);
 });
 
-test('the mound stands under the stream\'s tip: the landing is laid in the box the stomach is drawn in, never the 2D figure\'s (it was 16% off, so the stream missed its own mound)', async () => {
+test('the mound stands under the stream\'s tip: the landing is laid in the box the stomach is drawn in, never the old figure\'s (16% off: the stream missed its mound)', async () => {
   const { poolUniforms } = await import('../src/scene/organs/pool-level.ts');
   const { fitStream } = await import('../src/scene/disease/stream-fit.ts');
   const { poolSurfaceY } = await import('../src/scene/organs/pool-level.ts');

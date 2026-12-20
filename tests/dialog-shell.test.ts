@@ -1,6 +1,6 @@
 // The dialog shell (menu unification, stage 5: reports/menu-unification.md 3.2 "Dialog shell"; owner, 27 Nov: Guide and Search become dialogs). Before it, six dialogs answered for
 // themselves where they stood, how they came and went and what closed them: the deck dialogs and the case guard each caught Esc with a listener of their own, Search caught it in its
-// field, About and Search had a 2D backdrop each with its own leave (180, 260 ms, --d-flip), and the Guide was a sheet. This holds the one rule: every dialog renders through
+// field, About and Search had a backdrop each with its own leave (180, 260 ms, --d-flip), and the Guide was a sheet. This holds the one rule: every dialog renders through
 // <Dialog> (src/ui/surface/Dialog.tsx), only the shell is a modal, only the shell answers Esc, a press outside and Tab, and the sheet-mode keyboard fit is one pure function.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -104,7 +104,7 @@ test('the keyboard fit: the room ends at the on-screen keyboard, and a phone\'s 
   assert.match(d, /keyboardFit\(innerHeight, vv \?\? null\)/);
   assert.match(d, /vv\?\.addEventListener\('resize', fit\); vv\?\.addEventListener\('scroll', fit\);/);
   assert.match(d, /setProperty\('--dlg-kb', `\$\{kb\}px`\); el\.style\.setProperty\('--dlg-vh', `\$\{vh\}px`\)/);
-  // Search's list keeps the visible height on a phone (2D --pal-vh, read by the lifted sheet)
+  // Search's list keeps the visible height on a phone (the --pal-vh, read by the lifted sheet)
   assert.match(css, /--pal-vh: var\(--dlg-vh, 100svh\)/);
 });
 

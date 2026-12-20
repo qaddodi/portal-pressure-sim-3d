@@ -7,7 +7,7 @@ import { Engine } from '../src/engine/hales/portal/engine.js';
 import { computeMetrics } from '../src/engine/hales/portal/metrics.js';
 import { fingerprintOf } from '../src/engine/hales/portal/fingerprint.js';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { playsLapse, useLapse } from '../src/decks/hp/lapse.ts';

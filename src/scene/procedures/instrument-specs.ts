@@ -1,4 +1,4 @@
-// Slide procedures that play a Treat order on the figure (22 Nov 2026, the review round's R4): EVL, balloon tamponade, DIPS, DSRS and paracentesis. The 2D procedure table (copied/proc-anim.js) has
+// Slide procedures that play a Treat order on the figure (22 Nov 2026, the review round's R4): EVL, balloon tamponade, DIPS, DSRS and paracentesis. The procedure table (kit/proc-anim.js) has
 // catheters, the scope's measurements and the graft; these five have no catheter on a route, so each is a graft-style timeline (a clock, numbered steps, a callout on the part it works on) whose
 // model change is the Treat order's own, and the figure draws what the model says with the devices Treat already uses: the bands (devices/bands.ts), the tamponade tube
 // (devices/balloons), the DIPS stent and the surgical shunt's vessel, the ascites and the abdomen card's IAP dial.
@@ -8,7 +8,7 @@
 //  - morph (EVL, paracentesis): the order is an engine action (a band, a tap), which the engine cannot take back, so the run goes from the state before the slide (the slide before it in the
 //    deck's own chain) to the slide's own state, as the talk's time-lapse does (decks/hp/lapse.ts): ui/deck/procs-link.ts sends the engine a morph to each snapshot. `morph` marks them.
 // `scope` puts the plain endoscope on the figure for the run ('scope': the Endoscopy card's own scope with nothing on its tip; owner, 22 Nov 2026: banding adds nothing to the scope and never moves it). The specs are registered into the table the layer, the card and the readiness checks read (GRAFTS), once, on import.
-import { GRAFTS } from './copied/proc-anim.js';
+import { GRAFTS } from './kit/proc-anim.js';
 
 type Step = readonly [id: string, word: string, caption: string, short: string, shot: string, vessel: string, stations: readonly string[], f: number];
 export interface InstrumentSpec {

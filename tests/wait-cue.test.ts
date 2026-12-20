@@ -22,7 +22,7 @@ test('a wait shorter than the delay shows nothing at all', async () => {
   assert.equal(body.children.length, 0, 'no flash for a short wait');
 });
 
-test('a wait that passes the delay shows 2D\'s spinner and words, over the figure (fixed, not a blank), eases in, and eases out when it ends', async () => {
+test('a wait that passes the delay shows the spinner and words, over the figure (fixed, not a blank), eases in, and eases out when it ends', async () => {
   const done = waitCue('the sinusoid', { after: 30 });
   await wait(120);
   const cue = body.children[0]!;

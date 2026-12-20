@@ -2,20 +2,20 @@
 //
 // - THE LINE IS LAID FROM THE REAL 3D GE JUNCTION (owner, 26 Nov 2026: "the direction the gastric balloon is being tugged is not right; anterior and posterior views, you can clearly
 // see it's missing the GE
-//   junction"). The oesophagus above the opening is the 2D app's way carried onto the stomach mesh's oesophagus (which it follows to within a hair); from the opening on, the line is a
+//   junction"). The oesophagus above the opening is carried onto the stomach mesh's oesophagus (which it follows to within a hair); from the opening on, the line is a
 //   fillet: it runs straight
 //   through the opening's centre along the oesophagus's own direction and turns, on the tube's minimum bend radius (the one path builder, bend-path.ts), into the direction that has
 //   room in the lumen (organs/ge-junction.ts,
-//   read from the mesh in all three axes). It used to leave the oesophagus's wall before the opening and run on at the 2D app's angle, so from any view but the front it missed the junction.
+//   read from the mesh in all three axes). It used to leave the oesophagus's wall before the opening and run on at that angle, so from any view but the front it missed the junction.
 // - THE GASTRIC BALLOON IS A BODY OF REVOLUTION ABOUT THE TUBE (owner, 26 Nov: "the balloon needs to look symmetrical as it's tugged against the GE junction"): a flattened sphere,
 // every ring centred ON the tube's line and round
 //   about it, its radius held in by the real stomach wall (the mesh's signed distance, all round the ring, so the same on every side). Drawn up, its upper face is seated over the
 //   opening from below: the highest place on
 //   the tube where it lies inside the lumen, so its rim is on the cardia and it cannot go further up.
 import { Vector3 } from 'three';
-import { UNITS_PER_SCENE, x3, y3 } from '../../frame2d.ts';
-import { BALLOON } from '../../procedures/copied/balloon-eso.js';
-import { GAS, tubePath, tubePathSteps } from '../../procedures/copied/balloon-gas.js';
+import { UNITS_PER_SCENE, x3, y3 } from '../../figure-frame.ts';
+import { BALLOON } from '../../procedures/kit/balloon-eso.js';
+import { GAS, tubePath, tubePathSteps } from '../../procedures/kit/balloon-gas.js';
 import { DEVICE_BEND_RADII, arcOf, filletPath, limitBend, pointAtArc, type V3 } from '../bend-path.ts';
 import { ringSides } from '../tube-rings.ts';
 import { scopeZ, wayShift } from '../probes/scope.ts';
@@ -30,23 +30,23 @@ export const TUBE_R = BALLOON.shaftR;
 export const TUBE_MIN_BEND = DEVICE_BEND_RADII.tamponade * TUBE_R;
 /** The turn is laid a little rounder than the limit, so the line as the scene draws it is still over it. */
 const TURN_MARGIN = 1.15;
-/** How far from the opening, in figure units, the line is sampled, and how far above the opening the 2D way is trusted (it is the mesh's oesophagus to within a hair, but not at its last stretch). */
+/** How far from the opening, in figure units, the line is sampled, and how far above the opening the flat way is trusted (the mesh's oesophagus to within a hair, not at its last stretch). */
 const STEP = 2, ABOVE_OPENING = 6;
 /** How far above the opening (scene units) the tube is eased over to the point it passes through. */
 const ENTRY_LEAD = 0.2;
 /** How far the line runs on past the opening (figure units): the tube's draw and the balloon at its deepest are laid on it, with room to spare. */
 const LINE_BELOW = 150;
 
-interface Tube2D {
+interface PlaneTube {
   pts: [number, number][]; arc: number[]; total: number; final: number; p0Arc: number;
   f: { b: number; mouth: [number, number]; poly: [number, number][]; deg: number; dir: [number, number] };
 }
 export interface TubeLine {
-  /** the 2D app's path: what the tube's length, its marks and its balloons' places are counted on (figure units) */
-  path: Tube2D;
-  /** the line in the scene, top to bottom, and the length along it each sample is at: the 2D path's own down the oesophagus, then figure units along the fillet */
+  /** the path: what the tube's length, its marks and its balloons' places are counted on (figure units) */
+  path: PlaneTube;
+  /** the line in the scene, top to bottom, and the length along it each sample is at: the flat path's own down the oesophagus, then figure units along the fillet */
   pts: V3[]; cum: number[];
-  /** the junction the line is laid through (the stomach mesh's), or null while the organ file is not in yet (the line is then the 2D way in the scene, and is not kept) */
+  /** the junction the line is laid through (the stomach mesh's), or null while the organ file is not in yet (the line is then the flat way in the scene, and is not kept) */
   junction: GeJunction | null;
   /** the length along the line at the opening's centre */
   opening: number;
@@ -56,7 +56,7 @@ export interface TubeLine {
 /** What a balloon is tried on: a line's samples, their lengths (figure units) and the opening's length. */
 type TrialLine = Pick<TubeLine, 'pts' | 'cum' | 'opening'>;
 
-/** A figure point as the scene has it: the 2D way carried onto the oesophagus the stomach mesh has (sideways shift) and at the middle of it in depth, as the scope is (probes/scope.ts). */
+/** A figure point as the scene has it: the flat way carried onto the oesophagus the stomach mesh has (sideways shift) and at the middle of it in depth, as the scope is (probes/scope.ts). */
 export function scenePoint(x: number, y: number, out: Vector3): Vector3 {
   const Y = y3(y), X = x3(x) + wayShift(Y);
   return out.set(X, Y, scopeZ(X, Y));
@@ -65,8 +65,8 @@ const V = new Vector3();
 const scene3 = (p: readonly number[]): V3 => { scenePoint(p[0]!, p[1]!, V); return [V.x, V.y, V.z]; };
 
 const kept = new WeakMap<object, TubeLine>();
-/** The tube's line. Worked out once per path, once the stomach mesh is in; before that the 2D way, unkept (the device is asked again at the next draw). */
-export function tubeLine(path: Tube2D = tubePath() as Tube2D): TubeLine {
+/** The tube's line. Worked out once per path, once the stomach mesh is in; before that the flat way, unkept (the device is asked again at the next draw). */
+export function tubeLine(path: PlaneTube = tubePath() as PlaneTube): TubeLine {
   return drain(tubeLineSteps(path));
 }
 /**
@@ -92,8 +92,8 @@ export function* sharedTubeLineSteps(): Generator<void, TubeLine, void> {
  * tubeLine in steps of a millisecond or two (each `yield`): reading the junction from the stomach mesh and seating the balloon's way took 260 ms in node, 395 ms on an iPhone, as one
  * step of the quiet background (iPhone ?perf at 6425ffe6). The same line; only where the work pauses differs (procedures/layer.ts prepareJobs runs it a step a time).
  */
-export function* tubeLineSteps(given?: Tube2D): Generator<void, TubeLine, void> {
-  const path = given ?? ((yield* tubePathSteps()) as Tube2D);
+export function* tubeLineSteps(given?: PlaneTube): Generator<void, TubeLine, void> {
+  const path = given ?? ((yield* tubePathSteps()) as PlaneTube);
   const hit = kept.get(path);
   if (hit) return hit;
   let junction: GeJunction | null = null;
@@ -143,9 +143,9 @@ function* seatWay(j: GeJunction, C: V3, R: number, bMax: number): Generator<void
   return best;
 }
 
-function* layLine(path: Tube2D, j: GeJunction): Generator<void, TubeLine, void> {
+function* layLine(path: PlaneTube, j: GeJunction): Generator<void, TubeLine, void> {
   const C = j.entry, R = (TUBE_MIN_BEND * TURN_MARGIN) / U, base = j.centre;
-  // the oesophagus above the opening: the 2D way's samples that are clear above it, in the scene, with the 2D arc lengths, eased over to the point of the opening the tube passes
+  // the oesophagus above the opening: the flat way's samples that are clear above it, in the scene, with the flat arc lengths, eased over to the point of the opening the tube passes
   // through (`entry`, the side with the most lumen below)
   const pts: V3[] = [], cum: number[] = [];
   for (let i = 0; i < path.pts.length; i++) {
@@ -165,7 +165,7 @@ function* layLine(path: Tube2D, j: GeJunction): Generator<void, TubeLine, void> 
   const tail = arcOf(lay), body: V3[] = [], at: number[] = [];
   for (let i = 0; i < lay.length; i++) { body.push(lay[i]!); at.push(opening + tail[i]! * U); }
   const all = [...pts, ...body], allCum = [...cum, ...at];
-  // the one rule for every device path: the line is relaxed to the tube's bend radius wherever the laying left it tighter (the join of the 2D way to the fillet; none, normally)
+  // the one rule for every device path: the line is relaxed to the tube's bend radius wherever the laying left it tighter (the join of the flat way to the fillet; none, normally)
   const smooth = limitBend(all, { minR: R / TURN_MARGIN, pinEnds: true });
   return { path, pts: smooth, cum: allCum, junction: j, opening, way: { b: way.b, drop: way.drop } };
 }
@@ -186,7 +186,7 @@ export function lineSceneSamples(line: TubeLine): V3[] { return line.pts.map((p)
  * well below the junction, and only then is the tube withdrawn and the balloon tugged up against the cardia from the stomach side (owner, 26 Nov 2026).
  */
 export const PULL = 60;
-/** How far the tube is drawn back, for this line: the full draw with the stomach's junction known, the 2D app's small slack before that. */
+/** How far the tube is drawn back, for this line: the full draw with the stomach's junction known, the small slack before that. */
 export const pullOf = (line: TubeLine): number => (line.junction ? PULL : GAS.slack);
 /** The share of the gastric balloon's filling (the gas state, 0 to 1) taken up by opening the balloon deep in the stomach; the rest is the withdrawal. */
 export const INFLATE_SHARE = 0.5;
@@ -217,7 +217,7 @@ export const GAS_LENGTH_RATIO = 1 + GAS_FACE;
 /** How square the junction side's cap is (2 is an ellipse; above it the cap flattens a little more, as a balloon pressed on a wall does). */
 export const GAS_TOP_POWER = 2.4;
 /** The widest half width (figure units) the balloon is tried up to. A real gastric balloon holds 250 to 300 mL, a ball about 8 cm across in a stomach about 10 to 12 cm wide, several times
-  * the oesophagus's width (owner, 1 Dec 2026: "the gastric balloon should definitely be bigger"). The 2D app's cap (GAS.bMax 20, then 0.8 of it) was the old ceiling; the lumen and the
+  * the oesophagus's width (owner, 1 Dec 2026: "the gastric balloon should definitely be bigger"). The cap (GAS.bMax 20, then 0.8 of it) was the old ceiling; the lumen and the
   * seat are what limit it now: the search takes the largest balloon that fits wholly inside the stomach with its face within SEAT_DROP of the opening. */
 export const GAS_B_MAX = 30;
 /** How far inside the wall every point of the balloon is held (scene units): the mesh's distance field is good to under a figure unit, so a point read elsewhere is still inside. */

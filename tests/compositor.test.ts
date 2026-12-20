@@ -90,8 +90,8 @@ test('every row names real organs and a view where it is true; no vessel appears
   assert.equal(new Set(vessels).size, vessels.length, 'a vessel is in one row');
 });
 
-test('the vessels drawn behind the organs are the same ten as before the table (the 2D figure\'s list, pieces included), and every cava piece sinks', () => {
-  // the list the 2D figure's paths.copied.ts held until 2 Dec: the hosts and the pieces the junction table had cut them into
+test('the vessels drawn behind the organs are the same ten as before the table (the figure\'s list, pieces included), and every cava piece sinks', () => {
+  // the list the figure's paths.ts held until 2 Dec: the hosts and the pieces the junction table had cut them into
   const before = ['IVC_IS', 'IVCS_RA', 'SVC_RA', 'V_UP', 'ILI_IVC', 'C7', 'C9', 'IVC_IS_1', 'ILI_IVC_1', 'SVC_RA_1'];
   const pieces = JUNCTION_PIECES as Record<string, readonly string[]>;
   const whole = new Set(before.flatMap((id) => (pieces[id] ? [...pieces[id]!] : [id])));

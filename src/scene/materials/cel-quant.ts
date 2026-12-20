@@ -1,5 +1,5 @@
 // The cel step for the flat micro views (lobule plate, sinusoid): the same hard stepped tone bands the vessels and organs use (materials/shaders.ts: floor(q) + a smoothstep one
-// pixel wide, never a gradient), applied to a PAINTED colour (2D's own) instead of a lit surface. The colour keeps its hue and chroma; only its lightness steps. Plain GLSL text
+// pixel wide, never a gradient), applied to a PAINTED colour instead of a lit surface. The colour keeps its hue and chroma; only its lightness steps. Plain GLSL text
 // so the programs that include it compile in tests/glsl-compile.test.ts and can be read without a GPU.
 // Its numbers are the figure's one cel style (src/scene/cel-style.ts CEL_STYLE): the band count, the edge width and the tone strengths are read from there, never typed here.
 //

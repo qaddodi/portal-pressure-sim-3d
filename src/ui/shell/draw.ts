@@ -1,6 +1,6 @@
-// The copied 2D pages (about.copied.ts) as React elements, node for node, with 2D's class names and data attributes untouched.
+// The copied pages (about.ts) as React elements, node for node, with their class names and data attributes untouched.
 import { createElement, type ReactNode } from 'react';
-import type { Node } from './about.copied.ts';
+import type { Node } from './about.ts';
 import { feedbackEmail } from './feedback.ts';
 
 const ATTR: Record<string, string> = { class: 'className' };

@@ -1,4 +1,3 @@
-// Copied from the 2D app's src/ui/path-algos/pvtocc.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // @ts-nocheck
 // Degree of portal vein occlusion by the VALDIG PVT criteria, Baveno VIII 9.3 (checked on guidelines/baveno-viii-2026.pdf, 7 Nov 2026):
 // the remnant lumen (RL) as a percentage of the vein's largest diameter, on CT or MRI in the portal venous phase, in a plane strictly

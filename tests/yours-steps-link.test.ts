@@ -9,7 +9,7 @@ import { computeMetrics } from '../src/engine/hales/portal/metrics.js';
 import { yoursRecord } from '../src/engine/hales/portal/yours.js';
 import { shareUrl, readShare, loadShared, SHARE_WORDS, type ShareDeps, type ShareNow } from '../src/ui/shell/share.ts';
 import { replaySteps, type StepsIo } from '../src/ui/patients/steps.ts';
-import { encodeShare } from '../src/ui/deck/from2d/share-link.js';
+import { encodeShare } from '../src/ui/deck/kit/share-link.js';
 import { UI } from '../src/ui/strings.generated.ts';
 
 const BASE = 'https://example.org/app/', IDS = UI.presets.map((p) => p.id);

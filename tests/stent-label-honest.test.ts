@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { figurePlan } from '../src/ui/deck/figure-plan.ts';
 import { figureCalls, isStentWord, stentOn } from '../src/ui/deck/figure-calls.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import { loadSource } from '../src/decks/source.ts';

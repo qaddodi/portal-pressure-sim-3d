@@ -1,8 +1,8 @@
-// About the model, References and Privacy: the 2D app's own dialog (util.js openModal: .modal > header + .body, on the 2D stylesheet), its pages copied by the retired copy script
-// from openAbout() and openPrivacy() and drawn here node for node. References is About scrolled to its list (2D: openAbout('refs')). Where the dialog stands, how it comes and goes
-// and how it closes are the dialog shell's (surface/Dialog.tsx; the 2D .modal-back is not used); its leave is leaveMs('dialog') on the motion scale (surface/motion.ts).
+// About the model, References and Privacy: its own dialog (util.js openModal: .modal > header + .body, on the stylesheet), its pages copied by the retired copy script
+// from openAbout() and openPrivacy() and drawn here node for node. References is About scrolled to its list (openAbout('refs')). Where the dialog stands, how it comes and goes
+// and how it closes are the dialog shell's (surface/Dialog.tsx; `.modal-back` is not used); its leave is leaveMs('dialog') on the motion scale (surface/motion.ts).
 import { useState } from 'react';
-import { ABOUT, PRIVACY, type Page } from './about.copied.ts';
+import { ABOUT, PRIVACY, type Page } from './about.ts';
 import { draw } from './draw.ts';
 import { useShell } from './store.ts';
 import { registerFeature } from './features.ts';
@@ -13,10 +13,10 @@ import { thisRelease } from '../../boot/release.ts';
 import { Dialog, DialogPage, useDialogPresence } from '../surface/Dialog.tsx';
 import { Button } from '../surface/Button.tsx';
 
-/** A wide page (2D openModal's `wide`) is wider than the shell's page width. */
+/** A wide page (openModal's `wide`) is wider than the shell's page width. */
 const WIDE = { width: 'min(960px, 100%)' } as const;
 
-/** 2D clearRow(): "Clear my data on this device" asks in place, in the dialog's own words, and its two answers; Cancel brings the button back. */
+/** clearRow(): "Clear my data on this device" asks in place, in the dialog's own words, and its two answers; Cancel brings the button back. */
 function ClearRow() {
   const [asking, setAsking] = useState(false);
   const wipe = () => {
@@ -46,7 +46,7 @@ registerFeature('guide-about', () => openAbout());
 registerFeature('guide-references', () => openAbout('refs'));
 registerFeature('guide-privacy', () => useShell.getState().showDialog('privacy', null));
 
-/** One page dialog, About (and References, its list) or Privacy: the 2D page body in the dialog shell's page (surface/Dialog.tsx DialogPage), drawn while it is up and for its leave. */
+/** One page dialog, About (and References, its list) or Privacy: the page body in the dialog shell's page (surface/Dialog.tsx DialogPage), drawn while it is up and for its leave. */
 function PageOf({ which, open, section }: { which: 'about' | 'privacy'; open: boolean; section: 'refs' | null }) {
   const present = useDialogPresence(open);
   const page = pageOf(which);

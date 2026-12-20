@@ -1,18 +1,18 @@
-// The Doppler spectrum on the shared chart drawer's context, with 2D's own shaders (the grain included).
+// The Doppler spectrum on the shared chart drawer's context, with its own shaders (the grain included).
 //
-// 2D draws each new spectral line into a scrolling ring texture with doppler-synth.js's shader (the band's power, the wall filter, the log compression of the
-// grain, the colour maps) and then shows the ring with doppler-gl.js's display pass (the noise floor, the wall filter's dark band). The grain (the speckle) is the
+// Each new spectral line is drawn into a scrolling ring texture with doppler-synth.js's shader (the band's power, the wall filter, the log compression of the
+// grain, the colour maps) and the ring is then shown with doppler-gl.js's display pass (the noise floor, the wall filter's dark band). The grain (the speckle) is the
 // exponential statistics of those two shaders and nothing else makes it. Here the same two shaders run as ONE pass, under the chart's shapes (the drawer's `under`
 // hook, as the FibroScan's map does; no second WebGL context): each pixel of the trace reads its own line's numbers from two one-row float textures (a line is one
-// device pixel wide, as in 2D), works out the band's power and the grain exactly as doppler-synth.js does, and then adds the noise floor and darkens the baseline as
+// device pixel wide, as before), works out the band's power and the grain exactly as doppler-synth.js does, and then adds the noise floor and darkens the baseline as
 // doppler-gl.js does. There is no ring: a line's grain is a hash of its number, so it scrolls with the trace and holds still between frames, as the ring made it.
 //
-// The shader text is 2D's, copied (copied/doppler-gl.copied.js, ../copied/doppler-synth.copied.js); only the join is ours: the line shader's main() becomes a function of
+// The shader text is copied (kit/doppler-gl.js, ../kit/doppler-synth.js); only the join is ours: the line shader's main() becomes a function of
 // (column, row) and the display pass's read of the ring becomes a call to it.
 import type { Under } from '../../charts/gl.ts';
-import { SYNTH_FS } from '../copied/doppler-synth.copied.js';
-import { DISPLAY_FS } from './copied/doppler-gl.copied.js';
-import { MAP } from './copied/doppler-colours.copied.js';
+import { SYNTH_FS } from '../kit/doppler-synth.js';
+import { DISPLAY_FS } from './kit/doppler-gl.js';
+import { MAP } from './kit/doppler-colours.js';
 import { highpSamplers } from '../highp-samplers.js';
 import { SPECTRUM_PROGRAM, takeWarm } from '../../../boot/warm-programs.ts';
 
@@ -31,9 +31,9 @@ const displayPart = DISPLAY_FS.replace(/^#version 300 es\s*precision highp float
   // (the ring is not made here: its texture, the newest line's column `p` and the column `c` that only the ring read used are dropped, so the program declares nothing the host never sets: tests/shader-bindings.test.ts)
   .replace(/^uniform sampler2D ring;\n/m, '').replace(/^uniform int p;[^\n]*\n/m, '').replace(/^  int c = lx \+ p \+ 1;\n  if \(c >= size\.x\) c -= size\.x;\n/m, '');
 /** The one fragment program: the line shader's pixel, then the noise floor and the wall filter. */
-/** (colA and colB are RGBA32F: the sampler is said to be highp, which the byte-copied 2D sources do not say: highp-samplers.js) */
+/** (colA and colB are RGBA32F: the sampler is said to be highp, which the byte-copied sources do not say: highp-samplers.js) */
 export const SPECTRUM_FS = highpSamplers(`${synthPart}\n${displayPart}`);
-/** True when both splices found what they look for (a changed 2D shader makes the join fail loudly, in tests/b11-doppler.test.ts, not as a blank trace). */
+/** True when both splices found what they look for (a changed shader makes the join fail loudly, in tests/b11-doppler.test.ts, not as a blank trace). */
 export const SPECTRUM_JOINED = synthPart !== SYNTH_FS && displayPart.includes('synthMain(lx, ly)') && !displayPart.includes('texelFetch(ring') && !/\bring\b|uniform int p;|lx \+ p \+ 1/.test(displayPart.replace(/\/\/[^\n]*/g, '')) && !displayPart.includes('out vec4 o;');
 
 /** What one frame of the trace is drawn from (device px; the model works it out with the frame, spectrum-model.ts / model.ts `frameFor`). */
@@ -80,7 +80,7 @@ function build(gl: WebGL2RenderingContext, gen: number): Built {
 
 /**
  * The picture under the chart's shapes: the trace of the frame `read()` gives (null: draws nothing). `onFail` is called once if the program cannot be made
- * (the model then draws the spectrum from shapes again). `now` is the wall clock in ms (the noise floor takes a new view of its texture about ten times a second, as 2D's).
+ * (the model then draws the spectrum from shapes again). `now` is the wall clock in ms (the noise floor takes a new view of its texture about ten times a second).
  */
 export function spectrumUnder(read: () => SpectrumDraw | null, onFail: () => void, now: () => number = () => clock.now()): Under {
   let st: Built | null = null, failed = false, noiseAt = -Infinity, nx = 0, ny = 0;

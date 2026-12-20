@@ -1,11 +1,11 @@
 // Mohammad, 4 Dec: "Once the HVPG measurement is done before the catheter starts withdrawing just remove the labels and leaders and stuff FHVP WHVP HVPG etc cuz now they're moving sliding with
-// the catheter". Root cause: a catheter run's reading cards (scene/labels/proc-cards.ts runCards) were wanted while the catheter moved: the 2D spec kept the HVPG's to T.end - 400 and the IR pressures'
+// the catheter". Root cause: a catheter run's reading cards (scene/labels/proc-cards.ts runCards) were wanted while the catheter moved: the spec kept the HVPG's to T.end - 400 and the IR pressures'
 // and the TIPS gradient's to T.back (so they faded while the catheter was already going, and the gradient's portal card rode the pull back to the IVC), and a talk's `keep` held every one through the
 // way out while the camera followed. Now, on one path for every catheter that reads (CATHETER_READS), a card is wanted only while its catheter stands and will still stand CLEAR_LEAD_MS ahead, so it
 // has faded to nothing before the catheter moves: in the Tests and Measure runs (no keep) and a talk slide's (keep), with Reduce Motion on or off (the cards' fade is one length).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { READS, specOf, procFrame } from '../src/scene/procedures/copied/proc-anim.js';
+import { READS, specOf, procFrame } from '../src/scene/procedures/kit/proc-anim.js';
 import { CATHETER_READS, CLEAR_LEAD_MS, catheterMoving, runCards } from '../src/scene/labels/proc-cards.ts';
 import { useLabels } from '../src/scene/labels/store.ts';
 import { talkCardOptions } from '../src/ui/deck/procs-link.ts';

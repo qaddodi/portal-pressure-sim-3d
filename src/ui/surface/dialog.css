@@ -1,6 +1,6 @@
 @layer components {
 /* The dialog shell (surface/Dialog.tsx; reports/menu-unification.md 3.2). One layer per dialog: it is the scrim and the room the dialog stands in. The box inside wears its content's
-   own class (.sh-dialog, the 2D .modal and .pal), which draws its glass, radius and words; where it stands, how wide and tall it is and how it comes and goes are this file's.
+   own class (.sh-dialog, the .modal and .pal), which draws its glass, radius and words; where it stands, how wide and tall it is and how it comes and goes are this file's.
    The room's foot is surface/dialog-fit.ts dialogFoot, with the same custom properties (tests/dialog-shell.test.ts holds the two together):
      float, and a size-s dialog anywhere: centred in the screen above the keyboard, --dlg-edge from every side (the safe area, or the keyboard, at the foot).
      sheet mode, size l: a sheet from the foot, resting where every phone sheet rests (--thumb-occ, one gap over the dock) or one gap over the keyboard, whichever is higher,
@@ -9,7 +9,7 @@
    The layer never fades as a whole (its colour does): the box is glass, and a fading ancestor would leave it unblurred (glass.css). */
 .sf-layer {
   --dlg-edge: 16px; --dlg-w: 420px; --dlg-max: 100%; --dlg-from: translateY(10px); --dlg-ease: var(--ease-arrive);
-  /* (a dialog is a surface: in over --d-surface, out over the step below on --ease-in, tokens.css, 4 Dec M-12; a sheet keeps the phone sheets' 240 ms pair) */
+  /* (a dialog is a surface: in over --d-surface, out over the step below on --ease-in, tokens.css, 4 Dec M-12; a sheet takes the phone sheets' pair, menu-motion.css) */
   --dlg-in: var(--d-surface); --dlg-out-ease: var(--ease-in);
   position: absolute; inset: 0; z-index: var(--z-dialog, 80); box-sizing: border-box; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); justify-items: center; align-items: center;
   padding: calc(var(--dlg-edge) + var(--safe-t, 0px)) calc(var(--dlg-edge) + var(--safe-r, 0px)) calc(var(--dlg-edge) + max(var(--safe-b, 0px), var(--dlg-kb, 0px))) calc(var(--dlg-edge) + var(--safe-l, 0px));
@@ -21,7 +21,7 @@
   padding-top: max(calc(var(--dlg-edge) + var(--safe-t, 0px)), calc((100dvh - var(--dlg-kb, 0px) - var(--dlg-max)) / 2));
 }
 .sf-layer[data-mode="sheet"][data-size="l"] {
-  --dlg-w: 100%; --dlg-max: 100%; --dlg-from: translateY(var(--sheet-rise, 24px)); --dlg-ease: var(--sheet-ease, var(--ease-arrive)); --dlg-in: var(--d-small); --dlg-out-ease: var(--dlg-ease); align-items: end;
+  --dlg-w: 100%; --dlg-max: 100%; --dlg-from: translateY(var(--sheet-rise, 24px)); --dlg-ease: var(--sheet-ease, var(--ease-arrive)); --dlg-in: var(--sheet-in); --dlg-out-ease: var(--sheet-out-ease); align-items: end;
   padding: calc(var(--thumb-top, 0px) + 8px) calc(6px + var(--safe-r, 0px)) max(var(--thumb-occ, 0px), calc(var(--dlg-kb, 0px) + var(--sheet-gap, 8px))) calc(6px + var(--safe-l, 0px));
 }
 

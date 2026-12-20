@@ -6,7 +6,7 @@ import type { CSSProperties } from 'react';
 export interface FrameLive {
   /** the pair's steps, written on the card's box (--pz-tk on the words, --pz-dk and --pz-fit on the data card) */
   vars: CSSProperties | undefined;
-  /** the visual panel's 2D visual (table, plane, ladders...) */
+  /** the visual panel's visual (table, plane, ladders...) */
   visual: string | undefined;
   /** the signature that makes the card measure again */
   sig: string;

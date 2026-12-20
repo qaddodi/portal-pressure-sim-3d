@@ -17,7 +17,7 @@ test('an instrument whose chart code has not arrived is a marked box that openCh
     for (const kind of ['evgraph', 'flowtime', 'curve', 'plane', 'doppler', 'path']) {
       const html = renderToString(createElement(ToolCard as never, { deck: { id: 'x', slides: [] }, slide: { id: 's', tool: { kind } } } as never));
       assert.match(html, /data-pending-tool/, `${kind}: the box stands, marked`);
-      assert.match(html, /class="pz-tool"/, `${kind}: in 2D's own box`);
+      assert.match(html, /class="pz-tool"/, `${kind}: in its own box`);
     }
     const none = renderToString(createElement(ToolCard as never, { deck: { id: 'x', slides: [] }, slide: { id: 's' } } as never));
     assert.equal(none, '', 'a slide with no instrument draws nothing, and waits for nothing');

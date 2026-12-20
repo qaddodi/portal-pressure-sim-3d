@@ -10,7 +10,7 @@
 import { ABBREVIATIONS } from '../../decks/names.ts';
 import { typeFor, type Viewport } from '../layout/device.ts';
 import { widthOf } from '../layout/plan.ts';
-import { cardPad } from '../layout/rules2d.ts';
+import { cardPad } from '../layout/card-rules.ts';
 
 /** Every abbreviation the app prints that is two or more words ("Rt HF"). */
 const ABBR_WITH_SPACE: readonly string[] = Object.keys(ABBREVIATIONS).filter((a) => a.includes(' '));

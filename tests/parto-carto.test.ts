@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fadeFrames } from './device-clock.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
-import { PLUGS, PROCS, procFrame, procKindOf, procBlocked, procOffered, specOf, stepAt } from '../src/scene/procedures/copied/proc-anim.js';
+import { PLUGS, PROCS, procFrame, procKindOf, procBlocked, procOffered, specOf, stepAt } from '../src/scene/procedures/kit/proc-anim.js';
 import { defaultParams, PRESETS } from '../src/engine/hales/portal/scenario.js';
 import { ProcedureLayer } from '../src/scene/procedures/layer.ts';
 import { route3d } from '../src/scene/procedures/route3d.ts';
@@ -20,7 +20,7 @@ test('PARTO and CARTO are plays of their own on BRTO\'s route: no balloon, a dev
     assert.equal(sp.route, 'brto', `${kind} runs BRTO's route`);
     assert.equal(sp.device, device);
     assert.equal(procKindOf(kind), kind);
-    assert.ok((PLUGS as Any)[kind] && !(PROCS as Any)[kind], 'they stay out of PROCS (the 2D treatment table)');
+    assert.ok((PLUGS as Any)[kind] && !(PROCS as Any)[kind], 'they stay out of PROCS (the treatment table)');
     assert.deepEqual(sp.steps.map((s: string[]) => s[0]), ['enter', device === 'plug' ? 'plug' : 'coil', 'fill', 'done']);
     const T = sp.T;
     let balloon = 0, dev = 0, devEnd = 0, col = 0;

@@ -17,7 +17,7 @@ import { StationExtras, NO_EXTRAS } from '../src/scene/labels/readings.ts';
 import { LABELS_SHARE_MS, SolveJob } from '../src/scene/labels/ride.ts';
 import { rectToBox } from '../src/scene/labels/geometry.ts';
 import { presenceOf } from '../src/scene/vessels/network.ts';
-import { flowReversed } from '../src/scene/lenses/vel-normal.copied.js';
+import { flowReversed } from '../src/scene/lenses/vel-normal.js';
 import { indexOf } from '../src/engine/vessel-data.ts';
 import { stationP } from '../src/ui/action/read.ts';
 import { presetState, type PresetState } from './b4-presets.ts';

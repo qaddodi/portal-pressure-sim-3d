@@ -142,7 +142,7 @@ export function skinDisplacement(restMax: number, sagMax: number, live: Live, ma
   };
 }
 
-// An organ's outline hull is pushed out along its smoothed normal by its width, set in the figure's units (so it scales with the figure, as 2D's does) and never under one
+// An organ's outline hull is pushed out along its smoothed normal by its width, set in the figure's units (so it scales with the figure) and never under one
 // device pixel; the seat (the AO halo) is the same hull, wider. The fill never moves.
 
 /** The figure's units in one scene unit: the `300.0` in ORGAN_INK_VS (held by tests/bounds.test.ts). */

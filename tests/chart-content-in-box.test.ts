@@ -1,6 +1,6 @@
 // No chart's content is ever outside its box, for every chart, look-independent, at the widths a card gives it on a phone, an iPad and a Mac (Mohammad, 22 Nov: "chart graphs are cut off still"; the audit's
 // `chart-clipped` rows). Two roots are pinned here: (1) a chart's picture (shapes and words, as Inter sets them) lies inside the frame it is drawn in, because the painter's box clips what is outside it;
-// (2) the box around the picture is the picture's height, never a second height from the 2D stylesheet (the card is sized to the box, so a picture taller than it stood past the card and was cut).
+// (2) the box around the picture is the picture's height, never a second height from the stylesheet (the card is sized to the box, so a picture taller than it stood past the card and was cut).
 import { measureMath } from '../src/ui/charts/math-metrics.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -44,7 +44,7 @@ export function outside(f: Frame): string[] {
   return out;
 }
 
-// the box widths a chart gets, by device: a Mac's data card is 300 px at the least (2D `clamp(300px, 29vw, 600px)`); an upright iPad's card is 70% of 768 to 820 px; an upright phone's is the screen
+// the box widths a chart gets, by device: a Mac's data card is 300 px at the least (`clamp(300px, 29vw, 600px)`); an upright iPad's card is 70% of 768 to 820 px; an upright phone's is the screen
 // less 16 and the card's padding; a sideways phone's is 340 at most less its padding, 280 on an iPhone SE (its type is 12 px)
 const WIDTHS: Record<string, number[]> = { desktop: [300, 330, 420, 540], 'tablet-portrait': [480, 540], 'phone-portrait': [326, 360], 'phone-landscape': [280, 310, 330] };
 const DEVICES = Object.keys(WIDTHS) as (keyof typeof WIDTHS)[];
@@ -94,7 +94,7 @@ test('the checker sees a word set past the box and words over words (it is not a
   assert.equal(outside(f).length, 1, 'the word is outside; the rect with no width paints nothing');
 });
 
-test('a chart wrapper that the 2D sheets give a height is held to its picture (charts.css), so the card is as tall as the chart', () => {
+test('a chart wrapper that the sheets give a height is held to its picture (charts.css), so the card is as tall as the chart', () => {
   const dir = new URL('../src/ui/styles/', import.meta.url);
   const sheets = readdirSync(dir).filter((n) => n.endsWith('.css')).map((n) => readFileSync(new URL(n, dir), 'utf8')).join('\n');
   const held = readFileSync(new URL('../src/ui/charts/charts.css', import.meta.url), 'utf8') + readFileSync(new URL('../src/ui/deck-ui.css', import.meta.url), 'utf8');
@@ -107,7 +107,7 @@ test('a chart wrapper that the 2D sheets give a height is held to its picture (c
   // (the wrapper itself is the rule's subject: `.pz-table .pz-arr .pz-ag { height }` sizes an arrow inside it, not the wrapper)
   const sized = [...wrappers].filter((c) => new RegExp(`(^|\\n)[^{}]*\\.${c}(?![\\w-])(?:[:[][^\\s,{]*)*\\s*[,{][^}]*?(?<![\\w-])height:`).test(sheets));
   const unheld = sized.filter((c) => !heldBy.includes(`.${c}`) && c !== 'pz-prof');
-  assert.deepEqual(unheld, [], `2D gives ${unheld.join(', ')} a height of its own and charts.css does not hold it to the picture`);
+  assert.deepEqual(unheld, [], `${unheld.join(', ')} gives a height of its own and charts.css does not hold it to the picture`);
   assert.match(readFileSync(new URL('../src/ui/deck-ui.css', import.meta.url), 'utf8'), /\.pz-tool > \.pz-prof \{ height: auto;/, 'the profile is held in deck-ui.css');
 });
 

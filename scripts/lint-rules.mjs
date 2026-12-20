@@ -1,6 +1,7 @@
 // The project's rules that do not bend, as one pass over the syntax tree (scripts/lint.mjs runs it, tests/lint-rules.test.ts proves each rule).
 // The parser is rolldown's (oxc: it ships with Vite, so nothing new to install, and parses TS/TSX in milliseconds); typescript 7 has no JS syntax-tree API.
 // A rule is { applies(path), visit(node) }; a hit is { rule, path, line, text }. A rule whose old hits are still tolerated is in TOUCHED_RULES (a hit on a line you add or change fails); every other rule allows none.
+import { readFileSync } from 'node:fs';
 import { parseAst } from 'rolldown/parseAst';
 import { JUNCTION_PIECES } from '../src/engine/hales/portal/topology.js';
 import { FACTS, factKeyOf } from '../src/clinical/facts.ts';
@@ -31,7 +32,7 @@ const callName = (n) => { n = unwrap(n); if (n?.type !== 'CallExpression') retur
 export const NON_HOST_PIECES = new Set(Object.entries(JUNCTION_PIECES).flatMap(([host, ids]) => ids.filter((id) => id !== host)));
 
 /** the source reaches the scene: an import from a scene/ module (the procedures' name table moves nothing), or a call on sceneApi or cel */
-const PURE_SCENE = /scene\/procedures\/copied\/procedure-names\.js$/;
+const PURE_SCENE = /scene\/procedures\/kit\/procedure-names\.js$/;
 const sceneMemo = new Map();
 export const reachesScene = (text) => {
   let v = sceneMemo.get(text);
@@ -96,6 +97,9 @@ const importedFrom = (n) => {
   return s?.type === 'Literal' && typeof s.value === 'string' ? s.value : '';
 };
 /** Where an import goes, as a path from the repository's root (`src/ui/motion.ts` for `../ui/motion.ts` written in src/scene/x.ts), or '' for a package. */
+/** A file from before the cut (tests/held-files.json, once named `.copied.`): held per file at its fork-point hits, never judged as new writing. */
+const HELD = new Set(JSON.parse(readFileSync(new URL('../tests/held-files.json', import.meta.url), 'utf8')).files);
+export const held = (p) => HELD.has(p);
 const importTarget = (path, spec) => {
   if (!spec.startsWith('.')) return '';
   const parts = path.split('/').slice(0, -1);
@@ -106,12 +110,16 @@ const importTarget = (path, spec) => {
 /** The stores that still have a generic `set(patch)` (rule `store-patch-set`). */
 const PATCH_DOORS = new Set(['useBig', 'useLabels', 'useFigure']);
 
+/** The folders and files whose cards follow the model or the case (rule `live-surface`, tests/live-panes.test.ts). */
+export const LIVE_SURFACES = ['src/ui/tests/', 'src/ui/compare/', 'src/ui/case/CaseBar.tsx', 'src/ui/case/StopCard.tsx'];
+const STORE_HOOKS = new Set(['useCase', 'useEngine', 'useCompare', 'useShell', 'useTests']);
+
 export const RULES = {
   /** No piece id written by hand (27 Nov: "the flow lens, pressure, flow direction and everything else must know where vessel junctions really are"). The engine cuts a vein into
    *  pieces wherever its junction table puts a take-off, so a
    *   literal `PVH_L_1` or `IVC_IS_1` says "the second piece" or "the last piece" of a vein that has one more piece the day a row is added. Name the HOST (`PVH_L`) and ask
     *  scene/anatomy/whole-pieces.ts for its pieces (piecesOf,
-   *  firstPieceOf, lastPieceOf, pieceEndingAt). The 2D app's copied tables (`.copied.`, `.generated.`) are data from before the cut: their hits are held per file against the fork point (scripts/fork-counts.mjs); see legacyFile below. */
+   *  firstPieceOf, lastPieceOf, pieceEndingAt). The copied tables (`.copied.`, `.generated.`) are data from before the cut: their hits are held per file against the fork point (fork-counts.mjs). */
   'piece-id-literal': {
     applies: (p) => !vendored(p),
     visit: (n) => n.type === 'Literal' && typeof n.value === 'string' && NON_HOST_PIECES.has(n.value.split('~')[0]),
@@ -185,6 +193,26 @@ export const RULES = {
       return n.type === 'SwitchCase' && esc(n.test);
     },
   },
+  /** A held import never keeps a failure: `x ??= import(..).then(..)` caches a rejected promise for the session (From readings stayed dead after one failed load, 19 Dec review D-2). Use `lazyPart` (boot/lazy-part.ts). */
+  'cached-import-no-reset': {
+    applies: (p) => !vendored(p) && under(p, 'src'),
+    visit: (n) => {
+      if (n.type !== 'AssignmentExpression' || n.operator !== '??=') return false;
+      let c = unwrap(n.right);
+      while (c?.type === 'CallExpression') { const f = unwrap(c.callee); c = f?.type === 'MemberExpression' ? unwrap(f.object) : null; }
+      return c?.type === 'ImportExpression';
+    },
+  },
+  /** A number's text takes its minus from the one rounding rule (charts/fmt.ts `fmt`): `x.toFixed(1).replace('-', '−')` printed "−0.0" for a value that rounds to zero (19 Dec review D-3). */
+  'minus-after-tofixed': {
+    applies: (p) => !vendored(p) && under(p, 'src'),
+    visit: (n) => {
+      if (n.type !== 'CallExpression') return false;
+      const f = unwrap(n.callee), a0 = unwrap(n.arguments[0]);
+      if (f?.type !== 'MemberExpression' || f.computed || f.property?.name !== 'replace' || a0?.type !== 'Literal' || a0.value !== '-') return false;
+      return callName(f.object) === 'toFixed';
+    },
+  },
   /** One clock: requestAnimationFrame / cancelAnimationFrame only in src/clock/frame.ts (draw through clock.hold / clock.invalidate / Ease). */
   'raf-outside-clock': {
     applies: (p) => !vendored(p) && p !== 'src/clock/frame.ts',
@@ -221,7 +249,7 @@ export const RULES = {
    *  time difference: `Math.min(100, now - this.last)` holds a step to 100 ms of page time a frame, so at the page's fast speed (the snapshot's 100x, the audit's 20x) every ease took
    *  speed-times the frames (12 Dec: the disease ease kept the snapshot waiting 293 ms after the slide stood still). Hits: `Math.min` with a typed number and a `now... - x` difference. */
   'fixed-stall-cap': {
-    applies: (p) => !vendored(p) && !under(p, 'src/clock') && !/\.copied\.|\/copied\//.test(p),
+    applies: (p) => !vendored(p) && !under(p, 'src/clock') && !held(p),
     visit: (n) => {
       if (n.type !== 'CallExpression' || dotted(unwrap(n.callee)) !== 'Math.min' || !n.arguments.some(numeric)) return false;
       const nowDiff = (x) => {
@@ -269,7 +297,7 @@ export const RULES = {
    * at the display's rate. A file that reaches the scene (imports from scene/ or calls sceneApi or cel) keeps the figure ask where the figure moves (the HVPG card's ride); the name table is not the scene.
    */
   'page-ask-without-dom': {
-    applies: (p) => under(p, 'src/ui') && !/\.copied\.|\/copied\//.test(p),
+    applies: (p) => under(p, 'src/ui') && !held(p),
     visit: (n, text) => {
       const ask = n.type === 'CallExpression' && ['clock.hold', 'clock.invalidate', 'clock.frameFor'].includes(dotted(unwrap(n.callee)));
       const tween = n.type === 'NewExpression' && n.callee.type === 'Identifier' && n.callee.name === 'Ease';
@@ -317,7 +345,7 @@ export const RULES = {
   /** Reduce Motion is a policy, never a skip (review A8-01, 3 Dec): an `if` whose test asks `reduced()` (or a `reduceMotion()` of the same answer) and whose branch returns, `snap(`s, `apply(1)`s
    *  or `setHand(`s puts a change in place in one frame. Ask src/ui/a11y/motion.ts `motionFor(kind, ms)` and run the change in its Reduce Motion form instead. A ratchet: the allowance only goes down. */
   'reduced-motion-skip': {
-    applies: (p) => !vendored(p) && !under(p, 'src/ui/a11y') && !/\.(copied|generated)\./.test(p) && !/\/copied\//.test(p),
+    applies: (p) => !vendored(p) && !under(p, 'src/ui/a11y') && !/\.generated\./.test(p) && !held(p),
     visit: (n) => n.type === 'IfStatement' && has(n.test, (x) => REDUCED_ASKS.has(callName(x))) && has(n.consequent, (x) => x.type === 'ReturnStatement'
       || ['snap', 'setHand'].includes(callName(x)) || callName(x) === 'apply' && numeric(x.arguments?.[0]) && x.arguments[0].value === 1, (x) => /Function|ArrowFunction/.test(x.type))
       // (and the ternary form, review 4 Dec M-02: `reduce ? 1e6 : dt`, `reduced() ? 1 : k`, `this.reduceMotion ? 0 : ms` land a change in one frame)
@@ -557,16 +585,16 @@ export const RULES = {
     },
   },
   /** One door to the anatomy (anatomy integration plan, phase 1, 24 Nov 2026): where organs and vessels are is read from src/scene/anatomy/source.ts only, so the new placement replaces the
-   *  data in one place. No file outside src/scene/anatomy imports the copied 2D courses (vessels/paths.copied.ts) or the decks' region boxes (regions.generated.ts, regions.copied.ts). */
+   *  data in one place. No file outside src/scene/anatomy imports the copied courses (vessels/paths.ts) or the decks' region boxes (regions.generated.ts, regions.ts). */
   'anatomy-through-source': {
     applies: (p) => !vendored(p) && under(p, 'src') && !under(p, 'src/scene/anatomy'),
-    visit: (n) => (n.type === 'ImportDeclaration' || n.type === 'ExportNamedDeclaration' || n.type === 'ExportAllDeclaration' || n.type === 'ImportExpression')
-      && typeof n.source?.value === 'string' && /(^|\/)(paths\.copied|regions\.(generated|copied))(\.ts)?$/.test(n.source.value),
+    visit: (n, text, path) => (n.type === 'ImportDeclaration' || n.type === 'ExportNamedDeclaration' || n.type === 'ExportAllDeclaration' || n.type === 'ImportExpression')
+      && typeof n.source?.value === 'string' && /^src\/(scene\/vessels\/paths|decks\/(hp\/regions|ag\/regions\.generated))(\.ts)?$/.test(importTarget(path, n.source.value)),
   },
-  /** One map between the 2D figure and the scene (27 Nov 2026, the 2D-plate audit): src/scene/frame2d.ts owns the origin (700, 556) and the scale (300). The origin's y, 556, is written nowhere else, in a number or in a
-   *  shader string: a second copy of the map is how a point of the 2D plate ends up laid on the 3D one by a map that has since moved (the spleen caliper, the organ marks). Import x3, y3, x2d, y2d, ORIGIN_2D. */
+  /** One map between the figure and the scene (27 Nov audit): src/scene/figure-frame.ts owns the origin (700, 556), scale (300). The origin's y, 556, is written nowhere else, in a number or in a
+   *  shader string: a second copy of the map is how a plate point ends up laid on the 3D one by a moved map (spleen caliper, marks). Import x3, y3, xPlane, yPlane, ORIGIN_PLANE. */
   'plate-map-literal': {
-    applies: (p) => !vendored(p) && under(p, 'src') && p !== 'src/scene/frame2d.ts',
+    applies: (p) => !vendored(p) && under(p, 'src') && p !== 'src/scene/figure-frame.ts',
     visit: (n) => (n.type === 'Literal' && (n.value === 556 || (typeof n.value === 'string' && /(^|[^\d.])556(\.0)?($|[^\d])/.test(n.value))))
       || (n.type === 'TemplateElement' && /(^|[^\d.])556(\.0)?($|[^\d])/.test(n.value?.raw ?? '')),
   },
@@ -589,7 +617,7 @@ export const RULES = {
     // (src/engine/ too, but for the pinned engine copy itself: hv-flag.ts and the store are where a guess would hide)
     applies: (p) => under(p, 'src') && !under(p, 'src/engine/hales'),
     visit: (n, _text, p) => {
-      const banned = (name) => name === 'hvBlocked' || (name === 'hvMeasure' && !String(p ?? '').endsWith('src/scene/procedures/copied/proc-anim.js'));
+      const banned = (name) => name === 'hvBlocked' || (name === 'hvMeasure' && !String(p ?? '').endsWith('src/scene/procedures/kit/proc-anim.js'));
       if (n.type === 'ImportDeclaration' && /pressure-cuts(\.js)?$/.test(String(n.source?.value))) return n.specifiers.some((s) => s.type === 'ImportSpecifier' && banned(s.imported?.name ?? s.imported?.value));
       return n.type === 'CallExpression' && n.callee?.type === 'MemberExpression' && !n.callee.computed && banned(n.callee.property?.name);
     },
@@ -664,7 +692,7 @@ export const RULES = {
   /** One motion set (menu unification, section 3.2): a surface's times come from ui/motion.ts (D_FLIP, D_SMALL, D_SURFACE, LEAVE_SLACK_MS) or surface/motion.ts (leaveMs, leaveCss and the
    *  surfaces' named own-pace times), never a millisecond count written where it is used. In src/ui/surface/ and the surface files (Treat, the Tests layer, History, Compare, Why, the
    *  action card, the main menu, Search, the pages, the timeline chart) no number of milliseconds is passed to clock.after, usePresence or an animate() duration, or given to a `*_MS`
-   *  const. A token scaled by a factor (`D_SMALL * 0.6`) is a token; a token with ms added (`D_SMALL + 40`) is not. 0 (the next turn) is no duration. The 2D copies keep theirs. */
+   *  const. A token scaled by a factor (`D_SMALL * 0.6`) is a token; a token with ms added (`D_SMALL + 40`) is not. 0 (the next turn) is no duration. The copied files keep theirs. */
   'surface-motion-tokens': {
     applies: (p) => p !== 'src/ui/surface/motion.ts' && p !== 'src/ui/surface/gesture.ts'
       && (under(p, 'src/ui/surface', 'src/ui/treat', 'src/ui/history', 'src/ui/compare', 'src/ui/why') || SURFACE_FILES.has(p)),
@@ -685,12 +713,47 @@ export const RULES = {
       return ms(o) || (o?.type === 'ObjectExpression' && o.properties.some((q) => q.type === 'Property' && !q.computed && q.key.name === 'duration' && ms(q.value)));
     },
   },
-  /** One button (owner's pick B "Ink", 2 Dec 2026; docs/approved/buttons.md): a pressable thing in src/ui is a Button of a kind (surface/Button.tsx), a choice is the one Seg
-   *  (surface/Seg.tsx), a close is CloseX; a raw `<button>` element outside src/ui/surface/ is a look picked by proximity again. The allowance is today's hand-drawn buttons
-   *  and it only goes down as each surface moves onto the system. The debug tools and the 2D copies are not the app's buttons. */
+  /** A timed glide reads the one stall rule's time line, `clock.motionAt()` or `f.motionDt` (19 Dec review A-1): `(clock.now() - t0) / ms` jumps the picture on a stalled frame.
+   *  A wait that is not a glide says `lint-ok raw-glide-time: <why>`. */
+  'raw-glide-time': {
+    applies: (p) => !vendored(p) && !under(p, 'src/clock', 'src/debug', 'src/ui/debug'),
+    visit: (n) => {
+      if (n.type !== 'BinaryExpression' || n.operator !== '/') return false;
+      const l = unwrap(n.left);
+      return l?.type === 'BinaryExpression' && l.operator === '-' && unwrap(l.left)?.type === 'CallExpression' && dotted(unwrap(unwrap(l.left).callee)) === 'clock.now';
+    },
+  },
+  /** One motion vocabulary (19 Dec review R1): a motion time, curve or stall cap is built from src/shared/motion.ts and MOTION_HITCH_MS, never typed beside the code that moves.
+   *  Old hits stand until the line is touched (TOUCHED_RULES); a deliberate own pace says `lint-ok motion-literal: own pace, <why>`. */
+  'motion-literal': {
+    applies: (p) => !vendored(p) && p !== 'src/shared/motion.ts' && !under(p, 'src/clock', 'src/debug', 'src/ui/debug') && !held(p),
+    visit: (n) => {
+      if ((n.type === 'Literal' && typeof n.value === 'string' && n.value.includes('cubic-bezier(')) || (n.type === 'TemplateElement' && n.value?.raw?.includes('cubic-bezier('))) return true;
+      if (n.type === 'VariableDeclarator') return n.id?.type === 'Identifier' && /^[A-Z_]*(FADE|GLIDE|EASE|SLIDE|ZOOM|SHUT|SHEET|DOCK|EXIT|DIP|SWAP|LEAVE|ARRIVE|ENTER|OPEN|CLOSE)[A-Z_]*_MS$/.test(n.id.name) && numeric(n.init);
+      if (n.type !== 'CallExpression') return false;
+      const d = dotted(unwrap(n.callee)), name = callName(n);
+      if (d === 'clock.hitchCap') return numeric(n.arguments[0]);
+      if (name === 'fadeRate') return numeric(n.arguments[0]);
+      if (name === 'motionFor') return numeric(n.arguments[1]);
+      const timed = (o, key) => { o = unwrap(o); return o?.type === 'ObjectExpression' && o.properties.some((q) => q.type === 'Property' && !q.computed && q.key?.name === key && numeric(q.value)); };
+      if (name === 'to' && unwrap(n.callee)?.type === 'MemberExpression') return timed(n.arguments[1], 'ms');
+      if (name === 'animate') return numeric(n.arguments[1]) || timed(n.arguments[1], 'duration');
+      return false;
+    },
+  },
+  /** One button (owner's pick B "Ink", 2 Dec 2026; docs/approved/buttons.md): every pressable thing in src/ui is a Button of a kind, a Seg part or a Control (surface/Button.tsx, the one place the
+   *  `<button>` element is written), a close is CloseX. A raw `<button>` (JSX, or `createElement('button')` in a .ts/.tsx file) outside src/ui/surface/ is a look picked by proximity again.
+   *  Strict since 19 Dec 2026 (review R3: the 98 old ones moved onto Control, same look). The debug tools, the ?perf overlay and the .js copies (they build buttons with `h()`) are not counted. */
   'raw-button': {
-    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/surface', 'src/ui/debug'),
-    visit: (n) => n.type === 'JSXOpeningElement' && n.name.type === 'JSXIdentifier' && n.name.name === 'button',
+    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/surface', 'src/ui/debug', 'src/ui/perf'),
+    visit: (n) => n.type === 'JSXOpeningElement' && n.name.type === 'JSXIdentifier' && n.name.name === 'button'
+      || n.type === 'CallExpression' && callName(n) === 'createElement' && n.arguments[0]?.type === 'Literal' && n.arguments[0].value === 'button',
+  },
+  /** A live surface writes only numbers (src/ui/live; review 19 Dec D-4, E-16, E-20): no `JSON.stringify` / `JSON.parse` snapshot, and no store hook called with no selector (`useCase()`).
+   *  Select what changes the layout (useLiveSel), put numbers in a Live slot; a new live surface adds its path to LIVE_SURFACES. */
+  'live-surface': {
+    applies: (p) => p.endsWith('.tsx') && LIVE_SURFACES.some((d) => p.startsWith(d)),
+    visit: (n) => n.type === 'CallExpression' && (['JSON.stringify', 'JSON.parse'].includes(dotted(unwrap(n.callee))) || (STORE_HOOKS.has(callName(n)) && n.arguments.length === 0)),
   },
   /** The old button and switch classes are gone (the one-button push, 3 Dec 2026; docs/approved/buttons.md): a `className` holding `btn`, `ps-btn` or `pressure-switch` draws a control the Button or the Seg
    *  already is, a look picked by proximity again. A pressable thing is `<Button kind=...>` (surface/Button.tsx), a two-to-four part choice is `<Seg>` (surface/Seg.tsx). `btn-row` and the like are other words. */
@@ -772,7 +835,7 @@ export const RULES = {
    *  the Anatomy's labels rolled theirs. Hits: `<x>.val.textContent = …` or `sv.textContent = …` in the label and caption code. Fix: put the number in a `.lb-roll > .lb-cur` and write it with
    *  showNumber (labels/roll.ts), or crossfade it with restyle. */
   'label-number-raw': {
-    applies: (p) => under(p, 'src/scene/labels', 'src/scene/circuit') && /\.tsx?$/.test(p) && !/\.(copied|generated)\./.test(p),
+    applies: (p) => under(p, 'src/scene/labels', 'src/scene/circuit') && /\.tsx?$/.test(p) && !/\.generated\./.test(p) && !held(p),
     visit: (n) => {
       if (n.type !== 'AssignmentExpression' || n.left?.type !== 'MemberExpression' || n.left.computed || n.left.property?.name !== 'textContent') return false;
       const o = unwrap(n.left.object);
@@ -788,10 +851,10 @@ export const RULES = {
     }),
   },
   /** One palette (4 Dec UI review C-01, C-15): a colour the app paints is a look token (theme-tokens.js, read through paletteOf, LOOKS or var(--x)), never typed in UI code. Hits: a string that
-   *  is a CSS colour (#hex, rgb(), rgba(), hsl()) or holds one inside a style text, and a channel typed as `0xNN / 255`. The debug tools (src/ui/debug) draw their own overlays and the copied 2D
+   *  is a CSS colour (#hex, rgb(), rgba(), hsl()) or holds one inside a style text, and a channel typed as `0xNN / 255`. The debug tools (src/ui/debug) draw their own overlays and the copied
    *  chart looks (looks2d) are judged per file; the .copied. and .generated. files keep their own baseline. Fix: add the colour to theme-tokens.js and read it, or use a token that has it. */
   'raw-colour': {
-    applies: (p) => under(p, 'src/ui') && /\.tsx?$/.test(p) && !/\.(copied|generated)\./.test(p) && !under(p, 'src/ui/debug', 'src/ui/charts/looks2d'),
+    applies: (p) => under(p, 'src/ui') && /\.tsx?$/.test(p) && !/\.generated\./.test(p) && !held(p) && !under(p, 'src/ui/debug', 'src/ui/charts/kit'),
     visit: (n) => {
       if (n.type === 'Literal' && typeof n.value === 'string') return RAW_COLOUR.test(n.value);
       if (n.type === 'TemplateElement') return RAW_COLOUR.test(n.value?.cooked ?? '');
@@ -824,7 +887,7 @@ export function lintFiles(files) {
 
 /** The files the lint once skipped (review 3 Dec, CH-01: 208 owned `.js` files and the `.copied.`/`.generated.` ones sat outside every rule, and two real rule breaks hid there). They are this app's
  *  code now and every rule applies; what they broke on the day they came in is no longer kept in a file (13 Dec): a file may not gain a hit against its version at the fork point (scripts/fork-counts.mjs), and a new file starts clean. The rest of src is judged per rule: strict, or touched-lines (TOUCHED_RULES). */
-export const legacyFile = (p) => /\.m?jsx?$/.test(p) || /\.(copied|generated)\.|\/copied\//.test(p);
+export const legacyFile = (p) => /\.m?jsx?$/.test(p) || /\.generated\./.test(p) || held(p);
 /** Per-file counts of `hits` (and of long lines, as rule 'long-line'), for the legacy files: { path: { rule: n } }. */
 export function legacyCounts(hits, long = {}) {
   const out = {};
@@ -840,10 +903,10 @@ export function judgeLegacy(counts, baseline) {
   return { over, under };
 }
 
-/** Rules whose old hits are still in the code (13 Dec 2026: counts on 5 Dec to 13 Dec were raw-time 18, layout-read 252, reduced-motion-skip 5, unsafe-cast 307, raw-button 98, raw-colour 28).
+/** Rules whose old hits are still in the code (13 Dec 2026: counts on 5 Dec to 13 Dec were raw-time 18, layout-read 252, reduced-motion-skip 5, unsafe-cast 307, raw-button 98 (strict since 19 Dec), raw-colour 28).
  *  They are not counted in a file any more. A hit fails when it sits on a line the branch adds or changes (scripts/touched-lines.mjs), unless the line says `lint-ok <rule>: <why>`; the old hits
  *  stand until someone touches that line. Every other rule is strict: one hit fails. A new rule is strict unless it is added here, and a rule that reaches no hits is deleted from here. */
-export const TOUCHED_RULES = new Set(['raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-button', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers']);
+export const TOUCHED_RULES = new Set(['motion-literal', 'raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers']);
 
 /** The hits of TOUCHED_RULES that fail: on a touched line, and not marked `lint-ok <rule>`. `touched` is touchedLines().touched (null: not known, nothing fails here: the caller reports that). `textOf(path)` is the file's text. */
 export function touchedHits(hits, touched, textOf, isTouched) {
@@ -852,6 +915,8 @@ export function touchedHits(hits, touched, textOf, isTouched) {
   const lines = (p) => { if (!cache.has(p)) cache.set(p, textOf(p).split('\n')); return cache.get(p); };
   return hits.filter((h) => TOUCHED_RULES.has(h.rule) && isTouched(touched, h.path, h.line) && !lintOkAt(lines(h.path), h.line, h.rule));
 }
+/** Whether the hit's own line (or the one above) says `lint-ok <rule>: <why>`: a held file's reasoned line is not counted against it either. */
+export const saysWhy = (files, h) => { const f = files.find((x) => x.path === h.path); return !!f && lintOkAt(f.text.split('\n'), h.line, h.rule); };
 const lintOkAt = (lines, n, rule) => { const re = new RegExp(`lint-ok:?\\s+${rule}\\b`); return [lines[n - 1], lines[n - 2]].some((l) => l != null && re.test(l)); };
 
 /** Lines over LONG_LINE characters on touched lines (rule `long-line`): [{ path, line, len }]. Vendored files are exempt; so is a line (or the line above it) that says `lint-ok long-line: <why>`. */
@@ -940,7 +1005,16 @@ export function cssProblems(text) {
  *  (`html.thumb-ui:has(.sh-toast) .stage-credit`). The browser then asks the page's root a question after every change anywhere under it, and the whole page restyles (the audit measured 97 to 143 ms a time
  *  on SwiftShader, 4 to 12 times a slide). Mark the element that matters (a class or a data attribute its component writes) and select on that. Every compound of each selector in a rule's list is looked at
  *  (a `:has()` written inside `:where()` or `:is()` on the root counts too). Returns [{ line, message }]. */
-export function rootHasHits(text) {
+export const rootHasHits = (text) => hasAnchoredHits(text, (c) => /^(html|body)(?![\w-])/.test(c) || /(^|[^\w-]):root(?![\w-])/.test(c),
+  (t) => `root-has: \`${t.slice(0, 80)}\` asks the page's root a question after every change under it, and the whole page restyles (mark the element and select on the mark: audit-to-app item 1, 13 Dec 2026)`);
+/** Rule `wide-has` (stylesheets, fails on touched lines only: scripts/lint.mjs; 19 Dec 2026): the same question asked of a container that holds a whole layer (#app/.app, .sh-root, .deck-ui). The motion review measured
+ *  `.app.thumb:has(#treatCard:not([hidden]))` restyling 16,000 elements over one typed search, 3,800 without it: every fade anywhere asked it. Returns [{ line, message }]. */
+export const WIDE_HAS = /^(#app|\.app|\.sh-root|\.deck-ui)(?![\w-])/;
+/** Also a :has() that asks about a fade (`[data-fade]`, or `:not([hidden])`, which scripts/fade-hidden.mjs turns into one): every fade in the page asks it (the stain pill's alone, 2,800). */
+export const FADE_IN_HAS = /:has\([^{]*(\[data-fade|:not\(\[hidden\]\))/;
+export const wideHasHits = (text) => hasAnchoredHits(text, (c, raw) => WIDE_HAS.test(c) || FADE_IN_HAS.test(raw),
+  (t) => `wide-has: \`${t.slice(0, 80)}\` asks a whole layer, or every fade, a :has() question after each change (mark the element and select on the mark, as .treat-up)`);
+function hasAnchoredHits(text, anchored, message) {
   const out = [], bare = text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
   const flat = (s) => { let t = s, p; do { p = t; t = t.replace(/\([^()]*\)/g, ''); } while (t !== p); return t; };
   for (const m of bare.matchAll(/([^{};]+)\{/g)) {
@@ -954,8 +1028,7 @@ export function rootHasHits(text) {
       const t = sel.trim();
       for (let i = 0; i < t.length; i++) { const ch = t[i]; if (ch === '(' || ch === '[') d++; else if (ch === ')' || ch === ']') d--; else if (d === 0 && /[\s>+~]/.test(ch)) { compounds.push(t.slice(from, i)); from = i + 1; } }
       compounds.push(t.slice(from));
-      const at = compounds.find((c) => c.includes(':has(') && (/^(html|body)(?![\w-])/.test(flat(c)) || /(^|[^\w-]):root(?![\w-])/.test(flat(c))));
-      if (at) out.push({ line: bare.slice(0, m.index + m[1].length - m[1].trimStart().length).split('\n').length, message: `root-has: \`${t.slice(0, 80)}\` asks the page's root a question after every change under it, and the whole page restyles (mark the element and select on the mark: audit-to-app item 1, 13 Dec 2026)` });
+      if (compounds.some((c) => c.includes(':has(') && anchored(flat(c), c))) out.push({ line: bare.slice(0, m.index + m[1].length - m[1].trimStart().length).split('\n').length, message: message(t) });
     }
   }
   return out;
@@ -976,7 +1049,7 @@ export function textCloud(text) {
 
 /** Rule `long-line` (touched lines, scripts/touched-lines.mjs; the per-file count file is gone): no source line you add or change over LONG_LINE characters. The review (F16) counted 1,169 lines over 300, mostly code with a long comment after it, which makes diffs and reviews hard to read.
  *  The existing long lines are not failed until the line is touched. A comment goes on its own line, above the code.
- *  The copied engine, the 2D copies (`.copied.`) and generated data (`.generated.`) are not hand-written here and are not counted. `files` is [{ path, text }]; returns { [path]: number of lines over the limit } for the files with any. */
+ *  The copied engine, copies (`.copied.`) and generated data (`.generated.`) are not counted. `files` is [{ path, text }]; returns { [path]: lines over } for the files with any. */
 export const LONG_LINE = 200;
 /** A line as the reader will see it: a clinical fact's token ({fact:key}, src/clinical/facts.ts) counts as the words it prints, so moving a number into the table never lengthens a line. */
 export const printedLine = (l) => l.replace(/\{fact:([\w.-]+)(\|pill)?\}/g, (m, k, pill) => { const f = FACTS[factKeyOf(k)]; return f ? f.text + (pill ? '{}' : '') : m; });
@@ -1086,7 +1159,7 @@ export function ratingInkHits(text) {
   return out;
 }
 export const CSS_SHAPE_KINDS = ['border-radius', 'box-shadow'];
-export const cssShapeExempt = (p) => vendored(p) || /\.copied\./.test(p) || p.endsWith('ui/styles/tokens.css');
+export const cssShapeExempt = (p) => vendored(p) || held(p) || p.endsWith('ui/styles/tokens.css');
 /** the raw hits of one stylesheet's text: { 'border-radius': n, 'box-shadow': n } (a kind with no hit is absent) */
 export function cssShapeOf(text) {
   const out = {};

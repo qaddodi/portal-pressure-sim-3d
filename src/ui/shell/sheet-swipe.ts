@@ -1,12 +1,12 @@
-// A phone's bottom sheet follows a vertical drag from anywhere on it and closes past a short pull (or a quick flick) down; a short one eases back (2D util.js swipeSheet, ported line for line).
+// A phone's bottom sheet follows a vertical drag from anywhere on it and closes past a short pull (or a quick flick) down; a short one eases back (util.js swipeSheet, ported line for line).
 // A list scrolled away from its top scrolls back first; a sideways drag, a slider and a field keep their own gestures; taps are taps. Past its own height a pull up stretches with a quarter of the
 // finger. The release rules are the cards' (ease.js SHEET_FLICK_MIN/FAR, SHEET_CLOSE_PX/SHARE), and the let-go carries the finger's own speed on (carryCurve).
 // What is written while the finger moves is the panel's `translate`, one number, by the clock (menu/motion.ts follow/glide: a frame is asked for only while something moves). `onClose` runs the
 // moment the let-go is a close: the sheet is already sliding out of sight (data-swiped is set, and the stylesheet gives its own entrance and exit way: chrome-3d.css), so it needs no motion of its own.
-// Two inputs reach it, and whichever begins a gesture owns it until it ends: pointer events of a finger or a pen (2D's), and touch events (a device or a test tool that sends only those, and the
-// page's own early claim of a pull: only a touchmove can say preventDefault before the browser takes the touch for scrolling). A mouse is never a swipe (2D): a desktop window has no sheet to pull.
-// @ts-ignore plain JS copied from the 2D app
-import { releaseSpeed, carryCurve, cssCurve, isFlick, D_SMALL, SHEET_FLICK_MIN, SHEET_FLICK_FAR, SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../tests/copied/ease.copied.js';
+// Two inputs reach it, and whichever begins a gesture owns it until it ends: pointer events of a finger or a pen, and touch events (a device or a test tool that sends only those, and the
+// page's own early claim of a pull: only a touchmove can say preventDefault before the browser takes the touch for scrolling). A mouse is never a swipe: a desktop window has no sheet to pull.
+// @ts-ignore plain JS copied
+import { releaseSpeed, carryCurve, cssCurve, isFlick, D_SMALL, SHEET_FLICK_MIN, SHEET_FLICK_FAR, SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../tests/kit/ease.js';
 import { follow, glide, type Glide } from '../menu/motion.ts';
 
 import { clock } from '../../clock/frame.ts';

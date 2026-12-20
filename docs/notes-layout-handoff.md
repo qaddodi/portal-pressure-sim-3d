@@ -1,5 +1,7 @@
 # Printed notes page builder: where it stands (15 Dec 2026, 3:58 AM ET)
 
+Status 19 Dec 2026: the paper is US Letter only (docs/decisions.md, 16 Dec); the gate's blank limit is 12% by the node model (`tests/budgets.json`), the 0 to 5% below is the owner's goal on real pages; the model reads about 10% where real pages read 26 to 33%. `fill.mjs` lives in the project folder only, not in the repo.
+
 Handed from thread "Finish the printed notes to production quality" to the new blank-space thread. Goal (Mohammad): 0 to 5% blank on every printed page.
 
 ## Measure (the only number that counts)
@@ -29,3 +31,11 @@ About 3 to 6% outside every box, 7 to 10% white inside figures (a rectangle crop
 3. headWords: the room check under a heading must look past its waiting figure to the words.
 4. Figures grow to absorb a short page's remainder; full-page and full-bleed plates (subject and names inside 6 mm of the trim).
 5. Step monitors drawn at their real panel width at pagination time (stepChartW).
+
+## Golden plans and the real-page gate (19 Dec 2026, review items J-3 and J-1)
+- **Golden layout plan per talk** (`tests/fixtures/notes-golden/<talk>.txt`, Letter only, from the node model, no browser): every sheet, region, column and box with its place, height and first words. The journal suite
+  (`tests/notes-journal-suite.ts`) fails with the first changed line when a talk no longer lays out as recorded. After a deliberate change: `node scripts/notes-golden.mjs <talk>` (or no argument for all) and read the diff; that diff is the review.
+- **The hard blank gate reads real pages** (`tests/notes-real-blank.test.ts`, ceilings `tests/notes-hole-ceiling.json`, frozen, only down). The old gate judged the model, which read about 10% where printed pages read 26 to 33%.
+  The record `tests/fixtures/notes-real-blank.json` holds, per talk, the holes (a rectangle of paper 45 x 13.2 mm or more with figures painted solid, `scripts/notes-proof/checks.ts` rule 2) on every real Letter page.
+  Measure: `node scripts/notes-proof.mjs <talk> --devices letter --out <dir>/` (headless, about 3 minutes a talk, `--figure-s 240` on a slow machine), then `node scripts/notes-real-blank.mjs <dir>/report.json`.
+  A record is stamped with its golden plan's fingerprint: when a talk's plan moves, the test says to measure it again.

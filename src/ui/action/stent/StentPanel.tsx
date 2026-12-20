@@ -1,8 +1,8 @@
 // The stent editor, layout M1 (owner, 22 Nov 2026, mocks in /mnt/project-files/visual-mocks/tips-card/M1-*-min.png): plain ruled rows (Diameter, Stenosis, Waist), each its name, its value and one small line, a chevron; a tap opens that
 // row's controls indented right under it (its sliders, its two-way choice told by weight, Done), another tap moves the editor to that row, a tap on the open row, Done or Escape closes it. The card's actions stay under it.
-// One component for the TIPS and DIPS vessel card (with the 2D card's line of three numbers: PPG, flow, peak velocity), a custom shunt's card (registerPanel('stent')) and the Tests card's IR pane (`lead`, and a vessel card's editor for that
-// stent then folds to one line of its narrowings, the way into that view: 2D play-test F39). Its rows' words and the controls are the 2D app's (stent-rows.copied.ts, stent-controls.copied.ts, cut by the retired copy script); the
-// rows are this app's own (stent-editor.css; the 2D tile rules in styles stay as they are and no longer reach them). Each drag is one History entry (the first move of a gesture) and the later moves edit it; a change made anywhere else
+// One component for the TIPS and DIPS vessel card (its line of three numbers), a custom shunt's card (registerPanel('stent')) and the Tests card's IR pane (`lead`, and a vessel card's editor for that
+// stent then folds to one line of its narrowings, the way into that view: play-test F39). Its rows' words and the controls are in stent-rows.ts and stent-controls.ts; the
+// rows are this app's own (stent-editor.css; the base tile rules no longer reach them). Each drag is one History entry (first move of a gesture); the later moves edit it; a change made anywhere else
 // (the other card, a slide, undo) is followed. The motion is transforms and opacity only (Web Animations, FLIP): what is below the open row rides to its place, the editor fades up; the boxes are read once on the tap.
 // (The stent's picture above the numbers is the charts thread's: src/ui/charts.)
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -12,7 +12,7 @@ import { SwitchNum } from '../../patients/SwitchNum.tsx';
 import { LUMEN_STEP, lumenShown, shareFor } from '../../../engine/hales/portal/stent-geom.js';
 import { latest, useEngine } from '../../../engine/index.ts';
 import { fmt } from '../../charts/fmt.ts';
-import { D_SURFACE, D_SMALL, EASE_ARRIVE } from '../../tests/copied/ease.copied.js';
+import { D_SURFACE, D_SMALL, EASE_ARRIVE } from '../../tests/kit/ease.js';
 import { currentParams, updateParams, useParamsTick } from '../params.ts';
 import { OrderIcon } from '../icons.tsx';
 import { runFeature } from '../../shell/features.ts';
@@ -22,13 +22,14 @@ import { registerPanel, registerHead } from '../panels.ts';
 import { Chart } from '../../charts/Chart.tsx';
 import { stentState } from '../../charts/stent/model.ts';
 import { newKeep, tipsFigureFrame } from '../../tests/ir/tips-figure.ts';
-import { stentControls } from './stent-controls.copied.ts';
-import { EDITOR_ROWS, CAPTION, LUMEN, lumLo, mm1, rowValue, tileWords } from './stent-rows.copied.ts';
-import { VESSEL_KEYS } from './vessel-keys.copied.ts';
+import { stentControls } from './stent-controls.ts';
+import { EDITOR_ROWS, CAPTION, LUMEN, lumLo, mm1, rowValue, tileWords } from './stent-rows.ts';
+import { VESSEL_KEYS } from './vessel-keys.ts';
 import { SliderRow } from '../../controls/SliderRow.tsx';
 import { motionFor, stillFrames } from '../../a11y/motion.ts';
 import { Icon } from '../../shell/icons.tsx';
 import { Fade } from '../../fade.tsx';
+import { Control } from '../../surface/Button.tsx';
 
 
 /** A row's own small drawing of what it sets (owner's T3, 1 Dec 2026): a tube with its width measured, a tube narrowing at its end, a tube pinched in the middle. Stroke only, in the row's colour. */
@@ -75,7 +76,8 @@ function SegCtl({ v, p }: { v: Ctl; p: unknown }) {
     <div className="sr-ctl sr-ctl-seg" data-ctl={v.id}>
       <span className="sr-cap">{name}</span>
       <div className="sr-seg" role="group" aria-label={name}>
-        {v.options!.map((o) => <button key={o[0]} type="button" data-t={o[1]} aria-pressed={o[0] === cur} onClick={() => (v as unknown as { set(val: string): void }).set(o[0])}>{o[1]}</button>)}
+        {/* lint-ok unsafe-cast: the line moved onto Control, the cast is as it was */}
+        {v.options!.map((o) => <Control key={o[0]} data-t={o[1]} aria-pressed={o[0] === cur} onClick={() => (v as unknown as { set(val: string): void }).set(o[0])}>{o[1]}</Control>)}
       </div>
     </div>
   );
@@ -181,26 +183,26 @@ export function StentEditor({ id, lead = false }: StentEditorProps) {
               const w = tileWords(r.id, id, p) as [string, string, string], t = rowValue(r.id, id, p);
               return (
                 <div key={r.id} className="sr-item" data-row={r.id}>
-                  {/* lint-ok raw-button: M1 stent-editor row tile as it was; only wrapped in Fade */}
-                  <button ref={(el) => { if (el) rowEls.current.set(r.id, el); else rowEls.current.delete(r.id); }} type="button" className="sr-row" data-audit-select=""
+                  <Control ref={(el) => { if (el) rowEls.current.set(r.id, el); else rowEls.current.delete(r.id); }} type="button" className="sr-row" data-audit-select=""
                     aria-expanded={open === r.id} aria-label={`Edit ${r.name}: ${t}`} onClick={() => choose(r.id)}>
                     <span className="sr-n"><RowGlyph id={r.id} /><span>{r.name}</span></span>
                     <span className="sr-v"><b>{w[0]}</b><u>{w[1] ? ` ${w[1]}` : ''}</u></span>
                     <span className="sr-ts">{w[2]}</span>
-                  </button>
+                  </Control>
                   {open === r.id ? editor(r, false) : leaving === r.id ? editor(r, true) : null}
                 </div>
               );
             })}
           </div>
         </Fade>
-        <button type="button" className="se-summary" aria-live="polite" aria-label={`${sum}. Open in Tests, IR`} inert={!folded} tabIndex={folded ? 0 : -1} onClick={() => openStentInIr(id)}><span className="se-sum-t">{sum}</span><OrderIcon n="chev-right" className="se-sum-ic" /></button>
+        <Control className="se-summary" aria-live="polite" aria-label={`${sum}. Open in Tests, IR`} inert={!folded}
+          tabIndex={folded ? 0 : -1} onClick={() => openStentInIr(id)}><span className="se-sum-t">{sum}</span><OrderIcon n="chev-right" className="se-sum-ic" /></Control>
       </div>
     </div>
   );
 }
 
-/** The TIPS and DIPS vessel card's three numbers (2D tips-vessel.js): the PPG, the flow, the peak velocity, as the engine's frame has them. */
+/** The TIPS and DIPS vessel card's three numbers (tips-vessel.js): the PPG, the flow, the peak velocity, as the engine's frame has them. */
 function VesselKeys({ id }: { id: string }) {
   // (the three numbers as printed, read in the engine's selector: a frame that prints the same re-renders nothing, so the row is built once and only its figures change)
   const printed = useEngine((s) => {
@@ -223,7 +225,7 @@ function VesselKeys({ id }: { id: string }) {
   );
 }
 
-/** The stent drawn to scale in the vessel card (2D tips-vessel.js): its lumen coloured by velocity, the waist's and the end stenosis's brackets, the three Doppler gates' numbers and the two ends'. It
+/** The stent drawn to scale in the vessel card (tips-vessel.js): its lumen coloured by velocity, the waist's and the end stenosis's brackets, the three Doppler gates' numbers and the two ends'. It
  *  follows the engine's frame and the params as they are edited (a slider drag moves it at once; the brackets fade with their narrowing). The chart under it is Tests > IR's alone (`chart: false`). */
 function CardFigure({ id }: { id: string }) {
   useParamsTick((s) => s.tick);

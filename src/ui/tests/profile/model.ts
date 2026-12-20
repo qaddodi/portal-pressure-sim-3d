@@ -1,8 +1,8 @@
-// Tests > Pressure > Along the circuit (2D charts.js createProfile, "the hydraulic grade line"): the pressure from gut to heart through the stations of the 2D app's own path, the
+// Tests > Pressure > Along the circuit (charts.js createProfile, "the hydraulic grade line"): the pressure from gut to heart through the stations of its own path, the
 // healthy line dashed beneath it, the compared moment dotted, each station's value placed where it stands clear of the line and the dots, the LIVER band, and the HVPG and PPG
 // brackets with their pills. Where the plot is too short for its pills the brackets take rows of their own under the names ("band"), and where even that is too short the chart
-// becomes five stations in a row ("strip"), as in 2D. A pure function of the pressures and the box: the same inputs give the same frame, and the form (plot, band or strip) is a function of the box alone (formOf), so a test reads the words
-// without a browser. The stations, names, offsets and words are the 2D app's, copied by the retired copy script; the drawing below is charts.js drawWith/drawStrip written as
+// becomes five stations in a row ("strip"). Pure in the pressures and the box (the same inputs, the same frame); the form (plot/band/strip) follows the box alone (formOf), so a test reads the words
+// without a browser. The stations, names, offsets and words are copied by script; the drawing below is charts.js drawWith/drawStrip written as
 // shapes (the GPU chart's display list) instead of canvas calls.
 import type { Frame, Shape, TextShape } from '../../charts/scene.ts';
 import type { Palette } from '../../charts/palette.ts';
@@ -15,11 +15,11 @@ import { MARK_NAME, hvpgSentence, measuredTop } from '../../charts/profile/wedge
 import { sampler } from '../../../scene/lenses/oklab.ts';
 import { PRESSURE_RAMP } from '../../../scene/lenses/pressure-ramp.ts';
 import { PSG, HV_STENTED } from '../../../engine/hv-flag.ts';
-import { PROFILE_PATHS, SHORT } from './copied/anatomy.copied.js';
-import { monotoneSegs, curveTester } from './copied/curve-near.copied.js';
+import { PROFILE_PATHS, SHORT } from './kit/anatomy.js';
+import { monotoneSegs, curveTester } from './kit/curve-near.js';
 import {
   ARTERIAL, CAND_KX, CAND_DY, LIVER_AT, C30, STRIP, STRIP_NAME, PLOT_MIN, BAND_PLOT_MIN, BAND_ROW, AT_SHOWN, DASH_HEALTHY, DASH_SNAP, DASH_LEAD, plotR, axisTop,
-} from './copied/consts.copied.js';
+} from './kit/consts.js';
 
 export interface ProfilePath {
   id: string; label: string; nodes: string[]; names?: Record<string, string>; liver?: [string, string];
@@ -38,7 +38,7 @@ export interface ProfileInput {
   healthy?: PressureList | null;
   /** the compared moment's node pressures (Compare's pinned A) */
   snap?: PressureList | null;
-  /** readouts the case leaves unmeasured (2D hiddenNow): 'trueHVPG' leaves the HVPG bracket out */
+  /** readouts the case leaves unmeasured (hiddenNow): 'trueHVPG' leaves the HVPG bracket out */
   hidden?: ReadonlySet<string> | null;
   pathId?: string;
 }
@@ -58,7 +58,7 @@ const DIM_NAME = (k: string, hid?: ReadonlySet<string> | null) => `${k === 'PPG'
 const W = (s: string, size: number, weight: number) => measure(s, size, weight);
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 
-// the pressure ramp (pressure-ramp.ts, the one source), read over 0..35 in 256 steps as 2D's colormap.js pressureColor does
+// the pressure ramp (pressure-ramp.ts, the one source), read over 0..35 in 256 steps
 const RAMPS = new Map<string, ReturnType<typeof sampler>>();
 export function pressureColour(p: number, look: string): Rgba {
   let s = RAMPS.get(look);
@@ -78,7 +78,7 @@ const lineY = (pp: number[][], px: number): number | null => {
 };
 const hitsLine = (r: Rect, pp: number[][]) => { for (let px = r.x0; px <= r.x1 + 3; px += 4) { const ly = lineY(pp, Math.min(px, r.x1)); if (ly != null && ly > r.y0 - 5 && ly < r.y1 + 5) return true; } return false; };
 
-/** The curve through the points as a polyline (monotone cubic, 2D smoothPath), `steps` samples to a span so a frame keeps one shape as the numbers change. */
+/** The curve through the points as a polyline (monotone cubic, smoothPath), `steps` samples to a span so a frame keeps one shape as the numbers change. */
 export function smoothPoly(pts: number[][], steps = 12): number[][] {
   const n = pts.length;
   if (n < 2) return pts.map((p) => [p[0]!, p[1]!]);
@@ -126,7 +126,7 @@ function geometry(path: ProfilePath, w: number, hh: number, maxP: number, band: 
   return g;
 }
 
-/** The compact strip's own form (2D drawStrip): five stations in a row, names over readings, the HVPG and PPG as brackets under them. */
+/** The compact strip's own form (drawStrip): five stations in a row, names over readings, the HVPG and PPG as brackets under them. */
 function stripShapes(inp: ProfileInput, path: ProfilePath, pal: Palette, look: string, w: number, hh: number): Shape[] {
   const out: Shape[] = [];
   const PM = inp.P, m = inp.metrics ?? {}, hid = inp.hidden;
@@ -196,7 +196,7 @@ export function bracketSummary(inp: Pick<ProfileInput, 'metrics' | 'hidden' | 'p
   return out.length ? ` ${out.join('. ')}.` : '';
 }
 
-/** The stations a screen reader hears (2D speak): the path's venous stations and their pressures. */
+/** The stations a screen reader hears: the path's venous stations and their pressures. */
 export function itemsOf(inp: Pick<ProfileInput, 'P' | 'pathId'>): { name: string; v: number }[] {
   const path = curPath(inp.pathId);
   return STATIONS.get(path.id)!.filter((n) => NI[n] != null && Number.isFinite(inp.P[NI[n]!])).map((n) => ({ name: nameOf(path, n), v: inp.P[NI[n]!]! }));
@@ -332,7 +332,7 @@ function drawPlot(inp: ProfileInput, path: ProfilePath, pal: Palette, look: stri
   if (polyHealthy) out.push({ k: 'path', pts: flat(smoothPoly(polyHealthy)), pen: { color: faint, w: 1.5, dash: DASH_HEALTHY, cap: 'round', join: 'round' } });
   if (inp.snap) out.push({ k: 'path', pts: flat(smoothPoly(mkPoly(inp.snap))), pen: { color: pal.tok('s1'), w: 2, dash: DASH_SNAP, cap: 'round', join: 'round' } });
   const P0 = venous.map((i) => [x(i), y(now[i]!)]);
-  // the line and the soft area under it, in the colour of each station run into the next (2D grad: a horizontal gradient across the stations)
+  // the line and the soft area under it, in the colour of each station run into the next (a horizontal gradient across the stations)
   const curve = smoothPoly(P0);
   if (P0.length > 1) {
     const x0 = P0[0]![0]!, span = Math.max(1, P0[P0.length - 1]![0]! - x0);

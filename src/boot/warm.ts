@@ -17,6 +17,7 @@ import { splashHeld } from './ready.ts';
 import { weldBytes } from '../scene/lobule/weld-client.ts';
 import { wantWelds } from '../scene/lobule/weld-want.ts';
 import { fetchOrganLod, setOrganLod } from '../scene/organs/meshes.ts';
+import type { BakedOrgans } from '../scene/organs/baked.ts';
 
 import { clock } from '../clock/frame.ts';
 import { whenQuietOnce } from '../clock/idle.ts';
@@ -44,8 +45,8 @@ export const RUNGS: readonly Rung[] = [
   // goes on from there. A page that saves data skips the whole
   // ladder and reads it when the Lobule is first asked for)
   { id: 'welds', load: async () => { await afterCover(); return weldBytes(); }, run: () => wantWelds() },
-  // (the organs' second, coarser level, 0.5 MB: read in here after the cover instead of at boot, scripts/bake-organs.mjs; the layers take it on arrival and draw level 0 until then, organs/meshes.ts)
-  { id: 'organs-lod', load: async () => { await afterCover(); return fetchOrganLod(); }, run: (lod) => { if (lod) setOrganLod(lod as Parameters<typeof setOrganLod>[0]); } },
+  // (the organs' late file: the fine level of those every fit draws coarse, the coarse level of the rest; read in here after the cover, organs/meshes.ts; the layers take it on arrival)
+  { id: 'organs-lod', load: async () => { await afterCover(); return fetchOrganLod(); }, run: (b) => { const o = b as BakedOrgans | null; if (o) setOrganLod(o.lod, o.fine, o.raw); } },
   { id: 'programs:charts', run: () => { sharedContext(); } },   // (the one shared chart context, with the chart program)
   // (a program rung is two halves: the set's sources are read in before the slot, and every program is started inside it: the compile, and a driver's synchronous status read, are the slot's work, never a continuation of a fetch)
   ...PROGRAM_SETS.map((set): Rung => ({ id: `programs:${set.name}`, load: () => set.load(), run: (progs) => warmSet(set, undefined, progs as Prog[]) })),

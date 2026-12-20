@@ -5,7 +5,7 @@ import { tearOf } from './stream-fit.ts';
 
 export type BleedSite = 'VAR' | 'GV';
 
-/** The tear's point in the 2D figure's units (x right, y down): the esophageal varix's (on the far left wall of the esophagus), or the gastric varix's at the fundus. */
+/** The tear's point in the figure's units (x right, y down): the esophageal varix's (on the far left wall of the esophagus), or the gastric varix's at the fundus. */
 export const tearPoint = (site: BleedSite): readonly [number, number] => tearOf(site);
 
 /** The vessels a bleed's mark names at the tear while the bleed runs there: the esophageal varix's columns, and the gastric varix. */

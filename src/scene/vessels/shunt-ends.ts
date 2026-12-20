@@ -1,4 +1,4 @@
-// Where a surgical shunt is sewn onto a vein (2D stage-geo.js SIDE_HOSTS / SIDE_INSIDE, stage-tubes.js SINK / FLARED, fork-joins.js sideEndScale / flareScale): the shunt narrows at that end to the
+// Where a surgical shunt is sewn onto a vein (stage-geo.js SIDE_HOSTS / SIDE_INSIDE, stage-tubes.js SINK / FLARED, fork-joins.js sideEndScale / flareScale): the shunt narrows at that end to the
 // host's own caliber, its round end sinks inside the host's wall (narrowing further, so it never shows past the far wall as a bump) and its heel flares toward the wall like a real
 // end-to-side anastomosis, not a pipe pushed against the vein. Pure: the tables, and what they make of a course.
 import { NETWORK, NETWORK_BY_ID } from './network.ts';
@@ -8,7 +8,7 @@ import { isPermanent, nearestOnPolyline } from './skin/inventory.ts';
 import type { Vec3 } from './skin/types.ts';
 import { piecesOf } from '../anatomy/whole-pieces.ts';
 
-/** One end of a shunt: the host's radius (scene units), whether the end lies inside the host's lumen (so it narrows there), whether it is a sink (2D SINK: narrowed but not further reduced) and flares. */
+/** One end of a shunt: the host's radius (scene units); whether the end lies inside the host's lumen (so it narrows there), whether a sink (SINK: narrowed but not further reduced) and flares. */
 export interface ShuntEnd { hostR: number; inside: boolean; sink: boolean; flare: boolean; /** the host's axis direction where the end lands (a unit vector), for a generated end: the strands of a braid fan along it (strand-fan.ts) */ dir?: Vec3; /** a generated end (not the Warren's or the portocaval's own row): its flare may not take the tube wider than its host (tubes.ts) */ capped?: true }
 interface Row { hosts: readonly [readonly string[], readonly string[]]; inside: readonly [boolean, boolean]; sink?: boolean; flare: boolean }
 /** The Warren shunt leaves the splenic vein's side (its start runs on from the divided splenic vein, so it is not inside) and ends inside the left renal vein; the portocaval shunt sinks into the cava. */
@@ -41,7 +41,7 @@ export function runOnOf(host: HostAxis, p: Vec3, away: Vec3 | undefined): { axia
   const dot = (t[0]! * away[0] + t[1]! * away[1] + t[2]! * away[2]) / tl;
   return { axial, end, dot, runOn: axial <= RUN_ON_AXIAL && dot >= RUN_ON_DOT };
 }
-/** How an end that lands on a wall is drawn (the Warren shunt's way, 2D SIDE_INSIDE: narrowed to the host's width, closing to a point inside the wall so no round cap shows past it, flared at the heel but never wider than the host): the host is the widest one within reach. Null where the end is on no host, or runs on from the host's end (`runOnOf`, given `away`). */
+/** How an end on a wall is drawn (Warren shunt's way, SIDE_INSIDE: narrowed to the host's width, closing inside the wall, flared): the host is the widest in reach. Null on no host or run-on. */
 export function sewnEndAt(p: Vec3, hosts: readonly HostAxis[], away?: Vec3): ShuntEnd | null {
   let r = 0, dir: Vec3 | undefined, reach = 0, runOns = 0;
   for (const h of hosts) {

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { planLayout, WORDS_SPARE, FIG_GIVE, type Need } from '../src/ui/layout/plan.ts';
-import { figFloorOf } from '../src/ui/layout/rules2d.ts';
+import { figFloorOf } from '../src/ui/layout/card-rules.ts';
 import type { Viewport } from '../src/ui/layout/device.ts';
 
 const vp = (w: number, h: number, top = 0, bottom = 0): Viewport => ({ w, h, safe: { top, right: 0, bottom, left: 0 } });

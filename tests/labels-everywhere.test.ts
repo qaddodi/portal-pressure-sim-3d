@@ -30,7 +30,7 @@ const ASKED_ON_VESSEL_MAX = budgets(import.meta.url).ASKED_ON_VESSEL_MAX;
 // other spot beside it is taken it stays on the heart as the pick says, on its veins: 33 to 41 here, all on this 390 px phone (tests/heart-name-beside.test.ts counts the target iPhones).
 // (33 / 836 before:)   // 30 / 836 until 4 Dec (bug hunt M6), when two phone frames took in the station their key reads (Outflow 6 the right atrium, Variceal bleed 7 the portal vein, both
 // had stood under a card): their stomach and bowel names now meet a line there. 87 / 836 until 4 Dec, when the heart's name stepped beside the heart off its veins (his pick "Step beside
-// the heart"); 185 / 834 counting repeats; 602 / 846 before; 630 / 898 until the 2 Dec review retired two talks and six slides (tests/retired-2d.ts): the count fell 632 to 602, the
+// the heart"); 185 / 834 counting repeats; 602 / 846 before; 630 / 898 until the 2 Dec review retired two talks and six slides (tests/retired-talks.ts): the count fell 632 to 602, the
 // figures 902 to 846, and the slides that left had fewer names on a line than most. 626 until the camera pass a24ec7f7 (1 Dec: ten core slides framed on their subject) moved varices#1 and
 // stiffness#15 phone figures so 5 organ names meet a line and carvedilol#5 stopped meeting one: net +4
 // 5 Dec: 116 / 836 since 22e12b4a6 (capture review S4, his pick "frame the slide's organ"): a phone's whole figure is framed on the torso organs and drawn about 1.35 times larger, so more of the

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CAUSE_TREATED } from '../src/decks/ag/cause-treated.copied.ts';
+import { CAUSE_TREATED } from '../src/decks/ag/cause-treated.ts';
 import { layout, cohortOf, cohortSteps, seriesOf, flatten, smoothPts, verdictOf, worstFirst, MONTHS, CUT } from '../src/ui/charts/small/model.ts';
 import { allPatientsFrame } from '../src/ui/charts/small/frame.ts';
 import { cohortSeries } from '../src/ui/charts/small/data.ts';
@@ -17,7 +17,7 @@ const run = async (steps: { days?: number; trail?: string[] }[]) => steps.map((s
   return { fp, trail: Array.from({ length: days + 1 }, (_, d) => [d, 12 - 4 * (d / days) + i * 0.1, 20 - 6 * (d / days), 120 + 30 * (d / days)]) };
 });
 
-test('the cohort of the deck slide gives the steps the 2D model gives, and the series is the same numbers at the same months', async () => {
+test('the cohort of the deck slide gives the steps the model gives, and the series is the same numbers at the same months', async () => {
   assert.ok(slide?.cohort, 'the Treating the cause deck has the allpatients slide');
   const mine = cohortSteps(slide, CAUSE_TREATED as never)!;
   assert.ok(mine && mine.steps.length > 0 && mine.spans.length === cohortOf(slide).length);
@@ -27,7 +27,7 @@ test('the cohort of the deck slide gives the steps the 2D model gives, and the s
   for (const p of ser) { assert.equal(p.pts[0]!.m, 0); assert.ok(p.pts.every((q, i) => q.m === MONTHS[i])); }
 });
 
-test('the layout is the 2D layout, wide and phone, with and without numbers', async () => {
+test('the layout, wide and phone, with and without numbers', async () => {
   const steps = cohortSteps(slide, CAUSE_TREATED as never)!;
   const ser = seriesOf(slide, CAUSE_TREATED as never, await run(steps.steps))!;
   for (const W of [300, 330, 559, 560, 700, 900]) for (const s of [null, ser]) {
@@ -36,7 +36,7 @@ test('the layout is the 2D layout, wide and phone, with and without numbers', as
     assert.equal(G.phone, W < 560);
     assert.ok(Math.abs(G.Y(CUT) - (G.B - ((CUT - G.lo) / (G.hi - G.lo)) * (G.B - G.T))) < 1e-9);
   }
-  // the known values (computed once from the 2D function)
+  // the known values (computed once from the function)
   const g = layout(330, null, ['hello world note']);
   assert.deepEqual([g.H, g.f, g.chartH, g.lo, g.hi, g.ticks.join()], [462, 12, 244, 2, 16, '4,6,8,12,14,16']);
   assert.ok(Math.abs(g.X(12) - 161.4) < 1e-9 && Math.abs(g.Y(10) - 109.8857142857143) < 1e-9);

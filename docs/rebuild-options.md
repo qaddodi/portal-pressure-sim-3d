@@ -8,7 +8,7 @@ Version 3, 19 Nov 2026, 2 PM ET. Research and recommendations only; no code chan
 - It grows the **cel portal sketch** you liked into a plan: what it already proves, what has to change before it is the real figure (section 4).
 - Section 11 gives **pros and cons for every decision** you have to make, with a recommendation for each.
 
-Earlier versions: `rebuild-ui-options-2d-v1.md` (2D). The sketch: `cel-mock/cel-portal-mock.html`, live at
+The sketch: `cel-mock/cel-portal-mock.html`, live at
 https://claude.ai/artifact/ApoEe4HeEF8SJnuSKuCNqQ. Tool facts are from what I know up to mid 2026; anything marked "check" should be confirmed
 before a thread builds on it. Effort figures are estimates, not measurements.
 
@@ -17,14 +17,14 @@ before a thread builds on it. Effort figures are estimates, not measurements.
 | Date | Decision | Section |
 |---|---|---|
 | 19 Nov 2026 | Rebuild in 3D with cel shading; keep only the engine (now `qaddodi/hales-engine`) | 1 |
-| 19 Nov 2026 | Repos: `hales-engine` (private, shared engine), `portal-pressure-sim-3d` (private, own Pages), the 2D app keeps working | 2 |
+| 19 Nov 2026 | Repos: `hales-engine` (private, shared engine), `portal-pressure-sim-3d` (private, own Pages) | 2 |
 | 19 Nov 2026 | **React with React Three Fiber** for the 3D app | 11.1 |
 | 19 Nov 2026 | **Placeholder anatomy now; a medical 3D artist commissioned in parallel** | 11.3 |
 | 19 Nov 2026 | **Cards and all teaching text as web text over the 3D, on one shared clock** | 11.6 |
 | 19 Nov 2026 | Plan the slice before building it, so even the slice never looks bad | 10 |
 
 The look-and-feel spec, the slice plan and the live mocks of four screens are in `/mnt/project-files/rebuild-3d/` and in the 3D repo's
-`docs/`. Mocks: https://claude.ai/artifact/74tCejAXQrfgeSh63L26ZD. Still open: 11.2, 11.4, 11.5, 11.7 to 11.15 (the slice plan assumes the
+`docs/`. Mocks: https://claude.ai/artifact/74tCejAXQrfgeSh63L26ZD. Still open: 11.2, 11.4, 11.5, 11.7 to 11.14 (the slice plan assumes the
 recommended option for each), and the look questions at the end of `look-and-feel.md`.
 
 ## 1. The short answer
@@ -35,7 +35,7 @@ recommended option for each), and the look questions at the end of `look-and-fee
   inner lines on the Mac and iPad.
 - **Text:** cards and teaching text stay crisp web text over the 3D, placed every frame from 3D anchor points by the same clock as the camera.
 - **Art:** Blender to glTF. Organs are meshes; vessels are centrelines turned into tubes at load so the engine drives their size, colour and flow.
-- **Engine:** `hales-engine`, consumed by both apps at a tagged version, running in a worker behind a typed protocol.
+- **Engine:** `hales-engine`, consumed by the app at a tagged version, running in a worker behind a typed protocol.
 - **Decks:** the same deck data; each `cam` becomes a named 3D camera shot.
 
 ## 2. The three repos and how they fit
@@ -45,13 +45,12 @@ hales-engine (private)            the physics: core solver + modules/portal (lat
   ├─ core/        solver, linalg, events, explain, scenario runner
   ├─ modules/portal/  topology, physiology, cut tables, presets, acceptance tests
   ├─ worker/      worker-core + protocol.d.ts (typed messages)
-  └─ tags v0.x    each release is a git tag both apps pin to
+  └─ tags v0.x    each release is a git tag the app pins to
 
-portal-pressure-simulator (public)   today's 2D app, unchanged on screen, imports the engine from hales-engine
-portal-pressure-sim-3d (private)     the 3D rebuild, imports the same engine tag, own Pages address
+portal-pressure-sim-3d (private)     the 3D app, imports the engine tag, own Pages address
 ```
 
-**What this buys.** Both apps run the same physics, so the 3D app can be checked against the 2D app number for number on every preset. The
+**What this buys.** The app can be checked against the engine number for number on every preset. The
 engine's acceptance tests live once, with the engine. A future pulmonary or intracranial app is a new UI over a new module, not a new engine.
 
 **Things to know about this setup** (details and choices in section 11):
@@ -62,8 +61,8 @@ engine's acceptance tests live once, with the engine. A future pulmonary or intr
 - **Builds in private repos spend Actions minutes** (public repos do not). Your 18 Nov rule bans minutes for checks; a deploy is a build too. The
   current app already has a branch-based Pages mode (`gh-pages` branch, AGENTS.md, 12 Nov), so the 3D app can build on your Mac or in a cloud
   thread and push the built site to `gh-pages` with no Actions run at all.
-- **How the 3D app gets the engine:** the engine thread set the 2D app up with a pinned copy synced by a script (19 Nov; tags cannot be pushed
-  from the cloud yet). The slice plan uses the same for the 3D app, so no token is needed at build time.
+- **How the 3D app gets the engine:** a pinned copy synced by a script (19 Nov; tags cannot be pushed
+  from the cloud yet), so no token is needed at build time.
 
 ## 3. What 3D changes against the bible rules
 
@@ -73,7 +72,7 @@ engine's acceptance tests live once, with the engine. A future pulmonary or intr
 | Intuitive | Depth makes "behind the liver", "into the lobule", "the cut face" obvious; a camera move explains anatomy | The viewer must never get lost: few authored shots, limited orbit |
 | Elegant, beautiful | Cel shading reads like an illustrated atlas, stays clean at any zoom, and the five looks become five ramps | Needs art direction and real anatomy art |
 | Humanized | Hand-tuned bands, ink weight and colour, not a render-engine look | Easy to look like a game if colours are loud |
-| Performant | One renderer, render only when something changes | 3D costs more GPU memory and pixels than 2D on a phone |
+| Performant | One renderer, render only when something changes | 3D costs more GPU memory and pixels than a flat drawing on a phone |
 | Text never shrinks, nothing scrolls | Unchanged with DOM cards | Lost if cards move into the scene without a layout engine |
 
 ## 4. From the sketch to the real figure
@@ -114,7 +113,7 @@ swell from the same engine numbers. TIPS and DIPS become a stent mesh following 
 | 4 | **Needle Engine** over Three.js | Good if the artist builds scenes in Blender or Unity | Good | Similar | Licence terms (check), runtime conventions |
 | No | Unity web, Godot web | | Large builds, iPhone memory kills the tab, poor for long text; Godot web has no WebGPU, no C# | | |
 | No | Raw WebGPU | | | | Writing a renderer again is how the current UI reached 137,000 lines |
-| No | Spline, Rive, Lottie, slide frameworks | Spline only for trying looks; Rive and Lottie are 2D; decks are already better data than any slide tool | | | |
+| No | Spline, Rive, Lottie, slide frameworks | Spline only for trying looks; Rive and Lottie are flat-only; decks are already better data than any slide tool | | | |
 
 ## 6. Cel shading techniques and cost
 
@@ -152,7 +151,7 @@ means moving the camera rather than squeezing the art. Labels that must hide beh
 
 ## 9. Asset pipeline: Blender to glTF
 
-1. Reference: the current 2D plate for proportions and the topology edge IDs for names.
+1. Reference: the plate for proportions and the topology edge IDs for names.
 2. Blender: low to mid poly organs; vessels as curves with a radius per point, named by edge ID (`PV_TRUNK`, `SPL`, `SMV`...); camera shots as
    named cameras matching deck `cam` names; morph targets for spleen size, ascites and the shrunken cirrhotic liver; collaterals modelled in their
    true places, revealed along their length by the engine's flow.
@@ -162,8 +161,8 @@ means moving the camera rather than squeezing the art. Labels that must hide beh
 
 ## 10. Migration plan
 
-**Phase 0, now: engine out (in progress).** `hales-engine` gets the engine with its history and acceptance tests; the 2D app imports it and
-shows the same numbers. Add `protocol.d.ts` and tag `v0.1.0`.
+**Phase 0, now: engine out (in progress).** `hales-engine` gets the engine with its history and acceptance tests; the app imports it and
+shows the engine's numbers. Add `protocol.d.ts` and tag `v0.1.0`.
 
 **Phase 1: look and contract (1 week).** You try the sketch on the iPhone, iPad and Mac. Threads make three style frames of one view in each look
 (two-tone thin ink, three-tone thick ink, three-tone with hatching). Write the deck schema (checked against all 38 decks), the layout rules and
@@ -181,7 +180,7 @@ balloon, lobule dive, circuit view.
 **Phase 5: cards, instruments, decks (3 to 4 weeks).** Tiles, ladders, charts, Doppler, endoscopy, EUS, Fibroscan, TIPS editors, the wallet on
 landscape iPhone, all 38 decks, settings, looks, Send feedback, tester guides.
 
-**Phase 6: switch over** when you say the 3D app is at parity on your devices. The 2D app can stay online at its address as long as you want.
+**Phase 6: switch over** when you say the 3D app is at parity on your devices.
 
 ## 11. Your decisions, with pros and cons
 
@@ -256,10 +255,10 @@ A mix works: procedural now so code moves, the artist's files dropped in later.
 
 | Option | Pros | Cons |
 |---|---|---|
-| Pinned git dependency on a tag | One line in `package.json`; both apps pin a version; upgrades are deliberate | Needs a GitHub token wherever the build runs (the repo is private) |
+| Pinned git dependency on a tag | One line in `package.json`; the app pins a version; upgrades are deliberate | Needs a GitHub token wherever the build runs (the repo is private) |
 | Git submodule | No package tooling | Submodules confuse threads and are easy to leave out of date |
 | GitHub Packages (npm registry) | Proper versioned package | Publishing step and token setup; more moving parts |
-| **Pinned copy synced by a script at a recorded commit (in use, 19 Nov)** | No token at build time; the pin is explicit; same as the 2D app | A re-sync step to upgrade; a test must check the copy matches its pin |
+| **Pinned copy synced by a script at a recorded commit (in use, 19 Nov)** | No token at build time; the pin is explicit | A re-sync step to upgrade; a test must check the copy matches its pin |
 
 ### 11.10 Repo visibility and hosting for the 3D app
 
@@ -267,14 +266,14 @@ A mix works: procedural now so code moves, the artist's files dropped in later.
 |---|---|---|
 | **Private repo, build off Actions (on your Mac or in a thread), push the built site to `gh-pages`** | Source stays private; no Actions minutes | Pages for private repos needs GitHub Pro or above (check your plan); someone has to run the build |
 | Private repo, Pages through Actions | Automatic deploys | Spends Actions minutes, against your 18 Nov rule; also needs a paid plan |
-| Public repo (like today's app) | Free Pages and free Actions | Source visible (the running code is visible either way) |
+| Public repo | Free Pages and free Actions | Source visible (the running code is visible either way) |
 
 ### 11.11 Where the decks live
 
 | Option | Pros | Cons |
 |---|---|---|
-| **2D app owns them until switch-over; the 3D app copies them by a script and adds 3D fields** | No disruption to today's app; one clear owner | A copy for a while; edits during the overlap must be re-copied |
-| A shared content package (third repo or inside `hales-engine`) | One source for both apps | Deck fields (`cam`, `cutouts`, card names) are UI-specific, so a shared package mixes physics and presentation |
+| **The decks are copied by a script and the 3D app adds 3D fields** | One clear owner | Edits to the source decks must be re-copied |
+| A shared content package (third repo or inside `hales-engine`) | One source for decks | Deck fields (`cam`, `cutouts`, card names) are UI-specific, so a shared package mixes physics and presentation |
 | Rewrite decks for 3D | Slides designed for 3D from the start | Redoes checked clinical text; risk of errors |
 
 ### 11.12 Engine protocol for future organs
@@ -288,18 +287,10 @@ A mix works: procedural now so code moves, the artist's files dropped in later.
 
 | Option | Pros | Cons |
 |---|---|---|
-| **Core first: Anatomy view, the 10 most taught decks, main cards; the rest after** | You can teach with it in weeks, not months; feedback shapes the rest | Two apps in use for a while |
+| **Core first: Anatomy view, the 10 most taught decks, main cards; the rest after** | You can teach with it in weeks, not months; feedback shapes the rest | Parts missing for a while |
 | Full parity before anyone uses it | One switch-over | Months before you can use it; risk of building things you would change |
 
-### 11.14 What happens to the 2D app meanwhile
-
-| Option | Pros | Cons |
-|---|---|---|
-| **Bug fixes and clinical text only; no new visual features** | Effort goes into the 3D app; the 2D app stays reliable for teaching | Known visual issues in 2D may wait |
-| Keep improving both | Nothing stalls in 2D | Doubles the work; the 2D work is thrown away at switch-over |
-| Freeze completely | Maximum focus | Bugs you hit while teaching stay |
-
-### 11.15 Testing under your rules
+### 11.14 Testing under your rules
 
 | Option | Pros | Cons |
 |---|---|---|
@@ -310,5 +301,5 @@ A mix works: procedural now so code moves, the artist's files dropped in later.
 
 R3F; WebGL2 first; commission the anatomy and start procedural; stylised atlas realism; hull everywhere plus the edge pass on bigger screens; DOM
 cards; soft lift on iPhone; authored shots with a small orbit; a pinned engine copy synced by script; private repo built off Actions and pushed to
-`gh-pages`; decks copied from the 2D app until switch-over; freeze the portal protocol as v1; a core-first release; the 2D app on fixes only;
+`gh-pages`; decks copied by script; freeze the portal protocol as v1; a core-first release;
 tests that stay fast and off Actions.

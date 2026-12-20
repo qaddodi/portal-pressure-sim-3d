@@ -13,6 +13,9 @@ import { loadAllPrograms } from './gl-all-programs.ts';
 import { RAW_HOSTS, RAW_NOT_DRAWN, VESSEL_PIN, afterDiscardProblems, budgetProblems, headroom, hostUniforms, lowpSamplerProblems, samplerProblems, undeclaredProblems, uniformChecks, varyingProblems, rawUniformProblems } from './gl-gate.ts';
 import { THREE_VERTEX_NAMES } from '../src/debug/gl-programs.ts';
 import { undeclared } from './gl-undeclared.ts';
+import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { memoAsync } from './disk-memo.ts';
 
 const { programs, donors } = await loadAllPrograms();
 const byName = (n: string) => programs.find((p) => p.name === n || p.name.startsWith(n + ' '))!;
@@ -47,7 +50,12 @@ test('completeness: every `new ShaderMaterial({ name })` in src/ has a program h
   for (const n of Object.keys(ABSENT)) assert.ok(names.includes(n), `${n} is listed absent but no longer exists`);
 });
 
-test('(a) nothing any program uses is undeclared', () => assert.deepEqual(programs.flatMap(undeclaredProblems), []));
+// (a) parses every program (240 s of this file's 260): the answer is a pure function of the program texts, so it is kept on disk per engine/code state (tests/disk-memo.ts; PPS_NO_MEMO=1 runs it live)
+const parserVersion = (createRequire(import.meta.url)('@shaderfrog/glsl-parser/package.json') as { version: string }).version;
+const programSig = createHash('sha256').update(JSON.stringify([programs.map((p) => [p.name, p.vertexGlsl, p.fragmentGlsl, p.flags ?? null]), parserVersion])).digest('hex');
+test('(a) nothing any program uses is undeclared', async () => {
+  assert.deepEqual(await memoAsync('shader-undeclared', ['tests/gl-gate.ts'], async () => programs.flatMap(undeclaredProblems), programSig), []);
+});
 test('(b) samplers are declared once and every texture call names one (on the preprocessed text)', () => assert.deepEqual(programs.flatMap(samplerProblems), []));
 
 // the registry builds a few programs from text only; these have no material to read (the organ art's variants need the art file, which node has not)

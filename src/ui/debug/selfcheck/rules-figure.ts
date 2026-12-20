@@ -1,5 +1,5 @@
-// The model and the figure agree: the engine is up, and a pressure wears the colour its cut-offs give the number shown (the 2D app's pressure-colour rule, over the play bar's readouts).
-import { registerRule } from '../core/rules.copied.js';
+// The model and the figure agree: the engine is up, and a pressure wears the colour its cut-offs give the number shown (the pressure-colour rule, over the play bar's readouts).
+import { registerRule } from '../core/rules.js';
 import { hvpgSev, ppgSev, HVPG_CUTS, PPG_CUTS } from '../../../engine/hales/portal/pressure-cuts.js';
 
 registerRule({ id: 'figure-engine', family: 'figure', owner: 'src/engine/boot.ts', why: 'The model is running: a crashed or silent engine leaves every number on the screen stale',

@@ -1,13 +1,13 @@
 // The cirrhotic liver's surface, drawn per pixel instead of per vertex (Mohammad 20 Nov 2026: "the texture of the liver is disgusting for cirrhosis"). The one look is cel15, cartoon nodules
 // led by the outline (his pick, 20 Nov, after cel1 to cel14 and c2b, all rejected and deleted 4 Dec 2026 with the `?liver` flag that showed them, UI review F-18). The pattern is a height field of
-// round nodules of mixed size, its light baked into one small texture the organ shader samples per pixel, keyed on the vertex's rest place in the 2D figure (so it follows the tissue as the
+// round nodules of mixed size, its light baked into one small texture the organ shader samples per pixel, keyed on the vertex's rest place in the figure (so it follows the tissue as the
 // liver reshapes). Pure arithmetic: a node test can run it.
 
 
-/** The texture's frame in 2D figure units (the liver's outline sits well inside it). */
+/** The texture's frame in figure units (the liver's outline sits well inside it). */
 import { clock } from '../../clock/frame.ts';
 export const TEX_X0 = 270, TEX_Y0 = 130, TEX_W = 660, TEX_H = 430;
-const PX = 1.8;   // texels per 2D unit
+const PX = 1.8;   // texels per figure unit
 export const TEX_PW = Math.round(TEX_W * PX), TEX_PH = Math.round(TEX_H * PX);
 
 const hash = (i: number, j: number, k: number): number => { let h = (i * 374761393 + j * 668265263 + k * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -21,7 +21,7 @@ export interface Surface {
   /** a nodule's own tone, 0..1 */ tone: number;
   /** dome light: -1 crevice / shaded side, +1 lit side */ light: number;
 }
-const LX = -0.6, LY = -0.8;   // the light's way in the 2D plane (upper left, y down)
+const LX = -0.6, LY = -0.8;   // the light's way in the plane (upper left, y down)
 
 /** A round nodule at (x, y): the nearest disc of a lightly jittered grid, every disc its own radius (rLo..rHi of a cell). `edge` is units inside the nodule's rim (negative in the gap between discs), `r` its radius in units.
  *  There is no wall where two discs overlap (the deeper one holds the point, so each nodule is a round dome); `blend`, in cells, joins the deeper disc and the next one by a smooth maximum (a lift of
@@ -41,10 +41,10 @@ function disc(x: number, y: number, s: number, rLo: number, rHi: number, jit: nu
 export interface Cel {
   name: string; /** the liver's colour at full scarring (sRGB hex) */ colour: string; /** share of it taken (0..1) */ a: number;
   /** the line between nodules, 0..1 (none: the outline carries the nodularity) */ ink: number; /** band contrast on the wash */ shade: number;
-  /** nodule size in 2D units, disc radius range (of a cell) and grid jitter */ size: number; rLo: number; rHi: number; jit: number;
+  /** nodule size in figure units, disc radius range (of a cell) and grid jitter */ size: number; rLo: number; rHi: number; jit: number;
   /** mesh bump scale and the rim's scallop scale (1 = 0.014) */ bump: number; rim: number;
   /** how much of the mesh's own (bumpy) normal the organ's shade steps follow at full scarring, 0..1 (organ-shader.ts shadeK) */ raw: number;
-  /** the nodule field is bent by a smooth warp of this many 2D units (a jittered grid still reads as a grid; a warped one reads as tissue) */ warp: number;
+  /** the nodule field is bent by a smooth warp of this many figure units (a jittered grid still reads as a grid; a warped one reads as tissue) */ warp: number;
   /** the smooth-maximum blend between overlapping nodules, in cells (rounded valleys, never a creased V) */ blend: number;
   /** the small nodules between and over the big ones, at their share `amp` of the height */ micro: { size: number; rLo: number; rHi: number; jit: number; amp: number };
 }
@@ -68,7 +68,7 @@ function lump(x: number, y: number, size: number, rLo: number, rHi: number, jit:
   // (a cliff along every border between a big and a small nodule: the "abrupt transitions" in the outline and the face, Mohammad 20 Nov). A small nodule is a lower dome, as a real one is.
   return c.edge <= 0 ? 0 : sstep(0, Math.max(2, size * (rLo + rHi) * 0.45), c.edge);
 }
-/** The height field at (x, y) in 2D units, 0..1: the macro lumps, and the micro ones (at their share `amp`) wherever the macro field leaves room or stands under them. */
+/** The height field at (x, y) in figure units, 0..1: the macro lumps, and the micro ones (at their share `amp`) wherever the macro field leaves room or stands under them. */
 export function heightAt(x: number, y: number, cel: Cel, microShare = 1): number {
   { const wl = cel.size * 1.6, wx = (vnoise(x / wl, y / wl, 21) - 0.5) * 2 * cel.warp, wy = (vnoise(x / wl + 5.3, y / wl + 2.1, 22) - 0.5) * 2 * cel.warp; x += wx; y += wy; }
   const m = lump(x, y, cel.size, cel.rLo, cel.rHi, cel.jit, 61, cel.blend), u = cel.micro;
@@ -77,7 +77,7 @@ export function heightAt(x: number, y: number, cel: Cel, microShare = 1): number
   const k = 0.12, h = Math.max(k - Math.abs(m - v), 0) / k;
   return Math.max(m, v) + h * h * k * 0.25;
 }
-/** The dome's light from its slope (hx, hy per 2D unit) and its height: lit on the flank that faces the upper left, shaded on the other, a faint shade in the valleys; continuous, so the shader's mix is a soft gradient. */
+/** The dome's light from its slope (hx, hy per figure unit) and its height: lit on the flank that faces the upper left, shaded on the other, a faint shade in the valleys; continuous. */
 const SLOPE_GAIN = 12;
 function slopeLight(hx: number, hy: number, h: number): number {
   const l = -(hx * LX + hy * LY) * SLOPE_GAIN - 0.3 * (1 - sstep(0, 0.3, h));
@@ -89,7 +89,7 @@ function heightSurface(x: number, y: number, cel: Cel): Surface {
   const h = heightAt(x, y, cel), hx = (heightAt(x + SLOPE_D, y, cel) - heightAt(x - SLOPE_D, y, cel)) / (2 * SLOPE_D), hy = (heightAt(x, y + SLOPE_D, cel) - heightAt(x, y - SLOPE_D, cel)) / (2 * SLOPE_D);
   return { sep: 0, dome: h, tone: 0.5, light: slopeLight(hx, hy, h) };
 }
-/** The surface at (x, y) in 2D units. */
+/** The surface at (x, y) in figure units. */
 export const surfaceAt = (x: number, y: number): Surface => heightSurface(x, y, CEL);
 /** The look (the liver's colour at full scarring and its line), for the organ layer. */
 export const celLook = (): Cel => CEL;

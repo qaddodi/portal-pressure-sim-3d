@@ -15,6 +15,11 @@
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+
+// What a reviewer's sign-off covers (his ruling, 19 Dec 2026: "narrow sign-off to numbers"): the number and its source. Rewording `means`, `note`, `check` or the guard keeps the review;
+// a changed text, value, unit, source or extra source makes it unreviewed again.
+export const signoffHash = (f) => createHash('sha256').update(JSON.stringify({ text: f.text, value: f.value, unit: f.unit, source: f.source, also: f.also ?? null })).digest('hex').slice(0, 12);
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 export const TYPED_ALLOW = join(ROOT, 'tests', 'clinical-typed-allow.json');
@@ -22,7 +27,7 @@ export const INVENTORY = join(ROOT, 'tests', 'clinical-figures-inventory.json');
 
 /** Where the app's clinical words live: the number ratchet counts these files only. */
 const isWordSurface = (r) => WORD_SURFACES.some((s) => r === s || (s.endsWith('/') && r.startsWith(s)));
-export const WORD_SURFACES = ['src/decks/', 'src/ui/histories/courses.ts', 'src/ui/shell/about.copied.ts', 'src/ui/deck/handout.ts'];
+export const WORD_SURFACES = ['src/decks/', 'src/ui/histories/courses.ts', 'src/ui/shell/about.ts', 'src/ui/deck/handout.ts'];
 /** Files that are not words or not ours to edit: the engine's pinned copy, generated and baked files, the table itself. */
 const SKIP = (rel) => rel.startsWith('src/engine/hales/') || rel.startsWith('src/clinical/') || /\.(generated|baked)\.|\/baked\//.test(rel) || /\.(png|jpg|svg|woff2?|bin|glb|json)$/.test(rel);
 

@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
-import { useUi, atEnd } from '../ui-store.ts';
+import { useUi } from '../ui-store.ts';
 import { cardZoom } from '../cards/card-zoom.ts';
 import { scopeLens } from '../scope/scope-tap.ts';
 import { useShell, anyShellPanel } from '../shell/store.ts';
 import { clickerKey, addDigit, DIGIT_MS, type ClickAct } from './clicker.ts';
 import { stopTalk } from '../shell/talk.ts';
 import { sceneApi } from '../../scene/api.ts';
-import { finishTalk } from '../cards/finish.ts';
+import { advance } from '../cards/advance.ts';
 import { openPresenterView, canPresenterView } from './presenter-link.ts';
 import { W } from './words.ts';
 import { createLaser, type Laser } from './laser.ts';
@@ -25,7 +25,7 @@ const toggleFull = () => {
 export function useDeckInput() {
   useEffect(() => {
     let digits = '', timer: TimerId | undefined;
-    // the laser is the talk's own: made with it, kept from slide to slide, put away under the black screen and when the talk ends (2D ink-gl.js: active() is "a talk, not blacked")
+    // the laser is the talk's own: made with it, kept from slide to slide, put away under the black screen and when the talk ends (the ink-gl.js: active() is "a talk, not blacked")
     const laser = createLaser({ active: () => { const u = useUi.getState(); return !!u.deck && !u.black; } });
     const offPos = useUi.subscribe((st, prev) => { if (st.black && !prev.black) laser.set(false); });
     const clear = () => { digits = ''; clock.cancel(timer); };
@@ -78,7 +78,7 @@ function carryOut(a: ClickAct, ui: ReturnType<typeof useUi.getState>, sh: Return
   switch (a.type) {
     case 'digit': { const v = addDigit(d.digits(), a.digit); d.set(v); sh.say(W.slideNumber(v)); break; }
     case 'go': d.clear(); ui.go(Math.min(a.stop, ui.stops.length - 1)); break;
-    case 'move': if (a.to === 'next' && atEnd(ui)) finishTalk(); else ui.move(a.to); break;
+    case 'move': if (a.to === 'next') advance('press'); else ui.move(a.to); break;
     case 'swap': ui.swapWallet(); break;
     case 'black': ui.setBlack(); break;
     case 'fit': sceneApi.refit(); break;

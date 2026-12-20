@@ -84,7 +84,7 @@ export const viewsPart = scenePart<CelScene>()({
     this.moving = true;
   },
   /** What an object's `fade` is: ONE value composed of everything that dissolves it (before, the dive's dissolve and the Circuit's change both wrote the uniform and the last writer won): the dive's
-   *  dissolve of the body, the Circuit's change for what leaves with the organs (1 - t), and a conditional tributary group's own `live`. (A fan's Circuit fade, 2D's 1 - 2 * T0, is the vertex shader's.) */
+   *  dissolve of the body, the Circuit's change for what leaves with the organs (1 - t), and a conditional tributary group's own `live`. (A fan's Circuit fade, 1 - 2 * T0, is the vertex shader's.) */
   composeFade(o: CelObject): number {
     let f = this.fadeNow;
     if (this.leavingSet.has(o)) f = Math.min(f, this.lastFade);

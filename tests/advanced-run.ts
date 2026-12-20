@@ -1,5 +1,5 @@
 // The Advanced physiology panel's engine run, in one place for the test (tests/advanced.test.ts) and the generator of its departures (scripts/gen-advanced-numbers-3d.mjs): one engine, the
-// patient loaded once; each edit is the patient's settings with one control moved, settled, read. The same sequence scripts/gen-advanced.mjs ran on the 2D engine to write advanced-2d.json.
+// patient loaded once; each edit is the patient's settings with one control moved, settled, read. The same sequence scripts/gen-advanced.mjs ran on the first engine to write advanced-baseline.json.
 import { createCore } from '../src/engine/hales/host/worker-core.js';
 
 export async function runAdvanced(preset: string, keys: readonly string[], edits: ((p: unknown) => void)[]): Promise<Record<string, number>[]> {

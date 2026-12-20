@@ -1,4 +1,4 @@
-// Zone 3's ghost tiles are a smooth amount, not a coin toss per cell (Mohammad, 23 Nov 2026, the SOS slide: the ghosts mottled zone 3). 2D's rule gave 37 % of neighbouring pairs one dead tile beside one live one.
+// Zone 3's ghost tiles are a smooth amount, not a coin toss (Mohammad, 23 Nov 2026, SOS slide: the ghosts mottled zone 3). The old rule gave 37 % of adjacent pairs one dead tile beside one live one.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

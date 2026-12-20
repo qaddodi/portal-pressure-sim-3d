@@ -7,11 +7,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-// (the device's storage: the From readings store reads and writes it through prefs, ui/readings/dom2d.ts)
+// (the device's storage: the From readings store reads and writes it through prefs, ui/readings/readings-dom.ts)
 const mem = new Map<string, string>();
 (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => { mem.set(k, String(v)); }, removeItem: (k: string) => { mem.delete(k); } };
 
-const { saveYours, readYours } = await import('../src/ui/readings/copied/yours-store.copied.js');
+const { saveYours, readYours } = await import('../src/ui/readings/kit/yours-store.js');
 const { adoptShared } = await import('../src/ui/readings/yours.ts');
 const { YOURS_MAX, yoursRecord } = await import('../src/engine/hales/portal/yours.js');
 const { loadShared, SHARE_WORDS } = await import('../src/ui/shell/share.ts');
@@ -196,7 +196,7 @@ test('M5: a cleanup that fails, or never ends, still reloads once, and the promi
 });
 
 // ---- M8 ----
-const { createPresenterLink, channelOf, stateOk, fromTalk } = await import('../src/ui/deck/from2d/presenter-view.js');
+const { createPresenterLink, channelOf, stateOk, fromTalk } = await import('../src/ui/deck/kit/presenter-view.js');
 test('M8: every state the talk really publishes passes the notes window\'s check; malformed ones do not', async () => {
   const sid = 'sid-m8', got: Record<string, unknown>[] = [];
   const rx = new BroadcastChannel(channelOf(sid)); rx.onmessage = (e) => { got.push(e.data as Record<string, unknown>); };
@@ -225,7 +225,7 @@ test('M8: every state the talk really publishes passes the notes window\'s check
 });
 
 // ---- L2 ----
-const { fitMailto, cutAt } = await import('../src/ui/debug/core/short.copied.js');
+const { fitMailto, cutAt } = await import('../src/ui/debug/core/short.js');
 test('L2: a long emoji note, Arabic with emoji, and a cut through a character never stop the draft from being built', () => {
   const emoji = '\u{1F600}'.repeat(1000), arabic = 'مرحبا \u{1F600} '.repeat(400);
   for (const [name, extra] of [['emoji', emoji], ['arabic+emoji', arabic], ['edge', 'x'.repeat(5989) + emoji], ['lone half', 'ab\uD83D']] as const) {

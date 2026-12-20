@@ -10,7 +10,7 @@
 // "Right heart failure"); the short names are the ones the decks already used where room is short, made one per cause.
 
 /** The three places along the route, over the pressure profile: PREHEPATIC, INTRAHEPATIC, POSTHEPATIC where they fit, PRE, INTRA, POST where they do not, PRE over HEPATIC on two lines
- *  (the 2D chart's own words; Mohammad, 26 Nov, on "Before / In / After the liver": "PREHEPATIC is much better", "PRE is good too", "it's obvious": the bare words next to the axis'
+ *  (the chart's own words; Mohammad, 26 Nov, on "Before / In / After the liver": "PREHEPATIC is much better", "PRE is good too", "it's obvious": the bare words next to the axis'
  *  Pre- / Intra- / Post- sub-labels are not confusing to him and stay). `one`: the whole name; `word`: the first word; `second`: the second line; `clinical`: the term the kickers keep. */
 export interface LiverZone { readonly id: 'before' | 'in' | 'after'; readonly one: string; readonly word: string; readonly second: string; readonly clinical: string }
 export const LIVER_ZONES: readonly [LiverZone, LiverZone, LiverZone] = [
@@ -20,7 +20,7 @@ export const LIVER_ZONES: readonly [LiverZone, LiverZone, LiverZone] = [
 ];
 
 /** A cause, by name: `long` where the room is, `short` where it is not (a chip, a point on the plane); `abbr` when `short` is an abbreviation, which a deck spells out where it first uses it.
- *  `site`: the level the cause lies at (the table's tab). `aliases`: every other spelling the 2D decks used for it, all folded into `long` and `short` when a deck is copied. */
+ *  `site`: the level the cause lies at (the table's tab). `aliases`: every other spelling the decks used for it, all folded into `long` and `short` when a deck is copied. */
 export interface Cause { readonly id: string; readonly long: string; readonly short: string; readonly abbr?: string; readonly site: string; readonly aliases: readonly string[] }
 export const CAUSES: readonly Cause[] = [
   { id: 'pvt', long: 'Portal vein thrombosis', short: 'PVT', abbr: 'PVT', site: 'Prehepatic', aliases: ['Clot'] },

@@ -1,4 +1,4 @@
-// The clicker's keys, one pure decision (the 2D presenter's onKey): a clicker sends arrows, Page Up and Down, Enter, Space, B or . and F5. A number then Enter jumps to that slide; G opens the
+// The clicker's keys, one pure decision (the presenter's onKey): a clicker sends arrows, Page Up and Down, Enter, Space, B or . and F5. A number then Enter jumps to that slide; G opens the
 // slide list; 0 (no number begun) brings a zoomed figure home to the slide's frame;
 // B, . or W blacks the screen; F is full screen; P the presenter view; L the laser; Esc puts the black screen away, then the list, then ends the talk.
 // A control the keyboard reached with Tab keeps its own Enter and Space (a clicker's Space after a mouse click is still the talk's).
@@ -17,7 +17,7 @@ export type ClickAct =
   | { type: 'escape' }
   /** the 0 key with no slide number begun: the hand's look closer comes home to the slide's own frame (free play's 0, camera audit F3) */
   | { type: 'fit' }
-  /** the key is the talk's and does nothing (a held key, the app's own N and S, F5); `clear`: a slide number that names no slide is dropped, as 2D drops it */
+  /** the key is the talk's and does nothing (a held key, the app's own N and S, F5); `clear`: a slide number that names no slide is dropped */
   | { type: 'swallow'; clear?: true };
 
 export interface ClickCtx {

@@ -51,6 +51,7 @@ const part = (r, k) => r[k] || (r[k] = {});   // alloc-rare: a record inside the
 export const SHOWN_OVER_SETTLED = 0.9884;   // (0.9916 before the IVC-to-atrium gap, 0.9896 with it in the resistance, 0.9914 with it on the mean flow, engine.js GAP_TAU;
 // 0.9884 once the beat starts the same at every moment of the beat and the breath, 10 Dec 2026: lvEject, test/beat-start.mjs)
 export function computeMetrics(eng, out = null, opts = null) {
+  eng.assertSound?.('readings');   // (a step that threw left the state half advanced: Engine.step)
   const P = eng.Pf || eng.P, ni = eng.ni, ei = eng.ei, p = eng.params;
   if (!eng.baseHepFlow) eng.baseHepFlow = eng.refQ ? (eng.refQ[ei.SIN_RR] + eng.refQ[ei.SIN_LL]) * SHOWN_OVER_SETTLED : 25;
 

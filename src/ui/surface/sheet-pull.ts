@@ -1,5 +1,5 @@
 // The one pull of a panel's phone sheet (menu unification, stage 3: reports/menu-unification.md 3.2 "Sheet mode"; approved decision 4: Peek, Half and Full for every phone
-// panel). Generalised from the Tests card's own (2D dock-sheet.js sheetBehaviour): a vertical drag from the head, the grab bar or anywhere in the sheet that is not a field
+// panel). Generalised from the Tests card's own (dock-sheet.js sheetBehaviour): a vertical drag from the head, the grab bar or anywhere in the sheet that is not a field
 // moves the sheet with the finger; on release it settles at Peek, Half or Full, or closes (sheet-stops.ts releaseTo: the rules every sheet over the thumb dock shares).
 // Tests, Treat, History, Compare, Why, the action card and the case's stop card all wire this one; their heights come from the one stops function (sheet-stops.ts).
 // While the finger moves only the sheet's `translate` is written (one number, by the clock: menu/motion.ts follow and glide); the sheet takes its new height once, on
@@ -8,8 +8,8 @@
 // stylesheets give it no transition, sheet-swipe.css), and taken off once the sheet has shut and opened again, so the next close is the usual one.
 // The sheet's tail (--sheet-tail): extra sheet below its foot, so that a sheet lifted off its foot (a pull up, or a sheet that has just shrunk and eases down) never shows a
 // gap under it; each sheet's stylesheet draws it (tests.css, treat.css, action.css, shell.css).
-// @ts-ignore plain JS copied from the 2D app
-import { releaseSpeed, carryCurve, cssCurve, D_SMALL, EASE_ARRIVE } from '../tests/copied/ease.copied.js';
+// @ts-ignore plain JS copied
+import { releaseSpeed, carryCurve, cssCurve, D_SMALL, EASE_ARRIVE } from '../tests/kit/ease.js';
 import { follow, glide, type Glide } from '../menu/motion.ts';
 import { PULL_AWAY_FALLBACK_MS } from './motion.ts';
 import { ownsDrag, axisFrom, AXIS_AT, CLICK_SWALLOW_MS, capturePointer } from './gesture.ts';
@@ -37,7 +37,7 @@ export interface PullApi {
   tag?: string;
 }
 
-// The scrolling box under the finger, if there is one (2D dock-sheet.js scroller): a pull that starts in content scrolled away from its top scrolls it back first, it never moves the sheet.
+// The scrolling box under the finger, if there is one (dock-sheet.js scroller): a pull that starts in content scrolled away from its top scrolls it back first, it never moves the sheet.
 const scroller = (t: Element, card: HTMLElement): HTMLElement | null => {
   for (let n: Element | null = t; n && n !== card; n = n.parentElement) {
     if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(readStyle(n).overflowY)) return n as HTMLElement;
@@ -69,7 +69,7 @@ export function attachSheetPull(card: HTMLElement, pos: HTMLElement, api: PullAp
     trail: [number, number][]; m: ReturnType<typeof follow> | null; carry: number;
   };
   let st: St | null = null, run: Glide | null = null, swallow = 0, off = 0;
-  // The pull runs on pointer events (a finger, a pen, a mouse, and what a test dispatches to stand for one), as 2D's dock-sheet.js does;
+  // The pull runs on pointer events (a finger, a pen, a mouse, and what a test dispatches to stand for one), as dock-sheet.js does;
   // a touch's own `touchmove` only claims the gesture from the page.
   const onDown = (e: PointerEvent) => {
     if (st || !api.enabled() || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -87,7 +87,7 @@ export function attachSheetPull(card: HTMLElement, pos: HTMLElement, api: PullAp
   // content and cancelled the pointer the sheet was following).
   const sheetsMove = (s: St, dy: number) => !(s.sc && (s.scTop > 0 || (dy < 0 && upRoom(s.h) <= 0)));
   // A pull from anywhere on the sheet is claimed by the touch's first move, before 6 px: iOS hands a pull on scrollable content to the page and cancels the touch before then, and the sheet
-  // would never follow. Once the sheet follows the finger the page never scrolls under it. (2D dock-sheet.js touchmove.)
+  // would never follow. Once the sheet follows the finger the page never scrolls under it. (dock-sheet.js touchmove.)
   const onTouchMove = (e: TouchEvent) => {
     const s = st;
     if (!s || !e.cancelable) return;
@@ -160,7 +160,7 @@ export function attachSheetPull(card: HTMLElement, pos: HTMLElement, api: PullAp
   card.addEventListener('pointerup', end);
   card.addEventListener('pointercancel', end);
   // (Not a child's: a touch is first captured by what is under the finger (a tab, a chart), and handing the capture to the sheet at 6 px makes that one lose it, an event that bubbles up
-  //  here and would end the pull at once. 2D dock-sheet.js: `e.target === el`.)
+  //  here and would end the pull at once. As in dock-sheet.js: `e.target === el`.)
   const onLost = (e: PointerEvent) => { if (e.target === card) end(e); };
   card.addEventListener('lostpointercapture', onLost);
   card.addEventListener('touchmove', onTouchMove, { passive: false });

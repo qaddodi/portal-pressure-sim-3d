@@ -26,7 +26,7 @@ for (const sc of SCREENS) {
     const { vp } = sc;
     const room = roomWith(freeRoom(vp, layoutClass(sc.thumb)), sc.place);
     const rig = new CameraRig('play', room); rig.resize(vp.w, vp.h); rig.goTo('play', room, 0, 0); rig.update(0);
-    // the figure (the 2D plate's extent) is inside the room it was framed in
+    // the figure (the plate's extent) is inside the room it was framed in
     const p = PLATE_BOUNDS;
     for (const [x, y] of [[p.x0, p.y0], [p.x1, p.y0], [p.x0, p.y1], [p.x1, p.y1]] as const) {
       const q = rig.project(new V3(x, y, FIGURE_Z), { x: 0, y: 0 });
@@ -59,5 +59,5 @@ test('the label layer uses them: its view and its blockers (and the slide cards\
   const src = readFileSync('src/scene/labels/LabelLayer.tsx', 'utf8');
   assert.ok(/view: \(\) => inHalf\(labelView\(ui\.getState\(\)\.vp, figureTopNow\(\), useTestsRoom\.getState\(\)\.place\), 'main'\)/.test(src));
   assert.ok((src.match(/placeBlockers\(useTestsRoom\.getState\(\)\.place\)/g) ?? []).length >= 2, 'both the names\' and the figure cards\' blockers');
-  assert.ok(/useTestsRoom\.subscribe\(\(\) => \{ ctl\.markDirty\(\)/.test(src));
+  assert.ok(/onFigureWalls\(\(\) => \{ ctl\.markDirty\(\)/.test(src), 'it places again on every wall, the Tests card among them (figure-walls.ts)');
 });

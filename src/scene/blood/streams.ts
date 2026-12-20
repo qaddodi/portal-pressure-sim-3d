@@ -1,11 +1,11 @@
-// The blood's streams, the 2D app's own (blood.js advanceStream, copied by the retired copy script): one stream a vessel, its speed the time-averaged
-// mean velocity (the engine's flow filter, then MEAN_TAU), the display speed 9.5 * sqrt(v) 2D units a second above 0.25 cm/s, a reversal held for a breath
+// The blood's streams (blood.js advanceStream, copied by the retired copy script): one stream a vessel, its speed the time-averaged
+// mean velocity (the engine's flow filter, then MEAN_TAU), the display speed 9.5 * sqrt(v) figure units a second above 0.25 cm/s, a reversal held for a breath
 // and then settled, stood still and eased off the other way. The chevrons ride the stream's distance D. D, the display speed and the eased reversed flag go
 // to the GPU in one 208 x 1 texture (RGBA float, the alpha unused); nothing else is per frame.
 import { DataTexture, FloatType, NearestFilter, RGBAFormat } from 'three';
 import { EDGES } from '../../engine/hales/portal/topology.js';
-import { STASIS_MIN_D, MEAN_TAU, advanceStreamAt, createReversalHold } from './blood.copied.js';
-import { flowReversed, meanVel } from '../lenses/vel-normal.copied.js';
+import { STASIS_MIN_D, MEAN_TAU, advanceStreamAt, createReversalHold } from './blood.js';
+import { flowReversed, meanVel } from '../lenses/vel-normal.js';
 import { clock } from '../../clock/frame.ts';
 
 interface Stream { vSlow?: number; vFast?: number; D: number; vd: number; hold?: number; settle?: number; sgn?: number; seed?: number; rev?: number }

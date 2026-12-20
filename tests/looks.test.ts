@@ -16,7 +16,7 @@ test('Soft carries the two deeper vessel tones the owner accepted', () => {
 });
 
 test('pressure signals are the spec table (HVPG colours come from the engine\'s cuts, never here)', () => {
-  assert.deepEqual([LOOKS.light.ok, LOOKS.light.caution, LOOKS.light.danger], ['#157A58', '#8F6208', '#C23F2A']);
+  assert.deepEqual([LOOKS.light.ok, LOOKS.light.caution, LOOKS.light.danger], ['#157A58', '#8F6208', '#9C1F2B']);
   assert.deepEqual([LOOKS.dark.ok, LOOKS.dark.caution, LOOKS.dark.danger], ['#34C38F', '#F0B43C', '#F2634D']);
 });
 
@@ -36,7 +36,7 @@ test('CSS variables exist for every look and agree with the table', () => {
   for (const id of LOOK_IDS) { const v = lookVars(id); assert.equal(v['--bg'], LOOKS[id].bg); assert.equal(v['--vein-portal'], LOOKS[id].portal); }
 });
 
-test('settings: the app follows the device (System) as the 2D page does with no saved look, a chosen look is kept, and bad storage falls back', () => {
+test('settings: the app follows the device (System) with no saved look, a chosen look is kept, and bad storage falls back', () => {
   assert.equal(DEFAULTS.look, 'system');
   assert.deepEqual(parseSettings(null), DEFAULTS);
   assert.deepEqual(parseSettings('{not json'), DEFAULTS);

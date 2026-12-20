@@ -6,7 +6,7 @@ import { lookInForce } from '../src/debug/snapshot/look-lands.ts';
 
 // The first picture of a run whose look differs from the page's own: the change is eased inside a View Transition and lands frames later, so a ticket made before it is not true
 // when its check reads `html.dataset.look` again ("the camera, size or look changed", capture e97a66f2, 01-hvpg 13). The wait the host's `ui` step makes ends on this reading.
-(globalThis as { document?: unknown }).document ??= { querySelector: () => null };
+(globalThis as { document?: unknown }).document ??= { querySelector: () => null, querySelectorAll: () => [] };
 const rootOf = () => { const style = new Map<string, string>(); return { dataset: {} as Record<string, string | undefined>, style: { setProperty: (k: string, v: string) => { style.set(k, v); }, removeProperty: (k: string) => { style.delete(k); }, colorScheme: '' } }; };
 
 test('a look eased in a View Transition is not in force until the transition paints it', () => {

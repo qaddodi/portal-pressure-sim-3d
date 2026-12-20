@@ -1,4 +1,4 @@
-// The lobule's rest frame on a real screen, for the label tests: the free room 2D gives it (room.ts lobuleRoom), the hexagon's width from the real camera (the same sums the scene's rig uses), the
+// The lobule's rest frame on a real screen, for the label tests: the free room it gets (room.ts lobuleRoom), the hexagon's width from the real camera (the same sums the scene's rig uses), the
 // dock and the first-run hint pill's rects. Pure numbers; no three.js scene, no DOM.
 import { FOV } from '../src/scene/camera/shots.ts';
 import { effectiveDistance } from '../src/scene/camera/room.ts';

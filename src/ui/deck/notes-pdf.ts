@@ -18,13 +18,18 @@ import { PdfFonts, type FontData, type FontFiles } from './pdf-fonts.ts';
 import { addPage, closePdf } from './pdf-page.ts';
 import { keepEnvOf, keepPdf, type KeepEnv } from './pdf-keep.ts';
 import { eachChapter, leftOutPage, reasonOf } from './notes-left-out.ts';
+import { LAY_WORDS, layWatch } from './notes-lay-watch.ts';
+import type { LayWatch } from './notes-pages.ts';
 
 /** The words said while the PDF is made (the notes page's own line, under "Laying out the notes"). */
 export const PDF_WORDS = { page: (n: number, of: number) => `Drawing page ${n} of ${of}`, fonts: 'Getting the fonts ready' } as const;
 /** How sharp a figure's picture is: pixels to a CSS px (3 is about 290 to the inch of paper). */
 export const PDF_FIGURE_PER_PX = 3;
-/** The longest the PDF may take to make, ms of real time: past it the notes page is shown instead, so a drawing that never finishes never holds the reader on the loading sheet. */
-export const PDF_MS = 150000;
+/** The longest the PDF may go without a step (a sheet laid, a page drawn), ms of real time: past it the notes page is shown instead, so work that never ends never holds the reader on the
+ *  loading sheet, and a slow device that keeps moving is never cut off (20 Dec: a whole limit of 150 s cut off a talk still laying, and its page laid it all again). */
+export const PDF_QUIET_MS = 60000;
+/** The share of a chapter's bar its laying takes; drawing its pages takes the rest. */
+export const LAY_PART = 0.6;
 /** The most sheets one PDF is made of: a bound, so a runaway layout cannot fill a phone's memory. */
 export const PDF_MAX_PAGES = 120;
 
@@ -56,7 +61,9 @@ export async function notesPdf(
   html: string | readonly string[],
   title: string,
   env: {
-    doc: Document; files: FontFiles; lay(win: Window, turn: Turn): Promise<void>; progress(done: number, words: string): void; stats?(t: PdfStats): void;
+    doc: Document; files: FontFiles; lay(win: Window, turn: Turn, watch?: LayWatch): Promise<void>; progress(done: number, words: string): void; stats?(t: PdfStats): void;
+    /** True once the PDF is given up on: the laying stops where it is. */
+    stopped?(): boolean;
     /** Given, a chapter that cannot be made is left out of a book (and named on its last page) instead of costing the reader the whole PDF: hears which chapter and why, returns the chapter's name. */
     skipped?(chapter: number, e: unknown): string;
   },
@@ -85,7 +92,7 @@ export async function notesPdf(
       const words = (w: string): string => (many ? `Chapter ${c + 1} of ${chapters.length}: ${w}` : w);
       const at = many ? ` (chapter ${c + 1})` : '';
       fw.document.open(); fw.document.write(chapters[c]!); fw.document.close();
-      await env.lay(fw, turn);
+      await env.lay(fw, turn, layWatch((d, w) => env.progress(share(d * LAY_PART), words(w)), () => clock.nowReal(), { stopped: env.stopped }));
       await fw.document.fonts.ready;
       const full = fw.document.getElementById('full');
       if (!full) throw new Error(`the notes had no page to lay out${at}`);
@@ -99,7 +106,7 @@ export async function notesPdf(
       const isWaiting = (e: Element): boolean => !e.children.length && !e.closest('.pic-cap, .fig-key') && /^\s*Working this out\b/.test(e.textContent ?? '');
       const waiting = sheets.findIndex((s) => [...s.querySelectorAll('p, div, span, text')].some(isWaiting));
       if (waiting >= 0) throw new Error(`page ${waiting + 1}${at} has a chart still being worked out`);
-      env.progress(share(0), words(PDF_WORDS.fonts));
+      env.progress(share(LAY_PART), words(PDF_WORDS.fonts));
       // (a figure is drawn as a picture, and takes its fonts only from inside itself: the page's faces, with their files inlined; a book's chapters share one style sheet, inlined once)
       const css = [...fw.document.querySelectorAll('style')].map((s) => s.textContent ?? '').join('\n');
       let fontCss = inlinedOf.get(css);
@@ -109,7 +116,7 @@ export async function notesPdf(
         fontCss = inlined.css; inlinedOf.set(css, fontCss);
       }
       for (let i = 0; i < sheets.length; i++) {
-        env.progress(share(i / sheets.length), words(PDF_WORDS.page(i + 1, sheets.length)));
+        env.progress(share(LAY_PART + ((1 - LAY_PART) * i) / sheets.length), words(PDF_WORDS.page(i + 1, sheets.length)));
         await turn.rest();
         let { draw, report } = await paintSheetPdf(sheets[i]!, { fonts, fontCss, raster, turn });
         // (a figure drawn as what it is that threw: the sheet is drawn again with every figure a picture, as before, so one figure this cannot draw never costs the reader the PDF)
@@ -160,23 +167,24 @@ export async function makeNotesPdf(
 export interface PartsMake {
   page(deck: Deck | Promise<Deck | null>, figures: ReadonlyMap<string, string> | undefined): Promise<string>;
   pdf: typeof notesPdf;
-  lay(w: Window, turn: Turn): Promise<void>;
+  lay(w: Window, turn: Turn, watch?: LayWatch): Promise<void>;
 }
 const realMake = async (): Promise<PartsMake> => {
   const h = await import('./handout.ts');
-  return { page: h.handoutPage, pdf: notesPdf, lay: (w, turn) => h.layOutSheets(w, { rest: () => turn.give() ?? undefined }) };
+  return { page: h.handoutPage, pdf: notesPdf, lay: (w, turn, watch) => h.layOutSheets(w, { rest: () => turn.give() ?? undefined, watch }) };
 };
 
 /** The pages of each part's notes page, one PDF: a talk's own notes are one part, the Complete Book a part for each talk, made the same way (tests/notes-book.test.ts). Throws as handoutPage does
  *  when a part has no notes or numbers, unless `lacking` is given: then that part is left out and `lacking` hears which; null when the PDF could not be made. */
 export async function makePartsPdf(
   parts: readonly NotesPart[], win: Window,
-  env: { progress(done: number, words: string): void; talk: string; title: string; lacking?(deck: Deck | null, e: unknown): void },
+  env: { progress(done: number, words: string): void; talk: string; title: string; lacking?(deck: Deck | null, e: unknown): void; quietMs?: number },
   make?: PartsMake,
 ): Promise<{ bytes: Uint8Array; talk: string; title: string } | null> {
   const mk = make ?? await realMake();
   const html: string[] = [], decks: (Deck | null)[] = [];
-  for (const p of parts) {
+  for (const [i, p] of parts.entries()) {
+    env.progress(0, parts.length > 1 ? `${LAY_WORDS.numbers} (talk ${i + 1} of ${parts.length})` : LAY_WORDS.numbers);
     const deck = await Promise.resolve(p.deck).catch((): null => null);
     try { html.push(await mk.page(p.deck, p.figures)); decks.push(deck); } catch (e) {
       if (!env.lacking) throw e;
@@ -185,15 +193,22 @@ export async function makePartsPdf(
   }
   if (!html.length) return null;
   const { title } = env;
-  let over = false, timer: TimerId | null = null;
-  const ms = PDF_MS * html.length;
-  const late = new Promise<never>((_ok, no) => { timer = clock.afterReal(() => { over = true; no(new Error(`it took over ${ms / 1000} s`)); }, ms, 'notes-pdf'); });
+  let over = false, timer: TimerId | null = null, fail: (e: Error) => void = () => undefined;
+  const late = new Promise<never>((_ok, no) => { fail = no; });
+  // (the limit runs again from each step, so only a PDF that stops moving is given up on)
+  const arm = (): void => {
+    if (timer) clock.cancel(timer);
+    const ms = env.quietMs ?? PDF_QUIET_MS;
+    timer = clock.afterReal(() => { over = true; fail(new Error(`it went ${ms / 1000} s without a step`)); }, ms, 'notes-pdf');
+  };
+  arm();
   try {
     const made = mk.pdf(html, title, {
       doc: win.document, files: fontFilesAt(new URL('./fonts/pdf/', win.location.href).href), lay: mk.lay,
       // (given `lacking`, a book: a chapter whose pages cannot be drawn is left out and named on the book's last page, as one whose numbers did not come is, never costing the reader every talk)
       ...(env.lacking && html.length > 1 ? { skipped: (c: number, e: unknown): string => { env.lacking!(decks[c] ?? null, e); return decks[c]?.title ?? 'A talk'; } } : {}),
-      progress: (done, words) => { if (!over) env.progress(done, words); },
+      progress: (done, words) => { if (over) return; arm(); env.progress(done, words); },
+      stopped: () => over,
       stats: (t) => { console.info(`[notes] PDF: ${t.sheets} pages, ${t.drawn} of ${t.letters} letters drawn, ${t.lost} without a glyph, ${t.failed} drawing steps failed; `
         + `${t.native} figures drawn as shapes, ${t.asPicture} as pictures${t.why.size ? ` (${[...t.why].slice(0, 4).join('; ')})` : ''}`); },
     });

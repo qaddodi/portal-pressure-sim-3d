@@ -5,7 +5,7 @@ Two PDFs for the beta testers of the 3D app, served under stable names that test
 - `/guides/beta-start-guide.pdf` (Letter, 2 pages) and `/guides/beta-start-guide-iphone.pdf` (iPhone, 6 pages), and the same under `/preview/guides/`.
 - Their source is `public/guides/` (Vite copies `public/` into the build). The offline worker does not hold them (`scripts/pwa.mjs`: two 2.6 MB files testers open from a link).
 
-> **Since 28 Nov 2026 the 2D app is retired as the source, and so is `scripts/copy-guides.py`** (`docs/retired-copy-scripts.md`). The two PDFs in `public/guides/` are this repo's own
+> **Since 28 Nov 2026 `scripts/copy-guides.py` is retired** (`docs/retired-copy-scripts.md`). The two PDFs in `public/guides/` are this repo's own
 > and are changed directly; the words they must carry are in `tests/fixtures/guides-edits.json` (moved from `scripts/`), which `tests/guides.test.ts` reads. Since 1 Dec both guides name the Tests tabs alike, with the app's own labels (`src/ui/tests/panes.ts` SHORT: Pressure, IR, Doppler, Endoscopy, Ascites,
 > FibroScan, Readouts and Trials); the iPhone guide said Scope and Fibro before. `scripts/capture-guide-shots.mjs` still takes the pictures (a headless run: ask the owner first).
 
@@ -15,7 +15,7 @@ Two PDFs for the beta testers of the 3D app, served under stable names that test
 
 ## The pictures (25 Nov 2026, review R8)
 
-Ten shots of the running 3D app replace the 2D ones, in place and in the same shapes (five screens, each on a Mac-size window and an iPhone-size one): the top bar with the PREVIEW tab, the main menu open, the Tests card, the portal vein card, and Settings with Send feedback ringed. Each shot is cut to the shape of its place in the PDF; `scripts/capture-guide-shots.mjs` takes them and `scripts/guides-edits.json` (`pictures`) says which shot replaces which picture.
+Ten shots of the running 3D app replace the earlier ones, in place and in the same shapes (five screens, each on a Mac-size window and an iPhone-size one): the top bar with the PREVIEW tab, the main menu open, the Tests card, the portal vein card, and Settings with Send feedback ringed. Each shot is cut to the shape of its place in the PDF; `scripts/capture-guide-shots.mjs` takes them and `scripts/guides-edits.json` (`pictures`) says which shot replaces which picture.
 
 ```
 VITE_CHANNEL=preview VITE_BUILD=<branch>@<commit> VITE_FEEDBACK_EMAIL=feedback@example.invalid npx vite --port 5173 --host 127.0.0.1
@@ -30,8 +30,8 @@ python3 scripts/guides-pictures.py /tmp/shots                   # lays the ten s
 
 ## What is not done
 
-- **The words follow what the 3D app does today.** The 2D app is no longer the reference (28 Nov), so a sentence the 3D app makes untrue is changed in the PDF. Check each sentence against the app before the guide goes to a tester, and change `guides-edits.json` for any that is not true yet.
-- No fonts are embedded: the guides use the PDF's own Helvetica, as the 2D guides do.
+- **The words follow what the 3D app does today.** A sentence the 3D app makes untrue is changed in the PDF. Check each sentence against the app before the guide goes to a tester, and change `guides-edits.json` for any that is not true yet.
+- No fonts are embedded: the guides use the PDF's own Helvetica.
 
 ## When to update them
 

@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { planLayout, pairTop, type Need } from '../src/ui/layout/plan.ts';
-import { margin, layoutOf } from '../src/ui/layout/rules2d.ts';
+import { margin, layoutOf } from '../src/ui/layout/card-rules.ts';
 
 // Mohammad, 20 Nov (slide 6/11 of The portal circulation, Fluid Balance under the words): "i thought we always CENTER vertically both cards, upper margin = lower margin".
-// 2D (presenter-ladders.js): the stacked pair, shorter than the screen, is centred top to bottom as ONE (equal room above and below, never closer than one margin to the top or the controls);
+// presenter-ladders.js: the stacked pair, shorter than the screen, is centred top to bottom as ONE (equal room above and below, never closer than one margin to the top or the controls);
 // a single card is centred the same way. Root cause: the planner started every wide pair at the top margin, so a short pair sat high with the leftover room all below it.
 const S = (w: number, h: number, safe = [0, 0, 0, 0]) => ({ w, h, safe: { top: safe[0], right: safe[1], bottom: safe[2], left: safe[3] } });
 const WIDE = { mac: S(1280, 800), 'mac-big': S(1440, 900), 'mac-tall': S(2000, 1247), 'ipad-landscape': S(1180, 820, [24, 0, 20, 0]) };
@@ -38,7 +38,7 @@ test('a card that grows or shrinks (a page, a chart arriving) recentres the pair
   }
 });
 
-test('a pair too tall to centre keeps 2D\'s rule: at the top margin (rising into it a few px), never lower than the foot allows', () => {
+test('a pair too tall to centre keeps the rule: at the top margin (rising into it a few px), never lower than the foot allows', () => {
   const vp = WIDE.mac, m = margin(vp.w, vp.h, layoutOf(vp.w, vp.h));
   const p = planLayout(vp, pair(420, 400)), g = group(p.cards);
   assert.equal(g.top, 34, 'a pair too tall to centre keeps its top margin (P-16: no pin 4 px from the top); the planner caps it instead');

@@ -1,6 +1,6 @@
 // The words of a slide that plays a procedure, by step (capture 3531bdfa, review ids B-D8 and D-D7; owner, 27 Nov 2026: "print each step's readings, future tense until the last step").
 //
-// The wrong source: a slide that plays a procedure lands on the state BEFORE it (hp/link.ts, 2D `pre`), but its line printed the readings of the state AFTER it, so at "Needle in" the words said the
+// The wrong source: a slide that plays a procedure lands on the state BEFORE it (hp/link.ts, `pre`), but its line printed the readings of the state AFTER it, so at "Needle in" the words said the
 // ascites was drained to 0.7 L while the gauge still read 5.8 L, and at "Catheter in" the PPG had already "fallen to 9.3". The line has two sets of words now: `lineAhead`, in the future tense,
 // which prints no reading the procedure changes, for every step before the figure shows the result; and `line`, the result, from the step on which the figure shows it. Both stand in one cell
 // of the card (variants.ts), so the card never changes size and the change of words is the card's own cross-fade.

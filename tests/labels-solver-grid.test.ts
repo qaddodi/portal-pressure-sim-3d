@@ -8,7 +8,7 @@ import { segsCross, type Box } from '../src/scene/labels/geometry.ts';
 import { silhouettes, onOtherOrgan } from '../src/scene/labels/organ-screen.ts';
 import { PLACED_ORGAN_RINGS } from '../src/scene/anatomy/source.ts';
 // @ts-ignore copied plain JS
-import { NAME_ORGAN } from '../src/scene/labels/organ2d/organ-names.copied.js';
+import { NAME_ORGAN } from '../src/scene/labels/organ-kit/organ-names.js';
 
 let seed = 12345;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -65,7 +65,7 @@ test('a grid with a line out of its reach (not finite, or longer than the grid t
 // (the plain loops of organ-screen.ts before 22 Nov: every vertex of every ring against the box, then a 5 by 3 grid against every ring's even-odd crossing count)
 const to = (x: number, y: number): [number, number] => [x * 0.9 + 40, y * 0.9 + 60];
 const OTHER = ['esophagus', 'heart', 'bowel', 'colon', 'kidney-l', 'spleen', 'stomach', 'liver'];
-// (the silhouettes are the approved placement's since the cut-over, organ-screen.ts ringsOf: the reference loops read the same rings, not the 2D plate's outlines, so the test still compares the two ways of judging one figure)
+// (the silhouettes are the placement's, organ-screen.ts ringsOf: the reference loops read the same rings, not the plate's outlines, so the test compares two ways of judging one figure)
 const ringsOf = (id: string): [number, number][][] => (PLACED_ORGAN_RINGS[id] ?? []).map((q) => q.map(([x, y]) => to(x, y))).filter((q) => q.length > 2);
 const inRing = (x: number, y: number, P: [number, number][]) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i]![1] > y) !== (P[j]![1] > y) && x < ((P[j]![0] - P[i]![0]) * (y - P[i]![1])) / (P[j]![1] - P[i]![1]) + P[i]![0]) c = !c; return c; };
 const boxOnPlain = (rings: [number, number][][], b: Box): boolean => {

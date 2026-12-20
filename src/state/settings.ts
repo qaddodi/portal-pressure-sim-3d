@@ -1,4 +1,4 @@
-// Viewer settings, kept in localStorage (a convenience, never needed to run): the look and the 2D app's
+// Viewer settings, kept in localStorage (a convenience, never needed to run): the look and the
 // Settings rows (Display: Blur effect, Figure detail, Sharp while moving, Keyboard shortcuts; Diagnostics: frame rate, frame breakdown).
 import { create } from 'zustand';
 import { LOOK_IDS, type LookChoice } from '../looks/looks.ts';
@@ -7,28 +7,26 @@ import { LITE_KEYS, withLite, type LiteBy, type LiteOwn } from './lite.ts';
 /** Settings › Figure detail: three steps, each aimed at a rung of the screen's own ladder of pixel ratios
  *  (scene/quality.ts ratioLadder: the ratios the screen divides by a whole number, so no edge is ever resampled). What a step does therefore depends on the device: Soft is
  *  always 1x; Standard is the rung nearest 1.5x (2x on a 2x Mac or iPad, 1.5x on a 3x iPhone); Sharp is the top rung, up to 2x
- *  (the same as Standard on a 2x screen, which the sheet says). Names follow the 2D app's words (fig-detail-words.js): Standard is the default, one step below is Soft, one above Sharp. */
+ *  (the same as Standard on a 2x screen, which the sheet says). Standard is the default, one step below is Soft, one above Sharp. */
 export const FIGURE_DETAIL = [{ name: 'Soft', aim: 'floor' }, { name: 'Standard', aim: 'default' }, { name: 'Sharp', aim: 'top' }] as const;
 export const FIGURE_DETAIL_DEFAULT = 1;
 
 export interface Settings {
   look: LookChoice;
-  /** True once the viewer picked a look in Settings: until then the app follows the device (System), as the 2D app does with no saved look (looks.js: a missing pps.theme is System): dark on a dark device, light on a light one. */
+  /** True once the viewer picked a look in Settings: until then the app follows the device (System; looks.js: a missing pps.theme is System): dark on a dark device, light on a light one. */
   lookChosen: boolean;
-  /** Blur effect: the frosted glass under cards, the pill, the strip and menus. On by default on every device, as in the 2D app; off is the solid look (html[data-noglass]). */
+  /** Blur effect: the frosted glass under cards, the pill, the strip and menus. On by default on every device. Off is the solid look (html[data-noglass]). */
   blur: boolean;
   /** index into FIGURE_DETAIL */
   figureDetail: number;
   sharpMoving: boolean;
-  /** Auto detail (3D only): the figure lowers its own detail below the Figure detail step while frames run slow, and brings it back when they settle (scene/detail-governor.ts). Off: the step is held. */
-  autoDetail: boolean;
   /** Keyboard shortcuts: single keys on (WCAG 2.1.4). Off leaves Esc and Ctrl or Cmd with a key. */
   keys: boolean;
   showFps: boolean;
   showBreakdown: boolean;
   /** Preview pill (preview builds only): the orange "PREVIEW · commit · checks" tab at the top edge. Off by default; on shows it, and Settings › Diagnostics still says which build this is. */
   showBuildPill: boolean;
-  /** Figure depth (3D only, a deliberate step beyond 2D; Settings › Figure depth). Each is its own switch so the owner can compare with 2D: see DEPTH_KEYS. */
+  /** Figure depth (3D only, a deliberate step beyond the base figure; Settings › Figure depth). Each is its own switch so the owner can compare each with the base figure: see DEPTH_KEYS. */
   organDepth: boolean;
   tilt: boolean;
   /**
@@ -37,9 +35,9 @@ export interface Settings {
    */
   tiltMotion: boolean;
   dof: boolean;
-  /** Living fluid: the ascites pool's soft wall edges, climbing meniscus, slosh, pale rim and deeper amber (ascites.ts). Off: the pool as 2D draws it (hard wall edges, flat tint); the surface ripple is 2D's and stays. */
+  /** Living fluid: the ascites pool's soft wall edges, climbing meniscus, slosh, pale rim and deeper amber (ascites.ts). Off: the plain pool (hard wall edges, flat tint); the surface ripple stays. */
   fluidSurface: boolean;
-  /** Device shadows: a soft contact shadow under every catheter, balloon tube, stent sleeve and scope, on what lies beneath it (devices/contact-shadow.ts). Off: the devices as 2D draws them, with none. */
+  /** Device shadows: a soft contact shadow under every catheter, balloon tube, stent sleeve and scope, on what lies beneath it (devices/contact-shadow.ts). Off: the devices with none. */
   deviceShadow: boolean;
   /**
    * Lite figure (state/lite.ts): a calmer figure for a machine that cannot run the full one. While it stands the switches in LITE_KEYS READ off here and
@@ -67,11 +65,14 @@ const KEY = 'pps3d.settings.v1';
 export const FIGURE_SETTINGS_VERSION = 4;   // (4: the figure switches' defaults moved once; a save made before this carries the old defaults, so the figure switches are taken afresh once)
 /** Everything this app stores on the device starts with this, so Reset everything can clear it and nothing else. */
 export const STORAGE_PREFIX = 'pps3d.';
-/** The "Figure depth" switches (owner, 19 Nov 2026: "Yes do all properly"): a deliberate exception to match-2D, each behind its own switch. All on by default except Free tilt (the 3D lobule and sinusoid are no longer a switch: everything is 3D, Mohammad 20 Nov 2026);. */
+/** The "Figure depth" switches (owner, 19 Nov 2026: "Yes do all properly"): each its own switch. All on by default except Free tilt (the 3D lobule and sinusoid are all 3D, Mohammad 20 Nov 2026);. */
 export const DEPTH_KEYS = ['organDepth', 'tilt', 'dof', 'fluidSurface', 'deviceShadow'] as const;
 export type DepthKey = (typeof DEPTH_KEYS)[number];
 export const DEPTH_DEFAULTS: Record<DepthKey, boolean> = { organDepth: true, tilt: true, dof: true, fluidSurface: true, deviceShadow: true };
-export const DEFAULTS: Settings = { look: 'system', lookChosen: false, blur: true, figureDetail: FIGURE_DETAIL_DEFAULT, sharpMoving: true, autoDetail: true, keys: true, showFps: false, showBreakdown: false, showBuildPill: false, ...DEPTH_DEFAULTS, tiltMotion: false, lite: false, liteBy: null };
+export const DEFAULTS: Settings = {
+  look: 'system', lookChosen: false, blur: true, figureDetail: FIGURE_DETAIL_DEFAULT, sharpMoving: true, keys: true, showFps: false, showBreakdown: false, showBuildPill: false,
+  ...DEPTH_DEFAULTS, tiltMotion: false, lite: false, liteBy: null,
+};
 
 /** Saves that carry this word hold the person's own choice of the preview pill (Mohammad, 1 Dec: off by default); older saves held only the old default. */
 const BUILD_PILL_VERSION = 1;
@@ -86,7 +87,9 @@ export function parseSettings(raw: string | null): Settings {
       lookChosen: o.lookChosen === true && (o.look === 'system' || LOOK_IDS.includes(o.look)),
       blur: bool(o.blur, DEFAULTS.blur),
       figureDetail: Number.isInteger(o.figureDetail) && o.figureDetail >= 0 && o.figureDetail < FIGURE_DETAIL.length ? o.figureDetail : DEFAULTS.figureDetail,
-      sharpMoving: bool(o.sharpMoving, DEFAULTS.sharpMoving), autoDetail: bool(o.autoDetail, DEFAULTS.autoDetail), keys: bool(o.keys, true), showFps: bool(o.showFps, false), showBreakdown: bool(o.showBreakdown, false), showBuildPill: o.pillV === BUILD_PILL_VERSION ? bool(o.showBuildPill, DEFAULTS.showBuildPill) : DEFAULTS.showBuildPill,   // (a save from before the pill went off by default holds its old "on" only because that was the default: it is read as no choice)
+      sharpMoving: bool(o.sharpMoving, DEFAULTS.sharpMoving), keys: bool(o.keys, true), showFps: bool(o.showFps, false), showBreakdown: bool(o.showBreakdown, false),
+      // (a save from before the pill went off by default holds its old "on" only because that was the default: it is read as no choice)
+      showBuildPill: o.pillV === BUILD_PILL_VERSION ? bool(o.showBuildPill, DEFAULTS.showBuildPill) : DEFAULTS.showBuildPill,
       organDepth: bool(fig.organDepth, DEPTH_DEFAULTS.organDepth), tilt: bool(fig.tilt, DEPTH_DEFAULTS.tilt), dof: bool(fig.dof, DEPTH_DEFAULTS.dof), fluidSurface: bool(fig.fluidSurface, DEPTH_DEFAULTS.fluidSurface), deviceShadow: bool(fig.deviceShadow, DEPTH_DEFAULTS.deviceShadow),
       tiltMotion: bool(o.tiltMotion, false),
       lite: false, liteBy: null,   // (never read from a save: the Lite figure switch is gone, so anyone who had it saved gets the full figure; the device's own fallback lasts the visit only)
@@ -94,7 +97,11 @@ export function parseSettings(raw: string | null): Settings {
   } catch { return { ...DEFAULTS }; }
 }
 const read = (): Settings => { try { return parseSettings(localStorage.getItem(KEY)); } catch { return parseSettings(null); } };
-const pick = (s: Settings): Settings => ({ look: s.look, lookChosen: s.lookChosen, blur: s.blur, figureDetail: s.figureDetail, sharpMoving: s.sharpMoving, autoDetail: s.autoDetail, keys: s.keys, showFps: s.showFps, showBreakdown: s.showBreakdown, showBuildPill: s.showBuildPill, organDepth: s.organDepth, tilt: s.tilt, dof: s.dof, fluidSurface: s.fluidSurface, deviceShadow: s.deviceShadow, tiltMotion: s.tiltMotion, lite: false, liteBy: null });   // (lite is never saved: only the device's visit-long fallback sets it)
+// (lite is never saved: only the device's visit-long fallback sets it)
+const pick = (s: Settings): Settings => ({
+  look: s.look, lookChosen: s.lookChosen, blur: s.blur, figureDetail: s.figureDetail, sharpMoving: s.sharpMoving, keys: s.keys, showFps: s.showFps, showBreakdown: s.showBreakdown,
+  showBuildPill: s.showBuildPill, organDepth: s.organDepth, tilt: s.tilt, dof: s.dof, fluidSurface: s.fluidSurface, deviceShadow: s.deviceShadow, tiltMotion: s.tiltMotion, lite: false, liteBy: null,
+});
 /** The person's own values of the switches lite quiets (LITE_KEYS), whatever the figure reads while lite stands. Saved in place of the quiet ones, so a reload in lite still holds them. */
 const ownOf = (s: Settings): LiteOwn => Object.fromEntries(LITE_KEYS.map((k) => [k, s[k]])) as LiteOwn;
 const isLiteKey = (k: string): k is (typeof LITE_KEYS)[number] => (LITE_KEYS as readonly string[]).includes(k);

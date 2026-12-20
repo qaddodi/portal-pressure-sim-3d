@@ -80,7 +80,7 @@ async function evRunOf(slide: Any, own: Any, seqOf: (steps: unknown[], base?: un
     const core = createCore((m: Any) => { if (m.type === 'frame') frames.push(m); });
     try {
       await core.handle({ type: 'run', running: false });
-      // (2D `pre`: a slide that plays its procedure lands on the state before it, which the deck's chain keeps: hp/link.ts)
+      // (`pre`: a slide that plays its procedure lands on the state before it, which the deck's chain keeps: hp/link.ts)
       const pre = own.before?.snap;
       await core.handle({ type: 'restore', snap: pre ?? own.snap });
       // (a slide that already has the result lands on the state before it: the procedure's own undo, settled)

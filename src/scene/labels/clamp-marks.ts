@@ -1,5 +1,5 @@
 // The stenosis's arrowheads, drawn flat on the screen (Mohammad, 20 Nov: "the arrows that show the stenosis should be more elegant, and should be 2D not 3D laid on"). A narrowed vessel
-// (disease/clamps.ts marks()) gets one pair, one each side of its waist, pointing at the narrowest place from just off the pinched wall (2D stage-clamps.js: tip at half the narrowed
+// (disease/clamps.ts marks()) gets one pair, one each side of its waist, pointing at the narrowest place from just off the pinched wall (stage-clamps.js: tip at half the narrowed
 // width + a small gap). They are DOM like the label callouts: the blood chevron's own filled head (Mohammad, 20 Nov: "a chevron similar to the blood ones; and not that big of an outline;
 // just use the same as labels") in the label ink with the labels' own thin outline, laid in the clock's tags phase with `transform` and `opacity` only.
 // The placing is pure (placeMarks): the same for every stenosable vessel, whatever way the camera looks at it.

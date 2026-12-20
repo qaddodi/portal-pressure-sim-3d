@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { mark } from '../clock/blocks.ts';
-import './styles/index.css';   // the app's base stylesheets (src/ui/styles, begun as the 2D app's); the shell imports the same file, loaded once
+import './styles/index.css';   // the app's base stylesheets (src/ui/styles); the shell imports the same file, loaded once
 import './deck-ui.css';
 import { useEngine } from '../engine/index.ts';
 import { useUi } from './ui-store.ts';
 import { stopsOf } from './deck/presenter-machine.ts';
 import { stopOfSlide, slideIdAt } from './deck/slide-at.ts';
-import { layoutClassOf } from './layout/rules2d.ts';
+import { layoutClassOf } from './layout/card-rules.ts';
 import { slideClasses, slideVars } from './layout/slide-scale.ts';
 import { CardLayer } from './cards/CardLayer.tsx';
 import { CardBoundary } from './cards/CardBoundary.tsx';
@@ -61,7 +61,7 @@ export function DeckUi() {
   useEffect(() => linkProcs(), []);
   // what the slide's own fields draw on the figure: names in colour, glow, outlined organs, marks, sites, steps, calipers, the since lens's reference
   useEffect(() => linkFigure(), []);
-  // the slides the 2D rule gives the scope ring on the varices (every deck): the ring and its lens are ScopeLens's
+  // the slides the rule gives the scope ring on the varices (every deck): the ring and its lens are ScopeLens's
   useEffect(() => linkScopeWant(), []);
   // the slide's patient, when it names one
   useEffect(() => linkModel(), []);

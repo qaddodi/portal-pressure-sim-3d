@@ -1,6 +1,6 @@
 // What a slide stands on the figure besides the station names: a mark's words ("Clot", "Covered stent"), the numbered steps and the calipers' and
 // brackets' readings. Every reading is a tag (tag-dom.ts): words with the labels' halo, and a leader where they stand away from what they name. There is no card, no glass and no pointer
-// here to draw a speech bubble with (Mohammad, 22 and 23 Nov). The place is named, not projected: a vessel (its middle), a station, a point of the 2D plate, so the layer follows the camera by
+// here to draw a speech bubble with (Mohammad, 22 and 23 Nov). The place is named, not projected: a vessel (its middle), a station, a point of the plate, so the layer follows the camera by
 // itself. Layout (`placeCards`) is pure and judged in node; `FigureCards` builds the DOM once and writes only transform and opacity per frame.
 // Like every label here the tags ride the picture (C-01, Mohammad 30 Nov: "the labels should be unified across the app and act similar way"): a glide, a tilt, a follow or the hand carries each tag
 // with the point it names (its solved place plus that point's drift); only a cut (a point that jumps more than FOLLOW_JUMP px in a frame, not by the hand) fades them out and back FADE.settleMs after.
@@ -21,21 +21,21 @@ import { restyle } from './roll.ts';
 import { LS, RING_STROKE, type Vp } from './type.ts';
 import { stationById, curveOf, nodeAt } from './stations.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
-import { x3, y3, UNITS_PER_SCENE } from '../frame2d.ts';
+import { x3, y3, UNITS_PER_SCENE } from '../figure-frame.ts';
 import { scopeClaims, clearParam } from './scope-claims.ts';
-import { RING, BADGE_R } from '../disease/copied/scope-lens-rule.js';
+import { RING, BADGE_R } from '../disease/kit/scope-lens-rule.js';
 import { RING_REST } from '../disease/scope-ring.ts';
 import { spanOf, spanStrokes } from './span-math.ts';
-import { TIP_FADE_2D } from '../vessels/fades.copied.ts';
+import { TIP_FADE_BASE } from '../vessels/fade-table.ts';
 import { clock } from '../../clock/frame.ts';
 
-/** Where a card points: a vessel's middle, a station, a point of the 2D plate (organs, the spleen's ends), or a node of the 2D figure. */
+/** Where a card points: a vessel's middle, a station, a point of the plate (organs, the spleen's ends), or a node of the figure. */
 export type Anchor =
   | { edge: string }
   | { edges: readonly string[] }
   | { station: string }
-  // (a point of the 2D figure has no depth of its own: `z` is where it stands, scene units: organs/organ-front.ts for an organ, stream-fit.ts for the tear)
-  | { at2d: readonly [number, number]; z: number }
+  // (a point of the figure has no depth of its own: `z` is where it stands, scene units: organs/organ-front.ts for an organ, stream-fit.ts for the tear)
+  | { atPlane: readonly [number, number]; z: number }
   | { node: string }
   | { lobule: string };
 
@@ -46,7 +46,7 @@ export interface FigCard {
   id: string; kind: CardKind;
   /** The words (a mark's label). */
   text: string; value?: string; unit?: string;
-  /** The colour token (2D: 'pv', '--tour-sys', 'accent'), or one of the card tones: block (danger), treat (accent), note (the quiet ink). */
+  /** The colour token ('pv', '--tour-sys', 'accent'), or one of the card tones: block (danger), treat (accent), note (the quiet ink). */
   tone: string;
   anchor: Anchor;
   /** The tag stands below its point. */
@@ -55,7 +55,7 @@ export interface FigCard {
   at?: number;
   /** The number in a step's circle. */
   n?: number;
-  /** A step: the vessel's half width on screen is read live; a group's number stands between its vessels with a leader to the middle of each (2D stage-label-solve.js, `fans`). */
+  /** A step: the vessel's half width on screen is read live; a group's number stands between its vessels with a leader to the middle of each. */
   group?: readonly string[];
 }
 /** The calipers across the varices' own vessels (the slide's `calipers: ['varix']` and the marked columns): the ones that keep clear of the scope ring. */
@@ -67,12 +67,12 @@ export interface FigCaliper {
   text: string;
 }
 
-/** A slide's ring on the figure (2D lobule-zoom-labels.js RING_STROKE, RING_GAP): its stroke, the air a label keeps off it, its least radius, px. */
+/** A slide's ring on the figure: its stroke, the air a label keeps off it, its least radius, px. */
 export { RING_STROKE };
 const ringPx = (r: number) => Math.max(10, Math.round(r * 10) / 10);
-/** The label of a ring stands this far (px) off the leader's end, so the line never runs in under the letters (2D CALL_GAP). */
+/** The label of a ring stands this far (px) off the leader's end, so the line never runs in under the letters. */
 export const RING_LABEL_GAP = 7;
-/** The leader's least length beyond the ring's stroke, px (2D lobule-zoom-records.js: `Math.max(0, 16 - lead)`). Root cause of the ring with no line (23 Nov, the SOS slide): the words stood RING_STROKE/2 + 8 off the ring and the leader stops
+/** The leader's least length beyond the ring's stroke, px (lobule-zoom-records.js). Root cause of the ring with no line (23 Nov, SOS slide): the words stood RING_STROKE/2 + 8 off the ring, the leader
  *  RING_LABEL_GAP short of them, so straight above or below (the first spot tried) it was 3 px, under ringLeader's 4 px, and it was null on every slide. */
 export const RING_LEAD_MIN = 16;
 /** The air the words keep off a ring (its centre line out to the words' box): half the stroke, the leader, and the gap the leader stops short of the words. */
@@ -103,7 +103,7 @@ export function ringLeader(at: { x: number; y: number }, r: number, box: Box): [
   return [at.x + (dx / len) * r, at.y + (dy / len) * r, at.x + (dx / len) * end, at.y + (dy / len) * end];
 }
 
-/** How near its point a step's number may stand, at least (2D STEP_LEAD_GAP), px. */
+/** How near its point a step's number may stand, at least, px. */
 export const STEP_LEAD_GAP = 10;
 /** Inter's line, 1.21 em (ascent 0.969 + descent 0.241): a line of words is sized in node, not asked of the page. */
 const normal = (px: number) => px * (0.96875 + 0.2412);
@@ -131,7 +131,7 @@ export function cardSize(c: FigCard, t: TagType, measure: Measure): { w: number;
   return { w: d, h: d };
 }
 
-export interface CardIn { id: string; /** the lower of a pair of readings on one sinusoid (pair.ts): its words stand straight below the ring, never moved to clear ground */ pair?: boolean; /** boxes its words keep off (the pair's other ring) */ avoid?: readonly Box[]; /** a slide's ring on the figure (2D's lobule pointer): its radius with its stroke and air, px; the card stands clear of it, the leader runs from its edge */ ring?: number; /** the point it names, canvas px */ x: number; y: number; w: number; h: number; below?: boolean; /** a step's number: how far its edge stands from the point it names, px (2D `near`); it stands off the point, on a leader to it */ near?: number }
+export interface CardIn { id: string; pair?: boolean; avoid?: readonly Box[]; ring?: number; x: number; y: number; w: number; h: number; below?: boolean; near?: number }
 export interface CardOut { id: string; /** the words' corner */ x0: number; y0: number; /** the words and the run of a leader to their point (a station's name keeps clear of all of it) */ box: Box; /** false: no clear place in the view (the tag waits) */ ok: boolean; /** the words stand at their own spot (no leader needed), not where the sweep put them */ direct?: boolean }
 
 const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
@@ -173,7 +173,7 @@ export function ringLeadOf(it: Pick<CardIn, 'x' | 'y' | 'w' | 'h' | 'ring' | 'pa
   return [g[0], g[1], g[0] + (g[2] - g[0]) * k, g[1] + (g[3] - g[1]) * k];
 }
 
-/** The directions a step's number tries, in 2D's order (stage-label-solve.js placeMulti: NE, NW, SE, SW, N, S, E, W): the first that is clear wins. */
+/** The directions a step's number tries, in the order (stage-label-solve.js placeMulti: NE, NW, SE, SW, N, S, E, W): the first that is clear wins. */
 export const STEP_DIRS: readonly (readonly [number, number])[] = [[1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [1, 0], [-1, 0]].map(([x, y]) => { const n = Math.hypot(x!, y!); return [x! / n, y! / n] as const; });
 
 /** A step's number (a circle) by the point it names: its edge `near` px from the point, off the vessel, in the first of eight directions that is in view and clear of the cards; where none is, the
@@ -240,7 +240,7 @@ export function stepLeader(circle: { cx: number; cy: number; r: number }, to: { 
   return [circle.cx + (dx / len) * circle.r, circle.cy + (dy / len) * circle.r, to.x, to.y];
 }
 
-/** Where each card stands (the 2D callout rule: above its point, or below it, slid sideways until it clears the cards, the view's edges and the others; the first clear
+/** Where each card stands (the callout rule: above its point, or below it, slid sideways until it clears the cards, the view's edges and the others; the first clear
  *  spot in that order wins, and a card with none takes the one that covers least). In order, so the first of a slide has its pick. */
 export function placeCards(
   items: readonly CardIn[], view: Box, blockers: readonly Box[], before: readonly Box[] = [], courses: readonly CourseLine[] = [], vessels: readonly CourseLine[] = [],
@@ -349,7 +349,7 @@ const CLEAR_STEP = 6, CLEAR_FAR = 300;
 /** What a vessel under a card's words costs a sweep place (a place with none is always better), and the farthest the grid looks for one (px from the point). */
 const VESSEL_HIT = 40, VESSEL_FAR = 160;
 /** Where a ring callout's words stand in the clear: the nearest place in the view, on a grid, whose box no course crosses and no card, view edge,
- *  earlier card or the ring itself takes (above its ring is worth a little: 2D's side); null when every place has a vessel under it.
+ *  earlier card or the ring itself takes (above its ring is worth a little); null when every place has a vessel under it.
  *  Why a grid and not rings round the ring: on a phone's zoomed lobule the clear brown lies
  *  a hundred pixels off in whatever direction the net leaves it, and a sweep of eight spots found none (wedge slide, iPhone, 25 Nov). */
 export function placeClear(it: CardIn, view: Box, blockers: readonly Box[], placed: readonly Box[], courses: readonly CourseLine[], far = CLEAR_FAR): CardOut | null {
@@ -373,7 +373,7 @@ export function placeClear(it: CardIn, view: Box, blockers: readonly Box[], plac
   return null;
 }
 
-/** A reading that is still unknown ("…", the 2D VALUE_PENDING) stands nowhere: its tag stays hidden until the number is in (it used to show "…" and then change). */
+/** A reading that is still unknown ("…", VALUE_PENDING) stands nowhere: its tag stays hidden until the number is in (it used to show "…" and then change). */
 export const isPending = (text: string | undefined): boolean => text === '…';
 
 /** How far past a caliper's tick its reading's words start, px; and how far under a bracket's line its reading stands. */
@@ -472,9 +472,9 @@ export function clearOfRing(curve: { getPointAt(u: number, out: Vector3): Vector
   return clearParam((u, o) => { curve.getPointAt(u, scratch); o.x = scratch.x; o.y = scratch.y; }, { x: x3(RING_REST.x), y: y3(RING_REST.y) }, (RING.r + BADGE_R + 4) / UNITS_PER_SCENE, 0.5);
 }
 
-/** Where along a vessel a step's number points (2D stage-label-solve.js: arcMid at 0.5, and for a vein that fades in from its start (TIP_FADE over half its length) the middle of its solid
+/** Where along a vessel a step's number points (arcMid at 0.5, and for a vein that fades in from its start (TIP_FADE over half its length) the middle of its solid
  *  stretch, which the fade leaves, not the middle of the whole, which is faint). */
-export const stepMidOf = (edge: string): number => { const f = TIP_FADE_2D[edge] ?? 0; return f > 0.5 ? (1 + f) / 2 : 0.5; };
+export const stepMidOf = (edge: string): number => { const f = TIP_FADE_BASE[edge] ?? 0; return f > 0.5 ? (1 + f) / 2 : 0.5; };
 
 /** The point a card names, scene units; null when the 3D figure does not have it. */
 export function anchorPoint(a: Anchor, out: Vector3, lobule?: CardDeps['lobule'], at = 0.5): Vector3 | null {
@@ -486,8 +486,8 @@ export function anchorPoint(a: Anchor, out: Vector3, lobule?: CardDeps['lobule']
     return n ? out.set(sum.x / n, sum.y / n, sum.z / n) : null;
   }
   if ('station' in a) { const s = stationById(a.station); return s ? s.at(0.5, out) : null; }
-  if ('at2d' in a) return out.set(x3(a.at2d[0]), y3(a.at2d[1]), a.z);
-  // (a node: where the figure draws it now, the approved placement's node when it is on (stations.ts nodeAt). Read from the 2D figure, a slide's card pointed where today's figure had the node,
+  if ('atPlane' in a) return out.set(x3(a.atPlane[0]), y3(a.atPlane[1]), a.z);
+  // (a node: where the figure draws it now, the approved placement's node when it is on (stations.ts nodeAt). Read from the figure, a slide's card pointed where today's figure had the node,
   //  off the drawn placed anatomy: Circulation deck, 24 Nov)
   try { const p = nodeAt(a.node); return out.set(p[0], p[1], p[2]); } catch { return null; }
 }
@@ -579,7 +579,7 @@ export class FigureCards {
     card.root.dataset.fig = spec.kind;
     const rec: Rec = { card, spec, a: 0, box: null, sig: '', root: card.root };
     if (spec.kind === 'mark' && 'lobule' in spec.anchor) {
-      // a slide's pointer at the lesion (2D lobule-zoom.js callEl, callLine, callRing): a thick ring on the place, a leader of the same stroke from the ring to its words, the words in the ring's colour, no card
+      // a slide's pointer at the lesion (lobule-zoom.js callEl, callLine, callRing): a thick ring on the place, a leader of the same stroke to its words, in the ring's colour, no card
       card.root.dataset.fig = 'callout';
       const root = document.createElement('div'); root.className = 'lz-co'; this.parent.appendChild(root);
       const ring = document.createElement('i'); ring.className = 'lz-co-ring'; const line = document.createElement('i'); line.className = 'lz-co-line';
@@ -588,7 +588,7 @@ export class FigureCards {
       rec.co = { root, ring, line, tx: '', key: '', ltx: '', k: 0, at: 'translate3d(0,0,0)', len: 0 };
     }
     if (spec.kind === 'step' || isLabelMark(spec)) {
-      // the leader to the vessel the number names (2D: a dot on the vessel and a thin line to the chip; a group's number a line to each of its vessels)
+      // the leader to the vessel the number names (a dot on the vessel and a thin line to the chip; a group's number a line to each of its vessels)
       const root = document.createElement('div'); root.className = 'cl-lead'; this.parent.appendChild(root);
       rec.lead = { root, lines: [], dots: [], tx: [], k: [], kd: [], at: [], len: [] };
     }
@@ -897,7 +897,7 @@ export class FigureCards {
   private seenU(edge: string, u0: number, view: Box, keep: readonly Box[]): number | null {
     const cv = curveOf(edge);
     if (!cv) return u0;
-    const f = TIP_FADE_2D[edge] ?? 0, lo = f > 0.5 ? Math.min(u0, f) : 0, d = this.deps, pt = { x: 0, y: 0 };
+    const f = TIP_FADE_BASE[edge] ?? 0, lo = f > 0.5 ? Math.min(u0, f) : 0, d = this.deps, pt = { x: 0, y: 0 };
     const inner: Box = { x0: view.x0 + SEEN_INSET, y0: view.y0 + SEEN_INSET, x1: view.x1 - SEEN_INSET, y1: view.y1 - SEEN_INSET };
     const seen = (u: number): boolean => {
       const a = d.project(cv.getPointAt(u, this.sv), pt);
@@ -913,7 +913,7 @@ export class FigureCards {
     return best;
   }
 
-  /** How near its point a step's number may stand (2D STEP_LEAD_GAP and 4 + half the vessel's width): room for the dot's ring and a leader to the chip. An organ's, or a group's, stands close (4). */
+  /** How near its point a step's number may stand (STEP_LEAD_GAP and 4 + half the vessel's width): room for the dot's ring and a leader to the chip. An organ's, or a group's, stands close (4). */
   private stepNear(c: FigCard): number {
     if (!('edge' in c.anchor)) return 4;
     const curve = curveOf(c.anchor.edge), v = NETWORK_BY_ID.get(c.anchor.edge);
@@ -1054,7 +1054,7 @@ export class FigureCards {
   /** A slide's ring callout is on the figure: only then do the lobule's courses decide where its words stand. */
   private hasRing(): boolean { return this.cards.some((c) => c.kind === 'mark' && 'lobule' in c.anchor); }
 
-  /** A slide's ring: it stands on its place at its radius, the leader runs from its edge to the words (both the stroke of 2D's `small.call`, in the callout's colour), and they fade with the words. Moved by
+  /** A slide's ring: it stands on its place at its radius, the leader runs from its edge to the words (both in the callout's colour), and they fade with the words. Moved by
    *  transform and opacity; the radius and the colour are written when they change, which is while the picture is moving and the card hidden. */
   private paintRing(r: Rec, box: CardOut, a: { x: number; y: number }, sz: { w: number; h: number }): void {
     const co = r.co!, rg = this.anchors.get(r.spec.id + '#r');

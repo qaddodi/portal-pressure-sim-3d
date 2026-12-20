@@ -1,7 +1,7 @@
 // The figure key: a slide's colour key, beside the slide pill (Mohammad, 2 Dec 2026, option B; key-dock.ts). Pure: the words, numbers and colours of a key for a lens in a look,
-// all the free play legend's (scene/lenses/legend.ts: the ramps the vessels are painted from, through the vessels' transform). Its colours once came from a second 2D table and drew
+// all the free play legend's (scene/lenses/legend.ts: the ramps the vessels are painted from, through the vessels' transform). Its colours once came from a second the table and drew
 // green for Pressure drop while the vessels were purple (22 Nov); its words and numbers did until 2 Dec. `tests/key-colours.test.ts` and `tests/key-one-model.test.ts` fail on any divergence.
-import { LABEL_NAMES } from './names.copied.ts';
+import { LABEL_NAMES } from './names.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { rampStops as lensRampStops, deltaStops, legendFor, LG_MAX } from '../lenses/legend.ts';
 import type { LensId } from '../lenses/model.ts';
@@ -42,7 +42,7 @@ function halves(stops: [string, number][]): [string, string] {
 
 /**
  * The one key of a lens (lens key study, 2 Dec 2026; Mohammad picked one set of words): its name, unit, numbers and colours are the free play legend's (lenses/legend.ts legendFor),
- * wherever it stands: beside the slide pill, in the instrument card's first row, or in the lens button. Root cause it replaces: a slide's key read the 2D app's copied table, so it
+ * wherever it stands: beside the slide pill, in the instrument card's first row, or in the lens button. Root cause it replaces: a slide's key read the copied table, so it
  * said other words than free play, had no numbers, and called Velocity's relative colour cm/s.
  */
 export function keyModel(lens: string | null, look: LookId): KeyModel | null {
@@ -76,9 +76,9 @@ export function keyModel(lens: string | null, look: LookId): KeyModel | null {
 /** The key of a stained lobule (a slide's Stain button): not a lens, so it is in no lens list, and stands in the lens key's place while the stain is on (Sites 5, 17 Dec 2026). */
 export const STAIN_KEY = 'stain';
 
-/** The lenses the 2D app's key table names (names.copied.ts), then the two it never did, that the figure wears all the same. */
-export const KEY_LENSES_2D: readonly string[] = Object.keys(LABEL_NAMES.LENS_KEY);
-export const KEY_LENSES: readonly string[] = [...KEY_LENSES_2D, 'since', 'system'];
+/** The lenses the key table names (names.ts), then the two it never did, that the figure wears all the same. */
+export const KEY_LENSES_BASE: readonly string[] = Object.keys(LABEL_NAMES.LENS_KEY);
+export const KEY_LENSES: readonly string[] = [...KEY_LENSES_BASE, 'since', 'system'];
 /** Whether a lens colours the figure (so it must have a key): every lens but Anatomy, which keeps the vessels' own tones. `tests/labels-deck-key.test.ts` pins that each of these is in KEY_LENSES. */
 export const lensColours = (lens: LensId): boolean => lens !== 'neutral';
 

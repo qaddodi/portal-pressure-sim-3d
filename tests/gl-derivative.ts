@@ -62,7 +62,7 @@ export function derivativeAfterDiscard(source: string): string[] {
 /** A sample after a discard that is safe by construction, with the proof (a test checks the proof still holds). */
 export const DISCARD_ALLOWED: { program: string; line: RegExp; why: string; proof: () => boolean }[] = [
   { program: 'fibroscan map (show)', line: /texture\(uMap,/, why: 'the map texture is one level (LINEAR, never mipmapped), so its implicit level is level 0 whatever the neighbours do',
-    proof: () => { const t = readFileSync(resolve('src', 'ui', 'tests', 'fibro', 'copied', 'fibro-gl.copied.js'), 'utf8'); return !/generateMipmap|MIPMAP/.test(t) && /TEXTURE_MIN_FILTER, gl\.LINEAR\)/.test(t); } },
+    proof: () => { const t = readFileSync(resolve('src', 'ui', 'tests', 'fibro', 'kit', 'fibro-gl.js'), 'utf8'); return !/generateMipmap|MIPMAP/.test(t) && /TEXTURE_MIN_FILTER, gl\.LINEAR\)/.test(t); } },
 ];
 
 /** What one program does wrong, as `name: line` (empty when clean). */

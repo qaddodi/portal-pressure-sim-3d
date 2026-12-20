@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import { sideColW } from '../src/ui/layout/rules2d.ts';
+import { sideColW } from '../src/ui/layout/card-rules.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { planLayout, barOf, centredBox, centredKind, pzhOf, type Need } from '../src/ui/layout/plan.ts';
@@ -7,7 +7,7 @@ import { viewAt } from '../src/ui/deck/presenter-machine.ts';
 import { maxPages } from '../src/ui/cards/pages.ts';
 
 // Mohammad, 20 Nov: "the objectives should cover the entire screen card just like 2D; the case card should be a big centered card, not on the left (also on phone)".
-// 2D draws the outline and the quick check as `.pz-panel` (centred, up to 1560 px wide, the page veiled behind) and a case as `.pz-case` (centred, 920 px at most).
+// the outline and the quick check are `.pz-panel` (centred, up to 1560 px wide, the page veiled behind) and a case is `.pz-case` (centred, 920 px at most).
 const phone = { w: 393, h: 852, safe: { top: 59, right: 0, bottom: 34, left: 0 } };
 const ipad = { w: 820, h: 1180, safe: { top: 24, right: 0, bottom: 20, left: 0 } };
 const mac = { w: 1440, h: 900, safe: { top: 0, right: 0, bottom: 0, left: 0 } };
@@ -20,8 +20,8 @@ test('which cards stand alone: the outline, the quick check and a case', () => {
   assert.equal(centredKind('teach'), null); assert.equal(centredKind('ladder'), null); assert.equal(centredKind('table'), null);
 });
 
-test('the outline is 2D\'s panel: on a Mac its reading width (50 body sizes, 82% at most), on a phone the width less 16 px, centred, the screen\'s room', () => {
-  const B = Math.min(28, Math.max(17, 2.311 * 9));   // 2D --pz-b on a 900 px high window
+test('the outline is the lifted panel: on a Mac its reading width (50 body sizes, 82% at most), on a phone the width less 16 px, centred, the screen\'s room', () => {
+  const B = Math.min(28, Math.max(17, 2.311 * 9));   // --pz-b on a 900 px high window
   assert.equal(centredBox(mac, 'panel', 'outline').w, Math.round(Math.min(50 * B, 0.82 * 1440)));
   assert.equal(centredBox(mac, 'panel', 'check').w, Math.round(Math.min(42 * B, 0.82 * 1440)));
   assert.equal(centredBox(mac, 'panel', 'table').w, Math.round(Math.min(54 * B, 0.82 * 1440)));
@@ -42,7 +42,7 @@ test('the outline is 2D\'s panel: on a Mac its reading width (50 body sizes, 82%
   assert.equal(centredBox(ipad, 'panel').w, Math.round(0.7 * 820), 'an upright iPad\'s is 70% wide');
 });
 
-test('a summary table or a chart slide is one centred panel (2D visual): no words card, no data card, the table\'s own width', () => {
+test('a summary table or a chart slide is one centred panel: no words card, no data card, the table\'s own width', () => {
   assert.equal(centredKind('visual'), 'panel');
   const slide = { id: 's', kicker: '', title: 'T', line: '', visual: 'table', table: { rows: [] } } as never;
   const v = viewAt([{ kind: 'slide', slide } as never], { stop: 0, beat: 0 } as never);
@@ -53,7 +53,7 @@ test('a summary table or a chart slide is one centred panel (2D visual): no word
   assert.match(t, /TeachingCard panel/); assert.match(t, /TableCard/); assert.match(t, /ToolCard/);
 });
 
-test('the case is 2D\'s big centred card: 920 px at most (on a phone the one 8 px phone edge a side, 4 Dec UI review L-05), 70% on an upright iPad, centred both ways, never left (a phone on its side: the card column, centred down)', () => {
+test('the case is the big centred card: 920 px at most (phone: 8 px a side, 4 Dec UI review L-05), 70% on an upright iPad, centred, never left (phone on its side: the column)', () => {
   assert.equal(centredBox(mac, 'case').w, 920);
   assert.equal(centredBox(phone, 'case').w, 393 - 16);
   assert.equal(centredBox(ipad, 'case').w, Math.round(0.7 * 820));
@@ -78,7 +78,7 @@ test('the figure is framed whole behind them (nothing of the card is a blocker),
   assert.ok(p.free.w >= mac.w - 1 && p.free.h >= mac.h - 1);
   const t = planLayout(mac, [{ id: 'teach', slot: 'words', h: 300 }, { id: 'ladder', slot: 'data', h: 200 }]);
   assert.equal(t.cards.length, 2); assert.ok(t.cards[0]!.rect.x < 100, 'a teaching card stays at the left');
-  assert.equal(pzhOf({ w: 800, h: 1200, safe: phone.safe }), Math.min(12, 6), '2D\'s --pzh on a portrait tablet');
+  assert.equal(pzhOf({ w: 800, h: 1200, safe: phone.safe }), Math.min(12, 6), '--pzh on a portrait tablet');
 });
 
 test('behind a case card the camera keeps the slide\'s own framing (one shot, no back-out; owner 20 Nov) and the figure dips to 22%; a long outline zooms its contents down to fit (never under 12 px) before it splits', () => {
@@ -96,19 +96,19 @@ test('behind a case card the camera keeps the slide\'s own framing (one shot, no
   assert.match(readFileSync(new URL('../src/ui/cards/card-fit.ts', import.meta.url), 'utf8'), /FLOOR_PX \/ bodyPx/);
 });
 
-test('the card layer dresses them in 2D\'s own surfaces and veils the page behind the outline and the quick check', () => {
+test('the card layer dresses them in the lifted surfaces and veils the page behind the outline and the quick check', () => {
   const frame = readFileSync(new URL('../src/ui/cards/CardFrame.tsx', import.meta.url), 'utf8');
   assert.match(frame, /pz-panel/); assert.match(frame, /pz-case on/); assert.match(frame, /data-visual=\{entry\.id === 'title' \? 'outline'/);
   const layer = readFileSync(new URL('../src/ui/cards/CardLayer.tsx', import.meta.url), 'utf8');
   assert.match(layer, /pz-veil/); assert.match(layer, /view\.words === 'title' \|\| view\.words === 'check'/);
-  // (a tap on the case card goes on, as in 2D, except while its question waits for an answer: his pick 12 Dec 2026, interact-state.ts unanswered)
-  assert.match(layer, /e\.id === 'case' && e\.phase === 'in' \? \(\) => \{ if \(!justDragged\(\) && !unanswered\(view\?\.slide\)\) move\('next'\)/, 'a tap on the case card goes on, as in 2D');
+  // (a tap on the case card goes on, except while its question waits for an answer: his pick 12 Dec 2026, interact-state.ts unanswered)
+  assert.match(layer, /e\.id === 'case' && e\.phase === 'in' \? \(\) => \{ if \(!justDragged\(\) && !unanswered\(view\?\.slide\)\) move\('next'\)/, 'a tap on the case card goes on');
   const css = readFileSync(new URL('../src/ui/deck-ui.css', import.meta.url), 'utf8');
   assert.match(css, /\.dk-card\.pz-panel, \.deck-ui\.pz \.dk-card\.pz-case \{ position: relative/);
 });
 
-test('the measures are 2D\'s CSS (the lifted copy): the panel, the stacked panel, the case', () => {
-  // (the numbers are read from src/ui/styles, which began as 2D's CSS)
+test('the measures are the lifted CSS: the panel, the stacked panel, the case', () => {
+  // (the numbers are read from src/ui/styles, which holds the lifted CSS)
   const lifted = readFileSync(new URL('../src/ui/styles/app-04-presenter.css', import.meta.url), 'utf8') + readFileSync(new URL('../src/ui/styles/app-05-presenter-cards.css', import.meta.url), 'utf8');
   assert.match(lifted, /\.pz-panel \{[^}]*width: min\(1560px, calc\(100% - 2 \* max\(clamp\(16px, 3vw, 64px\)/);
   assert.match(lifted, /\.pz-panel \{[^}]*max-height: calc\(100% - 2 \* clamp\(16px, calc\(4 \* var\(--pzh\)\), 56px\)\)/);
@@ -118,7 +118,7 @@ test('the measures are 2D\'s CSS (the lifted copy): the panel, the stacked panel
   assert.match(lifted, /\.pz\.stack\.tab \.pz-case \{ width: 70%; \}/);
 });
 
-test('the six ladders are 2D\'s `.pz-panel.fill`: the screen\'s width, not a reading width', () => {
+test('the six ladders are the lifted `.pz-panel.fill`: the screen\'s width, not a reading width', () => {
   const full = centredBox(mac, 'panel', 'ladders').w, table = centredBox(mac, 'panel', 'table').w;
   assert.ok(full > table, 'wider than a table');
   assert.equal(full, Math.round(Math.min(1560, 1440 - 2 * Math.max(Math.min(64, Math.max(16, 0.03 * 1440)), 0))));

@@ -1,14 +1,14 @@
 import { clock, type Clock, type TimerId } from '../../clock/frame.ts';
 import { HOLD_MS, TAP_SLOP_TOUCH, CONTROLS, ABOVE, isFinger } from '../surface/gesture.ts';
-// The laser pointer of a talk (2D ink-gl.js: L switches it on and off; on an iPad, press and hold on the figure). In 2D it is a spotlight: the figure is as it is inside a window round
+// The laser pointer of a talk (L switches it on and off; on an iPad, press and hold on the figure). It is a spotlight: the figure is as it is inside a window round
 // the pointer and steps back under a veil of the stage's own colour outside it ("keep the figure lit as normal, and dim everything not laser", owner, 5 Nov), with a faint thin ring at
-// the window's edge in the pen's colour; no dot and no glow; the mouse arrow is hidden while it is on. It stays on from slide to slide (2D clears only the pen's strokes on a new slide)
+// the window's edge in the pen's colour; no dot and no glow; the mouse arrow is hidden while it is on. It stays on from slide to slide (a new slide clears only the pen's strokes)
 // and goes with the talk, with the window losing focus, and under the black screen.
 // Here the veil is five plates under the cards: a square the size of the window with the soft edge painted in it once, and four plain plates of the veil's colour that fill the screen
 // round it. A move writes `transform` only (the square is carried, the four are stretched), so nothing is painted again while the pointer moves; the fade is the group's `opacity`.
-// The window is the 2D one: R = min(W, H) x 0.09 between 50 and 100 px, soft from 0.8 R to 1.55 R. (Its stylesheet, laser.css, is imported where the talk's keys are: useDeckInput.ts.)
+// The window: R = min(W, H) x 0.09 between 50 and 100 px, soft from 0.8 R to 1.55 R. (Its stylesheet, laser.css, is imported where the talk's keys are: useDeckInput.ts.)
 
-/** 2D ink-gl.js: the press-and-hold time of a finger, how far it may wander, the veil's strength, and how long the click a lifted hold leaves is swallowed. */
+/** The press-and-hold time of a finger, how far it may wander, the veil's strength, and how long the click a lifted hold leaves is swallowed. */
 // (the hold and how far it may wander: the gesture table, surface/gesture.ts)
 export const VEIL = 0.62, EAT_MS = 600;
 export { HOLD_MS };
@@ -27,12 +27,12 @@ export function platesAt(x: number, y: number, w: number, h: number, R: number):
   return { hole: `translate(${cx - k}px, ${cy - k}px)`, top: box(0, 0, w, y0), bottom: box(0, y1, w, h), left: box(0, y0, x0, y1), right: box(x1, y0, w, y1) };
 }
 
-/** Whether a press is on the figure (2D offFig): not on a card, the pill, a list or any control, so a held button never becomes the laser and never loses its click. */
+/** Whether a press is on the figure: not on a card, the pill, a list or any control, so a held button never becomes the laser and never loses its click. */
 export const onFigure = (t: { closest?(sel: string): unknown } | null): boolean =>
   !!t?.closest && !t.closest(`.deck-ui, ${CONTROLS}, ${ABOVE}`) && !!t.closest('canvas, #stageView, #stageWrap');
 
 export interface Laser { toggle(): boolean; set(on: boolean): void; readonly on: boolean; dispose(): void }
-export interface LaserOptions { /** the talk can show it now (2D active(): not under the black screen) */ active?(): boolean }
+export interface LaserOptions { /** the talk can show it now (not under the black screen) */ active?(): boolean }
 
 export function createLaser(o: LaserOptions = {}, doc: Document = document, win: Window = window, c: Clock = clock): Laser {
   let on = false, x = 0, y = 0, has = false, hold: TimerId | null = null, holdId = -1, hx = 0, hy = 0, touchSpot = false, eat = 0, R = 0, W = 0, H = 0;

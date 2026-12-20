@@ -35,7 +35,7 @@ const dataEls = (column = false) => {
   return pos && card ? { pos, inner: column ? null : inner, also: words ? [words] : [], h: card.offsetHeight } : null;
 };
 
-/** The dock's finger (2D presenter.js dockTouch, and its far-touch: "swiping down or up anywhere on the slide should trigger as if I'm holding the handle"). A touch that turns up or down
+/** The dock's finger (presenter.js dockTouch, and its far-touch: "swiping down or up anywhere on the slide should trigger as if I'm holding the handle"). A touch that turns up or down
  *  anywhere on the slide that is not a control drives the data card: up pushes it away to its handle, down brings it back, following the finger, and it goes where it was heading when let go. */
 export function useDockSwipe(o: Opts) {
   const opts = useRef(o); opts.current = o;
@@ -96,7 +96,7 @@ export function useDockSwipe(o: Opts) {
   }, [o.enabled]);
 }
 
-/** A tap on the tucked card's edge: it comes back (2D: a tap on the handle opens the card). */
+/** A tap on the tucked card's edge: it comes back (a tap on the handle opens the card). */
 export function openDock(onSettle: (closed: boolean) => void): void {
   const els = dataEls();
   if (!els) { onSettle(false); return; }

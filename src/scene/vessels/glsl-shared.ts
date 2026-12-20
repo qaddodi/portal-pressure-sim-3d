@@ -11,8 +11,8 @@ import { GLOW_GATE_T, GLOW_LIFT } from '../glow.ts';
 import { STREAM_FLOOR, STREAM_SOFT_EDGE } from '../lenses/stream-melt.ts';
 import { LENS_PROFILE_GLSL } from '../lenses/profile-rows.ts';
 
-/** swellOf(idx, bD, kind): a vessel's live width against the one its tube was built at (the engine's diameter by the 2D figure's rule). Reads: useData, vdata, vdataSize. */
-export const SWELL_OF_GLSL = /* glsl */ `// a vessel's live width against the one its tube was built at (the engine's diameter by the 2D figure's rule), as the body of main() reads it for this vessel
+/** swellOf(idx, bD, kind): a vessel's live width against the one its tube was built at (the engine's diameter by the figure's rule). Reads: useData, vdata, vdataSize. */
+export const SWELL_OF_GLSL = /* glsl */ `// a vessel's live width against the one its tube was built at (the engine's diameter by the figure's rule), as the body of main() reads it for this vessel
 float swellOf(float idx, float bD, float kind) {
   if (useData < 0.5 || kind > 1.5) return 1.0;
   ivec2 tm = ivec2(int(mod(idx, vdataSize.x)), int(floor(idx / vdataSize.x)));
@@ -286,7 +286,7 @@ vec2 seamStitch(vec4 A, vec4 B, float sl, float aa, float rr, float fwAcr) {
 
 /** The stent in the Circuit, the surgical stitches, the stump's tie and the wedge's amber column, painted on the tube (a part of main, in its own locals: c, across, pxArc, fwPx, fwTh, fwAcr, inkT; with braidU, inkColor, inkColorCirc, stentU, stentWire, stentGoldC, seamA, seamB, stump, wedge, wedgeD, wedgeCol, circT, len, vU, vR, vR0, vArcLen, vUv, and what the stent's heading needs). Spliced exactly where it stood in vessels/shaders.ts. */
 export const PROCEDURE_MARKS_GLSL = /* glsl */ `  ${THREAD_GLSL}   // (a pale suture and its dark edge, on every look)
-  // the stent in the Circuit (the 3D device is the body's; the map draws it on the shunt's own lane, as 2D does): the bare open cells (rings of five crowns, every other one turned half a crown), the gold band where the
+  // the stent in the Circuit (the map draws it on the shunt's lane): the bare open cells (rings of five crowns, alternate ones turned half a crown), the gold band where the
   // graft starts, the nested rings along the graft and the graft's faint sleeve, all sized by the lumen (a twelfth of its half width is the mocks' unit, stent-build.ts), eased in with the morph
   if (stentU.x > 0.001 && circT > 0.001 && vUv.x > stentU.y && vUv.x < stentU.z) {
     float kS = stentU.x * circT, Lw = vArcLen * vU, s = vUv.x * Lw, un = max(vR0, 0.3) / 12.0, s0 = stentU.y * Lw, sE = stentU.z * Lw, sB = s0 + stentU.w * vR0;
@@ -333,8 +333,8 @@ export const PROCEDURE_MARKS_GLSL = /* glsl */ `  ${THREAD_GLSL}   // (a pale su
     float braidEnd = smoothstep(braidU.y * Lw, braidU.y * Lw + rB, vUv.x * Lw) * (1.0 - smoothstep(braidU.z * Lw - rB, braidU.z * Lw, vUv.x * Lw));
     c = mix(c, mix(inkColor, inkColorCirc, circT), braidU.x * braidEnd * max(0.84 * nearW, 0.18 * farW));
   }
-  // the running stitch at a surgical shunt's sewn end (suture-marks.js seamDashes): dashes along the curve where the host's wall crosses the shunt (a slanted curve, found on the 2D courses), a dark halo under a thin thread,
-  // with the 2D's thread and edge colours; a shunt in no host keeps 2D's three ticks. The distance to the curve is taken square to it (its slant against the tube's half width).
+  // the running stitch at a surgical shunt's sewn end (suture-marks.js seamDashes): dashes along the curve where the host's wall crosses the shunt (a slanted curve), a dark halo under a thin thread,
+  // with the thread and edge colours; a shunt in no host keeps the three ticks. The distance to the curve is taken square to it (its slant against the tube's half width).
   if ((seamA[0].x > 0.0 || seamA[1].x > 0.0) && circT < 0.001) {
     float Lw = len * vU, aF = vUv.x * Lw, aa = clamp(across, -1.0, 1.0), rr = max(vR, 0.3), tw = 0.0, te = 0.0;
     for (int e = 0; e < 2; e++) {
@@ -372,7 +372,7 @@ export const PROCEDURE_MARKS_GLSL = /* glsl */ `  ${THREAD_GLSL}   // (a pale su
     c = mix(c, wedgeCol, WEDGE_A * wa * (1.0 - inkT));   // (under the outline: the vessel's line stays)
   }`;
 
-/** A free end's fade at one place (2D's TIP_FADE, ART_FADE, FADE_DOWN_Y, FADE_IN, SIN_FADE) and the cava end's ease: `fa` in, `fa` out; at `uv.x` along the vessel, `position.xy` in the figure, with `mapFa` its Circuit fade. Reads: fadeMode, fadeA, fadeLine, circT, stump, circShare, len, vU, cavaEnd. Spliced exactly where it stood in vessels/shaders.ts. */
+/** A free end's fade at one place (TIP_FADE, ART_FADE, FADE_DOWN_Y, FADE_IN, SIN_FADE) and the cava end's ease: `fa` in, `fa` out; `mapFa` its Circuit fade. Reads: fadeMode, fadeA, fadeLine. */
 export const FADE_ALPHA_GLSL = /* glsl */ `  if (fadeMode > 2.5) {
     // tube-geo.js tubeAlpha: the projection of the point on the line
     vec2 fd = fadeLine.zw - fadeLine.xy;

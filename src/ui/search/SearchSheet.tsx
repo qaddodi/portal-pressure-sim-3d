@@ -1,4 +1,4 @@
-// Search (Ctrl or Cmd K, "/", or the top bar's Search): the 2D palette. A field and a list; ↑ ↓ choose, Enter runs, Esc closes. A number in the field is the argument
+// Search (Ctrl or Cmd K, "/", or the top bar's Search): the palette. A field and a list; ↑ ↓ choose, Enter runs, Esc closes. A number in the field is the argument
 // ("tips 8"). An empty field offers a few of what works; "Nothing matches" says what to try. A size-l dialog of the dialog shell (surface/Dialog.tsx; owner, 27 Nov: Search becomes
 // a dialog): the shell centres it, makes it a sheet that rests on the keyboard on a phone, fades it, and closes it on Esc, a press outside, its X and a pull down.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -15,6 +15,7 @@ import { Dialog } from '../surface/Dialog.tsx';
 import { CloseX, Field } from '../surface/parts.tsx';
 import { useSurfaceMode } from '../surface/mode.ts';
 import type { CancelBy } from '../surface/dialog-fit.ts';
+import { Control } from '../surface/Button.tsx';
 
 // (a press outside is recorded, so the tail of that press on Search's own opener does not open it again: store.ts closeByPress)
 const cancel = (by: CancelBy) => { if (by === 'press') useShell.getState().closeByPress(); else useShell.getState().close(); };
@@ -24,7 +25,8 @@ export function SearchSheet() {
   const phone = useSurfaceMode() === 'sheet';
   const [q, setQ] = useState('');
   const [at, setAt] = useState(0);
-  const input = useRef<HTMLInputElement>(null), listEl = useRef<HTMLDivElement>(null), hl = useRef<HTMLDivElement>(null), rowEls = useRef<(HTMLButtonElement | null)[]>([]), pt = useRef<[number, number]>([-1, -1]);   // (pt: a list that scrolls under a still pointer sends a move at the same spot: the keyboard keeps the highlight then, as 2D does)
+  const input = useRef<HTMLInputElement>(null), listEl = useRef<HTMLDivElement>(null), hl = useRef<HTMLDivElement>(null), rowEls = useRef<(HTMLButtonElement | null)[]>([]),
+    pt = useRef<[number, number]>([-1, -1]);   // (pt: a list scrolling under a still pointer sends a move at the same spot: the keyboard keeps the highlight)
   const cmds = useMemo(() => (open ? buildCommands(startTalk) : []), [open]);
   const hits = useMemo(() => search(cmds, q, UI.search.emptyOrder), [cmds, q]);
   // The field takes focus in the very commit that shows the palette (owner, 20 Nov: "when i hit search or / the search bar should be in focus right away so i can type"): it is the
@@ -34,8 +36,8 @@ export function SearchSheet() {
   useLayoutEffect(() => { if (open) { setQ(''); setAt(0); } }, [open]);
   useEffect(() => { setAt(0); }, [q]);
   useEffect(() => { document.getElementById(`pal-opt-${at}`)?.scrollIntoView({ block: 'nearest' }); }, [at]);
-  // The highlight (2D palette.js place/snapNow): ONE piece under the rows, sized once to the row it first lands on and then moved by translate and scale only (on --d-flip, app-03-layouts.css .pal-glide),
-  // so the arrow keys and the pointer glide it with no layout work. Root cause of "the menu doesn't highlight my choice" (owner, 20 Nov): 2D's rows draw `.on` as a transparent row and leave the tint to
+  // The highlight (palette.js place/snapNow): ONE piece under the rows, sized once to the row it first lands on and then moved by translate and scale only (on --d-flip, .pal-glide),
+  // so the arrow keys and pointer glide it with no layout work. Root cause of "the menu doesn't highlight my choice" (owner, 20 Nov): the rows draw `.on` as a transparent row and leave the tint to
   // this piece (`.pal-list.glides .pal-item.on { background: transparent }`); the port copied those rules but made no `glides` list and no `.pal-glide`, so the active row had no fill at all.
   // The rows' boxes are read once per list drawn or resize (never in a key or a pointer move); a new list, the first placement and a resize put it there with no glide (`still`).
   const geom = useRef<number[][]>([]), size = useRef<[number, number]>([0, 0]), at0 = useRef(0), measuring = useRef(0), live = useRef(false);
@@ -49,7 +51,7 @@ export function SearchSheet() {
       el.classList.add('still');
       size.current = [w, h]; el.style.width = `${w}px`; el.style.height = `${h}px`;
       el.style.translate = `${x}px ${y}px`; el.style.scale = ''; el.style.opacity = '1';
-      void readMetric(el, 'offsetWidth');   // the new place is drawn with no transition, then it is let go (2D: 'still' is dropped a frame later)
+      void readMetric(el, 'offsetWidth');   // the new place is drawn with no transition, then it is let go ('still' is dropped a frame later)
       el.classList.remove('still');
       return;
     }
@@ -86,7 +88,7 @@ export function SearchSheet() {
     else if (e.key === 'Enter') { e.preventDefault(); run(at); }
   };
   // closing: the shell fades it (leaveMs('dialog')); the list stays as it was until it has gone
-  // 2D palette.js markup: .pal (.pal-top: icon, field, close; .pal-list of .pal-item; .pal-foot), on the 2D stylesheet; the shell's layer is its backdrop
+  // The palette.js markup: .pal (.pal-top: icon, field, close; .pal-list of .pal-item; .pal-foot), on the stylesheet; the shell's layer is its backdrop
   return (
     <Dialog id="search" size="l" open={open} label="Search" onCancel={cancel} initialFocus={input} className="pal">
       <div className="pal-top">
@@ -100,11 +102,14 @@ export function SearchSheet() {
         {hits.length === 0 ? (
           <div className="pal-empty"><b>{noMatch(q)}</b>{q ? NO_MATCH_HELP : null}</div>
         ) : hits.map((h, i) => (
-          <button key={`${h.c.group}/${h.c.title}`} ref={(b) => { rowEls.current[i] = b; }} id={`pal-opt-${i}`} type="button" tabIndex={-1} role="option" className={`pal-item${i === at ? ' on' : ''}`} aria-selected={i === at} onPointerMove={(e) => { if (e.clientX === pt.current[0] && e.clientY === pt.current[1]) return; pt.current = [e.clientX, e.clientY]; setAt(i); }} onClick={() => run(i)}>
+          <Control key={`${h.c.group}/${h.c.title}`} ref={(b) => { rowEls.current[i] = b; }} id={`pal-opt-${i}`}
+            type="button" tabIndex={-1} role="option" className={`pal-item${i === at ? ' on' : ''}`} aria-selected={i === at}
+            onPointerMove={(e) => { if (e.clientX === pt.current[0] && e.clientY === pt.current[1]) return; pt.current = [e.clientX, e.clientY]; setAt(i); }}
+            onClick={() => run(i)}>
             <span className="pal-g">{h.c.group}</span>
             <span className="pal-t">{h.c.title}{h.num != null && h.c.num ? <b> → {h.num} {h.c.num}</b> : null}</span>
             {h.c.hint && h.num == null && <span className="pal-h">{h.c.hint}</span>}
-          </button>
+          </Control>
         ))}
       </div>
       <div className="pal-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>to move</span><span><kbd>Enter</kbd>to run</span><span><kbd>Esc</kbd>to close</span></div>

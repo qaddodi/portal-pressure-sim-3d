@@ -1,4 +1,4 @@
-// The registry entry of the two walls (2D visual: 'walls'): the intestinal capillary and the hepatic sinusoid.
+// The registry entry of the two walls (visual: 'walls'): the intestinal capillary and the hepatic sinusoid.
 import type { ChartKind } from '../registry.ts';
 import { wallsFrame } from './frame.ts';
 

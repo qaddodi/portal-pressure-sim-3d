@@ -1,4 +1,4 @@
-// The scope ring and its lens (audit 22 Nov, area E item 7): the 2D rule (scope-lens-rule.js, copied as it is) picks the slides in every deck, the ring is the scene's GPU quad in world units that eases in and out,
+// The scope ring and its lens (audit 22 Nov, area E item 7): the rule (scope-lens-rule.js, copied) picks the slides in every deck, the ring is the scene's GPU quad in world units easing in and out,
 // the gate keeps it up through a patient loading, and the lens opens in free space. Pure: no browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,9 +10,9 @@ import { stopsOf, viewAt } from '../src/ui/deck/presenter-machine.ts';
 import { wantOf } from '../src/ui/scope/scope-want.ts';
 import { stepGate, newGate, GONE_MS } from '../src/ui/scope/scope-gate.ts';
 import { captionOf } from '../src/ui/scope/scope-caption.ts';
-import { RING, BADGE_R, badgeAt, scopeLensFor, scopeGrows, placeLens, lensFits, lensCentre, coneLines, ringHit } from '../src/scene/disease/copied/scope-lens-rule.js';
+import { RING, BADGE_R, badgeAt, scopeLensFor, scopeGrows, placeLens, lensFits, lensCentre, coneLines, ringHit } from '../src/scene/disease/kit/scope-lens-rule.js';
 import { ScopeRing, RING_VS, RING_FS, RING_REST, type ScopeRingScreen } from '../src/scene/disease/scope-ring.ts';
-import { UNITS_PER_SCENE as U, x3, y3 } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE as U, x3, y3 } from '../src/scene/figure-frame.ts';
 import type { Deck } from '../src/decks/schema.ts';
 
 const ids = UI.decks.map((d) => d.id);
@@ -27,7 +27,7 @@ function slidePos(deck: Deck, i: number) {
   return { stops, pos: { stop, beat } };
 }
 
-test('every slide the 2D rule picks gets the ring, in every deck; no other does', () => {
+test('every slide the rule picks gets the ring, in every deck; no other does', () => {
   let picked = 0, slides = 0;
   const per: Record<string, number> = {};
   for (const { id, deck } of decks) {
@@ -37,7 +37,7 @@ test('every slide the 2D rule picks gets the ring, in every deck; no other does'
       slides++;
       const rule = !!scopeLensFor(c);
       if (viewAt(stops, pos).words === 'case') return;   // (a case card that could not be left: nothing measured yet)
-      assert.equal(w.want, rule, `${id}/${s.id}: the ring follows the 2D rule`);
+      assert.equal(w.want, rule, `${id}/${s.id}: the ring follows the rule`);
       assert.equal(w.grows, rule && !!scopeGrows(c), `${id}/${s.id}: grows`);
       assert.equal(w.auto, rule, `${id}/${s.id}: the lens opens by itself on every slide that has the ring, and on no other`);
       if (rule) { picked++; per[id] = (per[id] ?? 0) + 1; }
@@ -63,7 +63,7 @@ test('the rule: an author says no, a card that is the scope, a visual or a table
   assert.equal(scopeGrows({ cam: 'varices' }), false);
 });
 
-test('a slide written for 3D (no copied 2D slide) is asked the same rule', () => {
+test('a slide written for 3D (no copied slide) is asked the same rule', () => {
   const deck = { id: 'native', title: 't', slides: [{ id: 'a', kicker: '', title: '', line: '', notes: '', shot: 'varices' }, { id: 'b', kicker: '', title: '', line: '', notes: '', shot: 'play', scene: { labels: ['VAR'] } }, { id: 'c', kicker: '', title: '', line: '', notes: '', shot: 'play' }] } as unknown as Deck;
   const stops = stopsOf(deck), at = (i: number) => wantOf(stops, { stop: stops.findIndex((s) => s.kind === 'slide' && s.slide === deck.slides[i]), beat: 0 }, deck.id);
   assert.equal(at(0).want, true); assert.equal(at(1).want, true); assert.equal(at(2).want, false);
@@ -182,7 +182,7 @@ test('the ring is one quad in world units drawn by the GPU: it faces the camera,
   r.dispose();
 });
 
-test('the ring on the screen: its radius is the 2D ring\'s in the figure\'s units, whatever the zoom; it has no badge (L9); the bleed patch is a rectangle', () => {
+test('the ring on the screen: its radius is the ring\'s in the figure\'s units, whatever the zoom; it has no badge (L9); the bleed patch is a rectangle', () => {
   const r = new ScopeRing(), body = new Group();
   body.add(r.group); body.updateMatrixWorld(true);
   for (const sc of [100, 400, 1500]) {
@@ -276,7 +276,7 @@ test('the ruler across the varices stands clear of the ring and its badge, above
 // Capture 52ef8e63: the ring stood up the esophagus and the "Bleeding varix" words at the tear. While a varix bleeds the ring stands on the tear (eased, never a jump), and goes back after.
 test('the ring stands on the tear while a varix bleeds and eases there and back', async () => {
   const { tearPoint } = await import('../src/scene/disease/tear.ts');
-  const { RING } = await import('../src/scene/disease/copied/scope-lens-rule.js');
+  const { RING } = await import('../src/scene/disease/kit/scope-lens-rule.js');
   const r = new ScopeRing();
   r.set(true, false); r.step(1, true);
   assert.deepEqual([...r.centre()], [RING_REST.x, RING_REST.y]);

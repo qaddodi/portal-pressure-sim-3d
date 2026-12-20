@@ -5,7 +5,7 @@ import { createClock } from '../src/clock/frame.ts';
 import { createRail, throwAt, followOf, commitOf, speedOf, RAIL_MS, THROW_IN, THROW_OUT, FIRST_MS, OUT_DONE, STAGGER, PARALLAX, type Styled } from '../src/ui/cards/rail.ts';
 
 // Mohammad, 20 Nov: cards appeared one before the other and grew as they came in; the slide change should move the cards out of view (forward right to left, back
-// left to right), the new ones come in from the other side, and on a phone the cards follow the finger. 2D's card-throw.js, kept, then refined.
+// left to right), the new ones come in from the other side, and on a phone the cards follow the finger. the card-throw.js, kept, then refined.
 const el = (): Styled & { v: Record<string, string> } => {
   const v: Record<string, string> = {};
   const style = { setProperty: (n: string, x: string) => { v[n] = x; }, removeProperty: (n: string) => { delete v[n]; return ''; }, get transform() { return v.transform ?? ''; }, get opacity() { return v.opacity ?? ''; } };
@@ -20,7 +20,7 @@ const world = () => {
 };
 const xOf = (e: { v: Record<string, string> }) => parseFloat(/-?[\d.]+/.exec(e.v.transform ?? '')?.[0] ?? '0');
 
-test('2D\'s curve and times: out is gone by 80% of its time, in whole by 60%, fading smoothly (never a pop), no overshoot', () => {
+test('the curve and times: out is gone by 80% of its time, in whole by 60%, fading smoothly (never a pop), no overshoot', () => {
   assert.equal(RAIL_MS, 560); assert.equal(THROW_IN, 56); assert.equal(STAGGER, 40);
   assert.equal(throwAt('out', 0, { x: 0, o: 1 }, { x: -300, o: 0 }).o, 1);
   assert.equal(throwAt('out', 0.8, { x: 0, o: 1 }, { x: -56, o: 0 }).o, 0);
@@ -114,8 +114,8 @@ test('the cards come in together, whole: a card is let in only by the group\'s g
   assert.doesNotMatch(frame, /onAnimationEnd/);
 });
 
-// Mohammad, 20 Nov: "when i finish the slides, the whole thing goes black". 2D ends the talk on a Next past the last slide (presenter.js next(): `else stop()`), and
-// 3D's quick check (2D has none) is veiled so softly that the figure the talk ended on stays in view.
+// Mohammad, 20 Nov: "when i finish the slides, the whole thing goes black". The talk ends on a Next past the last slide (presenter.js next(): `else stop()`), and
+// 3D's quick check is veiled so softly that the figure the talk ended on stays in view.
 test('a Next from the last stop, with no page left, ends the talk; the quick check keeps the figure in view', async () => {
   const { atEnd } = await import('../src/ui/ui-store.ts');
   const stops = [{ kind: 'title' }, { kind: 'check' }] as never;
@@ -157,7 +157,7 @@ test('under Reduce Motion nothing travels but nothing pops: a fade of at least 2
   assert.ok(parseFloat(a[0]!.v.opacity ?? '0') < 0.5, 'not in one frame');
 });
 
-// Mohammad (no Reduce Motion): the new card still "fades in place". The lifted 2D rule `.pz-shade.pz-card:not(.stack)` carries a 420 ms transition on transform and
+// Mohammad (no Reduce Motion): the new card still "fades in place". The lifted rule `.pz-shade.pz-card:not(.stack)` carries a 420 ms transition on transform and
 // opacity, 120 ms delayed; each frame's inline write restarted it, so nothing moved until the writes stopped and then the card eased to its place.
 test('a card moved by the rail has its CSS transition switched off while it moves, and given back at rest', () => {
   const { rail, tick } = world();
@@ -201,7 +201,7 @@ test('a card whose words grow is revealed in the measuring callback, and a swipe
   assert.match(frame, /growNow\(h\); shrinkNow\(h\);\s*\n\s*onHeight\(/, 'the card grows before the frame is painted, not a React round trip later');
   const layer = readFileSync(new URL('../src/ui/cards/CardLayer.tsx', import.meta.url), 'utf8');
   assert.match(layer, /can: \(dx\) => !cardZoom\.on && \(pages > 1 \|\| \(dx < 0 && atEnd\(useUi\.getState\(\)\)\)/, 'a sideways drag is allowed on the last slide');
-  assert.match(layer, /m === 'next' && atEnd\(useUi\.getState\(\)\)\) finishTalk\(\)/, 'a swipe on the last slide ends the talk');
+  assert.match(layer, /m === 'next'\) advance\('swipe'\)/, 'a swipe on the last slide goes through the one Next (the first swipe arms, the second ends the talk)');
   const fin = readFileSync(new URL('../src/ui/cards/finish.ts', import.meta.url), 'utf8');
   assert.match(fin, /stopTalk\(\)/, 'Finish ends the talk through the one exit');
   const talk = readFileSync(new URL('../src/ui/shell/talk.ts', import.meta.url), 'utf8');
@@ -245,4 +245,12 @@ test('a frame that holds the whole way out sends the new cards in with what is l
   tick(16); tick(16);
   assert.equal(out[0]!.v.opacity, '0', 'the old card is out');
   assert.equal(inn[0]!.v.transform, undefined, 'and the new one is in, in the same frame');
+});
+
+// Mohammad, 19 Dec: "A: check mark, word on Mac". The first swipe past the last slide only eases the cards back; the second, within the window, finishes.
+test('a swipe past the last stop arms first and a second one finishes; a press finishes at once', async () => {
+  const { endTalk, swipeEndArmed } = await import('../src/ui/cards/advance.ts');
+  assert.equal(swipeEndArmed(), false);
+  assert.equal(endTalk('swipe'), 'armed', 'the first swipe only bumps the card');
+  assert.equal(swipeEndArmed(), true, 'and arms the second');
 });

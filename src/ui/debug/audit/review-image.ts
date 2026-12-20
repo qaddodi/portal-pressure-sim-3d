@@ -6,7 +6,7 @@ import type { ImageTool, Thumb } from './review-pack.ts';
 
 type Surface = HTMLCanvasElement;
 
-// (a page canvas, 2D only: an OffscreenCanvas is for the workers alone, tests/webgl-budget.test.ts; the preview is small and made after the run)
+// (a page canvas only: an OffscreenCanvas is for the workers alone, tests/webgl-budget.test.ts; the preview is small and made after the run)
 const surface = (w: number, h: number): Surface => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const encodeTo = (c: Surface, type: string, q: number): Promise<Blob | null> => new Promise((ok) => { c.toBlob((b) => ok(b), type, q); });
 

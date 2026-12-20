@@ -1,9 +1,9 @@
 @layer numbers {
 /* FIGURES (2 Dec 2026, W3): which digits a letter is drawn in. Digits are proportional unless a column or a live counter needs them still (24 Nov 2026, captures a47f69ea, cfd1b272: "1 00", "Below 1 2", "21 .2"):
    a tabular "1" is a cell wider than its ink. This is the whole rule, in the layer that names it (`numbers`, after every component and the humanized sheets, before a11y), so it wins by its layer and
-   never by `!important`. Until now it was a stack of `!important` declarations, answering the lifted 2D sheet's last rule (`* { font-variant-numeric: tabular-nums !important }`, app-11-deck-visuals.css),
+   never by `!important`. Until now it was a stack of `!important` declarations, answering the base sheet's last rule (`* { font-variant-numeric: tabular-nums !important }`, app-11-deck-visuals.css),
    which is gone: the page's one universal rule is the proportional one below. Among these rules the usual cascade holds: the more specific wins, and a tie goes to the later one (the order here is the order
-   the sheets loaded in before: css3d-over-2d.css, deck-ui.css, then labels.css). A plain `font-variant-numeric: tabular-nums` in a component's rule loses to the universal rule here, as it always did;
+   the sheets loaded in before: base-overrides.css, deck-ui.css, then labels.css). A plain `font-variant-numeric: tabular-nums` in a component's rule loses to the universal rule here, as it always did;
    the list further down is the only place a figure is held to a cell: a column that must line up (tables, key-value rows, a legend's numbers) or a number that counts or ticks in place (clocks, slide counter,
    speed, Doppler velocity, chart axes). An inline `font-variant-numeric` (charts/text-layer.ts writes its own, important) still wins over all of this. tests/numbers-proportional.test.ts pins it. */
 /* A counter that has stopped is read as words: the tabular "1" of "14 days later" stood apart from its "4" as "1 4" (Ascites 14; Next bleed 9, capture 6ec6d323: "10 months later" read "1 0"). */

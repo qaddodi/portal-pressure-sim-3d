@@ -1,4 +1,4 @@
-// The motion rules (the 2D app's watch/motion-rules.js, over the 3D app's recorder): each judges the recorder's last seconds of samples. A sample is
+// The motion rules (the watch/motion-rules.js, over the 3D app's recorder): each judges the recorder's last seconds of samples. A sample is
 //   { t, c: [k, x, y], L: [[name, x, y, w, h, alpha, crossing]...], K: [[id, x, y, w, h, alpha]...], W: [1 | 0 per card: has words] }
 // where c is the camera's mark (the hand's zoom k and where the figure's anchor lands on the stage, so a shot, an orbit or a pinch all move it). Pure: no DOM, no page.
 import { DIM_ALPHA } from '../limits.ts';

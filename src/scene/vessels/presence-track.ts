@@ -1,15 +1,15 @@
 // A vessel that comes and goes (a collateral opening or closing, an arterioportal shunt, the epigastric veins) never pops: it draws on along its flow
-// and retracts back, as the 2D figure does (stage-tubes.js startExit). A change between solid and dotted (an open collateral that closes while
+// and retracts back, as the figure does (stage-tubes.js startExit). A change between solid and dotted (an open collateral that closes while
 // potential collaterals are on) retracts the one and draws on the other. All of it is the shader's `reveal`, so nothing is rebuilt.
 import { NETWORK_BY_ID, SEGMENT_OF, type Presence } from './network.ts';
 import type { VesselObject } from './vessel-object.ts';
 import { easeCamera } from '../gesture/ease.ts';
 
-/** How long each kind of vessel takes to draw on and to retract, ms, and the one curve they share: 2D's `easeInOut` (the quintic `easeCamera`), never a straight line. Copied from 2D, which keeps them in
+/** How long each vessel kind takes to draw on and retract, ms, and the one curve they share: `easeInOut` (the quintic `easeCamera`), never linear. Their values:
  *  stage-transitions.js (trackChanges, startExit: the Meso-Rex graft REX_GROW_MS 2600 in and 1200 out, a shunt 900 and 700, a caput vein or the caudate's own lane 1500 and 1100) and collateral-front.js (FRONT_MS 1150
  *  both ways: a collateral opens from its high-pressure end in "about a second"). */
 export const PRESENCE_TIMES = { rex: { in: 2600, out: 1200 }, shunt: { in: 900, out: 700 }, collateral: { in: 1150, out: 1150 }, other: { in: 1500, out: 1100 } } as const;
-/** The draw-on and retract times of the vessel `id`: by its kind, as 2D's. */
+/** The draw-on and retract times of the vessel `id`: by its kind. */
 export function presenceMs(id: string): { in: number; out: number } {
   const v = NETWORK_BY_ID.get(id);
   if (!v) return PRESENCE_TIMES.other;
@@ -80,7 +80,7 @@ export class PresenceTracks {
     o.setReveal(t.amount);
   }
 
-  /** Returns true while anything is drawing on or retracting. A vessel draws on over its kind's `in` time and retracts over its `out` time (PRESENCE_TIMES), both on 2D's easeInOut: the share of the time gone moves
+  /** True while anything draws on or retracts. A vessel draws on over its kind's `in` time and retracts over its `out` time (PRESENCE_TIMES), both on easeInOut: the share of the time gone moves
    *  straight, and what is drawn is its curve, so one that turns round half way (a collateral that closes as it opens) turns from where it is, never from a jump. */
   step(dtMs: number): boolean {
     let moving = false;

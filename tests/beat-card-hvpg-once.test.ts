@@ -1,4 +1,4 @@
-// "HVPG 15.6" stood three times on a beat card in the photo: the card's own header, the narrow plot's top line, and the gap's label (on a wide card the column's block is a fourth). The 2D canvas card
+// "HVPG 15.6" stood three times on a beat card in the photo: the card's own header, the narrow plot's top line, and the gap's label (on a wide card the column's block is a fourth). The canvas card
 // had no header, so beatFrame draws the number; the slide's BeatCard has one, so it asks for the frame without (`headed`).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

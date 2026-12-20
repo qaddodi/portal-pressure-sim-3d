@@ -1,4 +1,4 @@
-// Junction skins drawn as three copies (docs/junction-skin-spec.md 10.4): a junction with an arm the 2D figure draws behind the organs (the cava, the SVC's pieces) is ONE geometry on three meshes, front, solid and veil, each weighted by the arms' own
+// Junction skins as 3 copies (docs/junction-skin-spec.md 10.4): a junction with an arm drawn behind the organs is ONE geometry on three meshes (front, solid, veil), each weighted by the arms' own
 // shares of those copies, so a skin is never visible where its arms are not (Mohammad saw a stray floating skin). Node only: the real scene, no browser.
 import { GLOW_LAYER, VESSEL_LAYER } from '../src/scene/compositor.ts';
 import { test } from 'node:test';
@@ -26,7 +26,7 @@ function withScene<T>(f: (s: CelScene, built: Built[]) => T): T {
   // (a node that fell back is listed with no draw: left out)
   try { return f(s, (s as unknown as Inner).skins.built.filter((b) => b.draw)); } finally { s.dispose(); setSmoothJoins(was); }
 }
-// (placed anatomy: the SVC's two junctions are two skins, SVC_E and SVC, 6.2 radii apart (the 2D figure's 0.9 merged them, cuts.ts MIN_STUB_R), and IVCS, the hepatic veins' ostia on the cava, is one five-arm skin (round 18) whose cava arms are
+// (placed: the SVC's two junctions are two skins, SVC_E and SVC, 6.2 radii apart (0.9 merged them, cuts.ts MIN_STUB_R), and IVCS, the hepatic ostia, is a five-arm skin (round 18) whose cava arms are
 //  behind the organs too. The cluster down the lower cava (IVCI, IVC_M, IVC_C, IVC_P: the junction table's rows on that vein) is one skin, keyed by the nodes it is made of. WHICH junctions have an arm behind the organs is read from the
 //  junction list and BACK_EDGES, never typed: a row the table moves reaches this test with no edit. The other skins with a back arm are pinned by the plain-junction test below)
 const BACK_NODES: string[] = findSkinJunctions().filter((j) => j.arms.some((a) => BACK_EDGES.has(a.vesselId))).map((j) => j.node);

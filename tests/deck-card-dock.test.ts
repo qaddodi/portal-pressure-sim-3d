@@ -5,7 +5,7 @@ import { createClock } from '../src/clock/frame.ts';
 import { createDock, closedPx, shows, settleOf, translateAt, DOCK_MS, FADE_MS } from '../src/ui/cards/dock.ts';
 import { planLayout } from '../src/ui/layout/plan.ts';
 
-// Mohammad, 20 Nov: on mobile "when I swipe up the instrument card doesn't move up slowly and hide except a little handle, then I can swipe anywhere down to open it". 2D's dock (presenter.js dockTouch):
+// Mohammad, 20 Nov, mobile "when I swipe up the instrument card doesn't move up slowly and hide except a little handle, then I can swipe anywhere down to open it". The dock (presenter.js dockTouch):
 // the card follows the finger, a flick (0.5 px/ms) or past half decides, it glides to its handle (GRIP 34) or back.
 const el = () => { const v: Record<string, string> = {}; return { v, style: { setProperty: (n: string, x: string) => { v[n] = x; }, removeProperty: (n: string) => { delete v[n]; return ''; } } }; };
 const world = () => {
@@ -15,7 +15,7 @@ const world = () => {
   return { dock, tick: (ms: number) => { t += ms; const f = cb; cb = null; f?.(t); } };
 };
 
-test('2D\'s numbers: the card goes all but its 34 px edge, its words fade over the last third, a flick or past half decides', () => {
+test('the numbers: the card goes all but its 34 px edge, its words fade over the last third, a flick or past half decides', () => {
   assert.equal(closedPx(300), 266);
   assert.equal(shows(0), 1); assert.equal(shows(1), 0); assert.ok(shows(0.9) > 0 && shows(0.9) < 1, 'the words fade over the last third');
   assert.equal(translateAt(1, 266), '0 -266.00px');

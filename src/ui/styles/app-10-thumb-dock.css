@@ -102,7 +102,7 @@ html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop
   /* A sheet moved by its content (has-plate, sheet-move.js) rises and sinks the same way, but by its content's translate alone under
      its still clip: no --sink is eased frame by frame on the main thread. The box holds (sheet-hold) so its leave still ends on it. */
   #app.thumb .treat-card.has-plate, #app.thumb .instrument-workspace.float-ui.entering.has-plate { animation: none; }
-  #app.thumb .treat-card.has-plate > :not(.tc-page), #app.thumb .instrument-workspace.float-ui.entering.has-plate > :not(.tc-page) { animation: sheet-rise var(--d-small) var(--ease) backwards; }
+  #app.thumb .treat-card.has-plate > :not(.tc-page), #app.thumb .instrument-workspace.float-ui.entering.has-plate > :not(.tc-page) { animation: sheet-rise var(--sheet-in) var(--ease) backwards; }
   /* (13 Nov 2026, menu recs C4) A switch (Treat to Tests, Layers to Settings, a vessel's card to Details) is one motion: the one coming in
      rises over the one going out while that one sinks behind the dock, each on its own 240 ms slide. Nothing crossfades, so two sheets of
      different heights never show two tops at once (the W4 crossfade did), and the spot is never empty: the new top passes the old one. */
@@ -144,7 +144,7 @@ html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop
    (4 Nov, Mohammad) The dock is never covered: the play bar, the timeline, the readouts and the tab row stay up and live, and every card
    and menu rests 8 px above the dock's top (--sheet-foot). Only the view pill, which floats in that slot, steps aside. It comes back
    a beat late (.3 s), so between two cards, while one has gone and the next is yet to rise, it does not blink in and out.) */
-.app.thumb:is(.dock-open, .menu-sheet-open) .vdock:not(.mini) > .nb-views, .app.thumb:has(#treatCard:not([hidden])) .vdock:not(.mini) > .nb-views { opacity: 0; pointer-events: none; translate: 0 var(--bar-sink, 0px); transition: none; }   /* (13 Nov 2026: gone at once. The pill lies above the sheets, in the dock, so a fade let its words show over a sheet already rising past it; the sheet's top passes it in its first few frames) */
+.app.thumb:is(.dock-open, .menu-sheet-open) .vdock:not(.mini) > .nb-views, .app.thumb.treat-up .vdock:not(.mini) > .nb-views { opacity: 0; pointer-events: none; translate: 0 var(--bar-sink, 0px); transition: none; }   /* (13 Nov 2026: gone at once. The pill lies above the sheets, in the dock, so a fade let its words show over a sheet already rising past it; the sheet's top passes it in its first few frames) */
 .app.thumb .vdock:not(.mini) > .nb-views { transition: opacity var(--d-small) var(--ease) .3s, translate var(--d-small) var(--ease) .3s; }
 /* (Open, the tab row's top hairline is its edge ring on the outer edge, as on a card: its own top border goes, with 1 px more padding, so no fill shows above the line.) */
 @media (prefers-reduced-motion: no-preference) { .app.thumb .vdock:not(.mini) { --bar-sink: 6px; } }   /* (the rise; with reduced motion the bar only fades) */
@@ -311,7 +311,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: va
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric { width: max-content; }
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric :is(.k, .v) { flex: none; overflow: visible; }
   .app:not(.thumb):not(.presenting) .vdock .tl-pin span { display: inline; }
-  .app:not(.thumb):not(.presenting) .vdock .tl-pin { width: auto; height: 34px; padding: 0 10px; gap: 6px; margin-left: 4px; border: 1px solid var(--border); color: var(--text); font-weight: 600; }
+  .app:not(.thumb):not(.presenting) .vdock .tl-pin { width: auto; height: var(--hit); padding: 0 10px; gap: 6px; margin-left: 4px; border: 1px solid var(--border); color: var(--text); font-weight: 600; }
   .app:not(.thumb):not(.presenting) .vdock .tl-pin[aria-pressed="true"] { background: var(--text); color: var(--stage-bg); border-color: transparent; --hv-bg: var(--text); --hv-bd: transparent; }
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric :is(.v, .unit) { overflow: visible; }
   .app:not(.thumb):not(.presenting) .vdock .stage-bar.bottom { height: 52px; min-height: 52px; padding-right: 12px; }   /* (Compare ends 12 px before the divider, the gap between the bar's other controls: it was 4, sweep 16 Oct) */

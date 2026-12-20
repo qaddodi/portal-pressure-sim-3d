@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { T } from '../src/ui/tests/copied/hvpg-clock.copied.js';
+import { T } from '../src/ui/tests/kit/hvpg-clock.js';
 import { readTaken, FREE_T, targetT } from '../src/ui/deck/cath-clock.ts';
 import { STEP_T } from '../src/ui/talk/hvpg-plan.ts';
 import { sceneSource } from './helpers/scene-source.ts';

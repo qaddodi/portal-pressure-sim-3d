@@ -1,4 +1,4 @@
-// The top bar's fit, ported from 2D main.js (publish: "the top bar keeps one row when everything fits"). Off a phone the bar first compacts step by step
+// The top bar's fit, ported from the main.js (publish: "the top bar keeps one row when everything fits"). Off a phone the bar first compacts step by step
 // (data-fit 1 to 3: shorter patient name, icon-only buttons) so the view and the lens stay on one row; two rows (.two-rows) only if even step 3 fails.
 // The thumb layout is two corner chips and always one row. The patient's name takes the first of its forms that fits: the full name on one line (l), the short form
 // on one line (s), the short form on two lines at 12 px (s2), then the compact form on two lines (c2); an upright phone starts at s2 (fitScenarioName).
@@ -16,7 +16,7 @@ export function pickFit(need: (fit: number) => number, avail: number, steps: num
   return { fit: steps, twoRows: true };
 }
 
-/** What the bar needs in one row: the patient pill, the view switch when it sits in the bar, the figure's pill and the actions pill, six gaps of 8 and 16 more (2D `need`). */
+/** What the bar needs in one row: the patient pill, the view switch when it sits in the bar, the figure's pill and the actions pill, six gaps of 8 and 16 more. */
 export const barNeed = (w: { id: number; seg: number; right: number; actions: number }): number => w.id + w.seg + w.right + w.actions + 6 * 8 + 16;
 
 /** The first of the forms that fits its room, widest first. */

@@ -6,8 +6,8 @@ import { shiftData, shiftTrail } from '../src/ui/charts/shift/data.ts';
 import { shiftEntry } from '../src/ui/charts/shift/entry.ts';
 import { ctxOf, eachLook, judge } from './charts-helpers.ts';
 
-// The expected numbers below were computed once by running the 2D app's own functions (tool-shift.js, lines 39 to 137) in node.
-test('the axis, the curve, the column, the thinning and the stages are the 2D functions', () => {
+// The expected numbers below were computed once by running the functions (tool-shift.js, lines 39 to 137) in node.
+test('the axis, the curve, the column, the thinning and the stages are the shift functions', () => {
   assert.deepEqual(topScale([100, 120, 160, 45, 230, 88]), { min: 0, max: 250, step: 50, ticks: [0, 50, 100, 150, 200, 250] });
   assert.deepEqual(topScale([100, 95, 110, 102]), { min: 80, max: 120, step: 20, ticks: [80, 100, 120] });
   assert.deepEqual(topScale([100, 300, 20]), { min: 0, max: 350, step: 50, ticks: [0, 50, 100, 150, 200, 250, 300, 350] });
@@ -110,7 +110,7 @@ test('the chart\'s SVR is MAP over CO, so CO x SVR is the MAP it names (hyperdyn
 // Audit af1c51a0 (iPhone, Hyperdynamic 5): the state's name was the slide's title ("Splanchnic vasodilation keeps the portal pressure high"), centred on its state, so its left end was cut off at the card's edge.
 // Every name under the lower panel now stands whole inside the card, in every deck that names a state by its title, at every width; one wider than the card is not drawn (text never shrinks, nothing is cut off).
 test('a state\'s name under the lower panel is never cut off by the card\'s edge, at any width, for the hyperdynamic deck\'s own states', async () => {
-  const { DECK } = await import('../src/decks/hp/data/hyperdynamic.copied.ts');
+  const { DECK } = await import('../src/decks/hp/data/hyperdynamic.ts');
   const { measure } = await import('../src/ui/charts/measure.ts');
   const { stageNameX } = await import('../src/ui/charts/shift/model.ts');
   assert.equal(stageNameX(10, 100, 300), 52, 'held 2 px inside the left edge');

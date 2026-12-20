@@ -1,4 +1,4 @@
-// Half the drawn width (px) of the vessel a station's caption stands beside, on the map as it is zoomed now: the caption keeps that much further off its line (2D `it.vw / 2`), so a
+// Half the drawn width (px) of the vessel a station's caption stands beside, on the map as it is zoomed now: the caption keeps that much further off its line, so a
 // thick map line never runs under its own name.
 import { LABEL_VESSEL } from '../../ui/action/read.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';

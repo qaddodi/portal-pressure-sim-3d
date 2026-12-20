@@ -46,7 +46,7 @@ function ring(id: string, end: 0 | 1) {
   return { c, r: dist(pts[0]!, c), pts };
 }
 
-test('the switch is off in the vessel code until the scene sets it, and off the courses are the 2D rule\'s own (no clamp, no point, the old caps and tapers)', () => {
+test('the switch is off in the vessel code until the scene sets it, and off the courses are the rule\'s own (no clamp, no point, the old caps and tapers)', () => {
   assert.equal(smoothJoinsOn(), false);
   for (const v of MAPPED) {
     const c = coursesOf(v, REST)[0]!;
@@ -84,7 +84,7 @@ test('a run-on carries on as one tube: the two end rings share one centre and on
     // (placed: one calibre per whole vessel (network.ts oneCalibre) makes the pieces of a vein equal, which leaves three unequal pairs)
     assert.ok(pairs > 25 && unequal >= 3, `${pairs} pairs, ${unequal} of unequal caliber`);
   });
-  // off, those unequal pairs keep their step (the 2D rule) (placed: one calibre per whole leaves no pair twice apart)
+  // off, those unequal pairs keep their step (placed: one calibre per whole leaves no pair twice apart)
   
 });
 
@@ -188,7 +188,7 @@ test('a free end tapers to a point instead of a round cap: the radius falls mono
   assert.ok(Math.abs(pointLength(0.02, 1) - 0.08) < 1e-12); assert.ok(Math.abs(pointLength(0.02, 0.1) - 0.04) < 1e-12);
 });
 
-test('a vessel with an alpha fade of its own never takes the radius taper (2D\'s TIP_FADE and the rest stay alpha fades)', () => {
+test('a vessel with an alpha fade of its own never takes the radius taper (TIP_FADE and the rest stay alpha fades)', () => {
   on(() => {
     for (const v of MAPPED) if (['V_SPL', 'V_INT', 'V_COL', 'A_HEP', 'V_KID_L'].includes(v.id)) assert.equal(coursesOf(v, REST)[0]!.point, undefined, v.id);
   });
@@ -332,7 +332,7 @@ test('a vein narrowing into a thin bed funnels over its whole length: its radius
   });
 });
 
-test('the centreline is the 2D course with smooth joins on too: snapping only moves a branch\'s end (within the trunk\'s reach, easing out over a quarter), and adds no wiggle (no extra turn reversals)', () => {
+test('the centreline is the course with smooth joins on too: snapping only moves a branch\'s end (within the trunk\'s reach, easing out over a quarter), no wiggle (no extra turn reversals)', () => {
   const sample = (v: (typeof MAPPED)[number]) => { const b = buildTubes(coursesOf(v, REST), tubularOf(v, 16), v.radius), run = b.runs[0]!, pos = b.geometry.getAttribute('position'); const cs: V3[] = []; for (let k = 0; k <= run.tubular; k++) { let x = 0, y = 0, z = 0; for (let j = 0; j < run.radial; j++) { const i = run.tubeStart + k * (run.radial + 1) + j; x += pos.getX(i); y += pos.getY(i); z += pos.getZ(i); } cs.push([x / run.radial, y / run.radial, z / run.radial]); } return cs; };
   const reversals = (cs: V3[]) => { let rev = 0, prev = 0; for (let k = 2; k < cs.length; k++) { const a = [cs[k - 1]![0] - cs[k - 2]![0], cs[k - 1]![1] - cs[k - 2]![1]], c = [cs[k]![0] - cs[k - 1]![0], cs[k]![1] - cs[k - 1]![1]]; const ang = Math.atan2(a[0]! * c[1]! - a[1]! * c[0]!, a[0]! * c[0]! + a[1]! * c[1]!) * 180 / Math.PI; const sg = Math.abs(ang) > 0.5 ? Math.sign(ang) : 0; if (sg && prev && sg !== prev) rev++; if (sg) prev = sg; } return rev; };
   let moved = 0;
@@ -340,9 +340,9 @@ test('the centreline is the 2D course with smooth joins on too: snapping only mo
     if (v.id.startsWith('C') || v.kind === 'shunt') continue;
     const a = off(() => sample(v)), b = on(() => sample(v));
     assert.ok(reversals(b) <= reversals(a) + 1, `${v.id}: ${reversals(a)} turn reversals off, ${reversals(b)} on`);
-    // the middle half of the tube is where the 2D course put it (x and y); only the ends move
-    // (measured across the 2D course, not along it: a snapped end makes the tube a little longer, which slides the rings along the same path)
-    for (let k = Math.ceil(a.length * 0.3); k <= Math.floor(a.length * 0.7); k++) assert.ok(distToPoly([b[k]![0], b[k]![1], 0], a.map((p) => [p[0], p[1], 0] as V3)) < 0.004, `${v.id} ring ${k} moved off the 2D course`);
+    // the middle half of the tube is where the course put it (x and y); only the ends move
+    // (measured across the course, not along it: a snapped end makes the tube a little longer, which slides the rings along the same path)
+    for (let k = Math.ceil(a.length * 0.3); k <= Math.floor(a.length * 0.7); k++) assert.ok(distToPoly([b[k]![0], b[k]![1], 0], a.map((p) => [p[0], p[1], 0] as V3)) < 0.004, `${v.id} ${k} moved`);
     const end = Math.max(Math.hypot(a[0]![0] - b[0]![0], a[0]![1] - b[0]![1]), Math.hypot(a.at(-1)![0] - b.at(-1)![0], a.at(-1)![1] - b.at(-1)![1]));
     if (end > 1e-6) moved++;
     assert.ok(end < 0.06, `${v.id}: an end moved ${end.toFixed(3)}`);

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ROUTE_STATIONS } from '../src/scene/labels/stations.ts';
-import { LANE_CAPTIONS } from '../src/scene/circuit/data.copied.ts';
+import { LANE_CAPTIONS } from '../src/scene/circuit/data.ts';
 import { MAPPED } from '../src/scene/vessels/network.ts';
 import { LabelController, NO_STATE, type LabelDeps } from '../src/scene/labels/controller.ts';
 import { NO_EXTRAS } from '../src/scene/labels/readings.ts';

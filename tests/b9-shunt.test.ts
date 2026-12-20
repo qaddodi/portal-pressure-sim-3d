@@ -1,12 +1,12 @@
-// Add shunt (2D stage-hover.js startShunt / shuntDropOn): what each drop on a target makes, the change it makes to the params (2D's labels), the hint card's lines, and the wiring
+// Add shunt: what each drop on a target makes, the change it makes to the params, the hint card's lines, and the wiring
 // (the Add shunt button runs the 'shunt' feature, a tap on a target makes the shunt, the scene lights the targets).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { defaultParams } from '../src/engine/hales/portal/scenario.js';
 import { figurePlaces, shuntChange, shuntTargets } from '../src/ui/action/shunt-model.ts';
-import { NAMED_RULES } from '../src/ui/action/shunt-rules.copied.ts';
-import { SHUNT_WORDS, SHUNT_CREATED } from '../src/ui/action/shunt-words.copied.ts';
+import { NAMED_RULES } from '../src/ui/action/shunt-rules.ts';
+import { SHUNT_WORDS, SHUNT_CREATED } from '../src/ui/action/shunt-words.ts';
 import { computeHighlight } from '../src/scene/highlight.ts';
 
 const places = figurePlaces();
@@ -22,7 +22,7 @@ test('the splenic vein to the left renal vein makes the distal splenorenal shunt
   assert.equal(keyOf('SV_CONF', 'IVC_IS_1'), 'portocaval');
 });
 
-test('any other portal vein to any systemic vein is a custom shunt between the two stations, with the 2D label', () => {
+test('any other portal vein to any systemic vein is a custom shunt between the two stations, with its label', () => {
   const r = shuntTargets('PVH_R', places).get('RHV_IVC_1')!;
   assert.equal(r.key, 'custom');
   assert.match(r.id!, /^X_PVH_RHV$/);
@@ -42,7 +42,7 @@ test('`only` limits the rule (the TIPS placed from its own order)', () => {
   for (const r of t.values()) assert.equal(r.key, 'tips');
 });
 
-test('a drop changes the params as 2D does, with its labels, and selects the new vessel', () => {
+test('a drop changes the params with its labels, and selects the new vessel', () => {
   const p = defaultParams(); p.tips = { ...p.tips, d: 9 };
   const tips = shuntChange(shuntTargets('PVH_R_2', places).get('RHV_IVC_1')!, p);
   const q = tips.edit(structuredClone(p));
@@ -57,7 +57,7 @@ test('a drop changes the params as 2D does, with its labels, and selects the new
   assert.equal(custom.edit(structuredClone(p)).customShunts.X_PVH_RHV, 10); assert.equal(custom.select, 'X_PVH_RHV');
 });
 
-test('the named rules and the words are the 2D app\'s', () => {
+test('the named rules and the words are the app\'s', () => {
   assert.equal(NAMED_RULES['RPV>RHV'].key, 'tips');
   assert.equal(NAMED_RULES['SV>LRV'].label, 'Distal splenorenal shunt');
   assert.equal(SHUNT_WORDS.canceled, 'Shunt canceled.');

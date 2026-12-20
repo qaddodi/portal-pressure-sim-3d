@@ -1,8 +1,8 @@
 @layer components {
 /* The Circuit's captions (CircuitCaptions.tsx) in the figure's one label type (labels/labels.css): the station names and readings are the figure's own `.lb`; these are the
-   zone titles, the lane captions and the resistors' readings, which the 2D app writes in the same family at its own sizes (set on the element when it takes its place). */
+   zone titles, the lane captions and the resistors' readings, which are written in the same family at their own sizes (set on the element when it takes its place). */
 .cc-layer { z-index: var(--z-tags, 5); }
-.lb.cc-zone .lb-name { font-weight: 600; color: var(--cc-ink); }   /* (2D .lb-zone: --text-3, 650, mixed case, no tracking, no opacity) */
+.lb.cc-zone .lb-name { font-weight: 600; color: var(--cc-ink); }   /* (.lb-zone: --text-3, 650, mixed case, no tracking, no opacity) */
 .lb.cc-lane { align-items: center; }
 .lb.cc-lane .lb-name { font-weight: 500; color: var(--cc-ink); white-space: pre; line-height: 1.15; text-align: center; }
 /* a resistor's reading: its name and ratio on one line, and once, on the outermost, the key under them */
@@ -14,9 +14,9 @@
 .lb.cc-res .lb-val { font-weight: 600; color: var(--lb-val); margin-left: var(--lb-g-val); }
 .lb.cc-res .cc-key { font-weight: 500; font-size: 12px; color: var(--lb-name); }
 
-/* a zone title that opens a card (the Liver's and the Heart's, as in 2D): the one caption that takes the pointer */
+/* a zone title that opens a card (the Liver's and the Heart's): the one caption that takes the pointer */
 .lb.cc-zone.cc-link { pointer-events: auto; cursor: pointer; }
 .lb.cc-zone.cc-link .lb-name { transition: color var(--d-small) var(--ease-arrive); }
-.lb.cc-zone.cc-link:hover .lb-name, .lb.cc-zone.cc-link:focus-visible .lb-name { color: var(--accent-ink, var(--accent)); }   /* (2D: the link lights in the accent) */
+.lb.cc-zone.cc-link:hover .lb-name, .lb.cc-zone.cc-link:focus-visible .lb-name { color: var(--accent-ink, var(--accent)); }   /* (the link lights in the accent) */
 .lb.cc-zone, .lb.cc-lane { transform-origin: 50% 50%; }
 }

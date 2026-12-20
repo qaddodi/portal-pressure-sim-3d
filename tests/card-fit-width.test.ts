@@ -7,14 +7,14 @@ import { fitOf } from '../src/ui/charts/fit.ts';
 import { planLayout, pzhOf, centredBox } from '../src/ui/layout/plan.ts';
 
 // Mohammad, 20 Nov (Mac, deck slide 9 and 10): "this slide card is insanely huge, the text is small, it needs to be centred and fit the display"; "the instrument card is width smaller wtf".
-// Three roots, each in the one shared place: (1) a chart in a zoomed (fit) card measured its box in screen pixels; (2) a summary plot was as tall as its card was wide, where 2D's is the window's
-// height; (3) a chart's type was a fixed 13 px, not the screen's own caption size; (4) lifted 2D width rules (with :has) beat the planner's width on the data card.
+// Three roots, each in the one shared place: (1) a chart in a zoomed (fit) card measured its box in screen pixels; (2) a summary plot was as tall as its card was wide, where it should be the window's
+// height; (3) a chart's type was a fixed 13 px, not the screen's own caption size; (4) lifted width rules (with :has) beat the planner's width on the data card.
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const mac = { w: 1739, h: 1171, safe: { top: 0, right: 0, bottom: 0, left: 0 } };
 const laptop = { w: 1440, h: 900, safe: { top: 0, right: 0, bottom: 0, left: 0 } };
 const phone = { w: 393, h: 852, safe: { top: 59, right: 0, bottom: 34, left: 0 } };
 
-test('a summary plot on a wide screen is 2D\'s height of the window (44 pzh, at least 240; compact 34 pzh, at least 200), never its width\'s', () => {
+test('a summary plot on a wide screen is a height of the window (44 pzh, at least 240; compact 34 pzh, at least 200), never its width\'s', () => {
   assert.equal(summaryHeight({} as never, 'wide', pzhOf(mac)), Math.round(44 * 11.71));
   assert.equal(summaryHeight({ compact: true } as never, 'wide', pzhOf(mac)), Math.round(34 * 11.71));
   assert.equal(summaryHeight({} as never, 'short', 5), 240, 'a low window still gets the 240 px floor');
@@ -27,7 +27,7 @@ test('a summary plot on a wide screen is 2D\'s height of the window (44 pzh, at 
   assert.match(read('src/ui/charts/plane/PlaneCard.tsx'), /summaryHeight\(pl, layoutOf\(vp\.w, vp\.h\), pzhOf\(vp\)\)/);
 });
 
-test('a chart in a full-screen panel draws in the screen\'s own caption size (2D --s-cap), a phone keeps its own, never under the floor', () => {
+test('a chart in a full-screen panel draws in the screen\'s own caption size (--s-cap), a phone keeps its own, never under the floor', () => {
   const base = chartType('desktop');
   assert.ok(base.sm < 14, 'the representative screen\'s data text, about 13 px');
   assert.ok(panelType(mac.w, mac.h, base).sm >= 20, 'a 1170 px high Mac: 20 px, not 13.6');
@@ -50,7 +50,7 @@ test('a chart measures its box in its own pixels: the card\'s fit zoom is divide
   assert.doesNotMatch(read('src/ui/charts/Chart.tsx'), /setW\(Math\.round\(el\.getBoundingClientRect\(\)\.width\)\)/);
 });
 
-test('the data card is the words card\'s width on every slide: the planner places one width, and no lifted 2D width rule can take it back', () => {
+test('the data card is the words card\'s width on every slide: the planner places one width, and no lifted width rule can take it back', () => {
   for (const vp of [mac, laptop]) {
     const p = planLayout(vp, [{ id: 'teach', slot: 'words', h: 300 }, { id: 'ladder', slot: 'data', h: 300 }]);
     assert.equal(p.cards.length, 2);

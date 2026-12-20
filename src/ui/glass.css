@@ -1,16 +1,16 @@
 @layer humanized {
 /* ── THE glass: one style for every panel, menu, pill and card (Mohammad, 19 Nov 2026: "blur doesn't work for the menus, the UI and the cards; make it work and unified") ──
-   2D's rule (glass-gl.js CARD, 11 Nov 2026: "Tint and blur of glass should be the same EVERYWHERE"): the figure behind the glass blurred at 22 px with saturation 1.15, under the
-   surface at 66 % (--glass-tint, app-03-layouts.css, from --pz-frost). 2D draws that in the figure's GPU canvas and marks the glass [data-gl]; the 3D app has no such canvas
-   layer, and every lifted 2D rule says "glass without [data-gl] is the solid surface" (app-11-deck-visuals.css), so lifted pills, menus and cards showed solid or merely
+   the rule (glass-gl.js CARD, 11 Nov 2026: "Tint and blur of glass should be the same EVERYWHERE"): the figure behind the glass blurred at 22 px with saturation 1.15, under the
+   surface at 66 % (--glass-tint, app-03-layouts.css, from --pz-frost). that is drawn in the figure's GPU canvas and marks the glass [data-gl]; the 3D app has no such canvas
+   layer, and every lifted rule says "glass without [data-gl] is the solid surface" (app-11-deck-visuals.css), so lifted pills, menus and cards showed solid or merely
    translucent. Here the browser blurs what is behind the glass, on the compositor, with the one pair of numbers below; this file is the only place that does.
-   Why here: the lifted 2D sheets pin their glass to the solid surface with rules of very high specificity; this file is in the `humanized` layer, which comes after every component's, so its one rule
+   Why here: the lifted sheets pin their glass to the solid surface with rules of very high specificity; this file is in the `humanized` layer, which comes after every component's, so its one rule
    overrides them all by layer, with no `!important`, and nothing else sets glass (a rule that must beat it, the toast's own `[data-gl]` fill, is `!important` in its component layer and wins, since for important rules the earlier layer wins).
-   Off (html[data-noglass], Settings > Blur effect): the same tint, no blur (block at the foot of this file). Reduced transparency, or a browser with no backdrop blur: the lifted sheets' own solid look.
+   Off (html[data-noglass], Settings > Blur effect), reduced transparency or Increase Contrast: the solid surface, no blur (20 Dec 2026). A browser with no backdrop blur: the lifted sheets' own solid look.
    Backdrop blur only sees the page behind it up to the nearest ancestor that is itself glass (a backdrop root), so glass is never nested: a glass whose box holds another glass or
-   a popover carries its frost on a face (a child painted behind its words: .vd-face, .dk-bar::before), as 2D's .tb-face does.
+   a popover carries its frost on a face (a child painted behind its words: .vd-face, .dk-bar::before), as .tb-face does.
    WHO IS GLASS (Fable review of 3 Dec, 7): the surface says so, not a list here. Panel, Menu, Dialog and CardFrame (the shells), and each bar, plate, card and note a component draws, set `data-glass` on the box that is frosted;
-   there is one rule per state below (blur, reduced transparency, blur off, both) and each reads the attribute, so a new surface is frosted in all four by wearing it. tests/glass.test.ts holds the sites and these rules.
+   there is one rule per state below (blur, reduced transparency, blur off) and each reads the attribute, so a new surface is frosted in all three by wearing it. tests/glass.test.ts holds the sites and these rules.
    Why :where( and not :is(: a glass weighs nothing, so the rule is (0,1,1) and a deliberate override of a glass wins, even a class-only one (the callout cards' fill; plan 21, 22 Nov: the old list held `.topbar #viewSeg` and :is() weighed its id, (1,2,1)). */
 :root { --glass-blur: 22px; --glass-sat: 1.15; --glass-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); }
 /* A phone (the root's one layout class, upright or sideways: every iPhone, no iPad) draws a lighter glass: 12 px of blur and no saturation pass (owner's choice, 5 Dec 2026,
@@ -23,7 +23,6 @@
    frost is pale and their third ink already dark, so they keep it. Declared at the root, where the look's inks are, and worn by every glass box and the slide pill's face (its words sit on that face); nothing else changes, and the reduced-transparency solid card keeps it too (a deeper ink only gains). */
 :root { --glass-ink-3: var(--text-3); }
 :root[data-theme="dark"] { --glass-ink-3: color-mix(in srgb, var(--text-3) 80%, var(--text)); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="soft"]) { --glass-ink-3: color-mix(in srgb, var(--text-3) 80%, var(--text)); } }
 :where([data-glass]), .dk-bar { --text-3: var(--glass-ink-3); }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -33,9 +32,9 @@
     backdrop-filter: var(--glass-filter);
   }
   /* A backdrop blur sees nothing past an ancestor that is fading (opacity < 1 makes it a backdrop root), so a glass inside a fading wrapper is drawn unblurred until the fade ends and the blur then
-     "comes in" (owner, 20 Nov: "when the search menu appears, it appears without blur then the blur comes in"). 2D faded .pal-back and .modal-back (crossfade) with the panel inside; no shell draws
+     "comes in" (owner, 20 Nov: "when the search menu appears, it appears without blur then the blur comes in"). The base sheets faded .pal-back and .modal-back with the panel inside; no shell draws
      those wrappers now: every dialog's box (.pal, .modal) stands in the dialog shell's layer (surface/dialog.css .sf-layer), which eases only its colour, and fades itself with its own blur. */
-  /* the upright and wide teaching cards' split sheet: its own box is no glass, its two pieces are (2D app-09-tests.css: a third panel round them was a bug) */
+  /* the upright and wide teaching cards' split sheet: its own box is no glass, its two pieces are (app-09-tests.css: a third panel round them was a bug) */
   html:not([data-noglass]) :is(.pz.stack.stack .pz-data.pz-sheet, .pz.pz-wide.pz-wide .pz-data.pz-sheet)::before,
   html:not([data-noglass]) :is(.pz.stack.stack .pz-data.pz-sheet, .pz.pz-wide.pz-wide .pz-data.pz-sheet)::after {
     background: var(--glass-tint);
@@ -52,7 +51,7 @@
   /* the presenter pill holds the Settings sheet, a glass of its own: its frost is a face behind its words, not the pill itself */
   /* (Blur effect off too: the face is the pill's one surface either way, so it can grow to take the lens key in, deck-ui.css --dk-face; only its blur is the glass's) */
   html .dk-bar { isolation: isolate; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: transparent; box-shadow: none; }
-  /* (the pill's own 1 px border and shadow (2D .pz-bar, app-05-presenter-cards.css) move onto the face, pixel for pixel: the face at inset -1px is the pill's border box, so it can fade without leaving an empty outline: Plan 44) */
+  /* (the pill's own 1 px border and shadow (.pz-bar, app-05-presenter-cards.css) move onto the face: the face at inset -1px is the pill's border box, so it fades without an empty outline: Plan 44) */
   html .dk-bar::before {
     content: ''; position: absolute; inset: var(--dk-face, -1px); z-index: -1; border-radius: inherit; pointer-events: none; box-sizing: border-box;
     background: var(--glass-tint);
@@ -65,37 +64,35 @@
   .vdock > .vd-face { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; box-shadow: var(--shadow-pill-edge); }
 /* (the face is the dock's glass and paints over the dock's own box, so the dock's hairline (--shadow-pill) was hidden under it: the timeline pill had no outline where the view pill above it did.
    The face wears the one pill outline, as the view pill's face does; Mohammad, 4 Dec 2026: "the timeline pill needs the outline like other UI pills") */
-  /* the phone dock: 2D paints its own opaque layers (the 92 % ::before, the tab row's face and its square top) and takes them off only when its GPU glass is on ([data-gl]).
+  /* the phone dock: It paints its own opaque layers (the 92 % ::before, the tab row's face and its square top) and takes them off only when its GPU glass is on ([data-gl]).
      Here the face is the one glass, so those layers go and only the tab row's hairline stays; blur off ([data-noglass]) keeps them as the solid look. */
   html:not([data-noglass]) .app.thumb .vdock:not(.mini)::before { background: none; box-shadow: none; }
   html:not([data-noglass]) .app.thumb .vdock:not(.mini) .thumb-bar { box-shadow: none; }
   html:not([data-noglass]) .app.thumb:not(.case-on) .vdock:not(.mini) .thumb-bar { background: none; }   /* (a case's bar keeps the glass fill below: the list names it) */
   html:not([data-noglass]) .app.thumb .vdock:not(.mini) .thumb-bar::before { background: none; box-shadow: inset 0 1px 0 var(--hairline); }
-  @media (prefers-reduced-transparency: reduce) {
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
     html:not([data-noglass]) :where([data-glass]), html:not([data-noglass]) .dk-bar::before {
       background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none;
     }
   }
 }
-/* Blur effect off (html[data-noglass]) means no blur, not an opaque card: the same 66 percent tint stays, drawn over the figure with nothing blurred (owner, 1 Dec 2026: with blur off the one-line instrument card was an
-   empty black box and the readings in it sat on black slabs). The lifted sheets' solid fill (app-10-thumb-dock.css) still wears every other piece; reduced transparency keeps the solid surface. Same rule as above. */
-html[data-noglass] :where([data-glass]) { background: var(--glass-tint); }
-@media (prefers-reduced-transparency: reduce) {
-  html[data-noglass] :where([data-glass]) { background: var(--surface); }
-}
+/* Blur effect off is the solid glass, the same fill as the reduced-transparency rule above (his words, 20 Dec 2026: "No blur = either very faint fade or no fade at all. Including menus"; glass.md).
+   A talk's dock fill is cleared here, in the layer above the lifted fills: in theirs a heavier `background: var(--surface)` won and left a slab over the slide card (20 Dec). */
+html[data-noglass] :where([data-glass]), html[data-noglass] .dk-bar::before { background: var(--surface); }
+html[data-noglass] .sh-root[data-mode="deck"] > .app .vdock { background-color: transparent; }
 /* where there is no backdrop blur the vdock keeps the lifted sheet's own fill, and its face is empty */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .vdock > .vd-face { display: none; } }
-/* No backdrop blur at all: the slide pill is one solid piece (2D's own), so it may fade whole when a card zooms or a talk ends (Plan 44; with blur it fades by its face and parts: deck-ui.css) */
+/* No backdrop blur at all: the slide pill is one solid piece (its own), so it may fade whole when a card zooms or a talk ends (Plan 44; with blur it fades by its face and parts: deck-ui.css) */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .deck-ui .dk-bar { transition: opacity var(--d-zoom-out) var(--ease-arrive); }
   body[data-card-zoom]:not([data-card-zoom="back"]) .deck-ui .dk-bar { opacity: 0; transition-duration: var(--d-zoom-in); }
   .deck-ui .dk-bar[data-leaving] { opacity: 0; transition: opacity var(--d-small) var(--ease-in); }
 }
 html[data-noglass] .vdock > .vd-face { display: none; }
-/* ?zoom2d=1 (off by default; cards/card-zoom.ts): while a card is zoomed it is drawn as a plain 2D layer, to compare with the ordinary zoom in Safari. The carrier holds a flat translate (card-zoom.ts
+/* ?zoomflat=1 (off by default; cards/card-zoom.ts): while a card is zoomed it is drawn as a plain layer, to compare with the ordinary zoom in Safari. The carrier holds a flat translate (card-zoom.ts
    flatCarrier), no card has a backdrop blur (a solid fill, the card's own surface, in its place: the blur is a layer of its own that Safari rasterises at its first scale), and nothing is contained.
-   The scale is the zoom's own, from the same resting layout, so the card is the same enlargement. Only while body[data-zoom2d] stands, which the zoom writes and takes off. */
-body[data-zoom2d] .dk-card { background-color: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; contain: none; }
+   The scale is the zoom's own, from the same resting layout, so the card is the same enlargement. Only while body[data-zoomflat] stands, which the zoom writes and takes off. */
+body[data-zoomflat] .dk-card { background-color: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; contain: none; }
 
 /* A stronger frost over the lobule and the sinusoid (his yes, 9 Dec 2026, capture 9369d93e): their strands are tall bright bars, and through the 66 percent frost they stood as vertical stripes behind a card's words.
    Scoped to glass surfaces (not :root) so transitioning --pz-frost never restyles the whole page on dive. docs/approved/glass.md.

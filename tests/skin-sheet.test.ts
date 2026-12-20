@@ -12,7 +12,7 @@ import { findSkinJunctions, isLiverBranch } from '../src/scene/vessels/skin/inve
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import type { SkinMesh } from '../src/scene/vessels/skin/types.ts';
 
-// (the placed anatomy's liver branches: the right portal vein's second branch on RPV_T and the right hepatic vein's mid-host fork. The 2D figure's left portal fork (PVH_L_1~F:b on LPV_A) is not in it: the placed left portal vein runs to its tip
+// (placed liver branches: the right portal second branch on RPV_T and the right hepatic mid-host fork. The left portal fork (PVH_L_1~F:b on LPV_A) is not: the placed left portal vein runs to its tip
 //  unbranched, so LPV_A is no liver-branch junction)
 const LIVER_NODES = ['RPV_T', 'RHV_IVC_1~F:b'];
 

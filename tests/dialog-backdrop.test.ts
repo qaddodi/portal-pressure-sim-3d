@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createBackdrop, isLive, type BackWatch } from '../src/ui/surface/backdrop.ts';
+import { createBackdrop, isLive, holdsNothing, type BackWatch } from '../src/ui/surface/backdrop.ts';
 
 // Audit 10 Dec, 7.2: docs/accessibility.md says modal dialogs leave "the page behind inert", but only #app went inert, and only in a talk; a VoiceOver swipe walked out of Reset, About,
 // Privacy, the Guide and Search into the figure and the cards. Now everything beside the open dialog's path to <body> is inert while it is the top dialog, and gets back its own value after.
@@ -70,4 +70,19 @@ test('a dialog over a dialog: the newest is the one the page is held for, and th
   assert.equal(p.about.inert, false); assert.equal(p.reset.inert, true);
   p.back.release();
   assert.equal(p.reset.inert, false, 'as it was before the first hold');
+});
+
+test('a label layer (aria-hidden, nothing to focus) is not made inert: it was already out of reach, and the flip restyled every label under it (19 Dec 2026)', () => {
+  const p = page();
+  const labels = new El('lb-layer', { 'aria-hidden': 'true' }), odd = new El('hidden-with-button', { 'aria-hidden': 'true' });
+  (odd as unknown as { querySelector(s: string): unknown }).querySelector = () => ({});
+  (labels as unknown as { querySelector(s: string): unknown }).querySelector = () => null;
+  p.root.add(labels, odd);
+  const back = createBackdrop<El>(watchOf, (e) => e === p.body, (e) => e.parentElement, (e) => e.children, (e) => holdsNothing(e as unknown as Parameters<typeof holdsNothing>[0], 'button'));
+  back.hold(p.aboutBox);
+  assert.equal(labels.inert, false, 'no inert write, so no restyle of its labels');
+  assert.equal(odd.inert, true, 'an aria-hidden part with a control in it is still held');
+  assert.equal(p.app.inert, true);
+  back.release();
+  assert.equal(odd.inert, false);
 });

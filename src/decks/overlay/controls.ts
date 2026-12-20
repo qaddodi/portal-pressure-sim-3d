@@ -1,4 +1,4 @@
-// The 3D app's changes to slide CONTROLS (owner, 26 Nov, after the controls audit: reports/slide-controls-audit.md). The copy stays the 2D deck character for character; these are laid on
+// The 3D app's changes to slide CONTROLS (owner, 26 Nov, after the controls audit: reports/slide-controls-audit.md). The copy stays the deck character for character; these are laid on
 // when a deck loads (decks/overlay.ts withOverlay), by "deck/slide", and tests/controls-amend.test.ts fails if a re-copy moves what they anchor on.
 //   1. The beta-blocker response buttons stand for HVPG falls of about 5%, 15% and 25% (Mohammad: "sure"). A slide's patient answers a gain in its own way (propranolol only scales
 //      the splanchnic part, carvedilol the sinusoidal part too), so each slide carries the three gains solved on its own patient (RESPONSE_USUAL, RESPONSE_CUTS; tests/controls-amend.test.ts re-solves

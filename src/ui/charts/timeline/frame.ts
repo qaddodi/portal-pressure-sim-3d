@@ -1,4 +1,4 @@
-// The timeline's clock as a frame (look small.day: the text-2 ink in every look; the size and weight are the clock's own, handed in as 2D reads them from the page).
+// The timeline's clock as a frame (look small.day: the text-2 ink in every look; the size and weight are the clock's own, handed in from the page).
 import type { ChartCtx } from '../Chart.tsx';
 import { look } from '../looks.ts';
 import type { Frame } from '../scene.ts';

@@ -1,5 +1,5 @@
-// A vein's course as the 2D figure draws it, for the lesions that lie along it. A vein the engine cuts where a shunt or a collateral joins it (the portal trunk, cut where the
-// coronary vein joins) is one vein: its pieces are joined end to end here (clot-shape.js clotStretch does the same in 2D), so a clot is the whole vein's, not a piece's.
+// A vein's course as the figure draws it, for the lesions that lie along it. A vein the engine cuts where a shunt or a collateral joins it (the portal trunk, cut where the
+// coronary vein joins) is one vein: its pieces are joined end to end here, so a clot is the whole vein's, not a piece's.
 import { Vector3 } from 'three';
 import { JUNCTION_PIECES } from '../../engine/hales/portal/topology.js';
 import { NETWORK_BY_ID } from '../vessels/network.ts';

@@ -1,4 +1,4 @@
-// What the course chart reads from the 3D engine, as 2D's presenter gives it (presenter-question.js chainTo, talk-chain.js): the readings and params at every state of the deck
+// What the course chart reads from the 3D engine, as the presenter chain gives it (chainTo, talk-chain.js): the readings and params at every state of the deck
 // (the engine's `sequence`, each slide from the one before it), and the states up to a slide as the chart's points. The chain itself (talkChain) is in ./model.ts.
 import type { Fp, TalkPoint, TalkSlide } from './model.ts';
 import { talkChain } from './model.ts';

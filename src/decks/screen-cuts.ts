@@ -4,7 +4,7 @@
 // at full type is cut by sentences; where its data card alone is past its room, the words come first and the card stands on the part with the last words (`cardLast`, the coordinator's call of
 // 16 Dec under his ruling). Every screen of a class is at least as large as the one it was decided at, so a cut that fits there fits on all of them.
 // The class is decided once, when the first talk is read in (as the short phone's height is, short-phone.ts), so the menu, the slides and the notes agree for the session.
-import { layoutClassOf, SHORT_H } from '../shared/layout/rules2d.ts';
+import { layoutClassOf, SHORT_H } from '../shared/layout/card-rules.ts';
 import { SHORT_PHONE_H } from './short-phone.ts';
 import { CUTS } from './screen-cuts.generated.ts';
 

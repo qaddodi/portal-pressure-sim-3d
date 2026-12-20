@@ -26,7 +26,7 @@ test('a close\'s place sets where it sits, never its size; the closes, the card,
   const sized: string[] = [], ringed: string[] = [];
   // (the two sheet heads keep their 44 px X on every device, as before; the phone's search keeps its 44 px X)
   const KEEP = /^\.menu(\.as-sheet|-page) \.sheet-head :is\(\.ib, \.sf-x\)$|^html\.thumb-ui \.pal-x$/;
-  const RING = /^(\.cmp-seg button|\.cmp-table-btn|\.ac-card \.ac-seg\.ac-seg button|\.sr-panel \.sr-seg button|\.pz-stent-btn|\.pz-zbtn|\.um-link|\.ac-x|\.ac-btn|\.info-i)::(before|after)$/;
+  const RING = /^(\.cmp-table-btn|\.ac-card \.ac-seg\.ac-seg button|\.sr-panel \.sr-seg button|\.pz-stent-btn|\.pz-zbtn|\.um-link|\.ac-x|\.ac-btn|\.info-i)::(before|after)$/;
   for (const { f, rules } of CSS) for (const { sel, body } of rules) {
     for (const s of sel.split(/,(?![^(]*\))/).map((x) => x.trim())) {
       if (X.test(s) && !KEEP.test(s) && /(^|;)\s*(width|height)\s*:/.test(body)) sized.push(`${f}: ${s}`);
@@ -46,7 +46,7 @@ test('the controls in cards, menus and sheets stand at --hit, the tap token, on 
     ['src/ui/styles/app-07-floating.css', /\.um-link \{[^}]*height: var\(--hit\)/], ['src/ui/styles/app-07-floating.css', /\.um-gl \.um-link \{[^}]*height: var\(--hit\)/],
     ['src/ui/action/action.css', /\.ac-btn \{[^}]*min-height: var\(--hit\)/], ['src/ui/action/action.css', /\.ac-seg\.ac-seg button \{[^}]*min-height: var\(--hit\)[^}]*line-height: var\(--hit\)/],
     ['src/ui/action/stent/stent-editor.css', /\.sr-seg button \{[^}]*min-height: var\(--hit\)/], ['src/ui/charts/stent/stent.css', /\.pz-stent-btn \{[^}]*min-height: var\(--hit\)/],
-    ['src/ui/compare/compare.css', /\.cmp-seg button \{[^}]*height: var\(--hit\)/], ['src/ui/compare/compare.css', /\.cmp-table-btn \{[^}]*height: var\(--hit\)/],
+    ['src/ui/compare/compare.css', /\.cmp-table-btn \{[^}]*height: var\(--hit\)/],
     ['src/ui/styles/app-02-controls.css', /@media \(pointer: fine\) \{\s*\.info-i \{ width: var\(--hit\); height: var\(--hit\)/],
   ];
   for (const [f, re] of need) assert.match(strip(read(f)), re, f);
@@ -82,7 +82,7 @@ test('a bar\'s keys wear the buttons\' one corner, --r-control 6 px, and the pho
     ['src/ui/styles/app-07-floating.css', /\.tb-act \{[^}]*border-radius: var\(--r-control\)/], ['src/ui/styles/app-07-floating.css', /\.menu-btn \{[^}]*border-radius: var\(--r-control\)/],
     ['src/ui/styles/app-01-chrome.css', /\.lens-btn \{[^}]*border-radius: var\(--r-control\)/], ['src/ui/styles/app-01-chrome.css', /\.transport \.play \{[^}]*border-radius: var\(--r-control\)/],
     ['src/ui/styles/app-03-layouts.css', /\.timeline \.play \{[^}]*border-radius: var\(--r-control\)/], ['src/ui/styles/app-03-layouts.css', /\.tl-pin \{[^}]*border-radius: var\(--r-control\)/],
-    ['src/ui/styles/app-03-layouts.css', /\.pal-btn \{[^}]*border-radius: var\(--r-control\)/], ['src/ui/css3d-over-2d.css', /\.pz-prail-go \{[^}]*border-radius: var\(--r-control\)/],
+    ['src/ui/styles/app-03-layouts.css', /\.pal-btn \{[^}]*border-radius: var\(--r-control\)/], ['src/ui/base-overrides.css', /\.pz-prail-go \{[^}]*border-radius: var\(--r-control\)/],
     ['src/ui/case/case.css', /\.cb-ib \{[^}]*border-radius: var\(--r-control\)/],
     ['src/ui/styles/app-08-cards.css', /\.tl-split \.ib\.play \{ height: 100%; border-radius: var\(--r-control\)/],
   ];
@@ -91,4 +91,37 @@ test('a bar\'s keys wear the buttons\' one corner, --r-control 6 px, and the pho
   const cards = strip(read('src/ui/styles/app-08-cards.css'));
   assert.doesNotMatch(cards, /float-pill > \.(?:ib|tb-act|menu-btn|pal-btn)[^{]*\{ border-radius: (?:max|calc)\(/);
   assert.match(read('src/scene/labels/key-dock.ts'), /phoneCell\(vp\) < 36 \? 14 : 20\)/);
+});
+
+// The bar's controls share one height and one chosen look, and every focus ring sits at one offset (19 Dec 2026 review R3 and its mocks, his pick "all recommended").
+const lastCompound = (s: string) => s.trim().split(/\s+|>|~|\+/).filter(Boolean).pop() ?? '';
+const BAR = /^(\.ib|\.tb-act|\.pal-btn|\.tl-pin|\.lens-btn|\.chip-btn|\.cb-ib)(?![\w-])/;
+const BAR_PX_ALLOWED = /data-layout="phone[^]*\.tb-act|\.top-right|\.dk-bar|\.pz-bar|\.stage-rotate|\.tl-split|\.zoom-pill|\.chip-btn\.icon-only|\.dock-pane|\.pzb-/;
+
+test('a bar button takes --hit for its height and width, never a number of pixels of its own place', () => {
+  const bad: string[] = [];
+  for (const { f, rules } of CSS) for (const { sel, body } of rules) {
+    if (!sel.split(',').some((s) => BAR.test(lastCompound(s))) || BAR_PX_ALLOWED.test(sel)) continue;
+    if (/(^|;)\s*(width|height|min-width|min-height)\s*:\s*[1-9]\d*px/.test(body)) bad.push(`${f}: ${sel}`);
+  }
+  assert.deepEqual(bad, [], 'a bar button is --hit high (36 with a mouse, 44 on touch): one rule, not a size per place');
+});
+
+test('an icon toggle that is on has one raised look, written once in surface/button.css, never an accent box', () => {
+  const where: string[] = [];
+  for (const { f, rules } of CSS) for (const { sel, body } of rules) {
+    if (/(\.ib|\.tb-act|\.ui-b-icon)\[aria-(pressed|expanded)="true"\]\s*(,|$)/.test(sel) && /background:/.test(body) && !f.endsWith('surface/button.css')) where.push(`${f}: ${sel}`);
+  }
+  assert.deepEqual(where.filter((w) => !/forced-colors|Highlight/.test(w)).filter((w) => !w.includes('app-11-deck-visuals')), []);
+  const on = CSS.find((c) => c.f.endsWith('surface/button.css'))!.rules.find((r) => r.sel.includes('.ui-b-icon[aria-pressed="true"]'))!;
+  assert.ok(/background: var\(--surface-2\)/.test(on.body) && /box-shadow: var\(--shadow-raised\)/.test(on.body) && !/accent/.test(on.body));
+});
+
+test('a focus ring sits 2 px outside its control, or 2 px inside where there is no room: the offsets are 2px and -2px, with the listed exceptions', () => {
+  const EXCEPT = /\.pz-lens-hit|\.look-tile|\.lb\.node\.atlas/;
+  const off: string[] = [];
+  for (const { f, rules } of CSS) for (const { sel, body } of rules) {
+    for (const m of body.matchAll(/outline-offset:\s*([^;]+)/g)) if (!/^-?2px$/.test(m[1]!.trim()) && !EXCEPT.test(sel)) off.push(`${f}: ${sel} ${m[1]}`);
+  }
+  assert.deepEqual(off, []);
 });

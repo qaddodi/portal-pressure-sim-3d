@@ -1,4 +1,4 @@
-// Plain box and segment rules every label decision shares (ported from the 2D app's label-place.js, in TypeScript). Boxes are
+// Plain box and segment rules every label decision shares (ported from the label-place.js, in TypeScript). Boxes are
 // { x0, y0, x1, y1 } in canvas CSS pixels. No DOM, no three.js: node judges all of it.
 
 export interface Box { x0: number; y0: number; x1: number; y1: number }
@@ -39,7 +39,7 @@ export function segsCross(a: [number, number, number, number], b: [number, numbe
   return d1 * d2 < 0 && d3 * d4 < 0;
 }
 
-/** The top-left corner of a w by h box placed at compass spot `dir` of an anchor at distance `gap` (the 2D app's `offset`). 'C' centres it on the anchor. */
+/** The top-left corner of a w by h box placed at compass spot `dir` of an anchor at distance `gap`. 'C' centres it on the anchor. */
 export function offsetOf(dir: Dir | 'C', w: number, h: number, gap: number): [number, number] {
   const d = gap * 0.72;
   switch (dir) {

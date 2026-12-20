@@ -8,7 +8,7 @@ import { paletteFor } from '../src/scene/palette.ts';
 import { OrganLayer } from '../src/scene/organs/layer.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { AscitesLayer } from '../src/scene/disease/ascites.ts';
-import { poolFade } from '../src/scene/disease/copied/fluid-step.js';
+import { poolFade } from '../src/scene/disease/kit/fluid-step.js';
 import { bodyTargets } from '../src/scene/disease/targets.ts';
 import { presetState } from './b4-presets.ts';
 
@@ -24,7 +24,7 @@ test('the ascites pool: nothing under 150 mL, rises with the volume, never goes 
   a.dispose();
 });
 
-test('the bulge follows the volume in the 2D steps, and the bowel floats up with it', () => {
+test('the bulge follows the volume in its steps, and the bowel floats up with it', () => {
   const a = new AscitesLayer();
   a.set(0); assert.equal(a.bulge, 0);
   a.set(8500); assert.equal(a.bulge, 34);

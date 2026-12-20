@@ -1,10 +1,9 @@
-// Copied from the 2D app's src/ui/tool-menu.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
-// @ts-nocheck (the 2D app's own code, kept as it is: the drawing half is src/ui/charts/menu/frame.ts)
-import { RATE } from '../../deck/from2d/table-marks.js';
+// @ts-nocheck (the code, kept as it is: the drawing half is src/ui/charts/menu/frame.ts)
+import { RATE } from '../../deck/kit/table-marks.js';
 import { SEV_OF_RATE, psgSev } from '../../../engine/hales/portal/pressure-cuts.js';
 import { hvpgBesideShunt } from '../../../engine/hales/portal/topology.js';
-import { SURGICAL_BY_ID } from '../../../scene/procedures/copied/surgical-shunts.js';
-import { procLabel } from '../../../scene/procedures/copied/procedure-names.js';
+import { SURGICAL_BY_ID } from '../../../scene/procedures/kit/surgical-shunts.js';
+import { procLabel } from '../../../scene/procedures/kit/procedure-names.js';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const occluded = (p, id) => 1 - (1 - (p.stenosis?.[id] || 0)) * (1 - (p.thrombus?.[id] || 0));
 

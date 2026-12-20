@@ -1,4 +1,4 @@
-// A vessel's drawn width against the width its tube was built at, on the CPU: the same rule as the vessel shader (shaders.ts main: the 2D figure's widthAt,
+// A vessel's drawn width against the width its tube was built at, on the CPU: the same rule as the vessel shader (shaders.ts main: the figure's widthAt,
 // a vein 1.3 * max(2.6, 2 d^0.72), an artery half of that and at least 1.8, a liver bed fixed; the ratio of the live diameter's width to the built one, 0.2 to 8).
 // Anything that lies IN a vessel (a clot) takes its size from the vessel as drawn now, so it fills the lumen it is in whatever the engine has done to the vein.
 export const SWELL_MIN = 0.2;

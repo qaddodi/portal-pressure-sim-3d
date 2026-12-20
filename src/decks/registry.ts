@@ -52,9 +52,9 @@ export async function loadBuiltin(id: string): Promise<Deck | null> {
 
 registerDeck(HVPG_DECK, prepareHvpg);
 registerHpDecks(registerLazyDeck);
-registerAllDecks(registerLazyDeck);   // (A to G and R to W: every talk of the 2D menu opens by its id)
+registerAllDecks(registerLazyDeck);   // (A to G and R to W: every built-in talk opens by its id)
 
-/** A built-in talk by id (an old id the 2D app renamed opens its successor: `DECK_ALIAS` in ui/menu/library.ts). */
+/** A built-in talk by id (a renamed id opens its successor: `DECK_ALIAS` in ui/menu/library.ts). */
 export const builtinDeck = (id: string): Deck | null => decks.get(id) ?? null;
 /** The loaded talks, in the registered order (`deckOrder`), never the order they finished loading in. */
 export const builtinDecks = (): Deck[] => order.flatMap((id) => { const d = decks.get(id); return d ? [d] : []; });

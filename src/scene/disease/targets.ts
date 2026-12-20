@@ -1,11 +1,11 @@
-// What the figure shows of the patient's disease, as numbers: the same rules as the 2D figure (stage-diaphragm.js updateOrgans and easeLiver,
+// What the figure shows of the patient's disease, as numbers: the same rules as the figure (stage-diaphragm.js updateOrgans and easeLiver,
 // stage-tubes.js, stage-clamps.js, varix-look.js), read from the engine's frame and parameters. Pure: no three.js, so the tests run it for every preset.
-// The 2D rules that carry a memory (a held step, a breath low-pass, an ease) live in follow.ts; this file is the raw target each of them chases.
+// The rules that carry a memory (a held step, a breath low-pass, an ease) live in follow.ts; this file is the raw target each of them chases.
 import { NODES } from '../../engine/hales/portal/topology.js';
-import { clamp } from './copied/num.js';
-import { varixSize } from './copied/varix-look.js';
-import { liverShrink, liverSurface } from './copied/liver-morph.js';
-import { fluidLevel, poolFade } from './copied/fluid-step.js';
+import { clamp } from './kit/num.js';
+import { varixSize } from './kit/varix-look.js';
+import { liverShrink, liverSurface } from './kit/liver-morph.js';
+import { fluidLevel, poolFade } from './kit/fluid-step.js';
 
 const NI: Record<string, number> = Object.fromEntries((NODES as unknown as { id: string }[]).map((n, i) => [n.id, i]));
 
@@ -49,7 +49,7 @@ export interface BodyTargets {
 export const SPLEEN_BASE_CM = 11;
 export const SPLENIC_GHOST = 0.14;
 
-/** The 2D figure's raw targets for one frame. `healthyP` is the healthy patient's node pressures (the congestion is the rise over them). */
+/** The figure's raw targets for one frame. `healthyP` is the healthy patient's node pressures (the congestion is the rise over them). */
 export function bodyTargets(f: DiseaseFrame, p: DiseaseParams, healthyP: ArrayLike<number> | null): BodyTargets {
   const PA = f.Pf ?? f.P;
   const psin = Math.max(PA[NI.SIN_R]!, PA[NI.SIN_L]!);
@@ -71,13 +71,13 @@ export function bodyTargets(f: DiseaseFrame, p: DiseaseParams, healthyP: ArrayLi
 }
 
 
-/** What the stomach holds when blood fills the whole lumen, mL: the 2D figure's own 1.5 L (blood.js poolFill reached 1 there). */
+/** What the stomach holds when blood fills the whole lumen, mL: the figure's own 1.5 L (blood.js poolFill reached 1 there). */
 export const STOMACH_BLOOD_ML = 1500;
 /** The pool's least fill, so the first blood still shows as a puddle. */
 export const PUDDLE_FILL = 0.12;
 /** How full the bleed's pool is (0..1) for the blood lost so far: THE VOLUME'S SHARE of what the stomach holds, a puddle at first, the whole lumen at 1.5
  *  L. The pool is a volume of blood in a stomach of fixed size, so its share of the lumen
-  *  grows in step with the blood lost (Mohammad, 26 Nov: "the stomach is too full of blood"). The 2D app's rule is the square root of that share, which
+  *  grows in step with the blood lost (Mohammad, 26 Nov: "the stomach is too full of blood"). The rule is the square root of that share, which
   *  doubles a small bleed's fill (400 mL read as 52% full, not 27%); the 3D stomach, drawn
  *  whole and opaque, shows that as a stomach brimming with blood. */
 export const poolFill = (total: number): number => Math.min(1, Math.max(PUDDLE_FILL, Math.max(0, total || 0) / STOMACH_BLOOD_ML));

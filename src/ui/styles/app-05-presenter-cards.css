@@ -22,7 +22,6 @@
    camera glide; it grew by its width, laid out and painted again on the main thread every frame of the change.) */
 /* Dark: the slide progress line was a 4 px bar of mid grey, the brightest line on a talk in a dark room; quieter ink keeps it readable without pulling the eye (dark sweep, 1 Nov). */
 :root[data-theme="dark"] .pz-prog i { background: color-mix(in srgb, var(--text) 30%, transparent); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="soft"]) .pz-prog i { background: color-mix(in srgb, var(--text) 30%, transparent); } }
 .pz-bar { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 5px; max-width: calc(100% - 24px); overflow-x: auto; --gl-tint: var(--glass-tint); background: var(--gl-tint); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius: var(--r-inner); box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow); pointer-events: auto; transition: opacity var(--d-small) var(--ease), transform var(--d-small) var(--ease); }
 /* The presenter bar is the same frosted glass as the data card: quiet controls, a soft accent on Next, no solid blocks. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .pz-bar { background: var(--glass-tint); } }
@@ -32,6 +31,13 @@
 @media (hover: hover) { .pz-bar .ib { --hv-bg: color-mix(in srgb, var(--text) 8%, transparent); } .pz-bar .ib:hover::before { opacity: 1 } }
 .pz-bar .ib.pzb-next:not(:disabled) { color: var(--accent); }
 @media (hover: hover) { .pz-bar .ib.pzb-next:not(:disabled) { --hv-bg: var(--accent-soft); } .pz-bar .ib.pzb-next:not(:disabled):hover::before { opacity: 1 } .pz-bar .ib.pzb-next:not(:disabled):hover { color: var(--accent-ink); } }
+/* the last stop's Next turns into Finish in place: two faces in the one cell cross-fade, so the pill never changes width (docs/approved/finish-next.md) */
+.pz-bar .pzb-next { position: relative; }
+.pz-bar .pzb-ic { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); transition: opacity var(--d-small) var(--ease); }
+.pz-bar .pzb-ic-done { opacity: 0; }
+.pz-bar .pzb-next[data-done] .pzb-ic-next { opacity: 0; }
+.pz-bar .pzb-next[data-done] .pzb-ic-done { opacity: 1; }
+.pz-bar .pzb-fin { font: 600 var(--t-cap) / 1 var(--font-ui); }
 .app.pz-hi .pz-bar .ib { color: var(--text); }
 .pz-bar.pzb-pill { left: auto; right: var(--pz-cm); bottom: max(var(--pz-cm), calc(var(--safe-b) + 8px)); translate: none; max-width: none; height: 44px; gap: 0; padding: 0; overflow: visible; border-radius: var(--r-card); }   /* (a wide screen: the phone's pill at the lower right, with back and next) */
 .pz-bar.pzb-pill .ib { width: 44px; height: 44px; }
@@ -143,7 +149,6 @@
 @media (min-height: 601px) {
   /* (the card-foot credit's own rule is deck-ui.css's, one for every screen: review 3 Dec P-18) */
   .pz.stack:not(.tab) { --pz-sb: calc(var(--safe-b) + 20px); }
-  .app.presenting:has(.pz-shade.stack:not(.tab)) .stage-credit { display: none; }
 }
 .pz.stack.tab .pz-text { bottom: calc(max(26px, 65px - var(--pz-lh)) + 8px + var(--pz-sb)); }
 .pz.stack.tab .pz-bar { bottom: calc(29px + var(--pz-sb)); }
@@ -165,7 +170,7 @@
    has no room for them beside the cause and no height for a second line, so it shows none.) */
 .pz-gpills { display: none; flex: none; align-items: baseline; gap: 4px; margin-left: auto; }
 .pz.stack .pz-gpills { display: flex; }
-.pz-gpill { --tone: var(--ok); flex: none; white-space: nowrap; padding: 0 .55em; border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--tone) 15%, var(--surface-2)); color: color-mix(in srgb, var(--tone) 82%, var(--text)); font: 600 var(--s-cap)/1.2 var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.pz-gpill { --tone: var(--ok); flex: none; white-space: nowrap; padding: 0; color: color-mix(in srgb, var(--tone) 82%, var(--text)); font: 600 var(--s-cap)/1.2 var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .pz-gpill[data-rate="mid"] { --tone: var(--caution); } .pz-gpill[data-rate="hi"] { --tone: var(--danger); }
 .pz-gpill .k { font-weight: 600; }
 .pz-cell-k.under .pz-gpills { order: 1; }
@@ -253,7 +258,7 @@
 .pzc-q::before { content: counter(pzc, decimal-leading-zero); font: 600 .74em/1 var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: var(--caps-ls); color: var(--accent); }
 @media (hover: hover) { .pzc-q { --hv-bg: var(--hairline); } .pzc-q:hover::after { opacity: 1 } }
 .pzc-q:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.pzc-hint { color: var(--accent-ink, var(--accent)); width: calc(1.9 * var(--s-cap)); height: calc(1.35 * var(--pzc-fs, var(--s-body))); padding: 0; display: grid; place-items: center; align-self: start; transition: none; }   /* (the family's chevron on every screen, no pill behind it: D of the 28 Nov quick-check mocks) */
+.pzc-hint { color: var(--accent-ink, var(--accent)); font-weight: 600; width: calc(1.9 * var(--s-cap)); height: calc(1.35 * var(--pzc-fs, var(--s-body))); padding: 0; display: grid; place-items: center; align-self: start; transition: none; }   /* (the family's chevron on every screen, no pill behind it: D of the 28 Nov quick-check mocks) */
 .pzc-hint .chev { width: var(--ic-s); height: var(--ic-s); transition: rotate var(--d-small) var(--ease); }   /* (the app's one chevron, 16 px on the icon ladder; it turns about its own centre, the art being centred in its 24 grid) */
 .pz-check li.open .pzc-hint .chev { rotate: 180deg; }
 /* (A closed answer is a zero-height row, hidden from readers and the controls; tapping its question eases the row open (and shut on a
@@ -328,7 +333,7 @@
 .pz-tool { position: relative; flex: none; }
 /* (On a slide an instrument's small words follow the card's type scale, as the tiles' do, and are 12 px or more: an instrument is
    not zoomed by the card, so they are drawn at the size they read on the screen; its sizes in px were the Explore pane's.) */
-/* (--pz-tool-cap and --pz-tool-lab are the same two sizes by name, for an instrument's own sheet, which names no 2D size: the paracentesis lines under a slide's belly, abdomen.css .ab-tap) */
+/* (--pz-tool-cap and --pz-tool-lab are the same two sizes by name, for an instrument's own sheet, which names no size of its own: the paracentesis lines under a slide's belly, abdomen.css .ab-tap) */
 .pz-tool { --pz-tool-cap: max(var(--s-cap), 12px); --pz-tool-lab: max(calc(var(--s-cap) * 1.12), 12.5px); --fs-12: var(--pz-tool-cap); --fs-14: var(--pz-tool-lab); }
 
 /* Fixed shape whatever the numbers: one row per reading, the value and unit never wrapped or clipped. The name takes what room is left
@@ -343,7 +348,7 @@
 .pz:not(.stack) .pz-data.col > .pz-tool[data-kind="scope"] { width: 100%; }   /* (the card's full width: the row of readings needs it, and the view is sized on its own below) */
 .pz-tool .pz-inst { display: flex; flex-direction: column; gap: 10px; padding: 0; overflow: visible; }
 .pz-tool .pz-inst > *, .pz-tool .chart-box { flex: none; }
-/* A slide drives its 2D tool, so the tool's own controls are hidden in its box. */
+/* A slide drives its tool, so the tool's own controls are hidden in its box. */
 .pz-tool select,
 .pz-tool :is(.chart-side > .ui-b, .tests-owner .ui-b),
 .pz-tool .ctl-sub { display: none; }
@@ -366,10 +371,10 @@
 .mon-steps li { display: flex; align-items: center; gap: 6px; opacity: .55; transition: opacity var(--d-small) var(--ease); }
 .mon-steps li[data-state="done"] { opacity: .85; }
 .mon-steps li[data-state="now"] { opacity: 1; font-weight: 600; color: var(--text); }
-.ms-dot { position: relative; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border-strong); display: grid; place-items: center; font-size: 12px; }
-.ms-dot b { position: relative; font-weight: 600; }
-.ms-fill { position: absolute; inset: -1px; border-radius: 50%; background: var(--accent-soft); border: 1px solid var(--accent); opacity: 0; transition: opacity var(--d-small) var(--ease); }
-.mon-steps li:is([data-state="now"], [data-state="done"]) .ms-fill { opacity: 1; }
+.ms-dot { position: relative; flex: none; display: inline; font-size: inherit; }
+.ms-dot b { position: relative; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; transition: color var(--d-small) var(--ease); }
+.mon-steps li:is([data-state="now"], [data-state="done"]) .ms-dot b { color: var(--text); }
+.mon-steps li[data-state="now"] { color: var(--text); font-weight: 600; }
 .pz.stack .pz-mon { margin-top: 8px; }
 .pz.stack .pz-text:has(.pz-mon) { max-height: 50%; }
 .pz.stack .pz-mon > .chart-box { height: 136px; }
@@ -469,7 +474,10 @@
 :where(:root[data-layout="phone-side"]) .pz-outline ul li { padding: .3em 0; }
 :where(:root[data-layout="phone-side"]) .pz-outline :is(ol, ul) { line-height: 1.3; }
 /* (the rating word of the tile the figure shows: its look, plain words in its rating ink, is humanized.css's; the filled badge's colours were dead under that layer, C-16) */
-.app.pz-hi .pzt-r { align-self: center; padding-block: .22em; transition: color var(--d-small) var(--ease); }
+.app.pz-hi .pzt-r { align-self: center; padding-block: .22em; color: var(--text); font-weight: 600; transition: color var(--d-small) var(--ease); }
+.app.pz-hi .pz-tile .pzt-r[data-rate="hi"] { color: var(--danger-ink); }
+.app.pz-hi .pz-tile .pzt-r[data-rate="mid"] { color: var(--text); font-weight: 600; }
+.app.pz-hi .pz-tile .pzt-r:is([data-rate="ok"], [data-rate="lo"]) { color: var(--text-3); font-weight: 400; }
 .app.pz-hi .pz-tile[data-rate="mid"] .pzt-v { color: var(--text); }
 .app.pz-hi .pz-shade { filter: brightness(.9); }
 /* The pressure route runs from portal (magenta) to systemic (blue), as the vessels do on the figure. Each level of

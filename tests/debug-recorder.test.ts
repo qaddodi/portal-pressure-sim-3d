@@ -1,8 +1,8 @@
-// The recorder keeps a ring of numbers, packs them in the 2D history form, and the motion rules judge what it holds.
+// The recorder keeps a ring of numbers, packs them in the history form, and the motion rules judge what it holds.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRecorder, type Sources } from '../src/ui/debug/watch/recorder.ts';
-import { decodeHistory } from '../src/ui/debug/core/history.copied.js';
+import { decodeHistory } from '../src/ui/debug/core/history.js';
 
 let shown = 1;
 const src: Sources = {
@@ -26,7 +26,7 @@ test('a source that throws is a null part, never a lost frame', () => {
   assert.deepEqual(r.samples()[0]!.c, [1, 100, 100]);
 });
 
-test('the packed history is the 2D form and decodes to the same samples', () => {
+test('the packed history decodes to the same samples', () => {
   const r = createRecorder(src, { now: () => 0 });
   r.event('view', { to: 'lobule' }, 5);
   for (let i = 0; i < 100; i++) r.sample(i * 16);

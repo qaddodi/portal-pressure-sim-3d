@@ -25,7 +25,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
   A stalled frame counts at most `MOTION_HITCH_MS` of motion, read as `f.motionDt`, never an animator's own clamp.
 - **One source of time (21 Nov).** Read time with `clock.now()`, wait with `clock.after(fn, ms, tag)` (page time, scaled, cancellable, counted in `clock.stats().timers`),
   poll with `clock.every`, cancel with `clock.cancel(id)`. `performance.now`, `setTimeout` and `setInterval` live only in `src/clock/` (`tests/one-time.test.ts`).
-  The byte-copied 2D `.js` files take injected timers; the lint's `raw-time` rule holds each to the hits it has at the fork point. The audit's speed mode is `clock.setScale(n)`.
+  The byte-copied `.js` files take injected timers; the lint's `raw-time` rule holds each to the hits it has at the fork point. The audit's speed mode is `clock.setScale(n)`.
 - **Per-frame DOM writes are `transform` and `opacity` only**, written by a clock system, never through React state.
 - **No card pages (owner, 28 Nov).** A slide's words, a case or a summary table's rows that do not fit their card are never paged ("1 of 2") and never scroll:
   the slide is cut into more slides, each with its own card (`SPLIT_PAGES` in `src/decks/overlay.ts`, laid on when the deck loads; the new slides are `<id>-2`, `<id>-3`; `tests/no-card-pages.test.ts`).
@@ -36,7 +36,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 - **Everything the pin feeds is listed and stamped (13 Dec).** `scripts/pin-derived.mjs` lists each family (departures `*-3d.json`, csph fingerprint, case numbers, histories, tutorial, action fresh frames);
   each generator writes the engine commit it was made at (`tests/fixtures/pin-stamps.json`, or its own stamp), `npm run repin -- --check` lists the stale ones, and `tests/pin-stamps.test.ts` fails while one is stale.
   A new `scripts/gen-*.mjs` must go in `DERIVED` (and stamp itself) or in `NOT_PIN_DERIVED` with the reason. Never edit a stamp.
-- **Numbers match the recorded baseline.** The 2D app is retired; the recorded numbers (`tests/fixtures/*-numbers*.json`, `tests/engine-numbers.test.ts`) are this app's own baseline.
+- **Numbers match the recorded baseline.** The recorded numbers (`tests/fixtures/*-numbers*.json`, `tests/engine-numbers.test.ts`) are this app's own baseline.
   When the engine deliberately moves on they are recorded from the engine by `repin` (every deck, every slide; `tests/engine-departures.ts`), never by hand; `tests/engine-departures.test.ts` fails until they are.
 - **A clinical number is typed once (`docs/clinical-facts.md`).** Every dose, duration, threshold and definition lives in `src/clinical/facts.ts` with its source statement
   and is read with `{fact:key}` in a deck's words, say lines and About, or `factText('key')` in code. `tests/clinical-facts.test.ts` fails when a fact's typed form appears outside the table,
@@ -45,7 +45,8 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
   Changing a value is the owner's ruling, never a side effect.
 - **Nothing restyles the whole page (13 Dec, audit-to-app item 1).** No `:has()` anchored on `html`, `body` or `:root` (lint `root-has`: mark the element and select on the mark),
   and no custom property written on `<html>` except by the looks, the boot and `src/ui/shell/viewport-watch.ts` (lint `root-custom-property`): a custom property is inherited,
-  so one on the root restyles every element (97 to 143 ms a time on SwiftShader). A value that follows content is published with `publishReaderVar` (`src/ui/shell/foot-note.ts`);
+  so one on the root restyles every element (97 to 143 ms a time on SwiftShader). The same holds for a `:has()` on a whole layer (`#app`, `.app`, `.sh-root`, `.deck-ui`) and any `:has()` that asks about a fade (`[hidden]`, `data-fade`):
+  the component writes a mark with `useMark` (`src/ui/shell/marks.ts`) and the sheet selects on it (lint `wide-has`, strict, every line). A value that follows content is published with `publishReaderVar` (`src/ui/shell/foot-note.ts`);
   each element that reads it wears it with `useReaderVars`.
 - **Live data cards build their layout once and update only numbers every frame** (owner, 10 Dec): tabular figures, fixed slots, no reflow. Never hide a cost by polling slower.
 - **Root cause, everywhere, every time (rule #1, owner, 20 Nov).** Fix every bug at its root cause in the shared place, not the symptom; then check every view, vessel and card
@@ -54,7 +55,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 ## How to work (the owner's standing rules)
 - **Branches.** Work on your own branch `claude/<name>` and merge into the integration branch `claude/project-thread-ge1swr` (it publishes the site).
   Never push `main` directly; merge to `main` only when the owner says so.
-- **No GitHub Actions runners for checks or sweeps.** `.github/workflows/pages.yml` (build and publish, nothing else) is the one workflow. Batch pushes: each deploy costs storage.
+- **No GitHub Actions runners for checks or sweeps.** The only workflows are `.github/workflows/pages.yml` (build and publish) and `bake.yml` (bakes the chart numbers, see Preview); neither runs tests. Batch pushes: each deploy costs storage.
 - **Tests are fast and targeted.** While iterating run the one test file you change (`node --test tests/talk-state.test.ts`, seconds). Never the whole suite in the cloud.
   `npm run typecheck`, `npm run lint` and `npm test` are node only.
 - **`npm run pre-push` is the blocking gate** (`scripts/pre-push.mjs`, aims for under 5 minutes, always ends, prints progress every 15 s): never `--no-verify`. It judges the push against `origin/claude/project-thread-ge1swr`
@@ -81,12 +82,12 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
   Rules: one clock, no `a() || step()`, no raw time calls, layout reads, `as unknown as` or `as never`, and no line over 200 characters (rule `long-line`).
   **A line you add or change must pass** (13 Dec): no counter files are kept. A rule in `TOUCHED_RULES` (the few that still have old hits) and `long-line` fail only on lines your branch adds or changes
   against its fork point (`scripts/touched-lines.mjs`); the old hits stand until someone touches that line. Every other rule fails on any hit. A line with a good reason says `lint-ok <rule>: <why>` itself,
-  on the line or the line above. Put a long comment on its own line above the code and split a long expression. Every code file under src/ is linted, the `.js`/`.mjs`, `.copied.` and `.generated.` files too
+  on the line or the line above. Put a long comment on its own line above the code and split a long expression. Every code file under src/ is linted, the `.js`/`.mjs`, `.generated.` and held files (`tests/held-files.json`, from before the cut) too
   (each file is held to the hits it had at the fork point). Each rule has a passing and a failing source in `tests/lint-rules.test.ts`.
   A check the lint cannot run (no git, no base branch) is a problem, never a quiet pass; `PPS_SKIP_GIT=1` skips the git checks on purpose. Prefer a lint rule to a test that greps source text.
 - **The boot entry is held to wire bytes, not to a file count** (`scripts/boot-budget.json`, `tests/boot-entry.test.ts`): `budgetKb` only comes down. `node scripts/boot-graph.mjs` lists what could leave the boot entry.
 - **Ratchets keep no number in a file** (13 Dec). A stylesheet may not gain a raw px corner or typed shadow, an off-scale space, a px size or off-ladder weight, an instrument class outside its folder or a Reduce Motion jump;
-  a `.js`, `.copied.` or `.generated.` file may not gain a rule hit; a test file may not gain a raw-source grep; a file may not gain a raw width/height/orientation media query, an `!important`, an off-ladder weight or em size in code, or a chosen-state paint rule outside `src/ui/surface/`. Each is judged against the file's own version at the fork point with the integration branch
+  a `.js`, `.generated.` or held file may not gain a rule hit; a test file may not gain a raw-source grep; a file may not gain a raw width/height/orientation media query, an `!important`, an off-ladder weight or em size in code, or a chosen-state paint rule outside `src/ui/surface/`. Each is judged against the file's own version at the fork point with the integration branch
   (`scripts/fork-counts.mjs`, run by the lint): nothing is stored, nothing to lower, nothing to conflict on. A new file starts clean.
 - **Two rules that slow the growth** (17 Dec, his pick; both judged against the fork point, so old excess stands and only new growth fails):
   a new guard for a bug is **one more `test(...)` case in the feature's existing test file**; a new `tests/**/*.test.ts` is for a new feature and starts with `// new-feature: <its folder or docs/approved sheet>` (`scripts/test-growth.mjs`, run by the lint).
@@ -98,9 +99,9 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
   constant in a test file) may only go DOWN. `scripts/frozen.mjs` (run by the lint) compares each with the branch this one forks from and fails any number that rose or entry that was added. Fix the cause instead
   (read assembled shader text through `tests/shader-text.ts`, check behaviour, add a lint rule, ease the node). A raise the owner has decided is one commit with the trailer
   `Allowance-Raise: <file> <who decided, why>`. An entry that no longer applies is harmless and does not fail a test: delete it when you are in the file anyway.
-- **No test needs another repository.** A test reads this repo and nothing beside it (`tests/no-2d-checkout.test.ts`). A skip is a recorded event: `scripts/tests-daily.mjs` writes `skipped`
+- **No test needs another repository.** A test reads this repo and nothing beside it (`tests/no-sibling-checkout.test.ts`). A skip is a recorded event: `scripts/tests-daily.mjs` writes `skipped`
   and the names into `tests-status.json`; a skip that `tests/may-skip.json` does not allow turns a full run red. `npm ci` is all a machine needs.
-- **There is no nightly run (owner, 19 Dec: "Forget about nightly runs").** The scheduled task is off, no record file is kept and no agent waits on one. The blocking `npm run pre-push` gate above is the only check a push or a release answers to.
+- **There is no nightly run (owner, 19 Dec: "Forget about nightly runs").** The scheduled task is off and no agent waits on a record. `tests-status.json` is only the last by-hand run's snapshot (18 Dec), not the current state; do not read it as one. The blocking `npm run pre-push` gate above is the only check a push or a release answers to.
   The full suite never runs on Actions or in a push thread: `scripts/tests-daily.mjs` (every test file, up to 3 hours; `node scripts/tests-daily.mjs --push` commits `tests-status.json`) is for a Mac, by hand, when the owner asks.
   The four core checks (`tests/card-box-sequences.test.ts`, `tests/key-fits-card.test.ts`, `tests/catheter-ring-turns.test.ts`, `tests/core-asks-nothing.test.ts`; the walk is `tests/core-walk.ts`) are ordinary tests the pre-push gate selects like any other.
   A new rule from a finding goes into these walks across every slide of every talk before the one case is fixed.

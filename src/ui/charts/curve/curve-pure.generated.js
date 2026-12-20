@@ -1,14 +1,13 @@
-// Copied from the 2D app's src/ui/tool-curve.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
-// @ts-nocheck (the 2D app's own code, kept as it is: the drawing half is src/ui/charts/curve/frame.ts and course-frame.ts)
-import { TILE, SCALE, RATE, numName } from '../../deck/from2d/table-marks.js';
+// @ts-nocheck (its own code, kept as it is: the drawing half is src/ui/charts/curve/frame.ts and course-frame.ts)
+import { TILE, SCALE, RATE, numName } from '../../deck/kit/table-marks.js';
 import { HVPG_CUTS, HVPG_WORDS, PV_CUTS, PV_WORDS } from '../../../engine/hales/portal/pressure-cuts.js';
 import { READING_COLOUR } from '../plot/reading-colours.generated.js';
-import { minusFixed as fmt, clamp } from '../looks2d/num.js';   // (a true minus; −0.0 and toFixed's NaN kept as this chart has always printed them)
-import { airRatio } from '../../tests/copied/endo-size.copied.js';
+import { minusFixed as fmt, clamp } from '../kit/num.js';   // (a true minus; −0.0 and toFixed's NaN kept as this chart has always printed them)
+import { airRatio } from '../../tests/kit/endo-size.js';
 import { NODES } from '../../../engine/hales/portal/topology.js';
 import { measure } from '../measure.ts';
 import { tickDecimals, axisNumber } from '../axes.ts';
-import { safeParamPath, pathOf, getAt, patchOf, mergeOf } from '../../deck/from2d/import-safety.js';
+import { safeParamPath, pathOf, getAt, patchOf, mergeOf } from '../../deck/kit/import-safety.js';
 const CV_MIN = 12;   // (px on the screen: the smallest the chart's words are drawn)
 const MAX_PTS = 41;
 

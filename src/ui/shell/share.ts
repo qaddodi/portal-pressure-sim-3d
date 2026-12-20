@@ -1,11 +1,11 @@
-// Share links, as the 2D app makes and reads them (src/ui/share-flow.js): `#s=<code>` carries the patient, every setting (the sliders, drugs, shunts and treatments are all
-// in `params`), the view and the selection, so "Copy link to this view" reopens the same scenario, not only the same patient. The code is the 2D app's own (deck/from2d/share-link.js),
+// Share links, (src/ui/share-flow.js): `#s=<code>` carries the patient, every setting (the sliders, drugs, shunts and treatments are all
+// in `params`), the view and the selection, so "Copy link to this view" reopens the same scenario, not only the same patient. The code is deck/kit/share-link.js's,
 // so a link made in either app opens in the other. What the 3D figure adds (the lobule or sinusoid view, the hand's turn, zoom and pan) rides in `x`, the bug packet's extras
-// (debug/packet/state.ts cleanExtras): the 2D app ignores it, and the 2D camera (`cam`, in the 2D drawing's own units) is ignored here.
-// ONE link everywhere: the page's own address and `#s=<code>`, in a talk too: there the code also names the talk and its slide (`talk`, which the 2D app ignores),
+// (debug/packet/state.ts cleanExtras): it is ignored, and the flat drawing's camera (`cam`, in its own units) is ignored here.
+// ONE link everywhere: the page's own address and `#s=<code>`, in a talk too: there the code also names the talk and its slide (`talk`),
 // so the address is never a second kind (`?script=&slide=&slideId=#s=`, which the app wrote until 9 Dec; it still opens).
 // Nothing here touches the page: `ShareDeps` is what a link acts on, so tests/share-link.test.ts runs it with a fake app.
-import { parseShare, cleanShare, encodeShare as encodeCode } from '../deck/from2d/share-link.js';
+import { parseShare, cleanShare, encodeShare as encodeCode } from '../deck/kit/share-link.js';
 import { PRESETS, deepMerge, defaultParams, sanitizeParamsReport } from '../../engine/hales/portal/scenario.js';
 import { EDGES, NODES } from '../../engine/hales/portal/topology.js';
 import { yoursRecord } from '../../engine/hales/portal/yours.js';
@@ -69,7 +69,7 @@ export interface ShareDeps {
   openSheet?(sheet: string): void;
 }
 
-/** 2D: src/ui/share-flow.js (its toasts; rewritten in the app's voice 22 Nov, tests/voice.test.ts) */
+/** src/ui/share-flow.js (its toasts; rewritten in the app's voice 22 Nov, tests/voice.test.ts) */
 export const SHARE_WORDS = {
   copied: 'Link copied. It opens this exact scenario.',
   unread: 'This link didn’t open, so you’re on the healthy patient.',
@@ -110,9 +110,9 @@ function knownSel(s: unknown): Sel | undefined {
   return undefined;
 }
 
-/** The payload of a link to the scenario now (2D encodeShare: v, preset, params, view; with the selection, and the 3D figure's own view and camera in `x`).
+/** The payload of a link to the scenario now (encodeShare: v, preset, params, view; with the selection, and the 3D figure's own view and camera in `x`).
  *  In a talk it is the settings as they are now (the learner's slider changes ride along) and the talk with its slide,
- *  by number as 2D links are and by id, which wins where the talk still has it (4 Dec review E-13);
+ *  by number and by id, which wins where the talk still has it (4 Dec review E-13);
  *  the talk keeps the view, selection, camera and figure, which the slide frames itself. */
 export function sharePayload(now: ShareNow): Record<string, unknown> {
   const p: Record<string, unknown> = { v: 1, preset: now.preset, params: now.params, view: now.view === 'circuit' ? 'circuit' : 'anatomic' };
@@ -248,7 +248,7 @@ export function shareUrl(now: ShareNow, base: string): string {
 /** Does this address carry a share link at all (readable or not)? */
 export const hasShare = (hash: string): boolean => /#s=/.test(hash);
 
-/** The link in an address, cleaned (2D readShare, through share-link.js: prototype keys dropped, a known patient, view and selection only), or null when there is none or it cannot be read. */
+/** The link in an address, cleaned (readShare, through share-link.js: prototype keys dropped, a known patient, view and selection only), or null when there is none or it cannot be read. */
 export function readShare(hash: string, presetIds: readonly string[]): Shared | null {
   const m = String(hash || '').match(/#s=([\w-]+)/);
   if (!m || m[1].length > MAX_SHARE_CHARS) return null;
@@ -289,7 +289,7 @@ export function readShare(hash: string, presetIds: readonly string[]): Shared | 
 
 /** The settings a link puts on a patient. A link made by an app carries the WHOLE settings tree, so it is the scenario, not a patch: laid over the model's defaults, a vessel the learner
  *  un-narrowed, a shunt removed or a closure undone stays gone (laid over the patient's own settings, deepMerge can only add, so the preset's stenosis, occlusions and shunts came back).
- *  A partial link (a hand-written one, an older 2D link) is still a patch on the patient it names. Checked by the model's own sanitizer. */
+ *  A partial link (a hand-written one, an older link) is still a patch on the patient it names. Checked by the model's own sanitizer. */
 export function sharedParams(linked: unknown, current: unknown): { params: unknown; repairs: number; clamped: boolean } {
   const full = Object.keys(defaultParams() as object).every((k) => Object.hasOwn(linked as object, k));
   const merged = deepMerge(full ? defaultParams() : current, linked);
@@ -297,7 +297,7 @@ export function sharedParams(linked: unknown, current: unknown): { params: unkno
   return { params, repairs: repairs.length, clamped: JSON.stringify(params) !== JSON.stringify(merged) };
 }
 
-/** Open a shared scenario (2D loadShared): the patient, then its settings (merged onto the patient's own and checked by the model's own sanitizer), the view, the selection and
+/** Open a shared scenario (loadShared): the patient, then its settings (merged onto the patient's own and checked by the model's own sanitizer), the view, the selection and
  *  the camera. False when the patient did not load or was replaced meanwhile: then nothing of the link is applied. */
 export async function loadShared(s: Shared, d: ShareDeps, isCurrent: () => boolean = () => true): Promise<boolean> {
   // (`isCurrent` is the ticket this link took when it was asked for, patients/switching.ts: a patient chosen or a link opened after it

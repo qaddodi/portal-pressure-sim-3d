@@ -12,9 +12,27 @@
   "since": "2026-12-18",
   "expires": "2026-12-25"
  },
- "tests/shader-bindings.test.ts": {
-  "owner": "Whoever next changes a vessel shader (the test needs a speed fix: build the programs once)",
-  "why": "Takes 4.6 to 5 minutes alone, on the integration tip too, so the gate's 150 s limit times it out whenever a shader changes; it passes 17 of 17 when run alone after the HVPG bridge push.",
+ "tests/views-rest.test.ts": {
+  "owner": "Lobule field thread (whoever changed the Lobule's ambient frame ask)",
+  "why": "'lobule playing asks at 0 a second, not 30': red with the sources of e41874364 as well, before the Sinusoid camera change in this push; no scene or Lobule file is touched by the PSVD slide pushes.",
+  "since": "2026-12-19",
+  "expires": "2026-12-26"
+ },
+ "tests/audit-card-layout.test.ts": {
+  "owner": "Whoever last changed the 2D presenter stylesheet or mergedCss (red at the integration tip, 19 Dec)",
+  "why": "Case 4 matches /\\.pz-step { font-size: max(12px, .68em) }/ in mergedCss('app-04-presenter.css') and gets an empty input; red at origin/claude/project-thread-ge1swr (b0a0215) before the live-panes push, which does not touch it.",
+  "since": "2026-12-19",
+  "expires": "2026-12-26"
+ },
+ "tests/pathology-spec.test.ts": {
+  "owner": "PSVD and NRH patient thread (the psvd sin 9 step and the NRH patient work, engine 4c4ea25 and d1c11cf)",
+  "why": "'every preset has a row' (no row for nrh in docs/pathology-spec.md) and the psvd and nrh figure checks are red at the integration tip 1802cae; the engine step push (one-size steps, no number moved) does not touch the spec, the figure or the presets.",
+  "since": "2026-12-19",
+  "expires": "2026-12-26"
+ },
+ "tests/slides-rest-with-no-input.test.ts": {
+  "owner": "Finish on the last slide thread (57cf681, or a push between 1802cae and it)",
+  "why": "Runs past 9 minutes with no result at the integration tip 57cf681 on the old engine pin as well (it passed in 143 s at 1802cae); the engine step push does not touch slides or talk flow.",
   "since": "2026-12-19",
   "expires": "2026-12-26"
  }

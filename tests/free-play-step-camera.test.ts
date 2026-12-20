@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { route3d } from '../src/scene/procedures/route3d.ts';
-import { procFrame, specOf, PROC_KINDS } from '../src/scene/procedures/copied/proc-anim.js';
+import { procFrame, specOf, PROC_KINDS } from '../src/scene/procedures/kit/proc-anim.js';
 import { stepFrame } from '../src/ui/deck/step-camera.ts';
 import { FOV, viewOffsetOf, type Shot } from '../src/scene/camera/shots.ts';
 import { effectiveDistance, type Room } from '../src/scene/camera/room.ts';
@@ -19,7 +19,7 @@ import { FULL_CLEAR } from '../src/ui/surface/sheet-stops.ts';
 import { clearFigureRoom, figureRoom, panelFree, type PanelBox } from '../src/ui/surface/room.ts';
 import { deviceClass, type Viewport } from '../src/ui/layout/device.ts';
 import { BEHIND_RADII, AHEAD_RADII } from '../src/ui/deck/cath-shot.ts';
-import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE } from '../src/scene/figure-frame.ts';
 
 const S = (top: number, right: number, bottom: number, left: number) => ({ top, right, bottom, left });
 export const SCREENS: { name: string; vp: Viewport }[] = [
@@ -63,7 +63,7 @@ export function subjectOf(kind: string, step: number): { shot: string; samples: 
     const d = r3.tipD(f.u), R = Math.max(r3.lumen(Math.min(r.total, d)) * UNITS_PER_SCENE, r3.rc * UNITS_PER_SCENE * 2);
     const tip = r3.point(d, new Vector3()), pts = [tip];
     if (shot !== 'way') {
-      // (the balloon behind the tip and the vein just ahead: 2D's own reach, cath-shot.ts)
+      // (the balloon behind the tip and the vein just ahead: its own reach, cath-shot.ts)
       pts.push(r3.point(Math.max(0, d - R * BEHIND_RADII), new Vector3()), r3.point(Math.min(r.total, d + R * Math.min(AHEAD_RADII, 2)), new Vector3()));
       const legs: [number, number][] = [];
       if (shot === 'fill' || shot === 'work') legs.push(r.focus as [number, number]);

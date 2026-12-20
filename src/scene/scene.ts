@@ -123,7 +123,7 @@ export class CelScene {
   flow!: BloodMarks;
   /** The colour lens (src/scene/lenses/): what colour every vein wears, crossfaded on the clock. */
   readonly lens = new LensField();
-  /** The blood's streams (the chevrons' distance, speed and reversed flag, from the 2D app's own stream model). */
+  /** The blood's streams (the chevrons' distance, speed and reversed flag, from the stream model). */
   readonly blood = new BloodField();
   /** The flow's one eased rate (flow-rate.ts): every visible phase that rides the blood's distance advances by it. */
   flowRate!: FlowRate;
@@ -180,7 +180,7 @@ export class CelScene {
   readonly leaving: CelObject[] = [];
   lastFade = 1;
   /**
-   * the vessels with no map course (the tributary fans, the liver's branching veins): the Circuit's shader fades them by 2D's `1 - 2 * T0` (circuit/shader.ts), the
+   * the vessels with no map course (the tributary fans, the liver's branching veins): the Circuit's shader fades them by `1 - 2 * T0` (circuit/shader.ts), the
    * model's `live` and the dive's dissolve are composed into their one `fade` (composeFade)
    */
   readonly fans = new Map<CelObject, string>();
@@ -212,7 +212,7 @@ export class CelScene {
   bloodOpts = { chevrons: true, keyChevrons: false };
   readonly byEdge = new Map<string, CelObject>();
   /** the vessels that fade at a free end (fades.ts), and the collaterals whose opening makes the tip solid */
-  /** The cava's pieces, and the veins that fade into it: shown whole (2D's F_WHOLE) while the cava is picked or named, eased over FLOW_FADE_MS so nothing pops. */
+  /** The cava's pieces, and the veins that fade into it: shown whole (F_WHOLE) while the cava is picked or named, eased over FLOW_FADE_MS so nothing pops. */
   readonly cava: VesselObject[] = [];
   readonly ivcJoins: VesselObject[] = [];
   /** The hepatic veins, whose last stretch eases to the faint cava's alpha (fades.ts cavaEndSpan). */
@@ -288,6 +288,8 @@ export class CelScene {
   healthyP: Float32Array | null = null;
   /** A dive waiting for the micro views (goTo), with the room it will land in. */
   heldDive: { shot: ShotName | Shot; room: Room; ms?: number; ease?: (k: number) => number } | null = null;
+  /** How far (µm) the Sinusoid camera was last sent upstream for the portal venule's inlet on a portrait screen (parts/camera.ts sinusoidShotNow, followInlet). */
+  sinusShift = 0;
   /** The whole-figure shot the camera was last sent to (the Fit, free play's body), or null while it is on any other shot: parts/camera.ts followWhole keeps it fitted to what is drawn. */
   wholeOn: Shot | null = null;
   /** The slide's own fit shot while `wholeOn` frames it (grown to the water), null for free play's. */
@@ -308,7 +310,7 @@ export class CelScene {
   })();
   readonly livePoint = new Vector3(...LIVER_POINT);
   readonly mapPt = new Vector3(MAP_CENTRE.x, MAP_CENTRE.y, MAP_CENTRE.z);
-  /** A portrait room (narrower than tall, 2D's `W < H * 0.95`) runs the sinusoid top to bottom: the sinusoid view takes it (SinusoidView.setPortrait, the sinusoid worker's), and the shot asks for it (sinusoidShot(portrait)). */
+  /** A portrait room (narrow: `W < H * 0.95`) runs the sinusoid top to bottom: the view takes it (SinusoidView.setPortrait, the worker's), the shot asks for it (sinusoidShot(portrait)). */
   portrait = false;
   readonly sinusPt = new Vector3();
   readonly scrO = { x: 0, y: 0 };

@@ -1,4 +1,4 @@
-// From readings (Work backward): the 2D app's files are copied whole (the retired copy script), so a hand edit fails here; the search they run gives the textbook
+// From readings (Work backward): the files are copied whole, so a hand edit fails here; the search they run gives the textbook
 // cases their leaders; and a scenario opened as a patient is one the engine loads ("Yours").
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,12 +8,12 @@ import { dirname, resolve } from 'node:path';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
 import { TRY_CASES } from '../src/engine/hales/portal/inverse-try-cases.js';
 import { yoursRecord } from '../src/engine/hales/portal/yours.js';
-import { createInverseRemote } from '../src/ui/readings/copied/inverse-remote.copied.js';
-import { saveYours, readYours, removeYours } from '../src/ui/readings/copied/yours-store.copied.js';
+import { createInverseRemote } from '../src/ui/readings/kit/inverse-remote.js';
+import { saveYours, readYours, removeYours } from '../src/ui/readings/kit/yours-store.js';
 import { isYours, yoursName } from '../src/ui/readings/yours.ts';
 
-const dir = 'src/ui/readings/copied';
-const FILES = ['fold-slide.copied.js', 'from-readings.copied.js', 'inverse-remote.copied.js', 'inverse-worker.copied.js', 'yours-store.copied.js'];
+const dir = 'src/ui/readings/kit';
+const FILES = ['fold-slide.js', 'from-readings.js', 'inverse-remote.js', 'inverse-worker.js', 'yours-store.js'];
 
 test('every copied file is there, and its imports are files of this repo', () => {
   for (const f of FILES) {
@@ -23,9 +23,9 @@ test('every copied file is there, and its imports are files of this repo', () =>
 });
 
 test('the shim gives the copied flow every helper it imports', () => {
-  const shim = readFileSync('src/ui/readings/dom2d.ts', 'utf8');
+  const shim = readFileSync('src/ui/readings/readings-dom.ts', 'utf8');
   for (const f of FILES) {
-    for (const m of readFileSync(`${dir}/${f}`, 'utf8').matchAll(/import \{([^}]+)\} from '\.\.\/dom2d\.ts'/g)) {
+    for (const m of readFileSync(`${dir}/${f}`, 'utf8').matchAll(/import \{([^}]+)\} from '\.\.\/readings-dom\.ts'/g)) {
       for (const name of m[1].split(',').map((x) => x.trim()).filter(Boolean)) assert.match(shim, new RegExp(`export (function|const)[^\\n]*\\b${name}\\b|export \\{[^}]*\\b${name}\\b`), `${f} needs ${name}`);
     }
   }

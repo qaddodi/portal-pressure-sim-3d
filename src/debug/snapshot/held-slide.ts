@@ -38,3 +38,7 @@ export function keepsModel(held: HeldSlide | null, now: HeldNow): string {
   if (Math.abs(now.frame.t - snap.t) > 1e-9) return 'the model is not at the pinned moment';
   return '';
 }
+
+/** Whether the model step waits for the page to be still after its pin. Not in the static apply (the capture's): the settle step that follows always runs the same check, so the
+ *  second one only proved the same stillness twice (20 Dec: 5.0 of the 18 s a talk's figures spent being set, 22 of 29 pictures, Ascites). */
+export const modelWaitsStill = (staticApply: boolean): boolean => !staticApply;

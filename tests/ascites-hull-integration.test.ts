@@ -14,11 +14,11 @@ import { AscitesLayer, bellyZ, bulgeStep, outlinePolygon, SHELL_BACK_ORDER } fro
 import { HULL, HullLayout, hullThickness } from '../src/scene/disease/ascites-hull.ts';
 import { polyOf } from '../src/scene/disease/ascites-pool.ts';
 import { HULL_MID, HULL_TB_MAX, HULL_TF_MAX, HULL_VS, hullVertex } from '../src/scene/disease/ascites-hull-glsl.ts';
-import { fluidBase, fluidLevel } from '../src/scene/disease/copied/fluid-step.js';
-import { ABDOMEN_OUTLINES } from '../src/scene/disease/copied/anatomy-b4.ts';
+import { fluidBase, fluidLevel } from '../src/scene/disease/kit/fluid-step.js';
+import { ABDOMEN_OUTLINES } from '../src/scene/disease/kit/anatomy-b4.ts';
 import { Landmarks } from '../src/scene/disease/landmarks.ts';
 import { FOV, VEIL_WHOLE } from '../src/scene/camera/shots.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 
 const W = 1440, H = 900, D2R = Math.PI / 180;
 
@@ -101,7 +101,7 @@ test('round when turned: the projected outline turns <= 15 degrees between rows 
     const q = new Vector3(...p).project(cam); return [(q.x * 0.5 + 0.5) * W, (0.5 - q.y * 0.5) * H];
   };
   const NT = 20, NS = 96, SHEET = (NS + 1) * NT;
-  // the floor's bands: 3 under 2D's shallow floor; the placed anatomy's floor is a round basin 160 units deep (ascites-cavity.ts), its corner is the cavity's own curve (docs/approved/ascites-surface.md, the round belly) and covers six
+  // the floor's bands: 3 under the shallow floor; the placed floor is a round basin 160 deep (ascites-cavity.ts), its corner the cavity's curve (docs/approved/ascites-surface.md) and covers six
   const FLOOR_BANDS = 6;
   // (the last three bands, the floor, are left out: there the outline runs near-horizontal, so extreme-x per band is ill-conditioned, and its turn is the cavity's own floor curve, not the hull's)
   // the silhouette: for each band of image rows, the extreme projected x of the whole hull (both sheets), right side then left; sampled every BAND px

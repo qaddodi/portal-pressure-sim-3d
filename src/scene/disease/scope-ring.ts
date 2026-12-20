@@ -1,38 +1,38 @@
-// The scope ring on the varices (2D scope-lens-rule.js ringShapes, stage-clamps.js: "drawn by the GPU, in world units, so it moves with every zoom, pan and view change as the bands on the
-// same esophagus do"). One camera-facing quad at the lower esophagus's varix columns, in the figure's own units, and one fragment shader that draws everything in 2D units: a dashed ring
+// The scope ring on the varices (scope-lens-rule.js ringShapes, stage-clamps.js: "drawn by the GPU, in world units, so it moves with every zoom, pan and view change as the bands on the
+// same esophagus do"). One camera-facing quad at the lower esophagus's varix columns, in the figure's own units, and one fragment shader that draws everything in figure units: a dashed ring
 // (16 dashes with round ends, 0.55 of each turn) that fills into a solid one as its lens opens, each line with the labels' halo under it so it reads on
 // any vessel in either theme. It has no icon badge
-// (the 2D ring wore a disc with a scope's end face on its upper-right edge; the owner's ruling L9, 27 Nov, review 3531bdfa E-D9: a ring and no badge, so
+// (the ring once wore a disc with a scope's end face on its upper-right edge; the owner's ruling L9, 27 Nov, review 3531bdfa E-D9: a ring and no badge, so
 // nothing round and white stands on the varix). Its shown share and its opening ease on the clock (never a pop); a line is never
 // thinner than a pixel and a half on the screen, so it stays a line at a far zoom. The page draws nothing of it.
 import { ORDER, VESSEL_LAYER } from '../compositor.ts';
 import { Color, Group, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
-import { RING, BLEED_BOX } from './copied/scope-lens-rule.js';
-import { UNITS_PER_SCENE as U, x3, y3 } from '../frame2d.ts';
+import { RING, BLEED_BOX } from './kit/scope-lens-rule.js';
+import { UNITS_PER_SCENE as U, x3, y3 } from '../figure-frame.ts';
 import { rawColor } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
 import { Eased } from './follow.ts';
-import { PLACED_PATH_2D, PLACED_Z } from '../anatomy/placed-network.ts';
+import { PLACED_PATH_PLANE, PLACED_Z } from '../anatomy/placed-network.ts';
 import { PLACED_VESSELS } from '../anatomy/placement.generated.ts';
 
 /** The varix the ring rings (the esophageal varix's course, placed: the approved placement's coronary vein run up the esophagus). */
 const RINGED = 'C1a';
-/** The ring's depth at the figure's height `y` (2D units, down): the ringed varix's own near surface there (the vein's centreline depth plus its radius: where the bleed
+/** The ring's depth at the figure's height `y` (figure units, down): the ringed varix's own near surface there (the vein's centreline depth plus its radius: where the bleed
  *  leaves it, stream-fit.ts tearAt), so the ring and the vein it rings stay together from every camera angle. It was one plane 0.36 in front of the figure for every view
  *  (the bleed's old fixed plane): the varix lies at about -0.03, and the 14 degree view turns a 0.4 gap in depth into a slide on the canvas of more than the ring's own
- *  radius, so a turned figure showed the ring beside its vein (27 Nov, the 2D-plate audit). The ring draws over everything by its order, not by depth (`depthTest` off), so
+ *  radius, so a turned figure showed the ring beside its vein (27 Nov, the plate audit). The ring draws over everything by its order, not by depth (`depthTest` off), so
  *  its depth moves nothing else. Reads the placed course only (no organ raster), so building the ring costs nothing. */
 export function ringZ(y: number): number {
-  const c = PLACED_PATH_2D[RINGED], z = PLACED_Z[RINGED];
+  const c = PLACED_PATH_PLANE[RINGED], z = PLACED_Z[RINGED];
   if (!c || !z) return 0;
   let best = 0, bd = Infinity;
   for (let i = 0; i < c.length; i++) { const d = Math.abs(c[i]![1] - y); if (d < bd) { bd = d; best = i; } }
   return (z[best] ?? 0) + (PLACED_VESSELS[RINGED]?.r ?? 0);
 }
-/** Where the ring stands at rest (2D units): at the scope rule's height (RING.y) ON the ringed varix as the placement draws it. The rule's own x (798) is the 2D plate's
+/** Where the ring stands at rest (figure units): at the scope rule's height (RING.y) ON the ringed varix as the placement draws it. The rule's own x (798) is the plate's
  *  esophagus, and the placed varix runs 15 units left of it, a whole ring radius (17), so the ring stood beside its vein even face on. */
 export const RING_REST: { readonly x: number; readonly y: number } = (() => {
-  const c = PLACED_PATH_2D[RINGED];
+  const c = PLACED_PATH_PLANE[RINGED];
   if (!c?.length) return { x: RING.x, y: RING.y };
   let best = c[0]!, bd = Infinity;
   for (const p of c) { const d = Math.abs(p[1] - RING.y); if (d < bd) { bd = d; best = p; } }
@@ -40,7 +40,7 @@ export const RING_REST: { readonly x: number; readonly y: number } = (() => {
 })();
 /** How long the ring takes to come in and go (an eased fade, ms) and its dashes to close into the solid ring when its lens opens: tau of the ease, seconds. */
 export const SHOW_TAU = 0.14, OPEN_TAU = 0.1, CENTRE_TAU = 0.16;
-/** The quad's half side in 2D units: the ring and its halo. */
+/** The quad's half side in figure units: the ring and its halo. */
 const HALF = 28;
 
 export const RING_VS = /* glsl */ `
@@ -49,7 +49,7 @@ uniform float uHalf;
 varying vec2 vP;
 const float U = ${U}.0;
 void main() {
-  vP = position.xy * uHalf;   // (2D units from the ring's centre, x right, y up)
+  vP = position.xy * uHalf;   // (figure units from the ring's centre, x right, y up)
   vec3 cw = (modelMatrix * vec4(uC, 1.0)).xyz;
   float s = length(modelMatrix[0].xyz);
   vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
@@ -94,7 +94,7 @@ export class ScopeRing {
   private mesh: Mesh;
   private shown = new Eased(0, SHOW_TAU, 0.004);
   private solid = new Eased(0, OPEN_TAU, 0.004);
-  /** The ring's centre in 2D units: the scope rule's (RING) at rest, the tear's while a varix bleeds (capture 52ef8e63: the ring stood up the esophagus and the "Bleeding varix" words at the tear, 26 units apart); it eases between them. */
+  /** The ring's centre in figure units: the scope rule's (RING) at rest, the tear's while a varix bleeds (capture 52ef8e63: 26 units apart); it eases between them. */
   private cx = new Eased(RING_REST.x, CENTRE_TAU, 0.02);
   private cy = new Eased(RING_REST.y, CENTRE_TAU, 0.02);
   private gx = RING_REST.x;
@@ -112,7 +112,7 @@ export class ScopeRing {
         uSolid: { value: 0 }, uAlpha: { value: 0 }, uInk: { value: new Color() }, uHalo: { value: new Color() },
       },
     });
-    // (the quad's own units are 2D units over the ring's centre: the vertex shader scales them by uHalf; the plane's -1..1 is its half side)
+    // (the quad's own units are figure units over the ring's centre: the vertex shader scales them by uHalf; the plane's -1..1 is its half side)
     this.mesh = new Mesh(new PlaneGeometry(2, 2), this.mat);
     this.mesh.frustumCulled = false; this.mesh.renderOrder = ORDER.marks; this.mesh.visible = false;
     this.mesh.layers.set(VESSEL_LAYER);
@@ -127,9 +127,9 @@ export class ScopeRing {
   set(on: boolean, open: boolean): void { this.want = on; this.open = open; }
   /** The body's dissolve (the dive, the Circuit): 1 whole. */
   setFade(f: number): void { this.fade = f; this.sync(); }
-  /** Where the ring stands (2D units; null: the scope rule's place). It glides there. */
+  /** Where the ring stands (figure units; null: the scope rule's place). It glides there. */
   setCentre(at: readonly [number, number] | null): void { this.gx = at ? at[0] : RING_REST.x; this.gy = at ? at[1] : RING_REST.y; }
-  /** The ring's centre now, 2D units. */
+  /** The ring's centre now, figure units. */
   centre(): readonly [number, number] { return [this.cx.value, this.cy.value]; }
   /** Eases on the clock (dt in seconds); true while it moves. */
   step(dt: number, instant = false): boolean {

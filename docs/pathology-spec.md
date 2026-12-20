@@ -25,7 +25,8 @@ How to read the columns:
 | Preset | Clot | Fibrosis | Liver | Spleen | Ascites | Collaterals open | Must not show |
 |---|---|---|---|---|---|---|---|
 | schisto | none | tract leads (pipestem) [tract 0.85, septa 0, CV 0] | 1.0 | enlarged [1.52] | none or trace | C1, C3, C4 | bridging septa, nodules |
-| psvd | none | tract leads, lighter than schisto [0.81] | 1.0 | enlarged [1.49] | none or trace | C1, C3, C4 | bridging septa, nodules |
+| psvd | none | tract leads, lighter than schisto, no septa (20 Dec: periportal scar drawn from `params.psvd`, 0.8 x psvd, on top of the narrowed venules) [tract 0.80 against schisto 0.91] | 1.0 | enlarged [1.63] | none or trace | C1, C3, C4 | bridging septa |
+| nrh | none | none: nodules with no septa (`params.nrh`, drawn by the nodule field, docs/approved/nrh-field.md) [areas 0.00] | 1.0 | normal [1.00] | none | none | bridging septa, varices, an enlarged spleen |
 
 ## Sinusoidal (cirrhosis)
 
@@ -83,10 +84,11 @@ diameter, C9 shut; at 90 % C9 opens).
 1. **Budd-Chiari lobule:** congestion only, no centrilobular ring.
 2. **Cardiac lobule (rhf, constrictive):** congestion only, no ring.
 3. **Budd-Chiari clot end:** the clot stops a vein width before the IVC's wall and before the trunk's (25 Nov, `docs/approved/budd-chiari-clot.md`).
-4. **Liver size:** keep today's (2D's 2.4 % cirrhotic shrink; congested livers grow 2 to 3 %).
+4. **Liver size:** keep today's (2.4 % cirrhotic shrink; congested livers grow 2 to 3 %).
 5. **Budd-Chiari lumbar-azygos route (5 Dec 2026):** shut, on the evidence above (card "Should the Budd-Chiari preset still require the lumbar-azygos collateral open?": "No: model
    caudate, fix the spec"; his words: "whatever we think is closest to physiology and good papers/evidence that supports it"). It was drawn open until then.
    Concession bcs-lumbar-caudate (engine validation/concessions.json) is closed with it.
+6. **PSVD and NRH (his word, 20 Dec 2026: "PSVD yes"):** the lobule also draws periportal scar for PSVD, lighter than schisto, as his 22 Nov cell said: the tract channel follows the larger of the fibrosis slider and 0.8 x `params.psvd` (`growGoal`, growth.ts), so the preset reads a tract area of 0.80 against schisto's 0.91 and no septa. NRH (`params.nrh`, septa-free nodules, normal pressures) leads no channel: `lead: none`.
 
 ```json pathology-spec
 {
@@ -99,6 +101,7 @@ diameter, C9 shut; at 90 % C9 opens).
     "svt":              { "thrombus": ["SV_CONF"], "lead": "none", "open": ["C2", "C5"], "varix": { "GV": [0.5, 1] } },
     "schisto":          { "thrombus": [], "lead": "tract", "spleenMin": 1.2 },
     "psvd":             { "thrombus": [], "lead": "tract", "spleenMin": 1.2 },
+    "nrh":              { "thrombus": [], "lead": "none" },
     "cirr-comp":        { "thrombus": [], "lead": "septa" },
     "csph":             { "thrombus": [], "lead": "septa" },
     "masld-csph":       { "thrombus": [], "lead": "septa" },

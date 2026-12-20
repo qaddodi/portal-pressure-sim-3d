@@ -1,11 +1,11 @@
-// The talk drives the figure's procedures: a slide's `procedure` (the 2D app's catheters, needles, balloons, the scope and the graft, played on the figure by its own choreography,
+// The talk drives the figure's procedures: a slide's `procedure` (the catheters, needles, balloons, the scope and the graft, played on the figure by its own choreography,
 // scene/procedures), its `stented` veins, the lobule's `layers`, the sinusoid's `wash`, and the blocked hepatic vein's catheter. It follows the presenter's position as linkScene does
 // and clears everything a slide put on the figure when the slide is left. The scene never reads the deck; this and scene-link.ts are the only places that tell it.
 //
-// A procedure is guided by Next, as the 2D app does it (presenter.js procNext / procBack, "guided by Next", his ask 29 Oct): the first Next turns the figure to the anatomy and puts the catheter in (to step 1's
+// A procedure is guided by Next, as before (presenter.js procNext / procBack, "guided by Next", his ask 29 Oct): the first Next turns the figure to the anatomy and puts the catheter in (to step 1's
 // stop, the camera following its tip), each Next after it plays exactly one step and holds at its stop, Back runs the step before it backwards (from step 1, back to before the start: the slide as it was), and
 // the Next after the last step moves on. The live model takes the change as the sequence passes the procedure's `apply` time, and the procedure's graph (ui/charts/evgraph/live.ts) starts its run of the live model then.
-// A slide that plays a procedure lands on the state BEFORE it (hp/link.ts, 2D `pre`): the result comes only from the run. Back from the slide after lands on it done.
+// A slide that plays a procedure lands on the state BEFORE it (hp/link.ts, `pre`): the result comes only from the run. Back from the slide after lands on it done.
 // The presenter's move asks this link first (ui/deck/proc-step.ts, called from ui/ui-store.ts move); a slide that says `auto` starts as it lands going forward, like a time-lapse.
 import { sceneApi } from '../../scene/api.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
@@ -24,9 +24,9 @@ import type { Step } from '../../decks/hp/numbers.ts';
 import { shownResult } from '../talk/shown-state.ts';
 import { useProbes } from '../../scene/devices/probes/state.ts';
 import { route3d } from '../../scene/procedures/route3d.ts';
-import { CATH_END } from '../../scene/procedures/copied/cath-arrival.js';
+import { CATH_END } from '../../scene/procedures/kit/cath-arrival.js';
 import { OSTIUM_U } from '../../scene/procedures/ostium.ts';
-import { UNITS_PER_SCENE } from '../../scene/frame2d.ts';
+import { UNITS_PER_SCENE } from '../../scene/figure-frame.ts';
 import { ARRIVE_MS } from './scene-link.ts';
 import { stepCamera, type StepCam } from './step-camera.ts';
 import { slideLanded, onLanded } from './landing.ts';
@@ -42,7 +42,7 @@ export { LAND_MS } from './step-camera.ts';
 /** The three short pushes the catheter makes against a blocked vein (stage-cath.js probe): how long they take, how hard (in catheter widths of the vein) and how far (of the route). */
 export const PROBE_MS = 3600;
 
-/** The kinds whose last step stands on the figure until the slide is left (2D holdEnd with a parked device): the glue slide's scope stays over the varix with its coil and cast in it, and fades as the slide moves on; its play ends at its last stop, not on the fade-out leg. */
+/** Kinds whose last step stands on the figure until the slide is left (holdEnd, parked device): the glue slide's scope stays over the varix with its coil and cast, fading as the slide moves on. */
 export const HOLD_KINDS: ReadonlySet<string> = new Set(['eusglue', 'evl']);   // (the EVL slide's plain scope stands at its station for the whole slide, the scope view open beside it: owner, 22 Nov 2026)
 
 /** How long the engine takes to move from one state to the other when a procedure that is an engine action (a band, a tap) makes its change (the figure's own easing follows: the bands fade in one by one, the ascites and the IAP dial fall). */
@@ -68,11 +68,11 @@ export function linkProcs(): () => void {
   let probeOff: (() => void) | null = null, probeHold: { release(): void } | null = null;
   let plan: ProcPlan | null = null;
   let curStop = -1, prevStop = -1;   // the stop the talk is on, and the one it came from (Back from the slide after lands a procedure slide done)
-  let auto: { g: number; key: string } | null = null;   // a slide whose procedure starts by itself once the slide has landed (2D procPlay, after the camera and the cards)
+  let auto: { g: number; key: string } | null = null;   // a slide whose procedure starts by itself once the slide has landed (after the camera and the cards)
   const later = (fn: () => void, ms: number) => { const t = clock.after(fn, ms); timers.push(t); return t; };
   const room = () => useUi.getState().boxes.free;
 
-  // ── the playing: guided by Next (2D presenter.js procPlay / procNext / procBack) ──
+  // ── the playing: guided by Next ──
   // `ctl` is the run on the figure: its kind, the card's index of its first step, how many steps it has, the step Next or Back has navigated to (`at`, the ring) and whether it is still going to that step's stop.
   // The first Next puts the catheter in (to step 1's stop), each Next after it plays the next step, Back runs the step before it backwards, and the Next after the last moves on. The figure's own clock runs
   // the sequence (scene/procedures/layer.ts drive/aimAt: a time that runs to a stop, turns round without a jump); this link only says which stop.
@@ -105,7 +105,7 @@ export function linkProcs(): () => void {
     useProbes.getState().setEndoscope({ on: false });
   }
 
-  /** The step's shot, glided to once; nothing moves while the camera is on its way (2D `still`: a step starts with its shot landed). The one step camera: step-camera.ts. */
+  /** The step's shot, glided to once; nothing moves while the camera is on its way (a step starts with its shot landed). The one step camera: step-camera.ts. */
   const camera = (shot: string, last: StepCam, kind: string): void => stepCamera(shot, kind, last, room());
 
   /** The card: the step the figure is on (the fill), the step Next navigated to (the ring) and the phase. */
@@ -146,7 +146,7 @@ export function linkProcs(): () => void {
     // (a morph procedure's change is the engine's: from the state before the slide to the slide's own, or back)
     const change = (on: boolean): void => { evChange(kind, on); if (c.snaps) engineSend({ type: 'morph', snap: on ? c.snaps.own : c.snaps.before, ms: on ? MORPH_MS : MORPH_BACK_MS }); else updateParams((p) => (on ? sp.apply(p) : sp.undo(p)) as never, { history: false, label: on ? sp.name : `${sp.name} undone` }); };
     ctl = c; playing = true; phase = 'run';
-    // The measurement's readings stand on the figure as label tags (2D proc-anim.js `labels`): the talk's run never started them, only the Tests cards did, so the EUS-PPG's PV and HV, the IR pressures and the HVPG's
+    // A measurement's readings stand on the figure as label tags (proc-anim.js `labels`): a talk never started them, only the Tests cards: the EUS-PPG's PV and HV, the IR pressures and the HVPG's
     // readings showed nowhere on the slides. Each is taken at its step's mark (`capture`; nothing else takes them here); the figure's names stand aside as they do on the Tests cards (the HVPG's keep theirs).
     endCards(); pinSlide();
     // (a measurement's result stays on the figure once it is read, however the scope or the catheter goes out, until the slide is left: `keep`)
@@ -175,7 +175,7 @@ export function linkProcs(): () => void {
         if (g !== gen || ctl !== c) return;
         // A measurement that played through leaves its result up and the camera where it is (Mohammad, 25 Nov, the HVPG deck's EUS-PPG slide: "the scope comes out, but keep the PPG-EUS
         // calculation on the screen until we go to the next slide", and the camera panned back to the slide's own shot by itself). Root cause: this end took the cards off with the run
-        // and sent the camera home, as the 2D Tests card does, where the monitor holds the number instead; on a slide nothing held it. Every measurement kind (EUS-PPG, HVPG, the IR
+        // and sent the camera home, as the Tests card does, where the monitor holds the number instead; on a slide nothing held it. Every measurement kind (EUS-PPG, HVPG, the IR
         // pressures, the TIPS gradient) came through here.
         const stays = resultStays({ done, rewound, measure: !!(sp as { measure?: boolean }).measure, cards: !!cards });
         if (stays) cards?.rest(); else endCards();
@@ -324,9 +324,9 @@ export function linkProcs(): () => void {
   function probe(): void {
     const r3 = route3d('hvpg');
     if (!r3) return;
-    const r = r3.route, push = (1.6 * 0.9 * (r3.lumen(r.free) * UNITS_PER_SCENE)) / (r.free - r.start || 1), t0 = clock.now();
+    const r = r3.route, push = (1.6 * 0.9 * (r3.lumen(r.free) * UNITS_PER_SCENE)) / (r.free - r.start || 1), t0 = clock.motionAt();
     probeHold = clock.hold('probe'); probeOff = clock.on('tween', () => {
-      const k = Math.min(1, (clock.now() - t0) / PROBE_MS), u = OSTIUM_U + Math.sin(k * 3 * Math.PI) ** 2 * push;
+      const k = Math.min(1, (clock.motionAt() - t0) / PROBE_MS), u = OSTIUM_U + Math.sin(k * 3 * Math.PI) ** 2 * push;
       sceneApi.setCatheter({ advance: u, balloon: 0 });
       if (k >= 1) stopProbe();
     }, 0, { name: 'procs-link' });
@@ -385,7 +385,7 @@ export function linkProcs(): () => void {
       lastView = view; dove = view !== wasView;
       sceneApi.setStented(ask.stented);
       sceneApi.setStentGhost(ask.ghostStent);
-      // the lobule's layers: the viewer's own, zones off, and the slide's on; where the slide leaves the lobule they wait for the way out (2D slideLayers)
+      // the lobule's layers: the viewer's own, zones off, and the slide's on; where the slide leaves the lobule they wait for the way out
       const f = useShell.getState().figure, want = layersWant({ lymph: f.lymph, zones: f.zones, bile: f.bile, trichrome: f.trichrome, reticulin: f.reticulin, hne: f.hne }, s);
       layersOn = true;
       clock.cancel(layerTimer);
@@ -396,7 +396,7 @@ export function linkProcs(): () => void {
       plan = ask.procedure;
       if (plan) {
         const sp = specFor(plan.kind), steps = stepsOfPlan(plan);
-        // (why: the spec's own refusal for this patient, on the card from the start, as 2D's procEl)
+        // (why: the spec's own refusal for this patient, on the card from the start)
         const why = whyNow();
         const done = landsDone(prevStop, pos.stop);
         setProc({ key: k, steps, at: done ? steps.length - 1 : -1, ring: done ? -1 : 0, phase: done ? 'done' : 'wait', why, name: sp?.name ?? plan.kind });

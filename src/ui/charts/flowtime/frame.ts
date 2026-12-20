@@ -21,9 +21,9 @@ export interface FlowSpec {
   ser: FlowSeries; clock: 'meal' | 'days'; keys: readonly string[];
   /** the treatments shown (rx-bands.js keys) */
   rx?: readonly string[]; height?: number;
-  /** the room the card leaves the chart, px (2D --ft-room); 0: none */
+  /** the room the card leaves the chart, px; 0: none */
   room?: number;
-  /** a phone's stacked card's one height, px (2D --ft-h); 0: none */
+  /** a phone's stacked card's one height, px; 0: none */
   cap?: number }
 export interface FlowOut { frame: Frame; G: Geo }
 

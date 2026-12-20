@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import type { CopiedDeck, CopiedSlide } from '../src/decks/hp/types.ts';
 import { askOf, layersWant, legsOf, LAYER_KEYS, procPlanOf, specFor, stepsOfPlan, tipShot } from '../src/ui/deck/procs-plan.ts';
@@ -15,7 +15,7 @@ import { CATHS } from '../src/decks/schema.ts';
 import { catheterAt, stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { toDeck } from '../src/decks/hp/deck.ts';
 import { featureOf } from '../src/decks/hp/hooks.ts';
-import { CATH_END } from '../src/scene/procedures/copied/cath-arrival.js';
+import { CATH_END } from '../src/scene/procedures/kit/cath-arrival.js';
 import { loadSource } from '../src/decks/source.ts';
 
 interface Row { deck: string; slide: CopiedSlide; i: number }
@@ -115,7 +115,7 @@ test('every catheter state is one the presenter draws; blocked stops at the osti
   assert.equal(CATH_END.free.ring, 'free');
 });
 
-test('OSTIUM_U is where the 2D tip stops: two figure units before the hepatic vein begins', () => {
+test('OSTIUM_U is where the tip stops: two figure units before the hepatic vein begins', () => {
   const r = route3d('hvpg')!.route;
   assert.ok(Math.abs((r.hv0 - 2 - r.start) / (r.free - r.start) - OSTIUM_U) < 0.0005);
 });

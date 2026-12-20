@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { SPLIT_PAGES, SPLIT_TITLES, SHORT_PHONE_PAGES, SHORT_PHONE_TITLES, SHORT_PHONE_WORDS_FIRST, SHORT_PHONE_TOOLS, SHORT_PHONE_H, amendSplitPages, splitExtra, splitPages, partId, partBaseOf, buttonsOnEveryPart } from '../src/decks/overlay.ts';
 import { HP_LOADERS } from '../src/decks/hp/raw.ts';
 import { AG_LOADERS } from '../src/decks/ag/raw.ts';
-import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { expandTalksIn } from '../src/decks/talk-links.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { trialOf } from '../src/ui/charts/trial/model.ts';

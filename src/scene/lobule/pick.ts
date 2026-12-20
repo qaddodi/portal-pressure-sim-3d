@@ -1,14 +1,14 @@
-// What a tap on the lobule is: 2D's own rule (lobule-zoom.js hitInto, with lobule-pick.js's ranking where several vessels lie under the finger), in lobule radii (the 2D plane: y down), so a tap on
-// each part the 2D lobule lets you tap opens the same card here: the portal triad and, inside it, the arteriole, the ductule and (with the Lymph layer on) the lymphatic; the central vein; a vessel (the tap
+// What a tap on the lobule is: the rule (lobule-zoom.js hitInto, with lobule-pick.js's ranking where several vessels lie under the finger), in lobule radii (the plane: y down), so a tap on
+// each part the lobule lets you tap opens its card here: the portal triad and, inside it, the arteriole, the ductule and (with the Lymph layer on) the lymphatic; the central vein; a vessel (the tap
 // goes to the one drawn on top there, else to the nearest edge); the fibrous septa once cirrhosis draws them; anywhere else on the hexagon, the hepatocytes of the zone it is in.
-// Pure (no three.js, no DOM): the view hands it the radii as drawn now and how many screen pixels a lobule radius is, for 2D's tolerances (10 px, 4 px, 5 px).
+// Pure (no three.js, no DOM): the view hands it the radii as drawn now and how many screen pixels a lobule radius is, for the tolerances (10 px, 4 px, 5 px).
 import { type Course, type LobuleNet, type P2, hexFrac, zoneOf } from './geometry.ts';
-import { Z_OF, pickRank, tierOf } from './from2d/lobule-pick.generated.js';
+import { Z_OF, pickRank, tierOf } from './kit/lobule-pick.generated.js';
 
 /** A vessel the tap may land on: a course of the net, or one of the Bile layer's (bs: a canaliculus between plates, bh: a canal of Hering). */
 export interface PickTube { id: number; kind: Course['kind'] | 'bs' | 'bh'; pts: readonly P2[]; tri?: number }
 
-/** What a tap landed on, as 2D reports it (`part`: triad, ha, bd, lv, cv, sin, an, in, bs, bh, septum, hep; `zone` for the hepatocytes). */
+/** What a tap landed on, as it is reported (`part`: triad, ha, bd, lv, cv, sin, an, in, bs, bh, septum, hep; `zone` for the hepatocytes). */
 export interface LobuleHit { part: string; tri?: number; zone?: 1 | 2 | 3; tube?: number }
 
 export interface PickState {
@@ -19,7 +19,7 @@ export interface PickState {
   radius(t: PickTube, i: number): number;
   /** The central vein's radius now. */
   cvRadius: number;
-  /** Screen pixels to a lobule radius at the tap (2D's tolerances are in pixels). */
+  /** Screen pixels to a lobule radius at the tap (the tolerances are in pixels). */
   pxPerR: number;
 }
 

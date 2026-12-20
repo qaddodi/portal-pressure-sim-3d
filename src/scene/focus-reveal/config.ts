@@ -78,7 +78,7 @@ export function easeReveal(cur: number, goal: number, dt: number, tau = FOCUS_TA
   return Math.abs(goal - v) < 0.002 ? goal : v;
 }
 
-/** Distance from a point to a segment (2D, screen pixels): the JS twin of glsl.ts frvAt's. */
+/** Distance from a point to a segment (screen pixels): the JS twin of glsl.ts frvAt's. */
 export function segDist(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
   const ex = bx - ax, ey = by - ay, l2 = ex * ex + ey * ey;
   const t = l2 > 0 ? clamp01(((px - ax) * ex + (py - ay) * ey) / l2) : 0;

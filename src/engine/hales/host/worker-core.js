@@ -103,9 +103,9 @@ export function slideSecs(st, e) {
 const KEPT_MAX = 24;
 // A loaded patient's run-in at the bedside, 40 s: the time its slow means take to settle (the baroreflex's and the vitals' filters: a 12 s run left the live model
 // moving 0.1 to 0.4 mmHg for the next 40 s, and across a cut-off on three slides, ENG-1 of 19 Nov 2026). The first 24 s in 20 ms steps with the beat on, which land
-// within 0.01 mmHg of the 4 ms clock for the pressures and cost a quarter of the steps; the last 16 s in the 8 ms steps of the 4x clock, which flush the vitals'
-// two 4 s filters of the systolic peak the coarse steps under-read by 1 to 2 mmHg (an 8 ms run reads 0.5 under the 1x clock's 4 ms, hemoStep).
-export const WARM_RUNS = deepFreeze([[0.02, 1200], [0.008, 2000]]);
+// within 0.01 mmHg of the 4 ms clock for the pressures and cost a quarter of the steps; the last 16 s in the live clock's own 4 ms steps (hemoStep), which flush
+// the vitals' two 4 s filters of the systolic peak the coarse steps under-read (8 ms steps there left the systolic 0.5 to 0.7 mmHg low, creeping up after every load; Mohammad's OK, 20 Dec 2026).
+export const WARM_RUNS = deepFreeze([[0.02, 1200], [0.004, 4000]]);
 export const WARM_STEPS = WARM_RUNS.reduce((n, r) => n + r[1], 0), WARM_SECS = WARM_RUNS.reduce((t, r) => t + r[0] * r[1], 0);
 /** The run-in as a generator that yields every `every` steps, for a job that must not hold the worker (the live load); atBedside runs it through. */
 export function* bedsideRun(e, every = 250) {
@@ -149,12 +149,11 @@ function* loadPresetKept(e, kept, id, opts, from = {}) {
   return params;
 }
 
-// The bedside clock's step (seconds): 4 ms with the pulse on, 20 ms without. At 4× and 8× the pulse takes 8 ms steps, half
-// as many a tick, so a phone keeps up; the beat-averaged readings move by about 0.01 mmHg (MAP and heart rate by 0.15 at
-// most, tests/hemo-step.test.js). 1× and 2× (and every Present slide, which runs at 1×) keep 4 ms.
+// The bedside clock's step (seconds): 4 ms with the pulse on, 20 ms without, at every play speed. A faster speed takes more steps a tick, never
+// longer ones, so a reading at 4x or 8x is the 1x reading (engine review M-3, 19 Dec 2026: the 8 ms steps it took from 4x moved the systolic by up to 0.5 mmHg and the HVPG and PPG by a printed tenth).
 /** One step of the play bar's step key (the `step` message): model seconds on the bedside clock, days on the disease clock. */
 export const STEP_HEMO_S = 0.1, STEP_DAYS = 1;
-export const hemoStep = (pulse, speed) => (pulse ? (speed >= 4 ? 0.008 : 0.004) : 0.02);
+export const hemoStep = (/** @type {boolean} */ pulse) => (pulse ? 0.004 : 0.02);
 // The history's step (the bedside clock's own 4 ms), the longest window it will make, its run-in before the window, and the work it does between ticks.
 const HIST_DT = 0.004, HIST_MAX_S = 14, HIST_RUNIN_S = 1.5, HIST_SLICE_MS = 6;
 
@@ -379,6 +378,7 @@ export function createCore(post, { baked } = {}) {
   // (Perf C5: a slider's change that waits for the page's paint: the frame it owes is built by painted(), once, however many inputs came meanwhile.)
   let held = false;
   const ACK_MAX_MS = 400;
+  const TICK_WORK_MS = 24;   // (the most a tick spends stepping the bedside clock: the tick comes every 33 ms)
   // A frame goes out only when what the screen shows moved since the last one posted, or once a second as a heartbeat (the samples taken
   // meanwhile wait in `samples` and go out with it, so the traces lose nothing). Anything that changes the model sets frameDirty/paramsDirty
   // and posts at once, so nothing waits on the heartbeat.
@@ -447,7 +447,7 @@ export function createCore(post, { baked } = {}) {
         if (lapse?.bedside) bedsideStep(now);
         // (On a hidden copy of the model: the beat runs on, so the Doppler and tracings stay smooth while a slider moves.)
         if (now < relaxUntil) eng.relaxHidden(); else eng.relaxDone();
-        const h = hemoStep(eng.params.pulsatile || beat, speed);
+        const h = hemoStep(eng.params.pulsatile || beat);
         // W1: the part of a tick that is not a whole step is kept for the next one (stepAcc), so model time equals real time x speed
         // (the steps used to be rounded up, which ran the clock about 6% fast at 1x). A tick the page held up past the cap drops the excess.
         const cap = h < 0.02 ? 700 : 400;
@@ -455,11 +455,14 @@ export function createCore(post, { baked } = {}) {
         let n = Math.min(Math.floor(stepAcc / h + 1e-9), cap);
         stepAcc = n >= cap ? 0 : Math.max(0, stepAcc - n * h);
         const every = Math.max(1, Math.floor(n / 24));
-        wstat.steps += n;
-        for (let i = 0; i < n; i++) {
+        // A device too slow for the speed asked runs the model slower, in the same steps: past TICK_WORK_MS of steps the rest of the tick is dropped (review M-3: 8x takes 66 steps a tick).
+        let i = 0;
+        for (; i < n; i++) {
           eng.step(h);
           if (i % every === 0) { sample(); wstat.samples++; }
+          if ((i & 7) === 7 && performance.now() - now > TICK_WORK_MS) { i++; stepAcc = 0; break; }
         }
+        wstat.steps += i;
       } else {
         diseaseAcc += realDt * speed; // speed = sim days per real second
         const days = speed < 1 ? 0 : Math.floor(diseaseAcc);
@@ -595,7 +598,7 @@ export function createCore(post, { baked } = {}) {
           if (b && !keptPresets.has(key)) { if (keptPresets.size >= KEPT_MAX) keptPresets.delete(keptPresets.keys().next().value); keptPresets.set(key, b.snap ? { snap: b.snap, ...(b.warm ? { warm: b.warm } : {}) } : { snap: b }); } }
         const opts = days != null ? { days: days + (PRESETS.find((p) => p.id === id)?.days || 0) } : {};
         const kKey = keptKey(id, opts.days, eng.params.seed);
-        // A patient switched to before comes back from the state its run-in ended at (10 Dec 2026, speed audit 2.3c: the 40 s run-in below is 3,200 steps, about 0.7 s on a laptop
+        // A patient switched to before comes back from the state its run-in ended at (10 Dec 2026, speed audit 2.3c: the 40 s run-in below is 5,200 steps (3,200 then), about 1 s on a laptop
         // and several times that on a phone, paid again on every switch to a patient already seen). Restored, the model steps on exactly as the run-in left it (pressures and flows
         // equal to the last bit after 8 s, test/warm-kept.mjs); only the shown means' breath window starts over, a few 1e-5 mmHg.
         const warm = beat ? keptPresets.get(kKey)?.warm : null;
@@ -640,7 +643,7 @@ export function createCore(post, { baked } = {}) {
         return;
       }
       if (performance.now() < relaxUntil) eng.relaxHidden(); else eng.relaxDone();
-      const h = hemoStep(eng.params.pulsatile || beat, 1), n = Math.round(STEP_HEMO_S / h), every = Math.max(1, Math.floor(n / 24));
+      const h = hemoStep(eng.params.pulsatile || beat), n = Math.round(STEP_HEMO_S / h), every = Math.max(1, Math.floor(n / 24));
       for (let i = 0; i < n; i++) { eng.step(h); if (i % every === 0) sample(); }
     },
     // The presenter's time-lapse: days on the disease clock at speed days a second, ramp's params eased over

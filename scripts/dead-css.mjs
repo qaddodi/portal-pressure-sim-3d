@@ -1,4 +1,4 @@
-// The 2D app's stylesheets came over whole, and most of what the 3D figure replaced (the plate's SVG overlay classes, the old shell) is still in them. A class that a stylesheet names and that no source
+// The stylesheets came over whole, and most of what the 3D figure replaced (the plate's SVG overlay classes, the old shell) is still in them. A class that a stylesheet names and that no source
 // or page says outside a comment is dead: nothing can set it, so its rules can never match. This lists them (`node scripts/dead-css.mjs`), and tests/dead-css.test.ts holds the count: it may only go down.
 // `icons.css` is left out (its names are built at runtime). A class counts as used when its name appears as a whole word (never inside a longer name) in the app's own code (src, index.html; comments stripped, tests and scripts do not count) (so a name built from a prefix still has to be written whole once).
 import { readFileSync } from 'node:fs';

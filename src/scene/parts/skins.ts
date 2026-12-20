@@ -191,7 +191,7 @@ export const skinsPart = scenePart<CelScene>()({
       vessel: { index: indexOf(def.lensId), len: built.length, stubSpeed: markSpeed(q), radius: def.radius, baseD: def.baseD }, shadow: !def.feeder,
     }, this.shared, this.lens.shared, this.blood.shared, this.circuit.shared);
     if (circ) this.circuit.attach({ id: def.id, setCourseLen: (lenC, t) => o.setCourseLen(lenC, t), circRow: o.toon.uniforms.circRow as { value: number } });
-    else this.fans.set(o, def.id);   // a fan of tributaries has no map course: it never morphs, and the Circuit's shader fades it as 2D does (clamp(1 - 2 * T0))
+    else this.fans.set(o, def.id);   // a fan of tributaries has no map course: it never morphs, and the Circuit's shader fades it (clamp(1 - 2 * T0))
     // (the map's own pairs and their taper, circuit/mates.ts: whatever the joins switch or a skin says)
     { const mh = mapCapsulesOf(def); o.setMapHosts(mh[0], mh[1]); o.setMapGuests(mapGuestsOf(def)); }
     {

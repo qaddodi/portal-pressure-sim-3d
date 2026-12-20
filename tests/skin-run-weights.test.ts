@@ -49,8 +49,8 @@ test('the real SVC skin: from the vein above to the trunk below the weights grad
   try {
     const set = new SkinSet({ vessel: (id) => scene.vesselObject(id), stateOf: () => undefined, make: (m, ax, arms) => new SkinObject(m, arms[0]!, ax, arms), add: (o: Object3D) => parent.add(o), remove: (o: Object3D) => parent.remove(o), warn: () => {} });
     set.build(2);
-    // (placed anatomy: the SVC's two junctions are 6.2 radii apart, so no skin merges them and hides SVC_RA_1 (the 2D figure's 'SVC_E+SVC'). The run through the azygos's junction SVC is the same weld: the vein above (V_UP) and the trunk below
-    //  (SVC_RA_1) are one through-run, and its weights must grade along it the same way. The 2D axis was at x -0.267; the placed one is J's)
+    // (placed: the SVC's two junctions are 6.2 radii, so no skin merges or hides SVC_RA_1. The azygos junction SVC is the same weld: the vein above (V_UP) and the trunk below
+    //  (SVC_RA_1) are one through-run, and its weights must grade along it the same way. The axis was at x -0.267; the placed one is J's)
     const m = set.skinOf('SVC')!, ids = m.junction.arms.map((x) => x.vesselId), below = ids.indexOf('SVC_RA_1'), above = ids.indexOf('V_UP'), axisX = m.junction.J[0];
     assert.ok(below >= 0 && above >= 0, 'the SVC skin: the trunk below, the vein above');
     // the weights of the trunk below along the SVC's axis, by height: one bin per hundredth

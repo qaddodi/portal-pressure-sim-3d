@@ -5,6 +5,7 @@ import { PRESET_IDS, presetOf, presetValues, type PresetId } from '../../state/f
 import { Fade } from '../fade.tsx';
 import { MenuItem } from '../shell/Menu.tsx';
 import { FIGURE_TITLE, MORE_ROW, PRESET_LABEL, PRESET_LINE } from './preset-rows.ts';
+import { Control } from '../surface/Button.tsx';
 import './figure-presets.css';
 
 /** The preset the figure switches stand at now (null: a mix of the owner's own). */
@@ -21,7 +22,7 @@ export function FigurePresets({ onMore }: { onMore(): void }) {
       <div className="menu-title">{FIGURE_TITLE}</div>
       <div className="seg full menu-seg fig-presets" role="group" aria-label={FIGURE_TITLE}>
         {PRESET_IDS.map((id) => (
-          <button key={id} type="button" aria-pressed={at === id} onClick={() => useSettings.getState().setMany(presetValues(id))}>{PRESET_LABEL[id]}</button>
+          <Control key={id} type="button" aria-pressed={at === id} onClick={() => useSettings.getState().setMany(presetValues(id))}>{PRESET_LABEL[id]}</Control>
         ))}
       </div>
       <div className="fp-lines" aria-live="polite">

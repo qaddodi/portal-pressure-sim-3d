@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { footCredit } from '../src/ui/shell/credit-foot.ts';
-import { layoutOf, margin } from '../src/ui/layout/rules2d.ts';
+import { layoutOf, margin } from '../src/ui/layout/card-rules.ts';
 
 const SCREENS: Record<string, [number, number, number]> = { 'mac 1440x900': [1440, 900, 0], 'mac 1728x1117': [1728, 1117, 0], 'desktop 1920x1080': [1920, 1080, 0], 'laptop 1280x720': [1280, 720, 0], 'ipad landscape': [1180, 820, 20] };
 

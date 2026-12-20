@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, shortPhonePagesAt, SPLIT_PAGES, amendSplitPages, partId } from '../src/decks/overlay.ts';
-import { TIPS_CANDIDACY } from '../src/decks/rw/copied/tips-candidacy.ts';
+import { TIPS_CANDIDACY } from '../src/decks/rw/kit/tips-candidacy.ts';
 
 test('which tables an upright phone gets cut, by its screen height', () => {
   const at = (h: number | null) => Object.keys(shortPhonePagesAt(h)).sort();

@@ -13,7 +13,7 @@ test('chartH is the table of the plan for the 8 screens', () => {
   for (const [n, w, h, want] of SCREENS) assert.equal(chartH(w, h), want, n);
 });
 
-test('it always lies between 150 and 300 px, never depends on the width of the screen at one height, and a phone on its side keeps 2D\'s own', () => {
+test('it always lies between 150 and 300 px, never depends on the width of the screen at one height, and a phone on its side keeps its own', () => {
   for (let h = 300; h <= 1500; h += 37) for (const w of [390, 820, 1180, 1440]) { const v = chartH(w, h); assert.ok(v >= CHART_MIN && v <= CHART_MAX, `${w}x${h}: ${v}`); }
   assert.equal(chartH(1180, 820), chartH(1440, 820), 'the same height on a wider floating screen');
   assert.equal(usesTable(844, 390), false);
@@ -21,7 +21,7 @@ test('it always lies between 150 and 300 px, never depends on the width of the s
 });
 
 test('no 3D rule sizes an instrument\'s box by the card\'s width or adds the Doppler\'s free room; every picture reads --pz-chart-px or the table', () => {
-  const css = readFileSync('src/ui/css3d-over-2d.css', 'utf8');
+  const css = readFileSync('src/ui/base-overrides.css', 'utf8');
   const plan = css.slice(css.lastIndexOf('/*', css.indexOf('Plan 45: one height for every instrument')));
   assert.ok(plan.length > 200);
   assert.doesNotMatch(plan.replace(/\/\*[\s\S]*?\*\//g, ''), /cqi|dop-free/, 'the table rules use neither');

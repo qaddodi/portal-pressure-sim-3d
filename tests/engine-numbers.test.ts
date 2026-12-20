@@ -20,7 +20,7 @@ function assertClose(got: unknown, want: unknown, path: string): void {
   } else assert.deepEqual(got, want, path);
 }
 
-test('the slice patient (csph) reads the same numbers through the host as the recorded fingerprint (equal to the 2D app\'s)', async () => {
+test('the slice patient (csph) reads the same numbers through the host as the recorded fingerprint', async () => {
   const fp = await csphFingerprint();
   assertClose(JSON.parse(JSON.stringify(fp)), fixture, 'fingerprint');
   assert.ok(fp.hvpg >= 10);          // clinically significant: 10 or more

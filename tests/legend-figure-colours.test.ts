@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { legendFor, rampStops } from '../src/scene/lenses/legend.ts';
 import { figureHex, celTubeBase, isDarkLook } from '../src/scene/vessels/cel-ink.ts';
 import { CEL_STYLE } from '../src/scene/cel-style.ts';
-import { LENS_SHARED } from '../src/scene/lenses/tokens.copied.ts';
+import { LENS_SHARED } from '../src/scene/lenses/tokens.ts';
 import { PRESSURE_RAMP, isRawLens } from '../src/scene/lenses/pressure-ramp.ts';
 import { hexToRgb01, rgb01ToHex } from '../src/scene/lenses/oklab.ts';
 import { lensSwatch } from '../src/ui/shell/lens-art.ts';

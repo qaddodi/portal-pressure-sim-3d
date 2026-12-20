@@ -1,6 +1,6 @@
 // THE COMPOSITOR: the one place that says how the figure is put together on screen (GFX-01 and GFX-11 of the 2 Dec graphics review).
 //
-// The figure is a 2D layer stack drawn on a depth renderer. Two passes over a cleared depth (scene/parts/render.ts): the organs (camera layer 0), then the vessels over them (VESSEL_LAYER),
+// The figure is a flat layer stack drawn on a depth renderer. Two passes over a cleared depth (scene/parts/render.ts): the organs (camera layer 0), then the vessels over them (VESSEL_LAYER),
 // so no organ's relief can ever hide a vessel. Everything that decides who is over whom inside a pass was, until now, a number written where it was used: 51 `renderOrder` assignments and five
 // stencil bits chosen by comment (bit 4 had two owners). This file owns all three tables, and tests/compositor.test.ts pins them:
 //   1. PASSES: the passes, in the order they are drawn, with the camera layer each draws and what is cleared before it.
@@ -202,7 +202,7 @@ export const SKIN_COPY_LAYER = [VESSEL_LAYER, 0, VESSEL_LAYER] as const;
 // ---- the occlusion table (was scene/occlusion.ts) -------------------------------------------------------------------------------------------------------------------------
 // THE OCCLUSION TABLE (GFX-01, 2 Dec graphics review): which thing the figure draws BEHIND which organ, as data, in one place.
 //
-// The figure keeps the 2D picture's rule that vessels are drawn over the organs (two passes over a cleared depth, scene/compositor.ts). Where the 2D picture drew a thing BEHIND an organ, 3D
+// The figure keeps the rule that vessels are drawn over the organs (two passes over a cleared depth, scene/compositor.ts). Where the picture drew a thing BEHIND an organ, 3D
 // restores it by authored special cases: the vessels' veil copy (vessels/vessel-object.ts setBehindOrgans), the organ veil (organ-veil/: an organ in front pales what lies behind it, and lets
 // the organs behind show through) and the focus reveal (focus-reveal/: the liver's tip fades where the GE junction lies behind it). Each of those used
 // to hold its own list. They all read this table:
@@ -241,7 +241,7 @@ export interface OcclusionRow {
   why: string;
 }
 
-/** Every organ the Anatomy figure draws: the 2D picture's "behind the organs" meant all of them. */
+/** Every organ the Anatomy figure draws: the picture's "behind the organs" meant all of them. */
 export const EVERY_ORGAN: readonly string[] = ORGAN_ORDER;
 
 /** The organs the others let show through (the organ veil's first pass; Mohammad 25 Nov: kidney, spleen and caudate first) lie behind these. */
@@ -249,11 +249,11 @@ const IN_FRONT = ['liver', 'stomach', 'duodenum', 'bowel', 'colon'];
 
 export const OCCLUSION: readonly OcclusionRow[] = [
   { id: 'cava', kind: 'vessel', ids: ['IVC_IS', 'ILI_IVC', 'IVCS_RA'], behind: EVERY_ORGAN, views: ['body'], sink: true,
-    why: 'the inferior vena cava lies behind the liver, the duodenum, the bowel and the colon: in the 2D figure it is drawn behind the organs' },
+    why: 'the inferior vena cava lies behind the liver, the duodenum, the bowel and the colon: in the figure it is drawn behind the organs' },
   { id: 'upper-veins', kind: 'vessel', ids: ['SVC_RA', 'V_UP'], behind: EVERY_ORGAN, views: ['body'],
-    why: 'the superior vena cava and the upper veins are drawn behind the organs, as the 2D figure draws them' },
+    why: 'the superior vena cava and the upper veins are drawn behind the organs, as the figure draws them' },
   { id: 'collaterals', kind: 'vessel', ids: ['C7', 'C9'], behind: EVERY_ORGAN, views: ['body'],
-    why: 'the ascending lumbar and the paravertebral collaterals run behind the organs, as the 2D figure draws them' },
+    why: 'the ascending lumbar and the paravertebral collaterals run behind the organs, as the figure draws them' },
   { id: 'organs-behind', kind: 'organ', ids: ['kidney-l', 'spleen', 'caudate'], behind: IN_FRONT, views: ['body'],
     why: 'the organs in front let these show through them, elegantly, as the zoom nears (organ veil)' },
   { id: 'gej-behind-liver', kind: 'organ', ids: ['stomach'], behind: ['liver'], views: ['body'], focus: 'gej',

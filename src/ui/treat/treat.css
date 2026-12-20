@@ -1,34 +1,39 @@
 @layer components {
-/* The Treat card is the 2D app's own markup (.treat-card.has-plate, .sheet-plate, .tc-head.card-head, .instr-tabs.treat-tabs, .treat-pane, .tc-body, .order-chip, .order-btn, .section.chart-sec,
-   .chg, .tcp-row, .tc-page): the 2D stylesheets (src/ui/styles) style all of it. This file is only what the 3D page adds, in four places:
+/* The Treat card is the markup (.treat-card.has-plate, .sheet-plate, .tc-head.card-head, .instr-tabs.treat-tabs, .treat-pane, .tc-body, .order-chip, .order-btn, .section.chart-sec,
+   .chg, .tcp-row, .tc-page): the stylesheets (src/ui/styles) style all of it. This file is only what the 3D page adds, in four places:
    1. the card stays in the page and fades in and out (nothing pops): its paper (the sheet plate, which wears the one glass, glass.css) and its words fade, never the card itself, so the glass blurs
       while it fades (an ancestor with an opacity under 1 is a backdrop root and would end the blur);
-   2. the 2D rules that sit under `.app.thumb` (the sheets are outside #app here): a phone or an upright iPad's sheet over the dock at Peek, Half or Full, Full while the Changes page stands;
-   3. the page's slide and the card's glide move children by `translate` and `transform` (page-push.ts, card-glide.copied.ts);
-   4. the bounds the 2D rules read from #app (--top-safe, --vdock-h…) arrive as inline custom properties (TreatCard.tsx). */
+   2. The rules that sit under `.app.thumb` (the sheets are outside #app here): a phone or an upright iPad's sheet over the dock at Peek, Half or Full, Full while the Changes page stands;
+   3. the page's slide and the card's glide move children by `translate` and `transform` (page-push.ts, card-glide.ts);
+   4. the bounds the rules read from #app (--top-safe, --vdock-h…) arrive as inline custom properties (TreatCard.tsx). */
 
-/* 2D keeps the closed card `hidden` and its stylesheets read it (app-10-thumb-dock.css: `.app.thumb:has(#treatCard:not([hidden])) .vdock > .nb-views { opacity: 0 }` puts the phone's view pill away while Treat is up).
+/* The closed card was `hidden` and stylesheets read it (app-10-thumb-dock.css); it is now the `.treat-up` mark Shell.tsx writes, which puts the phone's view pill away while Treat is up.
    Here the card is always in the page and fades by visibility, so `hidden` is only the marker: it stays displayed (this rule outweighs `[hidden] { display: none !important }`), and nothing pops. Without the marker the pill was away for good. */
 .sh-root #treatCard.treat-card[hidden] { display: block !important; }
 .treat-card.tr-card { animation: none; visibility: hidden; pointer-events: none; transform: translateY(10px); transition: transform var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small); }
 .treat-card.tr-card[data-open="true"] { visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
 .treat-card.tr-card > .tr-in, .treat-card.tr-card > .sheet-plate { opacity: 0; transition: opacity var(--d-small) var(--ease-arrive); }
 .treat-card.tr-card[data-open="true"] > .tr-in, .treat-card.tr-card[data-open="true"] > .sheet-plate { opacity: 1; }
-/* (2D's `.has-plate:not(.app.thumb *)` cuts the card's box with a clip-path; a clip-path is also a backdrop root, which would end the plate's blur) */
+/* (the `.has-plate:not(.app.thumb *)` cuts the card's box with a clip-path; a clip-path is also a backdrop root, which would end the plate's blur) */
 html .treat-card.tr-card.has-plate { clip-path: none !important; }
-/* its width is the right column's standard (--panel-std, shell.css; surface/panel-place.ts stdWidth), where 2D's was its own 400 px */
+/* its width is the right column's standard (--panel-std, shell.css; surface/panel-place.ts stdWidth), where it was its own 400 px */
 .sh-root #app { --card-treat: var(--panel-std, 420px); }
-/* the words of the card: one column, as 2D lays the card's children (head, tabs, body) in the card itself */
+/* the words of the card: one column, as the card lays its children (head, tabs, body) in the card itself */
 .treat-card > .tr-in { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0; }
 .treat-card > .tr-in > .tc-body { overscroll-behavior: contain; }
 
-/* a phone or an upright iPad: a sheet over the dock (2D app-10-thumb-dock.css `.app.thumb :is(.panel, .treat-card, …)`, and its upright-tablet rule), as tall as its words up to its stop (surface/sheet-stops.ts) */
+/* a phone or an upright iPad: a sheet over the dock (app-10-thumb-dock.css `.app.thumb :is(.panel, .treat-card, …)`), as tall as its words up to its stop (surface/sheet-stops.ts) */
 .treat-card.tr-card[data-bottom="true"] {
   --tr-full: calc(100% - var(--top-safe) - var(--nb-occ, var(--vdock-h)) - 22px);
   left: calc(var(--safe-l) + var(--edge-phone)); right: calc(var(--safe-r) + var(--edge-phone)); bottom: var(--nb-occ, calc(var(--vdock-h) + 14px));
   width: auto; top: auto; border-radius: var(--r-card); padding-bottom: 0; max-height: var(--tr-full); transform: translateY(var(--sheet-rise, 24px));
 }
 .treat-card.tr-card[data-bottom="true"][data-open="true"] { transform: none; }
+/* (the phone sheet's pair, menu-motion.css --sheet-in / --sheet-out) */
+.treat-card.tr-card[data-bottom="true"] { transition: transform var(--sheet-out) var(--sheet-out-ease), visibility 0s linear var(--sheet-out); }
+.treat-card.tr-card[data-bottom="true"][data-open="true"] { transition: transform var(--sheet-in) var(--sheet-ease), visibility 0s; }
+.treat-card.tr-card[data-bottom="true"] > :is(.tr-in, .sheet-plate) { transition: opacity var(--sheet-out) var(--sheet-out-ease); }
+.treat-card.tr-card[data-bottom="true"][data-open="true"] > :is(.tr-in, .sheet-plate) { transition: opacity var(--sheet-in) var(--sheet-ease); }
 .treat-card.tr-card[data-bottom="true"][data-device="tablet-portrait"] { left: var(--col-inset); right: var(--col-inset); --tr-full: min(62%, calc(100% - var(--top-safe) - var(--nb-occ, var(--vdock-h)) - 22px)); }
 /* Peek, Half and Full (surface/sheet-stops.ts, approved decision 4): as tall as its words up to Half's cap or Full's, or only its head at Peek; the stops arrive as --sf-* (TreatCard.tsx) */
 .treat-card.tr-card[data-bottom="true"][data-sheet] { max-height: var(--sf-half, var(--tr-full)); }
@@ -42,7 +47,7 @@ html .treat-card.tr-card.has-plate { clip-path: none !important; }
 .treat-card.tr-card[data-bottom="true"][data-page] { height: var(--sf-full, var(--tr-full)); }
 /* the sheet's tail (surface/sheet-pull.ts): its paper reaches down past its foot while a pull lifts it, so no gap shows under it */
 .treat-card.tr-card.has-plate[data-bottom="true"] > .sheet-plate { bottom: calc(0px - var(--sheet-tail, 0px)); }
-/* a phone held sideways is not the thumb layout: a panel of the shell in the right column, as on a wide screen (surface/panel.css places it); 2D's sheet across the foot
+/* a phone held sideways is not the thumb layout: a panel of the shell in the right column, as on a wide screen (surface/panel.css places it); a sheet across the foot
    gives way, its top-only corners and its notch padding with it */
 :root .treat-card.tr-card.sf-panel[data-surface="float"] { border-radius: var(--r-card); padding: 0; }
 .treat-card.tr-card .tc-head { touch-action: none; }

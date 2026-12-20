@@ -11,8 +11,8 @@ import { PRESETS, defaultParams, deepMerge, acceptParams, acceptParamsReport, ac
 import { setParams } from '../src/engine/store.ts';
 import { currentParams, presetStarted } from '../src/ui/action/params.ts';
 import { SURGICAL, drugChips, procedures, type Env } from '../src/ui/treat/orders.ts';
-import { occludedHow } from '../src/scene/procedures/copied/procedure-names.js';
-import { PROCS, PLUGS } from '../src/scene/procedures/copied/proc-anim.js';
+import { occludedHow } from '../src/scene/procedures/kit/procedure-names.js';
+import { PROCS, PLUGS } from '../src/scene/procedures/kit/proc-anim.js';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { copiedOf } from '../src/decks/hp/deck.ts';
 import { chainOf } from '../src/decks/hp/numbers.ts';

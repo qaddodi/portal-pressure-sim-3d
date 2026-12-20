@@ -1,16 +1,16 @@
-// Ascites: the water in the belly (the pool of 2D, as one inflated hull in 3D). The 2D figure fills the abdominal cavity (its wall bulges with the volume, anatomy.js abdomenOutline) up to a meniscus whose height follows the
+// Ascites: the water in the belly (one inflated hull in 3D). The figure fills the abdomen (its wall bulges with the volume, anatomy.js abdomenOutline) up to a meniscus whose height follows the
 // volume (fluid-step.js fluidLevel / fluidBase, both copied): none under 150 mL, fading in over the next 150, standing higher by volume^1.1, concave, the same on both sides.
 // 21 Nov 2026 (Mohammad: "a flat right and left; it should have an organic curvature throughout"): the water is ONE closed hull (ascites-hull.ts lays it, ascites-hull-glsl.ts draws it), thickest in the middle of the cavity
-// and meeting the wall line with a vertical tangent, so a turn shows a rounded body, never a flat side; every vertex is slid along the rest camera's ray so head-on it is exactly 2D's pool. The numbers, tones and GLSL
+// and meeting the wall line with a vertical tangent, so a turn shows a rounded body; each vertex is slid along the rest camera's ray so head-on it is the flat pool. The numbers, tones and GLSL
 // chunks both share are in ascites-pool.ts (re-exported here). Design: /mnt/project-files/rebuild-3d/ascites-organic-design.md.
-//   - the surface ripples as 2D's does (two sines, amplitude from the volume, the phase running with the blood's eased flow rate, so Pause stills it over half a second);
-//   - "Living fluid" (Settings > Figure depth, on by default; off is 2D's flat, hard-edged pool): the body glides flat onto the belly's plane, the edge feathers, the surface climbs the wall, a crisp pale line rides it, deep water is a
+//   - the surface ripples (two sines, amplitude from the volume, the phase running with the blood's eased flow rate, so Pause stills it over half a second);
+//   - "Living fluid" (Settings > Figure depth, on; off is a flat, hard-edged pool): the body glides onto the belly's plane, the edge feathers, the surface climbs, a pale line rides, deep water is a
 //     richer amber, the surface sloshes while the level moves.
 // ONE BELLY: the hull's middle plane is the gut's (HULL.MID), also the flank line's (landmarks.ts) and the tap's. Everything is a number the clock eases: nothing pops, and nothing is re-meshed per frame (a relayout only when the level moved 0.25 units).
 import { ORDER } from '../compositor.ts';
 import { D_SMALL } from '../../shared/motion.ts';
 import { BufferGeometry, DataTexture, FloatType, FrontSide, BackSide, Group, Matrix4, Mesh, NearestFilter, RedFormat, ShaderMaterial, Vector2, Vector3, type Raycaster } from 'three';
-import { fluidBase, fluidLevel, poolFade } from './copied/fluid-step.js';
+import { fluidBase, fluidLevel, poolFade } from './kit/fluid-step.js';
 import { HULL, HullLayout, hullHit, hullThickness } from './ascites-hull.ts';
 import { HULL_FS, HULL_VS } from './ascites-hull-glsl.ts';
 import { EDGE_STEPS, FLUID_COLS, NO_LIVER, liverCut, liverEdgeTable, liverScaleOf, meshEdgeSteps } from './liver-edge.ts';
@@ -42,17 +42,17 @@ export class AscitesLayer {
     uInk: { value: this.ink }, uInkA: { value: FLUID_RGBA[3] as number }, uOpacity: { value: 0 },
     uPhase: { value: 0 }, uAmp: { value: 0 }, uSlosh: { value: 0 }, uLiving: { value: 1 },
     uRes: { value: new Vector2(1, 1) } as { value: Vector2 },
-    // the liver's lower edge (one number per column across 2D's fluid rectangle), how far the straw is kept off it, and the liver's drawn scale: set by `setLiver`
+    // the liver's lower edge (one number per column across the fluid rectangle), how far the straw is kept off it, and the liver's drawn scale: set by `setLiver`
     uLiverEdge: { value: null as unknown as DataTexture }, uLiverCut: { value: 0 }, uLiverScale: { value: 1 },
-    // the hull: its deepest distance from the wall (2D units), how far the front and the back reach from the belly's plane (scene units), the rest eye in this group's frame, the turn off rest (0..1) and the world light
+    // the hull: its deepest reach from the wall (figure units), how far front and back reach from the belly's plane (scene units), the rest eye in its frame, turn off rest (0..1) and the world light
     uR: { value: 1 }, uTf: { value: 0 }, uTb: { value: 0 }, uRestEye: { value: new Vector3(0, 0, 1) }, uOff: { value: 0 },
     uLight: { value: new Vector3(0.4, 0.6, 0.7).normalize() } as { value: Vector3 },
   };
   private readonly edge = new Float32Array(FLUID_COLS).fill(NO_LIVER);
   private edgeKey = '';
-  /** What the organs are dimmed to apart from the lens's grey (2D: the selection's and a slide spotlight's dim; the Circuit's change is `body`): the organs' own eased value, handed over each frame. */
+  /** What the organs are dimmed to apart from the lens's grey (the selection's and a slide spotlight's dim; the Circuit's change is `body`): the organs' own eased value, handed over each frame. */
   private dim = 1;
-  /** The pool's level in 2D units at the middle of the belly (x 712), for the tests and the labels; null while there is no pool. */
+  /** The pool's level in figure units at the middle of the belly (x 712), for the tests and the labels; null while there is no pool. */
   surface: number | null = null;
   /** Reduce Motion: the surface holds still (no ripple, no slosh); the soft edges are still. Read live (parts/build.ts); the ripple and the swing ease out over D_SMALL, never stop in one frame. */
   still = false;
@@ -96,9 +96,9 @@ export class AscitesLayer {
   get living(): number { return this.uniforms.uLiving.value; }
   /** The body's dissolve (disease/index.ts setFade): the pool lies in the belly, so it fades with the anatomy. */
   setFade(f: number): void { this.body = f; this.apply(); }
-  /** The organs' dim (their selection and spotlight dim, already eased by the organs' own clock: no second timer here): the pool is never brighter than the belly it lies in (2D stage-transitions.js stepFluid). */
+  /** The organs' dim (their selection and spotlight dim, eased by the organs' own clock: no second timer): the pool is never brighter than the belly it lies in (stage-transitions.js stepFluid). */
   setDim(k: number): void { if (k !== this.dim) { this.dim = k; this.apply(); } }
-  /** The liver's shown cirrhosis and congestion (the organs' eased values): the straw is kept off the liver by 2D's cut, smooth01(congestion / 0.5), above the liver's lower edge in its drawn frame. True when the edge changed. */
+  /** The liver's shown cirrhosis and congestion (the organs' eased values): the straw stays off the liver by the cut smooth01(congestion / 0.5) above its lower edge in its frame. True on a change. */
   setLiver(cirrhosis: number, congestion: number): boolean {
     const u = this.uniforms, cut = liverCut(congestion);
     u.uLiverCut.value = cut; u.uLiverScale.value = liverScaleOf(cirrhosis, congestion);
@@ -114,7 +114,7 @@ export class AscitesLayer {
     this.syncBack();
     this.uniforms.uOpacity.value = this.poolA * this.body * this.dim * this.arrive;
   }
-  /** The back sheet is drawn while there is water and the living switch is not fully off (off is 2D's flat pool: nothing behind it). */
+  /** The back sheet is drawn while there is water and the living switch is not fully off (off is the flat pool: nothing behind it). */
   private syncBack(): void { this.back.visible = this.fill.visible && this.uniforms.uLiving.value > 0.002; }
   /** The body's reach from the belly's plane (hullThickness of the laid radius, which follows the shown volume) times the living share: it swells and shrinks with the volume's spring and glides flat with the switch. */
   private applyThick(): void {
@@ -143,12 +143,12 @@ export class AscitesLayer {
       moving = true;
     }
     const calm = this.still;
-    // the ripple: 2D's phase, advanced by the eased flow rate (a pause settles it over the flow's own half second)
+    // the ripple: the phase, advanced by the eased flow rate (a pause settles it over the flow's own half second)
     let rippling = false;
     if (!calm && flowRate > 0.001) { this.phase = (this.phase + (dt / RIPPLE_PERIOD) * flowRate) % RIPPLE_WRAP; moving = true; rippling = true; }
     u.uPhase.value = this.phase;
     u.uAmp.value = this.amp * (1 - this.stillK);
-    // the slosh: the level's speed (2D units/s) swings the surface; scaled by the pool's depth so a first film does not tilt
+    // the slosh: the level's speed (figure units/s) swings the surface; scaled by the pool's depth so a first film does not tilt
     const rise = Number.isFinite(this.levelWas) && dt > 0 ? (this.levelWas - this.levelNow) / dt : 0;
     this.levelWas = this.levelNow;
     if (calm) { this.swing.v = 0; this.swing.x = this.stillK >= 1 ? 0 : this.swing.x * (1 - this.stillK); if (this.swing.x !== 0) moving = true; }
@@ -161,7 +161,7 @@ export class AscitesLayer {
   /** The last `step` moved only because the surface's ripple goes round at the steady flow rate (ambient: the frame may run at the ambient rate). */
   rippleOnly = false;
   private levelH = 0;
-  /** The wall's bulge in 2D units shown now (the bowel floats up with it: bowel group moves by 26/34 of it). */
+  /** The wall's bulge in figure units shown now (the bowel floats up with it: bowel group moves by 26/34 of it). */
   bulge = 0;
   /** `ml` is the shown (sprung) volume. Returns true when the picture changed. */
   set(ml: number): boolean {
@@ -198,13 +198,13 @@ export class AscitesLayer {
   }
   /** The pool was held back while `warmSteps` ran: it eases in over D_SMALL. */
   holdBack(): void { this.arrive = 0; this.apply(); }
-  /** Whether a 2D point is in the pool: inside the belly's wall and below the surface (2D stage-hover.js organAt: `wy > fluidSurf(wx)` inside the abdomen). False while there is none. */
+  /** Whether a plane point is in the pool: inside the belly's wall and below the surface (stage-hover.js organAt: `wy > fluidSurf(wx)` inside the abdomen). False while there is none. */
   holds(x: number, y: number): boolean {
     if (this.poolA <= 0 || this.body < 0.5 || !Number.isFinite(this.lastH)) return false;
     const cr = crossings(polyOf(this.lastStep), x);
     return !!cr && y <= cr[1] && y > Math.max(fluidBase(x, this.lastH), cr[0]);
   }
-  /** What a tap hits: the hull, by the ray walked through its depth (hullHit, pure JS: no mesh raycast, no geometry pushed and put back). Returns the hit's 2D point when it lies in the water (`holds`), else null. */
+  /** What a tap hits: the hull, by the ray walked through its depth (hullHit, pure JS: no mesh raycast, no geometry pushed). Returns the plane point when in the water (`holds`), else null. */
   pick(raycaster: Raycaster): { x: number; y: number } | null {
     if (!this.fill.visible) return null;
     this.group.updateWorldMatrix(true, false);

@@ -1,5 +1,5 @@
 // ONE source for the pressure ramp (S1, 22 Nov 2026): lenses/pressure-ramp.ts. The vessels, the legend and its swatches, the charts, the profile, the ladder, the Lobule and the Sinusoid all read it through one function,
-// and the vessels wear its colours as they are (no saturation step, no caps) while every other lens keeps its 2D ramp and the transform. This fails on a second reader of the 2D ramp, on a legend that bends the ramp,
+// and the vessels wear its colours as they are (no saturation step or caps) while every other lens keeps its ramp and the transform. Fails on a second reader of the ramp, a legend that bends it,
 // and on a shader program that mixes the lens colour in without telling celTubeBase how much of it is authored as drawn.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ import { pressureColour } from '../src/ui/charts/profile/pressure-colour.ts';
 import { pressureColour as profileColour } from '../src/ui/tests/profile/model.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { lookVars } from '../src/looks/looks.ts';
-import { LENS_TOKENS } from '../src/scene/lenses/tokens.copied.ts';
+import { LENS_TOKENS } from '../src/scene/lenses/tokens.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
 import { SKIN_FS } from '../src/scene/vessels/skin/shaders.ts';
 import { CEL_TUBE_GLSL } from '../src/scene/cel-glsl.ts';
@@ -24,7 +24,7 @@ import { LensField } from '../src/scene/lenses/field.ts';
 const LOOK_IDS = ['light', 'soft', 'dark', 'navy', 'black'] as const;
 const near = (a: readonly number[], b: readonly number[], e = 1e-6) => a.every((v, i) => Math.abs(v - b[i]!) < e);
 
-test('samplerFor(pressure) is the ramp of pressure-ramp.ts, samplerFor(velocity) the one of velocity-ramp.ts; every other lens keeps its 2D ramp', () => {
+test('samplerFor(pressure) is the ramp of pressure-ramp.ts, samplerFor(velocity) the one of velocity-ramp.ts; every other lens keeps its own ramp', () => {
   for (const look of LOOK_IDS) {
     const s = sampler(PRESSURE_RAMP[look]);
     for (const p of [0, 3.3, 10, 12, 17.5, 30]) assert.ok(near(samplerFor(look, 'pressure').at(p, [0, 0, 0]), s.at(p, [0, 0, 0])), `${look} ${p}`);
@@ -50,7 +50,7 @@ test('the charts read the same ramp: the profile\'s pressure colour, the tests p
     for (const p of [0, 7, 12, 20, 35]) {
       const q = Math.round((Math.min(35, p) / 35) * 255) / 255 * 35, ref = s.at(q, [0, 0, 0]);
       assert.ok(near(profileColour(p, look).slice(0, 3), ref), `tests profile ${look} ${p}`);
-      assert.ok(near(pressureColour(look, p).slice(0, 3), ref, 0.01), `chart ${look} ${p}`);   // (a chart rounds to whole 0-255 channels, as 2D does)
+      assert.ok(near(pressureColour(look, p).slice(0, 3), ref, 0.01), `chart ${look} ${p}`);   // (a chart rounds to whole 0-255 channels)
     }
     const pal = paletteOf(look);
     assert.ok(near(pal.tok('ramp-violet').slice(0, 3), hexToRgb01(pressureViolet(look)), 0.01), `${look} violet is the 12 mmHg stop`);
@@ -60,16 +60,16 @@ test('the charts read the same ramp: the profile\'s pressure colour, the tests p
   }
 });
 
-test('nothing but the ramp module (and the copy and parity files that hold 2D\'s own) reads the 2D pressure ramp', () => {
-  const ALLOWED = new Set(['src/scene/lenses/tokens.copied.ts', 'src/scene/lenses/pressure-ramp.ts', 'src/scene/lenses/model.ts', 'src/scene/lenses/legend.ts', 'src/scene/labels/names.copied.ts', 'src/parity/b3.ts',
-    'src/ui/charts/looks2d/theme-tokens.js', 'src/ui/styles/tokens.css', 'src/ui/charts/profile/pressure-colour.ts']);
+test('nothing but the ramp module (and the copy and parity files that hold its own) reads the copied pressure ramp', () => {
+  const ALLOWED = new Set(['src/scene/lenses/tokens.ts', 'src/scene/lenses/pressure-ramp.ts', 'src/scene/lenses/model.ts', 'src/scene/lenses/legend.ts', 'src/scene/labels/names.ts', 'src/parity/b3.ts',
+    'src/ui/charts/kit/theme-tokens.js', 'src/ui/styles/tokens.css', 'src/ui/charts/profile/pressure-colour.ts']);
   const bad: string[] = [];
   const walk = (dir: string) => { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(ts|tsx|js)$/.test(f) && !ALLOWED.has(p)) {
     const t = readFileSync(p, 'utf8');
     if (/LENS_TOKENS\s*(\[[^\]]*\]|\.\w+)\s*\.pressure\b|\.pressure\s*\)?\s*as\b.*Ramp|'ramp-pressure'/.test(t) || /LENS_TOKENS as unknown as Record<string, \{ pressure/.test(t)) bad.push(p);
   } } };
   walk('src');
-  assert.deepEqual(bad, [], 'a second reader of the 2D pressure ramp: read samplerFor(look, "pressure") or PRESSURE_RAMP');
+  assert.deepEqual(bad, [], 'a second reader of the copied pressure ramp: read samplerFor(look, "pressure") or PRESSURE_RAMP');
 });
 
 test('as-drawn path: celTubeBase and figureHex are the identity for the pressure ramp, and unchanged for everything else', () => {

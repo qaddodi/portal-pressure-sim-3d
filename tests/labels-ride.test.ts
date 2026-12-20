@@ -152,8 +152,7 @@ test('a caption carried under a card or past the edge fades out whole over FADE.
 test('every view\'s captions (the Circuit\'s, the Lobule\'s, the Sinusoid\'s) use the one rule, and keep no hide-while-moving or fits-check of their own', () => {
   for (const f of ['src/scene/circuit/CircuitCaptions.tsx', 'src/scene/lobule/LobuleCaptions.tsx', 'src/scene/sinusoid/SinusoidCaptions.tsx']) {
     const src = readFileSync(f, 'utf8');
-    assert.match(src, /new CaptionRide\(\)/, f);
-    assert.match(src, /new CaptionGhosts\(root\)/, f);
+    assert.match(src, /useCaptionLayer\(/, f);
     assert.ok(!/new Ride\(|new RoomFade\(|boxesFit|fits:/.test(src), `${f} keeps its own ride, room fade or fits check`);
     assert.ok(!/lastMove|SETTLE_MS|FADE_MS/.test(src), `${f} has its own copy of the hide-while-moving rule`);
   }

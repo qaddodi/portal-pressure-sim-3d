@@ -1,12 +1,12 @@
 // The TIPS card (21 Nov 2026, play-test): its three tiles sat at different heights (a tile's words were centred in a stretched box, so a tile with a shorter small line floated lower), the
 // numbers line lost its last unit at the card's edge, and the actions ran in two ragged rows. Root cause of the tiles: content centred in a box the grid stretches. Node only.
-import { merged2d } from './merged-2d.ts';
+import { mergedCss } from './merged-css.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const plate = merged2d('app-06-plate.css');
-const cards = merged2d('app-08-cards.css');
+const plate = mergedCss('app-06-plate.css');
+const cards = mergedCss('app-08-cards.css');
 const editorCss = readFileSync(new URL('../src/ui/action/stent/stent-editor.css', import.meta.url), 'utf8');
 const panel = readFileSync(new URL('../src/ui/action/stent/StentPanel.tsx', import.meta.url), 'utf8');
 const rule = (css: string, sel: string): string => css.split('\n').find((l) => l.startsWith(sel + ' {')) ?? '';
@@ -35,7 +35,7 @@ test('the reserved figure height is the card figure\'s own: 20 + hvH + 13 + 8 = 
   const src = readFileSync(new URL('../src/ui/tests/ir/tips-figure.ts', import.meta.url), 'utf8');
   assert.match(src, /CARD_ROWS = \{ labY: 7, brY: 15, top: 20, gate: 13, foot: 8 \}/);
   assert.match(src, /L\.cy = CARD_ROWS\.top \+ half; L\.gateY = L\.cy \+ half \+ CARD_ROWS\.gate; L\.heroH = L\.gateY \+ CARD_ROWS\.foot/);
-  const fp = readFileSync(new URL('../src/ui/tests/ir/copied/figure-parts.copied.js', import.meta.url), 'utf8');
+  const fp = readFileSync(new URL('../src/ui/tests/ir/kit/figure-parts.js', import.meta.url), 'utf8');
   assert.match(fp, /VEIN_CM = 1\.3, REF_CM = 8/);   // (hvH = 13 k, k = W / (10 × 10.6): 12.264 % of the width)
   assert.ok(Math.abs((13 / (10 * (8 + 2 * 1.3))) * 100 - 12.264) < 0.001);
   assert.match(readFileSync(new URL('../src/ui/action/stent/StentPanel.tsx', import.meta.url), 'utf8'), /chart: false, card: true/);
@@ -90,7 +90,7 @@ test('the readings stand in the card\'s header, between its name and its state',
 test('an open action card stands over the view pill\'s slot and the pill fades out under it, eased', () => {
   const card = readFileSync(new URL('../src/ui/action/ActionCard.tsx', import.meta.url), 'utf8');
   const shell = readFileSync(new URL('../src/ui/shell/Shell.tsx', import.meta.url), 'utf8');
-  const dock = merged2d('app-10-thumb-dock.css');
+  const dock = mergedCss('app-10-thumb-dock.css');
   assert.match(card, /\$\{sheetFoot\(device\)\}px/, 'the card\'s foot is the one sheet foot: the dock\'s top and the gap over it');
   assert.match(card, /- pillSpace\(\)\), true\)/, 'and only what stands above the pill\'s slot takes room from the figure');
   assert.match(shell, /cardOver \? ' ac-over-pill' : ''/);

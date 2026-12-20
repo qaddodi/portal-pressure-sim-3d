@@ -30,7 +30,7 @@ test('the shader is cut at the shared constant, with no second number of its own
   const fs = endoShaderSource();
   assert.match(fs, new RegExp(`if \\(rho > ${FIELD_CUT.toFixed(3)}\\)`));
   assert.ok(!/1\.02/.test(fs), 'no leftover 1.02 cut');
-  const copied = read('src/ui/tests/copied/endo-shader.copied.js');
+  const copied = read('src/ui/tests/kit/endo-shader.js');
   assert.ok(!/rho > 1\.02/.test(copied));
 });
 

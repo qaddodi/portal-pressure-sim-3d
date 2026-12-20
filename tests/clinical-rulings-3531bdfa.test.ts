@@ -1,11 +1,11 @@
 // The owner's clinical rulings C1 to C15 on the external review of capture 3531bdfa (27 Nov 2026) that are wording in a talk: every patch of CAPTURE_3531BDFA_CLINICAL is in the talk the app
-// loads (a re-copy from 2D, or a later patch over the same field, may not undo a ruling), and the general rules those rulings state hold over every talk. Node only.
+// loads (a re-copy, or a later patch over the same field, may not undo a ruling), and the general rules those rulings state hold over every talk. Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadSource } from '../src/decks/source.ts';
 import { AG_IDS } from '../src/decks/ag/index.ts';
 import { HP_IDS } from '../src/decks/hp/index.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 
 const decks = new Map<string, Record<string, unknown>>();
 const deckOf = async (id: string) => decks.get(id) ?? (decks.set(id, (await loadSource(id)) as unknown as Record<string, unknown>), decks.get(id)!);

@@ -10,8 +10,8 @@ import { stillFrames } from '../../shared/a11y/motion.ts';
  *  removed when its animation ends, is cancelled, or in any case a little after it should have ended. */
 const rolls = new WeakMap<HTMLElement, number>();
 
-/** A change smaller than this (mmHg) is a reading breathing round a rounding boundary (a beat-filtered pressure at 4.55 reads 4.5 then 4.6 then 4.5), not news: the text is swapped in place, as the 2D
- *  app does (refreshValues writes the new text where the old stood), and never rolls. A roll runs 400 ms, so a reading that flips every second or two would show its old number under its new one
+/** A change smaller than this (mmHg) is a reading breathing round a boundary (a beat-filtered pressure at 4.55 reads 4.5 then 4.6 then 4.5), not news: the text is swapped in place
+ *  (refreshValues writes the new text where the old stood), and never rolls. A roll runs 400 ms, so a reading that flips every second or two would show its old number under its new one
  *  nearly all the time ("IVC 4.6" with a grey 4.5 behind it, Mac play-test, 19 and 20 Nov: on first load, while the model settles, and after a tilt). */
 export const ROLL_MIN = 0.5;
 const num = (t: string): number => (/^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN);
@@ -117,7 +117,7 @@ export function restyle(el: Element, apply: () => void, alpha: number): void {
   clock.after(finish, D_SMALL * 4);
 }
 
-/** Write a label's colour (the slide's tone, 2D .lb.term) onto one of its pieces. Only for a picture whose look LabelFader crosses over (its tone is in the fader's key, so the old picture keeps the old
+/** Write a label's colour (the slide's tone, .lb.term) onto one of its pieces. Only for a picture whose look LabelFader crosses over (its tone is in the fader's key, so the old picture keeps the old
  *  colour and this one is written while it is still at zero); a piece the fader does not cross (a station's ring) goes through `restyle`. */
 export function writeTone(x: HTMLElement, tone: string): void {
   if (tone) { x.style.setProperty('--lb-tone', tone); x.setAttribute('data-tone', ''); } else { x.style.removeProperty('--lb-tone'); x.removeAttribute('data-tone'); }

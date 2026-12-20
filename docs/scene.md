@@ -18,7 +18,7 @@ sceneApi.refit()                        // glide the hand's pan and zoom home to
 ```
 
 Shots (`camera/shots.ts`, `ShotName`): `route`, `free`, `wedge`, `hvpg`, `play`, `pick`. A shot says what to look at and how much of the body it needs;
-The anatomy is a long lens (FOV 14°) and rests face on (yaw 0, pitch 0 in `play` and `pick`), so the plate lines up with the 2D app's; only the catheter shots keep a small turn. The room solver (`camera/room.ts`) pulls the camera back when the free room is too small, and shifts the projection into the room's centre.
+The anatomy is a long lens (FOV 14°) and rests face on (yaw 0, pitch 0 in `play` and `pick`), so the plate lines up; only the catheter shots keep a small turn. The room solver (`camera/room.ts`) pulls the camera back when the free room is too small, and shifts the projection into the room's centre.
 The rig tweens every field straight from the current pose to the next (no fit waypoint), including the room, so a card move and a shot can overlap.
 
 ## Where things live
@@ -31,7 +31,7 @@ The rig tweens every field straight from the current pose to the next (no fit wa
 | `highlight.ts` | downstream/upstream walk of the topology; fade in and out (180 ms) |
 | `flow.ts` | the four flow-mark options behind `useSettings().flowMarks`; speed curve (`markSpeed`) |
 | `catheter.ts` | HVPG route and balloon from `{advance, balloon}` |
-| `gesture/` | the figure's hands, ported from the 2D app (`stage-gestures.js`): `view.ts` limits and rubber band, `ease.ts` glide curves, `flick.ts`, `wheel-glide.ts`, `frame-queue.ts` (every glide asks the clock for a frame, never rAF), `controller.ts` events |
+| `gesture/` | the figure's hands (`stage-gestures.js`): `view.ts` limits and rubber band, `ease.ts` glide curves, `flick.ts`, `wheel-glide.ts`, `frame-queue.ts` (every glide asks the clock for a frame, never rAF), `controller.ts` events |
 | `camera/tilt.ts`, `tilt-input.ts` | the gentle tilt (Settings > Figure depth > Tilt): pure core (target, easing, clamp, locks) and the pointer / device-orientation listeners |
 | `scene.ts` | assembles it: the scene's state and construction; `update(now)` (in `parts/frame.ts`) returns true while anything moves |
 | `parts/` | `CelScene`'s methods, one file per frame system (`camera`, `circuit`, `dive`, `views`, `flow`, `micro`, `skins`, `vessels`, `look`, `disease`, `procedures`, `pick`, `frame`, `inspect`, `render`, `build`) and `shared.ts` (its constants and helpers). Each part is an object of methods whose `this` is the scene, mixed into the class's prototype (`parts/define.ts`); the state stays in `scene.ts`, so it is not `private`. A new method goes in the part of its frame system, not in `scene.ts` (no line over 200 characters: lint rule `long-line`). |
@@ -40,7 +40,7 @@ Colour: the cel shaders do their banding in sRGB space (the spec's factors are w
 exactly the token hex. The body plate and the clear colour go through three's own colour management and land on the same hex. (The first mocks
 wrote linear values straight out and looked darker.)
 
-## Gestures (`gesture/controller.ts`, all numbers as in the 2D app)
+## Gestures (`gesture/controller.ts`, all numbers fixed)
 
 | Input | Does |
 |---|---|
@@ -70,4 +70,4 @@ Everything else the dive does is a function of the camera's DISTANCE from the li
 
 ## The gentle tilt (depth upgrade 3, 19 Nov 2026)
 
-An owner-approved exception to match-2D: the figure turns at most TILT_YAW_MAX and TILT_PITCH_MAX (3.5° and 2.5°, `camera/tilt.ts`) toward the pointer on a laptop, or with the device's orientation on a phone or tablet up to DEVICE_CAP_DEG (7.5° each way, 28 Nov; a dead zone of DEVICE_DEAD, and the held position follows a moving hand with DEVICE_BASE_TAU). It is an offset added to the shot's yaw and pitch in `rig.apply`, never kept in the hand's or the orbit's state, so Fit, Home and refit return to the exact rest view and `rig.fitRect` is measured with it off. Picking and tags use the same `rig.camera`, so they follow the tilted picture. It eases (TILT_TAU_IN in, TILT_TAU_OUT out) inside `rig.update`, so a frame is asked for only while it eases; the listeners (passive, on the window, never touching the gesture controller) wake the clock once per meaningful change. It is square (eased to zero) while a gesture runs, a camera move runs, or the view is not the body; with Reduce Motion or the switch off it is zero with no easing. iOS asks for motion data inside the first tap (never on load); a refusal leaves the pointer as the only input. `tests/scene-tilt.test.ts`.
+An owner-approved exception: the figure turns at most TILT_YAW_MAX and TILT_PITCH_MAX (3.5° and 2.5°, `camera/tilt.ts`) toward the pointer on a laptop, or with the device's orientation on a phone or tablet up to DEVICE_CAP_DEG (7.5° each way, 28 Nov; a dead zone of DEVICE_DEAD, and the held position follows a moving hand with DEVICE_BASE_TAU). It is an offset added to the shot's yaw and pitch in `rig.apply`, never kept in the hand's or the orbit's state, so Fit, Home and refit return to the exact rest view and `rig.fitRect` is measured with it off. Picking and tags use the same `rig.camera`, so they follow the tilted picture. It eases (TILT_TAU_IN in, TILT_TAU_OUT out) inside `rig.update`, so a frame is asked for only while it eases; the listeners (passive, on the window, never touching the gesture controller) wake the clock once per meaningful change. It is square (eased to zero) while a gesture runs, a camera move runs, or the view is not the body; with Reduce Motion or the switch off it is zero with no easing. iOS asks for motion data inside the first tap (never on load); a refusal leaves the pointer as the only input. `tests/scene-tilt.test.ts`.

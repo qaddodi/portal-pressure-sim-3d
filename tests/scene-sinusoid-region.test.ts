@@ -1,18 +1,18 @@
-// The sinusoid's captions are 2D's own (sinusoid-view.js caption/pageRun, label-captions.js leadMarks): the classes the 2D stylesheet sets small capitals and sentence case by, the number/unit split
-// of a reading, and the ringed dot where a leader lands. Pure: no DOM, no GPU. Mohammad's Mac play-test (3D against 2D, Light and Dark): the cells' names were in sentence case, every reading was
+// The sinusoid's captions are its own (sinusoid-view.js caption/pageRun, label-captions.js leadMarks): the classes the stylesheet sets small capitals and sentence case by, the number/unit split
+// of a reading, and the ringed dot where a leader lands. Pure: no DOM, no GPU. Mohammad's Mac play-test (Light and Dark): the cells' names were in sentence case, every reading was
 // one bold size ("100% open", "1,320 mL/day · Protein 87%"), and the dots were bare.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readings } from '../src/scene/sinusoid/captions.ts';
 import { QUIET_KEYS, SENTENCE_KEYS, dotCss, regionClass, regionTree, treeKey } from '../src/scene/sinusoid/region.ts';
-import { LEAD_LOOK } from '../src/scene/sinusoid/lead-look.copied.ts';
+import { LEAD_LOOK } from '../src/scene/sinusoid/lead-look.ts';
 import type { NameKey } from '../src/scene/sinusoid/names.ts';
 
 const KEYS: NameKey[] = ['in', 'out', 'sin', 'fen', 'hsc', 'disse', 'lymph', 'inlet', 'hep', 'kup', 'bc'];
 const css = readFileSync(new URL('../src/ui/styles/app-03-layouts.css', import.meta.url), 'utf8');
 
-test('each caption wears 2D\'s class: the ends as the Sinusoid\'s own with sv-end, every other sv-region-<key>', () => {
+test('each caption wears its class: the ends as the Sinusoid\'s own with sv-end, every other sv-region-<key>', () => {
   assert.equal(regionClass('in'), 'sv-region sv-region-sin sv-end');
   assert.equal(regionClass('out'), 'sv-region sv-region-sin sv-end');
   for (const k of KEYS.filter((k) => k !== 'in' && k !== 'out')) assert.equal(regionClass(k), `sv-region sv-region-${k}`);
@@ -37,7 +37,7 @@ test('a reading is a bold figure and a small unit: "100%" + " open", "1,320" + "
   const lym = regionTree('Lymph', '1,320~mL/day · Protein 87%');
   assert.deepEqual(lym[1], { tag: 'span', cls: 'v', kids: [{ tag: 'b', kids: ['1,320'] }, ' mL/day · Protein 87%'] }, 'one line on a wide screen: the figure bold, the rest the unit');
   assert.equal(lym.length, 2);
-  // a tall screen splits at the dot: the protein is the second reading (2D: `.sv-region-lymph .v + .v b` sets it quiet)
+  // a tall screen splits at the dot: the protein is the second reading (`.sv-region-lymph .v + .v b` sets it quiet)
   const tall = regionTree('Lymph', '1,320~mL/day · Protein 87%');
   assert.equal(tall.length, 3);
   assert.deepEqual(tall[2], { tag: 'span', cls: 'v', kids: [{ tag: 'b', kids: ['Protein 87%'] }] });
@@ -52,13 +52,13 @@ test('a reading is a bold figure and a small unit: "100%" + " open", "1,320" + "
 });
 
 // (On the type ladder since R5, docs/approved/type.md: the figure's bold is 600, the ladder's heaviest, and the fenestra's and lymph's figure is the --t-name role, not 16 px.)
-test('the 2D stylesheet gives the figure large and bold and the unit small, per caption (the rules the split relies on)', () => {
+test('the stylesheet gives the figure large and bold and the unit small, per caption (the rules the split relies on)', () => {
   assert.match(css, /\.sv-region\.sv-region-sin \.v b \{ font-size: calc\(var\(--t-read\)[^}]*font-weight: 600/);
   assert.match(css, /\.sv-region:is\(\.sv-region-fen, \.sv-region-lymph\) \.v b \{ font-size: calc\(var\(--t-name\)[^}]*font-weight: 600/);
   assert.match(css, /\.sv-region:is\(\.sv-region-fen, \.sv-region-lymph\) \.v \{ font-size: calc\(var\(--t-cap\)[^}]*font-weight: 500/);
 });
 
-test('the leader\'s dot is 2D\'s: radius 2.4 with a 1.3 ring on a halo of radius 5, in the stage\'s paper and the text-2 ring', () => {
+test('the leader\'s dot: radius 2.4 with a 1.3 ring on a halo of radius 5, in the stage\'s paper and the text-2 ring', () => {
   assert.deepEqual({ ...LEAD_LOOK }, { lineWidth: 1, dotR: 2.4, ringWidth: 1.3, haloR: 5 });
   const d = dotCss();
   assert.ok(Math.abs(d.size - 6.1) < 1e-9, 'the box is the dot and its centred ring: 2 x 2.4 + 1.3');

@@ -5,8 +5,8 @@ import { LIVER_BRANCH_HOSTS } from '../src/scene/vessels/liver-branches.ts';
 import { isCut, NETWORK, NETWORK_BY_ID, NODE_Z, feederLive } from '../src/scene/vessels/network.ts';
 import { REST, coursesOf, tubularOf } from '../src/scene/vessels/shape.ts';
 import { buildTubes } from '../src/scene/vessels/tubes.ts';
-import { EDGE_PATH_2D } from '../src/scene/vessels/paths.copied.ts';
-import { FEEDERS_2D, STRANDS_2D } from '../src/scene/vessels/coil.copied.ts';
+import { EDGE_PATH_PLANE } from '../src/scene/vessels/paths.ts';
+import { FEEDERS_BASE, STRANDS_BASE } from '../src/scene/vessels/coil-table.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { wholeOf } from '../src/scene/anatomy/placed-network.ts';
 import { centrelineOf } from '../src/scene/vessels/centreline.ts';
@@ -21,16 +21,16 @@ test('a wiggle keeps both ends and stays within its amplitude; a small one is th
   assert.equal(wiggle(a, 0.2, 1), a);
 });
 
-test('the varix size and spread are the 2D rules: 2 mm resting, 7 and 8 mm full; the strands fan 55 % to 100 %', () => {
+test('the varix size and spread are the rules: 2 mm resting, 7 and 8 mm full; the strands fan 55 % to 100 %', () => {
   assert.equal(varixSize('VAR', 2), 0); assert.equal(varixSize('VAR', 7), 1); assert.equal(varixSize('GV', 8), 1); assert.equal(varixSize('GV', undefined), 1);
   assert.equal(varixSpreadK(0), 0.55); assert.equal(varixSpreadK(1), 1);
 });
 
-test('a collateral coils as it opens with no step: straight below a fifth, the 2D strength (1.5 + 3.5 open) from 0.45 on, and between them every 0.01 of opening moves it by less than 0.25 (the snap the owner saw, 25 Nov)', () => {
+test('a collateral coils as it opens with no step: straight below a fifth, strength 1.5 + 3.5 open from 0.45 on, between them every 0.01 of opening moves it under 0.25 (the snap seen 25 Nov)', () => {
   const c = new CoilState();
   c.step(0.2, 1, 16, true); assert.equal(c.wig, 0);
   c.step(0.45, 1, 16, true); assert.ok(Math.abs(c.wig - (1.5 + 3.5 * 0.45)) < 0.06);
-  c.step(1, 1, 16, true); assert.ok(Math.abs(c.wig - 5) < 0.06, 'full: the 2D strength');
+  c.step(1, 1, 16, true); assert.ok(Math.abs(c.wig - 5) < 0.06, 'full: the strength');
   let last = 0, worst = 0;
   for (let i = 0; i <= 100; i++) { c.step(i / 100, 1, 16, true); worst = Math.max(worst, Math.abs(c.wig - last)); last = c.wig; }
   assert.ok(worst < 0.25, `the biggest move of the coil in 0.01 of opening was ${worst}`);
@@ -39,22 +39,22 @@ test('a collateral coils as it opens with no step: straight below a fifth, the 2
   assert.equal(c.wig, 0, 'and straight again once closed');
 });
 
-test('the braids: the varices, the rectal and retroperitoneal veins and the gastric channel carry the 2D strand data, drawn as at most three separate strands each (no mesh)', () => {
-  assert.equal(STRANDS_2D.C1a!.length, 5); assert.equal(STRANDS_2D.C2!.length, 4); assert.equal(STRANDS_2D.C4!.length, 5); assert.equal(STRANDS_2D.C7!.length, 4);
+test('the braids: the varices, the rectal and retroperitoneal veins and the gastric channel carry the strand data, drawn as at most three separate strands each (no mesh)', () => {
+  assert.equal(STRANDS_BASE.C1a!.length, 5); assert.equal(STRANDS_BASE.C2!.length, 4); assert.equal(STRANDS_BASE.C4!.length, 5); assert.equal(STRANDS_BASE.C7!.length, 4);
   for (const id of ['C1a', 'C2', 'C4', 'C7']) {
     const v = NETWORK_BY_ID.get(id)!;
     const cs = coursesOf(v, REST);
-    assert.equal(cs.length, 1 + Math.min(3, STRANDS_2D[id]!.length), id);
+    assert.equal(cs.length, 1 + Math.min(3, STRANDS_BASE[id]!.length), id);
     assert.equal(cs[0]!.radius, 0, `${id}: the trunk's own tube, a solid fill the width of the bundle, is not drawn (the red mesh)`);
     assert.ok(cs.slice(1).every((c) => c.radius > 0), `${id}: every strand is drawn whole`);
   }
-  const c = coilCourses('C1a', EDGE_PATH_2D.C1a as P2[], true, 5, 1);
+  const c = coilCourses('C1a', EDGE_PATH_PLANE.C1a as P2[], true, 5, 1);
   assert.equal(c.strands.length, 3);
-  assert.deepEqual(c.strands[0]!.pts[0], EDGE_PATH_2D.C1a![0], 'a strand with no start offset leaves the vessel\'s own end');
+  assert.deepEqual(c.strands[0]!.pts[0], EDGE_PATH_PLANE.C1a![0], 'a strand with no start offset leaves the vessel\'s own end');
 });
 
 test('the caput medusae fan and the tributaries are vessels of their own, on the host\'s data', () => {
-  assert.equal(FEEDERS_2D.C3!.length, 40);
+  assert.equal(FEEDERS_BASE.C3!.length, 40);
   const fan = NETWORK_BY_ID.get('C3~F:caput')!;
   assert.equal(fan.lensId, 'C3'); assert.equal(fan.host, 'C3');
   assert.equal(coursesOf(fan, REST).length, 40);

@@ -1,8 +1,8 @@
 // The Circuit's junction skins: the Anatomy's welded junctions (vessels/skin, docs/junction-skin-spec.md) on the map. Until now the map's tubes simply overlapped where they meet: the Circuit's lines ran into a node as separate tubes (a pinched
 // teardrop at the lower portal node, wedges where the hepatic veins reach the cava, a seam at the right hepatic vein; rebuild-3d/circuit-compare/circ-differences.md, items 5 and 6), because the map has no junction code at all.
 // This is the same pipeline, one frame over:
-//   - INVENTORY (`findCircuitJunctions`): the nodes the body welds (3 to 6 permanent tubes), read on the map's own courses and the map's own widths (circuit/width.ts: 2D's widthAt at t = 1, boost 1). Every arm ends exactly on its station
-//     (tests/circuit-skins.test.ts pins it), so there are no side-wall landings on the map; the two beds' arterioles stop 30 map units short of the bed's station (the 2D art's own gap), which the skin's bridge spans.
+//   - INVENTORY (`findCircuitJunctions`): nodes the body welds (3 to 6 tubes), read on the map's own courses and widths (circuit/width.ts widthAt at t = 1, boost 1). Every arm ends on its station
+//     (tests/circuit-skins.test.ts pins it), so there are no side-wall landings on the map; the two beds' arterioles stop 30 map units short of the bed's station, which the skin's bridge spans.
 //   - RINGS (`circuitTube`): the tube a vessel is on the map, to the last vertex: the body tube's own mesh carried to the map by the vertex shader's rule at circT = 1 (circuit/shader.ts circuitMorph: the map course's centre, the vertex's offset in the
 //     frame fixed by the course's direction, the map's radius), computed here on the CPU. Ring k of the vertex shader's tube is ring k of this one, so a cut at u = k / tubular is a cut on a ring the tube really has, and the skin starts on its vertices:
 //     no crack. Built on the UNTURNED map; the map's quarter turn is the skin's object matrix (`setTurn`), as the shader turns the tubes.
@@ -11,7 +11,7 @@
 //   - DRAWING: skin-object.ts with `SKIN_CIRC` (skin/shaders.ts): the map's widths (the zoom's boost, the least width on the screen), its bolder line and inner line. It is in over the END of the change (SKIN_CIRC_IN .. 1) and the arm tubes' second cut
 //     (`skinCutC`, vessels/shaders.ts) takes their ends away over the same, by one screen pattern: the body's skins are gone by 0.35 and the tubes whole between, so a junction is never two skins at once and nothing pops.
 //   - BAKED at build time with the Anatomy's (scripts/bake-skins.mjs): the file `anatomy/circuit-skins.bin` carries these, so the page meshes nothing at load; a figure the file was not made for builds them live as before.
-// Left out, named in tests/circuit-skins.test.ts (`circuitOldJoins`; no growing arm is dropped now): the liver's branch trees, the caudate lane and the custom shunts are tubes of the map's own (circuit/tubes.ts), no vessel of the network, and are not welded: their ends are sunk and flared as 2D draws them (circuit/map-ends.ts).
+// Left out (tests/circuit-skins.test.ts `circuitOldJoins`): the liver's branch trees, the caudate lane and the shunts are map-only tubes (tubes.ts), not welded; ends sunk and flared (map-ends.ts).
 // Meshed from the surface where the hull of the seam rings refuses (sheet.ts, `SkinJunction.surface`); a growing arm whose full-size shape still folds is dropped and named (`dropped`, `why`): none is today.
 import type { Group, Object3D } from 'three';
 import { Matrix4 } from 'three';
@@ -36,7 +36,7 @@ import type { VesselObject } from '../vessels/vessel-object.ts';
 import { COURSES } from './course.ts';
 import { decode } from './frame.ts';
 import { attachRuns, slicesFor } from './geometry.ts';
-import { CIRCUIT_TREES, CUSTOM_EDGES } from './data.copied.ts';
+import { CIRCUIT_TREES, CUSTOM_EDGES } from './data.ts';
 import { CIRCUIT_COURSE_D } from './junction-cuts.ts';
 import { MAP_CENTRE, MAP_K } from './map.ts';
 import { circuitWidthMap } from './width.ts';
@@ -114,8 +114,8 @@ export function circuitFallbacks(network: readonly NetVessel[] = NETWORK): { nod
 export function circuitOldJoins(): { trees: string[]; caudate: string[]; custom: string[]; why: Readonly<Record<'trees' | 'caudate' | 'custom', string>> } {
   return {
     why: {
-      trees: 'map-only tubes (no network vessel, no ArmTube), not welded: each branch start is SUNK in the tube it leaves and FLARED as 2D draws it (circuit/map-ends.ts, tests/circuit-ends.test.ts), its width is the tree rule treeCircW, which the skin shader has no term for',
-      caudate: 'a map-only tube between CV_R and IVCS, not welded: both ends are SUNK in their vein and FLARED as 2D draws them (circuit/map-ends.ts); IVCS and its run-on are one skin of six arms already, no seventh',
+      trees: 'map-only tubes (no ArmTube), not welded: branch starts are SUNK in the tube they leave and FLARED (circuit/map-ends.ts), width by treeCircW, which the skin shader has no term for',
+      caudate: 'a map-only tube between CV_R and IVCS, not welded: both ends are SUNK in their vein and FLARED (circuit/map-ends.ts); IVCS and its run-on are one skin of six arms already, no seventh',
       custom: 'routed on the map when a learner opens one (circuit/tubes.ts routeOpen), after the baked skins are laid in, so not welded: both ends are SUNK and FLARED from numbers made at the route (circuit/map-ends.ts), no live skin build',
     },
     trees: Object.entries(CIRCUIT_TREES).flatMap(([lane, list]) => list.map((_, i) => `${lane}#${i}`)),

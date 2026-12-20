@@ -1,9 +1,9 @@
 // The Doppler search counts the busy points near each pose in one pass that skips points out of reach
-// (busyBoth, dop-probe.copied.js, 10 Dec: the first placement cost 20-30 ms on a phone), and only the points in the lane of its direction. It must count
+// (busyBoth, dop-probe.js, 10 Dec: the first placement cost 20-30 ms on a phone), and only the points in the lane of its direction. It must count
 // exactly what the plain per-point busyAt counts, for the probe's box and for the line to it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { busyAt, busyCountsAt, PROBE } from '../src/scene/devices/probes/copied/dop-probe.copied.js';
+import { busyAt, busyCountsAt, PROBE } from '../src/scene/devices/probes/kit/dop-probe.js';
 
 let seed = 11;
 const rnd = (): number => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);

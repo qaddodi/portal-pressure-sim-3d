@@ -1,4 +1,4 @@
-// The lobule's and the sinusoid's camera shots, as the 2D app's slide cameras name them (decks: cam 'lobule' | 'lobule:fit' | 'lobule:triad' |
+// The lobule's and the sinusoid's camera shots, as the slide cameras name them (decks: cam 'lobule' | 'lobule:fit' | 'lobule:triad' |
 // 'lobule:sinusoid' | 'lobule:central' | 'sinusoid'). A shot is the same `Shot` the rest of the scene uses, so `sceneApi.goTo(shot, room)` flies to
 // it straight from wherever the camera is (no fit waypoint, 950 ms), fitted into the room the cards leave free.
 //
@@ -38,10 +38,10 @@ export const LOBULE_CAMS: readonly LobuleCam[] = [
 /** The camera that centres a lobule unit (geometry.ts units): the slides that compare the units and Show > Lobule drawn as land on it. */
 export const unitCam = (u: UnitId): LobuleCam => `lobule:unit-${u}`;
 
-/** The portal triad's frame (Mohammad, 25 Nov, "do it", docs/approved/framing-rules.md S7): 1.75 times closer than 2D's 2x station (zoom 3.5), centred ON the tract (the corner at angle pi, x = -1 R; the small vessels stand out to -1.106 R and its collagen reaches 0.23 R,
+/** The portal triad's frame (Mohammad, 25 Nov, "do it", S7): 1.75 times closer than the 2x station (zoom 3.5), centred ON the tract (corner at pi, x = -1 R; vessels reach -1.106 R, collagen 0.23 R,
  *  collagen-edge.ts TRACT_REACH_PX), not 0.12 R in from it. The triad was 18 % of a Mac room's width and 24 % of a phone's; it is now 31 % to 45 %, the schisto cuff (0.23 R each way) still whole (30 px or more of air upright, 11 px on a phone held sideways: tests/scene-lobule-triad-frame.test.ts). */
 export const TRIAD_ZOOM = 3.5;
-/** The 2D app's framing of a part: how far from the portal corner (the left one, at angle π) toward the centre the station is, and the zoom over the fit. */
+/** The framing of a part: how far from the portal corner (the left one, at angle π) toward the centre the station is, and the zoom over the fit. */
 const STATION = {
   fit: { wf: 1, zoom: 1 },
   triad: { wf: 0, zoom: TRIAD_ZOOM },
@@ -59,18 +59,18 @@ const CLOSE = {
   central: { wf: 1, zoom: 3.5 },
 } as const;
 
-/** Face on, as 2D shows the lobule: a flat plate seen square (decision B of the atlas plan). The viewer can still orbit from here (the camera rig's limit). */
+/** Face on, as the lobule is shown: a flat plate seen square (decision B of the atlas plan). The viewer can still orbit from here (the camera rig's limit). */
 const YAW = 0, PITCH = 0;
-/** 2D's frame box of the fitted lobule (lobule-zoom.js frameBox: half widths wx, hy in lobule radii; 2D fits it into the free room whole, fitInto): a phone's keeps the hexagon nearly the
+/** the frame box of the fitted lobule (lobule-zoom.js frameBox: half widths wx, hy in lobule radii; it is fitted into the free room whole, fitInto): a phone's keeps the hexagon nearly the
  *  room's width (1.05 R, so the six neighbours round it show above and below), a laptop's or iPad's leaves 1.52 R either side for the labels. The room solver keeps FILL of the room for the
- *  subject, so each half is made FILL of 2D's, and the hexagon lands the size 2D's `k` gives it. */
+ *  subject, so each half is made FILL of the framing's, and the hexagon lands the size `k` gives it. */
 const FIT_HALF: [number, number] = [LOBULE_R * 1.52 * FILL, LOBULE_R * 1.04 * FILL];
 const FIT_HALF_NARROW: [number, number] = [LOBULE_R * 1.05 * FILL, LOBULE_R * 1.02 * FILL];
 /** The whole-lobule shot ('lobule' / 'lobule:fit') frames the lobule's own bounds (24 Nov, Mohammad: "could be more zoomed in so the entire lobule fits the available space"): the hexagon's corners and the glow of the
- *  portal tracts on them reach 1.12 R either side and 0.98 R up and down (measured on the shipped picture), so the free room is fitted to that box on every screen, not to 2D's 1.52 R of room for labels
- *  (the labels sit over the figure on leaders). A narrow stage keeps its own box, which is already the lobule's width. The stations (triad, sinusoid, central) keep 2D's box (FIT_HALF, twice its zoom), exactly as before: they are not part of the whole-lobule fit. */
+ *  portal tracts on them reach 1.12 R either side and 0.98 R up and down (measured on the shipped picture), so the free room is fitted to that box on every screen, not to 1.52 R of room for labels
+ *  (labels sit on leaders). A narrow stage keeps its own box, the lobule's width. The stations (triad, sinusoid, central) keep their box (FIT_HALF): not part of the whole-lobule fit. */
 // (4 Dec, his pick "4 % air", review F-06: the bounds were made FILL of themselves and the solver keeps FILL of the room, so the corners and the glow touched the room's edge, zero air. Now the
-//  bounds fill LOBULE_SHARE of the room's limiting side, 2 % of air each side: the lobule about 4 % smaller. FIT_HALF and FIT_HALF_NARROW above are times FILL on purpose, to land 2D's `k`)
+//  bounds fill LOBULE_SHARE of the room's limiting side, 2 % of air each side: the lobule about 4 % smaller. FIT_HALF and FIT_HALF_NARROW above are times FILL on purpose, to land `k`)
 /** The share of the free room's limiting side the whole lobule's bounds fill (Mohammad, 4 Dec: "4 % air"). */
 export const LOBULE_SHARE = 0.96;
 const FIT_BOUNDS: [number, number] = [(LOBULE_R * 1.12 * FILL) / LOBULE_SHARE, (LOBULE_R * 0.98 * FILL) / LOBULE_SHARE];
@@ -92,7 +92,7 @@ export function lobuleShot(cam: LobuleCam): Shot {
   const close = cam.endsWith('-close');
   const part = cam === 'lobule' || cam === 'lobule:fit' ? 'fit' : (cam.slice(7).replace('-close', '') as 'triad' | 'sinusoid' | 'central');
   const st = close ? CLOSE[part as 'triad' | 'sinusoid' | 'central'] : STATION[part];
-  // the corner at angle π (x = -1) is the portal tract the 2D framing starts from; the station lies wf of the way from it to the centre.
+  // the corner at angle π (x = -1) is the portal tract the framing starts from; the station lies wf of the way from it to the centre.
   // The whole lobule and the central vein look at the centre.
   const along = part === 'fit' || part === 'central' ? 0 : -1 + st.wf;
   return {
@@ -100,7 +100,7 @@ export function lobuleShot(cam: LobuleCam): Shot {
     r: (part === 'fit' ? 6 : 2.5) * LOBULE_SCALE,
     target: lobuleWorld([ox + along * LOBULE_R, oy, oz]),
     half: part === 'fit' ? [FIT_BOUNDS[0] * LOBULE_SCALE, FIT_BOUNDS[1] * LOBULE_SCALE] : [(FIT_HALF[0] / st.zoom) * LOBULE_SCALE, (FIT_HALF[1] / st.zoom) * LOBULE_SCALE],
-    // (a phone's whole-lobule box is 2D's 1.05 R, but the corners' dots and the tract glow reach 1.12 R: the box is never narrower than the lobule's own bounds, so none is cut at the screen's edge; capture af1c51a0, Mohammad 25 Nov)
+    // (a phone's whole-lobule box is 1.05 R, but the corners' dots and tract glow reach 1.12 R: the box is never narrower than the lobule's bounds, so none is cut; capture af1c51a0, Mohammad 25 Nov)
     halfNarrow: [((part === 'fit' ? Math.max(FIT_HALF_NARROW[0], FIT_BOUNDS[0]) : FIT_HALF_NARROW[0]) / st.zoom) * LOBULE_SCALE, (FIT_HALF_NARROW[1] / st.zoom) * LOBULE_SCALE],
   };
 }
@@ -127,16 +127,18 @@ export function unitShot(u: UnitId): Shot {
   };
 }
 
-/** The sinusoid view's shot: the whole length of one cut sinusoid, portal end left (world units: inside the lobule). On a portrait screen (2D: W < H * 0.95) the sinusoid runs top to bottom (the view's
- *  camera rolls a quarter turn, `roll`, sinusoid/portrait.ts: the plane keeps its own frame, along the lobule's capillary, so the lobule and the sinusoid turn together), so the half extents (screen axes) swap. `shortPx`, the free room's short side in CSS px, gives 2D's own framing (sinusoid-view.js ensureGeo: lerp(40, 54, smooth(380, 720, short))
+/** The sinusoid view's shot: the whole length of one cut sinusoid, portal end left (world units). On a portrait screen (W < H * 0.95) the sinusoid runs top to bottom (the view's
+ *  camera rolls a quarter turn, sinusoid/portrait.ts), so the half extents swap. `shortPx`, in CSS px, gives its own framing (sinusoid-view.js ensureGeo: lerp(40, 54, smooth(380, 720, short))
  *  µm across the short side, at most 14 px per µm (shownUm), plates cut by the edges on a phone, both whole on a large screen); without it the whole stretch is kept in view. */
-export function sinusoidShot(portrait = false, shortPx?: number): Shot {
+export function sinusoidShot(portrait = false, shortPx?: number, upstreamUm = 0): Shot {
   const [ox, oy, oz] = SINUSOID_ORIGIN;
   const along = (SINUSOID_L / 2 + 0.4) * SIN_SCALE, across = 1.9 * SIN_SCALE;
-  const short = shortPx != null && shortPx > 0 ? (shownUm(shortPx) / 2) * FILL * (SINUSOID_L / SPAN_UM) * SIN_SCALE : null;   // (the room keeps FILL of itself for the subject: 2D shows `across` over the whole short side)
-  // (2D fits only the side it names, `short`: the screen's width on a tall stage, its height on a wide one; the other side shows whatever the screen's shape gives, so a short tall room never backs the camera out)
+  const short = shortPx != null && shortPx > 0 ? (shownUm(shortPx) / 2) * FILL * (SINUSOID_L / SPAN_UM) * SIN_SCALE : null;   // (the room keeps FILL for the subject: `across` spans the short side)
+  // (only the side `short` names is fitted: the screen's width on a tall stage, its height on a wide one; the other side shows what the screen gives, so a short tall room never backs the camera out)
   const half: [number, number] = short != null ? (portrait ? [short, 0] : [0, short]) : portrait ? [across, along] : [along, across];
-  return { yaw: 0, pitch: 0, r: 3 * SIN_SCALE, target: sinusoidWorld([ox, oy, oz]), half, ...(portrait ? { roll: PORTRAIT_ROLL } : {}) };
+  // (`upstreamUm`: the camera's middle moved toward the portal end, so a short portrait room holds the venule's throat: sinusoid/inlet.ts PORTRAIT_UPSTREAM_UM)
+  const target = sinusoidWorld([ox - upstreamUm * (SINUSOID_L / SPAN_UM), oy, oz]);
+  return { yaw: 0, pitch: 0, r: 3 * SIN_SCALE, target, half, ...(portrait ? { roll: PORTRAIT_ROLL } : {}) };
 }
 
 /** The corners (scene units) of the box the hand's pan and zoom keep on screen while the sinusoid is the view: the stretch and a plate either side, in the plane's own frame (the camera's roll turns it
@@ -147,13 +149,13 @@ export function sinusoidBox(): V3[] {
   return out;
 }
 
-/** Lobule coordinates (the 2D plane: x right, y DOWN, in lobule radii) to the lobule's own local units, on the slab's middle plane plus z. */
+/** Lobule coordinates (the lobule plane: x right, y DOWN, in lobule radii) to the lobule's own local units, on the slab's middle plane plus z. */
 export function lobuleToScene(x: number, y: number, z = 0, out: V3 = [0, 0, 0]): V3 {
   out[0] = LOBULE_ORIGIN[0] + x * LOBULE_R; out[1] = LOBULE_ORIGIN[1] - y * LOBULE_R; out[2] = LOBULE_ORIGIN[2] + z;
   return out;
 }
 
-/** The plate's z at a place: 0 everywhere. The lobule is a flat histology plate, as 2D draws it (WP5, atlas-look-plan.md §5.1): every course lies in one
+/** The plate's z at a place: 0 everywhere. The lobule is a flat histology plate (WP5, atlas-look-plan.md §5.1): every course lies in one
  *  plane, over the painted tissue, so nothing shows a side wall from any angle the camera takes. (It was a swell of ±0.14, which put courses under the tissue.) */
 export function slabZ(_x: number, _y: number): number {
   return 0;

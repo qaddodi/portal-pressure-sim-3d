@@ -1,5 +1,5 @@
 // The walk of every talk (the ten-out-of-ten plan, move 4, 28 Nov 2026, began as the twelve core talks; `coreBeats()` and `ALL_TALKS` walk all of them since 1 Dec): every stop, every beat, every lens a slide draws, every screen size. Shared by the rule tests
-// (key-fits-card, card-box-sequences, catheter-ring-turns, core-asks-nothing and others). Node only; it reads the decks as the app plays them (loadBuiltin), never the 2D copies.
+// (key-fits-card, card-box-sequences, catheter-ring-turns, core-asks-nothing and others). Node only; it reads the decks as the app plays them (loadBuiltin), never the copied decks.
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf, viewAt, lastSlideShot, type Stop, type View } from '../src/ui/deck/presenter-machine.ts';
 import { keyAtStop, keyHomes, copiedSlideOf, keyCardStands } from '../src/scene/labels/deck-link.ts';

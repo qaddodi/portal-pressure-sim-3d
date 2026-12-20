@@ -1,5 +1,5 @@
 // Mohammad, 20 Nov (Mac, screenshot): switching Anatomy -> Lobule drew "Sinusoid", faded, OUTSIDE the pill's right edge. Root cause: a coming or going button only faded by its own opacity while it rode with its
-// neighbour, so while the face (the glass) had not yet grown to it, its word was drawn past the capsule. 2D's pill-motion.js shows such a word only while the face covers it (coverFade); the 3D fold now does too,
+// neighbour, so while the face had not yet grown to it, its word was drawn past the capsule. pill-motion.js shows such a word only while the face covers it (coverFade); the 3D fold now does too,
 // for every coming or going button, in every direction (Circuit and Anatomy folding into the sinusoid view and back out, Sinusoid coming and going with the lobule).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

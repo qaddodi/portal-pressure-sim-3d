@@ -1,5 +1,5 @@
 // The guideline path card as a frame (tool-path.js modelOf; looks: chart-looks/path.js, host 'path'). The whole chart where the card is wide enough for its leaves, else the small
-// map with one reading under it; a score card, a grid and a ladder for the kinds that are not trees (the 2D path-cards.js ops, copied). Each piece asks the 2D look table for
+// map with one reading under it; a score card, a grid and a ladder for the kinds that are not trees (copied ops). Each piece asks the look table for
 // its stroke, colour, weight and opacity: a piece on the patient's path is `lit` (the branch's own colour, the line thicker, the words whole), the rest is quiet (70%).
 import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
@@ -72,7 +72,7 @@ export function pathFrame(spec: PathSpec, c: ChartCtx): Frame {
       if (o.k === 't') word(o.face, o.x, o.y + oy, o.text, o.on, tone);
       else if (o.k === 'r') {
         // (an answer to choose from is plain words in a row, no box round it: the owner's ruling L9, 27 Nov, review 3531bdfa A-D16.
-        // The 2D card boxed each answer in a rounded outline; the chosen one's colour, full weight and the points beside it say which is lit.
+        // An answer is not boxed in a rounded outline: the chosen one's colour, full weight and the points beside it say which is lit.
         // The box's room stays in the layout, so the words do not move.)
         if (o.look === 'path.opt') continue;
         const k = lk(o.look, o.on, tone);

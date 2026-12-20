@@ -1,4 +1,4 @@
-// The deployed page must load the base sheets (src/ui/styles/index.css) before every sheet written to win a tie against them (css3d-over-2d.css, humanized.css, glass.css, the action card's, the legend's).
+// The deployed page must load the base sheets (src/ui/styles/index.css) before every sheet written to win a tie against them (base-overrides.css, humanized.css, glass.css, the action card's, the legend's).
 // The bundler had put the base sheets into a chunk the app's chunk imports, and the page listed the importer's own sheets first, so the base sheets won every tie ("High velocit" on an iPhone, 25 Nov 2026).
 // This builds the shape of that bundle and asks appCssOrder, the function the build's page tags come from, for the order.
 import { test } from 'node:test';
@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { appCssOrder } from '../scripts/app-css.mjs';
 
 const deploy = {
-  'index.js': { imports: ['react.js', 'CardBoundary.js'], css: ['main.css'], modules: ['/r/src/main.tsx', '/r/src/ui/css3d-over-2d.css', '/r/src/ui/action/action.css'] },
+  'index.js': { imports: ['react.js', 'CardBoundary.js'], css: ['main.css'], modules: ['/r/src/main.tsx', '/r/src/ui/base-overrides.css', '/r/src/ui/action/action.css'] },
   'react.js': { imports: [], css: [], modules: ['/r/node_modules/react/index.js'] },
   'CardBoundary.js': { imports: [], css: ['CardBoundary.css'], modules: ['/r/src/ui/shell/CardBoundary.tsx', '/r/src/ui/styles/index.css?used'] },
   'Lazy.js': { imports: [], css: ['Lazy.css'], modules: ['/r/src/ui/compare/CompareUi.tsx'] },
@@ -36,7 +36,7 @@ test('with no chunk holding the base sheets the walk order stays and the build i
   assert.deepEqual(out.base, []);
 });
 
-// The build's own plugin (vite.config.ts app-preload), given a bundle shaped like the 25 Nov deploy: the app's chunk carries its own sheet (css3d-over-2d, humanized, glass, the action card's) and the page-wide
+// The build's own plugin (vite.config.ts app-preload), given a bundle shaped like the 25 Nov deploy: the app's chunk carries its own sheet (base-overrides, humanized, glass, the action card's) and the page-wide
 // global.css (a pure-CSS chunk the bundler folds into its importer, listed after it); the base sheets ride in CardBoundary's chunk; the shell's sheet rides in a chunk the app imports later.
 test('the built page links the base sheets first, then the app\'s, the page-wide and the shell\'s sheets in their old order', async () => {
   const { default: config } = await import('../vite.config.ts');
@@ -45,7 +45,7 @@ test('the built page links the base sheets first, then the app\'s, the page-wide
   const chunk = (fileName: string, imports: string[], css: string[], modules: string[], facadeModuleId: string | null = null) =>
     ({ type: 'chunk', fileName, imports, facadeModuleId, modules: Object.fromEntries(modules.map((m) => [m, {}])), viteMetadata: { importedCss: new Set(css) } });
   const bundle = {
-    'main.js': chunk('main.js', ['CardBoundary.js', 'react.js', 'ShellChunk.js'], ['main.css', 'global.css'], ['/r/src/main.tsx', '/r/src/ui/css3d-over-2d.css', '/r/src/ui/glass.css'], '/r/src/main.tsx'),
+    'main.js': chunk('main.js', ['CardBoundary.js', 'react.js', 'ShellChunk.js'], ['main.css', 'global.css'], ['/r/src/main.tsx', '/r/src/ui/base-overrides.css', '/r/src/ui/glass.css'], '/r/src/main.tsx'),
     'CardBoundary.js': chunk('CardBoundary.js', ['react.js'], ['CardBoundary.css'], ['/r/src/ui/cards/CardBoundary.tsx', '/r/src/ui/styles/index.css']),
     'react.js': chunk('react.js', [], [], ['/r/node_modules/react/index.js']),
     'ShellChunk.js': chunk('ShellChunk.js', ['react.js'], ['ShellChunk.css'], ['/r/src/ui/shell/shell.css']),

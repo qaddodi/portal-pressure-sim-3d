@@ -1,5 +1,5 @@
 // Where a braid's strands land on the wall of a host (Mohammad, 22 Nov: the retroperitoneal veins "aren't welded into the IVC ... they should just fan out with smooth gradient and seamless joint and each fan fades").
-// The 2D braid (coil.ts braid) brings every strand back to its trunk's one point at each end, and a strand sewn onto a host (shunt-ends.ts) sinks to the host's AXIS: the three strands piled into one pointed wedge inside the
+// The braid (coil.ts) brings every strand to its trunk's one point at each end, and a strand sewn onto a host (shunt-ends.ts) sinks to its AXIS: the three strands piled into one wedge inside the
 // host, their outlines crossing in it. A strand end that lands on a host (and does not leave a node as one bundle, which a junction skin welds: braid-arm.ts) now fans out instead: over its last stretch each strand is moved
 // along the host's own axis so it lands beside its neighbours, side by side in the order it already lay (no crossing), and the host's wall takes it from there (the cava's cut and colour rule, neighbour.ts `cavaMateOf`).
 // Pure: points in, points out.

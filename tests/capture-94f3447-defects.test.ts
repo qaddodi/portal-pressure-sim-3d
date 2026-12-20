@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { arteryRI, resistive } from '../src/ui/tests/doppler/copied/doppler-tables.copied.js';
+import { arteryRI, resistive } from '../src/ui/tests/doppler/kit/doppler-tables.js';
 import { tightUnit, unitAfter, withUnit } from '../src/ui/charts/fmt.ts';
 import { tableModel } from '../src/ui/talk/table-model.ts';
 import type { ResolvedRow } from '../src/ui/talk/table-model.ts';
@@ -17,7 +17,7 @@ import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { dataKeys } from '../src/ui/cards/keep.ts';
-import { tileOf } from '../src/ui/deck/from2d/table-marks.js';
+import { tileOf } from '../src/ui/deck/kit/table-marks.js';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx|js)$/.test(n) ? [p] : []; });
@@ -30,7 +30,7 @@ test('S10: the artery\'s index is the reading\'s own beat when it has one, and t
   assert.equal(arteryRI(beat), 0.625, 'the beat, not the 3 s window (0.9)');
   assert.equal(arteryRI({ ...beat, beatPi: -1 }), 0.9, 'no whole beat yet: the window');
   // the three places that print it read that one function, and the calipers stand on the beat (not the sweep's window) on an artery as on a portal vein
-  const model = read('src/ui/tests/doppler/model.ts'), reading = read('src/ui/tests/doppler/copied/doppler-reading.copied.js');
+  const model = read('src/ui/tests/doppler/model.ts'), reading = read('src/ui/tests/doppler/kit/doppler-reading.js');
   assert.match(model, /const ri = arteryRI\(r\)/, 'the tile');
   assert.match(reading, /const ri = arteryRI\(r\);/, 'the pattern line');
   assert.match(model, /\(kind === 'portal' \|\| kind === 'artery'\) && r && r\.beatPi >= 0/, 'the calipers\' working');

@@ -8,13 +8,13 @@ import { pathWords } from './model.ts';
 import '../charts.css';
 
 export interface PathProps {
-  /** the algorithm: 'first-visit' | 'bleed' | 'gastric' | 'ascites' | 'stopcarv' | 'holdcarv' | 'secprop' | 'psvdscope' | 'pvtocc' | 'pvtdur' | 'psvdscore' | 'recomp' | 'pvtgrid' | 'ladder' (2D: tool { kind: 'path', of }); an unknown name is the first-visit chart */
+  /** the algorithm: 'first-visit' | 'bleed' | 'gastric' | 'ascites' | 'stopcarv' | 'holdcarv' | 'secprop' | 'psvdscope' | 'pvtocc' | 'pvtdur' | 'psvdscore' | 'recomp' | 'pvtgrid' | 'ladder' */
   of?: string;
-  /** the slide's own facts (2D: tool.patient): { lsm, plt, bmi, ant, ssm } | { src, cp, active, hvpg, ctrl, fit } | the answers of a score card, grid or ladder */
+  /** the slide's own facts: { lsm, plt, bmi, ant, ssm } | { src, cp, active, hvpg, ctrl, fit } | the answers of a score card, grid or ladder */
   patient?: Record<string, unknown> | null;
   /** the model's readings (the tiles' keys: lsm, plt, ssm, hvpg), which replace the slide's own where it has them */
   fp?: Fingerprint | null;
-  /** the tile keys the card's header row already shows, left out of the patient's numbers (2D: headKeys) */
+  /** the tile keys the card's header row already shows, left out of the patient's numbers */
   tiled?: ReadonlySet<string>;
   /** the room the card has for its picture, px (the rows stand closer when the picture is taller) */
   room?: number;

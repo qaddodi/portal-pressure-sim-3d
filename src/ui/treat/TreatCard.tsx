@@ -1,10 +1,10 @@
-// The Treat card, as the 2D app's (main.js openTreat, chart.js treatBody and treatChanges, treat-page.js, card-glide.js): the same markup, class for class, so the 2D stylesheets (src/ui/styles) style it:
+// The Treat card (main.js openTreat, chart.js treatBody and treatChanges, treat-page.js, card-glide.js): the same markup, class for class, so the stylesheets (src/ui/styles) style it:
 // the one panel head (surface/PanelHead.tsx: a title with "n running" and the X, .tc-head.card-head), three tabs (its Tabs, .instr-tabs.treat-tabs: Drugs, Fluids,
-// Procedures; the chosen one is the one gliding piece, seg-glide.copied.ts),
+// Procedures; the chosen one is the one gliding piece, seg-glide.ts),
 // the orders (.treat-pane), and the Changes list (.section.chart-sec: closed until opened and then remembered, keep.ts). On a phone Changes is one row (.tcp-row) that slides its list in as a page of its own
 // (.tc-page, surface/page-push.ts), the sheet standing Full while the page is up; on a laptop or an iPad on its side it is the section under the orders. A phone's or an upright iPad's card is a sheet over the dock
 // that opens at Half (as tall as its words, up to the cap under Full: surface/sheet-stops.ts, treat.css), and its height glides when a tab, the Changes section or the page changes it (surface/height-glide.ts: the card's plate is scaled, its
-// words ride, the parts below the change ride and the parts whose foot opens are cut by a clip). Always in the page and faded in and out, so nothing pops; its words are the 2D app's
+// words ride, the parts below the change ride and the parts whose foot opens are cut by a clip). Always in the page and faded in and out, so nothing pops; its words come from
 // (treat.generated.ts) and its numbers the engine's: an order only edits the patient's settings (orders.ts).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './treat.css';
@@ -12,7 +12,7 @@ import { flushSync } from 'react-dom';
 import { attachTabSwipe } from '../surface/tab-swipe.ts';
 import { readMetric } from '../layout-snap.ts';
 import { I } from '../shell/icons.tsx';
-import { Button } from '../surface/Button.tsx';
+import { Button, Control } from '../surface/Button.tsx';
 import { useUi } from '../ui-store.ts';
 import { useSurfaceMode } from '../surface/mode.ts';
 import { usePanelSheet } from '../surface/use-sheet.ts';
@@ -32,7 +32,7 @@ import { ORDER_LIMITS, limitLine } from '../../clinical/model-limits.ts';
 import { currentParams, presetBase, updateParams, useParamsTick, type Params } from '../action/params.ts';
 import { selectStructure } from '../action/selection.ts';
 import { glideHeight } from '../surface/height-glide.ts';
-import { startSegGlideOn } from './seg-glide.copied.ts';
+import { startSegGlideOn } from './seg-glide.ts';
 import { pushPage, type Push } from '../surface/page-push.ts';
 import { openSet, remember, startsOpen } from './keep.ts';
 import { D_SMALL, EASE_ARRIVE } from '../motion.ts';
@@ -75,9 +75,9 @@ function Row({ a, undo }: { a: Active; undo: boolean }) {
   if (go) {
     return (
       <div className="chg about" role="listitem">
-        <button type="button" className="chg-go" title={L.showIt} aria-label={`${a.label}: ${L.showIt.toLowerCase()}`} onClick={() => selectStructure(go)}>
+        <Control className="chg-go" title={L.showIt} aria-label={`${a.label}: ${L.showIt.toLowerCase()}`} onClick={() => selectStructure(go)}>
           <span className="chg-n">{name}</span>{value && <span className="chg-v">{value}</span>}<I n="chev-right" className="chg-ch" />
-        </button>
+        </Control>
         {note}
       </div>
     );
@@ -94,7 +94,7 @@ function Row({ a, undo }: { a: Active; undo: boolean }) {
   );
 }
 
-/** The Changes list (2D chart.js changes()): "About this patient" and "Your changes", the hint while there are none, and Clear all. */
+/** The Changes list (chart.js changes()): "About this patient" and "Your changes", the hint while there are none, and Clear all. */
 export function ChangesBody({ about, mine }: { about: Active[]; mine: Active[] }) {
   return (
     <>
@@ -112,9 +112,9 @@ export function ChangesBody({ about, mine }: { about: Active[]; mine: Active[] }
 
 function Chip({ id, label, note, on }: { id: string; label: string; note: string; on: boolean }) {
   return (
-    <button type="button" className="order-chip" aria-pressed={on} title={note} onClick={() => pressChip(id)}>
+    <Control className="order-chip" aria-pressed={on} title={note} onClick={() => pressChip(id)}>
       <span className="oc-t" data-t={label}>{label}</span><span className="oc-dot"><I n="check" /></span>
-    </button>
+    </Control>
   );
 }
 
@@ -123,10 +123,10 @@ function Fluid({ id, label, sub }: { id: string; label: string; sub: string }) {
   const t = useRef<TimerId | undefined>(undefined);
   useEffect(() => () => clock.cancel(t.current), []);
   return (
-    <button type="button" className="order-btn fluid-btn" data-given={given ? '' : undefined} title={`${label}: ${sub}`}
+    <Control className="order-btn fluid-btn" data-given={given ? '' : undefined} title={`${label}: ${sub}`}
       onClick={() => { giveFluid(appEnv, id); setGiven(true); clock.cancel(t.current); t.current = clock.after(() => setGiven(false), DONE_MARK_MS); }}>
       <span className="ob-t">{label}<small>{sub}</small></span>
-    </button>
+    </Control>
   );
 }
 
@@ -138,7 +138,7 @@ export function TreatCard() {
   const { about, mine, p } = useChanges();
   const ref = useRef<HTMLElement>(null), tabsRef = useRef<HTMLDivElement>(null), bodyRef = useRef<HTMLDivElement>(null), paneRef = useRef<HTMLDivElement>(null), rowRef = useRef<HTMLButtonElement>(null);
   const pageRef = useRef<HTMLDivElement>(null), secRef = useRef<HTMLDetailsElement>(null);
-  const [gone, setGone] = useState<Record<string, boolean>>({ fluids: true, procs: true });   // (a pane whose fade is over takes no height: 2D tp-gone)
+  const [gone, setGone] = useState<Record<string, boolean>>({ fluids: true, procs: true });   // (a pane whose fade is over takes no height: tp-gone)
   const [mounted, setMounted] = useState(false), [top, setTop] = useState(0);
   const push = useRef<Push | null>(null), glides = useRef<Animation[]>([]), closing = useRef(false);
   const pending = useRef<{ h0: number; parts: () => GlideParts } | null>(null);
@@ -147,9 +147,9 @@ export function TreatCard() {
   const foot = thumb;   // (a sheet over the dock stands on its foot: its plate scales about the foot and the words ride, card-glide.js)
 
   type GlideParts = { ride?: (Element | null)[]; cut?: (Element | null)[]; free?: (Element | null)[] };
-  /** Asks for the card's height change that the next render makes to glide, from the height it has now (2D chart.js show(): h0 read in the tap, the glide started once the change is laid out). */
+  /** Asks for the card's height change that the next render makes to glide, from the height it has now (chart.js show(): h0 read in the tap, the glide started once the change is laid out). */
   const ask = useCallback((parts: () => GlideParts = () => ({})) => { const c = ref.current; if (c && useTreat.getState().open) pending.current = { h0: c.offsetHeight, parts }; }, []);
-  /** The pane is as tall as the tab shown (2D chart.js spare(): a taller tab fading out is cut at it, not scrolled into the card's body). */
+  /** The pane is as tall as the tab shown (chart.js spare(): a taller tab fading out is cut at it, not scrolled into the card's body). */
   const spare = useCallback(() => {
     const pane = paneRef.current; if (!pane) return;
     const on = pane.querySelector<HTMLElement>(':scope > :not(.tp-off)'); if (!on) return;
@@ -185,15 +185,15 @@ export function TreatCard() {
     const ro = new ResizeObserver(put); ro.observe(c);
     return () => { ro.disconnect(); publishPanel('treat', null); };
   }, [open, thumb, vp]);
-  // the tab strip's one gliding piece (the 2D stylesheet draws it)
+  // the tab strip's one gliding piece (the stylesheet draws it)
   useEffect(() => (ref.current ? startSegGlideOn(ref.current) : undefined), []);
-  // Changes is remembered open across opens and visits (2D chart.js section(): `open`, pps.chartOpen3): the section the card makes finds it as it was left (a phone's page always shows it open)
+  // Changes is remembered open across opens and visits (chart.js section(): `open`, pps.chartOpen3): the section the card makes finds it as it was left (a phone's page always shows it open)
   const keptSection = useCallback((d: HTMLDetailsElement | null) => { secRef.current = d; if (d) d.open = d.closest('.tc-page') ? true : startsOpen('changes', openSet()); }, []);
   // a phone has room for one card: the Changes page goes with the card
   useEffect(() => {
     if (!open && (page || mounted)) { push.current = null; setMounted(false); useTreat.getState().showChanges(false); }
   }, [open, page, mounted]);
-  // the page: slides in from the right over the tabs and the body when it is mounted (2D treat-page.js open())
+  // the page: slides in from the right over the tabs and the body when it is mounted (treat-page.js open())
   useLayoutEffect(() => {
     const el = pageRef.current, card = ref.current;
     if (!mounted || !el || !card) return;
@@ -253,7 +253,7 @@ export function TreatCard() {
     setMounted(true); useTreat.getState().showChanges(true);
   };
   const closePage = () => { ask(); push.current?.pop(0); };
-  // Changes opens and shuts by the card's glide (2D chart.js section(): done in the tap itself so no frame is drawn at the new height first; closing fades the words first, then folds and glides)
+  // Changes opens and shuts by the card's glide (chart.js section(): done in the tap itself so no frame is drawn at the new height first; closing fades the words first, then folds and glides)
   const onSummary = (e: React.MouseEvent) => {
     const d = secRef.current, card = ref.current;
     if (!d || !card || closing.current) { if (closing.current) e.preventDefault(); else if (d) remember('changes', !d.open); return; }
@@ -284,7 +284,7 @@ export function TreatCard() {
       </div>
     );
   };
-  // (in float mode the shell's place and its step left of the panels opened before it are the card's, panel.css; 2D's --instr-occ rides at 0)
+  // (in float mode the shell's place and its step left of the panels opened before it are the card's, panel.css; --instr-occ rides at 0)
   const vars = { ...layoutVars(vp, layoutClass(thumb)), '--instr-occ': '0px', ...(thumb ? stopVars(stops) : shell.vars) } as React.CSSProperties;
   return (
     <section ref={ref} className="treat-card tr-card has-plate sf-panel" {...shell.attrs} id="treatCard" hidden={!open} data-open={open} data-bottom={thumb} data-device={device}
@@ -302,23 +302,24 @@ export function TreatCard() {
             {paneOf('procs', 'order-grid', procedures().map((x) => {
               const on = !!x.placed?.(p);
               return (
-                <button key={x.id} type="button" className="order-btn" data-audit-select="" data-on={on ? '' : undefined} title={`${x.long}: ${x.sub}`} aria-label={on ? `${x.long}, in place` : x.long} onClick={() => x.run(appEnv)}>
-                  <I n={x.icon} className="ac-ic" /><span className="ob-t">{x.label}</span>
+                <Control key={x.id} type="button" className="order-btn" data-audit-select="" data-on={on ? '' : undefined}
+                  title={`${x.long}: ${x.sub}`} aria-label={on ? `${x.long}, in place` : x.long} onClick={() => x.run(appEnv)}>
+                  <span className="ob-t">{x.label}</span>
                   <Fade on={on} className="ob-on" aria-hidden="true"><I n="check" /></Fade>
-                </button>
+                </Control>
               );
             }))}
           </div>
           {phone ? (
-            <button ref={rowRef} type="button" className="tcp-row" aria-haspopup={OPENER_POPUP} onClick={openPage}>
+            <Control ref={rowRef} type="button" className="tcp-row" aria-haspopup={OPENER_POPUP} onClick={openPage}>
               <span className="tcp-t">{L.changes}</span><span className="tcp-n">{mine.length || ''}</span><I n="chev-right" />
-            </button>
+            </Control>
           ) : sections}
         </div>
         {phone && mounted && (
           <div ref={pageRef} className="tc-page" role="group" aria-label={L.changes} style={{ top }}>
             <div className="tcp-head">
-              <button type="button" className="tcp-back" onClick={closePage}><I n="chev-left" />{L.treat}</button>
+              <Control className="tcp-back" onClick={closePage}><I n="chev-left" />{L.treat}</Control>
               <span className="tcp-title">{L.changes}</span>
             </div>
             <div className="tcp-body">{sections}</div>

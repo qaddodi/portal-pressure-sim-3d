@@ -63,24 +63,47 @@ test('without a worker (node, or a canvas handed in) the page paints at once, as
   assert.equal(pagePaints, typeof Worker === 'undefined' ? 1 : 0);
 });
 
-test('the sharp tile morphs once while a patient eases through several states: the first tile stays the start, the newest is the end (19 Dec: each state restarted the morph)', () => {
+test('a nodular patient paints its two sharp tiles once, ahead of the camera, and a change of scar repaints nothing: the page blends them by the scar (19 Dec: each state was painted and morphed after the press)', () => {
   const w = fakeWorker(), sw = fakeWorker();
   const f = new NeighbourField(fakeCanvas, new FieldClient(() => w), new FieldClient(() => sw));
-  const p = f as unknown as { morphT: number; morphKind: number; mat: { uniforms: Record<string, { value: unknown }> } };
-  f.want('light', fs(0), null); f.setSharp(1);
-  const lay = (su: number, fill: number) => {
-    f.want('light', fs(su), null);
-    sw.answer({ id: sw.asked[sw.asked.length - 1]!.id, w: 4, h: 2, data: new Uint8ClampedArray(32).fill(fill) });
-  };
-  lay(0, 1);
-  for (let i = 0; i < 40; i++) f.step(100);
-  assert.equal(f.sharpShown, 1, 'the first tile is in');
-  const first = p.mat.uniforms.tileS!.value;
-  lay(0.25, 2);
-  assert.equal(p.mat.uniforms.tileSB!.value, first, 'the old tile is the start of the morph'); assert.equal(p.morphT, 0);
+  const p = f as unknown as { mat: { uniforms: Record<string, { value: unknown }> } };
+  const nod = (su: number) => ({ su, pre: 0, post: 0, sin: 0, cong: 0, nrh: su ? undefined : 0.75 });
+  f.want('light', nod(0), null);
+  assert.equal(sw.asked.length, 2, 'both tiles asked before any lock of the camera');
+  assert.equal(f.sharpNow, 0);
+  for (const a of sw.asked) sw.answer({ id: a.id, w: 4, h: 2, data: new Uint8ClampedArray(32).fill(9) });
+  assert.equal(p.mat.uniforms.uNod!.value, 1, 'laid as the pair'); assert.equal(p.mat.uniforms.uScar!.value, 0);
+  f.want('light', nod(0.5), null); f.want('light', nod(0.5), null);
+  assert.equal(sw.asked.length, 2, 'the scar rose and nothing was painted');
   f.step(300);
-  const at = p.morphT; assert.ok(at > 0 && at < 1);
-  lay(0.5, 3);
-  assert.equal(p.mat.uniforms.tileSB!.value, first, 'a newer state keeps the first tile as the start'); assert.ok(p.morphT > 0 && p.morphT <= Math.min(at, 0.6) + 1e-9, 'and the morph goes on from where it was');
-  assert.equal(p.morphKind, 1, 'the scar grows from the first tile to the last');
+  const at = p.mat.uniforms.uScar!.value as number; assert.ok(at > 0 && at < 1, 'the scar grows over its own ease');
+  for (let i = 0; i < 10; i++) f.step(300);
+  assert.equal(p.mat.uniforms.uScar!.value, 1, 'to the scar whole');
+  f.want('light', nod(0), null); for (let i = 0; i < 10; i++) f.step(300);
+  assert.equal(p.mat.uniforms.uScar!.value, 0, 'and back');
+});
+
+test('the next slide\'s nodular tiles are painted ahead and kept, never laid over the tile on screen, and the slide takes them at once (19 Dec: entry showed the quiet tile)', () => {
+  const w = fakeWorker(), sw = fakeWorker();
+  const f = new NeighbourField(fakeCanvas, new FieldClient(() => w), new FieldClient(() => sw));
+  const p = f as unknown as { mat: { uniforms: Record<string, { value: unknown }> } };
+  f.prepNod('light', 'reticulin');
+  assert.equal(sw.asked.length, 2, 'the pair asked from the hint alone');
+  for (const a of sw.asked) sw.answer({ id: a.id, w: 4, h: 2, data: new Uint8ClampedArray(32).fill(9) });
+  assert.equal(p.mat.uniforms.uNod!.value, 0, 'nothing laid over what is on screen');
+  f.want('light', { su: 0, pre: 0, post: 0, sin: 0, cong: 0, nrh: 0.75 }, 'reticulin');
+  assert.equal(sw.asked.length, 2, 'the patient arrives and nothing more is painted');
+  assert.equal(p.mat.uniforms.uNod!.value, 1, 'the pair is laid at once');
+  f.want('light', { su: 0, pre: 0, post: 0, sin: 0, cong: 0, nrh: 0.75 }, 'reticulin');
+  assert.equal(sw.asked.length, 2, 'and the same stain asked again paints nothing');
+  // (the slide after next is prepared before the next one's patient arrives: the first pair is still kept)
+  const g = new NeighbourField(fakeCanvas, new FieldClient(() => w), new FieldClient(() => sw));
+  const q = g as unknown as { mat: { uniforms: Record<string, { value: unknown }> } };
+  g.prepNod('light', 'reticulin');
+  for (const a of sw.asked.slice(2)) sw.answer({ id: a.id, w: 4, h: 2, data: new Uint8ClampedArray(32).fill(9) });
+  g.prepNod('light', 'trichrome');
+  for (const a of sw.asked.slice(4)) sw.answer({ id: a.id, w: 4, h: 2, data: new Uint8ClampedArray(32).fill(9) });
+  const before = sw.asked.length;
+  g.want('light', { su: 0, pre: 0, post: 0, sin: 0, cong: 0, nrh: 0.75 }, 'reticulin');
+  assert.equal(sw.asked.length, before, 'the earlier pair is taken, not painted again'); assert.equal(q.mat.uniforms.uNod!.value, 1);
 });

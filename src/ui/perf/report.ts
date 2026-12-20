@@ -4,12 +4,20 @@ import { SLOW_MS, TYPICAL_FRAMES } from '../../clock/frame.ts';
 import type { RenderStats } from '../../clock/render-stats.ts';
 import type { Span } from '../../boot/spans.ts';
 import { bootLines, type BootDigest } from '../../boot/boot-lines.ts';
+import type { FrameKindStats, FrameSplit } from '../../clock/frame-split.ts';
 import type { LedgerEntry } from '../../clock/ledger.ts';
 import { OWN_WORK, STEP_CAP_MS, rowOf } from '../../clock/budget.ts';
 import { createdWords, POLL_MS, type GpuMeterStats } from '../../clock/gpu-meter.ts';
 import type { SlotStat } from '../../clock/idle.ts';
 
-export interface PerfStats { framesDrawn: number; windowFrames: number; p50: number; p95: number; max: number; slow: SlowFrame[]; awake: boolean; holds: string[]; boundCpu?: number; boundGpu?: number; typical?: [string, number][]; askedBy?: [string, number][]; ambientFps?: number; figureDraws?: number; domFrames?: number; deferred?: number }
+export interface PerfStats {
+  framesDrawn: number; windowFrames: number; p50: number; p95: number; max: number;
+  slow: SlowFrame[]; awake: boolean; holds: string[];
+  boundCpu?: number; boundGpu?: number;
+  typical?: [string, number][]; askedBy?: [string, number][];
+  ambientFps?: number; figureDraws?: number; domFrames?: number; deferred?: number;
+  split?: FrameSplit
+}
 
 const joinCounts = (rows: readonly (readonly [string, number])[]): string => rows.map(([k, n]) => `${k} ${n}`).join(' · ');
 /** Who asked for the frames drawn since Reset, most first (a frame can have several askers): a figure drawn every frame is found by name, the hidden Lobule's workers included. */
@@ -25,6 +33,17 @@ const sceneLine = (sc: { moving: readonly string[]; ambientOnly: boolean }, awak
   return `scene still moving: nothing${awake ? ' (the frames now are a hold or a one-off ask)' : ''}`;
 };
 const f1 = (n: number) => n.toFixed(1);
+// (frames told apart by who set the pace: an ambient frame's gap is the clock's own choice, so one median of both says nothing about either)
+function splitLines(sp: FrameSplit, ambientFps: number | undefined): string[] {
+  const row = (name: string, k: FrameKindStats, note: string) => {
+    if (k.n === 0) return `  ${name}: none in this window`;
+    const work = `${k.n} frames, work median ${f1(k.p50)} ms, p95 ${f1(k.p95)} ms, worst ${f1(k.max)} ms`;
+    const rate = k.fps == null ? 'too few in a row to give a rate' : `${f1(k.fps)} fps (frame to frame median ${f1(k.gapP50)} ms, p95 ${f1(k.gapP95)} ms over ${k.gaps} gaps)`;
+    return `  ${name}: ${work} · ${rate}${note}`;
+  };
+  return [row('moving frames (a hold or a change asked, the display\'s rate)', sp.moving, ''),
+    row('idle frames (only flow marks, cells or ripple asked, paced by the clock)', sp.idle, ambientFps ? `, set to ${Math.round(ambientFps)} a second` : '')];
+}
 const SLOW_LISTED = 12, OWN_WORK_MS = 30, OWN_WORK_LISTED = 6;
 // (a slow frame that sent textures to the GPU for the first time says how many: the upload is inside the render phase, and nothing else in the line would name it)
 const glLine = (g: unknown): string => {
@@ -94,6 +113,7 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
     ...(ctx.figure ? [ctx.figure] : []),
     ctx.ua,
     `frames drawn ${s.framesDrawn} · last ${s.windowFrames}: median ${f1(s.p50)} ms, p95 ${f1(s.p95)} ms, worst ${f1(s.max)} ms · ${s.awake ? 'drawing' : 'idle (nothing drawn)'}`,
+    ...(s.split ? splitLines(s.split, s.ambientFps) : []),
     s.holds.length ? `asking for frames: ${s.holds.join(', ')}` : 'asking for frames: nobody',
     ...askersLine(s.askedBy),
     ...(ctx.scene ? [sceneLine(ctx.scene, s.awake)] : []),

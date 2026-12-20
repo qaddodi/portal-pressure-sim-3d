@@ -1,10 +1,10 @@
-// A slide's words are typeset the way the 2D presenter does (presenter-words.js rich): station words in their colour, key words in bold, disease names in a pill.
+// A slide's words are typeset the way the presenter does (presenter-words.js rich): station words in their colour, key words in bold, disease names in a pill.
 // The first block judges the typesetter on lines of the circulation talk (what the owner saw plain on the iPad, 20 Nov: "portal vein", "right atrium", "splenic" had no colour);
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { typesetter, termList, toneVar, richOf, type Node } from '../src/ui/text/rich.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { parseLine, gluePieces } from '../src/ui/text/line.ts';
 import { nb } from '../src/ui/text/glue.ts';
 import { loadSource } from '../src/decks/source.ts';

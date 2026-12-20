@@ -1,7 +1,7 @@
 @layer components {
 /* The panel shell on a wide screen (Panel.tsx, panel-place.ts). Every panel in float mode stands where the one rule puts it: the custom properties the shell writes on it
    (--pl-x, --pl-y, --pl-w, --pl-max-h, the column step --pl-step, the stacking --pl-z). The rules are `!important` and doubled in weight on purpose: a panel's own stylesheet
-   and the lifted 2D sheets each placed it their own way (History 460 px under its own top, Treat 400 px and 2D's sheet across the foot of a phone held sideways, the action
+   and the lifted sheets each placed it their own way (History 460 px under its own top, Treat 400 px and a sheet across the foot of a phone held sideways, the action
    card 340 under another top), and none of those may win over the shell in float mode. Sheet mode (data-surface="sheet") is untouched: the panel's own rules draw it.
    The motion is one for every panel: it comes in from its column's edge (--panel-in) and goes back the same way over a panel's leave time (--pl-leave, motion.ts leaveCss),
    on --ease-arrive (in over --d-surface, out over the step below on --ease-in: tokens.css); it steps beside the panels opened before it by a translate that glides. A plain panel fades as a whole; a panel with a plate (Treat, the action card)

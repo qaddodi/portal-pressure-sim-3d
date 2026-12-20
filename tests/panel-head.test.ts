@@ -1,5 +1,5 @@
 // One panel head (menu unification, stage 1: reports/menu-unification.md 3.2 "Head", section 5 tests/panel-head.test.ts). Root cause pinned: every panel drew its own head,
-// in three fonts and paddings with two kinds of X, and a 2D phone rule (#app.thumb .card-close { display: none }) hid Treat's and Tests' X while History kept its own.
+// in three fonts and paddings with two kinds of X, and a phone rule (#app.thumb .card-close { display: none }) hid Treat's and Tests' X while History kept its own.
 // Now Treat, Tests, Compare and Why render <PanelHead>, whose X is the one CloseX; no stylesheet hides an X on any device; and where a tab strip stands (in the
 // head row or under it) and how far its names step down is the one measured rule, tab-fit.ts tabRow. Node only: the head is rendered to markup (bundled by vite, CSS dropped).
 import { test } from 'node:test';
@@ -32,7 +32,7 @@ test('Treat, Tests, Compare and Why render the one panel head', () => {
 
 test('no panel builds its own close button: the head\'s X is the one CloseX', () => {
   const head = read('src/ui/surface/PanelHead.tsx');
-  assert.match(head, /<CloseX className=\{`card-close/, 'the head\'s X is CloseX, wearing the class the 2D card head places it by');
+  assert.match(head, /<CloseX className=\{`card-close/, 'the head\'s X is CloseX, wearing the class the card head places it by');
   assert.doesNotMatch(head, /hidden=|display/, 'the head never hides its X');
   for (const f of ['src/ui/treat/TreatCard.tsx', 'src/ui/tests/TestsLayer.tsx', 'src/ui/surface/Panel.tsx']) {
     const src = read(f);
@@ -64,7 +64,7 @@ function rules(css: string): { at: string; sel: string; body: string }[] {
 
 test('no stylesheet hides a panel\'s X on any device class (thumb, phone, sheet or any media query)', () => {
   const css = walk('src').filter((f) => f.endsWith('.css'));
-  assert.ok(css.length > 30 && css.includes('src/ui/styles/app-10-thumb-dock.css'), 'the walk found the stylesheets, the lifted 2D ones too');
+  assert.ok(css.length > 30 && css.includes('src/ui/styles/app-10-thumb-dock.css'), 'the walk found the stylesheets, the lifted base ones too');
   const X = /\.(card-close|sf-x|sh-x)(?![\w-])/;
   const hides = /(^|;)\s*(display\s*:\s*none|visibility\s*:\s*hidden)/;
   const bad: string[] = [];
@@ -76,7 +76,7 @@ test('no stylesheet hides a panel\'s X on any device class (thumb, phone, sheet 
     }
   }
   assert.deepEqual(bad, [], 'an X is hidden');
-  assert.doesNotMatch(read('src/ui/styles/app-10-thumb-dock.css'), /#app\.thumb \.card-close \{ display: none/, 'the 2D phone rule that hid it is gone');
+  assert.doesNotMatch(read('src/ui/styles/app-10-thumb-dock.css'), /#app\.thumb \.card-close \{ display: none/, 'the phone rule that hid it is gone');
 });
 
 test('a phone sheet\'s X is a 44 px target and the title does not move for it', () => {
@@ -127,7 +127,7 @@ test('the tab row fit rule: in the head row when the tabs fit beside the title a
   assert.equal(tabRow({ head: 2000, close: 44, lead: 0, variant: 'text', n: 3, open: 'Drugs' }).inHead, false, 'a text strip not measured yet stays under the head');
 });
 
-test('the 2D step thresholds are kept (fitTabs moved to surface/, unchanged)', () => {
+test('the step thresholds are kept (fitTabs moved to surface/, unchanged)', () => {
   assert.deepEqual(fitTabs(800, 8, 'Pressure'), FIT_WHOLE);
   assert.equal(fitTabs(779, 8, 'Pressure').compact, true);
   assert.equal(fitTabs(519, 8, 'Pressure').narrow, true);
@@ -147,7 +147,7 @@ mkdirSync('node_modules/.cache', { recursive: true });
 const entry = resolve('node_modules/.cache/panel-head-entry.tsx');
 writeFileSync(entry, `export { PanelHead } from '${resolve('src/ui/surface/PanelHead.tsx')}';\nexport { createElement } from 'react';\nexport { renderToStaticMarkup } from 'react-dom/server';\n`);
 
-test('the head\'s markup: the 2D classes, the X, and the strip in the row or under it', async () => {
+test('the head\'s markup: the card classes, the X, and the strip in the row or under it', async () => {
   const { build } = await import('vite');
   const res = await build({
     configFile: false, logLevel: 'silent', root: process.cwd(), plugins: [],

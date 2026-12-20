@@ -1,6 +1,6 @@
 // EVERY SHUNT IS ONE SEALED PATH (Mohammad, 26 Nov: "mesorex shunt is completely broken and the path is not right, the shunt breaks and is not continuous"). The Meso-Rex graft's tube was slid
 // 0.12 back in depth while it was
-// shown (procedures/layer.ts setRexUnder: the 2D figure's "draw it a tier under the splenic vein", carried into 3D as a move of the whole tube), so it left the junction skins that weld its two
+// shown (procedures/layer.ts setRexUnder: the figure's "draw it a tier under the splenic vein", carried into 3D as a move of the whole tube), so it left the junction skins that weld its two
 // ends: an open, cut stub
 // beside the left portal vein and a gap and a step beside the superior mesenteric vein, seen at any turn. The rules that hold for every shunt (TIPS, DIPS, the portocaval, mesocaval and distal
 // splenorenal shunts, the Meso-Rex

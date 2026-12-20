@@ -2,8 +2,8 @@
 // A slide with numbered steps (`steps: true`) draws one disc for each entry of its glow, in order (figure-plan.ts steps), and its words say each as {#N}: the two lists must be 1..K, the same K.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CIRCULATION } from '../src/decks/ag/circulation.copied.ts';
-import { SITES } from '../src/decks/rw/copied/sites.ts';
+import { CIRCULATION } from '../src/decks/ag/circulation.ts';
+import { SITES } from '../src/decks/rw/kit/sites.ts';
 import { parseLine } from '../src/ui/text/line.ts';
 
 const DECKS = { circulation: CIRCULATION, sites: SITES } as const;

@@ -1,12 +1,12 @@
 // Review a56feaf2, item 12 (landscape phone): the drawer (the strip of the card that is put away) stands along the screen's foot, and the copyright, which has the one place in the foot band,
 // printed over its words. Root cause: the credit's fixed foot place knew nothing of the wallet's strip, which takes the whole foot row from the card's own left edge. The line now fades while a drawer or card
-// stands on it (2D's credit.js rule: never on a bar, a card or a menu; with no free place it is hidden). Pure: footClear judges the boxes.
+// stands on it (the credit.js rule: never on a bar, a card or a menu; with no free place it is hidden). Pure: footClear judges the boxes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { footCredit, footClear } from '../src/ui/shell/credit-foot.ts';
 import { planLayout, type Need } from '../src/ui/layout/plan.ts';
-import { isSideways, layoutOf, margin } from '../src/ui/layout/rules2d.ts';
+import { isSideways, layoutOf, margin } from '../src/ui/layout/card-rules.ts';
 
 const box = (r: { x: number; y: number; w: number; h: number }) => ({ l: r.x, t: r.y, r: r.x + r.w, b: r.y + r.h });
 const SIDE = [

@@ -12,7 +12,7 @@ import type { Shot } from '../../scene/camera/shots.ts';
 import { clock } from '../../clock/frame.ts';
 import { tipShot } from './procs-plan.ts';
 
-/** The beat after a step's glide lands before the step moves (2D LAND_MS): no step starts with the camera on its way. */
+/** The beat after a step's glide lands before the step moves: no step starts with the camera on its way. */
 export const LAND_MS = 160;
 
 /** The shot a runner last asked for, so each step's shot is one move, taken once. */

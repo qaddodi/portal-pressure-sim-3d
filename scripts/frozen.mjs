@@ -23,8 +23,9 @@ export const FROZEN = [
   'tests/budgets.json',            // every ceiling a test tolerates (counts, shares, ms, files, degrees), read by tests through tests/budgets.ts; tests/budgets-not-inline.test.ts fails on one declared inline (review 5 Dec, daab307cf raised three to get green)
   // (audit 10 Dec, 5.2: allowances the lint and tests read were not frozen, so a thread could raise them by hand; lint-allow.json and lint-long-lines.json left on 13 Dec: the lint now judges the lines a branch changes, scripts/touched-lines.mjs)
   'scripts/boot-budget.json',       // wire bytes a first visit downloads (scripts/boot-bytes.mjs): budgetKb only comes down
-  'tests/page-blank-ceiling.json',  // pages a talk may hold over the blank limit on Letter, per talk (tests/notes-journal-suite.ts, the hard blank gate, owner 16 Dec)
-  'tests/snap-allow.json',          // uniforms switched in one frame in src/scene (Plan 39 G6)
+  'tests/notes-hole-ceiling.json',  // holes a talk's real Letter pages may hold, per talk (tests/notes-real-blank.test.ts, the hard blank gate, owner 16 Dec; measured on real renders since 19 Dec)
+  'tests/snap-allow.json',
+  'tests/held-files.json',          // files from before the cut, held per file at their fork-point lint hits (scripts/lint-rules.mjs legacyFile); names only leave          // uniforms switched in one
 ];
 
 /** The trailer that lets a frozen file rise. */

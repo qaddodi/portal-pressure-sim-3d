@@ -4,12 +4,12 @@
 //  - the lobule slides that place a lesion name the same three stations (portal venule, sinusoids, central vein), whatever words the line uses, unless the slide's own `reads` says which.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';
 import { figurePlan } from '../src/ui/deck/figure-plan.ts';
-import { TARGETS_FIG } from '../src/scene/labels/figure2d.copied.ts';
+import { TARGETS_FIG } from '../src/scene/labels/figure-targets.ts';
 import { STATIONS } from '../src/scene/labels/stations.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { labelTone } from '../src/ui/text/series-tone.ts';

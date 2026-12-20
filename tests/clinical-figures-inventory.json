@@ -7,7 +7,7 @@
    "teaching | recommended at | 6 to 8 g",
    "teaching | …. Above | 5 L"
   ],
-  "src/decks/ag/albumin.copied.ts": [
+  "src/decks/ag/albumin.ts": [
    "teaching | HRS-AKI from | 62 to 70 mmHg",
    "teaching | after a | 6 L",
    "teaching | day for | 2 days",
@@ -57,7 +57,7 @@
   "src/decks/ag/ascites-amend.ts": [
    "teaching | the whole | 6 L"
   ],
-  "src/decks/ag/ascites.copied.ts": [
+  "src/decks/ag/ascites.ts": [
    "teaching | after a | 6 L",
    "model | falls from | 4.0 to 2.8 g/dL",
    "model | dL over | 60 days",
@@ -81,14 +81,14 @@
    "teaching | title Diuretics | 4 weeks",
    "teaching | title TIPS | 4 weeks"
   ],
-  "src/decks/ag/budd-chiari.copied.ts": [
+  "src/decks/ag/budd-chiari.ts": [
    "teaching | . After | 2 weeks",
    "case | has had | 3 weeks",
    "teaching | Diagnosis to | 2 months",
    "teaching | stent to | 2 months",
    "teaching | title Anticoagulation | 2 months"
   ],
-  "src/decks/ag/carvedilol.copied.ts": [
+  "src/decks/ag/carvedilol.ts": [
    "case | title LSM | 12.4 kPa",
    "case | falls about | 7%",
    "model | responder about | 19%",
@@ -97,7 +97,7 @@
    "case | line After | 1.3 L",
    "teaching | of the | 1.3 L"
   ],
-  "src/decks/ag/cause-treated.copied.ts": [
+  "src/decks/ag/cause-treated.ts": [
    "model | 15 and | 25 kPa",
    "teaching | persisted in | 78%",
    "teaching | of them | 24 weeks",
@@ -113,7 +113,7 @@
    "case | and at | 2 years",
    "trial | title After | 12%"
   ],
-  "src/decks/ag/choose-treatment.copied.ts": [
+  "src/decks/ag/choose-treatment.ts": [
    "case | needs a | 5 L",
    "case | bilirubin is | 1.8 mg/dL",
    "teaching | bilirubin of | 1.8 mg/dL",
@@ -126,12 +126,12 @@
    "teaching | placed to | 2 months",
    "case | syndrome for | 2 months"
   ],
-  "src/decks/ag/circuit.copied.ts": [
+  "src/decks/ag/circuit.ts": [
    "teaching | is about | 90 mmHg",
    "teaching | rises about | 50%",
    "teaching | meets about | 2 mmHg"
   ],
-  "src/decks/ag/circulation.copied.ts": [
+  "src/decks/ag/circulation.ts": [
    "teaching | an estimated | 25 to 50%",
    "case | subclinical from | 10 mmHg",
    "case | From about | 12 mmHg",
@@ -140,7 +140,7 @@
    "teaching | begins and | 10 mmHg",
    "teaching | HVPG of | 7 mmHg"
   ],
-  "src/decks/ag/day.copied.ts": [
+  "src/decks/ag/day.ts": [
    "teaching | meal a | 1 L",
    "case | conditions. A | 1 L",
    "teaching | low of | 16.8 mmHg",
@@ -153,10 +153,9 @@
    "teaching | fell from | 16.3 to 12.9 mmHg",
    "teaching | meal a | 1 L"
   ],
-  "src/decks/ag/doppler.copied.ts": [
+  "src/decks/ag/doppler.ts": [
    "teaching | gradient. Within | 2 years",
    "teaching | falls from | 25 to 12 cm/s",
-   "teaching | baseline at | 15 cm/s",
    "teaching | up to | 100%",
    "teaching | present at | 1 hour",
    "teaching | found in | 26%",
@@ -167,12 +166,11 @@
    "model | of about | 19 mmHg",
    "teaching | stays near | 26 cm/s",
    "teaching | HVPG of | 10 mmHg",
-   "case | graph marks | 15 cm/s",
    "case | HVPG of | 12 mmHg",
    "case | velocity of | 24 cm/s",
    "teaching | HVPG of | 3 mmHg"
   ],
-  "src/decks/ag/encephalopathy.copied.ts": [
+  "src/decks/ag/encephalopathy.ts": [
    "teaching | started about | 2 weeks",
    "case | C cured | 2 years",
    "teaching | more than | 90%",
@@ -196,17 +194,17 @@
    "teaching | 53% to | 34%",
    "case | started about | 2 weeks"
   ],
-  "src/decks/ag/endoscopy.copied.ts": [
+  "src/decks/ag/endoscopy.ts": [
    "case | tear stress | 70%",
    "teaching | of about | 9 mmHg",
    "teaching | pressure is | 18 mmHg",
    "teaching | pressure is | 10 mmHg",
    "teaching | transmural pressure | 8 mmHg"
   ],
-  "src/decks/ag/gastric-varices.copied.ts": [
+  "src/decks/ag/gastric-varices.ts": [
    "teaching | settled for | 120 days"
   ],
-  "src/decks/hp/data/hvpg.copied.ts": [
+  "src/decks/hp/data/hvpg.ts": [
    "teaching | 5 and | 10 mmHg",
    "teaching | within about | 2 mmHg",
    "teaching | hypertension. From | 10 mmHg",
@@ -222,7 +220,7 @@
    "teaching | 5 and | 10 mmHg",
    "case | HVPG of | 3 mmHg"
   ],
-  "src/decks/hp/data/hyperdynamic.copied.ts": [
+  "src/decks/hp/data/hyperdynamic.ts": [
    "case | MAP of | 75 mmHg",
    "teaching | full tick | 1 L",
    "teaching | line A | 1 L",
@@ -236,7 +234,7 @@
    "teaching | little. A | 1 L",
    "teaching | does a | 1 L"
   ],
-  "src/decks/hp/data/kidney.copied.ts": [
+  "src/decks/hp/data/kidney.ts": [
    "teaching | up to | 12 weeks",
    "model | ascites at | 5 to 6 weeks",
    "teaching | progressively by | 43.5%",
@@ -247,7 +245,7 @@
    "teaching | IAP is | 15 mmHg",
    "teaching | the APP | 65 mmHg"
   ],
-  "src/decks/hp/data/landmark-trials.copied.ts": [
+  "src/decks/hp/data/landmark-trials.ts": [
    "trial | HVPG of | 6 mmHg",
    "case | pressure from | 17 to 20 mmHg",
    "trial | the first | 5 days",
@@ -281,7 +279,7 @@
    "trial | earlier trial | 93%",
    "trial | 93% against | 52%"
   ],
-  "src/decks/hp/data/lobule.copied.ts": [
+  "src/decks/hp/data/lobule.ts": [
    "case | bilirubin of | 3.1 mg/dL",
    "case | pressure of | 20 mmHg",
    "case | pressure of | 8 mmHg",
@@ -293,7 +291,7 @@
    "teaching | ways placed | 85 to 90 %",
    "teaching | often pentagons | 40 %"
   ],
-  "src/decks/hp/data/masld.copied.ts": [
+  "src/decks/hp/data/masld.ts": [
    "teaching | LSM of | 27 kPa",
    "case | CSPH loses | 12%",
    "case | HVPG is | 8 mmHg",
@@ -305,14 +303,14 @@
    "teaching | HVPG of | 12 mmHg",
    "trial | year after | 12%"
   ],
-  "src/decks/hp/data/meso-rex.copied.ts": [
+  "src/decks/hp/data/meso-rex.ts": [
    "teaching | to about | 5 mmHg",
    "teaching | HVPG of | 2 mmHg",
    "model | graft by | 6 months",
    "teaching | line At | 6 months",
    "teaching | title At | 6 months"
   ],
-  "src/decks/hp/data/ncph.copied.ts": [
+  "src/decks/hp/data/ncph.ts": [
    "teaching | stiffness is | 6 kPa",
    "teaching | the HVPG | 4 mmHg",
    "teaching | ultrasound from | 7 months",
@@ -330,7 +328,7 @@
    "case | of about | 5 mmHg",
    "case | LSM of | 6 kPa"
   ],
-  "src/decks/hp/data/next-bleed.copied.ts": [
+  "src/decks/hp/data/next-bleed.ts": [
    "case | falls from | 18 to 17 mmHg",
    "teaching | … a | 6%",
    "teaching | … and | 17 mmHg",
@@ -359,7 +357,7 @@
    "teaching | title EVL | 10 months",
    "teaching | title Both | 10 months"
   ],
-  "src/decks/hp/data/outflow.copied.ts": [
+  "src/decks/hp/data/outflow.ts": [
    "case | pain a | 6%",
    "case | bilirubin is | 2.6 mg/dL",
    "teaching | above the | 10 mmHg",
@@ -368,7 +366,7 @@
    "model | and even | 25 kPa",
    "model | rises about | 2 kPa"
   ],
-  "src/decks/hp/data/pregnancy.copied.ts": [
+  "src/decks/hp/data/pregnancy.ts": [
    "case | instead. At | 28 weeks",
    "case | last EGD | 3 years",
    "case | last EGD | 3 years",
@@ -389,7 +387,7 @@
    "teaching | weeks title | 24 weeks",
    "teaching | delivery title | 38 weeks"
   ],
-  "src/decks/hp/data/prehepatic.copied.ts": [
+  "src/decks/hp/data/prehepatic.ts": [
    "case | has had | 4 days",
    "case | remnant lumen | 50%",
    "model | but not | 0%",
@@ -695,14 +693,14 @@
    "model | responder about | 15%",
    "model | responder about | 22%"
   ],
-  "src/decks/rw/copied/recompensation.ts": [
+  "src/decks/rw/kit/recompensation.ts": [
    "teaching | fallen from | 18 to 12 mmHg",
    "model | to about | 2 years",
    "teaching | is at | 60 days",
    "teaching | is at | 60 days",
    "model | carvedilol is | 7 mmHg"
   ],
-  "src/decks/rw/copied/same-gradient.ts": [
+  "src/decks/rw/kit/same-gradient.ts": [
    "case | HVPG of | 12 mmHg",
    "case | PPG of | 14 mmHg",
    "teaching | the second | 15 mmHg",
@@ -715,7 +713,7 @@
    "teaching | PPG of | 12 mmHg",
    "teaching | HVPG of | 12 mmHg"
   ],
-  "src/decks/rw/copied/sites.ts": [
+  "src/decks/rw/kit/sites.ts": [
    "teaching | hypertension from | 10 mmHg",
    "case | HVPG is | 3 mmHg",
    "case | 45-year-old woman | 21 days",
@@ -728,7 +726,7 @@
    "case | SAAG of | 1.6 g/dL",
    "case | protein of | 4 g/dL"
   ],
-  "src/decks/rw/copied/stiffness.ts": [
+  "src/decks/rw/kit/stiffness.ts": [
    "teaching | LSM is | 13 kPa",
    "case | to about | 12 mmHg",
    "teaching | to about | 90%",
@@ -745,12 +743,12 @@
    "teaching | LSM of | 22 kPa",
    "teaching | HVPG of | 10 mmHg"
   ],
-  "src/decks/rw/copied/ten-years.ts": [
+  "src/decks/rw/kit/ten-years.ts": [
    "teaching | 15 and | 25 kPa",
    "case | LSM of | 21 kPa",
    "teaching | From about | 12 mmHg"
   ],
-  "src/decks/rw/copied/tipping.ts": [
+  "src/decks/rw/kit/tipping.ts": [
    "case | HVPG of | 12 mmHg",
    "case | HVPG is | 17 mmHg",
    "teaching | HVPG of | 11 mmHg",
@@ -760,7 +758,7 @@
    "trial | year from | 60%",
    "trial | 60% to | 7%"
   ],
-  "src/decks/rw/copied/tips-candidacy.ts": [
+  "src/decks/rw/kit/tips-candidacy.ts": [
    "teaching | bilirubin of | 6 mg/dL",
    "teaching | PPG is | 13 mmHg",
    "teaching | atrial pressure | 18 mmHg",
@@ -777,7 +775,7 @@
    "case | 13 creatinine | 1.2 mg/dL",
    "teaching | adults of | 70 years"
   ],
-  "src/decks/rw/copied/tips-complete.ts": [
+  "src/decks/rw/kit/tips-complete.ts": [
    "teaching | bleed within | 72 hours",
    "trial | median of | 300 days",
    "trial | Dysfunction in | 13%",
@@ -791,7 +789,7 @@
    "teaching | 39 value | 44%",
    "teaching | more than | 40%"
   ],
-  "src/decks/rw/copied/tips-doppler.ts": [
+  "src/decks/rw/kit/tips-doppler.ts": [
    "teaching | study measured | 140 cm/s",
    "teaching | months later | 85 cm/s",
    "teaching | s proximally | 230 cm/s",
@@ -810,7 +808,7 @@
    "teaching | sensitivity under | 58%",
    "teaching | value under | 73%"
   ],
-  "src/decks/rw/copied/treatment.ts": [
+  "src/decks/rw/kit/treatment.ts": [
    "case | only from | 18 to 17.5 mmHg",
    "teaching | of about | 3%",
    "trial | occurred in | 16%",
@@ -820,7 +818,7 @@
    "teaching | … in | 24 hours",
    "case | more than | 10%"
   ],
-  "src/decks/rw/copied/two-inflows.ts": [
+  "src/decks/rw/kit/two-inflows.ts": [
    "case | has had | 3 days",
    "teaching | from about | 88%",
    "teaching | 88% to | 95%",
@@ -833,12 +831,12 @@
    "teaching | Gastroenterology 1990 | 44%",
    "teaching | leave about | 58%"
   ],
-  "src/decks/rw/copied/two-lesions.ts": [
+  "src/decks/rw/kit/two-lesions.ts": [
    "teaching | HVPG of | 4 mmHg",
    "teaching | PPG of | 13 mmHg",
    "teaching | open at | 6 months"
   ],
-  "src/decks/rw/copied/variceal-bleed.ts": [
+  "src/decks/rw/kit/variceal-bleed.ts": [
    "teaching | by about | 1.5 mmHg",
    "teaching | carvedilol. Bilirubin | 3.2 mg/dL",
    "teaching | 1.9 albumin | 2.8 g/dL",
@@ -874,14 +872,13 @@
    "case | pressure only | 6%",
    "case | hemoglobin is | 7.5 g/dL"
   ],
-  "src/decks/rw/copied/varices.ts": [
-   "teaching | of about | 12 mmHg",
+  "src/decks/rw/kit/varices.ts": [
    "teaching | bleeding about | 5%",
    "teaching | varices and | 15%",
    "teaching | from about | 70%",
    "teaching | studies about | 15%"
   ],
-  "src/decks/rw/copied/where-resistance.ts": [
+  "src/decks/rw/kit/where-resistance.ts": [
    "teaching | SAAG of | 1.5 g/dL",
    "teaching | protein of | 4.2 g/dL",
    "teaching | SAAG of | 1.5 g/dL",
@@ -960,7 +957,7 @@
    "teaching | again about | 6 weeks",
    "teaching | delivery at | 38 weeks"
   ],
-  "src/ui/shell/about.copied.ts": [
+  "src/ui/shell/about.ts": [
    "teaching | near HVPG | 10 mmHg",
    "teaching | at HVPG | 20 mmHg",
    "model | 6 and | 12 mmHg",

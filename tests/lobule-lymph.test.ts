@@ -123,7 +123,7 @@ test('no blunt stubs: every channel end either lies on the terminal lymphatic, r
   assert.ok(free > 0, 'some ends do taper');
 });
 
-test('the taper: a fixed thin width (the 2D thin ductule, not an area), whole from rho 0.42 out and nothing by about 90 % of the way to the central vein; none enters the vein', () => {
+test('the taper: a fixed thin width (thin ductule, not an area), whole from rho 0.42 out and nothing by about 90 % of the way to the central vein; none enters the vein', () => {
   assert.ok(Math.abs(DUCT_R - RS0 * 0.31) < 1e-12);
   assert.ok(DUCT_R < sinRadius('s0', 1) * 0.5, 'thinner than half a sinusoid');
   assert.ok(Math.max(...ly.map((c) => Math.max(...c.rho.map(radiusAt)))) <= DUCT_R + 1e-12);

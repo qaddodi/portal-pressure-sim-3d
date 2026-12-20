@@ -1,5 +1,5 @@
 // The talk drives the scene: the shot of the slide on show (fitted into the room the cards leave free), the room alone when a card moves,
-// and the HVPG catheter, run on the 2D app's one clock (cath-clock.ts: hvpg-clock.js's route, balloon and column on one script time, the same time the tracing card reads, so the balloon fills and the
+// and the HVPG catheter, run on the one clock (cath-clock.ts: hvpg-clock.js's route, balloon and column on one script time, the same time the tracing card reads, so the balloon fills and the
 // trace steps in the same frame). The scene never reads the deck; this is the only place that tells it.
 
 import { sceneApi } from '../../scene/api.ts';
@@ -54,7 +54,7 @@ export function linkScene(): () => void {
     }
     if (p) { sceneApi.setChase(p); chaseWas = true; } else if (chaseWas) { sceneApi.setChase(null); chaseWas = false; }
   };
-  // the lens (2D start() sets pressure; each slide sets its own with slideLens; a stop returns to pressure): a slide that says none, and the title, stand on pressure, never on the last slide's
+  // the lens (start() sets pressure; each slide sets its own with slideLens; a stop returns to pressure): a slide that says none, and the title, stand on pressure, never on the last slide's
   let lens: LensId | null = null;
   cathScript.on = true; cathScript.t = 0;
 
@@ -102,7 +102,7 @@ export function linkScene(): () => void {
       if (!hold) hold = clock.hold('catheter');
       clock.invalidate('catheter');
     }
-    // (a visual over the figure keeps the colours already showing: 2D `lensDone = !!s.visual`)
+    // (a visual over the figure keeps the colours already showing: `lensDone = !!s.visual`)
     const wantLens = v.slide?.visual ? lens ?? DEFAULT_LENS : v.scene?.lens ?? DEFAULT_LENS;
     if (wantLens !== lens) { lens = wantLens; sceneApi.setLens(lens); }
     const room = boxes.free;
@@ -133,8 +133,8 @@ export function linkScene(): () => void {
 
   sync();
   reframe = () => { shot = null; sync(); };   // (forget the shot it last sent: the camera is no longer on it)
-  // a dock glide has set off: the figure reframes for where the card is going, in the glide's own time, not once it has landed (2D presenter-zoom.js dockTo: layout() then reframe(ms))
-  // (refit: the card tucked or came back, so the figure is fitted to the room it now has, in or out, as 2D's reframe(ms); the chase too, C-03)
+  // a dock glide has set off: the figure reframes for where the card is going, in the glide's own time, not once it has landed (presenter-zoom.js dockTo: layout() then reframe(ms))
+  // (refit: the card tucked or came back, so the figure is fitted to the room it now has, in or out, as the reframe(ms); the chase too, C-03)
   const offHint = useUi.subscribe((s, prev) => {
     const h = s.roomHint; if (h && h !== prev.roomHint && h.free.w > 0 && h.free.h > 0) { frameRoom(h.free, h.ms, easeArrive); if (chasing) driveChase(h.free); }
   });

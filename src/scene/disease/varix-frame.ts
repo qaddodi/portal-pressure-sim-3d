@@ -3,11 +3,11 @@
 // drawn where it was). One pure place, read by the case's stop frame (ui/case/frame.ts) and its test, so "frame the varix" is one rule, not a region box tuned by eye.
 // Root cause of the bleed stops' camera missing the varix (Mohammad's capture 0bc14020, 26 Nov: "The figure: the bleeding varix" showed the stomach and
 // the liver's hilum, the varix at the screen's top
-// edge or under the card): the stop's shot was the slides' region `bleed` or `varices`, a plate box drawn for the 2D app round the whole upper gut,
+// edge or under the card): the stop's shot was the slides' region `bleed` or `varices`, a plate box drawn round the whole upper gut,
 // centred where its middle is, never on the varix; and the
 // case's cards take the room's foot or its left, so what a box's edge holds is hidden by them.
-import { x3, y3 } from '../frame2d.ts';
-import { PLACED_PATH_2D, PLACED_Z } from '../anatomy/placed-network.ts';
+import { x3, y3 } from '../figure-frame.ts';
+import { PLACED_PATH_PLANE, PLACED_Z } from '../anatomy/placed-network.ts';
 import { tearAt, VARIX_COURSE, type BleedSite } from './stream-fit.ts';
 
 export type { BleedSite };
@@ -21,7 +21,7 @@ export interface Pt3 { x: number; y: number; z: number }
 export function varixPoints(site: BleedSite): Pt3[] {
   const out: Pt3[] = [];
   for (const id of VARIX_COURSE[site]) {
-    const c = PLACED_PATH_2D[id], z = PLACED_Z[id];
+    const c = PLACED_PATH_PLANE[id], z = PLACED_Z[id];
     if (!c || !z) continue;
     c.forEach((p, i) => out.push({ x: x3(p[0]), y: y3(p[1]), z: z[i] ?? 0 }));
   }

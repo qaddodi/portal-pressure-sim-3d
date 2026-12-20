@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { hvpgFrame } from '../src/ui/tests/ir/hvpg.ts';
-import { T, newWave } from '../src/ui/tests/copied/hvpg-clock.copied.js';
+import { T, newWave } from '../src/ui/tests/kit/hvpg-clock.js';
 import type { RectShape, TextShape } from '../src/ui/charts/scene.ts';
 
 const AXIS = /^(0|5|10|15|20|25|30|35|40)$/;

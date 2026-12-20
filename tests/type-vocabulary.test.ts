@@ -1,7 +1,8 @@
 // One type vocabulary for everything the 3D app owns (23 Nov 2026, font audit; docs/approved/type.md).
 // Root cause of the drift: the one type guard (ui-vocabulary.test.ts) judges a hand-kept list of files, so the Over time card (bigtime.css), the callouts, the action cards and the chart words
 // each grew their own weights (450, 550, 650, 700), tracking (24 values) and size multipliers. This test judges EVERY stylesheet we own, found by walking src/, and every chart-word weight and
-// tracking written in TS, so a new file cannot drift. Source-level only (nothing is run in a browser). The byte-copied 2D files (styles/, *.copied.*) are 2D's own and are not judged.
+// tracking written in TS, so a new file cannot drift. Source-level only (nothing is run in a browser). The byte-copied files (styles/, *.copied.*) are not judged.
+import { held } from './held.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -12,7 +13,7 @@ const walk = (dir: string, out: string[] = []): string[] => {
   return out;
 };
 const ALL = walk('src');
-const OURS = (f: string) => !/\/ui\/styles\/|\.copied\.|\.generated\.|\/debug\/|\/parity\/|\/perf\//.test(f);
+const OURS = (f: string) => !/\/ui\/styles\/|\.generated\.|\/debug\/|\/parity\/|\/perf\//.test(f) && !held(f);
 const CSS = ALL.filter((f) => f.endsWith('.css') && OURS(f));
 const TS = ALL.filter((f) => /\.(ts|tsx)$/.test(f) && OURS(f) && !/\.d\.ts$/.test(f));
 const blank = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
@@ -68,9 +69,9 @@ test('the symbols the Google latin subsets leave out are served in Inter and Fra
 
 // R5 (3 Dec): the sheets under src/ui/styles/ and the *.copied.* ones are this app's now. The tests above still walk only the sheets written here; this one checks the ladder is counted in EVERY stylesheet in src/ui, per file;
 // the lint holds each sheet to the count it had at the fork point (scripts/fork-counts.mjs; the counting is scripts/css-ratchets.mjs, its passing and failing sources are in tests/css-ratchets.test.ts).
-test("the ladder is counted in every stylesheet in src/ui, 2D's old ones too: px sizes, --fs-* and --s-* uses, off-ladder weights and tracking", async () => {
+test("the ladder is counted in every stylesheet in src/ui, the lifted ones too: px sizes, --fs-* and --s-* uses, off-ladder weights and tracking", async () => {
   const { typeLadderOf } = await import('../scripts/css-ratchets.mjs');
   const counts: Record<string, Record<string, number>> = {};
   for (const f of ALL.filter((p) => p.startsWith('src/ui/') && p.endsWith('.css') && !/\.generated\./.test(p))) { const c = typeLadderOf(readFileSync(f, 'utf8')); if (Object.keys(c).length) counts[f] = c; }
-  assert.ok(Object.keys(counts).some((f) => f.includes('/ui/styles/')), 'the 2D sheets are judged');
+  assert.ok(Object.keys(counts).some((f) => f.includes('/ui/styles/')), 'the lifted sheets are judged');
 });

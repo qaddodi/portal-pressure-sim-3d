@@ -1,13 +1,13 @@
-// Every end of the map's own tubes (the liver's 24 branches, the caudate lane, the custom shunts) is sunk and flared as 2D draws it (circuit/map-ends.ts: sideEndScale / flareScale, the host's caliber), not butted
+// Every end of the map's own tubes (the liver's 24 branches, the caudate lane, the custom shunts) is sunk and flared (circuit/map-ends.ts: sideEndScale / flareScale, the host's caliber), not butted
 // against the vessel it leaves or reaches. A radius profile on the tube's own rings, so the rings keep their order and nothing can fold. Node only. Run: node --test tests/circuit-ends.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3, type BufferGeometry } from 'three';
-import { CIRCUIT_TREES, CUSTOM_EDGES, CIRCUIT_D } from '../src/scene/circuit/data.copied.ts';
+import { CIRCUIT_TREES, CUSTOM_EDGES, CIRCUIT_D } from '../src/scene/circuit/data.ts';
 import { CircuitTubes, caudEnds, customEnds, treeEnds, treeEndHost, treeHost } from '../src/scene/circuit/tubes.ts';
 import { END_SPAN, endShareAt, ringShare } from '../src/scene/circuit/map-ends.ts';
 import { SHUNT_END_MIN } from '../src/scene/vessels/shunt-ends.ts';
-import { FLARE_K } from '../src/scene/vessels/fork-joins.copied.js';
+import { FLARE_K } from '../src/scene/vessels/fork-joins.js';
 import { MAP_K } from '../src/scene/circuit/map.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { createLensShared } from '../src/scene/vessels/vessel-object.ts';

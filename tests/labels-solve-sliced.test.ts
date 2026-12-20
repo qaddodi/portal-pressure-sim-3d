@@ -51,7 +51,7 @@ test('a placement carried over frames lands where the whole one does, and is spr
 
 // Rule 12 (nothing pops, nothing snaps): while a placement runs over frames, and when it lands, no name is seen jumping. Each picture of a name (the standing one and,
 // while it crosses to a new spot, the old one fading where it stood) keeps its box's offset from its point frame to frame, and its opacity never leaps. The one step allowed is the
-// fader's own (fade.ts, 2D's rule): a move within FADE.smallPx with the same words is taken at once, so a number's width changing by a pixel is never drawn twice.
+// fader's own (fade.ts): a move within FADE.smallPx with the same words is taken at once, so a number's width changing by a pixel is never drawn twice.
 // Walked with the camera turning, so placements land while names are standing (coordinator, 3 Dec).
 function walk(budget: number | undefined) {
   const vp = { w: 440, h: 894, safe: { top: 59, right: 0, bottom: 34, left: 0 } };

@@ -13,10 +13,10 @@ import { ROUTE_KINDS } from '../src/scene/procedures/route.ts';
 import { LUMEN_COMFORT, CATHETER_SLIM, drawnShare, route3d, routeVessels } from '../src/scene/procedures/route3d.ts';
 import { SHAFT_MAX_SHARE, TIP_END_K, TIP_LEN_R, tipRadius, MARK_UNITS, MARK_HALF } from '../src/scene/devices/catheters/proc-catheter.ts';
 import { CATH_EDGE, BALLOON_EDGE, resolveEdge } from '../src/scene/devices/edges.ts';
-import { DEVICE_TOKENS } from '../src/scene/procedures/copied/device-tokens.copied.ts';
+import { DEVICE_TOKENS } from '../src/scene/procedures/kit/device-tokens.ts';
 import { DEVICE_SIDES, WIRE_SIDES } from '../src/scene/devices/tube-rings.ts';
 import { indexOf } from '../src/engine/vessel-data.ts';
-import { UNITS_PER_SCENE as U } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE as U } from '../src/scene/figure-frame.ts';
 
 setSmoothJoins(true);   // (the app's default)
 const STRICT = ['hvpg', 'tips', 'tipscoil', 'ppgperc', 'ivcread'];
@@ -127,7 +127,7 @@ test('no kink: every route turns by less than a radian over two steps of its own
   }
 });
 
-// The BRTO of C6 went out along the whole renal vein to the kidney and came straight back to C6's mouth (a turn of pi): the copied 2D spec has C6 join the renal vein beyond the gastrorenal shunt's
+// The BRTO of C6 went out along the whole renal vein to the kidney and came straight back to C6's mouth (a turn of pi): the copied spec has C6 join the renal vein beyond the gastrorenal shunt's
 // mouth, and the placement brings it into the renal vein medially, on its piece at the cava. route-placed.ts brtoC6Placed goes out only as far as the mouth, wherever the placement puts it.
 test('the BRTO of the splenorenal shunt leaves the renal vein at the shunt\'s own mouth: the route never runs past it and back', () => {
   const r3 = route3d('brtoC6')!, r = r3.route, shunt = r.parts.find((q) => q.name === 'shunt')!, before = r.parts[r.parts.indexOf(shunt) - 1]!;

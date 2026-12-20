@@ -1,4 +1,4 @@
-// The shunt's guide (2D stage-hover.js shuntMove, styles .stent-guide): from the vessel the shunt starts at, a dashed line follows the pointer in the accent colour (the danger colour while the pointer is
+// The shunt's guide (stage-hover.js shuntMove, styles .stent-guide): from the vessel the shunt starts at, a dashed line follows the pointer in accent colour (the danger colour while the pointer is
 // over a vessel it cannot join), 2.5 px wide, dashes 6 on 4 off, round at its ends. One quad in the figure's plane, its dashes cut in the fragment shader by screen pixels, drawn over everything on the vessels' pass.
 import { ORDER, VESSEL_LAYER } from './compositor.ts';
 import { LOOKS } from '../looks/looks.ts';
@@ -6,10 +6,10 @@ import { builtInTone } from './materials/cel.ts';
 import { Color, DoubleSide, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
 import { Ease } from '../clock/ease.ts';
 import { clock, type Clock } from '../clock/frame.ts';
-import { D_FLIP, easeMove } from '../ui/tests/copied/motion.copied.js';
+import { D_FLIP, easeMove } from '../ui/tests/kit/motion.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
 
 const WIDTH_PX = 2.5, DASH_PX = 6, GAP_PX = 4;
-/** The guide's alpha when whole (2D .stent-guide). */
+/** The guide's alpha when whole (.stent-guide). */
 const ALPHA = 0.95;
 const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 const FS = `varying vec2 vUv; uniform vec3 color; uniform float lenPx; uniform float widthPx; uniform float dash; uniform float gap; uniform float alpha;

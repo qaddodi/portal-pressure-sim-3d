@@ -1,4 +1,4 @@
-// The procedure graph's live run, kept apart from the card and the link that feed it (2D presenter-case.js evStart / evRun, 100 ms poll). One run per slide key: the card (ToolCardBody EvGraph)
+// The procedure graph's live run, kept apart from the card and the link that feed it (presenter-case.js evStart / evRun, 100 ms poll). One run per slide key: the card (ToolCardBody EvGraph)
 // asks for it with `evRunFor`, the procedure link (ui/deck/procs-link.ts) starts it when the procedure changes the patient (`startEvRun`), resets it going back past that moment, and stashes it when
 // the slide is left so Back onto the played slide shows the line whole (`leaveEvRun` / `restoreEvRun`). The engine is not imported here: the caller hands in where the frames come from.
 import type { EngineFrame } from '../../../engine/hales/host/protocol.d.ts';
@@ -6,13 +6,13 @@ import { evFeeder, type Fp } from './data.ts';
 import { EvRun, EVENT_S, type EvSpec } from './model.ts';
 
 /** Where the frames come from: the newest one, and a tap on each new one. */
-/** `run`: sets the model going on its own clock at real time (2D liveSet's LIVE_RUN): a paused model, or one on the disease clock, gives no seconds after the change. */
+/** `run`: sets the model going on its own clock at real time (liveSet's LIVE_RUN): a paused model, or one on the disease clock, gives no seconds after the change. */
 export interface FrameSource {
   now(): EngineFrame | null; on(fn: (f: EngineFrame) => void): () => void; run(): void;
   /** the run reads a reading every 100 ms of model time: while its feed stands the engine must post a frame at every check, not only its heartbeat (engine/boot.ts holdTraces). Returns the release. */
   hold?(): () => void;
 }
-/** One reading per this many model seconds (2D polled every 100 ms of the model's own clock). */
+/** One reading per this many model seconds (100 ms of the model's own clock). */
 export const FEED_DT = 0.1;
 
 let key = '';

@@ -14,7 +14,6 @@
 :where(:root[data-layout="phone-side"]) .pz-panel { --pz-min: calc(12.02px / var(--pz-fit, 1)); }
 :where(:root[data-layout="phone-side"]) .pz .pz-side-who,
 :where(:root[data-layout="phone-side"]) .pz .pz-side-p { font-size: max(var(--s-cap), var(--pz-min)); }
-:where(:root[data-layout="phone-side"]) .pz .pz-step { font-size: max(var(--pz-min), .68em); }
 :where(:root[data-layout="phone-side"]) .pz .pz-cell-t { font-size: max(var(--s-body), var(--pz-min)); }
 :where(:root[data-layout="phone-side"]) .pz .pz-rail-liver span { font-size: max(1em, var(--pz-min)); }
 /* (The rail's six names, flat, are sized by the column's width, 9.9 px once the fit zooms the card; so on a phone on its side they tilt 60° up from under their bars, as in a narrow card

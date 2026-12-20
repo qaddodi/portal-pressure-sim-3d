@@ -214,7 +214,6 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
       if (isMicro(t)) {
         // the look and the chevrons as for a body shot; the view and its parts are made by the micro step below
         if (useSettings.getState().look !== t.look || !useSettings.getState().lookChosen) useSettings.getState().setUnsaved({ look: t.look as LookChoice, lookChosen: true });
-        if (useSettings.getState().autoDetail) useSettings.getState().setUnsaved({ autoDetail: false });
         const bl = useBlood.getState();
         if (bl.chevrons !== t.chevrons || bl.keyChevrons) { useBlood.getState().setUnsaved({ chevrons: t.chevrons, keyChevrons: false }); sceneApi.setBlood({}); }
         await lookLands(r, t.look);
@@ -228,7 +227,6 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
         // the look and the figure's switches, as for a body shot; the view, the camera and the cards are the talk's own
         r.onEnd(parkBackground());
         if (useSettings.getState().look !== t.look || !useSettings.getState().lookChosen) useSettings.getState().setUnsaved({ look: t.look as LookChoice, lookChosen: true });
-        if (useSettings.getState().autoDetail) useSettings.getState().setUnsaved({ autoDetail: false });
         const b = useBlood.getState();
         if (b.chevrons !== t.chevrons || b.keyChevrons) { useBlood.getState().setUnsaved({ chevrons: t.chevrons, keyChevrons: false }); sceneApi.setBlood({}); }
         // the phone's second view: the card column slid or the instrument tucked, as the audit's walk presses it (useUi.setDocked); every other request puts the cards back
@@ -239,10 +237,8 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
         return;
       }
       if (!isBody(t)) throw new SnapshotError('unsupported', 'ui', 'this kind of target is not part of this host yet');
-      // the look, the figure's switches: set in memory only (setState, never the settings' own save); the figure's automatic detail is pinned off,
-      // so a slow draw cannot lower the picture's quality
+      // the look, the figure's switches: set in memory only (setState, never the settings' own save)
       if (useSettings.getState().look !== t.look || !useSettings.getState().lookChosen) useSettings.getState().setUnsaved({ look: t.look as LookChoice, lookChosen: true });
-      if (useSettings.getState().autoDetail) useSettings.getState().setUnsaved({ autoDetail: false });
       const b = useBlood.getState();
       if (b.chevrons !== t.chevrons || b.keyChevrons) { useBlood.getState().setUnsaved({ chevrons: t.chevrons, keyChevrons: false }); sceneApi.setBlood({}); }
       await lookLands(r, t.look);

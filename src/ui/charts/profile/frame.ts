@@ -1,6 +1,6 @@
 // The pressure profile as a frame (looks: chart-looks/profile.js, hosts 'prof'; plot.js for the gridlines and the unit; card.js for the block's hatching).
-// The pieces and their order are the 2D tool's model (tool-profile.js buildModel / paintNow): the zones' tints and names, the gridlines, the unit, the fill
-// and the line (the 2D gradient is drawn as one short stroke or band a span, each in the gradient's colour at its middle), the red blocks (hatching clipped
+// The pieces and their order are the tool's model (tool-profile.js buildModel / paintNow): the zones' tints and names, the gridlines, the unit, the fill
+// and the line (the gradient is drawn as one short stroke or band a span, each in the gradient's colour at its middle), the red blocks (hatching clipped
 // to the block), the healthy and the earlier line, the axis, the readings on their dots, the lines' names with a halo, the stations' names, the
 // sinusoidal brace, the brackets and the pills.
 import type { ChartCtx } from '../Chart.tsx';
@@ -19,7 +19,7 @@ import { pressureColour } from './pressure-colour.ts';
 import { stationLink } from '../link.ts';
 import { restView, type View } from './glide.ts';
 
-/** The ladder's cell variant (2D: in 'cell', the instrument drawn once at its own size): the looks that differ there (thicker pens, em of --ch-cap) and the scale the cell sets. */
+/** The ladder's cell variant (in 'cell', the instrument drawn once at its own size): the looks that differ there (thicker pens, em of --ch-cap) and the scale the cell sets. */
 export interface CellOpts {
   chCap?: number; lad?: number;
   /** The height of the box the cell holds for the chart (its `--lad-h` at the drawn scale, px): drawn that tall, never at its own shorter height with blank under it. */
@@ -27,7 +27,7 @@ export interface CellOpts {
 }
 
 const fade = (c: Rgba | undefined, a: number): Rgba | undefined => (c && a < 1 ? [c[0], c[1], c[2], c[3] * a] : c);
-/** A reading's words: a whole number, a true minus (2D num-words.js numWords(v, 0)); the one formatter of every station's reading (../readings.ts). */
+/** A reading's words: a whole number, a true minus (num-words.js numWords(v, 0)); the one formatter of every station's reading (../readings.ts). */
 export const words0 = stationText;
 
 /** The looks of this chart for a context: asked once each (a glide asks for a frame every tick). */
@@ -42,7 +42,7 @@ export function profileLooks(c: ChartCtx, f: number, cell?: CellOpts | null) {
   };
 }
 
-/** A word's halo on this chart is an outline, never a chip: the 2D look's 4 px stroke of the card's opaque colour closed the gap between two digits into one solid pill, darker than the glass and
+/** A word's halo on this chart is an outline, never a chip: the 4 px stroke of the card's opaque colour closed the gap between two digits into one solid pill, darker than the glass and
  *  tints behind it ("dark chips on every number", Lobule deck review 23 Nov; Mohammad: chart words get an outline, never a box). Capped so a halo reaches about 1.25 px past the letters. */
 export const OUTLINE_W = 2.5;
 const outline = (h: TextShape['halo']): TextShape['halo'] => (h ? { ...h, w: Math.min(h.w, OUTLINE_W) } : undefined);

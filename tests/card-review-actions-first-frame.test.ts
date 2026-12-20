@@ -1,5 +1,5 @@
 // External card review, 1 Dec 2026, defects #1, #7 and #9, each checked at its shared root rather than on the one card the reviewer saw.
-// #1: the slide rule that hides a 2D tool's own controls inside `.pz-tool` (a slide drives the tool) must never reach a card's own back (the widget cards, where it hid Eat a meal, are gone, 2 Dec).
+// #1: the slide rule that hides a tool's own controls inside `.pz-tool` (a slide drives the tool) must never reach a card's own back (the widget cards, where it hid Eat a meal, are gone, 2 Dec).
 // #7: a chart whose numbers were still being worked out drew an empty box and counted as drawn, so a cold card showed its title and foot round a blank plot.
 // #9: the scope card's two words read a bare "None".
 import test from 'node:test';
@@ -64,5 +64,5 @@ test('#9: the scope card words say what is absent', () => {
   assert.deepEqual(cornerWords({ present: true, grade: 'Large', redOn: true }), ['Large', 'Red wale']);
   assert.deepEqual(cornerWords({ present: true, grade: 'Small', redOn: false }), ['Small', 'No red wale marks']);
   assert.deepEqual(cornerWords({ present: false, grade: '—', redOn: false }), ['—', '—']);
-  assert.match(read('src/ui/tests/endo/EndoPane.tsx'), /const \[gradeWord, redWord\] = cornerWords\(rd\);/);
+  assert.match(read('src/ui/tests/endo/EndoPane.tsx'), /text=\{\(v\) => cornerWords\(v\)\[0\]\}[\s\S]*text=\{\(v\) => cornerWords\(v\)\[1\]\}/);
 });

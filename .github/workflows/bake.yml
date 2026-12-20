@@ -8,6 +8,9 @@
 # Here a push never cancels a running bake (cancel-in-progress is false: one runs, the newest waits, older waiting ones are dropped), a run bakes the decks whose files are not current for the branch tip (each deck
 # is written whole when it is done), saves them to the Actions cache under `enginebakes-` (the deploy restores the newest; nothing else writes that key), and then starts a deploy so the preview serves them. A run that ran out
 # of its budget starts the next run for the rest. No artifact is uploaded: the cache is the only storage, and the newest two are kept.
+#
+# 20 Dec 2026: the decks are baked by SIX machines at once (a matrix of shards, scripts/bake-charts.mjs --shard i/6), each saving its share under `enginepart-`; a merge job lays the shares over the newest
+# `enginebakes-`, saves that and starts the deploy. A cold bake that took 21 minutes on one runner now takes the longest shard, about 4, so a re-pin no longer holds the preview for the better part of an hour.
 name: Bake
 
 on:
@@ -24,6 +27,10 @@ on:
       - 'tests-status.json'
   workflow_dispatch:
 
+concurrency:
+  group: bake
+  cancel-in-progress: false
+
 permissions:
   contents: read
   # write: the run starts the deploy and its own next run, and prunes its old caches
@@ -34,9 +41,10 @@ jobs:
     runs-on: ubuntu-24.04
     # the budget (scripts/bake-budget.mjs BAKE_WORKFLOW_BUDGET_S, 20 minutes) and the last deck started just before it, with room for the setup: tests/bake-workflow.test.ts holds the sum inside this
     timeout-minutes: 45
-    concurrency:
-      group: bake
-      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -63,23 +71,108 @@ jobs:
         working-directory: preview
         run: npm ci
       - name: Save node_modules
-        if: steps.modules.outputs.cache-hit != 'true'
+        if: steps.modules.outputs.cache-hit != 'true' && matrix.shard == 0
+        continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: preview/node_modules
           key: modules-${{ runner.os }}-node22-${{ hashFiles('preview/package-lock.json') }}
-      # (path + size + modified time of every file, before and after: the cache is saved, and a deploy started, only when this run made or removed a file)
+      # (path + size + modified time of every file, before and after: this share is saved only when the shard made or removed a file)
       - name: Fingerprint the baked files before
         id: before
         run: echo "fp=$(find preview/public/baked -type f -printf '%p %s %T@\n' 2>/dev/null | sort | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      # The question patients first (one thread, a minute or two), then the charts on every core. Each file is written whole, so a run that fails or is stopped leaves what it finished.
+      # The question patients on the first shard (one thread, a minute or two), then this shard's decks on every core. Each file is written whole, so a run that fails or is stopped leaves what it finished.
       - name: Bake the question patients
+        if: matrix.shard == 0
         working-directory: preview
         run: node scripts/bake-starts.mjs
       - name: Bake the chart numbers
         id: charts
         working-directory: preview
-        run: node scripts/bake-charts.mjs --budget 1200
+        run: node scripts/bake-charts.mjs --budget 1200 --shard ${{ matrix.shard }}/6
+      - name: Fingerprint the baked files after
+        id: after
+        if: always()
+        run: echo "fp=$(find preview/public/baked -type f -printf '%p %s %T@\n' 2>/dev/null | sort | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Save this shard's chart numbers
+        if: always() && steps.after.outputs.fp != steps.before.outputs.fp
+        uses: actions/cache/save@v4
+        with:
+          path: preview/public/baked
+          key: enginepart-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
+
+  # The shares laid together over the newest whole set, saved as the one key the deploy restores, and the deploy started. Runs even when a shard failed: what the others made is kept.
+  merge:
+    needs: bake
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/project-thread-ge1swr
+          path: preview
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Restore node_modules
+        id: modules
+        uses: actions/cache/restore@v4
+        with:
+          path: preview/node_modules
+          key: modules-${{ runner.os }}-node22-${{ hashFiles('preview/package-lock.json') }}
+      - name: Install packages (only without a cached node_modules)
+        if: steps.modules.outputs.cache-hit != 'true'
+        working-directory: preview
+        run: npm ci
+      - name: Restore the chart numbers and question patients
+        uses: actions/cache/restore@v4
+        with:
+          path: preview/public/baked
+          key: enginebakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            enginebakes-
+      - name: Fingerprint the baked files before
+        id: before
+        run: echo "fp=$(find preview/public/baked -type f -printf '%p %s %T@\n' 2>/dev/null | sort | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Restore share 0
+        uses: actions/cache/restore@v4
+        with:
+          path: preview/public/baked
+          key: enginepart-${{ github.run_id }}-${{ github.run_attempt }}-0
+      - name: Restore share 1
+        uses: actions/cache/restore@v4
+        with:
+          path: preview/public/baked
+          key: enginepart-${{ github.run_id }}-${{ github.run_attempt }}-1
+      - name: Restore share 2
+        uses: actions/cache/restore@v4
+        with:
+          path: preview/public/baked
+          key: enginepart-${{ github.run_id }}-${{ github.run_attempt }}-2
+      - name: Restore share 3
+        uses: actions/cache/restore@v4
+        with:
+          path: preview/public/baked
+          key: enginepart-${{ github.run_id }}-${{ github.run_attempt }}-3
+      - name: Restore share 4
+        uses: actions/cache/restore@v4
+        with:
+          path: preview/public/baked
+          key: enginepart-${{ github.run_id }}-${{ github.run_attempt }}-4
+      - name: Restore share 5
+        uses: actions/cache/restore@v4
+        with:
+          path: preview/public/baked
+          key: enginepart-${{ github.run_id }}-${{ github.run_attempt }}-5
+      # (the other engine's files out, and what is still missing counted: `--check` ends 1 while a deck is stale)
+      - name: Count the decks still stale
+        id: stale
+        working-directory: preview
+        run: |
+          node scripts/bake-charts.mjs --none || true
+          rm -f public/baked/LEFT
+          if node scripts/bake-charts.mjs --check; then echo "left=0" >> "$GITHUB_OUTPUT"; else echo "left=1" >> "$GITHUB_OUTPUT"; fi
       - name: Fingerprint the baked files after
         id: after
         if: always()
@@ -90,7 +183,7 @@ jobs:
         with:
           path: preview/public/baked
           key: enginebakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-      # Only the cache is stored (the newest two kept), never an artifact.
+      # Only the cache is stored (the newest two kept), never an artifact; the shares of this run are of no use once merged.
       - name: Prune old caches
         if: always()
         continue-on-error: true
@@ -100,6 +193,9 @@ jobs:
           gh cache list --repo "${{ github.repository }}" --key enginebakes- --sort created_at --order desc --limit 100 --json id --jq '.[2:][].id' | while read -r id; do
             gh cache delete "$id" --repo "${{ github.repository }}" && echo "deleted cache $id (enginebakes-)"
           done
+          gh cache list --repo "${{ github.repository }}" --key enginepart-${{ github.run_id }}- --limit 100 --json id --jq '.[].id' | while read -r id; do
+            gh cache delete "$id" --repo "${{ github.repository }}" && echo "deleted cache $id (enginepart-)"
+          done
       # The preview serves the files only in a build made after they were saved: this starts one for the branch tip (a push's own deploy may have restored an older cache).
       - name: Start a deploy of the branch tip
         if: always() && steps.after.outputs.fp != steps.before.outputs.fp
@@ -107,9 +203,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/pages.yml/dispatches" -f ref=claude/project-thread-ge1swr
-      # A run that stopped at its budget with decks left starts the next run for them (only when it added files, so a bake that fails the same way every time cannot start itself for ever).
+      # Decks left (a shard that stopped at its budget or failed) start the next run for them, only when this one added files, so a bake that fails the same way every time cannot start itself for ever.
       - name: Start the next bake for what is left
-        if: always() && steps.after.outputs.fp != steps.before.outputs.fp && hashFiles('preview/public/baked/LEFT') != ''
+        if: always() && steps.after.outputs.fp != steps.before.outputs.fp && steps.stale.outputs.left == '1'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}

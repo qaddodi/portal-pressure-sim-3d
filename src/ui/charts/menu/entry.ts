@@ -1,11 +1,11 @@
-// The registry entry of the treatment menu (2D `tool: { kind: 'menu' }`, the Tests card's "Treatment menu" gallery cards menu/full, menu/rows and menu/clot). Its specimens are made-up
-// readings for the treatments the 2D rules offer a made-up patient (menuOptions on his settings), not a patient: a look, not a number.
+// The registry entry of the treatment menu (`tool: { kind: 'menu' }`, the Tests card's "Treatment menu" gallery cards menu/full, menu/rows and menu/clot). Its specimens are made-up
+// readings for the treatments the rules offer a made-up patient (menuOptions on his settings), not a patient: a look, not a number.
 import type { ChartKind } from '../registry.ts';
 import { menuFrame, type MenuDot } from './frame.ts';
 import { baseName } from './menu-pure.generated.js';
 import { menuOptionsOf } from './menu-types.ts';
 
-/** A made-up reading for each treatment offered: the drugs sit near the ring, the shunts run down and to the left (the 2D text's own picture), the Meso-Rex goes down and to the right. */
+/** A made-up reading for each treatment offered: the drugs sit near the ring, the shunts run down and to the left (the text's own picture), the Meso-Rex goes down and to the right. */
 const READING: Record<string, [number, number, number]> = {
   propranolol: [12.4, 61, 0.02], carvedilol: [11.6, 60, 0.02], pse: [13.1, 58, 0.04], recanalization: [9.2, 66, 0.02], tips8: [8.2, 44, 0.55], tips10: [6.9, 38, 0.65],
   warren: [9.4, 47, 0.4], mesocaval: [7.6, 34, 0.7], portocaval: [6.2, 26, 0.9], rex: [9.8, 72, 0.15],

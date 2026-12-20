@@ -1,5 +1,5 @@
-// A copied 2D slide, planned for the 3D app: its camera shot, its view, its colour lens, the stations its words name, and what it needs from other batches.
-// Nothing here is typed per slide: every field is derived from the 2D deck's own fields (src/decks/hp/data/*.copied.ts), so a deck changed in 2D and copied
+// A copied slide, planned for the 3D app: its camera shot, its view, its colour lens, the stations its words name, and what it needs from other batches.
+// Nothing here is typed per slide: every field is derived from the deck's own fields (src/decks/hp/data/*.copied.ts), so a deck changed at its source and copied
 // again is planned again, and a slide that asks for something this file cannot place fails a test instead of being dropped.
 import { TORSO_NAMES, type Shot } from '../../scene/camera/shots.ts';
 import type { LobuleCam } from '../../scene/lobule/shots.ts';
@@ -25,7 +25,7 @@ export interface SceneDirective {
   lens: LensId;
   /** Stations the slide labels on the figure that the 3D labels know now. */
   labels: string[];
-  /** Figure parts the slide's words point at (the 2D term targets: ra, ivc, lobule:sinusoid …), for the labels and the lobule's lit parts. */
+  /** Figure parts the slide's words point at (term targets: ra, ivc, lobule:sinusoid …), for the labels and the lobule's lit parts. */
   terms: string[];
   /** The slide draws the lobule under the trichrome stain (its `layers` name it): the dock's key is the stain's, not a lens's. */
   stained?: boolean;
@@ -35,7 +35,7 @@ export interface SceneDirective {
 
 export interface CircuitDirective {
   box: readonly [number, number, number, number];
-  /** the 2D `kMax`: the slide's closest zoom, as a multiple of the whole map's fit (null: none) */
+  /** the `kMax`: the slide's closest zoom, as a multiple of the whole map's fit (null: none) */
   kMax: number | null;
   resistors: ResKey[];
   caudate: boolean;
@@ -57,7 +57,7 @@ export interface SlidePlan {
 
 const STATION_IDS = new Set(STATIONS.map((s) => s.id));
 
-/** The lens a slide asks for: the 2D name (absent is Pressure). A name the 3D lenses do not have throws, so none is silently ignored. */
+/** The lens a slide asks for: the name (absent is Pressure). A name the 3D lenses do not have throws, so none is silently ignored. */
 export function lensOf(name: string | null | undefined): LensId {
   if (!name) return DEFAULT_LENS;
   if (!(LENS_IDS as readonly string[]).includes(name)) throw new Error(`no colour lens "${name}"`);
@@ -71,7 +71,7 @@ export function resistorsOf(s: CopiedSlide): ResKey[] {
   const sites = Array.isArray(s.sites) ? (s.sites as unknown[]) : [];
   return RES_KEYS.filter((k) => sites.includes(k));
 }
-/** A slide about the caudate lobe (2D: its terms or a mark name it) draws the caudate's own lane in the Circuit. */
+/** A slide about the caudate lobe (its terms or a mark name it) draws the caudate's own lane in the Circuit. */
 export function caudateOf(s: CopiedSlide): boolean {
   const named = (x: unknown): boolean => x === 'caudate' || x === 'caudateLobe' || x === 'caudate-lobe';
   const terms = Array.isArray(s.terms) ? s.terms : s.terms && typeof s.terms === 'object' ? Object.values(s.terms) : [];
@@ -92,7 +92,7 @@ export function marksNameOffTorso(s: CopiedSlide): boolean {
 /** A slide's camera and the shot it lands on: the one pipeline every slide frame goes through (its own `frame` fix or HOLD, the stations it labels, its floor, its depth turn). The time-lapse's push
  *  end (lapse-cam.ts) goes through it too, so a push is framed by the same rules as a slide and compared with the shot the slide really shows (C-05). */
 export function slideShot(s: CopiedSlide, camOver?: CopiedSlide['cam']): { cam: CamPlan; shot: Shot; labels: string[] } {
-  // (a Circuit slide with a `zone` and no `cam` frames that zone's region: the 2D presenter's zoneCam)
+  // (a Circuit slide with a `zone` and no `cam` frames that zone's region: the presenter's zoneCam)
   const labels = (s.labels ?? []).filter((id) => STATION_IDS.has(id));
   const own = camOver !== undefined ? { cam: camOver, floor: 0 } : slideCam(s);   // (a slide whose region is far wider than its subject carries a `frame`: overlay/frames.ts)
   const turn = camOver !== undefined ? undefined : slideCam(s).turn;

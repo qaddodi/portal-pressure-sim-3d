@@ -1,10 +1,10 @@
-// The scope's field as geometry (Tests › Endoscopy). The 2D app shades a per-pixel picture of the distal esophagus (endo-gl.js: a lumen seen down its axis, four varix columns
+// The scope's field as geometry (Tests › Endoscopy). A shader paints a per-pixel picture of the distal esophagus (endo-gl.js: a lumen seen down its axis, four varix columns
 // winding along the wall, band knuckles) in a context of its own. The 3D app has one drawer for pictures like this (the charts' shared GL, src/ui/charts/gl.ts: flat-filled triangles), so the
-// field is built there as a cel-shaded frame from the SAME columns: the shader's own formulas for where a column runs (endo-columns.copied.js columnAngle), how wide it is and how high it
+// field is built there as a cel-shaded frame from the SAME columns: the shader's own formulas for where a column runs (endo-columns.js columnAngle), how wide it is and how high it
 // stands, where a knuckle sits and how large, and the same light model; each ring of the wall and each piece of a column is one flat colour. Pure (no DOM): tests/b11-endo.test.ts reads it.
-import { columnAngle, columnConsts, FIELD_T, NCOL } from '../copied/endo-columns.copied.js';
-import { nz, h2, sstep } from '../copied/endo-field.copied.js';
-import { SCOPE_TOKENS } from '../copied/scope-tokens.copied.js';
+import { columnAngle, columnConsts, FIELD_T, NCOL } from '../kit/endo-columns.js';
+import { nz, h2, sstep } from '../kit/endo-field.js';
+import { SCOPE_TOKENS } from '../kit/scope-tokens.js';
 import { parseColour, type Rgba } from '../../charts/colour.ts';
 
 export { FIELD_T, NCOL };

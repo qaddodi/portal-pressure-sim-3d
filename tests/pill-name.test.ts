@@ -7,7 +7,7 @@ import { COURSES } from '../src/ui/histories/courses.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 
 // The rule: the name on a phone's top pill is two lines of 15 characters at most and says which patient it is. The presets' short forms are cut at the first comma
-// (scenario-names.ts, from 2D), which is wrong for the model patients' names ("Cirrhosis, first bleed" became "Cirrhosis"; iPhone audit 26 Nov, capture 0bc14020).
+// (scenario-names.ts), which is wrong for the model patients' names ("Cirrhosis, first bleed" became "Cirrhosis"; iPhone audit 26 Nov, capture 0bc14020).
 test('every model patient shows a name of two lines or fewer in the pill, and a long one has its own short form in its data', () => {
   for (const h of HISTORIES) {
     const shown = pillShort(h.name, h.id);

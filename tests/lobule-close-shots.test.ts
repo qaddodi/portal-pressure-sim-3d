@@ -10,7 +10,7 @@ import { DISC_R } from '../src/scene/lobule/widths.ts';
 import { TRIAD_D, TRIAD_A } from '../src/scene/lobule/geometry.ts';
 import { TRACT_RING_R } from '../src/scene/lobule/callout-spot.ts';
 import { lobuleRoom } from '../src/ui/shell/room.ts';
-import { DECK } from '../src/decks/hp/data/lobule.copied.ts';
+import { DECK } from '../src/decks/hp/data/lobule.ts';
 
 const roomOf = (W: number, H: number) => lobuleRoom({ w: W, h: H, safe: { top: 47, right: 0, bottom: 34, left: 0 } }, { topSafe: 47 + 44, cmpH: 0, pzT: 0, pzB: 0, pzL: 0, pzR: 0, botOcc: 34 + 150, presenting: false });
 const SCREENS = [[440, 956], [402, 874], [1180, 820], [1024, 768], [1440, 900]] as const;

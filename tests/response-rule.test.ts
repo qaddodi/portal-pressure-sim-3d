@@ -9,7 +9,7 @@ import { RESPONSE_RULE } from '../src/decks/overlay/controls.ts';
 import { RESPONSE_CUT } from '../src/ui/cards/ratings.ts';
 import { AG_IDS } from '../src/decks/ag/index.ts';
 import { HP_IDS } from '../src/decks/hp/index.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 import { factText } from '../src/clinical/facts.ts';
 
 const BEFORE = factText('nsbb.response'), AFTER = factText('nsbb.response.after-bleed');

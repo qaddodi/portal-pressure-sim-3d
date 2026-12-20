@@ -1,4 +1,4 @@
-// The catheter's cards from the case's state to the frame: which stand, where, and how they come, the 2D app's timings.
+// The catheter's cards from the case's state to the frame: which stand, where, and how they come, the recorded timings.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -94,7 +94,7 @@ test('a result with no cards before it rises 6 px and fades in instead of travel
   assert.equal(show.frame.sum!.row[0].alpha, 1);
 });
 
-test('the stack box is never shorter than the 2D app\'s (the bracket\'s svg has the default 150 px height there)', () => {
+test('the stack box is never shorter than its minimum (the bracket\'s svg has the default 150 px height there)', () => {
   assert.equal(STACK_MIN_H, 150);
   const show = new CathShow();
   show.solve({ ...base, cath: 'result', band: { x0: 0, y0: 56, x1: 390, y1: 300 } }); run(show, 100);
@@ -142,7 +142,7 @@ test('every look carries the ink of the free and wedged readings and the three b
   assert.ok(cathVars(vp)['--cl-air']);
 });
 
-test('the stack\'s order and leaders are the 2D planner\'s: the lower point\'s reading is the lower row, and no leader crosses another or the other row', async () => {
+test('the stack\'s order and leaders are the planner\'s: the lower point\'s reading is the lower row, and no leader crosses another or the other row', async () => {
   const { planLeaders, sumLayout, tagType } = await import('../src/scene/labels/cath.ts');
   const t = tagType(vp), rd = (k: string, v: string, tone: 'free' | 'wedge') => ({ kicker: k, value: v, unit: 'mmHg', tone }) as const;
   const geom = sumLayout(t, [rd('WHVP', '16.5', 'wedge'), rd('FHVP', '5.0', 'free')], { kicker: 'HVPG', value: '11.5', unit: 'mmHg', tone: 'danger' }, measure, false, false);
@@ -206,7 +206,7 @@ test('every stack leader is straight or has a few angular turns, never a curve o
 
 test('no stack leader crosses any text: neither row, the bracket nor the HVPG card, nor the other leader (24 Nov: the FHVP leader ran through the bracket on an iPhone)', async () => {
   const { placeClean, sumLayout, tagType, placeStack } = await import('../src/scene/labels/cath.ts');
-  const { segHitsBox, segsCross } = await import('../src/scene/labels/cath2d/seg-hits.copied.js');
+  const { segHitsBox, segsCross } = await import('../src/scene/labels/cath-kit/seg-hits.js');
   const r = (kicker: string, v: string, unit = 'mmHg') => ({ kicker, value: v, unit, tone: 'free' as const });
   const cases = [
     { vp: { w: 430, h: 932 }, tip: [230, 514], ahead: [140, 539] },

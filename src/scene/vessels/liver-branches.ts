@@ -3,8 +3,8 @@
 // The vessels branch once more where they fade into the liver (Mohammad, 20 Nov: "have the portal veins branch one more time before fading; same for hepatic veins ... about 2 per branch
 // into the Z axes"; "umbilical vein ... extend it a little then branch it into the liver"). Each host vein gets two children that leave it part-way along its end and spread apart as they
 // run on into the liver, one forward and one back in depth, fading out (portal veins, the umbilical vein) or in (hepatic veins) the way the host does. They are decoration on the host's own
-// course (a tributary group, like the 2D figure's fans), derived from it: no new edges, flows or numbers.
-import { PLACED_BRANCHES, PLACED_PATH_2D, PLACED_SPLIT, to2D } from '../anatomy/placed-network.ts';
+// course (a tributary group, like the figure's fans), derived from it: no new edges, flows or numbers.
+import { PLACED_BRANCHES, PLACED_PATH_PLANE, PLACED_SPLIT, toPlane } from '../anatomy/placed-network.ts';
 import { firstPieceOf, lastPieceOf } from '../anatomy/whole-pieces.ts';
 
 type P2 = readonly [number, number];
@@ -49,8 +49,8 @@ const TREE_CACHE = new Map<string, Tree>();
 /** The approved placement's tree: the host's placed course runs on to its through branch's tip (placed-network.ts), and its side branch is the placed one, with its own depth. Flow order, as treeOf gives it. */
 function placedTree(id: string): Tree {
   const hit = TREE_CACHE.get(id); if (hit) return hit;
-  const sp = PLACED_SPLIT[id]!, side = to2D(sp.side);
-  const t: Tree = { through: PLACED_PATH_2D[id]!.map((p): P2 => [p[0], p[1]]) as P2[], side: { pts: side.pts, dz: side.pts.map(() => 0), zs: side.z }, q: sp.q };
+  const sp = PLACED_SPLIT[id]!, side = toPlane(sp.side);
+  const t: Tree = { through: PLACED_PATH_PLANE[id]!.map((p): P2 => [p[0], p[1]]) as P2[], side: { pts: side.pts, dz: side.pts.map(() => 0), zs: side.z }, q: sp.q };
   TREE_CACHE.set(id, t);
   return t;
 }

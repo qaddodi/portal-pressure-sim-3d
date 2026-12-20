@@ -122,7 +122,7 @@ test('a label draws the words of its own form: a station with no abbreviation ne
   assert.ok(lone.length > 0);
   for (const s of STATIONS) for (const f of ctl.stationForms(s)) assert.ok(f.text !== '', `${s.id} has a bare-number form`);
   for (const s of lone) assert.equal(ctl.stationForms(s).length, TWO_LINES[s.name] ? 2 : 1, `${s.id}: one form, and a second only for a name that may take two lines`);
-  // "Lower IVC" stays "Lower IVC": its 2D short form is another station's name
+  // "Lower IVC" stays "Lower IVC": its short form is another station's name
   assert.equal(stationById('IVCI')!.abbr, null);
   assert.equal(stationById('IVCS')!.name, 'IVC');
 });

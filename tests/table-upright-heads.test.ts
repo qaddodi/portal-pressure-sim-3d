@@ -4,11 +4,11 @@ import { readFileSync } from 'node:fs';
 
 // Capture 187c7e53, slide 13 (iPhone): the upright column heads rendered as one upright letter a line in reverse order, because writing-mode + rotate was not trusted.
 // The heads now lie by an ordinary transform on an inner word, and "No ascites" is sized to its two columns.
-const css = readFileSync('src/ui/css3d-over-2d.css', 'utf8');
+const css = readFileSync('src/ui/base-overrides.css', 'utf8');
 const tsx = readFileSync('src/ui/cards/TableCard.tsx', 'utf8');
 
 test('no table head ever stands upright: no vertical writing mode and no quarter turn on a head, anywhere in the styles', () => {
-  const sheets = ['src/ui/css3d-over-2d.css', 'src/ui/deck-ui.css', 'src/ui/styles/app-04-presenter.css'];
+  const sheets = ['src/ui/base-overrides.css', 'src/ui/deck-ui.css', 'src/ui/styles/app-04-presenter.css'];
   for (const f of sheets) {
     const t = readFileSync(f, 'utf8');
     for (const [, rule] of t.matchAll(/([^{}]*thead[^{}]*)\{([^}]*)\}/g)) assert.ok(!/writing-mode:\s*vertical|rotate:\s*180deg|rotate\(\s*-?90deg/.test(rule!), `${f}: a head rule turns text upright: ${rule}`);

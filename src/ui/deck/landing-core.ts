@@ -1,9 +1,9 @@
-// "The slide has landed" (2D presenter.js: the slide's own glows and marks, its time-lapse and its auto procedure all wait for the end of its move: the camera has landed, the new cards are
+// "The slide has landed" (the slide's own glows and marks, its time-lapse and its auto procedure all wait for the end of its move: the camera has landed, the new cards are
 // in sight and the change of patient has eased in; `paintOverlays`, `playLapse`, `procPlay` run after it). One signal for all of them: a position begins a landing, it is over once the
 // camera has been still and the cards all in for SEEN_MS together, and everything that waited is told once. Pure (the clock and the two probes are handed in), so a test walks it.
 
 export const MIN_MS = 200;      // never sooner than this after the press: the camera and the cards have not yet been told at the press itself
-export const SEEN_MS = 120;     // the camera still and every card in, for this long (2D CARDS_SEEN: the cards are in sight)
+export const SEEN_MS = 120;     // the camera still and every card in, for this long (the cards are in sight)
 export const POLL_MS = 40;
 import { LANDING_MS } from '../cards/arrival.ts';
 export const GIVE_UP_MS = LANDING_MS; // a landing that never settles (a follow that never ends) lands anyway: nothing waits for good

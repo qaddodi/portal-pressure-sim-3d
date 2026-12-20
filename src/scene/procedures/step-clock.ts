@@ -1,13 +1,13 @@
-// The stepped procedure's clock (2D proc-anim.js playProcedure: createReversible({ ms: 1, land: false })): a time t in ms of the procedure's own sequence that runs to a goal (a step's stop) at the
+// The stepped procedure's clock (proc-anim.js playProcedure: createReversible({ ms: 1, land: false })): a time t in ms of the procedure's own sequence that runs to a goal (a step's stop) at the
 // sequence's own pace forward and a little faster back, and when the goal changes mid-way (a Next or a Back pressed while a step is moving) turns round by slewing its VELOCITY over FLIP_MS rather than
 // switching sign in one frame. Position and velocity are continuous through the turn; from rest a move starts at full rate (the sequence's own curves give it a soft start); it lands exactly on the goal.
 // Pure: no clock, no scene. The layer steps it once a frame (scene/procedures/layer.ts).
 
-/** Going back through a step runs it backwards a little faster than forward (2D BACK_SPEED). */
+/** Going back through a step runs it backwards a little faster than forward. */
 export const BACK_SPEED = 1.6;
-/** The fast run that plays the rest of a step out when a Next comes on the last one (2D RUSH_SPEED). */
+/** The fast run that plays the rest of a step out when a Next comes on the last one. */
 export const RUSH_SPEED = 6;
-/** How long a turn round takes (2D D_FLIP). */
+/** How long a turn round takes. */
 export const FLIP_MS = 120;
 
 export interface StepClock {

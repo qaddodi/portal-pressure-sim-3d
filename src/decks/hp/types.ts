@@ -1,4 +1,4 @@
-// The shapes the copied 2D decks have (src/decks/hp/data/*.copied.ts). A slide's fields are the 2D deck's own, documented at the top of the 2D app's
+// The shapes the copied decks have (src/decks/hp/data/*.copied.ts). A slide's fields are the deck's own, documented at the top of
 // src/ui/decks.js; they are kept as written, so the type only names the ones the 3D layer reads and leaves the rest open.
 
 export type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
@@ -62,7 +62,7 @@ export interface CopiedSlide {
   visual?: string | null;
   compare?: Table[] | null;
   whatIf?: Table | null;
-  // what the 3D app adds to a slide (src/decks/overlay.ts merges these on at load; a copied 2D deck never has them, so a re-copy cannot touch them)
+  // what the 3D app adds to a slide (src/decks/overlay.ts merges these on at load; a copied deck never has them, so a re-copy cannot touch them)
   /** a second level tab beside `site` */
   also?: string | null;
   /** the 3D camera policy: the camera it replaces, the one it frames instead, and the context floor (overlay/frames.ts) */

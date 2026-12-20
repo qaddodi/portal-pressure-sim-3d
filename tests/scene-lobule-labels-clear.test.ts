@@ -30,7 +30,7 @@ for (const s of SIZES) for (const pill of [true, false]) for (const zones of [fa
       if (p.id.startsWith('z:')) continue;
       const it = c.items.find((i) => i.id === p.id)!, box = boxOf(p, it.ax, it.ay), form = it.forms[p.form]!;
       assert.ok(p.w > 12 && p.h > 8, `${p.id}: a real box (${p.w}x${p.h})`);
-      assert.ok(form.text !== '' && c.meta.get(p.id)!.forms[p.form]!.name !== '', `${p.id}: carries its name (2D never shows a lobule reading alone)`);
+      assert.ok(form.text !== '' && c.meta.get(p.id)!.forms[p.form]!.name !== '', `${p.id}: carries its name (a lobule reading is never shown alone)`);
       const gap = boxGap(box, it.ax, it.ay) - (it.vw ?? 0);
       assert.ok(gap > LEAD_ON, `${p.id}: its words stand ${gap.toFixed(1)} px from the vessel's edge, over ${LEAD_ON}`);
       assert.equal(p.leader, true, `${p.id}: has its leader`);
@@ -97,7 +97,7 @@ test('solver: clearLines puts a name where no line runs under it, as far from th
   for (let y = 0; y <= 400; y += 6) all.push([0, y, 400, y]);
   assert.equal(solve({ items: [base({ clearLines: true, reach: 300 })], view, blockers: [], lines: all }).placed.length, 1);
 });
-test('solver: a name the greedy order left out for a higher ranked one that could stand elsewhere is tried first (2D tries its orders)', () => {
+test('solver: a name the greedy order left out for a higher ranked one that could stand elsewhere is tried first (it tries its orders)', () => {
   // a corridor 22 px high holds one name; the higher ranked one has the choice of the corridor or the wide room, and takes the corridor first
   const items: Item[] = [
     base({ id: 'hi', pri: 90, ax: 100, ay: 100, forms: [{ text: 'High', w: 60, h: 18 }], dirs: ['E'] }),

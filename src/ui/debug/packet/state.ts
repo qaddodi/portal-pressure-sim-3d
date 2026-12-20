@@ -1,4 +1,4 @@
-// The state link of a bug packet (the 2D app's packet/state.js): an address that puts the app back where it was when someone pressed "What's wrong here?". The 3D app has no
+// The state link of a bug packet: an address that puts the app back where it was when someone pressed "What's wrong here?". The 3D app has no
 // share link, so the link is its own deep link (`?script=&slide=` or `?preset=`, src/ui/shell/deep-link.ts) with the rest of the screen in a `#x=` part (the look, the lens,
 // the view, the label level, the figure's switches, the screen's size). The deep link reader leaves `#x` alone, so the link opens in any build; applyExtras puts it on after boot.
 // `captureState` reads the stores, `cleanExtras` is read from an address anyone can edit, so it keeps only what the app can apply. Pure of the page except those two.
@@ -25,11 +25,11 @@ export interface Extras {
   /** the tool open on the screen (one of SHARE_SHEETS) */
   sheet?: string;
   look?: string; lens?: string; unit?: string; view?: string; labels?: string; figure?: Record<string, boolean>; running?: boolean; speed?: number; vw?: number; vh?: number; dpr?: number;
-  /** the figure's turn (degrees), zoom and pan (the 2D share link's `cam`, with the turn the 3D figure adds) */
+  /** the figure's turn (degrees), zoom and pan (the share link's `cam`, with the turn the 3D figure adds) */
   cam?: Cam;
   /** the vessel picked (a topology edge id) */
   sel?: string;
-  /** what was changed from the patient's own settings: the sliders (the 2D share link's `params`, a nested difference, not the whole tree) */
+  /** what was changed from the patient's own settings: the sliders (the share link's `params`, a nested difference, not the whole tree) */
   params?: Record<string, unknown>;
 }
 export interface PacketState { v: number; preset: string | null; script?: string; slide?: number; x: Extras; /** the last 60 s of what asked the figure to change (src/scene/intent-log.ts); in the packet, never in the link */ log?: unknown[] }
@@ -38,7 +38,7 @@ const UNSAFE = new Set(['__proto__', 'constructor', 'prototype']);
 const KEY = /^[\w .:-]{1,48}$/;
 const MAX_NODES = 400, MAX_DEPTH = 8, MAX_STR = 80, MAX_ARR = 64;
 
-/** Settings that differ between two parameter trees (the 2D app's diffParams): the nested object of what is different (arrays and leaves replaced whole), or null for none. */
+/** Settings that differ between two parameter trees: the nested object of what is different (arrays and leaves replaced whole), or null for none. */
 export function diffParams(base: unknown, now: unknown): Record<string, unknown> | null {
   if (!isObj(now)) return null;
   const out: Record<string, unknown> = {};
@@ -50,7 +50,7 @@ export function diffParams(base: unknown, now: unknown): Record<string, unknown>
   return Object.keys(out).length ? out : null;
 }
 
-/** The same difference as a flat list for people: { 'a.b.c': [was, now] } (the 2D app's changedFrom). */
+/** The same difference as a flat list for people: { 'a.b.c': [was, now] }. */
 export function changedFrom(base: unknown, now: unknown, path = '', out: Record<string, [unknown, unknown]> = {}): Record<string, [unknown, unknown]> {
   if (!isObj(now)) return out;
   for (const k of Object.keys(now)) {

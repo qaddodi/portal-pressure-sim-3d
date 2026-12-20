@@ -1,14 +1,14 @@
-// A conditional group of tributaries (the epigastric network of the caput, the umbilical and the caudate's own lane) is graded, not on or off: 2D draws it at the model's own `live`, 0 to 1
+// A conditional group of tributaries (the epigastric network of the caput, the umbilical and the caudate's own lane) is graded, not on or off: it is drawn at the model's own `live`, 0 to 1
 // (stage-tubes.js feeders: `fd.live = lv`, `fd.w = w * k * fk * (0.5 + 0.5 * lv)`), so alpha is `live` and the width is `0.5 + 0.5 * live` of its full one: a caput network fills in, thin and faint, as the
 // paraumbilical route is recruited, and thins out as it closes. Here that is a dither share (the object's `fade`, composed with the dive's and the Circuit's: scene.ts composeFade) and the vertex stage's
-// `liveW`. The model's number is smooth in model time but arrives in steps (and a new patient jumps it), so what is drawn chases it at the rate the 2D draw-on and retract times give (PRESENCE_TIMES.other: 1500 in,
+// `liveW`. The model's number is smooth in model time but stepped (a new patient jumps it), so the drawing chases it at the rate its draw-on and retract times give (PRESENCE_TIMES.other: 1500 in,
 // 1100 out), never faster: nothing is taken off or put on in one frame. An unconditional group (`when` none) is always 1: it has no timer and costs nothing.
 import type { VesselObject } from './vessel-object.ts';
 import { PRESENCE_TIMES } from './presence-track.ts';
 
-/** The 2D width share of a tributary group at `live`: half of it at none, all of it at 1. */
+/** The width share of a tributary group at `live`: half of it at none, all of it at 1. */
 export const liveWidth = (live: number): number => 0.5 + 0.5 * live;
-/** Below this a group is not drawn at all (2D binds a tributary or strand only while `live > 0.02`). */
+/** Below this a group is not drawn at all (a tributary or strand only while `live > 0.02`). */
 export const LIVE_FLOOR = 0.02;
 
 interface Entry { obj: VesselObject; conditional: boolean; target: number; cur: number; seen: boolean }
@@ -33,7 +33,7 @@ export class FeederLives {
     if (instant || !e.seen) { e.seen = true; e.cur = e.target; this.write(e); }
   }
 
-  /** Walks every group toward its model's `live` at the 2D in and out rates; true while one is on its way. `onChange` is called once if any group's drawing moved (the scene composes the fades again). */
+  /** Walks every group toward its model's `live` at its in and out rates; true while one is on its way. `onChange` is called once if any group's drawing moved (the scene composes fades again). */
   step(dtMs: number, onChange: () => void): boolean {
     let moving = false;
     for (const e of this.entries.values()) {

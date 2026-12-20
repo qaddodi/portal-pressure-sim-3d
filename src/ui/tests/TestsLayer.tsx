@@ -1,4 +1,4 @@
-// The Tests card (2D dock.js "Instruments card"): a card on the right of a wide screen, a sheet over the foot of a phone or an upright iPad, with a row of tabs (Pressure, IR,
+// The Tests card (dock.js "Instruments card"): a card on the right of a wide screen, a sheet over the foot of a phone or an upright iPad, with a row of tabs (Pressure, IR,
 // Doppler, Endoscopy, Ascites, Kidney, FibroScan, Readouts, Trials). Always in the page and fading; the instrument on show is remembered on the device.
 // The Tests button, the I key and the search commands open it through the shell's `tests` feature.
 import { SheetClip } from '../shell/SheetClip.tsx';
@@ -9,7 +9,7 @@ import { flushSync } from 'react-dom';
 import './tests.css';
 import './dock/dock-side.generated.css';
 import { useUi } from '../ui-store.ts';
-import { layoutOf, cardScale } from '../layout/rules2d.ts';
+import { layoutOf, cardScale } from '../layout/card-rules.ts';
 import { useTests, clearTestsFocus, takeTestsFocus } from './store.ts';
 import { PaneHost } from './Cv.tsx';
 import { TABS, PANE_ORDER, shortName, tinyName, PANES, type PaneId } from './panes.ts';
@@ -19,7 +19,7 @@ import { setTestsPlace } from './room.ts';
 import { publishPanel } from '../surface/room.ts';
 import { useColumnStep } from '../surface/wire.ts';
 import { steppedPlace } from '../surface/panel-place.ts';
-import { TAB_ICONS } from './copied/dock-words.copied.js';
+import { TAB_ICONS } from './kit/dock-words.js';
 import { CompareLine } from './CompareLine.tsx';
 import { ReadoutsPane } from './ReadoutsPane.tsx';
 import { startFeed } from './feed.ts';
@@ -37,9 +37,9 @@ import { PANEL_ROLE } from '../surface/kinds.ts';
 import { glideFigures } from './dock/figure-glide.ts';
 import { publishSideWidth } from './dock/app-classes.ts';
 import { useTestsStatus } from './dock/status.ts';
-import { runSegGlide } from '../treat/seg-glide.copied.ts';
-// @ts-ignore plain JS copied from the 2D app
-import { handOver } from './copied/hand-over.copied.js';
+import { runSegGlide } from '../treat/seg-glide.ts';
+// @ts-ignore plain JS copied
+import { handOver } from './kit/hand-over.js';
 import { D_FLIP, EASE_IN } from '../motion.ts';
 import { M } from '../shell/metrics.ts';
 import { topBarH } from '../shell/room.ts';
@@ -49,7 +49,7 @@ import { LazyBoundary } from '../shell/LazyBoundary.tsx';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { Fade, fadeAttrs } from '../fade.tsx';
 
-// each instrument is its own file in its own folder (a thread works in one folder; the stubs say "not in the 3D app yet" until the instrument lands)
+// each instrument is its own file in its own folder (a thread works in one folder; the stubs say "not ready yet" until the instrument lands)
 // (the loaders are dock/lazy.ts's: one import each, so a tab touched, a card opened or an idle moment asks for the code before the pane is wanted)
 // (the Pressure tab is Along the circuit alone: the one pane, no switch)
 const ProfilePane = lazyRetry(() => import('./profile/ProfilePane.tsx').then((m) => ({ default: m.ProfilePane })));
@@ -88,7 +88,7 @@ const BUILT: Partial<Record<PaneId, (p: PaneProps) => ReactNode>> = {
 
 
 /** One pane of the card. A pane that is going out stays where it stood (the same element, so what it holds is not built again) and fades over the new one, already drawn beneath it
- *  (2D dock.js paneOut: D_FLIP, EASE_IN, forwards), then goes. */
+ *  (dock.js paneOut: D_FLIP, EASE_IN, forwards), then goes. */
 function Pane({ id, cls, leaver, done, children }: { id: PaneId; cls: string; leaver?: number; done(k: number): void; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -130,7 +130,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
   const roles = cardScale({ vw: vp.w, vh: vp.h, layout, part: 'data' });
   const side = place.kind === 'side';
 
-  // the body's own size, kept by an observer (the plots follow it, 2D dock.js sizeObserver; it is never read in a frame)
+  // the body's own size, kept by an observer (the plots follow it, dock.js sizeObserver; it is never read in a frame)
   const bodyRef = useRef<HTMLDivElement>(null), cardRef = useRef<HTMLElement>(null), posRef = useRef<HTMLDivElement>(null), dividerRef = useRef<HTMLDivElement>(null);
   const [bodyH, setBodyH] = useState<number | null>(null);
   const bodyW = useRef(0);
@@ -143,16 +143,16 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
   }, []);
   const bodyNow = bodyH ?? Math.max(0, place.rect.h - HEAD_H);
 
-  // two instruments at once where there is room for both (2D canSplit: the side card is one short height, so two never share it there; a card 1000 px wide or more, or in focus, may)
+  // two instruments at once where there is room for both (canSplit: the side card is one short height, so two never share it there; a card 1000 px wide or more, or in focus, may)
   const canSplit = focus || (side ? place.maxH >= 620 && bodyNow >= 600 : place.rect.w >= 1000);
   const split = !!second && canSplit;
   const vars = side ? sideVars(place.rect.w, bodyNow, split ? 2 : 1) : place.vars;
 
-  // the model's samples are kept from the first frame, open or not (2D: the Chart's record and the Doppler's trace start with the first frame)
+  // the model's samples are kept from the first frame, open or not (the Chart's record and the Doppler's trace start with the first frame)
   useEffect(() => { startFeed(); }, []);
-  // every segmented control and tab row has one gliding piece (2D seg-glide.js)
+  // every segmented control and tab row has one gliding piece (seg-glide.js)
   useEffect(() => runSegGlide(), []);
-  // the instruments that load after the first paint come in when the card opens, and when the app is idle (2D load(), main.js lazy())
+  // the instruments that load after the first paint come in when the card opens, and when the app is idle (load(), main.js lazy())
   useEffect(() => { if (open) needAll(); }, [open]);   // (when the app is idle the preload ladder reads them in, one a slot: boot/warm.ts)
   // (the Tests button and the instrument buttons are wired by the slot that loads this chunk, ui/tests/TestsSlot.tsx, so a tap before it is in still opens the card)
   // a card that was pulled shut (surface/sheet-pull.ts) closed without a leave of its own: opening again takes the mark off, so the next close is the usual one
@@ -165,20 +165,20 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
     publishPanel('tests', up ? { rect: place.rect, side: place.kind === 'side' ? 'right' : 'foot', fills: place.focus } : null);
     return () => { setTestsPlace(null); publishPanel('tests', null); };
   }, [open, away, place]);
-  // a sideways phone's play bar ends at the card (2D putWidth: --side-ws-w on .app)
+  // a sideways phone's play bar ends at the card (putWidth: --side-ws-w on .app)
   useEffect(() => {
     const app = document.getElementById('app');
     publishSideWidth(app, open && !away && side ? place.rect.w : null);
     return () => publishSideWidth(app, null);
   }, [open, away, side, place.rect.w]);
-  // a turn of the device hands the card from its side layout to its sheet or back: every scroller goes back to its top (2D hand-over.js, F35)
+  // a turn of the device hands the card from its side layout to its sheet or back: every scroller goes back to its top (hand-over.js, F35)
   const placed = useRef<{ mode?: string }>({});
   useEffect(() => {
     const body = bodyRef.current;
     handOver(placed.current, side ? 'side' : 'sheet', [body, ...(body ? Array.from(body.querySelectorAll('.dock-pane, .instrument-view')) : [])]);
   }, [side]);
 
-  // the tab row never scrolls: a wide card shows the full names, a narrower one the short names, the tightest only the open tab's name (2D dock.js fitTabs). The one
+  // the tab row never scrolls: a wide card shows the full names, a narrower one the short names, the tightest only the open tab's name (dock.js fitTabs). The one
   // panel head measures it and steps the names (surface/tab-fit.ts tabRow); in a tight row the tabs slide from where they stood (surface/Tabs.tsx).
   const tab = pane;
   const tabRef = useRef(tab);
@@ -193,7 +193,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
     if (tabEl && takeTestsFocus()) tabEl.focus({ preventScroll: true });
   }, [open, away, pane]);
 
-  // Tests left by the close button, Esc or the Tests button with focus inside: focus goes back to the Tests button (2D dock.js close)
+  // Tests left by the close button, Esc or the Tests button with focus inside: focus goes back to the Tests button (dock.js close)
   const wasOpen = useRef(open);
   useEffect(() => {
     if (wasOpen.current && !open && cardRef.current?.contains(document.activeElement)) document.getElementById('tabInstruments')?.focus();
@@ -202,7 +202,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
 
   // a tab chosen (a tap, or the arrow keys, Home and End: the one tab strip's, surface/Tabs.tsx; only the open tab is in the tab order)
   const onTab = (id: PaneId) => { if (live.current.sheetSize === 2) onGrab(); if (useTests.getState().picking && id !== tabRef.current) useTests.getState().pickSecond(id); else show(id); };
-  // Esc inside the card: ends a pick, takes a focused instrument back to open, else closes it (2D workspace keydown)
+  // Esc inside the card: ends a pick, takes a focused instrument back to open, else closes it (workspace keydown)
   const onCardKey = (e: KeyboardEvent<HTMLElement>) => { if (e.key !== 'Escape') return; useTests.getState().back(); e.stopPropagation(); };
 
   // ── a tab changes: the pane is built first, hidden, and swaps in while the old one fades out (dock/swap.ts); a swipe pages with the finger (the one tab swipe, surface/tab-swipe.ts) ──
@@ -274,7 +274,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
     return () => { off(); removeGuide(); };
   }, []);
 
-  // ── what is in the body: the pane on show, a second instrument, a pane being built, the swipe's neighbour, and panes fading out, each in the 2D dock's fixed order ──
+  // ── what is in the body: the pane on show, a second instrument, a pane being built, the swipe's neighbour, and panes fading out, each in the dock's fixed order ──
   const status = useTestsStatus();
   const slots: { id: PaneId; cls: string; leaver?: number }[] = [];
   const add = (id: PaneId, cls: string, leaver?: number) => { if (!slots.some((s) => s.id === id)) slots.push({ id, cls, leaver }); };
@@ -290,7 +290,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
   const room = place.kind === 'sheet' && !twoCol && sheetSize !== 2 ? Math.floor(place.rect.h - HEAD_H - AROUND.pad) : undefined;
   const render = (id: PaneId) => {
     const body = BUILT[id];
-    // (no element between the pane and its view: 2D's child rules, .dock-pane > .instrument-view, reach it; the provider says this is the dock, where the 2D stylesheet sizes every box)
+    // (no element between the pane and its view: the child rules, .dock-pane > .instrument-view, reach it; the provider says this is the dock, where the stylesheet sizes every box)
     if (!body) return <p className="t-note t-pane">{notYet(PANES[id].name)}</p>;
     const fill = fillsRoom(place.kind, sheetSize);
     return <PaneHost.Provider value="dock">{body({ narrow, plot: vars.plot, square: vars.square, noteAside, tight, side: twoCol, sideBelly, fill,
@@ -300,10 +300,10 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
   const style = {
     width: place.rect.w, height: place.rect.h, transform: `translate(${Math.round(place.rect.x)}px, ${Math.round(place.rect.y)}px)`,
     ['--t-sm' as string]: `${Math.max(12, Math.round(roles.lab))}px`, ['--t-plot' as string]: `${vars.plot}px`, ['--t-square' as string]: `${vars.square}px`,
-    // (a pane whose least does not fit the sheet keeps its least and scrolls in the card: css3d-over-2d.css, pane-need.ts)
+    // (a pane whose least does not fit the sheet keeps its least and scrolls in the card: base-overrides.css, pane-need.ts)
     ...(scrollMin ? { ['--pane-min' as string]: `${scrollMin}px` } : null),
   } as CSSProperties;
-  // the sizes 2D's dock hands its panes (dock.js sizeObserver: --plot-h, --square-size on the workspace)
+  // the sizes the dock hands its panes (dock.js sizeObserver: --plot-h, --square-size on the workspace)
   const card = { ['--plot-h' as string]: `${vars.plot}px`, ['--square-size' as string]: `${vars.square}px`, ['--instrument-w' as string]: `${place.rect.w}px` } as CSSProperties;
   const slotOf = (id: PaneId) => (split && second === id ? 2 : 1);
   const tabItems: TabItem[] = TABS.map((id) => {

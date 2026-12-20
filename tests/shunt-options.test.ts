@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cardFor, type Verb } from '../src/ui/action/cards.ts';
-import { CUSTOM_EDGES } from '../src/scene/circuit/data.copied.ts';
+import { CUSTOM_EDGES } from '../src/scene/circuit/data.ts';
 
 const STENT_LIKE = new Set(['stent', 'narrow', 'clot', 'diameter', 'waist', 'waistD', 'site', 'ends']);
 const changes = (vs: readonly Verb[]): string[] => vs.filter((v) => v.type !== 'read' && v.type !== 'stat' && v.type !== 'about' && v.id !== 'doppler').map((v) => `${v.type}:${v.id ?? ''}`);

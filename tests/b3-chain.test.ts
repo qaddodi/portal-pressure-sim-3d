@@ -57,3 +57,21 @@ test('the shader places a head by A + B s along the root stream, and runs it thr
   assert.match(VESSEL_FS, /clamp\(ends\.x, 0\.0, 1\.0\)/);
   assert.match(VESSEL_FS, /uniform sampler2D chainTex;/);
 });
+
+test('a speed that only creeps toward its mean is no change: the chain settles, so the flow marks are ambient and the figure rests at 15 a second on a phone (19 Dec: m drifting 3e-5 a frame kept it at 60)', () => {
+  const c = new StreamChain();
+  const drawn = (id: string) => INFO.some((i) => i?.id === id);
+  let v = 3, t = 0;
+  const creeping = () => ({ stream: () => ({ D: 0, vd: 0, vSlow: v, sgn: 1 }), flowOf: () => 5, moving: false }) as unknown as Streams;
+  for (; t < 5000; t += 16) { v += (3.0001 - v) * 0.01; c.step(t, creeping(), drawn); }
+  let moved = 0; const v0 = c.texture.version;
+  for (let i = 0; i < 60; i++, t += 16) { v += (3.0001 - v) * 0.01; if (c.step(t, creeping(), drawn)) moved++; }
+  assert.equal(moved, 0, `${moved} of 60 frames at rest were taken for a change`);
+  assert.equal(c.texture.version, v0, 'and nothing was sent to the GPU again');
+  v = 4; c.step(t += 16, creeping(), drawn);
+  assert.ok(c.texture.version > v0, 'a real change of speed is still taken');
+  assert.equal(c.reshaping, false, 'and its easing is ambient: no link was made or broken');
+  const someGone = (id: string) => drawn(id) && id !== 'PV_TRUNK';
+  c.step(t += 16, creeping(), someGone);
+  assert.equal(c.reshaping, true, 'a vessel no longer drawn breaks links: a change the eye follows, at the display\'s rate');
+});

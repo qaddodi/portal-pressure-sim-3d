@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-// 2D's teaching card (presenter-question.js) is its title, equation, line, caveat and cite: no kicker row above the title. A card never pages (owner, 28 Nov, e5ff861c: words that do not fit are cut into
+// The teaching card (presenter-question.js) is title, equation, line, caveat and cite: no kicker row above the title. A card never pages (owner, 28 Nov, e5ff861c: words that do not fit are cut into
 // more slides), so it carries no page count either, and no style for one stays behind.
 test('the teaching card has no kicker row and no page count', () => {
   const src = readFileSync('src/ui/cards/TeachingCard.tsx', 'utf8');
@@ -22,7 +22,7 @@ test('the name tab is hidden wherever the level tab shows', () => {
 
 // Capture af88a9c2, Sites and causes 13 (iPad upright): "No ascites" ran past the table's edge. The small-size rule for the cell lost to `td.num`'s body size on specificity; it now carries `.num`.
 test('the "No ascites" cell rule stands above the number cells\' size', () => {
-  const css = readFileSync('src/ui/css3d-over-2d.css', 'utf8');
+  const css = readFileSync('src/ui/base-overrides.css', 'utf8');
   assert.match(css, /\.pz-table td\.num\.none \{ font-size: 12px; white-space: normal;/);
   assert.ok(!/\n\s*\.pz-table td\.none \{ font-size: 12px/.test(css), 'no weaker copy of the rule');
 });

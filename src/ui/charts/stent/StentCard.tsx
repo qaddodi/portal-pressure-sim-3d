@@ -10,6 +10,7 @@ import { stentGate } from '../../../engine/hales/portal/topology.js';
 import './stent.css';
 import { useWidthFit } from '../../talk/room-fit.ts';
 import { useToolRoomValue } from '../../talk/tool-room.ts';
+import { Control } from '../../surface/Button.tsx';
 
 export type StentShow = 'lumen' | 'trace' | 'loss' | 'card';
 export type StentLens = 'velocity' | 'pressure' | 'loss';
@@ -17,20 +18,20 @@ export type StentLens = 'velocity' | 'pressure' | 'loss';
 export interface StentCardProps {
   /** which stent: the TIPS or the DIPS */
   vessel?: StentId;
-  /** what it shows (the 2D tool's `show`): the side view (`lumen`), the traces along it (`trace`), where the pressure goes (`loss`), or `card`: the side view with one switch (Pressure | Velocity | Where it goes). Default ['lumen']. */
+  /** what it shows: the side view (`lumen`), the traces (`trace`), where pressure goes (`loss`), or `card`: the side view with a switch (Pressure | Velocity | Where it goes). Default ['lumen']. */
   show?: StentShow[];
-  /** `card`'s starting lens (2D `lens`) */
+  /** `card`'s starting lens (`lens`) */
   lens?: StentLens;
-  /** the side view's lumen is coloured by the figure's lens (src/scene/lenses/measure.ts), so a slide's own `color` is not read; whether the Pressure | Velocity switch shows (2D `colorSwitch !== false`) */
+  /** the side view's lumen is coloured by the figure's lens (src/scene/lenses/measure.ts), so a slide's `color` is not read; whether the Pressure | Velocity switch shows (`colorSwitch !== false`) */
   color?: 'velocity' | 'pressure';
   colorSwitch?: boolean;
-  /** the chart the trace shows (2D `pick`) and which charts it offers (2D `panels`) */
+  /** the chart the trace shows (`pick`) and which charts it offers (`panels`) */
   pick?: Panel;
   panels?: Panel[];
-  /** where the staircase starts: 'ppg' (the veins outside the stent take their share) or 'stent' (the stent's own drop), and a fixed top for its scale, mmHg (2D `to`, `max`) */
+  /** where the staircase starts: 'ppg' (the veins outside the stent take their share) or 'stent' (the stent's own drop), and a fixed top for its scale, mmHg (`to`, `max`) */
   to?: 'ppg' | 'stent';
   max?: number;
-  /** the Doppler third this slide reads, a band behind it (2D `gate`); 'site' is the tightest place */
+  /** the Doppler third this slide reads, a band behind it (`gate`); 'site' is the tightest place */
   gate?: 'proximal' | 'mid' | 'distal' | 'site';
   /** the slide's fingerprint (what its tiles show: the card draws the stent those numbers came from) */
   fp?: Record<string, unknown> | null;
@@ -46,12 +47,12 @@ const PICK_NAMES: Record<Panel, string> = { pressure: 'Pressure', energy: 'Energ
 function Switch<T extends string>({ label, items, value, onPick }: { label: string; items: [T, string][]; value: T; onPick(v: T): void }) {
   return (
     <div className="pz-stent-sw" role="group" aria-label={label}>
-      {items.map(([k, name]) => <button key={k} type="button" className="pz-stent-btn" data-t={name} aria-pressed={k === value} onClick={() => onPick(k)}>{name}</button>)}
+      {items.map(([k, name]) => <Control key={k} type="button" className="pz-stent-btn" data-t={name} aria-pressed={k === value} onClick={() => onPick(k)}>{name}</Control>)}
     </div>
   );
 }
 
-/** The stent cards of a TIPS or DIPS slide (tool kind 'stent'): the side view, the traces along it and the staircase of where its pressure goes, with the 2D card's switches. */
+/** The stent cards of a TIPS or DIPS slide (tool kind 'stent'): the side view, the traces along it and the staircase of where its pressure goes, with the card's switches. */
 export function StentCard({ vessel = 'TIPS', show: showIn = ['lumen'], lens: lensIn = 'pressure', colorSwitch = true, pick: pickIn, panels, to, max, gate, fp = null, frame = null, params = null }: StentCardProps) {
   // (on a slide: drawn narrower where the data card's room is short, its words at their own size: talk/room-fit.ts useWidthFit; no room off a slide)
   const box = useRef<HTMLDivElement>(null), narrow = useWidthFit(box, useToolRoomValue());

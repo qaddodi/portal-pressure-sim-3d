@@ -2,31 +2,32 @@
 // Pure numbers in, numbers out (no DOM): the cards measure their own height and hand it in, the scene's camera takes `free`
 // and frames the subject there by shifting its projection (docs/look-and-feel.md section 8).
 //
-// The places are the 2D app's (owner, 19 Nov 2026: iPhone, iPhone on its side, iPad and Mac "should all be the same if not better"); the numbers are in
-// rules2d.ts and tests/ui-parity-2d.test.ts holds them to the 2D app's:
+// The places are these (owner, 19 Nov 2026: iPhone, iPhone on its side, iPad and Mac "should all be the same if not better"); the numbers are in
+// card-rules.ts and tests/card-rules-parity.test.ts holds them to them:
 //   Mac, iPad on its side (wide, short): the words' card at the top left, the data card UNDER it at the same width, a gap of 0.6 margin; a pair a little too
-//     tall rises into the top margin (never closer than 4 px). Where it still does not fit the pair stays stacked (the 2D app shrinks the data card's blocks;
+//     tall rises into the top margin (never closer than 4 px). Where it still does not fit the pair stays stacked (the data card's blocks shrink;
 //     here nothing shrinks, so the words page). The Back / Next pill stands at the lower right of the screen.
 //   iPhone upright, iPad upright (stack, tab): the data card on top, the figure between, the words' card at the foot (the pill stands inside it, at its lower right), planned from measured heights
-//     (phonePlan, then the shared column): both cards are always up; the figure keeps its 2D floor, the data card keeps what the words leave (never under 40% of the column); a slide whose words
+//     (phonePlan, then the shared column): both cards are always up; the figure keeps its floor, the data card keeps what the words leave (never under 40% of the column); a slide whose words
 //     are still taller is cut into more slides (no card pages, SPLIT_PAGES). A card standing alone is capped at its room too, never drawn past the screen.
 //   iPhone on its side (Mohammad, 23 Nov 2026, docs/approved/landscape-phone.md): ONE card column at the left, the words centred top to bottom and the instrument under it, bleeding off the foot
 //     (a swipe up slides both until the instrument is centred); the figure has the rest of the screen to the right. The pill stands at the foot of the figure's column; the credit stands in the foot
-//     of the words' card. A card with no neighbour stands as tall as the safe band allows (loneCap). (The 2D wallet and the two side columns are gone.)
+//     of the words' card. A card with no neighbour stands as tall as the safe band allows (loneCap). (The wallet and the two side columns are gone.)
 
 import type { DeviceClass, Rect, Viewport } from './device.ts';
 import { deviceClass } from './device.ts';
 import { NARROW_STAGE, halfFor } from '../../scene/camera/shots.ts';
 import {
   layoutOf, isSideways, margin, wideEdge, cardWidth, sideColW, pairGap, FIG_MIN, figFloorOf, phonePlan, GRIP, type Layout,
-} from './rules2d.ts';
+} from './card-rules.ts';
 import { COL_SHARE, PHONE_EDGE } from './column.ts';
 
 export type CardId = 'title' | 'case' | 'teach' | 'ladder' | 'table' | 'check' | 'visual';
 /** `words` is the left or top card (title, case, teaching line, quick check); `data` is the card of numbers. */
 export type Slot = 'words' | 'data';
 
-export interface Need { id: CardId; slot: Slot; /** a `visual` card's 2D visual (table, plane, walls…): its width is that kind's */ visual?: string; /** natural height at this plan's width for it (px); 0 until measured */ h: number; /** a data card whose instrument was held to its room: the height it would stand at with every picture at the height it wants (Plan 43); absent: its own h */ want?: number; /** a data card whose content cannot go smaller (its fit is spent and it still stands taller than its room): it keeps its measured height and the words page instead (Mohammad's rule: nothing clipped; Variceal bleed 14, stress capture c0d955e1) */ hold?: boolean; /** a data card that keeps its own size on every slide (cards/keeps-size.ts): it is never boxed under its content; the figure gives up the room it lacks, down to FIG_GIVE of its floor, then the card is held as a `hold` card is */ keeps?: boolean }
+// lint-ok long-line: as it stood, one word changed
+export interface Need { id: CardId; slot: Slot; /** a `visual` card's flat visual (table, plane, walls…): its width is that kind's */ visual?: string; /** natural height at this plan's width for it (px); 0 until measured */ h: number; /** a data card whose instrument was held to its room: the height it would stand at with every picture at the height it wants (Plan 43); absent: its own h */ want?: number; /** a data card whose content cannot go smaller (its fit is spent and it still stands taller than its room): it keeps its measured height and the words page instead (Mohammad's rule: nothing clipped; Variceal bleed 14, stress capture c0d955e1) */ hold?: boolean; /** a data card that keeps its own size on every slide (cards/keeps-size.ts): it is never boxed under its content; the figure gives up the room it lacks, down to FIG_GIVE of its floor, then the card is held as a `hold` card is */ keeps?: boolean }
 export interface Placed { id: CardId; slot: Slot; rect: Rect }
 export interface Strip { id: CardId; slot: Slot; rect: Rect }
 export interface Plan {
@@ -38,7 +39,7 @@ export interface Plan {
   strip: Strip | null;
   /** Always false now (Plan 42): a phone never closes a card on its own; the wallet (an iPhone on its side) and the reader's dock are the only strips. Kept so callers read one shape. */
   shut: boolean;
-  /** The reader put the data card away (2D's dock: a swipe up on it, a tap on its edge brings it back): it stands as a GRIP-px edge at the top and the figure has the room it left (a phone or an upright iPad, both cards up). */
+  /** The reader put the data card away (swipe it up, tap its edge to bring it back): it stands as a GRIP-px edge at the top and the figure gets the room (phone or upright iPad, both cards up). */
   docked: boolean;
   /** Where the data card stands in its own place while it is docked (it stays up, slid away to its edge by a translate: ui/cards/dock.ts), so a drag brings it back from there. */
   tucked: Rect | null;
@@ -62,7 +63,7 @@ export interface Plan {
 }
 
 const GAP = 16;       // room kept between a card and the figure's free rectangle
-/** The Back / Next pill (the 2D app's .pz-bar): 44 px tall; back, the count, next, the settings and Exit (an iPhone on its side: the count, the settings and Exit). */
+/** The Back / Next pill (.pz-bar): 44 px tall; back, the count, next, the settings and Exit (an iPhone on its side: the count, the settings and Exit). */
 export const BAR_H = 44;
 /** Where the figure's room starts at the top in a talk (the shell's top bar is away, data-mode="deck"): the camera's own room (`free`) and every writer of words on the figure start
  *  here, so a station the camera frames near the top keeps a spot for its name above it (review 3 Dec P-03: a fixed 56 px band, the hidden top bar's, was kept off while the camera framed into it).
@@ -103,7 +104,7 @@ export const pillExtra = (vp: Pick<Viewport, 'w' | 'h'>, recording: boolean): nu
   const l = layoutOf(vp.w, vp.h);
   return l === 'stack' || isSideways(vp.w, vp.h) ? phoneCell(vp) : 44;
 };
-/** An iPhone's credit stands in a row of its own at the foot of the words card (2D app-05 `.pz-cred`: "no bare spot at 12 px on most slides, 15 Oct"), so a card's words never run under it: the row is part of the card's foot,
+/** An iPhone's credit has its own row at the foot of the words card (app-05 `.pz-cred`: "no bare spot at 12 px on most slides, 15 Oct"), so words never run under it: the row is part of the foot,
  *  the pill and the key stand this much higher, and the card's foot padding (deck-ui.css) is this much deeper. A short phone (600 px tall or less) has no room for the row: there the credit floats (shell/Credit.tsx). */
 export const CRED_ROW = 20;
 export const credRow = (vp: Viewport): number => ((layoutOf(vp.w, vp.h) === 'stack' || layoutOf(vp.w, vp.h) === 'tab') && vp.h > 600 ? CRED_ROW : 0);   // (an upright iPad too: its floating credit hunted across vessels where a card reached its foot band, capture af1c51a0)
@@ -165,7 +166,7 @@ export function cardColumn(vp: Viewport): { left: number; w: number } {
   const tab = layoutOf(vp.w, vp.h) === 'tab', w = Math.round(vp.w * (tab ? COL_SHARE : 1) - (tab ? 0 : 2 * PHONE_EDGE));
   return { left: tab ? Math.round((vp.w - w) / 2) : Math.max(PHONE_EDGE, vp.safe.left), w };
 }
-/** Where the pill stands: lower right of a wide screen (2D `pzb-pill`), at the lower right of the words' card on a phone and an upright iPad,
+/** Where the pill stands: lower right of a wide screen (`pzb-pill`), at the lower right of the words' card on a phone and an upright iPad,
  *  at the foot of the figure's column on a sideways phone. */
 export function barOf(vp: Viewport): BarPlace {
   const { safe } = vp;
@@ -189,14 +190,14 @@ export function barOf(vp: Viewport): BarPlace {
   return { edge: 'foot', rect: { x, y, w, h: BAR_H } };
 }
 
-/** The cards that stand alone in the middle of the screen (2D: the outline's and the quick check's `.pz-panel`, a case's `.pz-case`): they have no data card beside them and the page behind them is veiled.
- *  Measures are 2D's own CSS (styles app-04-presenter.css .pz-panel, .pz-case; app-05 .pz.stack .pz-panel), worked out from the screen. */
+/** The cards that stand alone in the middle of the screen (the outline's and the quick check's `.pz-panel`, a case's `.pz-case`): no data card stands beside them and the page behind them is veiled.
+ *  Measures are its own CSS (styles app-04-presenter.css .pz-panel, .pz-case; app-05 .pz.stack .pz-panel), worked out from the screen. */
 export type CentredKind = 'panel' | 'case';
 export const centredKind = (id: CardId): CentredKind | null => (id === 'title' || id === 'check' || id === 'visual' ? 'panel' : id === 'case' ? 'case' : null);
 const clampN = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-/** 2D's `--pzh`: 1vh, and on a portrait screen 700 px or wider the smaller of 1vh and .75vw. */
+/** `--pzh`: 1vh, and on a portrait screen 700 px or wider the smaller of 1vh and .75vw. */
 export const pzhOf = (vp: Viewport) => (vp.h > vp.w && vp.w >= 700 ? Math.min(vp.h / 100, (0.75 * vp.w) / 100) : vp.h / 100);
-/** The 2D visual a centred panel is (its width is that kind's): the outline, the quick check, or a visual slide's own. */
+/** The visual a centred panel is (its width is that kind's): the outline, the quick check, or a visual slide's own. */
 export const panelVisual = (n: { id: CardId; visual?: string }): string => (n.id === 'title' ? 'outline' : n.id === 'check' ? 'check' : n.visual || 'table');
 /** A centred card's box: its width, its tallest, the top of its room, the room's height and `foot`, the lowest its foot may stand (above the pill where the card's column meets it). */
 export interface CentredBox { w: number; maxH: number; top: number; room: number; foot: number }
@@ -243,7 +244,7 @@ export function centredBox(vp: Viewport, kind: CentredKind, visual = 'outline'):
   if (!isSideways(vp.w, vp.h)) {
     // a wide screen's reading widths (app-09 .pz-rw-*): the outline, the table, the quick check, a chart, a plane, in the teaching card's body size B
     const B = clampN(2.311 * pzh, 17, 28), at = (n: number, share: number) => Math.min(n * B, share * vp.w);
-    // (the six ladders, 2D's `.pz-panel.fill`, keep the screen's width: every other panel is a reading width)
+    // (the six ladders, `.pz-panel.fill`, keep the screen's width: every other panel is a reading width)
     if (visual !== 'ladders') w = visual === 'outline' ? at(50, 0.82) : visual === 'check' ? at(42, 0.82) : visual === 'plane' || visual === 'ranked' ? at(48, 0.74) : at(54, 0.82);
   }
   const top = Math.max(m, safe.top), foot = Math.round(wideFoot(vp, Math.round(w), vp.h - Math.max(m, safe.bottom)));
@@ -253,13 +254,13 @@ export function centredBox(vp: Viewport, kind: CentredKind, visual = 'outline'):
 /** How many widths a card may take on this screen: one. A phone on its side has the one side column (the title steps down, then the words page, instead of widening the card). */
 export function stepsFor(_vp: Viewport, _pair: boolean): number { return 1; }
 
-/** The width of every card on this screen (px): one width for both cards, as in the 2D app (a phone on its side: its side column). `step` is kept for callers; there is one width. */
+/** The width of every card on this screen (px): one width for both cards (a phone on its side: its side column). `step` is kept for callers; there is one width. */
 export function widthOf(vp: Viewport, _pair = false, _step = 0): number {
   return Math.round(cardWidth(vp.w, vp.h, layoutOf(vp.w, vp.h)));
 }
 
 /** The top of a group of cards `total` px tall (the words, the gap and the data card, or one card) on a screen `H` tall: the group is centred top to bottom as ONE, so the room above it equals the room below
- *  (2D presenter-ladders.js, "the stacked pair shorter than the screen is centred top to bottom as one (equal room above and below, never closer than one margin to the top or the controls)":
+ *  (presenter-ladders.js, "the stacked pair shorter than the screen is centred top to bottom as one (equal room above and below, never closer than one margin to the top or the controls)":
  *  `max(0, min((H - stackH) / 2 - top0, foot - top0 - stackH))`). `top0` is the least room above, `foot` the lowest the group may reach (the screen's margin, or the pill's top when the column runs over it). A group too
  *  tall for that stays at `top0` (the caller lets it rise into the margin). Root of "the stack sits high with a big gap below" (Mohammad, 20 Nov): the planner used to start every wide pair at the top margin. */
 export const pairTop = (H: number, total: number, top0: number, foot: number): number => top0 + Math.max(0, Math.min((H - total) / 2 - top0, foot - top0 - total));
@@ -340,7 +341,7 @@ export function planLayout(
     let figGive = 0;
     const plan = phonePlan({ room, dtop, data: dh, dmax, lip: 0, regular: wh, mine: Math.round(0.62 * vp.h), grip: GRIP, figMin: FIG_MIN(vp.h), figFloor: figFloorOf(vp.h), gone: !data, hasData: !!data });
     // A phone never closes a card on its own (Plan 42, Mohammad 23 Nov: "a card is supposed to be up"). With both cards the column between the data card's top and the words card's foot
-    // (the figure keeps its 2D floor) is shared: the data card keeps what the words leave, never under 40% of the column; the words take the rest and page when they are taller.
+    // (the figure keeps its floor) is shared: the data card keeps what the words leave, never under 40% of the column; the words take the rest and page when they are taller.
     // `shut` and the strip stay for the wallet (an iPhone on its side) and the reader's own dock only.
     // (the column the two cards share: what is left of the screen once the figure has its floor)
     const col = bottom - dtop - figFloorOf(vp.h) - 2 * CARD_GAP;
@@ -366,7 +367,7 @@ export function planLayout(
       maxH.data = dmax;
     }
     short = !!data && !!words && (data.want ?? 0) > maxH.data + 0.5;   // (the instrument was held short by this room: the title steps first, Plan 43)
-    // 2D's dock: the reader's choice (kept from slide to slide) puts the data card away to its edge at the top; the words stay where they are
+    // the dock: the reader's choice (kept from slide to slide) puts the data card away to its edge at the top; the words stay where they are
     docked = dock && !!data && !!words;
     // Two cards never stand on each other, and the figure never gives up its floor (Stiffness 12 page 2, capture 572259fd: a words card of 645 px under a 240 px instrument on a 894 px phone;
     // Variceal bleed 14 and TIPS complete 4, capture 49141fb9: an instrument as tall as 547 px left the figure a speck). The figure's floor holds first: when the two cards together are taller
@@ -391,7 +392,7 @@ export function planLayout(
     // title stood above the screen). The plan reports it in `overflow` from its measured height, as for a pair.
     if (!(words && data)) { dh2 = Math.round(Math.min(dh, maxH.data)); wh2 = Math.round(Math.min(wh, maxH.words)); }
     if (data && !docked) placed.push({ id: data.id, slot: 'data', rect: { x, y: dtop, w, h: dh2 } });
-    if (data && docked) { strip = { id: data.id, slot: 'data', rect: { x, y: dtop, w, h: GRIP } }; tucked = { x, y: dtop, w, h: dh }; }   // (2D's closed data card: its edge, GRIP px; the card itself stays up under it)
+    if (data && docked) { strip = { id: data.id, slot: 'data', rect: { x, y: dtop, w, h: GRIP } }; tucked = { x, y: dtop, w, h: dh }; }   // (a closed data card: its GRIP px edge; it stays up under)
     if (words) placed.push({ id: words.id, slot: 'words', rect: { x, y: Math.round(bottom - wh2), w, h: wh2 } });
     bounds = { x: safe.left, y: talkTop(vp), w: vp.w - safe.left - safe.right, h: bottom - talkTop(vp) };
     // (with no words card the pill stands on the figure, not inside a card: the camera's room keeps off it, review 3 Dec P-15)
@@ -400,7 +401,7 @@ export function planLayout(
     // Mac, iPad on its side: words top left, the data card under it at the same width.
     const cm = margin(vp.w, vp.h, layout);
     const w = widthOf(vp);
-    const x = wideEdge(safe.left);   // (the one left edge of a wide screen, free play's too: rules2d.ts WIDE_EDGE; the top, foot and pair gap keep the margin)
+    const x = wideEdge(safe.left);   // (the one left edge of a wide screen, free play's too: card-rules.ts WIDE_EDGE; the top, foot and pair gap keep the margin)
     const top0 = Math.max(cm, safe.top + 8);
     const limit = vp.h - Math.max(cm, safe.bottom);
     const gap = pairGap(vp.w, vp.h, layout);
@@ -414,7 +415,7 @@ export function planLayout(
     const y0 = rise > 0 ? top0 - rise : pairTop(vp.h, total, top0, foot);
     // The room a card has is what the pair could take standing at its highest (the top margin, or where it rose to), NOT where it stands now: the pair is centred by its own height, so
     // a cap measured from the centred top shrank with the data card (a chart that had drawn its small map left less room, which kept it the small map: the algorithm cards showed the iPhone
-    // map on a Mac, 21 Nov). 2D's cap is `foot - top0 - the other card`, whatever the pair's height.
+    // map on a Mac, 21 Nov). the cap is `foot - top0 - the other card`, whatever the pair's height.
     const capTop = rise > 0 ? y0 : top0;
     maxH.words = Math.round(foot - capTop - (data ? gap + dh : 0));
     maxH.data = Math.round(foot - capTop - (words ? gap + wh : 0));

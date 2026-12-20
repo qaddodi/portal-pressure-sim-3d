@@ -1,4 +1,4 @@
-// Search (Ctrl or Cmd K, or /): the 2D app's matching, ported from palette.js. Type what you want; a number in the query is the argument ("tips 8", "+6 months", "albumin 2.5").
+// Search (Ctrl or Cmd K, or /): the matching, ported from palette.js. Type what you want; a number in the query is the argument ("tips 8", "+6 months", "albumin 2.5").
 // Pure: commands in, ranked rows out. The sheet that shows them is src/ui/search/Search.tsx.
 
 export interface Command {

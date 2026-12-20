@@ -10,7 +10,7 @@ let releaseCharts!: () => void;
 void loadToolCard(() => new Promise<void>((r) => { releaseCharts = r; }).then(() => ({ ToolCard: () => null })));
 const { loadDeckUi, resetDeckUi } = await import('../src/ui/shell/deck-ui-load.ts');
 const { loadDeck } = await import('../src/ui/deck/deck-of.ts');
-const { startTalk, leaveTalk } = await import('../src/ui/shell/talk.ts');
+const { startTalk, leaveTalk, stopTalk } = await import('../src/ui/shell/talk.ts');
 const { useUi } = await import('../src/ui/ui-store.ts');
 const { CORE_TALKS } = await import('../src/ui/menu/library.ts');
 
@@ -54,6 +54,23 @@ test('leaving while a start waits for its chunk opens nothing', () => withPage(a
   release();
   await settle();
   assert.deepEqual(opened, [], 'a start that was left behind does not open');
+  resetDeckUi();
+}));
+
+test('a talk asked while the old one fades out is not closed when the fade ends (19 Dec review E-11)', () => withPage(async () => {
+  const a = CORE_TALKS[0]!;
+  resetDeckUi();
+  await loadDeckUi(() => Promise.resolve({ DeckUi: () => null }));
+  await loadDeck(a);
+  record();
+  useUi.setState({ deck: { id: 'running' } as never });
+  stopTalk();
+  assert.ok(startTalk(a, 0));
+  await settle();
+  assert.ok(opened.includes(a), 'the new talk opened');
+  assert.ok(!opened.includes(null), 'and the fade that was ending did not close it');
+  leaveTalk();   // (puts the start's cover down and cancels its give-up timer)
+  useUi.setState({ deck: null });
   resetDeckUi();
 }));
 

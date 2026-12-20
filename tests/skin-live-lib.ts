@@ -1,5 +1,5 @@
 // The skin's outline at the LIVE swells (tests/skin-gate-lib.ts draws it at rest: every arm at its built width, every arm kept). The node-side twin of skin/shaders.ts for one patient's numbers: each arm's swell from the engine's
-// diameter by the 2D figure's rule (glsl-shared.ts swellOf), the growing arms that are not there left out (keepOf), the vertex stage's blended swell, the fragment stage's ink band and seam pad, and the depth hold-out. Nothing is drawn by a GPU.
+// diameter by the figure's rule (glsl-shared.ts swellOf), absent growing arms left out (keepOf), the vertex swell, the fragment ink band and seam pad, and the depth hold-out. No GPU.
 // A skin pixel is HOLE when the shader drops it (past the band) or INK when it keeps it as line only, at a place the live union (kept arms, no depth rule) says is lumen: what the figure shows black where it should be vessel.
 import { Group, Matrix4, PerspectiveCamera, Vector3, Vector4 } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
@@ -18,7 +18,7 @@ const smooth = (a: number, b: number, x: number): number => { const t = Math.min
 const smin = (a: number, b: number, k: number): number => { const h = Math.min(1, Math.max(0, 0.5 + 0.5 * (b - a) / Math.max(k, 1e-4))); return b + (a - b) * h - k * h * (1 - h); };
 const inkCss = (rCss: number): number => Math.min(CEL_STYLE.LINE_MAX, Math.max(CEL_STYLE.LINE_MIN, CEL_STYLE.LINE_R * rCss)) * inkTaper(rCss);
 
-/** An arm's live width against the one its tube was built at (glsl-shared.ts swellOf): the engine's diameter `d` by the 2D figure's rule. */
+/** An arm's live width against the one its tube was built at (glsl-shared.ts swellOf): the engine's diameter `d` by the figure's rule. */
 export function swellOf(d: number, baseD: number, kind: number): number {
   if (kind > 1.5) return 1;
   const w = (x: number): number => 1.3 * Math.max(2.6, 2 * Math.pow(Math.max(x, 0.1), 0.72));
@@ -49,7 +49,7 @@ export interface LiveVariant {
   /** the seam's ramp everywhere (not eased to the free skin's away from the seams): SKIN_HOLD_FROM_K to the top-weighted arm's seam end, SKIN_HOLD_TO_K or, on a growing arm's ring, SKIN_HOLD_GROW_TO_K */
   seamEverywhere?: boolean;
 }
-export interface LiveCase { swell: readonly number[]; keep: readonly boolean[]; /** each arm's tier z (frame2d.ts TIER_Z), for `tierless` */ tierZ?: readonly number[] }
+export interface LiveCase { swell: readonly number[]; keep: readonly boolean[]; /** each arm's tier z (figure-frame.ts TIER_Z), for `tierless` */ tierZ?: readonly number[] }
 /** `covered` pixels the skin's front faces cover; `lumenRef` of them the live union (kept arms, no depth rule) says are lumen; `hole` of those no fragment is drawn at (every face over it is dropped: the tube is cut there, so it is background); `inkOnly` of those the nearest drawn fragment is line only (black where it should be vessel). */
 export interface LiveStat { node: string; covered: number; lumenRef: number; hole: number; inkOnly: number; /** of those, the pixels the live union calls lumen by more than the line's own width (ink INSIDE the union: the lines that run on into the azygos) */ deepInk: number; /** pixels inside the hull of the seam rings (where the tubes are cut and only the skin can draw) the live union calls vessel */ hullVessel: number; /** of those, pixels no kept fragment is drawn at: the figure shows background there, a hole through the vessel */ hullHole: number; hullInkOnly: number; /** pixels the shipped rule draws that the rule before it dropped (the stub of an arm that is not there, now in the host's lumen) */ newlyDrawn: number; /** of those, pixels whose shade normal differs by over 15 degrees between the union with every arm and the union of the arms that are there */ newlyDrawnShadeOff: number; /** and whose lit measure n.L differs by over 0.2 (a cel band flips) */ newlyDrawnBandFlip: number; /** drawn pixels shaded from the mesh's own lerped normal (the seam ring's rule, weight over 0.97) with the renormalised weights, and not with the raw weights of the arms that are there: the stub's pixels, shaded as a stub */ vertexNormalWrongly: number }
 

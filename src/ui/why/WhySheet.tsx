@@ -3,7 +3,7 @@ import { useWhy } from './store.ts';
 import { waterfall, WHY } from './model.ts';
 import './why.css';
 
-/** Why? a number is what it is (2D why.js): the sentence, the contribution bars and the formula; waiting lines while the model calculates. */
+/** Why? a number is what it is: the sentence, the contribution bars and the formula; waiting lines while the model calculates. */
 export function WhySheet() {
   const { state, result, stale } = useWhy();
   const ready = state === 'ready' && result;

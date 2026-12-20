@@ -1,7 +1,7 @@
-// The pressure profile along the circuit (2D: tool-profile.js, host 'prof'): pure layout as a function of (width, height, type size, a word's width, the numbers).
-// The layout itself (the stations, zones, name fit, value places, pills, line names, brackets' fit, red blocks) is the 2D file's own code, copied by
+// The pressure profile along the circuit: pure layout as a function of (width, height, type size, a word's width, the numbers).
+// The layout itself (the stations, zones, name fit, value places, pills, line names, brackets' fit, red blocks) is copied code, copied by
 // the retired copy script into layout.generated.js; this file types it and adds the drawing's own numbers (the smooth line, the cuts the readings
-// make in it, the gridlines, the brace, the hatching), each lifted from the 2D tool's model builder (buildModel / paintNow).
+// make in it, the gridlines, the brace, the hatching), each lifted from the tool's model builder (buildModel / paintNow).
 import { measure } from '../measure.ts';
 import { NOT_MEASURABLE, hvpgNotMeasurable } from '../../../engine/hv-flag.ts';
 import { gapText, stationText } from '../readings.ts';
@@ -11,7 +11,7 @@ import { hvpgSentence } from './wedge.ts';
 export const {
   STATIONS, SPANS, NO_SPANS, BRACE_NAME, FULL_NAMES, SHORT_NAMES, ZONES, BLOCK_FALL, NUM_PAD, BR_PAD, BR_GAP, PILL_GAP,
   spansOf, spansStented, hasStent, profileOf, axisTop, blocksOf, blockSpan, chartScale, zoneSpans, zoneSize,
-  profileGeo: profileGeo2D, nameFit, zoneFit, bracketFit, braceD, numberSides, placePills, placeLineNames, pillSize, LIVER_NAMES, SPOKEN, RATE_OF, PATH, spanRate, spanTail, PSG_SPAN,
+  profileGeo: profileGeoBase, nameFit, zoneFit, bracketFit, braceD, numberSides, placePills, placeLineNames, pillSize, LIVER_NAMES, SPOKEN, RATE_OF, PATH, spanRate, spanTail, PSG_SPAN,
 } = L as unknown as {
   STATIONS: string[]; SPANS: Span[]; NO_SPANS: Span[]; BRACE_NAME: string; FULL_NAMES: Record<string, string>; SHORT_NAMES: Record<string, string>;
   ZONES: { cls: string; one: string; top: string }[]; BLOCK_FALL: number; NUM_PAD: number; BR_PAD: number; BR_GAP: number; PILL_GAP: number;
@@ -48,18 +48,18 @@ export interface Geo {
 }
 
 /** The room the card gives back to the chart without growing (Gut to Heart, 23 and 24 Nov: "this top card can use some space ... without changing the card height", "wasted space between the HVPG and PPG
- *  brackets"). The 2D layout's zone names took two lines (PRE / HEPATIC) and the liver's brace its own row under the station names; its bracket rows stood 29 px apart. Here the zone names are one word on one
+ *  brackets"). The zone names took two lines (PRE / HEPATIC), the liver's brace its own row under the station names; bracket rows stood 29 px apart. Here the zone names are one word on one
  *  line, "sinusoidal" stands in a bracket on the row under the names (the bracket style of HVPG and PPG), a row shorter than the brace, and the bracket rows stand `ROW_AIR` em clear of each other
- *  (about 20 px apart at 13.8 px type). The chart's height and its `need` floor stay the 2D tool's, so the card's height never changes: all the room goes to the plot. */
+ *  (about 20 px apart at 13.8 px type). The chart's height and its `need` floor stay the tool's, so the card's height never changes: all the room goes to the plot. */
 const SIN_ROW = 1.0;     // em the brace row gives back
 const ROW_AIR = 0.6;     // em of clear air between two bracket rows' words
 const BAND_PAD = 0.25;   // em above the first row and under the last
 export function profileGeo(w: number, h: number, f: number, tw: Tw, inside = false, spans: Span[] = SPANS): Geo {
-  const G0 = profileGeo2D(w, h, f, tw, inside, spans);
+  const G0 = profileGeoBase(w, h, f, tw, inside, spans);
   const cut1 = G0.zone.lines === 2 ? 1.05 * zoneSize(f) : 0, braceH = 1.85 * f, braceH2 = braceH - SIN_ROW * f;
   const nameH = G0.fit.rows * 1.25 * f + 0.4 * f, n = spans.length;
   const T = G0.T - cut1;
-  // (each row's half height as the 2D layout counts it; a stacked label is taller)
+  // (each row's half height as the layout counts it; a stacked label is taller)
   const half = G0.brMode.map((m) => (m === 'stack' ? 0.91 : 0.36) * f + 1), centre: number[] = [];
   let y = BAND_PAD * f;
   for (let k = 0; k < n; k++) { y += k ? half[k - 1]! + Math.min(ROW_AIR * f, 9) + half[k]! : half[0]!; centre.push(y); }
@@ -80,7 +80,7 @@ export function fitType(w: number, h: number | undefined, f0: number): number {
 }
 
 export const NS = STATIONS.length;
-/** The fade and glide time of the blocks, brackets, pills and names (2D: D_SURFACE). */
+/** The fade and glide time of the blocks, brackets, pills and names. */
 export const FADE_MS = 420;
 /** SEG_K: steps of a span of the smooth line. */
 export const SEG_K = 10;
@@ -114,7 +114,7 @@ export const goalOf = (p: Prof, hl: Prof | null, bf: Prof | null): Goal => ({ ..
 /** A word's width as Inter sets it at type size f. */
 export const twAt = (f: number): Tw => (t, wt = 600) => measure(t, f, wt);
 
-/** What a chart of this size draws: the 2D tool's plan (layout, value places, pills, the lines' names), settled once for a state. */
+/** What a chart of this size draws: the tool's plan (layout, value places, pills, the lines' names), settled once for a state. */
 export interface ProfilePlan {
   /** the box this was made for (the same text means the same layout: a new state at this size glides) */
   size: string;
@@ -169,7 +169,7 @@ export function planProfile(w: number, h: number, f: number, goal: Goal, hl: Pro
 /** The pressure's y at value v on the plot. */
 export const yOf = (G: Geo, top: number, v: number) => G.Z - (G.Z - G.T) * Math.max(0, Math.min(v, top)) / top;
 
-/** The monotone smooth line through the points (xs, ys) as a polyline of SEG_K steps a span, flat [x0, y0, x1, y1, ...] (2D: smoothInto, curve-near.js's own control points). */
+/** The monotone smooth line through the points (xs, ys) as a polyline of SEG_K steps a span, flat [x0, y0, x1, y1, ...]. */
 export function smooth(xs: ArrayLike<number>, ys: ArrayLike<number>): number[] {
   const n = xs.length, sl: number[] = [], tn: number[] = [], dx: number[] = [];
   for (let i = 0; i < n - 1; i++) { dx[i] = xs[i + 1]! - xs[i]! || 1e-6; sl[i] = (ys[i + 1]! - ys[i]!) / dx[i]!; }
@@ -192,7 +192,7 @@ export function smooth(xs: ArrayLike<number>, ys: ArrayLike<number>): number[] {
   return out;
 }
 
-/** The polyline (flat points) with the boxes [x0, x1, y0, y1] taken out: the runs left, each flat points. The 2D lines stop short of each reading by a mask; a frame has no mask, so the
+/** The polyline (flat points) with the boxes [x0, x1, y0, y1] taken out: the runs left, each flat points. The lines stop short of each reading by a mask; a frame has no mask, so the
  *  line is cut where it enters and leaves each box. */
 export function cutRuns(pts: readonly number[], holes: readonly Box[]): number[][] {
   const runs: number[][] = [];
@@ -222,7 +222,7 @@ export function cutRuns(pts: readonly number[], holes: readonly Box[]): number[]
   return runs;
 }
 
-/** The boxes a reading cuts out of the lines: its digits' width and NUM_PAD round them (2D: the mask's holes). */
+/** The boxes a reading cuts out of the lines: its digits' width and NUM_PAD round them (the mask's holes). */
 export function holesOf(G: Geo, f: number, tw: Tw, ys: ArrayLike<number>, v: ArrayLike<number>): Box[] {
   const out: Box[] = [];
   for (let i = 0; i < NS; i++) {
@@ -240,13 +240,13 @@ export function gridOf(G: Geo, f: number, top: number): { v: number; y: number }
   return out;
 }
 
-/** A block's box on the shown line (2D paintNow): on station i's column, from over its reading down to the level of the next reading (the heart's: down to zero). */
+/** A block's box on the shown line: on station i's column, from over its reading down to the level of the next reading (the heart's: down to zero). */
 export function blockRect(G: Geo, f: number, py: ArrayLike<number>, i: number, bx: [number, number]): { x: number; y: number; w: number; h: number; r: number } {
   const y0 = py[i]! - 0.36 * f - NUM_PAD, y1 = i >= NS - 1 ? Math.max(y0 + 4, G.Z) : Math.max(y0 + 4, py[i + 1]! + 0.36 * f);
   return { x: bx[0], y: y0, w: bx[1] - bx[0], h: y1 - y0, r: Math.min(4, (bx[1] - bx[0]) / 2) };
 }
 
-/** The block's hatching (2D: the pattern card.hatch.bg / card.hatch.stripe, 8 px, rotated 45): the stripes as segments over a box, [x1, y1, x2, y2], 4 px thick, 8 px apart. */
+/** The block's hatching (8 px, rotated 45): the stripes as segments over a box, [x1, y1, x2, y2], 4 px thick, 8 px apart. */
 export function hatchLines(x: number, y: number, w: number, h: number, size = 8): number[][] {
   // pattern space is the plane turned 45 degrees: a stripe stands where (X + Y) / sqrt2 is within [0, size/2) of a multiple of the tile
   const r2 = Math.SQRT2, lo = (x + y) / r2, hi = (x + w + y + h) / r2, out: number[][] = [];
@@ -260,7 +260,7 @@ export function hatchLines(x: number, y: number, w: number, h: number, size = 8)
   return out;
 }
 
-/** A curly brace as points from xa to xb, its back at y0 and its tip d under it at the middle (2D braceD, the quadratics sampled). */
+/** A curly brace as points from xa to xb, its back at y0 and its tip d under it at the middle. */
 export function bracePts(xa: number, xb: number, y0: number, d: number): number[] {
   const m = (xa + xb) / 2, r = Math.min(d, (xb - xa) / 8), y1 = y0 + d / 2, out: number[] = [xa, y0];
   const q = (cx: number, cy: number, x: number, y: number) => {
@@ -273,7 +273,7 @@ export function bracePts(xa: number, xb: number, y0: number, d: number): number[
   return out;
 }
 
-/** A bracket's bar and label for the shown reading v (2D paintNow): the break in the bar round the label, and the label's pieces' x. */
+/** A bracket's bar and label for the shown reading v: the break in the bar round the label, and the label's pieces' x. */
 export interface BracketGeom { x0: number; x1: number; mid: number; yy: number; fs: number; stack: boolean; gap: [number, number]; ticks: number[][]; bar: number[][] }
 export function bracketGeom(G: Geo, f: number, tw: Tw, r: number, v: number): BracketGeom {
   const [, name, a, b] = G.spans[r]!;
@@ -287,7 +287,7 @@ export function bracketGeom(G: Geo, f: number, tw: Tw, r: number, v: number): Br
   return { x0, x1, mid, yy, fs, stack, gap, ticks, bar };
 }
 
-/** The chart in a sentence, as the 2D tool reads it aloud. */
+/** The chart in a sentence, as the tool reads it aloud. */
 export function profileWords(goal: Prof, spans: readonly Span[]): string {
   const labels = goal.v.map(whole), g = goal as Goal;
   const hv = spans.some(([k]) => k === 'hvpg') ? hvpgSentence(g.whvp, g.fhvp) : null;   // (where the HVPG's two ends come from: the same sentence as Tests > Pressure)
@@ -300,7 +300,7 @@ export const catheterBlocked = (slide: { cath?: string | null } | null | undefin
 /** The brackets that read a catheter in a hepatic vein: the HVPG, and the EUS-PPG whose needle goes through the same veins. */
 export const HEPATIC_VEIN_SPANS: readonly string[] = ['hvpg', 'eus'];
 
-/** The brackets in force: the slide's, less the HVPG once a stent is in (2D setSpans), and less the two that need a catheter in a hepatic vein on a slide whose catheter cannot enter one
+/** The brackets in force: the slide's, less the HVPG once a stent is in, and less the two that need a catheter in a hepatic vein on a slide whose catheter cannot enter one
  *  (`blocked`: Budd-Chiari, the slide's `cath: 'blocked'`, whose words say these cannot be measured; capture 3531bdfa 26.10 printed "HVPG 0.3" under them). */
 export function spansFor(want: readonly string[] | null | undefined, fp: Fp | null | undefined, blocked = false): Span[] {
   const list = spansOf(want);
@@ -310,16 +310,16 @@ export function spansFor(want: readonly string[] | null | undefined, fp: Fp | nu
   return hasStent(fp) ? spansStented(open) : open;
 }
 
-/** The ladder's height in its own layout, as 2D's CSS gives it (app-11 `--prof-h`): beside the words on a wide screen `min(max(62 % of the width, 28 pzh), 40 pzh) - 1.6 em`
+/** The ladder's height in its own layout, as the CSS gives it (app-11 `--prof-h`): beside the words on a wide screen `min(max(62 % of the width, 28 pzh), 40 pzh) - 1.6 em`
  *  (the card has the window's height to itself, so the plot is as tall as it needs, never the stacked card's flat 270 px); a phone on its side `min(62 % of the width, max(170, 48 pzh)) - 1.6 em`;
- *  a stacked phone keeps the model's own default (undefined). pzh is the window's height over 100 (2D --pzh). */
+ *  a stacked phone keeps the model's own default (undefined). pzh is the window's height over 100. */
 export function layoutHeight(w: number, f: number, layout: 'wide' | 'short' | 'stack' | 'tab' | string, sideways: boolean, pzh: number): number | undefined {
   if (layout === 'stack' || layout === 'tab') return undefined;
   if (sideways) return Math.round(Math.min(0.62 * w, Math.max(170, 48 * pzh)) - 1.6 * f);
   return Math.round(Math.min(Math.max(0.62 * w, 28 * pzh), 40 * pzh) - 1.6 * f);
 }
 
-/** The ladder's height held to the room its data card leaves it (2D app-11 `.pz:not(.stack) .pz-tool[data-kind="profile"] .pz-prof { max-height: var(--pz-room) }`, never under its 11 em least): the width-given
+/** The ladder's height held to the room its data card leaves it (app-11 `.pz:not(.stack) .pz-tool[data-kind="profile"] .pz-prof { max-height: var(--pz-room) }`, 11 em at least): the width-given
  *  height (`layoutHeight`) knows nothing of the tiles above it, so on a Mac the chart stood 12 to 141 px past the card's foot on every slide whose header took more room than the card's cap left
  *  (Where is the resistance? cases 1 to 6; the 3D port had dropped the rule when it made the chart's height the only one). No height (a stacked card), or no room measured yet: the height as it is. */
 export function heldToRoom(own: number | undefined, room: number | undefined, f: number): number | undefined {
@@ -327,7 +327,7 @@ export function heldToRoom(own: number | undefined, room: number | undefined, f:
   return Math.max(Math.round(11 * f), Math.min(own, Math.floor(room)));
 }
 
-/** The tallest the ladder is ever drawn in its layout (2D's `min(max(62 % of the width, 28 pzh), 40 pzh) - 1.6 em`'s upper bound: `40 pzh - 1.6 em`); a phone on its side, and a stacked card, have none beyond their own height. */
+/** The tallest the ladder is ever drawn (`min(max(62 % of the width, 28 pzh), 40 pzh) - 1.6 em`, at most `40 pzh - 1.6 em`); a phone on its side and a stacked card have none beyond their height. */
 export function layoutCeiling(layout: string, sideways: boolean, pzh: number, f: number): number | undefined {
   return layout === 'stack' || layout === 'tab' || sideways ? undefined : Math.round(40 * pzh - 1.6 * f);
 }

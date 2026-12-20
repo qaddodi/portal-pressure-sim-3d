@@ -56,7 +56,7 @@ export const ON_DEVICE = [/^brand\/launch\//];
 export const LATE = [...ON_DEVICE, /^lobule\//, /^patients\//, /^assets\/circuit-skins-[\w-]{8}\.bin$/, /^assets\/organs-lod-[\w-]{8}\.bin$/, /^assets\/organs-[\w-]{8}\.bin$/, /^assets\/(?:weld|field|cell|ink)-worker-[^/]*\.js$/, /^fonts\/.*-(?:latin-ext|greek|greek-ext|cyrillic|cyrillic-ext|vietnamese)\.woff2$/, /^fonts\/stix-two-math\.woff2$/];
 export const isLate = (f) => LATE.some((re) => re.test(f));
 
-/** Files the build ships but the worker never fetches ahead: the organs file as the 2D app had it (1.4 MB), which the page reads only when the baked organs cannot be used (a browser that cannot unzip, a bake that failed): every
+/** Files the build ships but the worker never fetches ahead: the organs file (1.4 MB), read only when the baked organs cannot be used (a browser that cannot unzip, a failed bake): every
  *  finished organ and the raw stomach are in organs-baked.bin, so on a page that works it is a second copy of what the install already holds. A page that does ask for it is served from the network and the worker keeps its copy. */
 export const FALLBACK = [...ON_DEVICE, /^assets\/organs-[\w-]{8}\.bin$/];
 export const isFallback = (f) => FALLBACK.some((re) => re.test(f));
@@ -192,7 +192,7 @@ self.addEventListener('fetch', (e) => {
     const home = url.pathname === SCOPE.pathname || url.pathname === SCOPE.pathname + 'index.html';
     if (!home) return;
     e.respondWith((async () => {
-      // (past the HTTP cache, as 2D's worker: the host lets a browser keep the page ten minutes, which showed the build before the one just deployed)
+      // (past the HTTP cache, the host lets a browser keep the page ten minutes, which showed the build before the one just deployed)
       const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
       const copy = await held(HOME);   // (a cache read: a few ms, while the network is already on its way)
       if (!copy) return net.catch(() => Response.error());

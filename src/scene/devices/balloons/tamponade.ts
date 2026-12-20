@@ -1,6 +1,6 @@
-// The balloon tamponade tube (Sengstaken-Blakemore style, the 2D app's balloon-gas.js and balloon-eso.js, copied): a tube slides down the esophagus into the stomach, its gastric
+// The balloon tamponade tube (Sengstaken-Blakemore style, the balloon-gas.js and balloon-eso.js, copied): a tube slides down the esophagus into the stomach, its gastric
 // balloon fills and the tube
-// is drawn up so the balloon seats against the cardia, and only then the esophageal balloon fills. Let down, the reverse. The tube follows the 2D path (`tubePath`) with its turn at the
+// is drawn up so the balloon seats against the cardia, and only then the esophageal balloon fills. Let down, the reverse. The tube follows the path (`tubePath`) with its turn at the
 // cardia rounded to the tube's minimum bend radius (the one path builder, bend-path.ts; tamponade-path.ts `tubeLine`); both balloons are bodies of
 // revolution about the tube: rings centred ON the tube's line, round about it. The gastric one is a flattened sphere held in by the stomach's wall on both sides alike, drawn up so its
 // face lies against the GE junction (`gasRings`), the esophageal one the long balloon that follows the esophagus's own walls (`balloonShape`). Both balloons are glass (translucent, the
@@ -11,14 +11,14 @@
 import { Group, Vector3 } from 'three';
 import type { CelShared } from '../../materials/cel.ts';
 import type { Palette } from '../../palette.ts';
-import { UNITS_PER_SCENE } from '../../frame2d.ts';
+import { UNITS_PER_SCENE } from '../../figure-frame.ts';
 import { DeviceObject } from '../device-object.ts';
 import { DEVICE_SIDES, WIRE_SIDES, allocTube, makeRings, type Ring, writeRings } from '../tube-rings.ts';
-import { BALLOON, BALLOON_MS, balloonShape, esoAt } from '../../procedures/copied/balloon-eso.js';
-import { arcAtY, pullArrow } from '../../procedures/copied/balloon-gas.js';
+import { BALLOON, BALLOON_MS, balloonShape, esoAt } from '../../procedures/kit/balloon-eso.js';
+import { arcAtY, pullArrow } from '../../procedures/kit/balloon-gas.js';
 import { type TubeLine, gasRings, gasSeat, lineScene, lineTip, scenePoint, stepTubeLine, tamponadePhase, tubeEnds } from './tamponade-path.ts';
 import { clock } from '../../../clock/frame.ts';
-import { easeMove } from '../../procedures/copied/ease.js';
+import { easeMove } from '../../procedures/kit/ease.js';
 
 const U = UNITS_PER_SCENE;
 const PULL_N = 5;
@@ -219,7 +219,7 @@ export class Tamponade {
     void esoAt;
   }
 
-  /** The arrow is fixed to the esophagus (balloon-gas.js `pullArrow`), so it is built once: a round shaft of the 2D stroke's width (1.5) and a cone for the head's triangle. */
+  /** The arrow is fixed to the esophagus (balloon-gas.js `pullArrow`), so it is built once: a round shaft of the stroke's width (1.5) and a cone for the head's triangle. */
   private buildPull(): void {
     this.pullBuilt = true;
     const { line, head } = pullArrow() as { line: [number, number][]; head: [number, number][] };

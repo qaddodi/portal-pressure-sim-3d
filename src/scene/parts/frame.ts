@@ -49,9 +49,10 @@ export const framePart = scenePart<CelScene>()({
         // (a dive that waited for the chase camera to ease out starts the frame it is out, in this step, so its first frame is drawn with it)
         if (this.heldDive) this.releaseDive();
         this.followWhole(now);
+        this.followInlet(now);
         const camMoving = this.rig.update(now);
         this.shared.restEye.value.copy(this.rig.restEye); this.shared.offRest.value = this.rig.offRest;
-        this.circuitScale();   // (the map's lines widen as it is zoomed out, as 2D's circBoost)
+        this.circuitScale();   // (the map's lines widen as it is zoomed out, as the circBoost)
         // (the focus reveal follows what the camera looks at, eased: a slide's frame and a hand's zoom alike, focus-reveal/config.ts)
         this.focusReveal.setOpened(this.probes.opens);
         const revealMoving = this.focusReveal.step(dt / 1000, (r) => lookOf(this.rig, r));
@@ -82,8 +83,9 @@ export const framePart = scenePart<CelScene>()({
         const streamsMoving = this.blood.streams.step(now, this.flowRate.value);
         const chainMoving = this.blood.chain.step(now, this.blood.streams, (id) => this.flow.carriesHeads(id), this.circuit.t);
         const flowMoving = this.flow.step(dt);
-        // (the marks going round at a steady rate are ambient; a Pause or Play easing the rate, the chevrons easing, are changes the eye follows: full rate)
-        if (streamsMoving && !flowMoving && !chainMoving && !this.flowRate.easing) c.ambient.add('flow');
+        // (the marks going round at a steady rate, and the chain easing after a speed alone, are ambient; a Pause or Play easing the rate, the chevrons easing, a link made or broken: full rate)
+        const chainChange = chainMoving && this.blood.chain.reshaping;
+        if ((streamsMoving || chainMoving) && !flowMoving && !chainChange && !this.flowRate.easing) c.ambient.add('flow');
         // (the body's marks go round on their own clock, but a body that is not drawn (the Lobule or the Sinusoid at rest) has nobody watching them: they ask for no frame)
         return this.body.visible && anyMoving(flowMoving, streamsMoving, chainMoving);
       } },
@@ -151,8 +153,8 @@ export const framePart = scenePart<CelScene>()({
         if (moving && traffic) c.ambient.add('micro');
         return moving;
       } },
-      { id: 'procedures', step: ({ now }) => {
-        const procMoving = this.procs.update(now);
+      { id: 'procedures', step: ({ now, dt }) => {
+        const procMoving = this.procs.update(now, dt);
         this.syncWedge();
         return procMoving;   // (split from the disease and the probes: the iPhone audit's 100 ms frames sat in one lap that named three systems)
       } },
@@ -165,7 +167,8 @@ export const framePart = scenePart<CelScene>()({
         if (diseaseMoving && this.disease.ambientOnly) c.ambient.add('disease');   // (the pool's ripple going round: ambient)
         return diseaseMoving;
       } },
-      { id: 'probes', step: ({ now }) => this.probes.update(now, this.circuit.t > 0.02, this.procs.glueDrive) },
+      // (the probes' tracks time their eases on the one stall rule's time line: a stalled frame pauses them, 19 Dec review A-1)
+      { id: 'probes', step: ({ now }) => this.probes.update(clock.motionAt(now), this.circuit.t > 0.02, this.procs.glueDrive) },
     ];
   },
   /** The snapshot tool's finish for the flow marks' own easing (debug/snapshot): the next frame takes the streams and the chain to where they are going. A paused figure's flow is otherwise

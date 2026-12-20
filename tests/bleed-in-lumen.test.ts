@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { BufferAttribute } from 'three';
-import { x2d, y2d, x3, y3 } from '../src/scene/frame2d.ts';
+import { xPlane, yPlane, x3, y3 } from '../src/scene/figure-frame.ts';
 import { organsReady, setOrganData, ORGAN_MESHES } from '../src/scene/organs/meshes.ts';
 import { BACK_Z_ROWS, FRONT_Z_ROWS, LUMEN_MASK_ROWS } from '../src/scene/disease/lumen-mask.generated.ts';
 import { rasterBack, rasterFront, rasterMask } from '../src/scene/disease/lumen-raster.ts';
@@ -26,9 +26,9 @@ const SITES: BleedSite[] = ['VAR', 'GV'];
 
 test('the table the stream is judged against is the real stomach-and-esophagus mesh, as it covers the screen', () => {
   const pos = stomach.getAttribute('position'), idx = stomach.getIndex();
-  assert.deepEqual(rasterMask(pos, idx, x2d, y2d), LUMEN_MASK_ROWS.map((r) => r.map((p) => [...p])), 'lumen-mask.generated.ts is the mesh (run scripts/gen-lumen-mask.mjs after the organs move)');
-  assert.deepEqual(rasterFront(pos, idx, x2d, y2d), [...FRONT_Z_ROWS], 'and so is its front wall depth');
-  assert.deepEqual(rasterBack(pos, idx, x2d, y2d), [...BACK_Z_ROWS], 'and its back wall depth');
+  assert.deepEqual(rasterMask(pos, idx, xPlane, yPlane), LUMEN_MASK_ROWS.map((r) => r.map((p) => [...p])), 'lumen-mask.generated.ts is the mesh (run scripts/gen-lumen-mask.mjs after the organs move)');
+  assert.deepEqual(rasterFront(pos, idx, xPlane, yPlane), [...FRONT_Z_ROWS], 'and so is its front wall depth');
+  assert.deepEqual(rasterBack(pos, idx, xPlane, yPlane), [...BACK_Z_ROWS], 'and its back wall depth');
 });
 
 test('the notch beside the esophagus is outside, the esophagus and the stomach are inside', () => {
@@ -122,7 +122,7 @@ test('the stream rides just in front of the organ wall under it (leaving the vei
     for (const ring of [0, 12, 24]) {
       let x = 0, y = 0, z = 0;
       for (let j = 0; j < JET_RAD; j++) { const i = ring * (JET_RAD + 1) + j; x += pos.getX(i) / JET_RAD; y += pos.getY(i) / JET_RAD; z += pos.getZ(i) / JET_RAD; }
-      const fx = x2d(x), fy = y2d(y), yl = (layer as unknown as { params: { yl: number } }).params.yl;
+      const fx = xPlane(x), fy = yPlane(y), yl = (layer as unknown as { params: { yl: number } }).params.yl;
       assert.ok(Math.abs(z - streamDepth(site, fx, fy, yl)) < 0.012, `${site} ring ${ring}: z ${z.toFixed(3)} is the shared depth ${streamDepth(site, fx, fy, yl).toFixed(3)}`);
       if (ring === 24) assert.ok(Math.abs(z - (frontZ(fx, fy) - 0.02)) < 0.012 && z > backZ(fx, fy), `${site} at the landing: z ${z.toFixed(3)} rides on the wall the pool is painted on (front ${frontZ(fx, fy).toFixed(3)}), still inside the lumen (back ${backZ(fx, fy).toFixed(3)})`);
     }

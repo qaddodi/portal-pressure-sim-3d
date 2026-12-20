@@ -10,14 +10,21 @@ import type { Deck } from '../decks/schema.ts';
 import type { Rect, Viewport } from './layout/device.ts';
 import { deviceClass, type DeviceClass } from './layout/device.ts';
 import type { Plan } from './layout/plan.ts';
-import { isSideways } from './layout/rules2d.ts';
+import { isSideways } from './layout/card-rules.ts';
 import { publishLayout } from './layout/layout-class.ts';
 import { walletStart, swap as walletSwap, resetForSlide, type WalletState } from './wallet/wallet-machine.ts';
 import { first, apply, goto, samePos, isLast, type Pos, type Move, type Stop } from './deck/presenter-machine.ts';
 
-/** The talk is on its last stop with no page left to turn: a Next from here ends the talk (2D presenter.js next(): `else stop()`). */
+/** The talk is on its last stop with no page left to turn: a Next from here ends the talk (presenter.js next(): `else stop()`). */
 export const atEnd = (s: { stops: Stop[]; pos: Pos; page: number | 'last'; pageCount: number }): boolean =>
   s.stops.length > 0 && isLast(s.stops, s.pos) && (s.page === 'last' || s.page >= s.pageCount - 1);
+
+/** The one place that says what Next does: a step of the talk (`'moved'`), or from the last stop with no page left `'end'` (the caller then ends the talk, cards/advance.ts `endTalk`). */
+export function stepNext(ui: ReturnType<typeof useUi.getState> = useUi.getState()): 'moved' | 'end' {
+  if (atEnd(ui)) return 'end';
+  ui.move('next');
+  return 'moved';
+}
 
 /** The numbers the cards print, by tile key (the engine's fingerprint names: hvpg, whvp, co, lsm …; `key@slide` is a reading at another slide of the deck). */
 export type Readings = Partial<Record<string, number | null>>;
@@ -38,7 +45,7 @@ export interface Boxes {
 export interface UiState {
   /** The talk on show (built in, or one of your own); null in free play. */
   deck: Deck | null;
-  /** Where the talk opens, as a 2D slide number minus one (0 = the outline). */
+  /** Where the talk opens, as a slide number minus one (0 = the outline). */
   startAt: number;
   /** The slide the talk opens on, by id, when a link or a restored session named one; it wins over `startAt` while the talk has it (4 Dec review E-13). */
   startSlide: string | null;
@@ -70,7 +77,7 @@ export interface UiState {
   go(stop: number): void;
   setViewport(vp: Viewport): void;
   swapWallet(): void;
-  /** The reader's dock of the data card (2D: dock.auto = false): kept from slide to slide, put back when a talk starts. `dockShown`: the planner has the card away now (set with the plan). */
+  /** The reader's dock of the data card (dock.auto = false): kept from slide to slide, put back when a talk starts. `dockShown`: the planner has the card away now (set with the plan). */
   docked: boolean;
   dockShown: boolean;
   setDocked(on?: boolean): void;
@@ -81,7 +88,7 @@ export interface UiState {
   putPosition(p: Pick<UiState, 'pos' | 'dir' | 'wallet' | 'page' | 'pageCount'>): void;
   /** Called by the card layer once per layout change with the plan it laid out. */
   publishPlan(plan: Plan, stop?: number): void;
-  /** The room the figure is about to have, told when a dock glide sets off (not when it lands), with the glide's length: the camera reframes on the card's own clock (2D dockTo: layout() then reframe(ms)). */
+  /** The room the figure is about to have, told when a dock glide sets off, with the glide's length: the camera reframes on the card's clock (dockTo: layout() then reframe(ms)). */
   roomHint: { free: Rect; ms: number } | null;
   hintRoom(free: Rect, ms: number): void;
 }
@@ -124,13 +131,13 @@ export const useUi = create<UiState>((set, get) => ({
   move: (m) => {
     const { stops, pos, wallet, page, pageCount } = get();
     if (!stops.length) return false;
-    // a time-lapse still running its days: the first Next runs them to their end, the second moves on (2D V-SLIDE-10; ui/deck/lapse-next.ts)
+    // a time-lapse still running its days: the first Next runs them to their end, the second moves on (V-SLIDE-10; ui/deck/lapse-next.ts)
     if (m === 'next' && lapseNext()) return true;
     // a split card turns its pages before the talk moves on
     const at = page === 'last' ? pageCount - 1 : Math.min(page, pageCount - 1);
     if (m === 'next' && at < pageCount - 1) { set({ page: at + 1 }); return true; }
     if (m === 'back' && at > 0) { set({ page: at - 1 }); return true; }
-    // a slide whose procedure is guided by Next plays or takes back one step first (2D procNext; ui/deck/procs-link.ts)
+    // a slide whose procedure is guided by Next plays or takes back one step first (procNext; ui/deck/procs-link.ts)
     if ((m === 'next' || m === 'back') && procStep(m === 'next' ? 1 : -1)) return true;
     // a data card that takes its readings one Next at a time (the HVPG tracing) takes this one first (ui/talk/tool-step.ts)
     if ((m === 'next' || m === 'back') && toolStep(m === 'next' ? 1 : -1)) return true;

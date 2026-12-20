@@ -1,5 +1,5 @@
-// The shell gaps the audit found against the 2D app (docs/shell-gaps.md), one test each: the update offer is a toast with a Reload button, Shift C and ? in a talk do what 2D's keyboard.js does,
-// the page has the 2D page's head and loading cover, the laser is in the talk, and the parity claims say what the code now does.
+// The shell gaps the audit found (docs/shell-gaps.md), one test each: the update offer is a toast with a Reload button, Shift C and ? in a talk do what keyboard.js does,
+// the page has the page's head and loading cover, the laser is in the talk, and the parity claims say what the code now does.
 import { test } from 'node:test';
 import { escStep } from '../src/ui/keys/escape.ts';
 import assert from 'node:assert/strict';
@@ -41,13 +41,13 @@ test('an update is offered once, as a toast with a Reload button, and only to a 
   assert.equal(said2.length, 1);
 });
 
-test('Shift C is the lens key too, ? in a talk opens the guide at While presenting, Esc in the sinusoid backs out to the lobule, and the zoom keys are the page\'s (2D keyboard.js)', () => {
+test('Shift C is the lens key too, ? in a talk opens the guide at While presenting, Esc in the sinusoid backs out to the lobule, and the zoom keys are the page\'s', () => {
   const ctx = { target: 'page' as const, searchOpen: false, sheetOpen: false, talk: false, keysOn: true };
   assert.deepEqual(decideKey({ key: 'C', code: 'KeyC', shiftKey: true }, ctx), { type: 'lens', dir: 1 });
   assert.equal(decideKey({ key: 'c', code: 'KeyC' }, ctx), null, 'plain C is nobody\'s: the Cards it opened were deleted (2 Dec)');
   const keys = src('src/ui/keys/useKeys.ts');
   assert.match(keys, /case 'help': openGuide\(talkOn\(\) \? 'present' : null\)/);
-  // Esc in the sinusoid (2D keyboard.js): with nothing else up it is the sinusoid step, which the key handler answers by going to the lobule; a selected structure's card goes first
+  // Esc in the sinusoid: with nothing else up it is the sinusoid step, which the key handler answers by going to the lobule; a selected structure's card goes first
   const none = { dialog: false, sheet: false, testsOpen: false, testsFocus: false, treatOpen: false, sinusoid: false, selection: false, talk: false };
   assert.equal(escStep({ ...none, sinusoid: true }), 'sinusoid');
   assert.equal(escStep({ ...none, sinusoid: true, selection: true }), 'selection');
@@ -57,7 +57,7 @@ test('Shift C is the lens key too, ? in a talk opens the guide at While presenti
   assert.equal(decideKey({ key: '?', code: 'Slash', shiftKey: true }, { ...ctx, talk: true })?.type, 'help', 'a talk keeps ? and /');
 });
 
-test('the page has the 2D page\'s head (description, share card, a theme colour per scheme) and its loading cover, with a plain message when a start fails', () => {
+test('the page has the page\'s head (description, share card, a theme colour per scheme) and its loading cover, with a plain message when a start fails', () => {
   const html = src('index.html');
   assert.match(html, /<meta name="description"/);
   assert.match(html, /property="og:title"/);
@@ -74,7 +74,7 @@ test('the page has the 2D page\'s head (description, share card, a theme colour 
   assert.ok(!/[\w.-]+@[\w-]+\.[a-z]{2,}/i.test(html), 'no email address in the page');
 });
 
-test('the laser is the 2D spotlight: R is min(W, H) x 0.09 between 50 and 100 px, a press of 500 ms on a touch screen, a 62% veil; L carries it out', () => {
+test('the laser is a spotlight: R is min(W, H) x 0.09 between 50 and 100 px, a press of 500 ms on a touch screen, a 62% veil; L carries it out', () => {
   assert.equal(radius(390, 844), 50); assert.equal(radius(1440, 900), 81); assert.equal(radius(3000, 2000), 100);
   assert.equal(HOLD_MS, 380); assert.equal(VEIL, 0.62);   // (the gesture table's hold, surface/gesture.ts)
   assert.match(src('src/ui/deck/useDeckInput.ts'), /case 'laser': laser\.toggle\(\)/);
@@ -83,3 +83,16 @@ test('the laser is the 2D spotlight: R is min(W, H) x 0.09 between 50 and 100 px
   assert.ok(!/\.style\.(left|top) =/.test(laser), 'only transform and opacity move per pointer event');
 });
 
+
+test('a look writes its colour on every theme-color tag, so the phone toolbar follows the look and not the phone\'s own scheme (19 Dec review F-1)', async () => {
+  const { applyLook, LOOKS } = await import('../src/looks/looks.ts');
+  const metas = ['#F1EBE0', '#1A1917'].map((c) => ({ c, setAttribute(_k: string, v: string) { this.c = v; } }));
+  const g = globalThis as { document?: unknown };
+  const had = g.document;
+  g.document = { querySelectorAll: () => metas };
+  const root = { style: { setProperty() {}, removeProperty() {}, colorScheme: '' }, dataset: {} };
+  try {
+    applyLook('soft', root as unknown as HTMLElement);   // lint-ok unsafe-cast: a stand-in root in node
+    assert.deepEqual(metas.map((m) => m.c), [LOOKS.soft.bg, LOOKS.soft.bg]);
+  } finally { if (had === undefined) delete g.document; else g.document = had; }
+});

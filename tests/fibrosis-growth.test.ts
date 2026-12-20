@@ -11,7 +11,7 @@ import { collagenTau } from '../src/scene/lobule/collagen-tau.ts';
 import { tractFrontPx } from '../src/scene/lobule/collagen-edge.ts';
 import { septaGrowth, GROW_H, GROW_RATE, NEVER, TAU_LO, TAU_SPAN, easeGrow, front, growGoal, septaStrength } from '../src/scene/lobule/growth.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
-import { useTokens, bandGeomInto } from '../src/scene/lobule/from2d/lobule-paint.generated.js';
+import { useTokens, bandGeomInto } from '../src/scene/lobule/kit/lobule-paint.generated.js';
 import { sinRadius, DISC_R } from '../src/scene/lobule/widths.ts';
 
 /** Largest alpha a pixel may change in a frame: it crosses its front in three frames or more, so a sweep, never a pop. */
@@ -27,7 +27,7 @@ const rasterOf = (s: typeof H) => { const r = rasterCtx(N); r.skipFills(2); pain
 const layer = (() => { const r = rasterCtx(N); paintCollagenWorld(r.ctx, N, sc, -B, -B, collagenInput(shape, cv, look), 'tracts'); return r; })();
 const layerS = (() => { const r = rasterCtx(N); paintCollagenWorld(r.ctx, N, sc, -B, -B, collagenInput(shape, cv, look), 'septa'); return r; })();
 
-/** The pixels 2D's own painting gives to its (wider) septa bands: judged by septa-dominant.test.ts, not here (Plan 31 widened and doubled them on purpose; the rope of strands lies inside). */
+/** The pixels the old painting gives its (wider) septa bands: judged by septa-dominant.test.ts, not here (Plan 31 widened and doubled them on purpose; the rope of strands lies inside). */
 const oldBand = (() => {
   const m = new Uint8Array(N * N), g = { P: new Float64Array(54), N: new Float64Array(54), Wd: new Float64Array(27), n: 26, L0: 1 };
   for (const b of septaBands(shape)) {
@@ -48,7 +48,7 @@ test('the collagen layer over the tissue with none of it equals today\'s one-pas
   const cmp = (a: { alpha: Float32Array; rgb: Float32Array }, b: { alpha: Float32Array; rgb: Float32Array }, over: typeof layer | null) => {
     let ok = 0, bad = 0; const worst = { d: 0, at: 0 };
     for (let i = 0; i < a.alpha.length; i++) {
-      if (tau[4 * i] !== NEVER || oldBand[i]) { ok++; continue; }   // (Plan 31 widened and doubled the septa on purpose: the pixels they reach are judged by septa-dominant.test.ts; every other pixel is still 2D's painting)
+      if (tau[4 * i] !== NEVER || oldBand[i]) { ok++; continue; }   // (Plan 31 widened the septa on purpose: septa-dominant.test.ts judges those pixels; every other pixel is unchanged)
       const ca = over ? over.alpha[i]! : 0, ba = b.alpha[i]! * (1 - ca) + ca;
       let d = Math.abs(a.alpha[i]! - ba) * 255;
       for (let c = 0; c < 3; c++) d = Math.max(d, Math.abs(a.rgb[3 * i + c]! - (b.rgb[3 * i + c]! * (1 - ca) + (over ? over.rgb[3 * i + c]! : 0))));
@@ -181,6 +181,11 @@ test('the growth goals come from the lobule\'s own values with the painter\'s on
   const g = growGoal({ septU: 1, fibPre: 1, fibPost: 1 });
   assert.deepEqual(g.map((v) => Math.round(v * 1000) / 1000), [1, 0.35, 0.3], 'Plan 31: at full cirrhosis the tracts and the vein yield to the septa');
   assert.deepEqual(growGoal({ septU: 0, fibPre: 1, fibPost: 1 }), [0, 1, 1], 'and with no cirrhosis (schisto, SOS) nothing changes');
+  // (PSVD draws a periportal scar lighter than schisto's, with no septa; no PSVD, or the NRH preset's 0.03, draws none: his 20 Dec ruling)
+  const psvd = growGoal({ septU: 0, fibPre: 0, fibPost: 0, psvdU: 0.7 }), schisto = growGoal({ septU: 0, fibPre: 0.62, fibPost: 0 });
+  assert.ok(psvd[1]! > 0.4 && psvd[1]! < schisto[1]! && psvd[0] === 0 && psvd[2] === 0, 'PSVD: tract scar only, lighter than schisto');
+  assert.deepEqual(growGoal({ septU: 0, fibPre: 0, fibPost: 0, psvdU: 0.03 }), [0, 0, 0]);
+  assert.deepEqual(growGoal({ septU: 0, fibPre: 1, fibPost: 0, psvdU: 0.7 }), [0, 1, 0], 'the larger of the two stages, never their sum');
 });
 
 test('GLSL: the plate shader parses and carries the growth rule', async () => {

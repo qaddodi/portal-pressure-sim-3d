@@ -1,5 +1,5 @@
 // The FibroScan probe rests ON the organ's silhouette edge, its beam going in (owner, 20 Nov 2026: "the fibroscanners are NOT on top of the organs... floating on top in front of it", liver and spleen),
-// its waves are see-through strokes as 2D's packets are, and the scope's tip is one tube with its shaft ("the tip is disconnected from its body"). Root cause of the first: the tip was a fraction of the
+// its waves are see-through strokes as before, and the scope's tip is one tube with its shaft ("the tip is disconnected from its body"). Root cause of the first: the tip was a fraction of the
 // mesh's box, and a fraction of a 3D mesh's box is not on its outline. It is now found on the baked silhouette, at the organ's size now.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,10 +8,10 @@ import { Box3, Matrix4, Vector3 } from 'three';
 import { organsReady, setOrganData, ORGAN_MESHES } from '../src/scene/organs/meshes.ts';
 import { bakeMask, covers, edgeOnLine, maskOf, EDGE_CELL } from '../src/scene/devices/probes/organ-edge.ts';
 import { FibroProbe, fibroPlace, fadeOf, WAVE_ARCS, WAVE_STROKE_A } from '../src/scene/devices/probes/fibro-probe.ts';
-import { SCAN } from '../src/scene/devices/probes/copied/scan-probe.copied.js';
+import { SCAN } from '../src/scene/devices/probes/kit/scan-probe.js';
 import { EndoScope, SCOPE_UP, scopeWay, workD, BEND_WIDE, TIP_WIDE, CREASE_DEPTH } from '../src/scene/devices/probes/scope.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
-import { len3 } from '../src/scene/frame2d.ts';
+import { len3 } from '../src/scene/figure-frame.ts';
 import type { DeviceObject } from '../src/scene/devices/device-object.ts';
 
 const file = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
@@ -60,7 +60,7 @@ for (const organ of ['liver', 'spleen'] as const) {
   });
 }
 
-test('the probe follows the organ\'s edge as the organ grows, and a probe with no edge keeps the 2D box fraction', async () => {
+test('the probe follows the organ\'s edge as the organ grows, and a probe with no edge keeps the box fraction', async () => {
   await organsReady;
   const g = ORGAN_MESHES.spleen!(), mask = maskOf(g), sh = createShared();
   let s = 1;
@@ -81,7 +81,7 @@ test('the probe follows the organ\'s edge as the organ grows, and a probe with n
   assert.ok(Math.abs(bare.tip.x - (-1 + 2 * (SCAN.AT.spleen as number[])[0]!)) < 1e-9);
 });
 
-test('the waves are see-through strokes: 2D\'s packet (a ripple, the crest, a ripple), never fully opaque, in from nothing', () => {
+test('the waves are see-through strokes: the wave packet (a ripple, the crest, a ripple), never fully opaque, in from nothing', () => {
   assert.equal(WAVE_ARCS, 3); assert.deepEqual([...WAVE_STROKE_A], [0.35, 0.95, 0.35]);
   const peak = Math.max(...Array.from({ length: 101 }, (_, i) => fadeOf(i / 100)));
   assert.ok(fadeOf(0) < 0.1 && peak > 0.8 && peak <= 1 && fadeOf(1) < 0.01, 'in from nothing, nearly full in the middle, gone at the end');

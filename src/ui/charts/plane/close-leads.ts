@@ -1,5 +1,5 @@
 // Dots that touch each give their name a leader (capture 36b7deac, slide 12 of Sites and causes: Portal vein thrombosis and Schistosomiasis sit on one spot, two names stood beside it and nothing said
-// which was whose). The 2D layout (layout.generated.js) gives a name a leader only when it must stand away from its point; that rule says nothing of a point that has company, and the file is a copy
+// which was whose). The layout (layout.generated.js) gives a name a leader only when it must stand away from its point; that rule says nothing of a point that has company, and the file is a copy
 // that is never edited here. So the 3D side holds the rule for every plane that draws names: a point whose ring meets another point's has a leader to its name, long enough to see, and a name that
 // stood close enough to need none is slid out along its own line until the leader shows. Pure on the layout's numbers; tests/plane-close-leads.test.ts.
 import type { Box, Fr, PlacedName } from './model.ts';

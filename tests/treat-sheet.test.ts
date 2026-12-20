@@ -1,11 +1,11 @@
-// The Treat sheet is the 2D app's (treat-page.js, dock-sheet.js, card-glide.js, seg-glide.js, chart.js): its stops (the shared sheet-stops.ts), the glide of the card's height, the tab glide, the Changes memory, the page's slide, and its markup class for class.
+// The Treat sheet (treat-page.js, dock-sheet.js, card-glide.js, seg-glide.js, chart.js): its stops (sheet-stops.ts), height and tab glides, the Changes memory, the page's slide, its markup.
 // Pure parts run here without a browser; the markup is read as text (a .tsx cannot load in node).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { sheetStops, halfCap, TABLET_HALF, TABLET_FULL } from '../src/ui/surface/sheet-stops.ts';
-import { glideFrames, cutFrames, rideFrames } from '../src/ui/treat/card-glide.copied.ts';
+import { glideFrames, cutFrames, rideFrames } from '../src/ui/treat/card-glide.ts';
 import { readOpen, writeOpen, startsOpen, toggled, KEPT_KEY } from '../src/ui/treat/keep.ts';
 import { slideMs, PAGE_AWAY } from '../src/ui/surface/page-push.ts';
 
@@ -18,7 +18,7 @@ test('the Treat sheet stands on the one set of stops every sheet uses (surface/s
   assert.ok(s.half <= halfCap(s.half, s.full));
 });
 
-test('the card-height glide: the plate scales from the old height, a card on its foot rides its words, parts below the change ride and parts opening are cut (2D card-glide.js)', () => {
+test('the card-height glide: the plate scales from the old height, a card on its foot rides its words, parts below the change ride and parts opening are cut', () => {
   const up = glideFrames(300, 400, false), foot = glideFrames(300, 400, true);
   assert.equal(up.origin, '50% 0');
   assert.equal(up.words, null);
@@ -29,7 +29,7 @@ test('the card-height glide: the plate scales from the old height, a card on its
   assert.deepEqual(cutFrames(300, 400), [{ clipPath: 'inset(-6px -6px 94.0px -6px)' }, { clipPath: 'inset(-6px)' }]);
 });
 
-test('Changes is remembered: it starts closed, stays open after a visit, a damaged value starts closed, Advanced physiology is the other way round (2D pps.chartOpen3)', () => {
+test('Changes is remembered: it starts closed, stays open after a visit, a damaged value starts closed, Advanced physiology is the other way round', () => {
   const s = mem();
   assert.equal(startsOpen('changes', readOpen(s)), false, 'starts closed');
   const set = readOpen(s);
@@ -44,21 +44,21 @@ test('Changes is remembered: it starts closed, stays open after a visit, a damag
   assert.equal(startsOpen('changes', readOpen(null)), false, 'no storage: closed, no throw');
 });
 
-test('the Changes page slides for as long as the distance asks, the rest of the sheet stands back (2D page-push.js)', () => {
+test('the Changes page slides for as long as the distance asks, the rest of the sheet stands back', () => {
   assert.equal(slideMs(390, 390), 240);
   assert.equal(slideMs(0, 390), 120);
   assert.equal(slideMs(-195, 390), 180);
   assert.equal(PAGE_AWAY, 0.3);
 });
 
-test('the sheet is 2D\'s markup, class for class, glued to the 2D stylesheets and the one clock', () => {
-  // (the head and the tab strip are the one panel head's, surface/PanelHead.tsx and Tabs.tsx: their classes are the 2D card's still)
+test('the sheet\'s markup holds, class for class, glued to the base stylesheets and the one clock', () => {
+  // (the head and the tab strip are the one panel head's, surface/PanelHead.tsx and Tabs.tsx: their classes are the card's still)
   const card = readFileSync('src/ui/treat/TreatCard.tsx', 'utf8');
   assert.match(card, /<PanelHead className="tc-head"/, 'Treat\'s head is the one panel head');
   assert.match(card, /variant: 'text', className: 'treat-tabs'/, 'its tabs are the one strip, text variant');
   const src = [card, readFileSync('src/ui/surface/PanelHead.tsx', 'utf8'), readFileSync('src/ui/surface/Tabs.tsx', 'utf8')].join('\n');
   const baseCss = readdirSync('src/ui/styles').filter((n) => n.endsWith('.css')).map((n) => readFileSync(`src/ui/styles/${n}`, 'utf8')).join('\n');
-  assert.ok(baseCss.length > 1000, 'the 2D stylesheets are there');
+  assert.ok(baseCss.length > 1000, 'the base stylesheets are there');
   for (const c of ['treat-card', 'tr-card', 'has-plate', 'sheet-plate', 'tr-in', 'tc-head', 'card-head', 'card-title', 'card-meta', 'card-close', 'instr-tabs', 'treat-tabs', 'instr-tab', 'tt-l', 'tt-n',
     'tc-body', 'treat-pane', 'order-chips', 'order-chip', 'oc-t', 'oc-dot', 'order-grid', 'order-btn', 'fluid-btn', 'ob-t', 'ob-on', 'section', 'chart-sec', 'tc-page', 'tcp-head', 'tcp-back', 'tcp-title', 'tcp-body', 'tcp-row', 'tp-off', 'tp-gone']) {
     assert.ok(src.includes(c), `Treat's card (or its panel head) uses .${c}`);

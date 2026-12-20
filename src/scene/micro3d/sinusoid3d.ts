@@ -1,16 +1,16 @@
 // The sinusoid as a true 3D scene (Settings > Figure depth > 3D lobule and sinusoid; Mohammad, 20 Nov 2026: "You just rebuild in 3D then. And make it perfect. It should look 100% the
-// same if not better"). The same cut through one sinusoid that 2D paints (sinusoid-gl.js), built as solid, cel-shaded shapes in the same micrometres, so the names, the arrows, the taps and
+// same if not better"). The same cut through one sinusoid that sinusoid-gl.js paints, built as solid, cel-shaded shapes in the same micrometres, so the names, the arrows, the taps and
 // the camera of the host (sinusoid/view.ts, the model with no picture of its own) fit it unchanged:
 //
-//   the lumen       an open trough cut along the sinusoid, the blood's pressure colour, red cells and albumin riding in it (fastest in the middle, 2D's lanes)
+//   the lumen       an open trough cut along the sinusoid, the blood's pressure colour, red cells and albumin riding in it (fastest in the middle)
 //   the lining      a thin shell of endothelium each side (src/scene/micro3d/sinusoid-wall.ts), cut open along the sinusoid: the cell is the shell's own swell at its nucleus, the nucleus an outlined section on the cut, the fenestrae straight bores through the shell's thickness to Disse (a half-pipe gutter on the cut, a whole round hole beside it), opening and closing with the lining's porosity
 //   Disse           a recessed channel between the lining and the plate (the lymph's colour), the hepatocytes' microvilli reaching into it, collagen and a basement membrane as they build up,
 //                   the stellate cell lying in it (it swells and darkens as it activates and pinches the lumen), albumin that crossed the wall running back toward the portal tract
-//   the plates      hepatocytes as raised tiles with a rounded bevel and a domed nucleus, bile canaliculi on their borders; the next sinusoid and plate beyond each, as 2D repeats them outward
+//   the plates      hepatocytes as raised tiles with a rounded bevel and a domed nucleus, bile canaliculi on their borders; the next sinusoid and plate beyond each, repeated outward
 //   the Kupffer cell on the lower lining, its arms in the lumen
 //
 // Everything reads the host's own state (its eased targets, palette, traffic, places), so the two can never disagree: this file draws, the host keeps the model, the names and
-// the clock. Every place is 2D's (layout.ts and the copied widths); every colour is 2D's palette for the look. Nothing here is per-pixel painting: the shapes are meshes, cel shaded
+// the clock. Every place is from layout.ts and the copied widths; every colour is from the palette for the look. Nothing here is per-pixel painting: the shapes are meshes, cel shaded
 // (cel3d.ts), and only the albumin, the red cells and the fenestrae's gap table are rewritten while the view is up.
 import { ORDER } from '../compositor.ts';
 import { whenQuiet, type QuietJob } from '../../clock/idle.ts';
@@ -56,9 +56,9 @@ export const REACH = 200;
 const MEDIA = { edge: -0.06, rise: 0.42, sunk: -1.45, rows: 12 } as const;
 /** Where (µm) the wall, blended in from Disse (inlet.ts BLEND), stands whole and carries its texture. */
 const WHOLE_FROM = BLEND.from - BLEND.run * 0.8;
-/** The traffic runs this far each way (µm): past the ends' blur, short of the scene's ends, so its density stays 2D's. */
+/** The traffic runs this far each way (µm): past the ends' blur, short of the scene's ends, so its density stays constant. */
 export const TRAFFIC_REACH = 150;
-/** How many more sinusoids (each with its plate) lie beyond the main plates, each way, as 2D repeats them outward: two, so panning to the edge never shows an empty page (Mohammad, 20 Nov 2026: "one more
+/** How many more sinusoids (each with its plate) lie beyond the main plates, each way: two, so panning to the edge never shows an empty page (Mohammad, 20 Nov 2026: "one more
  *  blood layer on top and bottom so that it doesn't look empty when i pan all the way up"). */
 export const BEYOND = 2;
 /** The repeat across (µm): a plate, Disse, lining, lumen, lining, Disse. */
@@ -67,7 +67,7 @@ export const PERIOD = UM.hep + 2 * (UM.disse + UM.endo) + 2 * UM.lum;
 export const ACROSS = UM.lum + UM.endo + UM.disse + UM.hep + BEYOND * PERIOD + 12;
 /** Depths (µm, toward the viewer): the plates' tops, the lining's crest, Disse's floor, the ground under the clefts, the trough's depth as a share of the lumen's half width. */
 export const Z = { cell: 0.55, cellBot: -1.3, bead: 0.5, disse: -1.0, ground: -12.0, trough: 0.92, nucleus: 0.55 } as const;
-/** The red cells in the stream (2D's palette has their colour; the host draws none). */
+/** The red cells in the stream (the palette has their colour; the host draws none). */
 /** How far (µm) the scene stands toward the viewer from the lobule's plate. */
 // (26: the whole scene, its ground 12 µm down included, stands over the lobule's tubes (their tops about 11 µm up in these units) and tiles: at 8 the tube showed through the lumen and the
 //  lobule's branches through the ground while it grew, a hybrid picture, eyes 20 Nov. holdScale keeps it its landed size on screen however high it stands.)
@@ -95,7 +95,7 @@ const smoother = (a: number, b: number, x: number) => { const t = Math.min(1, Ma
 export function focusBlur(d: number): number {
   return d < FOCUS[2] ? FOCUS_PEAK * smoother(FOCUS[0], FOCUS[2], d) : FOCUS_PEAK + (1 - FOCUS_PEAK) * smoother(FOCUS[2], 1, d);
 }
-/** The traffic's pace in 3D against 2D's (Mohammad, 20 Nov 2026: "a little faster"), and the haze: how far out it takes to be whole (µm) and how deep it goes. */
+/** The traffic's pace in 3D against the host's pace (Mohammad, 20 Nov 2026: "a little faster"), and the haze: how far out it takes to be whole (µm) and how deep it goes. */
 const PACE = 1.35, HAZE_K = 0.45;
 /** The focus band's run (µm) to a whole blur: from the middle of the first hepatocyte row out to the middle of the next sinusoid's lumen, rising fast at first (post-dof.ts bandCoc eases out), so
  *  the next sinusoid is already well out of focus (Mohammad, 20 Nov 2026: "the blur should really start earlier and be more intense quickly"). The haze follows the same run, lighter, so the
@@ -112,7 +112,7 @@ export const NUCLEOLUS = { off: 0.3, r: 0.17, rz: 0.12 } as const;
 export const nucleolusZ = (): number => Z.cell + NUC_LIFT + NUC_DOME * Math.sqrt(1 - NUCLEOLUS.off * NUCLEOLUS.off) - 0.04;
 /** The cells' slow life: how far a Kupffer arm's tip swings and a microvillus waves (radians). */
 export const KUP_SWAY = 0.16, VILLUS_SWAY = 0.09;
-/** The Kupffer cell: its size against 2D's, and how solid it is (the stream behind shows through). */
+/** The Kupffer cell: its size, and how solid it is (the stream behind shows through). */
 export const KUP_SCALE = 0.72, KUP_ALPHA = 0.72;
 export const BLUR_RUN = UM.hep * 0.5 + UM.disse + UM.endo + UM.lum * 0.5;
 const HAZE_RUN = BLUR_RUN;
@@ -159,9 +159,9 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const mix3 = (a: RGB, b: RGB, t: number): [number, number, number] => [lerp(a[0]!, b[0]!, t), lerp(a[1]!, b[1]!, t), lerp(a[2]!, b[2]!, t)];
 const mul3 = (a: RGB, k: number): [number, number, number] => [a[0]! * k, a[1]! * k, a[2]! * k];
-/** A colour's own ink: the colour much deeper (2D's cell clefts and organ lines are the colour darkened, never black). */
+/** A colour's own ink: the colour much deeper (cell clefts and organ lines are the colour darkened, never black). */
 /** A cell's or particle's ink: its own colour taken near black (CEL_STYLE.MICRO.INK_K), one rule for all of them. */
-/** The hepatocytes' line and the tone of the contact and the ring round each canaliculus: 2D's cleft, the cell's colour darkened, never black. */
+/** The hepatocytes' line and the tone of the contact and the ring round each canaliculus: the cleft, the cell's colour darkened, never black. */
 const CELL_LINE_K = 0.42;
 const inkOf = (a: RGB): [number, number, number] => mul3(a, CEL_STYLE.MICRO.INK_K);
 const deep = (a: RGB, k = 0.48): [number, number, number] => mul3(a, k);
@@ -203,9 +203,9 @@ interface Pal {
   cHscQ: RGB; cHscA: RGB; cHscN: RGB; cKup: RGB; cKupN: RGB; cKupE: RGB; cRbc: RGB; cEndF: RGB; cEndE: RGB; cAlb: RGB; cAlbE: RGB; uDark: number;
 }
 
-/** A side of the sinusoid: -1 the upper (2D's y < 0, its upper lining and plate), +1 the lower. */
+/** A side of the sinusoid: -1 the upper (the layout's y < 0, its upper lining and plate), +1 the lower. */
 type Side = -1 | 1;
-/** The plane's y (up) for 2D's y across (down). */
+/** The plane's y (up) for the layout's y across (down). */
 const Y = (yDown: number): number => -yDown;
 /** The fenestrae's slots (1 µm each) the gap texture holds: from GAP_X0, GAP_SLOTS of them, past the lining's reach both ways. */
 export const GAP_X0 = -256, GAP_SLOTS = 512;
@@ -360,7 +360,7 @@ export class Sinusoid3D {
 
   get enabled(): boolean { return this.on; }
 
-  /** Before the host's update, each frame: while this scene is on, the host's traffic runs over the whole built stretch (fixed to the tissue), not over the stretch on screen (2D's VW.vis,
+  /** Before the host's update, each frame: while this scene is on, the host's traffic runs over the whole built stretch (fixed to the tissue), not over the stretch on screen (VW.vis,
    *  which moves with the camera: a pan or a turn slid every albumin and red cell the other way). Off again, the host lays its stretch for the screen afresh. */
   pinTraffic(on: boolean): void {
     const f = this.flat;
@@ -555,7 +555,7 @@ export class Sinusoid3D {
         const w = (Math.PI * 2) / (7 + 1.1 * k), ph = k * 2.17, reach = K * (1 + 0.06 * Math.sin(t * w * 0.7 + ph * 1.3));
         for (let i = 0; i <= 8; i++) {
           const u = i / 8, r = 1.6 * K + u * L * reach, sway = KUP_SWAY * u * u * Math.sin(t * w + ph - u * 1.2), bend = 0.25 * Math.sin(u * 3 + a) + sway;
-          // (2D y down: the arms reach up, toward the axis, and along the flow)
+          // (figure y down: the arms reach up, toward the axis, and along the flow)
           path.push([x + Math.cos(a + bend - Math.PI / 2) * r * 1.0, Y(yd + Math.sin(a + bend - Math.PI / 2) * r * 0.9), z + (dz * u * 2 + 0.3 * u) * K]);
         }
         tube(b, path, (i) => lerp(0.7, 0.12, i / 8) * K, undefined, 10, true);
@@ -564,7 +564,7 @@ export class Sinusoid3D {
       b.build(this.kup.geometry); bn.build(this.kupN.geometry);
     }
   }
-  /** The microvilli: short fingers off each plate's face into Disse (they flatten in cirrhosis: 2D's mv), each waving a few degrees on its own slow phase (a period of about 9 s). */
+  /** The microvilli: short fingers off each plate's face into Disse (they flatten in cirrhosis: mv), each waving a few degrees on its own slow phase (a period of about 9 s). */
   private lifeVilli(t: number): void {
     const f = this.flat, g = f.g, S = f.cur;
     {
@@ -609,7 +609,7 @@ export class Sinusoid3D {
 
   /** `wall`: the wall's vertex colours too, when the lining's colours moved (the background catch-up paints them in a step of their own). */
   private colour(P: Pal, wall = true): void {
-    // the hepatocytes' line: their own colour darkened (2D's cleft tone), run round every microvillus too, the one thin line where two neighbours touch, and the ring round each canaliculus
+    // the hepatocytes' line: their own colour darkened (the cleft tone), run round every microvillus too, the one thin line where two neighbours touch, and the ring round each canaliculus
     // (the ground under the cells takes the same tone: it shows only in that hair of contact and in the round gap; Mohammad 20 Nov 2026: "next to each other and just have like a circular
     // gap around the bile duct between them")
     const cellInk = mul3(P.cCell, CELL_LINE_K);
@@ -638,7 +638,7 @@ export class Sinusoid3D {
     this.villi.setTint(P.cCell); this.villi.setInk(cellInk);   // (the hepatocyte's own colour, outlined: "outline the villi")
     this.fibres.setTint(P.cCol);
     this.albumin.setTint(P.cAlb); this.albumin.setInk(inkOf(P.cAlbE));
-    // (a red cell is a clear, bright red in two tones with a bold dark line of its own red, as every solid here: 2D's darker red read as brown under the shade, Mohammad 20 Nov "should not be colored brown")
+    // (a red cell is a clear, bright red in two tones with a bold dark line of its own red, as every solid here: a darker red read as brown, Mohammad 20 Nov "should not be colored brown")
     // (the red is each cell's own colour, not the part's tint, so a lens that colours the cells by their source (sinusoid/lens.ts) eases each one from it:
     //  the tint is white, stepRbc writes the colour)
     this.rbcRed = mix3(P.cRbc, [0.96, 0.3, 0.32], 0.45); this.rbc.setTint([1, 1, 1]); this.rbc.setInk(inkOf(P.cRbc));
@@ -743,7 +743,7 @@ export class Sinusoid3D {
     }
     if (pace.due()) yield;
 
-    // Disse's floor, each side, and the beyond's (the next sinusoid's Disse and lumen, as flat as 2D draws its repeat)
+    // Disse's floor, each side, and the beyond's (the next sinusoid's Disse and lumen, drawn flat as its repeat)
     {
       const b = this.shapeB('disse');
       const bandZ = (y0: (x: number) => number, y1: (x: number) => number, z: number) => band(b, xs, y0, y1, z, true);
@@ -785,7 +785,7 @@ export class Sinusoid3D {
     }
     if (pace.due()) yield;
 
-    // the plates: hepatocytes as raised tiles (their borders 2D's own bent lines), each with its domed nucleus; the bile canaliculi on the borders
+    // the plates: hepatocytes as raised tiles (their borders bent lines), each with its domed nucleus; the bile canaliculi on the borders
     {
       const cells = this.shapeB('cells'), nuc = this.shapeB('nuclei'), nol = this.shapeB('nucleoli'), bile = this.shapeB('bile');
       const plate = function* (sd: number, s: Side, face: (x: number) => number, far = false, beyond = false): Generator<void> {
@@ -1019,7 +1019,7 @@ export class Sinusoid3D {
     this.gapTex.needsUpdate = true;
   }
 
-  /** The albumin: the host's own traffic (2D's), as small amber beads, in the stream inside the trough, through the wall and back along Disse. */
+  /** The albumin: the host's own traffic, as small amber beads, in the stream inside the trough, through the wall and back along Disse. */
   private stepAlbumin(): void {
     const f = this.flat, g = f.g, pts = f.traffic.pts, cnt = f.spriteCount;
     let n = 0;
@@ -1033,7 +1033,7 @@ export class Sinusoid3D {
       let z: number;
       if (ay < h) { const t = ay / h; z = -h * Z.trough * Math.sqrt(Math.max(0, 1 - t * t)) * (0.35 + 0.25 * hash(i * 0.37)); }
       else z = lerp(-0.15, Z.disse + 0.55, smooth(h, g.wallIn(x) + 0.4, ay));   // (through the wall, under its cut: seen only in the gutters of the bores)
-      // (a small bead, smaller than 2D's dot: Mohammad, 20 Nov 2026, "protein much smaller")
+      // (a small bead, smaller than the host's dot: Mohammad, 20 Nov 2026, "protein much smaller")
       const rr = r * 0.75 * Math.min(1, a * 1.6) * fit;
       placeAt(this.m4, x, Y(yd), z, rr, rr, rr);
       this.albumin.setAt(n++, this.m4);
@@ -1096,7 +1096,7 @@ export class Sinusoid3D {
   /** The wedged column's wash in the lumen, and the haze. */
   private stepWashAndHaze(P: Pal): void {
     const f = this.flat;
-    // the wedged column's wash (a slide that asks for it, once landed): amber from the central vein's end toward the portal venule's, the blood in it still (2D's wedgeA, now drawn here)
+    // the wedged column's wash (a slide that asks for it, once landed): amber from the central vein's end toward the portal venule's, the blood in it still (wedgeA, drawn here)
     { const wk = f.washProgress, E = f.ends, W = (P as unknown as { cWedge?: RGB }).cWedge ?? [0.95, 0.66, 0.2]; this.trough.setWash(wk > 0 ? 1 : 0, E[0], E[1], wk, W); }
     // the haze: from the middle of the first hepatocyte row toward the page, growing steadily, whole HAZE_RUN µm further out (Mohammad 20 Nov: "start from the middle of the hepatocyte, then increase as we move further out")
     const y0 = f.g.hepIn(0) + UM.hep * 0.5;
@@ -1104,7 +1104,7 @@ export class Sinusoid3D {
     rawRGB(this.haze.uHazeCol.value, P.cBg);
   }
 
-  /** The two end arrows (2D's: the text's colour inside the labels' halo), in the lumen at the host's places, pointing the way the blood goes, fading with their names. */
+  /** The two end arrows (the text's colour inside the labels' halo), in the lumen at the host's places, pointing the way the blood goes, fading with their names. */
   private arrowKey = '';
   private stepArrows(P: Pal): void {
     const f = this.flat, E = f.ends, dir = Math.sign(f.cur.v || 1), sh = f.endShown;
@@ -1116,7 +1116,7 @@ export class Sinusoid3D {
       for (const [x, d] of [[E[0], -dir], [E[1], dir]] as [number, number][]) pillow(b, arrowOutline(x, 0, E[2], d), 0.6, -0.6, Math.min(0.45, E[2] * 0.1), undefined, 3, [x + d * 0.12 * E[2], 0]);
       b.build(this.arrows.geometry);
     }
-    // (2D lays the arrow in the labels' ink at half strength over the blood: here the same mix, opaque, so its ink never shows through it)
+    // (the arrow is laid in the labels' ink at half strength over the blood: here the same mix, opaque, so its ink never shows through it)
     const k = Math.max(sh[0], sh[1]);
     this.arrows.setTint(mix3(P.cLumen, P.cEndF, 0.5 * k)); this.arrows.setInk(mix3(P.cLumen, P.cEndE, 0.45 * k));
     // (none in the scene: the ends' arrows are part of their names, flat in the labels: SinusoidCaptions endArrow; Mohammad 20 Nov "the arrow should not be a 3D thing")
@@ -1235,7 +1235,7 @@ export const CANAL_HOLE = 1.05;
 /** The hepatocyte's rounded shoulder (µm): under the hole's radius, so the bevel never folds over itself round the canaliculus; a flatter, calmer tile. */
 export const CELL_BEVEL = 0.6;
 
-/** A hepatocyte's outline (plane units, counter-clockwise), from 2D's bent borders: the Disse face, the far side 20 µm in, the two borders, each border bowed into a half circle round the
+/** A hepatocyte's outline (plane units, counter-clockwise), from the bent borders: the Disse face, the far side 20 µm in, the two borders, each border bowed into a half circle round the
  *  canaliculus at the middle of the plate; a hair taken off the border and the corners rounded. */
 export function cellOutline(j: number, sd: number, s: Side, face: (x: number) => number, coarse = false): P2[] {
   const H = UM.hep, K = 5, KB = 6, A = 5, pts: P2[] = [];
@@ -1264,7 +1264,7 @@ export function cellOutline(j: number, sd: number, s: Side, face: (x: number) =>
   return chaikin(ring, coarse ? 1 : 2, 0.22);   // (a plate in the blur: one round of rounding)
 }
 
-/** The end arrow's outline (2D's: a short broad shaft and a wide head, pointing along +x when dir is 1), its size `r` µm (2D's END[2]), at (x, y). */
+/** The end arrow's outline (a short broad shaft and a wide head, pointing along +x when dir is 1), its size `r` µm (END[2]), at (x, y). */
 function arrowOutline(x: number, y: number, r: number, dir: number): P2[] {
   const base: P2[] = [[-0.58 * r, -0.17 * r], [0, -0.17 * r], [0, -0.46 * r], [0.52 * r, 0], [0, 0.46 * r], [0, 0.17 * r], [-0.58 * r, 0.17 * r]];
   const pts = chaikin(base, 1, 0.1).map(([u, v]) => [x + dir * u, Y(y) + v] as P2);

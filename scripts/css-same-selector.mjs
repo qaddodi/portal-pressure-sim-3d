@@ -1,4 +1,4 @@
-// Same selector, different sheets, different value for one property: which one wins is the sheets' load order (24 Nov: a lone slider filled half the action card when the lifted 2D sheet's `.ac-cs` won over the app's own).
+// Same selector, different sheets, different value for one property: which one wins is the sheets' load order (24 Nov: a lone slider filled half the action card when the lifted sheet's `.ac-cs` won).
 // This lists them (keyframe steps left out). tests/css-same-selector.test.ts holds the count at its baseline: it may go down (raise a rule's specificity, or move the value to the winning sheet), never up.
 import { loadRules } from './css-cascade.mjs';
 

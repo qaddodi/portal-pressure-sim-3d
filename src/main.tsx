@@ -1,9 +1,9 @@
 // Boot order: the saved look (before anything paints) → fonts and the engine's first patient, in parallel → React → the first card.
 // Nothing is shown before it is ready: the screen is the look's ground until then, never white, never half-styled.
-// The first two imports, before any module that could pull in a component's own sheet: the bundler orders stylesheets by first import, so the lifted 2D sheets are always below the app's own and
+// The first two imports, before any module that could pull in a component's own sheet: the bundler orders stylesheets by first import, so the lifted base sheets are always below the app's own and
 // equal-specificity rules cannot flip with the load order of a chunk (24 Nov: a lone slider filled half the action card). tests/css-same-selector.test.ts holds this.
 // The first names the cascade's layers once, in order (first line of styles/tokens.css): a layer is placed where first named, so no sheet is read before it (tests/css-layers.test.ts).
-// (the app's base stylesheets, src/ui/styles, begun as the 2D app's: the lifted chrome is styled by them)
+// (the app's base stylesheets, src/ui/styles, the lifted chrome is styled by them)
 import './ui/styles/index.css';
 // (the page rules: in the `components` layer with the sheets it restates, where specificity and then order decide, as the build has always loaded it, after them)
 import './ui/shell/global.css';
@@ -11,9 +11,9 @@ import './boot/started.ts';
 import { engineBooted } from './boot/engine-start.ts';   // (second, before any other module is evaluated: the engine's worker computes the first patient while the main thread builds the scene; boot/engine-start.ts)
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import './ui/css3d-over-2d.css';   // 3D's own changes to the copied 2D rules, same selectors, loaded after them (the copies are never edited)
+import './ui/base-overrides.css';   // 3D's own changes to the copied base rules, same selectors, loaded after them (the copies are never edited)
 import './ui/shell/ease.css';   // every control eases its state changes (zero weight: a control's own transition wins)
-import './ui/humanized.css';   // the 2D pills, chips and badges taken off: plain words (docs/HUMANIZED-DESIGN.md; tests/no-dot-pills.test.ts)
+import './ui/humanized.css';   // the pills, chips and badges taken off: plain words (docs/HUMANIZED-DESIGN.md; tests/no-dot-pills.test.ts)
 import './ui/numbers.css';   // which digits are tabular (the `numbers` layer): after every component, no !important (tests/numbers-proportional.test.ts)
 import './ui/glass.css';   // the one glass for every panel, menu, pill and card (tests/glass.test.ts)
 import './ui/shell/focus-ring.css';   // last: the one focus-ring rule, a ring only for the keyboard and one per control (tests/focus-ring.test.ts)

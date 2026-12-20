@@ -8,6 +8,7 @@ import { useShell } from '../shell/store.ts';
 import { useBlood } from '../../scene/blood/options.ts';
 import { setFigureSwitch, flowOf, setFlow, type FlowArrows } from '../shell/figure-switch.ts';
 import { MenuGroup, MenuToggle } from '../shell/Menu.tsx';
+import { Control } from '../surface/Button.tsx';
 
 export const LABELS_TITLE = 'Labels';
 export const FLOW_TITLE = 'Flow arrows';
@@ -21,7 +22,7 @@ export function FlowGroup() {
   return (
     <MenuGroup title={FLOW_TITLE}>
       <div className="seg full menu-seg fig-flow" role="group" aria-label={FLOW_TITLE}>
-        {rows.map((r) => <button key={r.label} type="button" aria-pressed={at === FLOW_ID[r.label]} onClick={() => setFlow(FLOW_ID[r.label]!)}>{r.label}</button>)}
+        {rows.map((r) => <Control key={r.label} type="button" aria-pressed={at === FLOW_ID[r.label]} onClick={() => setFlow(FLOW_ID[r.label]!)}>{r.label}</Control>)}
       </div>
       {note ? <small className="fs-hint">{note}</small> : null}
     </MenuGroup>
@@ -45,7 +46,7 @@ export function LabelsGroup() {
       <div className="seg full menu-seg fig-labels" role="group" aria-label="Labels on the figure">
         {seg.map((r) => {
           const v = r.label.toLowerCase() as 'key' | 'all' | 'none';
-          return <button key={r.label} type="button" aria-pressed={level === v} onClick={() => useShell.getState().setFigure({ labelLevel: v })}>{r.label}</button>;
+          return <Control key={r.label} type="button" aria-pressed={level === v} onClick={() => useShell.getState().setFigure({ labelLevel: v })}>{r.label}</Control>;
         })}
       </div>
       {keyNote ? <small className="fs-hint">Key: {lcFirst(keyNote)}</small> : null}

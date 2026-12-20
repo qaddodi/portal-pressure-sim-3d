@@ -1,5 +1,5 @@
 // HVPG slide 8 (the PPG, portal vein thrombosis) opens on its own case card, as the cirrhosis and schistosomiasis slides do (Mohammad, 23 Nov 2026:
-// "slide 8/15 in HVPG PPG is missing a case card?" then "sure" to the drafted words). Root cause: the 2D deck gave this slide no vignette.
+// "slide 8/15 in HVPG PPG is missing a case card?" then "sure" to the drafted words). Root cause: the deck gave this slide no vignette.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HVPG_DECK } from '../src/decks/hvpg.ts';

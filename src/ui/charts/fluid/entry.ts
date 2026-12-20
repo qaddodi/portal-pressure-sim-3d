@@ -1,4 +1,4 @@
-// The registry entry of the fluid chart (2D: tool-fluid.js; slides: the sinusoid wall in circulation, the ascites deck, choose-treatment's a2-fluid). Specimens are made-up numbers, not a patient.
+// The registry entry of the fluid chart (tool-fluid.js; slides: the sinusoid wall in circulation, the ascites deck, choose-treatment's a2-fluid). Specimens are made-up numbers, not a patient.
 import type { ChartKind } from '../registry.ts';
 import { fluidFrame } from './frame.ts';
 import { fluidOf, type Forces } from './model.ts';

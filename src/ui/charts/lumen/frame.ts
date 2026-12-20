@@ -23,7 +23,7 @@ export function lumenFrame(v: LumenView, c: ChartCtx): Frame {
   const wall = lk('lumen.wall'), clot = lk('lumen.clot'), open = lk('lumen.open'), stent = lk('lumen.stent'), num = lk('lumen.in'), wordLook = lk('lumen.word');
   const clotA = Math.min(1, g.t / 0.06), tissueA = Math.min(1, v.stenosis / 0.06);
   const a = (col: Rgba, k: number): Rgba => withAlpha(col, col[3] * k);
-  // the picture is drawn in a 100-unit box, so every width and dash of the table is in units, scaled by u like the 2D viewBox
+  // the picture is drawn in a 100-unit box, so every width and dash of the table is in units, scaled by u like the viewBox
   const shapes: Shape[] = [];
   const cx = X(50), cy = Y(50);
   shapes.push({ k: 'circle', cx, cy, r: LUMEN_R * u, fill: wall.fill, pen: { color: wall.stroke!, w: wall.width! * u } });

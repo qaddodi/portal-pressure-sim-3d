@@ -11,7 +11,7 @@ import { centrelineOf } from '../src/scene/vessels/centreline.ts';
 // 21 Nov, Mohammad: "the tubes filled, the join did NOT fill, then it filled all of a sudden". Root cause: the amber was computed per tube (a front in each tube's own u, forks on a clock of their own) and the skins carried none, so
 // nothing tied one vessel's front to its neighbour's. It is now ONE field: the route distance from the balloon's distal edge, a line d0 + slope u on every tube, blended by the skins from their arms' seams, against ONE front.
 import { Vector3 } from 'three';
-import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE } from '../src/scene/figure-frame.ts';
 import { setSmoothJoins } from '../src/scene/vessels/join-mode.ts';
 import { wedgeCover } from '../src/scene/vessels/wedge-glsl.ts';
 
@@ -127,7 +127,7 @@ test('the shaft shows through the balloon\'s glass (no hole cut in it), and the 
 
 // 21 Nov, Mohammad: "the yellow/orange fill is still filling in segments, not really right to left into branches. Also it's too opaque, a bit transparent, keeps the vessel outline visible."
 // Roots: (1) the front was eased TWICE (the column is the procedure clock's quintic already, and the catheter then smoothstepped it again: the middle of the fill ran 3.5 x as fast and flooded whole vessels at once);
-// 2D's reach is linear in the column. (2) The other procedures' column (sclerosant) stopped at the end of the tip's own part. (3) The amber was laid OVER the outline at 0.78.
+// the reach is linear in the column. (2) The other procedures' column (sclerosant) stopped at the end of the tip's own part. (3) The amber was laid OVER the outline at 0.78.
 test('the front is linear in the column (one ease, the clock\'s): equal steps of the column move it equal steps', () => {
   const sc = new CelScene();
   const fronts = [0.2, 0.4, 0.6, 0.8].map((col) => { sc.procs.showHvpgState(1, 1, 'wedge', 0, col); return sc.procs.wedgeTint()!.front; });
@@ -147,7 +147,7 @@ test('the amber is partly see-through and lies UNDER the outline, in the tubes a
   assert.match(sh, /WEDGE_A \* wa \* \(1\.0 - inkT\)/, 'the tube lays it under its outline');
   assert.match(sk, /WEDGE_A \* waS \* \(1\.0 - inkT\)/, 'the skin lays it under its outline');
   const pc = readFileSync(new URL('../src/scene/devices/catheters/proc-catheter.ts', import.meta.url), 'utf8');
-  assert.match(pc, /reach = tipD \+ \(r\.total - tipD\) \* col/, 'one arc length over the whole route, as 2D\'s reach');
+  assert.match(pc, /reach = tipD \+ \(r\.total - tipD\) \* col/, 'one arc length over the whole route, as the reach');
   assert.doesNotMatch(pc, /smoother\(col\)/, 'the column is not eased a second time');
   const m = pc.match(/WEDGE_COLUMN_ALPHA = (\d*\.?\d+);/);
   assert.ok(m && Number(m[1]) <= 0.45, 'the sclerosant column is see-through too');

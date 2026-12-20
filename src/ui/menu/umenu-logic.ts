@@ -1,9 +1,9 @@
-// The main menu's search and its words, as the 2D menu.js has them (fold, matches, filter, GROUP_WHERE). Plain functions, so a node test reaches them.
+// The main menu's search and its words (menu.js:fold, matches, filter, GROUP_WHERE). Plain functions, so a node test reaches them.
 // @ts-ignore the pinned engine copy is plain JS
 import { NOT_MEASURABLE, PSG, hvpgBesideStent, psgRate } from '../../engine/hv-flag.ts';
 import * as cuts from '../../engine/hales/portal/pressure-cuts.js';
 import { spanRate } from '../charts/profile/layout.generated.js';
-import { fmt } from '../tests/copied/num.copied.js';
+import { fmt } from '../tests/kit/num.js';
 
 /** menu.js GROUP_WHERE: the words beside a patient group's name. */
 export const GROUP_WHERE: Record<string, string> = {
@@ -29,7 +29,7 @@ export function filterRows<T extends Findable>(rows: T[], query: string): Set<T>
 export const stepRow = (i: number, dir: 1 | -1, n: number): number => (dir === -1 && i === 0 ? -1 : Math.max(0, Math.min(n - 1, i + dir)));
 
 // ── The patient preview's chips (menu.js patientPreview) ──
-/** What a settled snapshot of a patient holds (snapshots.copied.js). */
+/** What a settled snapshot of a patient holds (snapshots.js). */
 /** fp.hvpgValid and hvpgReason: the engine's verdict on the patient's HVPG (false: no catheter can take it), as the pinned engine gives it for the preset (tests/hvpg-engine-validity.test.ts). */
 export interface Snap { P: number[]; hvpg: number; pv: number; pvFlow: number; ascites: number; fp?: { ppg?: number | null; hvpgValid?: boolean; hvpgReason?: string | null } }
 export interface Chip { cls: string; title: string; word: string; value: string }

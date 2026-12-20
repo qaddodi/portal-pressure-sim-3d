@@ -1,5 +1,5 @@
 // The UI layer above the stage. Free play: the top bar, the view pills, the play bar and the zoom group (a laptop or an iPad on its side), or the top bar, the view row,
-// the play bar and the bottom bar (a phone or an upright iPad), with the 2D app's words and behaviour. A talk: its own cards, wallet and presenter pill (src/ui/DeckUi.tsx, its own chunk: ui/shell/deck-ui-load.ts).
+// the play bar and the bottom bar (a phone or an upright iPad). A talk: its own cards, wallet and presenter pill (src/ui/DeckUi.tsx, its own chunk: ui/shell/deck-ui-load.ts).
 // The sheets, the toast and the diagnostics are the same in both.
 import { memo, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { fadeChrome, watchFaders } from './deck-fade.ts';
@@ -45,6 +45,7 @@ import { startHistory } from '../history/bind.ts';
 import { startActions } from '../action/boot.ts';
 import { useTalkOn } from '../../state/deck.ts';
 import { useCase } from '../case/store.ts';
+import { useTreat } from '../treat/store.ts';
 import { caseBarUp, caseLift, useCaseRoom } from '../case/room.ts';
 import { boxesOf, figureRoom, panelReach, usePanelRoom } from '../surface/room.ts';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
@@ -122,7 +123,7 @@ function useFreeCamera() {
   useEffect(() => { if (refit !== seen.current) { seen.current = refit; sceneApi.refit(); } }, [refit]);
 }
 
-/** What 2D's main.js publishes on .app after measuring the bars: the cards, the zoom pill and the toast read them. Set when the screen or the layout changes, never per frame. */
+/** What is published on .app after measuring the bars: the cards, the zoom pill and the toast read them. Set when the screen or the layout changes, never per frame. */
 function usePublishedLayout(app: React.RefObject<HTMLDivElement | null>, thumb: boolean) {
   const vp = useUi((s) => s.vp);
   const cardH = useActionRoom((s) => s.h);   // (a docked action card's height above the view pill's slot, 0 with none: its own resize observer, ActionCard.tsx)
@@ -138,7 +139,7 @@ function usePublishedLayout(app: React.RefObject<HTMLDivElement | null>, thumb: 
     const el = app.current;
     if (!el || vp.w <= 0) return;
     for (const [k, v] of Object.entries(layoutVars(vp, layoutClass(thumb)))) el.style.setProperty(k, v);
-    // the room a docked action card takes above the dock (23 Nov, Mohammad: the note covered the card's rows): the note, the zoom pill and the figure's names stand above it (shell.css .sh-toast, css3d-over-2d.css), by a transform that glides, never by `bottom`
+    // a docked action card's room above the dock (23 Nov: the note covered its rows): the note, zoom pill and names stand above it by a gliding transform, never `bottom` (base-overrides.css)
     // the case bar's lift over the play bar's row (case/room.ts): the sums above include it; the zoom pill and the view pill ride up by it with a transform that glides (case.css)
     // (these follow CONTENT: each is written on the zoom pill, the note, the view pill and the case's own line that read it, never on <html>, where it would restyle the whole page: foot-note.ts)
     publishReaderVar('--card-occ', `${Math.round(cardH)}px`);
@@ -159,7 +160,7 @@ function PublishedLayout({ app, thumb }: { app: React.RefObject<HTMLDivElement |
  *  They mount when the first case starts, every part faded in by its own `data-on` once its content is there, and stay mounted after. */
 const CaseUi = lazyRetry(() => import('../case/CaseUi.tsx').then((m) => ({ default: m.CaseUi })));
 
-/** The 2D chrome's measured numbers as `--m-*` on the shell root: the sheets' places (shell.css, history.css, why.css) read them, and without them every `calc(... var(--m-side-pad))` is invalid and the sheet falls to the corner. */
+/** The chrome's numbers as `--m-*` on the root: the sheets (shell.css, history.css, why.css) read them, without them each `calc(... var(--m-side-pad))` fails and a sheet falls to the corner. */
 const METRICS = metricVars() as CSSProperties;
 
 /**
@@ -209,6 +210,8 @@ export function Shell() {
   const lensFixed = lensPickable(useShell((s) => s.view), LENS_IDS) ? '' : ' lens-fixed';
   const sheetUp = useShell((s) => thumb && ((!!s.sheet && SHEETS_OVER_PILL.has(s.sheet)) || anyShellPanel(s)));
   const chartUp = useShell((s) => s.sheet === 'timeline');   // (the timeline chart is up: the zoom pill fades out, the chart has its own zoom)
+  // (Treat is up: a mark on .app, never `.app:has(#treatCard…)`, which restyled the whole app on every fade anywhere: lint root-has)
+  const treatUp = useTreat((s) => s.open);
   const testsCls = useTestsAppClasses();   // (dock-open, instrument-focus, tests-grad, dock-side: what the Tests card tells .app)
   const caseOn = useCase((s) => caseBarUp(s.phase)) && mode === 'free';   // (a case plays: its bar stands in the play bar's place, case.css)
   const [caseSeen, setCaseSeen] = useState(false);
@@ -219,7 +222,8 @@ export function Shell() {
       {mode === 'deck' && <KeptDeckUiSlot />}
       <div className="sh-root" data-device={device} data-bottom={thumb} data-mode={mode} style={METRICS}>
         <div ref={probe} aria-hidden="true" style={{ position: 'absolute', visibility: 'hidden', pointerEvents: 'none', paddingTop: 'var(--safe-t)', paddingRight: 'var(--safe-r)', paddingBottom: 'var(--safe-b)', paddingLeft: 'var(--safe-l)' }} />
-        <div className={`app${thumb ? ' thumb' : ''}${view === 'sinusoid' ? ' sin-focus' : ''}${lensFixed}${sheetUp ? ' menu-sheet-open' : ''}${cardOver ? ' ac-over-pill' : ''}${chartUp ? ' bt-up' : ''}${caseOn ? ' case-on' : ''}${testsCls}`} id="app" ref={appRef} inert={mode === 'deck'}>
+        <div className={`app${thumb ? ' thumb' : ''}${view === 'sinusoid' ? ' sin-focus' : ''}${lensFixed}${sheetUp ? ' menu-sheet-open' : ''}${cardOver ? ' ac-over-pill' : ''}`
+          + `${chartUp ? ' bt-up' : ''}${treatUp ? ' treat-up' : ''}${caseOn ? ' case-on' : ''}${testsCls}`} id="app" ref={appRef} inert={mode === 'deck'}>
           <KeptTopBar />
           <main className={`stage-wrap${view === 'circuit' ? ' cmap' : ''}`} id="stageWrap" aria-label="Figure">
             <div className={`stage-view${view === 'lobule' || view === 'sinusoid' ? ' in-lobule' : ''}`} id="stageView"><KeptZoomGroup /></div>
@@ -227,7 +231,7 @@ export function Shell() {
             <KeptDock thumb={thumb} caseOn={caseOn} />
             {caseSeen && <Suspense fallback={null}><CaseUi thumb={thumb} /></Suspense>}
           </main>
-          {/* the Tests dock is a child of .app, as in 2D: the lifted stylesheets reach it through `.app.dock-open` (shell/InApp.tsx) */}
+          {/* the Tests dock is a child of .app: the lifted stylesheets reach it through `.app.dock-open` (shell/InApp.tsx) */}
           <KeptTestsSlot away={mode === 'deck'} />
         </div>
         <KeptSheetsSlot />

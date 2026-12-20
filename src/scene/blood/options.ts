@@ -1,5 +1,5 @@
-// The Blood menu's choices (the 2D top bar's Blood menu, main.js bloodItems): the moving blood (chevrons, all or the key routes only) and what the
-// figure shows beside it (pressure values, potential collaterals, organ names). Kept in localStorage like the other settings. The words are the 2D
+// The Blood menu's choices (main.js bloodItems): the moving blood (chevrons, all or the key routes only) and what the
+// figure shows beside it (pressure values, potential collaterals, organ names). Kept in localStorage like the other settings. The words are
 // app's (tests/blood-options.test.ts finds each in main.js when PPS_2D_REPO is set).
 import { create } from 'zustand';
 

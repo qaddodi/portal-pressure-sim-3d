@@ -1,5 +1,5 @@
 // The frame a bleed's stop takes on its varix, from what the case's cards leave of the room (pure: tests/case-varix-frame.test.ts judges it on a Mac, an iPad and an iPhone).
-// The stop's own camera name (`bleed`, `varices`, `fundus`) is a slide's region box, centred on the middle of the upper gut and sized for the 2D app,
+// The stop's own camera name (`bleed`, `varices`, `fundus`) is a slide's region box, centred on the middle of the upper gut and sized for the figure,
 // which has no card over its figure. Here the card takes
 // the foot or the left, the figure pans into what it leaves and never zooms (the owner's rule, 20 Nov), so a box edge, and whatever stood on it, went
 // under the card or off the screen. The frame is made

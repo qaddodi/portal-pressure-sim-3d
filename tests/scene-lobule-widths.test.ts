@@ -1,13 +1,13 @@
-// The lobule's vessel widths are the 2D app's (visual review, 19 Nov: the sinusoids were 1.5 to 1.9 times wider than 2D's, the cords of cells between them slivers). The numbers are recorded here as this app's own baseline
-// (the 2D app is retired); the shading's three tones and line are held in scene-lobule-shading.test.ts.
+// The lobule's vessel widths (visual review, 19 Nov: the sinusoids were 1.5 to 1.9 times too wide, the cords of cells between them slivers). The numbers are recorded here as this app's own baseline
+//; the shading's three tones and line are held in scene-lobule-shading.test.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildLobule, RS0, SIN_NARROW } from '../src/scene/lobule/geometry.ts';
 import { AN_K, DISC_R, DUCT_R, IN_R, LT_R, RS_N, TW_R, inletRadius, sinRadius, twigR } from '../src/scene/lobule/widths.ts';
-import { flareAt, sinK } from '../src/scene/lobule/from2d/lobule-mouths.generated.js';
+import { flareAt, sinK } from '../src/scene/lobule/kit/lobule-mouths.generated.js';
 import { LOBULE_R } from '../src/scene/lobule/shots.ts';
 
-test('a healthy sinusoid is 2D\'s: rs0 = 0.0085 of the lobule radius, drawn at SIN_NARROW (0.75) of it, widening 1 to 1.3 toward the vein', () => {
+test('a healthy sinusoid has rs0 = 0.0085 of the lobule radius, drawn at SIN_NARROW (0.75) of it, widening 1 to 1.3 toward the vein', () => {
   assert.equal(RS0, 0.0085);
   assert.equal(SIN_NARROW, 0.75);
   assert.equal(buildLobule().rs0, 0.0085);
@@ -16,11 +16,11 @@ test('a healthy sinusoid is 2D\'s: rs0 = 0.0085 of the lobule radius, drawn at S
   assert.ok(Math.abs(sinRadius('s1', 0.07) - RS_N * 1.3) < 1e-9, 'at the vein: 1.3 times');
   assert.ok(sinRadius('s2', 0.07) > sinRadius('s1', 0.07), 'a generation-2 sinusoid opens like a trumpet into the vein');
   assert.ok(Math.abs(sinRadius('an', 0.5) - RS_N * 0.68) < 1e-12);
-  // and never the old 0.0095 R (1.5 times 2D's at the portal end)
+  // and never the old 0.0095 R (1.5 times that at the portal end)
   assert.ok(sinRadius('s0', 1) * LOBULE_R < 0.0095 * LOBULE_R * 0.7);
 });
 
-test('the end-on vessels, inlets, twig and lymphatic are 2D\'s radii', () => {
+test('the end-on vessels, inlets, twig and lymphatic keep their radii', () => {
   assert.deepEqual({ ...DISC_R }, { pv: 0.042, cv: 0.07, ha: 0.0115, bd: 0.0145, lv: 0.016 });
   assert.deepEqual([...IN_R], [0.015, 0.009]);
   assert.equal(LT_R, 0.0075);

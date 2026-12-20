@@ -1,4 +1,4 @@
-// The one list of device sizes the debug tools use (the 2D app's src/ui/devices.js, same ids and sizes): the device frame, the Sweep and the screenshot notes all read it,
+// The one list of device sizes the debug tools use (src/ui/devices.js, same ids and sizes): the device frame, the Sweep and the screenshot notes all read it,
 // so "ipad" is one screen (landscape, 1180 x 820; "ipad-portrait" is the other way round) in every tool and a size is added in one place. Pure data.
 export interface DebugDevice { id: string; name: string; label: string; w: number; h: number; dpr: number; touch: boolean; phone: boolean; turn: string | null; gallery: boolean }
 

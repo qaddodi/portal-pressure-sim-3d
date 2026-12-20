@@ -1,8 +1,11 @@
-// Plan 37 gate (c): the cascade resolver (scripts/css-cascade.mjs) decides what the stylesheets finally say, so a stronger old 2D rule cannot silently place or fill a 3D element.
+// Plan 37 gate (c): the cascade resolver (scripts/css-cascade.mjs) decides what the stylesheets finally say, so a stronger lifted rule cannot silently place or fill a 3D element.
 // Node only. stretch-allow.json lists the classes that really are full-width absolute/fixed (bars, tracks, veils); the list may only shrink.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
 import { loadRules, resolve } from '../scripts/css-cascade.mjs';
 
 const rules = loadRules();
@@ -34,4 +37,13 @@ test('a choice group inside a teaching card sits in the card\'s flow (position s
     const o = resolve(rules, [...pre, 'div.pz-text', 'div.pz-ab'], ['position']) as Record<string, string | null>;
     assert.ok(!set(o.position) || set(o.position) === 'static', `${pre.join(' ')}: ${o.position} from ${o['position:rule']}`);
   }
+});
+
+test('a `background` shorthand sets the colour too, so a clearing `background-color` must outweigh it (20 Dec: a talk\'s dock slab over the card)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cascade-'));
+  writeFileSync(join(dir, 'a.css'), '@layer components {\n:root:root .dock:not(.gl) { background: var(--surface); }\n.app .dock { background-color: transparent; }\n.x { background: url(a.png) no-repeat; }\n}\n');
+  const r = loadRules(pathToFileURL(dir + '/'));
+  const bg = (chain: string[]) => (resolve(r, chain, ['background-color']) as Record<string, string | null>)['background-color'];
+  assert.equal(bg(['html', 'div.app', 'div.dock']), 'var(--surface)', 'the heavier shorthand wins the colour');
+  assert.equal(bg(['html', 'div.x']), 'transparent', 'a shorthand with no colour sets the initial one');
 });

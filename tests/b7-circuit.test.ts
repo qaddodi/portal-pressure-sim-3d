@@ -14,14 +14,13 @@ import { flatten, resample } from '../src/scene/circuit/paths.ts';
 import { morphInto, needsTrack, revOf, tangentsInto } from '../src/scene/circuit/morph.ts';
 import { CircuitView } from '../src/scene/circuit/view.ts';
 import { DOT_IDS, mapRamp } from '../src/scene/circuit/map-layer.ts';
-import { CIRCUIT_NODES, MAP_LOOKS, TURN_MS, VIEW_CHANGE_MS } from '../src/scene/circuit/data.copied.ts';
+import { CIRCUIT_NODES, MAP_LOOKS, TURN_MS, VIEW_CHANGE_MS } from '../src/scene/circuit/data.ts';
 import { CIRCUIT_COURSE_D } from '../src/scene/circuit/junction-cuts.ts';
 import { CIRCUIT_VS_CALL, CIRCUIT_VS_HEAD } from '../src/scene/circuit/shader.ts';
 import { VESSEL_VS } from '../src/scene/vessels/shaders.ts';
 import { circuitBounds, circuitShot } from '../src/scene/circuit/shots.ts';
 
-test('the copied circuit data says where it came from, and has the 2D numbers the morph is judged by', () => {
-  assert.match(readFileSync('src/scene/circuit/data.copied.ts', 'utf8').slice(0, 500), /Copied from the 2D app/);
+test('the circuit data has the numbers the morph is judged by', () => {
   assert.equal(VIEW_CHANGE_MS, 1300); assert.equal(TURN_MS, 480); assert.equal(PEEL_DL, 0.4);
   assert.equal(Object.keys(MAP_LOOKS).length >= 4, true);
 });
@@ -82,11 +81,11 @@ test('every drawn vessel has a body course and a map course on the same samples'
   }
 });
 
-test('the vessels that reverse and the ends that are pinned are the ones the 2D app names', () => {
+test('the vessels that reverse and the ends that are pinned are the ones the names', () => {
   const rev = MAPPED.filter((v) => revOf(COURSES.get(v.id)!, 0)).map((v) => v.id);
   const pinned = MAPPED.filter((v) => COURSES.get(v.id)!.pins).map((v) => v.id);
   console.log(`circuit: reverse (wide) ${rev.join(' ')} | pinned ${pinned.join(' ')}`);
-  // the 2D app's own examples (stage-geo.js): the portal chain from the spleen to the liver, the left renal vein, the hepatic artery
+  // the examples (stage-geo.js): the portal chain from the spleen to the liver, the left renal vein, the hepatic artery
   for (const id of ['V_SPL', 'PV_TRUNK', 'LRV_IVC', 'A_HEP']) assert.ok(rev.includes(id), `${id} runs the other way in the circuit`);
   assert.ok(rev.length < MAPPED.length / 2, 'most vessels do not');
   assert.ok(pinned.length > 0, 'a side join (the left gastric vein on the portal trunk) is found');

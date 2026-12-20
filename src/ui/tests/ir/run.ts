@@ -1,5 +1,5 @@
-// What the IR pane does while something plays (2D hvpg-proc.js start / play / loop, ir-ppg.js, monitor-takeover.js): the HVPG measurement on its own clock, a treatment played on the anatomy (the
-// pane's "Watch" row), and the PPG by IR played the same way. The figure's catheter is the scene's procedure layer (sceneApi.procedure, the 2D app's own choreography); the numbers on the
+// What the IR pane does while something plays (hvpg-proc.js start / play / loop, ir-ppg.js, monitor-takeover.js): the HVPG measurement on its own clock, a treatment played on the anatomy (the
+// pane's "Watch" row), and the PPG by IR played the same way. The figure's catheter is the scene's procedure layer (sceneApi.procedure, the choreography); the numbers on the
 // monitor are the model's. State the pane's words depend on lives here, in one place, and `bump()` tells React when a word changes: nothing here re-renders per frame, only when a phase,
 // a step or a reading changes. The monitors read `R` (the kept record) on the clock's tween phase.
 import { create } from 'zustand';
@@ -7,11 +7,11 @@ import { clock } from '../../../clock/frame.ts';
 import { latest, patient } from '../../../engine/index.ts';
 import { sceneApi } from '../../../scene/api.ts';
 import type { ShotName } from '../../../scene/camera/shots.ts';
-import { PROCS, PROC_KINDS, MEASURES, READS, specOf, markAt, stepMarks, procBlocked as procBlockedJs, procOffered as procOfferedJs } from '../../../scene/procedures/copied/proc-anim.js';
+import { PROCS, PROC_KINDS, MEASURES, READS, specOf, markAt, stepMarks, procBlocked as procBlockedJs, procOffered as procOfferedJs } from '../../../scene/procedures/kit/proc-anim.js';
 import { ppgWord } from '../../../engine/hales/portal/pressure-cuts.js';
-import { T, newWave, syncWave } from '../copied/hvpg-clock.copied.js';
-import { createTakeover } from '../copied/monitor-takeover.copied.js';
-import { scriptOf, phaseOf } from './copied/reading-scripts.copied.js';
+import { T, newWave, syncWave } from '../kit/hvpg-clock.js';
+import { createTakeover } from '../kit/monitor-takeover.js';
+import { scriptOf, phaseOf } from './kit/reading-scripts.js';
 import { TB, hvBlocked } from './hvpg.ts';
 import { updateParams } from '../../action/params.ts';
 import { runCards, type CardRun } from '../../../scene/labels/proc-cards.ts';
@@ -35,11 +35,11 @@ import { withStopReads } from '../../case/stop-read.ts';
 
 export interface Readings { fhvp: number; whvp: number; hvpg: number }
 type Obj = Record<string, number>;
-// the 2D copy's `m = null` default types its metrics argument as null: the real one is the frame's metrics
+// the copy's `m = null` default types its metrics argument as null: the real one is the frame's metrics
 const procBlocked = procBlockedJs as (kind: string, p: unknown, m?: Obj | null) => string | null | false;
 const procOffered = procOfferedJs as (kind: string, p: unknown, m?: Obj | null) => boolean;
 
-/** The HVPG measurement's kept state (2D hvpg-proc.js: t0, t, result, snap, blocked). */
+/** The HVPG measurement's kept state (hvpg-proc.js: t0, t, result, snap, blocked). */
 export const R = {
   t0: null as number | null, t: 0, result: null as (Readings & { t?: number; day?: number }) | null, snap: null as Readings | null, blocked: false,
   cam: '' as string, ph: 'idle' as 'idle' | 'enter' | 'free' | 'wedge' | 'result' | 'abort', stage: 'idle|000',
@@ -90,7 +90,7 @@ function camTo(name: string): void {
   // (the close-ups and the route are subjects of their own, framed clear of the sheet as a played step is; home is the whole figure, in the room's own size)
   if (s) sceneApi.goTo(s, name === 'home' ? room() : stepRoom());
 }
-/** A catheter is drawn on the body, so the view leaves the Circuit, the lobule and the sinusoid first (2D leaveFor). */
+/** A catheter is drawn on the body, so the view leaves the Circuit, the lobule and the sinusoid first. */
 function onBody(): void { if (useShell.getState().view !== 'anatomic') goToView('anatomic'); }
 
 const live = (): Readings => { const m = metrics(); return { fhvp: m?.fhvp ?? 0, whvp: m?.whvp ?? 0, hvpg: m?.hvpg ?? 0 }; };
@@ -117,10 +117,10 @@ export function startHvpg(): void {
   if (busy() || !latest.frame) return;
   hidePpg();
   onBody();
-  R.result = null; R.t0 = clock.now(); R.t = 0; R.cam = ''; R.blocked = hvBlocked(latest.frame.metrics);
+  R.result = null; R.t0 = clock.motionAt(); R.t = 0; R.cam = ''; R.blocked = hvBlocked(latest.frame.metrics);
   R.snap = { ...live() };
   syncPhase();
-  // the catheter on the figure: the whole procedure, or, for a thrombosed vein, as far as the ostium (2D figureBlocked: it probes and is withdrawn)
+  // the catheter on the figure: the whole procedure, or, for a thrombosed vein, as far as the ostium (figureBlocked: it probes and is withdrawn)
   cards?.end(); cards = R.blocked ? null : runCards('hvpgcath', { capture: true });
   const stopped = () => { if (hvpgRunning()) resetHvpg(); releaseCamera(); };   // (the run stopped by someone else: the measurement ends with it and the camera comes back)
   if (R.blocked) sceneApi.procedure.play('hvpgcath', { to: T.zoom + 600, keep: true, onStop: stopped });
@@ -131,11 +131,11 @@ function finish(): void {
   const f = latest.frame;
   if (!f?.metrics) return;
   R.result = { ...(R.snap || { fhvp: f.metrics.fhvp as number, whvp: f.metrics.whvp as number, hvpg: f.metrics.hvpg as number }), t: f.t, day: f.day };
-  useMeasured.getState().mark(R.result);   // (2D hvpg-proc.js: store.lastHVPG and hvpgMeasured, so the readouts, the charts and the trials hear it)
+  useMeasured.getState().mark(R.result);   // (hvpg-proc.js: store.lastHVPG and hvpgMeasured, so the readouts, the charts and the trials hear it)
   bump();
 }
 function stepHvpg(): void {
-  R.t = Math.min(tEnd(), clock.now() - (R.t0 as number));
+  R.t = Math.min(tEnd(), clock.motionAt() - (R.t0 as number));   // (the run's time is the one stall rule's line: a stalled frame pauses it, 19 Dec review A-1)
   if (!R.result && !R.blocked && R.t >= T.result) finish();
   syncPhase();
   // the camera: the route while the catheter travels, the tip close up for the readings, then back
@@ -163,7 +163,7 @@ export function playProc(kind: string): void {
   if (q) { void q.then((go) => { if (go) { R.playT = -Infinity; playProc(kind); } }); return; }
   onBody();
   R.procKind = kind; R.procStep = 0; R.procApplied = false; stepCam.name = '';
-  let shown = -3;   // (the step whose callout stands on the figure: 2D onMark; a step's word once the step has happened, none while it plays)
+  let shown = -3;   // (the step whose callout stands on the figure: onMark; a step's word once the step has happened, none while it plays)
   sceneApi.procedure.play(kind, {
     onFrame: (rec) => {
       const t = sceneApi.procedure.playing?.t ?? 0;
@@ -208,7 +208,7 @@ function beginPpg(kind: 'irivc' | 'irpv'): void {
       p.tk[kind] = t;
       cards?.frame(t, latest.frame);
       if (rec.step !== p.step && rec.step >= 0) { p.step = rec.step; bump(); }
-      // each reading is taken as its callout comes (2D playProcedure: capture at the step's mark)
+      // each reading is taken as its callout comes (playProcedure: capture at the step's mark)
       const mk = rec.step < 0 ? -2 : t >= markAt(kind, rec.step) ? rec.step : -1;
       if (mk !== p.mark && mk > -2) { p.mark = mk; if (mk >= 0 && rd) P.capture(mk, rd, readFrame(latest.frame)); }
       procCamera(String(rec.shot || ''), kind);
@@ -275,7 +275,7 @@ function tick(): void {
 /** A new patient or a jump in time starts with no measurement. */
 export function resetAll(): void { hidePpg(); if (R.procKind) { sceneApi.procedure.stop(); R.procKind = ''; R.procStep = -1; setProcMarks([]); } resetHvpg(); sleep(); }
 
-// the names the Watch row lists, in 2D's order, with what each says and whether it is offered (hidden) or can be played (dimmed) for this patient
+// the names the Watch row lists, in the order, with what each says and whether it is offered (hidden) or can be played (dimmed) for this patient
 export interface WatchBtn { kind: string; name: string; hidden: boolean; off: boolean; on: boolean }
 export function watchButtons(): WatchBtn[] {
   const p = params(), m = metrics();

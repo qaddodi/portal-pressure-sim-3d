@@ -23,5 +23,5 @@ test('no reading leaves the peak as it was; a reading that rises while draining 
 });
 test('the pane counts from the procedure\'s start', () => {
   const src = readFileSync(new URL('../src/ui/tests/abdomen/AbdomenPane.tsx', import.meta.url), 'utf8');
-  assert.match(src, /peak\.current = tapPeak\(peak\.current, litres, tapping && !wasTapping\.current\)/);
+  assert.match(src, /c\.peak = tapPeak\(c\.peak, litres, c\.tapping && !c\.was\)/);
 });

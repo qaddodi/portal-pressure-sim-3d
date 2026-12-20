@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { createClock } from '../src/clock/frame.ts';
 import { createCardZoom, zoomPlan, zoomMargin, zoomsOn } from '../src/ui/cards/card-zoom.ts';
 import { centredBox, pzhOf } from '../src/ui/layout/plan.ts';
-import { layoutOf, isSideways } from '../src/ui/layout/rules2d.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { layoutOf, isSideways } from '../src/ui/layout/card-rules.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import type { CopiedDeck } from '../src/decks/rw/types.ts';
 import { loadSource } from '../src/decks/source.ts';
 
@@ -92,7 +92,7 @@ test('every ladders slide: the tap is offered where zoomsOn says, and the panel 
       const layout = layoutOf(vp.w, vp.h), on = zoomsOn(layout, isSideways(vp.w, vp.h));
       assert.equal(on, !/iPhone|iPad up/.test(vp.n), `${vp.n}: zoomsOn`);
       if (!on) continue;
-      // the panel's width and height, at most what the grid's 3-column, 2-row rule leaves a cell (the panel's padding and gaps, 2D's own formulas)
+      // the panel's width and height, at most what the grid's 3-column, 2-row rule leaves a cell (the panel's padding and gaps, its own formulas)
       const b = centredBox(vp, 'panel', 'ladders'), pzh = pzhOf(vp);
       const padX = Math.min(52, Math.max(20, 0.03 * vp.w)), padY = Math.min(44, Math.max(18, 3.4 * pzh)), gap = Math.min(26, Math.max(10, 2 * pzh));
       const cw = (b.w - 2 * padX - 2 * gap) / 3, ch = (b.maxH - 2 * padY - gap) / 2;

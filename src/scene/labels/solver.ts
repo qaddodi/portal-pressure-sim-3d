@@ -1,8 +1,8 @@
 // THE label solver: one place decides where every label of the figure stands (parity plan B6: "one solver: labels never under cards").
 // Pure numbers in, numbers out: no DOM, no three.js, no history. The same input always gives the same answer, so a reload, a replay or a
-// slide jump never lays the figure out differently (2D lesson of 16 Nov: a solve that read its own past made labels differ per reload).
+// slide jump never lays the figure out differently (the lesson of 16 Nov: a solve that read its own past made labels differ per reload).
 //
-// Rules, in the order the 2D app's solver learned them:
+// Rules, in the order they were learned:
 //  1. A label never stands under a card, the presenter bar, the key or the strip (the blockers), and never off the view.
 //  2. A label never overlaps another label, another station's dot, or a leader line; it avoids vessels (a soft cost; a hard rule for an `offVessels` name, which gives way instead).
 //  3. A label with room beside its vessel has no leader; one that stands more than LEAD_ON px away gets one.
@@ -15,7 +15,7 @@
 
 import { COMPASS, RING_SPOTS, type Box, type Dir, boxGap, crosses, grow, hits, nearestOn, offsetOf, segsCross, within } from './geometry.ts';
 
-export interface Form { text: string; w: number; h: number; /** a form that has let its unit, change badge and alert go for room (2D shortenItem): the number stays */ bare?: boolean }
+export interface Form { text: string; w: number; h: number; /** a form that has let its unit, change badge and alert go for room: the number stays */ bare?: boolean }
 
 export interface Item {
   id: string;
@@ -35,7 +35,7 @@ export interface Item {
   dirs?: readonly Dir[];
   /** A region's name (an organ) is drawn on what it names and never has a leader. */
   region?: boolean;
-  /** An organ's name: the other places it may stand (centres of its box, px from the dot, nearest first: the 2D app's nameSpots on the screen), tried when
+  /** An organ's name: the other places it may stand (centres of its box, px from the dot, nearest first: the nameSpots on the screen), tried when
    *  its own place is under a vessel; and whether a box lies on another organ, which it keeps off where it can ("organs first where it can be, never left off for it"). */
   spots?: readonly (readonly [number, number])[];
   onOther?: (box: Box) => boolean;
@@ -45,21 +45,21 @@ export interface Item {
   /** How much of a box (0 to 1) lies on another organ: priced in the last resort, once no spot keeps off them all. */
   otherShare?: (box: Box) => number;
   /** A tract name stands on the side its vessel faces: from the hub (cx, cy; the venule) along the unit spoke (ux, uy). A box whose middle turns more than 60 degrees from it is on the wrong side
-   *  of the tract and costs as much as two crossed leaders (2D lobule-tract-labels.js fanCost: FACE_COS .5, CLASH), placed still, never left out for it. */
+   *  of the tract and costs as much as two crossed leaders (lobule-tract-labels.js fanCost: FACE_COS .5, CLASH), placed still, never left out for it. */
   face?: { cx: number; cy: number; ux: number; uy: number };
   /** Half the vessel's width on the canvas, so a label starts clear of it. */
   vw?: number;
-  /** A name of a vessel that always shows its leader and ring (2D's lobule: a name keeps a visible stretch of leader and never sits right over what it names, lobule-zoom-records.js `Math.max(0, 16 - lead)`):
+  /** A name of a vessel that always shows its leader and ring (a name keeps a visible stretch of leader and never sits right over what it names, lobule-zoom-records.js `Math.max(0, 16 - lead)`):
    *  the words stand at least this many px from the vessel's edge, so the gap is over LEAD_ON and the leader is drawn. Not enforced on the last resort of a `must` label. */
   minLead?: number;
   /** The words stand clear of every line in `lines` (the courses drawn under them: a name over the sinusoids is hard to read), searched round the dot as far as CLEAR_MAX; only when no such spot
    *  exists does it take the cheapest one with a line under it. */
-  /** A name never stands on vessels (owner, 25 Nov, after 2D's rule of 4 Nov: "when there is no room we shouldn't have labels covering the portal vein and structures completely"): no spot of a station's
+  /** A name never stands on vessels (owner, 25 Nov, after 4 Nov's rule: "when there is no room we shouldn't have labels covering the portal vein and structures completely"): no spot of a station's
    *  name, near or far, last resort or not, has a vessel line under it; where none is clear it gives way (it is left out and fades as names do), and a lower ranked name gives way for it first when
    *  that lets it in (see the yield passes in `solve`). The near ring had still taken a spot over the lines at a cost of 8 a line, whatever their number: on the phone "Right hepatic vein" stood over 113
    *  line pieces of the hepatic vein knot, with strokes through "SMV" too. The reader's own choices (the picked vessel, what a slide names or shows), and a stent's labels keep the old rule; no station is exempt by its id (5 Dec). */
   offVessels?: boolean;
-  /** A name whose figure fills the view with vessels (the lobule's net): a far spot with a vessel under it is allowed, at its line cost, before the name is given up, as 2D's lobule orders
+  /** A name whose figure fills the view with vessels (the lobule's net): a far spot with a vessel under it is allowed, at its line cost, before the name is given up, as the lobule orders
    *  append the unclear spots after the clear ones (stage-label-solve.js `{ gap: near, leader: false }, { gap: far, leader: true }`). The Anatomy and Circuit "every far spot is clear" rule (5316a81e) does not apply to it. */
   looseFar?: boolean;
   own?: boolean;
@@ -71,11 +71,11 @@ export interface Item {
   clearReach?: number;
   /** The most line crossings a box is charged for (LINE_COST each): in a dense plate every spot beside the dot crosses many, and the count must not outweigh a long leader. */
   lineCap?: number;
-  /** For a `clearLines` name: the side (a unit vector on the canvas) it prefers to go to when it must stand off, as 2D puts the central vein's name on the side away from the tract (the nearer clear spots on the other side cost more). */
+  /** For a `clearLines` name: the side (a unit vector) it prefers when it must stand off, e.g. the central vein's name on the side away from the tract (nearer spots on the other side cost more). */
   prefer?: readonly [number, number];
   /** The longest leader (px from the dot) this item may take on the ordinary passes; default LONG_LEAD + the vessel's width + 10. */
   reach?: number;
-  /** An optional name (the 2D app's `minor`: a station shown only where it fits): whole (its first form), beside its vessel with no leader and on no vessel line, or not at all. It takes no room from a name that
+  /** An optional name (`minor`: a station shown only where it fits): whole (its first form), beside its vessel with no leader and on no vessel line, or not at all. It takes no room from a name that
    *  was asked for (ranked last) and is never counted as dropped (`skipped` lists it). */
   optional?: boolean;
   /** Where the label stands now (the form and the box's offset from its dot): a spot within STAY_PX of it, once legal under every rule, costs `stay` less, so a label moves only when the new spot is better by more than that (plan 27). */
@@ -100,7 +100,7 @@ export interface SolveInput {
   encircled?: readonly Box[];
   /** The vessels' centrelines on the canvas, [x0, y0, x1, y1]: a label avoids standing on them (a cost, not a ban). */
   lines?: readonly Line[];
-  /** Discs of vessels seen end-on (a portal venule's, a central vein's): a label never stands on one nor does a leader run across one, except the item that names it (`id`); 2D's lobule keeps the same (lobule-tract-labels.js fanCost). */
+  /** Discs of vessels seen end-on (portal venule, central vein): no label stands on one, no leader crosses one, except its own item (`id`); so does the lobule (lobule-tract-labels.js fanCost). */
   keep?: readonly { id: string; x: number; y: number; r: number }[];
   /** Set (above 0): a label's leader never crosses a vessel line (past the vessel the dot stands on): a name stands beside its vessel or on a leader with a clear route, never on one drawn across the sinusoids
    *  (Circuit, phone and iPad, 20 and 22 Nov: "Middle hepatic vein" hung from a diagonal leader across the ovals). A rule, not a cost: only a `must` label's last resort (relax 2) may cross, at this cost per line, up to four. 0 or absent: none. */
@@ -178,7 +178,7 @@ const CLEAR_SPOTS: readonly (readonly [number, number, number])[] = (() => {
   for (let r = 24; r <= CLEAR_MAX; r += CLEAR_STEP) for (let a = 0; a < CLEAR_ANGLES; a++) out.push([Math.round(r * Math.cos((a * 2 * Math.PI) / CLEAR_ANGLES)), Math.round(r * Math.sin((a * 2 * Math.PI) / CLEAR_ANGLES)), r]);
   return out;
 })();
-/** An organ's name under a vessel steps to the next spot of its organ that no vessel touches (the 2D app: the first spot no vessel touches), so a crossing costs more than any step. */
+/** An organ's name under a vessel steps to the next spot of its organ that no vessel touches (the first spot no vessel touches), so a crossing costs more than any step. */
 const REGION_LINE_COST = 60;
 /** The nudges an organ's name may take off each of its places, in its own line heights (up and down first, then sideways, then the diagonals; a line height, then half one more), and what one costs:
  *  more than every place itself, far less than a vessel line under the words (REGION_LINE_COST). */
@@ -505,7 +505,7 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
           if (bad) continue;
           let lineHits = 0;
           grid.some(box.x0, box.y0, box.x1, box.y1, 0, (l) => { if (onLine(l, box, 0)) lineHits++; return false; });
-          // a far spot of the wide search stands clear of the vessels, as 2D's (`clear: true` on every ring: "farther out on a leader, wholly on the stage"); only the last resort may stand on one.
+          // a far spot of the wide search stands clear of the vessels (`clear: true` on every ring: "farther out on a leader, wholly on the stage"); only the last resort may stand on one.
           // (A line cost of 8 against a form's 50 had Lower IVC's wide form, with its change chip, 97 px up a leader on the varices' line in Compare on a phone, when its shorter form stood clear
           // nearer: every spot past the near ring, the wide gaps as much as the rings, is clear of the lines, and the narrower form is what gives. A callout and a region's name are placed by their own rules.)
           if (c.cost >= NEAR_COST && relax < 2 && lineHits > 0 && !it.region && !it.looseFar) { if (tally) no(c, 'line'); continue; }
@@ -564,7 +564,7 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
   };
   const byRank = [...items].sort(rank);
   yield* pass(byRank);
-  // A name the greedy order left out for want of room that a higher ranked name took (the sinusoids' name standing across the arteriole's place) is tried first, as 2D tries its orders (lobule-zoom-records.js
+  // A name the greedy order left out for lack of room to a higher ranked name (the sinusoids' name across the arteriole's place) is tried first, as the lobule tries its orders (lobule-zoom-records.js
   // nextPerm), and the order kept when it leaves out less (by rank). Deterministic, at most DROP_ROUNDS more passes.
   const lost = (d: readonly string[]) => d.reduce((n, id) => { const it = items.find((o) => o.id === id)!; return n + (it.must ? 1e4 : 0) + it.pri; }, 0);
   // (While the picture moves, the names that kept their standing spot keep it ahead of the ones tried first: a name left out never comes back by pushing a name off a spot that is still legal, which moved
@@ -581,7 +581,7 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
   // A name left out because a lower ranked one holds the only clear spot near it: the lower one gives way instead (owner, 25 Nov: "a name never stands on vessels"; on a small figure the names with
   // no clear spot give way, lowest rank first, and the name he would look for first still shows wherever a clear place for it exists). The lowest ranked placed name that ranks under the left-out one
   // is left out in its place (its dot then marks nothing and holds no room), and the names are placed again in rank order; the answer is kept when it leaves out less (by rank), else the next one up
-  // is tried. At rest only: while the picture moves no name is pushed off a legal spot. Only for a name kept off the vessels (`offVessels`): the lobule's names have their own orders (2D's), and a
+  // is tried. At rest only: while the picture moves no name is pushed off a legal spot. Only for a name kept off the vessels (`offVessels`): the lobule's names have their own orders, and a
   // tract name pushed last there stood on the wrong side of its tract.
   if (stay !== Infinity) {
     let tries = 0;

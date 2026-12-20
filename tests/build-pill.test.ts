@@ -1,4 +1,4 @@
-// The build pill says the 2D app's words and reloads as the 2D pill does (2D: scripts/preview-badge.mjs, tests/preview-badge.test.js).
+// The build pill says the words and reloads as the pill does (scripts/preview-badge.mjs, tests/preview-badge.test.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as pillModule from '../src/ui/shell/build-pill.ts';
