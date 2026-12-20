@@ -1,9 +1,0 @@
-# eus-ppg-own-verdict-and-operands
-
-Logged: 20 Dec 2026 5:52 AM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
-Status: pushed, not yet seen
-
-**Problem:** (audit H3, M3, M4) the EUS-PPG showed a number where the engine said the left hepatic vein is shut (only that vein, or Budd-Chiari), because each page took LPV less LHV from raw sites and the Pressure pane's gate used the HVPG's flag, which misses the isolated left case. The bracket stands over the PV and HV stations but its number is LPV less LHV, and an LPV-only change left the chart and its table stale (the plan's key had no EUS).
-**Fix:** one verdict in `src/engine/hv-flag.ts` (`eusValid`, `eusValue`, `eusNotMeasurable`, `eusReason`, `eusWhy`) read by the profile data, the spans, the hidden set, the tokens, tiles, tables, the EUS run and the procedure spec; null is NaN in the chart, never 0 (a valid 0.0 stays a bracket). The Pressure pane keeps its layout apart from its numbers (`tests/profile/target.ts`: `geoKey` and `valueSig`), aims the motion at every changed target and reads the hidden table from the frame at rest. One line after the note gives both operands (`eus-line.ts`) or why there is no EUS-PPG; the chart's description names the veins. An EUS run refuses to start, and ends without keeping a reading, when the patient or the engine's verdict changes (`eus-guard.ts`).
-**Depends on the engine change:** a baked or sequence fingerprint of an isolated-left patient still carries a number until the pin moves to the engine that makes `eus` null (and `eusValid`, `eusReason`) there; the live frame already carries the verdict (`metrics.gradients.eus`).
-**To test:** `node --test tests/charts-profile.test.ts tests/tests-pressure-states.test.ts tests/eus-run-end.test.ts`; Tests > Pressure with the left hepatic vein shut (Explore, thrombus on LHV): no EUS-PPG bracket, the line under the note says why.
