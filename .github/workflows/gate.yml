@@ -1,0 +1,88 @@
+# The server-side quality gate (20 Dec 2026, the owner's audit H1: "nothing server-side gates quality"). It runs the same checks as `npm run pre-push` (typecheck, lint, the tests that import what the push changed,
+# the sweeps, every fast tree-wide test) plus the four core walks, on a runner where `git push --no-verify` and a missing `npm run hooks` cannot skip them, and writes the result on the commit as the status `gate/quality`.
+# A complete green status is what main's build requires (scripts/build.mjs, scripts/gate-record.mjs). A run that could not read the chart numbers (a stale bake) is PARTIAL: amber, named, never green; the Bake workflow starts this one again when it lands.
+name: Gate
+
+on:
+  push:
+    branches: [claude/project-thread-ge1swr]
+    paths-ignore:
+      - 'docs/**'
+      - 'HANDOFF.md'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
+      - 'README.md'
+      - 'tests-status.json'
+  workflow_dispatch:
+
+# A newer push cancels an older gate: the newest run judges everything since the last complete green commit, so nothing a cancelled run covered is left out.
+concurrency:
+  group: gate
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  # statuses: the result on the commit; actions: starts main's deploy once the gate has passed its code
+  statuses: write
+  actions: write
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/project-thread-ge1swr
+          # (the whole history: the gate judges the push against the newest earlier commit that is complete and green)
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Restore node_modules
+        id: modules
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules
+          key: modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+      # Only what the deploy restores, never saved from here: the chart numbers are the Bake workflow's, the other bakes are the deploy's.
+      - name: Restore the chart numbers and question patients
+        uses: actions/cache/restore@v4
+        with:
+          path: public/baked
+          key: enginebakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            enginebakes-
+      - name: Restore the baked files
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            public/patients
+            public/lobule
+            public/anatomy/skins.bin
+            public/anatomy/skins.bin.sig
+            public/anatomy/circuit-skins.bin
+            public/anatomy/circuit-skins.bin.sig
+            public/anatomy/organs-baked.bin
+            public/anatomy/organs-baked.bin.sig
+            public/anatomy/organs-lod.bin
+            public/anatomy/organs-lod.bin.sig
+          key: bakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            bakes-${{ github.sha }}-
+            bakes-
+      - name: Install packages (only without a cached node_modules)
+        if: steps.modules.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: Save node_modules
+        if: steps.modules.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: node_modules
+          key: modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+      - name: Run the gate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GATE_BEFORE: ${{ github.event.before }}
+        run: node scripts/ci-gate.mjs

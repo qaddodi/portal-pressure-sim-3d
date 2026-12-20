@@ -210,3 +210,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/bake.yml/dispatches" -f ref=claude/project-thread-ge1swr
+      # The gate could not run the tests that read these numbers while they were stale and left an amber PARTIAL on the commit: with the files saved it runs again (only when this run added some).
+      - name: Run the gate again for the branch tip
+        if: always() && steps.after.outputs.fp != steps.before.outputs.fp
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/gate.yml/dispatches" -f ref=claude/project-thread-ge1swr
