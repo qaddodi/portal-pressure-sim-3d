@@ -7,6 +7,13 @@
   "ivc": 6.335145082591873,
   "ppg": 13.1,
   "eus": 12.2,
+  "eusValid": true,
+  "eusReason": null,
+  "eusSite": {
+    "portal": "LPV",
+    "vein": "L",
+    "hepatic": "LHV"
+  },
   "lpv": 19.100389107011605,
   "lhv": 6.902782150105415,
   "asc": 0,
@@ -84,6 +91,8 @@
   "svr": 14.022360941927753,
   "spl": 1.3281338357415318,
   "rih": 9.000838989781323,
+  "rihValid": true,
+  "rihReason": null,
   "tipsFlow": null,
   "tipsDp": null,
   "tipsVw": null,
