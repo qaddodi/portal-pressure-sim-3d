@@ -8,7 +8,7 @@ import { typesetter, toneVar, toneInk, type Node, type RichSlide } from '../text
 import { pillTone, type Fp } from '../text/pill-tone.ts';
 import { rateShown } from './ratings.ts';
 import { TOKEN_OF_RATE } from '../../engine/hales/portal/pressure-cuts.js';
-import { HV_VALID_KEY, readingGone } from '../cuts.ts';
+import { HV_VALID_KEY, EUS_VALID_KEY, readingGone } from '../cuts.ts';
 import { useLookId } from '../../looks/use-look.ts';
 import { lensTone } from '../text/lens-tone.ts';
 import type { LookId } from '../../looks/looks.ts';
@@ -55,7 +55,7 @@ export function Line({ text, read, slide, fp, pill, still = false, seen, minus, 
         const v = read(p.key, p.at);
         // (the HVPG the engine says cannot be measured reads "Not measurable", in no status colour: the engine's hvpgValid rides in the readings beside the number as 0, ui/cuts.ts)
         // (or a stent is in at that state: no HVPG beside it, its flows ride in the readings the same way, hv-flag.ts, F-17)
-        const why = { [HV_VALID_KEY]: read(HV_VALID_KEY, p.at), tipsFlow: read('tipsFlow', p.at), dipsFlow: read('dipsFlow', p.at) };
+        const why = { [HV_VALID_KEY]: read(HV_VALID_KEY, p.at), [EUS_VALID_KEY]: read(EUS_VALID_KEY, p.at), tipsFlow: read('tipsFlow', p.at), dipsFlow: read('dipsFlow', p.at) };
         const nm = readingGone(p.key, why);
         const text = v == null ? '…' : valueText(p.key, { [p.key]: v, ...(nm ? why : null), sbp: read('sbp', p.at), dbp: read('dbp', p.at) }, p.decimals === 0, 'prose', !!p.mean);
         // (a reading shown eases its box to its own width; one not yet in keeps its typical width, so its arrival does not re-wrap the line)

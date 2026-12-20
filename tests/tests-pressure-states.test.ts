@@ -6,6 +6,13 @@ import assert from 'node:assert/strict';
 import { NODES } from '../src/engine/hales/portal/topology.js';
 import { ctxOf, judge } from './charts-helpers.ts';
 import { goalOf, profileOf, fitType, type Fp } from '../src/ui/charts/profile/model.ts';
+import { frameTable } from '../src/ui/charts/table.ts';
+import { restView } from '../src/ui/charts/profile/glide.ts';
+import { fpFromFrame, profileInputs } from '../src/ui/charts/profile/data.ts';
+import { geoKey, valueSig } from '../src/ui/tests/profile/target.ts';
+import { hiddenOf, EUS_BLOCKED } from '../src/ui/tests/hidden.ts';
+import { defaultParams } from '../src/engine/hales/portal/scenario.js';
+import { ctxOf as ctxFor, eusCase } from './charts-helpers.ts';
 import { ProfileMotion } from '../src/ui/charts/profile/glide.ts';
 import { planBelow, planInside, belowFrame, bracketStrip, stripHeight, GAP_BELOW } from '../src/ui/charts/profile/inside.ts';
 import { measure } from '../src/ui/charts/measure.ts';
@@ -84,4 +91,52 @@ test('a box too short for the strips falls back to the chart alone; one that is 
     const r = draw(CIRR, 408, h, 'phone-portrait', 'black', new Set());
     if (r.plan) { assert.equal(r.fr!.h, h); judge(r.fr!, 'black', { onCard: false }); } else assert.ok(r.fallback === null || r.fallback.h <= h);
   }
+});
+
+test('a shut left hepatic vein hides the EUS-PPG alone: the hidden set names it, the HVPG and the PPG stay, and a reopened vein brings it back (audit H3)', async () => {
+  const params = defaultParams();
+  const set = async (w: Parameters<typeof eusCase>[0]) => hiddenOf({ params, read: (await eusCase(w)).m });
+  const names = async (w: Parameters<typeof eusCase>[0]) => spansNow(await set(w)).map((s) => s[0]);
+  assert.deepEqual(await names('normal'), ['hvpg', 'eus', 'ppg']);
+  assert.deepEqual(await names('right'), ['hvpg', 'eus', 'ppg'], 'the right vein shut: the catheter and the left needle both have a vein');
+  const left = await set('left');
+  assert.ok(left!.has(EUS_BLOCKED) && !left!.has(HV_BLOCKED) && !left!.has('trueHVPG'), 'the HVPG flag alone would miss this patient');
+  assert.deepEqual(await names('left'), ['hvpg', 'ppg']);
+  assert.deepEqual(await names('all'), ['ppg']);
+  assert.deepEqual(await names('budd-chiari'), ['ppg']);
+  assert.deepEqual(await names('reopened'), ['hvpg', 'eus', 'ppg']);
+  assert.equal(await set('reopened'), null, 'nothing hidden once it is open again');
+  assert.equal(hiddenOf({ params, read: (await eusCase('left')).m }), left, 'the same set for the same case: a frame asks for one object');
+});
+
+test('the chart follows an LPV-only change (audit M4): the layout is kept, the value signature moves, the target is aimed again and the accessible table reads the new gradient', async () => {
+  const c = await eusCase('normal'), P0 = Float64Array.from(c.P), more = Float64Array.from(c.P);
+  const LPV = IDX.LPV!;
+  more[LPV] = more[LPV]! + 1;
+  const a = fpFromFrame({ P: P0, metrics: c.m } as never) as Fp, b = fpFromFrame({ P: more, metrics: { ...c.m, gradients: { ...c.m.gradients, eus: c.m.gradients.eus + 1 } } } as never) as Fp;
+  const ia = profileInputs(a)!, ib = profileInputs(b)!, spans = spansNow(null);
+  assert.equal(b.eus, +((a.eus as number) + 1).toFixed(1), 'one mmHg on the LPV is one on the EUS-PPG');
+  assert.equal(geoKey(400, 480, spans, ia.goal, '', ''), geoKey(400, 480, spans, ib.goal, '', ''), 'no station moved: the layout key is the same');
+  assert.notEqual(valueSig(ia.goal, spans, false, false), valueSig(ib.goal, spans, false, false), 'the signature of the target is not');
+  // every part of the signature moves it: validity, the veins, the reference lines, the brackets drawn
+  const sig = (o: Partial<typeof ia.goal>, sp = spans, hl = false, bf = false) => valueSig({ ...ia.goal, ...o }, sp, hl, bf);
+  const base = sig({});
+  for (const [what, v] of Object.entries({ eus: sig({ eus: Number.NaN }), lhv: sig({ lhv: ia.goal.lhv! + 0.3 }), lpv: sig({ lpv: ia.goal.lpv! + 0.3 }), hvpg: sig({ hvpg: ia.goal.hvpg + 0.2 }), top: sig({ top: ia.goal.top + 5 }), spans: sig({}, spans.slice(1)), healthy: sig({}, spans, true), compared: sig({}, spans, false, true) })) assert.notEqual(v, base, what);
+  assert.equal(sig({ lhv: ia.goal.lhv! + 0.01 }), base, 'less than a printed tenth is not a change');
+  // the motion is aimed at the new goal and settles on it; the table at rest holds the new number
+  const w = 408, h = 480, ctx = { ...ctxFor('black', w, 'phone-portrait'), look: 'black' } as Parameters<typeof belowFrame>[2], f0 = Math.max(12, ctx.type.sm);
+  const plan = planBelow(w, h, f0, ia.goal, ia.hl, null, spans, 'Snapshot A')!, m = new ProfileMotion();
+  m.reduce = true; m.aim(ia.goal, plan, 0); m.tick(0);
+  const plan2 = { ...plan, goal: ib.goal };
+  m.aim(ib.goal, plan2, 1); m.tick(1);
+  assert.equal(m.shown!.eus, ib.goal.eus);
+  const cells = (pl: typeof plan, g: typeof ia.goal) => frameTable(belowFrame(pl, restView({ ...pl, goal: g }), ctx)).rows.flat();
+  assert.ok(cells(plan, ia.goal).includes((a.eus as number).toFixed(1)));
+  assert.ok(cells(plan2, ib.goal).includes((b.eus as number).toFixed(1)) && !cells(plan2, ib.goal).includes((a.eus as number).toFixed(1)));
+  // a gradient the engine cannot take eases to nothing and back without a NaN reaching a shown value
+  const gone = profileInputs({ ...a, eus: null } as Fp)!.goal;
+  m.aim(gone, { ...plan, goal: gone }, 2); m.tick(2);
+  assert.ok(Number.isNaN(m.shown!.eus) && Number.isFinite(m.shown!.hvpg));
+  m.aim(ia.goal, plan, 3); m.tick(3);
+  assert.equal(m.shown!.eus, ia.goal.eus);
 });

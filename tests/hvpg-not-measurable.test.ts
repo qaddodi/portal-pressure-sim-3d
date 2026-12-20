@@ -31,7 +31,7 @@ ensureChartsBaked();
 type Fp = Record<string, number | null | undefined>;
 // (a fingerprint as the engine makes it for Budd-Chiari: its numbers, and its verdict that no catheter can take them)
 const BCS = { hvpg: 0.3, whvp: 25.1, fhvp: 24.8, ppg: 21.7, pv: 25.7, ivc: 4, hvpgValid: false, hvpgReason: 'no-accessible-hepatic-vein' } as unknown as Fp;
-const OPEN: Fp = { hvpg: 12.4, whvp: 17, fhvp: 4.6, ppg: 14, pv: 18, ivc: 4 };
+const OPEN: Fp = { hvpg: 12.4, whvp: 17, fhvp: 4.6, eus: 12.1, ppg: 14, pv: 18, ivc: 4 };
 
 test('the engine decides: the page reads hvpgValid off the record it holds, and nothing else (no parameter, no preset id)', () => {
   assert.equal(NOT_MEASURABLE, 'Not measurable');
@@ -76,6 +76,8 @@ test('the tiles: the HVPG tile of a blocked state has no number, no band, no nee
 test('the profile: a blocked state draws no HVPG or EUS-PPG bracket whatever the slide\'s own flag says, and its pill says why', async () => {
   assert.deepEqual(spansFor(['hvpg', 'eus', 'ppg'], BCS).map((s) => s[0]), ['ppg']);
   assert.deepEqual(spansFor(['hvpg', 'eus', 'ppg'], OPEN).map((s) => s[0]), ['hvpg', 'eus', 'ppg']);
+  // (only the left hepatic vein shut: the HVPG is read in another vein, the EUS-PPG has none, the engine says so with a null beside its two veins: audit H3)
+  assert.deepEqual(spansFor(['hvpg', 'eus', 'ppg'], { ...OPEN, eus: null, lpv: 15, lhv: 3 }).map((s) => s[0]), ['hvpg', 'ppg']);
   assert.ok(!spansFor(undefined, BCS).some(([k]) => HEPATIC_VEIN_SPANS.includes(k)), 'the default pair, less the HVPG');
   // (the Budd-Chiari patient as the engine has them: the profile reads the whole fingerprint, the node pressures included)
   const real = (await csphFingerprint('budd-chiari')) as Fp;
