@@ -141,7 +141,7 @@ Each rule reads the screen as the app itself describes it. The tables are genera
 | `figure-engine` | the screen now | The model is running: a crashed or silent engine leaves every number on the screen stale | `src/engine/boot.ts` |
 | `pressure-colour` | the screen now | A pressure wears the colour its cut-offs give the number shown: HVPG amber over 5, red 10; PPG amber over 5, red 10 | `src/engine/hales/portal/pressure-cuts.js` |
 
-**Everyone can use it** (5)
+**Everyone can use it** (6)
 
 | Rule | Looks at | Why | Owner file |
 |---|---|---|---|
@@ -150,6 +150,7 @@ Each rule reads the screen as the app itself describes it. The tables are genera
 | `a11y-lang` | the screen now | The document declares its language (WCAG 3.1.1) | `index.html` |
 | `a11y-control-name` | the screen now | Every control has a name: an icon-only button carries an aria-label (WCAG 4.1.2) | `src/ui/shell/TopBar.tsx` |
 | `a11y-colour-cue` | the screen now | Colour is never the only cue: every value shown by colour also has a number, an arrow, a dash pattern or a word (WCAG 1.4.1; docs/accessibility.md) | `src/ui/debug/screen/raw.ts` |
+| `a11y-heading-outline` | the screen now | The page has a heading outline a screen reader can navigate: one h1, a heading for each panel, menu, dialog and slide, no level skipped (WCAG 1.3.1, 2.4.6; docs/accessibility.md) | `src/ui/a11y/headings.tsx` |
 
 **Words follow US and Baveno VIII usage** (13)
 

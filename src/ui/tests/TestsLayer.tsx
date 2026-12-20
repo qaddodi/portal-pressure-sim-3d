@@ -101,15 +101,10 @@ function Pane({ id, cls, leaver, done, children }: { id: PaneId; cls: string; le
     a.finished.then(fin, fin);
     return () => a.cancel();
   }, [leaver, done]);
-  const on = leaver == null;
-  return (
-    <section
-      ref={ref} className={`dock-pane ${cls}`} data-pane={id} id={on ? `pane-${id}` : undefined} role={on ? 'tabpanel' : undefined}
-      aria-label={PANES[id].name} aria-hidden={on ? undefined : true}
-    >
-      <SrHeading level={LEVEL.section}>{PANES[id].name}</SrHeading>{children}
-    </section>
-  );
+  // (the pane is the tab panel; its name is also an h3 for a reader)
+  const kids = <><SrHeading level={LEVEL.section}>{PANES[id].name}</SrHeading>{children}</>;
+  // lint-ok long-line: the pane's one element, as it stood
+  return <section ref={ref} className={`dock-pane ${cls}`} data-pane={id} id={leaver == null ? `pane-${id}` : undefined} role={leaver == null ? 'tabpanel' : undefined} aria-label={PANES[id].name} aria-hidden={leaver == null ? undefined : true}>{kids}</section>;
 }
 
 /** `away`: a talk is on. The layer stays mounted (leaving a talk used to mount this whole dock in the one commit that also unmounts the deck's UI: a 50 ms+ stall every time), but hidden, and it keeps no room. */
