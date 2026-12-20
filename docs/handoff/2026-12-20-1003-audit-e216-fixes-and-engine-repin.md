@@ -1,4 +1,4 @@
-# audit e216 fixes and engine repin
+# audit e216 fixes
 
 Logged: 20 Dec 2026 10:03 AM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
 Status: pushed, not yet seen
@@ -27,7 +27,7 @@ Status: pushed, not yet seen
 - L2: the vessel fill keeps its history per renderer and resets it on a patient jump.
 - H4: superseded by the owner's pick already on the branch (view pill in the top bar).
 - L1: the cycles were cut by the other thread's 5714678, whose version was kept.
-- Engine: hales-engine#117 (EUS validity, signed resistance, bounded settle fallback, `shuntRoutesOf`), repinned to 0f0193f6. No golden headline reading moved.
+- Engine: hales-engine#117 is merged on the engine's main (EUS validity, signed resistance, bounded settle fallback, `shuntRoutesOf`). The app stays on the other thread's pin a109254b (hales-engine#114, not yet on main), so the engine half lands at the next repin once #114 and main are joined. Until then the app's own guards carry H3 live and M2 in the circuit and table; baked EUS for a left-only block, the engine `rih` fallback and M5 wait for it.
 
 **To test:**
 - TIPS talk, slide 2: "No stent" reads the new line; "TIPS 8 mm" shows TIPS 76%.
