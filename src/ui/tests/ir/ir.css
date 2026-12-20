@@ -110,7 +110,7 @@
   .ir-inside .ir-kv { --ir-kv-b: 1.17em; --ir-kv-gap: 2px; }
 }
 @container ir-pane (max-width: 310px) {
-  .ir-top .ir-lens > button { padding-inline: var(--sp-1); }
+  .ir-lens.ui-seg > button { padding-inline: var(--sp-1); }
 }
 @container ir-pane (max-width: 351px) {
   .ir-kv em { display: block; }
