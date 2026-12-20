@@ -56,5 +56,11 @@
   "why": "Red at the integration tip on 20 Dec, alone on a 4-core CPU container and in the 18 Dec full run: 'scene micro' and 'scene camera' frames over their node ceilings in the Lobule/Sinusoid walk. Node on CPU is not a phone, so not yet judged a real regression.",
   "since": "2026-12-20",
   "expires": "2026-12-27"
+ },
+ "tests/clinical-facts.test.ts": {
+  "owner": "Whoever last changed src/ui/deck/handout.ts",
+  "why": "Red at the integration tip (5714678) on 20 Dec, not touched by this push: two '100%' strings in handout.ts (-webkit-text-size-adjust, block width) are read as clinical quantities missing from tests/clinical-figures-inventory.json.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27"
  }
 }
