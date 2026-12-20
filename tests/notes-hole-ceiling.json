@@ -1,0 +1,177 @@
+{
+ "_note": "The hard blank gate on real pages (owner, 16 Dec 2026: \"do I have to repeat the same comments over and over again?\"; reviewed 19 Dec, J-1). Per talk on Letter: how many holes (a rectangle of paper 45 x 13.2 mm, three body lines, measured on the real render) its pages may hold, and the largest one, mm2. A ceiling only goes DOWN (scripts/frozen.mjs); a talk not listed has 0. When a change brings a talk under its ceiling, lower the number in the same push. The aim is every number 0.",
+ "talks": {
+  "albumin": {
+   "holes": 17,
+   "largestMm2": 3004
+  },
+  "ascites": {
+   "holes": 41,
+   "largestMm2": 4301
+  },
+  "bleed-72h": {
+   "holes": 14,
+   "largestMm2": 5703
+  },
+  "budd-chiari": {
+   "holes": 24,
+   "largestMm2": 3889
+  },
+  "carvedilol": {
+   "holes": 23,
+   "largestMm2": 4416
+  },
+  "cause-treated": {
+   "holes": 21,
+   "largestMm2": 3475
+  },
+  "choose-treatment": {
+   "holes": 21,
+   "largestMm2": 3858
+  },
+  "circuit": {
+   "holes": 17,
+   "largestMm2": 3301
+  },
+  "circulation": {
+   "holes": 14,
+   "largestMm2": 2192
+  },
+  "day": {
+   "holes": 12,
+   "largestMm2": 6077
+  },
+  "doppler": {
+   "holes": 22,
+   "largestMm2": 2671
+  },
+  "encephalopathy": {
+   "holes": 22,
+   "largestMm2": 2458
+  },
+  "endoscopy": {
+   "holes": 13,
+   "largestMm2": 2499
+  },
+  "first-tap": {
+   "holes": 13,
+   "largestMm2": 1807
+  },
+  "gastric-varices": {
+   "holes": 21,
+   "largestMm2": 2713
+  },
+  "history": {
+   "holes": 22,
+   "largestMm2": 2281
+  },
+  "hvpg": {
+   "holes": 25,
+   "largestMm2": 3032
+  },
+  "hyperdynamic": {
+   "holes": 17,
+   "largestMm2": 2558
+  },
+  "kidney": {
+   "holes": 16,
+   "largestMm2": 3804
+  },
+  "landmark-trials": {
+   "holes": 23,
+   "largestMm2": 3367
+  },
+  "lobule": {
+   "holes": 25,
+   "largestMm2": 4760
+  },
+  "masld": {
+   "holes": 23,
+   "largestMm2": 3102
+  },
+  "meso-rex": {
+   "holes": 20,
+   "largestMm2": 2925
+  },
+  "ncph": {
+   "holes": 32,
+   "largestMm2": 9435
+  },
+  "next-bleed": {
+   "holes": 21,
+   "largestMm2": 3002
+  },
+  "outflow": {
+   "holes": 15,
+   "largestMm2": 2708
+  },
+  "pregnancy": {
+   "holes": 14,
+   "largestMm2": 2181
+  },
+  "prehepatic": {
+   "holes": 25,
+   "largestMm2": 4511
+  },
+  "recompensation": {
+   "holes": 19,
+   "largestMm2": 3050
+  },
+  "same-gradient": {
+   "holes": 14,
+   "largestMm2": 3038
+  },
+  "sites": {
+   "holes": 20,
+   "largestMm2": 2300
+  },
+  "stiffness": {
+   "holes": 19,
+   "largestMm2": 3576
+  },
+  "ten-years": {
+   "holes": 27,
+   "largestMm2": 6497
+  },
+  "tipping": {
+   "holes": 14,
+   "largestMm2": 4156
+  },
+  "tips-candidacy": {
+   "holes": 19,
+   "largestMm2": 2621
+  },
+  "tips-complete": {
+   "holes": 30,
+   "largestMm2": 3906
+  },
+  "tips-doppler": {
+   "holes": 24,
+   "largestMm2": 4272
+  },
+  "treatment": {
+   "holes": 21,
+   "largestMm2": 2292
+  },
+  "two-inflows": {
+   "holes": 13,
+   "largestMm2": 2202
+  },
+  "two-lesions": {
+   "holes": 21,
+   "largestMm2": 2547
+  },
+  "variceal-bleed": {
+   "holes": 32,
+   "largestMm2": 3562
+  },
+  "varices": {
+   "holes": 24,
+   "largestMm2": 2780
+  },
+  "where-resistance": {
+   "holes": 21,
+   "largestMm2": 2319
+  }
+ }
+}
