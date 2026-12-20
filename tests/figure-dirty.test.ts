@@ -147,7 +147,7 @@ test('a running instrument (a steady page-only hold at the display\'s rate) does
   h.release();
 });
 
-test('the frame says whether the one before drew the figure, so the detail governor judges only what the figure cost', () => {
+test('the frame says whether the one before drew the figure, so a judge of frame cost reads only what the figure cost', () => {
   const f = fake(), c = createClock(f.env); const seen: boolean[] = [];
   c.on('tags', (fi) => { seen.push(fi.prevFig); });
   const card = c.hold('card-rail', DOM);
@@ -155,8 +155,6 @@ test('the frame says whether the one before drew the figure, so the detail gover
   card.release();
   const cam = c.hold('camera'); f.tick(); f.tick(); cam.release();
   assert.deepEqual(seen, [false, false, false, true]);
-  const stage = readFileSync(new URL('../src/scene/Stage.tsx', import.meta.url), 'utf8');
-  assert.match(stage, /!f\.prevFig\) return;/);
 });
 
 test('a sheet over the figure (the Chart on a phone, 2 Dec: "gets hot"): the 3D is drawn at most once per its cadence while the engine and the page keep the display\'s rate; a last ask is never lost; release gives the rate back', () => {

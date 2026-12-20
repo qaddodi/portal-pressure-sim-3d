@@ -17,6 +17,7 @@ import { createLedger } from '../../clock/ledger.ts';
 import { gpuMeterStats, resetGpuMeter, startGpuMeter } from '../../clock/gpu-meter.ts';
 import { calibrationLine, calibrationMs, startCalibration } from '../../clock/calibrate.ts';
 import { stamps } from '../../boot/timeline.ts';
+import { benchText, runBench } from './bench.ts';
 
 // The text ?perf and Settings > Diagnostics > Show frame breakdown both show and Copy: one source, so the two never differ.
 // what the figure is drawn with now: the canvas's pixel ratio against the screen's, and what takes the edges (post-aa.ts describe)
@@ -48,7 +49,7 @@ export const perfText = (): string => perfReport(clock.stats(), {
   ledger: clock.ledger ? { counted: clock.ledger.counted, overOwn: clock.ledger.overOwn, rows: clock.ledger.rows() } : null,
   chip: gpuMeterStats(),
   calibration: metering ? calibrationLine(calibrationMs()) : undefined,
-});
+}) + benchText();
 
 // The meter (spike plan, 10 Dec, section E): every frame after the lift held to the frame budget, the chip's time by a fence, what a frame made on the chip, and the calibration number.
 // Started by ?perf and by Settings > Diagnostics, never otherwise: until then the clock hands no frame to a ledger and the context is not wrapped.
@@ -86,6 +87,8 @@ export function mountPerf(): void {
   const text = perfText;
   mk('Copy', () => { void navigator.clipboard?.writeText(text()).catch(() => undefined); });
   mk('Reset', resetPerf);
+  // (Bench: the figure timed with the blur, the post pass and the pixel ratio each taken off, bench.ts)
+  mk('Bench', () => { runBench(perfText, resetPerf, () => tick()); });
   mk('Detail', () => { open = !open; pre.style.display = open ? 'block' : 'none'; tick(); });
   mk('Hide', () => { box.style.display = 'none'; hidden = true; });
   box.append(pill, strip, pre, row);
