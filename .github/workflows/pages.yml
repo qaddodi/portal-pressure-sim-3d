@@ -1,11 +1,12 @@
-# Build the site (bake.yml is the other workflow: it bakes the chart numbers and then starts this one) and publish it on GitHub Pages. No tests run here (10 Dec: the daily full run on Actions was dropped; its count was only
+# The only workflow in this repo: build the site and publish it on GitHub Pages. No tests run here (10 Dec: the daily full run on Actions was dropped; its count was only
 # ever in the job log and spent 1-2 hours of minutes a day; the full suite is run by hand off Actions, scripts/tests-daily.mjs). No browser runs.
 #
 #   /          the live site, built from main (until main has the app, a redirect to /preview/)
 #   /preview/  the integration branch claude/project-thread-ge1swr, with the orange "PREVIEW · <commit>" pill
 #
-# The feedback address is the repository SECRET FEEDBACK_EMAIL (Settings > Secrets and variables > Actions > Secrets), never a file in the repo, so the run's log masks it (a
-# variable printed in the log's env dump; moved to a secret 25 Nov). Unset, the Send feedback row is absent.
+# The feedback address is the repository VARIABLE PUBLIC_FEEDBACK_EMAIL (Settings > Secrets and variables > Actions > Variables): a role alias, public by design, because a static site
+# publishes every address it holds (20 Dec: a secret only hid it from the log, and the owner's own mailbox was in the bundle). scripts/dist-addresses.mjs refuses a personal mailbox and any
+# other address in the built files. Unset, the Send feedback row is absent.
 # Either push rebuilds both, so the two copies are always one consistent site (after a merge into main, /preview/ equals the live site).
 #
 # Fast on purpose (Plan 50, owner: "from writing code to push to me testing online should be very, very extremely fast"; target about 80 s from push to live):
@@ -140,7 +141,7 @@ jobs:
         working-directory: preview
         env:
           VITE_CHANNEL: preview
-          VITE_FEEDBACK_EMAIL: ${{ secrets.FEEDBACK_EMAIL }}
+          VITE_FEEDBACK_EMAIL: ${{ vars.PUBLIC_FEEDBACK_EMAIL }}
           # (the chart numbers and the question patients are the Bake workflow's: scripts/bake-budget.mjs BAKES_ELSEWHERE)
           PPS_BAKES_ELSEWHERE: '1'
         run: |
@@ -222,9 +223,9 @@ jobs:
         id: live_build
         if: steps.hold.outputs.held != 'true'
         env:
-          VITE_FEEDBACK_EMAIL: ${{ secrets.FEEDBACK_EMAIL }}
+          VITE_FEEDBACK_EMAIL: ${{ vars.PUBLIC_FEEDBACK_EMAIL }}
         run: |
-          # The preview must never wait on main (19 Dec): main's build is gated (scripts/release-gate.mjs: the commit must come from the integration branch; it reads no test record) and a refusal used to fail this step,
+          # The preview must never wait on main (19 Dec): main's build is gated (scripts/release-gate.mjs: a green full-suite record, no failed check) and a refusal used to fail this step,
           # which stopped the whole job, so the integration branch's preview was not published either. The gate is unchanged: a refused main still ships nothing. The run says so (a warning on
           # the run and in its summary), the preview deploys, and / holds the redirect plus the tester guides (plain files in main's public/guides, linked at /guides/) until main passes.
           live_fallback() {
